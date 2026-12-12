@@ -229,6 +229,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_outline_batch_change: '核对跨卷章纲的作者决定',
   storyforge_work_scene_outline_read: '披露已保存的场景细纲',
   storyforge_work_scene_outline_acknowledge_summary: '确认已按当前章纲复核细纲',
+  storyforge_work_scene_outline_coordination_apply: '核对场景细纲与情感节拍的协调改动',
   storyforge_work_scene_outline_write: '保存作者确认的场景细纲改动',
   storyforge_work_scene_outline_batch_start: '核对批量生成的章节',
   storyforge_work_scene_outline_batch_read: '披露本批次的原生结果',

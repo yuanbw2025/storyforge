@@ -33,7 +33,7 @@ function sceneHash(node: OutlineNode, detail: DetailedOutline | undefined) {
   return Dexie.waitFor(hashCanonicalValue({ node, detail: detail ?? null }))
 }
 
-async function loadSceneOutline(owner: Owner, nodeId: number) {
+export async function loadSceneOutline(owner: Owner, nodeId: number) {
   assertMcpNarrativeWorkbenchOwner(owner)
   const node = await db.outlineNodes.get(nodeId)
   if (node?.type !== 'chapter' || !await assertRecordInScope(owner.scope, 'outlineNodes', node, { owner: 'work' })) throw mcpUnavailable()

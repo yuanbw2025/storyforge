@@ -2,6 +2,7 @@
  * 情感节拍卡 Store — 管理章节的情感节拍规划
  */
 import { create } from 'zustand'
+import type { Table } from 'dexie'
 import { db } from '../lib/db/schema'
 import type { EmotionBeatCard, EmotionBeat, WorkspaceScope } from '../lib/types'
 import { stringifyBeats, parseBeats } from '../lib/types/emotion-beat'
@@ -19,6 +20,7 @@ const now = () => Date.now()
 
 export interface EmotionBeatWriteAuthority {
   scope: WorkspaceScope
+  additionalUpdateTables?: Table[]
   assertCurrent: () => Promise<void>
   record: (card: DBEmotionBeatCard & { id: number }) => Promise<void>
 }
@@ -122,7 +124,8 @@ export const useEmotionBeatStore = create<EmotionBeatStore>((set, get) => ({
       if (!existingRecord && !authority) return
       const scope = authority?.scope ?? await resolveScopeLike(existingRecord!.projectId)
       const saved = await db.transaction('rw', scopeTransactionTables(db.emotionBeatCards,
-        ...(authority ? [db.outlineNodes, db.chapters, db.worldGroups, db.snapshots] : [])), async () => {
+        ...(authority ? [db.outlineNodes, db.chapters, db.worldGroups, db.snapshots] : []),
+        ...(authority?.additionalUpdateTables ?? [])), async () => {
         if (authority) {
           if (Object.keys(data).some(key => key !== 'beats' && key !== 'overallArc')) throw Error('只能保存情感节拍字段。')
           await authority.assertCurrent()

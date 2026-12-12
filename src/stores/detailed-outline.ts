@@ -31,7 +31,7 @@ export interface ChapterSummaryReview {
   summary: string
 }
 
-interface SummaryReviewAuthority {
+interface DetailedOutlineWriteAuthority {
   tables: Table[]
   before: (transaction: Transaction) => Promise<void>
   record: (saved: DetailedOutline, transaction: Transaction) => Promise<void>
@@ -44,8 +44,8 @@ interface DetailedOutlineStore {
   loadError: string | null
   loadAll: (scope: WorkspaceScopeLike) => Promise<void>
   getOrCreate: (scope: WorkspaceScopeLike, outlineNodeId: number) => Promise<DetailedOutline>
-  save: (id: number, patch: Partial<DetailedOutline>, scope?: WorkspaceScopeLike, expected?: Partial<DetailedOutline>) => Promise<void>
-  acknowledgeSummary: (scope: WorkspaceScope, review: ChapterSummaryReview, authority?: SummaryReviewAuthority) => Promise<void>
+  save: (id: number, patch: Partial<DetailedOutline>, scope?: WorkspaceScopeLike, expected?: Partial<DetailedOutline>, authority?: DetailedOutlineWriteAuthority) => Promise<void>
+  acknowledgeSummary: (scope: WorkspaceScope, review: ChapterSummaryReview, authority?: DetailedOutlineWriteAuthority) => Promise<void>
   editScene: SceneAuthorUpdateV1
   remove: (id: number, scope?: WorkspaceScopeLike) => Promise<void>
 }
@@ -126,7 +126,7 @@ export const useDetailedOutlineStore = create<DetailedOutlineStore>((set, get) =
     set({ loadedScope: scope, detailedOutlines: [...list, saved] })
   }
   const save = (id: number, input: Partial<DetailedOutline>, scopeInput?: WorkspaceScopeLike,
-    inputExpected?: Partial<DetailedOutline>, summaryReview?: ChapterSummaryReview, authority?: SummaryReviewAuthority) => {
+    inputExpected?: Partial<DetailedOutline>, authority?: DetailedOutlineWriteAuthority, summaryReview?: ChapterSummaryReview) => {
     const patch = structuredClone(input)
     const expected = structuredClone(inputExpected ?? get().detailedOutlines.find(row => row.id === id))
     const captured = captureScope(scopeInput, get().loadedScope, id)
@@ -149,17 +149,17 @@ export const useDetailedOutlineStore = create<DetailedOutlineStore>((set, get) =
         const next = normalizeRow({ ...row, ...patch, updatedAt: Math.max(now(), row.updatedAt + 1) })
         await validateReferences(scope, next)
         if (await db.detailedOutlines.update(id, { ...patch, updatedAt: next.updatedAt }) !== 1) throw new Error('细纲已删除，输入未保存。')
-        if (summaryReview) {
+        if (summaryReview || authority) {
           const actual = await db.detailedOutlines.get(id)
-          if (!actual || actual.lastUsedSummary !== summaryReview.summary) throw new Error('细纲未保存已复核的章纲摘要。')
+          if (!actual || (summaryReview && actual.lastUsedSummary !== summaryReview.summary)) throw new Error('无法核对保存后的细纲。')
           await authority?.record(actual, transaction)
         }
         return next
       })
-      if (summaryReview) writeRevision++
+      if (summaryReview || authority) writeRevision++
       publish(scope, saved)
     }
-    return summaryReview ? persist() : coordinatePendingEditV1({ key: `detailed-outline:${id}`, persist })
+    return summaryReview || authority ? persist() : coordinatePendingEditV1({ key: `detailed-outline:${id}`, persist })
   }
   return {
     detailedOutlines: [], loading: false, loadedScope: null, loadError: null,
@@ -196,7 +196,7 @@ export const useDetailedOutlineStore = create<DetailedOutlineStore>((set, get) =
     save,
     acknowledgeSummary: (scope, input, authority) => {
       const review = { ...input }
-      return save(review.detailId, { lastUsedSummary: review.summary }, scope, { lastUsedSummary: review.previousSummary }, review, authority)
+      return save(review.detailId, { lastUsedSummary: review.summary }, scope, { lastUsedSummary: review.previousSummary }, authority, review)
     },
     editScene: ((id: number | undefined, input: DetailedSceneEditV1, scopeInput: WorkspaceScopeLike, chapterSummary: string, authorization?: LocalSaveIntentV1 | ReviewedDetailedSceneEdit) => {
       const edit = structuredClone(input)

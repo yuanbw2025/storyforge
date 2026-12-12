@@ -400,6 +400,7 @@ interface PendingRequest {
   outlineBatchChange?: OutlineBatchChangeReview
   outlineBatchRecovery?: OutlineBatchRecovery
   detailedScene?: DetailedSceneReview
+  chapterCoordination?: Awaited<ReturnType<typeof import('./chapter-coordination').prepareMcpChapterCoordination>>
   sceneOutlineBatch?: McpSceneOutlineBatchReview
   sceneOutlineBatchStartHash?: string
   chunkedOutline?: McpChunkedOutlineReview
@@ -1418,6 +1419,11 @@ export class McpApplication {
           result = { state: 'available', result: await getMcpSceneOutline(owner!, command.args.nodeId) }
           break
         }
+        case 'storyforge_work_scene_outline_coordination_get': {
+          const { getMcpChapterCoordination } = await import('./chapter-coordination')
+          result = { state: 'available', result: await getMcpChapterCoordination(owner!, command.args.chapterId) }
+          break
+        }
         case 'storyforge_work_scene_outline_candidate_get': {
           const { getMcpSceneCandidate } = await import('./scene-generation')
           result = { state: 'available', result: await getMcpSceneCandidate(owner!, command.args.nodeId) }
@@ -2261,10 +2267,11 @@ export class McpApplication {
     const changesChapterPerspective = row.name === 'storyforge_work_chapter_perspective_change'
     const changesChapterAfterSettings = row.name === 'storyforge_work_chapter_after_settings_change'
     const acknowledgesSceneSummary = row.name === 'storyforge_work_scene_outline_acknowledge_summary'
+    const alignsChapterCoordination = row.name === 'storyforge_work_scene_outline_coordination_apply'
     const completesLongform = row.name === 'storyforge_longform_completion_commit'
     const updatesWorkInfo = row.name === 'storyforge_work_info_update'
     const updatesWorkspaceMetadata = row.name === 'storyforge_workspace_update_metadata'
-    if ((editsNotes || changesChapterStatus || changesChapterPerspective || changesChapterAfterSettings || acknowledgesSceneSummary
+    if ((editsNotes || changesChapterStatus || changesChapterPerspective || changesChapterAfterSettings || acknowledgesSceneSummary || alignsChapterCoordination
       || completesLongform || updatesWorkInfo || updatesWorkspaceMetadata)
       && ['running', 'needs_verification', 'failed'].includes(row.state)) {
       if (this.executing.has(row.id)) return result
@@ -2276,6 +2283,7 @@ export class McpApplication {
         || (changesChapterPerspective && edit.change === 'set-chapter-perspective')
         || (changesChapterAfterSettings && edit.change === 'set-chapter-after-settings')
         || (acknowledgesSceneSummary && edit.change === 'acknowledge-scene-summary')
+        || (alignsChapterCoordination && edit.change === 'align-outline-and-beats')
         || (completesLongform && edit.change === 'complete-longform')
         || (updatesWorkInfo && edit.change === 'set-work-info')
         || (updatesWorkspaceMetadata && edit.change === 'set-workspace-metadata'))) {
@@ -4478,6 +4486,13 @@ export class McpApplication {
       const { prepareMcpSceneSummaryReview } = await import('./scene-outline')
       const { label, review } = await prepareMcpSceneSummaryReview(await readAuthorizedWorkspace(this.auth), command.args)
       pending.authorText = { field: { label, value: review.previousSummary, proposed: review.summary } }
+    }
+    if (command.name === 'storyforge_work_scene_outline_coordination_apply') {
+      const { prepareMcpChapterCoordination } = await import('./chapter-coordination')
+      const plan = await prepareMcpChapterCoordination(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.chapterCoordination = plan
+      pending.authorText = { field: { label: plan.label, value: JSON.stringify(plan.direction.before, null, 2),
+        proposed: JSON.stringify(plan.direction.after, null, 2) } }
     }
     if (command.name === 'storyforge_work_scene_outline_write') {
       const { previewMcpSceneWrite } = await import('./scene-outline')
@@ -7326,6 +7341,11 @@ export class McpApplication {
     if (command.name === 'storyforge_work_scene_outline_acknowledge_summary') {
       const { commitMcpSceneSummaryReview } = await import('./scene-outline')
       return { state: 'committed', result: await commitMcpSceneSummaryReview(owner, this.auth, command.args, row) }
+    }
+    if (command.name === 'storyforge_work_scene_outline_coordination_apply') {
+      const { applyMcpChapterCoordination } = await import('./chapter-coordination')
+      if (!pending.chapterCoordination) throw mcpUnavailable()
+      return { state: 'committed', result: await applyMcpChapterCoordination(owner, this.auth, command.args, pending.chapterCoordination, row) }
     }
     if (command.name === 'storyforge_work_outline_chunked_start') {
       const { startMcpChunkedOutline } = await import('./outline-chunked')
