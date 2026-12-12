@@ -24,6 +24,12 @@ desktop-file-validate /usr/share/applications/storyforge.desktop
 test -x /usr/bin/storyforge
 test -f /usr/share/icons/hicolor/512x512/apps/storyforge.png
 # Chromium's sandbox stays enabled; the container permits its namespace setup.
+if [[ "${STORYFORGE_ARCH_MCP_ONLY:-0}" == 1 ]]; then
+  sha256sum "$package" > release/arch/package.sha256
+  timeout 300 runuser -u storyforge -- dbus-run-session -- xvfb-run -a \
+    node scripts/storyforge-mcp/desktop-smoke.mjs /usr/bin/storyforge | tee release/arch/mcp-smoke.json
+  exit 0
+fi
 timeout 300 runuser -u storyforge -- dbus-run-session -- xvfb-run -a node scripts/desktop/smoke.mjs /usr/bin/storyforge
 timeout 300 runuser -u storyforge -- dbus-run-session -- xvfb-run -a node scripts/desktop/arch-lifecycle.mjs seed
 pacman -U --noconfirm "$package"
