@@ -165,6 +165,22 @@ test('chapter editor mode and position operations follow the native author scope
     { ...target, operation: 'revise' }, 'independent.longform').ok, false)
 })
 
+test('the five-stage outline workshop follows the mounted narrative project grants', () => {
+  const prefix = 'storyforge_work_scene_outline_workshop_'
+  const native = ['independent.longform', 'world-engine']
+  const target = { requestKey: 'workshop-test', nodeId: 1, expectedRevision: 'a'.repeat(64) }
+  for (const product of [...native, 'independent.shortform', 'independent.screenplay', 'independent.comic', 'independent.motion-drama']) {
+    for (const scope of MCP_GRANT_SCOPES) {
+      const read = native.includes(product) && ['workspace-read', 'workspace-author'].includes(scope)
+      const write = native.includes(product) && scope === 'workspace-author'
+      assert.equal(parseMcpTool(scope, prefix + 'get', { nodeId: 1 }, product).ok, read)
+      assert.equal(parseMcpTool(scope, prefix + 'read', { ...target, part: { kind: 'attempt', hash: 'b'.repeat(64) } }, product).ok, read)
+      assert.equal(parseMcpTool(scope, prefix + 'generate', target, product).ok, write)
+      assert.equal(parseMcpTool(scope, prefix + 'change', { ...target, change: { kind: 'confirm-step' } }, product).ok, write)
+    }
+  }
+})
+
 test('after-chapter settings and author skips are scoped to the native narrative projects', () => {
   const get = 'storyforge_work_chapter_after_settings_get'
   const change = 'storyforge_work_chapter_after_settings_change'

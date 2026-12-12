@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import {
   AlertTriangle,
   Check,
@@ -45,17 +46,24 @@ import {
   readCanonAssertions,
 } from '../../lib/fact-ledger/setting-assertions'
 import { estimateTokens } from '../../lib/ai/context-budget'
+import { resolveRequestConfig, type StreamResult } from '../../lib/ai/client'
+import { captureWorkspaceContentRevisionV1, type WorkspaceContentRevisionVectorV1 } from '../../lib/authoring/content-revision'
+import { registerOutlineWorkshop, type MountedOutlineWorkshop, type OutlineWorkshopLocalEdit,
+  type OutlineWorkshopModelControl } from '../../lib/outline/mounted-outline-workshop'
+import { nanoid } from '../../lib/utils/id'
 import type {
   Character,
   OutlineNode,
   Project,
   TemporalFact,
+  WorkspaceScope,
 } from '../../lib/types'
 import type { AssembleContextResult } from '../../lib/registry/types'
 import PromptPreviewGate from '../shared/PromptPreviewGate'
 
 interface Props {
   project: Project
+  scope?: WorkspaceScope
   chapter: OutlineNode
   nodes: OutlineNode[]
   characters: Character[]
@@ -70,10 +78,12 @@ interface WorkshopEvidence {
   heldItems: HeldItemProjection[]
   cognition: CognitionAuditSnapshot
   canonFacts: TemporalFact[]
+  source: WorkspaceContentRevisionVectorV1 | null
 }
 
 export default function ChapterOutlineWorkshop({
   project,
+  scope,
   chapter,
   nodes,
   characters,
@@ -99,6 +109,9 @@ export default function ChapterOutlineWorkshop({
   const [lastInputTokens, setLastInputTokens] = useState(0)
   const [quality, setQuality] = useState<WorkshopQualityEvaluation | null>(null)
   const [adopting, setAdopting] = useState(false)
+  const [editedPrompt, setEditedPrompt] = useState<{ prepared: PreparedGenerationNode; messages: PreparedGenerationNode['messages'] } | null>(null)
+  const adoptionLock = useRef(false)
+  const session = useRef<Omit<MountedOutlineWorkshop, 'scope' | 'nodeId' | 'instanceId'> | null>(null)
 
   const worldGroupId = useMemo(() => (
     walkOutlineChaptersInCanonicalOrder(nodes).chapters
@@ -113,9 +126,12 @@ export default function ChapterOutlineWorkshop({
     setError('')
     setEvidence(null)
     try {
+      const captureSource = () => scope ? captureWorkspaceContentRevisionV1({ scope, worldGroupId }).catch(() => null) : null
+      const source = await captureSource()
       const [assembled, heldItems, cognition, canonFacts] = await Promise.all([
         assembleContext({
           projectId: project.id,
+          scope,
           worldGroupId,
           outlineNodeId: chapter.id,
           modelConfig: aiConfig, provider: aiConfig.provider,
@@ -141,19 +157,22 @@ export default function ChapterOutlineWorkshop({
             'heldItems',
           ],
         }),
-        readProjectHeldItems(project.id, null, worldGroupId, null, chapter.id),
-        readCognitionAuditSnapshot(project.id, null, worldGroupId, chapter.id),
-        readCanonAssertions(project.id, worldGroupId),
+        readProjectHeldItems(project.id, null, worldGroupId, null, chapter.id, scope),
+        readCognitionAuditSnapshot(project.id, null, worldGroupId, chapter.id, scope),
+        readCanonAssertions(project.id, worldGroupId, scope),
       ])
       if (requestRef.current !== requestId) return
-      setEvidence({ assembled, heldItems, cognition, canonFacts })
+      // A revision is required for externally approved actions. Opening the
+      // original local view does not depend on producing that proof.
+      const stableSource = source && source.vectorHash === (await captureSource())?.vectorHash ? source : null
+      if (requestRef.current === requestId) setEvidence({ assembled, heldItems, cognition, canonFacts, source: stableSource })
     } catch (reason) {
       if (requestRef.current !== requestId) return
       setError(reason instanceof Error ? reason.message : '未知错误')
     } finally {
       if (requestRef.current === requestId) setInitializing(false)
     }
-  }, [aiConfig, chapter.id, project.id, worldGroupId])
+  }, [aiConfig, chapter.id, project.id, scope, worldGroupId])
 
   useEffect(() => {
     void initialize()
@@ -191,13 +210,13 @@ export default function ChapterOutlineWorkshop({
     })
   }, [characters, evidence, generatedDraft])
 
-  const buildNode = useCallback((stage: OutlineWorkshopStage) => {
+  const buildNode = useCallback((stage: OutlineWorkshopStage, executionAI: Pick<typeof ai, 'start'> = ai) => {
     if (project.id == null || chapter.id == null) throw new Error('章节身份缺失。')
     return createOutlineWorkshopNode({
       stage,
       projectId: project.id,
       chapterIdentity: chapter.id,
-      ai,
+      ai: executionAI,
       qualityGate: stage === 'quality'
         ? output => evaluate(output).gate
         : undefined,
@@ -207,7 +226,9 @@ export default function ChapterOutlineWorkshop({
   const runPrepared = useCallback(async (
     prepared: PreparedGenerationNode,
     messages = prepared.messages,
+    control?: OutlineWorkshopModelControl,
   ) => {
+    if (control?.signal.aborted) return 'cancelled' as const
     const runId = runRef.current + 1
     runRef.current = runId
     const runningStage = activeStage
@@ -218,42 +239,74 @@ export default function ChapterOutlineWorkshop({
     setError('')
     ai.reset()
     ai.setOperation(`outline.workshop.${activeStage}`)
+    const stop = () => ai.stop()
+    const writeView = (update: () => void) => { if (control) flushSync(update); else update() }
+    const restoreView = () => writeView(() => { setDraft(draft); setPromptPreview(promptPreview) })
+    let dispatchAllowed = false
+    const transport: StreamResult = {}
+    const executionAI: Pick<typeof ai, 'start'> = control ? {
+      start(actualMessages, override, meta) {
+        const request = { ...meta, transportRetryPolicy: 'none' as const }
+        const resolution = resolveRequestConfig({ ...useAIConfigStore.getState().config, ...override }, request)
+        transport.beforeModelDispatch = async () => {
+          control.signal.throwIfAborted()
+          if (runRef.current !== runId) throw new DOMException('Workshop step stopped', 'AbortError')
+          await control.beforeDispatch(resolution.config)
+          control.signal.throwIfAborted()
+          if (runRef.current !== runId) throw new DOMException('Workshop step stopped', 'AbortError')
+          dispatchAllowed = true
+        }
+        return ai.start(actualMessages, override, request, resolution, transport)
+      },
+    } : ai
+    control?.signal.addEventListener('abort', stop, { once: true })
     try {
       const result = await runGenerationNode(
-        buildNode(runningStage),
+        buildNode(runningStage, executionAI),
         prepared,
         { messages },
       )
-      if (runRef.current !== runId) return
-      setDraft(result.output)
-      setAttempts(current => ({
-        ...current,
-        [runningStage]: [
-          ...(current[runningStage] ?? []),
-          result.output,
-        ].filter((value, index, values) => value.trim() && values.indexOf(value) === index),
-      }))
-      if (runningStage === 'quality') setQuality(evaluate(result.output))
+      if (runRef.current !== runId || control?.signal.aborted) return dispatchAllowed ? 'needs_verification' as const : 'cancelled' as const
+      if (control && (transport.completion !== 'complete' || !result.output.trim())) {
+        if (!dispatchAllowed) restoreView()
+        return dispatchAllowed ? 'needs_verification' as const : 'failed' as const
+      }
+      writeView(() => {
+        setDraft(result.output)
+        setAttempts(current => ({
+          ...current,
+          [runningStage]: [...(current[runningStage] ?? []), result.output]
+            .filter((value, index, values) => value.trim() && values.indexOf(value) === index),
+        }))
+        if (runningStage === 'quality') setQuality(evaluate(result.output))
+      })
+      return 'candidate_ready' as const
     } catch (reason) {
-      if (runRef.current !== runId) return
-      setError(reason instanceof Error ? reason.message : '节点执行失败')
+      if (runRef.current !== runId || control?.signal.aborted) return dispatchAllowed ? 'needs_verification' as const : 'cancelled' as const
+      if (control && !dispatchAllowed) restoreView()
+      writeView(() => setError(reason instanceof Error ? reason.message : '节点执行失败'))
+      return dispatchAllowed ? 'needs_verification' as const : 'failed' as const
     } finally {
-      if (runRef.current === runId) setRunning(false)
+      control?.signal.removeEventListener('abort', stop)
+      if (runRef.current === runId) writeView(() => setRunning(false))
     }
-  }, [activeStage, ai, buildNode, evaluate])
+  }, [activeStage, ai, buildNode, draft, evaluate, promptPreview])
+
+  const prepareCurrent = () => {
+    if (!evidence || chapter.id == null) throw Error('校验证据尚未准备完成。')
+    return prepareGenerationNode(buildNode(activeStage), {
+      chapterTitle: chapter.title,
+      chapterSummary: chapter.summary || '',
+      assembled: evidence.assembled,
+      artifacts,
+      cognitionCatalog: formatCognitionCatalog(evidence.cognition.catalog),
+      canonCatalog: formatWorkshopCanonCatalog(evidence.canonFacts),
+    })
+  }
 
   const generateCurrent = () => {
-    if (!evidence || chapter.id == null) return
     try {
-      const node = buildNode(activeStage)
-      const prepared = prepareGenerationNode(node, {
-        chapterTitle: chapter.title,
-        chapterSummary: chapter.summary || '',
-        assembled: evidence.assembled,
-        artifacts,
-        cognitionCatalog: formatCognitionCatalog(evidence.cognition.catalog),
-        canonCatalog: formatWorkshopCanonCatalog(evidence.canonFacts),
-      })
+      const prepared = prepareCurrent()
       setLastInputTokens(prepared.messages.reduce(
         (sum, message) => sum + estimateTokens(message.content),
         0,
@@ -269,11 +322,11 @@ export default function ChapterOutlineWorkshop({
   }
 
   const confirmCurrent = () => {
-    if (!draft.trim()) return
+    if (!draft.trim()) return false
     if (activeStage === 'quality') {
       const latest = evaluate(draft)
       setQuality(latest)
-      if (latest.gate.status === 'blocked') return
+      if (latest.gate.status === 'blocked') return false
     }
     try {
       const confirmed = confirmWorkshopArtifact(artifacts, activeStage, draft)
@@ -284,8 +337,10 @@ export default function ChapterOutlineWorkshop({
         setQuality(null)
         ai.reset()
       }
+      return true
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : '无法确认当前节点')
+      return false
     }
   }
 
@@ -301,19 +356,86 @@ export default function ChapterOutlineWorkshop({
     ai.reset()
   }
 
-  const adoptScenes = async () => {
-    if (activeStage !== 'scenes' || !draft.trim()) return
+  const editDraft = (value: string) => {
+    setDraft(value)
+    if (activeStage === 'quality') setQuality(evaluate(value))
+    else if (activeStage === 'scenes') setQuality(null)
+  }
+
+  const stopCurrent = () => {
+    runRef.current += 1
+    ai.stop()
+    setRunning(false)
+  }
+
+  const setTransparent = (enabled: boolean) => {
+    setTransparentMode(enabled)
+    setPromptPreview(null)
+  }
+
+  const adoptable = () => activeStage === 'scenes' && Boolean(draft.trim()) && !running && !adopting
+    && evidence != null && evaluate(draft, extractWorkshopSceneNarrative(draft)).gate.status === 'pass'
+
+  const beginAdoption = () => {
+    if (activeStage !== 'scenes' || !draft.trim() || running || adoptionLock.current) return false
     const finalQuality = evaluate(draft, extractWorkshopSceneNarrative(draft))
     setQuality(finalQuality)
-    if (finalQuality.gate.status === 'blocked') return
+    if (finalQuality.gate.status === 'blocked') return false
+    adoptionLock.current = true
     setAdopting(true)
+    return true
+  }
+  const endAdoption = () => { adoptionLock.current = false; setAdopting(false) }
+
+  const applyLocal = (edit: OutlineWorkshopLocalEdit) => {
+    if (edit.kind === 'stop' && running) { stopCurrent(); return true }
+    if (running || adopting) return false
+    if (edit.kind === 'retry-source' && !evidence && !initializing) { void initialize(); return true }
+    if (edit.kind === 'set-transparent' && edit.enabled !== transparentMode) { setTransparent(edit.enabled); return true }
+    if (edit.kind === 'preview-prompt' && transparentMode && evidence && !promptPreview) { generateCurrent(); return true }
+    if (edit.kind === 'dismiss-prompt' && promptPreview) { setPromptPreview(null); return true }
+    if (edit.kind === 'rewind' && OUTLINE_WORKSHOP_STAGES.indexOf(edit.stage) < OUTLINE_WORKSHOP_STAGES.indexOf(activeStage)) {
+      rewindTo(edit.stage)
+      return true
+    }
+    if (!evidence || promptPreview) return false
+    if (edit.kind === 'confirm-step' && activeStage !== 'scenes') return confirmCurrent()
+    if (edit.kind === 'edit-draft' && draft) { editDraft(edit.text); return true }
+    if (edit.kind === 'restore-attempt') {
+      const previous = attempts[activeStage]?.[edit.index]
+      if (previous !== undefined) { editDraft(previous); return true }
+    }
+    return false
+  }
+
+  useLayoutEffect(() => {
+    const currentPrompt = promptPreview && editedPrompt?.prepared === promptPreview
+      ? { ...promptPreview, messages: editedPrompt.messages } : promptPreview
+    session.current = {
+      read: () => ({ stage: activeStage, artifacts, attempts, draft, prompt: currentPrompt, transparent: transparentMode,
+        initializing, busy: running || adopting, ready: evidence != null, quality: quality?.gate.status ?? null,
+        failure: Boolean(error || ai.error), worldGroupId, source: evidence?.source ?? null }),
+      apply: applyLocal, prepare: prepareCurrent, generate: runPrepared, canAdopt: adoptable, beginAdoption, endAdoption,
+    }
+  })
+  useLayoutEffect(() => {
+    if (!scope || chapter.id == null) return
+    return registerOutlineWorkshop({ scope, nodeId: chapter.id, instanceId: nanoid(),
+      read: () => session.current!.read(), apply: edit => session.current!.apply(edit), prepare: () => session.current!.prepare(),
+      generate: (prepared, messages, control) => session.current!.generate(prepared, messages, control),
+      canAdopt: () => session.current!.canAdopt(), beginAdoption: () => session.current!.beginAdoption(),
+      endAdoption: () => session.current!.endAdoption() })
+  }, [scope, chapter.id])
+
+  const adoptScenes = async () => {
+    if (!beginAdoption()) return
     try {
       const ok = await onAdopt(draft)
       if (ok) onClose()
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : '采纳场景卡失败')
     } finally {
-      setAdopting(false)
+      endAdoption()
     }
   }
 
@@ -347,7 +469,7 @@ export default function ChapterOutlineWorkshop({
               <button
                 type="button"
                 disabled={index > activeIndex}
-                onClick={() => index < activeIndex && rewindTo(stage)}
+                onClick={() => !adopting && index < activeIndex && rewindTo(stage)}
                 className={`rounded px-2 py-1 text-[11px] ${
                   active
                     ? 'bg-accent text-white'
@@ -394,10 +516,8 @@ export default function ChapterOutlineWorkshop({
             <input
               type="checkbox"
               checked={transparentMode}
-              onChange={event => {
-                setTransparentMode(event.target.checked)
-                setPromptPreview(null)
-              }}
+              disabled={adopting}
+              onChange={event => setTransparent(event.target.checked)}
               className="mt-0.5 accent-accent"
             />
             每个节点发送前预览/编辑最终消息（一次性，不保存）
@@ -406,9 +526,11 @@ export default function ChapterOutlineWorkshop({
           {promptPreview ? (
             <PromptPreviewGate
               messages={promptPreview.messages}
+              draftMessages={editedPrompt?.prepared === promptPreview ? editedPrompt.messages : promptPreview.messages}
               backLabel="返回当前步骤"
               onBack={() => setPromptPreview(null)}
               onConfirm={messages => { void runPrepared(promptPreview, messages) }}
+              onDraftChange={messages => setEditedPrompt({ prepared: promptPreview, messages })}
             />
           ) : (
             <>
@@ -417,24 +539,15 @@ export default function ChapterOutlineWorkshop({
                   <textarea
                     aria-label={`${OUTLINE_WORKSHOP_STAGE_META[activeStage].title}产物`}
                     value={displayedOutput}
-                    disabled={running}
-                    onChange={event => {
-                      const next = event.target.value
-                      setDraft(next)
-                      if (activeStage === 'quality') setQuality(evaluate(next))
-                      else if (activeStage === 'scenes') setQuality(null)
-                    }}
+                    disabled={running || adopting}
+                    onChange={event => editDraft(event.target.value)}
                     rows={activeStage === 'quality' || activeStage === 'scenes' ? 16 : 12}
                     className="w-full resize-y rounded border border-border bg-bg-base px-3 py-2 text-xs leading-6 text-text-primary focus:border-accent focus:outline-none disabled:opacity-80"
                   />
                   {running && (
                     <button
                       type="button"
-                      onClick={() => {
-                        runRef.current += 1
-                        ai.stop()
-                        setRunning(false)
-                      }}
+                      onClick={stopCurrent}
                       className="flex items-center gap-1 text-xs text-error"
                     >
                       <Square className="h-3 w-3" /> 停止本步
@@ -486,7 +599,8 @@ export default function ChapterOutlineWorkshop({
                         </pre>
                         <button
                           type="button"
-                          onClick={() => setDraft(attempt)}
+                          disabled={adopting}
+                          onClick={() => editDraft(attempt)}
                           className="mt-1 text-[10px] text-accent hover:underline"
                         >
                           采用此版本继续编辑

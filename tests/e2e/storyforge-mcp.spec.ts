@@ -975,6 +975,190 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
 }
 
 
+test('MCP operates all five steps of the original chapter outline workshop in both narrative projects', async ({ page }) => {
+  test.setTimeout(120_000)
+  const endpoint = 'https://mcp-outline-workshop.invalid/v1', model = 'outline-workshop-fixture'
+  const stages = ['scan', 'motivation', 'collision', 'quality', 'scenes'] as const
+  const authorEdit = '本次作者在原生预览里补充的岸边提示。'
+  const answer = {
+    scan: '渡口现状：旧绳结还在。', motivation: '船工希望找回渡口账册。', collision: '船工询问，证人拒绝，双方核对渡船。',
+    quality: JSON.stringify({ advisories: [], cognitionReferences: [], canonClaims: [] }),
+    scenes: JSON.stringify({ openingHook: '船工摸到绳结', endingCliffhanger: '船灯在雾里熄灭', sceneLocation: '停用渡口',
+      emotionArc: 'rising', appearingCharacterIds: [], foreshadowIds: [], prohibitions: ['账册暂不公开'],
+      scenes: [{ title: '渡口留下的绳结', summary: '船工沿着绳结查到停用渡口。', location: '停用渡口',
+        conflict: '证人坚持没有见过渡船。', pace: 'medium', characterIds: [], estimatedWords: 700 }],
+      cognitionReferences: [], canonClaims: [] }),
+  }
+  let stage: typeof stages[number] = 'scan'
+  let hold = false, releaseHeld: (() => void) | undefined
+  const requests: { stage: typeof stage; input: string; held: boolean }[] = []
+  await page.addInitScript(({ endpoint, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'outline-workshop-fixture-only',
+      baseUrl: endpoint, model, temperature: 0, maxTokens: 4096 }))
+  }, { endpoint, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl: endpoint, model }, 64_000)
+  await page.route(endpoint + '/chat/completions', async route => {
+    const actual = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    expect(actual.model).toBe(model)
+    requests.push({ stage, input: actual.messages.map(item => item.content).join('\n'), held: hold })
+    if (hold) {
+      await new Promise<void>(resolve => { releaseHeld = resolve })
+      await route.abort().catch(() => undefined)
+      return
+    }
+    const chunks = [{ choices: [{ index: 0, delta: { content: answer[stage] }, finish_reason: null }] },
+      { choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] }]
+    await route.fulfill({ contentType: 'text/event-stream', body: chunks.map(chunk => `data: ${JSON.stringify(chunk)}\n\n`).join('') + 'data: [DONE]\n\n' })
+  })
+  await openHome(page)
+  const fixtures = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts', schemaPath = '/storyforge/src/lib/db/schema.ts'
+    const [{ createWorkspace }, { db }] = await Promise.all([
+      import(workspacePath) as Promise<typeof import('../../src/lib/workspace/create-workspace')>,
+      import(schemaPath) as Promise<typeof import('../../src/lib/db/schema')>,
+    ])
+    const results = []
+    for (const purpose of ['independent-work', 'world-engine'] as const) {
+      const { scope } = await createWorkspace({ name: '渡口工坊 ' + purpose, description: '', genres: [], status: 'drafting',
+        targetWordCount: 20_000 }, { purpose, kind: 'novel', novelProfile: 'long',
+        importedNovelText: '第一章 往信\n船工把信送到停用渡口。\n第二章 账册\n另一个章节的原稿。' })
+      const [chapter, sibling] = await db.chapters.where('projectId').equals(scope.projectId).toArray()
+      results.push({ projectId: scope.projectId, nodeId: chapter.outlineNodeId, siblingId: sibling.outlineNodeId })
+    }
+    return results
+  })
+  for (const [index, fixture] of fixtures.entries()) {
+    const { nodeId } = fixture
+    const settings = './home/settings?project=' + fixture.projectId
+    await page.goto(settings)
+    let client = await connect(page, '授权操作当前工作区')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const workshop = page.getByTestId('chapter-outline-workshop')
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const get = async () => (await invoke(client, 'work_scene_outline_workshop_get', { nodeId })).result as {
+      revision: string; mounted: boolean; workshop: { stage: string; ready: boolean; busy: boolean;
+        parts: { kind: string; hash: string; stage: string; index?: number }[] } | null
+    }
+    const settle = async (pending: ToolResponse, state: string) => {
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      await approve()
+      return waitForOperation(client, pending.operationId!, state)
+    }
+    const currentArgs = async (requestKey: string) => ({ nodeId, requestKey, expectedRevision: (await get()).revision })
+    const change = async (requestKey: string, action: Record<string, unknown>, state = 'completed') =>
+      settle(await invoke(client, 'work_scene_outline_workshop_change', { ...await currentArgs(requestKey), change: action }), state)
+    const read = async (requestKey: string, current: Awaited<ReturnType<typeof get>>, kind: string) => {
+      const part = current.workshop?.parts.find(item => item.kind === kind && item.stage === current.workshop?.stage)
+      expect(part).toBeDefined()
+      const result = await settle(await invoke(client, 'work_scene_outline_workshop_read', { nodeId, requestKey,
+        expectedRevision: current.revision, part: { kind, hash: part!.hash } }), 'completed')
+      const attachment = result.result?.attachment as McpTestAttachment
+      const original = (await readMcpAttachment(client, attachment)).toString('utf8')
+      await invoke(client, 'attachment_release', { attachmentId: attachment.id })
+      return original
+    }
+    try {
+      expect((await invoke(client, 'work_scene_outline_workshop_get', { nodeId: fixtures[1 - index].nodeId })).state).toBe('not_available')
+      expect(await get()).toMatchObject({ mounted: false, workshop: null })
+      await settle(await invoke(client, 'work_chapter_open', { requestKey: 'outline-workshop-enter-chapter', outlineNodeId: nodeId,
+        expectedRevision: (await invoke(client, 'work_outline_list')).result?.expectedRevision, openEditor: true }), 'completed')
+      await expect.poll(get).toMatchObject({ mounted: true, workshop: null })
+      await change('outline-workshop-open-original', { kind: 'open' })
+      await expect(workshop.getByRole('heading')).toBeVisible()
+      await expect.poll(get).toMatchObject({ workshop: { stage: 'scan', ready: true } })
+
+      stage = 'scan'
+      if (index === 0) {
+        hold = true
+        const heldArgs = await currentArgs('outline-workshop-held')
+        const pending = await invoke(client, 'work_scene_outline_workshop_generate', heldArgs)
+        expect(pending.state).toBe('awaiting_author')
+        expect(requests).toHaveLength(0)
+        await approve()
+        await expect.poll(() => Boolean(releaseHeld)).toBe(true)
+        await change('outline-workshop-stop', { kind: 'stop' })
+        releaseHeld?.()
+        hold = false
+        const stopped = await waitForOperation(client, pending.operationId!, 'needs_verification')
+        expect(await invoke(client, 'work_scene_outline_workshop_generate', heldArgs)).toEqual(stopped)
+        expect(requests).toHaveLength(1)
+        await change('outline-workshop-show-prompt', { kind: 'set-transparent', enabled: true })
+        await change('outline-workshop-preview-scan', { kind: 'preview-prompt' })
+        const prompt = workshop.getByTestId('prompt-preview-gate').getByLabel(/^User Prompt/)
+        await prompt.fill(await prompt.inputValue() + '\n' + authorEdit)
+        const original = await read('outline-workshop-read-prompt', await get(), 'prompt')
+        expect(original).toContain(authorEdit)
+        const late = await invoke(client, 'work_scene_outline_workshop_generate', await currentArgs('outline-workshop-older-context'))
+        const siblingSummary = await page.evaluate(async nodeId => {
+          const path = '/storyforge/src/lib/db/schema.ts'
+          const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+          const previous = (await db.outlineNodes.get(nodeId))!.summary
+          await db.outlineNodes.update(nodeId, { summary: '作者在审批期间修改了相邻章纲。' })
+          return previous
+        }, fixture.siblingId)
+        await settle(late, 'conflict')
+        expect(requests).toHaveLength(1)
+        await expect(prompt).toHaveValue(new RegExp(authorEdit))
+        await page.evaluate(async ({ nodeId, summary }) => {
+          const path = '/storyforge/src/lib/db/schema.ts'
+          const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+          await db.outlineNodes.update(nodeId, { summary })
+        }, { nodeId: fixture.siblingId, summary: siblingSummary })
+      }
+      for (const current of stages) {
+        stage = current
+        const generated = await settle(await invoke(client, 'work_scene_outline_workshop_generate', await currentArgs(`workshop-generate-${current}`)), 'candidate_ready')
+        expect(generated.result).toMatchObject({ workshop: { stage: current } })
+        const status = await get()
+        expect(await read(`workshop-read-${current}`, status, 'attempt')).toBe(answer[current])
+        if (current === 'scenes') break
+        if (current === 'scan' && index === 0) {
+          expect(requests.at(-1)?.input).toContain(authorEdit)
+          await change('outline-workshop-edit-scan', { kind: 'edit-draft', text: '作者修订了扫描结论。' })
+          expect((await invoke(client, 'work_scene_outline_workshop_change', { nodeId, expectedRevision: status.revision,
+            requestKey: 'outline-workshop-stale-scan', change: { kind: 'confirm-step' } })).state).toBe('conflict')
+          await change('outline-workshop-confirm-edited-scan', { kind: 'confirm-step' })
+          await change('outline-workshop-rewind-scan', { kind: 'rewind', stage: 'scan' })
+          await change('outline-workshop-restore-original-scan', { kind: 'restore-attempt', index: 0 })
+          expect(await read('outline-workshop-restored-draft', await get(), 'draft')).toBe(answer.scan)
+          await change('outline-workshop-hide-prompt', { kind: 'set-transparent', enabled: false })
+        }
+        await change(`workshop-confirm-${current}`, { kind: 'confirm-step' })
+      }
+      expect((await invoke(client, 'work_scene_outline_get', { nodeId })).result?.detailId).toBeNull()
+      const finalDraft = (await get()).workshop?.parts.find(part => part.kind === 'draft')
+      if (index === 0) {
+        await page.evaluate(async () => {
+          const path = '/storyforge/src/lib/db/schema.ts'
+          const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+          const reject = () => {
+            db.workNoteOperationReceipts.hook('creating').unsubscribe(reject)
+            throw new DOMException('isolated outline workshop receipt quota', 'QuotaExceededError')
+          }
+          db.workNoteOperationReceipts.hook('creating').subscribe(reject)
+        })
+        await change('outline-workshop-receipt-write-fault', { kind: 'adopt' }, 'failed')
+        expect((await invoke(client, 'work_scene_outline_get', { nodeId })).result?.detailId).toBeNull()
+        expect((await get()).workshop?.parts).toContainEqual(finalDraft)
+      }
+      const adoption = await change('outline-workshop-adopt-scenes', { kind: 'adopt' }, 'committed')
+      expect(adoption.result).toMatchObject({ nodeId, candidateHash: finalDraft!.hash, sceneCount: 1, prohibitionCount: 1 })
+      await expect(workshop).toHaveCount(0)
+      const saved = await settle(await invoke(client, 'work_scene_outline_read', { nodeId, requestKey: 'outline-workshop-saved-scenes',
+        expectedRevision: adoption.result?.expectedRevision }), 'completed')
+      const outline = JSON.parse((await readMcpAttachment(client, saved.result?.attachment as McpTestAttachment)).toString('utf8'))
+      expect(outline).toMatchObject({ scenes: [{ title: '渡口留下的绳结', summary: '船工沿着绳结查到停用渡口。' }], prohibitions: ['账册暂不公开'] })
+      await simulateMcpReplyLoss(page, adoption.operationId!)
+      await client.close()
+      await page.goto(settings)
+      client = await connect(page, '授权操作当前工作区')
+      expect(await invoke(client, 'operation_get', { operationId: adoption.operationId })).toEqual(adoption)
+    } finally { releaseHeld?.(); await client.close() }
+  }
+  expect(requests.filter(request => !request.held).map(request => request.stage)).toEqual([...stages, ...stages])
+})
+
 test('MCP generates native World suggestions and expands the selected World group in each project type', async ({ page }) => {
   test.setTimeout(150_000)
   const baseUrl = 'https://world-group-generation.invalid/v1'

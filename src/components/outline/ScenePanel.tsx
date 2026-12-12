@@ -3,7 +3,7 @@
  *
  * 展示并编辑某章节的细纲场景列表，支持 AI 一键拆场景。
  */
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Plus, Sparkles, ChevronDown, ChevronRight, Wand2 } from 'lucide-react'
 import { useDetailedOutlineStore } from '../../stores/detailed-outline'
 import { useOutlineStore } from '../../stores/outline'
@@ -15,6 +15,7 @@ import { useToast } from '../shared/Toast'
 import type { DetailedScene, Project, WorkspaceScope } from '../../lib/types'
 import ChapterOutlineWorkshop from './ChapterOutlineWorkshop'
 import { adoptChapterOutlineWorkshopResult } from '../../lib/outline/adopt-workshop'
+import { registerOutlineWorkshopView } from '../../lib/outline/mounted-outline-workshop'
 import { useDetailedOutlineGenerationController } from './useDetailedOutlineGenerationController'
 import CreativeArtifactSummary from '../agent/CreativeArtifactSummary'
 import DetailedSceneCard from './DetailedSceneCard'
@@ -70,6 +71,16 @@ export default function ScenePanel({ project, outlineNodeId, chapterTitle, chapt
     const failure = useDetailedOutlineStore.getState().loadError
     if (failure) throw new Error(failure)
   }, [loadAll, scope])
+  const setWorkshopOpen = useCallback((open: boolean) => {
+    if (open) setExpanded(true)
+    setShowWorkshop(open)
+  }, [])
+  const workshopAvailable = loaded && !loadError && Boolean(chapterNode)
+  useLayoutEffect(() => {
+    if (!workshopAvailable) return
+    return registerOutlineWorkshopView({ scope, nodeId: outlineNodeId, instanceId: nanoid(), setOpen: setWorkshopOpen,
+      refresh: reloadDetailed })
+  }, [workshopAvailable, scope, outlineNodeId, setWorkshopOpen, reloadDetailed])
   const {
     ai,
     enhanceAI,
@@ -144,6 +155,7 @@ export default function ScenePanel({ project, outlineNodeId, chapterTitle, chapt
     const result = await adoptChapterOutlineWorkshopResult({
       raw,
       projectId,
+      scope,
       outlineNodeId,
       chapterSummary,
       validCharacterIds: new Set(
@@ -191,8 +203,7 @@ export default function ScenePanel({ project, outlineNodeId, chapterTitle, chapt
         <span
           onClick={event => {
             event.stopPropagation()
-            setExpanded(true)
-            setShowWorkshop(value => !value)
+            setWorkshopOpen(!showWorkshop)
           }}
           className="p-1 text-text-muted hover:text-purple-500 rounded"
           title="五阶段章纲工坊"
@@ -208,11 +219,12 @@ export default function ScenePanel({ project, outlineNodeId, chapterTitle, chapt
             <ChapterOutlineWorkshop
               key={chapterNode.id}
               project={project}
+              scope={scope}
               chapter={chapterNode}
               nodes={nodes}
               characters={characters}
               onAdopt={handleAdoptWorkshop}
-              onClose={() => setShowWorkshop(false)}
+              onClose={() => setWorkshopOpen(false)}
             />
           )}
 

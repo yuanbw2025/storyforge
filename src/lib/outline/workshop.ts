@@ -429,6 +429,10 @@ export function evaluateWorkshopQuality(input: {
 
 type WorkshopAI = Pick<UseAIStreamReturn, 'start'>
 
+export function outlineWorkshopModelCategory(stage: OutlineWorkshopStage) {
+  return stage === 'quality' ? 'review.outline-workshop' : `outline.workshop.${stage}` as const
+}
+
 export function createOutlineWorkshopNode(input: {
   stage: OutlineWorkshopStage
   projectId: number
@@ -437,37 +441,14 @@ export function createOutlineWorkshopNode(input: {
   qualityGate?: (output: string) => GenerationGateResult
 }): GenerationNode<OutlineWorkshopNodeInput, string> {
   const { stage, projectId, chapterIdentity, ai, qualityGate } = input
-  const run = (messages: ChatMessage[]) => {
-    if (stage === 'scan') {
-      return ai.start(messages, undefined, {
-        formalEntryId: 'outline.workshop.scan', category: 'outline.workshop.scan', projectId,
-      })
-    }
-    if (stage === 'motivation') {
-      return ai.start(messages, undefined, {
-        formalEntryId: 'outline.workshop.motivation', category: 'outline.workshop.motivation', projectId,
-      })
-    }
-    if (stage === 'collision') {
-      return ai.start(messages, undefined, {
-        formalEntryId: 'outline.workshop.collision', category: 'outline.workshop.collision', projectId,
-      })
-    }
-    if (stage === 'quality') {
-      return ai.start(messages, undefined, {
-        formalEntryId: 'outline.workshop.quality', category: 'review.outline-workshop', projectId,
-      })
-    }
-    return ai.start(messages, undefined, {
-      formalEntryId: 'outline.workshop.scenes', category: 'outline.workshop.scenes', projectId,
-    })
-  }
   return {
     id: `outline.workshop.${stage}:${chapterIdentity}`,
     kind: `outline.workshop.${stage}`,
     editableInput: true,
     assembleInput: nodeInput => buildOutlineWorkshopMessages(stage, nodeInput),
-    run,
+    run: messages => ai.start(messages, undefined, {
+      formalEntryId: `outline.workshop.${stage}`, category: outlineWorkshopModelCategory(stage), projectId,
+    }),
     gate: stage === 'quality' && qualityGate ? qualityGate : undefined,
   }
 }

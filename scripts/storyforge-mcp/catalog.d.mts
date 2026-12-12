@@ -601,6 +601,19 @@ export interface McpToolArguments {
   storyforge_work_scene_outline_acknowledge_summary: RequestKey & ExpectedRevision & { nodeId: number }
   storyforge_work_scene_outline_coordination_get: { chapterId: number }
   storyforge_work_scene_outline_coordination_apply: RequestKey & ExpectedRevision & { chapterId: number; priority: 'outline' | 'beats' }
+  storyforge_work_scene_outline_workshop_get: { nodeId: number }
+  storyforge_work_scene_outline_workshop_read: RequestKey & { nodeId: number; expectedRevision: string; part: {
+    kind: 'draft' | 'prompt' | 'confirmed' | 'attempt'; hash: string
+  } }
+  storyforge_work_scene_outline_workshop_generate: RequestKey & { nodeId: number; expectedRevision: string; messageEdits?: string[] }
+  storyforge_work_scene_outline_workshop_change: RequestKey & { nodeId: number; expectedRevision: string; change:
+    | { kind: 'open' } | { kind: 'close' } | { kind: 'adopt' }
+    | { kind: 'retry-source' | 'preview-prompt' | 'dismiss-prompt' | 'confirm-step' | 'stop' }
+    | { kind: 'set-transparent'; enabled: boolean }
+    | { kind: 'edit-draft'; text: string }
+    | { kind: 'restore-attempt'; index: number }
+    | { kind: 'rewind'; stage: 'scan' | 'motivation' | 'collision' | 'quality' | 'scenes' }
+  }
   storyforge_work_scene_outline_batch_get: { runId?: number }
   storyforge_work_scene_outline_batch_start: RequestKey & ExpectedRevision & { nodeIds?: number[] }
   storyforge_work_scene_outline_batch_read: RequestKey & { runId: number; expectedLastSequence: number; nodeId: number;

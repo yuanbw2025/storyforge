@@ -404,6 +404,7 @@ interface PendingRequest {
   outlineBatchChange?: OutlineBatchChangeReview
   outlineBatchRecovery?: OutlineBatchRecovery
   detailedScene?: DetailedSceneReview
+  outlineWorkshopPromptHash?: string
   chapterCoordination?: Awaited<ReturnType<typeof import('./chapter-coordination').prepareMcpChapterCoordination>>
   sceneOutlineBatch?: McpSceneOutlineBatchReview
   sceneOutlineBatchStartHash?: string
@@ -1436,6 +1437,11 @@ export class McpApplication {
         case 'storyforge_work_scene_outline_get': {
           const { getMcpSceneOutline } = await import('./scene-outline')
           result = { state: 'available', result: await getMcpSceneOutline(owner!, command.args.nodeId) }
+          break
+        }
+        case 'storyforge_work_scene_outline_workshop_get': {
+          const { getMcpOutlineWorkshop } = await import('./outline-workshop')
+          result = { state: 'available', result: await getMcpOutlineWorkshop(owner!, command.args.nodeId) }
           break
         }
         case 'storyforge_work_scene_outline_coordination_get': {
@@ -3370,6 +3376,13 @@ export class McpApplication {
       const actual = await recoverMcpSceneWrite(await readAuthorizedWorkspace(this.auth), row.id)
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
     }
+    if (row.name === 'storyforge_work_scene_outline_workshop_change' && ['running', 'needs_verification'].includes(row.state)
+      && !this.executing.has(row.id)) {
+      const { recoverMcpOutlineWorkshopAdoption } = await import('./outline-workshop')
+      await readAuthorizedWorkspace(this.auth)
+      const actual = await recoverMcpOutlineWorkshopAdoption(this.auth, row.id)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
     if (row.name === 'storyforge_work_scene_outline_candidate_decide') {
       const { recoverMcpSceneDecision } = await import('./scene-generation')
       const actual = await recoverMcpSceneDecision(await readAuthorizedWorkspace(this.auth), row.id)
@@ -4565,6 +4578,26 @@ export class McpApplication {
       const { readMcpSceneOutline } = await import('./scene-outline')
       const { meta } = await readMcpSceneOutline(await readAuthorizedWorkspace(this.auth), command.args)
       pending.target = [pending.target, meta.chapterTitle].filter(Boolean).join(' / ')
+    }
+    if (command.name === 'storyforge_work_scene_outline_workshop_read' || command.name === 'storyforge_work_scene_outline_workshop_change'
+      || command.name === 'storyforge_work_scene_outline_workshop_generate') {
+      const api = await import('./outline-workshop')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (command.name === 'storyforge_work_scene_outline_workshop_read') {
+        const { title, part } = await api.readMcpOutlineWorkshopPart(owner, command.args)
+        pending.target = [pending.target, title].filter(Boolean).join(' / ')
+        pending.authorText = { field: { label: '披露工坊中的原始内容', value: part.content, currentView: true } }
+      } else if (command.name === 'storyforge_work_scene_outline_workshop_change') {
+        const { current, field } = await api.prepareMcpOutlineWorkshopChange(owner, command.args)
+        pending.target = [pending.target, current.summary.chapterTitle].filter(Boolean).join(' / ')
+        pending.authorText = { field }
+      } else {
+        const { current, fields, promptHash, category } = await api.prepareMcpOutlineWorkshopGeneration(owner, command.args)
+        pending.target = [pending.target, current.summary.chapterTitle].filter(Boolean).join(' / ')
+        pending.authorText = { fields }
+        pending.outlineWorkshopPromptHash = promptHash
+        pending.model = await captureMcpModel(category, owner.scope.projectId)
+      }
     }
     if (command.name === 'storyforge_work_editor_settings_search') {
       const { prepareMcpEditorSettingLookup } = await import('./editor-setting-lookup')
@@ -6549,6 +6582,7 @@ export class McpApplication {
     let voiceStarted = false
     const controller = command.name === 'storyforge_world_map_paint_generate' || command.name === 'storyforge_work_chapter_organization_start'
       || command.name === 'storyforge_world_structure_generation_start'
+      || command.name === 'storyforge_work_scene_outline_workshop_generate'
       ? new AbortController() : undefined
     let settleRequest = () => {}
     if (controller) {
@@ -6856,6 +6890,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_impact_regeneration_start'
         || command.name === 'storyforge_work_chapter_organization_start' || command.name === 'storyforge_work_consistency_start'
         || command.name === 'storyforge_world_structure_generation_start'
+        || command.name === 'storyforge_work_scene_outline_workshop_generate'
         || command.name === 'storyforge_work_quality_start' || command.name === 'storyforge_work_quality_revise'
         || command.name === 'storyforge_work_inspiration_start'
         || command.name === 'storyforge_work_creative_rules_run_start'
@@ -7589,6 +7624,26 @@ export class McpApplication {
       return { state: 'completed', result: { ...meta,
         attachment: await this.attachments.add(blob, 'storyforge-scene-outline-' + meta.nodeId + '.json', this.auth.signal),
       } }
+    }
+    if (command.name === 'storyforge_work_scene_outline_workshop_read') {
+      const { readMcpOutlineWorkshopPart } = await import('./outline-workshop')
+      const { part } = await readMcpOutlineWorkshopPart(owner, command.args)
+      const { content, ...reference } = part
+      const json = part.kind === 'prompt'
+      const blob = new Blob([content], { type: json ? 'application/json' : 'text/plain;charset=utf-8' })
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { nodeId: command.args.nodeId, part: reference,
+        attachment: await this.attachments.add(blob, `storyforge-workshop-${command.args.nodeId}-${part.kind}.${json ? 'json' : 'txt'}`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_work_scene_outline_workshop_change') {
+      const { changeMcpOutlineWorkshop } = await import('./outline-workshop')
+      return changeMcpOutlineWorkshop(owner, this.auth, command.args, row)
+    }
+    if (command.name === 'storyforge_work_scene_outline_workshop_generate') {
+      const { runMcpOutlineWorkshop } = await import('./outline-workshop')
+      const signal = this.cancellableRequests.get(row.id)?.controller.signal
+      if (!signal || !pending.outlineWorkshopPromptHash) throw mcpUnavailable()
+      return runMcpOutlineWorkshop(owner, this.auth, command.args, pending.outlineWorkshopPromptHash, pending.model, signal)
     }
     if (command.name === 'storyforge_work_scene_outline_write') {
       const { writeMcpSceneOutline } = await import('./scene-outline')
