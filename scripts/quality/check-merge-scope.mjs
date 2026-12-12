@@ -64,7 +64,7 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => /^src\/lib\/registry\/(?:context-sources|field-registry|adoption-schema)\.ts$/.test(path))) scripts.add('check:ai-manual')
   if (paths.includes('tests/acceptance/narrative-world/manifest-v1.json')) scripts.add('check:narrative-world')
   const nodeTests = new Set(present.filter(path => nodeTest.test(path)))
-  if (paths.some(path => /^(?:docs\/assets\/readme\/|website-docs\/public\/assets\/current\/)/.test(path)
+  if (paths.some(path => /^(?:docs\/assets\/readme\/|website-docs\/public\/assets\/current\/|website-docs\/public\/images\/tutorials\/)/.test(path)
     || path === 'docs/roadmap/internationalization-public-media-manifest.json' || /^scripts\/i18n\/public-document-media(?:\.test)?\.mjs$/.test(path))) {
     scripts.add('check:i18n:public-media')
     scripts.add('check:i18n:documents')
@@ -269,7 +269,10 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => ['src/components/avg/AssemblyWorkbench.tsx', 'src/components/avg/VisualPlanningPanel.tsx'].includes(path))) units.push('tests/regression/R-AVG-04A7-v5-panel-guard.test.tsx')
   if (paths.some(path => ['scripts/i18n/bind-project-display-maps.mjs', 'src/components/text-game/TextOpenWorldCreatorQualityStudio.tsx'].includes(path))) units.push('tests/regression/R-OPEN-WORLD5-creator-quality-ui.test.tsx')
   if (paths.some(path => ['src/components/text-game/TextOpenWorldCreatorBriefStudio.tsx', 'src/lib/open-world/creator-brief.ts'].includes(path))) units.push('tests/regression/R-OPEN-WORLD5-creator-brief.test.ts', 'tests/regression/R-OPEN-WORLD5-creator-brief-ui.test.tsx')
-  if (paths.includes('src/components/text-game/TextOpenWorldCreatorProductionReadiness.tsx')) units.push('tests/regression/R-OPEN-WORLD5-production-readiness-ui.test.tsx')
+  if (paths.some(path => ['src/components/text-game/TextOpenWorldCreatorStudio.tsx', 'src/lib/open-world/creator-source.ts'].includes(path))) units.push('tests/regression/R-OPEN-WORLD5-creator-source.test.ts', 'tests/regression/R-OPEN-WORLD5-creator-source-ui.test.tsx')
+  if (paths.includes('src/components/text-game/TextOpenWorldCreatorWorkflow.tsx')) units.push('tests/regression/R-OPEN-WORLD5-creator-brief-ui.test.tsx')
+  if (paths.includes('src/pages/TextGameDevelopmentPage.tsx')) units.push('tests/regression/R-BUG030-open-world-layout.test.tsx', 'tests/regression/R-OPEN-WORLD5-creator-entry-ui.test.tsx')
+  if (paths.some(path => ['src/components/text-game/TextOpenWorldCreatorProductionReadiness.tsx', 'src/lib/open-world/creator-production-preflight.ts'].includes(path))) units.push('tests/regression/R-OPEN-WORLD5-production-preflight.test.ts', 'tests/regression/R-OPEN-WORLD5-production-readiness-ui.test.tsx')
   if (paths.some(path => ['src/lib/open-world/player-library.ts', 'src/components/text-game/TextOpenWorldLauncher.tsx',
     'src/components/outline/OutlinePanel.tsx', 'src/components/settings/CreativeReliabilityEvalPanel.tsx',
     'src/components/settings/H86HumanReviewPanel.tsx', 'src/components/settings/H86StoryArcEvalPanel.tsx',

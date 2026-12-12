@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { ProjectCopyText as FixedPreflightCopy } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
@@ -179,14 +181,14 @@ async function createPriceQuote(input: {
   if (input.pricing.mode === 'catalog') {
     const price = knownProviderModelPrice(input.provider, input.model)
     if (!price || !input.catalogPricingEligible) {
-      input.blockers.push('当前提供商、模型与商业端点没有可验证的内置价格，请录入供应商报价快照。')
+      input.blockers.push(PREFLIGHT_FIXED_MESSAGES[0].original)
       return null
     }
     body = {
       schema: 'storyforge.text-open-world-creator-price-quote', version: 1,
       provider: input.provider, model: input.model,
       source: 'storyforge-catalog',
-      sourceLabel: 'StoryForge 内置工程估价表',
+      sourceLabel: PREFLIGHT_FIXED_MESSAGES[1].original,
       catalogVersion: AI_MODEL_PRICE_CATALOG_VERSION_V1,
       asOf: AI_MODEL_PRICE_CATALOG_AS_OF_V1,
       currency: 'USD',
@@ -195,14 +197,14 @@ async function createPriceQuote(input: {
     }
   } else if (input.pricing.mode === 'local-zero') {
     if (!input.endpointIsLocal || !['ollama', 'custom'].includes(input.provider)) {
-      input.blockers.push('零 token 费用只允许用于 localhost/127.0.0.1/::1 上的 Ollama 或自定义本地服务。')
+      input.blockers.push(PREFLIGHT_FIXED_MESSAGES[2].original)
       return null
     }
     body = {
       schema: 'storyforge.text-open-world-creator-price-quote', version: 1,
       provider: input.provider, model: input.model,
       source: 'author-confirmed-local-zero',
-      sourceLabel: '作者确认的本地自托管 token 费用',
+      sourceLabel: PREFLIGHT_FIXED_MESSAGES[3].original,
       catalogVersion: null,
       asOf: 'local-runtime',
       currency: 'USD', inputUsdPerMillionTokens: 0, outputUsdPerMillionTokens: 0,
@@ -219,10 +221,10 @@ async function createPriceQuote(input: {
       && input.provider === 'agnes' && input.catalogPricingEligible
       && manual?.accountZeroCostConfirmed === true
     if (!validRate(inputRate) || !validRate(outputRate) || (inputRate + outputRate <= 0 && !accountZero)) {
-      input.blockers.push('请填写非负且不同时为零的输入、输出 token 单价。')
+      input.blockers.push(PREFLIGHT_FIXED_MESSAGES[4].original)
     }
-    if (!label) input.blockers.push('请用不含 URL、查询参数或任何凭证内容的短文字注明人工报价来源。')
-    if (!isCalendarDate(asOf)) input.blockers.push('请填写真实有效的人工报价核对日期（YYYY-MM-DD）。')
+    if (!label) input.blockers.push(PREFLIGHT_FIXED_MESSAGES[5].original)
+    if (!isCalendarDate(asOf)) input.blockers.push(PREFLIGHT_FIXED_MESSAGES[6].original)
     if (!validRate(inputRate) || !validRate(outputRate) || (inputRate + outputRate <= 0 && !accountZero)
       || !label || !isCalendarDate(asOf)) return null
     body = {
@@ -426,7 +428,7 @@ async function parsePriceQuote(
     if (!binding.catalogPricingEligible || !known
       || catalogVersion !== AI_MODEL_PRICE_CATALOG_VERSION_V1
       || asOf !== AI_MODEL_PRICE_CATALOG_AS_OF_V1
-      || sourceLabel !== 'StoryForge 内置工程估价表'
+      || sourceLabel !== PREFLIGHT_FIXED_MESSAGES[1].original
       || inputRate !== known.input || outputRate !== known.output) {
       preflightFail(new SfProjectCopyText("/source_e2478e48fa28891a03a192ba",'内置价格快照与当前版本化目录不一致'))
     }
@@ -442,7 +444,7 @@ async function parsePriceQuote(
       preflightFail(new SfProjectCopyText("/source_efd3b60163d83c2111397e85",'作者价格快照不符合人工报价合同'))
     }
   } else if (catalogVersion !== null || asOf !== 'local-runtime'
-    || sourceLabel !== '作者确认的本地自托管 token 费用'
+    || sourceLabel !== PREFLIGHT_FIXED_MESSAGES[3].original
     || inputRate !== 0 || outputRate !== 0
     || !['ollama', 'custom'].includes(provider)
     || !isTextOpenWorldCreatorLocalEndpointV1(binding.endpointOrigin)) {
@@ -555,20 +557,20 @@ async function currentProviderBinding(input: TextOpenWorldCreatorPreflightRuntim
   const maxTokens = validExplicitMaxTokens(aiConfig.maxTokens) ? aiConfig.maxTokens : 0
   const contextWindow = null
   if (credentialInEndpoint) {
-    blockers.push('模型服务地址疑似包含凭证内容；已拒绝写入检查快照，请在设置中清理地址。')
-  } else if (!endpoint) blockers.push('模型服务地址无效；请在设置中填写有效的 HTTP(S) 地址。')
+    blockers.push(PREFLIGHT_FIXED_MESSAGES[7].original)
+  } else if (!endpoint) blockers.push(PREFLIGHT_FIXED_MESSAGES[8].original)
   if (endpoint && !endpoint.secureTransport) {
-    blockers.push('远程模型必须使用 HTTPS；HTTP 只允许本机 loopback 服务。')
+    blockers.push(PREFLIGHT_FIXED_MESSAGES[9].original)
   }
   if (inspectedEndpoint?.embeddedSensitiveParts) {
-    blockers.push('模型服务基地址不能包含用户名、密码、查询参数或 fragment。')
+    blockers.push(PREFLIGHT_FIXED_MESSAGES[10].original)
   }
-  if (credentialInModel) blockers.push('模型名称包含凭证内容；已拒绝写入检查快照。')
-  else if (!model) blockers.push(rawModel ? '模型名称过长；请填写不超过 500 个字符的模型 ID。' : '模型名称为空；请先在设置中选择或填写模型。')
-  if (!credentialPresent && !localNoKey) blockers.push('当前远程模型没有可用 API Key。')
+  if (credentialInModel) blockers.push(PREFLIGHT_FIXED_MESSAGES[11].original)
+  else if (!model) blockers.push(rawModel ? PREFLIGHT_FIXED_MESSAGES[12].original : PREFLIGHT_FIXED_MESSAGES[13].original)
+  if (!credentialPresent && !localNoKey) blockers.push(PREFLIGHT_FIXED_MESSAGES[14].original)
   if (!Number.isFinite(aiConfig.temperature) || aiConfig.temperature < 0
-    || aiConfig.temperature > MAXIMUM_TEMPERATURE_V1) blockers.push('模型温度配置无效。')
-  if (!validExplicitMaxTokens(aiConfig.maxTokens)) blockers.push('模型输出上限配置无效。')
+    || aiConfig.temperature > MAXIMUM_TEMPERATURE_V1) blockers.push(PREFLIGHT_FIXED_MESSAGES[15].original)
+  if (!validExplicitMaxTokens(aiConfig.maxTokens)) blockers.push(PREFLIGHT_FIXED_MESSAGES[16].original)
   const endpointRouteHash = await hashConfiguredTextEndpointRouteV1(endpoint?.route ?? '')
   const providerBindingBody = {
     schema: 'storyforge.text-open-world-creator-provider-binding' as const,
@@ -645,23 +647,23 @@ export async function createTextOpenWorldCreatorProductionPreflightV1(input: {
   }
   const estimate = { ...estimateBody, estimateHash: await hashCanonicalValue(estimateBody) }
   if (estimate.recommendedModelCalls > estimate.maximumModelCalls) {
-    blockers.push('完整生产 DAG 的推荐调用数已经超过产品硬上限。')
+    blockers.push(PREFLIGHT_FIXED_MESSAGES[17].original)
   }
   if (estimatedTextCostUsd != null && estimatedTextCostUsd > budget.maximumEstimatedCostUsd) {
     blockers.push(`当前文本模型预估上限 $${estimatedTextCostUsd.toFixed(2)} 超过单 Build $${budget.maximumEstimatedCostUsd.toFixed(2)} 硬保护。`)
   }
   if (priceQuote?.source === 'storyforge-catalog') {
-    warnings.push('内置价格是版本化工程估算，不是供应商账单；开始生产前仍需作者核对。')
+    warnings.push(PREFLIGHT_FIXED_MESSAGES[18].original)
   } else if (priceQuote?.source === 'author-provided') {
-    warnings.push('人工价格由作者负责核对，StoryForge 不会把它冒充供应商实时账单。')
+    warnings.push(PREFLIGHT_FIXED_MESSAGES[19].original)
   } else if (priceQuote?.source === 'author-confirmed-local-zero') {
-    warnings.push('零 token 费用不包含本地硬件、电力或托管基础设施成本。')
+    warnings.push(PREFLIGHT_FIXED_MESSAGES[20].original)
   } else if (priceQuote?.source === 'author-confirmed-account-zero') {
-    warnings.push('零费用来自作者对当前 Agnes 账户的确认，不代表供应商对所有账户永久免费；调用、token、时长和失败恢复保护仍然生效。')
+    warnings.push(PREFLIGHT_FIXED_MESSAGES[21].original)
   }
-  warnings.push('当前估算只覆盖文本模型；头像、背景等媒资在 G5-08 形成实际排产后必须单独报价确认。')
+  warnings.push(PREFLIGHT_FIXED_MESSAGES[22].original)
   if (providerBinding.credentialMode === 'remembered-browser') {
-    warnings.push('当前 Key 由作者选择保存在浏览器本地；默认会话存储更适合共享设备。')
+    warnings.push(PREFLIGHT_FIXED_MESSAGES[23].original)
   }
   const body = {
     schema: 'storyforge.text-open-world-creator-production-preflight' as const,
@@ -932,4 +934,38 @@ export function describeTextOpenWorldProviderFailureV1(cause: unknown): TextOpen
     kind: 'unknown-result', message: '模型请求失败或结果状态未知，系统不会隐藏重发。',
     retryHint: '查看安全运行证据并由作者决定继续方式。',
   }
+}
+
+// Canonical report bytes remain unchanged for their hashes and receipts. Only
+// these project-owned diagnostics are presented through their master keys.
+const PREFLIGHT_FIXED_MESSAGES = [
+  new FixedPreflightCopy("/source_c75e02aceeb326982b7099fa", "当前提供商、模型与商业端点没有可验证的内置价格，请录入供应商报价快照。"),
+  new FixedPreflightCopy("/source_d3cd6d3d452dbc60a817571f", "StoryForge 内置工程估价表"),
+  new FixedPreflightCopy("/source_489c35f912e5f7851663e8ba", "零 token 费用只允许用于 localhost/127.0.0.1/::1 上的 Ollama 或自定义本地服务。"),
+  new FixedPreflightCopy("/source_0ab85ddd6c635fe3b7479a9e", "作者确认的本地自托管 token 费用"),
+  new FixedPreflightCopy("/source_6148ee5f1b0ad316b0c16ea9", "请填写非负且不同时为零的输入、输出 token 单价。"),
+  new FixedPreflightCopy("/source_eecf1045ecaba200729f26b1", "请用不含 URL、查询参数或任何凭证内容的短文字注明人工报价来源。"),
+  new FixedPreflightCopy("/source_7604f154f1f7c03315d2c00e", "请填写真实有效的人工报价核对日期（YYYY-MM-DD）。"),
+  new FixedPreflightCopy("/source_37edd32f92c310a2224ea836", "模型服务地址疑似包含凭证内容；已拒绝写入检查快照，请在设置中清理地址。"),
+  new FixedPreflightCopy("/source_a848ead872009e0183e2f931", "模型服务地址无效；请在设置中填写有效的 HTTP(S) 地址。"),
+  new FixedPreflightCopy("/source_374ccbe479baad88510c5bed", "远程模型必须使用 HTTPS；HTTP 只允许本机 loopback 服务。"),
+  new FixedPreflightCopy("/source_244e13b8e061e5577c58ee09", "模型服务基地址不能包含用户名、密码、查询参数或 fragment。"),
+  new FixedPreflightCopy("/source_501696d84457d688c6977042", "模型名称包含凭证内容；已拒绝写入检查快照。"),
+  new FixedPreflightCopy("/source_2e8f12fe9035ea839b36792a", "模型名称过长；请填写不超过 500 个字符的模型 ID。"),
+  new FixedPreflightCopy("/source_85682e81a57f7f07f3546214", "模型名称为空；请先在设置中选择或填写模型。"),
+  new FixedPreflightCopy("/source_2edac3c4319bb4c6209f0455", "当前远程模型没有可用 API Key。"),
+  new FixedPreflightCopy("/source_268b8f4fff84a6e6574ba51c", "模型温度配置无效。"),
+  new FixedPreflightCopy("/source_b3b7fa99952e2de67afbe99a", "模型输出上限配置无效。"),
+  new FixedPreflightCopy("/source_3044b424b03851e8c6fbe71b", "完整生产 DAG 的推荐调用数已经超过产品硬上限。"),
+  new FixedPreflightCopy("/source_e5a6877dbd5670a08a3a3f7b", "内置价格是版本化工程估算，不是供应商账单；开始生产前仍需作者核对。"),
+  new FixedPreflightCopy("/source_2b307d41d6ebb3a842007a0c", "人工价格由作者负责核对，StoryForge 不会把它冒充供应商实时账单。"),
+  new FixedPreflightCopy("/source_63513ac702b0e5dbaf44e111", "零 token 费用不包含本地硬件、电力或托管基础设施成本。"),
+  new FixedPreflightCopy("/source_ed9e99180e39789c586492f8", "零费用来自作者对当前 Agnes 账户的确认，不代表供应商对所有账户永久免费；调用、token、时长和失败恢复保护仍然生效。"),
+  new FixedPreflightCopy("/source_b562a8304b5f9651ef973a42", "当前估算只覆盖文本模型；头像、背景等媒资在 G5-08 形成实际排产后必须单独报价确认。"),
+  new FixedPreflightCopy("/source_99229af9a90fcc4fd91ecbae", "当前 Key 由作者选择保存在浏览器本地；默认会话存储更适合共享设备。"),
+] as const
+
+export function presentTextOpenWorldPreflightDiagnosticV1(message: string, locale: LangCode): string {
+  const fixed = PREFLIGHT_FIXED_MESSAGES.find(copy => copy.original === message)
+  return fixed ? fixed.formatNative(locale) : message
 }

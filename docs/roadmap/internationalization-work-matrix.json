@@ -814,7 +814,7 @@
       ],
       "prerequisiteRule": "05、06、07、14",
       "acceptance": "英文误报消除，专业步骤/行动/结局/存档和出口六语言通过",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
         "zh-CN": "pending",
         "en": "pending",
@@ -823,7 +823,14 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "commit": null,
+          "batch": "open-world-tutorial-copy-media-20261212",
+          "proof": "tests/fixtures/i18n/tutorial-integration-20261212.json",
+          "result": "Scoped native copy and five screenshot families checked; task and whole-product acceptance remain incomplete."
+        }
+      ],
       "openIssues": []
     },
     {
@@ -860,7 +867,7 @@
       ],
       "prerequisiteRule": "05、06、07、14",
       "acceptance": "全部玩法、运行反馈与设置返回覆盖，保持世界来源闸门",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
         "zh-CN": "pending",
         "en": "pending",
@@ -869,7 +876,14 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "commit": null,
+          "batch": "open-world-tutorial-copy-media-20261212",
+          "proof": "tests/fixtures/i18n/tutorial-integration-20261212.json",
+          "result": "Scoped native copy and five screenshot families checked; task and whole-product acceptance remain incomplete."
+        }
+      ],
       "openIssues": []
     },
     {
@@ -962,7 +976,7 @@
       ],
       "prerequisiteRule": "01、03",
       "acceptance": "全部页面/交互/链接/资源覆盖，预览不冒充正式产品能力",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
         "zh-CN": "pending",
         "en": "pending",
@@ -971,7 +985,14 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "commit": null,
+          "batch": "open-world-tutorial-copy-media-20261212",
+          "proof": "tests/fixtures/i18n/tutorial-integration-20261212.json",
+          "result": "Scoped native copy and five screenshot families checked; task and whole-product acceptance remain incomplete."
+        }
+      ],
       "openIssues": []
     },
     {
@@ -996,6 +1017,12 @@
           "batch": "public-documents-projection-20261205",
           "manifest": "website-docs/.vitepress/i18n-source-manifest.json",
           "result": "Six-language help source, native controls and focused checks integrated. README/legal/service response and whole-project acceptance remain pending."
+        },
+        {
+          "commit": null,
+          "batch": "open-world-tutorial-copy-media-20261212",
+          "proof": "tests/fixtures/i18n/tutorial-integration-20261212.json",
+          "result": "Scoped native copy and five screenshot families checked; task and whole-product acceptance remain incomplete."
         }
       ],
       "openIssues": []
@@ -1033,6 +1060,12 @@
           "batch": "media-failure-presentation-20261211",
           "proof": "tests/fixtures/i18n/media-failure-presentation-20261211.json",
           "result": "Native fixedfailure/provider wrapping integrated witholdraw evidence,unknown author text andretryauthority retained;fullproject acceptancepending."
+        },
+        {
+          "commit": null,
+          "batch": "open-world-tutorial-copy-media-20261212",
+          "proof": "tests/fixtures/i18n/tutorial-integration-20261212.json",
+          "result": "Scoped native copy and five screenshot families checked; task and whole-product acceptance remain incomplete."
         }
       ],
       "openIssues": [
@@ -1721,7 +1754,14 @@
         "LANG-15",
         "LANG-16"
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "commit": null,
+          "batch": "open-world-tutorial-copy-media-20261212",
+          "proof": "tests/fixtures/i18n/tutorial-integration-20261212.json",
+          "result": "Shared page/navigation and maturity copy only; remaining product paths pending."
+        }
+      ],
       "openIssues": []
     },
     {
@@ -1798,7 +1838,14 @@
         "LANG-15",
         "LANG-16"
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "commit": null,
+          "batch": "open-world-tutorial-copy-media-20261212",
+          "proof": "tests/fixtures/i18n/tutorial-integration-20261212.json",
+          "result": "New defaults, source/recovery/price display and five tutorial image families checked; remaining product paths pending."
+        }
+      ],
       "openIssues": []
     },
     {
@@ -1980,7 +2027,14 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "commit": null,
+          "batch": "open-world-tutorial-copy-media-20261212",
+          "proof": "tests/fixtures/i18n/tutorial-integration-20261212.json",
+          "result": "Five new native screenshot families share the existing media resolver and manifest. Other media and whole-surface acceptance remain pending."
+        }
+      ],
       "openIssues": []
     },
     {
@@ -2003,7 +2057,14 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "commit": null,
+          "batch": "open-world-tutorial-copy-media-20261212",
+          "proof": "tests/fixtures/i18n/tutorial-integration-20261212.json",
+          "result": "Five new native screenshot families share the existing media resolver and manifest. Other media and whole-surface acceptance remain pending."
+        }
+      ],
       "openIssues": []
     },
     {
@@ -13007,6 +13068,24 @@
         "874 language-sensitive rule markers still require disposition.",
         "Foreign locales remain ready:false; full project acceptance, push/PR, main merge, deployment and release have not occurred."
       ]
+    },
+    {
+      "id": "open-world-brief-copy-20261212",
+      "date": "2026-12-12",
+      "status": "complete-within-batch-only",
+      "sourceCommit": "f415492cb",
+      "proof": "tests/fixtures/i18n/open-world-brief-copy-20261212.json",
+      "scope": "New and explicitly reset fixed brief defaults, existing-session recovery with original command and author draft",
+      "integratedMain": false
+    },
+    {
+      "id": "open-world-tutorial-copy-media-20261212",
+      "date": "2026-12-12",
+      "status": "in-progress",
+      "baseCommit": "f415492cb",
+      "proof": "tests/fixtures/i18n/tutorial-integration-20261212.json",
+      "scope": "71 fixed copy keys and five native tutorial screenshot families; canonical records and authored values unchanged",
+      "integratedMain": false
     }
   ],
   "verificationPolicy": {
@@ -13161,10 +13240,11 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-12 当前：唯一六语言总表 78,120 行、468,720 格，缺译 0；App/播放器 54,877/30,208 key、510,510 个运行格，原生 1,044 格。来源增量 81,295 处，绑定 63,763；16,247 个来源角色、12,232 个来源行、35 项媒资、873 个语言规则及整体验收待处理，角色不是欠译或完成率。外语 ready:false，完整国际化未实现。",
+    "translationStatus": "2026-12-12 当前：唯一六语言总表 78,121 行、468,726 格，缺译 0；App/播放器 54,880/30,208 key、510,528 个运行格，原生 1,044 格。来源增量 81,306 处，绑定 63,860；16,161 个来源角色、12,166 个来源行、30 项媒资、873 个语言规则及整体验收待处理；这些角色不是欠译或完成率。外语 ready:false，完整国际化未实现。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
+      "Correct the known return-to-sources and reset-prefill action translations during the common action-wording pass, then refresh affected tutorial captures before semantic acceptance.",
       "Resolve the remaining machine/control ownership and binding roles at their actual callers; source collection alone is not acceptance.",
       "Review language-sensitive comparisons, switch/case markers, Markdown headings and structured examples together with matching rules; preserve genuine machine identities and author originals.",
       "Bind every collected project surface, client, player, document and media resource to the selected global language without rewriting user content. Check loading and switching centrally, then resolve only actual platform or locale differences.",
@@ -15766,6 +15846,29 @@
         "sourceCoverageComplete": false,
         "wholeProjectAccepted": false
       },
+      "wholeProjectAccepted": false
+    },
+    "latestScopedClosure": {
+      "date": "2026-12-12",
+      "proof": "tests/fixtures/i18n/tutorial-integration-20261212.json",
+      "masterRows": 78121,
+      "sourceCoverage": {
+        "collectedSourceRows": 62987,
+        "coveredSourceRows": 50821,
+        "unresolvedSourceRows": 12166,
+        "retainedUnusedTranslationRows": 781,
+        "sourceOccurrences": 81306,
+        "boundOccurrences": 63860,
+        "retainedOriginalOccurrences": 1285,
+        "unresolvedOccurrences": 16161,
+        "missingTranslations": 0,
+        "localeRulesPending": 873,
+        "mediaPending": 30,
+        "scopeErrors": 0,
+        "sourceCoverageComplete": false,
+        "wholeProjectAccepted": false
+      },
+      "wholeProjectRescanned": false,
       "wholeProjectAccepted": false
     }
   }

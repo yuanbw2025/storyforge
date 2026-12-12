@@ -32,7 +32,7 @@ Die Auswahl einer Quelle startet keine Produktion. Ältere Datensätze mit einem
 *Abbildung 1: Friere unter „Versionen und Archivierung“ zunächst die Revision ein und veröffentliche eine Weltversion. Übergib sie dann rechts an ein bestimmtes Produkt. Zu diesem Zeitpunkt wurde noch kein Spiel erstellt.*
 
 
-[![Auf der Seite zur Quellenbestätigung die Version und mögliche Lücken prüfen. „Weiter zum Gespräch mit dem Hauptagenten“ öffnet unten auf der Seite das Briefing und startet nicht direkt die Produktion.](/images/tutorials/interactive/openworld-source.webp)](/images/tutorials/interactive/openworld-source.webp)
+[![Auf der Seite zur Quellenbestätigung die Version und mögliche Lücken prüfen. „Weiter zum Gespräch mit dem Hauptagenten“ öffnet unten auf der Seite das Briefing und startet nicht direkt die Produktion.](/images/tutorials/de/interactive/openworld-source.png)](/images/tutorials/de/interactive/openworld-source.png)
 
 *Abbildung 2: Prüfen Sie auf der Seite zur Quellenbestätigung die Version und etwaige Lücken. „Weiter zur Besprechung mit dem Hauptagenten“ führt unten auf der Seite zum Briefing und startet nicht direkt die Produktion.*
 
@@ -56,17 +56,17 @@ Wenn du eine Figur aus einer archivierten Welt als Vorlage für die Hauptfigur w
 
 Wählen Sie zuerst „Entwurf speichern“. Öffnen Sie ihn erneut, um zu prüfen, ob er noch vorhanden ist, und schließen Sie dann „Briefing bestätigen“ ab. Eine erfolgreiche Bestätigung setzt den Status lediglich auf „Genehmigung ausstehend“. **Es wurde noch kein neuer Build erstellt, und der vollständige kostenpflichtige Produktionsdurchlauf wurde nicht automatisch gestartet**.
 
-[![Bereich für das Kernerlebnis im Briefing: Hauptfigur, Ziel, Konflikt und Einstiegsaufgabe eintragen, dann den Entwurf unten rechts speichern.](/images/tutorials/interactive/openworld-brief.webp)](/images/tutorials/interactive/openworld-brief.webp)
+[![Bereich für das Kernerlebnis im Briefing: Hauptfigur, Ziel, Konflikt und Einstiegsaufgabe eintragen, dann den Entwurf unten rechts speichern.](/images/tutorials/de/interactive/openworld-brief.png)](/images/tutorials/de/interactive/openworld-brief.png)
 
 *Abbildung 3: Kernbereich der Briefing-Erfahrung: füllen Sie Protagonist, Ziel, Konflikt und Einstiegsaufgabe aus und speichern Sie den Entwurf unten rechts.*
 
 
-[![Unter „Umfang, Medienressourcen und Abschlussbedingungen“ legst du Regionen, Orte, Haupthandlung und Enden zentral fest. Die Abbildung zeigt 2 zentrale Enden.](/images/tutorials/interactive/openworld-scale.webp)](/images/tutorials/interactive/openworld-scale.webp)
+[![Unter „Umfang, Medienressourcen und Abschlussbedingungen“ legst du Regionen, Orte, Haupthandlung und Enden zentral fest. Die Abbildung zeigt 2 zentrale Enden.](/images/tutorials/de/interactive/openworld-scale.png)](/images/tutorials/de/interactive/openworld-scale.png)
 
 *Abbildung 4: Unter „Umfang, Medien und Abschlussbedingungen“ legen Sie Regionen, Orte, Haupthandlungsstränge und Enden an einer Stelle fest. Im Bild sind 2 zentrale Enden eingestellt.*
 
 
-[![Die derzeitigen festen Grenzen des Produkts und die Bestätigung durch den Autor stehen am Ende des Briefings. Nach der Bestätigung erscheint „Modell und Budget prüfen“. Die Produktion hat noch nicht begonnen.](/images/tutorials/interactive/openworld-confirmation.webp)](/images/tutorials/interactive/openworld-confirmation.webp)
+[![Die derzeitigen festen Grenzen des Produkts und die Bestätigung durch den Autor stehen am Ende des Briefings. Nach der Bestätigung erscheint „Modell und Budget prüfen“. Die Produktion hat noch nicht begonnen.](/images/tutorials/de/interactive/openworld-confirmation.png)](/images/tutorials/de/interactive/openworld-confirmation.png)
 
 *Abb. 5: Die aktuellen festen Produktgrenzen und die Bestätigung durch den Autor stehen am Ende des Briefings. Nach der Bestätigung erscheint „Modell und Budget prüfen“. Die Produktion hat noch nicht begonnen.*
 
@@ -81,7 +81,7 @@ Wählen Sie zuerst „Entwurf speichern“. Öffnen Sie ihn erneut, um zu prüfe
 
 Wenn eine Quelle fehlt, die Konfiguration veraltet oder das Budget ungültig ist, beheben Sie das Problem anhand des entsprechenden Hinweises und starten Sie die Vorbereitung erneut. Ändern Sie die Datenbank nicht direkt und klicken Sie nicht mehrmals auf Starten.
 
-[![Seite zur Vorabprüfung von Modell und Budget. Die Verbindungsdomain ist unkenntlich gemacht und die abgebildeten Zugangsdaten sind noch nicht vollständig. Kümmere dich erst um die Hinweise zur Konfiguration und zum Preisangebot und bestätige dann das Budget.](/images/tutorials/interactive/openworld-model-budget.webp)](/images/tutorials/interactive/openworld-model-budget.webp)
+[![Seite zur Vorabprüfung von Modell und Budget. Die Verbindungsdomain ist unkenntlich gemacht und die abgebildeten Zugangsdaten sind noch nicht vollständig. Kümmere dich erst um die Hinweise zur Konfiguration und zum Preisangebot und bestätige dann das Budget.](/images/tutorials/de/interactive/openworld-model-budget.png)](/images/tutorials/de/interactive/openworld-model-budget.png)
 
 *Abbildung 6: Seite zur Vorabprüfung von Modell und Budget. Die Verbindungsdomain ist unkenntlich gemacht, und in der Abbildung fehlen noch Zugangsdaten. Kümmern Sie sich zuerst um die Konfigurations- und Preishinweise und bestätigen Sie dann das Budget.*
 

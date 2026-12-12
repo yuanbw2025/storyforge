@@ -50,21 +50,23 @@ function scopeForProject(project: Project | undefined): WorkspaceScope | undefin
     : undefined
 }
 
-const ADVENTURE_PAGE: Record<string, { label: string; mode: PageMode; studioView?: StudioView }> = {
-  library: { label: '作品与试玩', mode: 'play' },
-  vision: { label: '产品定向', mode: 'production', studioView: 'confirm' },
-  systems: { label: '玩法与资源', mode: 'production', studioView: 'confirm' },
-  production: { label: '自动制作', mode: 'production', studioView: 'production' },
-  map: { label: '地点与地图', mode: 'production', studioView: 'production' },
-  actions: { label: '物品、能力与行动', mode: 'production', studioView: 'production' },
-  quests: { label: '任务与结局', mode: 'production', studioView: 'production' },
-  review: { label: '质量验收', mode: 'production', studioView: 'review' },
-  'media-all': { label: '素材总览', mode: 'production', studioView: 'review' },
-  release: { label: '发布与导出', mode: 'production', studioView: 'release' },
-  play: { label: '开始冒险', mode: 'play' },
-  playmap: { label: '探索地图', mode: 'play' },
-  history: { label: '冒险与存档', mode: 'play' },
-  runtime: { label: '制作与试玩', mode: 'play' },
+function adventurePages(): Record<string, { label: string; mode: PageMode; studioView?: StudioView }> {
+  return {
+  library: { label: getSfHelperCopy().text("/source_6ab5652fbfff81843dc2bf57"), mode: 'play' },
+  vision: { label: getSfHelperCopy().text("/source_d7bd687377a48355dbbb6926"), mode: 'production', studioView: 'confirm' },
+  systems: { label: getSfHelperCopy().text("/source_1fa2d34fd604e87f8c0f14da"), mode: 'production', studioView: 'confirm' },
+  production: { label: getSfHelperCopy().text("/source_ec4f5ed75dbb4999ee011c6c"), mode: 'production', studioView: 'production' },
+  map: { label: getSfHelperCopy().text("/source_91aaf06885b8006009139da3"), mode: 'production', studioView: 'production' },
+  actions: { label: getSfHelperCopy().text("/source_3abd7d43e08ff0fcde313c8a"), mode: 'production', studioView: 'production' },
+  quests: { label: getSfHelperCopy().text("/source_71afec48f7eb4638c402b6bd"), mode: 'production', studioView: 'production' },
+  review: { label: getSfHelperCopy().text("/source_2ee6b1b555b6058bff91bfdc"), mode: 'production', studioView: 'review' },
+  'media-all': { label: getSfHelperCopy().text("/source_510ec32a3e89dce4aeef37a1"), mode: 'production', studioView: 'review' },
+  release: { label: getSfHelperCopy().text("/source_644617290bd69c33dff723e5"), mode: 'production', studioView: 'release' },
+  play: { label: getSfHelperCopy().text("/source_63659616a8117949d9b35659"), mode: 'play' },
+  playmap: { label: getSfHelperCopy().text("/source_e0b21549b37a930e90df16de"), mode: 'play' },
+  history: { label: getSfHelperCopy().text("/source_b99bfe596bb3b285467e94b5"), mode: 'play' },
+  runtime: { label: getSfHelperCopy().text("/source_7cab2814af6027be3e6ad9ba"), mode: 'play' },
+}
 }
 
 /** Product-owned S2/S3 production and runtime entry for the two text-game products. */
@@ -79,7 +81,8 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
   const navigate = useNavigate()
   const location = useLocation()
   const pageId = routePageId ?? (openWorld ? 'runtime' : 'library')
-  const page = ADVENTURE_PAGE[pageId] ?? ADVENTURE_PAGE.library
+  const pages = adventurePages()
+  const page = pages[pageId] ?? pages.library
   const queryMode = params.get('mode') === 'production' ? 'production' : null
   const encodedHandoff = params.get('worldHandoff')
   const [projects, setProjects] = useState<Project[]>([])
@@ -197,18 +200,18 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
 
   const navigation = openWorld
     ? [
-        { label: '玩家', path: workspacePath('runtime', { mode: 'play' }), active: mode === 'play' },
-        { label: '制作', path: workspacePath('runtime', { mode: 'production' }), active: mode === 'production' },
-        { label: '通用设置', path: '/settings' },
+        { label: getSfHelperCopy().text("/source_991e63fe292063b64ae00e6a"), path: workspacePath('runtime', { mode: 'play' }), active: mode === 'play' },
+        { label: getSfHelperCopy().text("/source_da2dadcd3ff9c5bc455a1fb2"), path: workspacePath('runtime', { mode: 'production' }), active: mode === 'production' },
+        { label: getSfHelperCopy().text("/source_6f0841bfad97cb0b2b72b8ba"), path: '/settings' },
       ]
     : [
-        { label: '作品与试玩', path: workspacePath('library', { session: null }), active: pageId === 'library' },
-        { label: '产品定向', path: workspacePath('vision', { session: null }), active: ['vision', 'systems'].includes(pageId) },
-        { label: '自动制作', path: workspacePath('production', { session: null }), active: ['production', 'map', 'actions', 'quests'].includes(pageId) },
-        { label: '质量与素材', path: workspacePath('review', { session: null }), active: ['review', 'media-all'].includes(pageId) },
-        { label: '发布与导出', path: workspacePath('release', { session: null }), active: pageId === 'release' },
-        { label: '开始冒险', path: workspacePath('play'), active: ['play', 'playmap', 'history'].includes(pageId) },
-        { label: '通用设置', path: '/settings' },
+        { label: getSfHelperCopy().text("/source_6ab5652fbfff81843dc2bf57"), path: workspacePath('library', { session: null }), active: pageId === 'library' },
+        { label: getSfHelperCopy().text("/source_d7bd687377a48355dbbb6926"), path: workspacePath('vision', { session: null }), active: ['vision', 'systems'].includes(pageId) },
+        { label: getSfHelperCopy().text("/source_ec4f5ed75dbb4999ee011c6c"), path: workspacePath('production', { session: null }), active: ['production', 'map', 'actions', 'quests'].includes(pageId) },
+        { label: getSfHelperCopy().text("/source_e8682be72e5dfc1954110d3c"), path: workspacePath('review', { session: null }), active: ['review', 'media-all'].includes(pageId) },
+        { label: getSfHelperCopy().text("/source_644617290bd69c33dff723e5"), path: workspacePath('release', { session: null }), active: pageId === 'release' },
+        { label: getSfHelperCopy().text("/source_63659616a8117949d9b35659"), path: workspacePath('play'), active: ['play', 'playmap', 'history'].includes(pageId) },
+        { label: getSfHelperCopy().text("/source_6f0841bfad97cb0b2b72b8ba"), path: '/settings' },
       ]
 
   const chooseProject = (nextProjectId: string) => {
@@ -259,7 +262,7 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
   const studio = <>
     <section className="lf-paper">
       <h3>{title} · {openWorld ? <SfProjectMessage2 id="/source_22e23f069fd736734e4f3c6e" /> : <SfProjectMessage2 id="/source_66d038dffd6825538beeb08e" />}</h3>
-      <p>{decision.entry.maturityNote}</p>
+      <p>{openWorld ? sfProjectCopy.text("/source_6436a821524569eb9aca71c6") : sfProjectCopy.text("/source_350d9e42f9c4e5efab0720b0")}</p>
       {openWorld && <div className="home-actions">
         <button className="lf-action lf-action-primary" onClick={() => navigate('/play/salt-ridge')}>
           <SfProjectMessage id="/source_098e3396d4a69061a7d9fc08" /></button>

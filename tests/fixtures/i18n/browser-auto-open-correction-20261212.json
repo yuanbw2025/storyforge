@@ -1,0 +1,28 @@
+{
+  "schema": "storyforge.i18n-background-browser-correction.v1",
+  "date": "2026-12-12",
+  "finding": "The development server defaults to open /storyforge/. This task server was initially launched without an explicit BROWSER=none override; no-foreground assertions for this tutorial batch were not justified by the headless screenshot mode alone.",
+  "actualForegroundRaiseCount": null,
+  "headlessScreenshots": true,
+  "rule": "Set BROWSER=none for background development servers; use headless captures; only explicitly requested application opening may use the normal opener. Do not manipulate existing browser windows.",
+  "scope": "Operational verification rule only; no product UI text, translations, author data or AI requests change.",
+  "evidence": [
+    {
+      "path": "vite.config.ts",
+      "sha256": "22ad1992361ad5265c89265aea63870118f16dee491614b2625d1df63c527d7a"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "73ae9641446db312cf44d57725bccf1599aa7155ea03ee77d97e17c6c2702f9c"
+    }
+  ],
+  "verification": {
+    "viteVersion": "6.4.5",
+    "installedOpenerHonorsBrowserNone": true,
+    "backgroundServerReadyMs": 186,
+    "port": 4195,
+    "browserClients": 0,
+    "ownedServerStopped": true,
+    "original4193ServerKept": "An existing browser client is connected; it was not manipulated."
+  }
+}

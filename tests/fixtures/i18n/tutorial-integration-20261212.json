@@ -1,0 +1,112 @@
+{
+  "schema": "storyforge.i18n-tutorial-integration.v1",
+  "date": "2026-12-12",
+  "baseCommit": "f415492cb",
+  "scope": "Five open-world tutorial screenshot families and their fixed page/source/price/recovery copy; no full-product acceptance",
+  "evidence": [
+    {
+      "path": "tests/fixtures/i18n/tutorial-copy-20261212.json",
+      "sha256": "c2ea7d5bc7e3f557330ed057b7a6ee2799597797e38a7a39d6be759d2a845f29"
+    },
+    {
+      "path": "tests/fixtures/i18n/tutorial-media-20261212.json",
+      "sha256": "3a56b5e8a50c244c2cd5af0d5cee679c8e975292ca35db918bdc6fe1fde87dae"
+    },
+    {
+      "path": "docs/roadmap/internationalization-public-media-manifest.json",
+      "sha256": "b58517481fcc0585e12f5953f5b4380040ed681c76e72f4462d2a74278d8e68b"
+    },
+    {
+      "path": "tests/fixtures/i18n/browser-auto-open-correction-20261212.json",
+      "sha256": "b7470f2a260f9dc85253abd2be2b29d89ce13ba57f2bba1641053a9205030377"
+    }
+  ],
+  "copy": {
+    "keys": 71,
+    "cells": 426,
+    "masterUnchanged": true,
+    "authorFieldsUnchanged": true,
+    "canonicalQuoteAndSourceBytesUnchanged": true,
+    "unknownReportsPreserved": true
+  },
+  "media": {
+    "newFamilies": 5,
+    "newNativeImages": 25,
+    "totalReviewedNativeImages": 50,
+    "originalAssets": 14,
+    "foreignLocales": 5,
+    "sharedEnglishAuthorFixture": true,
+    "captureSourceHashesAreRecorded": true,
+    "postCaptureRefinement": "Unknown/custom source gaps remain original; fixed requirement labels read their existing master keys using the canonical source label without copying another Chinese label list. The shared source case verifies the native presentation and preserved canonical/author data."
+  },
+  "checks": {
+    "runtimeUniqueCases": 49,
+    "runtimeEvidenceReused": true,
+    "runtimeScope": "46 source/brief/readiness/preflight/entry cases with the 13 source cases replaced by their final successful run; 3 existing layout cases; final refined source reader checked once more",
+    "nodeCases": 204,
+    "routingCases": 189,
+    "changedSourceUnreviewed": 0,
+    "selectedTypeFiles": 10,
+    "typeDiagnostics": 0,
+    "eslintErrors": 0,
+    "eslintWarnings": 0,
+    "docsBuildSeconds": 27.57,
+    "docsBuildWarning": "Existing bundle-size advisory",
+    "exactNativeImageCopies": 50,
+    "tutorialReferences": 25,
+    "docsPages": 817,
+    "internalLinks": 145232,
+    "buildReuseAfterEvidenceCorrection": {
+      "imageChecks": 50,
+      "reason": "Only evidence hashes and internal engineering instructions changed; image bytes, native URLs and public document text remain as built. Current document generators were checked again."
+    }
+  },
+  "semanticTranslationReview": {
+    "status": "pending",
+    "knownActionCopyIssues": [
+      {
+        "key": "/source_c7383f45984a466be9150982",
+        "source": "{p0}返回来源",
+        "issue": "Action incorrectly phrased as returned sources in five foreign columns"
+      },
+      {
+        "key": "/source_5787d3f00604ab3277d75ed4",
+        "source": "{p0}恢复预填",
+        "issue": "Action incorrectly phrased as a completed restoration in five foreign columns"
+      }
+    ],
+    "next": "Correct these action labels together with the common action vocabulary, then refresh affected tutorial captures before final acceptance."
+  },
+  "sourceCoverage": {
+    "collectedSourceRows": 62987,
+    "coveredSourceRows": 50821,
+    "unresolvedSourceRows": 12166,
+    "retainedUnusedTranslationRows": 781,
+    "sourceOccurrences": 81306,
+    "boundOccurrences": 63860,
+    "retainedOriginalOccurrences": 1285,
+    "unresolvedOccurrences": 16161,
+    "missingTranslations": 0,
+    "localeRulesPending": 873,
+    "mediaPending": 30,
+    "scopeErrors": 0,
+    "sourceCoverageComplete": false,
+    "wholeProjectAccepted": false
+  },
+  "wholeProjectRescanned": false,
+  "realModelCalls": 0,
+  "translationApiCalls": 0,
+  "foregroundWindows": null,
+  "foreignLocalesReady": false,
+  "wholeProjectAccepted": false,
+  "browserAutoOpenCorrection": "tests/fixtures/i18n/browser-auto-open-correction-20261212.json",
+  "cleanup": {
+    "removed": "website-docs/.vitepress/dist",
+    "removedDirectoryAllocatedBytes": 361521152,
+    "trackedFilesRemoved": 0,
+    "newNativeImagesKept": 25,
+    "activeExisting4193ServicePreserved": true,
+    "unusedSuppressed4195ServiceStopped": true,
+    "privateEvidenceAndReusableFixtureScriptKept": true
+  }
+}

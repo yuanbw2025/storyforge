@@ -6,7 +6,9 @@ import {
   describeTextOpenWorldProviderFailureV1,
   verifyTextOpenWorldCreatorProductionPreflightConfirmationV1,
   verifyTextOpenWorldCreatorProductionPreflightV1,
+  presentTextOpenWorldPreflightDiagnosticV1,
 } from '../../src/lib/open-world/creator-production-preflight'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { knownProviderModelPrice } from '../../src/lib/ai/usage-log'
 import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
 
@@ -146,6 +148,13 @@ describe('TOW-G5-03 · creator production preflight', () => {
     })
     expect(result.estimate.estimatedTextCostUsd).toBeCloseTo(0.2688)
     const serialized = JSON.stringify(result)
+    await prepareProjectCopyLocale('en')
+    const displayed = [result.priceQuote!.sourceLabel, ...result.warnings].map(message => presentTextOpenWorldPreflightDiagnosticV1(message, 'en'))
+    expect(/\p{Script=Han}/u.test(JSON.stringify(displayed))).toBe(false)
+    expect(presentTextOpenWorldPreflightDiagnosticV1('作者自由备注 / français / {keep}', 'en')).toBe('作者自由备注 / français / {keep}')
+    await prepareProjectCopyLocale('fr')
+    expect(presentTextOpenWorldPreflightDiagnosticV1(result.priceQuote!.sourceLabel, 'fr')).not.toBe(displayed[0])
+    expect(JSON.stringify(result)).toBe(serialized)
     expect(serialized).not.toContain('totally-arbitrary-private-value')
     expect(serialized).not.toContain('/v1')
     expect(result.providerBinding.endpointRouteHash).toMatch(/^[a-f0-9]{64}$/)

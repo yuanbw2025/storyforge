@@ -32,7 +32,7 @@ Seleccionar una fuente no inicia la producción. Los registros antiguos que usan
 *Figura 1: En «Versiones y archivado», congela primero la revisión y publica una versión del mundo; después, transfiérela al producto concreto desde el panel derecho. En este punto aún no se ha creado el juego.*
 
 
-[![Comprueba la versión y las carencias en la página de confirmación de fuentes. Al pie de la página, «Continuar a la conversación con el agente principal» abre el informe sin iniciar la producción.](/images/tutorials/interactive/openworld-source.webp)](/images/tutorials/interactive/openworld-source.webp)
+[![Comprueba la versión y las carencias en la página de confirmación de fuentes. Al pie de la página, «Continuar a la conversación con el agente principal» abre el informe sin iniciar la producción.](/images/tutorials/es/interactive/openworld-source.png)](/images/tutorials/es/interactive/openworld-source.png)
 
 *Figura 2: Comprueba la versión y lo que falta en la página de confirmación de fuentes. Al pie de la página, «Continuar a la conversación con el agente principal» abre la sesión informativa, no inicia la producción.*
 
@@ -56,17 +56,17 @@ Según las opciones disponibles, «Audio de la primera versión» puede configur
 
 Primero selecciona «Guardar borrador», vuelve a abrirlo para comprobar que sigue ahí y completa «Confirmar el encargo». Si la confirmación se realiza correctamente, solo se pasa al estado pendiente de autorización; **aún no se ha creado una nueva compilación ni se ha iniciado automáticamente el ciclo completo de producción facturable**.
 
-[![Sección del resumen dedicada a la experiencia central: introduce el protagonista, el objetivo, el conflicto y la misión inicial, y guarda el borrador abajo a la derecha.](/images/tutorials/interactive/openworld-brief.webp)](/images/tutorials/interactive/openworld-brief.webp)
+[![Sección del resumen dedicada a la experiencia central: introduce el protagonista, el objetivo, el conflicto y la misión inicial, y guarda el borrador abajo a la derecha.](/images/tutorials/es/interactive/openworld-brief.png)](/images/tutorials/es/interactive/openworld-brief.png)
 
 *Figura 3: Zona central de experiencia del briefing: complete el protagonista, el objetivo, el conflicto y la tarea de apertura, luego guarde el borrador en la esquina inferior derecha.*
 
 
-[![«Escala, recursos multimedia y condiciones de finalización» reúne los ajustes de las regiones, los lugares, la trama principal y los finales; la imagen muestra 2 finales clave.](/images/tutorials/interactive/openworld-scale.webp)](/images/tutorials/interactive/openworld-scale.webp)
+[![«Escala, recursos multimedia y condiciones de finalización» reúne los ajustes de las regiones, los lugares, la trama principal y los finales; la imagen muestra 2 finales clave.](/images/tutorials/es/interactive/openworld-scale.png)](/images/tutorials/es/interactive/openworld-scale.png)
 
 *Figura 4: «Escala, recursos multimedia y condiciones de finalización» reúne los ajustes de regiones, lugares, tramas principales y finales. En la figura se han establecido 2 finales principales.*
 
 
-[![Los límites estrictos actuales del producto y la confirmación del autor figuran al final del informe. Tras la confirmación aparece «Comprobar el modelo y el presupuesto». La producción aún no ha comenzado.](/images/tutorials/interactive/openworld-confirmation.webp)](/images/tutorials/interactive/openworld-confirmation.webp)
+[![Los límites estrictos actuales del producto y la confirmación del autor figuran al final del informe. Tras la confirmación aparece «Comprobar el modelo y el presupuesto». La producción aún no ha comenzado.](/images/tutorials/es/interactive/openworld-confirmation.png)](/images/tutorials/es/interactive/openworld-confirmation.png)
 
 *Figura 5: Los límites estrictos actuales del producto y la confirmación del autor están al final del informe. Tras confirmar, aparece «Comprobar el modelo y el presupuesto». La producción aún no ha comenzado.*
 
@@ -81,7 +81,7 @@ Primero selecciona «Guardar borrador», vuelve a abrirlo para comprobar que sig
 
 Si falta una fuente, la configuración está desactualizada o el presupuesto no es válido, sigue las indicaciones del mensaje correspondiente y repite la preparación. No modifiques directamente la base de datos ni hagas clic repetidamente en Iniciar.
 
-[![Página de comprobación previa del modelo y el presupuesto. El dominio de conexión está oculto y las credenciales que se muestran aún están incompletas. Atiende primero los avisos de configuración y precio y después confirma el presupuesto.](/images/tutorials/interactive/openworld-model-budget.webp)](/images/tutorials/interactive/openworld-model-budget.webp)
+[![Página de comprobación previa del modelo y el presupuesto. El dominio de conexión está oculto y las credenciales que se muestran aún están incompletas. Atiende primero los avisos de configuración y precio y después confirma el presupuesto.](/images/tutorials/es/interactive/openworld-model-budget.png)](/images/tutorials/es/interactive/openworld-model-budget.png)
 
 *Figura 6: página de comprobación previa del modelo y el presupuesto. El dominio de conexión está oculto y en la imagen todavía faltan algunas credenciales. Atiende primero los avisos de configuración y precios y, después, confirma el presupuesto.*
 

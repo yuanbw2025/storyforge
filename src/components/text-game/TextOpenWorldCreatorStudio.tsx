@@ -1,3 +1,4 @@
+import { presentTextOpenWorldCreatorWorldSourceV1 } from '../../lib/open-world/creator-source'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {useTranslation as useSfHelperLocale} from "../../i18n"
 import {getLang as getSfDisplayLocale} from "../../i18n"
@@ -147,13 +148,13 @@ export function TextOpenWorldCreatorStudio(props: TextOpenWorldCreatorStudioProp
 const AREA_LABELS: Record<string, string> = {
   foundation: sfDisplayCopy.text("/source_6d01362bf29a06e010d0f80f"),
   story: sfDisplayCopy.text("/source_3caff766c7bddf40601d7cf6"),
-  characters: '角色',
-  relations: '关系',
+  characters: sfDisplayCopy.text("/source_acae74bd42b4e88a0af84292"),
+  relations: sfDisplayCopy.text("/source_e29c6b2a2801e659afab62a6"),
   entities: sfDisplayCopy.text("/source_ae12347b71e009402e383cda"),
-  storylines: '故事线',
-  outline: '大纲',
-  'detailed-outline': '细纲',
-  manuscript: '正文',
+  storylines: sfDisplayCopy.text("/source_e8968d4c3efe641c08dc456a"),
+  outline: sfDisplayCopy.text("/source_dbd2d7ec9164bc7885374631"),
+  'detailed-outline': sfDisplayCopy.text("/source_bd057f2ebc49011d517d355e"),
+  manuscript: sfDisplayCopy.text("/source_a77a84219ac1f8550683cf98"),
   'multi-world': sfDisplayCopy.text("/source_a34e1e8c80e6faa1ca64d7ca"),
 }
 const REQUIREMENT_STATUS_LABELS: Record<string, string> = {
@@ -471,13 +472,13 @@ const CAPABILITY_STATUS_LABELS: Record<string, string> = {
         <section>
           <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold"><SfProjectMessage id="/source_bca083991b1e4d095d3fc133" params={{p0: (<FileSearch className="h-4 w-4" aria-hidden="true" />)}} /></h3>
           <div className="grid gap-2 md:grid-cols-2">
-            {worldPreview.requirements.map(requirement => <div key={requirement.key} className="rounded-lg border border-border bg-bg-base p-3 text-xs">
+            {presentTextOpenWorldCreatorWorldSourceV1(worldPreview, getSfDisplayLocale()).requirements.map(requirement => <div key={requirement.key} className="rounded-lg border border-border bg-bg-base p-3 text-xs">
               <span className="flex items-center justify-between gap-2"><strong>{requirement.label}</strong><small className="text-text-muted">{REQUIREMENT_STATUS_LABELS[requirement.status] ?? requirement.status}</small></span>
               <small className="mt-1 block text-text-muted"><SfProjectMessage id="/source_3a40bb0014f0209ed52a7841" params={{p0: (requirement.matchedResourceKeys.length), p1: (requirement.minimumResources)}} /></small>
             </div>)}
           </div>
         </section>
-        <GapList gaps={worldPreview.gaps} />
+        <GapList gaps={presentTextOpenWorldCreatorWorldSourceV1(worldPreview, getSfDisplayLocale()).gaps} />
       </article>}
     </section>}
 

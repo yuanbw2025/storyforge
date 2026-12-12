@@ -32,7 +32,7 @@ Selezionare una fonte non avvia la produzione. I record precedenti che usano dir
 *Figura 1: In «Versioni e archiviazione», congela prima la revisione e pubblica una versione del mondo, poi trasferiscila al prodotto specifico dal pannello di destra. A questo punto il gioco non è ancora stato creato.*
 
 
-[![Verifica la versione e le lacune nella pagina di conferma delle fonti. In fondo alla pagina, «Continua alla conversazione con l’agente principale» apre il briefing senza avviare la produzione.](/images/tutorials/interactive/openworld-source.webp)](/images/tutorials/interactive/openworld-source.webp)
+[![Verifica la versione e le lacune nella pagina di conferma delle fonti. In fondo alla pagina, «Continua alla conversazione con l’agente principale» apre il briefing senza avviare la produzione.](/images/tutorials/it/interactive/openworld-source.png)](/images/tutorials/it/interactive/openworld-source.png)
 
 *Figura 2: Controlla la versione e le eventuali lacune nella pagina di conferma delle fonti. In fondo alla pagina, «Prosegui con la discussione con l’agente principale» apre il briefing senza avviare la produzione.*
 
@@ -56,17 +56,17 @@ A seconda delle opzioni disponibili, «Audio della prima versione» può essere 
 
 Seleziona prima «Salva bozza», poi riaprila per verificare che sia ancora disponibile e completa «Conferma il brief». Una conferma riuscita comporta solo il passaggio allo stato in attesa di autorizzazione; **non è stata ancora creata una nuova build e il ciclo completo di produzione a pagamento non è partito automaticamente**.
 
-[![Sezione del brief dedicata all’esperienza centrale: inserisci protagonista, obiettivo, conflitto e missione iniziale, poi salva la bozza in basso a destra.](/images/tutorials/interactive/openworld-brief.webp)](/images/tutorials/interactive/openworld-brief.webp)
+[![Sezione del brief dedicata all’esperienza centrale: inserisci protagonista, obiettivo, conflitto e missione iniziale, poi salva la bozza in basso a destra.](/images/tutorials/it/interactive/openworld-brief.png)](/images/tutorials/it/interactive/openworld-brief.png)
 
 *Figura 3: Area centrale dell'esperienza di briefing: compila protagonista, obiettivo, conflitto e compito iniziale, quindi salva la bozza nell'angolo in basso a destra.*
 
 
-[![«Scala, risorse multimediali e condizioni di completamento» riunisce le impostazioni di regioni, luoghi, trama principale e finali; nell’immagine i finali principali sono 2.](/images/tutorials/interactive/openworld-scale.webp)](/images/tutorials/interactive/openworld-scale.webp)
+[![«Scala, risorse multimediali e condizioni di completamento» riunisce le impostazioni di regioni, luoghi, trama principale e finali; nell’immagine i finali principali sono 2.](/images/tutorials/it/interactive/openworld-scale.png)](/images/tutorials/it/interactive/openworld-scale.png)
 
 *Figura 4: «Scala, risorse multimediali e condizioni di completamento» riunisce le impostazioni per regioni, luoghi, trame principali e finali. Nella figura sono impostati 2 finali principali.*
 
 
-[![I limiti inderogabili attuali del prodotto e la conferma dell’autore si trovano in fondo al brief. Dopo la conferma compare «Verifica modello e budget». La produzione non è ancora iniziata.](/images/tutorials/interactive/openworld-confirmation.webp)](/images/tutorials/interactive/openworld-confirmation.webp)
+[![I limiti inderogabili attuali del prodotto e la conferma dell’autore si trovano in fondo al brief. Dopo la conferma compare «Verifica modello e budget». La produzione non è ancora iniziata.](/images/tutorials/it/interactive/openworld-confirmation.png)](/images/tutorials/it/interactive/openworld-confirmation.png)
 
 *Figura 5: I limiti inderogabili attuali del prodotto e la conferma dell’autore si trovano alla fine del brief. Dopo la conferma compare «Verifica modello e budget». La produzione non è ancora iniziata.*
 
@@ -81,7 +81,7 @@ Seleziona prima «Salva bozza», poi riaprila per verificare che sia ancora disp
 
 Se manca una fonte, la configurazione è obsoleta o il budget non è valido, segui le indicazioni del messaggio corrispondente e poi ripeti la preparazione. Non modificare direttamente il database e non fare clic più volte su Avvia.
 
-[![Pagina di verifica preliminare del modello e del budget. Il dominio di connessione è oscurato e le credenziali mostrate non sono ancora complete. Segui prima le indicazioni sulla configurazione e sul preventivo, poi conferma il budget.](/images/tutorials/interactive/openworld-model-budget.webp)](/images/tutorials/interactive/openworld-model-budget.webp)
+[![Pagina di verifica preliminare del modello e del budget. Il dominio di connessione è oscurato e le credenziali mostrate non sono ancora complete. Segui prima le indicazioni sulla configurazione e sul preventivo, poi conferma il budget.](/images/tutorials/it/interactive/openworld-model-budget.png)](/images/tutorials/it/interactive/openworld-model-budget.png)
 
 *Figura 6: pagina di verifica preliminare del modello e del budget. Il dominio di connessione è oscurato e nell’immagine mancano ancora alcune credenziali. Gestisci prima gli avvisi di configurazione e tariffazione, poi conferma il budget.*
 

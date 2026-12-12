@@ -32,7 +32,7 @@ Choisir une source ne lance pas la production. Les anciens enregistrements qui u
 *Figure 1 : Dans « Versions et archivage », figez la révision et publiez une version du monde, puis transmettez-la au produit voulu depuis le panneau de droite. À ce stade, le jeu n’a pas encore été créé.*
 
 
-[![Vérifiez la version et les lacunes sur la page de confirmation des sources. En bas de page, « Continuer vers la conversation avec l’agent principal » ouvre le briefing sans lancer la production.](/images/tutorials/interactive/openworld-source.webp)](/images/tutorials/interactive/openworld-source.webp)
+[![Vérifiez la version et les lacunes sur la page de confirmation des sources. En bas de page, « Continuer vers la conversation avec l’agent principal » ouvre le briefing sans lancer la production.](/images/tutorials/fr/interactive/openworld-source.png)](/images/tutorials/fr/interactive/openworld-source.png)
 
 *Figure 2 : Vérifiez la version et les éléments manquants sur la page de confirmation des sources. En bas de page, « Poursuivre la discussion avec l’agent principal » ouvre le briefing sans lancer la production.*
 
@@ -56,17 +56,17 @@ Selon les options disponibles, l’« Audio de la première version » peut êtr
 
 Sélectionnez d’abord « Enregistrer le brouillon », puis rouvrez-le pour vérifier qu’il est toujours là, et terminez par « Confirmer le brief ». Une confirmation réussie fait uniquement passer à l’état d’attente d’autorisation ; **aucune nouvelle version n’a été créée et le cycle complet de production facturable n’a pas démarré automatiquement**.
 
-[![Section du brief consacrée à l’expérience centrale : renseignez le protagoniste, l’objectif, le conflit et la mission d’ouverture, puis enregistrez le brouillon en bas à droite.](/images/tutorials/interactive/openworld-brief.webp)](/images/tutorials/interactive/openworld-brief.webp)
+[![Section du brief consacrée à l’expérience centrale : renseignez le protagoniste, l’objectif, le conflit et la mission d’ouverture, puis enregistrez le brouillon en bas à droite.](/images/tutorials/fr/interactive/openworld-brief.png)](/images/tutorials/fr/interactive/openworld-brief.png)
 
 *Figure 3 : Zone centrale de l’expérience de briefings : remplissez le protagoniste, l’objectif, le conflit et la tâche d’ouverture, puis enregistrez le brouillon en bas à droite.*
 
 
-[![« Échelle, ressources multimédias et conditions d’achèvement » centralise les réglages des régions, des lieux, de l’intrigue principale et des dénouements ; l’image montre 2 dénouements principaux.](/images/tutorials/interactive/openworld-scale.webp)](/images/tutorials/interactive/openworld-scale.webp)
+[![« Échelle, ressources multimédias et conditions d’achèvement » centralise les réglages des régions, des lieux, de l’intrigue principale et des dénouements ; l’image montre 2 dénouements principaux.](/images/tutorials/fr/interactive/openworld-scale.png)](/images/tutorials/fr/interactive/openworld-scale.png)
 
 *Figure 4 : « Échelle, ressources multimédias et critères de fin » regroupe les réglages des régions, des lieux, des intrigues principales et des fins. La figure montre 2 fins principales.*
 
 
-[![Les limites non négociables actuelles du produit et la confirmation de l’auteur figurent à la fin de la note de cadrage. Après confirmation, « Vérifier le modèle et le budget » s’affiche. La production n’a pas encore commencé.](/images/tutorials/interactive/openworld-confirmation.webp)](/images/tutorials/interactive/openworld-confirmation.webp)
+[![Les limites non négociables actuelles du produit et la confirmation de l’auteur figurent à la fin de la note de cadrage. Après confirmation, « Vérifier le modèle et le budget » s’affiche. La production n’a pas encore commencé.](/images/tutorials/fr/interactive/openworld-confirmation.png)](/images/tutorials/fr/interactive/openworld-confirmation.png)
 
 *Figure 5 : Les limites strictes actuelles du produit et la confirmation de l’auteur figurent à la fin du brief. Après confirmation, « Vérifier le modèle et le budget » s’affiche. La production n’a pas encore commencé.*
 
@@ -81,7 +81,7 @@ Sélectionnez d’abord « Enregistrer le brouillon », puis rouvrez-le pour vé
 
 Si une source manque, que la configuration est obsolète ou que le budget n’est pas valide, suivez les indications du message correspondant, puis relancez la préparation. Ne modifiez pas directement la base de données et ne cliquez pas plusieurs fois sur Démarrer.
 
-[![Page de vérification préalable du modèle et du budget. Le domaine de connexion est masqué et les identifiants affichés sont encore incomplets. Traitez les indications de configuration et de tarification avant de confirmer le budget.](/images/tutorials/interactive/openworld-model-budget.webp)](/images/tutorials/interactive/openworld-model-budget.webp)
+[![Page de vérification préalable du modèle et du budget. Le domaine de connexion est masqué et les identifiants affichés sont encore incomplets. Traitez les indications de configuration et de tarification avant de confirmer le budget.](/images/tutorials/fr/interactive/openworld-model-budget.png)](/images/tutorials/fr/interactive/openworld-model-budget.png)
 
 *Figure 6 : page de vérification préalable du modèle et du budget. Le nom de domaine de connexion est masqué et certaines informations d’authentification manquent encore sur la capture. Traitez les indications de configuration et de tarification avant de confirmer le budget.*
 

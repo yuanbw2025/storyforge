@@ -1,3 +1,6 @@
+import { getLang } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { presentTextOpenWorldPreflightDiagnosticV1 } from '../../lib/open-world/creator-production-preflight'
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -267,7 +270,7 @@ export function TextOpenWorldCreatorProductionReadiness(
             </select>)}} /></label>
           {preflight.priceQuote && <div className="rounded-lg border border-border bg-bg-base p-3 text-xs">
             <div className="text-text-muted"><SfProjectMessage id="/source_ec2c0548d6287b3235f26767" /></div>
-            <div className="mt-1 font-medium">{preflight.priceQuote.sourceLabel} · {preflight.priceQuote.asOf}</div>
+            <div className="mt-1 font-medium">{['storyforge-catalog', 'author-confirmed-local-zero'].includes(preflight.priceQuote.source) ? presentTextOpenWorldPreflightDiagnosticV1(preflight.priceQuote.sourceLabel, getLang()) : preflight.priceQuote.sourceLabel} · {preflight.priceQuote.asOf}</div>
             <div className="mt-2 font-mono text-[11px]"><SfProjectMessage id="/source_4f54d34f53f1b8a4b604bac9" params={{p0: (preflight.priceQuote.inputUsdPerMillionTokens), p1: (preflight.priceQuote.outputUsdPerMillionTokens)}} /></div>
           </div>}
         </div>
@@ -279,7 +282,7 @@ export function TextOpenWorldCreatorProductionReadiness(
                 ...(event.target.checked ? {
                   inputUsdPerMillionTokens: 0,
                   outputUsdPerMillionTokens: 0,
-                  sourceLabel: current.sourceLabel || '作者确认当前 Agnes 账户的本次文本调用免计费',
+                  sourceLabel: current.sourceLabel || getProjectCopy().text("/source_891f9a9526484f2b92315a94"),
                 } : {}),
               }))} />)}} /></label>}
           <label className="text-xs text-text-muted" htmlFor="tow-input-price"><SfProjectMessage id="/source_bd782ad5f1d4b772d0ae6c70" params={{p0: (<input id="tow-input-price" type="number" min={0} step="0.0001" value={manualPrice.inputUsdPerMillionTokens ?? ''}
@@ -344,11 +347,11 @@ export function TextOpenWorldCreatorProductionReadiness(
 
       {preflight.blockers.length > 0 && <section role="alert" className="rounded-xl border border-danger/40 bg-danger/5 p-5 text-sm text-danger" data-testid="text-open-world-preflight-blockers">
         <h2 className="flex items-center gap-2 font-semibold"><SfProjectMessage id="/source_7064d0860d7a28cf1c0476ca" params={{p0: (<AlertTriangle className="h-4 w-4" />)}} /></h2>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-5">{preflight.blockers.map(item => <li key={item}>{item}</li>)}</ul>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-5">{preflight.blockers.map(item => <li key={item}>{presentTextOpenWorldPreflightDiagnosticV1(item, getLang())}</li>)}</ul>
       </section>}
       {preflight.warnings.length > 0 && <section className="rounded-xl border border-warning/35 bg-warning/5 p-5 text-xs leading-5 text-text-muted">
         <h2 className="font-semibold text-text-primary"><SfProjectMessage id="/source_56a6d800c90aedcc75d50b5b" /></h2>
-        <ul className="mt-2 list-disc space-y-1 pl-5">{preflight.warnings.map(item => <li key={item}>{item}</li>)}</ul>
+        <ul className="mt-2 list-disc space-y-1 pl-5">{preflight.warnings.map(item => <li key={item}>{presentTextOpenWorldPreflightDiagnosticV1(item, getLang())}</li>)}</ul>
       </section>}
 
       <section className="rounded-xl border border-border bg-bg-elevated p-5">

@@ -2069,10 +2069,24 @@ test('builtin chat starter reads and new-draft defaults select the shared locali
 })
 
 test('public screenshot editions and their resolver select byte integrity and both document projections', () => {
-  for (const file of ['docs/assets/readme/home-current.png','website-docs/public/assets/current/fr/home-current.png','docs/roadmap/internationalization-public-media-manifest.json','scripts/i18n/public-document-media.mjs']) {
+  for (const file of ['docs/assets/readme/home-current.png','website-docs/public/assets/current/fr/home-current.png','website-docs/public/images/tutorials/de/interactive/openworld-brief.png','docs/roadmap/internationalization-public-media-manifest.json','scripts/i18n/public-document-media.mjs']) {
     const selected = plan([file], present)
     for (const name of ['check:i18n:public-media','check:i18n:documents','check:i18n:readmes']) assert.ok(selected.scripts.includes(name),file)
     for (const name of ['public-document-media','project-documents','project-readmes']) assert.ok(selected.nodeTests.includes('scripts/i18n/'+name+'.test.mjs'),file)
+  }
+})
+
+test('text-game page copy, source diagnostics, recovery notices and price reports select their existing shared checks', () => {
+  for (const [file, units] of [
+    ['src/pages/TextGameDevelopmentPage.tsx', ['R-BUG030-open-world-layout.test.tsx','R-OPEN-WORLD5-creator-entry-ui.test.tsx']],
+    ['src/lib/open-world/creator-source.ts', ['R-OPEN-WORLD5-creator-source.test.ts','R-OPEN-WORLD5-creator-source-ui.test.tsx']],
+    ['src/components/text-game/TextOpenWorldCreatorStudio.tsx', ['R-OPEN-WORLD5-creator-source.test.ts','R-OPEN-WORLD5-creator-source-ui.test.tsx']],
+    ['src/components/text-game/TextOpenWorldCreatorWorkflow.tsx', ['R-OPEN-WORLD5-creator-brief-ui.test.tsx']],
+    ['src/lib/open-world/creator-production-preflight.ts', ['R-OPEN-WORLD5-production-preflight.test.ts','R-OPEN-WORLD5-production-readiness-ui.test.tsx']],
+    ['src/components/text-game/TextOpenWorldCreatorProductionReadiness.tsx', ['R-OPEN-WORLD5-production-preflight.test.ts','R-OPEN-WORLD5-production-readiness-ui.test.tsx']],
+  ]) {
+    const selected = plan([file], present)
+    for (const unit of units) assert.ok(selected.units.includes('tests/regression/'+unit),file+':'+unit)
   }
 })
 

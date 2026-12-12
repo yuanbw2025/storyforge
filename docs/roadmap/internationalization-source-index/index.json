@@ -8,15 +8,15 @@
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26686,
+    "files": 26715,
     "chineseFiles": 14707,
     "projectFilesWithOccurrences": 2708,
-    "occurrences": 81295,
+    "occurrences": 81306,
     "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 16227,
-    "boundTableLookupOccurrences": 51898,
+    "bindingReviewOccurrences": 16161,
+    "boundTableLookupOccurrences": 51975,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 2156,
     "boundCanonicalPresentationOccurrences": 4088,
@@ -24,15 +24,15 @@
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 3065,
-    "retainedCodeTokens": 97271,
+    "retainedCodeTokens": 97381,
     "localeRuleReviewTokens": 873,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
     "archiveMembers": 5041,
     "offlineOcrImages": 158,
     "offlineOcrImagesWithHan": 61,
-    "classifiedMediaFiles": 215,
-    "mediaRequiringLocalizedResources": 35,
+    "classifiedMediaFiles": 240,
+    "mediaRequiringLocalizedResources": 30,
     "unclassifiedMediaFiles": 0,
     "reusedSourceReviewFiles": 183,
     "mediaOrArchiveReviewFiles": 217
@@ -40,7 +40,7 @@
   "projectionProofs": {
     "documents": {
       "manifest": "website-docs/.vitepress/i18n-source-manifest.json",
-      "manifestHash": "a75e4c6a0a31589bf88c3256732204cf01b67325c8bde14663b524a155b666fd",
+      "manifestHash": "9911be394d70169a0d5061426a4a556fac71e791e75fd6932bfdf88b0a92580f",
       "generatorHash": "3380e85760926792141502bde4fc2318f0fe0945b77b588c8ddad20ffa7bc4a1",
       "locales": [
         "zh-CN",
@@ -72,7 +72,7 @@
     },
     "publicReadmes": {
       "manifest": "docs/roadmap/internationalization-readme-manifest.json",
-      "manifestHash": "00b239db5e89d42cdef0071bb1d813ed4c6a29c02cc09a3194bf9f2f23a86d51",
+      "manifestHash": "d85f61c5a875b65626906d899578ae26f93ff93034c2436891c378d20f908d5a",
       "locales": [
         "zh-CN",
         "en",
@@ -922,10 +922,10 @@
           "canonicalIdentitiesRetained": true,
           "wholeProjectAccepted": false
         },
-        "projectionHash": "7e4b1da59ac81893b9a4ce690ab1f409b7f78c1af24afb058dd32c5f417c8562",
+        "projectionHash": "0ce2b01ecf1e22ef9696fdd9f2dd507a0dbed9d9a5dc0b61bb6427e9569b60b0",
         "documentManifest": {
           "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "a75e4c6a0a31589bf88c3256732204cf01b67325c8bde14663b524a155b666fd"
+          "sha256": "9911be394d70169a0d5061426a4a556fac71e791e75fd6932bfdf88b0a92580f"
         },
         "editionManifests": [
           {
@@ -1033,45 +1033,565 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "ac0b8caa1d6fb5b8929f5ddf5155d9fd113e6d67",
+    "baseCommit": "f415492cb314c8e1f84b7eff1da24883bb60314f",
+    "scope": "Open-world tutorial native media, fixed page/default metadata and deterministic report presentation; canonical quotes and source identities unchanged; historical full scan retained",
     "files": [
       {
-        "path": "src/lib/open-world/creator-brief.ts",
-        "before": {
-          "sha256": "76e3666ffb6b7532001df35b8c0be1a3373b46fd88f35e60c4ef7b2bf4dfa3db",
-          "occurrences": 95,
-          "pending": 43,
-          "bound": 52
-        },
-        "after": {
-          "sha256": "cc63ae5e2ca65b8ca6bbd976da06cd4f0739cd5e2efceb4fe2093d9ccf9a0fab",
-          "occurrences": 95,
-          "pending": 23,
-          "bound": 72
-        }
+        "path": "AGENTS.md",
+        "before": "73ae9641446db312cf44d57725bccf1599aa7155ea03ee77d97e17c6c2702f9c",
+        "after": "73ae9641446db312cf44d57725bccf1599aa7155ea03ee77d97e17c6c2702f9c"
       },
       {
-        "path": "src/components/text-game/TextOpenWorldCreatorBriefStudio.tsx",
-        "before": {
-          "sha256": "865f10ceb89044dd517575de48c7d33312669733627e708bc37a0fdfd749604c",
-          "occurrences": 99,
-          "pending": 5,
-          "bound": 94
-        },
-        "after": {
-          "sha256": "31c3a82c85046a7d95973176be73905fe1d5acce78b78cc1858876e1b1e855d5",
-          "occurrences": 99,
-          "pending": 5,
-          "bound": 94
-        }
+        "path": "docs/guides/I18N.md",
+        "before": "abe9268443ae83601b3016450306f2616d995217d02d7588f06c5d20a97f2250",
+        "after": "abe9268443ae83601b3016450306f2616d995217d02d7588f06c5d20a97f2250"
+      },
+      {
+        "path": "docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md",
+        "before": "af43c14654763d4525da8772a1d4e775408b77500ff9e14321d37c92a01b091e",
+        "after": "af43c14654763d4525da8772a1d4e775408b77500ff9e14321d37c92a01b091e"
+      },
+      {
+        "path": "docs/roadmap/internationalization-public-media-manifest.json",
+        "before": "b58517481fcc0585e12f5953f5b4380040ed681c76e72f4462d2a74278d8e68b",
+        "after": "b58517481fcc0585e12f5953f5b4380040ed681c76e72f4462d2a74278d8e68b"
+      },
+      {
+        "path": "docs/roadmap/internationalization-readme-manifest.json",
+        "before": "d85f61c5a875b65626906d899578ae26f93ff93034c2436891c378d20f908d5a",
+        "after": "d85f61c5a875b65626906d899578ae26f93ff93034c2436891c378d20f908d5a"
+      },
+      {
+        "path": "docs/roadmap/internationalization-work-matrix.json",
+        "before": "2bb3122f186d278c67aceb2b4696f6a56e13f6e91ebf206e0629a088e3f3589b",
+        "after": "2bb3122f186d278c67aceb2b4696f6a56e13f6e91ebf206e0629a088e3f3589b"
+      },
+      {
+        "path": "scripts/i18n/public-document-media.mjs",
+        "before": "ca6c5279fa69a225045530a3a2930c64cf6c212ae1ba9e06b43e86f088233119",
+        "after": "ca6c5279fa69a225045530a3a2930c64cf6c212ae1ba9e06b43e86f088233119"
+      },
+      {
+        "path": "scripts/i18n/public-document-media.test.mjs",
+        "before": "333b8ceab6bc8ba79ae809e6120dcecb20b60deb5e843d46429b50e884b87062",
+        "after": "333b8ceab6bc8ba79ae809e6120dcecb20b60deb5e843d46429b50e884b87062"
+      },
+      {
+        "path": "scripts/i18n/source-reviews.json",
+        "before": "4e646c30dd7e9ceb330e10a8b6a986c9d3e0f9045ed6cc2e5c7575485c6ade9d",
+        "after": "4e646c30dd7e9ceb330e10a8b6a986c9d3e0f9045ed6cc2e5c7575485c6ade9d"
+      },
+      {
+        "path": "scripts/quality/check-merge-scope.mjs",
+        "before": "c52fd2a6538c71738aa3840748280ccb9bfb2967c3565454df0a6c8fec53342f",
+        "after": "c52fd2a6538c71738aa3840748280ccb9bfb2967c3565454df0a6c8fec53342f"
+      },
+      {
+        "path": "scripts/quality/check-merge-scope.test.mjs",
+        "before": "4e164534daa1b64fe5aa5f83d1c63a275b560b065c04d055a3b048531cffea0e",
+        "after": "4e164534daa1b64fe5aa5f83d1c63a275b560b065c04d055a3b048531cffea0e"
+      },
+      {
+        "path": "src/components/text-game/TextOpenWorldCreatorProductionReadiness.tsx",
+        "before": "9652eddce6fc60823817f056c09e605cecd76dd0ac1a20817c9026cd316cebcd",
+        "after": "9652eddce6fc60823817f056c09e605cecd76dd0ac1a20817c9026cd316cebcd"
+      },
+      {
+        "path": "src/components/text-game/TextOpenWorldCreatorStudio.tsx",
+        "before": "23e69094f201f73affcaed44a0d0770a1d5c28969464302fb23c6cff79c92f55",
+        "after": "23e69094f201f73affcaed44a0d0770a1d5c28969464302fb23c6cff79c92f55"
+      },
+      {
+        "path": "src/components/text-game/TextOpenWorldCreatorWorkflow.tsx",
+        "before": "07ad9fd97ab729c8030f0c55bd61c1a42ffea5f0c2954b5a8275ad065cb89ecb",
+        "after": "07ad9fd97ab729c8030f0c55bd61c1a42ffea5f0c2954b5a8275ad065cb89ecb"
+      },
+      {
+        "path": "src/i18n/project-copy/catalog.json",
+        "before": "a312d5ce5ba323ce3f8526b8868d1222b630d91f130b36096921e56f98d23f98",
+        "after": "a312d5ce5ba323ce3f8526b8868d1222b630d91f130b36096921e56f98d23f98"
+      },
+      {
+        "path": "src/i18n/project-copy/de/a.json",
+        "before": "3e32be20e804a54091472d65ca594ca811b0b237c04b211e4aa67b359d32f5eb",
+        "after": "3e32be20e804a54091472d65ca594ca811b0b237c04b211e4aa67b359d32f5eb"
+      },
+      {
+        "path": "src/i18n/project-copy/de/b.json",
+        "before": "133eefc01bb2f427f58d1e1b7f0a21c49f1d0707102110f55e328e95086f955f",
+        "after": "133eefc01bb2f427f58d1e1b7f0a21c49f1d0707102110f55e328e95086f955f"
+      },
+      {
+        "path": "src/i18n/project-copy/en/a.json",
+        "before": "750d8c81af6108e9b031180d2a8406dd0bab84eb4e0b7355967d8ef29b754256",
+        "after": "750d8c81af6108e9b031180d2a8406dd0bab84eb4e0b7355967d8ef29b754256"
+      },
+      {
+        "path": "src/i18n/project-copy/en/b.json",
+        "before": "65d0e5286a933b7d705ae0c24f8f686b8f4d99a35d64aaf794bf8f38a3b4e374",
+        "after": "65d0e5286a933b7d705ae0c24f8f686b8f4d99a35d64aaf794bf8f38a3b4e374"
+      },
+      {
+        "path": "src/i18n/project-copy/es/a.json",
+        "before": "7005452b77864ccc67184ae48c171f00d389554b54df51467c17374819f19e87",
+        "after": "7005452b77864ccc67184ae48c171f00d389554b54df51467c17374819f19e87"
+      },
+      {
+        "path": "src/i18n/project-copy/es/b.json",
+        "before": "3b7a313468a015bc93a640ed4f9e6a1988a801b751313ce3ee171d81141a78b9",
+        "after": "3b7a313468a015bc93a640ed4f9e6a1988a801b751313ce3ee171d81141a78b9"
+      },
+      {
+        "path": "src/i18n/project-copy/fr/a.json",
+        "before": "4f598d4911d8af65765a51b7f05066ba10c8f0eeac9bb34571e7be42b8fcb2d9",
+        "after": "4f598d4911d8af65765a51b7f05066ba10c8f0eeac9bb34571e7be42b8fcb2d9"
+      },
+      {
+        "path": "src/i18n/project-copy/fr/b.json",
+        "before": "bac0c0dda2022aaf9b970d03c79aa062e49cd66abd4285f4f053eeb9d05d2d50",
+        "after": "bac0c0dda2022aaf9b970d03c79aa062e49cd66abd4285f4f053eeb9d05d2d50"
+      },
+      {
+        "path": "src/i18n/project-copy/it/a.json",
+        "before": "72a37412488147c7fe083f7845d7301f8ad6e70de5fab53864ee7f4828158845",
+        "after": "72a37412488147c7fe083f7845d7301f8ad6e70de5fab53864ee7f4828158845"
+      },
+      {
+        "path": "src/i18n/project-copy/it/b.json",
+        "before": "1135097ecf76f8cfc3ab273befce1f6d29894833c97cd02b77cf5fb224711cf2",
+        "after": "1135097ecf76f8cfc3ab273befce1f6d29894833c97cd02b77cf5fb224711cf2"
+      },
+      {
+        "path": "src/i18n/project-copy/zh-CN/a.json",
+        "before": "536badbb63dc84fedd9cf9010aad8591a81ba292663811a2c0046a6877ed8cbd",
+        "after": "536badbb63dc84fedd9cf9010aad8591a81ba292663811a2c0046a6877ed8cbd"
+      },
+      {
+        "path": "src/i18n/project-copy/zh-CN/b.json",
+        "before": "e4069298b302b93d1fa8a91614fcc35eeaa79b6d8aac11009797123aa23f57f7",
+        "after": "e4069298b302b93d1fa8a91614fcc35eeaa79b6d8aac11009797123aa23f57f7"
+      },
+      {
+        "path": "src/lib/open-world/creator-production-preflight.ts",
+        "before": "b8ef04646f76d41fe6e4886e8fcb1a445227d779089754b04fd315e78ddad633",
+        "after": "b8ef04646f76d41fe6e4886e8fcb1a445227d779089754b04fd315e78ddad633"
+      },
+      {
+        "path": "src/lib/open-world/creator-source.ts",
+        "before": "f400e3338efa994d751583c9dc59829b7e4772e0ba76ffe15b1915f345b7cff0",
+        "after": "f400e3338efa994d751583c9dc59829b7e4772e0ba76ffe15b1915f345b7cff0"
+      },
+      {
+        "path": "src/pages/TextGameDevelopmentPage.tsx",
+        "before": "193f746fa9732e5838b602f00561b99e513440f658dc02a84e7279b63ae836a7",
+        "after": "193f746fa9732e5838b602f00561b99e513440f658dc02a84e7279b63ae836a7"
+      },
+      {
+        "path": "tests/regression/R-OPEN-WORLD5-creator-entry-ui.test.tsx",
+        "before": "5a52e11e543ccbb282d05286b2585179fea29565873c0b77db9659c7219cad7c",
+        "after": "5a52e11e543ccbb282d05286b2585179fea29565873c0b77db9659c7219cad7c"
+      },
+      {
+        "path": "tests/regression/R-OPEN-WORLD5-creator-source-ui.test.tsx",
+        "before": "8bcc2106ebdf339e8861a2d6e40373a736ad8a7015268bd4f46f7cc28b5f341f",
+        "after": "8bcc2106ebdf339e8861a2d6e40373a736ad8a7015268bd4f46f7cc28b5f341f"
+      },
+      {
+        "path": "tests/regression/R-OPEN-WORLD5-creator-source.test.ts",
+        "before": "a18ad53b56241f7c7f07f887d7ae619af0f08c5b7720f5097ee72c1fd667bc45",
+        "after": "a18ad53b56241f7c7f07f887d7ae619af0f08c5b7720f5097ee72c1fd667bc45"
+      },
+      {
+        "path": "tests/regression/R-OPEN-WORLD5-production-preflight.test.ts",
+        "before": "4fbadd94458593b13520d88594a3b3cc3b9c6975fca9833bbcfd58173cb2057d",
+        "after": "4fbadd94458593b13520d88594a3b3cc3b9c6975fca9833bbcfd58173cb2057d"
+      },
+      {
+        "path": "website-docs/.vitepress/i18n-source-manifest.json",
+        "before": "9911be394d70169a0d5061426a4a556fac71e791e75fd6932bfdf88b0a92580f",
+        "after": "9911be394d70169a0d5061426a4a556fac71e791e75fd6932bfdf88b0a92580f"
+      },
+      {
+        "path": "website-docs/de/guides/open-world-first-game.md",
+        "before": "f42ad9fa62d5d8ed981275d7b66ccb4638d2e862acd5e0f8fc94e30ea3dbb83b",
+        "after": "f42ad9fa62d5d8ed981275d7b66ccb4638d2e862acd5e0f8fc94e30ea3dbb83b"
+      },
+      {
+        "path": "website-docs/en/guides/open-world-first-game.md",
+        "before": "82103e55b0a87e8b20bd41ba0839bb62d470cd0e6a9552115441c814da6e7580",
+        "after": "82103e55b0a87e8b20bd41ba0839bb62d470cd0e6a9552115441c814da6e7580"
+      },
+      {
+        "path": "website-docs/es/guides/open-world-first-game.md",
+        "before": "344798bdbe60517776d7f369c29cd8f7c093d2382c9dae807914a01a9d89fcb7",
+        "after": "344798bdbe60517776d7f369c29cd8f7c093d2382c9dae807914a01a9d89fcb7"
+      },
+      {
+        "path": "website-docs/fr/guides/open-world-first-game.md",
+        "before": "80183f998ce041630113f8695c17390a311800cf8a281f941caab013b7012a97",
+        "after": "80183f998ce041630113f8695c17390a311800cf8a281f941caab013b7012a97"
+      },
+      {
+        "path": "website-docs/it/guides/open-world-first-game.md",
+        "before": "756e17ad6219a04cc4a8b66ea3af6887de3980f81879b4cf1aa5f4950be7baa7",
+        "after": "756e17ad6219a04cc4a8b66ea3af6887de3980f81879b4cf1aa5f4950be7baa7"
+      },
+      {
+        "path": "tests/fixtures/i18n/browser-auto-open-correction-20261212.json",
+        "before": "b7470f2a260f9dc85253abd2be2b29d89ce13ba57f2bba1641053a9205030377",
+        "after": "b7470f2a260f9dc85253abd2be2b29d89ce13ba57f2bba1641053a9205030377"
+      },
+      {
+        "path": "tests/fixtures/i18n/tutorial-copy-20261212.json",
+        "before": "c2ea7d5bc7e3f557330ed057b7a6ee2799597797e38a7a39d6be759d2a845f29",
+        "after": "c2ea7d5bc7e3f557330ed057b7a6ee2799597797e38a7a39d6be759d2a845f29"
+      },
+      {
+        "path": "tests/fixtures/i18n/tutorial-integration-20261212.json",
+        "before": "d35a197516e101ba64938517c3a29bd455cc9cca5657ac03a77cff177bd5fee2",
+        "after": "c5c9ffadb4848451da8ebd38031e2f8913d81c5a438571d37628a8932f68c49f"
+      },
+      {
+        "path": "tests/fixtures/i18n/tutorial-media-20261212.json",
+        "before": "3a56b5e8a50c244c2cd5af0d5cee679c8e975292ca35db918bdc6fe1fde87dae",
+        "after": "3a56b5e8a50c244c2cd5af0d5cee679c8e975292ca35db918bdc6fe1fde87dae"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/de/interactive/openworld-brief.png",
+        "before": "5a57aad5ef53b00865183950dbd643da0935aa697cb44f726dc09870d0946952",
+        "after": "5a57aad5ef53b00865183950dbd643da0935aa697cb44f726dc09870d0946952"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/de/interactive/openworld-confirmation.png",
+        "before": "e9caf06f8a13cefa928b1c8c904d24985d405fc62ff7d83731d433fb9dbfa7bd",
+        "after": "e9caf06f8a13cefa928b1c8c904d24985d405fc62ff7d83731d433fb9dbfa7bd"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/de/interactive/openworld-model-budget.png",
+        "before": "ee1d9d6683a3d0a32639de3a0b30946ab75ff8f8ac92b2150a1bd4b466b9f67e",
+        "after": "ee1d9d6683a3d0a32639de3a0b30946ab75ff8f8ac92b2150a1bd4b466b9f67e"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/de/interactive/openworld-scale.png",
+        "before": "9d3e259a93ea28ca30d597f2ee895c5a389ad7f6b1c46f2ba7df19c95d2f64c9",
+        "after": "9d3e259a93ea28ca30d597f2ee895c5a389ad7f6b1c46f2ba7df19c95d2f64c9"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/de/interactive/openworld-source.png",
+        "before": "510247004014f5ba71bbfed8da3431e3827a9065c95139fe259138440ca8a19b",
+        "after": "510247004014f5ba71bbfed8da3431e3827a9065c95139fe259138440ca8a19b"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/en/interactive/openworld-brief.png",
+        "before": "c3237324a00ac2e4a93264afa673e263d86c8c98391b424dc809598f57e6e7cc",
+        "after": "c3237324a00ac2e4a93264afa673e263d86c8c98391b424dc809598f57e6e7cc"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/en/interactive/openworld-confirmation.png",
+        "before": "43362f7aebe07d45bacd6fe1d0ec563ba3462ebcca9aa1560bda2287bcd40b03",
+        "after": "43362f7aebe07d45bacd6fe1d0ec563ba3462ebcca9aa1560bda2287bcd40b03"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/en/interactive/openworld-model-budget.png",
+        "before": "5c5f7d80810f04696dede9de3512d9f60f6e91b0a6b79fbaa148e17cd94b3998",
+        "after": "5c5f7d80810f04696dede9de3512d9f60f6e91b0a6b79fbaa148e17cd94b3998"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/en/interactive/openworld-scale.png",
+        "before": "7bc7691003cddd225dcab902ccb8977f4347cc8c8980de56e81fa7cab8d84290",
+        "after": "7bc7691003cddd225dcab902ccb8977f4347cc8c8980de56e81fa7cab8d84290"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/en/interactive/openworld-source.png",
+        "before": "2a4624aa311a8110c840d16b422e51f27fd2dc6b2cc33c089c34682e1a0aae82",
+        "after": "2a4624aa311a8110c840d16b422e51f27fd2dc6b2cc33c089c34682e1a0aae82"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/es/interactive/openworld-brief.png",
+        "before": "f30cce30bf1fd1b6c0a4f09b39126291c5be94d2a3148b72e9a42d6112a071b7",
+        "after": "f30cce30bf1fd1b6c0a4f09b39126291c5be94d2a3148b72e9a42d6112a071b7"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/es/interactive/openworld-confirmation.png",
+        "before": "9c458c3465965fe18b9f1b2d6111077566c0736e6a6c014f180d7de5b71711e2",
+        "after": "9c458c3465965fe18b9f1b2d6111077566c0736e6a6c014f180d7de5b71711e2"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/es/interactive/openworld-model-budget.png",
+        "before": "74997df60c183a96d976ab3d3a1f211a64b3a4043a8d6314e170e202287d9d99",
+        "after": "74997df60c183a96d976ab3d3a1f211a64b3a4043a8d6314e170e202287d9d99"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/es/interactive/openworld-scale.png",
+        "before": "3c710dbf1b628aa64ae75d3062c19e98a58b475fc4657778110c0b8f8dc61603",
+        "after": "3c710dbf1b628aa64ae75d3062c19e98a58b475fc4657778110c0b8f8dc61603"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/es/interactive/openworld-source.png",
+        "before": "c3c6988cbbedc6dbb215b7eabef7c923988dfda859740a257f71aca96dc7cf43",
+        "after": "c3c6988cbbedc6dbb215b7eabef7c923988dfda859740a257f71aca96dc7cf43"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/fr/interactive/openworld-brief.png",
+        "before": "a0a655edcdee3fa5ed582b804103078360014db820de4a44fc211308c54deddc",
+        "after": "a0a655edcdee3fa5ed582b804103078360014db820de4a44fc211308c54deddc"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/fr/interactive/openworld-confirmation.png",
+        "before": "7321f2a8b765664837bb133a2734095713ed8ceef03f8696269f7275ccca7dd2",
+        "after": "7321f2a8b765664837bb133a2734095713ed8ceef03f8696269f7275ccca7dd2"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/fr/interactive/openworld-model-budget.png",
+        "before": "1bdcbcbcb4aee2c54ecda9986957530c4a12c264fdb2b37c74d797f5d04fa949",
+        "after": "1bdcbcbcb4aee2c54ecda9986957530c4a12c264fdb2b37c74d797f5d04fa949"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/fr/interactive/openworld-scale.png",
+        "before": "342fa2c81ccba01bb1fae54affff8524a4c75b9f52cc8adcdb0f247a16c250a9",
+        "after": "342fa2c81ccba01bb1fae54affff8524a4c75b9f52cc8adcdb0f247a16c250a9"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/fr/interactive/openworld-source.png",
+        "before": "c90f96f02c912d930dd05b84ef69383f46100cebb5f244c7d71b1875f78855c1",
+        "after": "c90f96f02c912d930dd05b84ef69383f46100cebb5f244c7d71b1875f78855c1"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/it/interactive/openworld-brief.png",
+        "before": "df3002d6406cecbf2fd67b3a196299731aa0803ec2128ae389d09008d5848998",
+        "after": "df3002d6406cecbf2fd67b3a196299731aa0803ec2128ae389d09008d5848998"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/it/interactive/openworld-confirmation.png",
+        "before": "3eec396051b0f6427c447f98c824ea796c2a09a9db8c4789e637b0374db16f3f",
+        "after": "3eec396051b0f6427c447f98c824ea796c2a09a9db8c4789e637b0374db16f3f"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/it/interactive/openworld-model-budget.png",
+        "before": "2b31f23180a70e8dd03c6addf3eeb418557172d9434e287bf5bb29591a404378",
+        "after": "2b31f23180a70e8dd03c6addf3eeb418557172d9434e287bf5bb29591a404378"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/it/interactive/openworld-scale.png",
+        "before": "35ad2ecd13ff5ab661cbd2b67b9e877b475a35cdde86e396081a85cc57648e45",
+        "after": "35ad2ecd13ff5ab661cbd2b67b9e877b475a35cdde86e396081a85cc57648e45"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/it/interactive/openworld-source.png",
+        "before": "3156dcc5df3e4bcbe920af9feabfcce37564abea9a1cb98eb080ff146d807514",
+        "after": "3156dcc5df3e4bcbe920af9feabfcce37564abea9a1cb98eb080ff146d807514"
+      },
+      {
+        "path": "docs/assets/readme/home-current.png",
+        "before": "a70ca4b7386f8eeb6fc51d79a5979165aa1d7440b57d9a232f068df83af8c4b3",
+        "after": "a70ca4b7386f8eeb6fc51d79a5979165aa1d7440b57d9a232f068df83af8c4b3"
+      },
+      {
+        "path": "website-docs/public/assets/current/home-current.png",
+        "before": "a70ca4b7386f8eeb6fc51d79a5979165aa1d7440b57d9a232f068df83af8c4b3",
+        "after": "a70ca4b7386f8eeb6fc51d79a5979165aa1d7440b57d9a232f068df83af8c4b3"
+      },
+      {
+        "path": "website-docs/public/assets/current/en/home-current.png",
+        "before": "ef003c936c5f291d50b7808958b5174b41f0de688a3e760bed1b22592063768c",
+        "after": "ef003c936c5f291d50b7808958b5174b41f0de688a3e760bed1b22592063768c"
+      },
+      {
+        "path": "website-docs/public/assets/current/fr/home-current.png",
+        "before": "c3a6220cd6d8663241ba383cf0f4515cc23e1b5a3987aa5ec7fa4b19b593a218",
+        "after": "c3a6220cd6d8663241ba383cf0f4515cc23e1b5a3987aa5ec7fa4b19b593a218"
+      },
+      {
+        "path": "website-docs/public/assets/current/de/home-current.png",
+        "before": "992b784a668d7986c1e8c293456f427df543fb2cdaaa811d8849aed1e41209d0",
+        "after": "992b784a668d7986c1e8c293456f427df543fb2cdaaa811d8849aed1e41209d0"
+      },
+      {
+        "path": "website-docs/public/assets/current/it/home-current.png",
+        "before": "40eb6f0644ba5d3d14fb40e7cf774597171c1854736d4b36848a83d37cb42185",
+        "after": "40eb6f0644ba5d3d14fb40e7cf774597171c1854736d4b36848a83d37cb42185"
+      },
+      {
+        "path": "website-docs/public/assets/current/es/home-current.png",
+        "before": "b539829faf6904e0721c52c871a0162ddf895e7d5be5fa62d3c5e98df7eccc40",
+        "after": "b539829faf6904e0721c52c871a0162ddf895e7d5be5fa62d3c5e98df7eccc40"
+      },
+      {
+        "path": "docs/assets/readme/longform-create-current.png",
+        "before": "989519394b5b0f966bc08a2c21591206eb2317d8ad5ab50d398590c44dc011b1",
+        "after": "989519394b5b0f966bc08a2c21591206eb2317d8ad5ab50d398590c44dc011b1"
+      },
+      {
+        "path": "website-docs/public/assets/current/longform-create-current.png",
+        "before": "989519394b5b0f966bc08a2c21591206eb2317d8ad5ab50d398590c44dc011b1",
+        "after": "989519394b5b0f966bc08a2c21591206eb2317d8ad5ab50d398590c44dc011b1"
+      },
+      {
+        "path": "website-docs/public/assets/current/en/longform-create-current.png",
+        "before": "0eaec551f62ffc294f9c1cb9e432b80130050954302534598ccaeac596578302",
+        "after": "0eaec551f62ffc294f9c1cb9e432b80130050954302534598ccaeac596578302"
+      },
+      {
+        "path": "website-docs/public/assets/current/fr/longform-create-current.png",
+        "before": "a78257797552ea60eeb79e6811df86ae73f3cb21ea14d62fea74f0ca5d7e258c",
+        "after": "a78257797552ea60eeb79e6811df86ae73f3cb21ea14d62fea74f0ca5d7e258c"
+      },
+      {
+        "path": "website-docs/public/assets/current/de/longform-create-current.png",
+        "before": "100f5cb3a838af236de3327345bca0984951c15a6b01bcf868c4eaf89e040ffe",
+        "after": "100f5cb3a838af236de3327345bca0984951c15a6b01bcf868c4eaf89e040ffe"
+      },
+      {
+        "path": "website-docs/public/assets/current/it/longform-create-current.png",
+        "before": "33ea6e86a8281d1edbb9e2b4c7fc3fbcee0ddd194f0f111c40830e5f2b61fad5",
+        "after": "33ea6e86a8281d1edbb9e2b4c7fc3fbcee0ddd194f0f111c40830e5f2b61fad5"
+      },
+      {
+        "path": "website-docs/public/assets/current/es/longform-create-current.png",
+        "before": "7105bd53c5fdfa0142911c5008c54b75c1a28aa96922bbb3dde43648e6711ae3",
+        "after": "7105bd53c5fdfa0142911c5008c54b75c1a28aa96922bbb3dde43648e6711ae3"
+      },
+      {
+        "path": "docs/assets/readme/longform-outline-current.png",
+        "before": "ed3813690b9471443a6687078d13485f7cce9ef642b9ae1c0cb057ced38872f2",
+        "after": "ed3813690b9471443a6687078d13485f7cce9ef642b9ae1c0cb057ced38872f2"
+      },
+      {
+        "path": "website-docs/public/assets/current/longform-outline-current.png",
+        "before": "ed3813690b9471443a6687078d13485f7cce9ef642b9ae1c0cb057ced38872f2",
+        "after": "ed3813690b9471443a6687078d13485f7cce9ef642b9ae1c0cb057ced38872f2"
+      },
+      {
+        "path": "website-docs/public/assets/current/en/longform-outline-current.png",
+        "before": "9df394b1c66ab7c95d8db0cabd323929838a1bbc4fa6f4df1624d642f5665fa3",
+        "after": "9df394b1c66ab7c95d8db0cabd323929838a1bbc4fa6f4df1624d642f5665fa3"
+      },
+      {
+        "path": "website-docs/public/assets/current/fr/longform-outline-current.png",
+        "before": "2e163a42d972959df397b24b6ca98ab2345aac15926626bd59ef2082ad6053ca",
+        "after": "2e163a42d972959df397b24b6ca98ab2345aac15926626bd59ef2082ad6053ca"
+      },
+      {
+        "path": "website-docs/public/assets/current/de/longform-outline-current.png",
+        "before": "2d837cc248829f768cf1f9a9c6f4d87a4e62ac7c3e57f1802b8acc37bb7cf427",
+        "after": "2d837cc248829f768cf1f9a9c6f4d87a4e62ac7c3e57f1802b8acc37bb7cf427"
+      },
+      {
+        "path": "website-docs/public/assets/current/it/longform-outline-current.png",
+        "before": "ee64c023fcad9d2dcc0c0a78ee441235b705a1241bbf237ced9d24f5ed326ecb",
+        "after": "ee64c023fcad9d2dcc0c0a78ee441235b705a1241bbf237ced9d24f5ed326ecb"
+      },
+      {
+        "path": "website-docs/public/assets/current/es/longform-outline-current.png",
+        "before": "a73a3ff5a42306bc78b4f0aaecf79aae6bc46462e3b2cf5187e51e28d0176e9a",
+        "after": "a73a3ff5a42306bc78b4f0aaecf79aae6bc46462e3b2cf5187e51e28d0176e9a"
+      },
+      {
+        "path": "docs/assets/readme/data-current.png",
+        "before": "5af94676014a342fabfdbf5067dd32ecc6de417949e2c3cbd2e45e515efdf6cc",
+        "after": "5af94676014a342fabfdbf5067dd32ecc6de417949e2c3cbd2e45e515efdf6cc"
+      },
+      {
+        "path": "website-docs/public/assets/current/data-current.png",
+        "before": "5af94676014a342fabfdbf5067dd32ecc6de417949e2c3cbd2e45e515efdf6cc",
+        "after": "5af94676014a342fabfdbf5067dd32ecc6de417949e2c3cbd2e45e515efdf6cc"
+      },
+      {
+        "path": "website-docs/public/assets/current/en/data-current.png",
+        "before": "45b0b50b8bf05703494c55c44b23dfc762df3273322d595106262b13c3dd0a9b",
+        "after": "45b0b50b8bf05703494c55c44b23dfc762df3273322d595106262b13c3dd0a9b"
+      },
+      {
+        "path": "website-docs/public/assets/current/fr/data-current.png",
+        "before": "42475dc9704b3587efc3104acbf27054a1d52eec34a8f66b237473c727072aef",
+        "after": "42475dc9704b3587efc3104acbf27054a1d52eec34a8f66b237473c727072aef"
+      },
+      {
+        "path": "website-docs/public/assets/current/de/data-current.png",
+        "before": "7aadc1ef85b6d97d745ada3cb34e85038cba21d82190e473800d207077c008cc",
+        "after": "7aadc1ef85b6d97d745ada3cb34e85038cba21d82190e473800d207077c008cc"
+      },
+      {
+        "path": "website-docs/public/assets/current/it/data-current.png",
+        "before": "2b5dce2c7700f3f48ce0d5747c6ca234bb80f63d281fd2e284449695ccc52f6f",
+        "after": "2b5dce2c7700f3f48ce0d5747c6ca234bb80f63d281fd2e284449695ccc52f6f"
+      },
+      {
+        "path": "website-docs/public/assets/current/es/data-current.png",
+        "before": "fb09f5eaddbd3ac94404e147321479149405d187f0268dca39aefcb0d66c00a0",
+        "after": "fb09f5eaddbd3ac94404e147321479149405d187f0268dca39aefcb0d66c00a0"
+      },
+      {
+        "path": "docs/assets/readme/ttrpg-current.png",
+        "before": "6a19b17d88704f5cd869614b291a20d62006e65208606289a80445f5736e7b8e",
+        "after": "6a19b17d88704f5cd869614b291a20d62006e65208606289a80445f5736e7b8e"
+      },
+      {
+        "path": "website-docs/public/assets/current/en/ttrpg-current.png",
+        "before": "6807ad6fb7f84085c192f14425d5122f6047dbc57958a381c7d93ff84088d3cb",
+        "after": "6807ad6fb7f84085c192f14425d5122f6047dbc57958a381c7d93ff84088d3cb"
+      },
+      {
+        "path": "website-docs/public/assets/current/fr/ttrpg-current.png",
+        "before": "9c15d95bfa2534e2b51af15899d4b145aa5ed4cff47e29076bb97acb051dc955",
+        "after": "9c15d95bfa2534e2b51af15899d4b145aa5ed4cff47e29076bb97acb051dc955"
+      },
+      {
+        "path": "website-docs/public/assets/current/de/ttrpg-current.png",
+        "before": "790788af0424cea109515ca3ef1e74c4ee41d7abead6b94f128c001c0fa756f5",
+        "after": "790788af0424cea109515ca3ef1e74c4ee41d7abead6b94f128c001c0fa756f5"
+      },
+      {
+        "path": "website-docs/public/assets/current/it/ttrpg-current.png",
+        "before": "06fc8cfc18d8c17ac03f888209f75658ab6c9fb885a8b85c440726245da8b850",
+        "after": "06fc8cfc18d8c17ac03f888209f75658ab6c9fb885a8b85c440726245da8b850"
+      },
+      {
+        "path": "website-docs/public/assets/current/es/ttrpg-current.png",
+        "before": "e99e524d75aa49affb235fcbfb127b3b1fdf452b25fab17e434a6de4df69228f",
+        "after": "e99e524d75aa49affb235fcbfb127b3b1fdf452b25fab17e434a6de4df69228f"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/interactive/openworld-source.webp",
+        "before": "490a70f4c643e9967e1271448ef114ea3d62bd089c91b5ad5412dc683216114a",
+        "after": "490a70f4c643e9967e1271448ef114ea3d62bd089c91b5ad5412dc683216114a"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/interactive/openworld-brief.webp",
+        "before": "70c5159f01af75d8b98a43bb812c65a3b5d144d24d74b14cce3cf59436057bbe",
+        "after": "70c5159f01af75d8b98a43bb812c65a3b5d144d24d74b14cce3cf59436057bbe"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/interactive/openworld-scale.webp",
+        "before": "6faad5f493564fc6148998179f1d435ba90dce1806d43a518532f1428272da7b",
+        "after": "6faad5f493564fc6148998179f1d435ba90dce1806d43a518532f1428272da7b"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/interactive/openworld-confirmation.webp",
+        "before": "a223d3d20cc9822662c1a36a7e505bade38db330b6047427b1fcb1198d415596",
+        "after": "a223d3d20cc9822662c1a36a7e505bade38db330b6047427b1fcb1198d415596"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/interactive/openworld-model-budget.webp",
+        "before": "e46dd9787a97dfc7d48a115439afc33c55f5bb4c437469f43ea677cb124c118c",
+        "after": "e46dd9787a97dfc7d48a115439afc33c55f5bb4c437469f43ea677cb124c118c"
+      },
+      {
+        "path": "website-docs/.vitepress/project-doc-theme.mjs",
+        "before": "ef1f3e154a5cbfb5b7f0d13c06419db9e64043cf35ae421d5e35c5f270bc0f6d",
+        "after": "ef1f3e154a5cbfb5b7f0d13c06419db9e64043cf35ae421d5e35c5f270bc0f6d"
+      },
+      {
+        "path": "public/games/catalog.json",
+        "before": "4f516e0aa66d4476f1b72b7c155b52b1ad92c9d57f0ee466faaf9885051cec0a",
+        "after": "4f516e0aa66d4476f1b72b7c155b52b1ad92c9d57f0ee466faaf9885051cec0a"
       }
     ],
     "wholeProjectRescanned": false
   },
   "latestProofReuse": {
-    "reason": "Scoped open-world brief defaults and current-setting readers; original native prompt content preserved with only append-only master hash refreshed; all pinned dependencies verified",
-    "checkedWitnesses": 277,
-    "uniquePaths": 190,
+    "reason": "Canonical document text and machine/source identities unchanged; five additional tutorial media families verified; scoped UI/report readers and source-role records refreshed",
+    "checkedWitnesses": 527,
     "wholeProjectAccepted": false
   }
 }

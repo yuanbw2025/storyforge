@@ -12,7 +12,8 @@ import type {
   WorkspaceScope,
 } from '../../src/lib/types'
 
-vi.mock('../../src/lib/open-world/creator-source', () => ({
+vi.mock('../../src/lib/open-world/creator-source', async importOriginal => ({
+  ...await importOriginal<typeof import('../../src/lib/open-world/creator-source')>(),
   inspectTextOpenWorldCreatorWorldSourceV1: vi.fn(),
   listTextOpenWorldCreatorWorldSourcesV1: vi.fn(),
 }))

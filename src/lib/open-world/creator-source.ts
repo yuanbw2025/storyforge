@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText, readPreparedProjectCopy } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { type WorldSourcePurposeProofV1 } from '../world-engine/source-purpose-contract'
@@ -57,18 +59,20 @@ function readinessFromGaps(
 
 function requirementGap(
   requirement: WorldRequirementResolutionV1,
+  locale?: LangCode,
 ): TextOpenWorldCreatorSourceGapV1 | null {
+  const label = worldRequirementLabel(requirement, locale)
   if (!['missing', 'insufficient', 'conflict'].includes(requirement.status)) return null
   const blocking = requirement.level === 'stable-required'
   return {
     code: `world-requirement-${requirement.status}`,
     severity: blocking ? 'blocking' : requirement.level === 'conditional' ? 'warning' : 'recommendation',
-    title: blocking ? `缺少必需来源：${requirement.label}` : `建议补充：${requirement.label}`,
+    title: blocking ? formatProjectCopyText(locale, "/source_add72ec7540852f4c343ef20", `缺少必需来源：${requirement.label}`, {p0: label}) : formatProjectCopyText(locale, "/source_fe32545cbbbdb967697665cd", `建议补充：${requirement.label}`, {p0: label}),
     detail: requirement.status === 'insufficient'
-      ? `当前匹配 ${requirement.availableResourceCount} 项，至少需要 ${requirement.minimumResources} 项。`
+      ? formatProjectCopyText(locale, "/source_3d1b9fca5baff34a73badf97", `当前匹配 ${requirement.availableResourceCount} 项，至少需要 ${requirement.minimumResources} 项。`, {p0: requirement.availableResourceCount, p1: requirement.minimumResources})
       : requirement.status === 'conflict'
-        ? '候选世界中的相关来源存在未解决冲突。'
-        : '候选世界中没有匹配的语义资源。',
+        ? formatProjectCopyText(locale, "/source_0350d5154f9bcdad642cc22f", '候选世界中的相关来源存在未解决冲突。')
+        : formatProjectCopyText(locale, "/source_a45b1fd7c4f26538cda16953", '候选世界中没有匹配的语义资源。'),
     requirementKey: requirement.key,
   }
 }
@@ -121,6 +125,7 @@ function worldResourceCounts(
 
 function capabilityGaps(
   capabilities: TextOpenWorldCreatorWorldSourceCandidateV1['capabilities'],
+  locale?: LangCode,
 ): TextOpenWorldCreatorSourceGapV1[] {
   return capabilities.flatMap(capability => {
     if (capability.status === 'available') return []
@@ -128,11 +133,11 @@ function capabilityGaps(
       code: `world-capability-${capability.status}`,
       severity: capability.status === 'missing' ? 'recommendation' as const : 'warning' as const,
       title: capability.status === 'missing'
-        ? `世界能力缺失：${capability.area}`
-        : `世界能力不完整：${capability.area}`,
+        ? formatProjectCopyText(locale, "/source_00b7f968bb6ebf900c9f75fa", `世界能力缺失：${capability.area}`, {p0: capability.area})
+        : formatProjectCopyText(locale, "/source_898048f2561e41e2ce1b2914", `世界能力不完整：${capability.area}`, {p0: capability.area}),
       detail: capability.status === 'missing'
-        ? '该能力区没有可供文字开放世界生产读取的确认资源。'
-        : `该能力区仍有候选、冲突或省略内容；当前仅有 ${capability.confirmedRowCount} 条确认记录。`,
+        ? formatProjectCopyText(locale, "/source_b594e51502473e0c856ce123", '该能力区没有可供文字开放世界生产读取的确认资源。')
+        : formatProjectCopyText(locale, "/source_5fd5a6c8d606944c794da1a4", `该能力区仍有候选、冲突或省略内容；当前仅有 ${capability.confirmedRowCount} 条确认记录。`, {p0: capability.confirmedRowCount}),
       requirementKey: null,
     }]
   })
@@ -412,4 +417,38 @@ export async function inspectTextOpenWorldCreatorSourceV1(input:
   return input.sourceKind === 'world-release'
     ? inspectTextOpenWorldCreatorWorldSourceV1(input)
     : inspectTextOpenWorldCreatorNovelSourceV1(input)
+}
+
+/** Fixed display copy only; source facts, requirement identities and frozen hashes stay canonical. */
+function worldRequirementLabel(requirement: WorldRequirementResolutionV1, locale?: LangCode): string {
+  if (locale === undefined) return requirement.label
+  const copy = readPreparedProjectCopy(locale)
+  switch (requirement.key) {
+    case "author-selected-world-sources": return copy.text("/source_934488bffe69301add9fe7f2")
+    case "world-grounding": return copy.text("/source_762d105c2fdd5ea5f28d4ae8")
+    case "product-cast": return copy.text("/source_fce413bacec5692569c8775f")
+    case "participant-relations": return copy.text("/source_79ec102035d6f37bbac8f912")
+    case "story-continuity": return copy.text("/source_7856b45b877247d8e7983531")
+    case "cross-world-links": return copy.text("/source_0d9f32da3b2558d21683d9a3")
+    case "declared-neutral-dependencies": return copy.text("/source_007eebfb59197609b0649486")
+    case "no-author-manuscript": return copy.text("/source_63d6b2bbf7dc89e1e07ba0bd")
+    case "no-cross-world-runtime": return copy.text("/source_d6981c3c247bdd5933b2b595")
+    default: return requirement.label
+  }
+}
+
+export function presentTextOpenWorldCreatorWorldSourceV1(source: TextOpenWorldCreatorWorldSourceCandidateV1, locale: LangCode): Pick<TextOpenWorldCreatorWorldSourceCandidateV1, 'requirements' | 'gaps'> {
+  const gaps = (language?: LangCode) => [
+    ...source.requirements.flatMap(requirement => { const gap = requirementGap(requirement, language); return gap ? [gap] : [] }),
+    ...capabilityGaps(source.capabilities, language),
+  ]
+  const original = gaps(), native = gaps(locale)
+  return {
+    requirements: source.requirements.map(requirement => ({...requirement, label: worldRequirementLabel(requirement, locale)})),
+    gaps: source.gaps.map(gap => {
+      const index = original.findIndex(known => known.code === gap.code && known.severity === gap.severity
+        && known.requirementKey === gap.requirementKey && known.title === gap.title && known.detail === gap.detail)
+      return index < 0 ? gap : {...gap, title: native[index]!.title, detail: native[index]!.detail}
+    }),
+  }
 }

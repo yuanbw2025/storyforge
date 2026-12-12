@@ -1,4 +1,6 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { useProjectMessageState } from '../../i18n/project-message-state'
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -103,7 +105,7 @@ export function TextOpenWorldCreatorWorkflow(props: TextOpenWorldCreatorWorkflow
     preflight: TextOpenWorldCreatorProductionPreflightV1
     confirmation: TextOpenWorldCreatorProductionPreflightConfirmationV1
   } | null>(null)
-  const [recoveryNotice, setRecoveryNotice] = useState('')
+  const [recoveryNotice, setRecoveryNotice] = useProjectMessageState('')
   const generation = useRef(0)
 
   useEffect(() => {
@@ -134,11 +136,11 @@ export function TextOpenWorldCreatorWorkflow(props: TextOpenWorldCreatorWorkflow
       setView('source')
     }).catch(() => {
       if (generation.current !== current) return
-      setRecoveryNotice('未能恢复上次会谈，请重新核验来源；已有数据不会因此被覆盖。')
+      setRecoveryNotice(new ProjectCopyText('/source_05e377f54473848cff2d1fff', '未能恢复上次会谈，请重新核验来源；已有数据不会因此被覆盖。'))
       setView('source')
     })
     return () => { generation.current += 1 }
-  }, [explicitHandoff, novelScope, props.initialResumeTarget, props.initialSourceKind, props.initialView, worldScope])
+  }, [explicitHandoff, novelScope, props.initialResumeTarget, props.initialSourceKind, props.initialView, setRecoveryNotice, worldScope])
 
   const continueToBrief = (next: TextOpenWorldCreatorSourceSelectionV1) => {
     generation.current += 1
@@ -154,7 +156,7 @@ export function TextOpenWorldCreatorWorkflow(props: TextOpenWorldCreatorWorkflow
     setSession(null)
     setReadinessResult(null)
     setSelection(null)
-    setRecoveryNotice('已保留会谈草稿；重新选择来源后会建立对应的独立会谈。')
+    setRecoveryNotice(new ProjectCopyText('/source_2432496ae4635ff461e0b695', '已保留会谈草稿；重新选择来源后会建立对应的独立会谈。'))
     setView('source')
   }
 

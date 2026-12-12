@@ -32,7 +32,7 @@ Selecting a source does not start production. Legacy records that use a novel di
 *Figure 1: In “Versions and archiving,” first freeze the revision and publish a world version, then hand it off to a specific product from the panel on the right. No game has been made at this point.*
 
 
-[![Check the version and any gaps on the source confirmation page. “Continue to the main agent conversation” at the bottom opens the briefing; it does not start production.](/images/tutorials/interactive/openworld-source.webp)](/images/tutorials/interactive/openworld-source.webp)
+[![Check the version and any gaps on the source confirmation page. “Continue to the main agent conversation” at the bottom opens the briefing; it does not start production.](/images/tutorials/en/interactive/openworld-source.png)](/images/tutorials/en/interactive/openworld-source.png)
 
 *Figure 2: Check the version and any gaps on the source confirmation page. “Continue to the main agent discussion” at the bottom opens the briefing; it does not start production.*
 
@@ -56,17 +56,17 @@ Depending on the available options, “Audio for the first release” can be set
 
 First select “Save draft,” then reopen it to verify it’s still there, and complete “Confirm brief.” Successful confirmation only moves it to the pending authorization state; **no new build has been created, and the full billable production run has not started automatically**.
 
-[![Core experience section of the brief: enter the protagonist, goal, conflict, and opening mission, then save the draft at the bottom right.](/images/tutorials/interactive/openworld-brief.webp)](/images/tutorials/interactive/openworld-brief.webp)
+[![Core experience section of the brief: enter the protagonist, goal, conflict, and opening mission, then save the draft at the bottom right.](/images/tutorials/en/interactive/openworld-brief.png)](/images/tutorials/en/interactive/openworld-brief.png)
 
 *Figure 3: Core experience area of the briefing: fill in protagonist, objective, conflict and opening task, then save the draft in the lower-right corner.*
 
 
-[![“Scale, Media Assets, and Completion Conditions” lets you configure regions, locations, the main storyline, and endings in one place; the image shows 2 core endings.](/images/tutorials/interactive/openworld-scale.webp)](/images/tutorials/interactive/openworld-scale.webp)
+[![“Scale, Media Assets, and Completion Conditions” lets you configure regions, locations, the main storyline, and endings in one place; the image shows 2 core endings.](/images/tutorials/en/interactive/openworld-scale.png)](/images/tutorials/en/interactive/openworld-scale.png)
 
 *Figure 4: “Scale, media assets and completion criteria” is where you set up regions, locations, main storylines and endings together. The figure shows 2 core endings.*
 
 
-[![The product’s current hard limits and the author confirmation are at the end of the brief. After confirmation, “Check model and budget” appears. Production has not started yet.](/images/tutorials/interactive/openworld-confirmation.webp)](/images/tutorials/interactive/openworld-confirmation.webp)
+[![The product’s current hard limits and the author confirmation are at the end of the brief. After confirmation, “Check model and budget” appears. Production has not started yet.](/images/tutorials/en/interactive/openworld-confirmation.png)](/images/tutorials/en/interactive/openworld-confirmation.png)
 
 *Figure 5: The current hard product limits and author confirmation are at the end of the brief. After confirmation, “Check Model and Budget” appears. Production has not started yet.*
 
@@ -81,7 +81,7 @@ First select “Save draft,” then reopen it to verify it’s still there, and 
 
 If a source is missing, the configuration is out of date, or the budget is invalid, address the relevant message and then prepare again. Do not edit the database directly or click Start repeatedly.
 
-[![Model and budget precheck page. The connection domain is obscured, and the credentials shown are not yet complete. Address the configuration and pricing prompts before confirming the budget.](/images/tutorials/interactive/openworld-model-budget.webp)](/images/tutorials/interactive/openworld-model-budget.webp)
+[![Model and budget precheck page. The connection domain is obscured, and the credentials shown are not yet complete. Address the configuration and pricing prompts before confirming the budget.](/images/tutorials/en/interactive/openworld-model-budget.png)](/images/tutorials/en/interactive/openworld-model-budget.png)
 
 *Figure 6: Model and budget preflight page. The connection domain is masked, and some credentials are still missing in the image. Address the configuration and pricing notices before confirming the budget.*
 

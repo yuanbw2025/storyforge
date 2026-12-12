@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import fs from 'node:fs'
-import {PUBLIC_MEDIA_MANIFEST,PUBLIC_MEDIA_LOCALES,PUBLIC_MEDIA_NAMES,localizePublicDocumentMedia,checkPublicDocumentMedia} from './public-document-media.mjs'
+import {PUBLIC_MEDIA_MANIFEST,PUBLIC_MEDIA_LOCALES,PUBLIC_MEDIA_NAMES,PUBLIC_TUTORIAL_MEDIA_NAMES,localizePublicDocumentMedia,checkPublicDocumentMedia} from './public-document-media.mjs'
 
 test('only the five reviewed screenshots select complete locale editions and retain suffixes',()=>{
   for(const locale of ['zh-CN',...PUBLIC_MEDIA_LOCALES])for(const name of PUBLIC_MEDIA_NAMES){
@@ -13,11 +13,15 @@ test('only the five reviewed screenshots select complete locale editions and ret
   }
   for(const href of ['/images/artwork.png','https://example.invalid/assets/current/home-current.png','/assets/current/unreviewed.png','/assets/current/en/home-current.png','#home-current.png'])assert.equal(localizePublicDocumentMedia(href,'fr'),href)
   assert.throws(()=>localizePublicDocumentMedia('/assets/current/home-current.png','unknown'),/LOCALE_INVALID/)
+  for(const locale of ['zh-CN',...PUBLIC_MEDIA_LOCALES])for(const name of PUBLIC_TUTORIAL_MEDIA_NAMES){
+    const href='/images/tutorials/interactive/'+name+'.webp?v=1#step'
+    assert.equal(localizePublicDocumentMedia(href,locale),locale==='zh-CN'?href:'/images/tutorials/'+locale+'/interactive/'+name+'.png?v=1#step')
+  }
 })
 
-test('all nine original assets and twenty-five native screenshots have exact witnessed bytes and dimensions',()=>{
+test('all reviewed original assets and native screenshots have exact witnessed bytes and dimensions',()=>{
   const result=checkPublicDocumentMedia(process.cwd())
-  assert.equal(result.sources,9);assert.equal(result.editions,25);assert.equal(result.locales,5)
+  assert.equal(result.sources,14);assert.equal(result.editions,50);assert.equal(result.locales,5)
 })
 
 test('missing editions, altered evidence, traversal, source drift and substituted images fail before document generation',()=>{
@@ -29,5 +33,7 @@ test('missing editions, altered evidence, traversal, source drift and substitute
     m=>{m.assets[0].sources[0].sha256='0'.repeat(64)},
     m=>{m.captureProof.sha256='0'.repeat(64)},
     m=>{m.assets[0].id='unreviewed'},
+    m=>{m.assets.at(-1).captureProof.sha256='0'.repeat(64)},
+    m=>{delete m.assets.at(-1).editions.de},
   ]){const manifest=structuredClone(original);mutate(manifest);assert.throws(()=>checkPublicDocumentMedia(process.cwd(),manifest),/MANIFEST_INVALID/)}
 })
