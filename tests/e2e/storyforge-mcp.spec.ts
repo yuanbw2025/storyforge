@@ -977,6 +977,31 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
 }
 
 
+test('MCP completes a fresh native World narrative compilation once at the first attempt', async ({ page }) => {
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'world-engine', '首轮叙事编译世界')
+  await page.goto('./home/settings?project=' + projectId + '&narrative-preview=1')
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const selection = { sections: ['foundation'] }
+    const preview = await invoke(client, 'world_narrative_compile_preview', selection)
+    expect(preview.state, JSON.stringify(preview)).toBe('available')
+    const input = { ...selection, expectedInputHash: preview.result?.inputHash, requestKey: 'compile-fresh-world-once' }
+    const pending = await invoke(client, 'world_narrative_compile_start', input)
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    expect((await invoke(client, 'world_narrative_compile_list')).result).toMatchObject({ tasks: [] })
+    await page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' }).getByRole('button', { name: '确认执行', exact: true }).click()
+    const finished = await waitForOperation(client, pending.operationId!, 'completed')
+    expect(finished.result).toMatchObject({ runId: expect.any(Number), attempt: 1, inputHash: input.expectedInputHash, modelCalls: 0,
+      receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/), contentHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect(await invoke(client, 'world_narrative_compile_start', input)).toEqual(finished)
+    expect((await invoke(client, 'world_narrative_compile_list')).result).toMatchObject({ tasks: [{ runId: finished.result?.runId, state: 'completed' }] })
+    expect((await invoke(client, 'world_revision_list')).result).toMatchObject({ revisions: [] })
+    await simulateMcpReplyLoss(page, pending.operationId!)
+    expect(await invoke(client, 'operation_get', { operationId: pending.operationId })).toEqual(finished)
+  } finally { await client.close() }
+})
+
 test('MCP resumes and seals the native independent World narrative compilation in its development preview', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)
