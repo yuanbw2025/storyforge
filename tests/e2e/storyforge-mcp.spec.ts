@@ -3086,6 +3086,76 @@ test('MCP and both native backup views restore the same manuscript and scoped re
   }) })
 })
 
+test('MCP restores a real v17 project backup through the native version conversion', async ({ page }) => {
+  test.setTimeout(85_000)
+  await openHome(page)
+  const source = await readFile(resolve('tests/fixtures/sfqa021-v17-narrative-backup.json'))
+  const wire = JSON.parse(source.toString('utf8')) as import('../../src/lib/export/json-export').ProjectExportData
+  expect(wire.version).toBe(17)
+  const count = () => page.evaluate(async () => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return db.projects.count()
+  })
+  let client = await connect(page, '授权导入新工作区')
+  try {
+    const args = { requestKey: 'mcp-restore-archived-v17-fixture' }
+    const request = await invoke(client, 'project_import_backup', args)
+    expect(request.state).toBe('awaiting_author')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const picker = dialog.getByLabel('选择 MCP 导入备份', { exact: true })
+    const confirm = dialog.getByRole('button', { name: '确认导入', exact: true })
+    await picker.setInputFiles({ name: 'unsupported-v13.json', mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ ...wire, version: 13 })) })
+    await expect(dialog.getByRole('alert')).toContainText('只接受 v14')
+    await expect(confirm).toBeDisabled()
+    expect(await count()).toBe(0)
+    await picker.setInputFiles({ name: 'archived-v17.json', mimeType: 'application/json', buffer: source })
+    const sha256 = createHash('sha256').update(source).digest('hex')
+    expect(sha256).toBe('4f28139cd92bf26f7a7a962aa0cfc2fcc46f21d75de5c8c6f6af3fe7d3ae604b')
+    await expect.poll(async () => (await invoke(client, 'operation_get', { operationId: request.operationId })).result)
+      .toMatchObject({ version: 17, sha256, warnings: expect.arrayContaining([
+        expect.stringContaining('v17 备份将在导入时转换'), expect.stringContaining('关联待确认'),
+      ]) })
+    await expect(dialog.getByText(/v17 备份将在导入时转换/)).toBeVisible()
+    expect(await count()).toBe(0)
+    await confirm.click()
+    const result = await waitForOperation(client, request.operationId!, 'committed')
+    expect(result.result).toMatchObject({ sourceSha256: sha256, workspace: { projectId: expect.any(Number) } })
+    const workspace = result.result?.workspace as { projectId: number }
+
+    const current = await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/export/json-export.ts'
+      const { exportProjectJSON } = await import(path) as typeof import('../../src/lib/export/json-export')
+      return exportProjectJSON(id)
+    }, workspace.projectId)
+    const corpus = (backup: typeof wire) => backup.chapters.map(chapter => ({ chapter: chapter.title, content: chapter.content,
+      work: backup.works.find(work => work._exportId === chapter._workOwnerExportId)?.title,
+      outline: backup.outlineNodes.find(node => node._exportId === chapter._outlineExportId)?.title ?? null,
+    })).sort((a, b) => a.chapter.localeCompare(b.chapter))
+    expect(current.version).toBeGreaterThan(wire.version)
+    expect(corpus(current)).toEqual(corpus(wire).map(chapter => ({ ...chapter,
+      outline: chapter.outline ?? '【恢复占位·原章纲待确认】' + chapter.chapter,
+    })))
+    expect(new Set(corpus(current).map(chapter => chapter.work)).size).toBe(2)
+    expect(current.worldReleases).toHaveLength(wire.worldReleases!.length)
+    expect(current.temporalFacts).toHaveLength(wire.temporalFacts!.length)
+    const review = current.notes.find(note => note.content.startsWith('备份恢复：待确认关联'))
+    expect(review?.content).toContain('来源 v17')
+    expect(review?.content).toContain(wire.chapters.find(chapter => chapter._outlineExportId === null)!.ragDocumentId)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权导入新工作区')
+    expect(await invoke(client, 'project_import_backup', args)).toEqual(result)
+    expect(await count()).toBe(1)
+    await test.info().attach('native-legacy-backup', { contentType: 'application/json', body: JSON.stringify({
+      oldVersion: wire.version, currentVersion: current.version, previewWarningVerified: true, unsupportedVersionRejected: true,
+      twoWorkOwnersPreserved: true, chapterContentsAndReferencesPreserved: true, completedWithoutDuplicate: true,
+      detachedChapterRetainedWithReviewNote: true,
+    }) })
+  } finally { await client.close() }
+})
+
 test('MCP creates adaptations directly from original text and resumes an author-selected original', async ({ page }) => {
   test.setTimeout(105_000)
   await openHome(page)
