@@ -5,6 +5,7 @@ import { createProjectJSONBlob } from '../export/json-file'
 import { deriveStrictExportProjectSnapshotInCurrentTransaction } from '../export/registry-export'
 import { transactionTablesFor, type WorkspaceDeletionBoundaryV1 } from '../registry/lifecycle'
 import { decideBackupBefore } from '../safety/require-backup-before'
+import type { AdaptationProject, Work } from '../types'
 import type { Project, WorkspaceDeletionBackupV1, WorkspaceDeletionReceiptV1, WorkspaceDeletionTargetV1 } from '../types/project'
 import { deleteWork, deleteWorkspace } from '../workspace/lifecycle'
 import { resolveHistoryWorkAuthorScopeV1 } from '../workspace/ownership'
@@ -12,6 +13,23 @@ import { hashMcpFile } from './attachments'
 import { assertMcpAuthorization, guardMcpTransaction, isMcpProjectWork, McpActionError, mcpUnavailable, readMcpAccount, type McpAuthorization } from './authorization'
 
 const stale = () => new McpActionError('conflict', 'The workspace changed since the deletion preview. Review its current state again.')
+
+async function readLinkedAdaptations(source: Work & { id: number }, works: Work[], transaction: Transaction) {
+  const roots = await transaction.table<AdaptationProject, number>(db.adaptationProjects.name)
+    .where('sourceWorkId').equals(source.id).sortBy('id')
+  return roots.map(root => {
+    const target = works.find(work => work.id === root.workId)
+    if (!root.id || !target?.id || root.lineageMode !== 'linked' || target.id === source.id
+      || root.projectId !== source.projectId || root.worldId !== source.worldId
+      || target.worldId !== source.worldId || target.kind !== root.medium || !isMcpProjectWork(target)) {
+      throw new McpActionError('conflict', 'A source reference has an invalid owner. Review the linked works in StoryForge.')
+    }
+    return {
+      adaptationId: root.id, workId: target.id, code: target.code, title: target.title,
+      manifestVersion: root.activeSourceManifestVersion, manifestHash: root.activeSourceManifestHash,
+    }
+  })
+}
 
 async function captureDeletion(auth: McpAuthorization, target: WorkspaceDeletionTargetV1, transaction: Transaction) {
   assertMcpAuthorization(auth)
@@ -43,14 +61,17 @@ async function captureDeletion(auth: McpAuthorization, target: WorkspaceDeletion
   const affectedWorks = deleted === 'workspace' ? works.length : 1
   const title = work?.title ?? (project.workspacePurpose === 'world-engine' ? world.name : project.name)
   const backupRequired = deleted === 'workspace' || (project.workspacePurpose === 'independent-work' && work?.kind === 'novel')
+  const linkedAdaptations = deleted === 'work' && work?.id !== undefined
+    ? await readLinkedAdaptations({ ...work, id: work.id }, works, transaction) : []
   const { data } = await deriveStrictExportProjectSnapshotInCurrentTransaction(bound.projectId, scope)
   const revision = await Dexie.waitFor(Dexie.ignoreTransaction(() => hashMcpFile(createProjectJSONBlob({
     ...data, exportedAt: undefined, deletionTarget: target, deletionEffect: deleted,
+    ...(linkedAdaptations.length && { linkedAdaptations }),
   }), auth.signal)))
   assertMcpAuthorization(auth)
   return {
     target, deleted, title, workCode: work?.code, workspaceUid: bound.workspaceUid,
-    affectedWorlds, affectedWorks, backupRequired, revision,
+    affectedWorlds, affectedWorks, backupRequired, revision, linkedAdaptations,
   } as const
 }
 
@@ -61,6 +82,10 @@ export async function inspectMcpWorkspaceDeletion(auth: McpAuthorization, target
 }
 
 export type McpWorkspaceDeletionReview = Awaited<ReturnType<typeof inspectMcpWorkspaceDeletion>>
+
+export function describeMcpWorkspaceDeletion({ linkedAdaptations, ...review }: McpWorkspaceDeletionReview) {
+  return { ...review, ...(linkedAdaptations.length && { linkedAdaptationCount: linkedAdaptations.length }) }
+}
 
 async function deletionActorKey(auth: McpAuthorization) {
   assertMcpAuthorization(auth)
@@ -119,12 +144,24 @@ export async function runMcpWorkspaceDeletion(auth: McpAuthorization, review: Mc
           throw new Error('The surviving work is outside the native workspace scope.')
         }
       }
+      for (const retained of review.linkedAdaptations) {
+        const [work, root] = await Promise.all([
+          db.works.get(retained.workId), db.adaptationProjects.get(retained.adaptationId),
+        ])
+        if (!work || work.projectId !== bound.projectId || work.code !== retained.code
+          || !root || root.projectId !== bound.projectId || root.worldId !== work.worldId || root.workId !== work.id
+          || root.sourceWorkId !== null || root.activeSourceManifestVersion !== retained.manifestVersion
+          || root.activeSourceManifestHash !== retained.manifestHash) {
+          throw new Error('The original adaptation and its detached source reference could not be verified.')
+        }
+      }
       assertMcpAuthorization(auth)
       const receipts = transaction.table<WorkspaceDeletionReceiptV1, number>(db.workspaceDeletionReceipts.name)
       const committedAt = Date.now()
       await receipts.where('expiresAt').belowOrEqual(committedAt).delete()
       await receipts.add({ operationId: operation.id, actorKey, projectId: bound.projectId, workspaceUid: bound.workspaceUid,
         target: review.target, deleted: review.deleted, activeWorkId: project?.activeWorkId ?? null,
+        ...(review.linkedAdaptations.length && { detachedAdaptationCount: review.linkedAdaptations.length }),
         reviewedRevision: review.revision, backup, committedAt, expiresAt: operation.expiresAt })
       assertMcpAuthorization(auth)
     },

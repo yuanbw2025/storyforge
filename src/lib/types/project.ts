@@ -135,6 +135,7 @@ export interface WorkspaceDeletionReceiptV1 {
   target: WorkspaceDeletionTargetV1
   deleted: 'workspace' | 'work'
   activeWorkId: number | null
+  detachedAdaptationCount?: number
   reviewedRevision: string
   backup: WorkspaceDeletionBackupV1
   committedAt: number

@@ -1426,6 +1426,13 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>{zh ? '工作区' : 'Workspace'} · <code>{approval.workspaceDeletion.workspaceUid}</code></p>
       {approval.workspaceDeletion.workCode && <p>{zh ? '作品' : 'Work'} · <code>{approval.workspaceDeletion.workCode}</code></p>}
       <p>{approval.workspaceDeletion.affectedWorks} {zh ? '部作品' : 'works'} · {approval.workspaceDeletion.affectedWorlds} {zh ? '个世界' : 'worlds'}</p>
+      {approval.workspaceDeletion.linkedAdaptations.length > 0 && <>
+        <p>{zh ? '以下改编及其冻结的来源版本将保留，实时原作链接将解除。'
+          : 'These adaptations retain their frozen source versions and lose the live links to the original work.'}</p>
+        <ul className="max-h-36 overflow-auto">
+          {approval.workspaceDeletion.linkedAdaptations.map(work => <li key={work.workId}>{work.title} · <code>{work.code}</code></li>)}
+        </ul>
+      </>}
     </div>}
     {approval.worldWorkSelection && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.worldWorkSelection.worldName} · <code>{approval.worldWorkSelection.worldCode}</code></p>

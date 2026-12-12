@@ -1107,8 +1107,8 @@ export class McpApplication {
           break
         }
         case 'storyforge_workspace_deletion_preview': {
-          const { inspectMcpWorkspaceDeletion } = await import('./workspace-deletion')
-          result = { state: 'available', result: await inspectMcpWorkspaceDeletion(this.auth, command.args.target) }
+          const { describeMcpWorkspaceDeletion, inspectMcpWorkspaceDeletion } = await import('./workspace-deletion')
+          result = { state: 'available', result: describeMcpWorkspaceDeletion(await inspectMcpWorkspaceDeletion(this.auth, command.args.target)) }
           break
         }
         case 'storyforge_workspace_deletion_receipt': {
