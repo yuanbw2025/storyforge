@@ -28,28 +28,40 @@ export async function hashMcpFile(blob: Blob, signal: AbortSignal) {
 
 export class McpAttachments {
   private readonly files = new Map<string, { blob: Blob; info: AttachmentInfo }>()
+  private readonly preparing = new Set<symbol>()
 
   async add(blob: Blob, filename: string, signal: AbortSignal, expectedSha256?: string, assertCurrent?: () => Promise<void>) {
     if (signal.aborted) throw mcpUnavailable()
     for (const [id, entry] of this.files) {
       if (entry.info.expiresAt <= Date.now()) this.files.delete(id)
     }
-    if (this.files.size >= 8) throw new McpActionError('conflict', 'Eight attachments are still open. Save any files you need, then release an attachment before requesting another.')
-    const sha256 = await hashMcpFile(blob, signal)
-    if (expectedSha256 !== undefined && sha256 !== expectedSha256) {
-      throw new McpActionError('conflict', 'The original file changed. Request a new author confirmation.')
+    if (this.files.size + this.preparing.size >= 8) {
+      throw new McpActionError('conflict', 'Eight attachment slots are in use. Wait for pending attachments or release an open attachment before trying again.')
     }
-    if (assertCurrent) await assertCurrent()
-    const info: AttachmentInfo = {
-      id: 'file_' + crypto.randomUUID(), filename, mimeType: blob.type,
-      size: blob.size, sha256, expiresAt: Date.now() + 10 * 60 * 1000,
+    const reservation = Symbol()
+    this.preparing.add(reservation)
+    try {
+      const sha256 = await hashMcpFile(blob, signal)
+      if (expectedSha256 !== undefined && sha256 !== expectedSha256) {
+        throw new McpActionError('conflict', 'The original file changed. Request a new author confirmation.')
+      }
+      if (assertCurrent) await assertCurrent()
+      if (signal.aborted || !this.preparing.has(reservation)) throw mcpUnavailable()
+      const info: AttachmentInfo = {
+        id: 'file_' + crypto.randomUUID(), filename, mimeType: blob.type,
+        size: blob.size, sha256, expiresAt: Date.now() + 10 * 60 * 1000,
+      }
+      this.files.set(info.id, { info, blob })
+      return info
+    } finally {
+      this.preparing.delete(reservation)
     }
-    if (signal.aborted) throw mcpUnavailable()
-    this.files.set(info.id, { info, blob })
-    return info
   }
 
-  clear() { this.files.clear() }
+  clear() {
+    this.files.clear()
+    this.preparing.clear()
+  }
 
   has(id: string) {
     const entry = this.files.get(id)
