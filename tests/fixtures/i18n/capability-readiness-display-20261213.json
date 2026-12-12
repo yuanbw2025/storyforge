@@ -1,0 +1,153 @@
+{
+  "schema": "storyforge.i18n.capability-readiness-display.v1",
+  "date": "2026-12-13",
+  "baseCommit": "f787f5bb25f3920a3ee8f210025b35d1ac5f4eb3",
+  "scope": "27 exact project-owned capability/authorization/quality diagnostics read 25 existing sole-master rows at six display sites and two native failure boundaries. The existing canonical inspection results and authorization logic remain unchanged.",
+  "product": "Shared product-development UI and existing error presentation. No new Work production, data/schema/registry, world reference or media owner changes.",
+  "sources": [
+    {
+      "file": "src/i18n/capability-readiness-copy.ts",
+      "keys": [
+        "/source_7c918602cc3beef9dee6be72",
+        "/source_8bb146339f8463d3d7de5782",
+        "/source_b82c52ac0afe60b359b6532b",
+        "/source_b4e567d142df414ce72981e0",
+        "/source_2c7fe2a355b00ef8c9a1ed3a",
+        "/source_b88302bdb5d9c35ca411e898",
+        "/source_9a72ab45b14fd650e3316d35",
+        "/source_63c12d29b8a3ca361019828e",
+        "/source_6287116892ce4d4b0632b97d",
+        "/source_b24a3e84d925b750c28c552f",
+        "/source_17e4f19863f9ce37af8c67f9",
+        "/source_8b69a934e0f419013213c21c",
+        "/source_f375fe57b792e98ce159d167",
+        "/source_6ff4bfb0b4344419b6f69c73",
+        "/source_5dac95503561aa9739c1aa40",
+        "/source_25f7c43c1366e3ef995c6dbd",
+        "/source_c4771499c54519f6fc3afe40",
+        "/source_f5d9c219b89ba663862ded5c",
+        "/source_e853fb217dbaa013783d21af",
+        "/source_a955f2f193fd549c0b4ee1d0",
+        "/source_4f57d1cfcd8952a0ca33923f",
+        "/source_c572ff3e328f06711f9faf26",
+        "/source_9718a6f3d48e35cd8fbfc8b4",
+        "/source_8f103de59b29961103f88b66",
+        "/source_ce21de05f9d283a78a4619e7"
+      ],
+      "fixedOccurrences": 27,
+      "sha256": "4410514f2c920e5210096a1b4bdc2376001fb79aa270d0461ee209f7fca972ff"
+    },
+    {
+      "file": "src/components/product/ProductProductionStudio.tsx",
+      "keys": [],
+      "fixedOccurrences": 0,
+      "sha256": "4ec90f509da0e7cc83287f8d2c8c08590e8af1bb7498bafc6064ca95aa47406d"
+    },
+    {
+      "file": "src/components/avg/MediaProductionPanel.tsx",
+      "keys": [],
+      "fixedOccurrences": 0,
+      "sha256": "841028a9d414d0f8e826b4c56072832424fd95e85dd8775480ec7ff58f275f31"
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldCreatorQualityStudio.tsx",
+      "keys": [],
+      "fixedOccurrences": 0,
+      "sha256": "a2c0dc30a999f05887902bdb04fe32794b3aa42dfff74becab9563c1e62c7765"
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldPlayerStateNotice.tsx",
+      "keys": [],
+      "fixedOccurrences": 0,
+      "sha256": "aa59619f9510720790ccb17948fb6fa63cb97b733172650ab1f36d64e9e4b26e"
+    },
+    {
+      "file": "src/lib/product-production/service.ts",
+      "keys": [],
+      "fixedOccurrences": 0,
+      "sha256": "23eb5cdba039393ac62abedb96a7597d979261e5376c29c631ac151b1ed99f26"
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-media.ts",
+      "keys": [],
+      "fixedOccurrences": 0,
+      "sha256": "b845754909b3ce48881aedb9ec0b06196c80397f302e84f6b2ae4ae638b3f078"
+    }
+  ],
+  "resources": {
+    "keys": 25,
+    "cells": 150,
+    "foreignControlChecks": 125,
+    "issues": 0,
+    "masterRows": 78128,
+    "masterCells": 468768,
+    "masterSha256": "bef7a5fe1d9600a4eced12fdf7bd8aaeb4f989f9aba574e9e8f71ab324052beb",
+    "unchangedExistingMasterRows": 78128,
+    "unchangedExistingMasterCells": 468768,
+    "appAddedKeys": 0,
+    "appAddedCells": 0,
+    "changedExistingRuntimeCells": 0,
+    "removedRuntimeCells": 0,
+    "playerChangedFiles": 13,
+    "totalAddedRuntimeCells": 12,
+    "playerAddedKeys": 2,
+    "playerAddedCells": 12
+  },
+  "identities": "tests/fixtures/i18n/capability-readiness-identities-20261213.json",
+  "consumerProof": "tests/fixtures/i18n/capability-notice-consumer-20261213.json",
+  "presentationBoundary": "The finite identity mapper is used only for existing project diagnostic fields. It reads the sole master at display time. No author input, Work text or model output is searched or replaced; unknown diagnostics remain verbatim.",
+  "frozenEvidence": "Actual text/Agnes/Relay inspection JSON is checked unchanged across all locales. No locale-dependent values are introduced into capability receipts or readiness gates. Error legacy text, machine prefixes and callback authority remain unchanged.",
+  "checks": {
+    "totalFocusedRegressionCases": 6,
+    "newPureIdentityAndReadonlyProducerCases": 2,
+    "actualUiCases": 4,
+    "nodeContracts": 22,
+    "productTypeRoots": 7,
+    "testTypeRoots": 2,
+    "typeDiagnostics": 0,
+    "foreignParameterControlChecks": 125,
+    "nativePlayerErrors": "59 origins / 61 static mappings / all six locales, byte-identical generated output",
+    "qualityWorkspaceReads": 1,
+    "modelCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0,
+    "lint": "Seven product source roots, both tests and the reviewed-consumer checker: zero warnings.",
+    "typeEvidence": {
+      "files": [
+        "tests/regression/R-I18N-capability-readiness-copy.test.tsx",
+        "tests/regression/R-OPEN-WORLD5-creator-quality-ui.test.tsx"
+      ],
+      "baselineIsolated": true,
+      "before": [],
+      "after": [],
+      "newDiagnostics": []
+    }
+  },
+  "sourceCoverage": {
+    "collectedSourceRows": 62994,
+    "coveredSourceRows": 51918,
+    "unresolvedSourceRows": 11076,
+    "retainedUnusedTranslationRows": 787,
+    "sourceOccurrences": 81408,
+    "boundOccurrences": 65845,
+    "retainedOriginalOccurrences": 1285,
+    "unresolvedOccurrences": 14278,
+    "missingTranslations": 0,
+    "localeRulesPending": 824,
+    "mediaPending": 23,
+    "scopeErrors": 0,
+    "sourceCoverageComplete": false,
+    "wholeProjectAccepted": false
+  },
+  "remainingScope": "14,278 inventoried source roles and 11,076 collected rows still need integration/role evidence; 824 locale rules, 23 media items and full acceptance remain pending. The four canonical readiness producers remain deliberately unchanged; their known current display consumers are integrated in this batch.",
+  "evidenceDirectory": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261213-capability-display-v1",
+  "cleanup": {
+    "logicalBytes": 10151,
+    "allocatedBytes": 12288,
+    "files": [
+      "connect.mjs",
+      "renew-notice.mjs"
+    ]
+  },
+  "wholeProjectAccepted": false
+}

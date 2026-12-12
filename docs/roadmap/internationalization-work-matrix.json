@@ -13427,7 +13427,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-13 当前：唯一六语言总表 78,128 行、468,768 格，缺译 0；App/播放器 54,923/30,212 key、510,810 个运行格，原生 1,044 格。历史盘点加精确增量 81,378 处，绑定 65,815；14,278 个来源角色、11,076 个来源行、23 项媒资、824 个语言规则及整体验收待处理。来源角色不是欠译或完成率；外语 ready:false，完整国际化未实现。",
+    "translationStatus": "2026-12-13 当前：唯一六语言总表 78,128 行、468,768 格，缺译 0；App/播放器 54,923/30,214 key、510,822 个运行格，原生 1,044 格。历史盘点加精确增量 81,408 处，绑定 65,845；14,278 个来源角色、11,076 个来源行、23 项媒资、824 个语言规则及整体验收待处理。来源角色不是欠译或完成率；外语 ready:false，完整国际化未实现。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -16036,14 +16036,14 @@
     },
     "latestScopedClosure": {
       "date": "2026-12-13",
-      "proof": "tests/fixtures/i18n/readiness-fixed-copy-20261213.json",
-      "scope": "15 existing readiness boundaries and 13 fixed UI errors/defaults; native error identity only in existing memory/UI owners. No request or author-data changes.",
+      "proof": "tests/fixtures/i18n/capability-readiness-display-20261213.json",
+      "scope": "27 exact project capability/quality diagnostics at six UI sites and two native failure boundaries. Canonical inspection results and authorization gates unchanged.",
       "masterRows": 78128,
-      "resourceCells": 96,
-      "foreignControlChecks": 80,
-      "uiChecks": 5,
-      "sharedRegressionChecks": 10,
-      "nodeContracts": 5,
+      "resourceCells": 150,
+      "foreignControlChecks": 125,
+      "uiChecks": 4,
+      "readonlyChecks": 2,
+      "nodeContracts": 22,
       "wholeProjectRescanned": false,
       "wholeProjectAccepted": false
     }

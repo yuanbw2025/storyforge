@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { WorkspaceScope } from '../../src/lib/types'
 import { changeLanguage } from '../../src/i18n'
 import { getProjectCopy } from '../../src/i18n/project-copy-browser'
+import { getAIConfigRequiredCopy } from '../../src/lib/ai/config-readiness'
 import type { TextOpenWorldCreatorUpdateVerificationReadinessV1 } from '../../src/lib/open-world/creator-quality'
 
 const mocks = vi.hoisted(() => ({
@@ -167,7 +168,9 @@ describe('Text Open World G5-09 · Creator quality studio UI', () => {
   })
 
   it('switches fixed coverage and readonly checkbox captions in place while retaining checks, author notes and the loaded workspace', async () => {
-    const oldUrl = location.href, data = workspace(), original = JSON.stringify(data)
+    const base = workspace()
+    const data = { ...base, calibrationReadiness: { ...base.calibrationReadiness, credentialReady: false, ready: false, issue: String(getAIConfigRequiredCopy({ provider: 'codex' })) } }
+    const oldUrl = location.href, original = JSON.stringify(data)
     const network = vi.spyOn(globalThis, 'fetch').mockImplementation(() => { throw Error('NO_NETWORK_OR_MODEL') })
     history.replaceState(null, '', '/?i18nPreview=1')
     mocks.read.mockResolvedValue(data)
@@ -184,18 +187,22 @@ describe('Text Open World G5-09 · Creator quality studio UI', () => {
       const labels = checkboxes.map(input => input.closest('label')!)
       expect(labels).toHaveLength(5)
       expect(labels[0].textContent).toBe(getProjectCopy().text('/source_4c86a5175b7ffe927968b1b6'))
+      expect(host.textContent).toContain(getProjectCopy().text('/source_7c918602cc3beef9dee6be72'))
       expect(labels.map(label => label.textContent).join('')).not.toMatch(/\p{Script=Han}/u)
       expect(section.textContent).toContain(getProjectCopy().text('/source_57dfd6b89667e24cd2966483'))
       const note = section.querySelector<HTMLTextAreaElement>('textarea')!
       await act(async () => { checkboxes[0].click(); setValue(note, 'Auteur 中文 {keep} 😀') })
       expect(mocks.read).toHaveBeenCalledTimes(1)
-      await act(async () => { await changeLanguage('de') })
-      expect([...section.querySelectorAll('fieldset input[type="checkbox"]')]).toEqual(checkboxes)
-      expect(checkboxes[0].checked).toBe(true)
-      expect(note.value).toBe('Auteur 中文 {keep} 😀')
-      expect(labels[0].textContent).toBe(getProjectCopy().text('/source_4c86a5175b7ffe927968b1b6'))
-      expect(section.textContent).toContain(getProjectCopy().text('/source_57dfd6b89667e24cd2966483'))
-      expect(labels.map(label => label.textContent).join('')).not.toMatch(/\p{Script=Han}/u)
+      for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+        await act(async () => { await changeLanguage(locale) })
+        expect([...section.querySelectorAll('fieldset input[type="checkbox"]')]).toEqual(checkboxes)
+        expect(checkboxes[0].checked).toBe(true)
+        expect(note.value).toBe('Auteur 中文 {keep} 😀')
+        expect(labels[0].textContent).toBe(getProjectCopy().text('/source_4c86a5175b7ffe927968b1b6'))
+        expect(section.textContent).toContain(getProjectCopy().text('/source_57dfd6b89667e24cd2966483'))
+        expect(host.textContent).toContain(getProjectCopy().text('/source_7c918602cc3beef9dee6be72'))
+        if (locale !== 'zh-CN') expect(labels.map(label => label.textContent).join('')).not.toMatch(/\p{Script=Han}/u)
+      }
       expect(mocks.read).toHaveBeenCalledTimes(1)
       expect(mocks.recordGraybox).not.toHaveBeenCalled(); expect(mocks.recordCalibration).not.toHaveBeenCalled()
       expect(JSON.stringify(data)).toBe(original); expect(network).not.toHaveBeenCalled()

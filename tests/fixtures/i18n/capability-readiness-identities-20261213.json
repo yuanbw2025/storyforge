@@ -1,0 +1,150 @@
+{
+  "schema": "storyforge.i18n.capability-diagnostic-identities.v1",
+  "scope": "Exact project-owned readiness and authorization diagnostics, never author content or user input. Keys reference the sole master; no translation cells are duplicated here.",
+  "cases": [
+    {
+      "original": "请在「设置」中连接本机 Codex 并选择模型。",
+      "sourceKey": "/source_7c918602cc3beef9dee6be72",
+      "hash": "ce7bf3a9b790cec319709b4ec43398a5c954346a9b6e05ca8c2d1d3d25a47127"
+    },
+    {
+      "original": "请先在「设置」中配置模型服务地址和模型名称。",
+      "sourceKey": "/source_8bb146339f8463d3d7de5782",
+      "hash": "8753c1538a65b2d98f6e86a42769749e16f30102ea03fddddd3d1d8a8cac7466"
+    },
+    {
+      "original": "请先在「设置」中配置 AI API Key。",
+      "sourceKey": "/source_b82c52ac0afe60b359b6532b",
+      "hash": "5190dee576e2de9be5ae6f067dfd80c8b6b0aa1b52dd4d960bcb36481db9cf6e"
+    },
+    {
+      "original": "现有 AI 配置缺少模型或 Base URL。",
+      "sourceKey": "/source_b4e567d142df414ce72981e0",
+      "hash": "9c8eeb3eb0e799b4cd656bd06a8cf1a142ac361f3c0f58cc2a757cf5d9cddd4d"
+    },
+    {
+      "original": "全局 AI 提供商当前不是 Agnes，无法复用同一配置生成图片。",
+      "sourceKey": "/source_2c7fe2a355b00ef8c9a1ed3a",
+      "hash": "e8cd894f7addf740359bf582a5243554dcf2812298fd7616f1462ca645b0934a"
+    },
+    {
+      "original": "Agnes 图片端点无效。",
+      "sourceKey": "/source_b88302bdb5d9c35ca411e898",
+      "hash": "a2188707e6a2f1279a9a6c298d185b5490a15a6e85b5f3f8722eb91a51b62d0e"
+    },
+    {
+      "original": "审查路由必须选择与生产生成器不同的 provider/model；请在AI设置中给“审查校验”绑定独立预设。",
+      "sourceKey": "/source_9a72ab45b14fd650e3316d35",
+      "hash": "6e8e5482ab21cf5060e2b113cd3ae97fbf921aa5ed37e29eedbd5ba6efbc5732"
+    },
+    {
+      "original": "fixture/mock/simulated 身份只能验证协议，不能冻结真实质量校准回执。",
+      "sourceKey": "/source_63c12d29b8a3ca361019828e",
+      "hash": "71281e6ee2ac8e3e3eabdedcd6658d1971d891ac4a0a97bee9c0516e3daf85a9"
+    },
+    {
+      "original": "本地声音加工链尚未就绪，原件和当前方案保留。",
+      "sourceKey": "/source_6287116892ce4d4b0632b97d",
+      "hash": "05539ebc8d2d6ddc66322a5495ccfaa3dddadf0b7da319a36d9e78432a5d9ec6"
+    },
+    {
+      "original": "声音正式制作尚未开放，已保存需求与原有产物保留。",
+      "sourceKey": "/source_b24a3e84d925b750c28c552f",
+      "hash": "74e12fe0e588193a37102a72f17137b14416a985335cfe4ff8002bec0fd80c01"
+    },
+    {
+      "original": "设置中的文本生成能力尚未就绪。",
+      "sourceKey": "/source_17e4f19863f9ce37af8c67f9",
+      "hash": "5cf3fc24ed251edfde2aa3d707d2d7e139878a5accad347737f68c2564d357e4"
+    },
+    {
+      "original": "全局 Agnes 图片能力尚未就绪。",
+      "sourceKey": "/source_8b69a934e0f419013213c21c",
+      "hash": "8b4ea538ef9049761533292e054ed1e3acfe528016fd0c1693940ec11cb6aab7"
+    },
+    {
+      "original": "商业音乐与音效可信中继尚未绑定。",
+      "sourceKey": "/source_f375fe57b792e98ce159d167",
+      "hash": "059841873c395b615f5fd5da19efab15d1dc3a0a91c4a66b6b1bf27db5de1886"
+    },
+    {
+      "original": "没有可用的图片 Provider 或可信 Relay。",
+      "sourceKey": "/source_6ff4bfb0b4344419b6f69c73",
+      "hash": "1f62ec8d1eedb799927ba95893004a6f531a4e86c785c0b393af47a2b9e056e2"
+    },
+    {
+      "original": "未配置可用的图片生成能力或可信媒资 Relay",
+      "sourceKey": "/source_5dac95503561aa9739c1aa40",
+      "hash": "ecb07f673db28afb31344403c39a4c68c694c29e530ba6a77d41464319c86bab"
+    },
+    {
+      "original": "外部媒体可信中继尚未由部署方配置。",
+      "sourceKey": "/source_25f7c43c1366e3ef995c6dbd",
+      "hash": "b15cd353760284f9192ea7aee51293739be712f0cf7956053dcfc22292eaf927"
+    },
+    {
+      "original": "外部媒体可信中继配置无效。",
+      "sourceKey": "/source_c4771499c54519f6fc3afe40",
+      "hash": "24ecfe7505096cd6d7f6a0a16bdf7fc39b1dd585659e1601c49e28feeac8defa"
+    },
+    {
+      "original": "Agnes 图片能力未就绪",
+      "sourceKey": "/source_f5d9c219b89ba663862ded5c",
+      "hash": "3f85c620a2dde51a7faada02c163e0935f4fa290bc5604483eb0d1c642736d40"
+    },
+    {
+      "original": "[product-media-relay] Agnes Base URL 无效",
+      "sourceKey": "/source_e853fb217dbaa013783d21af",
+      "hash": "13b61661162b88c65599f0387f88d5704f2875c7feef77acfd8dd1be36e603ba",
+      "prefix": "[product-media-relay] "
+    },
+    {
+      "original": "[product-media-relay] Agnes Base URL 不能包含凭据、查询或片段",
+      "sourceKey": "/source_a955f2f193fd549c0b4ee1d0",
+      "hash": "523b98af7e8467b721d20072a0c4276dd49fbeb79522ad14507b6caf8d9106d1",
+      "prefix": "[product-media-relay] "
+    },
+    {
+      "original": "[product-media-relay] Agnes 图片直连必须使用 HTTPS；本地代理仅允许 loopback HTTP",
+      "sourceKey": "/source_4f57d1cfcd8952a0ca33923f",
+      "hash": "c7dc29bfe0223a6911ecb92ee55456a36588f0b6a675c3179f67b59d91d1419a",
+      "prefix": "[product-media-relay] "
+    },
+    {
+      "original": "[product-media-relay] Relay URL 无效",
+      "sourceKey": "/source_c572ff3e328f06711f9faf26",
+      "hash": "b3fbc445b063ac71a911dfe7b15de0142b3c81937aab7bf530a97d1645047b95",
+      "prefix": "[product-media-relay] "
+    },
+    {
+      "original": "[product-media-relay] Relay URL 不能包含凭据、查询或片段",
+      "sourceKey": "/source_9718a6f3d48e35cd8fbfc8b4",
+      "hash": "14c2663bb54af67e8c7ba4226ce9f7ae5195a4662a6afa48e9699920cb8b66d0",
+      "prefix": "[product-media-relay] "
+    },
+    {
+      "original": "[product-media-relay] 生产 Relay 必须使用 HTTPS；开发 HTTP 仅允许 loopback",
+      "sourceKey": "/source_8f103de59b29961103f88b66",
+      "hash": "e4e21d950cc2007502e3cc70699e0d28ca5bdf21a4b061f98ae79fd6d98e8f76",
+      "prefix": "[product-media-relay] "
+    },
+    {
+      "original": "请在「设置」中连接本机 Codex 并选择模型。 不配置也可以继续游玩。",
+      "sourceKey": "/source_ce21de05f9d283a78a4619e7",
+      "hash": "6c3460ef053b3f2fb4f43de1c33883ea74c36cc9ba2c8e2d720d8b4a550929f9",
+      "nestedKey": "/source_7c918602cc3beef9dee6be72"
+    },
+    {
+      "original": "请先在「设置」中配置模型服务地址和模型名称。 不配置也可以继续游玩。",
+      "sourceKey": "/source_ce21de05f9d283a78a4619e7",
+      "hash": "d5caf6cca89e9dc0a8b7022fcdc0f2d977a71fd37c56feb1b2a032dd41c7769a",
+      "nestedKey": "/source_8bb146339f8463d3d7de5782"
+    },
+    {
+      "original": "请先在「设置」中配置 AI API Key。 不配置也可以继续游玩。",
+      "sourceKey": "/source_ce21de05f9d283a78a4619e7",
+      "hash": "42bfb84f828428926cb0cd27c33120e4bc0f1288e2a56912ae56f22eb9fe07dd",
+      "nestedKey": "/source_b82c52ac0afe60b359b6532b"
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+import { projectCapabilityIssueTextV1 } from '../../i18n/capability-readiness-copy'
+import { getLang as getCapabilityLocale } from '../../i18n'
 import { getProjectCopy as getSfFixedCopy } from "../../i18n/project-copy-browser"
 import { ProjectCopyText as SfProjectCopyText2 } from "../../i18n/project-copy-value"
 import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
@@ -217,7 +219,7 @@ const PURPOSES: Array<[AvgMediaReferenceV1['purpose'], string]> = [['identity', 
   return <section className="lf-paper avg-image-production" aria-label={sfProjectCopy.text("/source_e83b5e83cd07cd017adb96db")}><h4><SfProjectMessage id="/source_dc31506d7ef10c3277216f87" params={{p0: (<small><SfProjectMessage id="/source_5e42855db36df8e95a65b4c8" /></small>)}} /></h4>
     <p><SfProjectMessage id="/source_32b534ab7ad69898e081f756" /></p>
     {!enabled && <p><SfProjectMessage id="/source_1ca298860666526c9c26d69f" /></p>}
-    {enabled && <p>{zeroImagePlan?<SfProjectMessage2 id="/source_31ccf934a908a649aa8b7f06" />:readiness.ready ? <SfProjectMessage2 id="/source_8e2dccba30689f7ce80de097" /> : <SfProjectMessage2 id="/source_887a0184b6f264db148ccae9" params={{p0: (`${(readiness.issue ?? getSfHelperCopy().text("/source_4b1208a507355204c95abcc1"))}`)}} />}</p>}
+    {enabled && <p>{zeroImagePlan?<SfProjectMessage2 id="/source_31ccf934a908a649aa8b7f06" />:readiness.ready ? <SfProjectMessage2 id="/source_8e2dccba30689f7ce80de097" /> : <SfProjectMessage2 id="/source_887a0184b6f264db148ccae9" params={{p0: (`${(projectCapabilityIssueTextV1(getCapabilityLocale(), readiness.issue ?? getSfHelperCopy().text("/source_4b1208a507355204c95abcc1")))}`)}} />}</p>}
     {error && <p role="alert">{error}</p>}
     {enabled&&!visualPlanning&&<details open={familyOpen} onToggle={event=>setFamilyOpen(event.currentTarget.open)}><summary><SfProjectMessage id="/source_f4378efe63a048b2deaa4ecd" /></summary><CharacterFamilyPanel scope={scope} view={view} workspace={workspace} visible={visible&&familyOpen} disabled={editDisabled||pending||anyReviewPending||!canEdit} onPending={setFamilyPending} onAction={onAction} onReload={onReload} onNotice={onNotice}/></details>}
     {workspace.mediaBatch?.characterFamily&&<p><SfProjectMessage id="/source_0379773f32d02aaa8488e35e" /></p>}

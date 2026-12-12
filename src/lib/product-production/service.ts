@@ -1,3 +1,4 @@
+import { projectCapabilityIssueCopyV1 } from '../../i18n/capability-readiness-copy'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { parseProductInstructionLocaleV1, productProductionMessage as notice, ProductProductionUiError } from '../../i18n/product-production'
@@ -176,7 +177,7 @@ async function resolveTextOpenWorldCreatorMediaProviderV1(input: {
   if (relayUrl) {
     return resolveTrustedRelayMediaCapabilityV1({ requirement, relayUrl, now: input.now })
   }
-  throw ((sfErrorP012) => new SfProjectCopyError("/source_a4490b41f50cb5bcf04433cd", `[product-production-service] capability-unbound: ${sfErrorP012}`, {p0: sfErrorP012}))(`${(agnes.issue || '没有可用的图片 Provider 或可信 Relay。')}`)
+  throw ((sfErrorP012) => new SfProjectCopyError("/source_a4490b41f50cb5bcf04433cd", `[product-production-service] capability-unbound: ${sfErrorP012}`, {p0: sfErrorP012}))(projectCapabilityIssueCopyV1(agnes.issue || '没有可用的图片 Provider 或可信 Relay。'))
 }
 
 /** Store one author-selected image in the product-owned content-addressed Blob

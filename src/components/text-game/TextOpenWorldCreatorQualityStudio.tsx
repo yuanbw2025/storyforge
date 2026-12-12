@@ -1,3 +1,5 @@
+import { projectCapabilityIssueTextV1 } from '../../i18n/capability-readiness-copy'
+import { getLang as getCapabilityLocale } from '../../i18n'
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
 import type {ProjectUiMessage as SfFeedbackMessage} from "../../i18n/project-message-state"
@@ -479,7 +481,7 @@ const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterio
           <span className="rounded border border-border p-2"><SfProjectMessage id="/source_29ecfaaa28cd6dddd0d9c0a7" params={{p0: (workspace.calibrationReadiness.grader.provider), p1: (workspace.calibrationReadiness.grader.model)}} /></span>
         </div>
         {!workspace.calibrationReceipt && <>
-          {workspace.calibrationReadiness.issue && <p className="mt-3 rounded border border-error/30 bg-error/5 p-3 text-[10px] text-error">{workspace.calibrationReadiness.issue}</p>}
+          {workspace.calibrationReadiness.issue && <p className="mt-3 rounded border border-error/30 bg-error/5 p-3 text-[10px] text-error">{projectCapabilityIssueTextV1(getCapabilityLocale(), workspace.calibrationReadiness.issue)}</p>}
           <button type="button" disabled={disabled || !workspace.calibrationReadiness.ready} onClick={() => void runCalibration()} className="mt-3 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40"><SfProjectMessage id="/source_182419df39c5a0d7a5d85b60" /></button>
         </>}
         {workspace.calibrationReceipt && <div className={`mt-3 rounded border p-3 text-[10px] ${workspace.calibrationReceipt.status === 'passed' ? 'border-success/30 bg-success/5 text-success' : 'border-error/30 bg-error/5 text-error'}`} data-testid="text-open-world-creator-calibration-result">

@@ -90,7 +90,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
   playerIssues: [
   {
     "path": "src/components/text-game/TextOpenWorldPlayerStateNotice.tsx",
-    "sha256": "9b8d501bac3352544ae7821bd61d21b6ae782ecf8849e36cedffde2f656288b9"
+    "sha256": "aa59619f9510720790ccb17948fb6fa63cb97b733172650ab1f36d64e9e4b26e"
   },
   {
     "path": "src/components/text-game/TextOpenWorldRuntimeAIFailureNotice.tsx",
@@ -112,7 +112,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
   runtimeAIFailures: [
   {
     "path": "src/components/text-game/TextOpenWorldPlayerStateNotice.tsx",
-    "sha256": "9b8d501bac3352544ae7821bd61d21b6ae782ecf8849e36cedffde2f656288b9"
+    "sha256": "aa59619f9510720790ccb17948fb6fa63cb97b733172650ab1f36d64e9e4b26e"
   },
   {
     "path": "src/components/text-game/TextOpenWorldRuntimeAIFailureNotice.tsx",

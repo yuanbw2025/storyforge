@@ -1,0 +1,10 @@
+{
+  "schema": "storyforge.i18n.capability-notice-consumer.v1",
+  "file": "src/components/text-game/TextOpenWorldPlayerStateNotice.tsx",
+  "beforeSha256": "9b8d501bac3352544ae7821bd61d21b6ae782ecf8849e36cedffde2f656288b9",
+  "afterSha256": "aa59619f9510720790ccb17948fb6fa63cb97b733172650ab1f36d64e9e4b26e",
+  "scope": "Only the existing guidance display result passes through a finite project-owned readiness presenter. Diagnostic code, state, semantic role, title/message native readers, action callbacks and labels remain unchanged.",
+  "cases": "Three actual optional-AI guidance variants, six-language display only; original issue JSON, DOM identity and callbacks retained.",
+  "nativePlayerErrorSourceAndOutputUnchanged": true,
+  "wholeProjectAccepted": false
+}

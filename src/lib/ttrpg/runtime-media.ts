@@ -1,3 +1,4 @@
+import { projectCapabilityIssueCopyV1 } from '../../i18n/capability-readiness-copy'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from "dexie";
@@ -588,7 +589,7 @@ async function configuredRuntimeImageCapability(input: {
     });
   if (configuredMediaRelayUrlV1())
     return resolveTrustedRelayMediaCapabilityV1({ requirement });
-  fail(agnes.issue || "未配置可用的图片生成能力或可信媒资 Relay");
+  fail(projectCapabilityIssueCopyV1(agnes.issue || "未配置可用的图片生成能力或可信媒资 Relay"));
 }
 
 /**
