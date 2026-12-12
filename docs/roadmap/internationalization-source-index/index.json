@@ -8,23 +8,23 @@
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26643,
+    "files": 26644,
     "chineseFiles": 14707,
-    "projectFilesWithOccurrences": 2703,
-    "occurrences": 79859,
+    "projectFilesWithOccurrences": 2704,
+    "occurrences": 80384,
     "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 22583,
-    "boundTableLookupOccurrences": 45972,
+    "bindingReviewOccurrences": 22048,
+    "boundTableLookupOccurrences": 46498,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 1972,
-    "boundCanonicalPresentationOccurrences": 2426,
+    "boundCanonicalPresentationOccurrences": 2960,
     "retainedHistoricalOriginalOccurrences": 1263,
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
-    "englishSourceOccurrences": 5826,
-    "retainedCodeTokens": 86506,
+    "englishSourceOccurrences": 5825,
+    "retainedCodeTokens": 87033,
     "localeRuleReviewTokens": 873,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -152,6 +152,47 @@
       }
     },
     "canonicalPresentations": {
+      "skillCopy": {
+        "manifest": "docs/roadmap/internationalization-skill-copy-manifest.json",
+        "manifestHash": "5d9a2b94f15f3b72248f4a71a39a35fc88bc1b9f14911593741d1cac6e81159c",
+        "runtime": {
+          "path": "src/i18n/registered-skill-copy.generated.ts",
+          "sha256": "975571b7ec0281f0d46497820d6e8f904e85a2e48849cc9b3a0cb6f3252dc7c3"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 534,
+        "canonicalFiles": 1,
+        "canonicalBindings": 534,
+        "validation": {
+          "script": "scripts/i18n/project-skill-copy.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/lib/agent/skill-registry.ts",
+            "sha256": "998a1e699d2b22683f531ca27a4782e31e902df7933cc1455580d13dfd24480b"
+          },
+          {
+            "path": "src/lib/agent/master-candidate-semantic-review.ts",
+            "sha256": "ed3ab814f085d68e5490ca634173cb5505d8a2451875ff783ee05e7db35b4462"
+          }
+        ]
+      },
       "playerIssues": {
         "manifest": "docs/roadmap/internationalization-player-error-manifest.json",
         "manifestHash": "4594e0fe8a3561b63b768361dfdc3acf39a3000b5391b658487f69ea95422f8e",
@@ -685,201 +726,46 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "81ec45c0559db89e9e6a56ccf2e4aca3d5ab3653",
+    "baseCommit": "5f3fcf09ce8365504e1f1ead4645885fbfd60f97",
     "files": [
       {
-        "path": "src/lib/open-world/player-crafting-economy.ts",
+        "path": "src/lib/agent/skill-registry.ts",
         "before": {
-          "sha256": "4418ac835fc1942cebf39f54c0ae5a1a25b06427c30b67810456b5cb62cf38f1",
-          "occurrences": 101,
-          "pending": 70,
-          "bound": 31
+          "sha256": "d3a5171885341c8184d72be0b0dce3ecb72a334cbc46d0b10759a7d72e63ab47",
+          "occurrences": 615,
+          "pending": 535,
+          "bound": 80
         },
         "after": {
-          "sha256": "003fa535fc6242121bb9112f828cbfa79920c7ca6f96a8a6361574415f3f41fc",
-          "occurrences": 101,
-          "pending": 0,
-          "bound": 101
+          "sha256": "998a1e699d2b22683f531ca27a4782e31e902df7933cc1455580d13dfd24480b",
+          "occurrences": 615,
+          "pending": 534,
+          "bound": 81
         }
       },
       {
-        "path": "src/lib/open-world/player-world-record.ts",
+        "path": "src/lib/agent/master-candidate-semantic-review.ts",
         "before": {
-          "sha256": "c715d8b5940f8d9cb6cc8397257efbf9e6ce23b61c80029b38f48c6fc855fc05",
-          "occurrences": 71,
-          "pending": 70,
-          "bound": 1
+          "sha256": "b9161286eb5d275eb27c9db00e066e4b68f69bd89059f944be22e6e666054f11",
+          "occurrences": 69,
+          "pending": 17,
+          "bound": 52
         },
         "after": {
-          "sha256": "cd6074d27324c884d29ecbfde9972f2c4347f7c1efda4cc72e8186f3b40715c2",
-          "occurrences": 72,
-          "pending": 0,
-          "bound": 72
+          "sha256": "ed3ab814f085d68e5490ca634173cb5505d8a2451875ff783ee05e7db35b4462",
+          "occurrences": 69,
+          "pending": 17,
+          "bound": 52
         }
       },
       {
-        "path": "src/lib/open-world/player-inventory.ts",
-        "before": {
-          "sha256": "8d2b624ccf448e34b3cac0ae737235df142c22ce060e5dec6d994328acf571ca",
-          "occurrences": 27,
-          "pending": 27,
-          "bound": 0
-        },
+        "path": "src/i18n/registered-skill-copy.generated.ts",
+        "before": null,
         "after": {
-          "sha256": "116cc6dd2976996891ba1a3f222feae37631807e5b5820823116dae2d67a7c8e",
-          "occurrences": 27,
+          "sha256": "975571b7ec0281f0d46497820d6e8f904e85a2e48849cc9b3a0cb6f3252dc7c3",
+          "occurrences": 525,
           "pending": 0,
-          "bound": 27
-        }
-      },
-      {
-        "path": "src/lib/open-world/player-character.ts",
-        "before": {
-          "sha256": "f8bf8cf6a173f69f8420d22bddfe32820ebc8b155e9bc101566e13ddbb06932b",
-          "occurrences": 44,
-          "pending": 39,
-          "bound": 5
-        },
-        "after": {
-          "sha256": "c38e62c4f72cbee9096d5c45ef46038c60c6f02ef3ed3c1cf100adbe593377be",
-          "occurrences": 44,
-          "pending": 0,
-          "bound": 44
-        }
-      },
-      {
-        "path": "src/lib/open-world/player-quest-log.ts",
-        "before": {
-          "sha256": "851e8274c4bab2ba11bbbaabfffb3b397423f383b1fa9e9ab5a0f933ad2bd90e",
-          "occurrences": 55,
-          "pending": 22,
-          "bound": 33
-        },
-        "after": {
-          "sha256": "53a2f9c65a24a6bf1c3f8ddb108d15c50513c0b41cab80153d78436ca81f6946",
-          "occurrences": 53,
-          "pending": 0,
-          "bound": 53
-        }
-      },
-      {
-        "path": "src/lib/open-world/player-ending.ts",
-        "before": {
-          "sha256": "67e2b9184af8a773ae88b811507652dcfe46d56270ab89a3e93eaee222373dc1",
-          "occurrences": 7,
-          "pending": 1,
-          "bound": 6
-        },
-        "after": {
-          "sha256": "5bcd153242f9626173364de4edf5de76a5da3dd8f2df083f5ac94003c5509705",
-          "occurrences": 7,
-          "pending": 0,
-          "bound": 7
-        }
-      },
-      {
-        "path": "src/lib/open-world/player-map.ts",
-        "before": {
-          "sha256": "973cd7075c65473d5b21bf567e68769ad74720d8c45b8dab98742359afa20b7d",
-          "occurrences": 2,
-          "pending": 2,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "d1c866afdf6395f7aed70bdbbd98733369b7d4a1f9a296dc81e79862df0801a4",
-          "occurrences": 2,
-          "pending": 0,
-          "bound": 2
-        }
-      },
-      {
-        "path": "src/components/text-game/TextOpenWorldCharacterPanel.tsx",
-        "before": {
-          "sha256": "bf7f583a774edc4f8d68da319afaed88ffafed4878651952e205b25cb6fee5be",
-          "occurrences": 45,
-          "pending": 0,
-          "bound": 45
-        },
-        "after": {
-          "sha256": "99faefca1930dfc3982bae779d4601dd28808e67b8c458b7af7d5aa2459a4abb",
-          "occurrences": 45,
-          "pending": 0,
-          "bound": 45
-        }
-      },
-      {
-        "path": "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
-        "before": {
-          "sha256": "a95323bfb181565ab7e724d6f403076ac2da6d6a8a88ae0da36d22d21ad3f578",
-          "occurrences": 117,
-          "pending": 0,
-          "bound": 117
-        },
-        "after": {
-          "sha256": "3596b0ab2b334b218bc897b878953f6fb52d6ae4361c91f2fe858ec8bc519d47",
-          "occurrences": 117,
-          "pending": 0,
-          "bound": 117
-        }
-      },
-      {
-        "path": "src/components/text-game/TextOpenWorldInventoryPanel.tsx",
-        "before": {
-          "sha256": "35f292d715ff86080361663e4144f6b5046838e13435ed2d0bdf7bf42633f7cd",
-          "occurrences": 74,
-          "pending": 1,
-          "bound": 73
-        },
-        "after": {
-          "sha256": "85e31f8cb16183e35c6f1166552a7276be579cd87b2fba5a4df5af0dea5e02a7",
-          "occurrences": 74,
-          "pending": 0,
-          "bound": 74
-        }
-      },
-      {
-        "path": "src/components/text-game/TextOpenWorldQuestLogPanel.tsx",
-        "before": {
-          "sha256": "aef383982c72426ac04d6d0688d342ef2ab8b69515ba04d0920f371179208be3",
-          "occurrences": 127,
-          "pending": 12,
-          "bound": 115
-        },
-        "after": {
-          "sha256": "62d2ac025073111bfa0009d7093d8e4a8f6edba1a82065ef75aa5d2ff4253092",
-          "occurrences": 125,
-          "pending": 0,
-          "bound": 125
-        }
-      },
-      {
-        "path": "src/components/text-game/TextOpenWorldMapPanel.tsx",
-        "before": {
-          "sha256": "6caa56ec2bc7873aeaf86a172c4288a30b0ce9634646bda1c0d95f00d5c674cf",
-          "occurrences": 84,
-          "pending": 0,
-          "bound": 84
-        },
-        "after": {
-          "sha256": "c32adfe951ef4e7b26f4e877031cb3d64e864d37781329c96cadef5f91bbefd3",
-          "occurrences": 84,
-          "pending": 0,
-          "bound": 84
-        }
-      },
-      {
-        "path": "src/components/text-game/TextOpenWorldVNextPlayer.tsx",
-        "before": {
-          "sha256": "f8a07cb86c0adb486f364922e91191b51f220240002a32f29edab41dec77fa65",
-          "occurrences": 77,
-          "pending": 0,
-          "bound": 77
-        },
-        "after": {
-          "sha256": "7191bafa37c91763245d2df73b24cc306c77dde5cdd618f90b148b27af77c0e4",
-          "occurrences": 77,
-          "pending": 0,
-          "bound": 77
+          "bound": 525
         }
       }
     ],

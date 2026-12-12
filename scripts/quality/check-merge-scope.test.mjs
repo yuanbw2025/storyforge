@@ -1973,3 +1973,13 @@ test('player failure captions follow their untouched classifiers, native reader 
   }
   assert.ok(!plan(['docs/products/AVG.md'], present).units.includes('tests/regression/R-I18N-open-world-player-errors.test.tsx'))
 })
+
+
+test('fixed Skill copy selects master-backed projection and shared input-policy checks', () => {
+  for (const file of ['src/lib/agent/skill-registry.ts', 'src/lib/agent/master-candidate-semantic-review.ts', 'src/i18n/registered-skill-copy.generated.ts', 'scripts/i18n/project-skill-copy.mjs', 'docs/roadmap/internationalization-skill-copy-manifest.json', 'i18n/translations.json']) {
+    const selected = plan([file], present)
+    assert.ok(selected.scripts.includes('check:i18n:skill-copy'), file)
+    assert.ok(selected.nodeTests.includes('scripts/i18n/project-skill-copy.test.mjs'), file)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-registered-skill-copy.test.ts'), file)
+  }
+})

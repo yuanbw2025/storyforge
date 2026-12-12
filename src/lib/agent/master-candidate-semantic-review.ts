@@ -8,6 +8,8 @@ import type { AssembleContextResult } from '../registry/types'
 import type { AIConfig, ChatMessage } from '../types'
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './run/owner-scope'
 import { useAIConfigStore } from '../../stores/ai-config'
+import { getLang } from '../../i18n'
+import { getAgentSkillLabelV1 } from './skill-registry'
 import { resolveAgentContextPolicy, type AgentContextProfile } from './context-policy'
 import {
   assertAgentSkillExecutionBindingV1,
@@ -540,7 +542,7 @@ export async function runMasterCandidateSemanticReviewV1(input: {
     assembled,
   })
   const reservation = input.budget.reserveCall({
-    label: `${skill.label} · ${input.taskId}`,
+    label: `${getAgentSkillLabelV1(skill, getLang())} · ${input.taskId}`,
     messages,
     maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens),
   })

@@ -2,6 +2,7 @@ import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sf
 import { formatProjectCopyText as sfInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError, readPreparedProjectCopy } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
+import { registeredSkillInstructionV1, registeredSkillLabelV1 } from '../../i18n/registered-skill-copy.generated'
 import { BOOK_DESIGN_TARGETS, BOOK_PROSE_FIELDS } from '../longform/book-draft-fields'
 import { CHARACTER_DIMENSIONS } from '../character/character-dimensions'
 import { CONTEXT_SOURCE_BY_KEY } from '../registry/context-sources'
@@ -6383,10 +6384,10 @@ export function resolveAgentSkillInputStateV1(
 export function buildAgentSkillInputGuidanceV1(
   skill: AgentSkillDefinitionV1,
   state: AgentContextInputStateEvidenceV1,
-  presentation?: { locale: LangCode; instruction: string },
+  presentation?: { locale: LangCode; instruction?: string },
 ): string {
   const sfInstructionLocale = presentation?.locale
-  if (presentation && (typeof presentation.instruction !== 'string' || !presentation.instruction.trim())) throw new Error('I18N_INPUT_POLICY_INSTRUCTION_INVALID')
+  if (presentation?.instruction !== undefined && (typeof presentation.instruction !== 'string' || !presentation.instruction.trim())) throw new Error('I18N_INPUT_POLICY_INSTRUCTION_INVALID')
   const separator = presentation ? readPreparedProjectCopy(presentation.locale).text('/source_855440075fd36db52ef358c3') : '、'
   const policy = skill.inputPolicy.states[state.state]
   if (policy.handling !== state.handling) {
@@ -6397,10 +6398,15 @@ export function buildAgentSkillInputGuidanceV1(
   const degraded = [...new Set([...state.truncatedSourceKeys, ...state.trimmedSourceKeys])]
   return [
     ((sfPromptP03,sfPromptP12)=>sfInstructionText(sfInstructionLocale,"/source_f4c9e7d3af819b058d621076",`【Skill 输入策略：${sfPromptP03} / ${sfPromptP12}】`,{p0:sfPromptP03,p1:sfPromptP12}))(`${(state.state)}`,`${(state.handling)}`),
-    presentation ? presentation.instruction : policy.instruction,
+    presentation ? presentation.instruction ?? registeredSkillInstructionV1(presentation.locale, policy.instruction) : policy.instruction,
     ((sfPromptP02,sfPromptP1)=>sfInstructionText(sfInstructionLocale,"/source_58a87e3d65a2ea0dac071ddd",`已有来源：${sfPromptP02}；缺失来源：${sfPromptP1}。`,{p0:sfPromptP02,p1:sfPromptP1}))(`${(available)}`,`${(missing)}`),
     ...(degraded.length ? [((sfPromptP0)=>sfInstructionText(sfInstructionLocale,"/source_d46133953dc1b70cd84cf6f8",`受预算影响的来源：${sfPromptP0}；不得假装已看到其全文。`,{p0:sfPromptP0}))(`${(degraded.join(separator))}`)] : []),
   ].join('\n')
+}
+
+/** Display only: canonical definitions and frozen execution bindings stay intact. */
+export function getAgentSkillLabelV1(skill: AgentSkillDefinitionV1, locale: LangCode): string {
+  return registeredSkillLabelV1(locale, skill.label)
 }
 
 function assertUniqueStringArray(value: unknown, label: string | SfProjectCopyFragment): string[] {
@@ -6578,7 +6584,7 @@ export function assertCodexFullCaptureProfileV2(
   if (definition.id !== 'world-origin.codex-extract.v2' || definition.requestPolicy !== 'task-request-v2'
     || definition.agentId !== 'world-origin' || definition.owner !== 'world-foundation-agent'
     || definition.executionMode !== 'codex-extract' || definition.contextTaskKind !== 'agent-world-origin'
-    || definition.defaultForAgent !== false) fail('identity')
+    || definition.defaultForAgent !== false) fail(new SfProjectCopyText('/source_51126a9c196e1ced015f3f9f', '身份'))
   if (definition.version !== 1 && definition.version !== 2) fail(new SfProjectCopyText("/source_5ca4f3850ccc331aaf8a257d",'version'))
   if (definition.version === 2 && (definition.sourceDefinitionVersion !== 1
     || !Object.prototype.hasOwnProperty.call(definition, 'resolvedToolSourceKeys')

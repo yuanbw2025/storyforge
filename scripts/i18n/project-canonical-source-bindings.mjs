@@ -12,6 +12,16 @@ const hash=value=>createHash('sha256').update(value).digest('hex')
 const isHash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value)
 const fail=()=>{throw Error('I18N_CANONICAL_SOURCE_BINDING_INVALID')}
 const reviewedConsumers={
+  skillCopy:[
+  {
+    "path": "src/lib/agent/skill-registry.ts",
+    "sha256": "998a1e699d2b22683f531ca27a4782e31e902df7933cc1455580d13dfd24480b"
+  },
+  {
+    "path": "src/lib/agent/master-candidate-semantic-review.ts",
+    "sha256": "ed3ab814f085d68e5490ca634173cb5505d8a2451875ff783ee05e7db35b4462"
+  }
+],
   playerIssues: [
   {
     "path": "src/components/text-game/TextOpenWorldPlayerStateNotice.tsx",
@@ -138,6 +148,7 @@ const reviewedConsumers={
   ]
 }
 const profiles={
+ skillCopy:{manifest:'docs/roadmap/internationalization-skill-copy-manifest.json',script:'scripts/i18n/project-skill-copy.mjs',schema:'storyforge.i18n.skill-copy.v1',source:'src/lib/agent/skill-registry.ts',runtime:'src/i18n/registered-skill-copy.generated.ts'},
  playerIssues:{manifest:'docs/roadmap/internationalization-player-error-manifest.json',script:'scripts/i18n/project-player-error-copy.mjs',schema:'storyforge.i18n.player-error-native-source.v1',source:'src/lib/open-world/player-resilience.ts',runtime:'src/i18n/open-world-player-errors.generated.ts'},
  runtimeAIFailures:{manifest:'docs/roadmap/internationalization-player-error-manifest.json',script:'scripts/i18n/project-player-error-copy.mjs',schema:'storyforge.i18n.player-error-native-source.v1',source:'src/lib/open-world/runtime-ai-resilience.ts',runtime:'src/i18n/open-world-player-errors.generated.ts'},
  worldRules:{manifest:'docs/roadmap/internationalization-world-rule-source-manifest.json',script:'scripts/i18n/project-world-rule-sources.mjs',schema:'storyforge.i18n.world-rule-native-source.v1',source:'src/lib/types/world-rules.ts',runtime:'src/i18n/world-rules-ui.ts'},

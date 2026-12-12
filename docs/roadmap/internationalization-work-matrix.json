@@ -15114,6 +15114,74 @@
       "sixColumnRuntimeChecks": 4152,
       "wholeRepositoryRescanned": false,
       "wholeProjectAccepted": false
+    },
+    "latestRegisteredSkillCopy": {
+      "date": "2026-12-12",
+      "proof": "tests/fixtures/i18n/registered-skill-copy-20261212.json",
+      "master": {
+        "path": "i18n/translations.json",
+        "sha256": "00cd7ba9e41521a7a08a880f7dc793aaf00c180dbbfa44777e00d9f1c26511f6",
+        "rows": 78043,
+        "cells": 468258,
+        "missingTranslations": 0,
+        "changedRows": 0
+      },
+      "canonicalMetadata": {
+        "labels": 240,
+        "inputInstructions": 294,
+        "origins": 534,
+        "keys": 525
+      },
+      "sourceCoverage": {
+        "collectedSourceRows": 62909,
+        "coveredSourceRows": 45994,
+        "unresolvedSourceRows": 16915,
+        "retainedUnusedTranslationRows": 640,
+        "sourceOccurrences": 80384,
+        "boundOccurrences": 57071,
+        "retainedOriginalOccurrences": 1265,
+        "unresolvedOccurrences": 22048,
+        "missingTranslations": 0,
+        "localeRulesPending": 873,
+        "mediaPending": 44,
+        "scopeErrors": 0,
+        "sourceCoverageComplete": false,
+        "wholeProjectAccepted": false
+      },
+      "resources": [
+        {
+          "host": "app",
+          "sourceKeys": 54857,
+          "locales": 6,
+          "bucketsPerLocale": 16,
+          "changedFiles": [],
+          "largestResourceBytes": 444777,
+          "bindingComplete": false
+        },
+        {
+          "host": "player",
+          "sourceKeys": 30251,
+          "locales": 6,
+          "bucketsPerLocale": 16,
+          "changedFiles": [],
+          "largestResourceBytes": 273667,
+          "bindingComplete": false
+        }
+      ],
+      "checks": {
+        "sharedEnglishVitest": 14,
+        "projectionAndCanonicalNodeContracts": 14,
+        "changedCheckRoutingNodeContracts": 176,
+        "appTypes": "passed",
+        "changedTestSemanticDiagnostics": 0,
+        "sourceLint": "passed",
+        "toolingLint": "passed",
+        "sixColumnResourceCells": 3150,
+        "browserOrModelCalls": 0,
+        "wholeProjectCI": "not run; final source gate remains blocked by real outstanding sources"
+      },
+      "wholeRepositoryRescanned": false,
+      "wholeProjectAccepted": false
     }
   }
 }

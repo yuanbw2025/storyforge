@@ -1,0 +1,229 @@
+{
+  "schema": "storyforge.i18n.registered-skill-copy-integration.v1",
+  "baseCommit": "5f3fcf09ce8365504e1f1ead4645885fbfd60f97",
+  "status": "registered-skill-copy-projected;whole-project-pending",
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "00cd7ba9e41521a7a08a880f7dc793aaf00c180dbbfa44777e00d9f1c26511f6",
+    "rows": 78043,
+    "cells": 468258,
+    "missingTranslations": 0,
+    "changedRows": 0
+  },
+  "canonicalMetadata": {
+    "labels": 240,
+    "inputInstructions": 294,
+    "origins": 534,
+    "keys": 525,
+    "unchangedCanonicalDeclarations": 157,
+    "existingGettersUnchanged": true,
+    "executedRunIdentitiesUnchanged": true,
+    "nativeProof": {
+      "manifest": "docs/roadmap/internationalization-skill-copy-manifest.json",
+      "manifestHash": "5d9a2b94f15f3b72248f4a71a39a35fc88bc1b9f14911593741d1cac6e81159c",
+      "runtime": {
+        "path": "src/i18n/registered-skill-copy.generated.ts",
+        "sha256": "975571b7ec0281f0d46497820d6e8f904e85a2e48849cc9b3a0cb6f3252dc7c3"
+      },
+      "locales": [
+        "zh-CN",
+        "en",
+        "fr",
+        "de",
+        "it",
+        "es"
+      ],
+      "verifiedOrigins": 534,
+      "canonicalFiles": 1,
+      "canonicalBindings": 534,
+      "validation": {
+        "script": "scripts/i18n/project-skill-copy.mjs",
+        "args": [
+          "--check"
+        ]
+      },
+      "scope": {
+        "exactOrigins": true,
+        "unrelatedSourcesAccepted": false,
+        "canonicalIdentitiesRetained": true,
+        "wholeProjectAccepted": false
+      },
+      "reviewedConsumers": [
+        {
+          "path": "src/lib/agent/skill-registry.ts",
+          "sha256": "998a1e699d2b22683f531ca27a4782e31e902df7933cc1455580d13dfd24480b"
+        },
+        {
+          "path": "src/lib/agent/master-candidate-semantic-review.ts",
+          "sha256": "ed3ab814f085d68e5490ca634173cb5505d8a2451875ff783ee05e7db35b4462"
+        }
+      ]
+    }
+  },
+  "sourceRefresh": {
+    "files": [
+      {
+        "path": "src/lib/agent/skill-registry.ts",
+        "before": {
+          "sha256": "d3a5171885341c8184d72be0b0dce3ecb72a334cbc46d0b10759a7d72e63ab47",
+          "occurrences": 615,
+          "pending": 535,
+          "bound": 80
+        },
+        "after": {
+          "sha256": "998a1e699d2b22683f531ca27a4782e31e902df7933cc1455580d13dfd24480b",
+          "occurrences": 615,
+          "pending": 0,
+          "bound": 81,
+          "native": 534
+        }
+      },
+      {
+        "path": "src/lib/agent/master-candidate-semantic-review.ts",
+        "before": {
+          "sha256": "b9161286eb5d275eb27c9db00e066e4b68f69bd89059f944be22e6e666054f11",
+          "occurrences": 69,
+          "pending": 17,
+          "bound": 52
+        },
+        "after": {
+          "sha256": "ed3ab814f085d68e5490ca634173cb5505d8a2451875ff783ee05e7db35b4462",
+          "occurrences": 69,
+          "pending": 17,
+          "bound": 52,
+          "native": 0
+        }
+      },
+      {
+        "path": "src/i18n/registered-skill-copy.generated.ts",
+        "before": null,
+        "after": {
+          "sha256": "975571b7ec0281f0d46497820d6e8f904e85a2e48849cc9b3a0cb6f3252dc7c3",
+          "occurrences": 525,
+          "pending": 0,
+          "bound": 525,
+          "native": 0
+        }
+      }
+    ],
+    "remainingReviewOccurrences": 22048,
+    "remainingLocaleRules": 873,
+    "remainingMedia": 44,
+    "wholeRepositoryRescanned": false
+  },
+  "sourceCoverage": {
+    "collectedSourceRows": 62909,
+    "coveredSourceRows": 45994,
+    "unresolvedSourceRows": 16915,
+    "retainedUnusedTranslationRows": 640,
+    "sourceOccurrences": 80384,
+    "boundOccurrences": 57071,
+    "retainedOriginalOccurrences": 1265,
+    "unresolvedOccurrences": 22048,
+    "missingTranslations": 0,
+    "localeRulesPending": 873,
+    "mediaPending": 44,
+    "scopeErrors": 0,
+    "sourceCoverageComplete": false,
+    "wholeProjectAccepted": false
+  },
+  "resources": [
+    {
+      "host": "app",
+      "sourceKeys": 54857,
+      "locales": 6,
+      "bucketsPerLocale": 16,
+      "changedFiles": [],
+      "largestResourceBytes": 444777,
+      "bindingComplete": false
+    },
+    {
+      "host": "player",
+      "sourceKeys": 30251,
+      "locales": 6,
+      "bucketsPerLocale": 16,
+      "changedFiles": [],
+      "largestResourceBytes": 273667,
+      "bindingComplete": false
+    }
+  ],
+  "sixColumnChecks": {
+    "keys": 525,
+    "locales": [
+      "zh-CN",
+      "en",
+      "fr",
+      "de",
+      "it",
+      "es"
+    ],
+    "cells": 3150,
+    "missing": 0,
+    "parameterDifferences": 0,
+    "runtimeDifferences": 0,
+    "masterChanged": false
+  },
+  "checks": {
+    "sharedEnglishVitest": 14,
+    "projectionAndCanonicalNodeContracts": 14,
+    "changedCheckRoutingNodeContracts": 176,
+    "appTypes": "passed",
+    "changedTestSemanticDiagnostics": 0,
+    "sourceLint": "passed",
+    "toolingLint": "passed",
+    "sixColumnResourceCells": 3150,
+    "browserOrModelCalls": 0,
+    "wholeProjectCI": "not run; final source gate remains blocked by real outstanding sources"
+  },
+  "scope": [
+    "The generated module contains only immutable row addresses and exact software-source hashes, not another editable translation table.",
+    "Fixed Skill labels and all registered policy instructions have native readers. The shared guidance builder reads the selected locale when given locale; explicit captured presentation and legacy no-locale callers retain their existing behavior. Existing product-specific frozen instruction paths are not globally replaced or claimed newly completed.",
+    "The actual semantic-review budget caption uses the current UI language. Source/handling/permission/field/tool choices, canonical definitions, execution snapshots and author content stay unchanged.",
+    "One remaining diagnostic identity caption now reuses the existing six-language Identity row. No new Work data, input restrictions, language setting, database table, schema or migration.",
+    "Exact metadata source spans are independently revalidated by the generator and canonical source audit. The changed-source check and future merge routing include this projection.",
+    "This scoped batch does not complete the outstanding whole-project source, prompt, client, media and language-rule acceptance. Foreign ready flags remain false."
+  ],
+  "inputs": [
+    {
+      "path": "scripts/i18n/project-skill-copy.mjs",
+      "sha256": "145e2575a7863e6c3ae1e316bfc87f1099c6dd6a17e038b1d7d92f6a1e61dfeb"
+    },
+    {
+      "path": "src/i18n/registered-skill-copy.generated.ts",
+      "sha256": "975571b7ec0281f0d46497820d6e8f904e85a2e48849cc9b3a0cb6f3252dc7c3"
+    },
+    {
+      "path": "docs/roadmap/internationalization-skill-copy-manifest.json",
+      "sha256": "5d9a2b94f15f3b72248f4a71a39a35fc88bc1b9f14911593741d1cac6e81159c"
+    },
+    {
+      "path": "src/lib/agent/skill-registry.ts",
+      "sha256": "998a1e699d2b22683f531ca27a4782e31e902df7933cc1455580d13dfd24480b"
+    },
+    {
+      "path": "src/lib/agent/master-candidate-semantic-review.ts",
+      "sha256": "ed3ab814f085d68e5490ca634173cb5505d8a2451875ff783ee05e7db35b4462"
+    },
+    {
+      "path": "scripts/i18n/project-canonical-source-bindings.mjs",
+      "sha256": "088b2e57981c8e621ffe50ce01622b0731fc299e2d7d18fb688c5c9916b59c04"
+    },
+    {
+      "path": "tests/regression/R-I18N-registered-skill-copy.test.ts",
+      "sha256": "60dbe23e7c5b7cd53fbc03809148fb3e1c5a3105fd9f2f918ee92a8da62b4674"
+    },
+    {
+      "path": "scripts/quality/check-merge-scope.mjs",
+      "sha256": "1ed1b3fb68e5806111c983130d161501086c3df56f53a31c8d60544bed53e722"
+    }
+  ],
+  "cleanup": {
+    "obsoleteOwnedArtifactsCreated": 0,
+    "releasedBytes": 0,
+    "retained": "Small unique scripts and check logs; shared node_modules cache retained because ownership is shared."
+  },
+  "wholeProjectAccepted": false,
+  "pushed": false,
+  "merged": false,
+  "deployed": false
+}

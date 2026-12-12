@@ -27244,6 +27244,20 @@
           "sha256": "bfb63a5e59107f7b133ff30b53a9d4383fed46e625a0b2658a3f896d0aef9ba4"
         }
       ]
+    },
+    {
+      "file": "src/lib/agent/skill-registry.ts",
+      "contentHash": "998a1e699d2b22683f531ca27a4782e31e902df7933cc1455580d13dfd24480b",
+      "literalHash": "2a9c9e9976421a9d9726f1a073ac37adf9b384a1294f1673064072734bb36fae",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact new Identity diagnostic caption reads the existing verified six-column row via ProjectCopyText. Current source collection binds this literal, all native resources and execution identities are checked in the attached scoped proof. This does not exempt other labels or instructions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/registered-skill-copy-20261212.json",
+          "sha256": "39b3ee8d9cae3af3d7166d89005e7c266d50730d58d42d7d0c050b3f1106e29a"
+        }
+      ]
     }
   ]
 }

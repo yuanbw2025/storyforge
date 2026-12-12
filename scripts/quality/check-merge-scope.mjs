@@ -166,6 +166,11 @@ export function plan(paths, exists = existsSync) {
     scripts.add('check:i18n:source-labels')
     nodeTests.add('scripts/i18n/registered-source-labels.test.mjs')
   }
+  const skillCopy = paths.some(path => ['src/lib/agent/skill-registry.ts', 'src/lib/agent/master-candidate-semantic-review.ts', 'src/i18n/registered-skill-copy.generated.ts', 'scripts/i18n/project-skill-copy.mjs', 'scripts/i18n/project-skill-copy.test.mjs', 'docs/roadmap/internationalization-skill-copy-manifest.json'].includes(path))
+  if (skillCopy || paths.includes('i18n/translations.json')) {
+    scripts.add('check:i18n:skill-copy')
+    nodeTests.add('scripts/i18n/project-skill-copy.test.mjs')
+  }
   const artifactCaptions = paths.some(path => ['src/lib/open-world/creator-artifact-governance.ts', 'src/i18n/creator-artifact-captions.generated.ts', 'scripts/i18n/project-artifact-captions.mjs', 'scripts/i18n/project-artifact-captions.test.mjs', 'src/components/text-game/TextOpenWorldCreatorArtifactBrowser.tsx'].includes(path))
   if (artifactCaptions || paths.includes('i18n/translations.json')) {
     scripts.add('check:i18n:artifact-captions')
@@ -201,6 +206,7 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-document-source-bindings.test.mjs')
   }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (skillCopy || paths.includes('i18n/translations.json')) units.push('tests/regression/R-I18N-registered-skill-copy.test.ts')
   const avgNoticeChain = paths.some(path => /^src\/components\/avg\/(?:AssemblyWorkbench|CharacterFamilyPanel|HistoricalImagePanel(?:V5)?|ImageProcessingPlanPanel|Media(?:Production|Recovery)Panel|Sound(?:LocalRepair|ProcessingDraft|Production|Requirements)Panel|Visual(?:ImageRoute|Planning|ProposalReuse(?:V5)?)Panel|Voice(?:LocalRepair|Production|Recovery)Panel)\.tsx$/.test(path))
   if (feedbackBinder || avgNoticeChain || paths.includes('src/components/ttrpg/TtrpgNarrationListeningSettings.tsx')) units.push('tests/regression/R-I18N-project-message-state.test.tsx')
   if (feedbackBinder || avgNoticeChain) units.push('tests/regression/R-AVG-04A22-workbench-progress-read.test.tsx', 'tests/regression/R-AVG-04A5-processing-panel.test.tsx')
