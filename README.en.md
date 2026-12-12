@@ -241,7 +241,7 @@ The self-hosted remote service uses the TLS and OAuth settings above. Set the OA
 
 For browser pairing, remove `STORYFORGE_MCP_ENDPOINT` and `STORYFORGE_MCP_TOKEN` from the service environment. Pairing codes can be used within 15 minutes of service startup. Use a fresh code and URL for each new pairing. The existing connection remains bound to its original author window, which handles approvals, receipts, and project data.
 
-Project backup imports and the two types of world map use the native import, generation, adoption and export workflows. Atlas artwork candidates are shared with the map editor in the authorizing window. Use `storyforge_world_map_paint_state` to find candidates for the exact map view, then request author approval to read or adopt one. Authors can also preview and use a candidate prepared through MCP in the map editor.
+Project backup imports and the two types of world map use the native import, generation, adoption and export workflows. Atlas artwork candidates are shared with the map editor in the authorizing window. Use `storyforge_world_map_paint_state` to find candidates for the exact map view, then request author approval to read or adopt one. Authors can also preview and use a candidate prepared through MCP in the map editor. Legacy artwork stays in the current author window. Use its temporary artwork hash to export PNG or set `artworkState: "temporary"` to export the original basemap package.
 
 In a long novel, location extraction reads the saved manuscript and retains the original model reply. The author selects which locations to adopt and reviews the source evidence before confirming individual facts in the ledger.
 

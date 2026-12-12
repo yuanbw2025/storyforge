@@ -249,6 +249,7 @@ type AtlasPaintConsent = McpToolArguments['storyforge_world_map_paint_state'] & 
   oldArtHash?: string | null
   candidateHash?: string
   image?: string
+  temporary?: boolean
   modeChange?: { from: 'procedural' | 'artwork'; to: McpToolArguments['storyforge_world_map_paint_mode_change']['mode'] }
 }
 type FactConsent = {
@@ -3143,11 +3144,14 @@ export class McpApplication {
       const result = await recoverMcpMotionGeneration(await readAuthorizedWorkspace(this.auth), row.nativeRunId)
       return { ...result, operationId: row.id }
     }
-    if (!['running', 'needs_verification'].includes(row.state) || this.executing.has(row.id)) return result
+    const verifyTemporaryPaint = row.nativeAtlasPaintTemporary && row.state === 'committed'
+    if ((!verifyTemporaryPaint && !['running', 'needs_verification'].includes(row.state)) || this.executing.has(row.id)) return result
     if (row.name === 'storyforge_world_map_paint_adopt' && row.nativeAtlasPaintTarget) {
       const { readMcpAdoptedPaint } = await import('./atlas-paint')
       const owner = await readAuthorizedWorkspace(this.auth)
       const actual = await readMcpAdoptedPaint(owner, row.nativeAtlasPaintTarget, row.id).catch(() => undefined)
+      if (verifyTemporaryPaint) return actual ? result : { state: 'not_available', operationId: row.id,
+        message: 'The temporary artwork is no longer selected in this author window.' }
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
     }
     if (row.nativeRunId && (row.name === 'storyforge_story_core_generate' || row.name === 'storyforge_story_core_candidate_decide')
@@ -5648,7 +5652,8 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_world_map_atlas_png' || command.name === 'storyforge_world_map_basemap_export') {
       const { checkMcpAtlasArtifact } = await import('./atlas')
-      const { view } = await checkMcpAtlasArtifact(await readAuthorizedWorkspace(this.auth), command.args)
+      const { view } = await checkMcpAtlasArtifact(await readAuthorizedWorkspace(this.auth), command.name === 'storyforge_world_map_atlas_png'
+        ? { format: 'png', input: command.args } : { format: 'basemap-json', input: command.args })
       pending.target = [pending.target, view.nodeName].filter(Boolean).join(' / ')
       pending.mapPath = view.path
     }
@@ -5665,8 +5670,9 @@ export class McpApplication {
       const owner = await readAuthorizedWorkspace(this.auth)
       const target = api.mcpPaintTarget(command.args)
       const current = await api.describeMcpPaintState(owner, target)
-      if (command.name === 'storyforge_world_map_paint_remove' && current.artHash !== command.args.artHash) {
-        throw new McpActionError('conflict', 'The cached artwork changed. Read the atlas again.')
+      if (command.name === 'storyforge_world_map_paint_remove' && current.artHash !== command.args.artHash
+        && current.temporaryArtwork?.artHash !== command.args.artHash) {
+        throw new McpActionError('conflict', 'The selected artwork changed. Read the atlas again.')
       }
       pending.atlasPaint = { ...target, oldArtHash: current.artHash }
       if (command.name === 'storyforge_world_map_paint_generate') pending.model = await api.captureMcpAtlasImageModel()
@@ -5679,10 +5685,10 @@ export class McpApplication {
       pending.target = [pending.target, node.name].filter(Boolean).join(' / ')
       pending.mapPath = worldMapMcpPath(owner)
       pending.atlasPaint = { ...candidate.target, candidateHash: candidate.candidateHash, oldArtHash: candidate.oldArtHash,
-        image: command.name === 'storyforge_world_map_paint_adopt' ? candidate.art.image : undefined }
+        image: command.name === 'storyforge_world_map_paint_adopt' ? candidate.art.image : undefined,
+        temporary: candidate.art.version === 1 }
       if (command.name === 'storyforge_world_map_paint_adopt') {
         if (candidate.staleAtReceipt) throw new McpActionError('conflict', 'The original map changed while the image provider was generating.')
-        if (candidate.art.version !== 2) throw new McpActionError('not_available', 'Use the native map view to display a legacy package temporarily.')
         const { checkMcpPaintBasis } = await import('./atlas-paint')
         await checkMcpPaintBasis(owner, candidate.target, candidate.oldArtHash)
       }
@@ -6136,6 +6142,7 @@ export class McpApplication {
       ...(command.name === 'storyforge_work_text_replace_undo' || command.name === 'storyforge_work_entity_rename_undo'
         ? { nativeSnapshotId: command.args.snapshotId } : {}),
       ...(command.name === 'storyforge_world_map_paint_adopt' && pending.atlasPaint ? {
+        ...(pending.atlasPaint.temporary ? { nativeAtlasPaintTemporary: true as const } : {}),
         nativeAtlasPaintTarget: {
           worldNodeId: pending.atlasPaint.worldNodeId, expectedRevision: pending.atlasPaint.expectedRevision,
           style: pending.atlasPaint.style, symbols: pending.atlasPaint.symbols, geometry: pending.atlasPaint.geometry,

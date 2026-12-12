@@ -16,7 +16,7 @@ import { renderAtlasViewTerrain, resolveAtlasViewGeometry } from '../../lib/worl
 import { readAtlasReferenceFileV1 } from '../../lib/world-map/atlas/reference'
 import type { AtlasPaintPreview } from '../../lib/world-map/atlas/paint-preview'
 import { createAtlasPng } from '../../lib/world-map/png-export'
-import type { AtlasPaintNode } from '../../lib/authoring/atlas-paint-drafts'
+import type { AtlasPaintNode } from '../../lib/authoring/atlas-paint-session'
 
 interface Props {
   config: MapGenConfig

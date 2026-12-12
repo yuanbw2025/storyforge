@@ -720,7 +720,9 @@ function AtlasConsent({ atlas, zh }: { atlas: NonNullable<McpApproval['atlas']>;
       : (zh ? '使用地图自动视图的地形' : 'Use the automatic atlas geometry')}</p>
     {atlas.artHash
       ? <p className="break-all">{atlas.artworkState === 'stale'
-        ? (zh ? '旧底图包' : 'Old basemap package') : (zh ? '已采纳底图' : 'Adopted artwork')} <code>{atlas.artHash}</code></p>
+        ? (zh ? '旧底图包' : 'Old basemap package') : atlas.artworkState === 'temporary'
+          ? (zh ? '当前窗口的临时底图' : 'Temporary artwork in this window')
+          : (zh ? '目标底图' : 'Selected artwork')} <code>{atlas.artHash}</code></p>
       : <p>{zh ? '程序原图' : 'Procedural original'}</p>}
     {atlas.textScale != null && <p>{zh ? '地图文字大小' : 'Label size'} · {Math.round(atlas.textScale * 100)}%</p>}
     {!!changes.length && <ul>{changes.map(([layer, shown]) => <li key={layer}>
@@ -2673,7 +2675,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.name === 'storyforge_world_map_paint_generate' && <p>{zh
         ? '应用会向所列图片连接发送一张由选定布局渲染的地形参考图，可能产生费用。结果等待作者核对。'
         : 'The listed image provider receives a rendered terrain reference and may charge for one request. The result awaits author review.'}</p>}
-      {approval.name === 'storyforge_world_map_paint_adopt' && approval.atlasPaint.oldArtHash && <p>{zh ? '当前画风已有底图，确认后会替换它。' : 'Approval replaces the cached artwork for this style.'}</p>}
+      {approval.name === 'storyforge_world_map_paint_adopt' && (approval.atlasPaint.temporary
+        ? <p>{zh ? '旧版底图只在当前作者窗口查看。' : 'The legacy artwork is shown in the current author window.'}</p>
+        : approval.atlasPaint.oldArtHash && <p>{zh ? '当前画风已有底图，确认后会替换它。' : 'Approval replaces the cached artwork for this style.'}</p>)}
       {approval.atlasPaint.image && <img className="max-h-48 w-full object-contain"
         alt={zh ? '拟采纳的地图底图' : 'Proposed atlas artwork'} src={approval.atlasPaint.image} />}
     </div>}

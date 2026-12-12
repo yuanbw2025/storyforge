@@ -1142,7 +1142,7 @@ export interface McpToolArguments {
   storyforge_world_map_export_native: RequestKey & WorldNode & ExpectedRevision & { format: 'png' | 'json' }
   storyforge_world_map_atlas_describe: AtlasView
   storyforge_world_map_atlas_png: RequestKey & AtlasView & { layers?: Partial<AtlasLayers>; textScale?: number; artHash?: string }
-  storyforge_world_map_basemap_export: RequestKey & AtlasView & { artHash: string; artworkState?: 'adopted' | 'stale' }
+  storyforge_world_map_basemap_export: RequestKey & AtlasView & { artHash: string; artworkState?: 'adopted' | 'stale' | 'temporary' }
   storyforge_world_map_paint_state: AtlasView
   storyforge_world_map_paint_mode_change: RequestKey & AtlasView & { expectedModeRevision: string; mode: 'procedural' | 'artwork' }
   storyforge_world_map_paint_generate: RequestKey & AtlasView

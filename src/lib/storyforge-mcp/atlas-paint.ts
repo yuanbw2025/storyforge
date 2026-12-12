@@ -3,12 +3,13 @@ import { useAIConfigStore } from '../../stores/ai-config'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { atlasViewOwnerKey, readAtlasView, readAtlasViewMode, rememberAtlasViewMode, removeAtlasView, saveAtlasView, type AtlasViewMode } from '../authoring/atlas-view-cache'
 import {
-  AtlasPaintDraftConflict, clearAtlasPaintDrafts, consumeAtlasPaintDraft, countAtlasPaintDrafts, listAtlasPaintDrafts,
-  prepareAtlasPaintDraft, publishAtlasPaintDraft, readAtlasPaintDraft, type AtlasPaintDraft, type AtlasPaintTarget,
-} from '../authoring/atlas-paint-drafts'
+  AtlasPaintDraftConflict, clearAtlasPaintDrafts, clearTemporaryAtlasPaint, consumeAtlasPaintDraft, countAtlasPaintDrafts,
+  describeTemporaryAtlasPaint, listAtlasPaintDrafts, prepareAtlasPaintDraft, publishAtlasPaintDraft, readAtlasPaintDraft,
+  readTemporaryAtlasPaint, setTemporaryAtlasPaintMode, showTemporaryAtlasPaint, type AtlasPaintDraft, type AtlasPaintTarget,
+} from '../authoring/atlas-paint-session'
 import { atlasImageConfig, atlasImageConnectionProblem, readAtlasImageConnection, resolveAtlasImagePresetV1 } from '../world-map/atlas/image-connection'
 import { createAtlasPaintPackageDownload, type AtlasPaintPackageV2 } from '../world-map/atlas/paint-package'
-import { generateAtlasPaintPreview, type AtlasPaintPreview, readAtlasPaintFileForStyleV1, renderAtlasPaintReferenceV1 } from '../world-map/atlas/paint-preview'
+import { atlasPaintGeometryHash, generateAtlasPaintPreview, type AtlasPaintPreview, readAtlasPaintFileForStyleV1, renderAtlasPaintReferenceV1 } from '../world-map/atlas/paint-preview'
 import { loadAtlasSymbols } from '../world-map/atlas/symbols'
 import { indicateMapChanged } from '../world-map/update-events'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
@@ -58,7 +59,7 @@ async function readAtlasPaintState(owner: Owner, target: AtlasTarget) {
   const entry = await readAtlasView(view.ownerKey, target.style, target.symbols, { persistedOnly: true })
   const oldArt = entry?.art
   return { view, oldArt, oldArtHash: oldArt ? await hashCanonicalValue(oldArt) : null,
-    committedOperationId: entry?.operationId,
+    committedOperationId: entry?.operationId, temporary: readTemporaryAtlasPaint(view.ownerKey, target),
     modePreference: readAtlasViewMode(view.ownerKey, target.style, target.symbols) }
 }
 
@@ -68,7 +69,7 @@ function describePaintState(target: AtlasTarget, state: PaintState) {
   return {
     worldNodeId: target.worldNodeId, expectedRevision: target.expectedRevision, geometry: target.geometry ?? 'automatic',
     style: target.style, symbols: target.symbols, terrainHash: view.terrainHash, artHash: oldArtHash,
-    artwork, source: oldArt?.source,
+    artwork, source: oldArt?.source, temporaryArtwork: describeTemporaryAtlasPaint(state.temporary),
     path: view.path,
   }
 }
@@ -76,9 +77,11 @@ function describePaintState(target: AtlasTarget, state: PaintState) {
 async function describePaintMode(target: AtlasTarget, state: PaintState) {
   const { expectedRevision, style, symbols, geometry = 'automatic' } = target
   const modeRevision = await hashCanonicalValue({ owner: state.view.ownerKey, expectedRevision, style, symbols, geometry,
-    artHash: state.oldArtHash, modePreference: state.modePreference })
+    artHash: state.oldArtHash, modePreference: state.modePreference,
+    temporaryHash: state.temporary?.artHash, temporaryEnabled: state.temporary?.enabled })
   const cached = describePaintState(target, state)
-  const displayMode: AtlasViewMode = cached.artwork === 'adopted' && state.modePreference !== 'procedural' ? 'artwork' : 'procedural'
+  const displayed = state.temporary?.enabled ?? (cached.artwork === 'adopted' && state.modePreference !== 'procedural')
+  const displayMode: AtlasViewMode = displayed ? 'artwork' : 'procedural'
   return { ...cached, displayMode, modeRevision }
 }
 
@@ -97,8 +100,8 @@ export async function prepareMcpPaintMode(owner: Owner, input: PaintModeChange) 
   const current = await readAtlasPaintState(owner, input)
   const status = await describePaintMode(input, current)
   if (status.modeRevision !== input.expectedModeRevision) throw paintModeConflict()
-  if (input.mode === 'artwork' && status.artwork !== 'adopted') {
-    throw new McpActionError('conflict', 'The selected terrain has no current saved artwork.')
+  if (input.mode === 'artwork' && status.artwork !== 'adopted' && !current.temporary) {
+    throw new McpActionError('conflict', 'The selected terrain has no current artwork.')
   }
   return { current, status }
 }
@@ -108,6 +111,11 @@ export async function applyMcpPaintMode(owner: Owner, auth: McpAuthorization, in
   await assertWorkspaceCommitAuthority(auth)
   const key = current.view.ownerKey
   const { style, symbols, mode } = input
+  if (readTemporaryAtlasPaint(key, input) !== current.temporary) throw paintModeConflict()
+  if (current.temporary) {
+    if (!setTemporaryAtlasPaintMode(current.temporary, mode === 'artwork')) throw paintModeConflict()
+    return describePaintMode(input, { ...current, temporary: readTemporaryAtlasPaint(key, input) })
+  }
   if (readAtlasViewMode(key, style, symbols) !== current.modePreference) throw paintModeConflict()
   assertMcpAuthorization(auth)
   if (!rememberAtlasViewMode(key, style, symbols, mode === 'artwork')) {
@@ -255,16 +263,25 @@ export class McpAtlasPaintCandidates {
     const candidate = this.get(owner, input)
     const { art, target, oldArtHash } = candidate
     if (candidate.staleAtReceipt) throw new McpActionError('conflict', 'The original map changed while the image provider was generating.')
-    if (art.version !== 2) throw new McpActionError('not_available', 'Use the native map view to display a legacy package temporarily.')
     return this.consume(candidate, async () => {
       const current = await checkMcpPaintBasis(owner, target, oldArtHash)
-      if (art.geometryHash !== current.view.terrainHash) throw new McpActionError('conflict', 'The atlas terrain changed.')
-      await readAuthorizedWorkspace(auth)
-      await saveAtlasView(current.view.ownerKey, art, {
-        operationId, assertCurrent: live => assertCurrentPaint(auth, current.oldArt, live),
-      })
-      rememberAtlasViewMode(current.view.ownerKey, target.style, target.symbols, true)
-      indicateMapChanged(owner.scope.projectId)
+      if (art.version === 1) {
+        const fingerprint = await atlasPaintGeometryHash(current.view.geometry, current.view.seed)
+        if (art.geometryHash !== fingerprint) throw new McpActionError('conflict', 'The original atlas terrain changed.')
+        await showTemporaryAtlasPaint(candidate, art, async () => {
+          await checkMcpPaintBasis(await readAuthorizedWorkspace(auth), target, oldArtHash)
+          assertMcpAuthorization(auth)
+        }, operationId)
+      } else {
+        if (art.geometryHash !== current.view.terrainHash) throw new McpActionError('conflict', 'The atlas terrain changed.')
+        await readAuthorizedWorkspace(auth)
+        await saveAtlasView(current.view.ownerKey, art, {
+          operationId, assertCurrent: live => assertCurrentPaint(auth, current.oldArt, live),
+        })
+        clearTemporaryAtlasPaint(current.temporary)
+        rememberAtlasViewMode(current.view.ownerKey, target.style, target.symbols, true)
+        indicateMapChanged(owner.scope.projectId)
+      }
       const actual = await readMcpAdoptedPaint(owner, target, operationId)
       if (!actual) throw Error('The native atlas view could not be verified.')
       return actual
@@ -279,12 +296,19 @@ function assertCurrentPaint(auth: McpAuthorization, expected: AtlasPaintPackageV
 
 export async function readMcpAdoptedPaint(owner: Owner, target: AtlasTarget, operationId: string) {
   const current = await readAtlasPaintState(owner, target)
+  if (current.temporary?.operationId === operationId) return describePaintMode(target, current)
   if (current.committedOperationId !== operationId || current.oldArt?.geometryHash !== current.view.terrainHash) return undefined
   return describePaintState(target, current)
 }
 
 export async function removeMcpAtlasPaint(owner: Owner, auth: McpAuthorization, target: AtlasTarget & { artHash: string }) {
-  const current = await checkMcpPaintBasis(owner, target, target.artHash)
+  const current = await readAtlasPaintState(owner, target)
+  if (current.temporary?.artHash === target.artHash) {
+    await readAuthorizedWorkspace(auth)
+    if (!clearTemporaryAtlasPaint(current.temporary)) throw paintModeConflict()
+    return describePaintMode(target, { ...current, temporary: undefined })
+  }
+  if (current.oldArtHash !== target.artHash) throw paintModeConflict()
   await readAuthorizedWorkspace(auth)
   await removeAtlasView(current.view.ownerKey, target.style, target.symbols, {
     assertCurrent: live => assertCurrentPaint(auth, current.oldArt, live),

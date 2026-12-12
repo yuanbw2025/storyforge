@@ -14,9 +14,10 @@ import {
   readAtlasViewMode, rememberAtlasViewMode, removeAtlasView, saveAtlasView,
 } from '../../lib/authoring/atlas-view-cache'
 import {
-  AtlasPaintDraftConflict, atlasPaintDraftRevision, clearAtlasPaintDrafts, consumeAtlasPaintDraft, listAtlasPaintDrafts,
-  prepareAtlasPaintDraft, publishAtlasPaintDraft, subscribeAtlasPaintDrafts, type AtlasPaintDraft, type AtlasPaintNode, type AtlasPaintTarget,
-} from '../../lib/authoring/atlas-paint-drafts'
+  AtlasPaintDraftConflict, atlasPaintSessionRevision, clearAtlasPaintDrafts, clearTemporaryAtlasPaint, consumeAtlasPaintDraft,
+  listAtlasPaintDrafts, prepareAtlasPaintDraft, publishAtlasPaintDraft, readTemporaryAtlasPaint, showTemporaryAtlasPaint,
+  setTemporaryAtlasPaintMode, subscribeAtlasPaintSession, type AtlasPaintDraft, type AtlasPaintNode, type AtlasPaintTarget,
+} from '../../lib/authoring/atlas-paint-session'
 import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../../lib/agent/run/hash'
 import { hashNarrativeBlobV1 } from '../../lib/narrative-domain/sha256'
 import type { AtlasViewStyle } from '../../lib/world-map/atlas/view-style'
@@ -46,8 +47,9 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
   const key = JSON.stringify(geometry) + seed + style + symbols + (ownerKey || '') + (expectedRevision || '') + geometryMode
   const currentKey = useRef(key); currentKey.current = key
   const nativeSession = useRef({ channel: 'author' } as const).current
-  useSyncExternalStore(subscribeAtlasPaintDrafts, atlasPaintDraftRevision)
+  useSyncExternalStore(subscribeAtlasPaintSession, atlasPaintSessionRevision)
   const drafts = ownerKey && paintTarget ? listAtlasPaintDrafts(ownerKey, paintTarget) : []
+  const temporary = ownerKey && paintTarget ? readTemporaryAtlasPaint(ownerKey, paintTarget) : undefined
   const [selectedDraftId, selectDraft] = useState<string>()
   const draft = drafts.find(item => item.candidateId === selectedDraftId) ?? drafts[drafts.length - 1]
   const globalConfig = useAIConfigStore(s => s.config), presets = useAIConfigStore(s => s.presets)
@@ -69,7 +71,8 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
   const controller = useRef<AbortController | null>(null), epoch = useRef(0)
   const invalidate = useCallback(() => { epoch.current++; controller.current?.abort(); controller.current = null }, [])
   const modeKey = atlasViewModeKey(ownerKey, style, symbols)
-  const rememberMode = (value: boolean) => rememberAtlasViewMode(ownerKey, style, symbols, value)
+  const rememberMode = (value: boolean) => temporary
+    ? setTemporaryAtlasPaintMode(temporary, value) : rememberAtlasViewMode(ownerKey, style, symbols, value)
   useEffect(() => {
     setBusy(false); setCandidate(undefined)
     return () => {
@@ -88,21 +91,28 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
         if (!active) return
         setFingerprint({ key, hash })
         if (!ownerKey) return
-        const entry = await readAtlasView(ownerKey, style, symbols)
-        if (!active || !entry) return
-        if (entry.error) setError(entry.error)
-        if (entry.art.geometryHash !== hash) { setStale(entry.art); return }
-        const art = await readAtlasPaintFile(new File([JSON.stringify(entry.art)], 'cache.json'), '', geometry, { terrainHash: hash, style, symbols })
+        let art: AtlasPaintPreview
+        let persisted = false
+        if (temporary) {
+          art = temporary.art
+        } else {
+          const entry = await readAtlasView(ownerKey, style, symbols)
+          if (!active || !entry) return
+          if (entry.error) setError(entry.error)
+          if (entry.art.geometryHash !== hash) { setStale(entry.art); return }
+          art = await readAtlasPaintFile(new File([JSON.stringify(entry.art)], 'cache.json'), '', geometry, { terrainHash: hash, style, symbols })
+          persisted = !entry.error
+        }
         const image = new Image(); image.src = art.image; await image.decode()
         if (!active) return
-        setAccepted({ art, image, key }); setSaved(!entry.error)
-        const enhanced = readAtlasViewMode(ownerKey, style, symbols) !== 'procedural'
+        setAccepted({ art, image, key }); setSaved(persisted)
+        const enhanced = temporary?.enabled ?? readAtlasViewMode(ownerKey, style, symbols) !== 'procedural'
         setEnabled(enhanced); if (enhanced) onChange(image, art)
       } catch (cause) { if (active) setError(cause instanceof Error ? cause.message : String(cause)) }
       finally { if (active) setRestoring(false) }
     })()
     return () => { active = false }
-  }, [key, ownerKey, geometry, seed, style, symbols, onChange, artworkRevision])
+  }, [key, ownerKey, geometry, seed, style, symbols, onChange, artworkRevision, temporary])
 
   useEffect(() => {
     if (!ownerKey) return
@@ -114,7 +124,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
   }, [modeKey, ownerKey])
 
   useEffect(() => {
-    if (!ownerKey || !accepted || !saved) return
+    if (!ownerKey || !accepted || !saved || temporary) return
     const syncMode = (event: Event) => {
       const changedKey = event instanceof StorageEvent ? event.key : (event as CustomEvent<string>).detail
       if (changedKey !== modeKey) return
@@ -128,7 +138,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
       window.removeEventListener(ATLAS_VIEW_MODE_CHANGED, syncMode)
       window.removeEventListener('storage', syncMode)
     }
-  }, [ownerKey, accepted, saved, modeKey, onChange, style, symbols])
+  }, [ownerKey, accepted, saved, modeKey, onChange, style, symbols, temporary])
 
   const changeConnection = (next: AtlasImageConnection) => {
     setConnection(next)
@@ -206,13 +216,19 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
     try {
       if (selected && ownerKey) await consumeAtlasPaintDraft(selected, async () => {
         if (selected.staleAtReceipt || currentKey.current !== key) throw new AtlasPaintDraftConflict()
-        if (art.version !== 2) return
+        if (art.version === 1) {
+          await showTemporaryAtlasPaint(selected, art, () => {
+            if (currentKey.current !== key) throw new AtlasPaintDraftConflict()
+          })
+          return
+        }
         try {
           await saveAtlasView(ownerKey, art, { assertCurrent: live => {
             const liveHash = live ? hashCanonicalValueInTransactionV1(live) : null
             if (currentKey.current !== key || liveHash !== selected.oldArtHash) throw new AtlasPaintDraftConflict()
           } })
           persisted = true
+          clearTemporaryAtlasPaint(temporary)
         } catch (cause) {
           if (cause instanceof AtlasPaintDraftConflict) throw cause
           saveError = '增强图本机保存失败，当前仅本次查看可用。请导出底图包保留结果。'
@@ -220,7 +236,8 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
       })
       if (currentKey.current !== key) return
       setAccepted(candidate); setCandidate(undefined); setEnabled(true); setStale(undefined); setSaved(persisted)
-      onChange(candidate.image, art); rememberMode(true)
+      onChange(candidate.image, art)
+      if (art.version === 2) rememberAtlasViewMode(ownerKey, style, symbols, true)
       if (saveError) setError(saveError)
     } catch (cause) { if (currentKey.current === key) setError(cause instanceof Error ? cause.message : String(cause)) }
     finally { if (currentKey.current === key) setBusy(false) }
@@ -233,9 +250,12 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
   const remove = async () => {
     const capturedKey = key; setBusy(true)
     try {
-      if (ownerKey) await removeAtlasView(ownerKey, style, symbols)
+      if (temporary) {
+        if (!clearTemporaryAtlasPaint(temporary)) throw new AtlasPaintDraftConflict()
+      } else if (ownerKey) await removeAtlasView(ownerKey, style, symbols)
       if (currentKey.current !== capturedKey) return
-      setAccepted(undefined); setStale(undefined); setEnabled(false); setSaved(false); setError(''); onChange(undefined); rememberMode(false)
+      setAccepted(undefined); setStale(undefined); setEnabled(false); setSaved(false); setError(''); onChange(undefined)
+      if (!temporary) rememberAtlasViewMode(ownerKey, style, symbols, false)
     } catch { if (currentKey.current === capturedKey) setError('移除本机增强图失败，原图已保留，请重试。') }
     finally { if (currentKey.current === capturedKey) setBusy(false) }
   }
@@ -290,7 +310,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
       {accepted && <><button type="button" onClick={() => exportPackage(accepted.art)}>导出底图包</button><button type="button" disabled={busy} onClick={() => { void remove() }}>移除增强图</button></>}
     </div>
     {stale && <div role="status" className="mt-2 text-amber-500">地形已变更，旧增强图已暂停使用，当前显示程序地图。可重新生成候选，或先<button onClick={() => exportPackage(stale)}>导出旧底图包</button><button disabled={busy} onClick={() => { void remove() }}>移除旧图</button>。</div>}
-    {accepted?.art.version === 1 && <p className="mt-2 text-xs text-text-muted">旧版底图的山林和水面已合在图片内，仅本次查看；可导出保留。移除后恢复独立图层。</p>}
+    {accepted?.art.version === 1 && <p className="mt-2 text-xs text-text-muted">旧版底图的山林和水面已合在图片内，只在当前窗口查看。可导出保留，移除后恢复独立图层。</p>}
     {accepted?.art.version === 2 && <p className="mt-2 text-xs text-text-muted">山林与地貌按原范围合成，可分别筛选；模型细节仍需核对。本机缓存用于恢复查看，底图包用于备份或换设备。</p>}
     {error && <p role="alert" className="mt-2 text-red-400">{error}
       {ownerKey && !accepted && !stale && <button type="button" disabled={busy} onClick={() => { void remove() }}>清除本机查看缓存</button>}</p>}

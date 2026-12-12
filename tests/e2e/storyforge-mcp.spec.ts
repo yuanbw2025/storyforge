@@ -26147,9 +26147,90 @@ test('MCP adopts generated longform artwork and imported independent-world artwo
       expect(fromMcpAdopted).toMatchObject({ artwork: 'adopted', displayMode: 'artwork', pendingCandidates: [] })
       expect(fromMcpAdopted.artHash).not.toBe(fromNativeAdopted.result?.artHash)
       expect((await invoke(client, 'operation_get', { operationId: stageOther.operationId })).state).toBe('not_available')
+
+      const legacyGeometryHash = await page.evaluate(async worldNodeId => {
+        const database = '/storyforge/src/lib/db/schema.ts'
+        const atlas = '/storyforge/src/lib/world-map/atlas/paint-preview.ts'
+        const rendering = '/storyforge/src/lib/world-map/atlas/view-render.ts'
+        const { db } = await import(database) as typeof import('../../src/lib/db/schema')
+        const { atlasPaintGeometryHash } = await import(atlas) as typeof import('../../src/lib/world-map/atlas/paint-preview')
+        const { resolveAtlasViewGeometry } = await import(rendering) as typeof import('../../src/lib/world-map/atlas/view-render')
+        const config = JSON.parse((await db.worldNodes.get(worldNodeId))!.mapConfigJSON!)
+        return atlasPaintGeometryHash(resolveAtlasViewGeometry(config, false), config.seed || 'atlas')
+      }, source.worldNodeId)
+      const legacy = { kind: 'storyforge.atlas-paint', version: 1, geometryHash: legacyGeometryHash, image: 'data:image/png;base64,' + upload }
+      const legacyFile = { name: '旧版底图.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(legacy)) }
+      let legacyOperationId: string | undefined
+      if (index === 0) {
+        const prepare = await invoke(client, 'world_map_paint_import', { ...target, requestKey: 'prepare-legacy-window-art' })
+        await dialog.getByLabel('选择 MCP 地图底图').setInputFiles(legacyFile)
+        await dialog.getByRole('button', { name: '确认导入', exact: true }).click()
+        const originalDraft = await waitForOperation(client, prepare.operationId!, 'candidate_ready')
+        expect(originalDraft.result?.packageVersion).toBe(1)
+        const show = await invoke(client, 'world_map_paint_adopt', {
+          candidateId: originalDraft.result?.candidateId, candidateHash: originalDraft.result?.candidateHash, requestKey: 'show-legacy-window-art',
+        })
+        expect(show.state).toBe('awaiting_author')
+        await expect(dialog.getByText('旧版底图只在当前作者窗口查看。', { exact: true })).toBeVisible()
+        await approve()
+        const shown = await waitForOperation(client, show.operationId!, 'committed')
+        legacyOperationId = shown.operationId
+        expect(shown.result).toMatchObject({ artHash: fromMcpAdopted.artHash, temporaryArtwork: { packageVersion: 1, lifetime: 'author-window' } })
+        expect(await invoke(client, 'operation_get', { operationId: legacyOperationId })).toEqual(shown)
+      } else {
+        await nativeImport.setInputFiles(legacyFile)
+        await expect(previewImage).toBeVisible()
+        await paint.getByRole('button', { name: '使用此底图', exact: true }).click()
+      }
+      await expect(paint.getByText('当前显示：旧版图片底图', { exact: true })).toBeVisible()
+      const legacyState = (await state()).result!
+      const temporary = legacyState.temporaryArtwork as { artHash: string }
+      expect(legacyState).toMatchObject({ artHash: fromMcpAdopted.artHash, displayMode: 'artwork', pendingCandidates: [] })
+      expect((await invoke(client, 'world_map_paint_state', { ...target, symbols: 'watercolor' })).result?.temporaryArtwork).toBeUndefined()
+      const exportLegacy = await invoke(client, 'world_map_basemap_export', {
+        ...target, artHash: temporary.artHash, artworkState: 'temporary', requestKey: 'export-legacy-window-art',
+      })
+      expect(exportLegacy.state).toBe('awaiting_author')
+      await approve()
+      const originalLegacy = await waitForOperation(client, exportLegacy.operationId!, 'completed')
+      expect(originalLegacy.result?.artworkState).toBe('temporary')
+      expect(await readMcpAttachment(client, originalLegacy.result?.attachment as McpTestAttachment)).toEqual(legacyFile.buffer)
+
+      if (index === 0) {
+        const downloadingPng = page.waitForEvent('download')
+        await page.getByRole('button', { name: '导出图集', exact: true }).click()
+        const nativePng = await readFile((await (await downloadingPng).path())!)
+        const render = await invoke(client, 'world_map_atlas_png', { ...target, artHash: temporary.artHash, requestKey: 'render-legacy-window-art' })
+        await approve()
+        const rendered = await waitForOperation(client, render.operationId!, 'completed')
+        expect(rendered.result?.artworkState).toBe('temporary')
+        expect(await readMcpAttachment(client, rendered.result?.attachment as McpTestAttachment)).toEqual(nativePng)
+        const hide = await invoke(client, 'world_map_paint_mode_change', { ...target, expectedModeRevision: legacyState.modeRevision,
+          mode: 'procedural', requestKey: 'hide-legacy-window-art' })
+        await approve()
+        const hidden = await waitForOperation(client, hide.operationId!, 'committed')
+        expect(hidden.result).toMatchObject({ displayMode: 'procedural', temporaryArtwork: { artHash: temporary.artHash } })
+        await expect(paint.getByText('当前显示：程序绘制', { exact: true })).toBeVisible()
+        const remove = await invoke(client, 'world_map_paint_remove', { ...target, artHash: temporary.artHash, requestKey: 'remove-legacy-window-art' })
+        await approve()
+        const removed = await waitForOperation(client, remove.operationId!, 'committed')
+        expect(removed.result?.temporaryArtwork).toBeUndefined()
+        expect((await invoke(client, 'operation_get', { operationId: legacyOperationId })).state).toBe('not_available')
+      } else {
+        await client.close()
+        await page.goto('./home/settings?project=' + source.projectId)
+        client = await connect(page, '授权操作当前工作区')
+      }
+      const finalMap = (await state()).result!
+      expect(finalMap.temporaryArtwork).toBeUndefined()
+      expect(finalMap).toMatchObject({ artHash: fromMcpAdopted.artHash, artwork: 'adopted', displayMode: 'artwork' })
+
       await test.info().attach(index === 0 ? 'atlas-longform-shared-draft' : 'atlas-world-shared-draft', {
         contentType: 'application/json', body: JSON.stringify({ exactNativeExportRead: true, nativeDraftAdoptedThroughMcp: true,
-          mcpDraftAdoptedThroughMapPage: true, differentViewHidesDraft: true, projectType: index === 0 ? 'longform' : 'world-engine' }),
+          mcpDraftAdoptedThroughMapPage: true, differentViewHidesDraft: true, projectType: index === 0 ? 'longform' : 'world-engine',
+          legacy: { originalPackageRead: true, adoptionEntry: index === 0 ? 'mcp' : 'map-editor',
+            removal: index === 0 ? 'mcp' : 'reload', priorSavedArtworkAndPreferenceRetained: true,
+            exactNativePng: index === 0 ? true : undefined } }),
       })
     } finally { await client.close() }
   }

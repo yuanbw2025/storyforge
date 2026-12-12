@@ -103,6 +103,7 @@ export interface McpReceipt {
   nativeDocumentCandidateHash?: string
   nativeDocumentSourceTextHash?: string
   nativeAtlasPaintTarget?: McpToolArguments['storyforge_world_map_paint_state']
+  nativeAtlasPaintTemporary?: true
 }
 
 // These are local operation records. They contain no credentials, backup
@@ -176,7 +177,7 @@ type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | '
   'nativeNodeRunControl' | 'nativeHistoryDraftGroupId' | 'nativeHistoryRunChange' | 'nativeWorldOriginRunChange' |
   'nativeGeographyConcept' | 'nativeOutlineBatch' | 'nativeNodeId' | 'nativeLayoutHash' | 'nativeAdaptationWorkCode' | 'nativeAdaptationReceiptRequired' |
   'nativeDocumentSessionId' | 'nativeDocumentChunkIndex' | 'nativeDocumentCandidateHash' | 'nativeDocumentSourceTextHash' |
-  'nativeAtlasPaintTarget' | 'nativeMapAdoptionOrigin' | 'nativeMapRecovery' | 'nativeCharacterRelationResumeOperationId' |
+  'nativeAtlasPaintTarget' | 'nativeAtlasPaintTemporary' | 'nativeMapAdoptionOrigin' | 'nativeMapRecovery' | 'nativeCharacterRelationResumeOperationId' |
   'nativeWorkshopInstall'>>
 
 export async function updateMcpReceipt(input: {
