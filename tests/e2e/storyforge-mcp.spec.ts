@@ -20829,6 +20829,134 @@ test('MCP reviews and adopts the native document report Codex entries atomically
   } finally { await client.close() }
 })
 
+test('MCP uses manual document ranges and confirms the exact edited candidate', async ({ page }) => {
+  test.setTimeout(90_000)
+  const baseUrl = 'https://storyforge-edited-import-fixture.invalid/v1'
+  const model = 'storyforge-edited-import-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'edited-import-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const quote = '风港的领航员守着渡口。'
+  const rawOrigin = '原始答复：铜钟城建在高桥上。'
+  const committedOrigin = '经作者修订：北桥两端先后修起渡口。'
+  const source = quote + 'bridge waters '.repeat(1_700) + 'The far side had a second harbor.'
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    calls++
+    const request = route.request().postDataJSON() as { messages: { content: string }[] }
+    expect(request.messages.some(message => message.content.includes(calls === 1 ? source.slice(0, 20_000) : source.slice(19_500)))).toBe(true)
+    const result = calls === 1 ? {
+      worldview: { worldOrigin: rawOrigin },
+      characters: [{ name: '领航原名', roleWeight: 'secondary', moralAxis: 'neutral', orderAxis: 'neutral', background: '草案的领航经历。' }],
+      outline: [{ title: '作者要删去的提纲', summary: '原始提纲。', type: 'chapter' }],
+      codexCandidates: [{ categoryRef: 'builtin:city', name: '风港', summary: '原候选词条', evidenceQuote: quote }],
+    } : { worldview: { worldOrigin: '原答里的东岸。' } }
+    await route.fulfill({ json: { choices: [{ message: { content: JSON.stringify(result) }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 4_000, completion_tokens: 90, total_tokens: 4_090 } } })
+  })
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '手动分块与修订的创作项目')
+  const characterId = await page.evaluate(async projectId => {
+    const path = '/storyforge/src/stores/character.ts'
+    const { useCharacterStore } = await import(path) as typeof import('../../src/stores/character')
+    return useCharacterStore.getState().addCharacter({
+      projectId, name: '作者的领航员', roleWeight: 'main', moralAxis: 'good', orderAxis: 'lawful',
+      shortDescription: '', appearance: '', personality: '', background: '作者先写的背景。', motivation: '',
+      abilities: '', relationships: '', arc: '',
+    })
+  }, projectId)
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const settle = async (request: ToolResponse, state: string) => {
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, request.operationId!, state, 12_000)
+  }
+  try {
+    const prepare = { requestKey: 'manual-document-review-prepare', target: { kind: 'project' }, manualChunkChars: 20_000 }
+    const opening = await invoke(client, 'document_import_prepare', prepare)
+    expect(opening.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(/手动分块，每块目标 [\d,]+ 字符/)
+    const bytes = Buffer.from(source)
+    await dialog.getByLabel('选择 MCP 解析文档').setInputFiles({ name: '北桥原稿.txt', mimeType: 'text/plain', buffer: bytes })
+    await dialog.getByRole('button', { name: '确认导入', exact: true }).click()
+    const prepared = await waitForOperation(client, opening.operationId!, 'committed')
+    expect(prepared.result).toMatchObject({ chunkSize: 20_000, totalChunks: 2, sourceSha256: createHash('sha256').update(bytes).digest('hex') })
+    const sessionId = prepared.result!.sessionId as number
+    const status = await invoke(client, 'document_import_get', { sessionId })
+    const chunks = status.result!.chunks as { startChar: number; endChar: number; sourceTextHash: string }[]
+    expect(chunks.map(({ startChar, endChar }) => [startChar, endChar])).toEqual([[0, 20_000], [19_500, source.length]])
+    for (const chunk of chunks) {
+      expect(chunk.sourceTextHash).toBe(createHash('sha256').update(source.slice(chunk.startChar, chunk.endChar)).digest('hex'))
+    }
+    const parse = async (chunkIndex: number) => {
+      const parsed = await settle(await invoke(client, 'document_import_parse_next', {
+        sessionId, chunkIndex, sourceTextHash: chunks[chunkIndex].sourceTextHash, requestKey: 'manual-document-review-parse-' + chunkIndex,
+      }), 'candidate_ready')
+      return { sessionId, chunkIndex, candidateHash: parsed.result!.candidateHash as string }
+    }
+    const first = await parse(0)
+    const original = await settle(await invoke(client, 'document_import_candidate_read', {
+      ...first, requestKey: 'manual-document-review-original-candidate',
+    }), 'completed')
+    const candidateText = await readMcpAttachment(client, original.result!.attachment as McpTestAttachment)
+    expect(JSON.parse(candidateText.toString())).toMatchObject({ result: { worldview: { worldOrigin: rawOrigin },
+      outline: [{ title: '作者要删去的提纲' }], codexCandidates: [{ evidence: [{ chunkIndex: 0, quote }] }] } })
+
+    const review = { worldview: { worldOrigin: committedOrigin }, characters: [{ name: '作者的领航员', background: '作者确认的追加背景。' }] }
+    const adopt = { ...first, reviewedResult: review, requestKey: 'manual-document-review-adopt' }
+    const pending = await invoke(client, 'document_import_candidate_adopt', adopt)
+    await expect(dialog).toContainText(committedOrigin)
+    await expect(dialog).toContainText('#' + characterId + ' · 作者的领航员')
+    await expect(dialog).not.toContainText('作者要删去的提纲')
+    const adopted = await settle(pending, 'committed')
+    expect(adopted.result).toMatchObject({ ...first, counts: { characters: 1, outlineNodes: 0, codexCandidates: 1 },
+      reviewedResultHash: expect.stringMatching(/^[a-f0-9]{64}$/), postStateHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    const native = await page.evaluate(async ({ projectId, sessionId, characterId }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const world = await db.worldviews.where('projectId').equals(projectId).first()
+      const session = await db.importSessions.get(sessionId)
+      const character = await db.characters.get(characterId)
+      return { worldOrigin: world?.worldOrigin, outlineCount: await db.outlineNodes.where('projectId').equals(projectId).count(),
+        background: character?.background, nativeConfirmation: session?.chunks[0].durableParse?.confirmation }
+    }, { projectId, sessionId, characterId })
+    expect(native).toMatchObject({ worldOrigin: committedOrigin, outlineCount: 0, background: '作者先写的背景。\n\n作者确认的追加背景。',
+      nativeConfirmation: { editedHash: adopted.result!.reviewedResultHash,
+        receipt: { receiptHash: adopted.result!.receiptHash, postStateHash: adopted.result!.postStateHash } } })
+    await simulateMcpReplyLoss(page, adopted.operationId!)
+    expect(await invoke(client, 'document_import_candidate_adopt', adopt)).toEqual(adopted)
+    expect(await invoke(client, 'document_import_candidate_adopt', { ...adopt, reviewedResult: {} })).toMatchObject({ state: 'conflict' })
+    const originalAgain = await settle(await invoke(client, 'document_import_candidate_read', {
+      ...first, requestKey: 'manual-document-review-reread-candidate',
+    }), 'completed')
+    expect(await readMcpAttachment(client, originalAgain.result!.attachment as McpTestAttachment)).toEqual(candidateText)
+    expect(await invoke(client, 'document_import_prepare', prepare)).toEqual(prepared)
+
+    const second = await parse(1)
+    const reviewedResult = { worldview: { worldOrigin: '作者在另一入口确认的东岸。' } }
+    const otherRequest = await invoke(client, 'document_import_candidate_adopt', {
+      ...second, reviewedResult, requestKey: 'manual-document-review-competing-confirm',
+    })
+    expect(otherRequest.state).toBe('awaiting_author')
+    const nativeReceipt = await page.evaluate(async input => {
+      const path = '/storyforge/src/lib/import/document-parse-adoption.ts'
+      const { confirmDocumentImportChunkV1 } = await import(path) as typeof import('../../src/lib/import/document-parse-adoption')
+      return confirmDocumentImportChunkV1(input)
+    }, { ...second, projectId, reviewedResult })
+    expect(nativeReceipt.receiptHash).toMatch(/^[a-f0-9]{64}$/)
+    await settle(otherRequest, 'conflict')
+    await simulateMcpReplyLoss(page, otherRequest.operationId!)
+    expect(await waitForOperation(client, otherRequest.operationId!, 'conflict')).toMatchObject({ operationId: otherRequest.operationId })
+    expect((await invoke(client, 'document_import_get', { sessionId })).result).toMatchObject({ finishedChunks: 2, codexCandidateCount: 1 })
+    expect(calls).toBe(2)
+  } finally { await client.close() }
+})
+
 test('MCP document adoption merges same-name role text into its original native character',
   async ({ page }) => checkMcpDocumentCharacterMerge(page, 'independent-work'))
 test('MCP independent World imports source text into the original native character',

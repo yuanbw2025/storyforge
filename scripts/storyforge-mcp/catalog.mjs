@@ -68,6 +68,17 @@ const workNoteChange = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('delete-sticky'), noteId: id, expectedRevision: hash }),
 ])
 const referenceDerivedLane = { referenceId: id, analysisRunId: id, mode: z.enum(['summary', 'characters']) }
+const documentReviewRow = z.record(z.string(), z.json())
+const documentReviewText = z.record(z.string(), z.string())
+const documentReviewOverview = z.strictObject({ overview: z.string().optional() })
+const documentReviewedResult = z.strictObject({
+  worldview: documentReviewText.optional(),
+  geography: documentReviewOverview.optional(),
+  history: documentReviewOverview.optional(),
+  characters: z.array(documentReviewRow).optional(),
+  outline: z.array(documentReviewRow).optional(),
+  writingTechniques: documentReviewText.optional(),
+})
 const feedbackFields = {
   title: z.string().trim().min(2).max(160), module: z.string().trim().min(1).max(120),
   description: z.string().trim().min(5).max(5_000), expected: z.string().trim().min(1).max(2_000), extra: z.string().max(2_000).optional(),
@@ -1301,11 +1312,11 @@ const registry = Object.freeze({
     'Read the native import report state, exact source hashes and original attempt IDs for a page of chunks. Source text and model output require separate disclosure.',
     { sessionId: id, offset }, { readOnlyHint: true }),
   storyforge_document_import_prepare: tool(author, 'Prepare a native document import with its original file',
-    'Ask the author to select TXT, Markdown, CSV, PDF, DOCX or XLSX. Freeze the approved project or reference destination, original file and native parse ranges.',
+    'Ask the author to select TXT, Markdown, CSV, PDF, DOCX or XLSX. Freeze the approved destination, original file and native parse ranges. Omit manualChunkChars for automatic chunking.',
     { requestKey, target: z.discriminatedUnion('kind', [
       z.strictObject({ kind: z.literal('project'), worldGroupId: id.optional() }),
       z.strictObject({ kind: z.literal('reference'), depth: z.enum(['quick', 'deep']).optional() }),
-    ]) }),
+    ]), manualChunkChars: z.number().int().min(20_000).max(80_000).multipleOf(5_000).optional() }),
   storyforge_document_import_parse_next: tool(author, 'Parse the next frozen document chunk',
     'Ask the author to send one previously unsent native chunk to the configured model. Returns the native candidate identity. Use storyforge_operation_cancel to stop waiting. Existing attempts never resend.',
     { requestKey, sessionId: id, chunkIndex: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER), sourceTextHash: hash }),
@@ -1316,8 +1327,9 @@ const registry = Object.freeze({
     'After author disclosure confirmation, return the exact saved model response for the chosen attempt as a UTF-8 attachment. Use the run ID from the native import status.',
     { requestKey, sessionId: id, chunkIndex: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER), runId: id }, { readOnlyHint: true }),
   storyforge_document_import_candidate_adopt: tool(author, 'Adopt a specific document import candidate',
-    'Ask the author to adopt the exact native candidate. Return the committed chunk receipt and, for a completed reference import, the original Work-owned reference.',
-    { requestKey, sessionId: id, chunkIndex: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER), candidateHash: hash }, { destructiveHint: true }),
+    'Ask the author to adopt the original candidate or reviewedResult as the full edited content. Omitted sections in reviewedResult are excluded. Setting entries awaiting separate review keep their original evidence. Return the native chunk receipt and any completed Work reference.',
+    { requestKey, sessionId: id, chunkIndex: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER), candidateHash: hash,
+      reviewedResult: documentReviewedResult.optional() }, { destructiveHint: true }),
   storyforge_document_import_reference_analysis_start: tool(author, 'Start native bookshelf analysis from the confirmed document import',
     'After author approval, use the original published reference and its selected depth. Shallow analysis uses approved techniques. Deep analysis uses the reviewed model and returns a separate candidate.',
     { requestKey, sessionId: id, expectedUpdatedAt: id }, { openWorldHint: true }),

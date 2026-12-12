@@ -42,7 +42,7 @@ export interface ChunkState {
   durableParse?: {
     claimKey: string
     runId: number | null
-    confirmation?: { editedHash: string; receipt: VerificationReceiptV1 }
+    confirmation?: { editedHash: string; receipt: VerificationReceiptV1; confirmationKey?: string }
   }
   /** 章节/段落标题（如识别到的"第X章"）— 仅展示用 */
   label?: string

@@ -214,6 +214,8 @@ type DocumentConsent = {
   filename?: string
   chunkIndex?: number
   charCount?: number
+  manualChunkChars?: number
+  hasReviewedEdits?: boolean
   hash?: string
   candidateResult?: object
   responseExcerpt?: string
@@ -390,6 +392,7 @@ interface PendingRequest {
   adaptation?: AdaptationConsent
   document?: DocumentConsent
   documentApprovalHash?: string
+  documentReviewedResultHash?: string
   authorText?: AuthorTextConsent
   workNoteApprovalRevision?: string
   chapterPerspectiveApproval?: Awaited<ReturnType<typeof import('./chapter-perspective').prepareMcpChapterPerspective>>['approval']
@@ -3626,10 +3629,15 @@ export class McpApplication {
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
     }
     if (row.name === 'storyforge_document_import_prepare' && row.nativeSourceSha256) {
+      if (this.executing.has(row.id) || !['running', 'needs_verification', 'failed'].includes(row.state)) return result
       const { readMcpPreparedDocument } = await import('./document-import')
       const owner = await readAuthorizedWorkspace(this.auth)
       const actual = await readMcpPreparedDocument(owner, row.id.slice(3), row.nativeSourceSha256, this.auth.signal).catch(() => undefined)
-      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+      if (actual) {
+        const committed = { state: 'committed' as const, result: actual, message: undefined }
+        await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: row.state, patch: committed })
+        return { ...committed, operationId: row.id }
+      }
     }
     if (row.name === 'storyforge_document_import_reference_analysis_start' && row.nativeDocumentSessionId) {
       if (row.state === 'needs_verification' && row.result) return result
@@ -3655,9 +3663,18 @@ export class McpApplication {
         if (actual && (row.nativeDocumentParseBound || actual.state === 'candidate_ready')) return { ...actual, operationId: row.id }
       }
       if (row.name === 'storyforge_document_import_candidate_adopt' && row.nativeDocumentCandidateHash) {
-        const actual = await api.recoverMcpDocumentAdoption(owner, { sessionId, chunkIndex, candidateHash: row.nativeDocumentCandidateHash })
-          .catch(() => undefined)
-        if (actual) return { state: 'committed', operationId: row.id, result: actual }
+        if (this.executing.has(row.id) || !['running', 'needs_verification', 'failed'].includes(row.state)) return result
+        try {
+          const actual = await api.recoverMcpDocumentAdoption(owner, { sessionId, chunkIndex, candidateHash: row.nativeDocumentCandidateHash },
+            row.nativeDocumentReviewedResultHash ? { reviewedResultHash: row.nativeDocumentReviewedResultHash, operationId: row.id } : undefined)
+          if (actual) {
+            const committed = { state: 'committed' as const, result: actual, message: undefined }
+            await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: row.state, patch: committed })
+            return { ...committed, operationId: row.id }
+          }
+        } catch (error) {
+          if (error instanceof McpActionError && error.state === 'conflict') return { ...issue(error), operationId: row.id }
+        }
       }
     }
     if (row.name === 'storyforge_adaptation_create' && row.nativeAdaptationWorkCode) {
@@ -4524,7 +4541,7 @@ export class McpApplication {
     if (command.name === 'storyforge_document_import_prepare') {
       const { checkMcpDocumentTarget } = await import('./document-import')
       const { kind: target, ...selection } = await checkMcpDocumentTarget(await readAuthorizedWorkspace(this.auth), command.args.target)
-      pending.document = { target, ...selection }
+      pending.document = { target, ...selection, manualChunkChars: command.args.manualChunkChars }
     }
     if (command.name === 'storyforge_document_import_parse_next') {
       const { checkMcpDocumentNext } = await import('./document-import')
@@ -4540,10 +4557,15 @@ export class McpApplication {
       pending.document = { target: session.importTarget, filename: session.filename, chunkIndex: candidate.chunkIndex,
         hash: candidate.candidateHash }
       if (command.name === 'storyforge_document_import_candidate_adopt') {
-        const { characterMatches, approvalHash } = await api.reviewMcpDocumentCharacterTargets(original)
-        pending.document.candidateResult = candidate.result
-        pending.document.characterMatches = characterMatches
-        pending.documentApprovalHash = approvalHash
+        if (session.chunks[candidate.chunkIndex]?.durableParse?.confirmation) {
+          throw new McpActionError('conflict', 'The native chunk already has an author confirmation. Read its import status.')
+        }
+        const reviewed = await api.prepareMcpDocumentCandidateAdoption(original, command.args.reviewedResult)
+        pending.document.hasReviewedEdits = command.args.reviewedResult !== undefined
+        pending.document.candidateResult = reviewed.reviewedResult
+        pending.document.characterMatches = reviewed.characterMatches
+        pending.documentApprovalHash = reviewed.approvalHash
+        pending.documentReviewedResultHash = reviewed.reviewedResultHash
       }
     }
     if (command.name === 'storyforge_document_import_response_export') {
@@ -6683,7 +6705,8 @@ export class McpApplication {
         ? { nativeDocumentSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_document_import_parse_next'
         ? { nativeDocumentSourceTextHash: command.args.sourceTextHash, nativeDocumentParseBound: true as const } : {}),
-      ...(command.name === 'storyforge_document_import_candidate_adopt' ? { nativeDocumentCandidateHash: command.args.candidateHash } : {}),
+      ...(command.name === 'storyforge_document_import_candidate_adopt' ? { nativeDocumentCandidateHash: command.args.candidateHash,
+        nativeDocumentReviewedResultHash: pending.documentReviewedResultHash } : {}),
       ...(command.name === 'storyforge_screenplay_candidate_decide' ? { nativeScreenplayRecoveryOperationId: command.args.recoverOperationId } : {}),
       ...(pending.comicImageReview ? { nativeComicImageRequest: { hash: pending.comicImageReview.requestHash, count: pending.comicImageReview.count } } : {}),
       ...(command.name === 'storyforge_comic_candidate_decide' ? { nativeComicRecoveryOperationId: command.args.recoverOperationId } : {}),
@@ -9667,7 +9690,7 @@ export class McpApplication {
     if (command.name === 'storyforge_document_import_prepare') {
       if (file?.kind !== 'document') throw mcpUnavailable()
       const { createMcpDocumentImport } = await import('./document-import')
-      return { state: 'committed', result: await createMcpDocumentImport(owner, this.auth, file, command.args.target, row.id.slice(3)) }
+      return { state: 'committed', result: await createMcpDocumentImport(owner, this.auth, file, command.args, row.id.slice(3)) }
     }
     if (command.name === 'storyforge_document_import_parse_next') {
       const { parseMcpDocumentNext } = await import('./document-import')
@@ -9687,8 +9710,9 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_document_import_candidate_adopt') {
       const { adoptMcpDocumentCandidate } = await import('./document-import')
-      if (!pending.documentApprovalHash) throw mcpUnavailable()
-      return { state: 'committed', result: await adoptMcpDocumentCandidate(owner, this.auth, command.args, pending.documentApprovalHash) }
+      if (!pending.documentApprovalHash || !row.nativeDocumentReviewedResultHash) throw mcpUnavailable()
+      return { state: 'committed', result: await adoptMcpDocumentCandidate(owner, this.auth, command.args, pending.documentApprovalHash,
+        { operationId: row.id, reviewedResultHash: row.nativeDocumentReviewedResultHash }) }
     }
     if (command.name === 'storyforge_document_import_apply_to_project') {
       const { applyMcpDocumentToProject } = await import('./document-reuse')

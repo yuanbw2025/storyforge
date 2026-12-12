@@ -23,6 +23,7 @@ import type { SceneVerificationInput } from '../../src/lib/scene-verification'
 import type { CharacterLifecycleTaskInputV1 } from '../../src/lib/agent/character-lifecycle-copilot'
 import type { WorkspaceDeletionTargetV1 } from '../../src/lib/types/project'
 import type { Json } from '../../src/lib/extensions/types'
+import type { UnifiedParseResult } from '../../src/lib/types/import-session-data'
 import type { ScreenplayScene } from '../../src/lib/types/screenplay'
 import type { NoteColor } from '../../src/lib/types/note'
 import type { ChapterStatus } from '../../src/lib/types/outline'
@@ -445,11 +446,13 @@ export interface McpToolArguments {
   storyforge_work_append_original: RequestKey
   storyforge_document_import_list: { beforeSessionId?: number }
   storyforge_document_import_get: { sessionId: number; offset?: number }
-  storyforge_document_import_prepare: RequestKey & { target: { kind: 'project'; worldGroupId?: number } | { kind: 'reference'; depth?: 'quick' | 'deep' } }
+  storyforge_document_import_prepare: RequestKey & { target: { kind: 'project'; worldGroupId?: number } | { kind: 'reference'; depth?: 'quick' | 'deep' }; manualChunkChars?: number }
   storyforge_document_import_parse_next: RequestKey & { sessionId: number; chunkIndex: number; sourceTextHash: string }
   storyforge_document_import_candidate_read: RequestKey & { sessionId: number; chunkIndex: number; candidateHash: string }
   storyforge_document_import_response_export: RequestKey & { sessionId: number; chunkIndex: number; runId: number }
-  storyforge_document_import_candidate_adopt: RequestKey & { sessionId: number; chunkIndex: number; candidateHash: string }
+  storyforge_document_import_candidate_adopt: McpToolArguments['storyforge_document_import_candidate_read'] & {
+    reviewedResult?: Omit<UnifiedParseResult, 'codexCandidates'>
+  }
   storyforge_document_import_reference_analysis_start: RequestKey & { sessionId: number; expectedUpdatedAt: number }
   storyforge_document_import_apply_to_project: RequestKey & { sessionId: number; expectedUpdatedAt: number; worldGroupId?: number }
   storyforge_document_import_apply_to_reference: RequestKey & { sessionId: number; expectedUpdatedAt: number; depth: 'quick' | 'deep'; recoverOperationId?: string }

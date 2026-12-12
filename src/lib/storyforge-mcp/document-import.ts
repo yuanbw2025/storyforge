@@ -8,11 +8,11 @@ import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/
 import { verifyVerificationReceiptIntegrityV1 } from '../agent/run/verification-receipt'
 import { db } from '../db/schema'
 import { isLargeImportTextFileV1, openImportBlobTextSourceV1 } from '../import/blob-text-source'
-import { quickHash } from '../import/chunker'
+import { chunkDocument, quickHash } from '../import/chunker'
 import { clearChunkTexts, registerChunkTexts } from '../import/chunk-text-registry'
 import { readImportCharactersByNameV1 } from '../import/chunk-writer'
 import { planNewBlobDocumentImportV1, planNewDocumentImportV1 } from '../import/document-import-plan'
-import { confirmDocumentImportChunkV1 } from '../import/document-parse-adoption'
+import { confirmDocumentImportChunkV1, DocumentImportReviewConflict, resolveDocumentImportReviewV1 } from '../import/document-parse-adoption'
 import { readDocumentImportChunkEvidenceV1 } from '../import/document-parse-durable'
 import { recoverFrozenImportSourceV1, registerBlobImportSourceV1, verifyBlobImportSourceV1 } from '../import/frozen-source-recovery'
 import { readOwnedImportOriginalV1 } from '../import/original-file'
@@ -30,10 +30,12 @@ import type { McpResult } from './receipts'
 import { applyMcpWorkEditWithReceipt, recordMcpWorkEdit, recoverMcpWorkEdit } from './work-edit-receipts'
 
 type Owner = WorkspaceOwnershipResolution
-type Target = McpToolArguments['storyforge_document_import_prepare']['target']
+type Prepare = McpToolArguments['storyforge_document_import_prepare']
+type Target = Prepare['target']
 type Next = McpToolArguments['storyforge_document_import_parse_next']
 type Attempt = Omit<Next, 'requestKey'>
 type Candidate = McpToolArguments['storyforge_document_import_candidate_read']
+type AdoptCandidate = McpToolArguments['storyforge_document_import_candidate_adopt']
 type ReadCandidate = Awaited<ReturnType<typeof readMcpDocumentCandidate>>
 
 async function extractDocument(file: File, signal: AbortSignal) {
@@ -81,7 +83,7 @@ function describeSession(owner: Owner, session: ImportSession) {
   return {
     sessionId: session.id, title: session.filename, target: session.importTarget, status: session.status,
     targetWorldGroupId: session.targetWorldGroupId ?? null, analysisDepth: session.analysisDepth ?? null,
-    updatedAt: session.updatedAt, totalChars: session.totalChars, totalChunks: session.totalChunks,
+    updatedAt: session.updatedAt, totalChars: session.totalChars, totalChunks: session.totalChunks, chunkSize: session.chunkSize,
     finishedChunks: session.chunks.filter(chunk => chunk.status === 'done').length,
     publishedReferenceId: session.publishedReferenceId ?? null, hasFrozenRanges: hasFrozenImportIdentityV1(session),
     codexCandidateCount: session.merged?.codexCandidates?.length ?? 0, codexAdoption: session.codexAdoption ?? null,
@@ -127,17 +129,20 @@ export async function readMcpPreparedDocument(owner: Owner, admissionUid: string
   return { ...describeSession(owner, session), sourceSha256: expectedSha256 }
 }
 
-export async function createMcpDocumentImport(owner: Owner, auth: McpAuthorization, file: PreparedMcpDocument, target: Target, admissionUid: string) {
+export async function createMcpDocumentImport(owner: Owner, auth: McpAuthorization, file: PreparedMcpDocument,
+  { target, manualChunkChars }: Pick<Prepare, 'target' | 'manualChunkChars'>, admissionUid: string) {
   const destination = await checkMcpDocumentTarget(owner, target)
   assertMcpAuthorization(auth)
   const settings = { scope: owner.scope, importTarget: destination.kind, targetWorldGroupId: destination.worldGroupId ?? null }
   const source = file.extracted
   const plans = source.kind === 'streamed'
-    ? (await planNewBlobDocumentImportV1({ ...settings, source: source.source, signal: auth.signal })).map(plan => ({
+    ? (await planNewBlobDocumentImportV1({ ...settings, source: source.source, signal: auth.signal, manualChunkChars })).map(plan => ({
       index: plan.index, startChar: plan.startChar, endChar: plan.endChar, charCount: plan.charCount,
       label: plan.label, sourceTextHash: plan.sourceTextHash,
     }))
-    : await Promise.all((await planNewDocumentImportV1({ ...settings, text: source.text })).map(async plan => ({
+    : await Promise.all((manualChunkChars === undefined
+      ? await planNewDocumentImportV1({ ...settings, text: source.text })
+      : chunkDocument(source.text, { targetChars: manualChunkChars })).map(async plan => ({
       index: plan.index, startChar: plan.startChar, endChar: plan.endChar, charCount: plan.charCount,
       label: plan.label, sourceTextHash: await hashImportChunkTextV1(plan.text),
     })))
@@ -146,7 +151,8 @@ export async function createMcpDocumentImport(owner: Owner, auth: McpAuthorizati
   const id = await useImportSessionStore.getState().create({
     projectId: owner.scope.projectId, targetScope: owner.scope, admissionUid, originalSha256: file.digest,
     filename: file.fileName, fileHash: source.kind === 'streamed' ? source.source.fileHash : quickHash(source.text),
-    totalChars: file.preview.characters, totalChunks: plans.length, chunkSize: plans.reduce((largest, chunk) => Math.max(largest, chunk.charCount), 1),
+    totalChars: file.preview.characters, totalChunks: plans.length,
+    chunkSize: manualChunkChars ?? plans.reduce((largest, chunk) => Math.max(largest, chunk.charCount), 1),
     chunks: plans.map(chunk => ({ ...chunk, status: 'pending', attempts: 0 })),
     merged: { worldview: {}, characters: [], outline: [], codexCandidates: [] }, rollingContext: '',
     importTarget: destination.kind, targetWorldGroupId: settings.targetWorldGroupId, analysisDepth: destination.depth, status: 'pending',
@@ -255,46 +261,72 @@ export async function readMcpDocumentCandidate(owner: Owner, input: Candidate) {
   return { session, candidate: evidence.candidate }
 }
 
-export async function reviewMcpDocumentCharacterTargets({ session, candidate }: ReadCandidate) {
-  const names = session.importTarget === 'project' ? [...new Set((candidate.result.characters ?? []).flatMap(row =>
+export async function prepareMcpDocumentCandidateAdoption({ session, candidate }: ReadCandidate, edited?: AdoptCandidate['reviewedResult']) {
+  const reviewedResult = resolveDocumentImportReviewV1(candidate.result, edited)
+  const reviewedResultHash = hashCanonicalValueInTransactionV1(reviewedResult)
+  const names = session.importTarget === 'project' ? [...new Set((reviewedResult.characters ?? []).flatMap(row =>
     typeof row.name === 'string' && row.name.trim() ? [row.name.trim()] : []))] : []
   const targets = names.length ? await readImportCharactersByNameV1(session.targetScope, session.targetWorldGroupId ?? null) : undefined
   const original = names.map(name => ({ name, saved: targets?.get(name) ?? null }))
   return {
+    reviewedResult,
+    reviewedResultHash,
     characterMatches: original.flatMap(({ name, saved }) => saved ? [{ name, id: saved.id }] : []),
-    approvalHash: await Dexie.waitFor(hashCanonicalValue({ candidateHash: candidate.candidateHash, original })),
+    approvalHash: hashCanonicalValueInTransactionV1({ candidateHash: candidate.candidateHash, reviewedResultHash, original }),
   }
 }
 
-export async function recoverMcpDocumentAdoption(owner: Owner, input: Pick<Candidate, 'sessionId' | 'chunkIndex' | 'candidateHash'>) {
+function documentConfirmationKey(operationId: string) {
+  return hashCanonicalValueInTransactionV1({ documentImportConfirmationOperationId: operationId })
+}
+
+export async function recoverMcpDocumentAdoption(owner: Owner, input: Pick<Candidate, 'sessionId' | 'chunkIndex' | 'candidateHash'>,
+  expected?: { reviewedResultHash: string; operationId: string }) {
   const session = await readMcpDocumentSession(owner, input.sessionId)
   const chunk = session.chunks[input.chunkIndex]
   const link = chunk?.durableParse
-  const receipt = link?.confirmation?.receipt
-  if (chunk?.status !== 'done' || !link?.runId || !receipt || !receipt.candidateHashes.includes(input.candidateHash) ||
+  const confirmation = link?.confirmation
+  const receipt = confirmation?.receipt
+  if (chunk?.status !== 'done' || !link?.runId || !confirmation || !receipt || !receipt.candidateHashes.includes(input.candidateHash) ||
     !await verifyVerificationReceiptIntegrityV1(receipt)) return undefined
+  let expectedReviewedResultHash = expected?.reviewedResultHash
+  if (expectedReviewedResultHash === undefined) {
+    // Older connections could adopt only the original candidate.
+    const { candidate } = await readMcpDocumentCandidate(owner, input)
+    expectedReviewedResultHash = hashCanonicalValueInTransactionV1(resolveDocumentImportReviewV1(candidate.result))
+  }
+  if (confirmation.editedHash !== expectedReviewedResultHash ||
+    (expected && confirmation.confirmationKey !== documentConfirmationKey(expected.operationId))) {
+    throw new McpActionError('conflict', 'The native chunk was saved by a different author confirmation.')
+  }
   const { projection } = await readAgentRunV1(owner.scope, link.runId)
   if (projection.state !== 'completed' || projection.terminalReceiptHash !== receipt.receiptHash) return undefined
   const reference = session.publishedReferenceId === undefined ? undefined : await db.references.get(session.publishedReferenceId)
   if (session.publishedReferenceId !== undefined && (!reference || reference.importSessionId !== session.id ||
     !await assertRecordInScope(owner.scope, 'references', reference, { owner: 'work' }))) return undefined
   return { ...describeSession(owner, session), chunkIndex: input.chunkIndex, candidateHash: input.candidateHash, receiptHash: receipt.receiptHash,
+    reviewedResultHash: confirmation.editedHash, postStateHash: receipt.postStateHash, counts: chunk.extractedCounts,
     reference: reference && describeReference(reference) }
 }
 
-export async function adoptMcpDocumentCandidate(owner: Owner, auth: McpAuthorization, input: Candidate, approvalHash: string) {
+export async function adoptMcpDocumentCandidate(owner: Owner, auth: McpAuthorization, input: AdoptCandidate,
+  approvalHash: string, expected: { reviewedResultHash: string; operationId: string }) {
   const original = await readMcpDocumentCandidate(owner, input)
   await restoreMcpOriginal(owner, auth, original.session)
-  const { sessionId, chunkIndex, candidateHash } = input
-  const receipt = await confirmDocumentImportChunkV1({ projectId: owner.scope.projectId, sessionId, chunkIndex, candidateHash },
+  const { sessionId, chunkIndex, candidateHash, reviewedResult } = input
+  const receipt = await confirmDocumentImportChunkV1({ projectId: owner.scope.projectId, sessionId, chunkIndex, candidateHash,
+    reviewedResult, confirmationKey: documentConfirmationKey(expected.operationId) },
     () => assertWorkspaceCommitAuthority(auth), async transaction => {
       guardMcpTransaction(auth, transaction)
       await assertWorkspaceCommitAuthority(auth, transaction)
-      if ((await reviewMcpDocumentCharacterTargets(original)).approvalHash !== approvalHash) {
+      if ((await prepareMcpDocumentCandidateAdoption(original, reviewedResult)).approvalHash !== approvalHash) {
         throw new McpActionError('conflict', 'A native character in this document review changed. Review the current import again.')
       }
-    })
-  const actual = await recoverMcpDocumentAdoption(owner, input)
+    }).catch(error => {
+    if (error instanceof DocumentImportReviewConflict) throw new McpActionError('conflict', error.message)
+    throw error
+  })
+  const actual = await recoverMcpDocumentAdoption(owner, input, expected)
   if (actual?.receiptHash !== receipt.receiptHash) throw new Error('The native document adoption could not be verified.')
   return actual
 }

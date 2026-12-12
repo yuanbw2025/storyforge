@@ -2660,10 +2660,17 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.document.depth && <> · {zh ? (approval.document.depth === 'deep' ? '深度分析' : '浅层分析') : approval.document.depth}</>}</p>}
       {approval.document.chunkIndex !== undefined && <p>{zh ? '分块' : 'Chunk'} {approval.document.chunkIndex + 1}
         {approval.document.charCount != null && <> · {approval.document.charCount.toLocaleString()} {zh ? '字符' : 'characters'}</>}</p>}
+      {approval.name === 'storyforge_document_import_prepare' && <p>{approval.document.manualChunkChars === undefined
+        ? (zh ? '自动分块' : 'Automatic chunking')
+        : (zh ? `手动分块，每块目标 ${approval.document.manualChunkChars.toLocaleString()} 字符`
+          : `Manual chunking, aiming for ${approval.document.manualChunkChars.toLocaleString()} characters per chunk`)}</p>}
       {approval.document.hash && <p className="break-all">SHA-256 <code>{approval.document.hash}</code></p>}
       {approval.name === 'storyforge_document_import_parse_next' && <p>{zh
         ? '应用会将这个原文分块发送给所列模型，可能产生费用。结果会保留为待采纳的候选。'
         : 'The listed model receives this source chunk and may incur charges. The result awaits adoption.'}</p>}
+      {approval.document.hasReviewedEdits && <p>{zh
+        ? '本次确认会保存预览中的修订内容。词条候选保留原有出处，等导入完成后单独审查。'
+        : 'This approval saves the edited result shown below. Setting entries keep their original evidence for a separate review when the import finishes.'}</p>}
       {approval.name === 'storyforge_document_import_reference_analysis_start' && <p>{approval.document.depth === 'deep'
         ? (zh ? '原生深层分析会把原分块发送给所列模型。结果等待另行激活。' : 'Deep analysis sends the original chunks to the listed model. Activation requires a separate decision.')
         : (zh ? '沿用已确认的写作技法。如果产出分析，项目参考会激活这个浅层版本。' : 'The app uses the reviewed techniques and activates the shallow version when analysis is available.')}</p>}
