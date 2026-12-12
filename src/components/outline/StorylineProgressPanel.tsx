@@ -5,6 +5,7 @@ import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useProjectMessageState, preserveProjectUiMessage, renderProjectUiMessage } from '../../i18n/project-message-state'
 import { Check, Loader2, Network, RefreshCw, Sparkles, Trash2 } from 'lucide-react'
 import { useStorylineProgressStore } from '../../stores/storyline-progress'
 import { useMasterCopilot } from '../agent/useMasterCopilot'
@@ -52,8 +53,8 @@ export default function StorylineProgressPanel(props: {
   const [chapters, setChapters] = useState<Chapter[]>([])
   const [chapterId, setChapterId] = useState<number | null>(null)
   const [accepted, setAccepted] = useState(false)
-  const [actionError, setActionError] = useState('')
-  const [loadError, setLoadError] = useState('')
+  const [actionError, setActionError] = useProjectMessageState('')
+  const [loadError, setLoadError] = useProjectMessageState('')
   const [readAttempt, setReadAttempt] = useState(0)
   const candidateComposingRef = useRef(false)
   const [candidateComposing, setCandidateComposing] = useState(false)
@@ -84,10 +85,10 @@ export default function StorylineProgressPanel(props: {
       if (!active) return
       setChapters([])
       setChapterId(null)
-      setLoadError(error instanceof Error ? error.message : String(error))
+      setLoadError(preserveProjectUiMessage(error, error instanceof Error ? error.message : String(error)))
     })
     return () => { active = false }
-  }, [props.projectId, loadAll, arcVersion, readAttempt])
+  }, [props.projectId, loadAll, arcVersion, readAttempt, setLoadError])
 
   const selectedChapter = chapters.find(row => row.id === chapterId) ?? null
   const arcsById = useMemo(
@@ -112,7 +113,7 @@ export default function StorylineProgressPanel(props: {
   const candidateReview = useMemo(() => {
     if (!pendingCandidate) return { value: EMPTY, valid: false, error: '' }
     const targetChapter = chapters.find(row => row.id === pendingCandidate.payload.storylineProgressChapterId)
-    if (!targetChapter) return { value: EMPTY, valid: false, error: loading ? '' : '候选关联的已写章节尚未读取，请重新读取进度。' }
+    if (!targetChapter) return { value: EMPTY, valid: false, error: loading ? '' : sfProjectCopy.text("/source_00e4d5824121dd19d6ada842") }
     try {
       const value = validateCanonicalStorylineCandidateV1({
         candidate: JSON.parse(pendingCandidate.event.content),
@@ -121,22 +122,23 @@ export default function StorylineProgressPanel(props: {
       })
       return { value, valid: true, error: '' }
     } catch (error) {
-      return { value: EMPTY, valid: false, error: error instanceof Error ? error.message : '故事线候选格式无效，修改已保留。' }
+      return { value: EMPTY, valid: false, error: renderProjectUiMessage(preserveProjectUiMessage(error, error instanceof Error ? error.message : sfProjectCopy.text("/source_6d0472c2f39b0dcd59d7a17d")))() }
     }
-  }, [chapters, pendingCandidate, props.arcs, loading])
+  }, [chapters, pendingCandidate, props.arcs, loading, sfProjectCopy])
   const candidates = candidateReview.value
 
   const analyze = async () => {
     if (!selectedChapter) return
     setActionError('')
     setAccepted(false)
+    const requestCopy = getSfMappedCopy()
     await props.copilot.submitTargetedRequest(
-      `映射已写章节“${selectedChapter.title}”如何推进已登记故事线、故事线交汇以及正文中有证据的疑似新线。`,
+      requestCopy.text('/source_3125f37ec0858b528c479810', { p0: `${selectedChapter.title}` }),
       {
         id: `storyline-progress-${selectedChapter.id}`,
         agentId: 'outline',
         skillId: 'outline.storyline-progress',
-        instruction: `映射章节 ID=${selectedChapter.id}。章节标题=${selectedChapter.title}。`,
+        instruction: requestCopy.text('/source_4de887da795151251cc40878', { p0: `${selectedChapter.id}`, p1: `${selectedChapter.title}` }),
         dependsOn: [],
         storylineProgressChapterId: selectedChapter.id!,
       },
@@ -152,7 +154,7 @@ export default function StorylineProgressPanel(props: {
       await loadAll(props.projectId)
       await props.onArcsChanged()
     } catch (error) {
-      setActionError(error instanceof Error ? error.message : String(error))
+      setActionError(preserveProjectUiMessage(error, error instanceof Error ? error.message : String(error)))
     }
   }
 
@@ -322,7 +324,7 @@ export default function StorylineProgressPanel(props: {
             <CandidateCard
               key={`n:${item.name}`}
               title={sfProjectCopy2.text("/source_09bffe77403b11bb5607e46f", {p0: (`${(item.name)}`)})}
-              text={`${item.arcType === 'main' ? '主线' : '支线'} · ${item.description}`}
+              text={`${item.arcType === 'main' ? sfProjectCopy.text("/source_464b526c439120e1b00aa22a") : sfProjectCopy.text("/source_07266d3646791613dfcb268c")} · ${item.description}`}
               quote={item.evidenceQuote}
               accepted={accepted}
               onAccept={acceptAll}

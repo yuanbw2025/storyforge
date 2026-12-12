@@ -428,6 +428,10 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-provider-model-copy.test.mjs')
   }
   if (providerModelCopy) units.push('tests/regression/R-I18N-settings-resource-captions.test.tsx')
+  if (paths.includes('src/components/layout/PropertiesPanel.tsx')) units.push('tests/regression/R-I18N-fixed-ui-copy.test.tsx')
+  if (paths.some(path => ['src/components/project/ReferenceDetailCard.tsx', 'src/components/project/reference-view.ts'].includes(path))) units.push('tests/regression/R-AUDIT6-reference-detail.test.tsx')
+  if (paths.includes('src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx')) units.push('tests/regression/R-OPEN-WORLD4-player-save-settings-ui.test.tsx')
+  if (paths.includes('src/components/outline/StorylineProgressPanel.tsx')) units.push('tests/regression/R-PHASE39-storyline-progress-ui.test.tsx')
   const worldRuleCanonical = paths.some(path => ['src/lib/types/world-rules.ts', 'src/i18n/world-rules-ui.ts', 'src/lib/ai/world-rules-context-text.ts', 'src/lib/ai/world-rules-manifest.ts', 'src/components/worldview/WorldRulesPanel.tsx', 'scripts/i18n/project-world-rule-sources.mjs', 'scripts/i18n/project-canonical-source-bindings.mjs'].includes(path))
   if (worldRuleCanonical || paths.includes('i18n/translations.json')) scripts.add('check:i18n:canonical-bindings')
   if (worldRuleCanonical) {

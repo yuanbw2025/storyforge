@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import type { ComponentType } from 'react'
 import { BookMarked, Library, Palette } from 'lucide-react'
 import type { ReferenceType } from '../../lib/types'
@@ -7,9 +8,9 @@ export const REFERENCE_TYPE_CONFIG: Record<ReferenceType, {
   icon: ComponentType<{ className?: string }>
   color: string
 }> = {
-  story: { label: '故事参考', icon: BookMarked, color: 'text-accent bg-accent/10 border-accent/30' },
-  style: { label: '风格参考', icon: Palette, color: 'text-purple-400 bg-purple-500/10 border-purple-400/30' },
-  historical: { label: '历史资料', icon: Library, color: 'text-amber-500 bg-amber-500/10 border-amber-500/30' },
+  story: { get label() { return getProjectCopy().text("/source_1a46a577f406d92cd318ede6") }, icon: BookMarked, color: 'text-accent bg-accent/10 border-accent/30' },
+  style: { get label() { return getProjectCopy().text("/source_458113a12520256326c16c89") }, icon: Palette, color: 'text-purple-400 bg-purple-500/10 border-purple-400/30' },
+  historical: { get label() { return getProjectCopy().text("/source_cd6e4d84ed8423cd49928bab") }, icon: Library, color: 'text-amber-500 bg-amber-500/10 border-amber-500/30' },
 }
 
 export const REFERENCE_GLYPH_COLORS = [

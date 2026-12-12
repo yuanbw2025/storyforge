@@ -1,6 +1,8 @@
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { changeLanguage } from '../../src/i18n'
+import { getProjectCopy } from '../../src/i18n/project-copy-browser'
 import TextOpenWorldSaveSettingsPanel, {
   type TextOpenWorldSaveSettingsPanelProps,
 } from '../../src/components/text-game/TextOpenWorldSaveSettingsPanel'
@@ -518,6 +520,23 @@ describe('Text Open World G4-12E · 存档、分支、版本与设置纯组件',
     expect(host.textContent).toContain('操作未能完成，请确认当前状态后重试。')
     expect(host.textContent).not.toContain('SQL constraint')
     expect(host.textContent).not.toContain('secret-internal-id-42')
+    const originalUrl = location.href
+    history.replaceState(null, '', '/?i18nPreview=1')
+    try {
+      const alert = host.querySelector('[role="alert"]')
+      const active = host.querySelector('nav [aria-current="page"]')
+      await act(async () => { await changeLanguage('en') })
+      expect(host.querySelector('[role="alert"]')).toBe(alert)
+      expect(alert?.textContent).toBe(getProjectCopy().text('/source_452b92c12cff7f33beecbdd0'))
+      expect(host.querySelector('nav')?.textContent).not.toMatch(/\p{Script=Han}/u)
+      expect(host.querySelector('nav [aria-current="page"]')).toBe(active)
+      await act(async () => { await changeLanguage('de') })
+      expect(alert?.textContent).toBe(getProjectCopy().text('/source_452b92c12cff7f33beecbdd0'))
+      expect(actions.onRefresh).toHaveBeenCalledOnce()
+    } finally {
+      await act(async () => { await changeLanguage('zh-CN') })
+      history.replaceState(null, '', originalUrl)
+    }
   })
 
   it('旧Session成功操作返回后不会清空新Session正在输入的存档名', async () => {

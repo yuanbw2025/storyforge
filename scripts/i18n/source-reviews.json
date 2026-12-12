@@ -21557,7 +21557,7 @@
     },
     {
       "file": "src/components/comic/ComicStudio.tsx",
-      "contentHash": "ce0e3e038f8bf293954ef3f2abc3f1b8392e46f8b9376cf6fed6147324154b00",
+      "contentHash": "95718f0f72384af3c97a6a88effbe81199e903117294faa78db17b11a2c51695",
       "literalHash": "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85",
       "count": 1,
       "category": "machine-contract",
@@ -21570,6 +21570,10 @@
         {
           "path": "tests/fixtures/i18n/jsx-binding-retained-review-v2.json",
           "sha256": "ec51d66f8e6e2386c1a1688d0ddeb7621ded9cdc1fa577f6022dd4b8026506fc"
+        },
+        {
+          "path": "tests/fixtures/i18n/fixed-ui-machine-review-20261212.json",
+          "sha256": "ed46ed4a3df964100334576cf281670b9c252343db0066e3a60a09f6b84829fa"
         }
       ]
     },
@@ -23157,7 +23161,7 @@
     },
     {
       "file": "src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx",
-      "contentHash": "f14bf3e296b556646f1af8ff3d756ca2b63c5870272ea6a97074367312598aab",
+      "contentHash": "11cd1e9a53766db55412ecba053ccd73f16100b008a9e818d7a32760d021941a",
       "literalHash": "1020b5fe614bb9b8b33437390ae77a5030eb34ad0c76c2e76e0376be8f5ac750",
       "count": 1,
       "category": "machine-contract",
@@ -23190,6 +23194,10 @@
         {
           "path": "tests/fixtures/i18n/source-token-revalidation-20261205-display-functions.json",
           "sha256": "bc30cde92eb60a55b504a54001aab2d93e01fc30e09156c01fc1b09c91bb1e43"
+        },
+        {
+          "path": "tests/fixtures/i18n/fixed-ui-machine-review-20261212.json",
+          "sha256": "ed46ed4a3df964100334576cf281670b9c252343db0066e3a60a09f6b84829fa"
         }
       ]
     },

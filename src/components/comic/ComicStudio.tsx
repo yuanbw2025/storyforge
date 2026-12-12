@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { comicConfigNoticeV1 } from '../../i18n/comic-ui'
 import { comicOptionTextV1, type ComicUiNoticeV1 } from '../../i18n/comic-ui'
@@ -482,7 +483,7 @@ await flushPendingEditsV1();if(await dialog.confirm({title:comicDialogNoticeV1('
             },
             action: comicUiTextV1(getLang(), 'msg_0ebbc872ab', { p0: String(index + 1) }),
             visualPrompt: "",
-            negativePrompt: "text, letters, speech bubbles, watermark",
+            negativePrompt: getProjectCopy().text('/source_6c943fd4f176425deffb727e'),
             continuityRefs: [],
             lettering: [],
             sourceUnitIds: [unit.id!],

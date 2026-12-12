@@ -182,51 +182,52 @@ function ForeshadowProps() {
 
 /** 通用提示 */
 function GenericProps({ module }: { module: SidebarModule }) {
+  const sfProjectCopy = useSfProjectCopy()
   const tips: Record<string, { icon: React.ComponentType<{ className?: string }>; title: string; tips: string[] }> = {
     worldview: {
       icon: Globe,
-      title: '世界观',
-      tips: ['世界观是AI写作的核心上下文', '建议先填写基础设定再开始写作', '功法体系会影响战斗场景的生成质量'],
+      title: sfProjectCopy.text("/source_6c4144d9addce6c7447b9682"),
+      tips: [sfProjectCopy.text("/source_0a30a892901e832dcb8fb839"), sfProjectCopy.text("/source_5204d44be6c084f890fdc46f"), sfProjectCopy.text("/source_338e7e562dadd5f44a3eeac0")],
     },
     'story-design': {
       icon: FileText,
-      title: '故事核心',
-      tips: ['故事核心定义主线冲突与主题', '清晰的主角动机有助于AI保持人物一致性'],
+      title: sfProjectCopy.text("/source_d6a46897afa83acc4a2219e3"),
+      tips: [sfProjectCopy.text("/source_9222ff7483ba81376a3f9936"), sfProjectCopy.text("/source_2684bfef4e496b4fcf051a23")],
     },
     'power-system': {
       icon: Info,
-      title: '力量体系',
-      tips: ['力量体系的层次越清晰，战斗场景越合理', '建议列出主角所在等级与突破条件'],
+      title: sfProjectCopy.text("/source_c10c4cc8fb71a911005248a6"),
+      tips: [sfProjectCopy.text("/source_c1a5606b74771ca4893507a2"), sfProjectCopy.text("/source_5dd2f47a06773096cbe8f005")],
     },
     history: {
       icon: Info,
-      title: '历史年表',
-      tips: ['历史事件会为伏笔提供时间参考', '标注影响当前剧情的关键节点'],
+      title: sfProjectCopy.text("/source_12e715d180da5efbe0e5c75f"),
+      tips: [sfProjectCopy.text("/source_ae68cfd23ef8d7cb9ea34756"), sfProjectCopy.text("/source_9401060cf62b00bd543f4c44")],
     },
     rules: {
       icon: Info,
-      title: '创作规则',
-      tips: ['创作规则会作为system prompt附加到所有AI请求', '规则越简洁越有效'],
+      title: sfProjectCopy.text("/source_ca73a9cbe1c02d2943218f87"),
+      tips: [sfProjectCopy.text("/source_9c199f9c7970a6ac37fae8eb"), sfProjectCopy.text("/source_85292d4ff5e29a18a3898622")],
     },
     backup: {
       icon: Info,
-      title: '版本历史',
-      tips: ['每5分钟自动备份一次', '可手动创建快照保存重要版本'],
+      title: sfProjectCopy.text("/source_bb58d709f19dedbfee7df2da"),
+      tips: [sfProjectCopy.text("/source_25c8fd04006a748586c201ef"), sfProjectCopy.text("/source_e090cdaf2d5efd539482e1fa")],
     },
     export: {
       icon: Info,
-      title: '导出',
-      tips: ['支持 Markdown、TXT、JSON 三种格式', 'JSON格式可完整还原项目数据'],
+      title: sfProjectCopy.text("/source_d685e5b5b7b8be81e4d7e29d"),
+      tips: [sfProjectCopy.text("/source_c031c1a981fb65feaed5347a"), sfProjectCopy.text("/source_3506911d60c7a10e59ad4b53")],
     },
     settings: {
       icon: Info,
-      title: '设置',
-      tips: ['推荐使用 DeepSeek 以降低成本', 'API Key 默认仅保存本次会话；勾选记住本机才写入 localStorage，AI 请求会发送到所选模型服务'],
+      title: sfProjectCopy.text("/source_b2eff15c5c4bb3cfe731be39"),
+      tips: [sfProjectCopy.text("/source_4469fa3369959aeb8b53fd00"), sfProjectCopy.text("/source_ec2bd704191e4044f3da4d12")],
     },
     info: {
       icon: FileText,
-      title: '基本信息',
-      tips: ['项目信息会附加在AI上下文中', '目标字数用于追踪写作进度'],
+      title: sfProjectCopy.text("/source_0b8d5fe02654193d867ff6cf"),
+      tips: [sfProjectCopy.text("/source_6e0d70047fcaeaa8657c1e0f"), sfProjectCopy.text("/source_c90c4baf49713f65f7b04403")],
     },
   }
 

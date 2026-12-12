@@ -4,6 +4,8 @@ import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-reac
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useState } from 'react'
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { useProjectMessageState, preserveProjectUiMessage } from '../../i18n/project-message-state'
 import {
   BookMarked,
   ChevronDown,
@@ -52,18 +54,18 @@ export default function ReferenceDetailCard({ reference, referenceIndex, onUpdat
 
   const availableTabs = useMemo(() => {
     const tabs: { key: DetailTab; label: string; icon: React.ComponentType<{ className?: string }>; count?: number }[] = [
-      { key: 'deep-analysis', label: '作品分析', icon: Microscope },
+      { key: 'deep-analysis', label: sfProjectCopy.text("/source_8cf96513736c1f70c9190777"), icon: Microscope },
     ]
     if (data) {
-      if (worldviewEntries.length > 0) tabs.push({ key: 'worldview', label: '世界观', icon: Globe, count: worldviewEntries.length })
-      if (characters.length > 0) tabs.push({ key: 'characters', label: '角色', icon: Users2, count: characters.length })
-      if (outline.length > 0) tabs.push({ key: 'outline', label: '大纲', icon: ListTree, count: outline.length })
+      if (worldviewEntries.length > 0) tabs.push({ key: 'worldview', label: sfProjectCopy.text("/source_6c4144d9addce6c7447b9682"), icon: Globe, count: worldviewEntries.length })
+      if (characters.length > 0) tabs.push({ key: 'characters', label: sfProjectCopy.text("/source_acae74bd42b4e88a0af84292"), icon: Users2, count: characters.length })
+      if (outline.length > 0) tabs.push({ key: 'outline', label: sfProjectCopy.text("/source_dbd2d7ec9164bc7885374631"), icon: ListTree, count: outline.length })
     }
-    tabs.push({ key: 'info', label: '基本信息', icon: BookMarked })
+    tabs.push({ key: 'info', label: sfProjectCopy.text("/source_0b8d5fe02654193d867ff6cf"), icon: BookMarked })
     return tabs
-  }, [characters.length, data, outline.length, worldviewEntries.length])
+  }, [characters.length, data, outline.length, worldviewEntries.length, sfProjectCopy])
   const [activeTab, setActiveTab] = useState<DetailTab>(availableTabs[0]?.key || 'info')
-  const [navigationError, setNavigationError] = useState('')
+  const [navigationError, setNavigationError] = useProjectMessageState('')
 
   useEffect(() => {
     const validTabs = availableTabs.map(tab => tab.key)
@@ -101,7 +103,7 @@ export default function ReferenceDetailCard({ reference, referenceIndex, onUpdat
             return (
               <button
                 key={tab.key}
-              onClick={() => { void flushPendingEditsV1().then(() => { setActiveTab(tab.key); setNavigationError('') }).catch(error => setNavigationError(error instanceof Error ? error.message : '参考输入尚未保存。')) }}
+              onClick={() => { void flushPendingEditsV1().then(() => { setActiveTab(tab.key); setNavigationError('') }).catch(error => setNavigationError(preserveProjectUiMessage(error, error instanceof Error ? error.message : new ProjectCopyText("/source_e1ae6a6812a417b1cc5d9341", '参考输入尚未保存。')))) }}
                 aria-pressed={activeTab === tab.key}
                 className={`flex items-center gap-1.5 px-3 py-2 text-xs rounded-t transition-colors border-b-2 ${
                   activeTab === tab.key
@@ -170,8 +172,8 @@ function ReferenceInfoRow({ label, children }: { label: string; children: React.
 function ReferenceWorldviewTab({ entries }: { entries: [string, string][] }) {
  const sfDisplayCopy=useSfDisplayCopy()
 const WORLDVIEW_LABELS: Record<string, string> = {
-  worldOrigin: '世界来源',
-  powerHierarchy: '力量体系',
+  worldOrigin: sfDisplayCopy.text("/source_7c2de9530df8b5e698ad9d6c"),
+  powerHierarchy: sfDisplayCopy.text("/source_c10c4cc8fb71a911005248a6"),
   worldStructure: sfDisplayCopy.text("/source_7a7207bc4944699e5efe2e56"),
   worldDimensions: sfDisplayCopy.text("/source_d3d2d4db39bd7d642785bb13"),
   continentLayout: sfDisplayCopy.text("/source_dd26bb511e65e5885cea53c1"),
@@ -181,11 +183,11 @@ const WORLDVIEW_LABELS: Record<string, string> = {
   geographyOverview: sfDisplayCopy.text("/source_74d2d8023c1272e931783032"),
   historyOverview: sfDisplayCopy.text("/source_d3e10e5889a7dcdbd7a0be21"),
   races: sfDisplayCopy.text("/source_d6412a8b23b2db1c0a952923"),
-  factionLayout: '势力分布',
-  politicsOverview: '政治制度',
+  factionLayout: sfDisplayCopy.text("/source_1cd6a45fc0c01d2321a15204"),
+  politicsOverview: sfDisplayCopy.text("/source_5852bb6f9891f29c5d2332c1"),
   economyOverview: sfDisplayCopy.text("/source_b5661e44d5b369e3323434fd"),
-  cultureOverview: '文化制度',
-  internalConflicts: '矛盾冲突',
+  cultureOverview: sfDisplayCopy.text("/source_6e30afe724c97a57ddad1761"),
+  internalConflicts: sfDisplayCopy.text("/source_c19e3aea4b27311303cec650"),
   itemDesign: sfDisplayCopy.text("/source_3209824be3c819f341fc6fa5"),
 }
 
@@ -202,16 +204,17 @@ const WORLDVIEW_LABELS: Record<string, string> = {
 }
 
 function ReferenceCharactersTab({ characters }: { characters: Array<Record<string, unknown>> }) {
+  const sfProjectCopy = useSfProjectCopy()
   const [expanded, setExpanded] = useState<number | null>(null)
   return (
     <div className="space-y-0.5">
       {characters.map((character, index) => {
-        const name = String(character.name || '未命名')
+        const name = String(character.name || sfProjectCopy.text("/source_86bd1698c33380e330e27064"))
         const role = String(character.role || '')
         const description = character.shortDescription ? String(character.shortDescription) : ''
         const details = [
-          ['外貌', character.appearance], ['性格', character.personality], ['背景', character.background],
-          ['动机', character.motivation], ['能力', character.abilities], ['关系', character.relationships], ['弧光', character.arc],
+          [sfProjectCopy.text("/source_b5dc5087577b341126c8c9c8"), character.appearance], [sfProjectCopy.text("/source_60aa84bb4ccb405283e099ce"), character.personality], [sfProjectCopy.text("/source_86e680b4050db8a4c104b5cd"), character.background],
+          [sfProjectCopy.text("/source_72cc836becb7f86d33f99f7d"), character.motivation], [sfProjectCopy.text("/source_e17b900728b82b05f55d3b41"), character.abilities], [sfProjectCopy.text("/source_e29c6b2a2801e659afab62a6"), character.relationships], [sfProjectCopy.text("/source_dfb26d8e6a117528c2207411"), character.arc],
         ].filter(([, value]) => value && String(value).trim()) as [string, unknown][]
         const isExpanded = expanded === index
         return (
@@ -248,7 +251,8 @@ function ReferenceOutlineTab({ outline }: { outline: Array<Record<string, unknow
 }
 
 function ReferenceOutlineNode({ node, depth }: { node: Record<string, unknown>; depth: number }) {
-  const title = String(node.title || '未命名')
+  const sfProjectCopy = useSfProjectCopy()
+  const title = String(node.title || sfProjectCopy.text("/source_86bd1698c33380e330e27064"))
   const summary = node.summary ? String(node.summary) : ''
   const children = Array.isArray(node.children) ? node.children : []
   const [collapsed, setCollapsed] = useState(depth > 1)

@@ -2134,3 +2134,13 @@ test('canonical model metadata and its readers select the fixed-copy and configu
   assert.ok(plan(['i18n/translations.json'], present).scripts.includes('check:i18n:provider-model-copy'))
   assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-settings-resource-captions.test.tsx'))
 })
+
+test('fixed UI readers select their existing affected display and request checks', () => {
+  for (const [file, unit] of [
+    ['src/components/layout/PropertiesPanel.tsx', 'tests/regression/R-I18N-fixed-ui-copy.test.tsx'],
+    ['src/components/project/ReferenceDetailCard.tsx', 'tests/regression/R-AUDIT6-reference-detail.test.tsx'],
+    ['src/components/project/reference-view.ts', 'tests/regression/R-AUDIT6-reference-detail.test.tsx'],
+    ['src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx', 'tests/regression/R-OPEN-WORLD4-player-save-settings-ui.test.tsx'],
+    ['src/components/outline/StorylineProgressPanel.tsx', 'tests/regression/R-PHASE39-storyline-progress-ui.test.tsx'],
+  ]) assert.ok(plan([file], present).units.includes(unit), file)
+})

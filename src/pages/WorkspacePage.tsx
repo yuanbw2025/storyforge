@@ -1,3 +1,6 @@
+import { getLang } from '../i18n'
+import { ProjectCopyText } from '../i18n/project-copy-value'
+import { preserveProjectUiMessage, renderProjectUiMessage } from '../i18n/project-message-state'
 import { useProjectCopy as useSfDisplayCopy } from "../i18n/project-copy-react"
 import {getProjectCopy as getSfHelperCopy} from "../i18n/project-copy-browser"
 import { useProjectCopy as useSfProjectCopy3 } from "../i18n/project-copy-react"
@@ -151,7 +154,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
   const activeWorldGroupId = useWorldGroupStore(state => state.activeGroupId)
   const worldGroups = useWorldGroupStore(state => state.groups)
 
-  const afterPendingEdits = useCallback((action: () => void | Promise<void>, failureMessage: string) => {
+  const afterPendingEdits = useCallback((action: () => void | Promise<void>, failureMessage: ProjectCopyText) => {
     const transition = navigationTail.current
       .catch(() => undefined)
       .then(async () => {
@@ -161,7 +164,14 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
     navigationTail.current = transition
     void transition.catch(error => {
       const detail = error instanceof Error ? error.message : String(error)
-      toast.error(`${failureMessage}：${detail}`)
+      toast.error({
+        diagnostic: `${failureMessage}：${detail}`,
+        render: () => {
+          const lang = getLang()
+          return failureMessage.formatNative(lang) + (lang === 'zh-CN' ? '：' : ': ')
+            + renderProjectUiMessage(preserveProjectUiMessage(error, detail))()
+        },
+      })
     })
   }, [toast])
 
@@ -172,7 +182,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
       setActiveModule(module)
       if (module !== 'editor') setEditorNodeId(null)
       navigate(`/workspace/${projectId}?module=${module}`)
-    }, '当前编辑未能保存，已阻止切换页面')
+    }, new ProjectCopyText("/source_3389f17b79d2ddb6eda6bc15", '当前编辑未能保存，已阻止切换页面'))
   }, [afterPendingEdits, navigate, projectId])
 
   // 从 Zustand Store 中动态获取当前项目，实现全局响应式更新
@@ -191,13 +201,13 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
     setActiveModule(module)
     setShowCopilot(false)
     navigate(`/workspace/${projectId}?section=${section}&module=${module}`)
-  }, '当前编辑未能保存，已阻止切换页面')
+  }, new ProjectCopyText("/source_3389f17b79d2ddb6eda6bc15", '当前编辑未能保存，已阻止切换页面'))
   const changeLongMode = (mode: LongformMode) => afterPendingEdits(() => {
     const module = mode === 'nodes' ? 'visual-workflows' : 'info'
     setActiveModule(module)
     setShowCopilot(false)
     navigate(`/workspace/${projectId}?module=${module}&mode=${mode}`)
-  }, '当前编辑未能保存，已阻止切换模式')
+  }, new ProjectCopyText("/source_65176f041d7407252ff68a11", '当前编辑未能保存，已阻止切换模式'))
 
   // 侧栏隐藏模块（多世界关闭时隐藏世界总览）。必须在所有提前 return 之前调用，
   // 否则 hook 数量在不同渲染间不一致，会报 "Rendered more hooks than..."
@@ -335,7 +345,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
       setEditorNodeId(nodeId)
       setActiveModule(module)
       navigate(target)
-    }, '当前编辑未能保存，已阻止打开章节')
+    }, new ProjectCopyText("/source_aa6df2671de988e23698730e", '当前编辑未能保存，已阻止打开章节'))
   }
   const handleOpenChapter = (nodeId: number) => handleOpenChapterModule('chapters-list', nodeId)
   const handleOpenDetailedOutline = (nodeId: number) => handleOpenChapterModule('detailed-outline', nodeId)
@@ -467,7 +477,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
             next.set('module', 'worldview-origin'); next.set('originField', field)
             navigate(`/workspace/${projectId}?${next}`, { replace: true })
             activate()
-          }, '当前编辑未能保存，已阻止切换设定')}
+          }, new ProjectCopyText("/source_b996c2e1e5569e425438c261", '当前编辑未能保存，已阻止切换设定'))}
           initialPowerTarget={impactHandoffTarget && (impactHandoffTarget.table === 'powerSystems' || impactHandoffTarget.table === 'cultivationSystems')
             ? { table: impactHandoffTarget.table, recordId: impactHandoffTarget.moduleRecordId } : null}
         />
@@ -480,7 +490,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
       case 'locations': {
         const requestedTab = query.get('placeTab')
         const tab: PlacesTab = activeModule !== 'locations' ? activeModule : ['geography', 'world-map', 'city', 'links'].includes(requestedTab ?? '') ? requestedTab as PlacesTab : 'locations'
-        return <PlacesWorkspace project={project} tab={tab} onTab={next => afterPendingEdits(() => navigate(`/workspace/${project.id}?module=locations&placeTab=${next}`), '地点编辑保存失败')} />
+        return <PlacesWorkspace project={project} tab={tab} onTab={next => afterPendingEdits(() => navigate(`/workspace/${project.id}?module=locations&placeTab=${next}`), new ProjectCopyText("/source_e5b4dff9ee45a8f972ca12c0", '地点编辑保存失败'))} />
       }
       case 'history':
         return <HistoryPanel project={project} resizableInputs={resizableInputs} confirmedLocalSaves={isLongform && activeWork.id === project.activeWorkId && activeWork.projectId === project.id} />
@@ -671,7 +681,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
     && activeWork.id === project?.activeWorkId && activeWork.projectId === project.id
     && longMode === 'steps'
     && ['world-rules', 'worldview-origin', 'worldview-natural', 'worldview-humanity', 'history'].includes(activeModule)
-  const layoutProps = isLongform ? { title: activeWork.title, section: longSection, mode: longMode, module: activeModule, hiddenModules, onSection: changeLongSection, onMode: changeLongMode, onModule: selectModule, onNavigate: (path: string) => afterPendingEdits(() => navigate(path), '编辑保存失败'), onHome: () => afterPendingEdits(() => navigate('/'), '编辑保存失败') } : {}
+  const layoutProps = isLongform ? { title: activeWork.title, section: longSection, mode: longMode, module: activeModule, hiddenModules, onSection: changeLongSection, onMode: changeLongMode, onModule: selectModule, onNavigate: (path: string) => afterPendingEdits(() => navigate(path), new ProjectCopyText("/source_9553cb3d7d3f9debc672944a", '编辑保存失败')), onHome: () => afterPendingEdits(() => navigate('/'), new ProjectCopyText("/source_9553cb3d7d3f9debc672944a", '编辑保存失败')) } : {}
   return (
     <Layout {...layoutProps as React.ComponentProps<typeof LongformLayout>}>
     <div data-workspace-ready={embeddedProjectId ? 'world' : 'longform'} className={isLongform || embeddedProjectId ? 'h-full flex min-w-0' : 'h-screen bg-bg-base flex overflow-hidden'}>
@@ -761,7 +771,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
             <AuthorRecordSaveScopeV1.Provider value={isLongform && project.activeWorldId != null && project.activeWorkId != null ? { projectId: project.id!, worldId: project.activeWorldId, workId: project.activeWorkId } : null}>
             <WorldSettingsLayoutProvider value={compactWorldSettings ? { tools: copilotButton } : null}>
             <ExtensionSurface projectId={project.id!} owner={activeModule === 'history' || project.workspacePurpose === 'world-engine' && activeModule !== 'story-timeline' ? 'world' : 'work'} workId={activeWork?.id} target={activeModule}>
-            {isLongform && ['derive', 'community'].includes(longSection) ? <LongformWorlds project={project} community={longSection === 'community'} onOpen={id => navigate(`/workspace/${id}`)} /> : isLongform && longMode === 'agent' ? <ChatCopilotPanel initialDiscussionMode={query.get('discussion') === 'free' ? 'free' : 'plan'} embedded project={project} worldGroupId={copilotWorldGroupId} worldName={copilotWorldName} onClose={() => changeLongMode('steps')} onOpenModule={(module, chapter) => afterPendingEdits(() => navigate(`/workspace/${project.id}?module=${module}${chapter ? `&chapter=${chapter}` : ''}`), '编辑保存失败')} /> : renderMainPanel()}
+            {isLongform && ['derive', 'community'].includes(longSection) ? <LongformWorlds project={project} community={longSection === 'community'} onOpen={id => navigate(`/workspace/${id}`)} /> : isLongform && longMode === 'agent' ? <ChatCopilotPanel initialDiscussionMode={query.get('discussion') === 'free' ? 'free' : 'plan'} embedded project={project} worldGroupId={copilotWorldGroupId} worldName={copilotWorldName} onClose={() => changeLongMode('steps')} onOpenModule={(module, chapter) => afterPendingEdits(() => navigate(`/workspace/${project.id}?module=${module}${chapter ? `&chapter=${chapter}` : ''}`), new ProjectCopyText("/source_9553cb3d7d3f9debc672944a", '编辑保存失败'))} /> : renderMainPanel()}
             </ExtensionSurface>
             </WorldSettingsLayoutProvider>
             </AuthorRecordSaveScopeV1.Provider>
@@ -786,7 +796,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
             worldGroupId={copilotWorldGroupId}
             worldName={copilotWorldName}
             onClose={() => setShowCopilot(false)}
-            onOpenModule={(module, chapter) => afterPendingEdits(() => navigate(`/workspace/${project.id}?module=${module}${chapter ? `&chapter=${chapter}` : ''}`), '编辑保存失败')}
+            onOpenModule={(module, chapter) => afterPendingEdits(() => navigate(`/workspace/${project.id}?module=${module}${chapter ? `&chapter=${chapter}` : ''}`), new ProjectCopyText("/source_9553cb3d7d3f9debc672944a", '编辑保存失败'))}
           />
         </Suspense>
       )}

@@ -128,7 +128,7 @@ export default function TextOpenWorldSaveSettingsPanel(
   const [branchTitle, setBranchTitle] = useState('')
   const [confirmation, setConfirmation] = useState<ConfirmationRequest | null>(null)
   const [operationPending, setOperationPending] = useState(false)
-  const [localError, setLocalError] = useState('')
+  const [localError, setLocalError] = useSfProjectMessageState('')
   const operationRevisionRef = useRef(0)
   const panelRef = useRef<HTMLElement | null>(null)
   const confirmationRef = useRef<HTMLElement | null>(null)
@@ -147,7 +147,7 @@ export default function TextOpenWorldSaveSettingsPanel(
     confirmationReturnFocusRef.current = null
     setOperationPending(false)
     setLocalError('')
-  }, [props.formalSaveAvailable, props.sessionKey])
+  }, [props.formalSaveAvailable, props.sessionKey, setLocalError])
 
   useEffect(() => {
     if (!confirmationOpen || typeof document === 'undefined') return
@@ -196,7 +196,7 @@ export default function TextOpenWorldSaveSettingsPanel(
     }
     catch {
       if (operationRevisionRef.current === revision) {
-        setLocalError('操作未能完成，请确认当前状态后重试。')
+        setLocalError(new SfProjectCopyText("/source_452b92c12cff7f33beecbdd0", '操作未能完成，请确认当前状态后重试。'))
       }
     }
     finally {
@@ -250,10 +250,10 @@ export default function TextOpenWorldSaveSettingsPanel(
   }
 
   const tabs: ReadonlyArray<{ key: SaveSettingsTab; label: string; count?: number; disabled?: boolean }> = [
-    { key: 'saves', label: '存档', count: props.formalSaveAvailable ? currentBranch?.checkpoints.length ?? 0 : undefined, disabled: !props.formalSaveAvailable },
-    { key: 'branches', label: '分支', count: props.formalSaveAvailable ? props.saves.totalBranches : undefined, disabled: !props.formalSaveAvailable },
-    { key: 'versions', label: '版本' },
-    { key: 'settings', label: '设置' },
+    { key: 'saves', label: sfProjectCopy.text("/source_c73a6774d91ca0f610a2d634"), count: props.formalSaveAvailable ? currentBranch?.checkpoints.length ?? 0 : undefined, disabled: !props.formalSaveAvailable },
+    { key: 'branches', label: sfProjectCopy.text("/source_a251448a845f061b697a95ef"), count: props.formalSaveAvailable ? props.saves.totalBranches : undefined, disabled: !props.formalSaveAvailable },
+    { key: 'versions', label: sfProjectCopy.text("/source_5ca4f3850ccc331aaf8a257d") },
+    { key: 'settings', label: sfProjectCopy.text("/source_b2eff15c5c4bb3cfe731be39") },
   ]
 
   return <section
