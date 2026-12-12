@@ -18,7 +18,7 @@ const unavailable = () => ({ state: 'application_unavailable', message: 'The aut
 /** @typedef {import('./workshop-tools.mjs').WorkshopTool} WorkshopTool */
 /** @typedef {{sequence: number, tools: WorkshopTool[]}} CatalogDraft */
 /** @typedef {{workshopRevision: number} | {state: 'not_available'}} WorkshopUpdate */
-/** @typedef {{owner: WindowOwner, scope: McpGrantScope, product?: string, browserToken: string, accessToken: string,
+/** @typedef {{owner: WindowOwner, scope: McpGrantScope, product?: string, narrativePreview?: true, browserToken: string, accessToken: string,
  * expiresAt: number, lastSeen: number, calls: Map<string, Call>, poll: ((request: Delivery | null) => void) | null,
  * workshopTools: WorkshopTool[], workshopRevision: number, catalogSequence: number, catalogDraft?: CatalogDraft,
  * workshopWatchers: Set<(value: WorkshopUpdate) => void>}} Session */
@@ -89,8 +89,8 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
     assertBrowserScope(token, owner, scope) {
       if (browser(token, owner).scope !== scope) throw new McpHostError(403, 'The current StoryForge authorization does not include this operation.')
     },
-    /** @param {WindowOwner} owner @param {unknown} scope @param {unknown} [product] */
-    open(owner, scope, product) {
+    /** @param {WindowOwner} owner @param {unknown} scope @param {unknown} [product] @param {unknown} [narrativePreview] */
+    open(owner, scope, product, narrativePreview) {
       prune()
       if (invocationsPaused) throw new McpHostError(503, 'StoryForge is preparing to restart.')
       const selected = MCP_GRANT_SCOPES.find(candidate => candidate === scope)
@@ -99,12 +99,17 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
       if (workspaceScope ? !isMcpProjectProduct(product) : product !== undefined) {
         throw new McpHostError(400, 'Invalid authorization product scope.')
       }
+      if (narrativePreview !== undefined && (typeof narrativePreview !== 'boolean'
+        || narrativePreview && (product !== 'world-engine' || selected !== 'workspace-author' && selected !== 'workspace-read'))) {
+        throw new McpHostError(400, 'Invalid narrative preview authorization.')
+      }
       if (sessions.size >= MAX_SESSIONS) throw new McpHostError(429, 'Too many active StoryForge connections.')
       /** @type {Session} */
       const session = {
         owner,
         scope: selected,
         product: typeof product === 'string' ? product : undefined,
+        ...(narrativePreview === true && { narrativePreview: /** @type {const} */ (true) }),
         browserToken: newToken(),
         accessToken: newToken(),
         expiresAt: now() + MCP_GRANT_DURATION_MS,
@@ -208,8 +213,8 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
     },
     /** @param {string} token */
     discover(token) {
-      const { scope, product, workshopRevision, workshopTools } = client(token)
-      return workshopRevision > 0 ? { scope, product, workshopRevision, workshopTools } : { scope, product }
+      const { scope, product, narrativePreview, workshopRevision, workshopTools } = client(token)
+      return { scope, product, ...(narrativePreview && { narrativePreview }), ...(workshopRevision > 0 && { workshopRevision, workshopTools }) }
     },
     /** @param {string} token @param {unknown} afterRevision @param {AbortSignal} [signal] */
     watchWorkshop(token, afterRevision, signal) {

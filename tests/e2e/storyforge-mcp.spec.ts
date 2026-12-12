@@ -29,12 +29,13 @@ interface McpActionEvent {
   state: string
   grant?: string
   projectType?: string
+  narrativePreview?: true
   operation?: number
   originTool?: string
 }
 
 const mcpActionCoverage = process.env.STORYFORGE_MCP_CAPTURE_COVERAGE === '1'
-const actionGrants = new WeakMap<Client, Pick<McpActionEvent, 'grant' | 'projectType'>>()
+const actionGrants = new WeakMap<Client, Pick<McpActionEvent, 'grant' | 'projectType' | 'narrativePreview'>>()
 const actionEvidence = new WeakMap<TestInfo, {
   events: McpActionEvent[]
   operations: Map<string, { ordinal: number; tool: string }>
@@ -123,10 +124,11 @@ async function connect(page: Page, authorization: string, options?: ClientOption
 async function connectLocalStdio(client: Client, config: Awaited<ReturnType<typeof copyMcpConfiguration>>) {
   if (mcpActionCoverage) {
     const request = createStoryForgeLocalClient(config.env.STORYFORGE_MCP_ENDPOINT, config.env.STORYFORGE_MCP_TOKEN)
-    const { scope, product } = await request('scope', {})
+    const { scope, product, narrativePreview } = await request('scope', {})
     const grant = MCP_GRANT_SCOPES.find(value => value === scope)
     if (grant) actionGrants.set(client, {
       grant, ...(typeof product === 'string' && isMcpProjectProduct(product) ? { projectType: product } : {}),
+      ...(narrativePreview === true && { narrativePreview: true }),
     })
   }
   await client.connect(new StdioClientTransport({ ...config, stderr: 'pipe' }))
@@ -227,7 +229,7 @@ async function simulateMcpReplyLoss(page: Page, operationId: string, state: 'run
   await changeMcpReceiptFixture(page, operationId, { state, result: undefined, message: undefined })
 }
 
-async function interruptNativeRunEvent(page: Page, type: 'model.requested' | 'candidate.persisted' | 'run.failed' | 'adoption.committed', stepId?: string) {
+async function interruptNativeRunEvent(page: Page, type: 'model.requested' | 'candidate.persisted' | 'run.failed' | 'adoption.committed' | 'verification.accepted', stepId?: string) {
   await page.evaluate(async ({ type, stepId }) => {
     const path = '/storyforge/src/lib/db/schema.ts'
     const { db } = await import(path) as typeof import('../../src/lib/db/schema')
@@ -974,6 +976,196 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
   })
 }
 
+
+test('MCP resumes and seals the native independent World narrative compilation in its development preview', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const file = '/storyforge/tests/helpers/narrative-release-fixture.ts'
+    const schema = '/storyforge/src/lib/db/schema.ts'
+    const capture = '/storyforge/src/lib/world-engine/narrative-domain-capture.ts'
+    const authoring = '/storyforge/src/lib/world-engine/narrative-domain-authoring.ts'
+    const workspace = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const taskModule = '/storyforge/src/lib/world-engine/narrative-compilation-task.ts'
+    const [{ seedNarrativeRelationReleaseV4 }, { db }, { captureNarrativeDomainV1, hashNarrativeDomainSourceV1 },
+      { confirmNarrativeDomainAnnotationsV1 }, { createWorkspace }, { createNarrativeCompilationTaskV1 }] = await Promise.all([
+      import(file) as Promise<typeof import('../helpers/narrative-release-fixture')>,
+      import(schema) as Promise<typeof import('../../src/lib/db/schema')>,
+      import(capture) as Promise<typeof import('../../src/lib/world-engine/narrative-domain-capture')>,
+      import(authoring) as Promise<typeof import('../../src/lib/world-engine/narrative-domain-authoring')>,
+      import(workspace) as Promise<typeof import('../../src/lib/workspace/create-workspace')>,
+      import(taskModule) as Promise<typeof import('../../src/lib/world-engine/narrative-compilation-task')>,
+    ])
+    const original = await seedNarrativeRelationReleaseV4({ explicitEntityEvidence: true })
+    const owner = { kind: 'world' as const, worldCode: original.world.code, sourceWorkCode: null }
+    await db.characters.update(original.actorId, { shortDescription: '穿灰外衣，仍持铜铃' })
+    const captured = await captureNarrativeDomainV1({ scope: original.scope, owner })
+    const actor = captured.rows.get('characters')!.find(row => row.id === original.actorId)!
+    await confirmNarrativeDomainAnnotationsV1({ scope: original.scope, owner, table: 'characters', recordId: original.actorId,
+      expectedSourceHash: await hashNarrativeDomainSourceV1(captured, 'characters', actor),
+      annotations: { narrativeVisibilityV1: actor.narrativeVisibilityV1, narrativeEvidenceV1: actor.narrativeEvidenceV1 } })
+    const foreign = await createWorkspace({ name: '另一个编译世界', description: '', genres: [], targetWordCount: 1000,
+      status: 'drafting' }, { purpose: 'world-engine', kind: 'novel', novelProfile: 'long' })
+    const foreignTask = await createNarrativeCompilationTaskV1({ scope: foreign.scope, selectedTables: ['characters'] })
+    return { scope: original.scope, worldName: original.world.name, workCode: original.work.code,
+      base: { revisionId: original.revision.id!, revisionHash: original.revision.contentHash },
+      foreignRunId: foreignTask.snapshot.run.id, previousRevisionCount: await db.worldRevisions.count(),
+      previousReleases: await db.worldReleases.toArray() }
+  })
+  const settings = './home/settings?project=' + fixture.scope.projectId
+  const previewSettings = settings + '&narrative-preview=1'
+  const prefix = 'world_narrative_compile_'
+  const names = async (client: Client) => {
+    const all: string[] = []
+    let cursor: string | undefined
+    do {
+      const result = await client.listTools({ cursor })
+      all.push(...result.tools.map(tool => tool.name).filter(name => name.startsWith('storyforge_' + prefix)))
+      cursor = result.nextCursor
+    } while (cursor)
+    return all.sort()
+  }
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  try {
+    expect(await names(client)).toEqual([])
+    expect((await invoke(client, prefix + 'preview')).state).toBe('not_available')
+  } finally { await client.close() }
+  await page.goto(previewSettings)
+  client = await connect(page, '授权读取当前工作区')
+  try {
+    expect(await names(client)).toEqual(['get', 'list', 'preview', 'read'].map(suffix => 'storyforge_' + prefix + suffix))
+    expect(await invoke(client, prefix + 'preview', { sections: ['characters'] })).toMatchObject({ state: 'available', result: { modelCalls: 0 } })
+    expect(await invoke(client, prefix + 'list')).toMatchObject({ state: 'available', result: { tasks: [] } })
+    expect((await invoke(client, prefix + 'start', { requestKey: 'reader-cannot-compile', expectedInputHash: 'a'.repeat(64) })).state).toBe('not_available')
+  } finally { await client.close() }
+  await page.goto(previewSettings)
+  client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const settle = async (pending: ToolResponse, state: string) => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await approve()
+    let result = pending
+    await expect.poll(async () => {
+      result = await invoke(client, 'operation_get', { operationId: pending.operationId })
+      return !['awaiting_author', 'running'].includes(result.state)
+    }).toBe(true)
+    expect(result.state, JSON.stringify(result)).toBe(state)
+    return result
+  }
+  const get = async (runId: number) => {
+    const response = await invoke(client, prefix + 'get', { runId })
+    expect(response.state, JSON.stringify(response)).toBe('available')
+    return response.result as { runId: number; inputHash: string; lastSequence: number; receiptHash: string;
+      state: string; parts: { kind: 'receipt' | 'manifest' | 'update'; hash: string }[] }
+  }
+  const counts = () => page.evaluate(async () => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return { revisions: await db.worldRevisions.count(), releases: await db.worldReleases.toArray() }
+  })
+  const renameWorld = (name: string) => page.evaluate(async ({ id, name }) => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    await db.worlds.update(id, { name })
+  }, { id: fixture.scope.worldId, name })
+
+  try {
+    expect(await names(client)).toEqual(['control', 'get', 'list', 'preview', 'read', 'seal', 'start'].map(suffix => 'storyforge_' + prefix + suffix))
+    expect((await invoke(client, prefix + 'get', { runId: fixture.foreignRunId })).state).toBe('not_available')
+    expect((await invoke(client, prefix + 'list')).result).toMatchObject({ tasks: [] })
+    const selection = { sections: ['characters'], base: fixture.base, includeWorkSources: false }
+    const preview = await invoke(client, prefix + 'preview', selection)
+    expect(preview.state, JSON.stringify(preview)).toBe('available')
+    expect(preview.result).toMatchObject({ inputHash: expect.any(String), base: fixture.base, modelCalls: 0,
+      selectedTables: expect.arrayContaining(['characters', 'characterRelations']), includeWorkSources: false, sourceWorkCode: null })
+    const withWork = await invoke(client, prefix + 'preview', { ...selection, includeWorkSources: true })
+    expect(withWork.result).toMatchObject({ includeWorkSources: true, sourceWorkCode: fixture.workCode })
+    expect(withWork.result?.inputHash).not.toBe(preview.result?.inputHash)
+    const start = { ...selection, expectedInputHash: preview.result?.inputHash }
+    const outdated = await invoke(client, prefix + 'start', { ...start, requestKey: 'compile-stale-approval' })
+    await expect(dialog.getByText('仅世界草稿', { exact: true })).toBeVisible()
+    await renameWorld('审批期间修改了世界名称')
+    await settle(outdated, 'conflict')
+    await renameWorld(fixture.worldName)
+    expect((await invoke(client, prefix + 'list')).result).toMatchObject({ tasks: [] })
+
+    await interruptNativeRunEvent(page, 'verification.accepted')
+    const original = await settle(await invoke(client, prefix + 'start', { ...start, requestKey: 'compile-native-world' }), 'needs_verification')
+    expect(original.result).toMatchObject({ state: 'paused', attempt: 1, receiptHash: null, modelCalls: 0 })
+    const runId = original.result!.runId as number
+    expect((await invoke(client, prefix + 'list')).result).toMatchObject({ tasks: [{ runId, state: 'paused' }] })
+    expect(await counts()).toEqual({ revisions: fixture.previousRevisionCount, releases: fixture.previousReleases })
+    await simulateMcpReplyLoss(page, original.operationId!)
+    await client.close()
+    await page.goto(previewSettings)
+    client = await connect(page, '授权操作当前工作区')
+    expect(await invoke(client, 'operation_get', { operationId: original.operationId })).toMatchObject({ state: 'needs_verification',
+      result: { runId, state: 'paused', attempt: 1 } })
+
+    const paused = await get(runId)
+    const resume = { runId, expectedLastSequence: paused.lastSequence, expectedInputHash: paused.inputHash, action: 'resume' }
+    const resumed = await settle(await invoke(client, prefix + 'control', { ...resume, requestKey: 'resume-original-compilation' }), 'completed')
+    const complete = await get(runId)
+    expect(resumed.result).toEqual(complete)
+    expect(resumed.result).toMatchObject({ runId, inputHash: start.expectedInputHash, state: 'completed', attempt: 2,
+      modelCalls: 0, impact: { reusedSources: expect.any(Number) } })
+    expect((resumed.result?.impact as { reusedSources: number }).reusedSources).toBeGreaterThan(0)
+    expect((await invoke(client, prefix + 'control', { ...resume, requestKey: 'resume-old-native-sequence' })).state).toBe('conflict')
+    expect(await counts()).toEqual({ revisions: fixture.previousRevisionCount, releases: fixture.previousReleases })
+    for (const part of complete.parts) {
+      const disclosed = await settle(await invoke(client, prefix + 'read', { runId, part, requestKey: `disclose-native-${part.kind}` }), 'completed')
+      const attachment = disclosed.result?.attachment as McpTestAttachment
+      expect(attachment.sha256).toBe(part.hash)
+      const body = JSON.parse((await readMcpAttachment(client, attachment)).toString('utf8'))
+      if (part.kind === 'update') expect(body).toMatchObject({ baseContentHash: fixture.base.revisionHash,
+        impact: { schema: 'storyforge.world-impact-plan' }, automaticCanonWrites: 0 })
+      if (part.kind === 'manifest') expect(body).toMatchObject({ version: 4, worldName: fixture.worldName })
+      if (part.kind === 'receipt') expect(body).toMatchObject({ inputHash: start.expectedInputHash, modelCalls: 0 })
+      await invoke(client, 'attachment_release', { attachmentId: attachment.id })
+    }
+    expect(complete.parts.map(part => part.kind)).toEqual(['receipt', 'manifest', 'update'])
+
+    const seal = { runId, expectedLastSequence: complete.lastSequence, expectedReceiptHash: complete.receiptHash, label: 'MCP 潮门修订' }
+    const failure = await invoke(client, prefix + 'seal', { ...seal, requestKey: 'seal-native-receipt-fault' })
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (_key: unknown, row: { result?: { change?: string } }) => {
+        if (row.result?.change !== 'seal-narrative-compilation') return
+        db.workNoteOperationReceipts.hook('creating').unsubscribe(fail)
+        throw new DOMException('isolated native seal receipt quota', 'QuotaExceededError')
+      }
+      db.workNoteOperationReceipts.hook('creating').subscribe(fail)
+    })
+    await settle(failure, 'failed')
+    expect(await counts()).toEqual({ revisions: fixture.previousRevisionCount, releases: fixture.previousReleases })
+    const sealed = await settle(await invoke(client, prefix + 'seal', { ...seal, requestKey: 'seal-native-world-revision' }), 'committed')
+    expect(sealed.result).toMatchObject({ runId, receiptHash: complete.receiptHash, parentRevisionId: fixture.base.revisionId,
+      revisionId: expect.any(Number), label: seal.label, revisionHash: resumed.result?.contentHash })
+    expect(await counts()).toEqual({ revisions: fixture.previousRevisionCount + 1, releases: fixture.previousReleases })
+
+    const extraRunId = await page.evaluate(async scope => {
+      const path = '/storyforge/src/lib/world-engine/narrative-compilation-task.ts'
+      const { createNarrativeCompilationTaskV1 } = await import(path) as typeof import('../../src/lib/world-engine/narrative-compilation-task')
+      return (await createNarrativeCompilationTaskV1({ scope, selectedTables: ['characters'] })).snapshot.run.id
+    }, fixture.scope)
+    const extra = await get(extraRunId)
+    const cancelled = await settle(await invoke(client, prefix + 'control', { runId: extraRunId, expectedLastSequence: extra.lastSequence,
+      expectedInputHash: extra.inputHash, action: 'cancel', requestKey: 'cancel-another-native-world-task' }), 'cancelled')
+    expect((await get(extraRunId)).state).toBe('cancelled')
+    for (const receipt of [resumed, sealed, cancelled]) await simulateMcpReplyLoss(page, receipt.operationId!)
+    await client.close()
+    await page.goto(previewSettings)
+    client = await connect(page, '授权操作当前工作区')
+    for (const receipt of [resumed, sealed, cancelled]) expect(await invoke(client, 'operation_get', { operationId: receipt.operationId })).toEqual(receipt)
+    await page.goto(`./world/versions?project=${fixture.scope.projectId}&narrative-preview=1`)
+    await page.getByRole('combobox', { name: '已保存的编译任务' }).selectOption(String(runId))
+    await expect(page.getByTestId('narrative-compilation-state')).toContainText('编译完成')
+    await expect(page.getByText(`这份编译结果已冻结为修订 ${sealed.result?.revision}，发布状态见上方版本列表。`)).toBeVisible()
+  } finally { await client.close() }
+})
 
 test('MCP operates all five steps of the original chapter outline workshop in both narrative projects', async ({ page }) => {
   test.setTimeout(120_000)

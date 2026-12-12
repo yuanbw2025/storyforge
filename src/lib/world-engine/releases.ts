@@ -21,7 +21,7 @@ import { verifyWorldReleaseManifestV1, verifyWorldReleaseRecordV1 } from './rele
 import { canonicalWorldReleaseJsonV1, hashWorldReleaseValueV1 } from './release-hash'
 import { isWorkCode, isWorkspaceUid } from '../memory/identity'
 import { NARRATIVE_DOMAIN_FIELDS_V1 } from '../narrative-domain/codec'
-import Dexie from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { readWorldPublicationAuthorityV1 } from './publication-origin'
 import { worldRevisionOriginV1 } from './publication-origin-contract'
 import { captureWorldReleaseInputV4, captureWorldReleaseInputInTransactionV4, narrativeReleaseCaptureTablesV4, type WorldReleaseInputV4 } from './narrative-release-capture'
@@ -497,11 +497,17 @@ async function createNarrativeWorldRevisionV4(input: {
 /** Explicit seal of a completed compilation. Checkpoints are not authority:
  * verify the complete result against its original input, then compare that
  * input with current sources inside the single revision write transaction. */
+export interface NarrativeWorldRevisionAuthorityV4 {
+  tables: readonly Table[]
+  before(transaction: Transaction): Promise<void>
+  record(revision: WorldRevision, transaction: Transaction): Promise<void>
+}
+
 export async function sealPreparedNarrativeWorldRevisionV4(input: {
   scope: WorkspaceScope; label: string; parentRevisionId?: number | null
   includeWorkSources?: boolean
   capturedInput: WorldReleaseInputV4; result: Omit<WorldReleaseCompiledV4, 'manifestJson'>
-}): Promise<WorldRevision> {
+}, authority?: NarrativeWorldRevisionAuthorityV4): Promise<WorldRevision> {
   const request = clone(input)
   const { narrative: _narrative, semanticRootHash: _root, indexDescriptor: _index, ...compiledSource } = request.result.manifest
   const inputJson = canonicalNarrativeJsonV1(request.capturedInput)
@@ -510,37 +516,44 @@ export async function sealPreparedNarrativeWorldRevisionV4(input: {
   return commitNarrativeWorldRevisionV4({ scope: request.scope, label: request.label, parentRevisionId: request.parentRevisionId,
     selectedTables: request.capturedInput.selectedTables, includeWorkSources: request.includeWorkSources,
     compilerVersion: request.capturedInput.compilerVersion },
-  inputJson, { ...request.result, manifestJson: canonicalNarrativeJsonV1(request.result.manifest) })
+  inputJson, { ...request.result, manifestJson: canonicalNarrativeJsonV1(request.result.manifest) }, authority)
 }
 
 async function commitNarrativeWorldRevisionV4(input: {
   scope: WorkspaceScope; label: string; parentRevisionId?: number | null; selectedTables?: string[]; includeWorkSources?: boolean; signal?: AbortSignal
   compilerVersion?: NarrativeDomainCompilerV4
-}, inputJson: string, compiled: WorldReleaseCompiledV4): Promise<WorldRevision> {
+}, inputJson: string, compiled: WorldReleaseCompiledV4, authority?: NarrativeWorldRevisionAuthorityV4): Promise<WorldRevision> {
   const label = input.label.trim() || '叙事世界修订'
-  return db.transaction('rw', [...narrativeReleaseCaptureTablesV4(), db.worldRevisions], async () => {
+  return db.transaction('rw', [...narrativeReleaseCaptureTablesV4(), db.worldRevisions, ...(authority?.tables ?? [])], async transaction => {
     if (input.signal?.aborted) throw new DOMException('编译已取消', 'AbortError')
+    if (authority) await authority.before(transaction)
     const current = await Dexie.Promise.resolve(captureWorldReleaseInputInTransactionV4(input))
-    if (canonicalNarrativeJsonV1(current) !== inputJson) throw new Error('[release] 封存期间来源或审核状态已变化，请重新捕获')
+    if (canonicalNarrativeJsonV1(current) !== inputJson) throw new WorldReleaseConflictError('[release] 封存期间来源或审核状态已变化，请重新捕获')
     const parentRevisionId = input.parentRevisionId ?? null
     if (parentRevisionId !== null) {
       const parent = await db.worldRevisions.get(parentRevisionId)
       if (!parent || parent.worldId !== input.scope.worldId || parent.projectId !== input.scope.projectId) throw new Error('[release] 父修订不属于当前 World')
     }
     const revisions = await db.worldRevisions.where('worldId').equals(input.scope.worldId).toArray()
-    const existing = revisions.find(row => row.publicationOrigin?.kind === 'author-seal'
+    const existing = revisions.find(row => row.projectId === input.scope.projectId && row.publicationOrigin?.kind === 'author-seal'
       && row.contentHash === compiled.contentHash && row.manifestJson === compiled.manifestJson
       && row.parentRevisionId === parentRevisionId && row.label === label)
     if (input.signal?.aborted) throw new DOMException('编译已取消', 'AbortError')
-    if (existing) return existing
+    if (existing) {
+      if (authority) await authority.record(existing, transaction)
+      return existing
+    }
     const ts = Date.now()
     const row: WorldRevision = { projectId: input.scope.projectId, worldId: input.scope.worldId, parentRevisionId,
       revision: Math.max(0, ...revisions.map(item => item.revision)) + 1, label,
       manifestJson: compiled.manifestJson, contentHash: compiled.contentHash,
       publicationOrigin: worldRevisionOriginV1('author-seal', compiled.manifest, compiled.contentHash), createdAt: ts, updatedAt: ts }
     const id = await db.worldRevisions.add(row) as number
-    return { ...row, id }
+    const sealed = { ...row, id }
+    if (authority) await authority.record(sealed, transaction)
+    return sealed
   }).catch(cause => {
+    if (cause instanceof WorldReleaseConflictError) throw cause
     throw Object.assign(new Error('[release:commit] ' + (cause instanceof Error ? cause.message : String(cause))), { cause })
   })
 }

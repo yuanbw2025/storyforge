@@ -3378,6 +3378,29 @@ const registry = Object.freeze({
     'Ask the author to disclose the resource or one original evidence item from the selected immutable version. Read the exact native bytes via the resulting attachment.',
     { requestKey, ...release, resourceKey: z.string().min(1).max(512), evidenceIndex: z.number().int().min(0).max(100_000).optional() },
     { readOnlyHint: true }),
+  storyforge_world_narrative_compile_preview: tool(workspace, 'Preview the native narrative compilation input',
+    'In an authorized independent World narrative preview, select the native semantic sections, optional confirmed Work sources, and optionally a frozen narrative baseline. Read the exact captured input hash without creating a task.',
+    { sections, includeWorkSources: z.boolean().optional(), base: z.strictObject(revision).optional() }, { readOnlyHint: true }),
+  storyforge_world_narrative_compile_list: tool(workspace, 'List saved native narrative compilation tasks',
+    'List the authorized World’s native compilation tasks, newest ID first. Open one native run for verified state and artifact identities.',
+    { beforeRunId: id.optional() }, { readOnlyHint: true }),
+  storyforge_world_narrative_compile_get: tool(workspace, 'Read a native narrative compilation task',
+    'Read the verified checkpoint, attempt, source freshness, and zero-model result identities for this World. Historical imported tasks are display-only.',
+    { runId: id }, { readOnlyHint: true }),
+  storyforge_world_narrative_compile_start: tool(author, 'Capture and compile the exact authorized narrative input',
+    'Ask the author to capture the exact input from preview and run the native deterministic compiler. A separate author decision is required to seal the result.',
+    { requestKey, sections, includeWorkSources: z.boolean().optional(), base: z.strictObject(revision).optional(), expectedInputHash: hash }),
+  storyforge_world_narrative_compile_read: tool(workspace, 'Disclose an original native narrative compilation artifact',
+    'Ask the author to disclose the exact compilation receipt, verified manifest, or incremental impact and shard reuse report. Pass the reference from the native task.',
+    { requestKey, runId: id, part: z.strictObject({ kind: z.enum(['receipt', 'manifest', 'update']), hash }) }, { readOnlyHint: true }),
+  storyforge_world_narrative_compile_control: tool(author, 'Continue or cancel the exact narrative compilation task',
+    'Ask the author to continue the same captured input within the native attempt budget or cancel that task. Send the latest run sequence and input hash.',
+    { requestKey, runId: id, expectedLastSequence: z.number().int().positive(), expectedInputHash: hash,
+      action: z.enum(['resume', 'cancel']) }),
+  storyforge_world_narrative_compile_seal: tool(author, 'Seal the exact compiled narrative as a local World revision',
+    'Ask for a separate author confirmation of the native compilation receipt, label, and parent. If a comparison baseline was selected it must be used as the parent. Sealing returns a local revision.',
+    { requestKey, runId: id, expectedLastSequence: z.number().int().positive(), expectedReceiptHash: hash,
+      label: z.string().trim().min(1).max(500), parent: z.strictObject(revision).optional() }),
   storyforge_world_revision_list: tool(workspace, 'List sealed revisions for the authorized world',
     'Read revision IDs and hashes for the independently owned world draft.',
     { beforeRevision: id.optional() }, { readOnlyHint: true }),
@@ -3543,25 +3566,26 @@ export function isProjectMcpTool(name) {
   return name !== 'storyforge_world_release_open_product' && !nonProjectToolPrefixes.some(prefix => name.startsWith(prefix))
 }
 
-/** @param {string} scope @param {string} name @param {string[]} toolScopes @param {string | undefined} product */
-function canUseProjectTool(scope, name, toolScopes, product) {
+/** @param {string} scope @param {string} name @param {string[]} toolScopes @param {string | undefined} product @param {boolean} narrativePreview */
+function canUseProjectTool(scope, name, toolScopes, product, narrativePreview) {
   return MCP_GRANT_SCOPES.includes(scope) && toolScopes.includes(scope) && isProjectMcpTool(name)
     && (product === undefined || isMcpProjectProduct(product)) && toolAppliesToProduct(name, product)
+    && (!name.startsWith('storyforge_world_narrative_compile_') || narrativePreview && product === 'world-engine')
 }
 
-/** @param {string} scope @param {string} [product] */
-export function listMcpTools(scope, product) {
+/** @param {string} scope @param {string} [product] @param {boolean} [narrativePreview] */
+export function listMcpTools(scope, product, narrativePreview = false) {
   return Object.entries(registry).flatMap(([name, tool]) => {
-    if (!canUseProjectTool(scope, name, tool.scopes, product)) return []
+    if (!canUseProjectTool(scope, name, tool.scopes, product, narrativePreview)) return []
     const { title, description, inputSchema, annotations } = tool
     return [{ name, title, description, inputSchema, annotations }]
   })
 }
 
-/** @param {string} scope @param {string} name @param {unknown} input @param {string} [product] */
-export function parseMcpTool(scope, name, input, product) {
+/** @param {string} scope @param {string} name @param {unknown} input @param {string} [product] @param {boolean} [narrativePreview] */
+export function parseMcpTool(scope, name, input, product, narrativePreview = false) {
   const registered = Object.hasOwn(registry, name) ? registry[/** @type {keyof typeof registry} */ (name)] : undefined
-  if (!registered || !canUseProjectTool(scope, name, registered.scopes, product)) {
+  if (!registered || !canUseProjectTool(scope, name, registered.scopes, product, narrativePreview)) {
     return /** @type {const} */ ({ ok: false, state: 'not_available', message: 'This action is unavailable to the current StoryForge connection.' })
   }
   const parsed = registered.schema.safeParse(input)

@@ -70,7 +70,7 @@ function executableToolNames() {
 }
 
 test('each discoverable fixed tool has an argument type and an application command route', () => {
-  const names = new Set(MCP_GRANT_SCOPES.flatMap(scope => listMcpTools(scope).map(tool => tool.name)))
+  const names = new Set(MCP_GRANT_SCOPES.flatMap(scope => [...listMcpTools(scope), ...listMcpTools(scope, 'world-engine', true)].map(tool => tool.name)))
   const declaration = parseSource('./catalog.mjs').statements.filter(ts.isVariableStatement)
     .flatMap(statement => [...statement.declarationList.declarations])
     .find(({ name }) => ts.isIdentifier(name) && name.text === 'registry')
@@ -119,6 +119,27 @@ test('version actions are offered only in their native project types', () => {
   }
   assert.equal(parseMcpTool('workspace-read', 'storyforge_world_release_list', {}, 'world-engine').ok, true)
   assert.equal(parseMcpTool('workspace-read', 'storyforge_work_release_list', {}, 'independent.longform').ok, true)
+})
+
+test('narrative compilation requires an independent World preview grant', () => {
+  const prefix = 'storyforge_world_narrative_compile_'
+  const actions = { preview: {}, list: {}, get: { runId: 1 }, read: { requestKey: 'compilation-read', runId: 1,
+    part: { kind: 'update', hash: 'a'.repeat(64) } }, start: { requestKey: 'start-compilation', expectedInputHash: 'b'.repeat(64) },
+  control: { requestKey: 'resume-compilation', runId: 1, expectedLastSequence: 5, expectedInputHash: 'c'.repeat(64), action: 'resume' },
+  seal: { requestKey: 'seal-compilation', runId: 1, expectedLastSequence: 11, expectedReceiptHash: 'd'.repeat(64), label: '本机修订' } }
+  for (const product of ['world-engine', 'independent.longform', 'independent.shortform', undefined]) {
+    for (const scope of MCP_GRANT_SCOPES) {
+      for (const preview of [false, true]) {
+        const names = listMcpTools(scope, product, preview).map(item => item.name)
+        for (const [name, args] of Object.entries(actions)) {
+          const allowed = preview && product === 'world-engine' && (scope === 'workspace-author'
+            || scope === 'workspace-read' && ['preview', 'list', 'get', 'read'].includes(name))
+          assert.equal(names.includes(prefix + name), allowed)
+          assert.equal(parseMcpTool(scope, prefix + name, args, product, preview).ok, allowed)
+        }
+      }
+    }
+  }
 })
 
 test('chapter editor mode and position operations follow the native author scopes', () => {

@@ -405,6 +405,7 @@ interface PendingRequest {
   outlineBatchRecovery?: OutlineBatchRecovery
   detailedScene?: DetailedSceneReview
   outlineWorkshopPromptHash?: string
+  narrativeCompileSealPlan?: Awaited<ReturnType<typeof import('./narrative-compilation').prepareMcpNarrativeCompilationSeal>>
   chapterCoordination?: Awaited<ReturnType<typeof import('./chapter-coordination').prepareMcpChapterCoordination>>
   sceneOutlineBatch?: McpSceneOutlineBatchReview
   sceneOutlineBatchStartHash?: string
@@ -1016,7 +1017,7 @@ export class McpApplication {
         else assertMcpAuthorization(this.auth)
         return result
       }
-      const parsed = parseMcpTool(this.auth.capability, name, args, this.auth.product)
+      const parsed = parseMcpTool(this.auth.capability, name, args, this.auth.product, this.auth.narrativePreview)
       if (!parsed.ok) return { state: parsed.state, message: parsed.message }
       const command = parsed.name === 'storyforge_operation_find'
         ? { ok: true, name: 'storyforge_operation_get', args: { operationId: await this.findOperationIdByRequest(parsed.args) } } as const
@@ -2207,6 +2208,21 @@ export class McpApplication {
           result = { state: 'available', result: await previewMcpWorldRevision(owner!, command.args) }
           break
         }
+        case 'storyforge_world_narrative_compile_preview': {
+          const { previewMcpNarrativeCompilation } = await import('./narrative-compilation')
+          result = { state: 'available', result: await previewMcpNarrativeCompilation(owner!, this.auth, command.args) }
+          break
+        }
+        case 'storyforge_world_narrative_compile_list': {
+          const { listMcpNarrativeCompilations } = await import('./narrative-compilation')
+          result = { state: 'available', result: await listMcpNarrativeCompilations(owner!, this.auth, command.args.beforeRunId) }
+          break
+        }
+        case 'storyforge_world_narrative_compile_get': {
+          const { getMcpNarrativeCompilation } = await import('./narrative-compilation')
+          result = { state: 'available', result: await getMcpNarrativeCompilation(owner!, this.auth, command.args.runId) }
+          break
+        }
         case 'storyforge_attachment_read': result = { state: 'available', result: await this.attachments.read(command.args) }; break
         case 'storyforge_attachment_release': result = { state: 'completed', result: this.attachments.release(command.args.attachmentId) }; break
         default: result = await this.queue(command)
@@ -3383,6 +3399,13 @@ export class McpApplication {
       const actual = await recoverMcpOutlineWorkshopAdoption(this.auth, row.id)
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
     }
+    if (row.name === 'storyforge_world_narrative_compile_start' || row.name === 'storyforge_world_narrative_compile_control'
+      || row.name === 'storyforge_world_narrative_compile_seal') {
+      if (row.state === 'needs_verification' && row.result) return result
+      const { recoverMcpNarrativeCompilation } = await import('./narrative-compilation')
+      const actual = await recoverMcpNarrativeCompilation(await readAuthorizedWorkspace(this.auth), this.auth, row)
+      if (actual) return { ...actual, operationId: row.id }
+    }
     if (row.name === 'storyforge_work_scene_outline_candidate_decide') {
       const { recoverMcpSceneDecision } = await import('./scene-generation')
       const actual = await recoverMcpSceneDecision(await readAuthorizedWorkspace(this.auth), row.id)
@@ -3761,7 +3784,7 @@ export class McpApplication {
     if (name === 'storyforge_extension_workflow_copy') {
       return { title: 'Copy Workshop workflow', inputSchema: workshopToolInputSchema }
     }
-    return listMcpTools(this.auth.capability, this.auth.product).find(tool => tool.name === name)
+    return listMcpTools(this.auth.capability, this.auth.product, this.auth.narrativePreview).find(tool => tool.name === name)
   }
 
   private async queue(command: RequestedCommand): Promise<McpResult> {
@@ -6189,6 +6212,41 @@ export class McpApplication {
   }
 
   private async prepareWorldReleaseReview(command: RequestedCommand, pending: PendingRequest): Promise<void> {
+    if (command.name === 'storyforge_world_narrative_compile_start' || command.name === 'storyforge_world_narrative_compile_control'
+      || command.name === 'storyforge_world_narrative_compile_seal' || command.name === 'storyforge_world_narrative_compile_read') {
+      const api = await import('./narrative-compilation')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (command.name === 'storyforge_world_narrative_compile_start') {
+        const input = await api.previewMcpNarrativeCompilation(owner, this.auth, command.args)
+        if (input.inputHash !== command.args.expectedInputHash) throw new McpActionError('conflict', 'Preview the current native compilation input again.')
+        pending.authorText = { fields: [
+          { label: '捕获语义范围', value: input.sections.map(section => section.label).join('、') },
+          { label: '作品来源', value: input.includeWorkSources ? owner.work.title : '仅世界草稿' },
+          { label: '编译输入校验值', value: input.inputHash },
+          { label: '编译记录数', value: String(input.recordCount) },
+          ...(input.base ? [{ label: '比较基准', value: input.base.label + '\n' + input.base.revisionHash }] : []),
+        ] }
+      } else if (command.name === 'storyforge_world_narrative_compile_control') {
+        const task = await api.prepareMcpNarrativeCompilationControl(owner, this.auth, command.args)
+        pending.target = [pending.target, '#' + task.runId].filter(Boolean).join(' / ')
+        pending.authorText = { field: { label: command.args.action === 'resume' ? '继续原编译任务' : '取消原编译任务',
+          value: task.inputHash + '\n' + `${task.attempt}/${task.maxAttempts}` } }
+      } else if (command.name === 'storyforge_world_narrative_compile_seal') {
+        const plan = await api.prepareMcpNarrativeCompilationSeal(owner, this.auth, command.args)
+        pending.narrativeCompileSealPlan = plan
+        pending.authorText = { fields: [
+          { label: '本机世界修订', proposed: command.args.label },
+          { label: '已编译内容校验值', value: plan.contentHash },
+          { label: '原编译回执', value: plan.receiptHash },
+          ...(plan.parent ? [{ label: '父修订', value: plan.parent.label + '\n' + plan.parent.revisionHash }] : []),
+        ] }
+      } else {
+        const part = await api.readMcpNarrativeCompilationPart(owner, this.auth, command.args)
+        const partLabels = { receipt: '原编译回执', manifest: '原生叙事世界清单', update: '原生修改影响与分片复用报告' }
+        pending.target = [pending.target, '#' + command.args.runId].filter(Boolean).join(' / ')
+        pending.authorText = { field: { label: partLabels[part.kind], value: part.hash } }
+      }
+    }
     if (command.name === 'storyforge_world_revision_freeze') {
       const { previewMcpWorldRevision } = await import('./world-release')
       const preview = await previewMcpWorldRevision(await readAuthorizedWorkspace(this.auth), command.args)
@@ -6583,6 +6641,8 @@ export class McpApplication {
     const controller = command.name === 'storyforge_world_map_paint_generate' || command.name === 'storyforge_work_chapter_organization_start'
       || command.name === 'storyforge_world_structure_generation_start'
       || command.name === 'storyforge_work_scene_outline_workshop_generate'
+      || command.name === 'storyforge_world_narrative_compile_start'
+      || command.name === 'storyforge_world_narrative_compile_control' && command.args.action === 'resume'
       ? new AbortController() : undefined
     let settleRequest = () => {}
     if (controller) {
@@ -6891,6 +6951,8 @@ export class McpApplication {
         || command.name === 'storyforge_work_chapter_organization_start' || command.name === 'storyforge_work_consistency_start'
         || command.name === 'storyforge_world_structure_generation_start'
         || command.name === 'storyforge_work_scene_outline_workshop_generate'
+        || command.name === 'storyforge_world_narrative_compile_start'
+        || command.name === 'storyforge_world_narrative_compile_control' && command.args.action === 'resume'
         || command.name === 'storyforge_work_quality_start' || command.name === 'storyforge_work_quality_revise'
         || command.name === 'storyforge_work_inspiration_start'
         || command.name === 'storyforge_work_creative_rules_run_start'
@@ -9764,6 +9826,34 @@ export class McpApplication {
           await authorizeMcpWorkExport(await readAuthorizedWorkspace(this.auth), command.args)
         }),
       } }
+    }
+    if (command.name === 'storyforge_world_narrative_compile_start') {
+      const { startMcpNarrativeCompilation } = await import('./narrative-compilation')
+      const signal = this.cancellableRequests.get(row.id)?.controller.signal
+      if (!signal) throw mcpUnavailable()
+      return startMcpNarrativeCompilation(owner, this.auth, command.args, row, signal)
+    }
+    if (command.name === 'storyforge_world_narrative_compile_control') {
+      const { controlMcpNarrativeCompilation } = await import('./narrative-compilation')
+      const { runId } = command.args
+      const bound = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId: runId } })
+      if (!bound) throw mcpUnavailable()
+      return controlMcpNarrativeCompilation(owner, this.auth, command.args, bound, this.cancellableRequests.get(row.id)?.controller.signal)
+    }
+    if (command.name === 'storyforge_world_narrative_compile_read') {
+      const { readMcpNarrativeCompilationPart } = await import('./narrative-compilation')
+      const { content, kind, hash } = await readMcpNarrativeCompilationPart(owner, this.auth, command.args, true)
+      if (content === undefined) throw mcpUnavailable()
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { runId: command.args.runId, kind, hash,
+        attachment: await this.attachments.add(new Blob([content], { type: 'application/json' }),
+          `storyforge-narrative-compilation-${command.args.runId}-${kind}.json`, this.auth.signal, hash,
+          async () => { await readAuthorizedWorkspace(this.auth) }) } }
+    }
+    if (command.name === 'storyforge_world_narrative_compile_seal') {
+      if (!pending.narrativeCompileSealPlan) throw mcpUnavailable()
+      const { sealMcpNarrativeCompilation } = await import('./narrative-compilation')
+      return sealMcpNarrativeCompilation(owner, this.auth, command.args, pending.narrativeCompileSealPlan, row)
     }
     if (command.name === 'storyforge_world_revision_freeze') {
       const { freezeMcpWorldRevision } = await import('./world-release')

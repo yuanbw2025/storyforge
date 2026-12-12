@@ -12,7 +12,7 @@ export function parseMcpWorkshopToolArgs(input: unknown): { requestKey: string }
 import type { McpToolIssue, ParsedMcpTool } from './catalog.mjs'
 
 export function parseMcpWorkshopToolChunk(input: unknown): WorkshopTool[] | undefined
-type Grant = { scope: string; product?: unknown; workshopTools?: unknown }
+type Grant = { scope: string; product?: unknown; narrativePreview?: unknown; workshopTools?: unknown }
 export function listPublishedMcpWorkshopTools(grant: Grant): Array<{
   name: string; title: string; description: string; inputSchema: Record<string, unknown> & { type: 'object' }
   annotations: { readOnlyHint: boolean; destructiveHint: boolean; idempotentHint: boolean; openWorldHint: boolean }

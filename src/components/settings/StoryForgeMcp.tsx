@@ -570,6 +570,10 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_world_map_reference_import: '导入地图参考布局',
   storyforge_world_release_read: '读取冻结世界的资源或原文',
   storyforge_world_revision_freeze: '封存世界草稿',
+  storyforge_world_narrative_compile_start: '捕获并编译叙事世界',
+  storyforge_world_narrative_compile_control: '继续或取消叙事编译',
+  storyforge_world_narrative_compile_read: '披露叙事编译原件',
+  storyforge_world_narrative_compile_seal: '将编译结果封存为本机修订',
   storyforge_world_release_publish: '发布已封存的本机世界版本',
   storyforge_world_release_export_package: '导出已发布世界的分享包',
   storyforge_world_source_attach: '保存只读世界来源',
@@ -3287,7 +3291,7 @@ export default function StoryForgeMcpProvider({ children, publishRemoteContext, 
     let authorized: McpConnection | undefined
     try {
       const scope = await prepareMcpGrant(capability, projectId)
-      const connection = await openMcpWindow(capability, scope.product, pairing)
+      const connection = await openMcpWindow(capability, scope.product, pairing, scope.product === 'world-engine' && scope.narrativePreview === true)
       if (lifetime.signal.aborted || scope.accountSession !== readMcpAccount().session || authorWindow.current !== actor) {
         void revokeMcpWindow(connection).catch(() => {})
         return

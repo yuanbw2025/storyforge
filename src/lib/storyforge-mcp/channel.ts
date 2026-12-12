@@ -76,7 +76,8 @@ async function hostRequest(message: McpWindowMessage, signal?: AbortSignal, conn
   return value
 }
 
-export async function openMcpWindow(scope: McpGrantScope, product?: string, pairing?: McpRemotePairing): Promise<McpWindowConnection> {
+export async function openMcpWindow(scope: McpGrantScope, product?: string, pairing?: McpRemotePairing, narrativePreview = false): Promise<McpWindowConnection> {
+  const grant = { scope, product, ...(narrativePreview && { narrativePreview }) }
   if (pairing) {
     if (!canPairRemoteStoryForgeMcp() || !/^[A-Za-z0-9_-]{43}$/.test(pairing.code)) throw Error('Invalid StoryForge pairing code.')
     const resource = new URL(pairing.url.trim())
@@ -86,7 +87,7 @@ export async function openMcpWindow(scope: McpGrantScope, product?: string, pair
     const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pairing.code)))
     const pairingId = Array.from(bytes.subarray(0, 16), byte => byte.toString(16).padStart(2, '0')).join('')
     if (!resource.pathname.endsWith('/' + pairingId)) throw Error('The pairing code does not match this MCP URL.')
-    const result = await requestRemoteWindow(resource.href, { operation: 'open', input: { scope, product, pairingCode: pairing.code } })
+    const result = await requestRemoteWindow(resource.href, { operation: 'open', input: { ...grant, pairingCode: pairing.code } })
     const window = result as Partial<RemoteMcpWindowConnection> | null
     if (window?.remoteUrl !== resource.href || typeof window.browserToken !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(window.browserToken)
       || typeof window.expiresAt !== 'number' || !Number.isSafeInteger(window.expiresAt) || window.expiresAt <= Date.now()) {
@@ -95,7 +96,7 @@ export async function openMcpWindow(scope: McpGrantScope, product?: string, pair
     return { remoteUrl: resource.href, browserToken: window.browserToken, expiresAt: window.expiresAt }
   }
   if (!canConnectStoryForgeMcp()) throw Error('StoryForge MCP connection is unavailable.')
-  return await hostRequest({ operation: 'open', input: { scope, product } }) as LocalMcpWindowConnection
+  return await hostRequest({ operation: 'open', input: grant }) as LocalMcpWindowConnection
 }
 
 export async function receiveMcpDelivery(connection: McpWindowConnection, signal: AbortSignal): Promise<McpDelivery | null> {

@@ -80,7 +80,7 @@ export function browserOperation({ broker, owner, operation, browserToken, input
       if (input.scope === 'community-works-discovery' && !galleryOrigin) {
         throw new McpHostError(503, 'The community works collection is disabled in StoryForge.')
       }
-      return { ...broker.open(owner, input.scope, input.product), endpoint, launch }
+      return { ...broker.open(owner, input.scope, input.product, input.narrativePreview), endpoint, launch }
     }
     case 'receive': return broker.receive(browserToken, owner, signal)
     case 'public-community-read': {

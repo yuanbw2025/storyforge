@@ -85,7 +85,7 @@ export function createStoryForgeRemoteBrowserRelay({ resource, browserOrigin, pa
             throw new McpHostError(403, 'StoryForge pairing is unavailable.')
           }
           if (input.scope === 'community-works-discovery' && !galleryOrigin) throw new McpHostError(503, 'The community works collection is disabled.')
-          const session = broker.open(owner, input.scope, input.product)
+          const session = broker.open(owner, input.scope, input.product, input.narrativePreview)
           usable = false
           try {
             if (!await consumePairing(pairingId) || request.signal.aborted || closed) throw new McpHostError(403, 'StoryForge pairing is unavailable.')

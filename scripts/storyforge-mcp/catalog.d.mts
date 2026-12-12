@@ -1226,6 +1226,16 @@ export interface McpToolArguments {
   storyforge_world_release_describe: Release
   storyforge_world_release_search: Release & { query?: string; cursor?: string }
   storyforge_world_release_read: RequestKey & Release & { resourceKey: string; evidenceIndex?: number }
+  storyforge_world_narrative_compile_preview: { sections?: ('foundation' | 'characters' | 'narrative' | 'outline')[];
+    includeWorkSources?: boolean; base?: { revisionId: number; revisionHash: string } }
+  storyforge_world_narrative_compile_list: { beforeRunId?: number }
+  storyforge_world_narrative_compile_get: { runId: number }
+  storyforge_world_narrative_compile_start: RequestKey & McpToolArguments['storyforge_world_narrative_compile_preview'] & { expectedInputHash: string }
+  storyforge_world_narrative_compile_read: RequestKey & { runId: number; part: { kind: 'receipt' | 'manifest' | 'update'; hash: string } }
+  storyforge_world_narrative_compile_control: RequestKey & { runId: number; expectedLastSequence: number;
+    expectedInputHash: string; action: 'resume' | 'cancel' }
+  storyforge_world_narrative_compile_seal: RequestKey & { runId: number; expectedLastSequence: number; expectedReceiptHash: string;
+    label: string; parent?: { revisionId: number; revisionHash: string } }
   storyforge_world_revision_list: { beforeRevision?: number }
   storyforge_world_revision_compare: { before: Revision; after: Revision }
   storyforge_world_revision_preview: Sections
@@ -1254,9 +1264,9 @@ export function mcpProjectLibraryKind(product: unknown): LibraryKind | undefined
 export function isMcpProjectProduct(product: unknown): boolean
 // eslint-disable-next-line no-unused-vars -- This declaration has no runtime implementation.
 export function isProjectMcpTool(name: string): boolean
-export function parseMcpTool(scope: McpGrantScope, name: string, input: unknown, product?: string): ParsedMcpTool | McpToolIssue
+export function parseMcpTool(scope: McpGrantScope, name: string, input: unknown, product?: string, narrativePreview?: boolean): ParsedMcpTool | McpToolIssue
 // eslint-disable-next-line no-unused-vars -- This declaration has no runtime implementation.
-export function listMcpTools(scope: McpGrantScope, product?: string): {
+export function listMcpTools(scope: McpGrantScope, product?: string, narrativePreview?: boolean): {
   name: keyof McpToolArguments
   title: string
   description: string

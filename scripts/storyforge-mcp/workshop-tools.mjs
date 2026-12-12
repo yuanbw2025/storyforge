@@ -63,10 +63,10 @@ export function listPublishedMcpWorkshopTools(grant) {
   }))
 }
 
-/** @param {{ scope: string, product?: unknown, workshopTools?: unknown }} grant @param {string} name @param {unknown} input */
+/** @param {{ scope: string, product?: unknown, narrativePreview?: unknown, workshopTools?: unknown }} grant @param {string} name @param {unknown} input */
 export function parsePublishedMcpTool(grant, name, input) {
   if (!isMcpWorkshopToolName(name)) {
-    return parseMcpTool(grant.scope, name, input, typeof grant.product === 'string' ? grant.product : undefined)
+    return parseMcpTool(grant.scope, name, input, typeof grant.product === 'string' ? grant.product : undefined, grant.narrativePreview === true)
   }
   if (!allowsMcpWorkshopTools(grant.scope, grant.product) || !workshopTools(grant.workshopTools).some(tool => tool.name === name)) {
     return /** @type {const} */ ({ ok: false, state: 'not_available', message: 'This action is unavailable to the current StoryForge connection.' })

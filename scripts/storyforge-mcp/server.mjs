@@ -56,7 +56,7 @@ export function createStoryForgeMcpServer(request, { toolListChanged = false } =
     const scope = MCP_GRANT_SCOPES.find(candidate => candidate === grant.scope)
     if (!scope) throw new ProtocolError(ProtocolErrorCode.InternalError, grant.message ?? 'StoryForge authorization is unavailable.')
     const tools = [...listPublishedMcpWorkshopTools({ scope, product: grant.product, workshopTools: grant.workshopTools }),
-      ...listMcpTools(scope, typeof grant.product === 'string' ? grant.product : undefined)]
+      ...listMcpTools(scope, typeof grant.product === 'string' ? grant.product : undefined, grant.narrativePreview === true)]
     const revision = typeof grant.workshopRevision === 'number' ? String(grant.workshopRevision) + ':' : ''
     const cursor = params?.cursor
     const offset = cursor?.startsWith(revision) ? cursor.slice(revision.length) : undefined
@@ -72,7 +72,8 @@ export function createStoryForgeMcpServer(request, { toolListChanged = false } =
     const grant = await request('scope', {}, mcpReq.signal)
     const scope = MCP_GRANT_SCOPES.find(candidate => candidate === grant.scope)
     if (!scope) return publishResult(grant)
-    const parsed = parsePublishedMcpTool({ scope, product: grant.product, workshopTools: grant.workshopTools }, params.name, params.arguments ?? {})
+    const parsed = parsePublishedMcpTool({ scope, product: grant.product, narrativePreview: grant.narrativePreview,
+      workshopTools: grant.workshopTools }, params.name, params.arguments ?? {})
     if (!parsed.ok) return publishResult({ state: parsed.state, message: parsed.message })
     const result = await request('invoke', { name: parsed.name, args: parsed.args }, mcpReq.signal)
     return publishResult(result)
