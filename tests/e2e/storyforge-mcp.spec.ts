@@ -2973,6 +2973,119 @@ test('MCP imports a user-selected native backup once and recovers its real works
   }
 })
 
+test('MCP and both native backup views restore the same manuscript and scoped references', async ({ page }) => {
+  test.setTimeout(100_000)
+  await openHome(page)
+  const source = await page.evaluate(async () => {
+    const path = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const { createWorkspace } = await import(path) as typeof import('../../src/lib/workspace/create-workspace')
+    const { scope } = await createWorkspace({ name: '离岸书信', description: '备份入口对照', genres: [],
+      status: 'drafting', targetWordCount: 5000 }, { kind: 'novel', novelProfile: 'long',
+      importedNovelText: '第一章 船灯\n\n潮声越过旧桥，守桥人在夜里收信。\n\n第二章 岸线\n\n他把来信还给了渡船。' })
+    return scope
+  })
+  const projectPath = (projectId: number) => './home/data?project=' + projectId
+  const viewBackup = async (projectId: number) => {
+    await page.goto(projectPath(projectId))
+    const [download] = await Promise.all([
+      page.waitForEvent('download'), page.getByRole('button', { name: '导出 JSON', exact: true }).click(),
+    ])
+    const path = await download.path()
+    if (!path) throw Error('The native backup download was not saved.')
+    return readFile(path)
+  }
+  const readNative = (projectId: number) => page.evaluate(async id => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const scopes = '/storyforge/src/lib/workspace/scope.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    const { assertRecordInScope } = await import(scopes) as typeof import('../../src/lib/workspace/scope')
+    const project = await db.projects.get(id)
+    if (!project?.activeWorkId || !project.activeWorldId) throw Error('The workspace is missing its active Work or World.')
+    const [world, work, outlines, chapters] = await Promise.all([
+      db.worlds.get(project.activeWorldId), db.works.get(project.activeWorkId),
+      db.outlineNodes.where('projectId').equals(id).toArray(), db.chapters.where('projectId').equals(id).toArray(),
+    ])
+    if (!world?.id || !work?.id) throw Error('The workspace owner is missing.')
+    const scope = { projectId: id, worldId: world.id, workId: work.id }
+    const corpus = await Promise.all(chapters.sort((a, b) => a.order - b.order).map(async chapter => {
+      const node = outlines.find(outline => outline.id === chapter.outlineNodeId)
+      if (!node?.id || !await assertRecordInScope(scope, 'outlineNodes', node, { owner: 'work' })
+        || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
+        throw Error('The restored chapter did not point to its own Work and outline.')
+      }
+      return { id: chapter.id, outlineNodeId: node.id, title: chapter.title, content: chapter.content, outlineTitle: node.title }
+    }))
+    return { scope: { ...scope, workspaceUid: project.workspaceUid },
+      ownership: world.projectId === id && work.projectId === id && work.worldId === world.id,
+      title: work.title, description: work.description, corpus }
+  }, projectId)
+  const original = await readNative(source.projectId)
+  expect(original.corpus).toHaveLength(2)
+  const originalBytes = await viewBackup(source.projectId)
+  const picked = { name: '原生完整备份.json', mimeType: 'application/json', buffer: originalBytes }
+  const copiedProjectId = async () => {
+    await expect(page).toHaveURL(url => url.pathname.endsWith('/home/data') && Number(url.searchParams.get('project')) > 0
+      && Number(url.searchParams.get('project')) !== source.projectId)
+    return Number(new URL(page.url()).searchParams.get('project'))
+  }
+  await page.goto('./home/data')
+  await page.getByLabel('导入 JSON 备份', { exact: true }).setInputFiles(picked)
+  await page.getByRole('dialog').getByRole('button', { name: '确认导入', exact: true }).click()
+  const homeCopy = await copiedProjectId()
+
+  await page.goto(projectPath(source.projectId))
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'), page.getByRole('button', { name: '导入 JSON', exact: true }).click(),
+  ])
+  await chooser.setFiles(picked)
+  const dataCopy = await copiedProjectId()
+
+  await page.goto('./home/settings')
+  const client = await connect(page, '授权导入新工作区')
+  let mcpCopy: number
+  try {
+    const request = await invoke(client, 'project_import_backup', { requestKey: 'parity-with-native-backup-views' })
+    expect(request.state).toBe('awaiting_author')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    await dialog.getByLabel('选择 MCP 导入备份').setInputFiles(picked)
+    const sha256 = createHash('sha256').update(originalBytes).digest('hex')
+    await expect.poll(async () => (await invoke(client, 'operation_get', { operationId: request.operationId })).result?.sha256).toBe(sha256)
+    await dialog.getByRole('button', { name: '确认导入', exact: true }).click()
+    const final = await waitForOperation(client, request.operationId!, 'committed')
+    const workspace = final.result?.workspace as typeof original.scope & { work: { id: number }; world: { id: number } }
+    expect(final.result?.sourceSha256).toBe(sha256)
+    mcpCopy = workspace.projectId
+    expect((await readNative(mcpCopy)).scope).toEqual({ projectId: workspace.projectId, workspaceUid: workspace.workspaceUid,
+      worldId: workspace.world.id, workId: workspace.work.id })
+  } finally { await client.close() }
+
+  const all = await Promise.all([source.projectId, homeCopy, dataCopy, mcpCopy].map(readNative))
+  const semantics = (backup: typeof original) => ({ title: backup.title, description: backup.description, corpus: backup.corpus
+    .map(({ title, content, outlineTitle }) => ({ title, content, outlineTitle })) })
+  expect(all.map(semantics)).toEqual(all.map(() => semantics(original)))
+  expect(all.every(copy => copy.ownership)).toBe(true)
+  for (const field of ['projectId', 'workspaceUid', 'worldId', 'workId'] as const) {
+    expect(new Set(all.map(copy => copy.scope[field])).size).toBe(4)
+  }
+  expect(new Set(all.flatMap(copy => copy.corpus.map(chapter => chapter.outlineNodeId))).size).toBe(8)
+  expect(await readNative(source.projectId)).toEqual(original)
+  const copied = all[3]
+  await page.goto(`./workspace/${mcpCopy}?module=chapters-list&chapter=${copied.corpus[0].outlineNodeId}`)
+  await expect(page.locator('.tiptap-editor')).toContainText('潮声越过旧桥，守桥人在夜里收信。')
+  const wire = (bytes: Buffer) => JSON.parse(bytes.toString('utf8')) as import('../../src/lib/export/json-export').ProjectExportData
+  const wireCorpus = (backup: ReturnType<typeof wire>) => backup.chapters.map(chapter => ({ title: chapter.title, content: chapter.content,
+    outlineTitle: backup.outlineNodes.find(item => item._exportId === chapter._outlineExportId)?.title }))
+  const before = wire(originalBytes)
+  const reexported = wire(await viewBackup(mcpCopy))
+  expect(reexported.version).toBe(before.version)
+  expect(wireCorpus(reexported)).toEqual(wireCorpus(before))
+  await test.info().attach('native-backup-view-parity', { contentType: 'application/json', body: JSON.stringify({
+    inputs: ['home-backup', 'work-data-management', 'project-import-mcp'], sameApprovedBackup: true,
+    sameManuscriptAndCrossTableReferences: true, exactMcpWorkspaceOpenedInEditor: true, nativeReexportReadable: true,
+    independentWorkspacesIncludingOriginal: all.length, originalPreserved: true,
+  }) })
+})
+
 test('MCP creates adaptations directly from original text and resumes an author-selected original', async ({ page }) => {
   test.setTimeout(105_000)
   await openHome(page)
@@ -3093,10 +3206,25 @@ test('MCP creates adaptations directly from original text and resumes an author-
       activeSourceManifestHash: comicOwners.adaptation.manifestHash, targetSpec: { readingDirection: 'rtl', chapterCount: 2 } })
     expect((await invoke(client, 'operation_get', { operationId: opened.operationId })).result).toEqual(finished.result)
     expect(await counts()).toEqual({ projects: 2, works: 4, adaptations: 2 })
+    await client.close()
+    await page.goto('./comic/settings?work=' + comicOwners.adaptation.workId)
+    client = await connect(page, '授权读取当前工作区')
+    const frozen = (await invoke(client, 'adaptation_get')).result!
+    const first = (frozen.sourceUnits as { sourceKind: string; sourceUnitKey: string; label: string }[])
+      .find(unit => unit.sourceKind === 'chapter')!
+    const disclosure = await invoke(client, 'adaptation_source_read', { requestKey: 'recover-direct-comic-original-evidence',
+      sourceUnitKeys: [first.sourceUnitKey], manifestVersion: frozen.manifestVersion, manifestHash: frozen.manifestHash })
+    expect(disclosure.state).toBe('awaiting_author')
+    expect(disclosure.result).toBeUndefined()
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const reply = await waitForOperation(client, disclosure.operationId!, 'completed')
+    const bytes = await readMcpAttachment(client, reply.result?.attachment as McpTestAttachment)
+    expect(JSON.parse(bytes.toString('utf8'))).toMatchObject({ sourceManifestHash: comicOwners.adaptation.manifestHash,
+      units: [{ sourceUnitKey: first.sourceUnitKey, content: '章节：' + first.label + '\n正文：\n' + original.toString('utf8').split('\n第二章')[0] }] })
     await test.info().attach('direct-adaptation-source', { contentType: 'application/json', body: JSON.stringify({
       pastedScreenplay: true, fileComic: true, sourceSavedAfterTargetFailure: true,
       resumedFromSameSource: true, bothOperationsReadSameNativeResult: true, filePrivateUntilApproved: true, nativeWorkCount: 4,
-      changedSourceRejectedBeforeAndDuringApproval: true, originalEditsPreserved: true,
+      changedSourceRejectedBeforeAndDuringApproval: true, originalEditsPreserved: true, exactOriginalChapterDisclosed: true,
     }) })
   } finally { await client.close() }
 })

@@ -382,12 +382,12 @@ try {
     assert.notEqual(source.workId, adaptation.workId)
     assert.equal(adaptation.medium, original.target.medium)
     assert.equal(adaptation.title, original.title)
-    made.push({ original, operationId: opened.operationId, readback })
+    made.push({ original, text, operationId: opened.operationId, readback })
   }
   assert.equal(new Set(made.map(item => item.readback.source.projectId)).size, originals.length)
   await chooseGrant('授权创建新工作区')
   for (const item of made) assert.deepEqual(await settled(item.operationId, 'committed'), item.readback)
-  for (const { original, readback: { adaptation, source } } of made) {
+  for (const { original, text, readback: { adaptation, source } } of made) {
     await chooseGrant('授权读取当前工作区', undefined, true, origin + original.page + '/settings?work=' + adaptation.workId)
     const { result: frozen } = await invoke('adaptation_get')
     assert.equal(frozen.workId, adaptation.workId)
@@ -403,7 +403,7 @@ try {
     const { attachment } = await settled(disclosure.operationId, 'completed')
     const payload = JSON.parse((await bytes(attachment)).toString('utf8'))
     assert.equal(payload.sourceManifestHash, adaptation.manifestHash)
-    assert.equal(payload.units[0].content, '章节：' + chapter.label + '\n正文：\n' + original.excerpt)
+    assert.equal(payload.units[0].content, '章节：' + chapter.label + '\n正文：\n' + text)
   }
   assert.ok(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().every(window => !window.isVisible())))
   console.log(JSON.stringify({ packagedApp: true, platform: process.platform, hiddenWindow: true, isolatedOrigin: origin, modelCalls, mapProducts: cases.map(entry => entry.product),
