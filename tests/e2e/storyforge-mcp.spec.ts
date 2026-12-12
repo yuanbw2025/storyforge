@@ -1629,6 +1629,7 @@ test('MCP uses the real Chromium folder permission controls on Linux', async ({ 
 
     browser = await openBrowser()
     const reopened = browser.pages()[0]
+    await openHome(reopened)
     await reopened.goto(settings)
     client = await connect(reopened, '授权读取当前工作区')
     expect((await invoke(client, 'project_folder_snapshot_get')).result).toMatchObject({

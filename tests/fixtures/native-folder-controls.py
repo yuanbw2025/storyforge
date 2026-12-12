@@ -82,13 +82,13 @@ def permission_labels(scratch: Path):
     groups = []
     for words in lines.values():
         group = []
-        right = 0
+        previous_right = 0
         for word in words:
-            if group and int(word["left"]) - right > 18:
+            if group and int(word["left"]) - previous_right > 18:
                 groups.append(group)
                 group = []
             group.append(word)
-            right = int(word["left"]) + int(word["width"])
+            previous_right = int(word["left"]) + int(word["width"])
         if group:
             groups.append(group)
     return (left, top + offset, right, top + bottom), groups
