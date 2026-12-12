@@ -27383,6 +27383,159 @@ async function checkNativeAtlasExports(page: Page, purpose: 'independent-work' |
   }
 }
 
+for (const purpose of ['independent-work', 'world-engine'] as const) {
+  test('MCP clears the exact damaged atlas cache and recovers its native receipt for ' + purpose, async ({ page }) => {
+    test.setTimeout(120_000)
+    await openHome(page)
+    const source = await createFixture(page, purpose, '灯港的图集修复')
+    const unrelated = await createFixture(page, purpose, '另一个项目的底图')
+    const seeded = await page.evaluate(async ({ source, unrelated, purpose }) => {
+      const worldPath = '/storyforge/src/lib/workspace/ownership.ts'
+      const mapsPath = '/storyforge/src/lib/world-map/authoring-commands.ts'
+      const cachePath = '/storyforge/src/lib/authoring/atlas-view-cache.ts'
+      const rawPath = '/storyforge/src/lib/storage/author-view-cache.ts'
+      const paintPath = '/storyforge/src/lib/world-map/atlas/paint-package.ts'
+      const { resolveWorkspaceOwnership } = await import(worldPath) as typeof import('../../src/lib/workspace/ownership')
+      const { applyWorldNodeChange } = await import(mapsPath) as typeof import('../../src/lib/world-map/authoring-commands')
+      const { atlasViewOwnerKey, saveAtlasView } = await import(cachePath) as typeof import('../../src/lib/authoring/atlas-view-cache')
+      const { authorViewCache } = await import(rawPath) as typeof import('../../src/lib/storage/author-view-cache')
+      const { atlasTerrainHash } = await import(paintPath) as typeof import('../../src/lib/world-map/atlas/paint-package')
+      const workspace = await resolveWorkspaceOwnership(source.projectId)
+      const foreign = await resolveWorkspaceOwnership(unrelated.projectId)
+      const owner = atlasViewOwnerKey(workspace.project.workspaceUid, source.worldNodeId)
+      const foreignOwner = atlasViewOwnerKey(foreign.project.workspaceUid, unrelated.worldNodeId)
+      const geometry = { version: 1 as const, width: 640, height: 360, features: [
+        { kind: 'land' as const, name: '风屿', rank: 0, points: [[45, 45], [550, 55], [480, 301], [61, 299]] as [number, number][] },
+        { kind: 'city' as const, name: '灯港', rank: 1, points: [[314, 165]] as [number, number][] },
+      ] }
+      const seed = 'mcp-cache-recovery'
+      await applyWorldNodeChange(workspace.scope, { kind: 'update', id: source.worldNodeId, patch: {
+        mapConfigJSON: JSON.stringify({ mapName: '灯港地图', seed, atlasDraft: geometry }),
+      } })
+      const canvas = document.createElement('canvas')
+      canvas.width = geometry.width
+      canvas.height = geometry.height
+      const ctx = canvas.getContext('2d')!
+      ctx.fillStyle = '#314957'
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      const art = {
+        kind: 'storyforge.atlas-paint' as const, version: 2 as const, style: 'painted' as const, symbols: 'watercolor' as const,
+        geometryHash: await atlasTerrainHash(geometry, seed), image: canvas.toDataURL('image/png'), rendering: 'masked-v2' as const,
+        source: { provider: 'fixture', model: 'local basemap', createdAt: 1, promptRevision: 'cache-recovery' },
+      }
+      const key = (value: string, style: string) => '/__storyforge_atlas_author_view__/' + encodeURIComponent(value) + '/' + style + '/watercolor'
+      const damaged = purpose === 'independent-work'
+        ? { owner, art: { ...art, version: 0 }, diagnostic: 'private-corrupt-record' }
+        : { owner, art: { ...art, image: 'data:image/png;base64,ZW5jb2RlZC1ub3QtYS1wbmc=' } }
+      await authorViewCache.put(key(owner, 'painted'), damaged)
+      await authorViewCache.put(key(owner, 'illustrated'), { owner: foreignOwner, art: { ...art, style: 'illustrated' } })
+      await saveAtlasView(owner, { ...art, style: 'sketch' })
+      await saveAtlasView(foreignOwner, art)
+      return { key: key(owner, 'painted'), alternate: key(owner, 'sketch'), foreignKey: key(foreignOwner, 'painted'),
+        protectedKey: key(owner, 'illustrated'), owner, art, damaged }
+    }, { source: { projectId: source.projectId, worldNodeId: source.worldNodeId },
+      unrelated: { projectId: unrelated.projectId, worldNodeId: unrelated.worldNodeId }, purpose })
+
+    const settings = './home/settings?project=' + source.projectId
+    await page.goto(settings)
+    let client = await connect(page, '授权操作当前工作区')
+    const saved = await invoke(client, 'world_map_get', { worldNodeId: source.worldNodeId })
+    const target = { worldNodeId: source.worldNodeId, expectedRevision: saved.result?.revision as string,
+      style: 'painted', symbols: 'watercolor', geometry: 'automatic' }
+    const status = async () => {
+      const read = await invoke(client, 'world_map_paint_cache_status', target)
+      expect(read.state, read.message).toBe('available')
+      return read.result?.cache as { state: string; revision?: string; reason?: string }
+    }
+    const clear = (requestKey: string, expectedCacheRevision: string) =>
+      invoke(client, 'world_map_paint_cache_clear', { ...target, requestKey, expectedCacheRevision })
+    const rawEntries = () => page.evaluate(async keys => {
+      const path = '/storyforge/src/lib/storage/author-view-cache.ts'
+      const { authorViewCache } = await import(path) as typeof import('../../src/lib/storage/author-view-cache')
+      return { current: await authorViewCache.get(keys.key), alternate: await authorViewCache.get(keys.alternate),
+        foreign: await authorViewCache.get(keys.foreignKey), protected: await authorViewCache.get(keys.protectedKey) }
+    }, { key: seeded.key, alternate: seeded.alternate, foreignKey: seeded.foreignKey, protectedKey: seeded.protectedKey })
+    const writeDamage = () => page.evaluate(async ({ key, damaged }) => {
+      const path = '/storyforge/src/lib/storage/author-view-cache.ts'
+      const { authorViewCache } = await import(path) as typeof import('../../src/lib/storage/author-view-cache')
+      await authorViewCache.put(key, damaged)
+    }, { key: seeded.key, damaged: seeded.damaged })
+    const saveReplacement = () => page.evaluate(async ({ owner, art }) => {
+      const path = '/storyforge/src/lib/authoring/atlas-view-cache.ts'
+      const { saveAtlasView } = await import(path) as typeof import('../../src/lib/authoring/atlas-view-cache')
+      await saveAtlasView(owner, art)
+    }, { owner: seeded.owner, art: seeded.art })
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+
+    try {
+      const baseline = await rawEntries()
+      const damaged = await status()
+      const reason = purpose === 'independent-work' ? 'invalid-entry' : 'unreadable-image'
+      expect(damaged).toEqual({ state: 'damaged', reason, revision: expect.stringMatching(/^[a-f0-9]{64}$/) })
+      expect(baseline.current).toEqual(seeded.damaged)
+      const protectedRead = await invoke(client, 'world_map_paint_cache_status', { ...target, style: 'illustrated' })
+      expect(protectedRead.result?.cache).toEqual({ state: 'ownership-conflict' })
+      expect((await invoke(client, 'world_map_paint_cache_status', { ...target, worldNodeId: unrelated.worldNodeId })).state).toBe('not_available')
+      expect((await invoke(client, 'world_map_paint_cache_clear', { ...target, style: 'illustrated', requestKey: 'foreign-cache-owner',
+        expectedCacheRevision: damaged.revision })).state).toBe('conflict')
+
+      if (purpose === 'independent-work') {
+        const declined = await clear('decline-clearing-damaged-map', damaged.revision!)
+        expect(declined.state).toBe('awaiting_author')
+        await dialog.getByRole('button', { name: '拒绝请求', exact: true }).click()
+        await waitForOperation(client, declined.operationId!, 'cancelled')
+        expect(await rawEntries()).toEqual(baseline)
+        const stale = await clear('replace-damaged-cache-during-review', damaged.revision!)
+        expect(stale.state).toBe('awaiting_author')
+        await saveReplacement()
+        await approve()
+        await waitForOperation(client, stale.operationId!, 'conflict')
+        expect(await status()).toEqual({ state: 'stored' })
+        expect((await rawEntries()).current).toMatchObject({ art: seeded.art })
+        await writeDamage()
+      } else {
+        const open = await invoke(client, 'workspace_open', { requestKey: 'open-map-for-native-cache-cleanup', page: 'map' })
+        await approve()
+        await waitForOperation(client, open.operationId!, 'completed')
+        await page.getByRole('combobox', { name: '地图画风', exact: true }).selectOption('painted')
+        const nativeClear = page.getByRole('button', { name: '清除本机查看缓存', exact: true })
+        await expect(nativeClear).toBeVisible()
+        await nativeClear.click()
+        await expect.poll(status).toEqual({ state: 'absent' })
+        await writeDamage()
+      }
+
+      const current = await status()
+      expect(current).toMatchObject({ state: 'damaged', reason })
+      const requested = await clear('clear-the-exact-damaged-atlas', current.revision!)
+      expect(requested.state).toBe('awaiting_author')
+      await expect(dialog.getByText(/确认后清除当前地图与画风的损坏缓存/)).toBeVisible()
+      expect(await status()).toEqual(current)
+      await approve()
+      const committed = await waitForOperation(client, requested.operationId!, 'committed')
+      expect(committed.result).toMatchObject({ worldNodeId: source.worldNodeId, expectedRevision: target.expectedRevision,
+        cacheCleared: true, clearedCacheRevision: current.revision })
+      expect(await status()).toEqual({ state: 'absent' })
+      expect(await rawEntries()).toEqual({ ...baseline, current: undefined })
+      expect((await invoke(client, 'world_map_get', { worldNodeId: source.worldNodeId })).result?.revision).toBe(target.expectedRevision)
+
+      await simulateMcpReplyLoss(page, requested.operationId!)
+      await saveReplacement()
+      await client.close()
+      await page.goto(settings)
+      client = await connect(page, '授权操作当前工作区')
+      expect(await waitForOperation(client, requested.operationId!, 'committed')).toEqual(committed)
+      expect(await status()).toEqual({ state: 'stored' })
+      await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+      await client.close()
+      client = await connect(page, '授权读取当前工作区')
+      expect(await status()).toEqual({ state: 'stored' })
+      expect((await clear('read-only-cannot-clear-atlas-cache', current.revision!)).state).toBe('not_available')
+    } finally { await client.close() }
+  })
+}
+
 test('MCP adopts generated longform artwork and imported independent-world artwork into the native view cache', async ({ page }) => {
   test.setTimeout(150_000)
   const baseUrl = 'http://localhost:1234/v1'

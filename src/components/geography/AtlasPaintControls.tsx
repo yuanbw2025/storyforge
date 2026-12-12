@@ -4,14 +4,14 @@ import type { AtlasGeometry } from '../../lib/world-map/atlas/geometry'
 import { DEFAULT_ATLAS_LAYERS } from '../../lib/world-map/atlas/layers'
 import { drawLabels, drawTerrain } from '../../lib/world-map/atlas/paint'
 import { drawEnhancedAtlas } from '../../lib/world-map/atlas/enhance'
-import { generateAtlasPaintPreview, readAtlasPaintFile, readAtlasPaintFileForStyleV1, renderAtlasPaintReferenceV1,
+import { generateAtlasPaintPreview, loadStoredAtlasArtwork, readAtlasPaintFileForStyleV1, renderAtlasPaintReferenceV1,
   type AtlasPaintPreview } from '../../lib/world-map/atlas/paint-preview'
 import { atlasTerrainHash, createAtlasPaintPackageDownload, type AtlasPaintPackageV2 } from '../../lib/world-map/atlas/paint-package'
 import { atlasImageConfig, atlasImageConnectionProblem, defaultAtlasImageConnection, readAtlasImageConnection,
   resolveAtlasImagePresetV1, saveAtlasImageConnection, type AtlasImageConnection } from '../../lib/world-map/atlas/image-connection'
 import {
-  ATLAS_VIEW_ARTWORK_CHANGED, ATLAS_VIEW_MODE_CHANGED, atlasViewModeKey, readAtlasView,
-  readAtlasViewMode, rememberAtlasViewMode, removeAtlasView, saveAtlasView,
+  ATLAS_VIEW_ARTWORK_CHANGED, ATLAS_VIEW_MODE_CHANGED, atlasViewModeKey, clearDamagedAtlasView, inspectAtlasViewCache,
+  readAtlasView, readAtlasViewMode, rememberAtlasViewMode, removeAtlasView, saveAtlasView,
 } from '../../lib/authoring/atlas-view-cache'
 import {
   AtlasPaintDraftConflict, atlasPaintSessionRevision, clearAtlasPaintDrafts, clearTemporaryAtlasPaint, consumeAtlasPaintDraft,
@@ -92,18 +92,23 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
         setFingerprint({ key, hash })
         if (!ownerKey) return
         let art: AtlasPaintPreview
+        let image: HTMLImageElement
         let persisted = false
         if (temporary) {
           art = temporary.art
+          image = new Image()
+          image.src = art.image
+          await image.decode()
         } else {
           const entry = await readAtlasView(ownerKey, style, symbols)
           if (!active || !entry) return
           if (entry.error) setError(entry.error)
           if (entry.art.geometryHash !== hash) { setStale(entry.art); return }
-          art = await readAtlasPaintFile(new File([JSON.stringify(entry.art)], 'cache.json'), '', geometry, { terrainHash: hash, style, symbols })
+          const display = await loadStoredAtlasArtwork(entry.art, geometry, hash)
+          art = display.art
+          image = display.image
           persisted = !entry.error
         }
-        const image = new Image(); image.src = art.image; await image.decode()
         if (!active) return
         setAccepted({ art, image, key }); setSaved(persisted)
         const enhanced = temporary?.enabled ?? readAtlasViewMode(ownerKey, style, symbols) !== 'procedural'
@@ -259,6 +264,21 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
     } catch { if (currentKey.current === capturedKey) setError('移除本机增强图失败，原图已保留，请重试。') }
     finally { if (currentKey.current === capturedKey) setBusy(false) }
   }
+  const clearBrokenCache = async () => {
+    if (!ownerKey || fingerprint?.key !== key) return
+    setBusy(true)
+    try {
+      const cache = await inspectAtlasViewCache(ownerKey, style, symbols, { geometry, terrainHash: fingerprint.hash })
+      if (currentKey.current !== key) return
+      if (cache.state === 'damaged') await clearDamagedAtlasView(ownerKey, style, symbols, cache.revision)
+      else if (cache.state !== 'absent') throw Error('本机底图已变更或无法确认归属，请重新打开地图核对。')
+      if (currentKey.current === key) setError('')
+    } catch (cause) {
+      if (currentKey.current === key) setError(cause instanceof Error ? cause.message : '清除本机查看缓存失败。')
+    } finally {
+      if (currentKey.current === key) setBusy(false)
+    }
+  }
   const exportPackage = (art: AtlasPaintPreview) => {
     const { blob, filename } = createAtlasPaintPackageDownload(art)
     download(blob, filename)
@@ -313,7 +333,8 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
     {accepted?.art.version === 1 && <p className="mt-2 text-xs text-text-muted">旧版底图的山林和水面已合在图片内，只在当前窗口查看。可导出保留，移除后恢复独立图层。</p>}
     {accepted?.art.version === 2 && <p className="mt-2 text-xs text-text-muted">山林与地貌按原范围合成，可分别筛选；模型细节仍需核对。本机缓存用于恢复查看，底图包用于备份或换设备。</p>}
     {error && <p role="alert" className="mt-2 text-red-400">{error}
-      {ownerKey && !accepted && !stale && <button type="button" disabled={busy} onClick={() => { void remove() }}>清除本机查看缓存</button>}</p>}
+      {ownerKey && !accepted && !stale && <button type="button" disabled={busy || !temporary && fingerprint?.key !== key}
+        onClick={() => { void (temporary ? remove() : clearBrokenCache()) }}>清除本机查看缓存</button>}</p>}
     {drafts.length > 1 && <label className="mt-3 block">待确认底图
       <select className="ml-2 rounded border border-border bg-bg-base px-2 py-1" value={draft?.candidateId}
         disabled={busy} onChange={event => selectDraft(event.target.value)}>

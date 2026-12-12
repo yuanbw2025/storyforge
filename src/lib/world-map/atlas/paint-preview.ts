@@ -70,6 +70,16 @@ export async function readAtlasPaintFile(file: File, geometryHash: string, geome
   return prepareAtlasPaintPreview(await file.arrayBuffer(), geometryHash, geometry)
 }
 
+/** Decode a current persisted basemap exactly as the native atlas viewer does. */
+export async function loadStoredAtlasArtwork(art: AtlasPaintPackageV2, geometry: AtlasGeometry, terrainHash: string) {
+  const checked = await readAtlasPaintFile(new File([JSON.stringify(art)], 'cache.json'), '', geometry,
+    { terrainHash, style: art.style, symbols: art.symbols })
+  const image = new Image()
+  image.src = checked.image
+  await image.decode()
+  return { art: checked, image }
+}
+
 export async function readAtlasPaintFileForStyleV1(file: File, geometry: AtlasGeometry, seed: string,
   target: { terrainHash: string; style: keyof typeof ATLAS_STYLE_PAINT_PROMPTS; symbols: AtlasSymbolStyle }): Promise<AtlasPaintPreview> {
   const art = await readAtlasPaintFile(file, await atlasPaintGeometryHash(geometry, seed), geometry, target)

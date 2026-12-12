@@ -1172,6 +1172,8 @@ export interface McpToolArguments {
   storyforge_world_map_paint_read: RequestKey & AtlasPaintCandidate
   storyforge_world_map_paint_adopt: RequestKey & AtlasPaintCandidate
   storyforge_world_map_paint_reject: RequestKey & AtlasPaintCandidate
+  storyforge_world_map_paint_cache_status: AtlasView
+  storyforge_world_map_paint_cache_clear: RequestKey & AtlasView & { expectedCacheRevision: string }
   storyforge_world_map_paint_remove: RequestKey & AtlasView & { artHash: string }
   storyforge_world_map_reference_import: RequestKey & WorldNode & ExpectedRevision
   storyforge_world_release_list: { beforeVersion?: number }

@@ -115,6 +115,39 @@ describe('浏览器视图缓存不进入世界语义',()=>{
     expect((await store.readAtlasView('workspace-a:map:1','sketch','watercolor'))?.art.source.model).toBe('image')
     expect(await store.readAtlasView('workspace-a:map:1','painted','watercolor')).toBeUndefined()
   })
+  it('损坏底图的清除与恢复回执同时落盘，并保留仅在本窗口的替换图', async () => {
+    vi.resetModules()
+    const cache = await fakeCache()
+    const store = await import('../../src/lib/authoring/atlas-view-cache')
+    const { authorViewCache } = await import('../../src/lib/storage/author-view-cache')
+    const owner = 'workspace-repair:map:1'
+    const key = '/__storyforge_atlas_author_view__/' + encodeURIComponent(owner) + '/sketch/watercolor'
+    const damaged = { owner, art: { ...art(), version: 0 } }
+    await authorViewCache.put(key, damaged)
+    cache.setFail(true)
+    const unsaved = art()
+    await expect(store.saveAtlasView(owner, unsaved)).rejects.toThrow(/保存失败/)
+    const status = await store.inspectAtlasViewCache(owner, 'sketch', 'watercolor', { geometry, terrainHash: unsaved.geometryHash })
+    if (status.state !== 'damaged') throw Error('Expected a repairable cache entry.')
+    const authority = { operationId: 'op_cache-repair', assertCurrent: () => undefined }
+    const put = IDBObjectStore.prototype.put
+    const interrupted = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (this: IDBObjectStore, value, target) {
+      if (typeof target === 'string' && target.endsWith('/repair')) throw Error('receipt-write-interrupted')
+      return put.call(this, value, target)
+    })
+    try {
+      await expect(store.clearDamagedAtlasView(owner, 'sketch', 'watercolor', status.revision, authority))
+        .rejects.toThrow('receipt-write-interrupted')
+      expect(await authorViewCache.get(key)).toEqual(damaged)
+      expect(await store.readAtlasCacheRepairReceipt(owner, 'sketch', 'watercolor', authority.operationId)).toBeUndefined()
+    } finally { interrupted.mockRestore() }
+    await store.clearDamagedAtlasView(owner, 'sketch', 'watercolor', status.revision, authority)
+    expect(await store.readAtlasView(owner, 'sketch', 'watercolor', { persistedOnly: true })).toBeUndefined()
+    expect(await store.readAtlasView(owner, 'sketch', 'watercolor')).toMatchObject({ art: unsaved, error: expect.stringContaining('仅本次查看') })
+    expect(await store.readAtlasCacheRepairReceipt(owner, 'sketch', 'watercolor', authority.operationId))
+      .toEqual({ operationId: authority.operationId, clearedRevision: status.revision })
+  })
+
   it('清理失败保留原缓存，不影响另一工作区；清理成功后才移除内存图',async()=>{
     vi.resetModules();const store=await import('../../src/lib/authoring/atlas-view-cache')
     const {authorViewCache}=await import('../../src/lib/storage/author-view-cache')

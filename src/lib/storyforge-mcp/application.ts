@@ -261,6 +261,7 @@ type AtlasPaintConsent = McpToolArguments['storyforge_world_map_paint_state'] & 
   candidateHash?: string
   image?: string
   temporary?: boolean
+  cacheDamage?: 'invalid-entry' | 'unreadable-image'
   modeChange?: { from: 'procedural' | 'artwork'; to: McpToolArguments['storyforge_world_map_paint_mode_change']['mode'] }
 }
 type FactConsent = {
@@ -1290,6 +1291,11 @@ export class McpApplication {
           const { describeMcpPaintState } = await import('./atlas-paint')
           const state = await describeMcpPaintState(owner!, command.args)
           result = { state: 'available', result: { ...state, pendingCandidates: (await this.atlasPaintSession()).list(owner!, command.args) } }
+          break
+        }
+        case 'storyforge_world_map_paint_cache_status': {
+          const { describeMcpAtlasCache } = await import('./atlas-cache')
+          result = { state: 'available', result: await describeMcpAtlasCache(owner!, command.args) }
           break
         }
         case 'storyforge_work_release_list': {
@@ -3200,6 +3206,11 @@ export class McpApplication {
     }
     const verifyTemporaryPaint = row.nativeAtlasPaintTemporary && row.state === 'committed'
     if ((!verifyTemporaryPaint && !['running', 'needs_verification'].includes(row.state)) || this.executing.has(row.id)) return result
+    if (row.name === 'storyforge_world_map_paint_cache_clear' && row.nativeAtlasPaintTarget) {
+      const { recoverMcpAtlasCacheClear } = await import('./atlas-cache')
+      const actual = await recoverMcpAtlasCacheClear(await readAuthorizedWorkspace(this.auth), row.nativeAtlasPaintTarget, row.id)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
     if (row.name === 'storyforge_world_map_paint_adopt' && row.nativeAtlasPaintTarget) {
       const { readMcpAdoptedPaint } = await import('./atlas-paint')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -5740,6 +5751,14 @@ export class McpApplication {
       pending.mapPath = current.view.path
       pending.atlasPaint = { ...mcpPaintTarget(command.args), modeChange: { from: status.displayMode, to: command.args.mode } }
     }
+    if (command.name === 'storyforge_world_map_paint_cache_clear') {
+      const { prepareMcpAtlasCacheClear } = await import('./atlas-cache')
+      const { mcpPaintTarget } = await import('./atlas-paint')
+      const { view, cache } = await prepareMcpAtlasCacheClear(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = [pending.target, view.nodeName].filter(Boolean).join(' / ')
+      pending.mapPath = view.path
+      pending.atlasPaint = { ...mcpPaintTarget(command.args), cacheDamage: cache.reason }
+    }
     if (command.name === 'storyforge_world_map_paint_import' || command.name === 'storyforge_world_map_paint_generate'
       || command.name === 'storyforge_world_map_paint_remove') {
       const api = await import('./atlas-paint')
@@ -6220,7 +6239,7 @@ export class McpApplication {
       } : {}),
       ...(command.name === 'storyforge_work_text_replace_undo' || command.name === 'storyforge_work_entity_rename_undo'
         ? { nativeSnapshotId: command.args.snapshotId } : {}),
-      ...(command.name === 'storyforge_world_map_paint_adopt' && pending.atlasPaint ? {
+      ...((command.name === 'storyforge_world_map_paint_adopt' || command.name === 'storyforge_world_map_paint_cache_clear') && pending.atlasPaint ? {
         ...(pending.atlasPaint.temporary ? { nativeAtlasPaintTemporary: true as const } : {}),
         nativeAtlasPaintTarget: {
           worldNodeId: pending.atlasPaint.worldNodeId, expectedRevision: pending.atlasPaint.expectedRevision,
@@ -6676,7 +6695,7 @@ export class McpApplication {
         || command.name === 'storyforge_project_folder_missing_chapters_delete'
         || command.name === 'storyforge_project_snapshot_delete' || command.name === 'storyforge_world_map_paint_generate'
         || command.name === 'storyforge_world_map_paint_adopt' || command.name === 'storyforge_world_map_paint_remove'
-        || command.name === 'storyforge_world_map_paint_mode_change'
+        || command.name === 'storyforge_world_map_paint_mode_change' || command.name === 'storyforge_world_map_paint_cache_clear'
         || command.name === 'storyforge_short_novel_release_publish'
         || command.name === 'storyforge_longform_completion_commit'
         || command.name === 'storyforge_work_info_update' || command.name === 'storyforge_workspace_update_metadata'
@@ -7152,6 +7171,10 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_world_map_paint_adopt') {
       return { state: 'committed', result: await (await this.atlasPaintSession()).adopt(this.auth, owner, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_world_map_paint_cache_clear') {
+      const { applyMcpAtlasCacheClear } = await import('./atlas-cache')
+      return { state: 'committed', result: await applyMcpAtlasCacheClear(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_world_map_paint_remove') {
       const { removeMcpAtlasPaint } = await import('./atlas-paint')

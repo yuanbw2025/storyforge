@@ -38,7 +38,8 @@ export const authorViewCache = {
   put(key: string, value: unknown): Promise<void> {
     return transaction('readwrite', store => { store.put(value, key) })
   },
-  compareAndUpdate(key: string, value: unknown, assertCurrent: (current: unknown) => void): Promise<void> {
+  compareAndUpdate(key: string, value: unknown, assertCurrent: (current: unknown) => void,
+    receipt?: { key: string; value: unknown }): Promise<void> {
     return transaction('readwrite', (store, _result, abort) => {
       const request = store.get(key)
       request.onsuccess = () => {
@@ -46,6 +47,7 @@ export const authorViewCache = {
           assertCurrent(request.result)
           if (value === undefined) store.delete(key)
           else store.put(value, key)
+          if (receipt) store.put(receipt.value, receipt.key)
         } catch (cause) { abort(cause) }
       }
     })

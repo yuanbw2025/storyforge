@@ -545,6 +545,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_world_map_view_export_png: '分享当前世界地图的原生 PNG',
   storyforge_world_map_paint_reject: '丢弃选定的地图底图候选',
   storyforge_world_map_paint_remove: '移除已保存的本机地图底图',
+  storyforge_world_map_paint_cache_clear: '清除已核对的损坏底图缓存',
   storyforge_world_map_reference_import: '导入地图参考布局',
   storyforge_world_release_read: '读取冻结世界的资源或原文',
   storyforge_world_revision_freeze: '封存世界草稿',
@@ -2785,6 +2786,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.atlasPaint.modeChange && <p>{ATLAS_DISPLAY_MODES[approval.atlasPaint.modeChange.from][zh ? 'zh' : 'en']}
         {' → '}{ATLAS_DISPLAY_MODES[approval.atlasPaint.modeChange.to][zh ? 'zh' : 'en']}</p>}
       {approval.atlasPaint.candidateHash && <p className="break-all">{zh ? '候选校验' : 'Candidate hash'} <code>{approval.atlasPaint.candidateHash}</code></p>}
+      {approval.atlasPaint.cacheDamage && <p>{approval.atlasPaint.cacheDamage === 'invalid-entry'
+        ? (zh ? '这条本机底图记录格式无效。确认后清除当前地图与画风的损坏缓存。'
+          : 'This local basemap record has an invalid format. Approval clears the damaged entry for the selected map and style.')
+        : (zh ? '这张缓存的底图无法解码。确认后清除当前地图与画风的损坏缓存。'
+          : 'This cached artwork could not be decoded. Approval clears the damaged entry for the selected map and style.')}</p>}
       {approval.name === 'storyforge_world_map_paint_generate' && <p>{zh
         ? '应用会向所列图片连接发送一张由选定布局渲染的地形参考图，可能产生费用。结果等待作者核对。'
         : 'The listed image provider receives a rendered terrain reference and may charge for one request. The result awaits author review.'}</p>}
