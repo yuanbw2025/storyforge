@@ -37,7 +37,7 @@ import {
   readAgentRunV1,
   type AgentRunSnapshotV1,
 } from './event-store'
-import { canonicalStringify, hashCanonicalValue } from './hash'
+import { canonicalStringify, hashCanonicalValue, hashCanonicalValueInTransactionV1 } from './hash'
 import { parseAgentRunEventV1 } from './event-schema'
 import { adoptGeneratedOutlineItems } from '../../outline/adopt-generation'
 import { parseCharacterCandidateDraft } from '../character-copilot'
@@ -299,7 +299,7 @@ export async function beginMasterAgentCandidateAdoptionV1(
   }
   const conversationId = resolved.snapshot.run.conversationId
   if (conversationId == null) throw new Error('主 Agent durable run 缺少候选对话')
-  const intentHash = await hashCanonicalValue({
+  const intentHash = hashCanonicalValueInTransactionV1({
     version: 1,
     kind: 'master-agent-adoption',
     candidateHash,
@@ -374,7 +374,9 @@ export async function commitMasterAgentCandidateAdoptionV1(input: MasterAgentCan
   const result = await db.transaction('rw', scopeTransactionTables(...projectScopedTables().map(spec => spec.table)), async transaction => {
     await authority.assertCommitAuthority(transaction)
     if (authority.assertReviewedAdoption) await authority.assertReviewedAdoption(transaction)
-    const directScopeWrite = source.candidate.payload.agentId === 'inspiration' || source.candidate.payload.skillId === 'world-origin.creative-rules'
+    const directScopeWrite = source.candidate.payload.agentId === 'inspiration'
+      || source.candidate.payload.skillId === 'world-origin.creative-rules'
+      || source.candidate.payload.skillId === 'outline.storyline-progress'
     const committed = await commitMasterCandidate(input, dependencies, directScopeWrite ? transaction : undefined)
     await authority.assertCommitAuthority(transaction)
     return committed
@@ -521,7 +523,7 @@ async function commitMasterCandidate(
   })
   await dependencies.afterBusinessAdoption?.()
   maybeInjectHarnessFaultV1('adoption.after-write')
-  adoptionHash = await hashCanonicalValue({
+  adoptionHash = hashCanonicalValueInTransactionV1({
     version: 1,
     candidateHash: resolved.candidate.payload.candidateHash,
     evidence: {

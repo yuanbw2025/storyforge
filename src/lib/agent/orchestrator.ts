@@ -1852,6 +1852,14 @@ async function executeSequentialMasterAgentPlan(
             contextProfile,
             contextCompressionRuntime,
             signal: input.signal,
+          }, {
+            observeModel(run, contextEvidence) {
+              const observed = observeMasterRawModelV1(task, async (messages, result) => ({
+                output: await run(messages, result),
+              }), input.executionTrace, contextEvidence)
+              assertModelEvidenceSaved = observed.assertSaved
+              return async messages => (await observed.runRaw(messages)).output
+            },
           })
           await attachMasterTaskRequestContextV1(prepared, task)
           const result = await runBudgetedGenerationNode({
@@ -2664,7 +2672,7 @@ export async function adoptMasterCandidate(input: {
         chapterId: input.payload.storylineProgressChapterId,
         snapshot: input.payload.baseSnapshot as StorylineProgressCopilotSnapshotV1,
         draft: input.draft,
-      })
+      }, input.scopedCandidateTransaction)
     } else {
       const mode = input.payload.outlineMode
       if (!mode) throw new Error('大纲候选缺少写回模式，请重新生成。')

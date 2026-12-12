@@ -38,6 +38,7 @@ async function updateWorkshopCatalog(connection: McpConnection, tools: WorkshopT
 const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_character_generation_read: '披露新角色候选或模型原答',
   storyforge_character_supplement_read: '披露角色维度候选或模型原答',
+  storyforge_work_storyline_progress_read: '披露故事线映射候选或模型原答',
   storyforge_work_character_driven_run_read: '披露角色驱动任务中的原件',
   storyforge_work_character_revision_read: '披露角色改动任务的原始证据',
   storyforge_work_character_revision_plan_copy: '复制角色重规划方案',
@@ -47,6 +48,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_character_generation_change: '确认新角色候选的编辑、采纳或拒绝',
   storyforge_character_supplement_start: '生成所选角色维度的候选',
   storyforge_character_supplement_change: '确认角色维度候选的编辑、采纳或拒绝',
+  storyforge_work_storyline_progress_start: '映射当前章节的故事线进度与交汇',
+  storyforge_work_storyline_progress_change: '确认故事线映射候选的编辑、采纳或拒绝',
   storyforge_work_character_driven_run_start: '从角色生成卷纲和章纲候选',
   storyforge_work_character_driven_run_change: '确认角色驱动任务的候选决定',
   storyforge_work_character_revision_start: '分析角色改动的三种方案',

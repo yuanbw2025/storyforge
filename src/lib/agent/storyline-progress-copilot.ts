@@ -1,5 +1,6 @@
+import type { Transaction } from 'dexie'
 import { useAIConfigStore } from '../../stores/ai-config'
-import { chat, resolveRequestConfig } from '../ai/client'
+import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
 import { supportsVerifiedJsonObjectResponseForModelV1 } from '../ai/provider-capabilities'
 import { resolveStorylineModelEvidenceV1, storylineEvidenceAnchorsV1 } from '../storyline/evidence-anchors'
 import type {
@@ -15,6 +16,8 @@ import type {
   Chapter,
   ChatMessage,
   StoryArc,
+  StorylineCrossing,
+  StorylineProgress,
   WorkspaceScope,
 } from '../types'
 import {
@@ -27,6 +30,7 @@ import {
 } from '../storyline/storyline-progress'
 import {
   readOwnedRows,
+  readWorkContentRevisionRowsInTransactionV1,
   resolveReadScopeLike,
 } from '../workspace/scope'
 import {
@@ -47,7 +51,7 @@ import {
   type AgentSkillId,
 } from './skill-registry'
 import { parseStructuredOutputV1 } from './structured-output-pipeline'
-import { hashCanonicalValue } from './run/hash'
+import { hashCanonicalValueInTransactionV1 } from './run/hash'
 import type { MasterCandidateModelIdentityV1 } from './master-candidate-semantic-review'
 import { htmlToPlainText } from '../utils/html'
 import { db } from '../db/schema'
@@ -96,6 +100,8 @@ export interface PreparedStorylineProgressCopilotV1 {
 
 interface StorylineProgressCopilotDependenciesV1 {
   runAI?: (messages: ChatMessage[]) => Promise<string>
+  observeModel?: (run: (messages: ChatMessage[], result?: ChatResult) => Promise<string>, contextEvidence: AgentContextEvidence) =>
+    (messages: ChatMessage[]) => Promise<string>
   readCurrent?: () => Promise<StorylineProgressCopilotSnapshotV1>
   adoptOutput?: (candidate: StorylineAnalysisCandidates) => Promise<AdoptResult>
 }
@@ -120,28 +126,33 @@ function arcBoundaries(rows: StoryArc[]): StorylineProgressCopilotSnapshotV1['ar
     .sort((left, right) => left.id - right.id)
 }
 
-async function readSnapshot(
+export async function readStorylineProgressTargetV1(
   projectId: number,
   chapterId: number,
   scope?: WorkspaceScope,
-): Promise<StorylineProgressCopilotSnapshotV1> {
+  transaction?: Transaction,
+) {
   const resolved = scope ?? await resolveReadScopeLike(projectId)
-  const [chapter, arcs, progress, crossings] = await Promise.all([
-    readOwnedRows<Chapter>(resolved, 'chapters', { owner: 'work' }),
-    readOwnedRows<StoryArc>(resolved, 'storyArcs', { owner: 'work' }),
-    readOwnedRows<any>(resolved, 'storylineProgress', { owner: 'work' }),
-    readOwnedRows<any>(resolved, 'storylineCrossings', { owner: 'work' }),
+  const read = <T,>(table: string) => transaction
+    ? readWorkContentRevisionRowsInTransactionV1<T>(transaction, resolved, table, { owner: 'work' })
+    : readOwnedRows<T>(resolved, table, { owner: 'work' })
+  const [chapters, arcs, progress, crossings] = await Promise.all([
+    read<Chapter>('chapters'),
+    read<StoryArc>('storyArcs'),
+    read<StorylineProgress>('storylineProgress'),
+    read<StorylineCrossing>('storylineCrossings'),
   ])
-  const target = chapter.find(row => row.id === chapterId)
-  if (!target) throw new Error('目标章节不存在或不属于当前作品。')
-  const content = htmlToPlainText(target.content || '').trim()
-  if (!content) throw new Error('目标章节没有可映射的正文。')
+  const chapter = chapters.find(row => row.id === chapterId)
+  if (!chapter) throw new Error('目标章节不存在或不属于当前作品。')
+  const chapterContent = htmlToPlainText(chapter.content || '').trim()
+  if (!chapterContent) throw new Error('目标章节没有可映射的正文。')
   const boundaries = arcBoundaries(arcs)
   if (!boundaries.length) throw new Error('当前作品尚未登记故事线。')
-  const chapterContentHash = await hashCanonicalValue(content)
+  const chapterContentHash = hashCanonicalValueInTransactionV1(chapterContent)
+  const chapterUpdatedAt = chapter.updatedAt ?? null
   const serialized = JSON.stringify({
     chapterId,
-    chapterUpdatedAt: target.updatedAt ?? null,
+    chapterUpdatedAt,
     chapterContentHash,
     arcs: boundaries,
     progress: progress
@@ -151,13 +162,8 @@ async function readSnapshot(
       .map(row => ({ id: row.id ?? null, arcIdA: row.arcIdA, arcIdB: row.arcIdB, chapterId: row.chapterId, updatedAt: row.updatedAt ?? null }))
       .sort((left, right) => (left.id ?? 0) - (right.id ?? 0)),
   })
-  return {
-    chapterId,
-    chapterUpdatedAt: target.updatedAt ?? null,
-    chapterContentHash,
-    arcs: boundaries,
-    serialized,
-  }
+  const snapshot: StorylineProgressCopilotSnapshotV1 = { chapterId, chapterUpdatedAt, chapterContentHash, arcs: boundaries, serialized }
+  return { chapter, chapterContent, snapshot }
 }
 
 function parseCandidateDraft(
@@ -285,7 +291,7 @@ export async function prepareStorylineProgressCopilotV1(
   const worldGroupId = project.enableMultiWorld ? input.worldGroupId : null
   const readScope = input.scope ?? await resolveReadScopeLike(input.projectId)
   const scope = readScope
-  const before = await readSnapshot(input.projectId, input.chapterId, scope)
+  const { snapshot: before } = await readStorylineProgressTargetV1(input.projectId, input.chapterId, scope)
   const routingCategory = input.routingCategory ?? 'agent.outline.storyline-progress'
   const config = input.configOverride ?? resolveRequestConfig(
     useAIConfigStore.getState().config,
@@ -316,12 +322,8 @@ export async function prepareStorylineProgressCopilotV1(
     sourceBudgetScale: contextPolicy.sourceBudgetScale,
     sourceTransformer: compression?.sourceTransformer,
   })
-  const snapshot = await readSnapshot(input.projectId, input.chapterId, scope)
+  const { snapshot, chapter, chapterContent } = await readStorylineProgressTargetV1(input.projectId, input.chapterId, scope)
   if (before.serialized !== snapshot.serialized) throw new StorylineProgressCopilotStaleError()
-  const chapter = (await readOwnedRows<Chapter>(scope ?? await resolveReadScopeLike(input.projectId), 'chapters', { owner: 'work' }))
-    .find(row => row.id === input.chapterId)
-  if (!chapter) throw new Error('目标章节不存在或不属于当前作品。')
-  const content = htmlToPlainText(chapter.content || '').trim()
   const inputState = resolveAgentSkillInputStateV1(skill, [assembled])
   const contextEvidence = attachAgentContextInputStateV1(
     evidenceFromContextResult(contextProfile, assembled),
@@ -333,7 +335,7 @@ export async function prepareStorylineProgressCopilotV1(
     worldGroupId,
     chapterId: input.chapterId,
     chapterTitle: chapter.title,
-    chapterContent: content,
+    chapterContent,
     authorRequest: request,
     supplementalContext: input.supplementalContext ?? '',
     inputGuidance: buildAgentSkillInputGuidanceV1(skill, inputState),
@@ -344,7 +346,10 @@ export async function prepareStorylineProgressCopilotV1(
     generationOverrides: input.generationOverrides,
     signal: input.signal,
   }
-  const node = createStorylineProgressCopilotNodeV1(nodeInput, dependencies)
+  const runAI = dependencies.runAI ?? dependencies.observeModel?.(
+    (messages, result) => callStorylineProgressModel(nodeInput, messages, result), contextEvidence,
+  )
+  const node = createStorylineProgressCopilotNodeV1(nodeInput, { ...dependencies, runAI })
   return {
     node,
     prepared: prepareGenerationNode(node, nodeInput),
@@ -358,19 +363,8 @@ export async function prepareStorylineProgressCopilotV1(
   }
 }
 
-export function createStorylineProgressCopilotNodeV1(
-  input: StorylineProgressCopilotInputV1,
-  dependencies: StorylineProgressCopilotDependenciesV1 = {},
-): PreparedStorylineProgressCopilotV1['node'] {
-  const readCurrent = dependencies.readCurrent ?? (() => readSnapshot(input.projectId, input.chapterId, input.scope))
-  const adoptOutput = dependencies.adoptOutput ?? (candidate => adoptStorylineAnalysisCandidates({
-    projectId: input.projectId,
-    scope: input.scope,
-    chapterId: input.chapterId,
-    snapshot: input.snapshot,
-    candidate,
-  }))
-  const runAI = dependencies.runAI ?? (messages => chat(messages, input.config, {
+function callStorylineProgressModel(input: StorylineProgressCopilotInputV1, messages: ChatMessage[], result?: ChatResult) {
+  return chat(messages, input.config, {
     category: input.routingCategory,
     projectId: input.projectId,
     // B20a: only an explicit author limit caps the wire output; without one,
@@ -383,7 +377,23 @@ export function createStorylineProgressCopilotNodeV1(
       temperature: input.generationOverrides?.temperature ?? 0.2,
     },
     contextOverflowPolicy: 'reject',
-  }, input.signal, undefined, supportsVerifiedJsonObjectResponseForModelV1(input.config) ? { responseFormat: 'json_object' } : undefined))
+  }, input.signal, result, supportsVerifiedJsonObjectResponseForModelV1(input.config) ? { responseFormat: 'json_object' } : undefined)
+}
+
+export function createStorylineProgressCopilotNodeV1(
+  input: StorylineProgressCopilotInputV1,
+  dependencies: StorylineProgressCopilotDependenciesV1 = {},
+): PreparedStorylineProgressCopilotV1['node'] {
+  const readCurrent = dependencies.readCurrent ??
+    (async () => (await readStorylineProgressTargetV1(input.projectId, input.chapterId, input.scope)).snapshot)
+  const adoptOutput = dependencies.adoptOutput ?? (candidate => adoptStorylineAnalysisCandidates({
+    projectId: input.projectId,
+    scope: input.scope,
+    chapterId: input.chapterId,
+    snapshot: input.snapshot,
+    candidate,
+  }))
+  const runAI = dependencies.runAI ?? (messages => callStorylineProgressModel(input, messages))
   return {
     id: `agent.outline.storyline-progress:${input.projectId}:${input.chapterId}:${input.snapshot.chapterContentHash.slice(0, 12)}`,
     kind: 'outline.storyline-progress',
@@ -436,20 +446,19 @@ export async function adoptRestoredStorylineProgressCandidateV1(input: {
   chapterId: number
   snapshot: StorylineProgressCopilotSnapshotV1
   draft: string
-}): Promise<AdoptResult> {
-  const current = await readSnapshot(input.projectId, input.chapterId, input.scope)
-  if (current.serialized !== input.snapshot.serialized) throw new StorylineProgressCopilotStaleError()
-  const chapterContent = await readChapterContent(input.projectId, input.chapterId, input.scope)
+}, transaction?: Transaction): Promise<AdoptResult> {
+  const { snapshot, chapterContent } = await readStorylineProgressTargetV1(input.projectId, input.chapterId, input.scope, transaction)
+  if (snapshot.serialized !== input.snapshot.serialized) throw new StorylineProgressCopilotStaleError()
   const candidate = validateCanonicalStorylineCandidateV1({
     candidate: parseStorylineProgressCandidateDraftV1(input.draft),
     chapterContent,
-    arcs: current.arcs,
+    arcs: snapshot.arcs,
   })
   return adoptStorylineAnalysisCandidates({
     projectId: input.projectId,
     scope: input.scope,
     chapterId: input.chapterId,
-    snapshot: current,
+    snapshot,
     candidate,
-  })
+  }, transaction)
 }

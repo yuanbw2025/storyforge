@@ -642,6 +642,11 @@ export interface McpToolArguments {
   storyforge_character_supplement_get: { runId: number }
   storyforge_character_supplement_read: McpToolArguments['storyforge_work_character_driven_run_read']
   storyforge_character_supplement_change: McpToolArguments['storyforge_work_character_driven_run_change']
+  storyforge_work_storyline_progress_source: { chapterId: number; worldGroupId?: number }
+  storyforge_work_storyline_progress_start: RequestKey & ExpectedRevision & McpToolArguments['storyforge_work_storyline_progress_source']
+  storyforge_work_storyline_progress_get: { runId: number }
+  storyforge_work_storyline_progress_read: McpToolArguments['storyforge_work_character_driven_run_read']
+  storyforge_work_storyline_progress_change: McpToolArguments['storyforge_work_character_driven_run_change']
   storyforge_character_relation_list: { afterRelationId?: number }
   storyforge_character_relation_graph_source: { worldGroupId?: number }
   storyforge_character_relation_graph_read: RequestKey & ExpectedRevision & { worldGroupId?: number }

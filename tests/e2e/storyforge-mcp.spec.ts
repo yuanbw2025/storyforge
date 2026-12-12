@@ -19626,6 +19626,175 @@ test('MCP uses the native character supplement Skill and saves only the approved
   } finally { await client.close() }
 })
 
+test('MCP maps a saved longform chapter through the native storyline Skill', async ({ page }) => checkMcpStorylineMapping(page, 'independent-work'))
+test('MCP maps a saved independent World chapter through the native storyline Skill', async ({ page }) => checkMcpStorylineMapping(page, 'world-engine'))
+
+async function checkMcpStorylineMapping(page: Page, purpose: 'independent-work' | 'world-engine') {
+  test.setTimeout(95_000)
+  const baseUrl = 'https://mcp-storyline-progress.invalid/v1'
+  const model = 'storyline-mapping-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'storyline-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 8192 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  await openHome(page)
+  const project = await createFixture(page, purpose, '港口交接')
+  const foreign = await createFixture(page, 'independent-work', '另一个作品')
+  const quote = '林飞把青铜钥匙交给许宁，换得运粮路线。'
+  const { chapterId, foreignChapterId, arcA, arcB, worldGroupId } = await page.evaluate(async ({ projectId, foreignId, purpose, quote }) => {
+    const schemaPath = '/storyforge/src/lib/db/schema.ts', scopePath = '/storyforge/src/lib/workspace/scope.ts'
+    const groupPath = '/storyforge/src/stores/world-group.ts'
+    const [{ db }, { resolveScope, stampNewRecord }, { useWorldGroupStore }] = await Promise.all([
+      import(schemaPath) as Promise<typeof import('../../src/lib/db/schema')>,
+      import(scopePath) as Promise<typeof import('../../src/lib/workspace/scope')>,
+      import(groupPath) as Promise<typeof import('../../src/stores/world-group')>,
+    ])
+    let worldGroupId = null
+    if (purpose === 'world-engine') {
+      const groups = useWorldGroupStore.getState()
+      await groups.enableMultiWorld(projectId, { async assertCurrent() {}, async record() {} })
+      worldGroupId = await groups.ensurePrimaryGroup(projectId)
+    }
+    const addChapter = async (id: number, groupId: number | null) => {
+      const scope = await resolveScope({ projectId: id })
+      const base = { projectId: id, createdAt: Date.now(), updatedAt: Date.now() }
+      const outlineNodeId = await db.outlineNodes.add(stampNewRecord(scope, 'outlineNodes', { ...base, parentId: null,
+        type: 'chapter', title: '交钥匙', summary: '交付后取得路线', order: 0, worldGroupId: groupId }, { owner: 'work' }))
+      const chapterId = await db.chapters.add(stampNewRecord(scope, 'chapters', { ...base, outlineNodeId, title: '交钥匙',
+        content: `<p>${quote}</p>`, wordCount: quote.length, order: 0, status: 'draft', notes: '' }, { owner: 'work' }))
+      return { scope, base, chapterId }
+    }
+    const { chapterId, scope, base } = await addChapter(projectId, worldGroupId)
+    const { chapterId: foreignChapterId } = await addChapter(foreignId, null)
+    const addArc = (name: string, type: 'main' | 'sub') => db.storyArcs.add(stampNewRecord(scope, 'storyArcs', {
+      ...base, name, type, worldGroupId, description: '交付线索后核验下一段路线', origin: 'manual', status: 'active',
+      stages: JSON.stringify([{ id: 'handover', title: '交接', description: '以实际交接推进', keyEvents: ['交接后核验'] }]),
+    }, { owner: 'work' }))
+    return { chapterId, foreignChapterId, arcA: await addArc('寻钥主线', 'main'), arcB: await addArc('路线支线', 'sub'), worldGroupId }
+  }, { projectId: project.projectId, foreignId: foreign.projectId, purpose, quote })
+  const generated = {
+    progress: [{ arcId: arcA, currentStageId: 'handover', status: 'active', progressNote: '交付推进寻钥主线', involvedEntities: ['林飞', '许宁'], anchorId: 'p1' }],
+    crossings: [{ arcIdA: arcA, arcIdB: arcB, note: '钥匙交付换来运粮路线', anchorId: 'p1' }],
+    newArcs: [{ name: '返程支线', type: 'sub', description: '取得路线后仍须核验返程', anchorId: 'p1' }],
+  }
+  const modelReply = () => '\r\n ' + JSON.stringify(generated, null, 2) + '\r\n '
+  const raw = modelReply()
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', route => {
+    calls++
+    const wire = route.request().postDataJSON()
+    expect(wire.model).toBe(model)
+    expect(JSON.stringify(wire.messages)).toContain(quote)
+    return route.fulfill({ json: { choices: [{ message: { content: modelReply() }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 98, completion_tokens: 93, total_tokens: 191 } } })
+  })
+  await page.goto('./home/settings?project=' + project.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const nativeArcs = async () => (await invoke(client, 'story_arc_list')).result?.arcs as
+    { arcId: number; name: string; expectedRevision: string; progress: unknown }[]
+  const finish = async (name: string, args: Record<string, unknown>, expected: string) => {
+    const pending = await invoke(client, name, args)
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await approve()
+    let settled: ToolResponse | undefined
+    await expect.poll(async () => {
+      settled = await invoke(client, 'operation_get', { operationId: pending.operationId! })
+      return settled.state
+    }, { timeout: 15_000 }).toMatch(/^(candidate_ready|committed|completed|cancelled|needs_verification|not_available|invalid_input|conflict|failed)$/)
+    const runId = settled?.result?.runId ?? args.runId
+    const diagnostics = settled?.state === expected || typeof runId !== 'number' ? [] : await page.evaluate(async runId => {
+      const schemaPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(schemaPath) as typeof import('../../src/lib/db/schema')
+      return (await db.agentRunEvents.where('runId').equals(runId).toArray())
+        .filter(event => event.type === 'step.failed' || event.type === 'run.failed')
+        .map(event => ({ type: event.type, detail: JSON.parse(event.payloadJson) }))
+    }, runId)
+    expect(settled?.state, JSON.stringify({ settled, diagnostics })).toBe(expected)
+    return settled!
+  }
+  const tool = 'work_storyline_progress_'
+  try {
+    const source = (await invoke(client, tool + 'source', { chapterId })).result!
+    expect(source).toMatchObject({ chapterId, worldGroupId, expectedRevision: expect.any(String),
+      arcs: [{ arcId: arcA, name: '寻钥主线', stages: [{ stageId: 'handover', title: '交接' }] },
+        { arcId: arcB, name: '路线支线', stages: [{ stageId: 'handover', title: '交接' }] }] })
+    expect((await invoke(client, tool + 'source', { chapterId: foreignChapterId })).state).toBe('not_available')
+    const startArgs = { chapterId, expectedRevision: source.expectedRevision }
+    expect((await invoke(client, tool + 'start', { ...startArgs, expectedRevision: '0'.repeat(64),
+      requestKey: 'storyline-mapping-stale-source' })).state).toBe('conflict')
+    expect(calls).toBe(0)
+    const before = await nativeArcs()
+    const started = await finish(tool + 'start', { ...startArgs, requestKey: 'storyline-mapping-start' }, 'candidate_ready')
+    const { runId, originalResponses } = started.result!
+    const getRun = async () => (await invoke(client, tool + 'get', { runId })).result!
+    const reference = (run: Record<string, unknown>) => ({ runId, expectedLastSequence: run.lastSequence, candidateHash: run.candidateHash })
+    expect(await nativeArcs()).toEqual(before)
+    expect(originalResponses).toEqual([{ responseHash: expect.any(String), attempt: 1 }])
+    const { responseHash } = (originalResponses as { responseHash: string }[])[0]
+    const original = await finish(tool + 'read', { runId, expectedLastSequence: started.result?.lastSequence,
+      part: { kind: 'response', responseHash }, requestKey: 'storyline-mapping-original-reply' }, 'completed')
+    expect((await readMcpAttachment(client, original.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(raw)
+    const candidate = await finish(tool + 'read', { runId, expectedLastSequence: started.result?.lastSequence,
+      part: { kind: 'candidate', candidateHash: started.result?.candidateHash }, requestKey: 'storyline-mapping-original-draft' }, 'completed')
+    const draft = await readAndReleaseMcpJson(client, candidate.result?.attachment as McpTestAttachment)
+    expect(draft.progress[0].evidenceQuote).toBe(quote)
+    if (purpose === 'independent-work') {
+      const invalid = structuredClone(draft)
+      invalid.progress[0].evidenceQuote = '本章中没有这句证据'
+      await finish(tool + 'change', { ...reference(await getRun()), requestKey: 'storyline-mapping-invalid-draft',
+        change: { kind: 'revise', draft: JSON.stringify(invalid) } }, 'committed')
+      expect((await invoke(client, tool + 'change', { ...reference(await getRun()), requestKey: 'storyline-mapping-refuse-adoption',
+        change: { kind: 'adopt' } })).state).toBe('invalid_input')
+      expect(await nativeArcs()).toEqual(before)
+    }
+    draft.progress[0].progressNote = '作者确认交付与取得路线。'
+    const revised = await finish(tool + 'change', { ...reference(await getRun()), requestKey: 'storyline-mapping-author-revision',
+      change: { kind: 'revise', draft: JSON.stringify(draft) } }, 'committed')
+    await simulateMcpReplyLoss(page, revised.operationId!)
+    expect((await waitForOperation(client, revised.operationId!, 'committed')).result).toEqual(revised.result)
+    expect((await getRun()).originalResponses).toEqual(originalResponses)
+    const authored = reference(await getRun())
+    const args = { ...authored, change: { kind: 'adopt' } }
+    if (purpose === 'independent-work') {
+      await interruptNativeRunEvent(page, 'adoption.committed', 'master:storyline-progress-' + chapterId)
+      await finish(tool + 'change', { ...args, requestKey: 'storyline-mapping-adoption-interrupted' }, 'needs_verification')
+      expect(await nativeArcs()).toEqual(before)
+      expect(reference(await getRun())).toEqual(authored)
+    }
+    const confirmation = await finish(tool + 'change', { ...args, requestKey: 'storyline-mapping-author-adoption' }, 'committed')
+    expect(confirmation.result).toMatchObject({ runId, chapterId, worldGroupId, adoptionHash: expect.any(String) })
+    await simulateMcpReplyLoss(page, confirmation.operationId!)
+    expect((await waitForOperation(client, confirmation.operationId!, 'committed')).result).toEqual(confirmation.result)
+    const saved = await nativeArcs()
+    expect(saved.map(arc => arc.name)).toEqual(['寻钥主线', '路线支线', '返程支线'])
+    const savedArc = saved.find(arc => arc.arcId === arcA)!
+    const disclosed = await finish('story_arc_read', { arcId: savedArc.arcId, expectedRevision: savedArc.expectedRevision,
+      requestKey: 'storyline-mapping-saved-projection' }, 'completed')
+    const native = await readAndReleaseMcpJson(client, disclosed.result?.attachment as McpTestAttachment)
+    expect(native).toMatchObject({
+      arc: { id: arcA }, progress: { arcId: arcA, lastActiveChapterId: chapterId, progressNote: draft.progress[0].progressNote, evidenceQuote: quote },
+      crossings: [{ arcIdA: arcA, arcIdB: arcB, chapterId, note: generated.crossings[0].note, evidenceQuote: quote }],
+    })
+    expect(calls).toBe(1)
+    if (purpose === 'world-engine') {
+      generated.newArcs[0].name = '供作者拒绝的支线'
+      const current = (await invoke(client, tool + 'source', { chapterId })).result!
+      const second = await finish(tool + 'start', { chapterId, expectedRevision: current.expectedRevision,
+        requestKey: 'storyline-mapping-to-reject' }, 'candidate_ready')
+      const secondRef = { runId: second.result?.runId, expectedLastSequence: second.result?.lastSequence, candidateHash: second.result?.candidateHash }
+      const rejected = await finish(tool + 'change', { ...secondRef, requestKey: 'storyline-mapping-author-rejection',
+        change: { kind: 'reject' } }, 'cancelled')
+      expect(rejected.result).toMatchObject({ runId: secondRef.runId, confirmation: 'reject' })
+      expect(await nativeArcs()).toEqual(saved)
+      expect(calls).toBe(2)
+    }
+  } finally { await client.close() }
+}
+
 test('MCP records the native character lifecycle candidate, original reply and approved status',
   async ({ page }) => checkMcpCharacterLifecycle(page, 'independent-work'))
 test('MCP independent World records native character status with exact group and Work evidence',

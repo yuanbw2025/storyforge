@@ -202,6 +202,28 @@ test('the five-stage outline workshop follows the mounted narrative project gran
   }
 })
 
+test('chapter storyline mapping follows only the native narrative project grants', () => {
+  const prefix = 'storyforge_work_storyline_progress_'
+  const products = ['independent.longform', 'world-engine', 'independent.shortform', 'independent.screenplay',
+    'independent.comic', 'independent.motion-drama', 'upper.ttrpg', 'upper.character-chat', 'upper.ai-town',
+    'upper.text-adventure', 'upper.avg', 'upper.text-open-world']
+  const hash = 'a'.repeat(64)
+  for (const product of products) {
+    for (const scope of MCP_GRANT_SCOPES) {
+      const native = product === 'independent.longform' || product === 'world-engine'
+      const author = native && scope === 'workspace-author'
+      const read = author || native && scope === 'workspace-read'
+      const names = listMcpTools(scope, product).filter(tool => tool.name.startsWith(prefix))
+      assert.equal(names.length, author ? 5 : read ? 3 : 0, product + ' ' + scope)
+      assert.equal(parseMcpTool(scope, prefix + 'source', { chapterId: 1 }, product).ok, read)
+      assert.equal(parseMcpTool(scope, prefix + 'start', { requestKey: 'storyline-scope-test',
+        chapterId: 1, expectedRevision: hash }, product).ok, author)
+      assert.equal(parseMcpTool(scope, prefix + 'change', { requestKey: 'storyline-scope-test',
+        runId: 1, expectedLastSequence: 1, candidateHash: hash, change: { kind: 'adopt' } }, product).ok, author)
+    }
+  }
+})
+
 test('after-chapter settings and author skips are scoped to the native narrative projects', () => {
   const get = 'storyforge_work_chapter_after_settings_get'
   const change = 'storyforge_work_chapter_after_settings_change'

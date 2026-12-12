@@ -398,7 +398,7 @@ export async function adoptStorylineAnalysisCandidates(args: {
 }, transaction?: Transaction): Promise<Awaited<ReturnType<typeof adopt>>> {
   const scope = await resolveScope({ projectId: args.projectId, scope: args.scope }, transaction)
   const chapter = await assertChapterEvidence(scope, args.chapterId, firstEvidenceQuote(args.candidate), transaction)
-  const content = htmlToPlainText(chapter.content || '')
+  const content = htmlToPlainText(chapter.content || '').trim()
   const contentHash = transaction ? hashCanonicalValueInTransactionV1(content) : await hashStorylineContent(content)
   if (contentHash !== args.snapshot.chapterContentHash) {
     throw new Error('正文已变化，候选证据不再成立，请重新映射')
