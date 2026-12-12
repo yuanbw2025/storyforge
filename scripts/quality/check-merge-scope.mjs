@@ -422,6 +422,12 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => ['src/lib/open-world/catalog-author-repair.ts', 'src/lib/open-world/scene-scripts-production.ts', 'src/components/product/ProductProductionStudio.tsx'].includes(path))) {
     units.push('tests/regression/R-PRODUCTPROD1E-recovery-policy-ui.test.tsx')
   }
+  const providerModelCopy = paths.some(path => ['src/lib/types/ai.ts', 'src/i18n/provider-model-copy.ts', 'src/components/settings/AIConfigPanel.tsx', 'src/components/settings/RacesGatewayEvalPanel.tsx', 'scripts/i18n/project-provider-model-copy.mjs', 'scripts/i18n/project-provider-model-copy.test.mjs', 'docs/roadmap/internationalization-provider-model-copy-manifest.json'].includes(path))
+  if (providerModelCopy || paths.includes('i18n/translations.json')) {
+    scripts.add('check:i18n:provider-model-copy')
+    nodeTests.add('scripts/i18n/project-provider-model-copy.test.mjs')
+  }
+  if (providerModelCopy) units.push('tests/regression/R-I18N-settings-resource-captions.test.tsx')
   const worldRuleCanonical = paths.some(path => ['src/lib/types/world-rules.ts', 'src/i18n/world-rules-ui.ts', 'src/lib/ai/world-rules-context-text.ts', 'src/lib/ai/world-rules-manifest.ts', 'src/components/worldview/WorldRulesPanel.tsx', 'scripts/i18n/project-world-rule-sources.mjs', 'scripts/i18n/project-canonical-source-bindings.mjs'].includes(path))
   if (worldRuleCanonical || paths.includes('i18n/translations.json')) scripts.add('check:i18n:canonical-bindings')
   if (worldRuleCanonical) {

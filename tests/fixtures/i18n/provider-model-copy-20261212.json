@@ -1,0 +1,148 @@
+{
+  "schema": "storyforge.i18n.provider-model-copy-closure.v1",
+  "date": "2026-12-12",
+  "baseCommit": "1d271ecdabe0e42b619a9de72c7b8936f86f1bea",
+  "scope": {
+    "product": "Shared model/connection settings and RACES grader picker; product development",
+    "entry": "Canonical model presentation -> current-language table reads -> existing settings description and dropdown",
+    "owners": "Existing App config/presets remain owned by the existing store; canonical provider/model data and author names remain unchanged",
+    "lifecycle": "Read-only display; no new World/Work fields, context source, AI write target, DB table, migration, generation or release",
+    "language": "Use the single existing global setting. Custom model IDs/names and preset values in any language are retained without language detection."
+  },
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "6982da1b378e04a304a9da64c3cb047cc0310c2d6801bca812e93980ffe2aca2",
+    "rows": 78121,
+    "cells": 468726,
+    "missing": 0,
+    "changed": false
+  },
+  "canonicalModels": {
+    "source": {
+      "path": "src/lib/types/ai.ts",
+      "sha256": "7135672ce5a2c785aee02c9945e3b1844c1e8882b7ad995de1e601a22171eaa1"
+    },
+    "models": 54,
+    "translatedFields": 100,
+    "retainedProductNames": 2,
+    "duplicateModelIdsPreserved": [
+      "agnes-3.0-flash",
+      "agnes-3.0-pro"
+    ],
+    "defaultSelection": "Omitted index keeps the prior first-match behavior; explicit row index preserves different descriptions under duplicate IDs.",
+    "changed": false
+  },
+  "resourceChecks": {
+    "keys": 86,
+    "cells": 516,
+    "foreignControlChecks": 430,
+    "masterRows": 78121,
+    "masterCells": 468726,
+    "masterChanged": false,
+    "canonicalModelDataChanged": false,
+    "runtimeResourcesChanged": false,
+    "translatedMetadataOrigins": 100,
+    "retainedBrandIdentities": 2,
+    "missing": 0,
+    "fixedForeignHan": 0
+  },
+  "sourceCoverage": {
+    "scope": "Exact incremental refresh over the historical repository census; checked canonical model origins and unchanged other native proofs",
+    "summary": {
+      "collectedSourceRows": 62987,
+      "coveredSourceRows": 51420,
+      "unresolvedSourceRows": 11567,
+      "retainedUnusedTranslationRows": 782,
+      "sourceOccurrences": 81403,
+      "boundOccurrences": 64669,
+      "retainedOriginalOccurrences": 1285,
+      "unresolvedOccurrences": 15449,
+      "missingTranslations": 0,
+      "localeRulesPending": 873,
+      "mediaPending": 23,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "errors": []
+  },
+  "checks": {
+    "currentTargetedCases": 3,
+    "unaffectedSettingsCasesNotRepeated": 4,
+    "generatorCases": 5,
+    "canonicalSourceCases": 20,
+    "routingCases": 193,
+    "nodeCases": 218,
+    "types": {
+      "files": 4,
+      "baselineIsolated": true,
+      "before": 0,
+      "after": 0
+    },
+    "lintWarnings": 0,
+    "changedSourceUnreviewedAdditions": 0,
+    "actualOriginBindings": 100,
+    "realModelCalls": 0,
+    "foregroundWindows": 0
+  },
+  "corrections": {
+    "initialDraft": "An ID-keyed presentation map collapsed two pairs of existing catalog rows. Replaced it with source-ordered readers; canonical data, duplicate IDs and saved configurations were not edited.",
+    "generatedSyntax": "A temporary text replacement produced invalid TypeScript. The generator now parses generated output before writing; no functional test ran against that invalid draft.",
+    "testFixtures": "Preserve English-original source columns and create the normal output directory in the isolated generator fixture.",
+    "platformTypes": "Generated code uses hasOwnProperty.call under the existing ES2020 library target; no compiler-target upgrade.",
+    "typeBaseline": "The initial readFile override did not isolate root source files. The final checker overrides getSourceFile, rejects the new module in the old program and reports actual before/after diagnostics.",
+    "initialLogs": "Preserved outside Git; failed attempts are not counted as passing."
+  },
+  "maintenance": {
+    "generator": "scripts/i18n/project-provider-model-copy.mjs --write|--check",
+    "masterOnlyTranslations": true,
+    "generatedModuleNotEditable": true,
+    "newCanonicalConsumersRequireReview": true,
+    "sourceAndConsumerDriftBlockChecks": true,
+    "sourceColumnsAndControlsCheckedInAllLocales": true
+  },
+  "evidence": [
+    {
+      "path": "docs/roadmap/internationalization-provider-model-copy-manifest.json",
+      "sha256": "83b77ee09d6274fa10be0f47121a9cbbbb7ceb2c55f415f52a7574b5699ff3ea"
+    },
+    {
+      "path": "src/lib/types/ai.ts",
+      "sha256": "7135672ce5a2c785aee02c9945e3b1844c1e8882b7ad995de1e601a22171eaa1"
+    },
+    {
+      "path": "src/i18n/provider-model-copy.ts",
+      "sha256": "a11b2e97886c5c3ceaebf7fc3076b54b7fc313a8d170562450598d1939029426"
+    },
+    {
+      "path": "src/components/settings/AIConfigPanel.tsx",
+      "sha256": "7d482cff35641f649b64b3547fdfac933dd07bcc20c9ca820af71f6e2ebc57fc"
+    },
+    {
+      "path": "src/components/settings/RacesGatewayEvalPanel.tsx",
+      "sha256": "13d8277099a04c796f5581876f03485406bd44b787270b51698d07c572de3341"
+    },
+    {
+      "path": "scripts/i18n/project-provider-model-copy.mjs",
+      "sha256": "36196c0c53e8e537663a124d554fddfe887e06ed7da8d0319e75e79eaf4a1a30"
+    },
+    {
+      "path": "scripts/i18n/project-provider-model-copy.test.mjs",
+      "sha256": "62d5ff57228e672f89c925b364b8ed6a9de2ae15c4bcd48e27e9491e16de57d8"
+    },
+    {
+      "path": "scripts/i18n/project-canonical-source-bindings.mjs",
+      "sha256": "06bec66590248342f36c9bf7ff622d7437476c908ece268ff0904b289821f6a5"
+    },
+    {
+      "path": "scripts/quality/check-merge-scope.mjs",
+      "sha256": "38d90a935729a4f943a9c0708835aeeb4333a14e5140e2c3ba47bedc28dc20f6"
+    },
+    {
+      "path": "tests/regression/R-I18N-settings-resource-captions.test.tsx",
+      "sha256": "18c37ab7e64f7b5802ebff275e456531180bd86a5754a009e3a966fcaa5b2861"
+    }
+  ],
+  "wholeProjectAccepted": false,
+  "integratedMain": false
+}

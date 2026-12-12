@@ -1,6 +1,7 @@
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import { getProviderModelCopy } from '../../i18n/provider-model-copy'
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -108,13 +109,15 @@ export default function RacesGatewayEvalPanel() {
   ), [currentConfig, graderPreset])
   const graderOptions = useMemo(() => {
     if (!graderPresetConfig) return []
-    const options = [...(PROVIDER_MODELS[graderPresetConfig.provider] ?? [])]
+    const options = (PROVIDER_MODELS[graderPresetConfig.provider] ?? []).map((option, index) => ({
+      ...option, ...getProviderModelCopy(graderPresetConfig.provider, option.value, index),
+    }))
     const seen = new Set(options.map(option => option.value))
     for (const model of liveGraderModels) {
-      if (!seen.has(model)) options.push({ value: model, label: model, desc: '服务实时返回' })
+      if (!seen.has(model)) options.push({ value: model, label: model, desc: sfProjectCopy.text('/source_1cc6c6c8ff7224b3cb52dd0b') })
     }
     return options
-  }, [graderPresetConfig, liveGraderModels])
+  }, [graderPresetConfig, liveGraderModels, sfProjectCopy])
   const graderConfig = useMemo(() => graderPresetConfig ? ({
     ...graderPresetConfig,
     model: graderModel || graderPresetConfig.model,

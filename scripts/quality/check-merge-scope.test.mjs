@@ -2123,3 +2123,14 @@ test('shared integer diagnostics select native labels and existing runtime behav
   }
   assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-TTRPGOPEN3-manual-action.test.ts'))
 })
+
+test('canonical model metadata and its readers select the fixed-copy and configuration-preservation checks', () => {
+  for (const file of ['src/lib/types/ai.ts', 'src/i18n/provider-model-copy.ts', 'src/components/settings/AIConfigPanel.tsx', 'src/components/settings/RacesGatewayEvalPanel.tsx']) {
+    const next = plan([file], present)
+    assert.ok(next.scripts.includes('check:i18n:provider-model-copy'))
+    assert.ok(next.nodeTests.includes('scripts/i18n/project-provider-model-copy.test.mjs'))
+    assert.ok(next.units.includes('tests/regression/R-I18N-settings-resource-captions.test.tsx'))
+  }
+  assert.ok(plan(['i18n/translations.json'], present).scripts.includes('check:i18n:provider-model-copy'))
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-settings-resource-captions.test.tsx'))
+})

@@ -13163,6 +13163,19 @@
       "masterChanged": false,
       "realModelCalls": 0,
       "integratedMain": false
+    },
+    {
+      "id": "provider-model-copy-20261212",
+      "date": "2026-12-12",
+      "status": "complete-within-batch-only",
+      "baseCommit": "1d271ecdabe0e42b619a9de72c7b8936f86f1bea",
+      "proof": "tests/fixtures/i18n/provider-model-copy-20261212.json",
+      "modelRows": 54,
+      "canonicalOrigins": 100,
+      "resourceKeys": 86,
+      "masterChanged": false,
+      "realModelCalls": 0,
+      "integratedMain": false
     }
   ],
   "verificationPolicy": {
@@ -13317,15 +13330,14 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-12 当前：唯一六语言总表 78,121 行、468,726 格，缺译 0；App/播放器 54,886/30,210 key、510,576 个运行格，原生 1,044 格。来源历史盘点加增量 81,303 处，绑定 64,468；15,550 个来源角色、11,628 个来源行、23 项媒资、873 个语言规则及整体验收待处理。这些角色不是欠译或完成率；外语 ready:false，完整国际化未实现。",
+    "translationStatus": "2026-12-12 当前：唯一六语言总表 78,121 行、468,726 格，缺译 0；App/播放器 54,886/30,210 key、510,576 个运行格，原生 1,044 格。来源历史盘点加增量 81,403 处，绑定 64,669；15,449 个来源角色、11,567 个来源行、23 项媒资、873 个语言规则及整体验收待处理。这些角色不是欠译或完成率；外语 ready:false，完整国际化未实现。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
       "Resolve the remaining machine/control ownership and binding roles at their actual callers; source collection alone is not acceptance.",
       "Review language-sensitive comparisons, switch/case markers, Markdown headings and structured examples together with matching rules; preserve genuine machine identities and author originals.",
       "Bind every collected project surface, client, player, document and media resource to the selected global language without rewriting user content. Check loading and switching centrally, then resolve only actual platform or locale differences.",
-      "The 13 preserved original kinship lexemes and their relationship-matching RegExp still require multilingual applicability review during uniform integration; machine classification does not establish functional coverage.",
-      "Localize the existing provider/model descriptions and labels at their actual settings and grader-picker consumers; keep model IDs, stored presets and canonical lifecycle metadata unchanged."
+      "The 13 preserved original kinship lexemes and their relationship-matching RegExp still require multilingual applicability review during uniform integration; machine classification does not establish functional coverage."
     ],
     "mediaClassification": "The source index records exact-byte discovery classifications, verified project captions, original evidence and required locale editions. Artwork without detected project copy and checked common font glyphs are not full display or native acceptance.",
     "translationSnapshot": {
@@ -15927,8 +15939,8 @@
     },
     "latestScopedClosure": {
       "date": "2026-12-12",
-      "proof": "tests/fixtures/i18n/runtime-integer-diagnostics-20261212.json",
-      "scope": "Shared integer diagnostic labels at actual TTRPG parser/reducer consumers; author strings and validation semantics preserved",
+      "proof": "tests/fixtures/i18n/provider-model-copy-20261212.json",
+      "scope": "Canonical provider/model descriptions and labels at the existing settings and grader readers; machine IDs, order, duplicate rows and author presets preserved",
       "masterRows": 78121,
       "wholeProjectRescanned": false,
       "wholeProjectAccepted": false

@@ -17,6 +17,7 @@ import { hasUnmatchedSessionCredentialV1, useAIConfigStore, type TestResult } fr
 import EmbeddingConfigCard from './EmbeddingConfigCard'
 import type { AIConfig, AIProvider } from '../../lib/types'
 import { PROVIDER_MODELS } from '../../lib/types'
+import { getProviderModelCopy } from '../../i18n/provider-model-copy'
 import { allowsSamplingTemperature, getModelRetirement, getModelRetirementPlan } from '../../lib/ai/provider-model-lifecycle'
 import { isAIConfigReady } from '../../lib/ai/config-readiness'
 import { useDialog } from '../shared/Dialog'
@@ -434,7 +435,7 @@ const sfDisplayProviderOptions = PROVIDER_OPTIONS.map(option => ({ ...option, ..
                     ))}
                   </select>
                   {(() => {
-                    const selected = PROVIDER_MODELS[config.provider]?.find((m) => m.value === config.model)
+                    const selected = getProviderModelCopy(config.provider, config.model)
                     return selected?.desc ? (
                       <p className="mt-1 text-xs text-text-muted">{selected.desc}</p>
                     ) : null

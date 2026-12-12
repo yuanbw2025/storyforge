@@ -1,3 +1,6 @@
+import RacesGatewayEvalPanel from '../../src/components/settings/RacesGatewayEvalPanel'
+import { PROVIDER_MODELS } from '../../src/lib/types/ai'
+import { getProviderModelCopy } from '../../src/i18n/provider-model-copy'
 import { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
@@ -127,4 +130,59 @@ it('switches world resource type and fixed JSON labels without re-reading or cha
   expect(query.value).toBe(author); expect([...host.querySelectorAll('select')]).toEqual(selectors); expect(selectors.map(node => [...node.options].map(option => option.value))).toEqual(values)
   expect(read).toHaveBeenCalledTimes(reads); expect(list).toHaveBeenCalledTimes(lists); expect(open).toHaveBeenCalledTimes(opens); expect(search).not.toHaveBeenCalled(); expect(evidence).not.toHaveBeenCalled()
   expect(JSON.stringify(descriptor)).toBe(original); expect(await snapshot()).toEqual(before)
+})
+
+
+it('loads every canonical model label and description from all six columns without changing the metadata', async () => {
+  const original = JSON.stringify(PROVIDER_MODELS)
+  for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+    await changeLanguage(locale)
+    for (const [provider, options] of Object.entries(PROVIDER_MODELS)) for (const [index, option] of options.entries()) {
+      const copy = getProviderModelCopy(provider, option.value, index)!
+      expect(copy).toBeDefined()
+      if (locale === 'zh-CN') expect(copy).toEqual({ label: option.label, ...(option.desc === undefined ? {} : { desc: option.desc }) })
+      else expect([copy.label, copy.desc ?? ''].join('')).not.toMatch(/\p{Script=Han}/u)
+    }
+  }
+  expect(JSON.stringify(PROVIDER_MODELS)).toBe(original)
+  const duplicateIndices = PROVIDER_MODELS.agnes.flatMap((option, index) => option.value === 'agnes-3.0-flash' ? [index] : [])
+  expect(duplicateIndices).toHaveLength(2)
+  expect(getProviderModelCopy('agnes', 'agnes-3.0-flash')).toEqual(getProviderModelCopy('agnes', 'agnes-3.0-flash', duplicateIndices[0]))
+  expect(getProviderModelCopy('agnes', 'agnes-3.0-flash', duplicateIndices[0])!.desc).not.toBe(getProviderModelCopy('agnes', 'agnes-3.0-flash', duplicateIndices[1])!.desc)
+  expect(getProviderModelCopy('custom', author)).toBeUndefined()
+  expect(getProviderModelCopy('deepseek', author)).toBeUndefined()
+  expect(getProviderModelCopy('__proto__', author)).toBeUndefined()
+}, 20000)
+
+it('re-displays model help in the selected language while retaining model IDs and stored connection values', async () => {
+  useAIConfigStore.setState({ config: { ...preset.config, provider: 'deepseek', model: 'deepseek-v4-flash' } })
+  await act(async () => root.render(<DialogProvider><AIConfigPanel/></DialogProvider>))
+  const description = getProviderModelCopy('deepseek', 'deepseek-v4-flash')!.desc!
+  const paragraph = [...host.querySelectorAll('p')].find(p => p.textContent === description)!
+  expect(paragraph).toBeDefined()
+  const model = host.querySelector<HTMLSelectElement>('select[title="deepseek-v4-flash"]')!, values = [...model.options].map(o => o.value)
+  const before = JSON.stringify(useAIConfigStore.getState().config)
+  await act(async () => { await changeLanguage('de') })
+  expect(paragraph.isConnected).toBe(true); expect(paragraph.textContent).toBe(getProviderModelCopy('deepseek', 'deepseek-v4-flash')!.desc)
+  expect(paragraph.textContent).not.toBe(description); expect(model.value).toBe('deepseek-v4-flash')
+  expect([...model.options].map(o => o.value)).toEqual(values); expect(JSON.stringify(useAIConfigStore.getState().config)).toBe(before)
+  expect(models).not.toHaveBeenCalled()
+})
+
+it('refreshes only grader-option captions on language changes and preserves canonical model values and author preset names', async () => {
+  const presets: AIConfigPreset[] = [
+    { ...preset, id: 'generator.synthetic', name: author, config: { ...preset.config, provider: 'agnes', model: 'agnes-2.5-flash' } },
+    { ...preset, id: 'grader.synthetic', name: 'deepseek-v4 ' + author, config: { ...preset.config, provider: 'doubao', model: 'doubao-seed-2-0-lite-260428' } },
+  ]
+  useAIConfigStore.setState({ presets })
+  await act(async () => root.render(<DialogProvider><RacesGatewayEvalPanel/></DialogProvider>))
+  const picker = [...host.querySelectorAll<HTMLSelectElement>('select')].find(s => [...s.options].some(o => o.value === 'doubao-seed-2-0-lite-260428'))!
+  expect(picker).toBeDefined()
+  const before = JSON.stringify(useAIConfigStore.getState().presets), values = [...picker.options].map(o => o.value), selected = picker.value
+  expect(picker.options[0].textContent).toBe(getProviderModelCopy('doubao', values[0], 0)!.label)
+  await act(async () => { await changeLanguage('de') })
+  expect(picker.isConnected).toBe(true); expect([...picker.options].map(o => o.value)).toEqual(values); expect(picker.value).toBe(selected)
+  for (const [index, option] of [...picker.options].entries()) expect(option.textContent).toBe(getProviderModelCopy('doubao', option.value, index)!.label)
+  expect([...picker.options].map(o => o.textContent).join('')).not.toMatch(/\p{Script=Han}/u)
+  expect(JSON.stringify(useAIConfigStore.getState().presets)).toBe(before); expect(models).not.toHaveBeenCalled()
 })

@@ -6,6 +6,7 @@ import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {reconcileReferenceSourceBindings} from './project-reference-source-bindings.mjs'
 import {reconcileKitSourceBindings} from './project-kit-source-bindings.mjs'
+import { PROVIDER_MODEL_COPY_CONSUMERS } from './project-provider-model-copy.mjs'
 
 const locales=['zh-CN','en','fr','de','it','es']
 const hash=value=>createHash('sha256').update(value).digest('hex')
@@ -13,6 +14,7 @@ const isHash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value)
 const fail=()=>{throw Error('I18N_CANONICAL_SOURCE_BINDING_INVALID')}
 const sharedCaptionConsumers=JSON.parse(fs.readFileSync(new URL('./shared-caption-consumers.json',import.meta.url),'utf8')).consumers
 const reviewedConsumers={
+ providerModels: PROVIDER_MODEL_COPY_CONSUMERS,
  chatInstructions:[
   {path:'src/i18n/chat-instruction-copy.ts',sha256:'39e8479591cb137eb0baa214227f306ff1eade7fa8da78f5ac79fd0783cb86ba'},
   {path:'src/i18n/chat-action-instructions.ts',sha256:'017c75b11e4a7aec4beb52252d5cff201ed309a5d8e3cdcdf41bd9defd8b8510'},
@@ -205,6 +207,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
   ]
 }
 const profiles={
+ providerModels:{manifest:'docs/roadmap/internationalization-provider-model-copy-manifest.json',script:'scripts/i18n/project-provider-model-copy.mjs',schema:'storyforge.i18n.provider-model-copy.v1',source:'src/lib/types/ai.ts',runtime:'src/i18n/provider-model-copy.ts'},
  chatInstructions:{manifest:'docs/roadmap/internationalization-chat-action-instructions.json',script:'scripts/i18n/project-chat-action-instructions.mjs',schema:'storyforge.i18n.chat-action-instructions.v1',multiSource:true,runtime:'src/i18n/chat-action-instructions.generated.ts'},
 codexMetadata:{"manifest":"docs/roadmap/internationalization-shared-captions-codex-manifest.json","script":"scripts/i18n/project-shared-captions.mjs","schema":"storyforge.i18n.shared-captions.v1","source":"src/lib/types/codex.ts","runtime":"src/i18n/codex-fields.ts"},
 workLabels:{"manifest":"docs/roadmap/internationalization-shared-captions-work-manifest.json","script":"scripts/i18n/project-shared-captions.mjs","schema":"storyforge.i18n.shared-captions.v1","source":"src/lib/types/project.ts","runtime":"src/i18n/work-info.ts"},
