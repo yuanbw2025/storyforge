@@ -25878,12 +25878,15 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
     }, connection)
     await installBrowserServiceCapacityFixtureV1(page, connection, 64000)
     const requestHashes: string[] = []
+    let releaseFirstModelReply!: () => void
+    const firstModelReply = new Promise<void>(resolve => { releaseFirstModelReply = resolve })
     const geography = '北溪从雾脊山流向灯塔港，东潮和西岛由潮峡分隔。'
     let nodeName = ''
     await page.route(connection.baseUrl + '/chat/completions', async route => {
       const request = JSON.stringify(route.request().postDataJSON())
       expect(request).toContain(geography)
       requestHashes.push(createHash('sha256').update(request).digest('hex'))
+      if (requestHashes.length === 1) await firstModelReply
       const content = JSON.stringify({ seed: 'same-native-map', mapName: nodeName, pointCount: 5000,
         landRatio: 0.68, continentCount: 1, stateCount: 2, burgDensity: 0.2, temperatureShift: 0,
         precipitationFactor: 1, heightmapTemplate: 'pangea', namingStyle: 'chinese',
@@ -25913,6 +25916,14 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
       const initial = await readMap()
       expect(initial.result).toMatchObject({ hasSavedMap: false, candidate: null })
       await page.getByRole('button', { name: 'AI 生成地图', exact: true }).click()
+      await expect.poll(() => requestHashes.length).toBe(1)
+      const overlap = await invoke(client, 'world_map_generate', { requestKey: 'parity-overlapping-map', worldNodeId,
+        mode: 'voronoi', expectedRevision: initial.result?.revision })
+      expect(overlap.state).toBe('awaiting_author')
+      await approve()
+      await waitForOperation(client, overlap.operationId!, 'conflict')
+      expect(requestHashes).toHaveLength(1)
+      releaseFirstModelReply()
       await expect(page.getByText('地图候选尚未写入', { exact: true })).toBeVisible()
       const fromView = await readMap()
       const nativeCandidate = fromView.result?.candidate as { runId: number; candidateHash: string; mapConfigHash: string }
@@ -25948,9 +25959,12 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
       expect(savedBytes.equals(originalBytes)).toBe(true)
       await test.info().attach('world-map-native-parity', { contentType: 'application/json', body: JSON.stringify({
         purpose, modelRequests: requestHashes.length, modelInputHash: requestHashes[0], nativeDraftMatchedSavedExport: true,
-        mapSha256: createHash('sha256').update(savedBytes).digest('hex'), differentNativeRuns: true,
+        mapSha256: createHash('sha256').update(savedBytes).digest('hex'), differentNativeRuns: true, overlappingRequestsRejected: true,
       }) })
-    } finally { await client.close() }
+    } finally {
+      releaseFirstModelReply()
+      await client.close()
+    }
   })
 
   test('MCP preserves map adoption at grant revocation in ' + purpose, async ({ page }) => {

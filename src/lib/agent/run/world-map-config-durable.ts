@@ -10,7 +10,7 @@ import {
   readVoronoiMapPromptTemplateSnapshotV1,
 } from '../../ai/adapters/voronoi-map-adapter'
 import type { AIConfig, ChatMessage, WorkspaceScope, WorldNode } from '../../types'
-import type { AgentRunEventPayloadByTypeV1 } from '../../types/agent-run'
+import type { AgentRunEventPayloadByTypeV1, AgentRunRecord } from '../../types/agent-run'
 import { atlasDraftPrompt, parseAtlasDraft } from '../../world-map/atlas/draft'
 import type { MapGenConfig } from '../../world-map/engine'
 import { assembleContext } from '../../registry/assemble-context'
@@ -36,6 +36,10 @@ import { createVerificationReceiptV1 } from './verification-receipt'
 import { canonicalStringify, hashCanonicalValue } from './hash'
 
 export const WORLD_MAP_CONFIG_STEP_ID_V1 = 'world-origin:map-config' as const
+
+export class WorldMapConfigRunConflictV1 extends Error {
+  constructor() { super('当前世界节点已有地图运行或待确认候选，请先处理原运行。') }
+}
 
 /**
  * B20a: the frozen contract budget is an accounting/governance ceiling, never a
@@ -143,6 +147,12 @@ function contractTargetsWorldNode(contractJson: unknown, worldNodeId: number): b
   } catch {
     return false
   }
+}
+
+function targetsMapNode(row: AgentRunRecord, worldGroupId: number | null, worldNodeId: number): boolean {
+  return sameWorldGroup(row.worldGroupId, worldGroupId)
+    && typeof row.contractJson === 'string' && row.contractJson.includes('world-origin.map-config')
+    && contractTargetsWorldNode(row.contractJson, worldNodeId)
 }
 
 async function readTargetNode(
@@ -445,9 +455,22 @@ export async function generateWorldMapConfigCandidateV1(input: {
     scope: input.scope,
     worldGroupId: input.worldGroupId,
     contract: contract(input.scope, input.worldGroupId, node, input.atlasDraft, inputBudgetTokens),
+    initialize: {
+      tables: [],
+      async record(created, transaction) {
+        const active = await transaction.table<AgentRunRecord, number>(db.agentRuns.name)
+          .where('workId').equals(input.scope.workId).and(row =>
+            row.id !== created.run.id && row.projectId === input.scope.projectId
+            && ['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(row.status)
+            && targetsMapNode(row, input.worldGroupId, input.worldNodeId)).first()
+        if (active) throw new WorldMapConfigRunConflictV1()
+        // Commit the initial running state with the Run so other windows can
+        // see it immediately and recovery can find it after a process exit.
+        const scheduled = await appendMapRunEventInTransaction(input.scope, created, 'step.scheduled', { stepId: WORLD_MAP_CONFIG_STEP_ID_V1 })
+        return appendMapRunEventInTransaction(input.scope, scheduled, 'step.started', { stepId: WORLD_MAP_CONFIG_STEP_ID_V1, attempt: 1 })
+      },
+    },
   })
-  snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: WORLD_MAP_CONFIG_STEP_ID_V1 })
-  snapshot = await append(input.scope, snapshot, 'step.started', { stepId: WORLD_MAP_CONFIG_STEP_ID_V1, attempt: 1 })
 
   const assembled = await assembleWorldMapContext(input.scope, input.worldGroupId, inputBudgetTokens)
   const manifest = await createContextManifestFromAssemblyV1({
@@ -588,12 +611,10 @@ export async function readPendingWorldMapConfigCandidateV1(input: {
   worldNodeId: number
   repairCheckpoint?: boolean
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: WorldMapConfigCandidateV1; adoptionOperationId?: string } | null> {
-  const rows = (await readOwnedRows<any>(input.scope, 'agentRuns', { owner: 'work' }))
+  const rows = (await readOwnedRows<AgentRunRecord>(input.scope, 'agentRuns', { owner: 'work' }))
     .filter(row => (
       ['awaiting_confirmation', 'running', 'verifying'].includes(row.status)
-      && sameWorldGroup(row.worldGroupId, input.worldGroupId)
-      && row.contractJson?.includes('world-origin.map-config')
-      && contractTargetsWorldNode(row.contractJson, input.worldNodeId)
+      && targetsMapNode(row, input.worldGroupId, input.worldNodeId)
     ))
     .sort((left, right) => (right.id ?? 0) - (left.id ?? 0))
   for (const row of rows) {
@@ -622,12 +643,10 @@ export async function readRecoverableWorldMapConfigRunV1(input: {
   worldGroupId: number | null
   worldNodeId: number
 }): Promise<{ snapshot: AgentRunSnapshotV1; safeToResume: boolean; candidateHash?: string } | null> {
-  const rows = (await readOwnedRows<any>(input.scope, 'agentRuns', { owner: 'work' }))
+  const rows = (await readOwnedRows<AgentRunRecord>(input.scope, 'agentRuns', { owner: 'work' }))
     .filter(row => (
       ['running', 'paused'].includes(row.status)
-      && sameWorldGroup(row.worldGroupId, input.worldGroupId)
-      && row.contractJson?.includes('world-origin.map-config')
-      && contractTargetsWorldNode(row.contractJson, input.worldNodeId)
+      && targetsMapNode(row, input.worldGroupId, input.worldNodeId)
     ))
     .sort((left, right) => (right.id ?? 0) - (left.id ?? 0))
   for (const row of rows) {
@@ -819,7 +838,7 @@ export async function readWorldMapConfigAdoptionV1(input: { scope: WorkspaceScop
 
 const mapRejectionReason = (operationId?: string) => 'author-rejected-world-map-config' + (operationId ? `:${operationId}` : '')
 
-function appendMapAuthorEvent<T extends 'confirmation.recorded' | 'run.cancelled' | 'candidate.persisted'>(scope: WorkspaceScope,
+function appendMapRunEventInTransaction<T extends 'step.scheduled' | 'step.started' | 'confirmation.recorded' | 'run.cancelled' | 'candidate.persisted'>(scope: WorkspaceScope,
   snapshot: AgentRunSnapshotV1, type: T, payload: AgentRunEventPayloadByTypeV1[T]) {
   const event = parseAgentRunEventV1({ version: 1, runId: snapshot.run.id, projectId: snapshot.run.projectId,
     worldGroupId: snapshot.run.worldGroupId ?? null, generation: snapshot.projection.generation,
@@ -852,14 +871,14 @@ export async function rejectWorldMapConfigCandidateV1(input: {
     if (authority) await Dexie.waitFor(authority.assertMayCommit(transaction))
     const step = current.projection.steps[WORLD_MAP_CONFIG_STEP_ID_V1]
     if (current.projection.state === 'awaiting_confirmation') {
-      current = await appendMapAuthorEvent(scope, current, 'confirmation.recorded', {
+      current = await appendMapRunEventInTransaction(scope, current, 'confirmation.recorded', {
         stepId: WORLD_MAP_CONFIG_STEP_ID_V1, candidateHash: candidate.candidateHash, decision: 'reject',
       })
     } else if (authority || current.projection.state !== 'running'
       || step?.confirmation !== 'reject' || step.candidateHash !== candidate.candidateHash) {
       throw new Error('世界地图候选不在等待确认状态。')
     }
-    const cancelled = await appendMapAuthorEvent(scope, current, 'run.cancelled', { reason: mapRejectionReason(authority?.operationId) })
+    const cancelled = await appendMapRunEventInTransaction(scope, current, 'run.cancelled', { reason: mapRejectionReason(authority?.operationId) })
     if (authority) await Dexie.waitFor(authority.assertMayCommit(transaction))
     return cancelled
   }))
@@ -927,12 +946,12 @@ export async function applyWorldMapConfigRecoveryV1(input: WorldMapRecoveryTarge
         if (!latest || latest.id !== verified.checkpoint.id || canonicalStringify(latest) !== canonicalStringify(verified.checkpoint)) {
           throw new Error('世界地图检查点已更新。')
         }
-        restored = await appendMapAuthorEvent(scope, snapshot, 'candidate.persisted', {
+        restored = await appendMapRunEventInTransaction(scope, snapshot, 'candidate.persisted', {
           stepId: WORLD_MAP_CONFIG_STEP_ID_V1, attempt: 1, candidateHash: saved.candidate.candidateHash, requiresConfirmation: true,
         })
       } else {
         if (!['running', 'paused'].includes(snapshot.projection.state)) throw new Error('世界地图运行不在可放弃状态。')
-        restored = await appendMapAuthorEvent(scope, snapshot, 'run.cancelled', { reason: mapAbandonReason(input.operationId) })
+        restored = await appendMapRunEventInTransaction(scope, snapshot, 'run.cancelled', { reason: mapAbandonReason(input.operationId) })
       }
       await Dexie.waitFor(input.assertMayCommit(transaction))
       return { snapshot: restored, candidate: saved?.candidate ?? null }

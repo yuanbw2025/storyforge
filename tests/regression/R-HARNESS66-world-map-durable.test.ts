@@ -159,6 +159,31 @@ describe.sequential('R-HARNESS66 · 世界地图 durable 配置候选与定点�
     expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBeUndefined()
   })
 
+  it('starts one run for concurrent native requests to the same map', async () => {
+    const fixture = await seed('并发生成')
+    const runAI = vi.fn(async () => response())
+    const target = { scope: fixture.scope, worldGroupId: fixture.worldGroupId, worldNodeId: fixture.worldNodeId }
+    const attempts = await Promise.allSettled([
+      generateWorldMapConfigCandidateV1({ ...target, runAI }),
+      generateWorldMapConfigCandidateV1({ ...target, runAI }),
+    ])
+    expect(runAI).toHaveBeenCalledTimes(1)
+    const accepted = attempts.find(result => result.status === 'fulfilled')
+    const blocked = attempts.find(result => result.status === 'rejected')
+    expect(blocked?.reason).toMatchObject({ message: expect.stringContaining('已有地图运行或待确认候选') })
+    expect(accepted?.value.snapshot.projection.state).toBe('awaiting_confirmation')
+    const runId = accepted!.value.snapshot.run.id
+    expect(await db.agentRuns.toCollection().primaryKeys()).toEqual([runId])
+    expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBeUndefined()
+    const other = await generateWorldMapConfigCandidateV1({ ...target, worldNodeId: fixture.siblingNodeId,
+      runAI: async () => response('雾海层') })
+    expect(other.candidate.worldNodeId).toBe(fixture.siblingNodeId)
+    await rejectWorldMapConfigCandidateV1({ scope: fixture.scope, worldGroupId: fixture.worldGroupId, runId })
+    const retry = await generateWorldMapConfigCandidateV1({ ...target, runAI })
+    expect(retry.snapshot.run.id).not.toBe(runId)
+    expect(runAI).toHaveBeenCalledTimes(2)
+  })
+
   it('提交时撤销外部授权会回滚正式地图写入', async () => {
     const fixture = await seed()
     const generated = await generate(fixture)

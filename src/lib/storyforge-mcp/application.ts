@@ -9217,6 +9217,9 @@ export class McpApplication {
             id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId: snapshot.run.id },
           })
         },
+      }).catch(error => {
+        if (error instanceof run.WorldMapConfigRunConflictV1) throw new McpActionError('conflict', error.message)
+        throw error
       })
       indicateMapChanged(owner.scope.projectId)
       return { state: 'candidate_ready', result: {
