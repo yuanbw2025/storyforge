@@ -27,16 +27,14 @@ def choose_folder(target: str):
             xdotool("windowactivate", "--sync", window)
             xdotool("key", "--clearmodifiers", "ctrl+l")
             sleep(0.25)
+            xdotool("key", "--clearmodifiers", "ctrl+a")
             xdotool("type", "--clearmodifiers", "--delay", "2", str(folder))
             sleep(0.25)
-            xdotool("key", "--clearmodifiers", "Return")
-            # The first Return can navigate to the typed directory. GTK's
-            # chooser still needs its Select action when it stays open.
-            sleep(0.6)
-            if window in xdotool("search", "--onlyvisible", "--name", PICKER_TITLE, check=False).stdout.split():
-                action = choose_permission(["Select", "Open"], 1)
-                if not action and window in xdotool("search", "--onlyvisible", "--name", PICKER_TITLE, check=False).stdout.split():
-                    xdotool("key", "--clearmodifiers", "Return")
+            # Pressing Return in GTK's location entry completes the path.
+            # Click the actual Open button in the identified chooser window.
+            geometry = dict(line.split("=", 1) for line in xdotool("getwindowgeometry", "--shell", window).stdout.splitlines() if "=" in line)
+            xdotool("mousemove", "--window", window, str(int(geometry["WIDTH"]) - 46), str(int(geometry["HEIGHT"]) - 23))
+            xdotool("click", "1")
             return {"title": PICKER_TITLE[1:-1], "folder": folder.name}
         sleep(0.15)
     raise RuntimeError("The native folder chooser did not appear.")
