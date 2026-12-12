@@ -18,7 +18,7 @@ export function resolveChapterDisplayMeta(
   }
 }
 
-export function editorChapterWorldGroup(multiWorld: boolean | undefined, outline: OutlineNode | undefined, nodes: OutlineNode[]) {
+export function editorChapterWorldGroup(multiWorld: boolean | undefined, outline: OutlineNode | null | undefined, nodes: OutlineNode[]) {
   if (!multiWorld) return null
   let current = outline
   const seen = new Set<number>()
