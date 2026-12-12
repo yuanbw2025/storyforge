@@ -43,6 +43,7 @@ export interface McpReceipt {
   nativeFeedback?: import('./feedback').McpFeedbackReceipt
   nativeCloudBackupRevision?: string
   nativeReferenceId?: number
+  nativeReferenceAnalysisResult?: Pick<McpResult, 'state' | 'message' | 'result'>
   nativeSnapshotId?: number
   nativeCoverAdoption?: { draftId: number; operationKey: string }
   nativeLongformDraftIntent?: import('./longform-draft').McpLongformDraftIntent
@@ -166,7 +167,7 @@ export async function readMcpReceiptByRequest(scopeKey: string, name: string, re
 type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | 'nativeWorkspaceUid' |
   'nativeLibraryOpen' | 'nativeWorkspacePackageHash' | 'nativeStyleDecision' | 'nativeSourceSha256' | 'nativeFolderRestore' |
   'nativeFolderPermission' | 'nativeFolderChapterDeletion' | 'nativeCommunityReceipt' | 'nativeFeedback' |
-  'nativeCloudBackupRevision' | 'nativeSnapshotId' | 'nativeReferenceId' | 'nativeCoverAdoption' |
+  'nativeCloudBackupRevision' | 'nativeSnapshotId' | 'nativeReferenceId' | 'nativeReferenceAnalysisResult' | 'nativeCoverAdoption' |
   'nativeLongformDraftIntent' | 'nativeSourceDeclarationHash' | 'nativeOriginalChapterCount' | 'nativeVolumeUid' |
   'nativeDerivedRelease' | 'nativeForeshadowDecision' | 'nativeCultivationProgressDecision' | 'nativeTimelineSelection' |
   'nativeInventorySelection' | 'nativeEmotionDecision' | 'nativeSceneVerificationGroupId' |

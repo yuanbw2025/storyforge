@@ -1355,7 +1355,7 @@ const registry = Object.freeze({
     'Ask the author to activate the inspected version for the current work’s writing references. Return the original native commit receipt.',
     { requestKey, referenceId: id, runId: id, expectedRevision: hash }, { destructiveHint: true }),
   storyforge_document_reference_analysis_resume: tool(author, 'Run or resume the original native bookshelf analysis',
-    'Approve the exact saved version and the configured model in StoryForge. Resume the native checkpoint. A generated report remains a candidate for a separate decision.',
+    'Approve the exact saved version and the configured model in StoryForge. Resume the native checkpoint. Use storyforge_operation_cancel to stop waiting. A report remains a candidate for a separate decision.',
     { requestKey, referenceId: id, runId: id, expectedRevision: hash }, { openWorldHint: true }),
   storyforge_document_reference_analysis_discard: tool(author, 'Discard an inactive native bookshelf analysis version',
     'Confirm the exact version and its local source and analysis chunks. The current active version must be replaced before it can be discarded.',

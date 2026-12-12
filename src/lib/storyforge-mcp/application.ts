@@ -2759,6 +2759,15 @@ export class McpApplication {
       const native = await recoverMcpReferenceSource(await readAuthorizedWorkspace(this.auth), row.nativeReferenceId, row.id, row.nativeSourceSha256)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
+    if (row.name === 'storyforge_document_reference_analysis_resume' && row.nativeReferenceId && row.nativeRunId &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (row.nativeReferenceAnalysisResult) return { ...row.nativeReferenceAnalysisResult, operationId: row.id }
+      const { getMcpReferenceAnalysis } = await import('./reference-analysis')
+      const native = await getMcpReferenceAnalysis(owner, { referenceId: row.nativeReferenceId, runId: row.nativeRunId })
+      return { state: 'needs_verification', operationId: row.id, result: native,
+        message: 'The operation receipt was interrupted. Inspect the saved native analysis before continuing.' }
+    }
     if (row.name === 'storyforge_short_novel_candidate_generate' && row.nativeRunId
       && ['running', 'needs_verification', 'candidate_ready'].includes(row.state) && !this.executing.has(row.id)) {
       const { readMcpShortNovelGeneration } = await import('./short-novel')
@@ -6559,6 +6568,8 @@ export class McpApplication {
         ...(importedAdaptation.original ? { nativeSourceSha256: importedAdaptation.original.digest } : {}),
       } : {}),
       ...(command.name === 'storyforge_document_reference_analysis_prepare' ? { nativeReferenceId: command.args.referenceId } : {}),
+      ...(command.name === 'storyforge_document_reference_analysis_resume'
+        ? { nativeReferenceId: command.args.referenceId, nativeRunId: command.args.runId } : {}),
       ...(command.name === 'storyforge_work_cover_image_adopt'
         ? { nativeCoverAdoption: { draftId: command.args.draftId, operationKey: crypto.randomUUID() } } : {}),
       ...(command.name === 'storyforge_work_cover_image_recover' ? { nativeRunId: command.args.runId } : {}),
@@ -6708,6 +6719,7 @@ export class McpApplication {
       || command.name === 'storyforge_work_scene_outline_workshop_generate'
       || command.name === 'storyforge_screenplay_generate'
       || command.name === 'storyforge_short_novel_candidate_generate'
+      || command.name === 'storyforge_document_reference_analysis_resume'
       || command.name === 'storyforge_world_narrative_compile_start'
       || command.name === 'storyforge_world_narrative_compile_control' && command.args.action === 'resume'
       ? new AbortController() : undefined
@@ -9014,7 +9026,13 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_document_reference_analysis_resume') {
       const { resumeMcpReferenceAnalysis } = await import('./reference-analysis')
-      return resumeMcpReferenceAnalysis(owner, this.auth, command.args, pending.model)
+      const signal = this.cancellableRequests.get(row.id)?.controller.signal
+      if (!signal) throw new Error('The bookshelf request lost its cancellation control.')
+      const result = await resumeMcpReferenceAnalysis(owner, this.auth, command.args, pending.model, signal)
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeReferenceAnalysisResult: result } })
+      if (!saved) throw new Error('The native bookshelf result could not be recorded.')
+      return result
     }
     if (command.name === 'storyforge_work_style_calibration_start') {
       const session = await this.calibrationSession()

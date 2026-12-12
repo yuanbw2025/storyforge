@@ -179,6 +179,7 @@ export interface ReferenceAnalysisExecutionGuardV1 {
 }
 
 export async function runRefAnalysis(refId: number, requestedRunId?: number, authority?: ReferenceAnalysisExecutionGuardV1): Promise<void> {
+  authority?.signal.throwIfAborted()
   await authority?.assertCurrent()
   if (activeController) {
     listener.onActivity?.('warn', '已有参考分析正在运行，请等待或先取消')
@@ -210,6 +211,7 @@ export async function runRefAnalysis(refId: number, requestedRunId?: number, aut
   }
   const chunks = await readReferenceAnalysisChunkPlanV1(run.id)
   await authority?.assertCurrent()
+  authority?.signal.throwIfAborted()
   if (!chunks || chunks.length === 0) {
     await patchReferenceAnalysisRun(run.id, {
       status: 'failed',
@@ -232,20 +234,20 @@ export async function runRefAnalysis(refId: number, requestedRunId?: number, aut
   activeRunId = run.id
 
   try {
+    const existing = await getReferenceAnalysisRunChunks(refId, run.id)
+    const scope = await resolveWorkspaceScope(ref.projectId)
+    const doneSet = new Set(existing.map(row => row.chunkIndex))
+    let completed = doneSet.size
+    const total = chunks.length
+    signal.throwIfAborted()
     await patchReferenceAnalysisRun(run.id, {
       status: 'analyzing',
-      progress: 0,
+      completedChunks: completed,
+      progress: Math.min(100, Math.round(completed / total * 100)),
       error: null,
     })
     listener.onActivity?.('info', `▶ 开始分析「${ref.title}」v${run.version}，共 ${chunks.length} 块（${depth}）`)
 
-    // 已有分析 → 断点续跑
-    const existing = await getReferenceAnalysisRunChunks(refId, run.id)
-    const scope = await resolveWorkspaceScope(ref.projectId)
-    const doneSet = new Set(existing.map(r => r.chunkIndex))
-
-    let completed = doneSet.size
-    const total = chunks.length
     for (const planned of chunks) {
       if (activePaused.value) {
         listener.onActivity?.('warn', '⏸ 分析已中止')
@@ -262,6 +264,7 @@ export async function runRefAnalysis(refId: number, requestedRunId?: number, aut
         runId: run.id, ref, depth, chunk, totalChunks: total,
         maxTokens: 0, signal,
       }, authority)
+      signal.throwIfAborted()
       const row: ReferenceChunkAnalysis = {
         referenceId: refId,
         analysisRunId: run.id,
@@ -293,6 +296,7 @@ export async function runRefAnalysis(refId: number, requestedRunId?: number, aut
         createdAt: Date.now(),
       }
       await authority?.assertCurrent()
+      signal.throwIfAborted()
       if (scope.workId !== run.workId) throw new Error('当前作品已切换，分析结果已留在原运行。')
       await writeAnalysisRow(ref.projectId, row, scope)
       completed++
@@ -304,6 +308,8 @@ export async function runRefAnalysis(refId: number, requestedRunId?: number, aut
 
     // 收尾
     const finalAnalyses = await getReferenceAnalysisRunChunks(refId, run.id)
+    await authority?.assertCurrent()
+    signal.throwIfAborted()
     const successRatio = total > 0 ? finalAnalyses.length / total : 0
     const errMsg = successRatio < 1
       ? `共 ${total} 块，成功 ${finalAnalyses.length}，失败 ${total - finalAnalyses.length}`
@@ -314,7 +320,7 @@ export async function runRefAnalysis(refId: number, requestedRunId?: number, aut
     listener.onDone?.(refId, finalStatus !== 'failed', run.id)
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err)
-    if ((err as Error).name === 'AbortError') {
+    if (signal.aborted || (err as Error).name === 'AbortError') {
       listener.onActivity?.('warn', '已中止')
       await patchReferenceAnalysisRun(run.id, { status: 'cancelled', error: '用户取消' })
     } else {

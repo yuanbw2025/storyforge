@@ -313,6 +313,20 @@ function localSourceTable() {
   return db.table<LocalReferenceSource, number>(db.referenceAnalysisSources.name)
 }
 
+/** The last unresolved chunk stays linked to its original provider attempt. */
+export async function readReferenceAnalysisWaitingRequestV1(scope: WorkspaceScope, runId: number, fileHash: string) {
+  const source: LocalReferenceSource | undefined = await readOwnedReferenceSourceV1(runId)
+  if (!source || source.fileHash !== fileHash || source.projectId !== scope.projectId || source.workId !== scope.workId) return
+  const links = source.durableChunkRunsV1
+  const link = links && links[links.length - 1]
+  if (link?.agentRunId == null) return
+  const { readAgentRunV1 } = await import('../agent/run/event-store')
+  const attempt = await readAgentRunV1(scope, link.agentRunId)
+  if (attempt.projection.state !== 'paused' || !attempt.events.some(event => event.type === 'run.paused'
+    && event.generation === attempt.projection.generation && event.payload.reason === 'reference-model-outcome-unknown')) return
+  return { modelRunId: link.agentRunId, chunkIndex: link.chunkIndex }
+}
+
 async function hasConfirmedImportChunk(scope: WorkspaceScope, ref: Reference, run: ReferenceAnalysisRun, chunk: ChunkPlan, transaction?: Transaction) {
   if (ref.importSessionId == null || run.sourceKind !== 'unknown' || run.usageScope !== 'analysis-only') return false
   const session = await (transaction?.table(db.importSessions.name) ?? db.importSessions).get(ref.importSessionId)

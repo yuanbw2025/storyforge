@@ -5497,8 +5497,11 @@ async function checkMcpBookshelfAnalysis(page: Page, purpose: 'independent-work'
   const baseUrl = 'http://localhost:1234/v1'
   const model = 'storyforge-reference-fixture'
   const original = '海雾散开，巡夜的人把第二封信留在潮线。\n'
+  const extraLine = '退潮前，第三封信始终封着。'
   const analysis = '叙述从巡夜人的动作切入，暂缓解释第二封信。'
   let calls = 0
+  let releaseResponse = () => {}
+  const heldResponse = new Promise<void>(resolve => { releaseResponse = resolve })
   await page.addInitScript(({ model, baseUrl }) => {
     localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'ollama', apiKey: '', model, baseUrl,
       temperature: 0, maxTokens: 0 }))
@@ -5509,6 +5512,11 @@ async function checkMcpBookshelfAnalysis(page: Page, purpose: 'independent-work'
     const request = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
     expect(request.model).toBe(model)
     expect(request.messages.some(message => message.content.includes(original.trim()))).toBe(true)
+    if (request.messages.some(message => message.content.includes(extraLine))) {
+      await heldResponse
+      await route.abort().catch(() => undefined)
+      return
+    }
     await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: JSON.stringify({ narrativeStyle: analysis }) },
       finish_reason: 'stop' }], usage: { prompt_tokens: 31, completion_tokens: 7, total_tokens: 38 } } })
   })
@@ -5524,24 +5532,30 @@ async function checkMcpBookshelfAnalysis(page: Page, purpose: 'independent-work'
   let client = await connect(page, '授权操作当前工作区')
   try {
     const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
-    const listed = await invoke(client, 'document_reference_analysis_list', { referenceId })
-    const prepare = await invoke(client, 'document_reference_analysis_prepare', { requestKey: 'native-bookshelf-source', referenceId,
-      expectedUpdatedAt: listed.result?.referenceUpdatedAt, depth: 'deep', sourceKind: 'research', usageScope: 'creative-reference' })
-    expect(prepare.state).toBe('awaiting_author')
-    const file = dialog.getByLabel('选择 MCP 拆书原文')
-    const save = dialog.getByRole('button', { name: '保存原文', exact: true })
-    await file.setInputFiles({ name: '海雾.txt', mimeType: 'text/plain', buffer: Buffer.from(original) })
-    const sha256 = createHash('sha256').update(original).digest('hex')
-    await expect(dialog.getByText('海雾.txt', { exact: true })).toBeVisible()
-    expect((await invoke(client, 'operation_get', { operationId: prepare.operationId })).result).toMatchObject({ chunks: 1, sha256 })
-    await expect(dialog.getByText('研究资料 · 仅分析', { exact: true })).toBeVisible()
-    await expect(save).toBeDisabled()
-    await dialog.getByRole('checkbox', { name: '我确认此文件的来源和使用范围。' }).check()
-    await save.click()
-    const saved = await waitForOperation(client, prepare.operationId!, 'committed')
-    expect(saved.result).toMatchObject({ referenceId, version: 1, status: 'analyzing', rightsConfirmed: true, usageScope: 'analysis-only', sourceSha256: sha256 })
+    const confirm = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const saveSource = async (text: string, name: string, version: number) => {
+      const listed = await invoke(client, 'document_reference_analysis_list', { referenceId })
+      const prepare = await invoke(client, 'document_reference_analysis_prepare', { requestKey: 'native-bookshelf-source-' + version, referenceId,
+        expectedUpdatedAt: listed.result?.referenceUpdatedAt, depth: 'deep', sourceKind: 'research', usageScope: 'creative-reference' })
+      expect(prepare.state).toBe('awaiting_author')
+      const file = dialog.getByLabel('选择 MCP 拆书原文')
+      const save = dialog.getByRole('button', { name: '保存原文', exact: true })
+      await file.setInputFiles({ name, mimeType: 'text/plain', buffer: Buffer.from(text) })
+      const sha256 = createHash('sha256').update(text).digest('hex')
+      await expect(dialog.getByText(name, { exact: true })).toBeVisible()
+      expect((await invoke(client, 'operation_get', { operationId: prepare.operationId })).result).toMatchObject({ chunks: 1, sha256 })
+      await expect(dialog.getByText('研究资料 · 仅分析', { exact: true })).toBeVisible()
+      await expect(save).toBeDisabled()
+      await dialog.getByRole('checkbox', { name: '我确认此文件的来源和使用范围。' }).check()
+      await save.click()
+      const saved = await waitForOperation(client, prepare.operationId!, 'committed')
+      expect(saved.result).toMatchObject({ referenceId, version, status: 'analyzing', rightsConfirmed: true, usageScope: 'analysis-only',
+        sourceSha256: sha256 })
+      return saved
+    }
+    const saved = await saveSource(original, '海雾.txt', 1)
     expect(calls).toBe(0)
-    await simulateMcpReplyLoss(page, prepare.operationId!)
+    await simulateMcpReplyLoss(page, saved.operationId!)
     await client.close()
     await page.reload()
     client = await connect(page, '授权操作当前工作区')
@@ -5554,7 +5568,7 @@ async function checkMcpBookshelfAnalysis(page: Page, purpose: 'independent-work'
     expect(run.state).toBe('awaiting_author')
     await expect(dialog.getByText(new RegExp(model))).toBeVisible()
     expect(calls).toBe(0)
-    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    await confirm()
     const finished = await waitForOperation(client, run.operationId!, 'candidate_ready')
     expect(finished.result).toMatchObject({ ...identity, status: 'ready', activeRunId: null, completedChunks: 1 })
     expect(await invoke(client, 'operation_get', { operationId: saved.operationId })).toEqual(saved)
@@ -5562,12 +5576,58 @@ async function checkMcpBookshelfAnalysis(page: Page, purpose: 'independent-work'
     const report = await invoke(client, 'document_reference_analysis_read', { ...identity, requestKey: 'native-bookshelf-new-report',
       expectedRevision: finished.result?.reportRevision })
     expect(report.state).toBe('awaiting_author')
-    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    await confirm()
     const disclosed = await waitForOperation(client, report.operationId!, 'completed')
     const bytes = await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)
     expect(JSON.parse(bytes.toString('utf8')).chunks).toMatchObject([{ narrativeStyle: analysis }])
-    expect(bytes.toString('utf8')).not.toContain(prepare.operationId)
-  } finally { await client.close() }
+    expect(bytes.toString('utf8')).not.toContain(saved.operationId)
+
+    const updated = await saveSource(original + extraLine + '\n', '退潮.txt', 2)
+    const nextVersion = { referenceId, runId: updated.result?.runId }
+    const next = await invoke(client, 'document_reference_analysis_get', nextVersion)
+    const request = { ...nextVersion, expectedRevision: next.result?.reportRevision, requestKey: 'native-bookshelf-stop' }
+    const withdrawn = await invoke(client, 'document_reference_analysis_resume', { ...request, requestKey: 'native-bookshelf-withdraw' })
+    expect(withdrawn.state).toBe('awaiting_author')
+    expect((await invoke(client, 'operation_cancel', { operationId: withdrawn.operationId })).state).toBe('cancelled')
+    expect(calls).toBe(1)
+    const running = await invoke(client, 'document_reference_analysis_resume', request)
+    expect(running.state).toBe('awaiting_author')
+    await confirm()
+    await expect.poll(() => calls).toBe(2)
+    expect(await invoke(client, 'operation_cancel', { operationId: finished.operationId })).toEqual(finished)
+    expect((await invoke(client, 'operation_get', { operationId: running.operationId })).state).toBe('running')
+    const stopped = await invoke(client, 'operation_cancel', { operationId: running.operationId })
+    expect(stopped).toMatchObject({ state: 'needs_verification', operationId: running.operationId, result: {
+      ...nextVersion, status: 'cancelled', activeRunId: null, completedChunks: 0,
+      pendingProviderRequest: { modelRunId: expect.any(Number), chunkIndex: 0 },
+    } })
+    releaseResponse()
+    expect(await invoke(client, 'document_reference_analysis_resume', request)).toEqual(stopped)
+
+    await simulateMcpReplyLoss(page, running.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect(await invoke(client, 'operation_find', { toolName: 'storyforge_document_reference_analysis_resume',
+      originalRequestKey: request.requestKey })).toEqual(stopped)
+    expect((await invoke(client, 'document_reference_analysis_get', nextVersion)).result).toEqual(stopped.result)
+    await changeMcpReceiptFixture(page, running.operationId!, { nativeReferenceAnalysisResult: undefined })
+    expect(await invoke(client, 'operation_get', { operationId: running.operationId })).toMatchObject({
+      state: 'needs_verification', operationId: running.operationId, result: stopped.result,
+    })
+    const verify = await invoke(client, 'document_reference_analysis_resume', { ...request,
+      expectedRevision: stopped.result?.reportRevision, requestKey: 'native-bookshelf-verify-unresolved' })
+    expect(verify.state).toBe('awaiting_author')
+    await confirm()
+    const rechecked = await waitForOperation(client, verify.operationId!, 'needs_verification')
+    expect(rechecked.result).toMatchObject({ ...nextVersion, pendingProviderRequest: stopped.result?.pendingProviderRequest })
+    expect((await invoke(client, 'document_reference_analysis_get', identity)).result)
+      .toMatchObject({ status: 'ready', reportRevision: finished.result?.reportRevision })
+    expect(calls).toBe(2)
+  } finally {
+    releaseResponse()
+    await client.close()
+  }
 }
 
 test('MCP discloses original bookshelf synthesis and settles the author’s native candidate decisions',

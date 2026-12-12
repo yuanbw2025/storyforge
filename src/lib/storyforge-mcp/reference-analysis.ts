@@ -5,7 +5,7 @@ import { useReferenceStore } from '../../stores/reference'
 import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { db } from '../db/schema'
 import { activateReferenceAnalysisRun, createReferenceAnalysisRun, diffReferenceAnalysisChunks, getReferenceAnalysisRunChunks,
-  listReferenceAnalysisRuns, readReferenceAnalysisChunkPlanV1 } from '../reference-analysis/lifecycle'
+  listReferenceAnalysisRuns, readReferenceAnalysisChunkPlanV1, readReferenceAnalysisWaitingRequestV1 } from '../reference-analysis/lifecycle'
 import { getActiveRefAnalysisRunId, runRefAnalysis } from '../reference-analysis/pipeline'
 import { planReferenceUploadSourceV1 } from '../reference-analysis/upload-source'
 import type { Reference, ReferenceAnalysisRun } from '../types'
@@ -16,6 +16,7 @@ import { hashMcpFile } from './attachments'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertMcpModelUnchanged, captureMcpModel, hashMcpModelConfig } from './model'
 import { assertMcpNarrativeWorkbenchOwner } from './chapters'
+import type { McpResult } from './receipts'
 
 type Owner = WorkspaceOwnershipResolution
 type Version = McpToolArguments['storyforge_document_reference_analysis_get']
@@ -67,7 +68,10 @@ async function readReport(owner: Owner, { referenceId, runId }: Version, transac
 }
 
 export async function getMcpReferenceAnalysis(owner: Owner, input: Version) {
-  return db.transaction('r', reportTables(), async transaction => (await readReport(owner, input, transaction)).view)
+  const { view, report } = await db.transaction('r', reportTables(), transaction => readReport(owner, input, transaction))
+  if (view.status !== 'cancelled' && view.status !== 'failed') return view
+  const pendingProviderRequest = await readReferenceAnalysisWaitingRequestV1(owner.scope, input.runId, report.run.fileHash)
+  return pendingProviderRequest ? { ...view, pendingProviderRequest } : view
 }
 
 async function checkRevision(owner: Owner, input: Revision, action: 'read' | 'activate' | 'resume', transaction: Transaction) {
@@ -138,26 +142,36 @@ export async function saveMcpReferenceSource(owner: Owner, auth: McpAuthorizatio
 }
 
 export async function resumeMcpReferenceAnalysis(owner: Owner, auth: McpAuthorization, input: Revision,
-  model: Awaited<ReturnType<typeof captureMcpModel>> | undefined) {
+  model: Awaited<ReturnType<typeof captureMcpModel>> | undefined, stop: AbortSignal): Promise<McpResult> {
   await previewMcpReferenceAnalysis(owner, input, 'resume')
   if (!(await readReferenceAnalysisChunkPlanV1(input.runId))?.length) throw mcpUnavailable()
   if (getActiveRefAnalysisRunId() !== null) throw new McpActionError('conflict', 'A native bookshelf analysis is already running.')
   await assertMcpModelUnchanged(model)
-  await runRefAnalysis(input.referenceId, input.runId, {
-    signal: auth.signal,
-    assertCurrent: () => assertWorkspaceCommitAuthority(auth),
-    assertModel: async config => {
-      await readAuthorizedWorkspace(auth)
-      await assertMcpModelUnchanged(model)
-      if (!model || await hashMcpModelConfig(config) !== model.hash) {
-        throw new McpActionError('conflict', 'The chosen native connection changed before dispatch.')
-      }
-    },
-  })
+  const signal = AbortSignal.any([auth.signal, stop])
+  try {
+    await runRefAnalysis(input.referenceId, input.runId, {
+      signal,
+      assertCurrent: () => assertWorkspaceCommitAuthority(auth),
+      assertModel: async config => {
+        await readAuthorizedWorkspace(auth)
+        await assertMcpModelUnchanged(model)
+        if (!model || await hashMcpModelConfig(config) !== model.hash) {
+          throw new McpActionError('conflict', 'The chosen native connection changed before dispatch.')
+        }
+      },
+    })
+  } catch (error) {
+    // The stop can arrive before the native pipeline claims the run.
+    if (!stop.aborted || error !== stop.reason) throw error
+  }
   await readAuthorizedWorkspace(auth)
   const result = await getMcpReferenceAnalysis(owner, input)
-  return { state: result.status === 'ready' ? 'candidate_ready' : result.status === 'failed' ? 'failed'
-    : result.status === 'cancelled' ? 'cancelled' : result.status === 'active' ? 'completed' : 'needs_verification', result } as const
+  if ('pendingProviderRequest' in result) return { state: 'needs_verification', result,
+    message: 'The provider outcome for the original request is unknown. StoryForge kept the original request record.' }
+  if (result.status === 'ready') return { state: 'candidate_ready', result }
+  if (result.status === 'active') return { state: 'completed', result }
+  if (stop.aborted || result.status === 'cancelled') return { state: 'cancelled', result }
+  return { state: result.status === 'failed' ? 'failed' : 'needs_verification', result }
 }
 
 export async function discloseMcpReferenceAnalysis(owner: Owner, auth: McpAuthorization, input: Revision) {
