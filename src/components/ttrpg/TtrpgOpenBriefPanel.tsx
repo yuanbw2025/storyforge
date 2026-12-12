@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfMappedCopy} from "../../i18n/project-copy-browser"
 import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
 import type {ProjectUiMessage as SfFeedbackMessage} from "../../i18n/project-message-state"
 import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
@@ -13,7 +14,7 @@ import { readTtrpgOpenBriefDeskV1, requestTtrpgOpenBriefDeskV1, resumeTtrpgOpenB
 import type { TtrpgOpenBriefAttributionV1 } from '../../lib/ttrpg/open-brief-contract'
 
 type Desk = Awaited<ReturnType<typeof readTtrpgOpenBriefDeskV1>>
-const labels = { 'release-time': '发行时资料', confirmed: '已确认记录', observed: '亲历或已见记录', hearsay: '转述', belief: '个人推测', narrated: '主持叙述' }
+const labels = { get 'release-time'() { return getSfMappedCopy().text("/source_3900c2686029301e67c894f9") }, get confirmed() { return getSfMappedCopy().text("/source_46a373efcbf5fe61f72e62a9") }, get observed() { return getSfMappedCopy().text("/source_b264ecf2324ff92599c16884") }, get hearsay() { return getSfMappedCopy().text("/source_e3df8b7e7b0af50e230ce0d4") }, get belief() { return getSfMappedCopy().text("/source_a107c354fdcc4c222255efaa") }, get narrated() { return getSfMappedCopy().text("/source_cfb642e274ef036087695376") } }
 function sourceLabel(source: TtrpgOpenBriefAttributionV1, actors: Array<{ key: string; name: string }>) {
   const observer = source.kind === 'known-identity' ? getSfHelperCopy().text("/source_7c17b99fd4364901159965f1") : source.observerKey === null ? getSfHelperCopy().text("/source_64a12c967803bbb5a3001a3d") : source.observerKey === 'gm' ? getSfHelperCopy().text("/source_1561e3b8c8fd136785b0c1a3") : actors.find(actor => actor.key === source.observerKey)?.name ?? getSfHelperCopy().text("/source_86ea65eaa42aa41fbdda3d14")
   return `${observer} · ${labels[source.reliability]}${source.origin === 'model-reviewed' ? getSfHelperCopy().text("/source_9342428b058ed54c5a5ef905") : ''}`

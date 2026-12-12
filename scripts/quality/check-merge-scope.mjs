@@ -236,7 +236,7 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-outline-output-parser.test.ts')
   }
 
-  if (paths.some(path => /^src\/lib\/character-interaction\/(?:harness|action-instructions|action-choice-(?:contract|harness|evidence|input-budget)|situation-harness|review-instructions|runtime-instructions|narrative-action-prompt)\.ts$/.test(path)
+  if (paths.some(path => /^src\/lib\/character-interaction\/(?:harness|memory-review-harness|action-instructions|action-choice-(?:contract|harness|evidence|input-budget)|situation-harness|review-instructions|runtime-instructions|narrative-action-prompt)\.ts$/.test(path)
     || /^src\/i18n\/chat-(?:action-instructions(?:\.generated)?|instruction-copy|review-instructions|runtime-objective)\.ts$/.test(path)
     || ['src/i18n/chat-runtime-objective-frames.json', 'src/i18n/runtime-instructions.ts', 'scripts/i18n/project-chat-action-instructions.mjs'].includes(path))) {
     units.push('tests/regression/R-I18N-chat-runtime-instructions.test.ts')

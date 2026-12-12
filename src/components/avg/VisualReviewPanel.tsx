@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfMappedCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -25,7 +26,7 @@ type PolicyAnswer=Pick<AvgReviewIssuesV2['referencePolicy']['checks'][number],'p
 const policyDefaults=(r:Requirement):PolicyAnswer[]=>r.references.map(()=>({permittedFeatures:'unknown',excludedFeatures:'unknown',note:''}))
 const reference2=(r:Reference):r is AvgMediaReferenceV2=>'version' in r&&r.version===2&&'schema' in r&&r.schema==='storyforge.avg.media-reference'
 
-const LABELS:Record<AvgVisualReviewCriterionV1,string>={identity:'身份与造型',continuity:'参考连续性',composition:'构图与完整性',legibility:'可辨认性', 'alpha-edge':'透明边缘'}
+const LABELS:Record<AvgVisualReviewCriterionV1,string>={get identity() { return getSfMappedCopy().text("/source_7ff7973f6894e887ae7ac625") },get continuity() { return getSfMappedCopy().text("/source_46bba3452425d0775c6c65d7") },get composition() { return getSfMappedCopy().text("/source_0935c8bcbf2e7b61996bea5d") },get legibility() { return getSfMappedCopy().text("/source_c8096996a4ff348137201bb2") }, get 'alpha-edge'() { return getSfMappedCopy().text("/source_368178168856cbfc635369ac") }}
 function applicable(r:Requirement,c:AvgVisualReviewCriterionV1){return c==='identity'?r.references.some(ref=>ref.purpose==='identity'):c==='continuity'?r.references.length>0:c==='alpha-edge'?r.alpha==='required':true}
 function defaults(r:Requirement):AvgAuthorVisualEvidenceV1['checks']{return AVG_VISUAL_REVIEW_CRITERIA_V1.map(criterion=>({criterion,result:applicable(r,criterion)?'unknown':'not-applicable',note:''}))}
 
@@ -73,9 +74,9 @@ export default function VisualReviewPanel({scope,productionId,requirement:r,raw,
   const refsReady=r.references.every(ref=>observed.includes(ref.contentHash))
   let candidateHash='';try{candidateHash=pending?String(JSON.parse(pending.metadataJson).candidateHash):''}catch{/* authority service rejects damaged records */}
   const report=():Omit<AvgReviewIssuesV1,'visualEvidence'|'audioEvidence'>&{visualEvidence:AvgAuthorVisualEvidenceV1}=>{
-    const unavailable=[...(!rawObserved?['未查看准确原图']:[]),...r.references.filter(ref=>!observed.includes(ref.contentHash)).map(ref=>`未查看参考 ${ref.contentHash.slice(0,12)}`),...checks.filter(c=>c.result==='unknown').map(c=>`未观察：${LABELS[c.criterion]}`)]
+    const unavailable=[...(!rawObserved?[getSfMappedCopy().text("/source_1473b9c6b4539c35a75efe62")]:[]),...r.references.filter(ref=>!observed.includes(ref.contentHash)).map(ref=>getSfMappedCopy().text("/source_9ea49f37ffc484adc86fabbc", {p0: (`${(ref.contentHash.slice(0,12))}`)})),...checks.filter(c=>c.result==='unknown').map(c=>getSfMappedCopy().text("/source_67a21481b94efdad66edc670", {p0: (`${(LABELS[c.criterion])}`)}))]
     const issues=checks.filter(c=>c.result==='fail').map(c=>({issueKey:`visual.${c.criterion}`,locationKey:r.assetKey,evidence:c.note,severity:'blocking' as const,owner:'media' as const,
-      allowedChange:repair,impact:'本候选不能选用；保留原图、费用与评审记录',recheck:`重新查看准确图像与参考，并复验${LABELS[c.criterion]}`}))
+      allowedChange:repair,impact:getSfMappedCopy().text("/source_642f04598f6702c0a3fdb9f9"),recheck:getSfMappedCopy().text("/source_f7ae0f8737e9f8343326121d", {p0: (`${(LABELS[c.criterion])}`)})}))
     return {schema:'storyforge.avg.review-issues',version:1,targetKey:r.requirementKey,observations:rawObserved?['visual']:[],unobserved:unavailable,issues,
       visualEvidence:{imageHash:rawObserved?reviewedImage.contentHash:null,referenceHashes:r.references.filter(ref=>observed.includes(ref.contentHash)).map(ref=>ref.contentHash),checks,note}}
   }
@@ -84,9 +85,9 @@ export default function VisualReviewPanel({scope,productionId,requirement:r,raw,
     if(!policyRequirement){await stageAvgVisualReviewV1({...common,report:base});return}
     const extra=policy.flatMap((answer,index)=>(['permittedFeatures','excludedFeatures'] as const).filter(field=>answer[field]==='fail').map(field=>({
       issueKey:`reference.${index}.${field==='permittedFeatures'?'permitted':'excluded'}`,locationKey:policyRequirement.references[index].assetKey,
-      evidence:answer.note,severity:'blocking' as const,owner:'media' as const,allowedChange:repair,impact:'参考内容不符合本次声明，候选须返修',recheck:'重新查看候选与准确参考的允许/排除内容'})))
+      evidence:answer.note,severity:'blocking' as const,owner:'media' as const,allowedChange:repair,impact:getSfMappedCopy().text("/source_b619666281d172d7614255f7"),recheck:getSfMappedCopy().text("/source_00df2f097ab0288d00f5ae41")})))
     const value:AvgReviewIssuesV2={...base,version:2,
-      unobserved:[...base.unobserved,...policy.flatMap((p,i)=>p.permittedFeatures==='unknown'||p.excludedFeatures==='unknown'?[`参考${i+1}的使用内容尚未完整核对`]:[])],
+      unobserved:[...base.unobserved,...policy.flatMap((p,i)=>p.permittedFeatures==='unknown'||p.excludedFeatures==='unknown'?[getSfMappedCopy().text("/source_9ecc0e97d2b4d15057324bb9", {p0: (`${(i+1)}`)})]:[])],
       issues:[...base.issues,...extra],referencePolicy:{requirementHash:await hashProductProductionValueV2(policyRequirement),
         checks:await Promise.all(policyRequirement.references.map(async(ref,i)=>({assetKey:ref.assetKey,assetVersion:ref.assetVersion,contentHash:ref.contentHash,
           policyHash:await hashProductProductionValueV2(ref.contentPolicy),...policy[i]})))}}

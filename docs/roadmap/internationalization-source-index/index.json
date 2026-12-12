@@ -15,8 +15,8 @@
     "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 16588,
-    "boundTableLookupOccurrences": 51634,
+    "bindingReviewOccurrences": 16487,
+    "boundTableLookupOccurrences": 51735,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 2133,
     "boundCanonicalPresentationOccurrences": 4046,
@@ -24,7 +24,7 @@
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 3065,
-    "retainedCodeTokens": 96744,
+    "retainedCodeTokens": 96884,
     "localeRuleReviewTokens": 873,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -1031,163 +1031,208 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "fc4be81c2456edd4803673a8f88bd8799292a845",
+    "baseCommit": "dc82c359fb797a2a48ff317518049acbd4f441f9",
     "files": [
       {
-        "path": "src/i18n/outline-output-parser.ts",
+        "path": "src/components/avg/SoundReviewPanel.tsx",
         "before": {
-          "sha256": "ee05d37c985da751da4649bcb04c4666c2e251c67aed4fefb4f979b944ea8161",
-          "occurrences": 76,
-          "pending": 0,
-          "bound": 76
-        },
-        "after": {
-          "sha256": "c47351e8c5ce18843993a52fedd241e958de90885d7776b161a7f33f7648af5a",
-          "occurrences": 76,
-          "pending": 0,
-          "bound": 76
-        }
-      },
-      {
-        "path": "src/i18n/outline-request.ts",
-        "before": {
-          "sha256": "dbab287b21d9418c5d955d1c6891a0e48c051cd52ddf441992a6851e47dc082d",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "dbab287b21d9418c5d955d1c6891a0e48c051cd52ddf441992a6851e47dc082d",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
-      },
-      {
-        "path": "src/lib/ai/parse-outline-output.ts",
-        "before": {
-          "sha256": "6e5db3b2ff5267d6d0e69cc66d9e0fed2fa325169bdded0fbab083be9248daad",
-          "occurrences": 6,
-          "pending": 6,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "6e5db3b2ff5267d6d0e69cc66d9e0fed2fa325169bdded0fbab083be9248daad",
-          "occurrences": 6,
-          "pending": 6,
-          "bound": 0
-        }
-      },
-      {
-        "path": "src/lib/ai/batch-outline-runner.ts",
-        "before": {
-          "sha256": "9247af32df0ee2c8e399f1a0f0393fde8535291c9f85f369cde57442fe6749f2",
-          "occurrences": 14,
+          "sha256": "491bd9a2b24247b56460804e1e2d69238290dddd96f9842d5a6a33069500d164",
+          "occurrences": 52,
           "pending": 9,
-          "bound": 5
+          "bound": 43
         },
         "after": {
-          "sha256": "9247af32df0ee2c8e399f1a0f0393fde8535291c9f85f369cde57442fe6749f2",
-          "occurrences": 14,
-          "pending": 9,
-          "bound": 5
-        }
-      },
-      {
-        "path": "src/lib/outline/harness.ts",
-        "before": {
-          "sha256": "9dd52567644da19161ae3c708577664d76bc27840790a3235bdc9486306e8ab2",
-          "occurrences": 12,
-          "pending": 6,
-          "bound": 6
-        },
-        "after": {
-          "sha256": "9dd52567644da19161ae3c708577664d76bc27840790a3235bdc9486306e8ab2",
-          "occurrences": 12,
-          "pending": 6,
-          "bound": 6
-        }
-      },
-      {
-        "path": "src/lib/outline/candidate-lifecycle.ts",
-        "before": {
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad",
-          "occurrences": 59,
-          "pending": 6,
-          "bound": 53
-        },
-        "after": {
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad",
-          "occurrences": 59,
-          "pending": 6,
-          "bound": 53
-        }
-      },
-      {
-        "path": "src/lib/outline/generation-node.ts",
-        "before": {
-          "sha256": "e4cf2aa06db3d2a7dbf4b2dfd2f998c3f662b526bdb5a811c463dfd2fb28668f",
-          "occurrences": 0,
+          "sha256": "31f5faa8a91b968b609ed4570ffb6ceb0c92141fd33f48a07cf914862957b65a",
+          "occurrences": 52,
           "pending": 0,
-          "bound": 0
+          "bound": 52
+        }
+      },
+      {
+        "path": "src/components/avg/VisualReviewPanel.tsx",
+        "before": {
+          "sha256": "a3156b86eb92fe84d02a806ec5c882061625c895626de3674baf2462be010e53",
+          "occurrences": 61,
+          "pending": 13,
+          "bound": 48
         },
         "after": {
-          "sha256": "e4cf2aa06db3d2a7dbf4b2dfd2f998c3f662b526bdb5a811c463dfd2fb28668f",
-          "occurrences": 0,
+          "sha256": "6698ad4a5e15c67d56726f84e17e7e5385d07f380245ec1f526ea495359b0029",
+          "occurrences": 61,
           "pending": 0,
-          "bound": 0
+          "bound": 61
         }
       },
       {
-        "path": "src/components/outline/OutlinePanel.tsx",
+        "path": "src/components/avg/VoiceReviewPanel.tsx",
         "before": {
-          "sha256": "93c9eaeb413033aac101074d7d792faf0408699edd7cebeee84effea8a740456",
-          "occurrences": 55,
+          "sha256": "7d06d63f01617b7fd48bb63b1cbeaf3a907a74c2022eb17225d64d4519db8833",
+          "occurrences": 54,
+          "pending": 11,
+          "bound": 43
+        },
+        "after": {
+          "sha256": "f543e69749ef479b673264242887131bc28da5e5ac20d5c827cfdce5095fc0ea",
+          "occurrences": 54,
+          "pending": 2,
+          "bound": 52
+        }
+      },
+      {
+        "path": "src/components/facts/WorldConstitutionPanel.tsx",
+        "before": {
+          "sha256": "98667f516516a1c5f73a63fd50758a8f57429ffc3e6f738f7c4037ff02c331ba",
+          "occurrences": 43,
+          "pending": 5,
+          "bound": 38
+        },
+        "after": {
+          "sha256": "adee97ae57ba6fa0070a88236e0613ae19c3e418ab82564630855ef3ff894b34",
+          "occurrences": 43,
+          "pending": 1,
+          "bound": 42
+        }
+      },
+      {
+        "path": "src/components/outline/StorylineProgressPanel.tsx",
+        "before": {
+          "sha256": "d63df4a5667c8d280d170301dede0fa2e90df5254f6095ad55a127deb9958edb",
+          "occurrences": 41,
+          "pending": 11,
+          "bound": 30
+        },
+        "after": {
+          "sha256": "a6704d4b008543c14ad853ff2c566969e640aab07951ec651775235bd60245b9",
+          "occurrences": 41,
+          "pending": 6,
+          "bound": 35
+        }
+      },
+      {
+        "path": "src/components/settings/UsageStatsPage.tsx",
+        "before": {
+          "sha256": "2664baf6b6c54afcaf1b462b2228b891e484a725aa89fa2e8beb16fe81904aa3",
+          "occurrences": 33,
           "pending": 10,
-          "bound": 45
+          "bound": 23
         },
         "after": {
-          "sha256": "93c9eaeb413033aac101074d7d792faf0408699edd7cebeee84effea8a740456",
-          "occurrences": 55,
-          "pending": 10,
-          "bound": 45
+          "sha256": "f3f370029aaed5fb8d9c651483a260a15b825365ce4c072ce18ada623e5031d8",
+          "occurrences": 33,
+          "pending": 0,
+          "bound": 33
         }
       },
       {
-        "path": "src/components/outline/useOutlineBatchGeneration.ts",
+        "path": "src/components/ttrpg/TtrpgOpenBriefPanel.tsx",
         "before": {
-          "sha256": "48df6a8024cd677656a5bdf4ac598ff072a6585a11d0f6f42c222cbef27753ac",
-          "occurrences": 16,
-          "pending": 15,
-          "bound": 1
+          "sha256": "65c2e58be7aa79745b2393c98058b191b39cc7ee3a6b399a3f156fd83832ced3",
+          "occurrences": 49,
+          "pending": 6,
+          "bound": 43
         },
         "after": {
-          "sha256": "48df6a8024cd677656a5bdf4ac598ff072a6585a11d0f6f42c222cbef27753ac",
-          "occurrences": 16,
-          "pending": 15,
-          "bound": 1
+          "sha256": "cfa160378f500e5dba76a80b8c947907f7765c19bfa21620da17364a7a184885",
+          "occurrences": 49,
+          "pending": 0,
+          "bound": 49
         }
       },
       {
-        "path": "src/components/outline/useOutlineGenerationController.ts",
+        "path": "src/components/ttrpg/TtrpgOpenDesignComparison.tsx",
         "before": {
-          "sha256": "0dc5ec7d5627a90c187b0120847bb19e3c94ae0f45a3346d5e259a60f2386167",
-          "occurrences": 26,
-          "pending": 21,
-          "bound": 5
+          "sha256": "94988dffbabf0ac08c52486dfebcc0665bd454ace40fca6de876a99151b211d1",
+          "occurrences": 21,
+          "pending": 6,
+          "bound": 15
         },
         "after": {
-          "sha256": "0dc5ec7d5627a90c187b0120847bb19e3c94ae0f45a3346d5e259a60f2386167",
-          "occurrences": 26,
-          "pending": 21,
-          "bound": 5
+          "sha256": "3b45c327a97fc844df82124ebe5f2a03963baff7ac6b7f60d7c4be5371a39239",
+          "occurrences": 21,
+          "pending": 0,
+          "bound": 21
+        }
+      },
+      {
+        "path": "src/components/ttrpg/TtrpgOpenVoiceStudio.tsx",
+        "before": {
+          "sha256": "fa9741ed6977ee2b66d5325d9ccd05e45d5298c04c38dcf12eb2e7fd198499b5",
+          "occurrences": 115,
+          "pending": 14,
+          "bound": 101
+        },
+        "after": {
+          "sha256": "1a63d677700e02c2e5721f5d459045c4d2402421c30ac7b30f0c4f5f29412a73",
+          "occurrences": 115,
+          "pending": 0,
+          "bound": 115
+        }
+      },
+      {
+        "path": "src/components/ttrpg/TtrpgPlayTable.tsx",
+        "before": {
+          "sha256": "959b293112d6493bc3fab66c6bb696a4f7a91c9357f6797fe3fc2920fe736bfc",
+          "occurrences": 126,
+          "pending": 16,
+          "bound": 110
+        },
+        "after": {
+          "sha256": "7736f778467a4c2db0f43a5fcd711f76f51ae63918855a8462b901b1763db045",
+          "occurrences": 126,
+          "pending": 7,
+          "bound": 119
+        }
+      },
+      {
+        "path": "src/lib/character-interaction/memory-review-harness.ts",
+        "before": {
+          "sha256": "c1ad17fedd6154bba6a61fceb3b154d2ff74f6ba2cfb67fdc800d47c0630abfb",
+          "occurrences": 18,
+          "pending": 6,
+          "bound": 12
+        },
+        "after": {
+          "sha256": "135fc1bc17cecb3563fc79bbfcd41653226731a18b024622fcb9b284da799676",
+          "occurrences": 18,
+          "pending": 0,
+          "bound": 18
+        }
+      },
+      {
+        "path": "src/components/ttrpg/TtrpgOpenPlayTable.tsx",
+        "before": {
+          "sha256": "075447eb330baa3b660c3237d19c3d63028d50e26b11d2b949198824b01e7146",
+          "occurrences": 243,
+          "pending": 15,
+          "bound": 228
+        },
+        "after": {
+          "sha256": "46cd82fffaf280c2edc1bc200bc0a0b0008f6f79f11942012ecfd90ae62c3695",
+          "occurrences": 243,
+          "pending": 5,
+          "bound": 238
+        }
+      },
+      {
+        "path": "src/lib/character-interaction/harness.ts",
+        "before": {
+          "sha256": "f3147405c27012c6a0a6ee450287b6aa8b0a3cc4599406df28de6bf3300d4b4a",
+          "occurrences": 97,
+          "pending": 3,
+          "bound": 94
+        },
+        "after": {
+          "sha256": "5fb49febf86de15ae9c4877ec10a58b358b5b6ee1391f805a493317845b28107",
+          "occurrences": 97,
+          "pending": 3,
+          "bound": 94
         }
       }
     ],
     "wholeProjectRescanned": false
   },
   "latestProofReuse": {
-    "reason": "Scoped parser and captured-locale consumers; prior native prompt policy resources unchanged, only append-only master hashes repinned; all other pinned proof dependencies unchanged",
+    "reason": "Scoped fixed copy and locale consumers; master and native manifests unchanged; pinned proof dependencies verified",
     "checkedWitnesses": 254,
     "uniquePaths": 169,
     "wholeProjectAccepted": false

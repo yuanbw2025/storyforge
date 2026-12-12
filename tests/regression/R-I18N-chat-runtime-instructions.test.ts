@@ -8,12 +8,13 @@ import { chatRuntimeActionInstructionTextV1 } from '../../src/i18n/chat-action-i
 import { chatRuntimeReviewInstructionTextV1 } from '../../src/i18n/chat-review-instructions'
 import { chatRuntimeConsolidatedActionPromptV1 } from '../../src/lib/character-interaction/action-instructions'
 import type { InteractionVisibilityView } from '../../src/lib/character-interaction/runtime'
-import { adoptInteractionRuntimeCandidateV1, generateInteractionRuntimeCandidateV1 } from '../../src/lib/character-interaction/harness'
+import { adoptInteractionRuntimeCandidateV1, generateInteractionRuntimeCandidateV1, resumeChatMemoryReviewV1 } from '../../src/lib/character-interaction/harness'
 import { readChatActionChoiceEvidenceV1 } from '../../src/lib/character-interaction/action-choice-evidence'
 import { db } from '../../src/lib/db/schema'
-import { readProductRuntimeState, readProductRuntimeStateVersion, requestChatNarrativeTrigger } from '../../src/lib/character-interaction/runtime-api'
+import { readProductRuntimeState, readProductRuntimeStateVersion, requestChatNarrativeTrigger, commitInteractionPlayerMessage } from '../../src/lib/character-interaction/runtime-api'
 import { chatActionReviewOutputFixture, seedChatNarrativeRuntimeFixture, withChatActionChoiceFixture } from '../helpers/chat-narrative-fixture'
 import { isChatActionChoiceMessagesFixtureV1 } from '../helpers/chat-action-outcome'
+import { CHAT_MEMORY_CHECKS } from '../../src/lib/character-interaction/memory-review-contract'
 import type { ChatMessage } from '../../src/lib/types'
 
 const originalUrl = location.href
@@ -188,4 +189,37 @@ it('sends English situation construction and review while retaining the original
   if (result.candidate.kind === 'chat-situation-candidate') expect(result.candidate.draft).toMatchObject(draft)
   expect(await readProductRuntimeState(f.sessionId)).toEqual(before)
   expect((await db.agentRunArtifacts.toArray()).some(a => a.artifactKind === 'raw-response' && a.content === JSON.stringify(draft))).toBe(true)
+})
+
+
+it('uses English memory instructions and restores a saved review after a language switch without resending or changing author content', async () => {
+  const f = await seedChatNarrativeRuntimeFixture(), version = await readProductRuntimeStateVersion(f.sessionId)
+  const author = 'Auteur 原文 {p0} 😀', content = 'Résumé 原文 {keep}'
+  const message = await commitInteractionPlayerMessage({sessionId: f.sessionId, commandId: crypto.randomUUID(),
+    baseSequence: version.sequence, baseStateHash: version.stateHash, messageId: 'locale-memory', text: author})
+  const owned = await Promise.all([db.works.toArray(), db.worlds.toArray()])
+  let calls = 0, runId = 0
+  await expect(generateInteractionRuntimeCandidateV1({scope: f.scope, productRuntimeSessionId: f.sessionId,
+    participantKey: 'guard', skillId: 'character.interaction-memory-curator', objective: author,
+    onRunCreated: id => {runId = id}, runAI: async messages => {
+      calls++; expect(messages[0].content).not.toMatch(/\p{Script=Han}/u)
+      expect(messages[1].content).toContain(author)
+      expect(messages[1].content).not.toContain('【目标】')
+      return JSON.stringify({kind: 'memory-curator', memoryKind: 'key-memory', content, importance: 60,
+        sourceEventSequences: [message.sequence], evidenceExcerpt: author})
+    }, runReviewAI: async messages => {
+      calls++; expect(messages[0].content).not.toMatch(/\p{Script=Han}/u)
+      expect(messages[1].content).toContain(author); expect(messages[1].content).toContain(content)
+      return JSON.stringify({checks: CHAT_MEMORY_CHECKS.map(check => ({check, passed: true, reason: 'Source checked'}))})
+    }, onMemoryReviewResponseSaved: () => {throw Error('saved-review-interruption')},
+  })).rejects.toThrow('saved-review-interruption')
+  const requests = (await db.agentRunArtifacts.toArray()).filter(a => a.artifactKind === 'rendered-request')
+  await changeLanguage('fr'); db.close(); await db.open()
+  const resumed = await resumeChatMemoryReviewV1({scope: f.scope, runId, runAI: async () => {throw Error('must not resend')}})
+  expect(resumed.candidate.contentReview).toBeDefined(); expect(calls).toBe(2)
+  expect((await db.agentRunArtifacts.toArray()).filter(a => a.artifactKind === 'rendered-request')).toEqual(requests)
+  await adoptInteractionRuntimeCandidateV1({scope: f.scope, runId})
+  const memory = (await readProductRuntimeState(f.sessionId)).interaction?.memories[0]
+  expect(memory?.content).toBe(content); expect(memory?.status).toBe('proposed')
+  expect(await Promise.all([db.works.toArray(), db.worlds.toArray()])).toEqual(owned)
 })

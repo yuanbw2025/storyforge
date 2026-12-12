@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfMappedCopy} from "../../i18n/project-copy-browser"
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {projectUiMessageParameter as nativeSfFeedbackParameter} from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -27,10 +28,10 @@ type ConstitutionTab = 'candidate' | 'confirmed' | 'exceptions' | 'rejected'
 const EXCEPTIONS: FactStatus[] = ['stale', 'source-missing', 'invalid-range']
 
 const TAB_LABEL: Record<ConstitutionTab, string> = {
-  candidate: '待确认',
-  confirmed: '已确认',
-  exceptions: '来源异常',
-  rejected: '已否决',
+  get candidate() { return getSfMappedCopy().text("/source_0bf3a4f69b03769a8f0fd885") },
+  get confirmed() { return getSfMappedCopy().text("/source_d91004e5dddcc3c956e39b25") },
+  get exceptions() { return getSfMappedCopy().text("/source_7fba1b7d5215a1d143f791d4") },
+  get rejected() { return getSfMappedCopy().text("/source_2b5c73a052bfabc555af5dce") },
 }
 
 const ADOPTION_RECOVERY_MESSAGE = '上次扫描批次已确认但尚未完成事实候选写入；请继续原运行完成写入与终验，不会重复调用模型。'

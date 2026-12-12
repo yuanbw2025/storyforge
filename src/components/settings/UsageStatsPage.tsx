@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfMappedCopy} from "../../i18n/project-copy-browser"
 import { getProjectCopy as getSfDialogCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
@@ -35,16 +36,16 @@ function fmtCny(n: number): string {
 }
 
 const TASK_KIND_LABELS = {
-  creation: '创作',
-  extraction: '提取',
-  analysis: '分析',
-  review: '审查',
-  'agent-orchestrator': '主 Agent',
-  'agent-world-origin': '世界 Agent',
-  'agent-character': '角色 Agent',
-  'agent-inspiration': '灵感 Agent',
-  'agent-outline': '大纲 Agent',
-  'agent-prose': '正文 Agent',
+  get creation() { return getSfMappedCopy().text("/source_685ad5410207eef1de3bd188") },
+  get extraction() { return getSfMappedCopy().text("/source_7f4ee6d02a5e3badedd2961e") },
+  get analysis() { return getSfMappedCopy().text("/source_2af437d328db325831990e42") },
+  get review() { return getSfMappedCopy().text("/source_747dd85101cbcd7423b1ea4c") },
+  get 'agent-orchestrator'() { return getSfMappedCopy().text("/source_0dbe21a0ac82ac138d3f93ff") },
+  get 'agent-world-origin'() { return getSfMappedCopy().text("/source_c1eb3933240de7cfea6d21d8") },
+  get 'agent-character'() { return getSfMappedCopy().text("/source_c32cf650ce531f712e90305f") },
+  get 'agent-inspiration'() { return getSfMappedCopy().text("/source_aab89d3e28be296582d23abe") },
+  get 'agent-outline'() { return getSfMappedCopy().text("/source_6398e8684dcc31ba30842902") },
+  get 'agent-prose'() { return getSfMappedCopy().text("/source_815f4ce2fbe382aabd40046f") },
 } as const
 
 export default function UsageStatsPage({ project }: Props) {

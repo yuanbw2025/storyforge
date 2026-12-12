@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfMappedCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -15,7 +16,7 @@ import { parseAvgAuthorSoundChoice } from '../../lib/avg/audio-choice-dispatch'
 import SoundAuditionPlayer, { type SoundObservation } from './SoundAuditionPlayer'
 import OriginalAudioComparisonPlayer from './OriginalAudioComparisonPlayer'
 
-const LABELS: Record<AvgSoundReviewCriterionV1, string> = { 'purpose-fit': '符合用途', 'noise-distortion': '噪音与失真', 'clip-boundaries': '首尾完整', 'instrumental-only': '纯器乐无歌词', 'loop-seam': '循环接缝' }
+const LABELS: Record<AvgSoundReviewCriterionV1, string> = { get 'purpose-fit'() { return getSfMappedCopy().text("/source_98e096bc186450bbeb40346e") }, get 'noise-distortion'() { return getSfMappedCopy().text("/source_7dfd65baff6af8249d854fd1") }, get 'clip-boundaries'() { return getSfMappedCopy().text("/source_5a8ea58d39e797a253993567") }, get 'instrumental-only'() { return getSfMappedCopy().text("/source_5bf58db82ea21a8233e3ee2f") }, get 'loop-seam'() { return getSfMappedCopy().text("/source_d11560a226d73bb8d0f5f2f7") } }
 type Selected = Awaited<ReturnType<typeof readAvgSoundCandidateV1>>
 type Props = { scope: WorkspaceScope; productionId: number; raw: ProductBuildArtifactRecordV1; processed?: ProductBuildArtifactRecordV1; processingRequired?: boolean
   review?: ProductBuildArtifactRecordV1; pendingReview?: ProductBuildArtifactRecordV1; choice?: ProductBuildArtifactRecordV1; pendingChoice?: ProductBuildArtifactRecordV1
@@ -29,6 +30,8 @@ function eligible(a: SoundObservation['audition'] | undefined, criterion: AvgSou
     && (criterion !== 'loop-seam' || a.continuousLoops >= 1 && a.completedCycles >= (passing ? 2 : 1) && a.playedMs > a.durationMs)
 }
 function Summary({ row }: { row: ProductBuildArtifactRecordV1 }) {
+  useSfProjectCopy()
+
   try {
     const r = parseAvgAuthorSoundReviewV3(row.payloadJson)
     return <><p>{r.soundEvidence.note}</p><ul>{r.soundEvidence.checks.map(c => <li key={c.criterion}>{LABELS[c.criterion]}：{c.result === 'pass' ? <SfProjectMessage3 id="/source_636e01e0493f5a9244c19d01" /> : c.result === 'fail' ? <SfProjectMessage2 id="/source_361691222f9aa4f578648123" /> : <SfProjectMessage2 id="/source_a0ab546f6ac14f8bccf7bfa4" />} · {c.note}</li>)}</ul>
@@ -73,9 +76,9 @@ function CurrentSoundReview({ scope, productionId, raw, processed, processingReq
     if (!selected) throw new SfProjectCopyError("/source_ddd3ebc3d9aef9ef1c373e15", '准确声音尚未核验')
     const t = selected.payload.requirement.template
     return { schema: 'storyforge.avg.review-issues', version: 3, targetKey: t.requirementKey,
-      observations: observation ? ['audio'] : [], unobserved: [...(!complete ? ['尚未完整原速审听准确声音'] : []), ...checks.filter(c => c.result === 'unknown').map(c => `未观察：${LABELS[c.criterion]}`)],
+      observations: observation ? ['audio'] : [], unobserved: [...(!complete ? [getSfMappedCopy().text("/source_1cc3af22dd4b8607cdb52ffe")] : []), ...checks.filter(c => c.result === 'unknown').map(c => getSfMappedCopy().text("/source_67a21481b94efdad66edc670", {p0: (`${(LABELS[c.criterion])}`)}))],
       issues: checks.filter(c => c.result === 'fail').map(c => ({ issueKey: `sound.${c.criterion}`, locationKey: t.assetKey, severity: 'blocking', owner: 'media',
-        evidence: c.note, allowedChange: repair, impact: '保留原音频和调用记录，本候选不能选用', recheck: `重新审听准确声音并复验${LABELS[c.criterion]}` })),
+        evidence: c.note, allowedChange: repair, impact: getSfMappedCopy().text("/source_aa28613e48b0e4fe74872f3d"), recheck: getSfMappedCopy().text("/source_c532a483ddf833cd174cdca2", {p0: (`${(LABELS[c.criterion])}`)}) })),
       soundEvidence: { audioHash: observation?.audioHash ?? null, requestIdentityHash: selected.payload.requirement.identityHash,
         audition: observation?.audition ?? null, checks, note } }
   }

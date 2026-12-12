@@ -15,7 +15,7 @@ test('runtime instruction sources and the standalone derived wrapper retain thei
 })
 
 test('runtime instruction consumers run the shared English pipeline while unrelated source keeps only the projection check', () => {
-  for (const file of ['src/lib/character-interaction/action-choice-input-budget.ts', 'src/lib/character-interaction/situation-harness.ts', 'src/i18n/chat-instruction-copy.ts', 'src/lib/character-interaction/runtime-instructions.ts', 'src/i18n/runtime-instructions.ts']) {
+  for (const file of ['src/lib/character-interaction/memory-review-harness.ts', 'src/lib/character-interaction/action-choice-input-budget.ts', 'src/lib/character-interaction/situation-harness.ts', 'src/i18n/chat-instruction-copy.ts', 'src/lib/character-interaction/runtime-instructions.ts', 'src/i18n/runtime-instructions.ts']) {
     assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-chat-runtime-instructions.test.ts'), file)
   }
   const unrelated = plan(['src/new-feature.ts'], present)

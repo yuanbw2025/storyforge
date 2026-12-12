@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfMappedCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale,useTranslation as useSfFormatLocale} from "../../i18n"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -16,7 +17,7 @@ import VoiceAuditionPlayer from './VoiceAuditionPlayer'
 import OriginalAudioComparisonPlayer from './OriginalAudioComparisonPlayer'
 
 const LABELS: Record<AvgVoiceReviewCriterionV1, string> = {
-  'text-match': '与原句一致', pronunciation: '读音', delivery: '演法', 'clip-boundaries': '首尾完整', noise: '噪音与破音',
+  get 'text-match'() { return getSfMappedCopy().text("/source_a1d216fa1d6671193d3f327e") }, get pronunciation() { return getSfMappedCopy().text("/source_ee457c933d8cbe09f73376a6") }, get delivery() { return getSfMappedCopy().text("/source_b933bce19a6c7c64b203a780") }, get 'clip-boundaries'() { return getSfMappedCopy().text("/source_5a8ea58d39e797a253993567") }, get noise() { return getSfMappedCopy().text("/source_c0b0d4d31c8174789559a942") },
 }
 const defaults = (): AvgAuthorVoiceEvidenceV1['checks'] => AVG_VOICE_REVIEW_CRITERIA_V1.map(criterion => ({ criterion, result: 'unknown', note: '' }))
 type Observation = Pick<AvgAuthorVoiceEvidenceV1, 'audioHash' | 'requestIdentityHash'> & { audition: NonNullable<AvgAuthorVoiceEvidenceV1['audition']> }
@@ -33,6 +34,8 @@ function candidateHash(row?: ProductBuildArtifactRecordV1) {
 }
 
 function ReviewSummary({ row }: { row: ProductBuildArtifactRecordV1 }) {
+  useSfProjectCopy()
+
   try {
     const report = parseAvgAuthorVoiceReviewV1(row.payloadJson), evidence = report.audioEvidence!
     return <><p>{evidence.note}</p><ul>{evidence.checks.map(c => <li key={c.criterion}>{LABELS[c.criterion]}：{c.result === 'pass' ? <SfProjectMessage3 id="/source_636e01e0493f5a9244c19d01" /> : c.result === 'fail' ? <SfProjectMessage2 id="/source_361691222f9aa4f578648123" /> : <SfProjectMessage2 id="/source_a0ab546f6ac14f8bccf7bfa4" />} · {c.note}</li>)}</ul>
@@ -106,10 +109,10 @@ function CurrentVoiceReview({ scope, productionId, raw, processed, processingReq
     const r = selected.payload.requirement
     return { schema: 'storyforge.avg.review-issues', version: 1, targetKey: r.requirementKey,
       observations: observation ? ['audio'] : [],
-      unobserved: [...(!complete ? ['尚未完整原速审听准确音频'] : []), ...checks.filter(c => c.result === 'unknown').map(c => `未观察：${LABELS[c.criterion]}`)],
+      unobserved: [...(!complete ? [getSfMappedCopy().text("/source_51e966714657e2eb95977af4")] : []), ...checks.filter(c => c.result === 'unknown').map(c => getSfMappedCopy().text("/source_67a21481b94efdad66edc670", {p0: (`${(LABELS[c.criterion])}`)}))],
       issues: checks.filter(c => c.result === 'fail').map(c => ({ issueKey: `audio.${c.criterion}`, locationKey: r.assetKey,
         evidence: c.note, severity: 'blocking' as const, owner: 'media' as const, allowedChange: repair,
-        impact: '本候选不能选用，保留原始音频、费用与审听记录', recheck: `重新审听准确音频，并复验${LABELS[c.criterion]}` })),
+        impact: getSfMappedCopy().text("/source_6d8ed53bfdd9cfc4f6f55e7b"), recheck: getSfMappedCopy().text("/source_e80285d15409029a08e0e4ea", {p0: (`${(LABELS[c.criterion])}`)}) })),
       audioEvidence: { audioHash: observation?.audioHash ?? null, requestIdentityHash: selected.payload.request.identityHash,
         audition: observation?.audition ?? null, checks, note } }
   }

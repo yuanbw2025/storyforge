@@ -1,11 +1,12 @@
+import {getProjectCopy as getSfMappedCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {useTranslation as useSfHelperLocale} from "../../i18n"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import type { TtrpgOpenAuthoringDesignPatchV1, TtrpgOpenAuthoringDesignSectionV1 as Section } from '../../lib/ttrpg/open-authoring-design'
 
 export const OPEN_DESIGN_SECTION_LABELS: Record<Section, string> = {
-  situationTemplates: '局势与动机', openingSituationKeys: '开局局势', effectPlanTemplates: '后果与代价',
-  pressure: '压力与威胁', dynamicEntityTemplates: '即兴实体', factProposals: '新增世界事实',
+  get situationTemplates() { return getSfMappedCopy().text("/source_6e68bcf5cc9127f89142c21b") }, get openingSituationKeys() { return getSfMappedCopy().text("/source_cb2b5363775fc373a0706551") }, get effectPlanTemplates() { return getSfMappedCopy().text("/source_3107eaf07134d2a4e190f1bd") },
+  get pressure() { return getSfMappedCopy().text("/source_d818fc5bb4a507c45e8ed9ab") }, get dynamicEntityTemplates() { return getSfMappedCopy().text("/source_f2848ffc6a309c4b30ecc8d1") }, get factProposals() { return getSfMappedCopy().text("/source_a4cc80b8c35b93b38a7a984b") },
 }
 
 /** Readable proposal review; the full typed patch remains available for details.

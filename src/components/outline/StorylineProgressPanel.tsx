@@ -1,3 +1,4 @@
+import {getProjectCopy as getSfMappedCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -29,11 +30,11 @@ import { registerPendingDraftFlusherV1 } from '../../lib/authoring/pending-edit-
 
 const EMPTY: StorylineAnalysisCandidates = { progress: [], crossings: [], newArcs: [] }
 const STATUS_LABELS = {
-  dormant: '休眠',
-  active: '活跃',
-  climax: '高潮',
-  resolved: '已解决',
-  abandoned: '已放弃',
+  get dormant() { return getSfMappedCopy().text("/source_905e31f73ef63f8087f8e2cb") },
+  get active() { return getSfMappedCopy().text("/source_463763a1b33861e1404cb90c") },
+  get climax() { return getSfMappedCopy().text("/source_a3dd2da9ba4c82368d19cbc4") },
+  get resolved() { return getSfMappedCopy().text("/source_b7aae49b52a386dc3cf3e737") },
+  get abandoned() { return getSfMappedCopy().text("/source_b6719689189554a458cc745a") },
 } as const
 
 export default function StorylineProgressPanel(props: {

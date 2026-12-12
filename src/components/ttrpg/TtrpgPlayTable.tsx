@@ -1,3 +1,4 @@
+import {ProjectCopyText as SfMappedCopyText, type ProjectCopyFragment as SfMappedCopyFragment} from "../../i18n/project-copy-value"
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {projectUiMessageParameter as nativeSfFeedbackParameter} from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -25,7 +26,7 @@ import { runTtrpgKpCycleV1, type TtrpgKpPhaseV1 } from '../../lib/ttrpg/kp-coord
 import { useTtrpgMediaUrls } from './useTtrpgMediaUrls'
 import './ttrpg-play.css'
 
-const phaseLabels: Record<TtrpgKpPhaseV1, string> = { opening: '灯亮了，故事即将开始', directing: 'KP 正在回应你的行动', narrating: '故事正在发生', npc: '场景中的人物正在行动', companion: '你的 AI 同伴正在行动' }
+const phaseLabels: Record<TtrpgKpPhaseV1, SfMappedCopyFragment> = { opening: new SfMappedCopyText("/source_6fc8209988e88b32543f8e99", '灯亮了，故事即将开始'), directing: new SfMappedCopyText("/source_75052048b403049a5858f1d6", 'KP 正在回应你的行动'), narrating: new SfMappedCopyText("/source_31a9e7e9d871ec512a8d873e", '故事正在发生'), npc: new SfMappedCopyText("/source_aaf4be932ce91320e75de1ee", '场景中的人物正在行动'), companion: new SfMappedCopyText("/source_3ddacd7f1cde14241f7a5185", '你的 AI 同伴正在行动') }
 
 
 export default function TtrpgPlayTable(props: TtrpgPlayTablePropsV1) {
@@ -49,7 +50,7 @@ const outcomeLabels: Record<string, string> = { automatic: sfDisplayCopy.text("/
   const [mode, setMode] = useState<'solo' | 'local'>('solo')
   const [accepted, setAccepted] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [phase, setPhase] = useState('')
+  const [phase, setPhase] = useSfProjectMessageState('')
   const [error, setError] = useSfProjectMessageState('')
   const [notice, setNotice] = useSfProjectMessageState('')
   const [draft, setDraft] = useState('')
@@ -149,7 +150,7 @@ const outcomeLabels: Record<string, string> = { automatic: sfDisplayCopy.text("/
   const begin = () => perform(async signal => {
     if (!accepted || !content) return
     setViewerConfirmed(true)
-    setPhase('正在确认角色与开团约定')
+    setPhase(new SfMappedCopyText("/source_1c7ff93f536b00e622ad77f5", '正在确认角色与开团约定'))
     const rows = await readTtrpgSessionParticipantsV2(sessionId)
     for (const seat of rows) {
       if (seat.role === 'spectator') continue
@@ -167,7 +168,7 @@ const outcomeLabels: Record<string, string> = { automatic: sfDisplayCopy.text("/
   const submit = () => perform(async signal => {
     if (!draft.trim() || !myTurn || !action) return
     const seat = seats.find(seat => seat.actorKey === heroKey)!
-    setPhase('正在结算你的行动')
+    setPhase(new SfMappedCopyText("/source_6f2888f5be86972e7541bed0", '正在结算你的行动'))
     await submitTtrpgActionIntentV2({ ...await envelope('action'), intentKey: `intent.${crypto.randomUUID()}`, actorKey: heroKey,
       rawInput: draft.trim(), actionKey: action.actionKey,
       targetKey: action.target === 'scene' ? null : action.target === 'self' ? heroKey : targets.find(actor => actor.actorKey === targetKey)?.actorKey ?? targets[0]?.actorKey ?? null,
@@ -176,7 +177,7 @@ const outcomeLabels: Record<string, string> = { automatic: sfDisplayCopy.text("/
   })
   const askForRuling = () => perform(async signal => {
     if (!draft.trim() || !myTurn) return
-    setPhase('KP 正在解释可行的方法与规则')
+    setPhase(new SfMappedCopyText("/source_be00c96fe12a96c7ef756040", 'KP 正在解释可行的方法与规则'))
     const { generateTtrpgPrivateGuidanceV1, adoptTtrpgPrivateGuidanceV1 } = await import('../../lib/ttrpg/private-guidance')
     const generated = await generateTtrpgPrivateGuidanceV1({ scope: props.scope, productRuntimeSessionId: sessionId,
       actorKey: heroKey, objective: `玩家在执行前询问这段想法如何处理：${draft.trim()}\n请区分行动意图、规则问题和场外讨论。对行动意图，只从 availableActions 建议相符的方法，解释已登记的检定和资源代价；无法表达的行动先澄清，不强行套用。规则问题仅按 ruleReference 回答，场外讨论只回应约定。不要执行行动或宣告成功，非行动问题的 suggestedActionKey 必须为 null。`, aiConfig: config, signal })
@@ -244,7 +245,7 @@ const outcomeLabels: Record<string, string> = { automatic: sfDisplayCopy.text("/
             {(product.privateGuidance ?? []).filter(item => item.actorKey === heroKey).map(item => <article key={item.eventSequence} className="sf-ttrpg-whisper"><strong><SfProjectMessage id="/source_1b8d1ced831363f7b90a8ced" params={{p0: (item.question)}} /></strong><p>{item.advice}</p></article>)}
             <label className="sf-ttrpg-input-label" htmlFor={`private-${sessionId}`}><SfProjectMessage id="/source_de4361f03db02f5bd6328e18" /></label><textarea id={`private-${sessionId}`} value={privateQuestion} maxLength={1000} onChange={event => setPrivateQuestion(event.target.value)} placeholder={sfProjectCopy.text("/source_39d3ee5559568842bba65e99")} />
             <button className="sf-ttrpg-primary" disabled={busy || !privateQuestion.trim()} onClick={() => void perform(async signal => {
-              setPhase('KP 正在为你准备私密指引')
+              setPhase(new SfMappedCopyText("/source_4ea5da533b4d78b6feed15b9", 'KP 正在为你准备私密指引'))
               const { generateTtrpgPrivateGuidanceV1, adoptTtrpgPrivateGuidanceV1 } = await import('../../lib/ttrpg/private-guidance')
               const generated = await generateTtrpgPrivateGuidanceV1({ scope: props.scope, productRuntimeSessionId: sessionId,
                 actorKey: heroKey, objective: privateQuestion.trim(), aiConfig: config, signal })

@@ -744,6 +744,7 @@ async function generateRuntimeCandidate(input: InteractionRuntimeGenerationInput
   const chatInputBudgetTokens = derivedChatInputBudget
   try {
     const assembled = await assembleContext({
+      locale: instructionLocale,
       projectId: input.scope.projectId,
       scope: input.scope,
       worldGroupId: boundary.scope.worldGroupId,

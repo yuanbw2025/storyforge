@@ -1,3 +1,4 @@
+import {ProjectCopyText as SfMappedCopyText, type ProjectCopyFragment as SfMappedCopyFragment} from "../../i18n/project-copy-value"
 import { useProjectCopy as useSfDisplayCopy3 } from "../../i18n/project-copy-react"
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {projectUiMessageParameter as nativeSfFeedbackParameter} from "../../i18n/project-message-state"
@@ -115,9 +116,9 @@ const labels: Record<string, string> = { rule: sfDisplayCopy2.text("/source_3fa0
         await refresh()
       }
       const result = await resumeTtrpgOpenTableHostingV1({ ...input(), aiConfig: config, signal })
-      const messages: Record<typeof result.reason, string> = { stopped: '本轮自动主持已停止，已保存的进度会保留。', paused: '冒险已暂停，请明确恢复后再继续主持。',
-        'awaiting-result': '原请求已发送，请等待或核对结果。', 'model-recovery': '原模型请求需要核对，请先处理请求记录。', 'needs-human': '现在需要真人审查或选择，请按桌面提示处理。',
-        'candidate-review': '原回复已保留，请检查需要修订的候选。', budget: '本轮已到预算或队友行动上限，交回真人。', 'stage-closed': '本阶段已收束，进度已保存。', human: '本轮协作已交回真人，请决定下一步。', yield: '本次推进已保存，请明确继续本轮主持。' }
+      const messages: Record<typeof result.reason, SfMappedCopyFragment> = { stopped: new SfMappedCopyText("/source_ecab1f6b83eaa25805cb633d", '本轮自动主持已停止，已保存的进度会保留。'), paused: new SfMappedCopyText("/source_8cc430f4ce8f2f67a3115297", '冒险已暂停，请明确恢复后再继续主持。'),
+        'awaiting-result': new SfMappedCopyText("/source_f8c10f28af954267eb5d0b72", '原请求已发送，请等待或核对结果。'), 'model-recovery': new SfMappedCopyText("/source_4ff819fc00a22e912d6ebe43", '原模型请求需要核对，请先处理请求记录。'), 'needs-human': new SfMappedCopyText("/source_292235e2b1c2c85da53322e2", '现在需要真人审查或选择，请按桌面提示处理。'),
+        'candidate-review': new SfMappedCopyText("/source_6d354cd395ae755c4789b249", '原回复已保留，请检查需要修订的候选。'), budget: new SfMappedCopyText("/source_eeb3a6634ba7b0df9b5ef5f8", '本轮已到预算或队友行动上限，交回真人。'), 'stage-closed': new SfMappedCopyText("/source_ceae8ad2013107c0b7efdedd", '本阶段已收束，进度已保存。'), human: new SfMappedCopyText("/source_459aaa9b8e6848f72fd7e9c5", '本轮协作已交回真人，请决定下一步。'), yield: new SfMappedCopyText("/source_9367c18d0291440063720b05", '本次推进已保存，请明确继续本轮主持。') }
       setNotice(messages[result.reason])
     } finally { if (hostingSignal.current === signal) hostingSignal.current = null }
   })
