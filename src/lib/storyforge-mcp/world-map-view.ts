@@ -11,6 +11,7 @@ import { mapMcpRevision, readMcpMapNode } from './world-map'
 
 type Change = McpToolArguments['storyforge_world_map_view_change']
 type ExportRequest = McpToolArguments['storyforge_world_map_view_export_png']
+type PlacementRequest = McpToolArguments['storyforge_world_map_view_offshore_read']
 type Owner = WorkspaceOwnershipResolution
 const instances = new WeakMap<object, string>()
 
@@ -50,7 +51,13 @@ async function captureView(auth: McpAuthorization, owner: Owner) {
   const viewRevision = hashCanonicalValueInTransactionV1({ ...status, controls: viewControls(render), panel: instanceKey(panel.identity),
     renderer: instanceKey(renderer?.identity) })
   const exportRevision = render?.ready ? hashCanonicalValueInTransactionV1({ viewRevision, source: instanceKey(renderer?.source) }) : null
-  return { panel, renderer, status: { ...status, render, viewRevision, exportRevision } }
+  const locations = render?.kind === 'atlas' ? renderer?.readOffshoreLocations?.() : undefined
+  const offshore = render?.kind === 'atlas' && locations ? {
+    geometry: render.geometry, locations,
+    revision: hashCanonicalValueInTransactionV1({ ...status, geometry: render.geometry, locations, renderer: instanceKey(renderer?.identity) }),
+  } : null
+  return { panel, renderer, offshore, status: { ...status, render, viewRevision, exportRevision,
+    offshore: offshore && { count: offshore.locations.length, revision: offshore.revision } } }
 }
 
 export async function readMcpMapView(auth: McpAuthorization, owner: Owner) {
@@ -207,4 +214,28 @@ export async function exportMcpMapView(auth: McpAuthorization, owner: Owner, inp
   const exported = await result
   await assertCurrent()
   return { ...exported, assertCurrent, view: status }
+}
+
+async function checkedOffshoreLocations(auth: McpAuthorization, owner: Owner, input: PlacementRequest) {
+  const { status, offshore } = await captureView(auth, owner)
+  if (status.worldNodeId !== input.worldNodeId) throw mcpUnavailable()
+  if (!offshore || offshore.revision !== input.expectedOffshoreRevision) throw changedView()
+  return { status, offshore }
+}
+
+export async function reviewMcpMapOffshoreLocations(auth: McpAuthorization, owner: Owner, input: PlacementRequest) {
+  const { status, offshore } = await checkedOffshoreLocations(auth, owner, input)
+  const layout = offshore.geometry === 'automatic' ? '设定自动布局' : '作者参考布局'
+  const names = offshore.locations.length ? offshore.locations.join('、') : '没有离岸地点'
+  return { label: '核对离岸地点', value: `${status.name} · ${layout}\n${names}`,
+    proposed: '将这份离岸地点清单分享给当前连接' }
+}
+
+export async function readMcpMapOffshoreLocations(auth: McpAuthorization, owner: Owner, input: PlacementRequest) {
+  const { status, offshore } = await checkedOffshoreLocations(auth, owner, input)
+  const { worldNodeId, mapRevision } = status
+  const summary = { worldNodeId, mapRevision, geometry: offshore.geometry, count: offshore.locations.length }
+  const blob = new Blob([JSON.stringify({ ...summary, locations: offshore.locations }, null, 2)], { type: 'application/json' })
+  return { summary, blob, filename: `atlas-offshore-${worldNodeId}.json`,
+    assertCurrent: async () => { await checkedOffshoreLocations(auth, await readAuthorizedWorkspace(auth), input) } }
 }

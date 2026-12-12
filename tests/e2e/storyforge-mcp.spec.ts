@@ -28890,6 +28890,106 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
   })
 }
 
+for (const purpose of ['independent-work', 'world-engine'] as const) {
+  test('MCP reads the current atlas offshore locations for ' + purpose, async ({ page }) => {
+    await openHome(page)
+    const source = await createFixture(page, purpose, '图集离岸检查')
+    const foreign = await createFixture(page, purpose, '另一项目的图集')
+    const offshoreNames = ['水中城', '分区外堡垒']
+    await page.evaluate(async ({ source, offshoreNames }) => {
+      const scopePath = '/storyforge/src/lib/workspace/scope.ts'
+      const mapPath = '/storyforge/src/lib/world-map/authoring-commands.ts'
+      const [{ resolveScopeLike }, { applyWorldNodeChange }] = await Promise.all([
+        import(scopePath) as Promise<typeof import('../../src/lib/workspace/scope')>,
+        import(mapPath) as Promise<typeof import('../../src/lib/world-map/authoring-commands')>,
+      ])
+      const atlasDraft = {
+        version: 1, width: 640, height: 360, features: [
+          { kind: 'land', name: '风屿', rank: 0, points: [[20, 20], [500, 20], [500, 340], [20, 340]] },
+          { kind: 'water', name: '静水湖', rank: 0, points: [[120, 80], [280, 80], [280, 260], [120, 260]] },
+          { kind: 'city', name: offshoreNames[0], rank: 1, points: [[140, 160]] },
+          { kind: 'fortress', name: offshoreNames[1], rank: 1, points: [[600, 200]] },
+          { kind: 'city', name: '岸边城', rank: 1, points: [[320, 160]] },
+        ],
+      }
+      const atlasReference = structuredClone(atlasDraft)
+      atlasReference.features[2].points = [[330, 180]]
+      atlasReference.features[3].points = [[340, 200]]
+      const scope = await resolveScopeLike(source.projectId)
+      await applyWorldNodeChange(scope, { kind: 'update', id: source.worldNodeId, patch: { mapConfigJSON: JSON.stringify({
+        mapName: '风屿', seed: 'offshore-layout', atlasDraft, atlasReference,
+      }) } })
+    }, { source, offshoreNames })
+    const readOnly = purpose === 'world-engine'
+    const returnTo = '/world/map?project=' + source.projectId + '&module=world-map'
+    await page.goto('./home/settings?project=' + source.projectId + (readOnly ? '&returnTo=' + encodeURIComponent(returnTo) : ''))
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const confirm = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const tool = 'world_map_view_offshore_read'
+    const client = await connect(page, readOnly ? '授权读取当前工作区' : '授权操作当前工作区')
+    try {
+      if (readOnly) {
+        await page.getByRole('button', { name: '返回之前的页面', exact: true }).click()
+      } else {
+        const open = await invoke(client, 'workspace_open', { requestKey: 'open-atlas-offshore-map', page: 'map' })
+        expect(open.state).toBe('awaiting_author')
+        await confirm()
+        await waitForOperation(client, open.operationId!, 'completed')
+      }
+      const status = () => invoke(client, 'world_map_view_status')
+      await expect.poll(async () => (await status()).result).toMatchObject({
+        mode: 'atlas', render: { ready: true, geometry: 'automatic' },
+        offshore: { count: 2, revision: expect.stringMatching(/^[a-f0-9]{64}$/) },
+      })
+      const current = (await status()).result!
+      for (const name of offshoreNames) expect(JSON.stringify(current)).not.toContain(name)
+      const warning = page.getByText('核对 2 处离岸地点', { exact: true })
+      await warning.click()
+      const native = (await warning.locator('..').locator('div').textContent())!.trim()
+      expect(native).toBe(offshoreNames.join('、') + ' 位于当前陆地或空间分区外，请核对地点归属和落点。')
+      const args = { worldNodeId: source.worldNodeId, expectedOffshoreRevision: (current.offshore as { revision: string }).revision }
+      const request = (requestKey: string) => invoke(client, tool, { ...args, requestKey })
+      const foreignRequest = await invoke(client, tool, { ...args, requestKey: 'foreign-atlas-location-warning', worldNodeId: foreign.worldNodeId })
+      expect(foreignRequest.state).toBe('not_available')
+      expect(foreignRequest.result).toBeUndefined()
+      const refused = await request('refuse-atlas-location-warning')
+      expect(refused.state).toBe('awaiting_author')
+      await dialog.getByRole('button', { name: '拒绝请求', exact: true }).click()
+      expect((await waitForOperation(client, refused.operationId!, 'cancelled')).result).toBeUndefined()
+      const pending = await request('read-atlas-location-warning')
+      expect(pending.state).toBe('awaiting_author')
+      expect(pending.result?.attachment).toBeUndefined()
+      for (const name of offshoreNames) expect(JSON.stringify(pending)).not.toContain(name)
+      await expect(dialog.getByText(offshoreNames.join('、'), { exact: false })).toBeVisible()
+      await confirm()
+      const readback = await waitForOperation(client, pending.operationId!, 'completed')
+      expect(readback.result).toMatchObject({ worldNodeId: source.worldNodeId, geometry: 'automatic', count: 2 })
+      const attachment = readback.result?.attachment as McpTestAttachment
+      expect(await request('read-atlas-location-warning')).toEqual(readback)
+      expect(await readAndReleaseMcpJson(client, attachment)).toEqual({
+        worldNodeId: source.worldNodeId, mapRevision: current.mapRevision, geometry: 'automatic', count: 2, locations: offshoreNames,
+      })
+      const outdated = await request('stale-atlas-location-warning')
+      expect(outdated.state).toBe('awaiting_author')
+      await page.getByRole('button', { name: '查看参考布局', exact: true }).evaluate(element => (element as HTMLButtonElement).click())
+      await confirm()
+      expect((await waitForOperation(client, outdated.operationId!, 'conflict')).result).toBeUndefined()
+      await expect(warning).toHaveCount(0)
+      const reference = (await status()).result!
+      expect(reference).toMatchObject({ mapRevision: current.mapRevision, render: { geometry: 'saved-reference' },
+        offshore: { count: 0, revision: expect.any(String) } })
+      const referenceRequest = await invoke(client, tool, { ...args, requestKey: 'reference-atlas-location-warning',
+        expectedOffshoreRevision: (reference.offshore as { revision: string }).revision })
+      expect(referenceRequest.state).toBe('awaiting_author')
+      await confirm()
+      const checked = await waitForOperation(client, referenceRequest.operationId!, 'completed')
+      expect(await readAndReleaseMcpJson(client, checked.result?.attachment as McpTestAttachment)).toEqual({
+        worldNodeId: source.worldNodeId, mapRevision: current.mapRevision, geometry: 'saved-reference', count: 0, locations: [],
+      })
+    } finally { await client.close() }
+  })
+}
+
 test('MCP edits the native world tree and procedural map with scoped author approval', async ({ page }) => {
   test.setTimeout(90_000)
   await openHome(page)

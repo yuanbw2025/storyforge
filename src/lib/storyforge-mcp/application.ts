@@ -4231,6 +4231,11 @@ export class McpApplication {
         : await reviewMcpMapViewExport(this.auth, owner, command.args)
       pending.authorText = { field: { ...field, currentView: true } }
     }
+    if (command.name === 'storyforge_world_map_view_offshore_read') {
+      const { reviewMcpMapOffshoreLocations } = await import('./world-map-view')
+      const field = await reviewMcpMapOffshoreLocations(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
+      pending.authorText = { field: { ...field, currentView: true } }
+    }
     if (command.name === 'storyforge_work_chapter_save') {
       const { describeMcpTextChanges, previewMcpChapterSave } = await import('./author-text')
       const { detail, change, unchanged, comparison, comparisonHash } = await previewMcpChapterSave(await readAuthorizedWorkspace(this.auth), this.auth, command.args)
@@ -9603,6 +9608,12 @@ export class McpApplication {
       const { blob, filename, assertCurrent, view } = await exportMcpMapView(this.auth, owner, command.args)
       const attachment = await this.attachments.add(blob, filename, this.auth.signal, undefined, assertCurrent)
       return { state: 'completed', result: { view, attachment } }
+    }
+    if (command.name === 'storyforge_world_map_view_offshore_read') {
+      const { readMcpMapOffshoreLocations } = await import('./world-map-view')
+      const { summary, blob, filename, assertCurrent } = await readMcpMapOffshoreLocations(this.auth, owner, command.args)
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal, undefined, assertCurrent)
+      return { state: 'completed', result: { ...summary, attachment } }
     }
     if (command.name === 'storyforge_world_map_reference_import') {
       if (file?.kind !== 'atlas-reference') throw mcpUnavailable()

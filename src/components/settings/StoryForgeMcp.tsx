@@ -553,6 +553,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_world_map_paint_mode_change: '切换地图图集的显示方式',
   storyforge_world_map_view_change: '调整当前世界地图视图',
   storyforge_world_map_view_export_png: '分享当前世界地图的原生 PNG',
+  storyforge_world_map_view_offshore_read: '分享当前地图图集的离岸地点',
   storyforge_world_map_paint_reject: '丢弃选定的地图底图候选',
   storyforge_world_map_paint_remove: '移除已保存的本机地图底图',
   storyforge_world_map_paint_cache_clear: '清除已核对的损坏底图缓存',

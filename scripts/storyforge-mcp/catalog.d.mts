@@ -1165,6 +1165,7 @@ export interface McpToolArguments {
   storyforge_world_map_view_change: RequestKey & WorldNode & { expectedViewRevision: string;
     change: import('../../src/lib/world-map/mounted-map-view').MapViewChange }
   storyforge_world_map_view_export_png: RequestKey & WorldNode & { expectedExportRevision: string }
+  storyforge_world_map_view_offshore_read: RequestKey & WorldNode & { expectedOffshoreRevision: string }
   storyforge_world_map_manual_change: RequestKey & ExpectedRevision & { change:
     | { action: 'create-node'; parentId: number | null; worldGroupId?: number; name: string }
     | (WorldNode & { action: 'rename-node'; name: string })

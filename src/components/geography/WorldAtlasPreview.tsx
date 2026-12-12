@@ -276,6 +276,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, pai
         }
       },
       exportPng: () => ready ? exportPng() : undefined,
+      readOffshoreLocations: () => ready ? offshore : undefined,
     })
   })
   const panel = (

@@ -3216,6 +3216,9 @@ const registry = Object.freeze({
   storyforge_world_map_view_export_png: tool(workspace, 'Export the current native map view as PNG',
     'Use the current node and export revision from world_map_view_status. After author approval, use the map panel’s own full-map PNG export with the current style, layers, layout and rendered artwork. Read the exact attachment in chunks.',
     { requestKey, ...worldNode, expectedExportRevision: hash }, { readOnlyHint: true }),
+  storyforge_world_map_view_offshore_read: tool(workspace, 'Read offshore locations flagged by the current atlas',
+    'Use the current node and offshore.revision from world_map_view_status. After author approval, read the exact location names shown by the atlas for its current automatic or reference layout.',
+    { requestKey, ...worldNode, expectedOffshoreRevision: hash }, { readOnlyHint: true }),
   storyforge_world_map_manual_change: tool(author, 'Change the native world tree or procedural map',
     'Create, rename or remove a world tree node, regenerate a procedural map with a saved seed, or set its scale without a model call. Use the tree revision for creation and the node revision for other actions. Removal previews its subtree and incoming portal changes.',
     { requestKey, expectedRevision: hash, change: z.discriminatedUnion('action', [

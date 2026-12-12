@@ -243,6 +243,8 @@ For browser pairing, remove `STORYFORGE_MCP_ENDPOINT` and `STORYFORGE_MCP_TOKEN`
 
 Project backup imports and the two types of world map use the native import, generation, adoption and export workflows. Atlas artwork candidates are shared with the map editor in the authorizing window. Use `storyforge_world_map_paint_state` to find candidates for the exact map view, then request author approval to read or adopt one. Authors can also preview and use a candidate prepared through MCP in the map editor. Legacy artwork stays in the current author window. Use its temporary artwork hash to export PNG or set `artworkState: "temporary"` to export the original basemap package.
 
+With the atlas open in a long novel or independent world, `storyforge_world_map_view_status` reports the current layout's offshore location count and revision. Use that revision with `storyforge_world_map_view_offshore_read` to read the same list shown in the atlas after author approval.
+
 In a long novel, location extraction reads the saved manuscript and retains the original model reply. The author selects which locations to adopt and reviews the source evidence before confirming individual facts in the ledger.
 
 Open a specific chapter of a long or short novel in the authorizing window. For a short novel, use the revision from the chapter list. After publication, reopen its draft on the Versions page to edit it. The client can read the active chapter, editor mode, and available history actions. Select text and approve its disclosure in StoryForge. The selection keeps its current draft or saved state. Approved undo and redo use the native editor history and follow the usual autosave. Use the original operation ID to verify the saved chapter revision.

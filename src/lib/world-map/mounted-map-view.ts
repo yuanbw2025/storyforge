@@ -44,6 +44,7 @@ export interface MountedMapRenderer {
   read(): MapRenderView
   prepare(change: MapRenderChange): (() => void | Promise<boolean>) | undefined
   exportPng(): Promise<{ blob: Blob; filename: string }> | undefined
+  readOffshoreLocations?(): readonly string[] | undefined
 }
 
 export type RegisterMapRenderer = (renderer: MountedMapRenderer) => () => void
