@@ -10,8 +10,18 @@
   ],
   "generator": {
     "path": "scripts/i18n/project-readmes.mjs",
-    "sha256": "f6f0b46e55ee46398aecb86f6d1f69ec4a27749b1cbe75b81b8bf4becba7edb0"
+    "sha256": "44342d242b71d0d26e604447ef60f0d88da59d43b56c7c71dcccd23c946c99aa"
   },
+  "media": [
+    {
+      "path": "scripts/i18n/public-document-media.mjs",
+      "sha256": "831d5eb7ee25a3166bf1b5639a56edf373ea6395042adf5fe317f3d24807ea9f"
+    },
+    {
+      "path": "docs/roadmap/internationalization-public-media-manifest.json",
+      "sha256": "45ab6e7bdefb383871ec5d557427c79300d917ecd6a2f75d74b9840977e6d786"
+    }
+  ],
   "source": {
     "path": "README.md",
     "sha256": "f542368d1926f9f6579d73d8994958f58982519dd37af9a6f61be6418f3c4c0d"
@@ -4520,27 +4530,27 @@
   "targets": [
     {
       "path": "README.en.md",
-      "sha256": "476a11241c05f8ea7de00422fd36efe0dc75730db346348d856447cc124c6c53",
+      "sha256": "ec5c16d94f0436740ad514976facbd016a8cefc372e433c8485c6fcf0a6d168c",
       "links": 140
     },
     {
       "path": "README.fr.md",
-      "sha256": "e68a26ae90b761ca285064fa042785277c94b175594dbc34fa8be8c14c0d8181",
+      "sha256": "396d55ee480dd7f7a98c0248f6d367ada30667345206c1fabd430862b6498542",
       "links": 140
     },
     {
       "path": "README.de.md",
-      "sha256": "d4bcbbb902c40b0896b5bb6dbbe669d388f91f07e0fd096dcdb1135f9fb7c544",
+      "sha256": "33f2db8b4fb5847d29ccdbcae492d5a3dee6af328f72a7c73dfe9cd701e50fd9",
       "links": 140
     },
     {
       "path": "README.it.md",
-      "sha256": "ee5b00595f3ef0a56ea1ee4cc511a40ef1c0214e45d01c28b5ea98e9238615e4",
+      "sha256": "34ff19b493b75b329309ef5536d3eadbe61086575fed3a884aa733f32d2504a5",
       "links": 140
     },
     {
       "path": "README.es.md",
-      "sha256": "9617ff526e16312dea7b722d0176f461bf12b19214f137b334365640c851b897",
+      "sha256": "d3f7844dacae3e71d4ac6aca169cd761ee72a97ed3159595f1fd59c90e66d6a8",
       "links": 140
     }
   ],

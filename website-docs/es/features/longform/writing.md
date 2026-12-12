@@ -32,7 +32,7 @@ Si se produce una interrupción después de confirmar la incorporación de un te
 Los nombres y resúmenes de las entradas de la enciclopedia en el manuscrito se usan para mostrar vistas previas de las referencias en modo de solo lectura. La [PR #231](https://github.com/yuanbw2025/storyforge/pull/231) corrigió un problema por el que los nombres de entradas o los valores de vista previa anómalos bloqueaban el acceso al manuscrito. Los nombres no válidos quedan excluidos de las referencias, los valores de vista previa que no son texto se tratan como contenido vacío y los registros originales de la enciclopedia no se modifican. Tras abrir el capítulo, puedes seguir editando, guardar y actualizar la vista para comprobar el manuscrito. Si el error persiste, conserva los registros originales e indica la versión, el texto del error y los pasos que seguiste. Esta corrección no determinó el origen de la escritura de los valores anómalos ni implica que se hayan resuelto los demás cierres a nivel nativo.
 
 
-![Esquema general y esquemas de capítulos en el espacio de trabajo actual de narrativa larga: a la izquierda se elige un paso de escritura y a la derecha se edita la estructura de volúmenes y capítulos](/assets/current/longform-outline-current.png)
+![Esquema general y esquemas de capítulos en el espacio de trabajo actual de narrativa larga: a la izquierda se elige un paso de escritura y a la derecha se edita la estructura de volúmenes y capítulos](/assets/current/es/longform-outline-current.png)
 
 ## <span id="three-levels" class="project-doc-anchor" aria-hidden="true"></span><span id="primero-distingue-los-tres-niveles" class="project-doc-anchor" aria-hidden="true"></span>Primero, distingue los tres niveles {#先分清三个层次}
 

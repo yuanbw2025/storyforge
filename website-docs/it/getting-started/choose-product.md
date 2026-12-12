@@ -5,7 +5,7 @@
 
 Decidi prima cosa vuoi consegnare questa volta, poi scegli un prodotto. Puoi iniziare subito a scrivere un romanzo senza dover prima completare il motore del mondo.
 
-![Pagina iniziale attuale dell’app: in alto si accede ai singoli prodotti, nella barra laterale si gestiscono gli spazi di lavoro e le impostazioni](/assets/current/home-current.png)
+![Pagina iniziale attuale dell’app: in alto si accede ai singoli prodotti, nella barra laterale si gestiscono gli spazi di lavoro e le impostazioni](/assets/current/it/home-current.png)
 
 <p class="source-note">Esempio dell’interfaccia del 15/09/2026; i titoli delle opere sono usati solo a scopo dimostrativo. Per trovare i punti di accesso attuali, consulta i link e le guide operative di questa pagina.</p>
 

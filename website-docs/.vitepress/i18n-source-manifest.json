@@ -1,6 +1,6 @@
 {
   "schema": "storyforge.i18n.documents.v1",
-  "generatorHash": "c1dc885344ffd381a69383e2270e262a8ee6d5aec1f89d66ab5c4076b1bdeede",
+  "generatorHash": "3380e85760926792141502bde4fc2318f0fe0945b77b588c8ddad20ffa7bc4a1",
   "resourceHash": "aceed8fa327c7ff2e5bb22bc79ce8900c5d7a2aca4f23896fa3fb6ef77372319",
   "locales": [
     "zh-CN",
@@ -56046,31 +56046,31 @@
       "source": "website-docs/features/longform/writing.md",
       "locale": "en",
       "target": "website-docs/en/features/longform/writing.md",
-      "targetHash": "f8a89ca4892faf1b77e5c86ba2a129fa8ec6de80b786c7893afc4e05e035b725"
+      "targetHash": "2d0496c7631f124101c27b1147182cd3ba16aced2a1e5ab16b8c4d5f723f1f86"
     },
     {
       "source": "website-docs/features/longform/writing.md",
       "locale": "fr",
       "target": "website-docs/fr/features/longform/writing.md",
-      "targetHash": "dfaeaa025c5c5b64fe06dfd54f6b60579a1ed2d58062807c2c51d9a265916fa1"
+      "targetHash": "855641bb3ef65b3344296805d8412c9109cc01c855b215ac0a196372562eb70e"
     },
     {
       "source": "website-docs/features/longform/writing.md",
       "locale": "de",
       "target": "website-docs/de/features/longform/writing.md",
-      "targetHash": "adf834b60ae19dc77f496e16e48011e27259f53c0047377843a005fc90241b25"
+      "targetHash": "a32bb772ec021edd7fe884f744f01e4775999c46d93b3c59b6e42ea5f435e732"
     },
     {
       "source": "website-docs/features/longform/writing.md",
       "locale": "it",
       "target": "website-docs/it/features/longform/writing.md",
-      "targetHash": "0d12b9b31a5f883c27802e02d310f8d44c06c6a453ed638e8e88730346e15651"
+      "targetHash": "30b828c98d4817048245f9d9b2529af237975c9be4408468e9fb404f13dcc180"
     },
     {
       "source": "website-docs/features/longform/writing.md",
       "locale": "es",
       "target": "website-docs/es/features/longform/writing.md",
-      "targetHash": "f96f7adcac8f768c6a1c1faaf48a568a41ab3e4334da1208828d5073ba585098"
+      "targetHash": "f502fb5560fb5bd8ab569281d79ee53244692dab34f3b65b8c79579f3cd287ed"
     },
     {
       "source": "website-docs/features/memory-workspace.md",
@@ -56406,31 +56406,31 @@
       "source": "website-docs/getting-started/choose-product.md",
       "locale": "en",
       "target": "website-docs/en/getting-started/choose-product.md",
-      "targetHash": "6f21c288b975e695b37b3d7a46ab8990bd31fd438931d0b66f58c26fd8d17706"
+      "targetHash": "67890a809c15334a82505de9e26aab94adaa16f5b47e1517617f5d1bb12a6ade"
     },
     {
       "source": "website-docs/getting-started/choose-product.md",
       "locale": "fr",
       "target": "website-docs/fr/getting-started/choose-product.md",
-      "targetHash": "34c1b1da47829aef817198ce26c06398d1aa8befc8dc275d5b3b7df7901dce2b"
+      "targetHash": "1ec0e785c04b1ca9ce0daf680351c8a5b2faeedbb7a39b8c0ca4d123b1168fe9"
     },
     {
       "source": "website-docs/getting-started/choose-product.md",
       "locale": "de",
       "target": "website-docs/de/getting-started/choose-product.md",
-      "targetHash": "8b9b751f2370e245a5110f6d8a4b05f8c474814720a4d2139f05eb078419f26a"
+      "targetHash": "5020bcac960f2b35e18201101425eda7f3de6f874d7204040ba07c205620a184"
     },
     {
       "source": "website-docs/getting-started/choose-product.md",
       "locale": "it",
       "target": "website-docs/it/getting-started/choose-product.md",
-      "targetHash": "1d7422a92ae2341beabf5344a868d678aae053b8893575ae2658da2b4f7bbb10"
+      "targetHash": "e10a4dce510200818ee97edc73f21409dc4d9384c7a0d6491eb103ca8ccca1d5"
     },
     {
       "source": "website-docs/getting-started/choose-product.md",
       "locale": "es",
       "target": "website-docs/es/getting-started/choose-product.md",
-      "targetHash": "5ab7cd50b280be7e81dc692f8684bd0868240e3471ed334b1f3a1bf06d6b3e7e"
+      "targetHash": "eb6e7d5181355664fc2218713fc3155dcfb3bf990e41debf55a6d3939ee970e4"
     },
     {
       "source": "website-docs/getting-started/index.md",
@@ -56526,31 +56526,31 @@
       "source": "website-docs/getting-started/quick-start.md",
       "locale": "en",
       "target": "website-docs/en/getting-started/quick-start.md",
-      "targetHash": "4c1213c52d5e6fde43ec7300820a716d91f0d50a56c69cec0673307c10d37f96"
+      "targetHash": "bb836988ab4e9b23d62603154c11715720618aba501dee03d57d859c8c6ca803"
     },
     {
       "source": "website-docs/getting-started/quick-start.md",
       "locale": "fr",
       "target": "website-docs/fr/getting-started/quick-start.md",
-      "targetHash": "d8ef0c14239bef1188e230428898b7280e3b3652e096230ea6ce57d121913411"
+      "targetHash": "4db713976884d12b8c88cb3f144a44a4f2b0602e24e96aa123cc3514cf1a567c"
     },
     {
       "source": "website-docs/getting-started/quick-start.md",
       "locale": "de",
       "target": "website-docs/de/getting-started/quick-start.md",
-      "targetHash": "3d71b6d26171eca44864963688455a1215fdd1817ed5d36fe8b7c5c86c6326a5"
+      "targetHash": "180f84153e5f82cdefbf529425a280e1f01bd909dc95cb330e064626b9129893"
     },
     {
       "source": "website-docs/getting-started/quick-start.md",
       "locale": "it",
       "target": "website-docs/it/getting-started/quick-start.md",
-      "targetHash": "21bcb9a3eb1337bf2d38bfda52680e01885aa5580c9fe777a8d0b07a7f97bf46"
+      "targetHash": "b2e661166f1259ddeb1ecce7d395e89e741ca9ce4aa9e92634bd6185b06500cd"
     },
     {
       "source": "website-docs/getting-started/quick-start.md",
       "locale": "es",
       "target": "website-docs/es/getting-started/quick-start.md",
-      "targetHash": "5442a2c289f8984e8b37784cf80dffae4f4667a2e901648825bee2c1b60a6276"
+      "targetHash": "9cd1726291bb18fea5cdcafb31fdfedb08f25c4dcee2cfc773c95248ef187bb2"
     },
     {
       "source": "website-docs/getting-started/what-is-storyforge.md",
@@ -56706,31 +56706,31 @@
       "source": "website-docs/guides/backup-restore.md",
       "locale": "en",
       "target": "website-docs/en/guides/backup-restore.md",
-      "targetHash": "a9690f3c33040985738d53722cc82bed02390294dbb7df8d1d1c21c48068742f"
+      "targetHash": "cf2b6388a70ed8dd1d741bc6c91631f05f58f7a12e781be50d2c80e6157226aa"
     },
     {
       "source": "website-docs/guides/backup-restore.md",
       "locale": "fr",
       "target": "website-docs/fr/guides/backup-restore.md",
-      "targetHash": "a3bcd68255630f8478e521120fc288eb1fe48e7c35f6c5009043e38aac5662f6"
+      "targetHash": "3aceb6f51f2626a2a742c566e33e3d1cac0ea174c6b75e1cc0f86320acf8aefc"
     },
     {
       "source": "website-docs/guides/backup-restore.md",
       "locale": "de",
       "target": "website-docs/de/guides/backup-restore.md",
-      "targetHash": "9dd5dae847cab41f76b095fc8caae9a8b52950d57fa90885ee65b798fbcafd5c"
+      "targetHash": "ef90638b8fe604a65fd0d34b14ac002c1d8ba8d7a4619f5fa80d5736a4482892"
     },
     {
       "source": "website-docs/guides/backup-restore.md",
       "locale": "it",
       "target": "website-docs/it/guides/backup-restore.md",
-      "targetHash": "051f009beddc204628e2e4dc22b3ff557c84da87d51336a3810da2190c0dd49b"
+      "targetHash": "069bd577a589a4c4de61b165376c103894301f505553f1e7f48691189a00bda6"
     },
     {
       "source": "website-docs/guides/backup-restore.md",
       "locale": "es",
       "target": "website-docs/es/guides/backup-restore.md",
-      "targetHash": "5c6e030a9a5610928db2a9ec9bbab789ea2256096e9aa8e118203d51adcef722"
+      "targetHash": "cb57d4bda48a74f00cd9dd4ea07f2f24f0653698458416480559e451f26a091c"
     },
     {
       "source": "website-docs/guides/examples.md",

@@ -11,7 +11,7 @@ When you first start, you can open “Home → Example works” and explore the 
 
 Go to “Long fiction → Work library → New long fiction” and enter a name. If you’re just writing a novel, you don’t need to create a separate world first.
 
-![Long fiction library and option to create a new work](/assets/current/longform-create-current.png)
+![Long fiction library and option to create a new work](/assets/current/en/longform-create-current.png)
 
 In the Long fiction workspace, enter the story essentials for this round: what the protagonist wants to do, what stands in their way, and what they’ll lose if they fail. You can add reference material as you go; there’s no need to fill in every worldbuilding detail first.
 

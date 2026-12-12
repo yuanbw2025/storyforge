@@ -200,7 +200,7 @@ Il s’agit d’une œuvre écrite à l’avance et intégrée à l’applicatio
 
 > Le retour en mer de ce soir, la vérité d’il y a dix ans. La dernière lanterne des marées est sur le point de s’éteindre. Avec vos compagnons, vous devez enquêter sur un ancien naufrage et choisir une issue pour ceux qui rentrent par la mer ce soir.
 
-![Page des aventures sur table : point de départ de Port-Brume : La dernière lumière](./docs/assets/readme/ttrpg-current.png)
+![Page des aventures sur table : point de départ de Port-Brume : La dernière lumière](./website-docs/public/assets/current/fr/ttrpg-current.png)
 
 Sous la conduite d’un Gardien IA, vos compagnons et vous enquêtez sur un ancien naufrage, cherchez des indices et décidez du dénouement. Le jeu est fourni avec le dépôt. Configurez votre propre API de modèle pour commencer. L’image ci-dessus montre le point d’accès à la démo jouable.
 
@@ -315,7 +315,7 @@ Pour plus de détails, consultez [Modèles et coûts](#section-b3344a94fa0a17e0)
 
 ## Partez de votre objectif
 
-![Page d’accueil actuelle de StoryForge : accès aux œuvres indépendantes, au moteur de monde et aux expériences interactives](./docs/assets/readme/home-current.png)
+![Page d’accueil actuelle de StoryForge : accès aux œuvres indépendantes, au moteur de monde et aux expériences interactives](./website-docs/public/assets/current/fr/home-current.png)
 
 | Ce que vous voulez faire | Où commencer | Ce que vous obtenez |
 |---|---|---|
@@ -337,7 +337,7 @@ Pour plus de détails, consultez [Modèles et coûts](#section-b3344a94fa0a17e0)
 
 ## Votre première création
 
-![Bibliothèque de fiction longue : créer une œuvre sur la page propre au produit](./docs/assets/readme/longform-create-current.png)
+![Bibliothèque de fiction longue : créer une œuvre sur la page propre au produit](./website-docs/public/assets/current/fr/longform-create-current.png)
 
 En prenant l'exemple du format long, vous pouvez compléter la première phase comme suit :
 
@@ -383,7 +383,7 @@ Les sections qui suivent détaillent, pour chaque produit, ces mécanismes, leur
 
 ### Créer étape par étape, de l’univers au texte du récit
 
-![Fiction longue étape par étape : navigation dans l’univers, structure des tomes et des chapitres, et plan modifiable](./docs/assets/readme/longform-outline-current.png)
+![Fiction longue étape par étape : navigation dans l’univers, structure des tomes et des chapitres, et plan modifiable](./website-docs/public/assets/current/fr/longform-outline-current.png)
 
 L’espace de travail de fiction longue rassemble les éléments que vous devez consulter régulièrement au fil de l’écriture :
 
@@ -670,7 +670,7 @@ Voici les options d’intégration actuelles. **Tous les modèles n’ont pas r�
 
 ## Sauvegardes et confidentialité
 
-![Gestion des données : sauvegarde complète, export du manuscrit et espace de travail local](./docs/assets/readme/data-current.png)
+![Gestion des données : sauvegarde complète, export du manuscrit et espace de travail local](./website-docs/public/assets/current/fr/data-current.png)
 
 | Données et opérations | Emplacement de stockage ou destination |
 |---|---|

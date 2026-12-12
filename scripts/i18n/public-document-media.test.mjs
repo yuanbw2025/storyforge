@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import fs from 'node:fs'
+import {PUBLIC_MEDIA_MANIFEST,PUBLIC_MEDIA_LOCALES,PUBLIC_MEDIA_NAMES,localizePublicDocumentMedia,checkPublicDocumentMedia} from './public-document-media.mjs'
+
+test('only the five reviewed screenshots select complete locale editions and retain suffixes',()=>{
+  for(const locale of ['zh-CN',...PUBLIC_MEDIA_LOCALES])for(const name of PUBLIC_MEDIA_NAMES){
+    for(const prefix of ['./docs/assets/readme/','/assets/current/']){
+      const href=prefix+name+'.png?v=1#preview'
+      const expected=locale==='zh-CN'?href:(prefix.startsWith('.')?'./website-docs/public':'')+'/assets/current/'+locale+'/'+name+'.png?v=1#preview'
+      assert.equal(localizePublicDocumentMedia(href,locale),expected)
+    }
+  }
+  for(const href of ['/images/artwork.png','https://example.invalid/assets/current/home-current.png','/assets/current/unreviewed.png','/assets/current/en/home-current.png','#home-current.png'])assert.equal(localizePublicDocumentMedia(href,'fr'),href)
+  assert.throws(()=>localizePublicDocumentMedia('/assets/current/home-current.png','unknown'),/LOCALE_INVALID/)
+})
+
+test('all nine original assets and twenty-five native screenshots have exact witnessed bytes and dimensions',()=>{
+  const result=checkPublicDocumentMedia(process.cwd())
+  assert.equal(result.sources,9);assert.equal(result.editions,25);assert.equal(result.locales,5)
+})
+
+test('missing editions, altered evidence, traversal, source drift and substituted images fail before document generation',()=>{
+  const original=JSON.parse(fs.readFileSync(PUBLIC_MEDIA_MANIFEST))
+  for(const mutate of [
+    m=>{delete m.assets[0].editions.fr},
+    m=>{m.assets[0].editions.fr.path='../outside.png'},
+    m=>{m.assets[0].editions.fr.sha256='0'.repeat(64)},
+    m=>{m.assets[0].sources[0].sha256='0'.repeat(64)},
+    m=>{m.captureProof.sha256='0'.repeat(64)},
+    m=>{m.assets[0].id='unreviewed'},
+  ]){const manifest=structuredClone(original);mutate(manifest);assert.throws(()=>checkPublicDocumentMedia(process.cwd(),manifest),/MANIFEST_INVALID/)}
+})

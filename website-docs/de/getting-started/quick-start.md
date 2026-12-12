@@ -11,7 +11,7 @@ Zum Einstieg können Sie „Startseite → Beispielwerke“ öffnen und sich anh
 
 Öffnen Sie „Lange Erzählung → Werkbibliothek → Neue lange Erzählung“ und geben Sie einen Namen ein. Wenn Sie nur einen Roman schreiben, müssen Sie nicht zuerst eine separate Welt anlegen.
 
-![Bibliothek für lange Erzählungen und Einstieg zum Erstellen einer neuen Erzählung](/assets/current/longform-create-current.png)
+![Bibliothek für lange Erzählungen und Einstieg zum Erstellen einer neuen Erzählung](/assets/current/de/longform-create-current.png)
 
 Halte im Arbeitsbereich Lange Erzählung den Kern der Geschichte für diese Runde fest: Was will die Hauptfigur tun, was steht ihr im Weg und was verliert sie, wenn sie scheitert? Du kannst das Material nach und nach ergänzen; du musst nicht erst alle Details der Welt ausarbeiten.
 

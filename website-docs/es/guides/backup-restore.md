@@ -34,7 +34,7 @@ La extensión `.json` por sí sola no basta para determinar la finalidad de un a
 
 ## <span id="first-backup" class="project-doc-anchor" aria-hidden="true"></span><span id="primera-copia-de-seguridad" class="project-doc-anchor" aria-hidden="true"></span>Primera copia de seguridad {#第一次备份}
 
-![Interfaz actual de gestión de datos: exportación, importación e historial de versiones](/assets/current/data-current.png)
+![Interfaz actual de gestión de datos: exportación, importación e historial de versiones](/assets/current/es/data-current.png)
 
 1. Abre «Inicio → Datos y copias de seguridad» y selecciona un espacio de trabajo. También puedes acceder a las copias de seguridad desde «Versiones y exportación» o «Ajustes generales» del producto correspondiente.
 2. Elige la exportación completa del proyecto en JSON y comprueba que el archivo descargado esté presente.

@@ -13161,7 +13161,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-12 当前：唯一六语言总表 78,120 行、468,720 格，缺译 0；App/播放器 54,877/30,208 key、510,510 个运行格，原生 1,044 格。来源增量 81,299 处，绑定 63,763；16,251 个来源角色、12,236 个来源行、44 项媒资、873 个语言规则及整体验收待处理，角色不是欠译或完成率。外语 ready:false，完整国际化未实现。",
+    "translationStatus": "2026-12-12 当前：唯一六语言总表 78,120 行、468,720 格，缺译 0；App/播放器 54,877/30,208 key、510,510 个运行格，原生 1,044 格。来源增量 81,295 处，绑定 63,763；16,247 个来源角色、12,232 个来源行、35 项媒资、873 个语言规则及整体验收待处理，角色不是欠译或完成率。外语 ready:false，完整国际化未实现。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -15735,6 +15735,33 @@
         "missingTranslations": 0,
         "localeRulesPending": 873,
         "mediaPending": 44,
+        "scopeErrors": 0,
+        "sourceCoverageComplete": false,
+        "wholeProjectAccepted": false
+      },
+      "wholeProjectAccepted": false
+    },
+    "latestPublicMedia": {
+      "date": "2026-12-12",
+      "proof": "tests/fixtures/i18n/public-media-integration-20261212.json",
+      "images": 25,
+      "canonicalAssetsCovered": 9,
+      "remainingMedia": 35,
+      "singleWorkspaceCapture": true,
+      "authorDataUnchanged": true,
+      "apiCalls": 0,
+      "sourceCoverage": {
+        "collectedSourceRows": 62986,
+        "coveredSourceRows": 50754,
+        "unresolvedSourceRows": 12232,
+        "retainedUnusedTranslationRows": 781,
+        "sourceOccurrences": 81295,
+        "boundOccurrences": 63763,
+        "retainedOriginalOccurrences": 1285,
+        "unresolvedOccurrences": 16247,
+        "missingTranslations": 0,
+        "localeRulesPending": 873,
+        "mediaPending": 35,
         "scopeErrors": 0,
         "sourceCoverageComplete": false,
         "wholeProjectAccepted": false

@@ -7,6 +7,7 @@ import {createMarkdownRenderer} from 'vitepress'
 import {collectRepositorySource} from './collect-source-text.mjs'
 import {findHan} from './inventory.mjs'
 import {resolveDocumentMessage} from './project-documents.mjs'
+import {localizePublicDocumentMedia,checkPublicDocumentMedia,PUBLIC_MEDIA_MANIFEST} from './public-document-media.mjs'
 
 export const README_LOCALES = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
 export const README_MANIFEST = 'docs/roadmap/internationalization-readme-manifest.json'
@@ -64,6 +65,8 @@ export function stabilizeReadme(source, translated, locale, md, aliases, documen
   }
   if (Object.keys(aliases?.sections ?? {}).some(id => !addresses.has(id))) fail('ANCHOR_REVIEW_REQUIRED')
   const localize = href => {
+    const media = localizePublicDocumentMedia(href, locale)
+    if (media !== href) return media
     if (!href?.startsWith('#')) {
       if (href?.startsWith('https://docs.storyforge-lab.com/')) {
         const url = new URL(href), route = url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/')
@@ -94,7 +97,7 @@ export function stabilizeReadme(source, translated, locale, md, aliases, documen
   for (let i = 0; i < lines.length; i++) {
     if (fenced.has(i)) continue
     lines[i] = lines[i].replace(/(\]\()([^\s)]*)(?=[\s)])/g, (_whole, prefix, href) => prefix + localize(href))
-      .replace(/(\bhref=["'])([^"']*)(["'])/g, (_whole, prefix, href, quote) => prefix + localize(href) + quote)
+      .replace(/(\b(?:href|src)=["'])([^"']*)(["'])/g, (_whole, prefix, href, quote) => prefix + localize(href) + quote)
   }
   const rootAnchors = [...new Set(aliases?.root ?? [])].map(id => '<a id="' + escape(id) + '"></a>').join('\n')
   const result = '<!-- Generated from README.md and i18n/translations.json; do not edit this language file directly. -->\n'
@@ -109,6 +112,7 @@ export function stabilizeReadme(source, translated, locale, md, aliases, documen
 }
 
 export async function projectReadmes(projectRoot = root) {
+  checkPublicDocumentMedia(projectRoot)
   const sourceFile = 'README.md', source = fs.readFileSync(path.join(projectRoot, sourceFile), 'utf8')
   const table = JSON.parse(fs.readFileSync(path.join(projectRoot, 'i18n/translations.json'), 'utf8'))
   const rows = new Map(table.rows.map(row => [row[0] + '\0' + row[1], row]))
@@ -152,6 +156,8 @@ export async function projectReadmes(projectRoot = root) {
   }
   const manifest = {schema:'storyforge.i18n.readme-native-source.v1',locales:README_LOCALES,
     generator:{path:'scripts/i18n/project-readmes.mjs',sha256:sha(fs.readFileSync(path.join(projectRoot,'scripts/i18n/project-readmes.mjs')))},
+    media:[{path:'scripts/i18n/public-document-media.mjs',sha256:sha(fs.readFileSync(path.join(projectRoot,'scripts/i18n/public-document-media.mjs')))},
+      {path:PUBLIC_MEDIA_MANIFEST,sha256:sha(fs.readFileSync(path.join(projectRoot,PUBLIC_MEDIA_MANIFEST)))}],
     source:{path:sourceFile,sha256:sha(source)},aliases:{path:aliasesFile,sha256:sha(fs.readFileSync(path.join(projectRoot,aliasesFile)))},
     referencesHash:sha(JSON.stringify([...referenced].sort().map(id=>rows.get(id)))),
     origins,retained:retained.map(({start,end,textHash,role})=>({start,end,textHash,role})),

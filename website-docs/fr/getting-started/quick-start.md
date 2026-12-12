@@ -11,7 +11,7 @@ Pour commencer, ouvrez « Accueil → Exemples d’œuvres » et découvrez à q
 
 Accédez à « Fiction longue → Bibliothèque d’œuvres → Nouvelle fiction longue », puis saisissez un nom. Si vous écrivez simplement un roman, vous n’avez pas besoin de créer au préalable un monde distinct.
 
-![Bibliothèque de fiction longue et accès à la création d’une nouvelle œuvre](/assets/current/longform-create-current.png)
+![Bibliothèque de fiction longue et accès à la création d’une nouvelle œuvre](/assets/current/fr/longform-create-current.png)
 
 Dans l’espace de travail Fiction longue, renseignez l’essentiel de l’histoire pour cette étape : ce que veut faire le personnage principal, ce qui lui fait obstacle et ce qu’il perdra en cas d’échec. Vous pouvez compléter la documentation au fil du travail, sans devoir définir d’emblée tous les détails de l’univers.
 

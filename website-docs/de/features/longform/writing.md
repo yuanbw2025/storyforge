@@ -32,7 +32,7 @@ Wenn nach der bestätigten Übernahme eines Erzähltexts, eines detaillierten Pl
 Namen und Zusammenfassungen von Enzyklopädieeinträgen im Manuskript dienen als schreibgeschützte Vorschau für Verweise. [PR #231](https://github.com/yuanbw2025/storyforge/pull/231) hat einen Fehler behoben, bei dem fehlerhafte Eintragsnamen oder Vorschauwerte den Zugriff auf das Manuskript blockierten. Ungültige Namen werden nicht für Verweise verwendet, Vorschauwerte, die kein Text sind, werden als leer behandelt, und die ursprünglichen Enzyklopädiedatensätze bleiben unverändert. Nach dem Öffnen des Kapitels kannst du weiterarbeiten, speichern und die Ansicht aktualisieren, um das Manuskript zu prüfen. Wenn der Fehler weiterhin auftritt, behalte die ursprünglichen Datensätze und gib die Version, den Fehlertext und die ausgeführten Schritte an. Mit dieser Korrektur wurde weder geklärt, wodurch die fehlerhaften Werte geschrieben wurden, noch bedeutet sie, dass andere native Programmabbrüche behoben sind.
 
 
-![Gesamtgliederung und Kapitelgliederungen im aktuellen Arbeitsbereich für lange Erzählungen: Links wählst du einen Schreibschritt aus, rechts bearbeitest du die Band- und Kapitelstruktur](/assets/current/longform-outline-current.png)
+![Gesamtgliederung und Kapitelgliederungen im aktuellen Arbeitsbereich für lange Erzählungen: Links wählst du einen Schreibschritt aus, rechts bearbeitest du die Band- und Kapitelstruktur](/assets/current/de/longform-outline-current.png)
 
 ## <span id="three-levels" class="project-doc-anchor" aria-hidden="true"></span><span id="zuerst-die-drei-ebenen-unterscheiden" class="project-doc-anchor" aria-hidden="true"></span>Zuerst die drei Ebenen unterscheiden {#先分清三个层次}
 

@@ -64,6 +64,15 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => /^src\/lib\/registry\/(?:context-sources|field-registry|adoption-schema)\.ts$/.test(path))) scripts.add('check:ai-manual')
   if (paths.includes('tests/acceptance/narrative-world/manifest-v1.json')) scripts.add('check:narrative-world')
   const nodeTests = new Set(present.filter(path => nodeTest.test(path)))
+  if (paths.some(path => /^(?:docs\/assets\/readme\/|website-docs\/public\/assets\/current\/)/.test(path)
+    || path === 'docs/roadmap/internationalization-public-media-manifest.json' || /^scripts\/i18n\/public-document-media(?:\.test)?\.mjs$/.test(path))) {
+    scripts.add('check:i18n:public-media')
+    scripts.add('check:i18n:documents')
+    scripts.add('check:i18n:readmes')
+    nodeTests.add('scripts/i18n/public-document-media.test.mjs')
+    nodeTests.add('scripts/i18n/project-documents.test.mjs')
+    nodeTests.add('scripts/i18n/project-readmes.test.mjs')
+  }
   if (paths.some(path => /^README(?:\.(?:en|fr|de|it|es))?\.md$/.test(path)
     || ['i18n/translations.json', 'i18n/readme-anchor-identities.json', 'scripts/i18n/project-readmes.mjs', 'scripts/i18n/project-documents.mjs', 'scripts/i18n/project-document-source-bindings.mjs'].includes(path))) {
     scripts.add('check:i18n:readmes')

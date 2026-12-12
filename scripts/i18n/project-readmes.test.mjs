@@ -44,3 +44,12 @@ test('only plain command fences can remain untranslated',()=>{
   assert.ok(plainCommandFence('```bash\ngit clone https://example.invalid/source.git\ncd source\nnpm ci\n```'))
   for(const value of ['```bash\nnpm ci # Install dependencies\n```','```bash\nnpm ci # 安装\n```','```bash\nnpm 这里填写操作\n```','```text\nUse npm ci\n```','Use npm ci'])assert.ok(!plainCommandFence(value))
 })
+
+test('Markdown and HTML screenshot URLs select native editions after source-link integrity is checked',()=>{
+  const a='# 首页\n\n![首页](./docs/assets/readme/home-current.png)\n\n<img src="./docs/assets/readme/data-current.png" alt="备份" />\n'
+  const b='# Home\n\n![Home](./docs/assets/readme/home-current.png)\n\n<img src="./docs/assets/readme/data-current.png" alt="Backups" />\n'
+  const result=stabilizeReadme(a,b,'fr',md,{})
+  assert.ok(result.text.includes('](./website-docs/public/assets/current/fr/home-current.png)'))
+  assert.ok(result.text.includes('src="./website-docs/public/assets/current/fr/data-current.png"'))
+  assert.throws(()=>stabilizeReadme(a,b.replace('data-current.png','home-current.png'),'fr',md,{}),/TRANSLATED_LINK_CHANGED/)
+})

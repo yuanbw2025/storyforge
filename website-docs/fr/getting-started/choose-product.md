@@ -5,7 +5,7 @@
 
 Décidez d’abord de ce que vous souhaitez livrer cette fois-ci, puis choisissez un produit. Vous pouvez commencer à écrire un roman sans avoir à terminer le moteur de monde au préalable.
 
-![Page d’accueil actuelle de l’application : accès par produit en haut, gestion des espaces de travail et des paramètres dans la barre latérale](/assets/current/home-current.png)
+![Page d’accueil actuelle de l’application : accès par produit en haut, gestion des espaces de travail et des paramètres dans la barre latérale](/assets/current/fr/home-current.png)
 
 <p class="source-note">Aperçu de l’interface telle qu’elle se présentait le 15/09/2026 ; les titres des œuvres servent uniquement à la démonstration. Consultez les liens et tutoriels de cette page pour trouver les points d’accès actuels.</p>
 

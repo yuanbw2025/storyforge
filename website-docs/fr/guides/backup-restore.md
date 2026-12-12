@@ -34,7 +34,7 @@ La seule extension `.json` ne suffit pas à déterminer l’usage d’un fichier
 
 ## <span id="first-backup" class="project-doc-anchor" aria-hidden="true"></span><span id="premiere-sauvegarde" class="project-doc-anchor" aria-hidden="true"></span>Première sauvegarde {#第一次备份}
 
-![Interface actuelle de gestion des données : exportation, importation et historique des versions](/assets/current/data-current.png)
+![Interface actuelle de gestion des données : exportation, importation et historique des versions](/assets/current/fr/data-current.png)
 
 1. Ouvrez « Accueil → Données et sauvegardes » et sélectionnez un espace de travail. Vous pouvez aussi accéder aux sauvegardes depuis « Versions et exportation » ou « Paramètres généraux » dans le produit concerné.
 2. Choisissez l’exportation du projet complet en JSON et vérifiez que le fichier téléchargé est bien présent.

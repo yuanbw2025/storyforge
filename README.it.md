@@ -200,7 +200,7 @@ Quest’opera, scritta in anticipo, è inclusa nell’app. Non contiene dialoghi
 
 > Il viaggio di ritorno di stanotte, la verità di dieci anni fa. L’ultima lanterna delle maree sta per spegnersi. Tu e i tuoi compagni dovete indagare su un vecchio naufragio e scegliere una via d’uscita per chi stanotte torna a casa via mare.
 
-![Pagina delle avventure da tavolo: dove iniziare Porto Nebbia: L’ultima luce](./docs/assets/readme/ttrpg-current.png)
+![Pagina delle avventure da tavolo: dove iniziare Porto Nebbia: L’ultima luce](./website-docs/public/assets/current/it/ttrpg-current.png)
 
 Con un Custode IA a condurre la partita, tu e i tuoi compagni indagate su un vecchio naufragio, cercate indizi e decidete il finale. Il pacchetto di gioco è incluso nel repository. Configura la tua API del modello per iniziare. L’immagine sopra mostra da dove avviare la demo giocabile.
 
@@ -315,7 +315,7 @@ Per maggiori dettagli, vedi [Modelli e costi](#section-b3344a94fa0a17e0) qui sot
 
 ## Parti dal tuo obiettivo
 
-![Pagina iniziale attuale di StoryForge: accesso alle opere indipendenti, al motore del mondo e alle esperienze interattive](./docs/assets/readme/home-current.png)
+![Pagina iniziale attuale di StoryForge: accesso alle opere indipendenti, al motore del mondo e alle esperienze interattive](./website-docs/public/assets/current/it/home-current.png)
 
 | Cosa vuoi fare | Da dove iniziare | Cosa ottieni |
 |---|---|---|
@@ -337,7 +337,7 @@ Per maggiori dettagli, vedi [Modelli e costi](#section-b3344a94fa0a17e0) qui sot
 
 ## La tua prima creazione
 
-![Biblioteca di narrativa lunga: crea un’opera nella pagina del prodotto](./docs/assets/readme/longform-create-current.png)
+![Biblioteca di narrativa lunga: crea un’opera nella pagina del prodotto](./website-docs/public/assets/current/it/longform-create-current.png)
 
 Prendendo come esempio il formato lungo, puoi completare il primo round in questo modo:
 
@@ -383,7 +383,7 @@ Le sezioni seguenti illustrano, per ciascun prodotto, questi meccanismi, i punti
 
 ### Scrivere passo dopo passo, dall’ambientazione al testo narrativo
 
-![Narrativa lunga passo dopo passo: navigazione nell’ambientazione, struttura di volumi e capitoli e scaletta modificabile](./docs/assets/readme/longform-outline-current.png)
+![Narrativa lunga passo dopo passo: navigazione nell’ambientazione, struttura di volumi e capitoli e scaletta modificabile](./website-docs/public/assets/current/it/longform-outline-current.png)
 
 Lo spazio di lavoro per la narrativa lunga riunisce i contenuti da consultare più volte durante la scrittura:
 
@@ -670,7 +670,7 @@ Queste sono le opzioni di integrazione attuali. **Non tutti i modelli hanno supe
 
 ## Backup e privacy
 
-![Gestione dei dati: backup completo, esportazione del manoscritto e area di lavoro locale](./docs/assets/readme/data-current.png)
+![Gestione dei dati: backup completo, esportazione del manoscritto e area di lavoro locale](./website-docs/public/assets/current/it/data-current.png)
 
 | Dati e operazioni | Posizione di salvataggio o destinazione |
 |---|---|

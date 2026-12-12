@@ -199,7 +199,7 @@ This is a prewritten work included with the app. It has no model-generated dialo
 
 > Tonight’s homeward voyage, the truth from ten years ago. The last tide lantern is about to go out. You and your companions must investigate an old shipwreck and choose a way forward for those sailing home tonight.
 
-![Tabletop adventures page: where to start Fog Harbor: The Last Light](./docs/assets/readme/ttrpg-current.png)
+![Tabletop adventures page: where to start Fog Harbor: The Last Light](./website-docs/public/assets/current/en/ttrpg-current.png)
 
 With an AI Keeper running the game, you and your companions investigate an old shipwreck, look for clues, and decide how it ends. The game package comes with the repository. Configure your own model API to get started. The image above shows where to launch the playable demo.
 
@@ -313,7 +313,7 @@ See [Models and costs](#section-b3344a94fa0a17e0) below for details.
 
 ## Start with your goal
 
-![Current StoryForge home page: access to standalone works, the world engine, and interactive experiences](./docs/assets/readme/home-current.png)
+![Current StoryForge home page: access to standalone works, the world engine, and interactive experiences](./website-docs/public/assets/current/en/home-current.png)
 
 | What you want to do | Where to start | What you get |
 |---|---|---|
@@ -334,7 +334,7 @@ See [Models and costs](#section-b3344a94fa0a17e0) below for details.
 
 ## Your first creation
 
-![Long fiction library: Create a work on the product’s own page](./docs/assets/readme/longform-create-current.png)
+![Long fiction library: Create a work on the product’s own page](./website-docs/public/assets/current/en/longform-create-current.png)
 
 Using long-form as an example, you can complete the first round like this:
 
@@ -380,7 +380,7 @@ The sections below cover these mechanisms, where to access them, and their curre
 
 ### Writing step by step, from setting to prose
 
-![Long fiction step by step: setting navigation, volume and chapter structure, and editable outline](./docs/assets/readme/longform-outline-current.png)
+![Long fiction step by step: setting navigation, volume and chapter structure, and editable outline](./website-docs/public/assets/current/en/longform-outline-current.png)
 
 The long fiction workspace brings together the material you need to refer to throughout the writing process:
 
@@ -666,7 +666,7 @@ These are the current integration options. **Not every model has passed effectiv
 
 ## Backups and privacy
 
-![Data management: full backup, manuscript export, and local workspace](./docs/assets/readme/data-current.png)
+![Data management: full backup, manuscript export, and local workspace](./website-docs/public/assets/current/en/data-current.png)
 
 | Data and actions | Storage location or destination |
 |---|---|

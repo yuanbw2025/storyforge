@@ -8,14 +8,14 @@
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26657,
+    "files": 26686,
     "chineseFiles": 14707,
-    "projectFilesWithOccurrences": 2709,
-    "occurrences": 81299,
+    "projectFilesWithOccurrences": 2708,
+    "occurrences": 81295,
     "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 16251,
+    "bindingReviewOccurrences": 16247,
     "boundTableLookupOccurrences": 51878,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 2156,
@@ -24,15 +24,15 @@
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 3065,
-    "retainedCodeTokens": 97224,
+    "retainedCodeTokens": 97231,
     "localeRuleReviewTokens": 873,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
     "archiveMembers": 5041,
     "offlineOcrImages": 158,
     "offlineOcrImagesWithHan": 61,
-    "classifiedMediaFiles": 190,
-    "mediaRequiringLocalizedResources": 44,
+    "classifiedMediaFiles": 215,
+    "mediaRequiringLocalizedResources": 35,
     "unclassifiedMediaFiles": 0,
     "reusedSourceReviewFiles": 183,
     "mediaOrArchiveReviewFiles": 217
@@ -40,8 +40,8 @@
   "projectionProofs": {
     "documents": {
       "manifest": "website-docs/.vitepress/i18n-source-manifest.json",
-      "manifestHash": "812cdf2fa5195615a338cfa8d906514b1f5013fb4f32944de4121cd119cbceae",
-      "generatorHash": "c1dc885344ffd381a69383e2270e262a8ee6d5aec1f89d66ab5c4076b1bdeede",
+      "manifestHash": "a75e4c6a0a31589bf88c3256732204cf01b67325c8bde14663b524a155b666fd",
+      "generatorHash": "3380e85760926792141502bde4fc2318f0fe0945b77b588c8ddad20ffa7bc4a1",
       "locales": [
         "zh-CN",
         "en",
@@ -72,7 +72,7 @@
     },
     "publicReadmes": {
       "manifest": "docs/roadmap/internationalization-readme-manifest.json",
-      "manifestHash": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23",
+      "manifestHash": "00b239db5e89d42cdef0071bb1d813ed4c6a29c02cc09a3194bf9f2f23a86d51",
       "locales": [
         "zh-CN",
         "en",
@@ -922,10 +922,10 @@
           "canonicalIdentitiesRetained": true,
           "wholeProjectAccepted": false
         },
-        "projectionHash": "224a8411e2b8ad53af2468208ad3410965d83e5e407eb4f6da1579761527b5b0",
+        "projectionHash": "7e4b1da59ac81893b9a4ce690ab1f409b7f78c1af24afb058dd32c5f417c8562",
         "documentManifest": {
           "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "812cdf2fa5195615a338cfa8d906514b1f5013fb4f32944de4121cd119cbceae"
+          "sha256": "a75e4c6a0a31589bf88c3256732204cf01b67325c8bde14663b524a155b666fd"
         },
         "editionManifests": [
           {
@@ -962,7 +962,7 @@
         "reviewedConsumers": [
           {
             "path": "scripts/i18n/project-documents.mjs",
-            "sha256": "c1dc885344ffd381a69383e2270e262a8ee6d5aec1f89d66ab5c4076b1bdeede"
+            "sha256": "3380e85760926792141502bde4fc2318f0fe0945b77b588c8ddad20ffa7bc4a1"
           },
           {
             "path": "website-docs/.vitepress/project-doc-markdown.mjs",
@@ -1033,75 +1033,395 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "d226dfaf8729725e910911c383e27e48f89d5885",
+    "baseCommit": "6a8b3f587a8bc3ab47ea89e2e4a611a19c07b3bc",
+    "scope": "Public screenshot native editions, document image references, fixed-label layout and exact source ownership; historical full scan retained",
     "files": [
       {
-        "path": "src/lib/character-interaction/starter-experiences.ts",
-        "before": {
-          "sha256": "f04a137dc7fc2ab552b485e235817383a7803945eabe0379453c5caf35a125af",
-          "occurrences": 56,
-          "pending": 55,
-          "bound": 1
-        },
-        "after": {
-          "sha256": "6b2c096bc2820447beadc50e6905543bf3ac47dd733538ca7206e80d8e8084e7",
-          "occurrences": 56,
-          "pending": 0,
-          "bound": 56
-        }
+        "path": "README.de.md",
+        "before": "d4bcbbb902c40b0896b5bb6dbbe669d388f91f07e0fd096dcdb1135f9fb7c544",
+        "after": "33f2db8b4fb5847d29ccdbcae492d5a3dee6af328f72a7c73dfe9cd701e50fd9"
       },
       {
-        "path": "src/components/character-interaction/StarterExperiences.tsx",
-        "before": {
-          "sha256": "94a8a1899bdada9a275aff0cbbd9601dda1c02cca8809b904e8ee834d3cd675b",
-          "occurrences": 15,
-          "pending": 0,
-          "bound": 15
-        },
-        "after": {
-          "sha256": "82887acf04aba31dd365995f7a0c4ef1055fd42b158509598557c9517e217f8e",
-          "occurrences": 15,
-          "pending": 0,
-          "bound": 15
-        }
+        "path": "README.en.md",
+        "before": "476a11241c05f8ea7de00422fd36efe0dc75730db346348d856447cc124c6c53",
+        "after": "ec5c16d94f0436740ad514976facbd016a8cefc372e433c8485c6fcf0a6d168c"
+      },
+      {
+        "path": "README.es.md",
+        "before": "9617ff526e16312dea7b722d0176f461bf12b19214f137b334365640c851b897",
+        "after": "d3f7844dacae3e71d4ac6aca169cd761ee72a97ed3159595f1fd59c90e66d6a8"
+      },
+      {
+        "path": "README.fr.md",
+        "before": "e68a26ae90b761ca285064fa042785277c94b175594dbc34fa8be8c14c0d8181",
+        "after": "396d55ee480dd7f7a98c0248f6d367ada30667345206c1fabd430862b6498542"
+      },
+      {
+        "path": "README.it.md",
+        "before": "ee5b00595f3ef0a56ea1ee4cc511a40ef1c0214e45d01c28b5ea98e9238615e4",
+        "after": "34ff19b493b75b329309ef5536d3eadbe61086575fed3a884aa733f32d2504a5"
+      },
+      {
+        "path": "docs/roadmap/internationalization-readme-manifest.json",
+        "before": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23",
+        "after": "00b239db5e89d42cdef0071bb1d813ed4c6a29c02cc09a3194bf9f2f23a86d51"
+      },
+      {
+        "path": "package.json",
+        "before": "a7eba4a9fec9cc520ad9f679fbe17225977bc8db3450ff54ea63d6dac67eac11",
+        "after": "f09a6a1e7039e4b36374487de88c1fdde704e3e37a047fe4764971d70f5e30d1"
+      },
+      {
+        "path": "scripts/i18n/project-documents.mjs",
+        "before": "c1dc885344ffd381a69383e2270e262a8ee6d5aec1f89d66ab5c4076b1bdeede",
+        "after": "3380e85760926792141502bde4fc2318f0fe0945b77b588c8ddad20ffa7bc4a1"
+      },
+      {
+        "path": "scripts/i18n/project-documents.test.mjs",
+        "before": "9cf9dc3c57b9dedd98e17e6efdc2321a17bb98fb8bbdb936d93275fc9e640524",
+        "after": "3d8f8106fe2d096ab67d121f586100e5a5e0cbaa44b3174c306b6e2693b4d09d"
+      },
+      {
+        "path": "scripts/i18n/project-readmes.mjs",
+        "before": "f6f0b46e55ee46398aecb86f6d1f69ec4a27749b1cbe75b81b8bf4becba7edb0",
+        "after": "44342d242b71d0d26e604447ef60f0d88da59d43b56c7c71dcccd23c946c99aa"
+      },
+      {
+        "path": "scripts/i18n/project-readmes.test.mjs",
+        "before": "ae779723d50b59de7724df1b9f581c9fc6260b382d81628ddba5f78fd21129fa",
+        "after": "e0f98001ae2f3b93c0a0d9a1d1597fd9529bffcfbadbe6bd52994f627c87a508"
+      },
+      {
+        "path": "scripts/i18n/source-reviews.json",
+        "before": "98dc08a511a3bb303da712e965e513ac8a00bba2a89e46f53516bdf97d6e433f",
+        "after": "050a71a2dc8f9a6778abafc7edc341f5f0db43f12343eafac43b377c74a42d8c"
       },
       {
         "path": "scripts/quality/check-merge-scope.mjs",
-        "before": {
-          "sha256": "427717a155f8b65c40af07b8bbc309dd80debc6207e27968b30dbb7eca88ddf6",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "31f91c19a524ab0911d94d57c40faee731d90383f4716ad27e753b12f71c7c0f",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
+        "before": "31f91c19a524ab0911d94d57c40faee731d90383f4716ad27e753b12f71c7c0f",
+        "after": "b9c92455579963739af3e32c0ca8d465753ec2271f1c13d962017b483882c93e"
       },
       {
         "path": "scripts/quality/check-merge-scope.test.mjs",
-        "before": {
-          "sha256": "277c98473b09e68dd20437fb63727a8392b657f7ca1bd7a197d61072120c83f4",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "c149323c601ef8ee360674faf5961d9a6967129d28ba28456610474ecf45e79a",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
+        "before": "c149323c601ef8ee360674faf5961d9a6967129d28ba28456610474ecf45e79a",
+        "after": "27892ff446ecb2e67017a5db85ed14787a308e222b89fae98a0c7a41809d4523"
+      },
+      {
+        "path": "src/styles/workspace-layout.css",
+        "before": "420548c61a80fc423ddedd941a453a362cd81fc3cea10a3734bcd4bc6f86d694",
+        "after": "b9fd1ac1220094fc9a7153a13b7e03e0d0a186c228bcd476b0055c63887e5b91"
+      },
+      {
+        "path": "website-docs/.vitepress/i18n-source-manifest.json",
+        "before": "812cdf2fa5195615a338cfa8d906514b1f5013fb4f32944de4121cd119cbceae",
+        "after": "a75e4c6a0a31589bf88c3256732204cf01b67325c8bde14663b524a155b666fd"
+      },
+      {
+        "path": "website-docs/de/features/longform/writing.md",
+        "before": "adf834b60ae19dc77f496e16e48011e27259f53c0047377843a005fc90241b25",
+        "after": "a32bb772ec021edd7fe884f744f01e4775999c46d93b3c59b6e42ea5f435e732"
+      },
+      {
+        "path": "website-docs/de/getting-started/choose-product.md",
+        "before": "8b9b751f2370e245a5110f6d8a4b05f8c474814720a4d2139f05eb078419f26a",
+        "after": "5020bcac960f2b35e18201101425eda7f3de6f874d7204040ba07c205620a184"
+      },
+      {
+        "path": "website-docs/de/getting-started/quick-start.md",
+        "before": "3d71b6d26171eca44864963688455a1215fdd1817ed5d36fe8b7c5c86c6326a5",
+        "after": "180f84153e5f82cdefbf529425a280e1f01bd909dc95cb330e064626b9129893"
+      },
+      {
+        "path": "website-docs/de/guides/backup-restore.md",
+        "before": "9dd5dae847cab41f76b095fc8caae9a8b52950d57fa90885ee65b798fbcafd5c",
+        "after": "ef90638b8fe604a65fd0d34b14ac002c1d8ba8d7a4619f5fa80d5736a4482892"
+      },
+      {
+        "path": "website-docs/en/features/longform/writing.md",
+        "before": "f8a89ca4892faf1b77e5c86ba2a129fa8ec6de80b786c7893afc4e05e035b725",
+        "after": "2d0496c7631f124101c27b1147182cd3ba16aced2a1e5ab16b8c4d5f723f1f86"
+      },
+      {
+        "path": "website-docs/en/getting-started/choose-product.md",
+        "before": "6f21c288b975e695b37b3d7a46ab8990bd31fd438931d0b66f58c26fd8d17706",
+        "after": "67890a809c15334a82505de9e26aab94adaa16f5b47e1517617f5d1bb12a6ade"
+      },
+      {
+        "path": "website-docs/en/getting-started/quick-start.md",
+        "before": "4c1213c52d5e6fde43ec7300820a716d91f0d50a56c69cec0673307c10d37f96",
+        "after": "bb836988ab4e9b23d62603154c11715720618aba501dee03d57d859c8c6ca803"
+      },
+      {
+        "path": "website-docs/en/guides/backup-restore.md",
+        "before": "a9690f3c33040985738d53722cc82bed02390294dbb7df8d1d1c21c48068742f",
+        "after": "cf2b6388a70ed8dd1d741bc6c91631f05f58f7a12e781be50d2c80e6157226aa"
+      },
+      {
+        "path": "website-docs/es/features/longform/writing.md",
+        "before": "f96f7adcac8f768c6a1c1faaf48a568a41ab3e4334da1208828d5073ba585098",
+        "after": "f502fb5560fb5bd8ab569281d79ee53244692dab34f3b65b8c79579f3cd287ed"
+      },
+      {
+        "path": "website-docs/es/getting-started/choose-product.md",
+        "before": "5ab7cd50b280be7e81dc692f8684bd0868240e3471ed334b1f3a1bf06d6b3e7e",
+        "after": "eb6e7d5181355664fc2218713fc3155dcfb3bf990e41debf55a6d3939ee970e4"
+      },
+      {
+        "path": "website-docs/es/getting-started/quick-start.md",
+        "before": "5442a2c289f8984e8b37784cf80dffae4f4667a2e901648825bee2c1b60a6276",
+        "after": "9cd1726291bb18fea5cdcafb31fdfedb08f25c4dcee2cfc773c95248ef187bb2"
+      },
+      {
+        "path": "website-docs/es/guides/backup-restore.md",
+        "before": "5c6e030a9a5610928db2a9ec9bbab789ea2256096e9aa8e118203d51adcef722",
+        "after": "cb57d4bda48a74f00cd9dd4ea07f2f24f0653698458416480559e451f26a091c"
+      },
+      {
+        "path": "website-docs/fr/features/longform/writing.md",
+        "before": "dfaeaa025c5c5b64fe06dfd54f6b60579a1ed2d58062807c2c51d9a265916fa1",
+        "after": "855641bb3ef65b3344296805d8412c9109cc01c855b215ac0a196372562eb70e"
+      },
+      {
+        "path": "website-docs/fr/getting-started/choose-product.md",
+        "before": "34c1b1da47829aef817198ce26c06398d1aa8befc8dc275d5b3b7df7901dce2b",
+        "after": "1ec0e785c04b1ca9ce0daf680351c8a5b2faeedbb7a39b8c0ca4d123b1168fe9"
+      },
+      {
+        "path": "website-docs/fr/getting-started/quick-start.md",
+        "before": "d8ef0c14239bef1188e230428898b7280e3b3652e096230ea6ce57d121913411",
+        "after": "4db713976884d12b8c88cb3f144a44a4f2b0602e24e96aa123cc3514cf1a567c"
+      },
+      {
+        "path": "website-docs/fr/guides/backup-restore.md",
+        "before": "a3bcd68255630f8478e521120fc288eb1fe48e7c35f6c5009043e38aac5662f6",
+        "after": "3aceb6f51f2626a2a742c566e33e3d1cac0ea174c6b75e1cc0f86320acf8aefc"
+      },
+      {
+        "path": "website-docs/it/features/longform/writing.md",
+        "before": "0d12b9b31a5f883c27802e02d310f8d44c06c6a453ed638e8e88730346e15651",
+        "after": "30b828c98d4817048245f9d9b2529af237975c9be4408468e9fb404f13dcc180"
+      },
+      {
+        "path": "website-docs/it/getting-started/choose-product.md",
+        "before": "1d7422a92ae2341beabf5344a868d678aae053b8893575ae2658da2b4f7bbb10",
+        "after": "e10a4dce510200818ee97edc73f21409dc4d9384c7a0d6491eb103ca8ccca1d5"
+      },
+      {
+        "path": "website-docs/it/getting-started/quick-start.md",
+        "before": "21bcb9a3eb1337bf2d38bfda52680e01885aa5580c9fe777a8d0b07a7f97bf46",
+        "after": "b2e661166f1259ddeb1ecce7d395e89e741ca9ce4aa9e92634bd6185b06500cd"
+      },
+      {
+        "path": "website-docs/it/guides/backup-restore.md",
+        "before": "051f009beddc204628e2e4dc22b3ff557c84da87d51336a3810da2190c0dd49b",
+        "after": "069bd577a589a4c4de61b165376c103894301f505553f1e7f48691189a00bda6"
+      },
+      {
+        "path": "docs/roadmap/internationalization-public-media-manifest.json",
+        "before": null,
+        "after": "45ab6e7bdefb383871ec5d557427c79300d917ecd6a2f75d74b9840977e6d786"
+      },
+      {
+        "path": "scripts/i18n/public-document-media.mjs",
+        "before": null,
+        "after": "831d5eb7ee25a3166bf1b5639a56edf373ea6395042adf5fe317f3d24807ea9f"
+      },
+      {
+        "path": "scripts/i18n/public-document-media.test.mjs",
+        "before": null,
+        "after": "ac83894583a6478f053e0d9b64dfbe8e50d9fb2b98ef2ef0eb014b1b0b8c8466"
+      },
+      {
+        "path": "tests/fixtures/i18n/public-media-20261212.json",
+        "before": null,
+        "after": "70fe39ec803dc3d940da97ce84a5ece14a7eceb71e939ee7a72cee4d803537a0"
+      },
+      {
+        "path": "website-docs/public/assets/current/de/data-current.png",
+        "before": null,
+        "after": "7aadc1ef85b6d97d745ada3cb34e85038cba21d82190e473800d207077c008cc"
+      },
+      {
+        "path": "website-docs/public/assets/current/de/home-current.png",
+        "before": null,
+        "after": "992b784a668d7986c1e8c293456f427df543fb2cdaaa811d8849aed1e41209d0"
+      },
+      {
+        "path": "website-docs/public/assets/current/de/longform-create-current.png",
+        "before": null,
+        "after": "100f5cb3a838af236de3327345bca0984951c15a6b01bcf868c4eaf89e040ffe"
+      },
+      {
+        "path": "website-docs/public/assets/current/de/longform-outline-current.png",
+        "before": null,
+        "after": "2d837cc248829f768cf1f9a9c6f4d87a4e62ac7c3e57f1802b8acc37bb7cf427"
+      },
+      {
+        "path": "website-docs/public/assets/current/de/ttrpg-current.png",
+        "before": null,
+        "after": "790788af0424cea109515ca3ef1e74c4ee41d7abead6b94f128c001c0fa756f5"
+      },
+      {
+        "path": "website-docs/public/assets/current/en/data-current.png",
+        "before": null,
+        "after": "45b0b50b8bf05703494c55c44b23dfc762df3273322d595106262b13c3dd0a9b"
+      },
+      {
+        "path": "website-docs/public/assets/current/en/home-current.png",
+        "before": null,
+        "after": "ef003c936c5f291d50b7808958b5174b41f0de688a3e760bed1b22592063768c"
+      },
+      {
+        "path": "website-docs/public/assets/current/en/longform-create-current.png",
+        "before": null,
+        "after": "0eaec551f62ffc294f9c1cb9e432b80130050954302534598ccaeac596578302"
+      },
+      {
+        "path": "website-docs/public/assets/current/en/longform-outline-current.png",
+        "before": null,
+        "after": "9df394b1c66ab7c95d8db0cabd323929838a1bbc4fa6f4df1624d642f5665fa3"
+      },
+      {
+        "path": "website-docs/public/assets/current/en/ttrpg-current.png",
+        "before": null,
+        "after": "6807ad6fb7f84085c192f14425d5122f6047dbc57958a381c7d93ff84088d3cb"
+      },
+      {
+        "path": "website-docs/public/assets/current/es/data-current.png",
+        "before": null,
+        "after": "fb09f5eaddbd3ac94404e147321479149405d187f0268dca39aefcb0d66c00a0"
+      },
+      {
+        "path": "website-docs/public/assets/current/es/home-current.png",
+        "before": null,
+        "after": "b539829faf6904e0721c52c871a0162ddf895e7d5be5fa62d3c5e98df7eccc40"
+      },
+      {
+        "path": "website-docs/public/assets/current/es/longform-create-current.png",
+        "before": null,
+        "after": "7105bd53c5fdfa0142911c5008c54b75c1a28aa96922bbb3dde43648e6711ae3"
+      },
+      {
+        "path": "website-docs/public/assets/current/es/longform-outline-current.png",
+        "before": null,
+        "after": "a73a3ff5a42306bc78b4f0aaecf79aae6bc46462e3b2cf5187e51e28d0176e9a"
+      },
+      {
+        "path": "website-docs/public/assets/current/es/ttrpg-current.png",
+        "before": null,
+        "after": "e99e524d75aa49affb235fcbfb127b3b1fdf452b25fab17e434a6de4df69228f"
+      },
+      {
+        "path": "website-docs/public/assets/current/fr/data-current.png",
+        "before": null,
+        "after": "42475dc9704b3587efc3104acbf27054a1d52eec34a8f66b237473c727072aef"
+      },
+      {
+        "path": "website-docs/public/assets/current/fr/home-current.png",
+        "before": null,
+        "after": "c3a6220cd6d8663241ba383cf0f4515cc23e1b5a3987aa5ec7fa4b19b593a218"
+      },
+      {
+        "path": "website-docs/public/assets/current/fr/longform-create-current.png",
+        "before": null,
+        "after": "a78257797552ea60eeb79e6811df86ae73f3cb21ea14d62fea74f0ca5d7e258c"
+      },
+      {
+        "path": "website-docs/public/assets/current/fr/longform-outline-current.png",
+        "before": null,
+        "after": "2e163a42d972959df397b24b6ca98ab2345aac15926626bd59ef2082ad6053ca"
+      },
+      {
+        "path": "website-docs/public/assets/current/fr/ttrpg-current.png",
+        "before": null,
+        "after": "9c15d95bfa2534e2b51af15899d4b145aa5ed4cff47e29076bb97acb051dc955"
+      },
+      {
+        "path": "website-docs/public/assets/current/it/data-current.png",
+        "before": null,
+        "after": "2b5dce2c7700f3f48ce0d5747c6ca234bb80f63d281fd2e284449695ccc52f6f"
+      },
+      {
+        "path": "website-docs/public/assets/current/it/home-current.png",
+        "before": null,
+        "after": "40eb6f0644ba5d3d14fb40e7cf774597171c1854736d4b36848a83d37cb42185"
+      },
+      {
+        "path": "website-docs/public/assets/current/it/longform-create-current.png",
+        "before": null,
+        "after": "33ea6e86a8281d1edbb9e2b4c7fc3fbcee0ddd194f0f111c40830e5f2b61fad5"
+      },
+      {
+        "path": "website-docs/public/assets/current/it/longform-outline-current.png",
+        "before": null,
+        "after": "ee64c023fcad9d2dcc0c0a78ee441235b705a1241bbf237ced9d24f5ed326ecb"
+      },
+      {
+        "path": "website-docs/public/assets/current/it/ttrpg-current.png",
+        "before": null,
+        "after": "06fc8cfc18d8c17ac03f888209f75658ab6c9fb885a8b85c440726245da8b850"
+      },
+      {
+        "path": "docs/assets/readme/home-current.png",
+        "before": "a70ca4b7386f8eeb6fc51d79a5979165aa1d7440b57d9a232f068df83af8c4b3",
+        "after": "a70ca4b7386f8eeb6fc51d79a5979165aa1d7440b57d9a232f068df83af8c4b3"
+      },
+      {
+        "path": "website-docs/public/assets/current/home-current.png",
+        "before": "a70ca4b7386f8eeb6fc51d79a5979165aa1d7440b57d9a232f068df83af8c4b3",
+        "after": "a70ca4b7386f8eeb6fc51d79a5979165aa1d7440b57d9a232f068df83af8c4b3"
+      },
+      {
+        "path": "docs/assets/readme/longform-create-current.png",
+        "before": "989519394b5b0f966bc08a2c21591206eb2317d8ad5ab50d398590c44dc011b1",
+        "after": "989519394b5b0f966bc08a2c21591206eb2317d8ad5ab50d398590c44dc011b1"
+      },
+      {
+        "path": "website-docs/public/assets/current/longform-create-current.png",
+        "before": "989519394b5b0f966bc08a2c21591206eb2317d8ad5ab50d398590c44dc011b1",
+        "after": "989519394b5b0f966bc08a2c21591206eb2317d8ad5ab50d398590c44dc011b1"
+      },
+      {
+        "path": "docs/assets/readme/longform-outline-current.png",
+        "before": "ed3813690b9471443a6687078d13485f7cce9ef642b9ae1c0cb057ced38872f2",
+        "after": "ed3813690b9471443a6687078d13485f7cce9ef642b9ae1c0cb057ced38872f2"
+      },
+      {
+        "path": "website-docs/public/assets/current/longform-outline-current.png",
+        "before": "ed3813690b9471443a6687078d13485f7cce9ef642b9ae1c0cb057ced38872f2",
+        "after": "ed3813690b9471443a6687078d13485f7cce9ef642b9ae1c0cb057ced38872f2"
+      },
+      {
+        "path": "docs/assets/readme/data-current.png",
+        "before": "5af94676014a342fabfdbf5067dd32ecc6de417949e2c3cbd2e45e515efdf6cc",
+        "after": "5af94676014a342fabfdbf5067dd32ecc6de417949e2c3cbd2e45e515efdf6cc"
+      },
+      {
+        "path": "website-docs/public/assets/current/data-current.png",
+        "before": "5af94676014a342fabfdbf5067dd32ecc6de417949e2c3cbd2e45e515efdf6cc",
+        "after": "5af94676014a342fabfdbf5067dd32ecc6de417949e2c3cbd2e45e515efdf6cc"
+      },
+      {
+        "path": "docs/assets/readme/ttrpg-current.png",
+        "before": "6a19b17d88704f5cd869614b291a20d62006e65208606289a80445f5736e7b8e",
+        "after": "6a19b17d88704f5cd869614b291a20d62006e65208606289a80445f5736e7b8e"
+      },
+      {
+        "path": "website-docs/.vitepress/project-doc-theme.mjs",
+        "before": "ef1f3e154a5cbfb5b7f0d13c06419db9e64043cf35ae421d5e35c5f270bc0f6d",
+        "after": "ef1f3e154a5cbfb5b7f0d13c06419db9e64043cf35ae421d5e35c5f270bc0f6d"
+      },
+      {
+        "path": "public/games/catalog.json",
+        "before": "4f516e0aa66d4476f1b72b7c155b52b1ad92c9d57f0ee466faaf9885051cec0a",
+        "after": "4f516e0aa66d4476f1b72b7c155b52b1ad92c9d57f0ee466faaf9885051cec0a"
       }
     ],
     "wholeProjectRescanned": false
   },
   "latestProofReuse": {
-    "reason": "Localize fixed project starter catalogue and readonly preview; original creation and save service unchanged; all native proof dependencies verified",
-    "checkedWitnesses": 275,
-    "uniquePaths": 188,
+    "reason": "Canonical document text, references, machine identities and authored artifacts unchanged; target media addresses and exact artifact evidence refreshed",
+    "checkedWitnesses": 417,
     "wholeProjectAccepted": false
   }
 }

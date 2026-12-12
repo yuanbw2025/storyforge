@@ -32,7 +32,7 @@ Si une interruption survient après avoir confirmé l’adoption d’un texte na
 Les noms et résumés des entrées d’encyclopédie dans le manuscrit servent aux aperçus des références en lecture seule. La [PR #231](https://github.com/yuanbw2025/storyforge/pull/231) a corrigé un problème où des noms d’entrées ou des valeurs d’aperçu anormaux bloquaient l’accès au manuscrit. Les noms non valides sont exclus des références, les valeurs d’aperçu non textuelles sont traitées comme du contenu vide et les entrées d’origine restent inchangées. Une fois le chapitre ouvert, vous pouvez reprendre la modification, enregistrer, puis actualiser pour vérifier le manuscrit. Si l’erreur persiste, conservez les entrées d’origine et indiquez la version, le texte de l’erreur et les étapes suivies. Ce correctif n’a pas déterminé l’origine de l’écriture des valeurs anormales et ne signifie pas que les autres cas de fermeture au niveau natif sont résolus.
 
 
-![Plan général et plans de chapitre dans l’espace actuel de fiction longue : choisissez une étape de création à gauche et modifiez la structure des tomes et chapitres à droite](/assets/current/longform-outline-current.png)
+![Plan général et plans de chapitre dans l’espace actuel de fiction longue : choisissez une étape de création à gauche et modifiez la structure des tomes et chapitres à droite](/assets/current/fr/longform-outline-current.png)
 
 ## <span id="three-levels" class="project-doc-anchor" aria-hidden="true"></span><span id="d-abord-distinguer-les-trois-niveaux" class="project-doc-anchor" aria-hidden="true"></span>D’abord, distinguer les trois niveaux {#先分清三个层次}
 

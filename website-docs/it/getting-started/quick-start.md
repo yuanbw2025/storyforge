@@ -11,7 +11,7 @@ Al primo utilizzo puoi aprire «Home → Opere di esempio» ed esplorare gli [es
 
 Vai a «Narrativa lunga → Biblioteca delle opere → Nuova opera di narrativa lunga» e inserisci un nome. Se vuoi solo scrivere un romanzo, non devi prima creare un mondo separato.
 
-![Biblioteca di narrativa lunga e accesso alla creazione di una nuova opera](/assets/current/longform-create-current.png)
+![Biblioteca di narrativa lunga e accesso alla creazione di una nuova opera](/assets/current/it/longform-create-current.png)
 
 Nello spazio di lavoro Narrativa lunga, inserisci il nucleo della storia per questa fase: cosa vuole fare il protagonista, cosa lo ostacola e cosa perderà se fallisce. Puoi aggiungere il materiale di riferimento man mano, senza dover definire prima tutti i dettagli del mondo.
 

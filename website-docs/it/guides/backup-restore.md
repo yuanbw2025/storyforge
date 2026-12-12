@@ -34,7 +34,7 @@ La sola estensione `.json` non basta a stabilire a cosa serve un file. Il JSON d
 
 ## <span id="first-backup" class="project-doc-anchor" aria-hidden="true"></span><span id="primo-backup" class="project-doc-anchor" aria-hidden="true"></span>Primo backup {#第一次备份}
 
-![Interfaccia attuale di gestione dei dati: esportazione, importazione e cronologia delle versioni](/assets/current/data-current.png)
+![Interfaccia attuale di gestione dei dati: esportazione, importazione e cronologia delle versioni](/assets/current/it/data-current.png)
 
 1. Apri «Home → Dati e backup» e seleziona uno spazio di lavoro. Puoi accedere al backup dei dati anche da «Versioni ed esportazione» o «Impostazioni generali» del prodotto corrispondente.
 2. Scegli l’esportazione completa del progetto in JSON e verifica che il file scaricato sia presente.

@@ -34,7 +34,7 @@ The `.json` extension alone does not tell you what a file is for. The publicatio
 
 ## <span id="first-backup" class="project-doc-anchor" aria-hidden="true"></span>First backup {#第一次备份}
 
-![Current data management interface: export, import, and version history](/assets/current/data-current.png)
+![Current data management interface: export, import, and version history](/assets/current/en/data-current.png)
 
 1. Open “Home → Data & Backups” and select a workspace. You can also access backups from “Versions & Export” or “General Settings” in the relevant product.
 2. Choose the full project JSON export and verify that the downloaded file is present.

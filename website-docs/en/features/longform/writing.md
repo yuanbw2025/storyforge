@@ -32,7 +32,7 @@ If an interruption occurs after you confirm the use of narrative text, a detaile
 Encyclopedia entry names and summaries in the manuscript are used for read-only reference previews. [PR #231](https://github.com/yuanbw2025/storyforge/pull/231) fixed an issue where malformed encyclopedia entry names or preview values blocked access to the manuscript. Invalid names are excluded from references, non-text preview values are treated as empty, and the original encyclopedia records remain unchanged. After opening the chapter, you can continue editing, save, and refresh to check the manuscript. If the error persists, keep the original records and provide the version, error text, and steps you took. This fix did not determine where the anomalous values came from when they were written, nor does it mean that other native exits have been resolved.
 
 
-![Overall outline and chapter outlines in the current long fiction workspace: select a writing step on the left and edit the volume and chapter structure on the right](/assets/current/longform-outline-current.png)
+![Overall outline and chapter outlines in the current long fiction workspace: select a writing step on the left and edit the volume and chapter structure on the right](/assets/current/en/longform-outline-current.png)
 
 ## <span id="three-levels" class="project-doc-anchor" aria-hidden="true"></span><span id="first-distinguish-the-three-levels" class="project-doc-anchor" aria-hidden="true"></span>First, distinguish the three levels {#先分清三个层次}
 

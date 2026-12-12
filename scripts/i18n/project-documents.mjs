@@ -13,6 +13,7 @@ import { findHan } from './inventory.mjs'
 import { formatMessage } from '../../src/i18n/message-contract.mjs'
 import { messageParameters } from '../../src/i18n/message-contract.mjs'
 import { projectResourceRows } from './registered-project-copy.mjs'
+import { localizePublicDocumentMedia, checkPublicDocumentMedia, PUBLIC_MEDIA_MANIFEST } from './public-document-media.mjs'
 
 export const DOCUMENT_LOCALES = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -87,6 +88,8 @@ export function localizeDocumentLink(href, sourceFile, locale, sources) {
   if (/^\/downloads\/workshop\/(?:storyforge-plugin-author\.zip|developer-prompt\.txt|developer-kit\.json)$/.test(original)) return '/downloads/workshop/' + locale + '/' + original.slice(original.lastIndexOf('/') + 1) + suffix
   if (/^\/(?:en|fr|de|it|es)(?:\/|$)/.test(original)) return href
   const canonical = original.startsWith('/') ? original : '/' + path.posix.normalize(path.posix.join(path.posix.dirname(sourceFile.replace(/^website-docs\//, '')), original))
+  const media = localizePublicDocumentMedia(canonical, locale)
+  if (media !== canonical) return media + suffix
   const normalized = canonical.replace(/\.html?$/, '').replace(/\.md$/, '').replace(/\/index$/, '/')
   if (!sources.has(normalized) && !sources.has(normalized.endsWith('/') ? normalized.slice(0, -1) : normalized + '/')) return href
   return (locale === 'zh-CN' ? '' : '/' + locale) + normalized + suffix
@@ -182,7 +185,7 @@ export function stabilizeDocument(source, translated, file, locale, routes, md, 
     const protectedAt = offset => code.some(([a, b]) => offset >= a && offset < b)
     const edits = new Map()
     for (const pattern of [/(\]\()(\/[^\s)]*|\.{1,2}\/[^\s)]*)(?=[\s)])/g,
-      /(\bhref=["'])([^"']+)(["'])/g, /^(\s*\[[^\]]+\]:\s*)(\S+)/g]) {
+      /(\b(?:href|src)=["'])([^"']+)(["'])/g, /^(\s*\[[^\]]+\]:\s*)(\S+)/g]) {
       for (const match of lines[i].matchAll(pattern)) {
         if (protectedAt(match.index)) continue
         const start = match.index + match[1].length, end = start + match[2].length
@@ -228,9 +231,12 @@ export async function captureDocumentAnchors(root = ROOT) {
 }
 
 export async function projectDocuments(root = ROOT) {
+  checkPublicDocumentMedia(root)
   const master = fs.readFileSync(path.join(root, 'i18n/translations.json')), table = JSON.parse(master)
   const inputs = new Map([['i18n/translations.json', sha(master)], [legacyFile, sha(fs.readFileSync(path.join(root, legacyFile)))],
-    ['scripts/i18n/project-documents.mjs', sha(fs.readFileSync(path.join(root, 'scripts/i18n/project-documents.mjs')))]] )
+    ['scripts/i18n/project-documents.mjs', sha(fs.readFileSync(path.join(root, 'scripts/i18n/project-documents.mjs')))],
+    ['scripts/i18n/public-document-media.mjs', sha(fs.readFileSync(path.join(root, 'scripts/i18n/public-document-media.mjs')))],
+    [PUBLIC_MEDIA_MANIFEST, sha(fs.readFileSync(path.join(root, PUBLIC_MEDIA_MANIFEST)))]] )
   const rows = new Map(table.rows.map(r => [r[0] + '\0' + r[1], r]))
   const fileNames = [...new Set(execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z', 'website-docs'], { cwd: root, encoding: 'utf8' }).split('\0'))]
   const paths = fileNames.filter(f => f.endsWith('.md') && !foreignPrefix.test(f) && !f.startsWith('website-docs/.') && !f.endsWith('/AGENTS.md'))

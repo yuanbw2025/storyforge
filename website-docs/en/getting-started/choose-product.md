@@ -5,7 +5,7 @@
 
 Decide what you want to deliver this time, then choose a product. You can start writing a novel right away without completing the world engine first.
 
-![Current app home page: access each product from the top and manage workspaces and settings from the sidebar](/assets/current/home-current.png)
+![Current app home page: access each product from the top and manage workspaces and settings from the sidebar](/assets/current/en/home-current.png)
 
 <p class="source-note">Illustration of the interface as it appeared on 2026-09-15; work titles are for demonstration only. Use the links and tutorials on this page to find the current entry points.</p>
 

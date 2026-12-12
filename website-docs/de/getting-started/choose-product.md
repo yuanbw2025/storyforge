@@ -5,7 +5,7 @@
 
 Entscheide zuerst, was du diesmal fertigstellen möchtest, und wähle dann ein Produkt. Du kannst sofort mit einem Roman beginnen, ohne erst die Welt-Engine fertigzustellen.
 
-![Aktuelle Startseite der Anwendung: oben auf die einzelnen Produkte zugreifen, Arbeitsbereiche und Einstellungen in der Seitenleiste verwalten](/assets/current/home-current.png)
+![Aktuelle Startseite der Anwendung: oben auf die einzelnen Produkte zugreifen, Arbeitsbereiche und Einstellungen in der Seitenleiste verwalten](/assets/current/de/home-current.png)
 
 <p class="source-note">Darstellung der Benutzeroberfläche vom 15.09.2026; die Werktitel dienen nur zur Veranschaulichung. Die aktuellen Zugänge finden Sie über die Links und Anleitungen auf dieser Seite.</p>
 

@@ -58,6 +58,16 @@ test('only existing document routes are localized; external, asset and explicit 
   }
 })
 
+test('registered screenshot references in Markdown and HTML follow document language while code examples retain original addresses',async()=>{
+  const md=await createMarkdownRenderer(path.resolve('website-docs'))
+  const a='# 首页\n\n![首页](/assets/current/home-current.png)\n\n<img src="/assets/current/data-current.png" alt="备份" />\n\n```html\n<img src="/assets/current/home-current.png" />\n```\n'
+  const b=a.replaceAll('首页','Home').replace('备份','Backups')
+  const text=stabilizeDocument(a,b,'website-docs/getting-started/test.md','de',new Set(),md)
+  assert.match(text,/\]\(\/assets\/current\/de\/home-current\.png\)/)
+  assert.match(text,/src="\/assets\/current\/de\/data-current\.png"/)
+  assert.match(text,/```html\n<img src="\/assets\/current\/home-current\.png" \/>\n```/)
+})
+
 test('translated headings preserve canonical and old English section identities, code and machine metadata', async () => {
   const md=await createMarkdownRenderer(path.resolve('website-docs'))
   const source='---\nproductId: stable\nstatus: available\n---\n# 标题\n\n## 小节\n\n[指南](/guide/)\n\n```json\n{"url":"/guide/"}\n```\n'

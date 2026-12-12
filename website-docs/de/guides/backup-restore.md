@@ -34,7 +34,7 @@ Die Dateiendung `.json` allein sagt nichts über den Zweck einer Datei aus. Die 
 
 ## <span id="first-backup" class="project-doc-anchor" aria-hidden="true"></span><span id="erste-sicherung" class="project-doc-anchor" aria-hidden="true"></span>Erste Sicherung {#第一次备份}
 
-![Aktuelle Oberfläche zur Datenverwaltung: Export, Import und Versionsverlauf](/assets/current/data-current.png)
+![Aktuelle Oberfläche zur Datenverwaltung: Export, Import und Versionsverlauf](/assets/current/de/data-current.png)
 
 1. Öffne „Startseite → Daten und Sicherungen“ und wähle einen Arbeitsbereich aus. Du erreichst die Datensicherung auch im jeweiligen Produkt über „Versionen und Export“ oder „Allgemeine Einstellungen“.
 2. Wähle den vollständigen Projektexport als JSON und prüfe, ob die heruntergeladene Datei vorhanden ist.

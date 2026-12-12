@@ -32,7 +32,7 @@ Se si verifica un’interruzione dopo aver confermato l’adozione del testo nar
 I nomi e i riepiloghi delle voci dell’enciclopedia nel manoscritto servono per le anteprime dei riferimenti in sola lettura. La [PR #231](https://github.com/yuanbw2025/storyforge/pull/231) ha risolto un problema per cui nomi di voci o valori di anteprima anomali bloccavano l’accesso al manoscritto. I nomi non validi sono esclusi dai riferimenti, i valori di anteprima non testuali sono trattati come contenuti vuoti e le voci originali dell’enciclopedia restano invariate. Dopo aver aperto il capitolo, puoi continuare a modificarlo, salvare e aggiornare la vista per verificare il manoscritto. Se l’errore persiste, conserva i record originali e fornisci la versione, il testo dell’errore e i passaggi eseguiti. Questa correzione non ha individuato l’origine della scrittura dei valori anomali e non implica che le altre chiusure a livello nativo siano state risolte.
 
 
-![Scaletta generale e scalette dei capitoli nell’attuale area di lavoro per la narrativa lunga: a sinistra scegli una fase di scrittura, a destra modifichi la struttura di volumi e capitoli](/assets/current/longform-outline-current.png)
+![Scaletta generale e scalette dei capitoli nell’attuale area di lavoro per la narrativa lunga: a sinistra scegli una fase di scrittura, a destra modifichi la struttura di volumi e capitoli](/assets/current/it/longform-outline-current.png)
 
 ## <span id="three-levels" class="project-doc-anchor" aria-hidden="true"></span><span id="per-prima-cosa-distingui-i-tre-livelli" class="project-doc-anchor" aria-hidden="true"></span>Per prima cosa, distingui i tre livelli {#先分清三个层次}
 

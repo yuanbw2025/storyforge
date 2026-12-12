@@ -5,7 +5,7 @@
 
 Primero decide qué quieres entregar esta vez y luego elige un producto. Puedes empezar a escribir una novela de inmediato, sin tener que completar antes el motor del mundo.
 
-![Página de inicio actual de la aplicación: acceso a cada producto desde la parte superior y gestión de los espacios de trabajo y los ajustes desde la barra lateral](/assets/current/home-current.png)
+![Página de inicio actual de la aplicación: acceso a cada producto desde la parte superior y gestión de los espacios de trabajo y los ajustes desde la barra lateral](/assets/current/es/home-current.png)
 
 <p class="source-note">Ilustración de la interfaz del 15/09/2026; los títulos de las obras se usan solo como ejemplo. Consulta los enlaces y tutoriales de esta página para encontrar los accesos actuales.</p>
 

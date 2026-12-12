@@ -200,7 +200,7 @@ Esta obra se escribió de antemano y está incluida en la aplicación. No tiene 
 
 > La travesía de regreso de esta noche, la verdad de hace diez años. El último farol de marea está a punto de apagarse. Tú y tus compañeros debéis investigar un antiguo naufragio y elegir una salida para quienes regresan a casa por mar esta noche.
 
-![Página de aventuras de rol de mesa: dónde empezar Puerto Niebla: La última luz](./docs/assets/readme/ttrpg-current.png)
+![Página de aventuras de rol de mesa: dónde empezar Puerto Niebla: La última luz](./website-docs/public/assets/current/es/ttrpg-current.png)
 
 Con un Guardián de IA como director de juego, tú y tus compañeros investigáis un antiguo naufragio, buscáis pistas y decidís el desenlace. El paquete del juego viene incluido en el repositorio. Configura tu propia API de modelo para empezar. La imagen de arriba muestra el acceso a la demo jugable.
 
@@ -315,7 +315,7 @@ Para más detalles, consulta [Modelos y costes](#section-b3344a94fa0a17e0) más 
 
 ## Empieza por tu objetivo
 
-![Página de inicio actual de StoryForge: acceso a obras independientes, al motor de mundos y a experiencias interactivas](./docs/assets/readme/home-current.png)
+![Página de inicio actual de StoryForge: acceso a obras independientes, al motor de mundos y a experiencias interactivas](./website-docs/public/assets/current/es/home-current.png)
 
 | Qué quieres hacer | Por dónde empezar | Qué obtienes |
 |---|---|---|
@@ -337,7 +337,7 @@ Para más detalles, consulta [Modelos y costes](#section-b3344a94fa0a17e0) más 
 
 ## Tu primera creación
 
-![Biblioteca de narrativa larga: crea una obra en la propia página del producto](./docs/assets/readme/longform-create-current.png)
+![Biblioteca de narrativa larga: crea una obra en la propia página del producto](./website-docs/public/assets/current/es/longform-create-current.png)
 
 Usando el formato largo como ejemplo, puedes completar la primera ronda así:
 
@@ -383,7 +383,7 @@ Las secciones siguientes explican, para cada producto, estos mecanismos, sus pun
 
 ### Escribir paso a paso, de la ambientación al texto narrativo
 
-![Narrativa larga paso a paso: navegación por la ambientación, estructura de volúmenes y capítulos y esquema editable](./docs/assets/readme/longform-outline-current.png)
+![Narrativa larga paso a paso: navegación por la ambientación, estructura de volúmenes y capítulos y esquema editable](./website-docs/public/assets/current/es/longform-outline-current.png)
 
 El espacio de trabajo de narrativa larga reúne el material que necesitas consultar a lo largo del proceso de escritura:
 
@@ -670,7 +670,7 @@ Estas son las opciones de integración actuales. **No todos los modelos han supe
 
 ## Copias de seguridad y privacidad
 
-![Gestión de datos: copia de seguridad completa, exportación del manuscrito y espacio de trabajo local](./docs/assets/readme/data-current.png)
+![Gestión de datos: copia de seguridad completa, exportación del manuscrito y espacio de trabajo local](./website-docs/public/assets/current/es/data-current.png)
 
 | Datos y operaciones | Ubicación de almacenamiento o destino |
 |---|---|

@@ -2067,3 +2067,11 @@ test('builtin chat starter reads and new-draft defaults select the shared locali
     assert.ok(selected.units.includes('tests/regression/R-CHAT-08-starter-experiences-ui.test.tsx'), file)
   }
 })
+
+test('public screenshot editions and their resolver select byte integrity and both document projections', () => {
+  for (const file of ['docs/assets/readme/home-current.png','website-docs/public/assets/current/fr/home-current.png','docs/roadmap/internationalization-public-media-manifest.json','scripts/i18n/public-document-media.mjs']) {
+    const selected = plan([file], present)
+    for (const name of ['check:i18n:public-media','check:i18n:documents','check:i18n:readmes']) assert.ok(selected.scripts.includes(name),file)
+    for (const name of ['public-document-media','project-documents','project-readmes']) assert.ok(selected.nodeTests.includes('scripts/i18n/'+name+'.test.mjs'),file)
+  }
+})

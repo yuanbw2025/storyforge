@@ -1,0 +1,187 @@
+{
+  "schema": "storyforge.i18n.public-document-media.v1",
+  "locales": [
+    "en",
+    "fr",
+    "de",
+    "it",
+    "es"
+  ],
+  "captureProof": {
+    "path": "tests/fixtures/i18n/public-media-20261212.json",
+    "sha256": "70fe39ec803dc3d940da97ce84a5ece14a7eceb71e939ee7a72cee4d803537a0"
+  },
+  "assets": [
+    {
+      "id": "home-current",
+      "sources": [
+        {
+          "path": "docs/assets/readme/home-current.png",
+          "sha256": "a70ca4b7386f8eeb6fc51d79a5979165aa1d7440b57d9a232f068df83af8c4b3"
+        },
+        {
+          "path": "website-docs/public/assets/current/home-current.png",
+          "sha256": "a70ca4b7386f8eeb6fc51d79a5979165aa1d7440b57d9a232f068df83af8c4b3"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/assets/current/en/home-current.png",
+          "sha256": "ef003c936c5f291d50b7808958b5174b41f0de688a3e760bed1b22592063768c"
+        },
+        "fr": {
+          "path": "website-docs/public/assets/current/fr/home-current.png",
+          "sha256": "c3a6220cd6d8663241ba383cf0f4515cc23e1b5a3987aa5ec7fa4b19b593a218"
+        },
+        "de": {
+          "path": "website-docs/public/assets/current/de/home-current.png",
+          "sha256": "992b784a668d7986c1e8c293456f427df543fb2cdaaa811d8849aed1e41209d0"
+        },
+        "it": {
+          "path": "website-docs/public/assets/current/it/home-current.png",
+          "sha256": "40eb6f0644ba5d3d14fb40e7cf774597171c1854736d4b36848a83d37cb42185"
+        },
+        "es": {
+          "path": "website-docs/public/assets/current/es/home-current.png",
+          "sha256": "b539829faf6904e0721c52c871a0162ddf895e7d5be5fa62d3c5e98df7eccc40"
+        }
+      }
+    },
+    {
+      "id": "longform-create-current",
+      "sources": [
+        {
+          "path": "docs/assets/readme/longform-create-current.png",
+          "sha256": "989519394b5b0f966bc08a2c21591206eb2317d8ad5ab50d398590c44dc011b1"
+        },
+        {
+          "path": "website-docs/public/assets/current/longform-create-current.png",
+          "sha256": "989519394b5b0f966bc08a2c21591206eb2317d8ad5ab50d398590c44dc011b1"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/assets/current/en/longform-create-current.png",
+          "sha256": "0eaec551f62ffc294f9c1cb9e432b80130050954302534598ccaeac596578302"
+        },
+        "fr": {
+          "path": "website-docs/public/assets/current/fr/longform-create-current.png",
+          "sha256": "a78257797552ea60eeb79e6811df86ae73f3cb21ea14d62fea74f0ca5d7e258c"
+        },
+        "de": {
+          "path": "website-docs/public/assets/current/de/longform-create-current.png",
+          "sha256": "100f5cb3a838af236de3327345bca0984951c15a6b01bcf868c4eaf89e040ffe"
+        },
+        "it": {
+          "path": "website-docs/public/assets/current/it/longform-create-current.png",
+          "sha256": "33ea6e86a8281d1edbb9e2b4c7fc3fbcee0ddd194f0f111c40830e5f2b61fad5"
+        },
+        "es": {
+          "path": "website-docs/public/assets/current/es/longform-create-current.png",
+          "sha256": "7105bd53c5fdfa0142911c5008c54b75c1a28aa96922bbb3dde43648e6711ae3"
+        }
+      }
+    },
+    {
+      "id": "longform-outline-current",
+      "sources": [
+        {
+          "path": "docs/assets/readme/longform-outline-current.png",
+          "sha256": "ed3813690b9471443a6687078d13485f7cce9ef642b9ae1c0cb057ced38872f2"
+        },
+        {
+          "path": "website-docs/public/assets/current/longform-outline-current.png",
+          "sha256": "ed3813690b9471443a6687078d13485f7cce9ef642b9ae1c0cb057ced38872f2"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/assets/current/en/longform-outline-current.png",
+          "sha256": "9df394b1c66ab7c95d8db0cabd323929838a1bbc4fa6f4df1624d642f5665fa3"
+        },
+        "fr": {
+          "path": "website-docs/public/assets/current/fr/longform-outline-current.png",
+          "sha256": "2e163a42d972959df397b24b6ca98ab2345aac15926626bd59ef2082ad6053ca"
+        },
+        "de": {
+          "path": "website-docs/public/assets/current/de/longform-outline-current.png",
+          "sha256": "2d837cc248829f768cf1f9a9c6f4d87a4e62ac7c3e57f1802b8acc37bb7cf427"
+        },
+        "it": {
+          "path": "website-docs/public/assets/current/it/longform-outline-current.png",
+          "sha256": "ee64c023fcad9d2dcc0c0a78ee441235b705a1241bbf237ced9d24f5ed326ecb"
+        },
+        "es": {
+          "path": "website-docs/public/assets/current/es/longform-outline-current.png",
+          "sha256": "a73a3ff5a42306bc78b4f0aaecf79aae6bc46462e3b2cf5187e51e28d0176e9a"
+        }
+      }
+    },
+    {
+      "id": "data-current",
+      "sources": [
+        {
+          "path": "docs/assets/readme/data-current.png",
+          "sha256": "5af94676014a342fabfdbf5067dd32ecc6de417949e2c3cbd2e45e515efdf6cc"
+        },
+        {
+          "path": "website-docs/public/assets/current/data-current.png",
+          "sha256": "5af94676014a342fabfdbf5067dd32ecc6de417949e2c3cbd2e45e515efdf6cc"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/assets/current/en/data-current.png",
+          "sha256": "45b0b50b8bf05703494c55c44b23dfc762df3273322d595106262b13c3dd0a9b"
+        },
+        "fr": {
+          "path": "website-docs/public/assets/current/fr/data-current.png",
+          "sha256": "42475dc9704b3587efc3104acbf27054a1d52eec34a8f66b237473c727072aef"
+        },
+        "de": {
+          "path": "website-docs/public/assets/current/de/data-current.png",
+          "sha256": "7aadc1ef85b6d97d745ada3cb34e85038cba21d82190e473800d207077c008cc"
+        },
+        "it": {
+          "path": "website-docs/public/assets/current/it/data-current.png",
+          "sha256": "2b5dce2c7700f3f48ce0d5747c6ca234bb80f63d281fd2e284449695ccc52f6f"
+        },
+        "es": {
+          "path": "website-docs/public/assets/current/es/data-current.png",
+          "sha256": "fb09f5eaddbd3ac94404e147321479149405d187f0268dca39aefcb0d66c00a0"
+        }
+      }
+    },
+    {
+      "id": "ttrpg-current",
+      "sources": [
+        {
+          "path": "docs/assets/readme/ttrpg-current.png",
+          "sha256": "6a19b17d88704f5cd869614b291a20d62006e65208606289a80445f5736e7b8e"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/assets/current/en/ttrpg-current.png",
+          "sha256": "6807ad6fb7f84085c192f14425d5122f6047dbc57958a381c7d93ff84088d3cb"
+        },
+        "fr": {
+          "path": "website-docs/public/assets/current/fr/ttrpg-current.png",
+          "sha256": "9c15d95bfa2534e2b51af15899d4b145aa5ed4cff47e29076bb97acb051dc955"
+        },
+        "de": {
+          "path": "website-docs/public/assets/current/de/ttrpg-current.png",
+          "sha256": "790788af0424cea109515ca3ef1e74c4ee41d7abead6b94f128c001c0fa756f5"
+        },
+        "it": {
+          "path": "website-docs/public/assets/current/it/ttrpg-current.png",
+          "sha256": "06fc8cfc18d8c17ac03f888209f75658ab6c9fb885a8b85c440726245da8b850"
+        },
+        "es": {
+          "path": "website-docs/public/assets/current/es/ttrpg-current.png",
+          "sha256": "e99e524d75aa49affb235fcbfb127b3b1fdf452b25fab17e434a6de4df69228f"
+        }
+      }
+    }
+  ]
+}

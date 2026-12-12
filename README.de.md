@@ -200,7 +200,7 @@ Dies ist ein vorab geschriebenes, in der Anwendung enthaltenes Werk ohne zur Lau
 
 > Die Heimfahrt heute Nacht, die Wahrheit von vor zehn Jahren. Die letzte Gezeitenlaterne droht zu erlöschen. Du und deine Gefährten müsst einen alten Schiffbruch untersuchen und für jene, die heute Nacht heimsegeln, einen Ausweg wählen.
 
-![Seite für Pen-&-Paper-Abenteuer: Spieleinstieg für Nebelhafen: Das letzte Licht](./docs/assets/readme/ttrpg-current.png)
+![Seite für Pen-&-Paper-Abenteuer: Spieleinstieg für Nebelhafen: Das letzte Licht](./website-docs/public/assets/current/de/ttrpg-current.png)
 
 Unter der Leitung eines KI-Spielleiters untersucht ihr ein altes Schiffsunglück, sucht nach Hinweisen und entscheidet, wie die Geschichte ausgeht. Das Spielpaket liegt dem Repository bei. Sobald du deine eigene Modell-API eingerichtet hast, kannst du loslegen. Das Bild oben zeigt den Einstieg in die spielbare Demo.
 
@@ -315,7 +315,7 @@ Einzelheiten findest du weiter unten unter [Modelle und Kosten](#section-b3344a9
 
 ## Beginne mit deinem Ziel
 
-![Aktuelle Startseite von StoryForge: Zugang zu eigenständigen Werken, zur Welt-Engine und zu interaktiven Erlebnissen](./docs/assets/readme/home-current.png)
+![Aktuelle Startseite von StoryForge: Zugang zu eigenständigen Werken, zur Welt-Engine und zu interaktiven Erlebnissen](./website-docs/public/assets/current/de/home-current.png)
 
 | Was du tun möchtest | Wo du anfängst | Was du bekommst |
 |---|---|---|
@@ -337,7 +337,7 @@ Einzelheiten findest du weiter unten unter [Modelle und Kosten](#section-b3344a9
 
 ## Ihr erstes Werk
 
-![Bibliothek für lange Erzählungen: Ein Werk auf der eigenen Seite des Produkts erstellen](./docs/assets/readme/longform-create-current.png)
+![Bibliothek für lange Erzählungen: Ein Werk auf der eigenen Seite des Produkts erstellen](./website-docs/public/assets/current/de/longform-create-current.png)
 
 Am Beispiel von Langtext können Sie die erste Runde wie folgt absolvieren:
 
@@ -383,7 +383,7 @@ Die folgenden Abschnitte erläutern für jedes Produkt diese Mechanismen, ihre k
 
 ### Schritt für Schritt von der Erzählwelt zum eigentlichen Text
 
-![Lange Erzählung Schritt für Schritt: Navigation durch die Erzählwelt, Band- und Kapitelstruktur und bearbeitbare Gliederung](./docs/assets/readme/longform-outline-current.png)
+![Lange Erzählung Schritt für Schritt: Navigation durch die Erzählwelt, Band- und Kapitelstruktur und bearbeitbare Gliederung](./website-docs/public/assets/current/de/longform-outline-current.png)
 
 Der Arbeitsbereich für lange Erzählungen bündelt die Inhalte, die Sie beim Schreiben immer wieder nachschlagen müssen:
 
@@ -670,7 +670,7 @@ Dies sind die aktuellen Integrationsoptionen. **Nicht jedes Modell hat die Wirks
 
 ## Sicherung und Datenschutz
 
-![Datenverwaltung: vollständige Sicherung, Manuskriptexport und lokaler Arbeitsbereich](./docs/assets/readme/data-current.png)
+![Datenverwaltung: vollständige Sicherung, Manuskriptexport und lokaler Arbeitsbereich](./website-docs/public/assets/current/de/data-current.png)
 
 | Daten und Vorgänge | Speicherort oder Ziel |
 |---|---|
