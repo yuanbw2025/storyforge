@@ -4,6 +4,7 @@ import { ProjectCopyError } from '../../src/i18n/project-copy-value'
 import { preserveProjectUiMessage, renderProjectUiMessage } from '../../src/i18n/project-message-state'
 import { parseTtrpgOpenVoiceArchivedRunForKernelV1 } from '../../src/lib/ttrpg/open-voice-source-evidence'
 import { text } from '../../src/lib/ttrpg/open-contract-parse'
+import { parseTtrpgContextTriggerDefinitionV1 } from '../../src/lib/ttrpg/context-trigger-contract'
 
 const originalUrl = location.href
 beforeEach(async () => {
@@ -43,4 +44,30 @@ it('renders the actual archived-voice rejection from the table and switches the 
 it('keeps arbitrary author language unchanged in the existing parser', () => {
   const author = 'Author 原文 / texte français / Deutsch / español {keep} 😀'
   expect(text(author, 'field')).toBe(author)
+})
+
+it('localizes the fixed message inside a trigger helper while preserving the existing rule and author content', async () => {
+  const author = 'Author 原文 / français / Deutsch / español {keep} 😀'
+  const input = { triggerKey: 'trigger.one', logic: 'text-match', textPatterns: [], predicate: null,
+    audience: 'party', knownByActorKeys: [], injectText: author, group: null, priority: 1,
+    timing: { stickyWorldTurns: 0, cooldownWorldTurns: 0, delayWorldTurns: 0 }, sourceRefs: [] }
+  const before = JSON.stringify(input)
+  let failure: ProjectCopyError | undefined
+  try { parseTtrpgContextTriggerDefinitionV1(input) }
+  catch (error) { expect(error).toBeInstanceOf(ProjectCopyError); failure = error as ProjectCopyError }
+  expect(failure).toBeDefined()
+  const raw = failure!.message
+  expect(raw).toBe('[ttrpg-open] [ttrpg-context-trigger] text-match 必须有 textPatterns 且 predicate 必须为 null')
+  expect(failure!.formatNative('en')).not.toMatch(/\p{Script=Han}/u)
+  const display = renderProjectUiMessage(preserveProjectUiMessage(failure, raw))
+  const english = display()
+  await changeLanguage('fr')
+  expect(display()).toBe(failure!.formatNative('fr'))
+  expect(display()).not.toBe(english)
+  expect(display()).not.toMatch(/\p{Script=Han}/u)
+  expect(failure!.message).toBe(raw)
+  expect(JSON.stringify(input)).toBe(before)
+  const parsed = parseTtrpgContextTriggerDefinitionV1({ ...input, logic: 'always' })
+  expect(parsed.injectText).toBe(author)
+  expect(parsed.triggerKey).toBe('trigger.one')
 })

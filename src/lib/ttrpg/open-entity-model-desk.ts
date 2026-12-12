@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { attachTtrpgFactDeskPresentation } from '../../i18n/ttrpg-fact-copy'
@@ -57,9 +58,9 @@ export async function readTtrpgOpenEntityModelDeskV1(input: Input & { requestKey
   const currentWindow = Boolean(call && epoch?.epochKey === call.authorizationEpochKey && epoch?.viewerKey === input.viewerKey)
   let modelIdentity: { provider: string; model: string } | null = null
   if (read && call) {
-    const rendered = p.object(p.json(await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: 'rendered-request', contentHash: call.requestHash })), 'original entity request')
-    const model = p.record(rendered.modelIdentity, ['provider', 'model'], 'original entity model')
-    modelIdentity = { provider: p.text(model.provider, 'original provider', 64), model: p.text(model.model, 'original model', 200) }
+    const rendered = p.object(p.json(await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: 'rendered-request', contentHash: call.requestHash })), new SfForwardedCopy2("/source_fab53853ef99425fa2dba8b6",'original entity request'))
+    const model = p.record(rendered.modelIdentity, ['provider', 'model'], new SfForwardedCopy2("/source_120373d2370f09b5d7e24f8f",'original entity model'))
+    modelIdentity = { provider: p.text(model.provider, new SfForwardedCopy2("/source_fae72055530860e7fe031190",'original provider'), 64), model: p.text(model.model, new SfForwardedCopy2("/source_ceb82430d67f8111a77c14d9",'original model'), 200) }
   }
   const adopted = call && run.entityOperations?.find(o => o.plan.version === 2 && o.plan.modelOrigin.call.requestKey === call.requestKey)
   let candidate = null, candidateUnavailable = false
@@ -85,14 +86,14 @@ export async function readTtrpgOpenEntityModelDeskV1(input: Input & { requestKey
     epochInputRevision: context!.epochInputRevision,
     recipientNames: d.scope.recipientActorKeys.map(key => loaded.state.entities[key]?.name ?? '已授权角色'),
     templates: d.templates.map(t => {
-      const value = p.object(context!.resources.find(r => r.suffix === t.suffix)!.value, 'entity desk template')
-      return { key: t.templateKey, kind: p.oneOf(value.kind, ['actor', 'location', 'item'], 'entity desk kind'),
-        description: p.text(value.description, 'entity desk description'), instanceCost: p.integer(value.instanceCost, 'entity desk cost', 1, 3),
-        remaining: p.integer(value.remainingInstances, 'entity desk remaining', 1, Number.MAX_SAFE_INTEGER) }
+      const value = p.object(context!.resources.find(r => r.suffix === t.suffix)!.value, new SfForwardedCopy2("/source_783e2327a91ba2fa2f495ebc",'entity desk template'))
+      return { key: t.templateKey, kind: p.oneOf(value.kind, ['actor', 'location', 'item'], new SfForwardedCopy2("/source_7e0eb8f4dabc6a615344aff8",'entity desk kind')),
+        description: p.text(value.description, new SfForwardedCopy2("/source_feb0c88796e78e4e33c26493",'entity desk description')), instanceCost: p.integer(value.instanceCost, new SfForwardedCopy2("/source_3eb6588b20fd9d0cf740258c",'entity desk cost'), 1, 3),
+        remaining: p.integer(value.remainingInstances, new SfForwardedCopy2("/source_dc6e09d535e85fe56cf2d27f",'entity desk remaining'), 1, Number.MAX_SAFE_INTEGER) }
     }),
     placements: d.placements.map(t => {
-      const value = p.object(context!.resources.find(r => r.suffix === t.suffix)!.value, 'entity desk placement')
-      return { key: t.entityKey, name: p.text(value.name, 'entity desk placement name'), use: p.oneOf(value.use, ['location', 'inventory-owner'], 'entity desk placement use') }
+      const value = p.object(context!.resources.find(r => r.suffix === t.suffix)!.value, new SfForwardedCopy2("/source_c040c74fbf717d5057cba25f",'entity desk placement'))
+      return { key: t.entityKey, name: p.text(value.name, new SfForwardedCopy2("/source_ee90e2ca1e4f8050ce8a575a",'entity desk placement name')), use: p.oneOf(value.use, ['location', 'inventory-owner'], new SfForwardedCopy2("/source_fbae9311ff12b1344b684fc2",'entity desk placement use')) }
     }) })) ?? []
   const observed = Boolean(call && snapshot?.events.some(e => (e.type === 'model.responded' || e.type === 'evidence.artifact.recorded' && e.payload.artifactKind === 'raw-response')
     && e.payload.stepId === call.stepId && e.payload.attempt === call.attempt))
@@ -157,7 +158,7 @@ export async function requestTtrpgOpenEntityModelDeskV1(input: Input & Transport
   if (input.decision !== 'request-this-entity-draft') throw new SfProjectCopyError("/source_7d6212160862c2f4ed770a14", '请明确同意按本次范围、模板和预算起草。')
   if (!/^[a-zA-Z0-9._-]{1,96}$/.test(input.submissionKey)) throw new SfProjectCopyError("/source_1784fd14925add77877cb383", '操作标识无效，请重新读取。')
   const page = await readTtrpgOpenEntityModelDeskV1(input), selection = parseTtrpgOpenEntityModelSelectionV1(input.selection)
-  const maximumCostUsd = p.number(input.maximumCostUsd, '本次实体起草预留上限', 0, 1000)
+  const maximumCostUsd = p.number(input.maximumCostUsd, new SfForwardedCopy2("/source_81a3e99ee4a45e6305061234",'本次实体起草预留上限'), 0, 1000)
   if (!page?.canRequest || page.sequence !== input.expectedSequence
     || maximumCostUsd > (page.budget?.remainingCostUsd ?? 0)
     || !page.catalog.some(d => d.scope.scopeKey === selection.scope.scopeKey && d.oracleSourceRef.sessionKey === selection.oracleSourceRef.sessionKey

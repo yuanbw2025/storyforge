@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Closed terminal/gate evidence; true failures never become a fabricated business success. */
 import type { ProductRuntimeEvent, ProductRuntimeState } from '../types'
@@ -14,7 +15,7 @@ export function applyTtrpgOpenTerminalGateEventV1(state: ProductRuntimeState, ev
   if (!runtime || !run || !auth) p.fail(new SfForwardedCopy("/source_9cb6830c47aafea8881bb63c",'终态与门检查需要已授权 open 团局'))
   state.ttrpg = runtime
   const operation = run.operations.find(o => o.operationKey === payload.operationKey), rule = run.ruleReceipts.find(r => r.operationKey === operation?.operationKey)
-  const intent = p.record(payload.intent, ['operationKey', 'frozenPlanHash', 'viewerKey', 'actionKey'], 'terminal/gate intent'), seat = auth.seats.find(s => s.viewerKey === intent.viewerKey)
+  const intent = p.record(payload.intent, ['operationKey', 'frozenPlanHash', 'viewerKey', 'actionKey'], new SfForwardedCopy2("/source_efc9ef4a586d4ebcafa3fc3d",'terminal/gate intent')), seat = auth.seats.find(s => s.viewerKey === intent.viewerKey)
   const epoch = run.coordination.epochs.find(e => e.epochKey === operation?.authorizationEpochKey), step = operation && nextTtrpgOpenOperationStepV1(operation), sourceRef = { sessionKey: runtime.sessionKey, sequence: event.sequence }
   const kind = event.type === 'ttrpg.open.terminal.evaluated' ? 'terminal' : 'gates'
   if (!operation || !rule || operation.status !== 'executing' || step?.kind !== kind || operation.businessRefs.some(r => r.stepKey === kind)
@@ -23,7 +24,7 @@ export function applyTtrpgOpenTerminalGateEventV1(state: ProductRuntimeState, ev
     || event.actorKey !== 'gm' || event.targetKey !== null) p.fail(new SfForwardedCopy("/source_903738c29008f2171fa701ea",'终态/门不属于当前真实操作或真人窗口'))
   const logicalRule = ttrpgOpenPressureRuleSourceV1(rule)
   if (kind === 'terminal') {
-    p.exact(payload, ['operationKey', 'frozenPlanHash', 'receipt', 'intent'], 'terminal evaluated')
+    p.exact(payload, ['operationKey', 'frozenPlanHash', 'receipt', 'intent'], new SfForwardedCopy2("/source_53a72594ae78f42672eadbb7",'terminal evaluated'))
     const receipt = parseTtrpgOpenTerminalReceiptV1(payload.receipt)
     if (intent.actionKey !== 'terminal' || !sameTtrpgOpenPressureSourceV1(receipt.sourceRef, sourceRef) || !sameTtrpgOpenPressureSourceV1(receipt.ruleSourceRef, logicalRule)
       || receipt.runtimeSourceHash !== operation.plan.runtimeSourceHash || receipt.frozenContent.rulePack.contentHash !== operation.plan.rulePackContentHash
@@ -33,7 +34,7 @@ export function applyTtrpgOpenTerminalGateEventV1(state: ProductRuntimeState, ev
   }
   const terminal = run.terminalReceipts?.find(r => sameTtrpgOpenPressureSourceV1(r.ruleSourceRef, logicalRule)) ?? p.fail(new SfForwardedCopy("/source_5a7903545a907092907231d6",'四门缺少实际终态判定'))
   if (event.type === 'ttrpg.open.gates.settled') {
-    p.exact(payload, ['operationKey', 'frozenPlanHash', 'intent'], 'gates settled')
+    p.exact(payload, ['operationKey', 'frozenPlanHash', 'intent'], new SfForwardedCopy2("/source_01d0b9b012d61b79347f49e7",'gates settled'))
     const current = ttrpgOpenGateBasisJsonV1(state)
     if (run.stageClosures?.some(c => sameTtrpgOpenPressureSourceV1(c.ruleSourceRef, logicalRule) && !c.completedRef)) p.fail(new SfForwardedCopy("/source_1b7f477fc29f73ab996e4bdf",'阶段收束仍有真实时钟/效果待办'))
     if (intent.actionKey !== 'gates.settled' || ttrpgOpenGateHumanActorsV1(runtime).some(s => !run.gateReceipts?.some(r => r.actorKey === s.actorKey && r.viewerKey === s.viewerKey
@@ -41,7 +42,7 @@ export function applyTtrpgOpenTerminalGateEventV1(state: ProductRuntimeState, ev
     if (!ttrpgOpenGateHumanActorsV1(runtime).length) p.fail(new SfForwardedCopy("/source_2cc64c8acbe72d77c4da2708",'无真实真人角色回应时不能伪造四门通过'))
     operation.businessRefs.push({ stepKey: 'gates', sourceRef }); return true
   }
-  p.exact(payload, ['operationKey', 'frozenPlanHash', 'receipt', 'intent'], 'gates evaluated')
+  p.exact(payload, ['operationKey', 'frozenPlanHash', 'receipt', 'intent'], new SfForwardedCopy2("/source_3ffd865ec6cede8b3b6a5a5e",'gates evaluated'))
   const receipt = parseTtrpgOpenGateReceiptV1(payload.receipt)
   const previous = run.gateReceipts?.filter(r => sameTtrpgOpenPressureSourceV1(r.ruleSourceRef, logicalRule) && r.actorKey === receipt.actorKey) ?? []
   if (intent.actionKey !== `gates.${receipt.actorKey}.${previous.length}` || !sameTtrpgOpenPressureSourceV1(receipt.sourceRef, sourceRef) || !sameTtrpgOpenPressureSourceV1(receipt.ruleSourceRef, logicalRule)

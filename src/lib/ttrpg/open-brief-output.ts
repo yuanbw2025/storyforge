@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Citation selection is semantic; authority and attribution come only from exact delivered source bytes. */
 import type { ContextGatewaySourceSnapshotInputV1 } from '../context-gateway/attempt-evidence'
@@ -16,7 +17,7 @@ export async function ttrpgOpenDeliveredBriefAttributionsV1(reads: readonly Cont
   const bodies = reads.map(read => {
     if (!['ttrpgOpenBriefInput', 'ttrpgOpenPartyMemory', TTRPG_OPEN_COMMON_IDENTITY_SOURCE_V1].includes(read.sourceKey ?? '') || !read.resourceKey?.includes(':gm:')
       || typeof read.content !== 'string') p.fail(new SfForwardedCopy("/source_8bef297fa6e89fc3612bf6fc",'复盘引用只接受本次准确的共同资料完整读取'))
-    const value = p.object(JSON.parse(read.content as string), 'delivered recap resource')
+    const value = p.object(JSON.parse(read.content as string), new SfForwardedCopy2("/source_845296e315722d16c144998e",'delivered recap resource'))
     if (value.version !== 1 && !(read.sourceKey === 'ttrpgOpenPartyMemory' && value.schema === 'storyforge.ttrpg-open-memory-context' && value.version === 2)) p.fail(new SfForwardedCopy("/source_9e6d8608b7659ebc05e764d0",'复盘引用来源版本未支持'))
     return { read, value }
   })
@@ -44,25 +45,25 @@ export async function ttrpgOpenDeliveredBriefAttributionsV1(reads: readonly Cont
     if (read.sourceKey === 'ttrpgOpenBriefInput' && schema === 'storyforge.ttrpg-open-brief-frame' && read.resourceKey!.endsWith(':brief-frame')) {
       source = { citationKey: 'brief.frame', kind: 'stage', reliability: 'confirmed', observerKey: null, origin: null, sourceRef: null }
     } else if (read.sourceKey === 'ttrpgOpenBriefInput' && schema === 'storyforge.ttrpg-open-brief-entry') {
-      const entry = p.record(value.entry, ['sourceKey', 'kind', 'reliability', 'observerKey', 'value'], 'actual recap entry')
+      const entry = p.record(value.entry, ['sourceKey', 'kind', 'reliability', 'observerKey', 'value'], new SfForwardedCopy2("/source_3c9419122d29e9aa052054fa",'actual recap entry'))
       const citationKey = p.key(entry.sourceKey, 'recap entry citation')
       if (!read.resourceKey!.endsWith(`:brief-entry.${citationKey}`)) p.fail(new SfForwardedCopy("/source_aa060209a153c318511a3a4f",'复盘条目没有同一真实资源身份'))
-      const kind = p.oneOf(entry.kind, TTRPG_OPEN_BRIEF_ENTRY_KINDS_V1, 'recap entry kind')
-      const reliability = p.oneOf(entry.reliability, TTRPG_OPEN_BRIEF_RELIABILITY_V1, 'recap source reliability')
-      const body = p.object(entry.value, 'recap entry body')
+      const kind = p.oneOf(entry.kind, TTRPG_OPEN_BRIEF_ENTRY_KINDS_V1, new SfForwardedCopy2("/source_f4d58121234ee0836789f3eb",'recap entry kind'))
+      const reliability = p.oneOf(entry.reliability, TTRPG_OPEN_BRIEF_RELIABILITY_V1, new SfForwardedCopy2("/source_1a2dc994359425dad11f129f",'recap source reliability'))
+      const body = p.object(entry.value, new SfForwardedCopy2("/source_4c6d27e7304c448d061014e5",'recap entry body'))
       source = { citationKey, kind, reliability, observerKey: p.nullable(entry.observerKey, p.key, 'actual recap observer'),
-        origin: body.origin === undefined ? null : p.oneOf(body.origin, ['human-authored', 'model-reviewed'], 'retained source origin'),
+        origin: body.origin === undefined ? null : p.oneOf(body.origin, ['human-authored', 'model-reviewed'], new SfForwardedCopy2("/source_4fd1033598bfb04b7beea652",'retained source origin')),
         sourceRef: body.sourceRef === undefined ? null : parseTtrpgOpenSourceRefV1(body.sourceRef) }
     } else if (read.sourceKey === TTRPG_OPEN_COMMON_IDENTITY_SOURCE_V1 && schema === 'storyforge.ttrpg-open-common-identity') {
       const row = common.find(row => row.citationKey === value.citationKey)
       if (!row || !read.resourceKey!.endsWith(`:common-${row.citationKey}`)) p.fail(new SfForwardedCopy("/source_736dce2a39313f258d37badd",'共同身份没有准确完整交付资源'))
       source = { citationKey: row.citationKey, kind: 'known-identity', reliability: row.reliability, observerKey: null, origin: null, sourceRef: null }
     } else if (read.sourceKey === 'ttrpgOpenPartyMemory' && schema === 'storyforge.ttrpg-open-memory-context') {
-      const revisionKey = p.key(value.revisionKey, 'actual memory revision'), audience = p.oneOf(value.audience, ['public', 'party', 'private'], 'party recap memory audience')
+      const revisionKey = p.key(value.revisionKey, 'actual memory revision'), audience = p.oneOf(value.audience, ['public', 'party', 'private'], new SfForwardedCopy2("/source_7c2768dd7b437d4ece3e080a",'party recap memory audience'))
       const knownBy = p.keys(value.knownBy, 'memory frozen recipients', 1000, 0)
       if (audience !== 'public' && !recipients.every(key => knownBy.includes(key)) || value.noMechanicalAuthority !== true || value.noKnowledgeGrant !== true) p.fail(new SfForwardedCopy("/source_0b80e48a7076b1e9ef8fe164",'复盘记忆不属于每名实际接收者或声称额外权威'))
-      source = { citationKey: `memory.${revisionKey}`, kind: 'memory', reliability: p.oneOf(value.reliability, ['observed', 'hearsay', 'belief'], 'memory original reliability'),
-        observerKey: p.nullable(value.observerKey, p.key, 'memory original observer'), origin: p.oneOf(value.origin, ['human-authored', 'model-reviewed'], 'memory original origin'),
+      source = { citationKey: `memory.${revisionKey}`, kind: 'memory', reliability: p.oneOf(value.reliability, ['observed', 'hearsay', 'belief'], new SfForwardedCopy2("/source_3ff222cb90723a178346216d",'memory original reliability')),
+        observerKey: p.nullable(value.observerKey, p.key, 'memory original observer'), origin: p.oneOf(value.origin, ['human-authored', 'model-reviewed'], new SfForwardedCopy2("/source_64b15c875e534235571f841b",'memory original origin')),
         sourceRef: parseTtrpgOpenSourceRefV1(value.sourceRef) }
       if (value.version === 2) {
         if (source.origin !== 'model-reviewed') p.fail(new SfForwardedCopy("/source_a619c1593ba769bef490145e",'模型记忆来源代际不一致'))

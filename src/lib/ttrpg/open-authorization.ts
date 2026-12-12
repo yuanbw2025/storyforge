@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Portable Session Zero authority. No local row IDs, model calls or writes. */
@@ -41,11 +42,11 @@ export interface TtrpgOpenAuthorizationV1 {
 function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_fee588f50927794e77a2c4a6", `[ttrpg-open-authorization] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 function parseSeat(value: unknown): TtrpgOpenSeatAuthorityV1 {
   const row = record(value, ['seatKey', 'actorKey', 'viewerKey', 'role', 'controller',
-    'assignmentState', 'revision', 'sessionZeroAcceptedAtSequence', 'consent'], 'seat authority')
+    'assignmentState', 'revision', 'sessionZeroAcceptedAtSequence', 'consent'], new SfForwardedCopy("/source_45e3cb95df642e03c7641b30",'seat authority'))
   if (row.role !== 'gm' && row.role !== 'player') fail(new SfProjectCopyText("/source_555df1a95f57388a162c94ba",'活动席位角色无效'))
   if (row.controller !== 'human' && row.controller !== 'ai' && row.controller !== 'hybrid') fail(new SfProjectCopyText("/source_5de95b0647e34bc7497a6c1f",'活动席位控制权无效'))
   if (row.assignmentState !== 'assigned' && row.assignmentState !== 'claimed') fail(new SfProjectCopyText("/source_8009afa1c7101131b5899232",'活动席位不可用'))
-  const consent = record(row.consent, CONSENT_KEYS, 'seat consent')
+  const consent = record(row.consent, CONSENT_KEYS, new SfForwardedCopy("/source_d9d8ff455745fe8829d8ba38",'seat consent'))
   const parsedConsent: Consent = {
     safetyBoundariesAccepted: boolean(consent.safetyBoundariesAccepted, 'safetyBoundariesAccepted'),
     aiIdentityDisclosed: boolean(consent.aiIdentityDisclosed, 'aiIdentityDisclosed'),
@@ -72,7 +73,7 @@ function parseSeat(value: unknown): TtrpgOpenSeatAuthorityV1 {
 
 export function parseTtrpgOpenAuthorizationV1(value: unknown): TtrpgOpenAuthorizationV1 {
   const row = record(value, ['schema', 'version', 'revision', 'sourceRef', 'completedBySeatKey', 'viewerKey',
-    'selectedActorKeys', 'seats', 'approvalBindings'], 'open authorization')
+    'selectedActorKeys', 'seats', 'approvalBindings'], new SfForwardedCopy("/source_e4b8443052e56b4745c5d628",'open authorization'))
   if (row.schema !== 'storyforge.ttrpg-open-authorization' || row.version !== 1) fail(new SfProjectCopyText("/source_537407981415f2af6f8f7bff",'授权 schema/version 无效'))
   const revision = integer(row.revision, 'authorization.revision', 1, Number.MAX_SAFE_INTEGER)
   const sourceRef = parseTtrpgOpenSourceRefV1(row.sourceRef)
@@ -91,7 +92,7 @@ export function parseTtrpgOpenAuthorizationV1(value: unknown): TtrpgOpenAuthoriz
   const approver = seats.find(seat => seat.seatKey === completedBySeatKey && seat.viewerKey === viewerKey)
   if (!approver || approver.controller === 'ai' || approver.assignmentState !== 'claimed') fail(new SfProjectCopyText("/source_fe27a466124c463206b6ec44",'Session Zero 只能由已认领真人席位确认'))
   const approvalBindings = list(row.approvalBindings, 'approvalBindings', value => {
-    const binding = record(value, ['companionActorKey', 'approverSeatKeys', 'partyResourceApprovalAllowed'], 'approval binding')
+    const binding = record(value, ['companionActorKey', 'approverSeatKeys', 'partyResourceApprovalAllowed'], new SfForwardedCopy("/source_302fbb750d6b5fbd1ab5cab6",'approval binding'))
     const companionActorKey = key(binding.companionActorKey, 'companionActorKey')
     const companion = seats.find(seat => seat.actorKey === companionActorKey && seat.role === 'player')
     if (!companion || !['ai', 'hybrid'].includes(companion.controller)) fail(new SfProjectCopyText("/source_38858c59dc43e6a35367ffe0",'批准关系的队友不在 AI/hybrid 活动席位中'))

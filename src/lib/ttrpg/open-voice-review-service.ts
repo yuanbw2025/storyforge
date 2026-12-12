@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Finish the original read-only generator after an explicit quality review.
@@ -26,7 +27,7 @@ async function artifacts(b: Basis, wanted: string) {
   for (const event of b.snapshot.events) {
     if (event.type !== 'evidence.artifact.recorded' || event.payload.artifactKind !== 'source-snapshot' || event.payload.stepId != null) continue
     const content = await readAgentRunArtifactExactV1({ projectId: b.input.scope.projectId, artifactKind: 'source-snapshot', contentHash: event.payload.contentHash })
-    const body = p.object(p.json(content), 'original voice review evidence')
+    const body = p.object(p.json(content), new SfForwardedCopy3("/source_7f525a121d0b0a20f01a96bd",'original voice review evidence'))
     if (body.schema !== wanted) continue
     if (stable(body) !== content || new TextEncoder().encode(content).length !== event.payload.byteLength) p.fail(new SfForwardedCopy2("/source_6480824066f43cb0a32f31ae",'原配音审阅工件不是准确规范正文'))
     found.push({ hash: event.payload.contentHash, body, event })
@@ -40,9 +41,9 @@ async function source(b: Basis, input: Input, evidenceArtifactHash: string) {
     candidateHash: input.candidateHash, requestKey: input.requestKey, sessionKey: b.original.request.script.sessionKey,
     runtimeSourceHash: b.original.request.script.runtimeSourceHash })
   const content = await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: 'source-snapshot', contentHash: evidenceArtifactHash })
-  const body = p.object(p.json(content), 'original voice source')
+  const body = p.object(p.json(content), new SfForwardedCopy3("/source_5b473868e1d5195c11890e85",'original voice source'))
   for (const [name, snapshot] of [['execution',b.snapshot],['intent',b.original.snapshot]] as const) {
-    const log = p.object(body[name], 'original source log'), prefix = p.list(log.events, 'original source prefix', e=>e, 4096, 1)
+    const log = p.object(body[name], new SfForwardedCopy3("/source_2263ddc6c96f4b7775e6885f",'original source log')), prefix = p.list(log.events, 'original source prefix', e=>e, 4096, 1)
     if (log.runId !== snapshot.run.id || log.contractHash !== snapshot.run.contractHash || log.contractJson !== snapshot.run.contractJson
       || stable(snapshot.events.slice(0,prefix.length)) !== stable(prefix)) p.fail(new SfForwardedCopy2("/source_16dfda4eb79607d99ab6fac2",'审阅来源不再对应准确原父子事件前缀'))
   }
@@ -120,10 +121,10 @@ export async function acceptTtrpgOpenVoiceCandidateReviewV1(request: Input & {
   decision: typeof decision; listening: 'self-reported-original-listening'; judgment: 'acceptable-to-me'
 }) {
   const input = structuredClone(request)
-  p.literal(input.decision,decision,'explicit original quality review')
-  p.literal(input.listening,'self-reported-original-listening','explicit personal original listening')
-  p.literal(input.judgment,'acceptable-to-me','personal original quality judgment')
-  p.hash(input.candidateHash,'exact original reviewed candidate')
+  p.literal(input.decision,decision,new SfForwardedCopy3("/source_8089e4aeb038718948f713ff",'explicit original quality review'))
+  p.literal(input.listening,'self-reported-original-listening',new SfForwardedCopy3("/source_902d64c5f5b18b9bbceeb0a6",'explicit personal original listening'))
+  p.literal(input.judgment,'acceptable-to-me',new SfForwardedCopy3("/source_9e00624573b30f732036b812",'personal original quality judgment'))
+  p.hash(input.candidateHash,new SfForwardedCopy3("/source_896f859eefde25bf331c1294",'exact original reviewed candidate'))
   for (let attempt=0;attempt<12;attempt++) {
     try {
       const b = await loadTtrpgOpenVoiceJobReadStateForKernelV1(input), saved = await artifacts(b,schema)
@@ -197,7 +198,7 @@ export async function readTtrpgOpenVoiceCandidateRejectionV1(request:TtrpgOpenVo
   if(!saved)return null
   if(await artifacts(b,schema))p.fail(new SfForwardedCopy2("/source_b123850289c481e8339a4971",'原配音有相互冲突的接受与拒绝，保留原始证据'))
   const declared=parseTtrpgOpenVoiceQualityRejectionV1(saved.body)
-  const input={...locator,candidateHash:locator.candidateHash===undefined?declared.candidateHash:p.hash(locator.candidateHash,'exact rejected candidate')}
+  const input={...locator,candidateHash:locator.candidateHash===undefined?declared.candidateHash:p.hash(locator.candidateHash,new SfForwardedCopy3("/source_ee5d78afccc676f5bc704d46",'exact rejected candidate'))}
   const checked=await checkedQuality(b,input,saved,parseTtrpgOpenVoiceQualityRejectionV1),step=b.snapshot.projection.steps[stepId]
   const controls=await rejectionControls(b),beforeDeclaration=controls.some(c=>b.snapshot.events.some(e=>e.type==='checkpoint.created'
     &&e.payload.checkpointHash===c.checkpointHash&&e.sequence<saved.event.sequence))
@@ -216,9 +217,9 @@ export async function rejectTtrpgOpenVoiceCandidateReviewV1(request:Input&{
   decision:typeof rejectionDecision;listening:'self-reported-original-listening';judgment:'not-acceptable-to-me';reason:string
 }){
   const input=structuredClone(request)
-  p.literal(input.decision,rejectionDecision,'explicit original negative quality review');p.literal(input.listening,'self-reported-original-listening','personal rejected original listening')
-  p.literal(input.judgment,'not-acceptable-to-me','negative personal judgment');p.hash(input.candidateHash,'rejected original candidate')
-  input.reason=p.text(input.reason,'personal original rejection reason',2000)
+  p.literal(input.decision,rejectionDecision,new SfForwardedCopy3("/source_45d97994b9df38fa305e9a5f",'explicit original negative quality review'));p.literal(input.listening,'self-reported-original-listening',new SfForwardedCopy3("/source_1bd36ec5154cc7c970674925",'personal rejected original listening'))
+  p.literal(input.judgment,'not-acceptable-to-me',new SfForwardedCopy3("/source_496cefe5eb4918a77bf2a916",'negative personal judgment'));p.hash(input.candidateHash,new SfForwardedCopy3("/source_f4120055e448f999b8e279a4",'rejected original candidate'))
+  input.reason=p.text(input.reason,new SfForwardedCopy3("/source_6ed3b7f9ec93b060ca976924",'personal original rejection reason'),2000)
   let frozen:Awaited<ReturnType<typeof freezeTtrpgOpenVoiceSourceEvidenceV1>>|null=null
   for(let attempt=0;attempt<12;attempt++){
     try{

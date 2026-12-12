@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Actual full model reads, not a directory or internal validation snapshot, support each external reference. */
 import type { ContextGatewaySourceSnapshotInputV1 } from '../context-gateway/attempt-evidence'
@@ -17,7 +18,7 @@ export async function verifyTtrpgOpenSituationKernelSnapshotV1(input: {
   snapshot: TtrpgOpenSituationKernelSnapshotV1; admissionStateHash: string; visibilityHash: string;
   runtimeSourceHash: string; sessionKey: string; epochKey: string; authorizationHash: string;
 }) {
-  const s = p.record(input.snapshot, ['schema', 'version', 'basis', 'resources'], 'situation kernel snapshot')
+  const s = p.record(input.snapshot, ['schema', 'version', 'basis', 'resources'], new SfForwardedCopy2("/source_f836a07219892d8c0fa2179e",'situation kernel snapshot'))
   if (s.schema !== 'storyforge.ttrpg-open-situation-kernel-snapshot' || s.version !== 1
     || await hashCanonicalValue(s.basis) !== input.admissionStateHash || await hashCanonicalValue(s.resources) !== input.visibilityHash
     || input.snapshot.basis.runtimeSourceHash !== input.runtimeSourceHash || input.snapshot.basis.sessionKey !== input.sessionKey

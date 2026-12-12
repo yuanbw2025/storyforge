@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { buildTtrpgOpenRuntimeMessagesV1 } from './open-runtime-messages'
 import { getLang } from '../../i18n'
 import { prepareProjectCopyLocale } from '../../i18n/project-copy'
@@ -248,7 +249,7 @@ async function prepareTtrpgOpenModelInputV1(input: TtrpgOpenRuntimeModelInputV1,
     && runtime.openRun!.operations.some(o => o.operationKey === task.childOperationKey && o.plannedSteps[o.receipts.length]?.kind === 'narration')))) {
     throw new SfProjectCopyError("/source_5165b9c3bc13b1e17f05b4c7", '[ttrpg-open-input] 请先完成继承的确定性结算')
   }
-  const narrationBinding = purpose === 'kp-narration' && 'binding' in context ? parseTtrpgOpenNarrationBindingV1({ ...kpBindingObject(context.binding, 'KP binding'), viewerKey: input.viewerKey }) : undefined
+  const narrationBinding = purpose === 'kp-narration' && 'binding' in context ? parseTtrpgOpenNarrationBindingV1({ ...kpBindingObject(context.binding, new SfForwardedCopy("/source_366eab82aa60f3e79b8b3470",'KP binding')), viewerKey: input.viewerKey }) : undefined
   if (purpose === 'kp-narration' && !narrationBinding) throw new SfProjectCopyError("/source_b6ae83f4a6f59b04ecee4d9c", '[ttrpg-kp] 输入缺少实际叙述操作')
   if (narrationBinding && runtime.branchLineage?.ancestors.some(a => a.snapshot.openRun?.coordination.calls.some(c => c.narrationBinding && ['prepared', 'dispatched', 'unknown'].includes(c.status)
     && c.narrationBinding.ruleSourceRef.sessionKey === narrationBinding.ruleSourceRef.sessionKey && c.narrationBinding.ruleSourceRef.sequence === narrationBinding.ruleSourceRef.sequence))) throw new SfProjectCopyError("/source_7b90d96796a13fb1f1a419de", '[ttrpg-kp] 祖先请求结果待核对，不能在新分支隐藏重发')

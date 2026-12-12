@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
@@ -53,11 +54,11 @@ function projectCommonPacket(packet: Record<string, unknown>) {
     return p.key(fact.subjectRef, 'common fact subject') + ' · ' + label + '：' + scalar(value)
   }
   const facts = [
-    ...p.list(packet.permittedFrozenFacts, 'common frozen facts', value => '发行版本资料：' + describe(p.object(value, 'common frozen fact')), 10000, 0),
-    ...p.list(packet.permittedSessionFacts, 'common session facts', value => '本局已确认记录：' + describe(p.object(value, 'common session fact')), 10000, 0),
+    ...p.list(packet.permittedFrozenFacts, 'common frozen facts', value => '发行版本资料：' + describe(p.object(value, new SfForwardedCopy2("/source_7b489e8ca9e80377eb02193e",'common frozen fact'))), 10000, 0),
+    ...p.list(packet.permittedSessionFacts, 'common session facts', value => '本局已确认记录：' + describe(p.object(value, new SfForwardedCopy2("/source_e8bf0d8cb097fc808907ec0c",'common session fact'))), 10000, 0),
   ]
   return { facts, entities: p.list(packet.permittedEntityRefs, 'common identities', value => {
-    const identity = p.object(value, 'common identity')
+    const identity = p.object(value, new SfForwardedCopy2("/source_967e6080a40338d0d1c24c8d",'common identity'))
     return { name: typeof identity.name === 'string' ? identity.name : p.key(identity.entityRef, 'common identity key'), kind: p.key(identity.kind, 'common identity kind') }
   }, 10000, 0) }
 }
@@ -176,11 +177,11 @@ async function readDesk(input: Input & { requestKey?: string }) {
     if (run.coordination.activeEpochKey) throw new SfProjectCopyError("/source_2babf5d5620e633da43f27ea", '请先处理并结束原来的活动窗口。')
     const source = await loadTtrpgOpenCommonOracleContextV1({ ...input, actorKey: 'gm' })
     catalog = source.directory.map(item => {
-      const packet = p.object(source.resources.find(row => row.suffix === item.suffix)!.value, 'common source packet')
+      const packet = p.object(source.resources.find(row => row.suffix === item.suffix)!.value, new SfForwardedCopy2("/source_42f04cd5a71137d6cb1c15f7",'common source packet'))
       const oracle = run.oracleReceipts!.find(row => stable(row.sourceRef) === stable(item.oracleSourceRef))!, outcome = oracle.resolution.outcome.rawResult
       const table = loaded.content.rulePack.content.oracles.find(row => row.oracleKey === oracle.resolution.outcome.oracleKey)!
       const result = typeof outcome === 'string' ? ({ yes: '是', 'yes-but': '是，但是…', 'no-but': '否，但是…', no: '否' }[outcome]) : table.entries?.find(row => row.entryKey === outcome.entryKey)?.text ?? '原结果已保存'
-      return { oracleSourceRef: item.oracleSourceRef, question: item.question, audience: p.oneOf(item.audience, ['public', 'party'], 'common audience'), contentHash: item.contentHash,
+      return { oracleSourceRef: item.oracleSourceRef, question: item.question, audience: p.oneOf(item.audience, ['public', 'party'], new SfForwardedCopy2("/source_fc53fdb69a7008e7246dadac",'common audience')), contentHash: item.contentHash,
         snapshotHash: item.snapshotHash, result, ...projectCommonPacket(packet), recipients: item.recipientActorKeys }
     })
     if (!catalog.length) unavailable = '还没有全体当前角色共同可读的原咨询。'

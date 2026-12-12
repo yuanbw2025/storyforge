@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Explicit recovery of original raw bookkeeping only. Never infer or adopt. */
 import { AgentRunStoreError, appendAgentRunEventV1, readInstanceAgentRunV1 } from '../agent/run/event-store'
@@ -15,8 +16,8 @@ import * as p from './open-contract-parse'
 type Request = TtrpgOpenVoiceJobLocatorV1 & { decision: 'recover-this-original-local-voice-raw-without-resending'; signal?: AbortSignal }
 export async function recoverTtrpgOpenLocalVoiceRawForKernelV1(request: Request, controller: TtrpgOpenVoiceJobControllerV1) {
   const input = { scope: structuredClone(request.scope), sessionId: request.sessionId, viewerKey: request.viewerKey, requestKey: request.requestKey }, signal = request.signal
-  p.literal(request.decision, 'recover-this-original-local-voice-raw-without-resending', 'explicit raw-only recovery')
-  p.literal(controller.kind, 'original-local-voice-job-controller-v1', 'original raw controller')
+  p.literal(request.decision, 'recover-this-original-local-voice-raw-without-resending', new SfForwardedCopy2("/source_9cf18870a6236c3eaf1d55c2",'explicit raw-only recovery'))
+  p.literal(controller.kind, 'original-local-voice-job-controller-v1', new SfForwardedCopy2("/source_4837d685c0a3f51363104a83",'original raw controller'))
   const retrieve = controller.recoverRaw.bind(controller)
   signal?.throwIfAborted()
   const first = await loadTtrpgOpenVoiceRawBasisForKernelV1(input)

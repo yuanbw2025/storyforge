@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** One reviewed interpretation commits all selected facts atomically or none. */
 import type { ProductRuntimeEvent, ProductRuntimeState } from '../types'
@@ -14,8 +15,8 @@ import { assertTtrpgOpenCommonOracleFactAudienceV1 } from './open-common-oracle-
 export function applyTtrpgOpenOracleReviewEventV1(state: ProductRuntimeState, event: ProductRuntimeEvent, payload: ProductRuntimeJsonObjectV1): boolean {
   if (event.type !== 'ttrpg.open.oracle.reviewed') return false
   p.exact(payload, ['review','entries','retirements','basis','basisHash','intent',
-    ...(Object.prototype.hasOwnProperty.call(payload, 'stateLayoutVersion') ? ['stateLayoutVersion'] : [])], 'Oracle reviewed event')
-  if (Object.prototype.hasOwnProperty.call(payload, 'stateLayoutVersion')) p.literal(payload.stateLayoutVersion, 1, 'Oracle review state layout version')
+    ...(Object.prototype.hasOwnProperty.call(payload, 'stateLayoutVersion') ? ['stateLayoutVersion'] : [])], new SfForwardedCopy2("/source_cc56772b8d4f5c1d89038808",'Oracle reviewed event'))
+  if (Object.prototype.hasOwnProperty.call(payload, 'stateLayoutVersion')) p.literal(payload.stateLayoutVersion, 1, new SfForwardedCopy2("/source_9a30cfa7d6c9d760064054dd",'Oracle review state layout version'))
   const runtime = parseTtrpgRuntimeStateV2(state.ttrpg), run = runtime?.openRun, auth = runtime?.authorization
   if (!runtime || !run || !auth) p.fail(new SfForwardedCopy("/source_1f788b2b476b2cf8710a999d",'Oracle 审阅需要正式已授权团局'))
   const review = parseTtrpgOpenOracleReviewV1(payload.review), entries = parseTtrpgOpenOracleReviewedEntriesV1(payload.entries), retirements = parseTtrpgOpenOracleReviewedRetirementsV1(payload.retirements)
@@ -23,7 +24,7 @@ export function applyTtrpgOpenOracleReviewEventV1(state: ProductRuntimeState, ev
   const epoch = run.coordination.epochs.find(epoch => epoch.epochKey === review.authorizationEpochKey)
   const call = run.coordination.calls.find(call => call.requestKey === review.requestKey)
   const oracle = run.oracleReceipts?.find(receipt => stable(receipt.sourceRef) === stable(review.oracleSourceRef))
-  const intent = p.record(payload.intent, ['viewerKey','requestKey','candidateHash','interpretationDecision','interpretationReason','choices'], 'Oracle review intent')
+  const intent = p.record(payload.intent, ['viewerKey','requestKey','candidateHash','interpretationDecision','interpretationReason','choices'], new SfForwardedCopy2("/source_92a65484237ba326dd4841ff",'Oracle review intent'))
   if (!epoch || epoch.status !== 'active' || epoch.viewerKey !== review.viewerKey || run.coordination.activeEpochKey !== epoch.epochKey
     || runtime.product.safety.status !== 'active' || run.stage.status !== 'open' || event.actorKey !== (seat.actorKey ?? 'gm') || event.targetKey !== null
     || stable(review.sourceRef) !== stable({ sessionKey: runtime.sessionKey, sequence: event.sequence }) || review.confirmationStateHash !== event.baseStateHash

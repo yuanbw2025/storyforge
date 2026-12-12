@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Exact history of a completed read-only generator. Callers of the archive
  * reader must already own its retained reference. Archives grant no access,
@@ -40,9 +41,9 @@ export async function readTtrpgOpenVoiceCompletionForKernelV1(input: {
   const source = await readTtrpgOpenVoiceSourceEvidenceForKernelV1({ ...expected,
     evidenceArtifactHash: completion.sourceEvidenceArtifactHash, candidateHash: completion.candidateHash })
   const capsuleContent = await readAgentRunArtifactExactV1({ projectId: expected.projectId, artifactKind: 'source-snapshot', contentHash: completion.sourceEvidenceArtifactHash })
-  const capsule = p.object(p.json(capsuleContent), 'completed original source capsule'), prefix = await log(capsule.execution), intent = await log(capsule.intent)
+  const capsule = p.object(p.json(capsuleContent), new SfForwardedCopy2("/source_0a23258410f478c483f240d8",'completed original source capsule')), prefix = await log(capsule.execution), intent = await log(capsule.intent)
   const tail = p.list(p.json(completion.completionEventsJson), 'completed original tail', e => e, 128, 1)
-  const execution = await log({ ...p.object(capsule.execution, 'original execution prefix'), events: [...prefix.events, ...tail] })
+  const execution = await log({ ...p.object(capsule.execution, new SfForwardedCopy2("/source_3b9002839431f777d94766c4",'original execution prefix')), events: [...prefix.events, ...tail] })
   if (intent.events.length + execution.events.length > 4096) p.fail(new SfForwardedCopy("/source_f22bb8111af357aac0e65d88",'完整原父子语音历史超限，不截断证据'))
   const events = execution.events.slice(prefix.events.length), end = events[events.length - 2], settlement = events[events.length - 1]
   if (!events.length || events.some(e => !['evidence.artifact.recorded','confirmation.recorded','step.succeeded',
@@ -54,7 +55,7 @@ export async function readTtrpgOpenVoiceCompletionForKernelV1(input: {
   const roots = new Map(source.artifactRefs.map(ref => [ref.artifactKind + ':' + ref.contentHash, ref]))
   const bodies = new Map<string, string>()
   for (const e of events) if (e.type === 'evidence.artifact.recorded') {
-    const artifactKind = p.oneOf(e.payload.artifactKind, ['source-snapshot','context-manifest','raw-response'], 'completed original artifact kind')
+    const artifactKind = p.oneOf(e.payload.artifactKind, ['source-snapshot','context-manifest','raw-response'], new SfForwardedCopy2("/source_698b4cc3f81e7eab0a20f107",'completed original artifact kind'))
     const ref = {artifactKind, contentHash: e.payload.contentHash}
     const content = await readAgentRunArtifactExactV1({projectId: expected.projectId, ...ref})
     if (new TextEncoder().encode(content).length !== e.payload.byteLength) p.fail(new SfForwardedCopy("/source_f80d5c70ba467d0726b2e1b0",'原完成工件与实际记录字节不一致'))
@@ -81,7 +82,7 @@ export async function readTtrpgOpenVoiceCompletionForKernelV1(input: {
     || stable(execution.contract.verificationPlan) !== stable([{id: 'voice.audio-terminal', kind: 'terminal', verifier, criterionIds: ['voice.audio-candidate']}])) p.fail(new SfForwardedCopy("/source_da7e5ae4433296ad82904100",'原完成不是冻结的只读生成终验合同'))
   const parent = execution.contract.lineage!.parent!
   const proof = await buildTtrpgOpenVoiceGenerationVerificationV1({runId: execution.runId, generation: execution.projection.generation,
-    contractHash: execution.contractHash, events: execution.events, inputArtifactHash: p.hash(execution.contract.runtimeBindingHash, 'original completed input'),
+    contractHash: execution.contractHash, events: execution.events, inputArtifactHash: p.hash(execution.contract.runtimeBindingHash, new SfForwardedCopy2("/source_b13dcb652c490ca88b9f49b8",'original completed input')),
     requestKey: source.request.requestKey, lineage: parent, review, reviewArtifactHash: completion.reviewArtifactHash})
   if (proof.artifactHash !== completion.verificationArtifactHash || proof.content !== verified.content || proof.receipt.receiptHash !== completion.receiptHash) p.fail(new SfForwardedCopy("/source_8e14e588198c9d71281d7b97",'原完成终验正文与同一验收工厂不一致'))
   const confirms = execution.events.filter(e => e.type === 'confirmation.recorded'), successes = execution.events.filter(e => e.type === 'step.succeeded')
@@ -96,9 +97,9 @@ export async function readTtrpgOpenVoiceCompletionForKernelV1(input: {
   const manifestRef = prefix.events.find(e => e.type === 'evidence.artifact.recorded' && e.payload.artifactKind === 'context-manifest')
   if (manifestRef?.type !== 'evidence.artifact.recorded') p.fail(new SfForwardedCopy("/source_a4f451a4a8498267e371f80c",'原完成缺少冻结身份的实际 Manifest'))
   const manifest = p.object(p.json(await readAgentRunArtifactExactV1({projectId: expected.projectId,
-    artifactKind: 'context-manifest', contentHash: manifestRef.payload.contentHash})), 'completed original manifest')
-  const scope = p.object(manifest.scope, 'original manifest identity'), identity = {
-    worldCode: p.text(scope.worldCode, 'original frozen world code', 160), workCode: p.text(scope.workCode, 'original frozen work code', 160) }
+    artifactKind: 'context-manifest', contentHash: manifestRef.payload.contentHash})), new SfForwardedCopy2("/source_b5e5ef190f6bf3ddac7e90a5",'completed original manifest'))
+  const scope = p.object(manifest.scope, new SfForwardedCopy2("/source_1497fdc3b474ad1416da6054",'original manifest identity')), identity = {
+    worldCode: p.text(scope.worldCode, new SfForwardedCopy2("/source_e0dd3b3b44283da44bd9db93",'original frozen world code'), 160), workCode: p.text(scope.workCode, new SfForwardedCopy2("/source_2ebb340f78c3908f19fab51c",'original frozen work code'), 160) }
   await frozenSettlement(intent, identity)
   if ((await frozenSettlement(execution, identity)).sequence !== settlement.sequence) p.fail(new SfForwardedCopy("/source_58e244304ef596db2ae7a2a0",'原完成尾部不是实际结算切点'))
   const artifactRefs: ExactRunArtifactIdentityV1[] = [...roots.entries()].sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0).map(([,ref]) => ref)
@@ -118,7 +119,7 @@ export async function captureTtrpgOpenVoiceCompletionV1(request: TtrpgOpenVoiceJ
     await verifyRecordedMemorySettlementV1({scope: input.scope, snapshot: s})
   }
   const capsule = p.object(p.json(await readAgentRunArtifactExactV1({projectId: input.scope.projectId,
-    artifactKind: 'source-snapshot', contentHash: reviewed.review.sourceEvidenceArtifactHash})), 'native completed source capsule')
+    artifactKind: 'source-snapshot', contentHash: reviewed.review.sourceEvidenceArtifactHash})), new SfForwardedCopy2("/source_e2744fc621a31eb6e4405838",'native completed source capsule'))
   const prefix = await log(capsule.execution), intent = await log(capsule.intent)
   if (prefix.runId !== b.snapshot.run.id || prefix.contractHash !== b.snapshot.run.contractHash
     || intent.runId !== b.original.snapshot.run.id || intent.contractHash !== b.original.snapshot.run.contractHash

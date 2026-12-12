@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { assertTtrpgOpenKnowledgeSourceCompatibleV1 } from './open-release-compatibility'
 /** An explicit human review grants attributed clue text, never implicit identity or mechanical access. */
@@ -64,7 +65,7 @@ export async function prepareTtrpgOpenClueShareV1(input: TtrpgOpenConsultationIn
 export async function confirmTtrpgOpenClueShareV1(input: TtrpgOpenConsultationInputV1 & {
   review: TtrpgOpenClueShareReviewV1; decision: 'share-this-exact-clue-with-these-recipients'
 }) {
-  p.literal(input.decision, 'share-this-exact-clue-with-these-recipients', 'clue sharing confirmation')
+  p.literal(input.decision, 'share-this-exact-clue-with-these-recipients', new SfForwardedCopy2("/source_3946f694e6010e95af179189",'clue sharing confirmation'))
   const saved = reviews.get(input.review)
   if (!saved || saved.body !== stable(input.review) || stable(saved.input) !== stable({ scope: input.scope, sessionId: input.sessionId, viewerKey: input.viewerKey })) p.fail(new SfForwardedCopy("/source_e0b7fc453253e714c27d0855",'请在本人页面重新审阅线索和接收者；复制或刷新不保留待确认权限'))
   const loaded = await loadTtrpgOpenConsultationStateV1(input)

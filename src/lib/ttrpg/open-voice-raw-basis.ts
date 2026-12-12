@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Original raw-retrieval proof, not today's generation input or a candidate. */
 import { db } from '../db/schema'
@@ -25,12 +26,12 @@ export async function loadTtrpgOpenVoiceRawBasisForKernelV1(input: TtrpgOpenVoic
   const content = await readAgentRunArtifactExactV1({ projectId: b.input.scope.projectId, artifactKind: 'context-manifest', contentHash: manifests[0].payload.contentHash })
   const value = p.json(content)
   if (!await verifyContextManifestIntegrityV2(value)) p.fail(new SfForwardedCopy("/source_b8282ac6ee992201db273d6a",'原语音 Manifest 完整性失败'))
-  const m = p.record(value, ['version','runId','stepId','attempt','scope','inputBudget','totalInputTokens','sources','v1ManifestHash','manifestHash'], 'original voice manifest')
-  const scope = p.object(m.scope, 'original manifest scope'), sources = p.list(m.sources, 'original voice source', (value, label) => p.object(value, label), 1, 1)
+  const m = p.record(value, ['version','runId','stepId','attempt','scope','inputBudget','totalInputTokens','sources','v1ManifestHash','manifestHash'], new SfForwardedCopy2("/source_e7f935b6bd591ef7498908e2",'original voice manifest'))
+  const scope = p.object(m.scope, new SfForwardedCopy2("/source_9ad902b0fc379e3d7116afb3",'original manifest scope')), sources = p.list(m.sources, 'original voice source', (value, label) => p.object(value, label), 1, 1)
   const [project,world,work] = await Promise.all([db.projects.get(b.input.scope.projectId),db.worlds.get(b.input.scope.worldId),db.works.get(b.input.scope.workId)])
   const source = sources[0]
-  p.integer(m.totalInputTokens, 'original input token count', 0, Number.MAX_SAFE_INTEGER)
-  p.integer(m.inputBudget, 'original input forecast', 1, Number.MAX_SAFE_INTEGER)
+  p.integer(m.totalInputTokens, new SfForwardedCopy2("/source_f1cd35ed1fccba0836526c5c",'original input token count'), 0, Number.MAX_SAFE_INTEGER)
+  p.integer(m.inputBudget, new SfForwardedCopy2("/source_9bd6032bac183f152e7e6e14",'original input forecast'), 1, Number.MAX_SAFE_INTEGER)
   if (canonicalStringify(m) !== content || m.runId !== snapshot.run.id || m.stepId !== stepId || m.attempt !== 1
     || scope.projectId !== b.input.scope.projectId || scope.worldGroupId !== null || scope.workspaceUid !== project?.workspaceUid
     || scope.worldCode !== world?.code || scope.workCode !== work?.code || !project || !world || !work
@@ -50,5 +51,5 @@ export async function loadTtrpgOpenVoiceRawBasisForKernelV1(input: TtrpgOpenVoic
     || !raw || responded.payload.outputHash !== raw.hash)) p.fail(new SfForwardedCopy("/source_5e99442b230116d86e6eca36",'原模型返回事件缺少准确已保存正文，不能重新取回覆盖'))
   if (snapshot.projection.state === 'awaiting_confirmation' && (!raw || !responded)) p.fail(new SfForwardedCopy("/source_f7038bbf2eb64811047d8201",'待确认候选缺少原已记账正文，不能借恢复补造'))
   await b.original.owner.assertCurrent()
-  return { ...b, identity: b.identity, snapshot, controls: controlled.controls, manifestHash: p.hash(m.manifestHash, 'original manifest hash'), raw, responded: !!responded }
+  return { ...b, identity: b.identity, snapshot, controls: controlled.controls, manifestHash: p.hash(m.manifestHash, new SfForwardedCopy2("/source_fdd34e799a088e77da42f398",'original manifest hash')), raw, responded: !!responded }
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Terminal proof of the human intent's actual committed event. This verifies
@@ -70,7 +71,7 @@ export async function finishTtrpgOpenVoiceIntentForKernelV1(input: { scope: Work
 
 /** Explicit recovery of bookkeeping, useful after a lost reserve return. */
 export async function recoverTtrpgOpenVoiceIntentV1(request: { scope: WorkspaceScope; sessionId: number; viewerKey: string; requestKey: string; decision: 'verify-original-voice-intent-only' }) {
-  p.literal(request.decision, 'verify-original-voice-intent-only', 'voice intent verification decision')
+  p.literal(request.decision, 'verify-original-voice-intent-only', new SfForwardedCopy2("/source_fd6818d22f633618a0e6f758",'voice intent verification decision'))
   const input = structuredClone(request), result = await finishTtrpgOpenVoiceIntentForKernelV1(input)
   const current = await readInstanceAgentRunV1(input.scope, result.snapshot.run.id)
   return { requestKey: input.requestKey, receiptHash: result.receipt.receiptHash, runState: current.projection.state, generationAllowed: false as const, adoptionAllowed: false as const }

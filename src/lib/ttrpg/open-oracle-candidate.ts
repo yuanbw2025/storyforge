@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Model-owned text stays a candidate. Only this closed proposal shape can enter fact validation. */
@@ -29,9 +30,9 @@ export function parseTtrpgOpenOracleSemanticCandidateV1(output: string, input: {
   const value = parseStructuredOutputV1({ raw: output,
     contract: { version: 1, schemaId: 'storyforge.ttrpg-open-oracle-interpretation', target: 'runtime-candidate', root: 'object',
       maxChars: 120_000, allowedRootFields: ['interpretation', 'facts'], requiredRootFields: ['interpretation', 'facts'] }, parse: value => value })
-  const root = p.record(value, ['interpretation', 'facts'], 'Oracle interpretation')
-  const contract = p.object(input.contract, 'Oracle contract'), packet = p.object(input.oracle, 'Oracle input')
-  p.literal(packet.schema, 'storyforge.ttrpg-open-gm-oracle-input', 'Oracle input schema')
+  const root = p.record(value, ['interpretation', 'facts'], new SfForwardedCopy2("/source_b079fb45521012316e5b3db6",'Oracle interpretation'))
+  const contract = p.object(input.contract, new SfForwardedCopy2("/source_50151596f9f166d469e45948",'Oracle contract')), packet = p.object(input.oracle, new SfForwardedCopy2("/source_019eab5b646aeee598754e66",'Oracle input'))
+  p.literal(packet.schema, 'storyforge.ttrpg-open-gm-oracle-input', new SfForwardedCopy2("/source_d0be7f16f6587044d22173b1",'Oracle input schema'))
   const runtimePolicy = ttrpgOpenOracleRuntimeDeliveryPolicyV1(contract, packet)
   return parseTtrpgOpenOracleSemanticFieldsV1(root, { contract, packet, runtimePolicy })
 }
@@ -41,12 +42,12 @@ export function parseTtrpgOpenOracleSemanticFieldsV1(root: Record<string, unknow
 }) {
   const { contract, packet, runtimePolicy } = input
   const sourceRef = parseTtrpgOpenSourceRefV1(packet.sourceRef)
-  const audience = p.oneOf(packet.audience, ['public', 'party', 'gm-only'], 'Oracle input audience')
+  const audience = p.oneOf(packet.audience, ['public', 'party', 'gm-only'], new SfForwardedCopy2("/source_39c7857f5de20fc0fb50a970",'Oracle input audience'))
   const policies: TtrpgOpenFactPolicyV1[] = p.list(contract.factPolicy, 'Oracle fact policy', parseTtrpgOpenFactPolicyV1, 12, 12)
   const selectedActors = p.keys(contract.selectedActorKeys, 'Oracle selected actors', 1000)
-  const entities = p.list(packet.permittedEntityRefs, 'Oracle input entities', value => p.object(value, 'Oracle permitted entity'), 10000)
-  const sourceFacts = [...p.list(packet.permittedFrozenFacts, 'Oracle frozen facts', value => p.object(value, 'Oracle frozen fact'), 10000),
-    ...p.list(packet.permittedSessionFacts, 'Oracle session facts', value => p.object(value, 'Oracle session fact'), 100000)]
+  const entities = p.list(packet.permittedEntityRefs, 'Oracle input entities', value => p.object(value, new SfForwardedCopy2("/source_281205f941cae4a8b99a8efd",'Oracle permitted entity')), 10000)
+  const sourceFacts = [...p.list(packet.permittedFrozenFacts, 'Oracle frozen facts', value => p.object(value, new SfForwardedCopy2("/source_54ade5a68b3aaffaf2a84983",'Oracle frozen fact')), 10000),
+    ...p.list(packet.permittedSessionFacts, 'Oracle session facts', value => p.object(value, new SfForwardedCopy2("/source_3d5d9ae054ecfb27604b16c2",'Oracle session fact')), 100000)]
   const sourceKeys = new Set(sourceFacts.map(fact => p.key(fact.factKey, 'Oracle source fact')))
   const entityKeys = new Set([...entities.map(entity => p.key(entity.entityRef, 'Oracle entity')),
     ...(runtimePolicy ? [] : sourceFacts.flatMap(fact => [fact.subjectRef, fact.objectRef].filter((ref): ref is string => typeof ref === 'string')))])
@@ -69,24 +70,24 @@ export function parseTtrpgOpenOracleSemanticFieldsV1(root: Record<string, unknow
     }
     for (const ref of fact.sourceFactRefs) {
       const source = sourceFacts.find(source => source.factKey === ref)!
-      if (rank[fact.audience] < rank[p.oneOf(source.audience, p.AUDIENCES, 'Oracle fact source audience')]) p.fail(new SfForwardedCopy("/source_7bb7c170b4037a1e5dee6228",'Oracle 事实不能降低实际来源密级'))
+      if (rank[fact.audience] < rank[p.oneOf(source.audience, p.AUDIENCES, new SfForwardedCopy2("/source_2906f6d7570dd5afbde904a5",'Oracle fact source audience'))]) p.fail(new SfForwardedCopy("/source_7bb7c170b4037a1e5dee6228",'Oracle 事实不能降低实际来源密级'))
       if (source.audience === 'private' && fact.audience === 'private') {
         const allowed = p.keys(source.knownByActorKeys ?? source.knownBy, 'Oracle private fact recipients', 1000)
         if (fact.knownByActorKeys.some(actor => !allowed.includes(actor))) p.fail(new SfForwardedCopy("/source_091ee5425f24954ab9ee6342",'Oracle 事实不能扩大私人来源接收者'))
       }
     }
   }
-  return { oracleSourceRef: sourceRef, interpretation: p.text(root.interpretation, 'Oracle interpretation', 8000), facts }
+  return { oracleSourceRef: sourceRef, interpretation: p.text(root.interpretation, new SfForwardedCopy2("/source_b079fb45521012316e5b3db6",'Oracle interpretation'), 8000), facts }
 }
 export function parseTtrpgOpenFactNormalizationCandidateV1(output: string,input: { contract: unknown;oracle: unknown;review: unknown }) {
   const fields = parseStructuredOutputV1({ raw: output,contract: { version: 1,schemaId: 'storyforge.ttrpg-open-fact-normalization',target: 'runtime-candidate',
-    root: 'object',maxChars: 120000,allowedRootFields: ['facts'],requiredRootFields: ['facts'] },parse: value => p.record(value,['facts'],'fact normalization output') })
-  const review = p.object(input.review,'accepted interpretation')
-  p.literal(review.schema,'storyforge.ttrpg-open-gm-fact-normalization-input','normalization input schema')
-  const oracle = p.object(input.oracle, 'normalization original Oracle input')
+    root: 'object',maxChars: 120000,allowedRootFields: ['facts'],requiredRootFields: ['facts'] },parse: value => p.record(value,['facts'],new SfForwardedCopy2("/source_1de5310ae5c758a6f4dc6595",'fact normalization output')) })
+  const review = p.object(input.review,new SfForwardedCopy2("/source_eab68449745fb950b1639559",'accepted interpretation'))
+  p.literal(review.schema,'storyforge.ttrpg-open-gm-fact-normalization-input',new SfForwardedCopy2("/source_18f609c7d76e096ca21f7eec",'normalization input schema'))
+  const oracle = p.object(input.oracle, new SfForwardedCopy2("/source_594435f15a1ed9999b59cb5f",'normalization original Oracle input'))
   if (oracle.version === 2 || review.version === 2) {
     p.exact(review, ['schema', 'version', 'runtimeIdentityScope', 'sourceRef', 'reviewHash', 'oracleSourceRef', 'interpretation', 'audience', 'discardedProposals',
-      'adoptedFactKeys', 'worldWriteBackForbidden', 'outputIsCandidate'], 'versioned normalization full source')
+      'adoptedFactKeys', 'worldWriteBackForbidden', 'outputIsCandidate'], new SfForwardedCopy2("/source_9809bcd8138957b7b5ce2953",'versioned normalization full source'))
     if (review.version !== 2 || oracle.version !== 2 || stable(review.runtimeIdentityScope) !== stable(oracle.runtimeIdentityScope)
       || review.audience !== oracle.audience || review.worldWriteBackForbidden !== true || review.outputIsCandidate !== true) p.fail(new SfForwardedCopy("/source_9f34e285ca3951da8e5d1ad4",'实例归一缺少同一原解释与实际读取范围'))
   }
@@ -95,7 +96,7 @@ export function parseTtrpgOpenFactNormalizationCandidateV1(output: string,input:
   const discarded = p.list(review.discardedProposals,'discarded source proposals',parseTtrpgOpenOracleFactProposalV1,3)
   const semanticTuple = (fact: TtrpgOpenOracleFactProposalV1) => JSON.stringify([fact.subjectRef,fact.predicateKey,fact.objectRef,fact.canonicalValue])
   if (candidate.facts.some(fact => discarded.some(rejected => semanticTuple(rejected) === semanticTuple(fact)))) p.fail(new SfForwardedCopy("/source_14d141448d24dfb27b6dfad6",'事实归一不能复活真人已弃用的同一事实'))
-  return { ...candidate,normalizationOf: { sourceRef: parseTtrpgOpenSourceRefV1(review.sourceRef),reviewHash: p.hash(review.reviewHash,'accepted interpretation hash') } }
+  return { ...candidate,normalizationOf: { sourceRef: parseTtrpgOpenSourceRefV1(review.sourceRef),reviewHash: p.hash(review.reviewHash,new SfForwardedCopy2("/source_66bc360b6e69f236fd79fb48",'accepted interpretation hash')) } }
 }
 
 export async function readTtrpgOpenOracleCandidateV1(input: TtrpgOpenCandidateReadV1): Promise<TtrpgOpenOracleCandidateV1 | null> {

@@ -5,6 +5,41 @@ import { createSourceSymbolChecker } from './project-copy-bindings.mjs'
 /** Only reviewed diagnostic sinks. Resolving the import symbol prevents a
  * same-name local function from receiving tagged values in business logic. */
 const narrativeModules = new Set(['src/lib/narrative-domain/json', 'src/lib/world-engine/narrative-json'])
+// These existing parameters accept ProjectCopyFragment and only label a
+// rejection. Values, expected literals, enum lists and property keys stay raw.
+export const NATIVE_PARSER_DIAGNOSTIC_ARGUMENTS = Object.freeze({
+  fail: [0, 1, 1], object: [1, 2, 2], exact: [2, 3, 3], record: [2, 3, 3],
+  text: [1, 2, 3], contentText: [1, 2, 2], hash: [1, 2, 2],
+  number: [1, 2, 4], integer: [1, 2, 4], bool: [1, 2, 2],
+  literal: [2, 3, 3], oneOf: [2, 3, 3], unique: [1, 2, 2],
+  known: [2, 3, 3], scalar: [1, 2, 2], recipients: [2, 3, 3],
+})
+
+/** The native parser accepts tagged fixed diagnostics, not business text. */
+export function isNativeParserDiagnosticSink(call, argument, checker) {
+  if (!ts.isCallExpression(call) || call.arguments.some(ts.isSpreadElement)) return false
+  const expression = call.expression, file = call.getSourceFile().fileName
+  const declarations = checker.getSymbolAtLocation(ts.isPropertyAccessExpression(expression) ? expression.expression : expression)?.declarations
+  if (declarations?.length !== 1) return false
+  const declaration = declarations[0]
+  let statement, method
+  if (ts.isIdentifier(expression) && ts.isImportSpecifier(declaration) && !declaration.isTypeOnly) {
+    statement = declaration.parent.parent.parent; method = (declaration.propertyName ?? declaration.name).text
+  }
+  else if (ts.isPropertyAccessExpression(expression) && ts.isIdentifier(expression.expression) && ts.isNamespaceImport(declaration)) {
+    statement = declaration.parent.parent; method = expression.name.text
+  }
+  const signature = NATIVE_PARSER_DIAGNOSTIC_ARGUMENTS[method]
+  if (!signature || call.arguments.length < signature[1] || call.arguments.length > signature[2]
+    || call.arguments[signature[0]] !== argument) return false
+  if (!statement || !ts.isImportDeclaration(statement) || statement.importClause.isTypeOnly
+    || !ts.isStringLiteral(statement.moduleSpecifier)) return false
+  const specifier = statement.moduleSpecifier.text
+  const resolved = specifier.startsWith('@/') ? 'src/' + specifier.slice(2)
+    : specifier.startsWith('.') ? path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier)) : ''
+  return resolved.replace(/\.tsx?$/, '') === 'src/lib/ttrpg/open-contract-parse'
+}
+
 export function bindProjectForwardedErrors(file, source, occurrences, options = {}) {
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true)
   if (tree.parseDiagnostics.length) throw Error('I18N_FORWARDED_ERROR_SOURCE_SYNTAX')
@@ -29,26 +64,7 @@ export function bindProjectForwardedErrors(file, source, occurrences, options = 
   const localForwards = new Map(), usedForwards = new Set()
   function sink(call, argument) {
     if (!(ts.isCallExpression(call) || ts.isNewExpression(call)) || call.arguments?.some(ts.isSpreadElement)) return false
-    // This parser already carries ProjectCopyFragment through its native
-    // error. Only its actual imported fail function is a diagnostic sink;
-    // similarly named properties and author values are never translated.
-    if (ts.isCallExpression(call) && call.arguments.length === 1 && call.arguments[0] === argument) {
-      const module = 'src/lib/ttrpg/open-contract-parse'
-      if (imported(call.expression, 'fail', new Set([module]))) return true
-      if (ts.isPropertyAccessExpression(call.expression) && call.expression.name.text === 'fail'
-        && ts.isIdentifier(call.expression.expression)) {
-        const declarations = checker.getSymbolAtLocation(call.expression.expression)?.declarations
-        if (declarations?.length === 1 && ts.isNamespaceImport(declarations[0])) {
-          const clause = declarations[0].parent, statement = clause.parent
-          if (!clause.isTypeOnly && ts.isStringLiteral(statement.moduleSpecifier)) {
-            const specifier = statement.moduleSpecifier.text
-            const resolved = specifier.startsWith('@/') ? 'src/' + specifier.slice(2)
-              : specifier.startsWith('.') ? path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier)) : ''
-            if (resolved.replace(/\.tsx?$/, '') === module) return true
-          }
-        }
-      }
-    }
+    if (isNativeParserDiagnosticSink(call, argument, checker)) return true
     const native = options.resolveSink?.(call, argument, checker)
     if (native) {
       for (const parameter of native.parameters ?? []) if (parameter.type?.kind === ts.SyntaxKind.StringKeyword) usedForwards.add(parameter)

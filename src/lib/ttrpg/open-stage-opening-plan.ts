@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ttrpgOpenContinuationTaskInterruptedV1 } from './open-release-continuation-proof'
 /** Explicit next-stage preparation from the current frozen release.
@@ -57,7 +58,7 @@ function nextStageBasis(input: TtrpgOpenNextStageInputV1) {
   const commandId = p.key(input.commandId, 'next stage command')
   const seat = assertTtrpgOpenPressureGmV1(auth, viewerKey)
   const content = parseTtrpgOpenSituationFrozenContentV1(input.content)
-  const runtimeSourceHash = p.hash(input.runtimeSourceHash, 'next stage source')
+  const runtimeSourceHash = p.hash(input.runtimeSourceHash, new SfForwardedCopy2("/source_cc088d5d6e2568bc0159e8eb",'next stage source'))
   const templateKeys = p.keys(input.templateKeys, 'next opening templates', 20, 1)
   if (new Set(templateKeys).size !== templateKeys.length) p.fail(new SfForwardedCopy("/source_56f015e5972078c0349958f8",'开局素材不能重复选择'))
   const previous = run.stageClosures?.[run.stageClosures.length - 1], previousClosureRef = previous?.completedRef
@@ -99,8 +100,8 @@ export function projectTtrpgOpenSelectedSituationsV1(input: TtrpgOpenNextStageIn
   const content = parseTtrpgOpenSituationFrozenContentV1(input.content)
   const templateKeys = p.keys(input.templateKeys, 'opening templates', 20, 1)
   if (new Set(templateKeys).size !== templateKeys.length) p.fail(new SfForwardedCopy("/source_56f015e5972078c0349958f8",'开局素材不能重复选择'))
-  const openingKey = p.hash(input.openingKey, 'stage opening key')
-  const frozenContentHash = p.hash(input.frozenContentHash, 'stage frozen content')
+  const openingKey = p.hash(input.openingKey, new SfForwardedCopy2("/source_1e346b1b39dfb2e64b43b6ec",'stage opening key'))
+  const frozenContentHash = p.hash(input.frozenContentHash, new SfForwardedCopy2("/source_8d71f9c2eb219e96b171db60",'stage frozen content'))
   const plannedSourceRef = { sessionKey: runtime.sessionKey, sequence: input.state.lastSequence + 1 }
   let proposed = structuredClone(state)
   const proposedRuntime = parseTtrpgRuntimeStateV2(proposed.ttrpg)!
@@ -164,7 +165,7 @@ export function evaluateTtrpgOpenNextStageOpeningV1(proposed: ProductRuntimeStat
 
 export async function prepareTtrpgOpenNextStagePlanV1(input: TtrpgOpenNextStageInputV1): Promise<{ plan: TtrpgOpenNextStagePlanV1; proposedState: ProductRuntimeState }> {
   const { runtime, run, auth, viewerKey, commandId, content, runtimeSourceHash, templateKeys, previousClosureRef } = nextStageBasis(input)
-  const basisSequence = p.integer(input.state.lastSequence, 'opening basis sequence', 0, Number.MAX_SAFE_INTEGER - 1)
+  const basisSequence = p.integer(input.state.lastSequence, new SfForwardedCopy2("/source_8fb7077ea34bfcc79ea1722b",'opening basis sequence'), 0, Number.MAX_SAFE_INTEGER - 1)
   const basisStateHash = await hash(input.state), frozenContentHash = await hash(content)
   const plannedSourceRef = { sessionKey: runtime.sessionKey, sequence: basisSequence + 1 }
   const openingKey = await hash({ commandId, sessionKey: runtime.sessionKey, viewerKey, authorizationRevision: auth.revision,

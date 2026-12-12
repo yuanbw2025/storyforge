@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Human-GM fact desk; all writes delegate to the existing formal fact/Oracle commands. */
 import type { WorkspaceScope } from '../types'
@@ -128,7 +129,7 @@ export async function prepareTtrpgOpenFactDeskAssertionV1(input: TtrpgOpenFactDe
     referencePolicy: input.includeRuntimeEntities && needsRuntimeReferences ? 'committed-runtime-entities-v1' : 'release-only-v1' })
 }
 export async function prepareTtrpgOpenFactDeskRetirementV1(input: TtrpgOpenFactDeskInputV1 & { submissionKey: string; factKey: string; reason: string }) {
-  return prepare(await human(input), input, 'fact.desk.retire.' + submission(input.submissionKey), { kind: 'retire', factKey: p.key(input.factKey, 'retired fact'), reason: p.text(input.reason, 'retirement reason', 1000) })
+  return prepare(await human(input), input, 'fact.desk.retire.' + submission(input.submissionKey), { kind: 'retire', factKey: p.key(input.factKey, 'retired fact'), reason: p.text(input.reason, new SfForwardedCopy2("/source_c9c24894bd3b242489217a8a",'retirement reason'), 1000) })
 }
 export async function confirmTtrpgOpenFactDeskV1(input: TtrpgOpenFactDeskInputV1 & { review: TtrpgOpenFactDeskReviewV1; decision: 'confirm-this-exact-fact-change' }) {
   if (input.decision !== 'confirm-this-exact-fact-change') p.fail(new SfForwardedCopy("/source_6f06fef44fa6afeab839a4d0",'请先完整审阅并明确确认本版本事实变更'))

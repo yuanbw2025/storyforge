@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { parseTtrpgOpenContextPolicyV1 } from './open-context-policy'
 import type { RulePackV2, TtrpgCampaignContentV2 } from './open-contract'
@@ -28,13 +29,13 @@ export function parseTtrpgCampaignContentV2(input: unknown, rule: RulePackV2): T
   const provenance = p.object(r.designProvenance, 'designProvenance')
   const metadata = provenance.schema === 'storyforge.ttrpg-open-design-provenance' ? (() => {
     const d = p.record(provenance, ['schema', 'version', 'briefHash', 'sourcePlanHash', 'sourceFactsArtifactHash',
-      'ruleSystemArtifactHash', 'situationLayerArtifactHash'], 'open design provenance')
-    p.literal(d.version, 1, 'open design provenance version')
+      'ruleSystemArtifactHash', 'situationLayerArtifactHash'], new SfForwardedCopy2("/source_66013f5a3867a8f8c013bedb",'open design provenance'))
+    p.literal(d.version, 1, new SfForwardedCopy2("/source_b6ff67877cd9993fcc8c9bb8",'open design provenance version'))
     return commonMetadata(r, { schema: 'storyforge.ttrpg-open-design-provenance', version: 1,
-      briefHash: p.hash(d.briefHash, 'brief hash'), sourcePlanHash: p.hash(d.sourcePlanHash, 'source plan hash'),
-      sourceFactsArtifactHash: p.hash(d.sourceFactsArtifactHash, 'facts artifact hash'),
-      ruleSystemArtifactHash: p.hash(d.ruleSystemArtifactHash, 'rules artifact hash'),
-      situationLayerArtifactHash: p.hash(d.situationLayerArtifactHash, 'situations artifact hash') })
+      briefHash: p.hash(d.briefHash, new SfForwardedCopy2("/source_40ca0f5fa0eb2be6eae2a5f2",'brief hash')), sourcePlanHash: p.hash(d.sourcePlanHash, new SfForwardedCopy2("/source_fdae2bb984d86496ab8b387f",'source plan hash')),
+      sourceFactsArtifactHash: p.hash(d.sourceFactsArtifactHash, new SfForwardedCopy2("/source_7fbc67c8ed5153b11f563b54",'facts artifact hash')),
+      ruleSystemArtifactHash: p.hash(d.ruleSystemArtifactHash, new SfForwardedCopy2("/source_09804781004d1c4e71abc6c9",'rules artifact hash')),
+      situationLayerArtifactHash: p.hash(d.situationLayerArtifactHash, new SfForwardedCopy2("/source_be34180ac6e74dcefdef71d9",'situations artifact hash')) })
   })() : commonMetadata(r)
   const characterTemplates = p.list(r.characterTemplates, 'characterTemplates', (v, l) => character(v, l, core), 1000, 1)
   const characterKeys = p.unique(characterTemplates.map(c => c.characterKey), 'characterTemplates')

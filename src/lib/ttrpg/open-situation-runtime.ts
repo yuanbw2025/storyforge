@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ttrpgOpenSituationCatalogV1 } from './open-session-situation-catalog'
 /** Actual situation admission/terminal owner, with frozen causes and persistent knowledge. */
@@ -18,16 +19,16 @@ export type TtrpgOpenSituationWorkActionV1 = { kind: 'activate'; activationReaso
   | { kind: 'resolve-front-defeated'; situationKey: string; frontKey: string }
 export interface TtrpgOpenSituationHistoryV1 { sourceRef: TtrpgOpenSourceRefV1; causeRef: TtrpgOpenSourceRefV1; instance: TtrpgOpenSituationRuntimeStateV1 }
 export function parseTtrpgOpenSituationWorkActionV1(value: unknown): TtrpgOpenSituationWorkActionV1 {
-  const r = p.object(value, 'situation work action')
+  const r = p.object(value, new SfForwardedCopy2("/source_608a296238e1e45c287e4ce9",'situation work action'))
   if (r.kind === 'activate') {
-    p.exact(r, ['kind', 'activationReason'], 'situation activation work')
-    return { kind: 'activate', activationReason: p.oneOf(r.activationReason, ['front-escalation', 'consequence'], 'situation activation reason') }
+    p.exact(r, ['kind', 'activationReason'], new SfForwardedCopy2("/source_1c7738997e971a446091778b",'situation activation work'))
+    return { kind: 'activate', activationReason: p.oneOf(r.activationReason, ['front-escalation', 'consequence'], new SfForwardedCopy2("/source_dad2a12d9c0600dc1ddbb635",'situation activation reason')) }
   }
-  p.exact(r, ['kind', 'situationKey', 'frontKey'], 'situation defeat cleanup')
-  return { kind: p.literal(r.kind, 'resolve-front-defeated', 'situation work kind'), situationKey: p.key(r.situationKey, 'situation instance'), frontKey: p.key(r.frontKey, 'situation defeated front') }
+  p.exact(r, ['kind', 'situationKey', 'frontKey'], new SfForwardedCopy2("/source_cf1ae97b6e9e8baa94a530b3",'situation defeat cleanup'))
+  return { kind: p.literal(r.kind, 'resolve-front-defeated', new SfForwardedCopy2("/source_92bd02ceda195615bb9f6a55",'situation work kind')), situationKey: p.key(r.situationKey, 'situation instance'), frontKey: p.key(r.frontKey, 'situation defeated front') }
 }
 export function parseTtrpgOpenSituationHistoryV1(value: unknown): TtrpgOpenSituationHistoryV1 {
-  const r = p.record(value, ['sourceRef', 'causeRef', 'instance'], 'situation history')
+  const r = p.record(value, ['sourceRef', 'causeRef', 'instance'], new SfForwardedCopy2("/source_762c309fec7ab3c1d03e7cfd",'situation history'))
   const instance = parseTtrpgOpenSituationRuntimeStateV1(r.instance, 'terminal situation')
   const sourceRef = parseTtrpgOpenSourceRefV1(r.sourceRef)
   if (!['resolved', 'expired'].includes(instance.status) || instance.resolvedAtSequence !== sourceRef.sequence || instance.queuePosition !== null) p.fail(new SfForwardedCopy("/source_5181e80c55008c365d4930c0",'局势终态必须由真实处置事件保存'))
@@ -93,8 +94,8 @@ export function settleTtrpgOpenSituationWorkV1(input: { state: ProductRuntimeSta
 }
 
 export function parseTtrpgOpenSituationFrozenContentV1(value: unknown): TtrpgRuntimeContentV2 {
-  const raw = p.object(value, 'situation frozen content'), world = p.object(p.object(raw.campaign, 'situation frozen campaign').sourceWorld, 'situation world')
-  const content = parseTtrpgFrozenRuntimeContentV1(value, p.hash(world.contentHash, 'situation world hash'))
+  const raw = p.object(value, new SfForwardedCopy2("/source_941313e62e381fbb9d75f682",'situation frozen content')), world = p.object(p.object(raw.campaign, new SfForwardedCopy2("/source_b64a7dfe2e5866e4bb87327c",'situation frozen campaign')).sourceWorld, new SfForwardedCopy2("/source_44459703e25eae307a90f1c9",'situation world'))
+  const content = parseTtrpgFrozenRuntimeContentV1(value, p.hash(world.contentHash, new SfForwardedCopy2("/source_dd752c8f0f529c0378d4316d",'situation world hash')))
   if (!isTtrpgRuntimeContentV2(content)) return p.fail(new SfForwardedCopy("/source_11e343f7ee328b4ea26e44ab",'局势只读冻结 open 版本'))
   return content
 }

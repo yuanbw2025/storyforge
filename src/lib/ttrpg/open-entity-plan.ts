@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ttrpgOpenEntityDisclosureV1, ttrpgOpenEntityIdentityCatalogV1, ttrpgOpenEntityReferenceVisibleV1 } from './open-entity-catalog'
 export { ttrpgOpenEntityDisclosureV1, ttrpgOpenEntityIdentityCatalogV1 } from './open-entity-catalog'
@@ -95,7 +96,7 @@ async function createEntityPlan(input: TtrpgOpenEntityPlanInputV1, modelOrigin?:
   const body = { schema: 'storyforge.ttrpg-open-entity-plan' as const, version: modelOrigin ? 2 : 1, operationKey, rootCommandId: input.commandId,
     proposedRef: { sessionKey: runtime.sessionKey, sequence: input.sequence }, oracleSourceRef: oracle.sourceRef,
     authorizationEpochKey: epoch.epochKey, authorizationHash: await hash(auth), viewerKey: input.viewerKey, seatKey: seat.seatKey,
-    runtimeSourceHash: p.hash(input.runtimeSourceHash, 'entity runtime source'), rulePackContentHash: input.content.rulePack.contentHash,
+    runtimeSourceHash: p.hash(input.runtimeSourceHash, new SfForwardedCopy2("/source_3a95ee8583a22040c0eb6199",'entity runtime source')), rulePackContentHash: input.content.rulePack.contentHash,
     mechanicalStateHash: await ttrpgOpenMechanicalStateHashV1(input.state), frozenContentJson: stable(input.content), items, requiredApprovals,
     ...(modelOrigin ? { modelOrigin } : {}) }
   return { ...body, planHash: await hash(body) }

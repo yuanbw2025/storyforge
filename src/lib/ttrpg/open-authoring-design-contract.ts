@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 /** S2 design proposals are drafts, never a production start or a runtime plan.
  * Models may fill only the sections requested by the author. Protected policy,
@@ -65,11 +66,11 @@ export function ttrpgOpenDesignNeedsInitialFactsV1(base: TtrpgOpenAuthoringV1): 
 }
 
 export function parseTtrpgOpenAuthoringDesignRequestV1(input: unknown): TtrpgOpenAuthoringDesignRequestV1 {
-  const row = p.record(p.json(input), ['schema', 'version', 'instruction', 'sections'], 'authoring design request')
+  const row = p.record(p.json(input), ['schema', 'version', 'instruction', 'sections'], new SfForwardedCopy2("/source_d1c93f136be958ba8ba62b56",'authoring design request'))
   const selected = p.unique(p.list(row.sections, 'design sections', (v, l) =>
-    p.oneOf(v, TTRPG_OPEN_AUTHORING_DESIGN_SECTIONS_V1, l), 6, 1), 'design sections')
-  return { schema: p.literal(row.schema, 'storyforge.ttrpg-open-authoring-design-request', 'design request schema'),
-    version: p.literal(row.version, 1, 'design request version'), instruction: p.text(row.instruction, 'author instruction', 5000),
+    p.oneOf(v, TTRPG_OPEN_AUTHORING_DESIGN_SECTIONS_V1, l), 6, 1), new SfForwardedCopy2("/source_125e6271a4fc7787215ecffa",'design sections'))
+  return { schema: p.literal(row.schema, 'storyforge.ttrpg-open-authoring-design-request', new SfForwardedCopy2("/source_917637dec8e44c53a205821a",'design request schema')),
+    version: p.literal(row.version, 1, new SfForwardedCopy2("/source_29ad5977ea7fc55f24846cb6",'design request version')), instruction: p.text(row.instruction, new SfForwardedCopy2("/source_2e0338b034c06b34c272e8d2",'author instruction'), 5000),
     sections: TTRPG_OPEN_AUTHORING_DESIGN_SECTIONS_V1.filter(key => selected.includes(key)) }
 }
 
@@ -77,11 +78,11 @@ function draftFromPatch(value: unknown, context: TtrpgOpenAuthoringDesignContext
   const request = parseTtrpgOpenAuthoringDesignRequestV1(context.request)
   const base = parseTtrpgOpenAuthoringV1(context.base)
   if (!base.companionPolicy || !base.stageClosurePolicy || !base.runtimePolicy) p.fail(new SfForwardedCopy("/source_d28cb543e497bdfc5d8ee0e6",'请先填写本桌边界草稿；模型不能代为授予运行或预算权限'))
-  const row = p.record(value, request.sections, 'requested design patch')
+  const row = p.record(value, request.sections, new SfForwardedCopy2("/source_9f369b887b8c30f15803207c",'requested design patch'))
   const read = new Set(context.readWorldResourceKeys)
   const facts = request.sections.includes('factProposals')
     ? p.list(row.factProposals, 'new fact proposals', frozenFact, 20_000) : []
-  p.unique(facts.map(fact => fact.factKey), 'new fact keys')
+  p.unique(facts.map(fact => fact.factKey), new SfForwardedCopy2("/source_9a552a603d709fa83c4bf2ce",'new fact keys'))
   const retained = new Set(base.factPolicy.map(item => item.fact.factKey))
   for (const fact of facts) {
     if (retained.has(fact.factKey)) p.fail(new SfForwardedCopy("/source_319271810a572156491961d1",'模型不能替换或重命名现有事实的确认状态'))
@@ -122,16 +123,16 @@ function designSignature(value: unknown): string {
 }
 
 export function parseTtrpgOpenAuthoringDesignProposalsV1(input: unknown, context: TtrpgOpenAuthoringDesignContextV1): TtrpgOpenAuthoringDesignProposalsV1 {
-  const row = p.record(p.json(input), ['schema', 'version', 'proposals'], 'authoring design proposals')
+  const row = p.record(p.json(input), ['schema', 'version', 'proposals'], new SfForwardedCopy2("/source_170dd3837613e85838e43f96",'authoring design proposals'))
   const proposals = p.list(row.proposals, 'design proposals', (v, label) => {
     const item = p.record(v, ['proposalKey', 'title', 'pitch', 'patch'], label)
     return { proposalKey: p.key(item.proposalKey, label), title: p.text(item.title, label, 200), pitch: p.text(item.pitch, label, 1200),
       patch: draftFromPatch(item.patch, context).patch }
   }, 3, 3)
-  p.unique(proposals.map(item => item.proposalKey), 'proposal keys')
+  p.unique(proposals.map(item => item.proposalKey), new SfForwardedCopy2("/source_ce0372e9c710386282c03f1d",'proposal keys'))
   if (new Set(proposals.map(item => designSignature(item.patch))).size !== 3) p.fail(new SfForwardedCopy("/source_08143597a3ae229ee06532b8",'三个设计不能只是相同内容或更换标题'))
-  const result: TtrpgOpenAuthoringDesignProposalsV1 = { schema: p.literal(row.schema, 'storyforge.ttrpg-open-authoring-design-proposals', 'proposals schema'),
-    version: p.literal(row.version, 1, 'proposals version'), proposals }
+  const result: TtrpgOpenAuthoringDesignProposalsV1 = { schema: p.literal(row.schema, 'storyforge.ttrpg-open-authoring-design-proposals', new SfForwardedCopy2("/source_e73e82ecbc0a69820809aebf",'proposals schema')),
+    version: p.literal(row.version, 1, new SfForwardedCopy2("/source_c42b490f35036d1d1be5ba7f",'proposals version')), proposals }
   return result
 }
 
@@ -140,7 +141,7 @@ export function parseTtrpgOpenAuthoringDesignProposalsV1(input: unknown, context
 export function composeTtrpgOpenAuthoringDesignV1(input: unknown, selection: unknown, context: TtrpgOpenAuthoringDesignContextV1): TtrpgOpenAuthoringV1 {
   const candidates = parseTtrpgOpenAuthoringDesignProposalsV1(input, context)
   const request = parseTtrpgOpenAuthoringDesignRequestV1(context.request)
-  const picks = p.record(selection, request.sections, 'design section selection')
+  const picks = p.record(selection, request.sections, new SfForwardedCopy2("/source_b4d1805d99296354909596d9",'design section selection'))
   const patch: Record<string, unknown> = {}
   for (const section of request.sections) {
     const key = p.key(picks[section], section), donor = candidates.proposals.find(item => item.proposalKey === key)

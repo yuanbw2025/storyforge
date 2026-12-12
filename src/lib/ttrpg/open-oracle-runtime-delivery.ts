@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Exact complete Oracle identity delivery; no model or storage authority is inferred here. */
 import { parseTtrpgOpenOracleRuntimeReferencePolicyV1, parseTtrpgOpenNormalizationRuntimeReferencePolicyV1,
@@ -44,44 +45,44 @@ export function projectTtrpgOpenNormalizationRuntimeReviewInputV1(policy: TtrpgO
     adoptedFactKeys: review.adoptedFactKeys, worldWriteBackForbidden: true, outputIsCandidate: true }
 }
 function parseIdentityScope(value: unknown): OracleIdentityScope {
-  const r = p.record(value, ['schema', 'version', 'oracleSourceRef', 'audience', 'recipientActorKeys', 'runtimeSourceHash', 'rulePackContentHash', 'snapshotHash', 'references'], 'Oracle identity scope')
+  const r = p.record(value, ['schema', 'version', 'oracleSourceRef', 'audience', 'recipientActorKeys', 'runtimeSourceHash', 'rulePackContentHash', 'snapshotHash', 'references'], new SfForwardedCopy2("/source_f3da90473bd617ffa1d7acc6",'Oracle identity scope'))
   const references = p.list(r.references, 'Oracle delivered references', value => {
-    const row = p.record(value, ['entityRef', 'kind', 'audience', 'knownByActorKeys', 'sourceRef'], 'Oracle delivered reference')
-    return { entityRef: p.key(row.entityRef, 'Oracle instance'), kind: p.oneOf(row.kind, ['actor', 'location', 'item'], 'Oracle instance kind'),
-      audience: p.oneOf(row.audience, p.AUDIENCES, 'Oracle instance audience'), knownByActorKeys: p.keys(row.knownByActorKeys, 'Oracle instance recipients', 1000), sourceRef: parseTtrpgOpenSourceRefV1(row.sourceRef) }
+    const row = p.record(value, ['entityRef', 'kind', 'audience', 'knownByActorKeys', 'sourceRef'], new SfForwardedCopy2("/source_9f5725e67e5c954f70701f4a",'Oracle delivered reference'))
+    return { entityRef: p.key(row.entityRef, 'Oracle instance'), kind: p.oneOf(row.kind, ['actor', 'location', 'item'], new SfForwardedCopy2("/source_0f5e66358dbc6ddbebd9c88f",'Oracle instance kind')),
+      audience: p.oneOf(row.audience, p.AUDIENCES, new SfForwardedCopy2("/source_54645d21f4098ed078b0ca9a",'Oracle instance audience')), knownByActorKeys: p.keys(row.knownByActorKeys, 'Oracle instance recipients', 1000), sourceRef: parseTtrpgOpenSourceRefV1(row.sourceRef) }
   }, 10000, 1)
-  p.unique(references.map(row => row.entityRef), 'Oracle delivered identities')
-  return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-oracle-instance-identity-scope', 'Oracle identity scope schema'), version: p.literal(r.version, 1, 'Oracle identity scope version'),
-    oracleSourceRef: parseTtrpgOpenSourceRefV1(r.oracleSourceRef), audience: p.oneOf(r.audience, ['public', 'party', 'gm-only'], 'Oracle input scope audience'),
-    recipientActorKeys: p.keys(r.recipientActorKeys, 'Oracle scope recipients', 1000), runtimeSourceHash: p.hash(r.runtimeSourceHash, 'Oracle scope source'),
-    rulePackContentHash: p.hash(r.rulePackContentHash, 'Oracle scope rules'), snapshotHash: p.hash(r.snapshotHash, 'Oracle internal identity snapshot'), references }
+  p.unique(references.map(row => row.entityRef), new SfForwardedCopy2("/source_57b9e41fe40669c8a6770dda",'Oracle delivered identities'))
+  return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-oracle-instance-identity-scope', new SfForwardedCopy2("/source_7a49419e7f30d3edfc9451b9",'Oracle identity scope schema')), version: p.literal(r.version, 1, new SfForwardedCopy2("/source_8a352f78cf6e45fb45b43945",'Oracle identity scope version')),
+    oracleSourceRef: parseTtrpgOpenSourceRefV1(r.oracleSourceRef), audience: p.oneOf(r.audience, ['public', 'party', 'gm-only'], new SfForwardedCopy2("/source_43960ff6986512aebd37193f",'Oracle input scope audience')),
+    recipientActorKeys: p.keys(r.recipientActorKeys, 'Oracle scope recipients', 1000), runtimeSourceHash: p.hash(r.runtimeSourceHash, new SfForwardedCopy2("/source_e9b013b413e99e044da48f0d",'Oracle scope source')),
+    rulePackContentHash: p.hash(r.rulePackContentHash, new SfForwardedCopy2("/source_0056d9a789946402a0f5b4e2",'Oracle scope rules')), snapshotHash: p.hash(r.snapshotHash, new SfForwardedCopy2("/source_d9ae96f983084658a352178b",'Oracle internal identity snapshot')), references }
 }
 export function ttrpgOpenOracleRuntimeDeliveryPolicyV1(contractValue: unknown, packetValue: unknown) {
-  const contract = p.object(contractValue, 'Oracle delivery contract'), packet = p.object(packetValue, 'Oracle delivery input')
+  const contract = p.object(contractValue, new SfForwardedCopy2("/source_b47cf17f20decb3a2f149e07",'Oracle delivery contract')), packet = p.object(packetValue, new SfForwardedCopy2("/source_78ed3ef1e09fbd7630aeede5",'Oracle delivery input'))
   if (contract.version !== 2 && packet.version !== 2) {
     if ('runtimeEntityReferencePolicy' in contract || 'runtimeEntityReferencePolicy' in packet || 'runtimeIdentityScope' in contract || 'runtimeIdentityScope' in packet) p.fail(new SfForwardedCopy("/source_040eb783867dc37fe9f3f3f2",'旧 Oracle 正文不能夹带新实例策略'))
     return undefined
   }
   p.exact(contract, ['schema', 'version', 'runtimeIdentityScope', 'instanceIdentitiesDoNotGrantMechanics', 'actorKey', 'selectedActorKeys',
-    'rulePackContentHash', 'worldReleaseHash', 'factPolicy', 'rawOutcomeIsFinal', 'outputIsCandidate', 'mechanicalOwnersAndPlayerDecisionsForbidden', 'noWorldWriteBack'], 'Oracle versioned contract')
+    'rulePackContentHash', 'worldReleaseHash', 'factPolicy', 'rawOutcomeIsFinal', 'outputIsCandidate', 'mechanicalOwnersAndPlayerDecisionsForbidden', 'noWorldWriteBack'], new SfForwardedCopy2("/source_126d22b35f895bda1c0f473d",'Oracle versioned contract'))
   p.exact(packet, ['schema', 'version', 'runtimeIdentityScope', 'sourceRef', 'audience', 'outcome', 'interpretationPolicy',
-    'permittedFrozenFacts', 'permittedSessionFacts', 'permittedEntityRefs'], 'Oracle versioned full input')
+    'permittedFrozenFacts', 'permittedSessionFacts', 'permittedEntityRefs'], new SfForwardedCopy2("/source_246cfeef0afe83f04e016a48",'Oracle versioned full input'))
   const policy = parseIdentityScope(packet.runtimeIdentityScope)
   if (contract.version !== 2 || packet.version !== 2 || contract.schema !== 'storyforge.ttrpg-open-gm-oracle-contract'
     || packet.schema !== 'storyforge.ttrpg-open-gm-oracle-input' || stable(contract.runtimeIdentityScope) !== stable(policy)
     || stable(policy.oracleSourceRef) !== stable(packet.sourceRef) || policy.audience !== packet.audience
     || stable(contract.selectedActorKeys) !== stable(policy.recipientActorKeys)) p.fail(new SfForwardedCopy("/source_20f298b9ec5bec1e9ae7fdeb",'新版 Oracle 正文缺少同一原咨询、准确接收者和完整读取合同'))
-  const entities = p.list(packet.permittedEntityRefs, 'Oracle actual delivered identities', value => p.object(value, 'Oracle delivered identity'), 10000)
+  const entities = p.list(packet.permittedEntityRefs, 'Oracle actual delivered identities', value => p.object(value, new SfForwardedCopy2("/source_01f1c93b09f0b90930a9eca8",'Oracle delivered identity')), 10000)
   const dynamic = entities.filter(row => Object.prototype.hasOwnProperty.call(row, 'runtimeOrigin'))
   for (const row of entities.filter(row => !Object.prototype.hasOwnProperty.call(row, 'runtimeOrigin'))) {
-    p.exact(row, ['entityRef', 'kind', 'audience', 'knownByActorKeys', 'playerControlled'], 'Oracle frozen identity')
+    p.exact(row, ['entityRef', 'kind', 'audience', 'knownByActorKeys', 'playerControlled'], new SfForwardedCopy2("/source_695cad45097aefac37350077",'Oracle frozen identity'))
   }
   if (dynamic.length !== policy.references.length) p.fail(new SfForwardedCopy("/source_dc953f0ae62503e0df30c5fa",'Oracle 实例目录与实际完整正文不一致'))
   for (const origin of policy.references) {
     const matches = dynamic.filter(row => row.entityRef === origin.entityRef)
     if (matches.length !== 1) p.fail(new SfForwardedCopy("/source_c07448df07e259f3afe41245",'Oracle 缺少本次原实例的完整身份正文'))
-    const row = p.record(matches[0], ['entityRef', 'kind', 'audience', 'knownByActorKeys', 'playerControlled', 'name', 'runtimeOrigin'], 'Oracle instance identity body')
-    p.text(row.name, 'Oracle instance name', 20000)
+    const row = p.record(matches[0], ['entityRef', 'kind', 'audience', 'knownByActorKeys', 'playerControlled', 'name', 'runtimeOrigin'], new SfForwardedCopy2("/source_bcde56fc822bdb740989aebd",'Oracle instance identity body'))
+    p.text(row.name, new SfForwardedCopy2("/source_5187744e8feb88fd98d5faa6",'Oracle instance name'), 20000)
     if (stable(row.runtimeOrigin) !== stable(origin) || row.kind !== origin.kind || row.audience !== origin.audience
       || stable(row.knownByActorKeys) !== stable(origin.knownByActorKeys) || row.playerControlled !== false) p.fail(new SfForwardedCopy("/source_649952031411be03afff7a10",'Oracle 实例正文更换了原创建或准确接收者'))
   }
@@ -94,7 +95,7 @@ export function reviewTtrpgOpenOracleRuntimeDeliveryV1(policy: TtrpgOpenOracleRu
 function reviewIdentityDelivery(expected: OracleIdentityScope, snapshots: ReadonlyArray<{ sourceKey?: string; content: unknown }>) {
   const rows = snapshots.filter(row => row.sourceKey === 'ttrpgOpenGmOracleInput').map(row => {
     if (typeof row.content !== 'string') p.fail(new SfForwardedCopy("/source_168a49e761c655ea0f3d9959",'Oracle 来源需要实际完整 JSON 正文'))
-    return p.object(p.json(row.content), 'Oracle full source')
+    return p.object(p.json(row.content), new SfForwardedCopy2("/source_16b94a17c226a6eda6a2f73c",'Oracle full source'))
   })
   const contracts = rows.filter(row => row.schema === 'storyforge.ttrpg-open-gm-oracle-contract'), packets = rows.filter(row => row.schema === 'storyforge.ttrpg-open-gm-oracle-input')
   if (contracts.length !== 1 || packets.length !== 1 || stable(ttrpgOpenOracleRuntimeDeliveryPolicyV1(contracts[0], packets[0])) !== stable(expected)) p.fail(new SfForwardedCopy("/source_ad979477f623fa389544cd12",'原 Oracle 实例策略没有通过登记来源实际完整交付'))

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Local human source review only. No model transport, durable job, Blob import,
  * E16 authorization or playback can be obtained from this object. */
@@ -24,7 +25,7 @@ export async function prepareTtrpgOpenVoiceScriptV1(request: TtrpgOpenAudioReadI
   narrationSourceRef: TtrpgOpenSourceRefV1; audience: TtrpgAudioAudienceV1; privateActorKey: string | null
   decision: 'review-original-narration-for-voice'
 }): Promise<TtrpgOpenVoiceScriptReviewV1> {
-  p.literal(request.decision, 'review-original-narration-for-voice', 'voice source review')
+  p.literal(request.decision, 'review-original-narration-for-voice', new SfForwardedCopy2("/source_50016b7815603bdc96568bf5",'voice source review'))
   const input = snapshot(request), selection = { narrationSourceRef: structuredClone(request.narrationSourceRef), audience: request.audience, privateActorKey: request.privateActorKey }
   const loaded = await loadTtrpgOpenAudioReadStateV1(input)
   const script = createTtrpgOpenVoiceScriptV1({ ...selection, runtime: loaded.runtime, runtimeSourceHash: loaded.session.runtimeSourceHash, viewerKey: input.viewerKey })

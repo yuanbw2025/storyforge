@@ -13161,7 +13161,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-12 当前：六语言总表 78,046 行、468,276 格，缺译 0；本批全部保持。App/播放器 54,882/30,277 key、510,954 个运行格，原生 1,044 格。本批将 164 个源文件的 1,330 处固定错误说明接入同表 1,316 个地址；7,896 个六列资源格核对通过，校验规则及用户值保持。最新准确来源增量共 80,868 处，直接读取 48,321，全部受证实绑定共 59,980；仍有 19,623 个来源角色、15,192 个来源行、44 项媒资、873 个语言规则及整体验收未完成。来源角色不是欠译或完成率；外语仍 ready:false。",
+    "translationStatus": "2026-12-12 当前：六语言总表 78,046 行、468,276 格，缺译 0，本批全部保持。App/播放器 54,882/30,277 key、510,954 个运行格，原生 1,044 格。本批 159 个源文件的 1,667 处固定内部说明和字段标签接入同表 1,561 个地址；9,366 个六列资源格一致，外语固定资源无汉字，30 个辅助参数与 13 条参数路径保留文案身份，业务和作者内容不变。准确来源仍共 80,868 处，直接读取 49,988，受证实绑定 61,647；仍余 17,956 个来源角色、13,657 个来源行、44 项媒资、873 个语言规则及整体验收。来源角色不是欠译或完成率；外语仍 ready:false。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -15382,6 +15382,16 @@
       "sourceRoles": 1330,
       "uniqueKeys": 1316,
       "sixColumnCells": 7896,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "latestNestedParserDiagnostics": {
+      "date": "2026-12-12",
+      "proof": "tests/fixtures/i18n/nested-parser-diagnostics-20261212.json",
+      "sourceFiles": 159,
+      "sourceRoles": 1667,
+      "uniqueKeys": 1561,
+      "sixColumnCells": 9366,
       "sourceCoverageComplete": false,
       "wholeProjectAccepted": false
     }

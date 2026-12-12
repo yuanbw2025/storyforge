@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { ProductRuntimeEvent, ProductRuntimeState } from '../types'
 import type { ProductRuntimeJsonObjectV1 } from '../product/runtime-values'
@@ -9,7 +10,7 @@ import * as p from './open-contract-parse'
 
 export function applyTtrpgOpenIdentityKnowledgeEventV1(state: ProductRuntimeState, event: ProductRuntimeEvent, payload: ProductRuntimeJsonObjectV1): boolean {
   if (!['ttrpg.open.knowledge.identity-confirmed', 'ttrpg.open.knowledge.identity-shared'].includes(event.type)) return false
-  p.exact(payload, ['knowledge', 'shareReceipt', 'intent'], 'identity knowledge event')
+  p.exact(payload, ['knowledge', 'shareReceipt', 'intent'], new SfForwardedCopy2("/source_110c44626433df652989454c",'identity knowledge event'))
   const runtime = parseTtrpgRuntimeStateV2(state.ttrpg), knowledge = parseTtrpgOpenKnowledgeEntryV1(payload.knowledge), grant = knowledge.identityGrant
   if (!runtime?.openRun || !runtime.authorization || !grant) p.fail(new SfForwardedCopy("/source_e1f9af6b84a5b7a60a451b23",'身份确认缺少真实运行和版本化来源'))
   const expectedPayload = ttrpgOpenIdentityKnowledgePayloadV1(knowledge)

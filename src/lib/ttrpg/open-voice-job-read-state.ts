@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Original local execution identity only; never prepares, launches or reserves.
  * Historical input is read from its exact artifact, independent of today profile. */
@@ -38,7 +39,7 @@ export async function loadTtrpgOpenVoiceJobReadStateForKernelV1(request: TtrpgOp
   const entry = await assertFormalAIEntrySnapshotIntegrityV1(binding.formalEntry, new Map([[skill.id, skill]]))
   if (entry.outputModality !== 'audio' || entry.executionBoundary !== 'product-runtime' || entry.adoptAllowed
     || entry.adoptionTargets.length) p.fail(new SfForwardedCopy("/source_05f59f2caeb35440e9c93f2c",'原执行缺少冻结的只读音频权限'))
-  const inputArtifactHash = p.hash(contract.runtimeBindingHash, 'original voice execution input')
+  const inputArtifactHash = p.hash(contract.runtimeBindingHash, new SfForwardedCopy2("/source_9b218c6f12f0a5fba2758a47",'original voice execution input'))
   const jobKey = `ttrpg.voice.${run.id}.${inputArtifactHash}`
   // A control-only locator grants no raw retrieval even if the input exists.
   // It may identify a partial, unsent child without recreating missing input.
@@ -50,7 +51,7 @@ export async function loadTtrpgOpenVoiceJobReadStateForKernelV1(request: TtrpgOp
     && e.payload.stepId === stepId && e.payload.attempt === 1 && e.payload.contentHash === inputArtifactHash)
   if (!recorded) p.fail(new SfForwardedCopy("/source_ac8148dc539b0fd57da6cf7b",'原准确输入尚未持久保存；查询不会重新拼装或修复'))
   const sourceContent = await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: 'source-snapshot', contentHash: inputArtifactHash })
-  const body = p.record(p.json(sourceContent), ['schema','version','requestKey','decision','intent','source','reading','profile','profileHash'], 'original frozen voice input')
+  const body = p.record(p.json(sourceContent), ['schema','version','requestKey','decision','intent','source','reading','profile','profileHash'], new SfForwardedCopy2("/source_19e8b752c2fc336ac17ba1bf",'original frozen voice input'))
   const row = original.request, source = { text: row.script.text.slice(row.part.textOffset, row.part.textOffset + row.part.textLength), textHash: row.part.textHash,
     scriptHash: row.scriptHash, part: row.part, narrationSourceRef: row.script.narrationSourceRef, reservationSourceRef: row.sourceRef, scope: row.script.scope }
   if (body.schema !== 'storyforge.ttrpg-open-voice-execution-input' || body.version !== 1 || body.requestKey !== input.requestKey || body.decision !== decision
@@ -64,7 +65,7 @@ export async function loadTtrpgOpenVoiceJobReadStateForKernelV1(request: TtrpgOp
   if (!seat || !row.script.scope.recipients.some(r => r.seatKey === row.script.scope.issuerSeatKey
     && r.viewerKey === input.viewerKey && r.seatKey === seat.seatKey && r.viewerKey === seat.viewerKey
     && r.actorKey === seat.actorKey && r.role === seat.role && r.controller === seat.controller)) p.fail(new SfForwardedCopy("/source_cf62597b1027901acf16da9c",'原准确接收身份已交接，不能取回私有音频'))
-  const identity: TtrpgOpenVoiceJobIdentityV1 = { jobKey, inputArtifactHash, profileHash: p.hash(body.profileHash, 'original voice product profile') }
+  const identity: TtrpgOpenVoiceJobIdentityV1 = { jobKey, inputArtifactHash, profileHash: p.hash(body.profileHash, new SfForwardedCopy2("/source_cb05802a43a7fae804eee8f0",'original voice product profile')) }
   await original.owner.assertCurrent()
   return { input, original, snapshot, jobKey, inputArtifactHash, identity, sourceContent }
 }

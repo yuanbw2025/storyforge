@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Human desk only. Model recall uses distinct registered consumers. */
 import type { WorkspaceScope } from '../types'
@@ -31,7 +32,7 @@ export async function recordTtrpgOpenDeskMemoryV1(input: {
   scope: WorkspaceScope; sessionId: number; viewerKey: string; submissionKey: string
   baseSequence: number; baseStateHash: string; draft: Omit<TtrpgOpenMemoryDraftV1, 'revisionKey'>
 }) {
-  p.record(input, ['scope', 'sessionId', 'viewerKey', 'submissionKey', 'baseSequence', 'baseStateHash', 'draft'], 'human memory desk submission')
+  p.record(input, ['scope', 'sessionId', 'viewerKey', 'submissionKey', 'baseSequence', 'baseStateHash', 'draft'], new SfForwardedCopy("/source_403c6189cb036bd27bc24e15",'human memory desk submission'))
   await assertInstanceBinding(input.sessionId, input.scope)
   if (!/^[a-zA-Z0-9._-]{1,96}$/.test(input.submissionKey)) throw new SfProjectCopyError("/source_1e3927d66783d782601e1109", '[ttrpg-memory] 记录提交标识无效')
   return recordTtrpgOpenNarrativeMemoryV1({ sessionId: input.sessionId, viewerKey: input.viewerKey,

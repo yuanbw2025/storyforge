@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Original raw → checked review candidate. No fetch, inference, Blob import,
  * audition receipt, quota or E16/adoption write is granted here. */
@@ -21,7 +22,7 @@ async function build(b: Basis,includeAuditionBytes = false) {
   let verified: Verified | null = null
   try {
     verified = await verifyTtrpgOpenVoiceRawResultForKernelV1(b.raw.content,{ ...b.identity,
-      profile: p.object(p.json(b.sourceContent),'original input').profile, sourceTextHash: b.original.request.part.textHash,
+      profile: p.object(p.json(b.sourceContent),new SfForwardedCopy2("/source_f8fd1168a69398d64b6108ec",'original input')).profile, sourceTextHash: b.original.request.part.textHash,
       originalPart: b.original.request.part, normalizedText: reading.normalizedText, normalizedTextSha256: reading.normalizedTextSha256, previewHash: reading.previewHash })
   } catch (error) { if (!(error instanceof TtrpgOpenVoiceResultErrorV1)) throw error }
   const issues: CreativeArtifactIssueV1[] = !verified ? [{ version: 1, code: 'ttrpg-local-voice-output-invalid', severity: 'error', disposition: 'blocking',
@@ -31,7 +32,7 @@ async function build(b: Basis,includeAuditionBytes = false) {
   const artifact = parseCreativeAudioArtifactV1({ schema: 'storyforge.creative-audio-artifact', version: 1, policyVersion: 'creative-audio-reliability-v1', modality: 'audio',
     status: !verified ? 'blocked' : issues.length ? 'usable-with-warnings' : 'ready',
     evidence: { inputArtifactHash: b.inputArtifactHash, contextManifestHash: b.manifestHash, rawResponseArtifactHash: b.raw.hash }, audio: verified?.audio ?? null, issues,
-    requestEvidence: { kind: 'original-audio-request', provider: 'local-offline', model: p.text(p.object(p.object(p.json(b.sourceContent),'original input').profile,'original profile').profileId,'original voice model',240),
+    requestEvidence: { kind: 'original-audio-request', provider: 'local-offline', model: p.text(p.object(p.object(p.json(b.sourceContent),new SfForwardedCopy2("/source_f8fd1168a69398d64b6108ec",'original input')).profile,new SfForwardedCopy2("/source_9643886e4167bc0af2c5c696",'original profile')).profileId,new SfForwardedCopy2("/source_d0050349ad092468c515a71d",'original voice model'),240),
       outputHash: b.raw.hash, latencyMs: verified?.metrics.wallMs ?? null }, humanListening: 'unproven', adoptionAllowed: false, automaticRetryAllowed: false })
   const validation = verified ? { resultHash: verified.resultHash, timeline: verified.timeline, usage: verified.usage, metrics: verified.metrics,
     completionEvidence: verified.completionEvidence, cancellationRequestedAtFirstDelivery: verified.cancellationRequested } : null
@@ -59,7 +60,7 @@ async function receipts(b: Basis,candidate: TtrpgOpenVoiceCandidateV1) {
   for (const row of await db.agentRunCheckpoints.where('runId').equals(b.snapshot.run.id!).toArray()) {
     const value: unknown = row.resumePayloadJson === null ? null : p.json(row.resumePayloadJson)
     if (!value || typeof value !== 'object' || !('schema' in value) || value.schema !== 'storyforge.ttrpg-open-voice-candidate-review') continue
-    const body = p.record(value,['schema','version','candidateHash','inputArtifactHash','rawResponseArtifactHash'],'original candidate checkpoint')
+    const body = p.record(value,['schema','version','candidateHash','inputArtifactHash','rawResponseArtifactHash'],new SfForwardedCopy2("/source_f91e28b384864d7b65db2752",'original candidate checkpoint'))
     if (body.version !== 1 || body.candidateHash !== candidate.candidateHash || body.inputArtifactHash !== b.inputArtifactHash
       || body.rawResponseArtifactHash !== candidate.artifact.evidence.rawResponseArtifactHash
       || !await verifyAgentRunCheckpointV1(b.input.scope,row.id!,{productRuntimeSessionId: b.input.sessionId})) p.fail(new SfForwardedCopy("/source_372df2757512ea651f5823f9",'原音频候选检查点不一致'))
@@ -83,7 +84,7 @@ export async function readTtrpgOpenVoiceCandidateV1(request: TtrpgOpenVoiceJobLo
 /** Internal actual-byte handoff only; the public audition service owns its
  * local lifetime. Nothing here creates a listening/adoption receipt. */
 export async function readTtrpgOpenVoiceAuditionBasisForKernelV1(request: TtrpgOpenVoiceJobLocatorV1 & { candidateHash: string }) {
-  const input = structuredClone(request);p.hash(input.candidateHash,'exact voice audition candidate')
+  const input = structuredClone(request);p.hash(input.candidateHash,new SfForwardedCopy2("/source_a6ce157275677570d2be29c5",'exact voice audition candidate'))
   const b = await loadTtrpgOpenVoiceRawBasisForKernelV1(input), content = await retained(b), built = await build(b,true)
   const receipt = await receipts(b,built.candidate)
   if (b.original.owner.runtime.product.safety.status !== 'active' || content !== built.content || built.candidate.candidateHash !== input.candidateHash
@@ -116,7 +117,7 @@ export async function readTtrpgOpenVoiceCandidateRetentionForKernelV1(input: Ttr
   return b
 }
 export async function prepareTtrpgOpenVoiceCandidateV1(request: TtrpgOpenVoiceJobLocatorV1 & { decision: 'review-this-original-local-voice-result' }) {
-  const input = structuredClone(request); p.literal(input.decision,'review-this-original-local-voice-result','explicit original audio review')
+  const input = structuredClone(request); p.literal(input.decision,'review-this-original-local-voice-result',new SfForwardedCopy2("/source_8388d9cca643d9ba6490c497",'explicit original audio review'))
   // Decode/scan up to 100 MiB once per explicit action. Ledger CAS retries
   // recheck fresh owner and exact immutable evidence, not the physical PCM.
   const first = await loadTtrpgOpenVoiceRawBasisForKernelV1(input), built = await build(first)

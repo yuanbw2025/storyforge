@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Read-only original execution status. Backend availability is not permission. */
 import { loadTtrpgOpenVoiceJobReadStateForKernelV1, type TtrpgOpenVoiceJobLocatorV1 } from './open-voice-job-read-state'
@@ -7,7 +8,7 @@ import * as p from './open-contract-parse'
 export async function readTtrpgOpenLocalVoiceJobForKernelV1(request: TtrpgOpenVoiceJobLocatorV1 & { signal?: AbortSignal }, reader: TtrpgOpenVoiceJobReaderV1) {
   const input = { scope: structuredClone(request.scope), sessionId: request.sessionId, viewerKey: request.viewerKey, requestKey: request.requestKey }, signal = request.signal
   const kind = reader.kind, read = reader.read.bind(reader)
-  p.literal(kind, 'original-local-voice-job-reader-v1', 'original job reader')
+  p.literal(kind, 'original-local-voice-job-reader-v1', new SfForwardedCopy2("/source_33a7e40e092aad69ab7c29ac",'original job reader'))
   signal?.throwIfAborted()
   const b = await loadTtrpgOpenVoiceJobReadStateForKernelV1(input)
   if (!b.identity) p.fail(new SfForwardedCopy("/source_730936500f84903ec8a6d955",'原准确输入缺失，不能核查本机结果'))

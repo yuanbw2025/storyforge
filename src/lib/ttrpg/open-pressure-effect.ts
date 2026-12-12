@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { applyTtrpgEffectPlanToRuntimeV2 } from './effect-runtime'
 import { projectTtrpgRulePackMechanicalCoreV1 } from './rule-pack-v2'
@@ -25,30 +26,30 @@ export interface TtrpgOpenPressureEffectReviewV1 {
   status: 'awaiting-approval' | 'approved' | 'rejected' | 'stale' | 'unpayable'
 }
 export function parseTtrpgOpenPressureEffectRequestV1(value: unknown): TtrpgOpenPressureEffectRequestV1 {
-  const r = p.record(value, ['bindings', 'alternativeKey'], 'pressure effect request')
-  return { bindings: Object.fromEntries(Object.entries(p.object(r.bindings, 'pressure bindings')).map(([key, value]) => [p.key(key, 'pressure parameter'), p.nullable(value, p.key, 'pressure target')])),
+  const r = p.record(value, ['bindings', 'alternativeKey'], new SfForwardedCopy2("/source_64a9a1bc280b79b0d5cdb901",'pressure effect request'))
+  return { bindings: Object.fromEntries(Object.entries(p.object(r.bindings, new SfForwardedCopy2("/source_428061d5852d63d5dc120ca5",'pressure bindings'))).map(([key, value]) => [p.key(key, 'pressure parameter'), p.nullable(value, p.key, 'pressure target')])),
     alternativeKey: p.nullable(r.alternativeKey, p.key, 'pressure alternative') }
 }
 export function parseTtrpgOpenPressureEffectReviewV1(value: unknown): TtrpgOpenPressureEffectReviewV1 {
-  const r = p.record(value, ['reviewKey', 'revision', 'request', 'mechanicalStateJson', 'authorizationEpochKey', 'authorizationHash', 'riskHash', 'requiredApprovals', 'decisions', 'status'], 'pressure effect review')
+  const r = p.record(value, ['reviewKey', 'revision', 'request', 'mechanicalStateJson', 'authorizationEpochKey', 'authorizationHash', 'riskHash', 'requiredApprovals', 'decisions', 'status'], new SfForwardedCopy2("/source_40ac4ded27cd245a0f540318",'pressure effect review'))
   if (typeof r.mechanicalStateJson !== 'string' || r.mechanicalStateJson.length > 4000000) p.fail(new SfForwardedCopy("/source_d1885ba95f23f52ac05d8a65",'压力后果状态依据不是有界 JSON'))
-  p.object(p.json(r.mechanicalStateJson), 'pressure mechanical basis')
+  p.object(p.json(r.mechanicalStateJson), new SfForwardedCopy2("/source_bc121a978e878abffdab0701",'pressure mechanical basis'))
   const requiredApprovals = p.list(r.requiredApprovals, 'pressure approvals', value => {
-    const a = p.record(value, ['actorKey', 'allowedSeatKeys'], 'pressure approval requirement')
+    const a = p.record(value, ['actorKey', 'allowedSeatKeys'], new SfForwardedCopy2("/source_e87edfb875370084963cd6c7",'pressure approval requirement'))
     return { actorKey: p.key(a.actorKey, 'pressure approval actor'), allowedSeatKeys: p.keys(a.allowedSeatKeys, 'pressure human approvers', 1000, 1) }
   }, 1000, 1)
   const decisions = p.list(r.decisions, 'pressure decisions', value => {
-    const d = p.record(value, ['actorKey', 'seatKey', 'viewerKey', 'decision', 'sourceRef'], 'pressure decision')
+    const d = p.record(value, ['actorKey', 'seatKey', 'viewerKey', 'decision', 'sourceRef'], new SfForwardedCopy2("/source_f3d2a26555206fcfdd847b8d",'pressure decision'))
     return { actorKey: p.key(d.actorKey, 'pressure decision actor'), seatKey: p.key(d.seatKey, 'pressure approver seat'), viewerKey: p.key(d.viewerKey, 'pressure viewer'),
-      decision: p.oneOf(d.decision, ['approve', 'reject'], 'pressure decision'), sourceRef: parseTtrpgOpenSourceRefV1(d.sourceRef) }
+      decision: p.oneOf(d.decision, ['approve', 'reject'], new SfForwardedCopy2("/source_f3d2a26555206fcfdd847b8d",'pressure decision')), sourceRef: parseTtrpgOpenSourceRefV1(d.sourceRef) }
   }, 1000)
-  const status = p.oneOf(r.status, ['awaiting-approval', 'approved', 'rejected', 'stale', 'unpayable'], 'pressure review status')
+  const status = p.oneOf(r.status, ['awaiting-approval', 'approved', 'rejected', 'stale', 'unpayable'], new SfForwardedCopy2("/source_d6db9d48634d2c822c9d81a0",'pressure review status'))
   if (new Set(requiredApprovals.map(a => a.actorKey)).size !== requiredApprovals.length || new Set(decisions.map(d => d.actorKey)).size !== decisions.length
     || decisions.some(d => !requiredApprovals.some(a => a.actorKey === d.actorKey && a.allowedSeatKeys.includes(d.seatKey)))
     || ['approved', 'unpayable'].includes(status) && !requiredApprovals.every(a => decisions.some(d => d.actorKey === a.actorKey && d.decision === 'approve'))
     || status === 'rejected' && !decisions.some(d => d.decision === 'reject')) p.fail(new SfForwardedCopy("/source_df79baafc26c634d806d41bb",'压力后果批准范围或状态不一致'))
-  return { reviewKey: p.key(r.reviewKey, 'pressure review key'), revision: p.integer(r.revision, 'pressure review revision', 1, 1000), request: parseTtrpgOpenPressureEffectRequestV1(r.request),
-    mechanicalStateJson: r.mechanicalStateJson, authorizationEpochKey: p.key(r.authorizationEpochKey, 'pressure effect epoch'), authorizationHash: p.hash(r.authorizationHash, 'pressure approval hash'), riskHash: p.hash(r.riskHash, 'pressure risk hash'),
+  return { reviewKey: p.key(r.reviewKey, 'pressure review key'), revision: p.integer(r.revision, new SfForwardedCopy2("/source_56e9d1e376ed7a00269b3049",'pressure review revision'), 1, 1000), request: parseTtrpgOpenPressureEffectRequestV1(r.request),
+    mechanicalStateJson: r.mechanicalStateJson, authorizationEpochKey: p.key(r.authorizationEpochKey, 'pressure effect epoch'), authorizationHash: p.hash(r.authorizationHash, new SfForwardedCopy2("/source_1979a382582d05336d8ea93b",'pressure approval hash')), riskHash: p.hash(r.riskHash, new SfForwardedCopy2("/source_2c097b3000b35b76f6cecb9d",'pressure risk hash')),
     requiredApprovals, decisions, status }
 }
 export function ttrpgOpenPressureEffectDefinitionV1(input: { state: ProductRuntimeState; runtime: TtrpgRuntimeStateV2; cycle: TtrpgOpenConsequenceEffectBasisV1; work: TtrpgOpenConsequenceEffectWorkV1; request: TtrpgOpenPressureEffectRequestV1 }) {
@@ -120,7 +121,7 @@ export function settleTtrpgOpenPressureEffectPlanV1(input: { state: ProductRunti
     if (effect.family !== 'numeric' || effect.operation !== 'resource.spend') continue
     const transition = applied.transitions.find(t => t.effectKey === effect.effectKey)
     if (!transition) p.fail(new SfForwardedCopy("/source_0f240730c6fb76b945c3d530",'压力支付缺少实际资源收据'))
-    const before = p.number(p.json(transition.beforeJson), 'pressure payment before', -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER), after = p.number(p.json(transition.afterJson), 'pressure payment after', -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER)
+    const before = p.number(p.json(transition.beforeJson), new SfForwardedCopy2("/source_0d5ff337823c983f9f500d6c",'pressure payment before'), -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER), after = p.number(p.json(transition.afterJson), new SfForwardedCopy2("/source_ab579f264bee61fcfe410927",'pressure payment after'), -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER)
     if (before - after !== Math.abs(effect.amount)) throw new TtrpgOpenPressurePaymentErrorV1()
   }
   return applied

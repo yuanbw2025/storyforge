@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** One explicitly issued, memory-only audition. No autoplay or acceptance. */
 import Dexie, { liveQuery, rangesOverlap, RangeSet, type ObservabilitySet } from 'dexie'
@@ -35,7 +36,7 @@ async function securityFingerprint(input: TtrpgOpenVoiceJobLocatorV1) {
 export async function prepareTtrpgOpenVoiceAuditionV1(request: TtrpgOpenVoiceJobLocatorV1 & {
   candidateHash: string; decision: 'prepare-audition-for-this-original-voice-candidate'
 }): Promise<TtrpgOpenVoiceAuditionV1> {
-  const input = structuredClone(request);p.literal(input.decision,'prepare-audition-for-this-original-voice-candidate','explicit original audition')
+  const input = structuredClone(request);p.literal(input.decision,'prepare-audition-for-this-original-voice-candidate',new SfForwardedCopy2("/source_29e0c77f71dc8978d5aec727",'explicit original audition'))
   const { basis: b,candidate,data,timeline,assertCurrent } = await readTtrpgOpenVoiceAuditionBasisForKernelV1(input)
   const sourceText = b.original.request.script.text, audio = candidate.artifact.audio!
   const generatedTimeline = await verifyTtrpgOpenGeneratedVoiceTimeline({ schema: 'storyforge.ttrpg-open-generated-voice-timeline', version: timeline.sampleRate === 24000 ? 2 : 1,

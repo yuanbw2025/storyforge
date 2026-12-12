@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Explicit original-review recovery only. Preserve every inference barrier;
  * never query a worker, send, generate, declare listening or adopt audio. */
@@ -14,8 +15,8 @@ export async function resumeTtrpgOpenVoiceCandidateReviewV1(request: TtrpgOpenVo
   candidateHash: string; decision: 'resume-this-original-voice-review-without-inference'
 }) {
   const input=structuredClone(request)
-  p.literal(input.decision,'resume-this-original-voice-review-without-inference','explicit original review recovery')
-  p.hash(input.candidateHash,'exact original review candidate')
+  p.literal(input.decision,'resume-this-original-voice-review-without-inference',new SfForwardedCopy2("/source_20e6b7a9a4a3d36324966b7e",'explicit original review recovery'))
+  p.hash(input.candidateHash,new SfForwardedCopy2("/source_a41a2f2191951dc21d851a07",'exact original review candidate'))
   // One physical candidate read precedes ledger-only CAS recovery. Imported,
   // failed, cancelled or corrupt originals cannot enter this path.
   const first=await readTtrpgOpenVoiceCandidateV1(input)

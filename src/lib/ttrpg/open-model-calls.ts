@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { parseTtrpgOpenNarrationBindingV1, type TtrpgOpenNarrationBindingV1 } from './open-kp-binding'
 import { parseTtrpgOpenEntityModelSelectionV1, type TtrpgOpenEntityModelSelectionV1 } from './open-entity-model-contract'
@@ -56,12 +57,12 @@ export function parseTtrpgOpenModelCallV1(value: unknown): TtrpgOpenModelCallV1 
     ...(Object.prototype.hasOwnProperty.call(value, 'narrationBinding') ? ['narrationBinding'] : []),
     ...(Object.prototype.hasOwnProperty.call(value, 'intentRejection') ? ['intentRejection'] : []),
     ...(Object.prototype.hasOwnProperty.call(value, 'intentClarifications') ? ['intentClarifications'] : []),
-    ...(Object.prototype.hasOwnProperty.call(value, 'intentRoutingVersion') ? ['intentRoutingVersion'] : [])], 'model call')
-  const intentRoutingVersion = Object.prototype.hasOwnProperty.call(r, 'intentRoutingVersion') ? p.literal(r.intentRoutingVersion, 2, 'intent routing version') : undefined
+    ...(Object.prototype.hasOwnProperty.call(value, 'intentRoutingVersion') ? ['intentRoutingVersion'] : [])], new SfForwardedCopy2("/source_5249ece4ffb15cfa3cf68958",'model call'))
+  const intentRoutingVersion = Object.prototype.hasOwnProperty.call(r, 'intentRoutingVersion') ? p.literal(r.intentRoutingVersion, 2, new SfForwardedCopy2("/source_405e7346a20a956de256d59e",'intent routing version')) : undefined
   if (intentRoutingVersion && !['prose.ttrpg-open-intent', 'prose.ttrpg-open-companion'].includes(String(r.skillId))) p.fail(new SfForwardedCopy("/source_d4113fc3830149b480ffbbb3",'行动识别版本仅属于原角色或队友意图请求'))
   const commonOracle = Object.prototype.hasOwnProperty.call(r, 'commonOracle') ? (() => {
-    const marker = p.record(r.commonOracle, ['worldTurn', 'oracleSourceRef', 'basisHash', ...(Object.prototype.hasOwnProperty.call(r.commonOracle, 'runtimeReferencePolicy') ? ['runtimeReferencePolicy'] : [])], 'common Oracle call source')
-    return { worldTurn: p.integer(marker.worldTurn, 'common Oracle turn', 0), oracleSourceRef: parseTtrpgOpenSourceRefV1(marker.oracleSourceRef), basisHash: p.hash(marker.basisHash, 'common Oracle original basis'),
+    const marker = p.record(r.commonOracle, ['worldTurn', 'oracleSourceRef', 'basisHash', ...(Object.prototype.hasOwnProperty.call(r.commonOracle, 'runtimeReferencePolicy') ? ['runtimeReferencePolicy'] : [])], new SfForwardedCopy2("/source_cdc54937e5fcf8de77955b50",'common Oracle call source'))
+    return { worldTurn: p.integer(marker.worldTurn, new SfForwardedCopy2("/source_7ee59693ae9844009e104431",'common Oracle turn'), 0), oracleSourceRef: parseTtrpgOpenSourceRefV1(marker.oracleSourceRef), basisHash: p.hash(marker.basisHash, new SfForwardedCopy2("/source_a41a694b51c1fddbe9ca686b",'common Oracle original basis')),
       ...(Object.prototype.hasOwnProperty.call(marker, 'runtimeReferencePolicy') ? { runtimeReferencePolicy: parseTtrpgOpenOracleRuntimeReferencePolicyV1(marker.runtimeReferencePolicy) } : {}) }
   })() : undefined
   if ((r.skillId === 'prose.ttrpg-open-common-oracle-interpret') !== Boolean(commonOracle)) p.fail(new SfForwardedCopy("/source_34b9dce9f459a1b7ebd69d3c",'共同事实调用必须绑定本次原共同来源，其他用途不能借用'))
@@ -71,17 +72,17 @@ export function parseTtrpgOpenModelCallV1(value: unknown): TtrpgOpenModelCallV1 
   if ((r.skillId === 'prose.ttrpg-open-kp') !== Boolean(narrationBinding)) p.fail(new SfForwardedCopy("/source_d310d09aff53d1cc50e1630d",'KP 必须绑定实际叙述步骤，其他目的不能占用'))
   const supportSlot = Object.prototype.hasOwnProperty.call(r,'supportSlot') ? (() => {
     const hasPolicy = Object.prototype.hasOwnProperty.call(r.supportSlot, 'runtimeReferencePolicy')
-    const slot = p.record(r.supportSlot,['worldTurn','purpose','sourceRef','sourceHash','oracleSourceRef', ...(hasPolicy ? ['runtimeReferencePolicy'] : [])],'semantic assistance slot')
-    return { worldTurn: p.integer(slot.worldTurn,'assistance worldTurn',0,Number.MAX_SAFE_INTEGER),
-      purpose: p.literal(slot.purpose,'fact-normalize','assistance purpose'),sourceRef: parseTtrpgOpenSourceRefV1(slot.sourceRef),
-      sourceHash: p.hash(slot.sourceHash,'assistance accepted review hash'),oracleSourceRef: parseTtrpgOpenSourceRefV1(slot.oracleSourceRef),
+    const slot = p.record(r.supportSlot,['worldTurn','purpose','sourceRef','sourceHash','oracleSourceRef', ...(hasPolicy ? ['runtimeReferencePolicy'] : [])],new SfForwardedCopy2("/source_23bd18f3caa068c43cc3d89a",'semantic assistance slot'))
+    return { worldTurn: p.integer(slot.worldTurn,new SfForwardedCopy2("/source_b755415a01d11f7f901e21d0",'assistance worldTurn'),0,Number.MAX_SAFE_INTEGER),
+      purpose: p.literal(slot.purpose,'fact-normalize',new SfForwardedCopy2("/source_81f52a3b4f8c0d2b655a52a2",'assistance purpose')),sourceRef: parseTtrpgOpenSourceRefV1(slot.sourceRef),
+      sourceHash: p.hash(slot.sourceHash,new SfForwardedCopy2("/source_7d156736ad5ba7a67018e6bc",'assistance accepted review hash')),oracleSourceRef: parseTtrpgOpenSourceRefV1(slot.oracleSourceRef),
       ...(hasPolicy ? { runtimeReferencePolicy: parseTtrpgOpenNormalizationRuntimeReferencePolicyV1(slot.runtimeReferencePolicy) } : {}) }
   })() : undefined
   if ((r.skillId === 'prose.ttrpg-open-fact-normalize') !== (supportSlot !== undefined)) p.fail(new SfForwardedCopy("/source_f7b91afacd67ade2d42d7821",'事实归一必须绑定唯一辅助槽和已确认来源，其他调用不能占用'))
   const oracleInterpretation = Object.prototype.hasOwnProperty.call(r, 'oracleInterpretation') ? (() => {
     const hasPolicy = Object.prototype.hasOwnProperty.call(r.oracleInterpretation, 'runtimeReferencePolicy')
-    const marker = p.record(r.oracleInterpretation, ['worldTurn', 'oracleSourceRef', ...(hasPolicy ? ['runtimeReferencePolicy'] : [])], 'Oracle interpretation slot')
-    return { worldTurn: p.integer(marker.worldTurn, 'Oracle interpretation worldTurn', 0, Number.MAX_SAFE_INTEGER),
+    const marker = p.record(r.oracleInterpretation, ['worldTurn', 'oracleSourceRef', ...(hasPolicy ? ['runtimeReferencePolicy'] : [])], new SfForwardedCopy2("/source_a940dfbd875e0b01f316c0ae",'Oracle interpretation slot'))
+    return { worldTurn: p.integer(marker.worldTurn, new SfForwardedCopy2("/source_1d9b0c13132269381fe87628",'Oracle interpretation worldTurn'), 0, Number.MAX_SAFE_INTEGER),
       oracleSourceRef: parseTtrpgOpenSourceRefV1(marker.oracleSourceRef),
       ...(hasPolicy ? { runtimeReferencePolicy: parseTtrpgOpenOracleRuntimeReferencePolicyV1(marker.runtimeReferencePolicy) } : {}) }
   })() : undefined
@@ -92,13 +93,13 @@ export function parseTtrpgOpenModelCallV1(value: unknown): TtrpgOpenModelCallV1 
     || hostingDelegationRef.sessionKey !== createdRef.sessionKey || hostingDelegationRef.sequence >= createdRef.sequence)) p.fail(new SfForwardedCopy("/source_a4cfbdd4366d7b596c3aa5d3",'有限主持请求必须引用更早的本窗口委托，不能扩展用途'))
   const dispatchRef = r.dispatchRef === null ? null : parseTtrpgOpenSourceRefV1(r.dispatchRef)
   const terminalRef = r.terminalRef === null ? null : parseTtrpgOpenSourceRefV1(r.terminalRef)
-  const status = p.oneOf(r.status, ['prepared','dispatched','succeeded','failed','unknown'], 'call status')
+  const status = p.oneOf(r.status, ['prepared','dispatched','succeeded','failed','unknown'], new SfForwardedCopy2("/source_b8e356201564668a848e3514",'call status'))
   const terminal = ['succeeded','failed','unknown'].includes(status)
   const responseArtifactHash = p.nullable(r.responseArtifactHash, p.hash, 'raw response artifact')
   const terminalReason = p.nullable(r.terminalReason, (v,l) => p.text(v,l,2000), 'terminal reason')
   const usage = r.usage === null ? null : (() => {
-    const u = p.record(r.usage, ['source','inputTokens','outputTokens','actualCostUsd'], 'call usage')
-    return { source: p.oneOf(u.source, ['provider','estimated','unknown'], 'usage source'),
+    const u = p.record(r.usage, ['source','inputTokens','outputTokens','actualCostUsd'], new SfForwardedCopy2("/source_31ad435255b23ec4f147f982",'call usage'))
+    return { source: p.oneOf(u.source, ['provider','estimated','unknown'], new SfForwardedCopy2("/source_f063a37f39a885ed0e67a432",'usage source')),
       inputTokens: p.nullable(u.inputTokens, (v,l) => p.integer(v,l,0,Number.MAX_SAFE_INTEGER), 'input usage'),
       outputTokens: p.nullable(u.outputTokens, (v,l) => p.integer(v,l,0,Number.MAX_SAFE_INTEGER), 'output usage'),
       actualCostUsd: p.nullable(u.actualCostUsd, (v,l) => p.number(v,l,0,1_000_000), 'actual cost') }
@@ -115,9 +116,9 @@ export function parseTtrpgOpenModelCallV1(value: unknown): TtrpgOpenModelCallV1 
     || (status === 'unknown' && (responseArtifactHash !== null || usage?.source !== 'unknown' || usage.inputTokens !== null || usage.outputTokens !== null || usage.actualCostUsd !== null))
     || (usage && usage.source !== 'unknown' && (usage.inputTokens === null || usage.outputTokens === null))) p.fail(new SfForwardedCopy("/source_d351114e8842263fdf19c507",'模型调用的派发/终态/原始响应/用量证据不一致'))
   const intentRejection = r.intentRejection === undefined ? undefined : (() => {
-    const row = p.record(r.intentRejection, ['sourceRef', 'candidateHash'], 'intent rejection'), sourceRef = parseTtrpgOpenSourceRefV1(row.sourceRef)
+    const row = p.record(r.intentRejection, ['sourceRef', 'candidateHash'], new SfForwardedCopy2("/source_ee91c6a8dd4192388b559648",'intent rejection')), sourceRef = parseTtrpgOpenSourceRefV1(row.sourceRef)
     if (!['prose.ttrpg-open-intent', 'prose.ttrpg-open-companion'].includes(String(r.skillId)) || status !== 'succeeded' || sourceRef.sessionKey !== createdRef.sessionKey || !terminalRef || sourceRef.sequence <= terminalRef.sequence) p.fail(new SfForwardedCopy("/source_534979d64c04712ebabb168b",'拒绝必须来自实际角色候选终态之后'))
-    return { sourceRef, candidateHash: p.hash(row.candidateHash, 'rejected intent candidate') }
+    return { sourceRef, candidateHash: p.hash(row.candidateHash, new SfForwardedCopy2("/source_6d2a9690d7b8af52919313fc",'rejected intent candidate')) }
   })()
   const intentClarifications = r.intentClarifications === undefined ? undefined
     : p.list(r.intentClarifications, 'intent clarifications', parseTtrpgOpenIntentClarification, 3, 1)
@@ -129,12 +130,12 @@ export function parseTtrpgOpenModelCallV1(value: unknown): TtrpgOpenModelCallV1 
     || index > 0 && (entry.threadKey !== intentClarifications[0].threadKey || entry.candidateHash !== intentClarifications[0].candidateHash
       || entry.viewerKey !== intentClarifications[0].viewerKey))) p.fail(new SfForwardedCopy("/source_15a95fe815f51a94916a9956",'人工澄清必须绑定原成功候选、角色和有序三次上限'))
   return { ...(intentRoutingVersion ? { intentRoutingVersion } : {}), ...(commonOracle ? { commonOracle } : {}), requestKey: p.key(r.requestKey, 'requestKey'), authorizationEpochKey: p.key(r.authorizationEpochKey, 'call epoch'),
-    actorKey: p.key(r.actorKey, 'call actor'), admissionStateHash: p.hash(r.admissionStateHash, 'call admission'),
-    visibilityHash: p.hash(r.visibilityHash, 'call visibility'), runtimeSourceHash: p.hash(r.runtimeSourceHash, 'call source'),
-    skillId: p.key(r.skillId, 'call Skill'), runContractHash: p.hash(r.runContractHash, 'run contract'), inputManifestHash: p.hash(r.inputManifestHash, 'input manifest'),
-    requestHash: p.hash(r.requestHash, 'request hash'), stepId: p.key(r.stepId, 'step'), attempt: p.integer(r.attempt, 'attempt',1,4),
-    createdRef, dispatchRef, terminalRef, status, reservedInputTokens: p.integer(r.reservedInputTokens, 'reserved input',0,Number.MAX_SAFE_INTEGER),
-    reservedOutputTokens: p.integer(r.reservedOutputTokens, 'reserved output',1,Number.MAX_SAFE_INTEGER), reservedCostUsd: p.number(r.reservedCostUsd, 'reserved cost',0,1000),
+    actorKey: p.key(r.actorKey, 'call actor'), admissionStateHash: p.hash(r.admissionStateHash, new SfForwardedCopy2("/source_7797366ea650d96d9c3785b4",'call admission')),
+    visibilityHash: p.hash(r.visibilityHash, new SfForwardedCopy2("/source_c4aefea75891f9a24ba2b7f4",'call visibility')), runtimeSourceHash: p.hash(r.runtimeSourceHash, new SfForwardedCopy2("/source_4081795cf626989100995776",'call source')),
+    skillId: p.key(r.skillId, 'call Skill'), runContractHash: p.hash(r.runContractHash, new SfForwardedCopy2("/source_7b95ff22a20370b6acd45934",'run contract')), inputManifestHash: p.hash(r.inputManifestHash, new SfForwardedCopy2("/source_bee8d7298c12800a2a825299",'input manifest')),
+    requestHash: p.hash(r.requestHash, new SfForwardedCopy2("/source_6a1eb52278af33cea0865caa",'request hash')), stepId: p.key(r.stepId, 'step'), attempt: p.integer(r.attempt, 'attempt',1,4),
+    createdRef, dispatchRef, terminalRef, status, reservedInputTokens: p.integer(r.reservedInputTokens, new SfForwardedCopy2("/source_08fb8dfc8e97c25d9e456438",'reserved input'),0,Number.MAX_SAFE_INTEGER),
+    reservedOutputTokens: p.integer(r.reservedOutputTokens, new SfForwardedCopy2("/source_8d8c7abe004dfea0b32bc2e6",'reserved output'),1,Number.MAX_SAFE_INTEGER), reservedCostUsd: p.number(r.reservedCostUsd, new SfForwardedCopy2("/source_d388b8c6d0120e36ca61685a",'reserved cost'),0,1000),
     providerRequestId: p.nullable(r.providerRequestId, (v,l) => p.text(v,l,500), 'provider request ID'), responseArtifactHash, usage, terminalReason,
     ...(entityProposal ? { entityProposal } : {}), ...(hostingDelegationRef ? { hostingDelegationRef } : {}),...(oracleInterpretation ? { oracleInterpretation } : {}),...(supportSlot ? { supportSlot } : {}), ...(narrationBinding ? { narrationBinding } : {}), ...(intentRejection ? { intentRejection } : {}), ...(intentClarifications ? { intentClarifications } : {}) }
 }
@@ -236,9 +237,9 @@ export function assertTtrpgOpenCallReservationV1(input: {
   epoch: TtrpgOpenEpochV1; calls: readonly TtrpgOpenModelCallV1[]; requestKey: string
   inputTokens: number; outputTokens: number; maximumCostUsd: number
 }): void {
-  p.integer(input.inputTokens,'input tokens',0,Number.MAX_SAFE_INTEGER)
-  p.integer(input.outputTokens,'output tokens',1,Number.MAX_SAFE_INTEGER)
-  const cost = p.number(input.maximumCostUsd,'maximum request cost',0,1000)
+  p.integer(input.inputTokens,new SfForwardedCopy2("/source_f0c1cb4cda1985a408b12908",'input tokens'),0,Number.MAX_SAFE_INTEGER)
+  p.integer(input.outputTokens,new SfForwardedCopy2("/source_b6798bcee84a53a994de8822",'output tokens'),1,Number.MAX_SAFE_INTEGER)
+  const cost = p.number(input.maximumCostUsd,new SfForwardedCopy2("/source_ceab7ce3bcf050b1102afbb2",'maximum request cost'),0,1000)
   const budget = ttrpgOpenCallBudgetV1(input.epoch,input.calls)
   if ((input.epoch.status !== 'active' || input.calls.some(call => call.requestKey === input.requestKey)
     || budget.blockedByUnknown || budget.blockedByDenial || budget.pending || budget.countedRequests >= input.epoch.budget.maximumCalls) || (budget.committedOrReservedCostUsd + cost > input.epoch.budget.maximumCostUsd)) p.fail(new SfForwardedCopy("/source_266bbc7939ba7664af623a19",'模型请求缺少新授权/确定回执或剩余硬预算'))

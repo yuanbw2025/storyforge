@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import type { RulePackV2, TtrpgCampaignContentV2, TtrpgPredicateV1, TtrpgOpenScalar, TtrpgOpenEffectPrimitiveV1, TtrpgOpenEffectPlanTemplateV1, TtrpgOpenEntityKind, TtrpgSituationTemplateV1, TtrpgOpenAudience } from './open-contract'
 import { parseTtrpgSessionFactV1, type TtrpgSessionFactV1 } from './session-facts'
@@ -54,7 +56,7 @@ export function validateTtrpgOpenSessionSituationReferencesV1(input: {
   onlySessionTemplateKey?: string;
 }): void {
   const facts = input.sessionFacts.map(parseTtrpgSessionFactV1)
-  p.unique(facts.map(f => f.factKey), 'session situation facts')
+  p.unique(facts.map(f => f.factKey), new SfForwardedCopy2("/source_c07ce2701f889a32c2176eb8",'session situation facts'))
   if (facts.some(f => input.campaign.frozenWorldPredicateIndex.entries.some(original => original.factKey === f.factKey))) p.fail(new SfForwardedCopy("/source_9e33be900ffb2f3b9f812f2d",'session situation: 不得遮蔽冻结事实身份'))
   // The original author content must remain valid without session instances. The additional map
   // only resolves session-owned definitions and never expands the frozen Campaign's bindings.
@@ -85,13 +87,13 @@ export function assertTtrpgOpenSituationUsesCurrentFactsV1(t: TtrpgSituationTemp
 }
 
 function validateReferences(c: TtrpgCampaignContentV2, rule: RulePackV2, sessionFacts: readonly TtrpgSessionFactV1[] = [], runtimeReferences: readonly TtrpgOpenRuntimeEntityReferenceV1[] = [], onlySessionTemplateKey?: string): void {
-  const index = <T>(rows: T[], get: (r: T) => string, label: string) => {
+  const index = <T>(rows: T[], get: (r: T) => string, label: string | SfProjectCopyFragment) => {
     p.unique(rows.map(get), label)
     return new Map(rows.map(row => [get(row), row]))
   }
   const actors = index(c.characterTemplates, a => a.characterKey, 'characters')
   const bindings = index(c.entityBindings, a => a.bindingKey, 'entityBindings')
-  p.unique(runtimeReferences.map(row => row.entityRef), 'session runtime reference identities')
+  p.unique(runtimeReferences.map(row => row.entityRef), new SfForwardedCopy2("/source_bc3f7f62f62c71972bacd92a",'session runtime reference identities'))
   if (runtimeReferences.some(row => bindings.has(row.entityRef) || actors.has(row.entityRef))) p.fail(new SfForwardedCopy("/source_b7e7e0749c4943f431eaa6b9",'运行实例不得遮蔽冻结实体身份'))
   const runtimeActors = new Map(runtimeReferences.filter(row => row.kind === 'actor').map(row => {
     const definition = actors.get(row.templateKey)
@@ -112,7 +114,7 @@ function validateReferences(c: TtrpgCampaignContentV2, rule: RulePackV2, session
     ...facts, ...sessionFacts.map(f => [f.factKey, { audience: f.audience, knownByActorKeys: f.knownBy }] as const),
   ])
   const slotKey = (subject: string, predicate: string, object: string | null) => JSON.stringify([subject, predicate, object])
-  const factSlots = index(c.frozenWorldPredicateIndex.entries, f => slotKey(f.subjectRef, f.predicateKey, f.objectRef), 'fact slots')
+  const factSlots = index(c.frozenWorldPredicateIndex.entries, f => slotKey(f.subjectRef, f.predicateKey, f.objectRef), new SfProjectCopyText("/source_bd57d846916b51e0f1d08e4e",'fact slots'))
   const evidence = index(c.situationTemplates.flatMap(s => s.evidence), a => a.clueRef, 'evidence')
   const scenes = index(c.scenes, a => a.sceneKey, 'scenes')
   const secrets = index(c.secrets, a => a.secretKey, 'secrets')
@@ -135,48 +137,48 @@ function validateReferences(c: TtrpgCampaignContentV2, rule: RulePackV2, session
     ...c.frozenWorldPredicateIndex.entries.filter(f => f.owner === 'social-ledger').map(f => f.factKey),
   ])
   const storyKeys = new Set(allEffects.flatMap(e => e.family === 'story' && e.operation === 'quest.set' ? [e.storyKey] : []))
-  const refs = (values: string[], known: Iterable<string>, label: string) => {
+  const refs = (values: string[], known: Iterable<string>, label: string | SfProjectCopyFragment) => {
     // Map.keys() is a consumable iterator; materialize once for the whole list.
     const allowed = known instanceof Set ? known : new Set(known)
     values.forEach(k => p.known(k, allowed, label))
   }
-  const audience = (a: string, knownBy: string[], label: string) => {
+  const audience = (a: string, knownBy: string[], label: string | SfProjectCopyFragment) => {
     p.recipients(a, knownBy, label); refs(knownBy, actors.keys(), label)
   }
-  const effectAudience = (a: string, label: string) => { if (a.startsWith('actor:')) p.known(a.slice(6), actors.keys(), label) }
-  const sources = (values: string[], label: string) => refs(values, sourceRefs, label)
-  const planRef = (ref: string | null, label: string) => p.known(ref, plans.keys(), label)
-  const valueType = (predicateKey: string, value: TtrpgOpenScalar, label: string) => {
+  const effectAudience = (a: string, label: string | SfProjectCopyFragment) => { if (a.startsWith('actor:')) p.known(a.slice(6), actors.keys(), label) }
+  const sources = (values: string[], label: string | SfProjectCopyFragment) => refs(values, sourceRefs, label)
+  const planRef = (ref: string | null, label: string | SfProjectCopyFragment) => p.known(ref, plans.keys(), label)
+  const valueType = (predicateKey: string, value: TtrpgOpenScalar, label: string | SfProjectCopyFragment) => {
     const policy = rule.factPolicy.find(f => f.predicateKey === predicateKey)
-    if (!policy) return p.fail(((sfForwardedP05) => new SfForwardedCopy("/source_5add16342d8f8c4aeb005c79",`${sfForwardedP05}: predicate-unresolvable`,{p0:sfForwardedP05}))(sfForwardedParameter(label)))
+    if (!policy) return p.fail(((sfForwardedP05) => new SfForwardedCopy("/source_5add16342d8f8c4aeb005c79",`${sfForwardedP05}: predicate-unresolvable`,{p0:sfForwardedP05}))(sfCopyParameter(label)))
     if (policy.valueType === 'entity-ref') {
-      if (typeof value !== 'string') p.fail(((sfForwardedP06) => new SfForwardedCopy("/source_d27b631feb06207674b77384",`${sfForwardedP06}: entity-ref 必须是 key`,{p0:sfForwardedP06}))(sfForwardedParameter(label)))
+      if (typeof value !== 'string') p.fail(((sfForwardedP06) => new SfForwardedCopy("/source_d27b631feb06207674b77384",`${sfForwardedP06}: entity-ref 必须是 key`,{p0:sfForwardedP06}))(sfCopyParameter(label)))
       else p.known(value, entityRefs, label)
-    } else if (typeof value !== policy.valueType) p.fail(((sfForwardedP07) => new SfForwardedCopy("/source_2bc12406ec2a6854a62ecc7d",`${sfForwardedP07}: 值类型不匹配`,{p0:sfForwardedP07}))(sfForwardedParameter(label)))
+    } else if (typeof value !== policy.valueType) p.fail(((sfForwardedP07) => new SfForwardedCopy("/source_2bc12406ec2a6854a62ecc7d",`${sfForwardedP07}: 值类型不匹配`,{p0:sfForwardedP07}))(sfCopyParameter(label)))
   }
-  function predicate(t: TtrpgPredicateV1, label: string, invariant = false): void {
+  function predicate(t: TtrpgPredicateV1, label: string | SfProjectCopyFragment, invariant = false): void {
     if (t.op === 'all' || t.op === 'any') { t.of.forEach(x => predicate(x, label, invariant)); return }
     if (t.op === 'not') { predicate(t.of, label, invariant); return }
-    if (invariant && t.op !== 'world-fact') p.fail(((sfForwardedP08) => new SfForwardedCopy("/source_21897529e011c2a5c8f1cc4f",`${sfForwardedP08}: 不变量不得引用可变机械状态`,{p0:sfForwardedP08}))(sfForwardedParameter(label)))
+    if (invariant && t.op !== 'world-fact') p.fail(((sfForwardedP08) => new SfForwardedCopy("/source_21897529e011c2a5c8f1cc4f",`${sfForwardedP08}: 不变量不得引用可变机械状态`,{p0:sfForwardedP08}))(sfCopyParameter(label)))
     switch (t.op) {
       case 'world-fact':
       case 'session-fact': {
         p.known(t.subjectRef, allRefs, label)
         const policy = rule.factPolicy.find(f => f.predicateKey === t.predicateKey)
-        if (!policy || (policy.cardinality === 'many') !== (t.objectRef !== null)) p.fail(((sfForwardedP09) => new SfForwardedCopy("/source_dbb96f05720f054334dc77f3",`${sfForwardedP09}: 多值槽必须携带 objectRef`,{p0:sfForwardedP09}))(sfForwardedParameter(label)))
+        if (!policy || (policy.cardinality === 'many') !== (t.objectRef !== null)) p.fail(((sfForwardedP09) => new SfForwardedCopy("/source_dbb96f05720f054334dc77f3",`${sfForwardedP09}: 多值槽必须携带 objectRef`,{p0:sfForwardedP09}))(sfCopyParameter(label)))
         p.known(t.objectRef, allRefs, label)
         if (t.value !== undefined) valueType(t.predicateKey, t.value, label)
         if (t.op === 'world-fact') {
           const fact = factSlots.get(slotKey(t.subjectRef, t.predicateKey, t.objectRef))
-          if (!fact) p.fail(((sfForwardedP010) => new SfForwardedCopy("/source_5787e2fcec21ed4c9698f33b",`${sfForwardedP010}: 未知冻结事实槽`,{p0:sfForwardedP010}))(sfForwardedParameter(label)))
-          else if (invariant && fact.authority !== 'invariant') p.fail(((sfForwardedP011) => new SfForwardedCopy("/source_7818744b29d5e4be32a1b00d",`${sfForwardedP011}: 初值不能声明为不变量`,{p0:sfForwardedP011}))(sfForwardedParameter(label)))
-        } else if (policy?.authority.session === null) p.fail(((sfForwardedP012) => new SfForwardedCopy("/source_9f902ccaca060ba48f4015f3",`${sfForwardedP012}: 未授权 session 谓词`,{p0:sfForwardedP012}))(sfForwardedParameter(label)))
+          if (!fact) p.fail(((sfForwardedP010) => new SfForwardedCopy("/source_5787e2fcec21ed4c9698f33b",`${sfForwardedP010}: 未知冻结事实槽`,{p0:sfForwardedP010}))(sfCopyParameter(label)))
+          else if (invariant && fact.authority !== 'invariant') p.fail(((sfForwardedP011) => new SfForwardedCopy("/source_7818744b29d5e4be32a1b00d",`${sfForwardedP011}: 初值不能声明为不变量`,{p0:sfForwardedP011}))(sfCopyParameter(label)))
+        } else if (policy?.authority.session === null) p.fail(((sfForwardedP012) => new SfForwardedCopy("/source_9f902ccaca060ba48f4015f3",`${sfForwardedP012}: 未授权 session 谓词`,{p0:sfForwardedP012}))(sfCopyParameter(label)))
         return
       }
       case 'evidence-known-by': p.known(t.clueRef, evidence.keys(), label); p.known(t.actorKey, actorKeys, label); return
       case 'clock-at-least': {
         const clock = clocks.get(t.clockKey)
-        if (!clock || t.value > clock.maximum) p.fail(((sfForwardedP013) => new SfForwardedCopy("/source_6bd62afe697c6f8476b68bf0",`${sfForwardedP013}: 时钟引用/阈值不可满足`,{p0:sfForwardedP013}))(sfForwardedParameter(label)))
+        if (!clock || t.value > clock.maximum) p.fail(((sfForwardedP013) => new SfForwardedCopy("/source_6bd62afe697c6f8476b68bf0",`${sfForwardedP013}: 时钟引用/阈值不可满足`,{p0:sfForwardedP013}))(sfCopyParameter(label)))
         return
       }
       case 'story-fact': p.known(t.factKey, storyKeys, label); return
@@ -187,7 +189,7 @@ function validateReferences(c: TtrpgCampaignContentV2, rule: RulePackV2, session
       case 'social-balance-at-least': p.known(t.balanceKey, socialKeys, label); return
       case 'situation-active': p.known(t.templateKey, situations.keys(), label); return
       case 'front-stage-at-least': p.known(t.frontKey, fronts.keys(), label); p.known(t.stageKey, fronts.get(t.frontKey)?.escalationStages.map(s => s.stageKey) ?? [], label); return
-      case 'world-turn-at-least': if (t.value > c.stageClosurePolicy.maximumWorldTurns) p.fail(((sfForwardedP014) => new SfForwardedCopy("/source_522af7e7da2e332518e3fd51",`${sfForwardedP014}: 回合阈值不可满足`,{p0:sfForwardedP014}))(sfForwardedParameter(label))); return
+      case 'world-turn-at-least': if (t.value > c.stageClosurePolicy.maximumWorldTurns) p.fail(((sfForwardedP014) => new SfForwardedCopy("/source_522af7e7da2e332518e3fd51",`${sfForwardedP014}: 回合阈值不可满足`,{p0:sfForwardedP014}))(sfCopyParameter(label))); return
       case 'chaos-at-least': return
     }
   }
@@ -214,7 +216,7 @@ function validateReferences(c: TtrpgCampaignContentV2, rule: RulePackV2, session
     const inventoryDefinitions = (bindings.get(a.characterKey)?.initialInventoryRefs ?? []).map(k => bindings.get(k)?.templateKey)
     if (a.itemKeys.some(k => !inventoryDefinitions.includes(k)) || inventoryDefinitions.some(k => k === undefined || !a.itemKeys.includes(k))) p.fail(((sfForwardedP020) => new SfForwardedCopy("/source_0d639cc993ca3f8d27746282",`${sfForwardedP020}: itemKeys/初始库存不一致`,{p0:sfForwardedP020}))(sfForwardedParameter(a.characterKey)))
   }
-  p.unique(c.entityBindings.flatMap(b => b.initialInventoryRefs), 'initialInventoryRefs: 物品不能同时属于两角色')
+  p.unique(c.entityBindings.flatMap(b => b.initialInventoryRefs), new SfForwardedCopy2("/source_dd9d57c0bf3066ee86cf48ce",'initialInventoryRefs: 物品不能同时属于两角色'))
   if (!templates.size && rule.oracles.some(o => o.interpretation.maxNewEntities !== 0)) p.fail(new SfForwardedCopy("/source_937825df7c192459f63a8b7d",'Oracle maxNewEntities: 没有动态模板时必须为0'))
   for (const t of c.dynamicEntityTemplates) {
     audience(t.audience, t.knownByActorKeys, t.templateKey); sources(t.sourceRefs, t.templateKey)

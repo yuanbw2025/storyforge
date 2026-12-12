@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseTtrpgOpenCommonOracleArchiveReceiptV1, assertTtrpgOpenCommonOracleArchiveStateV1, type TtrpgOpenCommonOracleArchiveReceiptV1 } from './open-common-oracle-archive-contract'
@@ -81,19 +82,19 @@ export function parseTtrpgOpenSourceRefV1(value: unknown): TtrpgOpenSourceRefV1 
     sequence: integer(row.sequence, 'sourceRef.sequence', 1, Number.MAX_SAFE_INTEGER) }
 }
 export function parseTtrpgOpenHostingDelegationV1(value: unknown): TtrpgOpenHostingDelegationV1 {
-  const r = record(value,['schema','version','epochKey','viewerKey','sourceRef','authorizationRef','capabilities','maximumCostUsdPerCall','stoppedRef','stopReason'],'hosting delegation')
+  const r = record(value,['schema','version','epochKey','viewerKey','sourceRef','authorizationRef','capabilities','maximumCostUsdPerCall','stoppedRef','stopReason'],new SfForwardedCopy("/source_3a3b2bc0e1921f84693b6ead",'hosting delegation'))
   if (r.schema !== 'storyforge.ttrpg-open-hosting-delegation' || r.version !== 1
     || JSON.stringify(r.capabilities) !== JSON.stringify(TTRPG_OPEN_HOSTING_CAPABILITIES_V1)) fail(new SfProjectCopyText("/source_56f6fa02c4620f478f277b95",'有限主持委托能力不符合当前闭集'))
   const sourceRef = parseTtrpgOpenSourceRefV1(r.sourceRef),authorizationRef = parseTtrpgOpenSourceRefV1(r.authorizationRef)
   const stoppedRef = r.stoppedRef === null ? null : parseTtrpgOpenSourceRefV1(r.stoppedRef)
-  const stopReason = r.stopReason === null ? null : text(r.stopReason,'hosting stop reason',2000)
+  const stopReason = r.stopReason === null ? null : text(r.stopReason,new SfForwardedCopy("/source_6e1a2e4458e34dde1b71f9da",'hosting stop reason'),2000)
   if (sourceRef.sessionKey !== authorizationRef.sessionKey || sourceRef.sequence <= authorizationRef.sequence
     || Boolean(stoppedRef) !== Boolean(stopReason) || stoppedRef && (stoppedRef.sessionKey !== sourceRef.sessionKey || stoppedRef.sequence <= sourceRef.sequence)) fail(new SfProjectCopyText("/source_f59edda69745cb6ba5bdaf8a",'有限主持委托来源或停止回执不闭合'))
   return { schema: 'storyforge.ttrpg-open-hosting-delegation',version: 1,epochKey: key(r.epochKey,'delegation epoch'),viewerKey: key(r.viewerKey,'delegating viewer'),
-    sourceRef,authorizationRef,capabilities: [...TTRPG_OPEN_HOSTING_CAPABILITIES_V1],maximumCostUsdPerCall: number(r.maximumCostUsdPerCall,'hosting per-call budget',0,1000),stoppedRef,stopReason }
+    sourceRef,authorizationRef,capabilities: [...TTRPG_OPEN_HOSTING_CAPABILITIES_V1],maximumCostUsdPerCall: number(r.maximumCostUsdPerCall,new SfForwardedCopy("/source_5467cb8586ee4f9db8c57146",'hosting per-call budget'),0,1000),stoppedRef,stopReason }
 }
 export function parseTtrpgOpenEpochBudgetV1(value: unknown): TtrpgOpenEpochBudgetV1 {
-  const row = record(value, ['maximumCalls', 'maximumTokens', 'maximumCostUsd', 'maximumAiActions'], 'epoch budget')
+  const row = record(value, ['maximumCalls', 'maximumTokens', 'maximumCostUsd', 'maximumAiActions'], new SfForwardedCopy("/source_908a41238457689bc406fb24",'epoch budget'))
   return {
     maximumCalls: integer(row.maximumCalls, 'maximumCalls', 0, 9),
     maximumTokens: integer(row.maximumTokens, 'maximumTokens', 0, Number.MAX_SAFE_INTEGER),
@@ -196,8 +197,8 @@ export function parseTtrpgOpenEpochV1(value: unknown): TtrpgOpenEpochV1 {
     'successfulActorKeys', 'reservedCalls', 'consumedTokens', 'actualCostUsd', 'stopReason', ...(hasCommon ? ['commonOracle'] : []), ...(hasArchive ? ['commonOracleArchive'] : []), ...(hasManual ? ['manualAction'] : []),...(hasHosting ? ['hostingDelegation'] : []), ...(hasPublic ? ['publicSituation'] : []),
     ...(hasRuntimeReferences ? ['runtimeEntityReferencePolicy'] : []), ...(hasOracleReferences ? ['oracleRuntimeReferencePolicy'] : []),
     ...(hasNormalizationReferences ? ['normalizationRuntimeReferencePolicy'] : [])], 'epoch')
-  const manual = hasManual ? record(row.manualAction,['requestJson','requestHash'],'manual action authorization') : null
-  const manualAction = manual ? { requestJson: text(manual.requestJson,'manual request',100_000),requestHash: hash(manual.requestHash,'manual request hash') } : undefined
+  const manual = hasManual ? record(row.manualAction,['requestJson','requestHash'],new SfForwardedCopy("/source_fb7514900e95dc039f159751",'manual action authorization')) : null
+  const manualAction = manual ? { requestJson: text(manual.requestJson,new SfForwardedCopy("/source_1962fc123e466ab283b5b33c",'manual request'),100_000),requestHash: hash(manual.requestHash,new SfForwardedCopy("/source_7c78807e1094b96e52a7d1b3",'manual request hash')) } : undefined
   if (manualAction && row.triggerKind !== 'submit-action') fail(new SfProjectCopyText("/source_3148f40afca4f7f43ad4c6ea",'人工行动只能使用明确的新行动授权'))
   if (row.status !== 'active' && row.status !== 'closed') fail(new SfProjectCopyText("/source_cf20389010637d29e79a1c53",'epoch.status 无效'))
   if (row.triggerKind !== 'submit-action' && row.triggerKind !== 'continue-host' && row.triggerKind !== 'request-brief' && row.triggerKind !== 'request-situation' && row.triggerKind !== TTRPG_OPEN_PUBLIC_SITUATION_TRIGGER_V1) fail(new SfProjectCopyText("/source_b5f1244c0b7318194f7b1460",'epoch.triggerKind 无效'))

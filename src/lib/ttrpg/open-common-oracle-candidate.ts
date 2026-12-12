@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Independent common candidate kind; old GM candidates cannot be relabelled as common output. */
@@ -16,12 +17,12 @@ export interface TtrpgOpenCommonOracleCandidateV1 extends Omit<TtrpgOpenOracleCa
 }
 export function parseTtrpgOpenCommonOracleSemanticCandidateV1(output: string, delivered: Awaited<ReturnType<typeof reviewTtrpgOpenCommonOracleDeliveryV1>>) {
   const { contract, packet } = delivered
-  p.literal(contract.schema, 'storyforge.ttrpg-open-common-oracle-contract', 'common Oracle contract schema')
-  p.literal(packet.schema, 'storyforge.ttrpg-open-common-oracle-input', 'common Oracle packet schema')
-  p.oneOf(packet.audience, ['public', 'party'], 'common Oracle candidate audience')
+  p.literal(contract.schema, 'storyforge.ttrpg-open-common-oracle-contract', new SfForwardedCopy2("/source_f3da6f18062c5a41a297d25e",'common Oracle contract schema'))
+  p.literal(packet.schema, 'storyforge.ttrpg-open-common-oracle-input', new SfForwardedCopy2("/source_c3c1e6ef002e22b6a1d63e34",'common Oracle packet schema'))
+  p.oneOf(packet.audience, ['public', 'party'], new SfForwardedCopy2("/source_107ca59f1cf727e0e9c7d376",'common Oracle candidate audience'))
   const root = parseStructuredOutputV1({ raw: output, contract: { version: 1, schemaId: 'storyforge.ttrpg-open-common-oracle-interpretation',
     target: 'runtime-candidate', root: 'object', maxChars: 120000, allowedRootFields: ['interpretation', 'facts'], requiredRootFields: ['interpretation', 'facts'] },
-    parse: value => p.record(value, ['interpretation', 'facts'], 'common Oracle output') })
+    parse: value => p.record(value, ['interpretation', 'facts'], new SfForwardedCopy2("/source_bb209bb6cf87eae0657058c0",'common Oracle output')) })
   const result = parseTtrpgOpenOracleSemanticFieldsV1(root, { contract: { factPolicy: contract.factPolicy, selectedActorKeys: contract.recipientActorKeys },
     packet, runtimePolicy: delivered.runtimeIdentityScope ?? undefined })
   if (result.facts.some(fact => fact.audience !== packet.audience)) p.fail(new SfForwardedCopy("/source_33151665f06c25fbf297ad1d",'共同事实候选必须保持本次原咨询的准确共同范围，不能创造私域事实'))

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { parseTtrpgOpenInteractionBindingV1,assertTtrpgOpenInteractionActionV1 } from './open-interaction'
 import type { RulePackV1 } from '../types'
@@ -153,7 +154,7 @@ export function parseRulePackV2(input: unknown): RulePackV2 {
   const core = parseRulePackV1(mechanicalInput(root))
   createTtrpgOpenUsagePoolsV1(core.actions)
   const interactionBindings = hasInteractions ? p.list(root.interactionBindings,'interaction bindings',parseTtrpgOpenInteractionBindingV1,100) : undefined
-  if (interactionBindings) { p.unique(interactionBindings.map(b => b.interactionKey),'interaction keys');for (const binding of interactionBindings) assertTtrpgOpenInteractionActionV1(binding,core) }
+  if (interactionBindings) { p.unique(interactionBindings.map(b => b.interactionKey),new SfForwardedCopy2("/source_668294cbdbb8cdb7baa8f01f",'interaction keys'));for (const binding of interactionBindings) assertTtrpgOpenInteractionActionV1(binding,core) }
   const oracles = p.list(root.oracles, 'oracles', (v, l) => oracle(v, l, core), 100, 1)
   const policies = p.list(root.factPolicy, 'factPolicy', parseTtrpgOpenFactPolicyV1, 12, 12)
   p.unique(policies.map(f => f.predicateKey), 'factPolicy')

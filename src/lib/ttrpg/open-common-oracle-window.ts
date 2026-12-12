@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { createAgentRunV1, appendAgentRunEventV1, readInstanceAgentRunV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
@@ -33,7 +34,7 @@ export async function startTtrpgOpenCommonOracleWindowV1(input: FormalTtrpgComma
   maximumInputTokens: number; maximumOutputTokens: number; maximumCostUsd: number;
   basisVersion?: 1 | 2;
 }) {
-  const basisVersion = input.basisVersion === undefined ? 1 : p.integer(input.basisVersion,'common Oracle requested budget version',1,2) as 1 | 2
+  const basisVersion = input.basisVersion === undefined ? 1 : p.integer(input.basisVersion,new SfForwardedCopy("/source_afdb0e50c2fb166fe5247aaa",'common Oracle requested budget version'),1,2) as 1 | 2
   const loaded = await loadTtrpgOpenMemoryReadStateV1({ ...input, reader: { kind: 'party' } })
   const { runtime, state, stateHash, authorization, content, source } = loaded, run = runtime.openRun!
   const seat = assertTtrpgOpenHumanHostV1(authorization, input.viewerKey)
@@ -63,7 +64,7 @@ export async function startTtrpgOpenCommonOracleWindowV1(input: FormalTtrpgComma
   if (run.coordination.activeEpochKey || state.lastSequence !== input.baseSequence || stateHash !== input.baseStateHash) throw new SfProjectCopyError("/source_7dbeb23a923d0458afe57edc", '共同事实的原窗口或本人已审阅进度已变化，请重新确认')
   const actual = await loadTtrpgOpenCommonOracleContextV1({ ...input, actorKey: 'gm' })
   const selected = actual.directory.find(row => stable(row.oracleSourceRef) === stable(input.oracleSourceRef))
-  if (!selected || selected.contentHash !== p.hash(input.oracleInputHash, 'common Oracle selected full input') || selected.snapshotHash !== input.snapshotHash) throw new SfProjectCopyError("/source_5e0198b52becc8007d2c8ef3", '共同事实的原咨询、实际正文或对象范围已变化，请重新确认')
+  if (!selected || selected.contentHash !== p.hash(input.oracleInputHash, new SfForwardedCopy("/source_e132faab755d0ffd2bfbd4c4",'common Oracle selected full input')) || selected.snapshotHash !== input.snapshotHash) throw new SfProjectCopyError("/source_5e0198b52becc8007d2c8ef3", '共同事实的原咨询、实际正文或对象范围已变化，请重新确认')
   const oracle = run.oracleReceipts!.find(row => stable(row.sourceRef) === stable(selected.oracleSourceRef))!
   const runtimeReferencePolicy = selected.snapshotHash ? await createTtrpgOpenOracleRuntimeReferencePolicyV1({ content, operations: run.entityOperations ?? [], runtimeSourceHash: source.runtimeSourceHash,
     oracle, recipientActorKeys: actual.recipientActorKeys, consumerRef: { sessionKey: runtime.sessionKey, sequence: state.lastSequence + 1 } }) : null

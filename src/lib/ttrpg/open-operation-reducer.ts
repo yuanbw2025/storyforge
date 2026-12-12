@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { isTtrpgOpenPassiveEpochV1 } from './open-coordination'
 import { ttrpgOpenOperationEffectTemplateKeyV1,ttrpgOpenOperationEffectDegreeV1,assertTtrpgOpenInteractionChoiceCostV1 } from './open-interaction'
@@ -44,7 +45,7 @@ export function applyTtrpgOpenOperationEventV1(state: ProductRuntimeState, event
       assertTtrpgOpenManualRequestV1(epoch,operation.plan.request)
       if (operation.inheritance || operation.intentEvidence || run.operations.some(o => o.authorizationEpochKey === epoch.epochKey)) p.fail(new SfForwardedCopy("/source_02c77da55f6b055130693978",'人工授权不能新增第二个提案或替换为模型候选'))
     }
-    const intent = p.object(body.intent, 'operation intent')
+    const intent = p.object(body.intent, new SfForwardedCopy2("/source_ab537d7e861132c3d8af2409",'operation intent'))
     const seat = auth.seats.find(seat => seat.viewerKey === intent.viewerKey)
     if (!seat || seat.controller === 'ai' || seat.assignmentState !== 'claimed' || intent.viewerKey !== epoch.viewerKey
       || event.actorKey !== operation.plan.request.actorKey) p.fail(new SfForwardedCopy("/source_3637d7ff006cdbae8af5232c",'操作缺少真人启动授权'))
@@ -146,13 +147,13 @@ export function applyTtrpgOpenOperationEventV1(state: ProductRuntimeState, event
     if (!['awaiting-approval', 'executing'].includes(operation.status) || operation.businessRefs.length || operation.inheritance
       || payload.viewerKey !== epoch.viewerKey || !seat || seat.controller === 'ai' || seat.assignmentState !== 'claimed'
       || event.actorKey !== seat.actorKey) p.fail(new SfForwardedCopy("/source_593a4b7a284d7fbb3387e9d9",'只能撤销未执行业务的本人计划'))
-    p.text(payload.reason, 'dispose reason', 2000)
+    p.text(payload.reason, new SfForwardedCopy2("/source_1256555bfc1159d9c65a2b8b",'dispose reason'), 2000)
     operation.status = 'stale'
     return true
   }
   if (operation.status !== 'executing') p.fail(new SfForwardedCopy("/source_872a45af6dc3b1ca82c4ab01",'计划尚未获全部真人批准或已处置'))
   if (event.type === 'ttrpg.open.operation.step.completed') {
-    p.exact(p.object(payload, 'step completed'), ['operationKey', 'frozenPlanHash', 'stepKey', 'businessRef', 'intent'], 'step completed')
+    p.exact(p.object(payload, new SfForwardedCopy2("/source_892ced40e7e5f6924847eaec",'step completed')), ['operationKey', 'frozenPlanHash', 'stepKey', 'businessRef', 'intent'], new SfForwardedCopy2("/source_892ced40e7e5f6924847eaec",'step completed'))
     const step = nextTtrpgOpenOperationStepV1(operation)
     const businessRef = parseTtrpgOpenSourceRefV1(payload.businessRef)
     const business = operation.businessRefs.find(ref => ref.stepKey === payload.stepKey)
@@ -175,7 +176,7 @@ export function applyTtrpgOpenOperationEventV1(state: ProductRuntimeState, event
   if (!step || step.stepKey !== payload.stepKey || operation.businessRefs.some(ref => ref.stepKey === step.stepKey)
     || causeRef.sessionKey !== runtime.sessionKey || causeRef.sequence >= event.sequence) p.fail(new SfForwardedCopy("/source_2614767f1ee44c800f41db5d",'业务步骤顺序、因果或幂等键不合法'))
   if (event.type === 'ttrpg.rule.action.resolved') {
-    p.exact(p.object(payload, 'rule result'), ['operationKey', 'frozenPlanHash', 'stepKey', 'causeRef', 'receipt', 'intent', ...(Object.prototype.hasOwnProperty.call(payload, 'recordChaos') ? ['recordChaos'] : [])], 'rule result')
+    p.exact(p.object(payload, new SfForwardedCopy2("/source_d854d9dcda488863d723800c",'rule result')), ['operationKey', 'frozenPlanHash', 'stepKey', 'causeRef', 'receipt', 'intent', ...(Object.prototype.hasOwnProperty.call(payload, 'recordChaos') ? ['recordChaos'] : [])], new SfForwardedCopy2("/source_d854d9dcda488863d723800c",'rule result'))
     const receipt = parseTtrpgOpenRuleReceiptV1(payload.receipt)
     if (operation.plan.interaction && (receipt.result.outcome !== 'automatic' || receipt.result.check !== null
       || receipt.result.resourceChanges.some(c => c.proofHash !== null) || payload.recordChaos !== true)) p.fail(new SfForwardedCopy("/source_68e85f9be2a3ee328068d369",'no-roll 互动必须保留无骰结果与真实混乱结算'))
@@ -186,7 +187,7 @@ export function applyTtrpgOpenOperationEventV1(state: ProductRuntimeState, event
         || receipt.result.check.rule?.rulePackContentHash !== operation.plan.rulePackContentHash))) p.fail(new SfForwardedCopy("/source_1d20fe7c9cb2fc4b33486323",'规则裁定没有绑定真实计划/来源/规则'))
     run.ruleReceipts.push(receipt)
     if (Object.prototype.hasOwnProperty.call(payload, 'recordChaos')) {
-      p.literal(payload.recordChaos, true, 'record rule chaos')
+      p.literal(payload.recordChaos, true, new SfForwardedCopy2("/source_72991234fae10e318360e90e",'record rule chaos'))
       if (receipt.result.outcome !== 'automatic' && !ttrpgDegreeSucceededV2(receipt.result.outcome)) changeTtrpgOpenChaosV1(run, 'failed-check', event.sequence)
       if (operation.plan.interaction?.kind === 'retreat') changeTtrpgOpenChaosV1(run,'player-retreat',event.sequence)
     }
@@ -194,7 +195,7 @@ export function applyTtrpgOpenOperationEventV1(state: ProductRuntimeState, event
     const template = operation.plan.effectTemplates.find(template => template.planKey === templateKey)
     if (template?.alternatives.length) operation.pendingChoice = { templateKey: template.planKey, selectedAlternativeKey: null, selectionRef: null }
   } else if (event.type === 'ttrpg.effects.applied') {
-    p.exact(p.object(payload, 'operation effect'), ['operationKey', 'frozenPlanHash', 'stepKey', 'causeRef', 'effectPlan', 'intent'], 'operation effect')
+    p.exact(p.object(payload, new SfForwardedCopy2("/source_7d634eb0171aa8f3b913bf7c",'operation effect')), ['operationKey', 'frozenPlanHash', 'stepKey', 'causeRef', 'effectPlan', 'intent'], new SfForwardedCopy2("/source_7d634eb0171aa8f3b913bf7c",'operation effect'))
     const receipt = run.ruleReceipts.find(receipt => receipt.operationKey === operationKey) ?? p.fail(new SfForwardedCopy("/source_bda802e897ad87b975fd3753",'机械效果缺少规则裁定回执'))
     if (stable(causeRef) !== stable(receipt.sourceRef)) p.fail(new SfForwardedCopy("/source_291c941b8ef69abf74652b44",'效果因果不属于实际规则事件'))
     if (step.kind === 'mechanics') {
@@ -242,7 +243,7 @@ export function applyTtrpgOpenOperationEventV1(state: ProductRuntimeState, event
       }
     } else p.fail(new SfForwardedCopy("/source_13a4294729c4e86ffeaa6d0d",'效果事件不属于此步骤'))
   } else if (event.type === 'ttrpg.open.knowledge.discovered') {
-    p.exact(payload, ['operationKey', 'frozenPlanHash', 'stepKey', 'causeRef', 'knowledgeKey', 'settlement', 'intent'], 'knowledge discovery')
+    p.exact(payload, ['operationKey', 'frozenPlanHash', 'stepKey', 'causeRef', 'knowledgeKey', 'settlement', 'intent'], new SfForwardedCopy2("/source_685e17a5a2dc90424095f42e",'knowledge discovery'))
     const receipt = run.ruleReceipts.find(receipt => receipt.operationKey === operationKey) ?? p.fail(new SfForwardedCopy("/source_193af8a075df93a985e5d410",'知识发现没有实际检定回执'))
     if (step.kind !== 'knowledge' || stable(causeRef) !== stable(receipt.sourceRef) || event.actorKey !== operation.plan.request.actorKey || event.targetKey !== null) p.fail(new SfForwardedCopy("/source_92d718a22f4e6fb26639d530",'知识发现顺序或真实因果不一致'))
     const result = settleTtrpgOpenKnowledgeV1({ state, operation, ruleReceipt: receipt, sequence: event.sequence,
@@ -254,7 +255,7 @@ export function applyTtrpgOpenOperationEventV1(state: ProductRuntimeState, event
     run.knowledge = settledRun.knowledge
     run.situations = settledRun.situations
   } else if (event.type === 'ttrpg.world-turn.advanced') {
-    p.exact(p.object(payload, 'time tick'), ['operationKey', 'frozenPlanHash', 'stepKey', 'causeRef', 'byEventSequence', 'reason', 'tickIndex', 'intent', ...(Object.prototype.hasOwnProperty.call(payload, 'recordPressureTurn') ? ['recordPressureTurn'] : [])], 'time tick')
+    p.exact(p.object(payload, new SfForwardedCopy2("/source_5cc4ffedef7be669db9931dd",'time tick')), ['operationKey', 'frozenPlanHash', 'stepKey', 'causeRef', 'byEventSequence', 'reason', 'tickIndex', 'intent', ...(Object.prototype.hasOwnProperty.call(payload, 'recordPressureTurn') ? ['recordPressureTurn'] : [])], new SfForwardedCopy2("/source_5cc4ffedef7be669db9931dd",'time tick'))
     const ruleCauseRef = ttrpgOpenOperationRuleCauseV1(operation)
     if (step.kind !== 'time' || !ruleCauseRef || stable(causeRef) !== stable(ruleCauseRef)
       || payload.byEventSequence !== causeRef.sequence || payload.tickIndex !== step.tickIndex
@@ -274,7 +275,7 @@ export function applyTtrpgOpenOperationEventV1(state: ProductRuntimeState, event
       }
     }
     if (Object.prototype.hasOwnProperty.call(payload, 'recordPressureTurn')) {
-      p.literal(payload.recordPressureTurn, true, 'record pressure turn')
+      p.literal(payload.recordPressureTurn, true, new SfForwardedCopy2("/source_d21886a135fec6b941df0fa9",'record pressure turn'))
       operation.pressureTurnConditions = [...(operation.pressureTurnConditions ?? []), { tickIndex: step.tickIndex!, worldTurn: run.worldTime.worldTurn,
         sourceRef: eventRef, conditions: structuredClone(runtime.product.conditions) }]
     }

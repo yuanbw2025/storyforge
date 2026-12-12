@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Replay/lineage proof. Confirmed instances survive branches; pending permission never does. */
 import type { TtrpgRuntimeStateV2 } from './open-runtime-contract'
@@ -11,8 +12,8 @@ import { assertTtrpgOpenEntityModelPlanCallV1 } from './open-entity-model-origin
 export function assertTtrpgOpenEntityJournalV1(runtime: TtrpgRuntimeStateV2) {
   const run = runtime.openRun
   if (!run?.entityOperations) return
-  p.unique(run.entityOperations.map(row => row.plan.operationKey), 'entity operation identities')
-  p.unique(run.entityOperations.flatMap(row => row.plan.items.map(item => item.entityKey)), 'entity reserved identities')
+  p.unique(run.entityOperations.map(row => row.plan.operationKey), new SfForwardedCopy2("/source_d08538cbb15e7528b19b757b",'entity operation identities'))
+  p.unique(run.entityOperations.flatMap(row => row.plan.items.map(item => item.entityKey)), new SfForwardedCopy2("/source_1cfd0e8619acb47070ea9a17",'entity reserved identities'))
   const pending = run.entityOperations.filter(row => !row.resolution)
   if (pending.length > 1 || pending.length && run.operations.some(row => ['executing', 'awaiting-approval'].includes(row.status))) p.fail(new SfForwardedCopy("/source_7c1098478e43415c1634407e",'实体与规则行动不能同时占用结算窗口'))
   for (const operation of run.entityOperations) {

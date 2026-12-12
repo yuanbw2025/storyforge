@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ttrpgOpenSituationCatalogV1 } from './open-session-situation-catalog'
 /** Sharing grants attributed hearsay; it never masquerades as the listener's own discovery. */
@@ -22,19 +23,19 @@ export interface TtrpgOpenKnowledgeShareReceiptV1 {
   viewerKey: string; authorizationEpochKey: string; confirmationHash: string; knowledge: TtrpgOpenKnowledgeEntryV1;
 }
 export function parseTtrpgOpenKnowledgeShareRequestV1(value: unknown): TtrpgOpenKnowledgeShareRequestV1 {
-  const r = p.record(value, ['actorKey', 'sourceKnowledgeKey', 'audience', 'recipientActorKeys', 'publicFieldsHash'], 'knowledge share request')
-  const audience = p.oneOf(r.audience, ['private', 'party', 'public'], 'share audience')
+  const r = p.record(value, ['actorKey', 'sourceKnowledgeKey', 'audience', 'recipientActorKeys', 'publicFieldsHash'], new SfForwardedCopy2("/source_6d60f0ea287dda4180ff0754",'knowledge share request'))
+  const audience = p.oneOf(r.audience, ['private', 'party', 'public'], new SfForwardedCopy2("/source_40cfcf6253c902b27e25b708",'share audience'))
   const recipientActorKeys = p.keys(r.recipientActorKeys, 'share recipients', 1000, audience === 'public' ? 0 : 1)
   if (audience === 'public' && recipientActorKeys.length) p.fail(new SfForwardedCopy("/source_951cf38c02a5096b5c796564",'公开分享不伪装为私密接收者列表'))
   return { actorKey: p.key(r.actorKey, 'share actor'), sourceKnowledgeKey: p.key(r.sourceKnowledgeKey, 'shared source knowledge'),
-    audience, recipientActorKeys, publicFieldsHash: p.hash(r.publicFieldsHash, 'share public fields') }
+    audience, recipientActorKeys, publicFieldsHash: p.hash(r.publicFieldsHash, new SfForwardedCopy2("/source_0ec9bed8bf30f981d30c234d",'share public fields')) }
 }
 export async function hashTtrpgOpenKnowledgeShareConfirmationV1(input: {
   request: TtrpgOpenKnowledgeShareRequestV1; viewerKey: string; baseStateHash: string; runtimeSourceHash: string;
 }): Promise<string> {
   return hashProductProductionValueV2({ schema: 'storyforge.ttrpg-open-knowledge-share-confirmation', version: 1,
     request: parseTtrpgOpenKnowledgeShareRequestV1(input.request), viewerKey: p.key(input.viewerKey, 'share viewer'),
-    baseStateHash: p.hash(input.baseStateHash, 'share state'), runtimeSourceHash: p.hash(input.runtimeSourceHash, 'share runtime source') })
+    baseStateHash: p.hash(input.baseStateHash, new SfForwardedCopy2("/source_b48648bedea3c78e6815187c",'share state')), runtimeSourceHash: p.hash(input.runtimeSourceHash, new SfForwardedCopy2("/source_92bf011ff211d7674c70048a",'share runtime source')) })
 }
 export function assertTtrpgOpenKnowledgeShareActorV1(authorization: TtrpgOpenAuthorizationV1, viewerKey: string, actorKey: string): void {
   const viewer = authorization.seats.find(seat => seat.viewerKey === viewerKey)
@@ -60,12 +61,12 @@ export function createTtrpgOpenSharedKnowledgeV1(input: {
     reliability: source.reliability === 'belief' ? 'belief' : 'hearsay' })
 }
 export function parseTtrpgOpenKnowledgeShareReceiptV1(value: unknown): TtrpgOpenKnowledgeShareReceiptV1 {
-  const r = p.record(value, ['sourceKnowledgeKey', 'sourceAcquisitionRef', 'sharedByActorKey', 'viewerKey', 'authorizationEpochKey', 'confirmationHash', 'knowledge'], 'knowledge share receipt')
+  const r = p.record(value, ['sourceKnowledgeKey', 'sourceAcquisitionRef', 'sharedByActorKey', 'viewerKey', 'authorizationEpochKey', 'confirmationHash', 'knowledge'], new SfForwardedCopy2("/source_bf9f25b862ed20cb15155102",'knowledge share receipt'))
   const knowledge = parseTtrpgOpenKnowledgeEntryV1(r.knowledge)
   if (knowledge.reliability === 'observed' || knowledge.identityGrant && knowledge.identityGrant.mode !== 'share') p.fail(new SfForwardedCopy("/source_ba4917383ec9f31d5098cf79",'分享不能充当接收者本人发现'))
   return { sourceKnowledgeKey: p.key(r.sourceKnowledgeKey, 'shared knowledge source'), sourceAcquisitionRef: parseTtrpgOpenSourceRefV1(r.sourceAcquisitionRef),
     sharedByActorKey: p.key(r.sharedByActorKey, 'share sender'), viewerKey: p.key(r.viewerKey, 'share viewer'),
-    authorizationEpochKey: p.key(r.authorizationEpochKey, 'share epoch'), confirmationHash: p.hash(r.confirmationHash, 'share confirmation'), knowledge }
+    authorizationEpochKey: p.key(r.authorizationEpochKey, 'share epoch'), confirmationHash: p.hash(r.confirmationHash, new SfForwardedCopy2("/source_d6745a972780e93ec51406b2",'share confirmation')), knowledge }
 }
 
 /** Follows genuine receipt lineage to the frozen discovery policy, including archived ancestors. */

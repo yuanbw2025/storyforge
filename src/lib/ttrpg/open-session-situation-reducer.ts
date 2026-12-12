@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Explicit human disclosure commits a definition only. No admission, knowledge or mechanical change. */
 import type { ProductRuntimeEvent, ProductRuntimeState } from '../types'
@@ -15,8 +16,8 @@ import { assertTtrpgOpenHumanHostV1 } from './open-authorization'
 
 export function applyTtrpgOpenSessionSituationEventV1(state: ProductRuntimeState, event: ProductRuntimeEvent, payload: ProductRuntimeJsonObjectV1): boolean {
   if (event.type === 'ttrpg.open.situation.activated') {
-    p.exact(payload, ['frozenContent', 'ownerReceiptHash', 'instanceKey', 'result', 'intent'], 'session situation admission')
-    const intent = p.record(payload.intent, ['viewerKey', 'templateKey'], 'human session situation admission')
+    p.exact(payload, ['frozenContent', 'ownerReceiptHash', 'instanceKey', 'result', 'intent'], new SfForwardedCopy2("/source_4f737a2844edfeb78dd228b4",'session situation admission'))
+    const intent = p.record(payload.intent, ['viewerKey', 'templateKey'], new SfForwardedCopy2("/source_855bb91f8aaaaecb9a13b01e",'human session situation admission'))
     const settled = settleTtrpgOpenSessionSituationAdmissionV1({ state, content: parseTtrpgOpenSituationFrozenContentV1(payload.frozenContent),
       viewerKey: p.key(intent.viewerKey, 'actual admission human'), templateKey: p.key(intent.templateKey, 'admitted session definition'),
       instanceKey: p.key(payload.instanceKey, 'actual admitted instance'), sequence: event.sequence })
@@ -26,10 +27,10 @@ export function applyTtrpgOpenSessionSituationEventV1(state: ProductRuntimeState
     return true
   }
   if (event.type !== 'ttrpg.open.situation.accepted') return false
-  p.exact(payload, ['receipt', 'frozenContent', 'intent'], 'session situation acceptance')
+  p.exact(payload, ['receipt', 'frozenContent', 'intent'], new SfForwardedCopy2("/source_344ae02c684edd42a77a5316",'session situation acceptance'))
   const receipt = parseTtrpgOpenSessionSituationReceiptV2(payload.receipt), content = parseTtrpgOpenSituationFrozenContentV1(payload.frozenContent)
   const intent = p.record(payload.intent, receipt.version === 1 ? ['viewerKey', 'requestKey', 'candidateHash', 'templateHash', 'disclosure']
-    : ['mode', 'viewerKey', 'runId', 'requestKey', 'candidateHash', 'templateHash', 'authorizationBasisHash'], 'situation acceptance intent')
+    : ['mode', 'viewerKey', 'runId', 'requestKey', 'candidateHash', 'templateHash', 'authorizationBasisHash'], new SfForwardedCopy2("/source_29933480854f98de10e899ae",'situation acceptance intent'))
   const runtime = parseTtrpgRuntimeStateV2(state.ttrpg), run = runtime?.openRun, auth = runtime?.authorization
   const epoch = run?.coordination.epochs.find(e => e.epochKey === receipt.model.epochKey), seat = auth?.seats.find(s => s.viewerKey === intent.viewerKey)
   if (!runtime || !run || !auth || !epoch || epoch.status !== 'active' || epoch.epochKey !== run.coordination.activeEpochKey

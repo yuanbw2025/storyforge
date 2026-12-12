@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Author-owned pending-release intent, independent of runtime continuation authority. */
 import type { TtrpgOpenAuthoringV1, TtrpgCampaignContentV2, TtrpgSituationTemplateV1, TtrpgPredicateV1,
@@ -27,20 +28,20 @@ export function isTtrpgCompatibleOpeningTextFreeProfileV1(brief: Partial<Pick<Pr
   return media.imageCount === 0 && media.musicTrackCount === 0 && media.sfxCount === 0 && media.voiceLineCount === 0 && media.requiredMediaKinds.length === 0
 }
 export function parseTtrpgCompatibleOpeningRevisionV1(value: unknown): TtrpgCompatibleOpeningRevisionV1 {
-  const r = p.record(value, ['schema', 'version', 'baseReleaseHash', 'baseRuntimeSourceHash', 'baseContentHash', 'appendedTemplateKeys'], 'compatible opening revision')
-  const keys = p.keys(r.appendedTemplateKeys, 'new opening templates', 1000, 1); p.unique(keys, 'new opening templates')
-  return { schema: p.literal(r.schema, 'storyforge.ttrpg-compatible-opening-revision', 'opening revision schema'),
-    version: p.literal(r.version, 1, 'opening revision version'), baseReleaseHash: p.hash(r.baseReleaseHash, 'opening base release'),
-    baseRuntimeSourceHash: p.hash(r.baseRuntimeSourceHash, 'opening base source'), baseContentHash: p.hash(r.baseContentHash, 'opening base content'), appendedTemplateKeys: keys }
+  const r = p.record(value, ['schema', 'version', 'baseReleaseHash', 'baseRuntimeSourceHash', 'baseContentHash', 'appendedTemplateKeys'], new SfForwardedCopy2("/source_649700011d7ec669260a7cf8",'compatible opening revision'))
+  const keys = p.keys(r.appendedTemplateKeys, 'new opening templates', 1000, 1); p.unique(keys, new SfForwardedCopy2("/source_481dde401273c2de9d7f7ac0",'new opening templates'))
+  return { schema: p.literal(r.schema, 'storyforge.ttrpg-compatible-opening-revision', new SfForwardedCopy2("/source_5e47ba2326e7b7686a675577",'opening revision schema')),
+    version: p.literal(r.version, 1, new SfForwardedCopy2("/source_55f00b251ee087bac24cff04",'opening revision version')), baseReleaseHash: p.hash(r.baseReleaseHash, new SfForwardedCopy2("/source_82d58d57cee277dd82827a7f",'opening base release')),
+    baseRuntimeSourceHash: p.hash(r.baseRuntimeSourceHash, new SfForwardedCopy2("/source_87283aa0983dcf63d8e0d169",'opening base source')), baseContentHash: p.hash(r.baseContentHash, new SfForwardedCopy2("/source_3a073492f07610fe265a1ad5",'opening base content')), appendedTemplateKeys: keys }
 }
 export function parseTtrpgCompatibleOpeningRevision(value: unknown): TtrpgCompatibleOpeningRevision {
-  const raw = p.object(value, 'compatible opening revision')
+  const raw = p.object(value, new SfForwardedCopy2("/source_649700011d7ec669260a7cf8",'compatible opening revision'))
   if (raw.version === 1) return parseTtrpgCompatibleOpeningRevisionV1(value)
-  const r = p.record(raw, ['schema', 'version', 'baseReleaseHash', 'baseRuntimeSourceHash', 'baseContentHash', 'appendedTemplateKeys', 'appendedEffectPlanKeys'], 'compatible opening revision')
-  p.literal(r.version, 2, 'opening revision version')
+  const r = p.record(raw, ['schema', 'version', 'baseReleaseHash', 'baseRuntimeSourceHash', 'baseContentHash', 'appendedTemplateKeys', 'appendedEffectPlanKeys'], new SfForwardedCopy2("/source_649700011d7ec669260a7cf8",'compatible opening revision'))
+  p.literal(r.version, 2, new SfForwardedCopy2("/source_55f00b251ee087bac24cff04",'opening revision version'))
   const { appendedEffectPlanKeys: effects, ...base } = r
   return { ...parseTtrpgCompatibleOpeningRevisionV1({ ...base, version: 1 }), version: 2,
-    appendedEffectPlanKeys: p.unique(p.keys(effects, 'new opening effect plans', 1000, 1), 'new opening effect plans') }
+    appendedEffectPlanKeys: p.unique(p.keys(effects, 'new opening effect plans', 1000, 1), new SfForwardedCopy2("/source_03b7be8e277cebd66a00ffe9",'new opening effect plans')) }
 }
 /** Use the published definitions rather than assuming the old S2 proposal equals its adopted output. */
 export function ttrpgCompatibleOpeningAuthoringBaseV1(campaign: TtrpgCampaignContentV2,
@@ -52,7 +53,7 @@ export function ttrpgCompatibleOpeningAuthoringBaseV1(campaign: TtrpgCampaignCon
     runtimePolicy: campaign.runtimePolicy, ...(Object.prototype.hasOwnProperty.call(campaign, 'contextPolicy') ? { contextPolicy: campaign.contextPolicy } : {}) })
 }
 export function assertTtrpgCompatibleOpeningAuthoringV1(base: TtrpgOpenAuthoringV1, next: TtrpgOpenAuthoringV1): string[] {
-  p.unique(next.situationTemplates.flatMap(t => t.evidence.map(e => e.clueRef)), 'new opening evidence')
+  p.unique(next.situationTemplates.flatMap(t => t.evidence.map(e => e.clueRef)), new SfForwardedCopy2("/source_dca3a16b41ad56e558c551e2",'new opening evidence'))
   const byKey = new Map(next.situationTemplates.map(t => [t.templateKey, t]))
   if (base.situationTemplates.some(t => stable(t) !== stable(byKey.get(t.templateKey)))) p.fail(new SfForwardedCopy("/source_580491ed7c5fda8422580ccb",'兼容开局必须保留已发布的全部原局势定义'))
   const previous = new Set(base.situationTemplates.map(t => t.templateKey))
@@ -107,7 +108,7 @@ export function cloneTtrpgCompatibleOpeningTemplateWithEffectsV2(input: {
   original: TtrpgSituationTemplateV1; effectPlanTemplates: TtrpgOpenEffectPlanTemplateV1[]; templateKey: string; title: string
 }): { template: TtrpgSituationTemplateV1; effectPlanTemplates: TtrpgOpenEffectPlanTemplateV1[] } {
   const { original, effectPlanTemplates, templateKey, title } = input
-  p.unique(effectPlanTemplates.map(plan => plan.planKey), 'original discovery plans')
+  p.unique(effectPlanTemplates.map(plan => plan.planKey), new SfForwardedCopy2("/source_bcc3e4aad4f21fff2ab08ebf",'original discovery plans'))
   const template = cloneTtrpgCompatibleOpeningTemplateV1(original, templateKey, title)
   const clues = new Map(original.evidence.map((evidence, i) => [evidence.clueRef, template.evidence[i].clueRef]))
   const copied = new Map<string, TtrpgOpenEffectPlanTemplateV1>()
@@ -132,7 +133,7 @@ export function cloneTtrpgCompatibleOpeningTemplateWithEffectsV2(input: {
 
 /** Append-only mechanical extension: exact old plans plus actually used local clue copies. */
 export function appendedTtrpgCompatibleOpeningEffectPlanKeysV2(base: OpeningEffects, next: OpeningEffects): string[] {
-  p.unique(next.effectPlanTemplates.map(plan => plan.planKey), 'new opening effect plans')
+  p.unique(next.effectPlanTemplates.map(plan => plan.planKey), new SfForwardedCopy2("/source_03b7be8e277cebd66a00ffe9",'new opening effect plans'))
   if (stable(next.effectPlanTemplates.slice(0, base.effectPlanTemplates.length)) !== stable(base.effectPlanTemplates)) {
     p.fail(new SfForwardedCopy("/source_520b5168aa4f24a0e307d945",'兼容开局必须完整保留已发布的原后果模板及顺序'))
   }
@@ -166,7 +167,7 @@ export function appendedTtrpgCompatibleOpeningEffectPlanKeysV2(base: OpeningEffe
 
 /** New local identities preserve the copied graph without colliding with published evidence. */
 export function cloneTtrpgCompatibleOpeningTemplateV1(original: TtrpgSituationTemplateV1, templateKey: string, title: string): TtrpgSituationTemplateV1 {
-  p.key(templateKey, 'new opening template'); p.text(title, 'new opening title', 300)
+  p.key(templateKey, 'new opening template'); p.text(title, new SfForwardedCopy2("/source_cd750f1391aa370be63c3fe2",'new opening title'), 300)
   if (templateKey === original.templateKey) p.fail(new SfForwardedCopy("/source_b5eed0933fa02e3f798db124",'复制的新开局必须有独立身份'))
   const obstacles = new Map(original.obstacles.map((o, i) => [o.obstacleKey, p.key(`${templateKey}.obstacle.${i + 1}`, 'new obstacle')]))
   const points = new Map(original.interventionPoints.map((o, i) => [o.pointKey, p.key(`${templateKey}.point.${i + 1}`, 'new point')]))

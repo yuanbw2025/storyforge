@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Explicit semantic identity grants. Original F13 scope and all mechanical owners remain immutable. */
 import type { TtrpgRuntimeStateV2 } from './open-runtime-contract'
@@ -28,7 +29,7 @@ const readable = (row: TtrpgOpenKnowledgeEntryV1, actor: string) => row.audience
 
 /** Per-read index only. Mutable heads and lookalike imported records never share a cached authority. */
 export function ttrpgOpenIdentityNamesFromJournalV1(operations: readonly TtrpgOpenEntityOperationV1[], runtimeSourceHash: string) {
-  p.unique(operations.map(row => row.plan.operationKey), 'original identity operation keys')
+  p.unique(operations.map(row => row.plan.operationKey), new SfForwardedCopy2("/source_a7a0878ab3685018cf485e01",'original identity operation keys'))
   const byOperation = new Map(operations.map(row => [row.plan.operationKey, row]))
   const content = new Map<string, TtrpgRuntimeContentV2>()
   return ttrpgOpenRuntimeEntityReferenceJournalRowsV1(operations, runtimeSourceHash).map(row => {

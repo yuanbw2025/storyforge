@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Versioned semantic identity knowledge. It does not amend original F13 scope. */
 import { parseTtrpgOpenSourceRefV1, type TtrpgOpenSourceRefV1 } from './open-coordination'
@@ -25,27 +26,27 @@ const entityRef = (value: unknown, label: string) => {
   return key
 }
 export function parseTtrpgOpenIdentityKnowledgeRequestV1(value: unknown): TtrpgOpenIdentityKnowledgeRequestV1 {
-  const row = p.record(value, ['mode', 'actorKey', 'sourceKnowledgeKey', 'entityRefs', 'audience', 'recipientActorKeys'], 'identity knowledge request')
-  const mode = p.oneOf(row.mode, ['observation', 'share'], 'identity knowledge mode'), audience = p.oneOf(row.audience, ['private', 'party', 'public'], 'identity knowledge audience')
+  const row = p.record(value, ['mode', 'actorKey', 'sourceKnowledgeKey', 'entityRefs', 'audience', 'recipientActorKeys'], new SfForwardedCopy2("/source_075713542213bbf28e74a639",'identity knowledge request'))
+  const mode = p.oneOf(row.mode, ['observation', 'share'], new SfForwardedCopy2("/source_e6dc3e27245e5d1a3d4bd0a0",'identity knowledge mode')), audience = p.oneOf(row.audience, ['private', 'party', 'public'], new SfForwardedCopy2("/source_f8db075167592263b08a2030",'identity knowledge audience'))
   const actorKey = p.nullable(row.actorKey, p.key, 'identity knowledge actor'), recipientActorKeys = p.keys(row.recipientActorKeys, 'identity knowledge recipients', 1000, audience === 'public' ? 0 : 1)
   const entityRefs = p.list(row.entityRefs, 'learned identity references', value => entityRef(value, 'learned entity'), 20, 1)
-  p.unique(entityRefs, 'learned identities')
+  p.unique(entityRefs, new SfForwardedCopy2("/source_4e27f3c4d40e880a5c32839a",'learned identities'))
   if (mode === 'share' && actorKey === null || audience === 'public' && recipientActorKeys.length) p.fail(new SfForwardedCopy("/source_09a14259fd9d5a41ea65b4c7",'身份分享需要准确角色，公开知识不伪装私密接收者列表'))
   return { mode, actorKey, sourceKnowledgeKey: p.key(row.sourceKnowledgeKey, 'identity knowledge source'), entityRefs, audience, recipientActorKeys }
 }
 export function parseTtrpgOpenKnowledgeIdentityGrantV1(value: unknown): TtrpgOpenKnowledgeIdentityGrantV1 {
   const row = p.record(value, ['schema', 'version', 'mode', 'runtimeSourceHash', 'rulePackContentHash', 'sourceKnowledgeKey', 'sourceAcquisitionRef', 'sourceKnowledgeHash',
-    'viewerKey', 'actorKey', 'authorizationRef', 'authorizationEpochKey', 'submissionKey', 'baseStateHash', 'confirmationHash', 'identities'], 'identity knowledge grant')
+    'viewerKey', 'actorKey', 'authorizationRef', 'authorizationEpochKey', 'submissionKey', 'baseStateHash', 'confirmationHash', 'identities'], new SfForwardedCopy2("/source_087b14e4c5680d02d6cb12db",'identity knowledge grant'))
   const identities = p.list(row.identities, 'learned identity records', value => {
-    const r = p.record(value, ['entityRef', 'kind', 'name', 'sourceRef', 'operationKey', 'planHash'], 'learned identity')
-    return { entityRef: entityRef(r.entityRef, 'learned entity'), kind: p.oneOf(r.kind, ['actor', 'location', 'item'], 'learned entity kind'), name: p.text(r.name, 'learned identity name', 1000),
-      sourceRef: parseTtrpgOpenSourceRefV1(r.sourceRef), operationKey: p.key(r.operationKey, 'original identity operation'), planHash: p.hash(r.planHash, 'original identity plan') }
+    const r = p.record(value, ['entityRef', 'kind', 'name', 'sourceRef', 'operationKey', 'planHash'], new SfForwardedCopy2("/source_760771e102eb8585bc9e1cc4",'learned identity'))
+    return { entityRef: entityRef(r.entityRef, 'learned entity'), kind: p.oneOf(r.kind, ['actor', 'location', 'item'], new SfForwardedCopy2("/source_0cc5855cc7c56a0fdaa855bd",'learned entity kind')), name: p.text(r.name, new SfForwardedCopy2("/source_f84066098b938af4fa576427",'learned identity name'), 1000),
+      sourceRef: parseTtrpgOpenSourceRefV1(r.sourceRef), operationKey: p.key(r.operationKey, 'original identity operation'), planHash: p.hash(r.planHash, new SfForwardedCopy2("/source_27d6c5abef19720ca5f0ae67",'original identity plan')) }
   }, 20, 1)
-  p.unique(identities.map(r => r.entityRef), 'learned identity records')
+  p.unique(identities.map(r => r.entityRef), new SfForwardedCopy2("/source_543d1bf1da98953883b18034",'learned identity records'))
   if (identities.some((r, i) => i > 0 && identities[i - 1].entityRef >= r.entityRef)) p.fail(new SfForwardedCopy("/source_fe0b9ea873fa24ba6cab49f6",'已知身份须保留规范顺序'))
-  return { schema: p.literal(row.schema, 'storyforge.ttrpg-open-knowledge-identities', 'identity knowledge schema'), version: p.literal(row.version, 1, 'identity knowledge version'),
-    mode: p.oneOf(row.mode, ['observation', 'share'], 'identity knowledge mode'), runtimeSourceHash: p.hash(row.runtimeSourceHash, 'identity runtime source'), rulePackContentHash: p.hash(row.rulePackContentHash, 'identity rules'),
-    sourceKnowledgeKey: p.key(row.sourceKnowledgeKey, 'identity knowledge source'), sourceAcquisitionRef: parseTtrpgOpenSourceRefV1(row.sourceAcquisitionRef), sourceKnowledgeHash: p.hash(row.sourceKnowledgeHash, 'original knowledge hash'),
+  return { schema: p.literal(row.schema, 'storyforge.ttrpg-open-knowledge-identities', new SfForwardedCopy2("/source_b94f55629081a7a0f4f30055",'identity knowledge schema')), version: p.literal(row.version, 1, new SfForwardedCopy2("/source_ba2655cb39aa2dd8c0858a78",'identity knowledge version')),
+    mode: p.oneOf(row.mode, ['observation', 'share'], new SfForwardedCopy2("/source_e6dc3e27245e5d1a3d4bd0a0",'identity knowledge mode')), runtimeSourceHash: p.hash(row.runtimeSourceHash, new SfForwardedCopy2("/source_4d12c378aebe02c45f8a5e10",'identity runtime source')), rulePackContentHash: p.hash(row.rulePackContentHash, new SfForwardedCopy2("/source_e895d2f7f548dc655d2112b7",'identity rules')),
+    sourceKnowledgeKey: p.key(row.sourceKnowledgeKey, 'identity knowledge source'), sourceAcquisitionRef: parseTtrpgOpenSourceRefV1(row.sourceAcquisitionRef), sourceKnowledgeHash: p.hash(row.sourceKnowledgeHash, new SfForwardedCopy2("/source_dc1d09d683b01a23c678f78d",'original knowledge hash')),
     viewerKey: p.key(row.viewerKey, 'identity knowledge viewer'), actorKey: p.nullable(row.actorKey, p.key, 'identity knowledge actor'), authorizationRef: parseTtrpgOpenSourceRefV1(row.authorizationRef), authorizationEpochKey: p.key(row.authorizationEpochKey, 'identity knowledge window'),
-    submissionKey: p.key(row.submissionKey, 'identity knowledge submission'), baseStateHash: p.hash(row.baseStateHash, 'identity review basis'), confirmationHash: p.hash(row.confirmationHash, 'identity review confirmation'), identities }
+    submissionKey: p.key(row.submissionKey, 'identity knowledge submission'), baseStateHash: p.hash(row.baseStateHash, new SfForwardedCopy2("/source_3b6488d166433e1cd0ddc16c",'identity review basis')), confirmationHash: p.hash(row.confirmationHash, new SfForwardedCopy2("/source_92d8fda232e3491562553f74",'identity review confirmation')), identities }
 }

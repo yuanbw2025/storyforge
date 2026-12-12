@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Closed product profiles. A browser preference is only a proposal when an
  * explicit new execution is prepared, never authority to rewrite an old Run. */
@@ -22,11 +23,11 @@ export function currentTtrpgOpenVoiceProductProfileV1(voice?: TtrpgNarratorVoice
   return p.fail(new SfForwardedCopy("/source_b084fa0817a8e3511c682a19",'未知旁白声线，不能选择任意模型或人声'))
 }
 export function parseTtrpgOpenOriginalVoiceProfileV1(value: unknown): TtrpgOpenVoiceProductProfileV1 {
-  const row = p.object(value, 'original product voice profile'), { implementation, ...core } = row
+  const row = p.object(value, new SfForwardedCopy2("/source_e8cec404fce9929fa6ff06fa",'original product voice profile')), { implementation, ...core } = row
   const supported = [melo, male, female].find(profile => profile.profileId === row.profileId)
   if (!supported) p.fail(new SfForwardedCopy("/source_b6f425867a63e26873077a4d",'原旁白版本不受支持，保留原请求'))
   const { implementation: expectedImplementation, ...expectedCore } = supported
-  const impl = p.record(implementation, ['version', 'sources'], 'original voice implementation')
+  const impl = p.record(implementation, ['version', 'sources'], new SfForwardedCopy2("/source_4130126df5de7805b94d566b",'original voice implementation'))
   const sources = p.list(impl.sources, 'original voice sources', (value, label) => {
     const source = p.record(value, ['path', 'sha256'], label)
     return { path: p.text(source.path, label, 300), sha256: p.hash(source.sha256, label) }

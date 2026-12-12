@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { attachTtrpgFactDeskPresentation, ttrpgFactPredicateCopy, ttrpgFactScalarCopy, ttrpgFactReferenceCopy } from '../../i18n/ttrpg-fact-copy'
@@ -132,9 +133,9 @@ async function readModelDesk(input: Input & { requestKey?: string }, purpose: Pu
   }
   let modelIdentity: { provider: string; model: string } | null = null
   if (read && call) {
-    const rendered = p.object(p.json(await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: 'rendered-request', contentHash: call.requestHash })), 'original Oracle request')
-    const model = p.record(rendered.modelIdentity, ['provider', 'model'], 'original Oracle model')
-    modelIdentity = { provider: p.text(model.provider, 'original provider', 64), model: p.text(model.model, 'original model', 200) }
+    const rendered = p.object(p.json(await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: 'rendered-request', contentHash: call.requestHash })), new SfForwardedCopy2("/source_1e429a69a5d7ca6c26af76b7",'original Oracle request'))
+    const model = p.record(rendered.modelIdentity, ['provider', 'model'], new SfForwardedCopy2("/source_9d8cf4dbf203002ca2f0917a",'original Oracle model'))
+    modelIdentity = { provider: p.text(model.provider, new SfForwardedCopy2("/source_fae72055530860e7fe031190",'original provider'), 64), model: p.text(model.model, new SfForwardedCopy2("/source_ceb82430d67f8111a77c14d9",'original model'), 200) }
   }
   let unavailable = ''
   let unavailableCopy: Error | ProjectCopyText | null = null
@@ -224,7 +225,7 @@ async function requestModelDesk(input: OracleRequest & { purpose: 'oracle' } | N
   const page = await readModelDesk(input, input.purpose)
   const selection = page?.catalog.find(row => row.snapshotHash === input.snapshotHash && (input.purpose === 'oracle'
     ? stable(row.oracleSourceRef) === stable(input.oracleSourceRef) : stable(row.reviewSourceRef) === stable(input.reviewSourceRef) && row.reviewHash === input.reviewHash))
-  const cost = p.number(input.maximumCostUsd, '本次实例事实预留上限', 0, 1000)
+  const cost = p.number(input.maximumCostUsd, new SfForwardedCopy2("/source_befd0d7afc849891cfadfcca",'本次实例事实预留上限'), 0, 1000)
   if (!page?.canRequest || page.sequence !== input.expectedSequence || !selection || cost > page.maximumCostUsd) throw new SfProjectCopyError("/source_7e769b3af7a4e4546ed44634", '原咨询、对象范围或进度已变化，请重新读取并确认。')
   const loaded = await loadTtrpgOpenFactDeskOwnerV1(input)
   if (!loaded || loaded.state.lastSequence !== page.sequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_77221627cbf180a917878510",'准备实例事实咨询期间进度已变化。'))

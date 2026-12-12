@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Public projection proof. A clock observation, rule affordance or actor name is never
  * relabeled as a full GM definition, effect plan, private biography or current owner. */
@@ -26,7 +27,7 @@ export function assertTtrpgOpenPublicSituationDraftMaterialV1(snapshot: TtrpgOpe
   const frame = get('public-situation-frame') as Context['frame'] | undefined
   const rules = get('public-situation-rules') as Context['rules'] | undefined
   const identities = get('public-situation-identities') as { personalization: Context['personalization']; npcDriverKeys: string[] } | undefined
-  const currentFacts = full.filter(row => row.suffix.startsWith('public-situation-entry.')).map(row => p.object(row.value, 'common material').entry as Context['entries'][number])
+  const currentFacts = full.filter(row => row.suffix.startsWith('public-situation-entry.')).map(row => p.object(row.value, new SfForwardedCopy("/source_d10f66767524e15e476f9f66",'common material')).entry as Context['entries'][number])
     .filter(entry => entry.kind === 'confirmed-session-fact' || entry.kind === 'release-observation' && entry.value.authority === 'invariant')
   const whyNow = new Set([...(frame?.clocks.map(row => 'clock:' + row.clockKey) ?? []), ...currentFacts.flatMap(entry =>
     entry.kind === 'confirmed-session-fact' ? ['session:' + entry.value.factKey]
@@ -54,7 +55,7 @@ export async function reviewTtrpgOpenDeliveredPublicSituationV1(input: {
   const rules = body('public-situation-rules') as Context['rules']
   const identities = body('public-situation-identities') as { personalization: Context['personalization']; npcDriverKeys: string[] }
   const instanceResource = snapshot.resources.find(row => row.suffix === 'public-situation-instances')
-  const instances = instanceResource ? (p.object(instanceResource.value, 'common instances').identities as Array<{ entityRef: string; kind: string }>) : []
+  const instances = instanceResource ? (p.object(instanceResource.value, new SfForwardedCopy("/source_e3212b98d213846a5212bf7e",'common instances')).identities as Array<{ entityRef: string; kind: string }>) : []
   const assignment = body('public-situation-assignment') as { assignedTemplateKey: string; requestKey: string; basisHash: string }
   if (assignment.assignedTemplateKey !== snapshot.basis.assignedTemplateKey || assignment.requestKey !== snapshot.requestKey
     || assignment.basisHash !== snapshot.authorizationBasisHash
@@ -69,7 +70,7 @@ export async function reviewTtrpgOpenDeliveredPublicSituationV1(input: {
     if (!references.some(row => row.kind === kind && row.ref === ref && row.resourceKey === read.resourceKey)) references.push({ kind, ref, projection, ...read })
   }
   const entries = snapshot.resources.filter(row => row.suffix.startsWith('public-situation-entry.')).map(row => ({
-    suffix: row.suffix, entry: (p.object(row.value, 'common entry').entry as Context['entries'][number]) }))
+    suffix: row.suffix, entry: (p.object(row.value, new SfForwardedCopy("/source_bd2ad69d6cb2bd1c59e37f3b",'common entry')).entry as Context['entries'][number]) }))
   const fact = (key: string, currentOnly = false) => {
     const found = entries.find(row => (row.entry.kind === 'release-observation' && row.entry.value.factRef === key
       && (!currentOnly || row.entry.value.authority === 'invariant'))

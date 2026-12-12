@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Human read/review surface. Pending confirmations are process-local and cannot be imported or copied. */
 import type { WorkspaceScope } from '../types'
@@ -47,7 +48,7 @@ export async function prepareTtrpgOpenIdentityKnowledgeV1(input: TtrpgOpenIdenti
 export async function confirmTtrpgOpenIdentityKnowledgeReviewV1(input: TtrpgOpenIdentityKnowledgeDeskInputV1 & {
   review: TtrpgOpenIdentityKnowledgeReviewV1; decision: 'confirm-these-identities-and-recipients'
 }) {
-  p.literal(input.decision, 'confirm-these-identities-and-recipients', 'identity explicit confirmation')
+  p.literal(input.decision, 'confirm-these-identities-and-recipients', new SfForwardedCopy2("/source_a34d70eb4b548e3a6008ea79",'identity explicit confirmation'))
   const saved = reviews.get(input.review)
   if (!saved || saved.body !== stable(input.review) || stable(saved.input) !== stable({ scope: input.scope, sessionId: input.sessionId, viewerKey: input.viewerKey })) p.fail(new SfForwardedCopy("/source_124ae64479e5097b463d36e4",'请在本人页面重新核对身份与接收者；复制或刷新不恢复待确认权限'))
   return confirmTtrpgOpenIdentityKnowledgeV1({ sessionId: input.sessionId, viewerKey: input.viewerKey, request: saved.request, submissionKey: saved.submissionKey,

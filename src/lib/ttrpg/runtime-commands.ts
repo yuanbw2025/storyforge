@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertTtrpgOpenKnowledgeSourceCompatibleV1 } from './open-release-compatibility'
 import { prepareTtrpgOpenContinuationStartV1 } from './open-release-continuation-start'
@@ -751,7 +752,7 @@ export async function consultTtrpgOracleV1(input: FormalTtrpgCommandEnvelope & {
 }): Promise<ProductRuntimeEvent> {
   const viewerKey = openKey(input.viewerKey, 'Oracle viewer');
   const oracleKey = openKey(input.oracleKey, 'Oracle key');
-  const question = openText(input.question, 'Oracle question', 2000);
+  const question = openText(input.question, new SfForwardedCopy("/source_f6e155a33efcfb90a62926d7",'Oracle question'), 2000);
   const likelihoodTierKey = input.likelihoodTierKey == null ? null : openKey(input.likelihoodTierKey, 'Oracle likelihood');
   const commandId = normalizeCommandId(input.commandId);
   return appendFormalTtrpgCommand({ ...input, commandId, type: 'ttrpg.oracle.consulted',
@@ -890,7 +891,7 @@ export async function commitTtrpgOpenOracleFactV1(input: FormalTtrpgCommandEnvel
   viewerKey: string; oracleSourceRef: TtrpgOpenSourceRefV1; proposal: TtrpgOpenOracleFactProposalV1; candidateHash: string;
 }): Promise<ProductRuntimeEvent> {
   const viewerKey = openKey(input.viewerKey, 'fact viewer'), proposal = parseTtrpgOpenOracleFactProposalV1(input.proposal);
-  const oracleSourceRef = parseTtrpgOpenSourceRefV1(input.oracleSourceRef), candidateHash = openHash(input.candidateHash, 'fact candidate hash');
+  const oracleSourceRef = parseTtrpgOpenSourceRefV1(input.oracleSourceRef), candidateHash = openHash(input.candidateHash, new SfForwardedCopy("/source_a9997787a7aac2240f999606",'fact candidate hash'));
   return appendFormalTtrpgCommand({ ...input, type: 'ttrpg.fact.asserted', intent: { viewerKey, oracleSourceRef, proposal, candidateHash },
     build: async context => {
       return buildTtrpgOpenFactAssertionV1(context, { viewerKey, proposal, oracleSourceRef, candidateHash, baseStateHash: input.baseStateHash });
@@ -905,7 +906,7 @@ export async function commitTtrpgOpenOracleRuntimeEntityFactV1(input: FormalTtrp
 }): Promise<ProductRuntimeEvent> {
   if (input.referencePolicy !== 'committed-runtime-entities-v1') throw new SfProjectCopyError("/source_d8b898fe0906b212c8c68fd3", '请明确确认本次事实只引用已实际创建的运行实体。');
   const viewerKey = openKey(input.viewerKey, 'runtime fact viewer'), proposal = parseTtrpgOpenOracleFactProposalV1(input.proposal);
-  const oracleSourceRef = parseTtrpgOpenSourceRefV1(input.oracleSourceRef), candidateHash = openHash(input.candidateHash, 'runtime fact candidate');
+  const oracleSourceRef = parseTtrpgOpenSourceRefV1(input.oracleSourceRef), candidateHash = openHash(input.candidateHash, new SfForwardedCopy("/source_0571b3bc996bcde09ca03e0a",'runtime fact candidate'));
   return appendFormalTtrpgCommand({ ...input, type: 'ttrpg.fact.asserted',
     intent: { viewerKey, oracleSourceRef, proposal, candidateHash, referencePolicy: input.referencePolicy },
     build: context => buildTtrpgOpenFactAssertionV1(context, { viewerKey, proposal, oracleSourceRef, candidateHash,
@@ -933,7 +934,7 @@ async function commitTtrpgOpenSemanticCandidateFactV1(input: FormalTtrpgCommandE
     throw new SfProjectCopyError("/source_e2632dba298eb71579ecc757", '[ttrpg-open-oracle] 必须明确选择并确认一个候选事实');
   }
   const viewerKey = openKey(input.viewerKey, 'fact viewer'), requestKey = openKey(input.requestKey, 'Oracle request'),
-    modelHash = openHash(input.candidateHash, 'Oracle candidate');
+    modelHash = openHash(input.candidateHash, new SfForwardedCopy("/source_5e92a1569593a0bed50b391f",'Oracle candidate'));
   const session = await db.productRuntimeSessions.get(input.sessionId);
   if (!session) throw new SfProjectCopyError("/source_01890ade7cc8ed3aab39008b", '[ttrpg-open-oracle] 团局不存在');
   const scope = await resolveScope({ scope: { projectId: session.projectId, worldId: session.worldId!, workId: session.workId! } });
@@ -1003,9 +1004,9 @@ async function reviewTtrpgOpenSemanticCandidateV1(input: FormalTtrpgCommandEnvel
   viewerKey: string; runId: number; requestKey: string; candidateHash: string;
   interpretationDecision: 'accept' | 'reject'; interpretationReason: string | null; choices: TtrpgOpenOracleReviewChoiceV1[];
 }, common: boolean): Promise<ProductRuntimeEvent> {
-  const viewerKey = openKey(input.viewerKey, 'review viewer'), requestKey = openKey(input.requestKey, 'review request'), candidateHash = openHash(input.candidateHash, 'review candidate');
+  const viewerKey = openKey(input.viewerKey, 'review viewer'), requestKey = openKey(input.requestKey, 'review request'), candidateHash = openHash(input.candidateHash, new SfForwardedCopy("/source_9b0e4f8fd51b06889ca7ab0c",'review candidate'));
   const choices = openList(input.choices,'Oracle review choices',parseTtrpgOpenOracleReviewChoiceV1,3).sort((a,b) => a.proposalIndex - b.proposalIndex);
-  const interpretationReason = input.interpretationReason === null ? null : openText(input.interpretationReason, 'interpretation reason', 2000);
+  const interpretationReason = input.interpretationReason === null ? null : openText(input.interpretationReason, new SfForwardedCopy("/source_9bfa004a8211a9d3c2f38603",'interpretation reason'), 2000);
   if (!['accept','reject'].includes(input.interpretationDecision)) throw new SfProjectCopyError("/source_b4e8947ca99c26f950077376", '[ttrpg-open-oracle] 必须明确审阅解释');
   const session = await db.productRuntimeSessions.get(input.sessionId);
   if (!session) throw new SfProjectCopyError("/source_01890ade7cc8ed3aab39008b", '[ttrpg-open-oracle] 团局不存在');
@@ -1095,7 +1096,7 @@ export async function previewTtrpgOpenHumanFactCommandV1(context: TtrpgFormalBui
   return buildTtrpgOpenFactAssertionV1(context, { ...input.action, viewerKey: input.viewerKey });
 }
 export async function retireTtrpgOpenSessionFactV1(input: FormalTtrpgCommandEnvelope & { viewerKey: string; factKey: string; reason: string }): Promise<ProductRuntimeEvent> {
-  const viewerKey = openKey(input.viewerKey, 'fact retirement viewer'), factKey = openKey(input.factKey, 'retired fact key'), reason = openText(input.reason, 'fact retirement reason', 1000);
+  const viewerKey = openKey(input.viewerKey, 'fact retirement viewer'), factKey = openKey(input.factKey, 'retired fact key'), reason = openText(input.reason, new SfForwardedCopy("/source_d58c0e7fa82cd6c9ef194402",'fact retirement reason'), 1000);
   return appendFormalTtrpgCommand({ ...input, type: 'ttrpg.fact.retired', intent: { viewerKey, factKey, reason },
     build: context => buildTtrpgOpenFactRetirementV1(context, viewerKey, factKey, reason),
   });
@@ -1316,7 +1317,7 @@ export async function delegateTtrpgOpenHostingV1(input: FormalTtrpgCommandEnvelo
 export async function stopTtrpgOpenHostingV1(input: FormalTtrpgCommandEnvelope & {
   epochKey: string;viewerKey: string;reason: string
 }): Promise<ProductRuntimeEvent> {
-  const epochKey = openKey(input.epochKey,'hosting epoch'),viewerKey = openKey(input.viewerKey,'hosting viewer'),reason = openText(input.reason,'hosting stop reason',2000);
+  const epochKey = openKey(input.epochKey,'hosting epoch'),viewerKey = openKey(input.viewerKey,'hosting viewer'),reason = openText(input.reason,new SfForwardedCopy("/source_6e1a2e4458e34dde1b71f9da",'hosting stop reason'),2000);
   return appendFormalTtrpgCommand({ ...input,type: 'ttrpg.open.hosting.stopped',intent: { epochKey,viewerKey,reason },build: async context => {
     const runtime = parseTtrpgRuntimeStateV2(context.state.ttrpg);
     if (!runtime?.authorization) throw new SfProjectCopyError("/source_e9fb9fbab304a561956e8e44", '[ttrpg-hosting] 团局缺少当前授权');
@@ -1674,7 +1675,7 @@ export async function clarifyTtrpgOpenIntentCandidateV2(input: TtrpgOpenClarific
   return clarifyTtrpgOpenIntentCandidate(input,2);
 }
 async function clarifyTtrpgOpenIntentCandidate(input: TtrpgOpenClarificationInput,routingVersion: 1 | 2): Promise<ProductRuntimeEvent> {
-  const viewerKey = openKey(input.viewerKey,'clarifying human'),requestKey = openKey(input.requestKey,'original request'),candidateHash = openHash(input.candidateHash,'original candidate');
+  const viewerKey = openKey(input.viewerKey,'clarifying human'),requestKey = openKey(input.requestKey,'original request'),candidateHash = openHash(input.candidateHash,new SfForwardedCopy("/source_f006b943b20fdde9ccb5775b",'original candidate'));
   const selection = parseTtrpgOpenIntentSelectionV1(input.selection),expectedCount = input.expectedCount;
   if (!Number.isInteger(expectedCount) || expectedCount < 0 || expectedCount >= 3) throw new SfProjectCopyError("/source_a6de11c7acef32539de5556a", '同一澄清线程最多提交三次补充');
   const effectBindings = structuredClone(input.effectBindings ?? {}),discovery = input.discovery === undefined ? undefined : structuredClone(input.discovery);
@@ -1725,7 +1726,7 @@ async function startTtrpgOpenSemanticOperationV1(input: TtrpgOpenSemanticOperati
   const viewerKey = openKey(input.viewerKey, 'viewerKey'), candidateHash = openHash(input.candidateHash, 'candidateHash');
   const requestKey = openKey(input.requestKey, 'requestKey');
   const effectBindings = structuredClone(input.effectBindings ?? {});
-  const clarificationHash = input.clarificationHash === undefined ? undefined : openHash(input.clarificationHash,'clarification hash');
+  const clarificationHash = input.clarificationHash === undefined ? undefined : openHash(input.clarificationHash,new SfForwardedCopy("/source_0d818ec530f2bc20564af595",'clarification hash'));
   const before = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg);
   if (!before) throw new SfProjectCopyError("/source_ffca863f02c2d89312674cfe", '[ttrpg-open-intent] 团局尚未启动');
   const commandId = await ttrpgOpenScopedKeyV1(before.sessionKey, 'intent.operation', [requestKey, candidateHash,...(clarificationHash ? [clarificationHash] : [])]);
@@ -1894,7 +1895,7 @@ export async function selectTtrpgOpenOperationEffectV1(input: TtrpgOpenOperation
 /** Withdrawal preserves the journal and cannot abandon already committed business effects. */
 export async function disposeTtrpgOpenIntentV1(input: TtrpgOpenOperationCommandV1 & { reason: string }): Promise<ProductRuntimeEvent> {
   const envelope = await openOperationEnvelopeV1(input, "disposed");
-  const reason = openText(input.reason, "dispose reason", 2000);
+  const reason = openText(input.reason, new SfForwardedCopy("/source_1256555bfc1159d9c65a2b8b","dispose reason"), 2000);
   return appendFormalTtrpgCommand({ ...envelope, type: "ttrpg.open.intent.disposed",
     intent: { operationKey: input.operationKey, frozenPlanHash: input.frozenPlanHash, viewerKey: input.viewerKey, reason },
     build: async context => {
@@ -2160,13 +2161,13 @@ export async function advanceTtrpgOpenPressureV1(input: TtrpgOpenOperationComman
   const receipt = current?.openRun?.ruleReceipts.find(r => r.operationKey === input.operationKey);
   if (!current || !operation || !receipt || operation.planHash !== input.frozenPlanHash) throw new SfProjectCopyError("/source_e67125c3f4b05538d4396d4a", '[ttrpg-pressure] 操作或真实检定不存在。');
   const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, input.commandId]).first();
-  const priorActionKey = prior ? pressureParse.key(pressureParse.object(parseEventPayload(prior).intent, 'pressure prior intent').actionKey, 'pressure prior action') : null;
+  const priorActionKey = prior ? pressureParse.key(pressureParse.object(parseEventPayload(prior).intent, new SfForwardedCopy("/source_8bb289732e97b4471a919308",'pressure prior intent')).actionKey, 'pressure prior action') : null;
   const stepKey = nextTtrpgOpenOperationStepV1(operation)?.kind === 'pressure' ? ttrpgOpenTurnOwnerStepV1(operation,'pressure') : 'pressure';
   const cycle = current.openRun!.pressureCycles?.find(c => ttrpgOpenTurnCycleMatchesV1(c,operation,ttrpgOpenPressureRuleSourceV1(receipt),'pressure'));
   const action = cycle ? nextTtrpgOpenPressureActionV1(await readProductRuntimeState(input.sessionId), cycle) : null;
   const actionKey = priorActionKey ?? (!cycle ? `${stepKey}.plan` : action ? pressureActionKeyV1(action,stepKey) : `${stepKey}.settled`);
   const envelope = await openOperationEnvelopeV1(input, actionKey);
-  const type = prior ? pressureParse.oneOf(prior.type, ['ttrpg.open.pressure.planned', 'ttrpg.open.pressure.settled', 'ttrpg.clock.ticked', 'ttrpg.front.telegraphed', 'ttrpg.front.advanced', 'ttrpg.front.defeated'], 'pressure prior type') : !cycle ? 'ttrpg.open.pressure.planned' : !action ? 'ttrpg.open.pressure.settled'
+  const type = prior ? pressureParse.oneOf(prior.type, ['ttrpg.open.pressure.planned', 'ttrpg.open.pressure.settled', 'ttrpg.clock.ticked', 'ttrpg.front.telegraphed', 'ttrpg.front.advanced', 'ttrpg.front.defeated'], new SfForwardedCopy("/source_eb2e5aeed971c7c7aa971464",'pressure prior type')) : !cycle ? 'ttrpg.open.pressure.planned' : !action ? 'ttrpg.open.pressure.settled'
     : action.kind === 'tick' ? 'ttrpg.clock.ticked' : action.kind === 'telegraph' ? 'ttrpg.front.telegraphed' : action.kind === 'advance' ? 'ttrpg.front.advanced' : 'ttrpg.front.defeated';
   return appendFormalTtrpgCommand({ ...envelope, type,
     intent: { operationKey: input.operationKey, frozenPlanHash: input.frozenPlanHash, viewerKey: input.viewerKey, actionKey },
@@ -2213,7 +2214,7 @@ export async function advanceTtrpgOpenPressureV1(input: TtrpgOpenOperationComman
 export async function shareTtrpgOpenKnowledgeV1(input: FormalTtrpgCommandEnvelope & {
   viewerKey: string; request: TtrpgOpenKnowledgeShareRequestV1; confirmationHash: string;
 }): Promise<ProductRuntimeEvent> {
-  const viewerKey = openKey(input.viewerKey, 'share viewer'), request = parseTtrpgOpenKnowledgeShareRequestV1(input.request), confirmationHash = openHash(input.confirmationHash, 'share confirmation');
+  const viewerKey = openKey(input.viewerKey, 'share viewer'), request = parseTtrpgOpenKnowledgeShareRequestV1(input.request), confirmationHash = openHash(input.confirmationHash, new SfForwardedCopy("/source_d6745a972780e93ec51406b2",'share confirmation'));
   return appendFormalTtrpgCommand({ ...input, type: 'ttrpg.open.knowledge.shared', intent: { viewerKey, request, confirmationHash },
     build: async context => {
       const content = requireTtrpgOpenContent(context.ttrpgContent), runtime = parseTtrpgRuntimeStateV2(context.state.ttrpg);
@@ -2246,7 +2247,7 @@ export async function confirmTtrpgOpenIdentityKnowledgeV1(input: FormalTtrpgComm
   viewerKey: string; submissionKey: string; request: TtrpgOpenIdentityKnowledgeRequestV1; confirmationHash: string
 }): Promise<{ sequence: number; knowledgeKey: string }> {
   const viewerKey = openKey(input.viewerKey, 'identity viewer'), submissionKey = openKey(input.submissionKey, 'identity submission')
-  const request = parseTtrpgOpenIdentityKnowledgeRequestV1(input.request), confirmationHash = openHash(input.confirmationHash, 'identity confirmation')
+  const request = parseTtrpgOpenIdentityKnowledgeRequestV1(input.request), confirmationHash = openHash(input.confirmationHash, new SfForwardedCopy("/source_c3f2d8e5bc4be90d636ba83d",'identity confirmation'))
   request.entityRefs.sort(); request.recipientActorKeys.sort()
   const runtime = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg)
   if (!runtime?.openRun) throw new SfProjectCopyError("/source_7ac1dc1704fb5b6a1b56035f", '[ttrpg-knowledge] 身份确认需要有效 open 团局')
@@ -6096,10 +6097,10 @@ export async function advanceTtrpgOpenSituationsV1(input: TtrpgOpenOperationComm
   const stepKey = nextTtrpgOpenOperationStepV1(operation)?.kind === 'situations' ? ttrpgOpenTurnOwnerStepV1(operation,'situations') : 'situations';
   const cycle = runtime.openRun!.situationCycles?.find(c => ttrpgOpenTurnCycleMatchesV1(c,operation,ttrpgOpenPressureRuleSourceV1(receipt),'situations'));
   const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, input.commandId]).first();
-  const actionKey = prior ? pressureParse.key(pressureParse.object(parseEventPayload(prior).intent, 'situation prior intent').actionKey, 'situation prior key')
+  const actionKey = prior ? pressureParse.key(pressureParse.object(parseEventPayload(prior).intent, new SfForwardedCopy("/source_d242868b6a35adfbfc398df5",'situation prior intent')).actionKey, 'situation prior key')
     : ttrpgOpenSituationCycleActionKeyV1(cycle ? nextTtrpgOpenSituationCycleActionV1(state, cycle) : null, cycle,stepKey);
   const envelope = await openOperationEnvelopeV1(input, actionKey);
-  const type = prior ? pressureParse.oneOf(prior.type, ['ttrpg.open.situations.planned', 'ttrpg.open.situations.changed', 'ttrpg.open.situations.settled'], 'situation prior type')
+  const type = prior ? pressureParse.oneOf(prior.type, ['ttrpg.open.situations.planned', 'ttrpg.open.situations.changed', 'ttrpg.open.situations.settled'], new SfForwardedCopy("/source_8d650439e1898afbe93eda69",'situation prior type'))
     : !cycle ? 'ttrpg.open.situations.planned' : nextTtrpgOpenSituationCycleActionV1(state, cycle) ? 'ttrpg.open.situations.changed' : 'ttrpg.open.situations.settled';
   return appendFormalTtrpgCommand({ ...envelope, type, intent: { operationKey: input.operationKey, frozenPlanHash: input.frozenPlanHash, viewerKey: input.viewerKey, actionKey },
     build: async context => {
@@ -6152,7 +6153,7 @@ export async function evaluateTtrpgOpenOperationGatesV1(input: TtrpgOpenOperatio
   if (!rule) throw new SfProjectCopyError("/source_9247210a2e2e75d5fcb2c1ff", '[ttrpg-gates] 四门需要真实规则回执。');
   const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, input.commandId]).first();
   const evaluations = runtime.openRun!.gateReceipts?.filter(r => sameTtrpgOpenPressureSourceV1(r.ruleSourceRef, ttrpgOpenPressureRuleSourceV1(rule)) && r.actorKey === input.actorKey) ?? [];
-  const key = prior ? pressureParse.key(pressureParse.object(parseEventPayload(prior).intent, 'gate prior intent').actionKey, 'gate prior key') : input.actorKey ? `gates.${input.actorKey}.${evaluations.length}` : 'gates.settled';
+  const key = prior ? pressureParse.key(pressureParse.object(parseEventPayload(prior).intent, new SfForwardedCopy("/source_0c63b1846f2894a02aa7f82e",'gate prior intent')).actionKey, 'gate prior key') : input.actorKey ? `gates.${input.actorKey}.${evaluations.length}` : 'gates.settled';
   const envelope = await openOperationEnvelopeV1(input, key);
   return appendFormalTtrpgCommand({ ...envelope, type: input.actorKey ? 'ttrpg.open.gates.evaluated' : 'ttrpg.open.gates.settled',
     intent: { operationKey: input.operationKey, frozenPlanHash: input.frozenPlanHash, viewerKey: input.viewerKey, actionKey: key },
@@ -6180,7 +6181,7 @@ export const applyTtrpgOpenStageEffectV1 = (input: Parameters<typeof applyTtrpgO
 
 /** Explicit current human GM closure; private summary is not a public narrator candidate. */
 export async function closeTtrpgOpenStageV1(input: TtrpgOpenOperationCommandV1 & { summary: string }): Promise<ProductRuntimeEvent> {
-  const summary = pressureParse.text(input.summary, 'explicit stage summary'), envelope = await openOperationEnvelopeV1(input, 'stage.close');
+  const summary = pressureParse.text(input.summary, new SfForwardedCopy("/source_b8dbcaa64d8f1a9f6d0aa3ef",'explicit stage summary')), envelope = await openOperationEnvelopeV1(input, 'stage.close');
   return appendFormalTtrpgCommand({ ...envelope, type: 'ttrpg.open.stage.closed', intent: { operationKey: input.operationKey, frozenPlanHash: input.frozenPlanHash, viewerKey: input.viewerKey, summary, actionKey: 'stage.close' },
     build: async context => {
       const { runtime, operation } = await openOperationCallerV1(context, input, false), content = requireTtrpgOpenContent(context.ttrpgContent), run = runtime.openRun!, rule = run.ruleReceipts.find(r => r.operationKey === input.operationKey)!;
@@ -6200,8 +6201,8 @@ export async function advanceTtrpgOpenStageClosureV1(input: TtrpgOpenOperationCo
   const state = await readProductRuntimeState(input.sessionId), runtime = parseTtrpgRuntimeStateV2(state.ttrpg), cycle = runtime?.openRun?.stageClosures?.find(c => c.cycleKey === input.cycleKey);
   if (!cycle) throw new SfProjectCopyError("/source_47726bf80e2325fcf3710a51", '[ttrpg-stage] 实际收束周期不存在。');
   const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, input.commandId]).first(), tick = cycle.ticks.find(t => !t.completedRef);
-  const key = prior ? pressureParse.key(pressureParse.object(parseEventPayload(prior).intent, 'stage prior').actionKey, 'stage prior key') : tick ? `stage.clock.${tick.clockKey}` : 'stage.settled';
-  const envelope = await openOperationEnvelopeV1(input, key), type = prior ? pressureParse.oneOf(prior.type, ['ttrpg.open.stage.clock.advanced', 'ttrpg.open.stage.settled'], 'stage prior type') : tick ? 'ttrpg.open.stage.clock.advanced' : 'ttrpg.open.stage.settled';
+  const key = prior ? pressureParse.key(pressureParse.object(parseEventPayload(prior).intent, new SfForwardedCopy("/source_a7bdc2e7351219b37c730e1e",'stage prior')).actionKey, 'stage prior key') : tick ? `stage.clock.${tick.clockKey}` : 'stage.settled';
+  const envelope = await openOperationEnvelopeV1(input, key), type = prior ? pressureParse.oneOf(prior.type, ['ttrpg.open.stage.clock.advanced', 'ttrpg.open.stage.settled'], new SfForwardedCopy("/source_37e25bc5585666ed0a84f8dd",'stage prior type')) : tick ? 'ttrpg.open.stage.clock.advanced' : 'ttrpg.open.stage.settled';
   return appendFormalTtrpgCommand({ ...envelope, type, intent: { operationKey: input.operationKey, frozenPlanHash: input.frozenPlanHash, viewerKey: input.viewerKey, actionKey: key, cycleKey: input.cycleKey },
     build: async context => {
       const { runtime, operation } = await openOperationCallerV1(context, input), actual = runtime.openRun!.stageClosures?.find(c => c.cycleKey === input.cycleKey);
@@ -6352,7 +6353,7 @@ export async function applyTtrpgOpenAudioCueV1(input: FormalTtrpgCommandEnvelope
   uploadTicket?: TtrpgOpenAudioUploadTicketV1; generatedTicket?: TtrpgOpenAudioGeneratedTicketV2; decision: 'confirm-this-audio-and-audience'
 }): Promise<{ sequence: number }> {
   input = {...input, request: structuredClone(input.request)}
-  pressureParse.literal(input.decision, 'confirm-this-audio-and-audience', 'audio explicit confirmation')
+  pressureParse.literal(input.decision, 'confirm-this-audio-and-audience', new SfForwardedCopy("/source_102f17013ae5127680d780f2",'audio explicit confirmation'))
   const viewerKey = openKey(input.viewerKey, 'audio viewer'), submissionKey = openKey(input.submissionKey, 'audio submission'), request = parseTtrpgOpenAudioRequest(input.request)
   const runtime = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg)
   if (!runtime?.openRun) throw new SfProjectCopyError("/source_7398d42b3eb5200fb8ba229a", '[ttrpg-audio] 需要有效开放跑团')
@@ -6580,7 +6581,7 @@ export async function acceptTtrpgOpenEntityCandidateV1(input: FormalTtrpgCommand
   const owner = await (await import('../agent/run/event-store')).readInstanceAgentRunV1(scope, input.runId)
   if (owner.run.portableRuntimeOriginJson || owner.run.productRuntimeSessionId !== input.sessionId) throw new SfProjectCopyError("/source_7fda521bcedd4a896a35c9a3", '实体候选采用只允许准确原本地 Run；导入证据不授予新采用权限。')
   const runtime = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg)!
-  const requestKey = openKey(input.requestKey, 'entity original request'), candidateHash = openHash(input.candidateHash, 'entity original candidate')
+  const requestKey = openKey(input.requestKey, 'entity original request'), candidateHash = openHash(input.candidateHash, new SfForwardedCopy("/source_b0d6aa0ab185929a7c1ee35c",'entity original candidate'))
   const commandId = await ttrpgOpenScopedKeyV1(runtime.sessionKey, 'model-entity-plan', [requestKey, candidateHash])
   const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, commandId]).first()
   const event = await appendFormalTtrpgCommand({ ...input, commandId, baseSequence: prior?.baseSequence ?? input.baseSequence,
@@ -6616,7 +6617,7 @@ export async function confirmTtrpgOpenEntityOperationV1(input: FormalTtrpgComman
   viewerKey: string; operationKey: string; planHash: string; actorKey: string; decision: 'approve' | 'reject';
 }): Promise<ProductRuntimeEvent> {
   const viewerKey = openKey(input.viewerKey, 'entity approval viewer'), operationKey = openKey(input.operationKey, 'entity operation')
-  const planHash = openHash(input.planHash, 'entity original plan'), actorKey = openKey(input.actorKey, 'entity affected actor')
+  const planHash = openHash(input.planHash, new SfForwardedCopy("/source_283ee5161b8b443a98d94ea6",'entity original plan')), actorKey = openKey(input.actorKey, 'entity affected actor')
   if (input.decision !== 'approve' && input.decision !== 'reject') throw new SfProjectCopyError("/source_6ef95785a2a74bbc26a002bf", '请明确同意或拒绝原实体计划')
   const envelope = await openOperationEnvelopeV1({ ...input, viewerKey, operationKey, frozenPlanHash: planHash }, 'entity.approval.' + actorKey, "entity")
   return appendFormalTtrpgCommand({ ...input, ...envelope, type: 'ttrpg.open.entity.confirmed', intent: { viewerKey, operationKey, planHash, actorKey, decision: input.decision },
@@ -6631,7 +6632,7 @@ export async function confirmTtrpgOpenEntityOperationV1(input: FormalTtrpgComman
 export async function materializeTtrpgOpenEntityV1(input: FormalTtrpgCommandEnvelope & {
   viewerKey: string; operationKey: string; planHash: string;
 }): Promise<ProductRuntimeEvent> {
-  const viewerKey = openKey(input.viewerKey, 'entity commit viewer'), operationKey = openKey(input.operationKey, 'entity operation'), planHash = openHash(input.planHash, 'entity original plan')
+  const viewerKey = openKey(input.viewerKey, 'entity commit viewer'), operationKey = openKey(input.operationKey, 'entity operation'), planHash = openHash(input.planHash, new SfForwardedCopy("/source_283ee5161b8b443a98d94ea6",'entity original plan'))
   const envelope = await openOperationEnvelopeV1({ ...input, viewerKey, operationKey, frozenPlanHash: planHash }, 'entity.materialize', "entity")
   return appendFormalTtrpgCommand({ ...input, ...envelope, type: 'ttrpg.open.entity.materialized', intent: { viewerKey, operationKey, planHash },
     build: async context => {
@@ -6644,8 +6645,8 @@ export async function materializeTtrpgOpenEntityV1(input: FormalTtrpgCommandEnve
 export async function disposeTtrpgOpenEntityOperationV1(input: FormalTtrpgCommandEnvelope & {
   viewerKey: string; operationKey: string; planHash: string; reason: string;
 }): Promise<ProductRuntimeEvent> {
-  const viewerKey = openKey(input.viewerKey, 'entity dispose viewer'), operationKey = openKey(input.operationKey, 'entity operation'), planHash = openHash(input.planHash, 'entity original plan')
-  const reason = openText(input.reason, 'entity disposal reason', 2000)
+  const viewerKey = openKey(input.viewerKey, 'entity dispose viewer'), operationKey = openKey(input.operationKey, 'entity operation'), planHash = openHash(input.planHash, new SfForwardedCopy("/source_283ee5161b8b443a98d94ea6",'entity original plan'))
+  const reason = openText(input.reason, new SfForwardedCopy("/source_ffa85a75df319ac991adf86c",'entity disposal reason'), 2000)
   const envelope = await openOperationEnvelopeV1({ ...input, viewerKey, operationKey, frozenPlanHash: planHash }, 'entity.dispose', "entity")
   return appendFormalTtrpgCommand({ ...input, ...envelope, type: 'ttrpg.open.entity.disposed', intent: { viewerKey, operationKey, planHash, reason },
     build: async context => {
@@ -6703,7 +6704,7 @@ export async function cancelTtrpgOpenVoiceRequestForKernelV1(request: FormalTtrp
 export async function openTtrpgNextStageV1(input: FormalTtrpgCommandEnvelope & { viewerKey: string; templateKeys: readonly string[]; expectedPlanHash: string }): Promise<ProductRuntimeEvent> {
   const viewerKey = pressureParse.key(input.viewerKey, 'stage opening viewer');
   const templateKeys = pressureParse.keys(input.templateKeys, 'stage opening choices', 20, 1);
-  const expectedPlanHash = pressureParse.hash(input.expectedPlanHash, 'stage opening approval');
+  const expectedPlanHash = pressureParse.hash(input.expectedPlanHash, new SfForwardedCopy("/source_b8e0433decc15e9a49cc3fd7",'stage opening approval'));
   return appendFormalTtrpgCommand({ ...input, type: 'ttrpg.open.stage.opened', intent: { viewerKey, templateKeys, expectedPlanHash },
     build: async context => {
       const runtime = parseTtrpgRuntimeStateV2(context.state.ttrpg);

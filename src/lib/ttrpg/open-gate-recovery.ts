@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ttrpgOpenSituationCatalogV1, ttrpgOpenSessionSituationActorAccessV1, ttrpgOpenSessionSituationDiscoveryPolicyV1 } from './open-session-situation-catalog'
 /** Bounded real recovery. Receipts record admission/knowledge, never a replacement gate boolean. */
@@ -25,9 +26,9 @@ export interface TtrpgOpenGateRecoveryV1 {
   stoppedRef: TtrpgOpenSourceRefV1 | null; failedEvaluationRefs: TtrpgOpenSourceRefV1[]; stopReason: string | null;
 }
 export function parseTtrpgOpenGateRecoveryV1(value: unknown): TtrpgOpenGateRecoveryV1 {
-  const r = p.record(value, ['recoveryKey','sourceRef','operationKey','frozenPlanHash','authorizationEpochKey','actorKey','viewerKey','gateKey','evaluationRef','evaluationBasisHash','action','targetRef','result','reason','publicFieldsHash','publicFieldsJson','stoppedRef','failedEvaluationRefs','stopReason'], 'gate recovery')
+  const r = p.record(value, ['recoveryKey','sourceRef','operationKey','frozenPlanHash','authorizationEpochKey','actorKey','viewerKey','gateKey','evaluationRef','evaluationBasisHash','action','targetRef','result','reason','publicFieldsHash','publicFieldsJson','stoppedRef','failedEvaluationRefs','stopReason'], new SfForwardedCopy2("/source_68c8c0800125f75a7190824f",'gate recovery'))
   const sourceRef = parseTtrpgOpenSourceRefV1(r.sourceRef), evaluationRef = parseTtrpgOpenSourceRefV1(r.evaluationRef)
-  const action = p.oneOf(r.action, ['queue','evidence','none'], 'recovery action'), result = p.oneOf(r.result, ['activated','retained','duplicate','rejected','observed','unavailable'], 'recovery result')
+  const action = p.oneOf(r.action, ['queue','evidence','none'], new SfForwardedCopy2("/source_b4efa4b06cf69d37affd38ad",'recovery action')), result = p.oneOf(r.result, ['activated','retained','duplicate','rejected','observed','unavailable'], new SfForwardedCopy2("/source_4488f2e7d8cf925e1210e09f",'recovery result'))
   const targetRef = p.nullable(r.targetRef, p.key, 'recovery target'), publicFieldsHash = p.nullable(r.publicFieldsHash, p.hash, 'recovered fields hash'), publicFieldsJson = p.nullable(r.publicFieldsJson, p.text, 'recovered fields')
   const stoppedRef = p.nullable(r.stoppedRef, parseTtrpgOpenSourceRefV1, 'recovery stop'), failedEvaluationRefs = p.list(r.failedEvaluationRefs, 'failed evaluations', parseTtrpgOpenSourceRefV1, 1000), stopReason = p.nullable(r.stopReason, p.text, 'recovery stop reason')
   if (new Set(failedEvaluationRefs.map(ref => `${ref.sessionKey}:${ref.sequence}`)).size !== failedEvaluationRefs.length) p.fail(new SfForwardedCopy("/source_383285deb5d03ce3ae31138a",'停止评估来源重复'))
@@ -38,8 +39,8 @@ export function parseTtrpgOpenGateRecoveryV1(value: unknown): TtrpgOpenGateRecov
     || action !== 'evidence' && (publicFieldsHash !== null || publicFieldsJson !== null)
     || (stoppedRef === null) !== (failedEvaluationRefs.length === 0 && stopReason === null)
     || stoppedRef && (stopReason === null || stoppedRef.sessionKey !== sourceRef.sessionKey || stoppedRef.sequence <= sourceRef.sequence || failedEvaluationRefs.some(f => f.sessionKey !== sourceRef.sessionKey || f.sequence >= stoppedRef.sequence))) p.fail(new SfForwardedCopy("/source_45cd1a25703bdb941977ed6e",'恢复回执的真实来源/结果/停止不闭合'))
-  return { recoveryKey: p.key(r.recoveryKey,'recovery key'), sourceRef, operationKey: p.key(r.operationKey,'recovery operation'), frozenPlanHash: p.hash(r.frozenPlanHash,'recovery plan'), authorizationEpochKey: p.key(r.authorizationEpochKey,'recovery epoch'),
-    actorKey: p.key(r.actorKey,'recovery actor'), viewerKey: p.key(r.viewerKey,'recovery viewer'), gateKey: p.oneOf(r.gateKey,TTRPG_OPEN_GATE_KEYS,'recovery gate'), evaluationRef, evaluationBasisHash: p.hash(r.evaluationBasisHash,'recovery basis'),
+  return { recoveryKey: p.key(r.recoveryKey,'recovery key'), sourceRef, operationKey: p.key(r.operationKey,'recovery operation'), frozenPlanHash: p.hash(r.frozenPlanHash,new SfForwardedCopy2("/source_81d08e1b40d8d16b0403f6ae",'recovery plan')), authorizationEpochKey: p.key(r.authorizationEpochKey,'recovery epoch'),
+    actorKey: p.key(r.actorKey,'recovery actor'), viewerKey: p.key(r.viewerKey,'recovery viewer'), gateKey: p.oneOf(r.gateKey,TTRPG_OPEN_GATE_KEYS,new SfForwardedCopy2("/source_175ae173b8de375ed4d1e147",'recovery gate')), evaluationRef, evaluationBasisHash: p.hash(r.evaluationBasisHash,new SfForwardedCopy2("/source_a4677975ee665bb511bbad33",'recovery basis')),
     action, targetRef, result, reason: p.nullable(r.reason,p.text,'recovery reason'), publicFieldsHash, publicFieldsJson, stoppedRef, failedEvaluationRefs, stopReason }
 }
 export function ttrpgOpenGateRecoveryBasisV1(state: ProductRuntimeState, operationKey: string) {
@@ -100,7 +101,7 @@ export function settleTtrpgOpenGateRecoveryV1(input: { state: ProductRuntimeStat
   } else if (action === 'evidence') {
     const content = planned.terminal.frozenContent, evidence = ttrpgOpenSituationCatalogV1(content.campaign, runtime.openRun).templates.flatMap(t => t.evidence).find(e => e.clueRef === targetRef)!
     const entry = parseTtrpgOpenKnowledgeEntryV1({ knowledgeKey: input.recoveryKey, evidenceRef: evidence.clueRef, sourceFactRefs: evidence.sourceFactRefs, sourceResourceRefs: evidence.sourceResourceRefs,
-      acquisitionRef: sourceRef, audience: 'private', recipientActorKeys: [evaluation.actorKey], publicFieldsHash: p.hash(input.publicFieldsHash,'real recovery fields hash'), reliability: 'observed' })
+      acquisitionRef: sourceRef, audience: 'private', recipientActorKeys: [evaluation.actorKey], publicFieldsHash: p.hash(input.publicFieldsHash,new SfForwardedCopy2("/source_d63b05aa7aa7317446ed9a10",'real recovery fields hash')), reliability: 'observed' })
     if (runtime.openRun!.knowledge.some(k => k.knowledgeKey === entry.knowledgeKey)) p.fail(new SfForwardedCopy("/source_489d5f26246551e588f2db9e",'恢复知识身份重复'))
     runtime.openRun!.knowledge.push(entry)
     for (const instance of runtime.openRun!.situations.active.filter(i => ttrpgOpenSituationCatalogV1(content.campaign, runtime.openRun).byKey.get(i.templateKey)?.evidence.some(e => e.clueRef === evidence.clueRef))) if (!instance.discoveredEvidenceRefs.includes(evidence.clueRef)) instance.discoveredEvidenceRefs.push(evidence.clueRef)

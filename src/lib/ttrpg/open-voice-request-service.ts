@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Human request lifecycle only. No transport or model implementation lives in
  * this module, and a stored reservation never restores an in-memory grant. */
@@ -26,7 +27,7 @@ export async function reserveTtrpgOpenVoiceRequestV1(request: TtrpgOpenAudioRead
   readingConfirmation?: { review: TtrpgOpenVoiceReadingReviewV1; decision: typeof TTRPG_OPEN_VOICE_CONFIRM_READING_DECISION_V1 }
   decision: typeof TTRPG_OPEN_VOICE_RESERVE_DECISION_V1
 }) {
-  p.literal(request.decision, TTRPG_OPEN_VOICE_RESERVE_DECISION_V1, 'voice explicit reservation')
+  p.literal(request.decision, TTRPG_OPEN_VOICE_RESERVE_DECISION_V1, new SfForwardedCopy2("/source_938b6a40af45a6bb3766ee5f",'voice explicit reservation'))
   const input = snapshotInput(request), review = request.review, submissionKey = p.key(request.submissionKey, 'voice submission'), selection = structuredClone(request.part)
   const confirmation = request.readingConfirmation === undefined ? undefined : { review: request.readingConfirmation.review, decision: request.readingConfirmation.decision }
   const reviewed = await readTtrpgOpenReviewedVoiceScriptV1({ ...input, review }), loaded = await loadTtrpgOpenAudioReadStateV1(input)
@@ -34,7 +35,7 @@ export async function reserveTtrpgOpenVoiceRequestV1(request: TtrpgOpenAudioRead
   const part = parseTtrpgOpenVoicePartV1({ ...selection, textHash: await sha256Text(partText) }, reviewed.script.text)
   let reading: TtrpgOpenConfirmedVoiceReadingV1 | undefined
   if (confirmation !== undefined) {
-    p.literal(confirmation.decision, TTRPG_OPEN_VOICE_CONFIRM_READING_DECISION_V1, 'explicit original reading confirmation')
+    p.literal(confirmation.decision, TTRPG_OPEN_VOICE_CONFIRM_READING_DECISION_V1, new SfForwardedCopy2("/source_0080367966f38c7cf5ec491b",'explicit original reading confirmation'))
     const checked = await readTtrpgOpenReviewedVoiceReadingV1({ ...input, review: confirmation.review })
     if (checked.scriptHash !== reviewed.scriptHash || canonicalStringify(checked.part) !== canonicalStringify(part)
       || checked.preview.status !== 'ready-for-reading-review' || checked.preview.normalizedText === null || checked.preview.normalizedTextSha256 === null) p.fail(new SfForwardedCopy("/source_ea7936cbf783248d6ddc8336",'请先解决读法问题，并明确确认同一原文片段的准确读法'))
@@ -84,7 +85,7 @@ export async function reserveTtrpgOpenVoiceRequestV1(request: TtrpgOpenAudioRead
 }
 
 export async function cancelTtrpgOpenVoiceRequestV1(request: TtrpgOpenAudioReadInputV1 & { requestKey: string; decision: typeof TTRPG_OPEN_VOICE_CANCEL_DECISION_V1 }) {
-  p.literal(request.decision, TTRPG_OPEN_VOICE_CANCEL_DECISION_V1, 'voice explicit cancellation')
+  p.literal(request.decision, TTRPG_OPEN_VOICE_CANCEL_DECISION_V1, new SfForwardedCopy2("/source_4c702e2a3b15f01d820ee7a7",'voice explicit cancellation'))
   const input = snapshotInput(request), requestKey = p.key(request.requestKey, 'voice cancellation request'), loaded = await loadTtrpgOpenAudioReadStateV1(input)
   const row = loaded.runtime.openRun!.voiceRequests?.find(r => r.requestKey === requestKey)
   if (!row || row.sourceRef.sessionKey !== loaded.runtime.sessionKey || row.script.scope.issuerViewerKey !== input.viewerKey || !loaded.humanHost) p.fail(new SfForwardedCopy("/source_311d328dadb4bb53550ca8dd",'只能取消本人的原本团配音请求'))

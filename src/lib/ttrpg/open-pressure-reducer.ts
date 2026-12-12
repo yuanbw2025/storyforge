@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ttrpgOpenSituationCatalogV1, ttrpgOpenSituationCatalogSnapshotV1 } from './open-session-situation-catalog'
 import { ttrpgOpenTurnOwnerStepV1,ttrpgOpenTurnCycleMatchesV1,ttrpgOpenTurnCycleMetadataV1 } from './open-turn-settlement'
@@ -22,8 +23,8 @@ export function applyTtrpgOpenPressureEventV1(state: ProductRuntimeState, event:
   if (!runtime || !run || !auth) p.fail(new SfForwardedCopy("/source_46ef6d63a4758aa36b954e85",'压力事件需要已授权 open 团局'))
   state.ttrpg = runtime
   if (event.type === 'ttrpg.front.telegraphed' && Object.prototype.hasOwnProperty.call(payload, 'signal')) {
-    p.exact(payload, ['signal', 'intent'], 'pressure opening signal')
-    const signal = parseTtrpgOpenPressureSignalV1(payload.signal), intent = p.record(payload.intent, ['viewerKey', 'frontKey', 'telegraphKey'], 'opening signal intent')
+    p.exact(payload, ['signal', 'intent'], new SfForwardedCopy2("/source_089c69bfbc524555274b1f0b",'pressure opening signal'))
+    const signal = parseTtrpgOpenPressureSignalV1(payload.signal), intent = p.record(payload.intent, ['viewerKey', 'frontKey', 'telegraphKey'], new SfForwardedCopy2("/source_4b1f42a583b98f92c8b52b46",'opening signal intent'))
     assertTtrpgOpenPressureGmV1(auth, p.key(intent.viewerKey, 'signal viewer'))
     const epoch = run.coordination.epochs.find(e => e.epochKey === run.coordination.activeEpochKey)
     const front = signal.frozenContent.campaign.fronts.find(f => f.frontKey === signal.frontKey)!, current = run.fronts.find(f => f.frontKey === signal.frontKey)
@@ -44,7 +45,7 @@ export function applyTtrpgOpenPressureEventV1(state: ProductRuntimeState, event:
   const operation = run.operations.find(o => o.operationKey === payload.operationKey) ?? p.fail(new SfForwardedCopy("/source_e088d988519fe05dcc45a759",'压力操作不存在'))
   const receipt = run.ruleReceipts.find(r => r.operationKey === operation.operationKey) ?? p.fail(new SfForwardedCopy("/source_9c81f208355ce4d1da2b0422",'压力缺少真实检定'))
   const epoch = run.coordination.epochs.find(e => e.epochKey === operation.authorizationEpochKey)
-  const intent = p.record(payload.intent, ['operationKey', 'frozenPlanHash', 'viewerKey', 'actionKey'], 'pressure intent')
+  const intent = p.record(payload.intent, ['operationKey', 'frozenPlanHash', 'viewerKey', 'actionKey'], new SfForwardedCopy2("/source_a617ce33f2ee161c2d19a9e8",'pressure intent'))
   const seat = auth.seats.find(s => s.viewerKey === intent.viewerKey)
   const causeRef = parseTtrpgOpenSourceRefV1(payload.causeRef), eventRef = { sessionKey: runtime.sessionKey, sequence: event.sequence }
   if (payload.frozenPlanHash !== operation.planHash || payload.stepKey !== nextTtrpgOpenOperationStepV1(operation)?.stepKey || operation.status !== 'executing'
@@ -55,7 +56,7 @@ export function applyTtrpgOpenPressureEventV1(state: ProductRuntimeState, event:
     || stable(causeRef) !== stable(receipt.sourceRef) || event.actorKey !== 'gm' || event.targetKey !== null) p.fail(new SfForwardedCopy("/source_2264a4f3846269c7a18bcd72",'压力顺序、真人窗口或真实规则因果不一致'))
   const ownerStep = ttrpgOpenTurnOwnerStepV1(operation,'pressure')
   if (event.type === 'ttrpg.open.pressure.planned') {
-    p.exact(payload, ['operationKey', 'frozenPlanHash', 'stepKey', 'causeRef', 'cycle', 'intent'], 'pressure planned')
+    p.exact(payload, ['operationKey', 'frozenPlanHash', 'stepKey', 'causeRef', 'cycle', 'intent'], new SfForwardedCopy2("/source_1597aa1e5238d396a0ae5bd9",'pressure planned'))
     const cycle = parseTtrpgOpenPressureCycleV1(payload.cycle)
     const expected = planTtrpgOpenPressureTicksV1({ state, operation, receipt, content: cycle.frozenContent })
     if (intent.actionKey !== `${ownerStep}.plan` || cycle.operationStepKey !== ttrpgOpenTurnCycleMetadataV1(operation,'pressure').operationStepKey || cycle.tickRefs.length || cycle.frontReceipts.length || cycle.work.length || cycle.completedRef
@@ -70,16 +71,16 @@ export function applyTtrpgOpenPressureEventV1(state: ProductRuntimeState, event:
   const cycle = run.pressureCycles?.find(c => c.cycleKey === payload.cycleKey) ?? p.fail(new SfForwardedCopy("/source_72154ac9be7578fe741e9e0a",'压力周期不存在'))
   if (!ttrpgOpenTurnCycleMatchesV1(cycle,operation,ttrpgOpenPressureRuleSourceV1(receipt),'pressure') || cycle.completedRef) p.fail(new SfForwardedCopy("/source_97c027a3b59eedbf7c69dcaa",'压力周期不属于此裁定或已完成'))
   if (event.type === 'ttrpg.open.pressure.settled') {
-    p.exact(payload, ['operationKey', 'frozenPlanHash', 'stepKey', 'causeRef', 'cycleKey', 'intent'], 'pressure settled')
+    p.exact(payload, ['operationKey', 'frozenPlanHash', 'stepKey', 'causeRef', 'cycleKey', 'intent'], new SfForwardedCopy2("/source_97aaa1ced1ebe3caed56217c",'pressure settled'))
     if (intent.actionKey !== `${ownerStep}.settled` || cycle.tickRefs.length !== cycle.tickQueue.length || cycle.work.some(w => !w.completedRef)
       || nextTtrpgOpenPressureActionV1(state, cycle)) p.fail(new SfForwardedCopy("/source_3d8b517897ba40513f0c6039",'压力仍有真实推进、后果或征兆待办'))
     cycle.completedRef = eventRef
     operation.businessRefs.push({ stepKey: ownerStep, sourceRef: eventRef })
     return true
   }
-  p.exact(payload, ['operationKey', 'frozenPlanHash', 'stepKey', 'causeRef', 'cycleKey', 'action', 'result', 'intent', ...(Object.prototype.hasOwnProperty.call(payload, 'recordSituationAction') ? ['recordSituationAction'] : [])], 'pressure action')
+  p.exact(payload, ['operationKey', 'frozenPlanHash', 'stepKey', 'causeRef', 'cycleKey', 'action', 'result', 'intent', ...(Object.prototype.hasOwnProperty.call(payload, 'recordSituationAction') ? ['recordSituationAction'] : [])], new SfForwardedCopy2("/source_f723d3006c86e744d3182405",'pressure action'))
   const recordSituationAction = Object.prototype.hasOwnProperty.call(payload, 'recordSituationAction')
-  if (recordSituationAction) p.literal(payload.recordSituationAction, true, 'record situation work')
+  if (recordSituationAction) p.literal(payload.recordSituationAction, true, new SfForwardedCopy2("/source_80bcce03c7a8ac492cd3a8a7",'record situation work'))
   const action = nextTtrpgOpenPressureActionV1(state, cycle)
   if (recordSituationAction && action?.kind !== 'advance' && action?.kind !== 'defeat') p.fail(new SfForwardedCopy("/source_8803b48f494e934c9b4efc66",'局势待办标志只允许用于真实威胁变化'))
   if (!action || stable(payload.action) !== stable(action) || intent.actionKey !== pressureActionKeyV1(action,ownerStep)) p.fail(new SfForwardedCopy("/source_3b622938202f9755c8ef8bb2",'压力动作不是当前确定性待办'))

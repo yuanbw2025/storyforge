@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Replay the same admission and per-human gates used by the explicit preview. */
 import type { ProductRuntimeEvent, ProductRuntimeState } from '../types'
@@ -11,9 +12,9 @@ import * as p from './open-contract-parse'
 
 export function applyTtrpgOpenStageOpeningEventV1(state: ProductRuntimeState, event: ProductRuntimeEvent, payload: ProductRuntimeJsonObjectV1): boolean {
   if (event.type !== 'ttrpg.open.stage.opened') return false
-  p.exact(payload, ['receipt', 'intent'], 'stage opening payload')
+  p.exact(payload, ['receipt', 'intent'], new SfForwardedCopy2("/source_90a2c6fc5358530cd42fb989",'stage opening payload'))
   const receipt = parseTtrpgOpenStageOpeningReceiptV1(payload.receipt), { plan, frozenContent } = receipt
-  const intent = p.record(payload.intent, ['viewerKey', 'templateKeys', 'expectedPlanHash'], 'stage opening intent')
+  const intent = p.record(payload.intent, ['viewerKey', 'templateKeys', 'expectedPlanHash'], new SfForwardedCopy2("/source_e38cb418567655270101502c",'stage opening intent'))
   const runtime = parseTtrpgRuntimeStateV2(state.ttrpg), auth = runtime?.authorization
   if (!runtime || !auth || event.actorKey !== 'gm' || event.targetKey !== null
     || plan.sessionKey !== runtime.sessionKey || event.commandId !== plan.commandId

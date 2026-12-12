@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { ProductRuntimeEvent, ProductRuntimeState } from '../types'
 import type { ProductRuntimeJsonObjectV1 } from '../product/runtime-values'
@@ -10,7 +11,7 @@ import * as p from './open-contract-parse'
 
 export function applyTtrpgOpenMemoryEventV1(state: ProductRuntimeState, event: ProductRuntimeEvent, payload: ProductRuntimeJsonObjectV1): boolean {
   if (event.type !== 'ttrpg.memory.recorded') return false
-  const body = p.record(payload, ['commandId', 'memory', 'sourceLineageHash', 'intent'], 'memory event'), receipt = parseTtrpgOpenMemoryReceipt(body.memory)
+  const body = p.record(payload, ['commandId', 'memory', 'sourceLineageHash', 'intent'], new SfForwardedCopy2("/source_4bbc1fa080d279cc3cd5dd0c",'memory event')), receipt = parseTtrpgOpenMemoryReceipt(body.memory)
   const runtime = parseTtrpgRuntimeStateV2(state.ttrpg)
   if (!runtime?.authorization || !runtime.openRun || runtime.product.safety.status !== 'active') p.fail(new SfForwardedCopy("/source_0e63e27e05ad0c3757b49127",'记忆确认需要实际开团授权和未暂停的实例'))
   const { seat, recipientActorKeys } = authorizeTtrpgOpenMemoryDraftV1(receipt.draft, runtime.authorization, receipt.viewerKey)

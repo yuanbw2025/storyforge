@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ttrpgOpenDeliveredCommonIdentitiesV1 } from './open-common-identity-contract'
@@ -17,7 +18,7 @@ export function ttrpgOpenDeliveredKpSourceKeysV1(values: readonly unknown[]): st
     if (packets.length !== 1 || packets[0].version !== 3 || canonicalStringify(packets[0].binding) !== canonicalStringify(contract.binding)) p.fail(new SfForwardedCopy("/source_8f8d14b8a4db6f38b6b8e50b",'公开行动叙述缺少唯一准确交付输入'))
     p.keys(packets[0].recipientActorKeys, 'actual KP recipients', 256, 1)
     const entries = packets[0].entries
-    if (!Array.isArray(entries) || entries.length !== 1 || p.object(entries[0], 'actual KP receipt').sourceKey !== 'action.receipt') p.fail(new SfForwardedCopy("/source_6423be4fc346561885ccf1c7",'公开行动叙述缺少准确实际结算'))
+    if (!Array.isArray(entries) || entries.length !== 1 || p.object(entries[0], new SfForwardedCopy2("/source_6ffb57aaa6f56c6da071efdc",'actual KP receipt')).sourceKey !== 'action.receipt') p.fail(new SfForwardedCopy("/source_6423be4fc346561885ccf1c7",'公开行动叙述缺少准确实际结算'))
   }
   const keys = new Set<string>(['action.receipt'])
   for (const value of objects) {

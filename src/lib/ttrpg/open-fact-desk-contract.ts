@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Ephemeral human review; no model artifact, stored authority or permission is inferred from a hash. */
 import type { WorkspaceScope } from '../types'
 import type { TtrpgOpenSourceRefV1 } from './open-coordination'
@@ -18,23 +19,23 @@ export interface TtrpgOpenFactDeskReviewV1 {
   change: TtrpgOpenFactDeskChangeV1; rows: Array<{ label: string; value: string }>; reviewHash: string;
 }
 export function parseTtrpgOpenFactDeskReviewV1(value: unknown): TtrpgOpenFactDeskReviewV1 {
-  const r = p.record(value, ['schema', 'version', 'scope', 'sessionId', 'sessionKey', 'viewerKey', 'runtimeSourceHash', 'envelope', 'change', 'rows', 'reviewHash'], 'human fact review')
-  const scope = p.record(r.scope, ['projectId', 'worldId', 'workId'], 'fact review scope'), envelope = p.record(r.envelope, ['commandId', 'baseSequence', 'baseStateHash'], 'fact review command')
-  const action = p.object(r.change, 'fact review change')
+  const r = p.record(value, ['schema', 'version', 'scope', 'sessionId', 'sessionKey', 'viewerKey', 'runtimeSourceHash', 'envelope', 'change', 'rows', 'reviewHash'], new SfForwardedCopy("/source_31e17c8daa8918383e2fdb3e",'human fact review'))
+  const scope = p.record(r.scope, ['projectId', 'worldId', 'workId'], new SfForwardedCopy("/source_736b95ab8ff5ebc3f9005599",'fact review scope')), envelope = p.record(r.envelope, ['commandId', 'baseSequence', 'baseStateHash'], new SfForwardedCopy("/source_c4d012a2e8027e12e4e6fc28",'fact review command'))
+  const action = p.object(r.change, new SfForwardedCopy("/source_c0002930c8c7448fb6e2dd2c",'fact review change'))
   let change: TtrpgOpenFactDeskChangeV1
   if (action.kind === 'assert') {
-    p.exact(action, ['kind', 'oracleSourceRef', 'proposal', 'referencePolicy', 'candidateHash'], 'fact assertion review')
+    p.exact(action, ['kind', 'oracleSourceRef', 'proposal', 'referencePolicy', 'candidateHash'], new SfForwardedCopy("/source_f625089ee60520b6499f9dd6",'fact assertion review'))
     change = { kind: 'assert', oracleSourceRef: parseTtrpgOpenSourceRefV1(action.oracleSourceRef), proposal: parseTtrpgOpenOracleFactProposalV1(action.proposal),
-      referencePolicy: p.oneOf(action.referencePolicy, ['release-only-v1', 'committed-runtime-entities-v1'], 'fact reference decision'), candidateHash: p.hash(action.candidateHash, 'fact assertion candidate') }
+      referencePolicy: p.oneOf(action.referencePolicy, ['release-only-v1', 'committed-runtime-entities-v1'], new SfForwardedCopy("/source_b1ff7a6a00fff2347f2a247a",'fact reference decision')), candidateHash: p.hash(action.candidateHash, new SfForwardedCopy("/source_fe942d52001cfcba91be9204",'fact assertion candidate')) }
   } else {
-    p.exact(action, ['kind', 'factKey', 'reason'], 'fact retirement review')
-    change = { kind: p.literal(action.kind, 'retire', 'fact review action'), factKey: p.key(action.factKey, 'retired fact'), reason: p.text(action.reason, 'retirement reason', 1000) }
+    p.exact(action, ['kind', 'factKey', 'reason'], new SfForwardedCopy("/source_f8d3d4b03f26503b3564dac1",'fact retirement review'))
+    change = { kind: p.literal(action.kind, 'retire', new SfForwardedCopy("/source_409b3dc5532005c254d73036",'fact review action')), factKey: p.key(action.factKey, 'retired fact'), reason: p.text(action.reason, new SfForwardedCopy("/source_c9c24894bd3b242489217a8a",'retirement reason'), 1000) }
   }
-  return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-human-fact-review', 'fact review schema'), version: p.literal(r.version, 1, 'fact review version'),
-    scope: { projectId: p.integer(scope.projectId, 'fact project', 1), worldId: p.integer(scope.worldId, 'fact world', 1), workId: p.integer(scope.workId, 'fact work', 1) },
-    sessionId: p.integer(r.sessionId, 'fact session', 1), sessionKey: p.key(r.sessionKey, 'fact session identity'), viewerKey: p.key(r.viewerKey, 'fact human viewer'),
-    runtimeSourceHash: p.hash(r.runtimeSourceHash, 'fact runtime source'), envelope: { commandId: p.key(envelope.commandId, 'fact original command'),
-      baseSequence: p.integer(envelope.baseSequence, 'fact original sequence'), baseStateHash: p.hash(envelope.baseStateHash, 'fact original state') }, change,
-    rows: p.list(r.rows, 'fact review rows', row => { const v = p.record(row, ['label', 'value'], 'fact review row'); return { label: p.text(v.label, 'review label', 200), value: p.text(v.value, 'review text', 2_000_000) } }, 30, 1),
-    reviewHash: p.hash(r.reviewHash, 'human fact review digest') }
+  return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-human-fact-review', new SfForwardedCopy("/source_7c21548ee15d0358f876a94c",'fact review schema')), version: p.literal(r.version, 1, new SfForwardedCopy("/source_3c18423dee8681aa3cbb055a",'fact review version')),
+    scope: { projectId: p.integer(scope.projectId, new SfForwardedCopy("/source_cdf88c933ac878963193bf9e",'fact project'), 1), worldId: p.integer(scope.worldId, new SfForwardedCopy("/source_f9651c7d25d7df4a64cfcf47",'fact world'), 1), workId: p.integer(scope.workId, new SfForwardedCopy("/source_36c70f5dc4a60cfc7b0beda6",'fact work'), 1) },
+    sessionId: p.integer(r.sessionId, new SfForwardedCopy("/source_634d92680d209cbf44327fdb",'fact session'), 1), sessionKey: p.key(r.sessionKey, 'fact session identity'), viewerKey: p.key(r.viewerKey, 'fact human viewer'),
+    runtimeSourceHash: p.hash(r.runtimeSourceHash, new SfForwardedCopy("/source_3783fd5b68cfab3482e30e76",'fact runtime source')), envelope: { commandId: p.key(envelope.commandId, 'fact original command'),
+      baseSequence: p.integer(envelope.baseSequence, new SfForwardedCopy("/source_403d87920f65298603f756ad",'fact original sequence')), baseStateHash: p.hash(envelope.baseStateHash, new SfForwardedCopy("/source_5e8f1c7ddb66595769324c3a",'fact original state')) }, change,
+    rows: p.list(r.rows, 'fact review rows', row => { const v = p.record(row, ['label', 'value'], new SfForwardedCopy("/source_240370910bc55af0068e2f18",'fact review row')); return { label: p.text(v.label, new SfForwardedCopy("/source_5a350ea44b402ec1102af6fe",'review label'), 200), value: p.text(v.value, new SfForwardedCopy("/source_9fe3b1a7bb7ddfd3b196ed27",'review text'), 2_000_000) } }, 30, 1),
+    reviewHash: p.hash(r.reviewHash, new SfForwardedCopy("/source_8040fa2d80b6212049c3f94d",'human fact review digest')) }
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { productProductionText, type ProductProductionKey } from '../../i18n/product-production'
 import type { MessageParams } from '../../i18n/types'
@@ -9,9 +10,9 @@ import * as p from './open-contract-parse'
 
 export function ttrpgOpenProductionMediaContextV1(input: { ruleSystem: unknown; situationLayer: unknown; rulePack: RulePackV2 }) {
   const system = parseTtrpgOpenRuleSystemArtifactV1(input.ruleSystem, input.rulePack)
-  const layer = p.record(p.json(input.situationLayer), ['schema', 'version', 'authoring', 'metadata'], 'open media layer')
-  p.literal(layer.schema, 'storyforge.ttrpg-open-situation-layer', 'media layer schema'); p.literal(layer.version, 1, 'media layer version')
-  const metadata = p.record(layer.metadata, TTRPG_OPEN_LAYER_METADATA_KEYS_V1, 'open media metadata')
+  const layer = p.record(p.json(input.situationLayer), ['schema', 'version', 'authoring', 'metadata'], new SfForwardedCopy("/source_ec3eb4665324ea74ac016548",'open media layer'))
+  p.literal(layer.schema, 'storyforge.ttrpg-open-situation-layer', new SfForwardedCopy("/source_10bfda51e058f9f19f2aa2bf",'media layer schema')); p.literal(layer.version, 1, new SfForwardedCopy("/source_a52dca1178ce734e6f7f6a6c",'media layer version'))
+  const metadata = p.record(layer.metadata, TTRPG_OPEN_LAYER_METADATA_KEYS_V1, new SfForwardedCopy("/source_b7a8f41a895b9b0aabde3948",'open media metadata'))
   const visualBible = parseTtrpgVisualBibleV1(metadata.visualBible, {
     characterKeys: new Set(system.characterTemplates.map(template => template.characterKey)),
     locationKeys: new Set(system.entityBindings.filter(binding => binding.kind === 'location').map(binding => binding.bindingKey)),

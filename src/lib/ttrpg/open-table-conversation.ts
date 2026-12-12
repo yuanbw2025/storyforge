@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Human-authored table discussion. Text is never a rule/fact/knowledge write. */
 import type { TtrpgOpenSourceRefV1 } from './open-coordination'
@@ -18,21 +19,21 @@ export interface TtrpgOpenTableMessageV1 {
   questionKey: string | null; authorizationRevision: number; sourceRef: TtrpgOpenSourceRefV1;
 }
 export function parseTtrpgOpenTableMessageRequestV1(value: unknown): TtrpgOpenTableMessageRequestV1 {
-  const r = p.object(value,'table discussion request'),kind = p.oneOf(r.kind,['out-of-character','rules-question','rules-answer'],'discussion kind')
-  p.exact(r,kind === 'rules-answer' ? ['kind','questionKey','text'] : ['kind','audience','text'],'discussion request')
-  const text = p.text(r.text,'discussion text',10000)
+  const r = p.object(value,new SfForwardedCopy2("/source_2399aebc27430cbcda78cce8",'table discussion request')),kind = p.oneOf(r.kind,['out-of-character','rules-question','rules-answer'],new SfForwardedCopy2("/source_2fc2427d93336e72d1b5ff54",'discussion kind'))
+  p.exact(r,kind === 'rules-answer' ? ['kind','questionKey','text'] : ['kind','audience','text'],new SfForwardedCopy2("/source_58943f36d675489fb5ce2330",'discussion request'))
+  const text = p.text(r.text,new SfForwardedCopy2("/source_c9d931c7e2c1650855ecc6aa",'discussion text'),10000)
   return kind === 'rules-answer' ? { kind,text,questionKey: p.key(r.questionKey,'question key') }
-    : { kind,text,audience: p.oneOf(r.audience,['party','host-private'],'discussion audience') }
+    : { kind,text,audience: p.oneOf(r.audience,['party','host-private'],new SfForwardedCopy2("/source_51d156161e5b5ed71fc505cf",'discussion audience')) }
 }
 export function parseTtrpgOpenTableMessageV1(value: unknown): TtrpgOpenTableMessageV1 {
-  const r = p.record(value,['messageKey','kind','text','audience','recipientViewerKeys','authorSeatKey','authorViewerKey','authorActorKey','questionKey','authorizationRevision','sourceRef'],'table message')
-  const kind = p.oneOf(r.kind,['out-of-character','rules-question','rules-answer'],'message kind'),questionKey = p.nullable(r.questionKey,p.key,'message question')
+  const r = p.record(value,['messageKey','kind','text','audience','recipientViewerKeys','authorSeatKey','authorViewerKey','authorActorKey','questionKey','authorizationRevision','sourceRef'],new SfForwardedCopy2("/source_022fe3f486b65ffbcc7fb1d6",'table message'))
+  const kind = p.oneOf(r.kind,['out-of-character','rules-question','rules-answer'],new SfForwardedCopy2("/source_f3c09111c284cf96d4540006",'message kind')),questionKey = p.nullable(r.questionKey,p.key,'message question')
   const authorViewerKey = p.key(r.authorViewerKey,'message author viewer'),recipientViewerKeys = p.keys(r.recipientViewerKeys,'message recipients',1000,1)
   if ((kind === 'rules-answer') !== (questionKey !== null) || !recipientViewerKeys.includes(authorViewerKey)) p.fail(new SfForwardedCopy("/source_e7f4e29c8d2d728309f48a0c",'讨论回复或作者收件人不闭合'))
-  return { messageKey: p.key(r.messageKey,'message key'),kind,text: p.text(r.text,'message text',10000),questionKey,
-    audience: p.oneOf(r.audience,['party','host-private'],'message audience'),recipientViewerKeys,authorViewerKey,
+  return { messageKey: p.key(r.messageKey,'message key'),kind,text: p.text(r.text,new SfForwardedCopy2("/source_b2a69e9bb167b609bc2af1ba",'message text'),10000),questionKey,
+    audience: p.oneOf(r.audience,['party','host-private'],new SfForwardedCopy2("/source_d636d4318a631725b60baaed",'message audience')),recipientViewerKeys,authorViewerKey,
     authorSeatKey: p.key(r.authorSeatKey,'message author seat'),authorActorKey: p.nullable(r.authorActorKey,p.key,'message author actor'),
-    authorizationRevision: p.integer(r.authorizationRevision,'message authorization revision',1),sourceRef: parseTtrpgOpenSourceRefV1(r.sourceRef) }
+    authorizationRevision: p.integer(r.authorizationRevision,new SfForwardedCopy2("/source_31c089775089bd59ace0251c",'message authorization revision'),1),sourceRef: parseTtrpgOpenSourceRefV1(r.sourceRef) }
 }
 export function createTtrpgOpenTableMessageV1(input: {
   authorization: TtrpgOpenAuthorizationV1; viewerKey: string; request: TtrpgOpenTableMessageRequestV1;

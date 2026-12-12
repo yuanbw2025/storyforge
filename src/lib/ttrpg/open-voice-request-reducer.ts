@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { ProductRuntimeState, ProductRuntimeEvent } from '../types'
 import type { ProductRuntimeJsonObjectV1 } from '../product/runtime-values'
@@ -19,7 +20,7 @@ export function applyTtrpgOpenVoiceRequestEventV1(state: ProductRuntimeState, ev
     assertTtrpgOpenVoiceReservationV1(runtime, row)
     runtime.openRun.voiceRequests = [...runtime.openRun.voiceRequests ?? [], row]
   } else {
-    const intent = p.record(payload.intent, ['viewerKey', 'requestKey', 'decision'], 'voice cancellation intent')
+    const intent = p.record(payload.intent, ['viewerKey', 'requestKey', 'decision'], new SfForwardedCopy2("/source_7f39f370f8979ef4c76867ba",'voice cancellation intent'))
     const viewerKey = p.key(intent.viewerKey, 'voice cancel viewer'), requestKey = p.key(intent.requestKey, 'voice cancel request')
     const row = assertTtrpgOpenVoiceCancellationV1(runtime, requestKey, viewerKey)
     const next = { ...row, cancelledRef: parseTtrpgOpenSourceRefV1(payload.cancellationRef) }

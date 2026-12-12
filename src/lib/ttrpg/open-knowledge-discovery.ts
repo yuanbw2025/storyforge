@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ttrpgOpenSituationCatalogV1, ttrpgOpenSessionSituationActorAccessV1, ttrpgOpenSessionSituationDiscoveryPolicyV1 } from './open-session-situation-catalog'
 import { parseTtrpgOpenSessionSituationReceiptV2, type TtrpgOpenSessionSituationReceipt } from './open-session-situation-contract'
@@ -35,17 +36,17 @@ export interface TtrpgOpenDiscoveryPlanV1 {
   effectTemplates: TtrpgOpenEffectPlanTemplateV1[]
 }
 export function parseTtrpgOpenDiscoveryPlanV1(value: unknown): TtrpgOpenDiscoveryPlanV1 {
-  const hasSession = Object.prototype.hasOwnProperty.call(p.object(value, 'discovery plan'), 'sessionSituation')
-  const r = p.record(value, [...(hasSession ? ['sessionSituation'] : []), 'request', 'frozenContent', 'contentHash', 'publicFieldsHash', 'recipientActorKeys', 'actorKey', 'route', 'ruleKey', 'effectTemplates'], 'discovery plan')
-  const raw = p.object(r.frozenContent, 'discovery frozen content'), campaign = p.object(raw.campaign, 'discovery campaign')
-  const sourceWorld = p.object(campaign.sourceWorld, 'discovery world')
-  const frozenContent = parseTtrpgRuntimeContentVersionedV1(raw, p.hash(sourceWorld.contentHash, 'discovery world hash'), 2)
+  const hasSession = Object.prototype.hasOwnProperty.call(p.object(value, new SfForwardedCopy2("/source_56a55f5fff06bceb762d2c60",'discovery plan')), 'sessionSituation')
+  const r = p.record(value, [...(hasSession ? ['sessionSituation'] : []), 'request', 'frozenContent', 'contentHash', 'publicFieldsHash', 'recipientActorKeys', 'actorKey', 'route', 'ruleKey', 'effectTemplates'], new SfForwardedCopy2("/source_56a55f5fff06bceb762d2c60",'discovery plan'))
+  const raw = p.object(r.frozenContent, new SfForwardedCopy2("/source_7bc64a152eb8248dba9d7d18",'discovery frozen content')), campaign = p.object(raw.campaign, new SfForwardedCopy2("/source_9781c76be82d4020f617e8f3",'discovery campaign'))
+  const sourceWorld = p.object(campaign.sourceWorld, new SfForwardedCopy2("/source_f24ff42a461bf7acad38475c",'discovery world'))
+  const frozenContent = parseTtrpgRuntimeContentVersionedV1(raw, p.hash(sourceWorld.contentHash, new SfForwardedCopy2("/source_e85d852e95266d487b1ce088",'discovery world hash')), 2)
   if (!isTtrpgRuntimeContentV2(frozenContent)) p.fail(new SfForwardedCopy("/source_396b57bef5b929c1be4be687",'发现只能使用冻结 open 内容'))
   const sessionSituation = hasSession ? parseTtrpgOpenSessionSituationReceiptV2(r.sessionSituation) : undefined
   const result = { ...(sessionSituation ? { sessionSituation } : {}), request: parseTtrpgOpenDiscoveryRequestV1(r.request), frozenContent,
-    contentHash: p.hash(r.contentHash, 'discovery content hash'), publicFieldsHash: p.hash(r.publicFieldsHash, 'discovery public fields'),
+    contentHash: p.hash(r.contentHash, new SfForwardedCopy2("/source_1f254e97e9a74048c890371f",'discovery content hash')), publicFieldsHash: p.hash(r.publicFieldsHash, new SfForwardedCopy2("/source_ffe6f0aa7d686e7d620ede39",'discovery public fields')),
     recipientActorKeys: p.keys(r.recipientActorKeys, 'discovery recipients', 1000), actorKey: p.key(r.actorKey, 'discovery actor'),
-    route: p.oneOf(r.route, ['existing-action', 'generic-check'], 'discovery route'), ruleKey: p.key(r.ruleKey, 'discovery rule'),
+    route: p.oneOf(r.route, ['existing-action', 'generic-check'], new SfForwardedCopy2("/source_2937d3b353b4fa59e0b811f9",'discovery route')), ruleKey: p.key(r.ruleKey, 'discovery rule'),
     effectTemplates: p.list(r.effectTemplates, 'discovery effects', effectTemplate, 2) }
   const evidence = ttrpgOpenSituationCatalogV1(frozenContent.campaign, { situationReceipts: sessionSituation ? [sessionSituation] : [] }).evidence.get(result.request.evidenceRef)?.evidence
   if (sessionSituation && !sessionSituation.template.evidence.some(e => e.clueRef === result.request.evidenceRef)) p.fail(new SfForwardedCopy("/source_69bc17d4b35f6bf42539bb3a",'发现快照不是本线索实际已采用的定义'))

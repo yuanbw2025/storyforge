@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Oracle is a zero-time consultation; it never commits interpretation or mechanical facts. */
 import type { RulePackV2 } from './open-contract'
@@ -18,18 +19,18 @@ export interface TtrpgOpenOracleReceiptV1 {
   resolution: TtrpgOracleResolutionV1
 }
 export function parseTtrpgOpenOracleReceiptV1(value: unknown): TtrpgOpenOracleReceiptV1 {
-  const r = p.record(value, ['sourceRef', 'previousOracleRef', 'authorizationEpochKey', 'viewerKey', 'worldTurn', 'audience', 'frozenRulePack', 'resolution'], 'open oracle receipt')
+  const r = p.record(value, ['sourceRef', 'previousOracleRef', 'authorizationEpochKey', 'viewerKey', 'worldTurn', 'audience', 'frozenRulePack', 'resolution'], new SfForwardedCopy2("/source_1dd3d94db9dd752076f7ad4a",'open oracle receipt'))
   const frozenRulePack = parseRulePackV2(r.frozenRulePack)
   const resolution = parseTtrpgOracleResolutionV1(r.resolution, frozenRulePack)
   const sourceRef = parseTtrpgOpenSourceRefV1(r.sourceRef)
   const previousOracleRef = r.previousOracleRef === null ? null : parseTtrpgOpenSourceRefV1(r.previousOracleRef)
-  const audience = p.oneOf(r.audience, ['gm-only', 'party', 'public'], 'oracle audience')
+  const audience = p.oneOf(r.audience, ['gm-only', 'party', 'public'], new SfForwardedCopy2("/source_7d1e92255dba734d948a1339",'oracle audience'))
   if (resolution.rollReceipt.eventSequence !== sourceRef.sequence
     || audience !== frozenRulePack.oracles.find(table => table.oracleKey === resolution.outcome.oracleKey)?.audience
     || (previousOracleRef?.sessionKey === sourceRef.sessionKey && previousOracleRef.sequence >= sourceRef.sequence)) p.fail(new SfForwardedCopy("/source_825a9a7d0f4243891c3554fd",'Oracle 身份、前序或受众不一致'))
   return { sourceRef, previousOracleRef, frozenRulePack, resolution, audience,
     authorizationEpochKey: p.key(r.authorizationEpochKey, 'oracle epoch'), viewerKey: p.key(r.viewerKey, 'oracle viewer'),
-    worldTurn: p.integer(r.worldTurn, 'oracle turn', 0, Number.MAX_SAFE_INTEGER) }
+    worldTurn: p.integer(r.worldTurn, new SfForwardedCopy2("/source_34396b67b5306915ab8b26df",'oracle turn'), 0, Number.MAX_SAFE_INTEGER) }
 }
 
 export function assertTtrpgOpenOracleCallerV1(input: {

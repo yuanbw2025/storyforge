@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Registered original text only. No caller prose, prompt, header, catalog,
  * clipping, normalization, model send, adoption, or bookkeeping repair. */
@@ -13,7 +14,7 @@ export async function readTtrpgOpenVoiceTextSourceV1(request: AssembleContextInp
   const scope = structuredClone(request.scope), sessionId = request.productRuntimeSessionId
   const locator = structuredClone(request.ttrpgVoiceRequest)
   const viewerKey = p.key(locator.viewerKey, 'voice source viewer'), requestKey = p.key(locator.requestKey, 'voice source request')
-  const receiptHash = p.hash(locator.intentReceiptHash, 'voice intent receipt')
+  const receiptHash = p.hash(locator.intentReceiptHash, new SfForwardedCopy2("/source_69dc9985d507b57fea78c3dc",'voice intent receipt'))
   const verified = await finishTtrpgOpenVoiceIntentForKernelV1({ scope, sessionId, viewerKey, requestKey }, true)
   if (verified.receipt.receiptHash !== receiptHash) p.fail(new SfForwardedCopy("/source_e68c0d1f0c2da7ed20062ce2",'配音来源必须绑定原准确记账回执'))
   const row = verified.request, loaded = verified.owner

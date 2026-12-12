@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ttrpgOpenSituationCatalogSnapshotV1 } from './open-session-situation-catalog'
 import { ttrpgOpenTurnOwnerStepV1,ttrpgOpenTurnCycleMatchesV1,ttrpgOpenTurnCycleMetadataV1 } from './open-turn-settlement'
@@ -17,7 +18,7 @@ export function applyTtrpgOpenSituationCycleEventV1(state: ProductRuntimeState, 
   if (!runtime || !run || !auth) p.fail(new SfForwardedCopy("/source_e9f6761f1ca514c84d14725b",'局势维护需要已授权团局'))
   state.ttrpg = runtime
   const operation = run.operations.find(o => o.operationKey === payload.operationKey), receipt = run.ruleReceipts.find(r => r.operationKey === operation?.operationKey)
-  const intent = p.record(payload.intent, ['operationKey', 'frozenPlanHash', 'viewerKey', 'actionKey'], 'situation maintenance intent'), seat = auth.seats.find(s => s.viewerKey === intent.viewerKey)
+  const intent = p.record(payload.intent, ['operationKey', 'frozenPlanHash', 'viewerKey', 'actionKey'], new SfForwardedCopy2("/source_e35e721c1a552d351b9447f7",'situation maintenance intent')), seat = auth.seats.find(s => s.viewerKey === intent.viewerKey)
   const epoch = run.coordination.epochs.find(e => e.epochKey === operation?.authorizationEpochKey), sourceRef = { sessionKey: runtime.sessionKey, sequence: event.sequence }
   if (!operation || !receipt || operation.status !== 'executing' || nextTtrpgOpenOperationStepV1(operation)?.kind !== 'situations'
     || operation.businessRefs.some(r => r.stepKey === nextTtrpgOpenOperationStepV1(operation)?.stepKey) || payload.frozenPlanHash !== operation.planHash
@@ -26,7 +27,7 @@ export function applyTtrpgOpenSituationCycleEventV1(state: ProductRuntimeState, 
     || !sameTtrpgOpenPressureSourceV1(parseTtrpgOpenSourceRefV1(payload.causeRef), receipt.sourceRef)) p.fail(new SfForwardedCopy("/source_4bfee374f74e24c3752b75bf",'局势维护不是当前真实操作、窗口与规则因果'))
   const ownerStep = ttrpgOpenTurnOwnerStepV1(operation,'situations')
   if (event.type === 'ttrpg.open.situations.planned') {
-    p.exact(payload, ['operationKey', 'frozenPlanHash', 'causeRef', 'cycle', 'intent'], 'situation planned')
+    p.exact(payload, ['operationKey', 'frozenPlanHash', 'causeRef', 'cycle', 'intent'], new SfForwardedCopy2("/source_0d9f825d26e268a2f3cfbd92",'situation planned'))
     const cycle = parseTtrpgOpenSituationCycleV1(payload.cycle)
     if (intent.actionKey !== `${ownerStep}.plan` || cycle.operationStepKey !== ttrpgOpenTurnCycleMetadataV1(operation,'situations').operationStepKey || !sameTtrpgOpenPressureSourceV1(cycle.startedRef, sourceRef)
       || !ttrpgOpenTurnCycleMatchesV1(cycle,operation,ttrpgOpenPressureRuleSourceV1(receipt),'situations') || cycle.runtimeSourceHash !== operation.plan.runtimeSourceHash
@@ -42,12 +43,12 @@ export function applyTtrpgOpenSituationCycleEventV1(state: ProductRuntimeState, 
   const action = nextTtrpgOpenSituationCycleActionV1(state, cycle)
   if (intent.actionKey !== ttrpgOpenSituationCycleActionKeyV1(action, cycle)) p.fail(new SfForwardedCopy("/source_ba7d925581c016b3e8adcabc",'局势动作不是当前待办'))
   if (event.type === 'ttrpg.open.situations.settled') {
-    p.exact(payload, ['operationKey', 'frozenPlanHash', 'causeRef', 'cycleKey', 'intent'], 'situation settled')
+    p.exact(payload, ['operationKey', 'frozenPlanHash', 'causeRef', 'cycleKey', 'intent'], new SfForwardedCopy2("/source_167468db04eb64a165af8bc8",'situation settled'))
     if (action) p.fail(new SfForwardedCopy("/source_19b2c2263aa27ade4e774312",'局势仍有真实维护、后果或队列任务'))
     cycle.completedRef = sourceRef; operation.businessRefs.push({ stepKey: ownerStep, sourceRef })
     return true
   }
-  p.exact(payload, ['operationKey', 'frozenPlanHash', 'causeRef', 'cycleKey', 'action', 'instanceKey', 'result', 'intent'], 'situation changed')
+  p.exact(payload, ['operationKey', 'frozenPlanHash', 'causeRef', 'cycleKey', 'action', 'instanceKey', 'result', 'intent'], new SfForwardedCopy2("/source_df03fc5f5f29d383736e2e71",'situation changed'))
   if (!action || stable(action) !== stable(payload.action)) p.fail(new SfForwardedCopy("/source_33b03a7156da47e784b797f5",'局势动作没有实际依据'))
   const instanceKey = p.nullable(payload.instanceKey, p.key, 'consequence instance')
   const activation = action.kind === 'work' && cycle.work.find(w => w.workKey === action.workKey)?.kind === 'activate'

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Local inheritance receipts refer to frozen parent business; they never impersonate a child roll. */
 import type { ProductRuntimeEvent, ProductRuntimeState } from '../types'
@@ -9,7 +10,7 @@ export function applyTtrpgOpenBranchEventV1(state: ProductRuntimeState, event: P
   if (event.type !== 'ttrpg.open.source.inherited') return false
   const runtime = parseTtrpgRuntimeStateV2(state.ttrpg)
   if (!runtime?.branchLineage || !runtime.authorization || !runtime.openRun) p.fail(new SfForwardedCopy("/source_3f370d8ffb48a5a49f2350d3",'来源继承需要子分支的新真人授权'))
-  const body = p.record(payload, ['taskKey', 'ancestorSessionKey', 'ancestorEvidenceHash', 'sourceRefs', 'viewerKey', 'epochKey', 'intent'], 'source inherited')
+  const body = p.record(payload, ['taskKey', 'ancestorSessionKey', 'ancestorEvidenceHash', 'sourceRefs', 'viewerKey', 'epochKey', 'intent'], new SfForwardedCopy2("/source_bb6cc013a32c7f9b86777b84",'source inherited'))
   const task = runtime.branchLineage.recoveryTasks.find(task => task.taskKey === body.taskKey)
   const ancestor = runtime.branchLineage.ancestors.find(ancestor => ancestor.sessionKey === body.ancestorSessionKey)
   const epoch = runtime.openRun.coordination.epochs.find(epoch => epoch.epochKey === body.epochKey)

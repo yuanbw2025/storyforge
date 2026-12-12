@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertAgentRunArtifactRecordIntegrityV1 } from '../memory/artifact-record'
@@ -80,17 +81,17 @@ async function assertHistoricalInputIdentity(content: string, origin: TtrpgOpenR
 
 export async function parseTtrpgOpenRunOriginV1(json: string): Promise<TtrpgOpenRunOriginV1> {
   if (typeof json !== 'string' || json.length > 8_000_000) fail(new SfProjectCopyText("/source_5935e21550a7c59ba241dddb",'原始证据超过单记录预算'))
-  const value = p.object(JSON.parse(json), 'runtime origin')
+  const value = p.object(JSON.parse(json), new SfForwardedCopy("/source_b443d55bd1b88f9f1bc5145c",'runtime origin'))
   if (value.version !== 1 && value.version !== 2 && value.version !== 3) fail(new SfProjectCopyText("/source_169bc0c78046111462077583",'原始证据版本不受支持'))
   const row = p.record(value, ['schema','version','sourceRunId','sourceProjectId','sourceSessionId','sessionKey',
-    'workspaceUid','worldCode','workCode','contractJson','contractHash','events','originHash', ...(value.version !== 1 ? ['phase'] : [])], 'runtime origin')
-  const sourceRunId = p.integer(row.sourceRunId, 'origin run', 1, Number.MAX_SAFE_INTEGER)
-  const sourceProjectId = p.integer(row.sourceProjectId, 'origin project', 1, Number.MAX_SAFE_INTEGER)
-  const sourceSessionId = p.integer(row.sourceSessionId, 'origin session', 1, Number.MAX_SAFE_INTEGER)
-  const contractJson = p.text(row.contractJson, 'origin contract', 2_000_000), contract = parseAgentRunContract(JSON.parse(contractJson))
+    'workspaceUid','worldCode','workCode','contractJson','contractHash','events','originHash', ...(value.version !== 1 ? ['phase'] : [])], new SfForwardedCopy("/source_b443d55bd1b88f9f1bc5145c",'runtime origin'))
+  const sourceRunId = p.integer(row.sourceRunId, new SfForwardedCopy("/source_e216216090232a50b44c66ba",'origin run'), 1, Number.MAX_SAFE_INTEGER)
+  const sourceProjectId = p.integer(row.sourceProjectId, new SfForwardedCopy("/source_1ba1986246ebe20502b3f64f",'origin project'), 1, Number.MAX_SAFE_INTEGER)
+  const sourceSessionId = p.integer(row.sourceSessionId, new SfForwardedCopy("/source_c8ed131c233faaeceacfe262",'origin session'), 1, Number.MAX_SAFE_INTEGER)
+  const contractJson = p.text(row.contractJson, new SfForwardedCopy("/source_727c12d5b2b67be574ccb1b9",'origin contract'), 2_000_000), contract = parseAgentRunContract(JSON.parse(contractJson))
   semanticContract(contract)
   const events = p.list(row.events, 'origin events', value => parseAgentRunEventV1(value), 10000, 1)
-  const contractHash = p.hash(row.contractHash, 'origin contract hash')
+  const contractHash = p.hash(row.contractHash, new SfForwardedCopy("/source_1536072d16ff68a25584e502",'origin contract hash'))
   if (await hash(contract) !== contractHash || contract.scope.projectId !== sourceProjectId
     || contract.scope.runtime!.productRuntimeSessionId !== sourceSessionId
     || events.some(event => event.runId !== sourceRunId || event.projectId !== sourceProjectId || event.contractHash !== contractHash)) fail(new SfProjectCopyText("/source_3cb2bcedd5738de0f8cef985",'原始契约、身份与事件不一致'))
@@ -103,13 +104,13 @@ export async function parseTtrpgOpenRunOriginV1(json: string): Promise<TtrpgOpen
   if (row.version === 3 && (!isVoiceIntentContract(contract) || events.some(e => e.type === 'model.requested' || e.type === 'model.responded' || e.type === 'tool.called' || e.type === 'tool.returned'))) fail(new SfProjectCopyText("/source_0189b6b360633851311bc829",'配音意图封存不允许模型执行或伪造已发送状态'))
   if (row.version !== 3 && isVoiceIntentContract(contract)) fail(new SfProjectCopyText("/source_a26eba72bdba96778f59b4b6",'零模型配音意图必须保留独立的只读归档阶段'))
   const generation = row.version === 1 ? { version: 1 as const } : row.version === 3 ? { version: 3 as const,
-    phase: p.literal(row.phase, 'voice-intent-only', 'origin voice phase') } : { version: 2 as const,
-    phase: p.literal(row.phase, 'public-request-preparation', 'origin preparation phase') }
-  const result: TtrpgOpenRunOriginV1 = { schema: p.literal(row.schema, 'storyforge.ttrpg-open-run-origin', 'origin schema'),
+    phase: p.literal(row.phase, 'voice-intent-only', new SfForwardedCopy("/source_8514b97d8a894323b18f827a",'origin voice phase')) } : { version: 2 as const,
+    phase: p.literal(row.phase, 'public-request-preparation', new SfForwardedCopy("/source_d3b61f63105da74a79f32796",'origin preparation phase')) }
+  const result: TtrpgOpenRunOriginV1 = { schema: p.literal(row.schema, 'storyforge.ttrpg-open-run-origin', new SfForwardedCopy("/source_13fe1692dd38da8420a1460e",'origin schema')),
     ...generation, sourceRunId, sourceProjectId, sourceSessionId,
-    sessionKey: p.key(row.sessionKey, 'origin session key'), workspaceUid: p.text(row.workspaceUid, 'origin workspace UID', 512),
-    worldCode: p.text(row.worldCode, 'origin world code', 512), workCode: p.text(row.workCode, 'origin work code', 512),
-    contractJson, contractHash, events, originHash: p.hash(row.originHash, 'origin hash') }
+    sessionKey: p.key(row.sessionKey, 'origin session key'), workspaceUid: p.text(row.workspaceUid, new SfForwardedCopy("/source_a8ca1c90869d05dcb33009b3",'origin workspace UID'), 512),
+    worldCode: p.text(row.worldCode, new SfForwardedCopy("/source_084ab19f9d598fe8e31fb3df",'origin world code'), 512), workCode: p.text(row.workCode, new SfForwardedCopy("/source_9a1395da79ff2c1cd3f04c8e",'origin work code'), 512),
+    contractJson, contractHash, events, originHash: p.hash(row.originHash, new SfForwardedCopy("/source_2e90ae4466ee8f318dbd978a",'origin hash')) }
   const { originHash, ...body } = result
   if (await hash(body) !== originHash) fail(new SfProjectCopyText("/source_299507e7052de5cd041ddcf2",'原始证据 hash 不一致'))
   return result

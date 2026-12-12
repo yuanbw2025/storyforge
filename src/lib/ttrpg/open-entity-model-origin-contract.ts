@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { TtrpgOpenEntityPlanV2 } from './open-entity-contract'
 import type { TtrpgOpenRunStateV1 } from './open-runtime-contract'
@@ -19,7 +20,7 @@ export function parseTtrpgOpenEntityArtifactRefsV1(value: unknown) {
   return extractExactArtifactOwnerRootsV1({ refsJson: JSON.stringify(value) }, [{ field: 'refsJson', path: [] }])
 }
 export function parseTtrpgOpenEntityModelOriginV1(value: unknown): TtrpgOpenEntityModelOriginV1 {
-  const r = p.record(value, ['schema', 'version', 'call', 'candidateHash', 'runOriginJson', 'artifactRefs'], 'entity model origin')
+  const r = p.record(value, ['schema', 'version', 'call', 'candidateHash', 'runOriginJson', 'artifactRefs'], new SfForwardedCopy2("/source_d4917456e16e891fa9850490",'entity model origin'))
   const call = parseTtrpgOpenModelCallV1(r.call)
   if (call.skillId !== 'prose.ttrpg-open-entity-propose' || call.stepId !== 'ttrpg.open.entity-propose' || call.attempt !== 1
     || call.actorKey !== 'gm' || call.status !== 'succeeded' || !call.entityProposal) p.fail(new SfForwardedCopy("/source_da201709623dabf9962b0d3e",'模型实体计划只能引用本次成功的原实体请求'))
@@ -27,9 +28,9 @@ export function parseTtrpgOpenEntityModelOriginV1(value: unknown): TtrpgOpenEnti
   const artifactRefs = parseTtrpgOpenEntityArtifactRefsV1(r.artifactRefs)
   if (!artifactRefs.some(ref => ref.artifactKind === 'raw-response' && ref.contentHash === call.responseArtifactHash)
     || !artifactRefs.some(ref => ref.artifactKind === 'rendered-request' && ref.contentHash === call.requestHash)) p.fail(new SfForwardedCopy("/source_b8a97b3475fc8d6d537b07a2",'模型实体计划缺少原请求或回答引用'))
-  return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-entity-model-origin', 'entity model origin schema'),
-    version: p.literal(r.version, 1, 'entity model origin version'), call,
-    candidateHash: p.hash(r.candidateHash, 'entity original candidate'), runOriginJson: r.runOriginJson, artifactRefs }
+  return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-entity-model-origin', new SfForwardedCopy2("/source_7341c4d19c78fe92b771f8ed",'entity model origin schema')),
+    version: p.literal(r.version, 1, new SfForwardedCopy2("/source_b24a7096fc32df751b5cb0a3",'entity model origin version')), call,
+    candidateHash: p.hash(r.candidateHash, new SfForwardedCopy2("/source_b0d6aa0ab185929a7c1ee35c",'entity original candidate')), runOriginJson: r.runOriginJson, artifactRefs }
 }
 /** Full source delivery is checked separately. Every resulting item keeps exactly the original request ceiling. */
 export function ttrpgOpenModelEntityDisclosureV1(origin: TtrpgOpenEntityModelOriginV1,

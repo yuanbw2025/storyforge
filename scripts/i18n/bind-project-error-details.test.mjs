@@ -5,6 +5,7 @@ import { Buffer } from 'node:buffer'
 import { build } from 'esbuild'
 import { bindProjectErrors } from './bind-project-errors.mjs'
 import { bindProjectErrorDetails } from './bind-project-error-details.mjs'
+import { bindProjectForwardedErrors } from './bind-project-forwarded-errors.mjs'
 import { collectRepositorySource } from './collect-source-text.mjs'
 import { findHan } from './inventory.mjs'
 import { formatMessage } from '../../src/i18n/message-contract.mjs'
@@ -29,6 +30,32 @@ async function executable(source) {
   return import('data:text/javascript;base64,' + Buffer.from(result.outputFiles[0].text).toString('base64'))
 }
 const helpers = 'function fail(message:string):never{throw new Error(`[parser] ${message}`)}\n'
+
+test('native parser forwards retain fixed inner messages through existing captured wrappers and expression arrows', () => {
+  const source = 'import * as parser from "./ttrpg/open-contract-parse";'
+    + 'const fail=(message:string):never=>parser.fail(`[machine] ${message}`);'
+    + 'function check(value:unknown,label:string){if(value===null)fail(`${label} 无效`)}'
+    + 'check(null,"固定字段");fail("固定失败");check(author,authorLabel);'
+  const original = collect(source), table = { version: 1, columns: ['catalog', 'key', 'zh-CN', 'en', 'fr', 'de', 'it', 'es'], rows: original.rows }
+  const forwarded = bindProjectForwardedErrors(file, source, original.indexed[0].occurrences).source
+  const result = bindProjectErrorDetails(file, forwarded, collect(forwarded, table).indexed[0].occurrences)
+  assert.equal(result.bindings.length, 3)
+  assert.deepEqual(result.helpers.map(h => h.function).sort(), ['check', 'fail'])
+  assert.match(result.source, /message:string \| SfProjectCopyFragment/)
+  assert.equal(result.source.match(/\bsfForwardedParameter\b/g)?.length, 2)
+  assert.match(result.source, /check\(author,authorLabel\)/)
+  assert.deepEqual(collect(result.source, table).rows, original.rows)
+  assert.equal(bindProjectErrorDetails(file, result.source, collect(result.source, table).indexed[0].occurrences).bindings.length, 0)
+  for (const changed of [
+    forwarded.replace('sfForwardedP0}', 'sfForwardedP0.trim()}'),
+    forwarded.replace('const fail=', 'let fail='),
+    forwarded.replace('if(value===null)', 'consume(label);if(value===null)'),
+  ]) {
+    assert.notEqual(changed, forwarded)
+    const rejected = bindProjectErrorDetails(file, changed, collect(changed, table).indexed[0].occurrences)
+    assert.match(rejected.source, /check\(null,"固定字段"\)/)
+  }
+})
 
 test('inline multi-parameter validation errors retain localized labels and original coercion order without changing valid author input', async () => {
   const source = 'function text(value:unknown,label:string,limit:number){if(typeof value!=="string")throw new Error(`${label} 必须是字符串，最多 ${limit} 字符`);return value}'

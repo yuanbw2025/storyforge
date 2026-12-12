@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Original completed intent -> one durable, independently governed speech Run.
@@ -32,7 +33,7 @@ type ExecutionIdentity = { scope: WorkspaceScope; sessionId: number; runId: numb
  * checkpoints. A missing/corrupt control cannot be erased into a fresh permit. */
 export async function readTtrpgOpenVoiceExecutionControlsForKernelV1(request: ExecutionIdentity) {
   const input = structuredClone(request)
-  const key = `ttrpg.voice.${input.runId}.${p.hash(input.inputArtifactHash, 'original execution input')}`
+  const key = `ttrpg.voice.${input.runId}.${p.hash(input.inputArtifactHash, new SfForwardedCopy2("/source_d2634ca271f3757a3131f328",'original execution input'))}`
   for (let attempt = 0; attempt < 8; attempt++) {
     const snapshot = await readInstanceAgentRunV1(input.scope, input.runId)
     if (snapshot.run.productRuntimeSessionId !== input.sessionId || snapshot.run.portableRuntimeOriginJson !== undefined
@@ -49,12 +50,12 @@ export async function readTtrpgOpenVoiceExecutionControlsForKernelV1(request: Ex
       if (!await verifyAgentRunCheckpointV1(input.scope, row.id!, { productRuntimeSessionId: input.sessionId })) p.fail(new SfForwardedCopy("/source_60538d40f8d95613d406bc8e",'原语音检查点验证失败，保留停止或恢复证据'))
       const value: unknown = row.resumePayloadJson === null ? null : p.json(row.resumePayloadJson)
       if (!value || typeof value !== 'object' || Array.isArray(value) || !('schema' in value) || value.schema !== TTRPG_OPEN_VOICE_CONTROL_SCHEMA_V1) continue
-      const action = p.oneOf(p.object(value, 'voice control').action, ['stop-original-job', 'recover-original-raw-only'], 'voice control action')
-      const r = p.record(value, ['schema','version','action','jobKey','inputArtifactHash', ...(action === 'recover-original-raw-only' ? ['expectedRawResponseHash'] : [])], 'original voice control')
+      const action = p.oneOf(p.object(value, new SfForwardedCopy2("/source_07f24f806af494d7a8f4e85f",'voice control')).action, ['stop-original-job', 'recover-original-raw-only'], new SfForwardedCopy2("/source_fe82aedcf42b263d1b2ac466",'voice control action'))
+      const r = p.record(value, ['schema','version','action','jobKey','inputArtifactHash', ...(action === 'recover-original-raw-only' ? ['expectedRawResponseHash'] : [])], new SfForwardedCopy2("/source_b217e7bbc0478ade96224a7c",'original voice control'))
       if (r.version !== 1 || r.jobKey !== key || r.inputArtifactHash !== input.inputArtifactHash) p.fail(new SfForwardedCopy("/source_33edd40eb48062c25c0e4a56",'原语音屏障的任务或输入身份不一致'))
       const common = { schema: TTRPG_OPEN_VOICE_CONTROL_SCHEMA_V1, version: 1, jobKey: key, inputArtifactHash: input.inputArtifactHash } as const
       controls.push({ checkpointId: row.id!, checkpointHash: row.checkpointHash, payload: action === 'stop-original-job'
-        ? { ...common, action } : { ...common, action, expectedRawResponseHash: p.hash(r.expectedRawResponseHash, 'original expected raw digest') } })
+        ? { ...common, action } : { ...common, action, expectedRawResponseHash: p.hash(r.expectedRawResponseHash, new SfForwardedCopy2("/source_759d3ba228bb523e8fea50ac",'original expected raw digest')) } })
     }
     const current = await readInstanceAgentRunV1(input.scope, input.runId)
     if (current.projection.lastSequence !== snapshot.projection.lastSequence) continue
@@ -82,12 +83,12 @@ async function basis(request: Locator & { voice?: TtrpgNarratorVoiceV1 }) {
   if (children.length) {
     const child = await readInstanceAgentRunV1(request.scope, children[0].id!)
     if (child.run.productRuntimeSessionId !== request.sessionId || child.run.portableRuntimeOriginJson !== undefined) p.fail(new SfForwardedCopy("/source_749a53f2206f8e5d9008c990",'不能借用别的团局或导入副本的原声线'))
-    const hash = p.hash(child.contract.runtimeBindingHash, 'original voice input')
+    const hash = p.hash(child.contract.runtimeBindingHash, new SfForwardedCopy2("/source_52f22a51b1c21242e31a3cc8",'original voice input'))
     const retained = child.events.some(e => e.type === 'evidence.artifact.recorded' && e.payload.artifactKind === 'source-snapshot'
       && e.payload.stepId === stepId && e.payload.attempt === 1 && e.payload.contentHash === hash)
     if (retained) {
       const content = await readAgentRunArtifactExactV1({ projectId: request.scope.projectId, artifactKind: 'source-snapshot', contentHash: hash })
-      const body = p.object(p.json(content), 'original voice input')
+      const body = p.object(p.json(content), new SfForwardedCopy2("/source_52f22a51b1c21242e31a3cc8",'original voice input'))
       input = await make({ originalProfile: body.profile })
       if (canonicalStringify(input) !== content) p.fail(new SfForwardedCopy("/source_186f1c4d8e9656394d45805d",'原执行的来源、读法或声线已变化，不重新拼装旧任务'))
     } else {
@@ -157,7 +158,7 @@ async function assertMaterial(request: Locator, b: Awaited<ReturnType<typeof bas
  * No model.requested event, transport, quota reservation or media write here. */
 export async function prepareTtrpgOpenLocalVoiceExecutionV1(request: Locator & { decision: typeof decision; voice?: TtrpgNarratorVoiceV1 }) {
   const input = structuredClone(request)
-  p.literal(input.decision, decision, 'explicit local voice preparation')
+  p.literal(input.decision, decision, new SfForwardedCopy2("/source_a6b789a44de9ffff50519d6a",'explicit local voice preparation'))
   const b = await basis(input)
   for (let attempt = 0; attempt < 16; attempt++) {
     try {
@@ -221,7 +222,7 @@ export async function dispatchTtrpgOpenLocalVoiceForKernelV1(request: Locator & 
 }) {
   const input = structuredClone({ scope: request.scope, sessionId: request.sessionId, viewerKey: request.viewerKey, requestKey: request.requestKey, decision: request.decision })
   const transport = { kind: request.transport.kind, profileHash: request.transport.profileHash, execute: request.transport.execute.bind(request.transport) }, signal = request.signal
-  p.literal(input.decision, 'dispatch-this-original-local-voice-execution', 'explicit local speech dispatch')
+  p.literal(input.decision, 'dispatch-this-original-local-voice-execution', new SfForwardedCopy2("/source_462a3e90c60df4c9355372ff",'explicit local speech dispatch'))
   signal?.throwIfAborted()
   const b = await basis(input), snapshot = await readChild(input, b)
   if (!snapshot) p.fail(new SfForwardedCopy("/source_b1d55eaa6c3715c633c1691d",'须先明确准备原语音执行，派发不会新建任务'))
@@ -286,7 +287,7 @@ export async function dispatchTtrpgOpenLocalVoiceForKernelV1(request: Locator & 
  * A probe/refresh cannot call this action or manufacture a new reservation. */
 export async function generateTtrpgOpenLocalVoiceV1(request: Locator & { decision: 'generate-this-original-confirmed-local-voice'; signal?: AbortSignal }) {
   const input = structuredClone({ scope: request.scope, sessionId: request.sessionId, viewerKey: request.viewerKey, requestKey: request.requestKey, decision: request.decision }), signal = request.signal
-  p.literal(input.decision, 'generate-this-original-confirmed-local-voice', 'explicit original speech generation')
+  p.literal(input.decision, 'generate-this-original-confirmed-local-voice', new SfForwardedCopy2("/source_50edcefd4b7ebe0a92eb6d13",'explicit original speech generation'))
   signal?.throwIfAborted()
   const prepared = await prepareTtrpgOpenLocalVoiceExecutionV1({ ...input, decision })
   const { createTtrpgOpenLocalVoiceTransportV1 } = await import('./open-local-voice-transport')

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Durable knowledge is a recipient grant, never an objective fact or active-situation flag. */
 import type { TtrpgOpenAudience, TtrpgCampaignContentV2 } from './open-contract'
@@ -25,20 +26,20 @@ export interface TtrpgOpenKnowledgeDisplayV1 {
 }
 export function parseTtrpgOpenKnowledgeEntryV1(value: unknown): TtrpgOpenKnowledgeEntryV1 {
   const r = p.record(value, ['knowledgeKey', 'evidenceRef', 'sourceFactRefs', 'sourceResourceRefs', 'acquisitionRef',
-    'audience', 'recipientActorKeys', 'publicFieldsHash', 'reliability', ...(Object.prototype.hasOwnProperty.call(value, 'identityGrant') ? ['identityGrant'] : [])], 'knowledge entry')
-  const audience = p.oneOf(r.audience, p.AUDIENCES, 'knowledge audience')
+    'audience', 'recipientActorKeys', 'publicFieldsHash', 'reliability', ...(Object.prototype.hasOwnProperty.call(value, 'identityGrant') ? ['identityGrant'] : [])], new SfForwardedCopy2("/source_7bf1188b06e7d8841eb2a785",'knowledge entry'))
+  const audience = p.oneOf(r.audience, p.AUDIENCES, new SfForwardedCopy2("/source_a282a68ad3cde3d3ae261175",'knowledge audience'))
   const recipientActorKeys = p.keys(r.recipientActorKeys, 'knowledge recipients', 1000)
   if ((audience === 'private' || audience === 'party') && !recipientActorKeys.length) p.fail(new SfForwardedCopy("/source_eaa95faa192811fe44f6ee5f",'发现后的 private/party 知识必须有明确接收者'))
   if (audience === 'gm-only' && recipientActorKeys.length) p.fail(new SfForwardedCopy("/source_f6a4c5290029f6e5b675210c",'gm-only 知识不能向玩家授予'))
   return { knowledgeKey: p.key(r.knowledgeKey, 'knowledge key'), evidenceRef: p.key(r.evidenceRef, 'evidence ref'),
     sourceFactRefs: p.keys(r.sourceFactRefs, 'source facts', 100), sourceResourceRefs: p.keys(r.sourceResourceRefs, 'source resources', 100),
     acquisitionRef: parseTtrpgOpenSourceRefV1(r.acquisitionRef), audience, recipientActorKeys,
-    publicFieldsHash: p.hash(r.publicFieldsHash, 'public fields hash'), reliability: p.oneOf(r.reliability, ['observed', 'hearsay', 'belief'], 'reliability'),
+    publicFieldsHash: p.hash(r.publicFieldsHash, new SfForwardedCopy2("/source_e40bdfc449b0c126ef7e50ac",'public fields hash')), reliability: p.oneOf(r.reliability, ['observed', 'hearsay', 'belief'], 'reliability'),
     ...(Object.prototype.hasOwnProperty.call(r, 'identityGrant') ? { identityGrant: parseTtrpgOpenKnowledgeIdentityGrantV1(r.identityGrant) } : {}) }
 }
 export function parseTtrpgOpenKnowledgeV1(value: unknown): TtrpgOpenKnowledgeEntryV1[] {
   const entries = p.list(value, 'knowledge', parseTtrpgOpenKnowledgeEntryV1, 100_000)
-  p.unique(entries.map(entry => entry.knowledgeKey), 'knowledge keys')
+  p.unique(entries.map(entry => entry.knowledgeKey), new SfForwardedCopy2("/source_9771cbe182a8affaab52e997",'knowledge keys'))
   return entries
 }
 export function ttrpgOpenEvidenceFieldsV1(campaign: TtrpgCampaignContentV2, evidenceRef: string) {

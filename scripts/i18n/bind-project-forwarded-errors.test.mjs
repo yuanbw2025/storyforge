@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import path from 'node:path'
+import fs from 'node:fs'
+import ts from 'typescript'
 import { Buffer } from 'node:buffer'
 import { build } from 'esbuild'
-import { bindProjectForwardedErrors } from './bind-project-forwarded-errors.mjs'
+import { bindProjectForwardedErrors, NATIVE_PARSER_DIAGNOSTIC_ARGUMENTS } from './bind-project-forwarded-errors.mjs'
 import { collectRepositorySource } from './collect-source-text.mjs'
 import { findHan } from './inventory.mjs'
 import { formatMessage } from '../../src/i18n/message-contract.mjs'
@@ -25,6 +27,33 @@ async function executable(source) {
     bundle: true, write: false, format: 'esm', platform: 'node', target: 'es2020', logLevel: 'silent' })
   return import('data:text/javascript;base64,' + Buffer.from(result.outputFiles[0].text).toString('base64'))
 }
+
+test('reviewed native argument positions match actual fragment-aware parser signatures', () => {
+  const source = fs.readFileSync(new URL('../../src/lib/ttrpg/open-contract-parse.ts', import.meta.url), 'utf8')
+  const tree = ts.createSourceFile('parser.ts', source, ts.ScriptTarget.Latest, true)
+  const aliases = tree.statements.filter(ts.isImportDeclaration).flatMap(s => s.importClause?.namedBindings && ts.isNamedImports(s.importClause.namedBindings)
+    ? s.importClause.namedBindings.elements.filter(e => e.propertyName?.text === 'ProjectCopyFragment').map(e => e.name.text) : [])
+  const functions = new Map(tree.statements.filter(ts.isFunctionDeclaration).map(f => [f.name.text, f]))
+  for (const [name, [index, min, max]] of Object.entries(NATIVE_PARSER_DIAGNOSTIC_ARGUMENTS)) {
+    const fn = functions.get(name), parameter = fn?.parameters[index]
+    assert.ok(parameter && ts.isUnionTypeNode(parameter.type), name)
+    assert.ok(parameter.type.types.some(t => t.kind === ts.SyntaxKind.StringKeyword), name)
+    assert.ok(parameter.type.types.some(t => ts.isTypeReferenceNode(t) && aliases.includes(t.typeName.getText(tree))), name)
+    assert.equal(fn.parameters.length, max, name)
+    assert.equal(fn.parameters.filter(p => !p.initializer && !p.questionToken).length, min, name)
+  }
+})
+
+test('native labels are translated while author values, expected literals and enum identities remain exact', () => {
+  const source = 'import * as parser from "./ttrpg/open-contract-parse";'
+    + 'parser.text("作者原文","固定字段");parser.literal(author,"原始机器值","固定字段");'
+    + 'parser.oneOf(author,["原始枚举"],"固定字段");'
+  const result = convert(source)
+  assert.equal(result.bindings.length, 3)
+  assert.match(result.source, /parser\.text\("作者原文",new /)
+  assert.match(result.source, /parser\.literal\(author,"原始机器值",new /)
+  assert.match(result.source, /parser\.oneOf\(author,\["原始枚举"\],new /)
+})
 
 test('native parser namespace and named aliases bind only fixed diagnostic arguments', () => {
   const source = 'import * as parser from "./ttrpg/open-contract-parse";'

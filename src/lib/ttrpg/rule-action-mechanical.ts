@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Shared deterministic mechanical resolution; scheduling and authority stay with the format owner. */
@@ -13,21 +14,21 @@ import { stableProductRuntimeJsonV1 as stable } from '../product/runtime-values'
 export type TtrpgMechanicalResultV1 = Pick<TtrpgRuntimeRuleActionResultV1, 'outcome' | 'check' | 'resourceChanges' | 'conditionChanges' | 'abilityChange'>
 
 export function parseTtrpgMechanicalResultV1(value: unknown): TtrpgMechanicalResultV1 {
-  const row = p.record(value, ['outcome', 'check', 'resourceChanges', 'conditionChanges', 'abilityChange'], 'mechanical result')
+  const row = p.record(value, ['outcome', 'check', 'resourceChanges', 'conditionChanges', 'abilityChange'], new SfForwardedCopy2("/source_6c9068014d0701a50bb50ead",'mechanical result'))
   const resourceChanges = p.list(row.resourceChanges, 'resource changes', value => {
-    const r = p.record(value, ['entityKey', 'resourceKey', 'before', 'delta', 'after', 'maximum', 'proofHash'], 'resource change')
-    const maximum = p.integer(r.maximum, 'resource maximum', 1, 1_000_000_000)
+    const r = p.record(value, ['entityKey', 'resourceKey', 'before', 'delta', 'after', 'maximum', 'proofHash'], new SfForwardedCopy2("/source_f82553cd74ac670c00cd8c48",'resource change'))
+    const maximum = p.integer(r.maximum, new SfForwardedCopy2("/source_2797e399e84d4f8c92753118",'resource maximum'), 1, 1_000_000_000)
     return { entityKey: p.key(r.entityKey, 'resource entity'), resourceKey: p.key(r.resourceKey, 'resource key'),
-      before: p.integer(r.before, 'resource before', 0, maximum), delta: p.integer(r.delta, 'resource delta', -1_000_000_000, 1_000_000_000),
-      after: p.integer(r.after, 'resource after', 0, maximum), maximum, proofHash: p.nullable(r.proofHash, p.hash, 'proofHash') }
+      before: p.integer(r.before, new SfForwardedCopy2("/source_d118084a85da43fbb22c5766",'resource before'), 0, maximum), delta: p.integer(r.delta, new SfForwardedCopy2("/source_5854164ff4e8741f4c610078",'resource delta'), -1_000_000_000, 1_000_000_000),
+      after: p.integer(r.after, new SfForwardedCopy2("/source_11e0604d13d33dfa415999f7",'resource after'), 0, maximum), maximum, proofHash: p.nullable(r.proofHash, p.hash, 'proofHash') }
   }, 1000)
   const conditionChanges = p.list(row.conditionChanges, 'condition changes', value => {
-    const r = p.record(value, ['entityKey', 'conditionKey', 'stacks', 'duration'], 'condition change')
+    const r = p.record(value, ['entityKey', 'conditionKey', 'stacks', 'duration'], new SfForwardedCopy2("/source_c76119a91780f869e847ffc3",'condition change'))
     return { entityKey: p.key(r.entityKey, 'condition entity'), conditionKey: p.key(r.conditionKey, 'condition key'),
-      stacks: p.integer(r.stacks, 'condition stacks', 0, 1000), duration: p.nullable(r.duration, (v, l) => p.integer(v, l, 0, 1_000_000), 'duration') }
+      stacks: p.integer(r.stacks, new SfForwardedCopy2("/source_8bac835fea7120e06793020a",'condition stacks'), 0, 1000), duration: p.nullable(r.duration, (v, l) => p.integer(v, l, 0, 1_000_000), 'duration') }
   }, 1000)
   const abilityChange = row.abilityChange === null ? null : (() => {
-    const r = p.record(row.abilityChange, ['stateKey', 'before', 'after', 'sharedPoolKey', 'sharedPoolBefore', 'sharedPoolAfter'], 'ability change')
+    const r = p.record(row.abilityChange, ['stateKey', 'before', 'after', 'sharedPoolKey', 'sharedPoolBefore', 'sharedPoolAfter'], new SfForwardedCopy2("/source_bd04d1502a8f87576d584914",'ability change'))
     const before = parseTtrpgAbilityRuntimeStateV2(r.before), after = parseTtrpgAbilityRuntimeStateV2(r.after)
     const stateKey = ttrpgAbilityStateKeyV2(before.actorInstanceId, before.abilityKey)
     if (r.stateKey !== stateKey || after.actorInstanceId !== before.actorInstanceId || after.abilityKey !== before.abilityKey) p.fail(new SfForwardedCopy("/source_eac1b2fd93c1d4444cb5f2d6",'能力结果的复合身份不匹配'))

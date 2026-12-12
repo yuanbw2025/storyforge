@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ttrpgOpenEntityIdentityCatalogV1, ttrpgOpenEntityReferenceVisibleV1 } from './open-entity-catalog'
@@ -138,7 +139,7 @@ export function parseTtrpgOpenRulePlanV1(value: unknown): TtrpgOpenRulePlanV1 {
   const hasConditionTiming = value !== null && typeof value === 'object' && Object.prototype.hasOwnProperty.call(value, 'conditionTiming')
   const r = p.record(value, ['schema', 'version', 'request', 'epochKey', 'rulePackContentHash', 'runtimeSourceHash',
     'authorizationHash', 'mechanicalStateHash', 'rulePack', 'genericCheck', 'effectTemplates', 'timeCostWorldTurns',
-    'affectedActorKeys', 'requiredApprovals', 'skillValues', 'rollVisibility', ...(hasDiscovery ? ['discoveryPlan'] : []), ...(hasStageLimit ? ['stageTimeLimit'] : []),...(hasConditionTiming ? ['conditionTiming'] : []),...(hasInteraction ? ['interaction'] : [])], 'rule plan')
+    'affectedActorKeys', 'requiredApprovals', 'skillValues', 'rollVisibility', ...(hasDiscovery ? ['discoveryPlan'] : []), ...(hasStageLimit ? ['stageTimeLimit'] : []),...(hasConditionTiming ? ['conditionTiming'] : []),...(hasInteraction ? ['interaction'] : [])], new SfForwardedCopy("/source_a1e28b750a71f28e33031c25",'rule plan'))
   p.literal(r.schema, 'storyforge.ttrpg-open-rule-plan', 'schema'); p.literal(r.version, 1, 'version')
   const request = parseTtrpgOpenRuleRequestV1(r.request), rulePack = parseRulePackV1(r.rulePack)
   const interaction = hasInteraction ? parseTtrpgOpenInteractionBindingV1(r.interaction) : undefined
@@ -150,7 +151,7 @@ export function parseTtrpgOpenRulePlanV1(value: unknown): TtrpgOpenRulePlanV1 {
     || (request.route === 'existing-action' && !rulePack.actions.some(action => action.key === request.ruleKey))) fail(new SfProjectCopyText("/source_55e532e6a415c835dd0a876b",'规则路由与冻结定义不一致'))
   const affectedActorKeys = p.keys(r.affectedActorKeys, 'affectedActorKeys', 1000, 1)
   const requiredApprovals = p.list(r.requiredApprovals, 'requiredApprovals', value => {
-    const a = p.record(value, ['actorKey', 'allowedSeatKeys'], 'required approval')
+    const a = p.record(value, ['actorKey', 'allowedSeatKeys'], new SfForwardedCopy("/source_a798447413204caffbade0b7",'required approval'))
     return { actorKey: p.key(a.actorKey, 'approval actor'), allowedSeatKeys: p.keys(a.allowedSeatKeys, 'allowedSeatKeys', 1000, 1) }
   }, 1000, 1)
   if (new Set(requiredApprovals.map(approval => approval.actorKey)).size !== requiredApprovals.length) fail(new SfProjectCopyText("/source_b6343815254eb49fa6fe9692",'批准要求重复'))
@@ -160,16 +161,16 @@ export function parseTtrpgOpenRulePlanV1(value: unknown): TtrpgOpenRulePlanV1 {
   if (Boolean(request.discovery) !== Boolean(discoveryPlan) || (discoveryPlan && (JSON.stringify(request.discovery) !== JSON.stringify(discoveryPlan.request)
     || request.actorKey !== discoveryPlan.actorKey || request.route !== discoveryPlan.route || request.ruleKey !== discoveryPlan.ruleKey
     || discoveryPlan.frozenContent.rulePack.contentHash !== r.rulePackContentHash))) fail(new SfProjectCopyText("/source_73746efbf880c777dd7b96c2",'发现计划必须绑定本次真实规则请求'))
-  const limit = hasStageLimit ? p.record(r.stageTimeLimit, ['openedAtWorldTurn', 'maximumWorldTurns'], 'stage time limit') : undefined
-  const stageTimeLimit = limit ? { openedAtWorldTurn: p.integer(limit.openedAtWorldTurn, 'stage opened turn'), maximumWorldTurns: p.integer(limit.maximumWorldTurns, 'stage maximum', 10, 1000) } : undefined
+  const limit = hasStageLimit ? p.record(r.stageTimeLimit, ['openedAtWorldTurn', 'maximumWorldTurns'], new SfForwardedCopy("/source_efbab0168e64cb23507dcbd3",'stage time limit')) : undefined
+  const stageTimeLimit = limit ? { openedAtWorldTurn: p.integer(limit.openedAtWorldTurn, new SfForwardedCopy("/source_97aeb778b1fcb3fc3039e981",'stage opened turn')), maximumWorldTurns: p.integer(limit.maximumWorldTurns, new SfForwardedCopy("/source_636f15ba0b1be6023c2b4c73",'stage maximum'), 10, 1000) } : undefined
   if (stageTimeLimit && stageTimeLimit.openedAtWorldTurn >= stageTimeLimit.maximumWorldTurns) fail(new SfProjectCopyText("/source_c2fc501faddb497bd2bcc691",'阶段起点必须早于绝对最大世界轮次'))
   return { schema: 'storyforge.ttrpg-open-rule-plan', version: 1,...(interaction ? { interaction } : {}),request, rulePack, genericCheck, effectTemplates,
-    epochKey: p.key(r.epochKey, 'epochKey'), rulePackContentHash: p.hash(r.rulePackContentHash, 'rule hash'),
-    runtimeSourceHash: p.hash(r.runtimeSourceHash, 'source hash'), authorizationHash: p.hash(r.authorizationHash, 'authorization hash'),
-    mechanicalStateHash: p.hash(r.mechanicalStateHash, 'mechanical hash'),
-    timeCostWorldTurns: p.integer(r.timeCostWorldTurns, 'time cost', 0, 10), affectedActorKeys, requiredApprovals,
-    skillValues: p.numericRecord(r.skillValues, 'skillValues'), rollVisibility: p.oneOf(r.rollVisibility, ['public', 'gm-only'], 'roll visibility'),
-    ...(hasConditionTiming ? { conditionTiming: p.oneOf(r.conditionTiming, ['actor-action-v1'], 'condition timing') } : {}),
+    epochKey: p.key(r.epochKey, 'epochKey'), rulePackContentHash: p.hash(r.rulePackContentHash, new SfForwardedCopy("/source_1178364fce7e3d6e209fa6bf",'rule hash')),
+    runtimeSourceHash: p.hash(r.runtimeSourceHash, new SfForwardedCopy("/source_28992e3ea8ee8e4291a466d0",'source hash')), authorizationHash: p.hash(r.authorizationHash, new SfForwardedCopy("/source_1d983541c275ee8c2e4b62e0",'authorization hash')),
+    mechanicalStateHash: p.hash(r.mechanicalStateHash, new SfForwardedCopy("/source_2bcf0aede7b299c5ae95a346",'mechanical hash')),
+    timeCostWorldTurns: p.integer(r.timeCostWorldTurns, new SfForwardedCopy("/source_28384967ea884b949d19a376",'time cost'), 0, 10), affectedActorKeys, requiredApprovals,
+    skillValues: p.numericRecord(r.skillValues, 'skillValues'), rollVisibility: p.oneOf(r.rollVisibility, ['public', 'gm-only'], new SfForwardedCopy("/source_b72315857d82f6f13257a6d6",'roll visibility')),
+    ...(hasConditionTiming ? { conditionTiming: p.oneOf(r.conditionTiming, ['actor-action-v1'], new SfForwardedCopy("/source_c528b1ecf8ba2b96954fade3",'condition timing')) } : {}),
     ...(discoveryPlan ? { discoveryPlan } : {}), ...(stageTimeLimit ? { stageTimeLimit } : {}) }
 }
 

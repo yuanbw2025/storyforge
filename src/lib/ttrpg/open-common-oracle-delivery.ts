@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { formatProjectCopyText as sfTtrpgText } from '../../i18n/project-copy-value'
@@ -35,14 +36,14 @@ export async function reviewTtrpgOpenCommonOracleDeliveryV1(input: {
   const basis = parseTtrpgOpenCommonOracleRequestBasisV1(input.basis)
   const rows = input.snapshots.map(row => {
     if (row.sourceKey !== 'ttrpgOpenCommonOracleInput' || typeof row.content !== 'string') p.fail(new SfForwardedCopy("/source_ab036ca7df753d2bf56b1249",'共同事实不能借用私域来源、目录或非完整正文'))
-    return { ...row, bytes: row.content, value: p.object(p.json(row.content), 'common Oracle delivered full source') }
+    return { ...row, bytes: row.content, value: p.object(p.json(row.content), new SfForwardedCopy2("/source_bc3945f882aa01279792ca6e",'common Oracle delivered full source')) }
   })
   const contracts = rows.filter(row => row.value.schema === 'storyforge.ttrpg-open-common-oracle-contract')
   const packets = rows.filter(row => row.value.schema === 'storyforge.ttrpg-open-common-oracle-input')
   if (rows.length !== 2 || contracts.length !== 1 || packets.length !== 1 || input.content.rulePack.contentHash !== basis.rulePackContentHash
     || contracts[0].bytes !== stable(ttrpgOpenCommonOracleSourceContractV1({ recipientActorKeys: basis.recipientActorKeys, content: input.content }))) p.fail(new SfForwardedCopy("/source_f947daddcfca797f1fa7c5f2",'共同事实缺少同一冻结规则、全部准确接收者和完整共同合同'))
   const packet = p.record(packets[0].value, ['schema', 'version', 'sourceRef', 'audience', 'recipientActorKeys', 'outcome', 'interpretationPolicy',
-    'runtimeIdentityScope', 'permittedEntityRefs', 'permittedFrozenFacts', 'permittedSessionFacts'], 'common Oracle delivered packet')
+    'runtimeIdentityScope', 'permittedEntityRefs', 'permittedFrozenFacts', 'permittedSessionFacts'], new SfForwardedCopy2("/source_30421a657257c3ab35909e7d",'common Oracle delivered packet'))
   const runtimeIdentityScope = basis.runtimeReferencePolicy ? projectTtrpgOpenOracleRuntimeIdentityScopeV1(basis.runtimeReferencePolicy) : null
   if (packet.version !== 1 || stable(packet.sourceRef) !== stable(basis.oracleSourceRef) || packet.audience !== basis.audience
     || stable(packet.recipientActorKeys) !== stable(basis.recipientActorKeys) || stable(packet.runtimeIdentityScope) !== stable(runtimeIdentityScope)

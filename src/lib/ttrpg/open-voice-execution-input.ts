@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Dedicated local speech input. The original registered source and its
  * explicit reading transform remain distinct; no prompt or executable path. */
@@ -32,8 +33,8 @@ export async function createTtrpgOpenVoiceExecutionInputForKernelV1(input: {
     || !profile.readingRecomputationRequired || profile.automaticRetryAllowed || profile.adoptionAllowed) p.fail(new SfForwardedCopy("/source_be1d7d1b0a27769e2eb256ff",'当前产品语音版本不支持原读法或准确来源，保留历史并重新审阅'))
   return { schema: 'storyforge.ttrpg-open-voice-execution-input' as const, version: 1 as const,
     requestKey: row.requestKey, decision: TTRPG_OPEN_VOICE_EXECUTION_DECISION_V1,
-    intent: { inputArtifactHash: row.inputArtifactHash, receiptHash: p.hash(input.intentReceiptHash, 'original voice intent receipt'),
-      verificationArtifactHash: p.hash(input.intentVerificationArtifactHash, 'original voice verification artifact') },
+    intent: { inputArtifactHash: row.inputArtifactHash, receiptHash: p.hash(input.intentReceiptHash, new SfForwardedCopy2("/source_88bc3237b1de292bf10a983c",'original voice intent receipt')),
+      verificationArtifactHash: p.hash(input.intentVerificationArtifactHash, new SfForwardedCopy2("/source_0b368c60ef6e247b5d6451b1",'original voice verification artifact')) },
     source: { text: sourceText, textHash: row.part.textHash, scriptHash: row.scriptHash, part: row.part,
       narrationSourceRef: row.script.narrationSourceRef, reservationSourceRef: row.sourceRef, scope: row.script.scope },
     reading, profile: structuredClone(profile), profileHash: await hashCanonicalValue(profile) }

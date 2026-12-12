@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Private deterministic validation data. Never a Context Source or a model message. */
 import type { WorkspaceScope } from '../types'
@@ -36,7 +37,7 @@ export async function verifyTtrpgOpenPublicSituationKernelV1(input: {
   snapshot: TtrpgOpenPublicSituationKernelV1; expectedHash: string;
   grant: TtrpgOpenPublicSituationAuthorizationV1; sessionKey: string; epochKey: string; authorizationHash: string;
 }) {
-  const s = p.record(input.snapshot, ['schema', 'version', 'requestKey', 'authorizationBasisHash', 'visibilityHash', 'basis', 'resources'], 'public situation kernel')
+  const s = p.record(input.snapshot, ['schema', 'version', 'requestKey', 'authorizationBasisHash', 'visibilityHash', 'basis', 'resources'], new SfForwardedCopy2("/source_e3f434e3c8d75ce7a9f91be6",'public situation kernel'))
   const snapshot = input.snapshot, grant = input.grant, basis = snapshot.basis
   if (s.schema !== 'storyforge.ttrpg-open-public-situation-kernel' || s.version !== 1
     || await hashCanonicalValue(snapshot) !== input.expectedHash || snapshot.requestKey !== grant.basis.requestKey

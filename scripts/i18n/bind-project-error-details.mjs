@@ -1,6 +1,7 @@
 import path from 'node:path'
 import ts from 'typescript'
 import { collectProjectCopyBindings, createSourceSymbolChecker } from './project-copy-bindings.mjs'
+import { isNativeParserDiagnosticSink } from './bind-project-forwarded-errors.mjs'
 
 const unwrap = node => {
   while (node && ts.isParenthesizedExpression(node)) node = node.expression
@@ -8,14 +9,17 @@ const unwrap = node => {
 }
 const pathPattern = /^@(?:\[@\]|\[(?:\d+|[A-Za-z_]\w*)\]|\.[A-Za-z_]\w*)*$/
 
-/** Follow only diagnostic parameters whose complete uses end in a proven
- * ProjectCopyError wrapper. Comparisons, string methods, object/array escapes,
+/** Follow only diagnostic parameters whose complete uses end in a native
+ * error or reviewed parser label. Comparisons, string methods, object/array escapes,
  * returns and unknown calls disqualify the parameter and its predecessors. */
 export function bindProjectErrorDetails(file, source, occurrences, options = {}) {
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true)
   if (tree.parseDiagnostics.length) throw Error('I18N_ERROR_DETAIL_SOURCE_SYNTAX')
-  const errorBindings = new Map(collectProjectCopyBindings(tree).filter(b => b.kind === 'project-copy-error').map(b => [b.start, b]))
-  if (!errorBindings.size && !source.includes('ProjectCopyDiagnosticError') && !options.resolveSink) return { source, bindings: [], helpers: [], paths: 0 }
+  const nativeBindings = collectProjectCopyBindings(tree)
+  const errorBindings = new Map(nativeBindings.filter(b => b.kind === 'project-copy-error').map(b => [b.start, b]))
+  const textBindings = new Map(nativeBindings.filter(b => b.kind === 'project-copy-value').map(b => [b.start, b]))
+  if (!errorBindings.size && !textBindings.size && !source.includes('ProjectCopyDiagnosticError')
+    && !source.includes('open-contract-parse') && !options.resolveSink) return { source, bindings: [], helpers: [], paths: 0 }
   const checker = createSourceSymbolChecker(tree), candidates = new Map(), functions = new Map(), names = new Set(), ids = []
   const positions = new Map(occurrences.filter(o => ['string', 'template'].includes(o.kind) && /requires-/.test(o.binding)
     && (o.lookupKey || o.references?.length === 1 && o.references[0][0] === 'domain:project-source')).map(o => [o.start + ':' + o.end, o]))
@@ -23,7 +27,8 @@ export function bindProjectErrorDetails(file, source, occurrences, options = {})
     if (ts.isIdentifier(node)) { names.add(node.text); ids.push(node) }
     const callable = ts.isFunctionDeclaration(node) && node.name && node.body && !node.asteriskToken ? { node, name: node.name }
       : ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.parent.flags & ts.NodeFlags.Const
-        && node.initializer && ts.isArrowFunction(node.initializer) && ts.isBlock(node.initializer.body) ? { node: node.initializer, name: node.name } : undefined
+        && node.initializer && ts.isArrowFunction(node.initializer)
+        && !node.initializer.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword) ? { node: node.initializer, name: node.name } : undefined
     if (callable) {
       const fn = { ...callable, parameters: [] }
       functions.set(checker.getSymbolAtLocation(fn.name), fn)
@@ -42,26 +47,47 @@ export function bindProjectErrorDetails(file, source, occurrences, options = {})
   // Admit only that exact, already-bound scaffold; an arbitrary arrow call is
   // never a diagnostic sink. Keep the identity through the original capture.
   const inlineTerminals = new Map()
+  function importedProjectValue(node, name) {
+    if (!ts.isIdentifier(node)) return false
+    return checker.getSymbolAtLocation(node)?.declarations?.some(declaration => {
+      if (!ts.isImportSpecifier(declaration) || declaration.isTypeOnly || (declaration.propertyName ?? declaration.name).text !== name) return false
+      const statement = declaration.parent.parent.parent
+      if (statement.importClause.isTypeOnly || !ts.isStringLiteral(statement.moduleSpecifier)) return false
+      const specifier = statement.moduleSpecifier.text, resolved = specifier.startsWith('@/') ? 'src/' + specifier.slice(2)
+        : specifier.startsWith('.') ? path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier)) : ''
+      return resolved.replace(/\.tsx?$/, '') === 'src/i18n/project-copy-value'
+    }) ?? false
+  }
+  const resolveSink = (call, argument) => isNativeParserDiagnosticSink(call, argument, checker)
+    || options.resolveSink?.(call, argument, checker)
   function inlineErrors(node) {
     if (ts.isCallExpression(node)) {
       const arrow = unwrap(node.expression)
+      let sinkArgument = node
+      while (ts.isParenthesizedExpression(sinkArgument.parent)) sinkArgument = sinkArgument.parent
+      const nativeText = ts.isArrowFunction(arrow) && ts.isNewExpression(arrow.body)
+        && textBindings.get(arrow.body.getStart(tree)) && resolveSink(sinkArgument.parent, sinkArgument)
       if (ts.isArrowFunction(arrow) && !arrow.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)
-        && ts.isNewExpression(arrow.body) && errorBindings.has(arrow.body.getStart(tree))
+        && ts.isNewExpression(arrow.body) && (errorBindings.has(arrow.body.getStart(tree)) || nativeText)
         && arrow.parameters.length === node.arguments.length && !node.arguments.some(ts.isSpreadElement)) {
-        const binding = errorBindings.get(arrow.body.getStart(tree)), args = arrow.body.arguments
+        const binding = errorBindings.get(arrow.body.getStart(tree)) ?? textBindings.get(arrow.body.getStart(tree)), args = arrow.body.arguments
         if (args?.length === 3 && ts.isTemplateExpression(args[1]) && ts.isObjectLiteralExpression(args[2])
           && binding.parameterNames.length === arrow.parameters.length
           && args[1].templateSpans.length === arrow.parameters.length && args[2].properties.length === arrow.parameters.length) {
           const entries = arrow.parameters.map((p, i) => {
             const argument = unwrap(node.arguments[i]), span = args[1].templateSpans[i], property = args[2].properties[i]
-            if (!ts.isIdentifier(p.name) || p.initializer || p.dotDotDotToken || p.questionToken
-              || !ts.isTemplateExpression(argument) || argument.head.text || argument.templateSpans.length !== 1 || argument.templateSpans[0].literal.text
+            const expression = ts.isTemplateExpression(argument) && !argument.head.text
+              && argument.templateSpans.length === 1 && !argument.templateSpans[0].literal.text
+              ? unwrap(argument.templateSpans[0].expression)
+              : ts.isCallExpression(argument) && importedProjectValue(argument.expression, 'captureProjectCopyParameter')
+                && argument.arguments.length === 1 && !argument.arguments.some(ts.isSpreadElement) ? unwrap(argument.arguments[0]) : undefined
+            if (!expression || !ts.isIdentifier(p.name) || p.initializer || p.dotDotDotToken || p.questionToken
               || !ts.isIdentifier(unwrap(span.expression))
               || checker.getSymbolAtLocation(unwrap(span.expression)) !== checker.getSymbolAtLocation(p.name)
               || !ts.isPropertyAssignment(property) || property.name.text !== binding.parameterNames[i]
               || !ts.isIdentifier(unwrap(property.initializer))
               || checker.getSymbolAtLocation(unwrap(property.initializer)) !== checker.getSymbolAtLocation(p.name)) return undefined
-            return { expression: unwrap(argument.templateSpans[0].expression), argument }
+            return { expression, argument }
           })
           if (entries.every(Boolean)) for (const entry of entries) inlineTerminals.set(entry.expression, entry)
         }
@@ -126,7 +152,7 @@ export function bindProjectErrorDetails(file, source, occurrences, options = {})
   }
   for (const item of candidates.values()) {
     if (item.fn.escapes) { item.invalid = true; continue }
-    const statements = item.fn.node.body.statements
+    const statements = ts.isBlock(item.fn.node.body) ? item.fn.node.body.statements : []
     if (item.fn.node.parameters.length !== 1 || statements.length !== 1 || !ts.isThrowStatement(statements[0]) || item.refs.length !== 1) continue
     const call = unwrap(statements[0].expression)
     if (ts.isNewExpression(call) && diagnosticConstructor(call.expression) && call.arguments?.length === 1
@@ -141,7 +167,7 @@ export function bindProjectErrorDetails(file, source, occurrences, options = {})
       || !ts.isNewExpression(arrow.body) || !errorBindings.has(arrow.body.getStart(tree))
       || !ts.isTemplateExpression(arg) || arg.head.text || arg.templateSpans.length !== 1 || arg.templateSpans[0].literal.text
       || unwrap(arg.templateSpans[0].expression) !== item.refs[0]) continue
-    const binding = errorBindings.get(arrow.body.getStart(tree)), args = arrow.body.arguments, parameter = arrow.parameters[0].name
+    const binding = errorBindings.get(arrow.body.getStart(tree)) ?? textBindings.get(arrow.body.getStart(tree)), args = arrow.body.arguments, parameter = arrow.parameters[0].name
     if (binding.parameterNames.length !== 1 || args?.length !== 3 || !ts.isTemplateExpression(args[1]) || args[1].templateSpans.length !== 1
       || checker.getSymbolAtLocation(unwrap(args[1].templateSpans[0].expression)) !== checker.getSymbolAtLocation(parameter)
       || !ts.isObjectLiteralExpression(args[2]) || args[2].properties.length !== 1) continue
@@ -172,7 +198,7 @@ export function bindProjectErrorDetails(file, source, occurrences, options = {})
         ;(item.inline ??= new Set()).add(framedInline)
         continue
       }
-      if (options.resolveSink?.(expression.parent, expression, checker)) {
+      if (resolveSink(expression.parent, expression)) {
         item.terminal = true
         continue
       }
@@ -255,8 +281,11 @@ export function bindProjectErrorDetails(file, source, occurrences, options = {})
   const capturedInline = new Set([...safe].flatMap(item => [...(item.inline ?? [])]))
   for (const entry of capturedInline) {
     const value = render(entry.expression)
+    const captureName = ts.isCallExpression(entry.argument)
+      && importedProjectValue(entry.argument.expression, 'captureProjectCopyParameter')
+      ? slice(entry.argument.expression) : capture
     edits.push({ start: entry.argument.getStart(tree), end: entry.argument.end,
-      text: capture + '(' + (ts.isCommaListExpression(entry.expression)
+      text: captureName + '(' + (ts.isCommaListExpression(entry.expression)
         || ts.isBinaryExpression(entry.expression) && entry.expression.operatorToken.kind === ts.SyntaxKind.CommaToken ? '(' + value + ')' : value) + ')' })
   }
   edits.sort((a, b) => b.start - a.start)

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { canonicalStringify } from '../agent/run/hash'
 import { estimateTokens } from '../ai/context-budget'
@@ -28,10 +29,10 @@ export const TTRPG_OPEN_RUNTIME_INPUT_ESTIMATION_V1 = {
 } as const
 
 export function estimateTtrpgOpenRuntimeInputTokensV1(value: unknown): number {
-  const rendered = p.object(value, 'rendered runtime request')
+  const rendered = p.object(value, new SfForwardedCopy2("/source_6f420b77cdcc974a7df372af",'rendered runtime request'))
   const legacy = estimateTokens(canonicalStringify(rendered))
   if (!Object.prototype.hasOwnProperty.call(rendered, 'inputEstimation')) return legacy
-  const method = p.record(rendered.inputEstimation, ['schema', 'version', 'method', 'overheadReserveTokens'], 'runtime input estimation')
+  const method = p.record(rendered.inputEstimation, ['schema', 'version', 'method', 'overheadReserveTokens'], new SfForwardedCopy2("/source_cd92c639cd527a32f75b2e91",'runtime input estimation'))
   for (const key of ['schema', 'version', 'method', 'overheadReserveTokens'] as const) {
     if (method[key] !== TTRPG_OPEN_RUNTIME_INPUT_ESTIMATION_V1[key]) p.fail(new SfForwardedCopy("/source_8b7df9a8fa9fb1c997703aba",'runtime input estimation: 不支持的估算版本或预留'))
   }
@@ -60,7 +61,7 @@ export function estimateTtrpgOpenFrozenRuntimeInputTokensV1(content: string): nu
 /** Missing provider usage stays explicitly estimated. New requests keep their
  * conservative input reservation; old requests keep the old fallback formula. */
 export function estimateTtrpgOpenRuntimeFallbackInputV1(value: unknown): number {
-  const rendered = p.object(value, 'rendered runtime request')
+  const rendered = p.object(value, new SfForwardedCopy2("/source_6f420b77cdcc974a7df372af",'rendered runtime request'))
   if (Object.prototype.hasOwnProperty.call(rendered, 'inputEstimation')) return estimateTtrpgOpenRuntimeInputTokensV1(rendered)
   if (!Array.isArray(rendered.messages) || rendered.messages.some(message => typeof message?.content !== 'string')) {
     return p.fail(new SfForwardedCopy("/source_171d5e8af57f430bdad8e4c1",'缺少原始完整请求正文'))

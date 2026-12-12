@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { continueTtrpgOpenFactLedger, createTtrpgOpenFactBasisV1 } from './open-fact-ledger'
 import { assertTtrpgOpenReleaseCompatibilityV1 } from './open-release-compatibility'
@@ -46,10 +47,10 @@ export async function buildTtrpgOpenReleaseContinuationV1(input: {
   if (run.entityOperations?.some(o => o.resolution === null)) p.fail(new SfForwardedCopy("/source_87241e778f99f2db882b2979",'请先明确处理当前对象计划'))
   assertTtrpgOpenReleaseCompatibilityV1(input.parentContent, input.targetContent)
   if (run.worldTime.worldTurn >= input.targetContent.campaign.stageClosurePolicy.maximumWorldTurns) p.fail(new SfForwardedCopy("/source_6ebedd6b2fd2ea415c40803a",'原世界轮次已达到目标发布的单局上限'))
-  const targetRuntimeSourceHash = p.hash(input.targetRuntimeSourceHash, 'continued target source')
-  const parentStateHash = p.hash(input.parentStateHash, 'continued parent state')
+  const targetRuntimeSourceHash = p.hash(input.targetRuntimeSourceHash, new SfForwardedCopy2("/source_9f63d4cc62cd451fd90bf5b3",'continued target source'))
+  const parentStateHash = p.hash(input.parentStateHash, new SfForwardedCopy2("/source_56521a90aab3d69f2a3c2be0",'continued parent state'))
   const openingTemplateKeys = p.keys(input.openingTemplateKeys, 'continued opening', 20, 1)
-  const transitionKey = p.key(input.transitionKey, 'continuation transition'), reason = p.text(input.reason, 'explicit continuation reason', 2000)
+  const transitionKey = p.key(input.transitionKey, 'continuation transition'), reason = p.text(input.reason, new SfForwardedCopy2("/source_fc7302aa08b3218c9e9e0d2a",'explicit continuation reason'), 2000)
   const openingKey = await hash({ parentSessionKey: runtime.sessionKey, parentSequence: input.parentState.lastSequence,
     parentStateHash, targetRuntimeSourceHash, transitionKey, approvedBy, reason, openingTemplateKeys })
   const childSessionKey = `ttrpg.continued.${openingKey}`, targetContentHash = await hash(input.targetContent)

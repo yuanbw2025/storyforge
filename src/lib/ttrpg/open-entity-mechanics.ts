@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Pure frozen-template compiler. Only an authorized F13 reducer may commit its result. */
 import type { RuntimeEntityState, TtrpgAbilityRuntimeStateV2 } from '../types'
@@ -21,7 +22,7 @@ export function ttrpgOpenEntityEquipmentKeyV1(entityKey: string, index: number) 
 
 export function compileTtrpgOpenEntityMechanicsV1(input: { content: TtrpgRuntimeContentV2; items: readonly TtrpgOpenEntityPlanItemV1[]; eventSequence: number }) {
   const { content } = input, rule = content.rulePack.content
-  p.integer(input.eventSequence, 'entity materialization event', 1, Number.MAX_SAFE_INTEGER)
+  p.integer(input.eventSequence, new SfForwardedCopy2("/source_1b93c795e8828d9a1a22a866",'entity materialization event'), 1, Number.MAX_SAFE_INTEGER)
   const entities: RuntimeEntityState[] = [], abilities: Record<string, TtrpgAbilityRuntimeStateV2> = {}, inventoryCommands: TtrpgItemCommandV2[] = []
   const grant = (entityKey: string, definitionRef: string, ownerRef: string | null, locationRef: string | null) => {
     if (!rule.items.some(row => row.key === definitionRef)) p.fail(new SfForwardedCopy("/source_f90b914ac4c621113dbcf6f0",'实体物品缺少原冻结定义'))
@@ -53,6 +54,6 @@ export function compileTtrpgOpenEntityMechanicsV1(input: { content: TtrpgRuntime
     }
     if (template.kind === 'item') grant(item.entityKey, template.itemDefinitionKey!, item.proposal.ownerRef, item.proposal.locationRef)
   }
-  p.unique(entities.map(row => row.entityKey), 'materialized entity keys')
+  p.unique(entities.map(row => row.entityKey), new SfForwardedCopy2("/source_51e74924eec3f4c0a5101862",'materialized entity keys'))
   return { entities, abilities, inventoryCommands }
 }

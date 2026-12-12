@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Human archival proof only. It never grants model execution or fact adoption. */
 import * as p from './open-contract-parse'
@@ -10,18 +11,18 @@ import { stableProductRuntimeJsonV1 as stable } from '../product/runtime-values'
 export const TTRPG_OPEN_COMMON_ORACLE_ARCHIVE_DECISION_V1 = 'archive-this-unresumable-common-oracle-window'
 export function parseTtrpgOpenCommonOracleArchiveReceiptV1(value: unknown) {
   const r = p.record(value, ['schema', 'version', 'decision', 'sourceRef', 'epochKey', 'requestKey', 'viewerKey', 'basisHash',
-    'producer', 'observation', 'priorStatus', 'originHash', 'responseArtifactHash', 'receiptHash'], 'common Oracle human archive')
+    'producer', 'observation', 'priorStatus', 'originHash', 'responseArtifactHash', 'receiptHash'], new SfForwardedCopy2("/source_164089f4acec9fa6cc52873b",'common Oracle human archive'))
   return {
-    schema: p.literal(r.schema, 'storyforge.ttrpg-open-common-oracle-archive', 'common archive schema'),
-    version: p.literal(r.version, 1, 'common archive version'),
-    decision: p.literal(r.decision, TTRPG_OPEN_COMMON_ORACLE_ARCHIVE_DECISION_V1, 'explicit common archive decision'),
+    schema: p.literal(r.schema, 'storyforge.ttrpg-open-common-oracle-archive', new SfForwardedCopy2("/source_8dab1ff28b71655fd8f8ad2a",'common archive schema')),
+    version: p.literal(r.version, 1, new SfForwardedCopy2("/source_c4cc8079528d972612d50ea0",'common archive version')),
+    decision: p.literal(r.decision, TTRPG_OPEN_COMMON_ORACLE_ARCHIVE_DECISION_V1, new SfForwardedCopy2("/source_0fda08b3db6740ca486fd82e",'explicit common archive decision')),
     sourceRef: parseTtrpgOpenSourceRefV1(r.sourceRef), epochKey: p.key(r.epochKey, 'archive epoch'), requestKey: p.key(r.requestKey, 'archive request'),
-    viewerKey: p.key(r.viewerKey, 'archive human'), basisHash: p.hash(r.basisHash, 'archive original basis'),
-    producer: p.oneOf(r.producer, ['imported', 'unavailable'], 'unresumable producer'),
-    observation: p.oneOf(r.observation, ['not-dispatched', 'retained-response', 'unverifiable-response', 'terminal-retained'], 'archive observation'),
-    priorStatus: p.oneOf(r.priorStatus, ['prepared', 'dispatched', 'succeeded', 'failed', 'unknown'], 'archive prior status'),
+    viewerKey: p.key(r.viewerKey, 'archive human'), basisHash: p.hash(r.basisHash, new SfForwardedCopy2("/source_dbdd5e9d98ec2f8f3ad06f83",'archive original basis')),
+    producer: p.oneOf(r.producer, ['imported', 'unavailable'], new SfForwardedCopy2("/source_55f7ee09dd5c020b2501c1d1",'unresumable producer')),
+    observation: p.oneOf(r.observation, ['not-dispatched', 'retained-response', 'unverifiable-response', 'terminal-retained'], new SfForwardedCopy2("/source_3909b80f2f2947c4ad11dd0c",'archive observation')),
+    priorStatus: p.oneOf(r.priorStatus, ['prepared', 'dispatched', 'succeeded', 'failed', 'unknown'], new SfForwardedCopy2("/source_ac8e8fb1887e093a089bd88c",'archive prior status')),
     originHash: p.nullable(r.originHash, p.hash, 'archive imported origin'),
-    responseArtifactHash: p.nullable(r.responseArtifactHash, p.hash, 'archive retained answer'), receiptHash: p.hash(r.receiptHash, 'archive receipt hash'),
+    responseArtifactHash: p.nullable(r.responseArtifactHash, p.hash, 'archive retained answer'), receiptHash: p.hash(r.receiptHash, new SfForwardedCopy2("/source_0a3fcdfc0e0764b8f16f6b32",'archive receipt hash')),
   }
 }
 export type TtrpgOpenCommonOracleArchiveReceiptV1 = ReturnType<typeof parseTtrpgOpenCommonOracleArchiveReceiptV1>
@@ -55,7 +56,7 @@ export function assertTtrpgOpenCommonOracleArchiveStateV1(epoch: TtrpgOpenEpochV
 
 /** Exact new close variant; old epoch.closed payloads keep their original shape. */
 export function applyTtrpgOpenCommonOracleArchiveV1(runtime: TtrpgRuntimeStateV2, epoch: TtrpgOpenEpochV1, value: unknown, sequence: number, viewerKey: string) {
-  const body = p.record(value, ['receipt', 'call'], 'common archive close payload'), receipt = parseTtrpgOpenCommonOracleArchiveReceiptV1(body.receipt)
+  const body = p.record(value, ['receipt', 'call'], new SfForwardedCopy2("/source_f1cb4d4b4e43ed61878a79eb",'common archive close payload')), receipt = parseTtrpgOpenCommonOracleArchiveReceiptV1(body.receipt)
   const call = parseTtrpgOpenModelCallV1(body.call), run = runtime.openRun!
   assertTtrpgOpenCommonOracleArchiveReaderV1(runtime, epoch, viewerKey)
   const owned = run.coordination.calls.filter(row => row.authorizationEpochKey === epoch.epochKey), previous = owned[0]

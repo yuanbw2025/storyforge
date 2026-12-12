@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 /** Source paths are checked against exact frozen world resources, never a mutable table row. */
 import type { ProductSourcePlanV1 } from '../types'
@@ -23,7 +24,7 @@ function hasSourcePath(value: Record<string, unknown>, path: string): boolean {
 export function assertTtrpgOpenSourceFieldProvenanceV1(input: {
   facts: readonly TtrpgOpenFrozenFactV1[]; resources: readonly WorldSemanticResourceSnapshotV1[]
 }): TtrpgOpenSourceFieldRef[] {
-  p.unique(input.resources.map(resource => resource.descriptor.resourceKey), 'source resource keys');
+  p.unique(input.resources.map(resource => resource.descriptor.resourceKey), new SfForwardedCopy2("/source_7d531cb9b6a9226b8bc9c4bd",'source resource keys'));
   const resources = new Map(input.resources.map(resource => [resource.descriptor.resourceKey, resource]))
   const fields: TtrpgOpenSourceFieldRef[] = []
   for (const raw of input.facts) {

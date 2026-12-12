@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { ProductRuntimeEvent, ProductRuntimeState } from '../types'
 import type { ProductRuntimeJsonObjectV1 } from '../product/runtime-values'
@@ -7,10 +8,10 @@ import { parseTtrpgOpenGateRecoveryV1, settleTtrpgOpenGateRecoveryV1, stopTtrpgO
 import * as p from './open-contract-parse'
 export function applyTtrpgOpenGateRecoveryEventV1(state: ProductRuntimeState, event: ProductRuntimeEvent, payload: ProductRuntimeJsonObjectV1): boolean {
   if (!['ttrpg.open.gates.recovered','ttrpg.open.gates.recovery-stopped'].includes(event.type)) return false
-  p.exact(payload,['operationKey','frozenPlanHash','receipt','intent'],'gate recovery event')
+  p.exact(payload,['operationKey','frozenPlanHash','receipt','intent'],new SfForwardedCopy2("/source_916e634c589d405dca6f2635",'gate recovery event'))
   const runtime = parseTtrpgRuntimeStateV2(state.ttrpg)!, receipt = parseTtrpgOpenGateRecoveryV1(payload.receipt)
   const stopping = event.type === 'ttrpg.open.gates.recovery-stopped'
-  const intent = p.record(payload.intent,['operationKey','frozenPlanHash','viewerKey',...(stopping ? [] : ['evaluationRef','evaluationBasisHash','gateKey','actorKey'])],'gate recovery intent')
+  const intent = p.record(payload.intent,['operationKey','frozenPlanHash','viewerKey',...(stopping ? [] : ['evaluationRef','evaluationBasisHash','gateKey','actorKey'])],new SfForwardedCopy2("/source_c6daf9829194210743565c41",'gate recovery intent'))
   const seat = runtime.authorization?.seats.find(s => s.viewerKey === intent.viewerKey)
   if (!seat || seat.controller === 'ai' || seat.assignmentState !== 'claimed' || event.actorKey !== seat.actorKey
     || intent.operationKey !== payload.operationKey || intent.frozenPlanHash !== payload.frozenPlanHash

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Read-only identities from frozen bindings and actual committed entity operations. */
 import type { TtrpgRuntimeContentV2 } from './content-version'
@@ -37,7 +38,7 @@ export function ttrpgOpenEntityIdentityCatalogV1(content: TtrpgRuntimeContentV2,
         audience: 'gm-only', recipientActorKeys: [], dynamic: true, sourceRef: operation.resolution.sourceRef })
     }
   }
-  p.unique(entries.map(row => row.entityKey), 'runtime entity identities')
+  p.unique(entries.map(row => row.entityKey), new SfForwardedCopy2("/source_7ad2584051fed57406f4b3bf",'runtime entity identities'))
   return entries
 }
 /** Mutable entity attributes cannot grant a frozen dynamic-template capability. */

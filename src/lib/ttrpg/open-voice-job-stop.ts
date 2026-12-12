@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Durable inference barrier first, explicit stop second. No guessed closure. */
 import { AgentRunStoreError, appendAgentRunEventV1 } from '../agent/run/event-store'
@@ -10,8 +11,8 @@ import * as p from './open-contract-parse'
 type Request = TtrpgOpenVoiceJobLocatorV1 & { decision: 'stop-this-original-local-voice-execution'; signal?: AbortSignal }
 export async function stopTtrpgOpenLocalVoiceJobForKernelV1(request: Request, controller: TtrpgOpenVoiceJobControllerV1) {
   const input = { scope: structuredClone(request.scope), sessionId: request.sessionId, viewerKey: request.viewerKey, requestKey: request.requestKey }, signal = request.signal
-  p.literal(request.decision, 'stop-this-original-local-voice-execution', 'explicit original job stop')
-  p.literal(controller.kind, 'original-local-voice-job-controller-v1', 'original job controller')
+  p.literal(request.decision, 'stop-this-original-local-voice-execution', new SfForwardedCopy2("/source_a47c0605e4a056af521a216e",'explicit original job stop'))
+  p.literal(controller.kind, 'original-local-voice-job-controller-v1', new SfForwardedCopy2("/source_dfbe3e247a21ab17a5e0a474",'original job controller'))
   const stop = controller.stop.bind(controller)
   signal?.throwIfAborted()
   const b = await loadTtrpgOpenVoiceJobReadStateForKernelV1(input, false)
