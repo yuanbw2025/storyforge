@@ -14,9 +14,11 @@ import { mcpUnavailable, readAuthorizedWorkspace, workspaceProduct, type McpAuth
 
 type Owner = WorkspaceOwnershipResolution
 type ProjectSection = { id: string; label: string; path: string }
+export const COMMUNITY_SECTION_ID = 'community'
 
 function fromPages(pages: readonly (readonly [string, string])[], pathFor: (page: string) => string): ProjectSection[] {
-  return pages.filter(([id]) => id !== 'library').map(([id, label]) => ({ id, label, path: pathFor(id) }))
+  return pages.filter(([id]) => id !== 'library' && id !== COMMUNITY_SECTION_ID)
+    .map(([id, label]) => ({ id, label, path: pathFor(id) }))
 }
 
 function longformSections(owner: Owner): ProjectSection[] {
@@ -26,7 +28,7 @@ function longformSections(owner: Owner): ProjectSection[] {
   const panels = [...steps, ...LONGFORM_VERSIONS, ...LONGFORM_SETTINGS, ['import-doc', '文档导入'] as const]
     .map(([id, label]) => ({ id, label, path: longformWorkspacePath(projectId, id) }))
   const worldSections = LONGFORM_SECTIONS
-    .filter(([id]) => id === 'derive' || id === 'community')
+    .filter(([id]) => id === 'derive')
     .map(([id, label]) => ({ id, label, path: longformWorkspacePath(projectId, 'info', { section: id }) }))
   const modes = LONGFORM_MODES
     .filter(([id]) => id === 'agent' || id === 'nodes' && evaluateCurrentProductEntryV1('authoring.nodes').visible)
@@ -46,7 +48,7 @@ function projectSections(owner: Owner): ProjectSection[] {
     case 'independent.screenplay': return fromPages(SCREENPLAY_PAGES, page => screenplayPagePath(page, workId))
     case 'independent.comic': return fromPages(COMIC_PAGES, page => comicPagePath(page, workId))
     case 'independent.motion-drama': return fromPages(MOTION_PAGES, page => motionPagePath(page, workId))
-    case 'world-engine': return WORLD_PAGES.filter(page => page.id !== 'worlds').flatMap(page =>
+    case 'world-engine': return WORLD_PAGES.filter(page => page.id !== 'worlds' && page.id !== COMMUNITY_SECTION_ID).flatMap(page =>
       page.modules?.map(([id, label]) => ({ id, label, path: worldModulePath(projectId, id) }))
         ?? { id: page.id, label: page.label, path: worldPagePath(page.id, projectId) })
     default: throw mcpUnavailable()

@@ -782,6 +782,9 @@ test('MCP discovers and opens native project sections for all six creation works
       expect(listed).toMatchObject({ state: 'available', result: { activeSection: null } })
       const sections = listed.result?.sections as Section[]
       expect(new Set(sections.map(section => section.id)).size).toBe(sections.length)
+      expect(sections.some(entry => entry.id === 'community')).toBe(false)
+      expect((await open('excluded-community-' + fixture.kind, 'community')).state).toBe('not_available')
+      await expect(dialog).toHaveCount(0)
       const section = sections.find(entry => entry.id === sectionId)!
       expect(section, fixture.kind + ' must list ' + sectionId).toBeDefined()
       expect(sections.every(entry => !/\/(?:ttrpg|chat|town|adventure|avg|openworld)\//.test(entry.path))).toBe(true)
@@ -793,6 +796,18 @@ test('MCP discovers and opens native project sections for all six creation works
         expect(cancelled.state).toBe('awaiting_author')
         expect((await invoke(client, 'operation_cancel', { operationId: cancelled.operationId })).state).toBe('cancelled')
         await expect(page).toHaveURL(/\/home\/settings/)
+        const legacyArgs = { requestKey: 'cancel-native-section', sectionId: 'community' }
+        const legacyHash = await page.evaluate(async args => {
+          const path = '/storyforge/src/lib/agent/run/hash.ts'
+          const { hashCanonicalValue } = await import(path) as typeof import('../../src/lib/agent/run/hash')
+          return hashCanonicalValue(args)
+        }, legacyArgs)
+        await changeMcpReceiptFixture(page, cancelled.operationId!, { inputHash: legacyHash })
+        expect((await open(legacyArgs.requestKey, legacyArgs.sectionId)).state).toBe('not_available')
+        expect((await invoke(client, 'operation_find', {
+          toolName: 'storyforge_workspace_section_open', originalRequestKey: legacyArgs.requestKey,
+        })).state).toBe('not_available')
+        expect((await invoke(client, 'operation_get', { operationId: cancelled.operationId })).state).toBe('not_available')
         const failing = await open('section-blocked-by-native-save')
         expect(failing.state).toBe('awaiting_author')
         const setSaveFault = (enabled: boolean) => page.evaluate(async enabled => {
@@ -824,6 +839,14 @@ test('MCP discovers and opens native project sections for all six creation works
         await expect.poll(async () => (await catalog()).result?.activeSection).toMatchObject({ id: 'relations' })
         expect(await open(key)).toEqual(completed)
         expect((await catalog()).result?.activeSection).toMatchObject({ id: 'relations' })
+        const derive = await open('open-native-world-derivation', 'derive')
+        expect(derive.state).toBe('awaiting_author')
+        await approve()
+        expect((await waitForOperation(client, derive.operationId!, 'completed')).result).toMatchObject({ id: 'derive', projectId, sectionOpened: true })
+        await expect(page.getByRole('heading', { name: '从这部作品派生世界', exact: true })).toBeVisible()
+      }
+      if (fixture.kind === 'world') {
+        expect(sections.some(entry => entry.id === 'sharing')).toBe(true)
       }
     } finally { await client.close() }
   }

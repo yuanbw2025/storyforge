@@ -2222,6 +2222,11 @@ export class McpApplication {
     const row = await readMcpReceiptForStatus(this.auth.scopeKey, id)
     if (!row || !isProjectMcpTool(row.name)) return undefined
     if (row.name === 'storyforge_extension_publication_apply' && row.nativeExtensionOwner === 'work') return undefined
+    if (row.name === 'storyforge_workspace_section_open') {
+      const { COMMUNITY_SECTION_ID } = await import('./project-sections')
+      const retiredInput = { requestKey: row.requestKey, sectionId: COMMUNITY_SECTION_ID }
+      if (row.inputHash === await hashCanonicalValue(retiredInput)) return undefined
+    }
     return row
   }
 
@@ -3701,6 +3706,10 @@ export class McpApplication {
   private async queue(command: RequestedCommand): Promise<McpResult> {
     const definition = this.receiptActionDefinition(command.name)
     if (!definition) throw mcpUnavailable()
+    if (command.name === 'storyforge_workspace_section_open') {
+      const { COMMUNITY_SECTION_ID } = await import('./project-sections')
+      if (command.args.sectionId === COMMUNITY_SECTION_ID) throw mcpUnavailable()
+    }
     const [inputHash, actionSchemaHash] = await Promise.all([
       hashCanonicalValue(command.args), hashCanonicalValue(definition.inputSchema),
     ])
