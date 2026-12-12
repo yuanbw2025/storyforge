@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { isChapterOrganizationCurrent, readLatestChapterOrganizationRun } from '../agent/chapter-organization'
 import { CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1, hashChapterOrganizationCandidateV1,
@@ -9,14 +10,17 @@ import { ModelDispatchGuardRejectedV1 } from '../ai/codex-transport'
 import { captureWorkspaceContentRevisionV1 } from '../authoring/content-revision'
 import { findMountedChapterEditor } from '../editor/mounted-chapter-editor'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
+import { STATE_CATEGORY_LABELS } from '../types/state-card'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { readMcpChapterReviewTarget } from './chapter-review-target'
 import { captureEditor } from './live-chapter-editor'
 import { assertMcpActualModel, assertMcpModelUnchanged, type McpCapturedModel } from './model'
 
 type Owner = WorkspaceOwnershipResolution
 type Status = McpToolArguments['storyforge_work_chapter_organization_status']
+type FocusRead = McpToolArguments['storyforge_work_chapter_organization_focus_get']
+type FocusChange = McpToolArguments['storyforge_work_chapter_organization_focus_change']
 type Start = McpToolArguments['storyforge_work_chapter_organization_start']
 type Read = McpToolArguments['storyforge_work_chapter_organization_read']
 const stepId = CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1
@@ -85,6 +89,54 @@ export async function getMcpChapterOrganizationStatus(auth: McpAuthorization, ow
   return { chapterId: input.chapterId, title: chapter.title, latest, editor: editor && {
     expectedRevision: editor.expectedRevision, focusCardCount: editor.focusCardCount, busy: editor.busy,
   } }
+}
+
+async function currentFocus(auth: McpAuthorization, owner: Owner, chapterId: number) {
+  const { surface, status } = await captureEditor(auth, owner, chapterId)
+  const visible = surface.readOrganization()?.focusCards
+  if (!visible) throw mcpUnavailable()
+  const cards = [...visible].sort((left, right) => left.id - right.id)
+  const revision = hash({ editorRevision: status.revision, cards })
+  return { surface, title: status.title, cards, revision }
+}
+
+export async function readMcpChapterOrganizationFocus(auth: McpAuthorization, owner: Owner, input: FocusRead) {
+  const { title, cards, revision } = await currentFocus(auth, owner, input.chapterId)
+  const available = cards.filter(card => card.id > (input.afterCardId ?? 0))
+  const page = available.slice(0, 80)
+  return { chapterId: input.chapterId, title, revision, cards: page,
+    manualCount: cards.filter(card => card.selection === 'manual').length,
+    nextAfterCardId: available.length > page.length ? page[page.length - 1]?.id ?? null : null }
+}
+
+async function checkedFocus(auth: McpAuthorization, owner: Owner, input: FocusChange) {
+  const focus = await currentFocus(auth, owner, input.chapterId)
+  if (focus.revision !== input.expectedRevision) throw changed()
+  const card = focus.cards.find(card => card.id === input.cardId)
+  if (!card) throw mcpUnavailable()
+  if (card.selection !== (input.selected ? 'available' : 'manual')) {
+    throw new McpActionError('invalid_input', 'Add an available card or remove a manually included card in the current chapter.')
+  }
+  return { ...focus, card }
+}
+
+export async function previewMcpChapterOrganizationFocus(auth: McpAuthorization, owner: Owner, input: FocusChange) {
+  const { title, card } = await checkedFocus(auth, owner, input)
+  return { title, field: { label: '整理关注卡', value: `${STATE_CATEGORY_LABELS[card.category]} · ${card.entityName} · ${input.selected ? '未勾选' : '手动追加'}`,
+    proposed: input.selected ? '手动追加到本章整理' : '移除本章的手动追加', currentView: true as const } }
+}
+
+export async function applyMcpChapterOrganizationFocus(auth: McpAuthorization, owner: Owner, input: FocusChange) {
+  const { surface } = await checkedFocus(auth, owner, input)
+  assertMcpAuthorization(auth)
+  if (!flushSync(() => surface.setOrganizationFocus(input.cardId, input.selected))) throw changed()
+  const observed = await currentFocus(auth, owner, input.chapterId).catch(() => null)
+  assertMcpAuthorization(auth)
+  const card = observed?.cards.find(card => card.id === input.cardId)
+  if (!card || observed?.surface !== surface || (card.selection === 'manual') !== input.selected) {
+    return { state: 'needs_verification' as const, message: 'Open the original editor to verify the chapter focus change.' }
+  }
+  return { state: 'completed' as const, result: { chapterId: input.chapterId, revision: observed.revision, card } }
 }
 
 export async function previewMcpChapterOrganization(auth: McpAuthorization, owner: Owner, input: Start) {

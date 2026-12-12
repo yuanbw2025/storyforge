@@ -15,7 +15,8 @@ describe('R-16: selective state extraction wiring', () => {
       source.indexOf('const handleApplyChapterOrganization = async'),
     )
 
-    expect(body).toContain('buildSelectiveStateContext(persisted.plain, extraStateIds).text')
+    expect(body).toContain("readOwnedRows<StateCard>(workspaceScope, 'stateCards', { owner: 'work' })")
+    expect(body).toContain('selectStateCardContextV1(originalStateCards, persisted.plain, extraStateIds).text')
     expect(body).not.toContain('const stateCtx = buildStateContext()')
   })
 

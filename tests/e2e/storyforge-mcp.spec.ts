@@ -11745,7 +11745,7 @@ test('MCP chapter adoption follows the reviewed Work policy and never replays au
   } finally { await client.close() }
 })
 
-test('MCP runs chapter organization and resumes selected rows and stops waiting at the native dispatch boundary', async ({ page }) => {
+test('MCP sets chapter organization focus and retains native adoption and stop receipts', async ({ page }) => {
   test.setTimeout(120_000)
   const model = 'chapter-organization-mcp-e2e'
   const focusMarker = '潮门守卫佩戴铜哨'
@@ -11789,11 +11789,11 @@ test('MCP runs chapter organization and resumes selected rows and stops waiting 
       targetWordCount: 20_000 }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: prose })
     const { scope } = await novel('独立整理验收', '第一章 旧城门\n林舟推开旧城门。风从街道深处涌来。林舟拾起铜哨。')
     const chapter = (await db.chapters.where('projectId').equals(scope.projectId).first())!
-    await db.stateCards.add(stampNewRecord(scope, 'stateCards', {
+    const focusCardId = await db.stateCards.add(stampNewRecord(scope, 'stateCards', {
       projectId: scope.projectId, category: 'character', entityName: '潮门守卫',
       fields: JSON.stringify([{ key: '状态', value: focusMarker }]), createdAt: 1, updatedAt: 1,
     }, { owner: 'work' }))
-    await db.stateCards.add(stampNewRecord(scope, 'stateCards', {
+    const matchedCardId = await db.stateCards.add(stampNewRecord(scope, 'stateCards', {
       projectId: scope.projectId, category: 'character', entityName: '林舟',
       fields: JSON.stringify([{ key: '状态', value: '调查旧城区' }]), createdAt: 1, updatedAt: 1,
     }, { owner: 'work' }))
@@ -11801,9 +11801,18 @@ test('MCP runs chapter organization and resumes selected rows and stops waiting 
       projectId: scope.projectId, chapterId: chapter.id!, chapterTitle: chapter.title,
       title: '作者原年表', storyTime: '', importance: 2, description: '作者保存的旧内容', order: 0,
     }, { owner: 'work' }))
-    const { scope: foreign } = await novel('另一部小说', '第一章 外地\n其他作品的正文。')
+    const { scope: foreign } = await createWorkspace({ name: '独立世界关注卡', description: '', genres: [],
+      status: 'drafting', targetWordCount: 20_000 },
+    { purpose: 'world-engine', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 外地\n牧人打开塔门。' })
     const foreignChapter = (await db.chapters.where('projectId').equals(foreign.projectId).first())!
-    return { projectId: scope.projectId, chapterId: chapter.id!, outlineNodeId: chapter.outlineNodeId, foreignId: foreignChapter.id! }
+    await db.stateCards.add(stampNewRecord(foreign, 'stateCards', {
+      projectId: foreign.projectId, category: 'character', entityName: '牧人', fields: '[]', createdAt: 1, updatedAt: 1,
+    }, { owner: 'work' }))
+    const foreignCardId = await db.stateCards.add(stampNewRecord(foreign, 'stateCards', {
+      projectId: foreign.projectId, category: 'character', entityName: '异地旅人', fields: '[]', createdAt: 1, updatedAt: 1,
+    }, { owner: 'work' }))
+    return { projectId: scope.projectId, chapterId: chapter.id!, outlineNodeId: chapter.outlineNodeId, foreignId: foreignChapter.id!,
+      focusCardId, matchedCardId, foreignCardId, worldProjectId: foreign.projectId, worldOutlineId: foreignChapter.outlineNodeId }
   }, focusMarker)
   const settings = './home/settings?project=' + fixture.projectId
   await page.goto(settings)
@@ -11856,6 +11865,35 @@ test('MCP runs chapter organization and resumes selected rows and stops waiting 
     await waitForOperation(client, stale.operationId!, 'conflict')
     expect(calls).toBe(0)
     await expect.poll(status).toMatchObject({ result: { editor: { focusCardCount: 1 } } })
+    const editorBeforeFocus = await invoke(client, 'work_editor_status')
+    const readFocus = () => invoke(client, 'work_chapter_organization_focus_get', { chapterId: fixture.chapterId })
+    expect((await invoke(client, 'work_chapter_organization_focus_get', { chapterId: fixture.foreignId })).state).toBe('not_available')
+    const marked = (await readFocus()).result!
+    expect(marked).toMatchObject({ manualCount: 1, cards: [
+      { id: fixture.focusCardId, entityName: '潮门守卫', selection: 'manual' },
+      { id: fixture.matchedCardId, entityName: '林舟', selection: 'matched' },
+    ] })
+    const change = (requestKey: string, revision: unknown, selected: boolean, cardId = fixture.focusCardId) =>
+      invoke(client, 'work_chapter_organization_focus_change',
+        { requestKey, expectedRevision: revision, chapterId: fixture.chapterId, cardId, selected })
+    expect((await change('organization-foreign-focus', marked.revision, true, fixture.foreignCardId)).state).toBe('not_available')
+    expect((await change('organization-auto-focus', marked.revision, false, fixture.matchedCardId)).state).toBe('invalid_input')
+    const removeFocus = await change('organization-remove-manual-focus', marked.revision, false)
+    expect(removeFocus.state, removeFocus.message).toBe('awaiting_author')
+    await expect(dialog.getByText(/潮门守卫/)).toBeVisible()
+    await approve()
+    const removed = await waitForOperation(client, removeFocus.operationId!, 'completed')
+    expect(removed.result?.card).toMatchObject({ id: fixture.focusCardId, selection: 'available' })
+    await expect(focus).toHaveAttribute('aria-pressed', 'false')
+    expect((await change('organization-stale-focus-revision', marked.revision, true)).state).toBe('conflict')
+    const appendFocus = await change('organization-add-manual-focus', removed.result?.revision, true)
+    expect(appendFocus.state, appendFocus.message).toBe('awaiting_author')
+    await approve()
+    const added = await waitForOperation(client, appendFocus.operationId!, 'completed')
+    expect(added.result?.card).toMatchObject({ id: fixture.focusCardId, selection: 'manual' })
+    expect((await readFocus()).result).toMatchObject({ revision: added.result?.revision, manualCount: 1 })
+    await expect(focus).toHaveAttribute('aria-pressed', 'true')
+    expect((await invoke(client, 'work_editor_status')).result?.savedChapterRevision).toEqual(editorBeforeFocus.result?.savedChapterRevision)
 
     const args = await startArgs('native-organization-run')
     const start = await invoke(client, 'work_chapter_organization_start', args)
@@ -12018,6 +12056,30 @@ test('MCP runs chapter organization and resumes selected rows and stops waiting 
     expect(await invoke(client, 'work_chapter_organization_start', afterStartArgs)).toEqual(unknown)
     expect(await status(stoppedRunId)).toMatchObject({ result: { latest: { runId: stoppedRunId, modelStop: 'result_unknown' } } })
     expect(await nativeRows()).toEqual({ timeline: ['旧城门开启'], inventory: afterFailure.inventory })
+    expect(calls).toBe(2)
+
+    await client.close()
+    await page.goto('./home/settings?project=' + fixture.worldProjectId)
+    client = await connect(page, '授权操作当前工作区')
+    const worldOpen = await invoke(client, 'work_chapter_open', { requestKey: 'open-world-focus-chapter', outlineNodeId: fixture.worldOutlineId,
+      expectedRevision: (await invoke(client, 'work_outline_list')).result?.expectedRevision, openEditor: true })
+    expect(worldOpen.state, worldOpen.message).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, worldOpen.operationId!, 'completed')
+    const worldFocus = () => invoke(client, 'work_chapter_organization_focus_get', { chapterId: fixture.foreignId })
+    await expect.poll(worldFocus).toMatchObject({ state: 'available', result: { manualCount: 0, cards: [
+      { entityName: '牧人', selection: 'matched' }, { id: fixture.foreignCardId, entityName: '异地旅人', selection: 'available' },
+    ] } })
+    const worldRevision = (await worldFocus()).result?.revision
+    const worldAdd = await invoke(client, 'work_chapter_organization_focus_change', { requestKey: 'world-add-manual-focus',
+      chapterId: fixture.foreignId, cardId: fixture.foreignCardId, expectedRevision: worldRevision, selected: true })
+    expect(worldAdd.state, worldAdd.message).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, worldAdd.operationId!, 'completed')).result?.card).toMatchObject({
+      id: fixture.foreignCardId, selection: 'manual',
+    })
+    expect((await worldFocus()).result?.manualCount).toBe(1)
+    expect((await readFocus()).state).toBe('not_available')
     expect(calls).toBe(2)
   } finally {
     releaseModelResponse?.()

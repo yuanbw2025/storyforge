@@ -1,4 +1,5 @@
-import { readStateCardFields, StateFieldsParseError } from '../../lib/types/state-card'
+import { formatStateCardContext, readStateCardFields, selectStateCardContextV1, StateFieldsParseError,
+  type StateCard } from '../../lib/types/state-card'
 import { prepareChapterPostAdoptionV1, runChapterPostAdoptionV1, type ChapterPostAdoptionTaskV1 } from '../../lib/prose/post-adoption-runner'
 import { lazy, Suspense, useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } from 'react'
 import { useNavigate } from 'react-router'
@@ -41,7 +42,7 @@ import { getAIConfigRequiredMessage, isAIConfigReady } from '../../lib/ai/config
 import { db } from '../../lib/db/schema'
 import { useActiveWork } from '../../hooks/useActiveWork'
 import { LongformMarkdownSessionV1, buildLongformMarkdownIdentityV1, longformMarkdownMountKeyV1, type LongformMarkdownEditorModeV1 } from '../../lib/editor/longform-markdown-session'
-import { registerMountedChapterEditor, type ChapterContextPreviewOperation, type ChapterEditorModeChange,
+import { registerMountedChapterEditor, type ChapterContextPreviewOperation, type ChapterEditorModeChange, type ChapterOrganizationFocusCard,
   type ChapterOrganizationControl, type MountedChapterOrganization, type ReadChapterContextPreview } from '../../lib/editor/mounted-chapter-editor'
 import type { AuthoringPasteDraftV1 } from '../../lib/editor/authoring-document-adapter'
 import { assembleContext } from '../../lib/registry/assemble-context'
@@ -200,7 +201,7 @@ import {
   rejectImpactStoryTimelineRegenerationCandidateV1,
   type ImpactStoryTimelineRegenerationCandidateV1,
 } from '../../lib/agent/run/impact-story-timeline-regeneration-durable'
-import { assertRecordInScope, resolveScopeLike } from '../../lib/workspace/scope'
+import { assertRecordInScope, readOwnedRows, resolveScopeLike } from '../../lib/workspace/scope'
 import {
   resolveWorkPostAdoptionSettingsV1,
   updateWorkPostAdoptionSettingsV1,
@@ -271,6 +272,8 @@ interface Props {
   outlineNodeId?: number | null
 }
 
+const emptyStateCards: StateCard[] = []
+
 export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const navigate = useNavigate()
   const {
@@ -288,7 +291,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     && (outlineNodeId == null || storeChapter.outlineNodeId === outlineNodeId)
     ? storeChapter : null
   const { nodes, loadAll: loadOutlineNodes } = useOutlineStore()
-  const { cards: stateCards, loadAll: loadStateCards, buildStateContext, buildSelectiveStateContext, applyDiffs } = useStateCardStore()
+  const { cards: loadedStateCards, loadedScope: stateCardScope, loadAll: loadStateCards, applyDiffs } = useStateCardStore()
   const { characters, loadAll: loadCharacters } = useCharacterStore()
   const { creativeRules } = useCreativeRulesStore()
   const { arcs: storyArcs, loadAll: loadArcs } = useStoryArcStore()
@@ -365,6 +368,12 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     setManualSaveError('')
   }, [chapterDrafts, currentChapter?.id])
   const [editorWorkspaceScope, setEditorWorkspaceScope] = useState<WorkspaceScope | null>(null)
+  const stateCardTarget = editorWorkspaceScope?.projectId === project.id && editorWorkspaceScope
+    && (project.activeWorldId == null || editorWorkspaceScope.worldId === project.activeWorldId)
+    && (project.activeWorkId == null || editorWorkspaceScope.workId === project.activeWorkId) ? editorWorkspaceScope : null
+  const stateCardsReady = stateCardTarget != null && stateCardScope?.projectId === stateCardTarget.projectId
+    && stateCardScope.worldId === stateCardTarget.worldId && stateCardScope.workId === stateCardTarget.workId
+  const stateCards = stateCardsReady ? loadedStateCards : emptyStateCards
   const [showContext, setShowContext] = useState(false)
   const [customInstruction, setCustomInstruction] = useState('')
   const [authorLength, setAuthorLength] = useState<AuthorLengthControlValueV1>(AUTOMATIC_AUTHOR_LENGTH_V1)
@@ -427,7 +436,6 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const extraStateTarget = `${project.id}:${project.activeWorldId}:${project.activeWorkId}:${currentChapter?.id}`
   const [extraStateSelection, setExtraStateSelection] = useState<{ target: string; ids: number[] }>({ target: extraStateTarget, ids: [] })
   const extraStateIds = useMemo(() => extraStateSelection.target === extraStateTarget ? extraStateSelection.ids : [], [extraStateSelection, extraStateTarget])
-  const setExtraStateIds = (ids: number[]) => setExtraStateSelection({ target: extraStateTarget, ids })
   const [showStatePreview, setShowStatePreview] = useState(false)
   const ai = useAIStream(createAISessionKey(
     project.id!,
@@ -814,7 +822,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   useBeforeUnload(hasPendingChapterDrafts || (content !== savedContent && plainText.length > 0))
 
   useEffect(() => { loadChapters(project.id!) }, [project.id, loadChapters])
-  useEffect(() => { loadStateCards(project.id!) }, [project.id, loadStateCards])
+  useEffect(() => { if (stateCardTarget) void loadStateCards(stateCardTarget) }, [stateCardTarget, loadStateCards])
   useEffect(() => { loadCharacters(project.id!) }, [project.id, loadCharacters])
   useEffect(() => { loadArcs(project.id!) }, [project.id, loadArcs])
   useEffect(() => { loadForeshadows(project.id!) }, [project.id, loadForeshadows])
@@ -1341,6 +1349,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         return chapterPreviewReader.current === read && activeSurface() ? assembly : null
       },
       readOrganization: () => activeSurface() ? mountedOrganization.current?.read() ?? null : null,
+      setOrganizationFocus: (cardId, selected) => Boolean(activeSurface() && mountedOrganization.current?.setFocus(cardId, selected)),
       runOrganization: (force, control) => activeSurface()
         ? mountedOrganization.current?.run(force, control) ?? Promise.resolve(null)
         : Promise.resolve(null),
@@ -1641,9 +1650,20 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     if (currentChapter?.title) refParts.push(currentChapter.title)
     if (plainText) refParts.push(plainText.slice(-2000))
     const ref = refParts.join(' ')
-    if (!ref.trim()) return { text: buildStateContext(), matchedIds: stateCards.map(c => c.id!), allIds: stateCards.map(c => c.id!) }
-    return buildSelectiveStateContext(ref, extraStateIds)
-  }, [stateCardIssue, stateCards, outlineNode?.title, outlineNode?.summary, currentChapter?.title, plainText, extraStateIds, buildSelectiveStateContext, buildStateContext])
+    return ref.trim() ? selectStateCardContextV1(stateCards, ref, extraStateIds)
+      : { text: formatStateCardContext(stateCards), matchedIds: stateCards.map(c => c.id!), allIds: stateCards.map(c => c.id!) }
+  }, [stateCardIssue, stateCards, outlineNode?.title, outlineNode?.summary, currentChapter?.title, plainText, extraStateIds])
+  const organizationFocusCards: ChapterOrganizationFocusCard[] | null = useMemo(() => stateCardsReady
+    ? stateCards.flatMap(card => card.id == null ? [] : [{ id: card.id, entityName: card.entityName, category: card.category,
+      selection: extraStateIds.includes(card.id) ? 'manual' : selectiveState.matchedIds.includes(card.id) ? 'matched' : 'available' }])
+    : null, [stateCardsReady, stateCards, extraStateIds, selectiveState.matchedIds])
+  const setOrganizationFocus = (cardId: number, selected: boolean) => {
+    const card = organizationFocusCards?.find(card => card.id === cardId)
+    if (!card || card.selection !== (selected ? 'available' : 'manual')) return false
+    setExtraStateSelection({ target: extraStateTarget,
+      ids: selected ? [...extraStateIds, cardId] : extraStateIds.filter(id => id !== cardId) })
+    return true
+  }
 
   const handleCreateFromOutline = async () => {
     if (!outlineNodeId) return
@@ -2121,8 +2141,9 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           requestSettings: organizationRequestSettings,
         },
       })
-      const [allRelations] = await Promise.all([
+      const [allRelations, originalStateCards] = await Promise.all([
         db.characterRelations.where('projectId').equals(project.id!).toArray(),
+        readOwnedRows<StateCard>(workspaceScope, 'stateCards', { owner: 'work' }),
         loadForeshadows(project.id!),
       ])
       const scopedCharacters = project.enableMultiWorld
@@ -2147,7 +2168,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         chapterTitle,
         worldGroupId: chapterWorldGroupId ?? null,
         chapterContent: persisted.html,
-        stateContext: buildSelectiveStateContext(persisted.plain, extraStateIds).text,
+        stateContext: selectStateCardContextV1(originalStateCards, persisted.plain, extraStateIds).text,
         characters: scopedCharacters,
         knownItemNames: itemEntries.map(entry => entry.itemName),
         existingRelations,
@@ -2230,7 +2251,9 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   useLayoutEffect(() => {
     mountedOrganization.current = {
       read: () => ({ busy: organizingChapter || organizationAbortRef.current !== null,
-        ready: Boolean(currentChapter?.id && plainText.trim() && !stateCardIssue && !ai.isStreaming), focusCardIds: extraStateIds }),
+        ready: Boolean(currentChapter?.id && plainText.trim() && !stateCardIssue && !ai.isStreaming),
+        focusCardIds: extraStateIds, focusCards: organizationFocusCards }),
+      setFocus: setOrganizationFocus,
       run: handleRunChapterOrganization,
     }
     return () => { mountedOrganization.current = null }
@@ -3292,15 +3315,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           extraIds={extraStateIds}
           stateListExpanded={showStatePreview}
           onToggleStateList={() => setShowStatePreview(!showStatePreview)}
-          onToggleStateCard={cardId => {
-            const isExtra = extraStateIds.includes(cardId)
-            const isMatched = selectiveState.matchedIds.includes(cardId)
-            if (isExtra) {
-              setExtraStateIds(extraStateIds.filter(id => id !== cardId))
-            } else if (!isMatched) {
-              setExtraStateIds([...extraStateIds, cardId])
-            }
-          }}
+          onToggleStateCard={cardId => setOrganizationFocus(cardId, !extraStateIds.includes(cardId))}
         />
       )}
 

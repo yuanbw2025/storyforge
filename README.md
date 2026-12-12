@@ -338,7 +338,7 @@ MCP 作品库列出小说、剧本、漫画、漫剧素材等创作项目及独�
 
 正文披露、作品与世界资料修改、地图生成、采纳和原件导出在应用里确认。客户端用返回的操作 ID 查询状态，用附件引用分段读取原件与校验摘要。保存文件后，可以调用 `storyforge_attachment_release` 释放临时引用。
 
-在长篇或独立世界打开已保存的章节后，可用 `storyforge_work_chapter_organization_status` 获取编辑器修订，再请求 `storyforge_work_chapter_organization_start`。作者在应用确认后，StoryForge 打开原候选或按当前关注卡整理正文。客户端可在另行确认后读取原候选和模型原答，再用 `storyforge_work_chapter_organization_adopt` 提交所选条目。作者在应用核对并确认后写入。采纳中断时可凭原操作 ID 申请继续，最后回读实际写入结果。用 `storyforge_operation_cancel` 可以撤回待确认请求，或停止等待同一连接发起的整理。模型请求已进入派发却无原答时，StoryForge 返回待核对状态，保留原任务供回读。
+在长篇或独立世界的正文编辑器内，可用 `storyforge_work_chapter_organization_focus_get` 核对目前匹配与手动追加的关注卡。用 `storyforge_work_chapter_organization_focus_change` 申请增减一张手动关注卡，作者确认后在同一编辑器查到变更。打开已保存的章节后，可用 `storyforge_work_chapter_organization_status` 获取编辑器修订，再请求 `storyforge_work_chapter_organization_start`。作者在应用确认后，StoryForge 打开原候选或按当前关注卡整理正文。客户端可在另行确认后读取原候选和模型原答，再用 `storyforge_work_chapter_organization_adopt` 提交所选条目。作者在应用核对并确认后写入。采纳中断时可凭原操作 ID 申请继续，最后回读实际写入结果。用 `storyforge_operation_cancel` 可以撤回待确认请求，或停止等待同一连接发起的整理。模型请求已进入派发却无原答时，StoryForge 返回待核对状态，保留原任务供回读。
 
 作者可以选取地图参考布局 JSON，核对布局和当前地图修订后导入。导出图册 PNG 时可以指定画风、参考地形、图层和文字大小。程序原图和已采纳的底图区分导出，底图包以当前地形和底图校验值为准。
 

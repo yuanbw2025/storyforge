@@ -1953,6 +1953,11 @@ export class McpApplication {
           result = { state: 'available', result: await getMcpChapterOrganizationStatus(this.auth, owner!, command.args) }
           break
         }
+        case 'storyforge_work_chapter_organization_focus_get': {
+          const { readMcpChapterOrganizationFocus } = await import('./chapter-organization')
+          result = { state: 'available', result: await readMcpChapterOrganizationFocus(this.auth, owner!, command.args) }
+          break
+        }
         case 'storyforge_work_chapter_after_status': {
           const { getMcpChapterAfterStatus } = await import('./chapter-after')
           result = { state: 'available', result: await getMcpChapterAfterStatus(owner!, command.args) }
@@ -4233,6 +4238,12 @@ export class McpApplication {
       pending.chapterOpeningIntent = bindMcpChapterOpening(plan.review)
       pending.chapterOpeningHash = plan.hash
     }
+    if (command.name === 'storyforge_work_chapter_organization_focus_change') {
+      const { previewMcpChapterOrganizationFocus } = await import('./chapter-organization')
+      const { title, field } = await previewMcpChapterOrganizationFocus(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = title
+      pending.authorText = { field }
+    }
     if (command.name === 'storyforge_work_layout_change') {
       const { previewMcpWorkPanelLayout } = await import('./work-panel-layout')
       const { panel, collapsed, width, stacked } = previewMcpWorkPanelLayout(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
@@ -6492,7 +6503,7 @@ export class McpApplication {
       ? command : undefined
     let nativeClipboard: ReturnType<typeof beginNativeClipboardTextWrite> | undefined
     let clipboardWritten = false
-    let markdownViewChanged = false
+    let localViewChanged = false
     let voiceStarted = false
     const controller = command.name === 'storyforge_world_map_paint_generate' || command.name === 'storyforge_work_chapter_organization_start'
       ? new AbortController() : undefined
@@ -6589,7 +6600,7 @@ export class McpApplication {
         const { applyMcpMarkdownSourceView, readMcpMarkdownSource } = await import('./markdown-source')
         const owner = await readAuthorizedWorkspace(this.auth)
         const { status, original } = await applyMcpMarkdownSourceView(owner, this.auth, command.args)
-        markdownViewChanged = status.revision !== command.args.expectedRevision
+        localViewChanged = status.revision !== command.args.expectedRevision
         const attachment = original && await this.attachments.add(original, 'storyforge-markdown-source.md', this.auth.signal, undefined, async () => {
           await assertWorkspaceCommitAuthority(this.auth)
           readMcpMarkdownSource(owner, { ...command.args, expectedRevision: status.revision })
@@ -6603,7 +6614,7 @@ export class McpApplication {
         const { openMcpMarkdownEditor } = await import('./markdown-source')
         const outcome = await this.window.withLiveAuthorState(async () =>
           openMcpMarkdownEditor(await readAuthorizedWorkspace(this.auth), this.auth, command.args))
-        markdownViewChanged = true
+        localViewChanged = true
         if (!await update(outcome)) throw new Error('The native Markdown editor result could not be recorded.')
         return
       }
@@ -6647,6 +6658,13 @@ export class McpApplication {
           await update({ state: 'completed', nativeEditorSelection: savedSelection, result: { ...selection, attachment,
             ...(savedSelection && { savedTarget: { kind: 'approved-editor-selection', operationId: id } }) } })
         }
+        return
+      }
+      if (command.name === 'storyforge_work_chapter_organization_focus_change') {
+        const { applyMcpChapterOrganizationFocus } = await import('./chapter-organization')
+        const result = await applyMcpChapterOrganizationFocus(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
+        localViewChanged = true
+        if (!await update(result)) throw new Error('Native chapter focus receipt could not be recorded.')
         return
       }
       if (command.name === 'storyforge_work_layout_change') {
@@ -6921,7 +6939,7 @@ export class McpApplication {
         || command.name === 'storyforge_device_account_control'
         || command.name === 'storyforge_device_update_control')
         && !(error instanceof McpActionError)
-      await update(clipboardWritten || markdownViewChanged || voiceStarted || needVerification || interruptedFeedback ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
+      await update(clipboardWritten || localViewChanged || voiceStarted || needVerification || interruptedFeedback ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
         state: direct.state, message: direct.message,
       })
       if (!this.auth.signal.aborted) this.onFailure(error instanceof Error ? error.message : String(error))

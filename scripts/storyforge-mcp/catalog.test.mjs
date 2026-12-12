@@ -170,6 +170,8 @@ test('after-chapter settings and author skips are scoped to the native narrative
   const change = 'storyforge_work_chapter_after_settings_change'
   const skip = 'storyforge_work_chapter_after_skip'
   const adopt = 'storyforge_work_chapter_organization_adopt'
+  const focusGet = 'storyforge_work_chapter_organization_focus_get'
+  const focusChange = 'storyforge_work_chapter_organization_focus_change'
   const request = {
     requestKey: 'after-settings-test', expectedRevision: 'a'.repeat(64),
     settings: { version: 1, policy: 'auto-with-budget', taskTypes: ['consistency'],
@@ -190,6 +192,11 @@ test('after-chapter settings and author skips are scoped to the native narrative
       assert.equal(names.includes('storyforge_work_chapter_organization_read'), readAllowed)
       assert.equal(names.includes('storyforge_work_chapter_organization_start'), writeAllowed)
       assert.equal(names.includes(adopt), writeAllowed)
+      assert.equal(names.includes(focusGet), readAllowed)
+      assert.equal(names.includes(focusChange), writeAllowed)
+      assert.equal(parseMcpTool(grant, focusGet, { chapterId: 1 }, product).ok, readAllowed)
+      assert.equal(parseMcpTool(grant, focusChange, { requestKey: 'chapter-focus-test', chapterId: 1, cardId: 2,
+        expectedRevision: 'a'.repeat(64), selected: true }, product).ok, writeAllowed)
       assert.equal(parseMcpTool(grant, adopt, {
         requestKey: 'native-organization-adopt', chapterId: 1, runId: 2, expectedLastSequence: 3,
         candidateHash: 'a'.repeat(64), decision: { kind: 'adopt', selection: { storyEvents: [0] } },

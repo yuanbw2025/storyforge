@@ -1,6 +1,7 @@
 import type { Text } from '@codemirror/state'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { ProseGatewayAssemblyV1 } from '../prose/gateway-context'
+import type { StateCategory } from '../types/state-card'
 import type { AIConfig, WorkspaceScope } from '../types'
 import type { LongformMarkdownEditorModeV1 } from './longform-markdown-session'
 import type { ChapterEditorFormat, prepareRichEditorFormat } from './rich-editor-format'
@@ -19,8 +20,16 @@ export interface ChapterOrganizationControl {
   assertMayPersist(): Promise<void>
 }
 
+export interface ChapterOrganizationFocusCard {
+  id: number
+  entityName: string
+  category: StateCategory
+  selection: 'manual' | 'matched' | 'available'
+}
+
 export interface MountedChapterOrganization {
-  read(): { busy: boolean; ready: boolean; focusCardIds: readonly number[] }
+  read(): { busy: boolean; ready: boolean; focusCardIds: readonly number[]; focusCards: readonly ChapterOrganizationFocusCard[] | null }
+  setFocus(cardId: number, selected: boolean): boolean
   run(force: boolean, control: ChapterOrganizationControl): Promise<number | null>
 }
 
@@ -97,6 +106,7 @@ interface MountedChapterEditor {
   read(): ChapterEditorSurfaceState | null
   readContextPreview(operation: ChapterContextPreviewOperation, signal: AbortSignal): Promise<ProseGatewayAssemblyV1 | null>
   readOrganization(): ReturnType<MountedChapterOrganization['read']> | null
+  setOrganizationFocus(cardId: number, selected: boolean): boolean
   runOrganization(force: boolean, control: ChapterOrganizationControl): Promise<number | null>
   applyHistory(action: ChapterEditorHistoryAction): boolean
   prepareReplacement(text: string, signal: AbortSignal): MountedChapterReplacement | null | Promise<MountedChapterReplacement | null>
