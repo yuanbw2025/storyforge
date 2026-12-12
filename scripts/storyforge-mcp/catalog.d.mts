@@ -453,6 +453,10 @@ export interface McpToolArguments {
   storyforge_document_import_reference_analysis_start: RequestKey & { sessionId: number; expectedUpdatedAt: number }
   storyforge_document_import_apply_to_project: RequestKey & { sessionId: number; expectedUpdatedAt: number; worldGroupId?: number }
   storyforge_document_import_apply_to_reference: RequestKey & { sessionId: number; expectedUpdatedAt: number; depth: 'quick' | 'deep'; recoverOperationId?: string }
+  storyforge_document_import_codex_review: RequestKey & { sessionId: number; expectedUpdatedAt: number; worldGroupId?: number }
+  storyforge_document_import_codex_adopt: McpToolArguments['storyforge_document_import_codex_review'] & {
+    selection: 'all' | Array<{ index: number; categoryRef?: string; name?: string; summary?: string; description?: string }>
+  }
   storyforge_document_import_cancel: RequestKey & { sessionId: number; expectedUpdatedAt: number }
   storyforge_document_import_clear: RequestKey & { sessionId: number; expectedUpdatedAt: number }
   storyforge_document_import_report_export: RequestKey & { sessionId: number; expectedUpdatedAt: number }

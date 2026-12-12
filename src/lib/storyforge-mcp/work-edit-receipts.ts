@@ -20,6 +20,7 @@ import type { McpNarrativeCompilationEvidence } from './narrative-compilation'
 import type { McpStorylineProgressRevision } from './storyline-progress'
 import type { McpDocumentProjectReuseResult, McpDocumentReferenceReuseResult } from './document-reuse'
 import type { McpDocumentCleanupResult } from './document-import'
+import type { McpDocumentCodexAdoptionResult } from './document-codex-review'
 
 export type McpChapterStatusResult = { change: 'set-chapter-status'; previousStatus: ChapterStatus; chapter: ReturnType<typeof describeMcpChapter> }
 type McpChapterPerspectiveResult = {
@@ -32,7 +33,7 @@ type WorkEditResult = WorkNoteOperationResultV1 | McpChapterStatusResult | McpCh
   | McpWorkspaceMetadataResult | McpFolderChapterDeletionReceipt | McpAdaptationCreationReceipt
   | ImportedAdaptationSourceReceipt | ImportedAdaptationReceipt | McpChapterAfterSettingsResult | McpSceneSummaryReviewResult
   | McpChapterCoordinationResult | McpOutlineWorkshopAdoption | McpNarrativeCompilationEvidence | McpStorylineProgressRevision
-  | McpDocumentProjectReuseResult | McpDocumentReferenceReuseResult | McpDocumentCleanupResult
+  | McpDocumentProjectReuseResult | McpDocumentReferenceReuseResult | McpDocumentCleanupResult | McpDocumentCodexAdoptionResult
 
 export interface WorkEditOperationReceiptV1 {
   operationId: string

@@ -84,6 +84,7 @@ function describeSession(owner: Owner, session: ImportSession) {
     updatedAt: session.updatedAt, totalChars: session.totalChars, totalChunks: session.totalChunks,
     finishedChunks: session.chunks.filter(chunk => chunk.status === 'done').length,
     publishedReferenceId: session.publishedReferenceId ?? null, hasFrozenRanges: hasFrozenImportIdentityV1(session),
+    codexCandidateCount: session.merged?.codexCandidates?.length ?? 0, codexAdoption: session.codexAdoption ?? null,
     sourceSha256: session.originalSha256, path: workPath(owner, 'import-doc'),
   }
 }

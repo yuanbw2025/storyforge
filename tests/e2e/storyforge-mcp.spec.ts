@@ -20680,6 +20680,155 @@ test('MCP removes an original character with native reference cleanup and an ato
   } finally { await client.close() }
 })
 
+test('MCP reviews and adopts the native document report Codex entries atomically', async ({ page }) => {
+  const baseUrl = 'https://storyforge-document-codex-fixture.invalid/v1'
+  const model = 'storyforge-document-codex-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'document-codex-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const quote = '潮音港的领航员迎着日出敲响铜钟。'
+  const secondQuote = '苔岸城为渔人搭过木桥。'
+  const unselectedQuote = '杉石镇的人把盐堆在旧塔下。'
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    calls++
+    expect(JSON.stringify(route.request().postDataJSON()).includes('builtin:city')).toBe(true)
+    const codexCandidates = [
+      { name: '潮音港', summary: '模型的摘要', description: '铜钟给领航员报时。', fields: { economy: '盐与皮革' }, tags: ['港口'], evidenceQuote: quote },
+      { name: '苔岸城', summary: '渔场的渡口', evidenceQuote: secondQuote },
+      { name: '杉石镇', summary: '盐镇', evidenceQuote: unselectedQuote },
+    ].map(candidate => ({ categoryRef: 'builtin:city', ...candidate }))
+    const content = JSON.stringify({ worldview: {}, outline: [], characters: [], codexCandidates })
+    await route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 200, completion_tokens: 80, total_tokens: 280 } } })
+  })
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '词条审查原生项目')
+  const fixture = await page.evaluate(async projectId => {
+    const dbPath = '/storyforge/src/lib/db/schema.ts', worldPath = '/storyforge/src/stores/world-group.ts'
+    const codexPath = '/storyforge/src/stores/codex.ts', scopePath = '/storyforge/src/lib/workspace/scope.ts'
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const { useWorldGroupStore } = await import(worldPath) as typeof import('../../src/stores/world-group')
+    const { useCodexStore } = await import(codexPath) as typeof import('../../src/stores/codex')
+    const { resolveScope } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
+    const scope = await resolveScope({ projectId })
+    const groups = useWorldGroupStore.getState()
+    await groups.enableMultiWorld(scope, { assertCurrent: async () => {}, record: async () => {} })
+    const primary = await db.worldGroups.where('projectId').equals(projectId).filter(row => row.type === 'primary').first()
+    if (!primary?.id) throw Error('The native primary world group was not created.')
+    const otherGroupId = await groups.createGroup({ projectId, name: '远岸世界', description: '', type: 'parallel', icon: '', order: 1 }, scope)
+    const add = (worldGroupId: number, summary: string) => useCodexStore.getState().addEntry({
+      projectId, builtInCategory: 'city', worldGroupId, name: '潮音港', summary, description: '', fields: '{}',
+    }, { scope })
+    const originalId = await add(primary.id, '作者写下的概要。')
+    const otherEntryId = await add(otherGroupId, '隔壁世界有自己的潮音港。')
+    return { worldGroupId: primary.id, otherGroupId, originalId, otherEntryId }
+  }, projectId)
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const settle = async (request: ToolResponse, state: string) => {
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, request.operationId!, state, 12_000)
+  }
+  try {
+    const pending = await invoke(client, 'document_import_prepare', {
+      requestKey: 'native-document-codex-prepare', target: { kind: 'project', worldGroupId: fixture.worldGroupId },
+    })
+    await dialog.getByLabel('选择 MCP 解析文档').setInputFiles({
+      name: '潮音港设定.txt', mimeType: 'text/plain', buffer: Buffer.from([quote, secondQuote, unselectedQuote].join('\n')),
+    })
+    await dialog.getByRole('button', { name: '确认导入', exact: true }).click()
+    const prepared = await waitForOperation(client, pending.operationId!, 'committed')
+    const sessionId = prepared.result?.sessionId as number
+    const readNative = () => page.evaluate(async ({ projectId, sessionId }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const entries = await db.codexEntries.where('projectId').equals(projectId).toArray()
+      const adoption = (await db.importSessions.get(sessionId))?.codexAdoption
+      return { entries, adoption }
+    }, { projectId, sessionId })
+    const [{ sourceTextHash }] = (await invoke(client, 'document_import_get', { sessionId })).result!.chunks as { sourceTextHash: string }[]
+    const parsed = await settle(await invoke(client, 'document_import_parse_next', {
+      sessionId, chunkIndex: 0, sourceTextHash, requestKey: 'native-document-codex-parse',
+    }), 'candidate_ready')
+    const confirmed = await settle(await invoke(client, 'document_import_candidate_adopt', {
+      sessionId, chunkIndex: 0, candidateHash: parsed.result!.candidateHash, requestKey: 'native-document-codex-confirm-chunk',
+    }), 'committed')
+    const base = { sessionId, expectedUpdatedAt: confirmed.result?.updatedAt }
+    expect(confirmed.result).toMatchObject({ codexCandidateCount: 3, codexAdoption: null })
+    const before = await readNative()
+    expect(before.entries).toHaveLength(2)
+    const wrongWorldArgs = { ...base, worldGroupId: fixture.otherGroupId, requestKey: 'native-document-codex-wrong-world' }
+    const wrongWorld = await invoke(client, 'document_import_codex_review', wrongWorldArgs)
+    expect(wrongWorld, JSON.stringify(wrongWorld)).toMatchObject({ state: 'conflict' })
+
+    const disclosure = await invoke(client, 'document_import_codex_review', { ...base, requestKey: 'native-document-codex-disclose' })
+    expect(disclosure.result).toBeUndefined()
+    await expect(dialog).toContainText('支持引文')
+    await expect(dialog).toContainText(quote)
+    const disclosed = await settle(disclosure, 'completed')
+    const bytes = await readMcpAttachment(client, disclosed.result!.attachment as McpTestAttachment)
+    expect(JSON.parse(bytes.toString())).toMatchObject({ sessionId, worldGroupId: fixture.worldGroupId,
+      candidates: [{ index: 0, candidate: { name: '潮音港', evidence: [{ quote }] } },
+        { index: 1, candidate: { name: '苔岸城' } }, { index: 2, candidate: { name: '杉石镇' } }],
+      sameNameMatches: [{ existingId: fixture.originalId, existingName: '潮音港' }],
+    })
+    expect(await readNative()).toEqual(before)
+
+    const args = { ...base, selection: [{ index: 0 }, { index: 1, name: '苔岸渡' }] }
+    const stale = await invoke(client, 'document_import_codex_adopt', { ...args, requestKey: 'native-document-codex-stale' })
+    await expect(dialog).toContainText('苔岸渡')
+    await page.evaluate(async originalId => {
+      const path = '/storyforge/src/stores/codex.ts'
+      const { useCodexStore } = await import(path) as typeof import('../../src/stores/codex')
+      await useCodexStore.getState().updateEntry(originalId, { summary: '作者在确认前更新了概要。' })
+    }, fixture.originalId)
+    await settle(stale, 'conflict')
+    const authorEdited = await readNative()
+    expect(authorEdited.adoption).toBeUndefined()
+    expect(authorEdited.entries.find(row => row.id === fixture.originalId)?.description).toBe('')
+    expect(authorEdited.entries).toHaveLength(2)
+
+    const interrupted = await invoke(client, 'document_import_codex_adopt', { ...args, requestKey: 'native-document-codex-interrupted' })
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const abort = (changes: Record<string, unknown>) => {
+        if (!Object.hasOwn(changes, 'codexAdoption')) return
+        db.importSessions.hook('updating').unsubscribe(abort)
+        document.body.dataset.documentCodexReceiptFault = 'triggered'
+        throw Error('Fixture interrupted saving the document report receipt.')
+      }
+      db.importSessions.hook('updating').subscribe(abort)
+    })
+    await settle(interrupted, 'needs_verification')
+    await expect(page.locator('body')).toHaveAttribute('data-document-codex-receipt-fault', 'triggered')
+    expect(await readNative()).toEqual(authorEdited)
+    const adoptArgs = { ...args, requestKey: 'native-document-codex-adopt' }
+    const adopted = await settle(await invoke(client, 'document_import_codex_adopt', adoptArgs), 'committed')
+    expect(adopted.result).toMatchObject({ sessionId, worldGroupId: fixture.worldGroupId, adoption: { imported: 1, updated: 1, skipped: 0 },
+      postStateHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    const native = await readNative()
+    expect(native.adoption).toEqual(adopted.result?.adoption)
+    expect(native.entries).toHaveLength(3)
+    expect(native.entries.find(row => row.id === fixture.originalId)).toMatchObject({
+      summary: '作者在确认前更新了概要。', description: '铜钟给领航员报时。', fields: JSON.stringify({ economy: '盐与皮革' }),
+    })
+    expect(native.entries.find(row => row.id === fixture.otherEntryId)).toEqual(before.entries.find(row => row.id === fixture.otherEntryId))
+    expect(native.entries.find(row => row.name === '苔岸渡')).toMatchObject({ worldGroupId: fixture.worldGroupId, summary: '渔场的渡口' })
+    expect((await invoke(client, 'document_import_get', { sessionId })).result?.codexAdoption).toEqual(native.adoption)
+    await simulateMcpReplyLoss(page, adopted.operationId!)
+    expect(await invoke(client, 'document_import_codex_adopt', adoptArgs)).toEqual(adopted)
+    expect(await readNative()).toEqual(native)
+    expect(calls).toBe(1)
+  } finally { await client.close() }
+})
+
 test('MCP document adoption merges same-name role text into its original native character',
   async ({ page }) => checkMcpDocumentCharacterMerge(page, 'independent-work'))
 test('MCP independent World imports source text into the original native character',

@@ -37,10 +37,10 @@ import type { SidebarModule } from '../layout/sidebar-tree'
 import { useDialog } from '../shared/Dialog'
 import { useToast } from '../shared/Toast'
 import {
-  applyCodexImportCandidates,
   loadCodexImportCategoryOptions,
   type CodexImportCategoryOption,
 } from '../../lib/import/codex-classification'
+import { applyDocumentCodexReviewV1 } from '../../lib/import/document-codex-review'
 
 interface Props {
   project: Project
@@ -635,27 +635,13 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
     }
     try {
       if (session.id == null) throw new ImportSessionUnavailableError()
-      const original = await readImportSessionAuthorityV1(session.id, project.id!, session)
-      await verifyImportProjectTargetGroupV1(original.targetScope, worldGroupId)
-      const result = await applyCodexImportCandidates({
-        projectId: project.id!,
-        scope: original.targetScope,
-        worldGroupId,
-        candidates,
-      })
-      if (session.id != null) {
-        await useImportSessionStore.getState().patch(session.id, {
-          codexAdoption: {
-            adoptedAt: Date.now(),
-            imported: result.imported,
-            updated: result.updated,
-            skipped: result.skipped,
-          },
-        })
-        const fresh = await useImportSessionStore.getState().load(session.id)
-        if (fresh) {
-          setReportSession(current => current?.id === fresh.id ? fresh : current)
-        }
+      const result = await applyDocumentCodexReviewV1({
+        projectId: project.id!, sessionId: session.id, expectedUpdatedAt: session.updatedAt,
+        worldGroupId: worldGroupId ?? undefined,
+      }, candidates)
+      const fresh = await useImportSessionStore.getState().load(session.id)
+      if (fresh) {
+        setReportSession(current => current?.id === fresh.id ? fresh : current)
       }
       setCodexReview(null)
       clearReusable()

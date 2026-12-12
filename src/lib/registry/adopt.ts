@@ -106,12 +106,14 @@ interface CallerOwnedAdoptionV1 {
   bindChatPlanTransaction?: true
   bindChapterOrganizationTransaction?: true
   bindReferenceAnalysisTransaction?: true
+  bindDocumentCodexTransaction?: true
 }
 
 const hasBoundRecordReads = (owner?: CallerOwnedAdoptionV1) => owner?.bindOutlineTransaction || owner?.bindImpactTimelineTransaction
   || owner?.bindCharacterRelationshipsTransaction || owner?.bindCharacterSupplementTransaction || owner?.bindNewCharacterTransaction || owner?.bindChapterContentTransaction
   || owner?.bindInspirationTransaction || owner?.bindCreativeRulesTransaction || owner?.bindChatPlanTransaction || owner?.bindStoryArcCreationTransaction
   || owner?.bindProseCandidateTransaction || owner?.bindChapterOrganizationTransaction || owner?.bindReferenceAnalysisTransaction
+  || owner?.bindDocumentCodexTransaction
 
 function assertCallerAdoptionTransaction(owner: CallerOwnedAdoptionV1 | undefined, tables: readonly Table[] = [], requireAmbient = true) {
   if (!owner) return
@@ -262,6 +264,10 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
     (input.target === 'referenceChunkAnalysis' && input.mode === 'add' && input.recordId == null ||
       (input.target === 'referenceAnalysisRuns' || input.target === 'references') && input.mode === 'replace' && input.recordId != null)
   if (owner?.bindReferenceAnalysisTransaction && !boundReferenceAnalysis) throw new Error('[adopt] 参考分析只允许当前作品的已登记分析记录。')
+  if (owner?.bindDocumentCodexTransaction && (input.target !== 'codexEntries' || !input.scope || Array.isArray(input.data)
+    || (input.recordId == null ? input.mode !== 'add' : input.mode !== 'replace'))) {
+    throw new Error('[adopt] 文档词条只允许原事务中的单条词条新增或定点更新。')
+  }
   if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !boundDetailedOutline && !boundImpactTimeline && !boundCharacterRelationships && !boundChapterContent && !boundProseCandidate && !boundInspiration && !boundCreativeRules && !boundChatPlan && !boundStoryArcCreation && !chapterReconciliationWrite && !cultivationProgressBatch && !boundChapterOrganization && !boundReferenceAnalysis) || input.narrativeCandidate || (input.compareAndSet && !boundChapterContent) ||
     ADOPTION_BY_TARGET.get(input.target)?.writePolicy))
     throw new Error('[adopt] 当前采纳策略未开放调用方事务模式。')

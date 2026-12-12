@@ -145,6 +145,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_document_import_apply_to_reference: '将已确认的设定导入复用为项目参考',
   storyforge_document_import_cancel: '取消所选文档导入并保留原件',
   storyforge_document_import_clear: '清理所选文档导入会话及本机原件',
+  storyforge_document_import_codex_review: '读取导入报告中等待审查的词条',
+  storyforge_document_import_codex_adopt: '将选定的文档词条候选采纳到项目',
   storyforge_document_import_report_export: '向连接的客户端导出原生导入报告',
   storyforge_document_import_original_export: '向连接的客户端导出原件',
   storyforge_project_export_backup: '导出完整项目备份',
@@ -2668,6 +2670,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.name === 'storyforge_document_import_apply_to_project' && <p>{zh
         ? '将预览中的世界观、角色与大纲按原生导入规则写入目标设定库。'
         : 'StoryForge applies the reviewed setting, characters and outline to this destination through the native importer.'}</p>}
+      {approval.name === 'storyforge_document_import_codex_review' && <p>{zh
+        ? '向连接客户端披露此报告的词条候选、支持引文、可用分类及同名匹配。'
+        : 'Share the report’s proposed entries, supporting quotes, categories, and same-name matches with the connected client.'}</p>}
+      {approval.name === 'storyforge_document_import_codex_adopt' && <p>{zh
+        ? '将列出的候选写入所选世界。对同一分类下的同名词条，只补空字段并合并标签。'
+        : 'Adopt the listed candidates into this world. Same-name entries in the same category receive missing fields and additional tags.'}</p>}
       {approval.name === 'storyforge_document_import_apply_to_reference' && <p>{approval.document.depth === 'deep'
         ? (zh ? '沿用已采纳的原文分块，在该参考上启动深层分析。结果等待另行激活。'
           : 'Reuse the approved source chunks for deep analysis of this reference. Activation requires a separate decision.')

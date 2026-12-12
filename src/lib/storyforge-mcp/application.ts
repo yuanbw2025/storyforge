@@ -2350,9 +2350,10 @@ export class McpApplication {
     const updatesWorkInfo = row.name === 'storyforge_work_info_update'
     const updatesWorkspaceMetadata = row.name === 'storyforge_workspace_update_metadata'
     const reusesDocumentInProject = row.name === 'storyforge_document_import_apply_to_project'
+    const adoptsDocumentCodex = row.name === 'storyforge_document_import_codex_adopt'
     const clearsDocument = row.name === 'storyforge_document_import_clear'
     if ((editsNotes || changesChapterStatus || changesChapterPerspective || changesChapterAfterSettings || acknowledgesSceneSummary || alignsChapterCoordination
-      || completesLongform || updatesWorkInfo || updatesWorkspaceMetadata || reusesDocumentInProject || clearsDocument)
+      || completesLongform || updatesWorkInfo || updatesWorkspaceMetadata || reusesDocumentInProject || adoptsDocumentCodex || clearsDocument)
       && ['running', 'needs_verification', 'failed'].includes(row.state)) {
       if (this.executing.has(row.id)) return result
       await readAuthorizedWorkspace(this.auth)
@@ -2368,6 +2369,7 @@ export class McpApplication {
         || (updatesWorkInfo && edit.change === 'set-work-info')
         || (updatesWorkspaceMetadata && edit.change === 'set-workspace-metadata')
         || (reusesDocumentInProject && edit.change === 'reuse-document-in-project')
+        || (adoptsDocumentCodex && edit.change === 'adopt-document-codex')
         || (clearsDocument && edit.change === 'clear-document-import'))) {
         const committed = { state: 'committed' as const, result: edit, message: undefined }
         await updateMcpReceipt({ scopeKey: row.scopeKey, id: row.id, expectedState: row.state, patch: committed })
@@ -4592,6 +4594,13 @@ export class McpApplication {
       pending.document = reviewed.consent
       pending.documentApprovalHash = reviewed.reviewHash
       if (command.args.depth === 'deep') pending.model = await captureMcpModel('reference.analysis', owner.scope.projectId)
+    }
+    if (command.name === 'storyforge_document_import_codex_review' || command.name === 'storyforge_document_import_codex_adopt') {
+      const { prepareMcpDocumentCodexReview } = await import('./document-codex-review')
+      const { document, reviewHash } = await prepareMcpDocumentCodexReview(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.document = { target: 'project', filename: document.filename, worldGroupName: document.worldGroupName,
+        hash: reviewHash, candidateResult: document }
+      pending.documentApprovalHash = reviewHash
     }
     if (command.name === 'storyforge_document_import_report_export') {
       const { readMcpDocumentReport } = await import('./document-import')
@@ -7132,6 +7141,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_style_calibration_start' || command.name === 'storyforge_work_style_calibration_save'
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_document_import_apply_to_project'
         || command.name === 'storyforge_document_import_apply_to_reference' || command.name === 'storyforge_document_import_clear'
+        || command.name === 'storyforge_document_import_codex_adopt'
         || command.name === 'storyforge_work_chapter_save'
         || command.name === 'storyforge_work_editor_history' || command.name === 'storyforge_work_editor_replace_selection'
         || command.name === 'storyforge_work_editor_format' || command.name === 'storyforge_work_editor_mode_change'
@@ -9690,6 +9700,24 @@ export class McpApplication {
       const signal = this.cancellableRequests.get(row.id)?.controller.signal
       if (!signal || !pending.documentApprovalHash) throw mcpUnavailable()
       return applyMcpDocumentToReference(owner, this.auth, command.args, row, pending.model, pending.documentApprovalHash, signal)
+    }
+    if (command.name === 'storyforge_document_import_codex_review') {
+      const { prepareMcpDocumentCodexReview } = await import('./document-codex-review')
+      const { document, reviewHash } = await prepareMcpDocumentCodexReview(owner, command.args)
+      if (pending.documentApprovalHash !== reviewHash) {
+        throw new McpActionError('conflict', 'The native document review changed. Review it again before disclosing it.')
+      }
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(document, null, 2)], { type: 'application/json' })
+      return { state: 'completed', result: { sessionId: document.sessionId, updatedAt: document.updatedAt,
+        worldGroupId: document.worldGroupId, reviewHash, candidateCount: document.candidates.length,
+        attachment: await this.attachments.add(blob, 'document-codex-review-' + document.sessionId + '.json', this.auth.signal),
+      } }
+    }
+    if (command.name === 'storyforge_document_import_codex_adopt') {
+      const { adoptMcpDocumentCodex } = await import('./document-codex-review')
+      if (!pending.documentApprovalHash) throw mcpUnavailable()
+      return { state: 'committed', result: await adoptMcpDocumentCodex(owner, this.auth, command.args, row, pending.documentApprovalHash) }
     }
     if (command.name === 'storyforge_document_import_reference_analysis_start') {
       const { startMcpImportedReferenceAnalysis } = await import('./document-import')
