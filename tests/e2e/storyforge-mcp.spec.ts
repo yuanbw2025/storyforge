@@ -3948,6 +3948,28 @@ test('MCP imports a user-selected native backup once and recovers its real works
     client = await connect(page, '授权导入新工作区')
     expect(await invoke(client, 'operation_get', { operationId })).toMatchObject({ state: 'committed', result: { workspace: imported } })
     expect(await count()).toBe(2)
+    await test.step('expired confirmation keeps the same native projects', async () => {
+      const request = { requestKey: 'native-backup-import-expired-confirmation' }
+      const pending = await invoke(client, 'project_import_backup', request)
+      expect(pending.state).toBe('awaiting_author')
+      const receipt = { operationId: pending.operationId! }
+      const confirm = dialog.getByRole('button', { name: '确认导入', exact: true })
+      await input.setInputFiles({ name: 'storyforge-backup.json', mimeType: 'application/json', buffer: backup })
+      await expect.poll(async () => (await invoke(client, 'operation_get', receipt)).result?.sha256)
+        .toBe(createHash('sha256').update(backup).digest('hex'))
+      await expect(confirm).toBeEnabled()
+      const pastConfirmationDeadline = await page.evaluate(() => Date.now() + 6 * 60_000)
+      await page.clock.setFixedTime(pastConfirmationDeadline)
+      expect(await invoke(client, 'operation_get', receipt)).toMatchObject({ ...receipt, state: 'cancelled',
+        message: 'The author confirmation has expired.' })
+      await confirm.click()
+      await expect(dialog).toHaveCount(0)
+      const cancelled = await invoke(client, 'operation_get', receipt)
+      expect(cancelled).toMatchObject({ state: 'cancelled', ...receipt })
+      expect(cancelled.result).toBeUndefined()
+      expect(await invoke(client, 'project_import_backup', request)).toEqual(cancelled)
+      expect(await count()).toBe(2)
+    })
     await page.getByRole('button', { name: '撤销连接', exact: true }).click()
     await expect.poll(async () => (await invoke(client, 'operation_get', { operationId })).state).toBe('application_unavailable')
   } finally {
