@@ -268,7 +268,7 @@ export function plan(paths, exists = existsSync) {
   if (feedbackBinder || avgNoticeChain) units.push('tests/regression/R-AVG-04A22-workbench-progress-read.test.tsx', 'tests/regression/R-AVG-04A5-processing-panel.test.tsx')
   if (paths.some(path => ['src/components/avg/AssemblyWorkbench.tsx', 'src/components/avg/VisualPlanningPanel.tsx'].includes(path))) units.push('tests/regression/R-AVG-04A7-v5-panel-guard.test.tsx')
   if (paths.some(path => ['scripts/i18n/bind-project-display-maps.mjs', 'src/components/text-game/TextOpenWorldCreatorQualityStudio.tsx'].includes(path))) units.push('tests/regression/R-OPEN-WORLD5-creator-quality-ui.test.tsx')
-  if (paths.includes('src/components/text-game/TextOpenWorldCreatorBriefStudio.tsx')) units.push('tests/regression/R-OPEN-WORLD5-creator-brief-ui.test.tsx')
+  if (paths.some(path => ['src/components/text-game/TextOpenWorldCreatorBriefStudio.tsx', 'src/lib/open-world/creator-brief.ts'].includes(path))) units.push('tests/regression/R-OPEN-WORLD5-creator-brief.test.ts', 'tests/regression/R-OPEN-WORLD5-creator-brief-ui.test.tsx')
   if (paths.includes('src/components/text-game/TextOpenWorldCreatorProductionReadiness.tsx')) units.push('tests/regression/R-OPEN-WORLD5-production-readiness-ui.test.tsx')
   if (paths.some(path => ['src/lib/open-world/player-library.ts', 'src/components/text-game/TextOpenWorldLauncher.tsx',
     'src/components/outline/OutlinePanel.tsx', 'src/components/settings/CreativeReliabilityEvalPanel.tsx',

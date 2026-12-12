@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n'
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {projectUiMessageParameter as nativeSfFeedbackParameter} from "../../i18n/project-message-state"
@@ -176,6 +177,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
     void startTextOpenWorldCreatorBriefSessionV1({
       selection: props.selection,
       sessionKey: 'primary',
+      locale: getLang(),
     }).then(next => {
       if (generation.current !== current) return
       setSession(next)
@@ -272,7 +274,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
   const resetDraft = () => {
     const selection = session?.selection ?? props.selection
     if (readOnly || !selection || session?.sourceIssue) return
-    setDraft(createDefaultTextOpenWorldCreatorBriefDraftV1(selection))
+    setDraft(createDefaultTextOpenWorldCreatorBriefDraftV1(selection, getLang()))
     setAcknowledgements({
       sourceIdentityReviewed: false,
       productBoundaryReviewed: false,

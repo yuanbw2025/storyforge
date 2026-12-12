@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
@@ -302,28 +304,29 @@ export function parseTextOpenWorldCreatorBriefDraftV1(value: unknown): TextOpenW
 
 export function createDefaultTextOpenWorldCreatorBriefDraftV1(
   selection: TextOpenWorldCreatorSourceSelectionV1,
+  locale?: LangCode,
 ): TextOpenWorldCreatorBriefDraftV1 {
   const title = selection.sourceKind === 'world-release'
-    ? `${selection.preview.worldName}开放世界`
-    : `${selection.preview.workTitle}开放世界`
+    ? formatProjectCopyText(locale, "/source_0287fa876cb1f95f531780d9", `${selection.preview.worldName}开放世界`, {p0: selection.preview.worldName})
+    : formatProjectCopyText(locale, "/source_0287fa876cb1f95f531780d9", `${selection.preview.workTitle}开放世界`, {p0: selection.preview.workTitle})
   const scale = DEFAULT_TEXT_OPEN_WORLD_CALIBRATION_V1.defaultScale
   return parseTextOpenWorldCreatorBriefDraftV1({
     schema: 'storyforge.text-open-world-creator-brief-draft',
     version: 1,
     gameTitle: title,
-    playerRole: '由作者设定主角，或从来源中选择适合承担核心目标的角色。',
-    playerFantasy: '在一个持续演化的世界里成长、旅行，并完成一条长期主线与多条故事线。',
+    playerRole: formatProjectCopyText(locale, "/source_7dfde0a5dbee006231eb8596", '由作者设定主角，或从来源中选择适合承担核心目标的角色。'),
+    playerFantasy: formatProjectCopyText(locale, "/source_3d9162ba1a7b3c02feaefe9d", '在一个持续演化的世界里成长、旅行，并完成一条长期主线与多条故事线。'),
     protagonistMode: 'author-defined',
-    protagonistDirective: '主角身份必须能自然进入开场，并拥有推进核心目标的现实动机。',
-    coreGoal: '沿严格顺序主线成长并完成核心目标，同时允许探索地区故事与普通任务。',
-    primaryConflict: '主角的长期目标与持续演化的地区、人物和势力问题相互牵引。',
-    openingSituation: '从主地图中的一个起始地区和明确可执行的首个任务开始。',
-    experiencePillars: ['长期主线成长', '重要角色与地区故事', '自由探索与随机冒险'],
-    toneKeywords: ['沉浸', '冒险', '成长'],
+    protagonistDirective: formatProjectCopyText(locale, "/source_16a71423f3e67d5bda62069f", '主角身份必须能自然进入开场，并拥有推进核心目标的现实动机。'),
+    coreGoal: formatProjectCopyText(locale, "/source_c099640c2ac261e20bb1e47d", '沿严格顺序主线成长并完成核心目标，同时允许探索地区故事与普通任务。'),
+    primaryConflict: formatProjectCopyText(locale, "/source_e80063c0ef7395e2fd2ad8ca", '主角的长期目标与持续演化的地区、人物和势力问题相互牵引。'),
+    openingSituation: formatProjectCopyText(locale, "/source_c861effcd8fca642cd3798e6", '从主地图中的一个起始地区和明确可执行的首个任务开始。'),
+    experiencePillars: [formatProjectCopyText(locale, "/source_d9ddd104d8be3ae1e5d0cb85", '长期主线成长'), formatProjectCopyText(locale, "/source_d401dfe645edcc13e1be6dc0", '重要角色与地区故事'), formatProjectCopyText(locale, "/source_d62ba01cd088974120680481", '自由探索与随机冒险')],
+    toneKeywords: [formatProjectCopyText(locale, "/source_08407109c789c59fb1673fb3", '沉浸'), formatProjectCopyText(locale, "/source_c79e8435b942cd5f0458ba78", '冒险'), formatProjectCopyText(locale, "/source_eca9169ce2989083b102e703", '成长')],
     mustKeep: [],
-    allowedInferences: ['允许在不违背来源事实的前提下补齐游戏化连接内容。'],
-    forbiddenChanges: ['不得改写已确认来源事实、人物核心身份和世界硬规则。'],
-    contentRating: '由作者确认；默认避免露骨成人内容。',
+    allowedInferences: [formatProjectCopyText(locale, "/source_933bb967bd3f55db0f24deaa", '允许在不违背来源事实的前提下补齐游戏化连接内容。')],
+    forbiddenChanges: [formatProjectCopyText(locale, "/source_c62e9eb48dd2a70d02b968d7", '不得改写已确认来源事实、人物核心身份和世界硬规则。')],
+    contentRating: formatProjectCopyText(locale, "/source_d1dad64ac7337498cd5bc247", '由作者确认；默认避免露骨成人内容。'),
     contentBoundaries: [],
     authorNotes: '',
     unresolvedQuestions: [],
@@ -526,10 +529,12 @@ function requireSessionSelection(
 export async function startTextOpenWorldCreatorBriefSessionV1(input: {
   selection: TextOpenWorldCreatorSourceSelectionV1
   sessionKey: string
+  locale?: LangCode
   createdAt?: number
 }): Promise<TextOpenWorldCreatorBriefSessionV1> {
   assertCurrentProductEntryV1('upper.text-open-world')
   assertTextOpenWorldNewSourceV1(input.selection.sourceKind, '创建来源会谈')
+  const locale = input.locale
   input = { ...input, selection: structuredClone(input.selection) }
   const selection = await recheckSelection(input.selection)
   if (selection.preview.readiness === 'blocked') fail('source-blocked', new SfProjectCopyText("/source_87216fccd5fb1470c03d5309",'来源仍有阻断缺口，不能进入会谈'))
@@ -539,6 +544,14 @@ export async function startTextOpenWorldCreatorBriefSessionV1(input: {
   const key = normalizeSessionKey(input.sessionKey)
   const productInstanceKey = `text-open-world.${key}.${bindingHash.slice(0, 16)}`
   const createdAt = input.createdAt ?? Date.now()
+  const purpose = `${TEXT_OPEN_WORLD_CREATOR_BRIEF_PURPOSE_PREFIX_V1}${bindingHash}:${key}`
+  // An existing session owns its original command and author draft. Reopening
+  // under another UI language must recover it rather than change that command.
+  const previous = (await readOwnedRows<AgentConversation>(scope, 'agentConversations', { owner: 'work' }))
+    .find(conversation => conversation.purpose === purpose)
+  if (previous?.id && (await readAgentEvents(previous.id, scope)).some(event => isSessionStart(parseEventPayload(event)))) {
+    return hydrateSession(scope, previous as AgentConversation & { id: number }, { recheck: true })
+  }
   const intent = await executeProductProductionCommand({
     scope,
     command: {
@@ -548,18 +561,17 @@ export async function startTextOpenWorldCreatorBriefSessionV1(input: {
       productType: 'text-open-world',
       sourceLocator: createTextOpenWorldCreatorSourceLocatorV1(selection),
       expectedSourceBindingHash: bindingHash,
-      userText: `为“${sourceSummary(selection).label}”创建文字开放世界`,
+      userText: formatProjectCopyText(locale, "/source_08157e5a8bc6778a72fd9d12", `为“${sourceSummary(selection).label}”创建文字开放世界`, {p0: sourceSummary(selection).label}),
     },
     now: createdAt,
   })
   if (!intent.ok) fail(intent.errorCode ?? 'production-intent', String(intent.result.message ?? '无法创建 ProductProduction'))
-  const purpose = `${TEXT_OPEN_WORLD_CREATOR_BRIEF_PURPOSE_PREFIX_V1}${bindingHash}:${key}`
   assertCurrentProductEntryV1('upper.text-open-world')
   const conversation = await getOrCreateAgentConversation({
     projectId: scope.projectId,
     worldGroupId: null,
     purpose,
-    title: `${sourceSummary(selection).label} · 开放世界会谈`,
+    title: formatProjectCopyText(locale, "/source_bfd920b2de7b8c31c6b5fe5d", `${sourceSummary(selection).label} · 开放世界会谈`, {p0: sourceSummary(selection).label}),
     scope,
   }) as AgentConversation & { id: number }
   await db.transaction(
@@ -579,7 +591,7 @@ export async function startTextOpenWorldCreatorBriefSessionV1(input: {
         return
       }
       assertCurrentProductEntryV1('upper.text-open-world')
-      const initialDraft = createDefaultTextOpenWorldCreatorBriefDraftV1(selection)
+      const initialDraft = createDefaultTextOpenWorldCreatorBriefDraftV1(selection, locale)
       const payload: CreatorBriefSessionStartEventV1 = {
         schema: 'storyforge.text-open-world-creator-brief-session-start',
         version: 1,
@@ -595,7 +607,7 @@ export async function startTextOpenWorldCreatorBriefSessionV1(input: {
         conversationId: conversation.id,
         kind: 'message',
         role: 'user',
-        content: `选择来源：${payload.sourceSummary.label}`,
+        content: formatProjectCopyText(locale, "/source_9a7816cd16adafd2b7e10bc5", `选择来源：${payload.sourceSummary.label}`, {p0: payload.sourceSummary.label}),
         payload,
         scope,
       })

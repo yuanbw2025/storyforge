@@ -2075,3 +2075,11 @@ test('public screenshot editions and their resolver select byte integrity and bo
     for (const name of ['public-document-media','project-documents','project-readmes']) assert.ok(selected.nodeTests.includes('scripts/i18n/'+name+'.test.mjs'),file)
   }
 })
+
+test('creator brief defaults and their UI select language, author-draft recovery and explicit-reset checks', () => {
+  for (const file of ['src/lib/open-world/creator-brief.ts', 'src/components/text-game/TextOpenWorldCreatorBriefStudio.tsx']) {
+    const selected = plan([file], present)
+    assert.ok(selected.units.includes('tests/regression/R-OPEN-WORLD5-creator-brief.test.ts'), file)
+    assert.ok(selected.units.includes('tests/regression/R-OPEN-WORLD5-creator-brief-ui.test.tsx'), file)
+  }
+})
