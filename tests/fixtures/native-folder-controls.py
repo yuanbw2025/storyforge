@@ -1,16 +1,21 @@
 """Activate Chromium's real Linux chooser and permission controls under Xvfb."""
 
+import csv
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 
-import pyatspi
-
-
 PICKER_TITLE = "^Select where this site can save changes$"
+PERMISSION_HEADINGS = (
+    "allow this site to edit files",
+    "allow this site to view files",
+    "allow this site to access files",
+    "files from the last time you visited this site",
+)
 
 
 def xdotool(*args, check=True):
@@ -44,45 +49,51 @@ def normalize(label: str) -> str:
     return label.strip().casefold().replace("’", "'")
 
 
-def find_permission_button(node, labels, seen, in_dialog=False):
-    try:
-        role = node.getRoleName()
-        if role in {"document web", "document frame"}:
-            return None
-        in_dialog = in_dialog or role in {"dialog", "alert", "alert dialog", "file chooser"}
-        if in_dialog and role == "push button" and node.getState().contains(pyatspi.STATE_SHOWING):
-            label = node.name
-            seen.add(label)
-            if normalize(label) in labels:
-                return node, label
-        for child in node:
-            found = find_permission_button(child, labels, seen, in_dialog)
-            if found:
-                return found
-    except (LookupError, NotImplementedError, RuntimeError):
-        # Chromium may remove a native popup from AT-SPI while traversing it.
-        return None
-    return None
+def screen_labels(scratch: Path):
+    screenshot = scratch / "permission.png"
+    subprocess.run(["scrot", "--overwrite", str(screenshot)], check=True, capture_output=True, timeout=4)
+    result = subprocess.run(["tesseract", str(screenshot), "stdout", "--psm", "11", "tsv"],
+                            check=True, capture_output=True, text=True, timeout=8)
+    lines = {}
+    for word in csv.DictReader(result.stdout.splitlines(), delimiter="\t"):
+        if word["level"] == "5" and word["text"].strip() and 85 < int(word["top"]) < 540:
+            key = (word["block_num"], word["par_num"], word["line_num"])
+            lines.setdefault(key, []).append(word)
+    for words in lines.values():
+        group = []
+        right = 0
+        for word in words:
+            if group and int(word["left"]) - right > 18:
+                yield group
+                group = []
+            group.append(word)
+            right = int(word["left"]) + int(word["width"])
+        if group:
+            yield group
 
 
 def choose_permission(labels, seconds: float):
     deadline = monotonic() + seconds
-    seen = set()
-    candidates = {normalize(label) for label in labels}
-    while monotonic() < deadline:
-        desktop = pyatspi.Registry.getDesktop(0)
-        for application in desktop:
-            if "chrom" not in normalize(application.name):
-                continue
-            found = find_permission_button(application, candidates, seen)
-            if found:
-                button, label = found
-                if not button.queryAction().doAction(0):
-                    raise RuntimeError(f"Could not activate the native permission button {label!r}.")
-                return {"button": label}
-        sleep(0.15)
+    caption = ""
+    with TemporaryDirectory(prefix="storyforge-chromium-prompt-") as scratch:
+        while monotonic() < deadline:
+            groups = list(screen_labels(Path(scratch)))
+            text = [" ".join(word["text"] for word in group) for group in groups]
+            caption = normalize(" ".join(text))
+            heading = next((part for part in PERMISSION_HEADINGS if part in caption), None)
+            if heading and "original project folder" in caption:
+                for label in labels:
+                    for words, found in zip(groups, text):
+                        if normalize(found) != normalize(label):
+                            continue
+                        left, first = int(words[0]["left"]), words[0]
+                        right = int(words[-1]["left"]) + int(words[-1]["width"])
+                        y = int(first["top"]) + int(first["height"]) // 2
+                        xdotool("mousemove", str((left + right) // 2), str(y), "click", "1")
+                        return {"button": found, "heading": heading}
+            sleep(0.2)
     if seconds > 1:
-        raise RuntimeError(f"Native permission button missing. Visible button labels: {sorted(seen)}")
+        raise RuntimeError(f"Native permission button missing. Upper screen text: {caption[:480]!r}")
     return None
 
 

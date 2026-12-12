@@ -1582,12 +1582,12 @@ test('MCP uses the real Chromium folder permission controls on Linux', async ({ 
   const profile = info.outputPath('chrome-profile')
   await mkdir(folderPath, { recursive: true })
   const openBrowser = () => chromium.launchPersistentContext(profile, { baseURL, headless: false, serviceWorkers: 'block',
-    args: ['--lang=en-US', '--force-renderer-accessibility'] })
-  const nativeControls: { action: string; button?: string; title?: string; folder?: string }[] = []
+    args: ['--lang=en-US'] })
+  const nativeControls: { action: string; button?: string; heading?: string; title?: string; folder?: string }[] = []
   const driveNative = async (action: string, ...args: string[]) => {
     const { stdout } = await promisify(execFile)('/usr/bin/python3', ['tests/fixtures/native-folder-controls.py', action, ...args],
       { timeout: 19_000 })
-    const result = JSON.parse(stdout) as { button?: string; title?: string; folder?: string } | null
+    const result = JSON.parse(stdout) as { button?: string; heading?: string; title?: string; folder?: string } | null
     if (result) nativeControls.push({ action, ...result })
     return result
   }
