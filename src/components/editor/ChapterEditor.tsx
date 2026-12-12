@@ -46,7 +46,7 @@ import { registerMountedChapterEditor, type ChapterContextPreviewOperation, type
 import type { AuthoringPasteDraftV1 } from '../../lib/editor/authoring-document-adapter'
 import { assembleContext } from '../../lib/registry/assemble-context'
 import { prepareProseGatewayAssemblyV1, type ProseGatewayAssemblyV1 } from '../../lib/prose/gateway-context'
-import { resolveChapterDisplayMeta } from '../../lib/outline/chapter-display'
+import { editorChapterWorldGroup, resolveChapterDisplayMeta } from '../../lib/outline/chapter-display'
 import { isChapterPerspectiveCharacter } from '../../lib/chapters/perspective'
 import { pickBestChapterForOutline } from '../../lib/chapters/selectors'
 import {
@@ -1363,18 +1363,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const chapterDisplay = useMemo(() => {
     return currentChapter ? resolveChapterDisplayMeta(currentChapter, nodes) : null
   }, [currentChapter, nodes])
-  // 多世界：沿父链找到所属卷的 worldGroupId
-  const chapterWorldGroupId = useMemo(() => {
-    if (!project.enableMultiWorld || !outlineNode) return null
-    let cur: typeof outlineNode | undefined = outlineNode
-    const guard = new Set<number>()
-    while (cur && !guard.has(cur.id!)) {
-      if (cur.worldGroupId != null) return cur.worldGroupId
-      guard.add(cur.id!)
-      cur = cur.parentId != null ? nodes.find(n => n.id === cur!.parentId) : undefined
-    }
-    return null
-  }, [project.enableMultiWorld, outlineNode, nodes])
+  const chapterWorldGroupId = useMemo(() =>
+    editorChapterWorldGroup(project.enableMultiWorld, outlineNode, nodes), [project.enableMultiWorld, outlineNode, nodes])
 
   useEffect(() => {
     let cancelled = false

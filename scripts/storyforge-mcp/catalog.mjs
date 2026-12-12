@@ -1422,6 +1422,10 @@ const registry = Object.freeze({
   storyforge_work_editor_context_read: tool(workspace, 'Read the native chapter context preview',
     'Use the chapter and revision from work_editor_status. Preview the StoryForge context for generation, continuation or review, then ask the author to share that exact packet as a JSON attachment. The source references and packet hash are included. This preview starts no model request.',
     { requestKey, chapterId: id, expectedEditorRevision: hash, operation: z.enum(['generate', 'continue', 'review']) }, { readOnlyHint: true }),
+  storyforge_work_editor_settings_search: tool(workspace, 'Search settings from a chapter in the native editor',
+    'Use the chapter and revision from work_chapter_list. Ask the author to disclose the editor’s matching Codex entries, character profiles or world rules. Read the approved matches from the temporary attachment.',
+    { requestKey, chapterId: id, expectedRevision: hash, query: z.string().trim().min(1).max(500),
+      tab: z.enum(['all', 'codex', 'character', 'worldRule']).optional() }, { readOnlyHint: true }),
   storyforge_work_editor_position_change: tool(author, 'Select text or move the caret in the native chapter editor',
     'Use the mounted chapter and revision from work_editor_status. Select an exact visible quote, move before or after it, select the whole chapter, or go to the beginning or end. For repeated text specify its one-based occurrence. After author approval, observe the selection in this window without sharing or saving the draft.',
     { requestKey, chapterId: id, expectedEditorRevision: hash, target: z.discriminatedUnion('kind', [
@@ -3387,6 +3391,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_work_chapter_', narrativeEditorProducts],
   ['storyforge_work_note_', narrativeEditorProducts],
   ['storyforge_work_editor_mode_change', ['independent.longform']],
+  ['storyforge_work_editor_settings_search', mapProducts],
   ['storyforge_work_editor_', narrativeEditorProducts],
   ['storyforge_work_layout_', narrativeEditorProducts],
   ['storyforge_work_export_text', narrativeEditorProducts],

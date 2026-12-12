@@ -199,6 +199,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_chapter_read: '读取已保存的小说章节',
   storyforge_work_editor_read_selection: '共享当前正文选区',
   storyforge_work_editor_context_read: '共享章节上下文预览',
+  storyforge_work_editor_settings_search: '确认披露本章的设定查询结果',
   storyforge_work_editor_mode_change: '切换当前正文的编辑模式',
   storyforge_work_editor_position_change: '在当前正文定位或选择文字',
   storyforge_work_editor_history: '执行原生正文撤销或重做',

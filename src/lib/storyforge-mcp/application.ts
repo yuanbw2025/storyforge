@@ -346,6 +346,7 @@ interface PendingRequest {
   account?: McpAccountReview
   clientUpdate?: McpClientUpdateReview
   liveEditor?: PreparedMcpLiveChapterEditor
+  editorSettingLookupHash?: string
   modelSettings?: McpModelSettingsReview
   usageClear?: McpUsageClearReview
   promptAsset?: McpPromptAssetReview
@@ -4481,6 +4482,14 @@ export class McpApplication {
       const { readMcpSceneOutline } = await import('./scene-outline')
       const { meta } = await readMcpSceneOutline(await readAuthorizedWorkspace(this.auth), command.args)
       pending.target = [pending.target, meta.chapterTitle].filter(Boolean).join(' / ')
+    }
+    if (command.name === 'storyforge_work_editor_settings_search') {
+      const { prepareMcpEditorSettingLookup } = await import('./editor-setting-lookup')
+      const preview = await prepareMcpEditorSettingLookup(await readAuthorizedWorkspace(this.auth), command.args)
+      const { content } = preview
+      pending.editorSettingLookupHash = preview.hash
+      pending.target = [pending.target, content.chapterTitle, content.worldGroupName].filter(Boolean).join(' / ')
+      pending.authorText = { field: { label: content.query, value: content.results.map(match => match.name).join('\n') } }
     }
     if (command.name === 'storyforge_work_scene_outline_acknowledge_summary') {
       const { prepareMcpSceneSummaryReview } = await import('./scene-outline')
@@ -9348,6 +9357,17 @@ export class McpApplication {
       const blob = new Blob([JSON.stringify(items)], { type: 'application/json' })
       return { state: 'completed', result: {
         count: items.length, truncated, attachment: await this.attachments.add(blob, 'storyforge-search.json', this.auth.signal),
+      } }
+    }
+    if (command.name === 'storyforge_work_editor_settings_search') {
+      const { prepareMcpEditorSettingLookup } = await import('./editor-setting-lookup')
+      const { content, hash } = await prepareMcpEditorSettingLookup(owner, command.args)
+      if (hash !== pending.editorSettingLookupHash) throw new McpActionError('conflict', 'The native setting matches changed. Review a fresh search.')
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: {
+        chapterId: content.chapterId, worldGroupId: content.worldGroupId, count: content.results.length,
+        attachment: await this.attachments.add(new Blob([JSON.stringify(content)], { type: 'application/json' }),
+          'storyforge-chapter-settings-' + content.chapterId + '.json', this.auth.signal),
       } }
     }
     if (command.name === 'storyforge_work_chapter_read') {
