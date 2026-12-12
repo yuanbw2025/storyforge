@@ -1,3 +1,5 @@
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import type { LangCode } from '../../i18n/catalog'
 import { ComicMessageErrorV1, comicDiagnosticTextV1 } from '../../i18n/comic-diagnostics'
 import { markUnreferencedMediaBlobForDeletionV1, finalizePendingMediaBlobDeletionV1 } from '../media/blob-store'
@@ -189,11 +191,14 @@ export async function createComicPanelScaffoldFromConfirmedPlanV1(input: { local
       }
     })
   })
-  return adoptComicPanelPlansV1({ scope: input.scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: input.sourceManifestVersion, candidates })
+  return adoptComicPanelPlansV1({ locale: input.locale, scope: input.scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: input.sourceManifestVersion, candidates })
 }
 
-export async function adoptComicPanelPlansV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; candidates: ComicPanelPlanCandidateV1[]; allowReplaceExisting?: boolean }): Promise<Array<{ page: ComicPage; panels: ComicPanel[] }>> {
+export async function adoptComicPanelPlansV1(input: { locale?: LangCode; scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; candidates: ComicPanelPlanCandidateV1[]; allowReplaceExisting?: boolean }): Promise<Array<{ page: ComicPage; panels: ComicPanel[] }>> {
   assertComicCandidateBatchV1(input.candidates, assertComicPanelPlanCandidateV1, 'panel plan', 20_000)
+  const locale = input.locale
+  if (locale) await prepareProjectCopyLocale(locale)
+  const negativePrompt = formatProjectCopyText(locale, '/source_c677d848a752731c8ea0da73', 'no text, no letters, no speech balloons, no captions, no watermark')
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision); await requireFresh(root)
   const garbage = new Set<number>()
   const result = await db.transaction('rw', scopeTransactionTables(db.comicMediaAssets, db.adaptationProjects, db.adaptationSourceUnits, db.comicPagePlans, db.comicPages, db.comicPanels, db.comicReviewIssues), async () => {
@@ -215,7 +220,7 @@ export async function adoptComicPanelPlansV1(input: { scope: WorkspaceScope; exp
       const pageId = await db.comicPages.add(page) as number; const savedPage = { ...page, id: pageId }
       const panels = candidates.map(candidate => {
         const sourceUnitIds = candidate.sourceUnitKeys.map(sourceKey => { const id = unitByKey.get(sourceKey); if (!id) throw new ComicMessageErrorV1('msg_cfdcfd9b1d', { p0: String(candidate.stableKey) }); return id })
-        return stampNewRecord(scope, 'comicPanels', { projectId: scope.projectId, workId: scope.workId, pageId, stableKey: candidate.stableKey, order: candidate.order, nextPanelKey: candidate.nextPanelKey, frame: structuredClone(candidate.frame), sourceUnitIds, sourceReviewManifestVersion: input.sourceManifestVersion, shot: structuredClone(candidate.shot), narrativeFunction: candidate.narrativeFunction, moment: candidate.moment, action: candidate.moment, visualPrompt: '', negativePrompt: 'no text, no letters, no speech balloons, no captions, no watermark', continuityRefs: structuredClone(candidate.continuityRefs), subjectStates: structuredClone(candidate.subjectStates), protectedAreas: structuredClone(candidate.protectedAreas), lettering: structuredClone(candidate.lettering), selectedMediaAssetKey: null, imageTransform: { fit: 'cover', scale: 1, offsetX: 0, offsetY: 0, rotation: 0 }, status: 'draft', narrativeReviewRevision: null, visualReviewRevision: null, visualReviewBasis: null, visualReviewedAt: null, revision: 1, createdAt: now, updatedAt: now }, { owner: 'work' }) as ComicPanel
+        return stampNewRecord(scope, 'comicPanels', { projectId: scope.projectId, workId: scope.workId, pageId, stableKey: candidate.stableKey, order: candidate.order, nextPanelKey: candidate.nextPanelKey, frame: structuredClone(candidate.frame), sourceUnitIds, sourceReviewManifestVersion: input.sourceManifestVersion, shot: structuredClone(candidate.shot), narrativeFunction: candidate.narrativeFunction, moment: candidate.moment, action: candidate.moment, visualPrompt: '', negativePrompt, continuityRefs: structuredClone(candidate.continuityRefs), subjectStates: structuredClone(candidate.subjectStates), protectedAreas: structuredClone(candidate.protectedAreas), lettering: structuredClone(candidate.lettering), selectedMediaAssetKey: null, imageTransform: { fit: 'cover', scale: 1, offsetX: 0, offsetY: 0, rotation: 0 }, status: 'draft', narrativeReviewRevision: null, visualReviewRevision: null, visualReviewBasis: null, visualReviewedAt: null, revision: 1, createdAt: now, updatedAt: now }, { owner: 'work' }) as ComicPanel
       })
       assertComicReadingOrderV1(savedPage, panels, root.targetSpec.readingDirection); const ids = await db.comicPanels.bulkAdd(panels, { allKeys: true }) as number[]
       saved.push({ page: savedPage, panels: panels.map((panel, index) => ({ ...panel, id: ids[index] })) })

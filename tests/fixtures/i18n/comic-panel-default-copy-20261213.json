@@ -1,0 +1,88 @@
+{
+  "schema": "storyforge.i18n.comic-panel-default-copy.v1",
+  "date": "2026-12-13",
+  "baseCommit": "70904a4a99ef1de746ef1d89036d48bd661db8a2",
+  "scope": "Comic product development: existing new-panel initialization reads the selected language. Deterministic scaffold passes its existing locale; formal adoption passes the captured candidate locale. No existing panel, author input, transaction authority, schema, permissions or retry changes.",
+  "master": {
+    "sha256": "1bea124f856e4f19aac9b58889a36b67e893467916f54d8e8ac2ed5c43999e3c",
+    "rows": 78124,
+    "cells": 468744,
+    "allBytesUnchanged": true
+  },
+  "resources": {
+    "keys": 1,
+    "cells": 6,
+    "foreignControlChecks": 5,
+    "changes": [
+      {
+        "file": "src/lib/comic/production.ts",
+        "addedKeyReads": [
+          "/source_c677d848a752731c8ea0da73"
+        ]
+      },
+      {
+        "file": "src/lib/comic/durable-production.ts",
+        "addedKeyReads": []
+      }
+    ],
+    "masterRows": 78124,
+    "masterChanged": false,
+    "allCellsPreserved": true,
+    "missing": 0,
+    "fixedForeignHan": 0,
+    "wholeProjectAccepted": false
+  },
+  "checks": {
+    "sharedEnglishWorkflow": 1,
+    "otherLanguages": "Only the six existing resource cells; no repeated business or model flows",
+    "types": {
+      "files": 3,
+      "beforeDiagnostics": 1,
+      "afterDiagnostics": 1,
+      "newDiagnostics": 0,
+      "sourceDiagnostics": 0
+    },
+    "lint": "zero warnings",
+    "futureSelection": "Existing comic changed-file rule already selects R-COMIC2-professional-pipeline; no routing changes",
+    "realModelCalls": 0,
+    "browserWindows": 0
+  },
+  "sourceCoverage": {
+    "scope": "Historical complete census plus exact changed-file inventory; unchanged native evidence hashed and reused",
+    "summary": {
+      "collectedSourceRows": 62990,
+      "coveredSourceRows": 51560,
+      "unresolvedSourceRows": 11430,
+      "retainedUnusedTranslationRows": 786,
+      "sourceOccurrences": 81401,
+      "boundOccurrences": 64853,
+      "retainedOriginalOccurrences": 1285,
+      "unresolvedOccurrences": 15263,
+      "missingTranslations": 0,
+      "localeRulesPending": 873,
+      "mediaPending": 23,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "errors": []
+  },
+  "sources": [
+    {
+      "path": "src/lib/comic/production.ts",
+      "beforeSha256": "3e09fd91b7136fee5114a71a151d470a9a47d4b35c005a70d9d191b6c45b8945",
+      "sha256": "ce3fdde9c3b7048ee1683d4101262b7dc56213d17c2ae239fb1adb64b9d9224c"
+    },
+    {
+      "path": "src/lib/comic/durable-production.ts",
+      "beforeSha256": "d699d20af13f4302f91f500da3e3706887d63c41757429e37b163eeeea2d476f",
+      "sha256": "1319c508acf7ddab094adbf2da6eba76d33c16afd17182357bb11455dc7bf03a"
+    }
+  ],
+  "notes": [
+    "Initial existing end-to-end case exceeded the 5-second default while loading six language resources. One retry of the same affected English case with a 30-second observation limit passed in 7.88 seconds. No business code was changed to satisfy that timeout.",
+    "Unchanged native source/consumer dependencies were hashed and reused instead of rerunning unrelated generators."
+  ],
+  "wholeProjectAccepted": false,
+  "integratedMain": false
+}

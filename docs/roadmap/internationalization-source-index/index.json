@@ -8,23 +8,23 @@
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26781,
+    "files": 26782,
     "chineseFiles": 14707,
     "projectFilesWithOccurrences": 2709,
     "occurrences": 81401,
     "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 15264,
-    "boundTableLookupOccurrences": 52537,
+    "bindingReviewOccurrences": 15263,
+    "boundTableLookupOccurrences": 52538,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 2156,
     "boundCanonicalPresentationOccurrences": 4518,
     "retainedHistoricalOriginalOccurrences": 1285,
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
-    "englishSourceOccurrences": 3058,
-    "retainedCodeTokens": 98287,
+    "englishSourceOccurrences": 3057,
+    "retainedCodeTokens": 98289,
     "localeRuleReviewTokens": 873,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -1143,18 +1143,18 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "355f122787893209dee7be51886ab41848566948",
+    "baseCommit": "70904a4a99ef1de746ef1d89036d48bd661db8a2",
     "files": [
       {
         "path": "docs/guides/I18N.md",
         "before": {
-          "sha256": "20db85603bf6861fe4b4d211f548311250046652c374a361eacc0501ec77d577",
+          "sha256": "ccaac4813cc36e7b75a505d10b483ddfdee2b0f311e87ce2929bca602cfc736d",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "ccaac4813cc36e7b75a505d10b483ddfdee2b0f311e87ce2929bca602cfc736d",
+          "sha256": "06ad003973c57caf2c58b89fdad44254a898bb6c580c04c7361e43b4f1e744f6",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1163,13 +1163,13 @@
       {
         "path": "docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md",
         "before": {
-          "sha256": "c94a1003dcdd05ed52184a7abd0a82c9eb18b4bd3929db008fd93b0b0b226f93",
+          "sha256": "2e300ed12aa6e1a7fc14f6db10b8f0b74cfc4ad5321638919b61c66d0ade5039",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "2e300ed12aa6e1a7fc14f6db10b8f0b74cfc4ad5321638919b61c66d0ade5039",
+          "sha256": "0772b00aa99963566fde877f9565ef3c8ea4e8202457b9871fccd5fcafb873d2",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1178,140 +1178,65 @@
       {
         "path": "docs/roadmap/internationalization-work-matrix.json",
         "before": {
-          "sha256": "a732aa31b470799618242753efe34e2d60355ff26fec8ac62d85d5392b1dfa89",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
           "sha256": "2ce781cc3ffa0bea2581b5db6efc8e751214123ccace8d225aef35815c19cc1b",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
-        }
-      },
-      {
-        "path": "scripts/quality/check-merge-scope.mjs",
-        "before": {
-          "sha256": "a0c5329626ea890412f8b3538c65543b01806dd57c700f23f8692a1969e2b763",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
         },
         "after": {
-          "sha256": "a0c5329626ea890412f8b3538c65543b01806dd57c700f23f8692a1969e2b763",
+          "sha256": "cc29c4f37ebb72b03c0898574468177517e6f192739e1d324f738d8c23d4a21d",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "scripts/quality/check-merge-scope.test.mjs",
+        "path": "src/lib/comic/durable-production.ts",
         "before": {
-          "sha256": "d4fb40cf79592dbe48e490fbcd9a274485ec42481598a577e369d9c45393ea41",
-          "occurrences": 0,
-          "pending": 0,
+          "sha256": "1319c508acf7ddab094adbf2da6eba76d33c16afd17182357bb11455dc7bf03a",
+          "occurrences": 22,
+          "pending": 22,
           "bound": 0
         },
         "after": {
-          "sha256": "d4fb40cf79592dbe48e490fbcd9a274485ec42481598a577e369d9c45393ea41",
-          "occurrences": 0,
-          "pending": 0,
+          "sha256": "1319c508acf7ddab094adbf2da6eba76d33c16afd17182357bb11455dc7bf03a",
+          "occurrences": 22,
+          "pending": 22,
           "bound": 0
         }
       },
       {
-        "path": "src/components/character-interaction/NarrativeContextInspector.tsx",
+        "path": "src/lib/comic/production.ts",
         "before": {
-          "sha256": "eb5fcccd47f86f5f60fc479930c1c0588e73a767c940679c722889c65efb63bf",
-          "occurrences": 52,
-          "pending": 3,
-          "bound": 49
-        },
-        "after": {
-          "sha256": "eb5fcccd47f86f5f60fc479930c1c0588e73a767c940679c722889c65efb63bf",
-          "occurrences": 52,
-          "pending": 3,
-          "bound": 49
-        }
-      },
-      {
-        "path": "src/components/geography/AtlasPaintControls.tsx",
-        "before": {
-          "sha256": "5b7724ea35cd10021ee8b06983a4f5faaa04d5bb627d9f4f2ab5c9abb6b4e4e4",
-          "occurrences": 63,
-          "pending": 0,
-          "bound": 63
-        },
-        "after": {
-          "sha256": "5b7724ea35cd10021ee8b06983a4f5faaa04d5bb627d9f4f2ab5c9abb6b4e4e4",
-          "occurrences": 63,
-          "pending": 0,
-          "bound": 63
-        }
-      },
-      {
-        "path": "src/lib/character-interaction/context-inspector.ts",
-        "before": {
-          "sha256": "88e24882c37da214cddbd69eb6d2d729b9f92c9856655781f068323a8d8c52d9",
+          "sha256": "ce3fdde9c3b7048ee1683d4101262b7dc56213d17c2ae239fb1adb64b9d9224c",
           "occurrences": 5,
-          "pending": 1,
-          "bound": 4
+          "pending": 4,
+          "bound": 1
         },
         "after": {
-          "sha256": "88e24882c37da214cddbd69eb6d2d729b9f92c9856655781f068323a8d8c52d9",
+          "sha256": "ce3fdde9c3b7048ee1683d4101262b7dc56213d17c2ae239fb1adb64b9d9224c",
           "occurrences": 5,
-          "pending": 1,
-          "bound": 4
+          "pending": 4,
+          "bound": 1
         }
       },
       {
-        "path": "src/lib/world-map/atlas/image-connection.ts",
+        "path": "tests/regression/R-COMIC2-professional-pipeline.test.ts",
         "before": {
-          "sha256": "789c5b362afa18ee99a7f846ffbfa7a8d64c1eb6315c4b8b6e95910aac93ac6a",
-          "occurrences": 9,
-          "pending": 0,
-          "bound": 9
-        },
-        "after": {
-          "sha256": "789c5b362afa18ee99a7f846ffbfa7a8d64c1eb6315c4b8b6e95910aac93ac6a",
-          "occurrences": 9,
-          "pending": 0,
-          "bound": 9
-        }
-      },
-      {
-        "path": "src/lib/world-map/atlas/paint-preview.ts",
-        "before": {
-          "sha256": "90ab991e9d60a12d361d972ce2161f7591c147bf201338367bd28b912f3c3c15",
-          "occurrences": 14,
-          "pending": 1,
-          "bound": 13
-        },
-        "after": {
-          "sha256": "90ab991e9d60a12d361d972ce2161f7591c147bf201338367bd28b912f3c3c15",
-          "occurrences": 14,
-          "pending": 1,
-          "bound": 13
-        }
-      },
-      {
-        "path": "tests/regression/R-CHAT-03-context-inspector.test.ts",
-        "before": {
-          "sha256": "58a88e069c421c2d75df057a8f73425ea0bf907cf73823e78d8bcc1dd543d57d",
+          "sha256": "07e6e570400572bf4fd01d413b3298d5085ab39b94c1e77b3a65baf1d80fea85",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "58a88e069c421c2d75df057a8f73425ea0bf907cf73823e78d8bcc1dd543d57d",
+          "sha256": "07e6e570400572bf4fd01d413b3298d5085ab39b94c1e77b3a65baf1d80fea85",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "tests/fixtures/i18n/map-inspection-copy-20261213.json",
+        "path": "tests/fixtures/i18n/comic-panel-default-copy-20261213.json",
         "before": {
           "sha256": null,
           "occurrences": 0,
@@ -1319,22 +1244,7 @@
           "bound": 0
         },
         "after": {
-          "sha256": "d0f6d38f0878f7bbafbd9e5ad357e9ffd469b82c5d4846aad81bc0723e2b743c",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
-      },
-      {
-        "path": "tests/regression/R-I18N-map-paint-copy.test.ts",
-        "before": {
-          "sha256": "3af34f7835dd9f5dd992f19af9682b1010a7db7514026519109d4e5734b7d9c3",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "3af34f7835dd9f5dd992f19af9682b1010a7db7514026519109d4e5734b7d9c3",
+          "sha256": "ca2f93df0e0047ca59f79bccf48b55694d39ad7b66ece0cfba7e6a1308b42fae",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1344,7 +1254,7 @@
     "wholeProjectRescanned": false
   },
   "latestProofReuse": {
-    "reason": "Map preview fixed prompts, image connection explanations and readonly chat inspection status/default labels use existing six-language resources. Only the five exact planned source files changed; original author values, frozen instructions, model capability and governance are retained. All native origins were reconciled.",
+    "reason": "Comic new-panel default reads the existing master using the locale already supplied by scaffold or frozen candidate. No canonical definition or native dependency changed; all pinned witnesses are verified unchanged instead of rerunning unrelated generators.",
     "checkedWitnesses": 413,
     "uniquePaths": 278,
     "wholeProjectAccepted": false

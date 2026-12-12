@@ -1,8 +1,10 @@
+import * as projectCopyValues from '../../src/i18n/project-copy-value'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
 import { sha256BinaryV1 } from '../../src/lib/media/blob-store'
 import { encodeFixtureRasterV1, installRasterDecoderForVitestV1 } from '../helpers/raster-decoder-vitest'
 import { CURRENT_BACKUP_VERSION } from '../../src/lib/export/backup-trust'
 import {readComicReleaseBookV1} from '../../src/lib/comic/release-book'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { createWorkspace } from '../../src/lib/workspace/create-workspace'
 import { createAdaptation, listActiveSourceUnits, saveAdaptationBriefDraft, confirmAdaptationBrief } from '../../src/lib/adaptation/source-manifest'
@@ -34,7 +36,7 @@ async function fixture() {
 
 describe('COMIC-2 · professional novel-to-comic pipeline', () => {
   beforeEach(async () => { await db.delete(); await db.open() })
-  afterEach(() => db.close())
+  afterEach(() => {vi.restoreAllMocks(); db.close()})
 
   it('候选确认前零写入，formal.written 中断后幂等恢复', async () => {
     const item = await fixture(); const payload = [{ stableKey: 'fact_arrival', kind: 'event', statement: '林岚在暴雨中走进旧车站。', subjectKeys: ['hero'], sourceUnitKeys: [item.unit.sourceUnitKey], confidence: 1 }, { stableKey: 'fact_choice', kind: 'character-state', statement: '林岚在黎明前决定留下。', subjectKeys: ['hero'], sourceUnitKeys: [item.unit.sourceUnitKey], confidence: 1 }]
@@ -85,6 +87,7 @@ describe('COMIC-2 · professional novel-to-comic pipeline', () => {
   })
 
   it('十二步正式数据闭合，分镜/视觉双层发布冻结 Blob，并完成 v14 往返', async () => {
+    const nativeCopy = vi.spyOn(projectCopyValues, 'formatProjectCopyText')
     const item = await fixture(); const facts = [{ stableKey: 'fact_arrival', kind: 'event' as const, statement: '林岚走进旧车站。', subjectKeys: ['hero'], sourceUnitKeys: [item.unit.sourceUnitKey], confidence: 1 }, { stableKey: 'fact_choice', kind: 'character-state' as const, statement: '林岚决定留下。', subjectKeys: ['hero'], sourceUnitKeys: [item.unit.sourceUnitKey], confidence: 1 }]
     const emptyComicContext = await assembleContext({ projectId: item.scope.projectId, scope: item.scope, sourceKeys: ['comic.scriptBeats', 'comic.pagePlans', 'comic.selectedMedia', 'comic.reviewIssues'], adaptationProjectId: item.adaptation.id!, adaptationSourceManifestVersion: 1 })
     expect(emptyComicContext.text).not.toContain('【已确认漫画脚本节拍】')
@@ -98,7 +101,15 @@ describe('COMIC-2 · professional novel-to-comic pipeline', () => {
     await adoptAdaptationDecisionsV1({ scope: item.scope, adaptationProjectId: root.id!, expectedAdaptationRevision: root.revision, sourceManifestVersion: 1, items: [{ authorStatus: 'confirmed', candidate: { stableKey: 'decision_keep', action: 'keep', sourceFactKeys: ['fact_arrival', 'fact_choice'], targetKeys: ['beat_choice'], rationale: '保留进入与选择的因果链。' } }] })
     root = (await db.adaptationProjects.get(root.id!))!; await adoptComicScriptBeatsV1({ scope: item.scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: 1, candidates: [{ stableKey: 'beat_choice', sectionKey: 'chapter_1', chapterNumber: 1, order: 0, narrativeFunction: 'turn', visualAction: '林岚推开车站门，看见停摆时钟重新走动，随后放下车票。', dialogueIntent: '不用对白，以动作完成选择。', emotion: '迟疑转为坚定', causalFactKeys: ['fact_arrival', 'fact_choice'], decisionKeys: ['decision_keep'], sourceUnitKeys: [item.unit.sourceUnitKey], estimatedPanels: 1 }] })
     root = (await db.adaptationProjects.get(root.id!))!; await adoptComicPagePlansV1({ scope: item.scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: 1, candidates: [{ stableKey: 'page_plan_1', chapterNumber: 1, pageNumber: 1, order: 0, goal: '用一个翻页前完整页呈现选择。', beatKeys: ['beat_choice'], endReveal: '时钟重新走动。', pageTurn: 'cliffhanger', expectedPanelCount: 1, textBudget: 30 }] })
-    root = (await db.adaptationProjects.get(root.id!))!; const scaffold = await createComicPanelScaffoldFromConfirmedPlanV1({ scope: item.scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: 1 }); expect(scaffold[0].panels[0].moment).toContain('林岚推开车站门'); expect(scaffold[0].panels[0].subjectStates?.map(row => row.subjectKey)).toEqual(['hero'])
+    root = (await db.adaptationProjects.get(root.id!))!; const scaffold = await createComicPanelScaffoldFromConfirmedPlanV1({ locale: 'en', scope: item.scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: 1 }); expect(scaffold[0].panels[0].moment).toContain('林岚推开车站门'); expect(scaffold[0].panels[0].subjectStates?.map(row => row.subjectKey)).toEqual(['hero'])
+    expect(nativeCopy).toHaveBeenCalledWith('en', '/source_c677d848a752731c8ea0da73', 'no text, no letters, no speech balloons, no captions, no watermark')
+    expect(scaffold[0].panels[0].negativePrompt).toBe(projectCopyTranslator('en').text('/source_c677d848a752731c8ea0da73'))
+    for (const locale of ['zh-CN','en','fr','de','it','es'] as const) {
+      await prepareProjectCopyLocale(locale)
+      const native = projectCopyTranslator(locale).text('/source_c677d848a752731c8ea0da73')
+      expect(native.length).toBeGreaterThan(15)
+      if (locale !== 'zh-CN') expect(native).not.toMatch(/\p{Script=Han}/u)
+    }
     root = (await db.adaptationProjects.get(root.id!))!; await adoptComicVisualBibleV1({ scope: item.scope, expectedAdaptationRevision: root.revision, sourceManifestVersion: 1, candidate: { global: { version: 1, artDirection: '冷蓝电影感页漫', linework: '有重量的墨线', palette: ['炭黑', '冷蓝'], lighting: '高反差逆光', periodAndMaterials: '当代旧车站与湿润混凝土', cameraLanguage: ['建立镜头后用道具完成选择'], prohibitedDepictions: ['成图文字', '水印'] }, subjects: [{ stableKey: 'hero', kind: 'character', label: '林岚', design: { description: '二十多岁，短发，克制神情', silhouette: '窄肩长风衣', facialFeatures: '细长眼与直眉', hairAndCostume: '黑色短发、深色风衣', palette: ['炭黑', '冷蓝'], materials: ['湿呢料'], distinguishingMarks: ['银色旧车票夹'], prohibitedChanges: ['发型', '风衣长度'] }, sourceUnitKeys: [item.unit.sourceUnitKey] }] } })
     root = (await db.adaptationProjects.get(root.id!))!; const plannedPage = (await db.comicPages.where('adaptationProjectId').equals(root.id!).first())!; const plannedPanel = (await db.comicPanels.where('pageId').equals(plannedPage.id!).first())!
     await expect(adoptComicImageRequestV1({ scope: item.scope, expectedAdaptationRevision: root.revision, candidate: { panelKey: plannedPanel.stableKey, expectedPanelRevision: plannedPanel.revision, visualPrompt: '林岚站在旧车站，no text, no speech balloons, no watermark', negativePrompt: 'no text, no speech balloons, no watermark', referenceSubjectKeys: ['hero'], protectedAreas: [{ x: 0, y: 0, width: 1, height: 1 }] } })).rejects.toThrow('不得改写目标格 protectedAreas')
