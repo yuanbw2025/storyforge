@@ -7138,35 +7138,142 @@
               }
             }
           ]
-        }
-      ],
-      "remaining": [
+        },
         {
           "start": 465,
           "end": 1366,
-          "kind": "string"
-        },
-        {
-          "start": 27125,
-          "end": 27167,
-          "kind": "string"
-        },
-        {
-          "start": 27187,
-          "end": 27426,
-          "kind": "string"
-        },
-        {
-          "start": 27452,
-          "end": 27616,
-          "kind": "string"
+          "textHash": "b8ca8b54000a0d298f43cab17de26974d389ba86ee1c0e49f1d7fc46829a4d4e",
+          "references": [
+            [
+              "prompts",
+              "/SF-CORE-worldview.dimension"
+            ]
+          ],
+          "projections": [
+            {
+              "assetId": "SF-CORE-worldview.dimension",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "c877b8044fbfbee33b2a92f0bda54908dafdf898adfc3500b81da8717b5f9b5c",
+                "en": "f77ea50edb7281330a9e850e597115d00828fd1432bda80bcc8f1451c894cf2e",
+                "fr": "5869c8b14400e5497ba3528513d5144d21608f3c55c3aa991b7b9ae3c3513856",
+                "de": "80e1391c909a476d91d80c527e42167e9d691cee284f8f8389c5e3c7133b9467",
+                "it": "d52572d63a3cc964d83bce27c723265c9df73b19cc531f9fdb1c5bbf23128939",
+                "es": "caac0b2773a6d8dd72a6fdd210915dec5b53765a51c0b943c50535a67f0ea29b"
+              }
+            }
+          ]
         },
         {
           "start": 28285,
           "end": 28472,
-          "kind": "string"
+          "textHash": "f7c321b843447b48b73290919579afbd849e068a5410a84df2c623a1fe86f33e",
+          "references": [
+            [
+              "prompts",
+              "/SF-CORE-rules.generate"
+            ]
+          ],
+          "projections": [
+            {
+              "assetId": "SF-CORE-rules.generate",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "7a5d5a0ba85f16427be423ef62374d9018e9f47b315e48ce4e103c6e7045f1b9",
+                "en": "42058d2379a0d0b44985882d1abde78170673a5851e0314e66a83ff2bec30564",
+                "fr": "6ccc22d4b965995f165f8dff58f2790a6237bd85ba3d7cc36aa17355f57f89b3",
+                "de": "be238b7912dd273c97951fc452de8430e3b972b4e27f5f39a3f01e4398f22198",
+                "it": "0f0722115cc9adb697a3f6a67b2b749c6e56f7a158fa9767925a5331cd3f42bb",
+                "es": "53501a30a8f70c159407ffc02d00e0cbdbe23fe39250c92f048b37ed45620b5c"
+              }
+            }
+          ]
         }
-      ]
+      ],
+      "remaining": [],
+      "superseded": [
+        {
+          "start": 27125,
+          "end": 27167,
+          "textHash": "04a31c47e8c53581d6c9b34f938abea7e7b2712b9068f55052ba13fd2e2fbba4",
+          "references": [
+            [
+              "prompts",
+              "/SF-CORE-story.generate"
+            ]
+          ],
+          "replacement": {
+            "assetId": "SF-CORE-story.generate",
+            "property": "/description",
+            "localeValueHashes": {
+              "zh-CN": "4be4c939934110f795a523690f9945999972667f926d6fb88aa4846f068ea5a7",
+              "en": "f85dede87be9448901cfab9403d5856bcb3e51a6858d3aefdc251333ee800101",
+              "fr": "a546c82c0f994b0ee8b3e4c5ab55a030a71f556e020db01a5bb1a83160626b11",
+              "de": "a394e0fb85112855d294dfad99cb8ce16c3eaebd2482e55c1c5cb455548a8b0b",
+              "it": "f4dfc2b50af86cf3f8fe2a77c50c0141c11db81ef805822195a5e9d37296d4df",
+              "es": "b8ba3a455a26260635269247b307f449decb5d0e64155c2fa09194c170e473c3"
+            }
+          }
+        },
+        {
+          "start": 27187,
+          "end": 27426,
+          "textHash": "9903eb370a4c5f03d76efb69a26453b4716fcaa66eebc54f1465d187cfb13981",
+          "references": [
+            [
+              "prompts",
+              "/SF-CORE-story.generate"
+            ]
+          ],
+          "replacement": {
+            "assetId": "SF-CORE-story.generate",
+            "property": "/systemPrompt",
+            "localeValueHashes": {
+              "zh-CN": "93ff81f71a5f26c1b187297702c307a219d1b94e434d7d6e92f7495cc110b175",
+              "en": "900442e368b252767ed82645be22b53de1690e824eb8d2c16bee60f669f3f981",
+              "fr": "c7c3b28f92d9c3fc51e2c6024520eabcb9a5be904a8256b4b638e2b055b8d008",
+              "de": "47b5cadcaec3b156bd054a2824b872e8c020dc90fc6cbc52cfeae912d4f86486",
+              "it": "cb93cfb7589fbc2b669a8040231c2e5b3d441b226072eef590cb9e76ed07c828",
+              "es": "0c7b305c307e0736dec1ee5b340821bcacb1f0b561cc1c5914ded6aa7e3b259c"
+            }
+          }
+        },
+        {
+          "start": 27452,
+          "end": 27616,
+          "textHash": "34dac54c8c4da99ee972dc7b6074aae579ef38a64d64c5809bb14626d26e3280",
+          "references": [
+            [
+              "prompts",
+              "/SF-CORE-story.generate"
+            ]
+          ],
+          "replacement": {
+            "assetId": "SF-CORE-story.generate",
+            "property": "/userPromptTemplate",
+            "localeValueHashes": {
+              "zh-CN": "cb922fa3aa8906de6c352f4aacb5c6d82dfa7e90bef0a1b6da54776fb0ee0cf7",
+              "en": "cfeef5acbfc6c35f276e80090386426a2a10fdb06c2b82dc918cb665a144102d",
+              "fr": "d2d86378980da982f77321372e0a2cc3115e19a50b3d39f501350ad40813a379",
+              "de": "21a40364e6b91a22b1679f61b87b8ff8653063b54442f32ee5c81c5acb12a136",
+              "it": "8f7a6a8e1c7b9d1dd24a1af9c5906f6ecf8e4a22f25847c379708121c62c6298",
+              "es": "99444e35c5b1700219b7ce6100633e367164b30c25d1902c517cc4fcac62a006"
+            }
+          }
+        }
+      ],
+      "assemblyTrace": {
+        "kind": "reviewed-builtin-assembly.v1",
+        "templates": 251,
+        "tracedOrigins": 85,
+        "compiledOrigins": 23,
+        "supersededOrigins": 20,
+        "captionOrigins": 42,
+        "fullCompiledContentRestoredExactly": true,
+        "closedSourceReadsOnly": true
+      }
     },
     {
       "source": "src/lib/ai/prompt-seeds-tools.ts",
@@ -9303,70 +9410,327 @@
               }
             }
           ]
-        }
-      ],
-      "remaining": [
+        },
         {
           "start": 16703,
           "end": 18335,
-          "kind": "string"
+          "textHash": "81e5d07ce46841893910b4940fff94c912d4b4551283f43a9bdc4c3ef81c3076",
+          "references": [
+            [
+              "prompts",
+              "/SF-TOOLS-inspiration.reverse"
+            ]
+          ],
+          "projections": [
+            {
+              "assetId": "SF-TOOLS-inspiration.reverse",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "838ce26cc4b3a6131eaea53332037ec40c3598fe04b0e89953599c2a851b0233",
+                "en": "e94a2b69a856f8fc6c39ef346d51e9751dcd762248d1cfd548a432873ce08b69",
+                "fr": "b1b1da8908556f174fb42942d461d3bf12b692b4709b6ebf7d2d95b2da68506a",
+                "de": "a780c0bef3983529a731f07bd85d97e8bb25739ccff5bf08fd8bd56b225d2409",
+                "it": "0d1380660270ae67f108fa1ab194593f19e0c350d97729a61d23109627d55bf7",
+                "es": "7a8be47be367b39c10cb9945a70e55c40fe51e7527aa716ee032c1c2b4b1699e"
+              }
+            }
+          ]
         },
         {
           "start": 19002,
           "end": 20521,
-          "kind": "string"
+          "textHash": "9f058cf99429b55427d631990e33d63cedc95e78ed058276ab9732ee962650cd",
+          "references": [
+            [
+              "prompts",
+              "/SF-TOOLS-inspiration.reverse.multiworld"
+            ]
+          ],
+          "projections": [
+            {
+              "assetId": "SF-TOOLS-inspiration.reverse.multiworld",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "ac43c162db481f77e5d9c010d956a54627ab6f9ddea0adbcd194a9c8e5c9293e",
+                "en": "3bc252c6807ad135c4a1da2dd9149dfd0e1792e4d222d99ddb28c8cbbf6a839c",
+                "fr": "f77077646c4aaabdcd3f298ad25192525ad38b6da0ce7b28d7738263d6080fc6",
+                "de": "489d94aa76e07c6dc9463720e7a87b78ada5c0c378eb3c8217d712dc4a332174",
+                "it": "938858d16e88b3e1d1d48a3bcc20c1ae67e465d6cf1d5637d6d43d2c1f4f0f54",
+                "es": "2046fd107b9e99bab0328f46b3e649e38deabeff5a66b2efd48ea98c93eb5efc"
+              }
+            }
+          ]
         },
         {
           "start": 21139,
           "end": 21747,
-          "kind": "string"
+          "textHash": "086ba62c27e8652061aed8cdd524b7b369d87366f40875a02e33626d9bda3092",
+          "references": [
+            [
+              "prompts",
+              "/SF-TOOLS-world-group.suggest"
+            ]
+          ],
+          "projections": [
+            {
+              "assetId": "SF-TOOLS-world-group.suggest",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "cefdfbc7f2b0f3df2f615a067ad724a330918cc6b4e09681786b088559c51069",
+                "en": "ecbd48bb6c2b31bf3ff225d1d237ea917c18864803a4fb8b6691f7650abe8386",
+                "fr": "f01637c6a8f38be7d4af668417fbdb6cfd85cbe293c7aa0c9776c9c552e6eee3",
+                "de": "7d7d0cabfee40f2551353eabdba69bece3463a72b7ebde81c9618d4a01630097",
+                "it": "5401b581d8a5bb17850be92732e37f0bedb6bcf1e22585923a0dc4cc5c774b7f",
+                "es": "5bfc041221c4b52bb8bc6caa1a736faf2ff5722c0d5761ea373bd12182e22c12"
+              }
+            }
+          ]
         },
         {
           "start": 22394,
           "end": 23118,
-          "kind": "string"
+          "textHash": "c57ca23027f527d4b61c9711e2d0e31627893e047daef52e4216fe4a6538ffb0",
+          "references": [
+            [
+              "prompts",
+              "/SF-TOOLS-world-group.expand"
+            ]
+          ],
+          "projections": [
+            {
+              "assetId": "SF-TOOLS-world-group.expand",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "81a1359cc76be840f8e30bbf9e95368f938a02958e74a80cb11e596b4df5d61e",
+                "en": "d5618e08c5bbdf6dd23486a37c6cb616df6e87e71c0164407ba2780f643533e3",
+                "fr": "eee25069be97cf7d4d8fb3f63854ae79f94e5b45cd89515f54d75e444e006a13",
+                "de": "80a68399184ce970d04339eb16bafb57c09e0066f689b2237a95d2d188abf69a",
+                "it": "0ab3b290fa601bc7058e3167ace6980b8bcd87b0e2778f2791e13039ca81cc73",
+                "es": "7d651522912a9689c39236b10ecd55685f00d1f53dd3ace58fbd87035ee696d0"
+              }
+            }
+          ]
         },
         {
           "start": 23784,
           "end": 24507,
-          "kind": "string"
+          "textHash": "0089eb6acd2a34f8fa583f988971f72ca379b9deb1ed0e8a5d4b494004037189",
+          "references": [
+            [
+              "prompts",
+              "/SF-TOOLS-codex.extract"
+            ]
+          ],
+          "projections": [
+            {
+              "assetId": "SF-TOOLS-codex.extract",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "a0e00a569814eb236043a9444afb07a3369efeffc4493a41084e6e1467f3dd41",
+                "en": "caf68f7b67808027545b159bbc4381550c9d266728d5532c56f1476111424c8c",
+                "fr": "61d04cf96dc8887baa274e5247c6c4cbfb32787bc3775d5afd453d0ee530b34c",
+                "de": "615e8b2172310f2a24adb18397d76f6b095e740f41f04b201bb91bdd8854a93b",
+                "it": "6cf73b9d4765bd5131b87104c9d7a86246523a10b8de3e5fa9b95e33a0987572",
+                "es": "65bc1fb0307bc59b16ec8d2f939a5fc90e7199f046a20c6fbc64f8f45ea22925"
+              }
+            }
+          ]
         },
         {
           "start": 25368,
           "end": 25831,
-          "kind": "string"
-        },
-        {
-          "start": 29773,
-          "end": 30289,
-          "kind": "string"
-        },
-        {
-          "start": 30315,
-          "end": 30616,
-          "kind": "string"
+          "textHash": "26694bed3f1e81ee2961146f79f16bfc6f844d104186e2415c6357e540d2aaa8",
+          "references": [
+            [
+              "prompts",
+              "/SF-TOOLS-codex.enrich"
+            ]
+          ],
+          "projections": [
+            {
+              "assetId": "SF-TOOLS-codex.enrich",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "6d33592def3c88197e7a2803c6a44002748a33728f553b72862cc94fe83aeb44",
+                "en": "d216ef540497db791fd4ac77ae5a38f926d643abaf059e3f2c2a68f0871d6721",
+                "fr": "1b7476e0d7b56390d37ba632efc4635b65281446bc760d83da496ae34686951a",
+                "de": "af85f8bddf8ad69952507fa4d47b0468e8d2bd7ae4903c607d17b58d98290d7c",
+                "it": "0222af6978b6fc5a0286b77d1f85cff9dcbfdb9dbeb0d1bafa95ac7bb7051b71",
+                "es": "63c80041e7e13bf98a3284b2346bf4d74c172455879632eff247ed8871735a7d"
+              }
+            }
+          ]
         },
         {
           "start": 31174,
           "end": 31835,
-          "kind": "string"
+          "textHash": "2e33195bc57f8eb699521986e4362a56143c1aab0cc1fb0736327912b58b5684",
+          "references": [
+            [
+              "prompts",
+              "/SF-TOOLS-style.learn"
+            ]
+          ],
+          "projections": [
+            {
+              "assetId": "SF-TOOLS-style.learn",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "847d3563481b556f7e167039ae80ccba6f1dc03d5e04e0b8ff2d22c838902c6e",
+                "en": "4d00e1813396aeca5573a4ea5234b356f0ce4c61fae30c2078f0fcbb570c7cad",
+                "fr": "42571511ee8618078b4a0066c745b040282a5c49aa83e794aa16e348da1658f7",
+                "de": "8746bc8b314c9b5c2da700c559e6a3adfc0625387d44ed3cbdbca4ba3cea00b3",
+                "it": "1b98a6e0d21c5d8c4981426eadd1c89206315b3f70c85c23e21a67e330e6966e",
+                "es": "3e2a413938fb96ec6e95ca6f93f146fe5d1c15fc726be903bedd855d6f021ab4"
+              }
+            }
+          ]
         },
         {
           "start": 32641,
           "end": 32852,
-          "kind": "string"
+          "textHash": "62483615f21d36298990c930b73ed78e60bafdf71444afeacdc854f7b319e887",
+          "references": [
+            [
+              "prompts",
+              "/SF-TOOLS-style.calibrate"
+            ]
+          ],
+          "projections": [
+            {
+              "assetId": "SF-TOOLS-style.calibrate",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "d1af2e426e129239321c7e026b4b4252ced59f5f4c39cecb8e637ca0d6fb55ba",
+                "en": "82cd39424c57b53e0f2f8223fd0b56db450edc536abcac4ebda892407b734d09",
+                "fr": "94b4d30a3ebfa1f7e4a7bd2ba98c985bc32217257959838239861b65d3d817ba",
+                "de": "d69735c14046ecec70b894199cb587e722256a66488b8b7e46074bd9ac081f97",
+                "it": "fdc1c0abdbc4010d381d314611938305ecee692a8a71220fca363ba5fe260b54",
+                "es": "7d31f13ea0a03b21bb535981c581b92d8370f681c09e55bb16277005347655b2"
+              }
+            }
+          ]
         },
         {
           "start": 33513,
           "end": 34671,
-          "kind": "string"
+          "textHash": "64fe82bd1e6558f2fbcf0245fceb9856d61d530c9a8f4252e88c3347c3873fd7",
+          "references": [
+            [
+              "prompts",
+              "/SF-TOOLS-history.consult"
+            ]
+          ],
+          "projections": [
+            {
+              "assetId": "SF-TOOLS-history.consult",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "348203e97188493be44fbc323a007b4efd4a74cf6a971287efb915c81450c4bc",
+                "en": "e619ae12694792bc22884d2ba9264852658c3492920a207fb49758c6b454e955",
+                "fr": "17c37868c980855a82c5d9f8bbc60ded6b62d08914507273fdf40308aeb754f3",
+                "de": "320bd067c3c12b1e2e16fd554b99e2b71f792b13196b4caa2ba2c6e4c04ebfee",
+                "it": "cb28dd3618d0ee164c70b7016d84b9ff51e3ff51b224ba69a082f1598d5767fb",
+                "es": "1a684793826ba87edb47af346893c502cc49904e5511ecff482cf8080932ef29"
+              }
+            }
+          ]
         },
         {
           "start": 35469,
           "end": 36044,
-          "kind": "string"
+          "textHash": "f8d7d357a99d2978020e3ded584247bee1bd03a857036d0902aa22e8bee129c3",
+          "references": [
+            [
+              "prompts",
+              "/SF-TOOLS-history.storm"
+            ]
+          ],
+          "projections": [
+            {
+              "assetId": "SF-TOOLS-history.storm",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "f9a7c2c637a267ec36989c00be9c2ba16d44cc02456fab38fdc29aeb217dcdff",
+                "en": "3e3cc112f1303e0bf99dade3839dd4c79641ebf3d47289b147b3521a4b5360a3",
+                "fr": "87e97c7387e3df3b030f6a3e1387822d76ad0fa8555be9aa5e5e3f9f31c0b56c",
+                "de": "9dfbd9d57324fd25ff2108d07220acf15d1ddfc434ba372d3da16c29dd5abac0",
+                "it": "8d30934985c544f0b21856036e92df045891184d3ca264332bf4516e37708f47",
+                "es": "409db250a0137fdc261574bd95afb09c0900a0536ebe1d929c49fc91b4b0e403"
+              }
+            }
+          ]
         }
-      ]
+      ],
+      "remaining": [],
+      "superseded": [
+        {
+          "start": 29773,
+          "end": 30289,
+          "textHash": "f776b2f3abc60fd1bfe84f29c7609d585c3ca3407c4d3dff1e0e396fbbef04c7",
+          "references": [
+            [
+              "prompts",
+              "/SF-TOOLS-scene.verify"
+            ]
+          ],
+          "replacement": {
+            "assetId": "SF-TOOLS-scene.verify",
+            "property": "/systemPrompt",
+            "localeValueHashes": {
+              "zh-CN": "ca0c6edad4866800b830f4dd6120786f60799e688f7aba20d2abb38871625c47",
+              "en": "b32c6fb4a3427c00388a7205906e1e571e946ac06152be0164e6dfb4224c8661",
+              "fr": "7217c0e885437d05cfd34d6f64a04f7e9eb0e85291a52a9922b1b02894bea7a5",
+              "de": "5c40abce7c4154cd72c409611d4a07e27fc536594bd8ae1a80349530daf87312",
+              "it": "a65279588b2cc7dfb0295ada3bcd8c0014977bd84394d9e1b14df268b69de5ba",
+              "es": "a4d268668db12ad617201f5fc3aea6d84541f1613648a8ad151b6446b4cb97c8"
+            }
+          }
+        },
+        {
+          "start": 30315,
+          "end": 30616,
+          "textHash": "dc4a0749029d184c7b196945f6edf5fc8523958b34fe3884d91a832237f51ca8",
+          "references": [
+            [
+              "prompts",
+              "/SF-TOOLS-scene.verify"
+            ]
+          ],
+          "replacement": {
+            "assetId": "SF-TOOLS-scene.verify",
+            "property": "/userPromptTemplate",
+            "localeValueHashes": {
+              "zh-CN": "57636e540d58e4b754ab68aa3d14c8e66dd7cc2f35f197f8b9b1fdf664080d24",
+              "en": "2aa7adaaf7a8d1220de606aaf09ccdff91049ad0f83eec5a3d7dc434ca462308",
+              "fr": "c17894107dc20f6a11f1d1599c89d3e136ca36f55ae51a567d72c4fac8906e78",
+              "de": "2d6853fe36ade63e64114f240871807b0308d342998878787de3823001b9d8c4",
+              "it": "96e774629d9d59888fd685846a935baa39290b2ba9b48df663367fcf24ba42b7",
+              "es": "6ba5de2ab9f263e37c08506235b64c064ac98bcbca7517821d33c52b39db1ef1"
+            }
+          }
+        }
+      ],
+      "assemblyTrace": {
+        "kind": "reviewed-builtin-assembly.v1",
+        "templates": 251,
+        "tracedOrigins": 85,
+        "compiledOrigins": 23,
+        "supersededOrigins": 20,
+        "captionOrigins": 42,
+        "fullCompiledContentRestoredExactly": true,
+        "closedSourceReadsOnly": true
+      }
     },
     {
       "source": "src/lib/ai/prompt-seeds-genre-packs.ts",
@@ -14696,320 +15060,1506 @@
               }
             }
           ]
-        }
-      ],
-      "remaining": [
-        {
-          "start": 3659,
-          "end": 3687,
-          "kind": "string"
-        },
-        {
-          "start": 3732,
-          "end": 3926,
-          "kind": "string"
-        },
-        {
-          "start": 3952,
-          "end": 4067,
-          "kind": "string"
         },
         {
           "start": 4410,
           "end": 4644,
-          "kind": "string"
-        },
-        {
-          "start": 8214,
-          "end": 8231,
-          "kind": "string"
-        },
-        {
-          "start": 8276,
-          "end": 8484,
-          "kind": "string"
-        },
-        {
-          "start": 8510,
-          "end": 8630,
-          "kind": "string"
+          "textHash": "0621184e7bb24ec2d05320ae27e503e3a84612bb622893a4cd0bbb4edbf27e3a",
+          "references": [
+            [
+              "prompts",
+              "/SF-GENRE-xianxia-worldview.dimension"
+            ]
+          ],
+          "projections": [
+            {
+              "assetId": "SF-GENRE-xianxia-worldview.dimension",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "dfd5cf73345a35f7bf80b15a8dc80ad206f6934bccafdb45fbb9b5858dc0acd8",
+                "en": "b2a5e73c5a796f69168078d578670d770e363e46700274d4c3f20fe791d8ca2b",
+                "fr": "c1e1f5a0239c431e40a1da22d31267841752623f26af8d20384bd342a8dc4780",
+                "de": "0e31c8079167ee9fa9e1d6c6508c22bb25ec75fdcd6ac21e9ea617d2855f71f8",
+                "it": "cda894905a0de0ed2b2bf801e38404d57c594bb5cc0a9b3f13490aae4663574b",
+                "es": "a1260a5aab34bbabe2366df00e46d282856c2a1e1594d22f6123ba4fee8593ef"
+              }
+            }
+          ]
         },
         {
           "start": 8979,
           "end": 9175,
-          "kind": "string"
-        },
-        {
-          "start": 12588,
-          "end": 12613,
-          "kind": "string"
-        },
-        {
-          "start": 12658,
-          "end": 12855,
-          "kind": "string"
-        },
-        {
-          "start": 12881,
-          "end": 12995,
-          "kind": "string"
+          "textHash": "8b1d435e6e869ad441faa981a206413ccce28a9564fdc237b869d24e3b299fb4",
+          "references": [
+            [
+              "prompts",
+              "/SF-GENRE-yanqing-worldview.dimension"
+            ]
+          ],
+          "projections": [
+            {
+              "assetId": "SF-GENRE-yanqing-worldview.dimension",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "2298c4f3648b87ece5e6d7779474a6f5211bf52b4ab8114beb17a3ebeeb02fab",
+                "en": "e289d63677503e2b4b39b6351da2a6e6cd96130c49b5b2abd84db7e7e03274bd",
+                "fr": "737934c1c7a2b1f5679e4a5b87e4a1c978225b8bb001b59524d1a924a92674ef",
+                "de": "9edf33c37284a341a7b36ee82d65d697a2f45c4e14a53a6d734ff46256498d40",
+                "it": "3e75254d71d6351dde3ad9bbec375dddbcb6a0645408ca584108a724ab16a682",
+                "es": "6b45950c2a51092ae5584c26a03f29875f21271410b15e6192d9e90208a39662"
+              }
+            }
+          ]
         },
         {
           "start": 13347,
           "end": 13545,
-          "kind": "string"
-        },
-        {
-          "start": 17016,
-          "end": 17035,
-          "kind": "string"
-        },
-        {
-          "start": 17081,
-          "end": 17286,
-          "kind": "string"
-        },
-        {
-          "start": 17312,
-          "end": 17426,
-          "kind": "string"
+          "textHash": "263d2964b009fba1096d6c13c0871466247f382a5d7ce79235e41df8bef96635",
+          "references": [
+            [
+              "prompts",
+              "/SF-GENRE-realism-worldview.dimension"
+            ]
+          ],
+          "projections": [
+            {
+              "assetId": "SF-GENRE-realism-worldview.dimension",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "ba86d83b3f62f0090b8b71174eb8a60a2936099bb9b9a12ba15e8b41bd23d11a",
+                "en": "9c8c923c6f00b106af9806ed1f801743b5a8cc456f71a577414e1f5dfe440e0d",
+                "fr": "fcb78ac8f4c514461b751e75fa17a809c6a4bfe1814fb95ac50bb41294350a2b",
+                "de": "4cb38a35ed4e412e2e9e8d78ab564408fe9b0a3c68932f7e0d8c6e623650d3a8",
+                "it": "885452de8c21f7fe5be5204991467462a6b116ef2de8bdb52050e600395eb2d0",
+                "es": "9f25f8530cd2987b0116f51dd74494c8c7ccadea02403ee2bbc0eb981af76cd0"
+              }
+            }
+          ]
         },
         {
           "start": 17775,
           "end": 17973,
-          "kind": "string"
-        },
-        {
-          "start": 22610,
-          "end": 22641,
-          "kind": "string"
-        },
-        {
-          "start": 22684,
-          "end": 22913,
-          "kind": "string"
-        },
-        {
-          "start": 22939,
-          "end": 23060,
-          "kind": "string"
+          "textHash": "0505ef495db9156327c493bddc0607f3f905d8566f3caae9038e8f5eddb55e57",
+          "references": [
+            [
+              "prompts",
+              "/SF-GENRE-suspense-worldview.dimension"
+            ]
+          ],
+          "projections": [
+            {
+              "assetId": "SF-GENRE-suspense-worldview.dimension",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "12f787fa7723f8e53ef2d0312732b34c7b141dc321bfd0a5bdc4c73d00a2a075",
+                "en": "385f0c257d2f4b91fb6d718a7eea31cb9fcd302a99d31e9acd4c525a4b871b17",
+                "fr": "662cd7c6e81df4936eb4869e1b973a690f4afdc31d1dd9db92d6b2f5ab02f7e1",
+                "de": "b11e2485094fa5d3040902c13a7fe99f22d04caeda3d04604863581737081650",
+                "it": "7eb0dbddecb40bc52d973554f5addca2036225dbcd3f3a9f187f820edb9ad6cd",
+                "es": "fd6f814d87491011192ef397caae5b9f2a6bed20e030a7bd6e35a499ec853a32"
+              }
+            }
+          ]
         },
         {
           "start": 23404,
           "end": 23696,
-          "kind": "string"
+          "textHash": "ab2ca03518c0e04b467b3d9dd1dbb567ab377c098643da24f417bddcef837006",
+          "references": [
+            [
+              "prompts",
+              "/SF-GENRE-lishi-worldview.dimension"
+            ]
+          ],
+          "projections": [
+            {
+              "assetId": "SF-GENRE-lishi-worldview.dimension",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "e611e9fb36dca767846a8cbc6f33f10f46e85a6b562d1776d5bcaba8d60dfacf",
+                "en": "a6a7c0ecffe3ae3b3e48355d68745d7a154e82a90da7e4fd9de16c284ab644dc",
+                "fr": "5e4a49d8037e0ff3457e427eb8b614213f9bd85cf533f05d28bea64fe18d2984",
+                "de": "a2b05d2ccb9e2c1e828d3500de62e13f549d070088c95eb38a282028c67e6001",
+                "it": "04f36bb56cec0ea7c08ec9af7213740e93fcc1840638dca184f5f44c6752f569",
+                "es": "6940b4adf4b3d4192d7a8249cdb4e9fad42a0a817391a4e99a2f99b41226ad70"
+              }
+            }
+          ]
+        }
+      ],
+      "remaining": [],
+      "superseded": [
+        {
+          "start": 3659,
+          "end": 3687,
+          "textHash": "2b5926e94df74eca4f6749cc8c4416dc5b0f843aa942154a07be18f7c68f5de7",
+          "references": [
+            [
+              "prompts",
+              "/SF-GENRE-xianxia-story.generate"
+            ]
+          ],
+          "replacement": {
+            "assetId": "SF-GENRE-xianxia-story.generate",
+            "property": "/description",
+            "localeValueHashes": {
+              "zh-CN": "4be4c939934110f795a523690f9945999972667f926d6fb88aa4846f068ea5a7",
+              "en": "f85dede87be9448901cfab9403d5856bcb3e51a6858d3aefdc251333ee800101",
+              "fr": "a546c82c0f994b0ee8b3e4c5ab55a030a71f556e020db01a5bb1a83160626b11",
+              "de": "a394e0fb85112855d294dfad99cb8ce16c3eaebd2482e55c1c5cb455548a8b0b",
+              "it": "f4dfc2b50af86cf3f8fe2a77c50c0141c11db81ef805822195a5e9d37296d4df",
+              "es": "b8ba3a455a26260635269247b307f449decb5d0e64155c2fa09194c170e473c3"
+            }
+          }
         },
+        {
+          "start": 3732,
+          "end": 3926,
+          "textHash": "2db6678382c3b509eb17d0f011f421f3aef0b89869e6243484d9546e79163480",
+          "references": [
+            [
+              "prompts",
+              "/SF-GENRE-xianxia-story.generate"
+            ]
+          ],
+          "replacement": {
+            "assetId": "SF-GENRE-xianxia-story.generate",
+            "property": "/systemPrompt",
+            "localeValueHashes": {
+              "zh-CN": "93ff81f71a5f26c1b187297702c307a219d1b94e434d7d6e92f7495cc110b175",
+              "en": "900442e368b252767ed82645be22b53de1690e824eb8d2c16bee60f669f3f981",
+              "fr": "c7c3b28f92d9c3fc51e2c6024520eabcb9a5be904a8256b4b638e2b055b8d008",
+              "de": "47b5cadcaec3b156bd054a2824b872e8c020dc90fc6cbc52cfeae912d4f86486",
+              "it": "cb93cfb7589fbc2b669a8040231c2e5b3d441b226072eef590cb9e76ed07c828",
+              "es": "0c7b305c307e0736dec1ee5b340821bcacb1f0b561cc1c5914ded6aa7e3b259c"
+            }
+          }
+        },
+        {
+          "start": 3952,
+          "end": 4067,
+          "textHash": "3e63e2b27e0af73f5909294b9c9797667689e97243b9700c5bbdb599de0fd62a",
+          "references": [
+            [
+              "prompts",
+              "/SF-GENRE-xianxia-story.generate"
+            ]
+          ],
+          "replacement": {
+            "assetId": "SF-GENRE-xianxia-story.generate",
+            "property": "/userPromptTemplate",
+            "localeValueHashes": {
+              "zh-CN": "cb922fa3aa8906de6c352f4aacb5c6d82dfa7e90bef0a1b6da54776fb0ee0cf7",
+              "en": "cfeef5acbfc6c35f276e80090386426a2a10fdb06c2b82dc918cb665a144102d",
+              "fr": "d2d86378980da982f77321372e0a2cc3115e19a50b3d39f501350ad40813a379",
+              "de": "21a40364e6b91a22b1679f61b87b8ff8653063b54442f32ee5c81c5acb12a136",
+              "it": "8f7a6a8e1c7b9d1dd24a1af9c5906f6ecf8e4a22f25847c379708121c62c6298",
+              "es": "99444e35c5b1700219b7ce6100633e367164b30c25d1902c517cc4fcac62a006"
+            }
+          }
+        },
+        {
+          "start": 8214,
+          "end": 8231,
+          "textHash": "fadbf4b38d9a14fd86254e52182d8b86a835ef880df1fec8ea6e20facb396178",
+          "references": [
+            [
+              "prompts",
+              "/SF-GENRE-yanqing-story.generate"
+            ]
+          ],
+          "replacement": {
+            "assetId": "SF-GENRE-yanqing-story.generate",
+            "property": "/description",
+            "localeValueHashes": {
+              "zh-CN": "4be4c939934110f795a523690f9945999972667f926d6fb88aa4846f068ea5a7",
+              "en": "f85dede87be9448901cfab9403d5856bcb3e51a6858d3aefdc251333ee800101",
+              "fr": "a546c82c0f994b0ee8b3e4c5ab55a030a71f556e020db01a5bb1a83160626b11",
+              "de": "a394e0fb85112855d294dfad99cb8ce16c3eaebd2482e55c1c5cb455548a8b0b",
+              "it": "f4dfc2b50af86cf3f8fe2a77c50c0141c11db81ef805822195a5e9d37296d4df",
+              "es": "b8ba3a455a26260635269247b307f449decb5d0e64155c2fa09194c170e473c3"
+            }
+          }
+        },
+        {
+          "start": 8276,
+          "end": 8484,
+          "textHash": "e6ff69080852d9b5a61c4b4b38e48eca627b94007c4e7c5e9a57501c979f9164",
+          "references": [
+            [
+              "prompts",
+              "/SF-GENRE-yanqing-story.generate"
+            ]
+          ],
+          "replacement": {
+            "assetId": "SF-GENRE-yanqing-story.generate",
+            "property": "/systemPrompt",
+            "localeValueHashes": {
+              "zh-CN": "93ff81f71a5f26c1b187297702c307a219d1b94e434d7d6e92f7495cc110b175",
+              "en": "900442e368b252767ed82645be22b53de1690e824eb8d2c16bee60f669f3f981",
+              "fr": "c7c3b28f92d9c3fc51e2c6024520eabcb9a5be904a8256b4b638e2b055b8d008",
+              "de": "47b5cadcaec3b156bd054a2824b872e8c020dc90fc6cbc52cfeae912d4f86486",
+              "it": "cb93cfb7589fbc2b669a8040231c2e5b3d441b226072eef590cb9e76ed07c828",
+              "es": "0c7b305c307e0736dec1ee5b340821bcacb1f0b561cc1c5914ded6aa7e3b259c"
+            }
+          }
+        },
+        {
+          "start": 8510,
+          "end": 8630,
+          "textHash": "1df699429120dddcd3bb7d329886d881e561760df31613be4a35e6f52e6e84cd",
+          "references": [
+            [
+              "prompts",
+              "/SF-GENRE-yanqing-story.generate"
+            ]
+          ],
+          "replacement": {
+            "assetId": "SF-GENRE-yanqing-story.generate",
+            "property": "/userPromptTemplate",
+            "localeValueHashes": {
+              "zh-CN": "cb922fa3aa8906de6c352f4aacb5c6d82dfa7e90bef0a1b6da54776fb0ee0cf7",
+              "en": "cfeef5acbfc6c35f276e80090386426a2a10fdb06c2b82dc918cb665a144102d",
+              "fr": "d2d86378980da982f77321372e0a2cc3115e19a50b3d39f501350ad40813a379",
+              "de": "21a40364e6b91a22b1679f61b87b8ff8653063b54442f32ee5c81c5acb12a136",
+              "it": "8f7a6a8e1c7b9d1dd24a1af9c5906f6ecf8e4a22f25847c379708121c62c6298",
+              "es": "99444e35c5b1700219b7ce6100633e367164b30c25d1902c517cc4fcac62a006"
+            }
+          }
+        },
+        {
+          "start": 12588,
+          "end": 12613,
+          "textHash": "244c763b507fdc6251b70944a99ecca7bade0937a0d080da7fd8b9b03fc6a8a8",
+          "references": [
+            [
+              "prompts",
+              "/SF-GENRE-realism-story.generate"
+            ]
+          ],
+          "replacement": {
+            "assetId": "SF-GENRE-realism-story.generate",
+            "property": "/description",
+            "localeValueHashes": {
+              "zh-CN": "4be4c939934110f795a523690f9945999972667f926d6fb88aa4846f068ea5a7",
+              "en": "f85dede87be9448901cfab9403d5856bcb3e51a6858d3aefdc251333ee800101",
+              "fr": "a546c82c0f994b0ee8b3e4c5ab55a030a71f556e020db01a5bb1a83160626b11",
+              "de": "a394e0fb85112855d294dfad99cb8ce16c3eaebd2482e55c1c5cb455548a8b0b",
+              "it": "f4dfc2b50af86cf3f8fe2a77c50c0141c11db81ef805822195a5e9d37296d4df",
+              "es": "b8ba3a455a26260635269247b307f449decb5d0e64155c2fa09194c170e473c3"
+            }
+          }
+        },
+        {
+          "start": 12658,
+          "end": 12855,
+          "textHash": "c1abe4da8b90d4f739b8c66e0e547348323526f68cf174fef28d4d4d31405c2d",
+          "references": [
+            [
+              "prompts",
+              "/SF-GENRE-realism-story.generate"
+            ]
+          ],
+          "replacement": {
+            "assetId": "SF-GENRE-realism-story.generate",
+            "property": "/systemPrompt",
+            "localeValueHashes": {
+              "zh-CN": "93ff81f71a5f26c1b187297702c307a219d1b94e434d7d6e92f7495cc110b175",
+              "en": "900442e368b252767ed82645be22b53de1690e824eb8d2c16bee60f669f3f981",
+              "fr": "c7c3b28f92d9c3fc51e2c6024520eabcb9a5be904a8256b4b638e2b055b8d008",
+              "de": "47b5cadcaec3b156bd054a2824b872e8c020dc90fc6cbc52cfeae912d4f86486",
+              "it": "cb93cfb7589fbc2b669a8040231c2e5b3d441b226072eef590cb9e76ed07c828",
+              "es": "0c7b305c307e0736dec1ee5b340821bcacb1f0b561cc1c5914ded6aa7e3b259c"
+            }
+          }
+        },
+        {
+          "start": 12881,
+          "end": 12995,
+          "textHash": "486b74a01e943ab9e49ec230ba7503355739e28dad7249954a32ca4e72f42ffb",
+          "references": [
+            [
+              "prompts",
+              "/SF-GENRE-realism-story.generate"
+            ]
+          ],
+          "replacement": {
+            "assetId": "SF-GENRE-realism-story.generate",
+            "property": "/userPromptTemplate",
+            "localeValueHashes": {
+              "zh-CN": "cb922fa3aa8906de6c352f4aacb5c6d82dfa7e90bef0a1b6da54776fb0ee0cf7",
+              "en": "cfeef5acbfc6c35f276e80090386426a2a10fdb06c2b82dc918cb665a144102d",
+              "fr": "d2d86378980da982f77321372e0a2cc3115e19a50b3d39f501350ad40813a379",
+              "de": "21a40364e6b91a22b1679f61b87b8ff8653063b54442f32ee5c81c5acb12a136",
+              "it": "8f7a6a8e1c7b9d1dd24a1af9c5906f6ecf8e4a22f25847c379708121c62c6298",
+              "es": "99444e35c5b1700219b7ce6100633e367164b30c25d1902c517cc4fcac62a006"
+            }
+          }
+        },
+        {
+          "start": 17016,
+          "end": 17035,
+          "textHash": "eff70cb142e3a561e789ace94ced4eac0212330f1f06c7721f84260e4e698dd6",
+          "references": [
+            [
+              "prompts",
+              "/SF-GENRE-suspense-story.generate"
+            ]
+          ],
+          "replacement": {
+            "assetId": "SF-GENRE-suspense-story.generate",
+            "property": "/description",
+            "localeValueHashes": {
+              "zh-CN": "4be4c939934110f795a523690f9945999972667f926d6fb88aa4846f068ea5a7",
+              "en": "f85dede87be9448901cfab9403d5856bcb3e51a6858d3aefdc251333ee800101",
+              "fr": "a546c82c0f994b0ee8b3e4c5ab55a030a71f556e020db01a5bb1a83160626b11",
+              "de": "a394e0fb85112855d294dfad99cb8ce16c3eaebd2482e55c1c5cb455548a8b0b",
+              "it": "f4dfc2b50af86cf3f8fe2a77c50c0141c11db81ef805822195a5e9d37296d4df",
+              "es": "b8ba3a455a26260635269247b307f449decb5d0e64155c2fa09194c170e473c3"
+            }
+          }
+        },
+        {
+          "start": 17081,
+          "end": 17286,
+          "textHash": "bec77f1876565fdfae0c1aa69ccef555d0112e13ad5ca151861b76cfc01751f8",
+          "references": [
+            [
+              "prompts",
+              "/SF-GENRE-suspense-story.generate"
+            ]
+          ],
+          "replacement": {
+            "assetId": "SF-GENRE-suspense-story.generate",
+            "property": "/systemPrompt",
+            "localeValueHashes": {
+              "zh-CN": "93ff81f71a5f26c1b187297702c307a219d1b94e434d7d6e92f7495cc110b175",
+              "en": "900442e368b252767ed82645be22b53de1690e824eb8d2c16bee60f669f3f981",
+              "fr": "c7c3b28f92d9c3fc51e2c6024520eabcb9a5be904a8256b4b638e2b055b8d008",
+              "de": "47b5cadcaec3b156bd054a2824b872e8c020dc90fc6cbc52cfeae912d4f86486",
+              "it": "cb93cfb7589fbc2b669a8040231c2e5b3d441b226072eef590cb9e76ed07c828",
+              "es": "0c7b305c307e0736dec1ee5b340821bcacb1f0b561cc1c5914ded6aa7e3b259c"
+            }
+          }
+        },
+        {
+          "start": 17312,
+          "end": 17426,
+          "textHash": "7355a03257c5031a6b455f8bfc02dd6f223cd91f5b9ec089bfb36067d1ab13ba",
+          "references": [
+            [
+              "prompts",
+              "/SF-GENRE-suspense-story.generate"
+            ]
+          ],
+          "replacement": {
+            "assetId": "SF-GENRE-suspense-story.generate",
+            "property": "/userPromptTemplate",
+            "localeValueHashes": {
+              "zh-CN": "cb922fa3aa8906de6c352f4aacb5c6d82dfa7e90bef0a1b6da54776fb0ee0cf7",
+              "en": "cfeef5acbfc6c35f276e80090386426a2a10fdb06c2b82dc918cb665a144102d",
+              "fr": "d2d86378980da982f77321372e0a2cc3115e19a50b3d39f501350ad40813a379",
+              "de": "21a40364e6b91a22b1679f61b87b8ff8653063b54442f32ee5c81c5acb12a136",
+              "it": "8f7a6a8e1c7b9d1dd24a1af9c5906f6ecf8e4a22f25847c379708121c62c6298",
+              "es": "99444e35c5b1700219b7ce6100633e367164b30c25d1902c517cc4fcac62a006"
+            }
+          }
+        },
+        {
+          "start": 22610,
+          "end": 22641,
+          "textHash": "6d5143bfbf6cbea80f90641ea09b8555cb617f88199846067de1251b9a80f306",
+          "references": [
+            [
+              "prompts",
+              "/SF-GENRE-lishi-story.generate"
+            ]
+          ],
+          "replacement": {
+            "assetId": "SF-GENRE-lishi-story.generate",
+            "property": "/description",
+            "localeValueHashes": {
+              "zh-CN": "4be4c939934110f795a523690f9945999972667f926d6fb88aa4846f068ea5a7",
+              "en": "f85dede87be9448901cfab9403d5856bcb3e51a6858d3aefdc251333ee800101",
+              "fr": "a546c82c0f994b0ee8b3e4c5ab55a030a71f556e020db01a5bb1a83160626b11",
+              "de": "a394e0fb85112855d294dfad99cb8ce16c3eaebd2482e55c1c5cb455548a8b0b",
+              "it": "f4dfc2b50af86cf3f8fe2a77c50c0141c11db81ef805822195a5e9d37296d4df",
+              "es": "b8ba3a455a26260635269247b307f449decb5d0e64155c2fa09194c170e473c3"
+            }
+          }
+        },
+        {
+          "start": 22684,
+          "end": 22913,
+          "textHash": "907b2d504a5182ec4e8d120227fa4032cc4a569231c42cb03498a8bbe3dada96",
+          "references": [
+            [
+              "prompts",
+              "/SF-GENRE-lishi-story.generate"
+            ]
+          ],
+          "replacement": {
+            "assetId": "SF-GENRE-lishi-story.generate",
+            "property": "/systemPrompt",
+            "localeValueHashes": {
+              "zh-CN": "93ff81f71a5f26c1b187297702c307a219d1b94e434d7d6e92f7495cc110b175",
+              "en": "900442e368b252767ed82645be22b53de1690e824eb8d2c16bee60f669f3f981",
+              "fr": "c7c3b28f92d9c3fc51e2c6024520eabcb9a5be904a8256b4b638e2b055b8d008",
+              "de": "47b5cadcaec3b156bd054a2824b872e8c020dc90fc6cbc52cfeae912d4f86486",
+              "it": "cb93cfb7589fbc2b669a8040231c2e5b3d441b226072eef590cb9e76ed07c828",
+              "es": "0c7b305c307e0736dec1ee5b340821bcacb1f0b561cc1c5914ded6aa7e3b259c"
+            }
+          }
+        },
+        {
+          "start": 22939,
+          "end": 23060,
+          "textHash": "448ac8eb343b82dba90441743de8b3ecf687dfd8be4b5da437fa6d56d43571bb",
+          "references": [
+            [
+              "prompts",
+              "/SF-GENRE-lishi-story.generate"
+            ]
+          ],
+          "replacement": {
+            "assetId": "SF-GENRE-lishi-story.generate",
+            "property": "/userPromptTemplate",
+            "localeValueHashes": {
+              "zh-CN": "cb922fa3aa8906de6c352f4aacb5c6d82dfa7e90bef0a1b6da54776fb0ee0cf7",
+              "en": "cfeef5acbfc6c35f276e80090386426a2a10fdb06c2b82dc918cb665a144102d",
+              "fr": "d2d86378980da982f77321372e0a2cc3115e19a50b3d39f501350ad40813a379",
+              "de": "21a40364e6b91a22b1679f61b87b8ff8653063b54442f32ee5c81c5acb12a136",
+              "it": "8f7a6a8e1c7b9d1dd24a1af9c5906f6ecf8e4a22f25847c379708121c62c6298",
+              "es": "99444e35c5b1700219b7ce6100633e367164b30c25d1902c517cc4fcac62a006"
+            }
+          }
+        }
+      ],
+      "captions": [
         {
           "start": 28571,
           "end": 28586,
-          "kind": "string"
+          "textHash": "02973841f300ef3ddd8a07d6bfe7b8b6f9df5409fa7eaea9d5a5bf27856ecd60",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genre_general"
+            ]
+          ],
+          "caption": {
+            "id": "general",
+            "catalog": "domain:prompt-library",
+            "key": "/genre_general",
+            "localeValueHashes": {
+              "zh-CN": "02973841f300ef3ddd8a07d6bfe7b8b6f9df5409fa7eaea9d5a5bf27856ecd60",
+              "en": "587952443dde3c4f84143d910fbe66f28a90d8f84de4bc0d627fbe96932cd71c",
+              "fr": "411f36860cc007c61f2b3a1107a6b607eb2a184a5cdfb7e21e729167d36aba04",
+              "de": "e21ebd880e1de7b12ae22618de6d13751c693ab267c27a0e20d91cfe0145e3a0",
+              "it": "49f61ddc2f189c8293c82a83dce6f4a7cd761ed9cec9675c64e57420c41af6f0",
+              "es": "7727f7d5cd9662d7d706cec13da1a6d7eb49db71bdf80e84bff37be101a38fc9"
+            }
+          }
         },
         {
           "start": 28618,
           "end": 28641,
-          "kind": "string"
+          "textHash": "cdff4dc2ec15e40dc804de531aa324b32215b8477dd8541022db40359a637442",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genreDescription_general"
+            ]
+          ],
+          "caption": {
+            "id": "general",
+            "catalog": "domain:prompt-library",
+            "key": "/genreDescription_general",
+            "localeValueHashes": {
+              "zh-CN": "cdff4dc2ec15e40dc804de531aa324b32215b8477dd8541022db40359a637442",
+              "en": "b07feb76b4cdf307be43898d1d134c4fd5ba0c717dbe6fe72224f8d1b26b5732",
+              "fr": "4612b167d24a06e42b57fbff23b04bee484daf7d2dba49d31b55b43608fd93a7",
+              "de": "ed11fff1e7a4cabfec3f0f8959215ddbcff14f295557b2a909a7c360ede1ae83",
+              "it": "e3a7a728ce59345d3bb1fc3fda85047e67544e38ea150c3db8965c403ebeca59",
+              "es": "b5dc076e7a0704f8eb37b5717ec4dab522536b96e683a542d7195603e641ecde"
+            }
+          }
         },
         {
           "start": 28674,
           "end": 28678,
-          "kind": "string"
+          "textHash": "b0385cfe4b424d835963f2ce8a27a7fec98018affaf7c44645933266b8869727",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genre_lishi"
+            ]
+          ],
+          "caption": {
+            "id": "lishi",
+            "catalog": "domain:prompt-library",
+            "key": "/genre_lishi",
+            "localeValueHashes": {
+              "zh-CN": "b0385cfe4b424d835963f2ce8a27a7fec98018affaf7c44645933266b8869727",
+              "en": "1bc6cb21844d825fbb1151df9616d3c4af8e3bba5cbcfa6ecedd3e296a358b31",
+              "fr": "dba4bcf8c0cf0a8d9a45c6969d292f88b0a2370b5839473211049a75f69faacb",
+              "de": "26f69d293b8ee2266e7bde1a01b0c1d36429450c69a24c0ee910a4bdaf1fcf49",
+              "it": "8a238018cf8fcac2df275865bec9e84c1414bdf3e0db7d64e5ac9d5679e31cf2",
+              "es": "5fecba7d8ccade235ed02e412380b4f8983e8b317cbc5ba4d1433d2700b9b80b"
+            }
+          }
         },
         {
           "start": 28727,
           "end": 28745,
-          "kind": "string"
+          "textHash": "9df57530856ec75af2e4dcefe7acd75110b4759a21914e79b739aeed849864cd",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genreDescription_lishi"
+            ]
+          ],
+          "caption": {
+            "id": "lishi",
+            "catalog": "domain:prompt-library",
+            "key": "/genreDescription_lishi",
+            "localeValueHashes": {
+              "zh-CN": "9df57530856ec75af2e4dcefe7acd75110b4759a21914e79b739aeed849864cd",
+              "en": "cc28257ef4e0b7ab69e582e1c6888aad35f04d18f7d7d3a25d2e54b3241bc4e0",
+              "fr": "5f7de5c157ccfd6350ddb5c3a2f080c5bd75efc4f82115d668f93f97622359a6",
+              "de": "e42ad12062a6bc89bbada5eb80badafa4ec5a5dc67996c476c45f6d02f6eec9e",
+              "it": "002c34abbf3a4e75fefe58058cb04d8486acd0949314af518df8f1e966caaba6",
+              "es": "3e7467780bded0ad49c0268d9aa2ded041aa3514ad99ef21c625824046d3c43e"
+            }
+          }
         },
         {
           "start": 28778,
           "end": 28784,
-          "kind": "string"
+          "textHash": "9bb30e07a306047db0fd33dd179307f8872d7a0f179d60c9179f9ca5834d9514",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genre_xianxia"
+            ]
+          ],
+          "caption": {
+            "id": "xianxia",
+            "catalog": "domain:prompt-library",
+            "key": "/genre_xianxia",
+            "localeValueHashes": {
+              "zh-CN": "9bb30e07a306047db0fd33dd179307f8872d7a0f179d60c9179f9ca5834d9514",
+              "en": "306ed35ea6fa3f7e44f3ecd373572cdfb9421b11499496facc0916b4446fb548",
+              "fr": "1372b03fe07c7245ea192ef095905f8eafcc35dcc566489c52301ffe5a7da37e",
+              "de": "e5e031f39ed671e3bfff9817b66ddd5e23f32ff40aef7c6d157b7c4f921bc918",
+              "it": "eeede7a4802001a1cb5f149f052f003e4e541f0598b35965b71b9621329f2528",
+              "es": "9a8bb1289e88422ffe00d454a709924d8259c2b1b6b9792dd17f1dd76cacdef6"
+            }
+          }
         },
         {
           "start": 28829,
           "end": 28851,
-          "kind": "string"
+          "textHash": "6ddf5effae3c0143e29c0604982171d35262dab3ed6ccf6c773c094640ad8bad",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genreDescription_xianxia"
+            ]
+          ],
+          "caption": {
+            "id": "xianxia",
+            "catalog": "domain:prompt-library",
+            "key": "/genreDescription_xianxia",
+            "localeValueHashes": {
+              "zh-CN": "6ddf5effae3c0143e29c0604982171d35262dab3ed6ccf6c773c094640ad8bad",
+              "en": "b53f8f1e52f0848127b6847d9ca7ae3f9f8932ddc554bb6a5044c767bb716038",
+              "fr": "600b2299e7a8905f6d27eb3535449527256addb6a947e45540b48d39ec022f8c",
+              "de": "13baf11d9ae305251a9c8e022ba5667abb22a74f36d636f70046c702cd470513",
+              "it": "c6f4c05ea121801217ea4dae2fbacb95559f0f39e35feaa01f9bd9cb695aff32",
+              "es": "cda2b443ba84a52606c4bedb5033e59e7bce9bf40730bb0db1dd2e3495b08cb3"
+            }
+          }
         },
         {
           "start": 28884,
           "end": 28888,
-          "kind": "string"
+          "textHash": "b8008043de8ba2130def17d0393772f7ce14b015f851df0346db6b1a4e9aab0e",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genre_yanqing"
+            ]
+          ],
+          "caption": {
+            "id": "yanqing",
+            "catalog": "domain:prompt-library",
+            "key": "/genre_yanqing",
+            "localeValueHashes": {
+              "zh-CN": "b8008043de8ba2130def17d0393772f7ce14b015f851df0346db6b1a4e9aab0e",
+              "en": "3bc3567a7fc6511a85072520dc1bdb95a732c4aee93a6533d53954f39124d7c9",
+              "fr": "3bc3567a7fc6511a85072520dc1bdb95a732c4aee93a6533d53954f39124d7c9",
+              "de": "aa5b3813cbe81ecd967530804ffaa397f0926b325e3ce015d7ad9840be9f6d40",
+              "it": "9608a30e8e9c9dea55ede22aa621de18e37b58ed600461207510b1760e476819",
+              "es": "3bc3567a7fc6511a85072520dc1bdb95a732c4aee93a6533d53954f39124d7c9"
+            }
+          }
         },
         {
           "start": 28937,
           "end": 28959,
-          "kind": "string"
+          "textHash": "a4e9c4cb5d5298a5ecb3ff0b43305f1bdeac1561ffc5a45d9785d7a51ae77824",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genreDescription_yanqing"
+            ]
+          ],
+          "caption": {
+            "id": "yanqing",
+            "catalog": "domain:prompt-library",
+            "key": "/genreDescription_yanqing",
+            "localeValueHashes": {
+              "zh-CN": "a4e9c4cb5d5298a5ecb3ff0b43305f1bdeac1561ffc5a45d9785d7a51ae77824",
+              "en": "d8e5e4d08cb2ba864ec288e20d979be3ec61abd831bf4b5c0a9cedef4860bc4d",
+              "fr": "3723cfc3169af9224a988be68241208cad06d64d273ff67743db3298019ea6e8",
+              "de": "796ee850528fd574655dd5882b24e9287108cb329cb894e3b7448f56192adbf2",
+              "it": "c887448dc59a058f2858192ea369a8b9941ca939bc39915ca33195cf96f1d6b8",
+              "es": "0f2822f00fa30035afed9a41832588b91c3c8872b57127849ea936814f3d8960"
+            }
+          }
         },
         {
           "start": 28992,
           "end": 28998,
-          "kind": "string"
+          "textHash": "3c65cfd166cd12026c7121363ae44406abfc6f85fca6eafd437828ddd875b2bc",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genre_realism"
+            ]
+          ],
+          "caption": {
+            "id": "realism",
+            "catalog": "domain:prompt-library",
+            "key": "/genre_realism",
+            "localeValueHashes": {
+              "zh-CN": "3c65cfd166cd12026c7121363ae44406abfc6f85fca6eafd437828ddd875b2bc",
+              "en": "0a1e901b880f410691cb05ff2b0ffdded0fe32f29236d9334514bb52224240b7",
+              "fr": "7b5e035524e6170963ea7be89f4ca94a0d5edd3be2638d5f8888faae6956c5ce",
+              "de": "7b92e5baa3c59bce34d576b6b707fffaaf3d4a8a97237d987d3542c2b3e9fa8e",
+              "it": "13269c0f3a216d5de1a5e80a401d65a6358631b259523842c7119a61fa9b40f4",
+              "es": "13269c0f3a216d5de1a5e80a401d65a6358631b259523842c7119a61fa9b40f4"
+            }
+          }
         },
         {
           "start": 29043,
           "end": 29064,
-          "kind": "string"
+          "textHash": "03d4adc7f68282e4e4fb27784629f04bd0d15a5c525993ec974959f37d0d8934",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genreDescription_realism"
+            ]
+          ],
+          "caption": {
+            "id": "realism",
+            "catalog": "domain:prompt-library",
+            "key": "/genreDescription_realism",
+            "localeValueHashes": {
+              "zh-CN": "03d4adc7f68282e4e4fb27784629f04bd0d15a5c525993ec974959f37d0d8934",
+              "en": "edcbdeb2dd5a6dd0f8cbab0e997cdf8efef096d2b23d9d6945b7b617b31595d3",
+              "fr": "a7927e2743ad56ef4de52b7f9563d93c3b508c2aa52b3df434c2f3b1d4087182",
+              "de": "d41312ccd559bd38056747628e4e4d719ae84da3bcecbef75c219cf885dfdb83",
+              "it": "5d2360d4c958e8b286c979d9c86c1cc84441ab91fad01134759ada3e35756e4d",
+              "es": "2e310c0c634b647eb23ecafcd417386d99012310fa6fcbb7ff615439484bec33"
+            }
+          }
         },
         {
           "start": 29097,
           "end": 29103,
-          "kind": "string"
+          "textHash": "5d4218bfce7f3fe40c3978a8ca0128daacda962078f39a0e8df27abc916f695d",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genre_suspense"
+            ]
+          ],
+          "caption": {
+            "id": "suspense",
+            "catalog": "domain:prompt-library",
+            "key": "/genre_suspense",
+            "localeValueHashes": {
+              "zh-CN": "5d4218bfce7f3fe40c3978a8ca0128daacda962078f39a0e8df27abc916f695d",
+              "en": "9f3f34f394c8ef33ffe2641be4f8f8303482a96b129a422bf5b60405346b614e",
+              "fr": "aeb16b366c650273e109db4c28e9b2ac02713d85438ccc7b9c4f22bee6103e00",
+              "de": "ff38337c6c3208f010390c3094dc9bd47d686931c64cee10568a01dcb7682342",
+              "it": "0668a596338dd72245402885bae935e75255b0645001dbda352bb0183eba528b",
+              "es": "b9fd2b1eb97ee9358f2241d5d1e9f62f126e3f43ea37c4f00691bc7a2facc05c"
+            }
+          }
         },
         {
           "start": 29148,
           "end": 29167,
-          "kind": "string"
+          "textHash": "9b1e1428c7821f7646b4e29c74dd296147f9ca1f285b6f37760a6f8e965290fa",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genreDescription_suspense"
+            ]
+          ],
+          "caption": {
+            "id": "suspense",
+            "catalog": "domain:prompt-library",
+            "key": "/genreDescription_suspense",
+            "localeValueHashes": {
+              "zh-CN": "9b1e1428c7821f7646b4e29c74dd296147f9ca1f285b6f37760a6f8e965290fa",
+              "en": "1333c361d891a9e5cb1537d79394c37e6b53e911f63ff352a30dd8771d90cdf9",
+              "fr": "339922214c9b3e502dd23c53fed077b9d209dd2574a9ccb0b5e5d215972d916b",
+              "de": "48d4f970e2e0afea5ab45fbe2e16c7c6625aeb7ee3f508648b5b51ed8470cbf1",
+              "it": "e645e5a76bc68fd02630123d464f7371bc397172923d6ecbaeccf70e0bcd0289",
+              "es": "c7e20604f5427c76f47455eae8f0ee8be67de5ca8c99c0ef09e6f7b19788191a"
+            }
+          }
         },
         {
           "start": 29220,
           "end": 29224,
-          "kind": "string"
+          "textHash": "37187930736daea8e12ace127b5cf24a21e2e565dd2805242ef5b3f6b23d07c8",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genre_xuanhuan"
+            ]
+          ],
+          "caption": {
+            "id": "xuanhuan",
+            "catalog": "domain:prompt-library",
+            "key": "/genre_xuanhuan",
+            "localeValueHashes": {
+              "zh-CN": "37187930736daea8e12ace127b5cf24a21e2e565dd2805242ef5b3f6b23d07c8",
+              "en": "df0918ff22863d2ac5d2921a614cd2d3c219879a3bd7254903a44db064b98c50",
+              "fr": "d37430b77bcfd3c0f0cf8258508c76f7e69adb379fc1d91778d885e38f738e22",
+              "de": "ae7bc24f31df5693c88545e0547b27d5e54143d42c41e45b80b2aaf95743eccc",
+              "it": "283ca89b7cada39aea25a46f18984673e4729f7518d37eec38ec45c57e301bb9",
+              "es": "a3d18e6f633cf6134041ff144def0c511c7a58e0b11024da726fb17523321f56"
+            }
+          }
         },
         {
           "start": 29273,
           "end": 29291,
-          "kind": "string"
+          "textHash": "66bfbc1a1c270b4e8e26e6d3ab3e8d9e6dd5e5a0ce8723149fdfbe3b31467df0",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genreDescription_xuanhuan"
+            ]
+          ],
+          "caption": {
+            "id": "xuanhuan",
+            "catalog": "domain:prompt-library",
+            "key": "/genreDescription_xuanhuan",
+            "localeValueHashes": {
+              "zh-CN": "66bfbc1a1c270b4e8e26e6d3ab3e8d9e6dd5e5a0ce8723149fdfbe3b31467df0",
+              "en": "ca52d60e4916fa6139222d2be5cdbca337e13afbd1e2137f44978f97b3d8d1d5",
+              "fr": "6cf44bf88f9a3cc2d2f3faf8e681860139c8918a6902d7646effd80aecab4006",
+              "de": "fe49e213e9779a711a7278ddb82d9a09e2bd4307ce5001cad951a19ecab8eef4",
+              "it": "9457fd00b524b9170f313120f775316d2423f665119c96620ab02043818fb24d",
+              "es": "99133743aa92bdb4aafecb1ceb5d10f5d57c2d8d10cbc921c31d021bcef4d2c4"
+            }
+          }
         },
         {
           "start": 29324,
           "end": 29328,
-          "kind": "string"
+          "textHash": "3e8553f05d09a76495f1f2bc8a937e9859cf29d68dc2f81a94992732b43bc710",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genre_wuxia"
+            ]
+          ],
+          "caption": {
+            "id": "wuxia",
+            "catalog": "domain:prompt-library",
+            "key": "/genre_wuxia",
+            "localeValueHashes": {
+              "zh-CN": "3e8553f05d09a76495f1f2bc8a937e9859cf29d68dc2f81a94992732b43bc710",
+              "en": "d558c1c53f2221eb50d3805a5f95e1f166f4de3fba9b26d9beb6784aa9782472",
+              "fr": "dab3929a073f711cef349c5e4f452622dd01ad347bb18fe45d33755238e1677e",
+              "de": "a38bf01e48503725f4dd6e51ae4a3657b0bb5c5f620f4cd0b329b19adbd9a997",
+              "it": "4c90de4eae05e61ee7bcfd384d04352095e85a5fec55dc687e7202de1c579884",
+              "es": "c2a4b144a77a2deaf03553789e96262a06f31758a9b2252594a8e032f0019127"
+            }
+          }
         },
         {
           "start": 29377,
           "end": 29394,
-          "kind": "string"
+          "textHash": "1fc3005e25761f9456b1575ac98050555433615aa74aea51cc21ed059d4c5bdc",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genreDescription_wuxia"
+            ]
+          ],
+          "caption": {
+            "id": "wuxia",
+            "catalog": "domain:prompt-library",
+            "key": "/genreDescription_wuxia",
+            "localeValueHashes": {
+              "zh-CN": "1fc3005e25761f9456b1575ac98050555433615aa74aea51cc21ed059d4c5bdc",
+              "en": "1748c6988861d1ad8a462574abe1bb89fcf8104b76c9a832ef4ada1eba69a374",
+              "fr": "e70f0166e1c7351696e9b64633ed172439550f7e4239d941d7bd84928e5cca7e",
+              "de": "6edb528c1a9ce484ad0b43c607b0ee2b7e396f70dabaa59ef924d49f7389a352",
+              "it": "d6ee0aa79818984a8914bc9647e38648474847e0a018bb401935af6263df5aa8",
+              "es": "22efa7608f73d5bb3e41a48a81da6bf5598f3dfc313b38f5eeedfed03d48f603"
+            }
+          }
         },
         {
           "start": 29427,
           "end": 29431,
-          "kind": "string"
+          "textHash": "d7eef7209e798c5878be3dd34695368fe31f9cc0f644ad9bda4525150a0a449c",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genre_dushi"
+            ]
+          ],
+          "caption": {
+            "id": "dushi",
+            "catalog": "domain:prompt-library",
+            "key": "/genre_dushi",
+            "localeValueHashes": {
+              "zh-CN": "d7eef7209e798c5878be3dd34695368fe31f9cc0f644ad9bda4525150a0a449c",
+              "en": "b43c421fbdf5775bbb698bdd61b08466992b7d41487f69b20031c721dd7fbb43",
+              "fr": "f21029caa81b88565beb943b4455cabc35f3fefc2d5b99d413f007a1674900a9",
+              "de": "9662b830207ef3cdac8eacc3991126ec6ad377d5d08a83f7807229c533bdeb66",
+              "it": "5737f968d4e810c8bf633435ff7884d964568d258a78229e481f68c9a00c826f",
+              "es": "95e4af274519a3d9138e69d88db43545c68bddf4d4aa6854403e4e1f1bc97b62"
+            }
+          }
         },
         {
           "start": 29481,
           "end": 29499,
-          "kind": "string"
+          "textHash": "5631f1569ef828228fa6184ee4478b77b2bb5e26070be602812ab0ced665b925",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genreDescription_dushi"
+            ]
+          ],
+          "caption": {
+            "id": "dushi",
+            "catalog": "domain:prompt-library",
+            "key": "/genreDescription_dushi",
+            "localeValueHashes": {
+              "zh-CN": "5631f1569ef828228fa6184ee4478b77b2bb5e26070be602812ab0ced665b925",
+              "en": "e722aa938436e74a99c53f055f1f43ba1f72bfb1114f69f21ac1b49ce49e06ab",
+              "fr": "17d8352b9f81913be4acb6f8b682be21adcaea7180439a291ca8be9d378982f7",
+              "de": "929dfe9b57672e6d223b000e5e850ae6f098fff1741bc841d329da00948685c7",
+              "it": "3d8e51f822627ee9d47ce78ceed24606f0e7874ccae6c4f957423622a5a51a2d",
+              "es": "e99ff28b0fef726936bf770a73a56c66c6aa5e3ff0238dbaeaddb5ce4ef1e2d1"
+            }
+          }
         },
         {
           "start": 29532,
           "end": 29536,
-          "kind": "string"
+          "textHash": "c1613bc333ed5654b1e19b16fa65cee7f2bfad1cfb7c3bbafb99b5f10c2cb6a4",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genre_scifi"
+            ]
+          ],
+          "caption": {
+            "id": "scifi",
+            "catalog": "domain:prompt-library",
+            "key": "/genre_scifi",
+            "localeValueHashes": {
+              "zh-CN": "c1613bc333ed5654b1e19b16fa65cee7f2bfad1cfb7c3bbafb99b5f10c2cb6a4",
+              "en": "d8e023f42eabf49a1fbe29af30aadd8fdf06b2ea5db89b5f25355dc55f09bf7e",
+              "fr": "f582c967b32dc65646db699b7fdb8ad3a6a137ae2517bbcd150c61eaf56e0506",
+              "de": "ef5e44f6cbef62268f53689c76ae865c838d976b97f96079424b372c3e3413fa",
+              "it": "b8dc39d9e1cd9a88851058aa1adcf504697daeb2fc18467bb0eff96e95825a24",
+              "es": "d9b29cd9d003b20f0eb3c9dba437fe34443e7d48083e426266b5f843d657cbf1"
+            }
+          }
         },
         {
           "start": 29585,
           "end": 29602,
-          "kind": "string"
+          "textHash": "ee43567e8fb0d3c7686e6a8b0b96ee85aced07017f243cf9c03bd19b39b08d31",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genreDescription_scifi"
+            ]
+          ],
+          "caption": {
+            "id": "scifi",
+            "catalog": "domain:prompt-library",
+            "key": "/genreDescription_scifi",
+            "localeValueHashes": {
+              "zh-CN": "ee43567e8fb0d3c7686e6a8b0b96ee85aced07017f243cf9c03bd19b39b08d31",
+              "en": "059d43f7d102cd1c50ba5b5fe98a9e53c0a8a826aa4e18adcc47735ca6d199b7",
+              "fr": "3a58b3110ef4195ac27d0c27c5018b7083498731de235f1a53d40fb1e2e6a95b",
+              "de": "55c5ad7f09d6f0ac4569184e7cf072631bf91b3ae232e2cffd27fc7bd2609f04",
+              "it": "effa1844797c4e024f669b0bc8880634322568cf763390be2c873a69341eae5e",
+              "es": "3c776b6c1303fb5e0ce7f06aab01984577636ed929c91389bbdca2f45f1f187c"
+            }
+          }
         },
         {
           "start": 29635,
           "end": 29639,
-          "kind": "string"
+          "textHash": "e57d0aa3a5154ef7fb594b7eb6c8591617b77bd493511d6660c4a0a467d81d25",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genre_moshi"
+            ]
+          ],
+          "caption": {
+            "id": "moshi",
+            "catalog": "domain:prompt-library",
+            "key": "/genre_moshi",
+            "localeValueHashes": {
+              "zh-CN": "e57d0aa3a5154ef7fb594b7eb6c8591617b77bd493511d6660c4a0a467d81d25",
+              "en": "ce7a7733c46e88dc0089b9e0973738fa03af1dc3211cbc40de09ba6564ef17a2",
+              "fr": "4a948b17f0209fa901969888bc8ab3d8528971df807fa538dc64ba0fc6efadd4",
+              "de": "b931f289699fc1adcac5e525bcbbd1d2257fa98054493c71f3d1329bbef72997",
+              "it": "c8887bcd03a10fb77ee54958f9d0dbf18e46c116d4c96f8325216d4fd8377378",
+              "es": "afde7037e055cb1623539312a3add65bdda8bd7712c7d3f266718bcf8e19931c"
+            }
+          }
         },
         {
           "start": 29688,
           "end": 29705,
-          "kind": "string"
+          "textHash": "885eb2ecd20c451d8950b4ea80abbc45951c3c326974458b03615d2b4739bf1c",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genreDescription_moshi"
+            ]
+          ],
+          "caption": {
+            "id": "moshi",
+            "catalog": "domain:prompt-library",
+            "key": "/genreDescription_moshi",
+            "localeValueHashes": {
+              "zh-CN": "885eb2ecd20c451d8950b4ea80abbc45951c3c326974458b03615d2b4739bf1c",
+              "en": "e05c06bb748306724ee08d877c49cca40504408b320843c630a7655ed7fd833c",
+              "fr": "7bfe80f5915d2d6efa69b881aa3baaca97d04f11644efdcfc7b284bc12670752",
+              "de": "985d9a545f7346f70d7f0c2af61dbbd75c421e8cf897b19ac9630f65ca130192",
+              "it": "13b63fb1346ee4393e0855b378f9bf17a51908368ae4899e5ae8cfd2bb21fe1e",
+              "es": "f00f820217973933c893024e57e52f1d899afa097be625cd724f233d7d6866ba"
+            }
+          }
         },
         {
           "start": 29738,
           "end": 29742,
-          "kind": "string"
+          "textHash": "ee8cbc37ce684ca6607efda78f9a0af061b3e3355ea98e643e840149121cb3e5",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genre_chuanyue"
+            ]
+          ],
+          "caption": {
+            "id": "chuanyue",
+            "catalog": "domain:prompt-library",
+            "key": "/genre_chuanyue",
+            "localeValueHashes": {
+              "zh-CN": "ee8cbc37ce684ca6607efda78f9a0af061b3e3355ea98e643e840149121cb3e5",
+              "en": "1dd04482c8ec6a8d125b3346340ef6e5dd7ad603d6b15eb90838265743779979",
+              "fr": "df6bf8d912b90fbc711262c72c8b4f1daa01d9c80967fc79ed59ddefb9742f92",
+              "de": "3f8fd488d19f6480689d8752ff467eada1c56dce8a8c692a179bad8c911bbd52",
+              "it": "120428ba663379e9e480a952c70904253d660be889508af3b133a57bbc8e9045",
+              "es": "dcdbfecb013dcb846e604b9f727917cc2d37f12be3e525e4de760ac358b2898a"
+            }
+          }
         },
         {
           "start": 29791,
           "end": 29810,
-          "kind": "string"
+          "textHash": "6153fe404ab39f62826af5d048476661cde46dc9764c19166e3fb73dae737651",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genreDescription_chuanyue"
+            ]
+          ],
+          "caption": {
+            "id": "chuanyue",
+            "catalog": "domain:prompt-library",
+            "key": "/genreDescription_chuanyue",
+            "localeValueHashes": {
+              "zh-CN": "6153fe404ab39f62826af5d048476661cde46dc9764c19166e3fb73dae737651",
+              "en": "cf83a3e717284c723d08b27176cb66a10459e21d94b7bf095c5ef08262e96df9",
+              "fr": "8daa5c7cba1f17a466c9ee45ed8062a281ca513c3f2c920a7080a27e7a8a824f",
+              "de": "6c9ea82a5d970e8bdf444bec72ba49f2d70f1e015ea4ce501cef767cbf8c6a94",
+              "it": "780d2577655ae974aaca5882a7cca90556c0fa7e9cad8b2c9518b7b6cfd0ba74",
+              "es": "158e65302af1e3720515a58fc3e9d4a324f306fd1b07a3fa48e69779b058851e"
+            }
+          }
         },
         {
           "start": 29843,
           "end": 29847,
-          "kind": "string"
+          "textHash": "ee9aea91ef0f1073cf7376799e6177780f57c918c374a87ef38fc063f5073743",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genre_chongsheng"
+            ]
+          ],
+          "caption": {
+            "id": "chongsheng",
+            "catalog": "domain:prompt-library",
+            "key": "/genre_chongsheng",
+            "localeValueHashes": {
+              "zh-CN": "ee9aea91ef0f1073cf7376799e6177780f57c918c374a87ef38fc063f5073743",
+              "en": "e8cbd6541e2dd9829ed545c73e276679acc379123cf6e3423edf8fe83654970a",
+              "fr": "9d78432145e21d8401fd3581761caa1c0e9d13ee663a7cefff8bb03da87c0423",
+              "de": "0d4eb8105114ad0a06489e21c4aafae97a8a2839b3c03295ed264fd04fabd131",
+              "it": "7d6f6553791009bee24b9029deeee0bce6acdfe0f8c0b88c2e925128efead4c0",
+              "es": "0f696b86bc2dfd9deeccf8c5ebad2d2285e5e6e189e4ac7a99831ae1625fa78d"
+            }
+          }
         },
         {
           "start": 29896,
           "end": 29913,
-          "kind": "string"
+          "textHash": "51c21904d4a1e68e1f5d9acae4a77dffbbe38b950956794f1dc9dc578648a36c",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genreDescription_chongsheng"
+            ]
+          ],
+          "caption": {
+            "id": "chongsheng",
+            "catalog": "domain:prompt-library",
+            "key": "/genreDescription_chongsheng",
+            "localeValueHashes": {
+              "zh-CN": "51c21904d4a1e68e1f5d9acae4a77dffbbe38b950956794f1dc9dc578648a36c",
+              "en": "c1398fff97f126186ece5e658f85387d2ebd2c25807bb5a1ebdface9fc24c37d",
+              "fr": "fc40c9c5ec5cf4edc50b92753d2b27e0f33d78108eb832d9442601e7eb283918",
+              "de": "0f3df818c2e546a5a298b1da7c0f51278cc91368cf45ab9439c7a818729cb2be",
+              "it": "a7897b581930842a1549ede4925f31ca702e2fbc36cb12922605cb1d95593d26",
+              "es": "8188c3fffbde2f9be6188d755ad7430f91f8e4d2114169f8e40a6782fbbeaff1"
+            }
+          }
         },
         {
           "start": 29946,
           "end": 29951,
-          "kind": "string"
+          "textHash": "65b9b0f06e05ad1f7996a4cbcaa870c758670907294958e9dbaa87ea29b6d396",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genre_xitong"
+            ]
+          ],
+          "caption": {
+            "id": "xitong",
+            "catalog": "domain:prompt-library",
+            "key": "/genre_xitong",
+            "localeValueHashes": {
+              "zh-CN": "65b9b0f06e05ad1f7996a4cbcaa870c758670907294958e9dbaa87ea29b6d396",
+              "en": "b9242763b68ba170b3e999a1689e4e9e654d3627288abf68977a33cba17bc726",
+              "fr": "be9c786dbf79ada60229db5ccc3c5a8d33f98c714f329c708f7ba49cae4d4b7c",
+              "de": "eba0341d95ad2aef3fb76687ff390303f3a9f775d0cb853d5d6d0bbb991bddae",
+              "it": "211f1207a3b9798d62be8f61b2c9070895e4daf84ac530235e2ee9d697156b6d",
+              "es": "770e9c68b6bd114f49f56e24c0ee5df5f7a078f3894226a4d1588526333675e0"
+            }
+          }
         },
         {
           "start": 29998,
           "end": 30017,
-          "kind": "string"
+          "textHash": "d9543a2018b2f0eaa41bc875b5d7a61cc8997ba79b1ae0ee572db4cc1d513515",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genreDescription_xitong"
+            ]
+          ],
+          "caption": {
+            "id": "xitong",
+            "catalog": "domain:prompt-library",
+            "key": "/genreDescription_xitong",
+            "localeValueHashes": {
+              "zh-CN": "d9543a2018b2f0eaa41bc875b5d7a61cc8997ba79b1ae0ee572db4cc1d513515",
+              "en": "82c4f53ae70013a988c6ff9fef74c0a699679239f972d32c7e4a0605642573d0",
+              "fr": "dbc6f4177ff9df0e261e1421af505ef9a9bb60ca4e03097c313f84da72e287ff",
+              "de": "387c6d3fb369fab5fd41df891938588a53a25cb74ddbaaf87f29aa5c1c9f54ef",
+              "it": "61cce74b1f71a3eb87a772de6d1971bb88f511096699a9e9c825d4c6e2d11297",
+              "es": "b6a3859df5557195697e3f759ab097516104683e484cdd57e1f78cf3b125de32"
+            }
+          }
         },
         {
           "start": 30050,
           "end": 30055,
-          "kind": "string"
+          "textHash": "d91195ae0dcf2b2f3c0022a8920e4cfd01d9ce30d3e9780b3971bcc8fe3c0ded",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genre_wuxian"
+            ]
+          ],
+          "caption": {
+            "id": "wuxian",
+            "catalog": "domain:prompt-library",
+            "key": "/genre_wuxian",
+            "localeValueHashes": {
+              "zh-CN": "d91195ae0dcf2b2f3c0022a8920e4cfd01d9ce30d3e9780b3971bcc8fe3c0ded",
+              "en": "20b09efe822a7576aa0678b495ea732df6c389306ac16267dc352c961f70dbf7",
+              "fr": "7829cd9a0f921e2fd482f7d8bd31192b4cf70152d63d341c6ca39a233eca773a",
+              "de": "5c48e4916aaee471447e553bf8572ead0309f16b11351b58a1324205dcac6e61",
+              "it": "41dc776ed8722226f3d7d065b4e84759da494b2a2c319b130ca91cf2e347f083",
+              "es": "ca579a5f56d572d32b560b3e81ea08cad063de329b9dd36f942c020d1772786c"
+            }
+          }
         },
         {
           "start": 30102,
           "end": 30124,
-          "kind": "string"
+          "textHash": "a08285a4f0ef4f7aead49edd97b4ad4576616008846990f49cf99843574e6d28",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genreDescription_wuxian"
+            ]
+          ],
+          "caption": {
+            "id": "wuxian",
+            "catalog": "domain:prompt-library",
+            "key": "/genreDescription_wuxian",
+            "localeValueHashes": {
+              "zh-CN": "a08285a4f0ef4f7aead49edd97b4ad4576616008846990f49cf99843574e6d28",
+              "en": "b99f061622768616ed47cc193dfe1f6e2e3683096af46fa8130af37c6ab74eac",
+              "fr": "340547fed1f0056d3db8ad6732cd16aeb6282b1b7ba5773cbc7d2268389ac91a",
+              "de": "3c03356b5ff7a24d705df2ea85247379c3c2d64fa9cea4f32461d7b81b51c65c",
+              "it": "b85ba631ffd9ee455422074c391306135e603263057fa10464bcb6f1d245d82f",
+              "es": "544277ff871584c71f02b2524c7cd7275589f96a413304418aad6a01856cd68d"
+            }
+          }
         },
         {
           "start": 30157,
           "end": 30163,
-          "kind": "string"
+          "textHash": "afe976d0b52a6c581cd81b2a6d6b2f3e2195a36929188fedf08fba032fd7ea88",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genre_cyberpunk"
+            ]
+          ],
+          "caption": {
+            "id": "cyberpunk",
+            "catalog": "domain:prompt-library",
+            "key": "/genre_cyberpunk",
+            "localeValueHashes": {
+              "zh-CN": "afe976d0b52a6c581cd81b2a6d6b2f3e2195a36929188fedf08fba032fd7ea88",
+              "en": "84ad688ed1e899bba19488e1a5dd87a45fdab57568d50ffe1cd21ad14b02f85f",
+              "fr": "84ad688ed1e899bba19488e1a5dd87a45fdab57568d50ffe1cd21ad14b02f85f",
+              "de": "84ad688ed1e899bba19488e1a5dd87a45fdab57568d50ffe1cd21ad14b02f85f",
+              "it": "84ad688ed1e899bba19488e1a5dd87a45fdab57568d50ffe1cd21ad14b02f85f",
+              "es": "c531c8a6aac96ba0c8634329af92e09ba5e5861d0917e6d7f4d3b965ec5416b8"
+            }
+          }
         },
         {
           "start": 30208,
           "end": 30227,
-          "kind": "string"
+          "textHash": "408f6dcbdfb03b718b5ecef053e5ad188864ede3ef891c2a80362780dc3cc79b",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genreDescription_cyberpunk"
+            ]
+          ],
+          "caption": {
+            "id": "cyberpunk",
+            "catalog": "domain:prompt-library",
+            "key": "/genreDescription_cyberpunk",
+            "localeValueHashes": {
+              "zh-CN": "408f6dcbdfb03b718b5ecef053e5ad188864ede3ef891c2a80362780dc3cc79b",
+              "en": "03f5690ba64222b8376507b2657ca5b69dec9d2f490789b1422cf77a898ce239",
+              "fr": "eb9a369c908c1797cf9d6b8d5d942ad4dfdb6c43d8448853764ebf953a298191",
+              "de": "6ce8885b49e318c2a198de7605a1bec9c3474b9eb7b09748dbbff0a547abffbc",
+              "it": "7b6a703cee7f5694950936bc1fbf4ffdf76e29a16fc3ddaae941f0611542186e",
+              "es": "c734b1ea48c2627006f8b55d85ffa3ceee81150889fa538156f5fe8d7770394f"
+            }
+          }
         },
         {
           "start": 30260,
           "end": 30265,
-          "kind": "string"
+          "textHash": "ed558678178e11fb78e66acea02f7a77452a5ffe5a09608e8751818c3ada4fef",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genre_cthulhu"
+            ]
+          ],
+          "caption": {
+            "id": "cthulhu",
+            "catalog": "domain:prompt-library",
+            "key": "/genre_cthulhu",
+            "localeValueHashes": {
+              "zh-CN": "ed558678178e11fb78e66acea02f7a77452a5ffe5a09608e8751818c3ada4fef",
+              "en": "70930441475889ee181e9a2b49ca9338d07924d0f42c1b72ac76aadb99c9122b",
+              "fr": "99bf391b74ffa13a7a9169611c77b3dac181d84a48c26c35be56e8b50a96a15e",
+              "de": "7295cffe031e5e25f2b885b4877122fe28f54b4667d05fd479d48d01dbc9b54b",
+              "it": "644f80a2a1a96d84724709e82a4c6865b666af05b964f9c632f68627636b7e61",
+              "es": "d7fc5dc5917c6bbdeb11763c6e85f4a740fd88948d07444af716df1bf1e3de4f"
+            }
+          }
         },
         {
           "start": 30312,
           "end": 30331,
-          "kind": "string"
+          "textHash": "56b71c5cbb732a889d06942d8c1fe9a26c5c164f1560dbba0eddc0348236663e",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genreDescription_cthulhu"
+            ]
+          ],
+          "caption": {
+            "id": "cthulhu",
+            "catalog": "domain:prompt-library",
+            "key": "/genreDescription_cthulhu",
+            "localeValueHashes": {
+              "zh-CN": "56b71c5cbb732a889d06942d8c1fe9a26c5c164f1560dbba0eddc0348236663e",
+              "en": "3678e8296a14fe1d29c5c355072d7d8dc3c345ad2febb0a296186004060386b3",
+              "fr": "4a0934f0712f916c2fa2f02ce212284ca112f620050e2009805733fc43ae2255",
+              "de": "3dc8abfcac969c262fa28fade6cefb2bea21baec423fefc5ad237620c23dc2cc",
+              "it": "b44af25c75e1dcf16bb8484a9e4e12584ffbec9c32d772dae979538e0a7a54f0",
+              "es": "c540181dfe7728c1ce0cf3bae99299d0001a088b0964ae4810ad73eddd2ea96a"
+            }
+          }
         },
         {
           "start": 30364,
           "end": 30368,
-          "kind": "string"
+          "textHash": "326655bcd8b86aeca34144b36a840b24416d47c808349e557e8c16759c11195b",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genre_zhongtian"
+            ]
+          ],
+          "caption": {
+            "id": "zhongtian",
+            "catalog": "domain:prompt-library",
+            "key": "/genre_zhongtian",
+            "localeValueHashes": {
+              "zh-CN": "326655bcd8b86aeca34144b36a840b24416d47c808349e557e8c16759c11195b",
+              "en": "16f5fb917a38de70d0405e5aa6b4fd5f081246c2a5d3d497627ccf277d98af4f",
+              "fr": "8a870e2634df5705749396271038b450fb8bf6154b22506c186ed898f5a2854d",
+              "de": "c1614cb7f23d14c596bb70f6a7403667121e0d81b61c699e5d3c2b402bcfd0d0",
+              "it": "982f3d6f2f40aaeb1d0089e766edf808f26fd274e919d3176991b59c17144890",
+              "es": "e1ab498c297e53c792144d9af54d88c747ca026896fd56a86eb869426e675ee3"
+            }
+          }
         },
         {
           "start": 30417,
           "end": 30435,
-          "kind": "string"
+          "textHash": "839624f7aa6a5e377a85028641434a8678d441a3f17aecce3e5ac8770a795d3f",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genreDescription_zhongtian"
+            ]
+          ],
+          "caption": {
+            "id": "zhongtian",
+            "catalog": "domain:prompt-library",
+            "key": "/genreDescription_zhongtian",
+            "localeValueHashes": {
+              "zh-CN": "839624f7aa6a5e377a85028641434a8678d441a3f17aecce3e5ac8770a795d3f",
+              "en": "84aae47144d4539f63136a145136f2654d515e5397f303746c3c53517a7b6f78",
+              "fr": "622b0be70fd9d9fc5192cc04476a7fa71844ca7837557ac653775679038925c4",
+              "de": "36cf514f245b2938873250ecf307da2033b5e368d8d3a9ded4690cb55672c41f",
+              "it": "bff32a76d8d6a958b08bf92dd09c2557d225cb238e987871faf166cbd4cc5288",
+              "es": "9b6ab3708b5867d6cfd32da8458e5e9bb416620044cf763b0cd84c0c0917c4fb"
+            }
+          }
         },
         {
           "start": 30468,
           "end": 30472,
-          "kind": "string"
+          "textHash": "497776fe04bd102015ba7cd678434c1fba31e3c51e59df47e26c922df39d9d6d",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genre_zhengba"
+            ]
+          ],
+          "caption": {
+            "id": "zhengba",
+            "catalog": "domain:prompt-library",
+            "key": "/genre_zhengba",
+            "localeValueHashes": {
+              "zh-CN": "497776fe04bd102015ba7cd678434c1fba31e3c51e59df47e26c922df39d9d6d",
+              "en": "65319f72951d1e51ee9cdaa57ddac605d8351d4650ed51e124e64e3f030410ad",
+              "fr": "48eead6e8d14731629a8b1ff8b343c0a930df85f25b1ecee691d88937d7454f9",
+              "de": "ca3895bcd6a3867348a077d9257108648074ef97f0c26bc15a8e6c459929b225",
+              "it": "3c5564ec52df54bc86a4c8bba483f80e7e57e04a8ce5a8e63acb8eb4b45af01b",
+              "es": "152fef29e78e348e37daaff30f445f11a47b29d1e50e1011fbd6ae328ecf2da5"
+            }
+          }
         },
         {
           "start": 30521,
           "end": 30538,
-          "kind": "string"
+          "textHash": "09784ca2a206e13c43622b682cb7b0f8911a02588ed19c13f8d1187a9d9982f0",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genreDescription_zhengba"
+            ]
+          ],
+          "caption": {
+            "id": "zhengba",
+            "catalog": "domain:prompt-library",
+            "key": "/genreDescription_zhengba",
+            "localeValueHashes": {
+              "zh-CN": "09784ca2a206e13c43622b682cb7b0f8911a02588ed19c13f8d1187a9d9982f0",
+              "en": "fa6257510f2c1ca9be0137ddde4497d3ed7cd36d307fcf5a549b506fdb0c3afe",
+              "fr": "2376eda49cf06b7622cb074a60e7db06e8e36526ddcc4ffecbd8d442bfa62c9c",
+              "de": "c475a3982d5a50149b45b36da0ca94e6184264e69ab837f5edecd0a5c327106f",
+              "it": "0486a479ede6cf10d932be8cf4daede774de2672fdd4dfbfbda3c2216c3755cf",
+              "es": "25be9f4bfd8d2ac5c8ddf197f1354ecadfc16d6ce85943a8f4a592378276152f"
+            }
+          }
         },
         {
           "start": 30571,
           "end": 30578,
-          "kind": "string"
+          "textHash": "ba6ea2dfc69b0c8b4759e7daff22ba803f68d0b790298366228af110c9165b64",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genre_xifan"
+            ]
+          ],
+          "caption": {
+            "id": "xifan",
+            "catalog": "domain:prompt-library",
+            "key": "/genre_xifan",
+            "localeValueHashes": {
+              "zh-CN": "ba6ea2dfc69b0c8b4759e7daff22ba803f68d0b790298366228af110c9165b64",
+              "en": "8f8b3cd140dc605309b06e7eb4b34bf90b69c0e97e0fc38fe98dad6f8919fd34",
+              "fr": "e2521d87bff83f3d2f26507efc36aba620ed06e0545e5be4d851f824b6b7240d",
+              "de": "d44ee149e27fbe176acfb5905189aedb0e52ceee2b7e51acfc2e1df95fbfe90c",
+              "it": "227cefd2a49cd44380f8fd29fa9766c2cdca2cd651c1db33cfdec9ea73d6f677",
+              "es": "ef7fec6bcc99747541f26eb4ed9ff10acb974c1a647a195342527f8afe2b5c37"
+            }
+          }
         },
         {
           "start": 30622,
           "end": 30639,
-          "kind": "string"
+          "textHash": "a5468f1717866171e263715f7e171dadb05c78c71836c790c4c7a2d5fbff5180",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genreDescription_xifan"
+            ]
+          ],
+          "caption": {
+            "id": "xifan",
+            "catalog": "domain:prompt-library",
+            "key": "/genreDescription_xifan",
+            "localeValueHashes": {
+              "zh-CN": "a5468f1717866171e263715f7e171dadb05c78c71836c790c4c7a2d5fbff5180",
+              "en": "6fb8e8f296c5633a2da10e6188c7267bb3253eb4765db799e18dc67d7342d77b",
+              "fr": "4a92b63eb57d9743fb041cf89c8fb1482fe1f6c64890eb0b7afaa397846efd73",
+              "de": "593e8d53ab1af8497399cfc0ab8f2c4b463361c93b0950b53c3b4aa6d28c3c54",
+              "it": "8b8b945940f05248331b3227239d1793caa824b1d34151b48517244e45d11f3f",
+              "es": "d5ad7c6592ef355f20241ef94a0905cd9d50eaead4b86b83551fd5c9785a112b"
+            }
+          }
         },
         {
           "start": 30672,
           "end": 30676,
-          "kind": "string"
+          "textHash": "847c5f681ce955a05092c2364549f11402a4512ee6f77288035cdf7f60137eea",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genre_youxi"
+            ]
+          ],
+          "caption": {
+            "id": "youxi",
+            "catalog": "domain:prompt-library",
+            "key": "/genre_youxi",
+            "localeValueHashes": {
+              "zh-CN": "847c5f681ce955a05092c2364549f11402a4512ee6f77288035cdf7f60137eea",
+              "en": "ae1e220539a2f49d0707aae29c8caf948c4943d53cf6fc7c60a996ea83b19a22",
+              "fr": "d09f78d7dfe16b4174bf291bf155d4586c62bb7b22bde9553d964cec914d73d0",
+              "de": "2f1ad730b8d70bb19902169dcf55a23b3f5af60bcdea4909c37b0b6e7ef7717c",
+              "it": "132b37df39de4b54d32c84ed348c6ec63345e332cb561c8bcb8226dd54861d81",
+              "es": "638b71d0bf0f808783be51ff54e2573977188e9cb86111c7a2129ef69e781e3a"
+            }
+          }
         },
         {
           "start": 30725,
           "end": 30742,
-          "kind": "string"
+          "textHash": "0db29d424f3b77caea2230b39c268f677d8a75d3b924df1e7799deeb959c0588",
+          "references": [
+            [
+              "domain:prompt-library",
+              "/genreDescription_youxi"
+            ]
+          ],
+          "caption": {
+            "id": "youxi",
+            "catalog": "domain:prompt-library",
+            "key": "/genreDescription_youxi",
+            "localeValueHashes": {
+              "zh-CN": "0db29d424f3b77caea2230b39c268f677d8a75d3b924df1e7799deeb959c0588",
+              "en": "07f5d3b539474ca370a58a0a1660ef144a589d9af3d5b375c7e38b2c225ea6cd",
+              "fr": "f0c945064195d521f5934136da91e64142393bb483c2e89933044f7353a6c077",
+              "de": "512874cf0e28bc81e2f4ff0699118abf00ecb11a9264b395ba5f08b22a7440e1",
+              "it": "e9786465a079a76be825c8ab5613d8e0e253f55236b9236b6461a930d9b34598",
+              "es": "14f9e735aacdcca9295138204c8d60ec1def42f35daa996587b32bfed6e79c07"
+            }
+          }
         }
-      ]
+      ],
+      "assemblyTrace": {
+        "kind": "reviewed-builtin-assembly.v1",
+        "templates": 251,
+        "tracedOrigins": 85,
+        "compiledOrigins": 23,
+        "supersededOrigins": 20,
+        "captionOrigins": 42,
+        "fullCompiledContentRestoredExactly": true,
+        "closedSourceReadsOnly": true
+      }
     },
     {
       "source": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
@@ -21475,40 +23025,243 @@
               }
             }
           ]
-        }
-      ],
-      "remaining": [
+        },
         {
           "start": 280,
           "end": 357,
-          "kind": "string"
+          "textHash": "0539b26cdb14cf172d9ae0c00ddcc20e765f5d892c7635b88594bed6a11934be",
+          "references": [
+            [
+              "prompts",
+              "/SF-PREP-inspiration.prepare.organize"
+            ]
+          ],
+          "projections": [
+            {
+              "assetId": "SF-PREP-inspiration.prepare.organize",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "25cece261d66ed739d1c38878d5a0148f8de5e6287ff8a1e22e52bcbf759cae3",
+                "en": "ae25d9fa2caf34d2317b8b53dc3543261ac7ba20834a41573344b642a21bb4a8",
+                "fr": "ea6321b4e62a56d834af47e02b3b27dc2cbce08944c672b355683a59a4008458",
+                "de": "5d0c08096134e837772cf17a4e088b0464a9fd55793edda59f6be2e4355bb2f1",
+                "it": "087856d97580eaf49001e813df9c5472e3370f725aa08ca888b20fe23219f537",
+                "es": "168dffa02dd2ffa2b15a3e6977c568cd20bb7cdbf09d03e0782cad7e59706773"
+              }
+            }
+          ]
         },
         {
           "start": 372,
           "end": 471,
-          "kind": "string"
+          "textHash": "12ae80f79ce886bdd001038372f446a8e20cdc08655800c6fe9b8f387ee42e9a",
+          "references": [
+            [
+              "prompts",
+              "/SF-PREP-inspiration.prepare.compare"
+            ]
+          ],
+          "projections": [
+            {
+              "assetId": "SF-PREP-inspiration.prepare.compare",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "5a19f511cbc67c8b4007ca9882d63d7ee3edb26a52cb49bb873324bf5e052350",
+                "en": "52c9a62538043b262ff89212f639942f41dfba8cc3821905cf24381ac14b2bb6",
+                "fr": "94ccbf42b41b5a75290f6f1e7b898e1a760f45c7276eb6b5758b8daf05523bd6",
+                "de": "b7998bcf30d71e26160185a25e5eec0730110a935c788d31f7891be7af43cdfe",
+                "it": "aa25c73733d6ad0538825f5b96ab0ac384d2a5c17d16f726d1a19cfb3353bea4",
+                "es": "a1f402e6686175722508493a81da1a054f5cfdae483c88d129a329f66026981a"
+              }
+            }
+          ]
         },
         {
           "start": 494,
           "end": 630,
-          "kind": "string"
+          "textHash": "e7ad6a7e7c7ff55adf0af4ff970987a481470d1e689d7ad9d435f15bb97dbf8d",
+          "references": [
+            [
+              "prompts",
+              "/SF-PREP-inspiration.prepare.position-open"
+            ]
+          ],
+          "projections": [
+            {
+              "assetId": "SF-PREP-inspiration.prepare.position-open",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "0d48f77fd98eb1f854f050d994007dd08cb54b95e9646e925abe6db1af4a232b",
+                "en": "358b6d99a34c6b376afc2de9a8524c5f8a78e3f2568703d80bdf46e2488f08b4",
+                "fr": "dc4d11e68f255c0ee41c7571b724f978f408e96d0775bd1c245c78db6064ff60",
+                "de": "9051cdb1a38b19ea5d61028db254456ce386651ebfc3d289915c73b082e11716",
+                "it": "4f1c3618b43f7547e7c0a0a46a7cffb55589ebcae300cca4e8953752d65d3c20",
+                "es": "4f93198a14a92a633ae6347d0c6acbdadc4a2cc44fa563260a395e703037fa54"
+              }
+            }
+          ]
         },
         {
           "start": 656,
           "end": 849,
-          "kind": "string"
+          "textHash": "548087857c724a4799b4013fd3c3f205d9b3e58cf59e85f56a4278deace6b8a2",
+          "references": [
+            [
+              "prompts",
+              "/SF-PREP-inspiration.prepare.position-defined"
+            ]
+          ],
+          "projections": [
+            {
+              "assetId": "SF-PREP-inspiration.prepare.position-defined",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "d9417a9fe13d52f5c4da8ca69ae2f2c4acc73e180b4a33671747c0d3e98cefd1",
+                "en": "aedeb8e65aa06723348e2ddafd60453836270e84d92d42e24a78971bee99dc71",
+                "fr": "b24ed1100ed5f4feed4ec1285f294baff3026eb465aae341e304d636457d783d",
+                "de": "e90f4dd0b9e7356f94a5cf82297740568704d1d45535ee170d4d32f00a17697f",
+                "it": "46937cd37f46c631da20c5591e454adf96072f1f231aae017ffd1e037183a25e",
+                "es": "5e3dcce0ba59152bc189008b7c36e3ff3fb93a51989a86f530c97252648edcda"
+              }
+            }
+          ]
         },
         {
           "start": 863,
           "end": 1027,
-          "kind": "string"
+          "textHash": "02f07567b6a8c1745c95c52cd4fccc0908b14a857c4c4f87509b8198076d2335",
+          "references": [
+            [
+              "prompts",
+              "/SF-PREP-inspiration.prepare.deepen"
+            ]
+          ],
+          "projections": [
+            {
+              "assetId": "SF-PREP-inspiration.prepare.deepen",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "ccbbfa9b676da4423d89d128bc2ca8eb1448157ddc8e561b0a28e62cdd5cde69",
+                "en": "c282089a0e1b94a1daf6ad044b87c5a8abb0f029c4449a6ac5da5e59469a98ba",
+                "fr": "800161defc779ad04bc9151bc86e1818242b1a89c4a7e27b5f0f01e6efd94c79",
+                "de": "d3c16210b78eacca3c7e09ade28590c890c3ae2f7aa35b82f620c9e01ee0a2cf",
+                "it": "4bdb3b49099edaa01eccc1fb60c748610a57b179895d33d13e0c22d4f60e7f75",
+                "es": "dc7d4d244eac250c3fd83426291f1e417682f539db2a1548402bc7ed3a17abfe"
+              }
+            }
+          ]
         },
         {
           "start": 1048,
           "end": 2040,
-          "kind": "template"
+          "textHash": "e841c9dc62726d3dee1ef70a85bd721e824912d85b19c9d5621a8b68175640cc",
+          "references": [
+            [
+              "prompts",
+              "/SF-PREP-inspiration.prepare.compare"
+            ],
+            [
+              "prompts",
+              "/SF-PREP-inspiration.prepare.deepen"
+            ],
+            [
+              "prompts",
+              "/SF-PREP-inspiration.prepare.organize"
+            ],
+            [
+              "prompts",
+              "/SF-PREP-inspiration.prepare.position-defined"
+            ],
+            [
+              "prompts",
+              "/SF-PREP-inspiration.prepare.position-open"
+            ]
+          ],
+          "projections": [
+            {
+              "assetId": "SF-PREP-inspiration.prepare.organize",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "25cece261d66ed739d1c38878d5a0148f8de5e6287ff8a1e22e52bcbf759cae3",
+                "en": "ae25d9fa2caf34d2317b8b53dc3543261ac7ba20834a41573344b642a21bb4a8",
+                "fr": "ea6321b4e62a56d834af47e02b3b27dc2cbce08944c672b355683a59a4008458",
+                "de": "5d0c08096134e837772cf17a4e088b0464a9fd55793edda59f6be2e4355bb2f1",
+                "it": "087856d97580eaf49001e813df9c5472e3370f725aa08ca888b20fe23219f537",
+                "es": "168dffa02dd2ffa2b15a3e6977c568cd20bb7cdbf09d03e0782cad7e59706773"
+              }
+            },
+            {
+              "assetId": "SF-PREP-inspiration.prepare.compare",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "5a19f511cbc67c8b4007ca9882d63d7ee3edb26a52cb49bb873324bf5e052350",
+                "en": "52c9a62538043b262ff89212f639942f41dfba8cc3821905cf24381ac14b2bb6",
+                "fr": "94ccbf42b41b5a75290f6f1e7b898e1a760f45c7276eb6b5758b8daf05523bd6",
+                "de": "b7998bcf30d71e26160185a25e5eec0730110a935c788d31f7891be7af43cdfe",
+                "it": "aa25c73733d6ad0538825f5b96ab0ac384d2a5c17d16f726d1a19cfb3353bea4",
+                "es": "a1f402e6686175722508493a81da1a054f5cfdae483c88d129a329f66026981a"
+              }
+            },
+            {
+              "assetId": "SF-PREP-inspiration.prepare.deepen",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "ccbbfa9b676da4423d89d128bc2ca8eb1448157ddc8e561b0a28e62cdd5cde69",
+                "en": "c282089a0e1b94a1daf6ad044b87c5a8abb0f029c4449a6ac5da5e59469a98ba",
+                "fr": "800161defc779ad04bc9151bc86e1818242b1a89c4a7e27b5f0f01e6efd94c79",
+                "de": "d3c16210b78eacca3c7e09ade28590c890c3ae2f7aa35b82f620c9e01ee0a2cf",
+                "it": "4bdb3b49099edaa01eccc1fb60c748610a57b179895d33d13e0c22d4f60e7f75",
+                "es": "dc7d4d244eac250c3fd83426291f1e417682f539db2a1548402bc7ed3a17abfe"
+              }
+            },
+            {
+              "assetId": "SF-PREP-inspiration.prepare.position-open",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "0d48f77fd98eb1f854f050d994007dd08cb54b95e9646e925abe6db1af4a232b",
+                "en": "358b6d99a34c6b376afc2de9a8524c5f8a78e3f2568703d80bdf46e2488f08b4",
+                "fr": "dc4d11e68f255c0ee41c7571b724f978f408e96d0775bd1c245c78db6064ff60",
+                "de": "9051cdb1a38b19ea5d61028db254456ce386651ebfc3d289915c73b082e11716",
+                "it": "4f1c3618b43f7547e7c0a0a46a7cffb55589ebcae300cca4e8953752d65d3c20",
+                "es": "4f93198a14a92a633ae6347d0c6acbdadc4a2cc44fa563260a395e703037fa54"
+              }
+            },
+            {
+              "assetId": "SF-PREP-inspiration.prepare.position-defined",
+              "property": "/systemPrompt",
+              "valueRole": "compiled-native-field",
+              "localeValueHashes": {
+                "zh-CN": "d9417a9fe13d52f5c4da8ca69ae2f2c4acc73e180b4a33671747c0d3e98cefd1",
+                "en": "aedeb8e65aa06723348e2ddafd60453836270e84d92d42e24a78971bee99dc71",
+                "fr": "b24ed1100ed5f4feed4ec1285f294baff3026eb465aae341e304d636457d783d",
+                "de": "e90f4dd0b9e7356f94a5cf82297740568704d1d45535ee170d4d32f00a17697f",
+                "it": "46937cd37f46c631da20c5591e454adf96072f1f231aae017ffd1e037183a25e",
+                "es": "5e3dcce0ba59152bc189008b7c36e3ff3fb93a51989a86f530c97252648edcda"
+              }
+            }
+          ]
         }
-      ]
+      ],
+      "remaining": [],
+      "assemblyTrace": {
+        "kind": "reviewed-builtin-assembly.v1",
+        "templates": 251,
+        "tracedOrigins": 85,
+        "compiledOrigins": 23,
+        "supersededOrigins": 20,
+        "captionOrigins": 42,
+        "fullCompiledContentRestoredExactly": true,
+        "closedSourceReadsOnly": true
+      }
     },
     {
       "source": "src/lib/ai/prompt-seeds-craft.ts",
@@ -28442,26 +30195,132 @@
       "src/stores/prompt.ts"
     ]
   },
+  "assemblyTrace": {
+    "kind": "reviewed-builtin-assembly.v1",
+    "templates": 251,
+    "tracedOrigins": 85,
+    "compiledOrigins": 23,
+    "supersededOrigins": 20,
+    "captionOrigins": 42,
+    "fullCompiledContentRestoredExactly": true,
+    "closedSourceReadsOnly": true
+  },
   "evidence": [
+    {
+      "path": "src/i18n/domain-error.ts",
+      "sha256": "79248c1cc9cbe74e59c13ce2c3a6df951f8ba20ca0e0b1b70a41d5b1c2a941ed"
+    },
+    {
+      "path": "src/i18n/message-contract.mjs",
+      "sha256": "7a408b68cca42d91dac8dab01db411bd11ca0e07366601821e9a637ce9e0d58c"
+    },
+    {
+      "path": "src/i18n/project-copy-value.ts",
+      "sha256": "749e6b18f424c6c900813368dad66216b4745b1ce61567b404c3123c1c76c4db"
+    },
+    {
+      "path": "src/lib/ai/prompt-seed-bindings-novel.ts",
+      "sha256": "0b9c73505ed5b9107e7460a5959cde4c761dbb1c27b89328a5a82ee52bbaace2"
+    },
+    {
+      "path": "src/lib/ai/prompt-seed-params.ts",
+      "sha256": "ce614bb0a3824801b60108e163ae8ed382ebc6f1fcb071d1ad4fb5e415f6acb8"
+    },
+    {
+      "path": "src/lib/ai/prompt-seeds-content-methods.ts",
+      "sha256": "911a7574e68fcb6e162f88f74b47aa60985fab4ce3f9026d6ae56ad19d66ed5f"
+    },
     {
       "path": "src/lib/ai/prompt-seeds-core.ts",
       "sha256": "9bdea981f118ac7c1f860b04c0836f4d349a980a2d571566347e621e8bf3550f"
     },
     {
-      "path": "src/lib/ai/prompt-seeds-tools.ts",
-      "sha256": "c7a1be3b73f002f7a068854c79b6314b0d77e4b325e4372142d27d45b97f951b"
-    },
-    {
-      "path": "src/lib/ai/prompt-seeds-genre-packs.ts",
-      "sha256": "cda28188857bf7906f33b85350b8dea8a35c7232cf005644fee446a297e21303"
+      "path": "src/lib/ai/prompt-seeds-craft.ts",
+      "sha256": "674deffd52ee14f253dd8778f2ec12a7be4da5c9b436da4108f55f3891c147f6"
     },
     {
       "path": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
       "sha256": "76679116a4865595ea33768256f92c2a72f60616419eaa7711b9a5b122c1d895"
     },
     {
+      "path": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "sha256": "cda28188857bf7906f33b85350b8dea8a35c7232cf005644fee446a297e21303"
+    },
+    {
+      "path": "src/lib/ai/prompt-seeds-novel.ts",
+      "sha256": "1a0e1a3ad5c4e6020dd3c26ac7bed323261070027c30244c92d70893e0d0b7b1"
+    },
+    {
       "path": "src/lib/ai/prompt-seeds-preparation.ts",
       "sha256": "fb2f0466f5f95fe0ef5f3e75a1bade28454165f73cead986165aaa51562717c2"
+    },
+    {
+      "path": "src/lib/ai/prompt-seeds-tools.ts",
+      "sha256": "c7a1be3b73f002f7a068854c79b6314b0d77e4b325e4372142d27d45b97f951b"
+    },
+    {
+      "path": "src/lib/ai/prompt-seeds.ts",
+      "sha256": "4ed897b40258f7c9297678c245e54f5cb7d7785be2ad14d72247ba00b92723c3"
+    },
+    {
+      "path": "src/lib/creation/preparation-content-skill.ts",
+      "sha256": "78931198d563eb426a278565041b197026beb5d968fdbca8172e0043b7ce0740"
+    },
+    {
+      "path": "src/lib/creation/story-core-content-skill.ts",
+      "sha256": "5775f6ba9c75d32ba3bf518ef902f084707f2cf87a87bdf00d120e452f0d51f8"
+    },
+    {
+      "path": "src/lib/creation/world-entry-content-skill.ts",
+      "sha256": "42b0e93b29a398551b4d8492b9766b7abdbdb69797dbd58f8bd6e96dca0d6cc3"
+    },
+    {
+      "path": "src/lib/creation/worldview-content-skill.ts",
+      "sha256": "d316b6c5c227731720206b404ee283560307e4382169cec924f9597090d634b9"
+    },
+    {
+      "path": "src/lib/inspiration/preparation-contract.ts",
+      "sha256": "f598baaf3f4d2f477c3a9093fbc8d303e2893e2077f554755816bac184d9d1b5"
+    },
+    {
+      "path": "src/i18n/prompt-library-labels.ts",
+      "sha256": "596601b9b87e4e4cc80bf2a034146aece0eef993af72c3d6129f91b93e9271f2"
+    },
+    {
+      "path": "src/i18n/prompt-library.ts",
+      "sha256": "a7e3300944c32775ee6c39877e68471f7d9d2205e2ce70061f9e211a9c43b278"
+    },
+    {
+      "path": "src/i18n/domains/prompt-library/zh-CN.json",
+      "sha256": "6dcb9b1bc37c68818a60999cb336580338e12f7944870ab868a216e745a29754"
+    },
+    {
+      "path": "src/i18n/domains/prompt-library/en.json",
+      "sha256": "9c214cb510ba8e4319033676d8c943b18f4ecfefa361377583443c3c4a8103c4"
+    },
+    {
+      "path": "src/i18n/domains/prompt-library/fr.json",
+      "sha256": "a414621937cd227ee334ebea75676ac8f2aa7a1556b6bc24a3523af6a31b6b5a"
+    },
+    {
+      "path": "src/i18n/domains/prompt-library/de.json",
+      "sha256": "97115dd327d3c5aa0a7aef02a16a3cee91f63526c865a9d688f7fc35e1aae938"
+    },
+    {
+      "path": "src/i18n/domains/prompt-library/it.json",
+      "sha256": "063dc5b3d26c882dd1d349e241761089b373c87e88fb989b0f91e2a3a588a7aa"
+    },
+    {
+      "path": "src/i18n/domains/prompt-library/es.json",
+      "sha256": "fa27f37addfa332a7542c3b78640d170fe21ad59cbb60a583222aa9154968a9d"
+    },
+    {
+      "path": "scripts/i18n/project-builtin-assembled-origins.mjs",
+      "sha256": "3422e90db1ec89649feba6b43cff6e8603f30d3052ac187fec79f616731fb899"
+    },
+    {
+      "path": "scripts/i18n/project-builtin-prompt-source-bindings.mjs",
+      "sha256": "9e4bc6cb0c2cb260ce870a593de99f1797f3536bbcade7d5aaebca73efa50d2b"
     },
     {
       "path": "src/i18n/builtin-prompts.ts",
@@ -28470,14 +30329,6 @@
     {
       "path": "src/stores/prompt.ts",
       "sha256": "cff5ea2a754f7256dcb6672cc0a7f182b3052f439acd7f55c79e1a202680ec32"
-    },
-    {
-      "path": "src/lib/ai/prompt-seeds.ts",
-      "sha256": "4ed897b40258f7c9297678c245e54f5cb7d7785be2ad14d72247ba00b92723c3"
-    },
-    {
-      "path": "src/lib/ai/prompt-seeds-content-methods.ts",
-      "sha256": "911a7574e68fcb6e162f88f74b47aa60985fab4ce3f9026d6ae56ad19d66ed5f"
     },
     {
       "path": "src/lib/inspiration/prompt-selection-locale.ts",
@@ -28498,10 +30349,6 @@
     {
       "path": "src/components/settings/prompt/PromptManagerPanel.tsx",
       "sha256": "5cdcddf79d35e942232db4d32b7fac5bfa0e640a7f7d9c7a9a029597f196e60c"
-    },
-    {
-      "path": "src/lib/ai/prompt-seeds-craft.ts",
-      "sha256": "674deffd52ee14f253dd8778f2ec12a7be4da5c9b436da4108f55f3891c147f6"
     },
     {
       "path": "scripts/i18n/project-crafted-prompt-origins.mjs",
@@ -28552,5 +30399,5 @@
       "sha256": "575fbc97c5d081f51f0db1a8022d10c11f76e1a02c494aaf02b5f46a70732a1b"
     }
   ],
-  "generatorHash": "58e31e798db0559d87fe94fbb104dd54239f97d3b9ac0b27e990a0f42fb73db3"
+  "generatorHash": "b1284c40f3e02a431ccc4b6bde521584be957ce7e812cb54a9d068383279badc"
 }

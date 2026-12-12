@@ -8,19 +8,19 @@
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26655,
+    "files": 26657,
     "chineseFiles": 14707,
     "projectFilesWithOccurrences": 2709,
     "occurrences": 81299,
     "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 16394,
+    "bindingReviewOccurrences": 16309,
     "boundTableLookupOccurrences": 51820,
     "boundDocumentProjectionOccurrences": 5641,
-    "boundNativePromptProjectionOccurrences": 2133,
-    "boundCanonicalPresentationOccurrences": 4046,
-    "retainedHistoricalOriginalOccurrences": 1263,
+    "boundNativePromptProjectionOccurrences": 2156,
+    "boundCanonicalPresentationOccurrences": 4088,
+    "retainedHistoricalOriginalOccurrences": 1285,
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 3065,
@@ -125,8 +125,8 @@
     },
     "builtinPrompts": {
       "manifest": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
-      "manifestHash": "96d44fc83b8a0ce8f25f847c2b63cfcebaa82eded9572ba277d4d3065a46f29c",
-      "generatorHash": "58e31e798db0559d87fe94fbb104dd54239f97d3b9ac0b27e990a0f42fb73db3",
+      "manifestHash": "b8fecd62e14fca7ae72bd34f47cb369a2fc810ae14a725fb0493d4f785d4532e",
+      "generatorHash": "b1284c40f3e02a431ccc4b6bde521584be957ce7e812cb54a9d068383279badc",
       "locales": [
         "zh-CN",
         "en",
@@ -136,7 +136,9 @@
         "es"
       ],
       "canonicalFiles": 6,
-      "canonicalBindings": 875,
+      "canonicalBindings": 960,
+      "supersededDefinitions": 20,
+      "metadataCaptions": 42,
       "assets": 133,
       "verifiedTemplates": 251,
       "validation": {
@@ -1031,30 +1033,80 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "59a42a543b9e2f9fe18358688cf33cefe7ed4d60",
+    "baseCommit": "dfb7bf82b",
+    "scope": "Exact builtin seed origins and engineering tooling; source definitions and resource values unchanged",
     "files": [
       {
-        "path": "src/pages/MotionMaterialsPage.tsx",
-        "before": {
-          "sha256": "c14fb79f245f5cb8d0b463a7e4488b600ceb92a8f08b16312cd8619e12ea988d",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "f0f314f4220bde256f9a31bea64b1b76f4a4f1153d4688bcba5fbdb3e9789b64",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
+        "path": "src/lib/ai/prompt-seeds-core.ts",
+        "before": "9bdea981f118ac7c1f860b04c0836f4d349a980a2d571566347e621e8bf3550f",
+        "after": "9bdea981f118ac7c1f860b04c0836f4d349a980a2d571566347e621e8bf3550f"
+      },
+      {
+        "path": "src/lib/ai/prompt-seeds-tools.ts",
+        "before": "c7a1be3b73f002f7a068854c79b6314b0d77e4b325e4372142d27d45b97f951b",
+        "after": "c7a1be3b73f002f7a068854c79b6314b0d77e4b325e4372142d27d45b97f951b"
+      },
+      {
+        "path": "src/lib/ai/prompt-seeds-genre-packs.ts",
+        "before": "cda28188857bf7906f33b85350b8dea8a35c7232cf005644fee446a297e21303",
+        "after": "cda28188857bf7906f33b85350b8dea8a35c7232cf005644fee446a297e21303"
+      },
+      {
+        "path": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
+        "before": "76679116a4865595ea33768256f92c2a72f60616419eaa7711b9a5b122c1d895",
+        "after": "76679116a4865595ea33768256f92c2a72f60616419eaa7711b9a5b122c1d895"
+      },
+      {
+        "path": "src/lib/ai/prompt-seeds-preparation.ts",
+        "before": "fb2f0466f5f95fe0ef5f3e75a1bade28454165f73cead986165aaa51562717c2",
+        "after": "fb2f0466f5f95fe0ef5f3e75a1bade28454165f73cead986165aaa51562717c2"
+      },
+      {
+        "path": "src/lib/ai/prompt-seeds-craft.ts",
+        "before": "674deffd52ee14f253dd8778f2ec12a7be4da5c9b436da4108f55f3891c147f6",
+        "after": "674deffd52ee14f253dd8778f2ec12a7be4da5c9b436da4108f55f3891c147f6"
+      },
+      {
+        "path": "scripts/i18n/project-builtin-assembled-origins.mjs",
+        "before": "3422e90db1ec89649feba6b43cff6e8603f30d3052ac187fec79f616731fb899",
+        "after": "3422e90db1ec89649feba6b43cff6e8603f30d3052ac187fec79f616731fb899"
+      },
+      {
+        "path": "scripts/i18n/project-builtin-assembled-origins.test.mjs",
+        "before": "232e86209e997a581044c381762aec134200bcd0cbfb820a33e4ed4bd73c38ef",
+        "after": "232e86209e997a581044c381762aec134200bcd0cbfb820a33e4ed4bd73c38ef"
+      },
+      {
+        "path": "scripts/i18n/project-builtin-prompt-projection.mjs",
+        "before": "b1284c40f3e02a431ccc4b6bde521584be957ce7e812cb54a9d068383279badc",
+        "after": "b1284c40f3e02a431ccc4b6bde521584be957ce7e812cb54a9d068383279badc"
+      },
+      {
+        "path": "scripts/i18n/project-builtin-prompt-source-bindings.mjs",
+        "before": "15fba196b1ccb0cbf15a76a3872a99f703e56b619467216a668baedeb7260668",
+        "after": "9e4bc6cb0c2cb260ce870a593de99f1797f3536bbcade7d5aaebca73efa50d2b"
+      },
+      {
+        "path": "scripts/i18n/project-builtin-prompt-source-bindings.test.mjs",
+        "before": "6b9580efa26aa9ee4e4ed64d6024a8edda52594510d0e72369dde943fdda4446",
+        "after": "cf671a3dbe6971f385bbe19507bd82882f35235593a7dd9f3a47f6ab1005a846"
+      },
+      {
+        "path": "scripts/quality/check-merge-scope.mjs",
+        "before": "8b93a254d01d926829dda5e969d39f61249d2877160a1f84ff95bbd7ca24d4e9",
+        "after": "8b93a254d01d926829dda5e969d39f61249d2877160a1f84ff95bbd7ca24d4e9"
+      },
+      {
+        "path": "scripts/quality/check-merge-scope.test.mjs",
+        "before": "3190b8516a879b8e59fda1331ca76f592869206a79b14181fb6b6e28eb6e07da",
+        "after": "3190b8516a879b8e59fda1331ca76f592869206a79b14181fb6b6e28eb6e07da"
       }
     ],
     "wholeProjectRescanned": false
   },
   "latestProofReuse": {
-    "reason": "Remove one language-triggered draft rewrite and edit flags; no copy or native content changed; pinned dependencies verified",
-    "checkedWitnesses": 254,
-    "uniquePaths": 169,
+    "reason": "Existing full-template outputs and resources preserved; 85 pending origins assigned only through closed source reads and complete compiled restoration; all other witness hashes verified",
+    "checkedWitnesses": 257,
     "wholeProjectAccepted": false
   }
 }

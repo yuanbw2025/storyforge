@@ -51,3 +51,33 @@ test('existing readers and origins outside reviewed definitions are not reclassi
   const unrelated = input(); unrelated[0].path = 'src/unrelated.ts'
   assert.equal(bindCheckedBuiltinPromptSources(unrelated, fixture(), proofHash).canonicalBindings, 0)
 })
+
+function assemblyFixture(){
+ const manifest=fixture(),trace={kind:'reviewed-builtin-assembly.v1',templates:1,tracedOrigins:3,compiledOrigins:1,supersededOrigins:1,captionOrigins:1,fullCompiledContentRestoredExactly:true,closedSourceReadsOnly:true}
+ manifest.assemblyTrace=trace;manifest.sources[0].assemblyTrace=trace;manifest.sources[2].assemblyTrace=trace
+ manifest.sources[0].bindings[0].projections[0].valueRole='compiled-native-field'
+ manifest.sources[0].superseded=[{start:12,end:20,textHash,references:[['prompts','/SF.TEST']],replacement:{assetId:'SF.TEST',property:'/systemPrompt',localeValueHashes:Object.fromEntries(locales.map(l=>[l,hash]))}}]
+ manifest.sources[2].captions=[{start:24,end:30,textHash,references:[['domain:prompt-library','/genre_general']],caption:{id:'general',catalog:'domain:prompt-library',key:'/genre_general',localeValueHashes:Object.fromEntries(locales.map(l=>[l,hash]))}}]
+ return manifest
+}
+test('assembled bodies, superseded definitions and finite captions keep distinct witnessed roles',()=>{
+ const indexed=input();indexed.push({path:files[2],sha256:hash,occurrences:[{start:24,end:30,textHash,binding:'requires-review',references:[]}]})
+ const result=bindCheckedBuiltinPromptSources(indexed,assemblyFixture(),proofHash)
+ assert.equal(indexed[0].occurrences[0].binding,'bound-native-prompt-projection')
+ assert.equal(indexed[0].occurrences[1].binding,'retained-protocol-template')
+ assert.equal(indexed[1].occurrences[0].binding,'bound-native-metadata-projection')
+ assert.equal(result.supersededDefinitions,1);assert.equal(result.metadataCaptions,1)
+})
+test('incomplete compilation, changed roles, missing locale hashes and forged counts fail closed',()=>{
+ for(const change of [m=>{m.assemblyTrace.fullCompiledContentRestoredExactly=false},m=>{m.assemblyTrace.compiledOrigins=2},m=>{m.sources[0].superseded[0].replacement.property='/assetId'},m=>{delete m.sources[2].captions[0].caption.localeValueHashes.fr},m=>{m.sources[2].captions[0].caption.catalog='author-data'},m=>{delete m.sources[0].assemblyTrace}]){
+  const manifest=assemblyFixture();change(manifest);assert.throws(()=>bindCheckedBuiltinPromptSources(input(),manifest,proofHash),/PROOF_INVALID/)
+ }
+})
+
+test('new proof roles preserve prior flat resource availability without claiming a direct lookup',()=>{
+ const indexed=input(),key='/source_000000000000000000000000'
+ delete indexed[0].occurrences[0].lookupKey;indexed[0].occurrences[0].references=[['domain:project-source',key]]
+ bindCheckedBuiltinPromptSources(indexed,assemblyFixture(),proofHash)
+ assert.equal(indexed[0].occurrences[0].lookupKey,key)
+ assert.equal(indexed[0].occurrences[0].binding,'bound-native-prompt-projection')
+})

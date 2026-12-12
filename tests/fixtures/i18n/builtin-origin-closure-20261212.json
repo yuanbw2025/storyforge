@@ -1,0 +1,124 @@
+{
+  "schema": "storyforge.i18n.builtin-origin-closure.v1",
+  "date": "2026-12-12",
+  "baseCommit": "dfb7bf82be812ac3f132eb13f285a16cdcf5f84c",
+  "status": "registered-builtin-origins-verified;whole-project-pending",
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "575fbc97c5d081f51f0db1a8022d10c11f76e1a02c494aaf02b5f46a70732a1b",
+    "rows": 78120,
+    "cells": 468720,
+    "missingTranslations": 0,
+    "byteIdenticalToBase": true
+  },
+  "builtin": {
+    "baseCommit": "dfb7bf82b",
+    "preservedOriginalBindings": 875,
+    "oldPendingOrigins": 85,
+    "newPendingOrigins": 0,
+    "templates": 251,
+    "assets": 133,
+    "assemblyTrace": {
+      "kind": "reviewed-builtin-assembly.v1",
+      "templates": 251,
+      "tracedOrigins": 85,
+      "compiledOrigins": 23,
+      "supersededOrigins": 20,
+      "captionOrigins": 42,
+      "fullCompiledContentRestoredExactly": true,
+      "closedSourceReadsOnly": true
+    },
+    "masterUnchanged": true,
+    "runtimePromptResourcesUnchanged": true,
+    "originalSeedSourceHashesUnchanged": true,
+    "oldManifestHash": "96d44fc83b8a0ce8f25f847c2b63cfcebaa82eded9572ba277d4d3065a46f29c",
+    "newManifestHash": "b8fecd62e14fca7ae72bd34f47cb369a2fc810ae14a725fb0493d4f785d4532e",
+    "apiCalls": 0
+  },
+  "hostProjection": {
+    "appKeys": 54877,
+    "playerKeys": 30208,
+    "cells": 510510,
+    "retainedCells": 20496,
+    "removedUnusedAliasCells": [
+      {
+        "path": "src/i18n/project-copy/de/5.json",
+        "key": "/source_5d3d63b2941b618bac139c12"
+      },
+      {
+        "path": "src/i18n/project-copy/en/5.json",
+        "key": "/source_5d3d63b2941b618bac139c12"
+      },
+      {
+        "path": "src/i18n/project-copy/es/5.json",
+        "key": "/source_5d3d63b2941b618bac139c12"
+      },
+      {
+        "path": "src/i18n/project-copy/fr/5.json",
+        "key": "/source_5d3d63b2941b618bac139c12"
+      },
+      {
+        "path": "src/i18n/project-copy/it/5.json",
+        "key": "/source_5d3d63b2941b618bac139c12"
+      },
+      {
+        "path": "src/i18n/project-copy/zh-CN/5.json",
+        "key": "/source_5d3d63b2941b618bac139c12"
+      }
+    ],
+    "added": 0,
+    "changed": 0,
+    "canonicalRowsAndDomainResourcesRetained": true,
+    "unusedAlias": {
+      "key": "/source_5d3d63b2941b618bac139c12",
+      "baseCommit": "dfb7bf82b",
+      "baseLiteralConsumers": 0,
+      "currentLiteralConsumers": 0,
+      "retainedCanonicalCatalog": "domain:comic-ui",
+      "retainedCanonicalKey": "/msg_cfd0d58699",
+      "masterRowRetained": true,
+      "reason": "Stale availability-only alias; canonical comic UI resource and every current address remain."
+    }
+  },
+  "sourceCoverage": {
+    "scope": "Exact reviewed source increments; historical whole-repository snapshot remains unchanged",
+    "summary": {
+      "collectedSourceRows": 62986,
+      "coveredSourceRows": 50694,
+      "unresolvedSourceRows": 12292,
+      "retainedUnusedTranslationRows": 777,
+      "sourceOccurrences": 81299,
+      "boundOccurrences": 63705,
+      "retainedOriginalOccurrences": 1285,
+      "unresolvedOccurrences": 16309,
+      "missingTranslations": 0,
+      "localeRulesPending": 873,
+      "mediaPending": 44,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "errors": []
+  },
+  "checks": {
+    "nodeCases": 207,
+    "composition": {
+      "assembledScope": 5,
+      "originalProjection": 4,
+      "sourceBindings": 6,
+      "craft": 3,
+      "mergeRouting": 184,
+      "hostProjection": 5
+    },
+    "builtinProjection": "passed; 133 assets, 251 full templates, 898 native origin bindings, 42 native captions, 20 superseded origins, zero pending builtin origins",
+    "hostProjection": "passed; no drift for app or player",
+    "resources": "passed; six locales, controls and readiness agree",
+    "toolingLint": "passed; zero warnings",
+    "changedSource": "passed; zero unreviewed additions",
+    "appTypes": "not rerun; app source and business logic unchanged",
+    "realModelOrApiCalls": 0,
+    "foregroundBrowserWindows": 0
+  },
+  "wholeRepositoryRescanned": false,
+  "wholeProjectAccepted": false
+}

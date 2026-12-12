@@ -9,6 +9,7 @@ import {build} from 'esbuild'
 import ts from 'typescript'
 import {collectCodeText} from './collect-source-text.mjs'
 import {createSourceSymbolChecker} from './project-copy-bindings.mjs'
+import {completeBuiltinAssemblyOrigins} from './project-builtin-assembled-origins.mjs'
 import {craftedPromptOrigins,CRAFT_PROMPT_SOURCE} from './project-crafted-prompt-origins.mjs'
 import {parsePromptResource,assertPromptTranslation} from '../../src/i18n/prompt-contract.mjs'
 
@@ -42,6 +43,7 @@ function assertRootExport(tree,file,declarations,names,checker){
  }
 }
 export const REVIEWED_BUILTIN_PROMPT_CONSUMERS={
+  "src/i18n/prompt-library-labels.ts": "596601b9b87e4e4cc80bf2a034146aece0eef993af72c3d6129f91b93e9271f2",
   "src/i18n/builtin-prompts.ts": "47383ff529032f126e040a59ec7da7639d37e4bd7d15a6ff4e46ff1e3054f520",
   "src/stores/prompt.ts": "cff5ea2a754f7256dcb6672cc0a7f182b3052f439acd7f55c79e1a202680ec32",
   "src/lib/ai/prompt-seeds.ts": "4ed897b40258f7c9297678c245e54f5cb7d7785be2ad14d72247ba00b92723c3",
@@ -132,10 +134,11 @@ async function main(){
  const templates=await(await import('data:text/javascript;base64,'+Buffer.from(bundled.outputFiles[0].text).toString('base64'))).load(),sources=new Map(Object.keys(BUILTIN_PROMPT_SOURCE_ROOTS).map(file=>[file,read(file)])),table=JSON.parse(read('i18n/translations.json')),catalog=JSON.parse(read('src/i18n/prompts/catalog.json')),resources=Object.fromEntries(locales.slice(1).map(locale=>[locale,JSON.parse(read(`src/i18n/prompts/${locale}.json`))]))
  const result=builtinPromptProjection({sources,templates,table,catalog,resources}),files=execFileSync('rg',['--files','src','--glob','*.ts','--glob','*.tsx'],{cwd:root,encoding:'utf8'}).trim().split('\n')
  result.literalImporters=builtinPromptLiteralImporters(new Map(files.map(file=>[file,read(file)])))
+ const assembly=await completeBuiltinAssemblyOrigins({root,result,sources,templates,table,roots:BUILTIN_PROMPT_SOURCE_ROOTS});result.assemblyTrace=assembly.compilerTrace
  const craft=await craftedPromptOrigins({root,source:read(CRAFT_PROMPT_SOURCE),templates,rows:new Map(table.rows.filter(r=>r[0]==='prompts').map(r=>[r[1].slice(1),r]))})
  result.sources.push(craft);result.assets=[...new Set([...result.assets,...templates.filter(t=>t.seed.assetId.startsWith('CRAFT-')).map(t=>t.seed.assetId)])].sort()
  result.boundary+='Closed static craft factory origins are traced through compiled fields with exact full-content restoration.'
- const evidence=[...new Set([...Object.keys(BUILTIN_PROMPT_SOURCE_ROOTS),...Object.keys(REVIEWED_BUILTIN_PROMPT_CONSUMERS),'src/lib/ai/prompt-seeds-craft.ts','scripts/i18n/project-crafted-prompt-origins.mjs','src/lib/ai/builtin-prompt-content.ts','src/lib/ai/builtin-prompt-signature.ts','src/i18n/content-signature.mjs','src/i18n/prompt-contract.mjs','src/i18n/prompts/catalog.json',...locales.slice(1).map(locale=>`src/i18n/prompts/${locale}.json`),'i18n/translations.json'])]
+ const evidence=[...new Set([...assembly.inputs,...assembly.captionInputs,'scripts/i18n/project-builtin-assembled-origins.mjs','scripts/i18n/project-builtin-prompt-source-bindings.mjs',...Object.keys(BUILTIN_PROMPT_SOURCE_ROOTS),...Object.keys(REVIEWED_BUILTIN_PROMPT_CONSUMERS),'src/lib/ai/prompt-seeds-craft.ts','scripts/i18n/project-crafted-prompt-origins.mjs','src/lib/ai/builtin-prompt-content.ts','src/lib/ai/builtin-prompt-signature.ts','src/i18n/content-signature.mjs','src/i18n/prompt-contract.mjs','src/i18n/prompts/catalog.json',...locales.slice(1).map(locale=>`src/i18n/prompts/${locale}.json`),'i18n/translations.json'])]
  result.evidence=evidence.map(file=>({path:file,sha256:sha(read(file))}));result.generatorHash=sha(read('scripts/i18n/project-builtin-prompt-projection.mjs'));const content=JSON.stringify(result,null,2)+'\n',target=path.join(root,BUILTIN_PROMPT_PROJECTION_MANIFEST)
  if(mode==='--write')fs.writeFileSync(target,content);else if(!fs.existsSync(target)||fs.readFileSync(target,'utf8')!==content)throw Error('I18N_BUILTIN_PROMPT_ORIGIN_STALE')
  process.stdout.write(JSON.stringify({assets:result.assets.length,verifiedTemplates:result.verifiedTemplates,sources:result.sources.length,bindings:result.sources.reduce((n,f)=>n+f.bindings.length,0),remaining:result.sources.reduce((n,f)=>n+f.remaining.length,0)})+'\n')
