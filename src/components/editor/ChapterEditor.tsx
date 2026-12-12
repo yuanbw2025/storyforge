@@ -115,6 +115,7 @@ import {
   commitChapterOrganizationDurableAdoptionV1,
   createChapterOrganizationDurableRunV1,
   failChapterOrganizationDurableStepV1,
+  stopChapterOrganizationDurableRunV1,
   hashChapterOrganizationCandidateV1,
   markChapterOrganizationStaleV1,
   recordChapterOrganizationCandidateV1,
@@ -2039,7 +2040,9 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     setOrganizationError('')
     let durableSnapshot: Awaited<ReturnType<typeof createChapterOrganizationDurableRunV1>> | null = null
     let candidateEventPersisted = false
+    let transport: ChatResult | undefined
     try {
+      signal.throwIfAborted()
       const workspaceScope = control?.scope ?? await resolveScopeLike(project.id!)
       const existing = control && !force ? await readLatestChapterOrganizationRun({
         projectId: workspaceScope.projectId, chapterId: currentChapter.id, scope: workspaceScope,
@@ -2053,6 +2056,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
             await control.assertMayPersist()
             if (existing.candidate.durable?.stepId !== CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1) return null
             await control.onRunPrepared(existing.candidate.durable.runId, 'opened')
+            signal.throwIfAborted()
           }
           setOrganizationRun(existing)
           setShowOrganization(true)
@@ -2156,7 +2160,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           if (!durableSnapshot) throw new Error('整理本章缺少有效的运行记录。')
           const rendered = await recordAgentRunArtifactV1({ scope: workspaceScope, runId: durableSnapshot.run.id, stepId: CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1, attempt: 1, expectedLastSequence: durableSnapshot.projection.lastSequence, artifactKind: 'rendered-request', content: JSON.stringify({ promptVersion: CHAPTER_ORGANIZATION_MODEL_PROMPT_VERSION_V4, messages, requestSettings: organizationRequestSettings }) })
           durableSnapshot = rendered.snapshot
-          const transport: ChatResult | undefined = control && { beforeModelDispatch: () => control.beforeModelDispatch(effectiveConfig, persisted.html) }
+          transport = control && { beforeModelDispatch: () => control.beforeModelDispatch(effectiveConfig, persisted.html) }
           const raw = await executeRegisteredAIEntryV1('prose.chapter.organize.v2', messages, aiConfig, {
             category: 'chapter.organize', projectId: project.id!,
             contextOverflowPolicy: 'reject', transportRetryPolicy: 'none',
@@ -2192,17 +2196,25 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     } catch (error) {
       if (durableSnapshot && !candidateEventPersisted) {
         try {
-          await failChapterOrganizationDurableStepV1({
-            scope: control?.scope ?? await resolveScopeLike(project.id!),
-            snapshot: durableSnapshot,
-            code: error instanceof Error ? error.message : 'chapter_organization_failed',
-            retryable: true,
-          })
+          const scope = control?.scope ?? await resolveScopeLike(project.id!)
+          if (control && signal.aborted && !durableSnapshot.events.some(event => event.type === 'evidence.artifact.recorded'
+            && event.payload.artifactKind === 'raw-response')) {
+            const phase = transport?.requestLifecycle?.phase
+            await stopChapterOrganizationDurableRunV1({ scope, snapshot: durableSnapshot,
+              modelDispatchEntered: phase === 'request-dispatched' || phase === 'response-observed' })
+          } else {
+            await failChapterOrganizationDurableStepV1({ scope, snapshot: durableSnapshot,
+              code: error instanceof Error ? error.message : 'chapter_organization_failed', retryable: true })
+          }
         } catch (traceError) {
           console.warn('[ChapterOrganization] durable 失败证据写入失败:', traceError)
         }
       }
-      if (control) throw error
+      if (control) {
+        if (signal.aborted && durableSnapshot) return durableSnapshot.run.id
+        if (signal.aborted) signal.throwIfAborted()
+        throw error
+      }
       if (!signal.aborted) {
         const message = error instanceof Error ? error.message : '整理本章失败'
         setOrganizationError(message)

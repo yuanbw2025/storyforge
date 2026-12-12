@@ -1,6 +1,7 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { isChapterOrganizationCurrent, readLatestChapterOrganizationRun } from '../agent/chapter-organization'
-import { CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1, hashChapterOrganizationCandidateV1 } from '../agent/run/chapter-organization-durable'
+import { CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1, hashChapterOrganizationCandidateV1,
+  readChapterOrganizationStopV1 } from '../agent/run/chapter-organization-durable'
 import { readAgentRunV1 } from '../agent/run/event-store'
 import { hashCanonicalValueInTransactionV1 as hash } from '../agent/run/hash'
 import { hashChapterText } from '../ai/chapter-memory/text-normalization'
@@ -60,6 +61,7 @@ export async function readMcpChapterOrganizationRun(owner: Owner, { chapterId, r
   const summary = { chapterId, runId, title: chapter.title, lastSequence: snapshot.projection.lastSequence,
     runState: snapshot.projection.state, stepState: step.status, attempt: step.attempt, candidateHash: step.candidateHash ?? null,
     receiptHash: snapshot.projection.terminalReceiptHash ?? null, originalResponses,
+    modelStop: readChapterOrganizationStopV1(snapshot),
     domainStatus: candidate?.domainStatus ?? null,
     adoption: candidate?.authorDecision ? { originalOperationId: candidate.authorDecision.operationId,
       written: candidate.authorDecision.written, applied: candidate.authorDecision.applied, errors: candidate.domainErrors } : null,
@@ -96,6 +98,9 @@ export async function previewMcpChapterOrganization(auth: McpAuthorization, owne
 
 export async function recoverMcpChapterOrganization(owner: Owner, chapterId: number, runId: number) {
   const { summary, candidate } = await readMcpChapterOrganizationRun(owner, { chapterId, runId })
+  if (summary.modelStop === 'before_dispatch') return { state: 'cancelled' as const, result: summary }
+  if (summary.modelStop === 'result_unknown') return { state: 'needs_verification' as const, result: summary,
+    message: 'StoryForge stopped waiting. The original model request entered dispatch and its result is unknown.' }
   return { state: summary.receiptHash ? 'committed' as const
     : candidate?.authorDecision ? 'needs_verification' as const
     : candidate && summary.stepState === 'awaiting_confirmation' ? 'candidate_ready' as const
@@ -103,7 +108,11 @@ export async function recoverMcpChapterOrganization(owner: Owner, chapterId: num
 }
 
 export async function startMcpChapterOrganization(auth: McpAuthorization, owner: Owner, input: Start,
-  model: McpCapturedModel | undefined, onRunPrepared: (runId: number) => Promise<void>) {
+  model: McpCapturedModel | undefined, onRunPrepared: (runId: number) => Promise<void>, stop?: AbortSignal) {
+  const stoppedBeforeRun = () => ({
+    state: 'cancelled' as const, result: { chapterId: input.chapterId, runId: null, modelStop: 'before_dispatch' },
+  })
+  if (stop?.aborted) return stoppedBeforeRun()
   const expected = await editorSource(auth, owner, input.chapterId)
   if (expected.busy || expected.expectedRevision !== input.expectedRevision) throw changed()
   const existing = input.mode === 'run' ? expected.reopen : null
@@ -112,24 +121,35 @@ export async function startMcpChapterOrganization(auth: McpAuthorization, owner:
   } else await assertMcpModelUnchanged(model)
   const assertMayPersist = () => assertWorkspaceCommitAuthority(auth)
   await assertMayPersist()
-  const runId = await expected.surface.runOrganization(input.mode === 'rerun', {
-    scope: owner.scope, signal: auth.signal, assertMayPersist,
-    async onRunPrepared(runId, kind) {
-      if (kind === 'opened') {
+  const signal = stop ? AbortSignal.any([auth.signal, stop]) : auth.signal
+  let runId: number | null
+  let preparedRunId: number | null = null
+  try {
+    runId = await expected.surface.runOrganization(input.mode === 'rerun', {
+      scope: owner.scope, signal, assertMayPersist,
+      async onRunPrepared(runId, kind) {
+        if (kind === 'opened') {
+          const current = await editorSource(auth, await readAuthorizedWorkspace(auth), input.chapterId)
+          if (!existing || existing.runId !== runId || current.expectedRevision !== input.expectedRevision
+            || current.surface !== expected.surface) throw changed()
+        } else if (existing) throw changed()
+        preparedRunId = runId
+        await onRunPrepared(runId)
+      },
+      async beforeModelDispatch(config, content) {
         const current = await editorSource(auth, await readAuthorizedWorkspace(auth), input.chapterId)
-        if (!existing || existing.runId !== runId || current.expectedRevision !== input.expectedRevision
-          || current.surface !== expected.surface) throw changed()
-      } else if (existing) throw changed()
-      await onRunPrepared(runId)
-    },
-    async beforeModelDispatch(config, content) {
-      const current = await editorSource(auth, await readAuthorizedWorkspace(auth), input.chapterId)
-      if (current.expectedRevision !== input.expectedRevision || current.surface !== expected.surface
-        || await hashChapterText(content) !== await hashChapterText(current.content)) throw changed()
-      await assertMcpActualModel([model], config, chapterOrganizationModelCategory)
-      await assertMayPersist()
-    },
-  }).catch(error => { throw error instanceof ModelDispatchGuardRejectedV1 ? error.cause : error })
+        if (current.expectedRevision !== input.expectedRevision || current.surface !== expected.surface
+          || await hashChapterText(content) !== await hashChapterText(current.content)) throw changed()
+        await assertMcpActualModel([model], config, chapterOrganizationModelCategory)
+        await assertMayPersist()
+      },
+    })
+  } catch (error) {
+    if (preparedRunId == null && !auth.signal.aborted
+      && (stop?.aborted || error instanceof DOMException && error.name === 'AbortError')) return stoppedBeforeRun()
+    throw error instanceof ModelDispatchGuardRejectedV1 ? error.cause : error
+  }
+  if (runId == null && stop?.aborted) return stoppedBeforeRun()
   if (runId == null) throw mcpUnavailable()
   return recoverMcpChapterOrganization(await readAuthorizedWorkspace(auth), input.chapterId, runId)
 }

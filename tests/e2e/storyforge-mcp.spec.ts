@@ -11745,7 +11745,7 @@ test('MCP chapter adoption follows the reviewed Work policy and never replays au
   } finally { await client.close() }
 })
 
-test('MCP runs chapter organization and resumes only the unwritten author-selected rows', async ({ page }) => {
+test('MCP runs chapter organization and resumes selected rows and stops waiting at the native dispatch boundary', async ({ page }) => {
   test.setTimeout(120_000)
   const model = 'chapter-organization-mcp-e2e'
   const focusMarker = '潮门守卫佩戴铜哨'
@@ -11758,6 +11758,8 @@ test('MCP runs chapter organization and resumes only the unwritten author-select
   }, null, 2)
   let calls = 0
   let inputText = ''
+  let holdNextResponse = false
+  let releaseModelResponse: (() => void) | undefined
   await page.addInitScript(config => localStorage.setItem('storyforge-ai-config', JSON.stringify(config)), {
     provider: 'ollama', apiKey: '', model, baseUrl: 'http://localhost:1234/v1', temperature: 0, maxTokens: 0, contextWindow: 100_000,
   })
@@ -11765,6 +11767,11 @@ test('MCP runs chapter organization and resumes only the unwritten author-select
   await page.route('http://localhost:1234/v1/chat/completions', async route => {
     calls++
     inputText = JSON.stringify(route.request().postDataJSON())
+    if (holdNextResponse) {
+      await new Promise<void>(resolve => { releaseModelResponse = resolve })
+      await route.abort('aborted').catch(() => undefined)
+      return
+    }
     await route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }],
       usage: { prompt_tokens: 180, completion_tokens: 60, total_tokens: 240 } } })
   })
@@ -11951,7 +11958,71 @@ test('MCP runs chapter organization and resumes only the unwritten author-select
     await expect.poll(() => status(runId)).toMatchObject({ result: { latest: { runId, runState: 'completed',
       receiptHash: expect.any(String), domainStatus: { timeline: 'adopted' } } } })
     expect(calls).toBe(1)
-  } finally { await client.close() }
+
+    await openEditor('open-native-chapter-before-stop')
+    const rerun = async (key: string) => ({ ...await startArgs(key), mode: 'rerun' })
+    const withdraw = await invoke(client, 'work_chapter_organization_start', await rerun('organization-withdraw-before-approval'))
+    expect(withdraw.state).toBe('awaiting_author')
+    expect((await invoke(client, 'operation_cancel', { operationId: withdraw.operationId })).state).toBe('cancelled')
+    await expect(dialog).toBeHidden()
+    expect(calls).toBe(1)
+
+    // Pause only the test chapter's native rendered request digest. The
+    // browser's real combined abort signal releases it before model dispatch.
+    await page.evaluate(() => {
+      const any = AbortSignal.any.bind(AbortSignal)
+      const digest = crypto.subtle.digest.bind(crypto.subtle)
+      let release: (() => void) | undefined
+      AbortSignal.any = signals => {
+        const combined = any(signals)
+        combined.addEventListener('abort', () => release?.(), { once: true })
+        return combined
+      }
+      crypto.subtle.digest = async (algorithm, data) => {
+        const text = new TextDecoder().decode(data)
+        if (text.startsWith('{"promptVersion":') && text.includes('林舟推开旧城门') && text.includes('"messages"')) {
+          crypto.subtle.digest = digest
+          await new Promise<void>(resolve => {
+            release = () => { release = undefined; AbortSignal.any = any; resolve() }
+            document.documentElement.dataset.mcpOrganizationPreDispatch = 'waiting'
+          })
+        }
+        return digest(algorithm, data)
+      }
+    })
+    const beforeDispatch = await invoke(client, 'work_chapter_organization_start', await rerun('organization-stop-before-dispatch'))
+    expect(beforeDispatch.state, beforeDispatch.message).toBe('awaiting_author')
+    await approve()
+    await expect(page.locator('html')).toHaveAttribute('data-mcp-organization-pre-dispatch', 'waiting')
+    const stopped = await invoke(client, 'operation_cancel', { operationId: beforeDispatch.operationId })
+    expect(stopped, JSON.stringify(stopped)).toMatchObject({ state: 'cancelled',
+      result: { runId: expect.any(Number), runState: 'cancelled', modelStop: 'before_dispatch', candidateHash: null } })
+    expect(calls).toBe(1)
+
+    holdNextResponse = true
+    const afterStartArgs = await rerun('organization-stop-dispatched-request')
+    const dispatched = await invoke(client, 'work_chapter_organization_start', afterStartArgs)
+    expect(dispatched.state, dispatched.message).toBe('awaiting_author')
+    await approve()
+    await expect.poll(() => calls).toBe(2)
+    const unknown = await invoke(client, 'operation_cancel', { operationId: dispatched.operationId })
+    releaseModelResponse?.()
+    expect(unknown, JSON.stringify(unknown)).toMatchObject({ state: 'needs_verification',
+      result: { runId: expect.any(Number), runState: 'failed', modelStop: 'result_unknown', candidateHash: null, originalResponses: [] } })
+    const stoppedRunId = unknown.result?.runId as number
+    expect(stoppedRunId).not.toBe(runId)
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect(await invoke(client, 'operation_get', { operationId: dispatched.operationId })).toEqual(unknown)
+    expect(await invoke(client, 'work_chapter_organization_start', afterStartArgs)).toEqual(unknown)
+    expect(await status(stoppedRunId)).toMatchObject({ result: { latest: { runId: stoppedRunId, modelStop: 'result_unknown' } } })
+    expect(await nativeRows()).toEqual({ timeline: ['旧城门开启'], inventory: afterFailure.inventory })
+    expect(calls).toBe(2)
+  } finally {
+    releaseModelResponse?.()
+    await client.close()
+  }
 })
 
 test('MCP shares only the approved native chapter context preview', async ({ page }) => {

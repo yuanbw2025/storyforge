@@ -281,6 +281,25 @@ export async function recoverChapterOrganizationCandidateV1(input: {
   })).snapshot
 }
 
+const stopBeforeDispatch = 'chapter_organization_stopped_before_dispatch'
+const stopWithUnknownResult = 'chapter_organization_stopped_with_unknown_result'
+
+export function readChapterOrganizationStopV1(snapshot: AgentRunSnapshotV1) {
+  if (snapshot.events.some(event => event.type === 'run.cancelled' && event.payload.reason === stopBeforeDispatch)) return 'before_dispatch'
+  if (snapshot.events.some(event => event.type === 'run.failed' && event.payload.code === stopWithUnknownResult)) return 'result_unknown'
+  return null
+}
+
+export function stopChapterOrganizationDurableRunV1(input: {
+  scope: WorkspaceScope
+  snapshot: AgentRunSnapshotV1
+  modelDispatchEntered: boolean
+}): Promise<AgentRunSnapshotV1> {
+  return input.modelDispatchEntered
+    ? append(input.scope, input.snapshot, 'run.failed', { code: stopWithUnknownResult, retryable: false })
+    : append(input.scope, input.snapshot, 'run.cancelled', { reason: stopBeforeDispatch })
+}
+
 export async function failChapterOrganizationDurableStepV1(input: {
   scope: WorkspaceScope
   snapshot: AgentRunSnapshotV1

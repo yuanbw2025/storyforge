@@ -758,7 +758,7 @@ export class McpApplication {
   private readonly voiceActivities = new Map<string, Pick<ReturnType<typeof observeMcpVoice>, 'read' | 'stop'> & { done: Promise<void> }>()
   private longformVoiceCapture?: { transcript?: McpVoiceTranscript }
   private readonly attachments = new McpAttachments()
-  private readonly atlasPaintRequests = new Map<string, { controller: AbortController; settled: Promise<void> }>()
+  private readonly cancellableRequests = new Map<string, { controller: AbortController; settled: Promise<void> }>()
   private readonly coverImageRequests = new Map<number, { controller: AbortController; settled: Promise<void> }>()
   private proseStreamActive = false
   private chapterAfterActive = false
@@ -823,7 +823,7 @@ export class McpApplication {
     for (const voice of this.voiceActivities.values()) voice.stop()
     this.pending.clear()
     this.attachments.clear()
-    for (const request of this.atlasPaintRequests.values()) request.controller.abort()
+    for (const request of this.cancellableRequests.values()) request.controller.abort()
     this.atlasPaintCandidates?.clear()
     this.styleCalibrationDrafts?.clear()
     this.publishApprovals()
@@ -6241,11 +6241,11 @@ export class McpApplication {
     const target = await this.findOperation(id)
     if (!target) throw mcpUnavailable()
     if (!supportsMcpReceipt(target)) return mcpReceiptResult(target)
-    const paint = this.atlasPaintRequests.get(id)
-    if (paint) {
+    const active = this.cancellableRequests.get(id)
+    if (active) {
       await readAuthorizedWorkspace(this.auth)
-      paint.controller.abort()
-      await paint.settled
+      active.controller.abort()
+      await active.settled
       return this.getOperation(id)
     }
     const voice = this.voiceActivities.get(id)
@@ -6494,11 +6494,12 @@ export class McpApplication {
     let clipboardWritten = false
     let markdownViewChanged = false
     let voiceStarted = false
-    const paintController = command.name === 'storyforge_world_map_paint_generate' ? new AbortController() : undefined
-    let settlePaint = () => {}
-    if (paintController) {
-      const settled = new Promise<void>(resolve => { settlePaint = resolve })
-      this.atlasPaintRequests.set(id, { controller: paintController, settled })
+    const controller = command.name === 'storyforge_world_map_paint_generate' || command.name === 'storyforge_work_chapter_organization_start'
+      ? new AbortController() : undefined
+    let settleRequest = () => {}
+    if (controller) {
+      const settled = new Promise<void>(resolve => { settleRequest = resolve })
+      this.cancellableRequests.set(id, { controller, settled })
     }
     try {
       // Start the browser permission check on the author's click. Supply the exact bytes after validating the saved revision.
@@ -6928,9 +6929,9 @@ export class McpApplication {
       nativeClipboard?.cancel()
       this.executing.delete(id)
       finishDesktopApproval()
-      if (paintController) {
-        this.atlasPaintRequests.delete(id)
-        settlePaint()
+      if (controller) {
+        this.cancellableRequests.delete(id)
+        settleRequest()
       }
     }
   }
@@ -7371,7 +7372,7 @@ export class McpApplication {
         if (file?.kind !== 'atlas-paint') throw mcpUnavailable()
         return { state: 'candidate_ready', result: await session.import(this.auth, owner, target, row.id, file) }
       }
-      const signal = this.atlasPaintRequests.get(row.id)?.controller.signal
+      const signal = this.cancellableRequests.get(row.id)?.controller.signal
       if (!signal || pending.atlasPaint?.oldArtHash === undefined) throw mcpUnavailable()
       return session.generate(this.auth, owner, target, row.id, pending.atlasPaint.oldArtHash, pending.model, signal)
     }
@@ -8459,7 +8460,7 @@ export class McpApplication {
       return startMcpChapterOrganization(this.auth, owner, command.args, pending.model, async nativeRunId => {
         const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
         if (!saved) throw mcpUnavailable()
-      })
+      }, this.cancellableRequests.get(row.id)?.controller.signal)
     }
     if (command.name === 'storyforge_work_chapter_organization_read') {
       const { readMcpChapterOrganizationAttachment } = await import('./chapter-organization')
