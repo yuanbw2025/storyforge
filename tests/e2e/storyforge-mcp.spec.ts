@@ -1285,6 +1285,99 @@ async function createNativeProjectFixtures(page: Page) {
   })
 }
 
+test('MCP enforces read, author, and lifecycle grants in all six creation projects', async ({ page }) => {
+  test.setTimeout(150_000)
+  await openHome(page)
+  const fixtures = await createNativeProjectFixtures(page)
+  const productIds = {
+    longform: 'independent.longform', 'short-novel': 'independent.shortform', screenplay: 'independent.screenplay',
+    comic: 'independent.comic', 'motion-drama': 'independent.motion-drama', world: 'world-engine',
+  } as const
+  const labels = {
+    'workspace-author': '授权操作当前工作区', 'workspace-read': '授权读取当前工作区',
+    'workspace-lifecycle': '授权删除当前工作区或其中作品',
+  } as const
+  const matrix: { product: string; grant: keyof typeof labels; tools: number }[] = []
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+
+  for (const fixture of fixtures) {
+    await test.step(fixture.kind, async () => {
+      const { projectId, workId, worldId } = fixture.scope
+      await page.evaluate(async ({ projectId, workId }) => {
+        const path = '/storyforge/src/lib/workspace/works.ts'
+        const { switchActiveWork } = await import(path) as typeof import('../../src/lib/workspace/works')
+        await switchActiveWork(projectId, workId)
+      }, { projectId, workId })
+      await page.goto('./home/settings?project=' + projectId)
+
+      const product = productIds[fixture.kind]
+      const target = fixture.kind === 'world' ? { kind: 'workspace' } : { kind: 'work', workId }
+      let workspace: ToolResponse['result']
+      let edit: Record<string, unknown>
+      let receipt: { operationId: string }
+
+      const verifyGrant = async (grant: keyof typeof labels, verify: (client: Client, tools: string[]) => Promise<void>) => {
+        const client = await connect(page, labels[grant])
+        try {
+          const names = (await client.listTools()).tools.map(tool => tool.name)
+          expect(names).toEqual(listMcpTools(grant, product).map(tool => tool.name))
+          await verify(client, names)
+          await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+          await expect.poll(async () => (await invoke(client, 'workspace_get')).state).toBe('application_unavailable')
+          await expect(client.listTools()).rejects.toThrow('StoryForge connection is unavailable. Check authorization in StoryForge.')
+          matrix.push({ product, grant, tools: names.length })
+        } finally { await client.close() }
+      }
+
+      await verifyGrant('workspace-author', async (client, names) => {
+        expect(names).toContain('storyforge_' + fixture.tool)
+        expect(names).toContain('storyforge_workspace_update_metadata')
+        expect(names).not.toContain('storyforge_workspace_deletion_preview')
+        const current = await invoke(client, 'workspace_get')
+        expect(current).toMatchObject({ state: 'available', result: { projectId, work: { id: workId }, world: { id: worldId } } })
+        expect((await invoke(client, fixture.tool)).state).toBe('available')
+        workspace = current.result
+        const owner = workspace?.[fixture.kind === 'world' ? 'world' : 'work'] as { updatedAt: number }
+        edit = { requestKey: 'verify-project-grant', expectedUpdatedAt: owner.updatedAt, title: fixture.title + '权限核对' }
+        expect((await invoke(client, 'workspace_deletion_preview', { target })).state).toBe('not_available')
+        const pending = await invoke(client, 'workspace_update_metadata', edit)
+        expect(pending).toMatchObject({ state: 'awaiting_author', operationId: expect.any(String) })
+        receipt = { operationId: pending.operationId! }
+        await expect(dialog.getByText('新名称 · ' + edit.title, { exact: true })).toBeVisible()
+        expect((await invoke(client, 'operation_cancel', receipt)).state).toBe('cancelled')
+        expect((await invoke(client, 'operation_get', receipt)).state).toBe('cancelled')
+        expect((await invoke(client, 'workspace_get')).result).toEqual(workspace)
+      })
+
+      await verifyGrant('workspace-read', async (client, names) => {
+        expect(names).toContain('storyforge_' + fixture.tool)
+        expect(names).not.toContain('storyforge_workspace_update_metadata')
+        expect(names).not.toContain('storyforge_workspace_deletion_preview')
+        expect((await invoke(client, 'workspace_get')).result).toEqual(workspace)
+        expect((await invoke(client, fixture.tool)).state).toBe('available')
+        expect((await invoke(client, 'workspace_update_metadata', edit)).state).toBe('not_available')
+        expect((await invoke(client, 'workspace_deletion_preview', { target })).state).toBe('not_available')
+        expect((await invoke(client, 'operation_get', receipt)).state).toBe('not_available')
+        expect((await invoke(client, 'operation_cancel', receipt)).state).toBe('not_available')
+      })
+
+      await verifyGrant('workspace-lifecycle', async (client, names) => {
+        expect(names).toContain('storyforge_workspace_delete')
+        expect(names).not.toContain('storyforge_workspace_get')
+        expect(names).not.toContain('storyforge_' + fixture.tool)
+        expect((await invoke(client, 'workspace_get')).state).toBe('not_available')
+        expect((await invoke(client, fixture.tool)).state).toBe('not_available')
+        expect((await invoke(client, 'workspace_update_metadata', edit)).state).toBe('not_available')
+        expect((await invoke(client, 'operation_get', receipt)).state).toBe('not_available')
+        expect((await invoke(client, 'workspace_deletion_preview', { target }))).toMatchObject({ state: 'available', result: {
+          target, workspaceUid: workspace?.workspaceUid, revision: expect.stringMatching(/^[a-f0-9]{64}$/),
+        } })
+      })
+    })
+  }
+  await test.info().attach('storyforge-mcp-project-grants', { body: JSON.stringify(matrix), contentType: 'application/json' })
+})
+
 test('MCP library opens each authorized creation workbench and requires a fresh project grant', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)
