@@ -9,6 +9,8 @@ import sys
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 
+from PIL import Image, ImageFilter
+
 PICKER_TITLE = "^Select where this site can save changes$"
 PERMISSION_HEADINGS = (
     "allow this site to edit files",
@@ -49,15 +51,33 @@ def normalize(label: str) -> str:
     return label.strip().casefold().replace("’", "'")
 
 
-def screen_labels(scratch: Path):
-    screenshot = scratch / "permission.png"
+def permission_labels(scratch: Path):
+    screenshot = scratch / "screen.png"
     subprocess.run(["scrot", "--overwrite", str(screenshot)], check=True, capture_output=True, timeout=4)
-    result = subprocess.run(["tesseract", str(screenshot), "stdout", "--psm", "11", "tsv"],
+    # Chromium dims the workspace behind a light native permission card.
+    # OCR just that card at double resolution, and translate back to X pixels.
+    with Image.open(screenshot) as screen:
+        top = 100
+        upper_screen = screen.convert("L").crop((0, top, screen.width, 540))
+        components = upper_screen.point(lambda light: 255 if light >= 245 else 0).filter(ImageFilter.MinFilter(15))
+        if not (bounds := components.getbbox()):
+            return
+        left, offset, right, bottom = bounds
+        left, offset = max(0, left - 7), max(0, offset - 7)
+        right, bottom = min(screen.width, right + 7), min(upper_screen.height, bottom + 7)
+        card = screen.crop((left, top + offset, right, top + bottom))
+        crop = scratch / "card.png"
+        card.resize((card.width * 2, card.height * 2), Image.Resampling.BICUBIC).save(crop)
+    result = subprocess.run(["tesseract", str(crop), "stdout", "--psm", "11", "tsv"],
                             check=True, capture_output=True, text=True, timeout=8)
     lines = {}
     for word in csv.DictReader(result.stdout.splitlines(), delimiter="\t"):
-        if word["level"] == "5" and word["text"].strip() and 85 < int(word["top"]) < 540:
+        if word["level"] == "5" and word["text"].strip():
             key = (word["block_num"], word["par_num"], word["line_num"])
+            word["left"] = left + int(word["left"]) // 2
+            word["top"] = top + offset + int(word["top"]) // 2
+            word["width"] = int(word["width"]) // 2
+            word["height"] = int(word["height"]) // 2
             lines.setdefault(key, []).append(word)
     for words in lines.values():
         group = []
@@ -77,11 +97,11 @@ def choose_permission(labels, seconds: float):
     caption = ""
     with TemporaryDirectory(prefix="storyforge-chromium-prompt-") as scratch:
         while monotonic() < deadline:
-            groups = list(screen_labels(Path(scratch)))
+            groups = list(permission_labels(Path(scratch)))
             text = [" ".join(word["text"] for word in group) for group in groups]
             caption = normalize(" ".join(text))
             heading = next((part for part in PERMISSION_HEADINGS if part in caption), None)
-            if heading and "original project folder" in caption:
+            if heading and "original" in caption and "project folder" in caption:
                 for label in labels:
                     for words, found in zip(groups, text):
                         if normalize(found) != normalize(label):

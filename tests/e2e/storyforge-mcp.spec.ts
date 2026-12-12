@@ -1609,10 +1609,8 @@ test('MCP uses the real Chromium folder permission controls on Linux', async ({ 
     await approval(first).getByRole('button', { name: '选择 MCP 工作区文件夹', exact: true }).click()
     expect(await driveNative('folder', folderPath)).toMatchObject({ folder: folderName })
     const selected = approval(first).getByText(`选定目录 · ${folderName}`, { exact: true })
-    await expect.poll(async () => {
-      if (!await selected.isVisible()) await driveNative('permission', '1', 'Allow', 'Allow this time')
-      return selected.isVisible()
-    }, { timeout: 16_000 }).toBe(true)
+    expect(await driveNative('permission', '12', 'Allow this time', 'Allow')).toMatchObject({ button: expect.any(String) })
+    await expect(selected).toBeVisible()
     expect((await invoke(client, 'project_folder_snapshot_get')).result?.bound).toBe(false)
     await confirm(first)
     expect((await waitForOperation(client, bind.operationId!, 'committed')).result).toMatchObject({ bound: true, writable: true })
