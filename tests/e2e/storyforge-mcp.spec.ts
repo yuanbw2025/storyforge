@@ -6503,9 +6503,18 @@ test('MCP creates screenplay, comic and motion adaptations from exact approved n
     return { source, otherChapterId }
   })
   await page.goto('./home/settings?project=' + data.source.projectId)
-  const author = await connect(page, '授权操作当前工作区')
+  let author = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
   const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const nativeRows = () => page.evaluate(async projectId => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return Promise.all([
+      db.works.where('projectId').equals(projectId).count(),
+      db.adaptationProjects.where('projectId').equals(projectId).count(),
+      db.adaptationSourceUnits.where('projectId').equals(projectId).count(),
+    ])
+  }, data.source.projectId)
   let screenplayId: number | undefined
   let sourceChapterId = 0
   const replacement = '作者保存的新段落在码头前停住。'
@@ -6533,6 +6542,45 @@ test('MCP creates screenplay, comic and motion adaptations from exact approved n
     const current = await preview(sourceChapterId)
     expect(current.result?.sourceHash).not.toBe(selected.result?.sourceHash)
 
+    const before = await nativeRows()
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const storeName = db.workNoteOperationReceipts.name
+      const add = IDBObjectStore.prototype.add
+      let attempts = 0
+      IDBObjectStore.prototype.add = function (...args: Parameters<typeof add>) {
+        if (this.name === storeName) {
+          attempts += 1
+          throw new DOMException('isolated adaptation receipt failure', 'QuotaExceededError')
+        }
+        return add.apply(this, args)
+      }
+      Object.assign(window, { restoreAdaptationReceipt: () => {
+        IDBObjectStore.prototype.add = add
+        return attempts
+      } })
+    })
+    let receiptAttempts: number
+    let settled: ToolResponse | undefined
+    try {
+      const failed = await invoke(author, 'adaptation_create', {
+        requestKey: 'adaptation-receipt-failure', title: '未提交的改编', target: { medium: 'screenplay' },
+        sourceHash: current.result?.sourceHash, selection,
+      })
+      expect(failed.state).toBe('awaiting_author')
+      await approve()
+      await expect.poll(async () => {
+        settled = await invoke(author, 'operation_get', { operationId: failed.operationId })
+        return ['awaiting_author', 'running'].includes(settled.state)
+      }).toBe(false)
+    } finally {
+      receiptAttempts = await page.evaluate(() => (window as Window & { restoreAdaptationReceipt: () => number }).restoreAdaptationReceipt())
+    }
+    expect({ receiptAttempts, settled, native: await nativeRows() }).toMatchObject({
+      receiptAttempts: 1, settled: { state: 'needs_verification' }, native: before,
+    })
+
     const cases = [
       { title: '石阶剧集', target: { medium: 'screenplay', format: 'series', episodeCount: 2, targetMinutesPerEpisode: 30 },
         settings: { format: 'series', episodeCount: 2, targetMinutesPerEpisode: 30 }, path: '/script/source' },
@@ -6551,13 +6599,34 @@ test('MCP creates screenplay, comic and motion adaptations from exact approved n
       const result = await waitForOperation(author, operation.operationId!, 'committed')
       expect(result.result).toMatchObject({
         medium: item.target.medium, title: item.title, state: 'source-frozen', sourceWorkId: data.source.workId,
+        sourceHash: current.result?.sourceHash, sourceStats: { coverage: 'full-text', writtenChapterCount: 1 },
         targetSpec: item.settings, manifestVersion: 1, path: item.path + '?work=' + result.result?.workId,
       })
-      expect(await invoke(author, 'adaptation_create', input)).toMatchObject({ operationId: operation.operationId, state: 'committed' })
+      if (item.target.medium === 'screenplay') {
+        screenplayId = result.result?.workId as number
+        const adjusted = await page.evaluate(async ({ scope, workId }) => {
+          const path = '/storyforge/src/lib/adaptation/source-manifest.ts'
+          const { getAdaptationForWork, updateScreenplayTargetSpecV1 } = await import(path) as typeof import('../../src/lib/adaptation/source-manifest')
+          const current = await getAdaptationForWork(workId)
+          if (current?.medium !== 'screenplay') throw Error('The target screenplay was not created.')
+          const updated = await updateScreenplayTargetSpecV1({
+            scope: { ...scope, workId }, expectedRevision: current.revision,
+            targetSpec: { ...current.targetSpec, targetMinutesPerEpisode: 45 },
+          })
+          return updated.targetSpec
+        }, { scope: data.source, workId: screenplayId })
+        expect(adjusted).toMatchObject({ format: 'series', episodeCount: 2, targetMinutesPerEpisode: 45 })
+        await simulateMcpReplyLoss(page, operation.operationId!)
+        await author.close()
+        await page.goto('./home/settings?project=' + data.source.projectId)
+        author = await connect(page, '授权操作当前工作区')
+        expect(await invoke(author, 'operation_get', { operationId: operation.operationId })).toEqual(result)
+      }
+      expect(await invoke(author, 'adaptation_create', input)).toEqual(result)
       expect((await invoke(author, 'workspace_get')).result).toMatchObject({ work: { id: data.source.workId, kind: 'novel' } })
-      if (item.target.medium === 'screenplay') screenplayId = result.result?.workId as number
     }
     expect(screenplayId).toBeGreaterThan(0)
+    expect((await nativeRows())[0]).toBe(before[0] + cases.length)
   } finally {
     await author.close()
   }
@@ -6567,7 +6636,7 @@ test('MCP creates screenplay, comic and motion adaptations from exact approved n
   try {
     const state = await invoke(reader, 'adaptation_get')
     expect(state.result).toMatchObject({ workId: screenplayId, sourceWorkId: data.source.workId,
-      manifestVersion: 1, state: 'source-frozen' })
+      manifestVersion: 1, state: 'brief-review' })
     const units = state.result?.sourceUnits as { sourceUnitKey: string; sourceKind: string; label: string }[]
     const chapterUnits = units.filter(unit => unit.sourceKind === 'chapter')
     expect(chapterUnits).toHaveLength(1)

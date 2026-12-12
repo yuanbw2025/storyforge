@@ -11,7 +11,8 @@ import { evaluateCurrentProductEntryV1, productCatalogIdForWorkV1 } from '../pro
 import type { AdaptationProject } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { effectiveWorkKind } from '../workspace/work-kind'
-import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { applyMcpWorkEditWithReceipt, recordMcpWorkEdit, recoverMcpWorkEdit } from './work-edit-receipts'
 
 type SourcePreview = McpToolArguments['storyforge_adaptation_source_preview']
 type AdaptationCreate = McpToolArguments['storyforge_adaptation_create']
@@ -96,6 +97,21 @@ function describeRoot(root: AdaptationProject) {
   }
 }
 
+type McpAdaptationCreationResult = ReturnType<typeof describeRoot> & {
+  workCode: string
+  title: string
+  sourceHash: string
+  sourceStats: Awaited<ReturnType<typeof createAdaptation>>['sourceStats']
+  targetSpec: AdaptationProject['targetSpec']
+}
+
+export type McpAdaptationCreationReceipt = { change: 'create-adaptation'; adaptation: McpAdaptationCreationResult }
+
+export async function recoverMcpAdaptationCreation(auth: McpAuthorization, operationId: string, targetWorkCode: string) {
+  const result = await recoverMcpWorkEdit(auth, operationId)
+  return result?.change === 'create-adaptation' && result.adaptation.workCode === targetWorkCode ? result.adaptation : undefined
+}
+
 export async function readMcpCreatedAdaptation(owner: WorkspaceOwnershipResolution, targetWorkCode: string) {
   assertSourceNovel(owner)
   const work = await db.works.where('[projectId+code]').equals([owner.scope.projectId, targetWorkCode]).first()
@@ -109,28 +125,39 @@ export async function readMcpCreatedAdaptation(owner: WorkspaceOwnershipResoluti
 
 export async function createMcpAdaptation(
   owner: WorkspaceOwnershipResolution, auth: McpAuthorization, targetWorkCode: string, input: AdaptationCreate,
+  operation: { id: string; expiresAt: number },
 ) {
-  const { target } = await checkMcpAdaptationCreation(owner, input)
-  try {
-    const created = await createAdaptation({
-      ...target, title: input.title, sourceScope: owner.scope, sourceWorkId: owner.scope.workId, sourceSelection: input.selection,
-    }, {
-      targetWorkCode, expectedSourceHash: input.sourceHash, keepSourceActive: true,
-      assertCommitAuthority: () => {
-        assertProductAvailable(target.medium)
-        return assertWorkspaceCommitAuthority(auth)
-      },
-    })
-    const actual = await readMcpCreatedAdaptation(owner, targetWorkCode)
-      .catch(() => { throw Error('The new adaptation could not be verified after commit.') })
-    if (actual.adaptationId !== created.adaptation.id || actual.manifestHash !== created.adaptation.activeSourceManifestHash) {
-      throw Error('The new adaptation’s frozen source could not be verified.')
+  return applyMcpWorkEditWithReceipt(() => recoverMcpAdaptationCreation(auth, operation.id, targetWorkCode), async () => {
+    const { target } = await checkMcpAdaptationCreation(owner, input)
+    try {
+      await createAdaptation({
+        ...target, title: input.title, sourceScope: owner.scope, sourceWorkId: owner.scope.workId, sourceSelection: input.selection,
+      }, {
+        targetWorkCode, expectedSourceHash: input.sourceHash, keepSourceActive: true,
+        authority: {
+          tables: [db.workNoteOperationReceipts],
+          assertBeforeChange: transaction => {
+            guardMcpTransaction(auth, transaction)
+            assertProductAvailable(target.medium)
+            return assertWorkspaceCommitAuthority(auth, transaction)
+          },
+          record: (created, transaction) => {
+            assertProductAvailable(target.medium)
+            return recordMcpWorkEdit(auth, transaction, operation, {
+              change: 'create-adaptation',
+              adaptation: {
+                ...describeRoot(created.adaptation), workCode: created.targetWork.code, title: created.targetWork.title,
+                sourceHash: input.sourceHash, sourceStats: created.sourceStats, targetSpec: created.adaptation.targetSpec,
+              },
+            })
+          },
+        },
+      })
+    } catch (error) {
+      if (error instanceof AdaptationSourceConflictError) throw new McpActionError('conflict', error.message)
+      throw error
     }
-    return { ...actual, sourceHash: input.sourceHash, sourceStats: created.sourceStats, targetSpec: created.adaptation.targetSpec }
-  } catch (error) {
-    if (error instanceof AdaptationSourceConflictError) throw new McpActionError('conflict', error.message)
-    throw error
-  }
+  })
 }
 
 export async function readMcpAdaptationRoot(owner: WorkspaceOwnershipResolution, transaction?: Transaction) {

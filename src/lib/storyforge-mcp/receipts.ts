@@ -96,6 +96,7 @@ export interface McpReceipt {
     change: McpToolArguments['storyforge_world_map_recover']['change'] }
   nativeLayoutHash?: string
   nativeAdaptationWorkCode?: string
+  nativeAdaptationReceiptRequired?: true
   nativeDocumentSessionId?: number
   nativeDocumentChunkIndex?: number
   nativeDocumentCandidateHash?: string
@@ -172,7 +173,7 @@ type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | '
   'nativeMotionRecoveryOperationId' | 'nativeComicRecoveryOperationId' | 'nativeCandidateDraft' | 'nativeComicImageRequest' | 'nativeChapterOpening' |
   'nativeEditorHistory' | 'nativeEditorSelection' | 'nativeProseChapterId' | 'nativeParentRunId' | 'nativeRunId' |
   'nativeNodeRunControl' | 'nativeHistoryDraftGroupId' | 'nativeHistoryRunChange' | 'nativeWorldOriginRunChange' |
-  'nativeGeographyConcept' | 'nativeOutlineBatch' | 'nativeNodeId' | 'nativeLayoutHash' | 'nativeAdaptationWorkCode' |
+  'nativeGeographyConcept' | 'nativeOutlineBatch' | 'nativeNodeId' | 'nativeLayoutHash' | 'nativeAdaptationWorkCode' | 'nativeAdaptationReceiptRequired' |
   'nativeDocumentSessionId' | 'nativeDocumentChunkIndex' | 'nativeDocumentCandidateHash' | 'nativeDocumentSourceTextHash' |
   'nativeAtlasPaintTarget' | 'nativeMapAdoptionOrigin' | 'nativeMapRecovery' | 'nativeCharacterRelationResumeOperationId' |
   'nativeWorkshopInstall'>>

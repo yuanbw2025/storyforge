@@ -11,9 +11,11 @@ import type {
   MotionDramaProductionV1,
   MotionDramaTargetSpecV1,
   OutlineNode,
+  Project,
   ScreenplayTargetSpecV1,
   StoryCore,
   Work,
+  World,
   WorkspaceScope,
 } from '../types'
 import { resolveCanonicalChapterSequence } from '../ai/chapter-memory/canonical-chapter-sequence'
@@ -22,7 +24,7 @@ import { countWords, htmlToPlainText } from '../utils/html'
 import { buildWorkRecord } from '../workspace/works'
 import { effectiveWorkKind } from '../workspace/work-kind'
 import { isWorkCode } from '../memory/identity'
-import { assertRecordInScope, readOwnedRows, resolveScope, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
+import { assertRecordInScope, readOwnedRows, readOwnedRowsInTransactionV1, resolveScope, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
 import {
   assertAdaptationBriefV1,
   assertAdaptationPlanV1,
@@ -336,11 +338,12 @@ export async function resolveAdaptationSourceManifest(input: {
   }
 }
 
-async function readSourceRows(scope: WorkspaceScope): Promise<{ outlines: OutlineNode[]; chapters: Chapter[]; storyCores: StoryCore[] }> {
+async function readSourceRows(scope: WorkspaceScope, transaction?: Transaction): Promise<{ outlines: OutlineNode[]; chapters: Chapter[]; storyCores: StoryCore[] }> {
+  const read = <T>(table: 'outlineNodes' | 'chapters' | 'storyCores') => transaction
+    ? readOwnedRowsInTransactionV1<T>(transaction, scope, table, { owner: 'work' })
+    : readOwnedRows<T>(scope, table, { owner: 'work' })
   const [outlines, chapters, storyCores] = await Promise.all([
-    readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }),
-    readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' }),
-    readOwnedRows<StoryCore>(scope, 'storyCores', { owner: 'work' }),
+    read<OutlineNode>('outlineNodes'), read<Chapter>('chapters'), read<StoryCore>('storyCores'),
   ])
   return { outlines, chapters, storyCores }
 }
@@ -427,23 +430,29 @@ function selectionRootFields(selection: AdaptationSourceSelectionV1): Pick<Adapt
   }
 }
 
-export function adaptationCreationTransactionTablesV1() {
-  return scopeTransactionTables(db.outlineNodes, db.chapters, db.storyCores, db.adaptationProjects, db.adaptationSourceUnits, db.motionDramaProductions)
+export function adaptationCreationTransactionTablesV1(...tables: Table[]) {
+  return scopeTransactionTables(db.outlineNodes, db.chapters, db.storyCores, db.adaptationProjects, db.adaptationSourceUnits, db.motionDramaProductions, ...tables)
+}
+
+type AdaptationCreationResult = {
+  adaptation: AdaptationProject
+  targetWork: Work
+  scope: WorkspaceScope
+  sourceStats: Pick<ResolvedSourceManifestV1, 'coverage' | 'writtenChapterCount' | 'totalWordCount' | 'outlineOnlyUnitCount'>
 }
 
 export async function createAdaptation(input: CreateAdaptationInput, options: {
   expectedSourceHash?: string
   targetWorkCode?: string
   keepSourceActive?: boolean
-  assertCommitAuthority?: () => Promise<void>
-} = {}): Promise<{
-  adaptation: AdaptationProject
-  targetWork: Work
-  scope: WorkspaceScope
-  sourceStats: Pick<ResolvedSourceManifestV1, 'coverage' | 'writtenChapterCount' | 'totalWordCount' | 'outlineOnlyUnitCount'>
-}> {
+  authority?: {
+    tables: Table[]
+    assertBeforeChange: (transaction: Transaction) => Promise<void>
+    record: (result: AdaptationCreationResult, transaction: Transaction) => Promise<void>
+  }
+} = {}): Promise<AdaptationCreationResult> {
   input = structuredClone(input)
-  const { expectedSourceHash, targetWorkCode, keepSourceActive, assertCommitAuthority } = options
+  const { expectedSourceHash, targetWorkCode, keepSourceActive, authority } = options
   if (targetWorkCode !== undefined && !isWorkCode(targetWorkCode)) throw Error('[adaptation] 目标 Work 编号无效')
   if (input.medium === 'screenplay') assertScreenplayTargetSpecV1(input.targetSpec)
   else if (input.medium === 'comic') assertComicTargetSpecV1(input.targetSpec)
@@ -451,19 +460,24 @@ export async function createAdaptation(input: CreateAdaptationInput, options: {
   const sourceScope = await resolveScope({ scope: input.sourceScope })
   if (sourceScope.workId !== input.sourceWorkId) throw new Error('[adaptation] sourceWorkId 必须等于授权 scope.workId')
   const now = Date.now()
-  return db.transaction('rw', adaptationCreationTransactionTablesV1(), async () => {
+  return db.transaction('rw', adaptationCreationTransactionTablesV1(...(authority?.tables ?? [])), async transaction => {
+    const projects = transaction.table<Project, number>(db.projects.name)
+    const worlds = transaction.table<World, number>(db.worlds.name)
+    const works = transaction.table<Work, number>(db.works.name)
+    const adaptations = transaction.table<AdaptationProject, number>(db.adaptationProjects.name)
+    const sourceUnits = transaction.table<AdaptationSourceUnit, number>(db.adaptationSourceUnits.name)
     const [project, world, sourceWork] = await Promise.all([
-      db.projects.get(sourceScope.projectId),
-      db.worlds.get(sourceScope.worldId),
-      db.works.get(sourceScope.workId),
+      projects.get(sourceScope.projectId),
+      worlds.get(sourceScope.worldId),
+      works.get(sourceScope.workId),
     ])
     if (!project || !world || !sourceWork || sourceWork.projectId !== project.id || sourceWork.worldId !== world.id) throw new Error('[adaptation] 来源 scope 无效')
     if (effectiveWorkKind(sourceWork) !== 'novel') throw new Error('[adaptation] 改编来源必须是小说 Work')
-    if (assertCommitAuthority) await Dexie.waitFor(assertCommitAuthority())
-    if (targetWorkCode !== undefined && await db.works.where('[projectId+code]').equals([project.id!, targetWorkCode]).count()) {
+    if (authority) await Dexie.waitFor(authority.assertBeforeChange(transaction))
+    if (targetWorkCode !== undefined && await works.where('[projectId+code]').equals([project.id!, targetWorkCode]).count()) {
       throw new AdaptationSourceConflictError('[adaptation] 目标 Work 编号已被使用')
     }
-    const rows = await readSourceRows(sourceScope)
+    const rows = await Dexie.Promise.resolve(readSourceRows(sourceScope, transaction))
     const targetWorkRow = buildWorkRecord({
       projectId: project.id!,
       worldId: world.id!,
@@ -480,7 +494,7 @@ export async function createAdaptation(input: CreateAdaptationInput, options: {
       now,
     })
     if (targetWorkCode !== undefined) targetWorkRow.code = targetWorkCode
-    const targetWorkId = await db.works.add(targetWorkRow) as number
+    const targetWorkId = await works.add(targetWorkRow)
     const targetScope = { projectId: project.id!, worldId: world.id!, workId: targetWorkId }
     const rootSeed = stampNewRecord(targetScope, 'adaptationProjects', {
       projectId: project.id!,
@@ -505,7 +519,7 @@ export async function createAdaptation(input: CreateAdaptationInput, options: {
       createdAt: now,
       updatedAt: now,
     } as AdaptationProject, { owner: 'work' })
-    const adaptationProjectId = await db.adaptationProjects.add(rootSeed) as number
+    const adaptationProjectId = await adaptations.add(rootSeed)
     const manifest = await resolveAdaptationSourceManifest({
       sourceWork,
       selection: input.sourceSelection,
@@ -521,11 +535,11 @@ export async function createAdaptation(input: CreateAdaptationInput, options: {
     const root = { ...rootSeed, id: adaptationProjectId, sourceCoverage: manifest.coverage, activeSourceManifestHash: manifest.manifestHash } as AdaptationProject
     const targetWork = { ...targetWorkRow, id: targetWorkId }
     assertAdaptationProjectInvariant(root, targetWork, sourceWork)
-    await db.adaptationProjects.update(adaptationProjectId, {
+    await adaptations.update(adaptationProjectId, {
       sourceCoverage: manifest.coverage,
       activeSourceManifestHash: manifest.manifestHash,
     })
-    await db.adaptationSourceUnits.bulkAdd(manifest.units.map(unit => stampNewRecord(targetScope, 'adaptationSourceUnits', unit, { owner: 'work' })))
+    await sourceUnits.bulkAdd(manifest.units.map(unit => stampNewRecord(targetScope, 'adaptationSourceUnits', unit, { owner: 'work' })))
     if (input.medium === 'motion-drama') {
       const production: MotionDramaProductionV1 = stampNewRecord(targetScope, 'motionDramaProductions', {
         projectId: project.id!,
@@ -540,13 +554,12 @@ export async function createAdaptation(input: CreateAdaptationInput, options: {
         createdAt: now,
         updatedAt: now,
       }, { owner: 'work' })
-      await db.motionDramaProductions.add(production)
+      await transaction.table<MotionDramaProductionV1, number>(db.motionDramaProductions.name).add(production)
     }
     if (!keepSourceActive) {
-      await db.projects.update(project.id!, { activeWorldId: world.id!, activeWorkId: targetWork.id!, updatedAt: now })
+      await projects.update(project.id!, { activeWorldId: world.id!, activeWorkId: targetWork.id!, updatedAt: now })
     }
-    if (assertCommitAuthority) await Dexie.waitFor(assertCommitAuthority())
-    return {
+    const result: AdaptationCreationResult = {
       adaptation: root,
       targetWork,
       scope: targetScope,
@@ -557,6 +570,8 @@ export async function createAdaptation(input: CreateAdaptationInput, options: {
         outlineOnlyUnitCount: manifest.outlineOnlyUnitCount,
       },
     }
+    if (authority) await Dexie.waitFor(authority.record(result, transaction))
+    return result
   })
 }
 

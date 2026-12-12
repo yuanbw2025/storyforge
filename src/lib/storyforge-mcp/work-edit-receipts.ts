@@ -4,6 +4,7 @@ import { db } from '../db/schema'
 import type { WorkNoteOperationResultV1 } from '../types/note'
 import type { ChapterStatus } from '../types/outline'
 import { assertMcpAuthorization, assertWorkspaceCommitAuthority, mcpUnavailable, type McpAuthorization } from './authorization'
+import type { McpAdaptationCreationReceipt } from './adaptation'
 import type { describeMcpChapter } from './chapters'
 import type { McpLongformCompletionResult } from './longform-completion'
 import type { McpWorkInfoResult } from './work-info'
@@ -12,7 +13,7 @@ import type { McpFolderChapterDeletionReceipt } from './folder-chapter-deletion'
 
 export type McpChapterStatusResult = { change: 'set-chapter-status'; previousStatus: ChapterStatus; chapter: ReturnType<typeof describeMcpChapter> }
 type WorkEditResult = WorkNoteOperationResultV1 | McpChapterStatusResult | McpLongformCompletionResult | McpWorkInfoResult
-  | McpWorkspaceMetadataResult | McpFolderChapterDeletionReceipt
+  | McpWorkspaceMetadataResult | McpFolderChapterDeletionReceipt | McpAdaptationCreationReceipt
 
 export interface WorkEditOperationReceiptV1 {
   operationId: string

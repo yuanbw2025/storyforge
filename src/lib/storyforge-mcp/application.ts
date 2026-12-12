@@ -3370,10 +3370,15 @@ export class McpApplication {
       }
     }
     if (row.name === 'storyforge_adaptation_create' && row.nativeAdaptationWorkCode) {
-      const { readMcpCreatedAdaptation } = await import('./adaptation')
+      if (this.executing.has(row.id) || (row.state === 'committed' && row.result)) return result
+      const { recoverMcpAdaptationCreation, readMcpCreatedAdaptation } = await import('./adaptation')
       const owner = await readAuthorizedWorkspace(this.auth)
-      const actual = await readMcpCreatedAdaptation(owner, row.nativeAdaptationWorkCode).catch(() => undefined)
-      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+      const receipt = await recoverMcpAdaptationCreation(this.auth, row.id, row.nativeAdaptationWorkCode)
+      if (receipt) return { state: 'committed', operationId: row.id, result: receipt }
+      if (!row.nativeAdaptationReceiptRequired) {
+        const legacy = await readMcpCreatedAdaptation(owner, row.nativeAdaptationWorkCode).catch(() => undefined)
+        if (legacy) return { state: 'committed', operationId: row.id, result: legacy }
+      }
     }
     if (row.nativeRunId && (row.name === 'storyforge_short_novel_candidate_adopt' || row.name === 'storyforge_short_novel_candidate_reject')) {
       const { recoverMcpShortNovelDecision } = await import('./short-novel')
@@ -6064,6 +6069,7 @@ export class McpApplication {
       ...(command.name === 'storyforge_work_world_derive' ? { nativeDerivedRelease: command.args.publish === true } : {}),
       ...(command.name === 'storyforge_adaptation_create' || command.name === 'storyforge_workspace_create_motion_drama'
         || command.name === 'storyforge_workspace_create_motion_drama_from_file' ? { nativeAdaptationWorkCode: generateWorkCode() } : {}),
+      ...(command.name === 'storyforge_adaptation_create' ? { nativeAdaptationReceiptRequired: true as const } : {}),
       ...(command.name === 'storyforge_document_import_parse_next' || command.name === 'storyforge_document_import_candidate_adopt'
         ? { nativeDocumentSessionId: command.args.sessionId, nativeDocumentChunkIndex: command.args.chunkIndex } : {}),
       ...(command.name === 'storyforge_document_import_cancel' ? { nativeDocumentSessionId: command.args.sessionId } : {}),
@@ -8944,7 +8950,7 @@ export class McpApplication {
     if (command.name === 'storyforge_adaptation_create') {
       if (!row.nativeAdaptationWorkCode) throw mcpUnavailable()
       const { createMcpAdaptation } = await import('./adaptation')
-      return { state: 'committed', result: await createMcpAdaptation(owner, this.auth, row.nativeAdaptationWorkCode, command.args) }
+      return { state: 'committed', result: await createMcpAdaptation(owner, this.auth, row.nativeAdaptationWorkCode, command.args, row) }
     }
     if (command.name === 'storyforge_adaptation_reopen') {
       const { reopenMcpAdaptation } = await import('./adaptation-reopen')

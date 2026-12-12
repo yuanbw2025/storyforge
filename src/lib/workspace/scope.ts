@@ -261,13 +261,15 @@ export function readOwnedRowsInTransactionV1<T = Record<string, unknown>>(
   transaction: Transaction,
   scope: WorldOwnerScope,
   tableName: 'histories' | 'worldGroups' | 'narrativeSummaryNodes' | 'inspirationWorkspaces' | 'agentConversations'
-    | 'workCharacterBindings' | 'characters' | 'geographies' | 'creativeRules' | 'referenceAnalysisRuns' | 'referenceChunkAnalysis',
+    | 'workCharacterBindings' | 'characters' | 'geographies' | 'creativeRules' | 'referenceAnalysisRuns' | 'referenceChunkAnalysis'
+    | 'outlineNodes' | 'chapters' | 'storyCores',
   options: ScopeReadOptions & { owner: 'world' | 'work' },
 ): Promise<T[]> {
   try {
     const workAuthor = (tableName === 'narrativeSummaryNodes' || tableName === 'inspirationWorkspaces' || tableName === 'agentConversations'
       || tableName === 'workCharacterBindings' || tableName === 'creativeRules'
-      || tableName === 'referenceAnalysisRuns' || tableName === 'referenceChunkAnalysis')
+      || tableName === 'referenceAnalysisRuns' || tableName === 'referenceChunkAnalysis'
+      || tableName === 'outlineNodes' || tableName === 'chapters' || tableName === 'storyCores')
       && options.owner === 'work'
     const worldAuthor = (tableName === 'histories' || tableName === 'worldGroups' || tableName === 'characters' || tableName === 'geographies')
       && options.owner === 'world'
