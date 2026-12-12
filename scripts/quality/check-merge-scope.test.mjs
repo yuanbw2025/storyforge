@@ -2059,3 +2059,11 @@ test('narrator voice metadata and both caption readers select their existing lan
     assert.ok(selected.units.includes('tests/regression/R-TTRPGOPEN10-voice-studio.test.tsx'), file)
   }
 })
+
+test('builtin chat starter reads and new-draft defaults select the shared localized preview and creation checks', () => {
+  for (const file of ['src/lib/character-interaction/starter-experiences.ts', 'src/components/character-interaction/StarterExperiences.tsx', 'src/lib/character-interaction/default-settings.ts']) {
+    const selected = plan([file], present)
+    assert.ok(selected.units.includes('tests/regression/R-CHAT-08-starter-experiences.test.ts'), file)
+    assert.ok(selected.units.includes('tests/regression/R-CHAT-08-starter-experiences-ui.test.tsx'), file)
+  }
+})

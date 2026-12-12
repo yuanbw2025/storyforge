@@ -15,8 +15,8 @@
     "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 16306,
-    "boundTableLookupOccurrences": 51823,
+    "bindingReviewOccurrences": 16251,
+    "boundTableLookupOccurrences": 51878,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 2156,
     "boundCanonicalPresentationOccurrences": 4088,
@@ -24,7 +24,7 @@
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 3065,
-    "retainedCodeTokens": 97117,
+    "retainedCodeTokens": 97224,
     "localeRuleReviewTokens": 873,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -1033,51 +1033,36 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "9385e0917ed991587cc2be089cf9f3f8c0f8111d",
+    "baseCommit": "d226dfaf8729725e910911c383e27e48f89d5885",
     "files": [
       {
-        "path": "src/lib/ttrpg/narration-listening-preferences.ts",
+        "path": "src/lib/character-interaction/starter-experiences.ts",
         "before": {
-          "sha256": "2e5bfbc8356b0c3712d5b14e27baedd66b367e996c3709578e8f85169d1ffce4",
-          "occurrences": 7,
-          "pending": 2,
-          "bound": 5
+          "sha256": "f04a137dc7fc2ab552b485e235817383a7803945eabe0379453c5caf35a125af",
+          "occurrences": 56,
+          "pending": 55,
+          "bound": 1
         },
         "after": {
-          "sha256": "2e5bfbc8356b0c3712d5b14e27baedd66b367e996c3709578e8f85169d1ffce4",
-          "occurrences": 7,
-          "pending": 2,
-          "bound": 5
+          "sha256": "6b2c096bc2820447beadc50e6905543bf3ac47dd733538ca7206e80d8e8084e7",
+          "occurrences": 56,
+          "pending": 0,
+          "bound": 56
         }
       },
       {
-        "path": "src/components/ttrpg/TtrpgNarrationListeningSettings.tsx",
+        "path": "src/components/character-interaction/StarterExperiences.tsx",
         "before": {
-          "sha256": "7497dbeceeb8243e8903c644ff96065c3633e069fd6e605e76edb5cb2916dffc",
-          "occurrences": 14,
+          "sha256": "94a8a1899bdada9a275aff0cbbd9601dda1c02cca8809b904e8ee834d3cd675b",
+          "occurrences": 15,
           "pending": 0,
-          "bound": 14
+          "bound": 15
         },
         "after": {
-          "sha256": "c8750a89ee9fc6780ef9305b162bdc45bcb3ca2ad046cd457a3edbdbc6875f7c",
-          "occurrences": 14,
+          "sha256": "82887acf04aba31dd365995f7a0c4ef1055fd42b158509598557c9517e217f8e",
+          "occurrences": 15,
           "pending": 0,
-          "bound": 14
-        }
-      },
-      {
-        "path": "src/components/ttrpg/TtrpgOpenVoiceStudio.tsx",
-        "before": {
-          "sha256": "ac3c84e1924066c957a6625e3e0c09bc0fb0d69a18fef3969bc58a0cef32718e",
-          "occurrences": 115,
-          "pending": 0,
-          "bound": 115
-        },
-        "after": {
-          "sha256": "e522e233c595e9ef971da8caced68f850e19b07f5c8f388f978f794cd4c020dd",
-          "occurrences": 115,
-          "pending": 0,
-          "bound": 115
+          "bound": 15
         }
       },
       {
@@ -1089,7 +1074,7 @@
           "bound": 0
         },
         "after": {
-          "sha256": "427717a155f8b65c40af07b8bbc309dd80debc6207e27968b30dbb7eca88ddf6",
+          "sha256": "31f91c19a524ab0911d94d57c40faee731d90383f4716ad27e753b12f71c7c0f",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1104,7 +1089,7 @@
           "bound": 0
         },
         "after": {
-          "sha256": "277c98473b09e68dd20437fb63727a8392b657f7ca1bd7a197d61072120c83f4",
+          "sha256": "c149323c601ef8ee360674faf5961d9a6967129d28ba28456610474ecf45e79a",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1114,7 +1099,7 @@
     "wholeProjectRescanned": false
   },
   "latestProofReuse": {
-    "reason": "Localize both fixed narrator caption readers; voice identity, profile, preferences, samples and all native resources unchanged; pinned dependencies verified",
+    "reason": "Localize fixed project starter catalogue and readonly preview; original creation and save service unchanged; all native proof dependencies verified",
     "checkedWitnesses": 275,
     "uniquePaths": 188,
     "wholeProjectAccepted": false
