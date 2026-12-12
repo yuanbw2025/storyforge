@@ -303,7 +303,8 @@ type CodexProductionConsent = import('./codex-production').CodexProductionReview
 type ProseConsent = { title: string; path?: string; operation?: 'generate' | 'continue';
   instruction?: string; draft?: string; action?: 'adopt' | 'reject' | 'revise'; control?: 'stop' | 'end' | 'resume';
   lengthPlan?: Awaited<ReturnType<typeof import('./prose').previewMcpProseGeneration>>['lengthPlan']; replacing?: boolean;
-  downstream?: { policy: string; tasks: string[]; models: { category: string; model: string; provider: string; destination: string }[] } }
+  downstream?: { policy: string; tasks: string[]; models: { category: string; model: string; provider: string; destination: string }[];
+    reason?: string | null; estimate?: import('../prose/post-adoption-policy').PostAdoptionAuthorizationSnapshotV1['estimate'] } }
 type SceneGenerationConsent = { mode: 'scenes' | 'enhanced'; summary?: string; draft?: string; revisedDraft?: string; decision?: 'adopt' | 'reject' }
 type AdaptationActionConsent = { stage: string; instruction?: string; manifestHash?: string; sourceUnits?: { key: string; label: string }[];
   targets?: string[]; decision?: 'adopt' | 'reject'; draft?: string; replaceDownstream?: boolean; recovery?: boolean;
@@ -494,6 +495,7 @@ interface PendingRequest {
   nativeImpactAuthorReview?: McpReceipt['nativeImpactAuthorReview']
   locationApprovalHash?: string
   chapterAfterApprovalHash?: string
+  proseAfterReviewHash?: string
   comic?: AdaptationActionConsent
   motion?: AdaptationActionConsent
   motionReviewHash?: string
@@ -3180,8 +3182,9 @@ export class McpApplication {
       if (result) return { state: 'candidate_ready', result, operationId: row.id }
     }
     if (row.name === 'storyforge_work_prose_candidate_decide') {
+      if (this.executing.has(row.id)) return result
       const { recoverMcpProseDecision } = await import('./prose')
-      const decision = await recoverMcpProseDecision(await readAuthorizedWorkspace(this.auth), row.id)
+      const decision = await recoverMcpProseDecision(await readAuthorizedWorkspace(this.auth), this.auth, row.id)
       if (decision) return { ...decision, operationId: row.id }
     }
     if (row.name === 'storyforge_comic_generate' && row.nativeRunId
@@ -5456,9 +5459,10 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_work_prose_candidate_decide') {
       const { previewMcpProseDecision } = await import('./prose')
-      const { candidate, chapter } = await previewMcpProseDecision(await readAuthorizedWorkspace(this.auth), command.args)
+      const { candidate, chapter, afterReview } = await previewMcpProseDecision(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.proseAfterReviewHash = afterReview?.reviewHash
       pending.prose = { title: chapter.title, operation: candidate.operation === 'continue' ? 'continue' : 'generate',
-        action: command.args.decision, draft: candidate.outputText }
+        action: command.args.decision, draft: candidate.outputText, downstream: afterReview?.display }
     }
     if (command.name === 'storyforge_comic_media_generate') {
       const { previewMcpComicImageGeneration } = await import('./comic-media')
@@ -6514,6 +6518,8 @@ export class McpApplication {
       }
       const { state, result, message } = command.name === 'storyforge_motion_generate' || command.name === 'storyforge_comic_generate' || command.name === 'storyforge_comic_media_generate' || command.name === 'storyforge_work_prose_generate'
         || command.name === 'storyforge_work_prose_task_resume' || command.name === 'storyforge_work_chapter_after_run'
+        || (command.name === 'storyforge_work_prose_candidate_decide' && pending.prose?.downstream?.policy === 'auto-with-budget'
+          && !pending.prose.downstream.reason)
         || command.name === 'storyforge_work_foreshadow_generate'
         || command.name === 'storyforge_work_cultivation_progress_generate'
         || command.name === 'storyforge_work_story_timeline_generate' || command.name === 'storyforge_work_story_timeline_resume'
@@ -8678,7 +8684,7 @@ export class McpApplication {
       return { state: 'candidate_ready', result: await reviseMcpProse(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_work_prose_candidate_decide') {
-      return (await import('./prose')).decideMcpProse(owner, this.auth, command.args, row.id)
+      return (await import('./prose')).decideMcpProse(owner, this.auth, command.args, row.id, pending.proseAfterReviewHash)
     }
     if (command.name === 'storyforge_comic_media_generate') {
       const review = pending.comicImageReview

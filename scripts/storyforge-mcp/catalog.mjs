@@ -2765,7 +2765,7 @@ const registry = Object.freeze({
     'Review the replacement candidate text. Saving the edit preserves the original model reply and leaves manuscript adoption as a separate decision.',
     { requestKey, ...proseCandidate, draft: z.string().min(1).max(700_000) }),
   storyforge_work_prose_candidate_decide: tool(author, 'Confirm or reject the native chapter candidate',
-    'Apply the selected native chapter candidate only after author approval. The existing chapter CAS guard and adoption verification own the saved manuscript.',
+    'Apply the native chapter candidate after author approval. Adoption returns the saved manuscript receipt and follows the reviewed Work policy for after-chapter tasks, including any approved automatic model calls.',
     { requestKey, ...proseCandidate, decision: z.enum(['adopt', 'reject']) }, { destructiveHint: true }),
   storyforge_work_scene_outline_generate: tool(author, 'Generate a native scene outline candidate',
     'After author approval of the exact chapter revision and model, run StoryForge’s existing scene-outline Skill. Generation creates a candidate and leaves the saved outline untouched.',

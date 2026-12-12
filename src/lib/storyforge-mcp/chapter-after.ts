@@ -230,8 +230,8 @@ export async function previewMcpChapterAfter(owner: Owner, args: Run) {
   const settings = await readWorkPostAdoptionSettingsV1(owner.scope)
   if (settings.policy === 'off') throw new McpActionError('conflict', 'The author has disabled native after-chapter tasks for this Work.')
   const models = await Promise.all([
-    ...(settings.taskTypes.includes('organization') ? [captureMcpModel('chapter.organize')] : []),
-    ...(settings.taskTypes.includes('memory') ? [captureMcpModel('chapter.memory')] : []),
+    ...(settings.taskTypes.includes('organization') ? [captureMcpModel('chapter.organize', owner.scope.projectId)] : []),
+    ...(settings.taskTypes.includes('memory') ? [captureMcpModel('chapter.memory', owner.scope.projectId)] : []),
   ])
   const original = chain.child?.contract.automationAuthorization
   if (original && original.settingsHash !== await hashCanonicalValue(settings)) {
@@ -276,14 +276,14 @@ export async function runMcpChapterAfter(owner: Owner, auth: McpAuthorization, a
       artifactHash: reviewed.candidate.expectedContentHash } }
   let child = reviewed.chain.child
   if (!child) {
-    const prepared = await prepareChapterPostAdoptionV1({ project: owner.project, aiConfig, task })
+    const prepared = await prepareChapterPostAdoptionV1({ project: owner.project, scope: owner.scope, aiConfig, task })
     child = prepared.snapshot
     if (!child) throw new McpActionError('conflict', prepared.reason ?? 'The native after-chapter policy stopped preparation.')
   }
   await onRunPrepared(child.run.id)
   await guard()
   const authorized = await authorizeChapterPostAdoptionV1({ scope: owner.scope, snapshot: child, source: 'author-click' })
-  await runChapterPostAdoptionV1({ project: owner.project, aiConfig, task: { ...task, resumeRunId: authorized.run.id },
+  await runChapterPostAdoptionV1({ project: owner.project, scope: owner.scope, aiConfig, task: { ...task, resumeRunId: authorized.run.id },
     signal: auth.signal, assertMayDispatch: guard, assertMayCommitMemory: () => assertWorkspaceCommitAuthority(auth) })
   return recoverMcpChapterAfter(owner, args, child.run.id)
 }

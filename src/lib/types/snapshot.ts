@@ -7,6 +7,7 @@ import type { ComicEditorChangeV1, ComicPageStatus, ComicPanelStatus } from './c
 import type { MotionDramaProductionPhaseV1, MotionDramaPromptStageV1 } from './motion-drama'
 import type { ShortNovelProductionV1 } from './short-novel'
 import type { ChapterStatus } from './outline'
+import type { ChapterPostAdoptionInvalidationV1, ChapterPostAdoptionPlanV1 } from '../prose/post-adoption-policy'
 
 export interface SnapshotAuthorEditReceiptV1 {
   characterDrivenChange?: { action: 'create' | 'copy' | 'rename' | 'set-active' | 'set-note' | 'add-character' | 'fill-arc'
@@ -127,7 +128,8 @@ export interface SnapshotAuthorEditReceiptV1 {
   factDecision?: { factId: number; decision: 'confirm' | 'reject' | 'replace-constitution'; savedStatus: string;
     savedRevision: string; affectedFactIds: number[] }
   proseRevision?: { chapterId: number; runId: number; previousCandidateHash: string; candidateHash: string }
-  proseDecision?: { chapterId: number; runId: number; candidateHash: string; decision: 'adopt' | 'reject'; receiptHash: string | null }
+  proseDecision?: { chapterId: number; runId: number; candidateHash: string; decision: 'adopt' | 'reject'; receiptHash: string | null
+    postAdoption?: { plan: ChapterPostAdoptionPlanV1; invalidation: ChapterPostAdoptionInvalidationV1 } }
   comicStart?: { adaptationId: number; revision: number; manifestHash: string }
   comicMedia?: { assetKey: string; contentHash: string; target: { kind: 'panel' | 'subject'; id: number; revision: number };
     action: 'upload' | 'select' }

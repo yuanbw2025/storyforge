@@ -1,6 +1,8 @@
-import { buildPostAdoptionAuthorizationSnapshotV1, invalidateChapterPostAdoptionDerivativesV1, preflightPostAdoptionAutoV1, readWorkPostAdoptionSettingsV1 } from './post-adoption-policy'
+import { buildPostAdoptionAuthorizationSnapshotV1, invalidateChapterPostAdoptionDerivativesV1, preflightPostAdoptionAutoV1,
+  readWorkPostAdoptionSettingsV1, type ChapterPostAdoptionPlanV1 } from './post-adoption-policy'
+import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
-import type { Project, AIConfig, Character, CharacterRelation, Foreshadow, StoryArc, ItemLedgerEntry } from '../types'
+import type { Project, AIConfig, Character, CharacterRelation, EmbeddingConfig, Foreshadow, StoryArc, ItemLedgerEntry, WorkspaceScope } from '../types'
 import { assertRecordInScope, readOwnedRows, resolveScopeLike } from '../workspace/scope'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { assembleContext } from '../registry/assemble-context'
@@ -16,6 +18,7 @@ import { runBackgroundConsistencyAgent, persistConsistencyAgentCandidate, hashCo
 import { AgentTeamBudgetTracker } from '../agent/team-budget'
 import { createContextManifestFromAssemblyV1 } from '../agent/run/context-manifest'
 import { readAgentRunV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
+import { hashCanonicalValue } from '../agent/run/hash'
 import { classifyAgentRunFailureV1 } from '../agent/run/failure-policy'
 import { buildChapterPostAdoptionResumePlanV1, isChapterPostAdoptionStepRunnableV1 } from '../agent/run/chapter-post-adoption-resume'
 import { nextChapterPostAdoptionAttemptV1, beginChapterPostAdoptionStepV1, createChapterPostAdoptionDurableRunV1, failChapterPostAdoptionStepV1, recordChapterPostAdoptionOutputV1, scheduleChapterPostAdoptionStepsV1, succeedChapterPostAdoptionStepV1, verifyChapterPostAdoptionRunV1, CHAPTER_POST_ADOPTION_STEP_SOURCE_KEYS_V1, CHAPTER_POST_ADOPTION_STEP_IDS_V1, type ChapterPostAdoptionStepIdV1 } from '../agent/run/chapter-post-adoption-durable'
@@ -42,16 +45,18 @@ export interface ChapterPostAdoptionCallbacksV1 {
 /** Shared execution chain. Both editor and master Agent keep the same durable evidence and author gates. */
 export async function runChapterPostAdoptionV1(input: {
   project: Project
+  scope?: WorkspaceScope
   aiConfig: AIConfig
   task: ChapterPostAdoptionTaskV1
   extraStateIds?: number[]
   signal?: AbortSignal
   assertMayDispatch?: () => Promise<void>
   assertMayCommitMemory?: () => Promise<void>
+  assertMayEmbed?: (settings: EmbeddingConfig) => Promise<void>
   callbacks?: ChapterPostAdoptionCallbacksV1
 }): Promise<void> {
   const { project, aiConfig, task, signal, extraStateIds = [], callbacks = {} } = input
-    const scope = await resolveScopeLike(project.id!)
+    const scope = input.scope ?? await resolveScopeLike(project.id!)
     const transitionChapter = await db.chapters.get(task.chapterId)
     if (!await assertRecordInScope(scope, 'chapters', transitionChapter, { owner: 'work' })) throw new Error('章后处理目标不属于当前作品。')
     const [characters, itemEntries, foreshadows, storyArcs] = await Promise.all([
@@ -63,7 +68,6 @@ export async function runChapterPostAdoptionV1(input: {
     const transitionOutline = transitionChapter?.outlineNodeId != null
       ? await db.outlineNodes.get(transitionChapter.outlineNodeId)
       : null
-    const transitionWorldGroupId = transitionOutline?.worldGroupId ?? null
     const expectedSourceTextHash = await hashChapterText(task.chapterContent)
     const organizationResolution = resolveRequestConfig(aiConfig, { category: 'chapter.organize', projectId: project.id!, contextOverflowPolicy: 'reject', transportRetryPolicy: 'none' })
     const organizationRequestConfig = organizationResolution.config
@@ -77,10 +81,11 @@ export async function runChapterPostAdoptionV1(input: {
       ? await readAgentRunV1(scope, task.resumeRunId)
       : await createChapterPostAdoptionDurableRunV1({
           scope,
-          worldGroupId: transitionWorldGroupId,
+          worldGroupId: transitionOutline?.worldGroupId ?? null,
           chapterId: task.chapterId,
           parent: task.parent,
         })
+    const transitionWorldGroupId = snapshot.run.worldGroupId ?? null
     if (snapshot.contract.scope.chapterIds?.length !== 1 || snapshot.contract.scope.chapterIds[0] !== task.chapterId) {
       throw new Error('章节后处理恢复运行与当前章节不匹配。')
     }
@@ -370,8 +375,13 @@ export async function runChapterPostAdoptionV1(input: {
       const summaries = await rebuildProjectNarrativeSummaries({ projectId: project.id!, scope })
       const embCfg = useAIConfigStore.getState().embedding
       if (isEmbeddingReady(embCfg)) {
-        void ensureChunkEmbeddings({ projectId: project.id!, cfg: embCfg, scope, chapterIds: [task.chapterId] })
+        const assertMayEmbed = input.assertMayEmbed
+        const embeddings = ensureChunkEmbeddings({ projectId: project.id!, cfg: embCfg, scope, chapterIds: [task.chapterId],
+          ...(assertMayEmbed && { signal, assertMayDispatch: async () => { await ensureFresh(); await assertMayEmbed(embCfg) } }) })
           .catch(e => console.warn('[ChapterPostAdoption] 语义索引补建失败（关键词检索仍可用）:', e))
+        // With an external connection, keep optional provider calls within
+        // the original action lifetime and its dispatch authorization.
+        if (assertMayEmbed) await embeddings
       }
       updateSnapshot(await succeedChapterPostAdoptionStepV1({
         scope,
@@ -480,26 +490,50 @@ export async function runChapterPostAdoptionV1(input: {
 
 /** Prepare the existing Work policy before any post-adoption model call. */
 export async function prepareChapterPostAdoptionV1(input: {
-  project: Project; aiConfig: AIConfig; task: ChapterPostAdoptionTaskV1
+  project: Project; scope?: WorkspaceScope; aiConfig: AIConfig; task: ChapterPostAdoptionTaskV1
 }) {
   const { project, aiConfig, task } = input
-  const scope = await resolveScopeLike(project.id!)
+  const scope = input.scope ?? await resolveScopeLike(project.id!)
   const invalidation = await invalidateChapterPostAdoptionDerivativesV1({ scope, chapterId: task.chapterId })
+  const plan = await inspectChapterPostAdoptionPlanV1({ scope, aiConfig, task })
+  const snapshot = await linkChapterPostAdoptionPlanV1({ scope, task, plan })
+  return { settings: plan.settings, invalidation, snapshot, reason: plan.reason }
+}
+
+/** Use the exact reviewed manuscript for budget estimates, including before it is saved. */
+export async function inspectChapterPostAdoptionPlanV1(input: {
+  scope: WorkspaceScope; aiConfig: AIConfig; task: Pick<ChapterPostAdoptionTaskV1, 'chapterId' | 'chapterContent'>
+}): Promise<ChapterPostAdoptionPlanV1> {
+  const { scope, aiConfig, task } = input
   const settings = await readWorkPostAdoptionSettingsV1(scope)
-  if (settings.policy === 'off') return { settings, invalidation, snapshot: null, reason: '当前作品已关闭章后 AI 任务。' }
-  const organization = resolveRequestConfig(aiConfig, { category: 'chapter.organize' }).config
-  const memory = resolveRequestConfig(aiConfig, { category: 'chapter.memory' }).config
+  if (settings.policy === 'off') return { settings, settingsHash: await hashCanonicalValue(settings), authorization: null, reason: '当前作品已关闭章后 AI 任务。' }
+  const organization = resolveRequestConfig(aiConfig, { category: 'chapter.organize', projectId: scope.projectId }).config
+  const memory = resolveRequestConfig(aiConfig, { category: 'chapter.memory', projectId: scope.projectId }).config
+  if ((settings.taskTypes.includes('organization') && !organization.model.trim())
+    || (settings.taskTypes.includes('memory') && !memory.model.trim())) {
+    return { settings, settingsHash: await hashCanonicalValue(settings), authorization: null, reason: '章后任务缺少已配置的模型。' }
+  }
   const authorization = await buildPostAdoptionAuthorizationSnapshotV1({
-    scope, chapterId: task.chapterId, sourceTextHash: await hashChapterText(task.chapterContent), settings,
+    scope, chapterId: task.chapterId, sourceTextHash: await hashChapterText(task.chapterContent), settings, reviewedContent: task.chapterContent,
     modelRoutes: [
       { taskType: 'organization', provider: organization.provider, model: organization.model },
       { taskType: 'memory', provider: memory.provider, model: memory.model },
     ],
   })
-  const preflight = preflightPostAdoptionAutoV1(authorization)
-  if (settings.policy === 'auto-with-budget' && !preflight.allowed) return { settings, invalidation, snapshot: null, reason: preflight.reason }
+  const reason = settings.policy === 'auto-with-budget' ? preflightPostAdoptionAutoV1(authorization).reason : null
+  return { settings, settingsHash: authorization.settingsHash, authorization, reason }
+}
+
+/** Reuse the native parent relation, including after an interrupted author action. */
+export async function linkChapterPostAdoptionPlanV1(input: {
+  scope: WorkspaceScope; task: Pick<ChapterPostAdoptionTaskV1, 'chapterId' | 'parent'>; plan: ChapterPostAdoptionPlanV1
+  assertCommitAuthority?: (transaction: Transaction) => Promise<void>
+}): Promise<AgentRunSnapshotV1 | null> {
+  const { scope, task, plan, assertCommitAuthority } = input
+  if (plan.reason || !plan.authorization) return null
   const chapter = await db.chapters.get(task.chapterId)
   const outline = chapter?.outlineNodeId == null ? null : await db.outlineNodes.get(chapter.outlineNodeId)
-  const snapshot = await createChapterPostAdoptionDurableRunV1({ scope, worldGroupId: outline?.worldGroupId ?? null, chapterId: task.chapterId, parent: task.parent, authorization })
-  return { settings, invalidation, snapshot, reason: null }
+  const parentRun = task.parent ? await readAgentRunV1(scope, task.parent.runId) : null
+  return createChapterPostAdoptionDurableRunV1({ scope, worldGroupId: parentRun ? parentRun.run.worldGroupId ?? null : outline?.worldGroupId ?? null,
+    chapterId: task.chapterId, parent: task.parent, authorization: plan.authorization, assertCommitAuthority })
 }

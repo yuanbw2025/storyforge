@@ -11100,32 +11100,25 @@ for (const project of [{ name: 'longform', purpose: 'independent-work' }, { name
         expectedRevision: (original.result?.chapter as { expectedRevision: string }).expectedRevision,
         operation: 'generate', length: { mode: 'exact', words: 100 } }, 'candidate_ready')
       const task = ready.result?.task as { runId: number; candidate: { candidateHash: string } }
+      if (project.purpose === 'world-engine') await interruptNativeRunEvent(page, 'candidate.persisted', 'chapter-post-adoption:authorization')
       const adopted = await approved('work_prose_candidate_decide', {
         requestKey: 'after-skip-adopt', chapterId: seed.chapterId, runId: task.runId, candidateHash: task.candidate.candidateHash, decision: 'adopt',
       }, 'committed')
       const parent = { runId: task.runId, receiptHash: adopted.result?.receiptHash as string }
-      const native = await page.evaluate(async ({ seed, parent }) => {
+      expect(adopted.result?.postAdoption).toMatchObject({ policy: 'suggest', state: 'prepared', childRunId: expect.any(Number) })
+      const manuscript = await page.evaluate(async chapterId => {
         const schema = '/storyforge/src/lib/db/schema.ts'
-        const runner = '/storyforge/src/lib/prose/post-adoption-runner.ts'
-        const config = '/storyforge/src/stores/ai-config.ts'
-        const hash = '/storyforge/src/lib/ai/chapter-memory/text-normalization.ts'
         const { db } = await import(schema) as typeof import('../../src/lib/db/schema')
-        const { prepareChapterPostAdoptionV1 } = await import(runner) as typeof import('../../src/lib/prose/post-adoption-runner')
-        const { useAIConfigStore } = await import(config) as typeof import('../../src/stores/ai-config')
-        const { hashChapterText, normalizeChapterText } = await import(hash) as typeof import('../../src/lib/ai/chapter-memory/text-normalization')
-        const chapter = (await db.chapters.get(seed.chapterId))!
-        const project = (await db.projects.get(seed.scope.projectId))!
-        const { snapshot } = await prepareChapterPostAdoptionV1({ project, aiConfig: useAIConfigStore.getState().config,
-          task: { chapterId: seed.chapterId, chapterTitle: chapter.title, chapterContent: chapter.content,
-            chapterPlainText: normalizeChapterText(chapter.content), parent: { ...parent, artifactHash: await hashChapterText(chapter.content) } },
-        })
-        return { childRunId: snapshot!.run.id, expectedLastSequence: snapshot!.projection.lastSequence, manuscript: chapter }
-      }, { seed, parent })
+        return db.chapters.get(chapterId)
+      }, seed.chapterId)
       const refs = { chapterId: seed.chapterId, parentRunId: parent.runId }
-      const target = { ...refs, childRunId: native.childRunId, expectedLastSequence: native.expectedLastSequence, parentReceiptHash: parent.receiptHash }
       const status = () => invoke(client, 'work_chapter_after_status', refs)
+      const suggested = await status()
+      const { childRunId, lastSequence } = suggested.result as { childRunId: number; lastSequence: number }
+      expect(suggested.result).toMatchObject({ state: 'downstream-suggested', childRunId: (adopted.result?.postAdoption as { childRunId: number }).childRunId })
+      expect(modelCalls).toBe(1)
+      const target = { ...refs, childRunId, expectedLastSequence: lastSequence, parentReceiptHash: parent.receiptHash }
       const skip = (requestKey: string, source = target) => invoke(client, 'work_chapter_after_skip', { requestKey, ...source })
-      expect((await status()).result).toMatchObject({ state: 'downstream-suggested', childRunId: target.childRunId, lastSequence: target.expectedLastSequence })
       expect((await skip('after-skip-other-run', { ...target, childRunId: target.childRunId + 100 })).state).toBe('not_available')
       expect((await skip('after-skip-old-sequence', { ...target, expectedLastSequence: target.expectedLastSequence - 1 })).state).toBe('conflict')
       expect((await skip('after-skip-old-parent', { ...target, parentReceiptHash: '0'.repeat(64) })).state).toBe('conflict')
@@ -11167,13 +11160,194 @@ for (const project of [{ name: 'longform', purpose: 'independent-work' }, { name
         return { manuscript: await db.chapters.get(seed.chapterId), state: run.projection.state,
           settlement: run.projection.memorySettlement?.receiptHash, events: run.events.map(event => event.type) }
       }, { seed, runId: target.childRunId })
-      expect(actual).toMatchObject({ manuscript: native.manuscript, state: 'cancelled', settlement: result.result?.settlementReceiptHash })
+      expect(actual).toMatchObject({ manuscript, state: 'cancelled', settlement: result.result?.settlementReceiptHash })
       expect(actual.events.slice(-3)).toEqual(['confirmation.recorded', 'run.cancelled', 'memory.settlement.recorded'])
       expect(actual.events).not.toContain('model.requested')
       expect(modelCalls).toBe(1)
     } finally { await client.close() }
   })
 }
+
+test('MCP chapter adoption follows the reviewed Work policy and never replays automatic dispatch', async ({ page }) => {
+  test.setTimeout(110_000)
+  const baseUrl = 'https://adopt-chapter-policy.invalid/v1', model = 'chapter-policy-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'chapter-policy-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  let proseCalls = 0, afterCalls = 0, embeddingCalls = 0
+  const embeddedSources: string[] = []
+  const action = '店主在盐门检查名单'
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const request = route.request().postDataJSON()
+    if (!request.stream) {
+      afterCalls++
+      expect(JSON.stringify(request)).toContain(action)
+      const result = JSON.stringify(request).includes('planReconciliation') ? {
+        summary: '店主在盐门核对名单。', handoff: {
+          finalScene: { activeCharacters: ['店主'], location: '盐门', lastAction: '检查名单' },
+          stateChanges: [], knowledgeChanges: [], commitments: [], openLoops: [], evidenceQuotes: [{ quote: action }],
+        },
+      } : { stateDiffs: [], facts: [{ subject: '店主', predicate: 'location', value: '盐门', quote: action }],
+        inventoryEvents: [], storyEvents: [], relations: [], foreshadowUpdates: [], storyline: { progress: [], crossings: [], newArcs: [] } }
+      return route.fulfill({ json: { choices: [{ message: { content: JSON.stringify(result) }, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 70, completion_tokens: 55, total_tokens: 125 } } })
+    }
+    proseCalls++
+    const chunk = { choices: [{ delta: { content: action + '灯'.repeat(100 - action.length) }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 70, completion_tokens: 100, total_tokens: 170 } }
+    return route.fulfill({ contentType: 'text/event-stream', body: 'data: ' + JSON.stringify(chunk) + '\n\ndata: [DONE]\n\n' })
+  })
+  await page.route(baseUrl + '/embeddings', async route => {
+    embeddingCalls++
+    const request = route.request().postDataJSON() as { input: string[]; model: string }
+    expect(request.model).toBe('chapter-policy-embedding')
+    embeddedSources.push(...request.input)
+    return route.fulfill({ json: { data: request.input.map((_, index) => ({ index, embedding: [0.4, 0.6] })) } })
+  })
+  await openHome(page)
+  const seed = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const dbPath = '/storyforge/src/lib/db/schema.ts'
+    const scopePath = '/storyforge/src/lib/workspace/scope.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const { stampNewRecord } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
+    const { scope } = await createWorkspace({ name: '盐门章后预算', description: '', genres: [], status: 'drafting', targetWordCount: 20_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+        importedNovelText: '第一章 夜灯\n店主打开门。\n第二章 渡船\n店主守在渡口。\n第三章 盐门\n店主核对名单。' })
+    const chapters = await db.chapters.where('projectId').equals(scope.projectId).sortBy('order')
+    for (const chapter of chapters) {
+      const summary = '店主在盐门检查名单。'
+      await db.outlineNodes.update(chapter.outlineNodeId, { summary, updatedAt: Date.now() })
+      await db.chapters.update(chapter.id!, { content: '', wordCount: 0, updatedAt: Date.now() })
+      await db.detailedOutlines.add(stampNewRecord(scope, 'detailedOutlines', { projectId: scope.projectId, outlineNodeId: chapter.outlineNodeId,
+        scenes: [{ sceneId: 'gate', title: '核对名单', summary, conflict: '', location: '盐门',
+          characterIds: [], pace: 'slow', estimatedWords: 100, notes: '' }], createdAt: 1, updatedAt: 1 }, { owner: 'work' }))
+    }
+    await db.characters.add(stampNewRecord(scope, 'characters', { projectId: scope.projectId, name: '店主', roleWeight: 'main',
+      moralAxis: 'neutral', orderAxis: 'neutral', shortDescription: '盐门店主', appearance: '', personality: '', background: '', motivation: '',
+      abilities: '', relationships: '[]', arc: '', createdAt: 1, updatedAt: 1 }, { owner: 'world' }))
+    return { scope, chapterIds: chapters.map(chapter => chapter.id!) }
+  })
+  expect(seed.chapterIds).toHaveLength(3)
+  const settingsUrl = './home/settings?project=' + seed.scope.projectId
+  await page.goto(settingsUrl)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const approved = async (tool: string, args: Record<string, unknown>, state: string) => {
+    const waiting = await invoke(client, tool, args)
+    expect(waiting.state, JSON.stringify(waiting)).toBe('awaiting_author')
+    await approve()
+    return waitForOperation(client, waiting.operationId!, state)
+  }
+  const candidate = async (chapterId: number, revision = 'initial') => {
+    const source = await invoke(client, 'work_prose_task_get', { chapterId })
+    const ready = await approved('work_prose_generate', { requestKey: `chapter-policy-prose-${chapterId}-${revision}`, chapterId,
+      expectedRevision: (source.result?.chapter as { expectedRevision: string }).expectedRevision,
+      operation: 'generate', length: { mode: 'exact', words: 100 } }, 'candidate_ready')
+    const task = ready.result?.task as { runId: number; candidate: { candidateHash: string } }
+    return { chapterId, runId: task.runId, candidateHash: task.candidate.candidateHash, decision: 'adopt' }
+  }
+  const configure = async (allowUnknownCost: boolean) => {
+    const current = await invoke(client, 'work_chapter_after_settings_get')
+    const stored = current.result?.settings as { budget: { maxModelCalls: number; maxInputTokens: number; maxOutputTokens: number; maxCostUsd: number } }
+    await approved('work_chapter_after_settings_change', { requestKey: `chapter-policy-auto-${allowUnknownCost}`,
+      expectedRevision: current.result?.expectedRevision, settings: { version: 1, policy: 'auto-with-budget',
+        taskTypes: allowUnknownCost ? ['organization', 'retrieval'] : ['organization'],
+        budget: { ...stored.budget, maxModelCalls: allowUnknownCost ? 2 : 1, allowUnknownCost } } }, 'committed')
+  }
+  try {
+    const originalTarget = await candidate(seed.chapterIds[0])
+    const stale = await invoke(client, 'work_prose_candidate_decide', { ...originalTarget, requestKey: 'chapter-policy-stale-adoption' })
+    expect(stale.state).toBe('awaiting_author')
+    await page.evaluate(async scope => {
+      const path = '/storyforge/src/lib/prose/post-adoption-policy.ts'
+      const { readWorkPostAdoptionSettingsV1, updateWorkPostAdoptionSettingsV1 } = await import(path) as typeof import('../../src/lib/prose/post-adoption-policy')
+      const current = await readWorkPostAdoptionSettingsV1(scope)
+      await updateWorkPostAdoptionSettingsV1({ scope, settings: { ...current, policy: 'off' }, expected: current })
+    }, seed.scope)
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    await approved('work_prose_candidate_decide', { ...originalTarget, decision: 'reject', requestKey: 'chapter-policy-reject-stale-draft' }, 'cancelled')
+    const offTarget = await candidate(seed.chapterIds[0], 'off')
+    const oldChunk = await page.evaluate(async ({ scope, chapterId }) => {
+      const schema = '/storyforge/src/lib/db/schema.ts'
+      const scopes = '/storyforge/src/lib/workspace/scope.ts'
+      const { db } = await import(schema) as typeof import('../../src/lib/db/schema')
+      const { stampNewRecord } = await import(scopes) as typeof import('../../src/lib/workspace/scope')
+      return db.retrievalChunks.add(stampNewRecord(scope, 'retrievalChunks', { projectId: scope.projectId,
+        sourceChapterId: chapterId, chunkIndex: 0, text: '过期的正文索引', keywords: [], sourceTextHash: 'e'.repeat(64), createdAt: 1 }, { owner: 'work' }))
+    }, { scope: seed.scope, chapterId: offTarget.chapterId })
+    const disabled = await approved('work_prose_candidate_decide', { ...offTarget, requestKey: 'chapter-policy-off-adoption' }, 'committed')
+    expect(disabled.result?.postAdoption).toMatchObject({ policy: 'off', state: 'off', invalidation: { deletedChunks: 1 } })
+    const rebuilt = await page.evaluate(async ({ scope, chapterId, oldChunk }) => {
+      const schema = '/storyforge/src/lib/db/schema.ts'
+      const retrieval = '/storyforge/src/lib/retrieval/retrieval.ts'
+      const { db } = await import(schema) as typeof import('../../src/lib/db/schema')
+      const { rebuildChapterChunks } = await import(retrieval) as typeof import('../../src/lib/retrieval/retrieval')
+      if (await db.retrievalChunks.get(oldChunk)) throw Error('The original stale chunk is still present.')
+      const chapter = (await db.chapters.get(chapterId))!
+      await rebuildChapterChunks({ scope, projectId: scope.projectId, chapter, worldGroupId: null, knownEntities: [] })
+      return db.retrievalChunks.where('sourceChapterId').equals(chapterId).primaryKeys()
+    }, { scope: seed.scope, chapterId: offTarget.chapterId, oldChunk })
+    expect(rebuilt).not.toHaveLength(0)
+    await simulateMcpReplyLoss(page, disabled.operationId!)
+    expect(await waitForOperation(client, disabled.operationId!, 'committed')).toEqual(disabled)
+    const recoveredChunks = await page.evaluate(async chapterId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return db.retrievalChunks.where('sourceChapterId').equals(chapterId).primaryKeys()
+    }, offTarget.chapterId)
+    expect(recoveredChunks).toEqual(rebuilt)
+    expect(afterCalls).toBe(0)
+
+    await configure(false)
+    const blockedTarget = await candidate(seed.chapterIds[1])
+    const blocked = await approved('work_prose_candidate_decide', { ...blockedTarget, requestKey: 'chapter-policy-blocked-adoption' }, 'committed')
+    expect(blocked.result?.postAdoption).toMatchObject({ policy: 'auto-with-budget', state: 'blocked', reason: expect.stringContaining('价格') })
+    expect(afterCalls).toBe(0)
+
+    await configure(true)
+    const autoTarget = await candidate(seed.chapterIds[2])
+    await page.evaluate(async baseUrl => {
+      const path = '/storyforge/src/stores/ai-config.ts'
+      const { useAIConfigStore } = await import(path) as typeof import('../../src/stores/ai-config')
+      useAIConfigStore.getState().setEmbeddingConfig({ enabled: true, provider: 'custom', apiKey: 'chapter-policy-fixture-only',
+        baseUrl, model: 'chapter-policy-embedding' })
+    }, baseUrl)
+    const autoInput = { ...autoTarget, requestKey: 'chapter-policy-live-adoption' }
+    const waiting = await invoke(client, 'work_prose_candidate_decide', autoInput)
+    expect(waiting.state, JSON.stringify(waiting)).toBe('awaiting_author')
+    await expect(dialog.getByText('采纳后将按上述授权启动章后任务。')).toBeVisible()
+    await expect(dialog.getByText(/chapter-policy-fixture.*adopt-chapter-policy/)).toHaveCount(2)
+    await expect(dialog.getByText(/chapter-policy-embedding.*adopt-chapter-policy/)).toBeVisible()
+    expect(afterCalls).toBe(0)
+    expect(embeddingCalls).toBe(0)
+    await approve()
+    const adopted = await waitForOperation(client, waiting.operationId!, 'committed')
+    expect(adopted.result?.postAdoption).toMatchObject({ policy: 'auto-with-budget', state: 'prepared', childRunId: expect.any(Number) })
+    const { childRunId } = adopted.result?.postAdoption as { childRunId: number }
+    const status = () => invoke(client, 'work_chapter_after_status', { chapterId: autoTarget.chapterId, parentRunId: autoTarget.runId })
+    expect((await status()).result).toMatchObject({ state: 'downstream-awaiting-confirmation', childRunId })
+    expect(proseCalls).toBe(4)
+    expect(afterCalls).toBe(2)
+    const sentEmbeddings = embeddingCalls
+    expect(embeddedSources.some(text => text.includes(action))).toBe(true)
+    await simulateMcpReplyLoss(page, waiting.operationId!)
+    await client.close()
+    await page.goto(settingsUrl)
+    client = await connect(page, '授权操作当前工作区')
+    expect(await waitForOperation(client, waiting.operationId!, 'committed')).toEqual(adopted)
+    expect(await invoke(client, 'work_prose_candidate_decide', autoInput)).toEqual(adopted)
+    expect((await status()).result?.childRunId).toBe(childRunId)
+    expect(afterCalls).toBe(2)
+    expect(embeddingCalls).toBe(sentEmbeddings)
+  } finally { await client.close() }
+})
 
 test('MCP shares only the approved native chapter context preview', async ({ page }) => {
   test.setTimeout(90_000)
@@ -14716,7 +14890,7 @@ async function checkMcpNativeChapterTask(page: Page, purpose: 'independent-work'
     expect(manuscript).not.toContain(drafts[2])
     const clause = { chapterId: seeded.chapterId, parentRunId: adoptedParent.runId }
     expect((await invoke(client, 'work_chapter_after_status', clause)).result).toMatchObject({
-      state: 'prose-completed', policy: 'suggest', taskTypes: ['organization', 'memory'], childRunId: null })
+      state: 'downstream-suggested', policy: 'suggest', taskTypes: ['organization', 'memory'], childRunId: expect.any(Number) })
     const afterArgs = { ...clause, expectedRevision: (await status()).chapter.expectedRevision }
     expect((await invoke(client, 'work_chapter_after_run', { ...afterArgs, requestKey: 'prose-invalid-parent',
       parentReceiptHash: '0'.repeat(64) })).state).toBe('conflict')

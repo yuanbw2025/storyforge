@@ -2165,6 +2165,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.prose.downstream && <div>
         <p>{zh ? '当前作品的章后任务' : 'After-chapter tasks for this Work'} · {approval.prose.downstream.tasks.join('，')}</p>
         <p>{zh ? '已保存策略' : 'Saved policy'} · {approval.prose.downstream.policy}</p>
+        {approval.prose.downstream.estimate && <p>
+          {zh ? '预计正文后处理的模型调用次数' : 'Estimated after-chapter model calls'} · {approval.prose.downstream.estimate.modelCalls}
+          {' · '}{zh ? '费用上限估算' : 'Estimated cost ceiling'} · {approval.prose.downstream.estimate.costUsd
+            ? `$${approval.prose.downstream.estimate.costUsd.max.toFixed(4)}` : (zh ? '未知' : 'Unknown')}
+        </p>}
+        {approval.prose.downstream.reason && <p>{approval.prose.downstream.reason}</p>}
+        {approval.prose.action === 'adopt' && approval.prose.downstream.policy === 'auto-with-budget' && !approval.prose.downstream.reason
+          && <p>{zh ? '采纳后将按上述授权启动章后任务。' : 'Adoption starts the approved after-chapter tasks.'}</p>}
         {!!approval.prose.downstream.models.length && <ul>{approval.prose.downstream.models.map(model =>
           <li key={model.category}>{model.category} · {model.provider} / {model.model} · {model.destination}</li>)}</ul>}
       </div>}

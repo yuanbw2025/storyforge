@@ -636,6 +636,7 @@ export async function ensureChunkEmbeddings(args: {
   onProgress?: (done: number, total: number) => void
   signal?: AbortSignal
   scope?: WorkspaceScope
+  assertMayDispatch?: () => Promise<void>
 }): Promise<{ embedded: number; total: number; skipped: number }> {
   const { projectId, onProgress, signal } = args
   const cfg = { ...args.cfg }
@@ -649,7 +650,10 @@ export async function ensureChunkEmbeddings(args: {
   for (let i = 0; i < pending.length; i += EMBED_BATCH) {
     if (signal?.aborted) break
     const batch = pending.slice(i, i + EMBED_BATCH)
+    await args.assertMayDispatch?.()
+    if (signal?.aborted) break
     const vectors = await embedTexts(batch.map(c => c.text), cfg, projectId, signal)
+    if (signal?.aborted) break
     const written = await db.transaction('rw', db.retrievalChunks, async () => {
       let count = 0
       for (let j = 0; j < batch.length; j++) {

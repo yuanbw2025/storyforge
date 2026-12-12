@@ -1,4 +1,4 @@
-import type { Transaction } from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { UseAIStreamReturn } from '../../hooks/useAIStream'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -21,6 +21,7 @@ import { isChapterPerspectiveCharacter } from '../chapters/perspective'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import { resolveCanonicalOutlineAncestry } from '../outline/canonical-outline-walk'
 import { prepareProseGatewayAssemblyV1 } from '../prose/gateway-context'
+import { CHAPTER_POST_ADOPTION_INVALIDATION_TABLES_V1, invalidateChapterPostAdoptionDerivativesV1 } from '../prose/post-adoption-policy'
 import type { Character, CreativeRules, OutlineNode } from '../types'
 import { countWords, htmlToPlainText, normalizeProseForEditorV1, plainTextToHtml } from '../utils/html'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
@@ -29,6 +30,8 @@ import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './autho
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertMcpNarrativeWorkbenchOwner, describeMcpChapter, mcpChapterEditorPath, readMcpChapter, readOwnedMcpNovelChapter } from './chapters'
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
+import { assertMcpProsePostAdoptionAuthority, inspectMcpProsePostAdoption, settleMcpProsePostAdoption,
+  type McpProsePostAdoptionReview } from './prose-post-adoption'
 
 type Owner = WorkspaceOwnershipResolution
 type Generate = McpToolArguments['storyforge_work_prose_generate']
@@ -291,7 +294,7 @@ export async function previewMcpProseDecision(owner: Owner, args: Decide) {
   const step = found.snapshot.projection.steps[PROSE_GENERATION_STEP_ID_V1]
   if (args.decision === 'reject') {
     if (step.status !== 'awaiting_confirmation' && step.status !== 'stale') throw new McpActionError('conflict', 'The draft has already been decided.')
-    return { ...found, contentHtml: null }
+    return { ...found, contentHtml: null, afterReview: undefined }
   }
   if (step.status !== 'awaiting_confirmation' || found.candidate.taskLengthV2?.disposition === 'needs-attention') {
     throw new McpActionError('conflict', 'Review the native author draft or repair its length in the chapter editor.')
@@ -302,41 +305,53 @@ export async function previewMcpProseDecision(owner: Owner, args: Decide) {
     || await hashChapterText(found.chapter.content) !== found.candidate.sourceTextHash) {
     throw new McpActionError('conflict', 'The saved manuscript changed after this native candidate was generated.')
   }
-  return { ...found, contentHtml }
+  const afterReview = await inspectMcpProsePostAdoption(owner, args.chapterId, contentHtml)
+  return { ...found, contentHtml, afterReview }
 }
 
-export async function recoverMcpProseDecision(owner: Owner, operationId: string) {
+export async function recoverMcpProseDecision(owner: Owner, auth: McpAuthorization, operationId: string, liveReview?: McpProsePostAdoptionReview) {
   const proof = await readMcpSnapshotAuthorProof(owner, operationId)
   const decision = proof?.receipt.proseDecision
-  if (!proof || !decision) return undefined
+  if (!proof || !decision || hashCanonicalValueInTransactionV1(decision) !== proof.receipt.postStateHash) return undefined
   await chapterFor(owner, decision.chapterId)
   const snapshot = await proseRun(owner, decision)
+  const { postAdoption, ...receipt } = decision
   if (decision.decision === 'adopt') {
-    return decision.receiptHash && snapshot.projection.terminalReceiptHash === decision.receiptHash
-      ? { state: 'committed' as const, result: { ...decision, snapshotId: proof.snapshotId } } : undefined
+    if (!decision.receiptHash || snapshot.projection.terminalReceiptHash !== decision.receiptHash) return undefined
+    const after = postAdoption && await settleMcpProsePostAdoption(owner, auth,
+      { ...receipt, receiptHash: decision.receiptHash }, postAdoption, liveReview)
+    return { state: 'committed' as const, result: { ...receipt, snapshotId: proof.snapshotId, ...(after && { postAdoption: after }) } }
   }
   if (snapshot.projection.state === 'failed' || snapshot.projection.state === 'cancelled') {
-    return { state: 'cancelled' as const, result: { ...decision, snapshotId: proof.snapshotId } }
+    return { state: 'cancelled' as const, result: { ...receipt, snapshotId: proof.snapshotId } }
   }
   return undefined
 }
 
-export async function decideMcpProse(owner: Owner, auth: McpAuthorization, args: Decide, operationId: string) {
-  const { candidate, contentHtml } = await previewMcpProseDecision(owner, args)
+export async function decideMcpProse(owner: Owner, auth: McpAuthorization, args: Decide, operationId: string, approvedAfterReviewHash?: string) {
+  const { candidate, contentHtml, afterReview } = await previewMcpProseDecision(owner, args)
+  if (afterReview?.reviewHash !== approvedAfterReviewHash) {
+    throw new McpActionError('conflict', 'The after-chapter policy, budget or model connection changed. Review the chapter adoption again.')
+  }
+  const assertCommitAuthority = afterReview ? assertMcpProsePostAdoptionAuthority(owner, auth, afterReview.plan)
+    : (transaction?: Transaction) => assertWorkspaceCommitAuthority(auth, transaction)
   const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '审核正文候选前', 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const record = async (receiptHash: string | null, transaction: Transaction) => {
-    const decision = { chapterId: args.chapterId, runId: args.runId, candidateHash: args.candidateHash, decision: args.decision, receiptHash }
+    const postAdoption = receiptHash && afterReview ? { plan: afterReview.plan, invalidation: await Dexie.Promise.resolve(
+      invalidateChapterPostAdoptionDerivativesV1({ scope: owner.scope, chapterId: args.chapterId, transaction })) } : undefined
+    const decision = { chapterId: args.chapterId, runId: args.runId, candidateHash: args.candidateHash, decision: args.decision, receiptHash,
+      ...(postAdoption && { postAdoption }) }
     await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
       operationId, changedRecords: receiptHash ? 1 : 0, changeCount: 1,
       postStateHash: hashCanonicalValueInTransactionV1(decision), proseDecision: decision,
     }, transaction)
   }
-  const assertCommitAuthority = (transaction?: Transaction) => assertWorkspaceCommitAuthority(auth, transaction)
   if (contentHtml !== null) {
     await commitProseGenerationAdoptionV1({ scope: owner.scope, candidate, runId: args.runId, contentHtml,
       wordCount: countWords(htmlToPlainText(contentHtml)),
-      authority: { operationId, assertCommitAuthority, recordDecision: (verification, transaction) => record(verification.receiptHash, transaction) } })
+      authority: { operationId, assertCommitAuthority, tables: CHAPTER_POST_ADOPTION_INVALIDATION_TABLES_V1,
+        recordDecision: (verification, transaction) => record(verification.receiptHash, transaction) } })
   } else {
     await rejectProseGenerationCandidateV1({ scope: owner.scope, candidate, runId: args.runId, authority: { assertCommitAuthority,
       recordDecision: (snapshot, transaction) => {
@@ -344,7 +359,7 @@ export async function decideMcpProse(owner: Owner, auth: McpAuthorization, args:
         return record(null, transaction)
       } } })
   }
-  const outcome = await recoverMcpProseDecision(owner, operationId)
+  const outcome = await recoverMcpProseDecision(owner, auth, operationId, afterReview)
   if (!outcome) throw Error('The native chapter decision could not be verified.')
   return outcome
 }

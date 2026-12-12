@@ -182,6 +182,7 @@ function append(
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: any,
+  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>,
 ): Promise<AgentRunSnapshotV1> {
   return appendAgentRunEventV1({
     scope,
@@ -189,6 +190,7 @@ function append(
     type,
     payload,
     expectedLastSequence: snapshot.projection.lastSequence,
+    assertCommitAuthority,
   } as any)
 }
 
@@ -379,7 +381,13 @@ export async function createChapterPostAdoptionDurableRunV1(input: {
     artifactHash: string
   }
   authorization?: PostAdoptionAuthorizationSnapshotV1
+  assertCommitAuthority?: (transaction: Transaction) => Promise<void>
 }): Promise<AgentRunSnapshotV1> {
+  const assertCommitAuthority = input.assertCommitAuthority
+  const guarded = assertCommitAuthority && (async (transaction?: Transaction) => {
+    if (!transaction) throw new Error('章后准备缺少原生写入事务。')
+    await assertCommitAuthority(transaction)
+  })
   const chapter = await db.chapters.get(input.chapterId)
   if (!chapter || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) {
     throw new Error('正文后处理创建前找不到来源章节。')
@@ -412,7 +420,7 @@ export async function createChapterPostAdoptionDurableRunV1(input: {
         && (!input.parent || (existing.contract.lineage?.parent.runId === input.parent.runId
           && existing.contract.lineage.parent.receiptHash === input.parent.receiptHash
           && existing.contract.lineage.parent.artifactHash === input.parent.artifactHash))) {
-        return recoverChapterPostAdoptionAuthorizationV1(input.scope, existing)
+        return recoverChapterPostAdoptionAuthorizationV1(input.scope, existing, guarded)
       }
     }
   }
@@ -432,7 +440,7 @@ export async function createChapterPostAdoptionDurableRunV1(input: {
         input.authorization
         && existing.contract.automationAuthorization?.taskKey !== input.authorization.taskKey
       ) throw new Error('正文后处理已有子 Run，但冻结的策略或预算已经变化。')
-      return recoverChapterPostAdoptionAuthorizationV1(input.scope, existing)
+      return recoverChapterPostAdoptionAuthorizationV1(input.scope, existing, guarded)
     }
   }
   try {
@@ -447,8 +455,16 @@ export async function createChapterPostAdoptionDurableRunV1(input: {
         parentRelation,
         authorization: input.authorization,
       }),
+      initialize: guarded && {
+        tables: [],
+        async record(snapshot, transaction) {
+          await Dexie.Promise.resolve(guarded(transaction))
+          await Dexie.Promise.resolve(assertChapterPostAdoptionLineageCurrentV1(input.scope, snapshot, transaction))
+          return snapshot
+        },
+      },
     })
-    return recoverChapterPostAdoptionAuthorizationV1(input.scope, created)
+    return recoverChapterPostAdoptionAuthorizationV1(input.scope, created, guarded)
   } catch (error) {
     // A second tab may win the unique lineage race after the read above.
     if (input.parent && error instanceof Error && error.name === 'ConstraintError') {
@@ -457,7 +473,9 @@ export async function createChapterPostAdoptionDurableRunV1(input: {
         parentRunId: input.parent.runId,
         relation: parentRelation!,
       })
-      if (raced) return recoverChapterPostAdoptionAuthorizationV1(input.scope, raced)
+      if (raced && (!input.authorization || raced.contract.automationAuthorization?.taskKey === input.authorization.taskKey)) {
+        return recoverChapterPostAdoptionAuthorizationV1(input.scope, raced, guarded)
+      }
     }
     throw error
   }
@@ -588,6 +606,7 @@ export async function scheduleChapterPostAdoptionStepsV1(input: {
 export async function recoverChapterPostAdoptionAuthorizationV1(
   scope: WorkspaceScope,
   input: AgentRunSnapshotV1,
+  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>,
 ): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(scope, input.run.id)
   const stepId = CHAPTER_POST_ADOPTION_STEP_IDS_V1.authorization
@@ -610,19 +629,19 @@ export async function recoverChapterPostAdoptionAuthorizationV1(
     }
     try {
       if (step?.confirmation === 'reject') {
-        return await rejectChapterPostAdoptionAuthorizationV1({ scope, snapshot })
+        return await rejectChapterPostAdoptionAuthorizationV1({ scope, snapshot, assertCommitAuthority })
       } else if (step?.confirmation === 'adopt') {
-        return await authorizeChapterPostAdoptionV1({ scope, snapshot, source: 'author-click' })
+        return await authorizeChapterPostAdoptionV1({ scope, snapshot, source: 'author-click', assertCommitAuthority })
       } else if (!step) {
-        snapshot = await append(scope, snapshot, 'step.scheduled', { stepId })
+        snapshot = await append(scope, snapshot, 'step.scheduled', { stepId }, assertCommitAuthority)
       } else if (step.status === 'scheduled') {
-        snapshot = await append(scope, snapshot, 'step.started', { stepId, attempt: 1 })
+        snapshot = await append(scope, snapshot, 'step.started', { stepId, attempt: 1 }, assertCommitAuthority)
       } else if (step.status === 'running') {
         snapshot = await append(scope, snapshot, 'candidate.persisted', {
           stepId, attempt: step.attempt, candidateHash: authorization.taskKey, requiresConfirmation: true,
-        })
+        }, assertCommitAuthority)
       } else if (authorization.mode === 'preauthorized') {
-        return await authorizeChapterPostAdoptionV1({ scope, snapshot, source: 'work-preauthorization' })
+        return await authorizeChapterPostAdoptionV1({ scope, snapshot, source: 'work-preauthorization', assertCommitAuthority })
       } else {
         return snapshot
       }
@@ -639,6 +658,7 @@ export async function authorizeChapterPostAdoptionV1(input: {
   scope: WorkspaceScope
   snapshot: AgentRunSnapshotV1
   source?: 'author-click' | 'work-preauthorization'
+  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>
 }): Promise<AgentRunSnapshotV1> {
   const authorization = input.snapshot.contract.automationAuthorization
   if (!authorization) return input.snapshot
@@ -662,12 +682,12 @@ export async function authorizeChapterPostAdoptionV1(input: {
       stepId,
       candidateHash: authorization.taskKey,
       decision: 'adopt',
-    })
+    }, input.assertCommitAuthority)
   snapshot = await append(input.scope, snapshot, 'step.succeeded', {
     stepId,
     attempt: step.attempt,
     outputHash: authorization.settingsHash,
-  })
+  }, input.assertCommitAuthority)
   return snapshot
 }
 
