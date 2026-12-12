@@ -2778,7 +2778,7 @@ export class McpApplication {
       (row.name === 'storyforge_work_cultivation_progress_generate' || row.name === 'storyforge_work_cultivation_progress_decide' || row.name === 'storyforge_work_cultivation_progress_abandon')) {
       const { recoverMcpCultivationProgress } = await import('./cultivation-progress')
       const action = row.name === 'storyforge_work_cultivation_progress_generate' ? 'generate' : row.nativeCultivationProgressDecision
-      if (action) return { ...await recoverMcpCultivationProgress(await readAuthorizedWorkspace(this.auth), row.nativeRunId, action), operationId: row.id }
+      if (action) return { ...await recoverMcpCultivationProgress(await readAuthorizedWorkspace(this.auth), row.nativeRunId, action, row.id), operationId: row.id }
     }
     if (row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
       (row.name === 'storyforge_work_story_timeline_generate' || row.name === 'storyforge_work_story_timeline_resume' ||
@@ -2787,13 +2787,13 @@ export class McpApplication {
       const action = row.name === 'storyforge_work_story_timeline_adopt' ? 'adopt'
         : row.name === 'storyforge_work_story_timeline_abandon' ? 'abandon' : 'extract'
       return { ...await recoverMcpStoryTimelineExtraction(await readAuthorizedWorkspace(this.auth), row.nativeRunId, action,
-        row.nativeTimelineSelection), operationId: row.id }
+        row.nativeTimelineSelection, row.id), operationId: row.id }
     }
     if (row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)
       && (row.name === 'storyforge_work_foreshadow_generate' || row.name === 'storyforge_work_foreshadow_candidate_decide' || row.name === 'storyforge_work_foreshadow_abandon')) {
       const { recoverMcpForeshadowSuggestion } = await import('./foreshadow-suggestions')
       const action = row.name === 'storyforge_work_foreshadow_generate' ? 'generate' : row.nativeForeshadowDecision
-      if (action) return { ...await recoverMcpForeshadowSuggestion(await readAuthorizedWorkspace(this.auth), row.nativeRunId, action), operationId: row.id }
+      if (action) return { ...await recoverMcpForeshadowSuggestion(await readAuthorizedWorkspace(this.auth), row.nativeRunId, action, row.id), operationId: row.id }
     }
     if (row.name === 'storyforge_world_map_manual_change' &&
       ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
@@ -2928,7 +2928,7 @@ export class McpApplication {
       const { recoverMcpEmotionGeneration } = await import('./emotion-beat-generation')
       const action = row.name === 'storyforge_work_emotion_generate' ? 'generate' : row.name === 'storyforge_work_emotion_decide' ? 'decide' : 'abandon'
       return { ...await recoverMcpEmotionGeneration(await readAuthorizedWorkspace(this.auth), row.nativeRunId, action,
-        row.nativeEmotionDecision), operationId: row.id }
+        row.nativeEmotionDecision, row.id), operationId: row.id }
     }
     if (row.name === 'storyforge_work_emotion_write') {
       const { recoverMcpEmotionBeatChange } = await import('./emotion-beats')
@@ -7635,7 +7635,7 @@ export class McpApplication {
       return (await import('./story-timeline-extraction')).adoptMcpStoryTimelineExtraction(owner, this.auth, command.args)
     }
     if (command.name === 'storyforge_work_story_timeline_abandon') {
-      return (await import('./story-timeline-extraction')).abandonMcpStoryTimelineExtraction(owner, this.auth, command.args)
+      return (await import('./story-timeline-extraction')).abandonMcpStoryTimelineExtraction(owner, this.auth, command.args, row.id)
     }
     if (command.name === 'storyforge_work_story_timeline_candidate_read' || command.name === 'storyforge_work_story_timeline_response_read') {
       const { readMcpStoryTimelineCandidate, readMcpStoryTimelineResponse } = await import('./story-timeline-extraction')
@@ -7667,10 +7667,10 @@ export class McpApplication {
         isOriginal ? 'storyforge-foreshadow-response.txt' : 'storyforge-foreshadow-candidate.json', this.auth.signal) } }
     }
     if (command.name === 'storyforge_work_foreshadow_candidate_decide') {
-      return (await import('./foreshadow-suggestions')).decideMcpForeshadowSuggestion(owner, this.auth, command.args)
+      return (await import('./foreshadow-suggestions')).decideMcpForeshadowSuggestion(owner, this.auth, command.args, row.id)
     }
     if (command.name === 'storyforge_work_foreshadow_abandon') {
-      return (await import('./foreshadow-suggestions')).abandonMcpForeshadowSuggestion(owner, this.auth, command.args)
+      return (await import('./foreshadow-suggestions')).abandonMcpForeshadowSuggestion(owner, this.auth, command.args, row.id)
     }
     if (command.name === 'storyforge_work_cultivation_progress_generate') {
       const { generateMcpCultivationProgress } = await import('./cultivation-progress')
@@ -7714,10 +7714,10 @@ export class McpApplication {
       return { state: 'completed', result: { ...result, attachment: await this.attachments.add(blob, name, this.auth.signal) } }
     }
     if (command.name === 'storyforge_work_cultivation_progress_decide') {
-      return (await import('./cultivation-progress')).decideMcpCultivationProgress(owner, this.auth, command.args)
+      return (await import('./cultivation-progress')).decideMcpCultivationProgress(owner, this.auth, command.args, row.id)
     }
     if (command.name === 'storyforge_work_cultivation_progress_abandon') {
-      return (await import('./cultivation-progress')).abandonMcpCultivationProgress(owner, this.auth, command.args)
+      return (await import('./cultivation-progress')).abandonMcpCultivationProgress(owner, this.auth, command.args, row.id)
     }
     if (command.name === 'storyforge_world_structure_read') {
       const { row: original, path } = await (await import('./world-structure')).readMcpWorldStructureRecord(owner, command.args)
@@ -8292,8 +8292,8 @@ export class McpApplication {
         if (!saved) throw mcpUnavailable()
       })
     }
-    if (command.name === 'storyforge_work_emotion_decide') return (await import('./emotion-beat-generation')).decideMcpEmotionCandidate(owner, this.auth, command.args)
-    if (command.name === 'storyforge_work_emotion_abandon') return (await import('./emotion-beat-generation')).abandonMcpEmotionRun(owner, this.auth, command.args)
+    if (command.name === 'storyforge_work_emotion_decide') return (await import('./emotion-beat-generation')).decideMcpEmotionCandidate(owner, this.auth, command.args, row.id)
+    if (command.name === 'storyforge_work_emotion_abandon') return (await import('./emotion-beat-generation')).abandonMcpEmotionRun(owner, this.auth, command.args, row.id)
     if (command.name === 'storyforge_work_emotion_candidate_read' || command.name === 'storyforge_work_emotion_response_read') {
       const { readMcpEmotionCandidate, readMcpEmotionResponse } = await import('./emotion-beat-generation')
       const native = command.name === 'storyforge_work_emotion_candidate_read'

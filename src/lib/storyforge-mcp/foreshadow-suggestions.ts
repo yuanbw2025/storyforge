@@ -1,3 +1,4 @@
+import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { resolveRequestConfig } from '../ai/client'
@@ -13,6 +14,7 @@ import {
 import { workPath } from '../home/catalog'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { authorRunCancellationFingerprint, hasAuthorRunCancellation } from './author-run-cancellation'
 import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 import { assertMcpModelUnchanged, hashMcpModelConfig, type captureMcpModel } from './model'
 
@@ -112,13 +114,13 @@ export async function previewMcpForeshadowDecision(owner: Owner, input: Decide) 
   return { ...run, selected: indexes.map(index => run.candidate.suggestions[index]) }
 }
 
-export async function decideMcpForeshadowSuggestion(owner: Owner, auth: McpAuthorization, input: Decide) {
+export async function decideMcpForeshadowSuggestion(owner: Owner, auth: McpAuthorization, input: Decide, operationId: string) {
   await previewMcpForeshadowDecision(owner, input)
   const authority = { candidateHash: input.candidateHash, lastSequence: input.expectedLastSequence,
-    assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) }
-  if (input.decision.action === 'reject') await rejectForeshadowSuggestionCandidateV1({ scope: owner.scope, runId: input.runId, authority })
+    assertCommitAuthority: (transaction?: Transaction) => assertWorkspaceCommitAuthority(auth, transaction) }
+  if (input.decision.action === 'reject') await rejectForeshadowSuggestionCandidateV1({ scope: owner.scope, runId: input.runId, authority, operationFingerprint: authorRunCancellationFingerprint(operationId) })
   else await adoptForeshadowSuggestionCandidateV1({ scope: owner.scope, runId: input.runId, selectedIndexes: input.decision.selectedIndexes, authority })
-  return recoverMcpForeshadowSuggestion(await readAuthorizedWorkspace(auth), input.runId, input.decision.action)
+  return recoverMcpForeshadowSuggestion(await readAuthorizedWorkspace(auth), input.runId, input.decision.action, operationId)
 }
 
 export async function previewMcpForeshadowAbandon(owner: Owner, input: Abandon) {
@@ -127,19 +129,19 @@ export async function previewMcpForeshadowAbandon(owner: Owner, input: Abandon) 
   return run.summary
 }
 
-export async function abandonMcpForeshadowSuggestion(owner: Owner, auth: McpAuthorization, input: Abandon) {
+export async function abandonMcpForeshadowSuggestion(owner: Owner, auth: McpAuthorization, input: Abandon, operationId: string) {
   await previewMcpForeshadowAbandon(owner, input)
-  await abandonForeshadowSuggestionRunV1({ scope: owner.scope, runId: input.runId,
-    authority: { lastSequence: input.expectedLastSequence, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) } })
-  return recoverMcpForeshadowSuggestion(await readAuthorizedWorkspace(auth), input.runId, 'abandon')
+  await abandonForeshadowSuggestionRunV1({ scope: owner.scope, runId: input.runId, operationFingerprint: authorRunCancellationFingerprint(operationId),
+    authority: { lastSequence: input.expectedLastSequence, assertCommitAuthority: transaction => assertWorkspaceCommitAuthority(auth, transaction) } })
+  return recoverMcpForeshadowSuggestion(await readAuthorizedWorkspace(auth), input.runId, 'abandon', operationId)
 }
 
-export async function recoverMcpForeshadowSuggestion(owner: Owner, runId: number, action: 'generate' | 'adopt' | 'reject' | 'abandon') {
-  const { summary } = await getMcpForeshadowSuggestionRun(owner, runId)
+export async function recoverMcpForeshadowSuggestion(owner: Owner, runId: number, action: 'generate' | 'adopt' | 'reject' | 'abandon', operationId: string) {
+  const { snapshot, summary } = await getMcpForeshadowSuggestionRun(owner, runId)
   if (action === 'adopt' && summary.runState === 'completed' && summary.receiptHash && summary.confirmation === 'adopt')
     return { state: 'committed' as const, result: summary }
-  if ((action === 'reject' && summary.confirmation === 'reject' || action === 'abandon') && summary.runState === 'cancelled')
-    return { state: 'cancelled' as const, result: summary }
+  if (summary.runState === 'cancelled' && (action === 'abandon' || (action === 'reject' && summary.confirmation === 'reject'))
+    && hasAuthorRunCancellation(snapshot.events, operationId)) return { state: 'cancelled' as const, result: summary }
   if (action === 'generate' && summary.candidateReady) return { state: 'candidate_ready' as const, result: summary }
   return { state: 'needs_verification' as const, result: summary }
 }

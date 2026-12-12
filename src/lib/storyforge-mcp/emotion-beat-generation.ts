@@ -1,3 +1,4 @@
+import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import {
@@ -12,6 +13,7 @@ import { workPath } from '../home/catalog'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { authorRunCancellationFingerprint, hasAuthorRunCancellation } from './author-run-cancellation'
 import { readMcpEmotionBeatStatus, type EmotionBeatReview } from './emotion-beats'
 import { assertMcpModelUnchanged, hashMcpModelConfig, type captureMcpModel } from './model'
 import { assertMcpNarrativeWorkbenchOwner } from './chapters'
@@ -112,12 +114,16 @@ export async function previewMcpEmotionDecision(owner: Owner, input: Decide): Pr
     after: input.decision === 'adopt' ? { overallArc: candidate.overallArc, beats: candidate.beats } : undefined }
 }
 
-export async function decideMcpEmotionCandidate(owner: Owner, auth: McpAuthorization, input: Decide) {
+export async function decideMcpEmotionCandidate(owner: Owner, auth: McpAuthorization, input: Decide, operationId: string) {
   await previewMcpEmotionDecision(owner, input)
-  const native = input.decision === 'adopt' ? adoptEmotionBeatCandidateV1 : rejectEmotionBeatCandidateV1
-  await native({ scope: owner.scope, runId: input.runId, authority: { candidateHash: input.candidateHash, lastSequence: input.expectedLastSequence,
-    assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) } }).catch(asMcpError)
-  return recoverMcpEmotionGeneration(await readAuthorizedWorkspace(auth), input.runId, 'decide', input)
+  const target = { scope: owner.scope, runId: input.runId,
+    authority: { candidateHash: input.candidateHash, lastSequence: input.expectedLastSequence,
+      assertCommitAuthority: (transaction?: Transaction) => assertWorkspaceCommitAuthority(auth, transaction) } }
+  const result = input.decision === 'adopt'
+    ? adoptEmotionBeatCandidateV1(target)
+    : rejectEmotionBeatCandidateV1({ ...target, operationFingerprint: authorRunCancellationFingerprint(operationId) })
+  await result.catch(asMcpError)
+  return recoverMcpEmotionGeneration(await readAuthorizedWorkspace(auth), input.runId, 'decide', input, operationId)
 }
 
 export async function previewMcpEmotionAbandon(owner: Owner, input: Abandon) {
@@ -126,20 +132,23 @@ export async function previewMcpEmotionAbandon(owner: Owner, input: Abandon) {
   return summary
 }
 
-export async function abandonMcpEmotionRun(owner: Owner, auth: McpAuthorization, input: Abandon) {
+export async function abandonMcpEmotionRun(owner: Owner, auth: McpAuthorization, input: Abandon, operationId: string) {
   await previewMcpEmotionAbandon(owner, input)
   await abandonEmotionBeatRunV1({ scope: owner.scope, runId: input.runId, lastSequence: input.expectedLastSequence,
-    assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) }).catch(asMcpError)
-  return recoverMcpEmotionGeneration(await readAuthorizedWorkspace(auth), input.runId, 'abandon')
+    operationFingerprint: authorRunCancellationFingerprint(operationId),
+    assertCommitAuthority: transaction => assertWorkspaceCommitAuthority(auth, transaction) }).catch(asMcpError)
+  return recoverMcpEmotionGeneration(await readAuthorizedWorkspace(auth), input.runId, 'abandon', undefined, operationId)
 }
 
-export async function recoverMcpEmotionGeneration(owner: Owner, runId: number, action: 'generate' | 'decide' | 'abandon', decision?: Decision) {
-  const { summary } = await getMcpEmotionRun(owner, runId)
+export async function recoverMcpEmotionGeneration(owner: Owner, runId: number, action: 'generate' | 'decide' | 'abandon', decision?: Decision, operationId?: string) {
+  const { snapshot, summary } = await getMcpEmotionRun(owner, runId)
   if (action === 'generate' && summary.candidateReady) return { state: 'candidate_ready' as const, result: summary }
   if (action === 'decide' && decision?.candidateHash === summary.candidateHash && decision.decision === summary.confirmation) {
     if (decision.decision === 'adopt' && summary.receiptHash && summary.runState === 'completed') return { state: 'committed' as const, result: summary }
-    if (decision.decision === 'reject' && summary.runState === 'cancelled') return { state: 'cancelled' as const, result: summary }
+    if (decision.decision === 'reject' && summary.runState === 'cancelled' && hasAuthorRunCancellation(snapshot.events, operationId))
+      return { state: 'cancelled' as const, result: summary }
   }
-  if (action === 'abandon' && summary.runState === 'cancelled' && !summary.confirmation) return { state: 'cancelled' as const, result: summary }
+  if (action === 'abandon' && summary.runState === 'cancelled' && !summary.confirmation && hasAuthorRunCancellation(snapshot.events, operationId))
+    return { state: 'cancelled' as const, result: summary }
   return { state: 'needs_verification' as const, result: summary }
 }

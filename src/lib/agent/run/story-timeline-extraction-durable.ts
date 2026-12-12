@@ -1,3 +1,4 @@
+import type { Transaction } from 'dexie'
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { db } from '../../db/schema'
 import { chat, resolveRequestConfig, type ChatResult } from '../../ai/client'
@@ -251,7 +252,7 @@ async function append(
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: any,
-  assertCommitAuthority?: () => Promise<void>,
+  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>,
 ): Promise<AgentRunSnapshotV1> {
   return appendAgentRunEventV1({
     scope, runId: snapshot.run.id, type, payload,
@@ -1323,7 +1324,8 @@ export async function adoptStoryTimelineExtractionCandidateV1(input: {
 export async function abandonStoryTimelineExtractionV1(input: {
   scope: WorkspaceScope
   runId: number
-  authority?: { lastSequence: number; candidateHash?: string; assertCommitAuthority: () => Promise<void> }
+  operationFingerprint?: string
+  authority?: { lastSequence: number; candidateHash?: string; assertCommitAuthority: (transaction?: Transaction) => Promise<void> }
 }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   if (input.authority) {
@@ -1347,5 +1349,5 @@ export async function abandonStoryTimelineExtractionV1(input: {
       decision: 'reject',
     }, input.authority?.assertCommitAuthority)
   }
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-story-timeline-extraction' }, input.authority?.assertCommitAuthority)
+  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-story-timeline-extraction', operationFingerprint: input.operationFingerprint }, input.authority?.assertCommitAuthority)
 }

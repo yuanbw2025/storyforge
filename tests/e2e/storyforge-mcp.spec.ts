@@ -483,6 +483,34 @@ async function simulateMcpReplyLoss(page: Page, operationId: string, state: 'run
   await changeMcpReceiptFixture(page, operationId, { state, result: undefined, message: undefined })
 }
 
+async function confirmMcpRunAbandonment(page: Page, client: Client, tool: string, args: Record<string, unknown>, requestKey: string) {
+  const approve = () => page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    .getByRole('button', { name: '确认执行', exact: true }).click()
+  const failed = await invoke(client, tool, { ...args, requestKey: requestKey + '-event-write-failure' })
+  expect(failed.state).toBe('awaiting_author')
+  await page.evaluate(async targetRunId => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    const fail = (_key: unknown, row: { runId: number; type: string }) => {
+      if (row.runId !== targetRunId || row.type !== 'run.cancelled') return
+      db.agentRunEvents.hook('creating').unsubscribe(fail)
+      throw new Error('isolated native cancellation event write failure')
+    }
+    db.agentRunEvents.hook('creating', fail)
+  }, args.runId)
+  await approve()
+  await waitForOperation(client, failed.operationId!, 'needs_verification')
+  const request = await invoke(client, tool, { ...args, requestKey })
+  expect(request.state).toBe('awaiting_author')
+  await approve()
+  const cancelled = await waitForOperation(client, request.operationId!, 'cancelled')
+  expect(cancelled.result).toMatchObject({ runId: args.runId, runState: 'cancelled' })
+  expect((await invoke(client, 'operation_get', { operationId: failed.operationId })).state).toBe('needs_verification')
+  await simulateMcpReplyLoss(page, request.operationId!)
+  expect((await waitForOperation(client, request.operationId!, 'cancelled')).result).toEqual(cancelled.result)
+  return cancelled
+}
+
 async function createFixture(page: Page, purpose: 'independent-work' | 'world-engine', title: string) {
   return page.evaluate(async ({ purpose, title }) => {
     const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
@@ -21457,11 +21485,9 @@ async function checkMcpCultivationProgress(page: Page, purpose: 'independent-wor
     expect(paused.result).toMatchObject({ runState: 'paused', chapterId: fixture.chapters[0], responses: [] })
     expect((await requestGeneration(fixture.chapters[0], 'cultivation-unknown-result-blocks-resending')).state).toBe('conflict')
     expect(calls).toBe(4)
-    const abandon = await invoke(client, 'work_cultivation_progress_abandon', { runId: paused.result?.runId,
-      expectedLastSequence: paused.result?.lastSequence, requestKey: 'abandon-unknown-cultivation-provider-request' })
-    expect(abandon.state).toBe('awaiting_author')
-    await approve()
-    await waitForOperation(client, abandon.operationId!, 'cancelled')
+    await confirmMcpRunAbandonment(page, client, 'work_cultivation_progress_abandon', {
+      runId: paused.result?.runId, expectedLastSequence: paused.result?.lastSequence,
+    }, 'abandon-unknown-cultivation-provider-request')
     const rejecting = await generate(fixture.chapters[0], 'generate-separate-cultivation-candidate-for-rejection')
     const reject = await invoke(client, 'work_cultivation_progress_decide', {
       ...reference(rejecting), decision: { action: 'reject' }, requestKey: 'reject-original-cultivation-proposal',
@@ -21494,11 +21520,13 @@ async function checkMcpNativeForeshadowSuggestions(page: Page, purpose: 'indepen
   const second = { name: '窗台上的方石', type: 'environment', description: '方石藏起一把用过的钥匙。' }
   const raw = JSON.stringify({ foreshadows: suggestions }, null, 2)
   let calls = 0
+  let loseModelResponse = false
   await page.route(baseUrl + '/chat/completions', async route => {
     const request = route.request().postDataJSON()
     expect(request).toMatchObject({ model, stream: false })
     expect(JSON.stringify(request.messages)).toContain('镜台的伏笔')
     const content = calls++ === 0 ? raw : JSON.stringify({ foreshadows: [second] })
+    if (loseModelResponse) return route.abort('failed')
     return route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }],
       usage: { prompt_tokens: 80, completion_tokens: 80, total_tokens: 160 } } })
   })
@@ -21510,7 +21538,7 @@ async function checkMcpNativeForeshadowSuggestions(page: Page, purpose: 'indepen
       { purpose, kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 反照\n灯墙在冬天留下痕迹。' })).scope
   }, purpose)
   await page.goto('./home/settings?project=' + scope.projectId)
-  const client = await connect(page, '授权操作当前工作区')
+  let client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
   const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
   const setModel = (modelName: string) => page.evaluate(async name => {
@@ -21582,9 +21610,61 @@ async function checkMcpNativeForeshadowSuggestions(page: Page, purpose: 'indepen
       requestKey: 'author-rejects-native-foreshadowing-batch' })
     expect(rejected.state).toBe('awaiting_author')
     await approve()
-    expect((await waitForOperation(client, rejected.operationId!, 'cancelled')).result?.confirmation).toBe('reject')
-    expect((await invoke(client, 'work_foreshadow_list')).result?.foreshadows).toMatchObject([{ name: suggestions[1].name }])
+    const rejection = await waitForOperation(client, rejected.operationId!, 'cancelled')
+    expect(rejection.result?.confirmation).toBe('reject')
+    await simulateMcpReplyLoss(page, rejected.operationId!)
+    expect((await waitForOperation(client, rejected.operationId!, 'cancelled')).result).toEqual(rejection.result)
+    const savedForeshadows = (await invoke(client, 'work_foreshadow_list')).result?.foreshadows
+    expect(savedForeshadows).toMatchObject([{ name: suggestions[1].name }])
     expect(calls).toBe(2)
+
+    loseModelResponse = true
+    const generating = await generate('generate-foreshadowing-without-a-provider-response')
+    expect(generating.state).toBe('awaiting_author')
+    await approve()
+    const interrupted = await waitForOperation(client, generating.operationId!, 'needs_verification')
+    const runId = interrupted.result?.runId
+    expect(interrupted.result).toMatchObject({ runId: expect.any(Number), runState: 'paused' })
+    const readRun = () => invoke(client, 'work_foreshadow_run_get', { runId })
+    const paused = await readRun()
+    expect(paused.state).toBe('available')
+    expect(paused.result).toEqual(interrupted.result)
+    const callsBeforeAbandon = calls
+    const abandon = (requestKey: string) => invoke(client, 'work_foreshadow_abandon', {
+      runId, expectedLastSequence: paused.result?.lastSequence, requestKey,
+    })
+    const failed = await abandon('abandon-with-native-event-write-failure')
+    expect(failed.state).toBe('awaiting_author')
+    await page.evaluate(async targetRunId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (_key: unknown, row: { runId: number; type: string }) => {
+        if (row.runId !== targetRunId || row.type !== 'run.cancelled') return
+        db.agentRunEvents.hook('creating').unsubscribe(fail)
+        throw new Error('isolated foreshadow cancellation event write failure')
+      }
+      db.agentRunEvents.hook('creating', fail)
+    }, runId)
+    await approve()
+    await waitForOperation(client, failed.operationId!, 'needs_verification')
+    expect((await readRun()).result).toEqual(paused.result)
+
+    const retryKey = 'abandon-with-fresh-author-confirmation'
+    const requested = await abandon(retryKey)
+    expect(requested.state).toBe('awaiting_author')
+    await approve()
+    const cancelled = await waitForOperation(client, requested.operationId!, 'cancelled')
+    expect(cancelled.result).toMatchObject({ runId, runState: 'cancelled' })
+    expect((await invoke(client, 'operation_get', { operationId: failed.operationId })).state).toBe('needs_verification')
+    await simulateMcpReplyLoss(page, requested.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect((await waitForOperation(client, requested.operationId!, 'cancelled')).result).toEqual(cancelled.result)
+    expect((await abandon(retryKey)).operationId).toBe(requested.operationId)
+    expect((await readRun()).result).toEqual(cancelled.result)
+    expect((await invoke(client, 'work_foreshadow_list')).result?.foreshadows).toEqual(savedForeshadows)
+    expect(calls).toBe(callsBeforeAbandon)
   } finally { await client.close() }
 }
 
@@ -21811,11 +21891,9 @@ async function checkMcpStoryTimelineExtraction(page: Page, purpose: 'independent
     expect(paused?.canResume).toBe(false)
     expect((await invoke(client, 'work_story_timeline_resume', { runId: paused?.runId, expectedLastSequence: paused?.lastSequence,
       sourceHash: nextSource, requestKey: 'deny-repeat-of-uncertain-timeline-call' })).state).toBe('conflict')
-    const abandon = await invoke(client, 'work_story_timeline_abandon', { runId: paused?.runId, expectedLastSequence: paused?.lastSequence,
-      requestKey: 'abandon-uncertain-timeline-call' })
-    expect(abandon.state).toBe('awaiting_author')
-    await approve()
-    await waitForOperation(client, abandon.operationId!, 'cancelled')
+    await confirmMcpRunAbandonment(page, client, 'work_story_timeline_abandon', {
+      runId: paused?.runId, expectedLastSequence: paused?.lastSequence,
+    }, 'abandon-uncertain-timeline-call')
     expect(calls).toEqual([0, 1, 0])
     expect((await list()).result?.events).toHaveLength(2)
   } finally { await client.close() }
@@ -22478,11 +22556,9 @@ async function checkMcpEmotionBeatGeneration(page: Page, purpose: 'independent-w
       return paused?.runState
     }, { timeout: 20_000 }).toBe('paused')
     expect((await generate('prevent-second-call-after-unclear-emotion-result')).state).toBe('conflict')
-    const abandon = await invoke(client, 'work_emotion_abandon', { runId: paused?.runId, expectedLastSequence: paused?.lastSequence,
-      requestKey: 'end-native-emotion-run-after-unclear-result' })
-    expect(abandon.state).toBe('awaiting_author')
-    await approve()
-    await waitForOperation(client, abandon.operationId!, 'cancelled')
+    await confirmMcpRunAbandonment(page, client, 'work_emotion_abandon', {
+      runId: paused?.runId, expectedLastSequence: paused?.lastSequence,
+    }, 'end-native-emotion-run-after-unclear-result')
     expect(calls).toBe(2)
     expect((await state()).result).toMatchObject({ cardId: saved.result?.cardId, origin: 'ai' })
   } finally { await client.close() }

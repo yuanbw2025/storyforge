@@ -1,3 +1,4 @@
+import type { Transaction } from 'dexie'
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { chat, resolveRequestConfig, type ChatResult } from '../../ai/client'
 import { ModelDispatchGuardRejectedV1, modelDispatchWasCancelledV1 } from '../../ai/codex-transport'
@@ -40,7 +41,7 @@ export const CULTIVATION_PROGRESS_EXTRACTION_CONTEXT_SOURCE_KEYS_V1 = [
 ] as const
 
 type RunAI = (messages: ChatMessage[]) => Promise<string>
-type DecisionAuthority = { lastSequence: number; candidateHash?: string; assertCommitAuthority: () => Promise<void> }
+type DecisionAuthority = { lastSequence: number; candidateHash?: string; assertCommitAuthority: (transaction?: Transaction) => Promise<void> }
 
 export class CultivationProgressStaleError extends Error {}
 
@@ -123,7 +124,7 @@ async function append(
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: any,
-  assertCommitAuthority?: () => Promise<void>,
+  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>,
 ): Promise<AgentRunSnapshotV1> {
   return appendAgentRunEventV1({
     scope,
@@ -951,6 +952,7 @@ export async function adoptCultivationProgressExtractionCandidateV1(input: {
 export async function rejectCultivationProgressExtractionCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
+  operationFingerprint?: string
   authority?: DecisionAuthority
 }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
@@ -965,12 +967,13 @@ export async function rejectCultivationProgressExtractionCandidateV1(input: {
     candidateHash: candidate.candidateHash,
     decision: 'reject',
   }, input.authority?.assertCommitAuthority)
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-cultivation-progress-extraction' }, input.authority?.assertCommitAuthority)
+  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-cultivation-progress-extraction', operationFingerprint: input.operationFingerprint }, input.authority?.assertCommitAuthority)
 }
 
 export async function abandonCultivationProgressExtractionRunV1(input: {
   scope: WorkspaceScope
   runId: number
+  operationFingerprint?: string
   authority?: DecisionAuthority
 }): Promise<AgentRunSnapshotV1> {
   const snapshot = await readAgentRunV1(input.scope, input.runId)
@@ -982,5 +985,5 @@ export async function abandonCultivationProgressExtractionRunV1(input: {
   if (state?.intent || snapshot.projection.steps[CULTIVATION_PROGRESS_EXTRACTION_STEP_ID_V1]?.confirmation === 'adopt') {
     throw new Error('修炼进度采纳选择已冻结，不能取消；请继续写入与终验。')
   }
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-cultivation-progress-extraction' }, input.authority?.assertCommitAuthority)
+  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-cultivation-progress-extraction', operationFingerprint: input.operationFingerprint }, input.authority?.assertCommitAuthority)
 }

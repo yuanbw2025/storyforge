@@ -1,5 +1,5 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useBackupStore } from '../../stores/backup'
 import { refreshCultivationProgressForScopeV1 } from '../../stores/cultivation-progress'
@@ -21,6 +21,7 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { updateActiveWork } from '../workspace/works'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { authorRunCancellationFingerprint, hasAuthorRunCancellation } from './author-run-cancellation'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertMcpModelUnchanged, hashMcpModelConfig, type captureMcpModel } from './model'
 import { assertMcpNarrativeWorkbenchOwner } from './chapters'
@@ -234,18 +235,19 @@ export async function previewMcpCultivationProgressDecision(owner: Owner, input:
   }) }
 }
 
-export async function decideMcpCultivationProgress(owner: Owner, auth: McpAuthorization, input: Decide) {
+export async function decideMcpCultivationProgress(owner: Owner, auth: McpAuthorization, input: Decide, operationId: string) {
   await previewMcpCultivationProgressDecision(owner, input)
   const authority = { candidateHash: input.candidateHash, lastSequence: input.expectedLastSequence,
-    assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) }
+    assertCommitAuthority: (transaction?: Transaction) => assertWorkspaceCommitAuthority(auth, transaction) }
   if (input.decision.action === 'reject') {
-    await rejectCultivationProgressExtractionCandidateV1({ scope: owner.scope, runId: input.runId, authority }).catch(nativeError)
+    await rejectCultivationProgressExtractionCandidateV1({ scope: owner.scope, runId: input.runId,
+      authority, operationFingerprint: authorRunCancellationFingerprint(operationId) }).catch(nativeError)
   } else {
     await adoptCultivationProgressExtractionCandidateV1({ scope: owner.scope, runId: input.runId,
       selectedIndexes: input.decision.selectedIndexes, authority }).catch(nativeError)
     await refreshCultivationProgressForScopeV1(owner.scope).catch(() => undefined)
   }
-  return recoverMcpCultivationProgress(await readAuthorizedWorkspace(auth), input.runId, input.decision.action)
+  return recoverMcpCultivationProgress(await readAuthorizedWorkspace(auth), input.runId, input.decision.action, operationId)
 }
 
 export async function previewMcpCultivationProgressAbandon(owner: Owner, input: Abandon) {
@@ -254,22 +256,24 @@ export async function previewMcpCultivationProgressAbandon(owner: Owner, input: 
   return summary
 }
 
-export async function abandonMcpCultivationProgress(owner: Owner, auth: McpAuthorization, input: Abandon) {
+export async function abandonMcpCultivationProgress(owner: Owner, auth: McpAuthorization, input: Abandon, operationId: string) {
   const summary = await previewMcpCultivationProgressAbandon(owner, input)
-  await abandonCultivationProgressExtractionRunV1({ scope: owner.scope, runId: input.runId, authority: {
-    lastSequence: input.expectedLastSequence, candidateHash: summary.candidateHash ?? undefined,
-    assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth),
-  } }).catch(nativeError)
-  return recoverMcpCultivationProgress(await readAuthorizedWorkspace(auth), input.runId, 'abandon')
+  await abandonCultivationProgressExtractionRunV1({ scope: owner.scope, runId: input.runId,
+    operationFingerprint: authorRunCancellationFingerprint(operationId),
+    authority: { lastSequence: input.expectedLastSequence, candidateHash: summary.candidateHash ?? undefined,
+      assertCommitAuthority: transaction => assertWorkspaceCommitAuthority(auth, transaction) },
+  }).catch(nativeError)
+  return recoverMcpCultivationProgress(await readAuthorizedWorkspace(auth), input.runId, 'abandon', operationId)
 }
 
-export async function recoverMcpCultivationProgress(owner: Owner, runId: number, action: 'generate' | 'adopt' | 'reject' | 'abandon') {
-  const { summary } = await getMcpCultivationProgressRun(owner, runId)
+export async function recoverMcpCultivationProgress(owner: Owner, runId: number, action: 'generate' | 'adopt' | 'reject' | 'abandon', operationId?: string) {
+  const { snapshot, summary } = await getMcpCultivationProgressRun(owner, runId)
   if (action === 'generate' && summary.candidateReady) return { state: 'candidate_ready' as const, result: summary }
   if (action === 'adopt' && summary.runState === 'completed' && summary.receiptHash && summary.confirmation === 'adopt') {
     return { state: 'committed' as const, result: summary }
   }
-  if ((action === 'abandon' || action === 'reject' && summary.confirmation === 'reject') && summary.runState === 'cancelled') {
+  if (summary.runState === 'cancelled' && (action === 'abandon' || (action === 'reject' && summary.confirmation === 'reject'))
+    && hasAuthorRunCancellation(snapshot.events, operationId)) {
     return { state: 'cancelled' as const, result: summary }
   }
   return { state: 'needs_verification' as const, result: summary }

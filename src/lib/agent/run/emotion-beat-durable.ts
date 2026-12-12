@@ -1,5 +1,5 @@
 import { db } from '../../db/schema'
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import type { AIConfig, Chapter, ChatMessage, EmotionBeat, OutlineNode, WorkspaceScope } from '../../types'
 import { chat, resolveRequestConfig, type ChatResult } from '../../ai/client'
 import { modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../../ai/codex-transport'
@@ -33,7 +33,7 @@ const SOURCE_KEYS = [
 ] as const
 const BEAT_KEYS = ['label', 'sceneGoal', 'emotionTone', 'readerFeeling', 'characterGrowth'] as const
 type EmotionBeatDispatchAuthority = { sourceHash: string; assertDispatch: (actual: AIConfig) => Promise<void> }
-type EmotionBeatDecisionAuthority = { lastSequence: number; candidateHash: string; assertCommitAuthority: () => Promise<void> }
+type EmotionBeatDecisionAuthority = { lastSequence: number; candidateHash: string; assertCommitAuthority: (transaction?: Transaction) => Promise<void> }
 
 const emotionContextTables = [
   { table: db.chapters, owner: 'work' }, { table: db.outlineNodes, owner: 'work' }, { table: db.detailedOutlines, owner: 'work' },
@@ -193,7 +193,7 @@ async function append(
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: any,
-  assertCommitAuthority?: () => Promise<void>,
+  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>,
 ) {
   return appendAgentRunEventV1({
     scope, runId: snapshot.run.id, type, payload,
@@ -748,6 +748,7 @@ export async function adoptEmotionBeatCandidateV1(input: {
 export async function rejectEmotionBeatCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
+  operationFingerprint?: string
   authority?: EmotionBeatDecisionAuthority
 }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
@@ -762,15 +763,19 @@ export async function rejectEmotionBeatCandidateV1(input: {
       stepId: EMOTION_BEAT_STEP_ID_V1, candidateHash: candidate.candidateHash, decision: 'reject',
     }, input.authority?.assertCommitAuthority)
   } else if (snapshot.projection.state === 'cancelled') return snapshot
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-emotion-beats' }, input.authority?.assertCommitAuthority)
+  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-emotion-beats', operationFingerprint: input.operationFingerprint }, input.authority?.assertCommitAuthority)
 }
 
 export async function abandonEmotionBeatRunV1(input: {
-  scope: WorkspaceScope; runId: number; lastSequence: number; assertCommitAuthority: () => Promise<void>
+  scope: WorkspaceScope
+  runId: number
+  lastSequence: number
+  operationFingerprint?: string
+  assertCommitAuthority: (transaction?: Transaction) => Promise<void>
 }) {
   const { snapshot, candidate } = await readEmotionBeatRunV1(input.scope, input.runId)
   if (candidate || !['paused', 'running'].includes(snapshot.projection.state) || snapshot.projection.lastSequence !== input.lastSequence ||
     snapshot.projection.steps[EMOTION_BEAT_STEP_ID_V1]?.confirmation === 'adopt')
     throw new ExtractionEvidenceStaleError('情感节拍运行已经推进，请重新读取。')
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-emotion-beats' }, input.assertCommitAuthority)
+  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-emotion-beats', operationFingerprint: input.operationFingerprint }, input.assertCommitAuthority)
 }

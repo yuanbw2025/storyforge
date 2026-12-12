@@ -15,6 +15,7 @@ import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import type { AIConfig } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { authorRunCancellationFingerprint, hasAuthorRunCancellation } from './author-run-cancellation'
 import { assertMcpModelUnchanged, hashMcpModelConfig, type captureMcpModel } from './model'
 import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 
@@ -150,21 +151,23 @@ export async function previewMcpStoryTimelineAbandon(owner: Owner, input: Abando
   return summary
 }
 
-export async function abandonMcpStoryTimelineExtraction(owner: Owner, auth: McpAuthorization, input: Abandon) {
+export async function abandonMcpStoryTimelineExtraction(owner: Owner, auth: McpAuthorization, input: Abandon, operationId: string) {
   const summary = await previewMcpStoryTimelineAbandon(owner, input)
   await abandonStoryTimelineExtractionV1({ scope: owner.scope, runId: input.runId,
+    operationFingerprint: authorRunCancellationFingerprint(operationId),
     authority: { candidateHash: summary.candidateHash ?? undefined, lastSequence: input.expectedLastSequence,
-      assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) } }).catch(extractionError)
-  return recoverMcpStoryTimelineExtraction(await readAuthorizedWorkspace(auth), input.runId, 'abandon')
+      assertCommitAuthority: transaction => assertWorkspaceCommitAuthority(auth, transaction) } }).catch(extractionError)
+  return recoverMcpStoryTimelineExtraction(await readAuthorizedWorkspace(auth), input.runId, 'abandon', undefined, operationId)
 }
 
-export async function recoverMcpStoryTimelineExtraction(owner: Owner, runId: number, action: 'extract' | 'adopt' | 'abandon', selection?: Selection) {
-  const { summary } = await getMcpStoryTimelineExtractionRun(owner, runId)
+export async function recoverMcpStoryTimelineExtraction(owner: Owner, runId: number, action: 'extract' | 'adopt' | 'abandon', selection?: Selection, operationId?: string) {
+  const { snapshot, summary } = await getMcpStoryTimelineExtractionRun(owner, runId)
   if (action === 'extract' && summary.candidateReady) return { state: 'candidate_ready' as const, result: summary }
   if (action === 'adopt' && selection && summary.candidateHash === selection.candidateHash &&
     canonicalStringify([...selection.selectedIndexes].sort((left, right) => left - right)) === canonicalStringify(summary.selectedIndexes) &&
     summary.runState === 'completed' && summary.receiptHash && summary.confirmation === 'adopt')
     return { state: 'committed' as const, result: summary }
-  if (action === 'abandon' && summary.runState === 'cancelled') return { state: 'cancelled' as const, result: summary }
+  if (action === 'abandon' && summary.runState === 'cancelled' && hasAuthorRunCancellation(snapshot.events, operationId))
+    return { state: 'cancelled' as const, result: summary }
   return { state: 'needs_verification' as const, result: summary }
 }

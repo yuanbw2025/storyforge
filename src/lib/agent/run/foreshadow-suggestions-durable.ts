@@ -1,5 +1,5 @@
 import { requireFixedBudgetValueV1 } from '../finite-budget'
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { chat, resolveRequestConfig, type ChatResult } from '../../ai/client'
 import { modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../../ai/codex-transport'
 import {
@@ -44,7 +44,11 @@ export const FORESHADOW_SUGGESTION_CONTEXT_SOURCE_KEYS_V1 = [
 ] as const
 
 type RunAI = (messages: ChatMessage[]) => Promise<string>
-type ForeshadowDecisionAuthority = { candidateHash: string; lastSequence: number; assertCommitAuthority: () => Promise<void> }
+type ForeshadowDecisionAuthority = {
+  candidateHash: string
+  lastSequence: number
+  assertCommitAuthority: (transaction?: Transaction) => Promise<void>
+}
 
 async function assertForeshadowDecision(snapshot: AgentRunSnapshotV1, candidateHash: string | undefined, authority?: ForeshadowDecisionAuthority) {
   if (!authority) return
@@ -165,7 +169,7 @@ async function append(
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: any,
-  assertCommitAuthority?: () => Promise<void>,
+  assertCommitAuthority?: ForeshadowDecisionAuthority['assertCommitAuthority'],
 ): Promise<AgentRunSnapshotV1> {
   return appendAgentRunEventV1({
     scope,
@@ -965,6 +969,7 @@ export async function adoptForeshadowSuggestionCandidateV1(input: {
 export async function rejectForeshadowSuggestionCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
+  operationFingerprint?: string
   authority?: ForeshadowDecisionAuthority
 }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
@@ -979,13 +984,14 @@ export async function rejectForeshadowSuggestionCandidateV1(input: {
     candidateHash: candidate.candidateHash,
     decision: 'reject',
   }, input.authority?.assertCommitAuthority)
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-foreshadow-suggestions' }, input.authority?.assertCommitAuthority)
+  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-foreshadow-suggestions', operationFingerprint: input.operationFingerprint }, input.authority?.assertCommitAuthority)
 }
 
 export async function abandonForeshadowSuggestionRunV1(input: {
   scope: WorkspaceScope
   runId: number
-  authority?: { lastSequence: number; assertCommitAuthority: () => Promise<void> }
+  operationFingerprint?: string
+  authority?: Pick<ForeshadowDecisionAuthority, 'lastSequence' | 'assertCommitAuthority'>
 }): Promise<AgentRunSnapshotV1> {
   const snapshot = await readAgentRunV1(input.scope, input.runId)
   if (!isForeshadowSuggestionRun(snapshot.run.contractJson)) throw new Error('只能放弃原生伏笔建议运行。')
@@ -997,5 +1003,5 @@ export async function abandonForeshadowSuggestionRunV1(input: {
   if (state?.intent || snapshot.projection.steps[FORESHADOW_SUGGESTION_STEP_ID_V1]?.confirmation === 'adopt') {
     throw new Error('伏笔建议采纳选择已冻结，不能取消；请继续写入与终验。')
   }
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-foreshadow-suggestions' }, input.authority?.assertCommitAuthority)
+  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-foreshadow-suggestions', operationFingerprint: input.operationFingerprint }, input.authority?.assertCommitAuthority)
 }
