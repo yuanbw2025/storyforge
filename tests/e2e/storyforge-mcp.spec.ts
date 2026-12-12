@@ -20774,6 +20774,101 @@ test('MCP applies the official template to the original idle node canvas and ret
   }
 })
 
+test('MCP copies an inspected prompt experiment into the original Work canvas', async ({ page }) => {
+  await openHome(page)
+  const work = await createFixture(page, 'independent-work', '铜幕节点长篇')
+  const workflow = {
+    name: '铜幕起源实验', description: '保留作者实验原件',
+    steps: [{ stepId: 'origin', label: '起源', promptModuleKey: 'worldview.dimension',
+      saveTarget: { type: 'worldview-field', field: 'worldOrigin' }, userHint: '确认铜幕起源' }],
+    graph: { version: 1, nodes: [{ stepId: 'origin', x: 40, y: 80 }], edges: [] },
+  }
+  const openSettings = () => page.goto('./home/settings?project=' + work.projectId)
+  const approve = () => page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    .getByRole('button', { name: '确认执行', exact: true }).click()
+  await openSettings()
+  const device = await connect(page, '授权管理本机提示词模板与工作流')
+  let workflowId: number
+  let workflowRevision: string
+  try {
+    expect((await device.listTools()).tools.map(tool => tool.name)).not.toContain('storyforge_node_legacy_workflow_copy')
+    const creation = await invoke(device, 'device_workflow_change', { requestKey: 'create-the-prompt-experiment',
+      change: { kind: 'create', content: workflow } })
+    expect(creation.state, JSON.stringify(creation)).toBe('awaiting_author')
+    await approve()
+    const saved = await waitForOperation(device, creation.operationId!, 'committed')
+    expect(saved.result?.workflow).toMatchObject({ name: workflow.name, scope: 'user', stepCount: 1 })
+    const catalogue = await invoke(device, 'device_workflow_list', { scope: 'user' })
+    expect(catalogue.state).toBe('available')
+    const [source] = catalogue.result!.workflows as { workflowId: number; expectedRevision: string }[]
+    expect(source.workflowId).toBe((saved.result?.workflow as { workflowId: number }).workflowId)
+    workflowId = source.workflowId
+    workflowRevision = source.expectedRevision
+    const disclosure = await invoke(device, 'device_workflow_read', { requestKey: 'disclose-the-prompt-experiment',
+      workflowId, expectedRevision: workflowRevision })
+    expect(disclosure.state).toBe('awaiting_author')
+    await approve()
+    const disclosed = await waitForOperation(device, disclosure.operationId!, 'completed')
+    expect(await readAndReleaseMcpJson(device, disclosed.result?.attachment as McpTestAttachment)).toMatchObject([workflow])
+  } finally { await device.close() }
+
+  await openSettings()
+  let client = await connect(page, '授权操作当前工作区')
+  try {
+    expect((await client.listTools()).tools.map(tool => tool.name)).not.toContain('storyforge_device_workflow_change')
+    const preview = await invoke(client, 'node_legacy_workflow_preview', { workflowId, workflowRevision })
+    expect(preview.state).toBe('available')
+    expect(preview.result).toMatchObject({ workflowId, name: workflow.name, issues: [], mappings: [expect.stringContaining('起源')] })
+    const copy = (requestKey: string, revision: string, previewHash: unknown) => invoke(client, 'node_legacy_workflow_copy', {
+      requestKey, workflowId, workflowRevision: revision, previewHash,
+    })
+    const stale = await copy('stale-copy-of-the-prompt-experiment', workflowRevision, preview.result?.previewHash)
+    expect(stale.state).toBe('awaiting_author')
+    const beforeCopy = await page.evaluate(async id => {
+      const database = '/storyforge/src/lib/db/schema.ts'
+      const store = '/storyforge/src/stores/workflow.ts'
+      const hash = '/storyforge/src/lib/ai/chapter-memory/text-normalization.ts'
+      const { db } = await import(database) as typeof import('../../src/lib/db/schema')
+      const { useWorkflowStore } = await import(store) as typeof import('../../src/stores/workflow')
+      const { sha256Text } = await import(hash) as typeof import('../../src/lib/ai/chapter-memory/text-normalization')
+      const row = (await db.promptWorkflows.get(id))!
+      await useWorkflowStore.getState().save({ ...row, description: '确认期间作者修订原实验' })
+      const original = (await db.promptWorkflows.get(id))!
+      return { original, revision: await sha256Text(JSON.stringify(original)), worlds: await db.worldviews.count() }
+    }, workflowId)
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect((await invoke(client, 'node_flow_list')).result?.flows).toEqual([])
+
+    const fresh = await invoke(client, 'node_legacy_workflow_preview', { workflowId, workflowRevision: beforeCopy.revision })
+    expect(fresh.state).toBe('available')
+    const requestKey = 'copy-the-reviewed-prompt-experiment'
+    const copying = await copy(requestKey, beforeCopy.revision, fresh.result?.previewHash)
+    expect(copying.state).toBe('awaiting_author')
+    await approve()
+    const copied = await waitForOperation(client, copying.operationId!, 'committed')
+    expect(copied.result).toMatchObject({ action: 'create', flowId: expect.any(Number), snapshotId: expect.any(Number) })
+    await simulateMcpReplyLoss(page, copying.operationId!)
+    await client.close()
+    await openSettings()
+    client = await connect(page, '授权操作当前工作区')
+    expect((await waitForOperation(client, copying.operationId!, 'committed')).result).toEqual(copied.result)
+    expect(await copy(requestKey, beforeCopy.revision, fresh.result?.previewHash)).toEqual(copied)
+
+    const actual = await page.evaluate(async ({ projectId, workflowId }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const flows = await db.nodeFlows.where('projectId').equals(projectId).toArray()
+      return { flows: flows.map(row => ({ id: row.id, name: row.name, graph: JSON.parse(row.graphJson) })),
+        original: await db.promptWorkflows.get(workflowId), runs: await db.nodeRuns.count(), worlds: await db.worldviews.count() }
+    }, { projectId: work.projectId, workflowId })
+    expect(actual.flows).toMatchObject([{ id: copied.result?.flowId, name: workflow.name + '（正式节点副本）',
+      graph: { nodes: [{ id: 'origin', title: '起源', x: 40, y: 80, config: { request: '确认铜幕起源' } }], edges: [] } }])
+    expect(actual.original).toEqual(beforeCopy.original)
+    expect({ runs: actual.runs, worlds: actual.worlds }).toEqual({ runs: 0, worlds: beforeCopy.worlds })
+  } finally { await client.close() }
+})
+
 test('MCP saves the native node canvas and discloses the original scoped node run', async ({ page }) => {
   test.setTimeout(100_000)
   const baseUrl = 'https://storyforge-node-field.invalid/v1'

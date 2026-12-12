@@ -1252,6 +1252,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const navigate = useNavigate()
   const { lang } = useTranslation()
   const zh = lang === 'zh-CN'
+  const characterAffectedLabel = approval.name === 'storyforge_character_relation_remove'
+    ? (zh ? '将标为来源已移除的引用' : 'References whose source will be marked as removed')
+    : (zh ? '受影响的原生记录' : 'Affected native records')
   const chapterExtraction = approval.inventoryExtraction ?? approval.storyTimelineExtraction
   useEffect(() => { if (dialog.current && !dialog.current.open) dialog.current.showModal() }, [])
   const importingBackup = approval.name === 'storyforge_project_import_backup'
@@ -1516,7 +1519,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {!!approval.character.links?.length && <ul>{approval.character.links.map(link =>
         <li key={link.field}>{link.field} · #{link.id} · {link.title}</li>)}</ul>}
       {approval.character.affected && <div>
-        <p>{zh ? '受影响的原生记录' : 'Affected native records'} · {approval.character.affected.length}</p>
+        <p>{characterAffectedLabel} · {approval.character.affected.length}</p>
         <ul>{approval.character.affected.map(item => <li key={`${item.table}:${item.id}`}>
           {item.action && (item.action === 'delete' ? (zh ? '删除' : 'Remove') : (zh ? '解除引用' : 'Detach'))}
           {item.action && ' · '}{item.table} · #{item.id}{item.title && ' · ' + item.title}
