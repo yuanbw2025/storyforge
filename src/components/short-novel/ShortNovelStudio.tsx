@@ -4,10 +4,7 @@ import { AlertTriangle, BookOpenText, Check, ChevronRight, Download, FileJson, F
 import type {
   CreationReleaseV1,
   Project,
-  ShortNovelBriefV1,
   ShortNovelProductionV1,
-  ShortNovelReviewV1,
-  ShortNovelStoryDesignV1,
   WorkspaceScope,
 } from '../../lib/types'
 import type { ShortNovelArtifactKindV1 } from '../../lib/short-novel/prompts'
@@ -39,7 +36,9 @@ import {
 import { isAIConfigReady, getAIConfigRequiredMessage } from '../../lib/ai/config-readiness'
 import { useAIConfigStore } from '../../stores/ai-config'
 import ShortNovelFields from './ShortNovelFields'
-import { readShortAuthorDraft, readShortNovelChapterPlanFormV1, saveShortAuthorDraft, shortNovelAuthorDraftKeyV1, shortNovelCandidateDraftKeyV1 } from '../../lib/short-novel/author-drafts'
+import { parseShortNovelWorkbenchDraftV1, readShortAuthorDraft, saveShortAuthorDraft, shortNovelAuthorDraftKeyV1,
+  shortNovelCandidateDraftKeyV1, shortNovelGenerationInstructionV1, shortNovelInitialWorkbenchTextV1,
+  type ShortNovelWorkbenchStageV1 } from '../../lib/short-novel/author-drafts'
 import { queueCandidateDraftV1, flushCandidateDraftsV1 } from '../../lib/agent/candidate-draft-coordinator'
 import { registerPendingDraftFlusherV1, flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { walkOutlineChaptersInCanonicalOrder } from '../../lib/outline/canonical-outline-walk'
@@ -51,7 +50,7 @@ const OutlinePanel = lazy(() => import('../outline/OutlinePanel'))
 const ChaptersListPanel = lazy(() => import('../editor/ChaptersListPanel'))
 
 interface Props { project: Project; scope: WorkspaceScope; activeStage?: Stage; onStageChange?: (stage:Stage)=>void; structured?: boolean; initialOutlineNodeId?: number | null }
-export type Stage = 'brief' | 'design' | 'plan' | 'draft' | 'review' | 'release'
+export type Stage = ShortNovelWorkbenchStageV1
 
 const STAGES: Array<{ id: Stage; label: string; note: string }> = [
   { id: 'brief', label: '创作意图', note: '核心变化与承诺' },
@@ -73,28 +72,6 @@ function download(filename: string, content: string, mimeType: string) {
 }
 
 function safeName(value: string): string { return value.replace(/[\\/:*?"<>|]/g, '_').trim() || '短篇小说' }
-
-function briefDraft(snapshot: ShortNovelManuscriptSnapshotV1): ShortNovelBriefV1 {
-  return {
-    version: 1,
-    premise: snapshot.work.description || '',
-    coreChange: '',
-    dominantEmotion: '',
-    pointOfView: 'third-limited',
-    tense: 'past',
-    audience: '中文类型小说读者',
-    storyPromise: '',
-    mustKeep: [], forbidden: [],
-    targetWordCount: snapshot.work.targetWordCount,
-    chapterCount: snapshot.chapters.length,
-  }
-}
-
-function designDraft(): ShortNovelStoryDesignV1 {
-  return { version: 1, protagonist: '', desire: '', pressure: '', escalation: [], irreversibleTurn: '', climaxChoice: '', endingImage: '', aftertaste: '', thematicQuestion: '' }
-}
-
-function reviewDraft(): ShortNovelReviewV1 { return { version: 1, summary: '', strengths: [], issues: [] } }
 
 export default function ShortNovelStudio({ project, scope, activeStage, onStageChange, structured = false, initialOutlineNodeId }: Props) {
   const [production, setProduction] = useState<(ShortNovelProductionV1 & { id: number }) | null>(null)
@@ -160,10 +137,13 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
     draftRead.current = request
     const initialEdit = editRevision.current
     setInstruction('')
-    const initial = stage === 'brief' ? production.brief ?? briefDraft(snapshot) : stage === 'design' ? production.storyDesign ?? designDraft() : stage === 'plan' ? readShortNovelChapterPlanFormV1(snapshot) : stage === 'review' ? reviewDraft() : {}
-    setEditorText(JSON.stringify(initial, null, 2))
+    setEditorText(shortNovelInitialWorkbenchTextV1(stage, production, snapshot))
     void readShortAuthorDraft(scope, draftKey).then(saved => {
-      if (draftRead.current === request && initialEdit === editRevision.current && saved) { const draft = JSON.parse(saved); setEditorText(draft.text); setInstruction(draft.instruction ?? '') }
+      if (draftRead.current === request && initialEdit === editRevision.current && saved) {
+        const draft = parseShortNovelWorkbenchDraftV1(saved)
+        setEditorText(draft.text)
+        setInstruction(draft.instruction)
+      }
     }).catch(cause => { if (draftRead.current === request) setError(String(cause)) })
   }, [candidate, production, snapshot, stage, draftKey, scope, loadedOwner])
   const persistDraft = (key:string, text:string) => queueCandidateDraftV1({key:draftPrefix+key,draft:text,debounceMs:400,persist:value=>saveShortAuthorDraft(scope,key,value),onError:cause=>setError(cause.message)})
@@ -187,7 +167,9 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
     setBusy(true); setGenerating(true); setError('')
     try {
       await flushPendingEditsV1()
-      const generated = await generateShortNovelCandidateV1({ scope, artifactKind: kind, chapterKey: options.chapterKey, issueKey: options.issueKey, authorInstruction: [instruction, ['brief', 'story-design', 'scene-plan'].includes(kind) ? `作者正在编辑的未确认草稿（请保留已填需求，补全空缺）：\n${editorText}` : ''].filter(Boolean).join('\n\n'), aiConfig, signal: controller.signal })
+      const generated = await generateShortNovelCandidateV1({ scope, artifactKind: kind, chapterKey: options.chapterKey,
+        issueKey: options.issueKey, authorInstruction: shortNovelGenerationInstructionV1(kind, instruction, editorText),
+        aiConfig, signal: controller.signal })
       setCandidate({ runId: generated.snapshot.run.id, kind, draftKey: shortNovelCandidateDraftKeyV1(generated.candidate), text: JSON.stringify(generated.candidate.payload, null, 2) })
     } catch (cause) {
       if (controller.signal.aborted) setError(timedOut ? '本次生成超过 90 秒，已安全停止；没有内容写入正式作品。' : '本次生成已取消；没有内容写入正式作品。')

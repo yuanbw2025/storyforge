@@ -11299,7 +11299,7 @@ test('MCP adopts edited short-novel candidates and closes or resumes the origina
   } finally { await client.close() }
 })
 
-test('MCP short-novel candidates require separate author approval for the model, disclosure and adoption', async ({ page }) => {
+test('MCP short-novel candidates use reviewed workbench input and preserve the original stopped run', async ({ page }) => {
   test.setTimeout(150_000)
   await page.addInitScript(() => {
     localStorage.setItem('storyforge-ai-config', JSON.stringify({
@@ -11323,19 +11323,43 @@ test('MCP short-novel candidates require separate author approval for the model,
     aftertaste: '给予别人归途也给自己找到方向。', thematicQuestion: '谁有权点亮废港的灯？',
   }
   let calls = 0
+  let replies = 0
+  let releaseStoppedRequest!: () => void
+  const heldRequest = new Promise<void>(resolve => { releaseStoppedRequest = resolve })
+  const requests: string[] = []
   await page.route('http://localhost:1234/v1/chat/completions', async route => {
-    const content = JSON.stringify(++calls === 1 ? brief : design)
+    const input = route.request().postData() ?? ''
+    requests.push(input)
+    calls++
+    if (input.includes('等待作者停止这次请求')) {
+      await heldRequest
+      await route.abort('connectionreset').catch(() => undefined)
+      return
+    }
+    const content = JSON.stringify(++replies === 1 ? brief : design)
     await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content }, finish_reason: 'stop' }],
       usage: { prompt_tokens: 200, completion_tokens: 80, total_tokens: 280 } } })
   })
   await openHome(page)
-  const scope = await page.evaluate(async () => {
+  const fixture = await page.evaluate(async () => {
     const url = '/storyforge/src/lib/workspace/create-workspace.ts'
     const { createWorkspace } = await import(url) as typeof import('../../src/lib/workspace/create-workspace')
-    return (await createWorkspace({
-      name: '回港的灯船', description: '', genres: [], status: 'drafting', targetWordCount: 5000,
-    }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'short' })).scope
+    const create = (name: string) => createWorkspace({
+      name, description: '', genres: [], status: 'drafting', targetWordCount: 5000,
+    }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'short' })
+    return { own: (await create('回港的灯船')).scope, other: (await create('另一个短篇')).scope }
   })
+  const scope = fixture.own
+  const writeWorkbench = (owner: typeof scope, text: string, instruction: string) => page.evaluate(async ({ owner, text, instruction }) => {
+    const drafts = '/storyforge/src/lib/short-novel/author-drafts.ts'
+    const service = '/storyforge/src/lib/short-novel/service.ts'
+    const { saveShortAuthorDraft, shortNovelAuthorDraftKeyV1 } = await import(drafts) as typeof import('../../src/lib/short-novel/author-drafts')
+    const { readShortNovelProductionV1 } = await import(service) as typeof import('../../src/lib/short-novel/service')
+    const production = (await readShortNovelProductionV1(owner))!
+    await saveShortAuthorDraft(owner, shortNovelAuthorDraftKeyV1('brief', production.revision), JSON.stringify({ text, instruction }))
+  }, { owner, text, instruction })
+  await writeWorkbench(fixture.other, '其他作品的未公开草稿', '另一工作区的附加要求')
+  await writeWorkbench(scope, '初版工作台草稿', '使用灯塔')
   await page.goto('./home/settings?project=' + scope.projectId)
   const client = await connect(page, '授权操作当前工作区')
   try {
@@ -11347,13 +11371,87 @@ test('MCP short-novel candidates require separate author approval for the model,
       stage: 'chapter-draft', sourceHash: status.result?.sourceHash, requestKey: 'short-missing-chapter',
     })).toMatchObject({ state: 'invalid_input' })
     const args = { stage: 'brief', sourceHash: status.result?.sourceHash, authorInstruction: '保留雨夜的灯船。', requestKey: 'short-generate-brief' }
+    const stale = await invoke(client, 'short_novel_candidate_generate', { ...args, requestKey: 'short-stale-workbench-input' })
+    expect(stale.state).toBe('awaiting_author')
+    const shownInput = dialog.locator('details').filter({ hasText: '将提交模型的工作台草稿和要求' })
+    await expect(shownInput).toContainText('初版工作台草稿')
+    await writeWorkbench(scope, '修订后的工作台草稿', '保留潮声')
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect(calls).toBe(0)
+
+    // Hold the rendered request after review, before the actual transport guard.
+    await page.evaluate(() => {
+      const digest = crypto.subtle.digest.bind(crypto.subtle)
+      const fixture = globalThis as typeof globalThis & { releaseShortRequestDigest?: () => void }
+      crypto.subtle.digest = async (algorithm, data) => {
+        const text = new TextDecoder().decode(data)
+        if (text.startsWith('{"version":"creation-model-request-v1"') && text.includes('短篇发送前校验标记')) {
+          crypto.subtle.digest = digest
+          await new Promise<void>(resolve => {
+            fixture.releaseShortRequestDigest = resolve
+            document.documentElement.dataset.mcpShortPreDispatch = 'waiting'
+          })
+        }
+        return digest(algorithm, data)
+      }
+    })
+    const beforeSend = await invoke(client, 'short_novel_candidate_generate', {
+      ...args, requestKey: 'short-change-workbench-before-send', authorInstruction: '短篇发送前校验标记',
+    })
+    expect(beforeSend.state).toBe('awaiting_author')
+    await approve()
+    await expect(page.locator('html')).toHaveAttribute('data-mcp-short-pre-dispatch', 'waiting')
+    await writeWorkbench(scope, '修订后的工作台草稿', '保留潮声和潮汐表')
+    await page.evaluate(() => {
+      const fixture = globalThis as typeof globalThis & { releaseShortRequestDigest?: () => void }
+      fixture.releaseShortRequestDigest!()
+      delete fixture.releaseShortRequestDigest
+    })
+    await waitForOperation(client, beforeSend.operationId!, 'conflict')
+    expect(calls).toBe(0)
+
+    const cancel = (operationId: string) => invoke(client, 'operation_cancel', { operationId })
+    const withdrawn = await invoke(client, 'short_novel_candidate_generate', { ...args, requestKey: 'short-withdraw-before-approval' })
+    expect(withdrawn.state).toBe('awaiting_author')
+    expect((await cancel(withdrawn.operationId!)).state).toBe('cancelled')
+    expect(calls).toBe(0)
+
+    const stoppedArgs = { ...args, requestKey: 'short-stop-confirmed-generation', authorInstruction: '等待作者停止这次请求' }
+    const active = await invoke(client, 'short_novel_candidate_generate', stoppedArgs)
+    expect(active.state).toBe('awaiting_author')
+    await approve()
+    await expect.poll(() => calls).toBe(1)
+    const running = await invoke(client, 'short_novel_get')
+    const runId = (running.result?.tasks as { runId: number }[])[0].runId
+    const stopped = await cancel(active.operationId!)
+    expect(stopped).toMatchObject({ state: 'needs_verification', operationId: active.operationId,
+      result: { runId, nativeState: 'paused' } })
+    await simulateMcpReplyLoss(page, active.operationId!)
+    expect(await waitForOperation(client, active.operationId!, 'needs_verification')).toEqual(stopped)
+    expect(await invoke(client, 'short_novel_candidate_generate', stoppedArgs)).toEqual(stopped)
+    expect(calls).toBe(1)
+    releaseStoppedRequest()
+    const task = await invoke(client, 'short_novel_task_get', { runId })
+    const close = await invoke(client, 'short_novel_task_change', { runId, expectedLastSequence: task.result?.lastSequence,
+      requestKey: 'short-close-original-stopped-run', action: 'close' })
+    await approve()
+    await waitForOperation(client, close.operationId!, 'cancelled')
+
     const request = await invoke(client, 'short_novel_candidate_generate', args)
     expect(request).toMatchObject({ state: 'awaiting_author' })
     await expect(dialog.getByText('保留雨夜的灯船。', { exact: true })).toBeVisible()
-    expect(calls).toBe(0)
+    await expect(shownInput).toContainText('修订后的工作台草稿')
+    await expect(shownInput).toContainText('保留潮声和潮汐表')
+    expect(calls).toBe(1)
     await approve()
     const generated = await waitForOperation(client, request.operationId!, 'candidate_ready')
-    expect(calls).toBe(1)
+    expect(calls).toBe(2)
+    expect(requests[1]).toContain('修订后的工作台草稿')
+    expect(requests[1]).toContain('保留潮声和潮汐表')
+    expect(requests[1]).toContain('保留雨夜的灯船。')
+    expect(requests[1]).not.toContain('初版工作台草稿')
+    expect(requests[1]).not.toContain('其他作品的未公开草稿')
     expect(generated.result).toMatchObject({ stage: 'brief', manuscriptHash: status.result?.manuscriptHash,
       contextManifestHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
     expect((await invoke(client, 'short_novel_get')).result).toMatchObject({ briefConfirmed: false, pendingCandidate: generated.result })
@@ -11422,7 +11520,7 @@ test('MCP short-novel candidates require separate author approval for the model,
       state: 'committed', result: { candidateHash: candidate.candidateHash, receiptHash: adopted.result?.receiptHash },
     })
     expect(await invoke(client, 'short_novel_candidate_generate', args)).toMatchObject({ state: 'committed', operationId: request.operationId })
-    expect(calls).toBe(1)
+    expect(calls).toBe(2)
 
     const nextSource = await invoke(client, 'short_novel_get')
     expect(nextSource.result).toMatchObject({ briefConfirmed: true, designConfirmed: false, pendingCandidate: null })
@@ -11437,8 +11535,9 @@ test('MCP short-novel candidates require separate author approval for the model,
     await approve()
     await waitForOperation(client, rejected.operationId!, 'cancelled')
     expect((await invoke(client, 'short_novel_get')).result).toMatchObject({ briefConfirmed: true, designConfirmed: false, pendingCandidate: null })
-    expect(calls).toBe(2)
+    expect(calls).toBe(3)
   } finally {
+    releaseStoppedRequest()
     await client.close()
   }
 })

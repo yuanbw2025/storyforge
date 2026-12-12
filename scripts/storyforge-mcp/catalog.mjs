@@ -3232,7 +3232,7 @@ const registry = Object.freeze({
     'Use the sourceHash from storyforge_short_novel_get. The author reviews the exact proposed form, issue decision or draft reopening. Save a native snapshot, apply the normal workbench action and return the committed state. Reopening keeps the frozen version available.',
     { requestKey, sourceHash: hash, change: shortNovelAuthoringChange }, { destructiveHint: true }),
   storyforge_short_novel_candidate_generate: tool(author, 'Generate a registered short-novel candidate',
-    'Ask the author to confirm the model, stage and exact saved source. Use chapterKey for chapter drafting and targeted rewriting, and supply an open issueKey for a rewrite. Poll the native run for a candidate.',
+    'Ask the author to confirm the model, stage and exact saved workbench input. Use chapterKey for chapter drafting and targeted rewriting and an open issueKey for a rewrite. Poll the original run for a candidate or use operation_cancel to stop waiting.',
     { requestKey, stage: shortNovelStage, sourceHash: hash, authorInstruction: z.string().trim().max(10_000).optional(),
       chapterKey: z.string().regex(/^chapter-[1-9][0-9]{0,5}$/).optional(), issueKey: z.string().trim().min(1).max(256).optional() }),
   storyforge_short_novel_candidate_read: tool(workspace, 'Read the exact short-novel candidate',

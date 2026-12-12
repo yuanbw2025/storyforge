@@ -2,6 +2,7 @@ import Dexie, { type Transaction } from 'dexie'
 import { parseLegacyModelJsonV1 } from '../../ai/legacy-model-json'
 import { recordCreationModelRequestV1, recordCreationModelResponseV1, recordUnavailableCreationResponseV1 } from './creation-response-evidence'
 import { chat, type ChatResult } from '../../ai/client'
+import { ModelDispatchGuardRejectedV1 } from '../../ai/codex-transport'
 import { assembleContext } from '../../registry/assemble-context'
 import { readOwnedRows } from '../../workspace/scope'
 import type {
@@ -257,6 +258,7 @@ export async function generateShortNovelCandidateV1<K extends ShortNovelArtifact
     assertShortNovelRunSource(authority, initial)
     await authority.assertMayRequestModel()
   }
+  input.signal?.throwIfAborted()
   const config = ARTIFACT_CONFIG[input.artifactKind]
   const skill = getAgentSkillV1(config.skillId)
   let snapshot = await createAgentRunV1({ scope: input.scope, worldGroupId: null, contract: runContract(input.scope, input.artifactKind, manuscript) })
@@ -277,16 +279,26 @@ export async function generateShortNovelCandidateV1<K extends ShortNovelArtifact
     const prepared = await recordCreationModelRequestV1({ scope: input.scope, snapshot, stepId: config.stepId, attempt: 1,
       contextManifestHash: manifest.manifestHash, messages })
     snapshot = prepared.snapshot
-    if (authority) assertShortNovelRunSource(authority, await readShortNovelRunSourceV1({ ...input, existingOnly: true }))
+    input.signal?.throwIfAborted()
     snapshot = await append(input.scope, snapshot, 'model.requested', { stepId: config.stepId, attempt: 1, bindingHash: await hashCanonicalValue(snapshot.contract.executionBindings?.[0]) })
-    if (authority) await authority.assertMayRequestModel()
-    const result: ChatResult = {}
+    const beforeModelDispatch = async () => {
+      input.signal?.throwIfAborted()
+      if (authority) {
+        await authority.assertMayRequestModel()
+        assertShortNovelRunSource(authority, await readShortNovelRunSourceV1({ ...input, existingOnly: true }))
+      }
+      input.signal?.throwIfAborted()
+    }
+    if (runAI) await beforeModelDispatch()
+    const result: ChatResult = { beforeModelDispatch }
     let raw: string
     try {
       raw = await (runAI ? runAI.call(callbackReceiver, messages) : chat(messages, input.aiConfig!, {
         category: config.category, projectId: input.scope.projectId, contextOverflowPolicy: 'reject', transportRetryPolicy: 'none',
       }, input.signal, result))
     } catch (error) {
+      if (error instanceof ModelDispatchGuardRejectedV1) throw error.cause
+      if (input.signal?.aborted && result.requestLifecycle?.phase === 'pre-dispatch') throw error
       const failed = await recordUnavailableCreationResponseV1({ snapshot, request: prepared.request, result, error })
       try { snapshot = await append(input.scope, failed.snapshot, 'run.paused', { reason: `short-${input.artifactKind}-model-outcome-unknown`, recoverable: false }) }
       catch (persistenceFailure) {
@@ -329,14 +341,17 @@ export async function generateShortNovelCandidateV1<K extends ShortNovelArtifact
       payloadHash: await hashCanonicalValue(payload),
     }
     const candidate = { ...body, candidateHash: await hashCanonicalValue(body) } as ShortNovelStructuredCandidateV1<K>
+    input.signal?.throwIfAborted()
     snapshot = (await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id, resumePayload: candidate })).snapshot
+    input.signal?.throwIfAborted()
     snapshot = await append(input.scope, snapshot, 'candidate.persisted', { stepId: config.stepId, attempt: 1, candidateHash: candidate.candidateHash, requiresConfirmation: true })
     return { snapshot, candidate }
   } catch (error) {
     try {
       const current = await readAgentRunV1(input.scope, snapshot.run.id)
       if (current.projection.state === 'running') {
-        await append(input.scope, current, 'run.failed', { code: `short-${input.artifactKind}-execution-failed`, retryable: false })
+        if (input.signal?.aborted) await append(input.scope, current, 'run.cancelled', { reason: 'author-cancelled' })
+        else await append(input.scope, current, 'run.failed', { code: `short-${input.artifactKind}-execution-failed`, retryable: false })
       }
     } catch (persistenceFailure) {
       throw Object.assign(new Error('[short-novel-run] 原失败与任务状态未能完整保存，请检查原错误及存储。'), { cause: error, persistenceFailures: [persistenceFailure] })

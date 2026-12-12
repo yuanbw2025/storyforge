@@ -8,11 +8,14 @@ import {
   readShortNovelTaskV1, rejectShortNovelCandidateV1, resumeShortNovelAdoptionV1, shortNovelModelCategoryV1,
   ShortNovelRunConflictError, type ShortNovelStructuredCandidateV1,
 } from '../agent/run/short-novel-durable'
-import { readShortAuthorDraft, shortNovelCandidateDraftKeyV1 } from '../short-novel/author-drafts'
+import { parseShortNovelWorkbenchDraftV1, readShortAuthorDraft, shortNovelAuthorDraftKeyV1, shortNovelCandidateDraftKeyV1,
+  shortNovelGenerationInstructionV1, shortNovelGenerationWorkbenchStageV1, shortNovelInitialWorkbenchTextV1,
+} from '../short-novel/author-drafts'
 import {
   buildShortNovelManuscriptSnapshotV1, inspectShortNovelCompletionV1, listShortNovelReleasesV1, publishShortNovelReleaseV1,
   readShortNovelProductionV1, shortNovelPlanHashV1, ShortNovelCandidateConflictError, ShortNovelPublicationConflictError,
 } from '../short-novel/service'
+import { flushPendingEditsV1 } from '../authoring/pending-edit-coordinator'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
@@ -78,6 +81,17 @@ type ChangeTask = McpToolArguments['storyforge_short_novel_task_change']
 
 const operationFingerprint = (operationId: string) => hashCanonicalValueInTransactionV1({ shortNovelOperation: operationId })
 
+async function readWorkbenchGenerationInput(owner: WorkspaceOwnershipResolution, stage: GenerateShortNovel['stage'],
+  draftKey: string, initialText: string) {
+  const saved = await readShortAuthorDraft(owner.scope, draftKey, true)
+  try {
+    const draft = saved ? parseShortNovelWorkbenchDraftV1(saved) : { text: initialText, instruction: '' }
+    return shortNovelGenerationInstructionV1(stage, draft.instruction, draft.text)
+  } catch {
+    throw new McpActionError('conflict', 'Read the current short-novel workbench draft in StoryForge before generating.')
+  }
+}
+
 export async function checkMcpShortNovelGeneration(owner: WorkspaceOwnershipResolution, input: GenerateShortNovel) {
   assertShortNovel(owner)
   if (Boolean(input.chapterKey) !== ['chapter-draft', 'targeted-rewrite'].includes(input.stage)
@@ -94,8 +108,12 @@ export async function checkMcpShortNovelGeneration(owner: WorkspaceOwnershipReso
   if ((await listShortNovelTasksV1(owner.scope)).length) {
     throw new McpActionError('conflict', 'Review the existing short-novel candidate or run before starting another.')
   }
+  const workbenchStage = shortNovelGenerationWorkbenchStageV1[input.stage]
+  const draftKey = shortNovelAuthorDraftKeyV1(workbenchStage, production.revision)
+  const initialText = shortNovelInitialWorkbenchTextV1(workbenchStage, production, manuscript)
+  const workbenchInput = await readWorkbenchGenerationInput(owner, input.stage, draftKey, initialText)
   return {
-    productionRevision: production.revision, manuscriptHash: manuscript.manuscriptHash,
+    productionRevision: production.revision, manuscriptHash: manuscript.manuscriptHash, draftKey, initialText, workbenchInput,
     category: shortNovelModelCategoryV1(input.stage), path: shortNovelPath(owner, input.stage),
     chapterTitle: manuscript.chapters.find(chapter => chapter.stableKey === input.chapterKey)?.title,
   }
@@ -103,23 +121,45 @@ export async function checkMcpShortNovelGeneration(owner: WorkspaceOwnershipReso
 
 export async function generateMcpShortNovel(
   owner: WorkspaceOwnershipResolution, auth: McpAuthorization, input: GenerateShortNovel,
-  model: Awaited<ReturnType<typeof captureMcpModel>> | undefined, onRunCreated: (runId: number) => Promise<void>,
-) {
-  const source = await checkMcpShortNovelGeneration(owner, input)
+  approvedWorkbenchInput: string, model: Awaited<ReturnType<typeof captureMcpModel>> | undefined,
+  stop: AbortSignal, onRunCreated: (runId: number) => Promise<void>,
+): Promise<McpResult> {
+  const signal = AbortSignal.any([auth.signal, stop])
+  const assertReviewedInput = (current: string) => {
+    if (current !== approvedWorkbenchInput) {
+      throw new McpActionError('conflict', 'The short-novel workbench draft changed. Review it again before generating.')
+    }
+  }
+  let runId: number | undefined
   try {
+    signal.throwIfAborted()
+    const source = await checkMcpShortNovelGeneration(owner, input)
+    assertReviewedInput(source.workbenchInput)
     const { snapshot, candidate } = await generateShortNovelCandidateV1({
       scope: owner.scope, artifactKind: input.stage, chapterKey: input.chapterKey, issueKey: input.issueKey,
-      authorInstruction: input.authorInstruction, aiConfig: useAIConfigStore.getState().config, signal: auth.signal,
+      authorInstruction: [approvedWorkbenchInput, input.authorInstruction].filter(Boolean).join('\n\n'),
+      aiConfig: useAIConfigStore.getState().config, signal,
       authority: {
-        productionRevision: source.productionRevision, manuscriptHash: source.manuscriptHash, onRunCreated,
+        productionRevision: source.productionRevision, manuscriptHash: source.manuscriptHash,
+        onRunCreated: id => { runId = id; return onRunCreated(id) },
         assertMayRequestModel: async () => {
+          signal.throwIfAborted()
+          await flushPendingEditsV1()
+          const currentOwner = await readAuthorizedWorkspace(auth)
+          assertReviewedInput(await readWorkbenchGenerationInput(currentOwner, input.stage, source.draftKey, source.initialText))
           await assertMcpModelUnchanged(model)
-          await readAuthorizedWorkspace(auth)
+          signal.throwIfAborted()
         },
       },
     })
-    return candidateMetadata(owner, snapshot, candidate)
+    return { state: 'candidate_ready', result: candidateMetadata(owner, snapshot, candidate) }
   } catch (error) {
+    if (stop.aborted && !auth.signal.aborted) {
+      const currentOwner = await readAuthorizedWorkspace(auth)
+      if (runId === undefined) return { state: 'cancelled', result: { runId: null } }
+      const status = await readMcpShortNovelGeneration(currentOwner, runId)
+      if (status) return status
+    }
     if (error instanceof ShortNovelRunConflictError) throw new McpActionError('conflict', error.message)
     throw error
   }

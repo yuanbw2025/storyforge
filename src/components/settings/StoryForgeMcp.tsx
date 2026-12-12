@@ -2303,6 +2303,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.shortNovel.chapterKey && <p>{zh ? '目标章节' : 'Chapter'} · {approval.shortNovel.chapterKey}</p>}
       {approval.shortNovel.issueKey && <p>{zh ? '审校问题' : 'Review issue'} · {approval.shortNovel.issueKey}</p>}
       {approval.shortNovel.authorInstruction && <p>{approval.shortNovel.authorInstruction}</p>}
+      {approval.shortNovel.workbenchInput && <details open>
+        <summary>{zh ? '将提交模型的工作台草稿和要求' : 'Workbench draft and instructions for the model'}</summary>
+        <pre className="whitespace-pre-wrap break-words">{approval.shortNovel.workbenchInput}</pre>
+      </details>}
       {approval.shortNovel.sourceHash && <p className="break-all">{zh ? '短篇来源校验' : 'Short novel source hash'} <code>{approval.shortNovel.sourceHash}</code></p>}
       {approval.shortNovel.taskAction && <p className="font-medium">{approval.shortNovel.taskAction === 'close'
         ? (zh ? '结束此任务' : 'Close this task')

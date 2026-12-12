@@ -1,8 +1,52 @@
 import { getOrCreateAgentConversation, readAgentEvents } from '../agent/conversations'
 import { readActiveAgentConversationV1 } from '../agent/conversation-channel'
 import { writeWorkAuthorDraftEventV1 } from '../authoring/work-author-drafts'
-import type { ShortNovelChapterPlanV1, WorkspaceScope } from '../types'
+import type { ShortNovelChapterPlanV1, ShortNovelProductionV1, WorkspaceScope } from '../types'
+import type { ShortNovelArtifactKindV1 } from './prompts'
 import type { ShortNovelManuscriptSnapshotV1 } from './service'
+
+export type ShortNovelWorkbenchStageV1 = 'brief' | 'design' | 'plan' | 'draft' | 'review' | 'release'
+
+export const shortNovelGenerationWorkbenchStageV1 = {
+  brief: 'brief', 'story-design': 'design', 'scene-plan': 'plan', 'chapter-draft': 'draft',
+  'continuity-review': 'review', 'targeted-rewrite': 'review',
+} as const satisfies Record<ShortNovelArtifactKindV1, ShortNovelWorkbenchStageV1>
+
+export function shortNovelInitialWorkbenchTextV1(stage: ShortNovelWorkbenchStageV1,
+  production: ShortNovelProductionV1, snapshot: ShortNovelManuscriptSnapshotV1) {
+  switch (stage) {
+    case 'brief':
+      return JSON.stringify(production.brief ?? {
+        version: 1, premise: snapshot.work.description || '', coreChange: '', dominantEmotion: '',
+        pointOfView: 'third-limited', tense: 'past', audience: '中文类型小说读者', storyPromise: '', mustKeep: [], forbidden: [],
+        targetWordCount: snapshot.work.targetWordCount, chapterCount: snapshot.chapters.length,
+      }, null, 2)
+    case 'design':
+      return JSON.stringify(production.storyDesign ?? {
+        version: 1, protagonist: '', desire: '', pressure: '', escalation: [], irreversibleTurn: '',
+        climaxChoice: '', endingImage: '', aftertaste: '', thematicQuestion: '',
+      }, null, 2)
+    case 'plan': return JSON.stringify(readShortNovelChapterPlanFormV1(snapshot), null, 2)
+    case 'review': return JSON.stringify({ version: 1, summary: '', strengths: [], issues: [] }, null, 2)
+    default: return '{}'
+  }
+}
+
+export function parseShortNovelWorkbenchDraftV1(content: string) {
+  const draft: unknown = JSON.parse(content)
+  if (!draft || typeof draft !== 'object' || !('text' in draft) || typeof draft.text !== 'string') {
+    throw new Error('短篇工作台草稿无法读取。')
+  }
+  const instruction = 'instruction' in draft ? draft.instruction : undefined
+  if (instruction != null && typeof instruction !== 'string') throw new Error('短篇工作台的附加要求无法读取。')
+  return { text: draft.text, instruction: instruction ?? '' }
+}
+
+export function shortNovelGenerationInstructionV1(kind: ShortNovelArtifactKindV1, instruction: string, text: string) {
+  const form = ['brief', 'story-design', 'scene-plan'].includes(kind)
+    ? '作者正在编辑的未确认草稿（请保留已填需求，补全空缺）：\n' + text : ''
+  return [instruction, form].filter(Boolean).join('\n\n')
+}
 
 /** Rebuild the chapter-card form from the canonical outline summaries. */
 export function readShortNovelChapterPlanFormV1(snapshot: ShortNovelManuscriptSnapshotV1): ShortNovelChapterPlanV1[] {

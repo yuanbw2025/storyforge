@@ -176,6 +176,7 @@ type AtlasConsent = Pick<McpToolArguments['storyforge_world_map_atlas_png'], 'st
 type ShortNovelConsent = Pick<McpToolArguments['storyforge_short_novel_candidate_generate'], 'stage' | 'authorInstruction' | 'chapterKey' | 'issueKey'> & {
   path: string
   sourceHash?: string
+  workbenchInput?: string
   runId?: number
   original?: string
   workingDraft?: string | null
@@ -6206,11 +6207,14 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_short_novel_candidate_generate') {
       const { checkMcpShortNovelGeneration } = await import('./short-novel')
-      const owner = await readAuthorizedWorkspace(this.auth)
-      const { category, path, chapterTitle } = await checkMcpShortNovelGeneration(owner, command.args)
-      pending.model = await captureMcpModel(category)
+      const { owner, generation } = await this.window.withSavedAuthorState(async () => {
+        const owner = await readAuthorizedWorkspace(this.auth)
+        return { owner, generation: await checkMcpShortNovelGeneration(owner, command.args) }
+      })
+      const { category, path, chapterTitle, workbenchInput } = generation
+      pending.model = await captureMcpModel(category, owner.scope.projectId)
       pending.target = [owner.work.title, chapterTitle].filter(Boolean).join(' / ')
-      pending.shortNovel = { ...command.args, path }
+      pending.shortNovel = { ...command.args, path, workbenchInput }
     }
     if (command.name === 'storyforge_short_novel_candidate_read' || command.name === 'storyforge_short_novel_candidate_adopt'
       || command.name === 'storyforge_short_novel_candidate_reject') {
@@ -6703,6 +6707,7 @@ export class McpApplication {
       || command.name === 'storyforge_world_structure_generation_start'
       || command.name === 'storyforge_work_scene_outline_workshop_generate'
       || command.name === 'storyforge_screenplay_generate'
+      || command.name === 'storyforge_short_novel_candidate_generate'
       || command.name === 'storyforge_world_narrative_compile_start'
       || command.name === 'storyforge_world_narrative_compile_control' && command.args.action === 'resume'
       ? new AbortController() : undefined
@@ -9690,11 +9695,13 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_short_novel_candidate_generate') {
       const { generateMcpShortNovel } = await import('./short-novel')
-      const generated = await generateMcpShortNovel(owner, this.auth, command.args, pending.model, async nativeRunId => {
+      const signal = this.cancellableRequests.get(row.id)?.controller.signal
+      const workbenchInput = pending.shortNovel?.workbenchInput
+      if (!signal || workbenchInput === undefined) throw mcpUnavailable()
+      return generateMcpShortNovel(owner, this.auth, command.args, workbenchInput, pending.model, signal, async nativeRunId => {
         const updated = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
         if (!updated) throw mcpUnavailable()
       })
-      return { state: 'candidate_ready', result: generated }
     }
     if (command.name === 'storyforge_short_novel_candidate_read') {
       const { prepareMcpShortNovelCandidateRead } = await import('./short-novel')
