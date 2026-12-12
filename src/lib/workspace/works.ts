@@ -1,5 +1,7 @@
 /** Work creation and switching inside one workspace semantic scope. */
 import Dexie, { type Table, type Transaction } from 'dexie'
+import { canonicalStringify } from '../agent/run/hash'
+import type { AuthorRecordTransactionV1 } from '../authoring/author-record-transaction'
 import { db } from '../db/schema'
 import type {
   NovelWorkflowProfile,
@@ -349,18 +351,30 @@ export async function updateWorkPostAdoptionPolicyV1(input: {
   policy: PostAdoptionPolicyV1
   taskTypes: PostAdoptionTaskTypeV1[]
   budget: PostAdoptionBudgetV1
-}): Promise<void> {
-  const work = await db.works.get(input.scope.workId)
-  if (
-    !work
-    || work.projectId !== input.scope.projectId
-    || work.worldId !== input.scope.worldId
-  ) throw new Error('[works] 章后策略不能写入其他 Work')
-  await db.works.update(input.scope.workId, {
+}, authority?: AuthorRecordTransactionV1<Work>): Promise<Work> {
+  const scope = { ...input.scope }
+  const patch = {
     postAdoptionPolicy: input.policy,
     postAdoptionTaskTypes: [...input.taskTypes],
     postAdoptionBudget: { ...input.budget },
-    updatedAt: Date.now(),
+  }
+  return db.transaction('rw', scopeTransactionTables(...(authority?.tables ?? [])), async transaction => {
+    await resolveScope({ scope }, transaction)
+    const works = transaction.table<Work, number>(db.works.name)
+    const work = await works.get(scope.workId)
+    if (!work) throw new Error('章后策略找不到当前作品。')
+    if (authority) await Dexie.Promise.resolve(authority.before(work, transaction))
+    const updatedAt = Math.max(Date.now(), work.updatedAt + 1)
+    if (await works.update(scope.workId, { ...patch, updatedAt }) !== 1) throw new Error('章后策略未能保存。')
+    const saved = await works.get(scope.workId)
+    if (!saved || saved.code !== work.code || saved.projectId !== scope.projectId || saved.worldId !== scope.worldId
+      || saved.postAdoptionPolicy !== patch.postAdoptionPolicy
+      || canonicalStringify(saved.postAdoptionTaskTypes) !== canonicalStringify(patch.postAdoptionTaskTypes)
+      || canonicalStringify(saved.postAdoptionBudget) !== canonicalStringify(patch.postAdoptionBudget)) {
+      throw new Error('章后策略保存后未能核对。')
+    }
+    if (authority) await Dexie.Promise.resolve(authority.record(saved, transaction))
+    return saved
   })
 }
 

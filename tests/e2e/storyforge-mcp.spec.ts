@@ -10910,6 +10910,142 @@ for (const project of [{ name: 'longform', purpose: 'independent-work' }, { name
   })
 }
 
+for (const project of [{ name: 'longform', purpose: 'independent-work' }, { name: 'World', purpose: 'world-engine' }] as const) {
+  test(`MCP edits the native ${project.name} after-chapter policy and budget with author confirmation`, async ({ page }) => {
+    test.setTimeout(85_000)
+    let modelCalls = 0
+    await page.route(/\/(?:chat\/completions|responses)(?:\?|$)/, async route => {
+      modelCalls++
+      await route.abort('blockedbyclient')
+    })
+    await openHome(page)
+    const fixture = await page.evaluate(async purpose => {
+      const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+      const schemaPath = '/storyforge/src/lib/db/schema.ts'
+      const worksPath = '/storyforge/src/lib/workspace/works.ts'
+      const [{ createWorkspace }, { db }, { createWorldWork }] = await Promise.all([
+        import(workspacePath) as Promise<typeof import('../../src/lib/workspace/create-workspace')>,
+        import(schemaPath) as Promise<typeof import('../../src/lib/db/schema')>,
+        import(worksPath) as Promise<typeof import('../../src/lib/workspace/works')>,
+      ])
+      const { scope } = await createWorkspace({
+        name: '银帆港章后策略', description: '', genres: [], status: 'drafting', targetWordCount: 30_000,
+      }, { purpose, kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 银帆港\n老船员留下了回港路线。' })
+      const chapter = (await db.chapters.where('projectId').equals(scope.projectId).first())!
+      const sibling = purpose === 'world-engine' ? await createWorldWork(scope.projectId, { title: '同世界的另一部作品' }) : null
+      return { scope, chapterId: chapter.id!, outlineNodeId: chapter.outlineNodeId, siblingId: sibling?.id ?? null }
+    }, project.purpose)
+    const settingsUrl = './home/settings?project=' + fixture.scope.projectId
+    await page.goto(settingsUrl)
+    const get = (client: Client) => invoke(client, 'work_chapter_after_settings_get')
+    const reader = await connect(page, '授权读取当前工作区')
+    try {
+      expect((await reader.listTools()).tools.map(tool => tool.name)).not.toContain('storyforge_work_chapter_after_settings_change')
+      expect(await get(reader)).toMatchObject({ state: 'available', result: { workId: fixture.scope.workId, settings: { policy: 'suggest' } } })
+    } finally { await reader.close() }
+    await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+
+    const client = await connect(page, '授权操作当前工作区')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const change = (args: Record<string, unknown>) => invoke(client, 'work_chapter_after_settings_change', args)
+    const snapshot = () => page.evaluate(async ({ scope, chapterId, siblingId }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return { work: await db.works.get(scope.workId), chapter: await db.chapters.get(chapterId),
+        sibling: siblingId == null ? null : await db.works.get(siblingId), runs: await db.agentRuns.count() }
+    }, fixture)
+    const writeNative = (patch: { policy?: 'off'; maxCostUsd?: number }) => page.evaluate(async ({ scope, patch }) => {
+      const path = '/storyforge/src/lib/prose/post-adoption-policy.ts'
+      const { readWorkPostAdoptionSettingsV1, updateWorkPostAdoptionSettingsV1 } = await import(path) as typeof import('../../src/lib/prose/post-adoption-policy')
+      const expected = await readWorkPostAdoptionSettingsV1(scope)
+      const settings = { ...expected, policy: patch.policy ?? expected.policy,
+        budget: { ...expected.budget, maxCostUsd: patch.maxCostUsd ?? expected.budget.maxCostUsd } }
+      await updateWorkPostAdoptionSettingsV1({ scope, settings, expected })
+    }, { scope: fixture.scope, patch })
+    try {
+      const open = await invoke(client, 'work_chapter_open', {
+        requestKey: 'after-policy-open', outlineNodeId: fixture.outlineNodeId,
+        expectedRevision: (await invoke(client, 'work_outline_list')).result?.expectedRevision, openEditor: true,
+      })
+      expect(open.state).toBe('awaiting_author')
+      await approve()
+      await waitForOperation(client, open.operationId!, 'completed')
+      await page.getByText('正文采纳后的演化策略', { exact: true }).click()
+      const mode = page.getByRole('combobox', { name: '运行方式', exact: true })
+      const cost = page.getByRole('spinbutton', { name: '费用上限 USD', exact: true })
+      await expect(mode).toHaveValue('suggest')
+      const initial = await snapshot()
+      const settings = { version: 1, policy: 'auto-with-budget', taskTypes: ['consistency'],
+        budget: { maxModelCalls: 9, maxInputTokens: 8000, maxOutputTokens: 4000, maxCostUsd: 0, allowUnknownCost: false } }
+      const request = async (requestKey: string) => ({ requestKey, expectedRevision: (await get(client)).result?.expectedRevision, settings })
+
+      const declined = await change(await request('after-policy-decline'))
+      expect(declined.state).toBe('awaiting_author')
+      await expect(dialog).toContainText('银帆港章后策略')
+      await expect(dialog).toContainText('调用上限 8')
+      await expect(dialog).toContainText('章节记忆、检索重建、一致性守卫')
+      await dialog.getByRole('button', { name: '拒绝请求', exact: true }).click()
+      await waitForOperation(client, declined.operationId!, 'cancelled')
+      expect(await snapshot()).toEqual(initial)
+
+      const stale = await change(await request('after-policy-stale'))
+      expect(stale.state).toBe('awaiting_author')
+      await writeNative({ policy: 'off' })
+      await approve()
+      await waitForOperation(client, stale.operationId!, 'conflict')
+      await expect(mode).toHaveValue('off')
+      expect((await get(client)).result?.settings).toMatchObject({ policy: 'off' })
+
+      const input = await request('after-policy-apply')
+      const pending = await change(input)
+      expect(pending.state).toBe('awaiting_author')
+      await approve()
+      const committed = await waitForOperation(client, pending.operationId!, 'committed')
+      const saved = { ...settings, taskTypes: ['memory', 'retrieval', 'consistency'], budget: { ...settings.budget, maxModelCalls: 8 } }
+      expect(committed.result).toMatchObject({ workId: fixture.scope.workId, change: 'set-chapter-after-settings', settings: saved })
+      expect((await get(client)).result?.settings).toEqual(saved)
+      await expect(mode).toHaveValue('auto-with-budget')
+      await expect(page.getByRole('spinbutton', { name: '调用上限', exact: true })).toHaveValue('8')
+      await expect(page.getByRole('checkbox', { name: '章节记忆', exact: true })).toBeChecked()
+      await expect(cost).toHaveValue('0')
+      await simulateMcpReplyLoss(page, pending.operationId!)
+      expect(await invoke(client, 'operation_get', { operationId: pending.operationId })).toEqual(committed)
+      expect(await change(input)).toEqual(committed)
+      expect((await change(await request('after-policy-same'))).state).toBe('invalid_input')
+
+      await cost.fill('0.04')
+      await cost.press('Tab')
+      await expect.poll(() => get(client)).toMatchObject({ result: { settings: { budget: { maxCostUsd: 0.04 } } } })
+      await cost.fill('0.06')
+      await writeNative({ maxCostUsd: 0.12 })
+      await expect(cost).toHaveValue('0.06')
+      await cost.press('Tab')
+      await expect(page.getByText('章后策略已变化，请核对当前设置后再保存。')).toBeVisible()
+      await expect(cost).toHaveValue('0.12')
+
+      if (fixture.siblingId != null) {
+        const late = await change({ ...await request('after-policy-other-work'), settings: { ...saved, policy: 'off' } })
+        expect(late.state).toBe('awaiting_author')
+        await page.evaluate(async ({ scope, workId }) => {
+          const path = '/storyforge/src/lib/workspace/works.ts'
+          const { selectWorldWork } = await import(path) as typeof import('../../src/lib/workspace/works')
+          await selectWorldWork(scope, { kind: 'activate', workId })
+        }, { scope: fixture.scope, workId: fixture.siblingId })
+        await approve()
+        expect((await get(client)).state).toBe('not_available')
+      }
+      const final = await snapshot()
+      expect(final.work).toMatchObject({ postAdoptionPolicy: 'auto-with-budget', postAdoptionTaskTypes: saved.taskTypes,
+        postAdoptionBudget: { ...saved.budget, maxCostUsd: 0.12 } })
+      expect(final.chapter).toEqual(initial.chapter)
+      expect(final.sibling).toEqual(initial.sibling)
+      expect(final.runs).toBe(initial.runs)
+      expect(modelCalls).toBe(0)
+    } finally { await client.close() }
+  })
+}
+
 test('MCP shares only the approved native chapter context preview', async ({ page }) => {
   test.setTimeout(90_000)
   let modelCalls = 0

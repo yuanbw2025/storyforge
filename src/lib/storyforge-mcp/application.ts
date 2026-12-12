@@ -1920,6 +1920,11 @@ export class McpApplication {
           result = { state: 'available', result: await getMcpChapterAfterStatus(owner!, command.args) }
           break
         }
+        case 'storyforge_work_chapter_after_settings_get': {
+          const { getMcpChapterAfterSettings } = await import('./chapter-after-settings')
+          result = { state: 'available', result: getMcpChapterAfterSettings(owner!) }
+          break
+        }
         case 'storyforge_work_prose_selection_get': {
           const { getMcpSelectionEdit } = await import('./selection-edit')
           result = { state: 'available', result: await getMcpSelectionEdit(owner!, command.args) }
@@ -2246,10 +2251,12 @@ export class McpApplication {
     const editsNotes = row.name === 'storyforge_work_note_change'
     const changesChapterStatus = row.name === 'storyforge_work_chapter_status_change'
     const changesChapterPerspective = row.name === 'storyforge_work_chapter_perspective_change'
+    const changesChapterAfterSettings = row.name === 'storyforge_work_chapter_after_settings_change'
     const completesLongform = row.name === 'storyforge_longform_completion_commit'
     const updatesWorkInfo = row.name === 'storyforge_work_info_update'
     const updatesWorkspaceMetadata = row.name === 'storyforge_workspace_update_metadata'
-    if ((editsNotes || changesChapterStatus || changesChapterPerspective || completesLongform || updatesWorkInfo || updatesWorkspaceMetadata)
+    if ((editsNotes || changesChapterStatus || changesChapterPerspective || changesChapterAfterSettings
+      || completesLongform || updatesWorkInfo || updatesWorkspaceMetadata)
       && ['running', 'needs_verification', 'failed'].includes(row.state)) {
       if (this.executing.has(row.id)) return result
       await readAuthorizedWorkspace(this.auth)
@@ -2258,6 +2265,7 @@ export class McpApplication {
       if (edit && ((editsNotes && 'note' in edit)
         || (changesChapterStatus && edit.change === 'set-chapter-status')
         || (changesChapterPerspective && edit.change === 'set-chapter-perspective')
+        || (changesChapterAfterSettings && edit.change === 'set-chapter-after-settings')
         || (completesLongform && edit.change === 'complete-longform')
         || (updatesWorkInfo && edit.change === 'set-work-info')
         || (updatesWorkspaceMetadata && edit.change === 'set-workspace-metadata'))) {
@@ -5372,6 +5380,10 @@ export class McpApplication {
       const { readMcpChapterAfterCandidate } = await import('./chapter-after')
       const candidate = await readMcpChapterAfterCandidate(await readAuthorizedWorkspace(this.auth), command.args)
       pending.prose = { title: candidate.chapter.title }
+    }
+    if (command.name === 'storyforge_work_chapter_after_settings_change') {
+      const { prepareMcpChapterAfterSettings } = await import('./chapter-after-settings')
+      pending.authorText = { fields: prepareMcpChapterAfterSettings(await readAuthorizedWorkspace(this.auth), command.args) }
     }
     if (command.name === 'storyforge_work_chapter_after_run') {
       const { previewMcpChapterAfter } = await import('./chapter-after')
@@ -8565,6 +8577,10 @@ export class McpApplication {
       const blob = new Blob([JSON.stringify(candidate)], { type: 'application/json' })
       return { state: 'completed', result: { chapterId: candidate.chapterId, runId: command.args.childRunId, candidateHash: command.args.candidateHash,
         attachment: await this.attachments.add(blob, 'storyforge-chapter-organization-' + command.args.childRunId + '.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_work_chapter_after_settings_change') {
+      const { commitMcpChapterAfterSettings } = await import('./chapter-after-settings')
+      return { state: 'committed', result: await commitMcpChapterAfterSettings(this.auth, owner, command.args, row) }
     }
     if (command.name === 'storyforge_work_chapter_after_run') {
       const { runMcpChapterAfter } = await import('./chapter-after')

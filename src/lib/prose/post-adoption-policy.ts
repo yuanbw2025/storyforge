@@ -1,6 +1,7 @@
 import { db } from '../db/schema'
 import { propagateChapterEditStale } from '../consistency/impact-analysis'
-import { hashCanonicalValue } from '../agent/run/hash'
+import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
+import type { AuthorRecordTransactionV1 } from '../authoring/author-record-transaction'
 import { computeKnownCostUsd } from '../ai/usage-log'
 import { estimateTokens } from '../ai/context-budget'
 import { normalizeChapterText } from '../ai/chapter-memory/text-normalization'
@@ -126,23 +127,36 @@ export async function readWorkPostAdoptionSettingsV1(
 export async function updateWorkPostAdoptionSettingsV1(input: {
   scope: WorkspaceScope
   settings: ResolvedPostAdoptionSettingsV1
-}): Promise<ResolvedPostAdoptionSettingsV1> {
-  const current = await db.works.get(input.scope.workId)
-  if (!current || current.projectId !== input.scope.projectId || current.worldId !== input.scope.worldId) {
-    throw new Error('章后策略不能写入其他 Work。')
-  }
-  const settings = resolveWorkPostAdoptionSettingsV1({
-    postAdoptionPolicy: input.settings.policy,
-    postAdoptionTaskTypes: input.settings.taskTypes,
-    postAdoptionBudget: input.settings.budget,
-  })
-  await updateWorkPostAdoptionPolicyV1({
+  expected?: ResolvedPostAdoptionSettingsV1
+}, authority?: AuthorRecordTransactionV1<Work>): Promise<ResolvedPostAdoptionSettingsV1> {
+  const settings = normalizePostAdoptionSettingsV1(input.settings)
+  const expected = input.expected && canonicalStringify(input.expected)
+  const saved = await updateWorkPostAdoptionPolicyV1({
     scope: input.scope,
     policy: settings.policy,
     taskTypes: settings.taskTypes,
     budget: settings.budget,
+  }, {
+    tables: authority?.tables ?? [],
+    async before(work, transaction) {
+      if (expected && canonicalStringify(resolveWorkPostAdoptionSettingsV1(work)) !== expected) {
+        throw new Error('章后策略已变化，请核对当前设置后再保存。')
+      }
+      await authority?.before(work, transaction)
+    },
+    async record(work, transaction) {
+      await authority?.record(work, transaction)
+    },
   })
-  return settings
+  return resolveWorkPostAdoptionSettingsV1(saved)
+}
+
+export function normalizePostAdoptionSettingsV1(settings: ResolvedPostAdoptionSettingsV1): ResolvedPostAdoptionSettingsV1 {
+  return resolveWorkPostAdoptionSettingsV1({
+    postAdoptionPolicy: settings.policy,
+    postAdoptionTaskTypes: settings.taskTypes,
+    postAdoptionBudget: settings.budget,
+  })
 }
 
 /** Token envelope for the whole chapter post-adoption task, derived from the
@@ -214,11 +228,7 @@ export async function buildPostAdoptionAuthorizationSnapshotV1(input: {
   }>
   settings: ResolvedPostAdoptionSettingsV1
 }): Promise<PostAdoptionAuthorizationSnapshotV1> {
-  const normalized = resolveWorkPostAdoptionSettingsV1({
-    postAdoptionPolicy: input.settings.policy,
-    postAdoptionTaskTypes: input.settings.taskTypes,
-    postAdoptionBudget: input.settings.budget,
-  })
+  const normalized = normalizePostAdoptionSettingsV1(input.settings)
   if (new Set(input.modelRoutes.map(route => route.taskType)).size !== input.modelRoutes.length) {
     throw new Error('章后授权的模型路由不得重复。')
   }

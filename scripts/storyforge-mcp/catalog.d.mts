@@ -25,6 +25,7 @@ import type { Json } from '../../src/lib/extensions/types'
 import type { ScreenplayScene } from '../../src/lib/types/screenplay'
 import type { NoteColor } from '../../src/lib/types/note'
 import type { ChapterStatus } from '../../src/lib/types/outline'
+import type { ResolvedPostAdoptionSettingsV1 } from '../../src/lib/prose/post-adoption-policy'
 
 type WorkNoteTarget = { kind: 'chapter-author'; chapterId: number } | { kind: 'sticky'; noteId: number }
 type ShortNovelAuthoringStage = Extract<ShortNovelArtifactKindV1, 'brief' | 'story-design' | 'scene-plan' | 'continuity-review'>
@@ -942,6 +943,8 @@ export interface McpToolArguments {
   storyforge_work_memory_response_read: McpToolArguments['storyforge_work_memory_abandon'] & { responseHash: string }
   storyforge_work_memory_decide: McpToolArguments['storyforge_work_memory_candidate_read'] & { decision: 'adopt' | 'reject' }
   storyforge_work_chapter_after_status: { chapterId: number; parentRunId: number }
+  storyforge_work_chapter_after_settings_get: Record<string, never>
+  storyforge_work_chapter_after_settings_change: RequestKey & ExpectedRevision & { settings: ResolvedPostAdoptionSettingsV1 }
   storyforge_work_foreshadow_list: { status?: Foreshadow['status']; afterForeshadowId?: number }
   storyforge_work_foreshadow_read: RequestKey & { foreshadowId: number; expectedRevision: string }
   storyforge_work_foreshadow_write: RequestKey & { expectedRevision: string; change:

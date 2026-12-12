@@ -200,7 +200,7 @@ import {
 } from '../../lib/agent/run/impact-story-timeline-regeneration-durable'
 import { assertRecordInScope, resolveScopeLike } from '../../lib/workspace/scope'
 import {
-  readWorkPostAdoptionSettingsV1,
+  resolveWorkPostAdoptionSettingsV1,
   updateWorkPostAdoptionSettingsV1,
   type ResolvedPostAdoptionSettingsV1,
 } from '../../lib/prose/post-adoption-policy'
@@ -465,7 +465,11 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const [transitionRunId, setTransitionRunId] = useState<number | null>(null)
   const [postAdoptionRunId, setPostAdoptionRunId] = useState<number | null>(null)
   const [postAdoptionChainState, setPostAdoptionChainState] = useState<ChapterPostAdoptionChainStateV1 | null>(null)
-  const [postAdoptionSettings, setPostAdoptionSettings] = useState<ResolvedPostAdoptionSettingsV1 | null>(null)
+  const postAdoptionSettings = useMemo(() => {
+    if (!activeWork || activeWork.projectId !== project.id || activeWork.worldId !== project.activeWorldId
+      || activeWork.id !== project.activeWorkId) return null
+    return resolveWorkPostAdoptionSettingsV1(activeWork)
+  }, [activeWork, project.id, project.activeWorldId, project.activeWorkId])
   const [postAdoptionInvalidation, setPostAdoptionInvalidation] = useState<{ deletedChunks: number; staleSummaries: number; demotedFacts: number } | null>(null)
   const [transitionError, setTransitionError] = useState('')
   const [consistencyRun, setConsistencyRun] = useState<ConsistencyAgentRun | null>(null)
@@ -1352,20 +1356,13 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
 
   useEffect(() => {
     let cancelled = false
-    void resolveScopeLike(project.id!).then(async scope => {
-      const settings = await readWorkPostAdoptionSettingsV1(scope)
-      if (!cancelled) {
-        setEditorWorkspaceScope(scope)
-        setPostAdoptionSettings(settings)
-      }
+    void resolveScopeLike(project.id!).then(scope => {
+      if (!cancelled) setEditorWorkspaceScope(scope)
     }).catch(() => {
-      if (!cancelled) {
-        setEditorWorkspaceScope(null)
-        setPostAdoptionSettings(null)
-      }
+      if (!cancelled) setEditorWorkspaceScope(null)
     })
     return () => { cancelled = true }
-  }, [project.id])
+  }, [project.id, project.activeWorldId, project.activeWorkId])
 
   const impactPatchTargets = useMemo(() => {
     if (!impactGraph) return []
@@ -2924,7 +2921,6 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const preparePostAdoptionAfterCommit = async (task: ChapterPostAdoptionTaskV1) => {
     const result = await prepareChapterPostAdoptionV1({ project, aiConfig, task })
     setPostAdoptionInvalidation(result.invalidation)
-    setPostAdoptionSettings(result.settings)
     if (!result.snapshot) {
       setPostAdoptionRunId(null)
       setPostAdoptionChainState(null)
@@ -2969,11 +2965,13 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     }
   }
 
-  const persistPostAdoptionSettings = async (next: ResolvedPostAdoptionSettingsV1) => {
+  const persistPostAdoptionSettings = async (settings: ResolvedPostAdoptionSettingsV1, expected: ResolvedPostAdoptionSettingsV1) => {
     try {
-      const scope = editorWorkspaceScope ?? await resolveScopeLike(project.id!)
-      const saved = await updateWorkPostAdoptionSettingsV1({ scope, settings: next })
-      setPostAdoptionSettings(saved)
+      const scope = editorWorkspaceScope
+      if (!scope || scope.projectId !== project.id || scope.worldId !== project.activeWorldId || scope.workId !== project.activeWorkId) {
+        throw new Error('当前作品已变化，请重新打开章后策略。')
+      }
+      await updateWorkPostAdoptionSettingsV1({ scope, settings, expected })
       setTransitionError('')
     } catch (error) {
       setTransitionError(error instanceof Error ? error.message : '章后策略保存失败')
