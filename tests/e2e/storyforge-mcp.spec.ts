@@ -8024,7 +8024,7 @@ for (const medium of ['screenplay', 'comic'] as const) {
   })
 }
 
-test('MCP closes the original screenplay task and restores the original comic checkpoint', async ({ page }) => {
+test('MCP stops and closes the original screenplay task and restores the original comic checkpoint', async ({ page }) => {
   test.setTimeout(120_000)
   const baseUrl = 'https://adaptation-task-fixture.invalid/v1'
   const model = 'adaptation-task-fixture'
@@ -8082,8 +8082,47 @@ test('MCP closes the original screenplay task and restores the original comic ch
   try {
     const screenplay = await invoke(client, 'screenplay_status')
     expect(screenplay).toMatchObject({ state: 'available', result: { workId: fixture.screenplay.workId } })
-    const originalScreenplay = await invoke(client, 'screenplay_generate', { requestKey: 'native-task-generate-screenplay', stage: 'source-analysis',
+    const generate = (requestKey: string) => invoke(client, 'screenplay_generate', { requestKey, stage: 'source-analysis',
       adaptationRevision: screenplay.result?.revision, manifestHash: screenplay.result?.manifestHash, sourceUnitKeys: [sourceUnit(screenplay)] })
+    const cancel = (operationId: string) => invoke(client, 'operation_cancel', { operationId })
+    const withdraw = await generate('withdraw-screenplay-before-approval')
+    expect(withdraw.state).toBe('awaiting_author')
+    expect((await cancel(withdraw.operationId!)).state).toBe('cancelled')
+    expect(modelCalls).toBe(0)
+
+    // Hold the original rendered request until the app stops the pending generation.
+    await page.evaluate(() => {
+      const any = AbortSignal.any.bind(AbortSignal)
+      const digest = crypto.subtle.digest.bind(crypto.subtle)
+      let release: (() => void) | undefined
+      AbortSignal.any = signals => {
+        const combined = any(signals)
+        combined.addEventListener('abort', () => release?.(), { once: true })
+        return combined
+      }
+      crypto.subtle.digest = async (algorithm, data) => {
+        const text = new TextDecoder().decode(data)
+        if (text.startsWith('{"version":"creation-model-request-v1"') && text.includes('"stepId":"screenplay-professional:source-analysis"')) {
+          crypto.subtle.digest = digest
+          await new Promise<void>(resolve => {
+            release = () => { release = undefined; AbortSignal.any = any; resolve() }
+            document.documentElement.dataset.mcpScreenplayPreDispatch = 'waiting'
+          })
+        }
+        return digest(algorithm, data)
+      }
+    })
+    const beforeDispatch = await generate('cancel-screenplay-before-dispatch')
+    expect(beforeDispatch.state).toBe('awaiting_author')
+    await approve()
+    await expect(page.locator('html')).toHaveAttribute('data-mcp-screenplay-pre-dispatch', 'waiting')
+    const cancelled = await cancel(beforeDispatch.operationId!)
+    expect(cancelled).toMatchObject({ operationId: beforeDispatch.operationId, state: 'cancelled',
+      result: { runId: expect.any(Number), runState: 'cancelled' } })
+    expect(await generate('cancel-screenplay-before-dispatch')).toEqual(cancelled)
+    expect(modelCalls).toBe(0)
+
+    const originalScreenplay = await generate('native-task-generate-screenplay')
     expect(originalScreenplay.state).toBe('awaiting_author')
     await approve()
     await expect.poll(() => modelCalls).toBe(1)
@@ -8098,8 +8137,13 @@ test('MCP closes the original screenplay task and restores the original comic ch
       requestKey, runId, generation: task.generation, lastSequence: task.lastSequence,
     })
     expect((await close('screenplay-in-flight-close', open)).state).toBe('conflict')
+    const stopped = await cancel(originalScreenplay.operationId!)
+    expect(stopped).toMatchObject({ operationId: originalScreenplay.operationId, state: 'needs_verification',
+      result: { runId, runState: 'paused' } })
+    expect(await generate('native-task-generate-screenplay')).toEqual(stopped)
+    await simulateMcpReplyLoss(page, originalScreenplay.operationId!)
+    expect(await waitForOperation(client, originalScreenplay.operationId!, 'needs_verification')).toMatchObject(stopped)
     allowScreenplayLoss()
-    await waitForOperation(client, originalScreenplay.operationId!, 'needs_verification')
     const paused = await screenplayTask()
     expect(paused).toMatchObject({ runState: 'paused', canClose: true, candidateHash: null })
     expect((await close('screenplay-close-stale-sequence', { ...paused, lastSequence: paused.lastSequence - 1 })).state).toBe('conflict')

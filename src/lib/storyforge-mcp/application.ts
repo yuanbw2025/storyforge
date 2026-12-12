@@ -6702,6 +6702,7 @@ export class McpApplication {
     const controller = command.name === 'storyforge_world_map_paint_generate' || command.name === 'storyforge_work_chapter_organization_start'
       || command.name === 'storyforge_world_structure_generation_start'
       || command.name === 'storyforge_work_scene_outline_workshop_generate'
+      || command.name === 'storyforge_screenplay_generate'
       || command.name === 'storyforge_world_narrative_compile_start'
       || command.name === 'storyforge_world_narrative_compile_control' && command.args.action === 'resume'
       ? new AbortController() : undefined
@@ -7851,12 +7852,12 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_screenplay_generate') {
       const { generateMcpScreenplay } = await import('./screenplay')
-      if (!pending.screenplayReviewHash) throw mcpUnavailable()
-      const result = await generateMcpScreenplay(owner, this.auth, command.args, pending.screenplayReviewHash, pending.model, async nativeRunId => {
+      const signal = this.cancellableRequests.get(row.id)?.controller.signal
+      if (!signal || !pending.screenplayReviewHash) throw mcpUnavailable()
+      return generateMcpScreenplay(owner, this.auth, command.args, pending.screenplayReviewHash, pending.model, signal, async nativeRunId => {
         const started = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
         if (!started) throw mcpUnavailable()
       })
-      return { state: 'candidate_ready', result }
     }
     if (command.name === 'storyforge_screenplay_start') {
       const { startMcpScreenplay } = await import('./screenplay')

@@ -491,6 +491,7 @@ export async function generateScreenplayProfessionalCandidateV1(input: {
     aiConfig: input.aiConfig, projectId: input.scope.projectId, category: config.category, outputReservation,
   })
   await input.authority?.assertMayDispatch()
+  input.signal?.throwIfAborted()
   let snapshot = await createAgentRunV1({ scope: input.scope, worldGroupId: null, contract: contract(input.scope, input.stage, inputBudgetTokens) })
   await input.authority?.onRunPrepared(snapshot.run.id)
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: config.stepId })
@@ -528,11 +529,13 @@ export async function generateScreenplayProfessionalCandidateV1(input: {
       || currentRoot.activeSourceManifestHash !== selected.root.activeSourceManifestHash
       || (await inspectAdaptationFreshness(selected.root.id!)).status !== 'unchanged') throw new ScreenplaySourceChangedError()
     await input.authority?.assertMayDispatch()
+    input.signal?.throwIfAborted()
     snapshot = await append(input.scope, snapshot, 'model.requested', { stepId: config.stepId, attempt, bindingHash: await hashCanonicalValue(snapshot.contract.executionBindings?.[0]) })
-    const result: ChatResult = {}
+    const result: ChatResult = { beforeModelDispatch: async () => { input.signal?.throwIfAborted() } }
     let output: string
     try { output = await (runAI ? runAI.call(callbackReceiver, attemptMessages) : chat(attemptMessages, input.aiConfig!, { category: config.category, projectId: input.scope.projectId, configOverrides: { maxTokens: 0 }, contextOverflowPolicy: 'reject' }, input.signal, result)) }
     catch (error) {
+      if (input.signal?.aborted && result.requestLifecycle?.phase === 'pre-dispatch') throw error
       const failed = await recordUnavailableCreationResponseV1({ snapshot, request: prepared.request, result, error })
       try { snapshot = await append(input.scope, failed.snapshot, 'run.paused', { reason: `screenplay-${input.stage}-model-outcome-unknown`, recoverable: false }) }
       catch (persistenceFailure) {
@@ -592,7 +595,9 @@ export async function generateScreenplayProfessionalCandidateV1(input: {
     contextManifestHash: contextManifest.manifestHash, promptHash: await hashCanonicalValue(finalMessages), modelOutputHash: await hashCanonicalValue({ raw }), payload, payloadHash: await hashCanonicalValue(payload),
   }
   const candidate = { ...body, candidateHash: await hashCanonicalValue(body) }
+  input.signal?.throwIfAborted()
   const saved = await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id, resumePayload: candidate }); snapshot = saved.snapshot
+  input.signal?.throwIfAborted()
   snapshot = await append(input.scope, snapshot, 'candidate.persisted', { stepId: config.stepId, attempt: finalAttempt, candidateHash: candidate.candidateHash, requiresConfirmation: true })
   return { snapshot, candidate }
   } catch (error) {

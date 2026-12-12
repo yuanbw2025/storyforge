@@ -24,6 +24,7 @@ import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAut
 import { captureMcpCandidateDraft, guardMcpCandidateIntent, selectMcpCandidateEdit } from './candidate-draft'
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
 import { outlineMcpAuthority } from './outline'
+import type { McpResult } from './receipts'
 
 type Owner = WorkspaceOwnershipResolution
 type Generate = McpToolArguments['storyforge_screenplay_generate']
@@ -284,23 +285,40 @@ export async function requireMcpScreenplayCandidate(owner: Owner, args: Candidat
 
 export async function generateMcpScreenplay(
   owner: Owner, auth: McpAuthorization, input: Generate, reviewHash: string,
-  model: Awaited<ReturnType<typeof captureMcpModel>> | undefined, onRunPrepared: (runId: number) => Promise<void>,
-) {
-  if ((await listScreenplayTasksV1(owner.scope)).length) {
-    throw new McpActionError('conflict', 'Resolve the existing native screenplay task before starting another model request.')
-  }
-  const prepared = await prepareMcpScreenplayGeneration(owner, input)
+  model: Awaited<ReturnType<typeof captureMcpModel>> | undefined, stop: AbortSignal, onRunPrepared: (runId: number) => Promise<void>,
+): Promise<McpResult> {
+  const signal = AbortSignal.any([auth.signal, stop])
   const assertMayDispatch = async () => {
+    signal.throwIfAborted()
     const actual = await prepareMcpScreenplayGeneration(await readAuthorizedWorkspace(auth), input)
     if (actual.reviewHash !== reviewHash) throw new McpActionError('conflict', 'The approved screenplay source or targets changed.')
     await assertMcpModelUnchanged(model)
+    signal.throwIfAborted()
   }
-  await assertMayDispatch()
-  const result = await generateScreenplayProfessionalCandidateV1({
-    scope: owner.scope, adaptationProjectId: prepared.root.id, ...prepared.selection, aiConfig: useAIConfigStore.getState().config,
-    signal: auth.signal, authority: { onRunPrepared, assertMayDispatch },
-  })
-  return readMcpScreenplayCandidate(owner, result.snapshot.run.id)
+  let runId: number | undefined
+  try {
+    signal.throwIfAborted()
+    if ((await listScreenplayTasksV1(owner.scope)).length) {
+      throw new McpActionError('conflict', 'Resolve the existing native screenplay task before starting another model request.')
+    }
+    const prepared = await prepareMcpScreenplayGeneration(owner, input)
+    await assertMayDispatch()
+    const result = await generateScreenplayProfessionalCandidateV1({
+      scope: owner.scope, adaptationProjectId: prepared.root.id, ...prepared.selection, aiConfig: useAIConfigStore.getState().config,
+      signal, authority: { assertMayDispatch, onRunPrepared: id => {
+        runId = id
+        return onRunPrepared(id)
+      } },
+    })
+    return { state: 'candidate_ready', result: await readMcpScreenplayCandidate(owner, result.snapshot.run.id) }
+  } catch (error) {
+    if (!stop.aborted || auth.signal.aborted) throw error
+    const currentOwner = await readAuthorizedWorkspace(auth)
+    if (runId === undefined) return { state: 'cancelled', result: { runId: null } }
+    const current = await recoverMcpScreenplayGeneration(currentOwner, runId)
+    if (current) return current
+    throw error
+  }
 }
 
 export async function recoverMcpScreenplayGeneration(owner: Owner, runId: number) {
