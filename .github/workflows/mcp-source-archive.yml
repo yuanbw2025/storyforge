@@ -2,6 +2,11 @@ name: MCP from GitHub Source code ZIP and Git clone
 
 on:
   workflow_dispatch:
+    inputs:
+      windows_installer_only:
+        description: 'Run only the installed Windows MCP checks'
+        type: boolean
+        default: false
   push:
     branches:
       - 'feat/storyforge-external-mcp-*'
@@ -14,12 +19,12 @@ permissions:
 
 jobs:
   source-development:
-    name: Source development on ${{ matrix.os }}
+    name: ${{ inputs.windows_installer_only && 'Installed Windows MCP checks' || format('Source development on {0}', matrix.os) }}
     strategy:
       fail-fast: false
       matrix:
         # Keep the Linux image compatible with the locked Chromium dependencies.
-        os: [ubuntu-24.04, windows-latest, macos-15]
+        os: ${{ fromJSON(inputs.windows_installer_only && '["windows-latest"]' || '["ubuntu-24.04","windows-latest","macos-15"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults:
@@ -37,10 +42,18 @@ jobs:
         with:
           node-version: 24
       - uses: actions/setup-python@v6
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && inputs.windows_installer_only != true
         with:
           python-version: '3.12'
+      - name: Prepare the Windows installer evidence directory
+        if: inputs.windows_installer_only
+        run: |
+          runner_path="$(node -p 'process.env.RUNNER_TEMP.replaceAll(String.fromCharCode(92), "/")')"
+          evidence="$runner_path/mcp-source-evidence"
+          mkdir -p "$evidence"
+          printf 'STORYFORGE_SOURCE_EVIDENCE=%s\n' "$evidence" >> "$GITHUB_ENV"
       - name: Download and verify the actual GitHub archive
+        if: inputs.windows_installer_only != true
         run: |
           runner_path="$(node -p 'process.env.RUNNER_TEMP.replaceAll(String.fromCharCode(92), "/")')"
           archive="$runner_path/storyforge-source.zip"
@@ -97,6 +110,7 @@ jobs:
           printf 'git_checkout=absent\npreinstalled_dependencies=absent\n' >> "$evidence/source.txt"
           printf 'STORYFORGE_ARCHIVE_SOURCE=%s\n' "$source_path" >> "$GITHUB_ENV"
       - name: Install clean archive dependencies and Chromium
+        if: inputs.windows_installer_only != true
         run: |
           cd "$STORYFORGE_ARCHIVE_SOURCE"
           npm ci --no-audit --no-fund
@@ -107,6 +121,7 @@ jobs:
           fi
           printf 'STORYFORGE_CHROMIUM_READY=1\n' >> "$GITHUB_ENV"
       - name: Verify the archive with npm run dev
+        if: inputs.windows_installer_only != true
         run: |
           cd "$STORYFORGE_ARCHIVE_SOURCE"
           PLAYWRIGHT_JSON_OUTPUT_FILE="$STORYFORGE_SOURCE_EVIDENCE/archive-playwright.json" \
@@ -126,7 +141,7 @@ jobs:
           printf 'commit=%s\nsource=git-clone\npreinstalled_dependencies=absent\n' "$GITHUB_SHA" > "$STORYFORGE_SOURCE_EVIDENCE/clone.txt"
           printf 'STORYFORGE_CLONE_SOURCE=%s\n' "$clone_path" >> "$GITHUB_ENV"
       - name: Verify the clone with npm ci and npm run dev
-        if: always() && env.STORYFORGE_CLONE_SOURCE != ''
+        if: always() && env.STORYFORGE_CLONE_SOURCE != '' && inputs.windows_installer_only != true
         run: |
           cd "$STORYFORGE_CLONE_SOURCE"
           npm ci --no-audit --no-fund
@@ -140,6 +155,11 @@ jobs:
           PLAYWRIGHT_JSON_OUTPUT_FILE="$STORYFORGE_SOURCE_EVIDENCE/clone-playwright.json" \
             npx playwright test tests/e2e/storyforge-mcp.spec.ts --project=chromium --workers=1 --retries=0 --reporter=line,json \
             --grep 'MCP imports a user-selected native backup|MCP uses native map candidate, adoption and PNG for (independent-work|world-engine)|MCP recovers only the original native world map rejection'
+      - name: Install locked dependencies for the Windows installer
+        if: inputs.windows_installer_only
+        run: |
+          cd "$STORYFORGE_CLONE_SOURCE"
+          npm ci --no-audit --no-fund
       - name: Install and verify the macOS desktop package in the background
         if: always() && runner.os == 'macOS' && env.STORYFORGE_CLONE_SOURCE != ''
         run: |
