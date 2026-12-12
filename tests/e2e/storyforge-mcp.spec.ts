@@ -1077,7 +1077,7 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
 }
 
 test('MCP writes and reads back the native snapshot in the author-bound folder', async ({ page }) => {
-  test.setTimeout(100_000)
+  test.setTimeout(120_000)
   await openHome(page)
   const project = await createFixture(page, 'independent-work', '文件夹快照属主')
   const chapterId = await page.evaluate(async projectId => {
@@ -1102,7 +1102,7 @@ test('MCP writes and reads back the native snapshot in the author-bound folder',
     Object.defineProperty(window, 'showDirectoryPicker', { configurable: true, value: async () =>
       (await navigator.storage.getDirectory()).getDirectoryHandle('独立作者目录', { create: true }) })
   })
-  const client = await connect(page, '授权操作当前工作区')
+  let client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
   try {
     const initial = await invoke(client, 'project_folder_snapshot_get')
@@ -1232,9 +1232,120 @@ test('MCP writes and reads back the native snapshot in the author-bound folder',
     expect(observed.size).toBe(Buffer.byteLength(payload, 'utf8'))
     expect(JSON.parse(payload).project.workspaceUid).toBe(result.result?.workspaceUid)
     expect((await invoke(client, 'project_folder_snapshot_get')).result?.snapshot).toEqual(observed)
+
+    await page.addInitScript(() => {
+      type Mode = 'read' | 'readwrite'
+      const fixture = { decision: 'denied', read: false, readwrite: false, requests: [] as { mode: Mode; activation: boolean }[] }
+      Object.defineProperty(window, 'folderPermissionFixture', { value: fixture })
+      Object.defineProperties(FileSystemDirectoryHandle.prototype, {
+        queryPermission: { configurable: true, value: function (options: { mode: Mode }) {
+          return Promise.resolve(fixture[options.mode] ? 'granted' : 'prompt')
+        } },
+        requestPermission: { configurable: true, value: function (options: { mode: Mode }) {
+          const activation = navigator.userActivation.isActive
+          fixture.requests.push({ mode: options.mode, activation })
+          if (!activation) throw new DOMException('Directory permission requires the author click.', 'SecurityError')
+          if (fixture.decision === 'denied') return Promise.resolve('denied')
+          fixture.read = true
+          if (options.mode === 'readwrite') fixture.readwrite = true
+          return Promise.resolve('granted')
+        } },
+      })
+    })
+    await client.close()
+    await page.reload()
+    const requests = () => page.evaluate(() => (window as unknown as { folderPermissionFixture: { requests: unknown[] } }).folderPermissionFixture.requests)
+    const reauthorize = (requestKey: string, mode: 'read' | 'readwrite') =>
+      invoke(client, 'project_folder_reauthorize', { requestKey, mode })
+    const renew = () => dialog.getByRole('button', { name: '重新授权原目录', exact: true }).click()
+    client = await connect(page, '授权读取当前工作区')
+    expect((await invoke(client, 'project_folder_snapshot_get')).result).toMatchObject({ bound: true, readable: false, writable: false, snapshot: null })
+    expect((await reauthorize('read-grant-cannot-renew', 'read')).state).toBe('not_available')
+    await client.close()
+    await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+    client = await connect(page, '授权操作当前工作区')
+    const denied = await reauthorize('decline-original-folder-renewal', 'read')
+    expect(denied.state).toBe('awaiting_author')
+    await expect(dialog.getByText('当前目录 · 独立作者目录', { exact: true })).toBeVisible()
+    expect(await requests()).toEqual([])
+    await renew()
+    expect((await waitForOperation(client, denied.operationId!, 'not_available')).result).toMatchObject({ granted: false, readable: false, writable: false })
+    expect(await requests()).toEqual([{ mode: 'read', activation: true }])
+
+    await page.evaluate(() => {
+      (window as unknown as { folderPermissionFixture: { decision: string } }).folderPermissionFixture.decision = 'granted'
+    })
+    const readOnly = await reauthorize('renew-original-folder-read', 'read')
+    await renew()
+    expect((await waitForOperation(client, readOnly.operationId!, 'completed')).result).toMatchObject({ readable: true, writable: false })
+    expect((await invoke(client, 'project_folder_snapshot_get')).result?.snapshot).toEqual(observed)
+    expect((await invoke(client, 'project_folder_snapshot_save', {
+      requestKey: 'read-permission-cannot-save', expectedSha256: observed.sha256,
+    })).state).toBe('not_available')
+
+    const writeKey = 'renew-original-folder-readwrite'
+    const readWrite = await reauthorize(writeKey, 'readwrite')
+    await expect(dialog.getByText('本次申请读写权限', { exact: true })).toBeVisible()
+    await renew()
+    const restoredAccess = await waitForOperation(client, readWrite.operationId!, 'completed')
+    expect(restoredAccess.result).toMatchObject({ workspaceUid: result.result?.workspaceUid, writable: true, granted: true })
+    await simulateMcpReplyLoss(page, readWrite.operationId!)
+    expect(await invoke(client, 'operation_find', {
+      toolName: 'storyforge_project_folder_reauthorize', originalRequestKey: writeKey,
+    })).toEqual(restoredAccess)
+    expect((await invoke(client, 'project_folder_snapshot_get')).result?.snapshot).toEqual(observed)
+    expect(await requests()).toEqual([{ mode: 'read', activation: true }, { mode: 'read', activation: true }, { mode: 'readwrite', activation: true }])
+
+    await page.evaluate(async chapterId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      await db.chapters.update(chapterId, { title: '重新授权后继续编辑', updatedAt: Date.now() })
+    }, chapterId)
+    const saveAfterRenewal = await invoke(client, 'project_folder_snapshot_save', {
+      requestKey: 'save-after-original-folder-renewal', expectedSha256: observed.sha256,
+    })
+    expect(saveAfterRenewal.state).toBe('awaiting_author')
+    await confirm.click()
+    const savedAfterRenewal = await waitForOperation(client, saveAfterRenewal.operationId!, 'committed')
+    const latestSnapshot = savedAfterRenewal.result?.snapshot as { sha256: string }
+    expect(latestSnapshot.sha256).not.toBe(observed.sha256)
+    expect((await invoke(client, 'project_folder_snapshot_get')).result?.snapshot).toEqual(savedAfterRenewal.result?.snapshot)
+
     await setMemoryWorkspace(page, true)
+    const afterPermissionPlan = await invoke(client, 'project_folder_check')
+    const syncAfterRenewal = await invoke(client, 'project_folder_sync', {
+      requestKey: 'sync-after-original-folder-renewal', expectedPlanHash: afterPermissionPlan.result?.planHash,
+    })
+    await confirm.click()
+    await waitForOperation(client, syncAfterRenewal.operationId!, 'committed')
+    expect(await useFile(path)).toContain('重新授权后继续编辑')
+
+    const oldPermission = await reauthorize('reject-permission-for-replaced-directory', 'readwrite')
+    expect(oldPermission.state).toBe('awaiting_author')
+    await page.evaluate(async projectId => {
+      const module = '/storyforge/src/lib/storage/project-storage-workspace.ts'
+      const { bindCreatedProjectStorageWorkspace } = await import(module) as typeof import('../../src/lib/storage/project-storage-workspace')
+      const root = await navigator.storage.getDirectory()
+      const alternative = await (await root.getDirectoryHandle('同名目录的不同上级', { create: true }))
+        .getDirectoryHandle('独立作者目录', { create: true })
+      await bindCreatedProjectStorageWorkspace(projectId, alternative)
+      const fixture = (window as unknown as { folderPermissionFixture: { readwrite: boolean } }).folderPermissionFixture
+      fixture.readwrite = false
+    }, project.projectId)
+    await renew()
+    await waitForOperation(client, oldPermission.operationId!, 'conflict')
+    expect(await requests()).toHaveLength(3)
+    expect((await invoke(client, 'project_folder_snapshot_get')).result?.snapshot).toBeNull()
+    await page.evaluate(async projectId => {
+      const module = '/storyforge/src/lib/storage/project-storage-workspace.ts'
+      const { bindCreatedProjectStorageWorkspace } = await import(module) as typeof import('../../src/lib/storage/project-storage-workspace')
+      await bindCreatedProjectStorageWorkspace(projectId, await (await navigator.storage.getDirectory()).getDirectoryHandle('独立作者目录'))
+      const fixture = (window as unknown as { folderPermissionFixture: { readwrite: boolean } }).folderPermissionFixture
+      fixture.readwrite = true
+    }, project.projectId)
+
     expect((await invoke(client, 'project_folder_snapshot_save', { requestKey: 'wrong-native-folder-revision', expectedSha256: null })).state).toBe('conflict')
-    const outdated = await invoke(client, 'project_folder_snapshot_save', { requestKey: 'folder-native-stale-confirmation', expectedSha256: observed.sha256 })
+    const outdated = await invoke(client, 'project_folder_snapshot_save', { requestKey: 'folder-native-stale-confirmation', expectedSha256: latestSnapshot.sha256 })
     expect(outdated.state).toBe('awaiting_author')
     await page.evaluate(async projectId => {
       const module = '/storyforge/src/lib/storage/project-storage-workspace.ts'
@@ -1250,6 +1361,11 @@ test('MCP writes and reads back the native snapshot in the author-bound folder',
     await confirm.click()
     expect((await waitForOperation(client, clear.operationId!, 'committed')).result?.bound).toBe(false)
     expect((await invoke(client, 'project_folder_snapshot_get')).result?.bound).toBe(false)
+    await test.info().attach('storyforge-mcp-folder-permission', { contentType: 'application/json', body: JSON.stringify({
+      boundAcrossReload: true, readOnlyGrantDenied: true, declinedBrowserPermission: true, readDoesNotEnableWrite: true,
+      permissionRequestsOnAuthorClick: await requests(), originalRequestRecovery: true, authorizationDidNotWriteSnapshot: true,
+      originalFolderSnapshotAndSync: true, sameNameRebindingRejectedBeforePermissionRequest: true,
+    }) })
   } finally { await client.close() }
 })
 

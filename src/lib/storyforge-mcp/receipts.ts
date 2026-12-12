@@ -37,6 +37,7 @@ export interface McpReceipt {
   nativeWorkspacePackageHash?: string
   nativeSourceSha256?: string
   nativeFolderRestore?: { originalOperationId: string; handle: FileSystemDirectoryHandle }
+  nativeFolderPermission?: import('./folder-snapshot').McpFolderPermissionOrigin
   nativeFolderChapterDeletion?: import('./folder-chapter-deletion').McpFolderChapterDeletionOrigin
   nativeCommunityReceipt?: import('./community-works').McpCommunityReceipt
   nativeFeedback?: import('./feedback').McpFeedbackReceipt
@@ -163,7 +164,7 @@ export async function readMcpReceiptByRequest(scopeKey: string, name: string, re
 
 type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | 'nativeWorkspaceUid' |
   'nativeLibraryOpen' | 'nativeWorkspacePackageHash' | 'nativeStyleDecision' | 'nativeSourceSha256' | 'nativeFolderRestore' |
-  'nativeFolderChapterDeletion' | 'nativeCommunityReceipt' | 'nativeFeedback' |
+  'nativeFolderPermission' | 'nativeFolderChapterDeletion' | 'nativeCommunityReceipt' | 'nativeFeedback' |
   'nativeCloudBackupRevision' | 'nativeSnapshotId' | 'nativeReferenceId' | 'nativeCoverAdoption' |
   'nativeLongformDraftIntent' | 'nativeSourceDeclarationHash' | 'nativeOriginalChapterCount' | 'nativeVolumeUid' |
   'nativeDerivedRelease' | 'nativeForeshadowDecision' | 'nativeCultivationProgressDecision' | 'nativeTimelineSelection' |

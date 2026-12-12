@@ -493,7 +493,11 @@ interface PendingRequest {
   file?: PreparedImport
   fileSelection?: symbol
   folderSnapshotHandle?: FileSystemDirectoryHandle
-  folderBinding?: { current: FileSystemDirectoryHandle | null; selected?: FileSystemDirectoryHandle }
+  folderBinding?: {
+    current: FileSystemDirectoryHandle | null
+    selected?: FileSystemDirectoryHandle
+    permission?: import('./folder-snapshot').McpFolderPermissionOrigin
+  }
   folderReviewPaths?: string[]
   folderProposedText?: string
   folderChapterDeletion?: ReviewedMcpFolderChapterDeletion
@@ -627,7 +631,7 @@ export interface McpApproval {
   workCoverImage?: string
   coverImageReview?: McpCoverImageReview
   sharing?: PackageConsent
-  folderBinding?: { currentName?: string; selectedName?: string }
+  folderBinding?: { currentName?: string; selectedName?: string; permissionMode?: 'read' | 'readwrite' }
   folderReviewPaths?: string[]
   folderProposedText?: string
   folderChapterDeletion?: ReviewedMcpFolderChapterDeletion['review']
@@ -951,7 +955,8 @@ export class McpApplication {
       longformBook: longformBook?.review,
       longformConversation: longformConversation?.review,
       longformCandidate: longformCandidate?.review,
-      folderBinding: folderBinding && { currentName: folderBinding.current?.name, selectedName: folderBinding.selected?.name },
+      folderBinding: folderBinding && { currentName: folderBinding.current?.name, selectedName: folderBinding.selected?.name,
+        permissionMode: folderBinding.permission?.mode },
       folderReviewPaths,
       folderProposedText,
       folderChapterDeletion: folderChapterDeletion?.review,
@@ -2198,6 +2203,18 @@ export class McpApplication {
       const definition = this.receiptActionDefinition(row.name)
       const issue = mcpPendingSchemaIssue(row, definition && await hashCanonicalValue(definition.inputSchema))
       if (issue) return issue
+    }
+    if (row.nativeFolderPermission && (row.state === 'running' || row.state === 'needs_verification')) {
+      if (this.executing.has(row.id)) return result
+      const { readMcpFolderPermissionResult } = await import('./folder-snapshot')
+      const actual = await readMcpFolderPermissionResult(await readAuthorizedWorkspace(this.auth), this.auth, row.nativeFolderPermission)
+      if (actual?.granted) {
+        const observed = { state: 'completed' as const, result: actual, message: undefined }
+        await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: row.state, patch: observed })
+        return { ...observed, operationId: row.id }
+      }
+      return { state: 'needs_verification', operationId: row.id, result: actual,
+        message: 'Check the browser permission for the original bound directory before continuing.' }
     }
     const voice = this.voiceActivities.get(row.id)
     if (row.state === 'running' && voice) {
@@ -3828,6 +3845,11 @@ export class McpApplication {
       const current = await readAuthorizedWorkspace(this.auth)
       pending.folderSnapshotHandle = await previewMcpFolderSnapshot(current, this.auth, command.args.expectedSha256)
       pending.target = current.work.title + ' · ' + pending.folderSnapshotHandle.name
+    }
+    if (command.name === 'storyforge_project_folder_reauthorize') {
+      const { previewMcpFolderPermission } = await import('./folder-snapshot')
+      const { handle, ...permission } = await previewMcpFolderPermission(await readAuthorizedWorkspace(this.auth), command.args.mode)
+      pending.folderBinding = { current: handle, permission }
     }
     if (command.name === 'storyforge_project_folder_bind' || command.name === 'storyforge_project_folder_clear') {
       const { previewMcpFolderBinding } = await import('./folder-snapshot')
@@ -6056,6 +6078,7 @@ export class McpApplication {
     const folderIdentity = folderRestore?.origin ?? folderRestore?.selected
     const importedAdaptation = pending.importedAdaptation
     const identify = {
+      ...(pending.folderBinding?.permission ? { nativeFolderPermission: pending.folderBinding.permission } : {}),
       ...(pending.libraryOpen ? { nativeLibraryOpen: true as const } : {}),
       ...(pending.candidateDraftSave ? { nativeCandidateDraft: pending.candidateDraftSave.native } : {}),
       ...(pending.outlineBatchRecovery ? { nativeOutlineBatch: pending.outlineBatchRecovery } : {}),
@@ -6236,6 +6259,17 @@ export class McpApplication {
       this.pending.delete(id)
       this.publishApprovals()
       if (!started) return
+      if (command.name === 'storyforge_project_folder_reauthorize') {
+        const { current: handle, permission } = pending.folderBinding ?? {}
+        if (!handle || !permission) throw mcpUnavailable()
+        const { requestMcpFolderPermission } = await import('./folder-snapshot')
+        const result = await requestMcpFolderPermission(await readAuthorizedWorkspace(this.auth), this.auth, { ...permission, handle })
+        if (!await update({ state: result.granted ? 'completed' : 'not_available', result,
+          message: result.granted ? undefined : 'The browser did not grant the requested directory access.' })) {
+          throw Error('The directory permission result could not be recorded.')
+        }
+        return
+      }
       const clipboard = geographyClipboard
       if (command.name === 'storyforge_geography_image_prompt_copy' && clipboard) {
         const { readMcpMapImagePrompt } = await import('./geography-preview')
@@ -6517,7 +6551,7 @@ export class McpApplication {
         || row?.nativeCommunityReceipt || row?.nativeFeedback
         || command.name === 'storyforge_work_cover_upload' || command.name === 'storyforge_work_cover_remove'
         || command.name === 'storyforge_work_cover_image_adopt' || command.name === 'storyforge_work_cover_image_recover'
-        || command.name === 'storyforge_project_folder_snapshot_save'
+        || command.name === 'storyforge_project_folder_snapshot_save' || command.name === 'storyforge_project_folder_reauthorize'
         || command.name === 'storyforge_project_folder_sync'
         || command.name === 'storyforge_project_folder_resolve_project' || command.name === 'storyforge_project_folder_file_adopt'
         || command.name === 'storyforge_project_folder_missing_chapters_delete'

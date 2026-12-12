@@ -265,7 +265,7 @@ Reality and Fiction lets authors edit real-world references, fictional adaptatio
 
 After a long-novel correction, select a ready outline summary or timeline event from the original impact plan to generate a candidate. Authors can review the model answer and the saved target before adopting or rejecting it. If an approved adoption is interrupted, the client can continue the original task and read its native receipt.
 
-In browsers with directory access, authors can select, change or remove a workspace folder binding in StoryForge. MCP can inspect the native difference plan and, after author approval, write a full snapshot or the verified project changes to the bound folder. The result includes the snapshot checksum or the native synchronization receipt.
+In browsers with directory access, authors can select, change or remove a workspace folder binding in StoryForge. MCP can inspect the native difference plan and, after author approval, write a full snapshot or the verified project changes to the bound folder. The result includes the snapshot checksum or the native synchronization receipt. If the browser has dropped access, use `storyforge_project_folder_reauthorize` to ask the author to restore read or read-write access to the bound folder before making a separate backup or synchronization request.
 
 ## Choose your starting point
 

@@ -1,6 +1,7 @@
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { folderPermissionGranted, isFSASupported, readProjectFolderSnapshot, writeProjectSnapshotToFolder } from '../storage/folder-backup'
-import { clearProjectFolderHandle, loadProjectFolderHandle } from '../storage/folder-handle-store'
+import { ensureFolderPermission, folderPermissionGranted, isFSASupported, readProjectFolderSnapshot, writeProjectSnapshotToFolder } from '../storage/folder-backup'
+import { clearProjectFolderHandle, loadProjectFolderHandle, readProjectFolderBinding } from '../storage/folder-handle-store'
+import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { bindProjectStorageWorkspace } from '../storage/project-storage-workspace'
 import { hashMcpFile } from './attachments'
 import { assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
@@ -19,7 +20,7 @@ async function readBoundSnapshot(owner: Owner, handle: FileSystemDirectoryHandle
 }
 
 export async function readMcpFolderSnapshot(owner: Owner, auth: McpAuthorization) {
-  const handle = await loadProjectFolderHandle(owner.project)
+  const { handle } = await readProjectFolderBinding(owner.project)
   const readable = !!handle && await folderPermissionGranted(handle, false)
   const writable = !!handle && await folderPermissionGranted(handle)
   const snapshot = handle && readable ? await describeSnapshot(await readBoundSnapshot(owner, handle), auth) : null
@@ -65,7 +66,46 @@ export async function previewMcpFolderBinding(owner: Owner, expectedBound: boole
 }
 
 async function sameBinding(current: FileSystemDirectoryHandle | null, approved: FileSystemDirectoryHandle | null) {
-  return current && approved ? current.isSameEntry(approved) : current === approved
+  if (current === approved) return true
+  return Boolean(current && approved && await current.isSameEntry(approved))
+}
+
+export interface McpFolderPermissionOrigin {
+  revision: string | null
+  mode: McpToolArguments['storyforge_project_folder_reauthorize']['mode']
+}
+
+export async function previewMcpFolderPermission(owner: Owner, mode: McpFolderPermissionOrigin['mode']) {
+  const { handle, revision } = await readProjectFolderBinding(owner.project)
+  if (!handle) throw mcpUnavailable()
+  return { handle, revision, mode }
+}
+
+async function readReviewedFolder(owner: Owner, auth: McpAuthorization, revision: string | null, exact?: FileSystemDirectoryHandle) {
+  await assertWorkspaceCommitAuthority(auth)
+  const binding = await readProjectFolderBinding(owner.project)
+  if (!binding.handle || binding.revision !== revision || exact && !await sameBinding(binding.handle, exact)) throw stale()
+  assertMcpAuthorization(auth)
+  return binding.handle
+}
+
+async function describeFolderPermission(owner: Owner, auth: McpAuthorization, { mode, revision }: McpFolderPermissionOrigin,
+  handle: FileSystemDirectoryHandle) {
+  const [readable, writable] = await Promise.all([folderPermissionGranted(handle, false), folderPermissionGranted(handle)])
+  await readReviewedFolder(owner, auth, revision, handle)
+  return { workspaceUid: owner.project.workspaceUid, mode, bound: true, readable, writable, granted: mode === 'read' ? readable : writable }
+}
+
+export async function requestMcpFolderPermission(owner: Owner, auth: McpAuthorization, approved: Awaited<ReturnType<typeof previewMcpFolderPermission>>) {
+  const handle = await readReviewedFolder(owner, auth, approved.revision, approved.handle)
+  await ensureFolderPermission(handle, approved.mode === 'readwrite')
+  return describeFolderPermission(owner, auth, approved, handle)
+}
+
+export async function readMcpFolderPermissionResult(owner: Owner, auth: McpAuthorization, origin: McpFolderPermissionOrigin) {
+  if (origin.revision === null) return undefined
+  const handle = await readReviewedFolder(owner, auth, origin.revision)
+  return describeFolderPermission(owner, auth, origin, handle)
 }
 
 export async function changeMcpFolderBinding(owner: Owner, auth: McpAuthorization, approved: FileSystemDirectoryHandle | null,

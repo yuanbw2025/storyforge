@@ -311,6 +311,7 @@ export interface McpToolArguments {
   storyforge_project_folder_snapshot_get: Record<string, never>
   storyforge_project_folder_snapshot_save: RequestKey & { expectedSha256: string | null }
   storyforge_project_folder_bind: RequestKey & { expectedBound: boolean }
+  storyforge_project_folder_reauthorize: RequestKey & { mode: 'read' | 'readwrite' }
   storyforge_project_folder_clear: RequestKey
   storyforge_project_folder_check: Record<string, never>
   storyforge_project_folder_check_read: RequestKey & { expectedPlanHash: string }

@@ -24,7 +24,9 @@ const STORE = 'handles'
 // when an OPFS directory handle is read back in the same document. Reloads and
 // other tabs still recover from IndexedDB, so durable binding semantics stay
 // unchanged.
-const liveHandles = new Map<string, FileSystemDirectoryHandle>()
+type LiveFolderBinding = { handle: FileSystemDirectoryHandle; revision: string | null }
+type FolderBindingSnapshot = { handle: FileSystemDirectoryHandle | null; revision: string | null }
+const liveHandles = new Map<string, LiveFolderBinding>()
 const handleChanges = typeof window !== 'undefined' && typeof window.BroadcastChannel === 'function'
   ? new window.BroadcastChannel(DB_NAME + ':changes') : undefined
 handleChanges?.addEventListener('message', event => {
@@ -71,6 +73,7 @@ async function updateFolderHandles(
   const db = await openDB()
   try {
     signal?.throwIfAborted()
+    const revisions = new Map<string, string>()
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE, 'readwrite')
       const stop = () => {
@@ -83,7 +86,11 @@ async function updateFolderHandles(
           for (const [key, handle] of changes) {
             if (handle) store.put(handle, key)
             else store.delete(key)
-            if (key.startsWith('workspace-')) store.put(crypto.randomUUID(), bindingRevisionKey(key))
+            if (key.startsWith('workspace-')) {
+              const revision = crypto.randomUUID()
+              revisions.set(key, revision)
+              store.put(revision, bindingRevisionKey(key))
+            }
           }
           if (restoration) {
             const { originalOperationId, completionOperationId } = restoration.review
@@ -112,7 +119,7 @@ async function updateFolderHandles(
       } else write()
     })
     for (const [key, handle] of changes) {
-      if (handle) liveHandles.set(key, handle)
+      if (handle) liveHandles.set(key, { handle, revision: revisions.get(key) ?? null })
       else liveHandles.delete(key)
       handleChanges?.postMessage(key)
     }
@@ -127,10 +134,40 @@ export async function saveFolderHandle(key: string, handle: FileSystemDirectoryH
 
 export async function loadFolderHandle(key: string): Promise<FileSystemDirectoryHandle | null> {
   const live = liveHandles.get(key)
-  if (live) return live
+  if (live) return live.handle
+  if (key.startsWith('workspace-')) return (await readFolderBinding(key)).handle
   const handle = await readFolderEntry<FileSystemDirectoryHandle>(key)
-  if (handle) liveHandles.set(key, handle)
+  if (handle) liveHandles.set(key, { handle, revision: null })
   return handle
+}
+
+async function readFolderBinding(key: string): Promise<FolderBindingSnapshot> {
+  const db = await openDB()
+  try {
+    return await new Promise<FolderBindingSnapshot>((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readonly')
+      const store = tx.objectStore(STORE)
+      tx.onabort = () => reject(tx.error)
+      const before = store.get(bindingRevisionKey(key))
+      before.onsuccess = () => {
+        const revision = (before.result as string | undefined) ?? null
+        const live = liveHandles.get(key)
+        if (live?.revision === revision) {
+          resolve(live)
+          return
+        }
+        const current = store.get(key)
+        current.onsuccess = () => {
+          const handle = (current.result as FileSystemDirectoryHandle | undefined) ?? null
+          if (handle) liveHandles.set(key, { handle, revision })
+          else liveHandles.delete(key)
+          resolve({ handle, revision })
+        }
+      }
+    })
+  } finally {
+    db.close()
+  }
 }
 
 async function readFolderEntry<Value>(key: string): Promise<Value | null> {
@@ -174,6 +211,10 @@ export async function saveProjectFolderBinding(project: Pick<Project, 'workspace
   const workspaceKey = stableProjectFolderKey(project)
   await updateFolderHandles(new Map([[workspaceKey, handle], [LAST_FOLDER_KEY, handle]]), signal,
     review && { workspaceKey, review })
+}
+
+export function readProjectFolderBinding(project: Pick<Project, 'workspaceUid'>) {
+  return readFolderBinding(stableProjectFolderKey(project))
 }
 
 export function readProjectFolderBindingRevision(workspaceUid: string) {

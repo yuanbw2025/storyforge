@@ -72,6 +72,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_task_center_open: '打开此原生任务或它的作品工作台',
   storyforge_project_folder_snapshot_save: '将完整工作区快照保存到已绑定文件夹',
   storyforge_project_folder_bind: '选取此工作区的存储文件夹',
+  storyforge_project_folder_reauthorize: '重新授权当前工作区的存储文件夹',
   storyforge_project_folder_clear: '解除此工作区的文件夹关联',
   storyforge_project_import_folder: '从选定目录恢复原工作区',
   storyforge_project_folder_check_read: '披露此工作区的原生文件夹差异报告',
@@ -1316,6 +1317,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.folderBinding && <div className="mt-2 space-y-2 break-words text-sm">
       {approval.folderBinding.currentName !== undefined && <p>{zh ? '当前目录' : 'Current directory'} · {approval.folderBinding.currentName}</p>}
+      {approval.folderBinding.permissionMode && <p>{approval.folderBinding.permissionMode === 'read'
+        ? (zh ? '本次申请读取权限' : 'Request read access')
+        : (zh ? '本次申请读写权限' : 'Request read and write access')}</p>}
       {choosingFolder && (isFSASupported()
         ? <button type="button" className="lf-action" disabled={reading} onClick={() => {
           setReading(true)
@@ -2818,6 +2822,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           if (connectingGitHub) setGitHubConnectionDraft({ token: '', rememberOnDevice: false }) }}>
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')
           : choosingCover ? (zh ? '保存封面' : 'Save cover') : choosingReferenceSource ? (zh ? '保存原文' : 'Save source')
+            : approval.folderBinding?.permissionMode ? (zh ? '重新授权原目录' : 'Renew access to the bound folder')
             : approval.communitySubmission ? (zh ? '确认投稿' : 'Submit for review')
             : approval.communityAction ? (approval.communityAction.action.kind === 'withdraw'
               ? (zh ? '确认撤回投稿' : 'Withdraw submission') : (zh ? '确认提交申诉' : 'Submit appeal'))
