@@ -1,6 +1,6 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { createImportedAdaptationSource } from '../adaptation/imported-source'
-import { adaptationCreationTransactionTablesV1, createAdaptation, previewAdaptationSourceSelection } from '../adaptation/source-manifest'
+import { AdaptationSourceConflictError, adaptationCreationTransactionTablesV1, createAdaptation, previewAdaptationSourceSelection } from '../adaptation/source-manifest'
 import { db } from '../db/schema'
 import { sha256BinaryV1 } from '../media/blob-store'
 import type { WorkspaceScope } from '../types'
@@ -18,6 +18,7 @@ type Source = { text: string; digest: string }
 type Identity = { workspaceUid: string; workCode: string }
 type SourceDetails = WorkspaceScope & { workCode: string; title: string; digest: string }
 const selection = { mode: 'entire-work' } as const
+const reviewSavedOriginal = 'The saved original or reserved adaptation changed. Review the original as an adaptation source in its own StoryForge workspace.'
 
 export type ImportedAdaptationReview = {
   mode: Creation['source']
@@ -93,6 +94,9 @@ export async function prepareMcpImportedAdaptation(auth: McpAuthorization, input
     const source = await readStagedSource(auth, staged)
     if (!source?.selectionHash) throw mcpUnavailable()
     assertMcpAdaptationProductAvailable(source.target.medium)
+    const preview = await previewAdaptationSourceSelection({ sourceScope: source.source, selection }).catch(() => undefined)
+    assertMcpAuthorization(auth)
+    if (preview?.selectionHash !== source.selectionHash) throw new McpActionError('conflict', reviewSavedOriginal)
     return { mode: 'resume', title: source.title, target: source.target, staged, sourceTitle: source.source.title }
   }
   const target = checkMcpAdaptationTarget(input.target)
@@ -133,11 +137,12 @@ export async function recoverMcpImportedAdaptation(auth: McpAuthorization, row: 
   if (final?.change === 'create-imported-adaptation' && final.creation.workspaceUid === staged.workspaceUid) {
     return { state: 'committed', operationId: row.id, result: final.creation }
   }
+  if (row.state === 'conflict') return undefined
   const original = await readStagedSource(auth, staged)
   if (!original) return undefined
   return { state: 'needs_verification', operationId: row.id,
     message: original.selectionHash
-      ? 'The original is saved. Review this operation again to finish the same adaptation.'
+      ? 'The original is saved. If it is unchanged, request author review to finish the same adaptation.'
       : 'The original is saved. Review its source chapters in StoryForge before creating the adaptation.',
     result: { workspaceUid: staged.workspaceUid, source: original.source, medium: original.target.medium,
       ...(original.selectionHash ? { resumeOperationId: row.id } : {}) } }
@@ -148,10 +153,12 @@ export async function createMcpImportedAdaptation(auth: McpAuthorization, row: M
   if (!staged) throw mcpUnavailable()
   const prior = await recoverMcpImportedAdaptation(auth, row)
   if (prior?.state === 'committed') return prior
+  assertMcpAdaptationProductAvailable(review.target.medium)
   const supplied = review.original ?? selected
   const original = await readStagedSource(auth, staged)
     ?? (review.mode !== 'resume' && supplied ? await saveStagedSource(auth, row, staged, review, supplied) : undefined)
   if (!original) throw mcpUnavailable()
+  let conflict = false
   if (original.selectionHash) {
     try {
       await createAdaptation({
@@ -159,8 +166,12 @@ export async function createMcpImportedAdaptation(auth: McpAuthorization, row: M
         sourceWorkId: original.source.workId, sourceSelection: selection,
       }, { targetWorkCode: staged.workCode, expectedSourceHash: original.selectionHash, authority: {
         tables: [db.workNoteOperationReceipts],
-        assertBeforeChange: async transaction => { guardMcpTransaction(auth, transaction) },
+        assertBeforeChange: async transaction => {
+          guardMcpTransaction(auth, transaction)
+          assertMcpAdaptationProductAvailable(original.target.medium)
+        },
         record: async (created, transaction) => {
+          assertMcpAdaptationProductAvailable(original.target.medium)
           const root = created.adaptation
           if (root.id == null) throw new Error('The native adaptation identity is unavailable.')
           const path = (root.medium === 'screenplay' ? '/script/source' : '/comic/source') + '?work=' + created.scope.workId
@@ -175,11 +186,14 @@ export async function createMcpImportedAdaptation(auth: McpAuthorization, row: M
             transaction, { id: staged.workCode, expiresAt: row.expiresAt }, receipt)
         },
       } })
-    } catch {
+    } catch (error) {
       assertMcpAuthorization(auth)
+      if (error instanceof McpActionError) throw error
+      conflict = error instanceof AdaptationSourceConflictError
     }
   }
   const result = await recoverMcpImportedAdaptation(auth, row)
   if (!result) throw mcpUnavailable()
+  if (conflict && result.state !== 'committed') throw new McpActionError('conflict', reviewSavedOriginal)
   return result
 }

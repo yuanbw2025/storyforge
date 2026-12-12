@@ -3059,7 +3059,28 @@ test('MCP creates adaptations directly from original text and resumes an author-
     await page.reload()
     client = await connect(page, '授权创建新工作区')
     expect(await create('direct-file-comic', comic)).toMatchObject({ state: 'needs_verification', operationId: opened.operationId })
-    const resumed = await create('resume-original-comic', { source: 'resume', operationId: opened.operationId })
+    const resume = { source: 'resume', operationId: opened.operationId }
+    const stale = await create('resume-comic-before-source-edit', resume)
+    expect(stale.state).toBe('awaiting_author')
+    const sourceChapter = (await native(staged.projectId)).chapters.find(chapter => chapter.content.includes('城里的旧钟停在午后。'))!
+    const saveOriginal = (content: string) => page.evaluate(async ({ chapterId, content }) => {
+      const url = '/storyforge/src/stores/chapter.ts'
+      const { useChapterStore } = await import(url) as typeof import('../../src/stores/chapter')
+      await useChapterStore.getState().updateChapter(chapterId, { content })
+    }, { chapterId: sourceChapter.id!, content })
+    const authorEdit = '作者把船笛改成了钟声。'
+    await saveOriginal(sourceChapter.content.replace('城里的旧钟停在午后。', authorEdit))
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const conflict = await waitForOperation(client, stale.operationId!, 'conflict')
+    expect(conflict.message).toContain('Review the original as an adaptation source in its own StoryForge workspace')
+    expect(await create('resume-comic-before-source-edit', resume)).toEqual(conflict)
+    expect(await create('resume-comic-after-source-edit', resume)).toMatchObject({ state: 'conflict' })
+    await expect(dialog).toHaveCount(0)
+    expect(await counts()).toEqual({ projects: 2, works: 3, adaptations: 1 })
+    expect((await native(staged.projectId)).chapters.map(chapter => chapter.content).join('')).toContain(authorEdit)
+    await saveOriginal(sourceChapter.content)
+
+    const resumed = await create('resume-original-comic', resume)
     expect(resumed.state).toBe('awaiting_author')
     await expect(dialog.getByText('灰潮来信 · 原作', { exact: true })).toBeVisible()
     await expect(picker).toHaveCount(0)
@@ -3075,6 +3096,7 @@ test('MCP creates adaptations directly from original text and resumes an author-
     await test.info().attach('direct-adaptation-source', { contentType: 'application/json', body: JSON.stringify({
       pastedScreenplay: true, fileComic: true, sourceSavedAfterTargetFailure: true,
       resumedFromSameSource: true, bothOperationsReadSameNativeResult: true, filePrivateUntilApproved: true, nativeWorkCount: 4,
+      changedSourceRejectedBeforeAndDuringApproval: true, originalEditsPreserved: true,
     }) })
   } finally { await client.close() }
 })
