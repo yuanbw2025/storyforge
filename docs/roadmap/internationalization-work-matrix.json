@@ -13138,6 +13138,19 @@
       "runtimeChanged": false,
       "realModelCalls": 0,
       "integratedMain": false
+    },
+    {
+      "id": "ttrpg-default-copy-tutorials-20261212",
+      "date": "2026-12-12",
+      "status": "complete-within-batch-only",
+      "baseCommit": "d4dd27b8862dab68495539b825c9bd9117af79a0",
+      "proof": "tests/fixtures/i18n/ttrpg-default-copy-20261212.json",
+      "masterRows": 78121,
+      "resourceKeys": 43,
+      "changedForeignCells": 25,
+      "newNativeImages": 35,
+      "realModelCalls": 0,
+      "integratedMain": false
     }
   ],
   "verificationPolicy": {
@@ -13292,7 +13305,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-12 当前：唯一六语言总表 78,121 行、468,726 格，缺译 0；App/播放器 54,883/30,208 key、510,546 个运行格，原生 1,044 格。来源增量 81,306 处，绑定 64,323；15,698 个来源角色、11,745 个来源行、30 项媒资、873 个语言规则及整体验收待处理；这些角色不是欠译或完成率。外语 ready:false，完整国际化未实现。",
+    "translationStatus": "2026-12-12 当前：唯一六语言总表 78,121 行、468,726 格，缺译 0；App/播放器 54,887/30,210 key、510,582 个运行格，原生 1,044 格。来源历史盘点加增量 81,303 处，绑定 64,363；15,655 个来源角色、11,726 个来源行、23 项媒资、873 个语言规则及整体验收待处理。这些角色不是欠译或完成率；外语 ready:false，完整国际化未实现。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -15901,25 +15914,9 @@
     },
     "latestScopedClosure": {
       "date": "2026-12-12",
-      "proof": "tests/fixtures/i18n/chat-policy-source-origins-20261212.json",
-      "scope": "Exact canonical source origins for already-native chat instructions",
+      "proof": "tests/fixtures/i18n/ttrpg-default-copy-20261212.json",
+      "scope": "TTRPG defaults/brief fixed copy, WorldRelease group display and seven tutorial image families; author data preserved",
       "masterRows": 78121,
-      "sourceCoverage": {
-        "collectedSourceRows": 62987,
-        "coveredSourceRows": 51242,
-        "unresolvedSourceRows": 11745,
-        "retainedUnusedTranslationRows": 781,
-        "sourceOccurrences": 81306,
-        "boundOccurrences": 64323,
-        "retainedOriginalOccurrences": 1285,
-        "unresolvedOccurrences": 15698,
-        "missingTranslations": 0,
-        "localeRulesPending": 873,
-        "mediaPending": 30,
-        "scopeErrors": 0,
-        "sourceCoverageComplete": false,
-        "wholeProjectAccepted": false
-      },
       "wholeProjectRescanned": false,
       "wholeProjectAccepted": false
     }

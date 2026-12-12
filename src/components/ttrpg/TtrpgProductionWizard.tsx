@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ProductProductionSourceOptionsV1, ProductProductionSourceSelectionV1, TtrpgRulePackRecordV1, WorkspaceScope } from "../../lib/types";
 import { listValidatedTtrpgRulePacksV1, listValidatedTtrpgRulePacksV2 } from "../../lib/ttrpg/rule-pack-library";
 import TtrpgOpenRuleImport from './TtrpgOpenRuleImport';
+import { TTRPG_DEFAULT_STARTING_TIER } from "../../lib/ttrpg/authoring-settings"
 import type { TtrpgProductionWizardValueV2, SeatDraft } from "../../lib/ttrpg/authoring-settings";
 export { createDefaultTtrpgProductionWizardValueV2, toTtrpgProductionBriefDraftInputV2 } from "../../lib/ttrpg/authoring-settings";
 export type { TtrpgProductionWizardValueV2 } from "../../lib/ttrpg/authoring-settings";
@@ -257,7 +258,7 @@ const sfStepLabels = [sfProjectCopy.text("/source_9ed2ebfd4b78fcd904ea9cd7"),sfP
                         ? "C"
                         : event.target.value === "builtin-d20-fantasy"
                           ? "1"
-                          : "规则默认",
+                          : TTRPG_DEFAULT_STARTING_TIER,
                     deathRecoveryHeroicDiceCost: null,
                   })
                 }
@@ -620,7 +621,7 @@ const sfStepLabels = [sfProjectCopy.text("/source_9ed2ebfd4b78fcd904ea9cd7"),sfP
                     ...value.seats,
                     {
                       seatKey: `player.${value.seats.length + 1}`,
-                      label: `玩家 ${value.seats.length + 1}`,
+                      label: sfProjectCopy.text("/source_56bf69b86135e7c9b8b057e2", { p0: value.seats.length + 1 }),
                       controller: "open",
                       role: "player",
                       characterMode: "ai-generated",
@@ -659,7 +660,8 @@ const sfStepLabels = [sfProjectCopy.text("/source_9ed2ebfd4b78fcd904ea9cd7"),sfP
               </select>)}} /></label>
             <label className={labelClass}><SfProjectMessage id="/source_9979f52bee8454bb80254293" params={{p0: (<input
                 className={inputClass}
-                value={value.startingLevelOrTier}
+                value={value.startingLevelOrTier === TTRPG_DEFAULT_STARTING_TIER ? "" : value.startingLevelOrTier}
+                placeholder={getSfHelperCopy().text("/source_396363381c7092757ccf783e")}
                 onChange={(event) =>
                   patch({ startingLevelOrTier: event.target.value })
                 }

@@ -27,7 +27,7 @@ Gehe zu „Welten-Engine → Meine Welten“, prüfe die Figuren, Orte, Hintergr
 
 Die Auswahl einer Quelle startet keine Produktion. Ältere Datensätze mit einem Roman als direkter Quelle können zur Prüfung und Nachverfolgung erhalten bleiben. Nutze sie nicht, um eine neue Produktion zu starten und dabei die aktuelle Anforderung einer versiegelten Welt zu umgehen.
 
-[![Frieren Sie unter „Versionen und Archivierung“ zuerst die Revision ein und veröffentlichen Sie eine Version der Welt. Übergeben Sie diese anschließend auf der rechten Seite an ein bestimmtes Produkt. In diesem Schritt wird noch kein Spiel erstellt.](/images/tutorials/interactive/shared-world-release.webp)](/images/tutorials/interactive/shared-world-release.webp)
+[![Frieren Sie unter „Versionen und Archivierung“ zuerst die Revision ein und veröffentlichen Sie eine Version der Welt. Übergeben Sie diese anschließend auf der rechten Seite an ein bestimmtes Produkt. In diesem Schritt wird noch kein Spiel erstellt.](/images/tutorials/de/interactive/shared-world-release.png)](/images/tutorials/de/interactive/shared-world-release.png)
 
 *Abbildung 1: Friere unter „Versionen und Archivierung“ zunächst die Revision ein und veröffentliche eine Weltversion. Übergib sie dann rechts an ein bestimmtes Produkt. Zu diesem Zeitpunkt wurde noch kein Spiel erstellt.*
 

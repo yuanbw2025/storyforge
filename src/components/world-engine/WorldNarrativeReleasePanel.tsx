@@ -35,6 +35,7 @@ import {
 import { useDialog } from '../shared/Dialog'
 import NarrativeCompilationPanel from './NarrativeCompilationPanel'
 
+
 interface Props {
   projectId: number
   activeWorkId?: number | null
@@ -51,6 +52,12 @@ export default function WorldNarrativeReleasePanel({
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
+  const sectionCaptions = {
+    foundation: { label: sfProjectCopy.text("/source_6d01362bf29a06e010d0f80f"), description: sfProjectCopy.text("/source_52825542459eee3124fa62f9") },
+    characters: { label: sfProjectCopy.text("/source_6422e52b9184da0cb30593bb"), description: sfProjectCopy.text("/source_ecc500d19db97bd3bc52c73e") },
+    narrative: { label: sfProjectCopy.text("/source_a4b297949d88da35cc5df7a5"), description: sfProjectCopy.text("/source_d8f7e463ae20a14e663181fb") },
+    outline: { label: sfProjectCopy.text("/source_11dee9ce035acb8ddbefe698"), description: sfProjectCopy.text("/source_5615c30503588248b8db0fda") },
+  } as const satisfies Record<WorldReleaseSection, { label: string; description: string }>
 
   const dialog = useDialog()
   const [scope, setScope] = useState<WorkspaceScope | null>(null)
@@ -167,7 +174,7 @@ export default function WorldNarrativeReleasePanel({
           <fieldset className="sf-world-release-sections">
             <legend><SfProjectMessage id="/source_cba4d8588702176c5ff89435" /></legend>
             {WORLD_RELEASE_SECTIONS.map(section => (
-              <label key={section.key} title={section.description}>
+              <label key={section.key} title={sectionCaptions[section.key].description}>
                 <input
                   type="checkbox"
                   checked={selectedSections.has(section.key)}
@@ -178,7 +185,7 @@ export default function WorldNarrativeReleasePanel({
                     return next
                   })}
                 />
-                <span>{section.label}</span>
+                <span>{sectionCaptions[section.key].label}</span>
               </label>
             ))}
           </fieldset>

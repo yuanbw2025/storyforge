@@ -8,15 +8,15 @@
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26724,
+    "files": 26763,
     "chineseFiles": 14707,
     "projectFilesWithOccurrences": 2708,
-    "occurrences": 81306,
+    "occurrences": 81303,
     "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 15698,
-    "boundTableLookupOccurrences": 52108,
+    "bindingReviewOccurrences": 15655,
+    "boundTableLookupOccurrences": 52148,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 2156,
     "boundCanonicalPresentationOccurrences": 4418,
@@ -24,15 +24,15 @@
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 3065,
-    "retainedCodeTokens": 97609,
+    "retainedCodeTokens": 97675,
     "localeRuleReviewTokens": 873,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
     "archiveMembers": 5041,
     "offlineOcrImages": 158,
     "offlineOcrImagesWithHan": 61,
-    "classifiedMediaFiles": 240,
-    "mediaRequiringLocalizedResources": 30,
+    "classifiedMediaFiles": 275,
+    "mediaRequiringLocalizedResources": 23,
     "unclassifiedMediaFiles": 0,
     "reusedSourceReviewFiles": 183,
     "mediaOrArchiveReviewFiles": 217
@@ -40,7 +40,7 @@
   "projectionProofs": {
     "documents": {
       "manifest": "website-docs/.vitepress/i18n-source-manifest.json",
-      "manifestHash": "9911be394d70169a0d5061426a4a556fac71e791e75fd6932bfdf88b0a92580f",
+      "manifestHash": "cf275240180de4bc7fa998d019c745c2f45dcd72c5604ef0eb7e92d857a4eb15",
       "generatorHash": "3380e85760926792141502bde4fc2318f0fe0945b77b588c8ddad20ffa7bc4a1",
       "locales": [
         "zh-CN",
@@ -72,7 +72,7 @@
     },
     "publicReadmes": {
       "manifest": "docs/roadmap/internationalization-readme-manifest.json",
-      "manifestHash": "5b0860e0f912130d03556bd18a0c762a3140cf8cb23487dc600e5e8f2e63e9e3",
+      "manifestHash": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e",
       "locales": [
         "zh-CN",
         "en",
@@ -98,7 +98,7 @@
     },
     "novelPrompts": {
       "manifest": "docs/roadmap/internationalization-novel-prompt-manifest.json",
-      "manifestHash": "1a5c12a0011f59a678ab1f257bd0305ff8e85f3f4d6fe61d9e050792e7ad694a",
+      "manifestHash": "8bd59d240adaae954f06fd38a8f9281f954471355af9c59d8df714059f828664",
       "generatorHash": "ef2a6a7295a92b8c515700a074ee3695276589eed78370afbebfc7ea4b7470b4",
       "locales": [
         "zh-CN",
@@ -125,7 +125,7 @@
     },
     "builtinPrompts": {
       "manifest": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
-      "manifestHash": "9efbedae4a5bca5b254537115a8e4043249a617a8396b98a84d030c48915d3af",
+      "manifestHash": "a0fc9b3b1d9d56932f422f5303264554cf796e3009f3dc1f9e6cbf1ffe8aa29e",
       "generatorHash": "b1284c40f3e02a431ccc4b6bde521584be957ce7e812cb54a9d068383279badc",
       "locales": [
         "zh-CN",
@@ -677,7 +677,7 @@
       },
       "worldRules": {
         "manifest": "docs/roadmap/internationalization-world-rule-source-manifest.json",
-        "manifestHash": "dd9e3249a9d49316ba0e73ca8f91fc97a871efbe8e2640f1603a4ba9d08407e8",
+        "manifestHash": "73283482e08f02e3d2d8294e38022517afdd926e44a144460fe0e4a69949d265",
         "runtime": {
           "path": "src/i18n/world-rules-ui.ts",
           "sha256": "879ad04b9d4c06ff70b32fe8fc150b52c942484eeb70971601d00719f058a098"
@@ -991,10 +991,10 @@
           "canonicalIdentitiesRetained": true,
           "wholeProjectAccepted": false
         },
-        "projectionHash": "0ce2b01ecf1e22ef9696fdd9f2dd507a0dbed9d9a5dc0b61bb6427e9569b60b0",
+        "projectionHash": "86a4066c207ebf9f812caf56b8aebc553066a6b101f90a7460453dc1d3edb1f8",
         "documentManifest": {
           "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "9911be394d70169a0d5061426a4a556fac71e791e75fd6932bfdf88b0a92580f"
+          "sha256": "cf275240180de4bc7fa998d019c745c2f45dcd72c5604ef0eb7e92d857a4eb15"
         },
         "editionManifests": [
           {
@@ -1102,165 +1102,1060 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "1a1558f69d0e8ef52af58a80985674533dcb036a",
+    "baseCommit": "d4dd27b8862dab68495539b825c9bd9117af79a0",
+    "scope": "TTRPG defaults, brief fallbacks and fixed labels read the sole master; four world section labels and tooltips localized; five action rows corrected; seven native tutorial families added; historical full scan retained",
     "files": [
       {
         "path": "docs/guides/I18N.md",
-        "before": {
-          "sha256": "0ce649df45cdf4b7978ac8f7d7d0428ef073ddfcc68810523f751dbad075ea1a",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "06adb2264b44ffb97b955b65328430ffb688138d831b3f2c3e86dd313a5c7d66",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
+        "before": "06adb2264b44ffb97b955b65328430ffb688138d831b3f2c3e86dd313a5c7d66",
+        "after": "17b80219b5f3ab5807f485be7ec0d094f944761bbb25bac7060fcc6a6cf4c728"
       },
       {
         "path": "docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md",
-        "before": {
-          "sha256": "ab6579262d98499a68b99016a344055ad27cfb1fa3cb6aaaa615a5d5a0106d17",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "295b1ec5a1f1b155102cc22df50210c9c06f25b8772526a50342ff4d9b807c66",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
+        "before": "295b1ec5a1f1b155102cc22df50210c9c06f25b8772526a50342ff4d9b807c66",
+        "after": "4df9ae4aab63920310e7435212973e284cedb85d3061622b8f8f4b3818df931d"
       },
       {
-        "path": "docs/roadmap/internationalization-chat-action-instructions.json",
-        "before": {
-          "sha256": "92b3e7648c6f66818dc2c4abd89c69edea077bf8992413c1191301e55fd674e8",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "92b3e7648c6f66818dc2c4abd89c69edea077bf8992413c1191301e55fd674e8",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
+        "path": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
+        "before": "a0fc9b3b1d9d56932f422f5303264554cf796e3009f3dc1f9e6cbf1ffe8aa29e",
+        "after": "a0fc9b3b1d9d56932f422f5303264554cf796e3009f3dc1f9e6cbf1ffe8aa29e"
+      },
+      {
+        "path": "docs/roadmap/internationalization-novel-prompt-manifest.json",
+        "before": "8bd59d240adaae954f06fd38a8f9281f954471355af9c59d8df714059f828664",
+        "after": "8bd59d240adaae954f06fd38a8f9281f954471355af9c59d8df714059f828664"
+      },
+      {
+        "path": "docs/roadmap/internationalization-public-media-manifest.json",
+        "before": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212",
+        "after": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+      },
+      {
+        "path": "docs/roadmap/internationalization-readme-manifest.json",
+        "before": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e",
+        "after": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
       },
       {
         "path": "docs/roadmap/internationalization-work-matrix.json",
-        "before": {
-          "sha256": "384e1011f8a01d0ae1b6d3fa0b5de028236f6e49995de1000e28884af207c0b1",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "ace0c5da9a16bd067d1376a1b148334e0c6fc80a882ad69c1df0d0b7bfe761c3",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
+        "before": "ace0c5da9a16bd067d1376a1b148334e0c6fc80a882ad69c1df0d0b7bfe761c3",
+        "after": "a31e9841f6f320c6c139390e2dc3661c4c17f774537512cb7aa5319d53aeea9d"
       },
       {
-        "path": "scripts/i18n/project-canonical-source-bindings.mjs",
-        "before": {
-          "sha256": "8c4e19dbb31918f31abad0380717db0c272d36ec9075c319e74b5524b6d0c083",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "8c4e19dbb31918f31abad0380717db0c272d36ec9075c319e74b5524b6d0c083",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
+        "path": "docs/roadmap/internationalization-world-rule-source-manifest.json",
+        "before": "73283482e08f02e3d2d8294e38022517afdd926e44a144460fe0e4a69949d265",
+        "after": "73283482e08f02e3d2d8294e38022517afdd926e44a144460fe0e4a69949d265"
       },
       {
-        "path": "scripts/i18n/project-canonical-source-bindings.test.mjs",
-        "before": {
-          "sha256": "0beec7b8cba5c4867f94d52598fe3778ea6322aa5226e2462dc63f7324f76955",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "0beec7b8cba5c4867f94d52598fe3778ea6322aa5226e2462dc63f7324f76955",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
+        "path": "i18n/translations.json",
+        "before": "6982da1b378e04a304a9da64c3cb047cc0310c2d6801bca812e93980ffe2aca2",
+        "after": "6982da1b378e04a304a9da64c3cb047cc0310c2d6801bca812e93980ffe2aca2"
       },
       {
-        "path": "scripts/i18n/project-chat-action-instructions.mjs",
-        "before": {
-          "sha256": "e12cd9069f01c1c3b228110fd9843f52e2144344769a96aa6f58832753b1d00f",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "e12cd9069f01c1c3b228110fd9843f52e2144344769a96aa6f58832753b1d00f",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
+        "path": "scripts/i18n/public-document-media.mjs",
+        "before": "8a93224018d61cfa7b7fc0f008242cb690822ab79b8bd60a7a1707ec301c7265",
+        "after": "8a93224018d61cfa7b7fc0f008242cb690822ab79b8bd60a7a1707ec301c7265"
+      },
+      {
+        "path": "scripts/i18n/public-document-media.test.mjs",
+        "before": "6acbb98328ac231edab7ece7e7a6c3eb86f81d3ba6498eab6be85b10059a5b50",
+        "after": "6acbb98328ac231edab7ece7e7a6c3eb86f81d3ba6498eab6be85b10059a5b50"
+      },
+      {
+        "path": "scripts/i18n/source-reviews.json",
+        "before": "e127b03a8099d72e28f3a113a1d86ed1cf902ab43ad7d11fc94f1bad0d26a474",
+        "after": "e127b03a8099d72e28f3a113a1d86ed1cf902ab43ad7d11fc94f1bad0d26a474"
       },
       {
         "path": "scripts/quality/check-merge-scope.mjs",
-        "before": {
-          "sha256": "5017d212a71ff48faf4f1de8e019a2d47f6824c6b1e65623c4852a021fc9529e",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "5017d212a71ff48faf4f1de8e019a2d47f6824c6b1e65623c4852a021fc9529e",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
+        "before": "db4eea8910cf1bfb9fa16b10f9a79545e29006d57b6e2400cf2ef540f43b1a3a",
+        "after": "9bc31c1180e6768d7b7022a16faec0f09c4c6db8ebf3dcaea8d3adf555eac0a8"
       },
       {
         "path": "scripts/quality/check-merge-scope.test.mjs",
-        "before": {
-          "sha256": "816e3711d3dca96aadbc5abb61eda74bb0cf0d9473c9d06a1946c27253d2c807",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "816e3711d3dca96aadbc5abb61eda74bb0cf0d9473c9d06a1946c27253d2c807",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
+        "before": "ddce779088e3bbf3416e6e3c3264a3b31a31bfd2120c40c0f6cbb002cc4fcf45",
+        "after": "b12adc911b5b8ae290f111605e557a409fd666e5331356d8a7e2cb4b192bc2aa"
       },
       {
-        "path": "tests/fixtures/i18n/chat-policy-source-origins-20261212.json",
-        "before": {
-          "sha256": null,
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "b6a7a0ef5605b3b623cb39c94313dde46d78ecc45711b0d4d59d16d4ed2b04b9",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
+        "path": "src/components/product/ProductProductionStudio.tsx",
+        "before": "a6c7d79d30757373511ed6d3804da51cce25842ebaeeb08907e178327b8258dc",
+        "after": "a6c7d79d30757373511ed6d3804da51cce25842ebaeeb08907e178327b8258dc"
+      },
+      {
+        "path": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+        "before": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6",
+        "after": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6"
+      },
+      {
+        "path": "src/components/world-engine/WorldNarrativeReleasePanel.tsx",
+        "before": "b7fe7b88270decff8753c9902e732969bb4a2a95f849ee103fcfd8a0f8c5e11e",
+        "after": "b7fe7b88270decff8753c9902e732969bb4a2a95f849ee103fcfd8a0f8c5e11e"
+      },
+      {
+        "path": "src/i18n/project-copy-player/catalog.json",
+        "before": "52fda7dd44571bcab01efa8169ec2667510abc31fcdf6427291a81b0322c434d",
+        "after": "52fda7dd44571bcab01efa8169ec2667510abc31fcdf6427291a81b0322c434d"
+      },
+      {
+        "path": "src/i18n/project-copy-player/de/c.json",
+        "before": "84711b8b58596f42080ec15506e6e4aaa4cd5e4630da491437c4c2e331cf9ced",
+        "after": "84711b8b58596f42080ec15506e6e4aaa4cd5e4630da491437c4c2e331cf9ced"
+      },
+      {
+        "path": "src/i18n/project-copy-player/de/d.json",
+        "before": "37a44b922475fe295798b4790a614453d9b167f5dba5ddb12d1b19f13ec9eb30",
+        "after": "37a44b922475fe295798b4790a614453d9b167f5dba5ddb12d1b19f13ec9eb30"
+      },
+      {
+        "path": "src/i18n/project-copy-player/en/c.json",
+        "before": "b02d322e76349442b11b41d45c400bb758dddc31e9f10ae7caca3a631088b8d2",
+        "after": "b02d322e76349442b11b41d45c400bb758dddc31e9f10ae7caca3a631088b8d2"
+      },
+      {
+        "path": "src/i18n/project-copy-player/en/d.json",
+        "before": "379bdebe6d72a4c173f4ce4009270a6e59e8a692f166b6bf81f6200f5be8d069",
+        "after": "379bdebe6d72a4c173f4ce4009270a6e59e8a692f166b6bf81f6200f5be8d069"
+      },
+      {
+        "path": "src/i18n/project-copy-player/es/c.json",
+        "before": "a72169ab2c00084354eb10035364c0548e5095c4289cb95d8fa1e934981e963f",
+        "after": "a72169ab2c00084354eb10035364c0548e5095c4289cb95d8fa1e934981e963f"
+      },
+      {
+        "path": "src/i18n/project-copy-player/es/d.json",
+        "before": "8d41abb2240a73264c619d4e7349367b5ad1b10b3cb2691f268c0902a64048f2",
+        "after": "8d41abb2240a73264c619d4e7349367b5ad1b10b3cb2691f268c0902a64048f2"
+      },
+      {
+        "path": "src/i18n/project-copy-player/fr/c.json",
+        "before": "02dca98f1d7fdc6979c2a33e38038a7fafc3dac66402b91b318fe9d5b516528a",
+        "after": "02dca98f1d7fdc6979c2a33e38038a7fafc3dac66402b91b318fe9d5b516528a"
+      },
+      {
+        "path": "src/i18n/project-copy-player/fr/d.json",
+        "before": "4396c4830d3ae24dfac92b801079951310f40e065e8288317515efcb64f1a6c7",
+        "after": "4396c4830d3ae24dfac92b801079951310f40e065e8288317515efcb64f1a6c7"
+      },
+      {
+        "path": "src/i18n/project-copy-player/it/c.json",
+        "before": "330906848301f309192c22d718bdbac2cb662e5bb64ffa7fb66481715d194d3d",
+        "after": "330906848301f309192c22d718bdbac2cb662e5bb64ffa7fb66481715d194d3d"
+      },
+      {
+        "path": "src/i18n/project-copy-player/it/d.json",
+        "before": "ea855b46c8bed066932410649647bbece6022f3ef022a9a3bb6075652e53c9f7",
+        "after": "ea855b46c8bed066932410649647bbece6022f3ef022a9a3bb6075652e53c9f7"
+      },
+      {
+        "path": "src/i18n/project-copy-player/zh-CN/c.json",
+        "before": "694673219abaf0c8f2f7a387690198b09831ea7a2037ef476364c31158569b0e",
+        "after": "694673219abaf0c8f2f7a387690198b09831ea7a2037ef476364c31158569b0e"
+      },
+      {
+        "path": "src/i18n/project-copy-player/zh-CN/d.json",
+        "before": "c43174b7d8c9f8d5197ecbab63f804ba08d83263b09163f0ddbfce0a199b5b38",
+        "after": "c43174b7d8c9f8d5197ecbab63f804ba08d83263b09163f0ddbfce0a199b5b38"
+      },
+      {
+        "path": "src/i18n/project-copy/catalog.json",
+        "before": "0c76ab0e77ff0738e3576bef068350458f638baa88f3320bbdcfbd75570610d8",
+        "after": "0c76ab0e77ff0738e3576bef068350458f638baa88f3320bbdcfbd75570610d8"
+      },
+      {
+        "path": "src/i18n/project-copy/de/2.json",
+        "before": "6f12a7717ffc1856c466e479a6b8779fd9371ed2a479d24a1b98bd893c4d9561",
+        "after": "6f12a7717ffc1856c466e479a6b8779fd9371ed2a479d24a1b98bd893c4d9561"
+      },
+      {
+        "path": "src/i18n/project-copy/de/4.json",
+        "before": "d0b62b10f9487de797f7c3eeb7f6ede34ee4afb7b58a6a15f6942acb78905181",
+        "after": "d0b62b10f9487de797f7c3eeb7f6ede34ee4afb7b58a6a15f6942acb78905181"
+      },
+      {
+        "path": "src/i18n/project-copy/de/5.json",
+        "before": "bfd7d986de8f931b799b9977e1bbe857b777396003668ab586f61782b01ca157",
+        "after": "bfd7d986de8f931b799b9977e1bbe857b777396003668ab586f61782b01ca157"
+      },
+      {
+        "path": "src/i18n/project-copy/de/7.json",
+        "before": "ad382edad2580d33ea9ff9782acc1a58cd5d3b63f6758a26f271bbd458cde587",
+        "after": "ad382edad2580d33ea9ff9782acc1a58cd5d3b63f6758a26f271bbd458cde587"
+      },
+      {
+        "path": "src/i18n/project-copy/de/a.json",
+        "before": "97245dc4c6effaed91a65ff3126fde2664bb8ed52a08391dbd9b959ba13cb7c6",
+        "after": "97245dc4c6effaed91a65ff3126fde2664bb8ed52a08391dbd9b959ba13cb7c6"
+      },
+      {
+        "path": "src/i18n/project-copy/de/c.json",
+        "before": "316a77280280dbde1695b17b3a328826796246fb2c6e1cbc5ef687aa42d5cde4",
+        "after": "316a77280280dbde1695b17b3a328826796246fb2c6e1cbc5ef687aa42d5cde4"
+      },
+      {
+        "path": "src/i18n/project-copy/de/d.json",
+        "before": "1288c7f5ba644cda7bb2a0c88ecded54ec9f90dd4c811e98b55f52cba09aa191",
+        "after": "1288c7f5ba644cda7bb2a0c88ecded54ec9f90dd4c811e98b55f52cba09aa191"
+      },
+      {
+        "path": "src/i18n/project-copy/de/e.json",
+        "before": "42b8786f1efa743ccb8f7130016da3398ec9b2298e97b3482f4c0ca94eae7354",
+        "after": "42b8786f1efa743ccb8f7130016da3398ec9b2298e97b3482f4c0ca94eae7354"
+      },
+      {
+        "path": "src/i18n/project-copy/en/2.json",
+        "before": "b7f7328d4a36a1f0d24f9af0afb47e73a139b5374f0ac9569c45b984a9eeba05",
+        "after": "b7f7328d4a36a1f0d24f9af0afb47e73a139b5374f0ac9569c45b984a9eeba05"
+      },
+      {
+        "path": "src/i18n/project-copy/en/4.json",
+        "before": "845fbc346bee27089ce8da62c8c4864260ba1e83a92bf3a21f5ca6fa4dfead22",
+        "after": "845fbc346bee27089ce8da62c8c4864260ba1e83a92bf3a21f5ca6fa4dfead22"
+      },
+      {
+        "path": "src/i18n/project-copy/en/5.json",
+        "before": "11f93a9caf1a31ed8430f9f4f8629f776314158dc8f7e5ef15b1b33bfcef9c1e",
+        "after": "11f93a9caf1a31ed8430f9f4f8629f776314158dc8f7e5ef15b1b33bfcef9c1e"
+      },
+      {
+        "path": "src/i18n/project-copy/en/7.json",
+        "before": "4c66d5f709ee0179aa29ae904f4dbd365a65ad2f2bffcd8c79e0ed5a253a503b",
+        "after": "4c66d5f709ee0179aa29ae904f4dbd365a65ad2f2bffcd8c79e0ed5a253a503b"
+      },
+      {
+        "path": "src/i18n/project-copy/en/a.json",
+        "before": "cd4487118092d9c395f4aa44fa6089c0fad9195b14bdd0b453307f7fb8aa6c37",
+        "after": "cd4487118092d9c395f4aa44fa6089c0fad9195b14bdd0b453307f7fb8aa6c37"
+      },
+      {
+        "path": "src/i18n/project-copy/en/c.json",
+        "before": "c83c8101712afbc7fde098b86b9615107b653e11a47bb8c34a5113da7a63a82c",
+        "after": "c83c8101712afbc7fde098b86b9615107b653e11a47bb8c34a5113da7a63a82c"
+      },
+      {
+        "path": "src/i18n/project-copy/en/d.json",
+        "before": "900258a9bd62b61dc760c203e64013c49923f742f388e99132c1ef8e1a43f1aa",
+        "after": "900258a9bd62b61dc760c203e64013c49923f742f388e99132c1ef8e1a43f1aa"
+      },
+      {
+        "path": "src/i18n/project-copy/en/e.json",
+        "before": "f7094ff899d7841ab5fde8c5cd6ff95282258bcbaa569ead7cc59862c40e3f6b",
+        "after": "f7094ff899d7841ab5fde8c5cd6ff95282258bcbaa569ead7cc59862c40e3f6b"
+      },
+      {
+        "path": "src/i18n/project-copy/es/2.json",
+        "before": "4c326087bc08244051895a0c9ab3c0a5b8eda429ff72c1c2e24f93d236679afc",
+        "after": "4c326087bc08244051895a0c9ab3c0a5b8eda429ff72c1c2e24f93d236679afc"
+      },
+      {
+        "path": "src/i18n/project-copy/es/4.json",
+        "before": "4313e80917d7a319868c463a22efcfbb2b9e0c94b08005b1aaf98f621c9e460c",
+        "after": "4313e80917d7a319868c463a22efcfbb2b9e0c94b08005b1aaf98f621c9e460c"
+      },
+      {
+        "path": "src/i18n/project-copy/es/5.json",
+        "before": "44802cc6877c8d6e4356232eb61f39d6a89df2402cd927e5d5ca1fb8966f1d9b",
+        "after": "44802cc6877c8d6e4356232eb61f39d6a89df2402cd927e5d5ca1fb8966f1d9b"
+      },
+      {
+        "path": "src/i18n/project-copy/es/7.json",
+        "before": "d46e61195ee0affee23a1c819e9cba883678d8471eacaf3a2c652e259990cdf6",
+        "after": "d46e61195ee0affee23a1c819e9cba883678d8471eacaf3a2c652e259990cdf6"
+      },
+      {
+        "path": "src/i18n/project-copy/es/a.json",
+        "before": "448777d2733e0d4e06525817289dbee9b37b1ef70ba885137e3b2b80c818e0f2",
+        "after": "448777d2733e0d4e06525817289dbee9b37b1ef70ba885137e3b2b80c818e0f2"
+      },
+      {
+        "path": "src/i18n/project-copy/es/c.json",
+        "before": "6e0a8e50d409ccd5d2f425f14f6674de4be969df44514c7027c7b23674ff68ca",
+        "after": "6e0a8e50d409ccd5d2f425f14f6674de4be969df44514c7027c7b23674ff68ca"
+      },
+      {
+        "path": "src/i18n/project-copy/es/d.json",
+        "before": "ca91d0708ce51902e985291eb9534c35edbe7e61bd6744f67aaf5b014aca0061",
+        "after": "ca91d0708ce51902e985291eb9534c35edbe7e61bd6744f67aaf5b014aca0061"
+      },
+      {
+        "path": "src/i18n/project-copy/es/e.json",
+        "before": "5bcfa0bd21b4784c3bcb6eeb2b4710bb94e6b63a66e47279865df629e7b6a9ed",
+        "after": "5bcfa0bd21b4784c3bcb6eeb2b4710bb94e6b63a66e47279865df629e7b6a9ed"
+      },
+      {
+        "path": "src/i18n/project-copy/fr/2.json",
+        "before": "a2a9059a7fb1f4fef7596f9f702097fb9a41d9aac55b7950019e1ba1e1ca8bff",
+        "after": "a2a9059a7fb1f4fef7596f9f702097fb9a41d9aac55b7950019e1ba1e1ca8bff"
+      },
+      {
+        "path": "src/i18n/project-copy/fr/4.json",
+        "before": "befa8b14a3eaa986a2ce9e1d7de589073ae85e2d68a1f4bf98c2b1e7fb415ad6",
+        "after": "befa8b14a3eaa986a2ce9e1d7de589073ae85e2d68a1f4bf98c2b1e7fb415ad6"
+      },
+      {
+        "path": "src/i18n/project-copy/fr/5.json",
+        "before": "c6ce733e91851759a3911b63f29ea5f14f68f0c78ad7129ac30ee840dc7c739e",
+        "after": "c6ce733e91851759a3911b63f29ea5f14f68f0c78ad7129ac30ee840dc7c739e"
+      },
+      {
+        "path": "src/i18n/project-copy/fr/7.json",
+        "before": "1309483764b3f1f5247d567738d9be761f170148693e7d8a5500a61a9cde1ba1",
+        "after": "1309483764b3f1f5247d567738d9be761f170148693e7d8a5500a61a9cde1ba1"
+      },
+      {
+        "path": "src/i18n/project-copy/fr/a.json",
+        "before": "0792b6c9baae7edc8927d44f26949831edc4214878d8ad161ff91c49fba3a127",
+        "after": "0792b6c9baae7edc8927d44f26949831edc4214878d8ad161ff91c49fba3a127"
+      },
+      {
+        "path": "src/i18n/project-copy/fr/c.json",
+        "before": "4c992c138071c1b99e7bfb9b8500a5998e8e55384147b06d6f4efb03451bfd57",
+        "after": "4c992c138071c1b99e7bfb9b8500a5998e8e55384147b06d6f4efb03451bfd57"
+      },
+      {
+        "path": "src/i18n/project-copy/fr/d.json",
+        "before": "a4d449d9c3db3d4c7a37ca14bd085050e2c23737256c2b04d289ba56c09714b4",
+        "after": "a4d449d9c3db3d4c7a37ca14bd085050e2c23737256c2b04d289ba56c09714b4"
+      },
+      {
+        "path": "src/i18n/project-copy/fr/e.json",
+        "before": "481bf2c99c0333782546ac993b10529a4a5d444b1098d401fadea589953042bc",
+        "after": "481bf2c99c0333782546ac993b10529a4a5d444b1098d401fadea589953042bc"
+      },
+      {
+        "path": "src/i18n/project-copy/it/2.json",
+        "before": "e633139383744cb45daa5c8bf9be7074fbbe848ca92e12cff846c3c861b06be9",
+        "after": "e633139383744cb45daa5c8bf9be7074fbbe848ca92e12cff846c3c861b06be9"
+      },
+      {
+        "path": "src/i18n/project-copy/it/4.json",
+        "before": "0022f12ebeffce58b235c37e5b2429add5a5f25bd99e74eaabe174f5157e6c95",
+        "after": "0022f12ebeffce58b235c37e5b2429add5a5f25bd99e74eaabe174f5157e6c95"
+      },
+      {
+        "path": "src/i18n/project-copy/it/5.json",
+        "before": "f705b4fa19e47e6dcbbbb7f655ae72ee0f2adba07fa047872b5c7c40be3c5849",
+        "after": "f705b4fa19e47e6dcbbbb7f655ae72ee0f2adba07fa047872b5c7c40be3c5849"
+      },
+      {
+        "path": "src/i18n/project-copy/it/7.json",
+        "before": "e6d3126a994368c86df09fa8cb1bd9a85b051ab26c7384b791b2e89dbc14a41f",
+        "after": "e6d3126a994368c86df09fa8cb1bd9a85b051ab26c7384b791b2e89dbc14a41f"
+      },
+      {
+        "path": "src/i18n/project-copy/it/a.json",
+        "before": "a1f35748d1e34c332ca1c7eae57eb30a73c74d12a4895294b9fb8f8bc7a157f0",
+        "after": "a1f35748d1e34c332ca1c7eae57eb30a73c74d12a4895294b9fb8f8bc7a157f0"
+      },
+      {
+        "path": "src/i18n/project-copy/it/c.json",
+        "before": "3383ab1113f7ddda9cf3f9bead8406e26141c662af4877361ce970a9561f0694",
+        "after": "3383ab1113f7ddda9cf3f9bead8406e26141c662af4877361ce970a9561f0694"
+      },
+      {
+        "path": "src/i18n/project-copy/it/d.json",
+        "before": "6d0b197ed529780393b3d0fee9ec2c2e5ebdc427175bd2a7ce5c6cd3116272a9",
+        "after": "6d0b197ed529780393b3d0fee9ec2c2e5ebdc427175bd2a7ce5c6cd3116272a9"
+      },
+      {
+        "path": "src/i18n/project-copy/it/e.json",
+        "before": "ff65d11671cab65b077a906041494569d450668357b46b33eee1b594d36e696d",
+        "after": "ff65d11671cab65b077a906041494569d450668357b46b33eee1b594d36e696d"
+      },
+      {
+        "path": "src/i18n/project-copy/zh-CN/2.json",
+        "before": "373c802e0cde135fb4c2442a1dcd341444720a6e7ced774bd456103bb902222d",
+        "after": "373c802e0cde135fb4c2442a1dcd341444720a6e7ced774bd456103bb902222d"
+      },
+      {
+        "path": "src/i18n/project-copy/zh-CN/c.json",
+        "before": "80f7991028764b98769ff530833c062e7ba7c5f0e4e559219f9ff7e5d7385c1b",
+        "after": "80f7991028764b98769ff530833c062e7ba7c5f0e4e559219f9ff7e5d7385c1b"
+      },
+      {
+        "path": "src/i18n/project-copy/zh-CN/d.json",
+        "before": "67d1e22786050620ca8fe0ada03431d75b6af50a5d16be59482b4da93e3ff2a9",
+        "after": "67d1e22786050620ca8fe0ada03431d75b6af50a5d16be59482b4da93e3ff2a9"
+      },
+      {
+        "path": "src/i18n/project-copy/zh-CN/e.json",
+        "before": "f44615f27484b58abb05146e0bce909b13b8dd97b2a4b36562641a48ae391465",
+        "after": "f44615f27484b58abb05146e0bce909b13b8dd97b2a4b36562641a48ae391465"
+      },
+      {
+        "path": "src/lib/ttrpg/authoring-contract-v2.ts",
+        "before": "0fde17de31eff41bdeb6bc80a6a18d21f91f705046f0506b3ed1397c098bbc1c",
+        "after": "0fde17de31eff41bdeb6bc80a6a18d21f91f705046f0506b3ed1397c098bbc1c"
+      },
+      {
+        "path": "src/lib/ttrpg/authoring-contract.ts",
+        "before": "da8b5704d80f8697f9e29078dc78f96bd20ec1f6372093438fbbd39f6e879cd3",
+        "after": "da8b5704d80f8697f9e29078dc78f96bd20ec1f6372093438fbbd39f6e879cd3"
+      },
+      {
+        "path": "src/lib/ttrpg/authoring-service.ts",
+        "before": "55ad511a7eb795865abda5a30d5bfa67c306aca31d48aff31a3b0736c861a5bd",
+        "after": "55ad511a7eb795865abda5a30d5bfa67c306aca31d48aff31a3b0736c861a5bd"
+      },
+      {
+        "path": "src/lib/ttrpg/authoring-settings.ts",
+        "before": "2daca6df2c59dbfb1f48762beebe7131576e586237719d6c206b052eedfc04ae",
+        "after": "2daca6df2c59dbfb1f48762beebe7131576e586237719d6c206b052eedfc04ae"
+      },
+      {
+        "path": "src/pages/TtrpgPage.tsx",
+        "before": "b49fecdb070e111d812a92a00ddb02d072cb4ba4d655ba100fafaa01cf02dd53",
+        "after": "b49fecdb070e111d812a92a00ddb02d072cb4ba4d655ba100fafaa01cf02dd53"
+      },
+      {
+        "path": "tests/regression/R-TTRPG5-authoring.test.ts",
+        "before": "d58e6d9c2349d92cdef006544b32cac64d645d54e598d5c862ab246bfef54d77",
+        "after": "adde6b334eb72ae324c65355dab61a4abd6970c14ea9ee5850727958ae1c2df3"
+      },
+      {
+        "path": "website-docs/.vitepress/i18n-source-manifest.json",
+        "before": "cf275240180de4bc7fa998d019c745c2f45dcd72c5604ef0eb7e92d857a4eb15",
+        "after": "cf275240180de4bc7fa998d019c745c2f45dcd72c5604ef0eb7e92d857a4eb15"
+      },
+      {
+        "path": "website-docs/de/guides/open-world-first-game.md",
+        "before": "da697f5923fffbc3dc97e0cfdf93d33df0ac2ea6a813b3d7c621abaeba846803",
+        "after": "da697f5923fffbc3dc97e0cfdf93d33df0ac2ea6a813b3d7c621abaeba846803"
+      },
+      {
+        "path": "website-docs/de/guides/text-adventure-first-game.md",
+        "before": "2b9c1d435b3d326c28f2b0e266ef6d496514d0fd7eacf97fd3c14241d1032807",
+        "after": "2b9c1d435b3d326c28f2b0e266ef6d496514d0fd7eacf97fd3c14241d1032807"
+      },
+      {
+        "path": "website-docs/de/guides/ttrpg-first-campaign.md",
+        "before": "3aef427b35df15af8289e0c5c727828906b54a656b27bd5b1239b6112874576d",
+        "after": "3aef427b35df15af8289e0c5c727828906b54a656b27bd5b1239b6112874576d"
+      },
+      {
+        "path": "website-docs/en/guides/open-world-first-game.md",
+        "before": "87608924ecb0236422c82599a5e2f199ff4450b9aca401aad7352948a3c752e2",
+        "after": "87608924ecb0236422c82599a5e2f199ff4450b9aca401aad7352948a3c752e2"
+      },
+      {
+        "path": "website-docs/en/guides/text-adventure-first-game.md",
+        "before": "14c9f0b4e987805f1471d8c3b4672388634d6ad9f07cfc7015ed63d22dcede01",
+        "after": "14c9f0b4e987805f1471d8c3b4672388634d6ad9f07cfc7015ed63d22dcede01"
+      },
+      {
+        "path": "website-docs/en/guides/ttrpg-first-campaign.md",
+        "before": "c064b09555e19f15f29d578401a29c932bb99a540ac161c75a1f1b9ed1808fa2",
+        "after": "c064b09555e19f15f29d578401a29c932bb99a540ac161c75a1f1b9ed1808fa2"
+      },
+      {
+        "path": "website-docs/es/guides/open-world-first-game.md",
+        "before": "a8fc2c4eec584a79dec0d1ee492f68e5716605bec19a22af89fa9a127d8bdc6e",
+        "after": "a8fc2c4eec584a79dec0d1ee492f68e5716605bec19a22af89fa9a127d8bdc6e"
+      },
+      {
+        "path": "website-docs/es/guides/text-adventure-first-game.md",
+        "before": "f0474bdf882abf3c7518acebc5127fa7cf69a77b5322aa86d215824823afa228",
+        "after": "f0474bdf882abf3c7518acebc5127fa7cf69a77b5322aa86d215824823afa228"
+      },
+      {
+        "path": "website-docs/es/guides/ttrpg-first-campaign.md",
+        "before": "f21aa794bf73e2bdd499b829464a2e2c42dc2802c540819e7cefb201b11d0309",
+        "after": "f21aa794bf73e2bdd499b829464a2e2c42dc2802c540819e7cefb201b11d0309"
+      },
+      {
+        "path": "website-docs/fr/guides/open-world-first-game.md",
+        "before": "69cd2fd7629d8efdaf7dfa78205608aa259981eb9d0594bf489ef8aad6e7ba5d",
+        "after": "69cd2fd7629d8efdaf7dfa78205608aa259981eb9d0594bf489ef8aad6e7ba5d"
+      },
+      {
+        "path": "website-docs/fr/guides/text-adventure-first-game.md",
+        "before": "747db55cf8fe9200f68d426ee5a012f69ffa5382959ca36a7c651192d7475870",
+        "after": "747db55cf8fe9200f68d426ee5a012f69ffa5382959ca36a7c651192d7475870"
+      },
+      {
+        "path": "website-docs/fr/guides/ttrpg-first-campaign.md",
+        "before": "faca81968dfc922a50fdb24078d022d6363036bcfa06a533bd6249ff1126101c",
+        "after": "faca81968dfc922a50fdb24078d022d6363036bcfa06a533bd6249ff1126101c"
+      },
+      {
+        "path": "website-docs/it/guides/open-world-first-game.md",
+        "before": "43189b0198962067aed18944cc1b2dbfb89d5760ab82d0ddb60f8a2cf45609eb",
+        "after": "43189b0198962067aed18944cc1b2dbfb89d5760ab82d0ddb60f8a2cf45609eb"
+      },
+      {
+        "path": "website-docs/it/guides/text-adventure-first-game.md",
+        "before": "bc38d2af920cfed4ac3e4a7b13c526d7e3dad88fb9a33e3251e4bc7ee336b565",
+        "after": "bc38d2af920cfed4ac3e4a7b13c526d7e3dad88fb9a33e3251e4bc7ee336b565"
+      },
+      {
+        "path": "website-docs/it/guides/ttrpg-first-campaign.md",
+        "before": "cf2a2d6172c6cfecce359329c7d7c38dcc025520d4ede25ade73ace665da4e11",
+        "after": "cf2a2d6172c6cfecce359329c7d7c38dcc025520d4ede25ade73ace665da4e11"
+      },
+      {
+        "path": "tests/fixtures/i18n/ttrpg-default-copy-20261212.json",
+        "before": null,
+        "after": "bfee0690512395d1f117467727758df6ab081377933cf704114411c211b04550"
+      },
+      {
+        "path": "tests/fixtures/i18n/ttrpg-default-machine-review-20261212.json",
+        "before": "8bf676d9b780e315f398dffa1d4e7bbd82d8e57eef31a1a92e3e335578f73449",
+        "after": "8bf676d9b780e315f398dffa1d4e7bbd82d8e57eef31a1a92e3e335578f73449"
+      },
+      {
+        "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+        "before": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb",
+        "after": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+      },
+      {
+        "path": "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+        "before": "affff69f89697cac9e9dfd9c200c5acb284437ffd536d5c9050a7d88ac865546",
+        "after": "affff69f89697cac9e9dfd9c200c5acb284437ffd536d5c9050a7d88ac865546"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/de/interactive/shared-world-release.png",
+        "before": "5c276ad9ec00466b58cb1b48d7f1558d0ae2b9f6d6fd3e85c2ce85ed7d16de49",
+        "after": "5c276ad9ec00466b58cb1b48d7f1558d0ae2b9f6d6fd3e85c2ce85ed7d16de49"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/de/interactive/ttrpg-library.png",
+        "before": "bc30a7f52209b5918a70e355f01dfb40eaf28f09c6e215aef240a73ee9986dc6",
+        "after": "bc30a7f52209b5918a70e355f01dfb40eaf28f09c6e215aef240a73ee9986dc6"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/de/interactive/ttrpg-plan-confirmation.png",
+        "before": "e98a56a137ba39cf519e8fa4d2be69b5360c61590bc2a262af80e514a74ef463",
+        "after": "e98a56a137ba39cf519e8fa4d2be69b5360c61590bc2a262af80e514a74ef463"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/de/interactive/ttrpg-rules.png",
+        "before": "c17b7281ff5ab6f8237f9f52ebc1c47f68b7baa03b1a186bd3d1fcb6aa9bfeb4",
+        "after": "c17b7281ff5ab6f8237f9f52ebc1c47f68b7baa03b1a186bd3d1fcb6aa9bfeb4"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/de/interactive/ttrpg-seats.png",
+        "before": "71d550585e59272546d3f2e8a996a7de1a6f1d2b4e91ca77efd3873c4fcc7ca6",
+        "after": "71d550585e59272546d3f2e8a996a7de1a6f1d2b4e91ca77efd3873c4fcc7ca6"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/de/interactive/ttrpg-vision.png",
+        "before": "2a320ce63ae7f8608acdc7ac2671176b62f409a52fab27ba39ee5b509b85537f",
+        "after": "2a320ce63ae7f8608acdc7ac2671176b62f409a52fab27ba39ee5b509b85537f"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/de/interactive/ttrpg-world-selection.png",
+        "before": "03c6d78baa95154d11cec149235c6e8898358b8cbfa76a9ba9567ae6a857d937",
+        "after": "03c6d78baa95154d11cec149235c6e8898358b8cbfa76a9ba9567ae6a857d937"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/en/interactive/shared-world-release.png",
+        "before": "f994836bbaa3f2626a2f2a5d8627e6b941cd5d0010a6170863ce533177f62e07",
+        "after": "f994836bbaa3f2626a2f2a5d8627e6b941cd5d0010a6170863ce533177f62e07"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/en/interactive/ttrpg-library.png",
+        "before": "d8f2bd40f2f36f4b76336c708852181d14d8147b18ec4484366ad7bd51fe7dd9",
+        "after": "d8f2bd40f2f36f4b76336c708852181d14d8147b18ec4484366ad7bd51fe7dd9"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/en/interactive/ttrpg-plan-confirmation.png",
+        "before": "65e596af143c2efe98d0cfd5f4e00c0cce81ea633d19f63f70b31c28d75fa87a",
+        "after": "65e596af143c2efe98d0cfd5f4e00c0cce81ea633d19f63f70b31c28d75fa87a"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/en/interactive/ttrpg-rules.png",
+        "before": "397061eb4082567f5606a5b83f7058303ebdb97a37c64c0cde4ed73951f3e525",
+        "after": "397061eb4082567f5606a5b83f7058303ebdb97a37c64c0cde4ed73951f3e525"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/en/interactive/ttrpg-seats.png",
+        "before": "bcdaca4cc6078da474819ba3ce6b05db019ffb444cce0c3c363b02111710e578",
+        "after": "bcdaca4cc6078da474819ba3ce6b05db019ffb444cce0c3c363b02111710e578"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/en/interactive/ttrpg-vision.png",
+        "before": "4efe448f5b3c0b6d5db592c7b2f402043fdcb1b57065b60aa108430a91f4337a",
+        "after": "4efe448f5b3c0b6d5db592c7b2f402043fdcb1b57065b60aa108430a91f4337a"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/en/interactive/ttrpg-world-selection.png",
+        "before": "bff3179393c610f426ba21e3fbe6d2e48e7241b4ea916a13aa2357fb8e1d563a",
+        "after": "bff3179393c610f426ba21e3fbe6d2e48e7241b4ea916a13aa2357fb8e1d563a"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/es/interactive/shared-world-release.png",
+        "before": "940ae5a6b229f8b12607c7575199912bf97621babdefc14abdccf7bf1045241b",
+        "after": "940ae5a6b229f8b12607c7575199912bf97621babdefc14abdccf7bf1045241b"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/es/interactive/ttrpg-library.png",
+        "before": "2e81712016b179f050c368f0f1db42727af0a8558aa09d2fdf6b6f2d148a292d",
+        "after": "2e81712016b179f050c368f0f1db42727af0a8558aa09d2fdf6b6f2d148a292d"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/es/interactive/ttrpg-plan-confirmation.png",
+        "before": "d450ed9300f885960fe72ae05a34f5bc9fd183c6b920b8c0316925be22e51c08",
+        "after": "d450ed9300f885960fe72ae05a34f5bc9fd183c6b920b8c0316925be22e51c08"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/es/interactive/ttrpg-rules.png",
+        "before": "0c680e7a6eec4e4313d70eaa532ecfe5dd8f88b71d87b7d68aa3f1a841516db9",
+        "after": "0c680e7a6eec4e4313d70eaa532ecfe5dd8f88b71d87b7d68aa3f1a841516db9"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/es/interactive/ttrpg-seats.png",
+        "before": "c5fa612e637123ebd4c32b414cfd1e385f2e75aac08410f251759c0907fc0514",
+        "after": "c5fa612e637123ebd4c32b414cfd1e385f2e75aac08410f251759c0907fc0514"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/es/interactive/ttrpg-vision.png",
+        "before": "1e02098c956e29bc15cd22ee64a00233ee2d98d486ab014a5f44df5fc58f168d",
+        "after": "1e02098c956e29bc15cd22ee64a00233ee2d98d486ab014a5f44df5fc58f168d"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/es/interactive/ttrpg-world-selection.png",
+        "before": "66b61c812a2e63e61c5862c10fca05484405b484a6c09e88a7c0ea898743bd06",
+        "after": "66b61c812a2e63e61c5862c10fca05484405b484a6c09e88a7c0ea898743bd06"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/fr/interactive/shared-world-release.png",
+        "before": "518f9ed7b5ba6757613df62ae7b162dcca8247f9834bfd93a0506cabc0433677",
+        "after": "518f9ed7b5ba6757613df62ae7b162dcca8247f9834bfd93a0506cabc0433677"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/fr/interactive/ttrpg-library.png",
+        "before": "139993ea9486ba003d554f160a7b368b2e061181c89d7cf38e363ecc7e1919a6",
+        "after": "139993ea9486ba003d554f160a7b368b2e061181c89d7cf38e363ecc7e1919a6"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/fr/interactive/ttrpg-plan-confirmation.png",
+        "before": "404400726f7b4b60fae20f448dfbb8770fe0e34ad01a5fd70084d1a164ec8eb6",
+        "after": "404400726f7b4b60fae20f448dfbb8770fe0e34ad01a5fd70084d1a164ec8eb6"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/fr/interactive/ttrpg-rules.png",
+        "before": "7ae65998b9fa6044ed25964d5253c706b61a0d7c8f3bae40e5a4c12998e83bc4",
+        "after": "7ae65998b9fa6044ed25964d5253c706b61a0d7c8f3bae40e5a4c12998e83bc4"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/fr/interactive/ttrpg-seats.png",
+        "before": "580083824b43c0712ab657285e1ba6ead2f6f81f2a48f3bf38c932ad8d043337",
+        "after": "580083824b43c0712ab657285e1ba6ead2f6f81f2a48f3bf38c932ad8d043337"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/fr/interactive/ttrpg-vision.png",
+        "before": "7af13543f308c0a154779d81fead02c03a737713cfdf6365e5a32ce4524db18f",
+        "after": "7af13543f308c0a154779d81fead02c03a737713cfdf6365e5a32ce4524db18f"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/fr/interactive/ttrpg-world-selection.png",
+        "before": "8657dfa51f9dc5e459dc5e476d20707de839f02285bcecd011fe898fe696c50d",
+        "after": "8657dfa51f9dc5e459dc5e476d20707de839f02285bcecd011fe898fe696c50d"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/it/interactive/shared-world-release.png",
+        "before": "87127bf9d1ebcfa7fd4be16cef2f24e39d2364f1783c7d9c435b7a65010328c4",
+        "after": "87127bf9d1ebcfa7fd4be16cef2f24e39d2364f1783c7d9c435b7a65010328c4"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/it/interactive/ttrpg-library.png",
+        "before": "bae10ae1089431803228d53b9af6179a6671abfc69f80b167c92592a3330e54c",
+        "after": "bae10ae1089431803228d53b9af6179a6671abfc69f80b167c92592a3330e54c"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/it/interactive/ttrpg-plan-confirmation.png",
+        "before": "4c22ed329c9166d57b26a1fd72aee01b8eef43687dc84f896da9055a30102502",
+        "after": "4c22ed329c9166d57b26a1fd72aee01b8eef43687dc84f896da9055a30102502"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/it/interactive/ttrpg-rules.png",
+        "before": "ab20324ea740de80e59216e6f160fb5a28cf9c1517fdfdec58edc4a94911605c",
+        "after": "ab20324ea740de80e59216e6f160fb5a28cf9c1517fdfdec58edc4a94911605c"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/it/interactive/ttrpg-seats.png",
+        "before": "5aeff30f550f9caa124192b2d92efde26959821aaacfe322fb7e81fcb382a023",
+        "after": "5aeff30f550f9caa124192b2d92efde26959821aaacfe322fb7e81fcb382a023"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/it/interactive/ttrpg-vision.png",
+        "before": "cca56026cc13ecc0855706d5e24d101de3081f9d3839ceba3b83cb9d7e203f42",
+        "after": "cca56026cc13ecc0855706d5e24d101de3081f9d3839ceba3b83cb9d7e203f42"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/it/interactive/ttrpg-world-selection.png",
+        "before": "8b695a4495df636de7b8a73c35769dc30f4de7548172fa705827958d13017fc9",
+        "after": "8b695a4495df636de7b8a73c35769dc30f4de7548172fa705827958d13017fc9"
+      },
+      {
+        "path": "docs/assets/readme/home-current.png",
+        "before": "a70ca4b7386f8eeb6fc51d79a5979165aa1d7440b57d9a232f068df83af8c4b3",
+        "after": "a70ca4b7386f8eeb6fc51d79a5979165aa1d7440b57d9a232f068df83af8c4b3"
+      },
+      {
+        "path": "website-docs/public/assets/current/home-current.png",
+        "before": "a70ca4b7386f8eeb6fc51d79a5979165aa1d7440b57d9a232f068df83af8c4b3",
+        "after": "a70ca4b7386f8eeb6fc51d79a5979165aa1d7440b57d9a232f068df83af8c4b3"
+      },
+      {
+        "path": "website-docs/public/assets/current/en/home-current.png",
+        "before": "ef003c936c5f291d50b7808958b5174b41f0de688a3e760bed1b22592063768c",
+        "after": "ef003c936c5f291d50b7808958b5174b41f0de688a3e760bed1b22592063768c"
+      },
+      {
+        "path": "website-docs/public/assets/current/fr/home-current.png",
+        "before": "c3a6220cd6d8663241ba383cf0f4515cc23e1b5a3987aa5ec7fa4b19b593a218",
+        "after": "c3a6220cd6d8663241ba383cf0f4515cc23e1b5a3987aa5ec7fa4b19b593a218"
+      },
+      {
+        "path": "website-docs/public/assets/current/de/home-current.png",
+        "before": "992b784a668d7986c1e8c293456f427df543fb2cdaaa811d8849aed1e41209d0",
+        "after": "992b784a668d7986c1e8c293456f427df543fb2cdaaa811d8849aed1e41209d0"
+      },
+      {
+        "path": "website-docs/public/assets/current/it/home-current.png",
+        "before": "40eb6f0644ba5d3d14fb40e7cf774597171c1854736d4b36848a83d37cb42185",
+        "after": "40eb6f0644ba5d3d14fb40e7cf774597171c1854736d4b36848a83d37cb42185"
+      },
+      {
+        "path": "website-docs/public/assets/current/es/home-current.png",
+        "before": "b539829faf6904e0721c52c871a0162ddf895e7d5be5fa62d3c5e98df7eccc40",
+        "after": "b539829faf6904e0721c52c871a0162ddf895e7d5be5fa62d3c5e98df7eccc40"
+      },
+      {
+        "path": "docs/assets/readme/longform-create-current.png",
+        "before": "989519394b5b0f966bc08a2c21591206eb2317d8ad5ab50d398590c44dc011b1",
+        "after": "989519394b5b0f966bc08a2c21591206eb2317d8ad5ab50d398590c44dc011b1"
+      },
+      {
+        "path": "website-docs/public/assets/current/longform-create-current.png",
+        "before": "989519394b5b0f966bc08a2c21591206eb2317d8ad5ab50d398590c44dc011b1",
+        "after": "989519394b5b0f966bc08a2c21591206eb2317d8ad5ab50d398590c44dc011b1"
+      },
+      {
+        "path": "website-docs/public/assets/current/en/longform-create-current.png",
+        "before": "0eaec551f62ffc294f9c1cb9e432b80130050954302534598ccaeac596578302",
+        "after": "0eaec551f62ffc294f9c1cb9e432b80130050954302534598ccaeac596578302"
+      },
+      {
+        "path": "website-docs/public/assets/current/fr/longform-create-current.png",
+        "before": "a78257797552ea60eeb79e6811df86ae73f3cb21ea14d62fea74f0ca5d7e258c",
+        "after": "a78257797552ea60eeb79e6811df86ae73f3cb21ea14d62fea74f0ca5d7e258c"
+      },
+      {
+        "path": "website-docs/public/assets/current/de/longform-create-current.png",
+        "before": "100f5cb3a838af236de3327345bca0984951c15a6b01bcf868c4eaf89e040ffe",
+        "after": "100f5cb3a838af236de3327345bca0984951c15a6b01bcf868c4eaf89e040ffe"
+      },
+      {
+        "path": "website-docs/public/assets/current/it/longform-create-current.png",
+        "before": "33ea6e86a8281d1edbb9e2b4c7fc3fbcee0ddd194f0f111c40830e5f2b61fad5",
+        "after": "33ea6e86a8281d1edbb9e2b4c7fc3fbcee0ddd194f0f111c40830e5f2b61fad5"
+      },
+      {
+        "path": "website-docs/public/assets/current/es/longform-create-current.png",
+        "before": "7105bd53c5fdfa0142911c5008c54b75c1a28aa96922bbb3dde43648e6711ae3",
+        "after": "7105bd53c5fdfa0142911c5008c54b75c1a28aa96922bbb3dde43648e6711ae3"
+      },
+      {
+        "path": "docs/assets/readme/longform-outline-current.png",
+        "before": "ed3813690b9471443a6687078d13485f7cce9ef642b9ae1c0cb057ced38872f2",
+        "after": "ed3813690b9471443a6687078d13485f7cce9ef642b9ae1c0cb057ced38872f2"
+      },
+      {
+        "path": "website-docs/public/assets/current/longform-outline-current.png",
+        "before": "ed3813690b9471443a6687078d13485f7cce9ef642b9ae1c0cb057ced38872f2",
+        "after": "ed3813690b9471443a6687078d13485f7cce9ef642b9ae1c0cb057ced38872f2"
+      },
+      {
+        "path": "website-docs/public/assets/current/en/longform-outline-current.png",
+        "before": "9df394b1c66ab7c95d8db0cabd323929838a1bbc4fa6f4df1624d642f5665fa3",
+        "after": "9df394b1c66ab7c95d8db0cabd323929838a1bbc4fa6f4df1624d642f5665fa3"
+      },
+      {
+        "path": "website-docs/public/assets/current/fr/longform-outline-current.png",
+        "before": "2e163a42d972959df397b24b6ca98ab2345aac15926626bd59ef2082ad6053ca",
+        "after": "2e163a42d972959df397b24b6ca98ab2345aac15926626bd59ef2082ad6053ca"
+      },
+      {
+        "path": "website-docs/public/assets/current/de/longform-outline-current.png",
+        "before": "2d837cc248829f768cf1f9a9c6f4d87a4e62ac7c3e57f1802b8acc37bb7cf427",
+        "after": "2d837cc248829f768cf1f9a9c6f4d87a4e62ac7c3e57f1802b8acc37bb7cf427"
+      },
+      {
+        "path": "website-docs/public/assets/current/it/longform-outline-current.png",
+        "before": "ee64c023fcad9d2dcc0c0a78ee441235b705a1241bbf237ced9d24f5ed326ecb",
+        "after": "ee64c023fcad9d2dcc0c0a78ee441235b705a1241bbf237ced9d24f5ed326ecb"
+      },
+      {
+        "path": "website-docs/public/assets/current/es/longform-outline-current.png",
+        "before": "a73a3ff5a42306bc78b4f0aaecf79aae6bc46462e3b2cf5187e51e28d0176e9a",
+        "after": "a73a3ff5a42306bc78b4f0aaecf79aae6bc46462e3b2cf5187e51e28d0176e9a"
+      },
+      {
+        "path": "docs/assets/readme/data-current.png",
+        "before": "5af94676014a342fabfdbf5067dd32ecc6de417949e2c3cbd2e45e515efdf6cc",
+        "after": "5af94676014a342fabfdbf5067dd32ecc6de417949e2c3cbd2e45e515efdf6cc"
+      },
+      {
+        "path": "website-docs/public/assets/current/data-current.png",
+        "before": "5af94676014a342fabfdbf5067dd32ecc6de417949e2c3cbd2e45e515efdf6cc",
+        "after": "5af94676014a342fabfdbf5067dd32ecc6de417949e2c3cbd2e45e515efdf6cc"
+      },
+      {
+        "path": "website-docs/public/assets/current/en/data-current.png",
+        "before": "45b0b50b8bf05703494c55c44b23dfc762df3273322d595106262b13c3dd0a9b",
+        "after": "45b0b50b8bf05703494c55c44b23dfc762df3273322d595106262b13c3dd0a9b"
+      },
+      {
+        "path": "website-docs/public/assets/current/fr/data-current.png",
+        "before": "42475dc9704b3587efc3104acbf27054a1d52eec34a8f66b237473c727072aef",
+        "after": "42475dc9704b3587efc3104acbf27054a1d52eec34a8f66b237473c727072aef"
+      },
+      {
+        "path": "website-docs/public/assets/current/de/data-current.png",
+        "before": "7aadc1ef85b6d97d745ada3cb34e85038cba21d82190e473800d207077c008cc",
+        "after": "7aadc1ef85b6d97d745ada3cb34e85038cba21d82190e473800d207077c008cc"
+      },
+      {
+        "path": "website-docs/public/assets/current/it/data-current.png",
+        "before": "2b5dce2c7700f3f48ce0d5747c6ca234bb80f63d281fd2e284449695ccc52f6f",
+        "after": "2b5dce2c7700f3f48ce0d5747c6ca234bb80f63d281fd2e284449695ccc52f6f"
+      },
+      {
+        "path": "website-docs/public/assets/current/es/data-current.png",
+        "before": "fb09f5eaddbd3ac94404e147321479149405d187f0268dca39aefcb0d66c00a0",
+        "after": "fb09f5eaddbd3ac94404e147321479149405d187f0268dca39aefcb0d66c00a0"
+      },
+      {
+        "path": "docs/assets/readme/ttrpg-current.png",
+        "before": "6a19b17d88704f5cd869614b291a20d62006e65208606289a80445f5736e7b8e",
+        "after": "6a19b17d88704f5cd869614b291a20d62006e65208606289a80445f5736e7b8e"
+      },
+      {
+        "path": "website-docs/public/assets/current/en/ttrpg-current.png",
+        "before": "6807ad6fb7f84085c192f14425d5122f6047dbc57958a381c7d93ff84088d3cb",
+        "after": "6807ad6fb7f84085c192f14425d5122f6047dbc57958a381c7d93ff84088d3cb"
+      },
+      {
+        "path": "website-docs/public/assets/current/fr/ttrpg-current.png",
+        "before": "9c15d95bfa2534e2b51af15899d4b145aa5ed4cff47e29076bb97acb051dc955",
+        "after": "9c15d95bfa2534e2b51af15899d4b145aa5ed4cff47e29076bb97acb051dc955"
+      },
+      {
+        "path": "website-docs/public/assets/current/de/ttrpg-current.png",
+        "before": "790788af0424cea109515ca3ef1e74c4ee41d7abead6b94f128c001c0fa756f5",
+        "after": "790788af0424cea109515ca3ef1e74c4ee41d7abead6b94f128c001c0fa756f5"
+      },
+      {
+        "path": "website-docs/public/assets/current/it/ttrpg-current.png",
+        "before": "06fc8cfc18d8c17ac03f888209f75658ab6c9fb885a8b85c440726245da8b850",
+        "after": "06fc8cfc18d8c17ac03f888209f75658ab6c9fb885a8b85c440726245da8b850"
+      },
+      {
+        "path": "website-docs/public/assets/current/es/ttrpg-current.png",
+        "before": "e99e524d75aa49affb235fcbfb127b3b1fdf452b25fab17e434a6de4df69228f",
+        "after": "e99e524d75aa49affb235fcbfb127b3b1fdf452b25fab17e434a6de4df69228f"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/interactive/openworld-source.webp",
+        "before": "490a70f4c643e9967e1271448ef114ea3d62bd089c91b5ad5412dc683216114a",
+        "after": "490a70f4c643e9967e1271448ef114ea3d62bd089c91b5ad5412dc683216114a"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/en/interactive/openworld-source.png",
+        "before": "072b7e841bac892729b62d994c8a15bf71ac19a8181fd14e58ce308475f03c72",
+        "after": "072b7e841bac892729b62d994c8a15bf71ac19a8181fd14e58ce308475f03c72"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/fr/interactive/openworld-source.png",
+        "before": "31e7a3143d7cdb72487a57711e76491b243ffb89b2867673952f48138bc9f45e",
+        "after": "31e7a3143d7cdb72487a57711e76491b243ffb89b2867673952f48138bc9f45e"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/de/interactive/openworld-source.png",
+        "before": "2e0b2dcd71f8427eca8fafd66f3064dcad8d1fdbc3491c3932979f0dfff26712",
+        "after": "2e0b2dcd71f8427eca8fafd66f3064dcad8d1fdbc3491c3932979f0dfff26712"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/it/interactive/openworld-source.png",
+        "before": "9d0e9a4778680f12aca32842f6ced780bf49f668be155e8abfab811594d93ca9",
+        "after": "9d0e9a4778680f12aca32842f6ced780bf49f668be155e8abfab811594d93ca9"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/es/interactive/openworld-source.png",
+        "before": "0f659489a0c2c9901e35f794a20b3d943794212a6f81e10ae24515535db017a8",
+        "after": "0f659489a0c2c9901e35f794a20b3d943794212a6f81e10ae24515535db017a8"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/interactive/openworld-brief.webp",
+        "before": "70c5159f01af75d8b98a43bb812c65a3b5d144d24d74b14cce3cf59436057bbe",
+        "after": "70c5159f01af75d8b98a43bb812c65a3b5d144d24d74b14cce3cf59436057bbe"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/en/interactive/openworld-brief.png",
+        "before": "66d4728acf1f531314b35965bdab184556f33af3306eda4fde3ebf9a908235cf",
+        "after": "66d4728acf1f531314b35965bdab184556f33af3306eda4fde3ebf9a908235cf"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/fr/interactive/openworld-brief.png",
+        "before": "24dab8f01c4b45ff197ea8617fab0c1845861a8b56c84719052215421d6574e6",
+        "after": "24dab8f01c4b45ff197ea8617fab0c1845861a8b56c84719052215421d6574e6"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/de/interactive/openworld-brief.png",
+        "before": "62db6ac6cebe99c35296ea9095146d93d05d1dfa898e3ca42e0d568ccaf352fe",
+        "after": "62db6ac6cebe99c35296ea9095146d93d05d1dfa898e3ca42e0d568ccaf352fe"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/it/interactive/openworld-brief.png",
+        "before": "b09548a23bdd7710e83667801400232218256ae3844022d8352adc43d6c2c489",
+        "after": "b09548a23bdd7710e83667801400232218256ae3844022d8352adc43d6c2c489"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/es/interactive/openworld-brief.png",
+        "before": "8cca2de8e55f6f85a599cc4dfd40fca17edc9bf8ca2e0db0d5c055a86d4ead95",
+        "after": "8cca2de8e55f6f85a599cc4dfd40fca17edc9bf8ca2e0db0d5c055a86d4ead95"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/interactive/openworld-scale.webp",
+        "before": "6faad5f493564fc6148998179f1d435ba90dce1806d43a518532f1428272da7b",
+        "after": "6faad5f493564fc6148998179f1d435ba90dce1806d43a518532f1428272da7b"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/en/interactive/openworld-scale.png",
+        "before": "fbe217aea16eb89a5d32d9e54c32f13685b691e7510901694b56d9451f913bbe",
+        "after": "fbe217aea16eb89a5d32d9e54c32f13685b691e7510901694b56d9451f913bbe"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/fr/interactive/openworld-scale.png",
+        "before": "43723df9c5e5c66ec5d1f47f52e9c7a599ba4f82b07a401d9eaff7e21c5994b6",
+        "after": "43723df9c5e5c66ec5d1f47f52e9c7a599ba4f82b07a401d9eaff7e21c5994b6"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/de/interactive/openworld-scale.png",
+        "before": "3bbeb261b51e7f92775d80a55718425dd86a1c5e94630e4bd4d346a6d18790b7",
+        "after": "3bbeb261b51e7f92775d80a55718425dd86a1c5e94630e4bd4d346a6d18790b7"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/it/interactive/openworld-scale.png",
+        "before": "5bb1d714499137de32e96d0971da22dc77ed2cdc021ba0e682ceb476a23d0876",
+        "after": "5bb1d714499137de32e96d0971da22dc77ed2cdc021ba0e682ceb476a23d0876"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/es/interactive/openworld-scale.png",
+        "before": "24c8546c2c794e5ba8ecb5e95ed21c5b61383c6f949abdc5fba500f43f90e78e",
+        "after": "24c8546c2c794e5ba8ecb5e95ed21c5b61383c6f949abdc5fba500f43f90e78e"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/interactive/openworld-confirmation.webp",
+        "before": "a223d3d20cc9822662c1a36a7e505bade38db330b6047427b1fcb1198d415596",
+        "after": "a223d3d20cc9822662c1a36a7e505bade38db330b6047427b1fcb1198d415596"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/en/interactive/openworld-confirmation.png",
+        "before": "d4eef32bf0df50c97ea5318919d96b4bc6ddb3b193d6648c8cdea6177757a4ad",
+        "after": "d4eef32bf0df50c97ea5318919d96b4bc6ddb3b193d6648c8cdea6177757a4ad"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/fr/interactive/openworld-confirmation.png",
+        "before": "ae4b683e034097dcab7ea127a066b0a2359c6a38f51b84f23edb76e6a77ac616",
+        "after": "ae4b683e034097dcab7ea127a066b0a2359c6a38f51b84f23edb76e6a77ac616"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/de/interactive/openworld-confirmation.png",
+        "before": "1bc27c3c8de962487cc7c2e0a2b3704dc8c1c1ed79f7aaf34cc580937bb6ae7e",
+        "after": "1bc27c3c8de962487cc7c2e0a2b3704dc8c1c1ed79f7aaf34cc580937bb6ae7e"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/it/interactive/openworld-confirmation.png",
+        "before": "2079f8669033ab3a2e914a6d5c922e37d6ce2e7069286ae406b08caba4e462df",
+        "after": "2079f8669033ab3a2e914a6d5c922e37d6ce2e7069286ae406b08caba4e462df"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/es/interactive/openworld-confirmation.png",
+        "before": "76edf3537a8bd04361ee1500e383a8d81fd4e732555ae20b790d38df022f3b88",
+        "after": "76edf3537a8bd04361ee1500e383a8d81fd4e732555ae20b790d38df022f3b88"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/interactive/openworld-model-budget.webp",
+        "before": "e46dd9787a97dfc7d48a115439afc33c55f5bb4c437469f43ea677cb124c118c",
+        "after": "e46dd9787a97dfc7d48a115439afc33c55f5bb4c437469f43ea677cb124c118c"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/en/interactive/openworld-model-budget.png",
+        "before": "2904b3f45bc4c62ad040e68bb80ea7776616a5e2400a4e9b58d3a1dfbde600b8",
+        "after": "2904b3f45bc4c62ad040e68bb80ea7776616a5e2400a4e9b58d3a1dfbde600b8"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/fr/interactive/openworld-model-budget.png",
+        "before": "0510f4e9fa34e646e1f121c7ae519db6e307f3ac2b27123076a0c0b45876ce86",
+        "after": "0510f4e9fa34e646e1f121c7ae519db6e307f3ac2b27123076a0c0b45876ce86"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/de/interactive/openworld-model-budget.png",
+        "before": "0b6900272d4f329c9e0e71214c11b18a2c0426625a3c9bf8f81294b91ce1458d",
+        "after": "0b6900272d4f329c9e0e71214c11b18a2c0426625a3c9bf8f81294b91ce1458d"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/it/interactive/openworld-model-budget.png",
+        "before": "f43613becbb1e642c382c4d3b02364503519a30c6175e0738f5c5b178dc5b6f2",
+        "after": "f43613becbb1e642c382c4d3b02364503519a30c6175e0738f5c5b178dc5b6f2"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/es/interactive/openworld-model-budget.png",
+        "before": "3e2c575b07b88599709582d13ff7571775fbd4e88db9d10f57f456ceeac25d29",
+        "after": "3e2c575b07b88599709582d13ff7571775fbd4e88db9d10f57f456ceeac25d29"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/interactive/ttrpg-library.webp",
+        "before": "7e569a4e0d30d43cb8c605d0282b8909f97bddf94fa56621a33100637b4a6ca9",
+        "after": "7e569a4e0d30d43cb8c605d0282b8909f97bddf94fa56621a33100637b4a6ca9"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/interactive/ttrpg-world-selection.webp",
+        "before": "fb77535f6bdc27d26f496ce8befcc739b69a8c2c76ddf168c526e976f6739900",
+        "after": "fb77535f6bdc27d26f496ce8befcc739b69a8c2c76ddf168c526e976f6739900"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/interactive/ttrpg-vision.webp",
+        "before": "b73c494e5184f459f398bf84a6f092a667615c023e614253f091eb90d2a6c4b2",
+        "after": "b73c494e5184f459f398bf84a6f092a667615c023e614253f091eb90d2a6c4b2"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/interactive/ttrpg-rules.webp",
+        "before": "f65acb3d7031788c87c62dcb6dd474190d6739a26faba4603d8567aba3dfd24f",
+        "after": "f65acb3d7031788c87c62dcb6dd474190d6739a26faba4603d8567aba3dfd24f"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/interactive/ttrpg-seats.webp",
+        "before": "aaae939f29ce9b257927180f428d1ab5b2f32b74368ad861400c4d035a111fe0",
+        "after": "aaae939f29ce9b257927180f428d1ab5b2f32b74368ad861400c4d035a111fe0"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/interactive/ttrpg-plan-confirmation.webp",
+        "before": "84593956faf18e88ea62e4f0b9aea0dac5d6639c7b684609687ec18a146f4544",
+        "after": "84593956faf18e88ea62e4f0b9aea0dac5d6639c7b684609687ec18a146f4544"
+      },
+      {
+        "path": "website-docs/public/images/tutorials/interactive/shared-world-release.webp",
+        "before": "8b5b02d3980c5f8dd9ff8281e6207d66ce64ae457987d378e9ebe58de35b0e1e",
+        "after": "8b5b02d3980c5f8dd9ff8281e6207d66ce64ae457987d378e9ebe58de35b0e1e"
+      },
+      {
+        "path": "website-docs/.vitepress/project-doc-theme.mjs",
+        "before": "ef1f3e154a5cbfb5b7f0d13c06419db9e64043cf35ae421d5e35c5f270bc0f6d",
+        "after": "ef1f3e154a5cbfb5b7f0d13c06419db9e64043cf35ae421d5e35c5f270bc0f6d"
+      },
+      {
+        "path": "public/games/catalog.json",
+        "before": "4f516e0aa66d4476f1b72b7c155b52b1ad92c9d57f0ee466faaf9885051cec0a",
+        "after": "4f516e0aa66d4476f1b72b7c155b52b1ad92c9d57f0ee466faaf9885051cec0a"
       }
     ],
     "wholeProjectRescanned": false
   },
   "latestProofReuse": {
-    "reason": "Close exact original literals already covered by compiled native chat policies; policy bodies, readers and every existing runtime artifact unchanged; current canonical profile check passed",
-    "checkedWitnesses": 405,
-    "uniquePaths": 273,
+    "reason": "Canonical document text and machine/source identities unchanged; seven additional tutorial media families verified; scoped defaults and source-role records refreshed",
+    "checkedWitnesses": 808,
     "wholeProjectAccepted": false
   }
 }

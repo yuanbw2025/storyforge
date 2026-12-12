@@ -1,3 +1,5 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
 import { db } from "../db/schema";
@@ -241,6 +243,7 @@ export async function saveTtrpgSourceSelection(
 export async function prepareTtrpgBrief(
   scope: WorkspaceScope,
   revision: number,
+  locale?: LangCode,
 ) {
   const row = await readTtrpgDraft(scope);
   if (row.revision !== revision) throw new SfProjectCopyError("/source_f2da56722e5c8ac7cb6ea0b2", "方案已变化，请刷新");
@@ -280,6 +283,7 @@ export async function prepareTtrpgBrief(
   if (!work) throw new SfProjectCopyError("/source_f33e8626ec87f694779b0ac9", "作品不存在");
   const compiled = await compileProductProductionBriefV3({
     scope,
+    locale,
     worldReleaseId: row.worldReleaseId,
     suggestionKey: suggestion.suggestionKey,
     productType: "ttrpg",
@@ -288,7 +292,7 @@ export async function prepareTtrpgBrief(
     visualLevel:
       settings.wizard.maximumGeneratedAssets > 0 ? "key-scenes" : "none",
     audioLevel: "none",
-    playerRole: settings.playerRole || "扮演本桌玩家角色",
+    playerRole: settings.playerRole || formatProjectCopyText(locale, "/source_f866bb15e740dbc0cf6547e4", "扮演本桌玩家角色"),
     openingSituation: settings.openingSituation || suggestion.openingConflict,
     confirmTtrpgDefaultMappings: settings.wizard.confirmAll,
     ttrpg: toTtrpgProductionBriefDraftInputV2({
@@ -296,7 +300,7 @@ export async function prepareTtrpgBrief(
       sourceOptions: sources.sourceOptions,
       sourceSelection: selection,
       openingSituation: settings.openingSituation || suggestion.openingConflict,
-    }),
+    }, locale),
     sourceSelection: selection,
   });
   const brief = row.sourcePurpose ? { ...compiled, source: { ...compiled.source, sourcePurpose: row.sourcePurpose } } : compiled

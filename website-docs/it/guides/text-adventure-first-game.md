@@ -15,7 +15,7 @@ L’autore può ricavare esplicitamente una bozza di mondo dal romanzo, quindi v
 
 Verifica le chiamate ai modelli di testo e l’instradamento delle attività nelle [Impostazioni dei modelli](/it/getting-started/model-config). Se scegli di usare illustrazioni, verifica anche il servizio di immagini attualmente in uso e la provenienza dei diritti di utilizzo. Esegui prima un [backup completo](/it/guides/backup-restore) e prevedi un budget sostenibile per le chiamate. Consulta separatamente le stime dei modelli e le fatture dei fornitori.
 
-[![In «Versioni e archiviazione», congela prima la revisione e pubblica una versione del mondo, poi passala a un prodotto specifico dalla sezione a destra. In questo passaggio non viene ancora creato alcun gioco.](/images/tutorials/interactive/shared-world-release.webp)](/images/tutorials/interactive/shared-world-release.webp)
+[![In «Versioni e archiviazione», congela prima la revisione e pubblica una versione del mondo, poi passala a un prodotto specifico dalla sezione a destra. In questo passaggio non viene ancora creato alcun gioco.](/images/tutorials/it/interactive/shared-world-release.png)](/images/tutorials/it/interactive/shared-world-release.png)
 
 *Figura 1: In «Versioni e archiviazione», congela prima la revisione e pubblica una versione del mondo, poi trasferiscila al prodotto specifico dal pannello di destra. A questo punto il gioco non è ancora stato creato.*
 

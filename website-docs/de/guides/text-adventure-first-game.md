@@ -15,7 +15,7 @@ Der Autor kann ausdrücklich einen Weltentwurf aus dem Roman ableiten, ihn ansch
 
 Prüfe in den [Modelleinstellungen](/de/getting-started/model-config) die Aufrufe von Textmodellen und die Aufgabenzuordnung. Wenn du Illustrationen verwendest, prüfe auch den aktuellen Bilddienst und die Herkunft der Nutzungsrechte. Erstelle zuerst eine [vollständige Sicherung](/de/guides/backup-restore) und plane ein für dich vertretbares Budget für die Aufrufe ein. Prüfe die Modellschätzungen und die Abrechnungen der Anbieter getrennt.
 
-[![Frieren Sie unter „Versionen und Archivierung“ zuerst die Revision ein und veröffentlichen Sie eine Version der Welt. Übergeben Sie diese anschließend auf der rechten Seite an ein bestimmtes Produkt. In diesem Schritt wird noch kein Spiel erstellt.](/images/tutorials/interactive/shared-world-release.webp)](/images/tutorials/interactive/shared-world-release.webp)
+[![Frieren Sie unter „Versionen und Archivierung“ zuerst die Revision ein und veröffentlichen Sie eine Version der Welt. Übergeben Sie diese anschließend auf der rechten Seite an ein bestimmtes Produkt. In diesem Schritt wird noch kein Spiel erstellt.](/images/tutorials/de/interactive/shared-world-release.png)](/images/tutorials/de/interactive/shared-world-release.png)
 
 *Abbildung 1: Friere unter „Versionen und Archivierung“ zunächst die Revision ein und veröffentliche eine Weltversion. Übergib sie dann rechts an ein bestimmtes Produkt. Zu diesem Zeitpunkt wurde noch kein Spiel erstellt.*
 

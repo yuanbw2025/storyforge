@@ -18,7 +18,7 @@ When you’re done, you should have four kinds of records: a saved production pl
 3. In [Model Settings](/en/getting-started/model-config), configure a text model and check task routing. Model calls in AI production, by the AI Keeper, and in open mode may incur charges. The ready-made example that uses no API doesn’t mean your own campaign can run without a model.
 4. First, download a [full backup](/en/guides/backup-restore). Saving locally, publishing the game, and backing it up to a file are three separate actions.
 
-[![In “Versions and Archiving,” first freeze the revision and publish a version of the world, then hand it off to a specific product from the right-hand side. This step does not create a game yet.](/images/tutorials/interactive/shared-world-release.webp)](/images/tutorials/interactive/shared-world-release.webp)
+[![In “Versions and Archiving,” first freeze the revision and publish a version of the world, then hand it off to a specific product from the right-hand side. This step does not create a game yet.](/images/tutorials/en/interactive/shared-world-release.png)](/images/tutorials/en/interactive/shared-world-release.png)
 
 *Figure 1: In “Versions and archiving,” first freeze the revision and publish a world version, then hand it off to a specific product from the panel on the right. No game has been made at this point.*
 
@@ -32,12 +32,12 @@ For your first time, just follow the standard campaign workflow. **“Create an 
 
 **Checkpoint:** The campaign shown at the top is the one just created. Its source is a specific sealed version, not a world draft with the same name or a record from another work.
 
-[![In the “Works Library,” click “New Campaign.” If you already have a draft, click “Continue Building.” The Open Table switch is separate from regular campaigns.](/images/tutorials/interactive/ttrpg-library.webp)](/images/tutorials/interactive/ttrpg-library.webp)
+[![In the “Works Library,” click “New Campaign.” If you already have a draft, click “Continue Building.” The Open Table switch is separate from regular campaigns.](/images/tutorials/en/interactive/ttrpg-library.png)](/images/tutorials/en/interactive/ttrpg-library.png)
 
 *Figure 2: In the Works Library, click “New campaign”; if you already have a draft, click “Continue production.” The open tabletop RPG toggle is separate from standard campaigns.*
 
 
-[![On the source page, verify the world name and version, click “Select this version”, then enter the production workspace.](/images/tutorials/interactive/ttrpg-world-selection.webp)](/images/tutorials/interactive/ttrpg-world-selection.webp)
+[![On the source page, verify the world name and version, click “Select this version”, then enter the production workspace.](/images/tutorials/en/interactive/ttrpg-world-selection.png)](/images/tutorials/en/interactive/ttrpg-world-selection.png)
 
 *Figure 3: On the source page, verify the world name and version, click “Select this version,” then open the production workspace.*
 
@@ -47,21 +47,21 @@ Open the Production Desk and fill it out in the order below. The examples in the
 
 1. **Campaign vision:** “Find out in one night why the lights went out, focusing on investigation and negotiation, with further clues available even after failure.” Before saving, check who the players are, where the opening takes place, and what the goal is.
 
-[![Enter the opening objective and player identities in “Campaign Vision.” “Save Production Plan” at the bottom saves only the configuration.](/images/tutorials/interactive/ttrpg-vision.webp)](/images/tutorials/interactive/ttrpg-vision.webp)
+[![Enter the opening objective and player identities in “Campaign Vision.” “Save Production Plan” at the bottom saves only the configuration.](/images/tutorials/en/interactive/ttrpg-vision.png)](/images/tutorials/en/interactive/ttrpg-vision.png)
 
 *Figure 4: Enter the opening objective and player identities under “Campaign Vision.” “Save Production Plan” at the bottom saves only the configuration.*
 
 
 2. **Rules and house rules:** Choose rules that are offered in the interface and suit your group. Keep the default house rules the first time. Before saving, check that checks, resources, and advancement come from the selected rules. Descriptive text cannot create new rules.
 
-[![Choose the “Basic Rules” here. Village rules have a separate allowlist. You can keep the defaults the first time.](/images/tutorials/interactive/ttrpg-rules.webp)](/images/tutorials/interactive/ttrpg-rules.webp)
+[![Choose the “Basic Rules” here. Village rules have a separate allowlist. You can keep the defaults the first time.](/images/tutorials/en/interactive/ttrpg-rules.png)](/images/tutorials/en/interactive/ttrpg-rules.png)
 
 *Figure 5: Choose the “Basic Rules” here. Village rules have a separate allowlist. You can keep the default the first time.*
 
 
 3. **Keeper and seats:** Specify whether the table is run by an AI Keeper, a human Keeper, or a mix of both, and configure the actual player seats. Before saving, check which players are human, which are AI, and who owns each corresponding character.
 
-[![In “Game Master and Seats,” choose how the game is run, then check each human or AI seat, its character source, and its private objectives.](/images/tutorials/interactive/ttrpg-seats.webp)](/images/tutorials/interactive/ttrpg-seats.webp)
+[![In “Game Master and Seats,” choose how the game is run, then check each human or AI seat, its character source, and its private objectives.](/images/tutorials/en/interactive/ttrpg-seats.png)](/images/tutorials/en/interactive/ttrpg-seats.png)
 
 *Figure 6: In “Game Master and Seats,” choose how the game is run, then check each human or AI seat, the character source, and the private objectives.*
 
@@ -78,7 +78,7 @@ If you’re not sure how to organize the plan, share the vision above in “Plan
 
 **Saving the configuration, saving the plan for review, and actually starting production are separate actions.** Changing the configuration does not automatically replace the old review plan with a new one. If you see “Configuration changed,” update the plan before starting production.
 
-[![The confirmation page summarizes the rules, seats, plot, and media assets. Read through the rights and boundaries, then save before generating or updating the review plan.](/images/tutorials/interactive/ttrpg-plan-confirmation.webp)](/images/tutorials/interactive/ttrpg-plan-confirmation.webp)
+[![The confirmation page summarizes the rules, seats, plot, and media assets. Read through the rights and boundaries, then save before generating or updating the review plan.](/images/tutorials/en/interactive/ttrpg-plan-confirmation.png)](/images/tutorials/en/interactive/ttrpg-plan-confirmation.png)
 
 *Figure 7: The confirmation page summarizes the rules, seats, plot, and media assets. Read the rights and boundaries, then save before generating or updating the review plan.*
 

@@ -56916,31 +56916,31 @@
       "source": "website-docs/guides/open-world-first-game.md",
       "locale": "en",
       "target": "website-docs/en/guides/open-world-first-game.md",
-      "targetHash": "82103e55b0a87e8b20bd41ba0839bb62d470cd0e6a9552115441c814da6e7580"
+      "targetHash": "87608924ecb0236422c82599a5e2f199ff4450b9aca401aad7352948a3c752e2"
     },
     {
       "source": "website-docs/guides/open-world-first-game.md",
       "locale": "fr",
       "target": "website-docs/fr/guides/open-world-first-game.md",
-      "targetHash": "80183f998ce041630113f8695c17390a311800cf8a281f941caab013b7012a97"
+      "targetHash": "69cd2fd7629d8efdaf7dfa78205608aa259981eb9d0594bf489ef8aad6e7ba5d"
     },
     {
       "source": "website-docs/guides/open-world-first-game.md",
       "locale": "de",
       "target": "website-docs/de/guides/open-world-first-game.md",
-      "targetHash": "f42ad9fa62d5d8ed981275d7b66ccb4638d2e862acd5e0f8fc94e30ea3dbb83b"
+      "targetHash": "da697f5923fffbc3dc97e0cfdf93d33df0ac2ea6a813b3d7c621abaeba846803"
     },
     {
       "source": "website-docs/guides/open-world-first-game.md",
       "locale": "it",
       "target": "website-docs/it/guides/open-world-first-game.md",
-      "targetHash": "756e17ad6219a04cc4a8b66ea3af6887de3980f81879b4cf1aa5f4950be7baa7"
+      "targetHash": "43189b0198962067aed18944cc1b2dbfb89d5760ab82d0ddb60f8a2cf45609eb"
     },
     {
       "source": "website-docs/guides/open-world-first-game.md",
       "locale": "es",
       "target": "website-docs/es/guides/open-world-first-game.md",
-      "targetHash": "344798bdbe60517776d7f369c29cd8f7c093d2382c9dae807914a01a9d89fcb7"
+      "targetHash": "a8fc2c4eec584a79dec0d1ee492f68e5716605bec19a22af89fa9a127d8bdc6e"
     },
     {
       "source": "website-docs/guides/privacy.md",
@@ -57006,31 +57006,31 @@
       "source": "website-docs/guides/text-adventure-first-game.md",
       "locale": "en",
       "target": "website-docs/en/guides/text-adventure-first-game.md",
-      "targetHash": "0030528e96652010aa668628b901cc3e5bf2fc9f74078bf3e72cbb5589a3afd8"
+      "targetHash": "14c9f0b4e987805f1471d8c3b4672388634d6ad9f07cfc7015ed63d22dcede01"
     },
     {
       "source": "website-docs/guides/text-adventure-first-game.md",
       "locale": "fr",
       "target": "website-docs/fr/guides/text-adventure-first-game.md",
-      "targetHash": "762a1b2547efbf181ed180bd9d788f24c06b04c98f211ed50367a2c8a26a09c8"
+      "targetHash": "747db55cf8fe9200f68d426ee5a012f69ffa5382959ca36a7c651192d7475870"
     },
     {
       "source": "website-docs/guides/text-adventure-first-game.md",
       "locale": "de",
       "target": "website-docs/de/guides/text-adventure-first-game.md",
-      "targetHash": "93e5dddbf14d057154c077e77a67db16f1500a8389974b1b5bb166c99bea5313"
+      "targetHash": "2b9c1d435b3d326c28f2b0e266ef6d496514d0fd7eacf97fd3c14241d1032807"
     },
     {
       "source": "website-docs/guides/text-adventure-first-game.md",
       "locale": "it",
       "target": "website-docs/it/guides/text-adventure-first-game.md",
-      "targetHash": "6d30766ecb8123ccb4304965a2bf8e43e5f7fc8d43f2584062b55337ee794334"
+      "targetHash": "bc38d2af920cfed4ac3e4a7b13c526d7e3dad88fb9a33e3251e4bc7ee336b565"
     },
     {
       "source": "website-docs/guides/text-adventure-first-game.md",
       "locale": "es",
       "target": "website-docs/es/guides/text-adventure-first-game.md",
-      "targetHash": "197b82fe4cf3b633bd6e19327222caf8f354bd8072d15f6189ae2e9bf0e9b4e7"
+      "targetHash": "f0474bdf882abf3c7518acebc5127fa7cf69a77b5322aa86d215824823afa228"
     },
     {
       "source": "website-docs/guides/token-cost.md",
@@ -57096,31 +57096,31 @@
       "source": "website-docs/guides/ttrpg-first-campaign.md",
       "locale": "en",
       "target": "website-docs/en/guides/ttrpg-first-campaign.md",
-      "targetHash": "1c7f72a583fb7a7f30dbca0289311104258409b2e6c54aee6815341d08b26cf5"
+      "targetHash": "c064b09555e19f15f29d578401a29c932bb99a540ac161c75a1f1b9ed1808fa2"
     },
     {
       "source": "website-docs/guides/ttrpg-first-campaign.md",
       "locale": "fr",
       "target": "website-docs/fr/guides/ttrpg-first-campaign.md",
-      "targetHash": "c4b4607fa5287fe391e067e9207bced81c687a85c5fb2c93f1e08c59d203937c"
+      "targetHash": "faca81968dfc922a50fdb24078d022d6363036bcfa06a533bd6249ff1126101c"
     },
     {
       "source": "website-docs/guides/ttrpg-first-campaign.md",
       "locale": "de",
       "target": "website-docs/de/guides/ttrpg-first-campaign.md",
-      "targetHash": "1884790258e195080bb10fbb98a808ec01fce0d5f9a43b1b505e68b5afd0e385"
+      "targetHash": "3aef427b35df15af8289e0c5c727828906b54a656b27bd5b1239b6112874576d"
     },
     {
       "source": "website-docs/guides/ttrpg-first-campaign.md",
       "locale": "it",
       "target": "website-docs/it/guides/ttrpg-first-campaign.md",
-      "targetHash": "09952f59d89ec36c01f6ce3a9b855bc346b7650887b496cbac5b62b1b8a0d8a4"
+      "targetHash": "cf2a2d6172c6cfecce359329c7d7c38dcc025520d4ede25ade73ace665da4e11"
     },
     {
       "source": "website-docs/guides/ttrpg-first-campaign.md",
       "locale": "es",
       "target": "website-docs/es/guides/ttrpg-first-campaign.md",
-      "targetHash": "9c0688494e18bbc5bb1835c4d6007ddeaeab74337ff385dd2b101f419f9764a0"
+      "targetHash": "f21aa794bf73e2bdd499b829464a2e2c42dc2802c540819e7cefb201b11d0309"
     },
     {
       "source": "website-docs/guides/tutorials.md",

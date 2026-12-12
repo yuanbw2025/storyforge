@@ -18,7 +18,7 @@ Am Ende sollten vier Arten von Aufzeichnungen vorliegen: ein gespeicherter Produ
 3. Konfiguriere in den [Modelleinstellungen](/de/getting-started/model-config) ein Textmodell und prüfe das Aufgabenrouting. Modellaufrufe bei der KI-Produktion, durch die KI-Spielleitung und im offenen Modus können Kosten verursachen. Das fertige Beispiel ohne API bedeutet nicht, dass deine eigene Kampagne ohne Modell auskommt.
 4. Lade zuerst eine [vollständige Sicherung](/de/guides/backup-restore) herunter. Lokal speichern, das Spiel veröffentlichen und eine Sicherungsdatei erstellen sind drei verschiedene Vorgänge.
 
-[![Frieren Sie unter „Versionen und Archivierung“ zuerst die Revision ein und veröffentlichen Sie eine Version der Welt. Übergeben Sie diese anschließend auf der rechten Seite an ein bestimmtes Produkt. In diesem Schritt wird noch kein Spiel erstellt.](/images/tutorials/interactive/shared-world-release.webp)](/images/tutorials/interactive/shared-world-release.webp)
+[![Frieren Sie unter „Versionen und Archivierung“ zuerst die Revision ein und veröffentlichen Sie eine Version der Welt. Übergeben Sie diese anschließend auf der rechten Seite an ein bestimmtes Produkt. In diesem Schritt wird noch kein Spiel erstellt.](/images/tutorials/de/interactive/shared-world-release.png)](/images/tutorials/de/interactive/shared-world-release.png)
 
 *Abbildung 1: Friere unter „Versionen und Archivierung“ zunächst die Revision ein und veröffentliche eine Weltversion. Übergib sie dann rechts an ein bestimmtes Produkt. Zu diesem Zeitpunkt wurde noch kein Spiel erstellt.*
 
@@ -32,12 +32,12 @@ Folge beim ersten Mal einfach dem Ablauf für eine Standardkampagne. **„Offene
 
 **Kontrollpunkt:** Oben wird die gerade erstellte Kampagne angezeigt. Ihre Quelle ist eine bestimmte versiegelte Version, kein gleichnamiger Weltentwurf und kein Datensatz aus einem anderen Werk.
 
-[![Klicke in der „Werkbibliothek“ auf „Neue Kampagne“. Wenn bereits ein Entwurf vorliegt, klicke auf „Erstellung fortsetzen“. Der Schalter für offene Spielrunden ist von regulären Kampagnen getrennt.](/images/tutorials/interactive/ttrpg-library.webp)](/images/tutorials/interactive/ttrpg-library.webp)
+[![Klicke in der „Werkbibliothek“ auf „Neue Kampagne“. Wenn bereits ein Entwurf vorliegt, klicke auf „Erstellung fortsetzen“. Der Schalter für offene Spielrunden ist von regulären Kampagnen getrennt.](/images/tutorials/de/interactive/ttrpg-library.png)](/images/tutorials/de/interactive/ttrpg-library.png)
 
 *Abbildung 2: Klicken Sie in der Werkbibliothek auf „Neue Kampagne“ oder bei einem vorhandenen Entwurf auf „Erstellung fortsetzen“. Der Schalter für offenes Pen-and-Paper-Rollenspiel ist von regulären Kampagnen getrennt.*
 
 
-[![Prüfe auf der Quellseite den Namen und die Version der Welt, klicke auf „Diese Version auswählen“ und öffne dann den Produktionsbereich.](/images/tutorials/interactive/ttrpg-world-selection.webp)](/images/tutorials/interactive/ttrpg-world-selection.webp)
+[![Prüfe auf der Quellseite den Namen und die Version der Welt, klicke auf „Diese Version auswählen“ und öffne dann den Produktionsbereich.](/images/tutorials/de/interactive/ttrpg-world-selection.png)](/images/tutorials/de/interactive/ttrpg-world-selection.png)
 
 *Abb. 3: Prüfe auf der Quellenseite den Namen und die Version der Welt, klicke auf „Diese Version auswählen“ und öffne dann den Produktionsbereich.*
 
@@ -47,21 +47,21 @@ Folge beim ersten Mal einfach dem Ablauf für eine Standardkampagne. **„Offene
 
 1. **Kampagnenvision:** „An einem Abend herausfinden, warum die Lichter ausgegangen sind. Im Mittelpunkt stehen Nachforschungen und Verhandlungen, und auch nach einem Fehlschlag gibt es weitere Hinweise.“ Prüfe vor dem Speichern, wer mitspielt, wo die Handlung beginnt und was das Ziel ist.
 
-[![Trage unter „Kampagnenvision“ das Einstiegsziel und die Spieleridentitäten ein. „Produktionsplan speichern“ am unteren Rand speichert nur die Konfiguration.](/images/tutorials/interactive/ttrpg-vision.webp)](/images/tutorials/interactive/ttrpg-vision.webp)
+[![Trage unter „Kampagnenvision“ das Einstiegsziel und die Spieleridentitäten ein. „Produktionsplan speichern“ am unteren Rand speichert nur die Konfiguration.](/images/tutorials/de/interactive/ttrpg-vision.png)](/images/tutorials/de/interactive/ttrpg-vision.png)
 
 *Abb. 4: Trage unter „Kampagnenvision“ das Startziel und die Identitäten der Spieler ein. „Produktionsplan speichern“ unten speichert nur die Konfiguration.*
 
 
 2. **Regeln und Hausregeln:** Wähle aus den in der Oberfläche angebotenen Regeln die für deine Gruppe passenden aus. Behalte beim ersten Mal die voreingestellten Hausregeln bei. Prüfe vor dem Speichern, ob Proben, Ressourcen und Charakterentwicklung aus den gewählten Regeln stammen. Beschreibungstexte können keine eigenen Regeln schaffen.
 
-[![Hier wählst du die „Grundregeln“ aus. Für die Dorfregeln gibt es eine eigene Zulassungsliste. Beim ersten Mal kannst du die Standardwerte beibehalten.](/images/tutorials/interactive/ttrpg-rules.webp)](/images/tutorials/interactive/ttrpg-rules.webp)
+[![Hier wählst du die „Grundregeln“ aus. Für die Dorfregeln gibt es eine eigene Zulassungsliste. Beim ersten Mal kannst du die Standardwerte beibehalten.](/images/tutorials/de/interactive/ttrpg-rules.png)](/images/tutorials/de/interactive/ttrpg-rules.png)
 
 *Abbildung 5: Hier wählen Sie die „Grundregeln“ aus. Für Dorfregeln gibt es eine separate Positivliste. Beim ersten Mal können Sie den Standardwert beibehalten.*
 
 
 3. **Spielleitung und Plätze:** Lege fest, ob eine KI, ein Mensch oder beide gemeinsam die Spielleitung übernehmen, und richte die tatsächlich belegten Spielerplätze ein. Prüfe vor dem Speichern, welche Spieler Menschen und welche KI sind und wem die jeweiligen Figuren gehören.
 
-[![Wähle unter „Spielleitung und Plätze“, wie die Runde geleitet wird. Prüfe dann jeden Platz für Menschen oder KI sowie die Herkunft der jeweiligen Figur und ihre privaten Ziele.](/images/tutorials/interactive/ttrpg-seats.webp)](/images/tutorials/interactive/ttrpg-seats.webp)
+[![Wähle unter „Spielleitung und Plätze“, wie die Runde geleitet wird. Prüfe dann jeden Platz für Menschen oder KI sowie die Herkunft der jeweiligen Figur und ihre privaten Ziele.](/images/tutorials/de/interactive/ttrpg-seats.png)](/images/tutorials/de/interactive/ttrpg-seats.png)
 
 *Abbildung 6: Wähle unter „Spielleitung und Plätze“ den Spielleitungsmodus. Prüfe dann für jeden Platz die Besetzung durch Mensch oder KI, die Herkunft der Figur und die privaten Ziele.*
 
@@ -78,7 +78,7 @@ Wenn Sie nicht wissen, wie Sie den Plan strukturieren sollen, stellen Sie die ob
 
 **Die Konfiguration zu speichern, den Plan zur Prüfung zu speichern und die Produktion tatsächlich zu starten sind unterschiedliche Aktionen.** Wenn du die Konfiguration änderst, wird der alte Plan zur Prüfung nicht automatisch durch einen neuen ersetzt. Wenn „Konfiguration geändert“ angezeigt wird, aktualisiere zuerst den Plan und starte dann die Produktion.
 
-[![Die Bestätigungsseite fasst Regeln, Plätze, Handlung und Medienressourcen zusammen. Lies die Rechte und Grenzen durch und speichere, bevor du den Prüfplan erstellst oder aktualisierst.](/images/tutorials/interactive/ttrpg-plan-confirmation.webp)](/images/tutorials/interactive/ttrpg-plan-confirmation.webp)
+[![Die Bestätigungsseite fasst Regeln, Plätze, Handlung und Medienressourcen zusammen. Lies die Rechte und Grenzen durch und speichere, bevor du den Prüfplan erstellst oder aktualisierst.](/images/tutorials/de/interactive/ttrpg-plan-confirmation.png)](/images/tutorials/de/interactive/ttrpg-plan-confirmation.png)
 
 *Abbildung 7: Die Bestätigungsseite fasst Regeln, Plätze, Handlung und Medieninhalte zusammen. Lesen Sie die Rechte und Grenzen, speichern Sie anschließend und erstellen oder aktualisieren Sie dann den Prüfplan.*
 

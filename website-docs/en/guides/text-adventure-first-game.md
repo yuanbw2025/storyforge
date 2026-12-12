@@ -15,7 +15,7 @@ The author can explicitly derive a world draft from the novel, then review and s
 
 Check text model calls and task routing in [Model settings](/en/getting-started/model-config). If you choose to use illustrations, also check the current image service and the source of the usage rights. Create a [full backup](/en/guides/backup-restore) first and set aside a budget for calls that you’re comfortable with. Review model estimates and provider bills separately.
 
-[![In “Versions and Archiving,” first freeze the revision and publish a version of the world, then hand it off to a specific product from the right-hand side. This step does not create a game yet.](/images/tutorials/interactive/shared-world-release.webp)](/images/tutorials/interactive/shared-world-release.webp)
+[![In “Versions and Archiving,” first freeze the revision and publish a version of the world, then hand it off to a specific product from the right-hand side. This step does not create a game yet.](/images/tutorials/en/interactive/shared-world-release.png)](/images/tutorials/en/interactive/shared-world-release.png)
 
 *Figure 1: In “Versions and archiving,” first freeze the revision and publish a world version, then hand it off to a specific product from the panel on the right. No game has been made at this point.*
 

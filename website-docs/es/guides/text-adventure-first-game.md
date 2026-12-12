@@ -15,7 +15,7 @@ El autor puede derivar explícitamente un borrador de mundo a partir de la novel
 
 Comprueba las llamadas a modelos de texto y el enrutamiento de tareas en los [Ajustes de modelos](/es/getting-started/model-config). Si decides usar ilustraciones, comprueba también el servicio de imágenes actual y el origen de los derechos de uso. Haz primero una [copia de seguridad completa](/es/guides/backup-restore) y reserva un presupuesto asumible para las llamadas. Consulta por separado las estimaciones de los modelos y las facturas de los proveedores.
 
-[![En «Versiones y archivado», congela primero la revisión y publica una versión del mundo. Después, pásala a un producto concreto desde el lado derecho. En este paso aún no se crea ningún juego.](/images/tutorials/interactive/shared-world-release.webp)](/images/tutorials/interactive/shared-world-release.webp)
+[![En «Versiones y archivado», congela primero la revisión y publica una versión del mundo. Después, pásala a un producto concreto desde el lado derecho. En este paso aún no se crea ningún juego.](/images/tutorials/es/interactive/shared-world-release.png)](/images/tutorials/es/interactive/shared-world-release.png)
 
 *Figura 1: En «Versiones y archivado», congela primero la revisión y publica una versión del mundo; después, transfiérela al producto concreto desde el panel derecho. En este punto aún no se ha creado el juego.*
 

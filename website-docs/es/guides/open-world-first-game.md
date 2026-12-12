@@ -27,7 +27,7 @@ Abre una obra independiente de narrativa larga o breve y selecciona «Derivar pr
 
 Seleccionar una fuente no inicia la producción. Los registros antiguos que usan directamente una novela como fuente pueden conservarse para su revisión y seguimiento. No los uses para iniciar una producción nueva eludiendo el requisito actual de contar con un mundo sellado.
 
-[![En «Versiones y archivado», congela primero la revisión y publica una versión del mundo. Después, pásala a un producto concreto desde el lado derecho. En este paso aún no se crea ningún juego.](/images/tutorials/interactive/shared-world-release.webp)](/images/tutorials/interactive/shared-world-release.webp)
+[![En «Versiones y archivado», congela primero la revisión y publica una versión del mundo. Después, pásala a un producto concreto desde el lado derecho. En este paso aún no se crea ningún juego.](/images/tutorials/es/interactive/shared-world-release.png)](/images/tutorials/es/interactive/shared-world-release.png)
 
 *Figura 1: En «Versiones y archivado», congela primero la revisión y publica una versión del mundo; después, transfiérela al producto concreto desde el panel derecho. En este punto aún no se ha creado el juego.*
 

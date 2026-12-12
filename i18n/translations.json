@@ -363446,21 +363446,21 @@
       "domain:project-source",
       "/source_a34f324abf1c9b7d7f1a422a",
       "{p0}冻结修订",
-      "{p0}Frozen revision",
-      "{p0}Révision figée",
-      "{p0}Eingefrorene Revision",
-      "{p0}Revisione congelata",
-      "{p0}Revisión congelada"
+      "{p0} Freeze revision",
+      "{p0} Figer la révision",
+      "{p0} Revision einfrieren",
+      "{p0} Congela la revisione",
+      "{p0} Congelar revisión"
     ],
     [
       "domain:project-source",
       "/source_5183e8322fec2efb67f156bd",
       "{p0}发布版本",
-      "{p0} Release version",
-      "{p0} Version de publication",
-      "{p0} Veröffentlichungsversion",
-      "{p0} Versione di pubblicazione",
-      "{p0} Versión de publicación"
+      "{p0} Publish version",
+      "{p0} Publier la version",
+      "{p0} Version veröffentlichen",
+      "{p0} Pubblica la versione",
+      "{p0} Publicar versión"
     ],
     [
       "domain:project-source",
@@ -363606,31 +363606,31 @@
       "domain:project-source",
       "/source_70b5725e75c1cbe5778dbdae",
       "{p0}交给文字冒险",
-      "Send {p0} to Text Adventure",
-      "Transférer {p0} vers l’aventure textuelle",
-      "{p0} an das Textabenteuer übergeben",
-      "Trasferisci {p0} all’avventura testuale",
-      "Enviar {p0} a la aventura de texto"
+      "{p0} Hand off to Text Adventure",
+      "{p0} Transférer vers l’aventure textuelle",
+      "{p0} An das Textabenteuer übergeben",
+      "{p0} Trasferisci all’avventura testuale",
+      "{p0} Transferir a la aventura de texto"
     ],
     [
       "domain:project-source",
       "/source_40aa24f2d23e0218880f2aa6",
       "{p0}交给文字开放世界",
-      "{p0} handed off to the text-based open world",
-      "{p0} transmis au monde ouvert textuel",
-      "{p0} an die textbasierte offene Welt übergeben",
-      "{p0} trasferito al mondo aperto testuale",
-      "{p0} transferido al mundo abierto de texto"
+      "{p0} Hand off to Text Open World",
+      "{p0} Transférer vers le monde ouvert textuel",
+      "{p0} An die textbasierte offene Welt übergeben",
+      "{p0} Trasferisci al mondo aperto testuale",
+      "{p0} Transferir al mundo abierto de texto"
     ],
     [
       "domain:project-source",
       "/source_a916de1edc5a3b1ca1bcfc20",
       "{p0}交给跑团",
-      "Hand {p0} over to the tabletop group",
-      "Remettre {p0} au groupe de jeu de rôle",
-      "{p0} an die Rollenspielrunde übergeben",
-      "Consegna {p0} al gruppo di gioco di ruolo",
-      "Entrega {p0} al grupo de rol"
+      "{p0} Hand off to Tabletop RPG",
+      "{p0} Transférer vers le jeu de rôle sur table",
+      "{p0} An das Tischrollenspiel übergeben",
+      "{p0} Trasferisci al gioco di ruolo da tavolo",
+      "{p0} Transferir al juego de rol de mesa"
     ],
     [
       "domain:project-source",

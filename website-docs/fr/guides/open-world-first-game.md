@@ -27,7 +27,7 @@ Ouvrez une œuvre autonome de fiction longue ou courte et sélectionnez « Déri
 
 Choisir une source ne lance pas la production. Les anciens enregistrements qui utilisent directement un roman comme source peuvent être conservés pour vérification et traçabilité. Ne les utilisez pas pour lancer une nouvelle production en contournant l’exigence actuelle d’un monde scellé.
 
-[![Dans « Versions et archivage », figez d’abord la révision et publiez une version de l’univers, puis transmettez-la à un produit précis depuis le côté droit. Aucun jeu n’est encore créé à cette étape.](/images/tutorials/interactive/shared-world-release.webp)](/images/tutorials/interactive/shared-world-release.webp)
+[![Dans « Versions et archivage », figez d’abord la révision et publiez une version de l’univers, puis transmettez-la à un produit précis depuis le côté droit. Aucun jeu n’est encore créé à cette étape.](/images/tutorials/fr/interactive/shared-world-release.png)](/images/tutorials/fr/interactive/shared-world-release.png)
 
 *Figure 1 : Dans « Versions et archivage », figez la révision et publiez une version du monde, puis transmettez-la au produit voulu depuis le panneau de droite. À ce stade, le jeu n’a pas encore été créé.*
 

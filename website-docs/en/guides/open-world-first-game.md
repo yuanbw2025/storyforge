@@ -27,7 +27,7 @@ Open a standalone work of long or short fiction and select “Derive a world dra
 
 Selecting a source does not start production. Legacy records that use a novel directly as their source can be kept for inspection and traceability. Do not use them to start a new production that bypasses the current requirement for a sealed world.
 
-[![In “Versions and Archiving,” first freeze the revision and publish a version of the world, then hand it off to a specific product from the right-hand side. This step does not create a game yet.](/images/tutorials/interactive/shared-world-release.webp)](/images/tutorials/interactive/shared-world-release.webp)
+[![In “Versions and Archiving,” first freeze the revision and publish a version of the world, then hand it off to a specific product from the right-hand side. This step does not create a game yet.](/images/tutorials/en/interactive/shared-world-release.png)](/images/tutorials/en/interactive/shared-world-release.png)
 
 *Figure 1: In “Versions and archiving,” first freeze the revision and publish a world version, then hand it off to a specific product from the panel on the right. No game has been made at this point.*
 

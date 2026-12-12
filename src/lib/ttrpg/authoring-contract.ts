@@ -1,3 +1,4 @@
+import type { LangCode } from "../../i18n/catalog"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   createDefaultTtrpgProductionWizardValueV2,
@@ -19,13 +20,13 @@ export interface TtrpgAuthoringSettingsV1 {
 }
 /** Keep the version in UI state inferred from defaultTtrpgSettings. */
 export type TtrpgAuthoringSettings = TtrpgAuthoringSettingsV1 | TtrpgAuthoringSettingsV2;
-const defaultLegacySettings = (): TtrpgAuthoringSettingsV1 => ({
-  wizard: createDefaultTtrpgProductionWizardValueV2(),
+const defaultLegacySettings = (locale?: LangCode): TtrpgAuthoringSettingsV1 => ({
+  wizard: createDefaultTtrpgProductionWizardValueV2(locale),
   openingSituation: "",
   playerRole: "",
   qualityProfile: "prototype",
 });
-export const defaultTtrpgSettings = (): TtrpgAuthoringSettings => defaultLegacySettings();
+export const defaultTtrpgSettings = (locale?: LangCode): TtrpgAuthoringSettings => defaultLegacySettings(locale);
 export interface TtrpgAuthoringDraftV1 {
   id?: number;
   projectId: number;

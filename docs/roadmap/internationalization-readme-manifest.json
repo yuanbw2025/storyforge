@@ -15,11 +15,11 @@
   "media": [
     {
       "path": "scripts/i18n/public-document-media.mjs",
-      "sha256": "ca6c5279fa69a225045530a3a2930c64cf6c212ae1ba9e06b43e86f088233119"
+      "sha256": "8a93224018d61cfa7b7fc0f008242cb690822ab79b8bd60a7a1707ec301c7265"
     },
     {
       "path": "docs/roadmap/internationalization-public-media-manifest.json",
-      "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+      "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
     }
   ],
   "source": {

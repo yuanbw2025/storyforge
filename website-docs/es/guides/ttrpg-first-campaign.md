@@ -18,7 +18,7 @@ Al terminar, deberías tener cuatro tipos de registros: un plan de producción g
 3. En los [ajustes de modelos](/es/getting-started/model-config), configura un modelo de texto y comprueba el enrutamiento de tareas. Las llamadas al modelo durante la producción con IA, por parte del Guardián de IA o en el modo abierto pueden generar costes. Que el ejemplo listo para usar no utilice una API no significa que tu propia campaña pueda prescindir de un modelo.
 4. Descarga primero una [copia de seguridad completa](/es/guides/backup-restore). Guardar en local, publicar el juego y crear un archivo de copia de seguridad son tres acciones distintas.
 
-[![En «Versiones y archivado», congela primero la revisión y publica una versión del mundo. Después, pásala a un producto concreto desde el lado derecho. En este paso aún no se crea ningún juego.](/images/tutorials/interactive/shared-world-release.webp)](/images/tutorials/interactive/shared-world-release.webp)
+[![En «Versiones y archivado», congela primero la revisión y publica una versión del mundo. Después, pásala a un producto concreto desde el lado derecho. En este paso aún no se crea ningún juego.](/images/tutorials/es/interactive/shared-world-release.png)](/images/tutorials/es/interactive/shared-world-release.png)
 
 *Figura 1: En «Versiones y archivado», congela primero la revisión y publica una versión del mundo; después, transfiérela al producto concreto desde el panel derecho. En este punto aún no se ha creado el juego.*
 
@@ -32,12 +32,12 @@ La primera vez, sigue el flujo de campaña estándar. **«Crear una partida de r
 
 **Punto de control:** En la parte superior aparece la campaña que se acaba de crear. Su origen es una versión sellada concreta, no un borrador de mundo con el mismo nombre ni un registro de otra obra.
 
-[![En la «Biblioteca de obras», haz clic en «Nueva campaña». Si ya tienes un borrador, haz clic en «Continuar la creación». El interruptor de mesa abierta está separado de las campañas normales.](/images/tutorials/interactive/ttrpg-library.webp)](/images/tutorials/interactive/ttrpg-library.webp)
+[![En la «Biblioteca de obras», haz clic en «Nueva campaña». Si ya tienes un borrador, haz clic en «Continuar la creación». El interruptor de mesa abierta está separado de las campañas normales.](/images/tutorials/es/interactive/ttrpg-library.png)](/images/tutorials/es/interactive/ttrpg-library.png)
 
 *Figura 2: En la biblioteca de obras, haz clic en «Nueva campaña» o, si ya tienes un borrador, en «Continuar la creación». El interruptor para el rol de mesa abierto es independiente de las campañas normales.*
 
 
-[![En la página de la fuente, comprueba el nombre y la versión del mundo, haz clic en «Seleccionar esta versión» y entra en el espacio de producción.](/images/tutorials/interactive/ttrpg-world-selection.webp)](/images/tutorials/interactive/ttrpg-world-selection.webp)
+[![En la página de la fuente, comprueba el nombre y la versión del mundo, haz clic en «Seleccionar esta versión» y entra en el espacio de producción.](/images/tutorials/es/interactive/ttrpg-world-selection.png)](/images/tutorials/es/interactive/ttrpg-world-selection.png)
 
 *Figura 3: en la página de la fuente, comprueba el nombre y la versión del mundo, haz clic en «Seleccionar esta versión» y, a continuación, abre el espacio de producción.*
 
@@ -47,21 +47,21 @@ Abre la «Mesa de producción» y rellena los campos en el orden que se indica a
 
 1. **Visión de la campaña:** «Averiguar en una noche por qué se apagaron las luces, dando prioridad a la investigación y la negociación, con más pistas incluso si se fracasa». Antes de guardar, comprueba quiénes son los jugadores, dónde empieza la partida y cuál es el objetivo.
 
-[![Introduce el objetivo inicial y las identidades de los jugadores en «Visión de la campaña». El botón «Guardar plan de producción», en la parte inferior, solo guarda la configuración.](/images/tutorials/interactive/ttrpg-vision.webp)](/images/tutorials/interactive/ttrpg-vision.webp)
+[![Introduce el objetivo inicial y las identidades de los jugadores en «Visión de la campaña». El botón «Guardar plan de producción», en la parte inferior, solo guarda la configuración.](/images/tutorials/es/interactive/ttrpg-vision.png)](/images/tutorials/es/interactive/ttrpg-vision.png)
 
 *Figura 4: Introduce el objetivo inicial y la identidad de los jugadores en «Visión de la campaña». El botón «Guardar plan de producción», al pie, solo guarda la configuración.*
 
 
 2. **Reglas y reglas caseras:** Elige entre las reglas que ofrece la interfaz las que mejor se adapten a tu grupo. La primera vez, conserva las reglas caseras predeterminadas. Antes de guardar, comprueba que las pruebas, los recursos y la progresión se rigen por las reglas elegidas: el texto descriptivo no puede crear reglas nuevas.
 
-[![Elige aquí las «Reglas básicas». Las reglas de la aldea tienen su propia lista de elementos permitidos. La primera vez puedes conservar los valores predeterminados.](/images/tutorials/interactive/ttrpg-rules.webp)](/images/tutorials/interactive/ttrpg-rules.webp)
+[![Elige aquí las «Reglas básicas». Las reglas de la aldea tienen su propia lista de elementos permitidos. La primera vez puedes conservar los valores predeterminados.](/images/tutorials/es/interactive/ttrpg-rules.png)](/images/tutorials/es/interactive/ttrpg-rules.png)
 
 *Figura 5: Selecciona aquí las «Reglas básicas». Las reglas de la aldea tienen su propia lista de elementos permitidos. La primera vez puedes conservar el valor predeterminado.*
 
 
 3. **Dirección de juego y plazas:** Indica si la partida la dirige una IA, una persona o ambas, y configura las plazas reales de los jugadores. Antes de guardar, comprueba qué jugadores son humanos, cuáles son IA y a quién pertenece cada personaje correspondiente.
 
-[![En «Dirección de juego y puestos», elige cómo dirigir la partida y revisa uno por uno los puestos de personas o de IA, el origen de los personajes y sus objetivos privados.](/images/tutorials/interactive/ttrpg-seats.webp)](/images/tutorials/interactive/ttrpg-seats.webp)
+[![En «Dirección de juego y puestos», elige cómo dirigir la partida y revisa uno por uno los puestos de personas o de IA, el origen de los personajes y sus objetivos privados.](/images/tutorials/es/interactive/ttrpg-seats.png)](/images/tutorials/es/interactive/ttrpg-seats.png)
 
 *Figura 6: En «Dirección y plazas», elige el modo de dirección y comprueba, plaza por plaza, si corresponde a una persona o a la IA, la procedencia del personaje y los objetivos privados.*
 
@@ -78,7 +78,7 @@ Si no sabes cómo organizar el plan, presenta la visión anterior en «Conversac
 
 **Guardar la configuración, guardar el plan para revisión e iniciar la producción son acciones distintas.** Si cambias la configuración, el plan anterior no se sustituye automáticamente por uno nuevo. Cuando aparezca «Configuración modificada», actualiza el plan antes de iniciar la producción.
 
-[![La página de confirmación resume las reglas, las plazas, la trama y los recursos multimedia. Lee los derechos y los límites y guarda antes de generar o actualizar el plan de revisión.](/images/tutorials/interactive/ttrpg-plan-confirmation.webp)](/images/tutorials/interactive/ttrpg-plan-confirmation.webp)
+[![La página de confirmación resume las reglas, las plazas, la trama y los recursos multimedia. Lee los derechos y los límites y guarda antes de generar o actualizar el plan de revisión.](/images/tutorials/es/interactive/ttrpg-plan-confirmation.png)](/images/tutorials/es/interactive/ttrpg-plan-confirmation.png)
 
 *Figura 7: La página de confirmación resume las reglas, las plazas, la trama y los recursos multimedia. Lee los derechos y los límites, guarda y luego genera o actualiza el plan de revisión.*
 

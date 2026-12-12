@@ -1,3 +1,5 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseTtrpgSettingsV1, type TtrpgAuthoringSettingsV1 } from "./authoring-contract";
 import { createDefaultTtrpgProductionWizardValueV2 } from "./authoring-settings";
@@ -19,11 +21,12 @@ export type TtrpgAuthoringSettingsV2 = CommonSettings & {
 
 export function defaultTtrpgSettingsV2(
   runFormat: "scripted" | "open" = "scripted",
+  locale?: LangCode,
 ): TtrpgAuthoringSettingsV2 {
   const common: CommonSettings & { schema: "storyforge.ttrpg-authoring-settings"; version: 2 } = {
     schema: "storyforge.ttrpg-authoring-settings",
     version: 2,
-    wizard: createDefaultTtrpgProductionWizardValueV2(),
+    wizard: createDefaultTtrpgProductionWizardValueV2(locale),
     openingSituation: "",
     playerRole: "",
     qualityProfile: "prototype",
@@ -32,7 +35,7 @@ export function defaultTtrpgSettingsV2(
   return {
     ...common,
     wizard: { ...common.wizard, ruleOrigin: 'saved-rule-pack', targetSceneCount: 0, targetEndingCount: 0, structure: 'sandbox', freeRoam: true,
-      seats: [...common.wizard.seats, { ...common.wizard.seats[1], seatKey: 'player.3', label: '玩家 3' }] },
+      seats: [...common.wizard.seats, { ...common.wizard.seats[1], seatKey: 'player.3', label: formatProjectCopyText(locale, "/source_821748ff3a69ff46736b7463", "玩家 3") }] },
     runFormat,
     openAuthoring: {
       factPolicy: [],

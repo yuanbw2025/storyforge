@@ -18,7 +18,7 @@ Al termine dovresti avere quattro tipi di tracce: un piano di produzione salvato
 3. Nelle [impostazioni dei modelli](/it/getting-started/model-config), configura un modello di testo e verifica l’instradamento delle attività. Le chiamate al modello durante la produzione con IA, da parte del Custode IA o in modalità aperta possono comportare costi. L’esempio pronto all’uso che non usa API non significa che la tua campagna possa fare a meno di un modello.
 4. Scarica prima un [backup completo](/it/guides/backup-restore). Salvare in locale, pubblicare il gioco e creare un file di backup sono tre operazioni distinte.
 
-[![In «Versioni e archiviazione», congela prima la revisione e pubblica una versione del mondo, poi passala a un prodotto specifico dalla sezione a destra. In questo passaggio non viene ancora creato alcun gioco.](/images/tutorials/interactive/shared-world-release.webp)](/images/tutorials/interactive/shared-world-release.webp)
+[![In «Versioni e archiviazione», congela prima la revisione e pubblica una versione del mondo, poi passala a un prodotto specifico dalla sezione a destra. In questo passaggio non viene ancora creato alcun gioco.](/images/tutorials/it/interactive/shared-world-release.png)](/images/tutorials/it/interactive/shared-world-release.png)
 
 *Figura 1: In «Versioni e archiviazione», congela prima la revisione e pubblica una versione del mondo, poi trasferiscila al prodotto specifico dal pannello di destra. A questo punto il gioco non è ancora stato creato.*
 
@@ -32,12 +32,12 @@ La prima volta, segui semplicemente il percorso della campagna standard. **«Cre
 
 **Punto di controllo:** In alto è visualizzata la campagna appena creata. La sua fonte è una versione sigillata ben precisa, non una bozza del mondo con lo stesso nome né un record di un’altra opera.
 
-[![Nella «Biblioteca delle opere», fai clic su «Nuova campagna». Se hai già una bozza, fai clic su «Continua la creazione». L’opzione Tavolo aperto è separata dalle campagne normali.](/images/tutorials/interactive/ttrpg-library.webp)](/images/tutorials/interactive/ttrpg-library.webp)
+[![Nella «Biblioteca delle opere», fai clic su «Nuova campagna». Se hai già una bozza, fai clic su «Continua la creazione». L’opzione Tavolo aperto è separata dalle campagne normali.](/images/tutorials/it/interactive/ttrpg-library.png)](/images/tutorials/it/interactive/ttrpg-library.png)
 
 *Figura 2: nella biblioteca delle opere fai clic su «Nuova campagna» oppure, se hai già una bozza, su «Continua la creazione». L’opzione per il gioco di ruolo da tavolo aperto è separata dalle campagne standard.*
 
 
-[![Nella pagina della fonte, verifica il nome e la versione del mondo, fai clic su «Seleziona questa versione», poi accedi all’area di produzione.](/images/tutorials/interactive/ttrpg-world-selection.webp)](/images/tutorials/interactive/ttrpg-world-selection.webp)
+[![Nella pagina della fonte, verifica il nome e la versione del mondo, fai clic su «Seleziona questa versione», poi accedi all’area di produzione.](/images/tutorials/it/interactive/ttrpg-world-selection.png)](/images/tutorials/it/interactive/ttrpg-world-selection.png)
 
 *Figura 3: nella pagina della fonte, verifica il nome e la versione del mondo, fai clic su «Seleziona questa versione» e poi accedi all’area di produzione.*
 
@@ -47,21 +47,21 @@ Apri il «Banco di produzione» e compila i campi nell’ordine indicato qui sot
 
 1. **Visione della campagna:** «Scoprire in una sera perché si sono spente le luci, concentrandosi sull’indagine e sulla trattativa, con ulteriori indizi anche in caso di fallimento». Prima di salvare, verifica chi sono i giocatori, dove si svolge l’apertura e qual è l’obiettivo.
 
-[![Inserisci l’obiettivo iniziale e le identità dei giocatori in «Visione della campagna». Il pulsante «Salva piano di produzione» in basso salva solo la configurazione.](/images/tutorials/interactive/ttrpg-vision.webp)](/images/tutorials/interactive/ttrpg-vision.webp)
+[![Inserisci l’obiettivo iniziale e le identità dei giocatori in «Visione della campagna». Il pulsante «Salva piano di produzione» in basso salva solo la configurazione.](/images/tutorials/it/interactive/ttrpg-vision.png)](/images/tutorials/it/interactive/ttrpg-vision.png)
 
 *Figura 4: inserisci l’obiettivo iniziale e le identità dei giocatori in «Visione della campagna». Il pulsante «Salva piano di produzione» in basso salva solo la configurazione.*
 
 
 2. **Regole e regole della casa:** Tra le regole proposte nell’interfaccia, scegli quelle adatte al tuo gruppo. La prima volta, mantieni le regole della casa predefinite. Prima di salvare, verifica che prove, risorse e avanzamento derivino dalle regole scelte: il testo descrittivo non può introdurre regole nuove.
 
-[![Scegli qui le «Regole di base». Le regole del villaggio hanno un elenco di autorizzazione separato. La prima volta puoi mantenere i valori predefiniti.](/images/tutorials/interactive/ttrpg-rules.webp)](/images/tutorials/interactive/ttrpg-rules.webp)
+[![Scegli qui le «Regole di base». Le regole del villaggio hanno un elenco di autorizzazione separato. La prima volta puoi mantenere i valori predefiniti.](/images/tutorials/it/interactive/ttrpg-rules.png)](/images/tutorials/it/interactive/ttrpg-rules.png)
 
 *Figura 5: Seleziona qui le «Regole di base». Le regole del villaggio hanno un elenco di autorizzazioni separato. La prima volta puoi mantenere il valore predefinito.*
 
 
 3. **Master e posti al tavolo:** Specifica se a condurre la partita sarà un master IA, un master umano o entrambi, e configura i posti effettivi dei giocatori. Prima di salvare, verifica quali giocatori sono persone, quali sono IA e a chi appartiene ciascun personaggio corrispondente.
 
-[![In «Conduzione e posti», scegli come condurre la partita, poi controlla uno per uno i posti riservati a persone o all’IA, la provenienza dei personaggi e i loro obiettivi privati.](/images/tutorials/interactive/ttrpg-seats.webp)](/images/tutorials/interactive/ttrpg-seats.webp)
+[![In «Conduzione e posti», scegli come condurre la partita, poi controlla uno per uno i posti riservati a persone o all’IA, la provenienza dei personaggi e i loro obiettivi privati.](/images/tutorials/it/interactive/ttrpg-seats.png)](/images/tutorials/it/interactive/ttrpg-seats.png)
 
 *Figura 6: In «Conduzione e posti», scegli la modalità di conduzione, poi controlla per ogni posto se è assegnato a una persona o all’IA, la provenienza del personaggio e gli obiettivi privati.*
 
@@ -78,7 +78,7 @@ Se non sai come strutturare il piano, presenta la visione sopra descritta in «D
 
 **Salvare la configurazione, salvare il piano da esaminare e avviare effettivamente la produzione sono operazioni distinte.** Se modifichi la configurazione, il vecchio piano da esaminare non viene sostituito automaticamente da uno nuovo. Quando compare «Configurazione modificata», aggiorna prima il piano e poi avvia la produzione.
 
-[![La pagina di conferma riepiloga le regole, i posti, la trama e le risorse multimediali. Leggi i diritti e i limiti, poi salva prima di generare o aggiornare il piano di verifica.](/images/tutorials/interactive/ttrpg-plan-confirmation.webp)](/images/tutorials/interactive/ttrpg-plan-confirmation.webp)
+[![La pagina di conferma riepiloga le regole, i posti, la trama e le risorse multimediali. Leggi i diritti e i limiti, poi salva prima di generare o aggiornare il piano di verifica.](/images/tutorials/it/interactive/ttrpg-plan-confirmation.png)](/images/tutorials/it/interactive/ttrpg-plan-confirmation.png)
 
 *Figura 7: La pagina di conferma riepiloga le regole, i posti, la trama e le risorse multimediali. Leggi i diritti e i limiti, poi salva prima di generare o aggiornare il piano di revisione.*
 

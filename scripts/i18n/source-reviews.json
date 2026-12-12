@@ -22675,7 +22675,7 @@
     },
     {
       "file": "src/pages/TtrpgPage.tsx",
-      "contentHash": "c008cf0b8fd82d246463cd0cc5692ff05b730086624015e9bc1e31d7497426cb",
+      "contentHash": "b49fecdb070e111d812a92a00ddb02d072cb4ba4d655ba100fafaa01cf02dd53",
       "literalHash": "b59b8c4ce3cd7d29699cd4a2be32911db218893417f66252e3e095233fbecf47",
       "count": 1,
       "category": "machine-contract",
@@ -22724,12 +22724,16 @@
         {
           "path": "tests/fixtures/i18n/product-navigation-route-source-review-20261210.json",
           "sha256": "49b17e5a3c36f7eba6fe7d879b36513414f72ad6fe4a616bc50d809e7cfc6754"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-default-machine-review-20261212.json",
+          "sha256": "8bf676d9b780e315f398dffa1d4e7bbd82d8e57eef31a1a92e3e335578f73449"
         }
       ]
     },
     {
       "file": "src/pages/TtrpgPage.tsx",
-      "contentHash": "c008cf0b8fd82d246463cd0cc5692ff05b730086624015e9bc1e31d7497426cb",
+      "contentHash": "b49fecdb070e111d812a92a00ddb02d072cb4ba4d655ba100fafaa01cf02dd53",
       "literalHash": "89cbf08fdefb8bf282ede15731791e59d4503a6622284479286b2f8a8d8b3a76",
       "count": 1,
       "category": "machine-contract",
@@ -22778,6 +22782,10 @@
         {
           "path": "tests/fixtures/i18n/product-navigation-route-source-review-20261210.json",
           "sha256": "49b17e5a3c36f7eba6fe7d879b36513414f72ad6fe4a616bc50d809e7cfc6754"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-default-machine-review-20261212.json",
+          "sha256": "8bf676d9b780e315f398dffa1d4e7bbd82d8e57eef31a1a92e3e335578f73449"
         }
       ]
     },
@@ -23863,7 +23871,7 @@
     },
     {
       "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
-      "contentHash": "ce64acdf3fe6fda8e7ae8d0fec024eb6a8b36a1663a7f1240241ae86d132a82f",
+      "contentHash": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6",
       "literalHash": "e4330f96345c34428d2ee3d4efb7de5d306220537d688ab3f008aa642b79f5c0",
       "count": 1,
       "reason": "Tailwind CSS utility class list assigned to labelClass; not the label content.",
@@ -23900,6 +23908,10 @@
         {
           "path": "tests/fixtures/i18n/render-helper-caption-source-review-20261211.json",
           "sha256": "cf1cd942a20f80d74a26beba17175ed9d8af85b519fbd7b77e3256903a75a5af"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-default-machine-review-20261212.json",
+          "sha256": "8bf676d9b780e315f398dffa1d4e7bbd82d8e57eef31a1a92e3e335578f73449"
         }
       ]
     },
@@ -28153,7 +28165,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28171,7 +28183,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28189,7 +28201,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28207,7 +28219,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28225,7 +28237,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28243,7 +28255,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28261,7 +28273,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28279,7 +28291,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28297,7 +28309,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28315,7 +28327,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28333,7 +28345,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28351,7 +28363,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28369,7 +28381,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28387,7 +28399,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28405,7 +28417,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28423,7 +28435,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28441,7 +28453,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28459,7 +28471,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28477,7 +28489,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28495,7 +28507,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28513,7 +28525,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28531,7 +28543,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28549,7 +28561,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28567,7 +28579,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28585,7 +28597,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -28603,7 +28615,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -28621,7 +28633,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -28639,7 +28651,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -28657,7 +28669,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -28675,7 +28687,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -28693,7 +28705,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -28711,7 +28723,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -28729,7 +28741,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -28747,7 +28759,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -28765,7 +28777,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -28783,7 +28795,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -28801,7 +28813,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -28819,7 +28831,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -28837,7 +28849,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -28855,7 +28867,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -28873,7 +28885,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -28891,7 +28903,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -28909,7 +28921,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -28927,7 +28939,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -28945,7 +28957,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -28963,7 +28975,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -28981,7 +28993,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -28999,7 +29011,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -29017,7 +29029,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -29035,7 +29047,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -29053,7 +29065,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -29071,7 +29083,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -29089,7 +29101,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -29107,7 +29119,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -29125,7 +29137,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b859e8e7a62b5ee79b5897c3f3a4ef97b35ff069e0a93992559be08e6d50858a"
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -29152,6 +29164,916 @@
         {
           "path": "tests/fixtures/i18n/controller-message-style-review-20261212.json",
           "sha256": "a633f11db4078e467ac6f9322c4eebeb06c3772345108cdf16304f772955717b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/authoring-settings.ts",
+      "contentHash": "2daca6df2c59dbfb1f48762beebe7131576e586237719d6c206b052eedfc04ae",
+      "literalHash": "396363381c7092757ccf783e9f6b1299b48af52517408aeb7f2300217de86c70",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stored rules-default discriminant; production-compiler.ts maps this exact sentinel to each ruleset starting tier. The UI separately localizes its placeholder.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ttrpg-default-machine-review-20261212.json",
+          "sha256": "8bf676d9b780e315f398dffa1d4e7bbd82d8e57eef31a1a92e3e335578f73449"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "contentHash": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6",
+      "literalHash": "a0ea051e64b7c6fb07e979e7e96b45436f9df5eaf401dd58b607b59a31fea523",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Tailwind utility classes assigned to inputClass; not displayed text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ttrpg-default-machine-review-20261212.json",
+          "sha256": "8bf676d9b780e315f398dffa1d4e7bbd82d8e57eef31a1a92e3e335578f73449"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "contentHash": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6",
+      "literalHash": "9ed2ebfd4b78fcd904ea9cd78983d213884c60e858dd1ea12b50fd41789adba7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable React step keys; displayed title and accessible label already read the corresponding sfStepLabels translation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ttrpg-default-machine-review-20261212.json",
+          "sha256": "8bf676d9b780e315f398dffa1d4e7bbd82d8e57eef31a1a92e3e335578f73449"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "contentHash": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6",
+      "literalHash": "5fbef4cd008dd454fe0218dab0508f5bb9e24ffabd4b76a386bd6baf126ed06c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable React step keys; displayed title and accessible label already read the corresponding sfStepLabels translation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ttrpg-default-machine-review-20261212.json",
+          "sha256": "8bf676d9b780e315f398dffa1d4e7bbd82d8e57eef31a1a92e3e335578f73449"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "contentHash": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6",
+      "literalHash": "c2c7692fccaf13c613b1ce3970ba59c5d2a5b23609a99da46bd3de356c72a8da",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable React step keys; displayed title and accessible label already read the corresponding sfStepLabels translation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ttrpg-default-machine-review-20261212.json",
+          "sha256": "8bf676d9b780e315f398dffa1d4e7bbd82d8e57eef31a1a92e3e335578f73449"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "contentHash": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6",
+      "literalHash": "270940128935cd16b0dd917d80c399316fffb6f125a932761d33838ad476b22a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable React step keys; displayed title and accessible label already read the corresponding sfStepLabels translation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ttrpg-default-machine-review-20261212.json",
+          "sha256": "8bf676d9b780e315f398dffa1d4e7bbd82d8e57eef31a1a92e3e335578f73449"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "contentHash": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6",
+      "literalHash": "f3bc96bee78375436c3fad8d9f8cd73c4cef5abbe2b5db28f636557354c7e140",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable React step keys; displayed title and accessible label already read the corresponding sfStepLabels translation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ttrpg-default-machine-review-20261212.json",
+          "sha256": "8bf676d9b780e315f398dffa1d4e7bbd82d8e57eef31a1a92e3e335578f73449"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "contentHash": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6",
+      "literalHash": "50e0b4e250504ddfac129db4f2d5ff6f2be7c0afab4c81b6a992c209351bd1cf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable React step keys; displayed title and accessible label already read the corresponding sfStepLabels translation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ttrpg-default-machine-review-20261212.json",
+          "sha256": "8bf676d9b780e315f398dffa1d4e7bbd82d8e57eef31a1a92e3e335578f73449"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "contentHash": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6",
+      "literalHash": "986d08191229fba9eb7852bcfae9afa9b83e178b79fb2f316a2830282ded25e5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable React step keys; displayed title and accessible label already read the corresponding sfStepLabels translation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ttrpg-default-machine-review-20261212.json",
+          "sha256": "8bf676d9b780e315f398dffa1d4e7bbd82d8e57eef31a1a92e3e335578f73449"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "contentHash": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6",
+      "literalHash": "2cb1fa20139491058a2bbbbf50927185047b75cf46ae5e351bb50b4720c24f42",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable React step keys; displayed title and accessible label already read the corresponding sfStepLabels translation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ttrpg-default-machine-review-20261212.json",
+          "sha256": "8bf676d9b780e315f398dffa1d4e7bbd82d8e57eef31a1a92e3e335578f73449"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "contentHash": "1d4431f2f137eb3417f7cef1eedd05c172ea89c4a2d2e70ad300d35a67e768f6",
+      "literalHash": "55c9249176f1feaf7978b0b41cf78b92c6807001981df30a2f6dbdf8e19881c2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable React step keys; displayed title and accessible label already read the corresponding sfStepLabels translation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ttrpg-default-machine-review-20261212.json",
+          "sha256": "8bf676d9b780e315f398dffa1d4e7bbd82d8e57eef31a1a92e3e335578f73449"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/interactive/ttrpg-library.webp",
+      "contentHash": "7e569a4e0d30d43cb8c605d0282b8909f97bddf94fa56621a33100637b4a6ca9",
+      "literalHash": "7e569a4e0d30d43cb8c605d0282b8909f97bddf94fa56621a33100637b4a6ca9",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/en/interactive/ttrpg-library.png",
+      "contentHash": "d8f2bd40f2f36f4b76336c708852181d14d8147b18ec4484366ad7bd51fe7dd9",
+      "literalHash": "d8f2bd40f2f36f4b76336c708852181d14d8147b18ec4484366ad7bd51fe7dd9",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/fr/interactive/ttrpg-library.png",
+      "contentHash": "139993ea9486ba003d554f160a7b368b2e061181c89d7cf38e363ecc7e1919a6",
+      "literalHash": "139993ea9486ba003d554f160a7b368b2e061181c89d7cf38e363ecc7e1919a6",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/de/interactive/ttrpg-library.png",
+      "contentHash": "bc30a7f52209b5918a70e355f01dfb40eaf28f09c6e215aef240a73ee9986dc6",
+      "literalHash": "bc30a7f52209b5918a70e355f01dfb40eaf28f09c6e215aef240a73ee9986dc6",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/it/interactive/ttrpg-library.png",
+      "contentHash": "bae10ae1089431803228d53b9af6179a6671abfc69f80b167c92592a3330e54c",
+      "literalHash": "bae10ae1089431803228d53b9af6179a6671abfc69f80b167c92592a3330e54c",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/es/interactive/ttrpg-library.png",
+      "contentHash": "2e81712016b179f050c368f0f1db42727af0a8558aa09d2fdf6b6f2d148a292d",
+      "literalHash": "2e81712016b179f050c368f0f1db42727af0a8558aa09d2fdf6b6f2d148a292d",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/interactive/ttrpg-world-selection.webp",
+      "contentHash": "fb77535f6bdc27d26f496ce8befcc739b69a8c2c76ddf168c526e976f6739900",
+      "literalHash": "fb77535f6bdc27d26f496ce8befcc739b69a8c2c76ddf168c526e976f6739900",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/en/interactive/ttrpg-world-selection.png",
+      "contentHash": "bff3179393c610f426ba21e3fbe6d2e48e7241b4ea916a13aa2357fb8e1d563a",
+      "literalHash": "bff3179393c610f426ba21e3fbe6d2e48e7241b4ea916a13aa2357fb8e1d563a",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/fr/interactive/ttrpg-world-selection.png",
+      "contentHash": "8657dfa51f9dc5e459dc5e476d20707de839f02285bcecd011fe898fe696c50d",
+      "literalHash": "8657dfa51f9dc5e459dc5e476d20707de839f02285bcecd011fe898fe696c50d",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/de/interactive/ttrpg-world-selection.png",
+      "contentHash": "03c6d78baa95154d11cec149235c6e8898358b8cbfa76a9ba9567ae6a857d937",
+      "literalHash": "03c6d78baa95154d11cec149235c6e8898358b8cbfa76a9ba9567ae6a857d937",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/it/interactive/ttrpg-world-selection.png",
+      "contentHash": "8b695a4495df636de7b8a73c35769dc30f4de7548172fa705827958d13017fc9",
+      "literalHash": "8b695a4495df636de7b8a73c35769dc30f4de7548172fa705827958d13017fc9",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/es/interactive/ttrpg-world-selection.png",
+      "contentHash": "66b61c812a2e63e61c5862c10fca05484405b484a6c09e88a7c0ea898743bd06",
+      "literalHash": "66b61c812a2e63e61c5862c10fca05484405b484a6c09e88a7c0ea898743bd06",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/interactive/ttrpg-vision.webp",
+      "contentHash": "b73c494e5184f459f398bf84a6f092a667615c023e614253f091eb90d2a6c4b2",
+      "literalHash": "b73c494e5184f459f398bf84a6f092a667615c023e614253f091eb90d2a6c4b2",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/en/interactive/ttrpg-vision.png",
+      "contentHash": "4efe448f5b3c0b6d5db592c7b2f402043fdcb1b57065b60aa108430a91f4337a",
+      "literalHash": "4efe448f5b3c0b6d5db592c7b2f402043fdcb1b57065b60aa108430a91f4337a",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/fr/interactive/ttrpg-vision.png",
+      "contentHash": "7af13543f308c0a154779d81fead02c03a737713cfdf6365e5a32ce4524db18f",
+      "literalHash": "7af13543f308c0a154779d81fead02c03a737713cfdf6365e5a32ce4524db18f",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/de/interactive/ttrpg-vision.png",
+      "contentHash": "2a320ce63ae7f8608acdc7ac2671176b62f409a52fab27ba39ee5b509b85537f",
+      "literalHash": "2a320ce63ae7f8608acdc7ac2671176b62f409a52fab27ba39ee5b509b85537f",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/it/interactive/ttrpg-vision.png",
+      "contentHash": "cca56026cc13ecc0855706d5e24d101de3081f9d3839ceba3b83cb9d7e203f42",
+      "literalHash": "cca56026cc13ecc0855706d5e24d101de3081f9d3839ceba3b83cb9d7e203f42",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/es/interactive/ttrpg-vision.png",
+      "contentHash": "1e02098c956e29bc15cd22ee64a00233ee2d98d486ab014a5f44df5fc58f168d",
+      "literalHash": "1e02098c956e29bc15cd22ee64a00233ee2d98d486ab014a5f44df5fc58f168d",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/interactive/ttrpg-rules.webp",
+      "contentHash": "f65acb3d7031788c87c62dcb6dd474190d6739a26faba4603d8567aba3dfd24f",
+      "literalHash": "f65acb3d7031788c87c62dcb6dd474190d6739a26faba4603d8567aba3dfd24f",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/en/interactive/ttrpg-rules.png",
+      "contentHash": "397061eb4082567f5606a5b83f7058303ebdb97a37c64c0cde4ed73951f3e525",
+      "literalHash": "397061eb4082567f5606a5b83f7058303ebdb97a37c64c0cde4ed73951f3e525",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/fr/interactive/ttrpg-rules.png",
+      "contentHash": "7ae65998b9fa6044ed25964d5253c706b61a0d7c8f3bae40e5a4c12998e83bc4",
+      "literalHash": "7ae65998b9fa6044ed25964d5253c706b61a0d7c8f3bae40e5a4c12998e83bc4",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/de/interactive/ttrpg-rules.png",
+      "contentHash": "c17b7281ff5ab6f8237f9f52ebc1c47f68b7baa03b1a186bd3d1fcb6aa9bfeb4",
+      "literalHash": "c17b7281ff5ab6f8237f9f52ebc1c47f68b7baa03b1a186bd3d1fcb6aa9bfeb4",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/it/interactive/ttrpg-rules.png",
+      "contentHash": "ab20324ea740de80e59216e6f160fb5a28cf9c1517fdfdec58edc4a94911605c",
+      "literalHash": "ab20324ea740de80e59216e6f160fb5a28cf9c1517fdfdec58edc4a94911605c",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/es/interactive/ttrpg-rules.png",
+      "contentHash": "0c680e7a6eec4e4313d70eaa532ecfe5dd8f88b71d87b7d68aa3f1a841516db9",
+      "literalHash": "0c680e7a6eec4e4313d70eaa532ecfe5dd8f88b71d87b7d68aa3f1a841516db9",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/interactive/ttrpg-seats.webp",
+      "contentHash": "aaae939f29ce9b257927180f428d1ab5b2f32b74368ad861400c4d035a111fe0",
+      "literalHash": "aaae939f29ce9b257927180f428d1ab5b2f32b74368ad861400c4d035a111fe0",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/en/interactive/ttrpg-seats.png",
+      "contentHash": "bcdaca4cc6078da474819ba3ce6b05db019ffb444cce0c3c363b02111710e578",
+      "literalHash": "bcdaca4cc6078da474819ba3ce6b05db019ffb444cce0c3c363b02111710e578",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/fr/interactive/ttrpg-seats.png",
+      "contentHash": "580083824b43c0712ab657285e1ba6ead2f6f81f2a48f3bf38c932ad8d043337",
+      "literalHash": "580083824b43c0712ab657285e1ba6ead2f6f81f2a48f3bf38c932ad8d043337",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/de/interactive/ttrpg-seats.png",
+      "contentHash": "71d550585e59272546d3f2e8a996a7de1a6f1d2b4e91ca77efd3873c4fcc7ca6",
+      "literalHash": "71d550585e59272546d3f2e8a996a7de1a6f1d2b4e91ca77efd3873c4fcc7ca6",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/it/interactive/ttrpg-seats.png",
+      "contentHash": "5aeff30f550f9caa124192b2d92efde26959821aaacfe322fb7e81fcb382a023",
+      "literalHash": "5aeff30f550f9caa124192b2d92efde26959821aaacfe322fb7e81fcb382a023",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/es/interactive/ttrpg-seats.png",
+      "contentHash": "c5fa612e637123ebd4c32b414cfd1e385f2e75aac08410f251759c0907fc0514",
+      "literalHash": "c5fa612e637123ebd4c32b414cfd1e385f2e75aac08410f251759c0907fc0514",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/interactive/ttrpg-plan-confirmation.webp",
+      "contentHash": "84593956faf18e88ea62e4f0b9aea0dac5d6639c7b684609687ec18a146f4544",
+      "literalHash": "84593956faf18e88ea62e4f0b9aea0dac5d6639c7b684609687ec18a146f4544",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/en/interactive/ttrpg-plan-confirmation.png",
+      "contentHash": "65e596af143c2efe98d0cfd5f4e00c0cce81ea633d19f63f70b31c28d75fa87a",
+      "literalHash": "65e596af143c2efe98d0cfd5f4e00c0cce81ea633d19f63f70b31c28d75fa87a",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/fr/interactive/ttrpg-plan-confirmation.png",
+      "contentHash": "404400726f7b4b60fae20f448dfbb8770fe0e34ad01a5fd70084d1a164ec8eb6",
+      "literalHash": "404400726f7b4b60fae20f448dfbb8770fe0e34ad01a5fd70084d1a164ec8eb6",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/de/interactive/ttrpg-plan-confirmation.png",
+      "contentHash": "e98a56a137ba39cf519e8fa4d2be69b5360c61590bc2a262af80e514a74ef463",
+      "literalHash": "e98a56a137ba39cf519e8fa4d2be69b5360c61590bc2a262af80e514a74ef463",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/it/interactive/ttrpg-plan-confirmation.png",
+      "contentHash": "4c22ed329c9166d57b26a1fd72aee01b8eef43687dc84f896da9055a30102502",
+      "literalHash": "4c22ed329c9166d57b26a1fd72aee01b8eef43687dc84f896da9055a30102502",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/es/interactive/ttrpg-plan-confirmation.png",
+      "contentHash": "d450ed9300f885960fe72ae05a34f5bc9fd183c6b920b8c0316925be22e51c08",
+      "literalHash": "d450ed9300f885960fe72ae05a34f5bc9fd183c6b920b8c0316925be22e51c08",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/interactive/shared-world-release.webp",
+      "contentHash": "8b5b02d3980c5f8dd9ff8281e6207d66ce64ae457987d378e9ebe58de35b0e1e",
+      "literalHash": "8b5b02d3980c5f8dd9ff8281e6207d66ce64ae457987d378e9ebe58de35b0e1e",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/en/interactive/shared-world-release.png",
+      "contentHash": "f994836bbaa3f2626a2f2a5d8627e6b941cd5d0010a6170863ce533177f62e07",
+      "literalHash": "f994836bbaa3f2626a2f2a5d8627e6b941cd5d0010a6170863ce533177f62e07",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/fr/interactive/shared-world-release.png",
+      "contentHash": "518f9ed7b5ba6757613df62ae7b162dcca8247f9834bfd93a0506cabc0433677",
+      "literalHash": "518f9ed7b5ba6757613df62ae7b162dcca8247f9834bfd93a0506cabc0433677",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/de/interactive/shared-world-release.png",
+      "contentHash": "5c276ad9ec00466b58cb1b48d7f1558d0ae2b9f6d6fd3e85c2ce85ed7d16de49",
+      "literalHash": "5c276ad9ec00466b58cb1b48d7f1558d0ae2b9f6d6fd3e85c2ce85ed7d16de49",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/it/interactive/shared-world-release.png",
+      "contentHash": "87127bf9d1ebcfa7fd4be16cef2f24e39d2364f1783c7d9c435b7a65010328c4",
+      "literalHash": "87127bf9d1ebcfa7fd4be16cef2f24e39d2364f1783c7d9c435b7a65010328c4",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/es/interactive/shared-world-release.png",
+      "contentHash": "940ae5a6b229f8b12607c7575199912bf97621babdefc14abdccf7bf1045241b",
+      "literalHash": "940ae5a6b229f8b12607c7575199912bf97621babdefc14abdccf7bf1045241b",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Exact current project UI with five native editions. Author Work text retained only at the four provenance-checked catalog fields; fixed labels, defaults, instructions and titles read the sole master table. Captures use one isolated source/draft and readonly language displays.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
+          "sha256": "9c2631ce96bf4fec7bcaf7184062cd79b48fcdccb624853601f0445a4c2c76fb"
         }
       ]
     }

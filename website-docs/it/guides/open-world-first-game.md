@@ -27,7 +27,7 @@ Apri un’opera autonoma di narrativa lunga o breve e seleziona «Deriva prima u
 
 Selezionare una fonte non avvia la produzione. I record precedenti che usano direttamente un romanzo come fonte possono essere conservati per verifiche e tracciabilità. Non usarli per avviare una nuova produzione aggirando l’attuale requisito di un mondo sigillato.
 
-[![In «Versioni e archiviazione», congela prima la revisione e pubblica una versione del mondo, poi passala a un prodotto specifico dalla sezione a destra. In questo passaggio non viene ancora creato alcun gioco.](/images/tutorials/interactive/shared-world-release.webp)](/images/tutorials/interactive/shared-world-release.webp)
+[![In «Versioni e archiviazione», congela prima la revisione e pubblica una versione del mondo, poi passala a un prodotto specifico dalla sezione a destra. In questo passaggio non viene ancora creato alcun gioco.](/images/tutorials/it/interactive/shared-world-release.png)](/images/tutorials/it/interactive/shared-world-release.png)
 
 *Figura 1: In «Versioni e archiviazione», congela prima la revisione e pubblica una versione del mondo, poi trasferiscila al prodotto specifico dal pannello di destra. A questo punto il gioco non è ancora stato creato.*
 

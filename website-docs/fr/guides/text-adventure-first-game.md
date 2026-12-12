@@ -15,7 +15,7 @@ L’auteur peut d’abord dériver explicitement un brouillon de monde à partir
 
 Vérifiez les appels aux modèles de texte et le routage des tâches dans les [Paramètres des modèles](/fr/getting-started/model-config). Si vous optez pour des illustrations, vérifiez aussi le service d’images actuellement utilisé et l’origine des droits d’utilisation. Effectuez d’abord une [sauvegarde complète](/fr/guides/backup-restore) et prévoyez un budget acceptable pour les appels. Consultez séparément les estimations des modèles et les factures des fournisseurs.
 
-[![Dans « Versions et archivage », figez d’abord la révision et publiez une version de l’univers, puis transmettez-la à un produit précis depuis le côté droit. Aucun jeu n’est encore créé à cette étape.](/images/tutorials/interactive/shared-world-release.webp)](/images/tutorials/interactive/shared-world-release.webp)
+[![Dans « Versions et archivage », figez d’abord la révision et publiez une version de l’univers, puis transmettez-la à un produit précis depuis le côté droit. Aucun jeu n’est encore créé à cette étape.](/images/tutorials/fr/interactive/shared-world-release.png)](/images/tutorials/fr/interactive/shared-world-release.png)
 
 *Figure 1 : Dans « Versions et archivage », figez la révision et publiez une version du monde, puis transmettez-la au produit voulu depuis le panneau de droite. À ce stade, le jeu n’a pas encore été créé.*
 

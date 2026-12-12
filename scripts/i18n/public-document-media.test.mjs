@@ -21,7 +21,7 @@ test('only the five reviewed screenshots select complete locale editions and ret
 
 test('all reviewed original assets and native screenshots have exact witnessed bytes and dimensions',()=>{
   const result=checkPublicDocumentMedia(process.cwd())
-  assert.equal(result.sources,14);assert.equal(result.editions,50);assert.equal(result.locales,5)
+  assert.equal(result.sources,21);assert.equal(result.editions,85);assert.equal(result.locales,5)
 })
 
 test('missing editions, altered evidence, traversal, source drift and substituted images fail before document generation',()=>{

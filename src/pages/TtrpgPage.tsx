@@ -1,3 +1,4 @@
+import { getLang } from "../i18n"
 import { getUpperProductNavigation } from '../i18n/upper-product-navigation'
 import { ProjectCopyText as SfFeedbackText2 } from "../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../i18n/project-message-state"
@@ -115,7 +116,7 @@ export default function TtrpgPage() {
     [busy, setBusy] = useState(false),
     [menu, setMenu] = useState(false),
     [innerMenu, setInnerMenu] = useState(false);
-  const [settings, setSettings] = useState(() => newOpen ? defaultTtrpgSettingsV2('open') : defaultTtrpgSettings()),
+  const [settings, setSettings] = useState(() => newOpen ? defaultTtrpgSettingsV2('open', getLang()) : defaultTtrpgSettings(getLang())),
     [title, setTitle] = useState(""),
     [dirty, setDirty] = useState(false),
     [search, setSearch] = useState("");
@@ -229,7 +230,7 @@ export default function TtrpgPage() {
     if (!dirty) {
       if (!row && readCreatedRouteHandoff()) return;
       setSettings(
-        row?.draft ? settingsFromTtrpgDraft(row.draft) : newOpen ? defaultTtrpgSettingsV2('open') : defaultTtrpgSettings(),
+        row?.draft ? settingsFromTtrpgDraft(row.draft) : newOpen ? defaultTtrpgSettingsV2('open', getLang()) : defaultTtrpgSettings(getLang()),
       );
       setTitle(row?.work.title ?? "");
       setEditBasis(scope && row?.draft ? { scope, revision: row.draft.revision } : null);
@@ -322,7 +323,7 @@ export default function TtrpgPage() {
       throw new SfProjectCopyError("/source_672d3af92c02aa2059beac34", '正在编辑的方案与当前作品不一致，本窗口修改已保留，请先下载修改副本再载入最新方案');
     if (row && scope && row.draft) {
       if (!editBasis) throw new SfProjectCopyError("/source_853cc209aed70c9ed2ae64b8", '方案尚未载入完成，请稍后再保存');
-      const nextTitle = title || '未命名战役';
+      const nextTitle = title || getSfHelperCopy().text("/source_d3e6c1fadf37d08a7a5da4de");
       const saved = await saveTtrpgDraft(
         scope,
         editBasis.revision,
@@ -344,7 +345,7 @@ export default function TtrpgPage() {
     }
     if (row)
       throw new SfProjectCopyError("/source_6a8644e0b8fe3ed62f7decba", "此作品已有旧制作记录，请在制作流程中继续；新配置请从作品库新建");
-    const made = await createTtrpgDraft(title || "未命名战役", settings);
+    const made = await createTtrpgDraft(title || getSfHelperCopy().text("/source_d3e6c1fadf37d08a7a5da4de"), settings);
     const target = { project: made.project, work: made.work };
     createdRouteHandoff.current = target;
     setDirty(false);
@@ -421,8 +422,9 @@ export default function TtrpgPage() {
         <SfProjectMessage3 id="/source_dc423ec488332d701a5f1ff5" /></button>
     </section>
   );
-  const compileRevision = (revisionChoice?: 'revise-pending-stage-policy' | 'revise-pending-compatible-opening' | 'revise-pending-authoring') =>
-    void run(async () => {
+  const compileRevision = (revisionChoice?: 'revise-pending-stage-policy' | 'revise-pending-compatible-opening' | 'revise-pending-authoring') => {
+    const locale = getLang();
+    return void run(async () => {
       await flushPendingEditsV1();
       const target = dirty || !row ? await save() : row;
       const targetScope = {
@@ -437,10 +439,11 @@ export default function TtrpgPage() {
       }
       const id = revisionChoice
         ? await prepareTtrpgOpenProductionBriefV3({ scope: targetScope, revision: latest.revision, ...(revisionChoice === 'revise-pending-stage-policy' ? { stagePolicyRevision: revisionChoice } : revisionChoice === 'revise-pending-authoring' ? { authoringRevision: revisionChoice } : { openingRevision: revisionChoice }) })
-        : await prepareTtrpgBrief(targetScope, latest.revision);
+        : await prepareTtrpgBrief(targetScope, latest.revision, locale);
       navigate(path("agent", target, `&production=${id}`));
       setNotice(settings.runFormat === 'open' ? new SfFeedbackText("/source_6d43a6aa1113e88b0c189ec3", '开放审查方案已保存，请核对并到制作页明确开始。') : new SfFeedbackText("/source_a2b55757b364d8e16c0cc756", '审查方案已保存，请比较提案并确认。尚未开始制作。'));
     });
+  };
   const compile = () => compileRevision();
   const compileStagePolicyRevision = () => compileRevision('revise-pending-stage-policy');
   const compileCompatibleOpeningRevision = () => compileRevision('revise-pending-compatible-opening');
@@ -564,16 +567,16 @@ export default function TtrpgPage() {
                 {(primary === "workbench"
                   ? [
                       {
-                        label: "S2 · 方案与配置",
+                        label: getSfHelperCopy().text("/source_855b3d9e6dd8a86491f777b9"),
                         pages: [
                           ...TTRPG_SETUP_PAGES.slice(0, -1),
-                          ["agent", "方案会谈"],
+                          ["agent", getSfHelperCopy().text("/source_443cf6466103a01ce0a197c1")],
                           TTRPG_SETUP_PAGES[8],
                         ],
                       },
-                      { label: "S3 · 制作与检查", pages: TTRPG_BUILD_PAGES },
+                      { label: getSfHelperCopy().text("/source_658781e6907a54731a250b06"), pages: TTRPG_BUILD_PAGES },
                     ]
-                  : [{ label: "游玩与团局", pages: TTRPG_PLAY_PAGES }]
+                  : [{ label: getSfHelperCopy().text("/source_8e96f1b27d421b6af13d1b3c"), pages: TTRPG_PLAY_PAGES }]
                 ).map((g) => (
                   <section key={g.pages[0][0]}>
                     <h3>{nativeNavigation.groupLabel(g.pages[0][0])}</h3>
@@ -609,7 +612,7 @@ export default function TtrpgPage() {
                   navigate(`/ttrpg/seats?project=${seatApprovalDraft.owner.projectId}&work=${seatApprovalDraft.owner.workId}`);
                 }}><SfProjectMessage id="/source_eef79a5ddb132b98ef8746b3" /></button>
                 <button type="button" className="lf-action" disabled={busy} onClick={() => void run(async () => {
-                  await downloadTextFile(JSON.stringify({ purpose: 'unsaved-seat-approval-comparison', ...seatApprovalDraft }, null, 2), '跑团-待确认批准配置.json', 'application/json');
+                  await downloadTextFile(JSON.stringify({ purpose: 'unsaved-seat-approval-comparison', ...seatApprovalDraft }, null, 2), getSfHelperCopy().text("/source_0a1b656ed982f59a6ddb8e6d"), 'application/json');
                 })}><SfProjectMessage id="/source_5f608596fea30b1bac0ba26e" /></button>
                 <button type="button" className="lf-action" disabled={busy} onClick={() => discardSeatApprovalCopy(seatApprovalDraft)}><SfProjectMessage id="/source_6b57f23e25bd2797468480b0" /></button>
               </div>
@@ -621,7 +624,7 @@ export default function TtrpgPage() {
                 <button className="lf-action" disabled={busy} onClick={() => void run(async () => {
                   await flushPendingEditsV1();
                   await downloadTextFile(JSON.stringify({ productType: 'ttrpg', purpose: 'unsaved-authoring-comparison',
-                    scope: editBasis?.scope, baseRevision: editBasis?.revision, title, settings }, null, 2), '跑团-未保存修改.json', 'application/json');
+                    scope: editBasis?.scope, baseRevision: editBasis?.revision, title, settings }, null, 2), getSfHelperCopy().text("/source_9b76ab38dc311125ed781383"), 'application/json');
                 })}><SfProjectMessage id="/source_6dc94856f0d154c7b177f0b1" /></button>
                 <button className="lf-action" disabled={(busy || !scope || !row?.draft) || !canAuthor} onClick={() => void run(async () => {
                   await flushPendingEditsV1();
@@ -654,7 +657,7 @@ export default function TtrpgPage() {
                             createdRouteHandoff.current = null;
                             setDirty(false);
                             setEditBasis(null);
-                            setSettings(defaultTtrpgSettings());
+                            setSettings(defaultTtrpgSettings(getLang()));
                             setTitle("");
                             navigate("/ttrpg/vision");
                           }}
@@ -662,7 +665,7 @@ export default function TtrpgPage() {
                           <SfProjectMessage id="/source_094663409ebdaf71fb904fb3" /></button>
                         {openPreview && <button className="lf-action" disabled={(busy || draftConflict) || !canAuthor} onClick={() => {
                           createdRouteHandoff.current = null;
-                          setDirty(false); setEditBasis(null); setSettings(defaultTtrpgSettingsV2('open')); setTitle(''); navigate('/ttrpg/vision?format=open');
+                          setDirty(false); setEditBasis(null); setSettings(defaultTtrpgSettingsV2('open', getLang())); setTitle(''); navigate('/ttrpg/vision?format=open');
                         }}><SfProjectMessage id="/source_d13b04dea392fd8b9fff6efb" /></button>}
                         <input
                           aria-label={sfProjectCopy.text("/source_218e26b299aa0be619e0a3e4")}
@@ -947,20 +950,20 @@ export default function TtrpgPage() {
                               </select>)}} /></label>
                             {(
                               [
-                                ["storyResourceKeys", "storySources", "故事"],
-                                ["characterResourceKeys", "characters", "人物"],
+                                ["storyResourceKeys", "storySources", getSfHelperCopy().text("/source_2a031ca1f3c959c9daecb639")],
+                                ["characterResourceKeys", "characters", getSfHelperCopy().text("/source_666fafff5315f505178076b1")],
                                 [
                                   "importantLocationResourceKeys",
                                   "importantLocations",
-                                  "地点",
+                                  getSfHelperCopy().text("/source_55b8aaed71d132f626a13a11"),
                                 ],
-                                ["artifactResourceKeys", "artifacts", "物品"],
+                                ["artifactResourceKeys", "artifacts", getSfHelperCopy().text("/source_ab42f07de8c8c114c5faf0ea")],
                                 [
                                   "codexEntryResourceKeys",
                                   "codexEntries",
-                                  "设定",
+                                  getSfHelperCopy().text("/source_d9b0425b985b71f443eaef59"),
                                 ],
-                                ["storyArcResourceKeys", "storyArcs", "故事线"],
+                                ["storyArcResourceKeys", "storyArcs", getSfHelperCopy().text("/source_e8968d4c3efe641c08dc456a")],
                               ] as const
                             ).map(([key, field, label]) => (
                               <fieldset disabled={!canAuthor} key={key}>
@@ -1109,7 +1112,7 @@ export default function TtrpgPage() {
                             void run(async () =>
                               await downloadJSON(
                                 await exportProjectJSON(scope.projectId),
-                                `${row?.work.title ?? "跑团"}.json`,
+                                `${row?.work.title ?? getSfHelperCopy().text("/source_e78824f3facddd170db4885d")}.json`,
                               ),
                             )
                           }

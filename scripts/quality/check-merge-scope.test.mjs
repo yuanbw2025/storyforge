@@ -2108,3 +2108,11 @@ test('creator brief defaults and their UI select language, author-draft recovery
     assert.ok(selected.units.includes('tests/regression/R-OPEN-WORLD5-creator-brief-ui.test.tsx'), file)
   }
 })
+
+test('tabletop default copy changes select the shared default, preservation and sentinel display checks', () => {
+  for (const file of ['src/lib/ttrpg/authoring-settings.ts', 'src/lib/ttrpg/authoring-contract.ts', 'src/lib/ttrpg/authoring-contract-v2.ts', 'src/lib/ttrpg/authoring-service.ts', 'src/components/ttrpg/TtrpgProductionWizard.tsx', 'src/pages/TtrpgPage.tsx', 'src/components/product/ProductProductionStudio.tsx']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-ttrpg-default-copy.test.tsx'), file)
+    assert.ok(plan([file], present).units.includes('tests/regression/R-TTRPG5-authoring.test.ts'), file)
+  }
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-ttrpg-default-copy.test.tsx'))
+})

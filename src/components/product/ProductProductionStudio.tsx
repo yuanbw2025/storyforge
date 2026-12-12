@@ -1,6 +1,6 @@
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import type { MessageParams } from '../../i18n/types'
-import { useTranslation } from '../../i18n'
+import { getLang, useTranslation } from '../../i18n'
 import {
   productProductionText, productProductionVisualLabel, productProductionLaneLabel, productProductionCommandLabel, type ProductProductionKey, productProductionMediaActionMessage, productProductionMediaModeLabel, productProductionMessage as notice,
   productProductionUiDisplay, productProductionFailureDisplay, productProductionOriginalDiagnostic, ProductProductionUiError, type ProductProductionUiText, productProductionLabels, productProductionSourceFacets,
@@ -845,7 +845,7 @@ export default function ProductProductionStudio(props: {
   useEffect(() => {
     let active = true
     void loadTtrpgProductionWizardV2().then(module => {
-      if (active) setTtrpgWizard(current => current ?? module.createDefaultTtrpgProductionWizardValueV2())
+      if (active) setTtrpgWizard(current => current ?? module.createDefaultTtrpgProductionWizardValueV2(getLang()))
     })
     return () => { active = false }
   }, [])
@@ -978,7 +978,7 @@ export default function ProductProductionStudio(props: {
         sourceOptions,
         sourceSelection,
         openingSituation,
-      }) : undefined,
+      }, lang) : undefined,
       aiTown: productType === 'ai-town' ? aiTownSettings : undefined,
       textAdventure: productType === 'text-adventure'
         ? toTextAdventureProductionBriefDraftV1(textAdventureWizard)

@@ -18,7 +18,7 @@ Une fois le travail terminé, vous devriez avoir quatre types de traces : un pla
 3. Dans les [paramètres des modèles](/fr/getting-started/model-config), configurez un modèle de texte et vérifiez le routage des tâches. Les appels au modèle lors de la production par IA, par le Gardien IA ou en mode ouvert peuvent entraîner des frais. Le fait qu’un exemple prêt à l’emploi fonctionne sans API ne signifie pas que votre propre campagne puisse se passer de modèle.
 4. Téléchargez d’abord une [sauvegarde complète](/fr/guides/backup-restore). Enregistrer localement, publier le jeu et créer un fichier de sauvegarde sont trois opérations distinctes.
 
-[![Dans « Versions et archivage », figez d’abord la révision et publiez une version de l’univers, puis transmettez-la à un produit précis depuis le côté droit. Aucun jeu n’est encore créé à cette étape.](/images/tutorials/interactive/shared-world-release.webp)](/images/tutorials/interactive/shared-world-release.webp)
+[![Dans « Versions et archivage », figez d’abord la révision et publiez une version de l’univers, puis transmettez-la à un produit précis depuis le côté droit. Aucun jeu n’est encore créé à cette étape.](/images/tutorials/fr/interactive/shared-world-release.png)](/images/tutorials/fr/interactive/shared-world-release.png)
 
 *Figure 1 : Dans « Versions et archivage », figez la révision et publiez une version du monde, puis transmettez-la au produit voulu depuis le panneau de droite. À ce stade, le jeu n’a pas encore été créé.*
 
@@ -32,12 +32,12 @@ Pour commencer, suivez simplement le parcours de campagne standard. **« Créer 
 
 **Point de contrôle :** La campagne affichée en haut est celle qui vient d’être créée. Elle provient d’une version scellée bien précise, et non d’un brouillon de monde du même nom ni d’un enregistrement appartenant à une autre œuvre.
 
-[![Dans la « Bibliothèque d’œuvres », cliquez sur « Nouvelle campagne ». Si vous avez déjà un brouillon, cliquez sur « Poursuivre la création ». L’option de table ouverte est distincte des campagnes ordinaires.](/images/tutorials/interactive/ttrpg-library.webp)](/images/tutorials/interactive/ttrpg-library.webp)
+[![Dans la « Bibliothèque d’œuvres », cliquez sur « Nouvelle campagne ». Si vous avez déjà un brouillon, cliquez sur « Poursuivre la création ». L’option de table ouverte est distincte des campagnes ordinaires.](/images/tutorials/fr/interactive/ttrpg-library.png)](/images/tutorials/fr/interactive/ttrpg-library.png)
 
 *Figure 2 : dans la bibliothèque d’œuvres, cliquez sur « Nouvelle campagne » ou, si vous avez déjà un brouillon, sur « Poursuivre la création ». L’option de jeu de rôle sur table ouvert est distincte des campagnes classiques.*
 
 
-[![Sur la page de la source, vérifiez le nom du monde et sa version, cliquez sur « Sélectionner cette version », puis ouvrez l’espace de production.](/images/tutorials/interactive/ttrpg-world-selection.webp)](/images/tutorials/interactive/ttrpg-world-selection.webp)
+[![Sur la page de la source, vérifiez le nom du monde et sa version, cliquez sur « Sélectionner cette version », puis ouvrez l’espace de production.](/images/tutorials/fr/interactive/ttrpg-world-selection.png)](/images/tutorials/fr/interactive/ttrpg-world-selection.png)
 
 *Figure 3 : sur la page de la source, vérifiez le nom et la version du monde, cliquez sur « Sélectionner cette version », puis ouvrez l’espace de production.*
 
@@ -47,21 +47,21 @@ Ouvrez l’« Espace de production » et renseignez les champs dans l’ordre in
 
 1. **Vision de la campagne :** « Découvrir en une soirée pourquoi les lumières se sont éteintes, en privilégiant l’enquête et la négociation, avec d’autres indices même en cas d’échec. » Avant d’enregistrer, vérifiez qui sont les joueurs, où se déroule l’ouverture et quel est l’objectif.
 
-[![Renseignez l’objectif de départ et l’identité des joueurs dans « Vision de la campagne ». Le bouton « Enregistrer le plan de production », en bas, n’enregistre que la configuration.](/images/tutorials/interactive/ttrpg-vision.webp)](/images/tutorials/interactive/ttrpg-vision.webp)
+[![Renseignez l’objectif de départ et l’identité des joueurs dans « Vision de la campagne ». Le bouton « Enregistrer le plan de production », en bas, n’enregistre que la configuration.](/images/tutorials/fr/interactive/ttrpg-vision.png)](/images/tutorials/fr/interactive/ttrpg-vision.png)
 
 *Figure 4 : Renseignez l’objectif de départ et l’identité des joueurs dans « Vision de la campagne ». Le bouton « Enregistrer le plan de production », en bas, enregistre uniquement la configuration.*
 
 
 2. **Règles et règles maison :** Choisissez parmi les règles proposées dans l’interface celles qui conviennent à votre groupe. La première fois, conservez les règles maison par défaut. Avant d’enregistrer, vérifiez que les tests, les ressources et la progression découlent des règles choisies : le texte descriptif ne peut pas créer de nouvelles règles.
 
-[![Choisissez ici les « Règles de base ». Les règles du village ont leur propre liste d’autorisation. Vous pouvez conserver les valeurs par défaut la première fois.](/images/tutorials/interactive/ttrpg-rules.webp)](/images/tutorials/interactive/ttrpg-rules.webp)
+[![Choisissez ici les « Règles de base ». Les règles du village ont leur propre liste d’autorisation. Vous pouvez conserver les valeurs par défaut la première fois.](/images/tutorials/fr/interactive/ttrpg-rules.png)](/images/tutorials/fr/interactive/ttrpg-rules.png)
 
 *Figure 5 : Sélectionnez ici les « Règles de base ». Les règles du village ont leur propre liste d’autorisation. Pour la première fois, vous pouvez conserver la valeur par défaut.*
 
 
 3. **Meneur de jeu et places :** Précisez si la partie est menée par une IA, une personne ou les deux, puis configurez les places des joueurs effectifs. Avant d’enregistrer, vérifiez quels joueurs sont humains, lesquels sont des IA et à qui appartient chaque personnage correspondant.
 
-[![Dans « Maîtrise du jeu et places », choisissez le mode de maîtrise, puis vérifiez chaque place occupée par une personne ou l’IA, la provenance du personnage et ses objectifs privés.](/images/tutorials/interactive/ttrpg-seats.webp)](/images/tutorials/interactive/ttrpg-seats.webp)
+[![Dans « Maîtrise du jeu et places », choisissez le mode de maîtrise, puis vérifiez chaque place occupée par une personne ou l’IA, la provenance du personnage et ses objectifs privés.](/images/tutorials/fr/interactive/ttrpg-seats.png)](/images/tutorials/fr/interactive/ttrpg-seats.png)
 
 *Figure 6 : Dans « Maîtrise du jeu et places », choisissez le mode de maîtrise, puis vérifiez, place par place, si elle est occupée par une personne ou par l’IA, ainsi que la provenance du personnage et les objectifs privés.*
 
@@ -78,7 +78,7 @@ Si vous ne savez pas comment structurer le plan, présentez la vision ci-dessus 
 
 **Enregistrer la configuration, enregistrer le plan à examiner et lancer effectivement la production sont trois opérations distinctes.** Si vous modifiez la configuration, l’ancien plan à examiner n’est pas automatiquement remplacé par un nouveau. Lorsque le message « Configuration modifiée » s’affiche, mettez le plan à jour avant de lancer la production.
 
-[![La page de confirmation récapitule les règles, les places, l’intrigue et les ressources multimédias. Prenez connaissance des droits et des limites, puis enregistrez avant de générer ou de mettre à jour le plan de vérification.](/images/tutorials/interactive/ttrpg-plan-confirmation.webp)](/images/tutorials/interactive/ttrpg-plan-confirmation.webp)
+[![La page de confirmation récapitule les règles, les places, l’intrigue et les ressources multimédias. Prenez connaissance des droits et des limites, puis enregistrez avant de générer ou de mettre à jour le plan de vérification.](/images/tutorials/fr/interactive/ttrpg-plan-confirmation.png)](/images/tutorials/fr/interactive/ttrpg-plan-confirmation.png)
 
 *Figure 7 : La page de confirmation récapitule les règles, les places, l’intrigue et les ressources multimédias. Prenez connaissance des droits et des limites, puis enregistrez avant de générer ou de mettre à jour le plan de révision.*
 

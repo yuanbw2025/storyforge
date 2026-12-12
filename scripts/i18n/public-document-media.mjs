@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url'
 export const PUBLIC_MEDIA_MANIFEST = 'docs/roadmap/internationalization-public-media-manifest.json'
 export const PUBLIC_MEDIA_LOCALES = ['en','fr','de','it','es']
 export const PUBLIC_MEDIA_NAMES = ['home-current','longform-create-current','longform-outline-current','data-current','ttrpg-current']
-export const PUBLIC_TUTORIAL_MEDIA_NAMES = ['openworld-source','openworld-brief','openworld-scale','openworld-confirmation','openworld-model-budget']
+export const PUBLIC_TUTORIAL_MEDIA_NAMES = ['openworld-source','openworld-brief','openworld-scale','openworld-confirmation','openworld-model-budget', "ttrpg-library", "ttrpg-world-selection", "ttrpg-vision", "ttrpg-rules", "ttrpg-seats", "ttrpg-plan-confirmation", "shared-world-release"]
 
 /** Only reviewed project screenshots have locale editions. Work artwork,
  * external media, unknown assets and executable examples retain their URLs. */
