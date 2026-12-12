@@ -147,3 +147,45 @@ it('renders the registered current situation review without source-language poli
   expect(text).toContain('respondentEvidenceFactKeys')
   expect(text).toContain('sourceEventSequence')
 })
+
+it('reads the remaining current runtime producers from the same table before inserting author parameters', async () => {
+  const {runtimeInstructionTextV1} = await import('../../src/i18n/runtime-instructions')
+  const {runtimeInstructionPartsV1} = await import('../../src/lib/character-interaction/runtime-instructions')
+  const authorAudience = ['Actor 原文 {p0}'], wireExample = '{"author":"Auteur 原文 {keep}"}'
+  const view = {participantKey: 'actor', relationships: [], chatNarrative: {goals: [], permissions: {
+    allowActorThreadFollowups: true, allowActorSituationExpansion: true, allowPlayerFollowupSituations: true, maxDiscoveriesPerSituation: 1,
+  }, pendingEdit: null, pendingSituation: null, trigger: {kind: 'continue', actionSequences: [], direction: null}, threads: [], beliefs: [], possibilities: []}} as unknown as InteractionVisibilityView
+  for (const [skillId, versions] of Object.entries(instructionManifest.runtimeVersions)) {
+    const producerVersion = versions[versions.length - 1]!, input = {skillId: skillId as import('../../src/lib/character-interaction/harness').InteractionRuntimeSkillIdV1,
+      producerVersion, roleContext: view, audience: authorAudience, wireExample}
+    const english = runtimeInstructionTextV1('en', input)
+    expect(english).toContain(wireExample)
+    expect(english.replace(wireExample, '').replace(JSON.stringify(authorAudience), '')).not.toMatch(/\p{Script=Han}/u)
+    expect(runtimeInstructionTextV1('zh-CN', input)).toBe(runtimeInstructionPartsV1(input).join('\n'))
+  }
+})
+
+it('sends English situation construction and review while retaining the original player request and draft', async () => {
+  const f = await seedChatNarrativeRuntimeFixture({actorSituationExpansion: true}), v = await readProductRuntimeStateVersion(f.sessionId)
+  const seed = 'Le commerçant 原文 {keep} is at the counter.'
+  await requestChatNarrativeTrigger({sessionId: f.sessionId, commandId: 'i18n.situation.seed', baseSequence: v.sequence, baseStateHash: v.stateHash,
+    kind: 'player-seed', sourceEventSequence: v.sequence, seed})
+  const draft = {kind: 'chat-situation', title: '暴雨驿站', location: '驿站', timeLabel: '傍晚',
+    newFacts: [{factKey: 'clerk-present', kind: 'observation', text: seed, audienceKeys: ['player', 'guard', 'artisan'], evidenceFactKeys: ['road'], seedExcerpt: seed}],
+    newGoals: [], newThreads: [], possibilities: []}
+  const before = await readProductRuntimeState(f.sessionId), reviewChecks = ['continuity', 'permissions', 'player-agency', 'visibility', 'meaningful-direction']
+  let calls = 0
+  const result = await generateInteractionRuntimeCandidateV1({scope: f.scope, productRuntimeSessionId: f.sessionId, participantKey: 'player',
+    skillId: 'character.chat-situation-construction', objective: 'Auteur 原文 {p0}', runAI: async messages => {
+      calls++; expect(messages[0].content).not.toMatch(/\p{Script=Han}/u); expect(messages[1].content).toContain(seed)
+      return JSON.stringify(draft)
+    }, runReviewAI: async messages => {
+      calls++; expect(messages[0].content).not.toMatch(/\p{Script=Han}/u); expect(messages[1].content).toContain(seed)
+      return JSON.stringify({checks: reviewChecks.map(check => ({check, passed: true, reason: 'Offline transport fixture'}))})
+    }})
+  expect(calls).toBe(2)
+  expect(result.candidate.kind).toBe('chat-situation-candidate')
+  if (result.candidate.kind === 'chat-situation-candidate') expect(result.candidate.draft).toMatchObject(draft)
+  expect(await readProductRuntimeState(f.sessionId)).toEqual(before)
+  expect((await db.agentRunArtifacts.toArray()).some(a => a.artifactKind === 'raw-response' && a.content === JSON.stringify(draft))).toBe(true)
+})

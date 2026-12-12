@@ -27269,11 +27269,11 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-chat-action-instructions.mjs",
-          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
         },
         {
           "path": "docs/roadmap/internationalization-chat-action-instructions.json",
-          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
         },
         {
           "path": "src/i18n/chat-review-instructions.ts",
@@ -27281,7 +27281,7 @@
         },
         {
           "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
-          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
         }
       ]
     },
@@ -27295,11 +27295,11 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-chat-action-instructions.mjs",
-          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
         },
         {
           "path": "docs/roadmap/internationalization-chat-action-instructions.json",
-          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
         },
         {
           "path": "src/i18n/chat-review-instructions.ts",
@@ -27307,7 +27307,7 @@
         },
         {
           "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
-          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
         }
       ]
     },
@@ -27321,11 +27321,11 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-chat-action-instructions.mjs",
-          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
         },
         {
           "path": "docs/roadmap/internationalization-chat-action-instructions.json",
-          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
         },
         {
           "path": "src/i18n/chat-review-instructions.ts",
@@ -27333,7 +27333,7 @@
         },
         {
           "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
-          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
         }
       ]
     },
@@ -27347,11 +27347,11 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-chat-action-instructions.mjs",
-          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
         },
         {
           "path": "docs/roadmap/internationalization-chat-action-instructions.json",
-          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
         },
         {
           "path": "src/i18n/chat-review-instructions.ts",
@@ -27359,7 +27359,7 @@
         },
         {
           "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
-          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
         }
       ]
     },
@@ -27373,11 +27373,11 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-chat-action-instructions.mjs",
-          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
         },
         {
           "path": "docs/roadmap/internationalization-chat-action-instructions.json",
-          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
         },
         {
           "path": "src/i18n/chat-review-instructions.ts",
@@ -27385,7 +27385,7 @@
         },
         {
           "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
-          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
         }
       ]
     },
@@ -27399,11 +27399,11 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-chat-action-instructions.mjs",
-          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
         },
         {
           "path": "docs/roadmap/internationalization-chat-action-instructions.json",
-          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
         },
         {
           "path": "src/i18n/chat-review-instructions.ts",
@@ -27411,7 +27411,7 @@
         },
         {
           "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
-          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
         }
       ]
     },
@@ -27425,11 +27425,11 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-chat-action-instructions.mjs",
-          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
         },
         {
           "path": "docs/roadmap/internationalization-chat-action-instructions.json",
-          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
         },
         {
           "path": "src/i18n/chat-review-instructions.ts",
@@ -27437,7 +27437,7 @@
         },
         {
           "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
-          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
         }
       ]
     },
@@ -27451,11 +27451,11 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-chat-action-instructions.mjs",
-          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
         },
         {
           "path": "docs/roadmap/internationalization-chat-action-instructions.json",
-          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
         },
         {
           "path": "src/i18n/chat-review-instructions.ts",
@@ -27463,7 +27463,7 @@
         },
         {
           "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
-          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
         }
       ]
     },
@@ -27477,11 +27477,11 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-chat-action-instructions.mjs",
-          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
         },
         {
           "path": "docs/roadmap/internationalization-chat-action-instructions.json",
-          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
         },
         {
           "path": "src/i18n/chat-review-instructions.ts",
@@ -27489,7 +27489,7 @@
         },
         {
           "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
-          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
         }
       ]
     },
@@ -27503,11 +27503,11 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-chat-action-instructions.mjs",
-          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
         },
         {
           "path": "docs/roadmap/internationalization-chat-action-instructions.json",
-          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
         },
         {
           "path": "src/i18n/chat-review-instructions.ts",
@@ -27515,7 +27515,7 @@
         },
         {
           "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
-          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
         }
       ]
     },
@@ -27529,11 +27529,11 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-chat-action-instructions.mjs",
-          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
         },
         {
           "path": "docs/roadmap/internationalization-chat-action-instructions.json",
-          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
         },
         {
           "path": "src/i18n/chat-review-instructions.ts",
@@ -27541,7 +27541,7 @@
         },
         {
           "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
-          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
         }
       ]
     },
@@ -27555,11 +27555,11 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-chat-action-instructions.mjs",
-          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
         },
         {
           "path": "docs/roadmap/internationalization-chat-action-instructions.json",
-          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
         },
         {
           "path": "src/i18n/chat-review-instructions.ts",
@@ -27567,7 +27567,579 @@
         },
         {
           "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
-          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-instructions.ts",
+      "contentHash": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
+      "literalHash": "cc99d7c150f3bbf582e858bf8bd040644bedf2022263440cfb2195b1f9c6469a",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original runtime policy moved from harness.ts at 65942d450. The captured-language reader localizes the finite canonical parts before inserting original audience/schema values; user context remains outside policy lookup. Native current producer ranges and reachable feature vectors are projected from the one master table.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
+        },
+        {
+          "path": "src/i18n/runtime-instructions.ts",
+          "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-instructions.ts",
+      "contentHash": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
+      "literalHash": "00472f0802acf3e0d421397ded46122004eac61c8e6c4a3c7ca5c492091ccc42",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original runtime policy moved from harness.ts at 65942d450. The captured-language reader localizes the finite canonical parts before inserting original audience/schema values; user context remains outside policy lookup. Native current producer ranges and reachable feature vectors are projected from the one master table.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
+        },
+        {
+          "path": "src/i18n/runtime-instructions.ts",
+          "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-instructions.ts",
+      "contentHash": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
+      "literalHash": "1f8eda807d744ca4a67bf6fc74928d1a329007cd34aad73b9b35b935006fd9a4",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original runtime policy moved from harness.ts at 65942d450. The captured-language reader localizes the finite canonical parts before inserting original audience/schema values; user context remains outside policy lookup. Native current producer ranges and reachable feature vectors are projected from the one master table.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
+        },
+        {
+          "path": "src/i18n/runtime-instructions.ts",
+          "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-instructions.ts",
+      "contentHash": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
+      "literalHash": "61883d1b00da1c10c5200a8d5f16d97d6cb0b8e2f13e6560a94629cd5d232111",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original runtime policy moved from harness.ts at 65942d450. The captured-language reader localizes the finite canonical parts before inserting original audience/schema values; user context remains outside policy lookup. Native current producer ranges and reachable feature vectors are projected from the one master table.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
+        },
+        {
+          "path": "src/i18n/runtime-instructions.ts",
+          "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-instructions.ts",
+      "contentHash": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
+      "literalHash": "d36226e99b019c1ed99fa2380e90a956eaf89f88ea66c7a5f9cf85dee8ddbf74",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original runtime policy moved from harness.ts at 65942d450. The captured-language reader localizes the finite canonical parts before inserting original audience/schema values; user context remains outside policy lookup. Native current producer ranges and reachable feature vectors are projected from the one master table.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
+        },
+        {
+          "path": "src/i18n/runtime-instructions.ts",
+          "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-instructions.ts",
+      "contentHash": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
+      "literalHash": "a6dc74aa7247eeb59deb066818c614d80d111268dd9c70689b1c63c6271f1fb3",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original runtime policy moved from harness.ts at 65942d450. The captured-language reader localizes the finite canonical parts before inserting original audience/schema values; user context remains outside policy lookup. Native current producer ranges and reachable feature vectors are projected from the one master table.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
+        },
+        {
+          "path": "src/i18n/runtime-instructions.ts",
+          "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-instructions.ts",
+      "contentHash": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
+      "literalHash": "f4afb4c2ba588849977fe1b82822d49c19e6253e3f5cc374297594db293344dd",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original runtime policy moved from harness.ts at 65942d450. The captured-language reader localizes the finite canonical parts before inserting original audience/schema values; user context remains outside policy lookup. Native current producer ranges and reachable feature vectors are projected from the one master table.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
+        },
+        {
+          "path": "src/i18n/runtime-instructions.ts",
+          "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-instructions.ts",
+      "contentHash": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
+      "literalHash": "43ca0f00a4773d45da7e1d3df5c4c398997bcba297be8ae17b2349944bde2bb3",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original runtime policy moved from harness.ts at 65942d450. The captured-language reader localizes the finite canonical parts before inserting original audience/schema values; user context remains outside policy lookup. Native current producer ranges and reachable feature vectors are projected from the one master table.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
+        },
+        {
+          "path": "src/i18n/runtime-instructions.ts",
+          "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-instructions.ts",
+      "contentHash": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
+      "literalHash": "d9cda45c91c6ff29ea881091b746a363e4afbac2cd0d86d5fe1b4eddf9c1b9d1",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original runtime policy moved from harness.ts at 65942d450. The captured-language reader localizes the finite canonical parts before inserting original audience/schema values; user context remains outside policy lookup. Native current producer ranges and reachable feature vectors are projected from the one master table.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
+        },
+        {
+          "path": "src/i18n/runtime-instructions.ts",
+          "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-instructions.ts",
+      "contentHash": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
+      "literalHash": "dfed801e8e9638fee596e5b429864369d2dce23329b3e0fb197c663796a13f3a",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original runtime policy moved from harness.ts at 65942d450. The captured-language reader localizes the finite canonical parts before inserting original audience/schema values; user context remains outside policy lookup. Native current producer ranges and reachable feature vectors are projected from the one master table.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
+        },
+        {
+          "path": "src/i18n/runtime-instructions.ts",
+          "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-instructions.ts",
+      "contentHash": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
+      "literalHash": "8261ade9ed0809809627111ce6732c0a0a92022753ab4045d60826c011e23b47",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original runtime policy moved from harness.ts at 65942d450. The captured-language reader localizes the finite canonical parts before inserting original audience/schema values; user context remains outside policy lookup. Native current producer ranges and reachable feature vectors are projected from the one master table.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
+        },
+        {
+          "path": "src/i18n/runtime-instructions.ts",
+          "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-instructions.ts",
+      "contentHash": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
+      "literalHash": "583f82a8d1210fd265688f80182d59b3b4227f418b4a6119790a9aa852895ae0",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original runtime policy moved from harness.ts at 65942d450. The captured-language reader localizes the finite canonical parts before inserting original audience/schema values; user context remains outside policy lookup. Native current producer ranges and reachable feature vectors are projected from the one master table.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
+        },
+        {
+          "path": "src/i18n/runtime-instructions.ts",
+          "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-instructions.ts",
+      "contentHash": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
+      "literalHash": "2702670d7246710021639e4e766de21a21941f69e4a97a9b439504b367e7daba",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original runtime policy moved from harness.ts at 65942d450. The captured-language reader localizes the finite canonical parts before inserting original audience/schema values; user context remains outside policy lookup. Native current producer ranges and reachable feature vectors are projected from the one master table.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
+        },
+        {
+          "path": "src/i18n/runtime-instructions.ts",
+          "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-instructions.ts",
+      "contentHash": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
+      "literalHash": "6184163cb57fdef4a402c2f831c5cec1e1eb1140ee801592d2bd87dc5a013ca3",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original runtime policy moved from harness.ts at 65942d450. The captured-language reader localizes the finite canonical parts before inserting original audience/schema values; user context remains outside policy lookup. Native current producer ranges and reachable feature vectors are projected from the one master table.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
+        },
+        {
+          "path": "src/i18n/runtime-instructions.ts",
+          "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-instructions.ts",
+      "contentHash": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
+      "literalHash": "a28a5a8e4c417fc7be99c5193d4681e98081d30d4fa32de1be1bef0e2eff5d18",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original runtime policy moved from harness.ts at 65942d450. The captured-language reader localizes the finite canonical parts before inserting original audience/schema values; user context remains outside policy lookup. Native current producer ranges and reachable feature vectors are projected from the one master table.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
+        },
+        {
+          "path": "src/i18n/runtime-instructions.ts",
+          "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-instructions.ts",
+      "contentHash": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
+      "literalHash": "6799339e9ed730a84d73b40eba2d67ef7b0dc6535b9f9ae36aeb9cbac16521c1",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original runtime policy moved from harness.ts at 65942d450. The captured-language reader localizes the finite canonical parts before inserting original audience/schema values; user context remains outside policy lookup. Native current producer ranges and reachable feature vectors are projected from the one master table.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
+        },
+        {
+          "path": "src/i18n/runtime-instructions.ts",
+          "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-instructions.ts",
+      "contentHash": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
+      "literalHash": "76a8ba8a331be95012bb830828fed92551b5f990bcaca923a2b4f42d8ace4fbd",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original runtime policy moved from harness.ts at 65942d450. The captured-language reader localizes the finite canonical parts before inserting original audience/schema values; user context remains outside policy lookup. Native current producer ranges and reachable feature vectors are projected from the one master table.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
+        },
+        {
+          "path": "src/i18n/runtime-instructions.ts",
+          "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-instructions.ts",
+      "contentHash": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
+      "literalHash": "8916f4f1b2a151ff2fd07015394ccab5b631efbbdc2fdffee31a321f5e4b387c",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original runtime policy moved from harness.ts at 65942d450. The captured-language reader localizes the finite canonical parts before inserting original audience/schema values; user context remains outside policy lookup. Native current producer ranges and reachable feature vectors are projected from the one master table.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
+        },
+        {
+          "path": "src/i18n/runtime-instructions.ts",
+          "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-instructions.ts",
+      "contentHash": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
+      "literalHash": "6961bf5701ecd7813f9ea868bb93badc80d3833376cc91c512d8608a74cb4337",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original runtime policy moved from harness.ts at 65942d450. The captured-language reader localizes the finite canonical parts before inserting original audience/schema values; user context remains outside policy lookup. Native current producer ranges and reachable feature vectors are projected from the one master table.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
+        },
+        {
+          "path": "src/i18n/runtime-instructions.ts",
+          "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-instructions.ts",
+      "contentHash": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
+      "literalHash": "521ff39670f8f49210629d66f4d238378f4664abf123aa654d27ae18f9b0ea5a",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original runtime policy moved from harness.ts at 65942d450. The captured-language reader localizes the finite canonical parts before inserting original audience/schema values; user context remains outside policy lookup. Native current producer ranges and reachable feature vectors are projected from the one master table.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
+        },
+        {
+          "path": "src/i18n/runtime-instructions.ts",
+          "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-instructions.ts",
+      "contentHash": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
+      "literalHash": "c6e1a29c4e3197ea3f8bf4aab83ed69375b2fc72aeebd5427514971a5ceee8f9",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original runtime policy moved from harness.ts at 65942d450. The captured-language reader localizes the finite canonical parts before inserting original audience/schema values; user context remains outside policy lookup. Native current producer ranges and reachable feature vectors are projected from the one master table.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
+        },
+        {
+          "path": "src/i18n/runtime-instructions.ts",
+          "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-instructions.ts",
+      "contentHash": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
+      "literalHash": "17556ce7f3902b2707b972bb02238eb8466b6b5f33ca9d4c06180853a2743e3a",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original runtime policy moved from harness.ts at 65942d450. The captured-language reader localizes the finite canonical parts before inserting original audience/schema values; user context remains outside policy lookup. Native current producer ranges and reachable feature vectors are projected from the one master table.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "c87b1641a29ecb788581aa0817e59c183286b7f0c49a0a0a4d1fa8644ef995fa"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "76c1b26815a338883c0e49973d241771de7ffcb5daaff9390f9b604193cd7894"
+        },
+        {
+          "path": "src/i18n/runtime-instructions.ts",
+          "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "37d264de0605695d7fcab80b19266eab71a5318f696a762637bfa0e52c7ae5dd"
         }
       ]
     }

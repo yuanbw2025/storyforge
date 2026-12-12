@@ -20,7 +20,7 @@ const manifestFile = 'docs/roadmap/internationalization-chat-action-instructions
 function currentChatInstructionVersions(root) {
   const file = 'src/lib/agent/skill-registry.ts', source = fs.readFileSync(path.join(root, file), 'utf8')
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true), versions = {}
-  const ids = ['character.chat-narrative-action', 'character.chat-narrative-action-review', 'character.chat-narrative-options-review', 'character.chat-situation-review']
+  const ids = ['character.chat-narrative-action', 'character.chat-narrative-action-review', 'character.chat-narrative-options-review', 'character.chat-situation-review', 'character.interaction-reply', 'character.chat-action-revision', 'character.chat-narrative-options', 'character.chat-situation-construction', 'character.ai-town-reply', 'prose.interaction-scene-director', 'character.interaction-memory-curator']
   function visit(node) {
     if (ts.isObjectLiteralExpression(node)) {
       const value = name => node.properties.find(p => ts.isPropertyAssignment(p) && p.name.getText(tree) === name)?.initializer
@@ -38,8 +38,8 @@ function currentChatInstructionVersions(root) {
 }
 
 /** Project policy branch inputs only: no database, author text or model calls. */
-export function* chatInstructionViews() {
-  const masks = [0, 1023, ...Array.from({ length: 10 }, (_, i) => 1 << i),
+export function* chatInstructionViews({exhaustive = false} = {}) {
+  const masks = exhaustive ? Array.from({length: 1024}, (_, i) => i) : [0, 1023, ...Array.from({ length: 10 }, (_, i) => 1 << i),
     ...Array.from({ length: 10 }, (_, i) => 1023 ^ (1 << i)), 927]
   for (const mask of masks) for (const count of [0, 1, 2]) for (const kind of ['player-response', 'continue', 'return']) for (const edit of [null, 'single', 'option']) {
     const bit = i => Boolean(mask & (1 << i))
@@ -61,7 +61,7 @@ export async function projectChatActionInstructions(root, table, {collectMissing
     return Number(version.slice(prefix.length))
   }
   const entry = 'src/lib/character-interaction/action-instructions.ts'
-  const compiled = await build({ absWorkingDir: root, stdin: {contents: `export * from './src/lib/character-interaction/action-instructions.ts'; export {chatActionPromptFeaturesV1} from './src/lib/character-interaction/narrative-action-prompt.ts'; export {chatActionChoiceInstructionPartsV1, chatActionChoiceExampleV1, chatActionChoiceProposalInstructionPartsV1} from './src/lib/character-interaction/action-choice-contract.ts'; export {chatRuntimeReviewInstructionPartsV1, CHAT_REVIEW_DISCLOSURE_TOKEN} from './src/lib/character-interaction/review-instructions.ts'`, resolveDir: root, sourcefile: 'storyforge-i18n-chat-entry.mjs'}, bundle: true, platform: 'node', format: 'esm', write: false, metafile: true, logLevel: 'silent' })
+  const compiled = await build({ absWorkingDir: root, stdin: {contents: `export * from './src/lib/character-interaction/action-instructions.ts'; export {chatActionPromptFeaturesV1} from './src/lib/character-interaction/narrative-action-prompt.ts'; export {chatActionChoiceInstructionPartsV1, chatActionChoiceExampleV1, chatActionChoiceProposalInstructionPartsV1} from './src/lib/character-interaction/action-choice-contract.ts'; export {chatRuntimeReviewInstructionPartsV1, CHAT_REVIEW_DISCLOSURE_TOKEN} from './src/lib/character-interaction/review-instructions.ts'; export {runtimeInstructionPartsV1} from './src/lib/character-interaction/runtime-instructions.ts'`, resolveDir: root, sourcefile: 'storyforge-i18n-chat-entry.mjs'}, bundle: true, platform: 'node', format: 'esm', write: false, metafile: true, logLevel: 'silent' })
   const factory = await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].contents).toString('base64'))
   const resources = projectResourceRows(table), byKey = new Map(resources.map(row => [row.key, row])), byText = new Map()
   for (const row of resources) {
@@ -130,18 +130,23 @@ export async function projectChatActionInstructions(root, table, {collectMissing
   const actions = [baseAction, {...baseAction, goalKey: null}, ...Object.entries(changedFields).map(([k, v]) => ({...baseAction, [k]: v})),
     ...[undefined, 'player-followup', 'observation-result', 'inquiry-result'].map(purpose => ({...allFields, situationRequest: {purpose}})),
     {...allFields, kind: 'complete', goalStatus: 'fulfilled'}]
-  const views = [...chatInstructionViews()], selectedViews = new Set([views[0]])
-  const featureValues = new Map()
-  for (const view of views) for (const [name, value] of Object.entries(factory.chatActionPromptFeaturesV1(view))) {
-    const id = name + ':' + value
-    if (!featureValues.has(id)) {featureValues.set(id, true); selectedViews.add(view)}
+  // Enumerate the finite policy booleans once, then retain one native view
+  // per reachable feature vector. No author values or business calls.
+  const selectedViews = new Set(), featureVectors = new Set(), reviewViews = new Set(), reviewEdges = new Set()
+  for (const view of chatInstructionViews({exhaustive: true})) {
+    const features = factory.chatActionPromptFeaturesV1(view), vector = JSON.stringify(features)
+    for (const [name, value] of Object.entries(features)) {
+      const edge = name + ':' + value
+      if (!reviewEdges.has(edge)) {reviewEdges.add(edge); reviewViews.add(view)}
+    }
+    if (!featureVectors.has(vector)) {featureVectors.add(vector); selectedViews.add(view)}
   }
   const actionReviewVersions = Array.from({length: versionNumber('character.chat-narrative-action-review', 'chat-narrative-action-review-v')}, (_, i) => 'chat-narrative-action-review-v' + (i + 1))
   const reviewVersions = [...actionReviewVersions,
     ...Array.from({length: versionNumber('character.chat-narrative-options-review', 'chat-narrative-options-review-v')}, (_, i) => 'chat-narrative-options-review-v' + (i + 1))]
   const situationReviewVersions = Array.from({length: versionNumber('character.chat-situation-review', 'chat-situation-review-v')}, (_, i) => 'chat-situation-review-v' + (i + 1))
   let reviewScenarios = 0
-  for (const version of reviewVersions) for (const view of selectedViews) for (const action of actions) {
+  for (const version of reviewVersions) for (const view of reviewViews) for (const action of actions) {
     const candidate = version.startsWith('chat-narrative-options-') ? {kind: 'chat-narrative-options-candidate', options: [action, action]}
       : {kind: 'chat-narrative-action-candidate', action}
     for (const part of factory.chatRuntimeReviewInstructionPartsV1({candidate, promptVersion: version, roleContext: view, disclosureChecklist: factory.CHAT_REVIEW_DISCLOSURE_TOKEN})) addPart(part)
@@ -152,6 +157,21 @@ export async function projectChatActionInstructions(root, table, {collectMissing
   }
   for (const promptVersion of actionReviewVersions) for (let version = 1; version <= 4; version++) {
     for (const part of factory.chatRuntimeReviewInstructionPartsV1({candidate: {kind: 'chat-control-handoff-candidate', handoff: {version}}, promptVersion})) addPart(part)
+  }
+  const runtimeSkills = ['character.interaction-reply', 'character.chat-action-revision', 'character.chat-narrative-options', 'character.chat-situation-construction', 'character.ai-town-reply', 'prose.interaction-scene-director', 'character.interaction-memory-curator', 'character.chat-narrative-action']
+  const runtimeVersions = {}, runtimeSeen = new Set()
+  let runtimeScenarios = 0
+  for (const skillId of runtimeSkills) {
+    const current = currentSkills.versions[skillId], number = Number(current.match(/\d+$/)?.[0])
+    if (!Number.isSafeInteger(number) || number < 1) throw Error('I18N_RUNTIME_VERSION_INVALID')
+    const prefix = current.replace(/\d+$/, ''), last = skillId === 'character.chat-narrative-action' ? 67 : number
+    const versions = Array.from({length: last}, (_, i) => prefix + (i + 1))
+    runtimeVersions[skillId] = versions
+    for (const producerVersion of versions) for (const roleContext of selectedViews) {
+      const parts = factory.runtimeInstructionPartsV1({skillId, producerVersion, roleContext, audience: [CHAT_AUDIENCE_TOKEN], wireExample: CHAT_WIRE_TOKEN})
+      for (const part of parts) if (!runtimeSeen.has(part)) {runtimeSeen.add(part); addPart(part)}
+      runtimeScenarios++
+    }
   }
   if (missing.size) return {missing: [...new Map([...missing.values()].map(row => [row.key, row])).values()], availableParts: paragraphs.size,
     scope: {expressionScenarios: scenarios, selectorVersions: selectorVersions.length, reviewVersions: reviewVersions.length, situationReviewVersions: situationReviewVersions.length, reviewScenarios}}
@@ -171,7 +191,7 @@ export async function projectChatActionInstructions(root, table, {collectMissing
   const dependencies = Object.keys(compiled.metafile.inputs).filter(file => file.startsWith('src/') && ![outputFile, 'src/i18n/chat-runtime-objective-frames.json'].includes(file)).sort()
     .map(file => ({ path: file, sha256: sha(fs.readFileSync(path.join(root, file))) }))
   const manifest = { schema: 'storyforge.i18n.chat-action-instructions.v1', entry, versions: CHAT_CONSOLIDATED_VERSIONS,
-    scenarios, selectorVersions, reviewVersions, situationReviewVersions, currentSkills, reviewScenarios, paragraphs: entries.length, resourceKeys: [...new Set(entries.map(([, entry]) => entry.key))].sort(),
+    scenarios, selectorVersions, reviewVersions, situationReviewVersions, currentSkills, reviewScenarios, runtimeVersions, runtimeScenarios, policyFeatureVectors: featureVectors.size, paragraphs: entries.length, resourceKeys: [...new Set(entries.map(([, entry]) => entry.key))].sort(),
     cells: entries.length * LOCALES.length, locales: LOCALES, dependencies, objectiveFrameKey: objectiveFrame.key,
     parameterBoundary: 'Only canonical policy is hashed; author audience and wire parameters enter after resource lookup.', wholeProjectAccepted: false }
   return { files: { [outputFile]: code, 'src/i18n/chat-runtime-objective-frames.json': JSON.stringify(Object.fromEntries(LOCALES.map((locale, i) => [locale, objectiveFrame.row[i + 2]])), null, 2) + '\n', [manifestFile]: JSON.stringify(manifest, null, 2) + '\n' }, manifest }
