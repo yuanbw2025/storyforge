@@ -61,7 +61,7 @@ def permission_labels(scratch: Path):
         upper_screen = screen.convert("L").crop((0, top, screen.width, 540))
         components = upper_screen.point(lambda light: 255 if light >= 245 else 0).filter(ImageFilter.MinFilter(15))
         if not (bounds := components.getbbox()):
-            return
+            return None, []
         left, offset, right, bottom = bounds
         left, offset = max(0, left - 7), max(0, offset - 7)
         right, bottom = min(screen.width, right + 7), min(upper_screen.height, bottom + 7)
@@ -79,25 +79,44 @@ def permission_labels(scratch: Path):
             word["width"] = int(word["width"]) // 2
             word["height"] = int(word["height"]) // 2
             lines.setdefault(key, []).append(word)
+    groups = []
     for words in lines.values():
         group = []
         right = 0
         for word in words:
             if group and int(word["left"]) - right > 18:
-                yield group
+                groups.append(group)
                 group = []
             group.append(word)
             right = int(word["left"]) + int(word["width"])
         if group:
-            yield group
+            groups.append(group)
+    return (left, top + offset, right, top + bottom), groups
+
+
+def standard_permission_button(heading, card, labels):
+    if heading == PERMISSION_HEADINGS[-1]:
+        return None
+    left, top, right, bottom = card
+    if not (435 <= right - left <= 460 and 150 <= bottom - top <= 220):
+        return None
+    # The labeled two-button Chromium tab modal uses a fixed width. Its blue
+    # action can be skipped by OCR even when the directory and heading match.
+    for label in labels:
+        if normalize(label) == "allow":
+            return label, right - 76, bottom - 39
+        if normalize(label) == "don't allow":
+            return label, right - 196, bottom - 39
+    return None
 
 
 def choose_permission(labels, seconds: float):
     deadline = monotonic() + seconds
     caption = ""
+    card = None
     with TemporaryDirectory(prefix="storyforge-chromium-prompt-") as scratch:
         while monotonic() < deadline:
-            groups = list(permission_labels(Path(scratch)))
+            card, groups = permission_labels(Path(scratch))
             text = [" ".join(word["text"] for word in group) for group in groups]
             caption = normalize(" ".join(text))
             heading = next((part for part in PERMISSION_HEADINGS if part in caption), None)
@@ -111,9 +130,13 @@ def choose_permission(labels, seconds: float):
                         y = int(first["top"]) + int(first["height"]) // 2
                         xdotool("mousemove", str((left + right) // 2), str(y), "click", "1")
                         return {"button": found, "heading": heading}
+                if card and (button := standard_permission_button(heading, card, labels)):
+                    label, x, y = button
+                    xdotool("mousemove", str(x), str(y), "click", "1")
+                    return {"button": label, "heading": heading, "control": "verified-tab-modal"}
             sleep(0.2)
     if seconds > 1:
-        raise RuntimeError(f"Native permission button missing. Upper screen text: {caption[:480]!r}")
+        raise RuntimeError(f"Native permission button missing in {card!r}. Card text: {caption[:480]!r}")
     return None
 
 
