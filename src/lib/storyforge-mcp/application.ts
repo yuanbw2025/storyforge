@@ -271,6 +271,7 @@ type FactConsent = {
 type LocationConsent = import('./locations').LocationReview
 type GeographyConsent = import('./geography').McpGeographyReview
 type GeographyPreviewConsent = import('./geography-preview').McpGeographyPreviewReview
+type TextComparisonCopyConsent = import('./text-comparison').McpTextComparisonCopyReview
 type CodexConsent = import('./codex').McpCodexReview
 type CodexCategoryConsent = import('./codex-categories').McpCodexCategoryReview
 type CharacterConsent = import('./characters').CharacterReview
@@ -346,6 +347,7 @@ interface PendingRequest {
   account?: McpAccountReview
   clientUpdate?: McpClientUpdateReview
   liveEditor?: PreparedMcpLiveChapterEditor
+  comparisonClipboard?: TextComparisonCopyConsent
   editorSettingLookupHash?: string
   modelSettings?: McpModelSettingsReview
   usageClear?: McpUsageClearReview
@@ -637,6 +639,7 @@ export interface McpApproval {
   account?: McpAccountReview
   clientUpdate?: McpClientUpdateReview
   liveEditor?: PreparedMcpLiveChapterEditor['review']
+  comparisonClipboard?: TextComparisonCopyConsent
   modelSettings?: McpModelSettingsReview
   usageClear?: McpUsageClearReview
   promptAsset?: McpPromptAssetReview
@@ -853,7 +856,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, libraryOpen, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, workCoverImage, coverImageReview, candidateDraftSave, shortNovel, shortNovelAuthoring, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, importedAdaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, worldMapManual, worldMapRecovery, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, sharing, folderBinding, folderReviewPaths, folderProposedText, folderChapterDeletion, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, libraryOpen, mapPath, model, appearance, account, clientUpdate, liveEditor, comparisonClipboard, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, workCoverImage, coverImageReview, candidateDraftSave, shortNovel, shortNovelAuthoring, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, importedAdaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, worldMapManual, worldMapRecovery, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, sharing, folderBinding, folderReviewPaths, folderProposedText, folderChapterDeletion, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       libraryOpen: libraryOpen && { destination: libraryOpen.destination,
         activeWorkTitle: libraryOpen.item.itemType === 'world' ? libraryOpen.row.work.title : undefined },
@@ -947,6 +950,7 @@ export class McpApplication {
       account,
       clientUpdate,
       liveEditor: liveEditor?.review,
+      comparisonClipboard,
       modelSettings,
       usageClear,
       promptAsset,
@@ -1378,6 +1382,11 @@ export class McpApplication {
         case 'storyforge_work_editor_status': {
           const { readMcpLiveChapterEditor } = await import('./live-chapter-editor')
           result = { state: 'available', result: await readMcpLiveChapterEditor(this.auth, owner!) }
+          break
+        }
+        case 'storyforge_work_text_comparison_list': {
+          const { listMcpTextComparisons } = await import('./text-comparison')
+          result = { state: 'available', result: listMcpTextComparisons(owner!) }
           break
         }
         case 'storyforge_work_layout_get': {
@@ -4491,6 +4500,10 @@ export class McpApplication {
       pending.target = [pending.target, content.chapterTitle, content.worldGroupName].filter(Boolean).join(' / ')
       pending.authorText = { field: { label: content.query, value: content.results.map(match => match.name).join('\n') } }
     }
+    if (command.name === 'storyforge_work_text_comparison_copy') {
+      const { prepareMcpTextComparisonCopy } = await import('./text-comparison')
+      pending.comparisonClipboard = prepareMcpTextComparisonCopy(await readAuthorizedWorkspace(this.auth), command.args).review
+    }
     if (command.name === 'storyforge_work_scene_outline_acknowledge_summary') {
       const { prepareMcpSceneSummaryReview } = await import('./scene-outline')
       const { label, review } = await prepareMcpSceneSummaryReview(await readAuthorizedWorkspace(this.auth), command.args)
@@ -6375,7 +6388,7 @@ export class McpApplication {
     this.executing.add(id)
     const update = (patch: Parameters<typeof updateMcpReceipt>[0]['patch']) =>
       updateMcpReceipt({ id, scopeKey, expectedState: 'running', patch })
-    let geographyClipboard: ReturnType<typeof beginNativeClipboardTextWrite> | undefined
+    let nativeClipboard: ReturnType<typeof beginNativeClipboardTextWrite> | undefined
     let clipboardWritten = false
     let voiceStarted = false
     const paintController = command.name === 'storyforge_world_map_paint_generate' ? new AbortController() : undefined
@@ -6386,7 +6399,9 @@ export class McpApplication {
     }
     try {
       // Start the browser permission check on the author's click. Supply the exact bytes after validating the saved revision.
-      if (command.name === 'storyforge_geography_image_prompt_copy') geographyClipboard = beginNativeClipboardTextWrite()
+      if (command.name === 'storyforge_geography_image_prompt_copy' || command.name === 'storyforge_work_text_comparison_copy') {
+        nativeClipboard = beginNativeClipboardTextWrite()
+      }
       const started = await updateMcpReceipt({
         id, scopeKey, expectedState: 'awaiting_author',
         expectedActionSchemaHash: pending.receipt.actionSchemaHash ?? null,
@@ -6406,19 +6421,32 @@ export class McpApplication {
         }
         return
       }
-      const clipboard = geographyClipboard
-      if (command.name === 'storyforge_geography_image_prompt_copy' && clipboard) {
-        const { readMcpMapImagePrompt } = await import('./geography-preview')
+      if (nativeClipboard && (command.name === 'storyforge_geography_image_prompt_copy' || command.name === 'storyforge_work_text_comparison_copy')) {
         const owner = await readAuthorizedWorkspace(this.auth)
-        const { file, review } = await readMcpMapImagePrompt(owner, command.args.worldGroupId ?? null, command.args.expectedRevision)
+        let file: Blob
+        let checkComparison: (() => void) | undefined
+        let sourceRevision = command.args.expectedRevision
+        if (command.name === 'storyforge_geography_image_prompt_copy') {
+          const { readMcpMapImagePrompt } = await import('./geography-preview')
+          const approved = await readMcpMapImagePrompt(owner, command.args.worldGroupId ?? null, command.args.expectedRevision)
+          file = approved.file
+          sourceRevision = approved.review.revision
+        } else {
+          const { prepareMcpTextComparisonCopy, readMcpTextComparisonCopy } = await import('./text-comparison')
+          const { args } = command
+          file = prepareMcpTextComparisonCopy(owner, args).file
+          checkComparison = () => { readMcpTextComparisonCopy(owner, args) }
+        }
         const sha256 = await hashMcpFile(file, this.auth.signal)
         await assertWorkspaceCommitAuthority(this.auth)
-        clipboard.supply(new Blob([file], { type: 'text/plain' }))
-        await clipboard.written.catch(() => {
+        checkComparison?.()
+        nativeClipboard.supply(new Blob([file], { type: 'text/plain' }))
+        await nativeClipboard.written.catch(() => {
           throw new Error('StoryForge could not write to the clipboard in this window.')
         })
         clipboardWritten = true
-        const result = { sourceRevision: review.revision, sha256, bytes: file.size, copied: true }
+        const result = { sourceRevision, sha256, bytes: file.size, copied: true,
+          ...(command.name === 'storyforge_work_text_comparison_copy' && { comparisonId: command.args.comparisonId, side: command.args.side }) }
         if (!await update({ state: 'completed', result })) throw new Error('Clipboard result could not be recorded.')
         return
       }
@@ -6741,7 +6769,7 @@ export class McpApplication {
       })
       if (!this.auth.signal.aborted) this.onFailure(error instanceof Error ? error.message : String(error))
     } finally {
-      geographyClipboard?.cancel()
+      nativeClipboard?.cancel()
       this.executing.delete(id)
       finishDesktopApproval()
       if (paintController) {

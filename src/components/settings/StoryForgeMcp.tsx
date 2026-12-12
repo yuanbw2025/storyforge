@@ -198,6 +198,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_export_text: '导出当前小说正文',
   storyforge_work_chapter_read: '读取已保存的小说章节',
   storyforge_work_editor_read_selection: '共享当前正文选区',
+  storyforge_work_text_comparison_copy: '复制当前对照的完整一侧',
   storyforge_work_editor_context_read: '共享章节上下文预览',
   storyforge_work_editor_settings_search: '确认披露本章的设定查询结果',
   storyforge_work_editor_mode_change: '切换当前正文的编辑模式',
@@ -2466,6 +2467,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {!!approval.modelSettings.affectedRoutes.length && <p>{zh ? '受影响的任务路由' : 'Affected task routes'} · {approval.modelSettings.affectedRoutes.join(' · ')}</p>}
       {approval.modelSettings.affectsCover && <p>{zh ? '此预设用于作品封面。' : 'This preset is used for work covers.'}</p>}
     </div>}
+    {approval.comparisonClipboard && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{approval.comparisonClipboard.label}</p>
+      <p>{approval.comparisonClipboard.side === 'original'
+        ? (zh ? '复制完整原文' : 'Copy the entire original')
+        : (zh ? '复制完整候选正文' : 'Copy the entire candidate')} · {approval.comparisonClipboard.bytes.toLocaleString()} {zh ? '字节' : 'bytes'}</p>
+    </div>}
     {approval.liveEditor && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.liveEditor.title} · {EDITOR_MODE_LABELS[approval.liveEditor.mode][zh ? 'zh' : 'en']}</p>
       {chapterContext ? <>
@@ -2967,7 +2974,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.communityAction ? (approval.communityAction.action.kind === 'withdraw'
               ? (zh ? '确认撤回投稿' : 'Withdraw submission') : (zh ? '确认提交申诉' : 'Submit appeal'))
             : approval.feedbackReport ? (zh ? '发送反馈' : 'Send feedback')
-            : approval.name === 'storyforge_geography_image_prompt_copy' ? (zh ? '复制到本机剪贴板' : 'Copy to the local clipboard')
+            : (approval.name === 'storyforge_geography_image_prompt_copy' || approval.comparisonClipboard) ? (zh ? '复制到本机剪贴板' : 'Copy to the local clipboard')
             : approval.feedbackDiagnostics ? (zh ? '共享故障摘要' : 'Share failure summary')
             : approval.feedbackAction ? FEEDBACK_ACTION_BUTTONS[approval.feedbackAction.action.kind][zh ? 'zh' : 'en']
             : approval.extensionChange ? EXTENSION_CHANGE_BUTTONS[approval.extensionChange.kind][zh ? 'zh' : 'en']

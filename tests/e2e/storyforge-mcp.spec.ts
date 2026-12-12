@@ -17068,6 +17068,151 @@ test('MCP authorizes native Codex entries, city links and registered reference c
   } finally { await client.close() }
 })
 
+test('MCP copies the exact open native worldview and history comparison sides', async ({ page }) => {
+  test.setTimeout(120_000)
+  const endpoint = 'https://native-comparison-fixture.invalid/v1'
+  const original = '双潮起初覆盖了旧桥。\r\n\r\n守桥人保留上一版记载  '
+  const proposed = '双潮淹没旧桥。\r\n\r\n守桥人记下无灯的航线 🧭  '
+  const historyDraft = '开港以后，抄录者核对了旧契约。\n\n原约中的潮纹仍在。  '
+  await page.addInitScript(baseUrl => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({
+      provider: 'custom', apiKey: 'native-comparison-fixture', model: 'native-comparison-fixture', baseUrl, maxTokens: 2000, temperature: 0,
+    }))
+    const copies: string[] = []
+    Reflect.set(window, 'verifiedComparisonCopies', copies)
+    Object.defineProperty(navigator.clipboard, 'write', { value: async ([item]: [ClipboardItem]) => {
+      if (!navigator.userActivation.isActive) throw Error('Missing author activation.')
+      copies.push(await (await item.getType('text/plain')).text())
+    } })
+  }, endpoint)
+  let requests = 0
+  await page.route(endpoint + '/chat/completions', async route => {
+    requests += 1
+    const artifact = requests === 1 ? { field: 'worldOrigin', value: proposed } : { version: 1, value: historyDraft }
+    await route.fulfill({ json: { choices: [{ message: { content: JSON.stringify(artifact) }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 100, completion_tokens: 30 } } })
+  })
+  await openHome(page)
+  const copies = () => page.evaluate(() => Reflect.get(window, 'verifiedComparisonCopies') as string[])
+  const nativeCopy = () => page.evaluate(() => Reflect.get(window, 'suiteClipboard') as string)
+  const approval = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const fixtures = [
+    { kind: 'worldview', purpose: 'independent-work', section: 'worldview-origin' },
+    { kind: 'history-text', purpose: 'world-engine', section: 'history' },
+  ] as const
+  type Comparison = { comparisonId: string; revision: string; kind: string; eventId: number; label: string; sourceKind: string }
+  for (const fixture of fixtures) {
+    const { projectId } = await createFixture(page, fixture.purpose, '对照复制 ' + fixture.kind)
+    await page.evaluate(async ({ projectId, kind, original }) => {
+      const scopePath = '/storyforge/src/lib/workspace/scope.ts'
+      const { resolveScope } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
+      const scope = await resolveScope({ projectId })
+      if (kind === 'worldview') {
+        const storePath = '/storyforge/src/stores/worldview.ts'
+        const { useWorldviewStore } = await import(storePath) as typeof import('../../src/stores/worldview')
+        await useWorldviewStore.getState().saveWorldview({ projectId, worldGroupId: null, worldOrigin: original }, scope)
+      } else {
+        const storePath = '/storyforge/src/stores/project-singletons.ts'
+        const { useHistoryStore } = await import(storePath) as typeof import('../../src/stores/project-singletons')
+        await useHistoryStore.getState().saveForHistoryAuthorV1({ origin: { version: 1, kind: 'world', scope: { projectId, worldId: scope.worldId } },
+          selection: { kind: 'partition', worldGroupId: null }, patch: { overview: original } })
+      }
+    }, { projectId, kind: fixture.kind, original })
+    const settings = './home/settings?project=' + projectId
+    await page.goto(settings)
+    const reader = await connect(page, '授权读取当前工作区')
+    try {
+      expect((await reader.listTools()).tools.map(item => item.name)).not.toContain('storyforge_work_text_comparison_copy')
+      expect(await invoke(reader, 'work_text_comparison_list')).toEqual({ state: 'available', result: { comparisons: [] } })
+    } finally { await reader.close() }
+    await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+    const client = await connect(page, '授权操作当前工作区')
+    try {
+      const list = async () => {
+        const result = await invoke(client, 'work_text_comparison_list')
+        expect(result.state).toBe('available')
+        return result.result!.comparisons as Comparison[]
+      }
+      if (fixture.kind === 'worldview') {
+        const fields = await invoke(client, 'worldview_fields')
+        const pending = await invoke(client, 'worldview_field_generate', { requestKey: 'generate-comparison-candidate',
+          sourceHash: fields.result?.sourceHash, field: 'worldOrigin', mode: 'expand' })
+        expect(pending.state).toBe('awaiting_author')
+        await approval.getByRole('button', { name: '确认执行', exact: true }).click()
+        await waitForOperation(client, pending.operationId!, 'candidate_ready')
+      }
+      const navigation = await invoke(client, 'workspace_section_open', { requestKey: 'view-native-comparison', sectionId: fixture.section })
+      expect(navigation.state).toBe('awaiting_author')
+      await approval.getByRole('button', { name: '确认执行', exact: true }).click()
+      await waitForOperation(client, navigation.operationId!, 'completed')
+      if (fixture.kind === 'history-text') {
+        await page.getByRole('button', { name: '历史总述与纪年', exact: true }).click()
+        await page.getByRole('button', { name: 'AI 历史总述', exact: true }).click()
+        const history = page.getByRole('dialog', { name: '历史 AI · 历史总述', exact: true })
+        await history.getByRole('button', { name: '生成候选', exact: true }).click()
+        await expect(history.getByRole('textbox', { name: '历史字段候选', exact: true })).toBeVisible()
+        expect(await list()).toEqual([])
+        await history.getByText('查看修改前后', { exact: true }).click()
+      }
+      const diff = page.getByRole('region', { name: '原文与候选精确对照' })
+      await expect(diff).toBeVisible()
+      await expect.poll(async () => (await list()).length).toBe(1)
+      const [selection] = await list()
+      expect(selection).toMatchObject({ kind: fixture.kind, sourceKind: 'field-value', revision: expect.stringMatching(/^[a-f\d]{64}$/) })
+      expect(Object.keys(selection).sort()).toEqual(['comparisonId', 'eventId', 'kind', 'label', 'revision', 'sourceKind'])
+      const args = (requestKey: string, side: 'original' | 'candidate') =>
+        ({ requestKey, side, comparisonId: selection.comparisonId, expectedRevision: selection.revision })
+
+      const other = await page.context().newPage()
+      try {
+        await openHome(other)
+        await other.goto(settings)
+        const otherClient = await connect(other, '授权操作当前工作区')
+        try {
+          expect(await invoke(otherClient, 'work_text_comparison_list')).toEqual({ state: 'available', result: { comparisons: [] } })
+          expect((await invoke(otherClient, 'work_text_comparison_copy', args('reject-different-window', 'candidate'))).state).toBe('conflict')
+        } finally { await otherClient.close() }
+      } finally { await other.close() }
+
+      for (const side of ['original', 'candidate'] as const) {
+        await diff.getByRole('button', { name: side === 'original' ? '复制原文' : '复制候选正文', exact: true }).click()
+        const nativeText = await nativeCopy()
+        expect(nativeText).toContain(side === 'original' ? '双潮起初覆盖了旧桥' : fixture.kind === 'worldview' ? '记下无灯的航线' : '核对了旧契约')
+        const before = await copies()
+        const request = args('copy-native-side-' + side, side)
+        const pending = await invoke(client, 'work_text_comparison_copy', request)
+        expect(pending).toMatchObject({ state: 'awaiting_author' })
+        expect(pending.result).toBeUndefined()
+        expect(await copies()).toEqual(before)
+        await expect(approval.getByText(selection.label, { exact: true })).toBeVisible()
+        await approval.getByRole('button', { name: '复制到本机剪贴板', exact: true }).click()
+        const done = await waitForOperation(client, pending.operationId!, 'completed')
+        const bytes = Buffer.from(nativeText, 'utf8')
+        expect(done.result).toEqual({ comparisonId: selection.comparisonId, sourceRevision: selection.revision,
+          side, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), copied: true })
+        expect(await copies()).toEqual([...before, nativeText])
+        expect(await invoke(client, 'work_text_comparison_copy', request)).toEqual(done)
+        expect(await copies()).toEqual([...before, nativeText])
+      }
+      const before = await copies()
+      const declined = await invoke(client, 'work_text_comparison_copy', args('declined-native-copy', 'candidate'))
+      expect(declined.state).toBe('awaiting_author')
+      await approval.getByRole('button', { name: '拒绝请求', exact: true }).click()
+      await waitForOperation(client, declined.operationId!, 'cancelled')
+      expect(await copies()).toEqual(before)
+      const stale = await invoke(client, 'work_text_comparison_copy', args('hidden-native-comparison', 'candidate'))
+      expect(stale.state).toBe('awaiting_author')
+      await diff.evaluate(div => { div.hidden = true })
+      await approval.getByRole('button', { name: '复制到本机剪贴板', exact: true }).click()
+      await waitForOperation(client, stale.operationId!, 'conflict')
+      expect(await list()).toEqual([])
+      expect(await copies()).toEqual(before)
+    } finally { await client.close() }
+  }
+  expect(requests).toBe(2)
+})
+
 test('MCP reads the original concept SVG and copies the approved image prompt in both native geography workspaces', async ({ page }) => {
   test.setTimeout(100_000)
   const model = 'isolated-concept-map-model'
