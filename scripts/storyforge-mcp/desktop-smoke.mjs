@@ -77,10 +77,11 @@ try {
   /** @param {number} [id] */
   const settings = id => origin + 'home/settings' + (id == null ? '' : '?project=' + id)
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认', exact: true })
-  /** @param {string} button @param {number} [projectId] */
-  async function chooseGrant(button, projectId) {
+  /** @param {string} button @param {number} [projectId] @param {boolean} [reload] */
+  async function chooseGrant(button, projectId, reload = true) {
     await closeClient()
-    await page.goto(settings(projectId))
+    if (reload) await page.goto(settings(projectId))
+    else assert.equal(page.url(), settings(projectId))
     await page.getByRole('button', { name: button, exact: true }).click({ timeout: 30_000 })
     await page.getByRole('button', { name: '复制 MCP JSON', exact: true }).click()
     const config = await page.evaluate(() => {
@@ -107,6 +108,33 @@ try {
   /** @param {string} name @param {Record<string, unknown>} [args] */
   const invoke = async (name, args = {}) => responseValue(await activeClient().callTool({ name: 'storyforge_' + name, arguments: args }))
   const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  /** @param {number} worldNodeId @param {string} seed @param {'before-commit' | 'after-commit'} timing */
+  async function revokeOnMapWrite(worldNodeId, seed, timing) {
+    await page.evaluate(({ worldNodeId, seed, timing }) => {
+      const revoke = [...window.document.querySelectorAll('button')].find(button => button.textContent?.trim() === '撤销连接')
+      if (!revoke) throw Error('The packaged MCP revocation control is unavailable.')
+      const marker = window.document.createElement('meta')
+      marker.name = 'mcp-smoke-map-revocation-' + timing
+      window.document.head.append(marker)
+      // Observe the installed renderer's real IndexedDB request and transaction.
+      const { prototype } = window.IDBObjectStore
+      const put = prototype.put
+      prototype.put = function (...args) {
+        const request = put.apply(this, args)
+        const row = args[0]
+        if (this.name !== 'worldNodes' || row?.id !== worldNodeId || typeof row.mapConfigJSON !== 'string'
+          || JSON.parse(row.mapConfigJSON).seed !== seed) return request
+        prototype.put = put
+        const revokeAtBoundary = () => {
+          marker.content = timing
+          revoke.click()
+        }
+        if (timing === 'before-commit') request.addEventListener('success', revokeAtBoundary, { once: true })
+        else this.transaction.addEventListener('complete', revokeAtBoundary, { once: true })
+        return request
+      }
+    }, { worldNodeId, seed, timing })
+  }
   /** @param {string} id @param {string} expected */
   async function settled(id, expected) {
     const deadline = Date.now() + 35_000
@@ -156,6 +184,7 @@ try {
     await approve()
     await settled(navigation.operationId, 'completed')
     await expect(page.getByRole('button', { name: 'AI 生成地图', exact: true })).toBeVisible({ timeout: 30_000 })
+    await chooseGrant('授权操作当前工作区', workspace.projectId)
     const { result: { nodes } } = await invoke('world_map_get')
     const [root] = nodes
     if (firstMap) {
@@ -171,15 +200,56 @@ try {
     assert.equal(generation.state, 'awaiting_author')
     await approve()
     const candidate = await settled(generation.operationId, 'candidate_ready')
-    const selection = await invoke('world_map_adopt', {
-      requestKey: 'desktop-adopt-' + product, worldNodeId: root.id, runId: candidate.runId, candidateHash: candidate.candidateHash,
-    })
+    const decision = { worldNodeId: root.id, runId: candidate.runId, candidateHash: candidate.candidateHash }
+    const interruptedArgs = { ...decision, requestKey: 'desktop-adopt-revoked-' + product }
+    const interrupted = await invoke('world_map_adopt', interruptedArgs)
+    assert.equal(interrupted.state, 'awaiting_author')
+    await revokeOnMapWrite(root.id, mapSeed, 'before-commit')
     await approve()
-    const adoption = await settled(selection.operationId, 'committed')
+    await expect(page.locator('meta[name="mcp-smoke-map-revocation-before-commit"]')).toHaveAttribute('content', 'before-commit')
+    await expect.poll(async () => (await invoke('operation_get', { operationId: interrupted.operationId })).state, { timeout: 12_000 })
+      .toBe('application_unavailable')
+    await chooseGrant('授权操作当前工作区', workspace.projectId, false)
+    const { result: held } = await invoke('world_map_get', { worldNodeId: root.id })
+    assert.equal(held.hasSavedMap, current.hasSavedMap)
+    assert.equal(held.revision, current.revision)
+    assert.equal(held.candidate.candidateHash, candidate.candidateHash)
+    await expect.poll(async () => (await invoke('operation_get', { operationId: interrupted.operationId })).state, { timeout: 12_000 })
+      .toBe('not_available')
+    const refused = await invoke('operation_get', { operationId: interrupted.operationId })
+    assert.equal(refused.operationId, interrupted.operationId)
+    assert.equal(refused.result, undefined)
+    assert.deepEqual(await invoke('world_map_adopt', interruptedArgs), refused)
+
+    const selection = await invoke('world_map_adopt', { ...decision, requestKey: 'desktop-adopt-' + product })
+    assert.equal(selection.state, 'awaiting_author')
+    assert.notEqual(selection.operationId, interrupted.operationId)
+    await revokeOnMapWrite(root.id, mapSeed, 'after-commit')
+    await approve()
+    await expect(page.locator('meta[name="mcp-smoke-map-revocation-after-commit"]')).toHaveAttribute('content', 'after-commit')
+    await expect.poll(async () => (await invoke('operation_get', { operationId: selection.operationId })).state, { timeout: 12_000 })
+      .toBe('application_unavailable')
+    await chooseGrant('授权操作当前工作区', workspace.projectId, false)
+    await expect.poll(async () => (await invoke('operation_get', { operationId: selection.operationId })).state, { timeout: 12_000 })
+      .toBe('committed')
+    const { operationId: recoveredId, result: adoption } = await invoke('operation_get', { operationId: selection.operationId })
+    assert.equal(recoveredId, selection.operationId)
     assert.ok(adoption.receiptHash)
+    assert.equal(adoption.candidateHash, candidate.candidateHash)
+    assert.deepEqual(await invoke('operation_get', { operationId: interrupted.operationId }), refused)
     const { result: saved } = await invoke('world_map_get', { worldNodeId: root.id })
     if (product === 'longform') firstMap = { nodeId: root.id, operationId: selection.operationId }
+    assert.equal(saved.hasSavedMap, true)
+    assert.equal(saved.candidate, null)
     assert.notEqual(saved.revision, current.revision)
+    const configExport = await invoke('world_map_export_native', {
+      requestKey: 'desktop-export-adopted-config-' + product, worldNodeId: root.id, expectedRevision: saved.revision, format: 'json',
+    })
+    assert.equal(configExport.state, 'awaiting_author')
+    await approve()
+    const nativeConfig = await settled(configExport.operationId, 'completed')
+    const configBytes = await bytes(nativeConfig.attachment)
+    assert.equal(createHash('sha256').update(configBytes).digest('hex'), candidate.mapConfigHash)
     const beforeDeniedCalls = modelCalls
     assert.equal((await invoke('world_map_generate', { ...request, expectedRevision: saved.revision })).state, 'conflict')
     assert.equal((await invoke('world_map_generate', { ...request, requestKey: 'desktop-stale-map-' + product })).state, 'conflict')
@@ -255,6 +325,8 @@ try {
     verifiedPng: cases.length, verifiedRejectedCandidates: cases.length, nativeBackupRoundtrip: true, readbackAfterReload: true,
     authorBoundaries: { verifiedWrongWorkspaceReads: 2, verifiedStaleMapApprovals: cases.length,
       verifiedSameKeyConflicts: cases.length, verifiedWithdrawalsBeforeModelDispatch: cases.length,
+      verifiedMapRevocationsBeforeCommit: cases.length, verifiedMapRevocationsAfterCommit: cases.length,
+      verifiedAdoptedMapConfigBytes: cases.length,
       verifiedAttachmentRevocation: true, verifiedInvalidBackupRejection: true, verifiedApprovedBackupDigest: true } }))
 } finally {
   await closeClient()
