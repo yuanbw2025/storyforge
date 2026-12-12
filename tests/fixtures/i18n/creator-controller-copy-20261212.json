@@ -1,0 +1,277 @@
+{
+  "schema": "storyforge.i18n.creator-controller-copy.v1",
+  "baseCommit": "b30e4d2df",
+  "scope": "Reference analysis, style learning and outline fixed status, recovery, failure and explicitly created defaults. No saved author-field replacement.",
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "ef2ca6fc1920ccacaee4bdf736d223501a86be6887d2f0d7af3d1e2f89819b86",
+    "rows": 78121,
+    "cells": 468726,
+    "changed": false
+  },
+  "resources": {
+    "keys": 68,
+    "cells": 408,
+    "foreignControlChecks": 340,
+    "missing": 0,
+    "foreignFixedHan": 0,
+    "masterUnchanged": true,
+    "originalCells": 0,
+    "newCells": 0,
+    "changedRuntimeFiles": 0
+  },
+  "sourceFiles": [
+    {
+      "path": "src/components/project/useReferenceDerivedAI.ts",
+      "sha256": "37af4b8b49894136eda77b186a3ffd7ec6462132dc42ec7ce2b634c877ad0a5e"
+    },
+    {
+      "path": "src/components/style/useStyleLearningAI.ts",
+      "sha256": "4b952f193b1d67d256d40f8fa0f7880e97825611857873cff4135cfd82672eb8"
+    },
+    {
+      "path": "src/components/outline/useOutlineGenerationController.ts",
+      "sha256": "ed70defd3bdc02ff20f544255849d9abfea58fe5b74a168309a99b7f46d79205"
+    },
+    {
+      "path": "src/components/outline/useOutlineBatchGeneration.ts",
+      "sha256": "d42699cc1f89527aa3839dd76f6710829676b57fee706bd36c1d71eeb69a6b87"
+    },
+    {
+      "path": "src/components/style/StyleLearningPanel.tsx",
+      "sha256": "02a6b7bb732d7d33e76fcc0eebe0ee88cc1ab33f413d6625037e97a6ec478281"
+    },
+    {
+      "path": "src/components/project/AnalysisReportViewer.tsx",
+      "sha256": "f718b777d2465f059a73fd78781f17b159c305f86444d68d1c1cc9a1533fd21a"
+    },
+    {
+      "path": "src/components/outline/OutlinePanel.tsx",
+      "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+    },
+    {
+      "path": "tests/regression/R-AUDIT6-outline-generation-controller.test.tsx",
+      "sha256": "3a3c332f184bc3820b28a96066561c40a8eead4e82ce343f1a648c64ec773da4"
+    },
+    {
+      "path": "tests/regression/R-AUDIT6-outline-batch-controller.test.tsx",
+      "sha256": "cca580f8a3dc01028d8a0929606026f2232653467d6980b9bf40f108c2a53fdb"
+    },
+    {
+      "path": "tests/regression/R-I18N-creation-controller-copy.test.tsx",
+      "sha256": "e2da22e347aad5569eef00dccb8f10c8369b523dde5ea4b644b67cacda01c05f"
+    }
+  ],
+  "bindings": [
+    {
+      "path": "src/components/project/useReferenceDerivedAI.ts",
+      "occurrences": 20,
+      "keys": [
+        "/source_079a4479bc22daf791fb873e",
+        "/source_3f4dda5e58d85f23f600fe98",
+        "/source_3f545c775ee67bf8031aee34",
+        "/source_5076833626205bea548f2b32",
+        "/source_56303febe43049a9390fa668",
+        "/source_5ea886f6d952c17062fbda13",
+        "/source_62f7dbe8569fc0ac6b33fd8a",
+        "/source_72cd0a51ad4c12287246ff28",
+        "/source_7a19ad1ce2f850737fe35a6b",
+        "/source_925b7f9e24fad200383d1468",
+        "/source_9a3295264b3129881f35c850",
+        "/source_ad01a0acba711ea95891a2cf",
+        "/source_b10cd6cc7c2753b6b8318839",
+        "/source_b1c57ea5611e673ec5c66150",
+        "/source_b6e8f17ca0b3ba5d1eef0ea2",
+        "/source_c05556af63fc870a6de620ed",
+        "/source_c5207e3a79d9bf19eae2edef",
+        "/source_c97157abb313280b39a8eb40",
+        "/source_ce9a2b9c91ac91f5e2884eba"
+      ]
+    },
+    {
+      "path": "src/components/style/useStyleLearningAI.ts",
+      "occurrences": 18,
+      "keys": [
+        "/source_180341162571d4f93703c6ef",
+        "/source_24520ec64753cc94ac57a05e",
+        "/source_245e4149de908a008c678d1f",
+        "/source_3fa5dc9172f76eff6399720a",
+        "/source_471ce3dcb1effa0267ee8c65",
+        "/source_5076833626205bea548f2b32",
+        "/source_8383fdfe9379ceda4b805cef",
+        "/source_90cbb64d8f2f838d78d692c2",
+        "/source_94f40061408185d5286cea7a",
+        "/source_9a3295264b3129881f35c850",
+        "/source_b10cd6cc7c2753b6b8318839",
+        "/source_c05556af63fc870a6de620ed",
+        "/source_c2dc067757e2ea025a833f66",
+        "/source_caa00177ea3d2a4ffbea47d0",
+        "/source_f343d99cbe8d5904c8f0fdfd",
+        "/source_fca335c6bd117a61cd685dcf",
+        "/source_fe288aaf9bf148743e015dca"
+      ]
+    },
+    {
+      "path": "src/components/outline/useOutlineGenerationController.ts",
+      "occurrences": 21,
+      "keys": [
+        "/source_0ef77d44f6b06df536a766de",
+        "/source_13a46616e16fe5e684349b20",
+        "/source_230a423613d9e41a1fce02e9",
+        "/source_26cc3aa102a68ea132975251",
+        "/source_307029b7ab41153ff4cb3af5",
+        "/source_44ae5b33c5191c04bc099f48",
+        "/source_46d994d0c8a9e972afacf17a",
+        "/source_5685ac6b52afd84e1125e437",
+        "/source_6656693e6f59700a310b0fb1",
+        "/source_7105efa8c913c45eaa553e2b",
+        "/source_7f658412de1c9fe68cca8edb",
+        "/source_807fd8167120e7e5851555d4",
+        "/source_b5f95ea94fd214b9937acce8",
+        "/source_d1fc8710c65d1fa6507ee641",
+        "/source_d2f1d573692a2038533faf57",
+        "/source_df923625e25a0f730eaf1c14"
+      ]
+    },
+    {
+      "path": "src/components/outline/useOutlineBatchGeneration.ts",
+      "occurrences": 15,
+      "keys": [
+        "/source_0b25deb8113f92005682b465",
+        "/source_13a46616e16fe5e684349b20",
+        "/source_375a0856164cf9b3b09bcf49",
+        "/source_39ae10a6c8a7afb024478736",
+        "/source_74f07f363ea4625013f778b3",
+        "/source_76dbcb5b01a30276214fc0e3",
+        "/source_8a43c0560948223c5996f62d",
+        "/source_96e1610941af1c53eb0b4fc6",
+        "/source_9e055ede9698128fd5396f72",
+        "/source_a1fede286b477ee076de7b76",
+        "/source_dadc9153bf808ffe2681056a",
+        "/source_e12a0d383160c84edf4e90f8",
+        "/source_fc667e52cd2f0621164b870b",
+        "/source_fea1fed76f2bf26e76c1c9ee"
+      ]
+    },
+    {
+      "path": "src/components/style/StyleLearningPanel.tsx",
+      "occurrences": 0,
+      "keys": []
+    },
+    {
+      "path": "src/components/project/AnalysisReportViewer.tsx",
+      "occurrences": 0,
+      "keys": []
+    },
+    {
+      "path": "src/components/outline/OutlinePanel.tsx",
+      "occurrences": 10,
+      "keys": [
+        "/source_0a38aa9349daca5d2b923058",
+        "/source_13a46616e16fe5e684349b20",
+        "/source_166a09a5fdccf2afc3446562",
+        "/source_2bbe5931fbb166b58a6e3a08",
+        "/source_51f7e122448968556b5ccaa4",
+        "/source_8cc27bd2d9692135470e00b2",
+        "/source_ca58173c0b9fb02cdf6f1b9a",
+        "/source_f8cae3f28bd3fd5e8464f977"
+      ]
+    }
+  ],
+  "preservation": {
+    "authorContent": "Original Work title, reference result JSON, style candidate and user parameters remain verbatim. No language inference or output-language mandates.",
+    "languageSwitch": "Only project message presentation changes. It does not change recovery dependencies, generation counters or existing candidate identities.",
+    "publicLaneViews": "Messages remain strings/null for existing consumers. Tagged fixed copy stays only in transient internal feedback state.",
+    "instructionsAndMutation": "Existing request capture, producer/operation IDs, version/permission checks, generated candidate and author adoption paths retained. Cancellation descriptions use the current setting only on explicit cancellation.",
+    "machineStyle": "The original string formatting discriminant and exact existing error-forwarding call were verified unchanged; see the separate source review proof."
+  },
+  "validation": {
+    "currentUniqueRuntimeCases": 25,
+    "reusedCurrentCases": 20,
+    "targetedCases": 5,
+    "initialReceipt": "21 passes and 18 failures in the initial 39-case run. Failures were obsolete locale-controller preparation and the already existing fifth context argument; one passed Chinese duplicate was subsequently removed along with the per-locale duplicates. These failures are not recorded as a green run.",
+    "finalTargeted": "Five cases passed: shared English request capture, changed-resource stop, all four manual targets, batch context forwarding, plus English restored feedback and German redisplay across four actual hooks. No business or model run repeated per foreign locale.",
+    "testMaintenance": "Three shared-path loops now run once in English, replacing 18 per-language executions with three. Resource checks cover all six columns. Error assertions still compare rendered text after the callback begins carrying a message identity.",
+    "sourceTypeDiagnostics": 0,
+    "sourceTypeScope": "Seven changed source files under actual application options; the subsequently changed parent was checked again. Previous full-App pass retained; no new full-App build.",
+    "testTypes": {
+      "baselineDiagnostics": 0,
+      "currentDiagnostics": 0,
+      "addedDiagnostics": 0
+    },
+    "lintWarnings": 0,
+    "projectionDifferences": 0,
+    "sourceGateUnreviewedAdditions": 0,
+    "realModelCalls": 0,
+    "browserLaunches": 0,
+    "newBuilds": 0,
+    "receipts": [
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-controller-copy-v1/runtime.log",
+        "sha256": "68264b243bf1e67800bcfc722133f8903c58caa574eaa2b04759c8858cfef868"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-controller-copy-v1/targeted.log",
+        "sha256": "037eb1a0cb23b4d669180ba9df8fa43ec406eea533b6c02f2ad146324bee9333"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-controller-copy-v1/source-types.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-controller-copy-v1/parent-types.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-controller-copy-v1/test-types.json",
+        "sha256": "535f5c5c3187e50aa42dd13da562495fed974803ccc9ac6cf6982c26b63e87c8"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-controller-copy-v1/lint-final.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-controller-copy-v1/parent-lint.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-controller-copy-v1/resource-check.json",
+        "sha256": "fcfaea2896fae7773a2839031d6e043cd8c59f5dd81c9595a4d59c162eb0a75c"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-controller-copy-v1/source-gate-final.log",
+        "sha256": "81c0507abecfe780020e9ff22116a2d5b8d1aa9dfeb1b2d5b68bcbffa258a3a4"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-controller-copy-v1/projection-check.log",
+        "sha256": "f566fefe980aa73720174a8573cc9e0062882fd12d4604e879952c447713ec66"
+      }
+    ],
+    "projectionRoleCorrection": "The active machine-style review was renewed once under its unique file/literal identity; exact original call and prior evidence remain in Git and the separate immutable review proof."
+  },
+  "sourceCoverage": {
+    "collectedSourceRows": 62987,
+    "coveredSourceRows": 50916,
+    "unresolvedSourceRows": 12071,
+    "retainedUnusedTranslationRows": 781,
+    "sourceOccurrences": 81306,
+    "boundOccurrences": 63993,
+    "retainedOriginalOccurrences": 1285,
+    "unresolvedOccurrences": 16028,
+    "missingTranslations": 0,
+    "localeRulesPending": 873,
+    "mediaPending": 30,
+    "scopeErrors": 0,
+    "sourceCoverageComplete": false,
+    "wholeProjectAccepted": false
+  },
+  "sourceCoverageScope": "Incremental changed-file collection over retained historical full-repository census. 277 unchanged pinned witnesses reused; no whole-repository rescan or acceptance claim.",
+  "remaining": "Other fixed-copy source roles, locale-sensitive rules, 30 media items and complete product/client/player acceptance remain. Foreign ready flags remain false.",
+  "wholeProjectAccepted": false,
+  "integratedMain": false,
+  "cleanup": {
+    "newTemporaryBuilds": 0,
+    "redundantGeneratedCopies": 0,
+    "retained": "Small command receipts and source plans retained; no browser, server, live user data or shared dependencies touched."
+  }
+}

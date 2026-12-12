@@ -1,3 +1,4 @@
+import { useProjectMessageState, projectUiMessageParameter } from '../../i18n/project-message-state'
 import { getProjectCopy as getSfDialogCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfNestedFeedbackText, captureProjectCopyParameter as captureSfNestedParameter } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfNestedFeedback } from "../../i18n/project-message-state"
@@ -131,7 +132,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
 
   const authorScope = activeWork?.id && activeWork.worldId && project.id ? { projectId: project.id, worldId: activeWork.worldId, workId: activeWork.id } : undefined
   const [authorCommandPending, setAuthorCommandPending] = useState(false)
-  const [authorCommandError, setAuthorCommandError] = useState('')
+  const [authorCommandError, setAuthorCommandError] = useProjectMessageState('')
   const authorCommandLock = useRef(false)
   const authorCommandWrite = useRef<Promise<void> | null>(null)
   useEffect(() => registerPendingDraftFlusherV1(() => authorCommandWrite.current ?? undefined), [])
@@ -146,8 +147,8 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
       authorCommandWrite.current = operation
       await operation
     } catch (cause) {
-      const message = cause && typeof cause === 'object' && 'message' in cause && typeof cause.message === 'string' ? cause.message : '大纲操作未保存，请重试。'
-      setAuthorCommandError(message)
+      const message = cause && typeof cause === 'object' && 'message' in cause && typeof cause.message === 'string' ? cause.message : new SfNestedFeedbackText("/source_166a09a5fdccf2afc3446562", '大纲操作未保存，请重试。')
+      setAuthorCommandError(preserveSfNativeFailure(cause, message))
     }
     finally { authorCommandWrite.current = null; authorCommandLock.current = false; setAuthorCommandPending(false) }
   }
@@ -162,7 +163,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
   const handleAddVolume = () => runAuthorCommand(async () => {
     const id = await addNode({
       projectId: project.id!, parentId: null, type: 'volume',
-      title: `第${volumes.length + 1}卷`, summary: '', order: volumes.length,
+      title: getSfDialogCopy().text("/source_51f7e122448968556b5ccaa4", {p0: `${(volumes.length + 1)}`}), summary: '', order: volumes.length,
     }, authorScope)
     setSelectedVolId(id)
   })
@@ -173,7 +174,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     const siblings = nodes.filter(n => n.parentId === pid && n.type === 'chapter')
     await addNode({
       projectId: project.id!, parentId: pid, type: 'chapter',
-      title: `第${siblings.length + 1}章`, summary: '', order: siblings.length,
+      title: getSfDialogCopy().text("/source_8cc27bd2d9692135470e00b2", {p0: `${(siblings.length + 1)}`}), summary: '', order: siblings.length,
     }, authorScope)
   })
 
@@ -181,7 +182,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     const siblingIds = nodes.filter(n => n.parentId === parentId && n.type === 'chapter').sort((a, b) => a.order - b.order).map(n => n.id!)
     const index = siblingIds.indexOf(afterChapterId) + 1
     if (index === 0) throw new SfProjectCopyError("/source_908275f976d27af408e6df50", '原章节已变化，插入未执行。')
-    await insertNodeAt({ projectId: project.id!, parentId, type: 'chapter', title: '新章节', summary: '', order: 0 }, siblingIds, index, authorScope)
+    await insertNodeAt({ projectId: project.id!, parentId, type: 'chapter', title: getSfDialogCopy().text("/source_f8cae3f28bd3fd5e8464f977"), summary: '', order: 0 }, siblingIds, index, authorScope)
   })
 
   const findWorldGroupForParent = (parentId: number | null): number | null => {
@@ -213,7 +214,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     if (!selectedVol) return
     const def = STORY_STRUCTURES[structure]
     const currentBlocks = normalizedNodes.filter(node => node.parentId === selectedVol.id && node.type === 'storyBlock')
-    const titles = structure === 'custom' ? ['自定义故事块'] : def.blocks
+    const titles = structure === 'custom' ? [getSfDialogCopy().text("/source_0a38aa9349daca5d2b923058")] : def.blocks
     await addNodes(titles.map((title, index) => ({ projectId: project.id!, parentId: selectedVol.id!, type: 'storyBlock' as const, title, summary: '', order: currentBlocks.length + index })), authorScope)
   })
 
@@ -257,8 +258,8 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     assembleContext: buildOutlineAssembledContext,
     openPromptPanel: () => setPromptPanelOpen(true),
     clearPreview: clearGenerationPreview,
-    onInfo: toast.info,
-    onError: toast.error,
+    onInfo: message => toast.info({ render: renderSfFeedback(message) }),
+    onError: message => toast.error({ render: renderSfFeedback(message) }),
     onOutlineRecovered: () => loadAll(project.id!),
   })
 
@@ -299,8 +300,8 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
         authorHint: [hint, systemOverride, userOverride].filter(Boolean).join('\n\n'),
         assembled,
         storyArcContext: storyArcContext || undefined,  // 传入故事线上下文
-        onInfo: toast.info,
-        onError: toast.error,
+        onInfo: message => toast.info({ render: renderSfFeedback(message) }),
+        onError: message => toast.error({ render: renderSfFeedback(message) }),
       })
       setPendingChunkedMode(null)
     } else {
@@ -385,8 +386,8 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     try {
       completion = await generation.adoptCandidate(intent)
     } catch (error) {
-      const message = error instanceof Error ? error.message : '未知错误'
-      toast.error({render:renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_1d6d01c00963b284d935dce6",`卷纲采纳未完成：${sfFeedbackP0}。系统会保留 durable 运行以供刷新恢复。`,{p0:sfFeedbackP0}))(`${(message)}`))})
+      const message = error instanceof Error ? projectUiMessageParameter(error, error.message) : new SfNestedFeedbackText("/source_13a46616e16fe5e684349b20", '未知错误')
+      toast.error({render:renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_1d6d01c00963b284d935dce6",`卷纲采纳未完成：${sfFeedbackP0}。系统会保留 durable 运行以供刷新恢复。`,{p0:sfFeedbackP0}))(captureSfNestedParameter(message)))})
       return
     }
     ai.reset()
@@ -426,7 +427,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
         : selectedVol
       : null
     if (targetId == null && !destinationVolume) {
-      await generation.failAdoption('目标卷不存在，未写入章节大纲')
+      await generation.failAdoption(getSfDialogCopy().text("/source_ca58173c0b9fb02cdf6f1b9a"))
       return
     }
     const existingChapters = destinationVolume
@@ -450,8 +451,8 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     try {
       completion = await generation.adoptCandidate(intent)
     } catch (error) {
-      const message = error instanceof Error ? error.message : '未知错误'
-      toast.error({render:renderSfFeedback(((sfFeedbackP03)=>new SfFeedbackText("/source_a29a4174ec76a2a8568ebb48",`章纲采纳未完成：${sfFeedbackP03}。系统会保留 durable 运行以供刷新恢复。`,{p0:sfFeedbackP03}))(`${(message)}`))})
+      const message = error instanceof Error ? projectUiMessageParameter(error, error.message) : new SfNestedFeedbackText("/source_13a46616e16fe5e684349b20", '未知错误')
+      toast.error({render:renderSfFeedback(((sfFeedbackP03)=>new SfFeedbackText("/source_a29a4174ec76a2a8568ebb48",`章纲采纳未完成：${sfFeedbackP03}。系统会保留 durable 运行以供刷新恢复。`,{p0:sfFeedbackP03}))(captureSfNestedParameter(message)))})
       return
     }
     ai.reset()
@@ -511,7 +512,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
   const reviewContext = useRef<string | null>(null)
   const handleReviewChapters = async (userQuestion?: string): Promise<ChapterReviewResult> => {
     if (!selectedVol || volumeChapters.length === 0) {
-      return { issues: [], summary: '没有可审校的章节' }
+      return { issues: [], summary: getSfDialogCopy().text("/source_2bbe5931fbb166b58a6e3a08") }
     }
     await flushPendingEditsV1()
     await loadAll(project.id!)
@@ -556,8 +557,8 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     runOptions: generationRunOptions,
     assembleContext: buildOutlineAssembledContext,
     reloadOutline: () => loadAll(project.id!),
-    onInfo: toast.info,
-    onError: toast.error,
+    onInfo: message => toast.info({ render: renderSfFeedback(message) }),
+    onError: message => toast.error({ render: renderSfFeedback(message) }),
   })
 
   // ── 侧栏：卷列表 ──
@@ -721,7 +722,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
         <ChapterReviewDialog
           open={reviewDialogOpen}
           onClose={() => setReviewDialogOpen(false)}
-          chapters={volumeChapters.map((ch, idx) => ({ index: idx, title: ch.title || `第${idx + 1}章` }))}
+          chapters={volumeChapters.map((ch, idx) => ({ index: idx, title: ch.title || getSfDialogCopy().text("/source_8cc27bd2d9692135470e00b2", {p0: `${(idx + 1)}`}) }))}
           onApplyRewrite={handleApplyRewrite}
           onReview={handleReviewChapters}
           onRewrite={handleRewriteIssue}

@@ -24206,24 +24206,6 @@
       ]
     },
     {
-      "file": "src/components/outline/OutlinePanel.tsx",
-      "contentHash": "93c9eaeb413033aac101074d7d792faf0408699edd7cebeee84effea8a740456",
-      "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
-      "count": 1,
-      "category": "machine-contract",
-      "reason": "Closed formatting-style discriminant: keep Error.name prefix for original String(error); never rendered as copy.",
-      "evidence": [
-        {
-          "path": "tests/fixtures/i18n/error-message-style-source-review-20261210.json",
-          "sha256": "545b9ec0d02b718f3757e2f421a966d8fda3004b69506dd61763f2dfcfd97f0b"
-        },
-        {
-          "path": "tests/fixtures/i18n/player-library-dialog-copy-integration-20261211.json",
-          "sha256": "06680660d89e2dd5fbeec07b55ea78981992b0bfcf6ae8682b0ab39b8d1b2e2c"
-        }
-      ]
-    },
-    {
       "file": "src/components/retrieval/RagLibraryPanel.tsx",
       "contentHash": "f1d75de796e09cd57388271cbf7a6529691333b4d5c078b6c62772d3bb1b5ad4",
       "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
@@ -29148,6 +29130,28 @@
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
           "sha256": "dc28306d400acc007d52f2c1312ab0e98556b1ed437008e29e4fc80e98232a5c"
+        }
+      ]
+    },
+    {
+      "file": "src/components/outline/OutlinePanel.tsx",
+      "contentHash": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc",
+      "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Closed formatting-style discriminant: keep Error.name prefix for original String(error); never rendered as copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/error-message-style-source-review-20261210.json",
+          "sha256": "545b9ec0d02b718f3757e2f421a966d8fda3004b69506dd61763f2dfcfd97f0b"
+        },
+        {
+          "path": "tests/fixtures/i18n/player-library-dialog-copy-integration-20261211.json",
+          "sha256": "06680660d89e2dd5fbeec07b55ea78981992b0bfcf6ae8682b0ab39b8d1b2e2c"
+        },
+        {
+          "path": "tests/fixtures/i18n/controller-message-style-review-20261212.json",
+          "sha256": "a633f11db4078e467ac6f9322c4eebeb06c3772345108cdf16304f772955717b"
         }
       ]
     }

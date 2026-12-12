@@ -1,3 +1,4 @@
+import { useProjectMessageState } from '../../i18n/project-message-state'
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -57,7 +58,7 @@ const STATUS_LABEL: Record<string, string> = { revised: sfDisplayCopy.text("/sou
   const aiConfig = useAIConfigStore(s => s.config)
 
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useProjectMessageState('')
   const [draft, setDraft] = useState('')
   const taRef = useRef<HTMLTextAreaElement>(null)
 
@@ -96,7 +97,7 @@ const STATUS_LABEL: Record<string, string> = { revised: sfDisplayCopy.text("/sou
   })
 
   const toggle = (id: number) => {
-    setError(null)
+    setError('')
     setSelectedIds(prev => {
       const next = new Set(prev)
       if (next.has(id)) next.delete(id)
@@ -107,7 +108,7 @@ const STATUS_LABEL: Record<string, string> = { revised: sfDisplayCopy.text("/sou
 
   const handleLearn = () => {
     if (!hasLearnableSources) return
-    setError(null)
+    setError('')
     void styleAI.run(selected.map(chapter => chapter.id!))
   }
 

@@ -1,3 +1,4 @@
+import { renderProjectUiMessage } from '../../i18n/project-message-state'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {useTranslation as useSfHelperLocale} from "../../i18n"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
@@ -77,7 +78,7 @@ export default function AnalysisReportViewer({ reference, run, chunks, isHistori
     analysisRunId: run.id!,
     aiConfig,
     onCommitted: handleCommitted,
-    onError: toast.error,
+    onError: message => toast.error({ render: renderProjectUiMessage(message) }),
   })
 
   useEffect(() => {

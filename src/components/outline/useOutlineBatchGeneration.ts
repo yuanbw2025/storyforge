@@ -1,3 +1,7 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { joinProjectCopyMessages, projectCopyParts } from '../../i18n/project-copy-value'
+import { ProjectCopyText, captureProjectCopyParameter, type ProjectCopyFragment } from '../../i18n/project-copy-value'
+import { projectUiMessageParameter, type ProjectUiMessage } from '../../i18n/project-message-state'
 import { getLang, type LangCode } from '../../i18n'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -40,15 +44,15 @@ interface Options {
     instructionLocale?: LangCode,
   ) => Promise<AssembleContextResult>
   reloadOutline: () => Promise<void>
-  onInfo: (message: string) => void
-  onError: (message: string) => void
+  onInfo: (message: ProjectUiMessage) => void
+  onError: (message: ProjectUiMessage) => void
 }
 
 async function rejectCandidates(candidates: Iterable<OutlineGenerationCandidateV1>, reason: string) {
-  const failed: Array<{ candidate: OutlineGenerationCandidateV1; reason: string }> = []
+  const failed: Array<{ candidate: OutlineGenerationCandidateV1; reason: string | ProjectCopyFragment }> = []
   for (const candidate of candidates) {
     try { await rejectOutlineGenerationCandidateV1(candidate, reason) }
-    catch (error) { failed.push({ candidate, reason: error instanceof Error ? error.message : String(error) }) }
+    catch (error) { failed.push({ candidate, reason: projectUiMessageParameter(error, error instanceof Error ? error.message : String(error)) }) }
   }
   return failed
 }
@@ -126,10 +130,10 @@ export function useOutlineBatchGeneration({
       resultOwnerRef.current = ownerKey
       adoptionIntentsRef.current = projected.intents
       setResult(projected.chapters); setCandidates(projected.candidates)
-      restoreCallbacksRef.current.onInfo(`已恢复刷新前尚未确认的批量章纲候选，共 ${projected.candidates.size} 卷。`)
+      restoreCallbacksRef.current.onInfo(((p0) => new ProjectCopyText("/source_76dbcb5b01a30276214fc0e3", `已恢复刷新前尚未确认的批量章纲候选，共 ${p0} 卷。`, {p0}))(captureProjectCopyParameter(projected.candidates.size)))
     }).catch(error => {
       if (cancelled || currentOwnerRef.current !== ownerKey) return
-      restoreCallbacksRef.current.onError(`批量章纲候选恢复失败：${error instanceof Error ? error.message : String(error)}。请保留作品并重新读取。`)
+      restoreCallbacksRef.current.onError(((p0) => new ProjectCopyText("/source_fc667e52cd2f0621164b870b", `批量章纲候选恢复失败：${p0}。请保留作品并重新读取。`, {p0}))(captureProjectCopyParameter(projectUiMessageParameter(error, error instanceof Error ? error.message : String(error)))))
     })
     return () => { cancelled = true }
   }, [ownerKey, project.id, work?.id, work?.worldId])
@@ -155,7 +159,7 @@ export function useOutlineBatchGeneration({
       setResult(remaining.size ? remainingChapters : null)
       if (!remaining.size) setProgress(null)
       if (failed.length) {
-        onError(`批量章纲拒绝有 ${failed.length} 卷失败：${failed.map(item => item.reason).join('；')}。候选与修改已保留，可重试。`)
+        onError(((p0, p1) => new ProjectCopyText("/source_74f07f363ea4625013f778b3", `批量章纲拒绝有 ${p0} 卷失败：${p1}。候选与修改已保留，可重试。`, {p0, p1}))(captureProjectCopyParameter(failed.length), captureProjectCopyParameter(joinProjectCopyMessages(failed.map(item => item.reason), '；'))))
       }
       return failed.length === 0
     } finally {
@@ -169,7 +173,7 @@ export function useOutlineBatchGeneration({
     const instructionLocale = getLang()
     if (restorationRef.current) restorationRef.current.applied = true
     if (candidates.size > 0 && resultOwnerRef.current === ownerKey) {
-      const rejected = await rejectBatch(candidates, result, '作者启动了新的批量章纲任务，旧批量候选已失效。')
+      const rejected = await rejectBatch(candidates, result, getProjectCopy().text("/source_e12a0d383160c84edf4e90f8"))
       if (!rejected) return
     }
     setRunning(true)
@@ -205,13 +209,13 @@ export function useOutlineBatchGeneration({
         await rejectBatch(
           generationResult.candidatesByVolume,
           generationResult.chaptersByVolume,
-          '作者取消了批量章纲生成，已生成候选不进入正式数据。',
+          getProjectCopy().text("/source_0b25deb8113f92005682b465"),
         )
         return
       }
       if (generationResult.candidatesByVolume.size === 0) {
-        const first = generationResult.failures[0]?.reason ?? '没有卷生成出可确认候选'
-        onError(`批量生成章节失败：${first}。`)
+        const first = generationResult.failures[0]?.reason ?? new ProjectCopyText("/source_8a43c0560948223c5996f62d", '没有卷生成出可确认候选')
+        onError(((p0) => new ProjectCopyText("/source_a1fede286b477ee076de7b76", `批量生成章节失败：${p0}。`, {p0}))(captureProjectCopyParameter(first)))
         return
       }
       if (currentOwnerRef.current !== ownerKey) return
@@ -219,11 +223,11 @@ export function useOutlineBatchGeneration({
       setResult(generationResult.chaptersByVolume)
       setCandidates(generationResult.candidatesByVolume)
       if (generationResult.failures.length > 0) {
-        onInfo(`已生成 ${generationResult.candidatesByVolume.size} 卷，另有 ${generationResult.failures.length} 卷失败并保留了诊断。`)
+        onInfo(((p0, p1) => new ProjectCopyText("/source_9e055ede9698128fd5396f72", `已生成 ${p0} 卷，另有 ${p1} 卷失败并保留了诊断。`, {p0, p1}))(captureProjectCopyParameter(generationResult.candidatesByVolume.size), captureProjectCopyParameter(generationResult.failures.length)))
       }
     } catch (error) {
       console.error('[BatchOutline] 失败:', error)
-      onError(`批量生成章节失败：${error instanceof Error ? error.message : '未知错误'}。`)
+      onError(((p0) => new ProjectCopyText("/source_a1fede286b477ee076de7b76", `批量生成章节失败：${p0}。`, {p0}))(captureProjectCopyParameter(error instanceof Error ? projectUiMessageParameter(error, error.message) : new ProjectCopyText("/source_13a46616e16fe5e684349b20", '未知错误'))))
     } finally {
       if (abortRef.current === controller) abortRef.current = null
       if (currentOwnerRef.current === ownerKey) setRunning(false)
@@ -255,7 +259,7 @@ export function useOutlineBatchGeneration({
     const token = { owner: ownerKey }
     rejectionRef.current = token
     setConfirming(true)
-    const errors: string[] = []
+    const errors: Array<string | ProjectCopyFragment> = []
     const completed = new Map<number, true>()
     const ordered = [...candidates.entries()].sort((left, right) => (
       (left[1].batch?.batchIndex ?? 0) - (right[1].batch?.batchIndex ?? 0)
@@ -289,7 +293,7 @@ export function useOutlineBatchGeneration({
             if (request?.kind === 'chapters') completed.set(request.volumeId, true)
           } catch (error) {
             const title = intent.kind === 'chapters' ? nodes.find(node => node.id === intent.destinationVolumeId)?.title : undefined
-            errors.push(`「${title ?? '待完成卷'}」：${error instanceof Error ? error.message : String(error)}`)
+            errors.push(projectCopyParts(['「', title ?? new ProjectCopyText("/source_375a0856164cf9b3b09bcf49", '待完成卷'), '」：', projectUiMessageParameter(error, error instanceof Error ? error.message : String(error))]))
             break
           }
         }
@@ -300,10 +304,10 @@ export function useOutlineBatchGeneration({
       setResult(remaining.size ? new Map([...result].filter(([volumeId]) => remaining.has(volumeId))) : null)
       if (!remaining.size) setProgress(null)
       try { await reloadOutline() }
-      catch (error) { errors.push(`大纲回读失败：${error instanceof Error ? error.message : String(error)}`) }
-      if (currentOwnerRef.current === ownerKey && errors.length) onError(`批量写入未全部完成：${errors.join('；')}。未完成候选与修改已保留，可明确重试。`)
+      catch (error) { errors.push(((p0) => new ProjectCopyText("/source_dadc9153bf808ffe2681056a", `大纲回读失败：${p0}`, {p0}))(captureProjectCopyParameter(projectUiMessageParameter(error, error instanceof Error ? error.message : String(error))))) }
+      if (currentOwnerRef.current === ownerKey && errors.length) onError(((p0) => new ProjectCopyText("/source_fea1fed76f2bf26e76c1c9ee", `批量写入未全部完成：${p0}。未完成候选与修改已保留，可明确重试。`, {p0}))(captureProjectCopyParameter(joinProjectCopyMessages(errors, '；'))))
     } catch (error) {
-      if (currentOwnerRef.current === ownerKey) onError(`批量确认失败：${error instanceof Error ? error.message : String(error)}。候选与修改已保留，可重试。`)
+      if (currentOwnerRef.current === ownerKey) onError(((p0) => new ProjectCopyText("/source_96e1610941af1c53eb0b4fc6", `批量确认失败：${p0}。候选与修改已保留，可重试。`, {p0}))(captureProjectCopyParameter(projectUiMessageParameter(error, error instanceof Error ? error.message : String(error)))))
     } finally {
       if (rejectionRef.current === token) rejectionRef.current = null
       if (currentOwnerRef.current === ownerKey) setConfirming(false)
@@ -312,7 +316,7 @@ export function useOutlineBatchGeneration({
 
   const dismiss = useCallback(async () => {
     if (resultOwnerRef.current !== ownerKey || currentOwnerRef.current !== ownerKey) return
-    await rejectBatch(candidates, result, '作者关闭了批量章纲候选，没有写入项目。')
+    await rejectBatch(candidates, result, getProjectCopy().text("/source_39ae10a6c8a7afb024478736"))
   }, [candidates, ownerKey, rejectBatch, result])
 
   return { progress, running, confirming, result: resultOwnerRef.current === ownerKey ? result : null, generate, cancel, confirm, dismiss }
