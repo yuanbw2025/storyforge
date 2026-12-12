@@ -74,14 +74,19 @@ jobs:
           cd "$STORYFORGE_VSCODE_ARCHIVE"
           npm ci --no-audit --no-fund
           env -u PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD npx playwright install --with-deps chromium
+          printf 'STORYFORGE_VSCODE_CHROMIUM_READY=1\n' >> "$GITHUB_ENV"
           output="$STORYFORGE_VSCODE_EVIDENCE/source-zip"
           PLAYWRIGHT_JSON_OUTPUT_FILE="$output/playwright.json" \
             xvfb-run -a npx playwright test tests/e2e/storyforge-mcp.spec.ts --project=chromium --workers=1 --retries=0 \
               --reporter=github,json --output="$output/tests" --grep 'through the installed VS Code tool host'
       - name: Call StoryForge MCP from an independent Git clone through VS Code
+        if: ${{ !cancelled() && env.STORYFORGE_VSCODE_CLONE != '' }}
         run: |
           cd "$STORYFORGE_VSCODE_CLONE"
           npm ci --no-audit --no-fund
+          if [ "${STORYFORGE_VSCODE_CHROMIUM_READY:-0}" != 1 ]; then
+            env -u PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD npx playwright install --with-deps chromium
+          fi
           output="$STORYFORGE_VSCODE_EVIDENCE/git-clone"
           PLAYWRIGHT_JSON_OUTPUT_FILE="$output/playwright.json" \
             xvfb-run -a npx playwright test tests/e2e/storyforge-mcp.spec.ts --project=chromium --workers=1 --retries=0 \

@@ -97,9 +97,22 @@ async function verifyMap(project, name, fixture) {
   assert.equal((await project.invoke('storyforge_world_map_get', { worldNodeId: otherWorldNodeId })).state, 'not_available')
   const geography = await project.invoke('storyforge_geography_get', {})
   assert.equal(geography.state, 'available')
-  await confirm(project, name + '-geography', 'storyforge_geography_change', {
-    requestKey: name + '-map-geography', expectedRevision: geography.result.expectedRevision,
+  const geographyInput = {
+    expectedRevision: geography.result.expectedRevision,
     change: { action: 'overview', overview: fixture.overview },
+  }
+  if (name === 'world') {
+    const overlap = { requestKey: 'world-map-geography-with-another-open-window', ...geographyInput }
+    const refused = await confirm(project, 'world-overlap', 'storyforge_geography_change', overlap, 'conflict')
+    assert.match(refused.message, /close other StoryForge tabs/)
+    assert.deepEqual(await project.invoke('storyforge_geography_get', {}), geography)
+    await until(() => readEvidence('world-single-author-window'), 'the closed longform authoring window')
+    const replay = await project.invoke('storyforge_geography_change', overlap)
+    assert.deepEqual(replay, refused)
+    await writeEvidence('world-overlap-replay', replay)
+  }
+  await confirm(project, name + '-geography', 'storyforge_geography_change', {
+    requestKey: name + '-map-geography', ...geographyInput,
   }, 'committed')
   const currentMap = () => project.invoke('storyforge_world_map_get', { worldNodeId })
   const before = await currentMap()

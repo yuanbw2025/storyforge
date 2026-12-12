@@ -3369,6 +3369,19 @@ test('MCP imports a native backup and exports both project maps through the inst
       await openHome(worldPage)
       await addProjectConfiguration(worldPage, 'world', { projectId: world.projectId,
         workspaceUid: world.backup.project.workspaceUid, worldCode, worldNodeId: world.worldNodeId, otherWorldNodeId: importedNode })
+      const authorWindows = () => worldPage.evaluate(async () => {
+        const locks = await navigator.locks.query()
+        return locks.held?.filter(lock => lock.name === 'storyforge-active-author-windows').length
+      })
+      await expect.poll(authorWindows).toBe(2)
+      expect(await waitForEvidence('world-overlap-request')).toMatchObject({ state: 'awaiting_author' })
+      await worldPage.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+        .getByRole('button', { name: '确认执行', exact: true }).click()
+      expect(await waitForEvidence('world-overlap-settled')).toMatchObject({ state: 'conflict', message: expect.stringContaining('close other StoryForge tabs') })
+      expect(maps.world.modelCalls).toBe(0)
+      await page.close()
+      await expect.poll(authorWindows).toBe(1)
+      await writeFile(resolve(evidence, 'world-single-author-window.json'), JSON.stringify({ otherWindowClosed: true, remainingAuthorLocks: 1 }))
       await verifyNativeMap(worldPage, 'world', world.projectId, world.worldNodeId, importedNode)
     } finally { await worldPage.close() }
   } finally { await close() }
