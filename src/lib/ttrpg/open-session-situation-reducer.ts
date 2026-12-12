@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Explicit human disclosure commits a definition only. No admission, knowledge or mechanical change. */
 import type { ProductRuntimeEvent, ProductRuntimeState } from '../types'
 import type { ProductRuntimeJsonObjectV1 } from '../product/runtime-values'
@@ -20,7 +21,7 @@ export function applyTtrpgOpenSessionSituationEventV1(state: ProductRuntimeState
       viewerKey: p.key(intent.viewerKey, 'actual admission human'), templateKey: p.key(intent.templateKey, 'admitted session definition'),
       instanceKey: p.key(payload.instanceKey, 'actual admitted instance'), sequence: event.sequence })
     if (event.actorKey !== 'gm' || event.targetKey !== intent.templateKey || payload.ownerReceiptHash !== settled.receipt.receiptHash
-      || stable(payload.result) !== stable(settled.result)) p.fail('会话局势准入不是原已采用定义及实际实例门结果')
+      || stable(payload.result) !== stable(settled.result)) p.fail(new SfForwardedCopy("/source_01f27957f399c2d063fd1576",'会话局势准入不是原已采用定义及实际实例门结果'))
     state.ttrpg = settled.runtime
     return true
   }
@@ -41,10 +42,10 @@ export function applyTtrpgOpenSessionSituationEventV1(state: ProductRuntimeState
     || content.campaign.campaignKey !== runtime.product.campaignKey
     || content.rulePack.contentHash !== runtime.product.rulePackContentHash || event.actorKey !== 'gm' || event.targetKey !== receipt.template.templateKey
     || run.situationReceipts?.some(r => r.template.templateKey === receipt.template.templateKey || r.model.requestKey === receipt.model.requestKey)) {
-    p.fail('局势采用必须来自原窗口对该精确候选的有效明确授权')
+    p.fail(new SfForwardedCopy("/source_951bd9d74371d4da15e2120f",'局势采用必须来自原窗口对该精确候选的有效明确授权'))
   }
   if (receipt.version === 1) {
-    if (seat.role !== 'gm' || epoch.triggerKind !== 'request-situation' || intent.disclosure !== receipt.disclosure.scope) p.fail('真人 GM 局势采用不能借用 AI 主持一次委托')
+    if (seat.role !== 'gm' || epoch.triggerKind !== 'request-situation' || intent.disclosure !== receipt.disclosure.scope) p.fail(new SfForwardedCopy("/source_7413e20525e276940e992c7f",'真人 GM 局势采用不能借用 AI 主持一次委托'))
   } else {
     const gm = auth.seats.find(row => row.role === 'gm'), grant = receipt.disclosure.authorization
     const host = assertTtrpgOpenHumanHostV1(auth, seat.viewerKey)
@@ -53,9 +54,9 @@ export function applyTtrpgOpenSessionSituationEventV1(state: ProductRuntimeState
       || epoch.triggerKind !== 'request-public-situation' || stable(epoch.publicSituation) !== stable(grant)
       || intent.mode !== 'ai-host-once' || intent.runId !== grant.run.runId || intent.authorizationBasisHash !== grant.basisHash
       || grant.basis.delegation.decision !== 'adopt-this-one-candidate'
-      || stable(grant.basis.recipientActorKeys) !== stable([...auth.selectedActorKeys].sort())) p.fail('AI 主持采用没有当前原请求的一次明确委托')
+      || stable(grant.basis.recipientActorKeys) !== stable([...auth.selectedActorKeys].sort())) p.fail(new SfForwardedCopy("/source_b7af4041bf3c8520b3ffdaa2",'AI 主持采用没有当前原请求的一次明确委托'))
   }
-  if (stable(receipt.runtimeEntityReferences ?? null) !== stable(epoch.runtimeEntityReferencePolicy?.references ?? null)) p.fail('局势实例引用未冻结在本次原请求策略中')
+  if (stable(receipt.runtimeEntityReferences ?? null) !== stable(epoch.runtimeEntityReferencePolicy?.references ?? null)) p.fail(new SfForwardedCopy("/source_c733e1ab3254c89992bf490a",'局势实例引用未冻结在本次原请求策略中'))
   const receipts = [...(run.situationReceipts ?? []), receipt], catalog = ttrpgOpenSituationCatalogV1(content.campaign, { situationReceipts: receipts })
   assertTtrpgOpenSituationUsesCurrentFactsV1(receipt.template, ttrpgOpenSessionFactsV1(run.factLedger))
   validateTtrpgOpenSessionSituationReferencesV1({ campaign: content.campaign, rule: content.rulePack.content,
@@ -77,13 +78,13 @@ export function settleTtrpgOpenSessionSituationAdmissionV1(input: { state: Produ
     || run.operations.some(o => ['awaiting-approval', 'executing'].includes(o.status))
     || runtime.branchLineage?.recoveryTasks.some(t => !['completed', 'withdrawn'].includes(t.status))
     || input.content.campaign.campaignKey !== runtime.product.campaignKey || input.content.rulePack.contentHash !== runtime.product.rulePackContentHash) {
-    p.fail('启用已采用局势需要真人 GM、已结束的请求窗口和无待结算业务的有效团局')
+    p.fail(new SfForwardedCopy("/source_50590719456e735c80096eb3",'启用已采用局势需要真人 GM、已结束的请求窗口和无待结算业务的有效团局'))
   }
   if (receipt.version === 1) {
-    if (seat.role !== 'gm') p.fail('原私域局势仍须真人 GM 独立启用')
+    if (seat.role !== 'gm') p.fail(new SfForwardedCopy("/source_2541cc4a3d0844b0566208b5",'原私域局势仍须真人 GM 独立启用'))
   } else {
     const gm = auth.seats.find(row => row.role === 'gm')
-    if (!gm || gm.controller !== 'ai' || !seat.actorKey || !ttrpgOpenSessionSituationActorAccessV1(run, receipt.template.templateKey, seat.actorKey)) p.fail('AI 主持共同局势需要当前有原范围权限的真人主持')
+    if (!gm || gm.controller !== 'ai' || !seat.actorKey || !ttrpgOpenSessionSituationActorAccessV1(run, receipt.template.templateKey, seat.actorKey)) p.fail(new SfForwardedCopy("/source_bbcadf0336b18dfddb6bd013",'AI 主持共同局势需要当前有原范围权限的真人主持'))
     assertTtrpgOpenHumanHostV1(auth, input.viewerKey)
   }
   const settled = admitTtrpgOpenSituationV1({ ...input, actorKey: ttrpgOpenSituationProjectionActorV1(runtime, seat.actorKey),

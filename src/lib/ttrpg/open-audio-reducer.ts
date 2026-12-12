@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { ProductRuntimeState, ProductRuntimeEvent } from '../types'
 import type { ProductRuntimeJsonObjectV1 } from '../product/runtime-values'
 import { stableProductRuntimeJsonV1 as stable } from '../product/runtime-values'
@@ -14,14 +15,14 @@ export function applyTtrpgOpenAudioEventV1(state: ProductRuntimeState, event: Pr
   p.literal(intent.decision, 'confirm-this-audio-and-audience', 'audio explicit decision')
   p.key(intent.submissionKey, 'audio control submission')
   const runtime = parseTtrpgRuntimeStateV2(state.ttrpg)
-  if (!runtime?.authorization || !runtime.openRun) p.fail('正式音频仅适用于有效 open 团局')
+  if (!runtime?.authorization || !runtime.openRun) p.fail(new SfForwardedCopy("/source_affaf2af6f5e64055f58e85d",'正式音频仅适用于有效 open 团局'))
   const request = parseTtrpgOpenAudioRequest(intent.request)
   const viewerKey = p.key(intent.viewerKey, 'audio actual host'), seat = runtime.authorization.seats.find(row => row.viewerKey === viewerKey)
   const expected = createTtrpgOpenAudioReceipt({ runtime, runtimeSourceHash: receipt.runtimeSourceHash, viewerKey, request,
     ...(receipt.version === 2 ? {generated: parseTtrpgOpenGeneratedAudioOriginV1(intent.generated)} : {}),
     asset: receipt.asset, sequence: event.sequence, commandId: event.commandId!, submissionKey: p.key(intent.submissionKey, 'audio submission') })
   if (!seat || event.actorKey !== seat.actorKey || event.targetKey !== request.privateActorKey || stable(intent.asset) !== stable(receipt.asset)
-    || stable(expected) !== stable(receipt)) p.fail('音频事件与真实本人、来源或原请求不一致')
+    || stable(expected) !== stable(receipt)) p.fail(new SfForwardedCopy("/source_4c2a774546f277ba514c7b1b",'音频事件与真实本人、来源或原请求不一致'))
   runtime.openRun.audioReceipts = [...(runtime.openRun.audioReceipts ?? []), receipt]; state.ttrpg = runtime
   return true
 }

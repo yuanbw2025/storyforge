@@ -1,0 +1,1113 @@
+{
+  "schema": "storyforge.i18n.ttrpg-parser-diagnostics.v1",
+  "baseCommit": "b57e4d8af3af93ca82fee15416ba7303d8fede21",
+  "status": "native-parser-fixed-diagnostics-integrated;whole-project-pending",
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "182fcfd18a821c1ffe3aee9b7ec83cd40a4b8baeaea228f43ad4260260ccca07",
+    "rows": 78046,
+    "cells": 468276,
+    "missingTranslations": 0,
+    "byteIdenticalToBase": true
+  },
+  "integration": {
+    "sourceFiles": 164,
+    "sourceRoles": 1330,
+    "uniqueKeys": 1316,
+    "files": [
+      {
+        "path": "src/lib/ttrpg/campaign-v2.ts",
+        "before": "b824110320fa06f947abede3b8f9af2fa4052196136b91fd07e2b66829b52106",
+        "after": "493fd46570738f82e886a090383c3b279ba2d49cbaea18528fb1630d6b2429c8",
+        "fixedTextBindings": 5
+      },
+      {
+        "path": "src/lib/ttrpg/context-budget.ts",
+        "before": "de385cca614f49c87be6257fe3f15fa4e0de06c8e260abc66eefc2e8ba2246a2",
+        "after": "d24deeb2a202b0b77f840230ee34a422f66cb1bd7beb8b89d468769bc9f7ca97",
+        "fixedTextBindings": 1
+      },
+      {
+        "path": "src/lib/ttrpg/context-trigger-contract.ts",
+        "before": "132b9345be479dd1c467049fa953e84c41f4a5cb6fcb96a13f8be325d22a7f15",
+        "after": "4f7b27c1b790dab14a4e3799ee92b4fecb19b7985d28f894bd06c5492d04cbb5",
+        "fixedTextBindings": 1
+      },
+      {
+        "path": "src/lib/ttrpg/context-trigger.ts",
+        "before": "49c45c36c61b0697f0920a0966722ba6819e5802366b90a7f2cd990e35be07df",
+        "after": "8633c74efaacb5a3a7a9e086448dc117999356fa36482f938bfed83fb9eadb60",
+        "fixedTextBindings": 1
+      },
+      {
+        "path": "src/lib/ttrpg/frozen-facts.ts",
+        "before": "f0f3a86ab0459a7d62cf91336dadf7580a607de6e83ccb3a1d4c69d008574775",
+        "after": "d6501fc271da33ebc98105b8098a3b5180fa43f9f69e93a346ac6dc9f7d89530",
+        "fixedTextBindings": 1
+      },
+      {
+        "path": "src/lib/ttrpg/narrative-memory.ts",
+        "before": "e5e50d711b1e90f16b592963966aec6717e08f9af03feb2be60c947c9a003ea6",
+        "after": "c7c68a2266f2e61ae777f163b1a9e213bced8513afdf312b4f61b5e7408b9154",
+        "fixedTextBindings": 1
+      },
+      {
+        "path": "src/lib/ttrpg/open-audio-contract.ts",
+        "before": "558852e559901433e153cf39089620edabac56772ddec0e1be7047f2de00d9d2",
+        "after": "b587e0158de6de5e95c5c4a317d1149cdfedd8548e5358a5996a693f544f3124",
+        "fixedTextBindings": 20
+      },
+      {
+        "path": "src/lib/ttrpg/open-audio-media.ts",
+        "before": "a1d0f6f870cd1771936e6b8228ed4836f92e43d800407972d29d80e69cc5cde6",
+        "after": "cb935a0ba8659b7706d76067a0f5abbe8f2d99ea2e04c3d5fb6b0f9071f94a94",
+        "fixedTextBindings": 11
+      },
+      {
+        "path": "src/lib/ttrpg/open-audio-proof.ts",
+        "before": "85c03c97b73ae6f916537d72f0ffcdeb01610c354e4a4ee41851c42fc74b2f85",
+        "after": "9adb9f03e321c53d8bc3f38cc1cf9df052f548dcba17fe8ebaa413294a659bad",
+        "fixedTextBindings": 6
+      },
+      {
+        "path": "src/lib/ttrpg/open-audio-receipt.ts",
+        "before": "39276581cb24d278f8db280cc0ebde473ec7bc305e326e770710a9091a469bfb",
+        "after": "fc779265c74688368192b6c8bd6557adf1cb03114df7df170d23110d1303ee20",
+        "fixedTextBindings": 3
+      },
+      {
+        "path": "src/lib/ttrpg/open-audio-reducer.ts",
+        "before": "1129a2c3ba225aed2c4a08a1de09f5df3a46456c52570654b55e1cfe3608761f",
+        "after": "dc447214929515729687775955eb8de4b5b29778dc25d08a33afa4e4b6f96bc5",
+        "fixedTextBindings": 2
+      },
+      {
+        "path": "src/lib/ttrpg/open-audio-scope.ts",
+        "before": "c689687fe94fbc0a38b32f891263f1cbb8b64aa7daa3993f0a6f6e78548223cd",
+        "after": "1c59088d964143991959456ae5774de928faef999d670e364fbad1a231c6c333",
+        "fixedTextBindings": 12
+      },
+      {
+        "path": "src/lib/ttrpg/open-audio-service.ts",
+        "before": "26492539192c6d10bfd0a1fe661bb8b58654f034e07a17311517e66b488e1c6f",
+        "after": "373bca77e18509d2baab8c291bf8f24f4fe0286d9e1461195d820a837c79e41b",
+        "fixedTextBindings": 18
+      },
+      {
+        "path": "src/lib/ttrpg/open-authoring-design-contract.ts",
+        "before": "e8a12c8a17e03feea6ffcabec0acce1b7c031725d2ce7319ea95b0a0be409d9c",
+        "after": "6fc0831dc83c2445138ebb6a475806e80083954deb5fbdf764b50744290a0ab0",
+        "fixedTextBindings": 8
+      },
+      {
+        "path": "src/lib/ttrpg/open-authoring-seat-plan.ts",
+        "before": "fe1dde9cda1709c0d5bb9477c7f6d1b7d8ba2157d4909691f6eab0459461a8b5",
+        "after": "0a723c357e81da8a9f4bb2a7fd9a958bb66eb6ab4ea2fab75233db6710d8dfbe",
+        "fixedTextBindings": 7
+      },
+      {
+        "path": "src/lib/ttrpg/open-branch-contract.ts",
+        "before": "c324f89bcc50bca7f97cf6c16b2d2613f9857ea7fc119497833a687c31b396c7",
+        "after": "b56dd45444d7c1bec64be6b11dd06a696bb315241424c4c2f94296a804b2f704",
+        "fixedTextBindings": 1
+      },
+      {
+        "path": "src/lib/ttrpg/open-branch-reducer.ts",
+        "before": "f02a9ccfe62a38409b01f66aff9dc8548b302ca1426eb67e9131b7ce55c6bbb8",
+        "after": "5ebab2174e0b5fcc326f177230a924bc77230fc78cc553a5935545b7cee441c1",
+        "fixedTextBindings": 2
+      },
+      {
+        "path": "src/lib/ttrpg/open-brief-contract.ts",
+        "before": "b700e756c10cdcb5c2c0082969e282a4fb1efa2fb2ffa99eeebf8be39fc2da46",
+        "after": "406c1ad2586a4a0165ff72ece25fea8d881f317017db34470d080a853799ebc1",
+        "fixedTextBindings": 6
+      },
+      {
+        "path": "src/lib/ttrpg/open-brief-output.ts",
+        "before": "24582813602b5e2536b94cd7aed19f57ce22c7720ac412a6537311ce66f2d750",
+        "after": "faefb5b14b4e89a3dfd1007082de43c2f2706377fe0eff21e8410d7a0f6356e2",
+        "fixedTextBindings": 11
+      },
+      {
+        "path": "src/lib/ttrpg/open-common-identity-contract.ts",
+        "before": "9093dde815ddf4d1262b743b786bb859e9a633e207837aac951a9984eabd771a",
+        "after": "0ee0e0493d562e6357f3e44020b2b3f231aa4a22c205ca7bf1eb75e141ee93eb",
+        "fixedTextBindings": 4
+      },
+      {
+        "path": "src/lib/ttrpg/open-common-oracle-archive-contract.ts",
+        "before": "ead6a3445fa878d1bd472ddec211044c4be625dfcf398ec11c5d7ec558e65813",
+        "after": "0f924c8aea0b7f3f85e3edcd123d8c33e3aaa3009d660bd5a91811b36a77a570",
+        "fixedTextBindings": 7
+      },
+      {
+        "path": "src/lib/ttrpg/open-common-oracle-candidate.ts",
+        "before": "78766ac37ce76ac4f6d08d2d74b2787ee0f59b2a257436da642f981292e780cd",
+        "after": "68cb63e9f895363d93509cfde8795e8418e038ca8951520faff6bc5138df517a",
+        "fixedTextBindings": 1
+      },
+      {
+        "path": "src/lib/ttrpg/open-common-oracle-delivery.ts",
+        "before": "b62082dc67eaae2b50c3b5ece42423cb35326abe034ffd2078b6bc97ba613919",
+        "after": "ae274ce120926f0ece2f475fc98e15f2038f4b3df0de646b5cb7b4c8d8de1be1",
+        "fixedTextBindings": 4
+      },
+      {
+        "path": "src/lib/ttrpg/open-common-oracle-request.ts",
+        "before": "a5618bde651827fb0db3a6d3b5d31fae53b2e28a8c8033117743a9950049fe4d",
+        "after": "081cc8990bff90aa7786be1ff11533674842e03da8b699cedb8521ef3c919e8d",
+        "fixedTextBindings": 11
+      },
+      {
+        "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+        "before": "acfef653a3095b988019e3fd5778fac24ce44cba9b60252f3d82bb237922d518",
+        "after": "c6fe58edaab453286f85288e2d7ea0149c1ddda7a9fb32c7c9ff438a245277ee",
+        "fixedTextBindings": 8
+      },
+      {
+        "path": "src/lib/ttrpg/open-compatible-opening-contract.ts",
+        "before": "fef2a3960b9a178a32e7416a3e0d52b29204748adc65d4631c9b86da01eabdf0",
+        "after": "dea6c24b1454deb0539726afb8ca558c110b5bd11ac635ab1a954a63ff3284d0",
+        "fixedTextBindings": 15
+      },
+      {
+        "path": "src/lib/ttrpg/open-content-common.ts",
+        "before": "eed08937ff5aaad5e31c88403caba1444451e36059560608b6e0e44ae22482a1",
+        "after": "05866dc6bb171edc7ace76ee4f1e321dc05d337acbdec123fa1a8121beece6f5",
+        "fixedTextBindings": 5
+      },
+      {
+        "path": "src/lib/ttrpg/open-content-predicates.ts",
+        "before": "6cf6ef90d863317d26341b7340a9afa49a0b8f540ba64e80e0b6fd6fc6366cb9",
+        "after": "7f67560512cef64388835ef54c9fe59bb43bb9ae63d2e36f455a4ea516b3f3a6",
+        "fixedTextBindings": 5
+      },
+      {
+        "path": "src/lib/ttrpg/open-content-references.ts",
+        "before": "0066b4114658c83f2ecdf579662efa6bd479d0a01a18e375140dd5ed4845d287",
+        "after": "9036cfe53f5469e866d98679cdfdb185a0e4b20fa53ee870aee9108148af111c",
+        "fixedTextBindings": 54
+      },
+      {
+        "path": "src/lib/ttrpg/open-content-situations.ts",
+        "before": "0a6cd376fc0f68dd718a055d9f83e993892f9a0667ad652c5cd4ae41a41cfd2f",
+        "after": "16ede423a73f2c5db4a877c9dd5c79f599215b60fd7adea3af12e2ee0644282d",
+        "fixedTextBindings": 11
+      },
+      {
+        "path": "src/lib/ttrpg/open-content-templates.ts",
+        "before": "b3945239bba5bfa842b688597c617305d9433ce01bb30a5a08a451804e4e66eb",
+        "after": "2a32027eb9994fefd2cbd1759218f5842fb06bce2597755bcda7be128e4cea40",
+        "fixedTextBindings": 11
+      },
+      {
+        "path": "src/lib/ttrpg/open-context-policy.ts",
+        "before": "bc47bb64eaf0a5cec605e9e61e3a833288fce1015040d25fbe2b2061fa942999",
+        "after": "5ea1856364aa2aae4c6234cc9646ac3dd22d3f9b880fd02048086fba957d56e3",
+        "fixedTextBindings": 4
+      },
+      {
+        "path": "src/lib/ttrpg/open-discovery-effect-templates.ts",
+        "before": "0051231b82edce65f036fd3611d0e52d9f587e7c8ce65bfb0e275c9fca2baff8",
+        "after": "e6e4941223552ebcd3fb834c61359c7d795af875e7eb4068ad3f9c2b49844b26",
+        "fixedTextBindings": 3
+      },
+      {
+        "path": "src/lib/ttrpg/open-effect-binding.ts",
+        "before": "d3dab6dcf59a52c40f0ed7ddffabdb0efe61e8b1970ef63aa4b2dc3cf1e2e847",
+        "after": "fbc0e342de0152a2e16ffb550036af211403f8e84fc55ee7b65ffe19fca4a659",
+        "fixedTextBindings": 4
+      },
+      {
+        "path": "src/lib/ttrpg/open-entity-admission.ts",
+        "before": "6a51f6aed8a4862b02128d56291812144258d53b575d631aec4fb337ec03c4d3",
+        "after": "740f66ffdec52810fdc50e5876fd0c373224161ba9ac5bdb2c66138a052ba47d",
+        "fixedTextBindings": 14
+      },
+      {
+        "path": "src/lib/ttrpg/open-entity-catalog.ts",
+        "before": "96ed4f07ba46a5a1b58910aed1c12f8da67696fcf82030be03524f06cac28a6e",
+        "after": "d191ade41ea62025cfd50784d40aafe588016eadd4fa0e7dc7bb4bf3396b597f",
+        "fixedTextBindings": 2
+      },
+      {
+        "path": "src/lib/ttrpg/open-entity-contract.ts",
+        "before": "6626242cd89f714bc3db7ef8601d3ef7ec858d1469e0c4e5b2c88225f3ba4da1",
+        "after": "6ff068a0f49206b360999544107fd3287712e0cbebf5e0ae6af3fa0cfde148ab",
+        "fixedTextBindings": 11
+      },
+      {
+        "path": "src/lib/ttrpg/open-entity-journal.ts",
+        "before": "e60f041ab7cf8c844ab9f262281ac0f1ecebaf0eb040944f86867200a5f2de2f",
+        "after": "eb05ebb6c8a2f55c1fbda5ac7a4b2e2259893adbf82110237871d0f81543c134",
+        "fixedTextBindings": 6
+      },
+      {
+        "path": "src/lib/ttrpg/open-entity-mechanics.ts",
+        "before": "ce61c5ba5dab804637ba90025b4f2086549f20024b14c302586de7f8d45f4a1c",
+        "after": "d0027e6a463344c33a9910758d18f918675c54ddab27b21b439f82b27b4a7680",
+        "fixedTextBindings": 7
+      },
+      {
+        "path": "src/lib/ttrpg/open-entity-model-contract.ts",
+        "before": "d748a11a832307816604da251cd338ec124b92b5a62a21b65998be329509dfaf",
+        "after": "700a29e7cbafa2d7e6132bdf42d9d1068997e95490417f02e5d890f3fd7e7103",
+        "fixedTextBindings": 11
+      },
+      {
+        "path": "src/lib/ttrpg/open-entity-model-origin-contract.ts",
+        "before": "d3d835602fc40c8719657c1ad4e8602c6d83c66f5f8c474208727b5a859791eb",
+        "after": "faf59a325a4758ceccabe2b9d9ec5e965ca7a250f31510c8f0d3e87feec228e5",
+        "fixedTextBindings": 6
+      },
+      {
+        "path": "src/lib/ttrpg/open-entity-model-proof.ts",
+        "before": "36a7dbb5df05f15bc3cd09c6cb65b93a8afcfb5427545ea2a9785c89b9b79d38",
+        "after": "03effe221f0f06d518aae62cd4144446fb453ff3cd783508821b1820cdb6e13d",
+        "fixedTextBindings": 1
+      },
+      {
+        "path": "src/lib/ttrpg/open-entity-operation-basis.ts",
+        "before": "3ae1530a808809c2454b47da834e22e2de4f9095330b208280fd75d616e30bd8",
+        "after": "080a8cd7ed35e50fc24642ae915ac187c409864e58a628f22a3463f68a6562ed",
+        "fixedTextBindings": 2
+      },
+      {
+        "path": "src/lib/ttrpg/open-entity-operation.ts",
+        "before": "79cec7779c73aaa0d5ce6fad33230eecccd32bef2834a77250c1a043edae3209",
+        "after": "bc7e19f3937a2ac29711651f7df5bc778256be2b09a53200c54e9abb06cd99a8",
+        "fixedTextBindings": 3
+      },
+      {
+        "path": "src/lib/ttrpg/open-entity-plan.ts",
+        "before": "e2da56ff16e084984978a9f0d27fbb6bcdb9ecf568d9b3ada758a99fa661b72a",
+        "after": "cfb190b8fa5d0c87ef49555b40735f6ae9c7d556949d224ef83844e87ca5bb7c",
+        "fixedTextBindings": 18
+      },
+      {
+        "path": "src/lib/ttrpg/open-entity-reducer.ts",
+        "before": "4cdb456a53bf18045130b8857d9f44cbd3767eb13c0413f51c3c0d5a44af4eae",
+        "after": "6edf935fb4c26c0eac18837d1e0ecb05f3dd3e6494318c2f18966adbb7b5b846",
+        "fixedTextBindings": 10
+      },
+      {
+        "path": "src/lib/ttrpg/open-entity-window.ts",
+        "before": "4f028d5142f33bfa3963227896b580e38989d2ab44c9986d825c8a4f86263722",
+        "after": "21c15e70c39ce8bc2aed3acd01461300cd7246fc100b3ef133b0f903ba1829b5",
+        "fixedTextBindings": 1
+      },
+      {
+        "path": "src/lib/ttrpg/open-fact-authority.ts",
+        "before": "7275a81c2ce6e81fbcab761e178f071ae5f23bfbd51252fa9a5815567dcf7c8a",
+        "after": "bf12d857b8727a03b39dce74422071ff8a552bc1894e7dfadfb781fb03313815",
+        "fixedTextBindings": 12
+      },
+      {
+        "path": "src/lib/ttrpg/open-fact-desk.ts",
+        "before": "bfa41279abd60edaf4794a06561a28c25dfe4e4d57d50c78e2de6c8a1311ebf9",
+        "after": "be31d2b07fcd4e8bb5c4c821175d6818ab358afbe156131b51dd67a505207845",
+        "fixedTextBindings": 10
+      },
+      {
+        "path": "src/lib/ttrpg/open-fact-ledger.ts",
+        "before": "c33f173501fce5efcb3e6d11e2b8f2ef964042c4fdd2f51d704fbfdb74a851a0",
+        "after": "4d825965dc50812e004b1af5ac99a4de24dfab340c00dbc4cd92d47618411743",
+        "fixedTextBindings": 23
+      },
+      {
+        "path": "src/lib/ttrpg/open-fact-reducer.ts",
+        "before": "9e90ecb7bd401557eabf4689b184696d46f394dea9bd9be8f4453cdb2011c992",
+        "after": "a3d41b831af0b3e47ebc9eb230937d86ae774217b626f936ac8c2e95b384dd1a",
+        "fixedTextBindings": 12
+      },
+      {
+        "path": "src/lib/ttrpg/open-fact-runtime-references.ts",
+        "before": "8f20c51bfc88e310f3da1df5a3c99128c33693f33da5f6fc4c0d8ebe516142be",
+        "after": "baa2150e2c7340b0fb9d955caf2c00a3c7dcbe8a076ea4c4c2b6971e449dd7d5",
+        "fixedTextBindings": 7
+      },
+      {
+        "path": "src/lib/ttrpg/open-gate-recovery-reducer.ts",
+        "before": "fcb4d586f01048b6d2f9e92092739c8ee6c3a845b822825efe8c716f03343d99",
+        "after": "1351dc874796c137b54a5dd872b06499fcbddd3369056cf3ab248f5f3ec21d84",
+        "fixedTextBindings": 3
+      },
+      {
+        "path": "src/lib/ttrpg/open-gate-recovery.ts",
+        "before": "a6fc728a9f21837664feededadfc849e00f9231f5b1ae4bbf5962ca52033193e",
+        "after": "9b98470f6bb05c741fbb7be21bce8b624239d0ed96246ff54ee14ddddff11fcd",
+        "fixedTextBindings": 13
+      },
+      {
+        "path": "src/lib/ttrpg/open-gates.ts",
+        "before": "c0813bab3d0609a53bb50a096a4097bcd6b72cbdadc49e4427f99a847a17849e",
+        "after": "ed820491d9d79928d9e304834d45f716aa72088060ff944cc0d009777d27f91d",
+        "fixedTextBindings": 1
+      },
+      {
+        "path": "src/lib/ttrpg/open-generated-audio-contract.ts",
+        "before": "eaa7441f10622a697064a2f96b6784721644306812e6127568924c09a19d3dc0",
+        "after": "5034a8a2161ad58e69529f1e4de02efe792da9b92f73c9a1824933be35cbce99",
+        "fixedTextBindings": 8
+      },
+      {
+        "path": "src/lib/ttrpg/open-generated-audio-evidence.ts",
+        "before": "306eb0fa6bbc5af747d77df263249639616d1c798b46af7a4da2395ad3d822d2",
+        "after": "2bbebb6ffc339fd6703f8cabb9974298d5c3887219ee8f3449fc74efb265420c",
+        "fixedTextBindings": 7
+      },
+      {
+        "path": "src/lib/ttrpg/open-generated-situation-basis.ts",
+        "before": "e623cc99d1e283854333b50d81d48a34a3871a17f3964c7b2f31a3bd9013c918",
+        "after": "7da3d887b0380bba6350d2b4872d896a5ab0f030b1f87d50f3245beac57b3ec4",
+        "fixedTextBindings": 3
+      },
+      {
+        "path": "src/lib/ttrpg/open-generated-situation-contract.ts",
+        "before": "af7ca0e3c335959023beab5038afea7df147a0b393f4868cf073da7d585e44b8",
+        "after": "55f7e77ac8295f95831e3a89ec248f25ec70b25f4300b09144fa25aaf2540fde",
+        "fixedTextBindings": 8
+      },
+      {
+        "path": "src/lib/ttrpg/open-generated-situation-delivery.ts",
+        "before": "f0d21a03a80b7266c8db4243b453782169a276373cec5dbcb839044e81ecc075",
+        "after": "d4c5b50baf5ccf1f56a3060ec7fdcf9e4c4533c4700eead8fa1667655c94a7d5",
+        "fixedTextBindings": 9
+      },
+      {
+        "path": "src/lib/ttrpg/open-handoff.ts",
+        "before": "1a6baf8208b0fc1074ffc244de7dde9f3c41ced75129982fcac30a1dc4768604",
+        "after": "a6562ad28755af79c9682ba7ddc0f193bf8c9ca5e9a84776d4111dbbc513f990",
+        "fixedTextBindings": 3
+      },
+      {
+        "path": "src/lib/ttrpg/open-hosting-delegation.ts",
+        "before": "2e8f5bc572d4875a67944d06785789cfd6b4ee013cc54ee49f1fe07c787208c8",
+        "after": "d37fb91b43fc81b3ba09a263e3d0d83de744567d04e4522133c8475191ecdd9e",
+        "fixedTextBindings": 12
+      },
+      {
+        "path": "src/lib/ttrpg/open-identity-knowledge-contract.ts",
+        "before": "169a660f0fb8d78299e5d66110beb1b123cc0752e1347a3d0b5d8c23f7ef202c",
+        "after": "93d6443bd75326ec792767683eb784bd2f3be1db671e5d1e58d602dc0c51a578",
+        "fixedTextBindings": 3
+      },
+      {
+        "path": "src/lib/ttrpg/open-identity-knowledge-proof.ts",
+        "before": "72c8df861a81a01c70c3d9b02c8f04426bc7188702d5bddaa65ccb0865a15795",
+        "after": "25a59f1b1c9860be464a76718aa8b2f6a190f732e2247146a7c97b82f1a68e08",
+        "fixedTextBindings": 4
+      },
+      {
+        "path": "src/lib/ttrpg/open-identity-knowledge-reducer.ts",
+        "before": "edb5109ff4f25b93d4e9d0bfbbe77bc7f0652b77f2981609620e74876bc73408",
+        "after": "8562766cb64218c453c106e7add6a10452920f26022d553e4823a13438c7963a",
+        "fixedTextBindings": 2
+      },
+      {
+        "path": "src/lib/ttrpg/open-identity-knowledge-service.ts",
+        "before": "d28fb54f2ad7af50832a14ecd292198269af4d89ea6ab515aab8626b0435baf7",
+        "after": "9f9f88cfe38ed676d8d78246d9f5a28fb1c1669b989e69306ea817ec5192b0d8",
+        "fixedTextBindings": 2
+      },
+      {
+        "path": "src/lib/ttrpg/open-identity-knowledge.ts",
+        "before": "382735a9a0cd676d57965fd33053aa0c5ef8631f165f58b7cf269a32b51d6678",
+        "after": "f3650013653577bb59dbfc1c06fd6f291b40764ce4e26a190a48c7f70fa4b530",
+        "fixedTextBindings": 17
+      },
+      {
+        "path": "src/lib/ttrpg/open-intent-clarification-contract.ts",
+        "before": "0c920181f5bf49534bb77c35453096e97d832153bf12b76ff83b8dc69e1abc25",
+        "after": "09edf7d7e4219fd32ab7a73b78d745bb9c4c885850c1f7ea90a423713406d87f",
+        "fixedTextBindings": 5
+      },
+      {
+        "path": "src/lib/ttrpg/open-intent.ts",
+        "before": "430b3cb8ce3736ca799095e09f90f961e36fd30bdaa87d84f9d6dcdfb19d1337",
+        "after": "7355f366ef361361c28294e176658110691a9eadbe1a93c3e0525cc92d19f9c5",
+        "fixedTextBindings": 2
+      },
+      {
+        "path": "src/lib/ttrpg/open-interaction.ts",
+        "before": "afeb7534587496c16e1054caf553d8e9e97d0cba6272018519a4266f7fa0a2ce",
+        "after": "a010790c812b15171dee71745e7991fef30e38eef599e6db6c27b07dc9e2ded3",
+        "fixedTextBindings": 10
+      },
+      {
+        "path": "src/lib/ttrpg/open-knowledge-discovery.ts",
+        "before": "e8e083d3f6f80b7cdbe0e1b2b0b0d7304e6933e35e1715f6b9271a7e95cb79b0",
+        "after": "ddbbf9e15950e662f60610b85644228d4bac476fb1ae355642d51eeb42237567",
+        "fixedTextBindings": 13
+      },
+      {
+        "path": "src/lib/ttrpg/open-knowledge-settlement.ts",
+        "before": "feef472535a98c3073e71a59d0b6611c8dc5d29fcfb5b2a1989635d874e74027",
+        "after": "79987c7d7771d9700c8f07f863891e290de898c43f0328df1f043940376f952a",
+        "fixedTextBindings": 6
+      },
+      {
+        "path": "src/lib/ttrpg/open-knowledge-share-desk.ts",
+        "before": "ee095074212bfea02cf2282f00d67f0ff752279b2d774e2de8418eaf1a4f8b27",
+        "after": "319a5050a2b78e428b319eb7386bf46608e799c9e9e4f89bf334cc240844995e",
+        "fixedTextBindings": 5
+      },
+      {
+        "path": "src/lib/ttrpg/open-knowledge-share-reducer.ts",
+        "before": "53d4dc8c22462c0094e60f3e54cea5634b1aa643c8039a12d7214da8808e29e3",
+        "after": "e69ae3ddc1ed27bf2c4607e357b5714d930b2d54ccd2b43b9ca01112ab4fcd4e",
+        "fixedTextBindings": 5
+      },
+      {
+        "path": "src/lib/ttrpg/open-knowledge-share.ts",
+        "before": "437584edd67d9793b70ff8183b339fd896a20e656624b9b3e12827d503c8a453",
+        "after": "591f7580985e20c02458318d8e664b47d5cdd049d2dfa409c356b2a2c40e4645",
+        "fixedTextBindings": 12
+      },
+      {
+        "path": "src/lib/ttrpg/open-knowledge.ts",
+        "before": "fea7bd1f44c27e305f431ef5aa38ab932aaa5ff19c1e0517e5bf214ecc6edf66",
+        "after": "a3014365fc9e05ebc789b3c217a0de46047a282a5b81395bec724c1e331cd0ba",
+        "fixedTextBindings": 5
+      },
+      {
+        "path": "src/lib/ttrpg/open-kp-delivered-sources.ts",
+        "before": "d20a4df50db715d312ba787df992aa9277432d63a1e1e6a837bb2f6d5d10d831",
+        "after": "fa3fd16eb923753d53fdab1de8da6c957726d58e6c764fe0bee26e7bdcb66161",
+        "fixedTextBindings": 4
+      },
+      {
+        "path": "src/lib/ttrpg/open-kp-narration.ts",
+        "before": "84bdde3918424769cb63fa07c5edf0ebf4b0c0282fde2cb9b625751d02f34291",
+        "after": "86c1482e34f2fe77b74101427024684352a2c1a747cb22ee7a2f4f8336e10472",
+        "fixedTextBindings": 2
+      },
+      {
+        "path": "src/lib/ttrpg/open-kp-receipt.ts",
+        "before": "fe9ed699c1422904f4c81fe143ec859e2517bc8875b9a04cebd5bddbc51ea149",
+        "after": "279c0cdbac33c73f318a673b1623c540e9a87334fee946334df55930c5c845ca",
+        "fixedTextBindings": 2
+      },
+      {
+        "path": "src/lib/ttrpg/open-kp-reducer.ts",
+        "before": "6125d7787e8f8879d53ffe24b7858c6098f92aba4b07f0883d87efe5c7dc2661",
+        "after": "2d611d64416f431a728a44a23ef050b9a0c12084e57fecb3d6d11cf4710d8e7e",
+        "fixedTextBindings": 9
+      },
+      {
+        "path": "src/lib/ttrpg/open-memory-contract.ts",
+        "before": "4f0a763c711104b0576540e1e09500e68a1369f293de5c699517c612325f98df",
+        "after": "9e95abd69f751f83360e9c7ab86f17f1a8874a83a4c2aa5a4a75e28590398da2",
+        "fixedTextBindings": 10
+      },
+      {
+        "path": "src/lib/ttrpg/open-memory-reducer.ts",
+        "before": "4aaadba2877caa4702980938870dc509d5cc5c2918b9d63d47c4bd72ca90e519",
+        "after": "c745e04f4b1bf9e135622fb6ee5ea94164491e5f4f87e6a9bdec666f33fe802a",
+        "fixedTextBindings": 4
+      },
+      {
+        "path": "src/lib/ttrpg/open-model-call-reducer.ts",
+        "before": "505afc450cf4114ee366166f4d2e65e7ee9233ac4f49f695229f8855b8f328d0",
+        "after": "68d5e6038b5b98a923f08d7e1bcc117098539136f40674a7f874b0900bbdd2eb",
+        "fixedTextBindings": 13
+      },
+      {
+        "path": "src/lib/ttrpg/open-model-calls.ts",
+        "before": "6e4f76d3e4389d9dba88d9160e2b689a9145118f535af7a0e51ed2132f8c01e2",
+        "after": "e1209180e709f57de733390c11aa4042dd42a835de18545aa2e17c01e596514f",
+        "fixedTextBindings": 24
+      },
+      {
+        "path": "src/lib/ttrpg/open-model-memory-contract.ts",
+        "before": "16a7117ea7c4e0c60f4aeb1bc50e18979a0f9457e6238bc175075d6bfc08aa54",
+        "after": "7a24d07c047e90d37f73ece3dae44e9525bfb0f068fd8e918e3f27f6a5452805",
+        "fixedTextBindings": 1
+      },
+      {
+        "path": "src/lib/ttrpg/open-operation-reducer.ts",
+        "before": "d78be1ab0d87465a37bb45be4ae33e388707e05b3f05198f9544762a7767042e",
+        "after": "a31443a4531ddc79ad7e482e1018e9e3a3d6c9cc9fc3007a0d3e793aad26ad07",
+        "fixedTextBindings": 41
+      },
+      {
+        "path": "src/lib/ttrpg/open-operation.ts",
+        "before": "3e23842062df95a3089491605c5138a6953002bc0ed74a972711ddecb7e372e0",
+        "after": "2e925b3d7e6d24ec0fc2621c531c867bae2f02b6ba1c5176aa52be5973c90893",
+        "fixedTextBindings": 24
+      },
+      {
+        "path": "src/lib/ttrpg/open-oracle-candidate.ts",
+        "before": "bd0428895820119ba7e64806aa429e77c40d8adfcd387e6b3de883e0174e8de0",
+        "after": "c060c3709494ba12060613598d4e6b8b0d77d3ab53a9d78724e697111f17ad4b",
+        "fixedTextBindings": 8
+      },
+      {
+        "path": "src/lib/ttrpg/open-oracle-contract.ts",
+        "before": "c45ac34d549fcc3c3c5295cb207ceda5adafcdd3642ca254279dcb0ce9dba8c7",
+        "after": "5599c32f2c81ed09bfe3784901804f5596374133e8887d2849baa7de5d72d3c1",
+        "fixedTextBindings": 7
+      },
+      {
+        "path": "src/lib/ttrpg/open-oracle-reducer.ts",
+        "before": "f2dd00e6b551927af52af2d36fd03367a74561406a630ce4d5d96d51c1c681f0",
+        "after": "ab210dfb8973d51a902b3f7fabd34a52d784c82b74bdc57b4627e2ce07a4fcfa",
+        "fixedTextBindings": 2
+      },
+      {
+        "path": "src/lib/ttrpg/open-oracle-review-reducer.ts",
+        "before": "4b24e9e687212f165e2520bb0a97649bf933e0113e041c531d6ea0f19651d3cc",
+        "after": "8021a501b6b6f72507a9bde6969b8b239ca77f422c24467550dfdf69a48d95f6",
+        "fixedTextBindings": 8
+      },
+      {
+        "path": "src/lib/ttrpg/open-oracle-review.ts",
+        "before": "8d9e7346351648d06b2713b60bc9288f3490425d90053248570d1fe3fd8c6a07",
+        "after": "742ed062c03e72e394382147845833a13001223cc63f08243aa5cb7a229679b9",
+        "fixedTextBindings": 8
+      },
+      {
+        "path": "src/lib/ttrpg/open-oracle-runtime-delivery.ts",
+        "before": "ef78be5f5a8172f02e6828ac4945e45e8322c57b95d80a8d50009b9672b6de2e",
+        "after": "4f8e0e8011f42180ba551d8576740996f2d21b240910c150c793d892d461dd0d",
+        "fixedTextBindings": 9
+      },
+      {
+        "path": "src/lib/ttrpg/open-pressure-cycle.ts",
+        "before": "597736327913fa9a8da7f9b72c1c97a87f456a01f1adb4216e23991b7f8f541f",
+        "after": "b7977659d7ce99ece5541bf61df4a45b3c50ac63d13a23d28975364725474bb7",
+        "fixedTextBindings": 31
+      },
+      {
+        "path": "src/lib/ttrpg/open-pressure-effect-reducer.ts",
+        "before": "e6f9f1f350d933ad810337982abcefd3e22c9efb57cee1e1bb51ab68add2ea98",
+        "after": "480cef3bc9651d00660b70c6ef48d34909a7a330c1236339e4db8b18e32f2867",
+        "fixedTextBindings": 8
+      },
+      {
+        "path": "src/lib/ttrpg/open-pressure-effect.ts",
+        "before": "b639bfcf1e72f46407a84cce3bf6e3248785b6b9a775dcaacd39795fa367334d",
+        "after": "9c6acd054e787b05b1ddf6c4f3d46493d9f667ce16e981d22c035fa5ec40bda4",
+        "fixedTextBindings": 16
+      },
+      {
+        "path": "src/lib/ttrpg/open-pressure-reducer.ts",
+        "before": "9203ea3035bd85e913d771b788b1596d6780cabb1bb3b61e5a1de4d97a2993b4",
+        "after": "e6747395fe98c519d9a72f5d4dd14572785a9fecf7f7f953a2be06bd0cb170d3",
+        "fixedTextBindings": 16
+      },
+      {
+        "path": "src/lib/ttrpg/open-private-choice-contract.ts",
+        "before": "2dd735d828201e7f64160d6a2ddbddf92b3587319dff184b4113245298b5b74b",
+        "after": "837bdcab5ab8e16a755d75a388468c6f54647221081cb7cb7e9e05bd1cd54738",
+        "fixedTextBindings": 1
+      },
+      {
+        "path": "src/lib/ttrpg/open-private-choice-reducer.ts",
+        "before": "976e0a41124a8c35cf943da489a4791405a61d953c0d040b4e5489883e0a4c41",
+        "after": "cf494c4b2d417cb7e3954323ed042b20001166e0a2d15e7fb1f56a1abf2b83b6",
+        "fixedTextBindings": 4
+      },
+      {
+        "path": "src/lib/ttrpg/open-public-situation-authorization-contract.ts",
+        "before": "8aea6cfba804f5ee4c6eb160a57c43fa84cdfaa778e9a8fe55d93aec4f07e421",
+        "after": "83adb91cc3e47d7e87c01504d7ac04bc21d9d7b42a982b403e3e70ff6c6fc3ee",
+        "fixedTextBindings": 3
+      },
+      {
+        "path": "src/lib/ttrpg/open-public-situation-authorization.ts",
+        "before": "6982213f4dafb07e89f839ec60e598cd5076b9dd5de35faa8431a3f8a1cedf9c",
+        "after": "2cb63791b87fc9743458f74b34d2e8e6d1a6e486130f008a9e01d143105b76ee",
+        "fixedTextBindings": 3
+      },
+      {
+        "path": "src/lib/ttrpg/open-public-situation-kernel.ts",
+        "before": "b740c88dbfb89b6e7b67dd61bdadf6936be1128fb3ae8c5964020292c4d6581f",
+        "after": "2f6dcca2edf66bbd9a77e9a08267a7a5f69e85bd3e817bd89f2000d7fa13bf84",
+        "fixedTextBindings": 3
+      },
+      {
+        "path": "src/lib/ttrpg/open-public-situation-request.ts",
+        "before": "5dd19531ade6b38fd50189ef91dde9c110f0e21177e56ab63a2aba8981459b01",
+        "after": "e61bb5b36fea5ddf9e7db78c0e51e9ba72588d0ffd5a2836817e4d14b72b0de5",
+        "fixedTextBindings": 4
+      },
+      {
+        "path": "src/lib/ttrpg/open-release-compatibility.ts",
+        "before": "3c76f9e7da53dbe06483e5a9655c4ab205407ba83cff461bad704167414ccfce",
+        "after": "229c8f92b80e2e2f8895d12befd445826449a767b247497f0afc5282581c8fdb",
+        "fixedTextBindings": 2
+      },
+      {
+        "path": "src/lib/ttrpg/open-release-continuation-contract.ts",
+        "before": "6ec8f39a1b2006927b1c8e2afa4b8717bb412fdc4f963f3f16bbaa543fccd357",
+        "after": "5c766a9686bce28fd1bd409311178a3e7bff76e35cfd451ac317750ff40c1779",
+        "fixedTextBindings": 4
+      },
+      {
+        "path": "src/lib/ttrpg/open-release-continuation-proof.ts",
+        "before": "04028dbab5c9aff2d7fc6c6122897066be1a3603edaa3be1ae8fb42b8dd02960",
+        "after": "e6d2dad348bcf08b45cb55c9491b4aa2caeca96683f9a874722b738fd9f36001",
+        "fixedTextBindings": 11
+      },
+      {
+        "path": "src/lib/ttrpg/open-release-continuation-start.ts",
+        "before": "cf1abf998669e2a93ad3e465bea06ef88bc87afee621498699bb3fa3b2102d4d",
+        "after": "21bef68290588bf42a83e7462e78a033129fcda28e7a79d0b9537621537e1790",
+        "fixedTextBindings": 5
+      },
+      {
+        "path": "src/lib/ttrpg/open-release-continuation.ts",
+        "before": "72ed25b71542ae94d316b8821b4e9ef58f87b4f22105f2db1d38a5cf8d30067e",
+        "after": "543c80a79e3eddb13b8726acf652e53f23328be8338dc5fd65c1b3d03db11a14",
+        "fixedTextBindings": 7
+      },
+      {
+        "path": "src/lib/ttrpg/open-rule-request-contract.ts",
+        "before": "c80134fb62135a780da87f6fdf0da7dc5aba86abfd1d1ce29ec37de38837456d",
+        "after": "36f02114af6fe0f1eff51543e23248726799f877d0fd713fbf24921ad47f8449",
+        "fixedTextBindings": 4
+      },
+      {
+        "path": "src/lib/ttrpg/open-runtime-entity-references.ts",
+        "before": "b67c10a5cb65f86e8c59d7a37446d2e5b35933c2ff3259b1efc240d6ea3d3beb",
+        "after": "fde1e77b838e1317aaed65fc47db7fdc3e79e0ff9ff2f144f6612539c05fdc45",
+        "fixedTextBindings": 16
+      },
+      {
+        "path": "src/lib/ttrpg/open-runtime-wire-budget.ts",
+        "before": "e8b9aecd2a7d2c537939b0695703f383571a4cd52e14495ab310a7d9d1bf826f",
+        "after": "89fc85e958b3f4bdbc8278249159c3f9197d1d4bc4c5f3b455a2d1af4cdeadc4",
+        "fixedTextBindings": 3
+      },
+      {
+        "path": "src/lib/ttrpg/open-session-situation-catalog.ts",
+        "before": "d9bb699076c59b059a8bbab1de7ade7807927bbd2557a34163c25ceaa2577050",
+        "after": "2473dcd45d95098b465bf61ad9de5cf1af213cab6595bae2b645a55f3535a256",
+        "fixedTextBindings": 1
+      },
+      {
+        "path": "src/lib/ttrpg/open-session-situation-contract.ts",
+        "before": "ad24681a1cf71a6e47c6f27d569b292ece768e542da5e4edf313b9f5cd0555d3",
+        "after": "89162254d3bd99022f5d9c806c6d238971ab95affe81906a492c786fb3c30254",
+        "fixedTextBindings": 6
+      },
+      {
+        "path": "src/lib/ttrpg/open-session-situation-reducer.ts",
+        "before": "c23a569a18b92301d948ca0c700f17411714d024323d7ff9c36b0fcdc3666482",
+        "after": "40640125c40fa9df052353cc35de8e49fa04f0aa4c83342bf1b9176a8de88886",
+        "fixedTextBindings": 8
+      },
+      {
+        "path": "src/lib/ttrpg/open-situation-cycle-reducer.ts",
+        "before": "10123d1d51c6b2cbe7bbf4f4001517db965cc679b2a4283af53aa42ec8dc96da",
+        "after": "8578737e57d2a3dc045b61959875c17e5546eb787e94f7107d9320725be90475",
+        "fixedTextBindings": 10
+      },
+      {
+        "path": "src/lib/ttrpg/open-situation-cycle.ts",
+        "before": "c17c1a10c2a2280f97bbc11a9784789d0cc22390d8e03ab25ae4e9259e6610fc",
+        "after": "0c58c612c97b39b24d50d626cfae3f526f0442df0341b04dbc27fd67285aace4",
+        "fixedTextBindings": 14
+      },
+      {
+        "path": "src/lib/ttrpg/open-situation-runtime.ts",
+        "before": "9b84e7e80b19944b78eda71729d4c8abe1be64121bea2f2e5df9c188059d4ac4",
+        "after": "6dc62c4d68b37a6f3b7983406f51db24d14ac18e0d7d85b4134f377a67c4aa70",
+        "fixedTextBindings": 18
+      },
+      {
+        "path": "src/lib/ttrpg/open-situation-work-reducer.ts",
+        "before": "c5600d7a0cd9cf8929e43c73cedb653d07a2d331dfca6799e5b9178eef2bebef",
+        "after": "552a80ee73955fa54ac3d232aa7fb706b40af7711f7a099ca6b8ad45e53a91b6",
+        "fixedTextBindings": 6
+      },
+      {
+        "path": "src/lib/ttrpg/open-source-provenance.ts",
+        "before": "90f0428da04ef78233f62fad90a80a6cc9c1544fd1ddfee318677ab209239e7e",
+        "after": "4f04a6be0df6753add75c554a863809bbd47f7ca4ecf868b1bdf17b6c18c7258",
+        "fixedTextBindings": 9
+      },
+      {
+        "path": "src/lib/ttrpg/open-stage-close-reducer.ts",
+        "before": "598fe18983a8a3052d875ec3aa93dbbf647f105473d34a214b10c9bb1bf95be8",
+        "after": "1a5570505ee04a341297adc7f79f1a313ec0ef4e15afb2e0380db2d1bd89e581",
+        "fixedTextBindings": 9
+      },
+      {
+        "path": "src/lib/ttrpg/open-stage-close.ts",
+        "before": "1547b468ab9d97bf8eb5777104a569965afd83b8a90404d0b5c6e1e47fa3c0b5",
+        "after": "cbde5eb5f17521494aafd274279362de27f5590361005726191a8d9795148a88",
+        "fixedTextBindings": 14
+      },
+      {
+        "path": "src/lib/ttrpg/open-stage-opening-contract.ts",
+        "before": "8dee03fca889ce619f2397fc81ad23b20c22b5ea163f09080dd80c134333d00d",
+        "after": "09d8f75fe7f0dc30800137c6af7d711aca142c795e91a1988c1bca02b8dca236",
+        "fixedTextBindings": 8
+      },
+      {
+        "path": "src/lib/ttrpg/open-stage-opening-plan.ts",
+        "before": "619b9e3754aacf82bef57ace4e098a298c9de965967a7e9adf9da7c5a6f843d4",
+        "after": "42e48e296e73ed8166ff293c0d085afea4d1e5e16c549a944ad22c25bd68abff",
+        "fixedTextBindings": 17
+      },
+      {
+        "path": "src/lib/ttrpg/open-stage-opening-reducer.ts",
+        "before": "93679f92f25b29ec21d8fd309b85f49e2f4b693f7611b2474dee6a56e354735e",
+        "after": "f86f1a935f69dd65073733b0a2f95c4547889d981d587ab6d130d13d7b5c236f",
+        "fixedTextBindings": 3
+      },
+      {
+        "path": "src/lib/ttrpg/open-table-conversation-reducer.ts",
+        "before": "6c96789045ae91310c7d8725e9b45ee2459455efa3b35123eca37fda54af5a88",
+        "after": "7b41e0509fca7fcf9eeca6abbb1d94d4f6069954ede3fe15f22c89fb22b34710",
+        "fixedTextBindings": 2
+      },
+      {
+        "path": "src/lib/ttrpg/open-table-conversation.ts",
+        "before": "3c461e9c1321aa2a5e563e9bf94d3dc6a1fd0fcbe524eb5368fe0605621208b3",
+        "after": "05abf054cae5a7687f89213099cd5b6e73bb67c892aeb8db092cef4752f9ae13",
+        "fixedTextBindings": 8
+      },
+      {
+        "path": "src/lib/ttrpg/open-terminal-gates-reducer.ts",
+        "before": "2596691852497da524436e029e206d3c8d64a8384015c1aad4089a2e7c611e00",
+        "after": "e0d84b48228db5bf91b6f9cc83bb15464aac3cc06d482425cc1a846d16227dc1",
+        "fixedTextBindings": 8
+      },
+      {
+        "path": "src/lib/ttrpg/open-terminal-gates.ts",
+        "before": "676ebb1f0d9553cb8f2b44c25254ca5454592e0e944949b075a85fd1d67445af",
+        "after": "5f93af8647752ca47788d7f34813a52789da257054636c03b6c9024482bcd8a1",
+        "fixedTextBindings": 7
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-audition.ts",
+        "before": "7dbe7a430a44af4343a4456138596f13b47e7f3618a0509f44cb07cfab6b5eeb",
+        "after": "6db02ec13ea59a749d6595c542f4eb502d330de0a11d8f930fd175416123458c",
+        "fixedTextBindings": 4
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-candidate.ts",
+        "before": "ed4745b387cbd7306748e5a5f1e9b5685a449c2ebc82105541930f797fa48033",
+        "after": "51c6dd7105b8d173c00f448ef9bfac5979098a83824d227219936e21bee2cb3c",
+        "fixedTextBindings": 15
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-completion-contract.ts",
+        "before": "8a37e4d168b22f0ea549fe7c612eca2e7d3305c5ed4a312cf5ff46550ffffae7",
+        "after": "72e256c3867b414de3b488c85657919be99d4c38017c4bf9817b07ba4a3b5eba",
+        "fixedTextBindings": 2
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-completion-evidence.ts",
+        "before": "4fdf17b1c0097b671ffd4e55a8ff0d35591644fa7185b252dc832882a83b12cd",
+        "after": "a084479a549c68ed46a2950d73b3025bc93945a4ebae50033b570427a4d014e3",
+        "fixedTextBindings": 18
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-confirmed-reading-contract.ts",
+        "before": "7142117542770cb4d03a673cf2e57418fdc83621d0a54dfc1e29192f1c4ccf82",
+        "after": "fc996adccece834720a2f2fe47712e71a2771f700540d42c7f531a27f4091b9a",
+        "fixedTextBindings": 2
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-context.ts",
+        "before": "a3de0619ff5b7f161cb7110db92abb910dce17ede2a959d664e21686cbdde87e",
+        "after": "0cd2bf0c0c299f613cd53cac8e749d1aa28eb9e085620f6ef4e31f89c318c0bf",
+        "fixedTextBindings": 4
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-execution-input.ts",
+        "before": "b8adf69ea9718100b5eb8c3e94f19648af1e21af478a49fa49d6bee9fbcc6629",
+        "after": "5dbe7babaa9fa0a0aa7d75217479163d633533c09f5218930e8629da2ffa7450",
+        "fixedTextBindings": 2
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-execution.ts",
+        "before": "ca89eec73b15656485bb186b792595c9a0f2570aeebc746eb5fdc4da0b77a33a",
+        "after": "63e72b8b5b4f6b3aea569a6bcc32f03b7f282d866d8b0da1459be55b138d06d5",
+        "fixedTextBindings": 24
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-generation-verification.ts",
+        "before": "ea3397b37afc1529a7fb70fc7c75f4f05f5185def023c0dc8b7ede55113ee2bb",
+        "after": "e1b9cb6ef4fe6ec969feabedd6b5d23120c79bfeced989037f0b9e43f4a1ac20",
+        "fixedTextBindings": 2
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-intent-receipt.ts",
+        "before": "fe87947106ac1dbd2290ed57ae577f0060b80fa1d0144c036b93d91e196e7081",
+        "after": "f154eb1f5a749c6f8e2d3fc8064fb10657fe1668d8ad8573dbc0e82546c2262c",
+        "fixedTextBindings": 9
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-job-controller.ts",
+        "before": "80ee308c7b8275aebb19fd49cc2400ca1cdb4d2c8f3ea878fa8cc8d1f65dbc6b",
+        "after": "caba8c08454ad88027b1104c58579cf5f7134f92e14d8686b5946d84183632d5",
+        "fixedTextBindings": 1
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-job-read-state.ts",
+        "before": "76a9a96501177a3cfcdc8c449be1731a42133d7f428e5a8fa774b5a9fb576af2",
+        "after": "3b4ff363f0f2b30ce898dfe33cfd9e80b8a786992468d9b2d1bb70068d3dec2f",
+        "fixedTextBindings": 7
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-job-reader.ts",
+        "before": "698cf7caa541e739aae9d6dac8040000f4cdb63fcb90057bca53774687c884c6",
+        "after": "5c671b4aa789e66498665d816119b741f71cc36b291c353526a1760324442563",
+        "fixedTextBindings": 6
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-job-service.ts",
+        "before": "f1c61217d167401f5a1db5907f1dcb27cf0b4cb0790f2ba0aeed98a9f1c4c337",
+        "after": "921c3d1dd9c1ab7529f58d055eb147315e04aac1c802013765a365d34f3f98a1",
+        "fixedTextBindings": 2
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-job-stop.ts",
+        "before": "f81db402381e6dd70710bd36b889f465bf7840bb47281877cb484f9e4a5b5b78",
+        "after": "64b04a8271001c4bc2f207b19844852623663b03be944d9f210aa50d51466be1",
+        "fixedTextBindings": 4
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-product-profile.ts",
+        "before": "fba9ca87defd7cbfcfe77376551b6dd53040cf65af6ec98d6de051b38725d56d",
+        "after": "a774fc16e9f9c88c3dc61f261086d11d221a7fdbe47f6ea19c14a772a5a3f590",
+        "fixedTextBindings": 3
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-raw-basis.ts",
+        "before": "353c31a2da4768bb000494375d091e2bbb6ba7b98a527d6f20a030bdfb8083a8",
+        "after": "219b92c0e420a11bd47367795c530f1b786ad2229b6be5fd95121485efa51a60",
+        "fixedTextBindings": 9
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-raw-recovery.ts",
+        "before": "16798ed5ca4caf973e389c7b70071ab2784024d04bdb93fa2884914fd54a9cd3",
+        "after": "809132b5a039e6e3c1dfbbfe5b6ed5ff7682259198d91e8dc671f06517d68747",
+        "fixedTextBindings": 9
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-reading-contract.ts",
+        "before": "b683333d8b88260204c106ff0fb9a74d9c33c13f64881fedf22d09abcfe014d2",
+        "after": "1fefa028787cb7a66b34321a32bbc20d47b1b3b6e116f389f017f5d42cbdc8e4",
+        "fixedTextBindings": 7
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-reading-service.ts",
+        "before": "bfc98daf8f02d05573f604dcb379a76b2840f1f94f724f51ae6391b46b0dfe84",
+        "after": "6a110a0149b3faabaa44f832c9d2f7ea226ca51f52672c6c42fc8eb5761e906b",
+        "fixedTextBindings": 2
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-request-contract.ts",
+        "before": "cf5952e3d722f817751db833d41d7d80d7b3f8362e5b518168a2c83e5902f5c0",
+        "after": "712efd3359e8dbf1b26439e9a6bfe370659e088271745de9a63a83acc250c28d",
+        "fixedTextBindings": 12
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-request-proof.ts",
+        "before": "00b87bd5f2f3c8833d189d03527262ff240f0328302ac6ac520db9b61d59868b",
+        "after": "29e7e252e68940ece13c1935fb89611e346f04cec58708921a83ef962a40d7e4",
+        "fixedTextBindings": 3
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-request-reducer.ts",
+        "before": "f6dfb267a73c65bee6c1ceb25b66b0c3d11fa3543c6a55e3d9c50c94009e09b4",
+        "after": "8f0a2600fe33c389de10713a9d10bdc3a35335f6835e99461e5079c3f648c732",
+        "fixedTextBindings": 4
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-request-run.ts",
+        "before": "5a4c35ed5fecd5870e22571274310e6253abea4c1ebd9cd1370f5b265e95e6f8",
+        "after": "6db8d4985afab4317b1f7d9a5713ca4623257e30a1a4127b61d5380f452192bb",
+        "fixedTextBindings": 4
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-request-service.ts",
+        "before": "c18328da9ac94cb6be6fae16a96e189430384b9a9547cbf74b62141465f1e6f5",
+        "after": "6dd6e3f447a119ad196c2e09f51e6f24fba852639f62478f12c99a48fb3d307e",
+        "fixedTextBindings": 6
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-review-recovery.ts",
+        "before": "6b2d811d0ea9583ce6ad595bc4ae378eb0a763d042a9954f7f368cf25119152f",
+        "after": "5f69d897c2663f201fe3370a8cfcbd4297c0995debdf3a93a153632f7cc99bb6",
+        "fixedTextBindings": 7
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-review-service.ts",
+        "before": "d8864363ebecbcb2395c679b43e588912f79f3d7cf980e683761863383efbaad",
+        "after": "3d80bd9c73d22c0c1359762cbfd3492c5118efabaafb167019d9bc1207e67866",
+        "fixedTextBindings": 36
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-script-contract.ts",
+        "before": "bbd1d9d38403dc1b7ee1dc4cfca17da99b0df215f2b036fd5dd060e172c5cc15",
+        "after": "a7ed0f7ee751b2e4ba17af46278d3fbd99cddd7170840138f5d82abb441bfdb7",
+        "fixedTextBindings": 3
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-script-service.ts",
+        "before": "34ac6fb11f4e0464f213114a8c5bcaa248a76ee9212073910da495d656b4680d",
+        "after": "42867dbb7302ccba2f91b80060d4450a0f439bf876abdb87d93349ea85c4d4da",
+        "fixedTextBindings": 3
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-source-evidence.ts",
+        "before": "e583c2b4c57ed9f204cc3f8c92e32874abe74de05fbc5ccb8cf47c80cfd79529",
+        "after": "3daf88e0de33e5bb38c0beab6fa30353f7a0f7deeb3d9bb22dd79cb00c8c3dad",
+        "fixedTextBindings": 32
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-timeline-contract.ts",
+        "before": "30a1714db7c5f0a0c127d9691ab1a1ea6ed321c3c265298c3a6b3b398d09970a",
+        "after": "2d1f6d20a153c1bd3368773d04218f08440ed1ff09c158c79085be599dd07836",
+        "fixedTextBindings": 14
+      },
+      {
+        "path": "src/lib/ttrpg/open-world-patch-contract.ts",
+        "before": "3b1238347c98ef7e70cb984f95fcaa31da5ba3e9279ab93faf57aeaa1def4232",
+        "after": "c6b817402579a33ecbcd4e35aea1d0c5ff684d3271496457a5eae4c45dd36920",
+        "fixedTextBindings": 10
+      },
+      {
+        "path": "src/lib/ttrpg/oracle.ts",
+        "before": "f14dd725d2f5fa815f963ffebc0748a0fee771891a57835d38e2e191509bd044",
+        "after": "aca791a68efc7b5ce775ed24f21075f001ed1c17423a33d02bf2e82f67ed65a1",
+        "fixedTextBindings": 1
+      },
+      {
+        "path": "src/lib/ttrpg/rule-action-mechanical.ts",
+        "before": "8e9f43d9ebe8ca00991c418ce19fd2ff8c78fa2f72b0128c8668fcb937398765",
+        "after": "14a20d4562fccdd06f861477ce5f3941558b35e5974803b6966ee82cbca27e17",
+        "fixedTextBindings": 1
+      },
+      {
+        "path": "src/lib/ttrpg/rule-pack-v2.ts",
+        "before": "43e745b4cceef899f458e2beb17e4a7523bc8dcc6826f758ba1784ce2c6eb8a6",
+        "after": "56f05ecaf00a53788cd4ce13c5c3ebbfab8e7de95316e92f7465824dbb1d329e",
+        "fixedTextBindings": 18
+      },
+      {
+        "path": "src/lib/ttrpg/session-facts.ts",
+        "before": "50d37c7b9ac30862b5ec079493b24cf5d6e83907723be224f40078030e056861",
+        "after": "a09809233c516b0862278661cfe27c39cc8f6d310c96723d53d70deb04487beb",
+        "fixedTextBindings": 1
+      }
+    ],
+    "nativeSink": "src/lib/ttrpg/open-contract-parse.ts#fail",
+    "actualImportSymbolsOnly": true,
+    "unknownAuthorValuesUnchanged": true,
+    "validationAndOwnerUnchanged": true
+  },
+  "sixColumnCheck": {
+    "keys": 1316,
+    "cells": 7896,
+    "locales": [
+      "zh-CN",
+      "en",
+      "fr",
+      "de",
+      "it",
+      "es"
+    ],
+    "missing": 0,
+    "differences": 0,
+    "parametersPreserved": true
+  },
+  "sourceCoverage": {
+    "scope": "Current exact source increments with checked native witnesses; not a new full repository scan",
+    "summary": {
+      "collectedSourceRows": 62912,
+      "coveredSourceRows": 47720,
+      "unresolvedSourceRows": 15192,
+      "retainedUnusedTranslationRows": 642,
+      "sourceOccurrences": 80868,
+      "boundOccurrences": 59980,
+      "retainedOriginalOccurrences": 1265,
+      "unresolvedOccurrences": 19623,
+      "missingTranslations": 0,
+      "localeRulesPending": 873,
+      "mediaPending": 44,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "errors": []
+  },
+  "verification": {
+    "runtime": {
+      "files": 4,
+      "cases": 16,
+      "result": "passed",
+      "scope": "English native archived-voice rejection and held-message language switch; existing mechanical/voice-source and original-value compatibility regressions; no real API"
+    },
+    "bindingContracts": {
+      "cases": 7,
+      "result": "passed",
+      "scope": "Existing coercion, machine-code and author-value contracts; namespace/named-alias/shadow/type-only/unknown-module and second-pass exclusions"
+    },
+    "appTypes": {
+      "result": "passed",
+      "diagnostics": 0
+    },
+    "newTestTypes": {
+      "result": "passed",
+      "diagnostics": 0
+    },
+    "lint": {
+      "sourceFiles": 164,
+      "newTest": 1,
+      "toolingFiles": 2,
+      "result": "passed"
+    },
+    "changedSourceGate": {
+      "paths": 172,
+      "unreviewedAdditions": 0
+    },
+    "runtimeProjection": {
+      "appKeys": 54882,
+      "playerKeys": 30277,
+      "generatedDifferences": 0
+    },
+    "sourceCounts": {
+      "files": 26645,
+      "chineseFiles": 14707,
+      "projectFilesWithOccurrences": 2705,
+      "occurrences": 80868,
+      "newTableRows": 62268,
+      "reusedOccurrences": 51684,
+      "parseErrorFiles": 0,
+      "bindingReviewOccurrences": 19623,
+      "boundTableLookupOccurrences": 48321,
+      "boundDocumentProjectionOccurrences": 5641,
+      "boundNativePromptProjectionOccurrences": 1972,
+      "boundCanonicalPresentationOccurrences": 4046,
+      "retainedHistoricalOriginalOccurrences": 1263,
+      "sourceRowsNotInMaster": 0,
+      "sourceRowsMissingTranslationCells": 0,
+      "englishSourceOccurrences": 5813,
+      "retainedCodeTokens": 90195,
+      "localeRuleReviewTokens": 873,
+      "uncollectedHanLines": 0,
+      "uncollectedHanSpans": 0,
+      "archiveMembers": 5041,
+      "offlineOcrImages": 158,
+      "offlineOcrImagesWithHan": 61,
+      "classifiedMediaFiles": 190,
+      "mediaRequiringLocalizedResources": 44,
+      "unclassifiedMediaFiles": 0,
+      "reusedSourceReviewFiles": 183,
+      "mediaOrArchiveReviewFiles": 217
+    },
+    "noForegroundBrowser": true,
+    "noModelOrApi": true
+  },
+  "foreignLocalesReady": false,
+  "wholeProjectAccepted": false
+}

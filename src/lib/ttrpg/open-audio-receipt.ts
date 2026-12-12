@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Single version dispatcher. Explicit V1 readers remain strict and preserve
  * old receipt/payload bytes; generated origin is carried only by explicit V2. */
 import { parseTtrpgOpenAudioReceiptV1, parseTtrpgOpenAudioRequestV1, createTtrpgOpenAudioReceiptV1,
@@ -20,10 +21,10 @@ export function createTtrpgOpenAudioReceipt(input: Omit<Parameters<typeof create
   request: TtrpgOpenAudioRequest; generated?: TtrpgOpenGeneratedAudioOriginV1
 }): TtrpgOpenAudioReceipt {
   if ('version' in input.request) {
-    if (!input.generated || !input.asset) p.fail('生成配音缺少准确原来源或准备文件')
+    if (!input.generated || !input.asset) p.fail(new SfForwardedCopy("/source_5e8bc1103803e8fbf060c26c",'生成配音缺少准确原来源或准备文件'))
     return createTtrpgOpenAudioReceiptV2({...input, request: input.request, asset: input.asset, generated: input.generated})
   }
-  if (input.generated !== undefined) p.fail('旧音轨不能借用生成来源')
+  if (input.generated !== undefined) p.fail(new SfForwardedCopy("/source_046ebd85e59a64e4c288b8c6",'旧音轨不能借用生成来源'))
   return createTtrpgOpenAudioReceiptV1({...input,request:input.request})
 }
 export function ttrpgOpenAudioPayload(receipt: TtrpgOpenAudioReceipt) {
@@ -36,7 +37,7 @@ export function assertTtrpgOpenAudioJournal(runtime: Parameters<typeof assertTtr
   const adopted = new Set<string>()
   for (const row of runtime.openRun?.audioReceipts ?? []) if (row.version === 2 && row.request.media.kind === 'generated') {
     const identity = ttrpgOpenGeneratedAudioIdentityV1(row.generated)
-    if (adopted.has(identity)) p.fail('同一原候选和接收范围存在重复的正式生成采用')
+    if (adopted.has(identity)) p.fail(new SfForwardedCopy("/source_7d700827d027038bc9695522",'同一原候选和接收范围存在重复的正式生成采用'))
     adopted.add(identity)
   }
 }

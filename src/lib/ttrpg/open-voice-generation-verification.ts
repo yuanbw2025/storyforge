@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** One receipt factory for the live original and its retained history. Neither
  * path grants runtime adoption or turns a declaration into independent QA. */
 import type { AnyAgentRunEventV1, VerificationReceiptV1 } from '../types'
@@ -21,10 +22,10 @@ export async function buildTtrpgOpenVoiceGenerationVerificationV1(request: {
   const input = structuredClone(request)
   const { review, reviewArtifactHash } = input
   const contexts = input.events.filter(e => e.type === 'context.assembled')
-  if (contexts.length !== 1 || contexts[0].payload.stepId !== stepId || contexts[0].payload.attempt !== 1) p.fail('原生成终验缺少唯一实际 Manifest')
+  if (contexts.length !== 1 || contexts[0].payload.stepId !== stepId || contexts[0].payload.attempt !== 1) p.fail(new SfForwardedCopy("/source_c4e8b1435fbbcc6ab8158435",'原生成终验缺少唯一实际 Manifest'))
   const requested = input.events.filter(e => e.type === 'model.requested'), responded = input.events.filter(e => e.type === 'model.responded')
   if (requested.length !== 1 || requested[0].payload.stepId !== stepId || requested[0].payload.attempt !== 1 || requested[0].payload.bindingHash !== input.inputArtifactHash
-    || responded.length !== 1 || responded[0].payload.stepId !== stepId || responded[0].payload.attempt !== 1) p.fail('原生成终验缺少唯一准确步骤的实际派发和返回')
+    || responded.length !== 1 || responded[0].payload.stepId !== stepId || responded[0].payload.attempt !== 1) p.fail(new SfForwardedCopy("/source_9e4087f30978c2e28e6026d4",'原生成终验缺少唯一准确步骤的实际派发和返回'))
   const { createVerificationReceiptV1 } = await import('../agent/run/verification-receipt')
   const receipt = await createVerificationReceiptV1({ version: 1, runId: input.runId, generation: input.generation,
     contractHash: input.contractHash, contextManifestHashes: [contexts[0].payload.manifestHash], candidateHashes: [review.candidateHash],

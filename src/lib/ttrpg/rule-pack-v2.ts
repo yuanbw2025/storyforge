@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { parseTtrpgOpenInteractionBindingV1,assertTtrpgOpenInteractionActionV1 } from './open-interaction'
 import type { RulePackV1 } from '../types'
 import type { RulePackV2, TtrpgOpenFactPolicyV1, TtrpgOpenGenericCheckV1, TtrpgOracleTableV1, TtrpgOpenSocialTierMappingV1, TtrpgOpenTimePolicyV1 } from './open-contract'
@@ -31,27 +32,27 @@ export function parseTtrpgOpenFactPolicyV1(value: unknown, label = 'factPolicy')
     : ['allied-with', 'hostile-to', 'owes'].includes(result.predicateKey) ? 'social-ledger'
       : ['located-at', 'damaged', 'destroyed', 'blocked', 'open'].includes(result.predicateKey) ? 'entity' : null
   if (mechanicalOwner) {
-    if (result.authority.invariant !== null || result.authority.initialState !== mechanicalOwner || result.authority.session !== mechanicalOwner) p.fail(`${label}: 机械谓词权威映射无效`)
+    if (result.authority.invariant !== null || result.authority.initialState !== mechanicalOwner || result.authority.session !== mechanicalOwner) p.fail(((sfForwardedP0) => new SfForwardedCopy("/source_ec911fff14ea6454fd02b738",`${sfForwardedP0}: 机械谓词权威映射无效`,{p0:sfForwardedP0}))(sfForwardedParameter(label)))
   } else if (Object.values(result.authority).some(o => o !== null && o !== 'semantic-fact') || !Object.values(result.authority).some(Boolean)) {
-    p.fail(`${label}: 语义谓词权威映射无效`)
+    p.fail(((sfForwardedP02) => new SfForwardedCopy("/source_615bcafcaea53d8bad6bc55f",`${sfForwardedP02}: 语义谓词权威映射无效`,{p0:sfForwardedP02}))(sfForwardedParameter(label)))
   }
   const requiredType = ['exists', 'destroyed', 'blocked', 'open', 'allied-with', 'hostile-to', 'knows'].includes(result.predicateKey) ? 'boolean'
     : ['located-at', 'owns'].includes(result.predicateKey) ? 'entity-ref'
       : ['owes', 'damaged'].includes(result.predicateKey) ? 'number' : 'string'
-  if (result.valueType !== requiredType) p.fail(`${label}: owner/valueType 不匹配`)
+  if (result.valueType !== requiredType) p.fail(((sfForwardedP03) => new SfForwardedCopy("/source_d8aaa249a825b800366464bb",`${sfForwardedP03}: owner/valueType 不匹配`,{p0:sfForwardedP03}))(sfForwardedParameter(label)))
   const many = ['knows', 'allied-with', 'hostile-to', 'owes', 'promised'].includes(result.predicateKey)
-  if ((result.cardinality === 'many') !== many) p.fail(`${label}: cardinality 不匹配`)
-  if (result.mutuallyExclusiveWith.includes(result.predicateKey)) p.fail(`${label}: 不得与自身互斥`)
+  if ((result.cardinality === 'many') !== many) p.fail(((sfForwardedP04) => new SfForwardedCopy("/source_4fec0a7c5194da9995bb2b58",`${sfForwardedP04}: cardinality 不匹配`,{p0:sfForwardedP04}))(sfForwardedParameter(label)))
+  if (result.mutuallyExclusiveWith.includes(result.predicateKey)) p.fail(((sfForwardedP05) => new SfForwardedCopy("/source_7e1ae3ba823e0153ca39d23f",`${sfForwardedP05}: 不得与自身互斥`,{p0:sfForwardedP05}))(sfForwardedParameter(label)))
   const allowedExclusions = result.predicateKey === 'open' ? ['blocked'] : result.predicateKey === 'blocked' ? ['open']
     : result.predicateKey === 'allied-with' ? ['hostile-to'] : result.predicateKey === 'hostile-to' ? ['allied-with'] : []
-  if (result.mutuallyExclusiveWith.some(k => !allowedExclusions.includes(k))) p.fail(`${label}: 不允许跨 owner 互斥`)
+  if (result.mutuallyExclusiveWith.some(k => !allowedExclusions.includes(k))) p.fail(((sfForwardedP06) => new SfForwardedCopy("/source_d847452faf86e6baf0581164",`${sfForwardedP06}: 不允许跨 owner 互斥`,{p0:sfForwardedP06}))(sfForwardedParameter(label)))
   return result
 }
 function oracle(value: unknown, label: string, rule: RulePackV1): TtrpgOracleTableV1 {
   const r = p.record(value, ['oracleKey', 'title', 'kind', 'diceModelKey', 'audience', 'chaosCoupled', 'likelihood', 'entries', 'interpretation', 'tests', 'sourceRefs'], label)
   const diceModelKey = p.key(r.diceModelKey, label)
   const dice = rule.diceModels.find(d => d.key === diceModelKey)
-  if (!dice) return p.fail(`${label}: 未知 diceModelKey`)
+  if (!dice) return p.fail(((sfForwardedP07) => new SfForwardedCopy("/source_b54fc184051646a663a207c6",`${sfForwardedP07}: 未知 diceModelKey`,{p0:sfForwardedP07}))(sfForwardedParameter(label)))
   const low = dice.keep === 'all' ? dice.count : 1
   const high = dice.keep === 'all' ? dice.count * dice.sides : dice.sides
   const kind = p.oneOf(r.kind, ['yes-no', 'meaning', 'event'], label)
@@ -73,10 +74,10 @@ function oracle(value: unknown, label: string, rule: RulePackV1): TtrpgOracleTab
     const e = p.record(v, ['entryKey', 'weight', 'text', 'tags'], l)
     return { entryKey: p.key(e.entryKey, l), weight: p.integer(e.weight, l, 1, 1000), text: p.text(e.text, l), tags: p.texts(e.tags, l, 100) }
   }, 1000, 4), label)
-  if ((kind === 'yes-no') !== (likelihood !== null) || (kind === 'yes-no') !== (entries === null)) p.fail(`${label}: Oracle kind 字段组合无效`)
+  if ((kind === 'yes-no') !== (likelihood !== null) || (kind === 'yes-no') !== (entries === null)) p.fail(((sfForwardedP08) => new SfForwardedCopy("/source_7c5313076032bddcf808dc39",`${sfForwardedP08}: Oracle kind 字段组合无效`,{p0:sfForwardedP08}))(sfForwardedParameter(label)))
   if (entries) {
     p.unique(entries.map(e => e.entryKey), label)
-    if (entries.reduce((sum, e) => sum + e.weight, 0) > 100_000) p.fail(`${label}: Oracle 总权重超过100000`)
+    if (entries.reduce((sum, e) => sum + e.weight, 0) > 100_000) p.fail(((sfForwardedP09) => new SfForwardedCopy("/source_f2708a586f6f5871f076c8d0",`${sfForwardedP09}: Oracle 总权重超过100000`,{p0:sfForwardedP09}))(sfForwardedParameter(label)))
   }
   const i = p.record(r.interpretation, ['mustRespect', 'forbiddenScopes', 'maxNewEntities'], label)
   const forbiddenScopes = p.unique(p.list(i.forbiddenScopes, label, (v, l) => p.oneOf(v, ['world-fact', 'rule-change', 'player-decision', 'retcon'], l), 4, 4), label)
@@ -86,12 +87,12 @@ function oracle(value: unknown, label: string, rule: RulePackV1): TtrpgOracleTab
     const likelihoodTierKey = p.nullable(t.likelihoodTierKey, p.key, l)
     const expectedRawResult = p.nullable(t.expectedRawResult, (v, l) => p.oneOf(v, ['yes', 'yes-but', 'no-but', 'no'], l), l)
     const expectedEntryKey = p.nullable(t.expectedEntryKey, p.key, l)
-    if (chaosCoupled !== (chaosValue !== null)) p.fail(`${l}: chaosValue 与 chaosCoupled 不匹配`)
+    if (chaosCoupled !== (chaosValue !== null)) p.fail(((sfForwardedP010) => new SfForwardedCopy("/source_fbb11fd14094ad39a84b3503",`${sfForwardedP010}: chaosValue 与 chaosCoupled 不匹配`,{p0:sfForwardedP010}))(sfForwardedParameter(l)))
     if (kind === 'yes-no') {
-      if (likelihoodTierKey === null || expectedRawResult === null || expectedEntryKey !== null) p.fail(`${l}: yes-no 测试字段无效`)
+      if (likelihoodTierKey === null || expectedRawResult === null || expectedEntryKey !== null) p.fail(((sfForwardedP011) => new SfForwardedCopy("/source_c54b92445037c136d1cfafc4",`${sfForwardedP011}: yes-no 测试字段无效`,{p0:sfForwardedP011}))(sfForwardedParameter(l)))
       p.known(likelihoodTierKey, likelihood?.tiers.map(t => t.tierKey) ?? [], l)
     } else {
-      if (likelihoodTierKey !== null || expectedRawResult !== null || expectedEntryKey === null) p.fail(`${l}: entry 测试字段无效`)
+      if (likelihoodTierKey !== null || expectedRawResult !== null || expectedEntryKey === null) p.fail(((sfForwardedP012) => new SfForwardedCopy("/source_2dfc4061d81e47a1054cd5ed",`${sfForwardedP012}: entry 测试字段无效`,{p0:sfForwardedP012}))(sfForwardedParameter(l)))
       p.known(expectedEntryKey, entries?.map(e => e.entryKey) ?? [], l)
     }
     return { testKey: p.key(t.testKey, l), seed: p.text(t.seed, l, 2000), nonce: p.text(t.nonce, l, 2000), chaosValue, likelihoodTierKey, expectedRawResult, expectedEntryKey }
@@ -111,10 +112,10 @@ export function parseTtrpgOpenGenericCheckV1(value: unknown, label: string, rule
   p.known(diceModelKey, rule.diceModels.map(d => d.key), label)
   // The common check is the frozen resolver authority; no implicit resolver is invented.
   const check = rule.checks.find(c => c.key === checkKey)
-  if (!check || !check.attributeKeys.includes(actorAttributeKey) || check.diceModelKey !== diceModelKey) return p.fail(`${label}: 必须绑定相同 check/attribute/dice`)
+  if (!check || !check.attributeKeys.includes(actorAttributeKey) || check.diceModelKey !== diceModelKey) return p.fail(((sfForwardedP013) => new SfForwardedCopy("/source_0b70b4eca082dbb5ab9823a0",`${sfForwardedP013}: 必须绑定相同 check/attribute/dice`,{p0:sfForwardedP013}))(sfForwardedParameter(label)))
   const difficulty = p.number(r.difficulty, label, -1000, 1000)
   if (!('targetMode' in check)) {
-    if (check.resolver.mode === 'opposed') p.fail(`${label}: 不支持的 generic resolver`)
+    if (check.resolver.mode === 'opposed') p.fail(((sfForwardedP014) => new SfForwardedCopy("/source_6bc56c3b69ca5aefdea19cf7",`${sfForwardedP014}: 不支持的 generic resolver`,{p0:sfForwardedP014}))(sfForwardedParameter(label)))
     if (check.resolver.mode === 'roll-under') p.integer(difficulty, label, 1, 100)
     if (check.resolver.mode === 'success-pool') p.integer(difficulty, label, 1, 100)
   }
@@ -157,25 +158,25 @@ export function parseRulePackV2(input: unknown): RulePackV2 {
   const policies = p.list(root.factPolicy, 'factPolicy', parseTtrpgOpenFactPolicyV1, 12, 12)
   p.unique(policies.map(f => f.predicateKey), 'factPolicy')
   for (const f of policies) for (const other of f.mutuallyExclusiveWith) {
-    if (!policies.find(p => p.predicateKey === other)?.mutuallyExclusiveWith.includes(f.predicateKey)) p.fail('factPolicy: 互斥必须对称')
+    if (!policies.find(p => p.predicateKey === other)?.mutuallyExclusiveWith.includes(f.predicateKey)) p.fail(new SfForwardedCopy("/source_e32f81aee7e01b4356470482",'factPolicy: 互斥必须对称'))
   }
   const genericChecks = p.list(root.genericChecks, 'genericChecks', (v, l) => parseTtrpgOpenGenericCheckV1(v, l, core))
   const socialTierMappings = p.list(root.socialTierMappings, 'socialTierMappings', (v, l): TtrpgOpenSocialTierMappingV1 => {
     const r = p.record(v, ['mappingKey', 'balanceKey', 'oracleKey', 'ranges', 'defaultTierKey'], l)
     const oracleKey = p.key(r.oracleKey, l); const table = oracles.find(o => o.oracleKey === oracleKey)
-    if (!table?.likelihood) return p.fail(`${l}: 必须引用 yes-no Oracle`)
+    if (!table?.likelihood) return p.fail(((sfForwardedP015) => new SfForwardedCopy("/source_1a1b7bd90482c9cba81e6d72",`${sfForwardedP015}: 必须引用 yes-no Oracle`,{p0:sfForwardedP015}))(sfForwardedParameter(l)))
     const ranges = p.list(r.ranges, l, (v, l) => {
       const a = p.record(v, ['minimum', 'maximum', 'minimumInclusive', 'maximumInclusive', 'tierKey'], l)
       const range = { minimum: p.number(a.minimum, l), maximum: p.number(a.maximum, l),
         minimumInclusive: p.bool(a.minimumInclusive, l), maximumInclusive: p.bool(a.maximumInclusive, l), tierKey: p.key(a.tierKey, l) }
-      if (range.minimum > range.maximum || (range.minimum === range.maximum && !(range.minimumInclusive && range.maximumInclusive))) p.fail(`${l}: 空区间`)
+      if (range.minimum > range.maximum || (range.minimum === range.maximum && !(range.minimumInclusive && range.maximumInclusive))) p.fail(((sfForwardedP016) => new SfForwardedCopy("/source_422bb6d9ff74f0daf89e95b7",`${sfForwardedP016}: 空区间`,{p0:sfForwardedP016}))(sfForwardedParameter(l)))
       p.known(range.tierKey, table.likelihood?.tiers.map(t => t.tierKey) ?? [], l)
       return range
     }, 100)
     const sorted = [...ranges].sort((a, b) => a.minimum - b.minimum)
     for (let i = 1; i < sorted.length; i++) {
       const a = sorted[i - 1], b = sorted[i]
-      if (b.minimum < a.maximum || (b.minimum === a.maximum && b.minimumInclusive && a.maximumInclusive)) p.fail(`${l}: 社会区间重叠`)
+      if (b.minimum < a.maximum || (b.minimum === a.maximum && b.minimumInclusive && a.maximumInclusive)) p.fail(((sfForwardedP017) => new SfForwardedCopy("/source_9b56aed3f6c1dee5a3fce04e",`${sfForwardedP017}: 社会区间重叠`,{p0:sfForwardedP017}))(sfForwardedParameter(l)))
     }
     const defaultTierKey = p.key(r.defaultTierKey, l); p.known(defaultTierKey, table.likelihood.tiers.map(t => t.tierKey), l)
     return { mappingKey: p.key(r.mappingKey, l), balanceKey: p.key(r.balanceKey, l), oracleKey, ranges, defaultTierKey }

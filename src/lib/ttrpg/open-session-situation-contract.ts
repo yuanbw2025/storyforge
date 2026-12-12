@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Session-owned immutable adoption. Generated prose is private until this exact human disclosure. */
 import type { TtrpgSituationTemplateV1 } from './open-contract'
 import { parseTtrpgSituationTemplateV1 } from './situation-engine'
@@ -39,10 +40,10 @@ function parseCommon(value: unknown) {
   const template = parseTtrpgSituationTemplateV1(r.template), templateHash = p.hash(r.templateHash, 'accepted template hash')
   const sourceRef = parseTtrpgOpenSourceRefV1(r.sourceRef), authorizationRef = parseTtrpgOpenSourceRefV1(r.authorizationRef)
   if (!/^generated\.[a-f0-9]{40}$/.test(template.templateKey) || template.evidence.some(e => !e.clueRef.startsWith(template.templateKey + '.'))
-    || sourceRef.sessionKey !== authorizationRef.sessionKey || sourceRef.sequence <= authorizationRef.sequence) p.fail('采用身份、披露版本或原始授权不一致')
+    || sourceRef.sessionKey !== authorizationRef.sessionKey || sourceRef.sequence <= authorizationRef.sequence) p.fail(new SfForwardedCopy("/source_de42e2c9b7947a702c349e29",'采用身份、披露版本或原始授权不一致'))
   let runOriginJson: string
   if (r.version === 2) {
-    if (typeof r.runOriginJson !== 'string' || !r.runOriginJson.trim() || r.runOriginJson.length > 8000000) p.fail('immutable historical Run archive: 字节为空或过长')
+    if (typeof r.runOriginJson !== 'string' || !r.runOriginJson.trim() || r.runOriginJson.length > 8000000) p.fail(new SfForwardedCopy("/source_150406e70555bff9d0551743",'immutable historical Run archive: 字节为空或过长'))
     runOriginJson = r.runOriginJson
   } else runOriginJson = p.text(r.runOriginJson, 'immutable historical Run archive', 8000000)
   const body = { schema: p.literal(r.schema, 'storyforge.ttrpg-open-session-situation', 'session situation schema'),
@@ -56,11 +57,11 @@ function parseCommon(value: unknown) {
       contextHash: p.hash(model.contextHash, 'original situation context'), basisHash: p.hash(model.basisHash, 'original situation basis'),
       proposalHash: p.hash(model.proposalHash, 'original situation proposal'), referencesHash: p.hash(model.referencesHash, 'actual delivered references'),
     }, ...(Object.prototype.hasOwnProperty.call(r, 'runtimeEntityReferences') ? { runtimeEntityReferences: parseTtrpgOpenRuntimeEntityReferencesV1(r.runtimeEntityReferences) } : {}) }
-  if (body.runtimeEntityReferences && body.runtimeEntityReferences.runtimeSourceHash !== body.runtimeSourceHash) p.fail('局势实例引用不属于原冻结来源')
+  if (body.runtimeEntityReferences && body.runtimeEntityReferences.runtimeSourceHash !== body.runtimeSourceHash) p.fail(new SfForwardedCopy("/source_f1ad2c795838cc283183fee6",'局势实例引用不属于原冻结来源'))
   return { row: r, body }
 }
 function disclosureIdentity(value: Record<string, unknown>, templateHash: string) {
-  if (value.templateHash !== templateHash) p.fail('采用身份、披露版本或原始授权不一致')
+  if (value.templateHash !== templateHash) p.fail(new SfForwardedCopy("/source_de42e2c9b7947a702c349e29",'采用身份、披露版本或原始授权不一致'))
   return { viewerKey: p.key(value.viewerKey, 'actual human requester'), seatKey: p.key(value.seatKey, 'actual requester seat'),
     authorizationHash: p.hash(value.authorizationHash, 'actual acceptance authorization'), templateHash }
 }
@@ -83,7 +84,7 @@ export function parseTtrpgOpenSessionSituationReceiptV2(value: unknown): TtrpgOp
     || basis.authorizationEpochKey !== body.model.epochKey || basis.requestKey !== body.model.requestKey
     || basis.requester.viewerKey !== disclosure.viewerKey || basis.requester.seatKey !== disclosure.seatKey
     || basis.runtimeSourceHash !== body.runtimeSourceHash || authorization.run.contractHash !== body.model.runContractHash
-    || basis.sourceVisibilityHash !== body.model.contextHash || body.authorizationRef.sequence !== basis.readEvidence.sequence + 1) p.fail('AI 主持采用缺少本次原请求的准确一次委托')
+    || basis.sourceVisibilityHash !== body.model.contextHash || body.authorizationRef.sequence !== basis.readEvidence.sequence + 1) p.fail(new SfForwardedCopy("/source_659529b1b0cc70657fdb76cb",'AI 主持采用缺少本次原请求的准确一次委托'))
   return { ...body, version: p.literal(row.version, 2, 'AI host situation version'), disclosure: {
     kind: p.literal(disclosure.kind, 'ai-host-once-authorized', 'AI host once disclosure kind'), ...disclosureIdentity(disclosure, body.templateHash),
     scope: p.literal(disclosure.scope, 'this-one-common-candidate', 'AI host once scope'),
@@ -92,6 +93,6 @@ export function parseTtrpgOpenSessionSituationReceiptV2(value: unknown): TtrpgOp
 
 /** The shared registered-root parser owns the exact identity grammar and canonical set order. */
 export function parseTtrpgOpenSituationArtifactRefsV1(value: unknown) {
-  if (!Array.isArray(value) || !value.length || value.length > 1000) p.fail('已采用局势必须保留有界的真实逐字证据引用')
+  if (!Array.isArray(value) || !value.length || value.length > 1000) p.fail(new SfForwardedCopy("/source_dc124f4d8999aa8b76da5ca1",'已采用局势必须保留有界的真实逐字证据引用'))
   return extractExactArtifactOwnerRootsV1({ refsJson: JSON.stringify(value) }, [{ field: 'refsJson', path: [] }])
 }

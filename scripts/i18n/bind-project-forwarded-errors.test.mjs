@@ -26,6 +26,26 @@ async function executable(source) {
   return import('data:text/javascript;base64,' + Buffer.from(result.outputFiles[0].text).toString('base64'))
 }
 
+test('native parser namespace and named aliases bind only fixed diagnostic arguments', () => {
+  const source = 'import * as parser from "./ttrpg/open-contract-parse";'
+    + 'import {fail as reject} from "./ttrpg/open-contract-parse";'
+    + 'parser.fail(`固定错误 ${author}`);reject("固定失败");parser.fail(author);'
+    + 'function other(parser){parser.fail("用户对象")};'
+    + 'const local={fail(value){return value}};local.fail("业务内容");'
+    + 'parser.text("作者内容","field");'
+  const result = convert(source)
+  assert.equal(result.bindings.length, 2)
+  assert.match(result.source, /parser\.fail\(author\)/)
+  assert.match(result.source, /parser\.fail\("用户对象"\)/)
+  assert.match(result.source, /local\.fail\("业务内容"\)/)
+  assert.match(result.source, /parser\.text\("作者内容","field"\)/)
+  assert.equal(bindProjectForwardedErrors(file, result.source,
+    collect(result.source, result.table).indexed[0].occurrences).bindings.length, 0)
+  for (const prefix of ['import * as parser from "./unknown";', 'import type * as parser from "./ttrpg/open-contract-parse";']) {
+    assert.equal(convert(prefix + 'parser.fail("固定失败")').bindings.length, 0)
+  }
+})
+
 test('reviewed aliased diagnostic sink retains codes, legacy JSON, author bytes and coercion order', async () => {
   const source = 'import {narrativeFail as reject} from "./world-engine/narrative-json";'
     + 'export function run(first,next){try{reject("固定错误码",`固定字段 ${first} 无效 ${next()}`)}catch(error){return error}}'

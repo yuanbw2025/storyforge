@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 /** Explicit human request → one original local Run → domain authorization. No model transport. */
@@ -34,14 +35,14 @@ export interface TtrpgOpenPublicSituationAuthorizationInputV1 extends FormalTtrp
 }
 export async function createTtrpgOpenPublicSituationAuthorizationV1(input: TtrpgOpenPublicSituationAuthorizationInputV1) {
   input = { ...input, scope: { ...input.scope } }
-  if (input.includeRuntimeEntities !== undefined && typeof input.includeRuntimeEntities !== 'boolean') p.fail('请明确选择是否使用本局共同可知的已创建实例')
+  if (input.includeRuntimeEntities !== undefined && typeof input.includeRuntimeEntities !== 'boolean') p.fail(new SfForwardedCopy("/source_333b19b4e2c2a5d62091aafe",'请明确选择是否使用本局共同可知的已创建实例'))
   const policy = TTRPG_OPEN_PUBLIC_SITUATION_REQUEST_POLICY_V1
   p.literal(input.sharingDecision, policy.sharingDecision, '明确共享本次输入')
   const delegationDecision = p.oneOf(input.delegationDecision, policy.delegationDecisions, '本次采用选择')
-  if (typeof input.rawInput !== 'string' || !input.rawInput.trim() || input.rawInput.length > 20_000) p.fail('本次共享输入为空或过长')
+  if (typeof input.rawInput !== 'string' || !input.rawInput.trim() || input.rawInput.length > 20_000) p.fail(new SfForwardedCopy("/source_8472b231a59984ee2c8c783c",'本次共享输入为空或过长'))
   const rawInput = input.rawInput, viewerKey = p.key(input.viewerKey, 'public requester'), authorizationCommandId = p.key(input.commandId, 'public authorization command')
   const model = p.record(input.modelIdentity, ['provider', 'model'], 'public model identity')
-  if (typeof model.provider !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(model.provider)) p.fail('public model provider: 无效身份')
+  if (typeof model.provider !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(model.provider)) p.fail(new SfForwardedCopy("/source_c5d3e157453b28938cb30e20",'public model provider: 无效身份'))
   const modelIdentity = { provider: model.provider, model: p.text(model.model, 'public model', 200) }
   const maximumOutputTokens = p.integer(input.maximumOutputTokens, 'public output limit', 1), maximumCostUsd = p.number(input.maximumCostUsd, 'public cost limit', 0, 1000)
   const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, authorizationCommandId]).first()

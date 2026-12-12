@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { parseTtrpgOpenConfirmedVoiceReadingV1, type TtrpgOpenConfirmedVoiceReadingV1 } from './open-voice-confirmed-reading-contract'
 import type { ExactRunArtifactIdentityV1 } from '../types'
 /** Persistent human intent and cumulative reservations. This journal grants no
@@ -32,7 +33,7 @@ export function parseTtrpgOpenVoicePartV1(value: unknown, text: string): TtrpgOp
     textLength: p.integer(r.textLength, 'voice length', 1, TTRPG_AUDIO_MAX_REQUEST_CHARACTERS_V1), textHash: p.hash(r.textHash, 'voice part hash') }
   const end = part.textOffset + part.textLength
   const bisectsSurrogate = (offset: number) => offset > 0 && offset < text.length && /[\uD800-\uDBFF]/.test(text[offset - 1]) && /[\uDC00-\uDFFF]/.test(text[offset])
-  if (end > text.length || bisectsSurrogate(part.textOffset) || bisectsSurrogate(end) || !text.slice(part.textOffset, end).trim()) p.fail('朗读片段须是完整原文范围，不能越界、拆开 UTF-16 字符或只含空白')
+  if (end > text.length || bisectsSurrogate(part.textOffset) || bisectsSurrogate(end) || !text.slice(part.textOffset, end).trim()) p.fail(new SfForwardedCopy("/source_68cf532bff7aea94c594940b",'朗读片段须是完整原文范围，不能越界、拆开 UTF-16 字符或只含空白'))
   return part
 }
 export function parseTtrpgOpenVoiceRequestV1(value: unknown): TtrpgOpenVoiceRequestV1 {
@@ -45,10 +46,10 @@ export function parseTtrpgOpenVoiceRequestV1(value: unknown): TtrpgOpenVoiceRequ
     const a = p.record(value, ['artifactKind', 'contentHash'], 'voice input root')
     return { artifactKind: p.literal(a.artifactKind, 'source-snapshot', 'voice input kind'), contentHash: p.hash(a.contentHash, 'voice input root hash') }
   }, 1, 1)
-  if (artifactRefs[0].contentHash !== r.inputArtifactHash) p.fail('配音输入工件与保留引用不一致')
+  if (artifactRefs[0].contentHash !== r.inputArtifactHash) p.fail(new SfForwardedCopy("/source_436acf991e9482e0124993d5",'配音输入工件与保留引用不一致'))
   const cancelledRef = p.nullable(r.cancelledRef, parseTtrpgOpenSourceRefV1, 'voice cancellation ref')
   if (sourceRef.sessionKey !== script.sessionKey || sourceRef.sequence !== readEvidence.sequence + 1
-    || cancelledRef && (cancelledRef.sessionKey !== sourceRef.sessionKey || cancelledRef.sequence <= sourceRef.sequence)) p.fail('配音请求或取消缺少原准确事件位置')
+    || cancelledRef && (cancelledRef.sessionKey !== sourceRef.sessionKey || cancelledRef.sequence <= sourceRef.sequence)) p.fail(new SfForwardedCopy("/source_7e0bfcb98c972ae96d4f75fe",'配音请求或取消缺少原准确事件位置'))
   const part = parseTtrpgOpenVoicePartV1(r.part, script.text)
   const reading = Object.prototype.hasOwnProperty.call(original, 'reading') ? parseTtrpgOpenConfirmedVoiceReadingV1(r.reading, script.text.slice(part.textOffset, part.textOffset + part.textLength), part.textHash) : undefined
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-voice-request', 'voice request schema'), version: p.literal(r.version, 1, 'voice request version'),
@@ -79,33 +80,33 @@ export function ttrpgOpenVoiceBudgetV1(runtime: TtrpgRuntimeStateV2, worldTurn: 
 }
 export function assertTtrpgOpenVoiceReservationV1(runtime: TtrpgRuntimeStateV2, row: TtrpgOpenVoiceRequestV1) {
   if (!runtime.openRun || row.sourceRef.sessionKey !== runtime.sessionKey || row.cancelledRef !== null
-    || row.worldTurn !== runtime.openRun.worldTime.worldTurn) p.fail('配音预留必须属于本团当前轮次')
+    || row.worldTurn !== runtime.openRun.worldTime.worldTurn) p.fail(new SfForwardedCopy("/source_ce798da038e0eb5dc9a110b8",'配音预留必须属于本团当前轮次'))
   const current = createTtrpgOpenVoiceScriptV1({ runtime, runtimeSourceHash: row.script.runtimeSourceHash, viewerKey: row.script.scope.issuerViewerKey,
     narrationSourceRef: row.script.narrationSourceRef, audience: row.script.scope.audience, privateActorKey: row.script.scope.privateActorKey })
   if (stable(current) !== stable(row.script) || runtime.openRun.voiceRequests?.some(old => old.requestKey === row.requestKey
-    || old.sourceRef.sessionKey === row.sourceRef.sessionKey && old.submissionKey === row.submissionKey)) p.fail('原文字、接收者已变化，或原配音请求已存在')
+    || old.sourceRef.sessionKey === row.sourceRef.sessionKey && old.submissionKey === row.submissionKey)) p.fail(new SfForwardedCopy("/source_b3a0eba4d67e750dbc7622df",'原文字、接收者已变化，或原配音请求已存在'))
   const budget = ttrpgOpenVoiceBudgetV1(runtime, row.worldTurn)
-  if (budget.requests >= budget.maximumRequests || budget.characters + row.part.textLength > budget.maximumCharacters) p.fail('本世界轮配音累计预算已用尽；取消或重建不能返还额度')
+  if (budget.requests >= budget.maximumRequests || budget.characters + row.part.textLength > budget.maximumCharacters) p.fail(new SfForwardedCopy("/source_55a127301d061f4ad3eb79cc",'本世界轮配音累计预算已用尽；取消或重建不能返还额度'))
 }
 export function assertTtrpgOpenVoiceCancellationV1(runtime: TtrpgRuntimeStateV2, requestKey: string, viewerKey: string) {
-  if (!runtime.authorization) p.fail('配音取消需要当前真人主持')
+  if (!runtime.authorization) p.fail(new SfForwardedCopy("/source_40fe4aa610107cc19ca584ce",'配音取消需要当前真人主持'))
   assertTtrpgOpenHumanHostV1(runtime.authorization, viewerKey)
   const row = runtime.openRun?.voiceRequests?.find(row => row.requestKey === requestKey)
-  if (!row || row.sourceRef.sessionKey !== runtime.sessionKey || row.script.scope.issuerViewerKey !== viewerKey || row.cancelledRef) p.fail('只能取消本人尚未发送的原本团请求；祖先或导入历史不授予执行权')
+  if (!row || row.sourceRef.sessionKey !== runtime.sessionKey || row.script.scope.issuerViewerKey !== viewerKey || row.cancelledRef) p.fail(new SfForwardedCopy("/source_70ba0923ec9abc714c52dedd",'只能取消本人尚未发送的原本团请求；祖先或导入历史不授予执行权'))
   return row
 }
 export function assertTtrpgOpenVoiceJournalV1(runtime: TtrpgRuntimeStateV2) {
   const seen = new Set<string>(), sources = new Set<string>(), budgets = new Map<number, { requests: number; characters: number }>()
   for (const row of runtime.openRun?.voiceRequests ?? []) {
     const ref = row.sourceRef
-    if (seen.has(row.requestKey) || sources.has(stable(ref)) || row.worldTurn > runtime.openRun!.worldTime.worldTurn) p.fail('配音请求身份、事件或轮次不一致')
+    if (seen.has(row.requestKey) || sources.has(stable(ref)) || row.worldTurn > runtime.openRun!.worldTime.worldTurn) p.fail(new SfForwardedCopy("/source_6a060e79358ed14779652baf",'配音请求身份、事件或轮次不一致'))
     seen.add(row.requestKey); sources.add(stable(ref))
     const narration = ttrpgOpenAudioNarrationV1(runtime, row.script.narrationSourceRef)
-    if (row.script.text !== narration.narration.paragraphs.map(p => p.text).join('\n\n') || stable(row.script.narrationBinding) !== stable(narration.binding)) p.fail('配音历史必须保留原已确认全文')
+    if (row.script.text !== narration.narration.paragraphs.map(p => p.text).join('\n\n') || stable(row.script.narrationBinding) !== stable(narration.binding)) p.fail(new SfForwardedCopy("/source_c572d742c28f083d2cd4e04a",'配音历史必须保留原已确认全文'))
     if (ref.sessionKey !== runtime.sessionKey && !runtime.branchLineage?.ancestors.some(a => a.sessionKey === ref.sessionKey && a.throughSequence >= (row.cancelledRef?.sequence ?? ref.sequence)
-      && a.snapshot.openRun?.voiceRequests?.some(old => stable(old) === stable(row)))) p.fail('配音请求缺少准确祖先切点')
+      && a.snapshot.openRun?.voiceRequests?.some(old => stable(old) === stable(row)))) p.fail(new SfForwardedCopy("/source_3927292c7d0c27f2d9165a48",'配音请求缺少准确祖先切点'))
     const budget = budgets.get(row.worldTurn) ?? { requests: 0, characters: 0 }
     budget.requests++; budget.characters += row.part.textLength; budgets.set(row.worldTurn, budget)
-    if (budget.requests > TTRPG_AUDIO_MAX_REQUESTS_PER_WORLD_TURN_V1 || budget.characters > TTRPG_AUDIO_MAX_VOICE_CHARACTERS_PER_WORLD_TURN_V1) p.fail('配音累计预留超过原世界轮预算')
+    if (budget.requests > TTRPG_AUDIO_MAX_REQUESTS_PER_WORLD_TURN_V1 || budget.characters > TTRPG_AUDIO_MAX_VOICE_CHARACTERS_PER_WORLD_TURN_V1) p.fail(new SfForwardedCopy("/source_8fa2cbc7cc38dced353b6b70",'配音累计预留超过原世界轮预算'))
   }
 }

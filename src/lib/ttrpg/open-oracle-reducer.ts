@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { isTtrpgOpenPassiveEpochV1 } from './open-coordination'
 import type { ProductRuntimeEvent, ProductRuntimeState } from '../types'
 import type { ProductRuntimeJsonObjectV1 } from '../product/runtime-values'
@@ -10,7 +11,7 @@ export function applyTtrpgOpenOracleEventV1(state: ProductRuntimeState, event: P
   if (event.type !== 'ttrpg.oracle.consulted') return false
   p.exact(payload, ['receipt', 'intent'], 'oracle consulted')
   const runtime = parseTtrpgRuntimeStateV2(state.ttrpg), run = runtime?.openRun, authorization = runtime?.authorization
-  if (!runtime || !run || !authorization) p.fail('Oracle 需要已启动且授权的团局')
+  if (!runtime || !run || !authorization) p.fail(new SfForwardedCopy("/source_276a8722064d2ef935f5c13a",'Oracle 需要已启动且授权的团局'))
   const receipt = parseTtrpgOpenOracleReceiptV1(payload.receipt)
   const epoch = run.coordination.epochs.find(epoch => epoch.epochKey === receipt.authorizationEpochKey)
   const previous = [...(run.oracleReceipts ?? [])].reverse().find(previous => previous.resolution.outcome.oracleKey === receipt.resolution.outcome.oracleKey)
@@ -29,7 +30,7 @@ export function applyTtrpgOpenOracleEventV1(state: ProductRuntimeState, event: P
     || stable(receipt.previousOracleRef) !== stable(previous?.sourceRef ?? null)
     || intent.viewerKey !== receipt.viewerKey || intent.askedBy !== receipt.resolution.outcome.askedBy
     || intent.oracleKey !== receipt.resolution.outcome.oracleKey || intent.question !== receipt.resolution.outcome.question
-    || (intent.likelihoodTierKey !== null && intent.likelihoodTierKey !== receipt.resolution.outcome.likelihoodTierKey)) p.fail('Oracle 活动窗口、预算、来源或真实原始结果不一致')
+    || (intent.likelihoodTierKey !== null && intent.likelihoodTierKey !== receipt.resolution.outcome.likelihoodTierKey)) p.fail(new SfForwardedCopy("/source_e5ad94e1486c3bc2761de26f",'Oracle 活动窗口、预算、来源或真实原始结果不一致'))
   run.oracleReceipts = [...(run.oracleReceipts ?? []), receipt]
   run.consultedThisWorldTurn += 1
   state.ttrpg = runtime

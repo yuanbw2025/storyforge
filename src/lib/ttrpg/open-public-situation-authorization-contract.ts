@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** One immutable human decision tied to an already-created original Run. No live rights from parsing. */
 import { parseTtrpgOpenPublicSituationRequestBasisV1 } from './open-public-situation-request'
 import * as p from './open-contract-parse'
@@ -20,8 +21,8 @@ export function parseTtrpgOpenPublicSituationAuthorizationV1(value: unknown) {
   const run = p.record(r.run, ['runId', 'contractHash', 'contractJson'], 'original public situation Run')
   const model = p.record(r.modelIdentity, ['provider', 'model'], 'public model identity')
   const budget = p.record(r.budget, ['maximumInputTokens', 'maximumOutputTokens', 'maximumCostUsd'], 'public request budget')
-  if (typeof model.provider !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(model.provider)) p.fail('public model provider: 无效身份')
-  if (typeof run.contractJson !== 'string' || !run.contractJson || run.contractJson.length > 1_000_000) p.fail('public original contract: 字节为空或过长')
+  if (typeof model.provider !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(model.provider)) p.fail(new SfForwardedCopy("/source_c5d3e157453b28938cb30e20",'public model provider: 无效身份'))
+  if (typeof run.contractJson !== 'string' || !run.contractJson || run.contractJson.length > 1_000_000) p.fail(new SfForwardedCopy("/source_bc4ac11d30c597635589cd74",'public original contract: 字节为空或过长'))
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-public-situation-authorization', 'public authorization schema'),
     version: p.literal(r.version, 1, 'public authorization version'), basis: parseTtrpgOpenPublicSituationRequestBasisV1(r.basis),
     basisHash: p.hash(r.basisHash, 'public basis hash'), inputArtifactHash: p.hash(r.inputArtifactHash, 'public input artifact'),
@@ -46,7 +47,7 @@ export function assertTtrpgOpenPublicSituationOriginalScopeV1(grant: TtrpgOpenPu
   const basis = grant.basis
   if (basis.sessionKey !== sessionKey || scope.projectId !== basis.scope.projectId || runtime.productRuntimeSessionId !== basis.scope.sessionId
     || runtime.baseSequence !== basis.readEvidence.sequence || runtime.stateHash !== basis.readEvidence.stateHash
-    || runtime.releaseHash !== basis.runtimeSourceHash || runtime.visibilityHash !== basis.sourceVisibilityHash) p.fail('共同局势原始作用域与原契约不一致')
+    || runtime.releaseHash !== basis.runtimeSourceHash || runtime.visibilityHash !== basis.sourceVisibilityHash) p.fail(new SfForwardedCopy("/source_4e321ad4a0d66aecf6e4df0b",'共同局势原始作用域与原契约不一致'))
 }
 
 /** The exact original input artifact. Runtime identity/contract are bound after this body is hashed. */

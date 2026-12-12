@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Model-owned text stays a candidate. Only this closed proposal shape can enter fact validation. */
 import type { CreativeArtifactV1 } from '../agent/creative-reliability'
@@ -55,7 +56,7 @@ export function parseTtrpgOpenOracleSemanticFieldsV1(root: Record<string, unknow
       const origin = runtimePolicy?.references.find(row => row.entityRef === key)
       if (origin && (!entities.some(row => row.entityRef === key && stable(row.runtimeOrigin) === stable(origin))
         || rank[fact.audience] < rank[origin.audience] || fact.audience !== 'gm-only' && origin.audience !== 'public'
-          && fact.knownByActorKeys.some(actor => !origin.knownByActorKeys.includes(actor)))) p.fail('Oracle 实例事实超出实际读取的创建证据或准确接收者')
+          && fact.knownByActorKeys.some(actor => !origin.knownByActorKeys.includes(actor)))) p.fail(new SfForwardedCopy("/source_af9de2415ea8de782165659c",'Oracle 实例事实超出实际读取的创建证据或准确接收者'))
     }
     const policy = policies.find(policy => policy.predicateKey === fact.predicateKey)
     if (policy?.authority.session !== 'semantic-fact' || !entityKeys.has(fact.subjectRef) || (fact.objectRef !== null && !entityKeys.has(fact.objectRef))
@@ -64,14 +65,14 @@ export function parseTtrpgOpenOracleSemanticFieldsV1(root: Record<string, unknow
       || (fact.audience === 'party' && [...fact.knownByActorKeys].sort().join(',') !== [...selectedActors].sort().join(','))
       || (['public', 'gm-only'].includes(fact.audience) && fact.knownByActorKeys.length)
       || entities.some(entity => entity.entityRef === fact.subjectRef && entity.playerControlled === true && ['knows', 'promised'].includes(fact.predicateKey))) {
-      p.fail('Oracle 候选超出实际读取的主体/来源/语义 owner 或密级，不能替玩家决定或虚构知识')
+      p.fail(new SfForwardedCopy("/source_ba980edea4ea5831bde41531",'Oracle 候选超出实际读取的主体/来源/语义 owner 或密级，不能替玩家决定或虚构知识'))
     }
     for (const ref of fact.sourceFactRefs) {
       const source = sourceFacts.find(source => source.factKey === ref)!
-      if (rank[fact.audience] < rank[p.oneOf(source.audience, p.AUDIENCES, 'Oracle fact source audience')]) p.fail('Oracle 事实不能降低实际来源密级')
+      if (rank[fact.audience] < rank[p.oneOf(source.audience, p.AUDIENCES, 'Oracle fact source audience')]) p.fail(new SfForwardedCopy("/source_7bb7c170b4037a1e5dee6228",'Oracle 事实不能降低实际来源密级'))
       if (source.audience === 'private' && fact.audience === 'private') {
         const allowed = p.keys(source.knownByActorKeys ?? source.knownBy, 'Oracle private fact recipients', 1000)
-        if (fact.knownByActorKeys.some(actor => !allowed.includes(actor))) p.fail('Oracle 事实不能扩大私人来源接收者')
+        if (fact.knownByActorKeys.some(actor => !allowed.includes(actor))) p.fail(new SfForwardedCopy("/source_091ee5425f24954ab9ee6342",'Oracle 事实不能扩大私人来源接收者'))
       }
     }
   }
@@ -87,13 +88,13 @@ export function parseTtrpgOpenFactNormalizationCandidateV1(output: string,input:
     p.exact(review, ['schema', 'version', 'runtimeIdentityScope', 'sourceRef', 'reviewHash', 'oracleSourceRef', 'interpretation', 'audience', 'discardedProposals',
       'adoptedFactKeys', 'worldWriteBackForbidden', 'outputIsCandidate'], 'versioned normalization full source')
     if (review.version !== 2 || oracle.version !== 2 || stable(review.runtimeIdentityScope) !== stable(oracle.runtimeIdentityScope)
-      || review.audience !== oracle.audience || review.worldWriteBackForbidden !== true || review.outputIsCandidate !== true) p.fail('实例归一缺少同一原解释与实际读取范围')
+      || review.audience !== oracle.audience || review.worldWriteBackForbidden !== true || review.outputIsCandidate !== true) p.fail(new SfForwardedCopy("/source_9f34e285ca3951da8e5d1ad4",'实例归一缺少同一原解释与实际读取范围'))
   }
   const candidate = parseTtrpgOpenOracleSemanticCandidateV1(JSON.stringify({ interpretation: review.interpretation,facts: fields.facts }),input)
-  if (JSON.stringify(candidate.oracleSourceRef) !== JSON.stringify(parseTtrpgOpenSourceRefV1(review.oracleSourceRef))) p.fail('归一输入没有同一 Oracle 来源')
+  if (JSON.stringify(candidate.oracleSourceRef) !== JSON.stringify(parseTtrpgOpenSourceRefV1(review.oracleSourceRef))) p.fail(new SfForwardedCopy("/source_d04f76414a4727fc829c3dcc",'归一输入没有同一 Oracle 来源'))
   const discarded = p.list(review.discardedProposals,'discarded source proposals',parseTtrpgOpenOracleFactProposalV1,3)
   const semanticTuple = (fact: TtrpgOpenOracleFactProposalV1) => JSON.stringify([fact.subjectRef,fact.predicateKey,fact.objectRef,fact.canonicalValue])
-  if (candidate.facts.some(fact => discarded.some(rejected => semanticTuple(rejected) === semanticTuple(fact)))) p.fail('事实归一不能复活真人已弃用的同一事实')
+  if (candidate.facts.some(fact => discarded.some(rejected => semanticTuple(rejected) === semanticTuple(fact)))) p.fail(new SfForwardedCopy("/source_14d141448d24dfb27b6dfad6",'事实归一不能复活真人已弃用的同一事实'))
   return { ...candidate,normalizationOf: { sourceRef: parseTtrpgOpenSourceRefV1(review.sourceRef),reviewHash: p.hash(review.reviewHash,'accepted interpretation hash') } }
 }
 
@@ -117,6 +118,6 @@ export async function verifyTtrpgOpenOracleCandidateProofV1(input: TtrpgOpenCand
     throw new SfProjectCopyError("/source_0c4265aa2123747af59a8e14", '[ttrpg-open-oracle] 候选需要修订、已受阻或不是本次确认的版本')
   }
   if (call?.supportSlot && (candidate.normalizationOf?.reviewHash !== call.supportSlot.sourceHash
-    || JSON.stringify(candidate.normalizationOf.sourceRef) !== JSON.stringify(call.supportSlot.sourceRef))) p.fail('归一候选与冻结的已确认来源不一致')
+    || JSON.stringify(candidate.normalizationOf.sourceRef) !== JSON.stringify(call.supportSlot.sourceRef))) p.fail(new SfForwardedCopy("/source_6f4579eea2ece0dc8cf13adc",'归一候选与冻结的已确认来源不一致'))
   return { candidate, evidence: await verifyTtrpgOpenRuntimeCandidateEvidenceV1(input) }
 }

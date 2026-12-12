@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Closed product profiles. A browser preference is only a proposal when an
  * explicit new execution is prepared, never authority to rewrite an old Run. */
 import melo from '../../../scripts/ttrpg-local-tts/product-profile.json'
@@ -18,12 +19,12 @@ export function currentTtrpgOpenVoiceProductProfileV1(voice?: TtrpgNarratorVoice
   if (voice === undefined || voice === 'melo.zh') return structuredClone(melo)
   if (voice === 'qwen.uncle_fu') return structuredClone(male)
   if (voice === 'qwen.serena') return structuredClone(female)
-  return p.fail('未知旁白声线，不能选择任意模型或人声')
+  return p.fail(new SfForwardedCopy("/source_b084fa0817a8e3511c682a19",'未知旁白声线，不能选择任意模型或人声'))
 }
 export function parseTtrpgOpenOriginalVoiceProfileV1(value: unknown): TtrpgOpenVoiceProductProfileV1 {
   const row = p.object(value, 'original product voice profile'), { implementation, ...core } = row
   const supported = [melo, male, female].find(profile => profile.profileId === row.profileId)
-  if (!supported) p.fail('原旁白版本不受支持，保留原请求')
+  if (!supported) p.fail(new SfForwardedCopy("/source_b6f425867a63e26873077a4d",'原旁白版本不受支持，保留原请求'))
   const { implementation: expectedImplementation, ...expectedCore } = supported
   const impl = p.record(implementation, ['version', 'sources'], 'original voice implementation')
   const sources = p.list(impl.sources, 'original voice sources', (value, label) => {
@@ -31,6 +32,6 @@ export function parseTtrpgOpenOriginalVoiceProfileV1(value: unknown): TtrpgOpenV
     return { path: p.text(source.path, label, 300), sha256: p.hash(source.sha256, label) }
   }, expectedImplementation.sources.length, expectedImplementation.sources.length)
   if (canonicalStringify(core) !== canonicalStringify(expectedCore) || impl.version !== expectedImplementation.version
-    || canonicalStringify(sources.map(s => s.path)) !== canonicalStringify(expectedImplementation.sources.map(s => s.path))) p.fail('原声线或物理合同已变化，不能升级旧任务')
+    || canonicalStringify(sources.map(s => s.path)) !== canonicalStringify(expectedImplementation.sources.map(s => s.path))) p.fail(new SfForwardedCopy("/source_c525e033e917983706021e27",'原声线或物理合同已变化，不能升级旧任务'))
   return structuredClone(row) as TtrpgOpenVoiceProductProfileV1
 }

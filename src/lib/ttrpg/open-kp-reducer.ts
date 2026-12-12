@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { assertTtrpgFeedbackOutcomeConsistentV2 } from './action-feedback'
 /** Replay a real confirmed candidate. Prose writes cannot change facts, grants, time or resources. */
 import type { ProductRuntimeState, ProductRuntimeEvent } from '../types'
@@ -15,25 +16,25 @@ export function applyTtrpgOpenNarrationEventV1(state: ProductRuntimeState, event
   if (!['ttrpg.open.narration.accepted', 'ttrpg.open.narration.recorded'].includes(event.type)) return false
   p.exact(payload, ['operationKey', 'frozenPlanHash', 'receipt', 'intent'], 'KP accepted')
   const runtime = parseTtrpgRuntimeStateV2(state.ttrpg), run = runtime?.openRun, auth = runtime?.authorization
-  if (!runtime || !run || !auth) p.fail('KP 叙述需要真实授权团局')
+  if (!runtime || !run || !auth) p.fail(new SfForwardedCopy("/source_7f72eeb5cdda9240d44a3576",'KP 叙述需要真实授权团局'))
   state.ttrpg = runtime
   const receipt = parseTtrpgOpenNarrationReceiptV1(payload.receipt), n = receipt.binding, operation = run.operations.find(o => o.operationKey === payload.operationKey)
   if (event.type === 'ttrpg.open.narration.recorded') {
     const intent = p.record(payload.intent, ['operationKey', 'frozenPlanHash', 'viewerKey', 'text', 'reason'], 'human narration intent')
-    if (isTtrpgOpenModelNarrationReceiptV1(receipt)) p.fail('人工叙述不能冒充模型候选')
+    if (isTtrpgOpenModelNarrationReceiptV1(receipt)) p.fail(new SfForwardedCopy("/source_8c67f64748e7192c5bc04925",'人工叙述不能冒充模型候选'))
     assertTtrpgOpenHumanHostV1(auth, p.key(intent.viewerKey, 'human host'))
     const expected = createTtrpgOpenHumanNarrationReceiptV1(state, { operationKey: p.key(payload.operationKey, 'manual narration operation'), viewerKey: p.key(intent.viewerKey, 'human host'),
       text: p.text(intent.text, 'human narration', 16000), reason: receipt.reason, sequence: event.sequence })
     if (!operation || payload.frozenPlanHash !== operation.planHash || intent.operationKey !== operation.operationKey || intent.frozenPlanHash !== operation.planHash || intent.reason !== receipt.reason
-      || event.actorKey !== 'gm' || event.targetKey !== null || stable(expected) !== stable(receipt)) p.fail('人工叙述必须绑定当前真实结算、接收者与原调用记录')
+      || event.actorKey !== 'gm' || event.targetKey !== null || stable(expected) !== stable(receipt)) p.fail(new SfForwardedCopy("/source_c2cb6cf5d8b8c7d7c40b23d4",'人工叙述必须绑定当前真实结算、接收者与原调用记录'))
     run.narrations = [...(run.narrations ?? []), receipt];operation.businessRefs.push({ stepKey: 'narration', sourceRef: receipt.sourceRef })
     return true
   }
-  if (!isTtrpgOpenModelNarrationReceiptV1(receipt)) p.fail('模型采用不能伪造人工来源')
+  if (!isTtrpgOpenModelNarrationReceiptV1(receipt)) p.fail(new SfForwardedCopy("/source_cc105642363eb1172dd3becd",'模型采用不能伪造人工来源'))
   const epoch = run.coordination.epochs.find(e => e.epochKey === operation?.authorizationEpochKey), call = run.coordination.calls.find(c => c.requestKey === receipt.requestKey)
   const intent = p.record(payload.intent, ['operationKey', 'frozenPlanHash', 'viewerKey', 'requestKey', 'candidateHash',...(receipt.hostingDelegationRef ? ['hostingDelegationRef'] : [])], 'KP confirmation intent')
   if (receipt.hostingDelegationRef) {
-    if (!epoch || stable(intent.hostingDelegationRef) !== stable(receipt.hostingDelegationRef)) p.fail('KP 系统采用的委托来源不一致')
+    if (!epoch || stable(intent.hostingDelegationRef) !== stable(receipt.hostingDelegationRef)) p.fail(new SfForwardedCopy("/source_5e54e80f2b0afc9cbf4f19d7",'KP 系统采用的委托来源不一致'))
     assertTtrpgOpenDelegatedNarrationV1(state,{ epochKey: epoch.epochKey,viewerKey: p.key(intent.viewerKey,'delegating host'),delegationRef: receipt.hostingDelegationRef,requestKey: receipt.requestKey })
   }
   assertTtrpgOpenModelActorV1(auth, 'prose.ttrpg-open-kp', 'gm', p.key(intent.viewerKey, 'KP human confirmer'))
@@ -44,7 +45,7 @@ export function applyTtrpgOpenNarrationEventV1(state: ProductRuntimeState, event
     || receipt.rawResponseHash !== call.responseArtifactHash || receipt.runContractHash !== call.runContractHash || receipt.inputManifestHash !== call.inputManifestHash || receipt.contextHash !== call.visibilityHash
     || stable(receipt.recipientActorKeys) !== stable([...auth.selectedActorKeys].sort()) || intent.operationKey !== operation.operationKey || intent.frozenPlanHash !== operation.planHash
     || intent.viewerKey !== n.viewerKey || intent.requestKey !== receipt.requestKey || intent.candidateHash !== receipt.candidateHash || event.actorKey !== 'gm' || event.targetKey !== null
-    || run.narrations?.some(r => r.binding.operationKey === n.operationKey || isTtrpgOpenModelNarrationReceiptV1(r) && r.requestKey === receipt.requestKey)) p.fail('KP 叙述不是当前实际请求、候选、接收者或本窗口确认')
+    || run.narrations?.some(r => r.binding.operationKey === n.operationKey || isTtrpgOpenModelNarrationReceiptV1(r) && r.requestKey === receipt.requestKey)) p.fail(new SfForwardedCopy("/source_a85c9306adb56d1f36ffeaab",'KP 叙述不是当前实际请求、候选、接收者或本窗口确认'))
   run.narrations = [...(run.narrations ?? []), receipt]; operation.businessRefs.push({ stepKey: 'narration', sourceRef: receipt.sourceRef })
   return true
 }
@@ -55,10 +56,10 @@ export function createTtrpgOpenHumanNarrationReceiptV1(state: ProductRuntimeStat
   const operation = run?.operations.find(o => o.operationKey === input.operationKey), epoch = run?.coordination.epochs.find(e => e.epochKey === operation?.authorizationEpochKey), rule = run?.ruleReceipts.find(r => r.operationKey === input.operationKey)
   if (!runtime || !run || !auth || !operation || !epoch || !rule || operation.status !== 'executing' || nextTtrpgOpenOperationStepV1(operation)?.kind !== 'narration'
     || operation.businessRefs.some(r => r.stepKey === 'narration') || run.narrations?.some(r => r.binding.operationKey === input.operationKey)
-    || runtime.product.safety.status !== 'active' || epoch.status !== 'active' || epoch.epochKey !== run.coordination.activeEpochKey) p.fail('只有本窗口已完成结算/检查的行动可以补写一次人工叙述')
+    || runtime.product.safety.status !== 'active' || epoch.status !== 'active' || epoch.epochKey !== run.coordination.activeEpochKey) p.fail(new SfForwardedCopy("/source_510a292f61cbcd3bef606607",'只有本窗口已完成结算/检查的行动可以补写一次人工叙述'))
   assertTtrpgOpenHumanHostV1(auth, input.viewerKey)
   const calls = run.coordination.calls.filter(c => c.authorizationEpochKey === epoch.epochKey)
-  if (calls.some(c => c.status === 'prepared' || c.status === 'dispatched')) p.fail('仍有已准备或已发送请求，请先停止/核对原请求，不能与人工叙述并行')
+  if (calls.some(c => c.status === 'prepared' || c.status === 'dispatched')) p.fail(new SfForwardedCopy("/source_d7a7f95b6c34bbc048b23314",'仍有已准备或已发送请求，请先停止/核对原请求，不能与人工叙述并行'))
   const previousRequests = calls.filter(c => c.narrationBinding?.operationKey === operation.operationKey).map(c => ({ requestKey: c.requestKey, status: p.oneOf(c.status, ['succeeded', 'failed', 'unknown'], 'original terminal request'), terminalRef: c.terminalRef!, responseArtifactHash: c.responseArtifactHash })).sort((a, b) => a.requestKey.localeCompare(b.requestKey))
   const text = input.text.trim().normalize('NFC')
   if (operation.plan.rollVisibility === 'public') assertTtrpgFeedbackOutcomeConsistentV2(text, rule.result.outcome)
@@ -67,6 +68,6 @@ export function createTtrpgOpenHumanNarrationReceiptV1(state: ProductRuntimeStat
     authorizationRef: auth.sourceRef, recipientActorKeys: [...auth.selectedActorKeys].sort(), reason: input.reason,
     narration: { paragraphs: text.split(/\n\s*\n/).filter(Boolean).map(text => ({ text, sourceKeys: ['action.receipt'] })) }, allowedSourceKeys: ['action.receipt'],
     basis: { outcome: operation.plan.rollVisibility === 'public' ? rule.result.outcome : 'not-public', paidWorldTurns: operation.plan.timeCostWorldTurns, previousRequests } })
-  if (isTtrpgOpenModelNarrationReceiptV1(receipt)) return p.fail('人工来源解析失败')
+  if (isTtrpgOpenModelNarrationReceiptV1(receipt)) return p.fail(new SfForwardedCopy("/source_a6a2ac84101a9aae4efad426",'人工来源解析失败'))
   return receipt
 }

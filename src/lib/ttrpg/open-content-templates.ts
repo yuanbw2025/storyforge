@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import type {
   TtrpgOpenEffectPrimitiveV1, TtrpgOpenEffectPlanTemplateV1, TtrpgOpenDynamicEntityTemplateV1,
   TtrpgOpenEntityBindingV1, TtrpgOpenCompanionPolicyV1, TtrpgOpenStageClosurePolicyV1, TtrpgOpenRuntimePolicyV1,
@@ -29,16 +30,16 @@ export function effect(value: unknown, label: string): TtrpgOpenEffectPrimitiveV
       const result = { effectKey, targetRef, family: r.family, operation: p.oneOf(r.operation, ['item.grant', 'item.remove', 'item.transfer', 'item.use', 'item.damage', 'item.repair', 'item.equip'], label),
         itemDefinitionRef: p.nullable(r.itemDefinitionRef, p.key, label), itemInstanceRef: p.nullable(r.itemInstanceRef, p.key, label),
         destinationRef: p.nullable(r.destinationRef, p.key, label), amount: p.integer(r.amount, label, 1, 100_000) }
-      if (result.operation === 'item.grant' ? result.itemDefinitionRef === null : result.itemInstanceRef === null) p.fail(`${label}: 缺物品定义/实例引用`)
-      if ((result.operation === 'item.transfer') !== (result.destinationRef !== null)) p.fail(`${label}: transfer destination 无效`)
+      if (result.operation === 'item.grant' ? result.itemDefinitionRef === null : result.itemInstanceRef === null) p.fail(((sfForwardedP0) => new SfForwardedCopy("/source_3f60884ed755f4a744cf55cb",`${sfForwardedP0}: 缺物品定义/实例引用`,{p0:sfForwardedP0}))(sfForwardedParameter(label)))
+      if ((result.operation === 'item.transfer') !== (result.destinationRef !== null)) p.fail(((sfForwardedP02) => new SfForwardedCopy("/source_0516a740dc3920c1bb705dbc",`${sfForwardedP02}: transfer destination 无效`,{p0:sfForwardedP02}))(sfForwardedParameter(label)))
       return result
     }
     case 'ability': {
       p.exact(r, [...common, 'abilityKey', 'amount', 'clockRef'], label)
       const operation = p.oneOf(r.operation, ['ability.unlock', 'ability.disable', 'usage.consume', 'usage.restore', 'usage.reset', 'cooldown.start', 'cooldown.clear'], label)
       const amount = p.nullable(r.amount, (v, l) => p.integer(v, l, 0, 100_000), label), clockRef = p.nullable(r.clockRef, p.key, label)
-      if ((operation === 'usage.consume' || operation === 'usage.restore') && (amount === null || amount < 1)) p.fail(`${label}: usage 必须有正 amount`)
-      if (operation === 'cooldown.start' && clockRef === null) p.fail(`${label}: cooldown.start 缺 clockRef`)
+      if ((operation === 'usage.consume' || operation === 'usage.restore') && (amount === null || amount < 1)) p.fail(((sfForwardedP03) => new SfForwardedCopy("/source_11627f5ca261c1693b13534e",`${sfForwardedP03}: usage 必须有正 amount`,{p0:sfForwardedP03}))(sfForwardedParameter(label)))
+      if (operation === 'cooldown.start' && clockRef === null) p.fail(((sfForwardedP04) => new SfForwardedCopy("/source_66585b727b7ee693c66e3710",`${sfForwardedP04}: cooldown.start 缺 clockRef`,{p0:sfForwardedP04}))(sfForwardedParameter(label)))
       return { effectKey, targetRef, family: r.family, operation, abilityKey: p.key(r.abilityKey, label), amount, clockRef }
     }
     case 'advancement':
@@ -58,7 +59,7 @@ export function effect(value: unknown, label: string): TtrpgOpenEffectPrimitiveV
     case 'knowledge':
       p.exact(r, [...common, 'evidenceRef'], label)
       return { effectKey, targetRef, family: r.family, operation: p.literal(r.operation, 'knowledge.discover', label), evidenceRef: p.key(r.evidenceRef, label) }
-    default: return p.fail(`${label}: 未知 effect family`)
+    default: return p.fail(((sfForwardedP05) => new SfForwardedCopy("/source_e55e04643b09a21cfcb91738",`${sfForwardedP05}: 未知 effect family`,{p0:sfForwardedP05}))(sfForwardedParameter(label)))
   }
 }
 export function effectTemplate(value: unknown, label: string): TtrpgOpenEffectPlanTemplateV1 {
@@ -66,7 +67,7 @@ export function effectTemplate(value: unknown, label: string): TtrpgOpenEffectPl
   const parameters = p.list(r.parameters, label, (v, l) => {
     const a = p.record(v, ['parameterKey', 'entityKinds', 'allowedRefs', 'allowDynamicFromTemplateKeys', 'required'], l)
     const allowedRefs = p.keys(a.allowedRefs, l), allowDynamicFromTemplateKeys = p.keys(a.allowDynamicFromTemplateKeys, l)
-    if (!allowedRefs.length && !allowDynamicFromTemplateKeys.length) p.fail(`${l}: 参数没有允许来源`)
+    if (!allowedRefs.length && !allowDynamicFromTemplateKeys.length) p.fail(((sfForwardedP06) => new SfForwardedCopy("/source_e4df77fa65a074bb7fb38d5d",`${sfForwardedP06}: 参数没有允许来源`,{p0:sfForwardedP06}))(sfForwardedParameter(l)))
     return { parameterKey: p.key(a.parameterKey, l),
       entityKinds: p.unique(p.list(a.entityKinds, l, (v, l) => p.oneOf(v, ENTITY_KINDS, l), 3, 1), l),
       allowedRefs, allowDynamicFromTemplateKeys, required: p.bool(a.required, l) }
@@ -78,7 +79,7 @@ export function effectTemplate(value: unknown, label: string): TtrpgOpenEffectPl
     const effects = p.list(a.effects, l, effect, 100, 1); p.unique(effects.map(e => e.effectKey), l)
     return { alternativeKey: p.key(a.alternativeKey, l), title: p.text(a.title, l, 300), effects }
   }, 20)
-  if ((!effects.length && alternatives.length < 2) || (effects.length > 0 && alternatives.length > 0)) p.fail(`${label}: immediate effects 或至少两个 alternatives 必须二选一`)
+  if ((!effects.length && alternatives.length < 2) || (effects.length > 0 && alternatives.length > 0)) p.fail(((sfForwardedP07) => new SfForwardedCopy("/source_a8503459b44f6540ccf90124",`${sfForwardedP07}: immediate effects 或至少两个 alternatives 必须二选一`,{p0:sfForwardedP07}))(sfForwardedParameter(label)))
   p.unique(effects.map(e => e.effectKey), label); p.unique(alternatives.map(a => a.alternativeKey), label)
   return { planKey: p.key(r.planKey, label), degree: p.oneOf(r.degree, p.DEGREES, label), ruleRef: p.key(r.ruleRef, label),
     reason: p.text(r.reason, label), audience: p.effectAudience(r.audience, label), parameters, effects, alternatives }
@@ -87,7 +88,7 @@ export function dynamicTemplate(value: unknown, label: string): TtrpgOpenDynamic
   const r = p.record(value, ['templateKey', 'kind', 'characterTemplateKey', 'itemDefinitionKey', 'description', 'parameters', 'maximumNameLength', 'maximumInstances', 'audience', 'knownByActorKeys', 'sourceRefs'], label)
   const kind = p.oneOf(r.kind, ENTITY_KINDS, label)
   const characterTemplateKey = p.nullable(r.characterTemplateKey, p.key, label), itemDefinitionKey = p.nullable(r.itemDefinitionKey, p.key, label)
-  if ((kind === 'actor') !== (characterTemplateKey !== null) || (kind === 'item') !== (itemDefinitionKey !== null)) p.fail(`${label}: 模板 kind/机械定义不一致`)
+  if ((kind === 'actor') !== (characterTemplateKey !== null) || (kind === 'item') !== (itemDefinitionKey !== null)) p.fail(((sfForwardedP08) => new SfForwardedCopy("/source_da4e4d77ff2894a8849791ec",`${sfForwardedP08}: 模板 kind/机械定义不一致`,{p0:sfForwardedP08}))(sfForwardedParameter(label)))
   const parameters = p.list(r.parameters, label, (v, l) => {
     const a = p.record(v, ['parameterKey', 'allowedValues', 'required'], l)
     return { parameterKey: p.key(a.parameterKey, l), allowedValues: p.texts(a.allowedValues, l, 100, 1), required: p.bool(a.required, l) }
@@ -109,9 +110,9 @@ export function entityBinding(value: unknown, label: string): TtrpgOpenEntityBin
     knownByActorKeys: p.keys(r.knownByActorKeys, label),
   }
   p.recipients(result.audience, result.knownByActorKeys, label)
-  if (result.kind === 'actor' && result.initialLocationRef === null) p.fail(`${label}: actor 必须有初始地点`)
-  if (result.kind !== 'actor' && result.initialInventoryRefs.length) p.fail(`${label}: 只有 actor 可以持有物品`)
-  if (result.sourceResourceRef === null ? result.sourceFieldRefs.length > 0 : !result.sourceFieldRefs.some(f => f.resourceKey === result.sourceResourceRef)) p.fail(`${label}: sourceResourceRef/字段来源不闭合`)
+  if (result.kind === 'actor' && result.initialLocationRef === null) p.fail(((sfForwardedP09) => new SfForwardedCopy("/source_8fe825577e4c986a299bfa8c",`${sfForwardedP09}: actor 必须有初始地点`,{p0:sfForwardedP09}))(sfForwardedParameter(label)))
+  if (result.kind !== 'actor' && result.initialInventoryRefs.length) p.fail(((sfForwardedP010) => new SfForwardedCopy("/source_99123b1a6acd885b71ad2824",`${sfForwardedP010}: 只有 actor 可以持有物品`,{p0:sfForwardedP010}))(sfForwardedParameter(label)))
+  if (result.sourceResourceRef === null ? result.sourceFieldRefs.length > 0 : !result.sourceFieldRefs.some(f => f.resourceKey === result.sourceResourceRef)) p.fail(((sfForwardedP011) => new SfForwardedCopy("/source_b80bbdf39d329d04c34b06c3",`${sfForwardedP011}: sourceResourceRef/字段来源不闭合`,{p0:sfForwardedP011}))(sfForwardedParameter(label)))
   return result
 }
 export function companionPolicy(value: unknown, label: string): TtrpgOpenCompanionPolicyV1 {

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Optional additive operation history. Legacy operation bytes stay unchanged. */
 import { parseTtrpgOpenSourceRefV1,type TtrpgOpenSourceRefV1 } from './open-coordination'
 import * as p from './open-contract-parse'
@@ -16,7 +17,7 @@ export function parseTtrpgOpenPrivateChoiceBodyV1(value: unknown): TtrpgOpenPriv
     const a = p.record(value,['alternativeKey','title','lines'],'private choice alternative')
     return { alternativeKey: p.key(a.alternativeKey,'private alternative'),title: p.text(a.title,'private alternative label',300),lines: p.list(a.lines,'private consequence lines',v => p.text(v,'private consequence',2000),100,0) }
   },100,1)
-  if (new Set(alternatives.map(a => a.alternativeKey)).size !== alternatives.length) p.fail('保密后果选项重复')
+  if (new Set(alternatives.map(a => a.alternativeKey)).size !== alternatives.length) p.fail(new SfForwardedCopy("/source_8743b84569a7189b350c8d50",'保密后果选项重复'))
   return { kind: p.oneOf(r.kind,['effect','knowledge'],'private choice kind'),templateKey: p.key(r.templateKey,'private choice template'),actorKey: p.key(r.actorKey,'private choice actor'),
     authorizationEpochKey: p.key(r.authorizationEpochKey,'private choice epoch'),planHash: p.hash(r.planHash,'private choice plan'),riskHash: p.hash(r.riskHash,'private choice risk'),
     ruleSourceRef: parseTtrpgOpenSourceRefV1(r.ruleSourceRef),mechanicalBasisJson: p.text(r.mechanicalBasisJson,'private choice mechanical basis',8_000_000),alternatives }

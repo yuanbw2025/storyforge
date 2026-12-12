@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { frozenFact } from './open-content-predicates'
 import { fail as parseFail, hash, json, list, record } from './open-contract-parse'
 import type {
@@ -21,7 +22,7 @@ export interface TtrpgFrozenWorldPredicateCompileInputV1 {
 }
 
 function fail(message: string): never {
-  return parseFail(`[ttrpg-frozen-facts] ${message}`)
+  return parseFail(((sfForwardedP0) => new SfForwardedCopy("/source_2b951f58cc240d10a8fee3ad",`[ttrpg-frozen-facts] ${sfForwardedP0}`,{p0:sfForwardedP0}))(sfForwardedParameter(message)))
 }
 
 function compareCodePoints(left: string, right: string): number {

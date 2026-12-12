@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Closed P9 proposal/preflight contract. A successful preflight never accepts, activates or writes a template. */
 import type { RulePackV2, TtrpgCampaignContentV2, TtrpgSituationTemplateV1 } from './open-contract'
 import type { TtrpgSessionFactV1 } from './session-facts'
@@ -33,9 +34,9 @@ export interface TtrpgOpenSituationProposalBasisV1 {
 export function parseTtrpgOpenGeneratedSituationProposalV1(value: unknown, assignedTemplateKey: string): TtrpgOpenGeneratedSituationProposalV1 {
   const r = p.record(p.json(value), ['schema', 'version', 'template', 'personalizationSourceKeys'], 'generated situation proposal')
   const raw = p.object(r.template, 'proposed template')
-  if (Object.prototype.hasOwnProperty.call(raw, 'templateKey')) p.fail('生成器不能声明系统拥有的 templateKey')
+  if (Object.prototype.hasOwnProperty.call(raw, 'templateKey')) p.fail(new SfForwardedCopy("/source_9fe842d789b3c336bbdf4de4",'生成器不能声明系统拥有的 templateKey'))
   const template = parseTtrpgSituationTemplateV1({ ...raw, templateKey: p.key(assignedTemplateKey, 'assigned template') })
-  if (template.evidence.some(e => !e.clueRef.startsWith(`${template.templateKey}.`))) p.fail('生成线索身份必须位于本候选的独立命名空间')
+  if (template.evidence.some(e => !e.clueRef.startsWith(`${template.templateKey}.`))) p.fail(new SfForwardedCopy("/source_f130c422fc9f69e9b932f531",'生成线索身份必须位于本候选的独立命名空间'))
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-situation-proposal', 'proposal schema'), version: p.literal(r.version, 1, 'proposal version'),
     template, personalizationSourceKeys: p.keys(r.personalizationSourceKeys, 'personalization sources', 100, 1) }
 }
@@ -44,20 +45,20 @@ export function parseTtrpgOpenSituationPersonalizationSourceV1(value: unknown): 
   const source = { sourceKey: p.key(r.sourceKey, 'personalization source key'), kind: p.oneOf(r.kind, ['identity', 'choice', 'commitment'], 'personalization kind'),
     actorKeys: p.keys(r.actorKeys, 'personalization actors', 1000, 1), knownByActorKeys: p.keys(r.knownByActorKeys, 'personalization recipients', 1000, 1),
     sourceRef: r.sourceRef === null ? null : parseTtrpgOpenSourceRefV1(r.sourceRef), contentHash: p.hash(r.contentHash, 'personalization source hash') }
-  if (source.kind !== 'identity' && source.sourceRef === null) p.fail('玩家选择或承诺必须绑定真实来源事件')
+  if (source.kind !== 'identity' && source.sourceRef === null) p.fail(new SfForwardedCopy("/source_cf907520252e3752f9d9dc5b",'玩家选择或承诺必须绑定真实来源事件'))
   return source
 }
 export async function reviewTtrpgOpenGeneratedSituationProposalV1(input: { value: unknown; basis: TtrpgOpenSituationProposalBasisV1 }) {
   const { basis } = input, proposal = parseTtrpgOpenGeneratedSituationProposalV1(input.value, basis.assignedTemplateKey)
   const existing = [...basis.campaign.situationTemplates, ...basis.sessionTemplates]
-  if (existing.some(t => t.templateKey === proposal.template.templateKey)) p.fail('新局势不得覆盖已冻结或已确认的模板身份')
+  if (existing.some(t => t.templateKey === proposal.template.templateKey)) p.fail(new SfForwardedCopy("/source_519c16fdba861f4401935c6d",'新局势不得覆盖已冻结或已确认的模板身份'))
   const sources = basis.personalizationSources.map(parseTtrpgOpenSituationPersonalizationSourceV1)
   p.unique(sources.map(s => s.sourceKey), 'personalization directory')
-  const selected = proposal.personalizationSourceKeys.map(key => sources.find(s => s.sourceKey === key) ?? p.fail('A3: 引用没有真实玩家来源'))
-  if (selected.some(s => s.actorKeys.some(k => !basis.selectedActorKeys.includes(k)) || s.knownByActorKeys.some(k => !basis.selectedActorKeys.includes(k)))) p.fail('A3: 个性化引用越过当前活动角色')
+  const selected = proposal.personalizationSourceKeys.map(key => sources.find(s => s.sourceKey === key) ?? p.fail(new SfForwardedCopy("/source_aa5a616049079e0d5a8d058e",'A3: 引用没有真实玩家来源')))
+  if (selected.some(s => s.actorKeys.some(k => !basis.selectedActorKeys.includes(k)) || s.knownByActorKeys.some(k => !basis.selectedActorKeys.includes(k)))) p.fail(new SfForwardedCopy("/source_eafa3c11a5b4ae551839e7d9",'A3: 个性化引用越过当前活动角色'))
   const driver = proposal.template.driverBinding
   if (driver.kind === 'player-commitment'
-    && !selected.some(s => s.kind === 'commitment' && s.sourceKey === driver.factRef)) p.fail('玩家承诺驱动必须引用真实已确认承诺，不得由 Oracle 或模型代替玩家承诺')
+    && !selected.some(s => s.kind === 'commitment' && s.sourceKey === driver.factRef)) p.fail(new SfForwardedCopy("/source_2b649699e0e46b5361317281",'玩家承诺驱动必须引用真实已确认承诺，不得由 Oracle 或模型代替玩家承诺'))
   assertTtrpgOpenSituationUsesCurrentFactsV1(proposal.template, [...basis.sessionFacts, ...(basis.retiredSessionFacts ?? [])])
   const catalog = [...basis.sessionTemplates, proposal.template]
   parseTtrpgSituationTemplateV1(proposal.template, { ...basis.campaign, situationTemplates: [...existing, proposal.template], sessionFactKeys: basis.sessionFacts.map(f => f.factKey),
@@ -68,7 +69,7 @@ export async function reviewTtrpgOpenGeneratedSituationProposalV1(input: { value
   const historicalReferences = new Map((basis.historicalRuntimeEntityReferences ?? []).map(row => [row.entityRef, row]))
   for (const row of currentReferences) {
     const prior = historicalReferences.get(row.entityRef)
-    if (prior && JSON.stringify(prior) !== JSON.stringify(row)) p.fail('局势实例当前与历史身份冲突')
+    if (prior && JSON.stringify(prior) !== JSON.stringify(row)) p.fail(new SfForwardedCopy("/source_2076b4dd03c7739a12c979ec",'局势实例当前与历史身份冲突'))
     historicalReferences.set(row.entityRef, row)
   }
   validateTtrpgOpenSessionSituationReferencesV1({ campaign: basis.campaign, rule: basis.rule, sessionTemplates: catalog, sessionFacts: [...basis.sessionFacts, ...(basis.retiredSessionFacts ?? [])],

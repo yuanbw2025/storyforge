@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { TtrpgRuntimeStateV2 } from './open-runtime-contract'
 import { hashProductProductionValueV2 as hash } from '../product-production/hash'
 import type { TtrpgRuntimeContentV2 } from './content-version'
@@ -15,7 +16,7 @@ export function assertTtrpgOpenReleaseCompatibilityV1(parent: TtrpgRuntimeConten
   if (stable(parentRoot) !== stable(targetRoot) || stable(omit(before)) !== stable(omit(after))
     || after.stageClosurePolicy.maximumWorldTurns > before.stageClosurePolicy.maximumWorldTurns
     || before.situationTemplates.some(t => stable(after.situationTemplates.find(candidate => candidate.templateKey === t.templateKey)) !== stable(t))) {
-    p.fail('此版本改变了既有规则、世界、角色、事实或局势语义，需要显式迁移；不能作为兼容续团')
+    p.fail(new SfForwardedCopy("/source_6689b896e4179e766680db54",'此版本改变了既有规则、世界、角色、事实或局势语义，需要显式迁移；不能作为兼容续团'))
   }
   appendedTtrpgCompatibleOpeningEffectPlanKeysV2(before, after)
 }
@@ -30,6 +31,6 @@ export async function assertTtrpgOpenKnowledgeSourceCompatibleV1(runtime: TtrpgR
   const known = [continued?.plan.parentContentHash, continued?.plan.targetContentHash,
     ...(runtime.branchLineage?.ancestors.flatMap(a => [a.snapshot.openRun?.releaseContinuation?.plan.parentContentHash, a.snapshot.openRun?.releaseContinuation?.plan.targetContentHash]) ?? [])];
   if (!continued || continued.plan.targetContentHash !== currentHash || !known.includes(origin.contentHash)
-    || await hash(origin.frozenContent) !== origin.contentHash) p.fail('知识发现没有准确的冻结来源或兼容续团依据');
+    || await hash(origin.frozenContent) !== origin.contentHash) p.fail(new SfForwardedCopy("/source_094f6ea9015cfc5c554c828f",'知识发现没有准确的冻结来源或兼容续团依据'));
   assertTtrpgOpenReleaseCompatibilityV1(origin.frozenContent, current);
 }

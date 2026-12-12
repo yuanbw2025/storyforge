@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { CONTEXT_SOURCE_BY_KEY } from '../registry/context-sources'
 import * as p from './open-contract-parse'
 import { evaluateTtrpgPredicateV1 } from './predicate'
@@ -58,7 +59,7 @@ const AUDIENCE_RANK: Readonly<Record<TtrpgContextAudienceV1, number>> = {
 }
 
 function fail(message: string): never {
-  return p.fail(`[ttrpg-context-trigger] ${message}`)
+  return p.fail(((sfForwardedP0) => new SfForwardedCopy("/source_6110b7f1c65d119702ff1ee6",`[ttrpg-context-trigger] ${sfForwardedP0}`,{p0:sfForwardedP0}))(sfForwardedParameter(message)))
 }
 
 

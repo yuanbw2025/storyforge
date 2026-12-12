@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Human-GM fact desk; all writes delegate to the existing formal fact/Oracle commands. */
 import type { WorkspaceScope } from '../types'
 import { db } from '../db/schema'
@@ -19,7 +20,7 @@ import * as p from './open-contract-parse'
 
 export interface TtrpgOpenFactDeskInputV1 { scope: WorkspaceScope; sessionId: number; viewerKey: string }
 type Loaded = Awaited<ReturnType<typeof loadTtrpgOpenMemoryReadStateV1>>
-const submission = (value: string) => { if (!/^[A-Za-z0-9._-]{1,96}$/.test(value)) p.fail('事实操作标识无效'); return value }
+const submission = (value: string) => { if (!/^[A-Za-z0-9._-]{1,96}$/.test(value)) p.fail(new SfForwardedCopy("/source_83010ef8a82e19a8e63679d1",'事实操作标识无效')); return value }
 export async function loadTtrpgOpenFactDeskOwnerV1(input: TtrpgOpenFactDeskInputV1) {
   const loaded = await loadTtrpgOpenMemoryReadStateV1({ ...input, reader: { kind: 'human', viewerKey: input.viewerKey } })
   if (!loaded.humanHost || loaded.seat?.role !== 'gm' || loaded.seat.controller === 'ai') return null
@@ -32,7 +33,7 @@ export async function loadTtrpgOpenFactDeskOwnerV1(input: TtrpgOpenFactDeskInput
   await loaded.assertCurrent()
   return loaded
 }
-async function human(input: TtrpgOpenFactDeskInputV1) { return await loadTtrpgOpenFactDeskOwnerV1(input) ?? p.fail('事实确认面板仅允许当前本人真人 GM；兼任主持不取得私域资料') }
+async function human(input: TtrpgOpenFactDeskInputV1) { return await loadTtrpgOpenFactDeskOwnerV1(input) ?? p.fail(new SfForwardedCopy("/source_c8388a2d75ca995918b8bb52",'事实确认面板仅允许当前本人真人 GM；兼任主持不取得私域资料')) }
 function envelope(loaded: Loaded, commandId: string) { return { sessionId: loaded.session.id!, commandId, baseSequence: loaded.state.lastSequence, baseStateHash: loaded.stateHash } }
 function name(loaded: Loaded, ref: string) { return loaded.state.entities[ref]?.name ?? ref }
 function sourceLabel(loaded: Loaded, key: string) {
@@ -118,7 +119,7 @@ async function prepare(loaded: Loaded, input: TtrpgOpenFactDeskInputV1, commandI
 export async function prepareTtrpgOpenFactDeskAssertionV1(input: TtrpgOpenFactDeskInputV1 & { submissionKey: string; proposal: TtrpgOpenOracleFactProposalV1;
   oracleSourceRef: TtrpgOpenSourceRefV1; includeRuntimeEntities: boolean }) {
   const loaded = await human(input), proposal = parseTtrpgOpenOracleFactProposalV1(input.proposal), oracleSourceRef = parseTtrpgOpenSourceRefV1(input.oracleSourceRef)
-  if (typeof input.includeRuntimeEntities !== 'boolean') p.fail('请明确选择本次对象引用范围')
+  if (typeof input.includeRuntimeEntities !== 'boolean') p.fail(new SfForwardedCopy("/source_1375c16b9b99de9fa91f312c",'请明确选择本次对象引用范围'))
   const candidateHash = await hashTtrpgOpenOracleFactCandidateV1({ proposal, oracleSourceRef, runtimeSourceHash: loaded.source.runtimeSourceHash,
     viewerKey: input.viewerKey, baseStateHash: loaded.stateHash })
   const needsRuntimeReferences = [proposal.subjectRef, proposal.objectRef].some(ref => ref !== null
@@ -130,14 +131,14 @@ export async function prepareTtrpgOpenFactDeskRetirementV1(input: TtrpgOpenFactD
   return prepare(await human(input), input, 'fact.desk.retire.' + submission(input.submissionKey), { kind: 'retire', factKey: p.key(input.factKey, 'retired fact'), reason: p.text(input.reason, 'retirement reason', 1000) })
 }
 export async function confirmTtrpgOpenFactDeskV1(input: TtrpgOpenFactDeskInputV1 & { review: TtrpgOpenFactDeskReviewV1; decision: 'confirm-this-exact-fact-change' }) {
-  if (input.decision !== 'confirm-this-exact-fact-change') p.fail('请先完整审阅并明确确认本版本事实变更')
+  if (input.decision !== 'confirm-this-exact-fact-change') p.fail(new SfForwardedCopy("/source_6f06fef44fa6afeab839a4d0",'请先完整审阅并明确确认本版本事实变更'))
   const loaded = await human(input), review = parseTtrpgOpenFactDeskReviewV1(input.review), { reviewHash, ...body } = review
   if (stable(review.scope) !== stable(input.scope) || review.sessionId !== input.sessionId || review.viewerKey !== input.viewerKey
-    || review.sessionKey !== loaded.runtime.sessionKey || review.runtimeSourceHash !== loaded.source.runtimeSourceHash || reviewHash !== await hash(body)) p.fail('本次事实审阅不属于准确本人、作用域、来源或原版本')
+    || review.sessionKey !== loaded.runtime.sessionKey || review.runtimeSourceHash !== loaded.source.runtimeSourceHash || reviewHash !== await hash(body)) p.fail(new SfForwardedCopy("/source_f9ded49b0847112fb80248da",'本次事实审阅不属于准确本人、作用域、来源或原版本'))
   const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, review.envelope.commandId]).first()
   if (!prior) {
-    if (review.envelope.baseSequence !== loaded.state.lastSequence || review.envelope.baseStateHash !== loaded.stateHash) p.fail('事实审阅基线已变化，请重新准备并审阅')
-    if (stable(await prepare(loaded, input, review.envelope.commandId, review.change)) !== stable(review)) p.fail('事实显示内容不是当前准确原版本')
+    if (review.envelope.baseSequence !== loaded.state.lastSequence || review.envelope.baseStateHash !== loaded.stateHash) p.fail(new SfForwardedCopy("/source_c97078c061482969337f0b2c",'事实审阅基线已变化，请重新准备并审阅'))
+    if (stable(await prepare(loaded, input, review.envelope.commandId, review.change)) !== stable(review)) p.fail(new SfForwardedCopy("/source_8475139599f385edae050069",'事实显示内容不是当前准确原版本'))
   }
   const command = { ...review.envelope, sessionId: input.sessionId, viewerKey: input.viewerKey }, change = review.change
   const event = change.kind === 'retire' ? await retireTtrpgOpenSessionFactV1({ ...command, factKey: change.factKey, reason: change.reason })
@@ -147,21 +148,21 @@ export async function confirmTtrpgOpenFactDeskV1(input: TtrpgOpenFactDeskInputV1
 }
 export async function startTtrpgOpenFactDeskConsultationV1(input: TtrpgOpenFactDeskInputV1 & { submissionKey: string; decision: 'start-this-fact-consultation' }) {
   const loaded = await human(input)
-  if (input.decision !== 'start-this-fact-consultation' || !available(loaded, input).canStart) p.fail('请在空闲且未暂停时明确开始本次事实咨询')
+  if (input.decision !== 'start-this-fact-consultation' || !available(loaded, input).canStart) p.fail(new SfForwardedCopy("/source_5983660cd0d8c66b2fd631ca",'请在空闲且未暂停时明确开始本次事实咨询'))
   const event = await startTtrpgOpenEpochV1({ ...envelope(loaded, 'fact.desk.start.' + submission(input.submissionKey)), viewerKey: input.viewerKey,
     triggerKind: 'continue-host', rawInput: '真人 GM 明确开始本次 Oracle 咨询与事实审阅' })
   return { sequence: event.sequence }
 }
 export async function consultTtrpgOpenFactDeskV1(input: TtrpgOpenFactDeskInputV1 & { submissionKey: string; oracleKey: string; question: string; likelihoodTierKey: string | null; decision: 'consult-this-once' }) {
   const loaded = await human(input)
-  if (input.decision !== 'consult-this-once' || !available(loaded, input).canConsult) p.fail('当前不能进行新的事实咨询，请保留原结果')
+  if (input.decision !== 'consult-this-once' || !available(loaded, input).canConsult) p.fail(new SfForwardedCopy("/source_59b945573d8ca0ce0fd2e55d",'当前不能进行新的事实咨询，请保留原结果'))
   const event = await consultTtrpgOracleV1({ ...envelope(loaded, 'fact.desk.oracle.' + submission(input.submissionKey)), viewerKey: input.viewerKey,
     oracleKey: input.oracleKey, question: input.question, likelihoodTierKey: input.likelihoodTierKey, askedBy: 'gm' })
   return { sequence: event.sequence }
 }
 export async function closeTtrpgOpenFactDeskV1(input: TtrpgOpenFactDeskInputV1 & { submissionKey: string; decision: 'close-this-fact-consultation' }) {
   const loaded = await human(input), flags = available(loaded, input)
-  if (input.decision !== 'close-this-fact-consultation' || !flags.canClose) p.fail('请先处理原行动或模型请求，并在原请求面板完成收尾')
+  if (input.decision !== 'close-this-fact-consultation' || !flags.canClose) p.fail(new SfForwardedCopy("/source_489ee750c2b029c97bbdee83",'请先处理原行动或模型请求，并在原请求面板完成收尾'))
   const event = await closeTtrpgOpenEpochV1({ ...envelope(loaded, 'fact.desk.close.' + submission(input.submissionKey)), viewerKey: input.viewerKey,
     epochKey: flags.epoch!.epochKey, reason: '真人 GM 明确结束本次事实咨询与审阅，保留已确认记录' })
   return { sequence: event.sequence }

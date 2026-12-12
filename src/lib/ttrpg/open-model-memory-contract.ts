@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Explicit model-reviewed memory. This version never accepts the manual author's provenance. */
 import type { TtrpgOpenMemoryReceiptV1, TtrpgOpenMemoryDraftV1 } from './open-memory-contract'
 import { parseTtrpgOpenSourceRefV1 } from './open-coordination'
@@ -33,7 +34,7 @@ export function parseTtrpgOpenModelMemoryReceiptV2(value: unknown): TtrpgOpenMod
   const brief = parseTtrpgOpenBriefV1(m.brief, attributions)
   if (draft.summary !== brief.paragraphs.map(p => p.text).join('\n') || draft.toEventSequence >= sourceRef.sequence
     || sourceWindow.eventCount !== draft.toEventSequence || authorizationRef.sessionKey !== sourceRef.sessionKey
-    || authorizationRef.sequence > draft.toEventSequence) p.fail('复盘正文或来源区间与模型/原始授权不一致')
+    || authorizationRef.sequence > draft.toEventSequence) p.fail(new SfForwardedCopy("/source_e07f0cbb2216ad21b45a19d8",'复盘正文或来源区间与模型/原始授权不一致'))
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-memory-receipt', 'memory schema'), version: p.literal(r.version, 2, 'model memory version'),
     origin: p.literal(r.origin, 'model-reviewed', 'model memory origin'), commandId: p.key(r.commandId, 'model memory command'),
     draft, sourceRef, authorizationRef, sourceWindow, recipientActorKeys,

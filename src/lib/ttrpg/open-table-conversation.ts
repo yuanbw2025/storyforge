@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Human-authored table discussion. Text is never a rule/fact/knowledge write. */
 import type { TtrpgOpenSourceRefV1 } from './open-coordination'
 import type { TtrpgOpenAuthorizationV1 } from './open-authorization'
@@ -27,7 +28,7 @@ export function parseTtrpgOpenTableMessageV1(value: unknown): TtrpgOpenTableMess
   const r = p.record(value,['messageKey','kind','text','audience','recipientViewerKeys','authorSeatKey','authorViewerKey','authorActorKey','questionKey','authorizationRevision','sourceRef'],'table message')
   const kind = p.oneOf(r.kind,['out-of-character','rules-question','rules-answer'],'message kind'),questionKey = p.nullable(r.questionKey,p.key,'message question')
   const authorViewerKey = p.key(r.authorViewerKey,'message author viewer'),recipientViewerKeys = p.keys(r.recipientViewerKeys,'message recipients',1000,1)
-  if ((kind === 'rules-answer') !== (questionKey !== null) || !recipientViewerKeys.includes(authorViewerKey)) p.fail('讨论回复或作者收件人不闭合')
+  if ((kind === 'rules-answer') !== (questionKey !== null) || !recipientViewerKeys.includes(authorViewerKey)) p.fail(new SfForwardedCopy("/source_e7f4e29c8d2d728309f48a0c",'讨论回复或作者收件人不闭合'))
   return { messageKey: p.key(r.messageKey,'message key'),kind,text: p.text(r.text,'message text',10000),questionKey,
     audience: p.oneOf(r.audience,['party','host-private'],'message audience'),recipientViewerKeys,authorViewerKey,
     authorSeatKey: p.key(r.authorSeatKey,'message author seat'),authorActorKey: p.nullable(r.authorActorKey,p.key,'message author actor'),
@@ -39,21 +40,21 @@ export function createTtrpgOpenTableMessageV1(input: {
 }): TtrpgOpenTableMessageV1 {
   const { authorization,viewerKey,messages,messageKey,sourceRef } = input,request = parseTtrpgOpenTableMessageRequestV1(input.request)
   const seat = authorization.seats.find(s => s.viewerKey === viewerKey)
-  if (!seat || seat.controller === 'ai' || seat.assignmentState !== 'claimed' || !['player','gm'].includes(seat.role)) p.fail('讨论只能由当前实际真人席位提交')
+  if (!seat || seat.controller === 'ai' || seat.assignmentState !== 'claimed' || !['player','gm'].includes(seat.role)) p.fail(new SfForwardedCopy("/source_d905ce2b3b98de49890dc29d",'讨论只能由当前实际真人席位提交'))
   let audience: TtrpgOpenTableMessageAudienceV1,recipients: string[]
   if (request.kind === 'rules-answer') {
     assertTtrpgOpenHumanHostV1(authorization,viewerKey)
     const question = messages.find(m => m.messageKey === request.questionKey)
-    if (!question || question.kind !== 'rules-question' || !question.recipientViewerKeys.includes(viewerKey)) p.fail('主持只能回复自己有权看到的实际规则问题')
+    if (!question || question.kind !== 'rules-question' || !question.recipientViewerKeys.includes(viewerKey)) p.fail(new SfForwardedCopy("/source_c78d64c525b67f90df8bdb8e",'主持只能回复自己有权看到的实际规则问题'))
     audience = question.audience;recipients = [...question.recipientViewerKeys]
   } else {
     audience = request.audience
     const human = authorization.seats.filter(s => s.controller !== 'ai' && s.assignmentState === 'claimed' && ['player','gm'].includes(s.role))
     const host = human.find(s => { try { assertTtrpgOpenHumanHostV1(authorization,s.viewerKey);return true } catch { return false } })
-    if (audience === 'host-private' && !host) p.fail('当前没有可接收私密询问的真人主持')
+    if (audience === 'host-private' && !host) p.fail(new SfForwardedCopy("/source_b2c4ec68f244c2ddecf30088",'当前没有可接收私密询问的真人主持'))
     recipients = audience === 'party' ? human.map(s => s.viewerKey) : [viewerKey,host!.viewerKey]
   }
-  if (messages.some(m => m.messageKey === messageKey)) p.fail('讨论身份已使用')
+  if (messages.some(m => m.messageKey === messageKey)) p.fail(new SfForwardedCopy("/source_1aaa5c459edc14b20043b662",'讨论身份已使用'))
   return parseTtrpgOpenTableMessageV1({ messageKey,kind: request.kind,text: request.text,audience,recipientViewerKeys: [...new Set(recipients)].sort(),
     authorSeatKey: seat.seatKey,authorViewerKey: viewerKey,authorActorKey: seat.actorKey,
     questionKey: request.kind === 'rules-answer' ? request.questionKey : null,authorizationRevision: authorization.revision,sourceRef })
@@ -61,14 +62,14 @@ export function createTtrpgOpenTableMessageV1(input: {
 export function assertTtrpgOpenTableMessageHistoryV1(runtime: TtrpgRuntimeStateV2): void {
   const messages = runtime.openRun?.tableMessages ?? []
   if (new Set(messages.map(m => m.messageKey)).size !== messages.length
-    || new Set(messages.map(m => JSON.stringify(m.sourceRef))).size !== messages.length) p.fail('讨论消息身份或真实事件来源重复')
+    || new Set(messages.map(m => JSON.stringify(m.sourceRef))).size !== messages.length) p.fail(new SfForwardedCopy("/source_7f1d664a6a7bf1b1d2593ff9",'讨论消息身份或真实事件来源重复'))
   for (const [index,message] of messages.entries()) {
     if (message.questionKey) {
       const question = messages.slice(0,index).find(m => m.messageKey === message.questionKey)
       if (!question || question.kind !== 'rules-question' || question.audience !== message.audience
-        || stable(question.recipientViewerKeys) !== stable(message.recipientViewerKeys)) p.fail('规则回复不得扩大原问题受众')
+        || stable(question.recipientViewerKeys) !== stable(message.recipientViewerKeys)) p.fail(new SfForwardedCopy("/source_881374f3d397132b7415b5ae",'规则回复不得扩大原问题受众'))
     }
     if (message.sourceRef.sessionKey !== runtime.sessionKey && !runtime.branchLineage?.ancestors.some(a => a.sessionKey === message.sourceRef.sessionKey
-      && a.throughSequence >= message.sourceRef.sequence && a.snapshot.openRun?.tableMessages?.some(m => stable(m) === stable(message)))) p.fail('讨论缺少真实祖先切点证据')
+      && a.throughSequence >= message.sourceRef.sequence && a.snapshot.openRun?.tableMessages?.some(m => stable(m) === stable(message)))) p.fail(new SfForwardedCopy("/source_5f2109809d6f73c453b7a460",'讨论缺少真实祖先切点证据'))
   }
 }

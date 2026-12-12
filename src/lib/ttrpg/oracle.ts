@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import type { RulePackV1 } from '../types'
 import type { RuleDiceResolutionV1 } from './rule-pack'
 import { resolveRulePackDiceModelV1, verifyRulePackDiceResolutionV2 } from './rule-pack'
@@ -102,7 +103,7 @@ const ORACLE_FIELDS = [
 const CHAOS_VALUES = { minimum: 1, maximum: 9 }
 
 function fail(message: string): never {
-  return p.fail(`[ttrpg-oracle] ${message}`)
+  return p.fail(((sfForwardedP0) => new SfForwardedCopy("/source_5af0c4d1ad2d08357c4217e4",`[ttrpg-oracle] ${sfForwardedP0}`,{p0:sfForwardedP0}))(sfForwardedParameter(message)))
 }
 
 function finiteInteger(value: unknown, label: string, minimum = 0, maximum = Number.MAX_SAFE_INTEGER): number {

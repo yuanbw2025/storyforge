@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { CONTEXT_SOURCE_BY_KEY } from '../registry/context-sources'
 import { estimateTokens } from '../ai/context-budget'
@@ -91,7 +92,7 @@ export class TtrpgContextBudgetErrorV1 extends SfNativeDiagnosticError {
 const FIXED_NON_DEMOTABLE_TIERS = new Set<TtrpgContextTierKeyV1>(['rules', 'authority-state'])
 
 function fail(message: string): never {
-  return p.fail(`[ttrpg-context-budget] ${message}`)
+  return p.fail(((sfForwardedP0) => new SfForwardedCopy("/source_3074948787ea88a5d5cee5d0",`[ttrpg-context-budget] ${sfForwardedP0}`,{p0:sfForwardedP0}))(sfForwardedParameter(message)))
 }
 
 function tierKey(value: unknown, label: string): TtrpgContextTierKeyV1 {

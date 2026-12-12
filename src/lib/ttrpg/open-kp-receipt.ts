@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Accepted prose is a product-owned receipt, never world truth or mechanical effects. */
 import type { TtrpgOpenSourceRefV1 } from './open-coordination'
 import { parseTtrpgOpenSourceRefV1 } from './open-coordination'
@@ -24,7 +25,7 @@ export function parseTtrpgOpenNarrationReceiptV1(value: unknown): TtrpgOpenNarra
     const r = p.record(value, ['sourceKind', 'sourceRef', 'binding', 'authorizationRef', 'recipientActorKeys', 'reason', 'narration', 'allowedSourceKeys', 'basis'], 'human narration receipt')
     const basis = p.record(r.basis, ['outcome', 'paidWorldTurns', 'previousRequests'], 'actual narration basis')
     const allowedSourceKeys = p.keys(r.allowedSourceKeys, 'human narration sources', 1, 1)
-    if (allowedSourceKeys[0] !== 'action.receipt') p.fail('人工叙述只引用本次真实结算，不可伪造模型来源')
+    if (allowedSourceKeys[0] !== 'action.receipt') p.fail(new SfForwardedCopy("/source_cb1e86fadc6e0d295b54e8ba",'人工叙述只引用本次真实结算，不可伪造模型来源'))
     return { sourceKind: p.literal(r.sourceKind, 'human', 'narration source'), sourceRef: parseTtrpgOpenSourceRefV1(r.sourceRef), binding: parseTtrpgOpenNarrationBindingV1(r.binding), authorizationRef: parseTtrpgOpenSourceRefV1(r.authorizationRef),
       recipientActorKeys: p.keys(r.recipientActorKeys, 'actual human narration recipients', 1000, 1), reason: p.oneOf(r.reason, ['host-authored', 'budget-exhausted', 'model-unavailable', 'replace-candidate'], 'manual narration reason'),
       narration: parseTtrpgOpenKpNarrationV1(r.narration, allowedSourceKeys), allowedSourceKeys,
@@ -37,7 +38,7 @@ export function parseTtrpgOpenNarrationReceiptV1(value: unknown): TtrpgOpenNarra
   const hasDelegation = Object.prototype.hasOwnProperty.call(p.object(value,'KP narration receipt'),'hostingDelegationRef')
   const r = p.record(value, ['sourceRef', 'binding', 'requestKey', 'candidateHash', 'rawResponseHash', 'runContractHash', 'inputManifestHash', 'contextHash', 'recipientActorKeys', 'narration', 'allowedSourceKeys',...(hasDelegation ? ['hostingDelegationRef'] : [])], 'KP narration receipt')
   const sourceRef = parseTtrpgOpenSourceRefV1(r.sourceRef),hostingDelegationRef = hasDelegation ? parseTtrpgOpenSourceRefV1(r.hostingDelegationRef) : undefined
-  if (hostingDelegationRef && (hostingDelegationRef.sessionKey !== sourceRef.sessionKey || hostingDelegationRef.sequence >= sourceRef.sequence)) p.fail('KP 系统采用必须绑定真实先前委托')
+  if (hostingDelegationRef && (hostingDelegationRef.sessionKey !== sourceRef.sessionKey || hostingDelegationRef.sequence >= sourceRef.sequence)) p.fail(new SfForwardedCopy("/source_1cf4bda662323f2b4a802586",'KP 系统采用必须绑定真实先前委托'))
   const allowedSourceKeys = p.keys(r.allowedSourceKeys, 'delivered KP sources', 100000, 1)
   return { ...(hostingDelegationRef ? { hostingDelegationRef } : {}),sourceRef, binding: parseTtrpgOpenNarrationBindingV1(r.binding), requestKey: p.key(r.requestKey, 'KP request'),
     candidateHash: p.hash(r.candidateHash, 'KP candidate'), rawResponseHash: p.hash(r.rawResponseHash, 'KP raw response'), runContractHash: p.hash(r.runContractHash, 'KP contract'), inputManifestHash: p.hash(r.inputManifestHash, 'KP manifest'), contextHash: p.hash(r.contextHash, 'KP party projection'),

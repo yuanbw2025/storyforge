@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Shared deterministic mechanical resolution; scheduling and authority stay with the format owner. */
 import type { ProductRuntimeState, RulePackV1, RuleActionDefinitionV1, TtrpgRuntimeCheck, TtrpgRuntimeRuleActionResultV1 } from '../types'
@@ -29,7 +30,7 @@ export function parseTtrpgMechanicalResultV1(value: unknown): TtrpgMechanicalRes
     const r = p.record(row.abilityChange, ['stateKey', 'before', 'after', 'sharedPoolKey', 'sharedPoolBefore', 'sharedPoolAfter'], 'ability change')
     const before = parseTtrpgAbilityRuntimeStateV2(r.before), after = parseTtrpgAbilityRuntimeStateV2(r.after)
     const stateKey = ttrpgAbilityStateKeyV2(before.actorInstanceId, before.abilityKey)
-    if (r.stateKey !== stateKey || after.actorInstanceId !== before.actorInstanceId || after.abilityKey !== before.abilityKey) p.fail('能力结果的复合身份不匹配')
+    if (r.stateKey !== stateKey || after.actorInstanceId !== before.actorInstanceId || after.abilityKey !== before.abilityKey) p.fail(new SfForwardedCopy("/source_eac1b2fd93c1d4444cb5f2d6",'能力结果的复合身份不匹配'))
     return { stateKey, before, after, sharedPoolKey: p.nullable(r.sharedPoolKey, p.key, 'shared pool key'),
       sharedPoolBefore: r.sharedPoolBefore === null ? null : parseTtrpgUsagePoolStateV2(r.sharedPoolBefore),
       sharedPoolAfter: r.sharedPoolAfter === null ? null : parseTtrpgUsagePoolStateV2(r.sharedPoolAfter) }

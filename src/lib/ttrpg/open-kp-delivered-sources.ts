@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ttrpgOpenDeliveredCommonIdentitiesV1 } from './open-common-identity-contract'
 import * as p from './open-contract-parse'
@@ -13,10 +14,10 @@ export function ttrpgOpenDeliveredKpSourceKeysV1(values: readonly unknown[]): st
   if (![2, 3].includes(contract.version as number) || contract.allowedSourceKeys.length !== 1 || contract.allowedSourceKeys[0] !== 'action.receipt') throw new SfProjectCopyError("/source_dd780f92b2f4742da237673e", '[ttrpg-kp] 未支持的引用合同')
   if (contract.version === 3) {
     const packets = objects.filter(value => value.schema === 'storyforge.ttrpg-open-kp-input')
-    if (packets.length !== 1 || packets[0].version !== 3 || canonicalStringify(packets[0].binding) !== canonicalStringify(contract.binding)) p.fail('公开行动叙述缺少唯一准确交付输入')
+    if (packets.length !== 1 || packets[0].version !== 3 || canonicalStringify(packets[0].binding) !== canonicalStringify(contract.binding)) p.fail(new SfForwardedCopy("/source_8f8d14b8a4db6f38b6b8e50b",'公开行动叙述缺少唯一准确交付输入'))
     p.keys(packets[0].recipientActorKeys, 'actual KP recipients', 256, 1)
     const entries = packets[0].entries
-    if (!Array.isArray(entries) || entries.length !== 1 || p.object(entries[0], 'actual KP receipt').sourceKey !== 'action.receipt') p.fail('公开行动叙述缺少准确实际结算')
+    if (!Array.isArray(entries) || entries.length !== 1 || p.object(entries[0], 'actual KP receipt').sourceKey !== 'action.receipt') p.fail(new SfForwardedCopy("/source_6423be4fc346561885ccf1c7",'公开行动叙述缺少准确实际结算'))
   }
   const keys = new Set<string>(['action.receipt'])
   for (const value of objects) {
@@ -28,7 +29,7 @@ export function ttrpgOpenDeliveredKpSourceKeysV1(values: readonly unknown[]): st
   }
   if (objects.some(value => value.schema === 'storyforge.ttrpg-open-common-identities-context' || value.schema === 'storyforge.ttrpg-open-common-identity')) {
     const packets = objects.filter(value => value.schema === 'storyforge.ttrpg-open-kp-input' && value.version === contract.version)
-    if (packets.length !== 1) p.fail('共同身份缺少唯一准确结算接收者')
+    if (packets.length !== 1) p.fail(new SfForwardedCopy("/source_830be2abdc834e3f12e32956",'共同身份缺少唯一准确结算接收者'))
     const recipients = p.keys(packets[0].recipientActorKeys, 'actual KP recipients', 256, 1)
     for (const row of ttrpgOpenDeliveredCommonIdentitiesV1(objects, recipients)) keys.add(row.citationKey)
   }
@@ -44,6 +45,6 @@ export function assertTtrpgOpenKpDeliveryCurrentV1(values: readonly unknown[], r
   for (const schema of ['storyforge.ttrpg-open-kp-contract', 'storyforge.ttrpg-open-kp-input']) {
     const original = objects.filter(value => value.schema === schema)
     const current = resources.map(row => row.value).filter(value => value !== null && typeof value === 'object' && 'schema' in value && value.schema === schema)
-    if (original.length !== 1 || current.length !== 1 || canonicalStringify(original[0]) !== canonicalStringify(current[0])) p.fail('本次公开行动叙述输入已经变化，请保留原回答并重新读取进度')
+    if (original.length !== 1 || current.length !== 1 || canonicalStringify(original[0]) !== canonicalStringify(current[0])) p.fail(new SfForwardedCopy("/source_20ed79d760a3271175cb724b",'本次公开行动叙述输入已经变化，请保留原回答并重新读取进度'))
   }
 }

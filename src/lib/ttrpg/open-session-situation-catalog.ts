@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** One read-only resolver. Its combined view is never a frozen Campaign/RuntimePackage. */
 import type { TtrpgCampaignContentV2, TtrpgSituationTemplateV1 } from './open-contract'
 import type { TtrpgOpenSessionSituationReceipt } from './open-session-situation-contract'
@@ -10,7 +11,7 @@ export function ttrpgOpenSituationRuntimeReferenceCatalogV1(receipts: readonly T
   const identities = new Map<string, TtrpgOpenRuntimeEntityReferenceV1>()
   for (const receipt of receipts) for (const row of receipt.runtimeEntityReferences?.references ?? []) {
     const prior = identities.get(row.entityRef)
-    if (prior && JSON.stringify(prior) !== JSON.stringify(row)) p.fail('不同局势不得重定义同一原实例身份或接收者')
+    if (prior && JSON.stringify(prior) !== JSON.stringify(row)) p.fail(new SfForwardedCopy("/source_4cfea43b199be75df382b2e8",'不同局势不得重定义同一原实例身份或接收者'))
     identities.set(row.entityRef, row)
   }
   return [...identities.values()]

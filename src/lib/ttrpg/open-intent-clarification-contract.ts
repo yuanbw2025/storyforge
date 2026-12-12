@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Human clarification is separate from immutable model output and never performs an action. */
 import type { TtrpgOpenIntentV1 } from './open-intent'
 import type { TtrpgOpenSourceRefV1 } from './open-coordination'
@@ -31,10 +32,10 @@ export function parseTtrpgOpenIntentClarification(value: unknown): TtrpgOpenInte
   const selection = parseTtrpgOpenIntentSelectionV1(r.selection)
   const sceneScope = hasSceneScope ? parseTtrpgOpenSceneScopeV1(r.sceneScope) : undefined
   if (sceneScope && (!request || request.route !== 'existing-action' || request.targetKey !== null
-    || selection.targetRefs.length !== 1 || selection.targetRefs[0] !== sceneScope.locationRef)) p.fail('场景范围必须保留原澄清的准确地点与当前场景规则请求')
+    || selection.targetRefs.length !== 1 || selection.targetRefs[0] !== sceneScope.locationRef)) p.fail(new SfForwardedCopy("/source_7b48eb66c1c3ca97d4d57b3a",'场景范围必须保留原澄清的准确地点与当前场景规则请求'))
   if (request && (request.actorKey !== r.actorKey || (request.interactionKey ?? request.ruleKey) !== selection.method
-    || !sceneScope && selection.targetRefs.length > 0 && request.targetKey !== selection.targetRefs[0])) p.fail('澄清的规则必须绑定同一角色、方法和目标')
-  const version = r.version === 1 ? 1 : r.version === 2 ? 2 : p.fail('不支持的澄清版本')
+    || !sceneScope && selection.targetRefs.length > 0 && request.targetKey !== selection.targetRefs[0])) p.fail(new SfForwardedCopy("/source_dd3759a34cac98bac6e247c3",'澄清的规则必须绑定同一角色、方法和目标'))
+  const version = r.version === 1 ? 1 : r.version === 2 ? 2 : p.fail(new SfForwardedCopy("/source_b2860d1261d37dd903241f3b",'不支持的澄清版本'))
   return { schema: p.literal(r.schema,'storyforge.ttrpg-open-intent-clarification','clarification schema'), version,
     sourceRef: parseTtrpgOpenSourceRefV1(r.sourceRef), candidateHash: p.hash(r.candidateHash,'clarified original candidate'),
     threadKey: p.key(r.threadKey,'clarification thread'), actorKey: p.key(r.actorKey,'clarified actor'), viewerKey: p.key(r.viewerKey,'clarifying human'),
@@ -43,7 +44,7 @@ export function parseTtrpgOpenIntentClarification(value: unknown): TtrpgOpenInte
 }
 export function parseTtrpgOpenIntentClarificationV1(value: unknown): TtrpgOpenIntentClarificationV1 {
   const record = parseTtrpgOpenIntentClarification(value)
-  if (record.version !== 1) p.fail('clarification version 必须是 1')
+  if (record.version !== 1) p.fail(new SfForwardedCopy("/source_2496d4ceb07cd8717f51dd42",'clarification version 必须是 1'))
   return record
 }
 export async function hashTtrpgOpenIntentClarificationV1(record: Omit<TtrpgOpenIntentClarification,'clarificationHash'> | TtrpgOpenIntentClarification) {
@@ -52,6 +53,6 @@ export async function hashTtrpgOpenIntentClarificationV1(record: Omit<TtrpgOpenI
 }
 export function clarifiedTtrpgOpenIntentV1(original: TtrpgOpenIntentV1, record?: TtrpgOpenIntentClarification): TtrpgOpenIntentV1 {
   if (!record) return original
-  if (record.actorKey !== original.actorKey || record.threadKey !== original.clarificationThreadKey) p.fail('人工澄清不能改变原角色或线程')
+  if (record.actorKey !== original.actorKey || record.threadKey !== original.clarificationThreadKey) p.fail(new SfForwardedCopy("/source_6310b82d3d0c187c2d14e6d4",'人工澄清不能改变原角色或线程'))
   return { ...original, ...record.selection, targetRefs: [...record.selection.targetRefs] }
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import type { TtrpgOpenAudience } from './open-contract'
 import * as p from './open-contract-parse'
 
@@ -89,7 +90,7 @@ const MAX_SAFE_SEQUENCE = Number.MAX_SAFE_INTEGER
 const MAX_COLLECTION_SIZE = 10_000
 
 function fail(message: string): never {
-  return p.fail(`[ttrpg-narrative-memory] ${message}`)
+  return p.fail(((sfForwardedP0) => new SfForwardedCopy("/source_12e0611dabaeb07c8bcc5493",`[ttrpg-narrative-memory] ${sfForwardedP0}`,{p0:sfForwardedP0}))(sfForwardedParameter(message)))
 }
 
 function integer(value: unknown, label: string): number {

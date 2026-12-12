@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { parseTtrpgOpenContextPolicyV1 } from './open-context-policy'
 import type { RulePackV2, TtrpgCampaignContentV2 } from './open-contract'
 import { parseRulePackV2, projectTtrpgRulePackMechanicalCoreV1 } from './rule-pack-v2'
@@ -38,7 +39,7 @@ export function parseTtrpgCampaignContentV2(input: unknown, rule: RulePackV2): T
   const characterTemplates = p.list(r.characterTemplates, 'characterTemplates', (v, l) => character(v, l, core), 1000, 1)
   const characterKeys = p.unique(characterTemplates.map(c => c.characterKey), 'characterTemplates')
   p.unique(characterTemplates.flatMap(c => c.seatKey === null ? [] : [c.seatKey]), 'seatKeys')
-  if (!characterTemplates.some(c => c.role === 'player')) p.fail('characterTemplates: 缺玩家角色')
+  if (!characterTemplates.some(c => c.role === 'player')) p.fail(new SfForwardedCopy("/source_68e9df00f10571639ce65014",'characterTemplates: 缺玩家角色'))
   const entityBindings = p.list(r.entityBindings, 'entityBindings', entityBinding, 3000, 1)
   const locationKeys = new Set(entityBindings.filter(e => e.kind === 'location').map(e => e.bindingKey))
   const scenes = p.list(r.scenes, 'scenes', (v, l) => {
@@ -49,7 +50,7 @@ export function parseTtrpgCampaignContentV2(input: unknown, rule: RulePackV2): T
       gmSecret: p.text(a.gmSecret, l), sourceRefs: p.keys(a.sourceRefs, l, 100), tabletopMapKey: p.nullable(a.tabletopMapKey, p.key, l) }
   })
   // Open knowledge exclusively uses situation evidence.
-  const clues = p.list(r.clues, 'clues', () => p.fail('open clues 必须为空'), 0)
+  const clues = p.list(r.clues, 'clues', () => p.fail(new SfForwardedCopy("/source_b81e4bd7d943e40d458bd1be",'open clues 必须为空')), 0)
   const quests = p.list(r.quests, 'quests', (v, l) => {
     const a = p.record(v, ['questKey', 'title', 'objective', 'requiredConclusionKeys', 'failureForward'], l)
     return { questKey: p.key(a.questKey, l), title: p.text(a.title, l, 300), objective: p.text(a.objective, l),
@@ -59,7 +60,7 @@ export function parseTtrpgCampaignContentV2(input: unknown, rule: RulePackV2): T
     const a = p.record(v, ['endingKey', 'title', 'requirements', 'epilogue', 'trigger'], l)
     const t = p.record(a.trigger, ['sceneKey', 'requiredConclusionKeys', 'forbiddenConclusionKeys'], l)
     const requiredConclusionKeys = p.keys(t.requiredConclusionKeys, l), forbiddenConclusionKeys = p.keys(t.forbiddenConclusionKeys, l)
-    if (requiredConclusionKeys.some(k => forbiddenConclusionKeys.includes(k))) p.fail(`${l}: ending trigger 冲突`)
+    if (requiredConclusionKeys.some(k => forbiddenConclusionKeys.includes(k))) p.fail(((sfForwardedP0) => new SfForwardedCopy("/source_789a3fa0ca3f7f93a2dff2fc",`${sfForwardedP0}: ending trigger 冲突`,{p0:sfForwardedP0}))(sfForwardedParameter(l)))
     return { endingKey: p.key(a.endingKey, l), title: p.text(a.title, l, 300), requirements: p.texts(a.requirements, l, 100),
       epilogue: p.text(a.epilogue, l), trigger: { sceneKey: p.key(t.sceneKey, l), requiredConclusionKeys, forbiddenConclusionKeys } }
   }, 100)
@@ -75,7 +76,7 @@ export function parseTtrpgCampaignContentV2(input: unknown, rule: RulePackV2): T
   const secrets = p.list(r.secrets, 'secrets', (v, l) => {
     const a = p.record(v, ['secretKey', 'title', 'truth', 'holderKeys', 'relatedClueKeys', 'revealRule', 'visibility', 'sourceRefs'], l)
     const holderKeys = p.keys(a.holderKeys, l), visibility = p.oneOf(a.visibility, ['gm-only', 'character-private'], l)
-    if (visibility === 'character-private' && !holderKeys.length) p.fail(`${l}: private secret 缺接收者`)
+    if (visibility === 'character-private' && !holderKeys.length) p.fail(((sfForwardedP02) => new SfForwardedCopy("/source_40c427587e69a4c574ceff00",`${sfForwardedP02}: private secret 缺接收者`,{p0:sfForwardedP02}))(sfForwardedParameter(l)))
     return { secretKey: p.key(a.secretKey, l), title: p.text(a.title, l, 300), truth: p.text(a.truth, l), holderKeys,
       relatedClueKeys: p.keys(a.relatedClueKeys, l, 100, 1), revealRule: p.text(a.revealRule, l), visibility, sourceRefs: p.keys(a.sourceRefs, l, 100, 1) }
   }, 512)
@@ -102,7 +103,7 @@ export function parseTtrpgCampaignContentV2(input: unknown, rule: RulePackV2): T
     runtimePolicy: runtimePolicy(r.runtimePolicy, 'runtimePolicy'),
   }
   if (result.frozenWorldPredicateIndex.worldReleaseHash !== result.sourceWorld.contentHash) {
-    p.fail('frozenWorldPredicateIndex.worldReleaseHash 与战役来源世界不一致')
+    p.fail(new SfForwardedCopy("/source_95e4c3418c71d88f1c7663c1",'frozenWorldPredicateIndex.worldReleaseHash 与战役来源世界不一致'))
   }
   validateOpenContentReferences(result, validatedRule)
   return result

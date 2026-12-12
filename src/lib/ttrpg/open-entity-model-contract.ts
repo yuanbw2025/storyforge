@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { formatProjectCopyText as sfTtrpgText } from '../../i18n/project-copy-value'
 /** Closed model-origin selection. It grants neither human-origin admission nor F13. */
@@ -15,7 +16,7 @@ export interface TtrpgOpenEntityModelSelectionV1 {
 }
 function sortedKeys(value: unknown, label: string, maximum: number, minimum = 0) {
   const keys = p.keys(value, label, maximum, minimum)
-  if (keys.join('\n') !== [...keys].sort().join('\n')) p.fail(`${label}: 必须按原身份排序`)
+  if (keys.join('\n') !== [...keys].sort().join('\n')) p.fail(((sfForwardedP0) => new SfForwardedCopy("/source_42fe59a6fc813d8df2d567c2",`${sfForwardedP0}: 必须按原身份排序`,{p0:sfForwardedP0}))(sfForwardedParameter(label)))
   return keys
 }
 export function parseTtrpgOpenEntityModelSelectionV1(value: unknown): TtrpgOpenEntityModelSelectionV1 {
@@ -23,7 +24,7 @@ export function parseTtrpgOpenEntityModelSelectionV1(value: unknown): TtrpgOpenE
   const s = p.record(r.scope, ['scopeKey', 'audience', 'recipientActorKeys'], 'entity model scope')
   const audience = p.oneOf(s.audience, p.AUDIENCES, 'entity model audience')
   const recipientActorKeys = sortedKeys(s.recipientActorKeys, 'entity model recipients', 1000)
-  if (['public', 'gm-only'].includes(audience) && recipientActorKeys.length || ['party', 'private'].includes(audience) && !recipientActorKeys.length) p.fail('实体提案范围与接收者不一致')
+  if (['public', 'gm-only'].includes(audience) && recipientActorKeys.length || ['party', 'private'].includes(audience) && !recipientActorKeys.length) p.fail(new SfForwardedCopy("/source_7346ca1a0e8cdbe338e4b5af",'实体提案范围与接收者不一致'))
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-entity-model-selection', 'entity selection schema'),
     version: p.literal(r.version, 1, 'entity selection version'), oracleSourceRef: parseTtrpgOpenSourceRefV1(r.oracleSourceRef),
     scope: { scopeKey: p.key(s.scopeKey, 'entity scope key'), audience, recipientActorKeys },
@@ -47,7 +48,7 @@ export function ttrpgOpenEntityModelMessagesV1(packet: string, locale?: LangCode
 export function reviewTtrpgOpenEntityModelDeliveryV1(selectionValue: unknown, reads: readonly ContextGatewaySourceSnapshotInputV1[], output?: unknown) {
   const selection = parseTtrpgOpenEntityModelSelectionV1(selectionValue)
   const packets = reads.map(read => {
-    if (read.sourceKey !== 'ttrpgOpenEntityInput' || !read.resourceKey || typeof read.content !== 'string') p.fail('实体候选夹带未登记来源')
+    if (read.sourceKey !== 'ttrpgOpenEntityInput' || !read.resourceKey || typeof read.content !== 'string') p.fail(new SfForwardedCopy("/source_89fa825c3de7cef1cb7cf606",'实体候选夹带未登记来源'))
     return p.object(p.json(read.content), 'entity delivered resource')
   })
   const contract = packets.filter(v => v.schema === 'storyforge.ttrpg-open-entity-source-contract')
@@ -57,10 +58,10 @@ export function reviewTtrpgOpenEntityModelDeliveryV1(selectionValue: unknown, re
   if (contract.length !== 1 || oracles.length !== 1 || packets.length !== 2 + templates.length + placements.length
     || packets.some(v => v.version !== 1)
     || canonicalStringify(templates.map(v => v.templateKey).sort()) !== canonicalStringify(selection.templateKeys)
-    || canonicalStringify(placements.map(v => v.entityRef).sort()) !== canonicalStringify(selection.placementRefs)) p.fail('实体候选缺少本次准确完整交付')
+    || canonicalStringify(placements.map(v => v.entityRef).sort()) !== canonicalStringify(selection.placementRefs)) p.fail(new SfForwardedCopy("/source_112789472a5ed264c6339f6d",'实体候选缺少本次准确完整交付'))
   for (const packet of [...oracles, ...templates, ...placements]) {
     if (canonicalStringify(packet.oracleSourceRef) !== canonicalStringify(selection.oracleSourceRef)
-      || canonicalStringify(packet.scope) !== canonicalStringify(selection.scope)) p.fail('实体提案不能混用不同咨询或披露范围')
+      || canonicalStringify(packet.scope) !== canonicalStringify(selection.scope)) p.fail(new SfForwardedCopy("/source_f22a969831772f25db2c5565",'实体提案不能混用不同咨询或披露范围'))
   }
   const remaining = p.integer(oracles[0].remainingInstances, 'entity oracle remaining', 1, 3)
   if (output === undefined) return { selection, proposals: null }
@@ -68,22 +69,22 @@ export function reviewTtrpgOpenEntityModelDeliveryV1(selectionValue: unknown, re
   const proposals = p.list(root.proposals, 'entity model proposals', parseTtrpgOpenEntityProposalV1, 3)
   let cost = 0
   for (const proposal of proposals) {
-    const template = templates.find(t => t.templateKey === proposal.templateKey) ?? p.fail('实体候选使用未完整交付的模板')
+    const template = templates.find(t => t.templateKey === proposal.templateKey) ?? p.fail(new SfForwardedCopy("/source_5722793c770793ad14886f74",'实体候选使用未完整交付的模板'))
     const kind = p.oneOf(template.kind, ['actor', 'location', 'item'], 'entity delivered kind')
     const parameters = p.list(template.parameters, 'entity delivered parameters', v => p.object(v, 'entity parameter'), 32)
     if (proposal.name.length > p.integer(template.maximumNameLength, 'entity name limit', 1, 300)
       || Object.keys(proposal.parameters).some(key => !parameters.some(row => row.parameterKey === key))
       || parameters.some(row => row.required && !(String(row.parameterKey) in proposal.parameters)
-        || String(row.parameterKey) in proposal.parameters && !p.texts(row.allowedValues, 'entity allowed values', 1000).includes(proposal.parameters[String(row.parameterKey)]))) p.fail('实体候选名称或参数超出完整交付模板')
+        || String(row.parameterKey) in proposal.parameters && !p.texts(row.allowedValues, 'entity allowed values', 1000).includes(proposal.parameters[String(row.parameterKey)]))) p.fail(new SfForwardedCopy("/source_70c82c088822024a764c9df9",'实体候选名称或参数超出完整交付模板'))
     if (kind === 'location' && (proposal.locationRef !== null || proposal.ownerRef !== null)
       || kind === 'actor' && (proposal.locationRef === null || proposal.ownerRef !== null)
-      || kind === 'item' && (proposal.locationRef === null) === (proposal.ownerRef === null)) p.fail('实体候选初始位置不符合类别')
+      || kind === 'item' && (proposal.locationRef === null) === (proposal.ownerRef === null)) p.fail(new SfForwardedCopy("/source_5c688e15f7d832911f21b466",'实体候选初始位置不符合类别'))
     for (const [ref, use] of [[proposal.locationRef, 'location'], [proposal.ownerRef, 'inventory-owner']] as const) {
-      if (ref !== null && !placements.some(row => row.entityRef === ref && row.use === use)) p.fail('实体候选引用未完整交付的地点或持有人')
+      if (ref !== null && !placements.some(row => row.entityRef === ref && row.use === use)) p.fail(new SfForwardedCopy("/source_51ab824f098f1bcf23a884c0",'实体候选引用未完整交付的地点或持有人'))
     }
-    if (proposals.filter(row => row.templateKey === proposal.templateKey).length > p.integer(template.remainingInstances, 'entity template remaining', 1, Number.MAX_SAFE_INTEGER)) p.fail('实体候选超过模板实例余额')
+    if (proposals.filter(row => row.templateKey === proposal.templateKey).length > p.integer(template.remainingInstances, 'entity template remaining', 1, Number.MAX_SAFE_INTEGER)) p.fail(new SfForwardedCopy("/source_2863805138bc6bf97ca348f6",'实体候选超过模板实例余额'))
     cost += p.integer(template.instanceCost, 'entity instance cost', 1, 3)
   }
-  if (cost > remaining) p.fail('实体候选及初始装备超过原咨询余额')
+  if (cost > remaining) p.fail(new SfForwardedCopy("/source_f32f9a9c60fb22bd4e466c54",'实体候选及初始装备超过原咨询余额'))
   return { selection, proposals }
 }

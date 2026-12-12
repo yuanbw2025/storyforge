@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { TtrpgOpenEntityPlanV2 } from './open-entity-contract'
 import type { TtrpgOpenRunStateV1 } from './open-runtime-contract'
 import { canonicalStringify as stable } from '../agent/run/hash'
@@ -14,18 +15,18 @@ export interface TtrpgOpenEntityModelOriginV1 {
   call: TtrpgOpenModelCallV1; candidateHash: string; runOriginJson: string; artifactRefs: ExactRunArtifactIdentityV1[];
 }
 export function parseTtrpgOpenEntityArtifactRefsV1(value: unknown) {
-  if (!Array.isArray(value) || !value.length || value.length > 1000) p.fail('模型实体计划缺少有界的原始证据引用')
+  if (!Array.isArray(value) || !value.length || value.length > 1000) p.fail(new SfForwardedCopy("/source_a36f9facda0d0b0ee79c9af5",'模型实体计划缺少有界的原始证据引用'))
   return extractExactArtifactOwnerRootsV1({ refsJson: JSON.stringify(value) }, [{ field: 'refsJson', path: [] }])
 }
 export function parseTtrpgOpenEntityModelOriginV1(value: unknown): TtrpgOpenEntityModelOriginV1 {
   const r = p.record(value, ['schema', 'version', 'call', 'candidateHash', 'runOriginJson', 'artifactRefs'], 'entity model origin')
   const call = parseTtrpgOpenModelCallV1(r.call)
   if (call.skillId !== 'prose.ttrpg-open-entity-propose' || call.stepId !== 'ttrpg.open.entity-propose' || call.attempt !== 1
-    || call.actorKey !== 'gm' || call.status !== 'succeeded' || !call.entityProposal) p.fail('模型实体计划只能引用本次成功的原实体请求')
-  if (typeof r.runOriginJson !== 'string' || !r.runOriginJson.trim() || r.runOriginJson.length > 8_000_000) p.fail('模型实体计划缺少完整原 Run 证据')
+    || call.actorKey !== 'gm' || call.status !== 'succeeded' || !call.entityProposal) p.fail(new SfForwardedCopy("/source_da201709623dabf9962b0d3e",'模型实体计划只能引用本次成功的原实体请求'))
+  if (typeof r.runOriginJson !== 'string' || !r.runOriginJson.trim() || r.runOriginJson.length > 8_000_000) p.fail(new SfForwardedCopy("/source_ccc7ad557f440a00955900bc",'模型实体计划缺少完整原 Run 证据'))
   const artifactRefs = parseTtrpgOpenEntityArtifactRefsV1(r.artifactRefs)
   if (!artifactRefs.some(ref => ref.artifactKind === 'raw-response' && ref.contentHash === call.responseArtifactHash)
-    || !artifactRefs.some(ref => ref.artifactKind === 'rendered-request' && ref.contentHash === call.requestHash)) p.fail('模型实体计划缺少原请求或回答引用')
+    || !artifactRefs.some(ref => ref.artifactKind === 'rendered-request' && ref.contentHash === call.requestHash)) p.fail(new SfForwardedCopy("/source_b8a97b3475fc8d6d537b07a2",'模型实体计划缺少原请求或回答引用'))
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-entity-model-origin', 'entity model origin schema'),
     version: p.literal(r.version, 1, 'entity model origin version'), call,
     candidateHash: p.hash(r.candidateHash, 'entity original candidate'), runOriginJson: r.runOriginJson, artifactRefs }
@@ -38,7 +39,7 @@ export function ttrpgOpenModelEntityDisclosureV1(origin: TtrpgOpenEntityModelOri
   if (scope.audience === 'gm-only' ? !humanGm : oracleAudience === 'gm-only'
     || scope.audience === 'public' && (oracleAudience !== 'public' || template.audience !== 'public')
     || scope.recipientActorKeys.some(key => !selectedActorKeys.includes(key)
-      || !ttrpgOpenEntityReferenceVisibleV1(template.audience, template.knownByActorKeys, key, false, false))) p.fail('模型实体不得扩大原咨询、模板或本次接收者范围')
+      || !ttrpgOpenEntityReferenceVisibleV1(template.audience, template.knownByActorKeys, key, false, false))) p.fail(new SfForwardedCopy("/source_a850a53a0df90778088143c0",'模型实体不得扩大原咨询、模板或本次接收者范围'))
   return { audience: scope.audience, recipientActorKeys: [...scope.recipientActorKeys] }
 }
 
@@ -51,5 +52,5 @@ export function assertTtrpgOpenEntityModelPlanCallV1(plan: TtrpgOpenEntityPlanV2
     || call.runtimeSourceHash !== plan.runtimeSourceHash || call.admissionStateHash !== plan.mechanicalStateHash
     || stable(selection.oracleSourceRef) !== stable(plan.oracleSourceRef)
     || plan.items.some(item => !selection.templateKeys.includes(item.proposal.templateKey)
-      || [item.proposal.locationRef, item.proposal.ownerRef].some(ref => ref !== null && !selection.placementRefs.includes(ref)))) p.fail('模型实体计划不是本次原成功请求、机械状态或完整选择')
+      || [item.proposal.locationRef, item.proposal.ownerRef].some(ref => ref !== null && !selection.placementRefs.includes(ref)))) p.fail(new SfForwardedCopy("/source_c6af6e31af070e1f32ff5d02",'模型实体计划不是本次原成功请求、机械状态或完整选择'))
 }

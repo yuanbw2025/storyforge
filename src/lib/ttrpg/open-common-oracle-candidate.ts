@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Independent common candidate kind; old GM candidates cannot be relabelled as common output. */
 import type { TtrpgOpenOracleCandidateV1 } from './open-oracle-candidate'
@@ -23,7 +24,7 @@ export function parseTtrpgOpenCommonOracleSemanticCandidateV1(output: string, de
     parse: value => p.record(value, ['interpretation', 'facts'], 'common Oracle output') })
   const result = parseTtrpgOpenOracleSemanticFieldsV1(root, { contract: { factPolicy: contract.factPolicy, selectedActorKeys: contract.recipientActorKeys },
     packet, runtimePolicy: delivered.runtimeIdentityScope ?? undefined })
-  if (result.facts.some(fact => fact.audience !== packet.audience)) p.fail('共同事实候选必须保持本次原咨询的准确共同范围，不能创造私域事实')
+  if (result.facts.some(fact => fact.audience !== packet.audience)) p.fail(new SfForwardedCopy("/source_33151665f06c25fbf297ad1d",'共同事实候选必须保持本次原咨询的准确共同范围，不能创造私域事实'))
   return result
 }
 

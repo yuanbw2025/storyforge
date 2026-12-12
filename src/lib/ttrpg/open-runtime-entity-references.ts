@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Immutable instance identities for versioned consumers. A snapshot grants no read, action or adoption permission. */
 import type { TtrpgOpenOracleReceiptV1 } from './open-oracle-contract'
 import type { TtrpgRuntimeContentV2 } from './content-version'
@@ -39,14 +40,14 @@ export function parseTtrpgOpenRuntimeEntityReferencesV1(value: unknown): TtrpgOp
     const entityRef = p.key(row.entityRef, 'committed instance identity'), audience = p.oneOf(row.audience, p.AUDIENCES, 'committed instance audience')
     const recipientActorKeys = p.keys(row.recipientActorKeys, 'committed instance recipients', 1000)
     if (!/^entity\.[a-f0-9]{48}(?:\.equipment\.(?:0|[1-9][0-9]*))?$/.test(entityRef)
-      || audience === 'gm-only' && recipientActorKeys.length || audience === 'private' && !recipientActorKeys.length) p.fail('运行实例引用身份或准确接收者不闭合')
+      || audience === 'gm-only' && recipientActorKeys.length || audience === 'private' && !recipientActorKeys.length) p.fail(new SfForwardedCopy("/source_3e9e4b11f4b09e1afc1b70ea",'运行实例引用身份或准确接收者不闭合'))
     return { entityRef, kind: p.oneOf(row.kind, ['actor', 'location', 'item'], 'committed instance kind'), templateKey: p.key(row.templateKey, 'original instance definition'),
       dynamicTemplateKey: p.nullable(row.dynamicTemplateKey, p.key, 'original dynamic instance template'), audience, recipientActorKeys,
       sourceRef: parseTtrpgOpenSourceRefV1(row.sourceRef), operationKey: p.key(row.operationKey, 'original instance operation'), planHash: p.hash(row.planHash, 'original instance plan') }
   }, 10000)
   const keys = references.map(row => row.entityRef)
   p.unique(keys, 'runtime entity reference identities')
-  if (stable(keys) !== stable([...keys].sort())) p.fail('运行实例引用须保留规范顺序')
+  if (stable(keys) !== stable([...keys].sort())) p.fail(new SfForwardedCopy("/source_34fcb2b3a7d0d67ba44a86db",'运行实例引用须保留规范顺序'))
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-runtime-entity-references', 'runtime entity reference schema'), version: p.literal(r.version, 1, 'runtime entity reference version'),
     runtimeSourceHash: p.hash(r.runtimeSourceHash, 'runtime reference source'), rulePackContentHash: p.hash(r.rulePackContentHash, 'runtime reference rules'), references,
     snapshotHash: p.hash(r.snapshotHash, 'runtime reference snapshot hash') }
@@ -61,12 +62,12 @@ function referenceBody(input: Journal & { entityRefs?: readonly string[] }) {
   p.unique(originKeys, 'runtime entity creation events')
   const origins = new Map(operations.map((row, index) => [originKeys[index], row]))
   const eligible = catalog.filter(row => row.dynamic)
-  if (input.entityRefs && (new Set(input.entityRefs).size !== input.entityRefs.length || input.entityRefs.some(key => !eligible.some(row => row.entityKey === key)))) p.fail('运行实例引用选择包含重复、未创建或冻结绑定身份')
+  if (input.entityRefs && (new Set(input.entityRefs).size !== input.entityRefs.length || input.entityRefs.some(key => !eligible.some(row => row.entityKey === key)))) p.fail(new SfForwardedCopy("/source_271113b8289523e77b595e75",'运行实例引用选择包含重复、未创建或冻结绑定身份'))
   const references = eligible.filter(row => !input.entityRefs || input.entityRefs.includes(row.entityKey)).map(row => {
     const operation = origins.get(sourceKey(row.sourceRef!))
-      ?? p.fail('运行实例引用缺少原创建回执')
+      ?? p.fail(new SfForwardedCopy("/source_547e131879eb7988de390e8f",'运行实例引用缺少原创建回执'))
     if (operation.plan.runtimeSourceHash !== input.runtimeSourceHash || operation.plan.rulePackContentHash !== input.content.rulePack.contentHash
-      || operation.plan.frozenContentJson !== frozenContentJson) p.fail('运行实例引用不属于实际冻结来源和原定义')
+      || operation.plan.frozenContentJson !== frozenContentJson) p.fail(new SfForwardedCopy("/source_6de4aa2e09fe2384361ced83",'运行实例引用不属于实际冻结来源和原定义'))
     return { entityRef: row.entityKey, kind: row.kind, templateKey: row.templateKey, dynamicTemplateKey: row.dynamicTemplateKey,
       audience: row.audience, recipientActorKeys: [...row.recipientActorKeys], sourceRef: { ...row.sourceRef! },
       operationKey: operation.plan.operationKey, planHash: operation.plan.planHash }
@@ -98,12 +99,12 @@ export function assertTtrpgOpenSituationRuntimeReferenceJournalV1(input: {
     && input.recipientActorKeys.every(actor => ttrpgOpenEntityReferenceVisibleV1(row.audience, row.recipientActorKeys, actor, false, true)))
     .sort((a, b) => a.entityRef < b.entityRef ? -1 : a.entityRef > b.entityRef ? 1 : 0)
   if (!snapshot.references.length || snapshot.rulePackContentHash !== input.rulePackContentHash || stable(snapshot.references) !== stable(eligible)
-    || eligible.some(row => row.sourceRef.sessionKey === input.consumerRef.sessionKey && row.sourceRef.sequence >= input.consumerRef.sequence)) p.fail('局势实例读取策略没有准确的原创建切点及本次接收者范围')
+    || eligible.some(row => row.sourceRef.sessionKey === input.consumerRef.sessionKey && row.sourceRef.sequence >= input.consumerRef.sequence)) p.fail(new SfForwardedCopy("/source_3e424f17208cdbd3e25e0278",'局势实例读取策略没有准确的原创建切点及本次接收者范围'))
 }
 /** Hash verification establishes portable integrity only; the actual journal must be matched separately. */
 export async function verifyTtrpgOpenRuntimeEntityReferencesHashV1(value: TtrpgOpenRuntimeEntityReferencesV1) {
   const { snapshotHash, ...body } = parseTtrpgOpenRuntimeEntityReferencesV1(value)
-  if (await hash(body) !== snapshotHash) p.fail('运行实例引用快照已经损坏')
+  if (await hash(body) !== snapshotHash) p.fail(new SfForwardedCopy("/source_fe4f99ff241e58a9de97123e",'运行实例引用快照已经损坏'))
 }
 export async function assertTtrpgOpenRuntimeEntityReferencesMatchV1(input: Journal & { snapshot: TtrpgOpenRuntimeEntityReferencesV1 } & (
   { mode: 'current'; entityRefs?: readonly string[] } | { mode: 'historical'; consumerRef: TtrpgOpenSourceRefV1 }
@@ -111,11 +112,11 @@ export async function assertTtrpgOpenRuntimeEntityReferencesMatchV1(input: Journ
   await verifyTtrpgOpenRuntimeEntityReferencesHashV1(input.snapshot)
   const snapshot = parseTtrpgOpenRuntimeEntityReferencesV1(input.snapshot)
   const actual = await createTtrpgOpenRuntimeEntityReferencesV1({ ...input, ...(input.mode === 'current' && input.entityRefs ? { entityRefs: input.entityRefs } : {}) })
-  if (snapshot.runtimeSourceHash !== actual.runtimeSourceHash || snapshot.rulePackContentHash !== actual.rulePackContentHash) p.fail('运行实例引用属于其他冻结来源')
+  if (snapshot.runtimeSourceHash !== actual.runtimeSourceHash || snapshot.rulePackContentHash !== actual.rulePackContentHash) p.fail(new SfForwardedCopy("/source_443090ede5ed01cdcc0aefeb",'运行实例引用属于其他冻结来源'))
   if (input.mode === 'current') {
-    if (stable(snapshot) !== stable(actual)) p.fail('运行实例引用与当前完整选择不一致')
+    if (stable(snapshot) !== stable(actual)) p.fail(new SfForwardedCopy("/source_cb28c7efc0b9c71c998f66df",'运行实例引用与当前完整选择不一致'))
   } else if (snapshot.references.some(row => !actual.references.some(original => stable(original) === stable(row))
-    || row.sourceRef.sessionKey === input.consumerRef.sessionKey && row.sourceRef.sequence >= input.consumerRef.sequence)) p.fail('历史运行实例引用没有准确的先前实际创建来源')
+    || row.sourceRef.sessionKey === input.consumerRef.sessionKey && row.sourceRef.sequence >= input.consumerRef.sequence)) p.fail(new SfForwardedCopy("/source_608ba5755b5ed863a7c11c2c",'历史运行实例引用没有准确的先前实际创建来源'))
 }
 
 /** Versioned Oracle identity scope. Integrity alone never grants viewer, model or adoption authority. */
@@ -158,7 +159,7 @@ export function assertTtrpgOpenOracleRuntimeReferenceJournalV1(input: {
     || snapshot.runtimeSourceHash !== input.runtimeSourceHash || snapshot.rulePackContentHash !== input.rulePackContentHash
     || stable(snapshot.references) !== stable(expected)
     || input.oracle.sourceRef.sessionKey === input.consumerRef.sessionKey && input.oracle.sourceRef.sequence >= input.consumerRef.sequence) {
-    p.fail('Oracle 实例策略缺少准确原咨询、先前创建切点或本次全部接收者权限')
+    p.fail(new SfForwardedCopy("/source_44ed670dee6cdcd4ad601d08",'Oracle 实例策略缺少准确原咨询、先前创建切点或本次全部接收者权限'))
   }
   return policy
 }
@@ -204,7 +205,7 @@ type NormalizationOrigin = Omit<NormalizationSource, 'content' | 'runtime'> & {
   runtime: Pick<TtrpgRuntimeStateV2, 'sessionKey' | 'openRun' | 'branchLineage'>; rulePackContentHash: string; recipientActorKeys: readonly string[] }
 function currentNormalizationOrigin(input: NormalizationSource): NormalizationOrigin {
   const recipients = input.runtime.authorization?.selectedActorKeys
-  if (!recipients?.length) p.fail('实例归一需要当前本局已完成的 Session Zero')
+  if (!recipients?.length) p.fail(new SfForwardedCopy("/source_b435c14983c1863771c9cde5",'实例归一需要当前本局已完成的 Session Zero'))
   return { ...input, rulePackContentHash: input.content.rulePack.contentHash, recipientActorKeys: recipients }
 }
 function normalizationSource(input: NormalizationOrigin) {
@@ -231,9 +232,9 @@ function normalizationSource(input: NormalizationOrigin) {
     || stable(review.oracleSourceRef) !== stable(policy.oracleSourceRef) || review.audience !== policy.audience
     || consumerRef.sessionKey !== runtime.sessionKey
     || review.sourceRef.sessionKey === consumerRef.sessionKey && review.sourceRef.sequence >= consumerRef.sequence
-    || policy.audience === 'party' && recipients.some(key => !policy.recipientActorKeys.includes(key))) p.fail('实例归一需要原已接受解释、成功的新 Oracle 实例来源及本次准确接收者；旧归一或新加入角色不能借用')
+    || policy.audience === 'party' && recipients.some(key => !policy.recipientActorKeys.includes(key))) p.fail(new SfForwardedCopy("/source_da9e556d25b39486175b78c2",'实例归一需要原已接受解释、成功的新 Oracle 实例来源及本次准确接收者；旧归一或新加入角色不能借用'))
   if (review.choices.some(choice => choice.decision === 'discard' && !eligible({ audience: review.proposals[choice.proposalIndex].audience,
-    recipientActorKeys: review.proposals[choice.proposalIndex].knownByActorKeys }, policy.audience, recipients))) p.fail('原弃用提案含本次范围不能读取的私域内容，不能删减原决定或扩大密级来归一')
+    recipientActorKeys: review.proposals[choice.proposalIndex].knownByActorKeys }, policy.audience, recipients))) p.fail(new SfForwardedCopy("/source_0baf1977e7b5ee39b32d7ae9",'原弃用提案含本次范围不能读取的私域内容，不能删减原决定或扩大密级来归一'))
   assertTtrpgOpenOracleRuntimeReferenceJournalV1({ policy, operations: run!.entityOperations ?? [], oracle,
     recipientActorKeys: policy.recipientActorKeys, runtimeSourceHash: input.runtimeSourceHash,
     rulePackContentHash: input.rulePackContentHash, consumerRef: epoch.startedRef })
@@ -249,13 +250,13 @@ export function assertTtrpgOpenNormalizationRuntimeReferenceJournalV1(input: Nor
 export function assertTtrpgOpenNormalizationRuntimeReferenceOriginV1(input: NormalizationOrigin & { policy: TtrpgOpenNormalizationRuntimeReferencePolicyV1 }) {
   const policy = parseTtrpgOpenNormalizationRuntimeReferencePolicyV1(input.policy), source = normalizationSource(input)
   if (stable(policy.reviewSourceRef) !== stable(source.review.sourceRef) || policy.reviewHash !== source.review.reviewHash
-    || stable(policy.oraclePolicy) !== stable(source.policy) || stable(policy.recipientActorKeys) !== stable(source.recipients)) p.fail('实例归一策略更换了原解释、创建范围或当前接收者')
+    || stable(policy.oraclePolicy) !== stable(source.policy) || stable(policy.recipientActorKeys) !== stable(source.recipients)) p.fail(new SfForwardedCopy("/source_17c691ed753b7aa18406dcd4",'实例归一策略更换了原解释、创建范围或当前接收者'))
   return policy
 }
 /** Source-contract foundation only: no window, model read, request, write or execution permission. */
 export async function createTtrpgOpenNormalizationRuntimeReferencePolicyV1(input: NormalizationSource): Promise<TtrpgOpenNormalizationRuntimeReferencePolicyV1> {
   const source = resolveTtrpgOpenNormalizationRuntimeSourceV1(input), { reviewHash, ...body } = source.review
-  if (await hash(body) !== reviewHash) p.fail('实例归一的原已接受解释 hash 与完整正文不一致')
+  if (await hash(body) !== reviewHash) p.fail(new SfForwardedCopy("/source_2e5c32a3c5c4d8c3bd46bc26",'实例归一的原已接受解释 hash 与完整正文不一致'))
   await verifyTtrpgOpenOracleRuntimeReferencePolicyHashV1(source.policy)
   return assertTtrpgOpenNormalizationRuntimeReferenceJournalV1({ ...input, policy: {
     schema: 'storyforge.ttrpg-open-normalization-runtime-reference-policy', version: 1,

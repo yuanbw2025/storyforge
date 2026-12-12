@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Review a CPU frontend response against an actual accepted narration. A
  * serialized preview is untrusted evidence, not a model execution capability. */
 import { readTtrpgOpenReviewedVoiceScriptV1, type TtrpgOpenVoiceScriptReviewV1 } from './open-voice-script-service'
@@ -58,9 +59,9 @@ export async function prepareTtrpgOpenVoiceReadingReviewV1(input: TtrpgOpenAudio
 export async function readTtrpgOpenReviewedVoiceReadingV1(input: TtrpgOpenAudioReadInputV1 & { review: TtrpgOpenVoiceReadingReviewV1 }) {
   const request = owner(input), review = input.review, proof = issued.get(review)
   const unchanged = () => !!proof && canonicalStringify(proof.input) === canonicalStringify(request) && proof.body === canonicalStringify(review)
-  if (!proof || !unchanged()) p.fail('请以本人身份重新核对原文与本机读法')
+  if (!proof || !unchanged()) p.fail(new SfForwardedCopy("/source_070f8d4529d81c9ba7cabfa1",'请以本人身份重新核对原文与本机读法'))
   const source = await readTtrpgOpenReviewedVoiceScriptV1({ ...request, review: proof.source })
-  if (!unchanged() || source.scriptHash !== review.scriptHash) p.fail('原文、接收者、身份或朗读审阅已变化')
+  if (!unchanged() || source.scriptHash !== review.scriptHash) p.fail(new SfForwardedCopy("/source_9142eace1f7e9f8429ebfebf",'原文、接收者、身份或朗读审阅已变化'))
   return { ...source, part: structuredClone(review.part), preview: structuredClone(review.preview), previewHash: review.previewHash,
     generationAllowed: false as const, adoptionAllowed: false as const }
 }

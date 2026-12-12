@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   RulePackV2,
@@ -1159,7 +1160,7 @@ export function parseTtrpgOpenFailureLogV1(value: unknown): TtrpgOpenFailureLogV
   ], 'openFailureLog')
   const recoveryAttempt = p.integer(row.recoveryAttempt, 'openFailureLog.recoveryAttempt', 0)
   const recoveryMaxAttempts = p.integer(row.recoveryMaxAttempts, 'openFailureLog.recoveryMaxAttempts', 0)
-  if (recoveryAttempt > recoveryMaxAttempts) p.fail('openFailureLog.recoveryAttempt不得超过recoveryMaxAttempts')
+  if (recoveryAttempt > recoveryMaxAttempts) p.fail(new SfForwardedCopy("/source_b42a1ba792b5f2075c5d491a",'openFailureLog.recoveryAttempt不得超过recoveryMaxAttempts'))
   return {
     sessionId: p.integer(row.sessionId, 'openFailureLog.sessionId'),
     atSequence: p.integer(row.atSequence, 'openFailureLog.atSequence'),

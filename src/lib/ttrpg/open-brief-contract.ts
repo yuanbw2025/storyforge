@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Pure recap wire contracts, shared by source readers, candidates and receipt replay. */
 import { parseTtrpgOpenSourceRefV1 } from './open-coordination'
 import type { TtrpgOpenSourceRefV1 } from './open-coordination'
@@ -27,10 +28,10 @@ export function parseTtrpgOpenBriefV1(value: unknown, sources: readonly TtrpgOpe
     const row = p.record(value, ['text', 'sourceKeys'], 'recap paragraph')
     const sourceKeys = p.list(row.sourceKeys, 'actual recap citations', (value, label) => p.text(value, label, 512), 32, 1)
     p.unique(sourceKeys, 'recap paragraph citations')
-    if (sourceKeys.some(key => !keys.has(key))) p.fail('复盘引用了未实际交付的资料，不能杜撰或借用目录项')
+    if (sourceKeys.some(key => !keys.has(key))) p.fail(new SfForwardedCopy("/source_c2975c9ab2affd5b322ce46c",'复盘引用了未实际交付的资料，不能杜撰或借用目录项'))
     return { text: p.text(row.text, 'recap paragraph text', 4000), sourceKeys }
   }, 8, 1)
-  if (paragraphs.reduce((sum, paragraph) => sum + paragraph.text.length, 0) > 16000) p.fail('复盘正文超出完整记忆预算')
+  if (paragraphs.reduce((sum, paragraph) => sum + paragraph.text.length, 0) > 16000) p.fail(new SfForwardedCopy("/source_cb92b1d98754e8da1b6c45e0",'复盘正文超出完整记忆预算'))
   return { paragraphs }
 }
 
@@ -49,17 +50,17 @@ function parseAttribution(value: unknown, allowOriginals: boolean): TtrpgOpenBri
     'confirmed-session-fact': ['confirmed'], 'published-telegraph': ['observed'], 'retained-narration': ['narrated'], memory: ['observed', 'hearsay', 'belief'], 'known-identity': ['observed', 'hearsay', 'belief'] }
   if (!allowed[kind].includes(reliability) || (contextSourceKey === 'ttrpgOpenPartyMemory') !== (kind === 'memory')
     || (contextSourceKey === 'ttrpgOpenCommonIdentities') !== (kind === 'known-identity')
-    || kind === 'memory' && reliability !== 'observed' && observerKey === null) p.fail('引用类别、原可靠性或观察者不闭合')
+    || kind === 'memory' && reliability !== 'observed' && observerKey === null) p.fail(new SfForwardedCopy("/source_ca5dfa7bf03c6589c8021c88",'引用类别、原可靠性或观察者不闭合'))
   const origin = p.nullable(r.origin, (v, l) => p.oneOf(v, ['human-authored', 'model-reviewed'], l), 'attribution origin')
   const sourceRef = p.nullable(r.sourceRef, parseTtrpgOpenSourceRefV1, 'attribution source reference')
   if (kind === 'known-identity' && (observerKey !== null || sourceRef !== null || typeof r.citationKey !== 'string'
     || !/^identity\.[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(r.citationKey) || typeof r.resourceKey !== 'string'
-    || !r.resourceKey.endsWith(`:common-${r.citationKey}`))) p.fail('共同身份引用不得捏造个人观察者、私密来源或资源身份')
+    || !r.resourceKey.endsWith(`:common-${r.citationKey}`))) p.fail(new SfForwardedCopy("/source_b175110b36e5ba8e5e0a28fe",'共同身份引用不得捏造个人观察者、私密来源或资源身份'))
   if ((['memory', 'retained-narration'].includes(kind) ? origin === null || sourceRef === null : origin !== null)
-    || kind === 'retained-narration' && observerKey !== 'gm') p.fail('引用必须保留实际叙述/记忆来源，不能补造作者或观察者')
+    || kind === 'retained-narration' && observerKey !== 'gm') p.fail(new SfForwardedCopy("/source_e43e63e5acf4cdca403b22fa",'引用必须保留实际叙述/记忆来源，不能补造作者或观察者'))
   const originalSources = hasOriginals ? p.list(r.originalSources, 'flat original recap sources', v => parseAttribution(v, false), 1024, 1) : undefined
   if (originalSources && (kind !== 'memory' || origin !== 'model-reviewed'
-    || new Set(originalSources.map(source => `${source.resourceKey}:${source.contentHash}`)).size !== originalSources.length)) p.fail('原始来源只能由模型记忆继承且不得重复或递归嵌套')
+    || new Set(originalSources.map(source => `${source.resourceKey}:${source.contentHash}`)).size !== originalSources.length)) p.fail(new SfForwardedCopy("/source_7952ae9a91b665717f3b4e08",'原始来源只能由模型记忆继承且不得重复或递归嵌套'))
   return { citationKey: p.text(r.citationKey, 'attribution citation', 512), resourceKey: p.text(r.resourceKey, 'attribution resource', 2000),
     contextSourceKey, contentHash: p.hash(r.contentHash, 'actual source content hash'), kind, reliability, observerKey,
     origin, sourceRef, ...(originalSources ? { originalSources } : {}) }

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Portable, complete human review of one Oracle interpretation; no model or database access. */
 import type { TtrpgOpenSourceRefV1 } from './open-coordination'
 import { parseTtrpgOpenSourceRefV1 } from './open-coordination'
@@ -24,7 +25,7 @@ export function parseTtrpgOpenOracleReviewChoiceV1(value: unknown): TtrpgOpenOra
   const r = p.record(value, ['proposalIndex', 'decision', 'reason'], 'Oracle fact review choice')
   const decision = p.oneOf(r.decision, ['adopt', 'discard'], 'Oracle fact decision')
   const reason = p.nullable(r.reason, (v,l) => p.text(v,l,2000), 'Oracle fact reason')
-  if ((decision === 'discard') !== (reason !== null)) p.fail('弃用必须有原因，采用不能夹带另一份提案')
+  if ((decision === 'discard') !== (reason !== null)) p.fail(new SfForwardedCopy("/source_336dff1a19ab8e75914d42fb",'弃用必须有原因，采用不能夹带另一份提案'))
   return { proposalIndex: p.integer(r.proposalIndex, 'Oracle proposal index', 0, 2), decision, reason }
 }
 export function parseTtrpgOpenOracleReviewV1(value: unknown): TtrpgOpenOracleReviewV1 {
@@ -42,7 +43,7 @@ export function parseTtrpgOpenOracleReviewV1(value: unknown): TtrpgOpenOracleRev
     || choices.some((choice,index) => choice.proposalIndex !== index)
     || choices.filter(choice => choice.decision === 'adopt').length !== adoptedFactKeys.length
     || (interpretationDecision === 'reject' && (interpretationReason === null || adoptedFactKeys.length))
-    || (interpretationDecision === 'accept' && interpretationReason !== null)) p.fail('必须逐项明确处置全部提案；拒绝解释不能采用其中事实')
+    || (interpretationDecision === 'accept' && interpretationReason !== null)) p.fail(new SfForwardedCopy("/source_bf65a4b38e8caadafe2a2dc3",'必须逐项明确处置全部提案；拒绝解释不能采用其中事实'))
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-oracle-review', 'review schema'), version: p.literal(r.version, 1, 'review version'),
     sourceRef: parseTtrpgOpenSourceRefV1(r.sourceRef), authorizationEpochKey: p.key(r.authorizationEpochKey, 'review epoch'),
     viewerKey: p.key(r.viewerKey, 'review viewer'), requestKey: p.key(r.requestKey, 'review request'), runContractHash: p.hash(r.runContractHash, 'review contract'),
@@ -67,7 +68,7 @@ export function assertTtrpgOpenOracleReviewJournalV1(runtime: Pick<TtrpgRuntimeS
     const current = review.sourceRef.sessionKey === runtime.sessionKey
     const source = current ? runtime : runtime.branchLineage?.ancestors.find(ancestor => ancestor.sessionKey === review.sourceRef.sessionKey)?.snapshot
     const auth = source?.authorization, sourceRun = source?.openRun
-    if (!auth || !sourceRun || seen.has(review.requestKey)) p.fail('Oracle 审阅缺少唯一原授权来源')
+    if (!auth || !sourceRun || seen.has(review.requestKey)) p.fail(new SfForwardedCopy("/source_f0e8b82bcdc65fe083351fec",'Oracle 审阅缺少唯一原授权来源'))
     seen.add(review.requestKey)
     assertTtrpgOpenModelFactApproverV1(auth, review.viewerKey)
     const call = sourceRun.coordination.calls.find(call => call.requestKey === review.requestKey)
@@ -80,7 +81,7 @@ export function assertTtrpgOpenOracleReviewJournalV1(runtime: Pick<TtrpgRuntimeS
       || !epoch || epoch.viewerKey !== review.viewerKey || review.sourceRef.sequence <= epoch.startedRef.sequence
       || (epoch.closedRef !== null && review.sourceRef.sequence >= epoch.closedRef.sequence)
       || (!current && (!ttrpgOpenAncestorSourceAllowedV1(runtime.branchLineage, review.sourceRef, ['ttrpg.open.oracle.reviewed'])
-        || !sourceRun.oracleReviews?.some(original => stable(original) === stable(review))))) p.fail('Oracle 审阅的调用、咨询、窗口或祖先证明不闭合')
+        || !sourceRun.oracleReviews?.some(original => stable(original) === stable(review))))) p.fail(new SfForwardedCopy("/source_a24b0263bfdb3791f2cb9f8e",'Oracle 审阅的调用、咨询、窗口或祖先证明不闭合'))
     assertTtrpgOpenSemanticCallOriginV1(call,review.oracleSourceRef,review.normalizationOf)
     if (review.normalizationOf) {
       const ref = review.normalizationOf.sourceRef
@@ -90,21 +91,21 @@ export function assertTtrpgOpenOracleReviewJournalV1(runtime: Pick<TtrpgRuntimeS
       const semanticTuple = (fact: TtrpgOpenOracleFactProposalV1) => stable([fact.subjectRef,fact.predicateKey,fact.objectRef,fact.canonicalValue])
       const discarded = original?.choices.filter(choice => choice.decision === 'discard').map(choice => original.proposals[choice.proposalIndex]) ?? []
       if (!original || original.normalizationOf || original.interpretationDecision !== 'accept' || original.reviewHash !== review.normalizationOf.reviewHash
-        || review.interpretation !== original.interpretation || review.proposals.some(fact => discarded.some(rejected => semanticTuple(rejected) === semanticTuple(fact)))) p.fail('归一审阅不能更换已确认解释、嵌套归一或复活弃用事实')
+        || review.interpretation !== original.interpretation || review.proposals.some(fact => discarded.some(rejected => semanticTuple(rejected) === semanticTuple(fact)))) p.fail(new SfForwardedCopy("/source_a1a47382eae4625b9e639288",'归一审阅不能更换已确认解释、嵌套归一或复活弃用事实'))
     }
     const entries = run.factLedger?.entries.filter(entry => entry.modelCandidate?.reviewHash === review.reviewHash) ?? []
     if (stable(entries.map(entry => entry.fact.factKey)) !== stable(review.adoptedFactKeys)
       || entries.some(entry => stable(entry.sourceRef) !== stable(review.sourceRef) || entry.viewerKey !== review.viewerKey
         || entry.modelCandidate?.candidateHash !== review.candidateHash
         || review.choices[entry.modelCandidate!.proposalIndex]?.decision !== 'adopt'
-        || stable(ttrpgOpenOracleFactProposalFromFactV1(entry.fact)) !== stable(review.proposals[entry.modelCandidate!.proposalIndex]))) p.fail('Oracle 审阅与真实采用事实集合不一致')
+        || stable(ttrpgOpenOracleFactProposalFromFactV1(entry.fact)) !== stable(review.proposals[entry.modelCandidate!.proposalIndex]))) p.fail(new SfForwardedCopy("/source_8cc141215f12eace2dadbdd7",'Oracle 审阅与真实采用事实集合不一致'))
   }
   if (run.factLedger?.entries.some(entry => entry.modelCandidate?.reviewHash
-    && !run.oracleReviews!.some(review => review.reviewHash === entry.modelCandidate!.reviewHash))) p.fail('批次事实缺少完整审阅回执')
+    && !run.oracleReviews!.some(review => review.reviewHash === entry.modelCandidate!.reviewHash))) p.fail(new SfForwardedCopy("/source_f01f2f5a14703053efbd63cf",'批次事实缺少完整审阅回执'))
 }
 export async function verifyTtrpgOpenOracleReviewHashesV1(reviews: readonly TtrpgOpenOracleReviewV1[]): Promise<void> {
   for (const review of reviews) {
     const { reviewHash, ...body } = parseTtrpgOpenOracleReviewV1(review)
-    if (reviewHash !== await hashProductProductionValueV2(body)) p.fail('Oracle 审阅字节或所选提案已变化')
+    if (reviewHash !== await hashProductProductionValueV2(body)) p.fail(new SfForwardedCopy("/source_cc4452673d58ce9d1b82d569",'Oracle 审阅字节或所选提案已变化'))
   }
 }

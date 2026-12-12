@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Author-owned pending-release intent, independent of runtime continuation authority. */
 import type { TtrpgOpenAuthoringV1, TtrpgCampaignContentV2, TtrpgSituationTemplateV1, TtrpgPredicateV1,
   TtrpgOpenEffectPlanTemplateV1, TtrpgOpenEffectPrimitiveV1 } from './open-contract'
@@ -53,24 +54,24 @@ export function ttrpgCompatibleOpeningAuthoringBaseV1(campaign: TtrpgCampaignCon
 export function assertTtrpgCompatibleOpeningAuthoringV1(base: TtrpgOpenAuthoringV1, next: TtrpgOpenAuthoringV1): string[] {
   p.unique(next.situationTemplates.flatMap(t => t.evidence.map(e => e.clueRef)), 'new opening evidence')
   const byKey = new Map(next.situationTemplates.map(t => [t.templateKey, t]))
-  if (base.situationTemplates.some(t => stable(t) !== stable(byKey.get(t.templateKey)))) p.fail('兼容开局必须保留已发布的全部原局势定义')
+  if (base.situationTemplates.some(t => stable(t) !== stable(byKey.get(t.templateKey)))) p.fail(new SfForwardedCopy("/source_580491ed7c5fda8422580ccb",'兼容开局必须保留已发布的全部原局势定义'))
   const previous = new Set(base.situationTemplates.map(t => t.templateKey))
   const added = next.situationTemplates.filter(t => !previous.has(t.templateKey)).map(t => t.templateKey)
-  if (!added.length || !next.openingSituationKeys.some(k => added.includes(k))) p.fail('请新增至少一个局势，并明确选为新版本开局')
+  if (!added.length || !next.openingSituationKeys.some(k => added.includes(k))) p.fail(new SfForwardedCopy("/source_3970a749025d232915a36907",'请新增至少一个局势，并明确选为新版本开局'))
   for (const template of next.situationTemplates.filter(t => !previous.has(t.templateKey))) for (const evidence of template.evidence) {
     for (const slot of discoverySlots) {
       const ref = evidence.discoveryPolicy[slot]
       if (ref === null) continue
-      const plan = next.effectPlanTemplates.find(plan => plan.planKey === ref) ?? p.fail('新开局发现路径引用了缺失后果模板')
+      const plan = next.effectPlanTemplates.find(plan => plan.planKey === ref) ?? p.fail(new SfForwardedCopy("/source_16be8d35018abfaf91eae7d1",'新开局发现路径引用了缺失后果模板'))
       assertLocalKnowledge(plan, evidence)
     }
   }
   if (!base.stageClosurePolicy || !next.stageClosurePolicy
-    || next.stageClosurePolicy.maximumWorldTurns > base.stageClosurePolicy.maximumWorldTurns) p.fail('兼容开局不得提高单局世界轮次上限')
+    || next.stageClosurePolicy.maximumWorldTurns > base.stageClosurePolicy.maximumWorldTurns) p.fail(new SfForwardedCopy("/source_18299b6cb0b9bf5b1fb96ddd",'兼容开局不得提高单局世界轮次上限'))
   appendedTtrpgCompatibleOpeningEffectPlanKeysV2(base, next)
   const allowed = new Set(['situationTemplates', 'openingSituationKeys', 'stageClosurePolicy', 'effectPlanTemplates'])
   const rest = (v: TtrpgOpenAuthoringV1) => Object.fromEntries(Object.entries(v).filter(([k]) => !allowed.has(k)))
-  if (stable(rest(base)) !== stable(rest(next))) p.fail('兼容开局只允许追加局势、选择开局和修订阶段安排；原规则、压力、事实及运行边界须保留')
+  if (stable(rest(base)) !== stable(rest(next))) p.fail(new SfForwardedCopy("/source_7ec269f6f448c627505d93c4",'兼容开局只允许追加局势、选择开局和修订阶段安排；原规则、压力、事实及运行边界须保留'))
   return added
 }
 
@@ -83,7 +84,7 @@ const localPlanKey = (templateKey: string, index: number) => p.key(`${templateKe
 /** Only a discovery's own local clue can be granted; recipients remain runtime-validated. */
 function assertLocalKnowledge(plan: TtrpgOpenEffectPlanTemplateV1, evidence: Evidence): void {
   if (planEffects(plan).some(effect => effect.family === 'knowledge' && effect.evidenceRef !== evidence.clueRef)) {
-    p.fail('复制的知识后果必须绑定本局势中该线索的明确发现路径')
+    p.fail(new SfForwardedCopy("/source_dd6849d4b4678764a281460b",'复制的知识后果必须绑定本局势中该线索的明确发现路径'))
   }
 }
 function copyDiscoveryPlan(plan: TtrpgOpenEffectPlanTemplateV1, index: number, templateKey: string,
@@ -93,7 +94,7 @@ function copyDiscoveryPlan(plan: TtrpgOpenEffectPlanTemplateV1, index: number, t
   const copyEffect = (effect: TtrpgOpenEffectPrimitiveV1): TtrpgOpenEffectPrimitiveV1 => {
     const effectKey = p.key(`${planKey}.effect.${++serial}`, 'new discovery effect')
     if (effect.family !== 'knowledge') return { ...structuredClone(effect), effectKey }
-    const evidenceRef = clues.get(effect.evidenceRef) ?? p.fail('复制的知识后果引用了非本局势线索')
+    const evidenceRef = clues.get(effect.evidenceRef) ?? p.fail(new SfForwardedCopy("/source_54124be71d16766853a67bfb",'复制的知识后果引用了非本局势线索'))
     return { ...effect, effectKey, evidenceRef }
   }
   return { ...structuredClone(plan), planKey, effects: plan.effects.map(copyEffect), alternatives: plan.alternatives.map((alternative, i) => ({
@@ -114,16 +115,16 @@ export function cloneTtrpgCompatibleOpeningTemplateWithEffectsV2(input: {
     const ref = evidence.discoveryPolicy[slot]
     if (ref === null) continue
     const index = effectPlanTemplates.findIndex(plan => plan.planKey === ref)
-    const plan = effectPlanTemplates[index] ?? p.fail('复制的发现路径引用了缺失后果模板')
+    const plan = effectPlanTemplates[index] ?? p.fail(new SfForwardedCopy("/source_88271b0bf735cf3d16a8a23e",'复制的发现路径引用了缺失后果模板'))
     assertLocalKnowledge(plan, evidence)
     if (!planEffects(plan).some(effect => effect.family === 'knowledge')) continue
     const copy = copied.get(ref) ?? copyDiscoveryPlan(plan, index, templateKey, clues)
-    if (effectPlanTemplates.some(existing => existing.planKey === copy.planKey)) p.fail('复制的新知识后果身份已存在')
+    if (effectPlanTemplates.some(existing => existing.planKey === copy.planKey)) p.fail(new SfForwardedCopy("/source_fe595cd840d2bfbd24db4088",'复制的新知识后果身份已存在'))
     copied.set(ref, copy); template.evidence[i].discoveryPolicy[slot] = copy.planKey
   }
   for (const ref of [original.noInterventionOutcome.effectPlanRef, ...original.consequences.map(c => c.effectPlanRef)]) {
     if (ref !== null && effectPlanTemplates.some(plan => plan.planKey === ref && planEffects(plan).some(effect => effect.family === 'knowledge'))) {
-      p.fail('复制的知识后果只能用于明确的线索发现路径')
+      p.fail(new SfForwardedCopy("/source_5cbb8a5f3d921a93e7f32f5c",'复制的知识后果只能用于明确的线索发现路径'))
     }
   }
   return { template, effectPlanTemplates: [...copied.values()] }
@@ -133,18 +134,18 @@ export function cloneTtrpgCompatibleOpeningTemplateWithEffectsV2(input: {
 export function appendedTtrpgCompatibleOpeningEffectPlanKeysV2(base: OpeningEffects, next: OpeningEffects): string[] {
   p.unique(next.effectPlanTemplates.map(plan => plan.planKey), 'new opening effect plans')
   if (stable(next.effectPlanTemplates.slice(0, base.effectPlanTemplates.length)) !== stable(base.effectPlanTemplates)) {
-    p.fail('兼容开局必须完整保留已发布的原后果模板及顺序')
+    p.fail(new SfForwardedCopy("/source_520b5168aa4f24a0e307d945",'兼容开局必须完整保留已发布的原后果模板及顺序'))
   }
   const added = next.effectPlanTemplates.slice(base.effectPlanTemplates.length)
   const oldKeys = new Set(base.situationTemplates.map(template => template.templateKey))
   const templates = next.situationTemplates.filter(template => !oldKeys.has(template.templateKey))
   for (const plan of added) {
     if (templates.some(template => template.noInterventionOutcome.effectPlanRef === plan.planKey || template.consequences.some(c => c.effectPlanRef === plan.planKey))) {
-      p.fail('兼容开局的新知识后果只能用于线索发现路径')
+      p.fail(new SfForwardedCopy("/source_0f681b11aaf2f1dfff4bc09e",'兼容开局的新知识后果只能用于线索发现路径'))
     }
     const uses = templates.flatMap(template => template.evidence.flatMap(evidence => discoverySlots
       .filter(slot => evidence.discoveryPolicy[slot] === plan.planKey).map(slot => ({ template, evidence, slot }))))
-    if (!uses.length) p.fail('兼容开局不得追加未使用的后果模板')
+    if (!uses.length) p.fail(new SfForwardedCopy("/source_e63aa2453c8d32601f07caf5",'兼容开局不得追加未使用的后果模板'))
     for (const use of uses) {
       assertLocalKnowledge(plan, use.evidence)
       const matching = base.situationTemplates.some(original => {
@@ -157,7 +158,7 @@ export function appendedTtrpgCompatibleOpeningEffectPlanKeysV2(base: OpeningEffe
           && stable(evidence.discoveryPolicy) === stable(use.evidence.discoveryPolicy)
           && stable(expected.effectPlanTemplates.find(candidate => candidate.planKey === plan.planKey)) === stable(plan)
       })
-      if (!matching) p.fail('兼容开局只能追加保留原机械、权限及发现路径的本地知识后果副本')
+      if (!matching) p.fail(new SfForwardedCopy("/source_6b1429cee386cc5c0da63034",'兼容开局只能追加保留原机械、权限及发现路径的本地知识后果副本'))
     }
   }
   return added.map(plan => plan.planKey)
@@ -166,7 +167,7 @@ export function appendedTtrpgCompatibleOpeningEffectPlanKeysV2(base: OpeningEffe
 /** New local identities preserve the copied graph without colliding with published evidence. */
 export function cloneTtrpgCompatibleOpeningTemplateV1(original: TtrpgSituationTemplateV1, templateKey: string, title: string): TtrpgSituationTemplateV1 {
   p.key(templateKey, 'new opening template'); p.text(title, 'new opening title', 300)
-  if (templateKey === original.templateKey) p.fail('复制的新开局必须有独立身份')
+  if (templateKey === original.templateKey) p.fail(new SfForwardedCopy("/source_b5eed0933fa02e3f798db124",'复制的新开局必须有独立身份'))
   const obstacles = new Map(original.obstacles.map((o, i) => [o.obstacleKey, p.key(`${templateKey}.obstacle.${i + 1}`, 'new obstacle')]))
   const points = new Map(original.interventionPoints.map((o, i) => [o.pointKey, p.key(`${templateKey}.point.${i + 1}`, 'new point')]))
   const clues = new Map(original.evidence.map((o, i) => [o.clueRef, p.key(`${templateKey}.evidence.${i + 1}`, 'new evidence')]))

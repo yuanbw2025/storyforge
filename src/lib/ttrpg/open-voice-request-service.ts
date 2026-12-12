@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Human request lifecycle only. No transport or model implementation lives in
  * this module, and a stored reservation never restores an in-memory grant. */
 import { readTtrpgOpenReviewedVoiceReadingV1, type TtrpgOpenVoiceReadingReviewV1 } from './open-voice-reading-service'
@@ -36,7 +37,7 @@ export async function reserveTtrpgOpenVoiceRequestV1(request: TtrpgOpenAudioRead
     p.literal(confirmation.decision, TTRPG_OPEN_VOICE_CONFIRM_READING_DECISION_V1, 'explicit original reading confirmation')
     const checked = await readTtrpgOpenReviewedVoiceReadingV1({ ...input, review: confirmation.review })
     if (checked.scriptHash !== reviewed.scriptHash || canonicalStringify(checked.part) !== canonicalStringify(part)
-      || checked.preview.status !== 'ready-for-reading-review' || checked.preview.normalizedText === null || checked.preview.normalizedTextSha256 === null) p.fail('请先解决读法问题，并明确确认同一原文片段的准确读法')
+      || checked.preview.status !== 'ready-for-reading-review' || checked.preview.normalizedText === null || checked.preview.normalizedTextSha256 === null) p.fail(new SfForwardedCopy("/source_ea7936cbf783248d6ddc8336",'请先解决读法问题，并明确确认同一原文片段的准确读法'))
     const preview = checked.preview
     reading = (await verifyTtrpgOpenConfirmedVoiceReadingV1({ schema: 'storyforge.ttrpg-open-confirmed-voice-reading', version: 1,
       decision: confirmation.decision, sourceTextHash: preview.sourceTextSha256, profile: structuredClone(readingProfile), profileHash: preview.profileHash, normalizerSha256: preview.normalizerSha256,
@@ -54,7 +55,7 @@ export async function reserveTtrpgOpenVoiceRequestV1(request: TtrpgOpenAudioRead
   const original = (await db.agentRuns.where('productRuntimeSessionId').equals(input.sessionId).toArray()).filter(r => JSON.parse(r.contractJson).objective === objective)
   // A lost preparation return is inspected through the original desk. Never
   // create another parent, silently rebind stale input, or retry a dispatch.
-  if (original.length) p.fail('原配音意图已存在；请查看原记录，不能借同一提交重建')
+  if (original.length) p.fail(new SfForwardedCopy("/source_40340bcd4792ff2d1bb14d90",'原配音意图已存在；请查看原记录，不能借同一提交重建'))
   await loaded.assertCurrent()
   let run = await createAgentRunV1({ scope: input.scope, productRuntimeSessionId: input.sessionId, worldGroupId: null, contract: ttrpgOpenVoiceIntentContractV1({ ...input, row }) })
   try {
@@ -86,9 +87,9 @@ export async function cancelTtrpgOpenVoiceRequestV1(request: TtrpgOpenAudioReadI
   p.literal(request.decision, TTRPG_OPEN_VOICE_CANCEL_DECISION_V1, 'voice explicit cancellation')
   const input = snapshotInput(request), requestKey = p.key(request.requestKey, 'voice cancellation request'), loaded = await loadTtrpgOpenAudioReadStateV1(input)
   const row = loaded.runtime.openRun!.voiceRequests?.find(r => r.requestKey === requestKey)
-  if (!row || row.sourceRef.sessionKey !== loaded.runtime.sessionKey || row.script.scope.issuerViewerKey !== input.viewerKey || !loaded.humanHost) p.fail('只能取消本人的原本团配音请求')
+  if (!row || row.sourceRef.sessionKey !== loaded.runtime.sessionKey || row.script.scope.issuerViewerKey !== input.viewerKey || !loaded.humanHost) p.fail(new SfForwardedCopy("/source_311d328dadb4bb53550ca8dd",'只能取消本人的原本团配音请求'))
   const original = (await db.agentRuns.where('productRuntimeSessionId').equals(input.sessionId).toArray()).filter(r => JSON.parse(r.contractJson).objective === ttrpgOpenVoiceIntentObjectiveV1(requestKey))
-  if (original.length !== 1 || original[0].portableRuntimeOriginJson !== undefined) p.fail('导入或缺失的原配音 Run 只能保留历史，不能重新执行取消')
+  if (original.length !== 1 || original[0].portableRuntimeOriginJson !== undefined) p.fail(new SfForwardedCopy("/source_a100224b370f7ebf1bfc63d8",'导入或缺失的原配音 Run 只能保留历史，不能重新执行取消'))
   if (!row.cancelledRef) await cancelTtrpgOpenVoiceRequestForKernelV1({ ...input, requestKey, baseSequence: loaded.state.lastSequence, baseStateHash: loaded.stateHash,
     commandId: await ttrpgOpenScopedKeyV1(loaded.runtime.sessionKey, 'voice-cancel', [input.viewerKey, requestKey]) })
   const run = await readInstanceAgentRunV1(input.scope, original[0].id!)
@@ -104,10 +105,10 @@ export async function readTtrpgOpenVoiceRequestDeskV1(request: TtrpgOpenAudioRea
     const originals = (await db.agentRuns.where('productRuntimeSessionId').equals(input.sessionId).toArray()).filter(run => run.contractHash === r.runContractHash && JSON.parse(run.contractJson).objective === ttrpgOpenVoiceIntentObjectiveV1(r.requestKey))
     const original = originals.length === 1 && originals[0].portableRuntimeOriginJson === undefined && r.sourceRef.sessionKey === loaded.runtime.sessionKey ? originals[0] : null
     const children = original ? await db.agentRuns.where('[parentRunId+parentRelation]').equals([original.id!, TTRPG_OPEN_VOICE_EXECUTION_RELATION_V1]).toArray() : []
-    if (children.length > 1 || r.cancelledRef && children.length) p.fail('原配音意图的取消/唯一子任务证据冲突，请核查原记录')
+    if (children.length > 1 || r.cancelledRef && children.length) p.fail(new SfForwardedCopy("/source_01fe576e3d66b4e9c8d14972",'原配音意图的取消/唯一子任务证据冲突，请核查原记录'))
     const child = children.length ? await readInstanceAgentRunV1(input.scope, children[0].id!) : null
     if (child && (child.run.portableRuntimeOriginJson !== undefined || child.run.parentReceiptHash !== original!.terminalReceiptHash
-      || child.run.productRuntimeSessionId !== input.sessionId || child.contract.objective !== 'ttrpg.open.local-voice:' + r.requestKey)) p.fail('配音子任务的本人、目的或原谱系不一致')
+      || child.run.productRuntimeSessionId !== input.sessionId || child.contract.objective !== 'ttrpg.open.local-voice:' + r.requestKey)) p.fail(new SfForwardedCopy("/source_ddb93c3e67484455525671b1",'配音子任务的本人、目的或原谱系不一致'))
     const execution = child ? { runId: child.run.id, runState: child.projection.state,
       dispatchRecorded: child.events.some(e => e.type === 'model.requested'),
       rawResponseEvidenceRecorded: child.events.some(e => e.type === 'evidence.artifact.recorded' && e.payload.artifactKind === 'raw-response'),

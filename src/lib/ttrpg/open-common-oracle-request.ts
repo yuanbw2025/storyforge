@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { TtrpgOpenCommonOracleArchiveReceiptV1 } from './open-common-oracle-archive-contract'
 /** Exact one-call request evidence. Parsing, hashing or source matching never grants live authority. */
 import * as p from './open-contract-parse'
@@ -27,17 +28,17 @@ export function parseTtrpgOpenCommonOracleRequestBasisV1(value: unknown) {
   const budget = p.record(r.budget, ['maximumInputTokens', 'maximumOutputTokens', 'maximumCostUsd', 'maximumCalls', 'maximumAiActions', 'perFactHumanReviewRequired'], 'common Oracle budget')
   const version = p.integer(r.version,'common Oracle request version',1,2) as 1 | 2
   const recipientActorKeys = p.keys(r.recipientActorKeys, 'common Oracle actual recipients', 1000, 1)
-  if (stable(recipientActorKeys) !== stable([...recipientActorKeys].sort())) p.fail('共同事实接收者须按实际角色排序')
+  if (stable(recipientActorKeys) !== stable([...recipientActorKeys].sort())) p.fail(new SfForwardedCopy("/source_843b3063ab94f20fade69cc5",'共同事实接收者须按实际角色排序'))
   const sessionKey = p.key(r.sessionKey, 'common Oracle session'), oracleSourceRef = parseTtrpgOpenSourceRefV1(r.oracleSourceRef)
   const sequence = p.integer(read.sequence, 'common Oracle source sequence', 1), audience = p.oneOf(r.audience, ['public', 'party'], 'common Oracle audience')
   const runtimeSourceHash = p.hash(r.runtimeSourceHash, 'common Oracle frozen source'), rulePackContentHash = p.hash(r.rulePackContentHash, 'common Oracle rules')
   const runtimeReferencePolicy = r.runtimeReferencePolicy === null ? null : parseTtrpgOpenOracleRuntimeReferencePolicyV1(r.runtimeReferencePolicy)
-  if (oracleSourceRef.sessionKey === sessionKey && oracleSourceRef.sequence > sequence) p.fail('共同事实不能借用未来咨询')
+  if (oracleSourceRef.sessionKey === sessionKey && oracleSourceRef.sequence > sequence) p.fail(new SfForwardedCopy("/source_455ab9e13b0002481a6db53d",'共同事实不能借用未来咨询'))
   if (runtimeReferencePolicy && (runtimeReferencePolicy.audience !== audience || stable(runtimeReferencePolicy.oracleSourceRef) !== stable(oracleSourceRef)
     || stable(runtimeReferencePolicy.recipientActorKeys) !== stable(recipientActorKeys) || runtimeReferencePolicy.references.runtimeSourceHash !== runtimeSourceHash
     || runtimeReferencePolicy.references.rulePackContentHash !== rulePackContentHash
-    || runtimeReferencePolicy.references.references.some(row => row.sourceRef.sessionKey === sessionKey && row.sourceRef.sequence > sequence))) p.fail('共同事实实例范围不属于本次原咨询、接收者或冻结来源')
-  if (typeof model.provider !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(model.provider)) p.fail('共同事实模型 provider 无效')
+    || runtimeReferencePolicy.references.references.some(row => row.sourceRef.sessionKey === sessionKey && row.sourceRef.sequence > sequence))) p.fail(new SfForwardedCopy("/source_8cefc431137fb32acb45877b",'共同事实实例范围不属于本次原咨询、接收者或冻结来源'))
+  if (typeof model.provider !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(model.provider)) p.fail(new SfForwardedCopy("/source_bcee32a0a9f46994bda041b1",'共同事实模型 provider 无效'))
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-common-oracle-request-basis', 'common Oracle request schema'),
     version, purpose: p.literal(r.purpose, TTRPG_OPEN_COMMON_ORACLE_REQUEST_POLICY_V1.purpose, 'common Oracle purpose'),
     sessionKey, runtimeSourceHash, rulePackContentHash, authorizationRevision: p.integer(r.authorizationRevision, 'common Oracle authorization revision', 1),
@@ -72,10 +73,10 @@ export async function assertTtrpgOpenCommonOracleRequestSourceV1(value: unknown,
     || source.visibilityHash !== await hashCanonicalValue(source.resources)
     || source.authorizationRevision !== basis.authorizationRevision || stable(source.recipientActorKeys) !== stable(basis.recipientActorKeys)
     || source.visibilityHash !== basis.sourceVisibilityHash || entry.snapshotHash !== (basis.runtimeReferencePolicy?.references.snapshotHash ?? null)
-    || await sha256Text(stable(bodies[0].value)) !== basis.oracleInputHash) p.fail('共同事实请求的原咨询、实际完整正文或来源范围已变化')
+    || await sha256Text(stable(bodies[0].value)) !== basis.oracleInputHash) p.fail(new SfForwardedCopy("/source_80599a0c7213f3d7c515996f",'共同事实请求的原咨询、实际完整正文或来源范围已变化'))
   const packet = p.object(bodies[0].value, 'common Oracle actual source body')
   const contract = p.object(source.resources.find(row => row.suffix === 'common-oracle-contract')?.value, 'common Oracle actual contract')
-  if (contract.rulePackContentHash !== basis.rulePackContentHash || stable(packet.runtimeIdentityScope) !== stable(basis.runtimeReferencePolicy ? projectTtrpgOpenOracleRuntimeIdentityScopeV1(basis.runtimeReferencePolicy) : null)) p.fail('共同事实请求的实际规则或原实例正文不匹配')
+  if (contract.rulePackContentHash !== basis.rulePackContentHash || stable(packet.runtimeIdentityScope) !== stable(basis.runtimeReferencePolicy ? projectTtrpgOpenOracleRuntimeIdentityScopeV1(basis.runtimeReferencePolicy) : null)) p.fail(new SfForwardedCopy("/source_a55601d594f98ec90aa27912",'共同事实请求的实际规则或原实例正文不匹配'))
   return basis
 }
 /** Pure preparation from already verified source/seat evidence; does not create an epoch or Run. */
@@ -86,7 +87,7 @@ export async function createTtrpgOpenCommonOracleRequestBasisV1(input: {
   modelIdentity: TtrpgOpenCommonOracleRequestBasisV1['modelIdentity']; budget: TtrpgOpenCommonOracleRequestBasisV1['budget'];
 }) {
   const { source } = input, row = source.directory.find(row => stable(row.oracleSourceRef) === stable(input.oracleSourceRef))
-  if (!row) p.fail('共同事实请求必须明确选择本次共同可读的原咨询')
+  if (!row) p.fail(new SfForwardedCopy("/source_165e07c0db65d528124bbcd8",'共同事实请求必须明确选择本次共同可读的原咨询'))
   const contract = p.object(source.resources.find(row => row.suffix === 'common-oracle-contract')?.value, 'common Oracle source contract')
   const basis = parseTtrpgOpenCommonOracleRequestBasisV1({ schema: 'storyforge.ttrpg-open-common-oracle-request-basis', version: input.version ?? 1,
     purpose: TTRPG_OPEN_COMMON_ORACLE_REQUEST_POLICY_V1.purpose, sessionKey: source.readEvidence.sessionKey, runtimeSourceHash: source.readEvidence.runtimeSourceHash,
@@ -101,7 +102,7 @@ export async function createTtrpgOpenCommonOracleRequestBasisV1(input: {
 export function parseTtrpgOpenCommonOracleAuthorizationV1(value: unknown) {
   const row = p.record(value, ['basis', 'basisHash', 'worldTurn', 'run', 'inputArtifactHash', 'admissionStateHash', 'authorizationCommandId', 'reservationCommandId', 'epochKey', 'requestKey'], 'common Oracle window evidence')
   const run = p.record(row.run, ['runId', 'contractHash', 'contractJson'], 'common Oracle original Run')
-  if (typeof run.contractJson !== 'string' || !run.contractJson || run.contractJson.length > 1_000_000) p.fail('共同事实原 Run 合同字节为空或过长')
+  if (typeof run.contractJson !== 'string' || !run.contractJson || run.contractJson.length > 1_000_000) p.fail(new SfForwardedCopy("/source_6e14abfdf362721cadbbbba9",'共同事实原 Run 合同字节为空或过长'))
   return { worldTurn: p.integer(row.worldTurn, 'common Oracle original world turn', 0), basis: parseTtrpgOpenCommonOracleRequestBasisV1(row.basis), basisHash: p.hash(row.basisHash, 'common Oracle original basis hash'),
     run: { runId: p.integer(run.runId, 'common Oracle original Run id', 1), contractHash: p.hash(run.contractHash, 'common Oracle original contract hash'), contractJson: run.contractJson },
     inputArtifactHash: p.hash(row.inputArtifactHash, 'common Oracle authorization artifact'), admissionStateHash: p.hash(row.admissionStateHash, 'common Oracle original mechanics'),
@@ -133,10 +134,10 @@ export async function verifyTtrpgOpenCommonOracleEpochsV1(epochs: readonly { com
     const grant = epoch.commonOracle
     if (epoch.commonOracleArchive) {
       const { receiptHash, ...body } = epoch.commonOracleArchive
-      if (await hashCanonicalValue(body) !== receiptHash) p.fail('共同事实人工归档回执 hash 已损坏')
+      if (await hashCanonicalValue(body) !== receiptHash) p.fail(new SfForwardedCopy("/source_6fb7f23e381def64cc421636",'共同事实人工归档回执 hash 已损坏'))
     }
     if (await hashTtrpgOpenCommonOracleRequestBasisV1(grant.basis) !== grant.basisHash
-      || await hashCanonicalValue(p.json(grant.run.contractJson)) !== grant.run.contractHash) p.fail('共同事实窗口的原请求或原 Run 证据 hash 已损坏')
+      || await hashCanonicalValue(p.json(grant.run.contractJson)) !== grant.run.contractHash) p.fail(new SfForwardedCopy("/source_13424011f9f6b2c7b16db8e9",'共同事实窗口的原请求或原 Run 证据 hash 已损坏'))
   }
 }
 
@@ -145,7 +146,7 @@ export function ttrpgOpenCommonOracleCallMarkerV1(grant: Pick<TtrpgOpenCommonOra
     ...(grant.basis.runtimeReferencePolicy ? { runtimeReferencePolicy: grant.basis.runtimeReferencePolicy } : {}) }
 }
 export function assertTtrpgOpenCommonOracleFactAudienceV1(grant: TtrpgOpenCommonOracleAuthorizationV1, audience: string, recipients: readonly string[]) {
-  if (audience !== grant.basis.audience || stable([...recipients].sort()) !== stable(audience === 'party' ? grant.basis.recipientActorKeys : [])) p.fail('共同事实必须保持原咨询的准确共同范围，不能创造或扩大私域接收者')
+  if (audience !== grant.basis.audience || stable([...recipients].sort()) !== stable(audience === 'party' ? grant.basis.recipientActorKeys : [])) p.fail(new SfForwardedCopy("/source_8e7562ab752aa5bb4ea7179f",'共同事实必须保持原咨询的准确共同范围，不能创造或扩大私域接收者'))
 }
 export function parseTtrpgOpenCommonOracleRequestCloseV1(value: unknown) {
   const row = p.record(value, ['requestKey', 'decision'], 'common Oracle original request close')

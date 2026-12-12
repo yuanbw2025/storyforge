@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Closed request evidence, not a live permission. A domain event must verify the real seat,
  * original window and source before freezing it; parsing or hashing this object grants nothing. */
 import * as p from './open-contract-parse'
@@ -23,11 +24,11 @@ export function parseTtrpgOpenPublicSituationRequestBasisV1(value: unknown) {
   const shared = p.record(r.sharedRequest, ['text', 'inputHash', 'decision'], 'shared request')
   const delegation = p.record(r.delegation, ['decision', 'maximumCandidates', 'maximumCalls', 'maximumAiActions'], 'public delegation')
   const recipientActorKeys = p.keys(r.recipientActorKeys, 'public recipients', 1000, 1)
-  if (recipientActorKeys.join('\n') !== [...recipientActorKeys].sort().join('\n')) p.fail('public recipients: 必须按实际角色排序')
+  if (recipientActorKeys.join('\n') !== [...recipientActorKeys].sort().join('\n')) p.fail(new SfForwardedCopy("/source_58dd0fb1617b1f13d9f85990",'public recipients: 必须按实际角色排序'))
   // Preserve the actual wire input, including whitespace; normalization must not bless different bytes.
-  if (typeof shared.text !== 'string' || !shared.text.trim()) p.fail('shared request: 输入为空或过长')
+  if (typeof shared.text !== 'string' || !shared.text.trim()) p.fail(new SfForwardedCopy("/source_f0061212d12a751a7fea9eb7",'shared request: 输入为空或过长'))
   const runtimeEntityReferencePolicy = Object.prototype.hasOwnProperty.call(r, 'runtimeEntityReferencePolicy') ? parseTtrpgOpenSituationRuntimeReferencePolicyV1(r.runtimeEntityReferencePolicy) : undefined
-  if (runtimeEntityReferencePolicy && (runtimeEntityReferencePolicy.consumer !== 'common-party' || runtimeEntityReferencePolicy.references.runtimeSourceHash !== r.runtimeSourceHash)) p.fail('共同局势实例策略不属于本次共同用途或冻结来源')
+  if (runtimeEntityReferencePolicy && (runtimeEntityReferencePolicy.consumer !== 'common-party' || runtimeEntityReferencePolicy.references.runtimeSourceHash !== r.runtimeSourceHash)) p.fail(new SfForwardedCopy("/source_87e31f8b778d9d4cd8ee15bd",'共同局势实例策略不属于本次共同用途或冻结来源'))
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-public-situation-request-basis', 'public request schema'),
     version: p.literal(r.version, 1, 'public request version'),
     purpose: p.literal(r.purpose, TTRPG_OPEN_PUBLIC_SITUATION_REQUEST_POLICY_V1.purpose, 'public request purpose'),
@@ -51,6 +52,6 @@ export function parseTtrpgOpenPublicSituationRequestBasisV1(value: unknown) {
 export type TtrpgOpenPublicSituationRequestBasisV1 = ReturnType<typeof parseTtrpgOpenPublicSituationRequestBasisV1>
 export async function hashTtrpgOpenPublicSituationRequestBasisV1(value: unknown): Promise<string> {
   const basis = parseTtrpgOpenPublicSituationRequestBasisV1(value)
-  if (basis.sharedRequest.inputHash !== await sha256Text(basis.sharedRequest.text)) p.fail('shared request: 输入哈希不一致')
+  if (basis.sharedRequest.inputHash !== await sha256Text(basis.sharedRequest.text)) p.fail(new SfForwardedCopy("/source_22daf746bb67cbec1cf970f9",'shared request: 输入哈希不一致'))
   return hashCanonicalValue(basis)
 }

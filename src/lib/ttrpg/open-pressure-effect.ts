@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { applyTtrpgEffectPlanToRuntimeV2 } from './effect-runtime'
 import { projectTtrpgRulePackMechanicalCoreV1 } from './rule-pack-v2'
 /** Explicit frozen pressure consequence selection and stakeholder consent; no AI or DB writes. */
@@ -30,7 +31,7 @@ export function parseTtrpgOpenPressureEffectRequestV1(value: unknown): TtrpgOpen
 }
 export function parseTtrpgOpenPressureEffectReviewV1(value: unknown): TtrpgOpenPressureEffectReviewV1 {
   const r = p.record(value, ['reviewKey', 'revision', 'request', 'mechanicalStateJson', 'authorizationEpochKey', 'authorizationHash', 'riskHash', 'requiredApprovals', 'decisions', 'status'], 'pressure effect review')
-  if (typeof r.mechanicalStateJson !== 'string' || r.mechanicalStateJson.length > 4000000) p.fail('压力后果状态依据不是有界 JSON')
+  if (typeof r.mechanicalStateJson !== 'string' || r.mechanicalStateJson.length > 4000000) p.fail(new SfForwardedCopy("/source_d1885ba95f23f52ac05d8a65",'压力后果状态依据不是有界 JSON'))
   p.object(p.json(r.mechanicalStateJson), 'pressure mechanical basis')
   const requiredApprovals = p.list(r.requiredApprovals, 'pressure approvals', value => {
     const a = p.record(value, ['actorKey', 'allowedSeatKeys'], 'pressure approval requirement')
@@ -45,37 +46,37 @@ export function parseTtrpgOpenPressureEffectReviewV1(value: unknown): TtrpgOpenP
   if (new Set(requiredApprovals.map(a => a.actorKey)).size !== requiredApprovals.length || new Set(decisions.map(d => d.actorKey)).size !== decisions.length
     || decisions.some(d => !requiredApprovals.some(a => a.actorKey === d.actorKey && a.allowedSeatKeys.includes(d.seatKey)))
     || ['approved', 'unpayable'].includes(status) && !requiredApprovals.every(a => decisions.some(d => d.actorKey === a.actorKey && d.decision === 'approve'))
-    || status === 'rejected' && !decisions.some(d => d.decision === 'reject')) p.fail('压力后果批准范围或状态不一致')
+    || status === 'rejected' && !decisions.some(d => d.decision === 'reject')) p.fail(new SfForwardedCopy("/source_df79baafc26c634d806d41bb",'压力后果批准范围或状态不一致'))
   return { reviewKey: p.key(r.reviewKey, 'pressure review key'), revision: p.integer(r.revision, 'pressure review revision', 1, 1000), request: parseTtrpgOpenPressureEffectRequestV1(r.request),
     mechanicalStateJson: r.mechanicalStateJson, authorizationEpochKey: p.key(r.authorizationEpochKey, 'pressure effect epoch'), authorizationHash: p.hash(r.authorizationHash, 'pressure approval hash'), riskHash: p.hash(r.riskHash, 'pressure risk hash'),
     requiredApprovals, decisions, status }
 }
 export function ttrpgOpenPressureEffectDefinitionV1(input: { state: ProductRuntimeState; runtime: TtrpgRuntimeStateV2; cycle: TtrpgOpenConsequenceEffectBasisV1; work: TtrpgOpenConsequenceEffectWorkV1; request: TtrpgOpenPressureEffectRequestV1 }) {
-  const { runtime, cycle, work, request } = input, auth = runtime.authorization ?? p.fail('压力效果需要实际授权')
-  const template = cycle.frozenContent.campaign.effectPlanTemplates.find(t => t.planKey === work.templateKey) ?? p.fail('压力效果模板不存在')
-  if (work.situationTemplateKey || work.completedRef) p.fail('本待办不是未完成的效果 owner')
+  const { runtime, cycle, work, request } = input, auth = runtime.authorization ?? p.fail(new SfForwardedCopy("/source_fce72fbe2ccc65ff452f8ffe",'压力效果需要实际授权'))
+  const template = cycle.frozenContent.campaign.effectPlanTemplates.find(t => t.planKey === work.templateKey) ?? p.fail(new SfForwardedCopy("/source_3d3fb2a6f6c2b9e861ba4f6e",'压力效果模板不存在'))
+  if (work.situationTemplateKey || work.completedRef) p.fail(new SfForwardedCopy("/source_5119f651dc76f8dae55eeebc",'本待办不是未完成的效果 owner'))
   const primitives = template.alternatives.length ? template.alternatives.find(a => a.alternativeKey === request.alternativeKey)?.effects
     : request.alternativeKey === null ? template.effects : undefined
-  if (!primitives) p.fail('压力后果必须明确选择冻结选项，不能默认选择第一个')
+  if (!primitives) p.fail(new SfForwardedCopy("/source_b4de08752e986749bd2d78df",'压力后果必须明确选择冻结选项，不能默认选择第一个'))
   validateTtrpgOpenEffectBindingsV1({ state: input.state, templates: [template], bindings: { [template.planKey]: request.bindings }, authorization: auth, readableBinding: () => true })
   const effects: TtrpgEffectPrimitiveV2[] = primitives.flatMap(effect => {
-    if (effect.family === 'knowledge' || effect.family === 'story' && effect.operation !== 'location.set') p.fail('该压力后果仍需要明确的知识/故事 owner，不能代写')
+    if (effect.family === 'knowledge' || effect.family === 'story' && effect.operation !== 'location.set') p.fail(new SfForwardedCopy("/source_7846ef9b6434d9cea87ed0e1",'该压力后果仍需要明确的知识/故事 owner，不能代写'))
     const targetRef = effect.targetRef.startsWith('parameter:') ? request.bindings[effect.targetRef.slice(10)] : effect.targetRef
     if (targetRef === null) return []
-    if (!targetRef || !input.state.entities[targetRef] || input.state.entities[targetRef].lifecycleStatus !== 'active') p.fail('压力后果引用的实体不存在或已失效')
+    if (!targetRef || !input.state.entities[targetRef] || input.state.entities[targetRef].lifecycleStatus !== 'active') p.fail(new SfForwardedCopy("/source_71452fb507b856c24b92fc93",'压力后果引用的实体不存在或已失效'))
     return [{ ...effect, targetRef }]
   })
   const affected = [...new Set(effects.filter(effect => input.state.entities[effect.targetRef]?.kind === 'player').map(effect => effect.targetRef))]
-  if (affected.some(actor => !auth.selectedActorKeys.includes(actor))) p.fail('压力后果不能影响未确认加入的玩家')
-  const gm = auth.seats.find(s => s.role === 'gm') ?? p.fail('压力效果缺少 GM 控制权')
+  if (affected.some(actor => !auth.selectedActorKeys.includes(actor))) p.fail(new SfForwardedCopy("/source_48faf100ef1edcd9f0c51322",'压力后果不能影响未确认加入的玩家'))
+  const gm = auth.seats.find(s => s.role === 'gm') ?? p.fail(new SfForwardedCopy("/source_dd33c0e1e283caf83bae99cc",'压力效果缺少 GM 控制权'))
   const gmSeats = gm.controller === 'ai' ? [auth.completedBySeatKey] : auth.seats.filter(s => s.role === 'gm' && s.controller !== 'ai' && s.assignmentState === 'claimed').map(s => s.seatKey)
   const requiredApprovals = [{ actorKey: 'gm', allowedSeatKeys: gmSeats }, ...affected.map(actorKey => {
-    const seat = auth.seats.find(s => s.actorKey === actorKey && s.role === 'player') ?? p.fail('压力受影响玩家不在已确认席位')
+    const seat = auth.seats.find(s => s.actorKey === actorKey && s.role === 'player') ?? p.fail(new SfForwardedCopy("/source_ae52786ac3eec9db6ff0870c",'压力受影响玩家不在已确认席位'))
     if (seat.controller === 'ai') {
-      const binding = auth.approvalBindings.find(b => b.companionActorKey === actorKey) ?? p.fail('压力 AI 队友需要真人批准关系')
+      const binding = auth.approvalBindings.find(b => b.companionActorKey === actorKey) ?? p.fail(new SfForwardedCopy("/source_c9d6cbcc8c395786502695ae",'压力 AI 队友需要真人批准关系'))
       return { actorKey, allowedSeatKeys: [...binding.approverSeatKeys] }
     }
-    if (seat.assignmentState !== 'claimed') p.fail('压力代价需要实际已认领的真人玩家')
+    if (seat.assignmentState !== 'claimed') p.fail(new SfForwardedCopy("/source_ea4c703ad77034be6111fc87",'压力代价需要实际已认领的真人玩家'))
     return { actorKey, allowedSeatKeys: [seat.seatKey] }
   })]
   return { template, effects, requiredApprovals }
@@ -102,7 +103,7 @@ export function createTtrpgOpenPressureEffectPlanV1(input: { state: ProductRunti
   review: TtrpgOpenPressureEffectReviewV1; commandId: string }): TtrpgEffectPlanV2 {
   const { template, effects } = ttrpgOpenPressureEffectDefinitionV1({ ...input, request: input.review.request })
   const approvalRef = input.review.decisions[input.review.decisions.length - 1]?.sourceRef
-  if (!approvalRef || approvalRef.sessionKey !== input.runtime.sessionKey) p.fail('压力效果需要本分支真实真人批准事件作为本地效果来源')
+  if (!approvalRef || approvalRef.sessionKey !== input.runtime.sessionKey) p.fail(new SfForwardedCopy("/source_a93d9af5a704e49f7f07900e",'压力效果需要本分支真实真人批准事件作为本地效果来源'))
   return parseTtrpgEffectPlanV2({ schema: 'storyforge.ttrpg-effect-plan', version: 2, planKey: input.commandId,
     degree: template.degree, sourceEventId: `event.${approvalRef.sequence}`, ruleRef: template.ruleRef,
     reason: template.reason, audience: template.audience, status: 'immediate', effects, idempotencyKey: input.commandId })
@@ -118,7 +119,7 @@ export function settleTtrpgOpenPressureEffectPlanV1(input: { state: ProductRunti
   for (const effect of input.plan.effects) {
     if (effect.family !== 'numeric' || effect.operation !== 'resource.spend') continue
     const transition = applied.transitions.find(t => t.effectKey === effect.effectKey)
-    if (!transition) p.fail('压力支付缺少实际资源收据')
+    if (!transition) p.fail(new SfForwardedCopy("/source_0f240730c6fb76b945c3d530",'压力支付缺少实际资源收据'))
     const before = p.number(p.json(transition.beforeJson), 'pressure payment before', -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER), after = p.number(p.json(transition.afterJson), 'pressure payment after', -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER)
     if (before - after !== Math.abs(effect.amount)) throw new TtrpgOpenPressurePaymentErrorV1()
   }
@@ -139,5 +140,5 @@ export function pressureEffectRevisionReasonV1(input: { state: ProductRuntimeSta
       settleTtrpgOpenPressureEffectPlanV1({ state: input.state, cycle: input.cycle, plan, sequence: input.state.lastSequence + 1 })
     } catch (error) { if (error instanceof TtrpgOpenPressurePaymentErrorV1) return 'unpayable'; throw error }
   }
-  return p.fail('已有仍可执行的真人选择，不能替换或跳过批准')
+  return p.fail(new SfForwardedCopy("/source_4091093672085aedba96d802",'已有仍可执行的真人选择，不能替换或跳过批准'))
 }

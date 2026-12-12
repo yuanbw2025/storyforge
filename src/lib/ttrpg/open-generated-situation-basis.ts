@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ttrpgOpenSituationCatalogV1, ttrpgOpenSituationRuntimeReferenceCatalogV1 } from './open-session-situation-catalog'
 /** P9 deterministic human-GM preflight. This is not a registered model source, a Run or an acceptance command. */
@@ -38,7 +39,7 @@ export async function buildTtrpgOpenSituationBasisFromVerifiedReadV1(loaded: Awa
   const selected = new Set(authorization.selectedActorKeys), personalizationSources: TtrpgOpenSituationPersonalizationSourceV1[] = []
   const personalizationValues: Array<{ sourceKey: string; value: unknown }> = []
   for (const actorKey of authorization.selectedActorKeys) {
-    const actor = content.campaign.characterTemplates.find(a => a.characterKey === actorKey && a.role === 'player') ?? p.fail('个性化身份缺少冻结玩家模板')
+    const actor = content.campaign.characterTemplates.find(a => a.characterKey === actorKey && a.role === 'player') ?? p.fail(new SfForwardedCopy("/source_11084789b8d95da21e6bb2d8",'个性化身份缺少冻结玩家模板'))
     // Public authored identity is not a new objective fact or a player commitment.
     const value = { runtimeSourceHash: source.runtimeSourceHash, actorKey, name: actor.name, description: actor.description }
     const contentHash = await hash(value), sourceKey = `identity.${contentHash.slice(0, 48)}`
@@ -69,8 +70,8 @@ export async function buildTtrpgOpenSituationBasisFromVerifiedReadV1(loaded: Awa
   const history: TtrpgOpenSituationProposalBasisV1['history'] = []
   for (const instance of rows) {
     if (history.some(h => h.situationKey === instance.situationKey)) continue
-    const originSessionKey = originByInstance.get(instance.situationKey) ?? p.fail('局势历史缺少实际来源分支')
-    const template = catalog.byKey.get(instance.templateKey) ?? p.fail('局势历史缺少原冻结或已采用模板')
+    const originSessionKey = originByInstance.get(instance.situationKey) ?? p.fail(new SfForwardedCopy("/source_c4c70c6efdd97c25aa14b6a0",'局势历史缺少实际来源分支'))
+    const template = catalog.byKey.get(instance.templateKey) ?? p.fail(new SfForwardedCopy("/source_992ce827abdca5fa09179afc",'局势历史缺少原冻结或已采用模板'))
     history.push({ template: structuredClone(template), status: 'accepted', sourceRef: { sessionKey: originSessionKey, sequence: instance.activatedAtSequence }, situationKey: instance.situationKey })
   }
   // Until a definition has a real instance, its actual acceptance is still recent generation history.

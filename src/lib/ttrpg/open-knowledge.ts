@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Durable knowledge is a recipient grant, never an objective fact or active-situation flag. */
 import type { TtrpgOpenAudience, TtrpgCampaignContentV2 } from './open-contract'
 import type { TtrpgOpenAuthorizationV1 } from './open-authorization'
@@ -27,8 +28,8 @@ export function parseTtrpgOpenKnowledgeEntryV1(value: unknown): TtrpgOpenKnowled
     'audience', 'recipientActorKeys', 'publicFieldsHash', 'reliability', ...(Object.prototype.hasOwnProperty.call(value, 'identityGrant') ? ['identityGrant'] : [])], 'knowledge entry')
   const audience = p.oneOf(r.audience, p.AUDIENCES, 'knowledge audience')
   const recipientActorKeys = p.keys(r.recipientActorKeys, 'knowledge recipients', 1000)
-  if ((audience === 'private' || audience === 'party') && !recipientActorKeys.length) p.fail('发现后的 private/party 知识必须有明确接收者')
-  if (audience === 'gm-only' && recipientActorKeys.length) p.fail('gm-only 知识不能向玩家授予')
+  if ((audience === 'private' || audience === 'party') && !recipientActorKeys.length) p.fail(new SfForwardedCopy("/source_eaa95faa192811fe44f6ee5f",'发现后的 private/party 知识必须有明确接收者'))
+  if (audience === 'gm-only' && recipientActorKeys.length) p.fail(new SfForwardedCopy("/source_f6a4c5290029f6e5b675210c",'gm-only 知识不能向玩家授予'))
   return { knowledgeKey: p.key(r.knowledgeKey, 'knowledge key'), evidenceRef: p.key(r.evidenceRef, 'evidence ref'),
     sourceFactRefs: p.keys(r.sourceFactRefs, 'source facts', 100), sourceResourceRefs: p.keys(r.sourceResourceRefs, 'source resources', 100),
     acquisitionRef: parseTtrpgOpenSourceRefV1(r.acquisitionRef), audience, recipientActorKeys,
@@ -42,7 +43,7 @@ export function parseTtrpgOpenKnowledgeV1(value: unknown): TtrpgOpenKnowledgeEnt
 }
 export function ttrpgOpenEvidenceFieldsV1(campaign: TtrpgCampaignContentV2, evidenceRef: string) {
   const evidence = campaign.situationTemplates.flatMap(template => template.evidence).find(evidence => evidence.clueRef === evidenceRef)
-  if (!evidence) p.fail('知识引用不存在的冻结 evidence')
+  if (!evidence) p.fail(new SfForwardedCopy("/source_1c1365703c4857ccf05a9bdf",'知识引用不存在的冻结 evidence'))
   return { title: evidence.title, description: evidence.description }
 }
 export async function hashTtrpgOpenEvidenceFieldsV1(campaign: TtrpgCampaignContentV2, evidenceRef: string): Promise<string> {
@@ -58,7 +59,7 @@ export function projectTtrpgOpenKnowledgeForViewerV1(input: {
   viewerKey: string; campaign: TtrpgCampaignContentV2
 }): TtrpgOpenKnowledgeDisplayV1[] {
   const seat = input.authorization.seats.find(seat => seat.viewerKey === input.viewerKey)
-  if (!seat || seat.role !== 'player' || seat.actorKey === null || !input.authorization.selectedActorKeys.includes(seat.actorKey)) p.fail('知识投影缺少已授权玩家身份')
+  if (!seat || seat.role !== 'player' || seat.actorKey === null || !input.authorization.selectedActorKeys.includes(seat.actorKey)) p.fail(new SfForwardedCopy("/source_6b2e04ee8989f9737f37d81c",'知识投影缺少已授权玩家身份'))
   const actorKey = seat.actorKey
   const entries = input.entries.filter(entry => entry.identityGrant?.mode !== 'observation' && entry.audience !== 'gm-only'
     && (entry.audience === 'public' || entry.recipientActorKeys.includes(actorKey)))
@@ -80,7 +81,7 @@ export function assertTtrpgOpenKnowledgeClosureV1(input: {
     ttrpgOpenEvidenceFieldsV1(input.campaign, entry.evidenceRef)
     if (entry.recipientActorKeys.some(actorKey => !actors.has(actorKey)) || entry.sourceFactRefs.some(ref => !facts.has(ref))
       || entry.sourceResourceRefs.some(ref => !resources.has(ref)) || !input.availableSourceSessionKeys.includes(entry.acquisitionRef.sessionKey)) {
-      p.fail('知识的角色/来源/血缘引用不闭合')
+      p.fail(new SfForwardedCopy("/source_8efd5e8d2cfb2da5268d3eee",'知识的角色/来源/血缘引用不闭合'))
     }
   }
 }

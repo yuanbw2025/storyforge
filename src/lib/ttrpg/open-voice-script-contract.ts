@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Exact accepted prose and listener snapshot. Parsing grants no read, model,
  * import, adoption or playback authority; the runtime owner must prove it. */
 import { parseTtrpgOpenSourceRefV1, type TtrpgOpenSourceRefV1 } from './open-coordination'
@@ -17,11 +18,11 @@ export interface TtrpgOpenVoiceScriptV1 {
 export function parseTtrpgOpenVoiceScriptV1(value: unknown): TtrpgOpenVoiceScriptV1 {
   const row = p.record(value, ['schema', 'version', 'sessionKey', 'runtimeSourceHash', 'narrationSourceRef', 'narrationBinding', 'scope', 'text'], 'voice script')
   const maximum = TTRPG_OPEN_KP_MAX_BODY_CHARACTERS_V1 + 2 * (TTRPG_OPEN_KP_MAX_PARAGRAPHS_V1 - 1)
-  if (typeof row.text !== 'string' || !row.text.trim() || row.text.length > maximum) p.fail('配音原叙述为空或超出原完整叙述范围')
+  if (typeof row.text !== 'string' || !row.text.trim() || row.text.length > maximum) p.fail(new SfForwardedCopy("/source_b24698b0fa749b434bec7382",'配音原叙述为空或超出原完整叙述范围'))
   const scope = parseTtrpgOpenAudioScopeV1(row.scope)
-  if (scope.audience === 'public') p.fail('配音不能扩大原全队叙述的准确接收者')
+  if (scope.audience === 'public') p.fail(new SfForwardedCopy("/source_4a5ff3e593e4dd9e06159eb8",'配音不能扩大原全队叙述的准确接收者'))
   const sessionKey = p.key(row.sessionKey, 'voice session')
-  if (scope.authorizationRef.sessionKey !== sessionKey) p.fail('配音来源与当前授权不属于同一团局')
+  if (scope.authorizationRef.sessionKey !== sessionKey) p.fail(new SfForwardedCopy("/source_8271253a036c066be8ab20a8",'配音来源与当前授权不属于同一团局'))
   return { schema: p.literal(row.schema, 'storyforge.ttrpg-open-voice-script', 'voice script schema'),
     version: p.literal(row.version, 1, 'voice script version'), sessionKey,
     runtimeSourceHash: p.hash(row.runtimeSourceHash, 'voice runtime source'),

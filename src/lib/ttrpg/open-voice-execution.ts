@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Original completed intent -> one durable, independently governed speech Run.
  * Preparation is resumable bookkeeping, never a model dispatch or audio result. */
@@ -35,22 +36,22 @@ export async function readTtrpgOpenVoiceExecutionControlsForKernelV1(request: Ex
   for (let attempt = 0; attempt < 8; attempt++) {
     const snapshot = await readInstanceAgentRunV1(input.scope, input.runId)
     if (snapshot.run.productRuntimeSessionId !== input.sessionId || snapshot.run.portableRuntimeOriginJson !== undefined
-      || snapshot.contract.runtimeBindingHash !== input.inputArtifactHash) p.fail('停止屏障不属于本机原语音执行')
+      || snapshot.contract.runtimeBindingHash !== input.inputArtifactHash) p.fail(new SfForwardedCopy("/source_916f30fa6b535bd1daba3104",'停止屏障不属于本机原语音执行'))
     const rows = await db.agentRunCheckpoints.where('runId').equals(input.runId).toArray()
     const events = snapshot.events.filter(e => e.type === 'checkpoint.created')
     if (rows.length !== events.length || events.some(e => e.type !== 'checkpoint.created'
       || rows.filter(r => r.checkpointHash === e.payload.checkpointHash && r.throughSequence === e.payload.throughSequence).length !== 1)) {
       if ((await readInstanceAgentRunV1(input.scope, input.runId)).projection.lastSequence !== snapshot.projection.lastSequence) continue
-      p.fail('原语音检查点正文或事件缺失，不能推断没有停止屏障')
+      p.fail(new SfForwardedCopy("/source_f9fae38ab57d305a942f36bb",'原语音检查点正文或事件缺失，不能推断没有停止屏障'))
     }
     const controls: { checkpointId: number; checkpointHash: string; payload: TtrpgOpenVoiceControlV1 }[] = []
     for (const row of rows) {
-      if (!await verifyAgentRunCheckpointV1(input.scope, row.id!, { productRuntimeSessionId: input.sessionId })) p.fail('原语音检查点验证失败，保留停止或恢复证据')
+      if (!await verifyAgentRunCheckpointV1(input.scope, row.id!, { productRuntimeSessionId: input.sessionId })) p.fail(new SfForwardedCopy("/source_60538d40f8d95613d406bc8e",'原语音检查点验证失败，保留停止或恢复证据'))
       const value: unknown = row.resumePayloadJson === null ? null : p.json(row.resumePayloadJson)
       if (!value || typeof value !== 'object' || Array.isArray(value) || !('schema' in value) || value.schema !== TTRPG_OPEN_VOICE_CONTROL_SCHEMA_V1) continue
       const action = p.oneOf(p.object(value, 'voice control').action, ['stop-original-job', 'recover-original-raw-only'], 'voice control action')
       const r = p.record(value, ['schema','version','action','jobKey','inputArtifactHash', ...(action === 'recover-original-raw-only' ? ['expectedRawResponseHash'] : [])], 'original voice control')
-      if (r.version !== 1 || r.jobKey !== key || r.inputArtifactHash !== input.inputArtifactHash) p.fail('原语音屏障的任务或输入身份不一致')
+      if (r.version !== 1 || r.jobKey !== key || r.inputArtifactHash !== input.inputArtifactHash) p.fail(new SfForwardedCopy("/source_33edd40eb48062c25c0e4a56",'原语音屏障的任务或输入身份不一致'))
       const common = { schema: TTRPG_OPEN_VOICE_CONTROL_SCHEMA_V1, version: 1, jobKey: key, inputArtifactHash: input.inputArtifactHash } as const
       controls.push({ checkpointId: row.id!, checkpointHash: row.checkpointHash, payload: action === 'stop-original-job'
         ? { ...common, action } : { ...common, action, expectedRawResponseHash: p.hash(r.expectedRawResponseHash, 'original expected raw digest') } })
@@ -59,11 +60,11 @@ export async function readTtrpgOpenVoiceExecutionControlsForKernelV1(request: Ex
     if (current.projection.lastSequence !== snapshot.projection.lastSequence) continue
     return { snapshot: current, controls }
   }
-  p.fail('原语音控制证据持续变化，请核查同一任务，不启动模型')
+  p.fail(new SfForwardedCopy("/source_87f39b193b471a0416223366",'原语音控制证据持续变化，请核查同一任务，不启动模型'))
 }
 async function assertMayInfer(input: ExecutionIdentity) {
   const current = await readTtrpgOpenVoiceExecutionControlsForKernelV1(input)
-  if (current.controls.length || current.snapshot.projection.state !== 'running') p.fail('原语音已有停止/仅取回证据屏障或已暂停；不能重新推理')
+  if (current.controls.length || current.snapshot.projection.state !== 'running') p.fail(new SfForwardedCopy("/source_932639ea2ab82e669e164423",'原语音已有停止/仅取回证据屏障或已暂停；不能重新推理'))
 }
 async function basis(request: Locator & { voice?: TtrpgNarratorVoiceV1 }) {
   const original = await finishTtrpgOpenVoiceIntentForKernelV1(request, true)
@@ -71,16 +72,16 @@ async function basis(request: Locator & { voice?: TtrpgNarratorVoiceV1 }) {
     sourceKeys: ['ttrpgOpenVoiceText'], ttrpgVoiceRequest: { viewerKey: request.viewerKey, requestKey: request.requestKey, intentReceiptHash: original.receipt.receiptHash }, inputBudgetTokens: 8000 })
   if (assembled.included.join(',') !== 'ttrpgOpenVoiceText' || assembled.omitted.length || assembled.trimmed.length
     || assembled.segments.length !== 1 || assembled.text !== assembled.segments[0].content
-    || assembled.sourceEvidence?.[0]?.delivery !== 'full' || assembled.overBudgetAfterTrim) p.fail('语音执行必须从注册来源完整读取准确原片段')
+    || assembled.sourceEvidence?.[0]?.delivery !== 'full' || assembled.overBudgetAfterTrim) p.fail(new SfForwardedCopy("/source_22320da442a62b065a014afa",'语音执行必须从注册来源完整读取准确原片段'))
   const make = (selection: { voice?: TtrpgNarratorVoiceV1; originalProfile?: unknown }) => createTtrpgOpenVoiceExecutionInputForKernelV1({
     row: original.request, sourceText: assembled.text, intentReceiptHash: original.receipt.receiptHash,
     intentVerificationArtifactHash: original.artifactHash, ...selection })
   const children = await db.agentRuns.where('[parentRunId+parentRelation]').equals([original.snapshot.run.id, relation]).toArray()
-  if (children.length > 1) p.fail('原配音意图存在重复执行子任务，保留证据并停止')
+  if (children.length > 1) p.fail(new SfForwardedCopy("/source_1b195d0098d70b40a6b7fbce",'原配音意图存在重复执行子任务，保留证据并停止'))
   let input: TtrpgOpenVoiceExecutionInputV1
   if (children.length) {
     const child = await readInstanceAgentRunV1(request.scope, children[0].id!)
-    if (child.run.productRuntimeSessionId !== request.sessionId || child.run.portableRuntimeOriginJson !== undefined) p.fail('不能借用别的团局或导入副本的原声线')
+    if (child.run.productRuntimeSessionId !== request.sessionId || child.run.portableRuntimeOriginJson !== undefined) p.fail(new SfForwardedCopy("/source_749a53f2206f8e5d9008c990",'不能借用别的团局或导入副本的原声线'))
     const hash = p.hash(child.contract.runtimeBindingHash, 'original voice input')
     const retained = child.events.some(e => e.type === 'evidence.artifact.recorded' && e.payload.artifactKind === 'source-snapshot'
       && e.payload.stepId === stepId && e.payload.attempt === 1 && e.payload.contentHash === hash)
@@ -88,7 +89,7 @@ async function basis(request: Locator & { voice?: TtrpgNarratorVoiceV1 }) {
       const content = await readAgentRunArtifactExactV1({ projectId: request.scope.projectId, artifactKind: 'source-snapshot', contentHash: hash })
       const body = p.object(p.json(content), 'original voice input')
       input = await make({ originalProfile: body.profile })
-      if (canonicalStringify(input) !== content) p.fail('原执行的来源、读法或声线已变化，不重新拼装旧任务')
+      if (canonicalStringify(input) !== content) p.fail(new SfForwardedCopy("/source_186f1c4d8e9656394d45805d",'原执行的来源、读法或声线已变化，不重新拼装旧任务'))
     } else {
       // The child may have been durably created before its input artifact. Only
       // an exact current closed profile whose full input hash was committed in
@@ -96,7 +97,7 @@ async function basis(request: Locator & { voice?: TtrpgNarratorVoiceV1 }) {
       const candidates = await Promise.all([make({}), make({ voice: 'qwen.uncle_fu' }), make({ voice: 'qwen.serena' })])
       const matches = []
       for (const candidate of candidates) if (await hashCanonicalValue(candidate) === hash) matches.push(candidate)
-      if (matches.length !== 1) p.fail('原输入正文缺少且当前版本不匹配，保留旧任务，不升级或重发')
+      if (matches.length !== 1) p.fail(new SfForwardedCopy("/source_aa6da899dc0b9ba7c2651781",'原输入正文缺少且当前版本不匹配，保留旧任务，不升级或重发'))
       input = matches[0]
     }
   } else input = await make({ voice: request.voice })
@@ -122,11 +123,11 @@ async function basis(request: Locator & { voice?: TtrpgNarratorVoiceV1 }) {
 
 async function readChild(request: Locator, b: Awaited<ReturnType<typeof basis>>) {
   const rows = await db.agentRuns.where('[parentRunId+parentRelation]').equals([b.original.snapshot.run.id, relation]).toArray()
-  if (rows.length > 1) p.fail('原配音意图存在重复执行子任务，保留证据并停止')
+  if (rows.length > 1) p.fail(new SfForwardedCopy("/source_1b195d0098d70b40a6b7fbce",'原配音意图存在重复执行子任务，保留证据并停止'))
   if (!rows.length) return null
   const snapshot = await readInstanceAgentRunV1(request.scope, rows[0].id!)
   if (snapshot.run.portableRuntimeOriginJson !== undefined || snapshot.run.productRuntimeSessionId !== request.sessionId
-    || snapshot.run.contractHash !== b.expected.contractHash || snapshot.run.contractJson !== canonicalStringify(b.expected.contract)) p.fail('执行子任务不属于原本人、本机、原读法与冻结产品合同')
+    || snapshot.run.contractHash !== b.expected.contractHash || snapshot.run.contractJson !== canonicalStringify(b.expected.contract)) p.fail(new SfForwardedCopy("/source_1a51db38bddd098aa450e91e",'执行子任务不属于原本人、本机、原读法与冻结产品合同'))
   return snapshot
 }
 
@@ -145,7 +146,7 @@ async function assertMaterial(request: Locator, b: Awaited<ReturnType<typeof bas
   if (!hasArtifact(snapshot, 'source-snapshot', b.inputHash) || !hasArtifact(snapshot, 'context-manifest', manifestArtifactHash)
     || await readAgentRunArtifactExactV1({ projectId: request.scope.projectId, artifactKind: 'source-snapshot', contentHash: b.inputHash }) !== m.inputContent
     || await readAgentRunArtifactExactV1({ projectId: request.scope.projectId, artifactKind: 'context-manifest', contentHash: manifestArtifactHash }) !== m.manifestContent
-    || !snapshot.events.some(e => e.type === 'context.assembled' && e.payload.stepId === stepId && e.payload.attempt === 1 && e.payload.manifestHash === m.manifest.manifestHash)) p.fail('语音执行缺少原准确输入和实际 Context Manifest；读取不会代替修复')
+    || !snapshot.events.some(e => e.type === 'context.assembled' && e.payload.stepId === stepId && e.payload.attempt === 1 && e.payload.manifestHash === m.manifest.manifestHash)) p.fail(new SfForwardedCopy("/source_33ae49c421a229896d56710a",'语音执行缺少原准确输入和实际 Context Manifest；读取不会代替修复'))
   await b.original.owner.assertCurrent()
   return { requestKey: request.requestKey, runId: snapshot.run.id, inputArtifactHash: b.inputHash,
     manifestHash: m.manifest.manifestHash, profileHash: b.input.profileHash,
@@ -166,15 +167,15 @@ export async function prepareTtrpgOpenLocalVoiceExecutionV1(request: Locator & {
         snapshot = await createAgentRunV1({ scope: input.scope, productRuntimeSessionId: input.sessionId, worldGroupId: null,
           expectedRuntimeSessionHash: await hashCanonicalValue(b.original.owner.session), contract: b.expected.contract })
       }
-      if ((await readTtrpgOpenVoiceExecutionControlsForKernelV1({ ...input, runId: snapshot.run.id, inputArtifactHash: b.inputHash })).controls.length) p.fail('原语音已有停止/仅取回证据屏障，不能重新准备')
-      if (!['planned', 'running'].includes(snapshot.projection.state) || snapshot.events.some(e => ['model.requested', 'model.responded', 'tool.called', 'tool.returned', 'candidate.persisted'].includes(e.type))) p.fail('原语音执行已派发或结束，请查看原任务，不会重新准备或发送')
+      if ((await readTtrpgOpenVoiceExecutionControlsForKernelV1({ ...input, runId: snapshot.run.id, inputArtifactHash: b.inputHash })).controls.length) p.fail(new SfForwardedCopy("/source_a245877aa2330326857b7b87",'原语音已有停止/仅取回证据屏障，不能重新准备'))
+      if (!['planned', 'running'].includes(snapshot.projection.state) || snapshot.events.some(e => ['model.requested', 'model.responded', 'tool.called', 'tool.returned', 'candidate.persisted'].includes(e.type))) p.fail(new SfForwardedCopy("/source_d863f3cea17ab895b559eced",'原语音执行已派发或结束，请查看原任务，不会重新准备或发送'))
       const append = (type: 'step.scheduled' | 'step.started' | 'context.assembled', payload: unknown) => appendAgentRunEventV1({
         scope: input.scope, productRuntimeSessionId: input.sessionId, runId: snapshot!.run.id, type, payload,
         expectedLastSequence: snapshot!.projection.lastSequence } as Parameters<typeof appendAgentRunEventV1>[0])
       const step = snapshot.projection.steps[stepId]
       if (!step) { await append('step.scheduled', { stepId }); continue }
       if (step.status === 'scheduled') { await append('step.started', { stepId, attempt: 1 }); continue }
-      if (step.status !== 'running' || step.attempt !== 1) p.fail('语音执行步骤不在原唯一准备状态')
+      if (step.status !== 'running' || step.attempt !== 1) p.fail(new SfForwardedCopy("/source_5ed91273489a76d1ca15de43",'语音执行步骤不在原唯一准备状态'))
       const m = await material(input, b, snapshot)
       for (const [kind, hash, content] of [['source-snapshot', b.inputHash, m.inputContent], ['context-manifest', await hashCanonicalValue(m.manifest), m.manifestContent]] as const) {
         if (!hasArtifact(snapshot, kind, hash)) {
@@ -201,8 +202,8 @@ export async function prepareTtrpgOpenLocalVoiceExecutionV1(request: Locator & {
 export async function readTtrpgOpenLocalVoicePreparationV1(request: Locator) {
   const input = structuredClone(request), b = await basis(input), snapshot = await readChild(input, b)
   if (!snapshot) return null
-  if (snapshot.projection.state === 'planned') p.fail('原语音任务准备尚未完成，请明确恢复同一任务')
-  if (snapshot.projection.state !== 'running' || snapshot.events.some(e => ['model.requested', 'model.responded', 'tool.called', 'tool.returned', 'candidate.persisted'].includes(e.type))) p.fail('原任务已离开准备阶段，请读取真实执行状态')
+  if (snapshot.projection.state === 'planned') p.fail(new SfForwardedCopy("/source_55b99ecbeb7ce466673b8c1a",'原语音任务准备尚未完成，请明确恢复同一任务'))
+  if (snapshot.projection.state !== 'running' || snapshot.events.some(e => ['model.requested', 'model.responded', 'tool.called', 'tool.returned', 'candidate.persisted'].includes(e.type))) p.fail(new SfForwardedCopy("/source_f704a89e98e9e44b33537e92",'原任务已离开准备阶段，请读取真实执行状态'))
   return assertMaterial(input, b, snapshot, await material(input, b, snapshot))
 }
 
@@ -223,15 +224,15 @@ export async function dispatchTtrpgOpenLocalVoiceForKernelV1(request: Locator & 
   p.literal(input.decision, 'dispatch-this-original-local-voice-execution', 'explicit local speech dispatch')
   signal?.throwIfAborted()
   const b = await basis(input), snapshot = await readChild(input, b)
-  if (!snapshot) p.fail('须先明确准备原语音执行，派发不会新建任务')
-  if (transport.kind !== 'local-offline-speech-v1' || transport.profileHash !== b.input.profileHash) p.fail('本机传输与原冻结语音版本不匹配')
+  if (!snapshot) p.fail(new SfForwardedCopy("/source_b1d55eaa6c3715c633c1691d",'须先明确准备原语音执行，派发不会新建任务'))
+  if (transport.kind !== 'local-offline-speech-v1' || transport.profileHash !== b.input.profileHash) p.fail(new SfForwardedCopy("/source_e829595eb8b5f3fecb7346fc",'本机传输与原冻结语音版本不匹配'))
   const jobKey = `ttrpg.voice.${snapshot.run.id}.${b.inputHash}`
   if (snapshot.events.some(e => e.type === 'model.requested')) return { status: 'dispatch-already-recorded' as const, runId: snapshot.run.id, jobKey, automaticRetryAllowed: false as const }
   const executionIdentity = { scope: input.scope, sessionId: input.sessionId, runId: snapshot.run.id, inputArtifactHash: b.inputHash }
   await assertMayInfer(executionIdentity)
   await assertMaterial(input, b, snapshot, await material(input, b, snapshot))
   const binding = snapshot.contract.executionBindings?.find(row => row.stepId === stepId)
-  if (!binding || binding.version !== 2 || !binding.formalEntry || snapshot.projection.state !== 'running') p.fail('原语音任务缺少正式冻结绑定或已结束')
+  if (!binding || binding.version !== 2 || !binding.formalEntry || snapshot.projection.state !== 'running') p.fail(new SfForwardedCopy("/source_e932d0653981aadc4d7c71c1",'原语音任务缺少正式冻结绑定或已结束'))
   const frozenSkill = projectFrozenAgentSkillDefinitionV1(binding)
   signal?.throwIfAborted(); await b.original.owner.assertCurrent()
   let current: AgentRunSnapshotV1
@@ -257,7 +258,7 @@ export async function dispatchTtrpgOpenLocalVoiceForKernelV1(request: Locator & 
             // the same registered original source and current consent rather
             // than granting new text or relying on an old state snapshot.
             const fresh = await basis(input)
-            if (fresh.inputHash !== b.inputHash) p.fail('原文字、读法、受众或执行版本已经变化')
+            if (fresh.inputHash !== b.inputHash) p.fail(new SfForwardedCopy("/source_9f32f7a5418dfb968d38c939",'原文字、读法、受众或执行版本已经变化'))
             await assertMayInfer(executionIdentity)
             signal?.throwIfAborted()
           } })
@@ -265,7 +266,7 @@ export async function dispatchTtrpgOpenLocalVoiceForKernelV1(request: Locator & 
       { category: 'runtime.ttrpg-open.local-voice', projectId: input.scope.projectId }, signal)
     // The file cap remains the existing 100 MiB. Base64 envelope allowance is
     // separate, bounded, and is not misreported as allocated audio bytes.
-    if (typeof raw !== 'string' || !raw.length || new TextEncoder().encode(raw).byteLength > Math.ceil(b.input.profile.maxAudioBytes / 3) * 4 + 1048576) p.fail('原始语音响应为空或超过独立传输预算；检查原本机 job，不重发')
+    if (typeof raw !== 'string' || !raw.length || new TextEncoder().encode(raw).byteLength > Math.ceil(b.input.profile.maxAudioBytes / 3) * 4 + 1048576) p.fail(new SfForwardedCopy("/source_e3f226442e3df04bfeebd973",'原始语音响应为空或超过独立传输预算；检查原本机 job，不重发'))
     const stored = await recordAgentRunArtifactV1({ scope: input.scope, productRuntimeSessionId: input.sessionId, runId: snapshot.run.id,
       stepId, attempt: 1, artifactKind: 'raw-response', content: raw, expectedLastSequence: current.projection.lastSequence })
     current = stored.snapshot

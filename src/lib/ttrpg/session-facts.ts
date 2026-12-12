@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import type {
   TtrpgFrozenWorldPredicateIndexV1,
   TtrpgOpenAudience,
@@ -98,7 +99,7 @@ const SECRET_RANK: Record<TtrpgOpenAudience, number> = {
 }
 
 function fail(message: string): never {
-  return p.fail(`[ttrpg-session-facts] ${message}`)
+  return p.fail(((sfForwardedP0) => new SfForwardedCopy("/source_14a56f2125099b09d1a374b6",`[ttrpg-session-facts] ${sfForwardedP0}`,{p0:sfForwardedP0}))(sfForwardedParameter(message)))
 }
 
 function assertNonEmptyRef(value: unknown, label: string): string {

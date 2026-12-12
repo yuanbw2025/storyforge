@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ttrpgOpenSituationCatalogV1, ttrpgOpenSituationCatalogSnapshotV1 } from './open-session-situation-catalog'
 import { ttrpgOpenTurnOwnerStepV1,ttrpgOpenTurnCycleMatchesV1,ttrpgOpenTurnCycleMetadataV1 } from './open-turn-settlement'
 /** E8/E9/E10/E12 are pure journal reducers; consequences remain explicit recoverable work. */
@@ -18,7 +19,7 @@ const types = ['ttrpg.open.pressure.planned', 'ttrpg.open.pressure.settled', 'tt
 export function applyTtrpgOpenPressureEventV1(state: ProductRuntimeState, event: ProductRuntimeEvent, payload: ProductRuntimeJsonObjectV1): boolean {
   if (!types.includes(event.type)) return false
   const runtime = parseTtrpgRuntimeStateV2(state.ttrpg), run = runtime?.openRun, auth = runtime?.authorization
-  if (!runtime || !run || !auth) p.fail('压力事件需要已授权 open 团局')
+  if (!runtime || !run || !auth) p.fail(new SfForwardedCopy("/source_46ef6d63a4758aa36b954e85",'压力事件需要已授权 open 团局'))
   state.ttrpg = runtime
   if (event.type === 'ttrpg.front.telegraphed' && Object.prototype.hasOwnProperty.call(payload, 'signal')) {
     p.exact(payload, ['signal', 'intent'], 'pressure opening signal')
@@ -34,14 +35,14 @@ export function applyTtrpgOpenPressureEventV1(state: ProductRuntimeState, event:
       || runtime.branchLineage?.recoveryTasks.some(t => !['completed', 'withdrawn'].includes(t.status))
       || intent.frontKey !== signal.frontKey || intent.telegraphKey !== signal.telegraphKey || signal.worldTurn !== run.worldTime.worldTurn
       || event.actorKey !== 'gm' || event.targetKey !== null || !sameTtrpgOpenPressureSourceV1(signal.sourceRef, { sessionKey: runtime.sessionKey, sequence: event.sequence })
-      || stable(signal.recipientActorKeys) !== stable(auth.selectedActorKeys) || signal.frozenContent.rulePack.contentHash !== runtime.product.rulePackContentHash) p.fail('征兆必须在真实主持窗口提前发布，不能回填或伪造接收者')
+      || stable(signal.recipientActorKeys) !== stable(auth.selectedActorKeys) || signal.frozenContent.rulePack.contentHash !== runtime.product.rulePackContentHash) p.fail(new SfForwardedCopy("/source_4f1d56f0546a4ade5e238289",'征兆必须在真实主持窗口提前发布，不能回填或伪造接收者'))
     current.telegraphWorldTurns = { ...(current.telegraphWorldTurns ?? {}), [signal.telegraphKey]: signal.worldTurn }
     if (!current.telegraphedStageKeys.includes(definition.beforeStageKey)) current.telegraphedStageKeys.push(definition.beforeStageKey)
     run.pressureSignals = [...(run.pressureSignals ?? []), signal]
     return true
   }
-  const operation = run.operations.find(o => o.operationKey === payload.operationKey) ?? p.fail('压力操作不存在')
-  const receipt = run.ruleReceipts.find(r => r.operationKey === operation.operationKey) ?? p.fail('压力缺少真实检定')
+  const operation = run.operations.find(o => o.operationKey === payload.operationKey) ?? p.fail(new SfForwardedCopy("/source_e088d988519fe05dcc45a759",'压力操作不存在'))
+  const receipt = run.ruleReceipts.find(r => r.operationKey === operation.operationKey) ?? p.fail(new SfForwardedCopy("/source_9c81f208355ce4d1da2b0422",'压力缺少真实检定'))
   const epoch = run.coordination.epochs.find(e => e.epochKey === operation.authorizationEpochKey)
   const intent = p.record(payload.intent, ['operationKey', 'frozenPlanHash', 'viewerKey', 'actionKey'], 'pressure intent')
   const seat = auth.seats.find(s => s.viewerKey === intent.viewerKey)
@@ -51,7 +52,7 @@ export function applyTtrpgOpenPressureEventV1(state: ProductRuntimeState, event:
     || !epoch || epoch.status !== 'active' || run.coordination.activeEpochKey !== epoch.epochKey
     || !seat || seat.controller === 'ai' || seat.assignmentState !== 'claimed' || seat.viewerKey !== epoch.viewerKey
     || intent.operationKey !== operation.operationKey || intent.frozenPlanHash !== operation.planHash
-    || stable(causeRef) !== stable(receipt.sourceRef) || event.actorKey !== 'gm' || event.targetKey !== null) p.fail('压力顺序、真人窗口或真实规则因果不一致')
+    || stable(causeRef) !== stable(receipt.sourceRef) || event.actorKey !== 'gm' || event.targetKey !== null) p.fail(new SfForwardedCopy("/source_2264a4f3846269c7a18bcd72",'压力顺序、真人窗口或真实规则因果不一致'))
   const ownerStep = ttrpgOpenTurnOwnerStepV1(operation,'pressure')
   if (event.type === 'ttrpg.open.pressure.planned') {
     p.exact(payload, ['operationKey', 'frozenPlanHash', 'stepKey', 'causeRef', 'cycle', 'intent'], 'pressure planned')
@@ -62,16 +63,16 @@ export function applyTtrpgOpenPressureEventV1(state: ProductRuntimeState, event:
       || stable(cycle.sessionSituationRefs) !== stable(ttrpgOpenSituationCatalogSnapshotV1(cycle.frozenContent.campaign, run).sessionSituationRefs)
       || cycle.runtimeSourceHash !== operation.plan.runtimeSourceHash || cycle.frozenContent.rulePack.contentHash !== operation.plan.rulePackContentHash
       || stable(cycle.tickQueue) !== stable(expected.tickQueue) || stable(cycle.consumedOracleRefs) !== stable(expected.consumedOracleRefs)
-      || run.pressureCycles?.some(c => c.cycleKey === cycle.cycleKey || ttrpgOpenTurnCycleMatchesV1(c,operation,cycle.ruleSourceRef,'pressure'))) p.fail('压力计划必须来自真实行动、全部轮次与未消费 Oracle')
+      || run.pressureCycles?.some(c => c.cycleKey === cycle.cycleKey || ttrpgOpenTurnCycleMatchesV1(c,operation,cycle.ruleSourceRef,'pressure'))) p.fail(new SfForwardedCopy("/source_1c114d69be5428fad4fe0f83",'压力计划必须来自真实行动、全部轮次与未消费 Oracle'))
     run.pressureCycles = [...(run.pressureCycles ?? []), cycle]
     return true
   }
-  const cycle = run.pressureCycles?.find(c => c.cycleKey === payload.cycleKey) ?? p.fail('压力周期不存在')
-  if (!ttrpgOpenTurnCycleMatchesV1(cycle,operation,ttrpgOpenPressureRuleSourceV1(receipt),'pressure') || cycle.completedRef) p.fail('压力周期不属于此裁定或已完成')
+  const cycle = run.pressureCycles?.find(c => c.cycleKey === payload.cycleKey) ?? p.fail(new SfForwardedCopy("/source_72154ac9be7578fe741e9e0a",'压力周期不存在'))
+  if (!ttrpgOpenTurnCycleMatchesV1(cycle,operation,ttrpgOpenPressureRuleSourceV1(receipt),'pressure') || cycle.completedRef) p.fail(new SfForwardedCopy("/source_97c027a3b59eedbf7c69dcaa",'压力周期不属于此裁定或已完成'))
   if (event.type === 'ttrpg.open.pressure.settled') {
     p.exact(payload, ['operationKey', 'frozenPlanHash', 'stepKey', 'causeRef', 'cycleKey', 'intent'], 'pressure settled')
     if (intent.actionKey !== `${ownerStep}.settled` || cycle.tickRefs.length !== cycle.tickQueue.length || cycle.work.some(w => !w.completedRef)
-      || nextTtrpgOpenPressureActionV1(state, cycle)) p.fail('压力仍有真实推进、后果或征兆待办')
+      || nextTtrpgOpenPressureActionV1(state, cycle)) p.fail(new SfForwardedCopy("/source_3d8b517897ba40513f0c6039",'压力仍有真实推进、后果或征兆待办'))
     cycle.completedRef = eventRef
     operation.businessRefs.push({ stepKey: ownerStep, sourceRef: eventRef })
     return true
@@ -80,12 +81,12 @@ export function applyTtrpgOpenPressureEventV1(state: ProductRuntimeState, event:
   const recordSituationAction = Object.prototype.hasOwnProperty.call(payload, 'recordSituationAction')
   if (recordSituationAction) p.literal(payload.recordSituationAction, true, 'record situation work')
   const action = nextTtrpgOpenPressureActionV1(state, cycle)
-  if (recordSituationAction && action?.kind !== 'advance' && action?.kind !== 'defeat') p.fail('局势待办标志只允许用于真实威胁变化')
-  if (!action || stable(payload.action) !== stable(action) || intent.actionKey !== pressureActionKeyV1(action,ownerStep)) p.fail('压力动作不是当前确定性待办')
+  if (recordSituationAction && action?.kind !== 'advance' && action?.kind !== 'defeat') p.fail(new SfForwardedCopy("/source_8803b48f494e934c9b4efc66",'局势待办标志只允许用于真实威胁变化'))
+  if (!action || stable(payload.action) !== stable(action) || intent.actionKey !== pressureActionKeyV1(action,ownerStep)) p.fail(new SfForwardedCopy("/source_3b622938202f9755c8ef8bb2",'压力动作不是当前确定性待办'))
   if (action.kind === 'tick') {
-    const tick = cycle.tickQueue[action.tickIndex], clock = run.clocks.find(c => c.clockKey === tick.clockKey) ?? p.fail('压力时钟不存在')
+    const tick = cycle.tickQueue[action.tickIndex], clock = run.clocks.find(c => c.clockKey === tick.clockKey) ?? p.fail(new SfForwardedCopy("/source_0bab612823ae11370a039d5e",'压力时钟不存在'))
     const definition = cycle.frozenContent.campaign.clocks.find(c => c.clockKey === tick.clockKey)!
-    if (event.type !== 'ttrpg.clock.ticked' || stable(payload.result) !== stable(tick) || clock.value !== tick.valueBefore) p.fail('压力时钟事件不符合冻结 tick')
+    if (event.type !== 'ttrpg.clock.ticked' || stable(payload.result) !== stable(tick) || clock.value !== tick.valueBefore) p.fail(new SfForwardedCopy("/source_8254f0a120411d8ed536ea8a",'压力时钟事件不符合冻结 tick'))
     const crossed = clock.value < clock.maximum && tick.valueAfter === clock.maximum
     clock.value = tick.valueAfter; clock.completed = clock.value === clock.maximum; clock.lastAdvancedWorldTurn = tick.atWorldTurn
     cycle.tickRefs.push(eventRef)
@@ -103,14 +104,14 @@ export function applyTtrpgOpenPressureEventV1(state: ProductRuntimeState, event:
     const signal = front.telegraph.find(t => t.telegraphKey === action.telegraphKey)!
     expected = { ...evaluateTtrpgFrontTelegraphV1({ front, frontState, telegraphKey: signal.telegraphKey, audience: signal.audience, worldTime: run.worldTime }),
       signalText: signal.signalText, recipientActorKeys: [...auth.selectedActorKeys] }
-    if (event.type !== 'ttrpg.front.telegraphed' || stable(payload.result) !== stable(expected)) p.fail('征兆文本、受众或冻结提前轮次不一致')
+    if (event.type !== 'ttrpg.front.telegraphed' || stable(payload.result) !== stable(expected)) p.fail(new SfForwardedCopy("/source_e5d852d1ee76cb15f9e99eec",'征兆文本、受众或冻结提前轮次不一致'))
     current.telegraphWorldTurns = { ...(current.telegraphWorldTurns ?? {}), [signal.telegraphKey]: run.worldTime.worldTurn }
     if (!current.telegraphedStageKeys.includes(signal.beforeStageKey)) current.telegraphedStageKeys.push(signal.beforeStageKey)
     cycle.frontReceipts.push({ kind: 'telegraph', frontKey: front.frontKey, definitionKey: signal.telegraphKey, atWorldTurn: run.worldTime.worldTurn,
       audience: signal.audience, recipientActorKeys: [...auth.selectedActorKeys], sourceRef: eventRef })
   } else if (action.kind === 'advance') {
     expected = evaluateTtrpgFrontAdvanceV1({ front, frontState, clockStates: projection.clocks, stageKey: action.stageKey, worldTime: run.worldTime })
-    if (event.type !== 'ttrpg.front.advanced' || stable(payload.result) !== stable(expected)) p.fail('威胁升级缺少真实阈值与征兆提前证据')
+    if (event.type !== 'ttrpg.front.advanced' || stable(payload.result) !== stable(expected)) p.fail(new SfForwardedCopy("/source_44a1831fa98c4877944c9acd",'威胁升级缺少真实阈值与征兆提前证据'))
     current.stageKey = action.stageKey
     changeTtrpgOpenChaosV1(run, 'front-advanced', event.sequence)
     cycle.frontReceipts.push({ kind: 'advanced', frontKey: front.frontKey, definitionKey: action.stageKey, atWorldTurn: run.worldTime.worldTurn, audience: null, recipientActorKeys: [], sourceRef: eventRef })
@@ -119,7 +120,7 @@ export function applyTtrpgOpenPressureEventV1(state: ProductRuntimeState, event:
     if (stage.newSituationTemplateKey) cycle.work.push({ workKey: `front.${front.frontKey}.${stage.stageKey}.situation`, templateKey: null, situationTemplateKey: stage.newSituationTemplateKey, causeRef: eventRef, completedRef: null, ...(recordSituationAction ? { situationAction: { kind: 'activate', activationReason: 'front-escalation' } as const } : {}) })
   } else {
     expected = evaluateTtrpgFrontDefeatV1({ front, frontState, predicateContext: ttrpgOpenPredicateContextV1(state, cycle.frozenContent) })
-    if (event.type !== 'ttrpg.front.defeated' || stable(payload.result) !== stable(expected)) p.fail('威胁击败缺少真实谓词依据')
+    if (event.type !== 'ttrpg.front.defeated' || stable(payload.result) !== stable(expected)) p.fail(new SfForwardedCopy("/source_08d506fbd907f518aed8e0e5",'威胁击败缺少真实谓词依据'))
     current.defeated = true; changeTtrpgOpenChaosV1(run, 'front-defeated', event.sequence)
     cycle.frontReceipts.push({ kind: 'defeated', frontKey: front.frontKey, definitionKey: null, atWorldTurn: run.worldTime.worldTurn, audience: null, recipientActorKeys: [], sourceRef: eventRef })
     // Formal situation cleanup is owned by P6; it cannot be silently skipped here.

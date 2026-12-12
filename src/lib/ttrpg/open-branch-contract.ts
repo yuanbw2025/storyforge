@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 /** Portable, frozen ancestor evidence. It is an audit snapshot, never a second live gameplay owner. */
 import type { ProductRuntimeEvent, ProductRuntimeState } from '../types'
 import { PRODUCT_RUNTIME_EVENT_TYPES } from '../types'
@@ -37,7 +38,7 @@ export interface TtrpgOpenBranchLineageV1 {
   ancestors: TtrpgOpenAncestorEvidenceV1[]
   recoveryTasks: TtrpgOpenBranchRecoveryTaskV1[]
 }
-function fail(message: string): never { return p.fail(`branch lineage: ${message}`) }
+function fail(message: string): never { return p.fail(((sfForwardedP0) => new SfForwardedCopy("/source_294288634fd06bdede4201a2",`branch lineage: ${sfForwardedP0}`,{p0:sfForwardedP0}))(sfForwardedParameter(message))) }
 function parseAncestor(value: unknown): TtrpgOpenAncestorEvidenceV1 {
   const a = p.record(value, ['sessionKey', 'throughSequence', 'stateHash', 'runtimeSourceHash', 'randomSource', 'events', 'snapshot', 'evidenceHash'], 'ancestor')
   const sessionKey = p.key(a.sessionKey, 'ancestor session')

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { ProductRuntimeEvent, ProductRuntimeState } from '../types'
 import type { ProductRuntimeJsonObjectV1 } from '../product/runtime-values'
 import { stableProductRuntimeJsonV1 as stable } from '../product/runtime-values'
@@ -11,7 +12,7 @@ export function applyTtrpgOpenMemoryEventV1(state: ProductRuntimeState, event: P
   if (event.type !== 'ttrpg.memory.recorded') return false
   const body = p.record(payload, ['commandId', 'memory', 'sourceLineageHash', 'intent'], 'memory event'), receipt = parseTtrpgOpenMemoryReceipt(body.memory)
   const runtime = parseTtrpgRuntimeStateV2(state.ttrpg)
-  if (!runtime?.authorization || !runtime.openRun || runtime.product.safety.status !== 'active') p.fail('记忆确认需要实际开团授权和未暂停的实例')
+  if (!runtime?.authorization || !runtime.openRun || runtime.product.safety.status !== 'active') p.fail(new SfForwardedCopy("/source_0e63e27e05ad0c3757b49127",'记忆确认需要实际开团授权和未暂停的实例'))
   const { seat, recipientActorKeys } = authorizeTtrpgOpenMemoryDraftV1(receipt.draft, runtime.authorization, receipt.viewerKey)
   if (receipt.version === 2) {
     const model = receipt.model, call = runtime.openRun.coordination.calls.find(call => call.requestKey === model.requestKey)
@@ -24,7 +25,7 @@ export function applyTtrpgOpenMemoryEventV1(state: ProductRuntimeState, event: P
       || call.visibilityHash !== model.contextHash || call.runtimeSourceHash !== receipt.runtimeSourceHash
       || receipt.draft.toEventSequence !== call.createdRef.sequence - 1
       || !call.terminalRef || call.terminalRef.sequence >= event.sequence
-      || runtime.openRun.memoryReceipts?.some(prior => prior.version === 2 && prior.model.requestKey === model.requestKey)) p.fail('模型记忆必须来自当前被动窗口中的唯一真实成功复盘')
+      || runtime.openRun.memoryReceipts?.some(prior => prior.version === 2 && prior.model.requestKey === model.requestKey)) p.fail(new SfForwardedCopy("/source_6ffaa4b138b81ec38a3798f0",'模型记忆必须来自当前被动窗口中的唯一真实成功复盘'))
   }
   if (receipt.sourceRef.sessionKey !== runtime.sessionKey || receipt.sourceRef.sequence !== event.sequence
     || body.sourceLineageHash !== receipt.sourceLineageHash
@@ -34,8 +35,8 @@ export function applyTtrpgOpenMemoryEventV1(state: ProductRuntimeState, event: P
     || stable(receipt.authorizationRef) !== stable(runtime.authorization.sourceRef)
     || stable(receipt.recipientActorKeys) !== stable(recipientActorKeys)
     || receipt.recordedAtWorldTurn !== runtime.openRun.worldTime.worldTurn || receipt.recordedAt > event.createdAt
-    || stable(body.intent) !== stable(ttrpgOpenMemoryIntent(receipt))) p.fail('记忆来源、本人确认或事件区间与当前实例不一致')
-  if (runtime.openRun.memoryReceipts?.some(r => r.draft.revisionKey === receipt.draft.revisionKey)) p.fail('记忆版本已经存在，重算须使用新版本')
+    || stable(body.intent) !== stable(ttrpgOpenMemoryIntent(receipt))) p.fail(new SfForwardedCopy("/source_2517a6d35d2b691c2e767469",'记忆来源、本人确认或事件区间与当前实例不一致'))
+  if (runtime.openRun.memoryReceipts?.some(r => r.draft.revisionKey === receipt.draft.revisionKey)) p.fail(new SfForwardedCopy("/source_68db74e446b113f06ff7d53b",'记忆版本已经存在，重算须使用新版本'))
   runtime.openRun.memoryReceipts = [...(runtime.openRun.memoryReceipts ?? []), receipt]
   state.ttrpg = runtime
   return true

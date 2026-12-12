@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 /** Pure authored trigger definition, shared by runtime selection and immutable product contracts. */
 import type { TtrpgOpenAudience, TtrpgPredicateV1 } from './open-contract'
 import * as p from './open-contract-parse'
@@ -5,7 +6,7 @@ import { parseTtrpgPredicateV1 } from './predicate'
 const LOGICS = ['text-match', 'predicate', 'both', 'always'] as const
 const AUDIENCES = ['gm-only', 'party', 'private', 'public'] as const
 const MAX_WORLD_TURNS = 1_000_000
-const fail = (message: string): never => p.fail(`[ttrpg-context-trigger] ${message}`)
+const fail = (message: string): never => p.fail(((sfForwardedP0) => new SfForwardedCopy("/source_6110b7f1c65d119702ff1ee6",`[ttrpg-context-trigger] ${sfForwardedP0}`,{p0:sfForwardedP0}))(sfForwardedParameter(message)))
 export const TTRPG_CONTEXT_TEXT_NORMALIZATION_V1 = 'nfkc-unicode-lowercase-whitespace-v1' as const
 export function normalizeTtrpgContextTextV1(value: string): string {
   return value.normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim()

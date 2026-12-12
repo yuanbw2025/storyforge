@@ -29,6 +29,26 @@ export function bindProjectForwardedErrors(file, source, occurrences, options = 
   const localForwards = new Map(), usedForwards = new Set()
   function sink(call, argument) {
     if (!(ts.isCallExpression(call) || ts.isNewExpression(call)) || call.arguments?.some(ts.isSpreadElement)) return false
+    // This parser already carries ProjectCopyFragment through its native
+    // error. Only its actual imported fail function is a diagnostic sink;
+    // similarly named properties and author values are never translated.
+    if (ts.isCallExpression(call) && call.arguments.length === 1 && call.arguments[0] === argument) {
+      const module = 'src/lib/ttrpg/open-contract-parse'
+      if (imported(call.expression, 'fail', new Set([module]))) return true
+      if (ts.isPropertyAccessExpression(call.expression) && call.expression.name.text === 'fail'
+        && ts.isIdentifier(call.expression.expression)) {
+        const declarations = checker.getSymbolAtLocation(call.expression.expression)?.declarations
+        if (declarations?.length === 1 && ts.isNamespaceImport(declarations[0])) {
+          const clause = declarations[0].parent, statement = clause.parent
+          if (!clause.isTypeOnly && ts.isStringLiteral(statement.moduleSpecifier)) {
+            const specifier = statement.moduleSpecifier.text
+            const resolved = specifier.startsWith('@/') ? 'src/' + specifier.slice(2)
+              : specifier.startsWith('.') ? path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier)) : ''
+            if (resolved.replace(/\.tsx?$/, '') === module) return true
+          }
+        }
+      }
+    }
     const native = options.resolveSink?.(call, argument, checker)
     if (native) {
       for (const parameter of native.parameters ?? []) if (parameter.type?.kind === ts.SyntaxKind.StringKeyword) usedForwards.add(parameter)

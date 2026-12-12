@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import type {
   RuleActionDefinitionV1,
   TtrpgCharacterTemplateV1,
@@ -138,7 +139,7 @@ export interface TtrpgOpenIntentRouteRequestV1 {
 }
 
 function fail(message: string): never {
-  return p.fail(`open-intent: ${message}`)
+  return p.fail(((sfForwardedP0) => new SfForwardedCopy("/source_9927cd9d93e42f850ef0f634",`open-intent: ${sfForwardedP0}`,{p0:sfForwardedP0}))(sfForwardedParameter(message)))
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -151,7 +152,7 @@ function parseSource(value: unknown, label: string): TtrpgOpenIntentV1['source']
   if (source.startsWith('companion:')) {
     return `companion:${p.key(source.slice('companion:'.length), `${label}.actorKey`)}`
   }
-  return p.fail(`${label}: source 无效`)
+  return p.fail(((sfForwardedP02) => new SfForwardedCopy("/source_f6c986e85495a5e85fbce089",`${sfForwardedP02}: source 无效`,{p0:sfForwardedP02}))(sfForwardedParameter(label)))
 }
 
 export function parseTtrpgOpenIntentV1(value: unknown): TtrpgOpenIntentV1 {

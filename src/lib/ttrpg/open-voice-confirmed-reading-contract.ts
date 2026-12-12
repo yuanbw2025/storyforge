@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Frozen human reading choice. Archive validation must not reinterpret an old
  * request with today's installed profile. This grants no execution authority. */
 import { TTRPG_OPEN_VOICE_READING_LIMITS_V1, ttrpgOpenVoiceReadingTextV1, type TtrpgOpenVoicePronunciationV1, type TtrpgOpenVoiceReadingPreviewV1 } from './open-voice-reading-contract'
@@ -34,7 +35,7 @@ export function parseTtrpgOpenConfirmedVoiceReadingV1(value: unknown, text: stri
   const { overrides } = ttrpgOpenVoiceReadingTextV1(text, r.overrides), profile = parseFrozenReadingProfileV1(r.profile)
   if (r.sourceTextHash !== textHash || typeof r.normalizedText !== 'string' || !r.normalizedText.trim()
     || r.normalizedText.length > TTRPG_OPEN_VOICE_READING_LIMITS_V1.maxReadingUtf16 || /[\uD800-\uDFFF]/u.test(r.normalizedText)
-    || r.normalizerSha256 !== profile.normalizerSha256) p.fail('已确认读法缺少准确原片段、前端描述或完整有限归一文字')
+    || r.normalizerSha256 !== profile.normalizerSha256) p.fail(new SfForwardedCopy("/source_3de2e07250880ea1f8734e77",'已确认读法缺少准确原片段、前端描述或完整有限归一文字'))
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-confirmed-voice-reading', 'frozen reading schema'), version: p.literal(r.version, 1, 'frozen reading version'),
     decision: p.literal(r.decision, TTRPG_OPEN_VOICE_CONFIRM_READING_DECISION_V1, 'explicit reading confirmation'),
     sourceTextHash: p.hash(r.sourceTextHash, 'frozen reading source hash'), profile, profileHash: p.hash(r.profileHash, 'frozen reading profile'),
@@ -54,6 +55,6 @@ export async function verifyTtrpgOpenConfirmedVoiceReadingV1(value: unknown, tex
     issueOffsetsReferTo: 'readingText-utf16', modelCalled: false, generationAllowed: false, adoptionAllowed: false, network: 'disabled' }
   if (await sha256Text(text) !== reading.sourceTextHash || await sha256Text(reading.normalizedText) !== reading.normalizedTextSha256
     || await hashCanonicalValue(reading.profile) !== reading.profileHash
-    || await hashCanonicalValue(preview) !== reading.previewHash) p.fail('原已确认读法、归一字节或前端版本证明已变化')
+    || await hashCanonicalValue(preview) !== reading.previewHash) p.fail(new SfForwardedCopy("/source_647c814e8faed755acbdd01e",'原已确认读法、归一字节或前端版本证明已变化'))
   return { reading, preview }
 }

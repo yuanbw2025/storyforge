@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Product-owned E16 receipts. Presentation never settles a rule, pays a resource,
  * grants knowledge, dispatches a provider, or changes the frozen campaign. */
 import type { TtrpgRuntimeStateV2 } from './open-runtime-contract'
@@ -44,7 +45,7 @@ export function parseTtrpgOpenAudioRequestV1(value: unknown): TtrpgOpenAudioRequ
   const action = p.oneOf(r.action, ['play', 'stop'], 'audio action'), channel = p.oneOf(r.channel, TTRPG_AUDIO_CHANNELS_V1, 'audio channel')
   const m = p.object(r.media, 'audio media origin'), kind = p.oneOf(m.kind, ['upload', 'retained', 'stop'], 'audio media origin kind')
   p.exact(m, kind === 'upload' ? ['kind', 'submissionKey'] : ['kind', 'sourceRef'], 'audio media origin')
-  if ((action === 'stop') !== (kind === 'stop') || channel !== 'voice' && r.voiceTimeline !== null || action === 'stop' && r.voiceTimeline !== null) p.fail('音频动作、媒资来源或时间轴不一致')
+  if ((action === 'stop') !== (kind === 'stop') || channel !== 'voice' && r.voiceTimeline !== null || action === 'stop' && r.voiceTimeline !== null) p.fail(new SfForwardedCopy("/source_39424e78a4e7d43ddab96394",'音频动作、媒资来源或时间轴不一致'))
   let voiceTimeline: TtrpgVoiceTimelineV1 | null = null
   if (r.voiceTimeline !== null) {
     const t = p.record(r.voiceTimeline, ['granularity', 'marks', 'speakerVoiceId', 'styleKey', 'styleDegree'], 'audio voice timeline')
@@ -57,7 +58,7 @@ export function parseTtrpgOpenAudioRequestV1(value: unknown): TtrpgOpenAudioRequ
       styleKey: p.nullable(t.styleKey, p.key, 'voice style'), styleDegree: p.nullable(t.styleDegree, (v, l) => p.number(v, l, 0, 1), 'voice style degree') }
   }
   const audience = p.oneOf(r.audience, TTRPG_AUDIO_AUDIENCES_V1, 'audio audience'), privateActorKey = p.nullable(r.privateActorKey, p.key, 'private audio actor')
-  if ((audience === 'private') !== (privateActorKey !== null)) p.fail('私密音频须指定一个准确角色')
+  if ((audience === 'private') !== (privateActorKey !== null)) p.fail(new SfForwardedCopy("/source_5672dbc3acc2bcb38f0a69c3",'私密音频须指定一个准确角色'))
   return { action, channel, audience, privateActorKey, narrationSourceRef: parseTtrpgOpenSourceRefV1(r.narrationSourceRef), fade: p.integer(r.fade, 'audio fade', 0, 60000), voiceTimeline,
     media: kind === 'upload' ? { kind, submissionKey: p.key(m.submissionKey, 'audio upload submission') } : { kind, sourceRef: parseTtrpgOpenSourceRefV1(m.sourceRef) } }
 }
@@ -67,21 +68,21 @@ export function parseTtrpgOpenAudioReceiptV1(value: unknown): TtrpgOpenAudioRece
   const event = envelope.event
   if (request.action !== event.action || request.channel !== event.channel || request.audience !== event.audience || request.fade !== event.fade
     || stable(request.voiceTimeline) !== stable(event.voiceTimeline) || request.privateActorKey !== envelope.scope.privateActorKey
-    || (event.action === 'play') !== (asset !== null) || asset && (event.assetKey !== asset.assetKey || asset.kind !== ttrpgOpenAudioKindV1(event.channel))) p.fail('音频回执与原请求、范围或媒资版本不一致')
+    || (event.action === 'play') !== (asset !== null) || asset && (event.assetKey !== asset.assetKey || asset.kind !== ttrpgOpenAudioKindV1(event.channel))) p.fail(new SfForwardedCopy("/source_7b9f055351ce9cb74d34da3a",'音频回执与原请求、范围或媒资版本不一致'))
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-audio-receipt', 'audio receipt schema'), version: p.literal(r.version, 1, 'audio receipt version'),
     runtimeSourceHash: p.hash(r.runtimeSourceHash, 'audio runtime source'), submissionKey: p.key(r.submissionKey, 'audio submission'), envelope, request, asset }
 }
 
 export function assertTtrpgOpenAudioWriteAllowedV1(runtime: TtrpgRuntimeStateV2, viewerKey: string, action: 'play' | 'stop'): void {
   const run = runtime.openRun, auth = runtime.authorization
-  if (!run || !auth || !runtime.product.sessionZero.completed) p.fail('音频控制需要当前有效开团授权')
+  if (!run || !auth || !runtime.product.sessionZero.completed) p.fail(new SfForwardedCopy("/source_62e0a3d338c9e72d7b480d98",'音频控制需要当前有效开团授权'))
   assertTtrpgOpenHumanHostV1(auth, viewerKey)
   assertTtrpgOpenSituationWindowEventV1(runtime, 'ttrpg.audio.cue.applied')
-  if (action === 'play' && (runtime.product.safety.status !== 'active' || run.stage.status !== 'open')) p.fail('暂停或阶段关闭后不能保存新音频播放')
+  if (action === 'play' && (runtime.product.safety.status !== 'active' || run.stage.status !== 'open')) p.fail(new SfForwardedCopy("/source_50db815a46c3beab29e6ed67",'暂停或阶段关闭后不能保存新音频播放'))
   if (run.operations.some(row => ['awaiting-approval', 'executing'].includes(row.status))
     || run.coordination.calls.some(row => ['prepared', 'dispatched'].includes(row.status))
     || run.entityOperations?.some(row => row.resolution === null)
-    || runtime.branchLineage?.recoveryTasks.some(row => !['completed', 'withdrawn'].includes(row.status))) p.fail('本轮仍在处理；稍后切换音轨，本机静音始终可用')
+    || runtime.branchLineage?.recoveryTasks.some(row => !['completed', 'withdrawn'].includes(row.status))) p.fail(new SfForwardedCopy("/source_bf6edb1da0ad6cd5963bbe4f",'本轮仍在处理；稍后切换音轨，本机静音始终可用'))
 }
 
 /** Resolve the actual accepted prose and completed operation; a mention or a draft is insufficient. */
@@ -91,7 +92,7 @@ export function ttrpgOpenAudioNarrationV1(runtime: TtrpgRuntimeStateV2, ref: Ttr
   const operation = origin?.openRun?.operations.find(row => row.operationKey === narration?.binding.operationKey)
   if (!narration || !origin || !operation || operation.status !== 'completed' || operation.planHash !== narration.binding.frozenPlanHash
     || !origin.openRun?.narrations?.some(row => stable(row) === stable(narration))
-    || !operation.businessRefs.some(row => row.stepKey === 'narration' && ttrpgOpenAudioSourceEqualV1(row.sourceRef, ref))) p.fail('音频必须引用已完成结算的原已确认叙述')
+    || !operation.businessRefs.some(row => row.stepKey === 'narration' && ttrpgOpenAudioSourceEqualV1(row.sourceRef, ref))) p.fail(new SfForwardedCopy("/source_5481401491ebeac7eedb5953",'音频必须引用已完成结算的原已确认叙述'))
   return narration
 }
 /** Single source/audience policy for existing voice files and future synthesis.
@@ -104,7 +105,7 @@ export function createTtrpgOpenVoiceScriptV1(input: {
   const narration = ttrpgOpenAudioNarrationV1(input.runtime, parseTtrpgOpenSourceRefV1(input.narrationSourceRef))
   const scope = createTtrpgOpenAudioScopeV1({ authorization: input.runtime.authorization!, viewerKey: input.viewerKey,
     audience: input.audience, privateActorKey: input.privateActorKey })
-  if (scope.audience === 'public' || scope.recipients.some(row => row.role === 'player' && !narration.recipientActorKeys.includes(row.actorKey!))) p.fail('配音不能扩大原全队叙述的准确接收者')
+  if (scope.audience === 'public' || scope.recipients.some(row => row.role === 'player' && !narration.recipientActorKeys.includes(row.actorKey!))) p.fail(new SfForwardedCopy("/source_4a5ff3e593e4dd9e06159eb8",'配音不能扩大原全队叙述的准确接收者'))
   return parseTtrpgOpenVoiceScriptV1({ schema: 'storyforge.ttrpg-open-voice-script', version: 1,
     sessionKey: input.runtime.sessionKey, runtimeSourceHash: input.runtimeSourceHash,
     narrationSourceRef: structuredClone(narration.sourceRef), narrationBinding: structuredClone(narration.binding), scope,
@@ -122,7 +123,7 @@ export function ttrpgOpenAudioReceiptVisibleV1(receipt: AudioScopeOwner, runtime
  * A public control may add its current issuer, who could already hear public audio. */
 export function createTtrpgOpenAudioStopScopeV1(authorization: TtrpgOpenAuthorizationV1, original: AudioScopeOwner, viewerKey: string) {
   const issuer = assertTtrpgOpenHumanHostV1(authorization, viewerKey)
-  if (original.request.action !== 'play' || !ttrpgOpenAudioReceiptVisibleV1(original, { authorization }, viewerKey)) p.fail('停止必须由当前有原读取权限的真人主持确认')
+  if (original.request.action !== 'play' || !ttrpgOpenAudioReceiptVisibleV1(original, { authorization }, viewerKey)) p.fail(new SfForwardedCopy("/source_d25e11add485a5428e6c0f8a",'停止必须由当前有原读取权限的真人主持确认'))
   const recipients = structuredClone(original.envelope.scope.recipients)
   if (original.envelope.scope.audience === 'public') {
     const index = recipients.findIndex(row => row.seatKey === issuer.seatKey || row.viewerKey === issuer.viewerKey)
@@ -141,31 +142,31 @@ export function createTtrpgOpenAudioReceiptV1(input: {
   const { runtime, viewerKey } = input, request = parseTtrpgOpenAudioRequestV1(input.request)
   assertTtrpgOpenAudioWriteAllowedV1(runtime, viewerKey, request.action)
   ttrpgOpenAudioNarrationV1(runtime, request.narrationSourceRef)
-  if (request.narrationSourceRef.sessionKey === runtime.sessionKey && request.narrationSourceRef.sequence >= input.sequence) p.fail('音频不得先于原结算叙述')
+  if (request.narrationSourceRef.sessionKey === runtime.sessionKey && request.narrationSourceRef.sequence >= input.sequence) p.fail(new SfForwardedCopy("/source_b513878471be93e627f0d02a",'音频不得先于原结算叙述'))
   const retainedRef = request.media.kind === 'upload' ? null : request.media.sourceRef
   const prior = retainedRef ? runtime.openRun!.audioReceipts?.find(row => ttrpgOpenAudioSourceEqualV1(row.envelope.sourceRef, retainedRef)) : undefined
-  if (request.media.kind === 'retained' && prior?.version === 2) p.fail('生成配音重播须保留显式 V2 来源与真实样本时间轴')
+  if (request.media.kind === 'retained' && prior?.version === 2) p.fail(new SfForwardedCopy("/source_8c7e74a8418bc5e3ff61e905",'生成配音重播须保留显式 V2 来源与真实样本时间轴'))
   if (request.media.kind !== 'upload' && (!prior || prior.request.action !== 'play' || !ttrpgOpenAudioReceiptVisibleV1(prior, runtime, viewerKey)
-    || prior.envelope.event.channel !== request.channel || !ttrpgOpenAudioSourceEqualV1(prior.request.narrationSourceRef, request.narrationSourceRef))) p.fail('音频重播或停止需要本人可读的原准确播放记录')
+    || prior.envelope.event.channel !== request.channel || !ttrpgOpenAudioSourceEqualV1(prior.request.narrationSourceRef, request.narrationSourceRef))) p.fail(new SfForwardedCopy("/source_a078bb85d7e15e4d68133887",'音频重播或停止需要本人可读的原准确播放记录'))
   const scope = request.action === 'stop' ? createTtrpgOpenAudioStopScopeV1(runtime.authorization!, prior!, viewerKey)
     : createTtrpgOpenAudioScopeV1({ authorization: runtime.authorization!, viewerKey, audience: request.audience, privateActorKey: request.privateActorKey })
   const asset = request.action === 'stop' ? null : parseTtrpgOpenAudioAssetV1(input.asset)
-  if (request.action === 'stop' && input.asset !== null || request.media.kind === 'retained' && stable(asset) !== stable(prior?.asset)) p.fail('音频不得替换原保留媒资版本')
-  if (request.media.kind === 'upload' && asset?.originSessionKey !== runtime.sessionKey) p.fail('新上传必须归属本团局')
-  if (request.action === 'stop' && (prior!.request.audience !== request.audience || prior!.request.privateActorKey !== request.privateActorKey)) p.fail('停止必须指向原准确音轨范围')
+  if (request.action === 'stop' && input.asset !== null || request.media.kind === 'retained' && stable(asset) !== stable(prior?.asset)) p.fail(new SfForwardedCopy("/source_ffc9ec5e251895fda2f01569",'音频不得替换原保留媒资版本'))
+  if (request.media.kind === 'upload' && asset?.originSessionKey !== runtime.sessionKey) p.fail(new SfForwardedCopy("/source_d923b3b7d543246997aa310f",'新上传必须归属本团局'))
+  if (request.action === 'stop' && (prior!.request.audience !== request.audience || prior!.request.privateActorKey !== request.privateActorKey)) p.fail(new SfForwardedCopy("/source_511ee426e4972034265e5e08",'停止必须指向原准确音轨范围'))
   if (prior && request.action === 'play') {
     const old = prior.envelope.scope
     if (scope.audience === 'public' ? old.audience !== 'public' : old.audience !== 'public' && scope.recipients.some(recipient =>
-      !old.recipients.some(original => stable(original) === stable(recipient)))) p.fail('重播不得扩大原音频接收者；新披露须另行明确提供素材')
+      !old.recipients.some(original => stable(original) === stable(recipient)))) p.fail(new SfForwardedCopy("/source_946ded3a1bdddc7926736f6f",'重播不得扩大原音频接收者；新披露须另行明确提供素材'))
   }
   let fallbackText = request.channel === 'music' ? '背景音乐暂不可用。' : request.channel === 'ambience' ? '环境声暂不可用。' : request.channel === 'sfx' ? '音效暂不可用。' : '语音暂不可用。'
   if (request.action === 'play' && request.channel === 'voice') {
     const script = createTtrpgOpenVoiceScriptV1({ runtime, runtimeSourceHash: input.runtimeSourceHash, viewerKey,
       narrationSourceRef: request.narrationSourceRef, audience: request.audience, privateActorKey: request.privateActorKey })
-    if (stable(scope) !== stable(script.scope)) p.fail('配音与音轨的接收范围不一致')
+    if (stable(scope) !== stable(script.scope)) p.fail(new SfForwardedCopy("/source_8ddc9a107cadea7bc930b8ec",'配音与音轨的接收范围不一致'))
     fallbackText = script.text
     const timeline = validateTtrpgVoiceTimelineV1(request.voiceTimeline, fallbackText)
-    if (!asset?.durationMs || timeline.marks.some(mark => mark.startMs + mark.durationMs > asset.durationMs!)) p.fail('语音时间轴超出素材声明时长')
+    if (!asset?.durationMs || timeline.marks.some(mark => mark.startMs + mark.durationMs > asset.durationMs!)) p.fail(new SfForwardedCopy("/source_3d0478af59c89a20006b5fa4",'语音时间轴超出素材声明时长'))
   }
   return parseTtrpgOpenAudioReceiptV1({ schema: 'storyforge.ttrpg-open-audio-receipt', version: 1,
     runtimeSourceHash: input.runtimeSourceHash, submissionKey: input.submissionKey, request, asset, envelope: { schema: 'storyforge.ttrpg-open-scoped-audio', version: 1,
@@ -186,10 +187,10 @@ export function assertTtrpgOpenAudioJournalV1(runtime: TtrpgRuntimeStateV2,
   const receipts = runtime.openRun?.audioReceipts ?? [], seen = new Set<string>()
   for (const raw of receipts) {
     const receipt = parseReceipt(raw), ref = receipt.envelope.sourceRef, key = stable(ref), media = receipt.request.media
-    if (seen.has(key) || (media.kind === 'retained' || media.kind === 'stop') && !seen.has(stable(media.sourceRef))) p.fail('音频原事件来源重复或不是先前播放记录')
+    if (seen.has(key) || (media.kind === 'retained' || media.kind === 'stop') && !seen.has(stable(media.sourceRef))) p.fail(new SfForwardedCopy("/source_238c4c9472fb9c473e31a6ed",'音频原事件来源重复或不是先前播放记录'))
     seen.add(key)
     if (ref.sessionKey !== runtime.sessionKey && !runtime.branchLineage?.ancestors.some(a => a.sessionKey === ref.sessionKey && a.throughSequence >= ref.sequence
-      && a.snapshot.openRun?.audioReceipts?.some(row => stable(row) === stable(receipt)))) p.fail('音频缺少准确祖先切点记录')
+      && a.snapshot.openRun?.audioReceipts?.some(row => stable(row) === stable(receipt)))) p.fail(new SfForwardedCopy("/source_a264209cacd7a8120daeb6f1",'音频缺少准确祖先切点记录'))
     ttrpgOpenAudioNarrationV1(runtime, receipt.request.narrationSourceRef)
   }
 }

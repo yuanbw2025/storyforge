@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** P10 audience/replay foundation. These pure envelopes do not authorize a model,
  * verify media bytes/licenses, append runtime events, or start playback.
  * The future formal owner must verify the original Session Zero and event lineage
@@ -38,7 +39,7 @@ export function parseTtrpgOpenAudioScopeV1(value: unknown): TtrpgOpenAudioScopeV
   const recipients = p.list(r.recipients, 'frozen audio recipients', value => {
     const row = p.record(value, ['seatKey', 'viewerKey', 'actorKey', 'role', 'controller'], 'audio recipient')
     const role = p.oneOf(row.role, ['gm', 'player'], 'audio recipient role'), actorKey = p.nullable(row.actorKey, p.key, 'audio recipient actor')
-    if ((role === 'player') !== (actorKey !== null)) p.fail('音频接收席位与角色不一致')
+    if ((role === 'player') !== (actorKey !== null)) p.fail(new SfForwardedCopy("/source_1070567feab54fc9c0055e99",'音频接收席位与角色不一致'))
     return { seatKey: p.key(row.seatKey, 'audio recipient seat'), viewerKey: p.key(row.viewerKey, 'audio recipient viewer'), role, actorKey,
       controller: p.oneOf(row.controller, ['human', 'hybrid', 'ai'], 'audio recipient controller') }
   }, 1001, 1)
@@ -50,7 +51,7 @@ export function parseTtrpgOpenAudioScopeV1(value: unknown): TtrpgOpenAudioScopeV
     || recipients.filter(row => row.role === 'gm').length > 1
     || audience === 'gm-only' && recipients.some(row => row.role !== 'gm')
     || audience === 'private' && (issuer.role !== 'gm' || !recipients.some(row => row.actorKey === privateActorKey)
-      || recipients.some(row => row.role === 'player' && row.actorKey !== privateActorKey))) p.fail('音频原接收者、主持或私密目标不闭合')
+      || recipients.some(row => row.role === 'player' && row.actorKey !== privateActorKey))) p.fail(new SfForwardedCopy("/source_e4ddbf7288e566972e6917eb",'音频原接收者、主持或私密目标不闭合'))
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-audio-scope', 'audio scope schema'),
     version: p.literal(r.version, 1, 'audio scope version'), authorizationRef: parseTtrpgOpenSourceRefV1(r.authorizationRef),
     issuerSeatKey, issuerViewerKey, audience, privateActorKey, recipients }
@@ -65,15 +66,15 @@ export function createTtrpgOpenAudioScopeV1(input: {
   const issuer = assertTtrpgOpenHumanHostV1(authorization, p.key(input.viewerKey, 'audio issuer'))
   const audience = p.oneOf(input.audience, TTRPG_AUDIO_AUDIENCES_V1, 'audio audience')
   const privateActorKey = p.nullable(input.privateActorKey, p.key, 'audio private actor')
-  if ((audience === 'private') !== (privateActorKey !== null)) p.fail('仅私密音频可指定单个实际角色')
-  if (['gm-only', 'private'].includes(audience) && issuer.role !== 'gm') p.fail('私域音频必须由实际真人 GM 明确授权')
+  if ((audience === 'private') !== (privateActorKey !== null)) p.fail(new SfForwardedCopy("/source_b74aa7b2622a9f1de8653dcf",'仅私密音频可指定单个实际角色'))
+  if (['gm-only', 'private'].includes(audience) && issuer.role !== 'gm') p.fail(new SfForwardedCopy("/source_fdf76753cd4d902d6c97d734",'私域音频必须由实际真人 GM 明确授权'))
   const players = authorization.seats.filter(row => row.role === 'player' && authorization.selectedActorKeys.includes(row.actorKey!))
-  if (audience === 'private' && !players.some(row => row.actorKey === privateActorKey)) p.fail('私密音频目标不是活动角色')
+  if (audience === 'private' && !players.some(row => row.actorKey === privateActorKey)) p.fail(new SfForwardedCopy("/source_d44e31b5140f1baf689f6a87",'私密音频目标不是活动角色'))
   const selected = authorization.seats.filter(row => row.role === 'gm'
     ? row.controller !== 'ai' && row.assignmentState === 'claimed'
     : audience !== 'gm-only' && (audience !== 'private' || row.actorKey === privateActorKey))
   if (selected.some(row => !row.consent.sessionLoggingAllowed)
-    || audience === 'public' && selected.some(row => !row.consent.publicSharingAllowed)) p.fail('音频记录或公开分享缺少实际接收席位同意')
+    || audience === 'public' && selected.some(row => !row.consent.publicSharingAllowed)) p.fail(new SfForwardedCopy("/source_aa04ba1d2f6716cc0486d36d",'音频记录或公开分享缺少实际接收席位同意'))
   return parseTtrpgOpenAudioScopeV1({ schema: 'storyforge.ttrpg-open-audio-scope', version: 1,
     authorizationRef: authorization.sourceRef, issuerSeatKey: issuer.seatKey, issuerViewerKey: issuer.viewerKey,
     audience, privateActorKey, recipients: selected.map(({ seatKey, viewerKey, actorKey, role, controller }) => ({ seatKey, viewerKey, actorKey, role, controller }))
@@ -92,7 +93,7 @@ export function parseTtrpgOpenScopedAudioEventV1(value: unknown): TtrpgOpenScope
     || scope.audience === 'private' && scope.privateActorKey !== event.targetRef
     || event.channel !== 'voice' && raw.voiceTimeline !== null
     || event.action === 'stop' && (event.assetKey !== null || raw.voiceTimeline !== null)
-    || event.channel === 'voice' && event.assetKey !== null && !event.voiceTimeline?.marks.length) p.fail('音频事件与原授权、来源或受众不一致')
+    || event.channel === 'voice' && event.assetKey !== null && !event.voiceTimeline?.marks.length) p.fail(new SfForwardedCopy("/source_a57b73f8e92cb058324b1ac7",'音频事件与原授权、来源或受众不一致'))
   if (event.voiceTimeline) {
     const timeline = p.record(raw.voiceTimeline, ['granularity', 'marks', 'speakerVoiceId', 'styleKey', 'styleDegree'], 'scoped voice timeline')
     p.list(timeline.marks, 'scoped voice marks', mark => p.record(mark, ['textOffset', 'textLength', 'startMs', 'durationMs'], 'scoped voice mark'), 20000)
@@ -112,7 +113,7 @@ export function parseTtrpgOpenScopedAudioEventV2(value: unknown): TtrpgOpenScope
     || sourceRef.sessionKey !== scope.authorizationRef.sessionKey || sourceRef.sequence <= scope.authorizationRef.sequence
     || sourceRef.sequence !== event.eventSequence || scope.audience !== event.audience || scope.audience === 'public'
     || (scope.audience === 'private' ? scope.privateActorKey !== event.targetRef : event.targetRef !== 'audio.bus')
-    || generatedTimeline.sourceTextLengthUtf16 !== event.fallbackText.length) p.fail('生成音频事件与真实来源、样本时间轴或受众不一致')
+    || generatedTimeline.sourceTextLengthUtf16 !== event.fallbackText.length) p.fail(new SfForwardedCopy("/source_1b2b48b51451b5f026664b58",'生成音频事件与真实来源、样本时间轴或受众不一致'))
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-scoped-audio', 'generated audio schema'),
     version: p.literal(r.version, 2, 'generated audio version'), sourceRef, scope, event, generatedTimeline }
 }
@@ -125,7 +126,7 @@ export function parseTtrpgOpenScopedAudioEvent(value: unknown): TtrpgOpenScopedA
 export function assertTtrpgOpenAudioScopeAuthorityV1(scope: TtrpgOpenAudioScopeV1, authorization: TtrpgOpenAuthorizationV1): void {
   const checked = parseTtrpgOpenAudioScopeV1(scope), expected = createTtrpgOpenAudioScopeV1({ authorization,
     viewerKey: checked.issuerViewerKey, audience: checked.audience, privateActorKey: checked.privateActorKey })
-  if (JSON.stringify(checked) !== JSON.stringify(expected)) p.fail('音频范围不是原实际开团授权的准确接收者')
+  if (JSON.stringify(checked) !== JSON.stringify(expected)) p.fail(new SfForwardedCopy("/source_0d139243440dc2b57159beb0",'音频范围不是原实际开团授权的准确接收者'))
 }
 
 /** Filter before replay. Per-audience layers keep a private cue/stop from erasing
@@ -149,10 +150,10 @@ export function projectTtrpgOpenScopedAudioV1(input: ProjectionInput): TtrpgOpen
 export function projectTtrpgOpenAudioTransitionsV1(input: ProjectionInput): TtrpgOpenAudioTransitionV1[] { return replayScopedAudio(input).transitions }
 function replayScopedAudio(input: ProjectionInput) {
   const authorization = parseTtrpgOpenAuthorizationV1(input.authorization), reader = input.reader
-  if (!Array.isArray(input.events) || input.events.length > 100000) p.fail('音频回放事件必须是有界列表')
+  if (!Array.isArray(input.events) || input.events.length > 100000) p.fail(new SfForwardedCopy("/source_317b9b9c3cd6cecf9b2cc8c6",'音频回放事件必须是有界列表'))
   const seat = reader.kind === 'human' ? authorization.seats.find(row => row.viewerKey === reader.viewerKey
     && row.controller !== 'ai' && row.assignmentState === 'claimed') : undefined
-  if (reader.kind === 'human' && !seat) p.fail('音频读取需要当前实际真人席位')
+  if (reader.kind === 'human' && !seat) p.fail(new SfForwardedCopy("/source_aa1ab7bfff057f71934c192b",'音频读取需要当前实际真人席位'))
   const layers = new Map<string, { state: ReturnType<typeof createTtrpgAudioStateV1>; order: Map<string, number>; generated: Map<TtrpgAudioChannelV1, TtrpgOpenGeneratedVoiceTimeline> }>()
   const transitions = new Map<TtrpgAudioChannelV1, TtrpgOpenAudioTransitionV1>()
   const selected = (channel: TtrpgAudioChannelV1) => {
@@ -166,7 +167,7 @@ function replayScopedAudio(input: ProjectionInput) {
   const seen = new Map<string, number>()
   for (const [index, raw] of input.events.entries()) {
     const row = parseTtrpgOpenScopedAudioEvent(raw), { scope, event, sourceRef } = row
-    if (sourceRef.sequence <= (seen.get(sourceRef.sessionKey) ?? 0)) p.fail('音频原事件来源重复或顺序倒退')
+    if (sourceRef.sequence <= (seen.get(sourceRef.sessionKey) ?? 0)) p.fail(new SfForwardedCopy("/source_c358777a1f30f319dc6520c1",'音频原事件来源重复或顺序倒退'))
     seen.set(sourceRef.sessionKey, sourceRef.sequence)
     const visible = scope.audience === 'public' || seat && scope.recipients.some(recipient => recipient.seatKey === seat.seatKey
       && recipient.viewerKey === seat.viewerKey && recipient.actorKey === seat.actorKey && recipient.role === seat.role && recipient.controller !== 'ai')

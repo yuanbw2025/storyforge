@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Pure request shapes shared by frozen rule plans and durable clarification records. */
@@ -14,14 +15,14 @@ export function resolveTtrpgOpenIntentTargetV1(input: {
   route: 'existing-action' | 'generic-check'; actionTarget?: RuleActionDefinitionV1['target']
   actorKey: string; targetRefs: readonly string[]; currentLocationRef: string | null
 }): { targetKey: string | null; sceneScope?: TtrpgOpenSceneScopeV1 } {
-  if (input.targetRefs.length > 1) p.fail('当前裁定需要单个明确目标，不能静默丢弃其他目标')
+  if (input.targetRefs.length > 1) p.fail(new SfForwardedCopy("/source_54914b5a371442c6c767f84b",'当前裁定需要单个明确目标，不能静默丢弃其他目标'))
   if (input.route === 'existing-action' && input.actionTarget === 'scene') {
     if (!input.targetRefs.length) return { targetKey: null }
-    if (!input.currentLocationRef || input.targetRefs[0] !== input.currentLocationRef) p.fail('场景行动只能指向行动者的当前场景，请明确澄清目标')
+    if (!input.currentLocationRef || input.targetRefs[0] !== input.currentLocationRef) p.fail(new SfForwardedCopy("/source_895834d742953c8f88fd59ed",'场景行动只能指向行动者的当前场景，请明确澄清目标'))
     return { targetKey: null,sceneScope: { kind: 'current-scene',locationRef: input.currentLocationRef } }
   }
   if (input.route === 'existing-action' && input.actionTarget === 'self') {
-    if (input.targetRefs.length) p.fail('自身行动不能替换为其他目标，请明确澄清目标')
+    if (input.targetRefs.length) p.fail(new SfForwardedCopy("/source_fe7f157e0807fd4a1742127a",'自身行动不能替换为其他目标，请明确澄清目标'))
     return { targetKey: input.actorKey }
   }
   return { targetKey: input.targetRefs[0] ?? null }
@@ -53,7 +54,7 @@ function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP
 export function parseTtrpgOpenDiscoveryRequestV1(value: unknown): TtrpgOpenDiscoveryRequestV1 {
   const r = p.record(value, ['situationKey', 'evidenceRef', 'interventionPointKey', 'effectBindings'], 'discovery request')
   const bindings = p.object(r.effectBindings, 'discovery bindings')
-  if (Object.keys(bindings).length > 2) p.fail('发现最多绑定冻结代价与失败前进计划')
+  if (Object.keys(bindings).length > 2) p.fail(new SfForwardedCopy("/source_6d8efd14c624c8323e5384c9",'发现最多绑定冻结代价与失败前进计划'))
   return { situationKey: p.key(r.situationKey, 'discovery situation'), evidenceRef: p.key(r.evidenceRef, 'discovery evidence'),
     interventionPointKey: p.key(r.interventionPointKey, 'discovery intervention'), effectBindings: Object.fromEntries(Object.entries(bindings).map(([key, value]) =>
       [p.key(key, 'discovery effect plan'), Object.fromEntries(Object.entries(p.object(value, 'discovery slots')).map(([slot, ref]) =>

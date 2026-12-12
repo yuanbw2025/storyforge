@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Session facts have one append-only owner; retirement is derived from real journal events. */
 import type { TtrpgRuntimeContentV2 } from './content-version'
 import type { TtrpgOpenFactPolicyV1, TtrpgFrozenWorldPredicateIndexV1, TtrpgPredicateV1, TtrpgOpenAudience } from './open-contract'
@@ -56,7 +57,7 @@ export function parseTtrpgOpenFactModelCandidateV1(value: unknown): TtrpgOpenFac
 export function assertTtrpgOpenModelFactApproverV1(authorization: TtrpgOpenAuthorizationV1, viewerKey: string) {
   const seat = authorization.seats.find(seat => seat.viewerKey === viewerKey), gm = authorization.seats.find(seat => seat.role === 'gm')
   if (!seat || seat.controller === 'ai' || seat.assignmentState !== 'claimed' || !gm?.consent.aiAdviceAllowed || !gm.consent.aiIdentityDisclosed
-    || (gm.controller === 'ai' ? seat.seatKey !== authorization.completedBySeatKey : seat.role !== 'gm')) p.fail('模型事实需要真人 GM 或 AI GM 模式的 Session Zero 确认者明确批准')
+    || (gm.controller === 'ai' ? seat.seatKey !== authorization.completedBySeatKey : seat.role !== 'gm')) p.fail(new SfForwardedCopy("/source_8878fb560b06b8829035b268",'模型事实需要真人 GM 或 AI GM 模式的 Session Zero 确认者明确批准'))
   return seat
 }
 export function assertTtrpgOpenFactModelCallV1(entry: TtrpgOpenFactEntryV1, calls: readonly TtrpgOpenModelCallV1[]): void {
@@ -66,7 +67,7 @@ export function assertTtrpgOpenFactModelCallV1(entry: TtrpgOpenFactEntryV1, call
     || call.runContractHash !== marker.runContractHash || call.inputManifestHash !== marker.inputManifestHash || call.responseArtifactHash !== marker.rawResponseHash
     || call.authorizationEpochKey !== entry.authorizationEpochKey || !call.terminalRef
     || call.terminalRef.sessionKey !== entry.sourceRef.sessionKey || call.terminalRef.sequence >= entry.sourceRef.sequence
-    ) p.fail('事实没有同一已完成语义模型请求的真实输入和原始响应回执')
+    ) p.fail(new SfForwardedCopy("/source_1a6ec9d3fdc4b71445f09d83",'事实没有同一已完成语义模型请求的真实输入和原始响应回执'))
   assertTtrpgOpenSemanticCallOriginV1(call,entry.oracleSourceRef,marker.normalizationOf)
   if (entry.runtimeEntityReferences) {
     const policy = ttrpgOpenSemanticRuntimeReferencePolicyV1(call)
@@ -74,7 +75,7 @@ export function assertTtrpgOpenFactModelCallV1(entry: TtrpgOpenFactEntryV1, call
       || entry.runtimeEntityReferences.rulePackContentHash !== policy.references.rulePackContentHash
       || entry.runtimeEntityReferences.references.some(row => !policy.references.references.some(original => stable(row) === stable({
         entityRef: original.entityRef, audience: original.audience, knownByActorKeys: original.recipientActorKeys,
-        sourceRef: original.sourceRef, operationKey: original.operationKey, planHash: original.planHash })))) p.fail('模型运行事实没有原新版调用实际读取的准确创建来源')
+        sourceRef: original.sourceRef, operationKey: original.operationKey, planHash: original.planHash })))) p.fail(new SfForwardedCopy("/source_e12e05e46dd89d5c13c3d372",'模型运行事实没有原新版调用实际读取的准确创建来源'))
   }
 }
 export interface TtrpgOpenFactRetirementV1 {
@@ -122,7 +123,7 @@ export async function createTtrpgOpenFactBasisV1(content: TtrpgRuntimeContentV2,
 function parseBasis(value: unknown): TtrpgOpenFactBasisV1 {
   const b = p.record(value, ['runtimeSourceHash', 'rulePackContentHash', 'frozenWorldPredicateIndex', 'canonInvariantPredicates', 'factPolicy', 'entityReferences', 'basisHash'], 'fact basis')
   const factPolicy = p.list(b.factPolicy, 'fact policy', parseTtrpgOpenFactPolicyV1, 12, 12)
-  if (factPolicy.map(policy => policy.predicateKey).sort().join(',') !== [...OPEN_FACT_PREDICATES].sort().join(',')) p.fail('事实策略必须覆盖冻结十二谓词')
+  if (factPolicy.map(policy => policy.predicateKey).sort().join(',') !== [...OPEN_FACT_PREDICATES].sort().join(',')) p.fail(new SfForwardedCopy("/source_ca82345194f839405bd8190f",'事实策略必须覆盖冻结十二谓词'))
   const entityReferences = p.list(b.entityReferences, 'fact entity references', value => {
     const r = p.record(value, ['entityRef', 'audience', 'knownByActorKeys', 'playerControlled'], 'fact entity ref')
     return { entityRef: p.key(r.entityRef, 'fact entity key'), audience: p.oneOf(r.audience, p.AUDIENCES, 'fact entity audience'),
@@ -141,7 +142,7 @@ export function parseTtrpgOpenFactEntryV1(value: unknown): TtrpgOpenFactEntryV1 
   const fact = parseTtrpgSessionFactV1(r.fact), sourceRef = parseTtrpgOpenSourceRefV1(r.sourceRef), oracleSourceRef = parseTtrpgOpenSourceRefV1(r.oracleSourceRef)
   if (fact.retired || fact.origin !== 'oracle' || fact.originEventSequence !== sourceRef.sequence || fact.originRef === null
     || fact.sourceEventRefs.length !== 1 || fact.sourceEventRefs[0] !== fact.originRef
-    || (oracleSourceRef.sessionKey === sourceRef.sessionKey && oracleSourceRef.sequence >= sourceRef.sequence)) p.fail('新事实必须绑定真实前序 Oracle 和未退休起点')
+    || (oracleSourceRef.sessionKey === sourceRef.sessionKey && oracleSourceRef.sequence >= sourceRef.sequence)) p.fail(new SfForwardedCopy("/source_a2f9ac108d24272d5c062e85",'新事实必须绑定真实前序 Oracle 和未退休起点'))
   return { fact, sourceRef, oracleSourceRef, authorizationEpochKey: p.key(r.authorizationEpochKey, 'fact epoch'), viewerKey: p.key(r.viewerKey, 'fact viewer'),
     candidateHash: p.hash(r.candidateHash, 'fact candidate'), confirmationStateHash: p.hash(r.confirmationStateHash, 'fact confirmed state'),
     ...(Object.prototype.hasOwnProperty.call(r, 'modelCandidate') ? { modelCandidate: parseTtrpgOpenFactModelCandidateV1(r.modelCandidate) } : {}),
@@ -164,10 +165,10 @@ export function parseTtrpgOpenFactLedgerV1(value: unknown): TtrpgOpenFactLedgerV
     const replacement = entries.find(entry => entry.fact.factKey === retirement.supersededByFactKey)
     if (!target || (target.sourceRef.sessionKey === retirement.sourceRef.sessionKey && target.sourceRef.sequence >= retirement.sourceRef.sequence)
       || (retirement.supersededByFactKey !== null && (!replacement || stable(replacement.sourceRef) !== stable(retirement.sourceRef)
-        || replacement.fact.supersedes !== target.fact.factKey || replacement.fact.supersedeReason !== retirement.reason))) p.fail('事实退休没有真实旧事实或原子替代依据')
+        || replacement.fact.supersedes !== target.fact.factKey || replacement.fact.supersedeReason !== retirement.reason))) p.fail(new SfForwardedCopy("/source_a2b70fbe08fee32bf6dc49ae",'事实退休没有真实旧事实或原子替代依据'))
   }
   if (entries.some(entry => entry.fact.supersedes !== null && !retirements.some(retirement => retirement.factKey === entry.fact.supersedes && retirement.supersededByFactKey === entry.fact.factKey))) {
-    p.fail('事实替代必须在同一事件退休旧事实')
+    p.fail(new SfForwardedCopy("/source_0c456612a5150ec91b7a4ddf",'事实替代必须在同一事件退休旧事实'))
   }
   return { schema: 'storyforge.ttrpg-open-fact-ledger', version: 1, basis: parseBasis(r.basis), entries, retirements }
 }
@@ -184,7 +185,7 @@ function factBasisSemantics(basis: TtrpgOpenFactBasisV1) {
 export function ttrpgOpenFactEntryBasis(ledger: TtrpgOpenFactLedger, entry: TtrpgOpenFactEntryV1): TtrpgOpenFactBasisV1 {
   if (ledger.version !== 2 || !('originBasisHash' in entry)) return ledger.basis;
   const key = p.hash(entry.originBasisHash, 'original fact basis');
-  return ledger.sourceBases.find(basis => basis.basisHash === key) ?? p.fail('继承事实没有原始确认基础');
+  return ledger.sourceBases.find(basis => basis.basisHash === key) ?? p.fail(new SfForwardedCopy("/source_d046499fdcad36cd70afaf48",'继承事实没有原始确认基础'));
 }
 export function parseTtrpgOpenFactLedger(value: unknown): TtrpgOpenFactLedger {
   const raw = p.object(value, 'fact ledger version');
@@ -198,7 +199,7 @@ export function parseTtrpgOpenFactLedger(value: unknown): TtrpgOpenFactLedger {
     entries: entries.map(e => e.original), retirements: r.retirements });
   const sourceBases = p.list(r.sourceBases, 'original fact bases', parseBasis, 1000);
   p.unique(sourceBases.map(b => b.basisHash), 'original fact bases');
-  if (sourceBases.some(b => b.basisHash === legacy.basis.basisHash || stable(factBasisSemantics(b)) !== stable(factBasisSemantics(legacy.basis)))) p.fail('兼容续团不能改变事实世界、规则、实体或不变量');
+  if (sourceBases.some(b => b.basisHash === legacy.basis.basisHash || stable(factBasisSemantics(b)) !== stable(factBasisSemantics(legacy.basis)))) p.fail(new SfForwardedCopy("/source_6502ca2251a846166b7a7b40",'兼容续团不能改变事实世界、规则、实体或不变量'));
   const result: TtrpgOpenFactLedgerV2 = { ...legacy, version: 2, sourceBases, entries: legacy.entries.map((entry, index) => ({ ...entry,
     ...(entries[index].originBasisHash ? { originBasisHash: entries[index].originBasisHash! } : {}) })) };
   for (const entry of result.entries) ttrpgOpenFactEntryBasis(result, entry);
@@ -212,7 +213,7 @@ export function continueTtrpgOpenFactLedger(ledger: TtrpgOpenFactLedger, basis: 
       const source = ttrpgOpenFactEntryBasis(original, entry), { originBasisHash: _old, ...body } = { originBasisHash: undefined, ...entry };
       return { ...body, ...(source.basisHash !== basis.basisHash ? { originBasisHash: source.basisHash } : {}) };
     }) });
-  if (continued.version !== 2) p.fail('续团事实必须为明确 V2 格式');
+  if (continued.version !== 2) p.fail(new SfForwardedCopy("/source_2873d6888bbaa960dd078d85",'续团事实必须为明确 V2 格式'));
   return continued;
 }
 export function ttrpgOpenSessionFactsV1(ledger?: TtrpgOpenFactLedger): TtrpgSessionFactV1[] {
@@ -237,7 +238,7 @@ function entryEntityReferences(basis: TtrpgOpenFactBasisV1, entry: TtrpgOpenFact
     entityRefs: [entry.fact.subjectRef, entry.fact.objectRef].filter((key): key is string => key !== null),
     frozenEntityRefs: basis.entityReferences.map(row => row.entityRef), factSourceRef: entry.sourceRef })
   if (references.some(row => SECRET_RANK[entry.fact.audience] < SECRET_RANK[row.audience]
-    || entry.fact.audience !== 'gm-only' && row.audience !== 'public' && entry.fact.knownBy.some(key => !row.knownByActorKeys.includes(key)))) p.fail('运行事实不能扩大原实例的准确接收者')
+    || entry.fact.audience !== 'gm-only' && row.audience !== 'public' && entry.fact.knownBy.some(key => !row.knownByActorKeys.includes(key)))) p.fail(new SfForwardedCopy("/source_ab76d4ca3f4c01276b49c637",'运行事实不能扩大原实例的准确接收者'))
   return [...basis.entityReferences, ...references.map(row => ({ entityRef: row.entityRef, audience: row.audience,
     knownByActorKeys: row.knownByActorKeys, playerControlled: false }))]
 }
@@ -249,28 +250,28 @@ export function assertTtrpgOpenFactEntryGatesV1(input: {
   const { basis, entry, oracle, authorization } = input, fact = entry.fact
   const entityReferences = entryEntityReferences(basis, entry, input.entityOperations ?? [])
   const policy = basis.factPolicy.find(policy => policy.predicateKey === fact.predicateKey)
-  if (policy?.authority.session !== 'semantic-fact') p.fail('事实不能取代机械 owner 或未授权语义字段')
-  if (stable(entry.oracleSourceRef) !== stable(oracle.sourceRef)) p.fail('事实来源必须是实际 Oracle 结果')
+  if (policy?.authority.session !== 'semantic-fact') p.fail(new SfForwardedCopy("/source_b8e4af71c085e100bfb38607",'事实不能取代机械 owner 或未授权语义字段'))
+  if (stable(entry.oracleSourceRef) !== stable(oracle.sourceRef)) p.fail(new SfForwardedCopy("/source_bcd08d0c8114f974983a8c62",'事实来源必须是实际 Oracle 结果'))
   const refs = [fact.subjectRef, fact.objectRef].filter((ref): ref is string => ref !== null)
   for (const ref of refs) {
     const binding = entityReferences.find(binding => binding.entityRef === ref)
     if (binding && (SECRET_RANK[fact.audience] < SECRET_RANK[binding.audience]
-      || (fact.audience === 'private' && binding.audience === 'private' && fact.knownBy.some(actor => !binding.knownByActorKeys.includes(actor))))) p.fail('事实公开了无授权实体引用')
+      || (fact.audience === 'private' && binding.audience === 'private' && fact.knownBy.some(actor => !binding.knownByActorKeys.includes(actor))))) p.fail(new SfForwardedCopy("/source_846e72106f9f407092afd48a",'事实公开了无授权实体引用'))
   }
   if (entityReferences.some(binding => binding.entityRef === fact.subjectRef && binding.playerControlled)
-    && ['promised', 'knows'].includes(fact.predicateKey)) p.fail('Oracle 不能替玩家作决定或虚构玩家知识授予')
+    && ['promised', 'knows'].includes(fact.predicateKey)) p.fail(new SfForwardedCopy("/source_bcb18d58a4eec29c50b2f4ac",'Oracle 不能替玩家作决定或虚构玩家知识授予'))
   if (fact.knownBy.some(actorKey => !authorization.selectedActorKeys.includes(actorKey))
     || (fact.audience === 'party' && stable([...fact.knownBy].sort()) !== stable([...authorization.selectedActorKeys].sort()))
-    || (['public', 'gm-only'].includes(fact.audience) && fact.knownBy.length)) p.fail('事实接收者必须冻结到实际活动角色')
-  if (fact.supersedes !== null && !fact.sourceFactRefs.includes(fact.supersedes)) p.fail('事实替代必须保留旧事实的真实来源与密级')
+    || (['public', 'gm-only'].includes(fact.audience) && fact.knownBy.length)) p.fail(new SfForwardedCopy("/source_68b9820f174d9628927b4fd4",'事实接收者必须冻结到实际活动角色'))
+  if (fact.supersedes !== null && !fact.sourceFactRefs.includes(fact.supersedes)) p.fail(new SfForwardedCopy("/source_fd268f774f416786377a962c",'事实替代必须保留旧事实的真实来源与密级'))
   const knownFacts = new Set([...basis.frozenWorldPredicateIndex.entries.map(fact => fact.factKey), ...input.entries.filter(fact => !fact.retired).map(fact => fact.factKey)])
-  if (fact.sourceFactRefs.some(ref => !knownFacts.has(ref))) p.fail('事实引用不可解析或已退休来源')
+  if (fact.sourceFactRefs.some(ref => !knownFacts.has(ref))) p.fail(new SfForwardedCopy("/source_fb917fe41c0b19cf3d11e36e",'事实引用不可解析或已退休来源'))
   assertTtrpgSessionFactGatesV1({ fact, frozenWorldPredicateIndex: basis.frozenWorldPredicateIndex,
     canonInvariantPredicates: basis.canonInvariantPredicates, existingFacts: input.entries, factPolicy: basis.factPolicy,
     knownEntityRefs: entityReferences.map(binding => binding.entityRef), effectLedgerStoryFacts: input.storyFacts,
     sourceEvents: [{ eventRef: fact.originRef!, facts: [], audience: oracle.audience, knownBy: [], kind: 'ordinary' }] })
   if (basis.frozenWorldPredicateIndex.entries.some(invariant => invariant.authority === 'invariant' && invariant.subjectRef === fact.subjectRef
-    && invariant.predicateKey === fact.predicateKey && invariant.objectRef === fact.objectRef)) p.fail('会话事实不能占用冻结不变量槽位')
+    && invariant.predicateKey === fact.predicateKey && invariant.objectRef === fact.objectRef)) p.fail(new SfForwardedCopy("/source_d06f3031b52af09af3e54391",'会话事实不能占用冻结不变量槽位'))
 }
 export async function verifyTtrpgOpenFactLedger(input: {
   ledger?: TtrpgOpenFactLedger; content: TtrpgRuntimeContentV2; runtimeSourceHash: string;
@@ -279,10 +280,10 @@ export async function verifyTtrpgOpenFactLedger(input: {
 }): Promise<void> {
   if (!input.ledger) return
   const ledger = parseTtrpgOpenFactLedger(input.ledger)
-  if (stable(ledger.basis) !== stable(await createTtrpgOpenFactBasisV1(input.content, input.runtimeSourceHash))) p.fail('事实账本与实际冻结世界/规则/实体来源不一致')
+  if (stable(ledger.basis) !== stable(await createTtrpgOpenFactBasisV1(input.content, input.runtimeSourceHash))) p.fail(new SfForwardedCopy("/source_0e4da5dc29c3d0ecca875c67",'事实账本与实际冻结世界/规则/实体来源不一致'))
   for (const basis of ledger.version === 2 ? ledger.sourceBases : []) {
     const { basisHash, ...body } = basis;
-    if (await hashProductProductionValueV2(body) !== basisHash) p.fail('原事实基础 hash 不一致');
+    if (await hashProductProductionValueV2(body) !== basisHash) p.fail(new SfForwardedCopy("/source_8ecf7710a42d571588a6367e",'原事实基础 hash 不一致'));
   }
   if (ledger.entries.some(entry => entry.runtimeEntityReferences)) await (await import('./open-entity-proof')).verifyTtrpgOpenEntityPlanHashesV1(input.entityOperations ?? [], input.content)
   for (const entry of ledger.entries) {
@@ -293,13 +294,13 @@ export async function verifyTtrpgOpenFactLedger(input: {
     if (entry.fact.originRef !== await ttrpgOpenFactSourceEventRefV1(entry.oracleSourceRef)
       || entry.fact.factKey !== await ttrpgOpenFactIdentityV1(entry)
       || entry.candidateHash !== await hashTtrpgOpenOracleFactCandidateV1({ proposal: ttrpgOpenOracleFactProposalFromFactV1(entry.fact), oracleSourceRef: entry.oracleSourceRef,
-        runtimeSourceHash: ttrpgOpenFactEntryBasis(ledger, entry).runtimeSourceHash, viewerKey: entry.viewerKey, baseStateHash: entry.confirmationStateHash })) p.fail('事实候选与真实来源或真人确认字节不一致')
+        runtimeSourceHash: ttrpgOpenFactEntryBasis(ledger, entry).runtimeSourceHash, viewerKey: entry.viewerKey, baseStateHash: entry.confirmationStateHash })) p.fail(new SfForwardedCopy("/source_f126f8ca90600a521f498703",'事实候选与真实来源或真人确认字节不一致'))
   }
   const active = ttrpgOpenSessionFactsV1(ledger).filter(fact => !fact.retired)
   const originalSources = ledger.entries.map(entry => entry.fact)
   for (const fact of active) {
     const entry = ledger.entries.find(entry => entry.fact.factKey === fact.factKey)!
-    const oracle = input.oracleReceipts.find(oracle => stable(oracle.sourceRef) === stable(entry.oracleSourceRef)) ?? p.fail('事实账本缺少真实 Oracle 来源')
+    const oracle = input.oracleReceipts.find(oracle => stable(oracle.sourceRef) === stable(entry.oracleSourceRef)) ?? p.fail(new SfForwardedCopy("/source_3613c2eec33227de110ec4cc",'事实账本缺少真实 Oracle 来源'))
     // G4 checks current truth. Supersession was already validated atomically by its event; old source metadata remains auditable.
     assertTtrpgSessionFactGatesV1({ fact: { ...fact, supersedes: null, supersedeReason: null }, existingFacts: active.filter(other => other.factKey !== fact.factKey),
       sourceFacts: originalSources, frozenWorldPredicateIndex: ledger.basis.frozenWorldPredicateIndex,

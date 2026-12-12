@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 /** S2 design proposals are drafts, never a production start or a runtime plan.
  * Models may fill only the sections requested by the author. Protected policy,
  * prior facts and ownership come from the captured draft, not model JSON. */
@@ -75,7 +76,7 @@ export function parseTtrpgOpenAuthoringDesignRequestV1(input: unknown): TtrpgOpe
 function draftFromPatch(value: unknown, context: TtrpgOpenAuthoringDesignContextV1) {
   const request = parseTtrpgOpenAuthoringDesignRequestV1(context.request)
   const base = parseTtrpgOpenAuthoringV1(context.base)
-  if (!base.companionPolicy || !base.stageClosurePolicy || !base.runtimePolicy) p.fail('请先填写本桌边界草稿；模型不能代为授予运行或预算权限')
+  if (!base.companionPolicy || !base.stageClosurePolicy || !base.runtimePolicy) p.fail(new SfForwardedCopy("/source_d28cb543e497bdfc5d8ee0e6",'请先填写本桌边界草稿；模型不能代为授予运行或预算权限'))
   const row = p.record(value, request.sections, 'requested design patch')
   const read = new Set(context.readWorldResourceKeys)
   const facts = request.sections.includes('factProposals')
@@ -83,22 +84,22 @@ function draftFromPatch(value: unknown, context: TtrpgOpenAuthoringDesignContext
   p.unique(facts.map(fact => fact.factKey), 'new fact keys')
   const retained = new Set(base.factPolicy.map(item => item.fact.factKey))
   for (const fact of facts) {
-    if (retained.has(fact.factKey)) p.fail('模型不能替换或重命名现有事实的确认状态')
-    if (!fact.sourceResourceRefs.length || !fact.sourceFieldRefs.length) p.fail('新增世界事实必须保留实际读取的字段来源')
-    for (const ref of fact.sourceResourceRefs) if (!read.has(ref)) p.fail(`事实引用未实际读取的世界资源:${ref}`)
+    if (retained.has(fact.factKey)) p.fail(new SfForwardedCopy("/source_319271810a572156491961d1",'模型不能替换或重命名现有事实的确认状态'))
+    if (!fact.sourceResourceRefs.length || !fact.sourceFieldRefs.length) p.fail(new SfForwardedCopy("/source_2ca6aab4fd49de2b28e741d7",'新增世界事实必须保留实际读取的字段来源'))
+    for (const ref of fact.sourceResourceRefs) if (!read.has(ref)) p.fail(((sfForwardedP0) => new SfForwardedCopy("/source_8fff9e75f1926512046f5921",`事实引用未实际读取的世界资源:${sfForwardedP0}`,{p0:sfForwardedP0}))(sfForwardedParameter(ref)))
   }
   const merged: Record<string, unknown> = { ...base, factPolicy: [...base.factPolicy, ...facts.map(fact => ({ fact, authorConfirmed: false }))] }
   for (const key of request.sections) if (key !== 'factProposals') merged[key] = row[key]
   const authoring = parseTtrpgOpenAuthoringV1(merged)
   if (context.ruleRefs && request.sections.includes('effectPlanTemplates')) {
     const rules = new Set(context.ruleRefs)
-    for (const plan of authoring.effectPlanTemplates) if (!rules.has(plan.ruleRef)) p.fail(`后果模板引用未冻结规则:${plan.ruleRef}`)
+    for (const plan of authoring.effectPlanTemplates) if (!rules.has(plan.ruleRef)) p.fail(((sfForwardedP02) => new SfForwardedCopy("/source_70ea41534299825754ed86c5",`后果模板引用未冻结规则:${sfForwardedP02}`,{p0:sfForwardedP02}))(sfForwardedParameter(plan.ruleRef)))
   }
   // Typed draft parsers own the nested shape. Check only actual-world source
   // references here; character bindings and complete campaign closure still need
   // the original S3 production/compiler/publication gates.
   for (const item of [...authoring.situationTemplates, ...authoring.pressure.clocks, ...authoring.pressure.fronts]) {
-    for (const ref of item.sourceRefs) if (!read.has(ref)) p.fail(`设计引用未实际读取的世界资源:${ref}`)
+    for (const ref of item.sourceRefs) if (!read.has(ref)) p.fail(((sfForwardedP03) => new SfForwardedCopy("/source_bb0ad93ca2eded5ae4b7aabc",`设计引用未实际读取的世界资源:${sfForwardedP03}`,{p0:sfForwardedP03}))(sfForwardedParameter(ref)))
   }
   const patch: TtrpgOpenAuthoringDesignPatchV1 = {}
   for (const key of request.sections) {
@@ -128,7 +129,7 @@ export function parseTtrpgOpenAuthoringDesignProposalsV1(input: unknown, context
       patch: draftFromPatch(item.patch, context).patch }
   }, 3, 3)
   p.unique(proposals.map(item => item.proposalKey), 'proposal keys')
-  if (new Set(proposals.map(item => designSignature(item.patch))).size !== 3) p.fail('三个设计不能只是相同内容或更换标题')
+  if (new Set(proposals.map(item => designSignature(item.patch))).size !== 3) p.fail(new SfForwardedCopy("/source_08143597a3ae229ee06532b8",'三个设计不能只是相同内容或更换标题'))
   const result: TtrpgOpenAuthoringDesignProposalsV1 = { schema: p.literal(row.schema, 'storyforge.ttrpg-open-authoring-design-proposals', 'proposals schema'),
     version: p.literal(row.version, 1, 'proposals version'), proposals }
   return result
@@ -143,7 +144,7 @@ export function composeTtrpgOpenAuthoringDesignV1(input: unknown, selection: unk
   const patch: Record<string, unknown> = {}
   for (const section of request.sections) {
     const key = p.key(picks[section], section), donor = candidates.proposals.find(item => item.proposalKey === key)
-    if (!donor) p.fail(`分区选择没有对应候选:${key}`)
+    if (!donor) p.fail(((sfForwardedP04) => new SfForwardedCopy("/source_f57d8a7f4e1f6ff0f74c1d19",`分区选择没有对应候选:${sfForwardedP04}`,{p0:sfForwardedP04}))(sfForwardedParameter(key)))
     patch[section] = donor.patch[section]
   }
   return draftFromPatch(patch, context).authoring

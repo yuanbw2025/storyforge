@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Deterministic next-speaker offer. It neither sends a request nor renews an epoch. */
 import type { ProductRuntimeState, ProductRuntimeEvent } from '../types'
 import type { ProductRuntimeJsonObjectV1 } from '../product/runtime-values'
@@ -12,13 +13,13 @@ export interface TtrpgOpenHandoffV1 { sourceRef: TtrpgOpenSourceRefV1; decision:
 export function parseTtrpgOpenHandoffV1(value: unknown): TtrpgOpenHandoffV1 {
   const r = p.record(value, ['sourceRef', 'decision'], 'handoff'), d = p.record(r.decision, ['kind', 'actorKey'], 'next speaker')
   const kind = p.oneOf(d.kind, KINDS, 'handoff kind'), actorKey = p.nullable(d.actorKey, p.key, 'next actor')
-  if ((kind === 'companion-ready') !== (actorKey !== null)) p.fail('只有队友待行动可包含下一角色')
+  if ((kind === 'companion-ready') !== (actorKey !== null)) p.fail(new SfForwardedCopy("/source_ecac0a0f429005bdab1d7782",'只有队友待行动可包含下一角色'))
   return { sourceRef: parseTtrpgOpenSourceRefV1(r.sourceRef), decision: { kind, actorKey } }
 }
 export function evaluateTtrpgOpenHandoffV1(state: ProductRuntimeState, operationKey: string): TtrpgOpenHandoffV1['decision'] {
   const runtime = parseTtrpgRuntimeStateV2(state.ttrpg), run = runtime?.openRun, auth = runtime?.authorization
   const operation = run?.operations.find(o => o.operationKey === operationKey), epoch = run?.coordination.epochs.find(e => e.epochKey === operation?.authorizationEpochKey)
-  if (!runtime || !run || !auth || !operation || !epoch) return p.fail('交接需要真实操作与授权窗口')
+  if (!runtime || !run || !auth || !operation || !epoch) return p.fail(new SfForwardedCopy("/source_f00e0c874ca4e77b16290207",'交接需要真实操作与授权窗口'))
   const stop = (kind: TtrpgOpenHandoffV1['decision']['kind']): TtrpgOpenHandoffV1['decision'] => ({ kind, actorKey: null })
   if (runtime.product.safety.status !== 'active') return stop('paused')
   if (run.stage.status !== 'open') return stop('stage-closed')
@@ -44,7 +45,7 @@ export function applyTtrpgOpenHandoffEventV1(state: ProductRuntimeState, event: 
     || intent.operationKey !== operation.operationKey || intent.frozenPlanHash !== operation.planHash || intent.viewerKey !== epoch.viewerKey || epoch.status !== 'active'
     || run.coordination.activeEpochKey !== epoch.epochKey || event.actorKey !== 'gm' || event.targetKey !== null
     || handoff.sourceRef.sessionKey !== runtime.sessionKey || handoff.sourceRef.sequence !== event.sequence
-    || stable(handoff.decision) !== stable(evaluateTtrpgOpenHandoffV1(state, operation.operationKey))) p.fail('交接不是当前实际结算、真人窗口与硬预算的派生结果')
+    || stable(handoff.decision) !== stable(evaluateTtrpgOpenHandoffV1(state, operation.operationKey))) p.fail(new SfForwardedCopy("/source_f2077d0d06973e0546c23a30",'交接不是当前实际结算、真人窗口与硬预算的派生结果'))
   state.ttrpg = runtime;operation.handoff = handoff;operation.businessRefs.push({ stepKey: 'handoff', sourceRef: handoff.sourceRef })
   return true
 }
