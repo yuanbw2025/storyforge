@@ -5166,8 +5166,12 @@ async function checkMcpReferenceDocumentImport(page: Page, purpose: 'independent
   }, { model, baseUrl })
   await installBrowserServiceCapacityFixtureV1(page, { provider: 'ollama', baseUrl, model }, 64_000)
   let calls = 0
+  const depth = purpose === 'world-engine' ? 'deep' : 'quick'
+  const technique = '用货物的名称突出渡口的生意。'
   const adoptionText = '工作表保存了未公开的渡口货单。'
-  const rawResponse = JSON.stringify({ worldview: { worldOrigin: adoptionText }, characters: [], outline: [] }, null, 2).replaceAll('\n', '\r\n')
+  const rawResponse = JSON.stringify({ worldview: { worldOrigin: adoptionText }, characters: [], outline: [],
+    writingTechniques: { narrativeStyle: technique } }, null, 2).replaceAll('\n', '\r\n')
+  const deepResponse = JSON.stringify({ narrativeStyle: technique })
   const pausedSource = '# 渡口草稿\n\n夜潮下的空码头。'
   let releaseResponse = () => {}
   const heldResponse = new Promise<void>(resolve => { releaseResponse = resolve })
@@ -5180,7 +5184,8 @@ async function checkMcpReferenceDocumentImport(page: Page, purpose: 'independent
       return
     }
     expect(request.messages.some(message => message.content.includes('隐秘关系'))).toBe(true)
-    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: rawResponse }, finish_reason: 'stop' }],
+    const content = calls === 2 && depth === 'deep' ? deepResponse : rawResponse
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content }, finish_reason: 'stop' }],
       usage: { prompt_tokens: 200, completion_tokens: 80, total_tokens: 280 } } })
   })
   await openHome(page)
@@ -5193,7 +5198,7 @@ async function checkMcpReferenceDocumentImport(page: Page, purpose: 'independent
     const action = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
     const file = dialog.getByLabel('选择 MCP 解析文档')
     const confirmImport = dialog.getByRole('button', { name: '确认导入', exact: true })
-    const args = { requestKey: 'native-xlsx-prepare', target: { kind: 'reference', depth: 'quick' } }
+    const args = { requestKey: 'native-xlsx-prepare', target: { kind: 'reference', depth } }
     const stage = await invoke(client, 'document_import_prepare', args)
     expect(stage.state).toBe('awaiting_author')
     await expect(dialog.getByText(/当前作品的项目参考/)).toBeVisible()
@@ -5263,6 +5268,39 @@ async function checkMcpReferenceDocumentImport(page: Page, purpose: 'independent
       receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/), reference: { sourceSessionId: sessionId, title: '潮汐清单' } })
     expect((await invoke(client, 'document_reference_list')).result).toMatchObject({ references: [committed.result?.reference] })
     expect(calls).toBe(1)
+    const { referenceId } = committed.result!.reference as { referenceId: number }
+    const startArgs = { sessionId, expectedUpdatedAt: committed.result?.updatedAt, requestKey: 'native-xlsx-start-bookshelf-analysis' }
+    if (depth === 'quick') {
+      const interrupted = await invoke(client, 'document_import_reference_analysis_start', { ...startArgs, requestKey: 'native-xlsx-fail-bookshelf-write' })
+      expect(interrupted.state).toBe('awaiting_author')
+      await page.evaluate(async () => {
+        const path = '/storyforge/src/lib/db/schema.ts'
+        const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+        const interrupt = () => {
+          db.referenceChunkAnalysis.hook('creating').unsubscribe(interrupt)
+          throw new Error('Fixture interrupted the native shallow analysis write.')
+        }
+        db.referenceChunkAnalysis.hook('creating').subscribe(interrupt)
+      })
+      await action()
+      await waitForOperation(client, interrupted.operationId!, 'needs_verification', 12_000)
+      expect((await invoke(client, 'document_reference_analysis_list', { referenceId })).result?.versions).toEqual([])
+      expect(calls).toBe(1)
+    }
+    const starting = await invoke(client, 'document_import_reference_analysis_start', startArgs)
+    expect(starting.state).toBe('awaiting_author')
+    await expect(dialog.getByText(depth === 'deep' ? /原生深层分析会把原分块/ : /沿用已确认的写作技法/)).toBeVisible()
+    await action()
+    const analyzed = await waitForOperation(client, starting.operationId!, depth === 'deep' ? 'candidate_ready' : 'completed')
+    expect(analyzed.result).toMatchObject({ referenceId, depth, status: depth === 'deep' ? 'ready' : 'active',
+      activeRunId: depth === 'deep' ? null : analyzed.result?.runId, completedChunks: 1 })
+    const analysisIdentity = { referenceId, runId: analyzed.result?.runId }
+    expect((await invoke(client, 'document_reference_analysis_get', analysisIdentity)).result).toEqual(analyzed.result)
+    expect((await invoke(client, 'document_import_reference_analysis_start', { ...startArgs, requestKey: 'native-xlsx-restart-analysis' })).state).toBe('conflict')
+    await simulateMcpReplyLoss(page, analyzed.operationId!)
+    expect(await invoke(client, 'document_import_reference_analysis_start', startArgs)).toEqual(analyzed)
+    const callsBeforePause = depth === 'deep' ? 2 : 1
+    expect(calls).toBe(callsBeforePause)
     const report = await invoke(client, 'document_import_report_export', {
       sessionId, expectedUpdatedAt: committed.result?.updatedAt, requestKey: 'native-xlsx-original-report',
     })
@@ -5295,11 +5333,11 @@ async function checkMcpReferenceDocumentImport(page: Page, purpose: 'independent
     const withdraw = await invoke(client, 'document_import_parse_next', { ...stopInput, requestKey: 'native-text-parse-withdraw' })
     expect(withdraw.state).toBe('awaiting_author')
     expect((await invoke(client, 'operation_cancel', { operationId: withdraw.operationId })).state).toBe('cancelled')
-    expect(calls).toBe(1)
+    expect(calls).toBe(callsBeforePause)
     const waiting = await invoke(client, 'document_import_parse_next', stopInput)
     expect(waiting.state).toBe('awaiting_author')
     await action()
-    await expect.poll(() => calls, { timeout: 10_000 }).toBe(2)
+    await expect.poll(() => calls, { timeout: 10_000 }).toBe(callsBeforePause + 1)
     const stopped = await invoke(client, 'operation_cancel', { operationId: waiting.operationId })
     expect(stopped).toMatchObject({ state: 'needs_verification', operationId: waiting.operationId,
       result: { sessionId: stoppedSessionId, chunkIndex: 0, runId: expect.any(Number), runState: 'paused',
@@ -5323,7 +5361,7 @@ async function checkMcpReferenceDocumentImport(page: Page, purpose: 'independent
     await action()
     expect((await waitForOperation(client, cancellationRequest.operationId!, 'committed')).result)
       .toMatchObject({ sessionId: cancellation.sessionId, status: 'cancelled', sourceSha256: unusedSession.result?.sourceSha256 })
-    expect(calls).toBe(2)
+    expect(calls).toBe(callsBeforePause + 1)
 
     await client.close()
     await page.goto('./home/settings?project=' + foreign.projectId)
@@ -5331,6 +5369,7 @@ async function checkMcpReferenceDocumentImport(page: Page, purpose: 'independent
     expect((await invoke(client, 'document_import_get', { sessionId })).state).toBe('not_available')
     expect((await invoke(client, 'document_import_original_export', { sessionId, requestKey: 'native-foreign-original' })).state).toBe('not_available')
     expect((await invoke(client, 'document_import_response_export', { ...originalResponse, requestKey: 'native-foreign-response' })).state).toBe('not_available')
+    expect((await invoke(client, 'document_import_reference_analysis_start', { ...startArgs, requestKey: 'native-foreign-analysis' })).state).toBe('not_available')
     expect((await invoke(client, 'document_reference_list')).result).toEqual({ references: [], nextAfterReferenceId: null })
   } finally {
     releaseResponse()

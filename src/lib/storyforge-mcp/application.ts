@@ -3618,6 +3618,13 @@ export class McpApplication {
       const actual = await readMcpPreparedDocument(owner, row.id.slice(3), row.nativeSourceSha256, this.auth.signal).catch(() => undefined)
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
     }
+    if (row.name === 'storyforge_document_import_reference_analysis_start' && row.nativeDocumentSessionId) {
+      if (row.state === 'needs_verification' && row.result) return result
+      const { recoverMcpImportedReferenceAnalysis } = await import('./document-import')
+      const actual = await recoverMcpImportedReferenceAnalysis(await readAuthorizedWorkspace(this.auth), row.nativeDocumentSessionId, row.id)
+        .catch(() => undefined)
+      if (actual) return { ...actual, operationId: row.id }
+    }
     if (row.name === 'storyforge_document_import_cancel' && row.nativeDocumentSessionId) {
       const { readMcpCancelledDocument } = await import('./document-import')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -4545,6 +4552,14 @@ export class McpApplication {
       const session = await readMcpDocumentRevision(await readAuthorizedWorkspace(this.auth), command.args)
       if (session.status === 'done') throw new McpActionError('conflict', 'This native import already completed.')
       pending.document = { target: session.importTarget, filename: session.filename }
+    }
+    if (command.name === 'storyforge_document_import_reference_analysis_start') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { checkMcpImportedReferenceAnalysis } = await import('./document-import')
+      const { session, depth, title } = await checkMcpImportedReferenceAnalysis(owner, command.args)
+      pending.document = { target: 'reference', filename: session.filename, depth }
+      pending.target = [pending.target, title].filter(Boolean).join(' / ')
+      if (depth === 'deep') pending.model = await captureMcpModel('reference.analysis', owner.scope.projectId)
     }
     if (command.name === 'storyforge_document_import_report_export') {
       const { readMcpDocumentReport } = await import('./document-import')
@@ -6622,7 +6637,8 @@ export class McpApplication {
       ...(command.name === 'storyforge_adaptation_create' ? { nativeAdaptationReceiptRequired: true as const } : {}),
       ...(command.name === 'storyforge_document_import_parse_next' || command.name === 'storyforge_document_import_candidate_adopt'
         ? { nativeDocumentSessionId: command.args.sessionId, nativeDocumentChunkIndex: command.args.chunkIndex } : {}),
-      ...(command.name === 'storyforge_document_import_cancel' ? { nativeDocumentSessionId: command.args.sessionId } : {}),
+      ...(command.name === 'storyforge_document_import_cancel' || command.name === 'storyforge_document_import_reference_analysis_start'
+        ? { nativeDocumentSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_document_import_parse_next'
         ? { nativeDocumentSourceTextHash: command.args.sourceTextHash, nativeDocumentParseBound: true as const } : {}),
       ...(command.name === 'storyforge_document_import_candidate_adopt' ? { nativeDocumentCandidateHash: command.args.candidateHash } : {}),
@@ -6729,6 +6745,7 @@ export class McpApplication {
       || command.name === 'storyforge_short_novel_candidate_generate'
       || command.name === 'storyforge_document_reference_analysis_resume'
       || command.name === 'storyforge_document_import_parse_next'
+      || command.name === 'storyforge_document_import_reference_analysis_start'
       || command.name === 'storyforge_world_narrative_compile_start'
       || command.name === 'storyforge_world_narrative_compile_control' && command.args.action === 'resume'
       ? new AbortController() : undefined
@@ -7013,6 +7030,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_style_calibration_start'
         || command.name === 'storyforge_document_reference_analysis_resume'
         || command.name === 'storyforge_document_import_parse_next'
+        || command.name === 'storyforge_document_import_reference_analysis_start' && pending.document?.depth === 'deep'
         || command.name === 'storyforge_document_reference_derived_start'
         || command.name === 'storyforge_work_cover_image_generate' || command.name === 'storyforge_world_map_paint_generate'
         || command.name === 'storyforge_longform_draft_start' || command.name === 'storyforge_longform_draft_continue'
@@ -9624,6 +9642,12 @@ export class McpApplication {
       const { adoptMcpDocumentCandidate } = await import('./document-import')
       if (!pending.documentApprovalHash) throw mcpUnavailable()
       return { state: 'committed', result: await adoptMcpDocumentCandidate(owner, this.auth, command.args, pending.documentApprovalHash) }
+    }
+    if (command.name === 'storyforge_document_import_reference_analysis_start') {
+      const { startMcpImportedReferenceAnalysis } = await import('./document-import')
+      const signal = this.cancellableRequests.get(row.id)?.controller.signal
+      if (!signal) throw new Error('The imported bookshelf analysis lost its cancellation control.')
+      return startMcpImportedReferenceAnalysis(owner, this.auth, command.args, row.id, pending.model, signal)
     }
     if (command.name === 'storyforge_document_import_response_export') {
       const { readMcpDocumentResponse } = await import('./document-import')

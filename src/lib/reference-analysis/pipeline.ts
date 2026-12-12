@@ -1,3 +1,4 @@
+import type { Transaction } from 'dexie'
 import { storeReferenceProgressV1, restoreReferenceProgressV1, type StoredReferenceProgressV1 } from './progress-evidence'
 import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1, type VerifiedAgentRunCheckpointV1 } from '../agent/run/checkpoint'
 import { buildReferenceCrossRangeMessagesV1, readReferenceDerivedPromptTemplateSnapshotV1 } from './derived-agent-plan'
@@ -40,7 +41,7 @@ import { getAIConfigRequiredMessage, isAIConfigReady } from '../ai/config-readin
 import { useAIConfigStore } from '../../stores/ai-config'
 import { quickHash, type ChunkPlan } from '../import/chunker'
 import type { ReferenceChunkAnalysis, ReferenceAnalysisDepth } from '../types'
-import { adopt } from '../registry/adopt'
+import { adopt, adoptionTransactionTablesV1 } from '../registry/adopt'
 import {
   completeReferenceAnalysisRun,
   createReferenceAnalysisRun,
@@ -122,24 +123,12 @@ export async function writeShallowAnalysisFromTechniques(
 ): Promise<void> {
   const ref = await db.references.get(refId)
   if (!ref) throw new Error(`参考 #${refId} 不存在`)
-  const run = await createReferenceAnalysisRun({
-    referenceId: refId,
-    depth: 'quick',
-    sourceFilename: source?.filename ?? ref.importedData?.sourceFilename ?? ref.title,
-    fileHash: source?.fileHash ?? ref.fileHash ?? `reference-${refId}-${Date.now()}`,
-    totalChars: Math.max(1, source?.totalChars ?? ref.totalChars ?? 1),
-    expectedChunks: 1,
-    sourceKind: 'unknown',
-    usageScope: 'analysis-only',
-    rightsNote: '由项目导入解析生成；尚未在版本面板补充来源声明',
-    rightsConfirmed: false,
-  }, firstStart)
   const w = wt || {}
   const hasAny = Object.values(w).some(v => typeof v === 'string' && v.trim())
-  if (hasAny) {
-    const row: ReferenceChunkAnalysis = {
+  const finish = async (runId: number, scope: WorkspaceScope, transaction?: Transaction) => {
+    if (hasAny) await writeAnalysisRow(ref.projectId, {
       referenceId: refId,
-      analysisRunId: run.id!,
+      analysisRunId: runId,
       chunkIndex: 0,
       label: '全书',
       narrativeStyle: trim(w.narrativeStyle),
@@ -156,14 +145,31 @@ export async function writeShallowAnalysisFromTechniques(
       worldBuilding: trim(w.worldBuilding),
       otherTechniques: trim(w.otherTechniques),
       createdAt: Date.now(),
-    }
-    await writeAnalysisRow(ref.projectId, row)
+    }, scope, transaction)
+    await completeReferenceAnalysisRun(runId, hasAny ? 1 : 0, hasAny ? undefined : '解析未产出写作技法,无法生成浅层分析', transaction)
   }
-  await completeReferenceAnalysisRun(
-    run.id!,
-    hasAny ? 1 : 0,
-    hasAny ? undefined : '解析未产出写作技法,无法生成浅层分析',
-  )
+  const run = await createReferenceAnalysisRun({
+    referenceId: refId,
+    depth: 'quick',
+    sourceFilename: source?.filename ?? ref.importedData?.sourceFilename ?? ref.title,
+    fileHash: source?.fileHash ?? ref.fileHash ?? `reference-${refId}-${Date.now()}`,
+    totalChars: Math.max(1, source?.totalChars ?? ref.totalChars ?? 1),
+    expectedChunks: 1,
+    sourceKind: 'unknown',
+    usageScope: 'analysis-only',
+    rightsNote: '由项目导入解析生成；尚未在版本面板补充来源声明',
+    rightsConfirmed: false,
+  }, firstStart && {
+    ...firstStart,
+    transactionTables: [...firstStart.transactionTables,
+      ...['references', 'referenceAnalysisRuns', 'referenceChunkAnalysis'].flatMap(target => adoptionTransactionTablesV1(target))],
+    finalizeInTransaction: finish,
+  })
+  if (!firstStart) {
+    const scope = await resolveWorkspaceScope(ref.projectId)
+    if (scope.workId !== run.workId) throw new Error('当前作品已切换，分析结果已留在原运行。')
+    await finish(run.id!, scope)
+  }
 }
 
 // ── 深层主入口 ─────────────────────────────────────────────────
@@ -732,7 +738,7 @@ async function dispatchReferenceAttempt(input: ReferenceChunkInput, source: Boun
   }
 }
 
-async function writeAnalysisRow(projectId: number, row: ReferenceChunkAnalysis, scope?: WorkspaceScope): Promise<void> {
+async function writeAnalysisRow(projectId: number, row: ReferenceChunkAnalysis, scope: WorkspaceScope, transaction?: Transaction): Promise<void> {
   // createdAt is an adoption-owned stamp.  The current candidate contract must
   // not carry persistence metadata merely because the stored row type does.
   const { createdAt: _createdAt, id: _id, ...candidate } = row
@@ -742,7 +748,7 @@ async function writeAnalysisRow(projectId: number, row: ReferenceChunkAnalysis, 
     target: 'referenceChunkAnalysis',
     mode: 'add',
     data: candidate as unknown as Record<string, unknown>,
-  })
+  }, transaction && { transaction, bindReferenceAnalysisTransaction: true })
   if (result.written.length === 0) {
     throw new Error(`参考分析写回被拒绝: ${result.skipped[0]?.reason
       ?? result.typeErrors[0]?.field

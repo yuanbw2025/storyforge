@@ -8,6 +8,7 @@ import type { Table, Transaction } from 'dexie'
 import {assertChatPlanAdoptionV1} from '../character-interaction/consultation-plan'
 import { db } from '../db/schema'
 import {
+  assertLifecycleRecordInTransactionV1,
   assertRecordInScope,
   assertWorkContentRevisionRowInTransactionV1,
   readOwnedRows,
@@ -104,12 +105,13 @@ interface CallerOwnedAdoptionV1 {
   bindCreativeRulesTransaction?: true
   bindChatPlanTransaction?: true
   bindChapterOrganizationTransaction?: true
+  bindReferenceAnalysisTransaction?: true
 }
 
 const hasBoundRecordReads = (owner?: CallerOwnedAdoptionV1) => owner?.bindOutlineTransaction || owner?.bindImpactTimelineTransaction
   || owner?.bindCharacterRelationshipsTransaction || owner?.bindCharacterSupplementTransaction || owner?.bindNewCharacterTransaction || owner?.bindChapterContentTransaction
   || owner?.bindInspirationTransaction || owner?.bindCreativeRulesTransaction || owner?.bindChatPlanTransaction || owner?.bindStoryArcCreationTransaction
-  || owner?.bindProseCandidateTransaction || owner?.bindChapterOrganizationTransaction
+  || owner?.bindProseCandidateTransaction || owner?.bindChapterOrganizationTransaction || owner?.bindReferenceAnalysisTransaction
 
 function assertCallerAdoptionTransaction(owner: CallerOwnedAdoptionV1 | undefined, tables: readonly Table[] = [], requireAmbient = true) {
   if (!owner) return
@@ -137,6 +139,9 @@ function registeredAdoptionRecordInScope(owner: CallerOwnedAdoptionV1 | undefine
 ): Promise<boolean> {
   // Chat draft rows carry their Work locator directly. They are outside the content revision reader.
   if (owner?.bindChatPlanTransaction) return assertRecordInScope(scope, tableName, row, { owner: domainOwner })
+  if (owner?.bindReferenceAnalysisTransaction) {
+    return Dexie.Promise.resolve(assertLifecycleRecordInTransactionV1(owner.transaction, scope, tableName, row, { owner: domainOwner }))
+  }
   return owner && hasBoundRecordReads(owner)
     ? Dexie.Promise.resolve(assertWorkContentRevisionRowInTransactionV1(owner.transaction, scope, tableName, row, { owner: domainOwner }))
     : assertRecordInScope(scope, tableName, row, { owner: domainOwner })
@@ -253,7 +258,11 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
         && !Array.isArray(input.data)
       || ['storylineCrossings', 'storyArcs'].includes(input.target) && input.mode === 'add' && input.recordId == null && !Array.isArray(input.data))
   if (owner?.bindChapterOrganizationTransaction && !boundChapterOrganization) throw new Error('[adopt] 整理本章只允许已登记的领域写入。')
-  if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !boundDetailedOutline && !boundImpactTimeline && !boundCharacterRelationships && !boundChapterContent && !boundProseCandidate && !boundInspiration && !boundCreativeRules && !boundChatPlan && !boundStoryArcCreation && !chapterReconciliationWrite && !cultivationProgressBatch && !boundChapterOrganization) || input.narrativeCandidate || (input.compareAndSet && !boundChapterContent) ||
+  const boundReferenceAnalysis = owner?.bindReferenceAnalysisTransaction && input.scope && !Array.isArray(input.data) &&
+    (input.target === 'referenceChunkAnalysis' && input.mode === 'add' && input.recordId == null ||
+      (input.target === 'referenceAnalysisRuns' || input.target === 'references') && input.mode === 'replace' && input.recordId != null)
+  if (owner?.bindReferenceAnalysisTransaction && !boundReferenceAnalysis) throw new Error('[adopt] 参考分析只允许当前作品的已登记分析记录。')
+  if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !boundDetailedOutline && !boundImpactTimeline && !boundCharacterRelationships && !boundChapterContent && !boundProseCandidate && !boundInspiration && !boundCreativeRules && !boundChatPlan && !boundStoryArcCreation && !chapterReconciliationWrite && !cultivationProgressBatch && !boundChapterOrganization && !boundReferenceAnalysis) || input.narrativeCandidate || (input.compareAndSet && !boundChapterContent) ||
     ADOPTION_BY_TARGET.get(input.target)?.writePolicy))
     throw new Error('[adopt] 当前采纳策略未开放调用方事务模式。')
   if (input.workCoverAdoption) {
@@ -1319,9 +1328,11 @@ async function findExisting(
       ? candidate
       : null
   }
-  const candidates = await (owner && hasBoundRecordReads(owner)
-    ? readWorkContentRevisionRowsInTransactionV1(owner.transaction, scope, tableSpec.name, { owner: adoption.ownerFrom })
-    : readOwnedRows(scope, tableSpec.name, { owner: adoption.ownerFrom }))
+  const candidates = await (owner?.bindReferenceAnalysisTransaction && tableSpec.name === 'referenceChunkAnalysis'
+    ? readOwnedRowsInTransactionV1(owner.transaction, scope, tableSpec.name, { owner: 'work' })
+    : owner && hasBoundRecordReads(owner)
+      ? readWorkContentRevisionRowsInTransactionV1(owner.transaction, scope, tableSpec.name, { owner: adoption.ownerFrom })
+      : readOwnedRows(scope, tableSpec.name, { owner: adoption.ownerFrom }))
   return (candidates as any[]).find(row => identityMatches(row, item, adoption)) ?? null
 }
 

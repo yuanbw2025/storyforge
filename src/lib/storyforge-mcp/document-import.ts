@@ -15,7 +15,7 @@ import { confirmDocumentImportChunkV1 } from '../import/document-parse-adoption'
 import { readDocumentImportChunkEvidenceV1 } from '../import/document-parse-durable'
 import { recoverFrozenImportSourceV1, registerBlobImportSourceV1, verifyBlobImportSourceV1 } from '../import/frozen-source-recovery'
 import { readOwnedImportOriginalV1 } from '../import/original-file'
-import { runSession } from '../import/pipeline'
+import { runPublishedReferenceAnalysisV1, runSession } from '../import/pipeline'
 import { workPath } from '../home/catalog'
 import type { ImportSession, Reference } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
@@ -309,6 +309,64 @@ export async function readMcpDocumentRevision(owner: Owner, input: DocumentRevis
     throw new McpActionError('conflict', 'The native import changed. Read its latest revision.')
   }
   return session
+}
+
+export async function checkMcpImportedReferenceAnalysis(owner: Owner, input: DocumentRevision) {
+  const session = await readMcpDocumentRevision(owner, input)
+  if (session.importTarget !== 'reference' || session.status !== 'done' || session.publishedReferenceId == null ||
+    !hasFrozenImportIdentityV1(session) || !session.chunks.every(chunk => chunk.durableParse?.confirmation)) {
+    throw new McpActionError('conflict', 'The original document must be fully approved as a bookshelf reference first.')
+  }
+  const { readMcpReference } = await import('./reference-analysis')
+  const reference = await readMcpReference(owner, session.publishedReferenceId)
+  if (reference.importSessionId !== session.id) throw mcpUnavailable()
+  if (session.referenceAnalysisStartedAt != null) {
+    throw new McpActionError('conflict', 'Analysis has already started for this import. Inspect the original bookshelf version.')
+  }
+  return { session, depth: session.analysisDepth ?? 'quick', title: reference.title }
+}
+
+function importedReferenceAnalysisClaim(operationId: string) {
+  return hashCanonicalValue({ importedReferenceAnalysisOperationId: operationId })
+}
+
+export async function recoverMcpImportedReferenceAnalysis(owner: Owner, sessionId: number, operationId: string, stopped = false) {
+  const session = await readMcpDocumentSession(owner, sessionId)
+  const started = session.referenceAnalysisStart
+  if (!started || session.publishedReferenceId == null || started.claimKey !== await importedReferenceAnalysisClaim(operationId)) return
+  const { readMcpReferenceAnalysisOutcome } = await import('./reference-analysis')
+  return readMcpReferenceAnalysisOutcome(owner, { referenceId: session.publishedReferenceId, runId: started.runId }, stopped)
+}
+
+export async function startMcpImportedReferenceAnalysis(owner: Owner, auth: McpAuthorization, input: DocumentRevision, operationId: string,
+  model: Awaited<ReturnType<typeof captureMcpModel>> | undefined, stop: AbortSignal): Promise<McpResult> {
+  const { session, depth } = await checkMcpImportedReferenceAnalysis(owner, input)
+  const { createMcpReferenceAnalysisExecution } = await import('./reference-analysis')
+  const signal = AbortSignal.any([auth.signal, stop])
+  const claimKey = await importedReferenceAnalysisClaim(operationId)
+  try {
+    if (depth === 'deep') {
+      await assertMcpModelUnchanged(model)
+      await restoreMcpOriginal(owner, auth, session, signal)
+    }
+    await runPublishedReferenceAnalysisV1({ projectId: owner.scope.projectId, sessionId: input.sessionId }, undefined, {
+      claimKey, execution: createMcpReferenceAnalysisExecution(auth, model, signal),
+      assertCommitAuthority: async transaction => {
+        signal.throwIfAborted()
+        guardMcpTransaction({ ...auth, signal }, transaction)
+        await assertWorkspaceCommitAuthority(auth, transaction)
+        await readMcpDocumentRevision(owner, input)
+        signal.throwIfAborted()
+      },
+    })
+  } catch (error) {
+    if (!stop.aborted || (!(error instanceof Error && error.name === 'AbortError') && error !== stop.reason)) throw error
+  }
+  await readAuthorizedWorkspace(auth)
+  const result = await recoverMcpImportedReferenceAnalysis(owner, input.sessionId, operationId, stop.aborted)
+  if (result) return result
+  if (stop.aborted) return { state: 'cancelled' }
+  throw new McpActionError('conflict', 'No bookshelf analysis was started for this operation. Inspect the original import.')
 }
 
 export async function readMcpCancelledDocument(owner: Owner, sessionId: number) {

@@ -450,6 +450,7 @@ export interface McpToolArguments {
   storyforge_document_import_candidate_read: RequestKey & { sessionId: number; chunkIndex: number; candidateHash: string }
   storyforge_document_import_response_export: RequestKey & { sessionId: number; chunkIndex: number; runId: number }
   storyforge_document_import_candidate_adopt: RequestKey & { sessionId: number; chunkIndex: number; candidateHash: string }
+  storyforge_document_import_reference_analysis_start: RequestKey & { sessionId: number; expectedUpdatedAt: number }
   storyforge_document_import_cancel: RequestKey & { sessionId: number; expectedUpdatedAt: number }
   storyforge_document_import_report_export: RequestKey & { sessionId: number; expectedUpdatedAt: number }
   storyforge_document_import_original_export: RequestKey & { sessionId: number; expectedSha256?: string }

@@ -140,6 +140,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_document_import_candidate_read: '向连接的客户端披露文档候选',
   storyforge_document_import_response_export: '向连接的客户端披露原始文档解析答复',
   storyforge_document_import_candidate_adopt: '采纳选定的文档解析候选',
+  storyforge_document_import_reference_analysis_start: '开始已确认导入参考的原生拆书',
   storyforge_document_import_cancel: '取消所选文档导入并保留原件',
   storyforge_document_import_report_export: '向连接的客户端导出原生导入报告',
   storyforge_document_import_original_export: '向连接的客户端导出原件',
@@ -2658,6 +2659,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.name === 'storyforge_document_import_parse_next' && <p>{zh
         ? '应用会将这个原文分块发送给所列模型，可能产生费用。结果会保留为待采纳的候选。'
         : 'The listed model receives this source chunk and may incur charges. The result awaits adoption.'}</p>}
+      {approval.name === 'storyforge_document_import_reference_analysis_start' && <p>{approval.document.depth === 'deep'
+        ? (zh ? '原生深层分析会把原分块发送给所列模型。结果等待另行激活。' : 'Deep analysis sends the original chunks to the listed model. Activation requires a separate decision.')
+        : (zh ? '沿用已确认的写作技法。如果产出分析，项目参考会激活这个浅层版本。' : 'The app uses the reviewed techniques and activates the shallow version when analysis is available.')}</p>}
       {approval.document.responseExcerpt !== undefined && <details open>
         <summary>{zh ? '查看原始答复开头' : 'Preview the start of the original response'}</summary>
         <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{approval.document.responseExcerpt}</pre>

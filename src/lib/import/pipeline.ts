@@ -1,4 +1,5 @@
 /** File admission and explicit progress for the author-confirmed import. */
+import type { Transaction } from 'dexie'
 import {
   cancelImportSessionInScopeV1, claimImportedReferenceAnalysisInTransactionV1, importedReferenceAnalysisStartTablesV1, hashImportChunkTextV1, ImportSessionAuthorityError, ImportSessionUnavailableError,
   readImportSessionAuthorityV1, verifyImportProjectTargetGroupV1, useImportSessionStore,
@@ -14,11 +15,7 @@ import {
 import { applyChunkResult, type ApplyChunkCounts } from './chunk-writer'
 import { createDocumentImportChunkCandidateV1, readDocumentImportChunkEvidenceV1, type DocumentImportParseAuthorityV1 } from './document-parse-durable'
 import { importedReferenceDataV1, useReferenceStore } from '../../stores/reference'
-import {
-  writeShallowAnalysisFromTechniques,
-  registerRefChunks,
-  runRefAnalysis,
-} from '../reference-analysis/pipeline'
+import { writeShallowAnalysisFromTechniques, registerRefChunks, runRefAnalysis, type ReferenceAnalysisExecutionGuardV1 } from '../reference-analysis/pipeline'
 import { createReferenceAnalysisRun, listReferenceAnalysisRuns, type ReferenceAnalysisFirstStartGuardV1 } from '../reference-analysis/lifecycle'
 import { runCharacterMerge } from './character-merge'
 
@@ -190,7 +187,9 @@ const analyzingReferences = new Set<number>()
 export async function runPublishedReferenceAnalysisV1(
   input: { projectId: number; sessionId: number },
   statusStore?: { pushActivity: (level: 'info' | 'success' | 'warn' | 'error', msg: string) => void },
+  approved?: { claimKey: string; execution: ReferenceAnalysisExecutionGuardV1; assertCommitAuthority: (transaction: Transaction) => Promise<void> },
 ): Promise<void> {
+  approved?.execution.signal.throwIfAborted()
   const original = await readImportSessionAuthorityV1(input.sessionId, input.projectId)
   requireConfirmedImport(original)
   const refId = original.publishedReferenceId
@@ -203,10 +202,13 @@ export async function runPublishedReferenceAnalysisV1(
     if ((await listReferenceAnalysisRuns(refId)).length > 0) return
     const chunks = depth === 'deep' ? await captureImportSource(original) : null
     const session = { ...original, id: input.sessionId }
-    await analyzeConfirmedReference(refId, session, depth, chunks, statusStore, {
+    const firstStart: ReferenceAnalysisFirstStartGuardV1 = {
       transactionTables: importedReferenceAnalysisStartTablesV1(),
-      claimInTransaction: () => claimImportedReferenceAnalysisInTransactionV1(session),
-    })
+      claimInTransaction: runId => claimImportedReferenceAnalysisInTransactionV1(session, approved && {
+        runId, claimKey: approved.claimKey, assertCommitAuthority: approved.assertCommitAuthority,
+      }),
+    }
+    await analyzeConfirmedReference(refId, session, depth, chunks, statusStore, firstStart, approved?.execution)
   } finally {
     analyzingReferences.delete(refId)
   }
@@ -217,6 +219,7 @@ async function analyzeConfirmedReference(
   captured: Awaited<ReturnType<typeof captureImportSource>> | null,
   statusStore?: { pushActivity: (level: 'info' | 'success' | 'warn' | 'error', msg: string) => void },
   firstStart?: ReferenceAnalysisFirstStartGuardV1,
+  authority?: ReferenceAnalysisExecutionGuardV1,
 ): Promise<void> {
   const verify = () => readImportSessionAuthorityV1(session.id, session.projectId, session)
   await verify()
@@ -225,6 +228,7 @@ async function analyzeConfirmedReference(
     const plan = session.chunks.map(({ index, startChar, endChar, charCount, label }) => ({ index, startChar, endChar, charCount, label }))
     const sourceChunks = []
     for (const { index, startChar, endChar, charCount, label } of captured.lazy ? [] : plan) {
+      authority?.signal.throwIfAborted()
       const text = await captured.read(index)
       if (!text) throw new ImportSessionAuthorityError('深层分析需要完整原文件。')
       sourceChunks.push({ index, startChar, endChar, charCount, label, text })
@@ -234,12 +238,13 @@ async function analyzeConfirmedReference(
       totalChars: session.totalChars, expectedChunks: plan.length,
       sourceKind: 'unknown', usageScope: 'analysis-only',
       rightsNote: '由项目导入流程建立；尚未在版本面板补充来源声明', rightsConfirmed: false,
+      signal: authority?.signal,
       ...(captured.lazy ? { sourceReader: { chunks: plan, read: captured.read } } : { sourceChunks }),
     }, firstStart)
     if (!captured.lazy) registerRefChunks(run.id!, sourceChunks)
     statusStore?.pushActivity('info', `开始深层分析（${plan.length} 块）`)
     await verify()
-    await runRefAnalysis(refId, run.id)
+    await runRefAnalysis(refId, run.id, authority)
   } else {
     await writeShallowAnalysisFromTechniques(refId, session.merged.writingTechniques,
       { filename: session.filename, fileHash: session.fileHash, totalChars: session.totalChars }, firstStart)

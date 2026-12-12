@@ -4,7 +4,7 @@
  * 薄薄地封一层 Dexie 访问，让 pipeline.ts 和 UI 都不用直接摸 db。
  */
 import { create } from 'zustand'
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../lib/db/schema'
 import type { ImportSession, ImportLog, ChunkState } from '../lib/types/import-session'
 import type { ImportFileBlob } from '../lib/types/import-file'
@@ -222,7 +222,9 @@ export function importedReferenceAnalysisStartTablesV1() {
 
 /** Called inside the first ReferenceAnalysis Run/source write. No model has
  * started yet; if creation aborts, the whole claim rolls back naturally. */
-export async function claimImportedReferenceAnalysisInTransactionV1(session: ImportSession & { id: number }): Promise<void> {
+export async function claimImportedReferenceAnalysisInTransactionV1(session: ImportSession & { id: number }, approved?: {
+  claimKey: string; runId: number; assertCommitAuthority: (transaction: Transaction) => Promise<void>
+}): Promise<void> {
   const transaction = Dexie.currentTransaction
   if (!transaction || transaction.db !== db || transaction.mode !== 'readwrite' || !transaction.active ||
     importedReferenceAnalysisStartTablesV1().some(table => !transaction.storeNames.includes(table.name)))
@@ -238,7 +240,11 @@ export async function claimImportedReferenceAnalysisInTransactionV1(session: Imp
   if (original.referenceAnalysisStartedAt != null)
     throw new ImportSessionAuthorityError('原分析已开始过。请在项目参考中查看或恢复。')
   const sessions = transaction.table<ImportSession, number>(db.importSessions.name)
-  if (!await sessions.update(session.id, { referenceAnalysisStartedAt: Date.now() }))
+  if (approved) await Dexie.waitFor(approved.assertCommitAuthority(transaction))
+  if (!await sessions.update(session.id, {
+    referenceAnalysisStartedAt: Date.now(),
+    ...(approved && { referenceAnalysisStart: { claimKey: approved.claimKey, runId: approved.runId } }),
+  }))
     throw new ImportSessionUnavailableError()
 }
 
@@ -295,7 +301,8 @@ export const useImportSessionStore = create<ImportSessionStore>((set, get) => ({
       if (data.targetScope && !sameScope(current, data.targetScope))
         throw new ImportSessionAuthorityError('当前世界或作品已切换；请重新确认导入目标。')
       const candidate: ImportSession = { ...data, targetScope: current, createdAt: now(), updatedAt: now() }
-      if (candidate.publishedReferenceId != null || candidate.referenceAnalysisStartedAt != null || !hasFrozenImportIdentityV1(candidate) || candidate.chunks.some((chunk, i) => chunk.index !== i || chunk.durableParse !== undefined))
+      if (candidate.publishedReferenceId != null || candidate.referenceAnalysisStartedAt != null || candidate.referenceAnalysisStart != null ||
+        !hasFrozenImportIdentityV1(candidate) || candidate.chunks.some((chunk, i) => chunk.index !== i || chunk.durableParse !== undefined))
         throw new ImportSessionAuthorityError('导入缺少冻结的分块原文证据。')
       await assertImportTarget(candidate, current)
       const id = await db.importSessions.add(candidate) as number
@@ -316,6 +323,9 @@ export const useImportSessionStore = create<ImportSessionStore>((set, get) => ({
       if (!sameImportIdentity(session, { ...session, ...next }) ||
         (Object.prototype.hasOwnProperty.call(next, 'publishedReferenceId') && next.publishedReferenceId !== session.publishedReferenceId) ||
         (Object.prototype.hasOwnProperty.call(next, 'referenceAnalysisStartedAt') && next.referenceAnalysisStartedAt !== session.referenceAnalysisStartedAt) ||
+        (Object.prototype.hasOwnProperty.call(next, 'referenceAnalysisStart') &&
+          (next.referenceAnalysisStart?.claimKey !== session.referenceAnalysisStart?.claimKey ||
+            next.referenceAnalysisStart?.runId !== session.referenceAnalysisStart?.runId)) ||
         (next.chunks && next.chunks.some((chunk, i) => !sameDurableParse(chunk.durableParse, session.chunks[i].durableParse))))
         throw new ImportSessionAuthorityError('导入会话身份、原文和目标不能更改。')
       if (!await db.importSessions.update(sessionId, next)) throw new ImportSessionUnavailableError()

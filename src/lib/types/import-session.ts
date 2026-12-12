@@ -98,6 +98,8 @@ export interface ImportSession {
   publishedReferenceId?: number
   /** Local claim for starting the published reference analysis from this import. */
   referenceAnalysisStartedAt?: number
+  /** Local receipt for a first start requested through the authorized project connection. */
+  referenceAnalysisStart?: { claimKey: string; runId: number }
   /** 整体状态 */
   status: ImportSessionStatus
   /** 失败时的终结错误信息 */

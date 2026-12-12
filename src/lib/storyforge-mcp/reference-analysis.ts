@@ -141,37 +141,46 @@ export async function saveMcpReferenceSource(owner: Owner, auth: McpAuthorizatio
   return result
 }
 
+export function createMcpReferenceAnalysisExecution(auth: McpAuthorization, model: Awaited<ReturnType<typeof captureMcpModel>> | undefined,
+  signal: AbortSignal): import('../reference-analysis/pipeline').ReferenceAnalysisExecutionGuardV1 {
+  return {
+    signal,
+    assertCurrent: () => assertWorkspaceCommitAuthority(auth),
+    assertModel: async config => {
+      await readAuthorizedWorkspace(auth)
+      await assertMcpModelUnchanged(model)
+      if (!model || await hashMcpModelConfig(config) !== model.hash) {
+        throw new McpActionError('conflict', 'The chosen native connection changed before dispatch.')
+      }
+    },
+  }
+}
+
+export async function readMcpReferenceAnalysisOutcome(owner: Owner, input: Version, stopped = false): Promise<McpResult> {
+  const result = await getMcpReferenceAnalysis(owner, input)
+  if ('pendingProviderRequest' in result) return { state: 'needs_verification', result,
+    message: 'The provider outcome for the original request is unknown. StoryForge kept the original request record.' }
+  if (result.status === 'ready') return { state: 'candidate_ready', result }
+  if (result.status === 'active') return { state: 'completed', result }
+  if (stopped || result.status === 'cancelled') return { state: 'cancelled', result }
+  return { state: result.status === 'failed' ? 'failed' : 'needs_verification', result }
+}
+
 export async function resumeMcpReferenceAnalysis(owner: Owner, auth: McpAuthorization, input: Revision,
   model: Awaited<ReturnType<typeof captureMcpModel>> | undefined, stop: AbortSignal): Promise<McpResult> {
   await previewMcpReferenceAnalysis(owner, input, 'resume')
   if (!(await readReferenceAnalysisChunkPlanV1(input.runId))?.length) throw mcpUnavailable()
   if (getActiveRefAnalysisRunId() !== null) throw new McpActionError('conflict', 'A native bookshelf analysis is already running.')
   await assertMcpModelUnchanged(model)
-  const signal = AbortSignal.any([auth.signal, stop])
   try {
-    await runRefAnalysis(input.referenceId, input.runId, {
-      signal,
-      assertCurrent: () => assertWorkspaceCommitAuthority(auth),
-      assertModel: async config => {
-        await readAuthorizedWorkspace(auth)
-        await assertMcpModelUnchanged(model)
-        if (!model || await hashMcpModelConfig(config) !== model.hash) {
-          throw new McpActionError('conflict', 'The chosen native connection changed before dispatch.')
-        }
-      },
-    })
+    const authority = createMcpReferenceAnalysisExecution(auth, model, AbortSignal.any([auth.signal, stop]))
+    await runRefAnalysis(input.referenceId, input.runId, authority)
   } catch (error) {
     // The stop can arrive before the native pipeline claims the run.
     if (!stop.aborted || error !== stop.reason) throw error
   }
   await readAuthorizedWorkspace(auth)
-  const result = await getMcpReferenceAnalysis(owner, input)
-  if ('pendingProviderRequest' in result) return { state: 'needs_verification', result,
-    message: 'The provider outcome for the original request is unknown. StoryForge kept the original request record.' }
-  if (result.status === 'ready') return { state: 'candidate_ready', result }
-  if (result.status === 'active') return { state: 'completed', result }
-  if (stop.aborted || result.status === 'cancelled') return { state: 'cancelled', result }
-  return { state: result.status === 'failed' ? 'failed' : 'needs_verification', result }
+  return readMcpReferenceAnalysisOutcome(owner, input, stop.aborted)
 }
 
 export async function discloseMcpReferenceAnalysis(owner: Owner, auth: McpAuthorization, input: Revision) {
