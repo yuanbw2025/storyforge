@@ -12,7 +12,7 @@ import {
   captureChunkTextReaderV1,
 } from './chunk-text-registry'
 import { applyChunkResult, type ApplyChunkCounts } from './chunk-writer'
-import { createDocumentImportChunkCandidateV1, readDocumentImportChunkEvidenceV1 } from './document-parse-durable'
+import { createDocumentImportChunkCandidateV1, readDocumentImportChunkEvidenceV1, type DocumentImportParseAuthorityV1 } from './document-parse-durable'
 import { importedReferenceDataV1, useReferenceStore } from '../../stores/reference'
 import {
   writeShallowAnalysisFromTechniques,
@@ -77,7 +77,7 @@ export async function readPendingDocumentImportV1(input: { sessionId: number; pr
  * Pending/unknown/returned attempts are read-only and never replayed. */
 export async function runSession(
   args: { sessionId: number; projectId: number; signal?: AbortSignal },
-  options?: { expectedChunkIndex: number; assertBeforeDispatch: () => Promise<void> },
+  options?: DocumentImportParseAuthorityV1 & { expectedChunkIndex: number },
 ): Promise<void> {
   args = { ...args }
   args.signal?.throwIfAborted()
@@ -133,6 +133,10 @@ export async function runSession(
   } catch (error) {
     if (controller.signal.aborted) {
       if (control.cancelled) await cancelImportSessionInScopeV1(args)
+      else if (useImportStatusStore.getState().sessionId === sessionId) {
+        status.setActiveChunk(null)
+        status.setPhase('paused')
+      }
       return
     }
     const message = error instanceof Error ? error.message : String(error)

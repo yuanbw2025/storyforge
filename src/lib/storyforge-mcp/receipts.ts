@@ -103,6 +103,7 @@ export interface McpReceipt {
   nativeDocumentChunkIndex?: number
   nativeDocumentCandidateHash?: string
   nativeDocumentSourceTextHash?: string
+  nativeDocumentParseBound?: true
   nativeAtlasPaintTarget?: McpToolArguments['storyforge_world_map_paint_state']
   nativeAtlasPaintTemporary?: true
 }
@@ -177,7 +178,7 @@ type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | '
   'nativeEditorHistory' | 'nativeEditorSelection' | 'nativeProseChapterId' | 'nativeParentRunId' | 'nativeRunId' |
   'nativeNodeRunControl' | 'nativeHistoryDraftGroupId' | 'nativeHistoryRunChange' | 'nativeWorldOriginRunChange' |
   'nativeGeographyConcept' | 'nativeOutlineBatch' | 'nativeNodeId' | 'nativeLayoutHash' | 'nativeAdaptationWorkCode' | 'nativeAdaptationReceiptRequired' |
-  'nativeDocumentSessionId' | 'nativeDocumentChunkIndex' | 'nativeDocumentCandidateHash' | 'nativeDocumentSourceTextHash' |
+  'nativeDocumentSessionId' | 'nativeDocumentChunkIndex' | 'nativeDocumentCandidateHash' | 'nativeDocumentSourceTextHash' | 'nativeDocumentParseBound' |
   'nativeAtlasPaintTarget' | 'nativeAtlasPaintTemporary' | 'nativeMapAdoptionOrigin' | 'nativeMapRecovery' | 'nativeCharacterRelationResumeOperationId' |
   'nativeWorkshopInstall'>>
 

@@ -21,13 +21,16 @@ import type { ImportSession, Reference } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { hashMcpFile } from './attachments'
-import { assertMcpAuthorization, assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertMcpAuthorization, assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, readAuthorizedWorkspace,
+  type McpAuthorization } from './authorization'
 import { assertMcpModelUnchanged, captureMcpModel } from './model'
 import { assertMcpNarrativeWorkbenchOwner } from './chapters'
+import type { McpResult } from './receipts'
 
 type Owner = WorkspaceOwnershipResolution
 type Target = McpToolArguments['storyforge_document_import_prepare']['target']
 type Next = McpToolArguments['storyforge_document_import_parse_next']
+type Attempt = Omit<Next, 'requestKey'>
 type Candidate = McpToolArguments['storyforge_document_import_candidate_read']
 type ReadCandidate = Awaited<ReturnType<typeof readMcpDocumentCandidate>>
 
@@ -149,20 +152,24 @@ export async function createMcpDocumentImport(owner: Owner, auth: McpAuthorizati
   return actual
 }
 
-async function restoreMcpOriginal(owner: Owner, auth: McpAuthorization, session: ImportSession & { id: number }) {
-  const original = await readOwnedImportOriginalV1({ scope: owner.scope, sessionId: session.id, signal: auth.signal })
-    .catch(() => { throw new McpActionError('conflict', 'The original document is missing or changed. Restore the originally confirmed file.') })
+async function restoreMcpOriginal(owner: Owner, auth: McpAuthorization, session: ImportSession & { id: number }, signal = auth.signal) {
+  const original = await readOwnedImportOriginalV1({ scope: owner.scope, sessionId: session.id, signal }).catch(() => {
+    signal.throwIfAborted()
+    throw new McpActionError('conflict', 'The original document is missing or changed. Restore the originally confirmed file.')
+  })
   const file = new File([original.blob], original.filename, { type: original.blob.type })
-  const source = await extractDocument(file, auth.signal)
+  const source = await extractDocument(file, signal)
   if (source.kind === 'streamed') {
-    await verifyBlobImportSourceV1(source.source, session, auth.signal)
+    await verifyBlobImportSourceV1(source.source, session, signal)
     await readImportSessionAuthorityV1(session.id, owner.scope.projectId, session)
     assertMcpAuthorization(auth)
+    signal.throwIfAborted()
     registerBlobImportSourceV1(session.id, source.source, session.chunks)
   } else {
     const plans = await recoverFrozenImportSourceV1(source.text, session)
     await readImportSessionAuthorityV1(session.id, owner.scope.projectId, session)
     assertMcpAuthorization(auth)
+    signal.throwIfAborted()
     registerChunkTexts(session.id, plans)
   }
 }
@@ -178,28 +185,60 @@ export async function checkMcpDocumentNext(owner: Owner, input: Next) {
   return { session, chunk }
 }
 
+function documentAttemptClaim(operationId: string) {
+  return hashCanonicalValue({ documentImportOperationId: operationId })
+}
+
 export async function parseMcpDocumentNext(owner: Owner, auth: McpAuthorization, input: Next,
-  model: Awaited<ReturnType<typeof captureMcpModel>> | undefined) {
+  model: Awaited<ReturnType<typeof captureMcpModel>> | undefined, operationId: string, stop: AbortSignal): Promise<McpResult> {
   const { session } = await checkMcpDocumentNext(owner, input)
+  const signal = AbortSignal.any([auth.signal, stop])
+  const claimKey = await documentAttemptClaim(operationId)
   const assertBeforeDispatch = async () => {
     assertMcpAuthorization(auth)
     await assertMcpModelUnchanged(model)
+    signal.throwIfAborted()
   }
-  await assertBeforeDispatch()
-  await restoreMcpOriginal(owner, auth, session)
-  await runSession({ projectId: owner.scope.projectId, sessionId: input.sessionId, signal: auth.signal },
-    { expectedChunkIndex: input.chunkIndex, assertBeforeDispatch })
-  const result = await recoverMcpDocumentCandidate(owner, input.sessionId, input.chunkIndex, input.sourceTextHash)
-  if (result) return result
+  try {
+    await assertBeforeDispatch()
+    await restoreMcpOriginal(owner, auth, session, signal)
+    await runSession({ projectId: owner.scope.projectId, sessionId: input.sessionId, signal },
+      { expectedChunkIndex: input.chunkIndex, assertBeforeDispatch, claimKey })
+  } catch (error) {
+    if (!stop.aborted || error !== stop.reason) throw error
+  }
+  await readAuthorizedWorkspace(auth)
+  const actual = await recoverMcpDocumentAttempt(owner, input, operationId)
+  if (actual) return actual
+  if (stop.aborted) return { state: 'cancelled', message: 'StoryForge stopped before claiming this document chunk.' }
   throw new Error('The native document parse did not produce a verified candidate. Check the import report.')
 }
 
-export async function recoverMcpDocumentCandidate(owner: Owner, sessionId: number, chunkIndex: number, sourceTextHash: string) {
+export async function recoverMcpDocumentAttempt(owner: Owner, { sessionId, chunkIndex, sourceTextHash }: Attempt,
+  operationId?: string): Promise<McpResult | undefined> {
   const session = await readMcpDocumentSession(owner, sessionId)
+  const chunk = session.chunks[chunkIndex]
+  const link = chunk?.durableParse
+  if (chunk?.sourceTextHash !== sourceTextHash || !link || (operationId && link.claimKey !== await documentAttemptClaim(operationId))) return
   const evidence = await readDocumentImportChunkEvidenceV1({ projectId: owner.scope.projectId, sessionId, chunkIndex })
-  const candidate = evidence?.candidate
-  if (candidate?.sourceTextHash !== sourceTextHash) return undefined
-  return { ...describeSession(owner, session), chunkIndex, sourceTextHash, candidateHash: candidate.candidateHash, runId: candidate.runId }
+  if (!evidence) return
+  const identity = { ...describeSession(owner, session), chunkIndex, sourceTextHash, runId: link.runId }
+  if (evidence.candidate) return { state: 'candidate_ready', result: { ...identity, candidateHash: evidence.candidate.candidateHash } }
+  return { state: 'needs_verification', result: { ...identity, runState: evidence.state,
+    providerOutcomeUnknown: evidence.providerOutcomeUnknown, originalResponseSaved: evidence.raw !== null },
+  message: evidence.providerOutcomeUnknown
+    ? 'The original provider outcome is unknown. StoryForge kept this attempt and will not resend it.'
+    : 'Inspect the saved native document attempt before continuing.' }
+}
+
+export async function readMcpDocumentResponse(owner: Owner, input: McpToolArguments['storyforge_document_import_response_export'], signal: AbortSignal) {
+  const { sessionId, chunkIndex, runId } = input
+  const session = await readMcpDocumentSession(owner, sessionId)
+  if (session.chunks[chunkIndex]?.durableParse?.runId !== runId) throw mcpUnavailable()
+  const evidence = await readDocumentImportChunkEvidenceV1({ projectId: owner.scope.projectId, sessionId, chunkIndex })
+  if (evidence?.raw == null) throw mcpUnavailable()
+  const file = new Blob([evidence.raw], { type: 'text/plain;charset=utf-8' })
+  return { filename: session.filename, file, sha256: await hashMcpFile(file, signal), excerpt: evidence.raw.slice(0, 1_200) }
 }
 
 export async function readMcpDocumentCandidate(owner: Owner, input: Candidate) {

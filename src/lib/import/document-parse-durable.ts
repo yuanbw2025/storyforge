@@ -143,9 +143,14 @@ async function markFailed(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, c
   return append(scope, snapshot, 'run.failed', { code, retryable: false })
 }
 
+export interface DocumentImportParseAuthorityV1 {
+  assertBeforeDispatch: () => Promise<void>
+  claimKey?: string
+}
+
 export async function createDocumentImportChunkCandidateV1(
   input: ChunkInput & { signal?: AbortSignal; sourceText?: string },
-  options?: { assertBeforeDispatch: () => Promise<void> },
+  options?: DocumentImportParseAuthorityV1,
 ): Promise<DocumentImportChunkCandidateV1> {
   input = { ...input }
   input.signal?.throwIfAborted()
@@ -188,7 +193,7 @@ export async function createDocumentImportChunkCandidateV1(
   const frozenResolution = { ...resolved, config: admission.config }
   input.signal?.throwIfAborted()
   if (options) await options.assertBeforeDispatch()
-  const claimKey = await reserveImportChunkParseV1(session, input.chunkIndex)
+  const claimKey = await reserveImportChunkParseV1(session, input.chunkIndex, options?.claimKey)
   const runtimeBindingHash = await bindingHash(session, input.chunkIndex, claimKey)
   let snapshot = await createAgentRunV1({
     scope, worldGroupId,
@@ -301,7 +306,7 @@ export async function readDocumentImportChunkEvidenceV1(input: ChunkInput) {
   const chunk = session.chunks[input.chunkIndex]
   const link = chunk.durableParse
   if (!link) return null
-  if (link.runId === null) return { state: 'preparing' as const, candidate: null, raw: null, observation: null }
+  if (link.runId === null) return { state: 'preparing' as const, candidate: null, raw: null, observation: null, providerOutcomeUnknown: false }
   const scope = session.targetScope
   const snapshot = await readAgentRunV1(scope, link.runId)
   const entryId = snapshot.contract.executionBindings?.find(item => item.stepId === STEP)?.formalEntry?.entryId
@@ -345,7 +350,9 @@ export async function readDocumentImportChunkEvidenceV1(input: ChunkInput) {
       fail('原候选证据 hash 不匹配。')
     candidate = payload as unknown as DocumentImportChunkCandidateV1
   }
-  return { state: snapshot.projection.state, candidate,
+  const providerOutcomeUnknown = snapshot.projection.state === 'paused' && snapshot.events.some(event => event.type === 'run.paused'
+    && event.generation === snapshot.projection.generation && event.payload.reason === 'document-import-model-outcome-unknown')
+  return { state: snapshot.projection.state, candidate, providerOutcomeUnknown,
     raw: typeof rawEvidence?.raw === 'string' ? rawEvidence.raw : null,
     observation: rawEvidence?.observation ?? metering?.observation ?? null }
 }

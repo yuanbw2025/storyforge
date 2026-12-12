@@ -5167,13 +5167,21 @@ async function checkMcpReferenceDocumentImport(page: Page, purpose: 'independent
   await installBrowserServiceCapacityFixtureV1(page, { provider: 'ollama', baseUrl, model }, 64_000)
   let calls = 0
   const adoptionText = '工作表保存了未公开的渡口货单。'
+  const rawResponse = JSON.stringify({ worldview: { worldOrigin: adoptionText }, characters: [], outline: [] }, null, 2).replaceAll('\n', '\r\n')
+  const pausedSource = '# 渡口草稿\n\n夜潮下的空码头。'
+  let releaseResponse = () => {}
+  const heldResponse = new Promise<void>(resolve => { releaseResponse = resolve })
   await page.route(baseUrl + '/chat/completions', async route => {
     calls++
     const request = route.request().postDataJSON() as { messages: { content: string }[] }
+    if (request.messages.some(message => message.content.includes('夜潮下的空码头'))) {
+      await heldResponse
+      await route.abort().catch(() => undefined)
+      return
+    }
     expect(request.messages.some(message => message.content.includes('隐秘关系'))).toBe(true)
-    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: JSON.stringify({
-      worldview: { worldOrigin: adoptionText }, characters: [], outline: [],
-    }) }, finish_reason: 'stop' }], usage: { prompt_tokens: 200, completion_tokens: 80, total_tokens: 280 } } })
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: rawResponse }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 200, completion_tokens: 80, total_tokens: 280 } } })
   })
   await openHome(page)
   const work = await createFixture(page, purpose, '文档归属的长篇')
@@ -5215,13 +5223,16 @@ async function checkMcpReferenceDocumentImport(page: Page, purpose: 'independent
     expect(current.result).toMatchObject({ sessionId, sourceSha256: digest, nextChunkIndex: 0 })
     const [{ sourceTextHash }] = current.result?.chunks as { sourceTextHash: string }[]
     const next = { sessionId, chunkIndex: 0, sourceTextHash }
-    const request = await invoke(client, 'document_import_parse_next', { ...next, requestKey: 'native-xlsx-parse-next' })
+    const parse = { ...next, requestKey: 'native-xlsx-parse-next' }
+    const request = await invoke(client, 'document_import_parse_next', parse)
     expect(request.state).toBe('awaiting_author')
     await expect(dialog.getByText(/storyforge-document-fixture/)).toBeVisible()
     expect(calls).toBe(0)
     await action()
     const generated = await waitForOperation(client, request.operationId!, 'candidate_ready')
     expect(generated.result).toMatchObject({ sessionId, chunkIndex: 0, sourceTextHash })
+    await simulateMcpReplyLoss(page, generated.operationId!)
+    expect(await invoke(client, 'document_import_parse_next', parse)).toEqual(generated)
     expect(calls).toBe(1)
     expect(await invoke(client, 'document_import_parse_next', { ...next, requestKey: 'native-xlsx-second-send' })).toMatchObject({ state: 'conflict' })
     expect((await invoke(client, 'document_reference_list')).result).toMatchObject({ references: [] })
@@ -5234,6 +5245,15 @@ async function checkMcpReferenceDocumentImport(page: Page, purpose: 'independent
     const read = await waitForOperation(client, disclose.operationId!, 'completed')
     const exact = JSON.parse((await readMcpAttachment(client, read.result?.attachment as McpTestAttachment)).toString()) as object
     expect(exact).toMatchObject({ ...candidate, sourceTextHash, result: { worldview: { worldOrigin: adoptionText } } })
+    const originalResponse = { sessionId, chunkIndex: 0, runId: generated.result?.runId }
+    const discloseResponse = await invoke(client, 'document_import_response_export', { ...originalResponse, requestKey: 'native-xlsx-response' })
+    expect(discloseResponse.state).toBe('awaiting_author')
+    expect((await invoke(client, 'operation_get', { operationId: discloseResponse.operationId })).result).toBeUndefined()
+    await expect(dialog.getByText(adoptionText, { exact: false })).toBeVisible()
+    await action()
+    const response = await waitForOperation(client, discloseResponse.operationId!, 'completed')
+    expect(response.result).toMatchObject(originalResponse)
+    expect(await readMcpAttachment(client, response.result?.attachment as McpTestAttachment)).toEqual(Buffer.from(rawResponse))
     const adopt = await invoke(client, 'document_import_candidate_adopt', { ...candidate, requestKey: 'native-xlsx-candidate-adopt' })
     expect(adopt.state).toBe('awaiting_author')
     await expect(dialog.getByText(new RegExp(adoptionText))).toBeVisible()
@@ -5264,11 +5284,38 @@ async function checkMcpReferenceDocumentImport(page: Page, purpose: 'independent
       requestKey: 'native-text-to-cancel', target: { kind: 'project' },
     })
     expect(unused.state).toBe('awaiting_author')
-    await file.setInputFiles({ name: '旧版大纲.md', mimeType: 'text/markdown', buffer: Buffer.from('# 渡口草稿') })
+    await file.setInputFiles({ name: '旧版大纲.md', mimeType: 'text/markdown', buffer: Buffer.from(pausedSource) })
     await expect(confirmImport).toBeEnabled()
     await confirmImport.click()
     const unusedSession = await waitForOperation(client, unused.operationId!, 'committed')
-    const cancellation = { sessionId: unusedSession.result?.sessionId, expectedUpdatedAt: unusedSession.result?.updatedAt }
+    const stoppedSessionId = unusedSession.result?.sessionId
+    const beforePause = await invoke(client, 'document_import_get', { sessionId: stoppedSessionId })
+    const [chunk] = beforePause.result?.chunks as { sourceTextHash: string }[]
+    const stopInput = { sessionId: stoppedSessionId, chunkIndex: 0, sourceTextHash: chunk.sourceTextHash, requestKey: 'native-text-parse-stop' }
+    const withdraw = await invoke(client, 'document_import_parse_next', { ...stopInput, requestKey: 'native-text-parse-withdraw' })
+    expect(withdraw.state).toBe('awaiting_author')
+    expect((await invoke(client, 'operation_cancel', { operationId: withdraw.operationId })).state).toBe('cancelled')
+    expect(calls).toBe(1)
+    const waiting = await invoke(client, 'document_import_parse_next', stopInput)
+    expect(waiting.state).toBe('awaiting_author')
+    await action()
+    await expect.poll(() => calls, { timeout: 10_000 }).toBe(2)
+    const stopped = await invoke(client, 'operation_cancel', { operationId: waiting.operationId })
+    expect(stopped).toMatchObject({ state: 'needs_verification', operationId: waiting.operationId,
+      result: { sessionId: stoppedSessionId, chunkIndex: 0, runId: expect.any(Number), runState: 'paused',
+        status: 'pending', finishedChunks: 0, providerOutcomeUnknown: true, originalResponseSaved: false } })
+    releaseResponse()
+    await simulateMcpReplyLoss(page, stopped.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect(await invoke(client, 'document_import_parse_next', stopInput)).toEqual(stopped)
+    expect((await invoke(client, 'document_import_parse_next', { ...stopInput, requestKey: 'native-text-repeat-unresolved' })).state).toBe('conflict')
+    const stoppedSession = await invoke(client, 'document_import_get', { sessionId: stoppedSessionId })
+    expect(stoppedSession.result).toMatchObject({ chunks: [{ runId: stopped.result?.runId, sourceTextHash: chunk.sourceTextHash }] })
+    expect((await invoke(client, 'document_import_response_export', { sessionId: stoppedSessionId, chunkIndex: 0,
+      runId: stopped.result?.runId, requestKey: 'native-text-response-not-observed' })).state).toBe('not_available')
+    const cancellation = { sessionId: stoppedSessionId, expectedUpdatedAt: stoppedSession.result?.updatedAt }
     const stale = { ...cancellation, expectedUpdatedAt: (cancellation.expectedUpdatedAt as number) - 1, requestKey: 'native-stale-cancellation' }
     expect((await invoke(client, 'document_import_cancel', stale)).state).toBe('conflict')
     const cancellationRequest = await invoke(client, 'document_import_cancel', { ...cancellation, requestKey: 'native-text-cancel' })
@@ -5276,15 +5323,19 @@ async function checkMcpReferenceDocumentImport(page: Page, purpose: 'independent
     await action()
     expect((await waitForOperation(client, cancellationRequest.operationId!, 'committed')).result)
       .toMatchObject({ sessionId: cancellation.sessionId, status: 'cancelled', sourceSha256: unusedSession.result?.sourceSha256 })
-    expect(calls).toBe(1)
+    expect(calls).toBe(2)
 
     await client.close()
     await page.goto('./home/settings?project=' + foreign.projectId)
     client = await connect(page, '授权操作当前工作区')
     expect((await invoke(client, 'document_import_get', { sessionId })).state).toBe('not_available')
     expect((await invoke(client, 'document_import_original_export', { sessionId, requestKey: 'native-foreign-original' })).state).toBe('not_available')
+    expect((await invoke(client, 'document_import_response_export', { ...originalResponse, requestKey: 'native-foreign-response' })).state).toBe('not_available')
     expect((await invoke(client, 'document_reference_list')).result).toEqual({ references: [], nextAfterReferenceId: null })
-  } finally { await client.close() }
+  } finally {
+    releaseResponse()
+    await client.close()
+  }
 }
 
 test('MCP discloses and activates the exact native bookshelf analysis version',

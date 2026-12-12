@@ -216,6 +216,7 @@ type DocumentConsent = {
   charCount?: number
   hash?: string
   candidateResult?: object
+  responseExcerpt?: string
   characterMatches?: { id: number; name: string }[]
 }
 type AuthorTextFieldConsent = { label: string; value?: string; proposed?: string; remove?: true; currentView?: true }
@@ -3628,9 +3629,10 @@ export class McpApplication {
       const owner = await readAuthorizedWorkspace(this.auth)
       const sessionId = row.nativeDocumentSessionId, chunkIndex = row.nativeDocumentChunkIndex
       if (row.name === 'storyforge_document_import_parse_next' && row.nativeDocumentSourceTextHash) {
-        const actual = await api.recoverMcpDocumentCandidate(owner, sessionId, chunkIndex, row.nativeDocumentSourceTextHash)
-          .catch(() => undefined)
-        if (actual) return { state: 'candidate_ready', operationId: row.id, result: actual }
+        if (row.state === 'needs_verification' && row.result) return result
+        const actual = await api.recoverMcpDocumentAttempt(owner, { sessionId, chunkIndex, sourceTextHash: row.nativeDocumentSourceTextHash },
+          row.nativeDocumentParseBound ? row.id : undefined).catch(() => undefined)
+        if (actual && (row.nativeDocumentParseBound || actual.state === 'candidate_ready')) return { ...actual, operationId: row.id }
       }
       if (row.name === 'storyforge_document_import_candidate_adopt' && row.nativeDocumentCandidateHash) {
         const actual = await api.recoverMcpDocumentAdoption(owner, { sessionId, chunkIndex, candidateHash: row.nativeDocumentCandidateHash })
@@ -4523,6 +4525,11 @@ export class McpApplication {
         pending.document.characterMatches = characterMatches
         pending.documentApprovalHash = approvalHash
       }
+    }
+    if (command.name === 'storyforge_document_import_response_export') {
+      const { readMcpDocumentResponse } = await import('./document-import')
+      const response = await readMcpDocumentResponse(await readAuthorizedWorkspace(this.auth), command.args, this.auth.signal)
+      pending.document = { filename: response.filename, chunkIndex: command.args.chunkIndex, hash: response.sha256, responseExcerpt: response.excerpt }
     }
     if (command.name === 'storyforge_document_import_original_export') {
       const { readMcpOriginalDocument } = await import('./document-import')
@@ -6616,7 +6623,8 @@ export class McpApplication {
       ...(command.name === 'storyforge_document_import_parse_next' || command.name === 'storyforge_document_import_candidate_adopt'
         ? { nativeDocumentSessionId: command.args.sessionId, nativeDocumentChunkIndex: command.args.chunkIndex } : {}),
       ...(command.name === 'storyforge_document_import_cancel' ? { nativeDocumentSessionId: command.args.sessionId } : {}),
-      ...(command.name === 'storyforge_document_import_parse_next' ? { nativeDocumentSourceTextHash: command.args.sourceTextHash } : {}),
+      ...(command.name === 'storyforge_document_import_parse_next'
+        ? { nativeDocumentSourceTextHash: command.args.sourceTextHash, nativeDocumentParseBound: true as const } : {}),
       ...(command.name === 'storyforge_document_import_candidate_adopt' ? { nativeDocumentCandidateHash: command.args.candidateHash } : {}),
       ...(command.name === 'storyforge_screenplay_candidate_decide' ? { nativeScreenplayRecoveryOperationId: command.args.recoverOperationId } : {}),
       ...(pending.comicImageReview ? { nativeComicImageRequest: { hash: pending.comicImageReview.requestHash, count: pending.comicImageReview.count } } : {}),
@@ -6720,6 +6728,7 @@ export class McpApplication {
       || command.name === 'storyforge_screenplay_generate'
       || command.name === 'storyforge_short_novel_candidate_generate'
       || command.name === 'storyforge_document_reference_analysis_resume'
+      || command.name === 'storyforge_document_import_parse_next'
       || command.name === 'storyforge_world_narrative_compile_start'
       || command.name === 'storyforge_world_narrative_compile_control' && command.args.action === 'resume'
       ? new AbortController() : undefined
@@ -7003,6 +7012,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_memory_generate' || command.name === 'storyforge_work_style_start'
         || command.name === 'storyforge_work_style_calibration_start'
         || command.name === 'storyforge_document_reference_analysis_resume'
+        || command.name === 'storyforge_document_import_parse_next'
         || command.name === 'storyforge_document_reference_derived_start'
         || command.name === 'storyforge_work_cover_image_generate' || command.name === 'storyforge_world_map_paint_generate'
         || command.name === 'storyforge_longform_draft_start' || command.name === 'storyforge_longform_draft_continue'
@@ -9596,7 +9606,9 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_document_import_parse_next') {
       const { parseMcpDocumentNext } = await import('./document-import')
-      return { state: 'candidate_ready', result: await parseMcpDocumentNext(owner, this.auth, command.args, pending.model) }
+      const signal = this.cancellableRequests.get(row.id)?.controller.signal
+      if (!signal) throw new Error('The document parse lost its cancellation control.')
+      return parseMcpDocumentNext(owner, this.auth, command.args, pending.model, row.id, signal)
     }
     if (command.name === 'storyforge_document_import_candidate_read') {
       const { readMcpDocumentCandidate } = await import('./document-import')
@@ -9612,6 +9624,15 @@ export class McpApplication {
       const { adoptMcpDocumentCandidate } = await import('./document-import')
       if (!pending.documentApprovalHash) throw mcpUnavailable()
       return { state: 'committed', result: await adoptMcpDocumentCandidate(owner, this.auth, command.args, pending.documentApprovalHash) }
+    }
+    if (command.name === 'storyforge_document_import_response_export') {
+      const { readMcpDocumentResponse } = await import('./document-import')
+      const response = await readMcpDocumentResponse(owner, command.args, this.auth.signal)
+      if (pending.document?.hash !== response.sha256) throw new McpActionError('conflict', 'The original document response changed. Review it again.')
+      await readAuthorizedWorkspace(this.auth)
+      const { sessionId, chunkIndex, runId } = command.args
+      const attachment = await this.attachments.add(response.file, 'document-response-' + runId + '.txt', this.auth.signal, response.sha256)
+      return { state: 'completed', result: { sessionId, chunkIndex, runId, attachment } }
     }
     if (command.name === 'storyforge_document_import_cancel') {
       const { cancelMcpDocument } = await import('./document-import')

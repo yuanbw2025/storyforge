@@ -170,8 +170,8 @@ function sameDurableParse(left: ChunkState['durableParse'], right: ChunkState['d
     JSON.stringify(left?.confirmation) === JSON.stringify(right?.confirmation)
 }
 
-export async function reserveImportChunkParseV1(session: ImportSession & { id: number }, index: number): Promise<string> {
-  const claimKey = crypto.randomUUID()
+export async function reserveImportChunkParseV1(session: ImportSession & { id: number }, index: number,
+  claimKey: string = crypto.randomUUID()): Promise<string> {
   return db.transaction('rw', scopeTransactionTables(db.importSessions, db.worldGroups), async () => {
     const row = await Dexie.waitFor(readImportSessionAuthorityInTransactionV1(session.id, session.projectId, session))
     if (row.status === 'cancelled' || row.status === 'done') throw new ImportSessionAuthorityError('已结束的导入不能创建新候选。')

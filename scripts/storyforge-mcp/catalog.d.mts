@@ -448,6 +448,7 @@ export interface McpToolArguments {
   storyforge_document_import_prepare: RequestKey & { target: { kind: 'project'; worldGroupId?: number } | { kind: 'reference'; depth?: 'quick' | 'deep' } }
   storyforge_document_import_parse_next: RequestKey & { sessionId: number; chunkIndex: number; sourceTextHash: string }
   storyforge_document_import_candidate_read: RequestKey & { sessionId: number; chunkIndex: number; candidateHash: string }
+  storyforge_document_import_response_export: RequestKey & { sessionId: number; chunkIndex: number; runId: number }
   storyforge_document_import_candidate_adopt: RequestKey & { sessionId: number; chunkIndex: number; candidateHash: string }
   storyforge_document_import_cancel: RequestKey & { sessionId: number; expectedUpdatedAt: number }
   storyforge_document_import_report_export: RequestKey & { sessionId: number; expectedUpdatedAt: number }

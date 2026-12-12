@@ -138,6 +138,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_document_import_prepare: '准备文档导入并保存原件',
   storyforge_document_import_parse_next: '用模型解析下一原文分块',
   storyforge_document_import_candidate_read: '向连接的客户端披露文档候选',
+  storyforge_document_import_response_export: '向连接的客户端披露原始文档解析答复',
   storyforge_document_import_candidate_adopt: '采纳选定的文档解析候选',
   storyforge_document_import_cancel: '取消所选文档导入并保留原件',
   storyforge_document_import_report_export: '向连接的客户端导出原生导入报告',
@@ -2657,6 +2658,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.name === 'storyforge_document_import_parse_next' && <p>{zh
         ? '应用会将这个原文分块发送给所列模型，可能产生费用。结果会保留为待采纳的候选。'
         : 'The listed model receives this source chunk and may incur charges. The result awaits adoption.'}</p>}
+      {approval.document.responseExcerpt !== undefined && <details open>
+        <summary>{zh ? '查看原始答复开头' : 'Preview the start of the original response'}</summary>
+        <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{approval.document.responseExcerpt}</pre>
+      </details>}
       {!!approval.document.characterMatches?.length && <div>
         <p>{zh ? '以下同名角色将按原生规则追加文字' : 'Import will append text to these same-name characters'}</p>
         <ul>{approval.document.characterMatches.map(character => <li key={character.id}>#{character.id} · {character.name}</li>)}</ul>
