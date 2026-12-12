@@ -3994,6 +3994,137 @@ test('MCP imports a user-selected native backup once and recovers its real works
   }
 })
 
+test('MCP restores all three adaptation drafts and their source from a native project backup', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const fixtures = await createNativeProjectFixtures(page)
+  const novel = fixtures.find(item => item.kind === 'longform')!
+  const adaptations = fixtures.filter(item => ['screenplay', 'comic', 'motion-drama'].includes(item.kind))
+  const projectId = novel.scope.projectId
+  const templates = await page.evaluate(async entries => {
+    const dbPath = '/storyforge/src/lib/db/schema.ts'
+    const analysisPath = '/storyforge/src/lib/adaptation/analysis.ts'
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const { adoptAdaptationSourceFactsV1 } = await import(analysisPath) as typeof import('../../src/lib/adaptation/analysis')
+    return Promise.all(entries.map(async ({ scope, kind, title, tool }) => {
+      const root = (await db.adaptationProjects.where('workId').equals(scope.workId).first())!
+      const units = await db.adaptationSourceUnits.where('adaptationProjectId').equals(root.id!).toArray()
+      const chapter = units.find(unit => unit.sourceKind === 'chapter')!
+      const [fact] = await adoptAdaptationSourceFactsV1({ scope, adaptationProjectId: root.id!,
+        expectedAdaptationRevision: root.revision, sourceManifestVersion: root.activeSourceManifestVersion,
+        items: [{ authorStatus: 'confirmed', candidate: { stableKey: 'bridge-fact', kind: 'event', statement: title + '原作事实',
+          subjectKeys: [], sourceUnitKeys: [chapter.sourceUnitKey], confidence: 1 } }],
+      })
+      return { root, chapter, fact, kind, title, tool }
+    }))
+  }, adaptations)
+  expect(templates).toHaveLength(3)
+  expect(new Set(templates.map(item => item.chapter.sourceUnitKey)).size).toBe(3)
+  const activeMotion = adaptations.find(item => item.kind === 'motion-drama')!
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = (name = '确认执行') => dialog.getByRole('button', { name, exact: true }).click()
+  const openSettings = (projectId: number) => page.goto('./home/settings?project=' + projectId)
+
+  await openSettings(projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  try {
+    expect((await invoke(client, 'workspace_get')).result).toMatchObject({ projectId, work: { id: activeMotion.scope.workId, kind: 'motion-drama' } })
+    const backup = await invoke(client, 'project_export_backup', { requestKey: 'export-three-editable-adaptations' })
+    expect(backup.state).toBe('awaiting_author')
+    await confirm()
+    const exported = await waitForOperation(client, backup.operationId!, 'completed')
+    const archive = await readMcpAttachment(client, exported.result?.attachment as McpTestAttachment)
+    const data = JSON.parse(archive.toString('utf8'))
+    expect(data.adaptationProjects).toHaveLength(3)
+    expect(data.adaptationSourceFacts).toHaveLength(3)
+    expect(data.motionDramaProductions).toHaveLength(1)
+    await client.close()
+
+    await page.goto('./home/settings')
+    client = await connect(page, '授权导入新工作区')
+    const importRequest = { requestKey: 'restore-three-editable-adaptations' }
+    const pending = await invoke(client, 'project_import_backup', importRequest)
+    expect(pending.state).toBe('awaiting_author')
+    await dialog.getByLabel('选择 MCP 导入备份', { exact: true }).setInputFiles({
+      name: '石桥改编工程.json', mimeType: 'application/json', buffer: archive,
+    })
+    await expect.poll(async () => (await invoke(client, 'operation_get', { operationId: pending.operationId })).result?.sha256)
+      .toBe(createHash('sha256').update(archive).digest('hex'))
+    await confirm('确认导入')
+    const imported = await waitForOperation(client, pending.operationId!, 'committed')
+    const workspace = imported.result?.workspace as { projectId: number; work: { id: number; kind: string; title: string } }
+    expect(workspace.projectId).not.toBe(projectId)
+    expect(workspace.work).toMatchObject({ kind: 'motion-drama', title: activeMotion.title })
+    expect(workspace.work.id).not.toBe(activeMotion.scope.workId)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权导入新工作区')
+    expect(await invoke(client, 'project_import_backup', importRequest)).toEqual(imported)
+    await client.close()
+
+    const restored = await page.evaluate(async ({ targetProjectId, sourceProjectId, sourceTitle }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const [works, roots, units, facts, chapters, originalRoots, originalFacts, motions] = await Promise.all([
+        db.works.where('projectId').equals(targetProjectId).toArray(), db.adaptationProjects.where('projectId').equals(targetProjectId).toArray(),
+        db.adaptationSourceUnits.where('projectId').equals(targetProjectId).toArray(), db.adaptationSourceFacts.where('projectId').equals(targetProjectId).toArray(),
+        db.chapters.where('projectId').equals(targetProjectId).toArray(), db.adaptationProjects.where('projectId').equals(sourceProjectId).toArray(),
+        db.adaptationSourceFacts.where('projectId').equals(sourceProjectId).toArray(), db.motionDramaProductions.where('projectId').equals(targetProjectId).toArray(),
+      ])
+      const novel = works.find(work => work.title === sourceTitle && work.kind === 'novel')!
+      const chapter = chapters.find(chapter => chapter.workId === novel.id)!
+      return { novel, chapter, roots, units, facts, originalRoots, originalFacts, motions }
+    }, { targetProjectId: workspace.projectId, sourceProjectId: projectId, sourceTitle: novel.title })
+    expect(restored.novel.id).not.toBe(novel.scope.workId)
+    expect(restored.chapter.content).toContain('巡河人把一封信交给守桥人。')
+    expect(restored.roots).toHaveLength(3)
+    expect(restored.facts).toHaveLength(3)
+
+    for (const { root, chapter, fact, kind, title, tool } of templates) {
+      const copy = restored.roots.find(item => item.medium === kind)!
+      const copiedUnit = restored.units.find(item => item.adaptationProjectId === copy.id && item.sourceUnitKey === chapter.sourceUnitKey)!
+      const copyFact = restored.facts.find(item => item.adaptationProjectId === copy.id)!
+      expect(copy).toMatchObject({ sourceWorkId: restored.novel.id, worldId: restored.novel.worldId, lineageMode: 'linked',
+        activeSourceManifestVersion: root.activeSourceManifestVersion, activeSourceManifestHash: root.activeSourceManifestHash })
+      expect(copy.workId).not.toBe(root.workId)
+      expect(copy.id).not.toBe(root.id)
+      expect(copiedUnit).toMatchObject({ workId: copy.workId, sourceChapterId: restored.chapter.id, contentHash: chapter.contentHash })
+      expect(copiedUnit.sourceChapterId).not.toBe(chapter.sourceChapterId)
+      expect(copyFact).toMatchObject({ workId: copy.workId, statement: fact.statement, sourceUnitKeys: [copiedUnit.sourceUnitKey] })
+      expect(restored.originalRoots.find(item => item.id === root.id)).toMatchObject({ workId: root.workId, sourceWorkId: novel.scope.workId })
+      expect(restored.originalFacts.find(item => item.id === fact.id)).toEqual(fact)
+
+      await page.evaluate(async ({ projectId, workId }) => {
+        const path = '/storyforge/src/lib/workspace/works.ts'
+        const { switchActiveWork } = await import(path) as typeof import('../../src/lib/workspace/works')
+        await switchActiveWork(projectId, workId)
+      }, { projectId: workspace.projectId, workId: copy.workId })
+      await openSettings(workspace.projectId)
+      client = await connect(page, '授权读取当前工作区')
+      const status = await invoke(client, tool)
+      expect(status).toMatchObject({ state: 'available', result: { title, medium: kind, workId: copy.workId, sourceWorkId: restored.novel.id,
+        sourceFreshness: 'unchanged', manifestHash: root.activeSourceManifestHash } })
+      if (kind === 'motion-drama') {
+        expect(restored.motions).toEqual([expect.objectContaining({ id: status.result?.productionId, workId: copy.workId,
+          adaptationProjectId: copy.id, worldId: copy.worldId })])
+      }
+      const source = { manifestVersion: copy.activeSourceManifestVersion, manifestHash: copy.activeSourceManifestHash }
+      const other = templates.find(item => item.kind !== kind)!.chapter.sourceUnitKey
+      expect((await invoke(client, 'adaptation_source_read', { ...source, requestKey: 'reject-sibling-source-unit', sourceUnitKeys: [other] })).state)
+        .toBe('not_available')
+      const read = await invoke(client, 'adaptation_source_read', { ...source, requestKey: 'restore-adaptation-source-proof', sourceUnitKeys: [copiedUnit.sourceUnitKey] })
+      expect(read.state).toBe('awaiting_author')
+      await confirm()
+      const disclosed = await waitForOperation(client, read.operationId!, 'completed')
+      const bytes = await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)
+      expect(JSON.parse(bytes.toString('utf8'))).toMatchObject({ adaptationProjectId: copy.id, sourceManifestHash: source.manifestHash,
+        units: [{ sourceUnitKey: chapter.sourceUnitKey, contentHash: chapter.contentHash,
+          content: expect.stringContaining('巡河人把一封信交给守桥人。') }] })
+      await client.close()
+    }
+  } finally { await client.close() }
+})
+
 test('MCP rolls back a native backup when the author revokes during import', async ({ page }) => {
   await openHome(page)
   const source = await createFixture(page, 'independent-work', '撤销导入前保留的作品')
