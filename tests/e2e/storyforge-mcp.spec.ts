@@ -6,7 +6,8 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { readFileSync } from 'node:fs'
 import JSZip from 'jszip'
-import { listMcpTools } from '../../scripts/storyforge-mcp/catalog.mjs'
+import { isMcpProjectProduct, listMcpTools, MCP_GRANT_SCOPES } from '../../scripts/storyforge-mcp/catalog.mjs'
+import { createStoryForgeLocalClient } from '../../scripts/storyforge-mcp/local-client.mjs'
 import { bookChapterOutline, bookFoundation, bookMemory, bookVolumeOutline, BOOK_IDEA, finale, prologue } from '../helpers/longform-book-fixture'
 import { xlsxImportFixtureV1 } from '../fixtures/xlsx-import'
 import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-config'
@@ -26,11 +27,14 @@ interface ToolResponse {
 interface McpActionEvent {
   tool: string
   state: string
+  grant?: string
+  projectType?: string
   operation?: number
   originTool?: string
 }
 
 const mcpActionCoverage = process.env.STORYFORGE_MCP_CAPTURE_COVERAGE === '1'
+const actionGrants = new WeakMap<Client, Pick<McpActionEvent, 'grant' | 'projectType'>>()
 const actionEvidence = new WeakMap<TestInfo, {
   events: McpActionEvent[]
   operations: Map<string, { ordinal: number; tool: string }>
@@ -48,15 +52,16 @@ if (mcpActionCoverage) {
   })
 }
 
-function recordMcpAction(tool: string, state: string, operationId?: string) {
+function recordMcpAction(client: Client, tool: string, state: string, operationId?: string) {
   const info = test.info()
   let coverage = actionEvidence.get(info)
   if (!coverage) {
     coverage = { events: [], operations: new Map() }
     actionEvidence.set(info, coverage)
   }
+  const event = { tool, state, ...actionGrants.get(client) }
   if (!operationId) {
-    coverage.events.push({ tool, state })
+    coverage.events.push(event)
     return
   }
   // Reports contain only per-test ordinals, never request arguments or native IDs.
@@ -66,7 +71,7 @@ function recordMcpAction(tool: string, state: string, operationId?: string) {
     operation = { ordinal: coverage.operations.size + 1, tool }
     coverage.operations.set(operationId, operation)
   }
-  coverage.events.push({ tool, state, operation: operation?.ordinal, originTool: isFollowUp ? operation?.tool : undefined })
+  coverage.events.push({ ...event, operation: operation?.ordinal, originTool: isFollowUp ? operation?.tool : undefined })
 }
 
 test('MCP reads public community works with native section links and revision-bound continuations', async ({ page }) => {
@@ -384,8 +389,20 @@ async function copyMcpConfiguration(page: Page, authorization: string) {
 async function connect(page: Page, authorization: string, options?: ClientOptions) {
   const config = await copyMcpConfiguration(page, authorization)
   const client = new Client({ name: 'storyforge-e2e', version: '1.0.0' }, options)
-  await client.connect(new StdioClientTransport({ ...config, stderr: 'pipe' }))
+  await connectLocalStdio(client, config)
   return client
+}
+
+async function connectLocalStdio(client: Client, config: Awaited<ReturnType<typeof copyMcpConfiguration>>) {
+  if (mcpActionCoverage) {
+    const request = createStoryForgeLocalClient(config.env.STORYFORGE_MCP_ENDPOINT, config.env.STORYFORGE_MCP_TOKEN)
+    const { scope, product } = await request('scope', {})
+    const grant = MCP_GRANT_SCOPES.find(value => value === scope)
+    if (grant) actionGrants.set(client, {
+      grant, ...(typeof product === 'string' && isMcpProjectProduct(product) ? { projectType: product } : {}),
+    })
+  }
+  await client.connect(new StdioClientTransport({ ...config, stderr: 'pipe' }))
 }
 
 async function invoke(client: Client, name: string, args: Record<string, unknown> = {}): Promise<ToolResponse> {
@@ -393,12 +410,12 @@ async function invoke(client: Client, name: string, args: Record<string, unknown
   const call = client.callTool({ name: tool, arguments: args })
   if (!mcpActionCoverage) return (await call).structuredContent as unknown as ToolResponse
   const response = await call.catch((error: unknown) => {
-    recordMcpAction(tool, 'transport_error')
+    recordMcpAction(client, tool, 'transport_error')
     throw error
   })
   const value = response.structuredContent as unknown as ToolResponse
   const operationId = value?.operationId ?? (typeof args.operationId === 'string' ? args.operationId : undefined)
-  recordMcpAction(tool, value?.state ?? (response.isError ? 'protocol_error' : 'unstructured'), operationId)
+  recordMcpAction(client, tool, value?.state ?? (response.isError ? 'protocol_error' : 'unstructured'), operationId)
   return value
 }
 
@@ -3900,7 +3917,7 @@ test('MCP imports a user-selected native backup once and recovers its real works
   try {
     const readCopiedConfiguration = () => page.evaluate(() => (window as Window & { suiteClipboard?: string }).suiteClipboard!)
     const stdio = JSON.parse(await readCopiedConfiguration()).mcpServers.storyforge
-    await peer.connect(new StdioClientTransport({ ...stdio, stderr: 'pipe' }))
+    await connectLocalStdio(peer, stdio)
     await page.getByRole('button', { name: '复制 VS Code 配置', exact: true }).click()
     const editor = JSON.parse(await readCopiedConfiguration()).servers.storyforge
     await page.getByRole('button', { name: '复制 Copilot Global 配置', exact: true }).click()
