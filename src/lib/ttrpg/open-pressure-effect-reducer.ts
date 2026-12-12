@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ttrpgOpenTurnCycleMatchesV1 } from './open-turn-settlement'
@@ -36,7 +37,7 @@ export function applyTtrpgOpenPressureEffectEventV1(state: ProductRuntimeState, 
   const previous = currentTtrpgOpenPressureEffectReviewV1(work)
   if (event.type.endsWith('.effect.confirmed')) {
     p.exact(payload, ['operationKey', 'frozenPlanHash', 'cycleKey', 'workKey', 'causeRef', 'review', 'actorKey', 'decision', 'proposed', 'intent'], new SfForwardedCopy2("/source_116abed13e5ccea275390d1c",'pressure consequence confirmation'))
-    const review = parseTtrpgOpenPressureEffectReviewV1(payload.review), actorKey = p.key(payload.actorKey, 'pressure approval actor'), decision = p.oneOf(payload.decision, ['approve', 'reject'], new SfForwardedCopy2("/source_0ec588fb2bdc0236e52b5d58",'pressure approval'))
+    const review = parseTtrpgOpenPressureEffectReviewV1(payload.review), actorKey = p.key(payload.actorKey, new SfForwardedCopy3("/source_44f81ab4cfa8c6e804ea8f82",'pressure approval actor')), decision = p.oneOf(payload.decision, ['approve', 'reject'], new SfForwardedCopy2("/source_0ec588fb2bdc0236e52b5d58",'pressure approval'))
     if (intent.riskHash !== review.riskHash || intent.actorKey !== actorKey || intent.decision !== decision || intent.reviewKey !== review.reviewKey) p.fail(new SfForwardedCopy("/source_0493c35fd68df6902908de64",'压力后果真人确认没有绑定本修订风险'))
     if (payload.proposed === true) {
       p.exact(intent, ['operationKey', 'frozenPlanHash', 'cycleKey', 'workKey', 'viewerKey', 'riskHash', 'actorKey', 'decision', 'reviewKey', 'request'], new SfForwardedCopy2("/source_78dca1ea2ce479dca66fe428",'pressure proposal intent'))
@@ -63,7 +64,7 @@ export function applyTtrpgOpenPressureEffectEventV1(state: ProductRuntimeState, 
     p.exact(intent, ['operationKey', 'frozenPlanHash', 'cycleKey', 'workKey', 'viewerKey', 'reviewKey'], new SfForwardedCopy2("/source_f8f64f8a3917ac0ad15e17f0",'pressure effect application intent'))
     if (seat.viewerKey !== epoch.viewerKey || !previous || previous.status !== 'approved' || payload.reviewKey !== previous.reviewKey || intent.reviewKey !== previous.reviewKey
       || !ttrpgOpenPressureEffectReviewCurrentV1(state, runtime, epoch.epochKey, previous)) p.fail(new SfForwardedCopy("/source_f62ba2b2dc5b07ef040f1dc6",'压力后果未获全部真人批准或授权/状态已经 stale'))
-    const expected = createTtrpgOpenPressureEffectPlanV1({ state, runtime, cycle, work, review: previous, commandId: p.key(event.commandId, 'pressure effect command') })
+    const expected = createTtrpgOpenPressureEffectPlanV1({ state, runtime, cycle, work, review: previous, commandId: p.key(event.commandId, new SfForwardedCopy3("/source_5afa37cfc8948b2c1be39619",'pressure effect command')) })
     if (stable(payload.effectPlan) !== stable(expected)) p.fail(new SfForwardedCopy("/source_c54438b43b6a1328fbc1df03",'压力效果不是真人已批准的冻结参数/选项'))
     const applied = settleTtrpgOpenPressureEffectPlanV1({ state, cycle, plan: expected, sequence: event.sequence })
     state.entities = applied.state.entities

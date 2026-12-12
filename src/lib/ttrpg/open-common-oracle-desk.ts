@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -50,8 +51,8 @@ function projectCommonPacket(packet: Record<string, unknown>) {
     if (typeof fact.detail === 'string') return fact.detail
     const value = fact.canonicalValue
     if (typeof value !== 'boolean' && typeof value !== 'number' && typeof value !== 'string') throw new SfProjectCopyError("/source_504f1e2eb00c746dcbfb112c", '共同事实值无效')
-    const predicate = p.key(fact.predicateKey, 'common fact predicate'), label = Object.entries(predicates).find(([key]) => key === predicate)?.[1] ?? predicate
-    return p.key(fact.subjectRef, 'common fact subject') + ' · ' + label + '：' + scalar(value)
+    const predicate = p.key(fact.predicateKey, new SfForwardedCopy3("/source_15776f078a5cabafd20a011e",'common fact predicate')), label = Object.entries(predicates).find(([key]) => key === predicate)?.[1] ?? predicate
+    return p.key(fact.subjectRef, new SfForwardedCopy3("/source_0ee0b4be5d4a4f0bf0ec261b",'common fact subject')) + ' · ' + label + '：' + scalar(value)
   }
   const facts = [
     ...p.list(packet.permittedFrozenFacts, 'common frozen facts', value => '发行版本资料：' + describe(p.object(value, new SfForwardedCopy2("/source_7b489e8ca9e80377eb02193e",'common frozen fact'))), 10000, 0),
@@ -59,7 +60,7 @@ function projectCommonPacket(packet: Record<string, unknown>) {
   ]
   return { facts, entities: p.list(packet.permittedEntityRefs, 'common identities', value => {
     const identity = p.object(value, new SfForwardedCopy2("/source_967e6080a40338d0d1c24c8d",'common identity'))
-    return { name: typeof identity.name === 'string' ? identity.name : p.key(identity.entityRef, 'common identity key'), kind: p.key(identity.kind, 'common identity kind') }
+    return { name: typeof identity.name === 'string' ? identity.name : p.key(identity.entityRef, new SfForwardedCopy3("/source_6e7b4e2a3c2866a51dd97ce2",'common identity key')), kind: p.key(identity.kind, new SfForwardedCopy3("/source_f6347e2c6038c8df4c4a0d90",'common identity kind')) }
   }, 10000, 0) }
 }
 async function humanOperation<T>(operation: () => Promise<T>): Promise<T> {

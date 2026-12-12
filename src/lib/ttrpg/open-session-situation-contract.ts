@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Session-owned immutable adoption. Generated prose is private until this exact human disclosure. */
@@ -52,7 +53,7 @@ function parseCommon(value: unknown) {
     acceptedAtWorldTurn: p.integer(r.acceptedAtWorldTurn, new SfForwardedCopy2("/source_b1855d55a24af658036f54f2",'situation acceptance turn'), 0, Number.MAX_SAFE_INTEGER), template, templateHash,
     receiptHash: p.hash(r.receiptHash, new SfForwardedCopy2("/source_55e41984d2a7d6da673109c0",'session situation receipt hash')), personalizationSourceKeys: p.keys(r.personalizationSourceKeys, 'accepted personalization sources', 100, 1),
     runOriginJson, artifactRefs: parseTtrpgOpenSituationArtifactRefsV1(r.artifactRefs), model: {
-      requestKey: p.key(model.requestKey, 'original situation request'), epochKey: p.key(model.epochKey, 'original situation epoch'),
+      requestKey: p.key(model.requestKey, new SfForwardedCopy3("/source_ad31531a31b104bc37802aa2",'original situation request')), epochKey: p.key(model.epochKey, new SfForwardedCopy3("/source_48d8100d15306be609310685",'original situation epoch')),
       runContractHash: p.hash(model.runContractHash, new SfForwardedCopy2("/source_2ef1478d441e2ca774811e59",'original situation run')), candidateHash: p.hash(model.candidateHash, new SfForwardedCopy2("/source_4cb9019e3edfe15c54f86643",'original situation candidate')),
       rawResponseHash: p.hash(model.rawResponseHash, new SfForwardedCopy2("/source_71647ac1931de6b4c39e802d",'original situation response')), inputManifestHash: p.hash(model.inputManifestHash, new SfForwardedCopy2("/source_9c3db07c2de2e8169b5a9dd3",'original situation manifest')),
       contextHash: p.hash(model.contextHash, new SfForwardedCopy2("/source_55bd18169b6d78a237aaaf7b",'original situation context')), basisHash: p.hash(model.basisHash, new SfForwardedCopy2("/source_de2b9dde24c9e861de503e09",'original situation basis')),
@@ -63,7 +64,7 @@ function parseCommon(value: unknown) {
 }
 function disclosureIdentity(value: Record<string, unknown>, templateHash: string) {
   if (value.templateHash !== templateHash) p.fail(new SfForwardedCopy("/source_de42e2c9b7947a702c349e29",'采用身份、披露版本或原始授权不一致'))
-  return { viewerKey: p.key(value.viewerKey, 'actual human requester'), seatKey: p.key(value.seatKey, 'actual requester seat'),
+  return { viewerKey: p.key(value.viewerKey, new SfForwardedCopy3("/source_ac836d613dc839303fd71fc7",'actual human requester')), seatKey: p.key(value.seatKey, new SfForwardedCopy3("/source_b7807af0c7d4596560345df1",'actual requester seat')),
     authorizationHash: p.hash(value.authorizationHash, new SfForwardedCopy2("/source_416217fbf22f7e485b3a45df",'actual acceptance authorization')), templateHash }
 }
 export function parseTtrpgOpenSessionSituationReceiptV1(value: unknown): TtrpgOpenSessionSituationReceiptV1 {
@@ -89,7 +90,7 @@ export function parseTtrpgOpenSessionSituationReceiptV2(value: unknown): TtrpgOp
   return { ...body, version: p.literal(row.version, 2, new SfForwardedCopy2("/source_3f1a07e4eb6520a700b5ef1c",'AI host situation version')), disclosure: {
     kind: p.literal(disclosure.kind, 'ai-host-once-authorized', new SfForwardedCopy2("/source_946bacceea5f8f2ccaed61da",'AI host once disclosure kind')), ...disclosureIdentity(disclosure, body.templateHash),
     scope: p.literal(disclosure.scope, 'this-one-common-candidate', new SfForwardedCopy2("/source_7d67971d33a2091e6a3152fb",'AI host once scope')),
-    gmSeatKey: p.key(disclosure.gmSeatKey, 'actual AI GM seat'), gmSeatRevision: p.integer(disclosure.gmSeatRevision, new SfForwardedCopy2("/source_1ac4817c1100709917d47197",'actual AI GM revision'), 1, Number.MAX_SAFE_INTEGER), authorization } }
+    gmSeatKey: p.key(disclosure.gmSeatKey, new SfForwardedCopy3("/source_3881d8fd41e810ade6435369",'actual AI GM seat')), gmSeatRevision: p.integer(disclosure.gmSeatRevision, new SfForwardedCopy2("/source_1ac4817c1100709917d47197",'actual AI GM revision'), 1, Number.MAX_SAFE_INTEGER), authorization } }
 }
 
 /** The shared registered-root parser owns the exact identity grammar and canonical set order. */

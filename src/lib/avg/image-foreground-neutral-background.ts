@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { sha256MediaData } from '../product-production/media-blob-store'
 import { avgHash, avgNumber, avgRecord } from './protocol-validation'
@@ -92,7 +93,7 @@ export async function deriveAvgNeutralBackgroundV1(input: { width: number; heigh
     floodPixelCount: tail, floodMaskSha256 } satisfies AvgNeutralBackgroundSourceV1 }
 }
 export function parseAvgNeutralBackgroundObservationV1(value: unknown, width: number, height: number, maskCoverage: number): AvgNeutralBackgroundObservationV1 {
-  const r = avgRecord(value, ['rule', 'median', 'borderP99Deviation', 'radius', 'borderCoverage', 'floodPixelCount', 'floodMaskSha256', 'removedMaskPixelCount'], 'neutral background observation')
+  const r = avgRecord(value, ['rule', 'median', 'borderP99Deviation', 'radius', 'borderCoverage', 'floodPixelCount', 'floodMaskSha256', 'removedMaskPixelCount'], new SfForwardedCopy("/source_06c5aeb0f18f0d02f5d211c9",'neutral background observation'))
   if (r.rule !== AVG_NEUTRAL_BACKGROUND_RULE_V1 || !Array.isArray(r.median) || r.median.length !== 3) throw new SfProjectCopyError("/source_55b4d147ea166d48e21f84c3", '[avg-neutral-background] 未登记的背景统计')
   const median = r.median.map((v, i) => avgNumber(v, `background.median.${i}`, 180, 255, false)) as [number, number, number]
   const borderP99Deviation = avgNumber(r.borderP99Deviation, 'background.borderP99Deviation', 0, 10, false)

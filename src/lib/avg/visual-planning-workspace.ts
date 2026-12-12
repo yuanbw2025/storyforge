@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { WorkspaceScope, ProductProductionBriefV3, ProviderCapabilityRequirementV1 } from '../types'
@@ -215,7 +216,7 @@ export function refuseAvgVisualPlanningBatchV5(input:Parameters<typeof refuseAvg
   return refuseVisualBatch(input,5)
 }
 async function refuseVisualBatch(input:Parameters<typeof refuseAvgVisualPlanningBatchV4>[0],version:4|5){
-  const reason=avgText(input.reason,'退回依据',2000),{details}=await selectedVisualProposal(input,version)
+  const reason=avgText(input.reason,new SfForwardedCopy("/source_34314dc5fbcd80fd60308a40",'退回依据'),2000),{details}=await selectedVisualProposal(input,version)
   const receipt=await executeProductProductionCommand({scope:input.scope,productionId:input.productionId,command:{type:'pause',
     commandId:`avg.visual.refuse.${crypto.randomUUID()}`,expectedStateRevision:details.production.stateRevision,
     reason:canonicalProductProductionJsonV2({decision:'author-refused-visual-batch',proposal:input.proposal,reason})}})

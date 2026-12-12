@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { FrozenRuntimeMediaAssetV2, ProductBuildArtifactRecordV1, ProductProductionBriefV3 } from '../types'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
@@ -72,7 +73,7 @@ const rect = (value: unknown, label: string, maximum: number, zeroSize = false) 
     width: avgNumber(r.width, `${label}.width`, zeroSize ? 0 : 1, maximum), height: avgNumber(r.height, `${label}.height`, zeroSize ? 0 : 1, maximum) }
 }
 export function parseAvgImageProcessingRecipeV1(value: unknown): AvgImageProcessingRecipeV1 {
-  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'crop', 'width', 'height', 'fit', 'anchor', 'background', 'declaration'], 'image processing recipe')
+  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'crop', 'width', 'height', 'fit', 'anchor', 'background', 'declaration'], new SfForwardedCopy("/source_6e5f8be4c6ac96d239468d19",'image processing recipe'))
   if (r.schema !== 'storyforge.avg.image-processing-recipe' || r.version !== 1) throw new SfProjectCopyError("/source_0022a587db546578830f02ea", '[avg-process] 未登记的加工配方')
   const crop = r.crop === null ? null : rect(r.crop, 'crop', 10000)
   if (crop && (crop.x + crop.width > 10000 || crop.y + crop.height > 10000)) throw new SfProjectCopyError("/source_32b0f4fcf5c2e5509f2cd34f", '[avg-process] 裁切超出原图范围')
@@ -87,17 +88,17 @@ export function parseAvgImageProcessingRecipeV1(value: unknown): AvgImageProcess
     declaration: avgText(r.declaration, 'processing.declaration', 2000) }
 }
 export function parseAvgImageProcessingPlanV1(value: unknown): AvgImageProcessingPlanV1 {
-  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'entries'], 'image processing plan')
+  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'entries'], new SfForwardedCopy("/source_eed547b26b252b38a8a1f8fe",'image processing plan'))
   if (r.schema !== 'storyforge.avg.image-processing-plan' || r.version !== 1) throw new SfProjectCopyError("/source_964c105c736159b06becac3e", '[avg-process] 未登记的加工方案')
   const entries = avgUnique(avgList(r.entries, 'processing.entries', value => {
-    const e = avgRecord(value, ['requirementKey', 'recipe'], 'processing entry')
+    const e = avgRecord(value, ['requirementKey', 'recipe'], new SfForwardedCopy("/source_4c4fecd7f847818fc71c3f7e",'processing entry'))
     return { requirementKey: avgKey(e.requirementKey, 'processing.requirementKey'), recipe: parseAvgImageProcessingRecipeV1(e.recipe) }
-  }, 8), e => e.requirementKey, 'processing entries')
+  }, 8), e => e.requirementKey, new SfForwardedCopy("/source_8015b1b4cefb4483c2ae9176",'processing entries'))
   if (!entries.length) throw new SfProjectCopyError("/source_52e37623d8dabf4ec22498cc", '[avg-process] 加工方案不能是空数组；不加工时省略整个字段')
   return { schema: r.schema, version: 1, entries }
 }
 export function parseAvgImageProcessingRecipeV2(value: unknown): AvgImageProcessingRecipeV2 {
-  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'crop', 'width', 'height', 'fit', 'anchor', 'background', 'declaration', 'foreground'], 'foreground processing recipe')
+  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'crop', 'width', 'height', 'fit', 'anchor', 'background', 'declaration', 'foreground'], new SfForwardedCopy("/source_bd1942385f1f54e908d67b3d",'foreground processing recipe'))
   if (r.schema !== 'storyforge.avg.image-processing-recipe' || r.version !== 2) throw new SfProjectCopyError("/source_2b3c7fe05dce092b04d2fe0f", '[avg-process] 未登记的前景加工配方')
   const { foreground, ...fields } = r
   const base = parseAvgImageProcessingRecipeV1({ ...fields, version: 1 })
@@ -113,24 +114,24 @@ export function parseAvgImageProcessingRecipe(value: unknown): AvgImageProcessin
   throw new SfProjectCopyError("/source_5da344b7db7c21d55f196e6c", '[avg-process] 未登记的加工配方版本')
 }
 export function parseAvgImageProcessingPlanV2(value: unknown): AvgImageProcessingPlanV2 {
-  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'entries'], 'foreground processing plan')
+  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'entries'], new SfForwardedCopy("/source_115ca559e5249fa9a426a7e3",'foreground processing plan'))
   if (r.schema !== 'storyforge.avg.image-processing-plan' || r.version !== 2) throw new SfProjectCopyError("/source_0a9326b2c7fcfea985eddf24", '[avg-process] 未登记的前景加工方案')
   const entries = avgUnique(avgList(r.entries, 'processing.entries', value => {
-    const e = avgRecord(value, ['requirementKey', 'recipe'], 'processing entry')
+    const e = avgRecord(value, ['requirementKey', 'recipe'], new SfForwardedCopy("/source_4c4fecd7f847818fc71c3f7e",'processing entry'))
     const recipe = parseAvgImageProcessingRecipe(e.recipe)
     if (recipe.version === 3) throw new SfProjectCopyError("/source_58215cf7a4216339c6e867f8", '[avg-process] V2 方案不能解释局部合成配方')
     return { requirementKey: avgKey(e.requirementKey, 'processing.requirementKey'), recipe }
-  }, 8), e => e.requirementKey, 'processing entries')
+  }, 8), e => e.requirementKey, new SfForwardedCopy("/source_8015b1b4cefb4483c2ae9176",'processing entries'))
   if (!entries.some(e => e.recipe.version === 2)) throw new SfProjectCopyError("/source_556df4e1e4275855a777a63b", '[avg-process] 前景加工方案必须包含明确的新版本配方')
   return { schema: r.schema, version: 2, entries }
 }
 export function parseAvgImageProcessingPlanV3(value: unknown): AvgImageProcessingPlanV3 {
-  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'entries'], 'region composition plan')
+  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'entries'], new SfForwardedCopy("/source_147453820ea79c64b0cc16dd",'region composition plan'))
   if (r.schema !== 'storyforge.avg.image-processing-plan' || r.version !== 3) throw new SfProjectCopyError("/source_5d71ec38c180e6040b02b6e3", '[avg-process] 未登记的局部合成方案')
   const entries = avgUnique(avgList(r.entries, 'processing.entries', value => {
-    const e = avgRecord(value, ['requirementKey', 'recipe'], 'processing entry')
+    const e = avgRecord(value, ['requirementKey', 'recipe'], new SfForwardedCopy("/source_4c4fecd7f847818fc71c3f7e",'processing entry'))
     return { requirementKey: avgKey(e.requirementKey, 'processing.requirementKey'), recipe: parseAvgImageProcessingRecipe(e.recipe) }
-  }, 8), e => e.requirementKey, 'processing entries')
+  }, 8), e => e.requirementKey, new SfForwardedCopy("/source_8015b1b4cefb4483c2ae9176",'processing entries'))
   if (!entries.some(e => e.recipe.version === 3)) throw new SfProjectCopyError("/source_e8eefdcaf734c07630bb76b4", '[avg-process] V3 方案必须含明确局部合成配方')
   return { schema: r.schema, version: 3, entries }
 }
@@ -219,12 +220,12 @@ export function deriveAvgImageProcessingGeometryV1(recipeInput: AvgImageProcessi
 }
 export function avgProcessedImageArtifactKeyV1(requirementKey: string) { return `avg.media.processed.${avgKey(requirementKey, 'requirementKey')}` }
 export function parseAvgImageProcessingReceiptV1(value: unknown): AvgImageProcessingReceiptV1 {
-  const r = avgRecord(value, ['schema', 'version', 'processor', 'recipeHash', 'source', 'output', 'geometry', 'renderer', 'receiptHash'], 'processing receipt')
+  const r = avgRecord(value, ['schema', 'version', 'processor', 'recipeHash', 'source', 'output', 'geometry', 'renderer', 'receiptHash'], new SfForwardedCopy("/source_e4ad3920cecb1000e7da77b7",'processing receipt'))
   if (r.schema !== 'storyforge.avg.image-processing-receipt' || r.version !== 1 || r.processor !== AVG_IMAGE_PROCESSOR_V1) throw new SfProjectCopyError("/source_2e58081ec17512d5d939b0d6", '[avg-process] 加工回执版本无效')
-  const source = avgRecord(r.source, ['contentHash', 'mimeType', 'byteSize', 'width', 'height'], 'processing source')
-  const output = avgRecord(r.output, ['contentHash', 'pixelHash', 'mimeType', 'byteSize', 'width', 'height', 'hasAlpha'], 'processing output')
+  const source = avgRecord(r.source, ['contentHash', 'mimeType', 'byteSize', 'width', 'height'], new SfForwardedCopy("/source_a787c75cf4f5b7ba47bf8557",'processing source'))
+  const output = avgRecord(r.output, ['contentHash', 'pixelHash', 'mimeType', 'byteSize', 'width', 'height', 'hasAlpha'], new SfForwardedCopy("/source_4785cfbfa5b2a39647cd7682",'processing output'))
   if (output.mimeType !== 'image/png') throw new SfProjectCopyError("/source_fb77724789cae664ad525489", '[avg-process] 当前加工只输出 PNG')
-  const geometry = avgRecord(r.geometry, ['source', 'destination'], 'processing geometry'), renderer = avgRecord(r.renderer, ['userAgent', 'platform'], 'processing renderer')
+  const geometry = avgRecord(r.geometry, ['source', 'destination'], new SfForwardedCopy("/source_837e3e9b393ca10b299c526a",'processing geometry')), renderer = avgRecord(r.renderer, ['userAgent', 'platform'], new SfForwardedCopy("/source_bcc8759ebd64a8c76c50b6cd",'processing renderer'))
   const parsed: AvgImageProcessingReceiptV1 = { schema: r.schema, version: 1, processor: AVG_IMAGE_PROCESSOR_V1, recipeHash: avgHash(r.recipeHash, 'recipeHash'),
     source: { contentHash: avgHash(source.contentHash, 'source.contentHash'), mimeType: avgEnum(source.mimeType, ['image/png', 'image/jpeg', 'image/webp'] as const, 'source.mimeType'),
       byteSize: avgNumber(source.byteSize, 'source.byteSize', 1, 32 * 1024 * 1024), width: avgNumber(source.width, 'source.width', 1, 32768), height: avgNumber(source.height, 'source.height', 1, 32768) },
@@ -243,7 +244,7 @@ export async function assertAvgImageProcessingReceiptV1(recipeInput: AvgImagePro
   return receipt
 }
 export async function parseAvgProcessedImagePayloadV1(value: unknown): Promise<AvgProcessedImagePayloadV1> {
-  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'requirementKey', 'raw', 'sourceAsset', 'recipe', 'receipt'], 'processed image')
+  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'requirementKey', 'raw', 'sourceAsset', 'recipe', 'receipt'], new SfForwardedCopy("/source_cf87659243324cc8326a8b20",'processed image'))
   if (r.schema !== 'storyforge.avg.processed-image' || r.version !== 1) throw new SfProjectCopyError("/source_0091234ec502dd0c58ba365e", '[avg-process] 加工图工件版本无效')
   const source = parseAvgProcessedImageSourceFieldsV1({ requirementKey: r.requirementKey, raw: r.raw, sourceAsset: r.sourceAsset })
   const recipe = parseAvgImageProcessingRecipeV1(r.recipe), receipt = await assertAvgImageProcessingReceiptV1(recipe, r.receipt)
@@ -253,7 +254,7 @@ export async function parseAvgProcessedImagePayloadV1(value: unknown): Promise<A
 export type AvgProcessedImageSourceFieldsV1 = Pick<AvgProcessedImagePayloadV1, 'requirementKey' | 'raw' | 'sourceAsset'>
 /** Common portable source fields only; no recipe, Run or adoption authority. */
 export function parseAvgProcessedImageSourceFieldsV1(value: { requirementKey: unknown; raw: unknown; sourceAsset: unknown }): AvgProcessedImageSourceFieldsV1 {
-  const requirementKey = avgKey(value.requirementKey, 'requirementKey'), raw = avgRecord(value.raw, ['artifactKey', 'version', 'contentHash', 'producerReceiptHash'], 'processing raw')
+  const requirementKey = avgKey(value.requirementKey, 'requirementKey'), raw = avgRecord(value.raw, ['artifactKey', 'version', 'contentHash', 'producerReceiptHash'], new SfForwardedCopy("/source_05b42a02c50ecf37e6fdc85a",'processing raw'))
   if (raw.artifactKey !== `avg.media.raw.${requirementKey}`) throw new SfProjectCopyError("/source_38f69853ec7a4bb9a61a7297", '[avg-process] 加工来源与准确原图不一致')
   const sourceAsset = parseAvgExecutableStageV1({ version: 1, cues: [], assets: [value.sourceAsset] }).assets[0]!
   return { requirementKey, raw: { artifactKey: raw.artifactKey, version: avgNumber(raw.version, 'raw.version', 1, 1e9),

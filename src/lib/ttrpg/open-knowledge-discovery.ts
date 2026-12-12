@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ttrpgOpenSituationCatalogV1, ttrpgOpenSessionSituationActorAccessV1, ttrpgOpenSessionSituationDiscoveryPolicyV1 } from './open-session-situation-catalog'
@@ -45,8 +46,8 @@ export function parseTtrpgOpenDiscoveryPlanV1(value: unknown): TtrpgOpenDiscover
   const sessionSituation = hasSession ? parseTtrpgOpenSessionSituationReceiptV2(r.sessionSituation) : undefined
   const result = { ...(sessionSituation ? { sessionSituation } : {}), request: parseTtrpgOpenDiscoveryRequestV1(r.request), frozenContent,
     contentHash: p.hash(r.contentHash, new SfForwardedCopy2("/source_1f254e97e9a74048c890371f",'discovery content hash')), publicFieldsHash: p.hash(r.publicFieldsHash, new SfForwardedCopy2("/source_ffe6f0aa7d686e7d620ede39",'discovery public fields')),
-    recipientActorKeys: p.keys(r.recipientActorKeys, 'discovery recipients', 1000), actorKey: p.key(r.actorKey, 'discovery actor'),
-    route: p.oneOf(r.route, ['existing-action', 'generic-check'], new SfForwardedCopy2("/source_2937d3b353b4fa59e0b811f9",'discovery route')), ruleKey: p.key(r.ruleKey, 'discovery rule'),
+    recipientActorKeys: p.keys(r.recipientActorKeys, 'discovery recipients', 1000), actorKey: p.key(r.actorKey, new SfForwardedCopy3("/source_963c186410e7a997efa0f400",'discovery actor')),
+    route: p.oneOf(r.route, ['existing-action', 'generic-check'], new SfForwardedCopy2("/source_2937d3b353b4fa59e0b811f9",'discovery route')), ruleKey: p.key(r.ruleKey, new SfForwardedCopy3("/source_30e760d7a26644001fab0c5b",'discovery rule')),
     effectTemplates: p.list(r.effectTemplates, 'discovery effects', effectTemplate, 2) }
   const evidence = ttrpgOpenSituationCatalogV1(frozenContent.campaign, { situationReceipts: sessionSituation ? [sessionSituation] : [] }).evidence.get(result.request.evidenceRef)?.evidence
   if (sessionSituation && !sessionSituation.template.evidence.some(e => e.clueRef === result.request.evidenceRef)) p.fail(new SfForwardedCopy("/source_69bc17d4b35f6bf42539bb3a",'发现快照不是本线索实际已采用的定义'))

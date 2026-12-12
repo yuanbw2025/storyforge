@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
@@ -36,10 +37,10 @@ async function exactRunEvidence(scope: WorkspaceScope, runId: number, taskKey: s
 export async function readAvgSoundOriginalMediaResponseV1(input: { scope: WorkspaceScope; producerRunId: number; taskKey: string;
   requirement: AvgCompiledSoundRequirementV1; responseEvidenceHash: string; idempotencyKey: string;
   musicBinding: AvgSoundPlanningBriefV1['musicBinding'] }) {
-  const exact = await exactRunEvidence(input.scope, input.producerRunId, input.taskKey, 'raw-response', avgHash(input.responseEvidenceHash, 'original sound response'))
+  const exact = await exactRunEvidence(input.scope, input.producerRunId, input.taskKey, 'raw-response', avgHash(input.responseEvidenceHash, new SfForwardedCopy("/source_2b50403a846b3df2e150e1cf",'original sound response')))
   const e = avgRecord(JSON.parse(exact.text), ['schema', 'version', 'operation', 'requestIdentityHash', 'requestBodyHash', 'endpointRouteHash',
     'capabilityBindingHash', 'bridgeHash', 'jobId', 'capability', 'status', 'contentType', 'resultHeader', 'result', 'bodyComplete', 'bodyHash',
-    'bodyBase64', 'bodyOmitted', 'hashScope', 'automaticRetryAllowed'], 'original sound response')
+    'bodyBase64', 'bodyOmitted', 'hashScope', 'automaticRetryAllowed'], new SfForwardedCopy("/source_2b50403a846b3df2e150e1cf",'original sound response'))
   const req = input.requirement, generated = req.dispatch.operation === 'generate-music'
   if (e.schema !== 'storyforge.avg.sound-provider-response' || e.version !== 1 || e.operation !== req.dispatch.operation
     || e.requestIdentityHash !== req.identityHash || e.status !== 200 || e.bodyComplete !== true || e.bodyOmitted !== null
@@ -91,11 +92,11 @@ async function verifyAvgSoundRawProducerV1(input: AvgSoundRawProofInputV1, brief
     || task.skillId !== (generated ? 'avg.sound-request.v1' : null) || task.maxAttempts !== 1 || task.budgetReservation.mediaCalls !== (generated ? 1 : 0)
     || task.budgetReservation.modelCalls !== 0 || task.budgetReservation.maximumCostUsd !== 0) throw new SfProjectCopyError("/source_ddb988858c5a706a4dedc4c2", '[avg-sound] 原音频producer任务/调用边界不一致')
   const q = JSON.parse(a.qualityJson), payload = JSON.parse(a.payloadJson)
-  const originalInput = await exactRunEvidence(input.scope, input.producerRunId, task.taskKey, 'source-snapshot', avgHash(q.requestSnapshotHash, 'sound snapshot'))
+  const originalInput = await exactRunEvidence(input.scope, input.producerRunId, task.taskKey, 'source-snapshot', avgHash(q.requestSnapshotHash, new SfForwardedCopy("/source_e554fda286809d4ee27a6777",'sound snapshot')))
   const ledger = JSON.parse(input.build.budgetLedgerJson).tasks?.[task.taskKey]
   const snapshot = JSON.parse(originalInput.text), boundary = originalInput.run.contract.scope.productProduction
   const response = await readAvgSoundOriginalMediaResponseV1({ scope: input.scope, producerRunId: input.producerRunId, taskKey: task.taskKey,
-    requirement: req, responseEvidenceHash: avgHash(q.responseEvidenceHash, 'sound response'), idempotencyKey: ledger?.idempotencyKey, musicBinding: planning.musicBinding })
+    requirement: req, responseEvidenceHash: avgHash(q.responseEvidenceHash, new SfForwardedCopy("/source_fc4331f5850925777cd88be2",'sound response')), idempotencyKey: ledger?.idempotencyKey, musicBinding: planning.musicBinding })
   if (boundary?.productBuildId !== input.build.id || boundary.controlEpoch !== input.build.controlEpoch || boundary.planHash !== input.build.planHash
     || ledger?.runId !== input.producerRunId || ledger.attempt !== 1 || originalInput.run.contract.runtimeBindingHash !== await hashAvgTaskRuntimeBindingV1({ planHash: input.build.planHash, task, capabilityBindings: bindings })
     || originalInput.sequence >= response.evidenceSequence

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -152,7 +153,7 @@ export function parseTtrpgOpenRulePlanV1(value: unknown): TtrpgOpenRulePlanV1 {
   const affectedActorKeys = p.keys(r.affectedActorKeys, 'affectedActorKeys', 1000, 1)
   const requiredApprovals = p.list(r.requiredApprovals, 'requiredApprovals', value => {
     const a = p.record(value, ['actorKey', 'allowedSeatKeys'], new SfForwardedCopy("/source_a798447413204caffbade0b7",'required approval'))
-    return { actorKey: p.key(a.actorKey, 'approval actor'), allowedSeatKeys: p.keys(a.allowedSeatKeys, 'allowedSeatKeys', 1000, 1) }
+    return { actorKey: p.key(a.actorKey, new SfForwardedCopy2("/source_a88461acc0bce5f52cd7f11a",'approval actor')), allowedSeatKeys: p.keys(a.allowedSeatKeys, 'allowedSeatKeys', 1000, 1) }
   }, 1000, 1)
   if (new Set(requiredApprovals.map(approval => approval.actorKey)).size !== requiredApprovals.length) fail(new SfProjectCopyText("/source_b6343815254eb49fa6fe9692",'批准要求重复'))
   const effectTemplates = p.list(r.effectTemplates, 'effectTemplates', effectTemplate, 7)

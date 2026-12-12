@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { DECLARED_MAGENTA_ALPHA_MATTING_ID_V1 } from '../product-production/character-alpha-matting'
 import { AVG_FOREGROUND_BOUNDARY_UNMIX_ID_V2, matteAvgForegroundBoundaryUnmixV2 } from './image-foreground-boundary-unmix'
@@ -59,7 +60,7 @@ export type AvgForegroundWorkerReplyV2 = ReplyFields & ({ ok: false; phase: 'com
 
 export function parseAvgForegroundPixelObservationV2(value: unknown, width: number, height: number): AvgForegroundPixelObservationV2 {
   assertAvgForegroundRasterV1(width, height, width * height * 4)
-  const r = avgRecord(value, [...AVG_FOREGROUND_OBSERVATION_KEYS_V2], 'foreground boundary observation')
+  const r = avgRecord(value, [...AVG_FOREGROUND_OBSERVATION_KEYS_V2], new SfForwardedCopy("/source_e53316e2b09b5d62795f63b8",'foreground boundary observation'))
   if (r.version !== 2) throw new SfProjectCopyError("/source_66fd6ff6401cab124e375081", '[avg-foreground] 边缘还原观察版本无效')
   const result: AvgForegroundPixelObservationV2 = { version: 2,
     algorithm: avgEnum(r.algorithm, [AVG_FOREGROUND_BOUNDARY_UNMIX_ID_V2] as const, 'foreground.algorithm'),
@@ -80,7 +81,7 @@ export function parseAvgForegroundPixelObservationV2(value: unknown, width: numb
 }
 export function parseAvgForegroundPixelObservationV3(value: unknown, width: number, height: number): AvgForegroundPixelObservationV3 {
   assertAvgForegroundRasterV1(width, height, width * height * 4)
-  const r = avgRecord(value, [...AVG_FOREGROUND_OBSERVATION_KEYS_V3], 'estimated foreground observation')
+  const r = avgRecord(value, [...AVG_FOREGROUND_OBSERVATION_KEYS_V3], new SfForwardedCopy("/source_e647b61445e779cb516dcc51",'estimated foreground observation'))
   if (r.version !== 3) throw new SfProjectCopyError("/source_0dd6e107105ec9d7f56d4fc2", '[avg-foreground] 估色边缘观察版本无效')
   const color = avgRecord(r.backdropColor, ['red', 'green', 'blue'], 'foreground.backdropColor')
   const result: AvgForegroundPixelObservationV3 = { version: 3,
@@ -110,7 +111,7 @@ export function parseAvgForegroundPixelObservation(value: unknown, width: number
 export function parseAvgForegroundWorkerRequestV2(value: unknown): AvgForegroundWorkerRequestV2 {
   const phase = value && typeof value === 'object' && 'phase' in value ? value.phase : null
   const r = avgRecord(value, ['schema', 'version', 'phase', 'jobId', 'width', 'height', 'rgba', 'policy',
-    ...(phase === 'verify' ? ['expectedRGBA', 'expectedObservation'] : [])], 'foreground boundary Worker request')
+    ...(phase === 'verify' ? ['expectedRGBA', 'expectedObservation'] : [])], new SfForwardedCopy("/source_f5aeb7de34c51383d8052158",'foreground boundary Worker request'))
   if (r.schema !== 'storyforge.avg.foreground-worker-request' || r.version !== 2 || !(r.rgba instanceof ArrayBuffer)
     || phase !== 'compute' && phase !== 'verify') throw new SfProjectCopyError("/source_ce316b462caa18897d9b6d1d", '[avg-foreground] 边缘还原 Worker 请求版本或原字节无效')
   const width = avgNumber(r.width, 'worker.width', 2, 10_000), height = avgNumber(r.height, 'worker.height', 2, 10_000)
@@ -131,7 +132,7 @@ export function parseAvgForegroundWorkerReplyV2(value: unknown): AvgForegroundWo
   const fields = value && typeof value === 'object' ? value : null
   const ok = fields && 'ok' in fields ? fields.ok : null, phase = fields && 'phase' in fields ? fields.phase : null
   const r = avgRecord(value, ['schema', 'version', 'jobId', 'phase', 'ok', ...(ok !== true ? ['message']
-    : ['width', 'height', 'observation', ...(phase === 'compute' ? ['rgba'] : ['sourcePixelHash', 'verifiedCandidatePixelHash'])])], 'foreground boundary Worker reply')
+    : ['width', 'height', 'observation', ...(phase === 'compute' ? ['rgba'] : ['sourcePixelHash', 'verifiedCandidatePixelHash'])])], new SfForwardedCopy("/source_943fc6f28d8a09d4972137c5",'foreground boundary Worker reply'))
   if (r.schema !== 'storyforge.avg.foreground-worker-reply' || r.version !== 2 || typeof ok !== 'boolean'
     || phase !== 'compute' && phase !== 'verify') throw new SfProjectCopyError("/source_044205cc501c86987b5ec94e", '[avg-foreground] 边缘还原 Worker 返回版本无效')
   const base: ReplyFields = { schema: r.schema, version: 2, jobId: avgText(r.jobId, 'worker.jobId', 100) }

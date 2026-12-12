@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2,hashProductProductionValueV2 } from '../product-production/hash'
 import { parseAvgReviewFieldsV1,type AvgReviewIssuesV1 } from './artifact-contract'
@@ -13,19 +14,19 @@ export interface AvgReviewIssuesV2 extends Omit<AvgReviewIssuesV1,'version'|'vis
     permittedFeatures:'pass'|'fail'|'unknown';excludedFeatures:'pass'|'fail'|'unknown';note:string}>}
 }
 export function parseAvgAuthorVisualReviewV2(value:unknown):AvgReviewIssuesV2{
-  const r=avgRecord(avgProtocolBody(value),['schema','version','targetKey','observations','unobserved','issues','visualEvidence','referencePolicy'],'reference policy visual review')
+  const r=avgRecord(avgProtocolBody(value),['schema','version','targetKey','observations','unobserved','issues','visualEvidence','referencePolicy'],new SfForwardedCopy("/source_0ede953a1a006ca4e706ee3e",'reference policy visual review'))
   if(r.schema!=='storyforge.avg.review-issues'||r.version!==2)throw new SfProjectCopyError("/source_ccef72818f95f4a85d533346", '[avg-review] 新参考评审版本无效')
   const fields=parseAvgReviewFieldsV1(r),visualEvidence=parseAvgAuthorVisualEvidenceV1(r.visualEvidence)
   if(fields.observations.some(o=>o!=='visual')||!fields.observations.length&&!fields.unobserved.length
     ||fields.observations.includes('visual')!==(visualEvidence.imageHash!==null))throw new SfProjectCopyError("/source_75553c2a8626719f3fae144b", '[avg-review] 请准确保留已观察范围和未知项')
-  const p=avgRecord(r.referencePolicy,['requirementHash','checks'],'reference policy observation')
+  const p=avgRecord(r.referencePolicy,['requirementHash','checks'],new SfForwardedCopy("/source_7f4caef3954d471e04e2f32d",'reference policy observation'))
   const checks=avgUnique(avgList(p.checks,'reference checks',v=>{
-    const c=avgRecord(v,['assetKey','assetVersion','contentHash','policyHash','permittedFeatures','excludedFeatures','note'],'reference check')
+    const c=avgRecord(v,['assetKey','assetVersion','contentHash','policyHash','permittedFeatures','excludedFeatures','note'],new SfForwardedCopy("/source_6ca9a2975e21963db0393993",'reference check'))
     return {assetKey:avgKey(c.assetKey,'reference.assetKey'),assetVersion:avgNumber(c.assetVersion,'reference.assetVersion',1,1e6),
       contentHash:avgHash(c.contentHash,'reference.contentHash'),policyHash:avgHash(c.policyHash,'reference.policyHash'),
       permittedFeatures:avgEnum(c.permittedFeatures,['pass','fail','unknown'] as const,'permittedFeatures'),
       excludedFeatures:avgEnum(c.excludedFeatures,['pass','fail','unknown'] as const,'excludedFeatures'),note:avgText(c.note,'reference.note',2000)}
-  },4),c=>c.assetKey,'reference checks')
+  },4),c=>c.assetKey,new SfForwardedCopy("/source_dbfd837e678aaf5d68615b6f",'reference checks'))
   return {schema:r.schema,version:2,...fields,visualEvidence,referencePolicy:{requirementHash:avgHash(p.requirementHash,'review.requirementHash'),checks}}
 }
 export async function assertAvgReferencePolicyReviewV2(report:AvgReviewIssuesV2,requirement:AvgVisualProductionRequirementV2){

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { parseTtrpgOpenConfirmedVoiceReadingV1, type TtrpgOpenConfirmedVoiceReadingV1 } from './open-voice-confirmed-reading-contract'
@@ -54,7 +55,7 @@ export function parseTtrpgOpenVoiceRequestV1(value: unknown): TtrpgOpenVoiceRequ
   const part = parseTtrpgOpenVoicePartV1(r.part, script.text)
   const reading = Object.prototype.hasOwnProperty.call(original, 'reading') ? parseTtrpgOpenConfirmedVoiceReadingV1(r.reading, script.text.slice(part.textOffset, part.textOffset + part.textLength), part.textHash) : undefined
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-voice-request', new SfForwardedCopy2("/source_62f9eabba42d78e9e661a64d",'voice request schema')), version: p.literal(r.version, 1, new SfForwardedCopy2("/source_e89e907be75f78b58a7e4417",'voice request version')),
-    sourceRef, requestKey: p.key(r.requestKey, 'voice request key'), submissionKey: p.key(r.submissionKey, 'voice submission'), preparationKey: p.key(r.preparationKey, 'voice original preparation'),
+    sourceRef, requestKey: p.key(r.requestKey, new SfForwardedCopy3("/source_8ad956681d46af3140405b96",'voice request key')), submissionKey: p.key(r.submissionKey, new SfForwardedCopy3("/source_f297300cc41cf1c17e45198e",'voice submission')), preparationKey: p.key(r.preparationKey, new SfForwardedCopy3("/source_83a6d40f3c8cac780c793af3",'voice original preparation')),
     worldTurn: p.integer(r.worldTurn, new SfForwardedCopy2("/source_ad1f19f444f7843fd3b1b08c",'voice request world turn'), 0), readEvidence, script,
     scriptHash: p.hash(r.scriptHash, new SfForwardedCopy2("/source_ee693cfc7b7fdf150b1a4e39",'voice script hash')), textHash: p.hash(r.textHash, new SfForwardedCopy2("/source_b326e3d40839ad2fc35ea391",'voice text hash')), part, ...(reading === undefined ? {} : { reading }),
     runContractHash: p.hash(r.runContractHash, new SfForwardedCopy2("/source_1025d64e34a9858b43a3c133",'voice original run hash')), inputArtifactHash: p.hash(r.inputArtifactHash, new SfForwardedCopy2("/source_354e79d2849d60e1c0fe9748",'voice input artifact hash')), artifactRefs, cancelledRef }

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -91,7 +92,7 @@ export function createConfiguredAvgSoundTransportV1(input: { declaration: unknow
       request.signal.addEventListener('abort', abort, { once: true })
       let dispatched = false, recorded = false
       try {
-        avgKey(request.idempotencyKey, 'sound request id'); avgHash(req.identityHash, 'sound request identity')
+        avgKey(request.idempotencyKey, new SfForwardedCopy2("/source_1e47804a31674e324bd952a5",'sound request id')); avgHash(req.identityHash, new SfForwardedCopy2("/source_ff6655316e8abf01d16e6042",'sound request identity'))
         if (request.signal.aborted || typeof request.onResponse !== 'function') throw new SfProjectCopyError("/source_6f851dc660025ec06e880e89", 'preflight')
         let bridgeHash: string | null = null, jobId: string | null = null
         let capability: ReturnType<typeof parseAvgLocalMusicCapabilityV1> | null = null

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
@@ -17,7 +18,7 @@ export async function readAvgSoundReuseRetainedArtifactV1(input: {
 }) {
   const packet = input.packet as { version?: unknown; operation?: unknown; retainedArtifact?: unknown }
   const expected = avgRecord(packet.retainedArtifact, ['artifactKey', 'version', 'contentHash', 'kind', 'mediaKind',
-    'mimeType', 'byteSize', 'payload', 'metadata', 'rights'], 'retained sound Context artifact')
+    'mimeType', 'byteSize', 'payload', 'metadata', 'rights'], new SfForwardedCopy("/source_dfa7e404009e26ab2f6cd1cb",'retained sound Context artifact'))
   const source = input.repair.source, locator = input.raw ? source.raw : source.compiled
   if (packet.version !== 2 || packet.operation !== (input.raw ? 'reuse-original-sound' : 'reuse-original-sound-requirements')
     || expected.artifactKey !== locator.artifactKey || expected.version !== locator.version || expected.contentHash !== locator.contentHash) {

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Explicit S2 identity reservation, not an actor store or runtime authority.
@@ -21,9 +22,9 @@ export function parseTtrpgOpenAuthoringSeatPlanV1(input: unknown): TtrpgOpenAuth
   const row = p.record(p.json(input), ['schema', 'version', 'seats'], 'authoringSeatPlan')
   const seats = p.list(row.seats, 'reserved player seats', value => {
     const seat = p.record(value, ['seatKey', 'characterKey', 'controller'], new SfForwardedCopy2("/source_f4108434642a610322c01e2e",'reserved player seat'))
-    const characterKey = p.key(seat.characterKey, 'reserved characterKey')
+    const characterKey = p.key(seat.characterKey, new SfForwardedCopy3("/source_2930e81e879240ec8efd6bfe",'reserved characterKey'))
     if (characterKey === 'gm') p.fail(new SfForwardedCopy("/source_1b52b508a79d0e3caa7ee3f9",'authoringSeatPlan: gm 是主持身份，不能预留为玩家角色'))
-    return { seatKey: p.key(seat.seatKey, 'reserved seatKey'), characterKey,
+    return { seatKey: p.key(seat.seatKey, new SfForwardedCopy3("/source_ce6a530c1de394fae020100f",'reserved seatKey')), characterKey,
       controller: p.oneOf(seat.controller, ['human', 'ai', 'open'], new SfForwardedCopy2("/source_b5c8422be6316fcd2030abdd",'reserved controller')) }
   }, 12, 1)
   p.unique(seats.map(seat => seat.seatKey), new SfForwardedCopy2("/source_c0cbb2f44576b8a0f32ac6b7",'reserved seat keys'))
@@ -35,7 +36,7 @@ export function parseTtrpgOpenAuthoringSeatPlanV1(input: unknown): TtrpgOpenAuth
 function players(input: readonly Seat[]) {
   if (!Array.isArray(input) || input.length < 1 || input.length > 12) p.fail(new SfForwardedCopy("/source_d32c625f9bb1db6e2a7a69c6",'authoringSeatPlan: 席位数量无效'))
   for (const seat of input) {
-    if (p.key(seat.seatKey, 'author seatKey') !== seat.seatKey) p.fail(new SfForwardedCopy("/source_8ee36925a007b12f0f21b4a2",'authoringSeatPlan: 先明确修正原席位标识'))
+    if (p.key(seat.seatKey, new SfForwardedCopy3("/source_019f06af0d8b21833c1887af",'author seatKey')) !== seat.seatKey) p.fail(new SfForwardedCopy("/source_8ee36925a007b12f0f21b4a2",'authoringSeatPlan: 先明确修正原席位标识'))
     p.oneOf(seat.role, ['player', 'assistant-gm'], new SfForwardedCopy2("/source_e2707ee75945fd9274f09c39",'author seat role'))
     p.oneOf(seat.controller, ['human', 'ai', 'open'], new SfForwardedCopy2("/source_8f7db162550d3d36e7c265a2",'author seat controller'))
   }

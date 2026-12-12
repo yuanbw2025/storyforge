@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** A confirmed opening retains its exact content and approval basis for replay. */
@@ -18,7 +19,7 @@ export function parseTtrpgOpenStageOpeningReceiptV1(value: unknown): TtrpgOpenSt
   const r = p.record(receipt.plan, ['schema', 'version', 'commandId', 'sessionKey', 'viewerKey', 'authorizationRevision',
     'basisSequence', 'basisStateHash', 'runtimeSourceHash', 'frozenContentHash', 'previousClosureRef', 'plannedSourceRef',
     'atWorldTurn', 'openingKey', 'stageRevision', 'selected', 'humanChecks', 'gateBasisHash', 'stateWithoutOpeningReceiptHash', 'planHash'], new SfForwardedCopy2("/source_5e9a071295d44fe02f751cf4",'stage opening plan'))
-  const sessionKey = p.key(r.sessionKey, 'stage session'), openingKey = p.hash(r.openingKey, new SfForwardedCopy2("/source_1e346b1b39dfb2e64b43b6ec",'stage opening key'))
+  const sessionKey = p.key(r.sessionKey, new SfForwardedCopy3("/source_2dc0753269492ab9b9b0cbf1",'stage session')), openingKey = p.hash(r.openingKey, new SfForwardedCopy2("/source_1e346b1b39dfb2e64b43b6ec",'stage opening key'))
   const basisSequence = p.integer(r.basisSequence, new SfForwardedCopy2("/source_d36774488e69a00b0908aa8b",'stage basis sequence'), 0, Number.MAX_SAFE_INTEGER - 1)
   const plannedSourceRef = parseTtrpgOpenSourceRefV1(r.plannedSourceRef)
   if (plannedSourceRef.sessionKey !== sessionKey || plannedSourceRef.sequence !== basisSequence + 1
@@ -29,8 +30,8 @@ export function parseTtrpgOpenStageOpeningReceiptV1(value: unknown): TtrpgOpenSt
     const kind = p.oneOf(o.kind, ['frozen-campaign', 'adopted-session'], new SfForwardedCopy2("/source_615b1fe2b300e68c34d480a9",'opening origin kind'))
     const sourceRef = o.sourceRef === null ? null : parseTtrpgOpenSourceRefV1(o.sourceRef)
     if ((kind === 'frozen-campaign') !== (sourceRef === null)) p.fail(new SfForwardedCopy("/source_a1e712146cbdc73201e81f7a",'开局素材必须保留准确发布或会话来源'))
-    return { templateKey: p.key(s.templateKey, 'opening template'), definitionHash: p.hash(s.definitionHash, new SfForwardedCopy2("/source_52ff37f1344c7d5c28425f06",'opening definition')),
-      instanceKey: p.key(s.instanceKey, 'opening instance'), transition: p.oneOf(s.transition, ['activated', 'continued', 'promoted'], new SfForwardedCopy2("/source_dc9bb5ae40c896e60014e96e",'opening transition')),
+    return { templateKey: p.key(s.templateKey, new SfForwardedCopy3("/source_72443c19b696a38cf0f7cbaa",'opening template')), definitionHash: p.hash(s.definitionHash, new SfForwardedCopy2("/source_52ff37f1344c7d5c28425f06",'opening definition')),
+      instanceKey: p.key(s.instanceKey, new SfForwardedCopy3("/source_8ba0344c50bc4d02cf77c104",'opening instance')), transition: p.oneOf(s.transition, ['activated', 'continued', 'promoted'], new SfForwardedCopy2("/source_dc9bb5ae40c896e60014e96e",'opening transition')),
       origin: { kind, sourceRef, proofHash: p.hash(o.proofHash, new SfForwardedCopy2("/source_a6290973f78a8a90f0ec2c84",'opening proof')) } }
   }, 20, 1)
   if (new Set(selected.map(s => s.templateKey)).size !== selected.length || new Set(selected.map(s => s.instanceKey)).size !== selected.length) p.fail(new SfForwardedCopy("/source_e1199c6218e1bd12d3f436eb",'开局局势不能重复'))
@@ -44,13 +45,13 @@ export function parseTtrpgOpenStageOpeningReceiptV1(value: unknown): TtrpgOpenSt
     }, TTRPG_OPEN_GATE_KEYS.length, TTRPG_OPEN_GATE_KEYS.length)
     if (checks.map(c => c.gateKey).join(',') !== TTRPG_OPEN_GATE_KEYS.join(',')
       || checks.some(c => ['exit-exists', 'hypothesis-formable'].includes(c.gateKey) && !c.applicable)) p.fail(new SfForwardedCopy("/source_e26256e8ddef088264115ce6",'新开局必须实际检查每位真人的 G1/G2'))
-    return { actorKey: p.key(h.actorKey, 'opening actor'), viewerKey: p.key(h.viewerKey, 'opening viewer'),
+    return { actorKey: p.key(h.actorKey, new SfForwardedCopy3("/source_cbae530651d032c10a5d6b62",'opening actor')), viewerKey: p.key(h.viewerKey, new SfForwardedCopy3("/source_d30005f49a5ebdbc8047e217",'opening viewer')),
       evaluationHash: p.hash(h.evaluationHash, new SfForwardedCopy2("/source_95344fc9f9dc84da39009adf",'opening evaluation')), allApplicablePassed: p.literal(h.allApplicablePassed, true, new SfForwardedCopy2("/source_75f780d6b93931db25e0febc",'opening gates passed')), checks }
   }, 1000, 1)
   if (new Set(humanChecks.map(h => h.actorKey)).size !== humanChecks.length || new Set(humanChecks.map(h => h.viewerKey)).size !== humanChecks.length) p.fail(new SfForwardedCopy("/source_ce0e9ce96beb664add5201c6",'新阶段玩家检查重复'))
   return { frozenContent: parseTtrpgOpenSituationFrozenContentV1(receipt.frozenContent), plan: {
     schema: p.literal(r.schema, 'storyforge.ttrpg-open-next-stage-plan', new SfForwardedCopy2("/source_9018b8d218f4cb2376a0042e",'opening schema')), version: p.literal(r.version, 1, new SfForwardedCopy2("/source_066ed198a837e5dbac55c7d1",'opening version')),
-    commandId: p.key(r.commandId, 'opening command'), sessionKey, viewerKey: p.key(r.viewerKey, 'opening approver'),
+    commandId: p.key(r.commandId, new SfForwardedCopy3("/source_bde2d9d65a2f183c009ffb99",'opening command')), sessionKey, viewerKey: p.key(r.viewerKey, new SfForwardedCopy3("/source_bc6733b303314bee8c595764",'opening approver')),
     authorizationRevision: p.integer(r.authorizationRevision, new SfForwardedCopy2("/source_cb58748458a11f005992c931",'opening authorization revision'), 1, Number.MAX_SAFE_INTEGER),
     basisSequence, basisStateHash: p.hash(r.basisStateHash, new SfForwardedCopy2("/source_af561a687b8c986a57d06680",'opening state hash')), runtimeSourceHash: p.hash(r.runtimeSourceHash, new SfForwardedCopy2("/source_973a4322db30966e6232f023",'opening runtime source')),
     frozenContentHash: p.hash(r.frozenContentHash, new SfForwardedCopy2("/source_273b0ebac4efb25278804eeb",'opening content hash')), previousClosureRef: parseTtrpgOpenSourceRefV1(r.previousClosureRef),

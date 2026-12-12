@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
@@ -27,7 +28,7 @@ export async function inspectAvgProcessedAudioSourceV1(input: {
   row: AvgProcessedAudioStoredFieldsV1; sourceContextHash: string
 }) {
   const frozen = structuredClone(input), { row, original, entry } = frozen
-  const sourceContextHash = avgHash(frozen.sourceContextHash, 'processed context hash')
+  const sourceContextHash = avgHash(frozen.sourceContextHash, new SfForwardedCopy("/source_28eebe257f97488e9c62f06e",'processed context hash'))
   const parsed = await assertAvgProcessedAudioArtifact({ entry, row, source: {
     raw: { artifactKey: original.row.artifactKey, version: original.row.version,
       contentHash: original.row.contentHash, producerReceiptHash: original.row.producerReceiptHash! },
@@ -36,7 +37,7 @@ export async function inspectAvgProcessedAudioSourceV1(input: {
   } })
   const quality = avgRecord(JSON.parse(row.qualityJson), ['schema', 'version', 'rawProducerReceiptHash',
     'processingReceiptHash', 'sourceRightsHash', 'sourceContextHash', 'noProviderRequest',
-    'contentHashVerified', 'decoderVerified', 'measurement', 'hearing', 'authorAdopted'], 'processed audio evidence')
+    'contentHashVerified', 'decoderVerified', 'measurement', 'hearing', 'authorAdopted'], new SfForwardedCopy("/source_e2ce69dff3b3471b6dcfe80b",'processed audio evidence'))
   const recorded = entry.domain === 'voice'
     ? parseAvgVoiceByteMeasurementV1(quality.measurement) : parseAvgSoundByteMeasurementV1(quality.measurement)
   if (row.requirementKey !== null || !same(quality, {

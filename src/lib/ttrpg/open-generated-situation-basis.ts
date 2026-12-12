@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ttrpgOpenSituationCatalogV1, ttrpgOpenSituationRuntimeReferenceCatalogV1 } from './open-session-situation-catalog'
@@ -82,7 +83,7 @@ export async function buildTtrpgOpenSituationBasisFromVerifiedReadV1(loaded: Awa
   }
   const order = origins.map(o => o.sessionKey)
   history.sort((a, b) => order.indexOf(a.sourceRef.sessionKey) - order.indexOf(b.sourceRef.sessionKey) || a.sourceRef.sequence - b.sourceRef.sequence || a.situationKey.localeCompare(b.situationKey))
-  const proposalKey = p.key(inputProposalKey, 'system proposal key')
+  const proposalKey = p.key(inputProposalKey, new SfForwardedCopy2("/source_000e62958809a87646d47263",'system proposal key'))
   const basis: TtrpgOpenSituationProposalBasisV1 = {
     runtimeSourceHash: source.runtimeSourceHash, worldReleaseHash: content.campaign.sourceWorld.contentHash,
     sourceLineageHash: await hash({ sessionKey: runtime.sessionKey, runtimeSourceHash: source.runtimeSourceHash, ancestors: ancestors.map(a => a.evidenceHash) }),

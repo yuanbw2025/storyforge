@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { ProductBuildRecordV1, ProductProductionBriefV3, ProductProductionPlanTaskV3, WorkspaceScope } from '../types'
@@ -27,7 +28,7 @@ const lifecycleKeys=['taskKey','productionKey','buildNumber','controlEpoch','pla
 export function readAvgVisualRoleContextPacketV4(text:string,reuse=false){
   const start=text.indexOf('{'),end=text.lastIndexOf('}')
   if(start<0||end<start)throw new SfProjectCopyError("/source_cbf5fe9f7b48d37e52497fa1", '[avg-visual-reuse] 实际岗位输入缺少准确 JSON')
-  const packet=avgRecord(JSON.parse(text.slice(start,end+1)),[...semanticKeys,...lifecycleKeys,...(reuse?['operation','reuseSource']:[])],'visual role context')
+  const packet=avgRecord(JSON.parse(text.slice(start,end+1)),[...semanticKeys,...lifecycleKeys,...(reuse?['operation','reuseSource']:[])],new SfForwardedCopy("/source_1400503411c7beee472ff4e5",'visual role context'))
   if(packet.schema!=='storyforge.avg.visual-planning-inputs'||packet.version!==4
     ||reuse&&packet.operation!=='reuse-confirmed-visual-proposal')throw new SfProjectCopyError("/source_c86ba1a79c17398a64828834", '[avg-visual-reuse] 实际岗位输入版本无效')
   return packet
@@ -81,7 +82,7 @@ export function assertAvgVisualReuseSemanticInputV4(contextText:string,history:A
 /** The new producer stores only its own deterministic input. The original
  * response bytes and model request remain in the actual original model Run. */
 export async function readAvgVisualReuseEvidenceV4(scope:WorkspaceScope,row:{producerRunId:number;qualityJson:string;payloadJson:string},path:AvgVisualReusePathV4):Promise<AvgVisualProposalEvidenceV4>{
-  const q=avgRecord(JSON.parse(row.qualityJson),['schema','version','requestSnapshotHash','rawResponseHash','scopeHash','capabilityBindingHash','source'],'visual reuse evidence')
+  const q=avgRecord(JSON.parse(row.qualityJson),['schema','version','requestSnapshotHash','rawResponseHash','scopeHash','capabilityBindingHash','source'],new SfForwardedCopy("/source_a60c28a474481bd1fa6b1908",'visual reuse evidence'))
   if(q.schema!=='storyforge.avg.visual-proposal-reuse-evidence'||q.version!==1)throw new SfProjectCopyError("/source_d533fb996e134c5091b360e4", '[avg-visual-reuse] 复用证据版本无效')
   const source=parseAvgVisualProposalReuseSourceV4(q.source),snapshot=await readAgentRunV1(scope,row.producerRunId),boundary=snapshot.contract.scope.productProduction
   const build=boundary?await db.productBuilds.get(boundary.productBuildId):null
@@ -102,7 +103,7 @@ export async function readAvgVisualReuseEvidenceV4(scope:WorkspaceScope,row:{pro
   if(events.length!==1||snapshot.events.some(e=>e.type==='evidence.artifact.recorded'&&e.payload.artifactKind==='raw-response'))throw new SfProjectCopyError("/source_e1b2cc404621d516aa18d493", '[avg-visual-reuse] 复用不能伪造当前模型返回')
   const requestText=await readAgentRunArtifactExactV1({projectId:scope.projectId,artifactKind:'source-snapshot',contentHash:String(q.requestSnapshotHash)})
   if(await hashAvgVisualExactTextV1(requestText)!==q.requestSnapshotHash)throw new SfProjectCopyError("/source_a3faab9ddfbfa9716158ae16", '[avg-visual-reuse] 本次确定性输入字节损坏')
-  const request=avgRecord(JSON.parse(requestText),['schema','version','taskKey','targetArtifactKey','scopeHash','sourceInputHash','contextText','source','originalRequestHash','rawResponseHash'],'visual reuse input')
+  const request=avgRecord(JSON.parse(requestText),['schema','version','taskKey','targetArtifactKey','scopeHash','sourceInputHash','contextText','source','originalRequestHash','rawResponseHash'],new SfForwardedCopy("/source_d8690f022ff388f0550e1c65",'visual reuse input'))
   // Reading a completed zero-call producer proves its frozen method. Only
   // preparing/executing another reuse must match today's tool schema.
   const history=await readVisualReuseHistoryV4({scope,build,brief,task,source,path},false)

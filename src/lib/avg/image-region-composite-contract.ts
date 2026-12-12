@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgEnum, avgHash, avgKey, avgList, avgNumber, avgProtocolBody, avgRecord, avgText } from './protocol-validation'
 
@@ -28,7 +29,7 @@ function parseRect(value: unknown, label: string): AvgRegionRectV1 {
 }
 
 export function parseAvgImageRegionCompositeRecipeV3(value: unknown): AvgImageRegionCompositeRecipeV3 {
-  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'algorithm', 'width', 'height', 'baseReference', 'regions', 'alphaPolicy', 'declaration'], 'region composite recipe')
+  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'algorithm', 'width', 'height', 'baseReference', 'regions', 'alphaPolicy', 'declaration'], new SfForwardedCopy("/source_e69d7719ea74200f0b540f62",'region composite recipe'))
   if (r.schema !== 'storyforge.avg.image-processing-recipe' || r.version !== 3) throw new SfProjectCopyError("/source_b1f149cbab93ca9994471065", '[avg-composite] 未登记的合成配方')
   const base = avgRecord(r.baseReference, ['assetKey', 'assetVersion', 'contentHash'], 'composite.baseReference')
   const width = avgNumber(r.width, 'composite.width', 32, 4096), height = avgNumber(r.height, 'composite.height', 32, 4096)

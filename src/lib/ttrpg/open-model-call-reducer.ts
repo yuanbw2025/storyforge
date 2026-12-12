@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { assertTtrpgOpenEntityModelCallOriginV1, assertTtrpgOpenOracleRuntimeCallOriginV1, assertTtrpgOpenCommonOracleCallOriginV1 } from './open-model-calls'
@@ -52,7 +53,7 @@ export function applyTtrpgOpenModelCallEventV1(state: ProductRuntimeState, event
       || event.actorKey !== call.actorKey || event.targetKey !== null || sourceRef.sessionKey !== runtime.sessionKey || sourceRef.sequence !== event.sequence
       || intent.requestKey !== call.requestKey || intent.candidateHash !== payload.candidateHash || intent.viewerKey !== payload.viewerKey
       || run.operations.some(o => o.intentEvidence?.runContractHash === call.runContractHash)) p.fail(new SfForwardedCopy("/source_736b2cb4970cabbd42128d92",'拒绝必须绑定当前真人尚未采用的原候选'))
-    assertTtrpgOpenModelActorV1(auth, call.skillId, call.actorKey, p.key(payload.viewerKey, 'rejecting human'))
+    assertTtrpgOpenModelActorV1(auth, call.skillId, call.actorKey, p.key(payload.viewerKey, new SfForwardedCopy3("/source_509d843b83972149407eb16d",'rejecting human')))
     state.ttrpg = runtime;call.intentRejection = { sourceRef: { sessionKey: runtime.sessionKey, sequence: event.sequence }, candidateHash: p.hash(payload.candidateHash, new SfForwardedCopy2("/source_e4d6c03044118a9e45834b82",'rejected candidate')) }
     return true
   }

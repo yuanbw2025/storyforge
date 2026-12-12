@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -80,7 +81,7 @@ export async function executeAvgBoundedAudioProcessingV1(input: {
       throw new SfProjectCopyError("/source_06b59e953860dc9769d7dce0", '[avg-audio-process] 加工原音频缺少同作品准确WAV字节')
     }
     const original = await readVerifiedMediaBlobObjectData(blob)
-    const kind = avgEnum(raw.asset.kind, AVG_AUDIO_PCM_KINDS_V1, 'processing audio kind')
+    const kind = avgEnum(raw.asset.kind, AVG_AUDIO_PCM_KINDS_V1, new SfForwardedCopy2("/source_3e23e2ab3d119a78f31cf202",'processing audio kind'))
     if ((entry.domain === 'voice') !== (kind === 'voice')) throw new SfProjectCopyError("/source_ade3046945b755c1724c6ad1", '[avg-audio-process] 加工原音频不属于准确配音或声音域')
     stopped()
     const result = await processAvgAudioPcmWaveWithWorker({ data: original, recipe: entry.recipe,

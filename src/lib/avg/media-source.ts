@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
 import { parseAvgAuthorWorkspaceV1, type AvgAuthorWorkspaceV1 } from './author-workspace-contract'
@@ -186,7 +187,7 @@ export async function compileAvgVisualPlanningProposalV1(input: {
 }) {
   const source = structuredClone(input.source), scope = parseAvgVisualPlanningScopeV1(input.scope)
   const bible = parseAvgVisualBibleV1(input.visualBible)
-  const briefs = avgUnique(avgList(input.mediaBriefs, 'media briefs', parseAvgMediaBriefV1, 8), b => b.subjectKey, 'media briefs')
+  const briefs = avgUnique(avgList(input.mediaBriefs, 'media briefs', parseAvgMediaBriefV1, 8), b => b.subjectKey, new SfForwardedCopy("/source_8036166fadbf7e6199c2d9f0",'media briefs'))
   await validatePlanningScopeSource(scope, source)
   const requirements=composeAvgVisualPlanningRequirementsV1(scope,bible,briefs,source.systemPlan)
   // Existing batch checks own concrete byte limits, reference order/purpose,
@@ -205,7 +206,7 @@ export async function compileAvgVisualPlanningProposalV1(input: {
  * packet still cannot change a consumer, permission or adopted semantic input.
  * Work/Build/Run/adoption authority must be checked by the future caller. */
 export async function assertAvgVisualPlanningProposalV1(value: unknown, input: Parameters<typeof compileAvgVisualPlanningProposalV1>[0]) {
-  const row = avgRecord(avgProtocolBody(value), ['schema', 'version', 'batch', 'inputHashes', 'batchHash'], 'visual planning proposal')
+  const row = avgRecord(avgProtocolBody(value), ['schema', 'version', 'batch', 'inputHashes', 'batchHash'], new SfForwardedCopy("/source_c21b14712e9ca2b548d82f41",'visual planning proposal'))
   const expected = await compileAvgVisualPlanningProposalV1(input)
   if (canonicalProductProductionJsonV2(row) !== canonicalProductProductionJsonV2(expected)) {
     throw new SfProjectCopyError("/source_8222eef82d13d53f03e4f6d1", '[avg-visual-plan] 策划提案、语义输入或冻结范围已变化')

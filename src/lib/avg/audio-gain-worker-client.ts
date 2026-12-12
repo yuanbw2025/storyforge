@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { sha256MediaData } from '../product-production/media-blob-store'
 import { avgHash } from './protocol-validation'
@@ -15,7 +16,7 @@ export async function runAvgAudioGainWorkerV1(input: { pcm: ArrayBuffer; channel
   const { channelCount, sampleCount, gainMilliDb, signal } = input
   if (signal?.aborted) throw aborted()
   assertAvgAudioGainPcmLayoutV1(input.pcm, channelCount, sampleCount, gainMilliDb)
-  const recipeHash = avgHash(input.recipeHash, 'audio recipe')
+  const recipeHash = avgHash(input.recipeHash, new SfForwardedCopy("/source_543b7d9553c64f848bcfbf31",'audio recipe'))
   if (typeof Worker !== 'function') throw new SfProjectCopyError("/source_d18a3ef4fdcd3efdd3c2424d", '[avg-audio-process] 当前浏览器不支持可中止的音频 Worker')
   const source = input.pcm.slice(0), jobId = crypto.randomUUID(), gain = 10 ** (gainMilliDb / 20_000)
   return new Promise<{ pcm: ArrayBuffer; sourcePcmHash: string; outputPcmHash: string }>((resolve, reject) => {

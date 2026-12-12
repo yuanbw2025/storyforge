@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Only F13 materialization commits compiled entity/inventory state; other steps are permission journals. */
@@ -30,13 +31,13 @@ export function applyTtrpgOpenEntityEventV1(state: ProductRuntimeState, event: P
       const intent = p.record(payload.intent, ['origin', 'viewerKey', 'requestKey', 'candidateHash', 'decision'], new SfForwardedCopy2("/source_63c267a6d04657338137773d",'model entity adoption intent'))
       if (plan.version !== 2 || intent.origin !== 'model-entity-candidate' || intent.decision !== 'reviewed-this-model-entity-candidate'
         || intent.requestKey !== plan.modelOrigin.call.requestKey || intent.candidateHash !== plan.modelOrigin.candidateHash) p.fail(new SfForwardedCopy("/source_f11ff435b79494757fb541fd",'模型实体计划必须保留原模型来源与精确审阅决定'))
-      viewerKey = p.key(intent.viewerKey, 'entity reviewer')
+      viewerKey = p.key(intent.viewerKey, new SfForwardedCopy3("/source_c5847e7a53b3c0336abe472c",'entity reviewer'))
     } else {
       const intent = p.record(payload.intent, ['origin', 'viewerKey', 'oracleSourceRef', 'proposals'], new SfForwardedCopy2("/source_0065b9aaad9656b1de910872",'human entity proposal intent'))
       p.literal(intent.origin, 'human-oracle-proposal', new SfForwardedCopy2("/source_b8ad6a7db11ea7511bc4c295",'entity proposal author'))
       if (plan.version !== 1 || stable(p.list(intent.proposals, 'entity original proposals', parseTtrpgOpenEntityProposalV1, 3, 1)) !== stable(plan.items.map(row => row.proposal))
         || stable(intent.oracleSourceRef) !== stable(plan.oracleSourceRef)) p.fail(new SfForwardedCopy("/source_1d63d499c10d57fd706c0f7a",'人工实体计划不是原明确提出的 V1 候选'))
-      viewerKey = p.key(intent.viewerKey, 'entity author')
+      viewerKey = p.key(intent.viewerKey, new SfForwardedCopy3("/source_6cfa7a9d2ea5f9d8c554e42f",'entity author'))
     }
     assertTtrpgOpenEntityPlanEnvelopeV1(plan, { sequence: event.sequence, sessionKey: sourceRef.sessionKey, viewerKey, commandId: event.commandId ?? '' })
     const current = parseTtrpgRuntimeStateV2(state.ttrpg)!, previous = current.openRun?.entityOperations ?? []
@@ -47,19 +48,19 @@ export function applyTtrpgOpenEntityEventV1(state: ProductRuntimeState, event: P
   }
   p.exact(payload, event.type === 'ttrpg.open.entity.materialized' ? ['operationKey', 'planHash', 'intent']
     : event.type === 'ttrpg.open.entity.confirmed' ? ['operationKey', 'planHash', 'intent'] : ['operationKey', 'planHash', 'intent'], new SfForwardedCopy2("/source_3fdb912498cd724532db8112",'entity operation payload'))
-  const operationKey = p.key(payload.operationKey, 'entity operation'), planHash = p.hash(payload.planHash, new SfForwardedCopy2("/source_92a99a091b594bd070a42c01",'entity plan version'))
+  const operationKey = p.key(payload.operationKey, new SfForwardedCopy3("/source_45089ee36fbf6db0f34bfbf5",'entity operation')), planHash = p.hash(payload.planHash, new SfForwardedCopy2("/source_92a99a091b594bd070a42c01",'entity plan version'))
   const basis = ttrpgOpenEntityOperationBasisV1(state, operationKey, planHash), { runtime, run, auth, operation, plan } = basis
   const epoch = run.coordination.epochs.find(row => row.epochKey === run.coordination.activeEpochKey)
   const isDisposal = event.type === 'ttrpg.open.entity.disposed'
   const intent = p.record(payload.intent, event.type === 'ttrpg.open.entity.confirmed' ? ['viewerKey', 'operationKey', 'planHash', 'actorKey', 'decision']
     : isDisposal ? ['viewerKey', 'operationKey', 'planHash', 'reason'] : ['viewerKey', 'operationKey', 'planHash'], new SfForwardedCopy2("/source_d5e83b6474216871e6e5f93e",'entity operation intent'))
-  const viewerKey = p.key(intent.viewerKey, 'entity operation viewer'), seat = auth.seats.find(row => row.viewerKey === viewerKey)
+  const viewerKey = p.key(intent.viewerKey, new SfForwardedCopy3("/source_5db30a705cfbde91c55b6196",'entity operation viewer')), seat = auth.seats.find(row => row.viewerKey === viewerKey)
   if (operation.resolution || plan.proposedRef.sessionKey !== runtime.sessionKey || !epoch || epoch.status !== 'active' || epoch.epochKey !== plan.authorizationEpochKey
     || plan.authorizationHash !== epoch.authorizationHash || run.stage.status !== 'open' || !isDisposal && runtime.product.safety.status !== 'active'
     || !seat || seat.controller === 'ai' || seat.assignmentState !== 'claimed' || intent.operationKey !== operationKey || intent.planHash !== planHash
     || event.targetKey !== operationKey) p.fail(new SfForwardedCopy("/source_ba052b108ba6a776050ca607",'实体原计划已结束或未获当前实际授权'))
   if (event.type === 'ttrpg.open.entity.confirmed') {
-    const actorKey = p.key(intent.actorKey, 'entity affected actor'), decision = p.oneOf(intent.decision, ['approve', 'reject'], new SfForwardedCopy2("/source_be2b2a57c1b98192209b29f4",'entity decision'))
+    const actorKey = p.key(intent.actorKey, new SfForwardedCopy3("/source_1135d7cc052d9ddeaad71334",'entity affected actor')), decision = p.oneOf(intent.decision, ['approve', 'reject'], new SfForwardedCopy2("/source_be2b2a57c1b98192209b29f4",'entity decision'))
     if (event.actorKey !== actorKey || !plan.requiredApprovals.some(row => row.actorKey === actorKey && row.allowedSeatKeys.includes(seat.seatKey))
       || operation.approvals.some(row => row.actorKey === actorKey)) p.fail(new SfForwardedCopy("/source_64f8da1d9a806fe0363204d5",'实体确认不是该受影响者的本次明确决定'))
     operation.approvals.push({ actorKey, approverSeatKey: seat.seatKey, viewerKey, decision, sourceRef })

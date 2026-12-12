@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { sha256MediaData } from '../product-production/media-blob-store'
 import { verifyProductMediaRuntimeUrlsV1 } from '../product-production/media-runtime-verifier'
@@ -46,9 +47,9 @@ export async function inspectAvgVoiceBytesV1(input: {
       || Math.abs(p.decodedDurationMs - wave.durationMs) > 1) {
       throw new SfProjectCopyError("/source_945f21886b434a052633b1c7", '[avg-voice] 配音实际解码、时长或声道与准确 PCM 字节不一致')
     }
-    const sampleRateHz = avgNumber(p.decodedSampleRateHz, 'voice decoded sample rate', 8000, 384_000)
-    const integratedLufs = avgNumber(p.integratedLufs, 'voice measured LUFS', -300, 100, false)
-    const truePeakDbtp = avgNumber(p.truePeakDbtp, 'voice measured true peak', -300, 100, false)
+    const sampleRateHz = avgNumber(p.decodedSampleRateHz, new SfForwardedCopy("/source_951c3dcdfac5e726a83473ab",'voice decoded sample rate'), 8000, 384_000)
+    const integratedLufs = avgNumber(p.integratedLufs, new SfForwardedCopy("/source_05b77313486c7755f9d75754",'voice measured LUFS'), -300, 100, false)
+    const truePeakDbtp = avgNumber(p.truePeakDbtp, new SfForwardedCopy("/source_325e532532284268a21ee015",'voice measured true peak'), -300, 100, false)
     // A silent PCM buffer can decode successfully; that still is not a voice
     // candidate. No intelligibility or delivery inference follows this gate.
     if (truePeakDbtp <= -100) throw new SfProjectCopyError("/source_60db04b802504e7a66049195", '[avg-voice] 配音没有可测声音，不能作为有效语音候选')

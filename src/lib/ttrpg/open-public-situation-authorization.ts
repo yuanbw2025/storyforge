@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -41,7 +42,7 @@ export async function createTtrpgOpenPublicSituationAuthorizationV1(input: Ttrpg
   p.literal(input.sharingDecision, policy.sharingDecision, new SfForwardedCopy2("/source_942ff4a3fbde2e4733001f81",'明确共享本次输入'))
   const delegationDecision = p.oneOf(input.delegationDecision, policy.delegationDecisions, new SfForwardedCopy2("/source_787dc30415d83bbc00d2296a",'本次采用选择'))
   if (typeof input.rawInput !== 'string' || !input.rawInput.trim() || input.rawInput.length > 20_000) p.fail(new SfForwardedCopy("/source_8472b231a59984ee2c8c783c",'本次共享输入为空或过长'))
-  const rawInput = input.rawInput, viewerKey = p.key(input.viewerKey, 'public requester'), authorizationCommandId = p.key(input.commandId, 'public authorization command')
+  const rawInput = input.rawInput, viewerKey = p.key(input.viewerKey, new SfForwardedCopy3("/source_ce1f4b2795e325f21eab30cc",'public requester')), authorizationCommandId = p.key(input.commandId, new SfForwardedCopy3("/source_91dd75a45246184aa36418f4",'public authorization command'))
   const model = p.record(input.modelIdentity, ['provider', 'model'], new SfForwardedCopy2("/source_9354a403e1b4ae285b1c57ae",'public model identity'))
   if (typeof model.provider !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(model.provider)) p.fail(new SfForwardedCopy("/source_c5d3e157453b28938cb30e20",'public model provider: 无效身份'))
   const modelIdentity = { provider: model.provider, model: p.text(model.model, new SfForwardedCopy2("/source_b50f072b44db3d8d1ab91955",'public model'), 200) }

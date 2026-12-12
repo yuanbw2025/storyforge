@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Versioned identity evidence for semantic facts. Never a current-state or mechanical authority. */
@@ -23,9 +24,9 @@ export function parseTtrpgOpenFactRuntimeReferencesV1(value: unknown): TtrpgOpen
   const r = p.record(value, ['schema', 'version', 'runtimeSourceHash', 'rulePackContentHash', 'references', 'proofHash'], new SfForwardedCopy2("/source_8daf375407e7e30bbf14405e",'fact runtime reference proof'))
   const references = p.list(r.references, 'fact runtime references', value => {
     const row = p.record(value, ['entityRef', 'audience', 'knownByActorKeys', 'sourceRef', 'operationKey', 'planHash'], new SfForwardedCopy2("/source_4fe26d0f3108d350d9e5dbf6",'fact runtime reference'))
-    return { entityRef: p.key(row.entityRef, 'fact runtime entity'), audience: p.oneOf(row.audience, p.AUDIENCES, new SfForwardedCopy2("/source_c298e7000efbadbfbf39f3f9",'fact runtime audience')),
+    return { entityRef: p.key(row.entityRef, new SfForwardedCopy3("/source_24821bbbcdb70f31299d0ea8",'fact runtime entity')), audience: p.oneOf(row.audience, p.AUDIENCES, new SfForwardedCopy2("/source_c298e7000efbadbfbf39f3f9",'fact runtime audience')),
       knownByActorKeys: p.keys(row.knownByActorKeys, 'fact runtime recipients', 1000), sourceRef: parseTtrpgOpenSourceRefV1(row.sourceRef),
-      operationKey: p.key(row.operationKey, 'fact runtime operation'), planHash: p.hash(row.planHash, new SfForwardedCopy2("/source_bd294d758a48f97a88fd4c25",'fact runtime plan')) }
+      operationKey: p.key(row.operationKey, new SfForwardedCopy3("/source_7d9a1184c38e8f8c140db2b9",'fact runtime operation')), planHash: p.hash(row.planHash, new SfForwardedCopy2("/source_bd294d758a48f97a88fd4c25",'fact runtime plan')) }
   }, 2, 1)
   p.unique(references.map(row => row.entityRef), new SfForwardedCopy2("/source_63b880268435100f20dd9275",'fact runtime entity refs'))
   if (stable(references.map(row => row.entityRef)) !== stable(references.map(row => row.entityRef).sort())) p.fail(new SfForwardedCopy("/source_eceb192accd77f5ed29c296d",'运行事实引用必须保留规范顺序'))

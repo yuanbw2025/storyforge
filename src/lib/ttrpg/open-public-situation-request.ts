@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Closed request evidence, not a live permission. A domain event must verify the real seat,
@@ -35,11 +36,11 @@ export function parseTtrpgOpenPublicSituationRequestBasisV1(value: unknown) {
     purpose: p.literal(r.purpose, TTRPG_OPEN_PUBLIC_SITUATION_REQUEST_POLICY_V1.purpose, new SfForwardedCopy2("/source_f218d257d0b08a2d015e5d16",'public request purpose')),
     scope: { projectId: p.integer(scope.projectId, 'project', 1), worldId: p.integer(scope.worldId, 'world', 1),
       workId: p.integer(scope.workId, 'work', 1), sessionId: p.integer(scope.sessionId, 'session', 1) },
-    sessionKey: p.key(r.sessionKey, 'public request session'), runtimeSourceHash: p.hash(r.runtimeSourceHash, new SfForwardedCopy2("/source_7ae35bdf05b78471ddb29140",'public request source')),
+    sessionKey: p.key(r.sessionKey, new SfForwardedCopy3("/source_a0094aca46a3e912c23008ee",'public request session')), runtimeSourceHash: p.hash(r.runtimeSourceHash, new SfForwardedCopy2("/source_7ae35bdf05b78471ddb29140",'public request source')),
     authorizationRevision: p.integer(r.authorizationRevision, new SfForwardedCopy2("/source_785cb40bdd3f66104daada08",'public authorization revision'), 1),
-    requester: { viewerKey: p.key(requester.viewerKey, 'public requester viewer'), seatKey: p.key(requester.seatKey, 'public requester seat'),
+    requester: { viewerKey: p.key(requester.viewerKey, new SfForwardedCopy3("/source_2224ed06aa1ad7e4d8f9a52f",'public requester viewer')), seatKey: p.key(requester.seatKey, new SfForwardedCopy3("/source_279c33aa98602784d72f0fb3",'public requester seat')),
       seatRevision: p.integer(requester.seatRevision, new SfForwardedCopy2("/source_d55c5e32cef20063a710c178",'public requester revision'), 1) },
-    authorizationEpochKey: p.key(r.authorizationEpochKey, 'public request epoch'), requestKey: p.key(r.requestKey, 'public request key'),
+    authorizationEpochKey: p.key(r.authorizationEpochKey, new SfForwardedCopy3("/source_cb799b9527b8919a94b29b53",'public request epoch')), requestKey: p.key(r.requestKey, new SfForwardedCopy3("/source_e089ac12341a338bc8c5aeef",'public request key')),
     readEvidence: { sequence: p.integer(read.sequence, new SfForwardedCopy2("/source_9f31241cdf8658f6aae84134",'public read sequence')), stateHash: p.hash(read.stateHash, new SfForwardedCopy2("/source_ec2b6f92de9b9b84bb974323",'public read state')) },
     recipientActorKeys, sourceVisibilityHash: p.hash(r.sourceVisibilityHash, new SfForwardedCopy2("/source_aeb63659efb93b9c08ddc4b5",'public source visibility')),
     sharedRequest: { text: shared.text, inputHash: p.hash(shared.inputHash, new SfForwardedCopy2("/source_61992cb4c551fb156332f4ad",'shared input hash')),

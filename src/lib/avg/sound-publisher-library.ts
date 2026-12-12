@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import catalogue from '../../../scripts/avg-local-music/publisher-library-source.json'
 import type { AvgSoundLibrarySourceV1 } from './sound-scope-contract'
@@ -33,14 +34,14 @@ export function assertAvgSoundPublisherLibraryMetadataV2(source: AvgSoundPublish
 }
 
 export function parseAvgSoundPublisherLibrarySourceV2(value: unknown): AvgSoundPublisherLibrarySourceV2 {
-  const r = avgRecord(value, ['version', 'sourceKey', 'publisherPage', 'license', 'publisherPageHash', 'archiveHash', 'memberPath', 'memberHash'], 'publisher licensed audio source')
+  const r = avgRecord(value, ['version', 'sourceKey', 'publisherPage', 'license', 'publisherPageHash', 'archiveHash', 'memberPath', 'memberHash'], new SfForwardedCopy("/source_eefa8fd5c5457f7bc0282f3f",'publisher licensed audio source'))
   if (r.version !== 2) throw new SfProjectCopyError("/source_5492e1df6c03b37d82042c31", '[avg-sound] 网页许可音频来源版本无效')
-  const source = { version: 2 as const, sourceKey: avgKey(r.sourceKey, 'publisher audio source key'),
-    publisherPage: avgText(r.publisherPage, 'original publisher page', 1000),
-    license: avgEnum(r.license, ['CC0-1.0'] as const, 'publisher audio licence'),
-    publisherPageHash: avgHash(r.publisherPageHash, 'original publisher page hash'),
-    archiveHash: avgHash(r.archiveHash, 'original audio archive hash'),
-    memberPath: avgText(r.memberPath, 'original audio member path', 512), memberHash: avgHash(r.memberHash, 'original audio member hash') }
+  const source = { version: 2 as const, sourceKey: avgKey(r.sourceKey, new SfForwardedCopy("/source_18c38bdd339475c32eebf9dc",'publisher audio source key')),
+    publisherPage: avgText(r.publisherPage, new SfForwardedCopy("/source_420be6f2dd198b2ade9b28c9",'original publisher page'), 1000),
+    license: avgEnum(r.license, ['CC0-1.0'] as const, new SfForwardedCopy("/source_223a758ff6cc6e253183bd0a",'publisher audio licence')),
+    publisherPageHash: avgHash(r.publisherPageHash, new SfForwardedCopy("/source_48c84e565f982fb8664cf67c",'original publisher page hash')),
+    archiveHash: avgHash(r.archiveHash, new SfForwardedCopy("/source_20abc3497e8fd84dcf2b4182",'original audio archive hash')),
+    memberPath: avgText(r.memberPath, new SfForwardedCopy("/source_e4ee9714cd90d25e72e152d8",'original audio member path'), 512), memberHash: avgHash(r.memberHash, new SfForwardedCopy("/source_6d879b5381ea3e3db401f935",'original audio member hash')) }
   assertAvgSoundPublisherLibraryMetadataV2(source)
   return source
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseAvgAudioProcessingRecipeV2, type AvgAudioProcessingRecipeV2, type AvgAudioDynamicsObservationV2 } from './audio-processing-contract-v2'
 import { quantizeAvgAudioGainSampleV1 } from './audio-gain-kernel'
@@ -13,9 +14,9 @@ const gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a
  * rational complexity is rejected, never approximated, truncated or retried. */
 export function planAvgAudioDspLayoutV2(input: Omit<AvgAudioDspInputV2, 'pcm'>) {
   const recipe = parseAvgAudioProcessingRecipeV2(input.recipe)
-  const channelCount = avgNumber(input.channelCount, 'DSP channels', 1, 2)
-  const sampleCount = avgNumber(input.sampleCount, 'DSP source frames', 2, 48000 * 120)
-  const sourceSampleRateHz = avgNumber(input.sourceSampleRateHz, 'DSP source rate', 8000, 48000)
+  const channelCount = avgNumber(input.channelCount, new SfForwardedCopy("/source_2390a75d2549271a86e1407e",'DSP channels'), 1, 2)
+  const sampleCount = avgNumber(input.sampleCount, new SfForwardedCopy("/source_b0cb565ab32422b770121ff9",'DSP source frames'), 2, 48000 * 120)
+  const sourceSampleRateHz = avgNumber(input.sourceSampleRateHz, new SfForwardedCopy("/source_f2e15cb4a116fcb845f15cd0",'DSP source rate'), 8000, 48000)
   const outputSampleRateHz = recipe.targetSampleRateHz ?? sourceSampleRateHz
   const outputSampleCount = Math.round(sampleCount * outputSampleRateHz / sourceSampleRateHz)
   const bypass = sourceSampleRateHz === outputSampleRateHz

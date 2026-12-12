@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import type { ProductBuildArtifactRecordV1, WorkspaceScope } from '../types'
@@ -34,7 +35,7 @@ export async function readAvgVisualProposalEvidenceV4(scope: WorkspaceScope, row
 /** Shared exact event/input/raw-response verification, without a version conversion. */
 async function readAvgVisualFreshProposalEvidence(scope:WorkspaceScope,row:Pick<ProductBuildArtifactRecordV1,'producerRunId'|'qualityJson'|'payloadJson'>,version:1|2):Promise<Extract<AvgVisualProposalEvidenceV4,{reused:false}>>{
   if(row.producerRunId===null)throw new SfProjectCopyError("/source_1952daf78a3f38daadb52743", '[avg-visual-plan] 原始方案没有实际 producer')
-  const q = avgRecord(avgProtocolBody(row.qualityJson), ['schema', 'version', 'requestSnapshotHash', 'rawResponseHash', 'scopeHash', 'capabilityBindingHash'], 'visual proposal evidence')
+  const q = avgRecord(avgProtocolBody(row.qualityJson), ['schema', 'version', 'requestSnapshotHash', 'rawResponseHash', 'scopeHash', 'capabilityBindingHash'], new SfForwardedCopy("/source_4e75d63d130edb11a1741e44",'visual proposal evidence'))
   if (q.schema !== 'storyforge.avg.visual-proposal-evidence' || q.version !== version) throw new SfProjectCopyError("/source_126b113307e52c3f5263ae87", '[avg-visual-plan] 原始方案证据版本无效')
   const snapshot = await readAgentRunV1(scope, row.producerRunId), taskKey = snapshot.contract.scope.productProduction?.taskKey
   if (!taskKey) throw new SfProjectCopyError("/source_b554677c2dce7205922f3097", '[avg-visual-plan] 原始方案没有准确任务合同')
@@ -49,9 +50,9 @@ async function readAvgVisualFreshProposalEvidence(scope:WorkspaceScope,row:Pick<
   }
   const requestText = await exact('source-snapshot', q.requestSnapshotHash), rawText = await exact('raw-response', q.rawResponseHash)
   const request = avgRecord(JSON.parse(requestText), ['schema', 'version', 'taskKey', 'targetArtifactKey', 'scopeHash', 'sourceInputHash',
-    'systemPrompt', 'contextText', 'category', 'maximumOutputTokens', 'binding', 'promptVersion'], 'visual model input')
+    'systemPrompt', 'contextText', 'category', 'maximumOutputTokens', 'binding', 'promptVersion'], new SfForwardedCopy("/source_8549944426cfa427528d268c",'visual model input'))
   const hasIdentity = Object.prototype.hasOwnProperty.call(request.binding ?? {}, 'provider') || Object.prototype.hasOwnProperty.call(request.binding ?? {}, 'model')
-  const binding = avgRecord(request.binding, ['requirementKey', 'adapterId', 'bindingHash', ...(hasIdentity ? ['provider', 'model'] : [])], 'visual model binding')
+  const binding = avgRecord(request.binding, ['requirementKey', 'adapterId', 'bindingHash', ...(hasIdentity ? ['provider', 'model'] : [])], new SfForwardedCopy("/source_be9ffe9ef9f52c55a3ae4a33",'visual model binding'))
   if ((binding.provider === undefined) !== (binding.model === undefined)) throw new SfProjectCopyError("/source_dc78eb3cc09363fb366e512e", '[avg-visual-plan] 原始路由身份必须成对冻结')
   const actualBinding = { requirementKey: avgKey(binding.requirementKey, 'requirementKey'), adapterId: avgKey(binding.adapterId, 'adapterId'), bindingHash: avgHash(binding.bindingHash, 'bindingHash'),
     ...(binding.provider === undefined ? {} : { provider: avgText(binding.provider, 'provider', 200), model: avgText(binding.model, 'model', 200) }) }
@@ -72,7 +73,7 @@ async function readAvgVisualFreshProposalEvidence(scope:WorkspaceScope,row:Pick<
 export async function readAvgVisualProposalEvidenceV5(scope:WorkspaceScope,row:Pick<ProductBuildArtifactRecordV1,'producerRunId'|'qualityJson'|'payloadJson'>,path:readonly string[]=[]):Promise<AvgVisualProposalEvidenceV5>{
   const evidence=avgProtocolBody(row.qualityJson) as {schema?:unknown;version?:unknown;source?:unknown}|null
   const isReuse=evidence?.schema==='storyforge.avg.visual-proposal-reuse-evidence'&&evidence.version===2
-  const proposal=avgRecord(avgProtocolBody(row.payloadJson),['schema','version','targetArtifactKey','scopeHash','payload',...(isReuse?['modelPayload']:[])],'V5 original proposal')
+  const proposal=avgRecord(avgProtocolBody(row.payloadJson),['schema','version','targetArtifactKey','scopeHash','payload',...(isReuse?['modelPayload']:[])],new SfForwardedCopy("/source_6a9968d7f96f6382bef69873",'V5 original proposal'))
   if(isReuse){
     const load=()=>import('./visual-planning-reuse-v5')
     const {readAvgVisualReuseEvidenceV5}=await(Dexie.currentTransaction?Dexie.waitFor(Dexie.ignoreTransaction(load)):load())

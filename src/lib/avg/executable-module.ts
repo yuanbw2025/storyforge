@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AnyProductRuntimePackage, FrozenNarrativeBeat } from '../types'
 import { parseAvgReadingPlanV1, type AvgReadingPlanV1 } from './reading-contract'
@@ -37,7 +38,7 @@ export function assertAvgSnapshotKeyV1(value: unknown): string {
   return key
 }
 export function parseAvgRuntimeRulesStateV1(value: unknown): AvgRuntimeRulesStateV1 {
-  const row = avgRecord(value, ['schema','version','systemPlan'], 'AVG rules state')
+  const row = avgRecord(value, ['schema','version','systemPlan'], new SfForwardedCopy("/source_76a4c6f16b885a2c60a3e18d",'AVG rules state'))
   if (row.schema !== 'storyforge.avg.rules-state' || row.version !== 1) throw new SfProjectCopyError("/source_30b34e2119c855cad6aef24e", '[avg] rules state schema/version 无效')
   return { schema: 'storyforge.avg.rules-state', version: 1, systemPlan: parseAvgSystemPlan(row.systemPlan) }
 }
@@ -53,7 +54,7 @@ export function avgModuleNarrativeV2(module: AvgRuntimeModuleV2) {
 export function parseAvgRuntimeModuleV2(value: unknown): AvgRuntimeModuleV2 {
   const body = avgProtocolBody(value)
   const hasReading = !!body && typeof body === 'object' && Object.prototype.hasOwnProperty.call(body, 'reading')
-  const row = avgRecord(body, ['schema','version','systemPlan','lines','choices','aspectRatio','stage',...(hasReading ? ['reading'] : [])], 'AVG executable module')
+  const row = avgRecord(body, ['schema','version','systemPlan','lines','choices','aspectRatio','stage',...(hasReading ? ['reading'] : [])], new SfForwardedCopy("/source_cb8538296a323e492ffe0159",'AVG executable module'))
   if (row.schema !== 'storyforge.avg.runtime-module' || row.version !== 2) throw new SfProjectCopyError("/source_4fbaec2f193975f89ea1d170", '[avg] 未登记可执行模块版本')
   const { plan: systemPlan } = buildAvgSystemGraphV1(row.systemPlan)
   const sceneKeys = new Set(systemPlan.scenes.map(scene => scene.key))
@@ -68,7 +69,7 @@ export function parseAvgRuntimeModuleV2(value: unknown): AvgRuntimeModuleV2 {
   }, 50_000), line => line.lineKey, 'lines')
   if (systemPlan.scenes.some(scene => !lines.some(line => line.sceneKey === scene.key))) throw new SfProjectCopyError("/source_e72330891d7bbb788fa99fee", '[avg] 可执行场景缺少规范句')
   const choices = avgUnique(avgList(row.choices, 'choices', value => {
-    const choice = avgRecord(value, ['choiceKey','text'], 'choice label')
+    const choice = avgRecord(value, ['choiceKey','text'], new SfForwardedCopy("/source_68e734ff9e26b84770010d78",'choice label'))
     return { choiceKey: avgKey(choice.choiceKey, 'choiceKey'), text: avgText(choice.text, 'choice.text', 1000) }
   }, 5000), choice => choice.choiceKey, 'choices')
   if (choices.length !== systemPlan.actions.length || choices.some(choice => !systemPlan.actions.some(action => action.key === choice.choiceKey))) throw new SfProjectCopyError("/source_e9b7bc9d321cf878225f7ee0", '[avg] 选择标签与规则行动未闭合')

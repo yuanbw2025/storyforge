@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { assertRecordInScope } from '../workspace/scope'
@@ -45,7 +46,7 @@ export async function readAvgFrozenProcessedVoiceSourceV1(input: Omit<Parameters
   const raw = await verifyAvgHistoricalRawVoiceArtifactV1({ scope, buildId, ...frozen, ...captured.raw })
   const processing = await verifyHistoricalAvgAudioProcessingProducerV1({ scope, buildId, ...frozen, ...captured.processed })
   if (!same(raw.artifact, original.raw)) throw new SfProjectCopyError("/source_8f35ca02d6d32314ec7ed423", '[avg-audio-process] 历史加工原件与原响应证明不一致')
-  const sourceContextHash = avgHash(JSON.parse(processing.artifact.qualityJson).sourceContextHash, 'frozen sealed processing context')
+  const sourceContextHash = avgHash(JSON.parse(processing.artifact.qualityJson).sourceContextHash, new SfForwardedCopy("/source_814170c37a3ce6bbee9bf027",'frozen sealed processing context'))
   const selected = await inspectAvgProcessedAudioSourceV1({ scope, entry, row: processing.artifact, sourceContextHash,
     original: { row: original.raw, asset: original.asset, requestIdentityHash: original.payload.request.identityHash } })
   if (processing.artifact.producerRunId === original.raw.producerRunId) throw new SfProjectCopyError("/source_f0d4e252cd5900dcc821d24d", '[avg-audio-process] 原件与加工结果须有各自真实producer')

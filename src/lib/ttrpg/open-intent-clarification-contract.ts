@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Human clarification is separate from immutable model output and never performs an action. */
@@ -39,7 +40,7 @@ export function parseTtrpgOpenIntentClarification(value: unknown): TtrpgOpenInte
   const version = r.version === 1 ? 1 : r.version === 2 ? 2 : p.fail(new SfForwardedCopy("/source_b2860d1261d37dd903241f3b",'不支持的澄清版本'))
   return { schema: p.literal(r.schema,'storyforge.ttrpg-open-intent-clarification',new SfForwardedCopy2("/source_115239b1503548865c25b704",'clarification schema')), version,
     sourceRef: parseTtrpgOpenSourceRefV1(r.sourceRef), candidateHash: p.hash(r.candidateHash,new SfForwardedCopy2("/source_1959b6c67c0e69c55c4f2c4f",'clarified original candidate')),
-    threadKey: p.key(r.threadKey,'clarification thread'), actorKey: p.key(r.actorKey,'clarified actor'), viewerKey: p.key(r.viewerKey,'clarifying human'),
+    threadKey: p.key(r.threadKey,new SfForwardedCopy3("/source_2d5c3b6c5dbc76bc42199e70",'clarification thread')), actorKey: p.key(r.actorKey,new SfForwardedCopy3("/source_2dd259dadbe0f799c7c9f876",'clarified actor')), viewerKey: p.key(r.viewerKey,new SfForwardedCopy3("/source_b151853a8999457c29d09f67",'clarifying human')),
     attempt: p.integer(r.attempt,new SfForwardedCopy2("/source_6e76942c944612bf9def9dd1",'clarification attempt'),1,3), selection, request,...(sceneScope ? { sceneScope } : {}),
     clarificationHash: p.hash(r.clarificationHash,new SfForwardedCopy2("/source_0d818ec530f2bc20564af595",'clarification hash')) }
 }

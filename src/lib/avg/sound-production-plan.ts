@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionBriefV3, ProductProductionPlanTaskV3, ProductProductionPlanV3 } from '../types'
 import { buildAvgAuthorAssemblyTopologyV1 } from './assembly-plan'
@@ -43,9 +44,9 @@ function buildAvgSoundProductionBasePlanV1(input: { brief: AvgSoundTopologyInput
   const add = (taskKey: string, kind: string, mode: ProductProductionPlanTaskV3['executionMode'], output: string,
     inputs: string[], dependencies: string[], gates: string[], reservation: Partial<ProductProductionPlanTaskV3['budgetReservation']> = {},
     skillId: string | null = null, capabilities: string[] = []) => tasks.push({ ...structuredClone(template),
-    taskKey: avgKey(taskKey, 'sound task'), kind, lane: kind.includes('review') ? 'qa' : 'audio', executionMode: mode, skillId,
+    taskKey: avgKey(taskKey, new SfForwardedCopy("/source_5bda0b3e9d3e7715c0f00779",'sound task')), kind, lane: kind.includes('review') ? 'qa' : 'audio', executionMode: mode, skillId,
     ...(mode === 'deterministic' ? { contextProfile: 'avg-sound-planning-v1' as const } : {}),
-    outputArtifactKeys: [avgKey(output, 'sound output')], inputArtifactKeys: [...inputs], dependsOn: [...dependencies],
+    outputArtifactKeys: [avgKey(output, new SfForwardedCopy("/source_ee93277a568a0cdda70137fc",'sound output'))], inputArtifactKeys: [...inputs], dependsOn: [...dependencies],
     requiredReceipts: dependencies.map(taskKey => ({ taskKey, receiptHash: null })), requirementKeys: [],
     capabilityRequirementKeys: capabilities, concurrencyGroup: 'avg-sound-production', subjectLockKeys: [output],
     maxAttempts: 1, timeoutMs: mode === 'media-provider' ? 900_000 : mode === 'model' ? 360_000 : 90_000,
@@ -107,10 +108,10 @@ export function buildAvgSoundProductionPlanV2(input: { brief: AvgSoundTopologyIn
   const sources = authors.flatMap(t => t.outputArtifactKeys), parents = authors.map(t => t.taskKey)
   const template = authors[0]!, tasks: ProductProductionPlanTaskV3[] = []
   const add = (taskKey: string, kind: string, output: string, inputs: string[], dependencies: string[], gates: string[],
-    deterministic: boolean, storageBytes = 0) => tasks.push({ ...structuredClone(template), taskKey: avgKey(taskKey, 'sound repair task'), kind,
+    deterministic: boolean, storageBytes = 0) => tasks.push({ ...structuredClone(template), taskKey: avgKey(taskKey, new SfForwardedCopy("/source_858b0bacc9cdbe9b3d3dadaf",'sound repair task')), kind,
     lane: kind.includes('review') ? 'qa' : 'audio', skillId: null, executionMode: deterministic ? 'deterministic' : 'human-import',
     ...(deterministic ? { contextProfile: 'avg-sound-planning-v1' as const } : {}),
-    outputArtifactKeys: [avgKey(output, 'sound repair output')], inputArtifactKeys: [...inputs], dependsOn: [...dependencies],
+    outputArtifactKeys: [avgKey(output, new SfForwardedCopy("/source_e0e7e1ae7f6f99e9c16c5f08",'sound repair output'))], inputArtifactKeys: [...inputs], dependsOn: [...dependencies],
     requiredReceipts: dependencies.map(taskKey => ({ taskKey, receiptHash: null })), requirementKeys: [], capabilityRequirementKeys: [],
     concurrencyGroup: 'avg-sound-production', subjectLockKeys: [output], maxAttempts: 1, timeoutMs: 90_000,
     failurePolicy: 'pause', fallbackTaskKey: null, reuse: null, acceptanceGateIds: gates,

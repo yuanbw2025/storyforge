@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductBuildArtifactKindV1 } from '../types/product-production'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
@@ -149,7 +150,7 @@ export function parseAvgProfessionalArtifactV1(value: unknown): AvgProfessionalA
           knowledgeKeys: avgKeys(char.knowledgeKeys, 'knowledgeKeys'), relationshipArc: avgText(char.relationshipArc, 'relationshipArc') }
       }), char => char.characterKey, 'characters')
       const mapped = characters.filter(char => char.sourceResourceKey !== null)
-      avgUnique(mapped, char => char.sourceResourceKey!, 'source character mapping')
+      avgUnique(mapped, char => char.sourceResourceKey!, new SfForwardedCopy("/source_bdc15ea8c1cd045ee90b703e",'source character mapping'))
       return { schema: header.schema, version: 1, characters }
     }
     case 'storyforge.avg.route-plan': {
@@ -177,7 +178,7 @@ export function parseAvgProfessionalArtifactV1(value: unknown): AvgProfessionalA
         const choice = avgRecord(value, ['choiceKey','text','actionKey'], 'choice')
         return { choiceKey: avgKey(choice.choiceKey, 'choiceKey'), text: avgText(choice.text, 'text', 1000), actionKey: avgKey(choice.actionKey, 'actionKey') }
       }, 20), choice => choice.choiceKey, 'choices')
-      avgUnique([...lines.map(line => line.lineKey), ...choices.map(choice => choice.choiceKey)], key => key, 'script identities')
+      avgUnique([...lines.map(line => line.lineKey), ...choices.map(choice => choice.choiceKey)], key => key, new SfForwardedCopy("/source_235a8cf4a92ff4e563e814eb",'script identities'))
       return { schema: header.schema, version: 1, sceneKey: avgKey(row.sceneKey, 'sceneKey'), lines, choices }
     }
     case 'storyforge.avg.dialogue-patch': {

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseAvgAudioProcessingRecipeV1, type AvgAudioProcessingRecipeV1, type AvgAudioPcmKindV1 } from './audio-processing-contract'
 import { avgEnum, avgKey, avgList, avgProtocolBody, avgRecord, avgUnique } from './protocol-validation'
@@ -23,34 +24,34 @@ export type AvgAudioProductionProcessingPlan = AvgAudioProductionProcessingPlanV
  * accepted producer, licence, audition or authorization to change an old Build.
  * The original semantic sound-plan V1 codec deliberately remains unchanged. */
 export function parseAvgAudioProductionProcessingPlanV1(value: unknown): AvgAudioProductionProcessingPlanV1 {
-  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'entries'], 'audio production processing plan')
+  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'entries'], new SfForwardedCopy("/source_c8a2886b7a12c282c2399924",'audio production processing plan'))
   if (r.schema !== 'storyforge.avg.audio-production-processing-plan' || r.version !== 1) {
     throw new SfProjectCopyError("/source_632ef9e4c86f3bbabfe4a978", '[avg-audio-process] 正式音频加工方案版本无效')
   }
   const entries = avgUnique(avgList(r.entries, 'audio processing entries', value => {
-    const e = avgRecord(value, ['domain', 'requirementKey', 'recipe'], 'audio processing entry')
-    const domain = avgEnum(e.domain, ['voice', 'sound'] as const, 'audio processing domain')
-    const requirementKey = avgKey(e.requirementKey, 'audio processing requirement')
+    const e = avgRecord(value, ['domain', 'requirementKey', 'recipe'], new SfForwardedCopy("/source_e97c0dda020ef4939b0b2dbb",'audio processing entry'))
+    const domain = avgEnum(e.domain, ['voice', 'sound'] as const, new SfForwardedCopy("/source_04eff0fd2ff99a9afc64f6d9",'audio processing domain'))
+    const requirementKey = avgKey(e.requirementKey, new SfForwardedCopy("/source_102dd2f4b2e685f64f9e9c93",'audio processing requirement'))
     avgProcessedAudioArtifactKeyV1(domain, requirementKey)
     avgAudioProcessingTaskKeyV1(domain, requirementKey)
     avgAudioProcessingGateIdV1(domain, requirementKey)
     return { domain, requirementKey, recipe: parseAvgAudioProcessingRecipeV1(e.recipe) }
-  }, 100), e => `${e.domain}:${e.requirementKey}`, 'audio processing entries')
+  }, 100), e => `${e.domain}:${e.requirementKey}`, new SfForwardedCopy("/source_8b4d566ce02af2c1b89cca62",'audio processing entries'))
   if (!entries.length) throw new SfProjectCopyError("/source_aacebe1d5ab4e0d939a6f697", '[avg-audio-process] 空加工方案须省略，不能隐式选择全部声音')
   return { schema: r.schema, version: 1, entries }
 }
 
 export function avgProcessedAudioArtifactKeyV1(domain: AvgAudioProcessingDomainV1, requirementKey: string) {
-  avgEnum(domain, ['voice', 'sound'] as const, 'audio processing domain')
-  return avgKey(`avg.${domain}.processed.${avgKey(requirementKey, 'audio requirement')}`, 'processed audio artifact')
+  avgEnum(domain, ['voice', 'sound'] as const, new SfForwardedCopy("/source_04eff0fd2ff99a9afc64f6d9",'audio processing domain'))
+  return avgKey(`avg.${domain}.processed.${avgKey(requirementKey, new SfForwardedCopy("/source_aa180c25e3dd32b89b35eebe",'audio requirement'))}`, new SfForwardedCopy("/source_13e666ef7121ac35aecca729",'processed audio artifact'))
 }
 export function avgAudioProcessingTaskKeyV1(domain: AvgAudioProcessingDomainV1, requirementKey: string) {
-  avgEnum(domain, ['voice', 'sound'] as const, 'audio processing domain')
-  return avgKey(`avg.${domain}.process.${avgKey(requirementKey, 'audio requirement')}`, 'audio processing task')
+  avgEnum(domain, ['voice', 'sound'] as const, new SfForwardedCopy("/source_04eff0fd2ff99a9afc64f6d9",'audio processing domain'))
+  return avgKey(`avg.${domain}.process.${avgKey(requirementKey, new SfForwardedCopy("/source_aa180c25e3dd32b89b35eebe",'audio requirement'))}`, new SfForwardedCopy("/source_49d8450a4cb342e1d543ac8e",'audio processing task'))
 }
 export function avgAudioProcessingGateIdV1(domain: AvgAudioProcessingDomainV1, requirementKey: string) {
-  avgEnum(domain, ['voice', 'sound'] as const, 'audio processing domain')
-  return avgKey(`avg.audio.processed.${domain}.${avgKey(requirementKey, 'audio requirement')}`, 'audio processing gate')
+  avgEnum(domain, ['voice', 'sound'] as const, new SfForwardedCopy("/source_04eff0fd2ff99a9afc64f6d9",'audio processing domain'))
+  return avgKey(`avg.audio.processed.${domain}.${avgKey(requirementKey, new SfForwardedCopy("/source_aa180c25e3dd32b89b35eebe",'audio requirement'))}`, new SfForwardedCopy("/source_b494aba3ea4f20d452800da8",'audio processing gate'))
 }
 
 /** Deterministic target checking against the caller's already verified frozen
@@ -74,19 +75,19 @@ export function assertAvgAudioProcessingPlanTargetsV1(value: unknown, targets: R
 /** Strict successor parsing stays separate from the original gain-only codec.
  * The recipe dispatcher is codec-only: it never imports a Worker or runtime. */
 export function parseAvgAudioProductionProcessingPlanV2(value: unknown): AvgAudioProductionProcessingPlanV2 {
-  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'entries'], 'audio production processing plan V2')
+  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'entries'], new SfForwardedCopy("/source_69b182b33c5d9f208fcb7c02",'audio production processing plan V2'))
   if (r.schema !== 'storyforge.avg.audio-production-processing-plan' || r.version !== 2) {
     throw new SfProjectCopyError("/source_ad2f9bf5200d378b4ddd4b5e", '[avg-audio-process] 后继音频加工方案版本无效')
   }
   const entries = avgUnique(avgList(r.entries, 'audio processing entries', value => {
-    const e = avgRecord(value, ['domain', 'requirementKey', 'recipe'], 'audio processing entry')
-    const domain = avgEnum(e.domain, ['voice', 'sound'] as const, 'audio processing domain')
-    const requirementKey = avgKey(e.requirementKey, 'audio processing requirement')
+    const e = avgRecord(value, ['domain', 'requirementKey', 'recipe'], new SfForwardedCopy("/source_e97c0dda020ef4939b0b2dbb",'audio processing entry'))
+    const domain = avgEnum(e.domain, ['voice', 'sound'] as const, new SfForwardedCopy("/source_04eff0fd2ff99a9afc64f6d9",'audio processing domain'))
+    const requirementKey = avgKey(e.requirementKey, new SfForwardedCopy("/source_102dd2f4b2e685f64f9e9c93",'audio processing requirement'))
     avgProcessedAudioArtifactKeyV1(domain, requirementKey)
     avgAudioProcessingTaskKeyV1(domain, requirementKey)
     avgAudioProcessingGateIdV1(domain, requirementKey)
     return { domain, requirementKey, recipe: parseAvgAudioProcessingRecipe(e.recipe) }
-  }, 100), e => `${e.domain}:${e.requirementKey}`, 'audio processing entries')
+  }, 100), e => `${e.domain}:${e.requirementKey}`, new SfForwardedCopy("/source_8b4d566ce02af2c1b89cca62",'audio processing entries'))
   if (!entries.length || !entries.some(e => e.recipe.version === 2)) {
     throw new SfProjectCopyError("/source_f487fe86cd9d98c8cd75696a", '[avg-audio-process] 后继加工方案须明确包含V2配方；空方案省略，全V1方案保留原版本')
   }

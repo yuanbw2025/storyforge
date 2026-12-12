@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { assertTtrpgFeedbackOutcomeConsistentV2 } from './action-feedback'
@@ -23,8 +24,8 @@ export function applyTtrpgOpenNarrationEventV1(state: ProductRuntimeState, event
   if (event.type === 'ttrpg.open.narration.recorded') {
     const intent = p.record(payload.intent, ['operationKey', 'frozenPlanHash', 'viewerKey', 'text', 'reason'], new SfForwardedCopy2("/source_8c6f458ba30de4ad91b14dc0",'human narration intent'))
     if (isTtrpgOpenModelNarrationReceiptV1(receipt)) p.fail(new SfForwardedCopy("/source_8c67f64748e7192c5bc04925",'人工叙述不能冒充模型候选'))
-    assertTtrpgOpenHumanHostV1(auth, p.key(intent.viewerKey, 'human host'))
-    const expected = createTtrpgOpenHumanNarrationReceiptV1(state, { operationKey: p.key(payload.operationKey, 'manual narration operation'), viewerKey: p.key(intent.viewerKey, 'human host'),
+    assertTtrpgOpenHumanHostV1(auth, p.key(intent.viewerKey, new SfForwardedCopy3("/source_a8e3e62f909df5a82741d226",'human host')))
+    const expected = createTtrpgOpenHumanNarrationReceiptV1(state, { operationKey: p.key(payload.operationKey, new SfForwardedCopy3("/source_960dfcb1c04fa6c21a307c3f",'manual narration operation')), viewerKey: p.key(intent.viewerKey, new SfForwardedCopy3("/source_a8e3e62f909df5a82741d226",'human host')),
       text: p.text(intent.text, new SfForwardedCopy2("/source_032a115c67d39ab1af17f1c4",'human narration'), 16000), reason: receipt.reason, sequence: event.sequence })
     if (!operation || payload.frozenPlanHash !== operation.planHash || intent.operationKey !== operation.operationKey || intent.frozenPlanHash !== operation.planHash || intent.reason !== receipt.reason
       || event.actorKey !== 'gm' || event.targetKey !== null || stable(expected) !== stable(receipt)) p.fail(new SfForwardedCopy("/source_c2cb6cf5d8b8c7d7c40b23d4",'人工叙述必须绑定当前真实结算、接收者与原调用记录'))
@@ -36,9 +37,9 @@ export function applyTtrpgOpenNarrationEventV1(state: ProductRuntimeState, event
   const intent = p.record(payload.intent, ['operationKey', 'frozenPlanHash', 'viewerKey', 'requestKey', 'candidateHash',...(receipt.hostingDelegationRef ? ['hostingDelegationRef'] : [])], new SfForwardedCopy2("/source_036b293349748574eafaeb2f",'KP confirmation intent'))
   if (receipt.hostingDelegationRef) {
     if (!epoch || stable(intent.hostingDelegationRef) !== stable(receipt.hostingDelegationRef)) p.fail(new SfForwardedCopy("/source_5e54e80f2b0afc9cbf4f19d7",'KP 系统采用的委托来源不一致'))
-    assertTtrpgOpenDelegatedNarrationV1(state,{ epochKey: epoch.epochKey,viewerKey: p.key(intent.viewerKey,'delegating host'),delegationRef: receipt.hostingDelegationRef,requestKey: receipt.requestKey })
+    assertTtrpgOpenDelegatedNarrationV1(state,{ epochKey: epoch.epochKey,viewerKey: p.key(intent.viewerKey,new SfForwardedCopy3("/source_5f7150aef7d21ded4fa9b7ce",'delegating host')),delegationRef: receipt.hostingDelegationRef,requestKey: receipt.requestKey })
   }
-  assertTtrpgOpenModelActorV1(auth, 'prose.ttrpg-open-kp', 'gm', p.key(intent.viewerKey, 'KP human confirmer'))
+  assertTtrpgOpenModelActorV1(auth, 'prose.ttrpg-open-kp', 'gm', p.key(intent.viewerKey, new SfForwardedCopy3("/source_c05d224ed2eeb4c838949fdc",'KP human confirmer')))
   if (!operation || !epoch || !call || operation.status !== 'executing' || nextTtrpgOpenOperationStepV1(operation)?.kind !== 'narration'
     || epoch.status !== 'active' || run.coordination.activeEpochKey !== epoch.epochKey || call.authorizationEpochKey !== epoch.epochKey || call.status !== 'succeeded' || call.skillId !== 'prose.ttrpg-open-kp'
     || stable(call.narrationBinding) !== stable(n) || n.operationKey !== operation.operationKey || n.frozenPlanHash !== operation.planHash

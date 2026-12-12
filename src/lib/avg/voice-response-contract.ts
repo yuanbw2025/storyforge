@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalStringify } from '../agent/run/hash'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
@@ -21,7 +22,7 @@ export async function assertAvgVoiceResponseEvidenceV1(input: { evidence: string
   assertExactRunArtifactBodySafeV1({ artifactKind: 'raw-response', body: value })
   const r = avgRecord(value, ['schema', 'version', 'requestIdentityHash', 'requestBodyHash', 'endpointRouteHash',
     'status', 'contentType', 'providerRequestId', 'usage', 'costUsd', 'omissions', 'bodyComplete', 'observedBytes',
-    'bodyHash', 'hashScope', 'bodyBase64', 'bodyOmitted'], 'voice response evidence')
+    'bodyHash', 'hashScope', 'bodyBase64', 'bodyOmitted'], new SfForwardedCopy("/source_0ec39af0c5d157f30085710b",'voice response evidence'))
   if (canonicalStringify(r) !== evidence || r.schema !== 'storyforge.avg.voice-provider-response' || r.version !== 1
     || r.requestIdentityHash !== raw.request.identityHash || r.requestBodyHash !== raw.request.requestBodyHash
     || r.endpointRouteHash !== raw.request.endpointRouteHash || !Number.isSafeInteger(r.status) || Number(r.status) < 200 || Number(r.status) > 299

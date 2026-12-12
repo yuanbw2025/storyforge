@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { DECLARED_MAGENTA_ALPHA_MATTING_ID_V1, DECLARED_MAGENTA_PIXEL_LIMIT_V1,
   matteDeclaredMagentaCharacterBackdropV1 } from '../product-production/character-alpha-matting'
@@ -38,7 +39,7 @@ export function assertAvgForegroundRasterV1(width: number, height: number, byteL
     || byteLength !== width * height * 4) throw new SfProjectCopyError("/source_6b08501a0773c4b800374a58", '[avg-foreground] Worker 源栅格或像素上限无效')
 }
 export function parseAvgForegroundWorkerRequestV1(value: unknown): AvgForegroundWorkerRequestV1 {
-  const r = avgRecord(value, ['schema', 'version', 'jobId', 'width', 'height', 'rgba', 'policy'], 'foreground Worker request')
+  const r = avgRecord(value, ['schema', 'version', 'jobId', 'width', 'height', 'rgba', 'policy'], new SfForwardedCopy("/source_519c9f660cc00478d95ed152",'foreground Worker request'))
   if (r.schema !== 'storyforge.avg.foreground-worker-request' || r.version !== 1 || !(r.rgba instanceof ArrayBuffer)) throw new SfProjectCopyError("/source_2ff4730546dcc52a7bc8b8c8", '[avg-foreground] Worker 请求版本或像素字节无效')
   const width = avgNumber(r.width, 'worker.width', 2, 10_000), height = avgNumber(r.height, 'worker.height', 2, 10_000)
   assertAvgForegroundRasterV1(width, height, r.rgba.byteLength)
@@ -49,7 +50,7 @@ export function parseAvgForegroundWorkerReplyV1(value: unknown): AvgForegroundWo
   const record = value && typeof value === 'object' && 'ok' in value ? value : null
   const ok = record?.ok
   const r = avgRecord(value, ok === true ? ['schema', 'version', 'jobId', 'ok', 'width', 'height', 'rgba', 'observation']
-    : ['schema', 'version', 'jobId', 'ok', 'message'], 'foreground Worker reply')
+    : ['schema', 'version', 'jobId', 'ok', 'message'], new SfForwardedCopy("/source_cf77ad5c393be1ca1ffe485a",'foreground Worker reply'))
   if (r.schema !== 'storyforge.avg.foreground-worker-reply' || r.version !== 1 || typeof ok !== 'boolean') throw new SfProjectCopyError("/source_ee8ac0402708531cdf040185", '[avg-foreground] Worker 返回版本无效')
   const jobId = avgText(r.jobId, 'worker.jobId', 100)
   if (!ok) return { schema: r.schema, version: 1, jobId, ok: false, message: avgText(r.message, 'worker.message', 1000) }
@@ -62,7 +63,7 @@ export function parseAvgForegroundWorkerReplyV1(value: unknown): AvgForegroundWo
 /** Shared numeric observation codec; it grants no pixel or producer authority. */
 export function parseAvgForegroundPixelObservationV1(value: unknown, width: number, height: number): AvgForegroundPixelObservationV1 {
   assertAvgForegroundRasterV1(width, height, width * height * 4)
-  const o = avgRecord(value, ['algorithm', 'removedPixelRatio', 'algorithmMaskRatio', 'reservedBorderRatio', 'clearedPixelCount', 'translucentPixelCount', 'opaquePixelCount'], 'foreground Worker observation')
+  const o = avgRecord(value, ['algorithm', 'removedPixelRatio', 'algorithmMaskRatio', 'reservedBorderRatio', 'clearedPixelCount', 'translucentPixelCount', 'opaquePixelCount'], new SfForwardedCopy("/source_7caa19cafd661762df01e643",'foreground Worker observation'))
   const observation: AvgForegroundPixelObservationV1 = {
     algorithm: avgEnum(o.algorithm, [DECLARED_MAGENTA_ALPHA_MATTING_ID_V1] as const, 'worker.algorithm'),
     removedPixelRatio: avgNumber(o.removedPixelRatio, 'worker.removedPixelRatio', 0, 0.92, false),

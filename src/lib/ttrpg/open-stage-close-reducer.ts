@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** E13 changes stage/chaos once; clocks/effects each have their own real receipt. */
@@ -23,7 +24,7 @@ export function applyTtrpgOpenStageClosureEventV1(state: ProductRuntimeState, ev
     || event.actorKey !== 'gm' || event.targetKey !== null) p.fail(new SfForwardedCopy("/source_aa18db4e7b8be73e747537a1",'阶段收束不属于本操作真实真人窗口'))
   const logical = ttrpgOpenPressureRuleSourceV1(rule), sourceRef = { sessionKey: runtime.sessionKey, sequence: event.sequence }
   if (event.type === 'ttrpg.open.stage.closed') {
-    assertTtrpgOpenPressureGmV1(auth, p.key(intent.viewerKey, 'stage human GM'))
+    assertTtrpgOpenPressureGmV1(auth, p.key(intent.viewerKey, new SfForwardedCopy3("/source_2cb10ea54f1152761c759cac",'stage human GM')))
     p.exact(payload, ['operationKey', 'frozenPlanHash', 'closure', 'intent'], new SfForwardedCopy2("/source_38a204953bda4aa6b419c952",'stage closed'))
     p.exact(intent, ['operationKey', 'frozenPlanHash', 'viewerKey', 'summary', 'actionKey'], new SfForwardedCopy2("/source_3f417703f331f4b3731fb92e",'stage closure intent'))
     const closure = parseTtrpgOpenStageClosureV1(payload.closure), terminal = run.terminalReceipts?.find(r => sameTtrpgOpenPressureSourceV1(r.ruleSourceRef, logical))

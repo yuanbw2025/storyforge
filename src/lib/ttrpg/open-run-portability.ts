@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -108,7 +109,7 @@ export async function parseTtrpgOpenRunOriginV1(json: string): Promise<TtrpgOpen
     phase: p.literal(row.phase, 'public-request-preparation', new SfForwardedCopy("/source_d3b61f63105da74a79f32796",'origin preparation phase')) }
   const result: TtrpgOpenRunOriginV1 = { schema: p.literal(row.schema, 'storyforge.ttrpg-open-run-origin', new SfForwardedCopy("/source_13fe1692dd38da8420a1460e",'origin schema')),
     ...generation, sourceRunId, sourceProjectId, sourceSessionId,
-    sessionKey: p.key(row.sessionKey, 'origin session key'), workspaceUid: p.text(row.workspaceUid, new SfForwardedCopy("/source_a8ca1c90869d05dcb33009b3",'origin workspace UID'), 512),
+    sessionKey: p.key(row.sessionKey, new SfForwardedCopy2("/source_d835cd029604c12f714ee920",'origin session key')), workspaceUid: p.text(row.workspaceUid, new SfForwardedCopy("/source_a8ca1c90869d05dcb33009b3",'origin workspace UID'), 512),
     worldCode: p.text(row.worldCode, new SfForwardedCopy("/source_084ab19f9d598fe8e31fb3df",'origin world code'), 512), workCode: p.text(row.workCode, new SfForwardedCopy("/source_9a1395da79ff2c1cd3f04c8e",'origin work code'), 512),
     contractJson, contractHash, events, originHash: p.hash(row.originHash, new SfForwardedCopy("/source_2e90ae4466ee8f318dbd978a",'origin hash')) }
   const { originHash, ...body } = result

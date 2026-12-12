@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Deterministic replay enforces facts' own gates; no model, DB or world writes occur here. */
@@ -15,7 +16,7 @@ export function applyTtrpgOpenFactEventV1(state: ProductRuntimeState, event: Pro
   if (event.type !== 'ttrpg.fact.asserted' && event.type !== 'ttrpg.fact.retired') return false
   const runtime = parseTtrpgRuntimeStateV2(state.ttrpg), run = runtime?.openRun, auth = runtime?.authorization
   if (!runtime || !run || !auth) p.fail(new SfForwardedCopy("/source_f6a04c90a476905e1d14a64c",'正式事实需要已授权的 open 团局'))
-  const viewerKey = p.key(payload.viewerKey, 'fact viewer'), epochKey = p.key(payload.authorizationEpochKey, 'fact epoch')
+  const viewerKey = p.key(payload.viewerKey, new SfForwardedCopy3("/source_ef868f7f37922dc03764dfef",'fact viewer')), epochKey = p.key(payload.authorizationEpochKey, new SfForwardedCopy3("/source_f4110463f80cca7ba623a27d",'fact epoch'))
   const seat = auth.seats.find(seat => seat.viewerKey === viewerKey)
   const epoch = run.coordination.epochs.find(epoch => epoch.epochKey === epochKey)
   const modelEntry = event.type === 'ttrpg.fact.asserted' ? parseTtrpgOpenFactEntryV1(payload.entry).modelCandidate

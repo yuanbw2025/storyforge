@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Portable, complete human review of one Oracle interpretation; no model or database access. */
@@ -46,8 +47,8 @@ export function parseTtrpgOpenOracleReviewV1(value: unknown): TtrpgOpenOracleRev
     || (interpretationDecision === 'reject' && (interpretationReason === null || adoptedFactKeys.length))
     || (interpretationDecision === 'accept' && interpretationReason !== null)) p.fail(new SfForwardedCopy("/source_bf65a4b38e8caadafe2a2dc3",'必须逐项明确处置全部提案；拒绝解释不能采用其中事实'))
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-oracle-review', new SfForwardedCopy2("/source_cbaad21dd5e925fc5fcb1ac5",'review schema')), version: p.literal(r.version, 1, new SfForwardedCopy2("/source_6b08a3e406ea3a0e2bddda50",'review version')),
-    sourceRef: parseTtrpgOpenSourceRefV1(r.sourceRef), authorizationEpochKey: p.key(r.authorizationEpochKey, 'review epoch'),
-    viewerKey: p.key(r.viewerKey, 'review viewer'), requestKey: p.key(r.requestKey, 'review request'), runContractHash: p.hash(r.runContractHash, new SfForwardedCopy2("/source_eec94c96099fdea5387d66ef",'review contract')),
+    sourceRef: parseTtrpgOpenSourceRefV1(r.sourceRef), authorizationEpochKey: p.key(r.authorizationEpochKey, new SfForwardedCopy3("/source_377366219bcc9081d9a14258",'review epoch')),
+    viewerKey: p.key(r.viewerKey, new SfForwardedCopy3("/source_b91daf4d52c4b9cb53aa3df6",'review viewer')), requestKey: p.key(r.requestKey, new SfForwardedCopy3("/source_4f7477c96025f8e1a7b40046",'review request')), runContractHash: p.hash(r.runContractHash, new SfForwardedCopy2("/source_eec94c96099fdea5387d66ef",'review contract')),
     inputManifestHash: p.hash(r.inputManifestHash, new SfForwardedCopy2("/source_2944440c9874d676abd3ae26",'review manifest')), rawResponseHash: p.hash(r.rawResponseHash, new SfForwardedCopy2("/source_cbce3721e8704059954bdd37",'review raw')),
     candidateHash: p.hash(r.candidateHash, new SfForwardedCopy2("/source_9b0e4f8fd51b06889ca7ab0c",'review candidate')), oracleSourceRef: parseTtrpgOpenSourceRefV1(r.oracleSourceRef),
     runtimeSourceHash: p.hash(r.runtimeSourceHash, new SfForwardedCopy2("/source_197f0700c92406a3d60ee41c",'review runtime source')), confirmationStateHash: p.hash(r.confirmationStateHash, new SfForwardedCopy2("/source_15aa804f1b227c18ec14baa5",'review confirmed state')),

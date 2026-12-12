@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { ProductRuntimeState, ProductRuntimeEvent } from '../types'
@@ -21,7 +22,7 @@ export function applyTtrpgOpenVoiceRequestEventV1(state: ProductRuntimeState, ev
     runtime.openRun.voiceRequests = [...runtime.openRun.voiceRequests ?? [], row]
   } else {
     const intent = p.record(payload.intent, ['viewerKey', 'requestKey', 'decision'], new SfForwardedCopy2("/source_7f39f370f8979ef4c76867ba",'voice cancellation intent'))
-    const viewerKey = p.key(intent.viewerKey, 'voice cancel viewer'), requestKey = p.key(intent.requestKey, 'voice cancel request')
+    const viewerKey = p.key(intent.viewerKey, new SfForwardedCopy3("/source_06f1b9ff76316dd5e6a2ad81",'voice cancel viewer')), requestKey = p.key(intent.requestKey, new SfForwardedCopy3("/source_2cada3035fe5ec02eedb26d9",'voice cancel request'))
     const row = assertTtrpgOpenVoiceCancellationV1(runtime, requestKey, viewerKey)
     const next = { ...row, cancelledRef: parseTtrpgOpenSourceRefV1(payload.cancellationRef) }
     if (next.cancelledRef.sessionKey !== runtime.sessionKey || next.cancelledRef.sequence !== event.sequence

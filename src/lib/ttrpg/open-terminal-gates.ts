@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ttrpgOpenSituationCatalogV1, ttrpgOpenSessionSituationActorAccessV1 } from './open-session-situation-catalog'
@@ -51,14 +52,14 @@ export function parseTtrpgOpenTerminalReceiptV1(value: unknown): TtrpgOpenTermin
     || (closure.reason === 'trigger') !== (closure.triggerKey !== null && closure.summaryPrompt !== null)) p.fail(new SfForwardedCopy("/source_ad7d7a1a5b571a36867c5a46",'阶段判定字段互相矛盾'))
   return { sourceRef: parseTtrpgOpenSourceRefV1(r.sourceRef), ruleSourceRef: parseTtrpgOpenSourceRefV1(r.ruleSourceRef), frozenContent: parseTtrpgOpenSituationFrozenContentV1(r.frozenContent),
     contentHash: p.hash(r.contentHash, new SfForwardedCopy2("/source_d74c4cfb05e01b466df9fdab",'terminal content hash')), runtimeSourceHash: p.hash(r.runtimeSourceHash, new SfForwardedCopy2("/source_519daf15c3b8bc1d47617386",'terminal source hash')),
-    decision: { status: p.oneOf(d.status, ['actionable', 'stage-closed', 'safety-paused', 'maximum-reached', 'closure-available'], new SfForwardedCopy2("/source_967dbae5ba939a50df76ee42",'terminal status')), worldTurn: p.integer(d.worldTurn, new SfForwardedCopy2("/source_fec8f9a59c4e33b16da6d2ea",'terminal turn')), stageRevision: p.key(d.stageRevision, 'stage revision'), closure } }
+    decision: { status: p.oneOf(d.status, ['actionable', 'stage-closed', 'safety-paused', 'maximum-reached', 'closure-available'], new SfForwardedCopy2("/source_967dbae5ba939a50df76ee42",'terminal status')), worldTurn: p.integer(d.worldTurn, new SfForwardedCopy2("/source_fec8f9a59c4e33b16da6d2ea",'terminal turn')), stageRevision: p.key(d.stageRevision, new SfForwardedCopy3("/source_090c1cc58e743585c108a1cb",'stage revision')), closure } }
 }
 function parseGateResult(value: unknown): TtrpgOpenGateResultV1 {
   const r = p.record(value, ['applicability', 'passed', 'evidence', 'viewerKey', 'stageRevision', 'evaluationBasisHash'], new SfForwardedCopy2("/source_9a2c78865146d0f6fdaf8112",'gate result'))
   const applicability = p.oneOf(r.applicability, ['applicable', 'not-applicable'], new SfForwardedCopy2("/source_34e3ec7ab3906e1f8b4a5dfe",'gate applicability')), passed = p.nullable(r.passed, p.bool, 'gate pass')
   if (applicability === 'not-applicable' ? passed !== null : passed === null) p.fail(new SfForwardedCopy("/source_9a685f4255620eae4fcbd208",'不适用门不能伪装通过'))
   return { applicability, passed, evidence: p.list(r.evidence, 'gate evidence', v => p.text(v, new SfForwardedCopy2("/source_fb6afb80a78b54c8433b1c18",'gate evidence')), 10000, 1), viewerKey: p.nullable(r.viewerKey, p.key, 'gate viewer'),
-    stageRevision: p.key(r.stageRevision, 'gate stage revision'), evaluationBasisHash: p.nullable(r.evaluationBasisHash, p.hash, 'gate basis hash') }
+    stageRevision: p.key(r.stageRevision, new SfForwardedCopy3("/source_4eafa4a220071432066bb714",'gate stage revision')), evaluationBasisHash: p.nullable(r.evaluationBasisHash, p.hash, 'gate basis hash') }
 }
 export function parseTtrpgOpenGateReceiptV1(value: unknown): TtrpgOpenGateReceiptV1 {
   const r = p.record(value, ['sourceRef', 'ruleSourceRef', 'terminalRef', 'authorizationEpochKey', 'actorKey', 'viewerKey', 'evaluationBasisJson', 'result'], new SfForwardedCopy2("/source_b67840c8125fb4204867e02e",'gate receipt'))
@@ -70,12 +71,12 @@ export function parseTtrpgOpenGateReceiptV1(value: unknown): TtrpgOpenGateReceip
   const consecutiveFailures = Object.fromEntries(TTRPG_OPEN_GATE_KEYS.map(key => [key, p.integer(counts[key], new SfForwardedCopy2("/source_339b1b7014af30e92ac98d7c",'gate failures'))])) as TtrpgOpenRuntimeGateEvaluationV1['consecutiveFailures']
   const recovery = Object.fromEntries(TTRPG_OPEN_GATE_KEYS.map(key => [key, p.oneOf(recoveries[key], ['none', 'request-author-review'], new SfForwardedCopy2("/source_68c8c0800125f75a7190824f",'gate recovery'))])) as TtrpgOpenRuntimeGateEvaluationV1['recovery']
   const requestAuthorReview = p.list(e.requestAuthorReview, 'author review gates', v => p.oneOf(v, TTRPG_OPEN_GATE_KEYS, new SfForwardedCopy2("/source_bee838f4494df4e767236a7f",'author gate')), 4)
-  const viewerKey = p.key(r.viewerKey, 'gate receipt viewer'), stageRevision = p.key(e.stageRevision, 'gate receipt stage'), evaluationBasisHash = p.hash(e.evaluationBasisHash, new SfForwardedCopy2("/source_23c400dfea35c825f7e6a88e",'gate evaluation basis')), allApplicablePassed = p.bool(e.allApplicablePassed, new SfForwardedCopy2("/source_d2a935e78a59bd2c06bc9736",'all applicable gates pass'))
+  const viewerKey = p.key(r.viewerKey, new SfForwardedCopy3("/source_6e4b0fa0bf64da7302b22174",'gate receipt viewer')), stageRevision = p.key(e.stageRevision, new SfForwardedCopy3("/source_aa40d2f090a1ffed21027753",'gate receipt stage')), evaluationBasisHash = p.hash(e.evaluationBasisHash, new SfForwardedCopy2("/source_23c400dfea35c825f7e6a88e",'gate evaluation basis')), allApplicablePassed = p.bool(e.allApplicablePassed, new SfForwardedCopy2("/source_d2a935e78a59bd2c06bc9736",'all applicable gates pass'))
   if (stable(e.gates) !== stable(parsed) || e.viewerKey !== viewerKey || Object.values(parsed).some(g => g.viewerKey !== viewerKey || g.stageRevision !== stageRevision || g.evaluationBasisHash !== evaluationBasisHash)
     || allApplicablePassed !== Object.values(parsed).every(g => g.applicability === 'not-applicable' || g.passed === true)
     || requestAuthorReview.length !== new Set(requestAuthorReview).size || stable(requestAuthorReview) !== stable(TTRPG_OPEN_GATE_KEYS.filter(key => recovery[key] === 'request-author-review'))) p.fail(new SfForwardedCopy("/source_37d63dd2b882d44091909ea9",'门结果元数据或诊断相互矛盾'))
-  return { sourceRef: parseTtrpgOpenSourceRefV1(r.sourceRef), ruleSourceRef: parseTtrpgOpenSourceRefV1(r.ruleSourceRef), terminalRef: parseTtrpgOpenSourceRefV1(r.terminalRef), authorizationEpochKey: p.key(r.authorizationEpochKey, 'gate epoch'),
-    actorKey: p.key(r.actorKey, 'gate actor'), viewerKey, evaluationBasisJson: r.evaluationBasisJson, result: { results: parsed, gates: structuredClone(parsed), consecutiveFailures, recovery, requestAuthorReview, allApplicablePassed, viewerKey, stageRevision, evaluationBasisHash } }
+  return { sourceRef: parseTtrpgOpenSourceRefV1(r.sourceRef), ruleSourceRef: parseTtrpgOpenSourceRefV1(r.ruleSourceRef), terminalRef: parseTtrpgOpenSourceRefV1(r.terminalRef), authorizationEpochKey: p.key(r.authorizationEpochKey, new SfForwardedCopy3("/source_146da6137701baeffd9d4c25",'gate epoch')),
+    actorKey: p.key(r.actorKey, new SfForwardedCopy3("/source_2343253a3f5c65fd70b4bb7a",'gate actor')), viewerKey, evaluationBasisJson: r.evaluationBasisJson, result: { results: parsed, gates: structuredClone(parsed), consecutiveFailures, recovery, requestAuthorReview, allApplicablePassed, viewerKey, stageRevision, evaluationBasisHash } }
 }
 export function ttrpgOpenGateBasisJsonV1(state: ProductRuntimeState): string {
   const runtime = parseTtrpgRuntimeStateV2(state.ttrpg)!, run = runtime.openRun!

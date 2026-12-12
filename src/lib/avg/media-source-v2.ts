@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2,hashProductProductionValueV2 } from '../product-production/hash'
 import { parseAvgVisualProductionBatchV2,type AvgVisualProductionBatchV2 } from './media-production-contract-v2'
@@ -51,7 +52,7 @@ export async function freezeAvgVisualPlanningScopeV2(value:Omit<AvgVisualPlannin
 export async function compileAvgVisualPlanningProposalV2(input:{scope:unknown;visualBible:unknown;mediaBriefs:unknown;source:AvgMediaSourceInputV1}){
   const selected=structuredClone(input),source=selected.source,scope=parseAvgVisualPlanningScopeV2(selected.scope)
   const bible=parseAvgVisualBibleV1(selected.visualBible)
-  const briefs=avgUnique(avgList(selected.mediaBriefs,'media briefs',parseAvgMediaBriefV1,8),b=>b.subjectKey,'media briefs')
+  const briefs=avgUnique(avgList(selected.mediaBriefs,'media briefs',parseAvgMediaBriefV1,8),b=>b.subjectKey,new SfForwardedCopy("/source_8036166fadbf7e6199c2d9f0",'media briefs'))
   await validatePlanningScopeSourceV2(scope,source)
   const requirements=composeAvgVisualPlanningRequirementsV1(scope,bible,briefs,source.systemPlan)
   const batch=await validateAvgVisualProductionBatchSourceV2({schema:'storyforge.avg.visual-production-batch',version:2,
@@ -64,7 +65,7 @@ export async function compileAvgVisualPlanningProposalV2(input:{scope:unknown;vi
     batchHash:await hashProductProductionValueV2(batch)}
 }
 export async function assertAvgVisualPlanningProposalV2(value:unknown,input:Parameters<typeof compileAvgVisualPlanningProposalV2>[0]){
-  const row=avgRecord(avgProtocolBody(value),['schema','version','batch','inputHashes','batchHash'],'visual planning proposal')
+  const row=avgRecord(avgProtocolBody(value),['schema','version','batch','inputHashes','batchHash'],new SfForwardedCopy("/source_c21b14712e9ca2b548d82f41",'visual planning proposal'))
   const expected=await compileAvgVisualPlanningProposalV2(input)
   if(canonicalProductProductionJsonV2(row)!==canonicalProductProductionJsonV2(expected))throw new SfProjectCopyError("/source_8222eef82d13d53f03e4f6d1", '[avg-visual-plan] 策划提案、语义输入或冻结范围已变化')
   return expected

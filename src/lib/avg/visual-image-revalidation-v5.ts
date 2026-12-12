@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -45,8 +46,8 @@ export async function inspectAvgRevalidatedRawImageV5(input:{scope:WorkspaceScop
   if(!requirement)throw new SfProjectCopyError("/source_a2b0832a46d63f5fd008a9fd", '[avg-visual-raw-reuse] V5 本地原图不属于当前编译需求')
   const checked=await origin(input.scope,input.compiled,requirement)
   const q=avgRecord(JSON.parse(a.qualityJson),['schema','version','noProviderRequest','contentHashVerified','decoderVerified','original',
-    'currentRequirementHash','sourceRule','sourceScripts','sourceCompilation','sourceContextHash'],'V5 raw revalidation')
-  const sourceContextHash=avgHash(q.sourceContextHash,'V5 revalidation context hash')
+    'currentRequirementHash','sourceRule','sourceScripts','sourceCompilation','sourceContextHash'],new SfForwardedCopy2("/source_4f89c75947d2b3948d7ba4b3",'V5 raw revalidation'))
+  const sourceContextHash=avgHash(q.sourceContextHash,new SfForwardedCopy2("/source_6c36222a7f419b2e6b89314a",'V5 revalidation context hash'))
   if(!same(q,await quality(input.compiled,checked,sourceContextHash))||a.requirementKey!==null||a.kind!=='image'
     ||a.mediaKind!==checked.history.raw.mediaKind||a.payloadJson!==checked.history.raw.payloadJson||a.metadataJson!==checked.history.raw.metadataJson
     ||a.rightsJson!==checked.history.raw.rightsJson||a.contentHash!==checked.history.raw.contentHash||a.blobObjectId!==checked.history.raw.blobObjectId

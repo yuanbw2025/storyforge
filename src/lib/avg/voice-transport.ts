@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -192,7 +193,7 @@ function createAvgVoiceWireTransportV1(input: {
     const { signal, idempotencyKey, onResponse } = requestInput
     const request = requests.find(r => r.requirementKey === requestInput.requirementKey)
     try {
-      avgKey(idempotencyKey, 'voice idempotency key')
+      avgKey(idempotencyKey, new SfForwardedCopy2("/source_2f2de27311e9c84c26673236",'voice idempotency key'))
       if (!request || request.identityHash !== requestInput.requestIdentityHash || signal.aborted
         || typeof onResponse !== 'function') throw new SfProjectCopyError("/source_6f851dc660025ec06e880e89", 'preflight')
     } catch { throw new AvgVoiceTransportErrorV1('not-dispatched', new SfForwardedCopy("/source_664ff5885c13e05e3832694a",'请求身份、取消状态或回执通道无效，未发送')) }

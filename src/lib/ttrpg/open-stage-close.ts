@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Actual explicit closure; its clocks and effects stay separately replayable and recoverable. */
@@ -22,7 +23,7 @@ export function parseTtrpgOpenStageClosureV1(value: unknown): TtrpgOpenStageClos
   const r = p.record(value, ['cycleKey', 'stageIndex', 'ruleSourceRef', 'sourceRef', 'terminalRef', 'frozenContent', 'contentHash', 'runtimeSourceHash', 'atWorldTurn', 'summary', 'triggerKey', 'maximumReached', 'ticks', 'work', 'completedRef'], new SfForwardedCopy2("/source_1e49cedd14762f0aebb7e3f4",'stage closure'))
   const frozenContent = parseTtrpgOpenSituationFrozenContentV1(r.frozenContent), summary = p.record(r.summary, ['text', 'audience'], new SfForwardedCopy2("/source_dec38a5c4d42a0e1120e209c",'stage private summary'))
   const ticks = p.list(r.ticks, 'stage close clocks', v => {
-    const t = p.record(v, ['clockKey', 'before', 'after', 'causeRef', 'completedRef'], new SfForwardedCopy2("/source_3b64c42435ad9942fb849e63",'stage close tick')), clockKey = p.key(t.clockKey, 'stage clock')
+    const t = p.record(v, ['clockKey', 'before', 'after', 'causeRef', 'completedRef'], new SfForwardedCopy2("/source_3b64c42435ad9942fb849e63",'stage close tick')), clockKey = p.key(t.clockKey, new SfForwardedCopy3("/source_2814a2897630d262e8ca8a98",'stage clock'))
     const clock = frozenContent.campaign.clocks.find(c => c.clockKey === clockKey) ?? p.fail(new SfForwardedCopy("/source_9da6b286f37e12ddd2da3736",'阶段时钟不在冻结内容'))
     const before = p.integer(t.before, new SfForwardedCopy2("/source_334e48adc682b4cb58960de2",'stage clock before'), 0, clock.maximum), after = p.integer(t.after, new SfForwardedCopy2("/source_25e3c442e94d8b651456dce6",'stage clock after'), 0, clock.maximum)
     if (after !== Math.min(clock.maximum, before + clock.autoAdvance.onStageClose) || after <= before) p.fail(new SfForwardedCopy("/source_87ce7a293872b504ad8fba9a",'阶段时钟不是冻结 onStageClose 变化'))
@@ -32,18 +33,18 @@ export function parseTtrpgOpenStageClosureV1(value: unknown): TtrpgOpenStageClos
   const work = p.list(r.work, 'stage completion effects', v => {
     const raw = p.object(v, new SfForwardedCopy2("/source_e4c0f4355d45b7d1cae724ef",'stage effect')), hasReviews = Object.prototype.hasOwnProperty.call(raw, 'effectReviews')
     const w = p.record(v, ['workKey', 'templateKey', 'situationTemplateKey', 'causeRef', 'completedRef', ...(hasReviews ? ['effectReviews'] : [])], new SfForwardedCopy2("/source_e4c0f4355d45b7d1cae724ef",'stage effect'))
-    const templateKey = p.key(w.templateKey, 'stage effect template');p.literal(w.situationTemplateKey, null, new SfForwardedCopy2("/source_ccca77f3590c1b250659c9f9",'stage effect owner'))
+    const templateKey = p.key(w.templateKey, new SfForwardedCopy3("/source_1acd2b3a13a0270b7d344c73",'stage effect template'));p.literal(w.situationTemplateKey, null, new SfForwardedCopy2("/source_ccca77f3590c1b250659c9f9",'stage effect owner'))
     if (!frozenContent.campaign.effectPlanTemplates.some(t => t.planKey === templateKey)) p.fail(new SfForwardedCopy("/source_29b6abd256e8033b150967e0",'阶段完成效果未冻结'))
     const effectReviews = hasReviews ? p.list(w.effectReviews, 'stage approval revisions', parseTtrpgOpenPressureEffectReviewV1, 1000, 1) : undefined
     if (effectReviews?.some((review, i) => review.revision !== i + 1 || i < effectReviews.length - 1 && !['rejected', 'stale', 'unpayable'].includes(review.status))) p.fail(new SfForwardedCopy("/source_f3e84107478fb597069fd0db",'阶段效果必须保留真实修订'))
-    return { workKey: p.key(w.workKey, 'stage effect key'), templateKey, situationTemplateKey: null, causeRef: parseTtrpgOpenSourceRefV1(w.causeRef), completedRef: p.nullable(w.completedRef, parseTtrpgOpenSourceRefV1, 'stage effect receipt'), ...(effectReviews ? { effectReviews } : {}) }
+    return { workKey: p.key(w.workKey, new SfForwardedCopy3("/source_a3e99b6f4ce7736b3dc52080",'stage effect key')), templateKey, situationTemplateKey: null, causeRef: parseTtrpgOpenSourceRefV1(w.causeRef), completedRef: p.nullable(w.completedRef, parseTtrpgOpenSourceRefV1, 'stage effect receipt'), ...(effectReviews ? { effectReviews } : {}) }
   }, 10000)
   if (new Set(work.map(w => w.workKey)).size !== work.length || work.some((w, i) => w.completedRef && work.slice(0, i).some(prior => !prior.completedRef))) p.fail(new SfForwardedCopy("/source_e2b3bdc330e5da1ea8473ecf",'阶段效果必须有序且唯一'))
   const completedRef = p.nullable(r.completedRef, parseTtrpgOpenSourceRefV1, 'stage settlement receipt')
   if (completedRef && (ticks.some(t => !t.completedRef) || work.some(w => !w.completedRef))) p.fail(new SfForwardedCopy("/source_ad8303bae7155b3866677458",'阶段仍有实际时钟或效果待办'))
   const triggerKey = p.nullable(r.triggerKey, p.key, 'stage trigger'), maximumReached = p.bool(r.maximumReached, new SfForwardedCopy2("/source_636f15ba0b1be6023c2b4c73",'stage maximum'))
   if (maximumReached ? triggerKey !== null : !frozenContent.campaign.stageClosurePolicy.triggers.some(t => t.triggerKey === triggerKey)) p.fail(new SfForwardedCopy("/source_aa7406297679b133244ab177",'阶段收束来源无效'))
-  return { cycleKey: p.key(r.cycleKey, 'stage closure key'), stageIndex: p.integer(r.stageIndex, new SfForwardedCopy2("/source_ef7eed687f7ae140e3879e50",'stage index')), ruleSourceRef: parseTtrpgOpenSourceRefV1(r.ruleSourceRef), sourceRef: parseTtrpgOpenSourceRefV1(r.sourceRef), terminalRef: parseTtrpgOpenSourceRefV1(r.terminalRef), frozenContent,
+  return { cycleKey: p.key(r.cycleKey, new SfForwardedCopy3("/source_bf68676bb0b81aae484c03e9",'stage closure key')), stageIndex: p.integer(r.stageIndex, new SfForwardedCopy2("/source_ef7eed687f7ae140e3879e50",'stage index')), ruleSourceRef: parseTtrpgOpenSourceRefV1(r.ruleSourceRef), sourceRef: parseTtrpgOpenSourceRefV1(r.sourceRef), terminalRef: parseTtrpgOpenSourceRefV1(r.terminalRef), frozenContent,
     contentHash: p.hash(r.contentHash, new SfForwardedCopy2("/source_5a639871f80a7646a873f78c",'stage content hash')), runtimeSourceHash: p.hash(r.runtimeSourceHash, new SfForwardedCopy2("/source_3d015aa1699d7f085de001b0",'stage source hash')), atWorldTurn: p.integer(r.atWorldTurn, new SfForwardedCopy2("/source_3c9f34eed0f01602fc3a1f69",'stage turn')),
     summary: { text: p.text(summary.text, new SfForwardedCopy2("/source_b8dbcaa64d8f1a9f6d0aa3ef",'explicit stage summary')), audience: p.literal(summary.audience, 'gm-only', new SfForwardedCopy2("/source_26e69eac43b3a01ba97b1503",'stage summary audience')) }, triggerKey, maximumReached, ticks, work, completedRef }
 }

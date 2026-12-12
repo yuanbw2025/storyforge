@@ -1,0 +1,1849 @@
+{
+  "schema": "storyforge.i18n.protocol-labels.v1",
+  "baseCommit": "6a0b69f746f5869b040964e6178b53c2225d21df",
+  "status": "avg-and-ttrpg-fixed-validation-labels-integrated;whole-project-pending",
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "182fcfd18a821c1ffe3aee9b7ec83cd40a4b8baeaea228f43ad4260260ccca07",
+    "rows": 78046,
+    "cells": 468276,
+    "missingTranslations": 0,
+    "byteIdenticalToBase": true
+  },
+  "integration": {
+    "sourceFiles": 212,
+    "consumerFiles": 210,
+    "readerModules": [
+      {
+        "path": "src/lib/ttrpg/open-contract-parse.ts",
+        "before": "0623dc2d9a2b21018a6cbd3a49d1fbfc5ebb47874bb8da65afc1761fb0b330e1",
+        "after": "0505c72f9c3a4214f2a433756cc32756abef81a24c191555cb314a4982dc6127"
+      },
+      {
+        "path": "src/lib/avg/protocol-validation.ts",
+        "before": "008cd4c30fd675cb32f74bf95a9775d6ded1447f9143d8d13d8c86183dbfa392",
+        "after": "3ba93c7044289aec5a7065a31aa1b0125ce06c57de953a5348682fa97a1fa2ac"
+      }
+    ],
+    "sourceRoles": 1201,
+    "uniqueKeys": 1092,
+    "helperParameters": 2,
+    "methods": {
+      "ttrpg": [
+        "fail",
+        "object",
+        "exact",
+        "record",
+        "text",
+        "contentText",
+        "hash",
+        "number",
+        "integer",
+        "bool",
+        "literal",
+        "oneOf",
+        "unique",
+        "known",
+        "scalar",
+        "recipients",
+        "key",
+        "numericRecord",
+        "effectAudience"
+      ],
+      "avg": [
+        "avgRecord",
+        "avgText",
+        "avgKey",
+        "avgHash",
+        "avgEnum",
+        "avgNumber",
+        "avgBoolean",
+        "avgUnique"
+      ]
+    },
+    "signaturesCheckedAgainstActualModules": true,
+    "businessAstIdenticalWithoutOnlyTextPackagingAndLabelTypes": true,
+    "authorValuesMachineEnumsAndFieldKeysUnchanged": true,
+    "dynamicDiagnosticPosition": "Existing projectCopyParts preserves the selected label and exact dynamic key; no data-field changes",
+    "files": [
+      {
+        "path": "src/lib/avg/artifact-contract.ts",
+        "before": "d4447ae3da0329880783233dc2a713bf301ba6527c8326806aae179a3d8f4e1d",
+        "after": "c5650c28888a88f325c2bc24edaedc7e0038ee88f176b10a64e3d7a530180e70",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/assembly-contract.ts",
+        "before": "5053cad016899aeba4c3ff64185907db7dbfd7b95fb2e87fe4a7d3d6c04d4d37",
+        "after": "8151b1e32f9fd61ff8817e798ad675d091d52b461efc0d471d1ffe209b53f5aa",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/audio-dsp-kernel-v2.ts",
+        "before": "62c9aab3d01bffec91f9520f81b3605114cf732136f0ab22b4ac0a677ff177cd",
+        "after": "ed6e2cd5ed3e07def2690af34a03e0de2cd7fa13bf9da8d862b5a32c0525a905",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/audio-dsp-worker-protocol-v2.ts",
+        "before": "4fbfa91bae423cd8a0ba0bd8df26b06df1fb9085a4a3f2d07031e3b3d2cbeaf3",
+        "after": "9aa136a1e608b3b8e4c791271b9db764995c21f168e0cb0e2692233692308502",
+        "fixedTextBindings": 22,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/audio-gain-worker-client.ts",
+        "before": "988ef4b6d6011aacbde798f039d4dfb1505d6461b66f2b5dc7ecdd0da20e47d2",
+        "after": "4b514bde939f24edf328278de39106fc2ca863a03e9d0bf7f4e62d81169f7c78",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/audio-gain-worker-protocol.ts",
+        "before": "26cca49156f80555246dc3a94de1efa4f6d69e9cf10656a808d131e55e5c200c",
+        "after": "b6c2a21cb5f6579574bc6e08225cb45729e9c8b6116caf320524e153d16c52af",
+        "fixedTextBindings": 10,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/audio-processing-contract-v2.ts",
+        "before": "a224c6f54074620abc7d751e2bc57536ea8e35c6a8d6f880788ce2f400d5939e",
+        "after": "18aed08264f2fe1ed000b02f1c1a3e6abdf23e6032d6e79fd432c80e45598a16",
+        "fixedTextBindings": 23,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/audio-processing-contract.ts",
+        "before": "bcee5a1621de8c1b77a068e57b01c6a5d768fd622819855504b1fdf5102cdc64",
+        "after": "2ab8f9661ba0227ac4c45fc74e0e725fe73ee812d1d54686ea5fab79978ebee2",
+        "fixedTextBindings": 26,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/audio-processing-execution-kernel.ts",
+        "before": "8994134bffe0c4c17ee9ba8d3ee50b466b891c51d7b4f2315b9a7d736ff1687b",
+        "after": "77a1dbf709cbc9a59e5571d7be7ee0f9f857504f1f63f28a55a441779662f377",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/audio-processing-raw-source.ts",
+        "before": "816587b694b9ff3c6ba692332160e7d9c782844a34892049ef11613c1546f48a",
+        "after": "bc881ab3869cc45e35352a89ead67171825397be742d2f77089c61b4d01cb486",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/audio-processing-v2.ts",
+        "before": "de37980c9055ea3d24a28feac156e242dbbb1579e089c6a9a07af35bf590a025",
+        "after": "915b1eb0ade6cadf0547e091a0f5540167949b17b18046da0a4bf85bbca03d11",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/audio-processing.ts",
+        "before": "5ed2913777e585aa74b4b2f3727b3392e345eb5064fc8d40aa8ab08a885aa5e3",
+        "after": "b9c655739b955632100606a93ea41a9adb3a61656cb3227788f67a2d5827b648",
+        "fixedTextBindings": 4,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/audio-production-contract.ts",
+        "before": "db8e9ec95a6fedc02f18ccfcabd2190b8221965ee2a33f19e7ccec2ce6e92e8c",
+        "after": "ddff820939dfbdff802d7c6a455eed2afbdcb2290f1cf16cf90941496e8c4192",
+        "fixedTextBindings": 19,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/author-artifacts.ts",
+        "before": "91734d8f6c3bfc1e1a7eb3f6a6ec6fe4652727b7236c4920cf2c554647f19903",
+        "after": "2923f871161318ea6218ce391d7caafbcb9fa5a158d2f8b330c62a75fbbfb7c9",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/author-workspace-contract.ts",
+        "before": "d99cc3456f7ff156e6b8d1b2395ad39e751571d948748255cf9cfce91ee3312c",
+        "after": "fe048f275dde04f134adf1174e99a9b6f366ce15dfd2f9380bc7be052f4f8459",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/branch-origin.ts",
+        "before": "d1903de32740c4569bab27cbf10b352aced4d5306fe4264dab1750f6e4e11659",
+        "after": "901cbe86d3200c206078445a5d84c6e0eef22e00d1688424e331c68ac842efe9",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/character-family-contract.ts",
+        "before": "da7d0d483cfa29a8a922b5051e093cc901f2ec546edd5247f7631ef55e75e1eb",
+        "after": "d5a8aecd2388a2299afe076af42b1314d79d38b3d1e05f0ebfa78ca8b1ec2eb9",
+        "fixedTextBindings": 8,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/executable-module.ts",
+        "before": "6b6eedc44c344d91597266c1680363a80329a276bad92204a73119962a28a97a",
+        "after": "be8d4eb3403198c58d3cdc907ccf3bab8fb2d69feb25ded9a5df194e1e15ab17",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/executable-package.ts",
+        "before": "eb9e45efbbe833173fd19e640eb1fcff4cccd32e771da3ed5f3c652cf0cd9e9d",
+        "after": "d3a501624baa0eec2fdd1afd7778a91b78e976e8035e2b9d7f3d3ba014e632f7",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/image-foreground-contract.ts",
+        "before": "725ac3943bf3feb14d86fb60f1be232c4740f514e762da01013a211fd9d18c47",
+        "after": "55a426c0591b9ec40ea8f9fac70f530305718e672a0cbaea1ce0a73f47114044",
+        "fixedTextBindings": 6,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/image-foreground-neutral-background.ts",
+        "before": "9898007f265e3e7d41f0b3ec858e805a022e8646bcdbd4e17191ba5b42eeeb6f",
+        "after": "40a71f81e80d7dd7ad4a39e82c9449d2fbc4a32486004f5ee66c1bfb072fb413",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/image-foreground-sam2-v4.ts",
+        "before": "5b9f5c6d567ab51e1a57579f7c9dbf6a4c9995114eadbffeaba5696e5a623f29",
+        "after": "8658f3ffdb355ab0a4646f1a7893a74333a96b0027ba10a0988f523ed769ba7d",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/image-foreground-sam2-v5.ts",
+        "before": "d8aa8147f5a2263d6c56cb89adb30daec615d538b7452704151fc31cdfb4dd42",
+        "after": "456f799ce97e6523971d8173003dd6e20f285a78343cd3d0cc524b96043dfb06",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/image-foreground-worker-protocol-v2.ts",
+        "before": "dfefdf52937d543272f4c72e87951e5f044aae1e0e146c429f724213e93c4ba2",
+        "after": "2603b019a52bdfb05b8bd60ba9fbd7d9a9079a38c17abfc92faac2d952dbae6f",
+        "fixedTextBindings": 4,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/image-foreground-worker-protocol.ts",
+        "before": "7d73470ae0b13cc55169ad25715af122530c00a64cfeb79c3c1daa3553500f82",
+        "after": "0fe050f9ff2103bd1a91e32832b096c89e2f18751a9814a4ac62c084ddb893b3",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/image-processing-contract-v2.ts",
+        "before": "6cd50907961a66c1ba08768afb2c001344c2e795f55c5f337b8110fbbe37a6a8",
+        "after": "4756d12fddaac813345546044987291733b422c385e56130b0de1692fccab38c",
+        "fixedTextBindings": 5,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/image-processing-contract-v3.ts",
+        "before": "2a86187a403d88c200c88bd0e5c640b16523b8f09029dfe3634362a31d8b5394",
+        "after": "48f27f095c238e659d7c4e09a0aacea439a4f87ee473d5c062d3462f7671bdf3",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/image-processing-contract.ts",
+        "before": "6a5d09a9fbe473ca3002d051aff57cd3b223e5cdd54c8cf3fe5a93771a2544f8",
+        "after": "78abb9c058cc91c5c89229c93d57b60b223cde273209e59e98d3b4a83466dcfc",
+        "fixedTextBindings": 18,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/image-region-composite-contract.ts",
+        "before": "76381cf16cea81eb24198d054a729cc84febcaf42a8b4b24d95c779942fa6cb2",
+        "after": "2edd1f7d79befc8897a7bd890da7a19f6082fb015a43d211364c9dd5aeb77f82",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/image-region-composite-receipt.ts",
+        "before": "401d386ff0ecb1fa916eaadf79cee10f2161f60c16d46907e455a1bbef80b751",
+        "after": "b2ca11eeb868a32e16cb8b49fbcc574f5b26dd9dadb1af2662b36ac6d71107d6",
+        "fixedTextBindings": 29,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/image-region-composite-worker-protocol.ts",
+        "before": "bb24bab81710832a03c057e847736c0611614e6389dc8e1c741f166b48be6de8",
+        "after": "e5b8bf58cdcdc4a57d065edb3c5c7c0b49749794396ce6a6a27df475609d6ee3",
+        "fixedTextBindings": 9,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/image-region-input-contract.ts",
+        "before": "9ed9f010dd5f4727e6e119255cd99cb9adae3aaacddbb468b734f576d7d5fc09",
+        "after": "124289018224595ac2445abde53ea33989cc07b32b73b2e6ae187c53d43b12fc",
+        "fixedTextBindings": 12,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/inventory-commands.ts",
+        "before": "4cfbe3c772f153e72bc7a3a2ca2d2c4868943390652453b893ab7986e384cafa",
+        "after": "1818f954bc855552b39eaa5983ca7d3a192e6691d9f62027b3c632d8e3471b7f",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/inventory-contract.ts",
+        "before": "b2537d6b9d38f83624797d4cc3277bfd30cfb04cafcb48c7ca0a700a060e8355",
+        "after": "acb87dab4351d71cd421671955552be8a70f81261e21146c0ce395f24cf2f0c2",
+        "fixedTextBindings": 9,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/inventory-runtime.ts",
+        "before": "7adebbace3167cc96dbca66131dc692e7cf2095572b0973ebf638c3333932c26",
+        "after": "a83d3d6ff5143b48b2a1c4a2d13e0adc01cadeb5d4c4898e34697f79add0daa9",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/media-generated-reference-contract.ts",
+        "before": "a6a7674b8a520258ca03a1046782cdef62bb5ec681583a1f0406486870d21397",
+        "after": "7a7d65bd4a6a18b946df3fccd09141ea06693321e25511c35d498a75158bfbe0",
+        "fixedTextBindings": 38,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/media-production-admission.ts",
+        "before": "174fdbcb9931083e96605a52647dc162d4f0984096d2c17058dd7fa0bc4f694a",
+        "after": "030f6e6e61efb0766caa5973cc16c309a0cb897509ccebd34549854ba3fba213",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/media-production-contract.ts",
+        "before": "d1132d50875895bd289b3f9ac621542e99b2d21a6e44980dd3d7472d72a760a1",
+        "after": "96c71d3ed2e3aa56767d34a4d7d63169c937d15dfbdfca66df7167b3a1bd192f",
+        "fixedTextBindings": 10,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/media-raw-contract-v2.ts",
+        "before": "9f0f20ad42b9930e8211e183e3c10c4b464df707f9610fe421bf84c6489e9b1f",
+        "after": "5a754f6459f5cf3db1ceb3de53ea5195158d60d2aeb902053424dd8b8cc04d03",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/media-raw-contract.ts",
+        "before": "521ff49a698f251e0d642e04399bdba17290c0a756bc0b66ddca9243d1aa68ca",
+        "after": "5f9b796cb45990565edb261fa2861d158ce4824757047f0fa66263d5e11291fb",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/media-recovery-contract.ts",
+        "before": "e0180a026f2074d5fbfab27a74f1161d8fc3a0d9239fbb6cb96402e192aaa0d7",
+        "after": "d5745254dc9fa9d2565d61375c5cfd441128889db3fb07259d1d1209f2ac2b08",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/media-reference-contract-v2.ts",
+        "before": "8982ef1d1a371dd98ec1d0e72e085f893fffb2fad71f8101c0a96f1d90f42a58",
+        "after": "15da49f1cdcfddfd5927b465886ce347ca4828edec1bd2c82aea34ef3ae57c58",
+        "fixedTextBindings": 4,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/media-reference-contract.ts",
+        "before": "e9d4e8f528cca4c144c76e73277eca48b76f99b36af1c9e90fb7859da0fea7e3",
+        "after": "ac6a5af940d27f5b0a8ad30a0e9e3b064c02c17c64f69f454420ef60d92cb39a",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/media-source-v2.ts",
+        "before": "1c13ca09385647a148c5b0d2e7f577012b48ef6ca8ca5851e08b54d3534daab6",
+        "after": "4d10c2cd60cb89fddf6ad6593369f9874328ec0d13b52737e474cd60a91bc57c",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/media-source.ts",
+        "before": "f187feec05abdccf3169b4b11c24d3b69bbf08213d182aa2cb21b9c1d3092540",
+        "after": "b4671b14aa9cf327a5eb9b8dc46f24f67ff63686f3c06bd92a7ff472d61b4b68",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/once-audio-runtime.ts",
+        "before": "410298c901080e34e7d348d170cedf4f3301afc9135635d3732789fe16c7fcba",
+        "after": "723e26447584d5a9fba88fd2fd6156b10252cc5a4d2e62ab3cc1c4d50c80ca26",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/processed-audio-choice-contract.ts",
+        "before": "c3d62a3e20987e8808f2c9767a857003a5fbaf1b25c165053704cb458e14d0ea",
+        "after": "786db4b9ddfa137eee417c38652c702d830d869ceed344a76e9ce0181c5c76b4",
+        "fixedTextBindings": 10,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/processed-audio-consumption.ts",
+        "before": "7e2d4d336c6629f4b18b7bfe25826720b11e406012b7adfd4699843e734d99b6",
+        "after": "6333243315d706cfe349c0984e30591a259bc0c53d3c9f6ea65102949d3705da",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/processed-audio-contract.ts",
+        "before": "f2dc4f8348f0a11b29d483b35b4a9d88a8bec83acd99eb6ee870e661590fb1bf",
+        "after": "3ce09b400534c37798a0fd47fe60ea486938a1ee563d8c76dc0bcbedacd3e289",
+        "fixedTextBindings": 18,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/processed-audio-source.ts",
+        "before": "9ec22c9acbb42a9bea36850f6c1ed4d5977d6626be789453159f507c43a5ea04",
+        "after": "b1ad2e816acbd9c20d92f23d45fc70f9da54d5886da536d58e340cb018cbb4f7",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/processed-sound-frozen-source.ts",
+        "before": "137e53a093dfcf176a350db89c0094b647edd3c2d3d311275cfa8af30d254c12",
+        "after": "a0f65419982d3b6d7c04338c9fce943723a8bef4e834c4020363500fbbcbb301",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/processed-voice-frozen-source.ts",
+        "before": "21ff26ee531d99bf7acc6e8e2d2a8b45020e5c05c1ba496f31fda81893fc19de",
+        "after": "7b84dc290a67d17fb57d9ce1ea0741f4fa1989cba8bc996f49ce83eadab8a48a",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/reading-contract.ts",
+        "before": "e69cf648cca3d063512a47fb8ba5cea327101d0b1ed435c8b5df70319198347a",
+        "after": "77302722af23c2242414dba7f3a290e5a40f14af51c3b36d30fa50464fbb3a26",
+        "fixedTextBindings": 6,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/reading-runtime.ts",
+        "before": "9f91c2b10484adf1b1981352cd89f51253a7454356d87800a19b202b4f88c27e",
+        "after": "f73be312d844a8edfbbf4bb3c9db1a7f8b755f939901c716669d66d4bfd5ecad",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/runtime-contract-v2.ts",
+        "before": "35bc860648b2026af5826b821ba87f223551816699fa608013dcc0efc1b48f05",
+        "after": "addb9f556069de52d58ad434b3a1fbd929a0884b6b312824eaeddd11f797b96e",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/sound-audition.ts",
+        "before": "27667e4eab80937cc05eeac3dbcef4d652f3794ed2eac642611932f6cdcd36f3",
+        "after": "22276b4024f530aff9a17de56d362b9aa5ff2c5f2949c376f9571ea29a328779",
+        "fixedTextBindings": 4,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/sound-choice-contract.ts",
+        "before": "b69597d99cf6657386961bb7f39993d66f6880a11a9ad23fcddb603546606cbe",
+        "after": "5b43e02cee35168fe8e187dd4ea94b10966b1b08ee70eb0b0d15c1d32b922082",
+        "fixedTextBindings": 8,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/sound-decoder.ts",
+        "before": "bab3f5d80d4bda220de541be3cdcd88840a9affd3bea7cfe9f95b1b8a09efd2f",
+        "after": "a6277b8957459db6814af8f5c411f57118e85760bcae1a98d290b430a827f8bf",
+        "fixedTextBindings": 11,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/sound-draft-contract.ts",
+        "before": "056214da188dfe130c97dc7dcc0a6c7424539e31cf856e9648db6a69e57cd175",
+        "after": "bb171871297aa73e7141dbeb90cc5bdc23d76e1a85d9b05dab06ea969874febb",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/sound-local-repair-contract.ts",
+        "before": "1a745bb2af8baa1be778f3e584e89c2f8092d17b16958e15286beba9d56f067a",
+        "after": "b5ac1ead875bb659ac953bd7651c43905e096c4a965fad385590c26f996112e1",
+        "fixedTextBindings": 12,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/sound-plan-contract.ts",
+        "before": "9f88d80008561de55b02421b2dc3fb9f2b7ca3995d2ee22ca7ec35b0418b0cc9",
+        "after": "3e01595fdbb4534abb0e2553b2d320d750ae014d01c7b71b54cfb3a3dd6e918f",
+        "fixedTextBindings": 12,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/sound-planning-evidence.ts",
+        "before": "1c687f67537d18b1db69431eebd2f06df7008a63ed5b23c9e68c8efc1e341b5b",
+        "after": "260a595a2995275b4ecd91a5f1747f1416f6c7e2033abd6dab310eae71cb092d",
+        "fixedTextBindings": 9,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/sound-production-admission.ts",
+        "before": "13ca2aa58d44acc92b8d492dfb38176815a6af7ead30f5a005f325c7e7b8a179",
+        "after": "8a7fe17625a156f5029901f3b32f6177133a7b1e866edbe7bc54a11864339e17",
+        "fixedTextBindings": 4,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/sound-production-brief.ts",
+        "before": "8a69d76171f09908ddb86806312260a0147bc2bfd60ff91270bcf9b511fab82c",
+        "after": "98eec4b0f6963fcc1044b35e11f64db19354d2f410c3706385495609c5a4cb20",
+        "fixedTextBindings": 7,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/sound-production-plan.ts",
+        "before": "7c46d9e9b7e0f3b531e335a2a2a15af8602ba2566840604df8445a92816798d8",
+        "after": "a2c5f8e78e5889f22fe5228c97e9c027c85dd643676ef43c873f77020b9c2bfb",
+        "fixedTextBindings": 4,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/sound-provider-contract.ts",
+        "before": "71be3f0c7015c55fe6493d16db8dbd0e311da45b6173b5b5b8459dd4e7313139",
+        "after": "523abb3d308ed1c5f274eec59557e874d205ec498c10df46580b83766f7e1be7",
+        "fixedTextBindings": 11,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/sound-publisher-library.ts",
+        "before": "b0468980fb29d203bc8063065e62f5b1538bdab0a57b790da1a0857b7844c28a",
+        "after": "a8a17619e8e42af86347eb0333362dd2aaa3967965b6f1b44294f99ec6372981",
+        "fixedTextBindings": 8,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/sound-reuse-contract.ts",
+        "before": "002504edf649881f08f7beefe7e45d3eaa6201bd421c3ff78a2811eeaed84674",
+        "after": "b73c22885f245149ad26c11834daaa15aad2a2ab20b9a8b418893f958b33e1b8",
+        "fixedTextBindings": 5,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/sound-reuse-source.ts",
+        "before": "c9aa9b69a1fd81829b8df835206ff6a0179cdb3363b6c73201d146bfad7b4d88",
+        "after": "59b71f1b627bf1c945ed009e7b25f6407b5ac2563cd6ddb79cfa53fec7ff5cf4",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/sound-review-contract.ts",
+        "before": "406b04eac6634227847858c67a41e3bc3f00790824cc4eb2bdf8fc5b96fbb576",
+        "after": "7172f129ea233d61a5b8fab705fa0fe306a1b7a63b88d2ebeb229cf42d988d9b",
+        "fixedTextBindings": 21,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/sound-review.ts",
+        "before": "23f28ff87d696809604e51e2a61bd764698b0de94a71f5c88d1dc1ea7bbbbfaa",
+        "after": "5e0669398a52ec0659a83b5cb60b839e0ad1d95c036ecf2fb23dd856e0fefd91",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/sound-role-proposal.ts",
+        "before": "923c5061254bfc98b13ecbc7979b2919d0a0066d8ec4cd9db59ee895657d8c7a",
+        "after": "c7f379f6e75488dbef178d96c798f0773cd1753865bcc693c2f645ac14f73d1e",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/sound-scope-contract.ts",
+        "before": "d509f7116276f751bc64ff6be27631d98f2fc17a1ebc74fccbc8d945446ab761",
+        "after": "d635d5e2c34be9395f8f879f27f983a756358179845284ce75e4e35fa80bba16",
+        "fixedTextBindings": 33,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/sound-transport.ts",
+        "before": "5ee0c0385f583d2a1b2889c8c71078f70408bc5f942e7ad0ce15e21a167b6e2a",
+        "after": "48de8b61fdae9e070c68cc3a5c1c635ec3302a6253c9e64d0f0c07632055cac0",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/stage-image-source-contract.ts",
+        "before": "14279296d658b6cbacb96102644961868583a7b81271c2fde6713e82c52c535e",
+        "after": "ef597b7ab175ae7e4fa79eb361845c2a1608a17267f7a477933f5adc6cd43709",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/stage-processed-sound-source-contract.ts",
+        "before": "401b381b8262dad4c0e651ce4d4962d38785500c3d4111fa0ff6f0a9e0681cd0",
+        "after": "39e46cdd86e3dcefd0552f6ae465933d4c06865d8e96e5b430b88ec285986b17",
+        "fixedTextBindings": 19,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/stage-processed-voice-source-contract.ts",
+        "before": "415912925e1d4794b033a25b5ffc6d86b49ff1e6e87de67f294c599cef679c24",
+        "after": "9f3a8fa70e42e5dad8d9cb7e11bb5d0333c70fdb03251bd046d5c0d8650ad33c",
+        "fixedTextBindings": 7,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/stage-sound-source-contract.ts",
+        "before": "a5bba4776ff3ab9bed126e119123aebbe5e228bce2f700ed1d4657db41335c4e",
+        "after": "cb92a9b9a56fc603eb60885b598ab68fc750ac7e87ad12a6586470bcf5d0df00",
+        "fixedTextBindings": 16,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/stage-voice-source-contract.ts",
+        "before": "500c8c9fd61f1d0e989acb9f5d4a1a57ac4a745e0f3643a8a62a93e6a9da4bdc",
+        "after": "dd11cc718b2f38113ac9c13533bbe3bb86fbc57eef6715b5da89d24a37346851",
+        "fixedTextBindings": 12,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/system-contract.ts",
+        "before": "0e6901d14f548f9b816ec2beae29b2bb26c215387534b9df11795b6d932dd480",
+        "after": "556e23b4119a2f337ce54e339247a809e3f2530ba8ddd2e09ff1ff12c9b5a30a",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/visual-held-image-failure.ts",
+        "before": "ea6e3ac380d0c9604242895442e46f870a603dcd46272a7d2eae0b28f1c4e634",
+        "after": "2a8755805c951403a783f85fbec033fe212d10f30b47b578f9e5db3f7172a49c",
+        "fixedTextBindings": 9,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/visual-held-model-auth-failure.ts",
+        "before": "6856d9212e8455b9f1b6d72a981df901d67cca3045026fc40e6f2e0c0401c0bf",
+        "after": "b2b69332cdd34e96888d877d697335ed78804b72fcf4ebd718018c6001bc111c",
+        "fixedTextBindings": 8,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/visual-image-reuse-contract.ts",
+        "before": "9cea8575b598a28cf50603f9c1159e21c8d486207982fa47571b4389353d3e7b",
+        "after": "39a0ec6dc65a9f4ae248aa2f58b16398b5a2036a45ec93beba4f5ef44b7003e2",
+        "fixedTextBindings": 14,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/visual-image-revalidation-v5.ts",
+        "before": "66fd44f4902d2c7834f4851b1432f95ac33641ded67ff58b8c997896ee6a7618",
+        "after": "704e9da77f2f218f8002710924136d1fe8a13e4dfc62b1b4b08153d571ad70f8",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/visual-image-revalidation.ts",
+        "before": "3167c934c8028c2743c6b4e326ae2a3e4d4cb2152a5f3da349fb6a15f302353b",
+        "after": "3203a11d543670ffd3ed5d30629d54b7c40417bc35c7cf8f451639d28ed56b35",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/visual-planning-brief-v5.ts",
+        "before": "2618ccd0802d86e5bee885d1c94b415a28f0429a07af2498f7114d20ad41955c",
+        "after": "bd9ad8433a43ec1b43649d2438f4cab5e3a3609f75669be853d86621e3e9dfb8",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/visual-planning-brief.ts",
+        "before": "f8251747b2968a395d361820175d8f1d88466f02da533185378ab060b1586fb7",
+        "after": "9449a5b758bae785f60f30a650e76bef9397860de48292502d5825672ee4a16a",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/visual-planning-contract.ts",
+        "before": "fc4f366770e10ce0e0c0f3e320af6ad0038f8b4469f28faf9d5d8809d34fb52d",
+        "after": "5489b5761bbe9fa1ad1a312dff71ebc669e273e32ae6d6e9178dab3560d40d73",
+        "fixedTextBindings": 14,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/visual-planning-evidence.ts",
+        "before": "0eaaa47f26ac16d18eaa524b89761682d163f69ee0b3c71b98546c606d0ab0ef",
+        "after": "fb1d20e317e7cc7b7ab1494e45ecbdabc1c66a624edd6170551bdf73c14c741d",
+        "fixedTextBindings": 4,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/visual-planning-plan-kernel.ts",
+        "before": "cc56258a36c4f7f2927ca55551b4fe7cb019ec165bbd9b89ea3f6df56704673a",
+        "after": "939e2ae6551a40ceeaca1cc927f5174163009509b49228e0bfe2f2e37bd71680",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/visual-planning-plan.ts",
+        "before": "5db95a6952b108d927a164cf3ce24d8415e1c75d96ec13eb27c62e0f736aaa2e",
+        "after": "5a3fa07a3a37189807506ba4e8923168e2df98761e7cf3bcf85fb6acc37616b5",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/visual-planning-reuse-contract.ts",
+        "before": "efe1f9e794bb38c550d0c9da131399c3cf419e9fd430552bed7a472501add81b",
+        "after": "9cdc0ebf6b7ff396c1ef4e45ed8297687c4bcfa3a8517231bfc1d99fffc5e5a5",
+        "fixedTextBindings": 21,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/visual-planning-reuse-v5.ts",
+        "before": "0baa41c8b03491c00ada068698663ab5137ec020c2b7d18327a77adfbdbc09f9",
+        "after": "2a14606955bdc81e8c39169b591d8f081a313de3c5ce23fbb8b8ad1f0ece7b59",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/visual-planning-reuse.ts",
+        "before": "841947cecae8727dbfa7267b642967ddf2889f4723b956de0270235c739b6b4a",
+        "after": "b7313fdf2823e1072b34df8dd756374872698c06a1c028b94da74e26aac3a4c4",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/visual-planning-workspace.ts",
+        "before": "324ff38649cbbda759a84bb0309f06263a200f0e685fff59dddc8a6bfb044bc3",
+        "after": "49ba7a563bd421d7b226b3887e567c9f7555843f168c9eee4912af91f9410661",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/visual-processed-source-contract.ts",
+        "before": "3a0e04398cbe3d60f1bf6f72df6ec4c6b1b51e1e59bd8b0b505b7d54637e7d6d",
+        "after": "8fc8fa0ad0ce7e7d41168ed339d32a006d616f8073824696c03a155a8813bee1",
+        "fixedTextBindings": 22,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/visual-processing-binding.ts",
+        "before": "665f928a7c55736dc45c33c9937f7cb354f915afd6f7a6df764c0a67058274b1",
+        "after": "d9b27ec5689d953dae3d6de22a4260b37f2474a003750231c0125c0d29988f9d",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/visual-region-source-contract.ts",
+        "before": "111105e374c9a2ad90ccf91804ee36d34f6110671213d598b1b8b02a371b3404",
+        "after": "04254b5b12c9bf9582a9461281347281d14133a368eed8d82f611f5f049194a7",
+        "fixedTextBindings": 16,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/visual-review-contract-v2.ts",
+        "before": "ed798d5b5ec8c1a10a30a1e876565e3279a9cf1de0cfd818187e85ed7be22935",
+        "after": "ce30817544328d776a94a2d5cb3b6a450445d1ea35a32793cdbb8bfe87c17477",
+        "fixedTextBindings": 4,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/visual-review-contract.ts",
+        "before": "4005439929236317793b4a393991e2625d6dc4f2408f465929a3138d91c96c62",
+        "after": "e7cefd602bf164b496d9f5385d43c2c4e1c08079c9704b8116e3ae045758661c",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/visual-role-proposal-v5.ts",
+        "before": "1b46da1b55c33d239cafc71c5650bdb7f1c667c3f089e3719d83d31b317bb39d",
+        "after": "3a1f4f92f96467d71abf43c385a91bfe2d507aa66a9f91281b78221f81c7b9d9",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/visual-role-proposal.ts",
+        "before": "f486327ddfcc57e8c38fcb4c203e0e9add1d54aa437ccd865708734c07746328",
+        "after": "f75249b33101955dce31bc970b0f6a58aab33a580de9ca9a3ac417e54aac2a21",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/voice-assembly-contract.ts",
+        "before": "147a7c97ada7c2fe996c357231c51a9f9f5d0bc810431a9efdb96f77e850ddb9",
+        "after": "562135c2636346cf3b5a5401ae5a5803b0496289cc8f0227f21cbbf610b49f8d",
+        "fixedTextBindings": 20,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/voice-assembly-storage.ts",
+        "before": "110ce12cd343d1a49f7b6174e84302f5682deba96843de47d01e329b4f41f0e4",
+        "after": "4ab5eac41abf6acaffbab6c49eb01e339466d8ca476c54cb40dd256e1cb69818",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/voice-audition.ts",
+        "before": "77759e734d2a225f5f008a9b0756a7381a03043ef6b76f6fb81ef8eb216922fa",
+        "after": "89955fcd9668ab7336e8d9cf71364628451ace2e208301f9e8e164a70340ec3c",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/voice-choice-contract.ts",
+        "before": "6e914dcd98b04f3b5b0d2272ff39aaf12296561b5f73f936f011481acebd23f5",
+        "after": "970b64e67ab57b230d3437b7206a7b4967c80477f0cd5daca3506c523199338f",
+        "fixedTextBindings": 10,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/voice-decoder.ts",
+        "before": "0f2c33eb4b62c4cb04370f3d3dede8dc8601c37801339e9b73952086ad393af9",
+        "after": "c9d4bde9dcb6d9d9ee275d656dd85fe6bd5020f9b3ca46301a7598c5050d4686",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/voice-draft-contract.ts",
+        "before": "f53c39478e6a6d8db3146f6f478e947ee7a847dfe04b66405362af54c9ca72ce",
+        "after": "765f46324871068d80e84ac958b7fdc683a546a12f61a9abff1b1c4525735d78",
+        "fixedTextBindings": 7,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/voice-exact-storage.ts",
+        "before": "84998342df51807649b1f076791baa2d6190a12fc5125799aef99f59f8be8935",
+        "after": "e7d85ee7ffe4a8d24a2ea72ae28832138d701a5c9c61143fa13bcbd806402eb0",
+        "fixedTextBindings": 4,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/voice-local-repair-contract.ts",
+        "before": "4b403f63ce0d39779ec94fbe0204407433b3461737e75635bed8fd143f741056",
+        "after": "9757b8a4d62e9f824a0cbb69d0aa4b9204eb3fff5539c44d60187ec51f6c22e1",
+        "fixedTextBindings": 11,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/voice-production-contract.ts",
+        "before": "ac49a88c6b237d966f48ee0346a28f3567be4f7423700a3ebfce22b2da557e43",
+        "after": "16787db47529b9d3003426fde53434d969eca24e98124458cba18adbc99ee21c",
+        "fixedTextBindings": 13,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/voice-production-source.ts",
+        "before": "17d21ea25cc32902ac70cd154d84df83cf5513934e04fb3f0f7f15924107f4fe",
+        "after": "3461ac3022f78fe38df157f53a9246045ef469cc7bf04487db060db9c0083575",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/voice-raw-contract.ts",
+        "before": "0f868430f9cba382faade2f7ed39cc1cc78a6019b21d10707d55da7a0f1b3cf1",
+        "after": "000f1f6e25ff48bb7160c450433500631459d84415729a4249d0582f55d33470",
+        "fixedTextBindings": 17,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/voice-recovery-contract.ts",
+        "before": "48b713e4bf8f6f1291ac796c26a0726288bfa77fa611f0db98db890ee2e034b8",
+        "after": "1dd5e4a07a0c7f47d185b00de9fe5fb872fa52273d365b8c8c4705334bec1715",
+        "fixedTextBindings": 4,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/voice-request-contract.ts",
+        "before": "7849ce78b66a085411ff7872b661a2d908537d3fedc8577202bbb8af21861224",
+        "after": "6308feb065a2ea17eb71e1b7efa1a3d299e3a4c8cf2f2308881cf68980eeba96",
+        "fixedTextBindings": 18,
+        "helperParameters": [
+          {
+            "function": "exactIdentifier",
+            "parameter": "label"
+          }
+        ],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/voice-request-safety.ts",
+        "before": "c3bd3e86c6c86a29aaa76828b5e9e9e39819ae615136e69641d97f41aa1e1ed3",
+        "after": "75aa4298e4d45ae6155b9e916ce5906a183c70f77e4ddffc815780b0bbc3a941",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/voice-response-contract.ts",
+        "before": "b25b10d37e4647583a133f66c1cb126ff6e55608f751746f0f1a514866452b77",
+        "after": "9a8f28b777eb2a81fe447cfcea312530a6f80e843c6ccc591168a795267a7e6b",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/voice-response-proof.ts",
+        "before": "298a55beb5b4e2913c457683ab6b8afff5e8a359cb09b1284caa2a120ea623cc",
+        "after": "e5b47f671de03dda919d57b599143e77e5a6490a016607dd1a4ff94229f7122a",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/voice-review-contract.ts",
+        "before": "08bde323c056d061f6e6ed87e7f0bc09b0f5f36fec1c477fc3ec6bbcdd15c9b0",
+        "after": "daa1d3fe397aa6d1ab1a0aba21d2a2209c2ed8c9d91b9fa64431735b988856fe",
+        "fixedTextBindings": 18,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/avg/voice-transport.ts",
+        "before": "76655d61e891ced35162988878f46be2582870fbd6ce64351c15b31fe589a199",
+        "after": "2e63b69bff04f53d36c586a3be865b0cb1452180b6ab0634722c4b1c449e3eb5",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-audio-contract.ts",
+        "before": "8812a7514cbb9e519380070b3c2dff4715d16741327e96c40448cc6711d21c81",
+        "after": "bf782ff4ccb5abcc5e081a01ff1988931eaa9911d1bddca22adca737a86f3cc7",
+        "fixedTextBindings": 5,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-audio-reducer.ts",
+        "before": "3fbafe5eef31eee685455827348f89eaa8ec178a9b833be443a4338c5d96d1f1",
+        "after": "c673b495109167bcf790dd45b2ffb38c7360c99eb703a51430a3983c19bd1eab",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-audio-scope.ts",
+        "before": "6d6feb9b884a6e0aa912bf3d0abd8085ece6b29c4e66e0b83078b3aad4b387c5",
+        "after": "39d769c70a0de9c90663ce20cf715b3d379f6988a5d50bf6c8920d611488415b",
+        "fixedTextBindings": 5,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-audio-service.ts",
+        "before": "0b0ad089f7d38069d2c4e5b12d7a1f834ce01ddc5d0f5934bb8f2b3a9a2e6f70",
+        "after": "00dc6aec934dd8ec673db5d446c434c34d491bfc6ec3eeec50ef3277c0d77af4",
+        "fixedTextBindings": 4,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-authoring-seat-plan.ts",
+        "before": "c4cd179eb1d722a741a4eb4cc9eb2fed9c59e9a2924c6c9c3e7d7d64493eb98b",
+        "after": "f07121cde500ac9aec9eff6e542fc8c36b45fcd900efa1a80dbd1c79477c7d0e",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-authorization.ts",
+        "before": "dc0dbb9c79d87a510b71089b49e675df2a2acf6f59b687955c1e181a3a776f1e",
+        "after": "a41989e361a7122eee0da25384ce80d46c985a35b7e9102ff26d19b6d153fc70",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-branch-contract.ts",
+        "before": "db846d9ce05a35b7882eeac0f32d9176901b81c221a6796642bf613c7947c451",
+        "after": "1c83d638fcccf20065d82fa6d8199626dd2736ab60662a6572de4d82adf01017",
+        "fixedTextBindings": 4,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-branch.ts",
+        "before": "31edc3f5f26a60332023d044d360a7b4e978a98ed15329c9e6abd46a8ec151f5",
+        "after": "f959828e09a7d5ef19744edae10d285647eee2c0944d61d3ab8363fdb699e2e5",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-brief-output.ts",
+        "before": "ae10d97465fc5f125d9eadbae78646ad7b27529b85c7e2f182c8847e923184d9",
+        "after": "d9bef7decc70819923a3724be5f8d6b83eba85db3ee4d82fdf80f170498aee84",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-common-identity-contract.ts",
+        "before": "375ed51c41003348b016aa29f5cbe890511bc7f9be32fa7f1218e3afb66066a1",
+        "after": "63cd4fa4ff08743ddaea0a5ee0f7a1e670e029d33bf66a564eaaa47eb30b8719",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-common-oracle-archive-contract.ts",
+        "before": "afaf1bc25e410c90e8ea88da672ca80117c3e4b188420e271077696c5f4bb563",
+        "after": "cabce1f3d4f2ca3ac6ae1abad0cb4c7c985cac3f94ddbd4e59d1c9aea8752a20",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-common-oracle-desk.ts",
+        "before": "afccbc2b09073aebc7e9551cfb6f4b2be0979f1dbde104381711fa2dec67771e",
+        "after": "fb62dd1627b6c1cae1608047ba9947af33dd673012f2f2c461289289a52a2ed3",
+        "fixedTextBindings": 4,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-common-oracle-request.ts",
+        "before": "70ad0739e54fd8fdb18729299338586effcbd7a3edaf78d1f6a4949cf750562d",
+        "after": "c4d2e02087d4feabcb769ccc362463e7f3fc4c00c37b9e34de52898b11abdb74",
+        "fixedTextBindings": 9,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-common-oracle-window.ts",
+        "before": "fe71a1990b4e14df817a6af9cf29717b31aaf0e47bb74d7996c35e6069e63d03",
+        "after": "efd7ea7c99027867706759ac6e65ce2aa9a188f228457941808ddadbf20a1e27",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-compatible-opening-contract.ts",
+        "before": "2ff54ca8a457ec61cee762f3f5966cc5b2af0a5327568cbf66ca82ec92a8ed82",
+        "after": "df43db5353ab544d186fe481ee735f63b7f2a2fcabf4ab62fdd33cef3640469d",
+        "fixedTextBindings": 7,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-coordination.ts",
+        "before": "28878118950b22773fd23ffbf6fe49485c2aeae04f2f1680b1dc465ae90b84bb",
+        "after": "c85c3709406bde66341fb204d002bd97e5ab606ae288bb766054ae64cc8b4e37",
+        "fixedTextBindings": 4,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-entity-contract.ts",
+        "before": "d3196403548d228e977f8f3d16d1a30206abaa09831654f73e2bae4abdf11078",
+        "after": "70630d13db63002af9f527512eb8def663325d8412e02398e6d3391409262cd3",
+        "fixedTextBindings": 12,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-entity-model-contract.ts",
+        "before": "9e6de0d6da50ffdac75092181bdc0709fe0e0ab9461af73b9d4065225abd8303",
+        "after": "20040283f20430ce9cfae72ec3d868512b188c44de0f7eadd78445c3682d1690",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-entity-plan.ts",
+        "before": "6838e1d31d8cac6bc830b2556fd34de852e999828ac252e73aa59d0f58158ad5",
+        "after": "284b1cbd6cc33465dd2bcb568f27863712ee8f87c2ef648851ccd08e8d0c1135",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-entity-reducer.ts",
+        "before": "e4e2f118199430d361334dc28804a795d917f729b27b8fe0626523e65c9cbdc3",
+        "after": "0dcebc44dc7d1f78e37e4d4a9a42c60e6bd781eb24b2bf552c5e4c74282cdf72",
+        "fixedTextBindings": 5,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-fact-desk-contract.ts",
+        "before": "3411fd3346d7fb189a1bd1490b498683b53b9a26efd583ec36115977f1cf75f9",
+        "after": "afb8d8bcb0547b5252cca9f7e9e63c5f5944cb04c292f8d971e5cf178092beae",
+        "fixedTextBindings": 4,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-fact-desk.ts",
+        "before": "1e7856474825c75080067847782c7691cacf241c20ecce5345c69553a5963782",
+        "after": "6e93865dcebc617c1d66716233f448cf946bedc331255950ff371b0df0de10a6",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-fact-ledger.ts",
+        "before": "9299f3d749cdafadd7780fe5365409717d5d9d2bb2066e90b9931ccb621d3060",
+        "after": "c2375705c92a2236324b4fa11d1895074f181447de1eb1ce410da8de10669f35",
+        "fixedTextBindings": 8,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-fact-reducer.ts",
+        "before": "9ca174de06a2f375cd76770506ce965389e4438b1f6022e33a13c30cccc30988",
+        "after": "e0fc4fc2ba725733bfbcc64fac362d5bcd8b58109d7f51bc9e7b1d562172d8db",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-fact-runtime-references.ts",
+        "before": "d59e84d53cf07f287fcdf8b5045ece19b385a01295f4e3901b9d4adc9e3cecf2",
+        "after": "acd9d94a115983fe9b1967838332a16cafa41ebcb2a09b81eea1b729028a0630",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-gate-recovery-reducer.ts",
+        "before": "f9dacdef16b2cc12fef5a9823c690c9a6a138540377b87a294fc2e0b79a21376",
+        "after": "7fa200b30b7a078c116bb234ea7e59031b60caeba8fabca702befd8e662c1a4e",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-gate-recovery.ts",
+        "before": "c190c8f3249aef95c222b2d84fd1a88be546ba3c06f89262e8ffed61c5d62de2",
+        "after": "0ec33d9e1a6892025766a5e4c0774b76bafa956dee26928b6b19eac06a8426ab",
+        "fixedTextBindings": 5,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-generated-audio-contract.ts",
+        "before": "ad88b4e9fcc7d73cde38f139ae741b004f79a7d62adbcb9f08f70f1cf606b6f1",
+        "after": "64365555d1a71a3908e01d6421751a78848376576bc2f46c6f56ed5cd215f448",
+        "fixedTextBindings": 4,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-generated-situation-basis.ts",
+        "before": "7da3d887b0380bba6350d2b4872d896a5ab0f030b1f87d50f3245beac57b3ec4",
+        "after": "b572c8f8490f3e7bbc56ada59efae6d8a40df51cff50b0c928366b510cca2d6f",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-generated-situation-contract.ts",
+        "before": "78fe5d4496013f931cef2d88af5ba92ae68b0e73af21e029407c583649d5e83f",
+        "after": "1bedf50167f469b0eb93a41206570a8fdaf7b78ff945a8a79ef3a34832ea5dbc",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-hosting-delegation.ts",
+        "before": "f6ec958630dbe3fc508285b911f614ce4732048ed46a84983b67a92fe3c68e81",
+        "after": "73f9aefe6409e5195e98b591746806abe36ddea6198d6cf9d7ab747784c16cf1",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-human-consultation.ts",
+        "before": "ef84e38c4d7f230bc608da85f37214ab51b09170c5b542b92f7ea78daed7319a",
+        "after": "234b71fcf79d97e42fabd401094db96070c610fdbb44752c04716b3cc9d078ca",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-identity-knowledge-contract.ts",
+        "before": "b0550a40196140b79a632e568ab27bfca855775dabeb35ae3bd8c9458eb8ab08",
+        "after": "8103f4d764f6248bff357257f7d98ceb8737d26da0782592ae6bc1c3bd9e398a",
+        "fixedTextBindings": 8,
+        "helperParameters": [
+          {
+            "function": "entityRef",
+            "parameter": "label"
+          }
+        ],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-identity-knowledge-service.ts",
+        "before": "1692b46eaed68a36222dc67d568963cdac9d5ea3cec2f9357de77647b7d2484c",
+        "after": "67861e3a8438bf94eb0bd55c4a15b7d2c7fc6fdac849a77c2a5bc21d398ccaf1",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-intent-clarification-contract.ts",
+        "before": "1f5952353324a37a169f7994d286a2fd3662c343e751d96569d05444bdc43501",
+        "after": "642240f4d7d1010d76ecc3f096083d9142516935ba29e200ac33ffb1fe03d5a3",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-knowledge-discovery.ts",
+        "before": "cb68a3e66e0afd21565b35c0e015ec21e5262c6f2f952c62b192d45af8f0a87a",
+        "after": "3e2a9bc275266fa6b9436370ef968c99ceb25fc98bebf86784d7f9c457d04416",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-knowledge-share.ts",
+        "before": "bca1cd892b6a5201143dbaecc3ac30e060a923338a5bf733d7e7f598f0514f1b",
+        "after": "b7e199cbfc9609512bc0a7145b70ef3f5982290beff058f16fe6e0338af9c0dc",
+        "fixedTextBindings": 7,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-knowledge.ts",
+        "before": "58e3c018dac8790a6495eee650c56b07c6ee11be06fe37f66f1493634e7ad2c1",
+        "after": "4dd55b3171a0392a3000dbd15d333ab038cc9289342308de40dda46d19839104",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-kp-binding.ts",
+        "before": "93b07248f8e37b254ff3e1ef3a0a451873e0219d2920b0544b61ddbafe5a60c2",
+        "after": "4364bab63976ed34e5de59d1f3096d5f9abe29287470bb3fe02557600a585c9c",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-kp-receipt.ts",
+        "before": "9a4943f1b0cb2bfcb57c340e376ef51b012132106bfdb5cbd45f7c7582f5531d",
+        "after": "f4e8426c49ebeaaa8ed154d6b37baa24f0c32b9d56eb56b5eed3ea54e1697e57",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-kp-reducer.ts",
+        "before": "29105d2bfd73f25373095d09f3e0543d600a4c62db0dd7e8a3caf73dcddf51ed",
+        "after": "270539b75a2d039e8e6ad4575f21d287052ba27b1660c297839e55b675cef44d",
+        "fixedTextBindings": 5,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-memory-contract.ts",
+        "before": "222e7e6f98efab1a0399642981127549b38444b438d7ab95143fe4ba6898e62d",
+        "after": "7781aed344a88b90922ded28d04e25f8d1b6514ee91a7d49ef89ee4c91e17904",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-model-call-reducer.ts",
+        "before": "2ffb988ba0c4bbf71fabe322f1e9075bd8bfb070f860fc36dd75fb1a4cfbfcb0",
+        "after": "b42d4aa2d3d0f7bc74c43295a9edb5a14281f442957f5a709a443794b476ad5d",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-model-calls.ts",
+        "before": "f811f5fe792bc9ee40d3f96a9ad9ae1f8a5b83a82599a2b3e05fa49d625c3e28",
+        "after": "db128c5e6a6dfe85350b23512dff0bd4b8d21ea3c5ab3a6ce8abbe1adcc27364",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-model-memory-contract.ts",
+        "before": "0d92d2e79c6d745b8b8568489c8e84a722e094c77d544abbe8fe4c888e0c61ef",
+        "after": "0800ad1925c8355f092bcf2b4b11641fd2f000adecbc140355bb20df38ced0ca",
+        "fixedTextBindings": 5,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-operation-reducer.ts",
+        "before": "0041b1fccc9a27f7b556ae52d79eb8df777e63c750772257b18ff5e386eeb820",
+        "after": "050704a7b2e793247e18d2224488aec8eb3eb33a9070b8c8189b627298391be9",
+        "fixedTextBindings": 5,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-operation.ts",
+        "before": "6c3f3ef42a2636cba739b8545518316fb77de0cb2a922fa217a58cf41e7e7a98",
+        "after": "adbaa361e385a13fd6e41292aef93d8a0f775809855328d1cffa437a0610384c",
+        "fixedTextBindings": 12,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-oracle-candidate.ts",
+        "before": "44f35d1e5b51feddddffbfaa37f897e2edbfebd1e84b325f149fecf700471889",
+        "after": "55d9c71c4a18ffffbaea7e2c784fc1b1e236b5d539a4fee5466bc04c9cf8a4a8",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-oracle-contract.ts",
+        "before": "c5cf94a51e07c7e16383032c0bd391a110b66c06796a969686d42fc59151ef02",
+        "after": "90dc00c50e632d29b9e55a541bb78081ea604d24ce03add3902d982d60bad14a",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-oracle-review.ts",
+        "before": "7e1e7611e365cadd2801e5ab6438c16213899388cd84115e570e59b04af34c41",
+        "after": "77db31fa9bfa80e3ab39b85e7eeb41d1bc2c0fe6e435441776cf8a29a4bfd061",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-oracle-runtime-delivery.ts",
+        "before": "810883a72dad4284a68fd1457cd4e05f30ed199a3a01ea30f1d0d28726f73cf4",
+        "after": "87e5162e5bcd183cf644a8f40f89c5ba1e163d041dab5ed9cac1d71ce87b967c",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-pressure-cycle.ts",
+        "before": "9d745b34df842342bf769acad302920a1b2be9832d050005cdcf2b740f136f8d",
+        "after": "439469fccd6c10deabbd585d1c744480fc8cfa9204dbcb9f6261f389620c5ec1",
+        "fixedTextBindings": 8,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-pressure-effect-reducer.ts",
+        "before": "a98be124be7be9ea87ce7b6403965915c07902b8807b8af69a9ac29f466bec49",
+        "after": "c2e74f72ca10fb8ebbe4471c053ea8e7adf885ecf647a18fe52b2ff0e50d69b6",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-pressure-effect.ts",
+        "before": "3c7479ee396443648af34e162f6e4c7f87facb28741c1f358aa0ef3db316cb76",
+        "after": "99ecbe3ef7f5698097b3e2cdaf1a15618953452e8619194dddb767fec3224a42",
+        "fixedTextBindings": 7,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-pressure-reducer.ts",
+        "before": "d434bed26dd0a510ab9aa9b46e605f8c020ba98b933397e59c48001e503fcae0",
+        "after": "c4cc49cf2bb27f3d0a9dc8ad8873cd18011058e4917148fb43872951b457cf27",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-private-choice-contract.ts",
+        "before": "dc9cb23d113ecacf5e39597c607a4579f248cc242b4462f5d692924d7fec65c5",
+        "after": "df78c3bcc2567fcb9c4669115806d7388b58d69e55d69e397e21e079fd3fccbf",
+        "fixedTextBindings": 5,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-public-situation-authorization-contract.ts",
+        "before": "2bfee38ec5f080eb843ef0f190ee5f933260265e6d3db4b5faf90a8a7935edfb",
+        "after": "aad1c10b37caa570fffba8b88516aec71619ba9c5fdb5c190e0c6cdfe35e40c7",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-public-situation-authorization.ts",
+        "before": "21c3a006af5713bb7660915e33c0744dbc9fd4e91f06f388dd139f2e81f208d5",
+        "after": "3489ba7c2dd0b75755fc0a9b6a75ea3b9a5550b48c1ceef2ba06db236802992b",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-public-situation-request.ts",
+        "before": "4774987a16d92ddb4a8c3b67738bdc2ca15c731c2addb9a18d7a065a6b2c9e5f",
+        "after": "b8ae4e99a4a399027f7c0202e41e7a9bf510e50c5f9f72580030706159179b94",
+        "fixedTextBindings": 5,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-release-continuation-contract.ts",
+        "before": "21c1a5c35b602a730dc0568cdcea09fd6bc38ced627ef06ee475f94fc4e8f09a",
+        "after": "04f37da64ac25f3538152270610027debb4fe927fa9937e02809d142cf19b825",
+        "fixedTextBindings": 9,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-release-continuation.ts",
+        "before": "bcf5ec1f27b7d6c574a44b8dd4ac74c4cc44e885bddeb73596bfae3892969b9c",
+        "after": "ba58b33688b1a92bcb7ac6320c9436cbe988e4aba559765a76104cee4f7ca99f",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-rule-plan.ts",
+        "before": "aeccb2b30fb9fe2a1d49a96d6bd55191ea335e115ca11d610db9eadac334026f",
+        "after": "1e49e397c2338bd6587c880d30b91da989ed0268aba3f3757eb17eb5c40023b6",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-rule-request-contract.ts",
+        "before": "77243ea8e7c16867e06abede7ff3dd28f387a130df5e5010897e233b25ed4193",
+        "after": "f6fbc078c819cc67e597fc2df908b23e411a9d2916cf790e667f13e9ac76f111",
+        "fixedTextBindings": 8,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-run-portability.ts",
+        "before": "eca136453cacbc80579046a2af743a1a73934498211137a98057bf6697183fe0",
+        "after": "16cfc5908a1199230a020eb550f0cce5e34c5937bb720c9128c52ed17e69d459",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-runtime-entity-references.ts",
+        "before": "f3b44351f01d32bb5d1134a7c2c4251d0e89f99a3e34fff89060e57ed80dd510",
+        "after": "c494f34c52688e5a82449fbf5040891989bc0f940da8ec91af39b1e8b3bf4af3",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-session-situation-catalog.ts",
+        "before": "5d89b4a0cd29e282bc2edc8bea8e478892506c7d98cc191dbd9a998df330bfb7",
+        "after": "89a072a9b63ed0f9ccc4b7dff1c779ad13e04d8f1ec590904b93619b660f94e3",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-session-situation-contract.ts",
+        "before": "37a7cda972c72d6cfc4d76739288ed58a43ffea07be1278254f790f1a0a65faa",
+        "after": "cecefe9939bdfc06344ad3498fb0281ac2b2e116887b63689a0eebb390d53f8e",
+        "fixedTextBindings": 5,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-session-situation-reducer.ts",
+        "before": "f9dddad847e67b49c56809380ef51e3483b92cef5213ef7577a451646111c08a",
+        "after": "4968852a2f6b49537ec9e27477872f14c7283ddb1db396b8c2513910b8e353d0",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-situation-cycle.ts",
+        "before": "1a25656062e1f19d39e0b9b32e6c1534c03c2327780c6ccbd7fb0e12b8493320",
+        "after": "3bf9bc3ba6af5552833630fb4ef6fa9145a09a2e637abfba69043eb293dd8984",
+        "fixedTextBindings": 5,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-situation-runtime.ts",
+        "before": "362536c1ff89ccd18864e66ad413dc71f5fa7627cf943dad66ccf4585765964a",
+        "after": "cc43de502076a1d39eacf8e8c046e1af20e5a781a599f9aaf1ee1cd73ff0aaff",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-situation-work-reducer.ts",
+        "before": "c970b96c7dd1a24fe4106184dbf7ed5d2c7383c89e590f6bab3438c2ea6b814a",
+        "after": "f7cb41186f0a965e2389189d77b667c16bf28283f8850c8a0fb5f5d9b5cf8bfd",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-stage-close-reducer.ts",
+        "before": "4619272cf80fbb3265f5ad4b99ac32ad20c5f354e65258cae7ef394f3422df36",
+        "after": "f59acdaa65f90c0380f76dcb9667f80e18a7c04d5ca802eb7c0a8b7a25a6f762",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-stage-close.ts",
+        "before": "d37c8a7cf38cfdcb260823fe01de0c1ee413a6bd01200a0c5ba76ad316c1b277",
+        "after": "360344b614fc75859cb61978b853dd9e98834ea470717426b882c7c991048d3a",
+        "fixedTextBindings": 4,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-stage-opening-contract.ts",
+        "before": "511f0f52497302e81818fe0d0c4476bbc4cf0f88cf9b1cd0e2108f4c3f09e31d",
+        "after": "2deb57c3e8d9401d52c99a62e8cceb2b232a74d99f124633c5ce9f6bd5116ab3",
+        "fixedTextBindings": 7,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-stage-opening-plan.ts",
+        "before": "a4b8a6dafeff395e449767977c9e511181bfe875d3f64dc50737eab231ed1577",
+        "after": "b0788687fa6d73218ab024f296ab580aeb7ae87f68f69d8faca4e1a7d805a28a",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-table-conversation-reducer.ts",
+        "before": "741640aa244ead0a9345ca7d498bf5ba6329ec59bc5176caaf91304160a7a9c0",
+        "after": "d4ced77df229806bca45caefcda2588b8bd771e45753ee0682d221c564a61191",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-table-conversation.ts",
+        "before": "eec1320b7f3ef3375d9f914603e2745b9b45fc3991bd8872e2be9029c27a1cce",
+        "after": "b4545cf3afa4c69a1a25903368a50f9570b094889127d13415b93c2292da7a0a",
+        "fixedTextBindings": 4,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-terminal-gates.ts",
+        "before": "01d2dd11df1918279a72dd111013ab2dd4a6485f4ac6959e370613a52f0296ad",
+        "after": "e2dbf52799d657441e653776529f5be61a227ba59edfc51c226623ce3e552ce5",
+        "fixedTextBindings": 6,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-confirmed-reading-contract.ts",
+        "before": "80f12f3f9458a59adf1ccf152fcfe97fdf691fa55df082ba50de81c36f211a94",
+        "after": "397264f4cd2f534b214a336519f7f4f42ed140769b9b3c9ee02f0b9550b1f1a8",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-context.ts",
+        "before": "e32b3846025a5c9fe65af1d95087e8975c16f12ce76d0694b5210d99e68c32c0",
+        "after": "d07ccf7f0d7079b3f6f6103383810113fab4c20b96f179a9a1cef55226eea210",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-rejection-contract.ts",
+        "before": "4065842ff7563bb5c7ad5895a3e7d53d35d89feccd1af2f11c8bfa1480daa786",
+        "after": "967abd7b51cb39ddb3b320166d79f4dd93f9c04dcb2d2e3b005150b0bbd3e460",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-request-contract.ts",
+        "before": "ba75df6a783b47808e98091dd601158b2d3bcd42426c94c3e7ab9ff14632d39d",
+        "after": "798b91904c03c1a0aa17f17f723924e0e72acf9afb3df3c503f922d25af23eed",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-request-reducer.ts",
+        "before": "e54b4b8f2a3817e46ee82d5f54ff647567e5b0ddb081a5e6ace425ea0a74f323",
+        "after": "4a49a437c226ad1fd9fe4e81f1080e4ca13ac65552b79504bfa31e4a1ab782ae",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-request-service.ts",
+        "before": "c04123b20f236bef841fcfac3927dabef37d4111922b8cf975243085165c71a3",
+        "after": "a21040b93fa99b513a09de8e5defc696f519406327383d6b3162dda00f0712e7",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-review-contract.ts",
+        "before": "d69efea75bfe4a1a7070c1bc5f8a9ff07a743d015dbd131d83f3b2fd54912969",
+        "after": "baa5ce77b482d97c58b08564cbf3d5b8f7b2aebbf9620dd0ddd023d2b492fee3",
+        "fixedTextBindings": 3,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-voice-script-contract.ts",
+        "before": "4cb47ac76ac5b8affdd1ac5700f7c52f77e9851350506eddd746ee727efec3bf",
+        "after": "616ca9688fa9548e93ab6aa173e19ae21af8fb4f34e8a8d476ea02c8fd62c590",
+        "fixedTextBindings": 1,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/open-world-patch-contract.ts",
+        "before": "153313094368e7eba0e4fd407abf06d2d43abe8bcef7717045c40f96098c4a6f",
+        "after": "4b2a3f4385d5f439cb931693be82f986eb87e1cc59cff1bfd5e0b3db4b2862c6",
+        "fixedTextBindings": 6,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/oracle.ts",
+        "before": "67d05c6b7e44110baec2830f4a3f5debb903f5e01599cd9ad7df0ceb63fbf2f7",
+        "after": "6f96eba686507681a4383a793fa3efbc31aa9064eb587381441e626db25ff8e4",
+        "fixedTextBindings": 2,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/rule-action-mechanical.ts",
+        "before": "5ac0c3b551f14ddf17b1c3c194e7add18dc13a7ac992fab8e5f4b4eaf07a0ed5",
+        "after": "dfd2077f772713aa8c77c3408f20910a51c1be7dd42a83bab75989b6f866b7e2",
+        "fixedTextBindings": 4,
+        "helperParameters": [],
+        "parameterPaths": 0
+      },
+      {
+        "path": "src/lib/ttrpg/runtime-commands.ts",
+        "before": "ad31478d055fead7ac6e6f5004f58056aa5186f11f333797ea0f27357a2e9e9b",
+        "after": "ba2c704149179d2dc1419a249b51cfc020aad9d1822c29a6c5d3aef09dc2b4a3",
+        "fixedTextBindings": 46,
+        "helperParameters": [],
+        "parameterPaths": 0
+      }
+    ]
+  },
+  "sixColumnCheck": {
+    "keys": 1092,
+    "cells": 6552,
+    "locales": [
+      "zh-CN",
+      "en",
+      "fr",
+      "de",
+      "it",
+      "es"
+    ],
+    "missing": 0,
+    "differences": 0,
+    "parametersPreserved": true,
+    "foreignFixedTextCellsChecked": 5460,
+    "foreignFixedTextHanCells": 0
+  },
+  "sourceCoverage": {
+    "summary": {
+      "collectedSourceRows": 62912,
+      "coveredSourceRows": 50326,
+      "unresolvedSourceRows": 12586,
+      "retainedUnusedTranslationRows": 642,
+      "sourceOccurrences": 80868,
+      "boundOccurrences": 62848,
+      "retainedOriginalOccurrences": 1265,
+      "unresolvedOccurrences": 16755,
+      "missingTranslations": 0,
+      "localeRulesPending": 873,
+      "mediaPending": 44,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "errors": [],
+    "wholeProjectAccepted": false
+  },
+  "proofReuse": {
+    "reason": "Only current direct-reader source increments; all previous native proof manifests, source/runtime and consumer hashes revalidated unchanged",
+    "checkedWitnesses": 253,
+    "uniquePaths": 168,
+    "wholeProjectAccepted": false
+  },
+  "verification": {
+    "runtime": {
+      "files": 4,
+      "uniqueCases": 26,
+      "result": "passed-after-targeted-correction",
+      "scope": "English actual AVG family rejection, retained error locale switch, unchanged Ttrpg values and diagnostic arguments, existing AVG planning and mechanical contracts",
+      "initialPassed": 25,
+      "correctedCase": "Numeric record diagnostic position must use general projectCopyParts; dynamic dot position is outside fixed projectCopyPath grammar",
+      "rerunOnlyCorrectedCase": true
+    },
+    "bindingContracts": {
+      "cases": 28,
+      "result": "passed"
+    },
+    "types": {
+      "fullApplicationAndNewTest": {
+        "diagnostics": 0,
+        "result": "passed"
+      },
+      "changedReaderAfterFragmentCorrection": {
+        "diagnostics": 0,
+        "result": "passed",
+        "exportedSignaturesUnchangedAfterFullCheck": true
+      }
+    },
+    "lint": {
+      "sourceFiles": 212,
+      "newTests": 1,
+      "toolingFiles": 2,
+      "result": "passed"
+    },
+    "changedSourceGate": {
+      "paths": 220,
+      "unreviewedAdditions": 0
+    },
+    "runtimeProjection": {
+      "appKeys": 54882,
+      "playerKeys": 30277,
+      "generatedDifferences": 0
+    },
+    "noForegroundBrowser": true,
+    "noModelOrApi": true
+  },
+  "foreignLocalesReady": false,
+  "wholeProjectAccepted": false
+}

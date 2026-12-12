@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
@@ -43,8 +44,8 @@ export async function assertAvgNoUnresolvedVoiceRequestsV1(input: {
   const requested = await pure(async () => {
     if (input.requests.length < 1 || input.requests.length > 8) fail(new SfProjectCopyText("/source_4c3f8ec85e4d37d40fc27faf",'防重发校验缺少准确的有限配音请求'))
     for (const request of input.requests) {
-      avgHash(request.endpointRouteHash, 'voice safety route')
-      avgHash(request.requestBodyHash, 'voice safety body')
+      avgHash(request.endpointRouteHash, new SfForwardedCopy("/source_9ba199d626be3f60d9afa502",'voice safety route'))
+      avgHash(request.requestBodyHash, new SfForwardedCopy("/source_42d23b86b355ad6897d09e19",'voice safety body'))
       if (await sha256Text(request.requestBodyJson) !== request.requestBodyHash) fail(new SfProjectCopyText("/source_0b734f15ba9c8bed225c8a1d",'防重发校验的准确请求字节已变化'))
     }
     return new Set(input.requests.map(wireKey))

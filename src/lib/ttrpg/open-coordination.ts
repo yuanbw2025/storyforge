@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -90,7 +91,7 @@ export function parseTtrpgOpenHostingDelegationV1(value: unknown): TtrpgOpenHost
   const stopReason = r.stopReason === null ? null : text(r.stopReason,new SfForwardedCopy("/source_6e1a2e4458e34dde1b71f9da",'hosting stop reason'),2000)
   if (sourceRef.sessionKey !== authorizationRef.sessionKey || sourceRef.sequence <= authorizationRef.sequence
     || Boolean(stoppedRef) !== Boolean(stopReason) || stoppedRef && (stoppedRef.sessionKey !== sourceRef.sessionKey || stoppedRef.sequence <= sourceRef.sequence)) fail(new SfProjectCopyText("/source_f59edda69745cb6ba5bdaf8a",'有限主持委托来源或停止回执不闭合'))
-  return { schema: 'storyforge.ttrpg-open-hosting-delegation',version: 1,epochKey: key(r.epochKey,'delegation epoch'),viewerKey: key(r.viewerKey,'delegating viewer'),
+  return { schema: 'storyforge.ttrpg-open-hosting-delegation',version: 1,epochKey: key(r.epochKey,new SfForwardedCopy2("/source_15be5b9e62739e34c198d8d3",'delegation epoch')),viewerKey: key(r.viewerKey,new SfForwardedCopy2("/source_9cfe2561daadc80b79fb774c",'delegating viewer')),
     sourceRef,authorizationRef,capabilities: [...TTRPG_OPEN_HOSTING_CAPABILITIES_V1],maximumCostUsdPerCall: number(r.maximumCostUsdPerCall,new SfForwardedCopy("/source_5467cb8586ee4f9db8c57146",'hosting per-call budget'),0,1000),stoppedRef,stopReason }
 }
 export function parseTtrpgOpenEpochBudgetV1(value: unknown): TtrpgOpenEpochBudgetV1 {
@@ -214,7 +215,7 @@ export function parseTtrpgOpenEpochV1(value: unknown): TtrpgOpenEpochV1 {
     || hostingDelegation.authorizationRef.sequence >= startedRef.sequence
     || hostingDelegation.maximumCostUsdPerCall > budget.maximumCostUsd || closedRef && (hostingDelegation.sourceRef.sequence >= closedRef.sequence
       || hostingDelegation.stoppedRef && hostingDelegation.stoppedRef.sequence >= closedRef.sequence))) fail(new SfProjectCopyText("/source_ce8fb45dab51ea8c167de735",'有限主持委托不属于原窗口或超出原预算'))
-  const successfulActorKeys = list(row.successfulActorKeys, 'successfulActorKeys', v => key(v, 'successful actor'), 1000, 0)
+  const successfulActorKeys = list(row.successfulActorKeys, 'successfulActorKeys', v => key(v, new SfForwardedCopy2("/source_9216acbe8737b81348d685ac",'successful actor')), 1000, 0)
   const publicSituation = hasPublic ? parseTtrpgOpenPublicSituationAuthorizationV1(row.publicSituation) : undefined
   const runtimeEntityReferencePolicy = hasRuntimeReferences ? parseTtrpgOpenSituationRuntimeReferencePolicyV1(row.runtimeEntityReferencePolicy) : undefined
   const oracleRuntimeReferencePolicy = hasOracleReferences ? parseTtrpgOpenOracleRuntimeReferencePolicyV1(row.oracleRuntimeReferencePolicy) : undefined
@@ -290,7 +291,7 @@ export function parseTtrpgOpenCoordinationV1(value: unknown, sessionKey?: string
 export async function ttrpgOpenScopedKeyV1(sessionKey: string, kind: string, parts: readonly string[]): Promise<string> {
   const session = key(sessionKey, 'sessionKey')
   const prefix = key(kind, 'kind')
-  const candidate = [prefix, session, ...parts.map(part => key(part, 'key part'))].join('.')
+  const candidate = [prefix, session, ...parts.map(part => key(part, new SfForwardedCopy2("/source_c677122a212b8329e4e76380",'key part')))].join('.')
   return candidate.length <= 200 ? candidate
     : `${prefix}.${await hashProductProductionValueV2({ sessionKey: session, kind: prefix, parts })}`
 }

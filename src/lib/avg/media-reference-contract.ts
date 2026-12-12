@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashProductProductionValueV2 } from '../product-production/hash'
 import { detectProductImageDimensionsV1, detectProductMediaMimeTypeV1 } from '../product-production/media-adapters'
@@ -97,7 +98,7 @@ export async function freezeAvgImageRequestV1(input: {
   const capability=avgImageReferenceCapabilityV2(request.adapterId)
   avgRecord(request, ['schema', 'version', 'requestId', 'adapterId', 'mediaClass', 'mediaKind', 'requirementKey', 'artifactKey',
     'prompt', 'negativePrompt', 'count', 'width', 'height', 'durationMs', 'inputHash', 'qualityProfile', 'environment',
-    'allowedDataClasses', 'rightsPolicyVersion'], 'image request')
+    'allowedDataClasses', 'rightsPolicyVersion'], new SfForwardedCopy("/source_101332e69e6af5fa90d27899",'image request'))
   if (request.adapterId !== capability.adapterId || request.mediaClass !== 'image'
     || request.count !== 1 || request.schema !== 'storyforge.product-media-request' || request.version !== 1) {
     throw new SfProjectCopyError("/source_6957b593da91f564592e0247", '[avg-media] 图片请求不在冻结 AVG 单图能力中')
@@ -119,7 +120,7 @@ export async function freezeAvgImageRequestV1(input: {
 }
 
 export async function assertAvgImageRequestV1(value: AvgImageRequestV1): Promise<AvgImageRequestV1> {
-  const r = avgRecord(value, ['schema', 'version', 'request', 'references', 'resolutionTier', 'capabilityHash', 'inputHash'], 'AVG image request')
+  const r = avgRecord(value, ['schema', 'version', 'request', 'references', 'resolutionTier', 'capabilityHash', 'inputHash'], new SfForwardedCopy("/source_88ff5417566e1fcbcfcf2ee5",'AVG image request'))
   const frozen = await freezeAvgImageRequestV1(value)
   if (r.schema !== frozen.schema || r.version !== frozen.version || r.capabilityHash !== frozen.capabilityHash || r.inputHash !== frozen.inputHash) {
     throw new SfProjectCopyError("/source_d2890a507e84d250ec679de4", '[avg-media] 请求、参考或 capability 已 stale')

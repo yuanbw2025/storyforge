@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashProductProductionValueV2 } from '../product-production/hash'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
@@ -28,7 +29,7 @@ function sourceInput(input: AvgVoiceSourceInputV1) {
       throw new SfProjectCopyError("/source_9bfe0a0b26b41f82b1fa9ae4", '[avg-voice] 配音来源引用未知场景或人物')
     }
     return script
-  }), script => script.sceneKey, 'voice source scenes')
+  }), script => script.sceneKey, new SfForwardedCopy("/source_630e046bf6a435250753cdb7",'voice source scenes'))
   return { schema: 'storyforge.avg.voice-source-input', version: 1, systemPlan,
     scripts: scripts.sort((a, b) => a.sceneKey < b.sceneKey ? -1 : a.sceneKey > b.sceneKey ? 1 : 0) }
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** One read-only resolver. Its combined view is never a frozen Campaign/RuntimePackage. */
@@ -35,7 +36,7 @@ export function ttrpgOpenSessionSituationDiscoveryPolicyV1(owner: TtrpgOpenSessi
 export function parseTtrpgOpenSessionSituationRefsV1(value: unknown) {
   const refs = p.list(value, 'cycle accepted situation refs', (value) => {
     const r = p.record(value, ['templateKey', 'receiptHash'], new SfForwardedCopy2("/source_58fecacfb2075cf58505d5ac",'accepted situation ref'))
-    return { templateKey: p.key(r.templateKey, 'accepted template identity'), receiptHash: p.hash(r.receiptHash, new SfForwardedCopy2("/source_aafe012dea034894f23d9440",'original accepted receipt')) }
+    return { templateKey: p.key(r.templateKey, new SfForwardedCopy3("/source_fd051557f874565a79437c3a",'accepted template identity')), receiptHash: p.hash(r.receiptHash, new SfForwardedCopy2("/source_aafe012dea034894f23d9440",'original accepted receipt')) }
   }, 1000, 1)
   p.unique(refs.map(r => r.templateKey), new SfForwardedCopy2("/source_ad03745c5d428e6a2fa6f960",'cycle accepted situation refs'))
   return refs

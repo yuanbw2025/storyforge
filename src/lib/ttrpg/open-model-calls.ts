@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { parseTtrpgOpenNarrationBindingV1, type TtrpgOpenNarrationBindingV1 } from './open-kp-binding'
@@ -129,10 +130,10 @@ export function parseTtrpgOpenModelCallV1(value: unknown): TtrpgOpenModelCallV1 
     || entry.sourceRef.sequence <= (index ? intentClarifications[index - 1].sourceRef.sequence : terminalRef.sequence)
     || index > 0 && (entry.threadKey !== intentClarifications[0].threadKey || entry.candidateHash !== intentClarifications[0].candidateHash
       || entry.viewerKey !== intentClarifications[0].viewerKey))) p.fail(new SfForwardedCopy("/source_15a95fe815f51a94916a9956",'人工澄清必须绑定原成功候选、角色和有序三次上限'))
-  return { ...(intentRoutingVersion ? { intentRoutingVersion } : {}), ...(commonOracle ? { commonOracle } : {}), requestKey: p.key(r.requestKey, 'requestKey'), authorizationEpochKey: p.key(r.authorizationEpochKey, 'call epoch'),
-    actorKey: p.key(r.actorKey, 'call actor'), admissionStateHash: p.hash(r.admissionStateHash, new SfForwardedCopy2("/source_7797366ea650d96d9c3785b4",'call admission')),
+  return { ...(intentRoutingVersion ? { intentRoutingVersion } : {}), ...(commonOracle ? { commonOracle } : {}), requestKey: p.key(r.requestKey, 'requestKey'), authorizationEpochKey: p.key(r.authorizationEpochKey, new SfForwardedCopy3("/source_dc3cf489d3111b94dbd9e86e",'call epoch')),
+    actorKey: p.key(r.actorKey, new SfForwardedCopy3("/source_17bc8e745fd3c25a0a69d007",'call actor')), admissionStateHash: p.hash(r.admissionStateHash, new SfForwardedCopy2("/source_7797366ea650d96d9c3785b4",'call admission')),
     visibilityHash: p.hash(r.visibilityHash, new SfForwardedCopy2("/source_c4aefea75891f9a24ba2b7f4",'call visibility')), runtimeSourceHash: p.hash(r.runtimeSourceHash, new SfForwardedCopy2("/source_4081795cf626989100995776",'call source')),
-    skillId: p.key(r.skillId, 'call Skill'), runContractHash: p.hash(r.runContractHash, new SfForwardedCopy2("/source_7b95ff22a20370b6acd45934",'run contract')), inputManifestHash: p.hash(r.inputManifestHash, new SfForwardedCopy2("/source_bee8d7298c12800a2a825299",'input manifest')),
+    skillId: p.key(r.skillId, new SfForwardedCopy3("/source_558b302a02222800c4c14907",'call Skill')), runContractHash: p.hash(r.runContractHash, new SfForwardedCopy2("/source_7b95ff22a20370b6acd45934",'run contract')), inputManifestHash: p.hash(r.inputManifestHash, new SfForwardedCopy2("/source_bee8d7298c12800a2a825299",'input manifest')),
     requestHash: p.hash(r.requestHash, new SfForwardedCopy2("/source_6a1eb52278af33cea0865caa",'request hash')), stepId: p.key(r.stepId, 'step'), attempt: p.integer(r.attempt, 'attempt',1,4),
     createdRef, dispatchRef, terminalRef, status, reservedInputTokens: p.integer(r.reservedInputTokens, new SfForwardedCopy2("/source_08fb8dfc8e97c25d9e456438",'reserved input'),0,Number.MAX_SAFE_INTEGER),
     reservedOutputTokens: p.integer(r.reservedOutputTokens, new SfForwardedCopy2("/source_8d8c7abe004dfea0b32bc2e6",'reserved output'),1,Number.MAX_SAFE_INTEGER), reservedCostUsd: p.number(r.reservedCostUsd, new SfForwardedCopy2("/source_d388b8c6d0120e36ca61685a",'reserved cost'),0,1000),

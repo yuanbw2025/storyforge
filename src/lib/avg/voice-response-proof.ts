@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import type { ProductBuildArtifactRecordV1, WorkspaceScope } from '../types'
@@ -36,7 +37,7 @@ export async function assertAvgVoiceProducerResponseV1(input: {
 }) {
   const { scope, producerRunId, quality, raw } = input, taskKey = `avg.voice.generate.${raw.requirement.requirementKey}`
   if (!Number.isSafeInteger(producerRunId) || producerRunId < 1) fail()
-  const responseHash = avgHash(quality.responseEvidenceHash, 'voice response evidence hash')
+  const responseHash = avgHash(quality.responseEvidenceHash, new SfForwardedCopy("/source_cd15b37eb5cd42e969427671",'voice response evidence hash'))
   if (quality.received !== true || quality.rawResponseRecorded !== true) fail()
   const snapshot = await readAgentRunV1(scope, producerRunId)
   const boundary = snapshot.contract.scope.productProduction

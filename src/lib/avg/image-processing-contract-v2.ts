@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { FrozenRuntimeMediaAssetV2, ProductProductionBriefV3 } from '../types'
 import { readAvgImageDefinitionV3 } from './media-production-definition'
@@ -62,7 +63,7 @@ export function projectAvgForegroundCanvasRecipeV1(value: AvgImageProcessingReci
 export function parseAvgForegroundProcessingObservationV1(value: unknown): AvgForegroundProcessingObservationV1 {
   const r = avgRecord(value, ['algorithm', 'removedPixelRatio', 'algorithmMaskRatio', 'reservedBorderRatio',
     'clearedPixelCount', 'translucentPixelCount', 'opaquePixelCount', 'width', 'height', 'policyHash',
-    'sourcePixelHash', 'cutoutPixelHash', 'alphaPlaneHash'], 'foreground processing observation')
+    'sourcePixelHash', 'cutoutPixelHash', 'alphaPlaneHash'], new SfForwardedCopy("/source_232013b15dd228e2e2512662",'foreground processing observation'))
   const width = avgNumber(r.width, 'foreground.width', 2, 10_000), height = avgNumber(r.height, 'foreground.height', 2, 10_000)
   const observed = parseAvgForegroundPixelObservationV1({ algorithm: r.algorithm, removedPixelRatio: r.removedPixelRatio,
     algorithmMaskRatio: r.algorithmMaskRatio, reservedBorderRatio: r.reservedBorderRatio, clearedPixelCount: r.clearedPixelCount,
@@ -75,7 +76,7 @@ export function parseAvgForegroundProcessingObservation(value: unknown): AvgFore
   if (!value || typeof value !== 'object' || !('version' in value) || value.version === 1) return parseAvgForegroundProcessingObservationV1(value)
   if (value.version === 3) {
     const r = avgRecord(value, [...AVG_FOREGROUND_OBSERVATION_KEYS_V3, 'width', 'height', 'policyHash',
-      'sourcePixelHash', 'cutoutPixelHash', 'alphaPlaneHash'], 'estimated foreground processing observation')
+      'sourcePixelHash', 'cutoutPixelHash', 'alphaPlaneHash'], new SfForwardedCopy("/source_25eb3302f0253495acd08190",'estimated foreground processing observation'))
     const width = avgNumber(r.width, 'foreground.width', 2, 10_000), height = avgNumber(r.height, 'foreground.height', 2, 10_000)
     const observed = parseAvgForegroundPixelObservationV3(Object.fromEntries(AVG_FOREGROUND_OBSERVATION_KEYS_V3.map(key => [key, r[key]])), width, height)
     return { ...observed, width, height, policyHash: avgHash(r.policyHash, 'foreground.policyHash'),
@@ -87,7 +88,7 @@ export function parseAvgForegroundProcessingObservation(value: unknown): AvgFore
   if (value.version === 6) return parseAvgForegroundSam2ObservationV6(value)
   if (value.version !== 2) throw new SfProjectCopyError("/source_d48bd2b79c6ce3dbe5aed74e", '[avg-process] 未登记的前景观察版本')
   const r = avgRecord(value, [...AVG_FOREGROUND_OBSERVATION_KEYS_V2, 'width', 'height', 'policyHash',
-    'sourcePixelHash', 'cutoutPixelHash', 'alphaPlaneHash'], 'foreground boundary processing observation')
+    'sourcePixelHash', 'cutoutPixelHash', 'alphaPlaneHash'], new SfForwardedCopy("/source_10137ae8fa694e938237dd27",'foreground boundary processing observation'))
   const width = avgNumber(r.width, 'foreground.width', 2, 10_000), height = avgNumber(r.height, 'foreground.height', 2, 10_000)
   const observed = parseAvgForegroundPixelObservationV2(Object.fromEntries(AVG_FOREGROUND_OBSERVATION_KEYS_V2.map(key => [key, r[key]])), width, height)
   return { ...observed, width, height, policyHash: avgHash(r.policyHash, 'foreground.policyHash'),
@@ -96,7 +97,7 @@ export function parseAvgForegroundProcessingObservation(value: unknown): AvgFore
 }
 export function parseAvgImageProcessingReceiptV2(value: unknown): AvgImageProcessingReceiptV2 {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'processor', 'recipeHash', 'source', 'output',
-    'geometry', 'renderer', 'foreground', 'receiptHash'], 'foreground processing receipt')
+    'geometry', 'renderer', 'foreground', 'receiptHash'], new SfForwardedCopy("/source_e2b6370f855e262cd9ccaaed",'foreground processing receipt'))
   if (r.schema !== 'storyforge.avg.image-processing-receipt' || r.version !== 2 || r.processor !== AVG_IMAGE_PROCESSOR_V2) throw new SfProjectCopyError("/source_c439f8475491dc84b0674d28", '[avg-process] 前景加工回执版本无效')
   // Reuse only common scalar/geometry parsing. No legacy hash assertion or
   // synthetic legacy producer is created; the actual V2 body is hashed below.
@@ -124,7 +125,7 @@ export async function assertAvgImageProcessingReceipt(recipe: AvgImageProcessing
   return recipe.version === 1 ? assertAvgImageProcessingReceiptV1(recipe, value) : recipe.version === 2 ? assertAvgImageProcessingReceiptV2(recipe, value) : assertAvgImageRegionCompositeReceiptV3(recipe, value)
 }
 export async function parseAvgProcessedImagePayloadV2(value: unknown): Promise<AvgProcessedImagePayloadV2> {
-  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'requirementKey', 'raw', 'sourceAsset', 'recipe', 'receipt'], 'foreground processed image')
+  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'requirementKey', 'raw', 'sourceAsset', 'recipe', 'receipt'], new SfForwardedCopy("/source_c056dd820f52b52c688850cf",'foreground processed image'))
   if (r.schema !== 'storyforge.avg.processed-image' || r.version !== 2) throw new SfProjectCopyError("/source_7c6a17d681d5f35f699546b1", '[avg-process] 前景加工工件版本无效')
   const source = parseAvgProcessedImageSourceFieldsV1({ requirementKey: r.requirementKey, raw: r.raw, sourceAsset: r.sourceAsset })
   const recipe = parseAvgImageProcessingRecipeV2(r.recipe), receipt = await assertAvgImageProcessingReceiptV2(recipe, r.receipt)

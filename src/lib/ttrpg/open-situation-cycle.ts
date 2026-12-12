@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { parseTtrpgOpenSessionSituationRefsV1, type TtrpgOpenSessionSituationRefV1 } from './open-session-situation-catalog'
@@ -36,26 +37,26 @@ export function parseTtrpgOpenSituationCycleV1(value: unknown): TtrpgOpenSituati
   const hasRefs = Object.prototype.hasOwnProperty.call(p.object(value, new SfForwardedCopy2("/source_9c7753bb3f36aa8ce1211bb6",'situation cycle')), 'sessionSituationRefs')
   const r = p.record(value, [...(hasStep ? ['operationStepKey'] : []), ...(hasRefs ? ['sessionSituationRefs'] : []),'cycleKey', 'ruleSourceRef', 'startedRef', 'frozenContent', 'contentHash', 'runtimeSourceHash', 'situationKeys', 'maintenanceRefs', 'queueCredits', 'queueRefs', 'work', 'completedRef'], new SfForwardedCopy2("/source_9c7753bb3f36aa8ce1211bb6",'situation cycle'))
   const sessionSituationRefs = hasRefs ? parseTtrpgOpenSessionSituationRefsV1(r.sessionSituationRefs) : undefined
-  const operationStepKey = hasStep ? p.key(r.operationStepKey,'situation owner step') : undefined
+  const operationStepKey = hasStep ? p.key(r.operationStepKey,new SfForwardedCopy3("/source_f9c2a2bd49f1f05886b946b3",'situation owner step')) : undefined
   if (operationStepKey && !/^situations\.(?:[1-9]|10)$/.test(operationStepKey)) p.fail(new SfForwardedCopy("/source_8c92608c69f381eeb0d21997",'局势 owner 必须是实际逐轮步骤'))
   const frozenContent = parseTtrpgOpenSituationFrozenContentV1(r.frozenContent), situationKeys = p.keys(r.situationKeys, 'situation cycle instances', 5)
   const work = p.list(r.work, 'situation causal work', value => {
     const raw = p.object(value, new SfForwardedCopy2("/source_b5ce06f2b5699efae8a46565",'situation work')), hasReviews = Object.prototype.hasOwnProperty.call(raw, 'effectReviews')
     const w = p.record(value, ['workKey', 'kind', 'targetKey', 'causeRef', 'completedRef', ...(hasReviews ? ['effectReviews'] : [])], new SfForwardedCopy2("/source_b5ce06f2b5699efae8a46565",'situation work'))
-    const kind = p.oneOf(w.kind, ['effect', 'clock', 'activate'], new SfForwardedCopy2("/source_9d3cd3ad0d4522ecf0d594a3",'situation work owner')), targetKey = p.key(w.targetKey, 'situation work target')
+    const kind = p.oneOf(w.kind, ['effect', 'clock', 'activate'], new SfForwardedCopy2("/source_9d3cd3ad0d4522ecf0d594a3",'situation work owner')), targetKey = p.key(w.targetKey, new SfForwardedCopy3("/source_1d2c467bc10f2411dc7df8dd",'situation work target'))
     if (kind === 'effect' ? !frozenContent.campaign.effectPlanTemplates.some(t => t.planKey === targetKey)
       : kind === 'clock' ? !frozenContent.campaign.clocks.some(t => t.clockKey === targetKey)
       : !frozenContent.campaign.situationTemplates.some(t => t.templateKey === targetKey) && !sessionSituationRefs?.some(r => r.templateKey === targetKey)) p.fail(new SfForwardedCopy("/source_53d134bd2b2be8ba2240cbf9",'局势后果目标不在冻结内容'))
     if (hasReviews && kind !== 'effect') p.fail(new SfForwardedCopy("/source_f7e9cd467918170042b54a70",'只有真实效果 owner 可以保存批准'))
     const effectReviews = hasReviews ? p.list(w.effectReviews, 'situation effect revisions', parseTtrpgOpenPressureEffectReviewV1, 1000, 1) : undefined
     if (effectReviews?.some((review, i) => review.revision !== i + 1 || i < effectReviews.length - 1 && !['rejected', 'stale', 'unpayable'].includes(review.status))) p.fail(new SfForwardedCopy("/source_b7dc344c6f63ac171bf6d063",'局势效果修订必须保留被拒绝或失效的真实记录'))
-    return { workKey: p.key(w.workKey, 'situation work key'), kind, targetKey, causeRef: parseTtrpgOpenSourceRefV1(w.causeRef), completedRef: p.nullable(w.completedRef, parseTtrpgOpenSourceRefV1, 'situation work receipt'), ...(effectReviews ? { effectReviews } : {}) }
+    return { workKey: p.key(w.workKey, new SfForwardedCopy3("/source_ad1b4801d17b39724b646bc7",'situation work key')), kind, targetKey, causeRef: parseTtrpgOpenSourceRefV1(w.causeRef), completedRef: p.nullable(w.completedRef, parseTtrpgOpenSourceRefV1, 'situation work receipt'), ...(effectReviews ? { effectReviews } : {}) }
   }, 10000)
   if (new Set(work.map(w => w.workKey)).size !== work.length || work.some((w, i) => w.completedRef && work.slice(0, i).some(prior => !prior.completedRef))) p.fail(new SfForwardedCopy("/source_159c6c9196d574ef409277e9",'局势后果必须有序且唯一'))
   const maintenanceRefs = p.list(r.maintenanceRefs, 'maintenance sources', parseTtrpgOpenSourceRefV1, situationKeys.length)
   const completedRef = p.nullable(r.completedRef, parseTtrpgOpenSourceRefV1, 'situation cycle completion'), queueCredits = p.integer(r.queueCredits, new SfForwardedCopy2("/source_d64edf8894ec97e7bd02f166",'queue release credits'), 0, 5)
   if (completedRef && (maintenanceRefs.length !== situationKeys.length || work.some(w => !w.completedRef) || queueCredits)) p.fail(new SfForwardedCopy("/source_6863eb6591d738b077ecfa50",'局势维护仍有真实待办'))
-  return { ...(sessionSituationRefs ? { sessionSituationRefs } : {}), ...(operationStepKey ? { operationStepKey } : {}),cycleKey: p.key(r.cycleKey, 'situation cycle key'), ruleSourceRef: parseTtrpgOpenSourceRefV1(r.ruleSourceRef), startedRef: parseTtrpgOpenSourceRefV1(r.startedRef), frozenContent,
+  return { ...(sessionSituationRefs ? { sessionSituationRefs } : {}), ...(operationStepKey ? { operationStepKey } : {}),cycleKey: p.key(r.cycleKey, new SfForwardedCopy3("/source_30590d146eb0ecfa69cb6525",'situation cycle key')), ruleSourceRef: parseTtrpgOpenSourceRefV1(r.ruleSourceRef), startedRef: parseTtrpgOpenSourceRefV1(r.startedRef), frozenContent,
     contentHash: p.hash(r.contentHash, new SfForwardedCopy2("/source_b630a8beac5d75c9ab8fab03",'situation content hash')), runtimeSourceHash: p.hash(r.runtimeSourceHash, new SfForwardedCopy2("/source_ce94afe4c3033f188c55d191",'situation source hash')), situationKeys, maintenanceRefs,
     queueCredits, queueRefs: p.list(r.queueRefs, 'queue attempts', parseTtrpgOpenSourceRefV1, 10000), work, completedRef }
 }
@@ -130,7 +131,7 @@ export function settleTtrpgOpenSituationCycleActionV1(input: { state: ProductRun
     const work = cycle.work.find(w => w.workKey === action.workKey && !w.completedRef) ?? p.fail(new SfForwardedCopy("/source_82b6c6099ff6876899347e80",'局势待办不存在'))
     if (work.kind === 'activate') {
       const admitted = admitTtrpgOpenSituationV1({ state, content, templateKey: work.targetKey, actorKey: ttrpgOpenSituationProjectionActorV1(runtime, input.operation.plan.request.actorKey),
-        sequence: input.sequence, instanceKey: p.key(input.instanceKey, 'consequence instance'), activationReason: 'consequence', recordRejection: true })
+        sequence: input.sequence, instanceKey: p.key(input.instanceKey, new SfForwardedCopy3("/source_da75ca5ebeac5afcfda92f61",'consequence instance')), activationReason: 'consequence', recordRejection: true })
       run.situations = admitted.runtime.openRun!.situations; run.failures = admitted.runtime.openRun!.failures
       work.completedRef = sourceRef
       return { state, runtime, cycle: parseTtrpgOpenSituationCycleV1(cycle), result: admitted.result }

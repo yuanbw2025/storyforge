@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionPlanTaskV3 } from '../types'
 import { canonicalProductProductionJsonV2,hashProductProductionValueV2 } from '../product-production/hash'
@@ -41,8 +42,8 @@ export async function prepareAvgVisualRoleProposalV5(output:string,task:ProductP
 }
 export async function assertAvgVisualRoleProposalV5(value:unknown,task:ProductProductionPlanTaskV3,scope:AvgVisualPlanningScopeV2){
   const reuse=isAvgVisualReuseTaskV5(task)
-  const r=avgRecord(avgProtocolBody(value),['schema','version','targetArtifactKey','scopeHash','payload',...(reuse?['modelPayload']:[])],'V5 visual role proposal')
-  if(r.schema!=='storyforge.avg.visual-role-proposal'||r.version!==(reuse?4:3)||avgKey(r.targetArtifactKey,'proposal target')!==avgVisualRoleTargetV5(task,scope)
+  const r=avgRecord(avgProtocolBody(value),['schema','version','targetArtifactKey','scopeHash','payload',...(reuse?['modelPayload']:[])],new SfForwardedCopy("/source_e428eea34de187fead04e8fa",'V5 visual role proposal'))
+  if(r.schema!=='storyforge.avg.visual-role-proposal'||r.version!==(reuse?4:3)||avgKey(r.targetArtifactKey,new SfForwardedCopy("/source_4c23929de15645b941dd22c1",'proposal target'))!==avgVisualRoleTargetV5(task,scope)
     ||avgHash(r.scopeHash,'scopeHash')!==await hashProductProductionValueV2(scope))throw new SfProjectCopyError("/source_ce12fa110f8d7307f7d0e16a", '[avg-visual-plan] 新原始方案与准确冻结范围/岗位不一致')
   const payload=validateAvgVisualSemanticV4(r.payload,scope,String(r.targetArtifactKey))
   if(canonicalProductProductionJsonV2(payload)!==canonicalProductProductionJsonV2(r.payload))throw new SfProjectCopyError("/source_726ae7f7a55bd5d5ae6412f0", '[avg-visual-plan] 新原始方案不是严格语义输出')

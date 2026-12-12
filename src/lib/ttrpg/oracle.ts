@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -487,7 +488,7 @@ export function parseTtrpgOracleResolutionV1(value: unknown, rulePack: RulePackV
   const modifier = p.integer(d.modifier, new SfForwardedCopy2("/source_fd53c5d43306c081f01b6783",'oracle modifier'), -1000, 1000)
   const total = p.integer(d.total, new SfForwardedCopy2("/source_69b28c14dbe53824885968b6",'oracle total'), -1000, 1_000_000)
   const nonce = p.text(r.nonce, new SfForwardedCopy2("/source_5ca1209e29013be088e5f6ee",'oracle nonce'), 2000)
-  const commandId = p.key(r.commandId, 'oracle command')
+  const commandId = p.key(r.commandId, new SfForwardedCopy3("/source_75fe96072f0aa8c0550beb4e",'oracle command'))
   const chaosBefore = parseChaos(r.chaosBefore, 'oracle chaos')
   const likelihoodTierKey = p.nullable(r.likelihoodTierKey, p.key, 'oracle tier')
   const entrySelection = r.entrySelection === null ? null : (() => {
@@ -502,7 +503,7 @@ export function parseTtrpgOracleResolutionV1(value: unknown, rulePack: RulePackV
   const selectedEntryKey = p.nullable(r.selectedEntryKey, p.key, 'selected entry')
   const rawResult: TtrpgOracleRawResultV1 = typeof o.rawResult === 'string'
     ? p.oneOf(o.rawResult, ['yes', 'yes-but', 'no-but', 'no'], new SfForwardedCopy2("/source_c9694466456c1388fe6fe68c",'oracle result'))
-    : { entryKey: p.key(p.record(o.rawResult, ['entryKey'], new SfForwardedCopy2("/source_533cbe44079107528cc73dd4",'entry result')).entryKey, 'entry key') }
+    : { entryKey: p.key(p.record(o.rawResult, ['entryKey'], new SfForwardedCopy2("/source_533cbe44079107528cc73dd4",'entry result')).entryKey, new SfForwardedCopy3("/source_69b22698055b95d79eec8fda",'entry key')) }
   const tier = resolveTier(table, likelihoodTierKey)
   const bounds = diceBounds(core, model.key)
   const expectedRaw = table.kind === 'yes-no'

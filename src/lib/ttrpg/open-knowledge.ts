@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Durable knowledge is a recipient grant, never an objective fact or active-situation flag. */
@@ -31,7 +32,7 @@ export function parseTtrpgOpenKnowledgeEntryV1(value: unknown): TtrpgOpenKnowled
   const recipientActorKeys = p.keys(r.recipientActorKeys, 'knowledge recipients', 1000)
   if ((audience === 'private' || audience === 'party') && !recipientActorKeys.length) p.fail(new SfForwardedCopy("/source_eaa95faa192811fe44f6ee5f",'发现后的 private/party 知识必须有明确接收者'))
   if (audience === 'gm-only' && recipientActorKeys.length) p.fail(new SfForwardedCopy("/source_f6a4c5290029f6e5b675210c",'gm-only 知识不能向玩家授予'))
-  return { knowledgeKey: p.key(r.knowledgeKey, 'knowledge key'), evidenceRef: p.key(r.evidenceRef, 'evidence ref'),
+  return { knowledgeKey: p.key(r.knowledgeKey, new SfForwardedCopy3("/source_00e9855035402dc5a2e4cdda",'knowledge key')), evidenceRef: p.key(r.evidenceRef, new SfForwardedCopy3("/source_5da287c3c7d5470aa1f46767",'evidence ref')),
     sourceFactRefs: p.keys(r.sourceFactRefs, 'source facts', 100), sourceResourceRefs: p.keys(r.sourceResourceRefs, 'source resources', 100),
     acquisitionRef: parseTtrpgOpenSourceRefV1(r.acquisitionRef), audience, recipientActorKeys,
     publicFieldsHash: p.hash(r.publicFieldsHash, new SfForwardedCopy2("/source_e40bdfc449b0c126ef7e50ac",'public fields hash')), reliability: p.oneOf(r.reliability, ['observed', 'hearsay', 'belief'], 'reliability'),

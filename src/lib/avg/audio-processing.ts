@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
 import { sha256MediaData } from '../product-production/media-blob-store'
@@ -69,9 +70,9 @@ async function processWave(input: AvgAudioPcmWaveProcessingInputV1, execute: (in
   const signal = input.signal
   aborted(signal)
   const recipe = parseAvgAudioProcessingRecipeV1(input.recipe)
-  const s = avgRecord(input.source, ['contentHash', 'mimeType', 'kind'], 'audio source')
-  const expected = avgHash(s.contentHash, 'audio original content'), kind = avgEnum(s.kind, AVG_AUDIO_PCM_KINDS_V1, 'audio original kind')
-  avgEnum(s.mimeType, ['audio/wav'] as const, 'audio original MIME')
+  const s = avgRecord(input.source, ['contentHash', 'mimeType', 'kind'], new SfForwardedCopy("/source_056c8e6aef7ffa413e4802d4",'audio source'))
+  const expected = avgHash(s.contentHash, new SfForwardedCopy("/source_7aa990a667dd3cebc69f408c",'audio original content')), kind = avgEnum(s.kind, AVG_AUDIO_PCM_KINDS_V1, new SfForwardedCopy("/source_c50686b9bdd0e000ea450f35",'audio original kind'))
+  avgEnum(s.mimeType, ['audio/wav'] as const, new SfForwardedCopy("/source_fcedb332fe064cf009c8356e",'audio original MIME'))
   if (!(input.data instanceof ArrayBuffer) || input.data.byteLength > 32 * 1024 * 1024) throw new SfProjectCopyError("/source_50d54bd879f7c6ecec097414", '[avg-audio-process] 原音频字节类型或上限无效')
   // Capture the exact input before the first await; never modify caller bytes.
   const original = input.data.slice(0), source = await inspectAvgAudioProcessingWaveBytesV1(original, kind, recipe.maximumDurationMs)

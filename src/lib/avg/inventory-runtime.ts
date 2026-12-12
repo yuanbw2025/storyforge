@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { NarrativeCondition, ProductRuntimeState } from '../types'
 import { applyNarrativeEffects, evaluateNarrativeCondition } from '../narrative/blueprint'
@@ -53,8 +54,8 @@ export function projectAvgInventoryV1(state: ProductRuntimeState): { enabled: bo
 export function applyAvgInventoryActionV1(state: ProductRuntimeState, value: unknown): void {
   const plan = inventory(state)
   if (!plan || !state.narrative) throw new SfProjectCopyError("/source_99a3978bbd4263acfed4484d", '[avg-inventory] 当前来源未启用物件模块')
-  const payload = avgRecord(value, ['actionKey','target'], 'inventory command')
-  const action = plan.actions.find(a => a.key === avgKey(payload.actionKey, 'item actionKey'))
+  const payload = avgRecord(value, ['actionKey','target'], new SfForwardedCopy("/source_180477d83989ed5ab331298c",'inventory command'))
+  const action = plan.actions.find(a => a.key === avgKey(payload.actionKey, new SfForwardedCopy("/source_b12c4f7a3b486779f7eb5d3c",'item actionKey')))
   if (!action || canonicalProductProductionJsonV2(action.target) !== canonicalProductProductionJsonV2(payload.target)) throw new SfProjectCopyError("/source_b5e3c6c8f56009a6f27d3ff8", '[avg-inventory] 物件行动/目标与冻结规则不一致')
   const status = availability(state, action)
   if (!status.enabled) throw ((sfErrorP0) => new SfProjectCopyError("/source_c00762a5548bbc9c60be8aea", `[avg-inventory] 操作不可用：${sfErrorP0}`, {p0: sfErrorP0}))(`${(status.reason)}`)

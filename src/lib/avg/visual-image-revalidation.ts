@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -60,8 +61,8 @@ async function quality(compiled:Compiled,origin:Awaited<ReturnType<typeof origin
 export async function inspectAvgRevalidatedRawV4(input:{scope:WorkspaceScope;compiled:Compiled;artifact:Raw}){
   const origin=await original(input.scope,input.compiled,input.artifact.artifactKey),a=input.artifact,old=origin.history.raw
   const q=avgRecord(JSON.parse(a.qualityJson),['schema','version','noProviderRequest','contentHashVerified','decoderVerified','original',
-    'currentRequirementHash','sourceRule','sourceScripts','sourceCompilation','sourceContextHash'],'V4 raw revalidation')
-  if(!same(q,await quality(input.compiled,origin,avgHash(q.sourceContextHash,'revalidation context hash')))
+    'currentRequirementHash','sourceRule','sourceScripts','sourceCompilation','sourceContextHash'],new SfForwardedCopy2("/source_b41b8b82601222a745465d7a",'V4 raw revalidation'))
+  if(!same(q,await quality(input.compiled,origin,avgHash(q.sourceContextHash,new SfForwardedCopy2("/source_eff3322654f32bfaaaa9fa99",'revalidation context hash'))))
     ||a.requirementKey!==null||a.kind!=='image'||a.mediaKind!==old.mediaKind||a.payloadJson!==old.payloadJson
     ||a.metadataJson!==old.metadataJson||a.rightsJson!==old.rightsJson||a.contentHash!==old.contentHash
     ||a.blobObjectId!==old.blobObjectId||a.mimeType!==old.mimeType||a.byteSize!==old.byteSize)throw new SfProjectCopyError("/source_e9ccb8c17d1a3c4ae9f4ec22", '[avg-visual-raw-reuse] 复验不能替换原图、请求、费用、权利或当前编译来源')

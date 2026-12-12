@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgHash, avgKey, avgList, avgNumber, avgProtocolBody, avgRecord, avgUnique } from './protocol-validation'
 import { parseAvgGeneratedSoundSource, type AvgGeneratedSoundSource } from './stage-processed-sound-source-contract'
@@ -34,7 +35,7 @@ export function parseAvgSoundRevalidationEvidenceV1(value: unknown): AvgSoundRev
   const raw = schema === 'storyforge.avg.raw-sound-revalidation'
   if (!raw && schema !== 'storyforge.avg.sound-requirements-revalidation') throw new SfProjectCopyError("/source_4f948345707025f8c36ec69f", '[avg-sound-reuse] 复验证据schema无效')
   const r = avgRecord(body, ['schema', 'version', 'noProviderRequest', 'retainedOrigin', 'sourceBuildRevision',
-    'repairHash', 'sourceContextHash', 'inputs', 'contentHashVerified', ...(raw ? ['decoderVerified', 'hearing', 'authorAdopted'] : [])], 'sound revalidation evidence')
+    'repairHash', 'sourceContextHash', 'inputs', 'contentHashVerified', ...(raw ? ['decoderVerified', 'hearing', 'authorAdopted'] : [])], new SfForwardedCopy("/source_005bddc9e03bd5d18f7f6ff8",'sound revalidation evidence'))
   if (r.version !== 1 || r.noProviderRequest !== true || r.contentHashVerified !== true) {
     throw new SfProjectCopyError("/source_bf9dc8759c74ee8a8ab3bcf0", '[avg-sound-reuse] 复验证据必须明确版本、零请求及字节核验')
   }
@@ -42,12 +43,12 @@ export function parseAvgSoundRevalidationEvidenceV1(value: unknown): AvgSoundRev
     const ref = avgRecord(value, ['artifactKey', 'version', 'contentHash'], label)
     return { artifactKey: avgKey(ref.artifactKey, label), version: avgNumber(ref.version, label + ' version', 1, 1e9),
       contentHash: avgHash(ref.contentHash, label + ' hash') }
-  }, 128), ref => ref.artifactKey, 'sound revalidation inputs')
+  }, 128), ref => ref.artifactKey, new SfForwardedCopy("/source_b4662fc47373113f7ded50ff",'sound revalidation inputs'))
   if (!inputs.length) throw new SfProjectCopyError("/source_cc10a7bcdc9807fed00b024d", '[avg-sound-reuse] 复验必须保留非空准确输入引用')
   const common: AvgSoundRevalidationEvidenceBaseV1 = { version: 1, noProviderRequest: true,
     retainedOrigin: parseAvgGeneratedSoundSource(r.retainedOrigin),
-    sourceBuildRevision: avgNumber(r.sourceBuildRevision, 'sound revalidation source revision', 0, 1e9),
-    repairHash: avgHash(r.repairHash, 'sound revalidation repair'), sourceContextHash: avgHash(r.sourceContextHash, 'sound revalidation context'),
+    sourceBuildRevision: avgNumber(r.sourceBuildRevision, new SfForwardedCopy("/source_da2742634a8654c556b394d4",'sound revalidation source revision'), 0, 1e9),
+    repairHash: avgHash(r.repairHash, new SfForwardedCopy("/source_a92d077aa54c087b5c16857f",'sound revalidation repair')), sourceContextHash: avgHash(r.sourceContextHash, new SfForwardedCopy("/source_b4c507c91bfdf11430dcfe18",'sound revalidation context')),
     inputs, contentHashVerified: true }
   if (!raw) return { schema: 'storyforge.avg.sound-requirements-revalidation', ...common }
   if (r.decoderVerified !== true || r.hearing !== 'unobserved' || r.authorAdopted !== false) {

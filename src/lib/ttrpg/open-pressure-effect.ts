@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { applyTtrpgEffectPlanToRuntimeV2 } from './effect-runtime'
@@ -27,7 +28,7 @@ export interface TtrpgOpenPressureEffectReviewV1 {
 }
 export function parseTtrpgOpenPressureEffectRequestV1(value: unknown): TtrpgOpenPressureEffectRequestV1 {
   const r = p.record(value, ['bindings', 'alternativeKey'], new SfForwardedCopy2("/source_64a9a1bc280b79b0d5cdb901",'pressure effect request'))
-  return { bindings: Object.fromEntries(Object.entries(p.object(r.bindings, new SfForwardedCopy2("/source_428061d5852d63d5dc120ca5",'pressure bindings'))).map(([key, value]) => [p.key(key, 'pressure parameter'), p.nullable(value, p.key, 'pressure target')])),
+  return { bindings: Object.fromEntries(Object.entries(p.object(r.bindings, new SfForwardedCopy2("/source_428061d5852d63d5dc120ca5",'pressure bindings'))).map(([key, value]) => [p.key(key, new SfForwardedCopy3("/source_5cef2819ac177873491b1db4",'pressure parameter')), p.nullable(value, p.key, 'pressure target')])),
     alternativeKey: p.nullable(r.alternativeKey, p.key, 'pressure alternative') }
 }
 export function parseTtrpgOpenPressureEffectReviewV1(value: unknown): TtrpgOpenPressureEffectReviewV1 {
@@ -36,11 +37,11 @@ export function parseTtrpgOpenPressureEffectReviewV1(value: unknown): TtrpgOpenP
   p.object(p.json(r.mechanicalStateJson), new SfForwardedCopy2("/source_bc121a978e878abffdab0701",'pressure mechanical basis'))
   const requiredApprovals = p.list(r.requiredApprovals, 'pressure approvals', value => {
     const a = p.record(value, ['actorKey', 'allowedSeatKeys'], new SfForwardedCopy2("/source_e87edfb875370084963cd6c7",'pressure approval requirement'))
-    return { actorKey: p.key(a.actorKey, 'pressure approval actor'), allowedSeatKeys: p.keys(a.allowedSeatKeys, 'pressure human approvers', 1000, 1) }
+    return { actorKey: p.key(a.actorKey, new SfForwardedCopy3("/source_44f81ab4cfa8c6e804ea8f82",'pressure approval actor')), allowedSeatKeys: p.keys(a.allowedSeatKeys, 'pressure human approvers', 1000, 1) }
   }, 1000, 1)
   const decisions = p.list(r.decisions, 'pressure decisions', value => {
     const d = p.record(value, ['actorKey', 'seatKey', 'viewerKey', 'decision', 'sourceRef'], new SfForwardedCopy2("/source_f3d2a26555206fcfdd847b8d",'pressure decision'))
-    return { actorKey: p.key(d.actorKey, 'pressure decision actor'), seatKey: p.key(d.seatKey, 'pressure approver seat'), viewerKey: p.key(d.viewerKey, 'pressure viewer'),
+    return { actorKey: p.key(d.actorKey, new SfForwardedCopy3("/source_e22203d16b2e189d06fcd58c",'pressure decision actor')), seatKey: p.key(d.seatKey, new SfForwardedCopy3("/source_30f4408ab0d9eeca82ff49ed",'pressure approver seat')), viewerKey: p.key(d.viewerKey, new SfForwardedCopy3("/source_01862520af1517704744ad2d",'pressure viewer')),
       decision: p.oneOf(d.decision, ['approve', 'reject'], new SfForwardedCopy2("/source_f3d2a26555206fcfdd847b8d",'pressure decision')), sourceRef: parseTtrpgOpenSourceRefV1(d.sourceRef) }
   }, 1000)
   const status = p.oneOf(r.status, ['awaiting-approval', 'approved', 'rejected', 'stale', 'unpayable'], new SfForwardedCopy2("/source_d6db9d48634d2c822c9d81a0",'pressure review status'))
@@ -48,8 +49,8 @@ export function parseTtrpgOpenPressureEffectReviewV1(value: unknown): TtrpgOpenP
     || decisions.some(d => !requiredApprovals.some(a => a.actorKey === d.actorKey && a.allowedSeatKeys.includes(d.seatKey)))
     || ['approved', 'unpayable'].includes(status) && !requiredApprovals.every(a => decisions.some(d => d.actorKey === a.actorKey && d.decision === 'approve'))
     || status === 'rejected' && !decisions.some(d => d.decision === 'reject')) p.fail(new SfForwardedCopy("/source_df79baafc26c634d806d41bb",'压力后果批准范围或状态不一致'))
-  return { reviewKey: p.key(r.reviewKey, 'pressure review key'), revision: p.integer(r.revision, new SfForwardedCopy2("/source_56e9d1e376ed7a00269b3049",'pressure review revision'), 1, 1000), request: parseTtrpgOpenPressureEffectRequestV1(r.request),
-    mechanicalStateJson: r.mechanicalStateJson, authorizationEpochKey: p.key(r.authorizationEpochKey, 'pressure effect epoch'), authorizationHash: p.hash(r.authorizationHash, new SfForwardedCopy2("/source_1979a382582d05336d8ea93b",'pressure approval hash')), riskHash: p.hash(r.riskHash, new SfForwardedCopy2("/source_2c097b3000b35b76f6cecb9d",'pressure risk hash')),
+  return { reviewKey: p.key(r.reviewKey, new SfForwardedCopy3("/source_f2ea1dd5e7837f4db70c5811",'pressure review key')), revision: p.integer(r.revision, new SfForwardedCopy2("/source_56e9d1e376ed7a00269b3049",'pressure review revision'), 1, 1000), request: parseTtrpgOpenPressureEffectRequestV1(r.request),
+    mechanicalStateJson: r.mechanicalStateJson, authorizationEpochKey: p.key(r.authorizationEpochKey, new SfForwardedCopy3("/source_26c1375edb45b3dcddef2740",'pressure effect epoch')), authorizationHash: p.hash(r.authorizationHash, new SfForwardedCopy2("/source_1979a382582d05336d8ea93b",'pressure approval hash')), riskHash: p.hash(r.riskHash, new SfForwardedCopy2("/source_2c097b3000b35b76f6cecb9d",'pressure risk hash')),
     requiredApprovals, decisions, status }
 }
 export function ttrpgOpenPressureEffectDefinitionV1(input: { state: ProductRuntimeState; runtime: TtrpgRuntimeStateV2; cycle: TtrpgOpenConsequenceEffectBasisV1; work: TtrpgOpenConsequenceEffectWorkV1; request: TtrpgOpenPressureEffectRequestV1 }) {

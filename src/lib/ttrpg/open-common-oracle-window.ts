@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
@@ -74,7 +75,7 @@ export async function startTtrpgOpenCommonOracleWindowV1(input: FormalTtrpgComma
       maximumCostUsd: input.maximumCostUsd, maximumCalls: 1, maximumAiActions: 0, perFactHumanReviewRequired: true } })
   if (((basis.budget.maximumCostUsd > runtime.epochBudget.maximumCostUsd) || (runtime.epochBudget.maximumCalls < 1))) throw new SfProjectCopyError("/source_40b163887a5736ce9fb02e86", '共同事实没有足够且明确的一次请求预算，完整正文不得截断')
   const skill = getAgentSkillV1(TTRPG_OPEN_COMMON_ORACLE_SKILL_V1)
-  const basisHash = await hashTtrpgOpenCommonOracleRequestBasisV1(basis), authorizationCommandId = p.key(input.commandId, 'common Oracle authorization command')
+  const basisHash = await hashTtrpgOpenCommonOracleRequestBasisV1(basis), authorizationCommandId = p.key(input.commandId, new SfForwardedCopy2("/source_1e2c15ab3009b12e91f1e1f2",'common Oracle authorization command'))
   const inputRevision = await ttrpgOpenCommonOracleInputRevisionV1({ basisHash, authorizationHash: await hashCanonicalValue(authorization), viewerKey: seat.viewerKey, authorizationCommandId })
   const epochKey = await ttrpgOpenScopedKeyV1(runtime.sessionKey, 'epoch', [String(state.lastSequence + 1), inputRevision])
   const identity = await ttrpgOpenCommonOracleCommandIdentityV1(runtime.sessionKey, epochKey)

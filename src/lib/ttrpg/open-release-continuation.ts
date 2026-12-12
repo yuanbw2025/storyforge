@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { continueTtrpgOpenFactLedger, createTtrpgOpenFactBasisV1 } from './open-fact-ledger'
@@ -36,7 +37,7 @@ export async function buildTtrpgOpenReleaseContinuationV1(input: {
   const runtime = parseTtrpgRuntimeStateV2(input.parentState.ttrpg), run = runtime?.openRun, auth = runtime?.authorization
   if (!runtime || !run || !auth || !runtime.product.sessionZero.completed || runtime.product.safety.status !== 'active'
     || input.parent.kind !== 'ttrpg' || !input.parent.runtimeSourceHash || input.parent.productReleaseId == null) p.fail(new SfForwardedCopy("/source_f6da086cb3f17be0b1a78909",'续团需要当前已开始的正式发布存档'))
-  const approvedBy = p.key(input.approvedBy, 'current continuation approver'); assertTtrpgOpenPressureGmV1(auth, approvedBy)
+  const approvedBy = p.key(input.approvedBy, new SfForwardedCopy3("/source_04272258b66519b1dc4abd76",'current continuation approver')); assertTtrpgOpenPressureGmV1(auth, approvedBy)
   if (run.coordination.epochs.some(e => e.status === 'active' && e.hostingDelegation && !e.hostingDelegation.stoppedRef)
     || run.coordination.calls.some(c => c.status === 'prepared' || c.status === 'dispatched')) p.fail(new SfForwardedCopy("/source_fa370803fced707830e16601",'请先核对并明确结束当前授权窗口；续团不会停止或重发请求'))
   for (const operation of run.operations.filter(o => ['awaiting-approval', 'executing'].includes(o.status))) {
@@ -50,7 +51,7 @@ export async function buildTtrpgOpenReleaseContinuationV1(input: {
   const targetRuntimeSourceHash = p.hash(input.targetRuntimeSourceHash, new SfForwardedCopy2("/source_9f63d4cc62cd451fd90bf5b3",'continued target source'))
   const parentStateHash = p.hash(input.parentStateHash, new SfForwardedCopy2("/source_56521a90aab3d69f2a3c2be0",'continued parent state'))
   const openingTemplateKeys = p.keys(input.openingTemplateKeys, 'continued opening', 20, 1)
-  const transitionKey = p.key(input.transitionKey, 'continuation transition'), reason = p.text(input.reason, new SfForwardedCopy2("/source_fc7302aa08b3218c9e9e0d2a",'explicit continuation reason'), 2000)
+  const transitionKey = p.key(input.transitionKey, new SfForwardedCopy3("/source_e35826d395aabc4864dd6e8f",'continuation transition')), reason = p.text(input.reason, new SfForwardedCopy2("/source_fc7302aa08b3218c9e9e0d2a",'explicit continuation reason'), 2000)
   const openingKey = await hash({ parentSessionKey: runtime.sessionKey, parentSequence: input.parentState.lastSequence,
     parentStateHash, targetRuntimeSourceHash, transitionKey, approvedBy, reason, openingTemplateKeys })
   const childSessionKey = `ttrpg.continued.${openingKey}`, targetContentHash = await hash(input.targetContent)

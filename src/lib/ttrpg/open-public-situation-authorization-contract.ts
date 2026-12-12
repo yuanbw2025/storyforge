@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** One immutable human decision tied to an already-created original Run. No live rights from parsing. */
@@ -9,7 +10,7 @@ export const TTRPG_OPEN_PUBLIC_SITUATION_STEP_V1 = 'ttrpg.open.public-situation-
 export const TTRPG_OPEN_PUBLIC_SITUATION_ENTRY_V1 = 'ttrpg.open.public-situation-propose'
 export const TTRPG_OPEN_PUBLIC_SITUATION_TRIGGER_V1 = 'request-public-situation'
 export function ttrpgOpenPublicSituationObjectiveV1(basisHash: string, commandId: string) {
-  return `共同局势原请求 ${p.hash(basisHash, new SfForwardedCopy2("/source_3f72e1da2c9192a794e5f5ed",'public basis hash'))} ${p.key(commandId, 'public authorization command')}`
+  return `共同局势原请求 ${p.hash(basisHash, new SfForwardedCopy2("/source_3f72e1da2c9192a794e5f5ed",'public basis hash'))} ${p.key(commandId, new SfForwardedCopy3("/source_91dd75a45246184aa36418f4",'public authorization command'))}`
 }
 export function readTtrpgOpenPublicSituationObjectiveV1(value: string) {
   const match = /^共同局势原请求 ([a-f0-9]{64}) ([A-Za-z0-9][A-Za-z0-9._:-]{0,199})$/.exec(value)
@@ -34,8 +35,8 @@ export function parseTtrpgOpenPublicSituationAuthorizationV1(value: unknown) {
     budget: { maximumInputTokens: p.integer(budget.maximumInputTokens, new SfForwardedCopy2("/source_8bd75353be5b8caff515264b",'public input budget'), 1, Number.MAX_SAFE_INTEGER),
       maximumOutputTokens: p.integer(budget.maximumOutputTokens, new SfForwardedCopy2("/source_79667df7efa175ed5da30ed6",'public output budget'), 1, Number.MAX_SAFE_INTEGER),
       maximumCostUsd: p.number(budget.maximumCostUsd, new SfForwardedCopy2("/source_75e11255cd9d7dadd01e749b",'public cost limit'), 0, 1000) },
-    authorizationCommandId: p.key(r.authorizationCommandId, 'public authorization command'),
-    reservationCommandId: p.key(r.reservationCommandId, 'public reservation command') }
+    authorizationCommandId: p.key(r.authorizationCommandId, new SfForwardedCopy3("/source_91dd75a45246184aa36418f4",'public authorization command')),
+    reservationCommandId: p.key(r.reservationCommandId, new SfForwardedCopy3("/source_2004f0e72cc78240deb8499f",'public reservation command')) }
 }
 export type TtrpgOpenPublicSituationAuthorizationV1 = ReturnType<typeof parseTtrpgOpenPublicSituationAuthorizationV1>
 

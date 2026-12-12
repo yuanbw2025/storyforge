@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ttrpgOpenTurnCycleMatchesV1 } from './open-turn-settlement'
@@ -62,7 +63,7 @@ export function applyTtrpgOpenSituationWorkEventV1(state: ProductRuntimeState, e
     || intent.operationKey !== operation.operationKey || intent.frozenPlanHash !== operation.planHash || intent.cycleKey !== cycle.cycleKey || intent.workKey !== work.workKey) p.fail(new SfForwardedCopy("/source_70a07862e4749777d177af15",'局势后果不是本窗口当前真实未完成的任务'))
   const recordRejection = Object.prototype.hasOwnProperty.call(payload, 'recordRejection')
   if (recordRejection) p.literal(payload.recordRejection, true, new SfForwardedCopy2("/source_80cce48aac65d1497f56c708",'record situation rejection'))
-  const settled = settleTtrpgOpenSituationWorkV1({ state, cycle, work, actorKey: operation.plan.request.actorKey, sequence: event.sequence, instanceKey: p.key(payload.instanceKey, 'situation key'), recordRejection })
+  const settled = settleTtrpgOpenSituationWorkV1({ state, cycle, work, actorKey: operation.plan.request.actorKey, sequence: event.sequence, instanceKey: p.key(payload.instanceKey, new SfForwardedCopy3("/source_eeacfa205c46686dedf52ac4",'situation key')), recordRejection })
   if (stable(payload.result) !== stable(settled.result)) p.fail(new SfForwardedCopy("/source_3e7e1415d171f2d73dc2b8ec",'局势实例、队列或终态不是冻结后果的确定性结果'))
   runtime.openRun!.situations = settled.runtime.openRun!.situations
   runtime.openRun!.failures = settled.runtime.openRun!.failures

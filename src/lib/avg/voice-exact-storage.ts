@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalStringify } from '../agent/run/hash'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
@@ -51,12 +52,12 @@ export async function encodeAvgVoiceExactStorageV1(kind: AvgVoiceStoredKindV1, v
  * authorization, execution or adoption. Never reconstruct identity from NFC.
  */
 export function parseAvgVoiceExactStorageV1(value: unknown, kind: AvgVoiceStoredKindV1) {
-  const row = avgRecord(avgProtocolBody(value), ['schema', 'version', 'kind', 'encoding', 'payloadJson', 'contentHash'], 'exact voice storage')
+  const row = avgRecord(avgProtocolBody(value), ['schema', 'version', 'kind', 'encoding', 'payloadJson', 'contentHash'], new SfForwardedCopy("/source_5387b550706e0cb8bfb02d5a",'exact voice storage'))
   if (row.schema !== 'storyforge.avg.exact-voice-storage' || row.version !== 1 || row.kind !== kind) throw new SfProjectCopyError("/source_9d07b51354bc0be410c25c0f", '[avg-voice] 配音精确存储版本或用途无效')
   const packet: AvgVoiceExactStorageV1 = { schema: row.schema, version: 1, kind,
-    encoding: avgEnum(row.encoding, ['ascii-json-v1'], 'voice storage encoding'),
-    payloadJson: avgText(row.payloadJson, 'voice storage payload', AVG_VOICE_EXACT_STORAGE_LIMIT_V1),
-    contentHash: avgHash(row.contentHash, 'voice storage hash') }
+    encoding: avgEnum(row.encoding, ['ascii-json-v1'], new SfForwardedCopy("/source_41268331ed25f024326deaaa",'voice storage encoding')),
+    payloadJson: avgText(row.payloadJson, new SfForwardedCopy("/source_36c2ab8dce2ea442e880958b",'voice storage payload'), AVG_VOICE_EXACT_STORAGE_LIMIT_V1),
+    contentHash: avgHash(row.contentHash, new SfForwardedCopy("/source_be90f5ffeb3409dd9ed71030",'voice storage hash')) }
   if (/[^\u0020-\u007e]/.test(packet.payloadJson)) throw new SfProjectCopyError("/source_2dc5585238c8c7bc4cec9a6f", '[avg-voice] 配音存储须为保留原字符的 ASCII JSON')
   let payload: unknown
   try { payload = JSON.parse(packet.payloadJson) } catch { throw new SfProjectCopyError("/source_1b745e680fe6c5fb4cbacbf4", '[avg-voice] 配音精确存储不是合法 JSON') }

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import type { ProductProductionBriefV3, WorkspaceScope } from '../types'
@@ -16,7 +17,7 @@ export async function readAvgAudioProcessingRawSourceV1(input: {
   raw: { artifactKey: string; version: number; contentHash: string }
 }) {
   const frozen = structuredClone(input)
-  const domain = avgEnum(frozen.domain, ['voice', 'sound'] as const, 'processing original domain')
+  const domain = avgEnum(frozen.domain, ['voice', 'sound'] as const, new SfForwardedCopy("/source_01706aada058a0b0ed56051b",'processing original domain'))
   if (!frozen.raw.artifactKey.startsWith('avg.' + domain + '.raw.')) {
     throw new SfProjectCopyError("/source_ff2b9349afd3ca15a77c7fbf", '[avg-audio-process] 加工原件不属于准确配音或声音域')
   }

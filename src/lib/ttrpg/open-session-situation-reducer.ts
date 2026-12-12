@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Explicit human disclosure commits a definition only. No admission, knowledge or mechanical change. */
@@ -19,8 +20,8 @@ export function applyTtrpgOpenSessionSituationEventV1(state: ProductRuntimeState
     p.exact(payload, ['frozenContent', 'ownerReceiptHash', 'instanceKey', 'result', 'intent'], new SfForwardedCopy2("/source_4f737a2844edfeb78dd228b4",'session situation admission'))
     const intent = p.record(payload.intent, ['viewerKey', 'templateKey'], new SfForwardedCopy2("/source_855bb91f8aaaaecb9a13b01e",'human session situation admission'))
     const settled = settleTtrpgOpenSessionSituationAdmissionV1({ state, content: parseTtrpgOpenSituationFrozenContentV1(payload.frozenContent),
-      viewerKey: p.key(intent.viewerKey, 'actual admission human'), templateKey: p.key(intent.templateKey, 'admitted session definition'),
-      instanceKey: p.key(payload.instanceKey, 'actual admitted instance'), sequence: event.sequence })
+      viewerKey: p.key(intent.viewerKey, new SfForwardedCopy3("/source_b419ad9970b442d562a32199",'actual admission human')), templateKey: p.key(intent.templateKey, new SfForwardedCopy3("/source_53f849c379a8ac23fb0d9e4d",'admitted session definition')),
+      instanceKey: p.key(payload.instanceKey, new SfForwardedCopy3("/source_181e5c5eb92e6f20a9341bd1",'actual admitted instance')), sequence: event.sequence })
     if (event.actorKey !== 'gm' || event.targetKey !== intent.templateKey || payload.ownerReceiptHash !== settled.receipt.receiptHash
       || stable(payload.result) !== stable(settled.result)) p.fail(new SfForwardedCopy("/source_01f27957f399c2d063fd1576",'会话局势准入不是原已采用定义及实际实例门结果'))
     state.ttrpg = settled.runtime

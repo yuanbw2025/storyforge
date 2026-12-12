@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashProductProductionValueV2 } from '../product-production/hash'
 import { avgEnum, avgHash, avgNumber, avgRecord } from './protocol-validation'
@@ -33,7 +34,7 @@ export function hashAvgSam2PromptManifestV5() {
 function parseCandidates(value: unknown): AvgSam2MaskCandidateV5[] {
   if (!Array.isArray(value) || value.length !== 6) throw new SfProjectCopyError("/source_dd8563048707213ad30d0317", '[avg-foreground-sam2] V5 必须记录两组提示的六个掩模观察')
   return value.map((item, index) => {
-    const r = avgRecord(item, ['promptIndex', 'maskIndex', 'score', 'maskCoverage'], 'SAM 2 mask candidate')
+    const r = avgRecord(item, ['promptIndex', 'maskIndex', 'score', 'maskCoverage'], new SfForwardedCopy("/source_7b24824320016f412e7e0ea0",'SAM 2 mask candidate'))
     if (r.promptIndex !== Math.floor(index / 3) || r.maskIndex !== index % 3) throw new SfProjectCopyError("/source_a8735b302b22648481e5431b", '[avg-foreground-sam2] 掩模观察顺序不符')
     return { promptIndex: r.promptIndex, maskIndex: r.maskIndex,
       score: avgNumber(r.score, 'sam2.candidate.score', 0, 1, false), maskCoverage: avgNumber(r.maskCoverage, 'sam2.candidate.maskCoverage', 0, 1, false) }
@@ -65,7 +66,7 @@ export function assertAvgSam2OpaqueSourceV5(rgba: Uint8ClampedArray): void {
 }
 export function assertAvgSam2ForegroundCapabilityV5(value: unknown) {
   const r = avgRecord(value, ['schema', 'version', 'ready', 'algorithm', 'model', 'modelRevision', 'checkpointSha256',
-    'codeRevision', 'device', 'storage', 'networkInference', 'mattingMethod', 'promptStrategy', 'qualityGate'], 'SAM 2 V5 local capability')
+    'codeRevision', 'device', 'storage', 'networkInference', 'mattingMethod', 'promptStrategy', 'qualityGate'], new SfForwardedCopy("/source_28961f6e9d9116c05383f5c8",'SAM 2 V5 local capability'))
   if (r.schema !== 'storyforge.avg.local-foreground-capability' || r.version !== 2 || r.ready !== true
     || r.algorithm !== AVG_FOREGROUND_SAM2_MATTING_ID_V5 || r.model !== 'sam2.1-hiera-tiny'
     || r.modelRevision !== AVG_FOREGROUND_SAM2_MODEL_REVISION_V4 || r.checkpointSha256 !== AVG_FOREGROUND_SAM2_CHECKPOINT_SHA256_V4
@@ -148,7 +149,7 @@ export function parseAvgForegroundSam2ObservationV5(value: unknown): AvgForegrou
   const r = avgRecord(value, ['version', 'algorithm', 'modelId', 'modelRevision', 'checkpointSha256', 'codeRevision', 'promptStrategy',
     'promptSha256', 'modelScore', 'maskCoverage', 'alphaCoverage', 'mattingMethod', 'device', 'clearedPixelCount', 'translucentPixelCount',
     'opaquePixelCount', 'width', 'height', 'policyHash', 'sourcePixelHash', 'alphaPlaneHash', 'cutoutPixelHash', 'serviceCutoutPixelHash',
-    'resultPngSha256', 'qualityGate', 'selectedCandidateIndex', 'candidates', 'alphaThresholdCoverage'], 'SAM 2 V5 foreground observation')
+    'resultPngSha256', 'qualityGate', 'selectedCandidateIndex', 'candidates', 'alphaThresholdCoverage'], new SfForwardedCopy("/source_66d23ed980b1e7ab8b2b3aee",'SAM 2 V5 foreground observation'))
   if (r.version !== 5 || r.algorithm !== AVG_FOREGROUND_SAM2_MATTING_ID_V5 || r.modelId !== 'sam2.1-hiera-tiny'
     || r.modelRevision !== AVG_FOREGROUND_SAM2_MODEL_REVISION_V4 || r.codeRevision !== AVG_FOREGROUND_SAM2_MODEL_REVISION_V4
     || r.checkpointSha256 !== AVG_FOREGROUND_SAM2_CHECKPOINT_SHA256_V4 || r.promptStrategy !== AVG_FOREGROUND_SAM2_PROMPT_STRATEGY_V5

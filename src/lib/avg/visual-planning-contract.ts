@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgEnum, avgHash, avgKey, avgList, avgNumber, avgProtocolBody, avgRecord, avgText, avgUnique } from './protocol-validation'
 import { AVG_VISUAL_BATCH_LIMIT_V1, parseAvgVisualProductionRequirementV1, type AvgVisualProductionRequirementV1 } from './media-production-contract'
@@ -53,8 +54,8 @@ const keys = (value: unknown, label: string, max: number) => avgUnique(avgList(v
 const kind = (value: unknown) => avgEnum(value, AVG_VISUAL_DESIGN_KINDS_V1, 'subjectKind')
 
 export function parseAvgVisualRequirementTemplateV1(value: unknown): AvgVisualRequirementTemplateV1 {
-  const r = avgRecord(value, ['subjectKind', 'parameters', 'requiredDetails', 'forbiddenDepictions', 'allowedReferenceKeys', 'requiredReferenceKeys'], 'visual requirement template')
-  const p = avgRecord(r.parameters, parameterKeys, 'visual template parameters')
+  const r = avgRecord(value, ['subjectKind', 'parameters', 'requiredDetails', 'forbiddenDepictions', 'allowedReferenceKeys', 'requiredReferenceKeys'], new SfForwardedCopy("/source_cac58defb5a7ba1aa0b881bc",'visual requirement template'))
+  const p = avgRecord(r.parameters, parameterKeys, new SfForwardedCopy("/source_3d0046a1d39f611baf8a2361",'visual template parameters'))
   const { prompt: _prompt, negativePrompt: _negative, invariants: _invariants, forbiddenDepictions: _forbidden, references: _references, ...parameters } =
     parseAvgVisualProductionRequirementV1({ ...p, prompt: 'Planning input only', negativePrompt: '', invariants: [], forbiddenDepictions: [], references: [] })
   const subjectKind = kind(r.subjectKind), c = parameters.consumer
@@ -78,11 +79,11 @@ export function parseAvgVisualPlanningScopeV1(value: unknown): AvgVisualPlanning
 
 /** Shared frozen topology; reference codecs and enclosing version stay explicit. */
 export function parseAvgVisualPlanningScopeWithReferences<V extends 1|2,R>(value:unknown,expectedVersion:V,parseReference:(value:unknown)=>R) {
-  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'batchKey', 'revision', 'aspectRatio', 'sourceInputHash', 'templates', 'referenceCatalog'], 'visual planning scope')
+  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'batchKey', 'revision', 'aspectRatio', 'sourceInputHash', 'templates', 'referenceCatalog'], new SfForwardedCopy("/source_53c75430f4c0aca0cb6be008",'visual planning scope'))
   if (r.schema !== 'storyforge.avg.visual-planning-scope' || r.version !== expectedVersion) throw new SfProjectCopyError("/source_21d826596afad8058e39332b", '[avg-visual-plan] 策划范围版本无效')
   const templates = avgUnique(avgList(r.templates, 'templates', parseAvgVisualRequirementTemplateV1, AVG_VISUAL_BATCH_LIMIT_V1), t => t.parameters.requirementKey, 'templates')
   if (!templates.length) throw new SfProjectCopyError("/source_df1ff63220fa3227ce56df98", '[avg-visual-plan] 必须先冻结具体图片用途')
-  avgUnique(templates, t => t.parameters.assetKey, 'template asset keys')
+  avgUnique(templates, t => t.parameters.assetKey, new SfForwardedCopy("/source_b157ee3d1d57f16f33abd501",'template asset keys'))
   const subjectKinds = new Map<string, AvgVisualDesignKindV1>()
   for (const template of templates) {
     const key = template.parameters.family.subjectKey, previous = subjectKinds.get(key)
@@ -91,9 +92,9 @@ export function parseAvgVisualPlanningScopeWithReferences<V extends 1|2,R>(value
     subjectKinds.set(key, template.subjectKind)
   }
   const referenceCatalog = avgUnique(avgList(r.referenceCatalog, 'referenceCatalog', value => {
-    const entry = avgRecord(value, ['referenceKey', 'reference'], 'planning reference')
+    const entry = avgRecord(value, ['referenceKey', 'reference'], new SfForwardedCopy("/source_ddccfd400bfadcfc48c58901",'planning reference'))
     return { referenceKey: avgKey(entry.referenceKey, 'referenceKey'), reference: parseReference(entry.reference) }
-  }, AVG_VISUAL_BATCH_LIMIT_V1 * AVG_IMAGE_REFERENCE_CAPABILITY_V1.maximumReferences), e => e.referenceKey, 'reference catalog')
+  }, AVG_VISUAL_BATCH_LIMIT_V1 * AVG_IMAGE_REFERENCE_CAPABILITY_V1.maximumReferences), e => e.referenceKey, new SfForwardedCopy("/source_4b3aea51cf801c6391470549",'reference catalog'))
   const used = new Set(templates.flatMap(t => t.allowedReferenceKeys))
   if (referenceCatalog.some(e => !used.has(e.referenceKey)) || [...used].some(key => !referenceCatalog.some(e => e.referenceKey === key))) {
     throw new SfProjectCopyError("/source_c00832eafa8e6fdebebfaaf7", '[avg-visual-plan] 参考目录与本批明确允许范围不闭合')
@@ -103,32 +104,32 @@ export function parseAvgVisualPlanningScopeWithReferences<V extends 1|2,R>(value
 }
 
 export function parseAvgVisualBibleV1(value: unknown): AvgVisualBibleV1 {
-  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'style', 'subjects'], 'visual bible')
+  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'style', 'subjects'], new SfForwardedCopy("/source_68b8a864eb10ddcf218e673d",'visual bible'))
   if (r.schema !== 'storyforge.avg.visual-bible' || r.version !== 1) throw new SfProjectCopyError("/source_ad92ac707669ef841705cd7f", '[avg-visual-plan] 视觉基准版本无效')
-  const s = avgRecord(r.style, ['medium', 'rendering', 'palette', 'lighting', 'composition'], 'visual style')
+  const s = avgRecord(r.style, ['medium', 'rendering', 'palette', 'lighting', 'composition'], new SfForwardedCopy("/source_54355dfe52f6e65a1e1233da",'visual style'))
   const palette = avgList(s.palette, 'palette', (v, p) => avgText(v, p, 100), 12)
   if (!palette.length) throw new SfProjectCopyError("/source_1ca3808596afe464ad5f92fb", '[avg-visual-plan] 视觉基准缺少明确配色')
   const subjects = avgUnique(avgList(r.subjects, 'visual subjects', value => {
-    const subject = avgRecord(value, ['subjectKey', 'subjectKind', 'identityInvariants', 'allowedChanges', 'forbiddenDepictions'], 'visual subject')
+    const subject = avgRecord(value, ['subjectKey', 'subjectKind', 'identityInvariants', 'allowedChanges', 'forbiddenDepictions'], new SfForwardedCopy("/source_f180d39a2d951b3f17e091e1",'visual subject'))
     const identityInvariants = texts(subject.identityInvariants, 'identityInvariants'), allowedChanges = texts(subject.allowedChanges, 'allowedChanges')
     if (!identityInvariants.length || !allowedChanges.length) throw new SfProjectCopyError("/source_e742b96421c75783bf91c5db", '[avg-visual-plan] 主体必须明确保持项与允许变化')
     return { subjectKey: avgKey(subject.subjectKey, 'subjectKey'), subjectKind: kind(subject.subjectKind), identityInvariants, allowedChanges,
       forbiddenDepictions: texts(subject.forbiddenDepictions, 'subject.forbiddenDepictions') }
-  }, AVG_VISUAL_BIBLE_SUBJECT_LIMIT_V1), subject => subject.subjectKey, 'visual subjects')
+  }, AVG_VISUAL_BIBLE_SUBJECT_LIMIT_V1), subject => subject.subjectKey, new SfForwardedCopy("/source_0f2a3165ef7b152257718de8",'visual subjects'))
   if (!subjects.length) throw new SfProjectCopyError("/source_02385be0b097819f6c8f9856", '[avg-visual-plan] 视觉基准缺少本批主体')
   return { schema: r.schema, version: 1, style: { medium: avgText(s.medium, 'medium', 1000), rendering: avgText(s.rendering, 'rendering', 1000),
     palette, lighting: avgText(s.lighting, 'lighting', 1000), composition: avgText(s.composition, 'composition', 2000) }, subjects }
 }
 
 export function parseAvgMediaBriefV1(value: unknown): AvgMediaBriefV1 {
-  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'subjectKey', 'subjectKind', 'designIntent', 'outputs'], 'media brief')
+  const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'subjectKey', 'subjectKind', 'designIntent', 'outputs'], new SfForwardedCopy("/source_252e7454e2fd1743866c6673",'media brief'))
   if (r.schema !== 'storyforge.avg.media-brief' || r.version !== 1) throw new SfProjectCopyError("/source_5c60d40c71b71e1fd7e60f2d", '[avg-visual-plan] 主体媒资方案版本无效')
   const outputs = avgUnique(avgList(r.outputs, 'brief outputs', value => {
-    const o = avgRecord(value, ['requirementKey', 'prompt', 'negativePrompt', 'invariants', 'forbiddenDepictions', 'referenceKeys'], 'brief output')
+    const o = avgRecord(value, ['requirementKey', 'prompt', 'negativePrompt', 'invariants', 'forbiddenDepictions', 'referenceKeys'], new SfForwardedCopy("/source_aa14dd319d431075d425681c",'brief output'))
     return { requirementKey: avgKey(o.requirementKey, 'output.requirementKey'), prompt: avgText(o.prompt, 'output.prompt', 6000),
       negativePrompt: avgText(o.negativePrompt, 'output.negativePrompt', 2000, true), invariants: texts(o.invariants, 'output.invariants'),
       forbiddenDepictions: texts(o.forbiddenDepictions, 'output.forbiddenDepictions'), referenceKeys: keys(o.referenceKeys, 'output.referenceKeys', AVG_IMAGE_REFERENCE_CAPABILITY_V1.maximumReferences) }
-  }, AVG_VISUAL_BATCH_LIMIT_V1), output => output.requirementKey, 'brief outputs')
+  }, AVG_VISUAL_BATCH_LIMIT_V1), output => output.requirementKey, new SfForwardedCopy("/source_7eeb3a639b45fcc437d2dc9f",'brief outputs'))
   if (!outputs.length) throw new SfProjectCopyError("/source_5c140d8b4eb93aa7b4d60a45", '[avg-visual-plan] 主体方案缺少准确需求')
   return { schema: r.schema, version: 1, subjectKey: avgKey(r.subjectKey, 'subjectKey'), subjectKind: kind(r.subjectKind),
     designIntent: avgText(r.designIntent, 'designIntent', 2000), outputs }
@@ -136,5 +137,5 @@ export function parseAvgMediaBriefV1(value: unknown): AvgMediaBriefV1 {
 
 export function avgMediaBriefArtifactKeyV1(subjectKind: AvgVisualDesignKindV1, subjectKey: string): string {
   kind(subjectKind)
-  return avgKey(`avg.media.${subjectKind}-brief.${avgKey(subjectKey, 'subjectKey')}`, 'media brief artifactKey')
+  return avgKey(`avg.media.${subjectKind}-brief.${avgKey(subjectKey, 'subjectKey')}`, new SfForwardedCopy("/source_4ab67736eb0a609d02e8c12b",'media brief artifactKey'))
 }

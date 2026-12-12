@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import {
@@ -62,12 +63,12 @@ function parsePreset(value: unknown): AvgVoicePresetV1 {
   const row = avgRecord(value, [
     'presetKey', 'revision', 'adapterId', 'provider', 'model', 'voiceId', 'locale',
     'endpointRouteHash', 'capabilityHash', 'rights',
-  ], 'voice preset')
-  const rights = avgRecord(row.rights, ['basis', 'declaration', 'reference'], 'voice rights')
+  ], new SfForwardedCopy("/source_a9cab5297417e795079a91ee",'voice preset'))
+  const rights = avgRecord(row.rights, ['basis', 'declaration', 'reference'], new SfForwardedCopy("/source_d8766256711a57161856cdc6",'voice rights'))
   return {
     presetKey: avgKey(row.presetKey, 'presetKey'),
     revision: avgNumber(row.revision, 'preset.revision', 1, 1_000_000),
-    adapterId: avgEnum(row.adapterId, ['storyforge.avg.compatible-speech.v1'] as const, 'voice adapter'),
+    adapterId: avgEnum(row.adapterId, ['storyforge.avg.compatible-speech.v1'] as const, new SfForwardedCopy("/source_8f2696648690aa69821ce170",'voice adapter')),
     provider: avgKey(row.provider, 'voice.provider'),
     model: avgText(row.model, 'voice.model', 200),
     voiceId: avgText(row.voiceId, 'voice.voiceId', 200),
@@ -86,19 +87,19 @@ function parseRequirement(value: unknown): AvgVoiceRequirementV1 {
   const row = avgRecord(value, [
     'requirementKey', 'assetKey', 'sceneKey', 'lineKey', 'speakerKey', 'locale', 'text',
     'textRevision', 'textHash', 'script', 'presetKey', 'presetRevision', 'performance', 'maximumDurationMs',
-  ], 'voice requirement')
+  ], new SfForwardedCopy("/source_23deebf4ecb593038033a3fe",'voice requirement'))
   const sceneKey = avgKey(row.sceneKey, 'voice.sceneKey')
-  const script = avgRecord(row.script, ['artifactKey', 'version', 'contentHash'], 'voice script')
+  const script = avgRecord(row.script, ['artifactKey', 'version', 'contentHash'], new SfForwardedCopy("/source_b6d6c5f37317efb161b96827",'voice script'))
   const performance = avgRecord(row.performance, [
     'revision', 'intent', 'pronunciations', 'instructions', 'speed',
-  ], 'voice performance')
+  ], new SfForwardedCopy("/source_5b4310e652dd62309606d4d1",'voice performance'))
   const text = avgText(row.text, 'voice.text', 10_000)
   const pronunciations = avgUnique(avgList(performance.pronunciations, 'voice.pronunciations', value => {
-    const item = avgRecord(value, ['phrase', 'reading'], 'voice pronunciation')
+    const item = avgRecord(value, ['phrase', 'reading'], new SfForwardedCopy("/source_c1ddc0b6ed101eca3e7cadf0",'voice pronunciation'))
     const phrase = avgText(item.phrase, 'pronunciation.phrase', 200)
     if (!text.includes(phrase)) throw new SfProjectCopyError("/source_3baeb09bf558af9f91113a3e", '[avg-voice] 读音词条没有出现在准确台词中')
     return { phrase, reading: avgText(item.reading, 'pronunciation.reading', 500) }
-  }, 32), item => item.phrase, 'voice pronunciations')
+  }, 32), item => item.phrase, new SfForwardedCopy("/source_59aaa7f3e19ce318de080331",'voice pronunciations'))
   if (script.artifactKey !== `avg.content.scene-script.${sceneKey}`) {
     throw new SfProjectCopyError("/source_7f7a15f95ba86e6e9ce305ab", '[avg-voice] 台词来源不是准确场景脚本')
   }
@@ -128,15 +129,15 @@ function parseRequirement(value: unknown): AvgVoiceRequirementV1 {
 export function parseAvgVoiceProductionBatchV1(value: unknown): AvgVoiceProductionBatchV1 {
   const row = avgRecord(avgProtocolBody(value), [
     'schema', 'version', 'sourceInputHash', 'outputFormat', 'presets', 'requirements',
-  ], 'voice production batch')
+  ], new SfForwardedCopy("/source_944e83f597c8bc1800f33e60",'voice production batch'))
   if (row.schema !== 'storyforge.avg.voice-production-batch' || row.version !== 1) {
     throw new SfProjectCopyError("/source_520587404bcecffa7b944aca", '[avg-voice] 未登记的配音生产批次')
   }
-  const presets = avgUnique(avgList(row.presets, 'voice.presets', parsePreset, 8), item => item.presetKey, 'voice presets')
-  const requirements = avgUnique(avgList(row.requirements, 'voice.requirements', parseRequirement, 8), item => item.requirementKey, 'voice requirements')
+  const presets = avgUnique(avgList(row.presets, 'voice.presets', parsePreset, 8), item => item.presetKey, new SfForwardedCopy("/source_9d31f2de123a329fd973e9b5",'voice presets'))
+  const requirements = avgUnique(avgList(row.requirements, 'voice.requirements', parseRequirement, 8), item => item.requirementKey, new SfForwardedCopy("/source_fa88bcd2f75704496cd4fc24",'voice requirements'))
   if (!presets.length || !requirements.length) throw new SfProjectCopyError("/source_5ee56603fa67ebd8d1faa2f7", '[avg-voice] 配音批次不能为空；无配音时省略整个批次')
-  avgUnique(requirements, item => item.assetKey, 'voice asset keys')
-  avgUnique(requirements, item => item.lineKey, 'voice line consumers')
+  avgUnique(requirements, item => item.assetKey, new SfForwardedCopy("/source_5fe81f7960153418b40ae255",'voice asset keys'))
+  avgUnique(requirements, item => item.lineKey, new SfForwardedCopy("/source_3880eb96f10ccbbb39bd90b2",'voice line consumers'))
   const usedPresets = new Set<string>()
   for (const requirement of requirements) {
     const preset = presets.find(item => item.presetKey === requirement.presetKey)

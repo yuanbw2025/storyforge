@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { FrozenRuntimeMediaAssetV2, ProductProductionBriefV3, ProductBuildArtifactRecordV1, ProviderCapabilityRequirementV1 } from '../types'
 import type { ProductMediaRequestV1, ProductMediaCandidateV1 } from '../product-production/media-adapters'
@@ -67,7 +68,7 @@ export async function prepareAvgRawImageRequestFieldsV1<R extends Omit<AvgVisual
  * by the Blob row; raw HTTP evidence is retained by the Run raw-response store. */
 export async function parseAvgRawImagePayloadV1(value: unknown): Promise<AvgRawImagePayloadV1> {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'batchKey', 'batchRevision', 'sourceInputHash',
-    'requirement', 'request', 'provider', 'rights', 'capabilityBindingHash'], 'raw image')
+    'requirement', 'request', 'provider', 'rights', 'capabilityBindingHash'], new SfForwardedCopy("/source_6b34af6b85f08eca9f1e3c61",'raw image'))
   if (r.schema !== 'storyforge.avg.raw-image' || r.version !== 1) throw new SfProjectCopyError("/source_ab7b972aef2dd8aa034e5ada", '[avg-media] 原始图片版本无效')
   const requirement = parseAvgVisualProductionRequirementV1(r.requirement), request = await assertAvgImageRequestV1(r.request as AvgImageRequestV1)
   const {provider,rights}=parseAvgRawImageProviderRightsV1({provider:r.provider,rights:r.rights},request.request)
@@ -78,8 +79,8 @@ export async function parseAvgRawImagePayloadV1(value: unknown): Promise<AvgRawI
 
 /** Shared physical receipt grammar, independent of the reference version. */
 export function parseAvgRawImageProviderRightsV1(r:{provider:unknown;rights:unknown},request:ProductMediaRequestV1){
-  const provider = avgRecord(r.provider, ['providerRequestId', 'executionLocation', 'usage', 'costUsd'], 'provider receipt')
-  const rights = avgRecord(r.rights, ['origin', 'adapterId', 'rightsPolicyVersion', 'commercialUse', 'requiresProviderTermsReview'], 'image rights')
+  const provider = avgRecord(r.provider, ['providerRequestId', 'executionLocation', 'usage', 'costUsd'], new SfForwardedCopy("/source_e525aaf41f3bbb310f0e437a",'provider receipt'))
+  const rights = avgRecord(r.rights, ['origin', 'adapterId', 'rightsPolicyVersion', 'commercialUse', 'requiresProviderTermsReview'], new SfForwardedCopy("/source_7bd90168fb0c862c22e53bba",'image rights'))
   if (provider.providerRequestId !== null && typeof provider.providerRequestId !== 'string'
     || provider.executionLocation !== 'browser-direct' || provider.costUsd !== null && (typeof provider.costUsd !== 'number' || !Number.isFinite(provider.costUsd) || provider.costUsd < 0)
     || rights.origin !== 'generated' || rights.adapterId !== request.adapterId || rights.rightsPolicyVersion !== request.rightsPolicyVersion

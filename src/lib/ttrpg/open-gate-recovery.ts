@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ttrpgOpenSituationCatalogV1, ttrpgOpenSessionSituationActorAccessV1, ttrpgOpenSessionSituationDiscoveryPolicyV1 } from './open-session-situation-catalog'
@@ -39,8 +40,8 @@ export function parseTtrpgOpenGateRecoveryV1(value: unknown): TtrpgOpenGateRecov
     || action !== 'evidence' && (publicFieldsHash !== null || publicFieldsJson !== null)
     || (stoppedRef === null) !== (failedEvaluationRefs.length === 0 && stopReason === null)
     || stoppedRef && (stopReason === null || stoppedRef.sessionKey !== sourceRef.sessionKey || stoppedRef.sequence <= sourceRef.sequence || failedEvaluationRefs.some(f => f.sessionKey !== sourceRef.sessionKey || f.sequence >= stoppedRef.sequence))) p.fail(new SfForwardedCopy("/source_45cd1a25703bdb941977ed6e",'恢复回执的真实来源/结果/停止不闭合'))
-  return { recoveryKey: p.key(r.recoveryKey,'recovery key'), sourceRef, operationKey: p.key(r.operationKey,'recovery operation'), frozenPlanHash: p.hash(r.frozenPlanHash,new SfForwardedCopy2("/source_81d08e1b40d8d16b0403f6ae",'recovery plan')), authorizationEpochKey: p.key(r.authorizationEpochKey,'recovery epoch'),
-    actorKey: p.key(r.actorKey,'recovery actor'), viewerKey: p.key(r.viewerKey,'recovery viewer'), gateKey: p.oneOf(r.gateKey,TTRPG_OPEN_GATE_KEYS,new SfForwardedCopy2("/source_175ae173b8de375ed4d1e147",'recovery gate')), evaluationRef, evaluationBasisHash: p.hash(r.evaluationBasisHash,new SfForwardedCopy2("/source_a4677975ee665bb511bbad33",'recovery basis')),
+  return { recoveryKey: p.key(r.recoveryKey,new SfForwardedCopy3("/source_f4978828d6f18c4feecb69cf",'recovery key')), sourceRef, operationKey: p.key(r.operationKey,new SfForwardedCopy3("/source_ea94cd6c5c1c93e070019c29",'recovery operation')), frozenPlanHash: p.hash(r.frozenPlanHash,new SfForwardedCopy2("/source_81d08e1b40d8d16b0403f6ae",'recovery plan')), authorizationEpochKey: p.key(r.authorizationEpochKey,new SfForwardedCopy3("/source_e62df33d2f339816c8f38820",'recovery epoch')),
+    actorKey: p.key(r.actorKey,new SfForwardedCopy3("/source_d8364ff63eaf66e04adcbc83",'recovery actor')), viewerKey: p.key(r.viewerKey,new SfForwardedCopy3("/source_45cd8e09ba9020dc521a0c8b",'recovery viewer')), gateKey: p.oneOf(r.gateKey,TTRPG_OPEN_GATE_KEYS,new SfForwardedCopy2("/source_175ae173b8de375ed4d1e147",'recovery gate')), evaluationRef, evaluationBasisHash: p.hash(r.evaluationBasisHash,new SfForwardedCopy2("/source_a4677975ee665bb511bbad33",'recovery basis')),
     action, targetRef, result, reason: p.nullable(r.reason,p.text,'recovery reason'), publicFieldsHash, publicFieldsJson, stoppedRef, failedEvaluationRefs, stopReason }
 }
 export function ttrpgOpenGateRecoveryBasisV1(state: ProductRuntimeState, operationKey: string) {

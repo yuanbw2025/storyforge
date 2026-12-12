@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ttrpgOpenContinuationTaskInterruptedV1 } from './open-release-continuation-proof'
@@ -54,8 +55,8 @@ function nextStageBasis(input: TtrpgOpenNextStageInputV1) {
   state.ttrpg = runtime
   const run = runtime.openRun ?? p.fail(new SfForwardedCopy("/source_ac674adc1d36ec4df6dbfb4f",'开放跑团尚未开始'))
   const auth = runtime.authorization ?? p.fail(new SfForwardedCopy("/source_ff5e27295a5fd98d67908a5e",'下一阶段需要真实开团授权'))
-  const viewerKey = p.key(input.viewerKey, 'next stage viewer')
-  const commandId = p.key(input.commandId, 'next stage command')
+  const viewerKey = p.key(input.viewerKey, new SfForwardedCopy3("/source_f8baff1206ec5c6cb7f4c040",'next stage viewer'))
+  const commandId = p.key(input.commandId, new SfForwardedCopy3("/source_6b9341cd35f183da217f6b44",'next stage command'))
   const seat = assertTtrpgOpenPressureGmV1(auth, viewerKey)
   const content = parseTtrpgOpenSituationFrozenContentV1(input.content)
   const runtimeSourceHash = p.hash(input.runtimeSourceHash, new SfForwardedCopy2("/source_cc088d5d6e2568bc0159e8eb",'next stage source'))

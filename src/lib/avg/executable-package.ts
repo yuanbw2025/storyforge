@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseAvgProfessionalArtifactV1 } from './artifact-contract'
 import type { ProductRuntimePackageV2 } from '../types'
@@ -26,7 +27,7 @@ export function compileAvgExecutablePackageV2(input: {
   }, 1000), script => script.sceneKey, 'scripts')
   if (scripts.length !== compiled.plan.scenes.length || scripts.some(script => !compiled.plan.scenes.some(scene => scene.key === script.sceneKey))) throw new SfProjectCopyError("/source_ebdc3253f610ca3d63a51aee", '[avg] 规则与脚本场景未闭合')
   const ordered = compiled.plan.scenes.map(scene => scripts.find(script => script.sceneKey === scene.key)!)
-  const revisions = avgRecord(input.scriptRevisions ?? Object.fromEntries(ordered.map(script => [script.sceneKey, 1])), ordered.map(script => script.sceneKey), 'script revisions')
+  const revisions = avgRecord(input.scriptRevisions ?? Object.fromEntries(ordered.map(script => [script.sceneKey, 1])), ordered.map(script => script.sceneKey), new SfForwardedCopy("/source_99d70c24f0afebf8fe6d860b",'script revisions'))
   for (const script of ordered) {
     const actions = compiled.plan.actions.filter(action => action.fromSceneKey === script.sceneKey)
     if (script.choices.length !== actions.length || script.choices.some(choice => choice.choiceKey !== choice.actionKey || !actions.some(action => action.key === choice.actionKey))) throw new SfProjectCopyError("/source_150279b259f1981a35873e81", '[avg] 脚本选择与正式规则行动不一致')
@@ -38,7 +39,7 @@ export function compileAvgExecutablePackageV2(input: {
   const module = parseAvgRuntimeModuleV2({ schema: 'storyforge.avg.runtime-module', version: 2,
     systemPlan: compiled.plan, aspectRatio: input.aspectRatio, stage: input.stage, ...(input.reading === undefined ? {} : { reading: input.reading }), choices: ordered.flatMap(script => script.choices.map(choice => ({ choiceKey: choice.choiceKey, text: choice.text }))),
     lines: ordered.flatMap(script => script.lines.map(line => ({ lineKey: line.lineKey, sceneKey: script.sceneKey,
-      speakerKey: line.speakerKey, text: line.text, textRevision: avgNumber(revisions[script.sceneKey], 'script revision', 1, 1_000_000), locale: 'zh-CN' }))) })
+      speakerKey: line.speakerKey, text: line.text, textRevision: avgNumber(revisions[script.sceneKey], new SfForwardedCopy("/source_3b5debe0f9a4cefe6b5b4666",'script revision'), 1, 1_000_000), locale: 'zh-CN' }))) })
   return parseProductRuntimePackageV2({ schema: 'storyforge.product-runtime-package', version: 2, productType: 'avg',
     definition: { productKey: avgKey(input.product.key, 'productKey'), title: input.product.title, description: input.product.description,
       enabledCapabilities: avgExecutableCapabilities(module), rulesetVersion: compiled.plan.version, initialVariables: compiled.initialVariables },

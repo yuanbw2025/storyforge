@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
 import { avgEnum, avgHash, avgRecord } from './protocol-validation'
@@ -30,8 +31,8 @@ export function encodeAvgAudioCanonicalWaveV2(pcm: ArrayBuffer, channelCount: nu
 
 async function process(input: AvgAudioPcmWaveProcessingInputV2, worker: boolean) {
   const recipe = parseAvgAudioProcessingRecipeV2(input.recipe), sourceInput = avgRecord(input.source, ['contentHash', 'mimeType', 'kind'], 'V2 source')
-  const expected = avgHash(sourceInput.contentHash, 'audio source hash'), kind = avgEnum(sourceInput.kind, AVG_AUDIO_PCM_KINDS_V1, 'audio source kind')
-  avgEnum(sourceInput.mimeType, ['audio/wav'] as const, 'audio source MIME')
+  const expected = avgHash(sourceInput.contentHash, new SfForwardedCopy("/source_74853c21fefa39eb1a4cfd94",'audio source hash')), kind = avgEnum(sourceInput.kind, AVG_AUDIO_PCM_KINDS_V1, new SfForwardedCopy("/source_791b34c833b8307073e0f87f",'audio source kind'))
+  avgEnum(sourceInput.mimeType, ['audio/wav'] as const, new SfForwardedCopy("/source_c216200da805bbc720d525b1",'audio source MIME'))
   const maximumBytes = (kind === 'voice' ? 32 : 8) * 1024 * 1024
   if (!(input.data instanceof ArrayBuffer) || input.data.byteLength > maximumBytes) throw new SfProjectCopyError("/source_e872430c23d1ffd05d766f98", '[avg-audio-process] V2原音频超出准确配音或声音物理字节上限')
   const original = input.data.slice(0), signal = input.signal

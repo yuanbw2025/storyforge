@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ttrpgOpenEntityDisclosureV1, ttrpgOpenEntityIdentityCatalogV1, ttrpgOpenEntityReferenceVisibleV1 } from './open-entity-catalog'
@@ -53,7 +54,7 @@ async function createEntityPlan(input: TtrpgOpenEntityPlanInputV1, modelOrigin?:
     .reduce((n, row) => n + countTtrpgOpenEntityInstancesV1(input.content, row.plan.items.map(item => item.proposal)), 0)
   const proposals = p.list(input.proposals, 'entity proposals', parseTtrpgOpenEntityProposalV1, 3, 1)
   if (usedByOracle + countTtrpgOpenEntityInstancesV1(input.content, proposals) > oracleTable.interpretation.maxNewEntities) p.fail(new SfForwardedCopy("/source_7edbc39ddf4b5a7af8f9ed70",'本次 Oracle 创建数量超过冻结上限（含 NPC 初始装备）'))
-  const operationKey = await ttrpgOpenScopedKeyV1(runtime.sessionKey, 'entity-operation', [p.key(input.commandId, 'entity root command')])
+  const operationKey = await ttrpgOpenScopedKeyV1(runtime.sessionKey, 'entity-operation', [p.key(input.commandId, new SfForwardedCopy3("/source_b6800c40c8463e118b744865",'entity root command'))])
   const catalog = ttrpgOpenEntityIdentityCatalogV1(input.content, previous)
   const identity = (key: string, kind: 'actor' | 'location') => {
     const ref = catalog.find(row => row.entityKey === key && row.kind === kind), actual = input.state.entities[key]

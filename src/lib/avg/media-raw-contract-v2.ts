@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionBriefV3,ProviderCapabilityRequirementV1 } from '../types'
 import { canonicalProductProductionJsonV2,hashProductProductionValueV2 } from '../product-production/hash'
@@ -15,7 +16,7 @@ export interface AvgRawImagePayloadV2 extends Omit<AvgRawImagePayloadV1,'version
   version:2;requirement:AvgVisualProductionRequirementV2;request:AvgImageRequestV2
 }
 export async function parseAvgRawImagePayloadV2(value:unknown):Promise<AvgRawImagePayloadV2>{
-  const r=avgRecord(avgProtocolBody(value),['schema','version','batchKey','batchRevision','sourceInputHash','requirement','request','provider','rights','capabilityBindingHash'],'versioned raw image')
+  const r=avgRecord(avgProtocolBody(value),['schema','version','batchKey','batchRevision','sourceInputHash','requirement','request','provider','rights','capabilityBindingHash'],new SfForwardedCopy("/source_e0d9feb253305282814e23fa",'versioned raw image'))
   if(r.schema!=='storyforge.avg.raw-image'||r.version!==2)throw new SfProjectCopyError("/source_aa58dd9a0eddce4d00e2f2d2", '[avg-media] 新版原图版本无效')
   const requirement=parseAvgVisualProductionRequirementV2(r.requirement),request=await assertAvgImageRequestV2(r.request as AvgImageRequestV2)
   return {schema:r.schema,version:2,batchKey:avgKey(r.batchKey,'batchKey'),batchRevision:avgNumber(r.batchRevision,'batchRevision',1,1e6),
@@ -45,7 +46,7 @@ export async function assertAvgRawImageArtifactFromDefinitionV2(definition:{
  * This records the sent policy, never art compliance or native decoding. */
 export function assertAvgRawImageReceptionV2(qualityJson:string,source:{request:AvgImageRequestV2;rule:unknown;scripts:unknown;compilation:unknown}){
   const q=avgRecord(JSON.parse(qualityJson),['received','rawResponseRecorded','responseEvidenceHash','headerVerified','contentHashVerified',
-    'decoderVerified','referenceTransmission','sourceRule','sourceScripts','sourceCompilation','sourceContextHash'],'versioned compiled image evidence')
+    'decoderVerified','referenceTransmission','sourceRule','sourceScripts','sourceCompilation','sourceContextHash'],new SfForwardedCopy("/source_c83ae9f4ccc7da09c5a74248",'versioned compiled image evidence'))
   const same=(a:unknown,b:unknown)=>canonicalProductProductionJsonV2(a)===canonicalProductProductionJsonV2(b)
   if(q.received!==true||q.rawResponseRecorded!==true||q.headerVerified!==true||q.contentHashVerified!==true||q.decoderVerified!==false
     ||!same(q.sourceRule,source.rule)||!same(q.sourceScripts,source.scripts)||!same(q.sourceCompilation,source.compilation)

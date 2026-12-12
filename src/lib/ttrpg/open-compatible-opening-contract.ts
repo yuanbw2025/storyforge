@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Author-owned pending-release intent, independent of runtime continuation authority. */
@@ -80,7 +81,7 @@ type OpeningEffects = Pick<TtrpgOpenAuthoringV1, 'situationTemplates' | 'effectP
 type Evidence = TtrpgSituationTemplateV1['evidence'][number]
 const discoverySlots = ['costEffectPlanRef', 'failForwardEffectPlanRef'] as const
 const planEffects = (plan: TtrpgOpenEffectPlanTemplateV1) => [...plan.effects, ...plan.alternatives.flatMap(a => a.effects)]
-const localPlanKey = (templateKey: string, index: number) => p.key(`${templateKey}.plan.${index + 1}`, 'new discovery plan')
+const localPlanKey = (templateKey: string, index: number) => p.key(`${templateKey}.plan.${index + 1}`, new SfForwardedCopy3("/source_cac1f781c5c8ae53b05cc65e",'new discovery plan'))
 
 /** Only a discovery's own local clue can be granted; recipients remain runtime-validated. */
 function assertLocalKnowledge(plan: TtrpgOpenEffectPlanTemplateV1, evidence: Evidence): void {
@@ -93,13 +94,13 @@ function copyDiscoveryPlan(plan: TtrpgOpenEffectPlanTemplateV1, index: number, t
   const planKey = localPlanKey(templateKey, index)
   let serial = 0
   const copyEffect = (effect: TtrpgOpenEffectPrimitiveV1): TtrpgOpenEffectPrimitiveV1 => {
-    const effectKey = p.key(`${planKey}.effect.${++serial}`, 'new discovery effect')
+    const effectKey = p.key(`${planKey}.effect.${++serial}`, new SfForwardedCopy3("/source_a8e34d7674e0a3af02dca5dd",'new discovery effect'))
     if (effect.family !== 'knowledge') return { ...structuredClone(effect), effectKey }
     const evidenceRef = clues.get(effect.evidenceRef) ?? p.fail(new SfForwardedCopy("/source_54124be71d16766853a67bfb",'复制的知识后果引用了非本局势线索'))
     return { ...effect, effectKey, evidenceRef }
   }
   return { ...structuredClone(plan), planKey, effects: plan.effects.map(copyEffect), alternatives: plan.alternatives.map((alternative, i) => ({
-    ...structuredClone(alternative), alternativeKey: p.key(`${planKey}.alternative.${i + 1}`, 'new discovery alternative'), effects: alternative.effects.map(copyEffect),
+    ...structuredClone(alternative), alternativeKey: p.key(`${planKey}.alternative.${i + 1}`, new SfForwardedCopy3("/source_cb2a42dfadcf3e46d35deaf8",'new discovery alternative')), effects: alternative.effects.map(copyEffect),
   })) }
 }
 
@@ -167,11 +168,11 @@ export function appendedTtrpgCompatibleOpeningEffectPlanKeysV2(base: OpeningEffe
 
 /** New local identities preserve the copied graph without colliding with published evidence. */
 export function cloneTtrpgCompatibleOpeningTemplateV1(original: TtrpgSituationTemplateV1, templateKey: string, title: string): TtrpgSituationTemplateV1 {
-  p.key(templateKey, 'new opening template'); p.text(title, new SfForwardedCopy2("/source_cd750f1391aa370be63c3fe2",'new opening title'), 300)
+  p.key(templateKey, new SfForwardedCopy3("/source_2da56f5972ad3027a922ea96",'new opening template')); p.text(title, new SfForwardedCopy2("/source_cd750f1391aa370be63c3fe2",'new opening title'), 300)
   if (templateKey === original.templateKey) p.fail(new SfForwardedCopy("/source_b5eed0933fa02e3f798db124",'复制的新开局必须有独立身份'))
-  const obstacles = new Map(original.obstacles.map((o, i) => [o.obstacleKey, p.key(`${templateKey}.obstacle.${i + 1}`, 'new obstacle')]))
-  const points = new Map(original.interventionPoints.map((o, i) => [o.pointKey, p.key(`${templateKey}.point.${i + 1}`, 'new point')]))
-  const clues = new Map(original.evidence.map((o, i) => [o.clueRef, p.key(`${templateKey}.evidence.${i + 1}`, 'new evidence')]))
+  const obstacles = new Map(original.obstacles.map((o, i) => [o.obstacleKey, p.key(`${templateKey}.obstacle.${i + 1}`, new SfForwardedCopy3("/source_388c8a2f89a0e1a6e63916e8",'new obstacle'))]))
+  const points = new Map(original.interventionPoints.map((o, i) => [o.pointKey, p.key(`${templateKey}.point.${i + 1}`, new SfForwardedCopy3("/source_58f83a7f10be298c9a1525b8",'new point'))]))
+  const clues = new Map(original.evidence.map((o, i) => [o.clueRef, p.key(`${templateKey}.evidence.${i + 1}`, new SfForwardedCopy3("/source_a6332b8844dbfc9ec8aed217",'new evidence'))]))
   const predicate = (value: TtrpgPredicateV1): TtrpgPredicateV1 => value.op === 'all' || value.op === 'any' ? { ...value, of: value.of.map(predicate) }
     : value.op === 'not' ? { ...value, of: predicate(value.of) }
       : value.op === 'evidence-known-by' ? { ...value, clueRef: clues.get(value.clueRef) ?? value.clueRef } : structuredClone(value)

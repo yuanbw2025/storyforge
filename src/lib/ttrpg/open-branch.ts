@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { verifyTtrpgOpenReleaseContinuationRuntimeV1 } from './open-release-continuation-proof'
 import { verifyTtrpgOpenStageOpeningReceiptsV1 } from './open-stage-opening-contract'
@@ -29,7 +30,7 @@ export async function prepareTtrpgOpenBranchStateV1(input: {
 }): Promise<ProductRuntimeState> {
   const parentRuntime = parseTtrpgRuntimeStateV2(input.state.ttrpg)
   if (!parentRuntime || input.parent.kind !== 'ttrpg' || !input.parent.runtimeSourceHash) throw new SfProjectCopyError("/source_d346b050d7b40840436025cd", '[ttrpg-open-branch] 父实例没有冻结 open 来源')
-  const childSessionKey = key(input.childSessionKey, 'child session key')
+  const childSessionKey = key(input.childSessionKey, new SfForwardedCopy("/source_05739d694254af5fcd890989",'child session key'))
   if (childSessionKey === parentRuntime.sessionKey) throw new SfProjectCopyError("/source_5b8543a67c6e25f8edf4837f", '[ttrpg-open-branch] 子分支必须拥有新稳定身份')
   await verifyTtrpgOpenReleaseContinuationRuntimeV1({ runtime: parentRuntime, runtimeSourceHash: input.parent.runtimeSourceHash, seed: input.parent.seed, initialState: JSON.parse(input.parent.initialStateJson) })
   const { verifyTtrpgOpenSessionSituationHashesV1 } = await import('./open-session-situation-proof')

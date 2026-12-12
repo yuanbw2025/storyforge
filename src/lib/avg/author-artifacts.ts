@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
 import { avgSoundProductionTemplates } from './sound-production-brief'
@@ -650,7 +651,7 @@ export async function stageAvgAuthorArtifactV1(input: {
   input = structuredClone(input)
   const scope = await resolveScope({ scope: input.scope })
   const taskKey = avgKey(input.taskKey, 'taskKey'); const artifactKey = avgKey(input.artifactKey, 'artifactKey')
-  const declaration = avgText(input.declaration, 'author declaration', 2000)
+  const declaration = avgText(input.declaration, new SfForwardedCopy("/source_a6836abe43e62ba4cf449f01",'author declaration'), 2000)
   const prepared = prepareAuthorInput({ ...input, artifactKey, allowedOutputKeys: [artifactKey] })
   const systemValidation = prepared.payload.schema === 'storyforge.avg.system-plan'
     ? await validateSystem(prepared.payload) : undefined
@@ -747,7 +748,7 @@ async function prepareAdoption(scope: WorkspaceScope, production: ProductProduct
   const soundProposalValidation = await validateSoundProposal(context, prepared.payload, candidate.artifactKey, inputs)
   const body = candidateBody(context, { taskKey: task.taskKey, artifactKey: candidate.artifactKey, kind: candidate.kind,
     payloadHash: await hash(prepared.payload), base: bases[0] ? ref(bases[0]) : null, inputs: inputs.map(ref),
-    declaration: avgText(envelope.declaration, 'author declaration', 2000), systemValidation, assemblyValidation, mediaChoiceValidation, voiceChoiceValidation, visualProposalValidation, soundProposalValidation, soundChoiceValidation })
+    declaration: avgText(envelope.declaration, new SfForwardedCopy("/source_a6836abe43e62ba4cf449f01",'author declaration'), 2000), systemValidation, assemblyValidation, mediaChoiceValidation, voiceChoiceValidation, visualProposalValidation, soundProposalValidation, soundChoiceValidation })
   const candidateHash = await hash(body)
   if (candidateHash !== command.candidateHash || envelope.candidateHash !== candidateHash
     || canonicalProductProductionJsonV2({ ...body, candidateHash }) !== candidate.metadataJson

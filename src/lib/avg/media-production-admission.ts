@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { inspectAvgRevalidatedRawV4 } from './visual-image-revalidation'
 import { db } from '../db/schema'
@@ -137,7 +138,7 @@ async function assertAvgCompiledImageProducerAdmissionV4(input: Parameters<typeo
   if (!run || (JSON.parse(run.contractJson) as { runtimeBindingHash?: string }).runtimeBindingHash !== await hashAvgTaskRuntimeBindingV1({
     planHash: input.build.planHash, task, capabilityBindings: [binding] })) throw new SfProjectCopyError("/source_dd3e94e711eb5ec4fad7db59", '[avg-visual-image] 原图路由与实际冻结 Harness 不一致')
   const q = avgRecord(JSON.parse(a.qualityJson), ['received', 'rawResponseRecorded', 'responseEvidenceHash', 'headerVerified', 'contentHashVerified',
-    'decoderVerified', 'referenceTransmission', 'sourceRule', 'sourceScripts', 'sourceCompilation', 'sourceContextHash'], 'compiled image evidence')
+    'decoderVerified', 'referenceTransmission', 'sourceRule', 'sourceScripts', 'sourceCompilation', 'sourceContextHash'], new SfForwardedCopy("/source_c1e62837a02f1c2123a5e28f",'compiled image evidence'))
   const same = (l: unknown, r: unknown) => canonicalProductProductionJsonV2(l) === canonicalProductProductionJsonV2(r)
   if (q.received !== true || q.rawResponseRecorded !== true || q.headerVerified !== true || q.contentHashVerified !== true || q.decoderVerified !== false
     || !same(q.sourceRule, d.source.artifact) || !same(q.sourceScripts, d.source.scripts.map(s => s.artifact))

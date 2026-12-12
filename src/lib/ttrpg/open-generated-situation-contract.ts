@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Closed P9 proposal/preflight contract. A successful preflight never accepts, activates or writes a template. */
@@ -36,14 +37,14 @@ export function parseTtrpgOpenGeneratedSituationProposalV1(value: unknown, assig
   const r = p.record(p.json(value), ['schema', 'version', 'template', 'personalizationSourceKeys'], new SfForwardedCopy2("/source_56a45cf2803267694b9f9d23",'generated situation proposal'))
   const raw = p.object(r.template, new SfForwardedCopy2("/source_c43bca2ca395bd6157e92d07",'proposed template'))
   if (Object.prototype.hasOwnProperty.call(raw, 'templateKey')) p.fail(new SfForwardedCopy("/source_9fe842d789b3c336bbdf4de4",'生成器不能声明系统拥有的 templateKey'))
-  const template = parseTtrpgSituationTemplateV1({ ...raw, templateKey: p.key(assignedTemplateKey, 'assigned template') })
+  const template = parseTtrpgSituationTemplateV1({ ...raw, templateKey: p.key(assignedTemplateKey, new SfForwardedCopy3("/source_569174b192fcdc3fb37bf476",'assigned template')) })
   if (template.evidence.some(e => !e.clueRef.startsWith(`${template.templateKey}.`))) p.fail(new SfForwardedCopy("/source_f130c422fc9f69e9b932f531",'生成线索身份必须位于本候选的独立命名空间'))
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-situation-proposal', new SfForwardedCopy2("/source_a29d484cd10bdabb206f7e55",'proposal schema')), version: p.literal(r.version, 1, new SfForwardedCopy2("/source_0ba59de6bfdb6f1b689153ca",'proposal version')),
     template, personalizationSourceKeys: p.keys(r.personalizationSourceKeys, 'personalization sources', 100, 1) }
 }
 export function parseTtrpgOpenSituationPersonalizationSourceV1(value: unknown): TtrpgOpenSituationPersonalizationSourceV1 {
   const r = p.record(value, ['sourceKey', 'kind', 'actorKeys', 'knownByActorKeys', 'sourceRef', 'contentHash'], new SfForwardedCopy2("/source_7316b0ddc0889786786a62f9",'personalization source'))
-  const source = { sourceKey: p.key(r.sourceKey, 'personalization source key'), kind: p.oneOf(r.kind, ['identity', 'choice', 'commitment'], new SfForwardedCopy2("/source_37988f45432394135f2610c3",'personalization kind')),
+  const source = { sourceKey: p.key(r.sourceKey, new SfForwardedCopy3("/source_fe60f7c5058cfb1ba68fa93f",'personalization source key')), kind: p.oneOf(r.kind, ['identity', 'choice', 'commitment'], new SfForwardedCopy2("/source_37988f45432394135f2610c3",'personalization kind')),
     actorKeys: p.keys(r.actorKeys, 'personalization actors', 1000, 1), knownByActorKeys: p.keys(r.knownByActorKeys, 'personalization recipients', 1000, 1),
     sourceRef: r.sourceRef === null ? null : parseTtrpgOpenSourceRefV1(r.sourceRef), contentHash: p.hash(r.contentHash, new SfForwardedCopy2("/source_043635878ea4ed05f8307622",'personalization source hash')) }
   if (source.kind !== 'identity' && source.sourceRef === null) p.fail(new SfForwardedCopy("/source_cf907520252e3752f9d9dc5b",'玩家选择或承诺必须绑定真实来源事件'))

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Human archival proof only. It never grants model execution or fact adoption. */
@@ -16,8 +17,8 @@ export function parseTtrpgOpenCommonOracleArchiveReceiptV1(value: unknown) {
     schema: p.literal(r.schema, 'storyforge.ttrpg-open-common-oracle-archive', new SfForwardedCopy2("/source_8dab1ff28b71655fd8f8ad2a",'common archive schema')),
     version: p.literal(r.version, 1, new SfForwardedCopy2("/source_c4cc8079528d972612d50ea0",'common archive version')),
     decision: p.literal(r.decision, TTRPG_OPEN_COMMON_ORACLE_ARCHIVE_DECISION_V1, new SfForwardedCopy2("/source_0fda08b3db6740ca486fd82e",'explicit common archive decision')),
-    sourceRef: parseTtrpgOpenSourceRefV1(r.sourceRef), epochKey: p.key(r.epochKey, 'archive epoch'), requestKey: p.key(r.requestKey, 'archive request'),
-    viewerKey: p.key(r.viewerKey, 'archive human'), basisHash: p.hash(r.basisHash, new SfForwardedCopy2("/source_dbdd5e9d98ec2f8f3ad06f83",'archive original basis')),
+    sourceRef: parseTtrpgOpenSourceRefV1(r.sourceRef), epochKey: p.key(r.epochKey, new SfForwardedCopy3("/source_2d7138e962ca40b01c05aa25",'archive epoch')), requestKey: p.key(r.requestKey, new SfForwardedCopy3("/source_f142f760de3ef6443352ce62",'archive request')),
+    viewerKey: p.key(r.viewerKey, new SfForwardedCopy3("/source_2bf9f45a54eb626e16f4917c",'archive human')), basisHash: p.hash(r.basisHash, new SfForwardedCopy2("/source_dbdd5e9d98ec2f8f3ad06f83",'archive original basis')),
     producer: p.oneOf(r.producer, ['imported', 'unavailable'], new SfForwardedCopy2("/source_55f7ee09dd5c020b2501c1d1",'unresumable producer')),
     observation: p.oneOf(r.observation, ['not-dispatched', 'retained-response', 'unverifiable-response', 'terminal-retained'], new SfForwardedCopy2("/source_3909b80f2f2947c4ad11dd0c",'archive observation')),
     priorStatus: p.oneOf(r.priorStatus, ['prepared', 'dispatched', 'succeeded', 'failed', 'unknown'], new SfForwardedCopy2("/source_ac8e8fb1887e093a089bd88c",'archive prior status')),

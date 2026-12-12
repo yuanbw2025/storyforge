@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ttrpgOpenSituationCatalogV1 } from './open-session-situation-catalog'
@@ -27,14 +28,14 @@ export function parseTtrpgOpenKnowledgeShareRequestV1(value: unknown): TtrpgOpen
   const audience = p.oneOf(r.audience, ['private', 'party', 'public'], new SfForwardedCopy2("/source_40cfcf6253c902b27e25b708",'share audience'))
   const recipientActorKeys = p.keys(r.recipientActorKeys, 'share recipients', 1000, audience === 'public' ? 0 : 1)
   if (audience === 'public' && recipientActorKeys.length) p.fail(new SfForwardedCopy("/source_951cf38c02a5096b5c796564",'公开分享不伪装为私密接收者列表'))
-  return { actorKey: p.key(r.actorKey, 'share actor'), sourceKnowledgeKey: p.key(r.sourceKnowledgeKey, 'shared source knowledge'),
+  return { actorKey: p.key(r.actorKey, new SfForwardedCopy3("/source_0326c8504b34940c36214e2f",'share actor')), sourceKnowledgeKey: p.key(r.sourceKnowledgeKey, new SfForwardedCopy3("/source_9404be19bfe496bcf2f5f6c9",'shared source knowledge')),
     audience, recipientActorKeys, publicFieldsHash: p.hash(r.publicFieldsHash, new SfForwardedCopy2("/source_0ec9bed8bf30f981d30c234d",'share public fields')) }
 }
 export async function hashTtrpgOpenKnowledgeShareConfirmationV1(input: {
   request: TtrpgOpenKnowledgeShareRequestV1; viewerKey: string; baseStateHash: string; runtimeSourceHash: string;
 }): Promise<string> {
   return hashProductProductionValueV2({ schema: 'storyforge.ttrpg-open-knowledge-share-confirmation', version: 1,
-    request: parseTtrpgOpenKnowledgeShareRequestV1(input.request), viewerKey: p.key(input.viewerKey, 'share viewer'),
+    request: parseTtrpgOpenKnowledgeShareRequestV1(input.request), viewerKey: p.key(input.viewerKey, new SfForwardedCopy3("/source_629061ff2c6df17fafc0e51b",'share viewer')),
     baseStateHash: p.hash(input.baseStateHash, new SfForwardedCopy2("/source_b48648bedea3c78e6815187c",'share state')), runtimeSourceHash: p.hash(input.runtimeSourceHash, new SfForwardedCopy2("/source_92bf011ff211d7674c70048a",'share runtime source')) })
 }
 export function assertTtrpgOpenKnowledgeShareActorV1(authorization: TtrpgOpenAuthorizationV1, viewerKey: string, actorKey: string): void {
@@ -64,9 +65,9 @@ export function parseTtrpgOpenKnowledgeShareReceiptV1(value: unknown): TtrpgOpen
   const r = p.record(value, ['sourceKnowledgeKey', 'sourceAcquisitionRef', 'sharedByActorKey', 'viewerKey', 'authorizationEpochKey', 'confirmationHash', 'knowledge'], new SfForwardedCopy2("/source_bf9f25b862ed20cb15155102",'knowledge share receipt'))
   const knowledge = parseTtrpgOpenKnowledgeEntryV1(r.knowledge)
   if (knowledge.reliability === 'observed' || knowledge.identityGrant && knowledge.identityGrant.mode !== 'share') p.fail(new SfForwardedCopy("/source_ba4917383ec9f31d5098cf79",'分享不能充当接收者本人发现'))
-  return { sourceKnowledgeKey: p.key(r.sourceKnowledgeKey, 'shared knowledge source'), sourceAcquisitionRef: parseTtrpgOpenSourceRefV1(r.sourceAcquisitionRef),
-    sharedByActorKey: p.key(r.sharedByActorKey, 'share sender'), viewerKey: p.key(r.viewerKey, 'share viewer'),
-    authorizationEpochKey: p.key(r.authorizationEpochKey, 'share epoch'), confirmationHash: p.hash(r.confirmationHash, new SfForwardedCopy2("/source_d6745a972780e93ec51406b2",'share confirmation')), knowledge }
+  return { sourceKnowledgeKey: p.key(r.sourceKnowledgeKey, new SfForwardedCopy3("/source_b1c54fb10e8b510e58f1c939",'shared knowledge source')), sourceAcquisitionRef: parseTtrpgOpenSourceRefV1(r.sourceAcquisitionRef),
+    sharedByActorKey: p.key(r.sharedByActorKey, new SfForwardedCopy3("/source_137f425c669dea77815e0c95",'share sender')), viewerKey: p.key(r.viewerKey, new SfForwardedCopy3("/source_629061ff2c6df17fafc0e51b",'share viewer')),
+    authorizationEpochKey: p.key(r.authorizationEpochKey, new SfForwardedCopy3("/source_0edff2509772fe286bb1717c",'share epoch')), confirmationHash: p.hash(r.confirmationHash, new SfForwardedCopy2("/source_d6745a972780e93ec51406b2",'share confirmation')), knowledge }
 }
 
 /** Follows genuine receipt lineage to the frozen discovery policy, including archived ancestors. */

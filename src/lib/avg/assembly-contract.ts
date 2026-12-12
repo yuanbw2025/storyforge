@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgHash, avgKey, avgKeys, avgProtocolBody, avgRecord, avgText } from './protocol-validation'
 import { parseAvgVisualProductionBatchV1, type AvgVisualProductionBatchV1 } from './media-production-contract'
@@ -54,7 +55,7 @@ export function parseAvgAssemblyBrief(value: unknown): AvgAssemblyBrief {
   return (body as { version?: unknown } | null)?.version === 2 ? parseAvgAssemblyBriefV2(body) : parseAvgAssemblyBriefV1(body)
 }
 export function parseAvgAssemblyBriefV1(value: unknown): AvgAssemblyBriefV1 {
-  const row = avgRecord(avgProtocolBody(value), ['schema','version','title','sceneKeys','mediaAssetKeys','basePackageHash'], 'AVG assembly Brief')
+  const row = avgRecord(avgProtocolBody(value), ['schema','version','title','sceneKeys','mediaAssetKeys','basePackageHash'], new SfForwardedCopy("/source_df832e086ea592a7809d1d8c",'AVG assembly Brief'))
   if (row.schema !== 'storyforge.avg.assembly-brief' || row.version !== 1) throw new SfProjectCopyError("/source_0265cf66c8f708197003cbb1", '[avg] 组装 Brief 版本无效')
   const sceneKeys = avgKeys(row.sceneKeys, 'sceneKeys'), mediaAssetKeys = avgKeys(row.mediaAssetKeys, 'mediaAssetKeys')
   // Existing shared production protocol permits 100 tasks: four joins plus scene inputs.
@@ -67,7 +68,7 @@ export function parseAvgAssemblyBriefV2(value: unknown): AvgAssemblyBriefV2 {
   const body = avgProtocolBody(value)
   const hasRecovery = !!body && Object.prototype.hasOwnProperty.call(body, 'imageRecovery')
   const hasProcessing = !!body && Object.prototype.hasOwnProperty.call(body, 'imageProcessing')
-  const r = avgRecord(body, ['schema', 'version', 'title', 'sceneKeys', 'mediaAssetKeys', 'basePackageHash', 'mediaBatch', 'imageBinding', ...(hasRecovery?['imageRecovery']:[]), ...(hasProcessing?['imageProcessing']:[])], 'AVG media assembly Brief')
+  const r = avgRecord(body, ['schema', 'version', 'title', 'sceneKeys', 'mediaAssetKeys', 'basePackageHash', 'mediaBatch', 'imageBinding', ...(hasRecovery?['imageRecovery']:[]), ...(hasProcessing?['imageProcessing']:[])], new SfForwardedCopy("/source_b14fd09daee18c01c0075f17",'AVG media assembly Brief'))
   if (r.version !== 2) throw new SfProjectCopyError("/source_b06c3169032c8c4ab416026c", '[avg-media] 媒资组装 Brief 版本无效')
   const { mediaBatch: rawBatch, imageBinding: rawBinding, imageRecovery, imageProcessing: rawProcessing, ...baseInput } = r
   const base = parseAvgAssemblyBriefV1({ ...baseInput, version: 1 })
@@ -82,7 +83,7 @@ export function parseAvgAssemblyBriefV2(value: unknown): AvgAssemblyBriefV2 {
     if (included === (requirement.consumer.domain === 'reference')) throw new SfProjectCopyError("/source_60dc479749f94bdd732ae27d", '[avg-media] runtime 媒资目录必须包含消费图且排除 reference-only')
     if (requirement.consumer.sceneKey !== null && !base.sceneKeys.includes(requirement.consumer.sceneKey)) throw new SfProjectCopyError("/source_ab0d23f46369e3b53f52f9de", '[avg-media] 图像 consumer 引用了未冻结的场景')
   }
-  const b = avgRecord(rawBinding, ['requirementKey', 'adapterId', 'bindingHash', 'endpointRouteHash'], 'AVG image binding')
+  const b = avgRecord(rawBinding, ['requirementKey', 'adapterId', 'bindingHash', 'endpointRouteHash'], new SfForwardedCopy("/source_3c36758ccabaa153cbad4d1d",'AVG image binding'))
   if (b.adapterId !== 'agnes.image-2.1-flash.v1') throw new SfProjectCopyError("/source_e08e19fd2ba27b89891d971a", '[avg-media] 图片路由必须使用准确的 Agnes adapter')
   return { ...base, version: 2, mediaBatch, imageBinding: { requirementKey: avgKey(b.requirementKey, 'imageBinding.requirementKey'),
     adapterId: b.adapterId, bindingHash: avgHash(b.bindingHash, 'imageBinding.bindingHash'), endpointRouteHash: avgHash(b.endpointRouteHash, 'endpointRouteHash') },

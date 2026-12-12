@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AvgPresentationCue, AvgStageState, ProductRuntimeState } from '../types'
 import { avgEnum, avgHash, avgKey, avgList, avgNumber, avgRecord, avgText, avgUnique } from './protocol-validation'
@@ -41,7 +42,7 @@ export function avgOnceAudioReceiptV1(state: ProductRuntimeState, cueKey: string
 }
 export function nextAvgOnceAudioGenerationV1(state: ProductRuntimeState): number {
   const generation = (last(state.presentation?.onceAudio?.receipts)?.generation ?? 0) + 1
-  return avgNumber(generation, 'next generation', 1, Number.MAX_SAFE_INTEGER)
+  return avgNumber(generation, new SfForwardedCopy("/source_68f6e3b28a32f53be45fefa0",'next generation'), 1, Number.MAX_SAFE_INTEGER)
 }
 /** Current-visit receipts plus the latest receipt per channel bound the snapshot;
  * the complete history remains in the existing append-only event log. */

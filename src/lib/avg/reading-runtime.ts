@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AvgRuntimeModuleV2 } from './executable-module'
 import type { ProductRuntimeState } from '../types'
@@ -31,7 +32,7 @@ export function applyAvgVoiceEventV1(state: ProductRuntimeState, type: string, v
   if (!reading || !line) throw new SfProjectCopyError("/source_3401bb4847de2db26d986297", '[avg-reading] 当前没有原生阅读句')
   const started = type === 'avg.reading.voice.started'
   if (!started && type !== 'avg.reading.voice.observed') throw new SfProjectCopyError("/source_acc75262e49aad25a7956a1d", '[avg-reading] 未登记观察类型')
-  const p = avgRecord(value, ['lineKey','visit','generation','assetKey',...(started ? [] : ['outcome','reason','playedMs'])], 'voice event')
+  const p = avgRecord(value, ['lineKey','visit','generation','assetKey',...(started ? [] : ['outcome','reason','playedMs'])], new SfForwardedCopy("/source_31b486d3e9a1ca04d8484ecc",'voice event'))
   const lineKey = avgKey(p.lineKey, 'lineKey'), visit = avgNumber(p.visit, 'visit', 0, 1_000_000)
   const generation = avgKey(p.generation, 'generation'), assetKey = avgKey(p.assetKey, 'assetKey')
   if (line.beat.beatKey !== lineKey || line.visit !== visit || !reading.plan.voices.some(v => v.lineKey === lineKey && v.assetKey === assetKey)) throw new SfProjectCopyError("/source_0e767e64656fbf03c8415999", '[avg-reading] 观察已过期或音频/句不匹配')

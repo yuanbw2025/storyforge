@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Oracle is a zero-time consultation; it never commits interpretation or mechanical facts. */
@@ -29,7 +30,7 @@ export function parseTtrpgOpenOracleReceiptV1(value: unknown): TtrpgOpenOracleRe
     || audience !== frozenRulePack.oracles.find(table => table.oracleKey === resolution.outcome.oracleKey)?.audience
     || (previousOracleRef?.sessionKey === sourceRef.sessionKey && previousOracleRef.sequence >= sourceRef.sequence)) p.fail(new SfForwardedCopy("/source_825a9a7d0f4243891c3554fd",'Oracle 身份、前序或受众不一致'))
   return { sourceRef, previousOracleRef, frozenRulePack, resolution, audience,
-    authorizationEpochKey: p.key(r.authorizationEpochKey, 'oracle epoch'), viewerKey: p.key(r.viewerKey, 'oracle viewer'),
+    authorizationEpochKey: p.key(r.authorizationEpochKey, new SfForwardedCopy3("/source_041ec888eb1d0284eff26898",'oracle epoch')), viewerKey: p.key(r.viewerKey, new SfForwardedCopy3("/source_ed0952415d6fdc759fbbcd08",'oracle viewer')),
     worldTurn: p.integer(r.worldTurn, new SfForwardedCopy2("/source_34396b67b5306915ab8b26df",'oracle turn'), 0, Number.MAX_SAFE_INTEGER) }
 }
 

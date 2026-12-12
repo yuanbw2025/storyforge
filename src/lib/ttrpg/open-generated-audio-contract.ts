@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Explicit generated-origin E16 generation. V1 upload/char/word receipts and
@@ -52,7 +53,7 @@ export function parseTtrpgOpenGeneratedAudioOriginV1(value: unknown): TtrpgOpenG
     || [completion.sourceEvidenceArtifactHash,completion.reviewArtifactHash,completion.verificationArtifactHash].some(h => !keys.includes('source-snapshot:' + h))
     || originScope.audience === 'public' || r.originSessionKey !== originScope.authorizationRef.sessionKey) p.fail(new SfForwardedCopy("/source_8cfd1d43ddeec7f2ab1ca3dd",'生成音频的原接收者或准确证据根不闭合'))
   return {schema: p.literal(r.schema, 'storyforge.ttrpg-open-generated-audio-origin', new SfForwardedCopy2("/source_85f7fcc2ba5b54b241d2dcad",'generated audio origin schema')), version: p.literal(r.version, 1, new SfForwardedCopy2("/source_d0323560c12ea5226c8728f6",'generated origin version')),
-    originSessionKey: p.key(r.originSessionKey, 'generated original session'), requestKey: p.key(r.requestKey, 'generated original request'), originScope,
+    originSessionKey: p.key(r.originSessionKey, new SfForwardedCopy3("/source_2160d131e9effb376a828123",'generated original session')), requestKey: p.key(r.requestKey, new SfForwardedCopy3("/source_5482798ee3460aa8bc746b1b",'generated original request')), originScope,
     choiceKey: p.hash(r.choiceKey, new SfForwardedCopy2("/source_fb051c57534817d743ce412b",'generated metadata choice')), rightsDeclaration: p.literal(r.rightsDeclaration, TTRPG_GENERATED_AUDIO_RIGHTS_V1, new SfForwardedCopy2("/source_bf80c9b6431db14c8ebfd757",'explicit generated media rights')),
     completion, timeline: parseTtrpgOpenGeneratedVoiceTimeline(r.timeline), artifactRefs }
 }
@@ -65,7 +66,7 @@ export function parseTtrpgOpenAudioRequestV2(value: unknown): TtrpgOpenAudioRequ
   return {version: p.literal(r.version, 2, new SfForwardedCopy2("/source_126571543977124c5c8da5c9",'generated audio request version')), action: p.literal(r.action, 'play', new SfForwardedCopy2("/source_04c7a52c3bd945d6ed89d7aa",'generated audio action')), channel: p.literal(r.channel, 'voice', new SfForwardedCopy2("/source_dae00ce5abd9f9d332bd50a0",'generated audio channel')),
     audience, privateActorKey, narrationSourceRef: parseTtrpgOpenSourceRefV1(r.narrationSourceRef), fade: p.integer(r.fade, new SfForwardedCopy2("/source_2257eeb72621d8992e07feb9",'generated audio fade'), 0, 60000),
     voiceTimeline: p.literal(r.voiceTimeline, null, new SfForwardedCopy2("/source_bb91280029839280c89953e6",'generated speech never has invented legacy word marks')),
-    media: kind === 'generated' ? {kind, requestKey: p.key(m.requestKey, 'generated request key'), candidateHash: p.hash(m.candidateHash, new SfForwardedCopy2("/source_a9d9d73682949d46dc13f9a3",'generated candidate')), choiceKey: p.hash(m.choiceKey, new SfForwardedCopy2("/source_1de38999f5d03067fb5340d9",'generated choice'))} : {kind, sourceRef: parseTtrpgOpenSourceRefV1(m.sourceRef)} }
+    media: kind === 'generated' ? {kind, requestKey: p.key(m.requestKey, new SfForwardedCopy3("/source_2f4d02e8fcda0cc7e1553dc1",'generated request key')), candidateHash: p.hash(m.candidateHash, new SfForwardedCopy2("/source_a9d9d73682949d46dc13f9a3",'generated candidate')), choiceKey: p.hash(m.choiceKey, new SfForwardedCopy2("/source_1de38999f5d03067fb5340d9",'generated choice'))} : {kind, sourceRef: parseTtrpgOpenSourceRefV1(m.sourceRef)} }
 }
 export function parseTtrpgOpenAudioReceiptV2(value: unknown): TtrpgOpenAudioReceiptV2 {
   const r = p.record(value, ['schema','version','runtimeSourceHash','submissionKey','envelope','request','asset','generated'], new SfForwardedCopy2("/source_f564073880f691c7c6e60fa4",'generated audio receipt'))
@@ -76,7 +77,7 @@ export function parseTtrpgOpenAudioReceiptV2(value: unknown): TtrpgOpenAudioRece
     || stable(envelope.generatedTimeline) !== stable(generated.timeline)
     || request.media.kind === 'generated' && (request.media.requestKey !== generated.requestKey || request.media.candidateHash !== generated.completion.candidateHash || request.media.choiceKey !== generated.choiceKey)) p.fail(new SfForwardedCopy("/source_4648be62660ae0025a2bd974",'生成配音回执与实际来源、文件或原请求不一致'))
   return {schema: p.literal(r.schema, 'storyforge.ttrpg-open-audio-receipt', new SfForwardedCopy2("/source_4be541d41862dd96a7048c5d",'generated receipt schema')), version: p.literal(r.version, 2, new SfForwardedCopy2("/source_4680dddf32d4140c6396706e",'generated receipt version')),
-    runtimeSourceHash: p.hash(r.runtimeSourceHash, new SfForwardedCopy2("/source_68cbd389f71c2553218c608f",'generated frozen source')), submissionKey: p.key(r.submissionKey, 'generated submission'), envelope, request, asset, generated}
+    runtimeSourceHash: p.hash(r.runtimeSourceHash, new SfForwardedCopy2("/source_68cbd389f71c2553218c608f",'generated frozen source')), submissionKey: p.key(r.submissionKey, new SfForwardedCopy3("/source_6bd4ba9b26d69cf07924c49f",'generated submission')), envelope, request, asset, generated}
 }
 export async function ttrpgOpenGeneratedAudioChoiceKeyV1(origin: Omit<TtrpgOpenGeneratedAudioOriginV1, 'choiceKey'>, metadata: Pick<TtrpgOpenAudioAssetV1, 'name' | 'source' | 'license'>) {
   return hash({schema: 'storyforge.ttrpg-open-generated-audio-choice', version: 1, origin: structuredClone(origin),

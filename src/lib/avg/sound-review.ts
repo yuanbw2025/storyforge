@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { buildAvgRawSoundArtifactV1 } from './sound-raw-contract'
 import { parseAvgAuthorSoundReviewV3, type AvgSoundReviewCriterionV1 } from './sound-review-contract'
@@ -23,8 +24,8 @@ export function assertAvgSoundReviewScopeV3(value: unknown, raw: AvgRawSoundPayl
  * or transfer an old audition to a different processed hash. */
 export function assertAvgSoundReviewMeasuredScopeV3(value: unknown, target: AvgSoundMeasuredReviewTargetV1) {
   const { raw } = target
-  const contentHash = avgHash(target.audio.contentHash, 'reviewed sound content')
-  const durationMs = avgNumber(target.audio.durationMs, 'reviewed sound duration', 1, 120_000, false)
+  const contentHash = avgHash(target.audio.contentHash, new SfForwardedCopy("/source_13f4340a1f8a5c2f8959dc57",'reviewed sound content'))
+  const durationMs = avgNumber(target.audio.durationMs, new SfForwardedCopy("/source_6e9fb547ec21401be740d16a",'reviewed sound duration'), 1, 120_000, false)
   const report = parseAvgAuthorSoundReviewV3(value), evidence = report.soundEvidence, a = evidence.audition
   const t = raw.requirement.template, criteria = avgSoundReviewCriteriaV1(raw)
   const locations = new Set([t.requirementKey, t.assetKey, t.consumer.sceneKey, t.cue.beatKey])

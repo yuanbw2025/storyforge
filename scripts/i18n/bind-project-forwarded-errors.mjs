@@ -13,6 +13,12 @@ export const NATIVE_PARSER_DIAGNOSTIC_ARGUMENTS = Object.freeze({
   number: [1, 2, 4], integer: [1, 2, 4], bool: [1, 2, 2],
   literal: [2, 3, 3], oneOf: [2, 3, 3], unique: [1, 2, 2],
   known: [2, 3, 3], scalar: [1, 2, 2], recipients: [2, 3, 3],
+  key: [1, 2, 2], numericRecord: [1, 2, 2], effectAudience: [1, 2, 2],
+})
+
+export const AVG_DIAGNOSTIC_ARGUMENTS = Object.freeze({
+  avgRecord: [2, 3, 3], avgText: [1, 2, 4], avgKey: [1, 2, 2], avgHash: [1, 2, 2],
+  avgEnum: [2, 3, 3], avgNumber: [1, 4, 5], avgBoolean: [1, 2, 2], avgUnique: [2, 3, 3],
 })
 
 /** The native parser accepts tagged fixed diagnostics, not business text. */
@@ -29,15 +35,17 @@ export function isNativeParserDiagnosticSink(call, argument, checker) {
   else if (ts.isPropertyAccessExpression(expression) && ts.isIdentifier(expression.expression) && ts.isNamespaceImport(declaration)) {
     statement = declaration.parent.parent; method = expression.name.text
   }
-  const signature = NATIVE_PARSER_DIAGNOSTIC_ARGUMENTS[method]
-  if (!signature || call.arguments.length < signature[1] || call.arguments.length > signature[2]
-    || call.arguments[signature[0]] !== argument) return false
   if (!statement || !ts.isImportDeclaration(statement) || statement.importClause.isTypeOnly
     || !ts.isStringLiteral(statement.moduleSpecifier)) return false
   const specifier = statement.moduleSpecifier.text
   const resolved = specifier.startsWith('@/') ? 'src/' + specifier.slice(2)
     : specifier.startsWith('.') ? path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier)) : ''
-  return resolved.replace(/\.tsx?$/, '') === 'src/lib/ttrpg/open-contract-parse'
+  const module = resolved.replace(/\.tsx?$/, '')
+  const signatures = module === 'src/lib/ttrpg/open-contract-parse' ? NATIVE_PARSER_DIAGNOSTIC_ARGUMENTS
+    : module === 'src/lib/avg/protocol-validation' ? AVG_DIAGNOSTIC_ARGUMENTS : undefined
+  const signature = signatures && Object.hasOwn(signatures, method) && signatures[method]
+  return !!signature && call.arguments.length >= signature[1] && call.arguments.length <= signature[2]
+    && call.arguments[signature[0]] === argument
 }
 
 export function bindProjectForwardedErrors(file, source, occurrences, options = {}) {

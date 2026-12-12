@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   AVG_FOREGROUND_SAM2_CHECKPOINT_SHA256_V4, AVG_FOREGROUND_SAM2_MATTING_ID_V4,
@@ -15,7 +16,7 @@ export const AVG_FOREGROUND_SAM2_PREFLIGHT_TIMEOUT_MS_V4 = AVG_SAM2_PREFLIGHT_TI
 
 export function assertAvgSam2ForegroundCapabilityV4(value: unknown) {
   const r = avgRecord(value, ['schema', 'version', 'ready', 'algorithm', 'model', 'modelRevision', 'checkpointSha256',
-    'codeRevision', 'device', 'storage', 'networkInference', 'mattingMethod'], 'SAM 2 local capability')
+    'codeRevision', 'device', 'storage', 'networkInference', 'mattingMethod'], new SfForwardedCopy("/source_b9ed7509d1780534d7dd1181",'SAM 2 local capability'))
   if (r.schema !== 'storyforge.avg.local-foreground-capability' || r.version !== 1 || r.ready !== true
     || r.algorithm !== AVG_FOREGROUND_SAM2_MATTING_ID_V4 || r.model !== 'sam2.1-hiera-tiny'
     || r.modelRevision !== AVG_FOREGROUND_SAM2_MODEL_REVISION_V4 || r.checkpointSha256 !== AVG_FOREGROUND_SAM2_CHECKPOINT_SHA256_V4
@@ -115,7 +116,7 @@ export function parseAvgForegroundSam2ObservationV4(value: unknown): AvgForegrou
     'promptSha256', 'modelScore', 'maskCoverage', 'alphaCoverage', 'mattingMethod', 'device', 'clearedPixelCount',
     'translucentPixelCount', 'opaquePixelCount', 'width', 'height', 'policyHash', 'sourcePixelHash', 'alphaPlaneHash', 'cutoutPixelHash',
     'serviceCutoutPixelHash', 'resultPngSha256']
-  const r = avgRecord(value, keys, 'SAM 2 foreground processing observation')
+  const r = avgRecord(value, keys, new SfForwardedCopy("/source_eb1c646df9801802f3f73cd8",'SAM 2 foreground processing observation'))
   if (r.version !== 4 || r.algorithm !== AVG_FOREGROUND_SAM2_MATTING_ID_V4 || r.modelId !== 'sam2.1-hiera-tiny'
     || r.modelRevision !== AVG_FOREGROUND_SAM2_MODEL_REVISION_V4 || r.codeRevision !== AVG_FOREGROUND_SAM2_MODEL_REVISION_V4
     || r.checkpointSha256 !== AVG_FOREGROUND_SAM2_CHECKPOINT_SHA256_V4

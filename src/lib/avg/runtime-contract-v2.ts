@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgBoolean, avgEnum, avgHash, avgKey, avgKeys, avgList, avgNumber, avgProtocolBody, avgRecord, avgText, avgUnique } from './protocol-validation'
 
@@ -86,7 +87,7 @@ export function parseAvgConsumerV1(value: unknown, label = 'consumer'): AvgConsu
     sceneKey, lineKey, required, fallback }
 }
 export function parseAvgMediaBindingV1(value: unknown): AvgMediaBindingV1 {
-  const row = avgRecord(avgProtocolBody(value), ['schema','version','bindingKey','requirement','family','consumer','locale','visibility','layout','asset','voice'], 'media binding')
+  const row = avgRecord(avgProtocolBody(value), ['schema','version','bindingKey','requirement','family','consumer','locale','visibility','layout','asset','voice'], new SfForwardedCopy("/source_f353db098ca59fbb61083db5",'media binding'))
   if (row.schema !== 'storyforge.avg.media-binding' || row.version !== 1) throw new SfProjectCopyError("/source_fff1c74ca58a2abe95ca152a", '[avg] binding schema/version 无效')
   const requirement = avgRecord(row.requirement, ['key','revision','contentHash'], 'requirement')
   const family = avgRecord(row.family, ['subjectKey','familyKey','variantKey','revision'], 'family')
@@ -116,7 +117,7 @@ export function parseAvgPresentationContentV2(value: unknown): AvgPresentationCo
   const row = avgRecord(value, ['schema','version','aspectRatio','consumers','cues'], 'presentation V2')
   if (row.schema !== 'storyforge.avg.presentation' || row.version !== 2) throw new SfProjectCopyError("/source_7e7386b7ab73775eeeb44556", '[avg] presentation schema/version 无效')
   const consumers = avgUnique(avgList(row.consumers, 'consumers', parseAvgConsumerV1, 10_000), value => value.consumerKey, 'consumers')
-  avgUnique(consumers, value => [value.domain,value.slot,value.subjectKey,value.sceneKey,value.lineKey].join('\u0000'), 'consumer targets')
+  avgUnique(consumers, value => [value.domain,value.slot,value.subjectKey,value.sceneKey,value.lineKey].join('\u0000'), new SfForwardedCopy("/source_16aa141bf5c34ecb3029e204",'consumer targets'))
   if (consumers.some(value => ['marketing','reference'].includes(value.domain))) throw new SfProjectCopyError("/source_e06ace4c2fda10de7d776345", '[avg] 研究/宣传 consumer 禁止进入 runtime presentation')
   return { schema: 'storyforge.avg.presentation', version: 2, aspectRatio: avgEnum(row.aspectRatio, ['16:9','4:3'] as const, 'aspectRatio'), consumers, cues: empty(row.cues, 'cues') }
 }
@@ -125,7 +126,7 @@ export function parseAvgRuntimeModuleV1(value: unknown): AvgRuntimeModuleV1 {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)
     || (raw as Record<string, unknown>).schema !== 'storyforge.avg.runtime-module'
     || (raw as Record<string, unknown>).version !== 1) throw new SfProjectCopyError("/source_5e0fae1f58133dd6b3c41df2", '[avg] 未登记模块 schema/version')
-  const row = avgRecord(raw, ['schema','version','storyMode','capabilities','subjects','lines','stateDefinitions','actions','transitions','presentation','mediaBindings','progressPolicy','assistPolicy'], 'runtime module')
+  const row = avgRecord(raw, ['schema','version','storyMode','capabilities','subjects','lines','stateDefinitions','actions','transitions','presentation','mediaBindings','progressPolicy','assistPolicy'], new SfForwardedCopy("/source_b8b2f9237f62008329f202d8",'runtime module'))
   if (row.schema !== 'storyforge.avg.runtime-module' || row.version !== 1) throw new SfProjectCopyError("/source_5e0fae1f58133dd6b3c41df2", '[avg] 未登记模块 schema/version')
   const capabilities = avgList(row.capabilities, 'capabilities', value => {
     const cap = avgRecord(value, ['name','version','dependsOn'], 'capability')

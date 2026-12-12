@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashProductProductionValueV2 as hash,isSha256Hash } from '../product-production/hash'
 import { avgRecord } from './protocol-validation'
@@ -33,7 +34,7 @@ export async function verifyAvgBranchOriginV1(input:{canonSnapshotJson:string;in
   if(!canon||typeof canon!=='object'||Array.isArray(canon))throw new SfProjectCopyError("/source_85972b5ed0cd7519aeb83e21", '[avg-branch-origin] 会话来源不是对象')
   if(!Object.prototype.hasOwnProperty.call(canon,'avgBranchOrigin'))return false
   const row=avgRecord((canon as Record<string,unknown>).avgBranchOrigin,
-    ['schema','version','runtimeSourceHash','initialStateHash','parentInitialStateHash','parentEventPrefixHash','parentThroughSequence','receiptHash'],'AVG branch origin')
+    ['schema','version','runtimeSourceHash','initialStateHash','parentInitialStateHash','parentEventPrefixHash','parentThroughSequence','receiptHash'],new SfForwardedCopy("/source_e8164fe19710af18bd6272cb",'AVG branch origin'))
   const {receiptHash,...body}=row
   if(row.schema!=='storyforge.avg.branch-origin'||row.version!==1||!isSha256Hash(row.runtimeSourceHash)
     ||!isSha256Hash(row.initialStateHash)||!isSha256Hash(row.parentInitialStateHash)||!isSha256Hash(row.parentEventPrefixHash)||!isSha256Hash(receiptHash)

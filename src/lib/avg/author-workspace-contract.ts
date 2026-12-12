@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseAvgSoundLocalRepairV1, type AvgSoundLocalRepairV1 } from './sound-local-repair-contract'
 import { parseAvgProfessionalArtifactV1, type AvgSceneScriptV1 } from './artifact-contract'
@@ -36,7 +37,7 @@ export function parseAvgAuthorStageV1(value: unknown): AvgAuthorStageV1 {
   const hasInheritedVoices = !!body && typeof body === 'object' && Object.prototype.hasOwnProperty.call(body, 'inheritedVoices')
   const hasInheritedSounds = !!body && typeof body === 'object' && Object.prototype.hasOwnProperty.call(body, 'inheritedSounds')
   const row = avgRecord(body, ['schema','version','aspectRatio','stage', ...(hasReading ? ['reading'] : []),...(hasInherited?['inheritedImages']:[]),
-    ...(hasInheritedVoices ? ['inheritedVoices'] : []), ...(hasInheritedSounds ? ['inheritedSounds'] : [])], 'author stage')
+    ...(hasInheritedVoices ? ['inheritedVoices'] : []), ...(hasInheritedSounds ? ['inheritedSounds'] : [])], new SfForwardedCopy("/source_af436ab4e1a5e54e96ee417d",'author stage'))
   if (row.schema !== 'storyforge.avg.author-stage' || row.version !== 1) throw new SfProjectCopyError("/source_b6536b645900ab82388ef0c0", '[avg] 作者演出版本无效')
   const stage = parseAvgExecutableStageV1(row.stage)
   if (stage.assets.length > 128 || stage.assets.reduce((sum,asset) => sum + asset.byteSize, 0) > 64*1024*1024)
@@ -75,13 +76,13 @@ export function parseAvgAuthorWorkspaceV1(value: unknown): AvgAuthorWorkspaceV1 
   const hasSound=!!body&&Object.prototype.hasOwnProperty.call(body,'soundProduction')
   const hasSoundProcessing=!!body&&Object.prototype.hasOwnProperty.call(body,'soundProcessing')
   const hasSoundRepair=!!body&&Object.prototype.hasOwnProperty.call(body,'soundLocalRepair')
-  const row = avgRecord(body, ['schema','version','basePreviewHash','systemPlan','scripts','presentation', ...(hasBatch ? ['mediaBatch'] : []),...(hasProcessing?['imageProcessing']:[]),...(hasVoice?['voiceProduction']:[]),...(hasVoiceProcessing?['voiceProcessing']:[]),...(hasVoiceRepair?['voiceLocalRepair']:[]),...(hasSound?['soundProduction']:[]),...(hasSoundProcessing?['soundProcessing']:[]),...(hasSoundRepair?['soundLocalRepair']:[])], 'author workspace')
+  const row = avgRecord(body, ['schema','version','basePreviewHash','systemPlan','scripts','presentation', ...(hasBatch ? ['mediaBatch'] : []),...(hasProcessing?['imageProcessing']:[]),...(hasVoice?['voiceProduction']:[]),...(hasVoiceProcessing?['voiceProcessing']:[]),...(hasVoiceRepair?['voiceLocalRepair']:[]),...(hasSound?['soundProduction']:[]),...(hasSoundProcessing?['soundProcessing']:[]),...(hasSoundRepair?['soundLocalRepair']:[])], new SfForwardedCopy("/source_885a1f845a5723c877d57682",'author workspace'))
   if (row.schema !== 'storyforge.avg.author-workspace' || row.version !== 1) throw new SfProjectCopyError("/source_d969365640fd37e2fab2f21e", '[avg] 作者工作区版本无效')
   const scripts = avgUnique(avgList(row.scripts, 'scripts', value => {
     const script = parseAvgProfessionalArtifactV1(value)
     if (script.schema !== 'storyforge.avg.scene-script') throw new SfProjectCopyError("/source_5cffbc13fb795a7b4c9492b5", '[avg] 工作区需要场景脚本')
     return script
-  }), script => script.sceneKey, 'workspace scripts')
+  }), script => script.sceneKey, new SfForwardedCopy("/source_5135c8a51d2c8a353cb1edad",'workspace scripts'))
   const mediaBatch=hasBatch?parseAvgVisualProductionBatchV1(row.mediaBatch):undefined,imageProcessing=hasProcessing?parseAvgImageProcessingPlan(row.imageProcessing):undefined
   const voiceProduction=hasVoice?readAvgVoiceDraftV1(row.voiceProduction).packet:undefined
   if (hasVoiceProcessing && !voiceProduction) throw new SfProjectCopyError("/source_9acd33982343a121d5bd3cad", '[avg-voice-process] 音量调整缺少已保存的逐句配音需求')

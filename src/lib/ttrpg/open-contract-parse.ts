@@ -1,4 +1,4 @@
-import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyParts as sfCopyParts, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Pure, closed JSON readers. No parser returns an unchecked domain cast. */
 export { parseTtrpgOpenAuthoringV1 } from './open-content-authoring'
@@ -36,7 +36,7 @@ export function text(value: unknown, label: string | SfProjectCopyFragment, maxi
 export function contentText(value: unknown, label: string | SfProjectCopyFragment): string {
   return text(value, label, Number.POSITIVE_INFINITY)
 }
-export function key(value: unknown, label: string): string {
+export function key(value: unknown, label: string | SfProjectCopyFragment): string {
   const result = text(value, label, 200)
   if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(result)) fail(((sfDetailP08)=>new SfProjectCopyText("/source_69f108dd0535c9572888d566",`${sfDetailP08}: 非稳定 key`,{p0:sfDetailP08}))(sfCopyParameter(label)))
   return result
@@ -92,14 +92,14 @@ export function scalar(value: unknown, label: string | SfProjectCopyFragment): s
   if (typeof value === 'number') return number(value, label)
   return text(value, label)
 }
-export function numericRecord(value: unknown, label: string): Record<string, number> {
+export function numericRecord(value: unknown, label: string | SfProjectCopyFragment): Record<string, number> {
   const row = object(value, label)
   if (Object.keys(row).length > 256) fail(((sfDetailP018)=>new SfProjectCopyText("/source_a113940bfd93303ba0182651",`${sfDetailP018}: 字段过多`,{p0:sfDetailP018}))(sfCopyParameter(label)))
-  return Object.fromEntries(Object.entries(row).map(([k, v]) => [key(k, label), number(v, `${label}.${k}`)]))
+  return Object.fromEntries(Object.entries(row).map(([k, v]) => [key(k, label), number(v, sfCopyParts([sfCopyParameter(label), '.', sfCopyParameter(k)]))]))
 }
 export const DEGREES = ['critical-success', 'extreme-success', 'hard-success', 'success', 'partial-success', 'failure', 'critical-failure'] as const
 export const AUDIENCES = ['gm-only', 'party', 'private', 'public'] as const
-export function effectAudience(value: unknown, label: string): 'public' | 'party' | 'gm' | `actor:${string}` {
+export function effectAudience(value: unknown, label: string | SfProjectCopyFragment): 'public' | 'party' | 'gm' | `actor:${string}` {
   if (value === 'public' || value === 'party' || value === 'gm') return value
   if (typeof value === 'string' && value.startsWith('actor:')) return `actor:${key(value.slice(6), label)}`
   return fail(((sfDetailP019)=>new SfProjectCopyText("/source_e7261902c7d5e682cbd3424d",`${sfDetailP019}: 效果受众无效`,{p0:sfDetailP019}))(sfCopyParameter(label)))

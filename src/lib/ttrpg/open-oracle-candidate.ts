@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -48,8 +49,8 @@ export function parseTtrpgOpenOracleSemanticFieldsV1(root: Record<string, unknow
   const entities = p.list(packet.permittedEntityRefs, 'Oracle input entities', value => p.object(value, new SfForwardedCopy2("/source_281205f941cae4a8b99a8efd",'Oracle permitted entity')), 10000)
   const sourceFacts = [...p.list(packet.permittedFrozenFacts, 'Oracle frozen facts', value => p.object(value, new SfForwardedCopy2("/source_54ade5a68b3aaffaf2a84983",'Oracle frozen fact')), 10000),
     ...p.list(packet.permittedSessionFacts, 'Oracle session facts', value => p.object(value, new SfForwardedCopy2("/source_3d5d9ae054ecfb27604b16c2",'Oracle session fact')), 100000)]
-  const sourceKeys = new Set(sourceFacts.map(fact => p.key(fact.factKey, 'Oracle source fact')))
-  const entityKeys = new Set([...entities.map(entity => p.key(entity.entityRef, 'Oracle entity')),
+  const sourceKeys = new Set(sourceFacts.map(fact => p.key(fact.factKey, new SfForwardedCopy3("/source_45f60996cafa9efbd12f53a5",'Oracle source fact'))))
+  const entityKeys = new Set([...entities.map(entity => p.key(entity.entityRef, new SfForwardedCopy3("/source_f2eff1669e2c77a1361e19a1",'Oracle entity'))),
     ...(runtimePolicy ? [] : sourceFacts.flatMap(fact => [fact.subjectRef, fact.objectRef].filter((ref): ref is string => typeof ref === 'string')))])
   const facts = p.list(root.facts, 'Oracle proposed facts', parseTtrpgOpenOracleFactProposalV1, 3)
   for (const fact of facts) {

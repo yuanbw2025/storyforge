@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ttrpgOpenSituationCatalogV1 } from './open-session-situation-catalog'
@@ -25,7 +26,7 @@ export function parseTtrpgOpenSituationWorkActionV1(value: unknown): TtrpgOpenSi
     return { kind: 'activate', activationReason: p.oneOf(r.activationReason, ['front-escalation', 'consequence'], new SfForwardedCopy2("/source_dad2a12d9c0600dc1ddbb635",'situation activation reason')) }
   }
   p.exact(r, ['kind', 'situationKey', 'frontKey'], new SfForwardedCopy2("/source_cf1ae97b6e9e8baa94a530b3",'situation defeat cleanup'))
-  return { kind: p.literal(r.kind, 'resolve-front-defeated', new SfForwardedCopy2("/source_92bd02ceda195615bb9f6a55",'situation work kind')), situationKey: p.key(r.situationKey, 'situation instance'), frontKey: p.key(r.frontKey, 'situation defeated front') }
+  return { kind: p.literal(r.kind, 'resolve-front-defeated', new SfForwardedCopy2("/source_92bd02ceda195615bb9f6a55",'situation work kind')), situationKey: p.key(r.situationKey, new SfForwardedCopy3("/source_21a97facadf5af99e70f350e",'situation instance')), frontKey: p.key(r.frontKey, new SfForwardedCopy3("/source_7de1a18919a3e9621d42d6d4",'situation defeated front')) }
 }
 export function parseTtrpgOpenSituationHistoryV1(value: unknown): TtrpgOpenSituationHistoryV1 {
   const r = p.record(value, ['sourceRef', 'causeRef', 'instance'], new SfForwardedCopy2("/source_762c309fec7ab3c1d03e7cfd",'situation history'))
@@ -131,7 +132,7 @@ export function admitTtrpgOpenSituationV1(input: { state: ProductRuntimeState; c
       queued = true
     }
     const base = instantiateTtrpgSituationV1({ template, activatedAtSequence: input.sequence, activatedAtWorldTurn: run.worldTime.worldTurn, activationReason: input.activationReason })
-    const instance = parseTtrpgOpenSituationRuntimeStateV1({ ...base, situationKey: p.key(input.instanceKey, 'qualified situation instance'),
+    const instance = parseTtrpgOpenSituationRuntimeStateV1({ ...base, situationKey: p.key(input.instanceKey, new SfForwardedCopy3("/source_bb82ecc07719ad14086e1b31",'qualified situation instance')),
       status: queued ? 'queued' : 'active', queuePosition: queued ? Math.max(-1, ...run.situations.queued.map(i => i.queuePosition!)) + 1 : null }, 'actual admitted situation')
     if ([...run.situations.active, ...run.situations.queued, ...(run.situations.history ?? []).map(h => h.instance)].some(i => i.situationKey === instance.situationKey)) p.fail(new SfForwardedCopy("/source_f15e27737552857bfffc03db",'局势实例身份重复'))
     if (queued) run.situations.queued.push(instance); else run.situations.active.push(instance)

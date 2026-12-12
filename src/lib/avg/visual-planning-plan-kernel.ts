@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionBriefV3,ProductProductionPlanTaskV3,ProductProductionPlanV3 } from '../types'
 import { buildAvgImageAssemblyTopologyV1 } from './assembly-plan'
@@ -40,8 +41,8 @@ export function buildAvgVisualPlanningTopologyV1(input:{
   const addDirection = (kind: AvgVisualDesignKindV1 | null, subjectKey?: string) => {
     const role = protocol.role(kind), proposal = protocol.proposalKey(kind, subjectKey)
     const canonical = kind === null ? 'avg.media.visual-bible' : avgMediaBriefArtifactKeyV1(kind, subjectKey!)
-    const modelTask = kind === null ? 'avg.visual.propose.direction' : avgKey(`avg.visual.propose.${kind}.${subjectKey}`, 'proposal task')
-    const authorTask = kind === null ? 'avg.author.visual-bible' : avgKey(`avg.author.${kind}-brief.${subjectKey}`, 'author task')
+    const modelTask = kind === null ? 'avg.visual.propose.direction' : avgKey(`avg.visual.propose.${kind}.${subjectKey}`, new SfForwardedCopy("/source_a04d93817750019b8debe4fa",'proposal task'))
+    const authorTask = kind === null ? 'avg.author.visual-bible' : avgKey(`avg.author.${kind}-brief.${subjectKey}`, new SfForwardedCopy("/source_02cf885459da69f9571e9280",'author task'))
     const parents = [...sourceTaskKeys, ...(kind === null ? [] : ['avg.author.visual-bible'])]
     const inputs = [...sourceKeys, ...(kind === null ? [] : ['avg.media.visual-bible'])]
     const reused=v.proposalReuse?.some(r=>r.artifact.artifactKey===canonical)??false

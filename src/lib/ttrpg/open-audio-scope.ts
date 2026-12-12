@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** P10 audience/replay foundation. These pure envelopes do not authorize a model,
@@ -36,12 +37,12 @@ export function parseTtrpgOpenAudioScopeV1(value: unknown): TtrpgOpenAudioScopeV
     'audience', 'privateActorKey', 'recipients'], new SfForwardedCopy2("/source_df649dc4af55d9b6aed71a29",'audio scope'))
   const audience = p.oneOf(r.audience, TTRPG_AUDIO_AUDIENCES_V1, new SfForwardedCopy2("/source_8aef580c41686e36b6a3ac9c",'audio audience'))
   const privateActorKey = p.nullable(r.privateActorKey, p.key, 'private audio actor')
-  const issuerSeatKey = p.key(r.issuerSeatKey, 'audio issuer seat'), issuerViewerKey = p.key(r.issuerViewerKey, 'audio issuer viewer')
+  const issuerSeatKey = p.key(r.issuerSeatKey, new SfForwardedCopy3("/source_9217314acd58c8353cfc08c6",'audio issuer seat')), issuerViewerKey = p.key(r.issuerViewerKey, new SfForwardedCopy3("/source_009218e1d1e1fa31de7e77aa",'audio issuer viewer'))
   const recipients = p.list(r.recipients, 'frozen audio recipients', value => {
     const row = p.record(value, ['seatKey', 'viewerKey', 'actorKey', 'role', 'controller'], new SfForwardedCopy2("/source_32b471eb63e5be8d8ea7d6af",'audio recipient'))
     const role = p.oneOf(row.role, ['gm', 'player'], new SfForwardedCopy2("/source_b2b0f426d23da0a66fd606aa",'audio recipient role')), actorKey = p.nullable(row.actorKey, p.key, 'audio recipient actor')
     if ((role === 'player') !== (actorKey !== null)) p.fail(new SfForwardedCopy("/source_1070567feab54fc9c0055e99",'音频接收席位与角色不一致'))
-    return { seatKey: p.key(row.seatKey, 'audio recipient seat'), viewerKey: p.key(row.viewerKey, 'audio recipient viewer'), role, actorKey,
+    return { seatKey: p.key(row.seatKey, new SfForwardedCopy3("/source_ca58561e11ff63e606eb1c51",'audio recipient seat')), viewerKey: p.key(row.viewerKey, new SfForwardedCopy3("/source_996861ffef2c2bba8faa5ab3",'audio recipient viewer')), role, actorKey,
       controller: p.oneOf(row.controller, ['human', 'hybrid', 'ai'], new SfForwardedCopy2("/source_e9ce0d7c61ce279728bbdc20",'audio recipient controller')) }
   }, 1001, 1)
   p.unique(recipients.map(row => row.seatKey), new SfForwardedCopy2("/source_d42882d09812284ce8137f2b",'audio recipient seats'))
@@ -64,7 +65,7 @@ export function createTtrpgOpenAudioScopeV1(input: {
   authorization: TtrpgOpenAuthorizationV1; viewerKey: string; audience: TtrpgAudioAudienceV1; privateActorKey: string | null
 }): TtrpgOpenAudioScopeV1 {
   const authorization = parseTtrpgOpenAuthorizationV1(input.authorization)
-  const issuer = assertTtrpgOpenHumanHostV1(authorization, p.key(input.viewerKey, 'audio issuer'))
+  const issuer = assertTtrpgOpenHumanHostV1(authorization, p.key(input.viewerKey, new SfForwardedCopy3("/source_38b06903813cffafc67ec4f5",'audio issuer')))
   const audience = p.oneOf(input.audience, TTRPG_AUDIO_AUDIENCES_V1, new SfForwardedCopy2("/source_8aef580c41686e36b6a3ac9c",'audio audience'))
   const privateActorKey = p.nullable(input.privateActorKey, p.key, 'audio private actor')
   if ((audience === 'private') !== (privateActorKey !== null)) p.fail(new SfForwardedCopy("/source_b74aa7b2622a9f1de8653dcf",'仅私密音频可指定单个实际角色'))

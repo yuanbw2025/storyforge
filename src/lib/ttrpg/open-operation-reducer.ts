@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { isTtrpgOpenPassiveEpochV1 } from './open-coordination'
@@ -82,7 +83,7 @@ export function applyTtrpgOpenOperationEventV1(state: ProductRuntimeState, event
   if (!epoch || epoch.status !== 'active' || run.coordination.activeEpochKey !== epoch.epochKey) p.fail(new SfForwardedCopy("/source_f7956f1ecaa721950c2032c6",'操作授权窗口已关闭'))
   if (event.type === 'ttrpg.open.intent.confirmed') {
     p.exact(p.object(payload, 'confirmation'), ['operationKey', 'frozenPlanHash', 'riskHash', 'actorKey', 'approverSeatKey', 'viewerKey', 'decision', 'intent', 'confirmationKind', 'alternativeKey', ...(payload.confirmationKind === 'knowledge-choice' ? ['templateKey'] : []), ...(Object.prototype.hasOwnProperty.call(payload,'disclosureHash') ? ['disclosureHash'] : [])], 'confirmation')
-    const actorKey = p.key(payload.actorKey, 'approval actor')
+    const actorKey = p.key(payload.actorKey, new SfForwardedCopy3("/source_a88461acc0bce5f52cd7f11a",'approval actor'))
     const seat = auth.seats.find(seat => seat.seatKey === payload.approverSeatKey && seat.viewerKey === payload.viewerKey)
     const required = operation.plan.requiredApprovals.find(approval => approval.actorKey === actorKey)
     if (payload.confirmationKind === 'knowledge-choice') {
@@ -95,7 +96,7 @@ export function applyTtrpgOpenOperationEventV1(state: ProductRuntimeState, event
         || event.actorKey !== seat.actorKey || !template?.alternatives.some(a => a.alternativeKey === payload.alternativeKey)) p.fail(new SfForwardedCopy("/source_7e663acb7baa62e17a909361",'发现代价必须是本计划允许的真人选择'))
       assertTtrpgOpenPrivateChoiceConsentV1({ state,runtime,operation,kind: 'knowledge',templateKey: String(payload.templateKey),disclosureHash: payload.disclosureHash })
       operation.discoveryChoices = [...(operation.discoveryChoices ?? []), { templateKey: template.planKey,
-        alternativeKey: p.key(payload.alternativeKey, 'discovery alternative'), selectionRef: eventRef }]
+        alternativeKey: p.key(payload.alternativeKey, new SfForwardedCopy3("/source_c11ddf297ed9a7e85594f8c9",'discovery alternative')), selectionRef: eventRef }]
       return true
     }
     if (payload.confirmationKind === 'effect-choice') {
@@ -107,7 +108,7 @@ export function applyTtrpgOpenOperationEventV1(state: ProductRuntimeState, event
         || seat.assignmentState !== 'claimed' || !required?.allowedSeatKeys.includes(seat.seatKey)
         || event.actorKey !== seat.actorKey || !template?.alternatives.some(alternative => alternative.alternativeKey === payload.alternativeKey)) p.fail(new SfForwardedCopy("/source_dbf004e15f9de3be4d42d0a2",'后果选择必须是本计划允许的真人选择'))
       assertTtrpgOpenPrivateChoiceConsentV1({ state,runtime,operation,kind: 'effect',templateKey: operation.pendingChoice?.templateKey ?? '',disclosureHash: payload.disclosureHash })
-      assertTtrpgOpenInteractionChoiceCostV1(state,operation.plan,p.key(payload.alternativeKey,'alternative key'))
+      assertTtrpgOpenInteractionChoiceCostV1(state,operation.plan,p.key(payload.alternativeKey,new SfForwardedCopy3("/source_5c83ce5ce86a17e35b61f636",'alternative key')))
       choice.selectedAlternativeKey = p.key(payload.alternativeKey, 'alternativeKey')
       choice.selectionRef = eventRef
       return true
@@ -247,7 +248,7 @@ export function applyTtrpgOpenOperationEventV1(state: ProductRuntimeState, event
     const receipt = run.ruleReceipts.find(receipt => receipt.operationKey === operationKey) ?? p.fail(new SfForwardedCopy("/source_193af8a075df93a985e5d410",'知识发现没有实际检定回执'))
     if (step.kind !== 'knowledge' || stable(causeRef) !== stable(receipt.sourceRef) || event.actorKey !== operation.plan.request.actorKey || event.targetKey !== null) p.fail(new SfForwardedCopy("/source_92d718a22f4e6fb26639d530",'知识发现顺序或真实因果不一致'))
     const result = settleTtrpgOpenKnowledgeV1({ state, operation, ruleReceipt: receipt, sequence: event.sequence,
-      commandId: p.key(event.commandId, 'knowledge command'), knowledgeKey: p.key(payload.knowledgeKey, 'knowledge key') })
+      commandId: p.key(event.commandId, new SfForwardedCopy3("/source_6a644b85fdb98796df38d46f",'knowledge command')), knowledgeKey: p.key(payload.knowledgeKey, new SfForwardedCopy3("/source_00e9855035402dc5a2e4cdda",'knowledge key')) })
     assertTtrpgOpenKnowledgeSettlementEqualV1(payload.settlement, result.settlement)
     state.entities = result.state.entities
     runtime.product = result.state.ttrpg!.product

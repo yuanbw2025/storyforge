@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { NarrativeCondition, NarrativeEffect, NarrativeScalar } from '../types'
 import { parseNarrativeCondition, parseNarrativeEffects } from '../narrative/blueprint'
@@ -108,7 +109,7 @@ export function parseAvgSystemPlan(value: unknown): AvgSystemPlan {
   const header = avgProtocolBody(value) as Record<string, unknown> | null
   const version = header?.version
   if (version !== 1 && version !== 2) throw new SfProjectCopyError("/source_15535590327c990f285c8102", '[avg-system] 未登记 system plan schema/version')
-  const row = avgRecord(avgProtocolBody(value), ['schema','version','key','title','storyMode','characters','variables','knowledge','relationships','entrySceneKey','scenes','actions',...(version === 2 ? ['inventory'] : [])], 'system plan')
+  const row = avgRecord(avgProtocolBody(value), ['schema','version','key','title','storyMode','characters','variables','knowledge','relationships','entrySceneKey','scenes','actions',...(version === 2 ? ['inventory'] : [])], new SfForwardedCopy("/source_f91c30460b0952da03b09553",'system plan'))
   if (row.schema !== 'storyforge.avg.system-plan' || row.version !== version) throw new SfProjectCopyError("/source_15535590327c990f285c8102", '[avg-system] 未登记 system plan schema/version')
   const characters = avgUnique(avgList(row.characters, 'characters', value => {
     const char = avgRecord(value, ['key','displayName'], 'character')

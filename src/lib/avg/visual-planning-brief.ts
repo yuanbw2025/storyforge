@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseAvgVisualRawReuseSourcesV4, type AvgVisualRawReuseSourceV4 } from './visual-image-reuse-contract'
 import { avgKey, avgHash, avgProtocolBody, avgRecord } from './protocol-validation'
@@ -29,7 +30,7 @@ export function parseAvgVisualPlanningBriefV4(value: unknown): AvgVisualPlanning
   const hasReuse=Object.prototype.hasOwnProperty.call(body??{},'proposalReuse')
   const hasProcessing=Object.prototype.hasOwnProperty.call(body??{},'imageProcessing')
   const r = avgRecord(body, ['schema', 'version', 'assembly', 'scope', 'imageBinding',
-    ...(hasReuse?['proposalReuse']:[]),...(hasRawReuse?['rawReuse']:[]),...(hasProcessing?['imageProcessing']:[])], 'visual planning Brief')
+    ...(hasReuse?['proposalReuse']:[]),...(hasRawReuse?['rawReuse']:[]),...(hasProcessing?['imageProcessing']:[])], new SfForwardedCopy("/source_3e26803b35d63e45311da4df",'visual planning Brief'))
   if (r.schema !== 'storyforge.avg.visual-planning-brief' || r.version !== 4) throw new SfProjectCopyError("/source_5ffe8533a57f64308f09e87b", '[avg-visual-plan] 专业视觉 Brief 版本无效')
   const assembly = parseAvgAssemblyBriefV1(r.assembly), scope = parseAvgVisualPlanningScopeV1(r.scope)
   const imageProcessing=hasProcessing?parseAvgImageProcessingPlan(r.imageProcessing):undefined
@@ -45,7 +46,7 @@ export function parseAvgVisualPlanningBriefV4(value: unknown): AvgVisualPlanning
 
 /** Same frozen route/binding grammar for explicit private Brief versions. */
 export function parseAvgVisualImageBindingV4(value:unknown):AvgVisualImageBindingV4 {
-  const b=avgRecord(value,['requirementKey','adapterId','bindingHash','endpointRouteHash'],'planning image binding')
+  const b=avgRecord(value,['requirementKey','adapterId','bindingHash','endpointRouteHash'],new SfForwardedCopy("/source_1c951913d93a050df410fe9f",'planning image binding'))
   const selected=avgImageReferenceCapabilityV2(String(b.adapterId))
   if(b.requirementKey!=='avg.media.image')throw new SfProjectCopyError("/source_6c825baf918629fa715a711b", '[avg-visual-plan] 图片能力与准确 Agnes 路由不一致')
   return {requirementKey:avgKey(b.requirementKey,'requirementKey'),adapterId:selected.adapterId,

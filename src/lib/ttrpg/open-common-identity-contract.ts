@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Closed, name-only common knowledge. Inputs must be actual full Gateway reads. */
@@ -20,7 +21,7 @@ export function ttrpgOpenDeliveredCommonIdentitiesV1(values: readonly unknown[],
   if (current.join(',') !== audience.join(',')) p.fail(new SfForwardedCopy("/source_84a09b63cb05670945e1857b",'共同身份未覆盖当前全部实际队员'))
   const rows = entries.map(value => {
     const r = p.record(value, ['schema', 'version', 'citationKey', 'entityRef', 'kind', 'name', 'reliability'], new SfForwardedCopy2("/source_22b64d1d39f171af0fc12abe",'common identity entry'))
-    const entityRef = p.key(r.entityRef, 'common identity original key'), citationKey = p.text(r.citationKey, new SfForwardedCopy2("/source_49f9c8e3fffb4c7ddf2c4d36",'common identity citation'), 512)
+    const entityRef = p.key(r.entityRef, new SfForwardedCopy3("/source_1b57c60c582ba7976bb25bc3",'common identity original key')), citationKey = p.text(r.citationKey, new SfForwardedCopy2("/source_49f9c8e3fffb4c7ddf2c4d36",'common identity citation'), 512)
     if (r.version !== 1 || citationKey !== `identity.${entityRef}`) p.fail(new SfForwardedCopy("/source_ba0964ba58e15440731efa3c",'共同身份版本或引用身份非法'))
     return { citationKey, entityRef, kind: p.oneOf(r.kind, ['actor', 'location', 'item'], new SfForwardedCopy2("/source_f6347e2c6038c8df4c4a0d90",'common identity kind')), name: p.text(r.name, new SfForwardedCopy2("/source_f503cb81cbbdfccb40f6e1f7",'common identity original name'), 1000),
       reliability: p.oneOf(r.reliability, ['observed', 'hearsay', 'belief'], new SfForwardedCopy2("/source_e0208eae7fc2532b51e8b015",'common identity original grade')) }

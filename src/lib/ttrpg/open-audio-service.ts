@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Human audio desk. Reads never generate, import, confirm or play; file import is explicit. */
@@ -110,7 +111,7 @@ function adoptionSummary(row: NonNullable<ReturnType<typeof adoptedGenerated>>) 
 /** Reconcile already committed E16 before asking for a live generator, active
  * audition or another rights declaration. A read never adopts a partial file. */
 export async function readTtrpgOpenGeneratedAudioAdoptionV1(request: TtrpgOpenAudioDeskInputV1 & {requestKey:string}) {
-  const input={...snapshotInput(request),requestKey:p.key(request.requestKey,'original audio request')},loaded=await owner(input)
+  const input={...snapshotInput(request),requestKey:p.key(request.requestKey,new SfForwardedCopy3("/source_f4ed6f519de75c9c68f13faa",'original audio request'))},loaded=await owner(input)
   const row=adoptedGenerated(loaded,input.viewerKey,input.requestKey)
   await loaded.assertCurrent();return row?adoptionSummary(row):null
 }
@@ -122,7 +123,7 @@ function generatedOriginBody(source: Awaited<ReturnType<typeof captureTtrpgOpenV
 /** These are existing unadopted files and their entered metadata, not portable
  * permissions. Reopening a choice still requires explicit current rights. */
 export async function readTtrpgOpenPreparedGeneratedAudioV1(request: TtrpgOpenAudioDeskInputV1 & {requestKey:string;candidateHash:string}) {
-  const input={...snapshotInput(request),requestKey:p.key(request.requestKey,'original prepared request'),candidateHash:p.hash(request.candidateHash,new SfForwardedCopy2("/source_06f17e8e25c53c0b966eda12",'original prepared candidate'))}
+  const input={...snapshotInput(request),requestKey:p.key(request.requestKey,new SfForwardedCopy3("/source_e19834a18099ea7287885188",'original prepared request')),candidateHash:p.hash(request.candidateHash,new SfForwardedCopy2("/source_06f17e8e25c53c0b966eda12",'original prepared candidate'))}
   const loaded=await owner(input),accepted=adoptedGenerated(loaded,input.viewerKey,input.requestKey)
   if(accepted){if(accepted.generated.completion.candidateHash!==input.candidateHash)p.fail(new SfForwardedCopy("/source_574c10bbfb7d836cd7e27eeb",'原请求已经采用另一准确候选'));return {adopted:adoptionSummary(accepted),choices:[]}}
   const source=await captureTtrpgOpenVoiceCompletionV1(input),body=generatedOriginBody(source)
@@ -140,7 +141,7 @@ export async function prepareTtrpgOpenGeneratedAudioV1(request: TtrpgOpenAudioDe
   requestKey:string;candidateHash:string;name:string;source:string;license:string
   rightsDeclaration:typeof TTRPG_GENERATED_AUDIO_RIGHTS_V1;decision:'prepare-this-original-generated-voice-for-session-use'
 }) {
-  const input={...snapshotInput(request),requestKey:p.key(request.requestKey,'original generated request'),candidateHash:p.hash(request.candidateHash,new SfForwardedCopy2("/source_c1243229866e474b9685ee82",'original generated candidate')),
+  const input={...snapshotInput(request),requestKey:p.key(request.requestKey,new SfForwardedCopy3("/source_4e118a1cead8b5d4c7708725",'original generated request')),candidateHash:p.hash(request.candidateHash,new SfForwardedCopy2("/source_c1243229866e474b9685ee82",'original generated candidate')),
     name:p.text(request.name,new SfForwardedCopy2("/source_dbc8ea4ea41c68c859feeaf4",'generated audio name'),500),source:p.text(request.source,new SfForwardedCopy2("/source_ae1d74ddaf5e77e79a41bfd5",'generated audio source'),5000),license:p.text(request.license,new SfForwardedCopy2("/source_b74d4c9af400b2c7e80f2d36",'generated audio license'),5000),
     rightsDeclaration:p.literal(request.rightsDeclaration,TTRPG_GENERATED_AUDIO_RIGHTS_V1,new SfForwardedCopy2("/source_5c915f8930a1331e0fae951b",'explicit generated audio rights')),
     decision:p.literal(request.decision,'prepare-this-original-generated-voice-for-session-use',new SfForwardedCopy2("/source_3f62bb4821676184bf6d2c64",'explicit generated preparation'))}
@@ -265,7 +266,7 @@ export async function prepareTtrpgOpenRetainedAudioV1(input: TtrpgOpenAudioDeskI
     narrationSourceRef:original.request.narrationSourceRef,fade:input.fade??original.request.fade,voiceTimeline:action==='stop'?null:original.request.voiceTimeline,
     media:{kind:action==='stop'?'stop':'retained',sourceRef:original.envelope.sourceRef}}
   const request = original.version===2 && action==='play' ? parseTtrpgOpenAudioRequestV2({...base,version:2}) : parseTtrpgOpenAudioRequestV1(base)
-  const result = createReview(input,loaded,request,action==='stop'?null:original.asset,p.key(input.submissionKey,'retained audio submission'),undefined,
+  const result = createReview(input,loaded,request,action==='stop'?null:original.asset,p.key(input.submissionKey,new SfForwardedCopy3("/source_96da7c5e8d3f7ff9b30908fa",'retained audio submission')),undefined,
     original.version===2&&action==='play'?original.generated:undefined)
   await loaded.assertCurrent(); return result
 }

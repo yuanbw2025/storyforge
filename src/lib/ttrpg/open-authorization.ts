@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -78,7 +79,7 @@ export function parseTtrpgOpenAuthorizationV1(value: unknown): TtrpgOpenAuthoriz
   const revision = integer(row.revision, 'authorization.revision', 1, Number.MAX_SAFE_INTEGER)
   const sourceRef = parseTtrpgOpenSourceRefV1(row.sourceRef)
   if (sourceRef.sequence !== revision) fail(new SfProjectCopyText("/source_aebd1ae166637248d104c257",'授权 sourceRef 与 revision 不一致'))
-  const selectedActorKeys = list(row.selectedActorKeys, 'selectedActorKeys', (v) => key(v, 'selected actor'), 1000, 1)
+  const selectedActorKeys = list(row.selectedActorKeys, 'selectedActorKeys', (v) => key(v, new SfForwardedCopy2("/source_ae90fcc281d5f184ee2d4f9f",'selected actor')), 1000, 1)
   const seats = list(row.seats, 'seats', parseSeat, 1001, 2)
   if (new Set(selectedActorKeys).size !== selectedActorKeys.length
     || new Set(seats.map(seat => seat.seatKey)).size !== seats.length
@@ -96,7 +97,7 @@ export function parseTtrpgOpenAuthorizationV1(value: unknown): TtrpgOpenAuthoriz
     const companionActorKey = key(binding.companionActorKey, 'companionActorKey')
     const companion = seats.find(seat => seat.actorKey === companionActorKey && seat.role === 'player')
     if (!companion || !['ai', 'hybrid'].includes(companion.controller)) fail(new SfProjectCopyText("/source_38858c59dc43e6a35367ffe0",'批准关系的队友不在 AI/hybrid 活动席位中'))
-    const approverSeatKeys = list(binding.approverSeatKeys, 'approverSeatKeys', v => key(v, 'approver seat'), 1000, 1)
+    const approverSeatKeys = list(binding.approverSeatKeys, 'approverSeatKeys', v => key(v, new SfForwardedCopy2("/source_349d52212bf8146839ec2f15",'approver seat')), 1000, 1)
     if (new Set(approverSeatKeys).size !== approverSeatKeys.length || approverSeatKeys.some(seatKey => {
       const seat = seats.find(item => item.seatKey === seatKey)
       return !seat || seat.controller === 'ai' || seat.assignmentState !== 'claimed'

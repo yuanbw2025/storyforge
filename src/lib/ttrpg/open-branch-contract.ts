@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -43,7 +44,7 @@ export interface TtrpgOpenBranchLineageV1 {
 function fail(message: string | SfProjectCopyFragment): never { return p.fail(((sfForwardedP0) => new SfForwardedCopy("/source_294288634fd06bdede4201a2",`branch lineage: ${sfForwardedP0}`,{p0:sfForwardedP0}))(sfCopyParameter(message))) }
 function parseAncestor(value: unknown): TtrpgOpenAncestorEvidenceV1 {
   const a = p.record(value, ['sessionKey', 'throughSequence', 'stateHash', 'runtimeSourceHash', 'randomSource', 'events', 'snapshot', 'evidenceHash'], 'ancestor')
-  const sessionKey = p.key(a.sessionKey, 'ancestor session')
+  const sessionKey = p.key(a.sessionKey, new SfForwardedCopy3("/source_994c386b34d2c62941dcde9a",'ancestor session'))
   const throughSequence = p.integer(a.throughSequence, new SfForwardedCopy2("/source_194e90c4d8beced1b4a5c5e3",'ancestor cutpoint'), 0, Number.MAX_SAFE_INTEGER)
   const random = p.record(a.randomSource, ['seed', 'seedCommitment'], new SfForwardedCopy2("/source_993567735de4d48ba58de9c6",'ancestor random source'))
   const snapshot = p.record(a.snapshot, ['authorization', 'openRun'], new SfForwardedCopy2("/source_1d0c0a4f090362a0869981f6",'ancestor snapshot'))
@@ -69,14 +70,14 @@ function parseAncestor(value: unknown): TtrpgOpenAncestorEvidenceV1 {
 export function parseTtrpgOpenBranchLineageV1(value: unknown, childSessionKey: string): TtrpgOpenBranchLineageV1 {
   const r = p.record(value, ['schema', 'version', 'parentSessionKey', 'ancestors', 'recoveryTasks'], new SfForwardedCopy2("/source_e1c29ab7f1a254dd29aa7d4e",'branch lineage'))
   p.literal(r.schema, 'storyforge.ttrpg-open-branch-lineage', new SfForwardedCopy2("/source_ead406c67653bc3d9aac554a",'lineage schema')); p.literal(r.version, 1, new SfForwardedCopy2("/source_42ddf6a70763ac0f27485704",'lineage version'))
-  const parentSessionKey = p.key(r.parentSessionKey, 'parent session')
+  const parentSessionKey = p.key(r.parentSessionKey, new SfForwardedCopy3("/source_97badc1db407a1e63b138ee0",'parent session'))
   const ancestors = p.list(r.ancestors, 'ancestors', parseAncestor, 1000, 1)
   if (new Set(ancestors.map(a => a.sessionKey)).size !== ancestors.length || ancestors.some(a => a.sessionKey === childSessionKey)
     || ancestors[ancestors.length - 1]?.sessionKey !== parentSessionKey) fail(new SfProjectCopyText("/source_bc2c13fae3dd01c55213b58d",'祖先链必须唯一、无自环且以直接父分支结束'))
   const ancestorMap = new Map(ancestors.map(a => [a.sessionKey, a]))
   const recoveryTasks = p.list(r.recoveryTasks, 'recovery tasks', value => {
     const t = p.record(value, ['taskKey', 'ancestorSessionKey', 'operation', 'remainingStepKeys', 'inheritedRef', 'childOperationKey', 'status'], new SfForwardedCopy2("/source_84f2021925aa927261fbc82c",'branch recovery'))
-    const ancestorSessionKey = p.key(t.ancestorSessionKey, 'recovery ancestor')
+    const ancestorSessionKey = p.key(t.ancestorSessionKey, new SfForwardedCopy3("/source_2503656b9f29b2092b22c425",'recovery ancestor'))
     const ancestor = ancestorMap.get(ancestorSessionKey) ?? fail(new SfProjectCopyText("/source_1d96ce7292c133d0ab0deb1b",'恢复任务缺少祖先证据'))
     const operation = parseTtrpgOpenOperationV1(t.operation, ancestorSessionKey)
     const original = ancestor.snapshot.openRun?.operations.find(o => o.operationKey === operation.operationKey)
@@ -90,7 +91,7 @@ export function parseTtrpgOpenBranchLineageV1(value: unknown, childSessionKey: s
       || (status === 'awaiting-authorization' && (inheritedRef !== null || childOperationKey !== null))
       || (status === 'ready' && (inheritedRef === null || childOperationKey !== null))
       || (['executing', 'completed'].includes(status) && (inheritedRef === null || childOperationKey === null))) fail(new SfProjectCopyText("/source_f38c08283537bfd3c42b95ce",'恢复任务必须先有本地因果与真人新授权'))
-    return { taskKey: p.key(t.taskKey, 'recovery task'), ancestorSessionKey, operation, remainingStepKeys, inheritedRef, childOperationKey, status }
+    return { taskKey: p.key(t.taskKey, new SfForwardedCopy3("/source_66d2e87f5483d095dbb62a66",'recovery task')), ancestorSessionKey, operation, remainingStepKeys, inheritedRef, childOperationKey, status }
   }, 1000)
   if (new Set(recoveryTasks.map(t => t.taskKey)).size !== recoveryTasks.length) fail(new SfProjectCopyText("/source_5ad86da204edcc9495985c4e",'恢复任务重复'))
   return { schema: 'storyforge.ttrpg-open-branch-lineage', version: 1, parentSessionKey, ancestors, recoveryTasks }

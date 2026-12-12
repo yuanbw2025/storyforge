@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { FrozenRuntimeMediaAssetV2, ProductBuildArtifactRecordV1 } from '../types'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
@@ -37,16 +38,16 @@ const asset = (value: unknown) => parseAvgExecutableStageV1({ version: 1, cues: 
  * and raw producer remain separate from the local recipe/processing receipt. */
 export async function parseAvgProcessedAudioPayloadV1(value: unknown): Promise<AvgProcessedAudioPayloadV1> {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'domain', 'requirementKey',
-    'requestIdentityHash', 'raw', 'sourceAsset', 'recipe', 'receipt'], 'processed audio')
+    'requestIdentityHash', 'raw', 'sourceAsset', 'recipe', 'receipt'], new SfForwardedCopy("/source_5f8cfc604211180a47aa7ba1",'processed audio'))
   if (r.schema !== 'storyforge.avg.processed-audio' || r.version !== 1) throw new SfProjectCopyError("/source_71f02a5fa1982eb303b3dbc8", '[avg-audio-process] 加工音频工件版本无效')
-  const domain = avgEnum(r.domain, ['voice', 'sound'] as const, 'processed audio domain')
-  const requirementKey = avgKey(r.requirementKey, 'processed audio requirement')
-  const requestIdentityHash = avgHash(r.requestIdentityHash, 'processed original request')
-  const ref = avgRecord(r.raw, ['artifactKey', 'version', 'contentHash', 'producerReceiptHash'], 'processed raw audio reference')
-  const raw = { artifactKey: avgKey(ref.artifactKey, 'processed original artifact'),
-    version: avgNumber(ref.version, 'processed original version', 1, 1e6),
-    contentHash: avgHash(ref.contentHash, 'processed original content'),
-    producerReceiptHash: avgHash(ref.producerReceiptHash, 'processed original producer receipt') }
+  const domain = avgEnum(r.domain, ['voice', 'sound'] as const, new SfForwardedCopy("/source_f65e1581566cde2d112e40e4",'processed audio domain'))
+  const requirementKey = avgKey(r.requirementKey, new SfForwardedCopy("/source_3c7d8e2ed561cdeb59ad07a9",'processed audio requirement'))
+  const requestIdentityHash = avgHash(r.requestIdentityHash, new SfForwardedCopy("/source_037a77176bf7646b8f2345df",'processed original request'))
+  const ref = avgRecord(r.raw, ['artifactKey', 'version', 'contentHash', 'producerReceiptHash'], new SfForwardedCopy("/source_6f6231baaa9c0fa8b1475d00",'processed raw audio reference'))
+  const raw = { artifactKey: avgKey(ref.artifactKey, new SfForwardedCopy("/source_965202bad10f3bae771ba6d9",'processed original artifact')),
+    version: avgNumber(ref.version, new SfForwardedCopy("/source_e2bd05deced9dbfe36f05ee8",'processed original version'), 1, 1e6),
+    contentHash: avgHash(ref.contentHash, new SfForwardedCopy("/source_5676fcabf3f9c202c148c28d",'processed original content')),
+    producerReceiptHash: avgHash(ref.producerReceiptHash, new SfForwardedCopy("/source_7912d6a902ba70fe494b0d95",'processed original producer receipt')) }
   const sourceAsset = asset(r.sourceAsset), recipe = parseAvgAudioProcessingRecipeV1(r.recipe)
   // Parse all caller-owned fields before the first hash await.
   const observation = parseAvgAudioProcessingReceiptV1(r.receipt)
@@ -118,16 +119,16 @@ export async function assertAvgProcessedAudioArtifactV1(input: {
  * the envelope version cannot upgrade a legacy receipt or its authority. */
 export async function parseAvgProcessedAudioPayloadV2(value: unknown): Promise<AvgProcessedAudioPayloadV2> {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'domain', 'requirementKey',
-    'requestIdentityHash', 'raw', 'sourceAsset', 'recipe', 'receipt'], 'processed audio V2')
+    'requestIdentityHash', 'raw', 'sourceAsset', 'recipe', 'receipt'], new SfForwardedCopy("/source_c145bea7091a05985dd95156",'processed audio V2'))
   if (r.schema !== 'storyforge.avg.processed-audio' || r.version !== 2) throw new SfProjectCopyError("/source_9cc62ee642bceb3bb1e16571", '[avg-audio-process] 后继加工音频工件版本无效')
-  const domain = avgEnum(r.domain, ['voice', 'sound'] as const, 'processed audio domain')
-  const requirementKey = avgKey(r.requirementKey, 'processed audio requirement')
-  const requestIdentityHash = avgHash(r.requestIdentityHash, 'processed original request')
-  const ref = avgRecord(r.raw, ['artifactKey', 'version', 'contentHash', 'producerReceiptHash'], 'processed raw audio reference')
-  const raw = { artifactKey: avgKey(ref.artifactKey, 'processed original artifact'),
-    version: avgNumber(ref.version, 'processed original version', 1, 1e6),
-    contentHash: avgHash(ref.contentHash, 'processed original content'),
-    producerReceiptHash: avgHash(ref.producerReceiptHash, 'processed original producer receipt') }
+  const domain = avgEnum(r.domain, ['voice', 'sound'] as const, new SfForwardedCopy("/source_f65e1581566cde2d112e40e4",'processed audio domain'))
+  const requirementKey = avgKey(r.requirementKey, new SfForwardedCopy("/source_3c7d8e2ed561cdeb59ad07a9",'processed audio requirement'))
+  const requestIdentityHash = avgHash(r.requestIdentityHash, new SfForwardedCopy("/source_037a77176bf7646b8f2345df",'processed original request'))
+  const ref = avgRecord(r.raw, ['artifactKey', 'version', 'contentHash', 'producerReceiptHash'], new SfForwardedCopy("/source_6f6231baaa9c0fa8b1475d00",'processed raw audio reference'))
+  const raw = { artifactKey: avgKey(ref.artifactKey, new SfForwardedCopy("/source_965202bad10f3bae771ba6d9",'processed original artifact')),
+    version: avgNumber(ref.version, new SfForwardedCopy("/source_e2bd05deced9dbfe36f05ee8",'processed original version'), 1, 1e6),
+    contentHash: avgHash(ref.contentHash, new SfForwardedCopy("/source_5676fcabf3f9c202c148c28d",'processed original content')),
+    producerReceiptHash: avgHash(ref.producerReceiptHash, new SfForwardedCopy("/source_7912d6a902ba70fe494b0d95",'processed original producer receipt')) }
   const sourceAsset = asset(r.sourceAsset), recipe = parseAvgAudioProcessingRecipe(r.recipe)
   // Both codecs capture all caller-owned fields before the first hash await.
   const observation = parseAvgAudioProcessingReceipt(r.receipt)

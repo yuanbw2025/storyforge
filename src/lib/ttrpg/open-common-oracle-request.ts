@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { TtrpgOpenCommonOracleArchiveReceiptV1 } from './open-common-oracle-archive-contract'
@@ -30,7 +31,7 @@ export function parseTtrpgOpenCommonOracleRequestBasisV1(value: unknown) {
   const version = p.integer(r.version,new SfForwardedCopy2("/source_3684df530d0c4163532ac2a6",'common Oracle request version'),1,2) as 1 | 2
   const recipientActorKeys = p.keys(r.recipientActorKeys, 'common Oracle actual recipients', 1000, 1)
   if (stable(recipientActorKeys) !== stable([...recipientActorKeys].sort())) p.fail(new SfForwardedCopy("/source_843b3063ab94f20fade69cc5",'共同事实接收者须按实际角色排序'))
-  const sessionKey = p.key(r.sessionKey, 'common Oracle session'), oracleSourceRef = parseTtrpgOpenSourceRefV1(r.oracleSourceRef)
+  const sessionKey = p.key(r.sessionKey, new SfForwardedCopy3("/source_c7c2b26737a179f1abb993fe",'common Oracle session')), oracleSourceRef = parseTtrpgOpenSourceRefV1(r.oracleSourceRef)
   const sequence = p.integer(read.sequence, new SfForwardedCopy2("/source_95656a30ad8fa7ed471eeba5",'common Oracle source sequence'), 1), audience = p.oneOf(r.audience, ['public', 'party'], new SfForwardedCopy2("/source_ede7713de987544ecc1b7dc4",'common Oracle audience'))
   const runtimeSourceHash = p.hash(r.runtimeSourceHash, new SfForwardedCopy2("/source_539684de16930be88d8e44de",'common Oracle frozen source')), rulePackContentHash = p.hash(r.rulePackContentHash, new SfForwardedCopy2("/source_abdda6d4cc07ca99e23447ec",'common Oracle rules'))
   const runtimeReferencePolicy = r.runtimeReferencePolicy === null ? null : parseTtrpgOpenOracleRuntimeReferencePolicyV1(r.runtimeReferencePolicy)
@@ -43,7 +44,7 @@ export function parseTtrpgOpenCommonOracleRequestBasisV1(value: unknown) {
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-common-oracle-request-basis', new SfForwardedCopy2("/source_10bc789be0996d9cb7ecce2d",'common Oracle request schema')),
     version, purpose: p.literal(r.purpose, TTRPG_OPEN_COMMON_ORACLE_REQUEST_POLICY_V1.purpose, new SfForwardedCopy2("/source_94ec5afb898d3918af37cba0",'common Oracle purpose')),
     sessionKey, runtimeSourceHash, rulePackContentHash, authorizationRevision: p.integer(r.authorizationRevision, new SfForwardedCopy2("/source_403c9a1074f636b662b951bc",'common Oracle authorization revision'), 1),
-    requester: { viewerKey: p.key(requester.viewerKey, 'common Oracle human viewer'), seatKey: p.key(requester.seatKey, 'common Oracle human seat'), seatRevision: p.integer(requester.seatRevision, new SfForwardedCopy2("/source_e91a947ddf96a02d3c6680a0",'common Oracle seat revision'), 1) },
+    requester: { viewerKey: p.key(requester.viewerKey, new SfForwardedCopy3("/source_40841ee7849c0c756255a037",'common Oracle human viewer')), seatKey: p.key(requester.seatKey, new SfForwardedCopy3("/source_a190526540c7f8cd929e1478",'common Oracle human seat')), seatRevision: p.integer(requester.seatRevision, new SfForwardedCopy2("/source_e91a947ddf96a02d3c6680a0",'common Oracle seat revision'), 1) },
     readEvidence: { sequence, stateHash: p.hash(read.stateHash, new SfForwardedCopy2("/source_bd17de7f29e8a675729bc2b7",'common Oracle original head')) }, oracleSourceRef, audience, recipientActorKeys,
     oracleInputHash: p.hash(r.oracleInputHash, new SfForwardedCopy2("/source_d1555c368829e769e3125ca0",'common Oracle full selected body')), sourceVisibilityHash: p.hash(r.sourceVisibilityHash, new SfForwardedCopy2("/source_e9dc7edd43cefa60714d67b0",'common Oracle original source visibility')),
     runtimeReferencePolicy, decision: p.literal(r.decision, TTRPG_OPEN_COMMON_ORACLE_REQUEST_POLICY_V1.decision, new SfForwardedCopy2("/source_fbf4c3f3755d2bd63fbb93af",'common Oracle explicit decision')),
@@ -107,8 +108,8 @@ export function parseTtrpgOpenCommonOracleAuthorizationV1(value: unknown) {
   return { worldTurn: p.integer(row.worldTurn, new SfForwardedCopy2("/source_24b7bac8739f520dcfad793d",'common Oracle original world turn'), 0), basis: parseTtrpgOpenCommonOracleRequestBasisV1(row.basis), basisHash: p.hash(row.basisHash, new SfForwardedCopy2("/source_f9791e294e458a044b41adf3",'common Oracle original basis hash')),
     run: { runId: p.integer(run.runId, new SfForwardedCopy2("/source_bcb36ce2a340abdea1cc54ab",'common Oracle original Run id'), 1), contractHash: p.hash(run.contractHash, new SfForwardedCopy2("/source_7be158ad8690b97dd5bebb7a",'common Oracle original contract hash')), contractJson: run.contractJson },
     inputArtifactHash: p.hash(row.inputArtifactHash, new SfForwardedCopy2("/source_aac935049b5965808b873d85",'common Oracle authorization artifact')), admissionStateHash: p.hash(row.admissionStateHash, new SfForwardedCopy2("/source_c7fab206da62e3d75aa8358e",'common Oracle original mechanics')),
-    authorizationCommandId: p.key(row.authorizationCommandId, 'common Oracle authorize command'), reservationCommandId: p.key(row.reservationCommandId, 'common Oracle reserve command'),
-    epochKey: p.key(row.epochKey, 'common Oracle original epoch'), requestKey: p.key(row.requestKey, 'common Oracle original request') }
+    authorizationCommandId: p.key(row.authorizationCommandId, new SfForwardedCopy3("/source_29efaa103ac82fa7dbcf3187",'common Oracle authorize command')), reservationCommandId: p.key(row.reservationCommandId, new SfForwardedCopy3("/source_e1bd3782992dd129c82d0a46",'common Oracle reserve command')),
+    epochKey: p.key(row.epochKey, new SfForwardedCopy3("/source_1b2ed2c6ed02c85b9f36b2aa",'common Oracle original epoch')), requestKey: p.key(row.requestKey, new SfForwardedCopy3("/source_0d6be57249cf75641063fefe",'common Oracle original request')) }
 }
 export type TtrpgOpenCommonOracleAuthorizationV1 = ReturnType<typeof parseTtrpgOpenCommonOracleAuthorizationV1>
 export function ttrpgOpenCommonOracleAuthorizationInputV1(grant: Omit<TtrpgOpenCommonOracleAuthorizationV1, 'run' | 'inputArtifactHash'>) {
@@ -121,7 +122,7 @@ export function ttrpgOpenCommonOracleAuthorizationCheckpointV1(grant: Pick<Ttrpg
     basisHash: grant.basisHash, authorizationCommandId: grant.authorizationCommandId, epochKey: grant.epochKey, requestKey: grant.requestKey }
 }
 export function ttrpgOpenCommonOracleObjectiveV1(basisHash: string, commandId: string) {
-  return `共同事实原请求 ${p.hash(basisHash, new SfForwardedCopy2("/source_1b609c5c6c1b5c8f83a166fa",'common basis hash'))} ${p.key(commandId, 'common authorize command')}`
+  return `共同事实原请求 ${p.hash(basisHash, new SfForwardedCopy2("/source_1b609c5c6c1b5c8f83a166fa",'common basis hash'))} ${p.key(commandId, new SfForwardedCopy3("/source_455546a4d4a1341b53c63f7c",'common authorize command'))}`
 }
 export function readTtrpgOpenCommonOracleObjectiveV1(value: string) {
   const match = /^共同事实原请求 ([a-f0-9]{64}) ([A-Za-z0-9][A-Za-z0-9._:-]{0,199})$/.exec(value)
@@ -151,7 +152,7 @@ export function assertTtrpgOpenCommonOracleFactAudienceV1(grant: TtrpgOpenCommon
 }
 export function parseTtrpgOpenCommonOracleRequestCloseV1(value: unknown) {
   const row = p.record(value, ['requestKey', 'decision'], new SfForwardedCopy2("/source_84c1d95e745d1ab0c4ee9f28",'common Oracle original request close'))
-  return { requestKey: p.key(row.requestKey, 'common Oracle close request'), decision: p.oneOf(row.decision,
+  return { requestKey: p.key(row.requestKey, new SfForwardedCopy3("/source_1e3d20e95724beb6696ef629",'common Oracle close request')), decision: p.oneOf(row.decision,
     ['discard-this-common-oracle-request-and-close-window', 'close-this-reviewed-common-oracle-window'], new SfForwardedCopy2("/source_9f0453a3684b9afb3ff8acad",'common Oracle close decision')) }
 }
 export type TtrpgOpenCommonOracleRequestCloseV1 = ReturnType<typeof parseTtrpgOpenCommonOracleRequestCloseV1>

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { isTtrpgOpenPassiveEpochV1 } from './open-coordination'
@@ -48,7 +49,7 @@ export function applyTtrpgOpenHostingDelegationEventV1(state: ProductRuntimeStat
   const start = event.type === 'ttrpg.open.hosting.delegated'
   p.exact(payload,['epochKey','viewerKey',start ? 'permission' : 'reason','intent'],new SfForwardedCopy2("/source_fb22a8e3034e8fd43a2d204f",'hosting authority event'))
   const intent = p.record(payload.intent,start ? ['epochKey','viewerKey','maximumCostUsdPerCall','decision'] : ['epochKey','viewerKey','reason'],new SfForwardedCopy2("/source_83b89066ef0d81aa5726e754",'hosting authority intent'))
-  const epochKey = p.key(payload.epochKey,'hosting epoch'),viewerKey = p.key(payload.viewerKey,'hosting viewer'),f = owner(state,epochKey,viewerKey)
+  const epochKey = p.key(payload.epochKey,new SfForwardedCopy3("/source_b12aa0818b56d38c18951aa3",'hosting epoch')),viewerKey = p.key(payload.viewerKey,new SfForwardedCopy3("/source_c701398992a5eabade8231c7",'hosting viewer')),f = owner(state,epochKey,viewerKey)
   if (intent.epochKey !== epochKey || intent.viewerKey !== viewerKey || event.actorKey !== f.seat.actorKey || event.targetKey !== null) p.fail(new SfForwardedCopy("/source_86115e75d03d43607e5341b6",'有限主持委托没有原真人的明确决定'))
   if (start) {
     p.literal(intent.decision,'delegate-this-epoch',new SfForwardedCopy2("/source_78501a3643a40d3bb7638ea0",'explicit bounded delegation'))

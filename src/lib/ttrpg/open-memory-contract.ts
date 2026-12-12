@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Portable human-confirmed memory receipts; summaries never acquire mechanical or knowledge authority. */
@@ -56,7 +57,7 @@ export function parseTtrpgOpenMemoryDraftV1(value: unknown): TtrpgOpenMemoryDraf
   if (toEventSequence - fromEventSequence >= 1000) p.fail(new SfForwardedCopy("/source_4536654e8d8a515fca2c53cd",'单次记忆最多覆盖1000个完整事件，请明确拆分区间'))
   if (reliability !== 'observed' && observerKey === null) p.fail(new SfForwardedCopy("/source_99f8c488f597dd8e76e18766",'传闻或猜测必须有实际观察者'))
   if (audience === 'private' ? !knownBy.length || observerKey !== null && !knownBy.includes(observerKey) : knownBy.length > 0) p.fail(new SfForwardedCopy("/source_22393e82d2e648314ccf8936",'记忆密级与已知者不一致'))
-  return { revisionKey: p.key(r.revisionKey, 'memory revision'), observerKey, reliability, audience, knownBy,
+  return { revisionKey: p.key(r.revisionKey, new SfForwardedCopy3("/source_cd80995245758bd0903f9f96",'memory revision')), observerKey, reliability, audience, knownBy,
     summary: p.text(r.summary, new SfForwardedCopy2("/source_23acda4bc867c341e679ded1",'memory summary'), 20000), fromEventSequence, toEventSequence }
 }
 export function parseTtrpgOpenMemorySourceEventV1(value: unknown): TtrpgOpenMemorySourceEventV1 {
@@ -78,8 +79,8 @@ export function parseTtrpgOpenMemoryReceiptV1(value: unknown): TtrpgOpenMemoryRe
   if (draft.audience === 'public' && recipientActorKeys.length || draft.audience === 'private' && recipientActorKeys.join() !== draft.knownBy.join()
     || draft.audience === 'gm-only' && recipientActorKeys.join() !== 'gm' || draft.audience === 'party' && !recipientActorKeys.length) p.fail(new SfForwardedCopy("/source_e3d2658c092cd8d76d565e44",'记忆接收者必须冻结在明确密级内'))
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-memory-receipt', new SfForwardedCopy2("/source_5242d838d5bc02254d75e632",'memory schema')), version: p.literal(r.version, 1, new SfForwardedCopy2("/source_49be518991159197757a719a",'memory version')),
-    commandId: p.key(r.commandId, 'memory command'),
-    draft, viewerKey: p.key(r.viewerKey, 'memory viewer'), authorActorKey: p.nullable(r.authorActorKey, p.key, 'memory author actor'),
+    commandId: p.key(r.commandId, new SfForwardedCopy3("/source_3c4be0ecb9c604aa674b4be5",'memory command')),
+    draft, viewerKey: p.key(r.viewerKey, new SfForwardedCopy3("/source_fbc38b6bc11749b6b0cf1f69",'memory viewer')), authorActorKey: p.nullable(r.authorActorKey, p.key, 'memory author actor'),
     authorizationRef, sourceRef, runtimeSourceHash: p.hash(r.runtimeSourceHash, new SfForwardedCopy2("/source_8592227b95b823ced875a73f",'memory runtime source')), sourceLineageHash: p.hash(r.sourceLineageHash, new SfForwardedCopy2("/source_fba127f1b1d9f24c634dd371",'memory lineage')), sourceEvents, recipientActorKeys,
     derivedFromHash: p.hash(r.derivedFromHash, new SfForwardedCopy2("/source_23d8661cdf7ea92755645b6e",'memory derived hash')), recordedAt: p.integer(r.recordedAt, new SfForwardedCopy2("/source_7d0dd0bd5fd938d4ca0c8c1b",'memory timestamp'), 0, Number.MAX_SAFE_INTEGER),
     recordedAtWorldTurn: p.integer(r.recordedAtWorldTurn, new SfForwardedCopy2("/source_5927e5bc9419d20b0342ffec",'memory world turn'), 0, Number.MAX_SAFE_INTEGER),

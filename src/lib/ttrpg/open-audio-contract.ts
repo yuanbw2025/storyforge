@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Product-owned E16 receipts. Presentation never settles a rule, pays a resource,
@@ -35,7 +36,7 @@ export const ttrpgOpenAudioSourceEqualV1 = (a: TtrpgOpenSourceRefV1, b: TtrpgOpe
 
 export function parseTtrpgOpenAudioAssetV1(value: unknown): TtrpgOpenAudioAssetV1 {
   const a = p.record(value, ['originSessionKey', 'assetKey', 'version', 'kind', 'name', 'mimeType', 'byteSize', 'durationMs', 'contentHash', 'source', 'license'], new SfForwardedCopy2("/source_81bbf4caf6d500776ab94bfa",'frozen audio asset'))
-  return { originSessionKey: p.key(a.originSessionKey, 'audio original session'), assetKey: p.key(a.assetKey, 'audio asset key'), version: p.integer(a.version, new SfForwardedCopy2("/source_f59e67f3d167cae2f94536b1",'audio asset version'), 1),
+  return { originSessionKey: p.key(a.originSessionKey, new SfForwardedCopy3("/source_466f3ebece3dd55ad6157b71",'audio original session')), assetKey: p.key(a.assetKey, new SfForwardedCopy3("/source_cc9baaf565726f68da0f9c6d",'audio asset key')), version: p.integer(a.version, new SfForwardedCopy2("/source_f59e67f3d167cae2f94536b1",'audio asset version'), 1),
     kind: p.oneOf(a.kind, ['bgm', 'ambience', 'sfx', 'voice'], new SfForwardedCopy2("/source_7bf4ffde9a1c155f2ef84237",'audio media kind')), name: p.text(a.name, new SfForwardedCopy2("/source_99f81bc3f75c42fe9ef14bec",'audio asset name'), 500),
     mimeType: p.oneOf(a.mimeType, ['audio/wav', 'audio/mpeg', 'audio/ogg'], new SfForwardedCopy2("/source_c76aa7c3a409eb9dee735412",'audio MIME')), byteSize: p.integer(a.byteSize, new SfForwardedCopy2("/source_ef71589075ccf9332917b0d8",'audio bytes'), 1, 100 * 1024 * 1024),
     durationMs: p.nullable(a.durationMs, (v, l) => p.integer(v, l, 1, 86400000), 'audio duration'), contentHash: p.hash(a.contentHash, new SfForwardedCopy2("/source_3de6dbd7c4d9af63770d3194",'audio content hash')),
@@ -55,13 +56,13 @@ export function parseTtrpgOpenAudioRequestV1(value: unknown): TtrpgOpenAudioRequ
       return { textOffset: p.integer(m.textOffset, new SfForwardedCopy2("/source_73eeb984c64775b993587a85",'voice text offset'), 0, 16000), textLength: p.integer(m.textLength, new SfForwardedCopy2("/source_6982fb92a7213109fba47610",'voice text length'), 1, 16000),
         startMs: p.integer(m.startMs, new SfForwardedCopy2("/source_2b4e71faee006323eff12aae",'voice start'), 0, 86400000), durationMs: p.integer(m.durationMs, new SfForwardedCopy2("/source_7c390a6d2ac245c59f189cc6",'voice duration'), 1, 86400000) }
     }, 16000, 1)
-    voiceTimeline = { granularity: p.oneOf(t.granularity, ['char', 'word'], new SfForwardedCopy2("/source_87a781e5b86bb1c34dbdfc97",'voice granularity')), marks, speakerVoiceId: p.key(t.speakerVoiceId, 'speaker voice'),
+    voiceTimeline = { granularity: p.oneOf(t.granularity, ['char', 'word'], new SfForwardedCopy2("/source_87a781e5b86bb1c34dbdfc97",'voice granularity')), marks, speakerVoiceId: p.key(t.speakerVoiceId, new SfForwardedCopy3("/source_1d1876c38a9bf75c1fed4eda",'speaker voice')),
       styleKey: p.nullable(t.styleKey, p.key, 'voice style'), styleDegree: p.nullable(t.styleDegree, (v, l) => p.number(v, l, 0, 1), 'voice style degree') }
   }
   const audience = p.oneOf(r.audience, TTRPG_AUDIO_AUDIENCES_V1, new SfForwardedCopy2("/source_8aef580c41686e36b6a3ac9c",'audio audience')), privateActorKey = p.nullable(r.privateActorKey, p.key, 'private audio actor')
   if ((audience === 'private') !== (privateActorKey !== null)) p.fail(new SfForwardedCopy("/source_5672dbc3acc2bcb38f0a69c3",'私密音频须指定一个准确角色'))
   return { action, channel, audience, privateActorKey, narrationSourceRef: parseTtrpgOpenSourceRefV1(r.narrationSourceRef), fade: p.integer(r.fade, new SfForwardedCopy2("/source_98c71120ac5359590f952e7f",'audio fade'), 0, 60000), voiceTimeline,
-    media: kind === 'upload' ? { kind, submissionKey: p.key(m.submissionKey, 'audio upload submission') } : { kind, sourceRef: parseTtrpgOpenSourceRefV1(m.sourceRef) } }
+    media: kind === 'upload' ? { kind, submissionKey: p.key(m.submissionKey, new SfForwardedCopy3("/source_1f847de2ca06c8e778803ccc",'audio upload submission')) } : { kind, sourceRef: parseTtrpgOpenSourceRefV1(m.sourceRef) } }
 }
 export function parseTtrpgOpenAudioReceiptV1(value: unknown): TtrpgOpenAudioReceiptV1 {
   const r = p.record(value, ['schema', 'version', 'runtimeSourceHash', 'submissionKey', 'envelope', 'request', 'asset'], new SfForwardedCopy2("/source_cb5dbf5a97eb964fbcc1632f",'audio receipt'))
@@ -71,7 +72,7 @@ export function parseTtrpgOpenAudioReceiptV1(value: unknown): TtrpgOpenAudioRece
     || stable(request.voiceTimeline) !== stable(event.voiceTimeline) || request.privateActorKey !== envelope.scope.privateActorKey
     || (event.action === 'play') !== (asset !== null) || asset && (event.assetKey !== asset.assetKey || asset.kind !== ttrpgOpenAudioKindV1(event.channel))) p.fail(new SfForwardedCopy("/source_7b9f055351ce9cb74d34da3a",'音频回执与原请求、范围或媒资版本不一致'))
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-audio-receipt', new SfForwardedCopy2("/source_33dfd8c102c6dccf0ea2748f",'audio receipt schema')), version: p.literal(r.version, 1, new SfForwardedCopy2("/source_ec21d04e81ec33b29bc193a2",'audio receipt version')),
-    runtimeSourceHash: p.hash(r.runtimeSourceHash, new SfForwardedCopy2("/source_c0ac1aa3c6ed543adc28b11e",'audio runtime source')), submissionKey: p.key(r.submissionKey, 'audio submission'), envelope, request, asset }
+    runtimeSourceHash: p.hash(r.runtimeSourceHash, new SfForwardedCopy2("/source_c0ac1aa3c6ed543adc28b11e",'audio runtime source')), submissionKey: p.key(r.submissionKey, new SfForwardedCopy3("/source_56069d5f67a75542d9609acc",'audio submission')), envelope, request, asset }
 }
 
 export function assertTtrpgOpenAudioWriteAllowedV1(runtime: TtrpgRuntimeStateV2, viewerKey: string, action: 'play' | 'stop'): void {

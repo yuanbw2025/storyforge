@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
@@ -28,7 +29,7 @@ export function parseTtrpgOpenEntityModelSelectionV1(value: unknown): TtrpgOpenE
   if (['public', 'gm-only'].includes(audience) && recipientActorKeys.length || ['party', 'private'].includes(audience) && !recipientActorKeys.length) p.fail(new SfForwardedCopy("/source_7346ca1a0e8cdbe338e4b5af",'实体提案范围与接收者不一致'))
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-entity-model-selection', new SfForwardedCopy2("/source_e98ef7df9122b624f2cca2ff",'entity selection schema')),
     version: p.literal(r.version, 1, new SfForwardedCopy2("/source_4764145315653cde2665ec80",'entity selection version')), oracleSourceRef: parseTtrpgOpenSourceRefV1(r.oracleSourceRef),
-    scope: { scopeKey: p.key(s.scopeKey, 'entity scope key'), audience, recipientActorKeys },
+    scope: { scopeKey: p.key(s.scopeKey, new SfForwardedCopy3("/source_2d463a27a8c59c0054939837",'entity scope key')), audience, recipientActorKeys },
     templateKeys: sortedKeys(r.templateKeys, 'entity selected templates', 32, 1),
     placementRefs: sortedKeys(r.placementRefs, 'entity selected placements', 64),
     epochInputRevision: p.hash(r.epochInputRevision, new SfForwardedCopy2("/source_08c5f6506322453140ea3348",'original entity window input')) }

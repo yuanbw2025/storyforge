@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Exact complete Oracle identity delivery; no model or storage authority is inferred here. */
@@ -48,7 +49,7 @@ function parseIdentityScope(value: unknown): OracleIdentityScope {
   const r = p.record(value, ['schema', 'version', 'oracleSourceRef', 'audience', 'recipientActorKeys', 'runtimeSourceHash', 'rulePackContentHash', 'snapshotHash', 'references'], new SfForwardedCopy2("/source_f3da90473bd617ffa1d7acc6",'Oracle identity scope'))
   const references = p.list(r.references, 'Oracle delivered references', value => {
     const row = p.record(value, ['entityRef', 'kind', 'audience', 'knownByActorKeys', 'sourceRef'], new SfForwardedCopy2("/source_9f5725e67e5c954f70701f4a",'Oracle delivered reference'))
-    return { entityRef: p.key(row.entityRef, 'Oracle instance'), kind: p.oneOf(row.kind, ['actor', 'location', 'item'], new SfForwardedCopy2("/source_0f5e66358dbc6ddbebd9c88f",'Oracle instance kind')),
+    return { entityRef: p.key(row.entityRef, new SfForwardedCopy3("/source_bc94169592cf6a97c30e3afc",'Oracle instance')), kind: p.oneOf(row.kind, ['actor', 'location', 'item'], new SfForwardedCopy2("/source_0f5e66358dbc6ddbebd9c88f",'Oracle instance kind')),
       audience: p.oneOf(row.audience, p.AUDIENCES, new SfForwardedCopy2("/source_54645d21f4098ed078b0ca9a",'Oracle instance audience')), knownByActorKeys: p.keys(row.knownByActorKeys, 'Oracle instance recipients', 1000), sourceRef: parseTtrpgOpenSourceRefV1(row.sourceRef) }
   }, 10000, 1)
   p.unique(references.map(row => row.entityRef), new SfForwardedCopy2("/source_57b9e41fe40669c8a6770dda",'Oracle delivered identities'))

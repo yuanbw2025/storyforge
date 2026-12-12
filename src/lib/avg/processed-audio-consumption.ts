@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { WorkspaceScope } from '../types'
@@ -23,7 +24,7 @@ export async function readAvgCurrentProcessedAudioSourceV1(input: {
   scope: WorkspaceScope; buildId: number; domain: AvgAudioProcessingDomainV1
   requirementKey: string; raw: Ref; processed: Ref
 }) {
-  const frozen = structuredClone(input), key = avgKey(frozen.requirementKey, 'processed audio requirement')
+  const frozen = structuredClone(input), key = avgKey(frozen.requirementKey, new SfForwardedCopy("/source_3c7d8e2ed561cdeb59ad07a9",'processed audio requirement'))
   if (frozen.raw.artifactKey !== `avg.${frozen.domain}.raw.${key}`
     || frozen.processed.artifactKey !== avgProcessedAudioArtifactKeyV1(frozen.domain, key)) {
     throw new SfProjectCopyError("/source_ebc0cd459f25b72e42556e66", '[avg-audio-process] 审听来源须绑定准确原件及独立加工版本')
@@ -54,7 +55,7 @@ export async function readAvgCurrentProcessedAudioSourceV1(input: {
   const row = await verifyAcceptedProductBuildArtifactV1({ scope: frozen.scope, buildId: build.id, ...frozen.processed })
   // Quality is part of the exact sealed checkpoint candidate above. Do not
   // rebuild its historic context using mutable local IDs or new DB state.
-  const sourceContextHash = avgHash(JSON.parse(row.qualityJson).sourceContextHash, 'sealed processed context')
+  const sourceContextHash = avgHash(JSON.parse(row.qualityJson).sourceContextHash, new SfForwardedCopy("/source_1840d200598346a5a1749838",'sealed processed context'))
   const inspected = await inspectAvgProcessedAudioSourceV1({ scope: frozen.scope, entry, original, row, sourceContextHash })
   if (row.controlEpoch !== build.controlEpoch || row.producerRunId === original.row.producerRunId
     || !row.producerReceiptHash || inspected.payload.requestIdentityHash !== original.requestIdentityHash) {

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { ProductRuntimeEvent } from '../types'
@@ -11,7 +12,7 @@ import type { AvgInventoryPlanV1 } from './inventory-contract'
 export async function commitAvgInventoryActionV1(input: {
   sessionId: number; actionKey: string; target: AvgInventoryPlanV1['actions'][number]['target']; commandId: string; baseSequence: number; baseStateHash: string
 }): Promise<ProductRuntimeEvent> {
-  const commandId = normalizeCommandId(input.commandId), actionKey = avgKey(input.actionKey, 'inventory actionKey')
+  const commandId = normalizeCommandId(input.commandId), actionKey = avgKey(input.actionKey, new SfForwardedCopy("/source_543c36dfb53ac8d27a318bdd",'inventory actionKey'))
   if (!Number.isSafeInteger(input.baseSequence) || input.baseSequence < 0 || !/^[a-f0-9]{64}$/.test(input.baseStateHash)) throw new SfProjectCopyError("/source_5550f895400f5908d7d874f3", '[avg-inventory] 命令基线无效')
   // This read also validates the initial rule snapshot against the real source.
   const preview = await readProductRuntimeState(input.sessionId), previewHash = await hashStateJson(JSON.stringify(preview))

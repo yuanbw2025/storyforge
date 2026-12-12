@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Human read/review surface. Pending confirmations are process-local and cannot be imported or copied. */
@@ -28,7 +29,7 @@ export async function prepareTtrpgOpenIdentityKnowledgeV1(input: TtrpgOpenIdenti
   request: TtrpgOpenIdentityKnowledgeRequestV1; submissionKey: string
 }): Promise<TtrpgOpenIdentityKnowledgeReviewV1> {
   const loaded = await loadTtrpgOpenMemoryReadStateV1({ ...input, reader: { kind: 'human', viewerKey: input.viewerKey } })
-  const request = parseTtrpgOpenIdentityKnowledgeRequestV1(input.request), submissionKey = p.key(input.submissionKey, 'identity review submission')
+  const request = parseTtrpgOpenIdentityKnowledgeRequestV1(input.request), submissionKey = p.key(input.submissionKey, new SfForwardedCopy3("/source_903e4f42001beb9f44f95a09",'identity review submission'))
   request.entityRefs.sort(); request.recipientActorKeys.sort()
   const source = loaded.runtime.openRun!.knowledge.find(row => row.knowledgeKey === request.sourceKnowledgeKey) ?? p.fail(new SfForwardedCopy("/source_e67359b7b8074a8d328b862d",'请先选择本人可读取的实际观察'))
   const knowledge = createTtrpgOpenIdentityKnowledgeV1({ runtime: loaded.runtime, runtimeSourceHash: loaded.session.runtimeSourceHash, viewerKey: input.viewerKey, request,

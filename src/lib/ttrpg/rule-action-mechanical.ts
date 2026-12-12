@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -18,13 +19,13 @@ export function parseTtrpgMechanicalResultV1(value: unknown): TtrpgMechanicalRes
   const resourceChanges = p.list(row.resourceChanges, 'resource changes', value => {
     const r = p.record(value, ['entityKey', 'resourceKey', 'before', 'delta', 'after', 'maximum', 'proofHash'], new SfForwardedCopy2("/source_f82553cd74ac670c00cd8c48",'resource change'))
     const maximum = p.integer(r.maximum, new SfForwardedCopy2("/source_2797e399e84d4f8c92753118",'resource maximum'), 1, 1_000_000_000)
-    return { entityKey: p.key(r.entityKey, 'resource entity'), resourceKey: p.key(r.resourceKey, 'resource key'),
+    return { entityKey: p.key(r.entityKey, new SfForwardedCopy3("/source_aa6c50463dbe7a387a4320a4",'resource entity')), resourceKey: p.key(r.resourceKey, new SfForwardedCopy3("/source_1d76423c05de16035c958171",'resource key')),
       before: p.integer(r.before, new SfForwardedCopy2("/source_d118084a85da43fbb22c5766",'resource before'), 0, maximum), delta: p.integer(r.delta, new SfForwardedCopy2("/source_5854164ff4e8741f4c610078",'resource delta'), -1_000_000_000, 1_000_000_000),
       after: p.integer(r.after, new SfForwardedCopy2("/source_11e0604d13d33dfa415999f7",'resource after'), 0, maximum), maximum, proofHash: p.nullable(r.proofHash, p.hash, 'proofHash') }
   }, 1000)
   const conditionChanges = p.list(row.conditionChanges, 'condition changes', value => {
     const r = p.record(value, ['entityKey', 'conditionKey', 'stacks', 'duration'], new SfForwardedCopy2("/source_c76119a91780f869e847ffc3",'condition change'))
-    return { entityKey: p.key(r.entityKey, 'condition entity'), conditionKey: p.key(r.conditionKey, 'condition key'),
+    return { entityKey: p.key(r.entityKey, new SfForwardedCopy3("/source_42ed12209481f0e33167f205",'condition entity')), conditionKey: p.key(r.conditionKey, new SfForwardedCopy3("/source_a88df5f71913b7301f5f0be9",'condition key')),
       stacks: p.integer(r.stacks, new SfForwardedCopy2("/source_8bac835fea7120e06793020a",'condition stacks'), 0, 1000), duration: p.nullable(r.duration, (v, l) => p.integer(v, l, 0, 1_000_000), 'duration') }
   }, 1000)
   const abilityChange = row.abilityChange === null ? null : (() => {

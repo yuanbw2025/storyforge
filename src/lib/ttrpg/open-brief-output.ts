@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Citation selection is semantic; authority and attribution come only from exact delivered source bytes. */
@@ -46,7 +47,7 @@ export async function ttrpgOpenDeliveredBriefAttributionsV1(reads: readonly Cont
       source = { citationKey: 'brief.frame', kind: 'stage', reliability: 'confirmed', observerKey: null, origin: null, sourceRef: null }
     } else if (read.sourceKey === 'ttrpgOpenBriefInput' && schema === 'storyforge.ttrpg-open-brief-entry') {
       const entry = p.record(value.entry, ['sourceKey', 'kind', 'reliability', 'observerKey', 'value'], new SfForwardedCopy2("/source_3c9419122d29e9aa052054fa",'actual recap entry'))
-      const citationKey = p.key(entry.sourceKey, 'recap entry citation')
+      const citationKey = p.key(entry.sourceKey, new SfForwardedCopy3("/source_84bb9bbe503d22274f31e569",'recap entry citation'))
       if (!read.resourceKey!.endsWith(`:brief-entry.${citationKey}`)) p.fail(new SfForwardedCopy("/source_aa060209a153c318511a3a4f",'复盘条目没有同一真实资源身份'))
       const kind = p.oneOf(entry.kind, TTRPG_OPEN_BRIEF_ENTRY_KINDS_V1, new SfForwardedCopy2("/source_f4d58121234ee0836789f3eb",'recap entry kind'))
       const reliability = p.oneOf(entry.reliability, TTRPG_OPEN_BRIEF_RELIABILITY_V1, new SfForwardedCopy2("/source_1a2dc994359425dad11f129f",'recap source reliability'))
@@ -59,7 +60,7 @@ export async function ttrpgOpenDeliveredBriefAttributionsV1(reads: readonly Cont
       if (!row || !read.resourceKey!.endsWith(`:common-${row.citationKey}`)) p.fail(new SfForwardedCopy("/source_736dce2a39313f258d37badd",'共同身份没有准确完整交付资源'))
       source = { citationKey: row.citationKey, kind: 'known-identity', reliability: row.reliability, observerKey: null, origin: null, sourceRef: null }
     } else if (read.sourceKey === 'ttrpgOpenPartyMemory' && schema === 'storyforge.ttrpg-open-memory-context') {
-      const revisionKey = p.key(value.revisionKey, 'actual memory revision'), audience = p.oneOf(value.audience, ['public', 'party', 'private'], new SfForwardedCopy2("/source_7c2768dd7b437d4ece3e080a",'party recap memory audience'))
+      const revisionKey = p.key(value.revisionKey, new SfForwardedCopy3("/source_345909afa7a715b8ebcf0c5c",'actual memory revision')), audience = p.oneOf(value.audience, ['public', 'party', 'private'], new SfForwardedCopy2("/source_7c2768dd7b437d4ece3e080a",'party recap memory audience'))
       const knownBy = p.keys(value.knownBy, 'memory frozen recipients', 1000, 0)
       if (audience !== 'public' && !recipients.every(key => knownBy.includes(key)) || value.noMechanicalAuthority !== true || value.noKnowledgeGrant !== true) p.fail(new SfForwardedCopy("/source_0b80e48a7076b1e9ef8fe164",'复盘记忆不属于每名实际接收者或声称额外权威'))
       source = { citationKey: `memory.${revisionKey}`, kind: 'memory', reliability: p.oneOf(value.reliability, ['observed', 'hearsay', 'belief'], new SfForwardedCopy2("/source_3ff222cb90723a178346216d",'memory original reliability')),

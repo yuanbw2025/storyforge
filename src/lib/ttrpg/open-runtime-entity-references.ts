@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Immutable instance identities for versioned consumers. A snapshot grants no read, action or adoption permission. */
@@ -38,13 +39,13 @@ export function parseTtrpgOpenRuntimeEntityReferencesV1(value: unknown): TtrpgOp
   const r = p.record(value, ['schema', 'version', 'runtimeSourceHash', 'rulePackContentHash', 'references', 'snapshotHash'], new SfForwardedCopy2("/source_b96314f8377939a8700b7d38",'runtime entity references'))
   const references = p.list(r.references, 'runtime entity reference rows', value => {
     const row = p.record(value, ['entityRef', 'kind', 'templateKey', 'dynamicTemplateKey', 'audience', 'recipientActorKeys', 'sourceRef', 'operationKey', 'planHash'], new SfForwardedCopy2("/source_9e7b8f85e490cb3ec396446c",'runtime entity reference'))
-    const entityRef = p.key(row.entityRef, 'committed instance identity'), audience = p.oneOf(row.audience, p.AUDIENCES, new SfForwardedCopy2("/source_761c28d872453167a7309b5e",'committed instance audience'))
+    const entityRef = p.key(row.entityRef, new SfForwardedCopy3("/source_6ece6415e78bc9edf44ec4d8",'committed instance identity')), audience = p.oneOf(row.audience, p.AUDIENCES, new SfForwardedCopy2("/source_761c28d872453167a7309b5e",'committed instance audience'))
     const recipientActorKeys = p.keys(row.recipientActorKeys, 'committed instance recipients', 1000)
     if (!/^entity\.[a-f0-9]{48}(?:\.equipment\.(?:0|[1-9][0-9]*))?$/.test(entityRef)
       || audience === 'gm-only' && recipientActorKeys.length || audience === 'private' && !recipientActorKeys.length) p.fail(new SfForwardedCopy("/source_3e9e4b11f4b09e1afc1b70ea",'运行实例引用身份或准确接收者不闭合'))
-    return { entityRef, kind: p.oneOf(row.kind, ['actor', 'location', 'item'], new SfForwardedCopy2("/source_f762caefbfa6c0b990d27207",'committed instance kind')), templateKey: p.key(row.templateKey, 'original instance definition'),
+    return { entityRef, kind: p.oneOf(row.kind, ['actor', 'location', 'item'], new SfForwardedCopy2("/source_f762caefbfa6c0b990d27207",'committed instance kind')), templateKey: p.key(row.templateKey, new SfForwardedCopy3("/source_657cfc95ff4305f35377e9e6",'original instance definition')),
       dynamicTemplateKey: p.nullable(row.dynamicTemplateKey, p.key, 'original dynamic instance template'), audience, recipientActorKeys,
-      sourceRef: parseTtrpgOpenSourceRefV1(row.sourceRef), operationKey: p.key(row.operationKey, 'original instance operation'), planHash: p.hash(row.planHash, new SfForwardedCopy2("/source_b3684a17fd5976176099933b",'original instance plan')) }
+      sourceRef: parseTtrpgOpenSourceRefV1(row.sourceRef), operationKey: p.key(row.operationKey, new SfForwardedCopy3("/source_819b12d43d05f02dc3dbf26c",'original instance operation')), planHash: p.hash(row.planHash, new SfForwardedCopy2("/source_b3684a17fd5976176099933b",'original instance plan')) }
   }, 10000)
   const keys = references.map(row => row.entityRef)
   p.unique(keys, new SfForwardedCopy2("/source_b2b64e74c54f68b1d874620e",'runtime entity reference identities'))
