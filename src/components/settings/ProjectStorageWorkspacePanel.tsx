@@ -1,3 +1,6 @@
+import { ProjectCopyText as SfPendingText, captureProjectCopyParameter as sfPendingParameter } from "../../i18n/project-copy-value"
+import { useTranslation as usePendingLocale } from "../../i18n/index"
+import { renderProjectUiMessage as renderPendingMessage, type ProjectUiMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
@@ -20,9 +23,10 @@ interface Props {
   onOpenDataManagement?: () => void
 }
 
-type Notice = { kind: 'success' | 'error'; text: string } | null
+type Notice = { kind: 'success' | 'error'; text: ProjectUiMessage } | null
 
 export default function ProjectStorageWorkspacePanel({ project, onOpenDataManagement }: Props) {
+  usePendingLocale()
   const [handle, setHandle] = useState<FileSystemDirectoryHandle | null>(null)
   const [needsAuth, setNeedsAuth] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -57,7 +61,7 @@ export default function ProjectStorageWorkspacePanel({ project, onOpenDataManage
       })
       if (!selected) return
       if (!(await ensureFolderPermission(selected))) {
-        setNotice({ kind: 'error', text: '没有获得该文件夹的读写权限。' })
+        setNotice({ kind: 'error', text: new SfPendingText("/source_5b44e09b76325ceb755d7e6d", "没有获得该文件夹的读写权限。") })
         return
       }
       const replaced = handle != null
@@ -67,11 +71,11 @@ export default function ProjectStorageWorkspacePanel({ project, onOpenDataManage
       setNotice({
         kind: 'success',
         text: replaced
-          ? `存储位置已改为“${selected.name}”。原文件夹没有被删除；新位置尚未写入，请前往数据管理核对并确认。`
-          : `已将“${selected.name}”设为项目存储工作区。尚未写入任何文件。`,
+          ? ((sfPendingP0: ReturnType<typeof sfPendingParameter>) => new SfPendingText("/source_d11663d482899e86ba9d2b21", `存储位置已改为“${sfPendingP0}”。原文件夹没有被删除；新位置尚未写入，请前往数据管理核对并确认。`, { p0: sfPendingP0 }))(sfPendingParameter(selected.name))
+          : ((sfPendingP0: ReturnType<typeof sfPendingParameter>) => new SfPendingText("/source_23473de8cf8d3aaff7e82199", `已将“${sfPendingP0}”设为项目存储工作区。尚未写入任何文件。`, { p0: sfPendingP0 }))(sfPendingParameter(selected.name)),
       })
     } catch (error) {
-      setNotice({ kind: 'error', text: `保存位置失败：${error instanceof Error ? error.message : '请重试或检查系统权限。'}` })
+      setNotice({ kind: 'error', text: ((sfPendingP0: ReturnType<typeof sfPendingParameter>) => new SfPendingText("/source_19beefd9c9ec129bb9c01e8f", `保存位置失败：${sfPendingP0}`, { p0: sfPendingP0 }))(sfPendingParameter(error instanceof Error ? error.message : new SfPendingText("/source_eb35be330fe5f69830019c79", "请重试或检查系统权限。"))) })
     } finally {
       setBusy(false)
     }
@@ -85,8 +89,8 @@ export default function ProjectStorageWorkspacePanel({ project, onOpenDataManage
       const granted = await ensureFolderPermission(handle)
       setNeedsAuth(!granted)
       setNotice(granted
-        ? { kind: 'success', text: '文件夹权限已恢复；没有自动读取或写入文件。' }
-        : { kind: 'error', text: '没有获得该文件夹的读写权限。' })
+        ? { kind: 'success', text: new SfPendingText("/source_2ff67ed67d9e914d061e822e", "文件夹权限已恢复；没有自动读取或写入文件。") }
+        : { kind: 'error', text: new SfPendingText("/source_5b44e09b76325ceb755d7e6d", "没有获得该文件夹的读写权限。") })
     } finally {
       setBusy(false)
     }
@@ -100,9 +104,9 @@ export default function ProjectStorageWorkspacePanel({ project, onOpenDataManage
       await clearProjectFolderHandle(project)
       setHandle(null)
       setNeedsAuth(false)
-      setNotice({ kind: 'success', text: '已解除关联；硬盘上的原文件不会被删除。' })
+      setNotice({ kind: 'success', text: new SfPendingText("/source_afbb11dee94977a0d2516c69", "已解除关联；硬盘上的原文件不会被删除。") })
     } catch (error) {
-      setNotice({ kind: 'error', text: `解除关联失败：${(error as Error).message}` })
+      setNotice({ kind: 'error', text: ((sfPendingP0: ReturnType<typeof sfPendingParameter>) => new SfPendingText("/source_cf6bcad89c10547b732d3fcc", `解除关联失败：${sfPendingP0}`, { p0: sfPendingP0 }))(sfPendingParameter((error as Error).message)) })
     } finally {
       setBusy(false)
     }
@@ -171,7 +175,7 @@ export default function ProjectStorageWorkspacePanel({ project, onOpenDataManage
 
       {notice && (
         <p className={`mt-3 rounded-lg px-3 py-2 text-xs ${notice.kind === 'success' ? 'bg-green-500/10 text-green-400' : 'bg-error/10 text-error'}`}>
-          {notice.text}
+          {renderPendingMessage(notice.text)()}
         </p>
       )}
     </section>

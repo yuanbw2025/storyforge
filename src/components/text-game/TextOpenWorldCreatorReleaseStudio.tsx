@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfPendingCopy } from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -125,14 +126,14 @@ const ACKNOWLEDGEMENT_ROWS: Array<{
     {prepared && !receipt && <>
       <div className="mt-4 grid gap-2 md:grid-cols-2 xl:grid-cols-3" data-testid="text-open-world-creator-release-evidence">
         {[
-          ['来源', prepared.creatorRelease.sourceKind === 'world-release' ? '冻结 WorldRelease' : '小说 SourcePin'],
-          ['下一版本', `v${prepared.releaseVersion}`], ['Build', `#${prepared.intent.buildNumber}`],
-          ['Build Manifest', compactHash(prepared.intent.manifestHash)], ['RuntimePackage', compactHash(prepared.intent.packageHash)],
+          [getSfPendingCopy().text("/source_bdef2fb796f2e8cc7663f120"), prepared.creatorRelease.sourceKind === 'world-release' ? getSfPendingCopy().text("/source_ff6669b3fb6af9eca394e11e") : getSfPendingCopy().text("/source_7fb1f292d2e6dc8b34d29381")],
+          [getSfPendingCopy().text("/source_6c426f2ed29e4e512392f9f9"), `v${prepared.releaseVersion}`], [getSfPendingCopy().text("/source_efdb5a3cd4d5216023e8bd86"), `#${prepared.intent.buildNumber}`],
+          [getSfPendingCopy().text("/source_6b40cbbacd45e26c925d6a5d"), compactHash(prepared.intent.manifestHash)], ['RuntimePackage', compactHash(prepared.intent.packageHash)],
           ['SourcePin', compactHash(prepared.creatorRelease.sourcePinHash)], ['SourceManifest', compactHash(prepared.creatorRelease.sourceManifestHash)],
-          ['Artifact 集合', compactHash(prepared.creatorRelease.artifactSetHash)], ['装配报告', compactHash(prepared.creatorRelease.integrationReportHash)],
-          ['治理快照', compactHash(prepared.creatorRelease.governanceSnapshotHash)], ['最终质量回执', compactHash(prepared.creatorRelease.releaseQualityReceiptHash)],
-          ['媒资', `${prepared.mediaAssetKeys.length} 项`],
-        ].map(([label, value]) => <div key={label} className="rounded bg-bg-base p-3 text-[10px]"><span className="block text-text-muted">{label}</span><code className="mt-1 block break-all text-text-primary">{value}</code></div>)}
+          [getSfPendingCopy().text("/source_d974680b31462950a3996013"), compactHash(prepared.creatorRelease.artifactSetHash)], [getSfPendingCopy().text("/source_6e5a2e287b3833407427ca96"), compactHash(prepared.creatorRelease.integrationReportHash)],
+          [getSfPendingCopy().text("/source_20cbc96f1af3a217474b8a30"), compactHash(prepared.creatorRelease.governanceSnapshotHash)], [getSfPendingCopy().text("/source_93faa28505470d527f9ad494"), compactHash(prepared.creatorRelease.releaseQualityReceiptHash)],
+          [getSfPendingCopy().text("/source_9d777fa46b1f24f9d930bd04"), getSfPendingCopy().text("/source_980fda45d8ef30186d314726", { p0: `${(prepared.mediaAssetKeys.length)}` })],
+        ].map(([label, value], index) => <div key={index} className="rounded bg-bg-base p-3 text-[10px]"><span className="block text-text-muted">{label}</span><code className="mt-1 block break-all text-text-primary">{value}</code></div>)}
       </div>
       <label className="mt-4 block text-xs text-text-muted"><SfProjectMessage id="/source_b0161bea2ecf76794bcd7154" params={{p0: (<input aria-label={sfProjectCopy.text("/source_55b17d6371b81f52aedf02c1")} maxLength={500} value={releaseLabel} onChange={event => setReleaseLabel(event.target.value)} className="mt-2 block w-full rounded border border-border bg-bg-base p-3 text-text-primary" />)}} /></label>
       <fieldset className="mt-4 grid gap-2" disabled={busy || props.disabled}>

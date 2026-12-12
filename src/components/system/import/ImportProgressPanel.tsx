@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfPendingCopy } from "../../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../../i18n/project-copy-browser"
 import {useTranslation as useSfHelperLocale} from "../../../i18n"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
@@ -71,29 +72,29 @@ function ChunkCell({ chunk, isActive, activeAttempts }: {
 }) {
   let Icon = Circle
   let color = 'text-text-muted bg-bg-base'
-  let title = `第 ${chunk.index + 1} 块 · ${chunk.charCount.toLocaleString()} 字`
+  let title = getSfPendingCopy().text("/source_2778733cbc11c07980569dd0", { p0: `${(chunk.index + 1)}`, p1: `${(chunk.charCount.toLocaleString())}` })
   if (chunk.label) title += ` · ${chunk.label}`
 
   if (chunk.status === 'done') {
     Icon = CheckCircle2
     color = 'text-success bg-success/10 border-success/30'
-    title += '\n✓ 已完成'
+    title += getSfPendingCopy().text("/source_9929f7123380e981c7df0c0f")
     if (chunk.extractedCounts) {
-      title += `\n世界观 ${chunk.extractedCounts.worldviewFields} · 角色 ${chunk.extractedCounts.characters} · 大纲 ${chunk.extractedCounts.outlineNodes}`
+      title += getSfPendingCopy().text("/source_7aba66372b1d9ad0ba993b3a", { p0: `${(chunk.extractedCounts.worldviewFields)}`, p1: `${(chunk.extractedCounts.characters)}`, p2: `${(chunk.extractedCounts.outlineNodes)}` })
     }
   } else if (chunk.status === 'failed') {
     Icon = XCircle
     color = 'text-error bg-error/10 border-error/30'
-    title += `\n✗ 失败（已尝试 ${chunk.attempts} 次）\n${chunk.errorMessage || ''}`
+    title += getSfPendingCopy().text("/source_d9b3167a7081d7c80b7609f1", { p0: `${(chunk.attempts)}`, p1: `${(chunk.errorMessage || '')}` })
   } else if (chunk.status === 'running' || isActive) {
     Icon = Loader2
     color = 'text-accent bg-accent/20 border-accent animate-pulse'
-    title += `\n▶ 处理中`
-    if (activeAttempts > 1) title += `（第 ${activeAttempts} 次尝试）`
+    title += getSfPendingCopy().text("/source_4b1ba16e046eab5f5b83c003")
+    if (activeAttempts > 1) title += getSfPendingCopy().text("/source_46d5ffa407c26a5806e207c5", { p0: `${(activeAttempts)}` })
   } else {
     Icon = Clock
     color = 'text-text-muted bg-bg-base border-border'
-    title += '\n⏳ 等待中'
+    title += getSfPendingCopy().text("/source_d3c6bbc2eda42b1939b92cb0")
   }
 
   return (

@@ -2,6 +2,8 @@ import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { WorkspaceScope } from '../../src/lib/types'
+import { changeLanguage } from '../../src/i18n'
+import { getProjectCopy } from '../../src/i18n/project-copy-browser'
 
 const mocks = vi.hoisted(() => ({
   prepare: vi.fn(),
@@ -15,7 +17,8 @@ vi.mock('../../src/lib/open-world/creator-release', () => ({
 
 import TextOpenWorldCreatorReleaseStudio from '../../src/components/text-game/TextOpenWorldCreatorReleaseStudio'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
+const originalLocation = location.href
 
 const SCOPE: WorkspaceScope = { projectId: 701, worldId: 702, workId: 703 }
 
@@ -76,6 +79,32 @@ describe('Text Open World G5-10 · Creator release studio UI', () => {
   afterEach(async () => {
     await act(async () => root.unmount())
     host.remove()
+    await changeLanguage('zh-CN')
+    history.replaceState(null, '', originalLocation)
+  })
+
+  it('renders six-language publication evidence after one English preparation, without publishing or replacing the author label', async () => {
+    history.replaceState(null, '', '/?i18nPreview=1')
+    await changeLanguage('en')
+    await act(async () => root.render(createElement(TextOpenWorldCreatorReleaseStudio, {
+      scope: SCOPE, productionId: 71, buildId: 81, refreshToken: '81:9', onPublished: vi.fn(),
+    })))
+    await vi.waitFor(() => expect(host.querySelector('[data-testid="text-open-world-creator-release-evidence"]')).not.toBeNull())
+    const label = host.querySelector<HTMLInputElement>('input[maxlength="500"]')!
+    await act(async () => setValue(label, 'Author 原名 libre'))
+    const evidence = host.querySelector('[data-testid="text-open-world-creator-release-evidence"]')!
+    const cells = [...evidence.children]
+    for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+      await act(async () => changeLanguage(locale))
+      expect(evidence.textContent).toContain(getProjectCopy().text('/source_7fb1f292d2e6dc8b34d29381'))
+      expect(evidence.textContent).toContain(getProjectCopy().text('/source_980fda45d8ef30186d314726', { p0: '2' }))
+      expect([...evidence.children]).toEqual(cells)
+      expect(host.querySelector('input[maxlength="500"]')).toBe(label)
+      expect(label.value).toBe('Author 原名 libre')
+      expect(host.querySelector<HTMLButtonElement>('button')!.disabled).toBe(true)
+    }
+    expect(mocks.prepare).toHaveBeenCalledOnce()
+    expect(mocks.publish).not.toHaveBeenCalled()
   })
 
   it('展示完整发布证据，四项作者确认前保持禁用，确认后执行专属发布', async () => {
