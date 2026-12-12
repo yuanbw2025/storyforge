@@ -30,11 +30,14 @@ const roleModule: Record<Character['roleWeight'], string> = {
   main: 'characters-main', secondary: 'characters-minor', npc: 'characters-npc', extra: 'characters-extra',
 }
 
+type CharacterReferenceReview = { table: string; id: number; title: string; action?: 'delete' | 'detach'; fields?: string[] }
+
 export type CharacterReview = {
   label: string; before?: Record<string, unknown>; after?: Record<string, unknown>;
   originalText?: string
   links?: { field: string; id: number; title: string }[]
-  affected?: { table: string; id: number; title: string; action?: 'delete' | 'detach'; fields?: string[] }[]
+  affected?: CharacterReferenceReview[]
+  otherWorkReferences?: { workId: number; title: string; affected: CharacterReferenceReview[] }[]
 }
 
 export function assertCharacterOwner(owner: Owner) {

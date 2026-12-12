@@ -6130,8 +6130,10 @@ export class McpApplication {
   async approve(id: string, {
     visualInspectionConfirmed = false, modelConnectionDraft, referenceRightsConfirmed = false,
     extensionToolToken, githubConnectionDraft, communityRightsConfirmed = false, feedbackFollowupConfirmed = false,
+    characterReferencesConfirmed = false,
   }: {
     visualInspectionConfirmed?: boolean
+    characterReferencesConfirmed?: boolean
     modelConnectionDraft?: McpModelConnectionDraft
     referenceRightsConfirmed?: boolean
     extensionToolToken?: string
@@ -6156,6 +6158,7 @@ export class McpApplication {
     if (command.name === 'storyforge_device_model_connection_edit' && !modelConnectionDraft) return
     if (command.name === 'storyforge_device_cloud_backup_control' && command.args.change.kind === 'connect' && !githubConnectionDraft?.token.trim()) return
     if (pending.comic?.visualInspection && !visualInspectionConfirmed) return
+    if (pending.character?.otherWorkReferences?.length && !characterReferencesConfirmed) return
     const folderRestore = pending.folderRestore
     const folderIdentity = folderRestore?.origin ?? folderRestore?.selected
     const importedAdaptation = pending.importedAdaptation

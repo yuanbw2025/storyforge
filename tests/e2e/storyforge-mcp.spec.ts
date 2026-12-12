@@ -18257,36 +18257,110 @@ test('MCP removes an original character with native reference cleanup and an ato
     await page.goto('./home/settings?project=' + other.projectId)
     client = await connect(page, '授权操作当前工作区')
     const [{ expectedRevision: worldRevision }] = await status()
-    const siblingCard = await page.evaluate(async projectId => {
+    const worldItems = await page.evaluate(async ({ projectId, characterId }) => {
       const dbPath = '/storyforge/src/lib/db/schema.ts', worksPath = '/storyforge/src/lib/workspace/works.ts'
       const scopePath = '/storyforge/src/lib/workspace/scope.ts'
       const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
       const { createWorldWork } = await import(worksPath) as typeof import('../../src/lib/workspace/works')
-      const { stampNewRecord } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
-      const work = await createWorldWork(projectId, { title: '同世界的另一份作品' })
-      const scope = { projectId, worldId: work.worldId, workId: work.id! }
+      const { stampNewRecord, resolveScopeLike } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
+      const sourceScope = await resolveScopeLike(projectId)
+      const continuation = await createWorldWork(projectId, { title: '桥港另一卷' })
+      const parallel = await createWorldWork(projectId, { title: '桥港外传稿' })
+      const excluded = await createWorldWork(projectId, { title: '桥港已交付的试玩', kind: 'avg' })
       const now = Date.now()
-      return db.stateCards.add(stampNewRecord(scope, 'stateCards', { projectId, category: 'character' as const,
-        entityName: '桥港阿文', fields: '[]', createdAt: now, updatedAt: now }))
-    }, other.projectId)
+      const card = await db.stateCards.add(stampNewRecord({ ...sourceScope, workId: continuation.id! }, 'stateCards', {
+        projectId, category: 'character' as const, entityName: '桥港阿文', fields: '[]', createdAt: now, updatedAt: now,
+      }))
+      const createItem = (workId: number, itemName: string) => db.itemLedger.add(stampNewRecord({ ...sourceScope, workId }, 'itemLedger', {
+        projectId, itemName, action: 'gain' as const, quantity: 1, heldByName: '桥港阿文', characterId, createdAt: now,
+      }))
+      const item = await createItem(parallel.id!, '外传保留的秘密物件')
+      const excludedItem = await createItem(excluded.id!, '成品私有标记')
+      return { card, item, excludedItem, sourceScope }
+    }, { projectId: other.projectId, characterId: keys.foreign })
     const requestWorldRemoval = (requestKey: string) =>
       invoke(client, 'character_remove', { characterId: keys.foreign, expectedRevision: worldRevision, requestKey })
-    expect((await requestWorldRemoval('reject-unapproved-sibling-work')).state).toBe('conflict')
-    expect((await readBack()).foreign).toEqual(before.foreign)
-    const originalSiblingCard = await page.evaluate(async id => {
+    const readWorldReferences = () => page.evaluate(async ({ card, item, excludedItem }) => {
       const path = '/storyforge/src/lib/db/schema.ts'
       const { db } = await import(path) as typeof import('../../src/lib/db/schema')
-      const row = await db.stateCards.get(id)
-      await db.stateCards.delete(id)
-      return row
-    }, siblingCard)
-    expect(originalSiblingCard?.entityName).toBe('桥港阿文')
+      return { card: await db.stateCards.get(card), item: await db.itemLedger.get(item), excluded: await db.itemLedger.get(excludedItem) }
+    }, worldItems)
+    const unsupported = await requestWorldRemoval('references-in-a-finished-product')
+    expect(unsupported.state).toBe('conflict')
+    expect(JSON.stringify(unsupported)).not.toContain('桥港已交付的试玩')
+    expect(await readWorldReferences()).toMatchObject({ excluded: { characterId: keys.foreign } })
+    await expect(dialog).toHaveCount(0)
+    await page.evaluate(async excludedItem => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      await db.itemLedger.delete(excludedItem)
+    }, worldItems.excludedItem)
+
+    const originalReferences = await readWorldReferences()
+    const confirmation = dialog.getByRole('checkbox', { name: '我同意本次删除涉及以上其他作品中的已列引用。' })
+    const worldApprove = dialog.getByRole('button', { name: '确认执行', exact: true })
+    const declined = await requestWorldRemoval('decline-shared-character-removal')
+    expect(declined.state).toBe('awaiting_author')
+    expect(JSON.stringify(declined)).not.toContain('桥港另一卷')
+    const otherWorks = dialog.getByRole('region', { name: '受影响的其他作品' })
+    await expect(otherWorks).toContainText('桥港另一卷')
+    await expect(otherWorks).toContainText('桥港外传稿')
+    await expect(otherWorks).toContainText('外传保留的秘密物件')
+    await expect(confirmation).not.toBeChecked()
+    await expect(worldApprove).toBeDisabled()
+    await dialog.getByRole('button', { name: '拒绝请求', exact: true }).click()
+    await waitForOperation(client, declined.operationId!, 'cancelled')
+    expect(await readWorldReferences()).toEqual(originalReferences)
+
+    const worldStale = await requestWorldRemoval('stale-shared-character-removal')
+    expect(worldStale.state).toBe('awaiting_author')
+    await confirmation.check()
+    await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      await db.itemLedger.update(id, { quantity: 2 })
+    }, worldItems.item)
+    await worldApprove.click()
+    await waitForOperation(client, worldStale.operationId!, 'conflict')
+    expect(await readWorldReferences()).toMatchObject({ card: originalReferences.card, item: { characterId: keys.foreign, quantity: 2 } })
+    expect((await readBack()).foreign).toEqual(before.foreign)
+
     const worldRemoval = await requestWorldRemoval('independent-world-character-removal')
-    expect(worldRemoval.state, JSON.stringify(worldRemoval)).toBe('awaiting_author')
-    await approval()
-    expect((await waitForOperation(client, worldRemoval.operationId!, 'committed')).result)
-      .toMatchObject({ action: 'remove', characterId: keys.foreign, affected: [] })
+    expect(worldRemoval.state).toBe('awaiting_author')
+    await expect(confirmation).not.toBeChecked()
+    await confirmation.check()
+    await worldApprove.click()
+    const settled = await waitForOperation(client, worldRemoval.operationId!, 'committed')
+    expect(settled.result).toMatchObject({ action: 'remove', characterId: keys.foreign, affected: [],
+      otherWorks: { workCount: 2, deletedRecords: 1, detachedRecords: 1 } })
+    for (const privateText of ['桥港另一卷', '桥港外传稿', '外传保留的秘密物件']) {
+      expect(JSON.stringify(settled.result)).not.toContain(privateText)
+    }
+    const worldAfter = await readWorldReferences()
+    expect(worldAfter.card).toBeUndefined()
+    expect(worldAfter.item).toMatchObject({ characterId: null, itemName: '外传保留的秘密物件', quantity: 2 })
     expect((await readBack()).foreign).toBeUndefined()
+    const backup = await page.evaluate(async snapshotId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const snapshot = await db.snapshots.get(snapshotId)
+      if (!snapshot) throw Error('Missing native snapshot.')
+      const source = JSON.parse(snapshot.data) as import('../../src/lib/export/json-export').ProjectExportData
+      return { projectId: snapshot.projectId, receipt: snapshot.authorEditReceipt, stateCards: source.stateCards, items: source.itemLedger }
+    }, Number(settled.result?.snapshotId))
+    expect(backup.projectId).toBe(other.projectId)
+    expect(backup.receipt).toMatchObject({ operationId: settled.operationId,
+      workId: worldItems.sourceScope.workId, worldId: worldItems.sourceScope.worldId, changedRecords: 3 })
+    expect(backup.stateCards).toContainEqual(expect.objectContaining({ entityName: '桥港阿文', category: 'character', fields: '[]' }))
+    expect(backup.items?.find(row => row.itemName === '外传保留的秘密物件')).toMatchObject({
+      _characterExportId: expect.any(Number), quantity: 2,
+    })
+    await simulateMcpReplyLoss(page, settled.operationId!)
+    await client.close()
+    await page.goto('./home/settings?project=' + other.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await waitForOperation(client, settled.operationId!, 'committed')).result).toEqual(settled.result)
+    expect(await readWorldReferences()).toEqual(worldAfter)
   } finally { await client.close() }
 })
 

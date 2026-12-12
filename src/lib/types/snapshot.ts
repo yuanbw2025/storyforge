@@ -74,7 +74,8 @@ export interface SnapshotAuthorEditReceiptV1 {
     affected: { table: string; id: number }[] }
   characterChange?: { characterId: number; action: 'create' | 'update'; roleWeight: CharacterRoleWeight }
     | { characterId: number; action: 'remove'; roleWeight: CharacterRoleWeight;
-      affected: { table: string; id: number; action: 'delete' | 'detach'; fields: string[] }[] }
+      affected: { table: string; id: number; action: 'delete' | 'detach'; fields: string[] }[]
+      otherWorks?: { workCount: number; deletedRecords: number; detachedRecords: number } }
   characterRelationChange?: { relationId: number; action: 'create' | 'update' | 'remove' }
   storyArcChange?: { arcId: number; action: 'create' | 'update' | 'remove' | 'stage-add' | 'stage-patch' | 'stage-remove' | 'stage-repair'; stageId?: string;
     affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }

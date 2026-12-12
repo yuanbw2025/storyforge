@@ -1277,6 +1277,14 @@ const EDITOR_FORMAT_LABELS = {
   'background-color': { zh: '文字背景色', en: 'Text background color' },
 }
 
+function CharacterReferenceList({ records, zh }: { records: NonNullable<NonNullable<McpApproval['character']>['affected']>; zh: boolean }) {
+  return <ul>{records.map(item => <li key={item.table + ':' + item.id}>
+    {item.action && (item.action === 'delete' ? (zh ? '删除' : 'Remove') : (zh ? '解除引用' : 'Detach'))}
+    {item.action && ' · '}{item.table} · #{item.id}{item.title && ' · ' + item.title}
+    {!!item.fields?.length && ' · ' + item.fields.join('、')}
+  </li>)}</ul>
+}
+
 function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; app: McpApplication; onReview: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, setError] = useState('')
@@ -1285,6 +1293,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const [referenceRightsConfirmed, setReferenceRightsConfirmed] = useState(false)
   const [communityRightsConfirmed, setCommunityRightsConfirmed] = useState(false)
   const [feedbackFollowupConfirmed, setFeedbackFollowupConfirmed] = useState(false)
+  const [characterReferencesConfirmed, setCharacterReferencesConfirmed] = useState(false)
+  const otherCharacterWorkReferences = approval.character?.otherWorkReferences
   const feedbackImages = approval.feedbackImages ?? []
   const editorFormat = approval.liveEditor?.format
   const editorInsertion = approval.liveEditor?.insertion
@@ -1572,12 +1582,15 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <li key={link.field}>{link.field} · #{link.id} · {link.title}</li>)}</ul>}
       {approval.character.affected && <div>
         <p>{characterAffectedLabel} · {approval.character.affected.length}</p>
-        <ul>{approval.character.affected.map(item => <li key={`${item.table}:${item.id}`}>
-          {item.action && (item.action === 'delete' ? (zh ? '删除' : 'Remove') : (zh ? '解除引用' : 'Detach'))}
-          {item.action && ' · '}{item.table} · #{item.id}{item.title && ' · ' + item.title}
-          {!!item.fields?.length && ' · ' + item.fields.join('、')}
-        </li>)}</ul>
+        <CharacterReferenceList records={approval.character.affected} zh={zh} />
       </div>}
+      {otherCharacterWorkReferences && <section aria-label={zh ? '受影响的其他作品' : 'Other affected works'}>
+        <p className="font-medium">{zh ? '同一世界中受影响的其他作品' : 'Other affected works in this World'}</p>
+        {otherCharacterWorkReferences.map(work => <div key={work.workId}>
+          <p>{work.title} · #{work.workId}</p>
+          <CharacterReferenceList records={work.affected} zh={zh} />
+        </div>)}
+      </section>}
     </div>}
     {approval.storyArc && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.storyArc.label}</p>
@@ -2878,6 +2891,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         onChange={event => setVisualInspectionConfirmed(event.currentTarget.checked)} />
       {zh ? '我已在漫画制作台查看目标页的每一张实际成图。' : 'I inspected every selected panel image on the target pages in the comic studio.'}
     </label>}
+    {otherCharacterWorkReferences && <label className="mt-3 flex items-start gap-2 text-sm">
+      <input type="checkbox" className="mt-1" checked={characterReferencesConfirmed}
+        onChange={event => setCharacterReferencesConfirmed(event.currentTarget.checked)} />
+      {zh ? '我同意本次删除涉及以上其他作品中的已列引用。'
+        : 'I approve the listed effects of this deletion on the other works.'}
+    </label>}
     {reading && <p role="status" className="mt-3 text-sm">{zh ? '正在校验文件…' : 'Validating file…'}</p>}
     {error && <p role="alert" className="mt-3 text-sm text-error">{error}</p>}
     <div className="mt-5 flex flex-wrap gap-2">
@@ -2910,6 +2929,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         (choosingFolder && approval.folderBinding?.selectedName === undefined) ||
         (restoringFolder && (!approval.folderRestore || approval.folderRestore.alreadyExists && !approval.folderRestore.resumePhase)) ||
         (productionReview?.visualInspection === true && !visualInspectionConfirmed) ||
+        (otherCharacterWorkReferences && !characterReferencesConfirmed) ||
         (modelConnectionDraft?.provider !== 'codex' && Boolean(modelConnectionDraft &&
           (!modelConnectionDraft.baseUrl.trim() || !modelConnectionDraft.model.trim() ||
             (modelConnectionDraft.credential === 'replace' && !modelConnectionDraft.apiKey.trim())))) ||
@@ -2919,7 +2939,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           visualInspectionConfirmed, modelConnectionDraft, referenceRightsConfirmed,
           extensionToolToken: extensionToolToken || undefined,
           githubConnectionDraft: connectingGitHub ? githubConnectionDraft : undefined,
-          communityRightsConfirmed, feedbackFollowupConfirmed,
+          communityRightsConfirmed, feedbackFollowupConfirmed, characterReferencesConfirmed,
         })
           .catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.'))
           if (extensionToolToken) setExtensionToolToken('')

@@ -1629,7 +1629,7 @@ const registry = Object.freeze({
     'Review the exact old and proposed fields. Confirm the original character revision and verify the native saved record. Lifecycle status uses a separate authoring action.',
     { requestKey, characterId: id, expectedRevision: hash, fields: characterFields }, { destructiveHint: true }),
   storyforge_character_remove: tool(author, 'Remove a native character and update its references',
-    'Review the exact saved character and the original records that will be removed or detached. Confirm in StoryForge, preserve a native backup and read the actual result.',
+    'Review the saved character and the records that will be removed or detached. Effects on other editable works in the same World require separate acknowledgment in StoryForge. The native operation preserves a backup and returns the verified outcome.',
     { requestKey, characterId: id, expectedRevision: hash }, { destructiveHint: true }),
   storyforge_character_generation_source: tool(workspace, 'Inspect the native new-character source',
     'Read the native roster and Prompt revision, original World groups and available character dimensions.',

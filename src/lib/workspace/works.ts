@@ -94,11 +94,13 @@ export function buildWorkRecord(input: {
   }
 }
 
-export async function listWorldWorks(projectId: number, worldId?: number): Promise<Work[]> {
-  const targetWorldId = worldId ?? (await resolveWorkspaceOwnership(projectId)).scope.worldId
-  const world = await db.worlds.get(targetWorldId)
+export async function listWorldWorks(projectId: number, worldId?: number, transaction?: Transaction): Promise<Work[]> {
+  const targetWorldId = worldId ?? (await resolveWorkspaceOwnership(projectId, transaction)).scope.worldId
+  const worlds = transaction ? transaction.table<World, number>(db.worlds.name) : db.worlds
+  const works = transaction ? transaction.table<Work, number>(db.works.name) : db.works
+  const world = await worlds.get(targetWorldId)
   if (!world || world.projectId !== projectId) throw new Error('[works] World 不属于当前工作区')
-  return db.works.where('worldId').equals(targetWorldId).and(work => work.projectId === projectId).sortBy('createdAt')
+  return works.where('worldId').equals(targetWorldId).and(work => work.projectId === projectId).sortBy('createdAt')
 }
 
 export async function createWorldWork(projectId: number, input: CreateWorkInput): Promise<Work> {
