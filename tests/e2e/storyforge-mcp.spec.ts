@@ -25870,6 +25870,89 @@ test('MCP recovers only the original native world map rejection after a lost rep
 })
 
 for (const purpose of ['independent-work', 'world-engine'] as const) {
+  test('MCP and the native map editor share the same map for ' + purpose, async ({ page }) => {
+    test.setTimeout(90_000)
+    const connection = { provider: 'ollama', baseUrl: 'http://localhost:1234/v1', model: 'storyforge-map-parity' } as const
+    await page.addInitScript(config => {
+      localStorage.setItem('storyforge-ai-config', JSON.stringify({ ...config, apiKey: '', temperature: 0, maxTokens: 0 }))
+    }, connection)
+    await installBrowserServiceCapacityFixtureV1(page, connection, 64000)
+    const requestHashes: string[] = []
+    const geography = '北溪从雾脊山流向灯塔港，东潮和西岛由潮峡分隔。'
+    let nodeName = ''
+    await page.route(connection.baseUrl + '/chat/completions', async route => {
+      const request = JSON.stringify(route.request().postDataJSON())
+      expect(request).toContain(geography)
+      requestHashes.push(createHash('sha256').update(request).digest('hex'))
+      const content = JSON.stringify({ seed: 'same-native-map', mapName: nodeName, pointCount: 5000,
+        landRatio: 0.68, continentCount: 1, stateCount: 2, burgDensity: 0.2, temperatureShift: 0,
+        precipitationFactor: 1, heightmapTemplate: 'pangea', namingStyle: 'chinese',
+        stateNames: ['东潮', '西岛'], burgNames: ['灯塔港', '雾脊城'], riverNames: ['北溪'], spatialEntities: [], spatialRelations: [] })
+      await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content }, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 200, completion_tokens: 80, total_tokens: 280 } } })
+    })
+    await openHome(page)
+    const source = await createFixture(page, purpose, '同源地图验收 ' + purpose)
+    nodeName = source.nodeName
+    const { worldNodeId } = source
+    await page.goto('./home/settings?project=' + source.projectId)
+    const client = await connect(page, '授权操作当前工作区')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const readMap = () => invoke(client, 'world_map_get', { worldNodeId })
+    try {
+      const originalGeography = await invoke(client, 'geography_get')
+      const setting = await invoke(client, 'geography_change', { requestKey: 'parity-save-geography',
+        expectedRevision: originalGeography.result?.expectedRevision, change: { action: 'overview', overview: geography } })
+      await approve()
+      await waitForOperation(client, setting.operationId!, 'committed')
+      const opened = await invoke(client, 'workspace_open', { requestKey: 'parity-open-map', page: 'map' })
+      await approve()
+      await waitForOperation(client, opened.operationId!, 'completed')
+      await page.getByRole('button', { name: '奇幻', exact: true }).click()
+      const initial = await readMap()
+      expect(initial.result).toMatchObject({ hasSavedMap: false, candidate: null })
+      await page.getByRole('button', { name: 'AI 生成地图', exact: true }).click()
+      await expect(page.getByText('地图候选尚未写入', { exact: true })).toBeVisible()
+      const fromView = await readMap()
+      const nativeCandidate = fromView.result?.candidate as { runId: number; candidateHash: string; mapConfigHash: string }
+      expect(nativeCandidate).toMatchObject({ runId: expect.any(Number), mapConfigHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+      const disclosed = await invoke(client, 'world_map_candidate_read', { requestKey: 'parity-read-native-candidate', worldNodeId,
+        runId: nativeCandidate.runId, candidateHash: nativeCandidate.candidateHash, format: 'json' })
+      await approve()
+      const original = await waitForOperation(client, disclosed.operationId!, 'completed')
+      const originalBytes = await readMcpAttachment(client, original.result?.attachment as McpTestAttachment)
+      expect(JSON.parse(originalBytes.toString('utf8'))).toMatchObject({ seed: 'same-native-map', mapName: nodeName })
+      await page.getByRole('button', { name: '放弃候选', exact: true }).click()
+      await expect.poll(async () => (await readMap()).result).toMatchObject({
+        revision: initial.result?.revision, hasSavedMap: false, candidate: null,
+      })
+
+      const generation = await invoke(client, 'world_map_generate', { requestKey: 'parity-generate-map', worldNodeId,
+        mode: 'voronoi', expectedRevision: initial.result?.revision })
+      expect(generation.state).toBe('awaiting_author')
+      expect(requestHashes).toHaveLength(1)
+      await approve()
+      const generated = await waitForOperation(client, generation.operationId!, 'candidate_ready')
+      expect(generated.result?.runId).not.toBe(nativeCandidate.runId)
+      expect(generated.result?.mapConfigHash).toBe(nativeCandidate.mapConfigHash)
+      expect(requestHashes).toEqual([requestHashes[0], requestHashes[0]])
+      await page.getByRole('button', { name: '确认使用此地图', exact: true }).click()
+      await expect.poll(async () => (await readMap()).result).toMatchObject({ hasSavedMap: true, candidate: null })
+      const saved = await readMap()
+      const exported = await invoke(client, 'world_map_export_native', { requestKey: 'parity-export-native-map',
+        worldNodeId, expectedRevision: saved.result?.revision, format: 'json' })
+      await approve()
+      const confirmed = await waitForOperation(client, exported.operationId!, 'completed')
+      const savedBytes = await readMcpAttachment(client, confirmed.result?.attachment as McpTestAttachment)
+      expect(savedBytes.equals(originalBytes)).toBe(true)
+      await test.info().attach('world-map-native-parity', { contentType: 'application/json', body: JSON.stringify({
+        purpose, modelRequests: requestHashes.length, modelInputHash: requestHashes[0], nativeDraftMatchedSavedExport: true,
+        mapSha256: createHash('sha256').update(savedBytes).digest('hex'), differentNativeRuns: true,
+      }) })
+    } finally { await client.close() }
+  })
+
   test('MCP preserves map adoption at grant revocation in ' + purpose, async ({ page }) => {
     test.setTimeout(90_000)
     await openHome(page)
