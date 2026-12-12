@@ -34,7 +34,7 @@ type Prepare = McpToolArguments['storyforge_document_import_prepare']
 type Target = Prepare['target']
 type Next = McpToolArguments['storyforge_document_import_parse_next']
 type Attempt = Omit<Next, 'requestKey'>
-type Candidate = McpToolArguments['storyforge_document_import_candidate_read']
+type Candidate = Pick<McpToolArguments['storyforge_document_import_candidate_read'], 'sessionId' | 'chunkIndex' | 'candidateHash'>
 type AdoptCandidate = McpToolArguments['storyforge_document_import_candidate_adopt']
 type ReadCandidate = Awaited<ReturnType<typeof readMcpDocumentCandidate>>
 
@@ -280,7 +280,7 @@ function documentConfirmationKey(operationId: string) {
   return hashCanonicalValueInTransactionV1({ documentImportConfirmationOperationId: operationId })
 }
 
-export async function recoverMcpDocumentAdoption(owner: Owner, input: Pick<Candidate, 'sessionId' | 'chunkIndex' | 'candidateHash'>,
+export async function recoverMcpDocumentAdoption(owner: Owner, input: Candidate,
   expected?: { reviewedResultHash: string; operationId: string }) {
   const session = await readMcpDocumentSession(owner, input.sessionId)
   const chunk = session.chunks[input.chunkIndex]
