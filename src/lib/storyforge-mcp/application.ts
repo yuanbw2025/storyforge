@@ -3137,6 +3137,18 @@ export class McpApplication {
       return { ...await recoverMcpChapterAfter(await readAuthorizedWorkspace(this.auth),
         { chapterId: row.nativeProseChapterId, parentRunId: row.nativeParentRunId }, row.nativeRunId), operationId: row.id }
     }
+    if (row.name === 'storyforge_work_chapter_after_skip' && row.nativeRunId && row.nativeParentRunId && row.nativeProseChapterId
+      && ['running', 'needs_verification', 'failed'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpChapterAfterSkip } = await import('./chapter-after')
+      const actual = await recoverMcpChapterAfterSkip(await readAuthorizedWorkspace(this.auth),
+        { chapterId: row.nativeProseChapterId, parentRunId: row.nativeParentRunId, childRunId: row.nativeRunId }, row.id)
+      if (actual) {
+        await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: row.state,
+          patch: { ...actual, message: undefined } })
+        return { ...actual, operationId: row.id }
+      }
+      if (row.state === 'running') return { ...result, state: 'needs_verification', message: 'No native skip has been verified for this request.' }
+    }
     if ((row.name === 'storyforge_work_prose_selection_start' || row.name === 'storyforge_work_prose_selection_change')
       && row.nativeRunId && row.nativeProseChapterId && ['running', 'needs_verification'].includes(row.state)) {
       if (this.executing.has(row.id)) return result
@@ -5385,6 +5397,11 @@ export class McpApplication {
       const { prepareMcpChapterAfterSettings } = await import('./chapter-after-settings')
       pending.authorText = { fields: prepareMcpChapterAfterSettings(await readAuthorizedWorkspace(this.auth), command.args) }
     }
+    if (command.name === 'storyforge_work_chapter_after_skip') {
+      const { previewMcpChapterAfterSkip } = await import('./chapter-after')
+      const { chapter, child } = await previewMcpChapterAfterSkip(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.authorText = { field: { label: chapter.title, value: `章后建议运行 #${child.run.id}`, proposed: '本次不运行', currentView: true } }
+    }
     if (command.name === 'storyforge_work_chapter_after_run') {
       const { previewMcpChapterAfter } = await import('./chapter-after')
       const review = await previewMcpChapterAfter(await readAuthorizedWorkspace(this.auth), command.args)
@@ -6224,7 +6241,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_prose_task_end') ? { nativeProseChapterId: command.args.chapterId } : {}),
       ...(command.name === 'storyforge_work_prose_selection_start' || command.name === 'storyforge_work_prose_selection_change'
         ? { nativeProseChapterId: command.args.chapterId, ...(command.name === 'storyforge_work_prose_selection_change' && { nativeRunId: command.args.runId }) } : {}),
-      ...(command.name === 'storyforge_work_chapter_after_candidate_adopt' ? {
+      ...(command.name === 'storyforge_work_chapter_after_candidate_adopt' || command.name === 'storyforge_work_chapter_after_skip' ? {
         nativeProseChapterId: command.args.chapterId, nativeParentRunId: command.args.parentRunId, nativeRunId: command.args.childRunId,
       } : {}),
       ...(command.name === 'storyforge_work_foreshadow_candidate_decide' || command.name === 'storyforge_work_foreshadow_abandon'
@@ -8581,6 +8598,10 @@ export class McpApplication {
     if (command.name === 'storyforge_work_chapter_after_settings_change') {
       const { commitMcpChapterAfterSettings } = await import('./chapter-after-settings')
       return { state: 'committed', result: await commitMcpChapterAfterSettings(this.auth, owner, command.args, row) }
+    }
+    if (command.name === 'storyforge_work_chapter_after_skip') {
+      const { skipMcpChapterAfter } = await import('./chapter-after')
+      return skipMcpChapterAfter(owner, this.auth, command.args, row.id)
     }
     if (command.name === 'storyforge_work_chapter_after_run') {
       const { runMcpChapterAfter } = await import('./chapter-after')

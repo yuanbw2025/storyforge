@@ -989,6 +989,8 @@ export interface McpToolArguments {
     childRunId: number; expectedLastSequence: number; responseHash: string }
   storyforge_work_chapter_after_run: RequestKey & McpToolArguments['storyforge_work_chapter_after_status'] & {
     expectedRevision: string; parentReceiptHash: string }
+  storyforge_work_chapter_after_skip: RequestKey & McpToolArguments['storyforge_work_chapter_after_status'] & {
+    childRunId: number; expectedLastSequence: number; parentReceiptHash: string }
   storyforge_work_prose_selection_get: { chapterId: number; runId?: number }
   storyforge_work_prose_selection_start: RequestKey & ExpectedRevision & { chapterId: number; action: 'polish' | 'expand' | 'condense' | 'rewrite' | 'check' | 'deai';
     target: { kind: 'quote'; text: string; occurrence?: number } | { kind: 'editor-range'; from: number; to: number; text: string }

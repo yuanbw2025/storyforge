@@ -400,6 +400,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_chapter_after_candidate_read: '披露选定章节的整理候选',
   storyforge_work_chapter_after_settings_change: '修改当前作品的章后策略与预算',
   storyforge_work_chapter_after_run: '运行已采纳正文的章后任务',
+  storyforge_work_chapter_after_skip: '跳过这次已准备的章后建议',
   storyforge_work_prose_generate: '为选定长篇章节生成正文候选',
   storyforge_work_prose_selection_start: '核对原正文及选区处理方式',
   storyforge_work_prose_selection_read: '披露选区运行的指定内容',

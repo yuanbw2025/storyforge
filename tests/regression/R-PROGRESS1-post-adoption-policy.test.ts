@@ -15,10 +15,11 @@ import {
   chapterPostAdoptionChainStateV1,
   createChapterPostAdoptionDurableRunV1,
   recoverChapterPostAdoptionAuthorizationV1,
+  rejectChapterPostAdoptionAuthorizationV1,
   scheduleChapterPostAdoptionStepsV1,
   CHAPTER_POST_ADOPTION_STEP_IDS_V1,
 } from '../../src/lib/agent/run/chapter-post-adoption-durable'
-import { appendAgentRunEventV1, createAgentRunV1 } from '../../src/lib/agent/run/event-store'
+import { appendAgentRunEventV1, createAgentRunV1, readAgentRunV1 } from '../../src/lib/agent/run/event-store'
 import { buildChapterPostAdoptionResumePlanV1 } from '../../src/lib/agent/run/chapter-post-adoption-resume'
 import {
   adoptChapterOrganizationSelection,
@@ -206,6 +207,31 @@ describe.sequential('PROGRESS-1 · 章后策略、预算与七域演化', () => 
     expect(repeated.events.filter(event => event.type === 'confirmation.recorded' || event.type === 'model.requested')).toHaveLength(0)
     expect(await db.chapters.get(fixture.chapterId)).toEqual(chapter)
     expect(await db.agentRuns.count()).toBe(1)
+  })
+
+  it('原子保存章后跳过，并且能补齐旧版本已经记录的拒绝', async () => {
+    const { fixture, chapter, partial, authorization } = await interruptedAuthorization('skip-authorization')
+    const suggested = await recoverChapterPostAdoptionAuthorizationV1(fixture.scope, partial)
+    const runId = suggested.run.id
+    const interrupt = (_key: unknown, row: { type: string }) => {
+      if (row.type === 'run.cancelled') throw new Error('fixture refused terminal event')
+    }
+    db.agentRunEvents.hook('creating', interrupt)
+    try {
+      await expect(rejectChapterPostAdoptionAuthorizationV1({ scope: fixture.scope, snapshot: suggested }))
+        .rejects.toThrow('fixture refused terminal event')
+    } finally { db.agentRunEvents.hook('creating').unsubscribe(interrupt) }
+    expect((await readAgentRunV1(fixture.scope, runId)).events).toEqual(suggested.events)
+
+    const legacy = await appendAgentRunEventV1({ scope: fixture.scope, runId, type: 'confirmation.recorded',
+      payload: { stepId: CHAPTER_POST_ADOPTION_STEP_IDS_V1.authorization, candidateHash: authorization.taskKey, decision: 'reject' } })
+    const recovered = await recoverChapterPostAdoptionAuthorizationV1(fixture.scope, legacy)
+    expect(recovered.projection).toMatchObject({ state: 'cancelled', memorySettlement: { receiptHash: expect.any(String) } })
+    expect(chapterPostAdoptionChainStateV1(recovered)).toBe('downstream-skipped')
+    expect(recovered.events.slice(suggested.events.length).map(event => event.type))
+      .toEqual(['confirmation.recorded', 'run.cancelled', 'memory.settlement.recorded'])
+    expect((await recoverChapterPostAdoptionAuthorizationV1(fixture.scope, legacy)).events).toEqual(recovered.events)
+    expect(await db.chapters.get(fixture.chapterId)).toEqual(chapter)
   })
 
   it('过期正文和错误 Work 都不能补齐旧授权', async () => {

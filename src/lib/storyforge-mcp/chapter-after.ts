@@ -3,7 +3,8 @@ import { useBackupStore } from '../../stores/backup'
 import { useAIConfigStore } from '../../stores/ai-config'
 import {
   authorizeChapterPostAdoptionV1, beginChapterPostAdoptionOrganizationAdoptionV1, CHAPTER_POST_ADOPTION_STEP_IDS_V1,
-  commitChapterPostAdoptionOrganizationV1, readChapterPostAdoptionChainStatusV1, rejectChapterPostAdoptionOrganizationAdoptionV1,
+  commitChapterPostAdoptionOrganizationV1, readChapterPostAdoptionChainStatusV1, rejectChapterPostAdoptionAuthorizationV1,
+  rejectChapterPostAdoptionOrganizationAdoptionV1,
   verifyChapterPostAdoptionRunV1, type ChapterPostAdoptionDurableEvidenceV1,
 } from '../agent/run/chapter-post-adoption-durable'
 import { adoptChapterOrganizationSelection, readLatestChapterOrganizationRun,
@@ -11,6 +12,7 @@ import { adoptChapterOrganizationSelection, readLatestChapterOrganizationRun,
 import { hashChapterOrganizationCandidateV1 } from '../agent/run/chapter-organization-durable'
 import { readLatestProseGenerationCandidateV1 } from '../agent/run/prose-generation-durable'
 import { hashCanonicalValue } from '../agent/run/hash'
+import { AgentRunStoreError } from '../agent/run/event-store'
 import { buildChapterPostAdoptionResumePlanV1 } from '../agent/run/chapter-post-adoption-resume'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import { hashChapterText } from '../ai/chapter-memory/text-normalization'
@@ -21,7 +23,8 @@ import type { AgentRunProjectionV1 } from '../types/agent-run'
 import { readOwnedRows } from '../workspace/scope'
 import { htmlToPlainText } from '../utils/html'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { authorRunCancellationFingerprint, hasAuthorRunCancellation } from './author-run-cancellation'
 import { readMcpChapter } from './chapters'
 import { assertMcpModelUnchanged, captureMcpModel } from './model'
 import { chapterFor, proseRun } from './prose'
@@ -32,6 +35,7 @@ type Response = McpToolArguments['storyforge_work_chapter_after_response_read']
 type Adopt = McpToolArguments['storyforge_work_chapter_after_candidate_adopt']
 type CandidateRef = McpToolArguments['storyforge_work_chapter_after_candidate_read']
 type Run = McpToolArguments['storyforge_work_chapter_after_run']
+type Skip = McpToolArguments['storyforge_work_chapter_after_skip']
 
 function chapterAfterStepsSucceeded(projection: AgentRunProjectionV1) {
   return Object.values(projection.steps).every(step => step.status === 'succeeded')
@@ -57,6 +61,59 @@ export async function getMcpChapterAfterStatus(owner: Owner, args: Status) {
     steps: Object.entries(child?.steps ?? {}).map(([stepId, step]) => ({
       stepId, status: step.status, attempt: step.attempt, candidateHash: step.candidateHash ?? null,
     })) }
+}
+
+export async function previewMcpChapterAfterSkip(owner: Owner, args: Skip) {
+  const { chapter, parent, chain } = await readChain(owner, args)
+  const child = chain.child
+  if (child?.run.id !== args.childRunId || child.contract.scope.chapterIds?.[0] !== args.chapterId) throw mcpUnavailable()
+  const step = child.projection.steps[CHAPTER_POST_ADOPTION_STEP_IDS_V1.authorization]
+  const authorization = child.contract.automationAuthorization
+  if (chain.state !== 'downstream-suggested' || !authorization || authorization.mode !== 'author-confirmed'
+    || step?.candidateHash !== authorization.taskKey || child.projection.lastSequence !== args.expectedLastSequence
+    || parent.projection.terminalReceiptHash !== args.parentReceiptHash) {
+    throw new McpActionError('conflict', 'Read the current pending after-chapter suggestion before requesting a skip.')
+  }
+  return { chapter, child }
+}
+
+export async function recoverMcpChapterAfterSkip(owner: Owner, args: Pick<Skip, 'chapterId' | 'parentRunId' | 'childRunId'>, operationId: string) {
+  const { chain } = await readChain(owner, args)
+  const child = chain.child
+  if (child?.run.id !== args.childRunId || child.contract.scope.chapterIds?.[0] !== args.chapterId
+    || child.projection.state !== 'cancelled' || !hasAuthorRunCancellation(child.events, operationId)
+    || child.projection.steps[CHAPTER_POST_ADOPTION_STEP_IDS_V1.authorization]?.confirmation !== 'reject'
+    || !child.projection.memorySettlement?.receiptHash) return undefined
+  return { state: 'cancelled' as const, result: {
+    chapterId: args.chapterId, parentRunId: args.parentRunId, childRunId: args.childRunId,
+    lastSequence: child.projection.lastSequence, chainState: 'downstream-skipped',
+    settlementReceiptHash: child.projection.memorySettlement.receiptHash,
+  } }
+}
+
+export async function skipMcpChapterAfter(owner: Owner, auth: McpAuthorization, args: Skip, operationId: string) {
+  const { child } = await previewMcpChapterAfterSkip(owner, args)
+  let guarded = false
+  try {
+    await rejectChapterPostAdoptionAuthorizationV1({
+      scope: owner.scope, snapshot: child, operationFingerprint: authorRunCancellationFingerprint(operationId),
+      assertCommitAuthority(transaction) {
+        if (!guarded) {
+          guardMcpTransaction(auth, transaction)
+          guarded = true
+        }
+        return assertWorkspaceCommitAuthority(auth, transaction)
+      },
+    })
+  } catch (error) {
+    if (error instanceof AgentRunStoreError && ['sequence_conflict', 'post_adoption_stale'].includes(error.code)) {
+      throw new McpActionError('conflict', error.message)
+    }
+    throw error
+  }
+  const actual = await recoverMcpChapterAfterSkip(await readAuthorizedWorkspace(auth), args, operationId)
+  if (!actual) throw new Error('The native after-chapter skip could not be verified.')
+  return actual
 }
 
 export async function readMcpChapterAfterCandidate(owner: Owner, args: CandidateRef) {

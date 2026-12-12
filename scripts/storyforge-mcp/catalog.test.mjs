@@ -165,15 +165,18 @@ test('chapter editor mode and position operations follow the native author scope
     { ...target, operation: 'revise' }, 'independent.longform').ok, false)
 })
 
-test('after-chapter settings are scoped to the native narrative projects', () => {
+test('after-chapter settings and author skips are scoped to the native narrative projects', () => {
   const get = 'storyforge_work_chapter_after_settings_get'
   const change = 'storyforge_work_chapter_after_settings_change'
+  const skip = 'storyforge_work_chapter_after_skip'
   const request = {
     requestKey: 'after-settings-test', expectedRevision: 'a'.repeat(64),
     settings: { version: 1, policy: 'auto-with-budget', taskTypes: ['consistency'],
       budget: { maxModelCalls: 2, maxInputTokens: 48_000, maxOutputTokens: 16_000, maxCostUsd: 0, allowUnknownCost: false } },
   }
   const nativeProjects = ['independent.longform', 'world-engine']
+  const skipRequest = { requestKey: 'after-skip-test', chapterId: 1, parentRunId: 2, childRunId: 3,
+    expectedLastSequence: 5, parentReceiptHash: 'a'.repeat(64) }
   for (const product of [...nativeProjects, 'independent.shortform', 'independent.screenplay', 'independent.comic', 'independent.motion-drama']) {
     for (const grant of MCP_GRANT_SCOPES) {
       const readAllowed = nativeProjects.includes(product) && ['workspace-read', 'workspace-author'].includes(grant)
@@ -181,8 +184,10 @@ test('after-chapter settings are scoped to the native narrative projects', () =>
       const names = listMcpTools(grant, product).map(tool => tool.name)
       assert.equal(names.includes(get), readAllowed)
       assert.equal(names.includes(change), writeAllowed)
+      assert.equal(names.includes(skip), writeAllowed)
       assert.equal(parseMcpTool(grant, get, {}, product).ok, readAllowed)
       assert.equal(parseMcpTool(grant, change, request, product).ok, writeAllowed)
+      assert.equal(parseMcpTool(grant, skip, skipRequest, product).ok, writeAllowed)
     }
   }
   assert.equal(parseMcpTool('workspace-author', change, { ...request, workId: 7 }, 'world-engine').ok, false)

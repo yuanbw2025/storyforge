@@ -1,3 +1,4 @@
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../../db/schema'
 import {
   getChapterDerivedMemoryStatus,
@@ -21,14 +22,19 @@ import {
 } from '../execution-binding'
 import {
   AgentRunStoreError,
+  agentRunScopeTransactionTablesV1,
   appendAgentRunEventV1,
+  appendAgentRunEventWithSettlementInTransactionV1,
   createAgentRunV1,
   readAgentRunChildV1,
   readCurrentAgentRunParentV1,
   readAgentRunV1,
+  readVerifiedAgentRunInTransactionV1,
   staleAgentRunVerificationV1,
+  withAgentRunMutationLockV1,
   type AgentRunSnapshotV1,
 } from './event-store'
+import { parseAgentRunEventV1 } from './event-schema'
 import { PROSE_GENERATION_VERIFIER_SET_V2, PROSE_GENERATION_VERIFIER_SET_V3, PROSE_GENERATION_VERIFIER_SET_V4,
   isProseGenerationRunV4, readLatestProseGenerationCandidateV1, verifyProseGenerationRunV1 } from './prose-generation-durable'
 import { createVerificationReceiptV1 } from './verification-receipt'
@@ -460,6 +466,7 @@ export async function createChapterPostAdoptionDurableRunV1(input: {
 async function assertChapterPostAdoptionLineageCurrentV1(
   scope: WorkspaceScope,
   snapshot: AgentRunSnapshotV1,
+  transaction?: Transaction,
 ): Promise<void> {
   const lineage = snapshot.contract.lineage?.parent
   if (!lineage) return
@@ -469,7 +476,8 @@ async function assertChapterPostAdoptionLineageCurrentV1(
   if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
     throw new Error('正文后处理父子链找不到来源章节。')
   }
-  if (!lineage.artifactHash || await hashChapterText(chapter.content ?? '') !== lineage.artifactHash) {
+  const sourceHash = hashChapterText(chapter.content ?? '')
+  if ((transaction ? await Dexie.waitFor(sourceHash) : await sourceHash) !== lineage.artifactHash) {
     throw new Error('正文后处理父子链的正文产物已经变化。')
   }
 }
@@ -588,7 +596,7 @@ export async function recoverChapterPostAdoptionAuthorizationV1(
     const step = snapshot.projection.steps[stepId]
     if (!authorization || ['completed', 'failed', 'cancelled', 'stale', 'recovery_required'].includes(snapshot.projection.state)
       || step?.status === 'succeeded') return snapshot
-    if (step && !['scheduled', 'running', 'awaiting_confirmation'].includes(step.status)) return snapshot
+    if (step && !['scheduled', 'running', 'awaiting_confirmation'].includes(step.status) && step.confirmation !== 'reject') return snapshot
     assertChapterPostAdoptionExecutionBindingsV1(snapshot)
     const chapterId = snapshot.contract.scope.chapterIds?.[0]
     const chapter = chapterId == null ? null : await db.chapters.get(chapterId)
@@ -666,19 +674,47 @@ export async function authorizeChapterPostAdoptionV1(input: {
 export async function rejectChapterPostAdoptionAuthorizationV1(input: {
   scope: WorkspaceScope
   snapshot: AgentRunSnapshotV1
+  operationFingerprint?: string
+  assertCommitAuthority?: (transaction: Transaction) => Promise<void>
 }): Promise<AgentRunSnapshotV1> {
-  const authorization = input.snapshot.contract.automationAuthorization
+  const { scope, snapshot, operationFingerprint, assertCommitAuthority } = input
+  const authorization = snapshot.contract.automationAuthorization
   const stepId = CHAPTER_POST_ADOPTION_STEP_IDS_V1.authorization
-  const step = input.snapshot.projection.steps[stepId]
-  if (!authorization || !step || step.status !== 'awaiting_confirmation') return input.snapshot
+  const step = snapshot.projection.steps[stepId]
+  if (!authorization || !step || snapshot.projection.state === 'cancelled'
+    || (step.status !== 'awaiting_confirmation' && !(step.status === 'failed' && step.confirmation === 'reject'))) return snapshot
   if (step.confirmation === 'adopt') throw new Error('章后授权已记录开始，不能改为跳过。')
-  const snapshot = step.confirmation === 'reject' ? input.snapshot
-    : await append(input.scope, input.snapshot, 'confirmation.recorded', {
-      stepId,
-      candidateHash: authorization.taskKey,
-      decision: 'reject',
-    })
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-skipped-post-adoption' })
+  const runId = snapshot.run.id
+  return withAgentRunMutationLockV1(runId, () => db.transaction('rw',
+    agentRunScopeTransactionTablesV1(runId, db.agentRuns, db.agentRunEvents, db.chapters), async transaction => {
+      const current = await readVerifiedAgentRunInTransactionV1(scope, runId)
+      if (current.projection.lastSequence !== snapshot.projection.lastSequence || current.run.contractHash !== snapshot.run.contractHash) {
+        throw new AgentRunStoreError('sequence_conflict', '章后建议已变化，请重新读取。')
+      }
+      if (assertCommitAuthority) {
+        await Dexie.Promise.resolve(assertCommitAuthority(transaction))
+        try {
+          await Dexie.Promise.resolve(assertChapterPostAdoptionLineageCurrentV1(scope, current, transaction))
+        } catch {
+          throw new AgentRunStoreError('post_adoption_stale', '已采纳的正文或其运行回执已变化。')
+        }
+      }
+      const appendDecision = (previous: AgentRunSnapshotV1, type: 'confirmation.recorded' | 'run.cancelled', payload: object) =>
+        appendAgentRunEventWithSettlementInTransactionV1({ scope, snapshot: previous, event: parseAgentRunEventV1({
+          version: 1, runId, sequence: previous.projection.lastSequence + 1, generation: previous.projection.generation,
+          projectId: previous.run.projectId, worldGroupId: previous.run.worldGroupId ?? null, contractHash: previous.run.contractHash,
+          type, createdAt: Date.now(), payload,
+        }) })
+      const rejected = step.confirmation === 'reject' ? current
+        : await Dexie.Promise.resolve(appendDecision(current, 'confirmation.recorded', {
+          stepId, candidateHash: authorization.taskKey, decision: 'reject',
+        }))
+      const cancelled = await Dexie.Promise.resolve(appendDecision(rejected, 'run.cancelled', {
+        reason: 'author-skipped-post-adoption', ...(operationFingerprint === undefined ? {} : { operationFingerprint }),
+      }))
+      if (assertCommitAuthority) await Dexie.Promise.resolve(assertCommitAuthority(transaction))
+      return cancelled
+    }))
 }
 
 export function nextChapterPostAdoptionAttemptV1(snapshot: AgentRunSnapshotV1, stepId: ChapterPostAdoptionStepIdV1): number {

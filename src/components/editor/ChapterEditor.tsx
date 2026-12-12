@@ -2,6 +2,7 @@ import { readStateCardFields, StateFieldsParseError } from '../../lib/types/stat
 import { prepareChapterPostAdoptionV1, runChapterPostAdoptionV1, type ChapterPostAdoptionTaskV1 } from '../../lib/prose/post-adoption-runner'
 import { lazy, Suspense, useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } from 'react'
 import { useNavigate } from 'react-router'
+import { liveQuery } from 'dexie'
 import { ClipboardList, RotateCcw } from 'lucide-react'
 import { useChapterStore } from '../../stores/chapter'
 import { publishChapterReconciliationReviewV1 } from '../../stores/chapter-reconciliation'
@@ -482,6 +483,27 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     setPostAdoptionRunId(snapshot.run.id)
     setPostAdoptionChainState(chapterPostAdoptionChainStateV1(snapshot))
   }, [])
+
+  useEffect(() => {
+    const scope = editorWorkspaceScope
+    const chapterId = currentChapter?.id
+    if (!scope || chapterId == null || postAdoptionRunId == null || postAdoptionChainState !== 'downstream-suggested') return
+    let active = true
+    const subscription = liveQuery(() => db.agentRuns.get(postAdoptionRunId)).subscribe({
+      next: run => {
+        if (!active || run?.status !== 'cancelled') return
+        void readAgentRunV1(scope, postAdoptionRunId).then(snapshot => {
+          if (active && matchesProseView(scope, chapterId) && transitionSnapshotRef.current?.run.id === postAdoptionRunId
+            && chapterPostAdoptionChainStateV1(snapshot) === 'downstream-skipped') updatePostAdoptionSnapshot(snapshot)
+        }).catch(error => {
+          if (active && matchesProseView(scope, chapterId)) {
+            setTransitionError(error instanceof Error ? error.message : '读取章后跳过回执失败')
+          }
+        })
+      },
+    })
+    return () => { active = false; subscription.unsubscribe() }
+  }, [currentChapter?.id, editorWorkspaceScope, matchesProseView, postAdoptionChainState, postAdoptionRunId, updatePostAdoptionSnapshot])
 
   useEffect(() => {
     consistencyRunRef.current = consistencyRun

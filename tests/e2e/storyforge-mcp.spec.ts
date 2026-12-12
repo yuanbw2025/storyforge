@@ -11046,6 +11046,135 @@ for (const project of [{ name: 'longform', purpose: 'independent-work' }, { name
   })
 }
 
+for (const project of [{ name: 'longform', purpose: 'independent-work' }, { name: 'World', purpose: 'world-engine' }] as const) {
+  test(`MCP skips the native ${project.name} after-chapter suggestion and recovers its receipt`, async ({ page }) => {
+    test.setTimeout(90_000)
+    const baseUrl = 'https://chapter-after-skip.invalid/v1'
+    const model = 'after-skip-fixture'
+    await page.addInitScript(({ baseUrl, model }) => {
+      localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+      localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'after-skip-fixture-only',
+        model, baseUrl, temperature: 0, maxTokens: 4096 }))
+    }, { baseUrl, model })
+    await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+    let modelCalls = 0
+    await page.route(baseUrl + '/chat/completions', async route => {
+      modelCalls++
+      expect(route.request().postDataJSON()).toMatchObject({ model, stream: true })
+      const chunk = { choices: [{ delta: { content: '灯'.repeat(100) }, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 60, completion_tokens: 100, total_tokens: 160 } }
+      return route.fulfill({ contentType: 'text/event-stream', body: 'data: ' + JSON.stringify(chunk) + '\n\ndata: [DONE]\n\n' })
+    })
+    await openHome(page)
+    const seed = await page.evaluate(async purpose => {
+      const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const scopePath = '/storyforge/src/lib/workspace/scope.ts'
+      const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const { stampNewRecord } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
+      const { scope } = await createWorkspace({ name: '北廊章后建议', description: '', genres: [], status: 'drafting', targetWordCount: 20_000 },
+        { purpose, kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 北廊\n檐下有一盏未灭的灯。' })
+      const chapter = (await db.chapters.where('projectId').equals(scope.projectId).first())!
+      await db.outlineNodes.update(chapter.outlineNodeId, { summary: '人物循灯穿过北廊。', updatedAt: Date.now() })
+      await db.chapters.update(chapter.id!, { content: '', wordCount: 0, updatedAt: Date.now() })
+      await db.detailedOutlines.add(stampNewRecord(scope, 'detailedOutlines', { projectId: scope.projectId, outlineNodeId: chapter.outlineNodeId,
+        scenes: [{ sceneId: 'north', title: '循灯', summary: '人物循灯穿过北廊。', conflict: '', location: '北廊',
+          characterIds: [], pace: 'slow', estimatedWords: 100, notes: '' }], createdAt: 1, updatedAt: 1 }, { owner: 'work' }))
+      return { scope, chapterId: chapter.id!, outlineNodeId: chapter.outlineNodeId }
+    }, project.purpose)
+    const settings = './home/settings?project=' + seed.scope.projectId
+    await page.goto(settings)
+    let client = await connect(page, '授权操作当前工作区')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const approved = async (tool: string, args: Record<string, unknown>, state: string) => {
+      const waiting = await invoke(client, tool, args)
+      expect(waiting.state, JSON.stringify(waiting)).toBe('awaiting_author')
+      await approve()
+      return waitForOperation(client, waiting.operationId!, state)
+    }
+    try {
+      const original = await invoke(client, 'work_prose_task_get', { chapterId: seed.chapterId })
+      const ready = await approved('work_prose_generate', { requestKey: 'after-skip-prose', chapterId: seed.chapterId,
+        expectedRevision: (original.result?.chapter as { expectedRevision: string }).expectedRevision,
+        operation: 'generate', length: { mode: 'exact', words: 100 } }, 'candidate_ready')
+      const task = ready.result?.task as { runId: number; candidate: { candidateHash: string } }
+      const adopted = await approved('work_prose_candidate_decide', {
+        requestKey: 'after-skip-adopt', chapterId: seed.chapterId, runId: task.runId, candidateHash: task.candidate.candidateHash, decision: 'adopt',
+      }, 'committed')
+      const parent = { runId: task.runId, receiptHash: adopted.result?.receiptHash as string }
+      const native = await page.evaluate(async ({ seed, parent }) => {
+        const schema = '/storyforge/src/lib/db/schema.ts'
+        const runner = '/storyforge/src/lib/prose/post-adoption-runner.ts'
+        const config = '/storyforge/src/stores/ai-config.ts'
+        const hash = '/storyforge/src/lib/ai/chapter-memory/text-normalization.ts'
+        const { db } = await import(schema) as typeof import('../../src/lib/db/schema')
+        const { prepareChapterPostAdoptionV1 } = await import(runner) as typeof import('../../src/lib/prose/post-adoption-runner')
+        const { useAIConfigStore } = await import(config) as typeof import('../../src/stores/ai-config')
+        const { hashChapterText, normalizeChapterText } = await import(hash) as typeof import('../../src/lib/ai/chapter-memory/text-normalization')
+        const chapter = (await db.chapters.get(seed.chapterId))!
+        const project = (await db.projects.get(seed.scope.projectId))!
+        const { snapshot } = await prepareChapterPostAdoptionV1({ project, aiConfig: useAIConfigStore.getState().config,
+          task: { chapterId: seed.chapterId, chapterTitle: chapter.title, chapterContent: chapter.content,
+            chapterPlainText: normalizeChapterText(chapter.content), parent: { ...parent, artifactHash: await hashChapterText(chapter.content) } },
+        })
+        return { childRunId: snapshot!.run.id, expectedLastSequence: snapshot!.projection.lastSequence, manuscript: chapter }
+      }, { seed, parent })
+      const refs = { chapterId: seed.chapterId, parentRunId: parent.runId }
+      const target = { ...refs, childRunId: native.childRunId, expectedLastSequence: native.expectedLastSequence, parentReceiptHash: parent.receiptHash }
+      const status = () => invoke(client, 'work_chapter_after_status', refs)
+      const skip = (requestKey: string, source = target) => invoke(client, 'work_chapter_after_skip', { requestKey, ...source })
+      expect((await status()).result).toMatchObject({ state: 'downstream-suggested', childRunId: target.childRunId, lastSequence: target.expectedLastSequence })
+      expect((await skip('after-skip-other-run', { ...target, childRunId: target.childRunId + 100 })).state).toBe('not_available')
+      expect((await skip('after-skip-old-sequence', { ...target, expectedLastSequence: target.expectedLastSequence - 1 })).state).toBe('conflict')
+      expect((await skip('after-skip-old-parent', { ...target, parentReceiptHash: '0'.repeat(64) })).state).toBe('conflict')
+
+      await approved('work_chapter_open', { requestKey: 'after-skip-open', outlineNodeId: seed.outlineNodeId,
+        expectedRevision: (await invoke(client, 'work_outline_list')).result?.expectedRevision, openEditor: true }, 'completed')
+      await expect(page.getByRole('button', { name: '本次不运行', exact: true })).toBeVisible()
+      const denied = await skip('after-skip-author-denied')
+      expect(denied.state).toBe('awaiting_author')
+      await expect(dialog.getByText('本次不运行', { exact: true })).toBeVisible()
+      await dialog.getByRole('button', { name: '拒绝请求', exact: true }).click()
+      expect((await waitForOperation(client, denied.operationId!, 'cancelled')).result).toBeUndefined()
+      expect((await status()).result).toMatchObject({ state: 'downstream-suggested', lastSequence: target.expectedLastSequence })
+
+      const requestKey = 'after-skip-approved'
+      const pending = await skip(requestKey)
+      expect(pending.state).toBe('awaiting_author')
+      await approve()
+      const result = await waitForOperation(client, pending.operationId!, 'cancelled')
+      expect(result.result).toMatchObject({ ...refs, childRunId: target.childRunId, chainState: 'downstream-skipped',
+        lastSequence: target.expectedLastSequence + 3, settlementReceiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+      await expect(page.getByText(/正文已完成，作者已跳过本轮章后任务/)).toBeVisible()
+      await expect(page.getByRole('button', { name: '本次不运行', exact: true })).toHaveCount(0)
+      expect((await status()).result).toMatchObject({ state: 'downstream-skipped', childRunId: target.childRunId })
+      await simulateMcpReplyLoss(page, pending.operationId!)
+      await client.close()
+      await page.goto(settings)
+      client = await connect(page, '授权操作当前工作区')
+      expect(await waitForOperation(client, pending.operationId!, 'cancelled')).toEqual(result)
+      expect(await skip(requestKey)).toEqual(result)
+      expect((await skip('after-skip-already-done')).state).toBe('conflict')
+
+      const actual = await page.evaluate(async ({ seed, runId }) => {
+        const ledger = '/storyforge/src/lib/agent/run/event-store.ts'
+        const schema = '/storyforge/src/lib/db/schema.ts'
+        const { readAgentRunV1 } = await import(ledger) as typeof import('../../src/lib/agent/run/event-store')
+        const { db } = await import(schema) as typeof import('../../src/lib/db/schema')
+        const run = await readAgentRunV1(seed.scope, runId)
+        return { manuscript: await db.chapters.get(seed.chapterId), state: run.projection.state,
+          settlement: run.projection.memorySettlement?.receiptHash, events: run.events.map(event => event.type) }
+      }, { seed, runId: target.childRunId })
+      expect(actual).toMatchObject({ manuscript: native.manuscript, state: 'cancelled', settlement: result.result?.settlementReceiptHash })
+      expect(actual.events.slice(-3)).toEqual(['confirmation.recorded', 'run.cancelled', 'memory.settlement.recorded'])
+      expect(actual.events).not.toContain('model.requested')
+      expect(modelCalls).toBe(1)
+    } finally { await client.close() }
+  })
+}
+
 test('MCP shares only the approved native chapter context preview', async ({ page }) => {
   test.setTimeout(90_000)
   let modelCalls = 0
