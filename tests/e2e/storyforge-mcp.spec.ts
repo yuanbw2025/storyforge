@@ -26822,11 +26822,8 @@ test('MCP resolves interrupted world map runs from the original native evidence'
   } finally { await client.close() }
 })
 
-test('MCP recovers only the original native world map rejection after a lost reply', async ({ page }) => {
-  test.setTimeout(65_000)
-  await openHome(page)
-  const source = await createFixture(page, 'world-engine', '独立候选拒绝验收')
-  const original = await page.evaluate(async ({ projectId, worldNodeId, nodeName }) => {
+async function prepareNativeMapCandidate(page: Page, source: Awaited<ReturnType<typeof createFixture>>, candidateSeed: string) {
+  return page.evaluate(async ({ projectId, worldNodeId, nodeName, candidateSeed }) => {
     const dbPath = '/storyforge/src/lib/db/schema.ts'
     const ownerPath = '/storyforge/src/lib/workspace/ownership.ts'
     const mapPath = '/storyforge/src/lib/agent/run/world-map-config-durable.ts'
@@ -26835,7 +26832,7 @@ test('MCP recovers only the original native world map rejection after a lost rep
     const { generateWorldMapConfigCandidateV1 } = await import(mapPath) as typeof import('../../src/lib/agent/run/world-map-config-durable')
     const { scope } = await resolveWorkspaceOwnership(projectId)
     const node = (await db.worldNodes.get(worldNodeId))!
-    const map = { seed: 'another-candidate-must-not-become-formal', mapName: nodeName, pointCount: 5000,
+    const map = { seed: candidateSeed, mapName: nodeName, pointCount: 5000,
       landRatio: 0.68, continentCount: 1, stateCount: 2, burgDensity: 0.2,
       temperatureShift: 1, precipitationFactor: 1, heightmapTemplate: 'pangea', namingStyle: 'chinese',
       stateNames: ['雾潮', '长岬'], burgNames: ['潮灯港', '雨檐城'], riverNames: ['折光河'], spatialEntities: [], spatialRelations: [] }
@@ -26843,8 +26840,15 @@ test('MCP recovers only the original native world map rejection after a lost rep
     await db.worldNodes.update(worldNodeId, { mapConfigJSON: savedConfig })
     const { snapshot, candidate } = await generateWorldMapConfigCandidateV1({ scope, worldNodeId,
       worldGroupId: node.worldGroupId ?? null, runAI: async () => JSON.stringify(map) })
-    return { runId: snapshot.run.id, candidateHash: candidate.candidateHash, savedConfig }
-  }, source)
+    return { runId: snapshot.run.id, candidateHash: candidate.candidateHash, candidateConfig: candidate.mapConfigJSON, savedConfig }
+  }, { projectId: source.projectId, worldNodeId: source.worldNodeId, nodeName: source.nodeName, candidateSeed })
+}
+
+test('MCP recovers only the original native world map rejection after a lost reply', async ({ page }) => {
+  test.setTimeout(65_000)
+  await openHome(page)
+  const source = await createFixture(page, 'world-engine', '独立候选拒绝验收')
+  const original = await prepareNativeMapCandidate(page, source, 'another-candidate-must-not-become-formal')
   await page.goto('./home/settings?project=' + source.projectId)
   const client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
@@ -26889,6 +26893,97 @@ test('MCP recovers only the original native world map rejection after a lost rep
 })
 
 for (const purpose of ['independent-work', 'world-engine'] as const) {
+  test('MCP preserves map adoption at grant revocation in ' + purpose, async ({ page }) => {
+    test.setTimeout(90_000)
+    await openHome(page)
+    const source = await createFixture(page, purpose, '地图采纳撤权验收 ' + purpose)
+    const { worldNodeId } = source
+    const { runId, candidateHash, candidateConfig, savedConfig } = await prepareNativeMapCandidate(page, source, 'approved-native-map')
+    const nativeMap = () => page.evaluate(async worldNodeId => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      return (await db.worldNodes.get(worldNodeId))?.mapConfigJSON
+    }, worldNodeId)
+    const revokeDuringMapWrite = (timing: 'before-commit' | 'after-commit') => page.evaluate(async input => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const revoke = [...document.querySelectorAll('button')].find(button => button.textContent?.trim() === '撤销连接')
+      if (!revoke) throw new Error('The native MCP revocation control is unavailable.')
+      const observed = document.createElement('meta')
+      observed.name = 'mcp-test-map-revocation-' + input.timing
+      document.head.append(observed)
+      function revokeAtBoundary(this: { onsuccess?: () => void }, changes: Record<string, unknown>, id: unknown,
+        _node: unknown, transaction: import('dexie').Transaction) {
+        if (id !== input.worldNodeId || changes.mapConfigJSON !== input.candidateConfig) return
+        db.worldNodes.hook('updating').unsubscribe(revokeAtBoundary)
+        const onBoundary = () => {
+          observed.content = transaction.active ? 'before-commit' : 'after-commit'
+          revoke!.click()
+        }
+        if (input.timing === 'before-commit') this.onsuccess = onBoundary
+        else transaction.on('complete', onBoundary)
+      }
+      db.worldNodes.hook('updating').subscribe(revokeAtBoundary)
+    }, { timing, worldNodeId, candidateConfig })
+    await page.goto('./home/settings?project=' + source.projectId)
+    let client = await connect(page, '授权操作当前工作区')
+    const view = () => invoke(client, 'world_map_get', { worldNodeId })
+    const adopt = (requestKey: string) => invoke(client, 'world_map_adopt', { requestKey, worldNodeId, runId, candidateHash })
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    try {
+      const before = await view()
+      expect(before.result).toMatchObject({ hasSavedMap: true, candidate: { runId, candidateHash } })
+      expect(await nativeMap()).toBe(savedConfig)
+      const interrupted = await adopt('map-approval-revoked-before-commit')
+      expect(interrupted.state).toBe('awaiting_author')
+      await revokeDuringMapWrite('before-commit')
+      await approve()
+      await expect(page.locator('meta[name="mcp-test-map-revocation-before-commit"]')).toHaveAttribute('content', 'before-commit')
+      await waitForOperation(client, interrupted.operationId!, 'application_unavailable', 8_000)
+      expect(await nativeMap()).toBe(savedConfig)
+      await client.close()
+
+      client = await connect(page, '授权操作当前工作区')
+      expect((await view()).result).toMatchObject({ revision: before.result?.revision, hasSavedMap: true, candidate: { runId, candidateHash } })
+      const refused = await waitForOperation(client, interrupted.operationId!, 'not_available', 8_000)
+      expect(refused.operationId).toBe(interrupted.operationId)
+      expect(refused.result).toBeUndefined()
+      expect(await adopt('map-approval-revoked-before-commit')).toEqual(refused)
+      const renewed = await adopt('map-approval-revoked-after-commit')
+      expect(renewed.state).toBe('awaiting_author')
+      expect(renewed.operationId).not.toBe(interrupted.operationId)
+      await revokeDuringMapWrite('after-commit')
+      await approve()
+      await expect(page.locator('meta[name="mcp-test-map-revocation-after-commit"]')).toHaveAttribute('content', 'after-commit')
+      await waitForOperation(client, renewed.operationId!, 'application_unavailable', 8_000)
+      expect(await nativeMap()).toBe(candidateConfig)
+      await client.close()
+
+      client = await connect(page, '授权操作当前工作区')
+      const recovered = await waitForOperation(client, renewed.operationId!, 'committed', 12_000)
+      expect(recovered.result).toMatchObject({ runId, candidateHash, receiptHash: expect.stringMatching(/^[0-9a-f]{64}$/) })
+      expect(await invoke(client, 'operation_get', { operationId: interrupted.operationId })).toEqual(refused)
+      expect(await adopt('map-approval-revoked-after-commit')).toEqual(recovered)
+      const after = await view()
+      expect(after.result).toMatchObject({ hasSavedMap: true, candidate: null })
+      expect(after.result?.revision).not.toBe(before.result?.revision)
+      const nativeDecisions = await page.evaluate(async runId => {
+        const dbPath = '/storyforge/src/lib/db/schema.ts'
+        const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+        return (await db.agentRunEvents.where('runId').equals(runId).toArray()).filter(event =>
+          ['confirmation.recorded', 'adoption.committed', 'verification.accepted'].includes(event.type)).map(event => event.type)
+      }, runId)
+      expect(nativeDecisions.sort()).toEqual(['adoption.committed', 'confirmation.recorded', 'verification.accepted'])
+      const exported = await invoke(client, 'world_map_export_native', { worldNodeId, expectedRevision: after.result?.revision,
+        format: 'json', requestKey: 'export-map-after-revocation' })
+      expect(exported.state).toBe('awaiting_author')
+      await approve()
+      const file = await waitForOperation(client, exported.operationId!, 'completed', 8_000)
+      expect((await readMcpAttachment(client, file.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(candidateConfig)
+    } finally { await client.close() }
+  })
+
   test('MCP uses native map candidate, adoption and PNG for ' + purpose, async ({ page }) => {
     test.setTimeout(150_000)
     await page.addInitScript(() => {
