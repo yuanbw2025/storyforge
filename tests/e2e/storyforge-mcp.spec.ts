@@ -17264,8 +17264,8 @@ test('MCP copies the exact open native worldview and history comparison sides', 
   expect(requests).toBe(2)
 })
 
-test('MCP views and copies exact Markdown from the connected native project reader', async ({ page }) => {
-  test.setTimeout(105_000)
+test('MCP views, copies and opens the editor for exact Markdown in the connected native project', async ({ page }) => {
+  test.setTimeout(115_000)
   await page.addInitScript(() => {
     const writes: string[] = []
     Reflect.set(window, 'markdownReaderCopies', writes)
@@ -17279,7 +17279,7 @@ test('MCP views and copies exact Markdown from the connected native project read
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
   const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
   const approveCopy = () => dialog.getByRole('button', { name: '复制到本机剪贴板', exact: true }).click()
-  type Reader = { sourceId: string; revision: string; label: string; mode: 'reading' | 'source' }
+  type Reader = { sourceId: string; revision: string; label: string; mode: 'reading' | 'source'; canEdit: boolean }
   const fixtures = [
     { purpose: 'independent-work', sectionId: 'info', title: '潮汐协议', source: '## 潮汐协议\r\n\r\n保留 **原文** 和双空格。  ' },
     { purpose: 'world-engine', sectionId: 'history', title: '远港契约', source: '## 远港契约\n\n原港保留编号 e\u0301 与罗盘 🧭。  ' },
@@ -17322,6 +17322,7 @@ test('MCP views and copies exact Markdown from the connected native project read
       const tools = (await reader.listTools()).tools.map(tool => tool.name)
       expect(tools).toContain('storyforge_work_markdown_source_view')
       expect(tools).not.toContain('storyforge_work_markdown_source_copy')
+      expect(tools).not.toContain('storyforge_work_markdown_source_edit_open')
       expect(await invoke(reader, 'work_markdown_source_list')).toEqual({ state: 'available', result: { sources: [] } })
     } finally { await reader.close() }
     await page.getByRole('button', { name: '撤销连接', exact: true }).click()
@@ -17359,6 +17360,9 @@ test('MCP views and copies exact Markdown from the connected native project read
           requestKey: 'cross-project-markdown-source', sourceId: previous.sourceId, expectedRevision: previous.revision,
         })
         expect(foreign.state).toBe('conflict')
+        expect((await invoke(client, 'work_markdown_source_edit_open', {
+          requestKey: 'cross-project-markdown-edit', sourceId: previous.sourceId, expectedRevision: previous.revision,
+        })).state).toBe('conflict')
       }
       const request = await invoke(client, 'work_markdown_source_view', {
         requestKey: 'inspect-native-markdown', sourceId: from.sourceId, expectedRevision: from.revision, mode: 'source',
@@ -17405,6 +17409,48 @@ test('MCP views and copies exact Markdown from the connected native project read
       await waitForOperation(client, stale.operationId!, 'conflict')
       expect(await copies()).toEqual([original])
       await expect(source).toBeVisible()
+      const [editable] = await list()
+      expect(editable).toMatchObject({ sourceId: result.sourceId, mode: 'source', canEdit: true })
+      const readPersisted = () => page.evaluate(async ({ projectId, sectionId }) => {
+        const scopePath = '/storyforge/src/lib/workspace/scope.ts'
+        const { resolveScope } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
+        const schemaPath = '/storyforge/src/lib/db/schema.ts'
+        const { db } = await import(schemaPath) as typeof import('../../src/lib/db/schema')
+        const scope = await resolveScope({ projectId })
+        if (sectionId === 'info') return (await db.works.get(scope.workId))?.description
+        if (sectionId === 'history') return (await db.histories.where('projectId').equals(projectId)
+          .and(row => row.worldId === scope.worldId && row.worldGroupId == null).first())?.overview
+        return (await db.chapters.where('projectId').equals(projectId).and(row => row.workId === scope.workId).first())?.notes
+      }, { projectId, sectionId: fixture.sectionId })
+      const editor = fixture.sectionId === 'info' ? page.getByRole('textbox', { name: '作品简介', exact: true })
+        : fixture.sectionId === 'chapter' ? page.getByRole('textbox', { name: '作者笔记', exact: true })
+          : page.getByPlaceholder(/例如：大唐开元盛世/)
+      const editTarget = { sourceId: editable.sourceId, expectedRevision: editable.revision }
+      const refused = await invoke(client, 'work_markdown_source_edit_open', { ...editTarget, requestKey: 'refuse-native-markdown-edit' })
+      expect(refused.state).toBe('awaiting_author')
+      await dialog.getByRole('button', { name: '拒绝请求', exact: true }).click()
+      await waitForOperation(client, refused.operationId!, 'cancelled')
+      await expect(editor).toHaveCount(0)
+      const editArgs = { ...editTarget, requestKey: 'open-native-markdown-edit' }
+      const editing = await invoke(client, 'work_markdown_source_edit_open', editArgs)
+      expect(editing.state).toBe('awaiting_author')
+      await expect(source).toBeVisible()
+      await expect(dialog.getByText('打开当前字段的原生源码编辑器。', { exact: true })).toBeVisible()
+      await approve()
+      const outcome = await waitForOperation(client, editing.operationId!, 'completed')
+      expect(outcome.result).toMatchObject({ sourceId: editable.sourceId, sourceRevision: editable.revision,
+        label: editable.label, mode: 'editing', windowLocal: true })
+      expect(await invoke(client, 'work_markdown_source_edit_open', editArgs)).toEqual(outcome)
+      await expect(source).toHaveCount(0)
+      await expect(editor).toHaveValue(fixture.source.replace(/\r\n?/g, '\n'))
+      expect(await readPersisted()).toBe(fixture.source)
+      expect((await list()).some(item => item.sourceId === editable.sourceId)).toBe(false)
+      const updatedText = '## ' + fixture.title + '\n\n作者从原生源码编辑器保存。'
+      await editor.fill(updatedText)
+      if (fixture.sectionId === 'info') await page.getByRole('button', { name: '保存后阅读', exact: true }).click()
+      else await editor.blur()
+      await expect.poll(readPersisted).toBe(updatedText)
+      await expect(widget).toBeVisible()
       previous = result
     } finally { await client.close() }
   }

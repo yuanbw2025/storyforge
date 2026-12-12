@@ -14,6 +14,7 @@ interface MountedMarkdownSource {
   value: string
   mode: MarkdownSourceMode
   setMode: (mode: MarkdownSourceMode) => void
+  editor?: { open: () => void; read: () => HTMLTextAreaElement | null }
 }
 
 const sources = new Set<MountedMarkdownSource>()
@@ -23,10 +24,14 @@ export function registerMountedMarkdownSource(source: MountedMarkdownSource) {
   return () => { sources.delete(source) }
 }
 
+export function isVisibleMarkdownControl(element: HTMLElement) {
+  return element.isConnected && !element.closest('details:not([open]), dialog:not([open]), [hidden], [aria-hidden="true"], [inert]')
+    && element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible'
+}
+
 export function listMountedMarkdownSources(scope: WorkspaceScope) {
   return [...sources].filter(({ scope: owner, element }) => (
     owner.projectId === scope.projectId && owner.worldId === scope.worldId && owner.workId === scope.workId
-    && element.isConnected && !element.closest('details:not([open]), dialog:not([open]), [hidden], [aria-hidden="true"], [inert]')
-    && element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible'
+    && isVisibleMarkdownControl(element)
   ))
 }

@@ -242,7 +242,7 @@ type AuthorTextConsent = {
   protectedNames?: string[]
   unchanged?: boolean
   comparePolish?: { warnings: { quote: string; reason: string }[] }
-  markdownMode?: 'reading' | 'source'
+  markdownMode?: 'reading' | 'source' | 'editing'
   field?: AuthorTextFieldConsent
   fields?: AuthorTextFieldConsent[]
   generation?: Pick<McpToolArguments['storyforge_story_core_generate'], 'mode'> & { instruction?: string }
@@ -4510,11 +4510,15 @@ export class McpApplication {
       const { prepareMcpTextComparisonCopy } = await import('./text-comparison')
       pending.comparisonClipboard = prepareMcpTextComparisonCopy(await readAuthorizedWorkspace(this.auth), command.args).review
     }
-    if (command.name === 'storyforge_work_markdown_source_copy' || command.name === 'storyforge_work_markdown_source_view') {
-      const { readMcpMarkdownSource } = await import('./markdown-source')
-      const source = readMcpMarkdownSource(await readAuthorizedWorkspace(this.auth), command.args)
+    if (command.name === 'storyforge_work_markdown_source_copy' || command.name === 'storyforge_work_markdown_source_view'
+      || command.name === 'storyforge_work_markdown_source_edit_open') {
+      const { readMcpEditableMarkdownSource, readMcpMarkdownSource } = await import('./markdown-source')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const source = command.name === 'storyforge_work_markdown_source_edit_open'
+        ? readMcpEditableMarkdownSource(owner, command.args).source : readMcpMarkdownSource(owner, command.args)
       pending.authorText = { field: { label: source.label, value: source.value, currentView: true },
-        ...(command.name === 'storyforge_work_markdown_source_view' && { markdownMode: command.args.mode }) }
+        ...(command.name === 'storyforge_work_markdown_source_view' && { markdownMode: command.args.mode }),
+        ...(command.name === 'storyforge_work_markdown_source_edit_open' && { markdownMode: 'editing' }) }
     }
     if (command.name === 'storyforge_work_scene_outline_acknowledge_summary') {
       const { prepareMcpSceneSummaryReview } = await import('./scene-outline')
@@ -6519,6 +6523,14 @@ export class McpApplication {
         if (!await update({ state: 'completed', result: { ...status, ...(attachment && { attachment }) } })) {
           throw new Error('The native Markdown view result could not be recorded.')
         }
+        return
+      }
+      if (command.name === 'storyforge_work_markdown_source_edit_open') {
+        const { openMcpMarkdownEditor } = await import('./markdown-source')
+        const outcome = await this.window.withLiveAuthorState(async () =>
+          openMcpMarkdownEditor(await readAuthorizedWorkspace(this.auth), this.auth, command.args))
+        markdownViewChanged = true
+        if (!await update(outcome)) throw new Error('The native Markdown editor result could not be recorded.')
         return
       }
       if (isLiveEditorCommand(command)) {

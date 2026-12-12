@@ -61,7 +61,8 @@ export default function MarkdownDraftField({ value, disabled, onCommit, children
     if (editor) { editor.focus({ preventScroll: true }); editorReady.current?.(editor) }
   }, [editing])
   const finish = () => { void commit().catch(() => undefined) }
-  if (!editing) return <MarkdownReadView value={value} label={label} sourceScope={sourceScope} readOnly={disabled} onRequestEdit={begin} />
+  if (!editing) return <MarkdownReadView value={value} label={label} sourceScope={sourceScope} readOnly={disabled}
+    onRequestEdit={begin} readEditor={() => editorRoot.current?.querySelector('textarea') ?? null} />
   return <div ref={editorRoot} className="min-w-0" onInputCapture={() => { revision.current++ }}
     onCompositionStartCapture={() => { composing.current = true; setUnsynced(true) }}
     onCompositionEndCapture={() => { composing.current = false; revision.current++ }}

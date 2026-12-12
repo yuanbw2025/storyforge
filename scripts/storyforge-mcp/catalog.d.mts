@@ -524,6 +524,7 @@ export interface McpToolArguments {
   storyforge_work_markdown_source_list: Record<string, never>
   storyforge_work_markdown_source_copy: RequestKey & ExpectedRevision & { sourceId: string }
   storyforge_work_markdown_source_view: McpToolArguments['storyforge_work_markdown_source_copy'] & { mode: 'reading' | 'source' }
+  storyforge_work_markdown_source_edit_open: McpToolArguments['storyforge_work_markdown_source_copy']
   storyforge_work_editor_mode_change: RequestKey & { chapterId: number; expectedEditorRevision: string; mode: 'richtext' | 'preview' | 'source' }
   storyforge_work_editor_position_change: RequestKey & { chapterId: number; expectedEditorRevision: string;
     target: import('../../src/lib/editor/mounted-chapter-editor').ChapterEditorPositionTarget }

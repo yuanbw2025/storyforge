@@ -12,6 +12,7 @@ export interface MarkdownReadViewProps {
   label?: string
   sourceField?: LocalSaveIdentityV1
   sourceScope?: WorkspaceScope | null
+  readEditor?: () => HTMLTextAreaElement | null
   /** Notification only. This component neither saves nor changes the source. */
   onRequestEdit?: (original: string) => void
 }
@@ -77,7 +78,7 @@ function renderMarkdown(value: string): ReactNode {
 
 /** Stateless source authority: rendering, selection, source view/copy and edit
  * requests never infer field admission, a saved state, or persistence rights. */
-export default function MarkdownReadView({ value, readOnly = false, label, sourceField, sourceScope, onRequestEdit }: MarkdownReadViewProps) {
+export default function MarkdownReadView({ value, readOnly = false, label, sourceField, sourceScope, readEditor, onRequestEdit }: MarkdownReadViewProps) {
   const projectScope = useContext(MarkdownProjectScope)
   const content = useMemo(() => renderMarkdown(value), [value])
   const root = useRef<HTMLElement>(null)
@@ -88,13 +89,18 @@ export default function MarkdownReadView({ value, readOnly = false, label, sourc
   const pointer = useRef({ x: 0, y: 0, moved: false })
   const cancelClick = useCallback(() => { if (clickTimer.current != null) clearTimeout(clickTimer.current); clickTimer.current = null }, [])
   const setMode = useCallback((mode: MarkdownSourceMode) => { cancelClick(); setSourceVisible(mode === 'source') }, [cancelClick])
+  const openEditor = useCallback(() => {
+    cancelClick()
+    if (!readOnly) onRequestEdit?.(value)
+  }, [cancelClick, onRequestEdit, readOnly, value])
   useLayoutEffect(() => {
     const scope = sourceScope === null ? null : sourceField ?? sourceScope ?? projectScope
     if (!scope || !root.current) return
     sourceId.current ??= crypto.randomUUID()
     return registerMountedMarkdownSource({ id: sourceId.current, scope, element: root.current, field: sourceField,
-      label: label ?? sourceField?.field ?? 'Markdown 源码', value, mode: sourceVisible ? 'source' : 'reading', setMode })
-  }, [label, projectScope, setMode, sourceField, sourceScope, sourceVisible, value])
+      label: label ?? sourceField?.field ?? 'Markdown 源码', value, mode: sourceVisible ? 'source' : 'reading', setMode,
+      ...(!readOnly && onRequestEdit && readEditor && { editor: { open: openEditor, read: readEditor } }) })
+  }, [label, onRequestEdit, openEditor, projectScope, readEditor, readOnly, setMode, sourceField, sourceScope, sourceVisible, value])
   useEffect(() => () => cancelClick(), [value, readOnly, onRequestEdit, cancelClick])
   const request = (event: MouseEvent<HTMLDivElement>) => {
     cancelClick()
@@ -117,7 +123,7 @@ export default function MarkdownReadView({ value, readOnly = false, label, sourc
     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '.75em', fontSize: '.8em' }}>
       <button type="button" aria-label={sourceVisible ? '返回阅读' : '查看源码'} aria-expanded={sourceVisible} onClick={() => setMode(sourceVisible ? 'reading' : 'source')}>{sourceVisible ? '返回阅读' : '查看源码'}</button>
       <button type="button" onClick={() => { cancelClick(); void copy() }}>复制源码</button>
-      {!readOnly && onRequestEdit && <button type="button" onClick={() => { cancelClick(); onRequestEdit(value) }}>编辑源码</button>}
+      {!readOnly && onRequestEdit && <button type="button" onClick={openEditor}>编辑源码</button>}
       <span role="status">{copyResult?.value === value ? copyResult.status : ''}</span>
     </div>
     <div data-markdown-body onClick={request} onDoubleClick={cancelClick}

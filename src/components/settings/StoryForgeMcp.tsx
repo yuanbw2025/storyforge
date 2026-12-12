@@ -202,6 +202,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_text_comparison_copy: '复制当前对照的完整一侧',
   storyforge_work_markdown_source_view: '切换项目 Markdown 源码视图',
   storyforge_work_markdown_source_copy: '复制项目 Markdown 源码',
+  storyforge_work_markdown_source_edit_open: '打开项目 Markdown 源码编辑器',
   storyforge_work_editor_context_read: '共享章节上下文预览',
   storyforge_work_editor_settings_search: '确认披露本章的设定查询结果',
   storyforge_work_editor_mode_change: '切换当前正文的编辑模式',
@@ -774,6 +775,7 @@ function AuthorTextReview({ edit, zh }: { edit: NonNullable<McpApproval['authorT
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
     {edit.markdownMode === 'source' && <p>{zh ? '打开源码，向当前 MCP 连接提供原文附件。' : 'Show the source and share its original text with this MCP connection.'}</p>}
     {edit.markdownMode === 'reading' && <p>{zh ? '返回应用的 Markdown 阅读视图。' : 'Return to the native Markdown reading view.'}</p>}
+    {edit.markdownMode === 'editing' && <p>{zh ? '打开当前字段的原生源码编辑器。' : 'Open the native source editor for this field.'}</p>}
     {fields.map(field => <div key={field.label}>
       <p className="font-medium">{field.label}</p>
       <p>{field.currentView ? (zh ? '当前状态' : 'Current state') : (zh ? '已保存内容' : 'Saved text')}</p>
