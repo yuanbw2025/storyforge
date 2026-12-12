@@ -27,6 +27,7 @@ import {
   formatWorkshopCanonCatalog,
   OUTLINE_WORKSHOP_STAGE_META,
   OUTLINE_WORKSHOP_STAGES,
+  outlineWorkshopModelCategory,
   rewindWorkshopArtifacts,
   type OutlineWorkshopArtifacts,
   type OutlineWorkshopStage,
@@ -210,13 +211,14 @@ export default function ChapterOutlineWorkshop({
     })
   }, [characters, evidence, generatedDraft])
 
-  const buildNode = useCallback((stage: OutlineWorkshopStage, executionAI: Pick<typeof ai, 'start'> = ai) => {
+  const buildNode = useCallback((stage: OutlineWorkshopStage, prepareDispatch?: Parameters<typeof createOutlineWorkshopNode>[0]['prepareDispatch']) => {
     if (project.id == null || chapter.id == null) throw new Error('章节身份缺失。')
     return createOutlineWorkshopNode({
       stage,
       projectId: project.id,
       chapterIdentity: chapter.id,
-      ai: executionAI,
+      ai,
+      prepareDispatch,
       qualityGate: stage === 'quality'
         ? output => evaluate(output).gate
         : undefined,
@@ -244,25 +246,24 @@ export default function ChapterOutlineWorkshop({
     const restoreView = () => writeView(() => { setDraft(draft); setPromptPreview(promptPreview) })
     let dispatchAllowed = false
     const transport: StreamResult = {}
-    const executionAI: Pick<typeof ai, 'start'> = control ? {
-      start(actualMessages, override, meta) {
-        const request = { ...meta, transportRetryPolicy: 'none' as const }
-        const resolution = resolveRequestConfig({ ...useAIConfigStore.getState().config, ...override }, request)
-        transport.beforeModelDispatch = async () => {
-          control.signal.throwIfAborted()
-          if (runRef.current !== runId) throw new DOMException('Workshop step stopped', 'AbortError')
-          await control.beforeDispatch(resolution.config)
-          control.signal.throwIfAborted()
-          if (runRef.current !== runId) throw new DOMException('Workshop step stopped', 'AbortError')
-          dispatchAllowed = true
-        }
-        return ai.start(actualMessages, override, request, resolution, transport)
-      },
-    } : ai
+    const prepareDispatch = control ? () => {
+      const resolution = resolveRequestConfig(useAIConfigStore.getState().config, {
+        projectId: project.id, category: outlineWorkshopModelCategory(runningStage), transportRetryPolicy: 'none',
+      })
+      transport.beforeModelDispatch = async () => {
+        control.signal.throwIfAborted()
+        if (runRef.current !== runId) throw new DOMException('Workshop step stopped', 'AbortError')
+        await control.beforeDispatch(resolution.config)
+        control.signal.throwIfAborted()
+        if (runRef.current !== runId) throw new DOMException('Workshop step stopped', 'AbortError')
+        dispatchAllowed = true
+      }
+      return [resolution, transport] as const
+    } : undefined
     control?.signal.addEventListener('abort', stop, { once: true })
     try {
       const result = await runGenerationNode(
-        buildNode(runningStage, executionAI),
+        buildNode(runningStage, prepareDispatch),
         prepared,
         { messages },
       )

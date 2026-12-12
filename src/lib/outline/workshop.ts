@@ -428,6 +428,10 @@ export function evaluateWorkshopQuality(input: {
 }
 
 type WorkshopAI = Pick<UseAIStreamReturn, 'start'>
+type WorkshopDispatch = readonly [
+  resolution: NonNullable<Parameters<WorkshopAI['start']>[3]>,
+  result: NonNullable<Parameters<WorkshopAI['start']>[4]>,
+]
 
 export function outlineWorkshopModelCategory(stage: OutlineWorkshopStage) {
   return stage === 'quality' ? 'review.outline-workshop' : `outline.workshop.${stage}` as const
@@ -438,17 +442,32 @@ export function createOutlineWorkshopNode(input: {
   projectId: number
   chapterIdentity: number
   ai: WorkshopAI
+  prepareDispatch?: () => WorkshopDispatch
   qualityGate?: (output: string) => GenerationGateResult
 }): GenerationNode<OutlineWorkshopNodeInput, string> {
-  const { stage, projectId, chapterIdentity, ai, qualityGate } = input
+  const { stage, projectId, chapterIdentity, ai, prepareDispatch, qualityGate } = input
+  const run = (messages: ChatMessage[]) => {
+    const [resolution, result] = prepareDispatch?.() ?? []
+    const meta = { projectId, ...(prepareDispatch && { transportRetryPolicy: 'none' as const }) }
+    switch (stage) {
+      case 'scan':
+        return ai.start(messages, undefined, { ...meta, formalEntryId: 'outline.workshop.scan', category: 'outline.workshop.scan' }, resolution, result)
+      case 'motivation':
+        return ai.start(messages, undefined, { ...meta, formalEntryId: 'outline.workshop.motivation', category: 'outline.workshop.motivation' }, resolution, result)
+      case 'collision':
+        return ai.start(messages, undefined, { ...meta, formalEntryId: 'outline.workshop.collision', category: 'outline.workshop.collision' }, resolution, result)
+      case 'quality':
+        return ai.start(messages, undefined, { ...meta, formalEntryId: 'outline.workshop.quality', category: 'review.outline-workshop' }, resolution, result)
+      case 'scenes':
+        return ai.start(messages, undefined, { ...meta, formalEntryId: 'outline.workshop.scenes', category: 'outline.workshop.scenes' }, resolution, result)
+    }
+  }
   return {
     id: `outline.workshop.${stage}:${chapterIdentity}`,
     kind: `outline.workshop.${stage}`,
     editableInput: true,
     assembleInput: nodeInput => buildOutlineWorkshopMessages(stage, nodeInput),
-    run: messages => ai.start(messages, undefined, {
-      formalEntryId: `outline.workshop.${stage}`, category: outlineWorkshopModelCategory(stage), projectId,
-    }),
+    run,
     gate: stage === 'quality' && qualityGate ? qualityGate : undefined,
   }
 }
