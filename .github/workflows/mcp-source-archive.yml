@@ -15,6 +15,10 @@ on:
         description: 'Verify installed packages on Apple Silicon, Intel Mac, Windows and Arch Linux'
         type: boolean
         default: false
+      project_distribution:
+        description: 'Verify both source formats and all four installed packages at the same commit'
+        type: boolean
+        default: false
   push:
     branches:
       - 'feat/storyforge-external-mcp-*'
@@ -27,12 +31,12 @@ permissions:
 
 jobs:
   source-development:
-    name: ${{ inputs.windows_installer_only && 'Installed Windows MCP checks' || (inputs.additional_desktop_only || inputs.desktop_only) && format('Installed desktop MCP on {0}', matrix.os) || format('Source development on {0}', matrix.os) }}
+    name: ${{ inputs.windows_installer_only && 'Installed Windows MCP checks' || (inputs.additional_desktop_only || inputs.desktop_only || matrix.os == 'macos-15-intel') && format('Installed desktop MCP on {0}', matrix.os) || format('Source development on {0}', matrix.os) }}
     strategy:
       fail-fast: false
       matrix:
         # Keep the Linux image compatible with the locked Chromium dependencies.
-        os: ${{ fromJSON(inputs.windows_installer_only && '["windows-latest"]' || inputs.additional_desktop_only && '["ubuntu-24.04","macos-15-intel"]' || inputs.desktop_only && '["ubuntu-24.04","windows-latest","macos-15","macos-15-intel"]' || '["ubuntu-24.04","windows-latest","macos-15"]') }}
+        os: ${{ fromJSON(inputs.windows_installer_only && '["windows-latest"]' || inputs.additional_desktop_only && '["ubuntu-24.04","macos-15-intel"]' || (inputs.desktop_only || inputs.project_distribution) && '["ubuntu-24.04","windows-latest","macos-15","macos-15-intel"]' || '["ubuntu-24.04","windows-latest","macos-15"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults:
@@ -43,7 +47,8 @@ jobs:
       ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       STORYFORGE_MCP_CAPTURE_COVERAGE: '1'
-      STORYFORGE_MCP_INSTALLERS_ONLY: ${{ inputs.windows_installer_only || inputs.additional_desktop_only || inputs.desktop_only }}
+      STORYFORGE_MCP_INSTALLERS_ONLY: ${{ inputs.windows_installer_only || inputs.additional_desktop_only || inputs.desktop_only || matrix.os == 'macos-15-intel' }}
+      STORYFORGE_MCP_SOURCE_CASES: 'MCP imports a user-selected native backup|MCP uses native map candidate, adoption and PNG for (independent-work|world-engine)|MCP recovers only the original native world map rejection|MCP creates adaptations directly from original text'
       GIT_CONFIG_COUNT: '1'
       GIT_CONFIG_KEY_0: core.longpaths
       GIT_CONFIG_VALUE_0: 'true'
@@ -136,7 +141,7 @@ jobs:
           cd "$STORYFORGE_ARCHIVE_SOURCE"
           PLAYWRIGHT_JSON_OUTPUT_FILE="$STORYFORGE_SOURCE_EVIDENCE/archive-playwright.json" \
             npx playwright test tests/e2e/storyforge-mcp.spec.ts --project=chromium --workers=1 --retries=0 --reporter=line,json \
-            --grep 'MCP imports a user-selected native backup|MCP uses native map candidate, adoption and PNG for (independent-work|world-engine)|MCP recovers only the original native world map rejection'
+            --grep "$STORYFORGE_MCP_SOURCE_CASES"
       - name: Clone the same commit into a separate directory
         if: always() && env.STORYFORGE_SOURCE_EVIDENCE != ''
         run: |
@@ -164,7 +169,7 @@ jobs:
           fi
           PLAYWRIGHT_JSON_OUTPUT_FILE="$STORYFORGE_SOURCE_EVIDENCE/clone-playwright.json" \
             npx playwright test tests/e2e/storyforge-mcp.spec.ts --project=chromium --workers=1 --retries=0 --reporter=line,json \
-            --grep 'MCP imports a user-selected native backup|MCP uses native map candidate, adoption and PNG for (independent-work|world-engine)|MCP recovers only the original native world map rejection'
+            --grep "$STORYFORGE_MCP_SOURCE_CASES"
       - name: Install locked dependencies for the desktop package
         if: env.STORYFORGE_MCP_INSTALLERS_ONLY == 'true'
         run: |
@@ -222,7 +227,7 @@ jobs:
           node scripts/storyforge-mcp/desktop-smoke.mjs "$installed/StoryForge.exe" \
             | tee "$STORYFORGE_SOURCE_EVIDENCE/installer-smoke.json"
       - name: Install and verify the Arch Linux desktop package in the background
-        if: (inputs.additional_desktop_only || inputs.desktop_only) && runner.os == 'Linux' && env.STORYFORGE_CLONE_SOURCE != ''
+        if: (inputs.additional_desktop_only || inputs.desktop_only || inputs.project_distribution) && runner.os == 'Linux' && env.STORYFORGE_CLONE_SOURCE != ''
         run: |
           cd "$STORYFORGE_CLONE_SOURCE"
           NODE_OPTIONS=--max-old-space-size=6500 npm run build:linux

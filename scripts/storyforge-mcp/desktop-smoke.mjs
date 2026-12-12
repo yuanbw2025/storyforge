@@ -82,11 +82,11 @@ try {
   /** @param {number} [id] */
   const settings = id => origin + 'home/settings' + (id == null ? '' : '?project=' + id)
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认', exact: true })
-  /** @param {string} button @param {number} [projectId] @param {boolean} [reload] */
-  async function chooseGrant(button, projectId, reload = true) {
+  /** @param {string} button @param {number} [projectId] @param {boolean} [reload] @param {string} [url] */
+  async function chooseGrant(button, projectId, reload = true, url = settings(projectId)) {
     await closeClient()
-    if (reload) await page.goto(settings(projectId))
-    else assert.equal(page.url(), settings(projectId))
+    if (reload) await page.goto(url)
+    else assert.equal(page.url(), url)
     await page.getByRole('button', { name: button, exact: true }).click({ timeout: 30_000 })
     await page.getByRole('button', { name: '复制 MCP JSON', exact: true }).click()
     const config = await page.evaluate(() => {
@@ -347,9 +347,69 @@ try {
   assert.equal((await invoke('project_import_backup', { requestKey })).operationId, imported.operationId)
   await chooseGrant('授权导入新工作区')
   assert.deepEqual(await settled(imported.operationId, 'committed'), committed)
+
+  const originals = [
+    { mode: 'text', title: '安装版剧本原作', page: 'script', excerpt: '白帆从北堤外驶过。',
+      target: { medium: 'screenplay', format: 'series', episodeCount: 2, targetMinutesPerEpisode: 18 } },
+    { mode: 'file', title: '安装版漫画原作', page: 'comic', excerpt: '一盏灯在海堤边亮起。',
+      target: { medium: 'comic', readingDirection: 'rtl', chapterCount: 2 } },
+  ]
+  const made = []
+  await chooseGrant('授权创建新工作区')
+  for (const original of originals) {
+    const requestKey = 'desktop-direct-adaptation-' + original.target.medium
+    const text = '第一章 远岸\n' + original.excerpt
+    const opened = await invoke('workspace_create_adaptation_from_original', { requestKey, creation: {
+      source: original.mode, title: original.title, target: original.target, ...(original.mode === 'text' && { text }),
+    } })
+    assert.equal(opened.state, 'awaiting_author')
+    const sourceDigest = createHash('sha256').update(text).digest('hex')
+    if (original.mode === 'file') {
+      const filename = '安装版改编原作.txt'
+      await dialog.getByLabel('选择 MCP 改编原作文件', { exact: true })
+        .setInputFiles({ name: filename, mimeType: 'text/plain', buffer: Buffer.from(text) })
+      await expect(dialog.getByText(filename, { exact: true })).toBeVisible()
+      const preview = await invoke('operation_get', { operationId: opened.operationId })
+      assert.equal(preview.result.sha256, sourceDigest)
+      assert.equal(JSON.stringify(preview.result).includes(original.excerpt), false)
+      await dialog.getByRole('button', { name: '确认导入', exact: true }).click()
+    } else await approve()
+    const readback = await settled(opened.operationId, 'committed')
+    const { source, adaptation } = readback
+    assert.equal(source.digest, sourceDigest)
+    assert.equal(source.projectId, adaptation.projectId)
+    assert.equal(source.worldId, adaptation.worldId)
+    assert.notEqual(source.workId, adaptation.workId)
+    assert.equal(adaptation.medium, original.target.medium)
+    assert.equal(adaptation.title, original.title)
+    made.push({ original, operationId: opened.operationId, readback })
+  }
+  assert.equal(new Set(made.map(item => item.readback.source.projectId)).size, originals.length)
+  await chooseGrant('授权创建新工作区')
+  for (const item of made) assert.deepEqual(await settled(item.operationId, 'committed'), item.readback)
+  for (const { original, readback: { adaptation, source } } of made) {
+    await chooseGrant('授权读取当前工作区', undefined, true, origin + original.page + '/settings?work=' + adaptation.workId)
+    const { result: frozen } = await invoke('adaptation_get')
+    assert.equal(frozen.workId, adaptation.workId)
+    assert.equal(frozen.sourceWorkId, source.workId)
+    assert.equal(frozen.manifestHash, adaptation.manifestHash)
+    const chapter = frozen.sourceUnits.find(unit => unit.sourceKind === 'chapter')
+    assert.ok(chapter)
+    const disclosure = await invoke('adaptation_source_read', { requestKey: 'desktop-direct-adaptation-source-' + original.target.medium,
+      manifestVersion: frozen.manifestVersion, manifestHash: frozen.manifestHash, sourceUnitKeys: [chapter.sourceUnitKey] })
+    assert.equal(disclosure.state, 'awaiting_author')
+    assert.equal(disclosure.result, undefined)
+    await approve()
+    const { attachment } = await settled(disclosure.operationId, 'completed')
+    const payload = JSON.parse((await bytes(attachment)).toString('utf8'))
+    assert.equal(payload.sourceManifestHash, adaptation.manifestHash)
+    assert.equal(payload.units[0].content, '章节：' + chapter.label + '\n正文：\n' + original.excerpt)
+  }
   assert.ok(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().every(window => !window.isVisible())))
   console.log(JSON.stringify({ packagedApp: true, platform: process.platform, hiddenWindow: true, isolatedOrigin: origin, modelCalls, mapProducts: cases.map(entry => entry.product),
     verifiedPng: cases.length, verifiedRejectedCandidates: cases.length, nativeBackupRoundtrip: true, readbackAfterReload: true,
+    directAdaptations: { created: originals.map(item => item.target.medium), originalFilePrivateBeforeApproval: true,
+      exactFrozenSources: made.length, receiptsAfterReload: made.length },
     projectScope: { globalGrantCount: 3, blockedDeviceAndPublishedCommunity: true, blockedWorkspaceSubmission: cases.length },
     authorBoundaries: { verifiedWrongWorkspaceReads: 2, verifiedStaleMapApprovals: cases.length,
       verifiedSameKeyConflicts: cases.length, verifiedWithdrawalsBeforeModelDispatch: cases.length,
