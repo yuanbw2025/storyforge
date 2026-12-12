@@ -1,10 +1,17 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { Fragment, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { Lexer, type MarkedToken, type Token } from 'marked'
+import type { LocalSaveIdentityV1 } from '../../lib/authoring/local-save-evidence'
 import { markdownReadHrefV1, markdownReadTextV1 } from '../../lib/authoring/markdown-read-safety'
+import { writeNativeClipboardText } from '../../lib/clipboard'
+import { MarkdownProjectScope, registerMountedMarkdownSource, type MarkdownSourceMode } from '../../lib/editor/mounted-markdown-source'
+import type { WorkspaceScope } from '../../lib/types'
 
 export interface MarkdownReadViewProps {
   value: string
   readOnly?: boolean
+  label?: string
+  sourceField?: LocalSaveIdentityV1
+  sourceScope?: WorkspaceScope | null
   /** Notification only. This component neither saves nor changes the source. */
   onRequestEdit?: (original: string) => void
 }
@@ -70,13 +77,24 @@ function renderMarkdown(value: string): ReactNode {
 
 /** Stateless source authority: rendering, selection, source view/copy and edit
  * requests never infer field admission, a saved state, or persistence rights. */
-export default function MarkdownReadView({ value, readOnly = false, onRequestEdit }: MarkdownReadViewProps) {
+export default function MarkdownReadView({ value, readOnly = false, label, sourceField, sourceScope, onRequestEdit }: MarkdownReadViewProps) {
+  const projectScope = useContext(MarkdownProjectScope)
   const content = useMemo(() => renderMarkdown(value), [value])
+  const root = useRef<HTMLElement>(null)
+  const sourceId = useRef<string>(null)
   const [sourceVisible, setSourceVisible] = useState(false)
   const [copyResult, setCopyResult] = useState<{ value: string; status: string } | null>(null)
   const clickTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pointer = useRef({ x: 0, y: 0, moved: false })
   const cancelClick = useCallback(() => { if (clickTimer.current != null) clearTimeout(clickTimer.current); clickTimer.current = null }, [])
+  const setMode = useCallback((mode: MarkdownSourceMode) => { cancelClick(); setSourceVisible(mode === 'source') }, [cancelClick])
+  useLayoutEffect(() => {
+    const scope = sourceScope === null ? null : sourceField ?? sourceScope ?? projectScope
+    if (!scope || !root.current) return
+    sourceId.current ??= crypto.randomUUID()
+    return registerMountedMarkdownSource({ id: sourceId.current, scope, element: root.current, field: sourceField,
+      label: label ?? sourceField?.field ?? 'Markdown 源码', value, mode: sourceVisible ? 'source' : 'reading', setMode })
+  }, [label, projectScope, setMode, sourceField, sourceScope, sourceVisible, value])
   useEffect(() => () => cancelClick(), [value, readOnly, onRequestEdit, cancelClick])
   const request = (event: MouseEvent<HTMLDivElement>) => {
     cancelClick()
@@ -92,12 +110,12 @@ export default function MarkdownReadView({ value, readOnly = false, onRequestEdi
   }
   const copy = async () => {
     setCopyResult(null)
-    try { await navigator.clipboard.writeText(value); setCopyResult({ value, status: '源码已复制' }) }
+    try { await writeNativeClipboardText(value); setCopyResult({ value, status: '源码已复制' }) }
     catch { setCopyResult({ value, status: '复制失败，可查看源码后选择复制' }) }
   }
-  return <section data-markdown-read-view style={{ minWidth: 0, maxWidth: '100%' }}>
+  return <section ref={root} data-markdown-read-view style={{ minWidth: 0, maxWidth: '100%' }}>
     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '.75em', fontSize: '.8em' }}>
-      <button type="button" aria-label={sourceVisible ? '返回阅读' : '查看源码'} aria-expanded={sourceVisible} onClick={() => { cancelClick(); setSourceVisible(current => !current) }}>{sourceVisible ? '返回阅读' : '查看源码'}</button>
+      <button type="button" aria-label={sourceVisible ? '返回阅读' : '查看源码'} aria-expanded={sourceVisible} onClick={() => setMode(sourceVisible ? 'reading' : 'source')}>{sourceVisible ? '返回阅读' : '查看源码'}</button>
       <button type="button" onClick={() => { cancelClick(); void copy() }}>复制源码</button>
       {!readOnly && onRequestEdit && <button type="button" onClick={() => { cancelClick(); onRequestEdit(value) }}>编辑源码</button>}
       <span role="status">{copyResult?.value === value ? copyResult.status : ''}</span>

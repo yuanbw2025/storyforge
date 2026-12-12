@@ -106,6 +106,7 @@ export default function NotePanel({ projectId, chapterId, onClose }: Props) {
               key={note.id}
               note={note}
               scope={view.scope ?? undefined}
+              sourceScope={currentOwner ? loadedScope : null}
               onUpdate={(data) => updateNote(note.id!, data, { scope: view.scope ?? undefined })}
               onDelete={() => command(() => deleteNote(note.id!, view.scope ?? undefined))}
               onTogglePin={() => command(() => togglePin(note.id!, view.scope ?? undefined))}
@@ -119,9 +120,10 @@ export default function NotePanel({ projectId, chapterId, onClose }: Props) {
   )
 }
 
-function NoteCard({ note, scope, onUpdate, onDelete, onTogglePin }: {
+function NoteCard({ note, scope, sourceScope, onUpdate, onDelete, onTogglePin }: {
   note: Note
   scope?: WorkspaceScope
+  sourceScope: WorkspaceScope | null
   onUpdate: (data: Partial<Note>) => Promise<void>
   onDelete: () => void
   onTogglePin: () => void
@@ -133,7 +135,7 @@ function NoteCard({ note, scope, onUpdate, onDelete, onTogglePin }: {
   return (
     <div className={`rounded-lg p-3 ${colorStyle.bg} ${colorStyle.text} transition-all`}>
       <div className="flex items-start gap-2">
-        <AcknowledgedTextField markdownRead label={`便签${note.id}内容`} value={note.content} rows={2} placeholder="写点什么..." localSave={localSave('content')}
+        <AcknowledgedTextField markdownRead label={`便签${note.id}内容`} value={note.content} rows={2} placeholder="写点什么..." localSave={localSave('content')} sourceScope={sourceScope}
           className={`w-full bg-transparent resize-none outline-none text-xs ${colorStyle.text} placeholder:opacity-50`}
           onCommit={(content, _expected, intent) => intent && scope
             ? useNoteStore.getState().updateNote(note.id!, { content }, { scope, confirmation: intent })

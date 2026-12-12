@@ -95,6 +95,7 @@ import { effectiveNovelProfile, effectiveWorkKind } from '../lib/workspace/work-
 import LongformLayout from '../components/longform/LongformLayout'
 import { LONGFORM_SECTIONS, LONGFORM_SETTINGS, LONGFORM_VERSIONS, longformWorkspacePath, sectionForModule, type LongformSection, type LongformMode } from '../components/longform/navigation'
 import { useMountedProjectSection } from '../lib/workspace/mounted-project-section'
+import { MarkdownProjectScope } from '../lib/editor/mounted-markdown-source'
 const LongformWorlds = lazy(() => import('../components/longform/LongformWorlds'))
 
 export default function WorkspacePage({ embeddedProjectId, embeddedModule, embeddedToolsTarget }: { embeddedProjectId?: number; embeddedModule?: SidebarModule; embeddedToolsTarget?: HTMLElement | null } = {}) {
@@ -660,7 +661,11 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
     && longMode === 'steps'
     && ['world-rules', 'worldview-origin', 'worldview-natural', 'worldview-humanity', 'history'].includes(activeModule)
   const layoutProps = isLongform ? { title: activeWork.title, section: longSection, mode: longMode, module: activeModule, hiddenModules, onSection: changeLongSection, onMode: changeLongMode, onModule: selectModule, onNavigate: (path: string) => afterPendingEdits(() => navigate(path), '编辑保存失败'), onHome: () => afterPendingEdits(() => navigate('/'), '编辑保存失败') } : {}
+  const markdownScope = activeWork?.id != null && project.id != null && activeWork.projectId === project.id
+    && activeWork.worldId === project.activeWorldId && activeWork.id === project.activeWorkId
+    ? { projectId: project.id, worldId: activeWork.worldId, workId: activeWork.id } : null
   return (
+    <MarkdownProjectScope.Provider value={markdownScope}>
     <Layout {...layoutProps as React.ComponentProps<typeof LongformLayout>}>
     <div data-workspace-ready={embeddedProjectId ? 'world' : 'longform'} className={isLongform || embeddedProjectId ? 'h-full flex min-w-0' : 'h-screen bg-bg-base flex overflow-hidden'}>
       {/* 左侧导航 */}
@@ -784,5 +789,6 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
       )}
     </div>
     </Layout>
+    </MarkdownProjectScope.Provider>
   )
 }

@@ -230,7 +230,7 @@ export default function HistoryTimelineEventCard({
                 onChange={(description, intent) => intent ? onChange({ description }, intent) : onChange({ description })}
                 placeholder="作者打磨好的最终条目内容，将作为 AI 写作的历史背景注入。例如：『公元 712 年，李隆基即位为唐玄宗，开元之治始。』"
                 className="w-full h-24 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
-              /> : <MarkdownReadView value={event.description} readOnly />}
+              /> : <MarkdownReadView value={event.description} label={`${event.title} · 事件描述`} sourceField={localSaves?.description?.identity} readOnly />}
             </div>
 
             <div>
@@ -241,7 +241,7 @@ export default function HistoryTimelineEventCard({
                 onChange={impact => onChange({ impact })}
                 placeholder="该事件如何推动主角剧情，或者对架空世界线产生什么影响..."
                 className="w-full h-20 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
-              /> : <MarkdownReadView value={event.impact ?? ''} readOnly />}
+              /> : <MarkdownReadView value={event.impact ?? ''} label={`${event.title} · 影响`} sourceScope={localSaves?.description?.identity} readOnly />}
             </div>
 
             <div>
@@ -264,7 +264,7 @@ export default function HistoryTimelineEventCard({
                 onChange={(conceptNote, intent) => intent ? onChange({ conceptNote }, intent) : onChange({ conceptNote })}
                 placeholder="描述你为这条事件想达到的效果、能接受的艺术改造或架空范围、希望保留 / 偏离的史实点。例如：『允许把火药提前到本朝；其余制度仍按真实唐制写。』"
                 className="w-full h-24 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
-              /> : <MarkdownReadView value={event.conceptNote ?? ''} readOnly />}
+              /> : <MarkdownReadView value={event.conceptNote ?? ''} label={`${event.title} · 概念备注`} sourceField={localSaves?.conceptNote?.identity} readOnly />}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

@@ -4,12 +4,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useBeforeUnload } from '../../hooks/useBeforeUnload'
 import { registerPendingDraftFlusherV1 } from '../../lib/authoring/pending-edit-coordinator'
 import MarkdownReadView from './MarkdownReadView'
+import type { WorkspaceScope } from '../../lib/types'
 
 import { LocalSaveStatus } from './InlineEdit'
 import { localSaveIdentityKeyV1, matchingLocalSaveAckV1, type LocalSaveContractV1, type LocalSaveIntentV1, type LocalSaveAckV1, type LocalSaveWitnessV1 } from '../../lib/authoring/local-save-evidence'
 
 export interface AcknowledgedTextFieldProps {
   localSave?: LocalSaveContractV1
+  sourceScope?: WorkspaceScope | null
   label: string
   rows?: number
   value: unknown
@@ -23,7 +25,7 @@ export interface AcknowledgedTextFieldProps {
   markdownRead?: boolean
 }
 
-export default function AcknowledgedTextField({ label, rows, value, onCommit, input, inputType, autoGrow, choices, placeholder, className, markdownRead = false, localSave }: AcknowledgedTextFieldProps) {
+export default function AcknowledgedTextField({ label, rows, value, onCommit, input, inputType, autoGrow, choices, placeholder, className, markdownRead = false, localSave, sourceScope }: AcknowledgedTextFieldProps) {
   const contractRef = useRef(localSave), editContract = useRef(localSave)
   contractRef.current = localSave
   const expectedWitness = useRef<LocalSaveWitnessV1 | null>(null)
@@ -114,7 +116,8 @@ export default function AcknowledgedTextField({ label, rows, value, onCommit, in
     : confirmed?.present && confirmed.value === draft && localSave && localSaveIdentityKeyV1(confirmed.identity) === localSaveIdentityKeyV1(localSave.identity) ? 'saved' : 'unconfirmed'
   const feedback = localSave ? <LocalSaveStatus status={status} error={error} retryLabel={`重试保存${label}`} retry={() => finishReading(true)} /> : null
   if (markdownEnabled && reading && draft.length > 0 && !dirty.current && !saving && !composing && !error) {
-    return <div className="flex-1 min-w-0 text-xs text-text-primary"><MarkdownReadView value={draft} onRequestEdit={() => setReading(false)} />{feedback}</div>
+    return <div className="flex-1 min-w-0 text-xs text-text-primary"><MarkdownReadView value={draft} label={label}
+      sourceField={localSave?.identity} sourceScope={sourceScope} onRequestEdit={() => setReading(false)} />{feedback}</div>
   }
   const controlProps = {
     value: draft,

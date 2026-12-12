@@ -289,7 +289,7 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
 
         <div>
           <label className="block text-sm text-text-secondary mb-1.5">简介</label>
-          <MarkdownDraftField key={formOwner?.scope.workId ?? 'loading'} label="作品简介" value={form.description}
+          <MarkdownDraftField key={formOwner?.scope.workId ?? 'loading'} label="作品简介" value={form.description} sourceScope={formOwner?.scope ?? null}
             disabled={!ownerIsActive || !activeWork || activeWork.id !== project.activeWorkId} onCommit={handleSave}>
           <CTextarea
             aria-label="作品简介"

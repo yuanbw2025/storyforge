@@ -3907,7 +3907,9 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       />}
 
       {/* 作者笔记 */}
-      <ChapterAuthorNotes key={currentChapter.id} chapter={currentChapter} />
+      <ChapterAuthorNotes key={currentChapter.id} chapter={currentChapter}
+        sourceScope={editorWorkspaceScope && currentChapter.id != null && matchesProseView(editorWorkspaceScope, currentChapter.id)
+          ? editorWorkspaceScope : null} />
 
       </div>
 

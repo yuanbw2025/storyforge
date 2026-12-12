@@ -242,6 +242,7 @@ type AuthorTextConsent = {
   protectedNames?: string[]
   unchanged?: boolean
   comparePolish?: { warnings: { quote: string; reason: string }[] }
+  markdownMode?: 'reading' | 'source'
   field?: AuthorTextFieldConsent
   fields?: AuthorTextFieldConsent[]
   generation?: Pick<McpToolArguments['storyforge_story_core_generate'], 'mode'> & { instruction?: string }
@@ -1387,6 +1388,11 @@ export class McpApplication {
         case 'storyforge_work_text_comparison_list': {
           const { listMcpTextComparisons } = await import('./text-comparison')
           result = { state: 'available', result: listMcpTextComparisons(owner!) }
+          break
+        }
+        case 'storyforge_work_markdown_source_list': {
+          const { listMcpMarkdownSources } = await import('./markdown-source')
+          result = { state: 'available', result: listMcpMarkdownSources(owner!) }
           break
         }
         case 'storyforge_work_layout_get': {
@@ -4504,6 +4510,12 @@ export class McpApplication {
       const { prepareMcpTextComparisonCopy } = await import('./text-comparison')
       pending.comparisonClipboard = prepareMcpTextComparisonCopy(await readAuthorizedWorkspace(this.auth), command.args).review
     }
+    if (command.name === 'storyforge_work_markdown_source_copy' || command.name === 'storyforge_work_markdown_source_view') {
+      const { readMcpMarkdownSource } = await import('./markdown-source')
+      const source = readMcpMarkdownSource(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.authorText = { field: { label: source.label, value: source.value, currentView: true },
+        ...(command.name === 'storyforge_work_markdown_source_view' && { markdownMode: command.args.mode }) }
+    }
     if (command.name === 'storyforge_work_scene_outline_acknowledge_summary') {
       const { prepareMcpSceneSummaryReview } = await import('./scene-outline')
       const { label, review } = await prepareMcpSceneSummaryReview(await readAuthorizedWorkspace(this.auth), command.args)
@@ -6399,9 +6411,11 @@ export class McpApplication {
       updateMcpReceipt({ id, scopeKey, expectedState: 'running', patch })
     const clipboardCommand = command.name === 'storyforge_geography_image_prompt_copy' || command.name === 'storyforge_work_text_comparison_copy'
       || command.name === 'storyforge_motion_prompt_pack_shot_copy' || command.name === 'storyforge_work_character_revision_plan_copy'
+      || command.name === 'storyforge_work_markdown_source_copy'
       ? command : undefined
     let nativeClipboard: ReturnType<typeof beginNativeClipboardTextWrite> | undefined
     let clipboardWritten = false
+    let markdownViewChanged = false
     let voiceStarted = false
     const paintController = command.name === 'storyforge_world_map_paint_generate' ? new AbortController() : undefined
     let settlePaint = () => {}
@@ -6447,6 +6461,12 @@ export class McpApplication {
           file = prepareMcpTextComparisonCopy(owner, args).file
           source = { sourceRevision: args.expectedRevision, comparisonId: args.comparisonId, side: args.side }
           checkSource = () => { readMcpTextComparisonCopy(owner, args) }
+        } else if (clipboardCommand.name === 'storyforge_work_markdown_source_copy') {
+          const { readMcpMarkdownSource } = await import('./markdown-source')
+          const { args } = clipboardCommand
+          file = new Blob([readMcpMarkdownSource(owner, args).value], { type: 'text/plain' })
+          source = { sourceId: args.sourceId, sourceRevision: args.expectedRevision }
+          checkSource = () => { readMcpMarkdownSource(owner, args) }
         } else if (clipboardCommand.name === 'storyforge_work_character_revision_plan_copy') {
           const { prepareMcpCharacterRevisionPlanCopy } = await import('./character-revision-run')
           const { args } = clipboardCommand
@@ -6485,6 +6505,20 @@ export class McpApplication {
         clipboardWritten = true
         const result = { ...source, sha256, bytes: file.size, copied: true }
         if (!await update({ state: 'completed', result })) throw new Error('Clipboard result could not be recorded.')
+        return
+      }
+      if (command.name === 'storyforge_work_markdown_source_view') {
+        const { applyMcpMarkdownSourceView, readMcpMarkdownSource } = await import('./markdown-source')
+        const owner = await readAuthorizedWorkspace(this.auth)
+        const { status, original } = await applyMcpMarkdownSourceView(owner, this.auth, command.args)
+        markdownViewChanged = status.revision !== command.args.expectedRevision
+        const attachment = original && await this.attachments.add(original, 'storyforge-markdown-source.md', this.auth.signal, undefined, async () => {
+          await assertWorkspaceCommitAuthority(this.auth)
+          readMcpMarkdownSource(owner, { ...command.args, expectedRevision: status.revision })
+        })
+        if (!await update({ state: 'completed', result: { ...status, ...(attachment && { attachment }) } })) {
+          throw new Error('The native Markdown view result could not be recorded.')
+        }
         return
       }
       if (isLiveEditorCommand(command)) {
@@ -6801,7 +6835,7 @@ export class McpApplication {
         || command.name === 'storyforge_device_account_control'
         || command.name === 'storyforge_device_update_control')
         && !(error instanceof McpActionError)
-      await update(clipboardWritten || voiceStarted || needVerification || interruptedFeedback ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
+      await update(clipboardWritten || markdownViewChanged || voiceStarted || needVerification || interruptedFeedback ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
         state: direct.state, message: direct.message,
       })
       if (!this.auth.signal.aborted) this.onFailure(error instanceof Error ? error.message : String(error))

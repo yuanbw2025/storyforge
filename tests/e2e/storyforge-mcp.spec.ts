@@ -17264,6 +17264,152 @@ test('MCP copies the exact open native worldview and history comparison sides', 
   expect(requests).toBe(2)
 })
 
+test('MCP views and copies exact Markdown from the connected native project reader', async ({ page }) => {
+  test.setTimeout(105_000)
+  await page.addInitScript(() => {
+    const writes: string[] = []
+    Reflect.set(window, 'markdownReaderCopies', writes)
+    Object.defineProperty(navigator.clipboard, 'write', { value: async ([item]: [ClipboardItem]) => {
+      if (!navigator.userActivation.isActive) throw Error('Missing author activation.')
+      writes.push(await (await item.getType('text/plain')).text())
+    } })
+  })
+  await openHome(page)
+  const copies = () => page.evaluate(() => Reflect.get(window, 'markdownReaderCopies') as string[])
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const approveCopy = () => dialog.getByRole('button', { name: '复制到本机剪贴板', exact: true }).click()
+  type Reader = { sourceId: string; revision: string; label: string; mode: 'reading' | 'source' }
+  const fixtures = [
+    { purpose: 'independent-work', sectionId: 'info', title: '潮汐协议', source: '## 潮汐协议\r\n\r\n保留 **原文** 和双空格。  ' },
+    { purpose: 'world-engine', sectionId: 'history', title: '远港契约', source: '## 远港契约\n\n原港保留编号 e\u0301 与罗盘 🧭。  ' },
+    { purpose: 'independent-work', sectionId: 'chapter', title: '旧港笔记', source: '## 旧港笔记\n\n勿删除作者记录。  ' },
+  ] as const
+  let previous: Reader | undefined
+  for (const fixture of fixtures) {
+    const { projectId } = fixture.sectionId === 'chapter' ? await page.evaluate(async title => {
+      const path = '/storyforge/src/lib/workspace/create-workspace.ts'
+      const { createWorkspace } = await import(path) as typeof import('../../src/lib/workspace/create-workspace')
+      const { scope } = await createWorkspace({ name: title, description: '', genres: [], status: 'drafting', targetWordCount: 5_000 },
+        { purpose: 'independent-work', kind: 'novel', novelProfile: 'short', preferredChapterCount: 3 })
+      return scope
+    }, fixture.title) : await createFixture(page, fixture.purpose, fixture.title)
+    await page.evaluate(async ({ projectId, sectionId, source }) => {
+      const scopePath = '/storyforge/src/lib/workspace/scope.ts'
+      const { resolveScope } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
+      const scope = await resolveScope({ projectId })
+      if (sectionId === 'history') {
+        const path = '/storyforge/src/stores/project-singletons.ts'
+        const { useHistoryStore } = await import(path) as typeof import('../../src/stores/project-singletons')
+        await useHistoryStore.getState().saveForHistoryAuthorV1({
+          origin: { version: 1, kind: 'world', scope: { projectId, worldId: scope.worldId } },
+          selection: { kind: 'partition', worldGroupId: null }, patch: { overview: source },
+        })
+      } else {
+        const path = '/storyforge/src/lib/db/schema.ts'
+        const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+        if (sectionId === 'info') await db.works.update(scope.workId, { description: source })
+        else {
+          const chapter = await db.chapters.where('projectId').equals(projectId).and(row => row.workId === scope.workId).first()
+          if (chapter?.id == null) throw Error('The shortform fixture has no native chapter.')
+          await db.chapters.update(chapter.id, { notes: source })
+        }
+      }
+    }, { projectId, sectionId: fixture.sectionId, source: fixture.source })
+    await page.goto('./home/settings?project=' + projectId)
+    const reader = await connect(page, '授权读取当前工作区')
+    try {
+      const tools = (await reader.listTools()).tools.map(tool => tool.name)
+      expect(tools).toContain('storyforge_work_markdown_source_view')
+      expect(tools).not.toContain('storyforge_work_markdown_source_copy')
+      expect(await invoke(reader, 'work_markdown_source_list')).toEqual({ state: 'available', result: { sources: [] } })
+    } finally { await reader.close() }
+    await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+    const client = await connect(page, '授权操作当前工作区')
+    try {
+      const list = async () => {
+        const result = await invoke(client, 'work_markdown_source_list')
+        expect(result.state).toBe('available')
+        expect(JSON.stringify(result.result)).not.toContain(fixture.source.split('\n').at(-1))
+        return result.result!.sources as Reader[]
+      }
+      let nativePath: ToolResponse
+      if (fixture.sectionId === 'chapter') {
+        const chapters = (await invoke(client, 'work_chapter_list')).result?.chapters as {
+          outlineNodeId: number; expectedRevision: string; hasNotes: boolean
+        }[]
+        const chapter = chapters.find(item => item.hasNotes) ?? chapters[0]
+        nativePath = await invoke(client, 'work_chapter_open', { requestKey: 'open-native-markdown', outlineNodeId: chapter.outlineNodeId,
+          expectedRevision: chapter.expectedRevision })
+      } else nativePath = await invoke(client, 'workspace_section_open', { requestKey: 'open-native-markdown', sectionId: fixture.sectionId })
+      expect(nativePath.state).toBe('awaiting_author')
+      await approve()
+      await waitForOperation(client, nativePath.operationId!, 'completed')
+      if (fixture.sectionId === 'history') await page.getByRole('button', { name: '历史总述与纪年', exact: true }).click()
+      const widget = page.locator('[data-markdown-read-view]').filter({ has: page.getByRole('heading', { name: fixture.title, exact: true }) })
+      await expect(widget.getByRole('button', { name: '查看源码', exact: true })).toBeVisible()
+      await widget.getByRole('button', { name: '复制源码', exact: true }).click()
+      const original = await page.evaluate(() => Reflect.get(window, 'suiteClipboard'))
+      expect(original).toBe(fixture.source)
+      await expect.poll(async () => (await list()).length).toBe(1)
+      const [from] = await list()
+      expect(from.mode).toBe('reading')
+      if (previous) {
+        const foreign = await invoke(client, 'work_markdown_source_copy', {
+          requestKey: 'cross-project-markdown-source', sourceId: previous.sourceId, expectedRevision: previous.revision,
+        })
+        expect(foreign.state).toBe('conflict')
+      }
+      const request = await invoke(client, 'work_markdown_source_view', {
+        requestKey: 'inspect-native-markdown', sourceId: from.sourceId, expectedRevision: from.revision, mode: 'source',
+      })
+      expect(request.state).toBe('awaiting_author')
+      expect(request.result).toBeUndefined()
+      await expect(dialog.getByText('打开源码，向当前 MCP 连接提供原文附件。', { exact: true })).toBeVisible()
+      await approve()
+      const opened = await waitForOperation(client, request.operationId!, 'completed')
+      const result = opened.result as Reader & { attachment: McpTestAttachment }
+      expect(result).toMatchObject({ sourceId: from.sourceId, mode: 'source' })
+      expect(result.revision).not.toBe(from.revision)
+      const source = page.locator('[data-markdown-source]').filter({ hasText: fixture.title })
+      await expect(source).toBeVisible()
+      expect(await source.textContent()).toBe(fixture.source)
+      const bytes = await readMcpAttachment(client, result.attachment)
+      expect(bytes).toEqual(Buffer.from(fixture.source))
+      const selections = { sourceId: result.sourceId, expectedRevision: result.revision }
+      const declined = await invoke(client, 'work_markdown_source_copy', { ...selections, requestKey: 'decline-native-markdown' })
+      expect(declined.state).toBe('awaiting_author')
+      await dialog.getByRole('button', { name: '拒绝请求', exact: true }).click()
+      await waitForOperation(client, declined.operationId!, 'cancelled')
+      expect(await copies()).toEqual([])
+      const copyArgs = { ...selections, requestKey: 'copy-native-markdown' }
+      const copying = await invoke(client, 'work_markdown_source_copy', copyArgs)
+      expect(copying.state).toBe('awaiting_author')
+      await approveCopy()
+      const copied = await waitForOperation(client, copying.operationId!, 'completed')
+      expect(copied.result).toEqual({ sourceId: result.sourceId, sourceRevision: result.revision, copied: true,
+        bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') })
+      expect(await invoke(client, 'work_markdown_source_copy', copyArgs)).toEqual(copied)
+      const back = await invoke(client, 'work_markdown_source_view', { ...selections, mode: 'reading', requestKey: 'restore-markdown-reading' })
+      expect(back.state).toBe('awaiting_author')
+      await approve()
+      const returned = await waitForOperation(client, back.operationId!, 'completed')
+      expect(returned.result).toMatchObject({ sourceId: result.sourceId, mode: 'reading' })
+      expect(returned.result?.attachment).toBeUndefined()
+      await expect(widget.getByRole('heading', { name: fixture.title, exact: true })).toBeVisible()
+      const stale = await invoke(client, 'work_markdown_source_copy', { sourceId: result.sourceId,
+        expectedRevision: returned.result?.revision, requestKey: 'stale-native-markdown' })
+      expect(stale.state).toBe('awaiting_author')
+      await widget.getByRole('button', { name: '查看源码', exact: true }).evaluate(button => (button as HTMLButtonElement).click())
+      await approveCopy()
+      await waitForOperation(client, stale.operationId!, 'conflict')
+      expect(await copies()).toEqual([original])
+      await expect(source).toBeVisible()
+      previous = result
+    } finally { await client.close() }
+  }
+})
+
 test('MCP reads the original concept SVG and copies the approved image prompt in both native geography workspaces', async ({ page }) => {
   test.setTimeout(100_000)
   const model = 'isolated-concept-map-model'

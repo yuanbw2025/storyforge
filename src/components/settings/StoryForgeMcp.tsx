@@ -200,6 +200,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_chapter_read: '读取已保存的小说章节',
   storyforge_work_editor_read_selection: '共享当前正文选区',
   storyforge_work_text_comparison_copy: '复制当前对照的完整一侧',
+  storyforge_work_markdown_source_view: '切换项目 Markdown 源码视图',
+  storyforge_work_markdown_source_copy: '复制项目 Markdown 源码',
   storyforge_work_editor_context_read: '共享章节上下文预览',
   storyforge_work_editor_settings_search: '确认披露本章的设定查询结果',
   storyforge_work_editor_mode_change: '切换当前正文的编辑模式',
@@ -770,6 +772,8 @@ function AuthorTextReview({ edit, zh }: { edit: NonNullable<McpApproval['authorT
   const fields = edit.field ? [edit.field] : edit.fields ?? []
   const rename = edit.entityRename
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+    {edit.markdownMode === 'source' && <p>{zh ? '打开源码，向当前 MCP 连接提供原文附件。' : 'Show the source and share its original text with this MCP connection.'}</p>}
+    {edit.markdownMode === 'reading' && <p>{zh ? '返回应用的 Markdown 阅读视图。' : 'Return to the native Markdown reading view.'}</p>}
     {fields.map(field => <div key={field.label}>
       <p className="font-medium">{field.label}</p>
       <p>{field.currentView ? (zh ? '当前状态' : 'Current state') : (zh ? '已保存内容' : 'Saved text')}</p>
@@ -2981,7 +2985,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
               ? (zh ? '确认撤回投稿' : 'Withdraw submission') : (zh ? '确认提交申诉' : 'Submit appeal'))
             : approval.feedbackReport ? (zh ? '发送反馈' : 'Send feedback')
             : (approval.name === 'storyforge_geography_image_prompt_copy' || approval.name === 'storyforge_motion_prompt_pack_shot_copy'
-              || approval.name === 'storyforge_work_character_revision_plan_copy' || approval.comparisonClipboard)
+              || approval.name === 'storyforge_work_character_revision_plan_copy' || approval.name === 'storyforge_work_markdown_source_copy' || approval.comparisonClipboard)
               ? (zh ? '复制到本机剪贴板' : 'Copy to the local clipboard')
             : approval.feedbackDiagnostics ? (zh ? '共享故障摘要' : 'Share failure summary')
             : approval.feedbackAction ? FEEDBACK_ACTION_BUTTONS[approval.feedbackAction.action.kind][zh ? 'zh' : 'en']

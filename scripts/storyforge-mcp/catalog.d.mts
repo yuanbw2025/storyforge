@@ -521,6 +521,9 @@ export interface McpToolArguments {
   storyforge_work_editor_status: Record<string, never>
   storyforge_work_text_comparison_list: Record<string, never>
   storyforge_work_text_comparison_copy: RequestKey & ExpectedRevision & { comparisonId: string; side: 'original' | 'candidate' }
+  storyforge_work_markdown_source_list: Record<string, never>
+  storyforge_work_markdown_source_copy: RequestKey & ExpectedRevision & { sourceId: string }
+  storyforge_work_markdown_source_view: McpToolArguments['storyforge_work_markdown_source_copy'] & { mode: 'reading' | 'source' }
   storyforge_work_editor_mode_change: RequestKey & { chapterId: number; expectedEditorRevision: string; mode: 'richtext' | 'preview' | 'source' }
   storyforge_work_editor_position_change: RequestKey & { chapterId: number; expectedEditorRevision: string;
     target: import('../../src/lib/editor/mounted-chapter-editor').ChapterEditorPositionTarget }

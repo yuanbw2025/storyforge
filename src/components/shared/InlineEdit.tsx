@@ -253,7 +253,7 @@ export function InlineTextarea({ value, onChange, placeholder, className, minRow
   // domain writer without opting into Natural's separate saved-status contract.
   const readView = markdownRead && typeof value === 'string' && value.length > 0
     ? <div className="min-w-0 text-sm text-text-primary leading-relaxed"><MarkdownReadView
-        key={localSave ? localSaveIdentityKeyV1(localSave.identity) : undefined} value={value}
+        key={localSave ? localSaveIdentityKeyV1(localSave.identity) : undefined} value={value} sourceField={localSave?.identity}
         onRequestEdit={requestMarkdownEdit} /></div>
     : <div onClick={editor.begin} className={`text-sm cursor-text py-0.5 ${value ? 'text-text-primary leading-relaxed whitespace-pre-wrap' : 'text-text-muted/40'}`}>
     {value || placeholder || '点击编辑…'}
