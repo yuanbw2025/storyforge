@@ -80,11 +80,11 @@
       "sourceHash": "4154d800ecab3554e9ba8d7b61d2f5e53cc71202a9f562ca0bc73e198c802133",
       "resourceHashes": {
         "zh-CN": "61249d281aa61d70ef11b1bafe4b75ae9f83da6eac59dc3854ed81e9055ef871",
-        "en": "1b98b27dbbf616de3a51102a97522a5455e765bb819989b4d85422176e343b15",
-        "fr": "5a4d63e1b6abc8b4940d968805cdb3d420ed6838dcab3cf05006611a0496eb85",
-        "de": "483a58191b2ff86dba64a22df30531dbc7b3e76b6b27883a3f386f6a718a8b17",
-        "it": "a760c84dc6b5860bdd9e38bfd081fea046cdefa21013ed7495ee35d8c9517034",
-        "es": "50233e90726951a09f33b7ac3207e9a87ee3dd2eabdc7a1461f7b2e2ea139bb1"
+        "en": "b594293b9f19e919ece66a8e5ed81745038f3e0b98d7991880e1992e6311a074",
+        "fr": "c0e1681ff80add2d0f4132f09817dea224a7c5849ad2b26016ca0fa0885aa7e5",
+        "de": "956ccee4a377a617b6b5fe4c562808f1055bf10e18a5faa99b2d1cd1a3950bd2",
+        "it": "2be4ba874401dc0cd15f999ef02547995c53720d9ebaa9ce9163f19f481ddf19",
+        "es": "17cf0e75afb290cab1b9116c4df08fab0f01cf23ca4b4b873ce5c1d7cf26c665"
       }
     },
     "6": {
@@ -171,11 +171,11 @@
       "sourceHash": "7e82248ffb708af6a77fab7de99bc12aea5c55847f4d2f5fcc9a5692e2186bf9",
       "resourceHashes": {
         "zh-CN": "d91a8be2dbaf60777c39376c50772acb0747f452b0e749b69852699332033bce",
-        "en": "b6ec48f4166a5f639dbed882eadbc09bab841dcf7cc2ebc8a3394afa6d4d8e83",
-        "fr": "0d1ad26ac72a3673dbe52489b84e18351af0be4fb5249545c5ee6c3a81083913",
-        "de": "227b5eb42a5411db09cb8e84c16f3438e30513a9e193c6e52b6ede224f793334",
-        "it": "af88d850900ba960ef000eb9881b3a619a78e4b04bf6d50754e81cdd906f736c",
-        "es": "79da71bb3711c76b9b1988164c3ec001a4f5135b1b7d7f1de426b2ee212e1867"
+        "en": "b4e425584f4a146eab3695a1218b3135eececebb72a907091bad3dee5e30d7d5",
+        "fr": "561d3f16ffa9e4da7eefd61926baef95ef88be6ce2c1a6400bc84b6967e2e05f",
+        "de": "f9c4db682366adbfdda347d87a54f7d18eb99c1ea41e758885bc9aa2e7b81547",
+        "it": "464134b2f1ef72b75960759d9287c3de3a65f9c81d2651e883087a89b53787c7",
+        "es": "1c23700fd95ee0849e8fe8c41278f79b9abeeca0d553d4a5be1fe4ff8fb86b9d"
       }
     },
     "d": {

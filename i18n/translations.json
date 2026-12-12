@@ -320486,11 +320486,11 @@
       "domain:project-source",
       "/source_c7383f45984a466be9150982",
       "{p0}返回来源",
-      "Sources returned: {p0}",
-      "Sources renvoyées : {p0}",
-      "Zurückgegebene Quellen: {p0}",
-      "Fonti restituite: {p0}",
-      "Fuentes devueltas: {p0}"
+      "{p0}Back to source selection",
+      "{p0}Retour au choix de la source",
+      "{p0}Zurück zur Quellenauswahl",
+      "{p0}Torna alla selezione della fonte",
+      "{p0}Volver a la selección de la fuente"
     ],
     [
       "domain:project-source",
@@ -321166,11 +321166,11 @@
       "domain:project-source",
       "/source_5787d3f00604ab3277d75ed4",
       "{p0}恢复预填",
-      "{p0}: prefilled values restored",
-      "{p0} : valeurs préremplies rétablies",
-      "{p0}: vorausgefüllte Werte wiederhergestellt",
-      "{p0}: valori precompilati ripristinati",
-      "{p0}: se han restaurado los valores predefinidos"
+      "{p0}Restore defaults",
+      "{p0}Rétablir les valeurs par défaut",
+      "{p0}Standardwerte wiederherstellen",
+      "{p0}Ripristina i valori predefiniti",
+      "{p0}Restaurar valores predeterminados"
     ],
     [
       "domain:project-source",

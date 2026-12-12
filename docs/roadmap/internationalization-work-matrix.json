@@ -13081,10 +13081,24 @@
     {
       "id": "open-world-tutorial-copy-media-20261212",
       "date": "2026-12-12",
-      "status": "in-progress",
+      "status": "complete-within-batch-only",
       "baseCommit": "f415492cb",
       "proof": "tests/fixtures/i18n/tutorial-integration-20261212.json",
       "scope": "71 fixed copy keys and five native tutorial screenshot families; canonical records and authored values unchanged",
+      "integratedMain": false,
+      "closureProof": "tests/fixtures/i18n/action-copy-20261212.json",
+      "closureScope": "Two identified action-label errors and all five corresponding tutorial screenshot families, not whole-product semantic acceptance"
+    },
+    {
+      "id": "action-copy-and-tutorial-refresh-20261212",
+      "date": "2026-12-12",
+      "status": "complete-within-batch-only",
+      "baseCommit": "56293c70b",
+      "proof": "tests/fixtures/i18n/action-copy-20261212.json",
+      "masterRows": 78121,
+      "changedForeignCells": 10,
+      "refreshedNativeImages": 25,
+      "realModelCalls": 0,
       "integratedMain": false
     }
   ],
@@ -13244,7 +13258,6 @@
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
-      "Correct the known return-to-sources and reset-prefill action translations during the common action-wording pass, then refresh affected tutorial captures before semantic acceptance.",
       "Resolve the remaining machine/control ownership and binding roles at their actual callers; source collection alone is not acceptance.",
       "Review language-sensitive comparisons, switch/case markers, Markdown headings and structured examples together with matching rules; preserve genuine machine identities and author originals.",
       "Bind every collected project surface, client, player, document and media resource to the selected global language without rewriting user content. Check loading and switching centrally, then resolve only actual platform or locale differences.",
@@ -15850,24 +15863,9 @@
     },
     "latestScopedClosure": {
       "date": "2026-12-12",
-      "proof": "tests/fixtures/i18n/tutorial-integration-20261212.json",
+      "proof": "tests/fixtures/i18n/action-copy-20261212.json",
+      "scope": "Two identified action labels and five tutorial screenshot families",
       "masterRows": 78121,
-      "sourceCoverage": {
-        "collectedSourceRows": 62987,
-        "coveredSourceRows": 50821,
-        "unresolvedSourceRows": 12166,
-        "retainedUnusedTranslationRows": 781,
-        "sourceOccurrences": 81306,
-        "boundOccurrences": 63860,
-        "retainedOriginalOccurrences": 1285,
-        "unresolvedOccurrences": 16161,
-        "missingTranslations": 0,
-        "localeRulesPending": 873,
-        "mediaPending": 30,
-        "scopeErrors": 0,
-        "sourceCoverageComplete": false,
-        "wholeProjectAccepted": false
-      },
       "wholeProjectRescanned": false,
       "wholeProjectAccepted": false
     }
