@@ -2051,3 +2051,11 @@ test('any source edit checks the shared caption reader closure without repeating
   assert.ok(selected.scripts.includes('check:i18n:shared-captions'))
   assert.ok(!selected.units.includes('tests/regression/R-I18N-shared-captions.test.ts'))
 })
+
+test('narrator voice metadata and both caption readers select their existing language and preference regressions', () => {
+  for (const file of ['src/lib/ttrpg/narration-listening-preferences.ts', 'src/components/ttrpg/TtrpgNarrationListeningSettings.tsx', 'src/components/ttrpg/TtrpgOpenVoiceStudio.tsx']) {
+    const selected = plan([file], present)
+    assert.ok(selected.units.includes('tests/regression/R-TTRPGOPEN10-narration-listening.test.tsx'), file)
+    assert.ok(selected.units.includes('tests/regression/R-TTRPGOPEN10-voice-studio.test.tsx'), file)
+  }
+})

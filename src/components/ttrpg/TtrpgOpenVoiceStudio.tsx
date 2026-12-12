@@ -8,6 +8,7 @@ import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback,useEffect,useLayoutEffect,useRef,useState } from 'react'
+import { useTranslation } from '../../i18n'
 import * as api from '../../lib/ttrpg/open-audio-service'
 import type { TtrpgOpenVoiceScriptReviewV1 } from '../../lib/ttrpg/open-voice-script-service'
 import type { TtrpgOpenVoiceReadingReviewV1 } from '../../lib/ttrpg/open-voice-reading-service'
@@ -30,6 +31,7 @@ export default function TtrpgOpenVoiceStudio(props:{input:api.TtrpgOpenAudioDesk
 
 
   const sfProjectCopy = useSfProjectCopy()
+  const { lang } = useTranslation()
 
   const narratorVoice=useTtrpgNarratorVoiceV1()
   const live=useRef(false),revision=useRef(0),previewEpoch=useRef(0),locked=useRef(false),stopLocked=useRef(false),previewStop=useRef<()=>void>(()=>undefined)
@@ -140,7 +142,7 @@ export default function TtrpgOpenVoiceStudio(props:{input:api.TtrpgOpenAudioDesk
     if(live.current){await readCandidate();setMessage(new SfProjectCopyText("/source_5f53e17bd5d1317daf1e5831", '原审阅已恢复，不会重新生成或自动确认听感。'))}
   }
   return <details data-testid="ttrpg-open-voice-studio"><summary><SfProjectMessage id="/source_60d3acd323be1f9bfe3ae20a" /></summary>
-    <p><SfProjectMessage id="/source_e6abb48742a1fab5719ee177" params={{p0: (TTRPG_NARRATOR_VOICES_V1.find(v=>v.id===narratorVoice)?.label)}} /></p>{message&&<p role="status">{message}</p>}
+    <p><SfProjectMessage id="/source_e6abb48742a1fab5719ee177" params={{p0: (TTRPG_NARRATOR_VOICES_V1.find(v=>v.id===narratorVoice)!.label.formatNative(lang))}} /></p>{message&&<p role="status">{message}</p>}
     <button disabled={busy||!props.view.canPlay} onClick={()=>void perform(async()=>{
       await probeTtrpgOpenLocalVoiceProfileV1(currentTtrpgOpenVoiceProductProfileV1(narratorVoice))
       if(live.current)setMessage(new SfProjectCopyText("/source_67af304fa9a2a29b76a76f99", '所选声线已就绪。检查没有生成配音；选择原文并确认读法后才能开始。'))

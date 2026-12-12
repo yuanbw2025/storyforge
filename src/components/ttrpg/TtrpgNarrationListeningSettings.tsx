@@ -4,6 +4,7 @@ import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/p
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useTranslation } from '../../i18n'
 import maleSample from '../../assets/ttrpg/narration-qwen-uncle_fu-v1.wav'
 import femaleSample from '../../assets/ttrpg/narration-qwen-serena-v1.wav'
 import legacySample from '../../assets/ttrpg/narration-preview.wav'
@@ -15,6 +16,7 @@ const samples = { 'qwen.uncle_fu': maleSample, 'qwen.serena': femaleSample, 'mel
 /** A public fixed sample; playing it reveals no session text or private role. */
 export default function TtrpgNarrationListeningSettings({ paused = false }: { paused?: boolean }) {
   const sfProjectCopy = useSfProjectCopy()
+  const { lang } = useTranslation()
 
   const rate = useTtrpgNarrationRateV1(), audio = useRef<HTMLAudioElement | null>(null)
   const voice = useTtrpgNarratorVoiceV1()
@@ -40,7 +42,7 @@ export default function TtrpgNarrationListeningSettings({ paused = false }: { pa
     <label><SfProjectMessage id="/source_f74e0abc694c146412f2b007" params={{p0: (<select aria-label={sfProjectCopy.text("/source_d6d2b4a6c42f6aa26212827c")} value={voice} onChange={event => {
       audio.current?.pause()
       setError(saveTtrpgNarratorVoiceV1(event.target.value as TtrpgNarratorVoiceV1) ? '' : new SfProjectCopyText2("/source_e2a785e9c8d0a971812108d6", '浏览器暂不能保存设置，请检查存储权限。'))
-    }}>{TTRPG_NARRATOR_VOICES_V1.map(value => <option key={value.id} value={value.id}>{value.label} · {value.name}</option>)}</select>)}} /></label>
+    }}>{TTRPG_NARRATOR_VOICES_V1.map(value => <option key={value.id} value={value.id}>{value.label.formatNative(lang)} · {value.name}</option>)}</select>)}} /></label>
     <p><SfProjectMessage id="/source_cf6bb8e155b914939464b630" /></p>
     <audio key={voice} ref={audio} src={paused ? undefined : samples[voice]} controls preload="none" aria-label={sfProjectCopy.text("/source_103a4cce457bc1bc08bb485f")} onPlay={event => {
       if (paused) event.currentTarget.pause()

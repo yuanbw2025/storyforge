@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import Settings from '../../src/components/ttrpg/TtrpgNarrationListeningSettings'
 import Player from '../../src/components/ttrpg/TtrpgOpenAudioPlayer'
 import { readTtrpgNarrationRateV1, saveTtrpgNarrationRateV1, readTtrpgNarratorVoiceV1, saveTtrpgNarratorVoiceV1 } from '../../src/lib/ttrpg/narration-listening-preferences'
+import { changeLanguage } from '../../src/i18n'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 let root: Root, host: HTMLDivElement
@@ -87,4 +88,26 @@ it('invalid stored values fall back safely and a safety pause or unmount stops t
   const audio = host.querySelector('audio')!, pause = vi.spyOn(audio, 'pause')
   await act(async () => root.render(createElement(Settings, { paused: true })))
   expect(pause).toHaveBeenCalled(); expect(audio.hasAttribute('src')).toBe(false)
+})
+
+it('changes fixed voice captions with the setting while retaining native sample, identity, rate and saved preference', async () => {
+  const originalUrl = location.href
+  history.replaceState(null, '', '/?i18nPreview=1')
+  try {
+    await changeLanguage('en')
+    saveTtrpgNarratorVoiceV1('qwen.serena'); saveTtrpgNarrationRateV1(0.8)
+    const saved = localStorage.getItem('storyforge:ttrpg:narration-listening:v1')
+    await act(async () => root.render(createElement(Settings)))
+    const voice = host.querySelectorAll('select')[1], audio = host.querySelector('audio')!, src = audio.src
+    const options = () => [...voice.options].map(option => option.textContent)
+    expect(options()).toEqual(['Calm, steady male voice · Uncle_Fu', 'Soft female voice · Serena', 'Basic Chinese narration · Melo'])
+    await act(async () => { await changeLanguage('fr') })
+    expect(options()).toEqual(['Voix masculine calme et posée · Uncle_Fu', 'Voix féminine douce · Serena', 'Voix de narration chinoise de base · Melo'])
+    expect(voice.value).toBe('qwen.serena'); expect(host.querySelector('audio')).toBe(audio)
+    expect(audio.src).toBe(src); expect(audio.playbackRate).toBe(0.8)
+    expect(localStorage.getItem('storyforge:ttrpg:narration-listening:v1')).toBe(saved)
+  } finally {
+    await act(async () => { await changeLanguage('zh-CN') })
+    history.replaceState(null, '', originalUrl)
+  }
 })

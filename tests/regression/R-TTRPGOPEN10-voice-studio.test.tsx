@@ -5,6 +5,7 @@ import { createRoot,type Root } from 'react-dom/client'
 import { afterEach,beforeEach,describe,expect,it,vi } from 'vitest'
 import { execFileSync } from 'node:child_process'
 import { db } from '../../src/lib/db/schema'
+import { changeLanguage } from '../../src/i18n'
 import TtrpgOpenVoiceStudio from '../../src/components/ttrpg/TtrpgOpenVoiceStudio'
 import * as api from '../../src/lib/ttrpg/open-audio-service'
 import { setupAudioRuntimeV1 } from '../helpers/open-audio-runtime'
@@ -82,6 +83,20 @@ describe('R-TTRPGOPEN10 normal original voice controls and local audition lifecy
     expect(await readProductRuntimeState(f.owner.sessionId)).toEqual(before);expect(await db.agentRuns.count()).toBe(runs)
     expect(net.counts()).toEqual({starts:0,previews:0,creates:0,cancelled:false})
     expect(host.textContent).toContain('本机配音准备说明')
+    const originalUrl=location.href,previousFetches=net.fetcher.mock.calls.length
+    history.replaceState(null,'','/?i18nPreview=1')
+    try {
+      await act(async()=>{await changeLanguage('en')})
+      expect(host.textContent).toContain('Calm, steady male voice')
+      await act(async()=>{await changeLanguage('fr')})
+      expect(host.textContent).toContain('Voix masculine calme et posée')
+      expect(net.fetcher.mock.calls.length).toBe(previousFetches)
+      expect(await readProductRuntimeState(f.owner.sessionId)).toEqual(before)
+      expect(await db.agentRuns.count()).toBe(runs)
+    } finally {
+      await act(async()=>{await changeLanguage('zh-CN')})
+      history.replaceState(null,'',originalUrl)
+    }
   })
   it('a selected unavailable engine fails before reserving any voice intent or spending its session quota',async()=>{
     const f=await setupAudioRuntimeV1(true,'门口的灯。'),net=await network();await setup(f.owner)

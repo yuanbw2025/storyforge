@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import { useSyncExternalStore } from 'react'
 
 /** Presentation preference on this browser only. No manuscript, game state,
@@ -8,9 +8,9 @@ const EVENT = 'storyforge:ttrpg:narration-listening-changed'
 export const TTRPG_NARRATION_DEFAULT_RATE_V1 = 0.9
 export const TTRPG_NARRATION_RATES_V1 = [0.75, 0.8, 0.85, 0.9, 0.95, 1, 1.05, 1.1, 1.15, 1.2, 1.25] as const
 export const TTRPG_NARRATOR_VOICES_V1 = [
-  { id: 'qwen.uncle_fu', speaker: 'uncle_fu', label: '沉稳男声', name: 'Uncle_Fu' },
-  { id: 'qwen.serena', speaker: 'serena', label: '柔和女声', name: 'Serena' },
-  { id: 'melo.zh', speaker: 'ZH', label: '基础中文旁白', name: 'Melo' },
+  { id: 'qwen.uncle_fu', speaker: 'uncle_fu', label: new ProjectCopyText('/source_bc40875a07b21491e8269e15', '沉稳男声'), name: 'Uncle_Fu' },
+  { id: 'qwen.serena', speaker: 'serena', label: new ProjectCopyText('/source_fb8d97279510d8d5db6b82ef', '柔和女声'), name: 'Serena' },
+  { id: 'melo.zh', speaker: 'ZH', label: new ProjectCopyText('/source_8eac2bc56c740f466be40300', '基础中文旁白'), name: 'Melo' },
 ] as const
 export type TtrpgNarratorVoiceV1 = typeof TTRPG_NARRATOR_VOICES_V1[number]['id']
 export const TTRPG_NARRATOR_DEFAULT_VOICE_V1: TtrpgNarratorVoiceV1 = 'qwen.uncle_fu'
