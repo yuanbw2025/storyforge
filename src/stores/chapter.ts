@@ -25,15 +25,19 @@ interface ChapterOpeningOptions {
 
 type ChapterStatusPatch = Pick<Chapter, 'content' | 'wordCount' | 'status'>
 type ChapterStatusWriteOptions = { scope: WorkspaceScope; changeStatus: true; authority?: AuthorRecordTransactionV1<Chapter>; confirmation?: undefined }
+type ChapterPerspectivePatch = { perspectiveCharacterId: number | null }
+type ChapterPerspectiveWriteOptions = { scope: WorkspaceScope; changePerspective: true; authority: AuthorRecordTransactionV1<Chapter>; confirmation?: undefined }
 type ChapterWriterOptions = { scope: WorkspaceScope; confirmation: LocalSaveIntentV1 }
   | { scope: WorkspaceScope; authority: AuthorRecordTransactionV1<Chapter>; confirmation?: undefined }
   | ChapterStatusWriteOptions
+  | ChapterPerspectiveWriteOptions
 
 interface ChapterAuthorUpdateV1 {
   (id: number, data: Partial<Chapter>): Promise<void>
   (id: number, data: Partial<Chapter>, options: { scope: WorkspaceScope; confirmation: LocalSaveIntentV1 }): Promise<LocalSaveAckV1>
   (id: number, data: Pick<Chapter, 'notes'>, options: { scope: WorkspaceScope; authority: AuthorRecordTransactionV1<Chapter> }): Promise<void>
   (id: number, data: ChapterStatusPatch, options: ChapterStatusWriteOptions): Promise<void>
+  (id: number, data: ChapterPerspectivePatch, options: ChapterPerspectiveWriteOptions): Promise<void>
 }
 const sameWork = (a: WorkspaceScope | null, b: WorkspaceScope) => a?.projectId === b.projectId && a.worldId === b.worldId && a.workId === b.workId
 let loadSequence = 0, writeRevision = 0
@@ -157,6 +161,7 @@ export const useChapterStore = create<ChapterStore>((set, get) => ({
     const data = structuredClone(input)
     const config = options && { scope: { ...options.scope }, confirmation: structuredClone(options.confirmation),
       changeStatus: 'changeStatus' in options && options.changeStatus,
+      changePerspective: 'changePerspective' in options && options.changePerspective,
       authority: 'authority' in options ? options.authority : undefined }
     const selected = (async () => {
       if (config) return resolveScopeLike(config.scope)
@@ -171,29 +176,36 @@ export const useChapterStore = create<ChapterStore>((set, get) => ({
         const scope = await selected
         if (config) {
           if (Dexie.currentTransaction) throw new Error('章节保存确认需要独立提交。')
-          const { authority, confirmation, changeStatus } = config
+          const { authority, confirmation, changeStatus, changePerspective } = config
+          const proof = confirmation && recordTextSaveRequestV1('chapters', id, data, config.scope, confirmation)
           const statusPatch = changeStatus && Object.keys(data).length === 3 && typeof data.content === 'string'
             && typeof data.wordCount === 'number' && Number.isSafeInteger(data.wordCount) && data.wordCount >= 0
             && data.status !== undefined && CHAPTER_STATUS_VALUES.includes(data.status)
-          if (changeStatus ? !statusPatch : typeof data.notes !== 'string' || Object.keys(data).length !== 1) {
+          const perspectivePatch = changePerspective && Object.keys(data).length === 1
+            && (data.perspectiveCharacterId === null || (typeof data.perspectiveCharacterId === 'number'
+              && Number.isSafeInteger(data.perspectiveCharacterId) && data.perspectiveCharacterId > 0))
+          const notePatch = !changeStatus && !changePerspective && Object.keys(data).length === 1 && typeof data.notes === 'string'
+          if (!statusPatch && !perspectivePatch && !notePatch) {
             throw new Error('章节保存字段与原生编辑入口不一致。')
           }
-          const proof = confirmation && recordTextSaveRequestV1('chapters', id, data, config.scope, confirmation)
           const tables = scopeTransactionTables(db.chapters, ...(changeStatus ? [db.narrativeSummaryNodes] : []), ...(authority?.tables ?? []))
           await db.transaction('rw', tables, async transaction => {
             const table = transaction.table<Chapter, number>('chapters'), current = await table.get(id)
             if (authority) await Dexie.Promise.resolve(authority.before(current, transaction))
-            if (!current || !await assertRecordInScope(scope, 'chapters', current, { owner: 'work' })) throw new Error('原章节不属于当前作品。')
+            if (!current) throw new Error('原章节已删除，输入已保留。')
+            if (!await assertRecordInScope(scope, 'chapters', current, { owner: 'work' })) throw new Error('原章节不属于当前作品。')
             if (confirmation) await Dexie.waitFor(assertRecordTextSaveExpectedV1(current, confirmation, transaction))
             if (await db.chapters.update.bind(table)(id, { ...data, updatedAt: Math.max(now(), current.updatedAt + 1) }) !== 1) throw new Error('章节写入0行，输入已保留。')
             const saved = await table.get(id)
             if (!saved || saved.createdAt !== current.createdAt || saved.ragDocumentId !== current.ragDocumentId
               || !await assertRecordInScope(scope, 'chapters', saved, { owner: 'work' })) throw new Error('原章节保存后未能核对。')
+            if (confirmation && proof) await Dexie.waitFor(recordTextSaveAckV1(saved, confirmation, proof.raw))
             if (changeStatus) {
               assertChapterEditorSavedV1(current, saved, data)
               await invalidateChapterSummaries(scope, id)
+            } else if (changePerspective) {
+              if (saved.perspectiveCharacterId !== data.perspectiveCharacterId) throw new Error('章节叙事视角未能精确保存。')
             } else if (saved.notes !== data.notes) throw new Error('作者笔记未能精确保存。')
-            if (confirmation && proof) await Dexie.waitFor(recordTextSaveAckV1(saved, confirmation, proof.raw))
             if (authority) await Dexie.Promise.resolve(authority.record(saved, transaction))
           })
           const revision = ++writeRevision

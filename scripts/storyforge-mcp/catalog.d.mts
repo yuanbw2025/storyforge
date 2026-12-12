@@ -536,6 +536,8 @@ export interface McpToolArguments {
   storyforge_work_layout_change: RequestKey & ExpectedRevision & McpToolArguments['storyforge_work_layout_get'] & {
     change: { kind: 'expand' | 'collapse' } | { kind: 'resize'; width: number } }
   storyforge_work_chapter_read: RequestKey & ExpectedRevision & { chapterId: number; format: 'html' | 'markdown' | 'text' }
+  storyforge_work_chapter_perspective_get: { chapterId: number }
+  storyforge_work_chapter_perspective_change: RequestKey & ExpectedRevision & { chapterId: number; characterId: number | null }
   storyforge_work_chapter_open: RequestKey & ExpectedRevision & { outlineNodeId: number; openEditor?: boolean }
   storyforge_work_chapter_save: RequestKey & ExpectedRevision & { chapterId: number; workflow?: 'compare-polish'; body: { format: 'text' | 'markdown'; content: string } }
   storyforge_work_chapter_status_change: RequestKey & ExpectedRevision & { chapterId: number; status: ChapterStatus }

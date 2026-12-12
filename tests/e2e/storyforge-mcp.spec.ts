@@ -10776,6 +10776,140 @@ test('MCP saves the native compare-polish version and exports its restored pre-e
   } finally { await client.close() }
 })
 
+for (const project of [{ name: 'longform', purpose: 'independent-work' }, { name: 'World', purpose: 'world-engine' }] as const) {
+  test(`MCP changes the saved ${project.name} chapter perspective with native author confirmation`, async ({ page }) => {
+    test.setTimeout(80_000)
+    await openHome(page)
+    const fixture = await page.evaluate(async purpose => {
+      const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+      const worksPath = '/storyforge/src/lib/workspace/works.ts'
+      const schemaPath = '/storyforge/src/lib/db/schema.ts'
+      const groupPath = '/storyforge/src/stores/world-group.ts'
+      const characterPath = '/storyforge/src/stores/character.ts'
+      const outlinePath = '/storyforge/src/stores/outline.ts'
+      const [{ createWorkspace }, { updateWorkspace }, { db }, { useWorldGroupStore }, { useCharacterStore }, { useOutlineStore }] = await Promise.all([
+        import(workspacePath) as Promise<typeof import('../../src/lib/workspace/create-workspace')>,
+        import(worksPath) as Promise<typeof import('../../src/lib/workspace/works')>,
+        import(schemaPath) as Promise<typeof import('../../src/lib/db/schema')>,
+        import(groupPath) as Promise<typeof import('../../src/stores/world-group')>,
+        import(characterPath) as Promise<typeof import('../../src/stores/character')>,
+        import(outlinePath) as Promise<typeof import('../../src/stores/outline')>,
+      ])
+      const create = (name: string, owner = purpose) => createWorkspace({
+        name, description: '', genres: [], status: 'drafting', targetWordCount: 30_000,
+      }, { purpose: owner, kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 雨港\n引航员留在北岸。' })
+      const { scope } = await create('雨港视角验收')
+      const { scope: other } = await create('隔离的私有工作区', 'independent-work')
+      const { projectId } = scope
+      const chapter = (await db.chapters.where('projectId').equals(projectId).first())!
+      await updateWorkspace(projectId, { enableMultiWorld: true })
+      const group = (name: string, order: number) => useWorldGroupStore.getState()
+        .createGroup({ projectId, name, description: '', type: 'custom', order }, scope)
+      const north = await group('北岸', 1), south = await group('南岸', 2)
+      const volumeId = await useOutlineStore.getState().addNode({
+        projectId, parentId: null, type: 'volume', title: '北岸卷', summary: '', order: 0, worldGroupId: north,
+      }, scope)
+      await db.outlineNodes.update(chapter.outlineNodeId, { parentId: volumeId, worldGroupId: null })
+      const add = (name: string, ownerId: number, homeWorldGroupId: number | null, isCrossWorld: boolean) =>
+        useCharacterStore.getState().addCharacter({ projectId: ownerId, name, homeWorldGroupId, isCrossWorld,
+          roleWeight: 'main', moralAxis: 'neutral', orderAxis: 'neutral', shortDescription: '', appearance: '', personality: '',
+          background: '', motivation: '', abilities: '', relationships: '', arc: '' })
+      const local = await add('北岸引航员', projectId, north, false)
+      const visitor = await add('跨界信使', projectId, south, true)
+      const wrongGroup = await add('南岸税吏', projectId, south, false)
+      const foreign = await add('隔离工作区角色', other.projectId, null, true)
+      const foreignChapter = (await db.chapters.where('projectId').equals(other.projectId).first())!
+      return { projectId, outlineNodeId: chapter.outlineNodeId, chapterId: chapter.id!, north, local, visitor, wrongGroup,
+        foreign, foreignChapterId: foreignChapter.id!, originalContent: chapter.content }
+    }, project.purpose)
+    await page.goto('./home/settings?project=' + fixture.projectId)
+    const get = (client: Client, chapterId = fixture.chapterId) => invoke(client, 'work_chapter_perspective_get', { chapterId })
+    const reader = await connect(page, '授权读取当前工作区')
+    try {
+      expect((await reader.listTools()).tools.map(tool => tool.name)).not.toContain('storyforge_work_chapter_perspective_change')
+      expect(await get(reader)).toMatchObject({ state: 'available', result: { perspective: null, worldGroupId: fixture.north } })
+      expect((await get(reader, fixture.foreignChapterId)).state).toBe('not_available')
+    } finally { await reader.close() }
+    await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+
+    const author = await connect(page, '授权操作当前工作区')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const select = page.getByLabel('叙事视角角色', { exact: true })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const request = (requestKey: string, characterId: number | null, expectedRevision: string) =>
+      ({ requestKey, chapterId: fixture.chapterId, characterId, expectedRevision })
+    const change = (args: ReturnType<typeof request>) => invoke(author, 'work_chapter_perspective_change', args)
+    const revision = async () => {
+      const state = await get(author)
+      expect(state.state).toBe('available')
+      return (state.result?.chapter as { expectedRevision: string }).expectedRevision
+    }
+    try {
+      const initial = await revision()
+      expect((await change(request('perspective-foreign', fixture.foreign, initial))).state).toBe('not_available')
+      expect((await change(request('perspective-wrong-group', fixture.wrongGroup, initial))).state).toBe('not_available')
+      const open = await invoke(author, 'work_chapter_open', { requestKey: 'perspective-open', outlineNodeId: fixture.outlineNodeId,
+        expectedRevision: (await invoke(author, 'work_outline_list')).result?.expectedRevision, openEditor: true })
+      expect(open.state).toBe('awaiting_author')
+      await approve()
+      await waitForOperation(author, open.operationId!, 'completed')
+      await expect(select).toHaveValue('')
+      await expect(select.locator('option', { hasText: '南岸税吏' })).toHaveCount(0)
+      await select.selectOption(String(fixture.local))
+      await expect.poll(() => get(author)).toMatchObject({ result: { perspective: { characterId: fixture.local, name: '北岸引航员' } } })
+
+      const reviewed = await revision()
+      const declined = await change(request('perspective-declined', fixture.visitor, reviewed))
+      expect(declined.state).toBe('awaiting_author')
+      await expect(dialog).toContainText('北岸引航员')
+      await expect(dialog).toContainText('跨界信使')
+      await dialog.getByRole('button', { name: '拒绝请求', exact: true }).click()
+      await waitForOperation(author, declined.operationId!, 'cancelled')
+      expect(await revision()).toBe(reviewed)
+
+      const stale = await change(request('perspective-moving-character', fixture.visitor, reviewed))
+      expect(stale.state).toBe('awaiting_author')
+      const crossWorld = (isCrossWorld: boolean) => page.evaluate(async ({ characterId, isCrossWorld }) => {
+        const path = '/storyforge/src/lib/db/schema.ts'
+        const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+        await db.characters.update(characterId, { isCrossWorld, updatedAt: Date.now() })
+      }, { characterId: fixture.visitor, isCrossWorld })
+      await crossWorld(false)
+      await approve()
+      await waitForOperation(author, stale.operationId!, 'conflict')
+      await expect(select).toHaveValue(String(fixture.local))
+      await crossWorld(true)
+
+      const apply = request('perspective-apply', fixture.visitor, reviewed)
+      const queued = await change(apply)
+      expect(queued.state).toBe('awaiting_author')
+      await approve()
+      const saved = await waitForOperation(author, queued.operationId!, 'committed')
+      expect(saved.result).toMatchObject({ previousPerspective: { characterId: fixture.local }, perspective: { characterId: fixture.visitor } })
+      await expect(select).toHaveValue(String(fixture.visitor))
+      await simulateMcpReplyLoss(page, queued.operationId!)
+      expect(await invoke(author, 'operation_get', { operationId: queued.operationId })).toEqual(saved)
+      expect(await change(apply)).toEqual(saved)
+      expect((await change(request('perspective-old-chapter-revision', null, reviewed))).state).toBe('conflict')
+
+      const clear = await change(request('perspective-clear', null, await revision()))
+      expect(clear.state).toBe('awaiting_author')
+      await approve()
+      expect((await waitForOperation(author, clear.operationId!, 'committed')).result).toMatchObject({
+        previousPerspective: { characterId: fixture.visitor }, perspective: null,
+      })
+      await expect(select).toHaveValue('')
+      expect(await get(author)).toMatchObject({ result: { perspective: null, worldGroupId: fixture.north } })
+      const original = await page.evaluate(async chapterId => {
+        const path = '/storyforge/src/lib/db/schema.ts'
+        const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+        return db.chapters.get(chapterId)
+      }, fixture.chapterId)
+      expect(original).toMatchObject({ content: fixture.originalContent, perspectiveCharacterId: null })
+    } finally { await author.close() }
+  })
+}
+
 test('MCP shares only the approved native chapter context preview', async ({ page }) => {
   test.setTimeout(90_000)
   let modelCalls = 0

@@ -17,6 +17,7 @@ import { buildChapterTaskRequestV2 } from '../ai/adapters/chapter-adapter'
 import { AUTOMATIC_AUTHOR_LENGTH_V1, resolveTaskLengthPlanV1 } from '../ai/author-length-intent'
 import { hashChapterText } from '../ai/chapter-memory/text-normalization'
 import { assertWorkspaceContentRevisionFreshV1, captureWorkspaceContentRevisionV1 } from '../authoring/content-revision'
+import { isChapterPerspectiveCharacter } from '../chapters/perspective'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import { resolveCanonicalOutlineAncestry } from '../outline/canonical-outline-walk'
 import { prepareProseGatewayAssemblyV1 } from '../prose/gateway-context'
@@ -95,8 +96,9 @@ export async function generateMcpProse(
     readOwnedRows<Character>(scope, 'characters', { owner: 'world' }),
   ])
   const perspective = characters.find(row => row.id === approved.chapter.perspectiveCharacterId)
-  const perspectiveCharacterId = perspective?.id && (!owner.project.enableMultiWorld || perspective.isCrossWorld
-    || (perspective.homeWorldGroupId ?? null) === approved.worldGroupId) ? perspective.id : null
+  const perspectiveCharacterId = perspective?.id && isChapterPerspectiveCharacter(
+    perspective, owner.project.enableMultiWorld, approved.worldGroupId,
+  ) ? perspective.id : null
   let citedReferenceIds: number[] = []
   try {
     const value: unknown = JSON.parse(rules[0]?.citedReferenceIds || '[]')

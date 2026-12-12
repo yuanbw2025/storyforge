@@ -126,6 +126,8 @@ test('chapter editor mode and position operations follow the native author scope
   const insertText = 'storyforge_work_editor_insert_text'
   const positionChange = 'storyforge_work_editor_position_change'
   const contextRead = 'storyforge_work_editor_context_read'
+  const perspectiveGet = 'storyforge_work_chapter_perspective_get'
+  const perspectiveChange = 'storyforge_work_chapter_perspective_change'
   const target = { requestKey: 'editor-test', chapterId: 1, expectedEditorRevision: 'a'.repeat(64) }
   const novelEditors = ['independent.longform', 'independent.shortform', 'world-engine']
   const projectTypes = [...novelEditors,
@@ -137,16 +139,24 @@ test('chapter editor mode and position operations follow the native author scope
       const modeAllowed = author && product === 'independent.longform'
       const insertionAllowed = author && novelEditors.includes(product)
       const contextAllowed = ['workspace-read', 'workspace-author'].includes(scope) && novelEditors.includes(product)
+      const nativePerspective = product === 'independent.longform' || product === 'world-engine'
+      const perspectiveReadAllowed = nativePerspective && ['workspace-read', 'workspace-author'].includes(scope)
+      const perspectiveWriteAllowed = nativePerspective && author
       assert.equal(tools.some(tool => tool.name === modeChange), modeAllowed, product + ' ' + scope)
       assert.equal(tools.some(tool => tool.name === insertText), insertionAllowed, product + ' ' + scope)
       assert.equal(tools.some(tool => tool.name === positionChange), insertionAllowed, product + ' ' + scope)
       assert.equal(tools.some(tool => tool.name === contextRead), contextAllowed, product + ' ' + scope)
+      assert.equal(tools.some(tool => tool.name === perspectiveGet), perspectiveReadAllowed, product + ' ' + scope)
+      assert.equal(tools.some(tool => tool.name === perspectiveChange), perspectiveWriteAllowed, product + ' ' + scope)
       assert.equal(parseMcpTool(scope, modeChange, { ...target, mode: 'source' }, product).ok, modeAllowed)
       assert.equal(parseMcpTool(scope, insertText, { ...target, text: '正文' }, product).ok, insertionAllowed)
       assert.equal(parseMcpTool(scope, positionChange, { ...target, target: {
         kind: 'quote', text: '正文', occurrence: 2, placement: 'after',
       } }, product).ok, insertionAllowed)
       assert.equal(parseMcpTool(scope, contextRead, { ...target, operation: 'review' }, product).ok, contextAllowed)
+      assert.equal(parseMcpTool(scope, perspectiveGet, { chapterId: 1 }, product).ok, perspectiveReadAllowed)
+      assert.equal(parseMcpTool(scope, perspectiveChange, { requestKey: target.requestKey, chapterId: 1,
+        expectedRevision: target.expectedEditorRevision, characterId: null }, product).ok, perspectiveWriteAllowed)
     }
   }
   assert.equal(parseMcpTool('workspace-author', positionChange,

@@ -46,6 +46,7 @@ import type { AuthoringPasteDraftV1 } from '../../lib/editor/authoring-document-
 import { assembleContext } from '../../lib/registry/assemble-context'
 import { prepareProseGatewayAssemblyV1, type ProseGatewayAssemblyV1 } from '../../lib/prose/gateway-context'
 import { resolveChapterDisplayMeta } from '../../lib/outline/chapter-display'
+import { isChapterPerspectiveCharacter } from '../../lib/chapters/perspective'
 import { pickBestChapterForOutline } from '../../lib/chapters/selectors'
 import {
   buildFutureEvolutionPlanV1,
@@ -1496,11 +1497,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
 
   const perspectiveCharacters = useMemo(() => characters
     .filter(character => character.id != null)
-    .filter(character => (
-      !project.enableMultiWorld
-      || character.isCrossWorld
-      || (character.homeWorldGroupId ?? null) === (chapterWorldGroupId ?? null)
-    ))
+    .filter(character => isChapterPerspectiveCharacter(character, project.enableMultiWorld, chapterWorldGroupId))
     .map(character => ({ id: character.id!, name: character.name })), [
     chapterWorldGroupId,
     characters,

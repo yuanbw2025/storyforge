@@ -51,6 +51,7 @@ function revisionHash(chapter: Chapter) {
   return hash({
     id: chapter.id, outlineNodeId: chapter.outlineNodeId, title: chapter.title, content: chapter.content,
     notes: chapter.notes, order: chapter.order, status: chapter.status, wordCount: chapter.wordCount, updatedAt: chapter.updatedAt,
+    ...(chapter.perspectiveCharacterId == null ? {} : { perspectiveCharacterId: chapter.perspectiveCharacterId }),
   })
 }
 

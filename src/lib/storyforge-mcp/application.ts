@@ -383,6 +383,7 @@ interface PendingRequest {
   documentApprovalHash?: string
   authorText?: AuthorTextConsent
   workNoteApprovalRevision?: string
+  chapterPerspectiveApproval?: Awaited<ReturnType<typeof import('./chapter-perspective').prepareMcpChapterPerspective>>['approval']
   replacementUndoReviewHash?: string
   manuscriptReplacement?: Awaited<ReturnType<typeof import('./manuscript-replace').prepareMcpManuscriptReplacement>>
   entityRenamePreview?: Awaited<ReturnType<typeof import('./entity-rename').prepareMcpEntityRename>>
@@ -1349,6 +1350,11 @@ export class McpApplication {
           result = { state: 'available', result: await listMcpChapters(owner!, command.args.afterChapterId) }
           break
         }
+        case 'storyforge_work_chapter_perspective_get': {
+          const { getMcpChapterPerspective } = await import('./chapter-perspective')
+          result = { state: 'available', result: await getMcpChapterPerspective(owner!, command.args.chapterId) }
+          break
+        }
         case 'storyforge_work_note_list': {
           const { listMcpWorkNotes } = await import('./work-notes')
           result = { state: 'available', result: await listMcpWorkNotes(this.auth, owner!, command.args) }
@@ -2239,10 +2245,11 @@ export class McpApplication {
     }
     const editsNotes = row.name === 'storyforge_work_note_change'
     const changesChapterStatus = row.name === 'storyforge_work_chapter_status_change'
+    const changesChapterPerspective = row.name === 'storyforge_work_chapter_perspective_change'
     const completesLongform = row.name === 'storyforge_longform_completion_commit'
     const updatesWorkInfo = row.name === 'storyforge_work_info_update'
     const updatesWorkspaceMetadata = row.name === 'storyforge_workspace_update_metadata'
-    if ((editsNotes || changesChapterStatus || completesLongform || updatesWorkInfo || updatesWorkspaceMetadata)
+    if ((editsNotes || changesChapterStatus || changesChapterPerspective || completesLongform || updatesWorkInfo || updatesWorkspaceMetadata)
       && ['running', 'needs_verification', 'failed'].includes(row.state)) {
       if (this.executing.has(row.id)) return result
       await readAuthorizedWorkspace(this.auth)
@@ -2250,6 +2257,7 @@ export class McpApplication {
       const edit = await recoverMcpWorkEdit(this.auth, row.id)
       if (edit && ((editsNotes && 'note' in edit)
         || (changesChapterStatus && edit.change === 'set-chapter-status')
+        || (changesChapterPerspective && edit.change === 'set-chapter-perspective')
         || (completesLongform && edit.change === 'complete-longform')
         || (updatesWorkInfo && edit.change === 'set-work-info')
         || (updatesWorkspaceMetadata && edit.change === 'set-workspace-metadata'))) {
@@ -4363,6 +4371,12 @@ export class McpApplication {
       const { prepareMcpChapterStatus } = await import('./chapter-status')
       const preview = await prepareMcpChapterStatus(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
       pending.authorText = { field: preview }
+    }
+    if (command.name === 'storyforge_work_chapter_perspective_change') {
+      const { prepareMcpChapterPerspective } = await import('./chapter-perspective')
+      const { field, approval } = await prepareMcpChapterPerspective(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
+      pending.authorText = { field }
+      pending.chapterPerspectiveApproval = approval
     }
     if (command.name === 'storyforge_longform_completion_commit') {
       const { inspectMcpLongformCompletion } = await import('./longform-completion')
@@ -9260,6 +9274,11 @@ export class McpApplication {
     if (command.name === 'storyforge_work_chapter_status_change') {
       const { commitMcpChapterStatus } = await import('./chapter-status')
       return { state: 'committed', result: await commitMcpChapterStatus(this.auth, owner, command.args, row) }
+    }
+    if (command.name === 'storyforge_work_chapter_perspective_change') {
+      if (!pending.chapterPerspectiveApproval) throw mcpUnavailable()
+      const { commitMcpChapterPerspective } = await import('./chapter-perspective')
+      return { state: 'committed', result: await commitMcpChapterPerspective(this.auth, owner, command.args, pending.chapterPerspectiveApproval, row) }
     }
     if (command.name === 'storyforge_longform_completion_commit') {
       const { commitMcpLongformCompletion } = await import('./longform-completion')
