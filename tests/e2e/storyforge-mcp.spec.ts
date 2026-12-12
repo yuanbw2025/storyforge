@@ -7993,6 +7993,195 @@ test('MCP uses the original screenplay pipeline from frozen source through two r
   } finally { await client.close() }
 })
 
+test('MCP discloses current comic draft exports with the native visual QA gate', async ({ page }) => {
+  test.setTimeout(100_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { createSfqa043ComicFixtureV1 } = await load<typeof import('../helpers/sfqa043-comic')>('/storyforge/tests/helpers/sfqa043-comic.ts')
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { saveAdaptationBriefDraft, confirmAdaptationBrief } = await load<typeof import('../../src/lib/adaptation/source-manifest')>('/storyforge/src/lib/adaptation/source-manifest.ts')
+    const { adoptAdaptationDecisionsV1, adoptAdaptationSourceFactsV1 } = await load<typeof import('../../src/lib/adaptation/analysis')>('/storyforge/src/lib/adaptation/analysis.ts')
+    const { adoptComicPagePlansV1, adoptComicScriptBeatsV1, adoptComicVisualBibleV1, createComicPanelScaffoldFromConfirmedPlanV1,
+      startComicProductionV1 } = await load<typeof import('../../src/lib/comic/production')>('/storyforge/src/lib/comic/production.ts')
+    const fixture = await createSfqa043ComicFixtureV1()
+    const { scope, unit } = fixture
+    const adaptationId = fixture.adaptation.id!
+    const current = async () => (await db.adaptationProjects.get(adaptationId))!
+    let root = await current()
+    root = await saveAdaptationBriefDraft({ adaptationProjectId: adaptationId, expectedRevision: root.revision, brief: {
+      version: 1, coreTheme: '抉择', dominantEmotion: '克制', mustKeep: ['旧车站'], mayCut: [], mayMerge: [], mayReorder: [],
+      allowedAdditions: [], audience: '大众', rating: 'PG-13', targetScale: '一页', narrativePerspective: '林岚',
+      timeBudget: '', costLimit: '', deviationNotes: '', unresolvedQuestions: [], assumptions: [],
+    } })
+    root = await confirmAdaptationBrief({ adaptationProjectId: adaptationId, expectedRevision: root.revision })
+    const sourceManifestVersion = root.activeSourceManifestVersion
+    const common = { scope, sourceManifestVersion }
+    await adoptAdaptationSourceFactsV1({ ...common, adaptationProjectId: adaptationId, expectedAdaptationRevision: root.revision,
+      items: [{ authorStatus: 'confirmed', candidate: { stableKey: 'station_fact', kind: 'event', statement: '林岚决定留在旧车站。',
+        subjectKeys: ['hero'], sourceUnitKeys: [unit.sourceUnitKey], confidence: 1 } }] })
+    await adoptAdaptationDecisionsV1({ ...common, adaptationProjectId: adaptationId, expectedAdaptationRevision: (await current()).revision,
+      items: [{ authorStatus: 'confirmed', candidate: { stableKey: 'station_decision', action: 'keep',
+        sourceFactKeys: ['station_fact'], targetKeys: ['station_beat'], rationale: '保留旧站的抉择' } }] })
+    await adoptComicScriptBeatsV1({ ...common, expectedAdaptationRevision: (await current()).revision, candidates: [
+      { stableKey: 'station_beat', sectionKey: 'chapter_1', chapterNumber: 1, order: 0, narrativeFunction: 'turn',
+        visualAction: '林岚在旧站放下车票。', dialogueIntent: '动作表达', emotion: '坚定', causalFactKeys: ['station_fact'],
+        decisionKeys: ['station_decision'], sourceUnitKeys: [unit.sourceUnitKey], estimatedPanels: 1 },
+    ] })
+    await adoptComicPagePlansV1({ ...common, expectedAdaptationRevision: (await current()).revision, candidates: [
+      { stableKey: 'station_page', chapterNumber: 1, pageNumber: 1, order: 0, goal: '完成抉择', beatKeys: ['station_beat'],
+        endReveal: '放下车票', pageTurn: 'cliffhanger', expectedPanelCount: 1, textBudget: 30 },
+    ] })
+    await adoptComicVisualBibleV1({ ...common, expectedAdaptationRevision: (await current()).revision,
+      candidate: fixture.candidate, allowReplaceExisting: true })
+    const [group] = await createComicPanelScaffoldFromConfirmedPlanV1({ ...common, expectedAdaptationRevision: (await current()).revision })
+    await startComicProductionV1({ scope, expectedAdaptationRevision: (await current()).revision })
+    return { scope, adaptationId, pageKey: group.page.stableKey, panelId: group.panels[0].id!, subjectId: fixture.subject.id! }
+  })
+  const studio = './comic/versions?work=' + fixture.scope.workId
+  const settings = './home/settings?project=' + fixture.scope.projectId
+  const captured = new Map<string, { filename: string; bytes: Buffer }>()
+  const captureDownload = async (format: string, label: string) => {
+    const button = page.getByRole('button', { name: label, exact: true })
+    await expect(button).toBeVisible()
+    const [download] = await Promise.all([page.waitForEvent('download', { timeout: 20_000 }), button.click()])
+    captured.set(format, { filename: download.suggestedFilename(), bytes: await readFile((await download.path())!) })
+    await download.delete()
+  }
+  await page.goto(studio)
+  await captureDownload('storyboard-markdown', '分镜脚本')
+  await captureDownload('structure-json', '结构 JSON')
+  await page.goto(settings)
+  let client = await connect(page, '授权读取当前工作区')
+  const approval = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => approval.getByRole('button', { name: '确认执行', exact: true }).click()
+  const request = async (format: string, requestKey: string) => {
+    const status = await invoke(client, 'comic_status')
+    expect(status.state).toBe('available')
+    const args = { requestKey, format, adaptationRevision: status.result?.revision, manifestHash: status.result?.manifestHash }
+    const pending = await invoke(client, 'comic_draft_export', args)
+    expect(pending.state, pending.message).toBe('awaiting_author')
+    expect(pending.result?.attachment).toBeUndefined()
+    return { args, operationId: pending.operationId! }
+  }
+  const completeExport = async (format: string) => {
+    const requested = await request(format, 'comic-native-' + format)
+    await expect(approval.getByText('导出当前漫画工作台草稿', { exact: true })).toBeVisible()
+    await approve()
+    const completed = await waitForOperation(client, requested.operationId, 'completed', 15_000)
+    expect(completed.result).toMatchObject({ format, pageCount: 1, panelCount: 1, draftHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    const attachment = completed.result?.attachment as McpTestAttachment & { filename: string }
+    const bytes = await readMcpAttachment(client, attachment)
+    expect(await invoke(client, 'comic_draft_export', requested.args)).toEqual(completed)
+    expect((await invoke(client, 'attachment_release', { attachmentId: attachment.id })).result).toMatchObject({ released: true })
+    return { attachment, bytes }
+  }
+  try {
+    const refused = await request('storyboard-markdown', 'comic-refused-draft-export')
+    await approval.getByRole('button', { name: '拒绝请求', exact: true }).click()
+    expect((await waitForOperation(client, refused.operationId, 'cancelled')).result?.attachment).toBeUndefined()
+    const blocked = await request('png-zip', 'comic-visual-qa-blocked')
+    await approve()
+    const unavailable = await waitForOperation(client, blocked.operationId, 'conflict')
+    expect(unavailable.message).toContain('正式导出被 QA 阻止')
+    expect(unavailable.result?.attachment).toBeUndefined()
+    for (const format of ['storyboard-markdown', 'structure-json']) {
+      const { attachment, bytes } = await completeExport(format)
+      const native = captured.get(format)!
+      expect(attachment.filename).toBe(native.filename)
+      expect(bytes.equals(native.bytes)).toBe(true)
+      if (format === 'storyboard-markdown') expect(bytes.toString('utf8')).toContain('林岚在旧站放下车票')
+      else expect(JSON.parse(bytes.toString('utf8'))).toMatchObject({ adaptation: { sourceManifestHash: expect.any(String) },
+        pages: [{ page: { stableKey: fixture.pageKey }, panels: [{ id: fixture.panelId }] }] })
+    }
+    const stale = await request('structure-json', 'comic-draft-changed-during-review')
+    await page.evaluate(async scope => {
+      const path = '/storyforge/src/lib/workspace/works.ts'
+      const { updateWorkTitle } = await import(path) as typeof import('../../src/lib/workspace/works')
+      await updateWorkTitle(scope, '漫画草稿的原生新标题')
+    }, fixture.scope)
+    await approve()
+    expect((await waitForOperation(client, stale.operationId, 'conflict')).result?.attachment).toBeUndefined()
+  } finally { await client.close() }
+
+  await page.evaluate(async ({ scope, adaptationId, pageKey, panelId, subjectId }) => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { commitUploadedComicAssetV1, selectComicMediaAssetV1 } = await load<typeof import('../../src/lib/comic/media-service')>('/storyforge/src/lib/comic/media-service.ts')
+    const { adoptComicReviewIssuesV1 } = await load<typeof import('../../src/lib/comic/production')>('/storyforge/src/lib/comic/production.ts')
+    const { inspectComicQualityV1 } = await load<typeof import('../../src/lib/comic/qa')>('/storyforge/src/lib/comic/qa.ts')
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 512
+    const context = canvas.getContext('2d')!
+    context.fillStyle = '#124467'
+    context.fillRect(0, 0, 512, 512)
+    context.fillStyle = '#f0bc67'
+    context.fillRect(136, 158, 240, 196)
+    const png = await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Create fixture PNG')), 'image/png'))
+    const rights = { version: 1 as const, source: 'author-upload' as const, commercialUse: 'allowed' as const,
+      redistribution: 'allowed' as const, attribution: '', declaration: '仅用于隔离验收的原生测试图片', declaredAt: Date.now() }
+    const subject = (await db.comicVisualSubjects.get(subjectId))!
+    const reference = await commitUploadedComicAssetV1({ scope, subjectId, data: await png.arrayBuffer(), rights })
+    await selectComicMediaAssetV1({ scope, subjectId, assetKey: reference.stableKey, expectedRevision: subject.revision })
+    const panel = (await db.comicPanels.get(panelId))!
+    const image = await commitUploadedComicAssetV1({ scope, panelId, data: await png.arrayBuffer(), rights })
+    await selectComicMediaAssetV1({ scope, panelId, assetKey: image.stableKey, expectedRevision: panel.revision })
+    for (const reviewKind of ['page', 'visual'] as const) {
+      const root = (await db.adaptationProjects.get(adaptationId))!
+      const current = (await db.comicPanels.get(panelId))!
+      await adoptComicReviewIssuesV1({ scope, expectedAdaptationRevision: root.revision,
+        sourceManifestVersion: root.activeSourceManifestVersion, reviewKind, targetPageKeys: [pageKey],
+        expectedPanelRevisions: { [current.stableKey]: current.revision }, candidates: [],
+        visualInspectionConfirmed: reviewKind === 'visual' })
+    }
+    const quality = await inspectComicQualityV1(scope)
+    if (!quality.canFormalExport) throw new Error(quality.visualBlockers.join(' / '))
+  }, fixture)
+  await page.goto(studio)
+  for (const [format, label] of [['png-zip', 'PNG ZIP'], ['webp-zip', 'WebP ZIP'], ['cbz', 'CBZ']]) {
+    await captureDownload(format, label)
+  }
+  await page.evaluate(() => {
+    const previous = window.open
+    window.open = () => {
+      window.open = previous
+      return {
+        document: { write: (html: string) => { (window as Window & { comicPrintDocument?: string }).comicPrintDocument = html }, close() {} },
+        focus() {}, print() {}, close() {},
+      } as unknown as Window
+    }
+  })
+  await page.getByRole('button', { name: 'PDF 打印', exact: true }).click()
+  const readPrint = () => page.evaluate(() => (window as Window & { comicPrintDocument?: string }).comicPrintDocument)
+  await expect.poll(readPrint).toContain('data:image/png;base64,')
+  const nativePrint = await readPrint()
+  expect(nativePrint).toBeTruthy()
+  await page.goto(settings)
+  client = await connect(page, '授权读取当前工作区')
+  try {
+    for (const format of ['png-zip', 'webp-zip', 'cbz'] as const) {
+      const { attachment, bytes } = await completeExport(format)
+      const native = captured.get(format)!
+      expect(attachment.filename).toBe(native.filename)
+      const [actual, reference] = await Promise.all([JSZip.loadAsync(bytes, { checkCRC32: true }), JSZip.loadAsync(native.bytes, { checkCRC32: true })])
+      const files = Object.keys(reference.files).filter(name => !reference.files[name].dir).sort()
+      expect(Object.keys(actual.files).filter(name => !actual.files[name].dir).sort()).toEqual(files)
+      expect(files).toContain(format === 'webp-zip' ? 'pages/0001.webp' : 'pages/0001.png')
+      if (format === 'cbz') expect(files).toContain('ComicInfo.xml')
+      for (const name of files) expect((await actual.file(name)!.async('nodebuffer')).equals(await reference.file(name)!.async('nodebuffer'))).toBe(true)
+    }
+    const { attachment, bytes } = await completeExport('print-html')
+    expect(attachment.mimeType).toContain('text/html')
+    expect(bytes.toString('utf8')).toBe(nativePrint)
+    const created = await page.evaluate(async workId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return db.creationReleases.filter(item => item.workId === workId).count()
+    }, fixture.scope.workId)
+    expect(created).toBe(0)
+  } finally { await client.close() }
+})
+
 test('MCP confirms native comic stage candidates and preserves the original model answer', async ({ page }) => {
   test.setTimeout(230_000)
   const baseUrl = 'https://comic-mcp.invalid/v1'

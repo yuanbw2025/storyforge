@@ -469,6 +469,7 @@ interface PendingRequest {
   adaptationAuthorReviewHash?: string
   comicEditorReviewHash?: string
   comicQualityReviewHash?: string
+  comicDraftExportHash?: string
   comicMediaRemovalReviewHash?: string
   comicSubjectReviewHash?: string
   proseApprovalHash?: string
@@ -5586,6 +5587,14 @@ export class McpApplication {
       pending.comic = { stage: 'read-quality', manifestHash: command.args.manifestHash, draft: JSON.stringify(report, null, 2) }
       pending.comicQualityReviewHash = reviewHash
     }
+    if (command.name === 'storyforge_comic_draft_export') {
+      const { prepareMcpComicDraftExport } = await import('./comic-draft-export')
+      const { summary, reviewHash } = await prepareMcpComicDraftExport(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = summary.filename
+      pending.comic = { stage: summary.format, manifestHash: summary.manifestHash,
+        targets: [summary.pageCount + ' pages / ' + summary.panelCount + ' panels'] }
+      pending.comicDraftExportHash = reviewHash
+    }
     if (command.name === 'storyforge_comic_visual_subject_read') {
       const { prepareMcpComicVisualSubjectRead } = await import('./comic-subjects')
       const { evidence, reviewHash } = await prepareMcpComicVisualSubjectRead(await readAuthorizedWorkspace(this.auth), command.args)
@@ -8908,6 +8917,13 @@ export class McpApplication {
         canStoryboardRelease: report.canStoryboardRelease, canVisualRelease: report.canVisualRelease,
         attachment: await this.attachments.add(blob, `comic-quality-r${root.revision}.json`, this.auth.signal),
       } }
+    }
+    if (command.name === 'storyforge_comic_draft_export') {
+      if (!pending.comicDraftExportHash) throw mcpUnavailable()
+      const { exportMcpComicDraft } = await import('./comic-draft-export')
+      const { blob, summary, assertCurrent } = await exportMcpComicDraft(this.auth, command.args, pending.comicDraftExportHash)
+      const attachment = await this.attachments.add(blob, summary.filename, this.auth.signal, undefined, assertCurrent)
+      return { state: 'completed', result: { ...summary, attachment } }
     }
     if (command.name === 'storyforge_comic_visual_subject_change') {
       const { changeMcpComicVisualSubject } = await import('./comic-subjects')

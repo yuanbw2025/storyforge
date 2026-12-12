@@ -267,6 +267,8 @@ After a long-novel correction, select a ready outline summary or timeline event 
 
 In browsers with directory access, authors can select, change or remove a workspace folder binding in StoryForge. MCP can inspect the native difference plan and, after author approval, write a full snapshot or the verified project changes to the bound folder. The result includes the snapshot checksum or the native synchronization receipt. If the browser has dropped access, use `storyforge_project_folder_reauthorize` to ask the author to restore read or read-write access to the bound folder before making a separate backup or synchronization request.
 
+Use `storyforge_comic_draft_export` to export the current Comic studio draft as storyboard Markdown or structure JSON. PNG ZIP, WebP ZIP, CBZ and native print HTML require visual QA to pass. The author reviews the filename and format in StoryForge before approving.
+
 ## Choose your starting point
 
 ![Current StoryForge product hub](./docs/assets/readme/home-current.png)

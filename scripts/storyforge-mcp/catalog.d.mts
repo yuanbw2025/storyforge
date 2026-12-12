@@ -1052,6 +1052,8 @@ export interface McpToolArguments {
   storyforge_comic_media_remove: RequestKey & ComicMediaAsset & { adaptationRevision: number; manifestHash: string; clearReferences?: boolean }
   storyforge_comic_status: Record<string, never>
   storyforge_comic_quality_read: RequestKey & { adaptationRevision: number; manifestHash: string }
+  storyforge_comic_draft_export: RequestKey & { adaptationRevision: number; manifestHash: string;
+    format: 'storyboard-markdown' | 'structure-json' | 'png-zip' | 'webp-zip' | 'cbz' | 'print-html' }
   storyforge_comic_visual_subject_read: RequestKey & { adaptationRevision: number; manifestHash: string; subject?: ComicVisualSubjectReferenceV1 }
   storyforge_comic_visual_subject_change: RequestKey & { adaptationRevision: number; manifestHash: string; change: ComicVisualSubjectChangeV1 }
   storyforge_comic_page_read: RequestKey & { adaptationRevision: number; manifestHash: string } & ComicPageEditorReferenceV1

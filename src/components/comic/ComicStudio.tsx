@@ -68,6 +68,7 @@ import {
   renderComicPageSvgV1,
   renderComicPrintHtmlV1,
 } from "../../lib/comic/renderers";
+import { comicDraftExportFilenameV1, prepareComicDraftVisualBookV1 } from "../../lib/comic/draft-export";
 import {
   getAIConfigRequiredMessage,
   isAIConfigReady,
@@ -103,18 +104,6 @@ function downloadBlob(filename: string, blob: Blob): void {
   anchor.download = filename;
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function downloadText(
-  filename: string,
-  content: string,
-  type = "text/plain;charset=utf-8",
-): void {
-  downloadBlob(filename, new Blob([content], { type }));
-}
-
-function safeName(value: string): string {
-  return value.replace(/[\\/:*?"<>|]+/g, "-").trim() || "comic";
 }
 
 export default function ComicStudio({ scope, page }: Props) {
@@ -627,45 +616,16 @@ export default function ComicStudio({ scope, page }: Props) {
       setBusy(false);
     }
   };
-  const book = async () => {
-    const report = await inspectComicQualityV1(scope);
-    setQuality(report);
-    if (!report.canFormalExport)
-      throw new Error(
-        `正式导出被 QA 阻止：${report.issues
-          .filter((issue) => issue.level === "error")
-          .map((issue) => issue.message)
-          .join("；")}`,
-      );
-    const urls = new Map<string, string>();
-    for (const group of groups)
-      for (const panel of group.panels)
-        if (
-          panel.selectedMediaAssetKey &&
-          !urls.has(panel.selectedMediaAssetKey)
-        )
-          urls.set(
-            panel.selectedMediaAssetKey,
-            (
-              await readComicAssetDataUrlV1({
-                scope,
-                assetKey: panel.selectedMediaAssetKey,
-              })
-            ).dataUrl,
-          );
-    return {
-      title: work.title,
-      targetSpec: adaptation.targetSpec,
-      pages: groups.map((group) => ({ ...group, assetDataUrls: urls })),
-    };
-  };
+  const book = () => prepareComicDraftVisualBookV1(scope, {
+    title: work.title, targetSpec: adaptation.targetSpec, groups,
+  }, setQuality);
   const exportArchive = async (format: "png-zip" | "webp-zip" | "cbz") => {
     setBusy(true);
     setError("");
     try {
       const blob = await renderComicArchiveV1({ ...(await book()), format });
       downloadBlob(
-        `${safeName(work.title)}.${format === "cbz" ? "cbz" : "zip"}`,
+        comicDraftExportFilenameV1(work.title, format),
         blob,
       );
     } catch (cause) {
@@ -1110,8 +1070,7 @@ export default function ComicStudio({ scope, page }: Props) {
           runQuality={runQuality}
           exportArchive={exportArchive}
           exportPdf={exportPdf}
-          downloadText={downloadText}
-          safeName={safeName}
+          downloadBlob={downloadBlob}
           act={act}
         />
       )}
