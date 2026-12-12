@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashCanonicalValue } from '../agent/run/hash'
 import type { AssembleContextInput } from '../registry/types'
@@ -47,7 +48,7 @@ export async function readTtrpgPrivateGuidanceContextV1(input: AssembleContextIn
 }
 const protocol: TtrpgDecisionProtocolV1<TtrpgPrivateGuidanceV1, Awaited<ReturnType<typeof captureTtrpgPrivateGuidanceViewV1>>['view']> = {
   kind: 'private-guidance', skillId: 'prose.ttrpg-private-guidance', sourceKey: 'ttrpgPrivateGuidance',
-  systemPrompt: '你是跑团角色的私密顾问，只能使用这个角色已知的事实和私人目标。回应玩家的问题，提供两个简洁的可选思路，提醒信息不足之处；不推断为真、不透露其他人的秘密、不替玩家行动、不改变骰点或资源、不承诺尚未获得的线索。只输出严格 JSON：{"actorKey":"逐字复制角色 key","advice":"只给本角色看的指引","suggestedActionKey":null}。suggestedActionKey 只能来自 availableActions，无合适行动时为 null。',
+  systemPrompt: new SfProjectCopyText("/source_76d15c654ff33d82c9eb7cfd", '你是跑团角色的私密顾问，只能使用这个角色已知的事实和私人目标。回应玩家的问题，提供两个简洁的可选思路，提醒信息不足之处；不推断为真、不透露其他人的秘密、不替玩家行动、不改变骰点或资源、不承诺尚未获得的线索。只输出严格 JSON：{"actorKey":"逐字复制角色 key","advice":"只给本角色看的指引","suggestedActionKey":null}。suggestedActionKey 只能来自 availableActions，无合适行动时为 null。'),
   capture: captureTtrpgPrivateGuidanceViewV1, parse: parseTtrpgPrivateGuidanceOutputV1,
   commit: ({ scope, candidate }) => commitTtrpgPrivateGuidanceFromHarnessV1({ scope, runId: candidate.runId, candidateHash: candidate.candidateHash }),
 }

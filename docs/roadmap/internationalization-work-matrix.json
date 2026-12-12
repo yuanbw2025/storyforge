@@ -13189,6 +13189,20 @@
       "masterChanged": false,
       "realModelCalls": 0,
       "integratedMain": false
+    },
+    {
+      "id": "ttrpg-runtime-instructions-20261212",
+      "date": "2026-12-12",
+      "status": "complete-within-batch-only",
+      "baseCommit": "7c800fd12868854441ddde39a39a31900f109f73",
+      "proof": "tests/fixtures/i18n/ttrpg-runtime-instructions-20261212.json",
+      "sourceFiles": 12,
+      "addedKeyReads": 53,
+      "resourceKeys": 50,
+      "masterAppendedRows": 3,
+      "oldCellsPreserved": true,
+      "realModelCalls": 0,
+      "integratedMain": false
     }
   ],
   "verificationPolicy": {
@@ -13343,7 +13357,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-12 当前：唯一六语言总表 78,121 行、468,726 格，缺译 0；App/播放器 54,893/30,210 key、510,618 个运行格，原生 1,044 格。历史盘点加增量 81,403 处，绑定 64,743；15,375 个来源角色、11,534 个来源行、23 项媒资、873 个语言规则及整体验收待处理。来源角色不是欠译或完成率；外语 ready:false，完整国际化未实现。",
+    "translationStatus": "2026-12-12 当前：唯一六语言总表 78,124 行、468,744 格，缺译 0；App/播放器 54,896/30,210 key、510,636 个运行格，原生 1,044 格。历史盘点加增量 81,403 处，绑定 64,796；15,322 个来源角色、11,484 个来源行、23 项媒资、873 个语言规则及整体验收待处理。来源角色不是欠译或完成率；外语 ready:false，完整国际化未实现。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -15952,9 +15966,9 @@
     },
     "latestScopedClosure": {
       "date": "2026-12-12",
-      "proof": "tests/fixtures/i18n/fixed-ui-copy-20261212.json",
-      "scope": "Fixed interface help, reference labels, existing navigation/save failure feedback, storyline instructions and comic creation defaults",
-      "masterRows": 78121,
+      "proof": "tests/fixtures/i18n/ttrpg-runtime-instructions-20261212.json",
+      "scope": "Fixed TTRPG runtime request/repair and explicit stage-policy instructions; global instruction locale captured, existing author handling and runtime authority retained",
+      "masterRows": 78124,
       "wholeProjectRescanned": false,
       "wholeProjectAccepted": false
     }

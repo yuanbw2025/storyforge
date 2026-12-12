@@ -1,3 +1,5 @@
+import { formatProjectCopyText, projectCopyErrorMessage } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
@@ -138,27 +140,27 @@ function uniqueKeys(value: unknown, label: string | SfProjectCopyFragment): stri
   return keys;
 }
 
-function messages(objective: string, context: string): ChatMessage[] {
+function messages(objective: string, context: string, locale?: LangCode): ChatMessage[] {
   return [
     {
       role: "system",
       content: [
-        "你是 StoryForge 可信 AI GM 的候选叙事生成器。",
-        "使用与场景一致的自然中文，不夹入无意义英文。公开旁白面向全桌，使用实际行动者的姓名，不把 AI 同伴做过的事写成真人玩家的第二人称行动。收尾给玩家一个具体可回应的问题，不能替真人选择。",
-        "你只解释已经由 RulePack 结算完成的最近行动；骰点、难度、成功等级、资源、状态、回合、线索可见性和场景推进全部不可修改。",
-        "narration 控制在 120～260 个汉字，围绕这一项行动和本次已公开的结果。不要重述所有旧线索，也不要用可疑血迹、隐秘符号或物件细节制造新线索。没有新发现时，明确这次未取得额外证据，并提示已知的下一步。",
-        "你是行动结果旁白，不是另一次 NPC 行动。只写在场者可观察的简短反应，不编写其他角色的新台词、承诺、阻拦、交易、任务或证词。不新增人物、地点、证人或完成条件；不能安排玩家去见模组未列出的人。NPC 的实际行动由其独立回合处理。",
-        "叙事只依据公开事实，不得猜测未发现线索、角色秘密或创造新证据。offeredClueKeys 只能从 suggestibleClues 选择；当该数组为空时必须返回 []。knownClues 或已公开的线索只用于叙述，不得重复放入 offeredClueKeys。建议不改变线索可见性。",
-        "recommendedNextSceneKeys 只能从 nextScenes 选择，它只是建议，绝不推进场景。遵守 Session Zero 的 lines、veils、暂停信号和内容提醒。",
-        "必须以 synthesisTemplate 为基准返回 GmSynthesisFrame：schema、version、actionSequence、mechanicalOutcome、worldUpdate 原样复制；reactions 保留模板中的全部 actorKey 和 responsePolicy。",
-        "responsePolicy 必须原样复制。prompt-human 的 text 必须是 null，绝不能替真人玩家说话、做决定或描述其内心；ai-eligible 与 gm-eligible 只可描述基于眼前公开事实的可见反应；不得编造其内心、动机或代替角色行动。",
-        "只输出严格 JSON，不要 Markdown、解释或额外字段：",
-        '{"narration":"面向玩家的行动结果叙事","synthesisFrame":{"schema":"storyforge.ttrpg-gm-synthesis-frame","version":2,"actionSequence":1,"mechanicalOutcome":"原样复制机械摘要","actorFeedback":"行动者后果","reactions":[],"sceneUpdate":"当前场景如何响应","worldUpdate":"原样复制世界后果边界","nextPrompts":[]},"offeredClueKeys":[],"recommendedNextSceneKeys":[]}',
+        formatProjectCopyText(locale, "/source_1706998ec6ef60ddb8b52072", "你是 StoryForge 可信 AI GM 的候选叙事生成器。"),
+        formatProjectCopyText(locale, "/source_6197a475806ed60370658d78", "使用与场景一致的自然语言，避免无意义的外语夹杂。公开旁白面向全桌，使用实际行动者的姓名，不把 AI 同伴做过的事写成真人玩家的第二人称行动。收尾给玩家一个具体可回应的问题，不能替真人选择。"),
+        formatProjectCopyText(locale, "/source_8afeecd1b7766ad8fe306c8c", "你只解释已经由 RulePack 结算完成的最近行动；骰点、难度、成功等级、资源、状态、回合、线索可见性和场景推进全部不可修改。"),
+        formatProjectCopyText(locale, "/source_b4b3b1ace5008e8fb4aa2927", "narration 控制在 120～260 字，围绕这一项行动和本次已公开的结果。不要重述所有旧线索，也不要用可疑血迹、隐秘符号或物件细节制造新线索。没有新发现时，明确这次未取得额外证据，并提示已知的下一步。"),
+        formatProjectCopyText(locale, "/source_f749a5a3379c0ae28e2890e7", "你是行动结果旁白，不是另一次 NPC 行动。只写在场者可观察的简短反应，不编写其他角色的新台词、承诺、阻拦、交易、任务或证词。不新增人物、地点、证人或完成条件；不能安排玩家去见模组未列出的人。NPC 的实际行动由其独立回合处理。"),
+        formatProjectCopyText(locale, "/source_6f09006e6e723c0ce145ab0e", "叙事只依据公开事实，不得猜测未发现线索、角色秘密或创造新证据。offeredClueKeys 只能从 suggestibleClues 选择；当该数组为空时必须返回 []。knownClues 或已公开的线索只用于叙述，不得重复放入 offeredClueKeys。建议不改变线索可见性。"),
+        formatProjectCopyText(locale, "/source_f85c9a0f73740985ec311a3a", "recommendedNextSceneKeys 只能从 nextScenes 选择，它只是建议，绝不推进场景。遵守 Session Zero 的 lines、veils、暂停信号和内容提醒。"),
+        formatProjectCopyText(locale, "/source_f35a927e812443dd62d4bedf", "必须以 synthesisTemplate 为基准返回 GmSynthesisFrame：schema、version、actionSequence、mechanicalOutcome、worldUpdate 原样复制；reactions 保留模板中的全部 actorKey 和 responsePolicy。"),
+        formatProjectCopyText(locale, "/source_1ed5bbfb48a6ee1780c464b2", "responsePolicy 必须原样复制。prompt-human 的 text 必须是 null，绝不能替真人玩家说话、做决定或描述其内心；ai-eligible 与 gm-eligible 只可描述基于眼前公开事实的可见反应；不得编造其内心、动机或代替角色行动。"),
+        formatProjectCopyText(locale, "/source_a1600a24bfc64c2e7c4b8789", "只输出严格 JSON，不要 Markdown、解释或额外字段："),
+        formatProjectCopyText(locale, "/source_5aa941e3debe77341e28b062", "{\"narration\":\"面向玩家的行动结果叙事\",\"synthesisFrame\":{\"schema\":\"storyforge.ttrpg-gm-synthesis-frame\",\"version\":2,\"actionSequence\":1,\"mechanicalOutcome\":\"原样复制机械摘要\",\"actorFeedback\":\"行动者后果\",\"reactions\":[],\"sceneUpdate\":\"当前场景如何响应\",\"worldUpdate\":\"原样复制世界后果边界\",\"nextPrompts\":[]},\"offeredClueKeys\":[],\"recommendedNextSceneKeys\":[]}"),
       ].join("\n"),
     },
     {
       role: "user",
-      content: `【主持目标】${objective}\n\n【已授权公开叙述素材】\n${context}`,
+      content: ((sfRequestP0, sfRequestP1) => formatProjectCopyText(locale, "/source_de23a3f8d406c2d9f6c51f63", `【主持目标】${sfRequestP0}\n\n【已授权公开叙述素材】\n${sfRequestP1}`, { p0: sfRequestP0, p1: sfRequestP1 }))(`${(objective)}`, `${(context)}`),
     },
   ];
 }
@@ -393,6 +395,7 @@ function repairPrompt(
   original: ChatMessage[],
   output: string,
   issue: string,
+  locale?: LangCode,
 ): ChatMessage[] {
   return [
     ...original,
@@ -400,9 +403,9 @@ function repairPrompt(
     {
       role: "user",
       content: [
-        "上一次输出未通过确定性协议校验。只修复 JSON 结构和允许字段，不要添加新事实，不要改变已提交规则结果。",
-        `校验问题：${issue.slice(0, 1_000)}`,
-        "重新只输出 narration、synthesisFrame、offeredClueKeys、recommendedNextSceneKeys 四个字段的严格 JSON。",
+        formatProjectCopyText(locale, "/source_2a1349223b3efa1729924f1e", "上一次输出未通过确定性协议校验。只修复 JSON 结构和允许字段，不要添加新事实，不要改变已提交规则结果。"),
+        ((sfRequestP0) => formatProjectCopyText(locale, "/source_d580bb7e6ba1777a9cf85879", `校验问题：${sfRequestP0}`, { p0: sfRequestP0 }))(`${(issue.slice(0, 1_000))}`),
+        formatProjectCopyText(locale, "/source_a9655dfcbfdcd64af090f45d", "重新只输出 narration、synthesisFrame、offeredClueKeys、recommendedNextSceneKeys 四个字段的严格 JSON。"),
       ].join("\n"),
     },
   ];
@@ -432,6 +435,7 @@ function aggregateModelEvidence(
 }
 
 export async function generateTtrpgGmNarrationCandidateV1(input: {
+  locale?: LangCode;
   scope: WorkspaceScope;
   productRuntimeSessionId: number;
   objective: string;
@@ -443,6 +447,7 @@ export async function generateTtrpgGmNarrationCandidateV1(input: {
   snapshot: AgentRunSnapshotV1;
   candidate: TtrpgGmNarrationCandidateV1;
 }> {
+  const locale = input.locale
   const objective = input.objective.trim();
   if (!objective) fail(new SfProjectCopyText("/source_8a995c5c799b09fa668abf36","主持目标无效"));
   if (!input.runAI && !input.aiConfig) fail(new SfProjectCopyText("/source_7b6806e79da5226be5e589f0","缺少 AI 配置"));
@@ -493,6 +498,7 @@ export async function generateTtrpgGmNarrationCandidateV1(input: {
   });
   try {
     const assembled = await assembleContext({
+      locale,
       projectId: input.scope.projectId,
       scope: input.scope,
       worldGroupId: boundary.scope.worldGroupId,
@@ -524,7 +530,7 @@ export async function generateTtrpgGmNarrationCandidateV1(input: {
       attempt: 1,
       manifestHash: manifest.manifestHash,
     });
-    const prompt = messages(objective, assembled.text);
+    const prompt = messages(objective, assembled.text, locale);
     const callAttempt = async (
       attemptPrompt: ChatMessage[],
       attempt: 1 | 2,
@@ -627,7 +633,7 @@ export async function generateTtrpgGmNarrationCandidateV1(input: {
       });
       activeAttempt = 2;
       const secondCall = await callAttempt(
-        repairPrompt(prompt, firstCall.output, issue),
+        repairPrompt(prompt, firstCall.output, locale === undefined ? issue : projectCopyErrorMessage(error)?.formatNative(locale) ?? issue, locale),
         2,
       );
       modelCalls.push(secondCall.evidence);

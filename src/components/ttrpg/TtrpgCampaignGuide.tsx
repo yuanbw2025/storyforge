@@ -1,3 +1,5 @@
+import { getLang } from '../../i18n'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { useProjectCopy as useSfDisplayCopy3 } from "../../i18n/project-copy-react"
 import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -2757,11 +2759,11 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                                   );
                                   const generated =
                                     await generateTtrpgGmActorActionCandidateV1(
-                                      {
+                                      { locale: getLang(),
                                         scope: props.workspaceScope,
                                         productRuntimeSessionId: props.session.id!,
                                         objective:
-                                          "依据当前 NPC 的目标、已知信息、现场局势和冻结规则，选择一个合理且不替真人玩家做决定的行动。",
+                                          formatProjectCopyText(getLang(), "/source_57af79855949240daf5b96ce", "依据当前 NPC 的目标、已知信息、现场局势和冻结规则，选择一个合理且不替真人玩家做决定的行动。"),
                                         aiConfig,
                                       },
                                     );
@@ -3991,7 +3993,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                   )}
                   {latestNarration.source === "ai-confirmed" ? (
                     <div className="mt-2 font-mono text-[9px] text-text-muted"><SfProjectMessage id="/source_975f0087fdbc3c398bf451d8" params={{p0: (latestNarration.runId), p1: (" "), p2: (latestNarration.candidateHash?.slice(0, 12)), p3: (latestNarration.modelEvidence
-                        ? ` · ${latestNarration.modelCalls.length || 1} call${latestNarration.repairApplied ? getSfHelperCopy().text("/source_df22ac83638af571a8863c9b") : ""} · ${latestNarration.modelEvidence.totalTokens} tokens · ${latestNarration.modelEvidence.latencyMs} ms${latestNarration.modelEvidence.estimatedCostUsd == null ? "" : ` · $${latestNarration.modelEvidence.estimatedCostUsd.toFixed(6)}`}`
+                        ? ` · ${latestNarration.modelCalls.length || 1} call${latestNarration.repairApplied ? getSfHelperCopy().text("/source_df22ac83638af571a8863c9b") : ""} · ${latestNarration.modelEvidence.totalTokens} tokens · ${latestNarration.modelEvidence.latencyMs} ms${latestNarration.modelEvidence.estimatedCostUsd == null ? "" : ` · ${latestNarration.modelEvidence.estimatedCostUsd.toFixed(6)}`}`
                         : "")}} /></div>
                   ) : (
                     <div className="mt-2 text-[9px] text-text-muted"><SfProjectMessage id="/source_7279ca30aa15b8925f79f3cb" params={{p0: (" "), p1: (latestNarration.source === "human-gm"
@@ -4109,7 +4111,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                               if (!props.workspaceScope)
                                 throw new SfProjectCopyError("/source_cbc312097e06e96f9d211b6b", "正式 AI GM 缺少 WorkspaceScope。");
                               const generated =
-                                await generateTtrpgGmNarrationCandidateV1({
+                                await generateTtrpgGmNarrationCandidateV1({ locale: getLang(),
                                   scope: props.workspaceScope,
                                   productRuntimeSessionId: props.session.id!,
                                   objective: gmObjective,
@@ -4233,7 +4235,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                         ><SfProjectMessage id="/source_8aecea709edc1f4d03a77718" params={{p0: (<X className="mr-1 inline h-3.5 w-3.5" />)}} /></button>
                       </div>
                       <div className="mt-2 font-mono text-[9px] text-text-muted"><SfProjectMessage id="/source_0deea3d41a411c7d7927874f" params={{p0: (gmCandidate.runId), p1: (gmCandidate.baseSequence), p2: (" "), p3: (gmCandidate.candidateHash.slice(0, 12)), p4: (gmCandidate.modelEvidence
-                          ? ` · ${gmCandidate.modelCalls?.length ?? 1} call${gmCandidate.repairEvidence ? getSfHelperCopy().text("/source_df22ac83638af571a8863c9b") : ""} · ${gmCandidate.modelEvidence.totalTokens} tokens · ${gmCandidate.modelEvidence.latencyMs} ms${gmCandidate.modelEvidence.estimatedCostUsd == null ? "" : ` · $${gmCandidate.modelEvidence.estimatedCostUsd.toFixed(6)}`}`
+                          ? ` · ${gmCandidate.modelCalls?.length ?? 1} call${gmCandidate.repairEvidence ? getSfHelperCopy().text("/source_df22ac83638af571a8863c9b") : ""} · ${gmCandidate.modelEvidence.totalTokens} tokens · ${gmCandidate.modelEvidence.latencyMs} ms${gmCandidate.modelEvidence.estimatedCostUsd == null ? "" : ` · ${gmCandidate.modelEvidence.estimatedCostUsd.toFixed(6)}`}`
                           : "")}} /></div>
                     </div>
                   )}

@@ -850431,6 +850431,36 @@
       "Abenteuer",
       "Avventura",
       "Aventura"
+    ],
+    [
+      "domain:project-source",
+      "/source_6197a475806ed60370658d78",
+      "使用与场景一致的自然语言，避免无意义的外语夹杂。公开旁白面向全桌，使用实际行动者的姓名，不把 AI 同伴做过的事写成真人玩家的第二人称行动。收尾给玩家一个具体可回应的问题，不能替真人选择。",
+      "Use natural language that fits the scene, without gratuitous foreign-language insertions. Address public narration to the whole table and use the names of the characters who actually acted. Don’t describe something an AI companion did in the second person as if a human player had done it. End with a specific question the players can answer, and don’t make choices for the human players.",
+      "Utilisez un langage naturel adapté à la scène, sans y glisser de mots étrangers superflus. Adressez la narration publique à toute la table et utilisez les noms des personnages qui ont réellement agi. Ne racontez pas à la deuxième personne les actions d’un compagnon IA comme si elles avaient été accomplies par un joueur humain. Terminez par une question concrète à laquelle les joueurs peuvent répondre, sans choisir à la place des joueurs humains.",
+      "Verwende natürliche, zur Szene passende Sprache und vermeide überflüssige fremdsprachige Ausdrücke. Richte die öffentliche Erzählung an die ganze Spielrunde und nenne die Figuren, die tatsächlich gehandelt haben, beim Namen. Beschreibe Handlungen eines KI-Begleiters nicht in der zweiten Person, als hätte ein menschlicher Spieler sie ausgeführt. Schließe mit einer konkreten Frage, die die Spieler beantworten können, und entscheide nicht für die menschlichen Spieler.",
+      "Usa un linguaggio naturale e adatto alla scena, senza inserire espressioni straniere superflue. Rivolgi la narrazione pubblica a tutto il tavolo e usa i nomi dei personaggi che hanno effettivamente agito. Non raccontare in seconda persona le azioni di un compagno controllato dall’IA come se le avesse compiute un giocatore umano. Concludi con una domanda concreta a cui i giocatori possano rispondere, senza scegliere al posto dei giocatori umani.",
+      "Usa un lenguaje natural y acorde con la escena, sin intercalar expresiones extranjeras que no aporten nada. Dirige la narración pública a toda la mesa y usa los nombres de los personajes que realmente actuaron. No narres en segunda persona lo que hizo un compañero controlado por la IA como si lo hubiera hecho un jugador humano. Termina con una pregunta concreta que los jugadores puedan responder y no decidas por los jugadores humanos."
+    ],
+    [
+      "domain:project-source",
+      "/source_b4b3b1ace5008e8fb4aa2927",
+      "narration 控制在 120～260 字，围绕这一项行动和本次已公开的结果。不要重述所有旧线索，也不要用可疑血迹、隐秘符号或物件细节制造新线索。没有新发现时，明确这次未取得额外证据，并提示已知的下一步。",
+      "Keep narration between 120 and 260 characters, focusing on this one action and the outcome already revealed for it. Do not recap all the old clues or use suspicious bloodstains, hidden symbols, or details of objects to create new clues. If nothing new was found, state clearly that no additional evidence was obtained this time and point to the known next step.",
+      "Limitez narration à 120–260 caractères et concentrez-vous sur cette seule action et sur le résultat déjà révélé pour celle-ci. Ne récapitulez pas tous les anciens indices et n’utilisez pas de taches de sang suspectes, de symboles cachés ou de détails d’objets pour créer de nouveaux indices. Si rien de nouveau n’a été découvert, indiquez clairement qu’aucun élément de preuve supplémentaire n’a été obtenu cette fois-ci et rappelez la prochaine étape connue.",
+      "Beschränke narration auf 120 bis 260 Zeichen und konzentriere dich auf diese eine Handlung und ihr bereits offengelegtes Ergebnis. Fasse nicht alle alten Hinweise zusammen und konstruiere keine neuen Hinweise aus verdächtigen Blutflecken, verborgenen Symbolen oder Details von Gegenständen. Wenn nichts Neues entdeckt wurde, sage klar, dass diesmal keine weiteren Beweise gefunden wurden, und nenne den bekannten nächsten Schritt.",
+      "Mantieni narration tra 120 e 260 caratteri, concentrandoti su questa singola azione e sull’esito già rivelato. Non riepilogare tutti i vecchi indizi e non creare nuovi indizi usando macchie di sangue sospette, simboli nascosti o dettagli di oggetti. Se non è emerso nulla di nuovo, chiarisci che questa volta non sono state ottenute ulteriori prove e indica il prossimo passo noto.",
+      "Mantén narration entre 120 y 260 caracteres, centrándote en esta única acción y en el resultado que ya se ha revelado. No recapitules todas las pistas anteriores ni uses manchas de sangre sospechosas, símbolos ocultos o detalles de objetos para crear pistas nuevas. Si no hubo nuevos hallazgos, deja claro que esta vez no se obtuvieron más pruebas e indica el siguiente paso conocido."
+    ],
+    [
+      "domain:project-source",
+      "/source_4f2b91d6574703acd4a5490b",
+      "以有画面感而简洁的语言主持，回应已结算行动与刚刚公开的线索；让后果清楚可感，最后向当前真人玩家提出一个具体问题。不要罗列规则术语，不替真人决定。",
+      "Run the game in vivid, concise language. Respond to the actions already resolved and the clues just revealed, make the consequences clear and tangible, and end by asking the current human player one specific question. Don’t list rules jargon or make decisions for human players.",
+      "Menez la partie dans un langage imagé et concis. Réagissez aux actions déjà résolues et aux indices qui viennent d’être révélés. Rendez les conséquences claires et tangibles, puis posez une question précise à la personne dont c’est le tour. N’énumérez pas les termes techniques des règles et ne décidez pas à la place des joueurs humains.",
+      "Leite das Spiel in anschaulicher, knapper Sprache. Gehe auf bereits abgehandelte Aktionen und gerade enthüllte Hinweise ein, mache die Folgen klar und spürbar und stelle zum Schluss dem menschlichen Spieler, der gerade an der Reihe ist, eine konkrete Frage. Zähle keine Regelbegriffe auf und entscheide nicht für menschliche Spieler.",
+      "Conduci la partita con un linguaggio vivido e conciso. Rispondi alle azioni già risolte e agli indizi appena rivelati, rendi le conseguenze chiare e tangibili e concludi con una domanda concreta al giocatore umano di turno. Non elencare termini tecnici del regolamento e non decidere al posto dei giocatori umani.",
+      "Dirige la partida con un lenguaje vívido y conciso. Responde a las acciones ya resueltas y a las pistas que acaban de revelarse, deja claras las consecuencias y haz que se sientan. Termina con una pregunta concreta al jugador humano de turno. No enumeres tecnicismos de las reglas ni decidas por los jugadores humanos."
     ]
   ]
 }

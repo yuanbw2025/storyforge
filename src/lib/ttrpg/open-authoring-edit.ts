@@ -1,3 +1,5 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Local author input only. Import does not inherit another file's human
  * confirmations, world authority, production start or model execution rights. */
@@ -20,13 +22,13 @@ export function reviewTtrpgOpenAuthoringEditV1(candidate: TtrpgOpenAuthoringV1, 
 }
 
 /** Editable safety/budget defaults, never a complete scenario or start grant. */
-export function initializeTtrpgOpenAuthoringPoliciesV1(input: TtrpgOpenAuthoringV1): TtrpgOpenAuthoringV1 {
+export function initializeTtrpgOpenAuthoringPoliciesV1(input: TtrpgOpenAuthoringV1, locale?: LangCode): TtrpgOpenAuthoringV1 {
   const value = parseTtrpgOpenAuthoringV1(input)
   return { ...value,
     companionPolicy: value.companionPolicy ?? { minimumCompanions: 2, maximumCompanions: 3, preauthorizedActionKinds: [],
       confirmationRequiredKinds: ['irreversible', 'resource-spend', 'party-relation-change', 'secret-reveal'], approvalBindings: [] },
     stageClosurePolicy: value.stageClosurePolicy ?? { maximumWorldTurns: 50, continuation: 'author-confirmed-opening',
-      triggers: [{ triggerKey: 'stage.author-limit', predicate: { op: 'world-turn-at-least', value: 50 }, summaryPrompt: '总结本阶段已发生的事实和未解决事项，等待作者确认下一阶段开场。' }] },
+      triggers: [{ triggerKey: 'stage.author-limit', predicate: { op: 'world-turn-at-least', value: 50 }, summaryPrompt: formatProjectCopyText(locale, "/source_8e806243fa88e568154c1894", '总结本阶段已发生的事实和未解决事项，等待作者确认下一阶段开场。') }] },
     runtimePolicy: value.runtimePolicy ?? { enabled: false, maximumCallsPerEpoch: 6, maxAiActions: 0, maximumOutputTokens: 2000,
       maximumEpochTokens: 16000, maximumEpochCostUsd: 1, maximumRepairAttempts: 0, failurePolicy: 'pause', unknownResultPolicy: 'pause-and-reconcile', outputMode: 'text' },
   }

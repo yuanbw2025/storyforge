@@ -1,3 +1,5 @@
+import { getLang } from '../../i18n'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import {ProjectCopyText as SfMappedCopyText, type ProjectCopyFragment as SfMappedCopyFragment} from "../../i18n/project-copy-value"
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {projectUiMessageParameter as nativeSfFeedbackParameter} from "../../i18n/project-message-state"
@@ -129,7 +131,7 @@ const outcomeLabels: Record<string, string> = { automatic: sfDisplayCopy.text("/
   }
   const coordinate = async (signal: AbortSignal, stay = false) => {
     if (!config.apiKey && config.provider !== 'ollama') throw new SfProjectCopyError("/source_1f76a055545f58077de16183", '请在 API 设置中填入可用配置，再邀请 AI KP 开始主持。')
-    const result = await runTtrpgKpCycleV1({ scope: props.scope, productRuntimeSessionId: sessionId, aiConfig: config, signal,
+    const result = await runTtrpgKpCycleV1({ locale: getLang(), scope: props.scope, productRuntimeSessionId: sessionId, aiConfig: config, signal,
       stayInScene: stay, onPhase: phase => setPhase(phaseLabels[phase]), onChanged: props.onChanged })
     setNotice(result.status === 'budget-limit' ? new SfFeedbackText("/source_b9e3a86dd324a7c6417507a4", '这一轮 AI 回合已完成。可以继续邀请 KP 主持。')
       : result.status === 'confirmation' ? new SfFeedbackText("/source_d46a7f4bc943cecf0a3b251a", '混合主持模式有一个待确认候选，请在主持工具中审阅。')
@@ -179,8 +181,8 @@ const outcomeLabels: Record<string, string> = { automatic: sfDisplayCopy.text("/
     if (!draft.trim() || !myTurn) return
     setPhase(new SfMappedCopyText("/source_be00c96fe12a96c7ef756040", 'KP 正在解释可行的方法与规则'))
     const { generateTtrpgPrivateGuidanceV1, adoptTtrpgPrivateGuidanceV1 } = await import('../../lib/ttrpg/private-guidance')
-    const generated = await generateTtrpgPrivateGuidanceV1({ scope: props.scope, productRuntimeSessionId: sessionId,
-      actorKey: heroKey, objective: `玩家在执行前询问这段想法如何处理：${draft.trim()}\n请区分行动意图、规则问题和场外讨论。对行动意图，只从 availableActions 建议相符的方法，解释已登记的检定和资源代价；无法表达的行动先澄清，不强行套用。规则问题仅按 ruleReference 回答，场外讨论只回应约定。不要执行行动或宣告成功，非行动问题的 suggestedActionKey 必须为 null。`, aiConfig: config, signal })
+    const generated = await generateTtrpgPrivateGuidanceV1({ locale: getLang(), scope: props.scope, productRuntimeSessionId: sessionId,
+      actorKey: heroKey, objective: ((sfRequestP0) => formatProjectCopyText(getLang(), "/source_a2e845fd3cbda7824888deed", `玩家在执行前询问这段想法如何处理：${sfRequestP0}\n请区分行动意图、规则问题和场外讨论。对行动意图，只从 availableActions 建议相符的方法，解释已登记的检定和资源代价；无法表达的行动先澄清，不强行套用。规则问题仅按 ruleReference 回答，场外讨论只回应约定。不要执行行动或宣告成功，非行动问题的 suggestedActionKey 必须为 null。`, { p0: sfRequestP0 }))(`${(draft.trim())}`), aiConfig: config, signal })
     await adoptTtrpgPrivateGuidanceV1({ scope: props.scope, runId: generated.candidate.runId, actorKey: heroKey })
     setActionAdvice({ actorKey: heroKey, draft, advice: generated.candidate.payload.advice, suggestedActionKey: generated.candidate.payload.suggestedActionKey })
   })
@@ -247,7 +249,7 @@ const outcomeLabels: Record<string, string> = { automatic: sfDisplayCopy.text("/
             <button className="sf-ttrpg-primary" disabled={busy || !privateQuestion.trim()} onClick={() => void perform(async signal => {
               setPhase(new SfMappedCopyText("/source_4ea5da533b4d78b6feed15b9", 'KP 正在为你准备私密指引'))
               const { generateTtrpgPrivateGuidanceV1, adoptTtrpgPrivateGuidanceV1 } = await import('../../lib/ttrpg/private-guidance')
-              const generated = await generateTtrpgPrivateGuidanceV1({ scope: props.scope, productRuntimeSessionId: sessionId,
+              const generated = await generateTtrpgPrivateGuidanceV1({ locale: getLang(), scope: props.scope, productRuntimeSessionId: sessionId,
                 actorKey: heroKey, objective: privateQuestion.trim(), aiConfig: config, signal })
               await adoptTtrpgPrivateGuidanceV1({ scope: props.scope, runId: generated.candidate.runId, actorKey: heroKey })
               setPrivateQuestion('')

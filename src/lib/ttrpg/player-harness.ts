@@ -1,3 +1,5 @@
+import { formatProjectCopyText, projectCopyErrorMessage } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
@@ -111,20 +113,20 @@ function boundedText(value: unknown, label: string | SfProjectCopyFragment, maxi
   return parsed
 }
 
-function messages(objective: string, context: string): ChatMessage[] {
+function messages(objective: string, context: string, locale?: LangCode): ChatMessage[] {
   return [{
     role: 'system',
     content: [
-      '你是 StoryForge 的隔离 AI 玩家行动提议器，只扮演上下文 seat.actorKey 对应的一个玩家角色。',
-      '你只能从 projection.availableActions 选择 actionKey，只能选择 projection.actors 中按行动 target 允许的可见目标。',
-      'target=scene 的行动（例如调查或克服）必须输出真正的 JSON null，不能把 sceneKey、地点名、物件名或字符串“null”填入 targetKey。target=self 使用当前 actorKey；单体角色行动才使用合法目标的 actorKey。',
-      '你不能读取或猜测 KP 秘密、未探索场景、未发现线索、其他角色私密目标；不能替其他真人角色说话、决定或描述内心。',
-      '你只提出行动意图，不生成骰点、难度、修正、成功失败、伤害、资源/状态变化、奖励、线索发现、场景推进或世界事实。',
-      'approach 说明角色尝试怎么做；spokenIntent 只允许该角色自己当下说出的一句话，无台词时为 null。',
-      '只输出严格 JSON，不要 Markdown、解释或额外字段：',
-      '{"actionKey":"availableActions 中的 key","targetKey":null,"approach":"角色要尝试的做法","spokenIntent":null}',
+      formatProjectCopyText(locale, "/source_38a742b1d37fc5930f0f07d6", "你是 StoryForge 的隔离 AI 玩家行动提议器，只扮演上下文 seat.actorKey 对应的一个玩家角色。"),
+      formatProjectCopyText(locale, "/source_84eeaac17425a82531021266", "你只能从 projection.availableActions 选择 actionKey，只能选择 projection.actors 中按行动 target 允许的可见目标。"),
+      formatProjectCopyText(locale, "/source_9f46b78f06a144a5ae6343f7", "target=scene 的行动（例如调查或克服）必须输出真正的 JSON null，不能把 sceneKey、地点名、物件名或字符串“null”填入 targetKey。target=self 使用当前 actorKey；单体角色行动才使用合法目标的 actorKey。"),
+      formatProjectCopyText(locale, "/source_ad56d2ac9918c593ad200374", "你不能读取或猜测 KP 秘密、未探索场景、未发现线索、其他角色私密目标；不能替其他真人角色说话、决定或描述内心。"),
+      formatProjectCopyText(locale, "/source_c926e63d4b93a927f12a64bd", "你只提出行动意图，不生成骰点、难度、修正、成功失败、伤害、资源/状态变化、奖励、线索发现、场景推进或世界事实。"),
+      formatProjectCopyText(locale, "/source_8e55884883697396f58bfea3", "approach 说明角色尝试怎么做；spokenIntent 只允许该角色自己当下说出的一句话，无台词时为 null。"),
+      formatProjectCopyText(locale, "/source_a1600a24bfc64c2e7c4b8789", "只输出严格 JSON，不要 Markdown、解释或额外字段："),
+      formatProjectCopyText(locale, "/source_d535ee754e591f6b8353e8d2", "{\"actionKey\":\"availableActions 中的 key\",\"targetKey\":null,\"approach\":\"角色要尝试的做法\",\"spokenIntent\":null}"),
     ].join('\n'),
-  }, { role: 'user', content: `【行动目标】${objective}\n\n【冻结单角色玩家上下文】\n${context}` }]
+  }, { role: 'user', content: ((sfRequestP0, sfRequestP1) => formatProjectCopyText(locale, "/source_7e2eaf94f66e16723b1c6747", `【行动目标】${sfRequestP0}\n\n【冻结单角色玩家上下文】\n${sfRequestP1}`, { p0: sfRequestP0, p1: sfRequestP1 }))(`${(objective)}`, `${(context)}`) }]
 }
 
 function parseDraft(output: string, view: TtrpgPlayerRuntimeViewV1) {
@@ -220,10 +222,10 @@ async function append(
 function repairable(error: unknown): boolean {
   return /不是有效 JSON|字段不在允许闭集|必须是文本|无效|targetKey 不在|actionKey 不在|targetKey 必须|自身行动必须/u.test(error instanceof Error ? error.message : String(error))
 }
-function repairPrompt(original: ChatMessage[], output: string, issue: string): ChatMessage[] {
+function repairPrompt(original: ChatMessage[], output: string, issue: string, locale?: LangCode): ChatMessage[] {
   return [...original, { role: 'assistant', content: output }, {
     role: 'user',
-    content: `上一次输出未通过协议校验：${issue.slice(0, 1_000)}。只修复为 actionKey、targetKey、approach、spokenIntent 四字段严格 JSON；不得添加结果或新事实。`,
+    content: ((sfRequestP0) => formatProjectCopyText(locale, "/source_713ef8792816380f8d78c98d", `上一次输出未通过协议校验：${sfRequestP0}。只修复为 actionKey、targetKey、approach、spokenIntent 四字段严格 JSON；不得添加结果或新事实。`, { p0: sfRequestP0 }))(`${(issue.slice(0, 1_000))}`),
   }]
 }
 function aggregateEvidence(calls: TtrpgRuntimeModelEvidenceV1[]): TtrpgRuntimeModelEvidenceV1 {
@@ -242,6 +244,7 @@ function aggregateEvidence(calls: TtrpgRuntimeModelEvidenceV1[]): TtrpgRuntimeMo
 }
 
 export async function generateTtrpgPlayerActionCandidateV1(input: {
+  locale?: LangCode
   scope: WorkspaceScope
   productRuntimeSessionId: number
   actorKey: string
@@ -251,6 +254,7 @@ export async function generateTtrpgPlayerActionCandidateV1(input: {
   signal?: AbortSignal
   onRunCreated?: (runId: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: TtrpgPlayerActionCandidateV1 }> {
+  const locale = input.locale
   const objective = input.objective.trim()
   if (!objective) fail(new SfProjectCopyText("/source_b136f36bbafe5a35e78b4008",'行动目标无效'))
   if (!input.runAI && !input.aiConfig) fail(new SfProjectCopyText("/source_7b6806e79da5226be5e589f0",'缺少 AI 配置'))
@@ -278,6 +282,7 @@ export async function generateTtrpgPlayerActionCandidateV1(input: {
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: TTRPG_PLAYER_RUNTIME_STEP_ID_V1, attempt: 1 })
   try {
     const assembled = await assembleContext({
+      locale,
       projectId: input.scope.projectId, scope: input.scope,
       worldGroupId: boundary.scope.worldGroupId,
       productRuntimeSessionId: input.productRuntimeSessionId,
@@ -300,7 +305,7 @@ export async function generateTtrpgPlayerActionCandidateV1(input: {
     snapshot = await append(input.scope, snapshot, 'context.assembled', {
       stepId: TTRPG_PLAYER_RUNTIME_STEP_ID_V1, attempt: 1, manifestHash: manifest.manifestHash,
     })
-    const prompt = messages(objective, assembled.text)
+    const prompt = messages(objective, assembled.text, locale)
     const call = async (attemptPrompt: ChatMessage[], attempt: 1 | 2) => {
       snapshot = await append(input.scope, snapshot, 'model.requested', {
         stepId: TTRPG_PLAYER_RUNTIME_STEP_ID_V1, attempt,
@@ -344,7 +349,7 @@ export async function generateTtrpgPlayerActionCandidateV1(input: {
       await assertTtrpgPlayerRuntimeHarnessFreshV1({
         scope: input.scope, contractScope: snapshot.contract.scope, actorKey: view.seat.actorKey,
       })
-      const second = await call(repairPrompt(prompt, first.output, issue), 2)
+      const second = await call(repairPrompt(prompt, first.output, locale === undefined ? issue : projectCopyErrorMessage(error)?.formatNative(locale) ?? issue, locale), 2)
       calls.push(second.evidence)
       draft = parseDraft(second.output, view)
       repairEvidence = {

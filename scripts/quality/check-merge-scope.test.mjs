@@ -2144,3 +2144,18 @@ test('fixed UI readers select their existing affected display and request checks
     ['src/components/outline/StorylineProgressPanel.tsx', 'tests/regression/R-PHASE39-storyline-progress-ui.test.tsx'],
   ]) assert.ok(plan([file], present).units.includes(unit), file)
 })
+
+test('tabletop instruction readers select the affected English request and existing runtime checks', () => {
+  for (const [file, unit] of [
+    ['src/lib/ttrpg/gm-harness.ts', 'tests/regression/R-HARNESS-RUNTIME3-ttrpg-skills.test.ts'],
+    ['src/lib/ttrpg/gm-actor-harness.ts', 'tests/regression/R-HARNESS-RUNTIME3-ttrpg-skills.test.ts'],
+    ['src/lib/ttrpg/player-harness.ts', 'tests/regression/R-HARNESS-RUNTIME3-ttrpg-skills.test.ts'],
+    ['src/lib/ttrpg/decision-harness.ts', 'tests/regression/R-TTRPG4-ai-kp-director.test.ts'],
+    ['src/lib/ttrpg/decision-harness.ts', 'tests/regression/R-TTRPG4B-private-guidance.test.ts'],
+    ['src/lib/ttrpg/private-guidance.ts', 'tests/regression/R-TTRPG4B-private-guidance.test.ts'],
+    ['src/lib/ttrpg/kp-coordinator.ts', 'tests/regression/R-TTRPG4F-complete-game.test.ts'],
+    ['src/lib/ttrpg/player-coordinator.ts', 'tests/regression/R-TTRPG4F-complete-game.test.ts'],
+    ['src/components/ttrpg/TtrpgPlayTable.tsx', 'tests/regression/R-TTRPG4F-complete-game.test.ts'],
+    ['src/lib/ttrpg/open-authoring-edit.ts', 'tests/regression/R-TTRPGOPEN17-stage-policy-ui.test.tsx'],
+  ]) assert.ok(plan([file], present).units.includes(unit), file)
+})

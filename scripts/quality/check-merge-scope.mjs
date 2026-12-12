@@ -432,6 +432,11 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => ['src/components/project/ReferenceDetailCard.tsx', 'src/components/project/reference-view.ts'].includes(path))) units.push('tests/regression/R-AUDIT6-reference-detail.test.tsx')
   if (paths.includes('src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx')) units.push('tests/regression/R-OPEN-WORLD4-player-save-settings-ui.test.tsx')
   if (paths.includes('src/components/outline/StorylineProgressPanel.tsx')) units.push('tests/regression/R-PHASE39-storyline-progress-ui.test.tsx')
+  if (paths.some(path => ['src/lib/ttrpg/gm-harness.ts', 'src/lib/ttrpg/gm-actor-harness.ts', 'src/lib/ttrpg/player-harness.ts', 'src/components/ttrpg/TtrpgCampaignGuide.tsx'].includes(path))) units.push('tests/regression/R-HARNESS-RUNTIME3-ttrpg-skills.test.ts')
+  if (paths.some(path => ['src/lib/ttrpg/decision-harness.ts', 'src/lib/ttrpg/director-harness.ts'].includes(path))) units.push('tests/regression/R-TTRPG4-ai-kp-director.test.ts')
+  if (paths.some(path => ['src/lib/ttrpg/decision-harness.ts', 'src/lib/ttrpg/private-guidance.ts'].includes(path))) units.push('tests/regression/R-TTRPG4B-private-guidance.test.ts')
+  if (paths.some(path => ['src/lib/ttrpg/kp-coordinator.ts', 'src/lib/ttrpg/player-coordinator.ts', 'src/components/ttrpg/TtrpgPlayTable.tsx'].includes(path))) units.push('tests/regression/R-TTRPG4F-complete-game.test.ts')
+  if (paths.some(path => ['src/lib/ttrpg/open-authoring-edit.ts', 'src/components/ttrpg/TtrpgOpenAuthoringEditor.tsx'].includes(path))) units.push('tests/regression/R-TTRPGOPEN17-stage-policy-ui.test.tsx')
   const worldRuleCanonical = paths.some(path => ['src/lib/types/world-rules.ts', 'src/i18n/world-rules-ui.ts', 'src/lib/ai/world-rules-context-text.ts', 'src/lib/ai/world-rules-manifest.ts', 'src/components/worldview/WorldRulesPanel.tsx', 'scripts/i18n/project-world-rule-sources.mjs', 'scripts/i18n/project-canonical-source-bindings.mjs'].includes(path))
   if (worldRuleCanonical || paths.includes('i18n/translations.json')) scripts.add('check:i18n:canonical-bindings')
   if (worldRuleCanonical) {

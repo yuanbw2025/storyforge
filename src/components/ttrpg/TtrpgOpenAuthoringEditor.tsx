@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -106,7 +107,7 @@ export default function TtrpgOpenAuthoringEditor({ value, onChange, releaseBase 
       setConfirmed(current.current.factPolicy.filter(item => item.authorConfirmed).map(item => item.fact.factKey))
     }}><SfProjectMessage id="/source_fe6495e5715a1eb0c4424ad6" /></button>}
     <fieldset disabled={pending || reading}>
-      {(!value.companionPolicy || !value.stageClosurePolicy || !policy) && <button className="lf-action" type="button" onClick={() => change(initializeTtrpgOpenAuthoringPoliciesV1(value))}><SfProjectMessage id="/source_2e1f5be83ad97b358f80b9c8" /></button>}
+      {(!value.companionPolicy || !value.stageClosurePolicy || !policy) && <button className="lf-action" type="button" onClick={() => change(initializeTtrpgOpenAuthoringPoliciesV1(value, getLang()))}><SfProjectMessage id="/source_2e1f5be83ad97b358f80b9c8" /></button>}
       {policy && <div className="avg-form">
         <p className="md:col-span-2"><SfProjectMessage id="/source_8da63084e275783054b16480" /></p>
         <label><SfProjectMessage id="/source_d2856a040431feba73f3903c" params={{p0: (<input type="checkbox" checked={policy.enabled} onChange={event => change({ ...value, runtimePolicy: { ...policy, enabled: event.target.checked } })}/>)}} /></label>

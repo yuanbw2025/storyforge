@@ -1,3 +1,5 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AIConfig, ChatMessage, WorkspaceScope } from '../types'
 import { db } from '../db/schema'
@@ -51,6 +53,7 @@ async function reusableCandidate(input: {
  * the only automatic multi-seat continuation entry.
  */
 export async function coordinateTtrpgAiPlayerEpochV1(input: {
+  locale?: LangCode
   scope: WorkspaceScope
   productRuntimeSessionId: number
   objective?: string
@@ -59,6 +62,7 @@ export async function coordinateTtrpgAiPlayerEpochV1(input: {
   runAI?: RunAI
   signal?: AbortSignal
 }): Promise<TtrpgAiPlayerCoordinatorResultV1> {
+  const locale = input.locale
   const state = await readProductRuntimeState(input.productRuntimeSessionId)
   const actorKey = state.ttrpg?.activeActorKey ?? null
   if (!actorKey) return { status: 'no-active-actor', actorKey: null }
@@ -77,8 +81,9 @@ export async function coordinateTtrpgAiPlayerEpochV1(input: {
   const candidate = existing ?? (await generateTtrpgPlayerActionCandidateV1({
     scope: input.scope,
     productRuntimeSessionId: input.productRuntimeSessionId,
+    locale,
     actorKey,
-    objective: input.objective?.trim() || '依据本角色目标、当前玩家可见场景和可用行动，选择一个合理且能推动游戏的角色内行动。',
+    objective: input.objective?.trim() || formatProjectCopyText(locale, "/source_0836e262b839269e7d93912a", '依据本角色目标、当前玩家可见场景和可用行动，选择一个合理且能推动游戏的角色内行动。'),
     aiConfig: input.aiConfig,
     runAI: input.runAI,
     signal: input.signal,

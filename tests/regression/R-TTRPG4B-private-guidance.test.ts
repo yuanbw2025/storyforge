@@ -1,4 +1,5 @@
-import { beforeEach, afterEach, describe, expect, it } from 'vitest'
+import { beforeAll, beforeEach, afterEach, describe, expect, it } from 'vitest'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { db } from '../../src/lib/db/schema'
 import { readyAiKpSession } from '../helpers/ready-ttrpg-session'
 import { adoptTtrpgPrivateGuidanceV1, captureTtrpgPrivateGuidanceViewV1, generateTtrpgPrivateGuidanceV1 } from '../../src/lib/ttrpg/private-guidance'
@@ -7,6 +8,7 @@ import { changeTtrpgSafetyStatus, readProductRuntimeStateVersion, readProductRun
 import { readTtrpgSessionParticipantsV2 } from '../../src/lib/ttrpg/participants'
 
 describe('R-TTRPG4B · role-private guidance', () => {
+  beforeAll(() => prepareProjectCopyLocale('en'))
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => db.close())
   it('只读本人知情范围，指引持久化且不进入公开投影，重放不改变结果', async () => {
@@ -20,8 +22,10 @@ describe('R-TTRPG4B · role-private guidance', () => {
     expect(JSON.stringify(view)).not.toContain(npc.gmProfile!.secret)
     const advice = '先保管好你袖子里的便条，选择是否向伙伴透露由你决定。'
     let calls = 0
-    const generated = await generateTtrpgPrivateGuidanceV1({ ...input, objective: '我该怎样兼顾自己的秘密目标？', runAI: async messages => {
+    const generated = await generateTtrpgPrivateGuidanceV1({ ...input, locale: 'en', objective: '我该怎样兼顾自己的秘密目标？', runAI: async messages => {
       calls++
+      expect(messages[0].content).not.toMatch(/\p{Script=Han}/u)
+      expect(messages[1].content).toContain('我该怎样兼顾自己的秘密目标？')
       expect(messages.map(message => message.content).join('\n')).not.toContain(npc.gmProfile!.secret)
       return JSON.stringify({ actorKey: actor.characterKey, advice, suggestedActionKey: null })
     } })

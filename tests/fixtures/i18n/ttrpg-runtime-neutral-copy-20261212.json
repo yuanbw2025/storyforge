@@ -1,0 +1,35 @@
+{
+  "schema": "storyforge.i18n.fixed-runtime-instruction-originals.v1",
+  "baseCommit": "7c800fd12868854441ddde39a39a31900f109f73",
+  "scope": "Only three new neutral project instruction originals; protocol fields, authority, author text and numeric limits preserved",
+  "entries": [
+    {
+      "file": "src/lib/ttrpg/gm-harness.ts",
+      "contentHash": "76676700a13abb12ee188c733805eb4dfd3c5df8731eaebbc591d1492fcf9e4e",
+      "literalHash": "6197a475806ed60370658d78d8bed0e80b9cc3528c37429b5cfe4a7a30874532",
+      "count": 1,
+      "key": "/source_6197a475806ed60370658d78",
+      "line": 149,
+      "role": "Original-locale string for the exact imported formatProjectCopyText call; production UI supplies and the run captures the current locale. Other columns come solely from the master table."
+    },
+    {
+      "file": "src/lib/ttrpg/gm-harness.ts",
+      "contentHash": "76676700a13abb12ee188c733805eb4dfd3c5df8731eaebbc591d1492fcf9e4e",
+      "literalHash": "b4b3b1ace5008e8fb4aa29271f5315d280ddaa13c866957d532fad0592bde7e5",
+      "count": 1,
+      "key": "/source_b4b3b1ace5008e8fb4aa2927",
+      "line": 151,
+      "role": "Original-locale string for the exact imported formatProjectCopyText call; production UI supplies and the run captures the current locale. Other columns come solely from the master table."
+    },
+    {
+      "file": "src/lib/ttrpg/kp-coordinator.ts",
+      "contentHash": "b2a5954153a59e2751b891c1898326353d223c23bcda2762f3595da26a5f0793",
+      "literalHash": "4f2b91d6574703acd4a5490bf48486e12b353d5ab66939d14fd2405bfda49227",
+      "count": 1,
+      "key": "/source_4f2b91d6574703acd4a5490b",
+      "line": 89,
+      "role": "Original-locale string for the exact imported formatProjectCopyText call; production UI supplies and the run captures the current locale. Other columns come solely from the master table."
+    }
+  ],
+  "wholeProjectAccepted": false
+}

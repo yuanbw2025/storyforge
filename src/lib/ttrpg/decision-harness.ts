@@ -1,3 +1,5 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
@@ -46,12 +48,13 @@ export interface TtrpgDecisionProtocolV1<T, V> {
   kind: string
   skillId: string
   sourceKey: string
-  systemPrompt: string
+  systemPrompt: string | SfProjectCopyFragment
   capture(input: { scope: WorkspaceScope; productRuntimeSessionId: number; actorKey?: string }): Promise<TtrpgDecisionBoundaryV1<V>>
   parse(output: string, view: V): T
   commit(input: { scope: WorkspaceScope; candidate: TtrpgDecisionCandidateV1<T> }): Promise<ProductRuntimeEvent>
 }
 export interface TtrpgDecisionInputV1 {
+  locale?: LangCode
   scope: WorkspaceScope
   productRuntimeSessionId: number
   actorKey?: string
@@ -72,6 +75,7 @@ export function ttrpgDecisionCommandIdV1(candidate: TtrpgDecisionCandidateV1<unk
   return `ttrpg-${candidate.kind}:${candidate.runId}:${candidate.candidateHash.slice(0, 24)}`
 }
 export async function generateTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProtocolV1<T, V>, input: TtrpgDecisionInputV1) {
+  const locale = input.locale
   if (!input.objective.trim() || input.objective.length > 8000) fail(new SfProjectCopyText("/source_201b257099f47a36da20a4f0",'请求文本无效'))
   if (!input.aiConfig && !input.runAI) fail(new SfProjectCopyText("/source_bdc543652f42959458dfbe92",'请先配置 API'))
   if (input.signal?.aborted) throw new DOMException('已取消', 'AbortError')
@@ -114,7 +118,7 @@ export async function generateTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProto
       || current.releaseHash !== runtime.releaseHash || current.requiresHumanConfirmation !== boundary.requiresHumanConfirmation) fail(new SfProjectCopyText("/source_5d8514874788fb2db4d3b301",'输入或席位授权已变化，请重新主持'))
   }
   try {
-    const assembled = await assembleContext({ projectId: input.scope.projectId, scope: input.scope, worldGroupId: boundary.worldGroupId,
+    const assembled = await assembleContext({ locale, projectId: input.scope.projectId, scope: input.scope, worldGroupId: boundary.worldGroupId,
       productRuntimeSessionId: input.productRuntimeSessionId, ttrpgPlayerActorKey: input.actorKey,
       sourceKeys: [protocol.sourceKey], modelConfig: input.aiConfig, provider: input.aiConfig?.provider, model: input.aiConfig?.model, inputBudgetMaxTokens: 18000 })
     if (!assembled.included.includes(protocol.sourceKey)) fail(new SfProjectCopyText("/source_841b8b6bbdcbade4024012f9",'上下文装配为空'))
@@ -124,8 +128,8 @@ export async function generateTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProto
       projectId: input.scope.projectId, worldGroupId: boundary.worldGroupId, declaredSourceKeys: [protocol.sourceKey], assembled,
       readerVersion: `${protocol.kind}-v1` })
     snapshot = await append(input.scope, snapshot, 'context.assembled', { stepId: stepId(protocol.kind), attempt, manifestHash: manifest.manifestHash })
-    let messages: ChatMessage[] = [{ role: 'system', content: protocol.systemPrompt },
-      { role: 'user', content: `请求：${input.objective}\n\n已冻结上下文：\n${assembled.text}` }]
+    let messages: ChatMessage[] = [{ role: 'system', content: typeof protocol.systemPrompt === 'string' || locale === undefined ? String(protocol.systemPrompt) : protocol.systemPrompt.formatNative(locale) },
+      { role: 'user', content: ((sfRequestP0, sfRequestP1) => formatProjectCopyText(locale, "/source_4e52d57558eb3473774d6cb3", `请求：${sfRequestP0}\n\n已冻结上下文：\n${sfRequestP1}`, { p0: sfRequestP0, p1: sfRequestP1 }))(`${(input.objective)}`, `${(assembled.text)}`) }]
     const modelCalls: TtrpgRuntimeModelEvidenceV1[] = []
     let payload: T | undefined
     for (attempt = 1; attempt <= 2; attempt++) {
@@ -148,7 +152,7 @@ export async function generateTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProto
           code: 'decision-json-repair', retryable: true, category: 'protocol', action: 'retry' })
         snapshot = await append(input.scope, snapshot, 'step.started', { stepId: stepId(protocol.kind), attempt: 2 })
         messages = [...messages, { role: 'assistant', content: output },
-          { role: 'user', content: '输出不是合法 JSON。只修复 JSON 语法，保持允许字段与选择闭集，不要添加事实或权限。' }]
+          { role: 'user', content: formatProjectCopyText(locale, "/source_ce32befb632e54fa7a7160f3", "输出不是合法 JSON。只修复 JSON 语法，保持允许字段与选择闭集，不要添加事实或权限。") }]
       }
     }
     if (payload === undefined) fail(new SfProjectCopyText("/source_ecaeddc3ae7921606a2abd11",'没有有效决策'))

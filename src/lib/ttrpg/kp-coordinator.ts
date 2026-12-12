@@ -1,3 +1,5 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ttrpgCampaignNavigationV1 } from './campaign-navigation'
 import { createTtrpgViewerProjectionV1 } from './viewer-projection'
@@ -32,6 +34,7 @@ async function pendingRun(scope: WorkspaceScope, sessionId: number, schema: stri
 }
 /** A bounded host cycle. Every decision, actor action and narration is a separately recoverable durable run. */
 export async function runTtrpgKpCycleV1(input: {
+  locale?: LangCode
   scope: WorkspaceScope
   productRuntimeSessionId: number
   aiConfig?: AIConfig
@@ -42,6 +45,7 @@ export async function runTtrpgKpCycleV1(input: {
   onPhase?: (phase: TtrpgKpPhaseV1) => void
   onChanged?: () => void | Promise<void>
 }): Promise<TtrpgKpCycleResultV1> {
+  const locale = input.locale
   const sessionId = input.productRuntimeSessionId
   const maximum = input.maxAiActions ?? 4
   if (!Number.isInteger(maximum) || maximum < 1 || maximum > 8) throw new SfProjectCopyError("/source_793fb22add51fcf6fd19b3df", '[ttrpg-kp] 单次 AI 回合预算必须为 1～8')
@@ -72,8 +76,8 @@ export async function runTtrpgKpCycleV1(input: {
         if (hasCurrentAction && !product.directorDecisions?.some(item => item.basisActionSequence === latest.eventSequence)) {
           input.onPhase?.('directing')
           const old = await pendingRun(input.scope, sessionId, 'storyforge.ttrpg-runtime-decision', version.sequence, 'director')
-          const runId = old ?? (await generateTtrpgDirectorDecisionV1({ ...input,
-            objective: '回应刚才的行动；按已满足条件揭示有用线索，给玩家明确可行的下一步，保持角色自主选择。' })).candidate.runId
+          const runId = old ?? (await generateTtrpgDirectorDecisionV1({ ...input, locale,
+            objective: formatProjectCopyText(locale, "/source_bea5f340e41f6258b7a82cd6", "回应刚才的行动；按已满足条件揭示有用线索，给玩家明确可行的下一步，保持角色自主选择。") })).candidate.runId
           if (gm.controller === 'hybrid') return { status: 'confirmation', aiActions, pendingRunId: runId }
           checkSignal(); await adoptTtrpgDirectorDecisionV1({ scope: input.scope, runId })
           await input.onChanged?.(); continue
@@ -81,8 +85,8 @@ export async function runTtrpgKpCycleV1(input: {
         if (hasCurrentAction && !product.gmNarrations.some(item => item.actionSequence === latest.eventSequence)) {
           input.onPhase?.('narrating')
           const old = await pendingRun(input.scope, sessionId, 'storyforge.ttrpg-gm-candidate', version.sequence)
-          const runId = old ?? (await generateTtrpgGmNarrationCandidateV1({ ...input,
-            objective: '以有画面感而简洁的中文主持，回应已结算行动与刚刚公开的线索；让后果清楚可感，最后向当前真人玩家提出一个具体问题。不要罗列规则术语，不替真人决定。' })).candidate.runId
+          const runId = old ?? (await generateTtrpgGmNarrationCandidateV1({ ...input, locale,
+            objective: formatProjectCopyText(locale, "/source_4f2b91d6574703acd4a5490b", "以有画面感而简洁的语言主持，回应已结算行动与刚刚公开的线索；让后果清楚可感，最后向当前真人玩家提出一个具体问题。不要罗列规则术语，不替真人决定。") })).candidate.runId
           if (gm.controller === 'hybrid') return { status: 'confirmation', aiActions, pendingRunId: runId }
           checkSignal(); await adoptTtrpgGmNarrationCandidateV1({ scope: input.scope, runId })
           await input.onChanged?.(); continue
@@ -103,13 +107,13 @@ export async function runTtrpgKpCycleV1(input: {
         if (actor.role === 'npc') {
           input.onPhase?.('npc')
           const old = await pendingRun(input.scope, sessionId, 'storyforge.ttrpg-gm-actor-action-candidate', version.sequence)
-          const runId = old ?? (await generateTtrpgGmActorActionCandidateV1({ ...input,
-            objective: '根据这个 NPC 自己知道的信息和目标，选择一个有意义的行动回应当前局势。行动描述只描述可见尝试，不解释秘密动机。spokenIntent 必须为 null，台词由公开叙述另行表达。' })).candidate.runId
+          const runId = old ?? (await generateTtrpgGmActorActionCandidateV1({ ...input, locale,
+            objective: formatProjectCopyText(locale, "/source_86f9a07e8e016d9fa6bcc307", "根据这个 NPC 自己知道的信息和目标，选择一个有意义的行动回应当前局势。行动描述只描述可见尝试，不解释秘密动机。spokenIntent 必须为 null，台词由公开叙述另行表达。") })).candidate.runId
           if (gm.controller === 'hybrid') return { status: 'confirmation', aiActions, pendingRunId: runId }
           checkSignal(); await adoptTtrpgGmActorActionCandidateV1({ scope: input.scope, runId })
         } else {
           input.onPhase?.('companion')
-          const result = await coordinateTtrpgAiPlayerEpochV1({ ...input, objective: '以自己的角色目标和已知事实协助调查，主动提出有意义的行动，避免重复刚才的行动。' })
+          const result = await coordinateTtrpgAiPlayerEpochV1({ ...input, locale, objective: formatProjectCopyText(locale, "/source_36e53594eadc50adba740124", "以自己的角色目标和已知事实协助调查，主动提出有意义的行动，避免重复刚才的行动。") })
           if (result.status === 'awaiting-human-confirmation') return { status: 'confirmation', aiActions, pendingRunId: result.candidate.runId }
           if (result.status !== 'action-committed') return { status: result.status === 'human-controlled' ? 'human-turn' : 'vacant', aiActions }
         }

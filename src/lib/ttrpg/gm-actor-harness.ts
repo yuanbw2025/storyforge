@@ -1,3 +1,5 @@
+import { formatProjectCopyText, projectCopyErrorMessage } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
@@ -134,24 +136,24 @@ function boundedText(
   return parsed;
 }
 
-function messages(objective: string, context: string): ChatMessage[] {
+function messages(objective: string, context: string, locale?: LangCode): ChatMessage[] {
   return [
     {
       role: "system",
       content: [
-        "你是 StoryForge 可信 AI KP 的 NPC 行动提议器，只控制 activeTurn.actorKey 对应的当前 NPC。",
-        "你必须从 activeTurn.availableActions 选择 actionKey，并按行动 target 只选择 activeTurn.visibleTargets 中的合法目标。",
-        "target=scene 的行动（例如调查或克服）必须输出真正的 JSON null，不能把 sceneKey、地点名、物件名或字符串“null”填入 targetKey。target=self 使用当前 actorKey；单体角色行动才使用合法目标的 actorKey。",
-        "你只能依据当前 NPC 自己的资料、可见场景和合法目标选择行动；不能猜测其他角色秘密或主持人真相。私人动机影响选择，但不得在台词中披露尚未授权的秘密。",
-        "你只提出 NPC 行动意图，不能生成骰点、难度、修正、成功失败、伤害、资源/状态变化、奖励、线索发现、场景推进或新世界事实。",
-        "approach 说明 NPC 尝试怎么做；spokenIntent 只允许该 NPC 当下说出的一句话，无台词时为 null。",
-        "只输出严格 JSON，不要 Markdown、解释或额外字段：",
-        '{"actionKey":"availableActions 中的 key","targetKey":null,"approach":"NPC 要尝试的做法","spokenIntent":null}',
+        formatProjectCopyText(locale, "/source_8ef12916c0e86ac10d54e4c6", "你是 StoryForge 可信 AI KP 的 NPC 行动提议器，只控制 activeTurn.actorKey 对应的当前 NPC。"),
+        formatProjectCopyText(locale, "/source_f7e091801f6ffd87eacef323", "你必须从 activeTurn.availableActions 选择 actionKey，并按行动 target 只选择 activeTurn.visibleTargets 中的合法目标。"),
+        formatProjectCopyText(locale, "/source_9f46b78f06a144a5ae6343f7", "target=scene 的行动（例如调查或克服）必须输出真正的 JSON null，不能把 sceneKey、地点名、物件名或字符串“null”填入 targetKey。target=self 使用当前 actorKey；单体角色行动才使用合法目标的 actorKey。"),
+        formatProjectCopyText(locale, "/source_72910b9b64f513faee5f7e33", "你只能依据当前 NPC 自己的资料、可见场景和合法目标选择行动；不能猜测其他角色秘密或主持人真相。私人动机影响选择，但不得在台词中披露尚未授权的秘密。"),
+        formatProjectCopyText(locale, "/source_49263693c2e520e2f80ded46", "你只提出 NPC 行动意图，不能生成骰点、难度、修正、成功失败、伤害、资源/状态变化、奖励、线索发现、场景推进或新世界事实。"),
+        formatProjectCopyText(locale, "/source_c85daca6bac73db82a0d36fb", "approach 说明 NPC 尝试怎么做；spokenIntent 只允许该 NPC 当下说出的一句话，无台词时为 null。"),
+        formatProjectCopyText(locale, "/source_a1600a24bfc64c2e7c4b8789", "只输出严格 JSON，不要 Markdown、解释或额外字段："),
+        formatProjectCopyText(locale, "/source_96f16835123dddd69eb8ba02", "{\"actionKey\":\"availableActions 中的 key\",\"targetKey\":null,\"approach\":\"NPC 要尝试的做法\",\"spokenIntent\":null}"),
       ].join("\n"),
     },
     {
       role: "user",
-      content: `【主持目标】${objective}\n\n【冻结 NPC 独立知情视角】\n${context}`,
+      content: ((sfRequestP0, sfRequestP1) => formatProjectCopyText(locale, "/source_a261bc5b9a45289017d28b90", `【主持目标】${sfRequestP0}\n\n【冻结 NPC 独立知情视角】\n${sfRequestP1}`, { p0: sfRequestP0, p1: sfRequestP1 }))(`${(objective)}`, `${(context)}`),
     },
   ];
 }
@@ -340,13 +342,14 @@ function repairPrompt(
   original: ChatMessage[],
   output: string,
   issue: string,
+  locale?: LangCode,
 ): ChatMessage[] {
   return [
     ...original,
     { role: "assistant", content: output },
     {
       role: "user",
-      content: `上一次输出未通过协议校验：${issue.slice(0, 1_000)}。只修复为 actionKey、targetKey、approach、spokenIntent 四字段严格 JSON；不得添加机械结果或新事实。`,
+      content: ((sfRequestP0) => formatProjectCopyText(locale, "/source_ee36768411f514b43b6963c3", `上一次输出未通过协议校验：${sfRequestP0}。只修复为 actionKey、targetKey、approach、spokenIntent 四字段严格 JSON；不得添加机械结果或新事实。`, { p0: sfRequestP0 }))(`${(issue.slice(0, 1_000))}`),
     },
   ];
 }
@@ -374,6 +377,7 @@ function aggregateEvidence(
 }
 
 export async function generateTtrpgGmActorActionCandidateV1(input: {
+  locale?: LangCode;
   scope: WorkspaceScope;
   productRuntimeSessionId: number;
   objective: string;
@@ -385,6 +389,7 @@ export async function generateTtrpgGmActorActionCandidateV1(input: {
   snapshot: AgentRunSnapshotV1;
   candidate: TtrpgGmActorActionCandidateV1;
 }> {
+  const locale = input.locale
   const objective = input.objective.trim();
   if (!objective) fail(new SfProjectCopyText("/source_9f514a97c1086ec124db56ea","NPC 行动主持目标无效"));
   if (!input.runAI && !input.aiConfig) fail(new SfProjectCopyText("/source_7b6806e79da5226be5e589f0","缺少 AI 配置"));
@@ -435,6 +440,7 @@ export async function generateTtrpgGmActorActionCandidateV1(input: {
   });
   try {
     const assembled = await assembleContext({
+      locale,
       projectId: input.scope.projectId,
       scope: input.scope,
       worldGroupId: boundary.scope.worldGroupId,
@@ -466,7 +472,7 @@ export async function generateTtrpgGmActorActionCandidateV1(input: {
       attempt: 1,
       manifestHash: manifest.manifestHash,
     });
-    const prompt = messages(objective, assembled.text);
+    const prompt = messages(objective, assembled.text, locale);
     const call = async (attemptPrompt: ChatMessage[], attempt: 1 | 2) => {
       snapshot = await append(input.scope, snapshot, "model.requested", {
         stepId: TTRPG_GM_ACTOR_RUNTIME_STEP_ID_V1,
@@ -548,7 +554,7 @@ export async function generateTtrpgGmActorActionCandidateV1(input: {
         scope: input.scope,
         contractScope: snapshot.contract.scope,
       });
-      const second = await call(repairPrompt(prompt, first.output, issue), 2);
+      const second = await call(repairPrompt(prompt, first.output, locale === undefined ? issue : projectCopyErrorMessage(error)?.formatNative(locale) ?? issue, locale), 2);
       calls.push(second.evidence);
       draft = parseDraft(second.output, view);
       repairEvidence = {
