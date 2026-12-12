@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfSettingsCopy } from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { IS_SHOWCASE } from '../../lib/showcase/policy'
@@ -9,11 +10,11 @@ import type { EmbeddingConfig } from '../../lib/types'
 
 // 开发模式使用已登记的本地代理；生产预设在作者点击时改用对应直连地址。
 const PRESETS: Array<{ label: string; note: string; cfg: Partial<EmbeddingConfig> }> = [
-  { label: '硅基流动 · bge-m3', note: '独立云端向量服务', cfg: { provider: 'custom', baseUrl: '/siliconflow-proxy/v1', model: 'BAAI/bge-m3' } },
-  { label: '通义 · v3', note: '独立云端向量服务', cfg: { provider: 'qwen', baseUrl: '/qwen-proxy/compatible-mode/v1', model: 'text-embedding-v3' } },
-  { label: '智谱 · embedding-3', note: 'OpenAI 兼容向量接口', cfg: { provider: 'glm', baseUrl: '/glm-proxy/api/paas/v4', model: 'embedding-3' } },
-  { label: '本地 Ollama · bge-m3', note: '本机向量服务', cfg: { provider: 'ollama', baseUrl: 'http://localhost:11434/v1', model: 'bge-m3', apiKey: '' } },
-  { label: 'OpenAI · 3-small', note: '独立云端向量服务', cfg: { provider: 'openai', baseUrl: 'https://api.openai.com/v1', model: 'text-embedding-3-small' } },
+  { get label() { return getSfSettingsCopy().text("/source_20c614f7d0c9c007d1ce16e4") }, get note() { return getSfSettingsCopy().text("/source_7d5a1719bc523836f25ef021") }, cfg: { provider: 'custom', baseUrl: '/siliconflow-proxy/v1', model: 'BAAI/bge-m3' } },
+  { get label() { return getSfSettingsCopy().text("/source_cdd704686a3b07033537992e") }, get note() { return getSfSettingsCopy().text("/source_7d5a1719bc523836f25ef021") }, cfg: { provider: 'qwen', baseUrl: '/qwen-proxy/compatible-mode/v1', model: 'text-embedding-v3' } },
+  { get label() { return getSfSettingsCopy().text("/source_42a2ce4193780baf54397ff2") }, get note() { return getSfSettingsCopy().text("/source_2195ec04d2826db88ddd4bed") }, cfg: { provider: 'glm', baseUrl: '/glm-proxy/api/paas/v4', model: 'embedding-3' } },
+  { get label() { return getSfSettingsCopy().text("/source_db37d7351d4155f037338d7f") }, get note() { return getSfSettingsCopy().text("/source_0a8b32a549347f71bf2f2bdc") }, cfg: { provider: 'ollama', baseUrl: 'http://localhost:11434/v1', model: 'bge-m3', apiKey: '' } },
+  { get label() { return getSfSettingsCopy().text("/source_9bf20c146a9473d29f7a42f8") }, get note() { return getSfSettingsCopy().text("/source_7d5a1719bc523836f25ef021") }, cfg: { provider: 'openai', baseUrl: 'https://api.openai.com/v1', model: 'text-embedding-3-small' } },
 ]
 
 export default function EmbeddingConfigCard() {
@@ -34,7 +35,7 @@ function EmbeddingConfigCardFull() {
         <div className="space-y-3">
           <div className="flex flex-wrap gap-2">
             {PRESETS.map(p => (
-              <button key={p.label} onClick={() => {
+              <button key={p.cfg.baseUrl} onClick={() => {
                 const pair = PROXY_PAIRS.find(item => item.proxy === p.cfg.baseUrl)
                 setEmbeddingConfig(!hasLocalProviderProxy() && pair ? { ...p.cfg, baseUrl: pair.direct } : p.cfg)
               }}

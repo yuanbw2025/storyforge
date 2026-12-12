@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfSettingsCopy } from "../../i18n/project-copy-browser"
 import { getProjectCopy as getSfDialogCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
@@ -255,14 +256,14 @@ export default function HarnessEvalPanel() {
  const sfDisplayCopy2=useSfDisplayCopy2()
 const STATUS_LABELS: Record<H4LongConsistencyRunCheckpointV1['status'], string> = {
   running: sfDisplayCopy2.text("/source_fa30b78ca54961d4ada282cd"),
-  completed: '已完成',
-  failed: '失败',
+  completed: getSfSettingsCopy().text("/source_33d8af75535e9295398dd96d"),
+  failed: getSfSettingsCopy().text("/source_772d834db49ccda1adb7a8b4"),
   'budget-exhausted': sfDisplayCopy2.text("/source_d9e9de843f64581d05b11bbf"),
 }
 const H85_STATUS_LABELS: Record<H4SubtypeAdjudicationCheckpointV1['status'], string> = {
   running: sfDisplayCopy2.text("/source_fa30b78ca54961d4ada282cd"),
-  completed: '已完成',
-  failed: '失败',
+  completed: getSfSettingsCopy().text("/source_33d8af75535e9295398dd96d"),
+  failed: getSfSettingsCopy().text("/source_772d834db49ccda1adb7a8b4"),
   'budget-exhausted': sfDisplayCopy2.text("/source_d9e9de843f64581d05b11bbf"),
   'provider-blocked': sfDisplayCopy2.text("/source_18c9c18c22cc221d28534413"),
 }
@@ -296,7 +297,7 @@ const CONTEXT_VARIANT_LABELS: Record<ContextCompressionEvalRecordV1['variant'], 
     development: '',
     'held-out': '',
   })
-  const [progress, setProgress] = useState('')
+  const [progress, setProgress] = useSfProjectMessageState('')
   const [error, setError] = useSfProjectMessageState('')
   const importInputRefs = useRef<Record<EvalSplit, HTMLInputElement | null>>({
     development: null,
@@ -605,7 +606,7 @@ const CONTEXT_VARIANT_LABELS: Record<ContextCompressionEvalRecordV1['variant'], 
     if (unsavedCompressionEvidence.current) return
     setCompressionRunning(true)
     setError('')
-    setProgress('0/3 组')
+    setProgress(new SfProjectCopyText("/source_7250f855d285e020f2f7f1df", "0/3 组"))
     const key = `storyforge.h17.attempts.${crypto.randomUUID()}`
     const evidence: H17AttemptEvidence[] = []
     const save = (entry: H17AttemptEvidence) => {
@@ -617,7 +618,7 @@ const CONTEXT_VARIANT_LABELS: Record<ContextCompressionEvalRecordV1['variant'], 
         setCompressionSaveBlocked(true)
         throw new SfProjectCopyError("/source_894068f158eee1b7565a17dc", '评测证据保存失败。请先重存证据，系统不会重新发送原请求。')
       }
-      if (entry.state === 'retryable') setProgress('服务限流，按上限等待一次重试')
+      if (entry.state === 'retryable') setProgress(new SfProjectCopyText("/source_9485ee80516977c631e5dcf0", "服务限流，按上限等待一次重试"))
     }
     try {
       const records = await runContextCompressionEvalMatrixV1({
@@ -629,9 +630,9 @@ const CONTEXT_VARIANT_LABELS: Record<ContextCompressionEvalRecordV1['variant'], 
         call: async (messages, runConfig, phase) => evalChatWithRetry(
           messages, runConfig, phase === 'compression' ? 'eval.h17.compression' : 'eval.h17.generation', save,
         ),
-        onVariantComplete: (_record, completed, total) => setProgress(`${completed}/${total} 组`),
+        onVariantComplete: (_record, completed, total) => setProgress(((sfSettingsP0, sfSettingsP1) => new SfProjectCopyText("/source_329747323c024bb78749c1f1", `${sfSettingsP0}/${sfSettingsP1} 组`, {p0: sfSettingsP0, p1: sfSettingsP1}))(completed, total)),
         onCaseProgress: (variantIndex, variantTotal, completed, total) => {
-          setProgress(`${variantIndex + 1}/${variantTotal} 组 · ${completed}/${total} 例`)
+          setProgress(((sfSettingsP0, sfSettingsP1, sfSettingsP2, sfSettingsP3) => new SfProjectCopyText("/source_509319c255436a6c14b17168", `${sfSettingsP0}/${sfSettingsP1} 组 · ${sfSettingsP2}/${sfSettingsP3} 例`, {p0: sfSettingsP0, p1: sfSettingsP1, p2: sfSettingsP2, p3: sfSettingsP3}))(variantIndex + 1, variantTotal, completed, total))
         },
       })
       setCompressionRecords(records)
@@ -956,8 +957,8 @@ const CONTEXT_VARIANT_LABELS: Record<ContextCompressionEvalRecordV1['variant'], 
       </div>
       {renderSplit('development', 'H4 Development')}
       {renderSplit('held-out', 'H4 Held-out')}
-      {renderAdjudicationSplit('development', 'H85 两阶段判类 Development')}
-      {renderAdjudicationSplit('held-out', 'H85 两阶段判类 Held-out')}
+      {renderAdjudicationSplit('development', getSfSettingsCopy().text("/source_088bdc642cdfc20976fee0c3"))}
+      {renderAdjudicationSplit('held-out', getSfSettingsCopy().text("/source_67abce4539ddca77e601c771"))}
       <H86StoryArcEvalPanel />
       <CreativeReliabilityEvalPanel />
       <Suspense fallback={null}>

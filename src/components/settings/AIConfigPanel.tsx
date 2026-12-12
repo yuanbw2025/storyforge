@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfSettingsCopy } from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfModelListMessageState, preserveProjectUiMessage as preserveSfModelListMessage } from '../../i18n/project-message-state'
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
@@ -31,25 +32,25 @@ import ThemeSelector from './ThemeSelector'
 import WorkCoverConnection from './WorkCoverConnection'
 
 export const PROVIDER_OPTIONS: { value: AIProvider; label: string; cors: boolean; hint: string }[] = [
-  { value: 'codex', label: 'Codex（本机 ChatGPT 登录）', cors: true, hint: '无需 API Key；复用本机 Codex 登录，需要 StoryForge 本地服务运行。' },
-  { value: 'deepseek', label: 'DeepSeek', cors: false, hint: '官方 V4 Flash / Pro · 付费 API · 获取 Key: platform.deepseek.com → API Keys（直连受限时请查看下方代理说明）' },
-  { value: 'qwen', label: '通义千问', cors: true, hint: '获取 Key: dashscope.console.aliyun.com → API-KEY 管理' },
-  { value: 'doubao', label: '火山方舟（豆包 / DeepSeek）', cors: false, hint: '火山方舟文本生成 · 支持已开通的豆包与 DeepSeek 模型 · 获取 Key: console.volcengine.com → 方舟 → API Key（直连受限时请查看下方代理说明）' },
-  { value: 'minimax', label: 'MiniMax', cors: true, hint: '获取 Key: platform.minimaxi.com → API Keys' },
-  { value: 'glm', label: '智谱 GLM', cors: true, hint: '获取 Key: open.bigmodel.cn → API Keys' },
-  { value: 'wenxin', label: '文心一言', cors: true, hint: '获取 Key: console.bce.baidu.com → 千帆大模型 → API Key' },
-  { value: 'gemini', label: 'Gemini', cors: false, hint: '官方 OpenAI 兼容接口 · 默认 Gemini 3.5 Flash · 直连受限时请查看下方代理说明' },
-  { value: 'poe', label: 'Poe', cors: true, hint: '获取 Key: poe.com → Settings → API → API Key' },
-  { value: 'openai', label: 'OpenAI', cors: false, hint: '获取 Key: platform.openai.com → API Keys（直连受限时请查看下方代理说明）' },
-  { value: 'kimi', label: 'Kimi', cors: false, hint: '获取 Key: platform.moonshot.cn → API Key 管理（直连受限时请查看下方代理说明）' },
-  { value: 'claude', label: 'Claude', cors: false, hint: '获取 Key: console.anthropic.com → API Keys（直连受限时请查看下方代理说明）' },
-  { value: 'nvidia', label: 'NVIDIA NIM（开发免费端点）', cors: false, hint: '开发者原型端点按模型限速，额度以 build.nvidia.com 账户显示为准；直连受限时请查看下方代理说明' },
-  { value: 'modelscope', label: '魔搭社区', cors: true, hint: '获取 Key: modelscope.cn → 我的 → Access Token' },
-  { value: 'agnes', label: 'Agnes AI（提供免费层）', cors: true, hint: '官方 OpenAI 兼容接口 · 免费层与模型额度以账户/Key 为准 · Agent 推荐 agnes-2.5-flash' },
-  { value: 'longcat', label: 'LongCat（美团）', cors: false, hint: '获取 Key: longcat.chat 平台控制台；OpenAI 兼容接口（直连受限时请查看下方代理说明）' },
-  { value: 'opencode', label: 'OpenCode Go（月付）', cors: false, hint: '获取 Key: opencode.ai → Zen → Go API Key（直连受限时请查看下方代理说明）' },
-  { value: 'ollama', label: '本地模型 (Ollama / LM Studio 等)', cors: true, hint: '本地 OpenAI-compatible /v1 接口；Ollama 常用 http://localhost:11434/v1，LM Studio 常用 http://localhost:1234/v1；通常无需 API Key。' },
-  { value: 'custom', label: '自定义', cors: true, hint: '填写任何兼容 OpenAI 格式的 API' },
+  { value: 'codex', get label() { return getSfSettingsCopy().text("/source_b0d972e1018e01717362d4e4") }, cors: true, get hint() { return getSfSettingsCopy().text("/source_a8a3fe2556a4bc2426ff6d33") } },
+  { value: 'deepseek', get label() { return getSfSettingsCopy().text("/source_0648d2111ec0ca3d37d68ea0") }, cors: false, get hint() { return getSfSettingsCopy().text("/source_02af65bfcb16c150efd1ec75") } },
+  { value: 'qwen', get label() { return getSfSettingsCopy().text("/source_800ee6802e567789a2491f8c") }, cors: true, get hint() { return getSfSettingsCopy().text("/source_e461d703b66f57e044af9669") } },
+  { value: 'doubao', get label() { return getSfSettingsCopy().text("/source_2ded373c7a8ffdfb3e3f35c8") }, cors: false, get hint() { return getSfSettingsCopy().text("/source_d9d819cee1d5c572209b85c0") } },
+  { value: 'minimax', get label() { return getSfSettingsCopy().text("/source_b248f2e01881f536176ab4f5") }, cors: true, get hint() { return getSfSettingsCopy().text("/source_130651de6e743c85b1bc9161") } },
+  { value: 'glm', get label() { return getSfSettingsCopy().text("/source_3777d3667de2368a491184dc") }, cors: true, get hint() { return getSfSettingsCopy().text("/source_a3c92703aa49ffafd652d450") } },
+  { value: 'wenxin', get label() { return getSfSettingsCopy().text("/source_88f70e4ac297bbd7c0dc7c4d") }, cors: true, get hint() { return getSfSettingsCopy().text("/source_f97c0dcb2729b06e4568b2d1") } },
+  { value: 'gemini', get label() { return getSfSettingsCopy().text("/source_f6ece80b88d6dfbd2f65dad5") }, cors: false, get hint() { return getSfSettingsCopy().text("/source_50bb93158a09be801d111ea1") } },
+  { value: 'poe', get label() { return getSfSettingsCopy().text("/source_6d29958b70b05d738bba4872") }, cors: true, get hint() { return getSfSettingsCopy().text("/source_91ebff43086356e587c5c1f8") } },
+  { value: 'openai', label: 'OpenAI', cors: false, get hint() { return getSfSettingsCopy().text("/source_3a5bce1a0499a611ba0bf5c4") } },
+  { value: 'kimi', get label() { return getSfSettingsCopy().text("/source_83f10a44727fc9299e50b28c") }, cors: false, get hint() { return getSfSettingsCopy().text("/source_f203427e79ffe207e9a5dd29") } },
+  { value: 'claude', get label() { return getSfSettingsCopy().text("/source_0615570f9ea136946c5dc08a") }, cors: false, get hint() { return getSfSettingsCopy().text("/source_f50aee12e8fa585b6a656bfa") } },
+  { value: 'nvidia', get label() { return getSfSettingsCopy().text("/source_b839c7d6a5e2269835d90cab") }, cors: false, get hint() { return getSfSettingsCopy().text("/source_ebd4a7a175d3039a9d2485be") } },
+  { value: 'modelscope', get label() { return getSfSettingsCopy().text("/source_f947611ab7bda6f3911289b0") }, cors: true, get hint() { return getSfSettingsCopy().text("/source_2132b66406481a331ff69bc2") } },
+  { value: 'agnes', get label() { return getSfSettingsCopy().text("/source_048945ffdd45700393876a38") }, cors: true, get hint() { return getSfSettingsCopy().text("/source_8abfef571b9c4596bf1698ee") } },
+  { value: 'longcat', get label() { return getSfSettingsCopy().text("/source_dd438e88d4fe4727084cc01c") }, cors: false, get hint() { return getSfSettingsCopy().text("/source_783e4f73652776b26a251150") } },
+  { value: 'opencode', get label() { return getSfSettingsCopy().text("/source_4f2a2aab07bed43e6bd51a35") }, cors: false, get hint() { return getSfSettingsCopy().text("/source_4d44e49417b23d1a400514e4") } },
+  { value: 'ollama', get label() { return getSfSettingsCopy().text("/source_dd4fd9100e18d92fc6f82c80") }, cors: true, get hint() { return getSfSettingsCopy().text("/source_59e3c18441309563006ed10f") } },
+  { value: 'custom', get label() { return getSfSettingsCopy().text("/source_a76fea1004d9bf5d92ceba67") }, cors: true, get hint() { return getSfSettingsCopy().text("/source_dd86748bf78fc7f4a4d1f132") } },
 ]
 
 // Explicit internal entry only; do not subscribe to connection logs in normal settings.
@@ -82,28 +83,7 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
-const sfProviderCopy = {
-'codex': { label: sfProjectCopy.text("/source_b0d972e1018e01717362d4e4"), hint: sfProjectCopy.text("/source_a8a3fe2556a4bc2426ff6d33") },
-'deepseek': { label: sfProjectCopy.text("/source_0648d2111ec0ca3d37d68ea0"), hint: sfProjectCopy.text("/source_02af65bfcb16c150efd1ec75") },
-'qwen': { label: sfProjectCopy.text("/source_800ee6802e567789a2491f8c"), hint: sfProjectCopy.text("/source_e461d703b66f57e044af9669") },
-'doubao': { label: sfProjectCopy.text("/source_2ded373c7a8ffdfb3e3f35c8"), hint: sfProjectCopy.text("/source_d9d819cee1d5c572209b85c0") },
-'minimax': { label: sfProjectCopy.text("/source_b248f2e01881f536176ab4f5"), hint: sfProjectCopy.text("/source_130651de6e743c85b1bc9161") },
-'glm': { label: sfProjectCopy.text("/source_3777d3667de2368a491184dc"), hint: sfProjectCopy.text("/source_a3c92703aa49ffafd652d450") },
-'wenxin': { label: sfProjectCopy.text("/source_88f70e4ac297bbd7c0dc7c4d"), hint: sfProjectCopy.text("/source_f97c0dcb2729b06e4568b2d1") },
-'gemini': { label: sfProjectCopy.text("/source_f6ece80b88d6dfbd2f65dad5"), hint: sfProjectCopy.text("/source_50bb93158a09be801d111ea1") },
-'poe': { label: sfProjectCopy.text("/source_6d29958b70b05d738bba4872"), hint: sfProjectCopy.text("/source_91ebff43086356e587c5c1f8") },
-'openai': { hint: sfProjectCopy.text("/source_3a5bce1a0499a611ba0bf5c4") },
-'kimi': { label: sfProjectCopy.text("/source_83f10a44727fc9299e50b28c"), hint: sfProjectCopy.text("/source_f203427e79ffe207e9a5dd29") },
-'claude': { label: sfProjectCopy.text("/source_0615570f9ea136946c5dc08a"), hint: sfProjectCopy.text("/source_f50aee12e8fa585b6a656bfa") },
-'nvidia': { label: sfProjectCopy.text("/source_b839c7d6a5e2269835d90cab"), hint: sfProjectCopy.text("/source_ebd4a7a175d3039a9d2485be") },
-'modelscope': { label: sfProjectCopy.text("/source_f947611ab7bda6f3911289b0"), hint: sfProjectCopy.text("/source_2132b66406481a331ff69bc2") },
-'agnes': { label: sfProjectCopy.text("/source_048945ffdd45700393876a38"), hint: sfProjectCopy.text("/source_8abfef571b9c4596bf1698ee") },
-'longcat': { label: sfProjectCopy.text("/source_dd438e88d4fe4727084cc01c"), hint: sfProjectCopy.text("/source_783e4f73652776b26a251150") },
-'opencode': { label: sfProjectCopy.text("/source_4f2a2aab07bed43e6bd51a35"), hint: sfProjectCopy.text("/source_4d44e49417b23d1a400514e4") },
-'ollama': { label: sfProjectCopy.text("/source_dd4fd9100e18d92fc6f82c80"), hint: sfProjectCopy.text("/source_59e3c18441309563006ed10f") },
-'custom': { label: sfProjectCopy.text("/source_a76fea1004d9bf5d92ceba67"), hint: sfProjectCopy.text("/source_dd86748bf78fc7f4a4d1f132") }
-}
-const sfDisplayProviderOptions = PROVIDER_OPTIONS.map(option => ({ ...option, ...sfProviderCopy[option.value] }))
+const sfDisplayProviderOptions = PROVIDER_OPTIONS
 
 
   const { config, setConfig, switchProvider, testConnection,

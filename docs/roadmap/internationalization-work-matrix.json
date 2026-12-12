@@ -13427,7 +13427,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-13 当前：唯一六语言总表 78,126 行、468,756 格，缺译 0；App/播放器 54,913/30,209 key、510,732 个运行格，原生 1,044 格。历史盘点加精确增量 81,415 处，绑定 65,637；14,493 个来源角色、11,214 个来源行、23 项媒资、824 个语言规则及整体验收待处理。来源角色不是欠译或完成率；外语 ready:false，完整国际化未实现。",
+    "translationStatus": "2026-12-13 当前：唯一六语言总表 78,126 行、468,756 格，缺译 0；App/播放器 54,913/30,209 key、510,732 个运行格，原生 1,044 格。历史盘点加精确增量 81,378 处，绑定 65,657；14,436 个来源角色、11,164 个来源行、23 项媒资、824 个语言规则及整体验收待处理。来源角色不是欠译或完成率；外语 ready:false，完整国际化未实现。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -16036,13 +16036,13 @@
     },
     "latestScopedClosure": {
       "date": "2026-12-13",
-      "proof": "tests/fixtures/i18n/fact-project-copy-20261213.json",
-      "scope": "Complete fact extraction instructions, sixteen canonical fact captions, human-readable export and review/recovery display. Captured locale and author content retained.",
+      "proof": "tests/fixtures/i18n/settings-fixed-copy-20261213.json",
+      "scope": "57 provider/embedding/evaluation fixed reads use 53 existing keys directly. Duplicate provider override reads removed, stable configuration identities retained.",
       "masterRows": 78126,
-      "resourceCells": 174,
-      "foreignControlChecks": 145,
-      "regressionChecks": 13,
-      "nodeContracts": 225,
+      "resourceCells": 318,
+      "foreignControlChecks": 265,
+      "uiChecks": 4,
+      "nodeContracts": 5,
       "wholeProjectRescanned": false,
       "wholeProjectAccepted": false
     }

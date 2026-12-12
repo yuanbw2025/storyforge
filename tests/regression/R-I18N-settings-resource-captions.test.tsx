@@ -69,7 +69,7 @@ it('keeps task routes and strategy IDs while all nested captions, descriptions a
 })
 
 it('uses native provider hints and retained model-list feedback without changing connection fields or re-requesting', async () => {
-  const canonical = JSON.stringify(PROVIDER_OPTIONS)
+  const canonical = JSON.stringify(PROVIDER_OPTIONS.map(({ value, cors }) => ({ value, cors }))), descriptors = PROVIDER_OPTIONS.map(option => Object.getOwnPropertyDescriptors(option))
   await act(async () => root.render(<DialogProvider><AIConfigPanel/></DialogProvider>))
   const provider = [...host.querySelectorAll<HTMLSelectElement>('select')].find(node => [...node.options].some(option => option.value === 'codex'))!
   expect([...provider.options].map(option => option.value)).toEqual(PROVIDER_OPTIONS.map(option => option.value))
@@ -84,7 +84,7 @@ it('uses native provider hints and retained model-list feedback without changing
   expect(feedback).toBeDefined(); const english = feedback.textContent, before = { ...useAIConfigStore.getState().config }
   await act(async () => { await changeLanguage('fr') })
   expect(provider.isConnected).toBe(true); expect(provider.value).toBe('custom'); expect(feedback.textContent).toBe(copy.formatNative('fr')); expect(feedback.textContent).not.toBe(english)
-  expect(models).toHaveBeenCalledOnce(); expect(useAIConfigStore.getState().config).toEqual(before); expect(JSON.stringify(PROVIDER_OPTIONS)).toBe(canonical)
+  expect(models).toHaveBeenCalledOnce(); expect(useAIConfigStore.getState().config).toEqual(before); expect(JSON.stringify(PROVIDER_OPTIONS.map(({ value, cors }) => ({ value, cors })))).toBe(canonical); expect(PROVIDER_OPTIONS.map(option => Object.getOwnPropertyDescriptors(option))).toEqual(descriptors)
 })
 
 it('switches nine wizard step captions while preserving step indices, button identity and original form value', async () => {
