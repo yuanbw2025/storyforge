@@ -2,6 +2,7 @@ import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.m
 import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { db } from '../db/schema'
 import { findMountedChapterEditor, type ChapterEditorHistoryAction, type ChapterEditorSurfaceState, type MountedChapterReplacement } from '../editor/mounted-chapter-editor'
+import type { ChapterEditorFormat } from '../editor/rich-editor-format'
 import { normalizeRichEditorHTMLV1 } from '../editor/rich-editor-schema'
 import { editorSelectionMatchesSavedChapterV1, readSavedSelectionRangeV1 } from '../editor/selection-edit-document'
 import { readShortNovelProductionV1 } from '../short-novel/service'
@@ -15,8 +16,9 @@ import { readMcpReceipt, type McpResult } from './receipts'
 type SelectionInput = McpToolArguments['storyforge_work_editor_read_selection']
 type HistoryInput = McpToolArguments['storyforge_work_editor_history']
 type ReplacementInput = McpToolArguments['storyforge_work_editor_replace_selection']
-type EditorEditInput = HistoryInput | ReplacementInput
-type EditorEditAction = ChapterEditorHistoryAction | 'replace'
+type FormatInput = McpToolArguments['storyforge_work_editor_format']
+type EditorEditInput = HistoryInput | ReplacementInput | FormatInput
+type EditorEditAction = ChapterEditorHistoryAction | 'replace' | 'format'
 type Owner = WorkspaceOwnershipResolution
 const hash = hashCanonicalValueInTransactionV1
 const editorObjects = new WeakMap<object, string>()
@@ -25,6 +27,7 @@ export interface McpEditorSaveIntent {
   chapterId: number
   resourceUid?: string
   action: EditorEditAction
+  format?: ChapterEditorFormat
   mode: ChapterEditorSurfaceState['mode']
   contentHash: string
   savedEditorResult?: ReturnType<typeof editorStatus> & { action: ChapterEditorHistoryAction; chapterId: number; contentHash: string; saved: true }
@@ -98,14 +101,24 @@ async function captureReviewedEditor(auth: McpAuthorization, owner: Owner, input
   if (captured.status.revision !== input.expectedEditorRevision) throw changedEditor()
   if ('action' in input) {
     if (input.action === 'undo' ? !captured.status.canUndo : !captured.status.canRedo) throw changedEditor()
+  } else if ('format' in input) {
+    if (captured.state.mode !== 'richtext') throw mcpUnavailable()
   } else if (!captured.state.selection?.text) throw mcpUnavailable()
   return captured
 }
 
 export async function prepareMcpLiveChapterEditor(auth: McpAuthorization, owner: Owner, input: EditorRequest) {
-  const { chapter, state, status } = await captureReviewedEditor(auth, owner, input)
+  const { chapter, state, status, surface } = await captureReviewedEditor(auth, owner, input)
+  const savedContentHash = hash(chapter.content)
+  if ('format' in input) {
+    const planned = surface.prepareFormat(input.format, auth.signal)
+    if (!planned) throw new McpActionError('invalid_input', 'This format does not change the current rich text. Select text for inline formatting or choose an applicable paragraph command.')
+    return { savedContentHash, plannedFormatHash: hash(planned.html), review: { action: 'format' as const,
+      title: status.title, mode: status.mode, saved: status.saved, selection: null,
+      format: { command: input.format, ...planned.preview } } }
+  }
   const action: EditorEditAction | 'selection' = 'action' in input ? input.action : 'replacement' in input ? 'replace' : 'selection'
-  return { savedContentHash: hash(chapter.content), review: { action, title: status.title, mode: status.mode,
+  return { savedContentHash, review: { action, title: status.title, mode: status.mode,
     saved: status.saved, selection: 'action' in input ? null : state.selection,
     ...('replacement' in input && { replacement: input.replacement }) } }
 }
@@ -147,7 +160,8 @@ export async function recoverMcpLiveChapterEdit(auth: McpAuthorization, owner: O
   if (chapter.ragDocumentId !== intent.resourceUid) return undefined
   if (intent.savedEditorResult) return intent.savedEditorResult
   const saved = intent.savedChapter ?? await readSavedEditorChapter(auth, chapter, intent)
-  return saved && { action: intent.action, mode: intent.mode, contentHash: intent.contentHash, chapter: saved }
+  return saved && { action: intent.action, ...(intent.format && { format: intent.format }), mode: intent.mode,
+    contentHash: intent.contentHash, chapter: saved }
 }
 
 async function readSavedEditorChapter(auth: McpAuthorization, chapter: Chapter, intent: McpEditorSaveIntent) {
@@ -165,7 +179,8 @@ export async function applyMcpLiveChapterEdit(auth: McpAuthorization, owner: Own
     return current
   }
   const { surface, state, status, chapter } = await capture()
-  const action = 'action' in input ? input.action : 'replace'
+  const format = 'format' in input ? input.format : undefined
+  const action = 'action' in input ? input.action : 'format' in input ? 'format' : 'replace'
   assertMcpAuthorization(auth)
   if ('replacement' in input) {
     let replacement: MountedChapterReplacement | null
@@ -177,28 +192,35 @@ export async function applyMcpLiveChapterEdit(auth: McpAuthorization, owner: Own
     if ((await capture()).surface !== surface || !replacement) throw changedEditor()
     if (replacement.html === state.html) throw new McpActionError('invalid_input', 'The replacement makes no change to the saved chapter format.')
     if (!replacement.apply()) throw changedEditor()
+  } else if ('format' in input) {
+    const planned = surface.prepareFormat(input.format, auth.signal)
+    if (!planned || hash(planned.html) !== approved.plannedFormatHash || !planned.apply()) throw changedEditor()
   } else if (!surface.applyHistory(input.action)) throw changedEditor()
   const after = surface.read()
   if (!after || after.instance !== state.instance) throw new Error('Native editor outcome is unavailable.')
   const nextStatus = editorStatus(after)
   if (nextStatus.revision === status.revision) throw changedEditor()
   const contentHash = hash(after.html)
-  const savedEditorResult = action !== 'replace' && chapter.content === after.html
-    ? { action, chapterId: input.chapterId, ...nextStatus, contentHash, saved: true as const } : undefined
+  if (format && contentHash !== approved.plannedFormatHash) {
+    return { state: 'needs_verification', message: 'The native editor result differs from the reviewed format. Inspect the chapter in StoryForge.',
+      result: { action, format, chapterId: input.chapterId, ...nextStatus, contentHash } }
+  }
+  const savedEditorResult = 'action' in input && chapter.content === after.html
+    ? { action: input.action, chapterId: input.chapterId, ...nextStatus, contentHash, saved: true as const } : undefined
   const intent: McpEditorSaveIntent = { chapterId: input.chapterId, resourceUid: chapter.ragDocumentId,
-    action, mode: after.mode, contentHash, ...(savedEditorResult && { savedEditorResult }) }
-  if (action === 'replace') {
-    // Start the normal Save flush before yielding so it claims the staged replacement.
+    action, ...(format && { format }), mode: after.mode, contentHash, ...(savedEditorResult && { savedEditorResult }) }
+  if (action === 'replace' || action === 'format') {
+    // Start the normal Save flush before yielding so it claims the staged edit.
     const save = surface.flushDrafts().catch(() => undefined)
     await record(intent)
     await save
     const savedChapter = await readSavedEditorChapter(auth, await readOwnedChapter(auth, owner, intent.chapterId), intent)
     if (savedChapter) {
       await record({ ...intent, savedChapter })
-      return { state: 'committed', result: { action, mode: intent.mode, contentHash, chapter: savedChapter } }
+      return { state: 'committed', result: { action, ...(format && { format }), mode: intent.mode, contentHash, chapter: savedChapter } }
     }
   } else await record(intent)
   if (savedEditorResult) return { state: 'completed', result: savedEditorResult }
   return { state: 'needs_verification', message: 'The native editor changed. Check this operation for StoryForge’s normal save result.',
-    result: { action, chapterId: input.chapterId, ...nextStatus, contentHash } }
+    result: { action, ...(format && { format }), chapterId: input.chapterId, ...nextStatus, contentHash } }
 }

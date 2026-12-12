@@ -6,6 +6,7 @@ import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'
 import { closeHistory, redoDepth, undoDepth } from '@tiptap/pm/history'
 import { richEditorExtensionsV1 } from '../../lib/editor/rich-editor-schema'
+import { addRichEditorFormat, prepareRichEditorFormat, type ChapterEditorFormat } from '../../lib/editor/rich-editor-format'
 import { previewSelectionEditReplacementV1, replaceEditorRangeTextV1 } from '../../lib/editor/selection-edit-document'
 import { countWords } from '../../lib/utils/html'
 import { loadEditorTypography, saveEditorTypography, applyEditorTypography, subscribeEditorTypography, type EditorTypography } from '../../lib/editor-typography'
@@ -49,6 +50,7 @@ export interface RichEditorHandle {
   readSurfaceState: () => ChapterEditorSurfaceState | null
   applyHistory: (action: ChapterEditorHistoryAction) => boolean
   prepareReplacement: (text: string, signal: AbortSignal) => MountedChapterReplacement | null
+  prepareFormat: (format: ChapterEditorFormat, signal: AbortSignal) => ReturnType<typeof prepareRichEditorFormat>
 }
 
 interface Props {
@@ -386,6 +388,7 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
           selection, undoDepth: undoDepth(state), redoDepth: redoDepth(state) }
       },
       applyHistory: action => Boolean(editor && !editor.isDestroyed && editor.isEditable && !editor.view.composing && editor.commands[action]()),
+      prepareFormat: (format, signal) => editor ? prepareRichEditorFormat(editor, format, signal) : null,
       prepareReplacement: (text, signal) => {
         if (!editor || editor.isDestroyed || !editor.isEditable || editor.view.composing) return null
         const { state } = editor
@@ -455,33 +458,23 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
   const applyTextColor = (color: string) => {
     updatePendingTextStyle({ color })
 
-    if (hasSavedRange) {
-      startInlineCommand().setColor(color).run()
-      return
-    }
-
-    startInlineCommand().setColor(color).run()
+    addRichEditorFormat(startInlineCommand(), { kind: 'text-color', color }).run()
   }
 
   const clearTextColor = () => {
-    if (hasSavedRange) {
-      startInlineCommand().unsetColor().run()
-      return
-    }
-
-    updatePendingTextStyle({ color: undefined })
-    startInlineCommand().unsetColor().run()
+    if (!hasSavedRange) updatePendingTextStyle({ color: undefined })
+    addRichEditorFormat(startInlineCommand(), { kind: 'text-color', color: null }).run()
   }
 
   const setTextBackgroundColor = (color: string) => {
     if (color === '#00000000') {
       updatePendingTextStyle({ backgroundColor: undefined })
-      startInlineCommand().unsetBackgroundColor().run()
+      addRichEditorFormat(startInlineCommand(), { kind: 'background-color', color: null }).run()
       return
     }
 
     updatePendingTextStyle({ backgroundColor: color })
-    startInlineCommand().setBackgroundColor(color).run()
+    addRichEditorFormat(startInlineCommand(), { kind: 'background-color', color }).run()
   }
 
   return (
@@ -512,15 +505,15 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
           onTextColorChange={applyTextColor}
           onClearTextColor={clearTextColor}
           onBackgroundColorChange={setTextBackgroundColor}
-          onBold={() => startInlineCommand().toggleBold().run()}
-          onItalic={() => startInlineCommand().toggleItalic().run()}
-          onStrike={() => startInlineCommand().toggleStrike().run()}
-          onHeading2={() => startInlineCommand().toggleHeading({ level: 2 }).run()}
-          onHeading3={() => startInlineCommand().toggleHeading({ level: 3 }).run()}
-          onBulletList={() => startInlineCommand().toggleBulletList().run()}
-          onOrderedList={() => startInlineCommand().toggleOrderedList().run()}
-          onBlockquote={() => startInlineCommand().toggleBlockquote().run()}
-          onHorizontalRule={() => startInlineCommand().setHorizontalRule().run()}
+          onBold={() => addRichEditorFormat(startInlineCommand(), { kind: 'bold' }).run()}
+          onItalic={() => addRichEditorFormat(startInlineCommand(), { kind: 'italic' }).run()}
+          onStrike={() => addRichEditorFormat(startInlineCommand(), { kind: 'strike' }).run()}
+          onHeading2={() => addRichEditorFormat(startInlineCommand(), { kind: 'heading', level: 2 }).run()}
+          onHeading3={() => addRichEditorFormat(startInlineCommand(), { kind: 'heading', level: 3 }).run()}
+          onBulletList={() => addRichEditorFormat(startInlineCommand(), { kind: 'bullet-list' }).run()}
+          onOrderedList={() => addRichEditorFormat(startInlineCommand(), { kind: 'ordered-list' }).run()}
+          onBlockquote={() => addRichEditorFormat(startInlineCommand(), { kind: 'blockquote' }).run()}
+          onHorizontalRule={() => addRichEditorFormat(startInlineCommand(), { kind: 'horizontal-rule' }).run()}
           onUndo={() => editor.chain().focus().undo().run()}
           onRedo={() => editor.chain().focus().redo().run()}
         />

@@ -200,6 +200,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_editor_read_selection: '共享当前正文选区',
   storyforge_work_editor_history: '执行原生正文撤销或重做',
   storyforge_work_editor_replace_selection: '替换当前正文选区',
+  storyforge_work_editor_format: '修改当前正文的富文本格式',
   storyforge_work_layout_change: '调整当前作品的可见侧栏',
   storyforge_work_chapter_save: '保存作者确认的章节正文',
   storyforge_work_chapter_status_change: '修改章节状态',
@@ -1228,6 +1229,25 @@ function FeedbackReportPreview({ review, zh }: { review: NonNullable<McpApproval
 
 
 
+const EDITOR_FORMAT_LABELS = {
+  bold: { zh: '切换加粗', en: 'Toggle bold' },
+  italic: { zh: '切换斜体', en: 'Toggle italic' },
+  strike: { zh: '切换删除线', en: 'Toggle strikethrough' },
+  'inline-code': { zh: '切换行内代码', en: 'Toggle inline code' },
+  paragraph: { zh: '设为普通段落', en: 'Set as paragraph' },
+  heading: { zh: '切换标题级别', en: 'Toggle heading level' },
+  'bullet-list': { zh: '切换无序列表', en: 'Toggle bulleted list' },
+  'ordered-list': { zh: '切换有序列表', en: 'Toggle numbered list' },
+  blockquote: { zh: '切换引用', en: 'Toggle block quote' },
+  'code-block': { zh: '切换代码块', en: 'Toggle code block' },
+  'horizontal-rule': { zh: '插入分割线', en: 'Insert divider' },
+  'hard-break': { zh: '插入段内换行', en: 'Insert line break' },
+  'indent-list': { zh: '增加列表缩进', en: 'Indent list item' },
+  'outdent-list': { zh: '减少列表缩进', en: 'Outdent list item' },
+  'text-color': { zh: '字色', en: 'Text color' },
+  'background-color': { zh: '文字背景色', en: 'Text background color' },
+}
+
 function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; app: McpApplication; onReview: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, setError] = useState('')
@@ -1237,6 +1257,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const [communityRightsConfirmed, setCommunityRightsConfirmed] = useState(false)
   const [feedbackFollowupConfirmed, setFeedbackFollowupConfirmed] = useState(false)
   const feedbackImages = approval.feedbackImages ?? []
+  const editorFormat = approval.liveEditor?.format
   const [extensionToolToken, setExtensionToolToken] = useState('')
   const [githubConnectionDraft, setGitHubConnectionDraft] = useState<McpGitHubConnectionDraft>({ token: '', rememberOnDevice: false })
   const cloudBackupChange = approval.cloudBackupControl?.change
@@ -2384,7 +2405,20 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {approval.liveEditor && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.liveEditor.title} · {({ richtext: zh ? '富文本' : 'Rich text', source: zh ? 'Markdown 源码' : 'Markdown source',
         preview: zh ? '实时预览' : 'Live preview' })[approval.liveEditor.mode]}</p>
-      {approval.liveEditor.selection ? <>
+      {editorFormat ? <>
+        <p>{EDITOR_FORMAT_LABELS[editorFormat.command.kind][zh ? 'zh' : 'en']}
+          {editorFormat.command.kind === 'heading' && <> · H{editorFormat.command.level}</>}
+          {'color' in editorFormat.command && <> · {editorFormat.command.color === null
+            ? (zh ? '清除' : 'Clear')
+            : <><span aria-hidden="true" className="inline-block size-3 rounded border border-border"
+              style={{ backgroundColor: editorFormat.command.color }} /> <code>{editorFormat.command.color}</code></>}</>}
+        </p>
+        <p>{editorFormat.target === 'selection' ? (zh ? '当前选中文字' : 'Current text selection')
+          : (zh ? '当前段落范围' : 'Current paragraph range')}</p>
+        <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
+          aria-label={zh ? '排版作用范围' : 'Formatting scope'}>{editorFormat.text || (zh ? '空段落' : 'Empty paragraph')}</pre>
+        {editorFormat.replacesText && <p>{zh ? '插入操作会替换选中的文字。' : 'Insertion replaces the selected text.'}</p>}
+      </> : approval.liveEditor.selection ? <>
         <p>{approval.liveEditor.saved ? (zh ? '已保存正文的选区' : 'Selection from the saved chapter') : (zh ? '编辑中草稿的选区' : 'Selection from the live draft')}</p>
         <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
           aria-label={approval.liveEditor.action === 'replace' ? (zh ? '将替换的原文' : 'Original text to replace')
@@ -2850,6 +2884,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.workspaceDeletion ? (zh ? '查看备份选项' : 'Review backup options')
             : approval.liveEditor ? ({ selection: zh ? '共享选中文字' : 'Share selected text',
               replace: zh ? '确认替换选区' : 'Replace selection',
+              format: zh ? '确认排版' : 'Confirm formatting',
               undo: zh ? '撤销一步' : 'Undo one step', redo: zh ? '重做一步' : 'Redo one step' })[approval.liveEditor.action]
             : approval.usageClear ? (zh ? '确认清空' : 'Confirm clear')
             : approval.account?.action === 'sign-out' ? (zh ? '确认退出' : 'Confirm sign-out')

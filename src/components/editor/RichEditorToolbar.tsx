@@ -15,28 +15,7 @@ import {
   Undo2,
 } from 'lucide-react'
 import { EDITOR_TYPOGRAPHY_OPTIONS, type EditorTypography } from '../../lib/editor-typography'
-
-const TEXT_COLOR_PRESETS = [
-  { label: '正文', value: 'var(--editor-ink-primary)' },
-  { label: '强黑/强白', value: 'var(--editor-ink-strong)' },
-  { label: '暖褐', value: 'var(--editor-ink-cream)' },
-  { label: '大黄', value: 'var(--editor-ink-gold)' },
-  { label: '橙红', value: 'var(--editor-ink-orange)' },
-  { label: '蓝', value: 'var(--editor-ink-blue)' },
-  { label: '绿', value: 'var(--editor-ink-green)' },
-  { label: '大红', value: 'var(--editor-ink-red)' },
-  { label: '紫', value: 'var(--editor-ink-purple)' },
-] as const
-const BACKGROUND_COLOR_PRESETS = [
-  { label: '清除文字背景色', value: '#00000000' },
-  { label: '黄底', value: 'var(--editor-mark-yellow)' },
-  { label: '红底', value: 'var(--editor-mark-red)' },
-  { label: '蓝底', value: 'var(--editor-mark-blue)' },
-  { label: '绿底', value: 'var(--editor-mark-green)' },
-  { label: '紫底', value: 'var(--editor-mark-purple)' },
-  { label: '褐底', value: 'var(--editor-mark-brown)' },
-  { label: '墨底', value: 'var(--editor-mark-ink)' },
-] as const
+import { BACKGROUND_COLOR_PRESETS, TEXT_COLOR_PRESETS } from '../../lib/editor/rich-editor-format'
 
 interface Props {
   typography: EditorTypography

@@ -850,7 +850,7 @@ export class McpApplication {
       worldRevision: 'revisionHash' in command.args ? {
         hash: command.args.revisionHash, sections: 'sections' in command.args ? command.args.sections : undefined,
       } : command.name === 'storyforge_short_novel_release_publish' ? { hash: command.args.previewHash } : undefined,
-      format: 'format' in command.args ? command.args.format : undefined,
+      format: 'format' in command.args && typeof command.args.format === 'string' ? command.args.format : undefined,
       view: command.name === 'storyforge_workspace_open' ? command.args.page : undefined,
       search: command.name === 'storyforge_workspace_search' ? { query: command.args.query, kind: command.args.kind } : undefined,
       metadata: command.name === 'storyforge_workspace_update_metadata'
@@ -2242,7 +2242,8 @@ export class McpApplication {
         return { ...committed, operationId: row.id }
       }
     }
-    if ((row.name === 'storyforge_work_editor_history' || row.name === 'storyforge_work_editor_replace_selection')
+    if ((row.name === 'storyforge_work_editor_history' || row.name === 'storyforge_work_editor_replace_selection'
+      || row.name === 'storyforge_work_editor_format')
       && ['running', 'needs_verification'].includes(row.state)) {
       if (this.executing.has(row.id)) return result
       if (row.nativeEditorHistory) {
@@ -3629,7 +3630,7 @@ export class McpApplication {
     let liveEditor: PreparedMcpLiveChapterEditor | undefined
     let workshopWorkflow: McpWorkshopWorkflowPreparation | undefined
     const isLiveEditorCommand = command.name === 'storyforge_work_editor_read_selection' || command.name === 'storyforge_work_editor_history'
-      || command.name === 'storyforge_work_editor_replace_selection'
+      || command.name === 'storyforge_work_editor_replace_selection' || command.name === 'storyforge_work_editor_format'
     if (command.name === 'storyforge_extension_workflow_copy') {
       const { prepareMcpWorkshopWorkflow } = await import('./workshop-workflows')
       workshopWorkflow = await prepareMcpWorkshopWorkflow(this.auth, command.args.toolName)
@@ -6294,7 +6295,7 @@ export class McpApplication {
         return
       }
       if (command.name === 'storyforge_work_editor_read_selection' || command.name === 'storyforge_work_editor_history'
-        || command.name === 'storyforge_work_editor_replace_selection') {
+        || command.name === 'storyforge_work_editor_replace_selection' || command.name === 'storyforge_work_editor_format') {
         if (!pending.liveEditor) throw mcpUnavailable()
         const approved = pending.liveEditor
         const operations = await import('./live-chapter-editor')
@@ -6486,6 +6487,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_style_calibration_start' || command.name === 'storyforge_work_style_calibration_save'
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
         || command.name === 'storyforge_work_editor_history' || command.name === 'storyforge_work_editor_replace_selection'
+        || command.name === 'storyforge_work_editor_format'
         || command.name === 'storyforge_story_core_field_save'
         || command.name === 'storyforge_worldview_field_save'
         || command.name === 'storyforge_story_core_candidate_revise'

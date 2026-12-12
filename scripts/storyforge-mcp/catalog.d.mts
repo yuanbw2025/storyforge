@@ -521,6 +521,11 @@ export interface McpToolArguments {
   storyforge_work_editor_read_selection: RequestKey & { chapterId: number; expectedEditorRevision: string }
   storyforge_work_editor_history: RequestKey & { chapterId: number; expectedEditorRevision: string; action: 'undo' | 'redo' }
   storyforge_work_editor_replace_selection: RequestKey & { chapterId: number; expectedEditorRevision: string; replacement: string }
+  storyforge_work_editor_format: RequestKey & { chapterId: number; expectedEditorRevision: string;
+    format: { kind: 'bold' | 'italic' | 'strike' | 'inline-code' | 'paragraph' | 'bullet-list' | 'ordered-list' | 'blockquote'
+      | 'code-block' | 'horizontal-rule' | 'hard-break' | 'indent-list' | 'outdent-list' }
+      | { kind: 'heading'; level: 1 | 2 | 3 | 4 | 5 | 6 }
+      | { kind: 'text-color' | 'background-color'; color: string | null } }
   storyforge_work_layout_get: { panel: 'outline' | 'chapters' }
   storyforge_work_layout_change: RequestKey & ExpectedRevision & McpToolArguments['storyforge_work_layout_get'] & {
     change: { kind: 'expand' | 'collapse' } | { kind: 'resize'; width: number } }

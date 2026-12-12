@@ -1,6 +1,7 @@
 import type { Text } from '@codemirror/state'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { WorkspaceScope } from '../types'
+import type { ChapterEditorFormat, prepareRichEditorFormat } from './rich-editor-format'
 
 export type ChapterEditorHistoryAction = 'undo' | 'redo'
 
@@ -26,6 +27,7 @@ interface MountedChapterEditor {
   read(): ChapterEditorSurfaceState | null
   applyHistory(action: ChapterEditorHistoryAction): boolean
   prepareReplacement(text: string, signal: AbortSignal): MountedChapterReplacement | null | Promise<MountedChapterReplacement | null>
+  prepareFormat(format: ChapterEditorFormat, signal: AbortSignal): ReturnType<typeof prepareRichEditorFormat>
   flushDrafts(): Promise<void>
 }
 

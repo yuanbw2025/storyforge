@@ -10937,6 +10937,165 @@ test('MCP replaces only the approved live chapter selection through the native e
   } finally { await client.close() }
 })
 
+for (const product of ['longform', 'shortform', 'world-engine'] as const) {
+  test('MCP formats the live chapter with native rich text commands for ' + product, async ({ page }) => {
+    test.setTimeout(80_000)
+    await openHome(page)
+    const original = '<p>晨钟响起。</p><p>原段落仍在。</p>'
+    const { projectId, chapterId } = await page.evaluate(async ({ product, original }) => {
+      const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+      const schemaPath = '/storyforge/src/lib/db/schema.ts'
+      const [{ createWorkspace }, { db }] = await Promise.all([
+        import(workspacePath) as Promise<typeof import('../../src/lib/workspace/create-workspace')>,
+        import(schemaPath) as Promise<typeof import('../../src/lib/db/schema')>,
+      ])
+      const short = product === 'shortform'
+      const { scope } = await createWorkspace({ name: '正文排版验收', description: '', genres: [], status: 'drafting',
+        targetWordCount: 10_000 }, { purpose: product === 'world-engine' ? 'world-engine' : 'independent-work',
+        kind: 'novel', novelProfile: short ? 'short' : 'long',
+        ...(short ? { preferredChapterCount: 3 } : { importedNovelText: '第一章 晨钟\n晨钟响起。\n第二章 岸边\n另一章独有原文。' }) })
+      const chapter = await db.chapters.where('projectId').equals(scope.projectId).and(row => row.workId === scope.workId).first()
+      await db.chapters.update(chapter!.id!, { content: original })
+      return { projectId: scope.projectId, chapterId: chapter!.id! }
+    }, { product, original })
+    const settings = './home/settings?project=' + projectId
+    await page.goto(settings)
+    let client = await connect(page, '授权操作当前工作区')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = (label: string) => dialog.getByRole('button', { name: label, exact: true }).click()
+    const rich = page.locator('.tiptap-editor')
+    const readSaved = () => page.evaluate(async id => {
+      const schemaPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(schemaPath) as typeof import('../../src/lib/db/schema')
+      return (await db.chapters.get(id))!.content
+    }, chapterId)
+    const select = (from = 1, to = 3) => rich.evaluate((element, range) => {
+      const editor = (element as HTMLElement & { editor: import('@tiptap/core').Editor }).editor
+      editor.commands.setTextSelection(range)
+    }, { from, to })
+    const status = () => invoke(client, 'work_editor_status')
+    type Format = import('../../scripts/storyforge-mcp/catalog.mjs').McpToolArguments['storyforge_work_editor_format']['format']
+    const input = async (requestKey: string, format: Format) => ({ requestKey, chapterId, format,
+      expectedEditorRevision: (await status()).result?.revision })
+    const apply = async (requestKey: string, format: Format) => {
+      const args = await input(requestKey, format)
+      const pending = await invoke(client, 'work_editor_format', args)
+      expect(pending.state, pending.message).toBe('awaiting_author')
+      await approve('确认排版')
+      const result = await waitForOperation(client, pending.operationId!, 'committed')
+      const html = await readSaved()
+      expect(result.result).toMatchObject({ action: 'format', format, mode: 'richtext', chapter: { chapterId },
+        contentHash: createHash('sha256').update(JSON.stringify(html)).digest('hex') })
+      return { args, result, html }
+    }
+    try {
+      const chapters = (await invoke(client, 'work_chapter_list')).result?.chapters as {
+        chapterId: number; outlineNodeId: number; expectedRevision: string
+      }[]
+      const chapter = chapters.find(item => item.chapterId === chapterId)!
+      const opened = await invoke(client, 'work_chapter_open', { requestKey: 'format-open-native-chapter',
+        outlineNodeId: chapter.outlineNodeId, expectedRevision: product === 'shortform'
+          ? chapter.expectedRevision : (await invoke(client, 'work_outline_list')).result?.expectedRevision })
+      await approve('确认执行')
+      await waitForOperation(client, opened.operationId!, 'completed')
+      await expect(rich).toContainText('晨钟响起。')
+      await expect.poll(async () => (await status()).result).toMatchObject({ chapterId, mode: 'richtext', saved: true })
+      await select()
+
+      if (product === 'longform') {
+        await page.getByTitle('加粗 (Cmd/Ctrl+B)', { exact: true }).click()
+        await expect.poll(readSaved).toBe('<p><strong>晨钟</strong>响起。</p><p>原段落仍在。</p>')
+        const nativeHtml = await readSaved()
+        await page.getByTitle('撤销 (Cmd/Ctrl+Z)', { exact: true }).click()
+        await expect.poll(readSaved).toBe(original)
+        await select()
+
+        const invalidColor = await input('format-unavailable-color', { kind: 'text-color', color: 'var(--editor-ink-unknown)' })
+        expect((await invoke(client, 'work_editor_format', invalidColor)).state).toBe('invalid_input')
+        const bold = await input('format-cancelled', { kind: 'bold' })
+        const wrongChapter = chapters.find(item => item.chapterId !== chapterId)!
+        expect((await invoke(client, 'work_editor_format', { ...bold, requestKey: 'format-other-chapter',
+          chapterId: wrongChapter.chapterId })).state).toBe('not_available')
+        const cancelled = await invoke(client, 'work_editor_format', bold)
+        expect(cancelled.state).toBe('awaiting_author')
+        expect((await invoke(client, 'operation_cancel', { operationId: cancelled.operationId })).state).toBe('cancelled')
+
+        const stale = await invoke(client, 'work_editor_format', { ...bold, requestKey: 'format-moved-range' })
+        await expect(dialog.getByLabel('排版作用范围')).toHaveText('晨钟')
+        expect(await readSaved()).toBe(original)
+        await select(3, 5)
+        await approve('确认排版')
+        await waitForOperation(client, stale.operationId!, 'conflict')
+        expect(await readSaved()).toBe(original)
+
+        await select()
+        const formatted = await apply('format-native-bold', { kind: 'bold' })
+        expect(formatted.html).toBe(nativeHtml)
+        await select()
+        const colored = await apply('format-native-color', { kind: 'text-color', color: '#003366' })
+        expect(colored.html).toContain('color: rgb(0, 51, 102)')
+        await select(1, 1)
+        const heading = await apply('format-native-heading', { kind: 'heading', level: 2 })
+        expect(heading.html).toContain('<h2>')
+        await select(1, 1)
+        const divider = await apply('format-native-divider', { kind: 'horizontal-rule' })
+        expect(divider.html).toContain('<hr>')
+        await expect(rich).toContainText('晨钟响起。')
+        await expect(rich).toContainText('原段落仍在。')
+        await page.getByTitle('撤销 (Cmd/Ctrl+Z)', { exact: true }).click()
+        await expect.poll(readSaved).toBe(heading.html)
+
+        await select()
+        const dividingSelection = await invoke(client, 'work_editor_format',
+          await input('format-divider-over-selection', { kind: 'horizontal-rule' }))
+        expect(dividingSelection.state).toBe('awaiting_author')
+        await expect(dialog.getByText('插入操作会替换选中的文字。')).toBeVisible()
+        await expect(dialog.getByLabel('排版作用范围')).toHaveText('晨钟')
+        expect((await invoke(client, 'operation_cancel', { operationId: dividingSelection.operationId })).state).toBe('cancelled')
+        expect(await readSaved()).toBe(heading.html)
+        await select(1, 1)
+        const code = await apply('format-native-code-block', { kind: 'code-block' })
+        expect(code.html).toContain('<pre><code>晨钟响起。</code></pre>')
+        await select()
+        const exitingCode = await invoke(client, 'work_editor_format', await input('format-exit-code-block', { kind: 'hard-break' }))
+        expect(exitingCode.state).toBe('awaiting_author')
+        await expect(dialog.getByText('插入操作会替换选中的文字。')).toHaveCount(0)
+        await expect(dialog.getByLabel('排版作用范围')).toHaveText('晨钟响起。')
+        await approve('确认排版')
+        await waitForOperation(client, exitingCode.operationId!, 'committed')
+        expect(await readSaved()).toContain('<pre><code>晨钟响起。</code></pre>')
+        for (const html of [code.html, heading.html]) {
+          await page.getByTitle('撤销 (Cmd/Ctrl+Z)', { exact: true }).click()
+          await expect.poll(readSaved).toBe(html)
+        }
+
+        await page.getByRole('group', { name: '编辑模式' }).getByRole('button', { name: 'Markdown 源码', exact: true }).click()
+        await expect.poll(async () => (await status()).result?.mode).toBe('source')
+        expect((await invoke(client, 'work_editor_format', await input('format-markdown-has-own-editor', { kind: 'bold' }))).state)
+          .toBe('not_available')
+        await simulateMcpReplyLoss(page, formatted.result.operationId!)
+        await client.close()
+        await page.goto(settings)
+        client = await connect(page, '授权操作当前工作区')
+        expect(await invoke(client, 'operation_get', { operationId: formatted.result.operationId })).toEqual(formatted.result)
+        expect(await invoke(client, 'work_editor_format', formatted.args)).toEqual(formatted.result)
+        expect((await invoke(client, 'work_editor_format', { ...formatted.args, format: { kind: 'italic' } })).state).toBe('conflict')
+        expect(await readSaved()).toBe(heading.html)
+        await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+        await client.close()
+        client = await connect(page, '授权读取当前工作区')
+        expect((await client.listTools()).tools.map(tool => tool.name)).not.toContain('storyforge_work_editor_format')
+        expect((await invoke(client, 'work_editor_format', formatted.args)).state).toBe('not_available')
+      } else {
+        const format = { kind: product === 'shortform' ? 'italic' : 'ordered-list' } as const
+        const formatted = await apply('format-native-work', format)
+        expect(formatted.html).toBe(product === 'shortform' ? '<p><em>晨钟</em>响起。</p><p>原段落仍在。</p>'
+          : '<ol><li><p>晨钟响起。</p></li></ol><p>原段落仍在。</p>')
+      }
+    } finally { await client.close() }
+  })
+}
+
 test('MCP independent World learns and calibrates the exact Work style after separate author decisions', async ({ page }) => {
   test.setTimeout(120_000)
   const baseUrl = 'https://world-style-mcp.invalid/v1', model = 'world-native-style'
