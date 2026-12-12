@@ -17137,7 +17137,7 @@ test('MCP copies the exact open native worldview and history comparison sides', 
       if (fixture.kind === 'worldview') {
         const fields = await invoke(client, 'worldview_fields')
         const pending = await invoke(client, 'worldview_field_generate', { requestKey: 'generate-comparison-candidate',
-          sourceHash: fields.result?.sourceHash, field: 'worldOrigin', mode: 'expand' })
+          sourceHash: fields.result?.sourceHash, field: 'worldOrigin', mode: 'polish' })
         expect(pending.state).toBe('awaiting_author')
         await approval.getByRole('button', { name: '确认执行', exact: true }).click()
         await waitForOperation(client, pending.operationId!, 'candidate_ready')
