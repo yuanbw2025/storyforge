@@ -20,6 +20,8 @@ const profile = await mkdtemp(join(tmpdir(), 'storyforge-mcp-installed-'))
 let mapName = ''
 let mapSeed = ''
 let modelCalls = 0
+/** @type {Promise<void> | undefined} */
+let heldModelReply
 const modelServer = createServer((request, response) => {
   /** @param {object} value */
   const send = value => response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(value))
@@ -27,7 +29,7 @@ const modelServer = createServer((request, response) => {
   if (request.url === '/v1/models') return send({ data: [{ id: model }] })
   if (request.url !== '/v1/chat/completions' || request.method !== 'POST') return response.writeHead(404).end()
   request.resume()
-  request.on('end', () => {
+  request.on('end', async () => {
     modelCalls += 1
     const content = JSON.stringify({
       seed: mapSeed, mapName, pointCount: 5000, landRatio: 0.65,
@@ -36,6 +38,9 @@ const modelServer = createServer((request, response) => {
       stateNames: ['东岬', '西岬'], burgNames: ['回风港', '海云城'], riverNames: ['潮河'],
       spatialEntities: [], spatialRelations: [],
     })
+    const reply = heldModelReply
+    heldModelReply = undefined
+    if (reply) await reply
     send({ choices: [{ message: { role: 'assistant', content }, finish_reason: 'stop' }],
       usage: { prompt_tokens: 200, completion_tokens: 80, total_tokens: 280 } })
   })
@@ -206,7 +211,21 @@ try {
     const request = { requestKey: 'desktop-generate-' + product, worldNodeId: root.id, mode: 'voronoi', expectedRevision: current.revision }
     const generation = await invoke('world_map_generate', request)
     assert.equal(generation.state, 'awaiting_author')
-    await approve()
+    const startingCalls = modelCalls
+    const release = Promise.withResolvers()
+    heldModelReply = release.promise
+    try {
+      await approve()
+      await expect.poll(() => modelCalls).toBe(startingCalls + 1)
+      const overlapping = await invoke('world_map_generate', { ...request, requestKey: 'desktop-overlapping-map-' + product })
+      assert.equal(overlapping.state, 'awaiting_author')
+      await approve()
+      await settled(overlapping.operationId, 'conflict')
+      assert.equal(modelCalls, startingCalls + 1)
+    } finally {
+      heldModelReply = undefined
+      release.resolve()
+    }
     const candidate = await settled(generation.operationId, 'candidate_ready')
     const decision = { worldNodeId: root.id, runId: candidate.runId, candidateHash: candidate.candidateHash }
     const interruptedArgs = { ...decision, requestKey: 'desktop-adopt-revoked-' + product }
@@ -335,6 +354,7 @@ try {
     authorBoundaries: { verifiedWrongWorkspaceReads: 2, verifiedStaleMapApprovals: cases.length,
       verifiedSameKeyConflicts: cases.length, verifiedWithdrawalsBeforeModelDispatch: cases.length,
       verifiedMapRevocationsBeforeCommit: cases.length, verifiedMapRevocationsAfterCommit: cases.length,
+      verifiedConcurrentMapRejections: cases.length,
       verifiedAdoptedMapConfigBytes: cases.length,
       verifiedAttachmentRevocation: true, verifiedInvalidBackupRejection: true, verifiedApprovedBackupDigest: true } }))
 } finally {

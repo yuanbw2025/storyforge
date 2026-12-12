@@ -11,6 +11,10 @@ on:
         description: 'Run only installed Intel Mac and Arch Linux MCP checks'
         type: boolean
         default: false
+      desktop_only:
+        description: 'Verify installed packages on Apple Silicon, Intel Mac, Windows and Arch Linux'
+        type: boolean
+        default: false
   push:
     branches:
       - 'feat/storyforge-external-mcp-*'
@@ -23,12 +27,12 @@ permissions:
 
 jobs:
   source-development:
-    name: ${{ inputs.windows_installer_only && 'Installed Windows MCP checks' || inputs.additional_desktop_only && format('Installed desktop MCP on {0}', matrix.os) || format('Source development on {0}', matrix.os) }}
+    name: ${{ inputs.windows_installer_only && 'Installed Windows MCP checks' || (inputs.additional_desktop_only || inputs.desktop_only) && format('Installed desktop MCP on {0}', matrix.os) || format('Source development on {0}', matrix.os) }}
     strategy:
       fail-fast: false
       matrix:
         # Keep the Linux image compatible with the locked Chromium dependencies.
-        os: ${{ fromJSON(inputs.windows_installer_only && '["windows-latest"]' || inputs.additional_desktop_only && '["ubuntu-24.04","macos-15-intel"]' || '["ubuntu-24.04","windows-latest","macos-15"]') }}
+        os: ${{ fromJSON(inputs.windows_installer_only && '["windows-latest"]' || inputs.additional_desktop_only && '["ubuntu-24.04","macos-15-intel"]' || inputs.desktop_only && '["ubuntu-24.04","windows-latest","macos-15","macos-15-intel"]' || '["ubuntu-24.04","windows-latest","macos-15"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults:
@@ -39,6 +43,7 @@ jobs:
       ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       STORYFORGE_MCP_CAPTURE_COVERAGE: '1'
+      STORYFORGE_MCP_INSTALLERS_ONLY: ${{ inputs.windows_installer_only || inputs.additional_desktop_only || inputs.desktop_only }}
       GIT_CONFIG_COUNT: '1'
       GIT_CONFIG_KEY_0: core.longpaths
       GIT_CONFIG_VALUE_0: 'true'
@@ -47,18 +52,18 @@ jobs:
         with:
           node-version: 24
       - uses: actions/setup-python@v6
-        if: runner.os == 'Windows' && inputs.windows_installer_only != true && inputs.additional_desktop_only != true
+        if: runner.os == 'Windows' && env.STORYFORGE_MCP_INSTALLERS_ONLY != 'true'
         with:
           python-version: '3.12'
       - name: Prepare the installer evidence directory
-        if: inputs.windows_installer_only || inputs.additional_desktop_only
+        if: env.STORYFORGE_MCP_INSTALLERS_ONLY == 'true'
         run: |
           runner_path="$(node -p 'process.env.RUNNER_TEMP.replaceAll(String.fromCharCode(92), "/")')"
           evidence="$runner_path/mcp-source-evidence"
           mkdir -p "$evidence"
           printf 'STORYFORGE_SOURCE_EVIDENCE=%s\n' "$evidence" >> "$GITHUB_ENV"
       - name: Download and verify the actual GitHub archive
-        if: inputs.windows_installer_only != true && inputs.additional_desktop_only != true
+        if: env.STORYFORGE_MCP_INSTALLERS_ONLY != 'true'
         run: |
           runner_path="$(node -p 'process.env.RUNNER_TEMP.replaceAll(String.fromCharCode(92), "/")')"
           archive="$runner_path/storyforge-source.zip"
@@ -115,7 +120,7 @@ jobs:
           printf 'git_checkout=absent\npreinstalled_dependencies=absent\n' >> "$evidence/source.txt"
           printf 'STORYFORGE_ARCHIVE_SOURCE=%s\n' "$source_path" >> "$GITHUB_ENV"
       - name: Install clean archive dependencies and Chromium
-        if: inputs.windows_installer_only != true && inputs.additional_desktop_only != true
+        if: env.STORYFORGE_MCP_INSTALLERS_ONLY != 'true'
         run: |
           cd "$STORYFORGE_ARCHIVE_SOURCE"
           npm ci --no-audit --no-fund
@@ -126,7 +131,7 @@ jobs:
           fi
           printf 'STORYFORGE_CHROMIUM_READY=1\n' >> "$GITHUB_ENV"
       - name: Verify the archive with npm run dev
-        if: inputs.windows_installer_only != true && inputs.additional_desktop_only != true
+        if: env.STORYFORGE_MCP_INSTALLERS_ONLY != 'true'
         run: |
           cd "$STORYFORGE_ARCHIVE_SOURCE"
           PLAYWRIGHT_JSON_OUTPUT_FILE="$STORYFORGE_SOURCE_EVIDENCE/archive-playwright.json" \
@@ -146,7 +151,7 @@ jobs:
           printf 'commit=%s\nsource=git-clone\npreinstalled_dependencies=absent\n' "$GITHUB_SHA" > "$STORYFORGE_SOURCE_EVIDENCE/clone.txt"
           printf 'STORYFORGE_CLONE_SOURCE=%s\n' "$clone_path" >> "$GITHUB_ENV"
       - name: Verify the clone with npm ci and npm run dev
-        if: always() && env.STORYFORGE_CLONE_SOURCE != '' && inputs.windows_installer_only != true && inputs.additional_desktop_only != true
+        if: always() && env.STORYFORGE_CLONE_SOURCE != '' && env.STORYFORGE_MCP_INSTALLERS_ONLY != 'true'
         run: |
           cd "$STORYFORGE_CLONE_SOURCE"
           npm ci --no-audit --no-fund
@@ -161,7 +166,7 @@ jobs:
             npx playwright test tests/e2e/storyforge-mcp.spec.ts --project=chromium --workers=1 --retries=0 --reporter=line,json \
             --grep 'MCP imports a user-selected native backup|MCP uses native map candidate, adoption and PNG for (independent-work|world-engine)|MCP recovers only the original native world map rejection'
       - name: Install locked dependencies for the desktop package
-        if: inputs.windows_installer_only || inputs.additional_desktop_only
+        if: env.STORYFORGE_MCP_INSTALLERS_ONLY == 'true'
         run: |
           cd "$STORYFORGE_CLONE_SOURCE"
           npm ci --no-audit --no-fund
@@ -217,7 +222,7 @@ jobs:
           node scripts/storyforge-mcp/desktop-smoke.mjs "$installed/StoryForge.exe" \
             | tee "$STORYFORGE_SOURCE_EVIDENCE/installer-smoke.json"
       - name: Install and verify the Arch Linux desktop package in the background
-        if: inputs.additional_desktop_only && runner.os == 'Linux' && env.STORYFORGE_CLONE_SOURCE != ''
+        if: (inputs.additional_desktop_only || inputs.desktop_only) && runner.os == 'Linux' && env.STORYFORGE_CLONE_SOURCE != ''
         run: |
           cd "$STORYFORGE_CLONE_SOURCE"
           NODE_OPTIONS=--max-old-space-size=6500 npm run build:linux

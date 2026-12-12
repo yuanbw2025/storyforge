@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
+import { Client } from '@modelcontextprotocol/client'
+import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 async function localProjects(page: Page) {
   return page.evaluate(() => new Promise<string>((resolve, reject) => {
     const open = indexedDB.open('storyforge-core')
@@ -11,6 +13,123 @@ async function localProjects(page: Page) {
   }))
 }
 const session={token:'a'.repeat(43),userId:'36c67826-fcbb-43c7-9ad1-3b52ab709aa3',email:'reader@example.test'}
+
+test('a native account switch revokes the project grant and isolates author receipts', async ({ page, context }) => {
+  const secondAuthor = { token: 'b'.repeat(43), userId: 'd6a7d291-66b4-4b2d-9690-ecc9770bb45a', email: 'other-author@example.test' }
+  const authors = new Map([session, secondAuthor].map(owner => [owner.email, owner]))
+  const loginAttempts = new Map<string, string>()
+  const clients: Client[] = []
+  await context.addInitScript(() => {
+    localStorage.setItem('sf_lang', 'zh-CN')
+    localStorage.setItem('storyforge_guide_completed', 'project-account-test')
+    Object.defineProperty(navigator.clipboard, 'writeText', {
+      value: async (text: string) => { (window as Window & { projectMcpClipboard?: string }).projectMcpClipboard = text },
+    })
+  })
+  await context.route('https://accounts.storyforge-lab.com/account/client/**', async route => {
+    const action = new URL(route.request().url()).pathname.split('/').at(-1)
+    let json: Record<string, string | number | boolean> = { accepted: true }
+    if (action === 'start') {
+      const { email, nonce } = route.request().postDataJSON() as { email: string; nonce: string }
+      expect(authors.has(email)).toBe(true)
+      loginAttempts.set(nonce, email)
+      json = { accepted: true, cooldownSeconds: 60 }
+    } else if (action === 'verify') {
+      const { nonce } = route.request().postDataJSON() as { nonce: string }
+      const owner = authors.get(loginAttempts.get(nonce) ?? '')
+      expect(owner).toBeDefined()
+      json = owner!
+    }
+    await route.fulfill({ json, headers: { 'Access-Control-Allow-Origin': '*' } })
+  })
+  const enterAccount = async (window: Page, email: string) => {
+    await window.getByLabel('邮箱', { exact: true }).fill(email)
+    await window.getByRole('button', { name: '发送验证码', exact: true }).click()
+    await expect(window.getByText(/验证码已申请/)).toBeVisible()
+    await window.getByLabel('邮件中的验证码').fill('12345678')
+    await window.getByRole('button', { name: '验证并进入', exact: true }).click()
+    await expect(window.getByLabel('邮件中的验证码')).toHaveCount(0)
+  }
+  const authorize = async () => {
+    const section = page.getByRole('region', { name: 'StoryForge MCP' })
+    await section.getByRole('button', { name: '授权操作当前工作区', exact: true }).click()
+    await section.getByRole('button', { name: '复制 MCP JSON', exact: true }).click()
+    const configuration = await page.evaluate(() => JSON.parse(
+      (window as Window & { projectMcpClipboard?: string }).projectMcpClipboard!,
+    ).mcpServers.storyforge as { command: string; args: string[]; env: Record<string, string> })
+    const client = new Client({ name: 'storyforge-project-account', version: '1.0.0' })
+    clients.push(client)
+    await client.connect(new StdioClientTransport({ ...configuration, stderr: 'pipe' }))
+    return client
+  }
+  const invoke = async (client: Client, tool: string, args: Record<string, unknown> = {}) => {
+    const reply = await client.callTool({ name: 'storyforge_' + tool, arguments: args })
+    return reply.structuredContent as { state: string; operationId?: string; result?: { work: { id: number; title: string; updatedAt: number } } }
+  }
+
+  await page.goto('/storyforge/')
+  await enterAccount(page, session.email)
+  const scope = await page.evaluate(async () => {
+    const module = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const { createWorkspace } = await import(module) as typeof import('../../src/lib/workspace/create-workspace')
+    return (await createWorkspace({ name: '账号流转的本机稿', description: '', genres: [], status: 'drafting', targetWordCount: 1000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })).scope
+  })
+  const settings = '/storyforge/home/settings?project=' + scope.projectId
+  await page.goto(settings)
+  try {
+    const original = await authorize()
+    const initial = await invoke(original, 'workspace_get')
+    const revision = initial.result!.work.updatedAt
+    const savedTitle = '已确认的本机稿'
+    const edit = await invoke(original, 'workspace_update_metadata', { requestKey: 'account-original-confirmed', expectedUpdatedAt: revision, title: savedTitle })
+    expect(edit.state).toBe('awaiting_author')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const savedKey = { operationId: edit.operationId }
+    await expect.poll(() => invoke(original, 'operation_get', savedKey)).toMatchObject({ state: 'committed' })
+    const savedReceipt = await invoke(original, 'operation_get', savedKey)
+    const saved = await invoke(original, 'workspace_get')
+    expect(saved.result?.work).toMatchObject({ id: scope.workId, title: savedTitle })
+    const pendingEdit = { requestKey: 'account-pending-change', expectedUpdatedAt: saved.result!.work.updatedAt, title: '原确认已失效的名称' }
+    const pending = await invoke(original, 'workspace_update_metadata', pendingEdit)
+    expect(pending.state).toBe('awaiting_author')
+    await expect(dialog).toBeVisible()
+
+    const accountWindow = await context.newPage()
+    await accountWindow.goto('/storyforge/home/settings')
+    const useAccount = async (email: string) => {
+      await accountWindow.getByRole('button', { name: '切换账号', exact: true }).click()
+      await enterAccount(accountWindow, email)
+    }
+    await useAccount(secondAuthor.email)
+    await expect(dialog).toHaveCount(0)
+    await expect.poll(async () => (await invoke(original, 'operation_get', savedKey)).state).toBe('application_unavailable')
+    const other = await authorize()
+    await expect(dialog).toHaveCount(0)
+    expect((await invoke(other, 'operation_get', savedKey)).state).toBe('not_available')
+    expect((await invoke(other, 'operation_get', { operationId: pending.operationId })).state).toBe('not_available')
+    expect((await invoke(other, 'workspace_get')).result).toEqual(saved.result)
+
+    await useAccount(session.email)
+    await expect.poll(async () => (await invoke(other, 'workspace_get')).state).toBe('application_unavailable')
+    const reauthorized = await authorize()
+    expect(await invoke(reauthorized, 'operation_get', savedKey)).toEqual(savedReceipt)
+    expect(await invoke(reauthorized, 'workspace_update_metadata', pendingEdit)).toMatchObject({
+      state: 'awaiting_author', operationId: pending.operationId,
+    })
+    await expect(dialog).toBeVisible()
+    expect((await invoke(reauthorized, 'operation_cancel', { operationId: pending.operationId })).state).toBe('cancelled')
+    expect((await invoke(reauthorized, 'workspace_get')).result).toEqual(saved.result)
+    await test.info().attach('project-account-boundaries', { contentType: 'application/json', body: JSON.stringify({
+      product: 'independent.longform', transport: 'stdio', nativeAccountSwitchInSecondTab: true,
+      originalConnectionRevoked: true, otherAccountCannotReadEitherReceipt: true, savedLocalWorkPreserved: true,
+      originalAccountCanRecoverConfirmedReceipt: true, pendingRequiresNewAuthorConfirmation: true,
+    }) })
+  } finally {
+    await Promise.allSettled(clients.map(client => client.close()))
+  }
+})
 
 test('normal source build requires email, verifies, resumes offline and preserves local work across logout',async({page,context})=>{
   const activity:unknown[]=[], errors:string[]=[]
