@@ -146,6 +146,7 @@ try {
     cases.push({ product, workspace, title })
   }
   let backup
+  let firstMap
   for (const entry of cases) {
     const { product, workspace } = entry
     await chooseGrant('授权操作当前工作区', workspace.projectId)
@@ -157,12 +158,17 @@ try {
     await expect(page.getByRole('button', { name: 'AI 生成地图', exact: true })).toBeVisible({ timeout: 30_000 })
     const { result: { nodes } } = await invoke('world_map_get')
     const [root] = nodes
+    if (firstMap) {
+      assert.notEqual(root.id, firstMap.nodeId)
+      assert.equal((await invoke('world_map_get', { worldNodeId: firstMap.nodeId })).state, 'not_available')
+      assert.equal((await invoke('operation_get', { operationId: firstMap.operationId })).state, 'not_available')
+    }
     mapName = root.name
     mapSeed = 'storyforge-installed-map-' + product
     const { result: current } = await invoke('world_map_get', { worldNodeId: root.id })
-    const generation = await invoke('world_map_generate', {
-      requestKey: 'desktop-generate-' + product, worldNodeId: root.id, mode: 'voronoi', expectedRevision: current.revision,
-    })
+    const request = { requestKey: 'desktop-generate-' + product, worldNodeId: root.id, mode: 'voronoi', expectedRevision: current.revision }
+    const generation = await invoke('world_map_generate', request)
+    assert.equal(generation.state, 'awaiting_author')
     await approve()
     const candidate = await settled(generation.operationId, 'candidate_ready')
     const selection = await invoke('world_map_adopt', {
@@ -172,6 +178,19 @@ try {
     const adoption = await settled(selection.operationId, 'committed')
     assert.ok(adoption.receiptHash)
     const { result: saved } = await invoke('world_map_get', { worldNodeId: root.id })
+    if (product === 'longform') firstMap = { nodeId: root.id, operationId: selection.operationId }
+    assert.notEqual(saved.revision, current.revision)
+    const beforeDeniedCalls = modelCalls
+    assert.equal((await invoke('world_map_generate', { ...request, expectedRevision: saved.revision })).state, 'conflict')
+    assert.equal((await invoke('world_map_generate', { ...request, requestKey: 'desktop-stale-map-' + product })).state, 'conflict')
+    const withdrawn = await invoke('world_map_generate', {
+      ...request, requestKey: 'desktop-withdraw-map-' + product, expectedRevision: saved.revision,
+    })
+    assert.equal(withdrawn.state, 'awaiting_author')
+    assert.equal((await invoke('operation_cancel', { operationId: withdrawn.operationId })).state, 'cancelled')
+    await expect(dialog).toBeHidden()
+    assert.equal(modelCalls, beforeDeniedCalls)
+    assert.equal((await invoke('world_map_get', { worldNodeId: root.id })).result.revision, saved.revision)
     const exported = await invoke('world_map_export_native', {
       requestKey: 'desktop-export-' + product, worldNodeId: root.id, expectedRevision: saved.revision, format: 'png',
     })
@@ -203,26 +222,40 @@ try {
       await approve()
       const { attachment } = await settled(request.operationId, 'completed')
       backup = await bytes(attachment)
+      await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+      await expect.poll(async () => (await invoke('attachment_read', { attachmentId: attachment.id, offset: 0, length: 32 })).state)
+        .toBe('application_unavailable')
     }
   }
   assert.equal(modelCalls, 4)
   await chooseGrant('授权导入新工作区')
   const requestKey = 'desktop-import-native-full-backup'
   const imported = await invoke('project_import_backup', { requestKey })
+  assert.equal(imported.state, 'awaiting_author')
   assert.ok(backup)
-  await dialog.getByLabel('选择 MCP 导入备份', { exact: true }).setInputFiles({
-    name: 'desktop-native-backup.json', mimeType: 'application/json', buffer: backup,
-  })
-  await dialog.getByRole('button', { name: '确认导入', exact: true }).click()
+  const input = dialog.getByLabel('选择 MCP 导入备份', { exact: true })
+  const confirmImport = dialog.getByRole('button', { name: '确认导入', exact: true })
+  await input.setInputFiles({ name: 'invalid-backup.json', mimeType: 'application/json', buffer: Buffer.from('{"project":{}}') })
+  await expect(dialog.getByRole('alert')).toBeVisible()
+  await expect(confirmImport).toBeDisabled()
+  await input.setInputFiles({ name: 'desktop-native-backup.json', mimeType: 'application/json', buffer: backup })
+  await expect(dialog.getByText('desktop-native-backup.json', { exact: true })).toBeVisible()
+  const approvedSha256 = createHash('sha256').update(backup).digest('hex')
+  assert.equal((await invoke('operation_get', { operationId: imported.operationId })).result.sha256, approvedSha256)
+  await confirmImport.click()
   const committed = await settled(imported.operationId, 'committed')
   assert.notEqual(committed.workspace.projectId, cases[0].workspace.projectId)
   assert.equal(committed.workspace.work.title, cases[0].title)
+  assert.equal(committed.sourceSha256, approvedSha256)
   assert.equal((await invoke('project_import_backup', { requestKey })).operationId, imported.operationId)
   await chooseGrant('授权导入新工作区')
   assert.deepEqual(await settled(imported.operationId, 'committed'), committed)
   assert.ok(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().every(window => !window.isVisible())))
   console.log(JSON.stringify({ packagedApp: true, platform: process.platform, hiddenWindow: true, isolatedOrigin: origin, modelCalls, mapProducts: cases.map(entry => entry.product),
-    verifiedPng: cases.length, verifiedRejectedCandidates: cases.length, nativeBackupRoundtrip: true, readbackAfterReload: true }))
+    verifiedPng: cases.length, verifiedRejectedCandidates: cases.length, nativeBackupRoundtrip: true, readbackAfterReload: true,
+    authorBoundaries: { verifiedWrongWorkspaceReads: 2, verifiedStaleMapApprovals: cases.length,
+      verifiedSameKeyConflicts: cases.length, verifiedWithdrawalsBeforeModelDispatch: cases.length,
+      verifiedAttachmentRevocation: true, verifiedInvalidBackupRejection: true, verifiedApprovedBackupDigest: true } }))
 } finally {
   await closeClient()
   if (app) {

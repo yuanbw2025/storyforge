@@ -21954,7 +21954,27 @@ async function checkMcpStoryTimelineExtraction(page: Page, purpose: 'independent
       runId: paused?.runId, expectedLastSequence: paused?.lastSequence,
     }, 'abandon-uncertain-timeline-call')
     expect(calls).toEqual([0, 1, 0])
-    expect((await list()).result?.events).toHaveLength(2)
+    const storedEvents = (await list()).result?.events
+    expect(storedEvents).toHaveLength(2)
+
+    failCall = false
+    const fresh = await invoke(client, 'work_story_timeline_generate', {
+      sourceHash: (await source()).result?.sourceHash, requestKey: 'start-native-story-timeline-from-current-source',
+    })
+    expect(fresh.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('本次模型调用数 · 2')
+    expect(calls).toEqual([0, 1, 0])
+    await approve()
+    const generated = await waitForOperation(client, fresh.operationId!, 'candidate_ready')
+    expect(generated.result).toMatchObject({ runId: expect.any(Number), count: 2, candidateReady: true })
+    expect(generated.result?.runId).not.toBe(paused?.runId)
+    expect((await getRun(generated.result?.runId)).result).toMatchObject({
+      candidateHash: generated.result?.candidateHash, candidateReady: true,
+    })
+    await simulateMcpReplyLoss(page, fresh.operationId!)
+    expect((await waitForOperation(client, fresh.operationId!, 'candidate_ready')).result).toEqual(generated.result)
+    expect(calls).toEqual([0, 1, 0, 0, 1])
+    expect((await list()).result?.events).toEqual(storedEvents)
   } finally { await client.close() }
 }
 
@@ -24268,6 +24288,23 @@ async function checkMcpImpactRebuild(page: Page, purpose: 'independent-work' | '
     expect(cached.summaries.some(row => row.summary.includes('坡岸'))).toBe(true)
     await simulateMcpReplyLoss(page, finish.operationId!)
     expect((await waitForOperation(client, finish.operationId!, 'committed')).result).toEqual(completed.result)
+
+    await page.evaluate(async chapterId => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      await db.chapters.update(chapterId, { content: '<p>守门人把第三道刻度画在铜尺上。</p>', updatedAt: Date.now() })
+    }, fixture.chapterId)
+    const clean = await start((await source()).result?.expectedRevision, 'start-native-index-with-current-manuscript')
+    expect(clean.state).toBe('awaiting_author')
+    expect(await readCaches()).toEqual(cached)
+    await approve()
+    const rebuilt = await waitForOperation(client, clean.operationId!, 'committed')
+    expect(rebuilt.result).toMatchObject({ chapterId: fixture.chapterId, runId: expect.any(Number),
+      output: { retrieval: { count: 1 }, summaries: { chapterNodes: 2 } }, receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect(rebuilt.result?.runId).not.toBe(paused.result?.runId)
+    expect((await readCaches()).chunks.map(row => row.text).join('')).toContain('铜尺')
+    await simulateMcpReplyLoss(page, clean.operationId!)
+    expect((await waitForOperation(client, clean.operationId!, 'committed')).result).toEqual(rebuilt.result)
   } finally { await removeFault(); await client.close() }
 }
 
