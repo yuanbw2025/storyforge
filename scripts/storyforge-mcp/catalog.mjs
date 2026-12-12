@@ -1410,6 +1410,9 @@ const registry = Object.freeze({
   storyforge_work_editor_replace_selection: tool(author, 'Replace the current native chapter selection',
     'Ask the author to review both the mounted selection and its replacement. Use plain text in rich text mode or Markdown in either Markdown mode. An empty replacement deletes the selection. Poll for the native autosave result.',
     { requestKey, chapterId: id, expectedEditorRevision: hash, replacement: z.string().max(20_000) }, { destructiveHint: true }),
+  storyforge_work_editor_insert_text: tool(author, 'Insert text at the current chapter caret',
+    'Use work_editor_status to find a single caret and its editor revision. Ask the author to review the insertion and its location. StoryForge pastes plain text in rich text mode or Markdown in either Markdown mode, then reads back the saved chapter. An active selection is left for work_editor_replace_selection.',
+    { requestKey, chapterId: id, expectedEditorRevision: hash, text: z.string().min(1).max(700_000) }),
   storyforge_work_editor_format: tool(author, 'Format the current chapter in the native rich text editor',
     'Use the revision from work_editor_status. Inline marks and colors apply to a text selection. Paragraph, list and divider commands use the current selection or caret. The app previews the native format for the author, saves the actual editor result and returns the saved chapter.',
     { requestKey, chapterId: id, expectedEditorRevision: hash, format: z.union([

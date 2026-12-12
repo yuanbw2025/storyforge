@@ -1,10 +1,12 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { db } from '../db/schema'
-import { findMountedChapterEditor, type ChapterEditorHistoryAction, type ChapterEditorSurfaceState, type MountedChapterReplacement } from '../editor/mounted-chapter-editor'
+import { findMountedChapterEditor, type ChapterEditorHistoryAction, type ChapterEditorSurfaceState,
+  type MountedChapterInsertion, type MountedChapterReplacement } from '../editor/mounted-chapter-editor'
 import type { ChapterEditorFormat } from '../editor/rich-editor-format'
 import { normalizeRichEditorHTMLV1 } from '../editor/rich-editor-schema'
 import { editorSelectionMatchesSavedChapterV1, readSavedSelectionRangeV1 } from '../editor/selection-edit-document'
+import { completeUtf16 } from '../editor/utf16'
 import { readShortNovelProductionV1 } from '../short-novel/service'
 import type { Chapter } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
@@ -17,10 +19,11 @@ import { readMcpReceipt, type McpResult } from './receipts'
 type SelectionInput = McpToolArguments['storyforge_work_editor_read_selection']
 type HistoryInput = McpToolArguments['storyforge_work_editor_history']
 type ReplacementInput = McpToolArguments['storyforge_work_editor_replace_selection']
+type InsertionInput = McpToolArguments['storyforge_work_editor_insert_text']
 type FormatInput = McpToolArguments['storyforge_work_editor_format']
 type ModeInput = McpToolArguments['storyforge_work_editor_mode_change']
-type EditorEditInput = HistoryInput | ReplacementInput | FormatInput
-type EditorEditAction = ChapterEditorHistoryAction | 'replace' | 'format'
+type EditorEditInput = HistoryInput | ReplacementInput | FormatInput | InsertionInput
+type EditorEditAction = ChapterEditorHistoryAction | 'replace' | 'format' | 'insert'
 type Owner = WorkspaceOwnershipResolution
 const hash = hashCanonicalValueInTransactionV1
 const editorObjects = new WeakMap<object, string>()
@@ -69,7 +72,7 @@ function editorStatus(state: ChapterEditorSurfaceState) {
   const revision = hash({ instance: objectId(state.instance), document: objectId(state.document), mode: state.mode,
     sourceRevision: state.sourceRevision, baselineEpoch: state.baselineEpoch, undo: state.undoDepth, redo: state.redoDepth, ranges })
   return { mode: state.mode, revision, selection: state.selection?.text ? 'available' : ranges.some(range => range.anchor !== range.head) ? 'unsupported' : 'none',
-    canUndo: state.undoDepth > 0, canRedo: state.redoDepth > 0 }
+    caret: state.caret ? 'available' : 'none', canUndo: state.undoDepth > 0, canRedo: state.redoDepth > 0 }
 }
 
 function isSavedEditorState(state: ChapterEditorSurfaceState, chapter: Chapter) {
@@ -113,6 +116,8 @@ async function captureReviewedEditor(auth: McpAuthorization, owner: Owner, input
     if (input.action === 'undo' ? !captured.status.canUndo : !captured.status.canRedo) throw changedEditor()
   } else if ('format' in input) {
     if (captured.state.mode !== 'richtext') throw mcpUnavailable()
+  } else if ('text' in input) {
+    if (!captured.state.caret) throw mcpUnavailable()
   } else if (!captured.state.selection?.text) throw mcpUnavailable()
   return captured
 }
@@ -130,6 +135,22 @@ export async function prepareMcpLiveChapterEditor(auth: McpAuthorization, owner:
     return { savedContentHash, plannedFormatHash: hash(planned.html), review: { action: 'format' as const,
       title: status.title, mode: status.mode, saved: status.saved, selection: null,
       format: { command: input.format, ...planned.preview } } }
+  }
+  if ('text' in input) {
+    if (!state.caret) throw mcpUnavailable()
+    if (!completeUtf16(input.text)) throw new McpActionError('invalid_input', 'The insertion contains an incomplete Unicode character.')
+    let plannedInsertion: MountedChapterInsertion | null
+    try { plannedInsertion = await surface.prepareInsertion(input.text, auth.signal) }
+    catch {
+      await captureReviewedEditor(auth, owner, input)
+      throw new McpActionError('invalid_input', 'The native editor could not insert this text at the caret. Use an editable position in the chapter.')
+    }
+    if ((await captureReviewedEditor(auth, owner, input)).surface !== surface) throw changedEditor()
+    if (!plannedInsertion || plannedInsertion.previewHtml === state.html) {
+      throw new McpActionError('invalid_input', 'The insertion makes no change at this location in the native editor.')
+    }
+    return { savedContentHash, plannedInsertion, review: { action: 'insert' as const, title: status.title,
+      mode: status.mode, saved: status.saved, selection: null, insertion: { ...state.caret, text: input.text } } }
   }
   const action: EditorEditAction | 'selection' = 'action' in input ? input.action : 'replacement' in input ? 'replace' : 'selection'
   return { savedContentHash, review: { action, title: status.title, mode: status.mode,
@@ -230,7 +251,7 @@ export async function applyMcpLiveChapterEdit(auth: McpAuthorization, owner: Own
   }
   const { surface, state, status, chapter } = await capture()
   const format = 'format' in input ? input.format : undefined
-  const action = 'action' in input ? input.action : 'format' in input ? 'format' : 'replace'
+  const action = 'action' in input ? input.action : 'format' in input ? 'format' : 'text' in input ? 'insert' : 'replace'
   assertMcpAuthorization(auth)
   if ('replacement' in input) {
     let replacement: MountedChapterReplacement | null
@@ -245,6 +266,8 @@ export async function applyMcpLiveChapterEdit(auth: McpAuthorization, owner: Own
   } else if ('format' in input) {
     const planned = surface.prepareFormat(input.format, auth.signal)
     if (!planned || hash(planned.html) !== approved.plannedFormatHash || !planned.apply()) throw changedEditor()
+  } else if ('text' in input) {
+    if (!approved.plannedInsertion?.apply()) throw changedEditor()
   } else if (!surface.applyHistory(input.action)) throw changedEditor()
   const after = surface.read()
   if (!after || after.instance !== state.instance) throw new Error('Native editor outcome is unavailable.')
@@ -255,11 +278,15 @@ export async function applyMcpLiveChapterEdit(auth: McpAuthorization, owner: Own
     return { state: 'needs_verification', message: 'The native editor result differs from the reviewed format. Inspect the chapter in StoryForge.',
       result: { action, format, chapterId: input.chapterId, ...nextStatus, contentHash } }
   }
+  if (action === 'insert' && approved.plannedInsertion?.previewHtml !== undefined && after.html !== approved.plannedInsertion.previewHtml) {
+    return { state: 'needs_verification', message: 'The native editor result differs from the reviewed insertion. Inspect the chapter in StoryForge.',
+      result: { action, chapterId: input.chapterId, ...nextStatus, contentHash } }
+  }
   const savedEditorResult = 'action' in input && chapter.content === after.html
     ? { action: input.action, chapterId: input.chapterId, ...nextStatus, contentHash, saved: true as const } : undefined
   const intent: McpEditorSaveIntent = { chapterId: input.chapterId, resourceUid: chapter.ragDocumentId,
     action, ...(format && { format }), mode: after.mode, contentHash, ...(savedEditorResult && { savedEditorResult }) }
-  if (action === 'replace' || action === 'format') {
+  if (action === 'replace' || action === 'format' || action === 'insert') {
     // Start the normal Save flush before yielding so it claims the staged edit.
     const save = surface.flushDrafts().catch(() => undefined)
     await record(intent)

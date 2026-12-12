@@ -2243,7 +2243,7 @@ export class McpApplication {
       }
     }
     if ((row.name === 'storyforge_work_editor_history' || row.name === 'storyforge_work_editor_replace_selection'
-      || row.name === 'storyforge_work_editor_format')
+      || row.name === 'storyforge_work_editor_format' || row.name === 'storyforge_work_editor_insert_text')
       && ['running', 'needs_verification'].includes(row.state)) {
       if (this.executing.has(row.id)) return result
       if (row.nativeEditorHistory) {
@@ -3631,7 +3631,7 @@ export class McpApplication {
     let workshopWorkflow: McpWorkshopWorkflowPreparation | undefined
     const isLiveEditorCommand = command.name === 'storyforge_work_editor_read_selection' || command.name === 'storyforge_work_editor_history'
       || command.name === 'storyforge_work_editor_replace_selection' || command.name === 'storyforge_work_editor_format'
-      || command.name === 'storyforge_work_editor_mode_change'
+      || command.name === 'storyforge_work_editor_mode_change' || command.name === 'storyforge_work_editor_insert_text'
     if (command.name === 'storyforge_extension_workflow_copy') {
       const { prepareMcpWorkshopWorkflow } = await import('./workshop-workflows')
       workshopWorkflow = await prepareMcpWorkshopWorkflow(this.auth, command.args.toolName)
@@ -6297,7 +6297,7 @@ export class McpApplication {
       }
       if (command.name === 'storyforge_work_editor_read_selection' || command.name === 'storyforge_work_editor_history'
         || command.name === 'storyforge_work_editor_replace_selection' || command.name === 'storyforge_work_editor_format'
-        || command.name === 'storyforge_work_editor_mode_change') {
+        || command.name === 'storyforge_work_editor_mode_change' || command.name === 'storyforge_work_editor_insert_text') {
         if (!pending.liveEditor) throw mcpUnavailable()
         const approved = pending.liveEditor
         const operations = await import('./live-chapter-editor')
@@ -6494,6 +6494,7 @@ export class McpApplication {
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
         || command.name === 'storyforge_work_editor_history' || command.name === 'storyforge_work_editor_replace_selection'
         || command.name === 'storyforge_work_editor_format' || command.name === 'storyforge_work_editor_mode_change'
+        || command.name === 'storyforge_work_editor_insert_text'
         || command.name === 'storyforge_story_core_field_save'
         || command.name === 'storyforge_worldview_field_save'
         || command.name === 'storyforge_story_core_candidate_revise'

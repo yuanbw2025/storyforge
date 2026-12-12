@@ -522,6 +522,7 @@ export interface McpToolArguments {
   storyforge_work_editor_read_selection: RequestKey & { chapterId: number; expectedEditorRevision: string }
   storyforge_work_editor_history: RequestKey & { chapterId: number; expectedEditorRevision: string; action: 'undo' | 'redo' }
   storyforge_work_editor_replace_selection: RequestKey & { chapterId: number; expectedEditorRevision: string; replacement: string }
+  storyforge_work_editor_insert_text: RequestKey & { chapterId: number; expectedEditorRevision: string; text: string }
   storyforge_work_editor_format: RequestKey & { chapterId: number; expectedEditorRevision: string;
     format: { kind: 'bold' | 'italic' | 'strike' | 'inline-code' | 'paragraph' | 'bullet-list' | 'ordered-list' | 'blockquote'
       | 'code-block' | 'horizontal-rule' | 'hard-break' | 'indent-list' | 'outdent-list' }

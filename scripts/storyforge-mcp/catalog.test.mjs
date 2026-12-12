@@ -121,16 +121,23 @@ test('version actions are offered only in their native project types', () => {
   assert.equal(parseMcpTool('workspace-read', 'storyforge_work_release_list', {}, 'independent.longform').ok, true)
 })
 
-test('chapter editor modes can be changed only by an independent longform author', () => {
-  const name = 'storyforge_work_editor_mode_change'
-  const input = { requestKey: 'mode-test', chapterId: 1, expectedEditorRevision: 'a'.repeat(64), mode: 'source' }
-  const projectTypes = ['independent.longform', 'independent.shortform', 'world-engine',
+test('chapter editor mode and caret operations follow the native author scopes', () => {
+  const modeChange = 'storyforge_work_editor_mode_change'
+  const insertText = 'storyforge_work_editor_insert_text'
+  const target = { requestKey: 'editor-test', chapterId: 1, expectedEditorRevision: 'a'.repeat(64) }
+  const novelEditors = ['independent.longform', 'independent.shortform', 'world-engine']
+  const projectTypes = [...novelEditors,
     'independent.screenplay', 'independent.comic', 'independent.motion-drama']
   for (const product of projectTypes) {
     for (const scope of MCP_GRANT_SCOPES) {
-      const allowed = product === 'independent.longform' && scope === 'workspace-author'
-      assert.equal(listMcpTools(scope, product).some(tool => tool.name === name), allowed, product + ' ' + scope)
-      assert.equal(parseMcpTool(scope, name, input, product).ok, allowed, product + ' ' + scope)
+      const author = scope === 'workspace-author'
+      const tools = listMcpTools(scope, product)
+      const modeAllowed = author && product === 'independent.longform'
+      const insertionAllowed = author && novelEditors.includes(product)
+      assert.equal(tools.some(tool => tool.name === modeChange), modeAllowed, product + ' ' + scope)
+      assert.equal(tools.some(tool => tool.name === insertText), insertionAllowed, product + ' ' + scope)
+      assert.equal(parseMcpTool(scope, modeChange, { ...target, mode: 'source' }, product).ok, modeAllowed)
+      assert.equal(parseMcpTool(scope, insertText, { ...target, text: '正文' }, product).ok, insertionAllowed)
     }
   }
 })

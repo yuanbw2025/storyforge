@@ -1305,6 +1305,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       read: () => activeSurface()?.readSurfaceState() ?? null,
       applyHistory: action => activeSurface()?.applyHistory(action) ?? false,
       prepareReplacement: (text, signal) => activeSurface()?.prepareReplacement(text, signal) ?? null,
+      prepareInsertion: (text, signal) => activeSurface()?.prepareInsertion(text, signal) ?? null,
       prepareFormat: (format, signal) => markdownCmActive || !activeSurface() ? null : editorRef.current?.prepareFormat(format, signal) ?? null,
       switchMode: markdownAdmitted ? switchMarkdownMode : undefined,
       flushDrafts: flushChapterDrafts })

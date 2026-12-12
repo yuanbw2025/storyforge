@@ -201,6 +201,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_editor_mode_change: '切换当前正文的编辑模式',
   storyforge_work_editor_history: '执行原生正文撤销或重做',
   storyforge_work_editor_replace_selection: '替换当前正文选区',
+  storyforge_work_editor_insert_text: '在当前正文光标处插入文字',
   storyforge_work_editor_format: '修改当前正文的富文本格式',
   storyforge_work_layout_change: '调整当前作品的可见侧栏',
   storyforge_work_chapter_save: '保存作者确认的章节正文',
@@ -1265,6 +1266,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const [feedbackFollowupConfirmed, setFeedbackFollowupConfirmed] = useState(false)
   const feedbackImages = approval.feedbackImages ?? []
   const editorFormat = approval.liveEditor?.format
+  const editorInsertion = approval.liveEditor?.insertion
   const [extensionToolToken, setExtensionToolToken] = useState('')
   const [githubConnectionDraft, setGitHubConnectionDraft] = useState<McpGitHubConnectionDraft>({ token: '', rememberOnDevice: false })
   const cloudBackupChange = approval.cloudBackupControl?.change
@@ -2417,6 +2419,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {(approval.liveEditor.mode === 'richtext' || approval.liveEditor.targetMode === 'richtext') &&
           <p>{zh ? '在富文本与 Markdown 之间切换会开始新的撤销历史。'
             : 'Switching between rich text and Markdown starts a new undo history.'}</p>}
+      </> : editorInsertion ? <>
+        <p>{approval.liveEditor.mode === 'richtext' ? (zh ? '在光标处插入纯文本' : 'Insert plain text at the caret')
+          : (zh ? '在光标处插入 Markdown' : 'Insert Markdown at the caret')}</p>
+        <pre className="whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
+          aria-label={zh ? '光标位置' : 'Caret location'}>{editorInsertion.before}<span className="font-bold text-accent"
+            aria-label={zh ? '光标' : 'Caret'}>│</span>{editorInsertion.after}</pre>
+        <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
+          aria-label={zh ? '将插入的文字' : 'Text to insert'}>{editorInsertion.text}</pre>
       </> : editorFormat ? <>
         <p>{EDITOR_FORMAT_LABELS[editorFormat.command.kind][zh ? 'zh' : 'en']}
           {editorFormat.command.kind === 'heading' && <> · H{editorFormat.command.level}</>}
@@ -2896,6 +2906,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.workspaceDeletion ? (zh ? '查看备份选项' : 'Review backup options')
             : approval.liveEditor ? ({ selection: zh ? '共享选中文字' : 'Share selected text',
               replace: zh ? '确认替换选区' : 'Replace selection',
+              insert: zh ? '确认插入' : 'Insert text',
               format: zh ? '确认排版' : 'Confirm formatting',
               mode: zh ? '确认切换编辑模式' : 'Switch editor mode',
               undo: zh ? '撤销一步' : 'Undo one step', redo: zh ? '重做一步' : 'Redo one step' })[approval.liveEditor.action]

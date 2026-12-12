@@ -1,9 +1,10 @@
 import { forwardRef, useCallback, useImperativeHandle, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useEditor, EditorContent, type Editor } from '@tiptap/react'
 import { getHTMLFromFragment } from '@tiptap/core'
+import { Mark } from '@tiptap/pm/model'
 import type { EditorView } from '@tiptap/pm/view'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
-import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'
+import { Plugin, PluginKey, TextSelection, type EditorState } from '@tiptap/pm/state'
 import { closeHistory, redoDepth, undoDepth } from '@tiptap/pm/history'
 import { richEditorExtensionsV1 } from '../../lib/editor/rich-editor-schema'
 import { addRichEditorFormat, prepareRichEditorFormat, type ChapterEditorFormat } from '../../lib/editor/rich-editor-format'
@@ -20,7 +21,8 @@ import {
 } from '../../lib/editor/rich-editor-theme'
 import RichEditorEntityOverlays from './RichEditorEntityOverlays'
 import RichEditorToolbar from './RichEditorToolbar'
-import type { ChapterEditorHistoryAction, ChapterEditorSurfaceState, MountedChapterReplacement } from '../../lib/editor/mounted-chapter-editor'
+import { chapterCaretContext, CHAPTER_CARET_CONTEXT_LENGTH, type ChapterEditorHistoryAction, type ChapterEditorSurfaceState,
+  type MountedChapterInsertion, type MountedChapterReplacement } from '../../lib/editor/mounted-chapter-editor'
 
 export interface RichEditorHandle {
   /** 在光标位置插入 HTML 内容（若有选区则替换选区） */
@@ -50,6 +52,7 @@ export interface RichEditorHandle {
   readSurfaceState: () => ChapterEditorSurfaceState | null
   applyHistory: (action: ChapterEditorHistoryAction) => boolean
   prepareReplacement: (text: string, signal: AbortSignal) => MountedChapterReplacement | null
+  prepareInsertion: (text: string, signal: AbortSignal) => MountedChapterInsertion | null
   prepareFormat: (format: ChapterEditorFormat, signal: AbortSignal) => ReturnType<typeof prepareRichEditorFormat>
 }
 
@@ -70,6 +73,15 @@ interface Props {
   entityReferences?: readonly EditorEntityReference[]
   /** 工具栏与正文之间的内容（例如章节标题）；用于让格式工具栏固定在最上方 */
   contentHeader?: ReactNode
+}
+
+function readRichTextCaret({ doc, selection }: EditorState) {
+  if (!(selection instanceof TextSelection) || !selection.empty || !selection.$from.parent.inlineContent) return null
+  const { from, $from } = selection
+  return chapterCaretContext(
+    doc.textBetween(Math.max($from.start(), from - CHAPTER_CARET_CONTEXT_LENGTH), from, '', '\uFFFC'),
+    doc.textBetween(from, Math.min($from.end(), from + CHAPTER_CARET_CONTEXT_LENGTH), '', '\uFFFC'),
+  )
 }
 
 /**
@@ -385,7 +397,7 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
         const selection = range && !range.empty && range.$from.parent.inlineContent && range.$to.parent.inlineContent
           && state.doc.textBetween(range.from, range.to, '\n') === text ? { from: range.from, to: range.to, text } : null
         return { instance: editor, document: state.doc, mode: 'richtext', html: editor.getHTML(), ranges: [{ anchor, head }],
-          selection, undoDepth: undoDepth(state), redoDepth: redoDepth(state) }
+          selection, caret: readRichTextCaret(state), undoDepth: undoDepth(state), redoDepth: redoDepth(state) }
       },
       applyHistory: action => Boolean(editor && !editor.isDestroyed && editor.isEditable && !editor.view.composing && editor.commands[action]()),
       prepareFormat: (format, signal) => editor ? prepareRichEditorFormat(editor, format, signal) : null,
@@ -402,6 +414,24 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
           apply() {
             if (signal.aborted || editor.isDestroyed || !editor.isEditable || editor.view.composing || editor.state !== state) return false
             editor.view.dispatch(closeHistory(transaction))
+            editor.view.dispatch(closeHistory(editor.state.tr))
+            return true
+          },
+        }
+      },
+      prepareInsertion: (text, signal) => {
+        if (signal.aborted || !editor || editor.isDestroyed || !editor.isEditable || editor.view.composing) return null
+        const { doc, selection, storedMarks } = editor.state
+        if (!readRichTextCaret(editor.state)) return null
+        const marks = storedMarks ?? selection.$from.marks()
+        return {
+          apply() {
+            if (signal.aborted || editor.isDestroyed || !editor.isEditable || editor.view.composing) return false
+            const current = editor.state
+            if (current.doc !== doc || !current.selection.eq(selection)
+              || !Mark.sameSet(marks, current.storedMarks ?? current.selection.$from.marks())) return false
+            editor.view.dispatch(closeHistory(editor.state.tr))
+            if (!editor.view.pasteText(text) || editor.state.doc.eq(doc)) return false
             editor.view.dispatch(closeHistory(editor.state.tr))
             return true
           },

@@ -11101,6 +11101,153 @@ test('MCP replaces only the approved live chapter selection through the native e
   } finally { await client.close() }
 })
 
+test('MCP inserts approved text only at the native chapter caret', async ({ page }) => {
+  test.setTimeout(90_000)
+  await openHome(page)
+  const projectId = await page.evaluate(async () => {
+    const workspaceModule = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const { createWorkspace } = await import(workspaceModule) as typeof import('../../src/lib/workspace/create-workspace')
+    const { scope } = await createWorkspace({ name: '正文光标验收', description: '', genres: [], status: 'drafting',
+      targetWordCount: 10_000 }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+      importedNovelText: '第一章 渡口\n甲😀乙，甲😀乙。\n第二章 灯塔\n另一章原稿。' })
+    return scope.projectId
+  })
+  const settings = './home/settings?project=' + projectId
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = (label: string) => dialog.getByRole('button', { name: label, exact: true }).click()
+  const rich = page.locator('.tiptap-editor')
+  const markdown = page.locator('.cm-content')
+  const setSelection = (from: number, to = from) => rich.evaluate((element, range) => {
+    const editor = (element as HTMLElement & { editor: import('@tiptap/core').Editor }).editor
+    editor.commands.setTextSelection(range)
+  }, { from, to })
+  const status = () => invoke(client, 'work_editor_status')
+  try {
+    const [chapter, other] = (await invoke(client, 'work_chapter_list')).result?.chapters as { chapterId: number; outlineNodeId: number }[]
+    const savedHtml = (id = chapter.chapterId) => page.evaluate(async chapterId => {
+      const schemaModule = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(schemaModule) as typeof import('../../src/lib/db/schema')
+      return (await db.chapters.get(chapterId))!.content
+    }, id)
+    const input = async (requestKey: string, text: string) => ({ requestKey, text, chapterId: chapter.chapterId,
+      expectedEditorRevision: (await status()).result?.revision })
+    const open = await invoke(client, 'work_chapter_open', { requestKey: 'insertion-open-native-chapter', outlineNodeId: chapter.outlineNodeId,
+      expectedRevision: (await invoke(client, 'work_outline_list')).result?.expectedRevision })
+    await approve('确认执行')
+    await waitForOperation(client, open.operationId!, 'completed')
+    await expect(rich).toContainText('甲😀乙，甲😀乙。')
+    const bodyStart = await rich.evaluate(element => {
+      const editor = (element as HTMLElement & { editor: import('@tiptap/core').Editor }).editor
+      let start: number | undefined
+      editor.state.doc.descendants((node, position) => {
+        const offset = node.text?.indexOf('甲😀乙') ?? -1
+        if (start === undefined && offset >= 0) start = position + offset
+      })
+      if (start === undefined) throw new Error('The native editor did not load the fixture paragraph.')
+      return start
+    })
+    const caret = bodyStart + '甲😀乙'.length
+    const original = await savedHtml()
+    const sibling = await savedHtml(other.chapterId)
+    const literal = '留<em>记号</em>\n续行。'
+    await setSelection(bodyStart, bodyStart + 1)
+    expect((await status()).result).toMatchObject({ selection: 'available', caret: 'none' })
+    expect((await invoke(client, 'work_editor_insert_text', await input('insertion-selected-range', literal))).state).toBe('not_available')
+    await setSelection(caret)
+    expect((await status()).result).toMatchObject({ caret: 'available', selection: 'none' })
+    expect((await invoke(client, 'work_editor_insert_text', await input('insertion-incomplete-character', '\ud800'))).state).toBe('invalid_input')
+    const cancelledArgs = await input('insertion-cancelled', literal)
+    expect((await invoke(client, 'work_editor_insert_text', { ...cancelledArgs, requestKey: 'insertion-foreign-chapter',
+      chapterId: other.chapterId })).state).toBe('not_available')
+    const cancelled = await invoke(client, 'work_editor_insert_text', cancelledArgs)
+    expect(cancelled.state).toBe('awaiting_author')
+    expect(await dialog.getByLabel('光标位置').textContent()).toContain('甲😀乙│，甲😀乙。')
+    expect(await dialog.getByLabel('将插入的文字').textContent()).toBe(literal)
+    expect((await invoke(client, 'operation_cancel', { operationId: cancelled.operationId })).state).toBe('cancelled')
+    expect(await savedHtml()).toBe(original)
+    const stale = await invoke(client, 'work_editor_insert_text', { ...cancelledArgs, requestKey: 'insertion-caret-moved' })
+    expect(stale.state).toBe('awaiting_author')
+    await setSelection(bodyStart)
+    await approve('确认插入')
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect(await savedHtml()).toBe(original)
+
+    await setSelection(caret)
+    const reformat = await invoke(client, 'work_editor_insert_text', await input('insertion-caret-style-changed', literal))
+    expect(reformat.state).toBe('awaiting_author')
+    const toggleCaretBold = () => rich.evaluate(element => {
+      const editor = (element as HTMLElement & { editor: import('@tiptap/core').Editor }).editor
+      editor.commands.toggleBold()
+    })
+    await toggleCaretBold()
+    await approve('确认插入')
+    await waitForOperation(client, reformat.operationId!, 'conflict')
+    expect(await savedHtml()).toBe(original)
+    await toggleCaretBold()
+    await rich.evaluate((element, text) => {
+      const clipboard = new DataTransfer()
+      clipboard.setData('text/plain', text)
+      element.dispatchEvent(new ClipboardEvent('paste', { clipboardData: clipboard, bubbles: true, cancelable: true }))
+    }, literal)
+    await expect.poll(async () => (await savedHtml()).includes('留&lt;em&gt;记号&lt;/em&gt;')).toBe(true)
+    const nativeHtml = await savedHtml()
+    await page.getByTitle('撤销 (Cmd/Ctrl+Z)', { exact: true }).click()
+    await expect.poll(() => savedHtml()).toBe(original)
+    await setSelection(caret)
+    const paste = await invoke(client, 'work_editor_insert_text', await input('insertion-native-rich-text', literal))
+    expect(paste.state).toBe('awaiting_author')
+    await approve('确认插入')
+    const richResult = await waitForOperation(client, paste.operationId!, 'committed')
+    expect(await savedHtml()).toBe(nativeHtml)
+    expect(richResult.result).toMatchObject({ action: 'insert', mode: 'richtext', chapter: { chapterId: chapter.chapterId },
+      contentHash: createHash('sha256').update(JSON.stringify(nativeHtml)).digest('hex') })
+    await expect(rich.locator('em')).toHaveCount(0)
+
+    const mode = await input('insertion-switch-source-mode', '')
+    const source = await invoke(client, 'work_editor_mode_change', { requestKey: mode.requestKey, chapterId: mode.chapterId,
+      expectedEditorRevision: mode.expectedEditorRevision, mode: 'source' })
+    expect(source.state).toBe('awaiting_author')
+    await approve('确认切换编辑模式')
+    await waitForOperation(client, source.operationId!, 'completed')
+    await expect(markdown).toBeVisible()
+    await markdown.press('ControlOrMeta+End')
+    const tail = '石廊。'.repeat(3_450)
+    const large = await input('insertion-large-markdown-paste', '\n\n**已经确认的后记**\n\n' + tail)
+    const queued = await invoke(client, 'work_editor_insert_text', large)
+    expect(queued.state, queued.message).toBe('awaiting_author')
+    expect(await dialog.getByLabel('将插入的文字').textContent()).toBe(large.text)
+    expect(await savedHtml()).toBe(nativeHtml)
+    await approve('确认插入')
+    const committed = await waitForOperation(client, queued.operationId!, 'committed')
+    const saved = await savedHtml()
+    expect(saved).toContain('<strong>已经确认的后记</strong>')
+    expect(saved).toContain(tail)
+    expect(committed.result).toMatchObject({ action: 'insert', mode: 'source', chapter: { chapterId: chapter.chapterId },
+      contentHash: createHash('sha256').update(JSON.stringify(saved)).digest('hex') })
+    expect(await savedHtml(other.chapterId)).toBe(sibling)
+
+    const undo = await invoke(client, 'work_editor_history', { requestKey: 'insertion-undo-native-paste', chapterId: chapter.chapterId,
+      expectedEditorRevision: (await status()).result?.revision, action: 'undo' })
+    await approve('撤销一步')
+    await waitForOperation(client, undo.operationId!, 'committed')
+    expect(await savedHtml()).toBe(nativeHtml)
+    await simulateMcpReplyLoss(page, queued.operationId!)
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect(await invoke(client, 'operation_get', { operationId: queued.operationId })).toEqual(committed)
+    expect(await invoke(client, 'work_editor_insert_text', large)).toEqual(committed)
+    expect(await savedHtml()).toBe(nativeHtml)
+    await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+    await client.close()
+    client = await connect(page, '授权读取当前工作区')
+    expect((await client.listTools()).tools.map(tool => tool.name)).not.toContain('storyforge_work_editor_insert_text')
+    expect((await invoke(client, 'work_editor_insert_text', large)).state).toBe('not_available')
+  } finally { await client.close() }
+})
+
 for (const product of ['longform', 'shortform', 'world-engine'] as const) {
   test('MCP formats the live chapter with native rich text commands for ' + product, async ({ page }) => {
     test.setTimeout(80_000)

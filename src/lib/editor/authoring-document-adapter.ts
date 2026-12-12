@@ -11,6 +11,7 @@ import { countWords, htmlToPlainText, isHtml, plainTextToHtml } from '../utils/h
 import { authoringSchemaV1, parseAuthoringHtmlV1, splitAuthoringHtmlV1 } from './authoring-html-blocks'
 import { joinMarkdownBlockProjectionsV1, projectAuthoringPmV1, projectProtectedTextV1 } from './authoring-markdown-projection'
 import { compileNovelMarkdownV1, createNovelMarkdownStateV1, type CompiledNovelBlockV1 } from './novel-markdown-codec'
+import { completeUtf16, utf16Boundary } from './utf16'
 
 export interface AuthoringDocumentIdentityV1 extends WorkspaceScope {
   chapterId: number
@@ -69,21 +70,6 @@ function identityKey(identity: AuthoringDocumentIdentityV1): string {
   return JSON.stringify([identity.projectId, identity.worldId, identity.workId, identity.chapterId, identity.chapterUid])
 }
 function overlaps(from: number, to: number, a: number, b: number): boolean { return from <= b && to >= a }
-function completeUtf16(text: string): boolean {
-  for (let i = 0; i < text.length; i++) {
-    const code = text.charCodeAt(i)
-    if (code >= 0xd800 && code <= 0xdbff) {
-      const next = text.charCodeAt(++i)
-      if (!(next >= 0xdc00 && next <= 0xdfff)) return false
-    } else if (code >= 0xdc00 && code <= 0xdfff) return false
-  }
-  return true
-}
-function utf16Boundary(text: string, pos: number): boolean {
-  if (pos === 0 || pos === text.length) return true
-  const left = text.charCodeAt(pos - 1), right = text.charCodeAt(pos)
-  return !(left >= 0xd800 && left <= 0xdbff && right >= 0xdc00 && right <= 0xdfff)
-}
 function containedBlocks(rows: readonly CompiledNovelBlockV1[], from: number, to: number): CompiledNovelBlockV1[] {
   let low = 0, high = rows.length
   while (low < high) {
