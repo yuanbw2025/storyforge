@@ -53,7 +53,7 @@ export function getMcpChapterCoordination(owner: Owner, chapterId: number) {
 }
 
 export async function prepareMcpChapterCoordination(owner: Owner, args: Apply) {
-  const { card, detail, summary, title } = await db.transaction('r', scopeTransactionTables(...sources), () => readCoordination(owner, args.chapterId))
+  const { card, detail, summary, title } = await db.transaction('r', scopeTransactionTables(...sources), async () => readCoordination(owner, args.chapterId))
   if (summary.expectedRevision !== args.expectedRevision) throw conflict()
   if (card?.id == null || detail?.id == null || !summary.priorities.length) {
     throw new McpActionError('invalid_input', 'The native editor has no scene and beat adjustment available for this chapter.')

@@ -3,7 +3,7 @@ import { nanoid } from 'nanoid'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { useDetailedOutlineStore, type ChapterSummaryReview, type DetailedSceneEditV1 } from '../../stores/detailed-outline'
-import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
+import { canonicalStringify, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { db } from '../db/schema'
 import { workPath } from '../home/catalog'
 import type { DetailedOutline, DetailedScene, OutlineNode } from '../types'
@@ -30,7 +30,7 @@ export interface DetailedSceneReview {
 }
 
 function sceneHash(node: OutlineNode, detail: DetailedOutline | undefined) {
-  return Dexie.waitFor(hashCanonicalValue({ node, detail: detail ?? null }))
+  return hashCanonicalValueInTransactionV1({ node, detail: detail ?? null })
 }
 
 export async function loadSceneOutline(owner: Owner, nodeId: number) {
@@ -43,7 +43,7 @@ export async function loadSceneOutline(owner: Owner, nodeId: number) {
   if (detail && !await assertRecordInScope(owner.scope, 'detailedOutlines', detail, { owner: 'work' })) throw mcpUnavailable()
   const scenes = detail ? normalizeDetailedScenes(detail.scenes) : []
   return { node, detail, meta: { nodeId, chapterTitle: node.title, detailId: detail?.id ?? null, sceneIds: scenes.map(scene => scene.sceneId),
-    summaryStatus: detailedOutlineSummaryStatus(detail, node.summary || ''), expectedRevision: await sceneHash(node, detail) } }
+    summaryStatus: detailedOutlineSummaryStatus(detail, node.summary || ''), expectedRevision: sceneHash(node, detail) } }
 }
 
 function sceneTransaction<T>(read: () => Promise<T>) {
@@ -182,7 +182,7 @@ export async function writeMcpSceneOutline(owner: Owner, auth: McpAuthorization,
       const expected = review.after ? { ...review.after, sceneId } : undefined
       if (canonicalStringify(actual) !== canonicalStringify(expected)) throw Error('The exact reviewed scene was not saved.')
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
-        operationId, changedRecords: 1, changeCount: 1, postStateHash: await sceneHash(node, saved),
+        operationId, changedRecords: 1, changeCount: 1, postStateHash: sceneHash(node, saved),
         detailedSceneChange: { action: change.type, outlineNodeId: args.nodeId, detailId: saved.id!, sceneId },
       })
     },

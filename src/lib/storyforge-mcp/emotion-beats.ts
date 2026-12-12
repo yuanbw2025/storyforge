@@ -2,6 +2,7 @@ import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.m
 import { useBackupStore } from '../../stores/backup'
 import { useEmotionBeatStore, type DBEmotionBeatCard, type EmotionBeatWriteAuthority } from '../../stores/emotion-beat'
 import { hashExtractionValueV1 as hashRevision } from '../agent/run/extraction-adoption'
+import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { readEmotionBeatChapterTargetV1 } from '../agent/run/emotion-beat-durable'
 import { db } from '../db/schema'
 import { workPath } from '../home/catalog'
@@ -35,7 +36,7 @@ export async function readMcpEmotionBeatStatus(owner: Owner, chapterId: number) 
   assertMcpNarrativeWorkbenchOwner(owner)
   const { source, card } = await chapterAndCard(owner, chapterId)
   return { source, card, summary: { chapterId, chapterTitle: source.title, outlineNodeId: source.outlineNodeId, worldGroupId: source.worldGroupId,
-    cardId: card?.id ?? null, origin: card?.source ?? null, expectedRevision: await hashRevision({ source, card }),
+    cardId: card?.id ?? null, origin: card?.source ?? null, expectedRevision: hashCanonicalValueInTransactionV1({ source, card }),
     path: `${workPath(owner, 'chapters-list')}&chapter=${source.outlineNodeId}` } }
 }
 
