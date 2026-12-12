@@ -19481,6 +19481,14 @@ test('MCP generates native character-driven plans and imports only the reviewed 
 })
 
 test('MCP applies selected native character-revision patches after protecting written chapters', async ({ page }) => {
+  await page.addInitScript(() => {
+    const copies: string[] = []
+    Reflect.set(window, 'characterPlanCopies', copies)
+    Object.defineProperty(navigator.clipboard, 'write', { value: async ([item]: [ClipboardItem]) => {
+      if (!navigator.userActivation.isActive) throw Error('Missing author activation.')
+      copies.push(await (await item.getType('text/plain')).text())
+    } })
+  })
   test.setTimeout(75_000)
   const baseUrl = 'https://character-revision-mcp.invalid/v1'
   const model = 'character-revision-fixture-model'
@@ -19562,6 +19570,31 @@ test('MCP applies selected native character-revision patches after protecting wr
     await approve()
     const reply = await waitForOperation(client, readReply.operationId!, 'completed')
     expect((await readMcpAttachment(client, reply.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(raw)
+    const section = await invoke(client, 'workspace_section_open', { requestKey: 'open-character-revision-for-copy', sectionId: 'character-driven-plot' })
+    expect(section.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, section.operationId!, 'completed')
+    await page.getByRole('button', { name: '中途重规划', exact: true }).click()
+    await page.getByRole('button', { name: '复制修订计划', exact: true }).click()
+    const nativeCopy = await page.evaluate(() => Reflect.get(window, 'suiteClipboard') as string)
+    expect(nativeCopy).toContain(futureSummary)
+    const copies = () => page.evaluate(() => Reflect.get(window, 'characterPlanCopies') as string[])
+    const copyArgs = { runId, expectedLastSequence, candidateHash, requestKey: 'copy-character-revision-plan' }
+    const decline = await invoke(client, 'work_character_revision_plan_copy', { ...copyArgs, requestKey: 'decline-character-revision-copy' })
+    expect(decline.state).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '拒绝请求', exact: true }).click()
+    await waitForOperation(client, decline.operationId!, 'cancelled')
+    expect(await copies()).toEqual([])
+    const copy = await invoke(client, 'work_character_revision_plan_copy', copyArgs)
+    expect(copy.state).toBe('awaiting_author')
+    expect(copy.result).toBeUndefined()
+    await dialog.getByRole('button', { name: '复制到本机剪贴板', exact: true }).click()
+    const copied = await waitForOperation(client, copy.operationId!, 'completed')
+    const bytes = Buffer.from(nativeCopy, 'utf8')
+    expect(copied.result).toEqual({ runId, lastSequence: expectedLastSequence, candidateHash, copied: true,
+      bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') })
+    expect(await invoke(client, 'work_character_revision_plan_copy', copyArgs)).toEqual(copied)
+    expect(await copies()).toEqual([nativeCopy])
     const unsafe = await invoke(client, 'work_character_revision_change', { runId, expectedLastSequence, candidateHash, requestKey: 'character-revision-writing-guard',
       decision: { kind: 'apply', optionId: 'deep', outlineNodeIds: [fixture.written] } })
     expect(unsafe.state).toBe('invalid_input')
@@ -19604,6 +19637,10 @@ test('MCP applies selected native character-revision patches after protecting wr
     expect(actual.outline).toMatchObject([{ title: '旧城门', summary: '原摘要一' }, { title: '旧案回声', summary: futureSummary },
       { title: '终局会师', summary: '原摘要三' }])
     expect(actual.manuscripts).toMatchObject([{ title: '旧城门', content: manuscript }, { title: '旧案回声', content: '' }])
+    expect((await invoke(client, 'work_character_revision_plan_copy', {
+      ...copyArgs, requestKey: 'copy-settled-character-revision',
+    })).state).toBe('conflict')
+    expect(await copies()).toEqual([nativeCopy])
     expect(calls).toBe(1)
   } finally { await client.close() }
 })

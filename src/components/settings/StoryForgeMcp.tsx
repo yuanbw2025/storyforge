@@ -40,6 +40,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_character_supplement_read: '披露角色维度候选或模型原答',
   storyforge_work_character_driven_run_read: '披露角色驱动任务中的原件',
   storyforge_work_character_revision_read: '披露角色改动任务的原始证据',
+  storyforge_work_character_revision_plan_copy: '复制角色重规划方案',
   storyforge_character_relation_graph_read: '披露原生角色关系图',
   storyforge_character_relation_extract_read: '披露角色关系候选或模型原答',
   storyforge_character_generation_start: '通过原生角色 Agent 生成新角色',
@@ -1560,7 +1561,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         'set-arc': '编辑角色弧光', 'remove-plan': '删除原方案', 'adopt-volumes': '将选中卷章写入原大纲',
         generate: '为原方案生成卷章候选', 'candidate-read': '披露角色驱动候选', 'response-read': '披露角色驱动模型原答',
         'revise-candidate': '修订角色驱动候选', 'adopt-candidate': '采纳候选到原方案', 'reject-candidate': '拒绝角色驱动候选',
-        'analyze-revision': '分析角色变更对故事的影响', 'read-revision': '披露原生角色变更分析', 'apply-revision': '应用选中的未写章纲修改', 'reject-revision': '拒绝角色变更候选',
+        'analyze-revision': '分析角色变更对故事的影响', 'read-revision': '披露原生角色变更分析', 'copy-revision': '复制原生角色重规划方案',
+        'apply-revision': '应用选中的未写章纲修改', 'reject-revision': '拒绝角色变更候选',
       } : {
         read: 'Disclose the plan', create: 'Create a plan', copy: 'Copy as a new version', rename: 'Rename the plan', 'set-active': 'Set the active plan in this Work',
         'set-note': 'Save the author’s notes', 'add-character': 'Add the character', 'fill-arc': 'Fill the arc from the original character', 'remove-arc': 'Remove the arc',
@@ -1569,6 +1571,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         'response-read': 'Disclose the original model response', 'revise-candidate': 'Revise the character-driven candidate',
         'adopt-candidate': 'Adopt the candidate into the original plan', 'reject-candidate': 'Reject the character-driven candidate',
         'analyze-revision': 'Analyze how a character change affects the story', 'read-revision': 'Disclose the native character-revision analysis',
+        'copy-revision': 'Copy the native character-revision plan',
         'apply-revision': 'Apply the selected unwritten outline changes', 'reject-revision': 'Reject the character-revision candidate',
       })[approval.characterDriven.action]}{approval.characterDriven.title && ' · ' + approval.characterDriven.title}</p>
       {approval.characterDriven.affected && <ul aria-label={zh ? '受影响的方案引用' : 'Affected plan references'}>
@@ -2978,7 +2981,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
               ? (zh ? '确认撤回投稿' : 'Withdraw submission') : (zh ? '确认提交申诉' : 'Submit appeal'))
             : approval.feedbackReport ? (zh ? '发送反馈' : 'Send feedback')
             : (approval.name === 'storyforge_geography_image_prompt_copy' || approval.name === 'storyforge_motion_prompt_pack_shot_copy'
-              || approval.comparisonClipboard) ? (zh ? '复制到本机剪贴板' : 'Copy to the local clipboard')
+              || approval.name === 'storyforge_work_character_revision_plan_copy' || approval.comparisonClipboard)
+              ? (zh ? '复制到本机剪贴板' : 'Copy to the local clipboard')
             : approval.feedbackDiagnostics ? (zh ? '共享故障摘要' : 'Share failure summary')
             : approval.feedbackAction ? FEEDBACK_ACTION_BUTTONS[approval.feedbackAction.action.kind][zh ? 'zh' : 'en']
             : approval.extensionChange ? EXTENSION_CHANGE_BUTTONS[approval.extensionChange.kind][zh ? 'zh' : 'en']

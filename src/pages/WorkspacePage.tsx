@@ -20,7 +20,6 @@ import { useCreativeRulesStore } from '../stores/project-singletons'
 import { useCharacterRelationStore } from '../stores/character-relation'
 import { useReferenceStore } from '../stores/reference'
 import { useEmotionBeatStore } from '../stores/emotion-beat'
-import { useWorldRulesStore } from '../stores/world-rules'
 import { useAutoBackup } from '../hooks/useAutoBackup'
 import { useGistAutoBackup } from '../hooks/useGistAutoBackup'
 import { MessageSquare, PanelRight } from 'lucide-react'
@@ -297,7 +296,6 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
         { name: 'reference', run: () => useReferenceStore.getState().loadAll(scope) },
         { name: 'emotionBeat', run: () => useEmotionBeatStore.getState().loadAll(pid) },
         { name: 'location', run: () => useLocationStore.getState().loadAll(scope) },
-        { name: 'worldRules', run: () => useWorldRulesStore.getState().loadProfile(scope) },
         { name: 'worldGroup', run: () => useWorldGroupStore.getState().loadAll(scope) },
       ]
       const results = await Promise.allSettled(loaders.map(l => l.run()))

@@ -13,6 +13,7 @@ import { useOutlineStore } from '../../stores/outline'
 import {
   buildCharacterRevisionSnapshot,
   effectiveProtectedThrough,
+  formatCharacterRevisionPlanClipboardV1,
   type CharacterRevisionChangeType,
   type CharacterRevisionPlan,
   type CharacterRevisionScopeInput,
@@ -26,6 +27,7 @@ import {
   type CharacterRevisionCandidateV1,
   type CharacterRevisionCopilotSnapshotV1,
 } from '../../lib/agent/character-revision-copilot'
+import { writeNativeClipboardText } from '../../lib/clipboard'
 import type { MasterCopilotController } from '../agent/useMasterCopilot'
 import AutoResizeTextarea from '../shared/AutoResizeTextarea'
 import { useDialog } from '../shared/Dialog'
@@ -243,7 +245,7 @@ export default function CharacterRevisionPanel({
   const handleCopy = async () => {
     if (!analysis) return
     try {
-      await navigator.clipboard.writeText(JSON.stringify(analysis, null, 2))
+      await writeNativeClipboardText(formatCharacterRevisionPlanClipboardV1(analysis))
       setResultMessage('修订计划已复制到剪贴板')
     } catch {
       setResultMessage('浏览器未授予剪贴板权限，请从 AI 输出区手动复制')

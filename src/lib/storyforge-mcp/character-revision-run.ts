@@ -13,7 +13,7 @@ import { hashCanonicalValueInTransactionV1 as hash } from '../agent/run/hash'
 import { commitMasterAgentCandidateAdoptionV1, rejectMasterAgentCandidateV1, type MasterAgentCandidateAuthorityV1 } from '../agent/run/master-adoption'
 import { AGENT_ROLE_CATEGORIES } from '../ai/task-routing'
 import { db } from '../db/schema'
-import { buildCharacterRevisionSnapshot } from '../story-planning/character-revision'
+import { buildCharacterRevisionSnapshot, formatCharacterRevisionPlanClipboardV1 } from '../story-planning/character-revision'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
@@ -29,6 +29,7 @@ type Owner = WorkspaceOwnershipResolution
 type Source = McpToolArguments['storyforge_work_character_revision_source']
 type Start = McpToolArguments['storyforge_work_character_revision_start']
 type Read = McpToolArguments['storyforge_work_character_revision_read']
+type Copy = McpToolArguments['storyforge_work_character_revision_plan_copy']
 type Change = McpToolArguments['storyforge_work_character_revision_change']
 const changed = () => new McpActionError('conflict', 'The original character-revision sources, candidate or outline changed.')
 const invalid = (error: unknown) => new McpActionError('invalid_input', error instanceof Error ? error.message : 'Check the native character-revision selection.')
@@ -104,6 +105,17 @@ export async function readMcpCharacterRevisionAttachment(owner: Owner, input: Re
   const review: McpCharacterDrivenReview = { action: 'read-revision', title: candidate?.payload.label ?? `#${input.runId}`, originalText: content }
   return { review, content, type: response ? 'text/plain;charset=utf-8' : 'application/json',
     filename: `storyforge-character-revision-${part.kind}-${input.runId}.${response ? 'txt' : 'json'}` }
+}
+
+export async function prepareMcpCharacterRevisionPlanCopy(owner: Owner, input: Copy) {
+  const { candidate, step, summary } = await getMcpCharacterRevisionRun(owner, input.runId, input.expectedLastSequence)
+  if (!candidate || step.status !== 'awaiting_confirmation' || summary.candidateHash !== input.candidateHash) throw changed()
+  const base = candidate.payload.baseSnapshot as CharacterRevisionCopilotSnapshotV1
+  const { plan } = parseCharacterRevisionCandidateDraftV1(candidate.draft, base)
+  const text = formatCharacterRevisionPlanClipboardV1(plan)
+  const review: McpCharacterDrivenReview = { action: 'copy-revision', title: candidate.payload.label, originalText: text }
+  return { review, file: new Blob([text], { type: 'text/plain' }),
+    source: { runId: input.runId, lastSequence: summary.lastSequence, candidateHash: input.candidateHash } }
 }
 
 export async function previewMcpCharacterRevisionDecision(owner: Owner, input: Change) {

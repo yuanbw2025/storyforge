@@ -723,6 +723,7 @@ export interface McpToolArguments {
     anchorNodeIds: number[]; extraRequirements: string } }
   storyforge_work_character_revision_get: { runId: number }
   storyforge_work_character_revision_read: McpToolArguments['storyforge_work_character_driven_run_read']
+  storyforge_work_character_revision_plan_copy: Pick<McpToolArguments['storyforge_work_character_revision_change'], 'requestKey' | 'runId' | 'expectedLastSequence' | 'candidateHash'>
   storyforge_work_character_revision_change: RequestKey & { runId: number; expectedLastSequence: number; candidateHash: string;
     decision: { kind: 'apply'; optionId: string; outlineNodeIds: number[] } | { kind: 'reject' } }
   storyforge_work_character_driven_change: RequestKey & ExpectedRevision & { change:

@@ -4716,7 +4716,7 @@ export class McpApplication {
       } else pending.characterDriven = (await native.previewMcpCharacterDrivenDecision(owner, command.args)).review
     }
     if (command.name === 'storyforge_work_character_revision_start' || command.name === 'storyforge_work_character_revision_read'
-      || command.name === 'storyforge_work_character_revision_change') {
+      || command.name === 'storyforge_work_character_revision_plan_copy' || command.name === 'storyforge_work_character_revision_change') {
       const owner = await readAuthorizedWorkspace(this.auth)
       const native = await import('./character-revision-run')
       if (command.name === 'storyforge_work_character_revision_start') {
@@ -4724,6 +4724,8 @@ export class McpApplication {
         pending.model = await captureMcpModel(native.characterRevisionModelCategory, owner.scope.projectId)
       } else if (command.name === 'storyforge_work_character_revision_read') {
         pending.characterDriven = (await native.readMcpCharacterRevisionAttachment(owner, command.args)).review
+      } else if (command.name === 'storyforge_work_character_revision_plan_copy') {
+        pending.characterDriven = (await native.prepareMcpCharacterRevisionPlanCopy(owner, command.args)).review
       } else pending.characterDriven = (await native.previewMcpCharacterRevisionDecision(owner, command.args)).review
     }
     if (command.name === 'storyforge_work_character_driven_change' || command.name === 'storyforge_work_character_driven_remove'
@@ -6396,7 +6398,8 @@ export class McpApplication {
     const update = (patch: Parameters<typeof updateMcpReceipt>[0]['patch']) =>
       updateMcpReceipt({ id, scopeKey, expectedState: 'running', patch })
     const clipboardCommand = command.name === 'storyforge_geography_image_prompt_copy' || command.name === 'storyforge_work_text_comparison_copy'
-      || command.name === 'storyforge_motion_prompt_pack_shot_copy' ? command : undefined
+      || command.name === 'storyforge_motion_prompt_pack_shot_copy' || command.name === 'storyforge_work_character_revision_plan_copy'
+      ? command : undefined
     let nativeClipboard: ReturnType<typeof beginNativeClipboardTextWrite> | undefined
     let clipboardWritten = false
     let voiceStarted = false
@@ -6444,6 +6447,23 @@ export class McpApplication {
           file = prepareMcpTextComparisonCopy(owner, args).file
           source = { sourceRevision: args.expectedRevision, comparisonId: args.comparisonId, side: args.side }
           checkSource = () => { readMcpTextComparisonCopy(owner, args) }
+        } else if (clipboardCommand.name === 'storyforge_work_character_revision_plan_copy') {
+          const { prepareMcpCharacterRevisionPlanCopy } = await import('./character-revision-run')
+          const { args } = clipboardCommand
+          const readReviewedPlan = async () => {
+            const current = await prepareMcpCharacterRevisionPlanCopy(owner, args)
+            if (current.review.originalText !== pending.characterDriven?.originalText) {
+              throw new McpActionError('conflict', 'The character-revision plan changed during author review.')
+            }
+            return current
+          }
+          const approved = await readReviewedPlan()
+          file = approved.file
+          source = approved.source
+          checkSource = async () => {
+            await readReviewedPlan()
+            await assertWorkspaceCommitAuthority(this.auth)
+          }
         } else {
           const { prepareMcpMotionPackShotCopy } = await import('./motion')
           const approved = await prepareMcpMotionPackShotCopy(owner, clipboardCommand.args)

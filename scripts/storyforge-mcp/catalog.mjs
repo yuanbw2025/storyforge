@@ -1837,6 +1837,9 @@ const registry = Object.freeze({
     { requestKey, runId: id, expectedLastSequence: id, part: z.discriminatedUnion('kind', [
       z.strictObject({ kind: z.literal('candidate'), candidateHash: hash }), z.strictObject({ kind: z.literal('response'), responseHash: hash }),
     ]) }, { readOnlyHint: true }),
+  storyforge_work_character_revision_plan_copy: tool(author, 'Copy the original character-revision plan to the author’s clipboard',
+    'Use the current run sequence and candidate hash from work_character_revision_get. With author approval, copy the same formatted plan as the native character-revision workbench while the candidate is awaiting its decision.',
+    { requestKey, runId: id, expectedLastSequence: id, candidateHash: hash }),
   storyforge_work_character_revision_change: tool(author, 'Apply selected safe patches or reject the native character-revision candidate',
     'Review a native option and exact future outline patches. The application rechecks written chapters, anchors and source revisions.',
     { requestKey, runId: id, expectedLastSequence: id, candidateHash: hash, decision: z.discriminatedUnion('kind', [
