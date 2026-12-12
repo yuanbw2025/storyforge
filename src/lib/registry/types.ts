@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 /** 三注册表的当前共享类型；实际表数据只在 project-tables.ts 登记。 */
 import type { Table } from 'dexie'
@@ -1266,7 +1267,7 @@ export class ContextSourceBudgetErrorV1 extends SfNativeDiagnosticError {
 export class AtomicContextSourceBudgetErrorV1 extends ContextSourceBudgetErrorV1 {
   constructor(sourceKey: string, originalTokens: number, budgetTokens: number) {
     super(
-      `[assembleContext] 原子来源 ${sourceKey} 超出预算:${originalTokens}>${budgetTokens}`,
+      ((sfForwardedP0,sfForwardedP1,sfForwardedP2) => new SfForwardedCopy("/source_0ef2bcc79d0792c09dc81b0e",`[assembleContext] 原子来源 ${sfForwardedP0} 超出预算:${sfForwardedP1}>${sfForwardedP2}`,{p0:sfForwardedP0,p1:sfForwardedP1,p2:sfForwardedP2}))(sfForwardedParameter(sourceKey),sfForwardedParameter(originalTokens),sfForwardedParameter(budgetTokens)),
       sourceKey,
       originalTokens,
       budgetTokens,

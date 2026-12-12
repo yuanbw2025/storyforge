@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2, captureProjectCopyParameter as sfForwardedParameter } from "../../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
 import { normalizeChapterText, sha256Text } from '../../ai/chapter-memory/text-normalization'
 import { estimateTokens } from '../../ai/context-budget'
@@ -199,7 +200,7 @@ function readVerbatimQuote(value: unknown, path: string): string {
     failSchema('invalid_value', path, new SfForwardedCopy("/source_f351d1caa3d320a75f796802",'必须是非空逐字引文'))
   }
   if (value.length > MAX_EVIDENCE_QUOTE_CHARS_V1) {
-    failSchema('invalid_value', path, `长度不得超过 ${MAX_EVIDENCE_QUOTE_CHARS_V1}`)
+    failSchema('invalid_value', path, ((sfForwardedP0) => new SfForwardedCopy2("/source_307dd4ad3230cac62b86523d",`长度不得超过 ${sfForwardedP0}`,{p0:sfForwardedP0}))(sfForwardedParameter(MAX_EVIDENCE_QUOTE_CHARS_V1)))
   }
   if (value !== value.trim() || normalizeChapterText(value) !== value) {
     failSchema('non_verbatim_quote', path, new SfForwardedCopy("/source_120dded867083a8a9a3d03be",'必须使用标准化来源中的逐字文本，不得附加首尾空白或标记'))
@@ -246,7 +247,7 @@ export function parseLongConsistencyJudgeResponseV1(
   }
   const rawIssues = readArray(root.issues, 'judgeResponse.issues')
   if (rawIssues.length > maximumIssues) {
-    failSchema('too_many_items', 'judgeResponse.issues', `最多允许 ${maximumIssues} 项`)
+    failSchema('too_many_items', 'judgeResponse.issues', ((sfForwardedP02) => new SfForwardedCopy2("/source_5fe6b5e7f3cdb34f75ed086d",`最多允许 ${sfForwardedP02} 项`,{p0:sfForwardedP02}))(sfForwardedParameter(maximumIssues)))
   }
   const issues = rawIssues.map((value, index): LongConsistencyJudgeCandidateV1 => {
     const path = `judgeResponse.issues[${index}]`
@@ -398,8 +399,8 @@ function locateQuote(
     if (offsets.length > 1) break
     cursor = offset + 1
   }
-  if (!offsets.length) failSchema('evidence_not_found', path, `来源 ${source.id} 中找不到逐字引文`)
-  if (offsets.length > 1) failSchema('ambiguous_evidence', path, `逐字引文在来源 ${source.id} 中出现多次`)
+  if (!offsets.length) failSchema('evidence_not_found', path, ((sfForwardedP03) => new SfForwardedCopy2("/source_6d32d384fd6f1f405adc0175",`来源 ${sfForwardedP03} 中找不到逐字引文`,{p0:sfForwardedP03}))(sfForwardedParameter(source.id)))
+  if (offsets.length > 1) failSchema('ambiguous_evidence', path, ((sfForwardedP04) => new SfForwardedCopy2("/source_bb7b849fcfd3dcf7cd2f161f",`逐字引文在来源 ${sfForwardedP04} 中出现多次`,{p0:sfForwardedP04}))(sfForwardedParameter(source.id)))
   const startOffset = offsets[0]
   const endOffset = startOffset + quote.length
   if (source.content.slice(startOffset, endOffset) !== quote) {
@@ -420,7 +421,7 @@ function resolveEvidence(
   path: string,
 ): LongConsistencyEvidenceSpanV1 {
   const source = sources.get(evidence.sourceId)
-  if (!source) failSchema('unknown_source', `${path}.sourceId`, `未声明来源 ${evidence.sourceId}`)
+  if (!source) failSchema('unknown_source', `${path}.sourceId`, ((sfForwardedP05) => new SfForwardedCopy2("/source_d20a3d8b0e127df2a0c11ad1",`未声明来源 ${sfForwardedP05}`,{p0:sfForwardedP05}))(sfForwardedParameter(evidence.sourceId)))
   return locateQuote(source, evidence.quote, `${path}.quote`)
 }
 
@@ -518,7 +519,7 @@ function parseEvidenceSpan(
   assertExactKeys(record, keys, keys, path)
   const sourceId = readString(record.sourceId, `${path}.sourceId`, { max: 160 })
   const source = sourceById.get(sourceId)
-  if (!source) failSchema('unknown_source', `${path}.sourceId`, `未声明来源 ${sourceId}`)
+  if (!source) failSchema('unknown_source', `${path}.sourceId`, ((sfForwardedP06) => new SfForwardedCopy2("/source_d20a3d8b0e127df2a0c11ad1",`未声明来源 ${sfForwardedP06}`,{p0:sfForwardedP06}))(sfForwardedParameter(sourceId)))
   const sourceHash = readHash(record.sourceHash, `${path}.sourceHash`)
   if (sourceHash !== source.contentHash) failSchema('source_hash_mismatch', `${path}.sourceHash`, new SfForwardedCopy("/source_af07901d91bfb81b53409eda",'与来源清单不一致'))
   const quote = readVerbatimQuote(record.quote, `${path}.quote`)
@@ -612,7 +613,7 @@ export function parseLongConsistencyEvalArtifactV1(value: unknown): LongConsiste
   assertExactKeys(record, allowedKeys, requiredKeys, 'artifact')
   if (record.schemaVersion !== 1) failSchema('unsupported_version', 'artifact.schemaVersion', new SfForwardedCopy("/source_fcc0d81f51095919213873ce",'仅支持版本 1'))
   if (record.artifactType !== LONG_CONSISTENCY_ARTIFACT_TYPE_V1) {
-    failSchema('invalid_value', 'artifact.artifactType', `必须是 ${LONG_CONSISTENCY_ARTIFACT_TYPE_V1}`)
+    failSchema('invalid_value', 'artifact.artifactType', ((sfForwardedP07) => new SfForwardedCopy2("/source_40b5a365fee70c67f96d3df8",`必须是 ${sfForwardedP07}`,{p0:sfForwardedP07}))(sfForwardedParameter(LONG_CONSISTENCY_ARTIFACT_TYPE_V1)))
   }
 
   const benchmark = readRecord(record.benchmark, 'artifact.benchmark')
@@ -702,7 +703,7 @@ export function parseLongConsistencyEvalArtifactV1(value: unknown): LongConsiste
     ? 8
     : MAX_REPORT_ISSUES_V1
   if (issues.length > maximumIssues) {
-    failSchema('too_many_items', 'artifact.issues', `最多允许 ${maximumIssues} 项`)
+    failSchema('too_many_items', 'artifact.issues', ((sfForwardedP08) => new SfForwardedCopy2("/source_5fe6b5e7f3cdb34f75ed086d",`最多允许 ${sfForwardedP08} 项`,{p0:sfForwardedP08}))(sfForwardedParameter(maximumIssues)))
   }
   assertUnique(issues.map(issue => issue.id), 'artifact.issues.id')
   assertUnique(issues.map(issue => [

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2, captureProjectCopyParameter as sfForwardedParameter } from "../../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { sha256Text } from '../../ai/chapter-memory/text-normalization'
@@ -216,7 +217,7 @@ function isoTimestamp(value: unknown, path: string): string {
 
 function rawString(value: unknown, path: string, max: number): string {
   if (typeof value !== 'string' || !value.trim() || value.length > max) {
-    failSchema('invalid_value', path, `必须是长度不超过 ${max} 的非空字符串`)
+    failSchema('invalid_value', path, ((sfForwardedP0) => new SfForwardedCopy2("/source_d41098334a561de3ce003e61",`必须是长度不超过 ${sfForwardedP0} 的非空字符串`,{p0:sfForwardedP0}))(sfForwardedParameter(max)))
   }
   return value
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2, captureProjectCopyParameter as sfForwardedParameter } from "../../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { SUPPORTED_LOCALES } from '../../../i18n/catalog'
@@ -91,7 +92,7 @@ function readWriteTarget(value: unknown, path: string): AgentRunWriteTargetV1 {
   const record = readRecord(value, path)
   assertExactKeys(record, ['table', 'fields', 'mode', 'adoptionExtension'], ['table', 'fields', 'mode'], path)
   const table = readString(record.table, `${path}.table`, { max: 100 })
-  if (!REGISTRY_BY_NAME.has(table)) failSchema('unknown_table', `${path}.table`, `未登记的数据表 ${table}`)
+  if (!REGISTRY_BY_NAME.has(table)) failSchema('unknown_table', `${path}.table`, ((sfForwardedP0) => new SfForwardedCopy2("/source_f530ce22ed7d102b75e8e23a",`未登记的数据表 ${sfForwardedP0}`,{p0:sfForwardedP0}))(sfForwardedParameter(table)))
   const fields = readArray(record.fields, `${path}.fields`).map((item, index) => (
     readString(item, `${path}.fields[${index}]`, { max: 100 })
   ))
@@ -107,7 +108,7 @@ function readWriteTarget(value: unknown, path: string): AgentRunWriteTargetV1 {
     failSchema(
       'unknown_adoption_extension',
       `${path}.adoptionExtension`,
-      `未登记或与目标表不匹配的采纳扩展 ${adoptionExtension}`,
+      ((sfForwardedP02) => new SfForwardedCopy2("/source_4467c450a5b85d57a860dae7",`未登记或与目标表不匹配的采纳扩展 ${sfForwardedP02}`,{p0:sfForwardedP02}))(sfForwardedParameter(adoptionExtension)),
     )
   }
   if (mode === 'none' && fields.length > 0) {
@@ -119,7 +120,7 @@ function readWriteTarget(value: unknown, path: string): AgentRunWriteTargetV1 {
   const registeredFields = new Set((FIELD_BY_TARGET.get(table) ?? []).map(field => field.field))
   for (const field of fields) {
     if (!registeredFields.has(field)) {
-      failSchema('unknown_write_field', `${path}.fields`, `${table}.${field} 未在 FIELD_REGISTRY 登记`)
+      failSchema('unknown_write_field', `${path}.fields`, ((sfForwardedP03,sfForwardedP1) => new SfForwardedCopy2("/source_7bbf03033b02d3a3bb02b8c1",`${sfForwardedP03}.${sfForwardedP1} 未在 FIELD_REGISTRY 登记`,{p0:sfForwardedP03,p1:sfForwardedP1}))(sfForwardedParameter(table),sfForwardedParameter(field)))
     }
   }
   return {
@@ -271,7 +272,7 @@ function readExecutionBindingV2(value: unknown, path: string): AgentRunStepExecu
   assertUnique(contextSourceKeys, `${path}.contextSourceKeys`)
   for (const sourceKey of contextSourceKeys) {
     if (!CONTEXT_SOURCE_BY_KEY.has(sourceKey)) {
-      failSchema('unknown_context_source', `${path}.contextSourceKeys`, `未登记的上下文源 ${sourceKey}`)
+      failSchema('unknown_context_source', `${path}.contextSourceKeys`, ((sfForwardedP04) => new SfForwardedCopy2("/source_7047457ea7982d476ed8a37e",`未登记的上下文源 ${sfForwardedP04}`,{p0:sfForwardedP04}))(sfForwardedParameter(sourceKey)))
     }
   }
   const optionalContextActivations = readArray(
@@ -301,7 +302,7 @@ function readExecutionBindingV2(value: unknown, path: string): AgentRunStepExecu
   assertUnique(optionalContextActivations.map(item => item.sourceKey), `${path}.optionalContextActivations`)
   for (const activation of optionalContextActivations) {
     if (!contextSourceKeys.includes(activation.sourceKey)) {
-      failSchema('invalid_execution_binding', path, `激活来源 ${activation.sourceKey} 未进入实际上下文集合`)
+      failSchema('invalid_execution_binding', path, ((sfForwardedP05) => new SfForwardedCopy2("/source_7fbca778859e52fc3f71b31a",`激活来源 ${sfForwardedP05} 未进入实际上下文集合`,{p0:sfForwardedP05}))(sfForwardedParameter(activation.sourceKey)))
     }
   }
   const writeTargets = readArray(record.writeTargets, `${path}.writeTargets`)
@@ -470,7 +471,7 @@ function parseAgentRunContractV1Base(
   assertUnique(contextSourceKeys, 'contract.permissions.contextSourceKeys')
   for (const sourceKey of contextSourceKeys) {
     if (!CONTEXT_SOURCE_BY_KEY.has(sourceKey)) {
-      failSchema('unknown_context_source', 'contract.permissions.contextSourceKeys', `未登记的上下文源 ${sourceKey}`)
+      failSchema('unknown_context_source', 'contract.permissions.contextSourceKeys', ((sfForwardedP06) => new SfForwardedCopy2("/source_7047457ea7982d476ed8a37e",`未登记的上下文源 ${sfForwardedP06}`,{p0:sfForwardedP06}))(sfForwardedParameter(sourceKey)))
     }
   }
   const writeTargets = readArray(
@@ -690,14 +691,14 @@ function parseAgentRunContractV1Base(
   for (const step of verificationPlan) {
     for (const criterionId of step.criterionIds) {
       if (!criterionIds.has(criterionId)) {
-        failSchema('unknown_criterion', 'contract.verificationPlan', `引用了未知验收项 ${criterionId}`)
+        failSchema('unknown_criterion', 'contract.verificationPlan', ((sfForwardedP07) => new SfForwardedCopy2("/source_4e3e7903c2b7586d50145851",`引用了未知验收项 ${sfForwardedP07}`,{p0:sfForwardedP07}))(sfForwardedParameter(criterionId)))
       }
       coveredCriterionIds.add(criterionId)
     }
   }
   for (const criterion of acceptance) {
     if (criterion.required && !coveredCriterionIds.has(criterion.id)) {
-      failSchema('unverified_criterion', 'contract.verificationPlan', `必需验收项 ${criterion.id} 未被验证`)
+      failSchema('unverified_criterion', 'contract.verificationPlan', ((sfForwardedP08) => new SfForwardedCopy2("/source_140780a8d3d34e46bf47d9ca",`必需验收项 ${sfForwardedP08} 未被验证`,{p0:sfForwardedP08}))(sfForwardedParameter(criterion.id)))
     }
   }
 
@@ -847,7 +848,7 @@ function parseSkillBoundContract(
     ...(expectedVersion === 3 ? ['executionBoundary'] as const : []),
   ], 'contract')
   if (record.version !== expectedVersion) {
-    failSchema('unsupported_version', 'contract.version', `仅支持版本 ${expectedVersion}`)
+    failSchema('unsupported_version', 'contract.version', ((sfForwardedP09) => new SfForwardedCopy2("/source_e7cc7474bf4ae5f8bad253d6",`仅支持版本 ${sfForwardedP09}`,{p0:sfForwardedP09}))(sfForwardedParameter(expectedVersion)))
   }
   const executionBindings = readArray(record.executionBindings, 'contract.executionBindings')
     .map((item, index) => readExecutionBindingV2(item, `contract.executionBindings[${index}]`))

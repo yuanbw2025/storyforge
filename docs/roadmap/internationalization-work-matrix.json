@@ -16036,15 +16036,13 @@
     },
     "latestScopedClosure": {
       "date": "2026-12-13",
-      "proof": "tests/fixtures/i18n/native-validation-integration-20261213.json",
-      "scope": "372 fixed strings in 54 files at explicit native diagnostic parameters; data values, enums, keys, authorization and legacy errors unchanged.",
+      "proof": "tests/fixtures/i18n/template-validation-integration-20261213.json",
+      "scope": "42 existing template diagnostic frames in 8 files use the single six-language table; no parser, canonical field, user content or business changes.",
       "masterRows": 78131,
-      "resourceCells": 1812,
-      "foreignControlChecks": 1510,
-      "nativeFormatterCases": 1,
-      "existingBenchmarkCases": 3,
+      "resourceCells": 204,
+      "foreignControlChecks": 170,
+      "nativeFormatterCases": 2,
       "legacyCompatibilityCases": 20,
-      "nodeContracts": 42,
       "wholeProjectRescanned": false,
       "wholeProjectAccepted": false
     }

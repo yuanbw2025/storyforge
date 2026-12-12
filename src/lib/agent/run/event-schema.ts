@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2, captureProjectCopyParameter as sfForwardedParameter } from "../../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
 import type {
   AgentRunEventPayloadByTypeV1,
@@ -87,7 +88,7 @@ function readStepAttempt(
 
 function readStringArray(value: unknown, path: string, maxItems = 20): string[] {
   const items = readArray(value, path)
-  if (items.length > maxItems) failSchema('too_many_items', path, `最多允许 ${maxItems} 项`)
+  if (items.length > maxItems) failSchema('too_many_items', path, ((sfForwardedP0) => new SfForwardedCopy2("/source_5fe6b5e7f3cdb34f75ed086d",`最多允许 ${sfForwardedP0} 项`,{p0:sfForwardedP0}))(sfForwardedParameter(maxItems)))
   return items.map((item, index) => (
     readString(item, `${path}[${index}]`, { max: 160 })
   ))
@@ -634,7 +635,7 @@ function parsePayload<T extends AgentRunEventTypeV1>(
       break
     }
     default:
-      failSchema('unknown_event_type', 'event.type', `未知事件 ${String(type)}`)
+      failSchema('unknown_event_type', 'event.type', ((sfForwardedP02) => new SfForwardedCopy2("/source_5844c2a475990e254a8171e4",`未知事件 ${sfForwardedP02}`,{p0:sfForwardedP02}))(sfForwardedParameter(String(type))))
   }
   return payload as AgentRunEventPayloadByTypeV1[T]
 }

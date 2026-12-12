@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2, captureProjectCopyParameter as sfForwardedParameter } from "../../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError, type ProjectCopyFragment } from '../../../i18n/project-copy-value'
 import type { AgentRunNodeProducerTupleV1 } from '../../types/agent-run'
@@ -44,7 +45,7 @@ export function readString(value: unknown, path: string, options: { max?: number
   if (typeof value !== 'string' || !value.trim()) failSchema('invalid_value', path, new SfForwardedCopy("/source_ab4c035c52656d354bc6f7cf",'必须是非空字符串'))
   const result = value.trim()
   if (options.max != null && result.length > options.max) {
-    failSchema('invalid_value', path, `长度不得超过 ${options.max}`)
+    failSchema('invalid_value', path, ((sfForwardedP0) => new SfForwardedCopy2("/source_307dd4ad3230cac62b86523d",`长度不得超过 ${sfForwardedP0}`,{p0:sfForwardedP0}))(sfForwardedParameter(options.max)))
   }
   return result
 }
@@ -61,7 +62,7 @@ export function readInteger(
 ): number {
   const min = options.min ?? 0
   if (!Number.isInteger(value) || (value as number) < min) {
-    failSchema('invalid_value', path, `必须是大于等于 ${min} 的整数`)
+    failSchema('invalid_value', path, ((sfForwardedP02) => new SfForwardedCopy2("/source_46b1950e9468b08fa9653013",`必须是大于等于 ${sfForwardedP02} 的整数`,{p0:sfForwardedP02}))(sfForwardedParameter(min)))
   }
   return value as number
 }
@@ -79,7 +80,7 @@ export function readEnum<T extends string>(
   path: string,
 ): T {
   if (typeof value !== 'string' || !allowed.includes(value as T)) {
-    failSchema('invalid_value', path, `必须是 ${allowed.join('、')} 之一`)
+    failSchema('invalid_value', path, ((sfForwardedP03) => new SfForwardedCopy2("/source_f7f58c0b1b93aad419974657",`必须是 ${sfForwardedP03} 之一`,{p0:sfForwardedP03}))(sfForwardedParameter(allowed.join('、'))))
   }
   return value as T
 }
