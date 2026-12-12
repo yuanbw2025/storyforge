@@ -9,6 +9,7 @@ import {build} from 'esbuild'
 import ts from 'typescript'
 import {collectCodeText} from './collect-source-text.mjs'
 import {createSourceSymbolChecker} from './project-copy-bindings.mjs'
+import {craftedPromptOrigins,CRAFT_PROMPT_SOURCE} from './project-crafted-prompt-origins.mjs'
 import {parsePromptResource,assertPromptTranslation} from '../../src/i18n/prompt-contract.mjs'
 
 export const BUILTIN_PROMPT_PROJECTION_MANIFEST='docs/roadmap/internationalization-builtin-prompt-manifest.json'
@@ -131,7 +132,10 @@ async function main(){
  const templates=await(await import('data:text/javascript;base64,'+Buffer.from(bundled.outputFiles[0].text).toString('base64'))).load(),sources=new Map(Object.keys(BUILTIN_PROMPT_SOURCE_ROOTS).map(file=>[file,read(file)])),table=JSON.parse(read('i18n/translations.json')),catalog=JSON.parse(read('src/i18n/prompts/catalog.json')),resources=Object.fromEntries(locales.slice(1).map(locale=>[locale,JSON.parse(read(`src/i18n/prompts/${locale}.json`))]))
  const result=builtinPromptProjection({sources,templates,table,catalog,resources}),files=execFileSync('rg',['--files','src','--glob','*.ts','--glob','*.tsx'],{cwd:root,encoding:'utf8'}).trim().split('\n')
  result.literalImporters=builtinPromptLiteralImporters(new Map(files.map(file=>[file,read(file)])))
- const evidence=[...new Set([...Object.keys(BUILTIN_PROMPT_SOURCE_ROOTS),...Object.keys(REVIEWED_BUILTIN_PROMPT_CONSUMERS),'src/lib/ai/prompt-seeds-craft.ts','src/lib/ai/builtin-prompt-content.ts','src/lib/ai/builtin-prompt-signature.ts','src/i18n/content-signature.mjs','src/i18n/prompt-contract.mjs','src/i18n/prompts/catalog.json',...locales.slice(1).map(locale=>`src/i18n/prompts/${locale}.json`),'i18n/translations.json'])]
+ const craft=await craftedPromptOrigins({root,source:read(CRAFT_PROMPT_SOURCE),templates,rows:new Map(table.rows.filter(r=>r[0]==='prompts').map(r=>[r[1].slice(1),r]))})
+ result.sources.push(craft);result.assets=[...new Set([...result.assets,...templates.filter(t=>t.seed.assetId.startsWith('CRAFT-')).map(t=>t.seed.assetId)])].sort()
+ result.boundary+='Closed static craft factory origins are traced through compiled fields with exact full-content restoration.'
+ const evidence=[...new Set([...Object.keys(BUILTIN_PROMPT_SOURCE_ROOTS),...Object.keys(REVIEWED_BUILTIN_PROMPT_CONSUMERS),'src/lib/ai/prompt-seeds-craft.ts','scripts/i18n/project-crafted-prompt-origins.mjs','src/lib/ai/builtin-prompt-content.ts','src/lib/ai/builtin-prompt-signature.ts','src/i18n/content-signature.mjs','src/i18n/prompt-contract.mjs','src/i18n/prompts/catalog.json',...locales.slice(1).map(locale=>`src/i18n/prompts/${locale}.json`),'i18n/translations.json'])]
  result.evidence=evidence.map(file=>({path:file,sha256:sha(read(file))}));result.generatorHash=sha(read('scripts/i18n/project-builtin-prompt-projection.mjs'));const content=JSON.stringify(result,null,2)+'\n',target=path.join(root,BUILTIN_PROMPT_PROJECTION_MANIFEST)
  if(mode==='--write')fs.writeFileSync(target,content);else if(!fs.existsSync(target)||fs.readFileSync(target,'utf8')!==content)throw Error('I18N_BUILTIN_PROMPT_ORIGIN_STALE')
  process.stdout.write(JSON.stringify({assets:result.assets.length,verifiedTemplates:result.verifiedTemplates,sources:result.sources.length,bindings:result.sources.reduce((n,f)=>n+f.bindings.length,0),remaining:result.sources.reduce((n,f)=>n+f.remaining.length,0)})+'\n')

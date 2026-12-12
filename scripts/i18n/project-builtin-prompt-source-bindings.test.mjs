@@ -2,12 +2,12 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { bindCheckedBuiltinPromptSources } from './project-builtin-prompt-source-bindings.mjs'
 
-const files = ['core', 'tools', 'genre-packs', 'genre-packs-extended', 'preparation'].map(name => `src/lib/ai/prompt-seeds-${name}.ts`)
+const files = ['core', 'tools', 'genre-packs', 'genre-packs-extended', 'preparation'].map(name => `src/lib/ai/prompt-seeds-${name}.ts`).concat('src/lib/ai/prompt-seeds-craft.ts')
 const locales = ['zh-CN', 'en', 'fr', 'de', 'it', 'es'], hash = 'a'.repeat(64), textHash = 'b'.repeat(64), proofHash = 'c'.repeat(64)
 function fixture() {
   return { schema: 'storyforge.i18n.builtin-prompt-origins.v1', locales, assets: ['SF.TEST'], generatorHash: 'd'.repeat(64), verifiedTemplates: 1,
-    sources: files.map(source => ({ source, sourceHash: hash, bindings: [{ start: 4, end: 9, textHash,
-      references: [['prompts', '/SF.TEST']], projections: [{ assetId: 'SF.TEST', property: '/name', valueRole: 'native-field',
+    sources: files.map(source => ({ source, sourceHash: hash, ...(source.endsWith('craft.ts') ? {compilerTrace:{templates:1,origins:1,nativeUses:1,fullCompiledContentRestoredExactly:true,staticFactoryOnly:true}} : {}), bindings: [{ start: 4, end: 9, textHash,
+      references: [['prompts', '/SF.TEST']], projections: [{ assetId: 'SF.TEST', property: '/name', valueRole: source.endsWith('craft.ts') ? 'compiled-native-field' : 'native-field',
         localeValueHashes: Object.fromEntries(locales.map(locale => [locale, hash])) }] }] })) }
 }
 function input() {
@@ -35,6 +35,8 @@ test('rejects stale source, spans, missing languages, wrong references and unsup
     m => { m.sources[0].bindings[0].projections[0].property = '/invalid~escape' },
     m => { m.sources[0].bindings[0].projections[0].valueRole = 'stable-select-identity' },
     m => { m.sources[1].source = 'src/unrelated.ts' },
+    m => { m.sources[0].bindings[0].projections[0].valueRole = 'compiled-native-field' },
+    m => { m.sources.at(-1).compilerTrace.fullCompiledContentRestoredExactly = false },
   ]) {
     const manifest = fixture(); change(manifest)
     assert.throws(() => bindCheckedBuiltinPromptSources(input(), manifest, proofHash), /PROOF_INVALID/)

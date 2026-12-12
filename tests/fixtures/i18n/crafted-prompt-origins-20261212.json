@@ -1,0 +1,108 @@
+{
+  "schema": "storyforge.i18n.crafted-prompt-origins.v1",
+  "baseCommit": "5590ba5627a8aa01131550ed49a1d3e5b5f8e968",
+  "status": "compiled-craft-full-instruction-origins-verified;whole-project-pending",
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "182fcfd18a821c1ffe3aee9b7ec83cd40a4b8baeaea228f43ad4260260ccca07",
+    "rows": 78046,
+    "cells": 468276,
+    "missingTranslations": 0,
+    "byteIdenticalToBase": true
+  },
+  "factory": {
+    "source": "src/lib/ai/prompt-seeds-craft.ts",
+    "sha256": "674deffd52ee14f253dd8778f2ec12a7be4da5c9b436da4108f55f3891c147f6",
+    "trace": {
+      "templates": 28,
+      "origins": 161,
+      "nativeUses": 333,
+      "fullCompiledContentRestoredExactly": true,
+      "staticFactoryOnly": true
+    },
+    "canonicalSourceAndRuntimeCodeUnchanged": true,
+    "exactOriginBindings": 161,
+    "completeNativeFields": 178,
+    "manifest": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
+    "manifestHash": "8274c2fa2b8d77ed5d32ff4d60f2edc87c3a46b61abbe60fd292bd798f88dcca",
+    "oldBuiltinOriginsPreserved": 714,
+    "newBuiltinOrigins": 875
+  },
+  "sixColumnCheck": {
+    "assets": 28,
+    "origins": 161,
+    "nativeUses": 333,
+    "uniqueNativeFields": 178,
+    "cells": 1068,
+    "foreignHan": [],
+    "missing": 0,
+    "differences": 0,
+    "locales": [
+      "zh-CN",
+      "en",
+      "fr",
+      "de",
+      "it",
+      "es"
+    ]
+  },
+  "sourceCoverage": {
+    "scope": "Current compiled-factory origin proof and existing exact source increments; not a new whole-repository scan",
+    "summary": {
+      "collectedSourceRows": 62912,
+      "coveredSourceRows": 50429,
+      "unresolvedSourceRows": 12483,
+      "retainedUnusedTranslationRows": 745,
+      "sourceOccurrences": 80868,
+      "boundOccurrences": 63009,
+      "retainedOriginalOccurrences": 1265,
+      "unresolvedOccurrences": 16594,
+      "missingTranslations": 0,
+      "localeRulesPending": 873,
+      "mediaPending": 44,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "errors": []
+  },
+  "proofReuse": {
+    "reason": "Unchanged non-builtin native proofs only; builtin factory proof regenerated and checked separately",
+    "checkedWitnesses": 226,
+    "uniquePaths": 154,
+    "wholeProjectAccepted": false
+  },
+  "verification": {
+    "englishSharedPipeline": {
+      "files": 1,
+      "cases": 1,
+      "shippedTemplates": 251,
+      "mode": "Actual original localizer and renderPrompt, all full bodies and select options; other locale/business cases filtered out",
+      "result": "passed",
+      "skippedUnchangedCases": 53
+    },
+    "nodeContracts": {
+      "cases": 189,
+      "result": "passed",
+      "scope": "Craft origin replay/static-boundary negatives, exact native source binding and affected merge-scope routing"
+    },
+    "lint": {
+      "files": 7,
+      "result": "passed"
+    },
+    "changedSourceGate": {
+      "paths": 207,
+      "unreviewedAdditions": 0
+    },
+    "availability": {
+      "appKeys": 54779,
+      "playerKeys": 30174,
+      "removedDuplicateFlatKeysPerHost": 103,
+      "reason": "Complete native prompt rows replace unused scalar copies; master cells retained and actual lookup references remain projected"
+    },
+    "noModelOrApi": true,
+    "noForegroundBrowser": true
+  },
+  "foreignLocalesReady": false,
+  "wholeProjectAccepted": false
+}

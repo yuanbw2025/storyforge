@@ -15,10 +15,10 @@
     "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 16755,
+    "bindingReviewOccurrences": 16594,
     "boundTableLookupOccurrences": 51189,
     "boundDocumentProjectionOccurrences": 5641,
-    "boundNativePromptProjectionOccurrences": 1972,
+    "boundNativePromptProjectionOccurrences": 2133,
     "boundCanonicalPresentationOccurrences": 4046,
     "retainedHistoricalOriginalOccurrences": 1263,
     "sourceRowsNotInMaster": 0,
@@ -125,8 +125,8 @@
     },
     "builtinPrompts": {
       "manifest": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
-      "manifestHash": "578e41b6c6338c531f4df59b4221402c861ca26b132a9fcd64ff3a0447f60dd6",
-      "generatorHash": "2eb6a13a3578545865f6c5a635eb155f50765eab06bbb18056ffc159723b3e41",
+      "manifestHash": "8274c2fa2b8d77ed5d32ff4d60f2edc87c3a46b61abbe60fd292bd798f88dcca",
+      "generatorHash": "58e31e798db0559d87fe94fbb104dd54239f97d3b9ac0b27e990a0f42fb73db3",
       "locales": [
         "zh-CN",
         "en",
@@ -135,9 +135,9 @@
         "it",
         "es"
       ],
-      "canonicalFiles": 5,
-      "canonicalBindings": 714,
-      "assets": 105,
+      "canonicalFiles": 6,
+      "canonicalBindings": 875,
+      "assets": 133,
       "verifiedTemplates": 251,
       "validation": {
         "script": "scripts/i18n/project-builtin-prompt-projection.mjs",
@@ -1031,30 +1031,23 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "6a0b69f746f5869b040964e6178b53c2225d21df",
+    "baseCommit": "5590ba5627a8aa01131550ed49a1d3e5b5f8e968",
+    "kind": "compiled-craft-prompt-origin-proof",
     "files": [
       {
-        "path": "src/lib/ttrpg/open-contract-parse.ts",
-        "before": {
-          "sha256": "3f7c6d906ad3b89fc2e45f4ea1201f9e07f8c15ef3bb07b087febc020d73f9c1",
-          "occurrences": 22,
-          "pending": 0,
-          "bound": 22
-        },
-        "after": {
-          "sha256": "0505c72f9c3a4214f2a433756cc32756abef81a24c191555cb314a4982dc6127",
-          "occurrences": 22,
-          "pending": 0,
-          "bound": 22
-        }
+        "path": "src/lib/ai/prompt-seeds-craft.ts",
+        "sha256": "674deffd52ee14f253dd8778f2ec12a7be4da5c9b436da4108f55f3891c147f6",
+        "newlyVerifiedOrigins": 161
       }
     ],
+    "previousBuiltinBindings": 714,
+    "builtinBindings": 875,
     "wholeProjectRescanned": false
   },
   "latestProofReuse": {
-    "reason": "Only current direct-reader source increments; all previous native proof manifests, source/runtime and consumer hashes revalidated unchanged",
-    "checkedWitnesses": 253,
-    "uniquePaths": 168,
+    "reason": "Unchanged non-builtin native proofs only; builtin factory proof regenerated and checked separately",
+    "checkedWitnesses": 226,
+    "uniquePaths": 154,
     "wholeProjectAccepted": false
   }
 }

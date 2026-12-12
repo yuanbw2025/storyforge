@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 
 const manifestFile = 'docs/roadmap/internationalization-builtin-prompt-manifest.json'
-const sourceFiles = ['core', 'tools', 'genre-packs', 'genre-packs-extended', 'preparation'].map(name => `src/lib/ai/prompt-seeds-${name}.ts`)
+const sourceFiles = ['core', 'tools', 'genre-packs', 'genre-packs-extended', 'preparation'].map(name => `src/lib/ai/prompt-seeds-${name}.ts`).concat('src/lib/ai/prompt-seeds-craft.ts')
 const locales = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
 const sha = value => createHash('sha256').update(value).digest('hex')
 const isHash = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
@@ -23,13 +23,19 @@ export function bindCheckedBuiltinPromptSources(indexed, manifest, manifestHash)
   const sources = new Map(); let bindings = 0, files = 0
   for (const source of manifest.sources) {
     if (!sourceFiles.includes(source.source) || sources.has(source.source) || !isHash(source.sourceHash) || !Array.isArray(source.bindings)) fail()
+    const craft = source.source === 'src/lib/ai/prompt-seeds-craft.ts'
+    if (craft && (!source.compilerTrace?.fullCompiledContentRestoredExactly || !source.compilerTrace.staticFactoryOnly
+      || !Number.isInteger(source.compilerTrace.templates) || source.compilerTrace.templates < 1
+      || !Number.isInteger(source.compilerTrace.origins) || source.compilerTrace.origins < source.bindings.length
+      || !Number.isInteger(source.compilerTrace.nativeUses) || source.compilerTrace.nativeUses < source.bindings.length)) fail()
     const positions = new Map()
     for (const binding of source.bindings) {
       if (!Number.isInteger(binding.start) || !Number.isInteger(binding.end) || binding.start < 0 || binding.end <= binding.start
         || !isHash(binding.textHash) || !Array.isArray(binding.projections) || !binding.projections.length) fail()
       for (const projection of binding.projections) {
         if (!manifest.assets.includes(projection.assetId) || !validPointer(projection.property) || !hashes(projection.localeValueHashes)
-          || !['stable-select-identity', 'native-field'].includes(projection.valueRole)) fail()
+          || !['stable-select-identity', 'native-field', 'compiled-native-field'].includes(projection.valueRole)) fail()
+        if ((projection.valueRole === 'compiled-native-field') !== craft) fail()
         if (projection.valueRole === 'stable-select-identity' && (!validPointer(projection.displayProperty) || !hashes(projection.displayValueHashes))) fail()
       }
       const references = [...new Set(binding.projections.map(p => p.assetId))].sort().map(id => ['prompts', '/' + id])
