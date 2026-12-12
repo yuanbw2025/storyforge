@@ -1,6 +1,7 @@
+import { getProjectCopy as getSfPanelCopy } from "../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage } from "../i18n/project-copy-react"
 import { useTranslation } from '../i18n'
-import { shortNovelTranslatorV1, shortNovelOwnedLabelV1, shortNovelFailureTextV1, ShortNovelMessageErrorV1 } from '../i18n/short-novel'
+import { shortNovelTranslatorV1, shortNovelFailureTextV1, ShortNovelMessageErrorV1 } from '../i18n/short-novel'
 import { getLang } from '../i18n'
 import { displayBackupSafety } from '../i18n/backup-safety'
 import BrandIcon from '../components/shared/BrandIcon'
@@ -32,22 +33,23 @@ const Studio = lazy(() => import('../components/short-novel/ShortNovelStudio'))
 const Worlds = lazy(() => import('../components/longform/LongformWorlds'))
 const DataManagement = lazy(() => import('../components/data/DataManagementPanel'))
 const Settings = lazy(() => import('../components/settings/SettingsPage'))
-const PAGE_LABELS = [['library','作品库'],['intent','创作意图'],['story','故事设计'],['chapters','章节卡'],['editor','正文'],['review','全篇审校'],['versions','版本与导出'],['derive','扩展与派生'],['community','社区与发行'],['settings','通用设置']] as const
+
 const stages: Record<string,Stage> = {intent:'brief',story:'design',chapters:'plan',editor:'draft',review:'review',versions:'release'}
 const PAGE_DESCRIPTIONS: Record<string,string> = {
-  intent:'填写故事前提、核心变化、主导情绪、读者与叙事承诺，确认这篇故事的创作方向。',
-  story:'安排主人公的欲望、压力、升级、转折、高潮选择与结尾余韵。',
-  chapters:'为 3～8 章安排叙事目标、开场压力、冲突、转折、离场状态与字数预算。',
-  editor:'选择一章写作或生成候选。逐章确认，保留每次编辑与修改。',
-  review:'通读全篇，依据原文证据处理问题；选择问题后可以生成整章重写候选。',
-  versions:'检查完成条件，封存不可变版本，导出 Markdown、TXT、JSON，或备份整个作品。',
-  derive:'将短篇扩写为长篇，或从已确认内容派生独立世界。',
-  community:'管理这部作品派生的世界与本地分享包。',
+  get intent() { return getSfPanelCopy().text("/source_1186a874e6a2c74379976e7f") },
+  get story() { return getSfPanelCopy().text("/source_b681f74e445377de4c1b5cfd") },
+  get chapters() { return getSfPanelCopy().text("/source_3fd651991ec70daf6496947a") },
+  get editor() { return getSfPanelCopy().text("/source_9e55651756546b82a1e46a9f") },
+  get review() { return getSfPanelCopy().text("/source_771b149573891aa9c7f4c775") },
+  get versions() { return getSfPanelCopy().text("/source_adba9dd4fe8ca27fb8851a9b") },
+  get derive() { return getSfPanelCopy().text("/source_31010557a47b4e1c1388d24b") },
+  get community() { return getSfPanelCopy().text("/source_d0b369e95a5722263ff52f72") },
 }
 export default function ShortformPage() {
   const { lang } = useTranslation(), t = shortNovelTranslatorV1(lang)
-  const pages = PAGE_LABELS.map(([id, label]) => [id, shortNovelOwnedLabelV1(lang, label)] as const)
-  const descriptions = Object.fromEntries(Object.entries(PAGE_DESCRIPTIONS).map(([id, value]) => [id, shortNovelOwnedLabelV1(lang, value)]))
+const PAGE_LABELS = [['library',getSfPanelCopy().text("/source_2c365332399254610edfa825")],['intent',getSfPanelCopy().text("/source_57e500d6b6ec7d52c5e70cee")],['story',getSfPanelCopy().text("/source_a4b297949d88da35cc5df7a5")],['chapters',getSfPanelCopy().text("/source_2f5d8988a80f67e54204b14b")],['editor',getSfPanelCopy().text("/source_7e2474c0a253d41e8bafb560")],['review',getSfPanelCopy().text("/source_4920b795793added40d785eb")],['versions',getSfPanelCopy().text("/source_2caa932a21ab2adc452c1818")],['derive',getSfPanelCopy().text("/source_310dc97b342c1ec7e67b32f7")],['community',getSfPanelCopy().text("/source_ee82eca57a98435ceef60e8d")],['settings',getSfPanelCopy().text("/source_bc9dc0b7a613a2eb8ecf0efb")]] as const
+  const pages = PAGE_LABELS
+  const descriptions = PAGE_DESCRIPTIONS
   const { navigation: productNavigation, t: navigationText } = useProductNavigation()
   const { pageId = 'library' } = useParams()
   const current = pages.some(([id])=>id===pageId) ? pageId : 'library'

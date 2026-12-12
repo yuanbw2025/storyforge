@@ -850481,6 +850481,26 @@
       "Szenen",
       "Scene",
       "Escenas"
+    ],
+    [
+      "domain:project-source",
+      "/source_8e62706be45c991e7913bf07",
+      "可选条件",
+      "Availability condition",
+      "Condition de disponibilité",
+      "Verfügbarkeitsbedingung",
+      "Condizione di disponibilità",
+      "Condición de disponibilidad"
+    ],
+    [
+      "domain:project-source",
+      "/source_54f0a30e38d15b1a312650a4",
+      "支持",
+      "Supports",
+      "Soutient",
+      "Unterstützt",
+      "Sostiene",
+      "Respalda"
     ]
   ]
 }

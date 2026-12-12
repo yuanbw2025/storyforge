@@ -1,3 +1,5 @@
+import { changeLanguage } from '../../src/i18n'
+import { getProjectCopy } from '../../src/i18n/project-copy-browser'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -7,7 +9,7 @@ import type { CommercialListingV1 } from '../../src/lib/commercial/authority'
 import type { ProductDistributionBundleV1 } from '../../src/lib/product-platform/distribution-bundle'
 import type { TextAdventureCommunityPackageV1 } from '../../src/lib/adventure/community-package'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
 
 const RELEASE = 'a'.repeat(64)
 const listing: CommercialListingV1 = {
@@ -135,8 +137,35 @@ describe('PLATFORM-1E · Marketplace product UI', () => {
     await db.delete(); await db.open()
     host = document.createElement('div'); document.body.append(host); root = createRoot(host)
   })
-  afterEach(async () => { await act(async () => root.unmount()); host.remove() })
+  afterEach(async () => { await act(async () => root.unmount()); host.remove(); await changeLanguage('zh-CN'); vi.unstubAllGlobals() })
   afterAll(() => db.close())
+
+  it('keeps a rejected English download and original catalog/input while its project warning switches display languages', async () => {
+    history.replaceState(null, '', '/?i18nPreview=1')
+    await changeLanguage('en')
+    const network = vi.fn(() => { throw Error('NO_NETWORK_OR_MODEL') }); vi.stubGlobal('fetch', network)
+    const fake = client(), importBundle = vi.fn(), original = JSON.stringify(listing)
+    fake.downloadRelease.mockRejectedValue(Object.assign(new Error('original server diagnostic'), { code: 'entitlement_required' }))
+    await act(async () => { root.render(createElement(MarketplacePanel, { client: fake as never, scope: { projectId: 1, worldId: 2, workId: 3 }, importBundle })); await settle() })
+    const input = host.querySelector<HTMLInputElement>('input[type="password"]')!
+    await act(async () => setInput(input, 'token-ui-example-only'))
+    const refresh = [...host.querySelectorAll('button')].find(node => node.textContent?.includes(getProjectCopy().text('/source_6e57afd2070814d2db6d10ce', { p0: '' }).trim()))
+    const downloadText = getProjectCopy().text('/source_a8badd531a755b56569b18b7', { p0: '' }).trim()
+    expect(refresh).toBeDefined()
+    await act(async () => { refresh!.click(); await settle() })
+    await waitFor(() => expect(host.textContent).toContain(listing.title))
+    const download = [...host.querySelectorAll('button')].find(node => node.textContent?.includes(downloadText))!
+    await act(async () => { download.click(); await settle() })
+    await waitFor(() => expect(fake.downloadRelease).toHaveBeenCalledOnce())
+    const reads = fake.discover.mock.calls.length, originalInput = input.value
+    for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+      await act(async () => { await changeLanguage(locale) })
+      expect(host.textContent).toContain(getProjectCopy().text('/source_0aff434889c36772d244edd4'))
+      expect(host.textContent).toContain(listing.title); expect(input.isConnected).toBe(true); expect(input.value).toBe(originalInput)
+    }
+    expect(fake.downloadRelease).toHaveBeenCalledOnce(); expect(fake.acquire).not.toHaveBeenCalled(); expect(importBundle).not.toHaveBeenCalled(); expect(fake.discover).toHaveBeenCalledTimes(reads)
+    expect(JSON.stringify(listing)).toBe(original); expect(network).not.toHaveBeenCalled()
+  })
 
   it('发现付费发行物、以内存凭据建单，并只把 HTTPS 结账链接交给显式用户点击', async () => {
     const fake = client()

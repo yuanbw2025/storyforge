@@ -1,6 +1,7 @@
+import { getProjectCopy as getSfPanelCopy } from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useTranslation, getLang } from '../../i18n'
-import { shortNovelTranslatorV1, shortNovelOwnedLabelV1, shortNovelFailureTextV1, ShortNovelMessageErrorV1, shortNovelNoticeTextV1, shortNovelEnumLabelV1 } from '../../i18n/short-novel'
+import { shortNovelTranslatorV1, shortNovelFailureTextV1, ShortNovelMessageErrorV1, shortNovelNoticeTextV1, shortNovelEnumLabelV1 } from '../../i18n/short-novel'
 import type { LangCode } from '../../i18n/catalog'
 import { htmlToPlainText } from '../../lib/utils/html'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -58,12 +59,12 @@ interface Props { project: Project; scope: WorkspaceScope; activeStage?: Stage; 
 export type Stage = 'brief' | 'design' | 'plan' | 'draft' | 'review' | 'release'
 
 const STAGES: Array<{ id: Stage; label: string; note: string }> = [
-  { id: 'brief', label: '创作意图', note: '核心变化与承诺' },
-  { id: 'design', label: '故事设计', note: '压力、转折与余韵' },
-  { id: 'plan', label: '章节卡', note: '目标、冲突与字数' },
-  { id: 'draft', label: '正文', note: '逐章生成与编辑' },
-  { id: 'review', label: '全篇审校', note: '证据化问题与修订' },
-  { id: 'release', label: '发布', note: '冻结版本与导出' },
+  { id: 'brief', get label() { return getSfPanelCopy().text("/source_57e500d6b6ec7d52c5e70cee") }, get note() { return getSfPanelCopy().text("/source_7c23b55c49a97ba0e161f6e3") } },
+  { id: 'design', get label() { return getSfPanelCopy().text("/source_a4b297949d88da35cc5df7a5") }, get note() { return getSfPanelCopy().text("/source_890fe6e5a9c5f692173b2d6d") } },
+  { id: 'plan', get label() { return getSfPanelCopy().text("/source_2f5d8988a80f67e54204b14b") }, get note() { return getSfPanelCopy().text("/source_d72640522fabec8cb5174193") } },
+  { id: 'draft', get label() { return getSfPanelCopy().text("/source_7e2474c0a253d41e8bafb560") }, get note() { return getSfPanelCopy().text("/source_f96ab61f40ab6957da8f8615") } },
+  { id: 'review', get label() { return getSfPanelCopy().text("/source_4920b795793added40d785eb") }, get note() { return getSfPanelCopy().text("/source_bb4e822cdf13071ce0a386ae") } },
+  { id: 'release', get label() { return getSfPanelCopy().text("/source_f4f9c6b1712aaf65cefa10ca") }, get note() { return getSfPanelCopy().text("/source_86498ee9ed5c9a347479482e") } },
 ]
 
 const PHASE_STAGE: Record<ShortNovelProductionV1['phase'], Stage> = {
@@ -122,7 +123,7 @@ function reviewDraft(): ShortNovelReviewV1 { return { version: 1, summary: '', s
 
 export default function ShortNovelStudio({ project, scope, activeStage, onStageChange, structured = false }: Props) {
   const { lang } = useTranslation(), t = shortNovelTranslatorV1(lang)
-  const stages = STAGES.map(item => ({ ...item, label: shortNovelOwnedLabelV1(lang, item.label), note: shortNovelOwnedLabelV1(lang, item.note) }))
+  const stages = STAGES
   const [production, setProduction] = useState<(ShortNovelProductionV1 & { id: number }) | null>(null)
   const [snapshot, setSnapshot] = useState<ShortNovelManuscriptSnapshotV1 | null>(null)
   const [completion, setCompletion] = useState<ShortNovelCompletionReportV1 | null>(null)

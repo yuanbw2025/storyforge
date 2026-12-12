@@ -1,3 +1,6 @@
+import { getProjectCopy as getSfPanelCopy } from "../../i18n/project-copy-browser"
+import { ProjectCopyText as SfPanelText } from "../../i18n/project-copy-value"
+import { preserveProjectUiMessage as preserveSfPanelMessage, type ProjectUiMessage as SfPanelUiMessage } from "../../i18n/project-message-state"
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale} from "../../i18n"
@@ -61,11 +64,11 @@ interface LocalReleaseView {
 }
 
 const PRODUCT_OPTIONS: Array<{ value: '' | ProductionProductKindV1; label: string }> = [
-  { value: '', label: '全部产品' }, { value: 'ttrpg', label: '跑团战役' },
-  { value: 'character-interaction', label: '角色互动' },
-  { value: 'ai-town', label: '后日谈 AI 小镇' },
-  { value: 'text-adventure', label: '文字冒险' }, { value: 'avg', label: 'AVG / Galgame' },
-  { value: 'text-open-world', label: '文字开放世界' },
+  { value: '', get label() { return getSfPanelCopy().text("/source_474fdad251a8e86dfaf313b7") } }, { value: 'ttrpg', get label() { return getSfPanelCopy().text("/source_3076438c9a44d4619c3c9cc0") } },
+  { value: 'character-interaction', get label() { return getSfPanelCopy().text("/source_1bf917721df977c38b607462") } },
+  { value: 'ai-town', get label() { return getSfPanelCopy().text("/source_97eb08285a3ab20069ed81e5") } },
+  { value: 'text-adventure', get label() { return getSfPanelCopy().text("/source_fdd98c4e5429081e3775c316") } }, { value: 'avg', get label() { return getSfPanelCopy().text("/source_c5c843abba1b80128e2e29f3") } },
+  { value: 'text-open-world', get label() { return getSfPanelCopy().text("/source_78aae56382b0cb425ad90007") } },
 ]
 
 function releaseView(row: ProductRelease): LocalReleaseView | null {
@@ -91,11 +94,11 @@ function price(listing: CommercialListingV1): string {
   }).format(listing.amountMinor / 100)
 }
 
-function messageOf(error: unknown): string {
+function messageOf(error: unknown): SfPanelUiMessage {
   const typed = error as Partial<CommercialHttpErrorV1>
-  if (typed.code === 'entitlement_required') return '当前账号尚未拥有这个发行物，请先领取或完成支付。'
-  if (typed.code === 'release_delivery_missing') return '发行物仍在处理或尚未上传，请稍后重试。'
-  return error instanceof Error ? error.message.replace(/^\[[^\]]+\]\s*/, '') : String(error)
+  if (typed.code === 'entitlement_required') return new SfPanelText("/source_0aff434889c36772d244edd4", "当前账号尚未拥有这个发行物，请先领取或完成支付。")
+  if (typed.code === 'release_delivery_missing') return new SfPanelText("/source_e1594e30812e5b4dae255756", "发行物仍在处理或尚未上传，请稍后重试。")
+  return preserveSfPanelMessage(error, error instanceof Error ? error.message.replace(/^\[[^\]]+\]\s*/, '') : String(error))
 }
 
 export default function MarketplacePanel(props: {
@@ -222,7 +225,7 @@ export default function MarketplacePanel(props: {
     if (!selected) return
     setTextAdventureCandidate(null)
     setCreatorTitle(selected.title)
-    setCreatorSummary(`${selected.title} · StoryForge 不可变发行版本`)
+    setCreatorSummary(getSfPanelCopy().text("/source_e48c235ad79969aefd5617a9", {p0: selected.title}))
     submission.current = null
   }, [localReleases, selectedReleaseId])
 

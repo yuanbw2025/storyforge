@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfPanelCopy } from "../../i18n/project-copy-browser"
 import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -79,7 +80,7 @@ export default function BuildInspector({
 
  const sfDisplayCopy2=useSfDisplayCopy2()
 const KINDS: Record<string, string> = {
-  background: "背景",
+  background: getSfPanelCopy().text("/source_bc0bc9f340ae92372220f467"),
   "character-pose": sfDisplayCopy2.text("/source_82d38587d720c0a1bb0e8823"),
   "character-expression": sfDisplayCopy2.text("/source_fd348c0376af87cb8e0e7d05"),
   cg: "CG",
@@ -382,7 +383,7 @@ const CUES: Record<string, string> = {
                     p.narrative.nodes.push({
                       key,
                       kind: "scene",
-                      title: "新场景",
+                      title: getSfPanelCopy().text("/source_23fa081d5d187254c8ed36bd"),
                       summary: "",
                       conditionJson: "{}",
                       effectsJson: "[]",
@@ -396,12 +397,12 @@ const CUES: Record<string, string> = {
               {node && (
                 <article className="avg-editor-card">
                   <div className="avg-form">
-                    {field("场景名称", node.title, (n, v) => {
+                    {field(getSfPanelCopy().text("/source_dd65c3d243844ec346accd1d"), node.title, (n, v) => {
                       n.narrative.nodes.find((x) => x.key === selected)!.title =
                         v;
                     })}
                     {field(
-                      "场景摘要",
+                      getSfPanelCopy().text("/source_1dae57cc0be4110357212754"),
                       node.summary,
                       (n, v) => {
                         n.narrative.nodes.find(
@@ -450,13 +451,13 @@ const CUES: Record<string, string> = {
                             </option>
                           ))}
                         </select>)}} /></label>
-                      {field("说话角色标识", b.speakerKey ?? "", (n, v) => {
+                      {field(getSfPanelCopy().text("/source_83ccb2a9c2cd0677f902ffdd"), b.speakerKey ?? "", (n, v) => {
                         n.narrative.beats.find(
                           (x) => x.beatKey === b.beatKey,
                         )!.speakerKey = v || null;
                       })}
                       {field(
-                        "内容",
+                        getSfPanelCopy().text("/source_cf6517e8dfd9805afe38ee99"),
                         b.text,
                         (n, v) => {
                           n.narrative.beats.find(
@@ -514,7 +515,7 @@ const CUES: Record<string, string> = {
                           nodeKey: selected,
                           kind: "narration",
                           speakerKey: null,
-                          text: "新段落",
+                          text: getSfPanelCopy().text("/source_fcb6854858a5c42fc3c42f3c"),
                           order: beats.length,
                         }),
                       )
@@ -526,7 +527,7 @@ const CUES: Record<string, string> = {
                     .filter((c) => c.sourceNodeKey === selected)
                     .map((c) => (
                       <div className="avg-editor-card" key={c.choiceKey}>
-                        {field("选择文字", c.text, (n, v) => {
+                        {field(getSfPanelCopy().text("/source_409a5ada264d3d3bf647fa9d"), c.text, (n, v) => {
                           n.narrative.choices.find(
                             (x) => x.choiceKey === c.choiceKey,
                           )!.text = v;
@@ -573,10 +574,10 @@ const CUES: Record<string, string> = {
                               key={key}
                               label={
                                 key === "effectsJson"
-                                  ? "选择产生的效果"
+                                  ? getSfPanelCopy().text("/source_b0ea0a73996b176349115fee")
                                   : key === "displayConditionJson"
-                                    ? "显示条件"
-                                    : "可选条件"
+                                    ? getSfPanelCopy().text("/source_d9aa650f3fcd4dce275e5926")
+                                    : getSfPanelCopy().text("/source_8e62706be45c991e7913bf07")
                               }
                               value={JSON.parse(c[key])}
                               onChange={(v) =>
@@ -621,7 +622,7 @@ const CUES: Record<string, string> = {
                         n.narrative.choices.push({
                           choiceKey: `choice.${crypto.randomUUID()}`,
                           sourceNodeKey: selected,
-                          text: "新的选择",
+                          text: getSfPanelCopy().text("/source_2af69e27252525a6747941f2"),
                           description: "",
                           unavailableReason: "",
                           targetNodeKey: target,
@@ -892,12 +893,12 @@ const CUES: Record<string, string> = {
                         {KINDS[a.kind]} · {Math.round(a.byteSize / 1024)} KB
                       </p>
                       <p><SfProjectMessage id="/source_277c7c21633dbf4989a99f10" params={{p0: (a.license)}} /></p>
-                      {field("替代文字", a.altText, (n, v) => {
+                      {field(getSfPanelCopy().text("/source_44f78ce625aea89b106b3847"), a.altText, (n, v) => {
                         n.presentation!.assets.find(
                           (x) => x.assetKey === a.assetKey,
                         )!.altText = v;
                       })}
-                      {field("角色绑定", a.characterTag, (n, v) => {
+                      {field(getSfPanelCopy().text("/source_e0ef71699723f1c1c24f9aca"), a.characterTag, (n, v) => {
                         n.presentation!.assets.find(
                           (x) => x.assetKey === a.assetKey,
                         )!.characterTag = v;

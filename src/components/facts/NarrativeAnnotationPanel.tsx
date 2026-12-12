@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfPanelCopy } from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useTranslation } from '../../i18n'
 import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
@@ -20,7 +21,7 @@ import { buildRagLibrary, ragLibraryFieldLabelForDisplay, ragLibrarySourceLabelF
 import { REGISTRY_BY_NAME } from '../../lib/registry/project-tables'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useWorldGroupStore } from '../../stores/world-group'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../../lib/ai/config-readiness'
+import { getAIConfigRequiredError, isAIConfigReady } from '../../lib/ai/config-readiness'
 import { canonicalNarrativeJsonV1 } from '../../lib/world-engine/narrative-json'
 import type { NarrativeAnnotationProposalV1 } from '../../lib/world-engine/narrative-domain-candidate'
 import { creativeArtifactCanAdoptV1 } from '../../lib/agent/creative-reliability'
@@ -55,7 +56,7 @@ function getNarrativeEnums(): Record<string, Record<string, string>> {
   attitude: { know: copy.text("/source_d7b6472b11240bd231fedbae"), believe: copy.text("/source_34241e377625e23c49ba5f15"), doubt: copy.text("/source_e738a91616ffca68198e7e1f"), unaware: copy.text("/source_89df5a935f92c2cb366ea26f") },
   transition: { acquire: copy.text("/source_81eb38f7759c9ce9bf32a871"), revise: copy.text("/source_bb5315f05b14fcc08cb061e1"), forget: copy.text("/source_e67024e284ae717872e4337c"), 'deny-awareness': copy.text("/source_ecf011ec77f719a55c400c7a") },
   eventType: { action: copy.text("/source_253fb75906c692ba3b0a4ab7"), observation: copy.text("/source_f262badacb76ab43faaefdb3"), communication: copy.text("/source_f74b6469c3b0755d3c83a51b") },
-  supportRole: { supports: copy.text("/source_d18e5173bf2c43324f86508f"), contradicts: copy.text("/source_a1e9f4ed43a629fe541361f5"), context: copy.text("/source_cc2849f44d00925110bb25bc") },
+  supportRole: { supports: copy.text("/source_54f0a30e38d15b1a312650a4"), contradicts: copy.text("/source_a1e9f4ed43a629fe541361f5"), context: copy.text("/source_cc2849f44d00925110bb25bc") },
   endMeaning: { known: copy.text("/source_5c77fa61d1d85d7b79b742ea"), open: copy.text("/source_c9804277773f11cd26980e9f"), unknown: copy.text("/source_29a35eccc23a0633c0e2f09e") },
   polarity: { positive: copy.text("/source_7f08691de6e73f12743745ac"), negative: copy.text("/source_03824032b2439d4c6bfbfbff") },
   developmentType: { thread: copy.text("/source_c71efbd0d335e0913f2f6b2d"), goal: copy.text("/source_5ff3eb2b714fce20590d97d4"), conflict: copy.text("/source_4ade93319dec35c842ab01f9"), commitment: copy.text("/source_a2335f3879b766e8ae45ece6"), foreshadow: copy.text("/source_be43b8623bc39d80e135142e") },
@@ -93,7 +94,7 @@ function ProposalValue({ value, name, path, names, disabled, readOnly = false, c
   }
   if (name === 'fieldPointer') return <p className="text-xs text-text-muted">{label}：{String(value).replace(/^\//, '')}</p>
   const options = name === 'role' && path.includes('narrativeDependenciesV1')
-    ? { supports: '支持', contradicts: '反驳', 'derived-from': '推导自', causes: '导致', requires: '需要' } : ENUMS[name]
+    ? { supports: getSfPanelCopy().text("/source_54f0a30e38d15b1a312650a4"), contradicts: getSfPanelCopy().text("/source_a1e9f4ed43a629fe541361f5"), 'derived-from': getSfPanelCopy().text("/source_1d696cb67f0bb2f9d55e40af"), causes: getSfPanelCopy().text("/source_2bb577ecfc1a692ad9749330"), requires: getSfPanelCopy().text("/source_c9e9a062f5d588f3adb48145") } : ENUMS[name]
   if (readOnly) return <p className="whitespace-pre-wrap text-sm">{label}：{options?.[String(value)] ?? (typeof value === 'boolean' ? value ? <SfProjectMessage3 id="/source_d808f124af1f005a2bb4b9a8" /> : <SfProjectMessage3 id="/source_9186c19174b82230df4ed7c8" /> : String(value))}</p>
   return <label className="block space-y-1 text-sm"><span>{label}</span>
     {options ? <select aria-label={label} className={control} value={String(value)} disabled={disabled} onChange={event => change(event.target.value)}>
@@ -174,7 +175,7 @@ export default function NarrativeAnnotationPanel({ project, onBack }: { project:
   }
   const generate = () => act(async () => {
     if (!scope || !targetEntry) return
-    if (!isAIConfigReady(config)) throw new Error(getAIConfigRequiredMessage(config))
+    if (!isAIConfigReady(config)) throw getAIConfigRequiredError(config)
     const work = await db.works.get(scope.workId)
     if (!work) throw new SfProjectCopyError("/source_f760417032fa9e171ca64c59", '当前作品不存在')
     const generated = await generateNarrativeAnnotationCandidateV1({ scope, aiConfig: config, instruction,
@@ -189,10 +190,10 @@ export default function NarrativeAnnotationPanel({ project, onBack }: { project:
     {message && <p role="status" className="rounded border border-border p-3 text-sm whitespace-pre-wrap">{message}</p>}
     {runs.length > 0 && <label className="block text-sm"><SfProjectMessage id="/source_2362f5005d4698eed0c66130" params={{p0: (<select className={control} value={run?.snapshot.run.id ?? ''} disabled={busy}
       onChange={event => void act(async () => { if (scope) await refresh(scope, Number(event.target.value)) })}>
-      <option value="" disabled><SfProjectMessage id="/source_70c00c891230dae5e0797458" /></option>{runs.map(item => <option value={item.id} key={item.id}><SfProjectMessage id="/source_d215805fa582424fd478e913" params={{p0: (item.id), p1: (({ completed: sfDisplayCopy.text("/source_682f63b31ebf5287eab6f67f"), cancelled: sfDisplayCopy.text("/source_b6719689189554a458cc745a"), awaiting_confirmation: sfDisplayCopy.text("/source_7bf25421c6df4ad7e2aaf246"), paused: '需要处理', running: '未完成' } as Record<string, string>)[item.status] ?? getSfHelperCopy().text("/source_f7880145199550cbed919277"))}} /></option>)}
+      <option value="" disabled><SfProjectMessage id="/source_70c00c891230dae5e0797458" /></option>{runs.map(item => <option value={item.id} key={item.id}><SfProjectMessage id="/source_d215805fa582424fd478e913" params={{p0: (item.id), p1: (({ completed: sfDisplayCopy.text("/source_682f63b31ebf5287eab6f67f"), cancelled: sfDisplayCopy.text("/source_b6719689189554a458cc745a"), awaiting_confirmation: sfDisplayCopy.text("/source_7bf25421c6df4ad7e2aaf246"), paused: getSfPanelCopy().text("/source_2c93c5f8368c2f8af59e4502"), running: getSfPanelCopy().text("/source_f9a2dd40318078b2ad027717") } as Record<string, string>)[item.status] ?? getSfHelperCopy().text("/source_f7880145199550cbed919277"))}} /></option>)}
     </select>)}} /></label>}
     {run && <article className="space-y-4 rounded border border-border p-4">
-      <h2 className="font-medium">{run.candidate ? '候选版本 ' + run.candidate.revision : <SfProjectMessage2 id="/source_4428978835d70ec5fb126bbf" />}</h2>
+      <h2 className="font-medium">{run.candidate ? getSfPanelCopy().text("/source_899e08903b10017df42aa614", {p0: run.candidate.revision}) : <SfProjectMessage2 id="/source_4428978835d70ec5fb126bbf" />}</h2>
       <p className="text-sm text-text-muted">{run.staleReason ? <SfProjectMessage2 id="/source_adafe422f22be9525469b7f8" />
         : reviewable ? <SfProjectMessage2 id="/source_be47ad9ddbb80959f92b08b2" /> : run.needsReverification ? <SfProjectMessage2 id="/source_6f69dcebc8ffe7dfb780c3f4" />
         : run.snapshot.projection.state === 'completed' ? <SfProjectMessage2 id="/source_72f60266f745e5164d9c1d4d" /> : <SfProjectMessage2 id="/source_89caaa4978bb84a21078bbd4" />}</p>

@@ -22631,7 +22631,7 @@
     },
     {
       "file": "src/pages/ShortformPage.tsx",
-      "contentHash": "95319699b1f0d72d4cdb57a3d1be416c49cf42faf821d9b7a31b005f927d5cb2",
+      "contentHash": "fa4e241ef3ae9846900ed2bd507798bc4167648a52c8f00c256a051930e7d267",
       "literalHash": "a87118d0c7bf47a98fa03ae1a3ac5ce794682efbc6ad72107a5bdc5105ba35e8",
       "count": 1,
       "category": "machine-contract",
@@ -22652,6 +22652,10 @@
         {
           "path": "tests/fixtures/i18n/project-display-map-retained-review-v1.json",
           "sha256": "5543858b59959a023a1a48cb3ea45385703663c385b3c3e52199d01ad1408b5b"
+        },
+        {
+          "path": "tests/fixtures/i18n/product-panel-retained-route-20261213.json",
+          "sha256": "e7844a559b24897c1f1028d4379f6c8a4c9c6b6ad2d2bfb99a9f64192abe175a"
         }
       ]
     },

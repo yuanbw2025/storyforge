@@ -1,3 +1,6 @@
+import { getProjectCopy as getSfPanelCopy } from "../../i18n/project-copy-browser"
+import { ProjectCopyText as SfPanelText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfPanelMessage, preserveProjectUiMessage as preserveSfPanelMessage, useProjectMessageState as useSfPanelMessageState } from "../../i18n/project-message-state"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -13,7 +16,7 @@ import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectC
  * - 相关伏笔（埋设/呼应/回收）
  * - 场景地点 + 情绪走向
  */
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { X, MapPin, Users, BookOpen, Zap, TrendingUp, Bookmark } from 'lucide-react'
 import { useDetailedOutlineStore } from '../../stores/detailed-outline'
 import { useCharacterStore } from '../../stores/character'
@@ -34,11 +37,11 @@ interface Props {
 }
 
 const EMOTION_LABELS: Record<EmotionArc, { label: string; color: string }> = {
-  rising:  { label: '📈 情绪升温', color: 'text-success' },
-  falling: { label: '📉 情绪降温', color: 'text-info' },
-  flat:    { label: '➡️ 平稳叙事', color: 'text-text-muted' },
-  wave:    { label: '🌊 起伏波动', color: 'text-warning' },
-  climax:  { label: '⚡ 全程高潮', color: 'text-error' },
+  rising:  { get label() { return getSfPanelCopy().text("/source_07e438ec0475317ac1a8ddb7") }, color: 'text-success' },
+  falling: { get label() { return getSfPanelCopy().text("/source_76882bb5330722f6aada004c") }, color: 'text-info' },
+  flat:    { get label() { return getSfPanelCopy().text("/source_53b7f840409de13530bf366b") }, color: 'text-text-muted' },
+  wave:    { get label() { return getSfPanelCopy().text("/source_f99730a83f7de6b0e55a6fa9") }, color: 'text-warning' },
+  climax:  { get label() { return getSfPanelCopy().text("/source_712ba0479edb9deb5f67d637") }, color: 'text-error' },
 }
 
 const PACE_COLORS: Record<ScenePace, string> = {
@@ -53,7 +56,7 @@ const PACE_COLORS: Record<ScenePace, string> = {
 export default function OutlinePreview({ outlineNodeId, onClose }: Props) {
  const sfDisplayCopy=useSfDisplayCopy()
 const PACE_LABELS: Record<ScenePace, string> = {
-  slow: '慢', medium: '中', fast: '快', climax: sfDisplayCopy.text("/source_a3dd2da9ba4c82368d19cbc4"),
+  slow: getSfPanelCopy().text("/source_10ffd2636b0db642b0bc3733"), medium: getSfPanelCopy().text("/source_ed420b1dd2740b8fff6c0139"), fast: getSfPanelCopy().text("/source_63aafe3681387b29ab3e7c1a"), climax: sfDisplayCopy.text("/source_a3dd2da9ba4c82368d19cbc4"),
 }
 
   const sfProjectCopy2 = useSfProjectCopy2()
@@ -72,7 +75,7 @@ const PACE_LABELS: Record<ScenePace, string> = {
 
   // FB-3:章节大纲(摘要)可手动编辑 —— 此前只读显示,用户无法改了再用。
   const localSave = useAuthorRecordSavesV1('outlineNodes', node)
-  const [closeError, setCloseError] = useState('')
+  const [closeError, setCloseError] = useSfPanelMessageState('')
 
   // 查找关联角色
   const appearingChars = useMemo(() => {
@@ -121,7 +124,7 @@ const PACE_LABELS: Record<ScenePace, string> = {
           <h3 className="text-sm font-bold text-text-primary">{node.title}</h3>
         </div>
         <button aria-label={sfProjectCopy.text("/source_313c9abaca1cce5cf44876d7")} onClick={() => {
-          void flushPendingEditsV1().then(onClose).catch(cause => setCloseError(cause instanceof Error ? cause.message : '章节摘要尚未保存，输入已保留。'))
+          void flushPendingEditsV1().then(onClose).catch(cause => setCloseError(preserveSfPanelMessage(cause, cause instanceof Error ? cause.message : new SfPanelText("/source_c08d495786d3b74f1a120837", "章节摘要尚未保存，输入已保留。"))))
         }} className="p-1 text-text-muted hover:text-text-primary rounded transition-colors">
           <X className="w-4 h-4" />
         </button>
@@ -201,10 +204,10 @@ const PACE_LABELS: Record<ScenePace, string> = {
             <SectionLabel icon={<Bookmark className="w-3 h-3" />} label={sfProjectCopy2.text("/source_9ad670541ba92bb1cf60b4aa", {p0: (`${(allForeshadows.length)}`)})} />
             <div className="space-y-1">
               {allForeshadows.map(f => {
-                let role = ''
-                if (chapterId != null && f.plantChapterId === chapterId) role = '埋设'
-                else if (chapterId != null && (f.resolveChapterId === chapterId || f.expectedResolveChapterId === chapterId)) role = '回收'
-                else role = '呼应'
+                let role: string | SfPanelText = ''
+                if (chapterId != null && f.plantChapterId === chapterId) role = new SfPanelText("/source_1267498820d61344ec5cf762", "埋设")
+                else if (chapterId != null && (f.resolveChapterId === chapterId || f.expectedResolveChapterId === chapterId)) role = new SfPanelText("/source_52ebc60e96e66fe6e42980de", "回收")
+                else role = new SfPanelText("/source_016deee9c1c2452f7f6fb1a8", "呼应")
 
                 const roleColors: Record<string, string> = {
                   '埋设': 'bg-info/15 text-info',
@@ -214,7 +217,7 @@ const PACE_LABELS: Record<ScenePace, string> = {
 
                 return (
                   <div key={f.id} className="flex items-center gap-2 text-xs">
-                    <span className={`px-1.5 py-0.5 rounded text-[10px] ${roleColors[role] || ''}`}>{role}</span>
+                    <span className={`px-1.5 py-0.5 rounded text-[10px] ${roleColors[String(role)] || ''}`}>{renderSfPanelMessage(role)()}</span>
                     <span className="text-text-primary font-medium">{f.name}</span>
                     <span className="text-text-muted truncate flex-1">{f.description}</span>
                   </div>

@@ -24,7 +24,7 @@ import {
 } from '../../lib/agent/run/cultivation-progress-extraction-durable'
 import { htmlToPlainText } from '../../lib/utils/html'
 import { resolveRequestConfig } from '../../lib/ai/client'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../../lib/ai/config-readiness'
+import { getAIConfigRequiredCopy, isAIConfigReady } from '../../lib/ai/config-readiness'
 import { resolveScopeLike } from '../../lib/workspace/scope'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useChapterStore } from '../../stores/chapter'
@@ -207,7 +207,7 @@ const TRANSITION_LABELS = {
     if (!chapter || !project.id || extractCandidate || unsafeRunId != null) return
     const effective = resolveRequestConfig(aiConfig, { category: 'cultivation.progress' }).config
     if (!isAIConfigReady(effective)) {
-      setMessage(getAIConfigRequiredMessage(effective))
+      setMessage(getAIConfigRequiredCopy(effective))
       return
     }
     const outline = outlineNodes.find(node => node.id === chapter.outlineNodeId)

@@ -1,0 +1,389 @@
+{
+  "schema": "storyforge.i18n.product-panels-fixed-copy.v1",
+  "date": "2026-12-13",
+  "baseCommit": "a44e89310dc3a12c2dfaaa248437e83fc60c0e01",
+  "scope": "100 fixed project positions in eleven existing source owners; no new Work language, input detection, saved-content rewrite, model call or foreground window.",
+  "sources": [
+    {
+      "file": "src/components/ai-town/AuthorInspector.tsx",
+      "fixedOccurrences": 14,
+      "keys": [
+        "/source_22aed2fc142d29f07ccc9bf4",
+        "/source_d2633435f1d72d3fb3975724",
+        "/source_991e63fe292063b64ae00e6a",
+        "/source_b165461dc293f478f56529e9",
+        "/source_161b6b665def0efaf4cd21ad",
+        "/source_37d6147c13bd28619eddeace",
+        "/source_55b8aaed71d132f626a13a11",
+        "/source_a44c7ba211320a43e426a379",
+        "/source_401b2c6e82811a11363fdeaf",
+        "/source_5e5ba8cfebd8e24ef4080e27",
+        "/source_e13512ea9a505b7a69d6c4ec",
+        "/source_5ff3eb2b714fce20590d97d4",
+        "/source_daa6d02a55bc3de909f27179",
+        "/source_7bf7da0483e69212a3e9a6b8"
+      ],
+      "skipped": [],
+      "sha256": "9d16190d2de58da83ce3c51b3f1749d0c924eb780a9be7254333d4654c5c6f81"
+    },
+    {
+      "file": "src/components/avg/BuildInspector.tsx",
+      "fixedOccurrences": 14,
+      "keys": [
+        "/source_bc0bc9f340ae92372220f467",
+        "/source_23fa081d5d187254c8ed36bd",
+        "/source_dd65c3d243844ec346accd1d",
+        "/source_1dae57cc0be4110357212754",
+        "/source_83ccb2a9c2cd0677f902ffdd",
+        "/source_cf6517e8dfd9805afe38ee99",
+        "/source_fcb6854858a5c42fc3c42f3c",
+        "/source_409a5ada264d3d3bf647fa9d",
+        "/source_b0ea0a73996b176349115fee",
+        "/source_d9aa650f3fcd4dce275e5926",
+        "/source_8e62706be45c991e7913bf07",
+        "/source_2af69e27252525a6747941f2",
+        "/source_44f78ce625aea89b106b3847",
+        "/source_e0ef71699723f1c1c24f9aca"
+      ],
+      "skipped": [],
+      "sha256": "fb007753019edffcd20c2ea75b65f9c008dd31546fb00192f52b83689c3d0020"
+    },
+    {
+      "file": "src/components/outline/OutlinePreview.tsx",
+      "fixedOccurrences": 12,
+      "keys": [
+        "/source_07e438ec0475317ac1a8ddb7",
+        "/source_76882bb5330722f6aada004c",
+        "/source_53b7f840409de13530bf366b",
+        "/source_f99730a83f7de6b0e55a6fa9",
+        "/source_712ba0479edb9deb5f67d637",
+        "/source_10ffd2636b0db642b0bc3733",
+        "/source_ed420b1dd2740b8fff6c0139",
+        "/source_63aafe3681387b29ab3e7c1a",
+        "/source_c08d495786d3b74f1a120837",
+        "/source_1267498820d61344ec5cf762",
+        "/source_52ebc60e96e66fe6e42980de",
+        "/source_016deee9c1c2452f7f6fb1a8"
+      ],
+      "skipped": [],
+      "sha256": "f642f84cda20915ab6bc637340b46fcf53ffb924672778bdf990fa4a1de89cec"
+    },
+    {
+      "file": "src/components/facts/NarrativeAnnotationPanel.tsx",
+      "fixedOccurrences": 8,
+      "keys": [
+        "/source_54f0a30e38d15b1a312650a4",
+        "/source_a1e9f4ed43a629fe541361f5",
+        "/source_1d696cb67f0bb2f9d55e40af",
+        "/source_2bb577ecfc1a692ad9749330",
+        "/source_c9e9a062f5d588f3adb48145",
+        "/source_2c93c5f8368c2f8af59e4502",
+        "/source_f9a2dd40318078b2ad027717",
+        "/source_899e08903b10017df42aa614"
+      ],
+      "skipped": [
+        {
+          "line": 66,
+          "source": "'w-full rounded border border-border bg-bg-base px-2 py-1.5 text-sm text-text-primary'",
+          "purpose": "executable-css-class"
+        },
+        {
+          "line": 67,
+          "source": "'rounded border border-border px-3 py-1.5 text-sm disabled:opacity-40'",
+          "purpose": "executable-css-class"
+        }
+      ],
+      "sha256": "50a2b4e9e9676cc9a19c62d65086ad2d2eceb375f919fe4d3452c2d129e40914"
+    },
+    {
+      "file": "src/components/community/MarketplacePanel.tsx",
+      "fixedOccurrences": 10,
+      "keys": [
+        "/source_474fdad251a8e86dfaf313b7",
+        "/source_3076438c9a44d4619c3c9cc0",
+        "/source_1bf917721df977c38b607462",
+        "/source_97eb08285a3ab20069ed81e5",
+        "/source_fdd98c4e5429081e3775c316",
+        "/source_c5c843abba1b80128e2e29f3",
+        "/source_78aae56382b0cb425ad90007",
+        "/source_0aff434889c36772d244edd4",
+        "/source_e1594e30812e5b4dae255756",
+        "/source_e48c235ad79969aefd5617a9"
+      ],
+      "skipped": [],
+      "sha256": "7c4447af812952fb070d58b595bf8ccb38cfde0bcdea4688a46cda284633fd05"
+    },
+    {
+      "file": "src/components/timeline/StoryTimelinePanel.tsx",
+      "fixedOccurrences": 9,
+      "keys": [
+        "/source_7ca81fb3531ab321b25a3ea6",
+        "/source_1539974f3f946bf9062e89a6",
+        "/source_0b661cdfedc0201c876f2911",
+        "/source_8f74dccff00bf153c795974b",
+        "/source_6d12e61123968ad734510c79",
+        "/source_17f64017b95909143361acb3",
+        "/source_88d5015d1ac60b732648d324",
+        "/source_d5c909f3df78e93a907b56f2",
+        "/source_a6d7b436643f3a904a983ab2"
+      ],
+      "skipped": [
+        {
+          "line": 46,
+          "source": "'bg-bg-elevated text-text-muted'",
+          "purpose": "executable-css-class"
+        }
+      ],
+      "sha256": "2d72f5b709fdbe664176490f14298a88aa96cd1d6ea3c17fc4ecf082622e724d"
+    },
+    {
+      "file": "src/components/short-novel/ShortNovelStudio.tsx",
+      "fixedOccurrences": 12,
+      "keys": [
+        "/source_57e500d6b6ec7d52c5e70cee",
+        "/source_7c23b55c49a97ba0e161f6e3",
+        "/source_a4b297949d88da35cc5df7a5",
+        "/source_890fe6e5a9c5f692173b2d6d",
+        "/source_2f5d8988a80f67e54204b14b",
+        "/source_d72640522fabec8cb5174193",
+        "/source_7e2474c0a253d41e8bafb560",
+        "/source_f96ab61f40ab6957da8f8615",
+        "/source_4920b795793added40d785eb",
+        "/source_bb4e822cdf13071ce0a386ae",
+        "/source_f4f9c6b1712aaf65cefa10ca",
+        "/source_86498ee9ed5c9a347479482e"
+      ],
+      "skipped": [
+        {
+          "line": 106,
+          "source": "'目标'",
+          "purpose": "existing-card-parser-marker"
+        },
+        {
+          "line": 107,
+          "source": "'开场压力'",
+          "purpose": "existing-card-parser-marker"
+        },
+        {
+          "line": 108,
+          "source": "'冲突'",
+          "purpose": "existing-card-parser-marker"
+        },
+        {
+          "line": 109,
+          "source": "'转折'",
+          "purpose": "existing-card-parser-marker"
+        },
+        {
+          "line": 110,
+          "source": "'离场状态'",
+          "purpose": "existing-card-parser-marker"
+        },
+        {
+          "line": 111,
+          "source": "'视角'",
+          "purpose": "existing-card-parser-marker"
+        },
+        {
+          "line": 112,
+          "source": "'字数预算'",
+          "purpose": "existing-card-parser-marker"
+        },
+        {
+          "line": 279,
+          "source": "'字数预算：'",
+          "purpose": "existing-card-parser-marker"
+        }
+      ],
+      "sha256": "7824ab3f4646c751a10a022dec8c89eb9136d595129d108768ebf77bc334cc69"
+    },
+    {
+      "file": "src/pages/ShortformPage.tsx",
+      "fixedOccurrences": 18,
+      "keys": [
+        "/source_2c365332399254610edfa825",
+        "/source_57e500d6b6ec7d52c5e70cee",
+        "/source_a4b297949d88da35cc5df7a5",
+        "/source_2f5d8988a80f67e54204b14b",
+        "/source_7e2474c0a253d41e8bafb560",
+        "/source_4920b795793added40d785eb",
+        "/source_2caa932a21ab2adc452c1818",
+        "/source_310dc97b342c1ec7e67b32f7",
+        "/source_ee82eca57a98435ceef60e8d",
+        "/source_bc9dc0b7a613a2eb8ecf0efb",
+        "/source_1186a874e6a2c74379976e7f",
+        "/source_b681f74e445377de4c1b5cfd",
+        "/source_3fd651991ec70daf6496947a",
+        "/source_9e55651756546b82a1e46a9f",
+        "/source_771b149573891aa9c7f4c775",
+        "/source_adba9dd4fe8ca27fb8851a9b",
+        "/source_31010557a47b4e1c1388d24b",
+        "/source_d0b369e95a5722263ff52f72"
+      ],
+      "skipped": [],
+      "sha256": "fa4e241ef3ae9846900ed2bd507798bc4167648a52c8f00c256a051930e7d267"
+    },
+    {
+      "file": "src/lib/ai/config-readiness.ts",
+      "fixedOccurrences": 3,
+      "keys": [
+        "/source_7c918602cc3beef9dee6be72",
+        "/source_8bb146339f8463d3d7de5782",
+        "/source_b82c52ac0afe60b359b6532b"
+      ],
+      "skipped": [],
+      "sha256": "4dce2d5116b235a5acc08a2363f6c1ceb9a4ffd3bfc22b7f0f71928523a98e11"
+    },
+    {
+      "file": "src/components/items/InventoryPanel.tsx",
+      "fixedOccurrences": 0,
+      "keys": [],
+      "readinessCalls": 2,
+      "skipped": [],
+      "sha256": "0b8cfe1e2074b237b2a499988c7eb572195b564f369dc3f3e48c3c507de1d943"
+    },
+    {
+      "file": "src/components/cultivation/CultivationProgressPanel.tsx",
+      "fixedOccurrences": 0,
+      "keys": [],
+      "readinessCalls": 1,
+      "skipped": [],
+      "sha256": "5e31b8e058b967ee117e12755b2da61326c66449b5766f0d8e069a38004489e1"
+    }
+  ],
+  "resources": {
+    "keys": 95,
+    "cells": 570,
+    "foreignControlChecks": 475,
+    "issues": 0,
+    "masterRows": 78128,
+    "masterCells": 468768,
+    "masterSha256": "bef7a5fe1d9600a4eced12fdf7bd8aaeb4f989f9aba574e9e8f71ab324052beb",
+    "unchangedExistingMasterRows": 78126,
+    "unchangedExistingMasterCells": 468756,
+    "appAddedKeys": 11,
+    "appAddedCells": 66,
+    "totalAddedRuntimeCells": 84,
+    "playerAddedKeys": 3,
+    "playerAddedCells": 18,
+    "changedExistingRuntimeCells": 0,
+    "removedRuntimeCells": 12,
+    "playerChangedFiles": 19,
+    "appRemovedUnusedKeys": 2,
+    "appRemovedUnusedCells": 12,
+    "removedKeys": [
+      "/source_36a0cb79e01d3d4f93ddce84",
+      "/source_d18e5173bf2c43324f86508f"
+    ],
+    "removalReason": "Generated selection confirms both former contextual aliases have no remaining runtime consumer; original rows stay in sole master."
+  },
+  "contextualRows": [
+    {
+      "file": "src/components/avg/BuildInspector.tsx",
+      "reads": 1,
+      "oldKey": "/source_36a0cb79e01d3d4f93ddce84",
+      "row": [
+        "domain:project-source",
+        "/source_8e62706be45c991e7913bf07",
+        "可选条件",
+        "Availability condition",
+        "Condition de disponibilité",
+        "Verfügbarkeitsbedingung",
+        "Condizione di disponibilità",
+        "Condición de disponibilidad"
+      ],
+      "reason": "Choice availability condition, not an optional condition."
+    },
+    {
+      "file": "src/components/facts/NarrativeAnnotationPanel.tsx",
+      "reads": 2,
+      "oldKey": "/source_d18e5173bf2c43324f86508f",
+      "row": [
+        "domain:project-source",
+        "/source_54f0a30e38d15b1a312650a4",
+        "支持",
+        "Supports",
+        "Soutient",
+        "Unterstützt",
+        "Sostiene",
+        "Respalda"
+      ],
+      "reason": "An evidentiary supports relation, not software feature support."
+    }
+  ],
+  "sourceCoverage": {
+    "collectedSourceRows": 62994,
+    "coveredSourceRows": 51870,
+    "unresolvedSourceRows": 11124,
+    "retainedUnusedTranslationRows": 787,
+    "sourceOccurrences": 81378,
+    "boundOccurrences": 65757,
+    "retainedOriginalOccurrences": 1285,
+    "unresolvedOccurrences": 14336,
+    "missingTranslations": 0,
+    "localeRulesPending": 824,
+    "mediaPending": 23,
+    "scopeErrors": 0,
+    "sourceCoverageComplete": false,
+    "wholeProjectAccepted": false
+  },
+  "readinessBoundary": "Legacy canonical diagnostic string stays exact. Only native UI owners in this batch use the typed copy/error. Other legacy callers remain pending.",
+  "checks": {
+    "uiCases": 4,
+    "productTypeRoots": 11,
+    "testTypeRoots": 2,
+    "modelCalls": 0,
+    "foregroundWindows": 0,
+    "sourceScoped": true,
+    "wholeProjectAccepted": false,
+    "typeEvidence": {
+      "files": [
+        "tests/regression/R-I18N-product-panels.test.tsx",
+        "tests/regression/R-PLATFORM1E-marketplace-ui.test.tsx"
+      ],
+      "baselineIsolated": true,
+      "before": [
+        {
+          "file": "tests/regression/R-PLATFORM1E-marketplace-ui.test.tsx",
+          "line": 7,
+          "code": 2724,
+          "message": "'\"../../src/lib/product-platform/distribution-bundle\"' has no exported member named 'ProductDistributionBundleV1'. Did you mean 'ProductDistributionBundleV2'?"
+        },
+        {
+          "file": "tests/regression/R-PLATFORM1E-marketplace-ui.test.tsx",
+          "line": 10,
+          "code": 7017,
+          "message": "Element implicitly has an 'any' type because type 'typeof globalThis' has no index signature."
+        },
+        {
+          "file": "tests/regression/R-PLATFORM1E-marketplace-ui.test.tsx",
+          "line": 46,
+          "code": 2741,
+          "message": "Property 'humanPlaytest' is missing in type '{ buildManifestHash: string; qualityReportHash: string; autoplayArtifactHash: string; gateReceiptHashes: string[]; mediaAuditHash: string; visualReviewHash: string; authorMainRouteEndingKey: string; authorMainRouteChoiceCount: number; }' but required in type '{ buildManifestHash: string; qualityReportHash: string; autoplayArtifactHash: string; gateReceiptHashes: string[]; mediaAuditHash: string | null; visualReviewHash: string | null; authorMainRouteEndingKey: string; authorMainRouteChoiceCount: number; humanPlaytest: { ...; }; }'."
+        }
+      ],
+      "after": [
+        {
+          "file": "tests/regression/R-PLATFORM1E-marketplace-ui.test.tsx",
+          "line": 9,
+          "code": 2724,
+          "message": "'\"../../src/lib/product-platform/distribution-bundle\"' has no exported member named 'ProductDistributionBundleV1'. Did you mean 'ProductDistributionBundleV2'?"
+        },
+        {
+          "file": "tests/regression/R-PLATFORM1E-marketplace-ui.test.tsx",
+          "line": 48,
+          "code": 2741,
+          "message": "Property 'humanPlaytest' is missing in type '{ buildManifestHash: string; qualityReportHash: string; autoplayArtifactHash: string; gateReceiptHashes: string[]; mediaAuditHash: string; visualReviewHash: string; authorMainRouteEndingKey: string; authorMainRouteChoiceCount: number; }' but required in type '{ buildManifestHash: string; qualityReportHash: string; autoplayArtifactHash: string; gateReceiptHashes: string[]; mediaAuditHash: string | null; visualReviewHash: string | null; authorMainRouteEndingKey: string; authorMainRouteChoiceCount: number; humanPlaytest: { ...; }; }'."
+        }
+      ],
+      "newDiagnostics": []
+    },
+    "lint": "Eleven source owners and two tests: zero warnings."
+  },
+  "evidenceDirectory": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261213-product-panels-v1",
+  "remainingScope": "All unresolved sources, 824 locale rules, 23 media items, complete project validation; CSS/font tokens and card parser markers remain pending review.",
+  "cleanup": {
+    "removedTaskOwnedOneOffScriptBytes": 12237,
+    "liveServerAndCachePreserved": true
+  }
+}

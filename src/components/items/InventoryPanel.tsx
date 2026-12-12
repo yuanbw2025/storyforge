@@ -21,7 +21,7 @@ import { useCharacterStore } from '../../stores/character'
 import { useOutlineStore } from '../../stores/outline'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { resolveRequestConfig } from '../../lib/ai/client'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../../lib/ai/config-readiness'
+import { getAIConfigRequiredCopy, isAIConfigReady } from '../../lib/ai/config-readiness'
 import { aggregateInventory, ITEM_LEDGER_ACTION_LABELS } from '../../lib/types/item-ledger'
 import type { CharacterRoleWeight } from '../../lib/types/character'
 import type { Project, ItemLedgerAction } from '../../lib/types'
@@ -177,7 +177,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
   const handleExtract = async () => {
     const effectiveConfig = resolveRequestConfig(aiConfig, { category: 'inventory.extract' }).config
     if (!isAIConfigReady(effectiveConfig)) {
-      setExtractError(getAIConfigRequiredMessage(effectiveConfig))
+      setExtractError(getAIConfigRequiredCopy(effectiveConfig))
       return
     }
     setExtracting(true)
@@ -222,7 +222,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
     if (!recoverable?.safeToResume) return
     const effectiveConfig = resolveRequestConfig(aiConfig, { category: 'inventory.extract' }).config
     if (!isAIConfigReady(effectiveConfig)) {
-      setExtractError(getAIConfigRequiredMessage(effectiveConfig))
+      setExtractError(getAIConfigRequiredCopy(effectiveConfig))
       return
     }
     setExtracting(true)

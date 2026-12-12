@@ -1,3 +1,6 @@
+import { getProjectCopy as getSfPanelCopy } from "../../i18n/project-copy-browser"
+import { ProjectCopyText as SfPanelText } from "../../i18n/project-copy-value"
+import { preserveProjectUiMessage as preserveSfPanelMessage, useProjectMessageState as useSfPanelMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -14,7 +17,7 @@ import { useStoryTimelineStore } from '../../stores/story-timeline'
 import { useChapterStore } from '../../stores/chapter'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { resolveRequestConfig } from '../../lib/ai/client'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../../lib/ai/config-readiness'
+import { getAIConfigRequiredCopy, isAIConfigReady } from '../../lib/ai/config-readiness'
 import { htmlToPlainText } from '../../lib/utils/html'
 import { STORY_IMPORTANCE_LABELS } from '../../lib/types/story-timeline'
 import type { Project } from '../../lib/types'
@@ -56,7 +59,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
   const aiConfig = useAIConfigStore(s => s.config)
 
   const [extracting, setExtracting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useSfPanelMessageState('')
   const [extractRunId, setExtractRunId] = useState<number | null>(null)
   const [candidateAction, setCandidateAction] = useState<'adopt' | 'abandon' | null>(null)
   const [recoverable, setRecoverable] = useState<{
@@ -97,10 +100,10 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
         setRecoverable(result.recoverable)
       }
     }).catch(recoveryError => {
-      if (active) setError(recoveryError instanceof Error ? recoveryError.message : '故事年表提取运行恢复失败')
+      if (active) setError(preserveSfPanelMessage(recoveryError, recoveryError instanceof Error ? recoveryError.message : new SfPanelText("/source_7ca81fb3531ab321b25a3ea6", "故事年表提取运行恢复失败")))
     })
     return () => { active = false }
-  }, [project.id])
+  }, [project.id, setError])
 
   // 按章节进程排序（章节顺序 = 故事进程），同章按 order
   const sorted = useMemo(() => {
@@ -122,10 +125,10 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
 
   const handleExtract = async () => {
     const effectiveConfig = resolveRequestConfig(aiConfig, { category: 'story.timeline' }).config
-    if (!isAIConfigReady(effectiveConfig)) { setError(getAIConfigRequiredMessage(effectiveConfig)); return }
-    if (writtenChapters.length === 0) { setError('还没有已写正文的章节，先去写作再提取'); return }
+    if (!isAIConfigReady(effectiveConfig)) { setError(getAIConfigRequiredCopy(effectiveConfig)); return }
+    if (writtenChapters.length === 0) { setError(new SfPanelText("/source_1539974f3f946bf9062e89a6", "还没有已写正文的章节，先去写作再提取")); return }
     setExtracting(true)
-    setError(null)
+    setError('')
     setExtractRunId(null)
     setCandidates([])
     setSelectedCandidates(new Set())
@@ -141,7 +144,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
       setSelectionFrozen(false)
       setAdoptionStarted(false)
     } catch (extractError) {
-      setError(extractError instanceof Error ? extractError.message : '故事年表提取失败')
+      setError(preserveSfPanelMessage(extractError, extractError instanceof Error ? extractError.message : new SfPanelText("/source_0b661cdfedc0201c876f2911", "故事年表提取失败")))
       try {
         const recovery = await readRecoverableStoryTimelineExtractionV1({ scope: await resolveScopeLike(project.id!) })
         setRecoverable(recovery ? {
@@ -159,9 +162,9 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
   const handleResumeExtraction = async () => {
     if (!recoverable?.safeToResume) return
     const effectiveConfig = resolveRequestConfig(aiConfig, { category: 'story.timeline' }).config
-    if (!isAIConfigReady(effectiveConfig)) { setError(getAIConfigRequiredMessage(effectiveConfig)); return }
+    if (!isAIConfigReady(effectiveConfig)) { setError(getAIConfigRequiredCopy(effectiveConfig)); return }
     setExtracting(true)
-    setError(null)
+    setError('')
     try {
       const generated = await resumeStoryTimelineExtractionCandidateV1({
         scope: await resolveScopeLike(project.id!), runId: recoverable.runId, aiConfig,
@@ -173,7 +176,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
       setSelectionFrozen(false)
       setAdoptionStarted(false)
     } catch (resumeError) {
-      setError(resumeError instanceof Error ? resumeError.message : '继续故事年表提取失败')
+      setError(preserveSfPanelMessage(resumeError, resumeError instanceof Error ? resumeError.message : new SfPanelText("/source_8f74dccff00bf153c795974b", "继续故事年表提取失败")))
       try {
         const recovery = await readRecoverableStoryTimelineExtractionV1({ scope: await resolveScopeLike(project.id!) })
         setRecoverable(recovery ? {
@@ -191,7 +194,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
   const handleAdoptCandidates = async () => {
     if (extractRunId == null || candidateAction) return
     setCandidateAction('adopt')
-    setError(null)
+    setError('')
     try {
       const scope = await resolveScopeLike(project.id!)
       await adoptStoryTimelineExtractionCandidateV1({
@@ -208,7 +211,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
       setExtractRunId(null)
       setAdoptionStarted(false)
     } catch (adoptError) {
-      setError(adoptError instanceof Error ? adoptError.message : '故事年表采纳与终验失败')
+      setError(preserveSfPanelMessage(adoptError, adoptError instanceof Error ? adoptError.message : new SfPanelText("/source_6d12e61123968ad734510c79", "故事年表采纳与终验失败")))
     } finally {
       setCandidateAction(null)
     }
@@ -221,11 +224,11 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
       setCandidates([])
       setSelectedCandidates(new Set())
       setSelectionFrozen(false)
-      setError(null)
+      setError('')
       return
     }
     setCandidateAction('abandon')
-    setError(null)
+    setError('')
     try {
       await abandonStoryTimelineExtractionV1({ scope: await resolveScopeLike(project.id!), runId })
       setCandidates([])
@@ -235,7 +238,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
       setRecoverable(null)
       setAdoptionStarted(false)
     } catch (abandonError) {
-      setError(abandonError instanceof Error ? abandonError.message : '放弃故事年表提取运行失败')
+      setError(preserveSfPanelMessage(abandonError, abandonError instanceof Error ? abandonError.message : new SfPanelText("/source_17f64017b95909143361acb3", "放弃故事年表提取运行失败")))
     } finally {
       setCandidateAction(null)
     }
@@ -244,7 +247,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
   const handleManualAdd = async () => {
     await addEvent({
       projectId: project.id!,
-      title: '新事件',
+      title: getSfPanelCopy().text("/source_88d5015d1ac60b732648d324"),
       importance: 2,
       order: events.length,
     })
@@ -312,7 +315,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
           selectionLocked={selectionFrozen}
           closeDisabled={adoptionStarted}
           allowEmptyConfirm={extractRunId != null}
-          confirmLabel={adoptionStarted ? '继续完成冻结采纳' : `确认替换已写章节（${selectedCandidates.size} 条）`}
+          confirmLabel={adoptionStarted ? getSfPanelCopy().text("/source_d5c909f3df78e93a907b56f2") : getSfPanelCopy().text("/source_a6d7b436643f3a904a983ab2", {p0: selectedCandidates.size})}
           error={error}
           onToggle={index => {
             if (selectionFrozen) return
