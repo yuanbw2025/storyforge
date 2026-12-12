@@ -31,7 +31,7 @@ import {
 import { runChapterMemoryTask } from '../../lib/ai/chapter-memory/run-chapter-memory'
 import { chapterReconciliationForeshadowDraftV1, isPlanReconciliationReviewCurrent, saveChapterPlanReconciliationReview } from '../../lib/ai/chapter-memory/plan-reconciliation'
 import { findNextCanonicalChapter, findPreviousCanonicalChapter } from '../../lib/ai/chapter-memory/canonical-chapter-sequence'
-import { resolveRequestConfig, describeResolvedAIRequestSettingsV1, type AIRequestConfigResolution, type StreamResult } from '../../lib/ai/client'
+import { resolveRequestConfig, describeResolvedAIRequestSettingsV1, type AIRequestConfigResolution, type ChatResult, type StreamResult } from '../../lib/ai/client'
 import { observeSeparatedProseFrameV1 } from '../../lib/prose/provider-frame-observation'
 import { executeRegisteredAIEntryV1 } from '../../lib/agent/formal-ai-entry'
 import { chapterOrganizationRequestOptionsV1, CHAPTER_ORGANIZATION_MODEL_PROMPT_VERSION_V4 } from '../../lib/agent/chapter-organization-model'
@@ -42,7 +42,7 @@ import { db } from '../../lib/db/schema'
 import { useActiveWork } from '../../hooks/useActiveWork'
 import { LongformMarkdownSessionV1, buildLongformMarkdownIdentityV1, longformMarkdownMountKeyV1, type LongformMarkdownEditorModeV1 } from '../../lib/editor/longform-markdown-session'
 import { registerMountedChapterEditor, type ChapterContextPreviewOperation, type ChapterEditorModeChange,
-  type ReadChapterContextPreview } from '../../lib/editor/mounted-chapter-editor'
+  type ChapterOrganizationControl, type MountedChapterOrganization, type ReadChapterContextPreview } from '../../lib/editor/mounted-chapter-editor'
 import type { AuthoringPasteDraftV1 } from '../../lib/editor/authoring-document-adapter'
 import { assembleContext } from '../../lib/registry/assemble-context'
 import { prepareProseGatewayAssemblyV1, type ProseGatewayAssemblyV1 } from '../../lib/prose/gateway-context'
@@ -1323,6 +1323,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   }, [])
 
   const chapterPreviewReader = useRef<ReadChapterContextPreview | null>(null)
+  const mountedOrganization = useRef<MountedChapterOrganization | null>(null)
   useEffect(() => {
     const chapterId = currentChapter?.id
     if (!editorWorkspaceScope || !chapterId || compareSourceHtml != null || markdownSwitching || manualSaving) return
@@ -1338,6 +1339,10 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         const assembly = await read(operation, signal)
         return chapterPreviewReader.current === read && activeSurface() ? assembly : null
       },
+      readOrganization: () => activeSurface() ? mountedOrganization.current?.read() ?? null : null,
+      runOrganization: (force, control) => activeSurface()
+        ? mountedOrganization.current?.run(force, control) ?? Promise.resolve(null)
+        : Promise.resolve(null),
       applyHistory: action => activeSurface()?.applyHistory(action) ?? false,
       prepareReplacement: (text, signal) => activeSurface()?.prepareReplacement(text, signal) ?? null,
       prepareInsertion: (text, signal) => activeSurface()?.prepareInsertion(text, signal) ?? null,
@@ -2019,52 +2024,63 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     })
   }
 
-  const handleRunChapterOrganization = async (force = false) => {
-    if (stateCardIssue) { setProseGenerationError(stateCardIssue); return }
-    if (!currentChapter?.id || !plainText.trim()) return
-    if (organizingChapter) {
+  const handleRunChapterOrganization = async (force = false, control?: ChapterOrganizationControl) => {
+    if (stateCardIssue) { setProseGenerationError(stateCardIssue); return null }
+    if (!currentChapter?.id || !plainText.trim()) return null
+    if (organizingChapter || organizationAbortRef.current) {
+      if (control) return null
       organizationAbortRef.current?.abort()
-      return
+      return null
     }
-    if (organizationRun && !force) {
-      const current = await isChapterOrganizationCurrent(organizationRun.candidate)
-      setOrganizationCurrent(current)
-      const hasPending = Object.values(organizationRun.candidate.domainStatus).some(
-        status => status === 'pending' || status === 'failed',
-      )
-      if (hasPending || !current) {
-        setShowOrganization(true)
-        return
-      }
-    }
-
-    const organizationResolution = resolveRequestConfig(aiConfig, { category: 'chapter.organize', projectId: project.id!, contextOverflowPolicy: 'reject', transportRetryPolicy: 'none' })
-    const effectiveConfig = organizationResolution.config
-    const organizationOptions = chapterOrganizationRequestOptionsV1(effectiveConfig)
-    const organizationRequestSettings = describeResolvedAIRequestSettingsV1(organizationResolution, false, organizationOptions)
-    if (!isAIConfigReady(effectiveConfig)) {
-      const message = getAIConfigRequiredMessage(effectiveConfig)
-      setOrganizationError(message)
-      await dialog.alert({ title: '无法整理本章', message })
-      return
-    }
-    const persisted = await persistCurrentEditorContent()
-    if (!persisted) return
-
     const controller = new AbortController()
-    organizationAbortRef.current?.abort()
     organizationAbortRef.current = controller
+    const signal = control ? AbortSignal.any([controller.signal, control.signal]) : controller.signal
     setOrganizingChapter(true)
     setOrganizationError('')
     let durableSnapshot: Awaited<ReturnType<typeof createChapterOrganizationDurableRunV1>> | null = null
     let candidateEventPersisted = false
     try {
-      const workspaceScope = await resolveScopeLike(project.id!)
+      const workspaceScope = control?.scope ?? await resolveScopeLike(project.id!)
+      const existing = control && !force ? await readLatestChapterOrganizationRun({
+        projectId: workspaceScope.projectId, chapterId: currentChapter.id, scope: workspaceScope,
+      }) : organizationRun
+      if (existing && !force) {
+        const current = await isChapterOrganizationCurrent(existing.candidate, workspaceScope)
+        setOrganizationCurrent(current)
+        const hasPending = Object.values(existing.candidate.domainStatus).some(status => status === 'pending' || status === 'failed')
+        if (hasPending || !current) {
+          if (control) {
+            await control.assertMayPersist()
+            if (existing.candidate.durable?.stepId !== CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1) return null
+            await control.onRunPrepared(existing.candidate.durable.runId, 'opened')
+          }
+          setOrganizationRun(existing)
+          setShowOrganization(true)
+          return existing.candidate.durable?.runId ?? null
+        }
+      }
+
+      const organizationResolution = resolveRequestConfig(aiConfig, { category: 'chapter.organize', projectId: project.id!, contextOverflowPolicy: 'reject', transportRetryPolicy: 'none' })
+      const effectiveConfig = organizationResolution.config
+      const organizationOptions = chapterOrganizationRequestOptionsV1(effectiveConfig)
+      const organizationRequestSettings = describeResolvedAIRequestSettingsV1(organizationResolution, false, organizationOptions)
+      if (!isAIConfigReady(effectiveConfig)) {
+        const message = getAIConfigRequiredMessage(effectiveConfig)
+        if (control) throw new Error(message)
+        setOrganizationError(message)
+        await dialog.alert({ title: '无法整理本章', message })
+        return null
+      }
+      const persisted = control ? readActiveEditorContent() : await persistCurrentEditorContent()
+      if (!persisted) return null
+      await control?.beforeModelDispatch(effectiveConfig, persisted.html)
+      signal.throwIfAborted()
       durableSnapshot = await createChapterOrganizationDurableRunV1({
         scope: workspaceScope,
         worldGroupId: chapterWorldGroupId ?? null,
         chapterId: currentChapter.id,
       })
+      await control?.onRunPrepared(durableSnapshot.run.id, 'created')
       const assembled = await assembleContext({
         projectId: project.id!,
         scope: workspaceScope,
@@ -2140,17 +2156,21 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           if (!durableSnapshot) throw new Error('整理本章缺少有效的运行记录。')
           const rendered = await recordAgentRunArtifactV1({ scope: workspaceScope, runId: durableSnapshot.run.id, stepId: CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1, attempt: 1, expectedLastSequence: durableSnapshot.projection.lastSequence, artifactKind: 'rendered-request', content: JSON.stringify({ promptVersion: CHAPTER_ORGANIZATION_MODEL_PROMPT_VERSION_V4, messages, requestSettings: organizationRequestSettings }) })
           durableSnapshot = rendered.snapshot
+          const transport: ChatResult | undefined = control && { beforeModelDispatch: () => control.beforeModelDispatch(effectiveConfig, persisted.html) }
           const raw = await executeRegisteredAIEntryV1('prose.chapter.organize.v2', messages, aiConfig, {
             category: 'chapter.organize', projectId: project.id!,
             contextOverflowPolicy: 'reject', transportRetryPolicy: 'none',
-          }, controller.signal, undefined, organizationOptions, organizationResolution)
+          }, signal, transport, organizationOptions, organizationResolution)
+          await control?.assertMayPersist()
           const response = await recordAgentRunArtifactV1({ scope: workspaceScope, runId: durableSnapshot.run.id, stepId: CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1, attempt: 1, expectedLastSequence: durableSnapshot.projection.lastSequence, artifactKind: 'raw-response', content: raw })
           durableSnapshot = response.snapshot
           return raw
         },
       })
       const candidateHash = await hashChapterOrganizationCandidateV1(candidate)
+      await control?.assertMayPersist()
       const run = await persistChapterOrganizationCandidate(candidate, {
+        scope: workspaceScope,
         durable: {
           runId: durableSnapshot.run.id,
           stepId: CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1,
@@ -2168,11 +2188,12 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       setOrganizationRun(run)
       setOrganizationCurrent(true)
       setShowOrganization(true)
+      return run.candidate.durable?.runId ?? null
     } catch (error) {
       if (durableSnapshot && !candidateEventPersisted) {
         try {
           await failChapterOrganizationDurableStepV1({
-            scope: await resolveScopeLike(project.id!),
+            scope: control?.scope ?? await resolveScopeLike(project.id!),
             snapshot: durableSnapshot,
             code: error instanceof Error ? error.message : 'chapter_organization_failed',
             retryable: true,
@@ -2181,16 +2202,27 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           console.warn('[ChapterOrganization] durable 失败证据写入失败:', traceError)
         }
       }
-      if (!controller.signal.aborted) {
+      if (control) throw error
+      if (!signal.aborted) {
         const message = error instanceof Error ? error.message : '整理本章失败'
         setOrganizationError(message)
         await dialog.alert({ title: '整理本章失败', message })
       }
+      return null
     } finally {
       if (organizationAbortRef.current === controller) organizationAbortRef.current = null
       setOrganizingChapter(false)
     }
   }
+
+  useLayoutEffect(() => {
+    mountedOrganization.current = {
+      read: () => ({ busy: organizingChapter || organizationAbortRef.current !== null,
+        ready: Boolean(currentChapter?.id && plainText.trim() && !stateCardIssue && !ai.isStreaming), focusCardIds: extraStateIds }),
+      run: handleRunChapterOrganization,
+    }
+    return () => { mountedOrganization.current = null }
+  })
 
   const handleApplyChapterOrganization = async (selection: ChapterOrganizationSelection) => {
     if (!organizationRun || organizingChapter) return

@@ -570,8 +570,10 @@ export async function readLatestChapterOrganizationRun(input: {
   projectId: number
   chapterId: number
   runId?: number
+  scope?: WorkspaceScope
+  durableStepId?: string
 }): Promise<ChapterOrganizationRun | null> {
-  const scope = await resolveReadScopeLike(input.projectId)
+  const scope = await resolveReadScopeLike(input.scope ?? input.projectId)
   const chapter = await db.chapters.get(input.chapterId)
   if (!await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) return null
   const events = await readOwnedRows<AgentEvent>(scope, 'agentEvents', { owner: 'work' })
@@ -582,6 +584,7 @@ export async function readLatestChapterOrganizationRun(input: {
       isChapterOrganizationCandidate(row.candidate)
       && row.candidate.projectId === input.projectId
       && row.candidate.chapterId === input.chapterId
+      && (input.durableStepId === undefined || row.candidate.durable?.stepId === input.durableStepId)
     ))
     .sort((left, right) => right.event.createdAt - left.event.createdAt)
   const latest = matches[0]

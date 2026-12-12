@@ -1,0 +1,149 @@
+import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { isChapterOrganizationCurrent, readLatestChapterOrganizationRun } from '../agent/chapter-organization'
+import { CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1, hashChapterOrganizationCandidateV1 } from '../agent/run/chapter-organization-durable'
+import { readAgentRunV1 } from '../agent/run/event-store'
+import { hashCanonicalValueInTransactionV1 as hash } from '../agent/run/hash'
+import { hashChapterText } from '../ai/chapter-memory/text-normalization'
+import { ModelDispatchGuardRejectedV1 } from '../ai/codex-transport'
+import { captureWorkspaceContentRevisionV1 } from '../authoring/content-revision'
+import { findMountedChapterEditor } from '../editor/mounted-chapter-editor'
+import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
+import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { readMcpChapterReviewTarget } from './chapter-review-target'
+import { captureEditor } from './live-chapter-editor'
+import { assertMcpActualModel, assertMcpModelUnchanged, type McpCapturedModel } from './model'
+
+type Owner = WorkspaceOwnershipResolution
+type Status = McpToolArguments['storyforge_work_chapter_organization_status']
+type Start = McpToolArguments['storyforge_work_chapter_organization_start']
+type Read = McpToolArguments['storyforge_work_chapter_organization_read']
+const stepId = CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1
+export const chapterOrganizationModelCategory = 'chapter.organize'
+const changed = () => new McpActionError('conflict', 'The native chapter organization, manuscript or its sources changed.')
+
+async function editorSource(auth: McpAuthorization, owner: Owner, chapterId: number) {
+  const { chapter, worldGroupId } = await readMcpChapterReviewTarget(owner, chapterId)
+  const capture = await captureEditor(auth, owner, chapterId)
+  const selection = capture.surface.readOrganization()
+  if (!selection?.ready || !capture.status.saved) throw new McpActionError('conflict', 'Open and save the chapter in StoryForge before requesting organization.')
+  const [revision, existing] = await Promise.all([
+    captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId }),
+    readLatestChapterOrganizationRun({ scope: owner.scope, projectId: owner.scope.projectId, chapterId }),
+  ])
+  const expectedRevision = hash({
+    chapterId, worldGroupId, chapterRevision: capture.status.savedChapterRevision,
+    focusCardIds: selection.focusCardIds, vectorHash: revision.vectorHash,
+    previousCandidate: existing && { eventId: existing.event.id, payload: existing.event.payload },
+  })
+  const readback = await captureEditor(auth, owner, chapterId)
+  const latest = readback.surface.readOrganization()
+  if (readback.surface !== capture.surface || !latest?.ready || readback.status.savedChapterRevision !== capture.status.savedChapterRevision
+    || hash(latest.focusCardIds) !== hash(selection.focusCardIds)) throw changed()
+  const reopen = existing && (Object.values(existing.candidate.domainStatus).some(status => status === 'pending' || status === 'failed')
+    || !await isChapterOrganizationCurrent(existing.candidate, owner.scope))
+    ? { runId: existing.candidate.durable?.runId, step: existing.candidate.durable?.stepId } : null
+  return { surface: capture.surface, title: chapter.title, expectedRevision, worldGroupId,
+    focusCardCount: latest.focusCardIds.length, busy: latest.busy, content: readback.chapter.content, reopen }
+}
+
+async function readRun(owner: Owner, { chapterId, runId }: { chapterId: number; runId: number }) {
+  const { chapter } = await readMcpChapterReviewTarget(owner, chapterId)
+  const snapshot = await readAgentRunV1(owner.scope, runId).catch(() => { throw mcpUnavailable() })
+  const step = snapshot.projection.steps[stepId]
+  if (!step || snapshot.contract.lineage || snapshot.contract.scope.chapterIds?.length !== 1
+    || snapshot.contract.scope.chapterIds[0] !== chapterId) throw mcpUnavailable()
+  const stored = await readLatestChapterOrganizationRun({ scope: owner.scope, projectId: owner.scope.projectId, chapterId, runId, durableStepId: stepId })
+  const candidate = stored?.candidate.durable?.candidateHash === step.candidateHash ? stored?.candidate ?? null : null
+  const originalResponses = snapshot.events.flatMap(event => event.type === 'evidence.artifact.recorded' && event.payload.stepId === stepId
+    && event.payload.artifactKind === 'raw-response' ? [{ responseHash: event.payload.contentHash, attempt: event.payload.attempt }] : [])
+  const summary = { chapterId, runId, title: chapter.title, lastSequence: snapshot.projection.lastSequence,
+    runState: snapshot.projection.state, stepState: step.status, attempt: step.attempt, candidateHash: step.candidateHash ?? null,
+    receiptHash: snapshot.projection.terminalReceiptHash ?? null, originalResponses,
+    domainStatus: candidate?.domainStatus ?? null,
+    current: candidate ? await isChapterOrganizationCurrent(candidate, owner.scope) : null }
+  return { summary, candidate }
+}
+
+export async function getMcpChapterOrganizationStatus(auth: McpAuthorization, owner: Owner, input: Status) {
+  const { chapter } = await readMcpChapterReviewTarget(owner, input.chapterId)
+  const run = input.runId === undefined
+    ? await readLatestChapterOrganizationRun({ scope: owner.scope, projectId: owner.scope.projectId, chapterId: input.chapterId, durableStepId: stepId })
+    : null
+  const runId = input.runId ?? run?.candidate.durable?.runId
+  const latest = runId === undefined ? null : (await readRun(owner, { chapterId: input.chapterId, runId })).summary
+  const surface = findMountedChapterEditor(owner.scope)
+  const editor = surface?.chapterId === input.chapterId && surface.readOrganization()?.ready
+    ? await editorSource(auth, owner, input.chapterId).catch(error => {
+      if (error instanceof McpActionError && error.state === 'conflict') return null
+      throw error
+    }) : null
+  return { chapterId: input.chapterId, title: chapter.title, latest, editor: editor && {
+    expectedRevision: editor.expectedRevision, focusCardCount: editor.focusCardCount, busy: editor.busy,
+  } }
+}
+
+export async function previewMcpChapterOrganization(auth: McpAuthorization, owner: Owner, input: Start) {
+  const editor = await editorSource(auth, owner, input.chapterId)
+  if (editor.busy || editor.expectedRevision !== input.expectedRevision) throw changed()
+  const existing = input.mode === 'run' ? editor.reopen : null
+  if (existing && (existing.step !== stepId || !existing.runId)) throw mcpUnavailable()
+  return { usesModel: !existing, review: { label: '整理本章', value: `${editor.title} · 整理关注卡 ${editor.focusCardCount} 张`,
+    proposed: existing ? `打开原整理候选 #${existing.runId}` : '按已保存的正文和当前关注卡整理一次' } }
+}
+
+export async function recoverMcpChapterOrganization(owner: Owner, chapterId: number, runId: number) {
+  const { summary, candidate } = await readRun(owner, { chapterId, runId })
+  return { state: summary.receiptHash ? 'committed' as const
+    : candidate && summary.stepState === 'awaiting_confirmation' ? 'candidate_ready' as const
+    : 'needs_verification' as const, result: summary }
+}
+
+export async function startMcpChapterOrganization(auth: McpAuthorization, owner: Owner, input: Start,
+  model: McpCapturedModel | undefined, onRunPrepared: (runId: number) => Promise<void>) {
+  const expected = await editorSource(auth, owner, input.chapterId)
+  if (expected.busy || expected.expectedRevision !== input.expectedRevision) throw changed()
+  const existing = input.mode === 'run' ? expected.reopen : null
+  if (existing) {
+    if (existing.step !== stepId || !existing.runId) throw mcpUnavailable()
+  } else await assertMcpModelUnchanged(model)
+  const assertMayPersist = () => assertWorkspaceCommitAuthority(auth)
+  await assertMayPersist()
+  const runId = await expected.surface.runOrganization(input.mode === 'rerun', {
+    scope: owner.scope, signal: auth.signal, assertMayPersist,
+    async onRunPrepared(runId, kind) {
+      if (kind === 'opened') {
+        const current = await editorSource(auth, await readAuthorizedWorkspace(auth), input.chapterId)
+        if (!existing || existing.runId !== runId || current.expectedRevision !== input.expectedRevision
+          || current.surface !== expected.surface) throw changed()
+      } else if (existing) throw changed()
+      await onRunPrepared(runId)
+    },
+    async beforeModelDispatch(config, content) {
+      const current = await editorSource(auth, await readAuthorizedWorkspace(auth), input.chapterId)
+      if (current.expectedRevision !== input.expectedRevision || current.surface !== expected.surface
+        || await hashChapterText(content) !== await hashChapterText(current.content)) throw changed()
+      await assertMcpActualModel([model], config, chapterOrganizationModelCategory)
+      await assertMayPersist()
+    },
+  }).catch(error => { throw error instanceof ModelDispatchGuardRejectedV1 ? error.cause : error })
+  if (runId == null) throw mcpUnavailable()
+  return recoverMcpChapterOrganization(await readAuthorizedWorkspace(auth), input.chapterId, runId)
+}
+
+export async function readMcpChapterOrganizationAttachment(owner: Owner, input: Read) {
+  const { summary, candidate } = await readRun(owner, input)
+  if (summary.lastSequence !== input.expectedLastSequence) throw changed()
+  const { part } = input
+  let content: string
+  if (part.kind === 'candidate') {
+    if (!candidate || summary.candidateHash !== part.hash || await hashChapterOrganizationCandidateV1(candidate) !== part.hash) throw changed()
+    content = JSON.stringify(candidate, null, 2)
+  } else {
+    if (!summary.originalResponses.some(response => response.responseHash === part.hash)) throw mcpUnavailable()
+    content = await readAgentRunArtifactExactV1({ projectId: owner.scope.projectId, artifactKind: 'raw-response', contentHash: part.hash })
+  }
+  const isCandidate = part.kind === 'candidate'
+  return { summary, content, contentHash: hash(content), mimeType: isCandidate ? 'application/json' : 'text/plain;charset=utf-8',
+    filename: `storyforge-chapter-organization-${input.runId}.${isCandidate ? 'json' : 'txt'}` }
+}

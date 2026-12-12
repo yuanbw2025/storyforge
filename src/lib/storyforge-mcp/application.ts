@@ -502,6 +502,7 @@ interface PendingRequest {
   nativeImpactAuthorReview?: McpReceipt['nativeImpactAuthorReview']
   locationApprovalHash?: string
   chapterAfterApprovalHash?: string
+  chapterOrganizationReadHash?: string
   proseAfterReviewHash?: string
   comic?: AdaptationActionConsent
   motion?: AdaptationActionConsent
@@ -1946,6 +1947,11 @@ export class McpApplication {
           result = { state: 'available', result: await listMcpFacts(owner!, command.args) }
           break
         }
+        case 'storyforge_work_chapter_organization_status': {
+          const { getMcpChapterOrganizationStatus } = await import('./chapter-organization')
+          result = { state: 'available', result: await getMcpChapterOrganizationStatus(this.auth, owner!, command.args) }
+          break
+        }
         case 'storyforge_work_chapter_after_status': {
           const { getMcpChapterAfterStatus } = await import('./chapter-after')
           result = { state: 'available', result: await getMcpChapterAfterStatus(owner!, command.args) }
@@ -3163,6 +3169,11 @@ export class McpApplication {
       const { recoverMcpInspirationCandidate } = await import('./inspiration')
       const result = await recoverMcpInspirationCandidate(await readAuthorizedWorkspace(this.auth), row.nativeRunId, row.id)
       if (result) return { ...result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_work_chapter_organization_start' && row.nativeRunId && row.nativeProseChapterId
+      && ['running', 'needs_verification', 'failed'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpChapterOrganization } = await import('./chapter-organization')
+      return { ...await recoverMcpChapterOrganization(await readAuthorizedWorkspace(this.auth), row.nativeProseChapterId, row.nativeRunId), operationId: row.id }
     }
     if (row.name === 'storyforge_work_chapter_after_candidate_adopt' && row.nativeRunId && row.nativeParentRunId && row.nativeProseChapterId
       && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
@@ -5257,6 +5268,22 @@ export class McpApplication {
       pending.impactRebuild = command.name === 'storyforge_work_impact_rebuild_start' ? (await native.previewMcpImpactRebuild(owner, command.args)).review
         : (await native.previewMcpImpactRebuildResume(owner, command.args)).review
     }
+    if (command.name === 'storyforge_work_chapter_organization_start') {
+      const native = await import('./chapter-organization')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const prepared = await native.previewMcpChapterOrganization(this.auth, owner, command.args)
+      pending.authorText = { field: prepared.review }
+      if (prepared.usesModel) pending.model = await captureMcpModel(native.chapterOrganizationModelCategory, owner.scope.projectId)
+    }
+    if (command.name === 'storyforge_work_chapter_organization_read') {
+      const { readMcpChapterOrganizationAttachment } = await import('./chapter-organization')
+      const source = await readMcpChapterOrganizationAttachment(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.chapterOrganizationReadHash = source.contentHash
+      pending.authorText = { field: {
+        label: command.args.part.kind === 'candidate' ? '整理本章候选' : '整理本章模型原答',
+        value: source.summary.title + ' · 原任务 #' + source.summary.runId, proposed: '分享这次整理的原文件',
+      } }
+    }
     if (command.name === 'storyforge_work_consistency_start' || command.name === 'storyforge_work_consistency_read' || command.name === 'storyforge_work_consistency_resume') {
       const owner = await readAuthorizedWorkspace(this.auth)
       const native = await import('./consistency-audit')
@@ -6400,7 +6427,8 @@ export class McpApplication {
       ...(command.name === 'storyforge_document_reference_derived_start' || command.name === 'storyforge_document_reference_derived_decide'
         ? { nativeReferenceDerivedOperation: { referenceId: command.args.referenceId, analysisRunId: command.args.analysisRunId, mode: command.args.mode,
           ...(command.name === 'storyforge_document_reference_derived_decide' && { decision: command.args.decision }) } } : {}),
-      ...(command.name === 'storyforge_work_consistency_start' || command.name === 'storyforge_work_consistency_resume'
+      ...(command.name === 'storyforge_work_chapter_organization_start'
+        || command.name === 'storyforge_work_consistency_start' || command.name === 'storyforge_work_consistency_resume'
         ? { nativeProseChapterId: command.args.chapterId } : {}),
       ...(command.name === 'storyforge_work_quality_start' || command.name === 'storyforge_work_quality_revise'
         ? { nativeProseChapterId: command.args.chapterId } : {}),
@@ -6742,7 +6770,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_outline_chunked_start' || command.name === 'storyforge_work_outline_chunked_change' && Boolean(pending.model)
         || command.name === 'storyforge_work_prose_selection_start' || command.name === 'storyforge_geography_concept_generate'
         || command.name === 'storyforge_work_impact_regeneration_start'
-        || command.name === 'storyforge_work_consistency_start'
+        || command.name === 'storyforge_work_chapter_organization_start' || command.name === 'storyforge_work_consistency_start'
         || command.name === 'storyforge_work_quality_start' || command.name === 'storyforge_work_quality_revise'
         || command.name === 'storyforge_work_inspiration_start'
         || command.name === 'storyforge_work_creative_rules_run_start'
@@ -8403,6 +8431,25 @@ export class McpApplication {
         const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
         if (!saved) throw mcpUnavailable()
       })
+    }
+    if (command.name === 'storyforge_work_chapter_organization_start') {
+      const { startMcpChapterOrganization } = await import('./chapter-organization')
+      return startMcpChapterOrganization(this.auth, owner, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_work_chapter_organization_read') {
+      const { readMcpChapterOrganizationAttachment } = await import('./chapter-organization')
+      const read = async () => {
+        const source = await readMcpChapterOrganizationAttachment(await readAuthorizedWorkspace(this.auth), command.args)
+        if (source.contentHash !== pending.chapterOrganizationReadHash) throw new McpActionError('conflict', 'The native organization result changed during author review.')
+        return source
+      }
+      const { content, mimeType, filename, summary } = await read()
+      const blob = new Blob([content], { type: mimeType })
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal, undefined, async () => { await read() })
+      return { state: 'completed', result: { chapterId: summary.chapterId, runId: summary.runId, attachment } }
     }
     if (command.name === 'storyforge_work_consistency_start') {
       const { startMcpConsistencyAudit } = await import('./consistency-audit')

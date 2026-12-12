@@ -404,6 +404,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_location_extraction_decide: '审核选中的地点提取候选',
   storyforge_location_extraction_end: '结束原地点提取任务',
   storyforge_work_chapter_after_candidate_adopt: '核对并采纳选定的章后整理条目',
+  storyforge_work_chapter_organization_start: '整理当前章节',
+  storyforge_work_chapter_organization_read: '分享整理本章的候选或模型原答',
   storyforge_work_chapter_after_response_read: '披露章后任务的模型原答',
   storyforge_work_chapter_after_candidate_read: '披露选定章节的整理候选',
   storyforge_work_chapter_after_settings_change: '修改当前作品的章后策略与预算',

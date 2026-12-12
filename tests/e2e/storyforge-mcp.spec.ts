@@ -11745,6 +11745,151 @@ test('MCP chapter adoption follows the reviewed Work policy and never replays au
   } finally { await client.close() }
 })
 
+test('MCP starts the native chapter organization and reads its original candidate and response', async ({ page }) => {
+  test.setTimeout(110_000)
+  const model = 'chapter-organization-mcp-e2e'
+  const focusMarker = '潮门守卫佩戴铜哨'
+  const raw = JSON.stringify({
+    stateDiffs: [], facts: [], inventoryEvents: [], relations: [], foreshadowUpdates: [],
+    storyEvents: [{ title: '旧城门开启', storyTime: '', importance: 2, description: '林舟打开了封闭已久的旧城门。',
+      sourceQuote: '林舟推开旧城门。' }],
+  }, null, 2)
+  let calls = 0
+  let inputText = ''
+  await page.addInitScript(config => localStorage.setItem('storyforge-ai-config', JSON.stringify(config)), {
+    provider: 'ollama', apiKey: '', model, baseUrl: 'http://localhost:1234/v1', temperature: 0, maxTokens: 0, contextWindow: 100_000,
+  })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'ollama', baseUrl: 'http://localhost:1234/v1', model }, 100_000)
+  await page.route('http://localhost:1234/v1/chat/completions', async route => {
+    calls++
+    inputText = JSON.stringify(route.request().postDataJSON())
+    await route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 180, completion_tokens: 60, total_tokens: 240 } } })
+  })
+  await openHome(page)
+  const fixture = await page.evaluate(async focusMarker => {
+    const workspaceModule = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const schemaModule = '/storyforge/src/lib/db/schema.ts'
+    const scopeModule = '/storyforge/src/lib/workspace/scope.ts'
+    const [{ createWorkspace }, { db }, { stampNewRecord }] = await Promise.all([
+      import(workspaceModule) as Promise<typeof import('../../src/lib/workspace/create-workspace')>,
+      import(schemaModule) as Promise<typeof import('../../src/lib/db/schema')>,
+      import(scopeModule) as Promise<typeof import('../../src/lib/workspace/scope')>,
+    ])
+    const novel = (name: string, prose: string) => createWorkspace({ name, description: '', genres: [], status: 'drafting',
+      targetWordCount: 20_000 }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: prose })
+    const { scope } = await novel('独立整理验收', '第一章 旧城门\n林舟推开旧城门。风从街道深处涌来。')
+    const chapter = (await db.chapters.where('projectId').equals(scope.projectId).first())!
+    await db.stateCards.add(stampNewRecord(scope, 'stateCards', {
+      projectId: scope.projectId, category: 'character', entityName: '潮门守卫',
+      fields: JSON.stringify([{ key: '状态', value: focusMarker }]), createdAt: 1, updatedAt: 1,
+    }, { owner: 'work' }))
+    await db.stateCards.add(stampNewRecord(scope, 'stateCards', {
+      projectId: scope.projectId, category: 'character', entityName: '林舟',
+      fields: JSON.stringify([{ key: '状态', value: '调查旧城区' }]), createdAt: 1, updatedAt: 1,
+    }, { owner: 'work' }))
+    const { scope: foreign } = await novel('另一部小说', '第一章 外地\n其他作品的正文。')
+    const foreignChapter = (await db.chapters.where('projectId').equals(foreign.projectId).first())!
+    return { projectId: scope.projectId, chapterId: chapter.id!, outlineNodeId: chapter.outlineNodeId, foreignId: foreignChapter.id! }
+  }, focusMarker)
+  const settings = './home/settings?project=' + fixture.projectId
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const status = (runId?: number) => invoke(client, 'work_chapter_organization_status', { chapterId: fixture.chapterId, runId })
+  const startArgs = async (requestKey: string) => {
+    const editor = (await status()).result?.editor as { expectedRevision: string }
+    return { requestKey, chapterId: fixture.chapterId, expectedRevision: editor.expectedRevision, mode: 'run' }
+  }
+  const openEditor = async (requestKey: string) => {
+    const pending = await invoke(client, 'work_chapter_open', { requestKey, outlineNodeId: fixture.outlineNodeId,
+      expectedRevision: (await invoke(client, 'work_outline_list')).result?.expectedRevision, openEditor: true })
+    expect(pending.state, pending.message).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, pending.operationId!, 'completed')
+    await expect.poll(status).toMatchObject({ state: 'available', result: { editor: { expectedRevision: expect.any(String) } } })
+  }
+  const nativeRows = () => page.evaluate(async ({ projectId, chapterId }) => {
+    const schemaModule = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(schemaModule) as typeof import('../../src/lib/db/schema')
+    const rows = await db.storyTimelineEvents.where('projectId').equals(projectId).toArray()
+    return rows.filter(row => row.chapterId === chapterId).map(row => row.title)
+  }, fixture)
+  const organization = page.getByRole('heading', { name: /^整理本章 · / })
+  const closeOrganization = () => page.getByRole('button', { name: '关闭整理本章', exact: true }).click()
+  try {
+    expect((await status()).result?.editor).toBeNull()
+    expect((await invoke(client, 'work_chapter_organization_status', { chapterId: fixture.foreignId })).state).toBe('not_available')
+    await openEditor('native-organization-open')
+    const refuse = await invoke(client, 'work_chapter_organization_start', await startArgs('native-organization-refuse'))
+    expect(refuse.state).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '拒绝请求', exact: true }).click()
+    await waitForOperation(client, refuse.operationId!, 'cancelled')
+
+    await page.getByRole('button', { name: '上下文', exact: true }).click()
+    await page.getByRole('button', { name: '展开整理关注卡', exact: true }).click()
+    const stale = await invoke(client, 'work_chapter_organization_start', await startArgs('native-organization-stale-focus'))
+    expect(stale.state).toBe('awaiting_author')
+    const focus = page.getByRole('button', { name: '整理关注卡：潮门守卫', exact: true })
+    await expect(focus).toBeEnabled()
+    await focus.evaluate(button => (button as HTMLButtonElement).click())
+    await expect(focus).toHaveAttribute('aria-pressed', 'true')
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect(calls).toBe(0)
+    await expect.poll(status).toMatchObject({ result: { editor: { focusCardCount: 1 } } })
+
+    const args = await startArgs('native-organization-run')
+    const start = await invoke(client, 'work_chapter_organization_start', args)
+    expect(start.state, start.message).toBe('awaiting_author')
+    await expect(dialog.getByText(/整理关注卡 1 张/)).toBeVisible()
+    expect(calls).toBe(0)
+    await approve()
+    const completed = await waitForOperation(client, start.operationId!, 'candidate_ready')
+    expect(calls).toBe(1)
+    expect(inputText).toContain(focusMarker)
+    await expect(organization).toBeVisible()
+    await expect(page.getByText('旧城门开启 · 重要度 2', { exact: true })).toBeVisible()
+    expect(await nativeRows()).toEqual([])
+    const runId = completed.result?.runId as number
+    expect(await invoke(client, 'work_chapter_organization_start', args)).toEqual(completed)
+    await closeOrganization()
+    const summary = (await status(runId)).result?.latest as { candidateHash: string; lastSequence: number; originalResponses: { responseHash: string }[] }
+    expect(summary).toMatchObject({ candidateHash: expect.any(String), originalResponses: [{ responseHash: expect.any(String) }] })
+    for (const kind of ['candidate', 'response'] as const) {
+      const pending = await invoke(client, 'work_chapter_organization_read', { requestKey: 'read-organization-' + kind,
+        chapterId: fixture.chapterId, runId, expectedLastSequence: summary.lastSequence,
+        part: { kind, hash: kind === 'candidate' ? summary.candidateHash : summary.originalResponses[0].responseHash } })
+      expect(pending.state, pending.message).toBe('awaiting_author')
+      expect(pending.result?.attachment).toBeUndefined()
+      await approve()
+      const finished = await waitForOperation(client, pending.operationId!, 'completed')
+      const attachment = finished.result?.attachment as McpTestAttachment
+      const bytes = (await readMcpAttachment(client, attachment)).toString('utf8')
+      if (kind === 'candidate') expect(JSON.parse(bytes)).toMatchObject({ chapterId: fixture.chapterId,
+        durable: { runId, candidateHash: summary.candidateHash }, storyEvents: [{ title: '旧城门开启', sourceQuote: '林舟推开旧城门。' }] })
+      else expect(bytes).toBe(raw)
+      expect((await invoke(client, 'attachment_release', { attachmentId: attachment.id })).state).toBe('completed')
+    }
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await invoke(client, 'operation_get', { operationId: start.operationId })).result).toEqual(completed.result)
+    await openEditor('reopen-native-organization-chapter')
+    const existing = await invoke(client, 'work_chapter_organization_start', await startArgs('reuse-native-organization-candidate'))
+    expect(existing.state).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, existing.operationId!, 'candidate_ready')).result?.runId).toBe(runId)
+    await expect(organization).toBeVisible()
+    await page.getByRole('button', { name: '确认写入所选（1）', exact: true }).click()
+    await expect.poll(nativeRows).toEqual(['旧城门开启'])
+    await expect.poll(() => status(runId)).toMatchObject({ result: { latest: { runId, runState: 'completed',
+      receiptHash: expect.any(String), domainStatus: { timeline: 'adopted' } } } })
+    expect(calls).toBe(1)
+  } finally { await client.close() }
+})
+
 test('MCP shares only the approved native chapter context preview', async ({ page }) => {
   test.setTimeout(90_000)
   let modelCalls = 0

@@ -954,6 +954,10 @@ export interface McpToolArguments {
   storyforge_work_memory_candidate_read: McpToolArguments['storyforge_work_memory_abandon'] & { candidateHash: string }
   storyforge_work_memory_response_read: McpToolArguments['storyforge_work_memory_abandon'] & { responseHash: string }
   storyforge_work_memory_decide: McpToolArguments['storyforge_work_memory_candidate_read'] & { decision: 'adopt' | 'reject' }
+  storyforge_work_chapter_organization_status: { chapterId: number; runId?: number }
+  storyforge_work_chapter_organization_start: RequestKey & ExpectedRevision & { chapterId: number; mode: 'run' | 'rerun' }
+  storyforge_work_chapter_organization_read: RequestKey & { chapterId: number; runId: number; expectedLastSequence: number;
+    part: { kind: 'candidate' | 'response'; hash: string } }
   storyforge_work_chapter_after_status: { chapterId: number; parentRunId: number }
   storyforge_work_chapter_after_settings_get: Record<string, never>
   storyforge_work_chapter_after_settings_change: RequestKey & ExpectedRevision & { settings: ResolvedPostAdoptionSettingsV1 }

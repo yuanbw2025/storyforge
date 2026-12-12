@@ -185,9 +185,15 @@ test('after-chapter settings and author skips are scoped to the native narrative
       assert.equal(names.includes(get), readAllowed)
       assert.equal(names.includes(change), writeAllowed)
       assert.equal(names.includes(skip), writeAllowed)
+      assert.equal(names.includes('storyforge_work_chapter_organization_status'), readAllowed)
+      assert.equal(names.includes('storyforge_work_chapter_organization_read'), readAllowed)
+      assert.equal(names.includes('storyforge_work_chapter_organization_start'), writeAllowed)
       assert.equal(parseMcpTool(grant, get, {}, product).ok, readAllowed)
       assert.equal(parseMcpTool(grant, change, request, product).ok, writeAllowed)
       assert.equal(parseMcpTool(grant, skip, skipRequest, product).ok, writeAllowed)
+      assert.equal(parseMcpTool(grant, 'storyforge_work_chapter_organization_start', {
+        requestKey: 'native-organization-test', chapterId: 1, expectedRevision: 'a'.repeat(64), mode: 'run',
+      }, product).ok, writeAllowed)
     }
   }
   assert.equal(parseMcpTool('workspace-author', change, { ...request, workId: 7 }, 'world-engine').ok, false)

@@ -81,7 +81,7 @@ function isSavedEditorState(state: ChapterEditorSurfaceState, chapter: Chapter) 
   return state.html === chapter.content || state.mode === 'richtext' && normalizeRichEditorHTMLV1(chapter.content) === state.html
 }
 
-async function captureEditor(auth: McpAuthorization, owner: Owner, chapterId?: number) {
+export async function captureEditor(auth: McpAuthorization, owner: Owner, chapterId?: number) {
   assertMcpAuthorization(auth)
   const surface = findMountedChapterEditor(owner.scope)
   if (!surface || chapterId !== undefined && surface.chapterId !== chapterId) throw mcpUnavailable()
