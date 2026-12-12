@@ -1,4 +1,5 @@
 import type { Table, Transaction } from 'dexie'
+import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { db } from '../db/schema'
 import type { WorldNode, WorkspaceScope } from '../types'
 import { parseWorldPortals, stringifyWorldPortals } from '../utils/world-portals'
@@ -44,6 +45,12 @@ export function planWorldNodeRemoval(nodes: readonly SavedWorldNode[], node: Sav
     return remaining.length === previous.length ? [] : [{ source, portalsJSON: stringifyWorldPortals(remaining) }]
   })
   return { subtree: [...subtree.values()], portals }
+}
+
+export function worldMapRevision(node: SavedWorldNode): string {
+  return hashCanonicalValueInTransactionV1({
+    id: node.id, name: node.name, worldGroupId: node.worldGroupId ?? null, updatedAt: node.updatedAt, config: node.mapConfigJSON ?? null,
+  })
 }
 
 export function readWorldMapConfiguration(node: WorldNode): MapGenConfig | undefined {

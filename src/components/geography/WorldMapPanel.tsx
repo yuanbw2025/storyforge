@@ -21,7 +21,7 @@ import {
 import { resolveScopeLike } from '../../lib/workspace/scope'
 import { atlasViewOwnerKey } from '../../lib/authoring/atlas-view-cache'
 import type { Project, WorkspaceScope } from '../../lib/types'
-import { applyWorldNodeChange, readWorldMapConfiguration, type WorldMapConfigurationChange } from '../../lib/world-map/authoring-commands'
+import { applyWorldNodeChange, readWorldMapConfiguration, worldMapRevision, type WorldMapConfigurationChange } from '../../lib/world-map/authoring-commands'
 import type { MapGenConfig } from '../../lib/world-map/engine'
 import { indicateMapChanged, WORLD_MAP_CHANGED } from '../../lib/world-map/update-events'
 import WorldTreeSidebar from './WorldTreeSidebar'
@@ -45,7 +45,7 @@ export default function WorldMapPanel({ project }: Props) {
   const [requestedView, setViewMode] = useState<ViewMode>('saved')
 
   // 当前活跃世界的 Voronoi 配置
-  const activeNode = nodes.find(node => node.id === activeWorldId)
+  const activeNode = nodes.find(node => node.id === activeWorldId && node.projectId === project.id)
   const voronoiConfig = useMemo(() => activeNode ? readWorldMapConfiguration(activeNode) : undefined, [activeNode])
   const savedAtlas = Boolean(voronoiConfig?.atlasDraft || voronoiConfig?.atlasReference)
   const viewMode = requestedView === 'saved' ? (atlasPreferred || savedAtlas ? 'atlas' : 'voronoi') : requestedView
@@ -381,7 +381,10 @@ export default function WorldMapPanel({ project }: Props) {
           }>
             {viewMode === 'atlas' && voronoiConfig
               ? <WorldAtlasPreview key={activeWorldId} config={voronoiConfig} onReference={saveReference}
-                  ownerKey={project.workspaceUid && activeWorldId != null ? atlasViewOwnerKey(project.workspaceUid, activeWorldId) : undefined}
+                  paintNode={project.workspaceUid && activeNode?.id != null ? {
+                    ownerKey: atlasViewOwnerKey(project.workspaceUid, activeNode.id),
+                    worldNodeId: activeNode.id, expectedRevision: worldMapRevision({ ...activeNode, id: activeNode.id }),
+                  } : undefined}
                   navigation={<select aria-label="选择地图" value={activeWorldId ?? ''}
                     className="bg-bg-base border border-border rounded px-2 py-1 max-w-64"
                     onChange={event => useWorldNodeStore.getState().setActiveWorld(Number(event.target.value))}>

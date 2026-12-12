@@ -16,15 +16,17 @@ import { renderAtlasViewTerrain, resolveAtlasViewGeometry } from '../../lib/worl
 import { readAtlasReferenceFileV1 } from '../../lib/world-map/atlas/reference'
 import type { AtlasPaintPreview } from '../../lib/world-map/atlas/paint-preview'
 import { createAtlasPng } from '../../lib/world-map/png-export'
+import type { AtlasPaintNode } from '../../lib/authoring/atlas-paint-drafts'
 
 interface Props {
   config: MapGenConfig
   onReference?: (reference: AtlasGeometry) => Promise<void>
   navigation?: ReactNode
-  ownerKey?: string
+  paintNode?: AtlasPaintNode
 }
 
-export default function WorldAtlasPreview({ config, onReference, navigation, ownerKey }: Props) {
+export default function WorldAtlasPreview({ config, onReference, navigation, paintNode }: Props) {
+  const ownerKey = paintNode?.ownerKey
   const viewport = useRef<HTMLCanvasElement>(null)
   const [expanded, setExpanded] = useState(
     Boolean(onReference) && new URLSearchParams(location.search).get('view') === 'map',
@@ -350,7 +352,8 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
           </label>
         )}
       </div>
-      {geometry && <AtlasPaintControls geometry={geometry} style={viewStyle} symbols={symbolStyle} ownerKey={ownerKey}
+      {geometry && <AtlasPaintControls geometry={geometry} style={viewStyle} symbols={symbolStyle} paintNode={paintNode}
+        geometryMode={reference ? 'saved-reference' : 'automatic'}
         seed={config.seed || 'atlas'} sheet={sheet} onChange={handlePaintedChange} />}
       {(error || result.error) && <p role="alert">{error || result.error}</p>}
       <canvas

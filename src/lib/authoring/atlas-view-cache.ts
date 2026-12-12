@@ -23,6 +23,13 @@ export function atlasViewModeKey(owner: string | undefined, style: AtlasViewStyl
 }
 
 export const ATLAS_VIEW_MODE_CHANGED = 'storyforge-atlas-view-mode-changed-v1'
+export const ATLAS_VIEW_ARTWORK_CHANGED = 'storyforge-atlas-view-artwork-changed-v1'
+
+function indicateArtworkChanged(owner: string, style: AtlasViewStyle, symbols: AtlasSymbolStyle) {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(ATLAS_VIEW_ARTWORK_CHANGED, { detail: atlasViewModeKey(owner, style, symbols) }))
+  }
+}
 export type AtlasViewMode = 'procedural' | 'artwork'
 
 export function readAtlasViewMode(owner: string | undefined, style: AtlasViewStyle, symbols: AtlasSymbolStyle): AtlasViewMode | null {
@@ -78,11 +85,13 @@ export function saveAtlasView(owner: string, art: AtlasPaintPackageV2, authority
     if (authority) {
       await authorViewCache.compareAndUpdate(key, entry, current => authority.assertCurrent((current as Entry | undefined)?.art))
       memory.set(key, entry)
+      indicateArtworkChanged(owner, snapshot.style, snapshot.symbols)
       return
     }
     try {
       await authorViewCache.put(key, { owner, art: snapshot })
       delete entry.error
+      indicateArtworkChanged(owner, snapshot.style, snapshot.symbols)
     } catch {
       entry.error = '增强图本机保存失败，当前仅本次查看可用。请导出底图包保留结果。'
       throw Error(entry.error)
@@ -95,6 +104,7 @@ export function removeAtlasView(owner: string, style: AtlasViewStyle, symbols: A
     if (authority) await authorViewCache.compareAndUpdate(key, undefined, current => authority.assertCurrent((current as Entry | undefined)?.art))
     else await authorViewCache.remove(key)
     memory.delete(key)
+    indicateArtworkChanged(owner, style, symbols)
   })
 }
 export async function clearAtlasWorkspaceViews(workspaceUid: string) {

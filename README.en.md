@@ -241,7 +241,9 @@ The self-hosted remote service uses the TLS and OAuth settings above. Set the OA
 
 For browser pairing, remove `STORYFORGE_MCP_ENDPOINT` and `STORYFORGE_MCP_TOKEN` from the service environment. Pairing codes can be used within 15 minutes of service startup. Use a fresh code and URL for each new pairing. The existing connection remains bound to its original author window, which handles approvals, receipts, and project data.
 
-Project backup imports and the two types of world map use the native import, generation, adoption and export workflows. In a long novel, location extraction reads the saved manuscript and retains the original model reply. The author selects which locations to adopt and reviews the source evidence before confirming individual facts in the ledger.
+Project backup imports and the two types of world map use the native import, generation, adoption and export workflows. Atlas artwork candidates are shared with the map editor in the authorizing window. Use `storyforge_world_map_paint_state` to find candidates for the exact map view, then request author approval to read or adopt one. Authors can also preview and use a candidate prepared through MCP in the map editor.
+
+In a long novel, location extraction reads the saved manuscript and retains the original model reply. The author selects which locations to adopt and reviews the source evidence before confirming individual facts in the ledger.
 
 Open a specific chapter of a long or short novel in the authorizing window. For a short novel, use the revision from the chapter list. After publication, reopen its draft on the Versions page to edit it. The client can read the active chapter, editor mode, and available history actions. Select text and approve its disclosure in StoryForge. The selection keeps its current draft or saved state. Approved undo and redo use the native editor history and follow the usual autosave. Use the original operation ID to verify the saved chapter revision.
 

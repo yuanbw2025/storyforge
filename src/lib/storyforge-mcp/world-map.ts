@@ -11,7 +11,9 @@ import { assertRecordInScope, readOwnedRows, readWorkContentRevisionRowsInTransa
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { mcpUnavailable, McpActionError } from './authorization'
 
-import type { SavedWorldNode as Node } from '../world-map/authoring-commands'
+import { worldMapRevision as mapMcpRevision, type SavedWorldNode as Node } from '../world-map/authoring-commands'
+
+export { mapMcpRevision }
 
 function assertMapProduct(owner: WorkspaceOwnershipResolution) {
   if (owner.project.workspacePurpose !== 'world-engine'
@@ -30,12 +32,6 @@ export async function readMcpMapNode(owner: WorkspaceOwnershipResolution, worldN
   const node = await db.worldNodes.get(worldNodeId)
   if (!node?.id || !await assertRecordInScope(owner.scope, 'worldNodes', node, { owner: 'world' })) throw mcpUnavailable()
   return node as Node
-}
-
-export function mapMcpRevision(node: Node) {
-  return hashCanonicalValueInTransactionV1({
-    id: node.id, name: node.name, worldGroupId: node.worldGroupId ?? null, updatedAt: node.updatedAt, config: node.mapConfigJSON ?? null,
-  })
 }
 
 export async function ensureMapRevision(node: Node, expected: string) {

@@ -25781,6 +25781,8 @@ test('MCP adopts generated longform artwork and imported independent-world artwo
     }))
     localStorage.setItem('storyforge-ai-api-key-remember', 'true')
     localStorage.setItem('storyforge-atlas-image-connection-v1', JSON.stringify({ presetId: '$current', model, protocol: 'openai-edit', capability: 'reference-image' }))
+    localStorage.setItem('storyforge-atlas-art', 'painted')
+    localStorage.setItem('storyforge-atlas-symbols', 'ink')
   }, { baseUrl, model })
   await openHome(page)
   const long = await createFixture(page, 'independent-work', '长篇美术底图')
@@ -25977,6 +25979,62 @@ test('MCP adopts generated longform artwork and imported independent-world artwo
       const removal = await invoke(client, 'world_map_paint_remove', { ...target, artHash: adopted.result?.artHash, requestKey: 'atlas-remove-exact-artwork' })
       await approve()
       expect((await waitForOperation(client, removal.operationId!, 'committed')).result).toMatchObject({ artwork: 'unavailable', artHash: null })
+
+      const opening = await invoke(client, 'workspace_open', { page: 'map', requestKey: 'review-shared-atlas-candidate' })
+      await approve()
+      await waitForOperation(client, opening.operationId!, 'completed')
+      await page.getByRole('button', { name: '地图图集', exact: true }).click()
+      await page.getByLabel('选择地图', { exact: true }).selectOption(String(source.worldNodeId))
+      const paint = page.getByRole('region', { name: '地图美术增强' })
+      const nativeImport = paint.getByLabel('导入绘画底图')
+      await expect(nativeImport).toBeEnabled()
+      const originalImage = Buffer.from(upload, 'base64')
+      await nativeImport.setInputFiles({ name: '地图页导入.png', mimeType: 'image/png', buffer: originalImage })
+      const previewImage = paint.getByRole('img', { name: '带程序文字的绘画底图候选' })
+      await expect(previewImage).toBeVisible()
+      const state = () => invoke(client, 'world_map_paint_state', target)
+      const fromNative = (await state()).result?.pendingCandidates as { candidateId: string; candidateHash: string }[]
+      expect(fromNative).toMatchObject([{ origin: 'author', sourceSha256: createHash('sha256').update(originalImage).digest('hex') }])
+      const { candidateId, candidateHash } = fromNative[0]
+      expect((await state()).result?.artwork).toBe('unavailable')
+      expect((await invoke(client, 'world_map_paint_state', { ...target, symbols: 'watercolor' })).result?.pendingCandidates).toEqual([])
+
+      const download = page.waitForEvent('download')
+      await paint.getByRole('button', { name: '导出候选包', exact: true }).click()
+      const originalPackage = await readFile((await (await download).path())!)
+      const requestOriginal = await invoke(client, 'world_map_paint_read', { candidateId, candidateHash, requestKey: 'disclose-map-page-paint' })
+      expect(requestOriginal.state).toBe('awaiting_author')
+      expect(requestOriginal.result).toBeUndefined()
+      await approve()
+      const original = await waitForOperation(client, requestOriginal.operationId!, 'completed')
+      expect(await readMcpAttachment(client, original.result?.attachment as McpTestAttachment)).toEqual(originalPackage)
+
+      const adoptOriginal = await invoke(client, 'world_map_paint_adopt', { candidateId, candidateHash, requestKey: 'adopt-map-page-paint' })
+      expect(adoptOriginal.state).toBe('awaiting_author')
+      await expect(dialog.getByRole('img', { name: '拟采纳的地图底图' })).toBeVisible()
+      await approve()
+      const fromNativeAdopted = await waitForOperation(client, adoptOriginal.operationId!, 'committed')
+      await expect(previewImage).toHaveCount(0)
+      await expect(paint.getByText('当前显示：AI 增强（地貌范围约束）', { exact: true })).toBeVisible()
+
+      const stageOther = await invoke(client, 'world_map_paint_import', { ...target, requestKey: 'stage-paint-for-map-page-review' })
+      await dialog.getByLabel('选择 MCP 地图底图').setInputFiles({
+        name: 'MCP 选定底图.png', mimeType: 'image/png', buffer: Buffer.from(artwork.discard, 'base64'),
+      })
+      await dialog.getByRole('button', { name: '确认导入', exact: true }).click()
+      const remoteDraft = await waitForOperation(client, stageOther.operationId!, 'candidate_ready')
+      expect((await state()).result).toMatchObject({ artHash: fromNativeAdopted.result?.artHash, pendingCandidates: [remoteDraft.result] })
+      await expect(previewImage).toBeVisible()
+      await paint.getByRole('button', { name: '使用此底图', exact: true }).click()
+      await expect(previewImage).toHaveCount(0)
+      const fromMcpAdopted = (await state()).result!
+      expect(fromMcpAdopted).toMatchObject({ artwork: 'adopted', displayMode: 'artwork', pendingCandidates: [] })
+      expect(fromMcpAdopted.artHash).not.toBe(fromNativeAdopted.result?.artHash)
+      expect((await invoke(client, 'operation_get', { operationId: stageOther.operationId })).state).toBe('not_available')
+      await test.info().attach(index === 0 ? 'atlas-longform-shared-draft' : 'atlas-world-shared-draft', {
+        contentType: 'application/json', body: JSON.stringify({ exactNativeExportRead: true, nativeDraftAdoptedThroughMcp: true,
+          mcpDraftAdoptedThroughMapPage: true, differentViewHidesDraft: true, projectType: index === 0 ? 'longform' : 'world-engine' }),
+      })
     } finally { await client.close() }
   }
 })

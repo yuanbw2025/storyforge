@@ -3143,7 +3143,7 @@ const registry = Object.freeze({
     'Ask the author to disclose a native basemap JSON package identified by atlas_describe. Supply artworkState stale to export an old package with its original terrain fingerprint. The default exports the adopted basemap for the selected view.',
     { requestKey, ...atlasView, artHash: hash, artworkState: z.enum(['adopted', 'stale']).optional() }, { readOnlyHint: true }),
   storyforge_world_map_paint_state: tool(workspace, 'Read the browser-owned atlas artwork state',
-    'Read the saved display mode, its revision, and the current or stale artwork for an exact map, terrain and style. Also reports the selected image provider capability.',
+    'Read the display mode, current or stale artwork, and pending candidate references for an exact atlas view in the author window. Use a candidate reference to request the original package or author review.',
     atlasView, { readOnlyHint: true }),
   storyforge_world_map_paint_mode_change: tool(author, 'Switch the native atlas display mode',
     'After author approval, switch between procedural rendering and the exact already saved artwork. Use the mode revision from paint_state for this view. The current style, artwork package and native map are preserved.',

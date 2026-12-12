@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useAIConfigStore } from '../../stores/ai-config'
 import type { AtlasGeometry } from '../../lib/world-map/atlas/geometry'
 import { DEFAULT_ATLAS_LAYERS } from '../../lib/world-map/atlas/layers'
@@ -9,13 +9,23 @@ import { generateAtlasPaintPreview, readAtlasPaintFile, readAtlasPaintFileForSty
 import { atlasTerrainHash, createAtlasPaintPackageDownload, type AtlasPaintPackageV2 } from '../../lib/world-map/atlas/paint-package'
 import { atlasImageConfig, atlasImageConnectionProblem, defaultAtlasImageConnection, readAtlasImageConnection,
   resolveAtlasImagePresetV1, saveAtlasImageConnection, type AtlasImageConnection } from '../../lib/world-map/atlas/image-connection'
-import { ATLAS_VIEW_MODE_CHANGED, atlasViewModeKey, readAtlasView, readAtlasViewMode, rememberAtlasViewMode, removeAtlasView, saveAtlasView } from '../../lib/authoring/atlas-view-cache'
+import {
+  ATLAS_VIEW_ARTWORK_CHANGED, ATLAS_VIEW_MODE_CHANGED, atlasViewModeKey, readAtlasView,
+  readAtlasViewMode, rememberAtlasViewMode, removeAtlasView, saveAtlasView,
+} from '../../lib/authoring/atlas-view-cache'
+import {
+  AtlasPaintDraftConflict, atlasPaintDraftRevision, clearAtlasPaintDrafts, consumeAtlasPaintDraft, listAtlasPaintDrafts,
+  prepareAtlasPaintDraft, publishAtlasPaintDraft, subscribeAtlasPaintDrafts, type AtlasPaintDraft, type AtlasPaintNode, type AtlasPaintTarget,
+} from '../../lib/authoring/atlas-paint-drafts'
+import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../../lib/agent/run/hash'
+import { hashNarrativeBlobV1 } from '../../lib/narrative-domain/sha256'
 import type { AtlasViewStyle } from '../../lib/world-map/atlas/view-style'
 import type { AtlasSymbolStyle } from '../../lib/world-map/atlas/symbols'
 
 interface Props {
   geometry: AtlasGeometry; seed: string; sheet?: HTMLImageElement
-  style?: AtlasViewStyle; symbols?: AtlasSymbolStyle; ownerKey?: string
+  style?: AtlasViewStyle; symbols?: AtlasSymbolStyle; paintNode?: AtlasPaintNode
+  geometryMode: NonNullable<AtlasPaintTarget['geometry']>
   onChange: (image: HTMLImageElement | undefined, art?: AtlasPaintPreview) => void
 }
 function download(data: Blob, filename: string) {
@@ -24,11 +34,22 @@ function download(data: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 interface Surface { art: AtlasPaintPreview; image: HTMLImageElement; key: string }
-interface Candidate extends Surface { preview: string; original: string }
+interface Candidate extends Surface { preview: string; original: string; draft?: AtlasPaintDraft }
 
-export default function AtlasPaintControls({ geometry, seed, sheet, style = 'painted', symbols = 'watercolor', ownerKey, onChange }: Props) {
-  const key = JSON.stringify(geometry) + seed + style + symbols + (ownerKey || '')
+export default function AtlasPaintControls({ geometry, seed, sheet, style = 'painted', symbols = 'watercolor', paintNode, geometryMode, onChange }: Props) {
+  const ownerKey = paintNode?.ownerKey
+  const worldNodeId = paintNode?.worldNodeId
+  const expectedRevision = paintNode?.expectedRevision
+  const paintTarget = useMemo<AtlasPaintTarget | undefined>(() => worldNodeId != null && expectedRevision
+    ? { worldNodeId, expectedRevision, style, symbols, geometry: geometryMode } : undefined,
+  [worldNodeId, expectedRevision, style, symbols, geometryMode])
+  const key = JSON.stringify(geometry) + seed + style + symbols + (ownerKey || '') + (expectedRevision || '') + geometryMode
   const currentKey = useRef(key); currentKey.current = key
+  const nativeSession = useRef({ channel: 'author' } as const).current
+  useSyncExternalStore(subscribeAtlasPaintDrafts, atlasPaintDraftRevision)
+  const drafts = ownerKey && paintTarget ? listAtlasPaintDrafts(ownerKey, paintTarget) : []
+  const [selectedDraftId, selectDraft] = useState<string>()
+  const draft = drafts.find(item => item.candidateId === selectedDraftId) ?? drafts[drafts.length - 1]
   const globalConfig = useAIConfigStore(s => s.config), presets = useAIConfigStore(s => s.presets)
   const [connection, setConnection] = useState(readAtlasImageConnection)
   const config = useMemo(() => resolveAtlasImagePresetV1(connection, presets, globalConfig), [connection, globalConfig, presets])
@@ -42,37 +63,55 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
   const [stale, setStale] = useState<AtlasPaintPackageV2>()
   const [fingerprint, setFingerprint] = useState<{ key: string; hash: string }>()
   const [enabled, setEnabled] = useState(false)
-  const candidate = candidateState?.key === key ? candidateState : undefined
+  const [artworkRevision, refreshArtwork] = useState(0)
+  const candidate = candidateState?.key === key && candidateState.draft === draft ? candidateState : undefined
   const accepted = acceptedState?.key === key ? acceptedState : undefined
   const controller = useRef<AbortController | null>(null), epoch = useRef(0)
   const invalidate = useCallback(() => { epoch.current++; controller.current?.abort(); controller.current = null }, [])
   const modeKey = atlasViewModeKey(ownerKey, style, symbols)
   const rememberMode = (value: boolean) => rememberAtlasViewMode(ownerKey, style, symbols, value)
   useEffect(() => {
-    invalidate(); const ticket = epoch.current
-    setBusy(false); setCandidate(undefined); setAccepted(undefined); setStale(undefined); setError(''); setSaved(false); setEnabled(false)
+    setBusy(false); setCandidate(undefined)
+    return () => {
+      invalidate()
+      clearAtlasPaintDrafts(nativeSession)
+    }
+  }, [key, invalidate, nativeSession])
+
+  useEffect(() => {
+    let active = true
+    setAccepted(undefined); setStale(undefined); setError(''); setSaved(false); setEnabled(false)
     setRestoring(true); onChange(undefined)
     void (async () => {
       try {
         const hash = await atlasTerrainHash(geometry, seed)
-        if (epoch.current !== ticket) return
+        if (!active) return
         setFingerprint({ key, hash })
         if (!ownerKey) return
         const entry = await readAtlasView(ownerKey, style, symbols)
-        if (epoch.current !== ticket || !entry) return
+        if (!active || !entry) return
         if (entry.error) setError(entry.error)
         if (entry.art.geometryHash !== hash) { setStale(entry.art); return }
         const art = await readAtlasPaintFile(new File([JSON.stringify(entry.art)], 'cache.json'), '', geometry, { terrainHash: hash, style, symbols })
         const image = new Image(); image.src = art.image; await image.decode()
-        if (epoch.current !== ticket) return
+        if (!active) return
         setAccepted({ art, image, key }); setSaved(!entry.error)
-        const active = readAtlasViewMode(ownerKey, style, symbols) !== 'procedural'
-        setEnabled(active); if (active) onChange(image, art)
-      } catch (cause) { if (epoch.current === ticket) setError(cause instanceof Error ? cause.message : String(cause)) }
-      finally { if (epoch.current === ticket) setRestoring(false) }
+        const enhanced = readAtlasViewMode(ownerKey, style, symbols) !== 'procedural'
+        setEnabled(enhanced); if (enhanced) onChange(image, art)
+      } catch (cause) { if (active) setError(cause instanceof Error ? cause.message : String(cause)) }
+      finally { if (active) setRestoring(false) }
     })()
-    return invalidate
-  }, [key, ownerKey, geometry, seed, style, symbols, onChange, invalidate])
+    return () => { active = false }
+  }, [key, ownerKey, geometry, seed, style, symbols, onChange, artworkRevision])
+
+  useEffect(() => {
+    if (!ownerKey) return
+    const refresh = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === modeKey) refreshArtwork(value => value + 1)
+    }
+    window.addEventListener(ATLAS_VIEW_ARTWORK_CHANGED, refresh)
+    return () => window.removeEventListener(ATLAS_VIEW_ARTWORK_CHANGED, refresh)
+  }, [modeKey, ownerKey])
 
   useEffect(() => {
     if (!ownerKey || !accepted || !saved) return
@@ -95,9 +134,8 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
     setConnection(next)
     try { saveAtlasImageConnection(next) } catch { setError('图片连接选择未能保存；当前选择仍可使用。') }
   }
-  const prepare = async (art: AtlasPaintPreview, ticket: number) => {
+  const renderCandidate = useCallback(async (art: AtlasPaintPreview): Promise<Candidate> => {
     const image = new Image(); image.src = art.image; await image.decode()
-    if (epoch.current !== ticket) return
     const render = (enhance: boolean) => {
       const terrain = enhance ? art.version === 2 ? drawEnhancedAtlas(geometry, seed, image, style, DEFAULT_ATLAS_LAYERS, sheet)
         : drawTerrain(geometry, seed, sheet, DEFAULT_ATLAS_LAYERS, image, 'painted')
@@ -109,7 +147,36 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
         fullDetail: true, screenScale: 1, style: style === 'sketch' ? 'sketch' : 'illustrated' })
       return canvas.toDataURL('image/jpeg', 0.9)
     }
-    setCandidate({ art, image, preview: render(true), original: render(false), key })
+    return { art, image, preview: render(true), original: render(false), key }
+  }, [geometry, key, seed, sheet, style])
+  useEffect(() => {
+    if (!draft) return
+    let active = true
+    void renderCandidate(draft.art).then(preview => {
+      if (active) setCandidate({ ...preview, draft })
+    }).catch(cause => {
+      if (active) setError(cause instanceof Error ? cause.message : String(cause))
+    })
+    return () => { active = false }
+  }, [draft, renderCandidate])
+
+  const readSavedArtworkHash = async () => {
+    if (!ownerKey) return null
+    const entry = await readAtlasView(ownerKey, style, symbols, { persistedOnly: true })
+    return entry ? hashCanonicalValue(entry.art) : null
+  }
+  const prepare = async (art: AtlasPaintPreview, ticket: number, oldArtHash: string | null, sourceSha256?: string) => {
+    if (!ownerKey || !paintTarget) {
+      const preview = await renderCandidate(art)
+      if (epoch.current === ticket) setCandidate(preview)
+      return
+    }
+    const next = await prepareAtlasPaintDraft({ candidateId: 'op_' + crypto.randomUUID(), ownerKey,
+      target: paintTarget, session: nativeSession, art, oldArtHash, sourceSha256 })
+    if (epoch.current !== ticket) return
+    clearAtlasPaintDrafts(nativeSession)
+    publishAtlasPaintDraft(next)
+    selectDraft(next.candidateId)
   }
   const generate = async () => {
     if (controller.current || problem || !config || fingerprint?.key !== key) return
@@ -117,11 +184,12 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
     controller.current = abort; setBusy(true); setError('')
     const timer = window.setTimeout(() => abort.abort(Error('已等待 90 秒，已停止等待。服务端可能仍在处理，请核对结果后再决定是否重试。')), 90_000)
     try {
+      const oldArtHash = await readSavedArtworkHash()
       const frame = await renderAtlasPaintReferenceV1({ geometry, seed, sheet, style })
       if (epoch.current !== ticket) return
       const art = await generateAtlasPaintPreview({ geometry, seed, ...frame, aiConfig: atlasImageConfig(connection, config),
         imageModel: connection.model, protocol: connection.protocol, style, symbols, signal: abort.signal })
-      await prepare(art, ticket)
+      await prepare(art, ticket, oldArtHash)
     } catch (cause) { if (epoch.current === ticket) setError(cause instanceof Error ? cause.message : String(cause)) }
     finally {
       clearTimeout(timer); if (controller.current === abort) controller.current = null
@@ -130,13 +198,37 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
   }
   const adoptCandidate = async () => {
     if (!candidate) return
-    const captured = candidate, capturedKey = key
-    setAccepted(captured); setCandidate(undefined); setEnabled(true); setStale(undefined); onChange(captured.image, captured.art); rememberMode(true)
-    if (!ownerKey || captured.art.version !== 2) { setSaved(false); return }
+    const { draft: selected, art } = candidate
     setBusy(true)
-    try { await saveAtlasView(ownerKey, captured.art); if (currentKey.current === capturedKey) setSaved(true) }
-    catch (cause) { if (currentKey.current === capturedKey) { setSaved(false); setError(cause instanceof Error ? cause.message : String(cause)) } }
-    finally { if (currentKey.current === capturedKey) setBusy(false) }
+    setError('')
+    let persisted = false
+    let saveError = ''
+    try {
+      if (selected && ownerKey) await consumeAtlasPaintDraft(selected, async () => {
+        if (selected.staleAtReceipt || currentKey.current !== key) throw new AtlasPaintDraftConflict()
+        if (art.version !== 2) return
+        try {
+          await saveAtlasView(ownerKey, art, { assertCurrent: live => {
+            const liveHash = live ? hashCanonicalValueInTransactionV1(live) : null
+            if (currentKey.current !== key || liveHash !== selected.oldArtHash) throw new AtlasPaintDraftConflict()
+          } })
+          persisted = true
+        } catch (cause) {
+          if (cause instanceof AtlasPaintDraftConflict) throw cause
+          saveError = '增强图本机保存失败，当前仅本次查看可用。请导出底图包保留结果。'
+        }
+      })
+      if (currentKey.current !== key) return
+      setAccepted(candidate); setCandidate(undefined); setEnabled(true); setStale(undefined); setSaved(persisted)
+      onChange(candidate.image, art); rememberMode(true)
+      if (saveError) setError(saveError)
+    } catch (cause) { if (currentKey.current === key) setError(cause instanceof Error ? cause.message : String(cause)) }
+    finally { if (currentKey.current === key) setBusy(false) }
+  }
+  const rejectCandidate = async () => {
+    if (!candidate?.draft) { setCandidate(undefined); return }
+    try { await consumeAtlasPaintDraft(candidate.draft, () => Promise.resolve()) }
+    catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
   }
   const remove = async () => {
     const capturedKey = key; setBusy(true)
@@ -179,7 +271,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
           capability: event.target.value as AtlasImageConnection['capability'] })} className="rounded border border-border bg-bg-base px-2 py-1">
           <option value="unknown">尚未确认</option><option value="text">仅文本</option><option value="vision">仅看图／理解图片</option>
           <option value="text-to-image">仅文生图</option><option value="reference-image">支持参考图重绘</option></select></label>
-        <button type="button" disabled={busy || restoring || !!problem || !!candidate || fingerprint?.key !== key} onClick={() => { void generate() }}>{busy ? '正在处理…' : '生成增强候选'}</button>
+        <button type="button" disabled={busy || restoring || !!problem || !!candidate || !!draft || fingerprint?.key !== key} onClick={() => { void generate() }}>{busy ? '正在处理…' : '生成增强候选'}</button>
         {busy && controller.current && <button type="button" onClick={() => controller.current?.abort(Error('已停止等待。服务端可能仍在处理，请核对后再重试。'))}>停止等待</button>}
       </div>
       <p className="mt-2 text-xs text-text-muted">{problem || '使用所选连接与型号生成一次参考图候选，可能消耗该服务额度。结果由你核对后使用，不自动重发。'} 图片连接可与写作连接不同；新连接请先在模型设置中保存为预设。</p>
@@ -189,8 +281,9 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
         const file = event.target.files?.[0]; event.target.value = ''; if (!file || busy || fingerprint?.key !== key) return
         const ticket = ++epoch.current; setError(''); setBusy(true)
         try {
+          const oldArtHash = await readSavedArtworkHash()
           const art = await readAtlasPaintFileForStyleV1(file, geometry, seed, { terrainHash: fingerprint.hash, style, symbols })
-          await prepare(art, ticket)
+          await prepare(art, ticket, oldArtHash, ownerKey ? await hashNarrativeBlobV1(file) : undefined)
         } catch (cause) { if (epoch.current === ticket) setError(cause instanceof Error ? cause.message : String(cause)) }
         finally { if (epoch.current === ticket) setBusy(false) }
       }}/></label>
@@ -201,11 +294,19 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
     {accepted?.art.version === 2 && <p className="mt-2 text-xs text-text-muted">山林与地貌按原范围合成，可分别筛选；模型细节仍需核对。本机缓存用于恢复查看，底图包用于备份或换设备。</p>}
     {error && <p role="alert" className="mt-2 text-red-400">{error}
       {ownerKey && !accepted && !stale && <button type="button" disabled={busy} onClick={() => { void remove() }}>清除本机查看缓存</button>}</p>}
+    {drafts.length > 1 && <label className="mt-3 block">待确认底图
+      <select className="ml-2 rounded border border-border bg-bg-base px-2 py-1" value={draft?.candidateId}
+        disabled={busy} onChange={event => selectDraft(event.target.value)}>
+        {drafts.map((item, index) => <option key={item.candidateId} value={item.candidateId}>
+          {item.session.channel === 'mcp' ? 'MCP' : '地图页'}候选 {index + 1}
+        </option>)}
+      </select>
+    </label>}
     {candidate && <div className="mt-3"><p>比较原版与增强候选。文字、道路、河流和城镇仍由程序绘制，图片不会修改世界设定。</p>
       <div className="mt-2 grid gap-3 sm:grid-cols-2"><figure><figcaption>程序原版</figcaption><img src={candidate.original} alt="程序地图原版" className="max-h-72 max-w-full"/></figure>
         <figure><figcaption>AI 增强候选（已约束地貌范围）</figcaption><img src={candidate.preview} alt="带程序文字的绘画底图候选" className="max-h-72 max-w-full"/></figure></div>
-      <div className="mt-2 flex gap-4"><button type="button" disabled={busy} onClick={() => { void adoptCandidate() }}>使用此底图</button><button type="button" onClick={() => setCandidate(undefined)}>放弃候选</button>
-        <button type="button" onClick={() => download(new Blob([JSON.stringify(candidate.art)], { type: 'application/json' }), '世界地图-增强候选.json')}>导出候选包</button></div>
+      <div className="mt-2 flex gap-4"><button type="button" disabled={busy} onClick={() => { void adoptCandidate() }}>使用此底图</button><button type="button" disabled={busy} onClick={() => { void rejectCandidate() }}>放弃候选</button>
+        <button type="button" onClick={() => download(createAtlasPaintPackageDownload(candidate.art).blob, '世界地图-增强候选.json')}>导出候选包</button></div>
     </div>}
   </section>
 }

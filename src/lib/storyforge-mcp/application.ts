@@ -1263,7 +1263,8 @@ export class McpApplication {
         }
         case 'storyforge_world_map_paint_state': {
           const { describeMcpPaintState } = await import('./atlas-paint')
-          result = { state: 'available', result: await describeMcpPaintState(owner!, command.args) }
+          const state = await describeMcpPaintState(owner!, command.args)
+          result = { state: 'available', result: { ...state, pendingCandidates: (await this.atlasPaintSession()).list(owner!, command.args) } }
           break
         }
         case 'storyforge_work_release_list': {
@@ -5650,8 +5651,8 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_world_map_paint_read' || command.name === 'storyforge_world_map_paint_adopt'
       || command.name === 'storyforge_world_map_paint_reject') {
-      const candidate = (await this.atlasPaintSession()).get(command.args)
       const owner = await readAuthorizedWorkspace(this.auth)
+      const candidate = (await this.atlasPaintSession()).get(owner, command.args)
       const node = await readMcpMapNode(owner, candidate.target.worldNodeId)
       pending.target = [pending.target, node.name].filter(Boolean).join(' / ')
       pending.mapPath = worldMapMcpPath(owner)
@@ -6354,7 +6355,9 @@ export class McpApplication {
       if (command.name === 'storyforge_world_map_paint_reject') {
         await this.window.withSavedAuthorState(async () => {
           const session = await this.atlasPaintSession()
-          await session.reject(command.args, async result => {
+          const owner = await readAuthorizedWorkspace(this.auth)
+          await session.reject(owner, command.args, async result => {
+            await readMcpMapNode(owner, result.worldNodeId)
             await assertWorkspaceCommitAuthority(this.auth)
             if (!await update({ state: 'cancelled', result })) throw Error('The atlas rejection receipt could not be saved.')
           })
@@ -6987,7 +6990,8 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_world_map_paint_read') {
       const { describeMcpPaintCandidate, exportMcpAtlasPaintCandidate } = await import('./atlas-paint')
-      const candidate = (await this.atlasPaintSession()).get(command.args)
+      const candidate = (await this.atlasPaintSession()).get(owner, command.args)
+      await readMcpMapNode(owner, candidate.target.worldNodeId)
       const { blob, filename } = exportMcpAtlasPaintCandidate(candidate)
       return { state: 'completed', result: { ...describeMcpPaintCandidate(candidate),
         attachment: await this.attachments.add(blob, filename, this.auth.signal),

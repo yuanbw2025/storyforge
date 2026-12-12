@@ -1,7 +1,11 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
-import { readAtlasView, readAtlasViewMode, rememberAtlasViewMode, removeAtlasView, saveAtlasView, type AtlasViewMode } from '../authoring/atlas-view-cache'
+import { atlasViewOwnerKey, readAtlasView, readAtlasViewMode, rememberAtlasViewMode, removeAtlasView, saveAtlasView, type AtlasViewMode } from '../authoring/atlas-view-cache'
+import {
+  AtlasPaintDraftConflict, clearAtlasPaintDrafts, consumeAtlasPaintDraft, countAtlasPaintDrafts, listAtlasPaintDrafts,
+  prepareAtlasPaintDraft, publishAtlasPaintDraft, readAtlasPaintDraft, type AtlasPaintDraft, type AtlasPaintTarget,
+} from '../authoring/atlas-paint-drafts'
 import { atlasImageConfig, atlasImageConnectionProblem, readAtlasImageConnection, resolveAtlasImagePresetV1 } from '../world-map/atlas/image-connection'
 import { createAtlasPaintPackageDownload, type AtlasPaintPackageV2 } from '../world-map/atlas/paint-package'
 import { generateAtlasPaintPreview, type AtlasPaintPreview, readAtlasPaintFileForStyleV1, renderAtlasPaintReferenceV1 } from '../world-map/atlas/paint-preview'
@@ -14,7 +18,7 @@ import { hashMcpFile } from './attachments'
 import { assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 
 type Owner = WorkspaceOwnershipResolution
-type AtlasTarget = McpToolArguments['storyforge_world_map_paint_state']
+type AtlasTarget = AtlasPaintTarget
 type PaintModeChange = McpToolArguments['storyforge_world_map_paint_mode_change']
 type CandidateIdentity = Pick<McpToolArguments['storyforge_world_map_paint_adopt'], 'candidateId' | 'candidateHash'>
 type PaintState = Awaited<ReturnType<typeof readAtlasPaintState>>
@@ -134,32 +138,29 @@ export async function prepareMcpAtlasPaintFile(owner: Owner, target: AtlasTarget
 export type PreparedMcpAtlasPaint = Awaited<ReturnType<typeof prepareMcpAtlasPaintFile>>
 
 type PaintModel = Awaited<ReturnType<typeof captureMcpAtlasImageModel>>
-interface Candidate {
-  candidateId: string
-  candidateHash: string
-  expiresAt: number
-  target: AtlasTarget
-  art: AtlasPaintPreview
-  oldArtHash: string | null
-  sourceSha256?: string
-  staleAtReceipt?: boolean
-}
-
-export function describeMcpPaintCandidate(candidate: Candidate) {
+export function describeMcpPaintCandidate(candidate: AtlasPaintDraft) {
   const { candidateId, candidateHash, expiresAt, art, target, sourceSha256, staleAtReceipt } = candidate
   return { candidateId, candidateHash, expiresAt, worldNodeId: target.worldNodeId, expectedRevision: target.expectedRevision,
     style: target.style, symbols: target.symbols, geometry: target.geometry ?? 'automatic', packageVersion: art.version,
-    sourceSha256, staleAtReceipt, source: art.version === 2 ? art.source : undefined }
+    sourceSha256, staleAtReceipt, origin: candidate.session.channel, source: art.version === 2 ? art.source : undefined }
 }
 
 export class McpAtlasPaintCandidates {
-  private readonly candidates = new Map<string, Candidate>()
+  private readonly session = { channel: 'mcp' } as const
 
-  clear() { this.candidates.clear() }
+  clear() { clearAtlasPaintDrafts(this.session) }
 
   private assertRoom() {
-    for (const [id, entry] of this.candidates) if (entry.expiresAt <= Date.now()) this.candidates.delete(id)
-    if (this.candidates.size >= MAX_CANDIDATES) throw new McpActionError('conflict', 'Review the outstanding atlas candidates before adding another.')
+    if (countAtlasPaintDrafts(this.session) >= MAX_CANDIDATES) throw new McpActionError('conflict', 'Review the outstanding atlas candidates before adding another.')
+  }
+
+  private canRead(candidate: AtlasPaintDraft) {
+    return candidate.session === this.session || candidate.session.channel === 'author'
+  }
+
+  list(owner: Owner, target: AtlasTarget) {
+    return listAtlasPaintDrafts(atlasViewOwnerKey(owner.project.workspaceUid, target.worldNodeId), target)
+      .filter(candidate => this.canRead(candidate)).map(describeMcpPaintCandidate)
   }
 
   private async stage(auth: McpAuthorization, owner: Owner, target: AtlasTarget, candidateId: string,
@@ -172,13 +173,13 @@ export class McpAtlasPaintCandidates {
       if (!preserveReturnedImage || !(error instanceof McpActionError) || error.state !== 'conflict') throw error
       staleAtReceipt = true
     }
-    const candidateHash = await hashCanonicalValue({ target, art, oldArtHash, sourceSha256 })
+    const ownerKey = atlasViewOwnerKey(owner.project.workspaceUid, target.worldNodeId)
+    const candidate = await prepareAtlasPaintDraft({ candidateId, ownerKey, session: this.session,
+      expiresAt: Date.now() + CANDIDATE_AGE_MS, target, art, oldArtHash, sourceSha256, staleAtReceipt })
     await readAuthorizedWorkspace(auth)
     options.signal?.throwIfAborted()
     this.assertRoom()
-    const candidate = { candidateId, candidateHash, expiresAt: Date.now() + CANDIDATE_AGE_MS,
-      target, art, oldArtHash, sourceSha256, staleAtReceipt }
-    this.candidates.set(candidateId, candidate)
+    publishAtlasPaintDraft(candidate)
     return describeMcpPaintCandidate(candidate)
   }
 
@@ -226,41 +227,48 @@ export class McpAtlasPaintCandidates {
     }
   }
 
-  get(input: CandidateIdentity) {
-    const entry = this.candidates.get(input.candidateId)
-    if (!entry || entry.expiresAt <= Date.now() || entry.candidateHash !== input.candidateHash) throw mcpUnavailable()
-    return entry
+  get(owner: Owner, input: CandidateIdentity) {
+    const draft = readAtlasPaintDraft(input.candidateId)
+    if (!draft || !this.canRead(draft) || draft.candidateHash !== input.candidateHash
+      || draft.ownerKey !== atlasViewOwnerKey(owner.project.workspaceUid, draft.target.worldNodeId)) throw mcpUnavailable()
+    return draft
   }
 
   has(candidateId: string) {
-    const entry = this.candidates.get(candidateId)
-    return Boolean(entry && entry.expiresAt > Date.now())
+    return readAtlasPaintDraft(candidateId)?.session === this.session
   }
 
-  async reject(input: CandidateIdentity, record: (result: ReturnType<typeof describeMcpPaintCandidate>) => Promise<void>) {
-    const candidate = this.get(input)
-    // The preview only exists in this window. Keep it available if the journal cannot record its rejection.
-    await record(describeMcpPaintCandidate(candidate))
-    this.candidates.delete(input.candidateId)
+  private async consume<T>(draft: AtlasPaintDraft, commit: () => Promise<T>) {
+    try { return await consumeAtlasPaintDraft(draft, commit) }
+    catch (error) {
+      if (error instanceof AtlasPaintDraftConflict) throw new McpActionError('conflict', error.message)
+      throw error
+    }
+  }
+
+  async reject(owner: Owner, input: CandidateIdentity, record: (result: ReturnType<typeof describeMcpPaintCandidate>) => Promise<void>) {
+    const candidate = this.get(owner, input)
+    await this.consume(candidate, () => record(describeMcpPaintCandidate(candidate)))
   }
 
   async adopt(auth: McpAuthorization, owner: Owner, input: CandidateIdentity, operationId: string) {
-    const candidate = this.get(input)
+    const candidate = this.get(owner, input)
     const { art, target, oldArtHash } = candidate
     if (candidate.staleAtReceipt) throw new McpActionError('conflict', 'The original map changed while the image provider was generating.')
     if (art.version !== 2) throw new McpActionError('not_available', 'Use the native map view to display a legacy package temporarily.')
-    const current = await checkMcpPaintBasis(owner, target, oldArtHash)
-    if (art.geometryHash !== current.view.terrainHash) throw new McpActionError('conflict', 'The atlas terrain changed.')
-    await readAuthorizedWorkspace(auth)
-    await saveAtlasView(current.view.ownerKey, art, {
-      operationId, assertCurrent: live => assertCurrentPaint(auth, current.oldArt, live),
+    return this.consume(candidate, async () => {
+      const current = await checkMcpPaintBasis(owner, target, oldArtHash)
+      if (art.geometryHash !== current.view.terrainHash) throw new McpActionError('conflict', 'The atlas terrain changed.')
+      await readAuthorizedWorkspace(auth)
+      await saveAtlasView(current.view.ownerKey, art, {
+        operationId, assertCurrent: live => assertCurrentPaint(auth, current.oldArt, live),
+      })
+      rememberAtlasViewMode(current.view.ownerKey, target.style, target.symbols, true)
+      indicateMapChanged(owner.scope.projectId)
+      const actual = await readMcpAdoptedPaint(owner, target, operationId)
+      if (!actual) throw Error('The native atlas view could not be verified.')
+      return actual
     })
-    rememberAtlasViewMode(current.view.ownerKey, target.style, target.symbols, true)
-    indicateMapChanged(owner.scope.projectId)
-    const actual = await readMcpAdoptedPaint(owner, target, operationId)
-    if (!actual) throw Error('The native atlas view could not be verified.')
-    this.candidates.delete(input.candidateId)
-    return actual
   }
 }
 
@@ -288,4 +296,4 @@ export async function removeMcpAtlasPaint(owner: Owner, auth: McpAuthorization, 
   return describePaintState(target, actual)
 }
 
-export const exportMcpAtlasPaintCandidate = (candidate: Candidate) => createAtlasPaintPackageDownload(candidate.art)
+export const exportMcpAtlasPaintCandidate = (candidate: AtlasPaintDraft) => createAtlasPaintPackageDownload(candidate.art)
