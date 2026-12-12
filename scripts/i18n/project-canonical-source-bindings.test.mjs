@@ -99,3 +99,38 @@ test('canonical index reconciliation keeps the existing compact area format and 
  assert.equal(serializeCanonicalSourceArea(JSON.parse(original)),original)
  assert.throws(()=>serializeCanonicalSourceArea({...JSON.parse(original),newHeader:'must not be silently dropped'}),/SOURCE_BINDING_INVALID/)
 })
+
+function chatFixture(){
+ const paths=['src/lib/character-interaction/action-instructions.ts','src/lib/character-interaction/narrative-action-prompt.ts']
+ const sources=paths.map(path=>({path,sha256:hash}))
+ const manifest={schema:'storyforge.i18n.chat-action-instructions.v1',locales:['zh-CN','en','fr','de','it','es'],
+  runtime:{path:'src/i18n/chat-action-instructions.generated.ts',sha256:hash},sources,dependencies:structuredClone(sources),
+  entries:paths.map((path,index)=>({path,key,reference:['domain:example','/policy'+index],policyHash:'e'.repeat(64),origin:{start:4,end:12,textHash}}))}
+ const files=paths.map(path=>({path,sha256:hash,occurrences:[{start:4,end:12,textHash,binding:'requires-review'}]}))
+ files.push({path:'src/unrelated.ts',sha256:hash,occurrences:[{start:4,end:12,textHash,binding:'requires-review'}]})
+ return {manifest,files}
+}
+
+test('chat policies bind exact literals in multiple checked files without confusing equal source offsets',()=>{
+ const f=chatFixture(),result=bindCheckedCanonicalSources(f.files,'chatInstructions',f.manifest,proofHash)
+ assert.equal(result.canonicalFiles,2);assert.equal(result.canonicalBindings,2);assert.equal(result.verifiedOrigins,2)
+ assert.deepEqual(f.files[0].occurrences[0].references,[['domain:example','/policy0']])
+ assert.deepEqual(f.files[1].occurrences[0].references,[['domain:example','/policy1']])
+ assert.equal(f.files[2].occurrences[0].binding,'requires-review')
+ const before=structuredClone(f.files)
+ assert.equal(bindCheckedCanonicalSources(f.files,'chatInstructions',f.manifest,proofHash).canonicalBindings,2)
+ assert.deepEqual(f.files,before)
+})
+
+test('chat policy binding refuses uncompiled sources, escaped paths, duplicate spans and incomplete identities',()=>{
+ for(const alter of[
+  f=>{f.manifest.sources[0].path='src/unrelated.ts'},
+  f=>{f.manifest.dependencies[0].sha256='f'.repeat(64)},
+  f=>{f.manifest.sources.push({...f.manifest.sources[0]})},
+  f=>{f.manifest.entries[0].path='src/lib/character-interaction/unreviewed.ts'},
+  f=>{f.manifest.entries.push({...f.manifest.entries[0]})},
+  f=>{delete f.manifest.entries[0].policyHash},
+  f=>{f.files[1].sha256='f'.repeat(64)},
+  f=>{f.files[1].occurrences[0].textHash='f'.repeat(64)},
+ ]){const f=chatFixture();alter(f);assert.throws(()=>bindCheckedCanonicalSources(f.files,'chatInstructions',f.manifest,proofHash),/SOURCE_BINDING_INVALID/)}
+})

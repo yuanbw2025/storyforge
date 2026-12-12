@@ -208,7 +208,15 @@ export function plan(paths, exists = existsSync) {
     scripts.add('check:i18n:artifact-captions')
     nodeTests.add('scripts/i18n/project-artifact-captions.test.mjs')
   }
-  const canonicalSourceBindings = paths.some(path => ['scripts/i18n/project-canonical-source-bindings.mjs', 'scripts/i18n/project-canonical-source-bindings.test.mjs', 'scripts/i18n/registered-source-labels.mjs', 'scripts/i18n/collect-source-text.mjs', 'src/i18n/registered-context.ts', 'src/lib/registry/context-sources.ts', 'src/lib/registry/assemble-context.ts', 'src/lib/agent/context-gateway-input.ts', 'src/lib/agent/run/history-agent-durable.ts', 'src/components/text-game/TextOpenWorldCreatorArtifactBrowser.tsx', 'src/lib/open-world/creator-artifact-governance.ts'].includes(path) || /^ui-preview\/src\/.*\.[jt]sx?$/.test(path))
+  const chatPolicyManifest = 'docs/roadmap/internationalization-chat-action-instructions.json'
+  const chatPolicyDependencies = new Set(existsSync(chatPolicyManifest)
+    ? JSON.parse(readFileSync(chatPolicyManifest, 'utf8')).dependencies?.map(source => source.path) ?? [] : [])
+  const chatCanonicalBindings = paths.some(path => chatPolicyDependencies.has(path) || [chatPolicyManifest,
+    'scripts/i18n/project-chat-action-instructions.mjs', 'src/i18n/chat-action-instructions.ts', 'src/i18n/runtime-instructions.ts',
+    'src/i18n/chat-review-instructions.ts', 'src/lib/character-interaction/harness.ts',
+    'src/lib/character-interaction/situation-harness.ts', 'src/lib/character-interaction/action-choice-harness.ts',
+  ].includes(path))
+  const canonicalSourceBindings = chatCanonicalBindings || paths.some(path => ['scripts/i18n/project-canonical-source-bindings.mjs', 'scripts/i18n/project-canonical-source-bindings.test.mjs', 'scripts/i18n/registered-source-labels.mjs', 'scripts/i18n/collect-source-text.mjs', 'src/i18n/registered-context.ts', 'src/lib/registry/context-sources.ts', 'src/lib/registry/assemble-context.ts', 'src/lib/agent/context-gateway-input.ts', 'src/lib/agent/run/history-agent-durable.ts', 'src/components/text-game/TextOpenWorldCreatorArtifactBrowser.tsx', 'src/lib/open-world/creator-artifact-governance.ts'].includes(path) || /^ui-preview\/src\/.*\.[jt]sx?$/.test(path))
   const referenceSourceBindings = paths.some(path => [
     'scripts/i18n/project-reference-source-bindings.mjs', 'scripts/i18n/project-reference-source-bindings.test.mjs',
     'scripts/i18n/project-reference-plugins.mjs', 'src/i18n/reference-plugin-copy.json',

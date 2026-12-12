@@ -8,18 +8,18 @@
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26721,
+    "files": 26724,
     "chineseFiles": 14707,
     "projectFilesWithOccurrences": 2708,
     "occurrences": 81306,
     "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 16028,
+    "bindingReviewOccurrences": 15698,
     "boundTableLookupOccurrences": 52108,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 2156,
-    "boundCanonicalPresentationOccurrences": 4088,
+    "boundCanonicalPresentationOccurrences": 4418,
     "retainedHistoricalOriginalOccurrences": 1285,
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
@@ -154,6 +154,75 @@
       }
     },
     "canonicalPresentations": {
+      "chatInstructions": {
+        "manifest": "docs/roadmap/internationalization-chat-action-instructions.json",
+        "manifestHash": "92b3e7648c6f66818dc2c4abd89c69edea077bf8992413c1191301e55fd674e8",
+        "runtime": {
+          "path": "src/i18n/chat-action-instructions.generated.ts",
+          "sha256": "05e7409bfa75458fe3549786810b45bd98cfe23396545f95fe6200defaeaee05"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 330,
+        "canonicalFiles": 36,
+        "canonicalBindings": 330,
+        "validation": {
+          "script": "scripts/i18n/project-chat-action-instructions.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/i18n/chat-instruction-copy.ts",
+            "sha256": "39e8479591cb137eb0baa214227f306ff1eade7fa8da78f5ac79fd0783cb86ba"
+          },
+          {
+            "path": "src/i18n/chat-action-instructions.ts",
+            "sha256": "017c75b11e4a7aec4beb52252d5cff201ed309a5d8e3cdcdf41bd9defd8b8510"
+          },
+          {
+            "path": "src/i18n/runtime-instructions.ts",
+            "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+          },
+          {
+            "path": "src/i18n/chat-review-instructions.ts",
+            "sha256": "7208db2bd9af6762cfe7058e0814d5d7e0ef89fc42b47df9626ade0de2c1b4a5"
+          },
+          {
+            "path": "src/lib/character-interaction/harness.ts",
+            "sha256": "5fb49febf86de15ae9c4877ec10a58b358b5b6ee1391f805a493317845b28107"
+          },
+          {
+            "path": "src/lib/character-interaction/action-choice-contract.ts",
+            "sha256": "2bddf14a3048ea76f7d53be4678c24e416ad63eafe2a1703239160c1689040a6"
+          },
+          {
+            "path": "src/lib/character-interaction/situation-harness.ts",
+            "sha256": "4a34649b92a98c704d065ff2743c15c67b2ecb5ab502852054e729720ec61fd7"
+          },
+          {
+            "path": "src/lib/character-interaction/action-choice-harness.ts",
+            "sha256": "d505769a9fb7d59c247291b10335ebcaea69614e6257f174d6520c3f6b4fddc9"
+          },
+          {
+            "path": "src/lib/character-interaction/action-choice-message-evidence.ts",
+            "sha256": "8b9bb9b8c4cf100388a498b897d20afce2d086a38db73c10d6f14beefa4002f9"
+          }
+        ]
+      },
       "codexMetadata": {
         "manifest": "docs/roadmap/internationalization-shared-captions-codex-manifest.json",
         "manifestHash": "74fea4f67a39a64f7ab8268fa4f7341485e5748fa76d3eed005ad5a0e0c4b720",
@@ -1033,7 +1102,7 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "b30e4d2dfeaf4b2a11b735b3f4518041e64d50b3",
+    "baseCommit": "1a1558f69d0e8ef52af58a80985674533dcb036a",
     "files": [
       {
         "path": "docs/guides/I18N.md",
@@ -1044,7 +1113,7 @@
           "bound": 0
         },
         "after": {
-          "sha256": "0ce649df45cdf4b7978ac8f7d7d0428ef073ddfcc68810523f751dbad075ea1a",
+          "sha256": "06adb2264b44ffb97b955b65328430ffb688138d831b3f2c3e86dd313a5c7d66",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1059,7 +1128,22 @@
           "bound": 0
         },
         "after": {
-          "sha256": "ab6579262d98499a68b99016a344055ad27cfb1fa3cb6aaaa615a5d5a0106d17",
+          "sha256": "295b1ec5a1f1b155102cc22df50210c9c06f25b8772526a50342ff4d9b807c66",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+        "before": {
+          "sha256": "92b3e7648c6f66818dc2c4abd89c69edea077bf8992413c1191301e55fd674e8",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "92b3e7648c6f66818dc2c4abd89c69edea077bf8992413c1191301e55fd674e8",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1074,202 +1158,97 @@
           "bound": 0
         },
         "after": {
-          "sha256": "384e1011f8a01d0ae1b6d3fa0b5de028236f6e49995de1000e28884af207c0b1",
+          "sha256": "ace0c5da9a16bd067d1376a1b148334e0c6fc80a882ad69c1df0d0b7bfe761c3",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "scripts/i18n/source-reviews.json",
+        "path": "scripts/i18n/project-canonical-source-bindings.mjs",
         "before": {
-          "sha256": "03457f1f89d9938cb19e8e520d2645e19f82197c74adbf0bea7f2e1b3a6d4048",
+          "sha256": "8c4e19dbb31918f31abad0380717db0c272d36ec9075c319e74b5524b6d0c083",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "9c4673cf94d93c5153f7006c60629e1137daa288e3a67f0264be4e4831ef795d",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
-      },
-      {
-        "path": "src/components/outline/OutlinePanel.tsx",
-        "before": {
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc",
-          "occurrences": 55,
-          "pending": 0,
-          "bound": 55
-        },
-        "after": {
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc",
-          "occurrences": 55,
-          "pending": 0,
-          "bound": 55
-        }
-      },
-      {
-        "path": "src/components/outline/useOutlineBatchGeneration.ts",
-        "before": {
-          "sha256": "d42699cc1f89527aa3839dd76f6710829676b57fee706bd36c1d71eeb69a6b87",
-          "occurrences": 16,
-          "pending": 0,
-          "bound": 16
-        },
-        "after": {
-          "sha256": "d42699cc1f89527aa3839dd76f6710829676b57fee706bd36c1d71eeb69a6b87",
-          "occurrences": 16,
-          "pending": 0,
-          "bound": 16
-        }
-      },
-      {
-        "path": "src/components/outline/useOutlineGenerationController.ts",
-        "before": {
-          "sha256": "ed70defd3bdc02ff20f544255849d9abfea58fe5b74a168309a99b7f46d79205",
-          "occurrences": 26,
-          "pending": 0,
-          "bound": 26
-        },
-        "after": {
-          "sha256": "ed70defd3bdc02ff20f544255849d9abfea58fe5b74a168309a99b7f46d79205",
-          "occurrences": 26,
-          "pending": 0,
-          "bound": 26
-        }
-      },
-      {
-        "path": "src/components/project/AnalysisReportViewer.tsx",
-        "before": {
-          "sha256": "f718b777d2465f059a73fd78781f17b159c305f86444d68d1c1cc9a1533fd21a",
-          "occurrences": 35,
-          "pending": 2,
-          "bound": 33
-        },
-        "after": {
-          "sha256": "f718b777d2465f059a73fd78781f17b159c305f86444d68d1c1cc9a1533fd21a",
-          "occurrences": 35,
-          "pending": 2,
-          "bound": 33
-        }
-      },
-      {
-        "path": "src/components/project/useReferenceDerivedAI.ts",
-        "before": {
-          "sha256": "37af4b8b49894136eda77b186a3ffd7ec6462132dc42ec7ce2b634c877ad0a5e",
-          "occurrences": 20,
-          "pending": 0,
-          "bound": 20
-        },
-        "after": {
-          "sha256": "37af4b8b49894136eda77b186a3ffd7ec6462132dc42ec7ce2b634c877ad0a5e",
-          "occurrences": 20,
-          "pending": 0,
-          "bound": 20
-        }
-      },
-      {
-        "path": "src/components/style/StyleLearningPanel.tsx",
-        "before": {
-          "sha256": "02a6b7bb732d7d33e76fcc0eebe0ee88cc1ab33f413d6625037e97a6ec478281",
-          "occurrences": 34,
-          "pending": 0,
-          "bound": 34
-        },
-        "after": {
-          "sha256": "02a6b7bb732d7d33e76fcc0eebe0ee88cc1ab33f413d6625037e97a6ec478281",
-          "occurrences": 34,
-          "pending": 0,
-          "bound": 34
-        }
-      },
-      {
-        "path": "src/components/style/useStyleLearningAI.ts",
-        "before": {
-          "sha256": "4b952f193b1d67d256d40f8fa0f7880e97825611857873cff4135cfd82672eb8",
-          "occurrences": 18,
-          "pending": 0,
-          "bound": 18
-        },
-        "after": {
-          "sha256": "4b952f193b1d67d256d40f8fa0f7880e97825611857873cff4135cfd82672eb8",
-          "occurrences": 18,
-          "pending": 0,
-          "bound": 18
-        }
-      },
-      {
-        "path": "tests/regression/R-AUDIT6-outline-batch-controller.test.tsx",
-        "before": {
-          "sha256": "cca580f8a3dc01028d8a0929606026f2232653467d6980b9bf40f108c2a53fdb",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "cca580f8a3dc01028d8a0929606026f2232653467d6980b9bf40f108c2a53fdb",
+          "sha256": "8c4e19dbb31918f31abad0380717db0c272d36ec9075c319e74b5524b6d0c083",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "tests/regression/R-AUDIT6-outline-generation-controller.test.tsx",
+        "path": "scripts/i18n/project-canonical-source-bindings.test.mjs",
         "before": {
-          "sha256": "3a3c332f184bc3820b28a96066561c40a8eead4e82ce343f1a648c64ec773da4",
+          "sha256": "0beec7b8cba5c4867f94d52598fe3778ea6322aa5226e2462dc63f7324f76955",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "3a3c332f184bc3820b28a96066561c40a8eead4e82ce343f1a648c64ec773da4",
+          "sha256": "0beec7b8cba5c4867f94d52598fe3778ea6322aa5226e2462dc63f7324f76955",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "tests/fixtures/i18n/controller-message-style-review-20261212.json",
+        "path": "scripts/i18n/project-chat-action-instructions.mjs",
         "before": {
-          "sha256": "a633f11db4078e467ac6f9322c4eebeb06c3772345108cdf16304f772955717b",
+          "sha256": "e12cd9069f01c1c3b228110fd9843f52e2144344769a96aa6f58832753b1d00f",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "a633f11db4078e467ac6f9322c4eebeb06c3772345108cdf16304f772955717b",
+          "sha256": "e12cd9069f01c1c3b228110fd9843f52e2144344769a96aa6f58832753b1d00f",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "tests/fixtures/i18n/creator-controller-copy-20261212.json",
+        "path": "scripts/quality/check-merge-scope.mjs",
         "before": {
-          "sha256": "2d89d3bd4021373fe03a33b353abf9fa99b65e507f6beaa7c9bad5d80ae178da",
+          "sha256": "5017d212a71ff48faf4f1de8e019a2d47f6824c6b1e65623c4852a021fc9529e",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "80fa17be84835fe3e1ad4f7de873109ffbe62f31bac6f6098a0bccb11866313a",
+          "sha256": "5017d212a71ff48faf4f1de8e019a2d47f6824c6b1e65623c4852a021fc9529e",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "tests/regression/R-I18N-creation-controller-copy.test.tsx",
+        "path": "scripts/quality/check-merge-scope.test.mjs",
         "before": {
-          "sha256": "e2da22e347aad5569eef00dccb8f10c8369b523dde5ea4b644b67cacda01c05f",
+          "sha256": "816e3711d3dca96aadbc5abb61eda74bb0cf0d9473c9d06a1946c27253d2c807",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "e2da22e347aad5569eef00dccb8f10c8369b523dde5ea4b644b67cacda01c05f",
+          "sha256": "816e3711d3dca96aadbc5abb61eda74bb0cf0d9473c9d06a1946c27253d2c807",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "tests/fixtures/i18n/chat-policy-source-origins-20261212.json",
+        "before": {
+          "sha256": null,
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "b6a7a0ef5605b3b623cb39c94313dde46d78ecc45711b0d4d59d16d4ed2b04b9",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1279,9 +1258,9 @@
     "wholeProjectRescanned": false
   },
   "latestProofReuse": {
-    "reason": "Connect fixed reference/style and outline feedback to existing native resources; preserve in-flight instructions, candidates and explicit operation counts; previous native proof dependencies verified",
-    "checkedWitnesses": 277,
-    "uniquePaths": 190,
+    "reason": "Close exact original literals already covered by compiled native chat policies; policy bodies, readers and every existing runtime artifact unchanged; current canonical profile check passed",
+    "checkedWitnesses": 405,
+    "uniquePaths": 273,
     "wholeProjectAccepted": false
   }
 }

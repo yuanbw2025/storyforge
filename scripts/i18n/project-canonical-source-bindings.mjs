@@ -13,6 +13,17 @@ const isHash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value)
 const fail=()=>{throw Error('I18N_CANONICAL_SOURCE_BINDING_INVALID')}
 const sharedCaptionConsumers=JSON.parse(fs.readFileSync(new URL('./shared-caption-consumers.json',import.meta.url),'utf8')).consumers
 const reviewedConsumers={
+ chatInstructions:[
+  {path:'src/i18n/chat-instruction-copy.ts',sha256:'39e8479591cb137eb0baa214227f306ff1eade7fa8da78f5ac79fd0783cb86ba'},
+  {path:'src/i18n/chat-action-instructions.ts',sha256:'017c75b11e4a7aec4beb52252d5cff201ed309a5d8e3cdcdf41bd9defd8b8510'},
+  {path:'src/i18n/runtime-instructions.ts',sha256:'d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea'},
+  {path:'src/i18n/chat-review-instructions.ts',sha256:'7208db2bd9af6762cfe7058e0814d5d7e0ef89fc42b47df9626ade0de2c1b4a5'},
+  {path:'src/lib/character-interaction/harness.ts',sha256:'5fb49febf86de15ae9c4877ec10a58b358b5b6ee1391f805a493317845b28107'},
+  {path:'src/lib/character-interaction/action-choice-contract.ts',sha256:'2bddf14a3048ea76f7d53be4678c24e416ad63eafe2a1703239160c1689040a6'},
+  {path:'src/lib/character-interaction/situation-harness.ts',sha256:'4a34649b92a98c704d065ff2743c15c67b2ecb5ab502852054e729720ec61fd7'},
+  {path:'src/lib/character-interaction/action-choice-harness.ts',sha256:'d505769a9fb7d59c247291b10335ebcaea69614e6257f174d6520c3f6b4fddc9'},
+  {path:'src/lib/character-interaction/action-choice-message-evidence.ts',sha256:'8b9bb9b8c4cf100388a498b897d20afce2d086a38db73c10d6f14beefa4002f9'},
+ ],
  codexMetadata:sharedCaptionConsumers,
  workLabels:sharedCaptionConsumers,
 genrePresets:[
@@ -194,6 +205,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
   ]
 }
 const profiles={
+ chatInstructions:{manifest:'docs/roadmap/internationalization-chat-action-instructions.json',script:'scripts/i18n/project-chat-action-instructions.mjs',schema:'storyforge.i18n.chat-action-instructions.v1',multiSource:true,runtime:'src/i18n/chat-action-instructions.generated.ts'},
 codexMetadata:{"manifest":"docs/roadmap/internationalization-shared-captions-codex-manifest.json","script":"scripts/i18n/project-shared-captions.mjs","schema":"storyforge.i18n.shared-captions.v1","source":"src/lib/types/codex.ts","runtime":"src/i18n/codex-fields.ts"},
 workLabels:{"manifest":"docs/roadmap/internationalization-shared-captions-work-manifest.json","script":"scripts/i18n/project-shared-captions.mjs","schema":"storyforge.i18n.shared-captions.v1","source":"src/lib/types/project.ts","runtime":"src/i18n/work-info.ts"},
 
@@ -217,30 +229,38 @@ export function bindCheckedCanonicalSources(indexed,profileName,manifest,manifes
  if(!profile||manifest.schema!==profile.schema||JSON.stringify(manifest.locales)!==JSON.stringify(locales)
    ||!isHash(manifestHash)||manifest.runtime?.path!==profile.runtime||!isHash(manifest.runtime?.sha256))fail()
  const source=profileName==='preview'?manifest.source:manifest.sources?.find(s=>s.path===profile.source)??manifest.source
- if(source?.path!==profile.source||!isHash(source.sha256))fail()
+ const sources=profile.multiSource?manifest.sources:[source]
+ if(!Array.isArray(sources)||!sources.length||sources.some(source=>!source||!isHash(source.sha256)
+   ||(profile.multiSource? !/^src\/lib\/character-interaction\/[a-z0-9-]+\.ts$/.test(source.path)
+     ||!manifest.dependencies?.some(dependency=>dependency.path===source.path&&dependency.sha256===source.sha256)
+     :source.path!==profile.source)))fail()
+ const sourcesByPath=new Map(sources.map(source=>[source.path,source]))
+ if(sourcesByPath.size!==sources.length)fail()
  const declaredOrigins=profileName==='preview'?manifest.sources:manifest.entries
  if(!Array.isArray(declaredOrigins)||!declaredOrigins.length)fail()
  if(profileName!=='preview'&&declaredOrigins.some(entry=>entry.path!==undefined&&!manifest.sources?.some(source=>source.path===entry.path)))fail()
- const origins=declaredOrigins.filter(entry=>profileName==='preview'||entry.path===undefined||entry.path===profile.source)
+ const origins=declaredOrigins.filter(entry=>profile.multiSource||profileName==='preview'||entry.path===undefined||entry.path===profile.source)
  if(!origins.length)fail()
  const positions=new Map()
  for(const entry of origins){
   const origin=profileName==='preview'?entry:entry.origin
   const reference=entry.reference
+  if(profile.multiSource&&(!sourcesByPath.has(entry.path)||!isHash(entry.policyHash)))fail()
   if(!Number.isSafeInteger(origin?.start)||!Number.isSafeInteger(origin?.end)||origin.start<0||origin.end<=origin.start
     ||!isHash(origin.textHash)||!Array.isArray(reference)||reference.length!==2||reference.some(s=>typeof s!=='string'||!s)
     ||!/^\/source_[a-f0-9]{24}$/.test(entry.key??entry.resourceKey))fail()
-  const id=origin.start+':'+origin.end
+  const id=(profile.multiSource?entry.path+'\0':'')+origin.start+':'+origin.end
   if(positions.has(id))fail()
   positions.set(id,{...origin,reference})
  }
  let bindings=0,files=0
  for(const file of indexed){
-  if(file.path!==profile.source)continue
-  if(file.sha256!==source.sha256)fail()
+  const fileSource=sourcesByPath.get(file.path)
+  if(!fileSource)continue
+  if(file.sha256!==fileSource.sha256)fail()
   let matched=0
   for(const occurrence of file.occurrences??[]){
-   const origin=positions.get(occurrence.start+':'+occurrence.end)
+   const origin=positions.get((profile.multiSource?file.path+'\0':'')+occurrence.start+':'+occurrence.end)
    const existing=occurrence.binding==='bound-native-metadata-projection'
     &&occurrence.canonicalProjection?.profile===profileName
    if(!origin||!/^requires-/.test(occurrence.binding)&&!existing)continue

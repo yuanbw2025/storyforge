@@ -190,9 +190,32 @@ export async function projectChatActionInstructions(root, table, {collectMissing
     + `export const CHAT_RUNTIME_OBJECTIVE_CONTEXT_FRAMES: Readonly<Record<LangCode, string>> = objectiveFrames\n`
   const dependencies = Object.keys(compiled.metafile.inputs).filter(file => file.startsWith('src/') && ![outputFile, 'src/i18n/chat-runtime-objective-frames.json'].includes(file)).sort()
     .map(file => ({ path: file, sha256: sha(fs.readFileSync(path.join(root, file))) }))
+  // Exact canonical literals already emitted by the checked policy factories.
+  // Partial fragments, author parameters and unrelated diagnostics stay open.
+  const origins = []
+  for (const dependency of dependencies.filter(source => source.path.startsWith('src/lib/character-interaction/') && source.path.endsWith('.ts'))) {
+    const source = fs.readFileSync(path.join(root, dependency.path), 'utf8')
+    const tree = ts.createSourceFile(dependency.path, source, ts.ScriptTarget.Latest, true)
+    function visit(node) {
+      if ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && /\p{Script=Han}/u.test(node.text)) {
+        const policyHash = messageCatalogSourceHash(node.text), entry = paragraphs.get(policyHash)
+        if (entry && entry.parameter === null) {
+          const resource = byKey.get(entry.key)
+          origins.push({ path: dependency.path, key: entry.key,
+            reference: resource.reference ?? ['domain:project-source', entry.key], policyHash,
+            origin: { start: node.getStart(tree), end: node.end, textHash: sha(node.text) } })
+        }
+      }
+      ts.forEachChild(node, visit)
+    }
+    visit(tree)
+  }
+  const sourcePaths = new Set(origins.map(origin => origin.path))
   const manifest = { schema: 'storyforge.i18n.chat-action-instructions.v1', entry, versions: CHAT_CONSOLIDATED_VERSIONS,
     scenarios, selectorVersions, reviewVersions, situationReviewVersions, currentSkills, reviewScenarios, runtimeVersions, runtimeScenarios, policyFeatureVectors: featureVectors.size, paragraphs: entries.length, resourceKeys: [...new Set(entries.map(([, entry]) => entry.key))].sort(),
     cells: entries.length * LOCALES.length, locales: LOCALES, dependencies, objectiveFrameKey: objectiveFrame.key,
+    generatorHash: sha(fs.readFileSync(fileURLToPath(import.meta.url))), runtime: { path: outputFile, sha256: sha(code) },
+    sources: dependencies.filter(source => sourcePaths.has(source.path)), entries: origins,
     parameterBoundary: 'Only canonical policy is hashed; author audience and wire parameters enter after resource lookup.', wholeProjectAccepted: false }
   return { files: { [outputFile]: code, 'src/i18n/chat-runtime-objective-frames.json': JSON.stringify(Object.fromEntries(LOCALES.map((locale, i) => [locale, objectiveFrame.row[i + 2]])), null, 2) + '\n', [manifestFile]: JSON.stringify(manifest, null, 2) + '\n' }, manifest }
 }

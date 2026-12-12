@@ -733,7 +733,7 @@
     },
     {
       "path": "src/i18n/project-copy-value.ts",
-      "sha256": "a5f36cef8e0c404c5cedf5508d4d2ceedc01fb94e4e65f87096d7487cf08dea5"
+      "sha256": "749e6b18f424c6c900813368dad66216b4745b1ce61567b404c3123c1c76c4db"
     },
     {
       "path": "src/lib/agent/finite-budget.ts",
@@ -1025,6 +1025,4779 @@
     }
   ],
   "objectiveFrameKey": "/source_d536125c21b5c827c0473e16",
+  "generatorHash": "e12cd9069f01c1c3b228110fd9843f52e2144344769a96aa6f58832753b1d00f",
+  "runtime": {
+    "path": "src/i18n/chat-action-instructions.generated.ts",
+    "sha256": "05e7409bfa75458fe3549786810b45bd98cfe23396545f95fe6200defaeaee05"
+  },
+  "sources": [
+    {
+      "path": "src/lib/character-interaction/action-choice-continuation.ts",
+      "sha256": "41e852bea0524bcabf2ee84c50dd17f157301011c50a554fb2346127841d3d35"
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-contract.ts",
+      "sha256": "2bddf14a3048ea76f7d53be4678c24e416ad63eafe2a1703239160c1689040a6"
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-message-evidence.ts",
+      "sha256": "8b9bb9b8c4cf100388a498b897d20afce2d086a38db73c10d6f14beefa4002f9"
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "sha256": "88b087b36025453b4bbbbb40abf1a7a6438a8bf45df42572d6027d1ab7f74b06"
+    },
+    {
+      "path": "src/lib/character-interaction/action-output-contract.ts",
+      "sha256": "6a38cda7ff2d8e47528771b8033f83ac643fa7bf382ba66b761c54d054263388"
+    },
+    {
+      "path": "src/lib/character-interaction/bounded-observation-prompt.ts",
+      "sha256": "5a206ca491af46d451dc7acbb6bb3c65dde98319a82f98ed052d5c1813d80556"
+    },
+    {
+      "path": "src/lib/character-interaction/commitment-prompt.ts",
+      "sha256": "19868a0268126d2d8582501dee15e8dc4bdef03bfb324806ab3d3909c00a1beb"
+    },
+    {
+      "path": "src/lib/character-interaction/control-handoff-contract.ts",
+      "sha256": "6036aa4210dcaa2af4dbf468895838a1bb74946eb8e9d56e55ee80b375b47205"
+    },
+    {
+      "path": "src/lib/character-interaction/control-handoff-wire.ts",
+      "sha256": "c7486e53498210b45bc20ed31fcca4999a2bdd06bac7ae433e674a66288c3ab2"
+    },
+    {
+      "path": "src/lib/character-interaction/discovery-evidence-context.ts",
+      "sha256": "5786b2944dc70f3d338ec2bb4235fb27a3f13f15f71564fae22d664450b17056"
+    },
+    {
+      "path": "src/lib/character-interaction/expression-policy.ts",
+      "sha256": "e3d5f6161e34702d043d80d01c3ea1402ab3ecd5c005603917ce3b185a02eacc"
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "sha256": "f842e5a803b00f54c774fa51691a80a85c7c58f4f2a01cedba2ad4838c29b61b"
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-settlement.ts",
+      "sha256": "733159e05a9238dcf6de3ef2c7a6c808d9d1c545ab3f964d5bb85051202c67ac"
+    },
+    {
+      "path": "src/lib/character-interaction/maintained-pause-control.ts",
+      "sha256": "71f8f84026621e1885a3dbb14e6a6778aba4dc5a74a33836cd168cf4d7318ba4"
+    },
+    {
+      "path": "src/lib/character-interaction/memory-correction-prompt.ts",
+      "sha256": "49971f9d9cd064aa32aa526fe5726a7122b03b91fc8ab0569d4e00da47830ff3"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "sha256": "e70214e6d95b0b23b0533522c90452d160397ce15c5b12ce7bbf4abf2d39450c"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-conversation-evidence.ts",
+      "sha256": "2b0bff88ece283369662169b373496d921bcc705e166bbfacedda8914c6ac298"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-followup-goal.ts",
+      "sha256": "8fcea71ddab2635d3d9c862fbad9330e64b989cbde92ecb8442f4da6da2c6ce2"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-player-pause.ts",
+      "sha256": "eb1dadc199bafb4ed30e5135fa2ee97a8ecd8858acf58c51f9e42bde7911459a"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-promise-request.ts",
+      "sha256": "97258959d4c90934538638a18d36b8c20ef237c1d0feec864c2065274c456df8"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-replanning.ts",
+      "sha256": "2826eaffa5d875ea71651d90941edb2f0e12cdc891793bd2464d79978e32f304"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-scene-transition.ts",
+      "sha256": "0e816adfbc6158408dbb68273383c174fc42bc5e59592eecedede7045f02d97d"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-situation-prompt.ts",
+      "sha256": "3766915d69986e964709374afeef80770f15433dd1778858fce0e34180703551"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-thread-followup.ts",
+      "sha256": "52cb5fda6ee8e5cb83ebe8f406a3adf1f1a77832fed38ec017fe4b4fef4a31ba"
+    },
+    {
+      "path": "src/lib/character-interaction/natural-disclosure-output.ts",
+      "sha256": "7c6bec7120846be6939fe135cfbda03c49ef50269a630f64d42c445b97bc41aa"
+    },
+    {
+      "path": "src/lib/character-interaction/observation-scope-prompt.ts",
+      "sha256": "8544ff0a3f451214a905d2fb2344ace063f7a2321732d82b45b03768030601b4"
+    },
+    {
+      "path": "src/lib/character-interaction/observation-visibility-prompt.ts",
+      "sha256": "b8e74d99ddca289063bf12b870b198b0d839c5451e8bc5b826bdbd9d4f2c1608"
+    },
+    {
+      "path": "src/lib/character-interaction/ordinary-action-prompt.ts",
+      "sha256": "623aafefdef6d4ba74c38b866dda3f9d81ae5a18452f9fa8c98ab2f5f7fc5262"
+    },
+    {
+      "path": "src/lib/character-interaction/player-acknowledgement-control.ts",
+      "sha256": "4f18daf5442d91a5cf08a601400e71bce4e770e94249cac95ac64be5aea9dd63"
+    },
+    {
+      "path": "src/lib/character-interaction/player-decision-prompt.ts",
+      "sha256": "6959e0d61d0e9be1e079165d9e505ce41bac05616f6cb28c51f1125d6385939a"
+    },
+    {
+      "path": "src/lib/character-interaction/review-instructions.ts",
+      "sha256": "b5a2101cdbd52443c1bc5475bbd8a6f48ccdfc87fb3a3c997e6661d229eb1126"
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-instructions.ts",
+      "sha256": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b"
+    },
+    {
+      "path": "src/lib/character-interaction/situation-character-permissions.ts",
+      "sha256": "f24460a9697a30f5f77bc68a54e93d9c1476eee69c6549f195f226d570c68cfb"
+    },
+    {
+      "path": "src/lib/character-interaction/situation-development.ts",
+      "sha256": "c832a9f4a99eb4e1d252590adf2f37782dacd3626b9363575acc2287df7d996a"
+    },
+    {
+      "path": "src/lib/character-interaction/turn-completion.ts",
+      "sha256": "8138d86466e10580b5b1c4dd253e93231182cb8b26b31d545b137df67f605293"
+    },
+    {
+      "path": "src/lib/character-interaction/turn-end-control.ts",
+      "sha256": "27809e95ca53544a6ac02d6d479b9dde758869d0d5b2bf477e62a45aef72fd89"
+    }
+  ],
+  "entries": [
+    {
+      "path": "src/lib/character-interaction/action-choice-continuation.ts",
+      "key": "/source_7701095939ffbbcc6dcf1db6",
+      "reference": [
+        "domain:project-source",
+        "/source_7701095939ffbbcc6dcf1db6"
+      ],
+      "policyHash": "946ce01b74a2ac02d0d12a09809f8515c9abfb40c0b5b99ae2ebd42a733c825a",
+      "origin": {
+        "start": 1106,
+        "end": 1321,
+        "textHash": "7701095939ffbbcc6dcf1db6905a45864bde96eb790604a283a1611085e9342a"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-continuation.ts",
+      "key": "/source_7ddcb20570dd48ab199db00b",
+      "reference": [
+        "domain:project-source",
+        "/source_7ddcb20570dd48ab199db00b"
+      ],
+      "policyHash": "11d044374548078fab76b7b6e3c209e95807c7df552f7b2369797c8c98744214",
+      "origin": {
+        "start": 1371,
+        "end": 2084,
+        "textHash": "af690f86023dca448c91603568dae7cd9bacbd4347dfc11e21d88d768f077ce3"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-continuation.ts",
+      "key": "/source_2745b9af25275b22d3ddd7e0",
+      "reference": [
+        "domain:project-source",
+        "/source_2745b9af25275b22d3ddd7e0"
+      ],
+      "policyHash": "ffc3b740520d72a9f70794de802ed5c55ba220f0c0c73d1ea28414f28406a7ee",
+      "origin": {
+        "start": 2914,
+        "end": 3153,
+        "textHash": "2745b9af25275b22d3ddd7e09ec7bfa29fdc8883dfa789ebd631a2d5b545383e"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-contract.ts",
+      "key": "/source_bbacd2156b24d3b1dfa21fea",
+      "reference": [
+        "domain:project-source",
+        "/source_bbacd2156b24d3b1dfa21fea"
+      ],
+      "policyHash": "1818a5c7d090bc49d99b735d9dc2d39ed6c8f24d93698381fd6ade3c2960e075",
+      "origin": {
+        "start": 9494,
+        "end": 9995,
+        "textHash": "bbacd2156b24d3b1dfa21feaf5594f1fdafc4563bf3c9ab3955e4d1ee2793551"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-contract.ts",
+      "key": "/source_86339d5ec43df88d94539ff4",
+      "reference": [
+        "domain:project-source",
+        "/source_86339d5ec43df88d94539ff4"
+      ],
+      "policyHash": "582735b0c96c12ce286d9a8444ccfbf0755f6807e3ff7700577f196786c066c0",
+      "origin": {
+        "start": 10074,
+        "end": 10082,
+        "textHash": "86339d5ec43df88d94539ff49eeecfebc79a88feae7c4b34536a1459c7f4556c"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-contract.ts",
+      "key": "/source_86151953491cfe91c1dfd1ea",
+      "reference": [
+        "domain:project-source",
+        "/source_86151953491cfe91c1dfd1ea"
+      ],
+      "policyHash": "3faa0e33678fa58d60a8960e8165b76c88c356a959981ea09452eb2075fa63fb",
+      "origin": {
+        "start": 10103,
+        "end": 10112,
+        "textHash": "86151953491cfe91c1dfd1ea33995786dab6cf9d20e7bf557813d3fa0a781330"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-contract.ts",
+      "key": "/source_ea4be4e325f907baa94f40bb",
+      "reference": [
+        "domain:project-source",
+        "/source_ea4be4e325f907baa94f40bb"
+      ],
+      "policyHash": "6dcbcb7aedbfb67a3ab2a13055a49a1606906ba67cede629800ab0470ed0e0a1",
+      "origin": {
+        "start": 10126,
+        "end": 10145,
+        "textHash": "ea4be4e325f907baa94f40bb7b4cce855679d0f00741dd874657ad35ed24c558"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-contract.ts",
+      "key": "/source_533967e272eb4acfd53a388f",
+      "reference": [
+        "domain:project-source",
+        "/source_533967e272eb4acfd53a388f"
+      ],
+      "policyHash": "53938f814638f5cb47da42b300d2b1b9eb835e388172f15909d4e92011159eb7",
+      "origin": {
+        "start": 10255,
+        "end": 10272,
+        "textHash": "533967e272eb4acfd53a388ff13847e3d6154a57a383046dade857565a40d10a"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-contract.ts",
+      "key": "/source_8ef6e4828d2c20c312069aa5",
+      "reference": [
+        "domain:project-source",
+        "/source_8ef6e4828d2c20c312069aa5"
+      ],
+      "policyHash": "e14ff0782a724531c853296da5569c334c026053697a0243e989a337f31962a3",
+      "origin": {
+        "start": 10296,
+        "end": 10742,
+        "textHash": "8ef6e4828d2c20c312069aa5caeac02952d6090c2f595458a0985ddd33d6d7aa"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-contract.ts",
+      "key": "/source_a236edcd5e57404fe51307ef",
+      "reference": [
+        "domain:project-source",
+        "/source_a236edcd5e57404fe51307ef"
+      ],
+      "policyHash": "d1726aeeff53780fe39509135d0d705996f43063c8bd9e5bb93d32c57730981f",
+      "origin": {
+        "start": 11153,
+        "end": 11485,
+        "textHash": "a236edcd5e57404fe51307ef24579ba9fd43607e3b3472ccc4670a0e5215659b"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-contract.ts",
+      "key": "/source_ac26a187afcf6fc30e7bb8f2",
+      "reference": [
+        "domain:project-source",
+        "/source_ac26a187afcf6fc30e7bb8f2"
+      ],
+      "policyHash": "aa4855988e71c2a6431eed8b528f5d7c135e7e2425b6ac3208215fc4fefe5289",
+      "origin": {
+        "start": 11710,
+        "end": 11825,
+        "textHash": "ac26a187afcf6fc30e7bb8f278629f8edabca8dcc2a33b3714b302c75cc11b42"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-contract.ts",
+      "key": "/source_f5974255afb955e26b5d285b",
+      "reference": [
+        "domain:project-source",
+        "/source_f5974255afb955e26b5d285b"
+      ],
+      "policyHash": "028f2cacb43ec290f71f4725af06c3eb804873c6f431a7200614f5e46b59b92a",
+      "origin": {
+        "start": 14276,
+        "end": 14352,
+        "textHash": "f5974255afb955e26b5d285b08dd10591def5ad193dc76037564e4c54b255072"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-contract.ts",
+      "key": "/source_c8839f5e2a97bfbf04593e77",
+      "reference": [
+        "domain:project-source",
+        "/source_c8839f5e2a97bfbf04593e77"
+      ],
+      "policyHash": "0b532f8d2307c06ffc2024a91308d2c56c0414200e5cef3f3a8812e3a126fe59",
+      "origin": {
+        "start": 14359,
+        "end": 14374,
+        "textHash": "c8839f5e2a97bfbf04593e77ca1d3b2e83e9079a9740145c27da5f498f571100"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-contract.ts",
+      "key": "/source_396fb32789f1cb2c4e11ad8f",
+      "reference": [
+        "domain:project-source",
+        "/source_396fb32789f1cb2c4e11ad8f"
+      ],
+      "policyHash": "476a63dfa241f4034a84b42d40991ee0edbde6c04dd0b2b67b3fb140bb8ad439",
+      "origin": {
+        "start": 14455,
+        "end": 14569,
+        "textHash": "396fb32789f1cb2c4e11ad8f05b9db14444c4a1c2c984e361ce5eb7c2492f8b8"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-contract.ts",
+      "key": "/source_ef8f71a8ee83dbf8738f5e30",
+      "reference": [
+        "domain:project-source",
+        "/source_ef8f71a8ee83dbf8738f5e30"
+      ],
+      "policyHash": "4fdc10a9f9193d76ddb95f84c9e8823abd0f30e193d374e1f354f4e8e2cc24be",
+      "origin": {
+        "start": 14772,
+        "end": 14908,
+        "textHash": "ef8f71a8ee83dbf8738f5e300ce145808f0d49e16bc11d5899b0a47a7de5e50e"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-contract.ts",
+      "key": "/source_fd00919f39df19bceb3a4b8a",
+      "reference": [
+        "domain:project-source",
+        "/source_fd00919f39df19bceb3a4b8a"
+      ],
+      "policyHash": "0fb3d2aa576aa50060d6f7bce8b4aaf0135d84e66546ebf192d984e909516670",
+      "origin": {
+        "start": 14968,
+        "end": 15032,
+        "textHash": "fd00919f39df19bceb3a4b8ac8684dee449094ebf5dc0f4b6c759ddbf3746cf3"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-contract.ts",
+      "key": "/source_79dc0f0598329d41c8e259eb",
+      "reference": [
+        "domain:project-source",
+        "/source_79dc0f0598329d41c8e259eb"
+      ],
+      "policyHash": "f826aace745640b9957bf0c687a14aa7fddcfc1525146bc1b6a7656099fa5a06",
+      "origin": {
+        "start": 15048,
+        "end": 15148,
+        "textHash": "79dc0f0598329d41c8e259ebfee47603dcfda36371636edb40f5185b3333c9d4"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-message-evidence.ts",
+      "key": "/source_0b386542d923a0cad0a0d0be",
+      "reference": [
+        "domain:project-source",
+        "/source_0b386542d923a0cad0a0d0be"
+      ],
+      "policyHash": "3e9e2ed273daba4db021d252e40296f3674fae07e1c4e0ea80fb6bbdc76dfd6d",
+      "origin": {
+        "start": 1284,
+        "end": 1585,
+        "textHash": "0b386542d923a0cad0a0d0bee69c1f19dc74418663fe99f7aa3289b02425488f"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_1e7943d965d25a02cd3ec21f",
+      "reference": [
+        "domain:project-source",
+        "/source_1e7943d965d25a02cd3ec21f"
+      ],
+      "policyHash": "57114dff63a41178d04cdcf01c51bc191f0c6ae18eff08d34fda1080ab57041c",
+      "origin": {
+        "start": 1482,
+        "end": 1766,
+        "textHash": "ae3005d27778250c1da84122617f5e539f306ca8b59bc19575a8b0fefd5df794"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_b17589cc3d32245f11cfd8b0",
+      "reference": [
+        "domain:project-source",
+        "/source_b17589cc3d32245f11cfd8b0"
+      ],
+      "policyHash": "389891424a414bd3bd26603ad77a7cfe182950b159c96de3adb27aac7a0cccdc",
+      "origin": {
+        "start": 2207,
+        "end": 2333,
+        "textHash": "b17589cc3d32245f11cfd8b038c80cf5d05e250d664cf04a607245453e0a4131"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_51e619d1134dc4224b848435",
+      "reference": [
+        "domain:project-source",
+        "/source_51e619d1134dc4224b848435"
+      ],
+      "policyHash": "9180af56a47fb4dd1e52cf7ca91d1188cb74b913ba221bb854bcc69a2c92a70c",
+      "origin": {
+        "start": 2361,
+        "end": 2566,
+        "textHash": "51e619d1134dc4224b8484353f53b9a07119c590d935f3988ae85cd2c85ed97f"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_20ebf237103440461590e819",
+      "reference": [
+        "domain:project-source",
+        "/source_20ebf237103440461590e819"
+      ],
+      "policyHash": "5586545983f16843ef71fef584bb1fd326623a2b81554fb1668c0ad051c369b7",
+      "origin": {
+        "start": 2574,
+        "end": 2738,
+        "textHash": "20ebf237103440461590e8196665539f5b42c7dacd83f6e1a43149e42c61a6b2"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_271d7a93e756115161260c28",
+      "reference": [
+        "domain:project-source",
+        "/source_271d7a93e756115161260c28"
+      ],
+      "policyHash": "b5b228d831b1f9156feb60f306715c4493122c33f62384176996818dce7d395e",
+      "origin": {
+        "start": 2746,
+        "end": 2982,
+        "textHash": "271d7a93e756115161260c28c1e92a31239ea85aba8f8c5999aef7ea38b760f1"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_b9e091c2ad1459dc45e9b40d",
+      "reference": [
+        "domain:project-source",
+        "/source_b9e091c2ad1459dc45e9b40d"
+      ],
+      "policyHash": "7dfefeaf51642f8c679fbc71c5cf00eada8d0a160af907b053764dbb662531d4",
+      "origin": {
+        "start": 2990,
+        "end": 3171,
+        "textHash": "b9e091c2ad1459dc45e9b40d950f7ea3ae6e4699042eccac1f7a76feac70abef"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_2130d3788f32e9757d6d0857",
+      "reference": [
+        "domain:project-source",
+        "/source_2130d3788f32e9757d6d0857"
+      ],
+      "policyHash": "103b51cc7d6d27cf100b17ca0116312a614d5d566006470f87f9e9324c07557d",
+      "origin": {
+        "start": 3179,
+        "end": 3444,
+        "textHash": "2130d3788f32e9757d6d085764a3422269e691ecaa2247e6939cccf4b0e23f2b"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_77294d860f8db2469baa61d7",
+      "reference": [
+        "domain:project-source",
+        "/source_77294d860f8db2469baa61d7"
+      ],
+      "policyHash": "4077b25afd1959a7f290ea1bd8e5dbb0486cfd81c1951233a2e984de1dc45e66",
+      "origin": {
+        "start": 3462,
+        "end": 3689,
+        "textHash": "77294d860f8db2469baa61d76b78953b974401b21f13616c0f8702a3dea5fb05"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_bc02c1111a0c94b3a3b8e5f9",
+      "reference": [
+        "domain:project-source",
+        "/source_bc02c1111a0c94b3a3b8e5f9"
+      ],
+      "policyHash": "4ec3c4b8a000de076d16f2345e6420d3c44ac3eab522c6279de5f9e35bb82ec6",
+      "origin": {
+        "start": 3703,
+        "end": 3975,
+        "textHash": "bc02c1111a0c94b3a3b8e5f941de0faa030c09c8625c9f9cdfdb91bbbbd3b9c5"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_0254a93a3195ee3c641f988c",
+      "reference": [
+        "domain:project-source",
+        "/source_0254a93a3195ee3c641f988c"
+      ],
+      "policyHash": "094844c131db0cac8f535135c65216cddcc027b26f90a2b931a5e229c55d89ec",
+      "origin": {
+        "start": 3981,
+        "end": 4121,
+        "textHash": "07f7aa2a1aa6312f867ce5e8574fc47ae5a4f26849eba68c30ae07b4a185591d"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_996c6d40a388ba42c868d363",
+      "reference": [
+        "domain:project-source",
+        "/source_996c6d40a388ba42c868d363"
+      ],
+      "policyHash": "519fee6816b10eff19f9408e050391bbc39b71667de7507fb31487cebfd6799f",
+      "origin": {
+        "start": 4127,
+        "end": 4348,
+        "textHash": "996c6d40a388ba42c868d363b10bf6acb693e5aad3b900e9d9bb1cbf6c5fdbff"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_dc7043b6a06cf87024c880db",
+      "reference": [
+        "domain:project-source",
+        "/source_dc7043b6a06cf87024c880db"
+      ],
+      "policyHash": "1eabab0c35a92c84ef4bed16eb86cbb28888ba099636b869e436eabcb40b4d87",
+      "origin": {
+        "start": 4428,
+        "end": 4653,
+        "textHash": "dc7043b6a06cf87024c880dbf9c3020605efdc2d9cd24294591f59d7ab7b77c4"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_e5792c33b395856d39336f08",
+      "reference": [
+        "domain:project-source",
+        "/source_e5792c33b395856d39336f08"
+      ],
+      "policyHash": "5a09a293378d688fb511868c7a66d4a918ada12e3fd72c65c601a7ebc5f0e112",
+      "origin": {
+        "start": 4686,
+        "end": 4981,
+        "textHash": "e5792c33b395856d39336f086cc40075f3ddd211c5020abe7b7d1fd7af99d0cf"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_336c1f6500c2b0e92f604594",
+      "reference": [
+        "domain:project-source",
+        "/source_336c1f6500c2b0e92f604594"
+      ],
+      "policyHash": "7d8229277b2aa7e78990d6291205b0bd3434a39836150964c9e4caba2bbf7319",
+      "origin": {
+        "start": 4992,
+        "end": 5048,
+        "textHash": "336c1f6500c2b0e92f6045941c3687dcb1e4887332b30a9ce25acd231746c508"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_65a130eb17885253db736fff",
+      "reference": [
+        "domain:project-source",
+        "/source_65a130eb17885253db736fff"
+      ],
+      "policyHash": "423f4bd69329467b8aa954b774f9d643a0480e6b7b11ed472f74052e437dab9c",
+      "origin": {
+        "start": 5054,
+        "end": 5376,
+        "textHash": "d57ef07a4c6080827bac4525545b2aacfd883ff51d58067a49fda550af21464b"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_fd3977916e901401931bc869",
+      "reference": [
+        "domain:project-source",
+        "/source_fd3977916e901401931bc869"
+      ],
+      "policyHash": "35d3ca2dd4927daa8c4f1f6fa1af1e852de978ac160a1b7d40fb75081e26ac25",
+      "origin": {
+        "start": 5382,
+        "end": 5528,
+        "textHash": "fd3977916e901401931bc8695835a29e8f54fad3fc9e489c5fcd9e8c45404203"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_1e429db101579c01352b10b8",
+      "reference": [
+        "domain:project-source",
+        "/source_1e429db101579c01352b10b8"
+      ],
+      "policyHash": "fc9cccf712f56b10470a1f20ffcbc48f491f3c46e13ba720fa54a2d6c7519c04",
+      "origin": {
+        "start": 5557,
+        "end": 5747,
+        "textHash": "dd51d24c29974b031fd485d9898dc328efc0bb3836bd27f722aaf58fff706c05"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_1d017dde20b0efef7de52e93",
+      "reference": [
+        "domain:project-source",
+        "/source_1d017dde20b0efef7de52e93"
+      ],
+      "policyHash": "8891929e441b12d4fb4d150b7d972253f3b748afcff9d3c784a50d9779da9c51",
+      "origin": {
+        "start": 5752,
+        "end": 5793,
+        "textHash": "1d017dde20b0efef7de52e9372177769bc9d189f10b14cf2064f9b4e5b1d2691"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_30e8fd7506630ec951e5bfbb",
+      "reference": [
+        "domain:project-source",
+        "/source_30e8fd7506630ec951e5bfbb"
+      ],
+      "policyHash": "28bac157b6dba5d67741200d97e65a67e75c139bfeccb1aa4e74ddd5388bab14",
+      "origin": {
+        "start": 6252,
+        "end": 6293,
+        "textHash": "30e8fd7506630ec951e5bfbb8ecfb5a8e195a7d365d598c9bf80ccb37b7d56ab"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_4d830aaaad2400dcb58c4a03",
+      "reference": [
+        "domain:project-source",
+        "/source_4d830aaaad2400dcb58c4a03"
+      ],
+      "policyHash": "266491c02aa83cf66cc924a58fccec865a6a94cc562d963dd12f15af61959807",
+      "origin": {
+        "start": 6301,
+        "end": 6599,
+        "textHash": "4e9ae0c0c1a51e7a0b9e067d06ee0673a35bffb0940baa432d8fe9ec0c6daee9"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_d83759182011203fa856209b",
+      "reference": [
+        "domain:project-source",
+        "/source_d83759182011203fa856209b"
+      ],
+      "policyHash": "1772c8c3cb554aef9fdba04282508d675cc831f7f6bfe10922e8225df36ae0c7",
+      "origin": {
+        "start": 6605,
+        "end": 6803,
+        "textHash": "d83759182011203fa856209b6eed741fe83f62767307ab585d14000decdbf82f"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_3a6ce4d56777ddba55ef5705",
+      "reference": [
+        "domain:project-source",
+        "/source_3a6ce4d56777ddba55ef5705"
+      ],
+      "policyHash": "d20bd608e5959a91702be85dedd1d5ace064bbdaa85c13eed4b2b01ad04502db",
+      "origin": {
+        "start": 6809,
+        "end": 7082,
+        "textHash": "a46e37f1a0c17bb9b46ee4242077dcee3783ecae1690897312210ffc8bf6239f"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_5fac5c81247b35591d8ef11d",
+      "reference": [
+        "domain:project-source",
+        "/source_5fac5c81247b35591d8ef11d"
+      ],
+      "policyHash": "7c274910d1b85154f771b81546cfbc9351958a0e91b9cb339a8cd9935a98b884",
+      "origin": {
+        "start": 7111,
+        "end": 7270,
+        "textHash": "5fac5c81247b35591d8ef11d1922c46ec88477eb52176985b94fd760b734177e"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_995113b610f300a8ba7ad162",
+      "reference": [
+        "domain:project-source",
+        "/source_995113b610f300a8ba7ad162"
+      ],
+      "policyHash": "40be6be52818b10746b8fe4d45d9839dad8f49dd9df8a45f1eb3439480c7acd3",
+      "origin": {
+        "start": 7311,
+        "end": 7671,
+        "textHash": "4e4e699c987ecf311fed86be43ed3efc4c108d34d60d57f6a1a0288ea365b8a4"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_7b7b3a38e891462a47a9d268",
+      "reference": [
+        "domain:project-source",
+        "/source_7b7b3a38e891462a47a9d268"
+      ],
+      "policyHash": "39b3bd3d9bfdc8ae75d40f5114bcce9611480054cb2440fbf6068d845cb78e20",
+      "origin": {
+        "start": 7676,
+        "end": 7711,
+        "textHash": "7b7b3a38e891462a47a9d268eb7bb3bf9febca473edb1ac3a1d93e0dc3c03f22"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_c7e3916922c2096deb7c346d",
+      "reference": [
+        "domain:project-source",
+        "/source_c7e3916922c2096deb7c346d"
+      ],
+      "policyHash": "90582f6f73d11b011c3746082a8329e69f6425932f97074c1a1ed61aeef2d10c",
+      "origin": {
+        "start": 7719,
+        "end": 7881,
+        "textHash": "c7e3916922c2096deb7c346d13b0235af04a4c806b1492d85dfa271247074c7e"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_7ca86069a986f36b81efe8e8",
+      "reference": [
+        "domain:project-source",
+        "/source_7ca86069a986f36b81efe8e8"
+      ],
+      "policyHash": "55b21edb2fc317ac100f8cb61fc60f8e6acb65f43521a421a9e0158a42fc516d",
+      "origin": {
+        "start": 7887,
+        "end": 8077,
+        "textHash": "d1c71ceed3ab0ea6d95ae884b6a9cd3906b6c9907195525d014fdbea013423b2"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_9481ecde23c57bf4e1674110",
+      "reference": [
+        "domain:project-source",
+        "/source_9481ecde23c57bf4e1674110"
+      ],
+      "policyHash": "4fb7fee7702cd6150e6d4f93095caeeb9ebdf51778c7aa2f078bc247365be865",
+      "origin": {
+        "start": 8083,
+        "end": 8330,
+        "textHash": "d87d381de07dfd51dc50ecd4a3a4e9527d432b181b534e31ff401945c81758f6"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_f5705e0f206b444e0d4df8f8",
+      "reference": [
+        "domain:project-source",
+        "/source_f5705e0f206b444e0d4df8f8"
+      ],
+      "policyHash": "f9a801b8e1dfb8298b633b75366b991580c363c831b1fe64333f8a44bd2038f0",
+      "origin": {
+        "start": 8355,
+        "end": 8421,
+        "textHash": "f5705e0f206b444e0d4df8f8d73df44a890251c89f4f3d6e8fac93f319d57f8d"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_b47015c8a6b5339f846b5b23",
+      "reference": [
+        "domain:project-source",
+        "/source_b47015c8a6b5339f846b5b23"
+      ],
+      "policyHash": "378fd95569b4a4bea8bc38109fe2135f2c59183f2ae959332afdc8113b75f332",
+      "origin": {
+        "start": 8460,
+        "end": 8811,
+        "textHash": "8fdc2def82d882ed452040ef9249b80fd1a69c0f29cbdbf067dc83ca9ce4c23a"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_5a8623b7a7302bbac68537c6",
+      "reference": [
+        "domain:project-source",
+        "/source_5a8623b7a7302bbac68537c6"
+      ],
+      "policyHash": "6d9a5959ab652aa816ddd5278e9bf210d3aee1301a5941eb3bba2c7259256669",
+      "origin": {
+        "start": 8869,
+        "end": 8909,
+        "textHash": "5a8623b7a7302bbac68537c613933a92725814b9770cc49b5af4556ede27901c"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_f42e2eb6bb374d9e156ce2e6",
+      "reference": [
+        "domain:project-source",
+        "/source_f42e2eb6bb374d9e156ce2e6"
+      ],
+      "policyHash": "62d2e5ee141a6dbf6f594a63385d48523c8a85be163403f1a04990fcb08dd49e",
+      "origin": {
+        "start": 8936,
+        "end": 9099,
+        "textHash": "f42e2eb6bb374d9e156ce2e6dab6d2853a61d1a421ca75a2744e87b2c7caab6e"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_4865fd8512ea8652a13d2b2f",
+      "reference": [
+        "domain:project-source",
+        "/source_4865fd8512ea8652a13d2b2f"
+      ],
+      "policyHash": "ad329db0dcf6ca388dde87b031aec61b0315e9799879f7b158f0df81a9622ce4",
+      "origin": {
+        "start": 9168,
+        "end": 9560,
+        "textHash": "ecea60a094573366a4fc6a169aca6eca0223a735e87210ab11a19ae63e386dfa"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_066b72eff8bde2922dad0697",
+      "reference": [
+        "domain:project-source",
+        "/source_066b72eff8bde2922dad0697"
+      ],
+      "policyHash": "52f7bc631b7ef9d53a47ad594962938a9b8be5ce5edbdc2759493da8287711e7",
+      "origin": {
+        "start": 9571,
+        "end": 9616,
+        "textHash": "066b72eff8bde2922dad06970830ea72945fe6e26edbbd237c898ebf8e66adfb"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_8491177d852c1ff59b7fe0ac",
+      "reference": [
+        "domain:project-source",
+        "/source_8491177d852c1ff59b7fe0ac"
+      ],
+      "policyHash": "f8799c6f3ed04e92eb6b18e2c6a318c6b96e24576da099afaafa1e693050583b",
+      "origin": {
+        "start": 9624,
+        "end": 9869,
+        "textHash": "8491177d852c1ff59b7fe0acda7fb9c2246e45dc94f639f28791199ac4a6ebda"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "key": "/source_3693d68e7a2f20c587443a57",
+      "reference": [
+        "domain:project-source",
+        "/source_3693d68e7a2f20c587443a57"
+      ],
+      "policyHash": "0883628a67c123303f596b7bea2f7ad5eabd0fba36f5d17c0079527d33249581",
+      "origin": {
+        "start": 10343,
+        "end": 10735,
+        "textHash": "32e8e464cc0352011822d8425251837a311711a723877dd18e9869ec82b6532c"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-output-contract.ts",
+      "key": "/source_1b9929a4b68eb2f70f7418ee",
+      "reference": [
+        "domain:project-source",
+        "/source_1b9929a4b68eb2f70f7418ee"
+      ],
+      "policyHash": "0a7a22a9c3356bb9ebc657237717fbab65e7b567a03bdba6767680aa4ee09cd0",
+      "origin": {
+        "start": 7082,
+        "end": 7369,
+        "textHash": "1b9929a4b68eb2f70f7418eef0a7841f940c9214ff83da3b6b4697aa2c710f7b"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/action-output-contract.ts",
+      "key": "/source_cdc204c9aecb8bc30b235078",
+      "reference": [
+        "domain:project-source",
+        "/source_cdc204c9aecb8bc30b235078"
+      ],
+      "policyHash": "0ee3dae1404c455e5ad7f5cb90c40f49786109944ef38338a71a5245da2ea214",
+      "origin": {
+        "start": 17618,
+        "end": 17983,
+        "textHash": "cdc204c9aecb8bc30b235078775c55568de1f091c306200d2e375d04f6898e4d"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/bounded-observation-prompt.ts",
+      "key": "/source_ac7c25e8124646670ea0b425",
+      "reference": [
+        "domain:project-source",
+        "/source_ac7c25e8124646670ea0b425"
+      ],
+      "policyHash": "48af2fd4d06e9edadab37c687e5992e2e7104274ceaa7194e9499d1e89142671",
+      "origin": {
+        "start": 211,
+        "end": 491,
+        "textHash": "ac7c25e8124646670ea0b4258517a0f478d08a20699f504abccccf01a8eb90c5"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/bounded-observation-prompt.ts",
+      "key": "/source_7868712ebff214c885cba61e",
+      "reference": [
+        "domain:project-source",
+        "/source_7868712ebff214c885cba61e"
+      ],
+      "policyHash": "805b10c82df6f5743556c7dcf9dbe42348634494c71d7c8527457f8f8fda1b0a",
+      "origin": {
+        "start": 555,
+        "end": 853,
+        "textHash": "7868712ebff214c885cba61ea81cbd61f5da6ceb11ed2c530be857b25a80b0d9"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/bounded-observation-prompt.ts",
+      "key": "/source_2d194c5ec1689425e9546f19",
+      "reference": [
+        "domain:project-source",
+        "/source_2d194c5ec1689425e9546f19"
+      ],
+      "policyHash": "874e50711b11c0ecaa4bfec0b2277ed2298044030f5db56ef14d8143dc7e2047",
+      "origin": {
+        "start": 913,
+        "end": 1152,
+        "textHash": "2d194c5ec1689425e9546f19790835d7a8c2081a70128733eb3acb43f04582d5"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/commitment-prompt.ts",
+      "key": "/source_39036b1eb24746adf5918af0",
+      "reference": [
+        "domain:project-source",
+        "/source_39036b1eb24746adf5918af0"
+      ],
+      "policyHash": "7da24e58bc8456c3970e9d98f4840a55d40f4c8180ab21198c3503acd1f7b1a5",
+      "origin": {
+        "start": 133,
+        "end": 290,
+        "textHash": "39036b1eb24746adf5918af057cdf86e0b2fc094acfcfb91cb0b244cd13f58cb"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/commitment-prompt.ts",
+      "key": "/source_b0499f78b841b2efe39dbced",
+      "reference": [
+        "domain:project-source",
+        "/source_b0499f78b841b2efe39dbced"
+      ],
+      "policyHash": "cf77390a65c7f6e96dbc2aedc3330d9372df3a21c73f2519ccbd641f2c2a5fa8",
+      "origin": {
+        "start": 294,
+        "end": 514,
+        "textHash": "a450e27175a1d6cf9e54a99fca431497154f842dd3300e2767dec3caf01f9b86"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/commitment-prompt.ts",
+      "key": "/source_e6f6b9c0da711038e927674e",
+      "reference": [
+        "domain:project-source",
+        "/source_e6f6b9c0da711038e927674e"
+      ],
+      "policyHash": "d6484c8fc60ec5815473d95ea07f280069beed2be364007664f845631de994b6",
+      "origin": {
+        "start": 518,
+        "end": 740,
+        "textHash": "1a581c21d474f8dee433f3eccd06b83d2b803f5054e493b7913e204ca6808b97"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/commitment-prompt.ts",
+      "key": "/source_d39b8cf8cb712092aa11ccc8",
+      "reference": [
+        "domain:project-source",
+        "/source_d39b8cf8cb712092aa11ccc8"
+      ],
+      "policyHash": "23ae7802e7545a737f91cb0a23085e21c48fe5886558bd455a52879f3d126d66",
+      "origin": {
+        "start": 744,
+        "end": 900,
+        "textHash": "d39b8cf8cb712092aa11ccc8deaf8ec300c14420822b5303e2db1a73e7d77efa"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/commitment-prompt.ts",
+      "key": "/source_8702ca2fe6b592afb231bfad",
+      "reference": [
+        "domain:project-source",
+        "/source_8702ca2fe6b592afb231bfad"
+      ],
+      "policyHash": "4b19401a6d9945ede4f0f182613a03609cd160b0bca4ca00822a6cb797ff2638",
+      "origin": {
+        "start": 3489,
+        "end": 3706,
+        "textHash": "4f98695dfb9734d0e7e3a526b6fb15bc2a388b4cca50b0f820deee6cdd30ed25"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/commitment-prompt.ts",
+      "key": "/source_cacc439709c0b4b5dd62998d",
+      "reference": [
+        "domain:project-source",
+        "/source_cacc439709c0b4b5dd62998d"
+      ],
+      "policyHash": "68ec6986b7a5bbb746a1d1b89fefbd1a89599b2ee3b74d9b4397a56da1f5166f",
+      "origin": {
+        "start": 3710,
+        "end": 3854,
+        "textHash": "cacc439709c0b4b5dd62998d4da484af436f19e5e03d3ae9938c5c536ba0cafd"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/commitment-prompt.ts",
+      "key": "/source_211926b78adb18fbfab00101",
+      "reference": [
+        "domain:project-source",
+        "/source_211926b78adb18fbfab00101"
+      ],
+      "policyHash": "a1c9787f752a23bbb8ca5b1afe95a1ec059f23acd5433e274ed104defa52c092",
+      "origin": {
+        "start": 3858,
+        "end": 4032,
+        "textHash": "211926b78adb18fbfab0010127fb40b36737fa6f04309c0ae03c028526fbafc9"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/commitment-prompt.ts",
+      "key": "/source_89eaa2c5834fe6db41a5729c",
+      "reference": [
+        "domain:project-source",
+        "/source_89eaa2c5834fe6db41a5729c"
+      ],
+      "policyHash": "590303da6b003310f5707d46de095fb77f0eba65e61cce494343ad959388aecb",
+      "origin": {
+        "start": 4160,
+        "end": 4315,
+        "textHash": "89eaa2c5834fe6db41a5729c5c5289e1ce6c7f648b88edd4b8e547120c482997"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/commitment-prompt.ts",
+      "key": "/source_f8d8a38f0ca4d19c282dd9c6",
+      "reference": [
+        "domain:project-source",
+        "/source_f8d8a38f0ca4d19c282dd9c6"
+      ],
+      "policyHash": "db9b1221495b6abd998d0a7e559e6c329b729d4f5dcfe1fd2ef2269661e50bae",
+      "origin": {
+        "start": 4368,
+        "end": 4516,
+        "textHash": "f8d8a38f0ca4d19c282dd9c69c7a86a922c44434f182c537c2482311ec1c38e4"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/commitment-prompt.ts",
+      "key": "/source_4054cc749b7b5d8ef482477f",
+      "reference": [
+        "domain:project-source",
+        "/source_4054cc749b7b5d8ef482477f"
+      ],
+      "policyHash": "33d7d46e608c2ae127985a564c33e85886bc83d378097b50586a46ba5f94c294",
+      "origin": {
+        "start": 4520,
+        "end": 4764,
+        "textHash": "63f60c05afc5345c97027a497823a83e117603c7b4b2735c0391beada0dbbd57"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/commitment-prompt.ts",
+      "key": "/source_900c08c068a7d48b3ccf5d06",
+      "reference": [
+        "domain:project-source",
+        "/source_900c08c068a7d48b3ccf5d06"
+      ],
+      "policyHash": "cf6f4df5c8b255c5f0886e816c1eb250b4ac93d47d04908360fe0d38ee8dd83e",
+      "origin": {
+        "start": 4768,
+        "end": 4911,
+        "textHash": "900c08c068a7d48b3ccf5d0611337a7469c06059446a92e2c466569166e88142"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/control-handoff-contract.ts",
+      "key": "/source_91d7bc3b736a16092ed4e8a5",
+      "reference": [
+        "domain:project-source",
+        "/source_91d7bc3b736a16092ed4e8a5"
+      ],
+      "policyHash": "8dd41eb5139c606f0c99d5a4916b9c6f1f044806c3edca060a35d7134b3d81a7",
+      "origin": {
+        "start": 13259,
+        "end": 13307,
+        "textHash": "91d7bc3b736a16092ed4e8a5c4f8043e83ec29d436f3f6281024fa8df0b1da48"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/control-handoff-contract.ts",
+      "key": "/source_6122777d077f2e909da0272b",
+      "reference": [
+        "domain:project-source",
+        "/source_6122777d077f2e909da0272b"
+      ],
+      "policyHash": "be2be0d51b29ee9426de262ce38abd816823903c46d2ddf085eae4802f910b19",
+      "origin": {
+        "start": 13311,
+        "end": 13388,
+        "textHash": "6122777d077f2e909da0272b8426c15bda58dbcdf6c30adb784bdfbe071276c7"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/control-handoff-contract.ts",
+      "key": "/source_f67ec41f3a33a00628d0bcee",
+      "reference": [
+        "domain:project-source",
+        "/source_f67ec41f3a33a00628d0bcee"
+      ],
+      "policyHash": "35aa714bd7d608e5f513d6a8d1ceac376f9d4659107a12979e3d556b971f330d",
+      "origin": {
+        "start": 13392,
+        "end": 13470,
+        "textHash": "f67ec41f3a33a00628d0bceeab211ee7ea3a61af4923a74ce8d178c56be59b18"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/control-handoff-contract.ts",
+      "key": "/source_270d9c8027b6790957b366d4",
+      "reference": [
+        "domain:project-source",
+        "/source_270d9c8027b6790957b366d4"
+      ],
+      "policyHash": "9346ca8ade01b9c1fe618d5b5bb781d510ba79576b964d7f0abe3cfcb7a5b674",
+      "origin": {
+        "start": 13474,
+        "end": 13587,
+        "textHash": "270d9c8027b6790957b366d4f000ae8313a4d0e01afe6395640f20ecccb6fdf8"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/control-handoff-contract.ts",
+      "key": "/source_7caca4a3e6804bd10c3a8ff5",
+      "reference": [
+        "domain:project-source",
+        "/source_7caca4a3e6804bd10c3a8ff5"
+      ],
+      "policyHash": "2a15e19d225b0fd13878ca955644cf37000aa2f7f9fc661ae05e30e385766291",
+      "origin": {
+        "start": 13591,
+        "end": 13670,
+        "textHash": "7caca4a3e6804bd10c3a8ff59c026e13b1edfc27112711fc4ae00668180e6275"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/control-handoff-contract.ts",
+      "key": "/source_62afb4b9458a0a7d9563460c",
+      "reference": [
+        "domain:project-source",
+        "/source_62afb4b9458a0a7d9563460c"
+      ],
+      "policyHash": "bdc15b229563b8962bdd550b2f27d4197bad4e71f758857672b1c8744688cc8e",
+      "origin": {
+        "start": 13674,
+        "end": 13757,
+        "textHash": "62afb4b9458a0a7d9563460cc53458e0e42170387eb9a06541908acd48930dd9"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/control-handoff-contract.ts",
+      "key": "/source_084b12ea045137faeda491e3",
+      "reference": [
+        "domain:project-source",
+        "/source_084b12ea045137faeda491e3"
+      ],
+      "policyHash": "9f2e7df9ab0230491bc075baca026e4eab6fd64d8877b09c7f8682b2ae7b2346",
+      "origin": {
+        "start": 13761,
+        "end": 13969,
+        "textHash": "63928cb74529d11c44c8d9f23f72306e0571f68486239ab5d37cb1e14a8776a7"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/control-handoff-contract.ts",
+      "key": "/source_d93b909c1f28497b3fcd39b8",
+      "reference": [
+        "domain:project-source",
+        "/source_d93b909c1f28497b3fcd39b8"
+      ],
+      "policyHash": "73680f11cf8c5d270a1c3dfb694180d0c910ed2806c39b31ebabfd14fa9d6914",
+      "origin": {
+        "start": 14102,
+        "end": 14315,
+        "textHash": "d93b909c1f28497b3fcd39b8daea6cfe61db48ea87d65f09260d3596f7d4935b"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/control-handoff-contract.ts",
+      "key": "/source_80f96dddc3fb3b135e7951ac",
+      "reference": [
+        "domain:project-source",
+        "/source_80f96dddc3fb3b135e7951ac"
+      ],
+      "policyHash": "88c247685fcfcc04efdaae37973469bd9c69ceef7039f38be47b2dfc96f23eee",
+      "origin": {
+        "start": 14319,
+        "end": 14420,
+        "textHash": "80f96dddc3fb3b135e7951ac2e3082e179583b267c64938f4e9299c5304f4d5b"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/control-handoff-contract.ts",
+      "key": "/source_cd5a30a049a43e97d43be262",
+      "reference": [
+        "domain:project-source",
+        "/source_cd5a30a049a43e97d43be262"
+      ],
+      "policyHash": "a1c1c6f4c05512345c9217c878024d77cccc1cce1f050dc7fa5565a41d607256",
+      "origin": {
+        "start": 14424,
+        "end": 14628,
+        "textHash": "0c044d706b13f53abed6e5dd73d08b283c89349cd016ab0cedb612419ae3be91"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/control-handoff-wire.ts",
+      "key": "/source_bceec8ebc5b48051de42810f",
+      "reference": [
+        "domain:project-source",
+        "/source_bceec8ebc5b48051de42810f"
+      ],
+      "policyHash": "22678a3462f75ada9b3d6138beb28c1778e9f30cf24937c5cc9f2574a1280039",
+      "origin": {
+        "start": 5797,
+        "end": 6158,
+        "textHash": "b0ae36a37b2bd8edb3864cc8d025a8b5f0dba0b0d125fcd7b4223690b2ca032f"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/control-handoff-wire.ts",
+      "key": "/source_91d47d2ec889e3dea3cbff0f",
+      "reference": [
+        "domain:project-source",
+        "/source_91d47d2ec889e3dea3cbff0f"
+      ],
+      "policyHash": "2da124c4b370a9c16be2396437745d192819b68e284cf664b64d0115c0b5d378",
+      "origin": {
+        "start": 6164,
+        "end": 6324,
+        "textHash": "91d47d2ec889e3dea3cbff0fcbeac47505ba8272b2638b722cec7dd19af6eecc"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/control-handoff-wire.ts",
+      "key": "/source_54ee078687bdbdd008b78194",
+      "reference": [
+        "domain:project-source",
+        "/source_54ee078687bdbdd008b78194"
+      ],
+      "policyHash": "d94ee07cf9e6d47e28a4cf38f241246caa0abc1e0d11610b30177f0ec78ea989",
+      "origin": {
+        "start": 6330,
+        "end": 6483,
+        "textHash": "54ee078687bdbdd008b781940f54bce65862640fb547bd946983ca20316299a2"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/discovery-evidence-context.ts",
+      "key": "/source_75ed0ce35618560f45f8827f",
+      "reference": [
+        "domain:project-source",
+        "/source_75ed0ce35618560f45f8827f"
+      ],
+      "policyHash": "84634ed037289eb62764b1aa265b691b0ed5647c131de8ce34c3e72e6af64004",
+      "origin": {
+        "start": 3424,
+        "end": 3651,
+        "textHash": "75ed0ce35618560f45f8827fc33e41a48ca136fb5cd4fb683b1b2d5e4633eb35"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/discovery-evidence-context.ts",
+      "key": "/source_d99940ce4b8e1c3fcdc76cc0",
+      "reference": [
+        "domain:project-source",
+        "/source_d99940ce4b8e1c3fcdc76cc0"
+      ],
+      "policyHash": "249411ec9e2c328119e5f58701418a8dfd7cdfae33f839baba87c8f6b56a4328",
+      "origin": {
+        "start": 3657,
+        "end": 3793,
+        "textHash": "d99940ce4b8e1c3fcdc76cc01a4db5a0671529c080e97949bcede2cec13ba84e"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/discovery-evidence-context.ts",
+      "key": "/source_ca7e43d91140e74a14189036",
+      "reference": [
+        "domain:project-source",
+        "/source_ca7e43d91140e74a14189036"
+      ],
+      "policyHash": "d012be407e61fad1d721b885ce508ab3717685fa89f49d09c7bf0dde9128e61a",
+      "origin": {
+        "start": 3799,
+        "end": 4004,
+        "textHash": "ca7e43d91140e74a14189036d6851bb28d4e018f42b317874b85177b1a16c732"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/discovery-evidence-context.ts",
+      "key": "/source_f017b3efb168c15e29b5c620",
+      "reference": [
+        "domain:project-source",
+        "/source_f017b3efb168c15e29b5c620"
+      ],
+      "policyHash": "763286e623a3c8405cc7b3f376891b10327867d7158529df7b9ccdeb44b00528",
+      "origin": {
+        "start": 4182,
+        "end": 4322,
+        "textHash": "f017b3efb168c15e29b5c620652346c8e5f697089c65bd86307195b3ff0a2ac6"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/expression-policy.ts",
+      "key": "/source_74891f1b9b2c7c03925c6765",
+      "reference": [
+        "domain:project-source",
+        "/source_74891f1b9b2c7c03925c6765"
+      ],
+      "policyHash": "735a96dd8766c7639963d3c24d8bcdd83a23090a00857788fa65758cbf54df5f",
+      "origin": {
+        "start": 208,
+        "end": 343,
+        "textHash": "74891f1b9b2c7c03925c676596db7e54b64c51defb3071d49e425c5712faa471"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/expression-policy.ts",
+      "key": "/source_924f7c6332fa4bbc06cb6b9a",
+      "reference": [
+        "domain:project-source",
+        "/source_924f7c6332fa4bbc06cb6b9a"
+      ],
+      "policyHash": "f20119041ee8d752825e42ae89434680810cb869c349a9b7db23c8a6c1ebac7a",
+      "origin": {
+        "start": 347,
+        "end": 448,
+        "textHash": "924f7c6332fa4bbc06cb6b9a830b042633f47b46784c8b58fca671952407e14a"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/expression-policy.ts",
+      "key": "/source_6390807a089a889947ae1393",
+      "reference": [
+        "domain:project-source",
+        "/source_6390807a089a889947ae1393"
+      ],
+      "policyHash": "61627359b480bd6b16006e8496123925244674eee45ee13567e641d39334e906",
+      "origin": {
+        "start": 452,
+        "end": 590,
+        "textHash": "6390807a089a889947ae13930ee73339e335c06012fee8a25dd1111a4303c428"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/expression-policy.ts",
+      "key": "/source_1aab6f412c2df0dae1e0e258",
+      "reference": [
+        "domain:project-source",
+        "/source_1aab6f412c2df0dae1e0e258"
+      ],
+      "policyHash": "10ca4718d1547c2d51752cb3a39f0c6be6c09f2875a3ebd46d86a6a0b56efe04",
+      "origin": {
+        "start": 594,
+        "end": 750,
+        "textHash": "1aab6f412c2df0dae1e0e258c71e14993093f90690637ac3fc94124e3f006a93"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_bdb5d6dcdb1b23c9246bc3c8",
+      "reference": [
+        "domain:project-source",
+        "/source_bdb5d6dcdb1b23c9246bc3c8"
+      ],
+      "policyHash": "0d334619e792164b87e3f9b974eb468848daa242008a0be6aa9f05eb8fe4c8d0",
+      "origin": {
+        "start": 997,
+        "end": 1242,
+        "textHash": "bdb5d6dcdb1b23c9246bc3c8535f3343ed41e9c1ca422e5828c5c9077a7cdf5a"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_0fbf38515f1c17125a74abdd",
+      "reference": [
+        "domain:project-source",
+        "/source_0fbf38515f1c17125a74abdd"
+      ],
+      "policyHash": "4edc0022dc68596898698dffa819a4931502910a46fbd48df54a1461c87e492a",
+      "origin": {
+        "start": 1246,
+        "end": 1468,
+        "textHash": "0fbf38515f1c17125a74abddfa9442adf22b45b28e66275b19d13af069066195"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_31e231a2785e36bda3cad51c",
+      "reference": [
+        "domain:project-source",
+        "/source_31e231a2785e36bda3cad51c"
+      ],
+      "policyHash": "3aec46e029a5a8902189e66e4e9e13cdfd88ab9a49bda00a988af6ad751fc0a0",
+      "origin": {
+        "start": 1739,
+        "end": 2087,
+        "textHash": "31e231a2785e36bda3cad51ceb9d5c932c6095ae232c7930e8346d63daf80d06"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_6fbd9e079917364d40cafed9",
+      "reference": [
+        "domain:project-source",
+        "/source_6fbd9e079917364d40cafed9"
+      ],
+      "policyHash": "a88d6ecba03f2c7f5036064096491f9b35758ed5b6c9154a766178fae3d933e3",
+      "origin": {
+        "start": 2320,
+        "end": 2710,
+        "textHash": "6fbd9e079917364d40cafed9494d3a4579e26abc6d396a1acf2c93a4bf4155c4"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_7abf70a5a0cd5bc2b11d0167",
+      "reference": [
+        "domain:project-source",
+        "/source_7abf70a5a0cd5bc2b11d0167"
+      ],
+      "policyHash": "5c0ed78f5d494eac54cef469c3482ef50a00fffd507d60083d225f6784ca88ec",
+      "origin": {
+        "start": 3025,
+        "end": 3564,
+        "textHash": "7abf70a5a0cd5bc2b11d01679bd02d4e9630e79cf39bde6fb8ad490ec2627073"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_9c3debe6e5e64211f3e6429d",
+      "reference": [
+        "domain:project-source",
+        "/source_9c3debe6e5e64211f3e6429d"
+      ],
+      "policyHash": "30b2a6a8f38d536e553d732d44ebc619ca5515f57e82c96237d31ac2c673fd2b",
+      "origin": {
+        "start": 4013,
+        "end": 4230,
+        "textHash": "9c3debe6e5e64211f3e6429df22fe6e884e6703bef8a3491ff6f66499748122e"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_597598485be2e3bcadef4b1f",
+      "reference": [
+        "domain:project-source",
+        "/source_597598485be2e3bcadef4b1f"
+      ],
+      "policyHash": "8751c34c422e3e5a0efa36bb8372e7ad1fd5035a7fd56ebe7472b6c768eef60c",
+      "origin": {
+        "start": 4783,
+        "end": 4993,
+        "textHash": "597598485be2e3bcadef4b1fa4341a392a0cc8fdf83261bf72a5529587819751"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_608bc4b546ef5ffdc8b55012",
+      "reference": [
+        "domain:project-source",
+        "/source_608bc4b546ef5ffdc8b55012"
+      ],
+      "policyHash": "8997ec53e83087931981ad3252fd3f097ecdf6c7503ca226ec25f4a9bc2587e3",
+      "origin": {
+        "start": 5265,
+        "end": 5408,
+        "textHash": "608bc4b546ef5ffdc8b550125ea07f49fc3419c406c32482140c5219367a4e61"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_ab9d7bf7318e9d7ae0412a6d",
+      "reference": [
+        "domain:project-source",
+        "/source_ab9d7bf7318e9d7ae0412a6d"
+      ],
+      "policyHash": "22ba805d364f9d49493e19536251455443b8d8db044daeff2a3ac73c6f74d69f",
+      "origin": {
+        "start": 5414,
+        "end": 5757,
+        "textHash": "b15b747e1b85b292d63030e8ace03c0673cab99fb3b25a19bc67041a3726f668"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_8a62376bb1aaaa22b250185b",
+      "reference": [
+        "domain:project-source",
+        "/source_8a62376bb1aaaa22b250185b"
+      ],
+      "policyHash": "e5951193b408d9ceca926c1636d472282038469f74f0f042446aad6424e7fad1",
+      "origin": {
+        "start": 5763,
+        "end": 5975,
+        "textHash": "8a62376bb1aaaa22b250185b1013a49e590ebbf884cab9d8b346f6fb39a5d3c7"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_9c9e6d0ed43255faf72adb12",
+      "reference": [
+        "domain:project-source",
+        "/source_9c9e6d0ed43255faf72adb12"
+      ],
+      "policyHash": "cab74bc3b1c3014c799e83f65090122bf27f5e8ce290bf12ea284af11ae057f9",
+      "origin": {
+        "start": 5981,
+        "end": 6135,
+        "textHash": "9c9e6d0ed43255faf72adb1238ac70351ae46f4f6a8525a88765d45a8312814d"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_b9e080a32799b1695eca4e91",
+      "reference": [
+        "domain:project-source",
+        "/source_b9e080a32799b1695eca4e91"
+      ],
+      "policyHash": "b199dc74a05d214660ea6213e7cb71115a7403042684f466c6abe3b06ea7c8e2",
+      "origin": {
+        "start": 6195,
+        "end": 6506,
+        "textHash": "b9e080a32799b1695eca4e918fdf39b02407cb6870fff5494db78e66ca86afac"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_f69767c89fb3d09288b0d5f2",
+      "reference": [
+        "domain:project-source",
+        "/source_f69767c89fb3d09288b0d5f2"
+      ],
+      "policyHash": "4b34b8bf9523f6c2459b2dacc0b0317bfd6d18a189d57a0c9a3e0f3a893a5297",
+      "origin": {
+        "start": 6515,
+        "end": 6755,
+        "textHash": "f69767c89fb3d09288b0d5f2b25d5b54fe3a3a31553d1827af1c5a31d98a8306"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_1f9fd3fcbdee7e296dc64964",
+      "reference": [
+        "domain:project-source",
+        "/source_1f9fd3fcbdee7e296dc64964"
+      ],
+      "policyHash": "faf21fe2b0f74666a8e8b6e45bbf308814359573c4e883420f06fe75c3e26b95",
+      "origin": {
+        "start": 6761,
+        "end": 7010,
+        "textHash": "1f9fd3fcbdee7e296dc64964a29a894aef5903d16188da3e6cd7139e26d13fea"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_9ff15356c5225dcf6920d1b5",
+      "reference": [
+        "domain:project-source",
+        "/source_9ff15356c5225dcf6920d1b5"
+      ],
+      "policyHash": "a09b956cb682cb4a6509e57c75880b1c00ad66c0b18f14ed94a253546e7f4a24",
+      "origin": {
+        "start": 7069,
+        "end": 7232,
+        "textHash": "9ff15356c5225dcf6920d1b51a041c271e0161659e83bd8f363bc03e832a2333"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_3d89ea92301b75d35323219e",
+      "reference": [
+        "domain:project-source",
+        "/source_3d89ea92301b75d35323219e"
+      ],
+      "policyHash": "df922abf3590278115c9ab675f1f46354029a4da7516d5e0cb26424f4b59ff86",
+      "origin": {
+        "start": 7245,
+        "end": 7420,
+        "textHash": "3d89ea92301b75d35323219e79708b6602b09d5d6de61e3c070903ee040c893f"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_ae80ba331445eb0fb164737d",
+      "reference": [
+        "domain:project-source",
+        "/source_ae80ba331445eb0fb164737d"
+      ],
+      "policyHash": "e1aad491e19188a91875f42cd6da3c2ec1d74e91fb2e3223d652f76551e96bcd",
+      "origin": {
+        "start": 7703,
+        "end": 7934,
+        "textHash": "ae80ba331445eb0fb164737d48fa899a341ee8dda72fbbdf3d3ae928977b7acc"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_7cccd3f8dabe8f81106518ea",
+      "reference": [
+        "domain:project-source",
+        "/source_7cccd3f8dabe8f81106518ea"
+      ],
+      "policyHash": "1b6b66445c172d1c43a716329dd0da0103953c95401da72e2dac7183508f7acc",
+      "origin": {
+        "start": 8250,
+        "end": 8560,
+        "textHash": "7cccd3f8dabe8f81106518ea334959d12613432349f280bd7fb0231448b5ed0f"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_0a7285a0f752de33c9c7ecfe",
+      "reference": [
+        "domain:project-source",
+        "/source_0a7285a0f752de33c9c7ecfe"
+      ],
+      "policyHash": "0735138ae93dc70eec50bd6dfd49d6975ccedd52ef1725537449a2eea6c0cbaa",
+      "origin": {
+        "start": 8841,
+        "end": 9023,
+        "textHash": "0a7285a0f752de33c9c7ecfeceec56ecac9da63f1865df404b54d568c4630502"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_638dbec420f5c27c99b2ee34",
+      "reference": [
+        "domain:project-source",
+        "/source_638dbec420f5c27c99b2ee34"
+      ],
+      "policyHash": "ec21dbd1877f2d44342e8365a74e9ff1d9cc6bbbc4ecff7f8c13cc481d1c685d",
+      "origin": {
+        "start": 9151,
+        "end": 9425,
+        "textHash": "638dbec420f5c27c99b2ee34e1702faef28f926517f783055d5b4d28be6002e2"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_702d1bcaaed42fdc458dc905",
+      "reference": [
+        "domain:project-source",
+        "/source_702d1bcaaed42fdc458dc905"
+      ],
+      "policyHash": "acbe0157d6a53350707dbf3a7481f311fd45b8d22a8ffd34501c7a9796d2e723",
+      "origin": {
+        "start": 9493,
+        "end": 9590,
+        "textHash": "702d1bcaaed42fdc458dc9057dd56c3661841430ee93dc26d4b31ebc502d2097"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_96cfe33a14901761fc8a17c8",
+      "reference": [
+        "domain:project-source",
+        "/source_96cfe33a14901761fc8a17c8"
+      ],
+      "policyHash": "f801909e803dac6740ca6485394d6116cc820ae66da49a01b74cf014977a7a72",
+      "origin": {
+        "start": 9603,
+        "end": 9871,
+        "textHash": "76bbe12e8654462800bbf211fae285d88a14f7f5e2e518cff0db2de7f5892c12"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_ccd63d868c431b279e06e92f",
+      "reference": [
+        "domain:project-source",
+        "/source_ccd63d868c431b279e06e92f"
+      ],
+      "policyHash": "171ddb92772f4ca23f1b70804e9d6989ae8d5a9e07c3dc6515d79342bd490585",
+      "origin": {
+        "start": 9877,
+        "end": 10065,
+        "textHash": "ccd63d868c431b279e06e92f9483ec9c8afd587058092dd1c6dc86a8ff2afb82"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_c1503449e06c57f630dc7eb7",
+      "reference": [
+        "domain:project-source",
+        "/source_c1503449e06c57f630dc7eb7"
+      ],
+      "policyHash": "598630e23d64be1f0e84a3f475e42fdcae068f16b0aed9fbae72fdb359d8c988",
+      "origin": {
+        "start": 10071,
+        "end": 10213,
+        "textHash": "c1503449e06c57f630dc7eb73a3a8f4a40da70e74f9a6502bb1c4976ea9c6802"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_2072ac0857f9a1622844ac85",
+      "reference": [
+        "domain:project-source",
+        "/source_2072ac0857f9a1622844ac85"
+      ],
+      "policyHash": "f68ade94e68ada79c3612d3dbd77eaf76cbeb5908e29bc0726c429153eaa7c67",
+      "origin": {
+        "start": 10219,
+        "end": 10369,
+        "textHash": "2072ac0857f9a1622844ac85d469932a5ec1d13be993ebe3f7f8b9b3f59dbc2d"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_31e17dbf32a3298af2bdb4b8",
+      "reference": [
+        "domain:project-source",
+        "/source_31e17dbf32a3298af2bdb4b8"
+      ],
+      "policyHash": "091ec11edc6de37577be1834fa9a358bc0c2e298de93942fc249039a6a9fb793",
+      "origin": {
+        "start": 10375,
+        "end": 10560,
+        "textHash": "31e17dbf32a3298af2bdb4b8eff7097a2729de0bed4fb295d7d68ff333225264"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "key": "/source_ba3fdcb0d3fbc37a47f670e3",
+      "reference": [
+        "domain:project-source",
+        "/source_ba3fdcb0d3fbc37a47f670e3"
+      ],
+      "policyHash": "704832feb827b2e079184a494de2c0004cc3b366ec4de8fd7044cfa0eda1acae",
+      "origin": {
+        "start": 10566,
+        "end": 10693,
+        "textHash": "d9229378186ee154ef97b37e33fdcea7c6ec2e9e84c8126a02f004998d8ac394"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-settlement.ts",
+      "key": "/source_70134d506e84fc39e29f4876",
+      "reference": [
+        "domain:project-source",
+        "/source_70134d506e84fc39e29f4876"
+      ],
+      "policyHash": "186fee85c31b451d18652bf2774e69bac7d9bda7cdb87741d4345f33eddb52bb",
+      "origin": {
+        "start": 7496,
+        "end": 8092,
+        "textHash": "b011ca92313245038260169b557ee2c5bde8f1388f584a6a0ebd224cfd30e520"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-settlement.ts",
+      "key": "/source_77a99096d4d700a1dc408228",
+      "reference": [
+        "domain:project-source",
+        "/source_77a99096d4d700a1dc408228"
+      ],
+      "policyHash": "8573bb276a15eebad1dac612cca104da47865f2180a0d0bb25700d6566696c38",
+      "origin": {
+        "start": 8147,
+        "end": 8442,
+        "textHash": "77a99096d4d700a1dc4082282498cfd5aa11beb6d4c4f142d4bdcf07fb4c6fdf"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/maintained-pause-control.ts",
+      "key": "/source_ef6b4bbda3af4fa861acd49d",
+      "reference": [
+        "domain:project-source",
+        "/source_ef6b4bbda3af4fa861acd49d"
+      ],
+      "policyHash": "debe07c2661df6e20c30075f70eebf55004d7bf3381260adff0c2d299d63e24c",
+      "origin": {
+        "start": 7733,
+        "end": 8060,
+        "textHash": "de2ed4990797f9d38f60476ff013536deb5c057388dd9be235727e37bd759760"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/maintained-pause-control.ts",
+      "key": "/source_848ce7e069dd95b2d91c42ee",
+      "reference": [
+        "domain:project-source",
+        "/source_848ce7e069dd95b2d91c42ee"
+      ],
+      "policyHash": "d07f0dd4dd701bfdc251ffbce757970fa57f0a5bd9930d68497877c84b3d8c10",
+      "origin": {
+        "start": 8064,
+        "end": 8204,
+        "textHash": "848ce7e069dd95b2d91c42ee65eb9c7218f8a234202d5a72d9f8978f5589744b"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/maintained-pause-control.ts",
+      "key": "/source_1368a8eb5dcabb89335173cc",
+      "reference": [
+        "domain:project-source",
+        "/source_1368a8eb5dcabb89335173cc"
+      ],
+      "policyHash": "384b75fcb82ccf9ee845c6772ef593cc50c17e4128998ec8522094bfa6bd6117",
+      "origin": {
+        "start": 8274,
+        "end": 8367,
+        "textHash": "1368a8eb5dcabb89335173cce26fcfd229c91b2badeb5df1637c2e2200c7bad2"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/maintained-pause-control.ts",
+      "key": "/source_f5c2964842c476489f8c8357",
+      "reference": [
+        "domain:project-source",
+        "/source_f5c2964842c476489f8c8357"
+      ],
+      "policyHash": "4d157e8db90a1716c11beb479a9d0229bc219be565bac1ba106c5b83a74f8c5d",
+      "origin": {
+        "start": 8371,
+        "end": 8481,
+        "textHash": "f5c2964842c476489f8c8357ca5660d9047b0cae867ca3b948e71f62c353552b"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/maintained-pause-control.ts",
+      "key": "/source_9b41832a7829520bbfbf87f9",
+      "reference": [
+        "domain:project-source",
+        "/source_9b41832a7829520bbfbf87f9"
+      ],
+      "policyHash": "c0e8e760f7908c3021b87c11f37d3646f6d84ce02edb9a96d20f9f3e85f96edb",
+      "origin": {
+        "start": 8485,
+        "end": 8593,
+        "textHash": "9b41832a7829520bbfbf87f9ec88aa746c9f7ae7482be26e798db2e43cc0c135"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/maintained-pause-control.ts",
+      "key": "/source_2d9139f0ab1143a82ab81667",
+      "reference": [
+        "domain:project-source",
+        "/source_2d9139f0ab1143a82ab81667"
+      ],
+      "policyHash": "54c9486577857b41b58920787bc2415bd8f7e45d7ef529e45cdfb0449d0a77ed",
+      "origin": {
+        "start": 8597,
+        "end": 8702,
+        "textHash": "2d9139f0ab1143a82ab81667ab31cb9cd2b703f3c515b41c1d73fb78d3058d6a"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/maintained-pause-control.ts",
+      "key": "/source_ca8b669e294c0bc5c0adf809",
+      "reference": [
+        "domain:project-source",
+        "/source_ca8b669e294c0bc5c0adf809"
+      ],
+      "policyHash": "361e9bc1bc140dfc5f376de6aa3cf9e69e4b625a249bf33654fb84af5d8cd4d4",
+      "origin": {
+        "start": 8706,
+        "end": 8815,
+        "textHash": "ca8b669e294c0bc5c0adf80905dbd83205c17179e5e1b299f0caa935956d41c9"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/maintained-pause-control.ts",
+      "key": "/source_293f5612a49639702995d814",
+      "reference": [
+        "domain:project-source",
+        "/source_293f5612a49639702995d814"
+      ],
+      "policyHash": "7256c09cc06858b8e0a428863eed8a093079355793aec6bc708abb0418e7d3c3",
+      "origin": {
+        "start": 8819,
+        "end": 8900,
+        "textHash": "293f5612a49639702995d81477f8223f863de27e300f2c2f28f507ddd3d9e05c"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/maintained-pause-control.ts",
+      "key": "/source_7a86e55d253d4db5d9b7dae2",
+      "reference": [
+        "domain:project-source",
+        "/source_7a86e55d253d4db5d9b7dae2"
+      ],
+      "policyHash": "0d4951bbc779231874005a9d57413fd0a6aa198d997cdb8308e683cb83ec1a64",
+      "origin": {
+        "start": 8904,
+        "end": 8980,
+        "textHash": "7a86e55d253d4db5d9b7dae2f3fd69378a73ba1766c0dd6469f1ac6bb8353a4f"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/maintained-pause-control.ts",
+      "key": "/source_5402d7cff93710c623fcfd98",
+      "reference": [
+        "domain:project-source",
+        "/source_5402d7cff93710c623fcfd98"
+      ],
+      "policyHash": "53aa18ef5dc78bb1d38b412c820c656a54f2ff5b182ba63e6eb6e88b99cea6de",
+      "origin": {
+        "start": 8984,
+        "end": 9177,
+        "textHash": "e67a5576458c8aa8f62c74db8379e0a238f94d25372c21e72436f71b20dfc63b"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/memory-correction-prompt.ts",
+      "key": "/source_9a88e2fcb66d0d78ea09d421",
+      "reference": [
+        "domain:project-source",
+        "/source_9a88e2fcb66d0d78ea09d421"
+      ],
+      "policyHash": "e18bd603b4735d826dec8dc1287ce78146cd6bebc92a6dc079903853537eb0d4",
+      "origin": {
+        "start": 58,
+        "end": 174,
+        "textHash": "9a88e2fcb66d0d78ea09d421f1affa0d9a01f2738b7eec2cfb97eaf628f1372a"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/memory-correction-prompt.ts",
+      "key": "/source_f18afcf148afbe7642954a33",
+      "reference": [
+        "domain:project-source",
+        "/source_f18afcf148afbe7642954a33"
+      ],
+      "policyHash": "87fa7633eeffacbeaf4456dffafa9466029f97e92c8d9b0708e97e2da967593c",
+      "origin": {
+        "start": 178,
+        "end": 366,
+        "textHash": "f18afcf148afbe7642954a33552fcc92fc73b144267d2efe0d083da763391dce"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/memory-correction-prompt.ts",
+      "key": "/source_315050e242297fb78a5270de",
+      "reference": [
+        "domain:project-source",
+        "/source_315050e242297fb78a5270de"
+      ],
+      "policyHash": "bbca13e6823c56973d0dfd471f80fdd838284950c21228b281041405cf673e46",
+      "origin": {
+        "start": 370,
+        "end": 462,
+        "textHash": "315050e242297fb78a5270dedbfa5c8e191207dcf0facec5da2fc0a598835d41"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/memory-correction-prompt.ts",
+      "key": "/source_9043236cfdbaccebe37fc2a6",
+      "reference": [
+        "domain:project-source",
+        "/source_9043236cfdbaccebe37fc2a6"
+      ],
+      "policyHash": "c844e5aaf590cfeb8ff730c106c992ac19c7bfadef15fc9fa32c599eaa45575a",
+      "origin": {
+        "start": 525,
+        "end": 749,
+        "textHash": "920059ac28a1b98f30503458be4e42af96a6ee1452389dd3cf17343ba4774a1a"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/memory-correction-prompt.ts",
+      "key": "/source_44cdaa038902bd69ba23e8ee",
+      "reference": [
+        "domain:project-source",
+        "/source_44cdaa038902bd69ba23e8ee"
+      ],
+      "policyHash": "74195717761e146f39cf2f7a8be886fff033373aedd8d133436478675d5e38c6",
+      "origin": {
+        "start": 753,
+        "end": 932,
+        "textHash": "44cdaa038902bd69ba23e8eec638472e00ae1db579615d4696a2ef2230487602"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_7dfa204d9100364ebd02df23",
+      "reference": [
+        "domain:project-source",
+        "/source_7dfa204d9100364ebd02df23"
+      ],
+      "policyHash": "2fc90b3904c9e28ff6700e51ed3aeac535560daebe2e00161bff1cb5a1a916ac",
+      "origin": {
+        "start": 4366,
+        "end": 4732,
+        "textHash": "7dfa204d9100364ebd02df2397c3785014633762b54140e40747ee68bafe4609"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_cfa8e35fe414b7a846908966",
+      "reference": [
+        "domain:project-source",
+        "/source_cfa8e35fe414b7a846908966"
+      ],
+      "policyHash": "b4093f10136a9d37337cf7dd942c4348872c323c8708cf76f5092f4236917e2f",
+      "origin": {
+        "start": 7612,
+        "end": 7952,
+        "textHash": "948f19ee4f7260170fd6557a3765ad581fef64840e9955ba87abfd2ed5cfa84b"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_42ebebc53dcd971374d9cfbf",
+      "reference": [
+        "domain:project-source",
+        "/source_42ebebc53dcd971374d9cfbf"
+      ],
+      "policyHash": "c3a060524cca338178893ec92ab23f6a95e8d469fcf65716a836e129a2ff7f49",
+      "origin": {
+        "start": 8556,
+        "end": 8796,
+        "textHash": "42ebebc53dcd971374d9cfbf40a30399044b9013e65479c8255b847245800020"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_d080921e8a0f317f8b8f5de4",
+      "reference": [
+        "domain:project-source",
+        "/source_d080921e8a0f317f8b8f5de4"
+      ],
+      "policyHash": "ef5a4f7edca529ee1ac4f13393ccf25ae8d56bdf966adfbef2bb3c5ea261e7c9",
+      "origin": {
+        "start": 8829,
+        "end": 8973,
+        "textHash": "d080921e8a0f317f8b8f5de4b3ef102aac9128a316266c32008d00b871790004"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_cb3699825684d0f1ddbf733e",
+      "reference": [
+        "domain:project-source",
+        "/source_cb3699825684d0f1ddbf733e"
+      ],
+      "policyHash": "9565cf06f696db21e546c33bf4e91e7e9a83e6afb2cb62ffcffe98b60df10ff9",
+      "origin": {
+        "start": 8986,
+        "end": 9056,
+        "textHash": "cb3699825684d0f1ddbf733e0f66326fdbd00c71b3a5f0cde10199886e9b02ac"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_ddd76d78d9f1bfeae272ebda",
+      "reference": [
+        "domain:project-source",
+        "/source_ddd76d78d9f1bfeae272ebda"
+      ],
+      "policyHash": "390301139fdccaffc30f08e22c8a3ec1d87d522339f3cfe404b802a0d771ba9d",
+      "origin": {
+        "start": 9081,
+        "end": 9340,
+        "textHash": "ddd76d78d9f1bfeae272ebdaa983bb727fdb90d7f963e6147b7dfe2b7021ffa1"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_00050ae955a7fdb349014c36",
+      "reference": [
+        "domain:project-source",
+        "/source_00050ae955a7fdb349014c36"
+      ],
+      "policyHash": "247ab6176c1f15658804715e25da85cb3bb702350339f7d872497971d511f94f",
+      "origin": {
+        "start": 9359,
+        "end": 9756,
+        "textHash": "00050ae955a7fdb349014c360c15a94852f29f1be503d4583b089f1fb4f6ccc9"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_08611e21a429dc16ec9f7af4",
+      "reference": [
+        "domain:project-source",
+        "/source_08611e21a429dc16ec9f7af4"
+      ],
+      "policyHash": "d7fe10fba6f866c4b994278a07bf0d5d9190d45100e146c31eade9cf731d3f38",
+      "origin": {
+        "start": 9759,
+        "end": 9812,
+        "textHash": "08611e21a429dc16ec9f7af4fdffdbc307e5a9597b062b87a1134b88f60241af"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_7dffe8f7a8497ae3a390ad25",
+      "reference": [
+        "domain:project-source",
+        "/source_7dffe8f7a8497ae3a390ad25"
+      ],
+      "policyHash": "6dd1eb01bdb246b11676ebf749c1ee5e247fa5381027335504a25ad69b2c1351",
+      "origin": {
+        "start": 9818,
+        "end": 9897,
+        "textHash": "7dffe8f7a8497ae3a390ad2546ba5a0c7b149e72777236a6b4286062a7e9fb17"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_9dbcbf7e9d23fef22a918b1c",
+      "reference": [
+        "domain:project-source",
+        "/source_9dbcbf7e9d23fef22a918b1c"
+      ],
+      "policyHash": "10d26f0a27f49b4c141c3e6fbde1495a11c030161d13c39994bc2cad4bdb1462",
+      "origin": {
+        "start": 9903,
+        "end": 10010,
+        "textHash": "9dbcbf7e9d23fef22a918b1cceaf5f95ded86879633be9b3a897416779c9a947"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_cf810b43f44242894f25e262",
+      "reference": [
+        "domain:project-source",
+        "/source_cf810b43f44242894f25e262"
+      ],
+      "policyHash": "86b39fe15847873c0f12cd4751875decfde940c9c425e274e9912b44f273c437",
+      "origin": {
+        "start": 10016,
+        "end": 10105,
+        "textHash": "cf810b43f44242894f25e262802920d5934c15bc078b171a1f1f3614414b657f"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_b3296538836da43b2b0aaa4b",
+      "reference": [
+        "domain:project-source",
+        "/source_b3296538836da43b2b0aaa4b"
+      ],
+      "policyHash": "4b62bb575d918ca31227b96850193c5b465d91105cdf0030178c435e7dcc75f3",
+      "origin": {
+        "start": 10111,
+        "end": 10181,
+        "textHash": "b3296538836da43b2b0aaa4b77c44b98e0c84cc3cb1a51d3433854edb3b6921d"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_903316ce3fabb8346b8f06ad",
+      "reference": [
+        "domain:project-source",
+        "/source_903316ce3fabb8346b8f06ad"
+      ],
+      "policyHash": "55cde4ce45a93fb37fa9520db036c1a86894861add962d432dbbb48ada532b82",
+      "origin": {
+        "start": 10187,
+        "end": 10430,
+        "textHash": "903316ce3fabb8346b8f06ade26f0bfc063445763096cca159b036069e5fe86e"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_68b96f9c1cab0d9f94e6d8ec",
+      "reference": [
+        "domain:project-source",
+        "/source_68b96f9c1cab0d9f94e6d8ec"
+      ],
+      "policyHash": "61436aaf1b9291e0f0f6a204773f73732483aabe5b1b86afb7b1f0310ec1e3f4",
+      "origin": {
+        "start": 11297,
+        "end": 11573,
+        "textHash": "68b96f9c1cab0d9f94e6d8ecc011951c1c82702b16a77f7fbe79a529131a86df"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_7001a4d5abb10189e6c5110b",
+      "reference": [
+        "domain:project-source",
+        "/source_7001a4d5abb10189e6c5110b"
+      ],
+      "policyHash": "7578769b54ed8f15ccfc09eb5e74c3fdcb7181e7cc99b79f24fed14d470f5acc",
+      "origin": {
+        "start": 11586,
+        "end": 11723,
+        "textHash": "4dc49176200b9264901f019eb0c98350bb9a34ebe6cede28249b166f89d3b6ce"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_21fe9408ed46af8321a5d721",
+      "reference": [
+        "domain:project-source",
+        "/source_21fe9408ed46af8321a5d721"
+      ],
+      "policyHash": "e7099e676e225151aae6de78b4a45ffe30eb7757ec1f00c77f203a0b45ed4c24",
+      "origin": {
+        "start": 11862,
+        "end": 12187,
+        "textHash": "18c375f995c1271eebfaa22bbffbd3313b93adc8253c4f322e27092d2ce23c7b"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_e7a3606385159c05cc48d73f",
+      "reference": [
+        "domain:project-source",
+        "/source_e7a3606385159c05cc48d73f"
+      ],
+      "policyHash": "ca9f3f303563f2bd938885d3c4dc02b25466599ea1ac3b1671fc4de2f21bf2ee",
+      "origin": {
+        "start": 12193,
+        "end": 12440,
+        "textHash": "e7a3606385159c05cc48d73f9cb7ed436b121ae993ea0b769f6719cdcad61524"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_441689d971b4f2444e6dd597",
+      "reference": [
+        "domain:project-source",
+        "/source_441689d971b4f2444e6dd597"
+      ],
+      "policyHash": "2a0925dcac6763ae1172637a40ff62be063df6ebee93d4313b70c068e0caa721",
+      "origin": {
+        "start": 12446,
+        "end": 12591,
+        "textHash": "2b4ccd98a06402640da1adcc09907adaeeec18b5866ec386f1f3fcff72c254e5"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_37bf98850995bc806204c00e",
+      "reference": [
+        "domain:project-source",
+        "/source_37bf98850995bc806204c00e"
+      ],
+      "policyHash": "8f921b3bcee2594ad4b7ed31f1628e991f9445bf064c573614239bf3ddff5afe",
+      "origin": {
+        "start": 12597,
+        "end": 12753,
+        "textHash": "37bf98850995bc806204c00e0d9d028e3f00afa42f01e2fbba01f89eacfdbcdc"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_f74b44c1fa1cef5b27eceb62",
+      "reference": [
+        "domain:project-source",
+        "/source_f74b44c1fa1cef5b27eceb62"
+      ],
+      "policyHash": "1a387b70510b01970789ac60a6ceeecfe84fbcb983fbdaad80ffe1f1ca691ded",
+      "origin": {
+        "start": 12759,
+        "end": 12869,
+        "textHash": "f74b44c1fa1cef5b27eceb62e1ccd256f96c5a5f5cc5a415ded684fb9e89865f"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_30e8fd7506630ec951e5bfbb",
+      "reference": [
+        "domain:project-source",
+        "/source_30e8fd7506630ec951e5bfbb"
+      ],
+      "policyHash": "28bac157b6dba5d67741200d97e65a67e75c139bfeccb1aa4e74ddd5388bab14",
+      "origin": {
+        "start": 13876,
+        "end": 13917,
+        "textHash": "30e8fd7506630ec951e5bfbb8ecfb5a8e195a7d365d598c9bf80ccb37b7d56ab"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_49542468637efe50e9ac77ae",
+      "reference": [
+        "domain:project-source",
+        "/source_49542468637efe50e9ac77ae"
+      ],
+      "policyHash": "60f9b0403985a37b70b997d528b20652da86c2d8307ccef61641b794c941b515",
+      "origin": {
+        "start": 14226,
+        "end": 14466,
+        "textHash": "636c35dca7f0f0b5bc8e0e8679d19134e09cb8a9da0b656abaa40c62110ea600"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_52799a77a80c6bb26114c293",
+      "reference": [
+        "domain:project-source",
+        "/source_52799a77a80c6bb26114c293"
+      ],
+      "policyHash": "8f609c98b90f959d2abe71146bd9dbffa9870441d39a9961797583077f76eb20",
+      "origin": {
+        "start": 14502,
+        "end": 14641,
+        "textHash": "52799a77a80c6bb26114c29379bf2415823afaf22f12b5ff28d1222679e8ad3f"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_0fd5b7a3eda4cd99a002aaf3",
+      "reference": [
+        "domain:project-source",
+        "/source_0fd5b7a3eda4cd99a002aaf3"
+      ],
+      "policyHash": "c32e1bdd2cf142d272de969b8872349d920aab85f33675f4e523155048769da0",
+      "origin": {
+        "start": 14682,
+        "end": 14980,
+        "textHash": "f9901d7310bd4afb5eb97b1fa20644ec778641ab2783e14ef9912795e74049ce"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_feef680f34d76b37b13d8930",
+      "reference": [
+        "domain:project-source",
+        "/source_feef680f34d76b37b13d8930"
+      ],
+      "policyHash": "d8bbd35d39b5c85b58a6298ef20c43823998911c012cacd4ac0631f628ea0b39",
+      "origin": {
+        "start": 15021,
+        "end": 15154,
+        "textHash": "feef680f34d76b37b13d8930184ceac34008128a76bedbe551610e709386dbdd"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_6192ae48c330fe357847a96c",
+      "reference": [
+        "domain:project-source",
+        "/source_6192ae48c330fe357847a96c"
+      ],
+      "policyHash": "e289ec071910cb0d792f76e8cea797bc99a370cf107e26855eb175e5f2364498",
+      "origin": {
+        "start": 15190,
+        "end": 15286,
+        "textHash": "6192ae48c330fe357847a96c2387db707515ba7a9541b0f8e881b629e739b55a"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_7a28fcbfafca8cb00f683bcc",
+      "reference": [
+        "domain:project-source",
+        "/source_7a28fcbfafca8cb00f683bcc"
+      ],
+      "policyHash": "dcaf38c49c3ddc09e3c39c7410420cd31bfe62fb5cb3038b1f2e71b6f451a9f3",
+      "origin": {
+        "start": 15299,
+        "end": 15411,
+        "textHash": "7a28fcbfafca8cb00f683bcc917d134c42a96643a2bf6371b7b5dd347f4230b5"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_116b8e537d82bc3ce95fa2a7",
+      "reference": [
+        "domain:project-source",
+        "/source_116b8e537d82bc3ce95fa2a7"
+      ],
+      "policyHash": "045b924b4e376c3e2e69e1eca234fe2ed8355639cac7923203212cac41363e09",
+      "origin": {
+        "start": 15417,
+        "end": 15647,
+        "textHash": "92ebf642871c61c3bbb982f26330f171e08e77705b59dd61205b57827ebe2ec3"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_c0481a21be3cfd5da61f1e93",
+      "reference": [
+        "domain:project-source",
+        "/source_c0481a21be3cfd5da61f1e93"
+      ],
+      "policyHash": "a9fc26b69348595fbaaae3ae7fafe132d3f68709cd43d0a558375b000d507861",
+      "origin": {
+        "start": 15672,
+        "end": 15774,
+        "textHash": "c0481a21be3cfd5da61f1e932363c9e3ef4d034fec04bf6a9e6dc65ee62ac31e"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_aea713c9b0e86866457fe53e",
+      "reference": [
+        "domain:project-source",
+        "/source_aea713c9b0e86866457fe53e"
+      ],
+      "policyHash": "694a36425553431b6b45aafaa4c13fd7444a99f95f939c00e066f060b88ca80a",
+      "origin": {
+        "start": 15806,
+        "end": 16044,
+        "textHash": "aea713c9b0e86866457fe53e4e5d8583588a232a1d2df77773a40e4a614fc385"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_a0ed965652a1e33707f65477",
+      "reference": [
+        "domain:project-source",
+        "/source_a0ed965652a1e33707f65477"
+      ],
+      "policyHash": "d2f9cb42e3d5249aac20ca9fad3e723dbb2906904bcc8175d511d05052ef4563",
+      "origin": {
+        "start": 16136,
+        "end": 16702,
+        "textHash": "ec1e5be45b553e95bd5593cf07b6d0e01da36f85bc67f7d58d1d75fd5f61cb0a"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_197003b745af1bd2de7e74ef",
+      "reference": [
+        "domain:project-source",
+        "/source_197003b745af1bd2de7e74ef"
+      ],
+      "policyHash": "bd5a5e597e3342051cf10000ab6d361479b683c9fe4e8db338fe98a244371280",
+      "origin": {
+        "start": 17493,
+        "end": 17749,
+        "textHash": "197003b745af1bd2de7e74ef5d8d89487fcf5f90cfd2e452d09aebcc21006699"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_efb01aec65b3b128ca3f0e72",
+      "reference": [
+        "domain:project-source",
+        "/source_efb01aec65b3b128ca3f0e72"
+      ],
+      "policyHash": "b9ec6768459d662426e4c3b33c9c6682d71d897beb49a1791fe991b0ca3b5f7c",
+      "origin": {
+        "start": 17762,
+        "end": 17969,
+        "textHash": "0b03e658e236956d4a27c70775ef70d0a341e9ef3309726285fc9e3d89674e2a"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_bc82d2f306e9a31a31a41837",
+      "reference": [
+        "domain:project-source",
+        "/source_bc82d2f306e9a31a31a41837"
+      ],
+      "policyHash": "661b9cbd97717f13ac39802b06eb8aa1070b7928c35d607cb6d9fdbca2d508e5",
+      "origin": {
+        "start": 18021,
+        "end": 18167,
+        "textHash": "bc82d2f306e9a31a31a41837b62adac6f61b6fa09048151f50f191e5fe4ffc25"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_066b72eff8bde2922dad0697",
+      "reference": [
+        "domain:project-source",
+        "/source_066b72eff8bde2922dad0697"
+      ],
+      "policyHash": "52f7bc631b7ef9d53a47ad594962938a9b8be5ce5edbdc2759493da8287711e7",
+      "origin": {
+        "start": 18199,
+        "end": 18244,
+        "textHash": "066b72eff8bde2922dad06970830ea72945fe6e26edbbd237c898ebf8e66adfb"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_7b7b3a38e891462a47a9d268",
+      "reference": [
+        "domain:project-source",
+        "/source_7b7b3a38e891462a47a9d268"
+      ],
+      "policyHash": "39b3bd3d9bfdc8ae75d40f5114bcce9611480054cb2440fbf6068d845cb78e20",
+      "origin": {
+        "start": 18286,
+        "end": 18321,
+        "textHash": "7b7b3a38e891462a47a9d268eb7bb3bf9febca473edb1ac3a1d93e0dc3c03f22"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_8a5db92a4db3aafcdb264073",
+      "reference": [
+        "domain:project-source",
+        "/source_8a5db92a4db3aafcdb264073"
+      ],
+      "policyHash": "004578626be7e953a1fd3a67d5a2c9fbdb6d01e753b3d9b58fb176e0de1c4674",
+      "origin": {
+        "start": 18358,
+        "end": 18402,
+        "textHash": "8a5db92a4db3aafcdb2640734567f464c3510ab86346e3da628f11521175faad"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_5a8623b7a7302bbac68537c6",
+      "reference": [
+        "domain:project-source",
+        "/source_5a8623b7a7302bbac68537c6"
+      ],
+      "policyHash": "6d9a5959ab652aa816ddd5278e9bf210d3aee1301a5941eb3bba2c7259256669",
+      "origin": {
+        "start": 18435,
+        "end": 18475,
+        "textHash": "5a8623b7a7302bbac68537c613933a92725814b9770cc49b5af4556ede27901c"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_b625b329b08040488cae8007",
+      "reference": [
+        "domain:project-source",
+        "/source_b625b329b08040488cae8007"
+      ],
+      "policyHash": "72b37d7e86171787c2ab79607c823393f195e0a4a6756ea249113ca7189a9d1a",
+      "origin": {
+        "start": 19821,
+        "end": 20034,
+        "textHash": "b625b329b08040488cae80079ae382077b2616e2df677ceafef9f78b9c9c0406"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_811fb8d2691ec86a7ff44a9c",
+      "reference": [
+        "domain:project-source",
+        "/source_811fb8d2691ec86a7ff44a9c"
+      ],
+      "policyHash": "d11a8a5929ffe32288856c3a58515742ac7adbed2143609d8de1ba6677f62163",
+      "origin": {
+        "start": 20079,
+        "end": 20211,
+        "textHash": "811fb8d2691ec86a7ff44a9ce551d8142223666e5fcdade021d370786e9e7b75"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_cc82b13528eebe479b633b66",
+      "reference": [
+        "domain:project-source",
+        "/source_cc82b13528eebe479b633b66"
+      ],
+      "policyHash": "5e4ed3cfdbd11895ae844e06f18face57fa4872d9db05dfa9c85ba5b65bef651",
+      "origin": {
+        "start": 20382,
+        "end": 20453,
+        "textHash": "cc82b13528eebe479b633b662b13dcbcd4734cb7d1e346bf184b095d58f9fe3b"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_65070189f7b47edb4d7395de",
+      "reference": [
+        "domain:project-source",
+        "/source_65070189f7b47edb4d7395de"
+      ],
+      "policyHash": "efafed5681b26274c9d9c79063cdfa166e2413052a2eff0e377882264926061e",
+      "origin": {
+        "start": 22102,
+        "end": 22298,
+        "textHash": "65070189f7b47edb4d7395deb4be86bc8f501b48e02cfe2304e4eafcea7e6cac"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_23d5988314ca63bc2bb290cc",
+      "reference": [
+        "domain:project-source",
+        "/source_23d5988314ca63bc2bb290cc"
+      ],
+      "policyHash": "dc166a15707bcb2fc759e5e8b25b97482668370961d8c6fcb392b934b190b8ae",
+      "origin": {
+        "start": 22344,
+        "end": 22460,
+        "textHash": "23d5988314ca63bc2bb290cc78ab206a587e334ad837683677fdf01c5d261fd9"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_20a2626e8d54c953549d72df",
+      "reference": [
+        "domain:project-source",
+        "/source_20a2626e8d54c953549d72df"
+      ],
+      "policyHash": "433f29e3ad565739d131930191335e0e29502c8d240c59afd4e901803e7188a2",
+      "origin": {
+        "start": 22473,
+        "end": 22562,
+        "textHash": "20a2626e8d54c953549d72df0e7ac99870ec48a54cd64dfdaf2d50d4b9b853ce"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_28bf1a5d900741ec5d452af1",
+      "reference": [
+        "domain:project-source",
+        "/source_28bf1a5d900741ec5d452af1"
+      ],
+      "policyHash": "22fde65829e3374d2954ce79b52ce9a3a1edf9c10ee3bdfcc86dda3aa3d84060",
+      "origin": {
+        "start": 22568,
+        "end": 22618,
+        "textHash": "28bf1a5d900741ec5d452af1211e7c12001c1b6449448cebd26711f5b53c6a7a"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_f6400aab2fbeabc9ac9e99b5",
+      "reference": [
+        "domain:project-source",
+        "/source_f6400aab2fbeabc9ac9e99b5"
+      ],
+      "policyHash": "17d73f2492918b72173cda3d3a93d4df1d73686f5c1e4dab0931b7d65087a140",
+      "origin": {
+        "start": 22624,
+        "end": 22675,
+        "textHash": "f6400aab2fbeabc9ac9e99b5c326f64641994b696062540365389af697e7062a"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_327a9192656706bf8e20198f",
+      "reference": [
+        "domain:project-source",
+        "/source_327a9192656706bf8e20198f"
+      ],
+      "policyHash": "c8033da3f92ac0a5db127f0a2bad800301717c9e2cc2ec6b02059acc16c2facf",
+      "origin": {
+        "start": 22681,
+        "end": 22758,
+        "textHash": "327a9192656706bf8e20198fab73eeb9508aa89741ccbbdc60d32b00c353af40"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_39094fbee1d510348c574bd4",
+      "reference": [
+        "domain:project-source",
+        "/source_39094fbee1d510348c574bd4"
+      ],
+      "policyHash": "5bf347ef13bac74cf11935abf4a162fa07ab7af610b3384d33f954da9e63e445",
+      "origin": {
+        "start": 23102,
+        "end": 23272,
+        "textHash": "39094fbee1d510348c574bd415cd5bdb6e53645b122360c3dd9994ad0fd80f69"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_9f9020f2138439e30dd97613",
+      "reference": [
+        "domain:project-source",
+        "/source_9f9020f2138439e30dd97613"
+      ],
+      "policyHash": "f4d89a4ec4611286716c97073f70f1c76b9877e9a63c82c0d1923450719c982c",
+      "origin": {
+        "start": 23281,
+        "end": 23369,
+        "textHash": "9f9020f2138439e30dd976139fe3e9e4d648d37ed5ecd94126949209c65c5807"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_94ea9a59cd47ce9bf62a7d00",
+      "reference": [
+        "domain:project-source",
+        "/source_94ea9a59cd47ce9bf62a7d00"
+      ],
+      "policyHash": "0b95b655551b5ae290f6f8e761891f90d6b20ccf857c1bd1c4937525b8c737d9",
+      "origin": {
+        "start": 23393,
+        "end": 23716,
+        "textHash": "94ea9a59cd47ce9bf62a7d00b8e02d6e50f321519a00842230f15e9b13d8586f"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_fb6cb4871a7c10a10a851974",
+      "reference": [
+        "domain:project-source",
+        "/source_fb6cb4871a7c10a10a851974"
+      ],
+      "policyHash": "2ec4a419f7d5635539eb7ea7396d836fd6a6cc8747c2cf127b57e22e591cd9fd",
+      "origin": {
+        "start": 23767,
+        "end": 23869,
+        "textHash": "fb6cb4871a7c10a10a851974a5a7e9c1274ec3e6087b6e6147312d0d40cd523d"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_7e7266ccf921eee5576259dc",
+      "reference": [
+        "domain:project-source",
+        "/source_7e7266ccf921eee5576259dc"
+      ],
+      "policyHash": "61c315123f5e96c74b7a8f2cb6c18a8631c5d651913fcda85a2f956074b92124",
+      "origin": {
+        "start": 24859,
+        "end": 25027,
+        "textHash": "7e7266ccf921eee5576259dcac3183877d973ed7da40177e32b07241d5a33b0d"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_21e8b2b006b23506a272c171",
+      "reference": [
+        "domain:project-source",
+        "/source_21e8b2b006b23506a272c171"
+      ],
+      "policyHash": "39ec502c914ba1b1c17d59fd06d7f77388c8e72e43ea682076606a2ba9ba3a32",
+      "origin": {
+        "start": 25062,
+        "end": 25236,
+        "textHash": "21e8b2b006b23506a272c171ce229fe398a21e2c528ceea433dfcaad20f6a7b0"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_36b64035958269cfdb834503",
+      "reference": [
+        "domain:project-source",
+        "/source_36b64035958269cfdb834503"
+      ],
+      "policyHash": "46fe8d9d35f9fd72fec5b471a279ee1e57baa60e9214157f1b75cc733f3e61a3",
+      "origin": {
+        "start": 25245,
+        "end": 25378,
+        "textHash": "36b64035958269cfdb834503516e78e7f2522a4d793b432764dbad68e6255cc9"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_36cad0ffa156011fe9176abe",
+      "reference": [
+        "domain:project-source",
+        "/source_36cad0ffa156011fe9176abe"
+      ],
+      "policyHash": "4063d108d40151d69e28e3c75ea5035efce46345b90b745e47769ae508a3ee20",
+      "origin": {
+        "start": 25384,
+        "end": 25535,
+        "textHash": "36cad0ffa156011fe9176abe33e29eacc6f0bb10af1d81bda79b5eb2139adf07"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_e094aa24dcf1345158a6acf3",
+      "reference": [
+        "domain:project-source",
+        "/source_e094aa24dcf1345158a6acf3"
+      ],
+      "policyHash": "95b410464be18200e72057660e61d14df2dd2d434e824ed8b2255ff9571bea93",
+      "origin": {
+        "start": 25621,
+        "end": 25747,
+        "textHash": "e094aa24dcf1345158a6acf38bbd09e8a587c3f320a1df13306f401d870941d3"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_35bf917422d8593fb87703d0",
+      "reference": [
+        "domain:project-source",
+        "/source_35bf917422d8593fb87703d0"
+      ],
+      "policyHash": "a21d455737f8af0dd59c023a7e08f998f9a90618b23bf3f249db1ad8bddda29e",
+      "origin": {
+        "start": 25848,
+        "end": 26008,
+        "textHash": "35bf917422d8593fb87703d03ff9b8f698f1af309c8e0db955a8d3e266181465"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_cbc51464aaf0300fcf285fdc",
+      "reference": [
+        "domain:project-source",
+        "/source_cbc51464aaf0300fcf285fdc"
+      ],
+      "policyHash": "35662a33849e845d83041887649fd442de65234995f01d45ac0f500d1cf33b25",
+      "origin": {
+        "start": 26057,
+        "end": 26142,
+        "textHash": "cbc51464aaf0300fcf285fdc93b8a2b6db952e04d65f87a5d209fd4c0a904a5e"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_afe6a9479b4628c3bfabe9eb",
+      "reference": [
+        "domain:project-source",
+        "/source_afe6a9479b4628c3bfabe9eb"
+      ],
+      "policyHash": "0ad4f4983c06ecc2e7cec018a45ead9c073bfae9356ca5e483ee4e02e0736135",
+      "origin": {
+        "start": 26265,
+        "end": 26486,
+        "textHash": "afe6a9479b4628c3bfabe9eb634838acc58be3cb06069493be142eb32cf84a9c"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_b2bd69f61feb7c03061b7cf1",
+      "reference": [
+        "domain:project-source",
+        "/source_b2bd69f61feb7c03061b7cf1"
+      ],
+      "policyHash": "dc211977550798fd7220da1c9c0480b95f0c4a4755dcae676f99ab5e935b61d6",
+      "origin": {
+        "start": 26582,
+        "end": 26679,
+        "textHash": "b2bd69f61feb7c03061b7cf1728310cf00bd1712f05162a9e950d063c72725f5"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_c2a6ff2055ff450c636f1748",
+      "reference": [
+        "domain:project-source",
+        "/source_c2a6ff2055ff450c636f1748"
+      ],
+      "policyHash": "1b2dd54c592b588579a286e1178ed02151026736ea81d0922b32797b1474d6ca",
+      "origin": {
+        "start": 26891,
+        "end": 27229,
+        "textHash": "c2a6ff2055ff450c636f174804fe1cc008235a5638304e88c39524961334a40c"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_1944015a361b2c9853b1414b",
+      "reference": [
+        "domain:project-source",
+        "/source_1944015a361b2c9853b1414b"
+      ],
+      "policyHash": "25c650cde20acf8575836ff8a0f5237c1d302a2f9e531446a4bed75a5e7ca965",
+      "origin": {
+        "start": 27595,
+        "end": 27686,
+        "textHash": "1944015a361b2c9853b1414be41d2f60100b7e9904615dce17735f8783b0d241"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_abaa4327413b851029902010",
+      "reference": [
+        "domain:project-source",
+        "/source_abaa4327413b851029902010"
+      ],
+      "policyHash": "e669885757e53f653033cd15291bdc2284e4b27dcc232e28ce362f233f07fb4b",
+      "origin": {
+        "start": 27692,
+        "end": 27789,
+        "textHash": "abaa4327413b851029902010335158b1ae4750319337488712dc67fb089ddf90"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_cf9efc7dbf01549c1b992199",
+      "reference": [
+        "domain:project-source",
+        "/source_cf9efc7dbf01549c1b992199"
+      ],
+      "policyHash": "b3bdcf27cd65cf2c300a7c807ab53660a17dde8a25541a5a25c1eaf8c200cf1d",
+      "origin": {
+        "start": 27875,
+        "end": 28185,
+        "textHash": "cf9efc7dbf01549c1b992199ac99b2649bbebaba08f0a529fce573a368263599"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_2dcc3c96dce7c2e135645857",
+      "reference": [
+        "domain:project-source",
+        "/source_2dcc3c96dce7c2e135645857"
+      ],
+      "policyHash": "a35ed41e3755e40cbc4bcc00d44d33ae158c72723a61ff4f1d0700c8c9f29133",
+      "origin": {
+        "start": 28188,
+        "end": 28451,
+        "textHash": "2dcc3c96dce7c2e135645857371cde42a3ba0114e5363ddb6275882583a79929"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_ab550fa148c2bdb0ef2f500e",
+      "reference": [
+        "domain:project-source",
+        "/source_ab550fa148c2bdb0ef2f500e"
+      ],
+      "policyHash": "9b6281d253b6e52c0643e451e418129961668f5338014dfc846f558be7ab10cc",
+      "origin": {
+        "start": 28576,
+        "end": 28997,
+        "textHash": "b2ce336b4ccbfff53c216e9f67f26061dfca677552a9bd1e9688b0cec531adf0"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_da127517fa3c6db4d561958a",
+      "reference": [
+        "domain:project-source",
+        "/source_da127517fa3c6db4d561958a"
+      ],
+      "policyHash": "72071cb3041edd6ca8577e57a00554ba1da5cf4390391960525b0961c3249a67",
+      "origin": {
+        "start": 29006,
+        "end": 29387,
+        "textHash": "8a0c2bc9ea6e226feac13727451a418f416b8c098a9dcebb5b3e5a87f9106611"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_46af6c848ce27c954d4440c8",
+      "reference": [
+        "domain:project-source",
+        "/source_46af6c848ce27c954d4440c8"
+      ],
+      "policyHash": "9523bca8645f94f93ec7f1baa1cc692f443cf59371148885b1f038c7e9225a74",
+      "origin": {
+        "start": 29425,
+        "end": 29774,
+        "textHash": "afc3b36c8391b70ab1dcc6d36e0f8bb66df48b4a4fbc66d994b55dfa3253505f"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_7d507561eee3c7629785f7aa",
+      "reference": [
+        "domain:project-source",
+        "/source_7d507561eee3c7629785f7aa"
+      ],
+      "policyHash": "00b3dcbbef7c234e3c3bcecc27fcd4eee0777e87fb8327c69527701d83cce316",
+      "origin": {
+        "start": 29783,
+        "end": 30106,
+        "textHash": "02e4167ac76b4a44aecf3983d58679d7212369ea92197790e57863200dac82ab"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_c4942b830b120cf031841510",
+      "reference": [
+        "domain:project-source",
+        "/source_c4942b830b120cf031841510"
+      ],
+      "policyHash": "a7a174f824c1c1df55d55c02aaf8768d7a6f49af02e4547ad03965af14efcfbe",
+      "origin": {
+        "start": 30124,
+        "end": 30529,
+        "textHash": "4c6a9797259618ab76836bd675fc2e0ab008fd0d44ad450919b7ebb53f4e6306"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_616886eac3a594d639319d72",
+      "reference": [
+        "domain:project-source",
+        "/source_616886eac3a594d639319d72"
+      ],
+      "policyHash": "eb2f6f312df381edcfc1baa2c1f6d05608fb948988112b6b2e7df9405fe3e2d5",
+      "origin": {
+        "start": 30536,
+        "end": 30703,
+        "textHash": "e10581f3c1e7f9ec92852998ca2a771883773a21f128009f749a8522b8c4fc65"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_8f6860444af4d53ce91ea797",
+      "reference": [
+        "domain:project-source",
+        "/source_8f6860444af4d53ce91ea797"
+      ],
+      "policyHash": "f2eeba11549d7f0ff50aaf615c3349e35a033e827e70c54791079c349b96c760",
+      "origin": {
+        "start": 30738,
+        "end": 30843,
+        "textHash": "8f6860444af4d53ce91ea797b5c2afe682e77a3b6c595fbcf16409d75c90221e"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "key": "/source_c0a320969e4d4aa159f35ffe",
+      "reference": [
+        "domain:project-source",
+        "/source_c0a320969e4d4aa159f35ffe"
+      ],
+      "policyHash": "02b09ad540716f518c3fa54ee6aa56827b1b1c1128ae4ae8163072570ed04fca",
+      "origin": {
+        "start": 30921,
+        "end": 31029,
+        "textHash": "ea8c33ffd978c1a9f9f2960f0b76c56c8b4ec510ddb6dc8200c3b4210bcc44c7"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-conversation-evidence.ts",
+      "key": "/source_4cbc457c89162eef9fa6b23b",
+      "reference": [
+        "domain:project-source",
+        "/source_4cbc457c89162eef9fa6b23b"
+      ],
+      "policyHash": "cf7daf0119ad2176e1b705489f54a4df79f926528d12ee67ab8c2cd65e1a660c",
+      "origin": {
+        "start": 5259,
+        "end": 5883,
+        "textHash": "4cbc457c89162eef9fa6b23b18146e9d2511638b7fdbce6e3ded4d5951d7a270"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-conversation-evidence.ts",
+      "key": "/source_93a30a5903e10e46b63366d3",
+      "reference": [
+        "domain:project-source",
+        "/source_93a30a5903e10e46b63366d3"
+      ],
+      "policyHash": "f55d960553e6f103ad6c701d19c398a1c06ac2e0efb55a8daaa044e3bd3f21a0",
+      "origin": {
+        "start": 5941,
+        "end": 6205,
+        "textHash": "93a30a5903e10e46b63366d3da3ef4b2509be19ce405be27c2698a7351d7b3a9"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-followup-goal.ts",
+      "key": "/source_19a9f4542aa5a03f2d577822",
+      "reference": [
+        "domain:project-source",
+        "/source_19a9f4542aa5a03f2d577822"
+      ],
+      "policyHash": "2d048cebcd0bc86302c27bda0ddfa90c856f713c2011fbe20af6cc1e16675265",
+      "origin": {
+        "start": 3810,
+        "end": 4661,
+        "textHash": "375ceb210c2b122fa869852d832eb9b5fd238c1e538b29fd2954ed04ccfcda6d"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-followup-goal.ts",
+      "key": "/source_8875d579be7a6b015a98e678",
+      "reference": [
+        "domain:project-source",
+        "/source_8875d579be7a6b015a98e678"
+      ],
+      "policyHash": "0381e6e41d87455c8e46ffb4fe1b909e13cf0ebf15776dff84ed844afbb00f8f",
+      "origin": {
+        "start": 4716,
+        "end": 5109,
+        "textHash": "8875d579be7a6b015a98e678a346e595a0ef7618c6d59a47bcc68f35fe241bb2"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-player-pause.ts",
+      "key": "/source_e63519820cb7b9519b185e99",
+      "reference": [
+        "domain:project-source",
+        "/source_e63519820cb7b9519b185e99"
+      ],
+      "policyHash": "fb524175d0a4d665cbb3712cb67a8106e73d90fbd0abf8e25fc2dee2777154ee",
+      "origin": {
+        "start": 9632,
+        "end": 10414,
+        "textHash": "43b2a67f249709b3104d18aba2f67105153f6c7c1aa51905dc387236ef8597f3"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-player-pause.ts",
+      "key": "/source_5836a7cc8c07a0c03441ade4",
+      "reference": [
+        "domain:project-source",
+        "/source_5836a7cc8c07a0c03441ade4"
+      ],
+      "policyHash": "bac582bafa197128617b5129145d34cfd21d2ece95373c7fc41a097f1a27e957",
+      "origin": {
+        "start": 10470,
+        "end": 10924,
+        "textHash": "5836a7cc8c07a0c03441ade4713a086aff011fdfe3b3af128b873b9c8873d6fb"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-player-pause.ts",
+      "key": "/source_671dab4fe92f927fdbe6cedd",
+      "reference": [
+        "domain:project-source",
+        "/source_671dab4fe92f927fdbe6cedd"
+      ],
+      "policyHash": "284a7f7fd234b2c5f7d76f78c2faa8d3e4d33dd03ecf808306576eef3c690a7d",
+      "origin": {
+        "start": 16235,
+        "end": 16793,
+        "textHash": "3145330f581b2ad09b8db3d2288f15b73c64d6f2c020eb0a002beebcf0dfcb6b"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-player-pause.ts",
+      "key": "/source_350c011bec8ee6b530d8f032",
+      "reference": [
+        "domain:project-source",
+        "/source_350c011bec8ee6b530d8f032"
+      ],
+      "policyHash": "ac03efc5211da3eed279e6fd2b933495bfbd354572eb6a782f3b7cbe64a1f589",
+      "origin": {
+        "start": 16843,
+        "end": 17303,
+        "textHash": "3ee818569bc8cca554c22dded032bbd46159891f629c71af81a434f1dcca42b7"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-player-pause.ts",
+      "key": "/source_dc859a9c3f7fe66b16299142",
+      "reference": [
+        "domain:project-source",
+        "/source_dc859a9c3f7fe66b16299142"
+      ],
+      "policyHash": "188d0d870d6d89f8f8fb2714beb3fda5095dbe0a324e8a291f8eb362798c112e",
+      "origin": {
+        "start": 17352,
+        "end": 17675,
+        "textHash": "dc859a9c3f7fe66b162991429987981bc4ede5b10448fd59ebb72fae391205ae"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-promise-request.ts",
+      "key": "/source_c89cba394124cec8338e4850",
+      "reference": [
+        "domain:project-source",
+        "/source_c89cba394124cec8338e4850"
+      ],
+      "policyHash": "66c63cf0e621c37911a5ea2cae0933ea37c4927274f8803c60a7dfef1ed797f5",
+      "origin": {
+        "start": 6434,
+        "end": 6954,
+        "textHash": "dcd90594ffae0138c64f5259fd02b6a5aaf06eebe1e5ce399e18170292550ee3"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-promise-request.ts",
+      "key": "/source_a5633a97542951ab96884476",
+      "reference": [
+        "domain:project-source",
+        "/source_a5633a97542951ab96884476"
+      ],
+      "policyHash": "a08c094030903f4bbef38ecdd21752582dbc5913f1e81cc775f1ed1707235208",
+      "origin": {
+        "start": 7006,
+        "end": 7371,
+        "textHash": "a5633a97542951ab968844769294c409b46df47b08ef800878d5f56de5576140"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-replanning.ts",
+      "key": "/source_ccf4f6c9e4c3a3a469e9bde7",
+      "reference": [
+        "domain:project-source",
+        "/source_ccf4f6c9e4c3a3a469e9bde7"
+      ],
+      "policyHash": "39a6e60f4516ed45d02a0625a56b010ee0e04fa9c1c8796ce52100f7cfcff4ce",
+      "origin": {
+        "start": 2882,
+        "end": 3020,
+        "textHash": "ccf4f6c9e4c3a3a469e9bde71f6b3f9303367a31b8f75f3748f0869e0d8ea598"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-replanning.ts",
+      "key": "/source_991e0da0c2177173ec5034f8",
+      "reference": [
+        "domain:project-source",
+        "/source_991e0da0c2177173ec5034f8"
+      ],
+      "policyHash": "ec1db5104a1e830c0e9f3c31965a1f8b05fb50542c1371782cdc330c327f0f2c",
+      "origin": {
+        "start": 3024,
+        "end": 3203,
+        "textHash": "991e0da0c2177173ec5034f85a57036acf153d44f6ada1cef17b78daef3c53c0"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-replanning.ts",
+      "key": "/source_38d3294fe2ab2420b2b24b55",
+      "reference": [
+        "domain:project-source",
+        "/source_38d3294fe2ab2420b2b24b55"
+      ],
+      "policyHash": "645242b3f5b15e73bb09d712e135fd6c3231dc9e1ad4970ecf8b132eb31c6f3a",
+      "origin": {
+        "start": 3207,
+        "end": 3391,
+        "textHash": "38d3294fe2ab2420b2b24b550ffb3c17ee3bd0af0622172ff32ddb78923840f3"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-replanning.ts",
+      "key": "/source_579bb758dcf74e77336250de",
+      "reference": [
+        "domain:project-source",
+        "/source_579bb758dcf74e77336250de"
+      ],
+      "policyHash": "a08e330d34ecc8548ee19237a4cb8570fcb414ea774e650089191aab0c11bb6a",
+      "origin": {
+        "start": 3395,
+        "end": 3524,
+        "textHash": "579bb758dcf74e77336250de8f8b100b6ed3c9f9f5b878217c2966185a3e98b2"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-replanning.ts",
+      "key": "/source_eea31a9927ac14bf2150e21c",
+      "reference": [
+        "domain:project-source",
+        "/source_eea31a9927ac14bf2150e21c"
+      ],
+      "policyHash": "f4dac7b5e9cf24dadb4521569f6b054f533d9b2b9747d7fa3b5b86feca0eb277",
+      "origin": {
+        "start": 3528,
+        "end": 3682,
+        "textHash": "eea31a9927ac14bf2150e21c4374b0ba1125cecf53c5d028c4ce26f21f084cb3"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-replanning.ts",
+      "key": "/source_1bfa7a6c36d8c605a6d24f4b",
+      "reference": [
+        "domain:project-source",
+        "/source_1bfa7a6c36d8c605a6d24f4b"
+      ],
+      "policyHash": "d8d3298fd0699b308c77af78b8e004d5c891397dfc19c1307fa9c6cb64b8e3fb",
+      "origin": {
+        "start": 3901,
+        "end": 4125,
+        "textHash": "1bfa7a6c36d8c605a6d24f4ba27fc92fac9af52373a1dcddb0be34cd3a6c0bb9"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-replanning.ts",
+      "key": "/source_c55c8b79a7702e9376a7f17b",
+      "reference": [
+        "domain:project-source",
+        "/source_c55c8b79a7702e9376a7f17b"
+      ],
+      "policyHash": "4df61665ea77a345635a03b26d2e7687724a87b3a9012638f890a724cdc3b58c",
+      "origin": {
+        "start": 4129,
+        "end": 4264,
+        "textHash": "c55c8b79a7702e9376a7f17b5935a80d735df37057792a85bac43a433ba18c16"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-replanning.ts",
+      "key": "/source_08250e6bdaf8921ab2b61a1c",
+      "reference": [
+        "domain:project-source",
+        "/source_08250e6bdaf8921ab2b61a1c"
+      ],
+      "policyHash": "3e402945714a84fff49943cbb1eb5efd42027cfb91fb7338fd44e8176faa48ad",
+      "origin": {
+        "start": 4268,
+        "end": 4466,
+        "textHash": "08250e6bdaf8921ab2b61a1cce2a6384ffe8995c7564f51a04701d6703b455b4"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-replanning.ts",
+      "key": "/source_8a8756bc6045bbda35aba0a1",
+      "reference": [
+        "domain:project-source",
+        "/source_8a8756bc6045bbda35aba0a1"
+      ],
+      "policyHash": "83baf86fd7f2d2fd7d6458143a12abee974a0870c86568fcf3590115ff83cb88",
+      "origin": {
+        "start": 4470,
+        "end": 4626,
+        "textHash": "8a8756bc6045bbda35aba0a10e8f26ebc9cc7c5786d20f15b70319e26886d3d4"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-replanning.ts",
+      "key": "/source_407cd80fdfd5c373e9e5630d",
+      "reference": [
+        "domain:project-source",
+        "/source_407cd80fdfd5c373e9e5630d"
+      ],
+      "policyHash": "ab07e2298d050432d392d52150c7ccef980cedbceb454e7a5a57a03adbb8f46b",
+      "origin": {
+        "start": 4630,
+        "end": 4788,
+        "textHash": "407cd80fdfd5c373e9e5630d5a1e8d324d4a4b5b7795a0d852c2767934f1c493"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-replanning.ts",
+      "key": "/source_8310c9f3c9518dbdacdf8033",
+      "reference": [
+        "domain:project-source",
+        "/source_8310c9f3c9518dbdacdf8033"
+      ],
+      "policyHash": "4255c8d5753b0366cf87f708295196ebf059973f06353d84482706fba8508849",
+      "origin": {
+        "start": 4792,
+        "end": 5008,
+        "textHash": "8310c9f3c9518dbdacdf80338abe59ad87b5f4250f0a5db0fced18c341c6036e"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-replanning.ts",
+      "key": "/source_f797c9ec1ee53f0edfca4312",
+      "reference": [
+        "domain:project-source",
+        "/source_f797c9ec1ee53f0edfca4312"
+      ],
+      "policyHash": "5c823e22f7c88f8e07ee1a823788ac381b014fed6d70919cb1775f8d84ea4667",
+      "origin": {
+        "start": 5012,
+        "end": 5102,
+        "textHash": "f797c9ec1ee53f0edfca431246ee526d3898376b4813ea566ee72da558875f2f"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-replanning.ts",
+      "key": "/source_9d6d5c48399d22d795ed4627",
+      "reference": [
+        "domain:project-source",
+        "/source_9d6d5c48399d22d795ed4627"
+      ],
+      "policyHash": "23cfd5960d9189a500cca23a74cbcace8324d3e328ba371bcebfcdbc16aa925e",
+      "origin": {
+        "start": 6553,
+        "end": 6747,
+        "textHash": "9d6d5c48399d22d795ed4627d58c13a57da82a3529c5a75005c16f63e5e13fa9"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-replanning.ts",
+      "key": "/source_0f05c757052873a94d9ec248",
+      "reference": [
+        "domain:project-source",
+        "/source_0f05c757052873a94d9ec248"
+      ],
+      "policyHash": "f052f838f56c4e9c0ae900a001f3d0dbbc8ced169681b67825f7f542088bc6ce",
+      "origin": {
+        "start": 6751,
+        "end": 6943,
+        "textHash": "0f05c757052873a94d9ec24875fb665fb214c7524af930f5da622a8a39c9a0d2"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-replanning.ts",
+      "key": "/source_0a686b56c4d0ebcbd4de6984",
+      "reference": [
+        "domain:project-source",
+        "/source_0a686b56c4d0ebcbd4de6984"
+      ],
+      "policyHash": "956c67041d671b039b8d118d5b0a01d3f0d9ae7b32681b7276f3a5157ba0a83d",
+      "origin": {
+        "start": 6947,
+        "end": 7167,
+        "textHash": "0a686b56c4d0ebcbd4de698433194f897ee270bb4600dabcc1e6db95244cfb5a"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-replanning.ts",
+      "key": "/source_edae9c87b1921926e4ce77ea",
+      "reference": [
+        "domain:project-source",
+        "/source_edae9c87b1921926e4ce77ea"
+      ],
+      "policyHash": "bb5413f042fdc68af3a1c4ce3856834ce0e733c6b4a3790549eb72b145690996",
+      "origin": {
+        "start": 7468,
+        "end": 7667,
+        "textHash": "edae9c87b1921926e4ce77ea190a9acd192bc9496f96fb7669821a68c62ebfa9"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-replanning.ts",
+      "key": "/source_35f135e91d47f4441de80ba4",
+      "reference": [
+        "domain:project-source",
+        "/source_35f135e91d47f4441de80ba4"
+      ],
+      "policyHash": "103bf5d86cc081933259de6897b0f599ebf7e103b71ec7f739b024aa8c02eae0",
+      "origin": {
+        "start": 7671,
+        "end": 7901,
+        "textHash": "35f135e91d47f4441de80ba4753b30f28ae60bafbbd2b467bbc66234ed42f4b8"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-replanning.ts",
+      "key": "/source_eadd41a3ddba5ba26464fcf8",
+      "reference": [
+        "domain:project-source",
+        "/source_eadd41a3ddba5ba26464fcf8"
+      ],
+      "policyHash": "dadecf1e8a14470f9238f3dcae61a4a433867d24b8261dd9aeb1810284331ea1",
+      "origin": {
+        "start": 9208,
+        "end": 9451,
+        "textHash": "eadd41a3ddba5ba26464fcf895cc7f29dc7804428935b11e381c8c99ca0d8a59"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-replanning.ts",
+      "key": "/source_a17811a1ec3e2f5802dcc693",
+      "reference": [
+        "domain:project-source",
+        "/source_a17811a1ec3e2f5802dcc693"
+      ],
+      "policyHash": "52428840cee002cd66af9808b7114b722c0edde791d28e5ce747fdc4ad2f49df",
+      "origin": {
+        "start": 9457,
+        "end": 9641,
+        "textHash": "a17811a1ec3e2f5802dcc6938173d3af376fd41dc58cee33f1efbb80a1fb3bf2"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-replanning.ts",
+      "key": "/source_a1cce51582d4b04c70ee6257",
+      "reference": [
+        "domain:project-source",
+        "/source_a1cce51582d4b04c70ee6257"
+      ],
+      "policyHash": "f368771b5d8f367b47923ba2074e031ad66ebdb93ad76a15746193f1f77a893e",
+      "origin": {
+        "start": 9647,
+        "end": 9829,
+        "textHash": "a1cce51582d4b04c70ee6257a7634205686b7e10a554642ccb810cbad3ac19f7"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-scene-transition.ts",
+      "key": "/source_7f7d9a20d43fa84b2e7c9040",
+      "reference": [
+        "domain:project-source",
+        "/source_7f7d9a20d43fa84b2e7c9040"
+      ],
+      "policyHash": "dc269ddbc542b87669d2f46479274c592547a494fcf1cb960c278313bf3f484b",
+      "origin": {
+        "start": 14396,
+        "end": 15106,
+        "textHash": "81207f4140aa1489c34553f3ce7742b60796b5e4c032d654c0aa5b3cc3f1b0ff"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-scene-transition.ts",
+      "key": "/source_6c65a1502471fe8c04ee302a",
+      "reference": [
+        "domain:project-source",
+        "/source_6c65a1502471fe8c04ee302a"
+      ],
+      "policyHash": "c5f431f186bd17dbdf87091f1b40944552b7fbf451aac6043391761ff3d04187",
+      "origin": {
+        "start": 15159,
+        "end": 15650,
+        "textHash": "5832d45bff3779a1d6fddecb1954e1fc8b288f66b1e0a23a1f2a0d279e9f9ba0"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-situation-prompt.ts",
+      "key": "/source_ddf4937a880000b946ebcc8a",
+      "reference": [
+        "domain:project-source",
+        "/source_ddf4937a880000b946ebcc8a"
+      ],
+      "policyHash": "88d0ce83b2937ec262529ef388925792041872e1baf864ee4fd90717979f9159",
+      "origin": {
+        "start": 1489,
+        "end": 1700,
+        "textHash": "ddf4937a880000b946ebcc8a7e9b319ce062d1a81e0c392cd119830fb71aaf5f"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-situation-prompt.ts",
+      "key": "/source_e8bcc447896e7a876fc594bb",
+      "reference": [
+        "domain:project-source",
+        "/source_e8bcc447896e7a876fc594bb"
+      ],
+      "policyHash": "186eb585c6943a597f2424962e24e3292ebf14cb527707b8d54993e53bfe403b",
+      "origin": {
+        "start": 1706,
+        "end": 1873,
+        "textHash": "e8bcc447896e7a876fc594bb51234843b152ff27e8120c4d18126c26377e7f01"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-situation-prompt.ts",
+      "key": "/source_3fecda376f1fb2b9a73aa3f3",
+      "reference": [
+        "domain:project-source",
+        "/source_3fecda376f1fb2b9a73aa3f3"
+      ],
+      "policyHash": "f7a6bbad82cc19fde7fb3c815b8a15d6b601eb0f744b38232ed4aae163411e40",
+      "origin": {
+        "start": 1879,
+        "end": 2046,
+        "textHash": "3fecda376f1fb2b9a73aa3f3bb43b123a02cd0ee7f6bfb5bdf969cc2ec761e22"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-thread-followup.ts",
+      "key": "/source_7707e2a95d4250aab01ca87f",
+      "reference": [
+        "domain:project-source",
+        "/source_7707e2a95d4250aab01ca87f"
+      ],
+      "policyHash": "9a5182a6311586dc5c7f5f63d7dde65a304f177a7ad5017491031a04f0e60c80",
+      "origin": {
+        "start": 6066,
+        "end": 6768,
+        "textHash": "eb2183edb367f60dfb303c175226b24a5f3fb976fa78a51e6fa25267bcccc715"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-thread-followup.ts",
+      "key": "/source_35d279c5a88b4b47ada1fb9e",
+      "reference": [
+        "domain:project-source",
+        "/source_35d279c5a88b4b47ada1fb9e"
+      ],
+      "policyHash": "284952a9fafb99049727ce22d64ab3bdddda767c997e05abc3d533af85d4ecc3",
+      "origin": {
+        "start": 6821,
+        "end": 7098,
+        "textHash": "35d279c5a88b4b47ada1fb9e936bddd3280ead193b135116c6a45700867ea245"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-thread-followup.ts",
+      "key": "/source_25e9faca08d9af068b43734e",
+      "reference": [
+        "domain:project-source",
+        "/source_25e9faca08d9af068b43734e"
+      ],
+      "policyHash": "42a96b8fb16c309171d9a786cb9fd8712736aef3ce5849872c08eb7d661c017f",
+      "origin": {
+        "start": 7151,
+        "end": 7358,
+        "textHash": "25e9faca08d9af068b43734e421b9b76339be4f944b0656bfba3a112bfc9fb9c"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/natural-disclosure-output.ts",
+      "key": "/source_d83672e49c9f305ef73d0dd3",
+      "reference": [
+        "domain:project-source",
+        "/source_d83672e49c9f305ef73d0dd3"
+      ],
+      "policyHash": "4242416d828169f54f153cd503c2f70994751d7254e8a02cce1a46d3111f8938",
+      "origin": {
+        "start": 641,
+        "end": 986,
+        "textHash": "8114c5a81d23db6124b5aecb41a8cc021d434e7df338483b664e0b78bd336b04"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/observation-scope-prompt.ts",
+      "key": "/source_14ad4cc5b5368a6552191e78",
+      "reference": [
+        "domain:project-source",
+        "/source_14ad4cc5b5368a6552191e78"
+      ],
+      "policyHash": "e5e4be230bc5d7ce6b5b8aaf4831e6009b365aa7ea01d38062f3000024e25925",
+      "origin": {
+        "start": 279,
+        "end": 612,
+        "textHash": "14ad4cc5b5368a6552191e78abff81697456a8394c0241272a614c6f60ff39a7"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/observation-scope-prompt.ts",
+      "key": "/source_43eb26fd97333de4f175a42e",
+      "reference": [
+        "domain:project-source",
+        "/source_43eb26fd97333de4f175a42e"
+      ],
+      "policyHash": "ea3069ccb267caecf9db6b52260a999c46654c3ae864a7f2242213153c831d86",
+      "origin": {
+        "start": 616,
+        "end": 818,
+        "textHash": "43eb26fd97333de4f175a42e960ad2c0e5da592dde43a5baf15ef9de395a336f"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/observation-scope-prompt.ts",
+      "key": "/source_24a3acd53ffa72178de1d5c6",
+      "reference": [
+        "domain:project-source",
+        "/source_24a3acd53ffa72178de1d5c6"
+      ],
+      "policyHash": "5e4abbbae4b1c4b143795ed788607c29d11e1eb6338adb007958c708df7c1d5f",
+      "origin": {
+        "start": 822,
+        "end": 965,
+        "textHash": "24a3acd53ffa72178de1d5c69b30c2df1482313138e391483f65767b3db05341"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/observation-scope-prompt.ts",
+      "key": "/source_14bad0f58b9154b1f940a523",
+      "reference": [
+        "domain:project-source",
+        "/source_14bad0f58b9154b1f940a523"
+      ],
+      "policyHash": "ad4e160446405bf871af31190cfd82795d2ee2df358a0391ce2547153790e34c",
+      "origin": {
+        "start": 995,
+        "end": 1214,
+        "textHash": "14bad0f58b9154b1f940a5230bce505256cf8ef592c14f9641e302a8e55311f4"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/observation-scope-prompt.ts",
+      "key": "/source_dc5dd112e330be1fe8f0079c",
+      "reference": [
+        "domain:project-source",
+        "/source_dc5dd112e330be1fe8f0079c"
+      ],
+      "policyHash": "d8d96bdbf337a788b530724e62fb120d62fb193096e048ab0561381d372eb5f8",
+      "origin": {
+        "start": 1218,
+        "end": 1428,
+        "textHash": "dc5dd112e330be1fe8f0079c0c66cd167afec02dbbc206daa4c718c12f68e615"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/observation-scope-prompt.ts",
+      "key": "/source_7049b78bb24683382b52fab0",
+      "reference": [
+        "domain:project-source",
+        "/source_7049b78bb24683382b52fab0"
+      ],
+      "policyHash": "82a38f24c64537d25ac9abfd98cae03f44f1794623c092bc2d3549aa1877779c",
+      "origin": {
+        "start": 1462,
+        "end": 1755,
+        "textHash": "7049b78bb24683382b52fab0fe8c0c0aec746139b7ecc48916b709440a267d66"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/observation-scope-prompt.ts",
+      "key": "/source_d8c5819ccb0d4e1d79650645",
+      "reference": [
+        "domain:project-source",
+        "/source_d8c5819ccb0d4e1d79650645"
+      ],
+      "policyHash": "8bd81883f6d2f3c64d9df853702825441c271517ad97230168ce6ab21c4dca69",
+      "origin": {
+        "start": 1759,
+        "end": 1924,
+        "textHash": "d8c5819ccb0d4e1d7965064596a8f20f8fad9638f06804e770be351d42a2956d"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/observation-scope-prompt.ts",
+      "key": "/source_d8cf18fce74eee1c94a9c6e6",
+      "reference": [
+        "domain:project-source",
+        "/source_d8cf18fce74eee1c94a9c6e6"
+      ],
+      "policyHash": "bdc349679c6c6bc27818a270fde31870f320bcdd9e8308e82fb9742ab9a34aa4",
+      "origin": {
+        "start": 1928,
+        "end": 2094,
+        "textHash": "d8cf18fce74eee1c94a9c6e66aad474bf2d2f2370fc2bccccc3477105abb8343"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/observation-scope-prompt.ts",
+      "key": "/source_a22634d1ea31e40d541af390",
+      "reference": [
+        "domain:project-source",
+        "/source_a22634d1ea31e40d541af390"
+      ],
+      "policyHash": "16bcf63f7dcfb4376c199afbf0a559706aaf12b32cad61de534da4464fdf49c5",
+      "origin": {
+        "start": 2124,
+        "end": 2321,
+        "textHash": "a22634d1ea31e40d541af3902f5a9fc30146cec03103ab4530d28cb23cbd9022"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/observation-scope-prompt.ts",
+      "key": "/source_79d6cb8fd24448773d362b88",
+      "reference": [
+        "domain:project-source",
+        "/source_79d6cb8fd24448773d362b88"
+      ],
+      "policyHash": "e0be0fb09692559276983c5e1c543f2bde4367571ae2595696b74cb45f155943",
+      "origin": {
+        "start": 2325,
+        "end": 2566,
+        "textHash": "79d6cb8fd24448773d362b88864a18d79f469c97ec2db824c3f2d5f2b68afda4"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/observation-visibility-prompt.ts",
+      "key": "/source_6204ac3fc8c1cab089acd47d",
+      "reference": [
+        "domain:project-source",
+        "/source_6204ac3fc8c1cab089acd47d"
+      ],
+      "policyHash": "0308e424ce2ef6317ced58e018be571e575761051df11ab6da4a6bc4e929b8a6",
+      "origin": {
+        "start": 646,
+        "end": 822,
+        "textHash": "6204ac3fc8c1cab089acd47dfade77959f0c7849a6cc34ed9998148b8dac3bbd"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/observation-visibility-prompt.ts",
+      "key": "/source_3753087ab8ceb09bcf574ecd",
+      "reference": [
+        "domain:project-source",
+        "/source_3753087ab8ceb09bcf574ecd"
+      ],
+      "policyHash": "5ebec4651ab91965ba20047d8c20f546dbcab0401ce0598ad7013e1a0f707c27",
+      "origin": {
+        "start": 828,
+        "end": 1073,
+        "textHash": "3753087ab8ceb09bcf574ecd214739189978ff604e01562ef8664abc301339ac"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/observation-visibility-prompt.ts",
+      "key": "/source_226916af6df8dc667e8168b6",
+      "reference": [
+        "domain:project-source",
+        "/source_226916af6df8dc667e8168b6"
+      ],
+      "policyHash": "906df869aadf7ec9bd30fbf2bc74ea8c2d25c18095a0fffa42178059e14fded4",
+      "origin": {
+        "start": 1497,
+        "end": 1649,
+        "textHash": "226916af6df8dc667e8168b680dee41588906b9ded3f8d2f28d307632ff4e7d6"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/observation-visibility-prompt.ts",
+      "key": "/source_e67996847d58ff33704b130a",
+      "reference": [
+        "domain:project-source",
+        "/source_e67996847d58ff33704b130a"
+      ],
+      "policyHash": "ad64f3bbecf14ae93f3d76da1111b9ef7019b856c1db0df0ca3a1c906aed174b",
+      "origin": {
+        "start": 1655,
+        "end": 1852,
+        "textHash": "e67996847d58ff33704b130ae79033c53f7843d736f891d5c81fb909dd452183"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/ordinary-action-prompt.ts",
+      "key": "/source_9c485836c5b807e5c01a15a1",
+      "reference": [
+        "domain:project-source",
+        "/source_9c485836c5b807e5c01a15a1"
+      ],
+      "policyHash": "9724b3bc22c12148a6312cfb81811f14e49895e596eb892fc53a6817b352f66e",
+      "origin": {
+        "start": 757,
+        "end": 1046,
+        "textHash": "9c485836c5b807e5c01a15a1360ffd0611f4aedddde5235e0c7b018c074334e5"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/ordinary-action-prompt.ts",
+      "key": "/source_b968a2f380f5dfdcc4bf1f29",
+      "reference": [
+        "domain:project-source",
+        "/source_b968a2f380f5dfdcc4bf1f29"
+      ],
+      "policyHash": "4d13161c92729441f8400c649c3f17a0d2578a7ecfd4c4741742da4019038e29",
+      "origin": {
+        "start": 1097,
+        "end": 1422,
+        "textHash": "b968a2f380f5dfdcc4bf1f29b699a381174ac71b08c0017a144be1768af39468"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/ordinary-action-prompt.ts",
+      "key": "/source_d2b9db62da8772e8681863ab",
+      "reference": [
+        "domain:project-source",
+        "/source_d2b9db62da8772e8681863ab"
+      ],
+      "policyHash": "ae3643376611f217bcc4eb46f730e8a951d88cbd090f58556d44585b2e24032e",
+      "origin": {
+        "start": 1482,
+        "end": 1626,
+        "textHash": "d2b9db62da8772e8681863ab9af5e905e11388c0314b7ff5f1f6823870038d49"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/player-acknowledgement-control.ts",
+      "key": "/source_6dbc1d09a64e0746a04f3238",
+      "reference": [
+        "domain:project-source",
+        "/source_6dbc1d09a64e0746a04f3238"
+      ],
+      "policyHash": "52c06c686c2efb7d436e0d190993d5c286d311616346f0bdff9adecd46a7806d",
+      "origin": {
+        "start": 2910,
+        "end": 3145,
+        "textHash": "6dbc1d09a64e0746a04f323835680a68e99e4dbd210e20c49d8271f171d68794"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/player-acknowledgement-control.ts",
+      "key": "/source_9bc41a3e6a53369a529a9932",
+      "reference": [
+        "domain:project-source",
+        "/source_9bc41a3e6a53369a529a9932"
+      ],
+      "policyHash": "2c725c96fe54e0f137af2d7f96afb059502965ffdfd66efb70888a517e3b5670",
+      "origin": {
+        "start": 3149,
+        "end": 3277,
+        "textHash": "9bc41a3e6a53369a529a993294967987e644596d2297cf57bb28198c437d49c5"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/player-acknowledgement-control.ts",
+      "key": "/source_4681983232afb423e547f6f4",
+      "reference": [
+        "domain:project-source",
+        "/source_4681983232afb423e547f6f4"
+      ],
+      "policyHash": "3ffb9d94902aa5c843306cd9cda05ee7a55e63c92b1dc08f408ad988b06b9314",
+      "origin": {
+        "start": 3281,
+        "end": 3408,
+        "textHash": "4681983232afb423e547f6f48e585fe37057a1ac63a159425db1c14142b4341d"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/player-decision-prompt.ts",
+      "key": "/source_f117314083a10c7f9f7d1d00",
+      "reference": [
+        "domain:project-source",
+        "/source_f117314083a10c7f9f7d1d00"
+      ],
+      "policyHash": "b580ecdcaf94683071e306eda1eb5580abb4562de786a766f0094bdc16aa7ad7",
+      "origin": {
+        "start": 4555,
+        "end": 4852,
+        "textHash": "f117314083a10c7f9f7d1d0007f8474d11863c6333078d17aa91de9a2a7de867"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/player-decision-prompt.ts",
+      "key": "/source_e61bd8e6bb561618be4900e9",
+      "reference": [
+        "domain:project-source",
+        "/source_e61bd8e6bb561618be4900e9"
+      ],
+      "policyHash": "44fcb7e97b72c64c736cb18917e3b685bb5165ef1ffc6f567709594220942b2e",
+      "origin": {
+        "start": 4905,
+        "end": 5285,
+        "textHash": "e61bd8e6bb561618be4900e9061c9d7c0959096ddcde196b839d90cff591db75"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/review-instructions.ts",
+      "key": "/source_1683d343525f1074193183df",
+      "reference": [
+        "domain:project-source",
+        "/source_1683d343525f1074193183df"
+      ],
+      "policyHash": "90cbb255a5bbc9f9c73d3fdff8bd691611287ea2890a62579314d536546581f4",
+      "origin": {
+        "start": 3976,
+        "end": 4034,
+        "textHash": "1683d343525f1074193183df8e97c8e13776e835f5c1a052b10520b104d82084"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/review-instructions.ts",
+      "key": "/source_aa342026a3a1c970620fd0a9",
+      "reference": [
+        "domain:project-source",
+        "/source_aa342026a3a1c970620fd0a9"
+      ],
+      "policyHash": "02e1a5ad7b06f238dd47718d2df5e54194efa714a76fcad08b4a766e042ab11c",
+      "origin": {
+        "start": 4172,
+        "end": 4466,
+        "textHash": "aa342026a3a1c970620fd0a966b8e1fffad396183c190741b72c0a0d2f1aa74d"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/review-instructions.ts",
+      "key": "/source_e577a2fd24630ba66f7f6ecc",
+      "reference": [
+        "domain:project-source",
+        "/source_e577a2fd24630ba66f7f6ecc"
+      ],
+      "policyHash": "b03dbc5562bec5e80778626ae8201905e806d5de4c48c75c80d1676d4ee7a5a8",
+      "origin": {
+        "start": 4476,
+        "end": 4647,
+        "textHash": "e577a2fd24630ba66f7f6ecca2db23d41de14ecea80a86589835b459d9010dcc"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/review-instructions.ts",
+      "key": "/source_0f5528491cb1df937dc9425c",
+      "reference": [
+        "domain:project-source",
+        "/source_0f5528491cb1df937dc9425c"
+      ],
+      "policyHash": "bc165668a59f49bf6b2277d7dc7a084a8a5d0b19c594dd66503e8970f0cf8498",
+      "origin": {
+        "start": 4846,
+        "end": 4911,
+        "textHash": "0f5528491cb1df937dc9425ce26852176ad996dd67b8d0d1b6039440c6a14e41"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/review-instructions.ts",
+      "key": "/source_a8626798c827902f2581db93",
+      "reference": [
+        "domain:project-source",
+        "/source_a8626798c827902f2581db93"
+      ],
+      "policyHash": "d559d2b803d90369bcbbe97711a67a904d91b3d8be663a84f44037ddf09529eb",
+      "origin": {
+        "start": 4921,
+        "end": 5133,
+        "textHash": "a8626798c827902f2581db93593c7bfd733f8a65563c6e470505f3448b5b2afa"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/review-instructions.ts",
+      "key": "/source_5901a75112d74139ccb38118",
+      "reference": [
+        "domain:project-source",
+        "/source_5901a75112d74139ccb38118"
+      ],
+      "policyHash": "b372e8d2e32e7cb4bb77e05cec406ac596c0edab99a8d0c7b85c2817325697e9",
+      "origin": {
+        "start": 5143,
+        "end": 5276,
+        "textHash": "5901a75112d74139ccb38118444becd380364d8bafbbaa2bceba16867edffbab"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/review-instructions.ts",
+      "key": "/source_0af8ffa285a99e6d2e7e80fa",
+      "reference": [
+        "domain:project-source",
+        "/source_0af8ffa285a99e6d2e7e80fa"
+      ],
+      "policyHash": "146a895afdb3de6ca124853a22ce0abdf132213132d0c359e55dd0eeec84f986",
+      "origin": {
+        "start": 5286,
+        "end": 5335,
+        "textHash": "0af8ffa285a99e6d2e7e80fa5bde3fae144dcd92fd7532bb806d4d11bef2dd29"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/review-instructions.ts",
+      "key": "/source_9abb916ec27cec69f63293a2",
+      "reference": [
+        "domain:project-source",
+        "/source_9abb916ec27cec69f63293a2"
+      ],
+      "policyHash": "02940690871b642df2294ff2c8dab921cd3b845ef6770bc1ca9f7df97f8c6da8",
+      "origin": {
+        "start": 5345,
+        "end": 5392,
+        "textHash": "9abb916ec27cec69f63293a2ab1b257650d73663baecd6feb04d5a99607e5411"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/review-instructions.ts",
+      "key": "/source_f232fef6816b86393a8a32e2",
+      "reference": [
+        "domain:project-source",
+        "/source_f232fef6816b86393a8a32e2"
+      ],
+      "policyHash": "f216eeafdf1703fdc3aab308ae0ff1e00f7faa4fc2473f071aaefdc945b4b758",
+      "origin": {
+        "start": 5402,
+        "end": 5453,
+        "textHash": "f232fef6816b86393a8a32e2230273201a2b92e4b0429a2f8a76c779bd98ce00"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/review-instructions.ts",
+      "key": "/source_98783681513ce6e0bac0beab",
+      "reference": [
+        "domain:project-source",
+        "/source_98783681513ce6e0bac0beab"
+      ],
+      "policyHash": "dc3f60a9bc107a214db72171caa14c15fd5bd2c11618444efa1c4d42460de069",
+      "origin": {
+        "start": 5463,
+        "end": 5519,
+        "textHash": "98783681513ce6e0bac0beab8e0fbce2a950793492b61f01b126f5f2de975169"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/review-instructions.ts",
+      "key": "/source_942f30849acdebcc29010925",
+      "reference": [
+        "domain:project-source",
+        "/source_942f30849acdebcc29010925"
+      ],
+      "policyHash": "ee44e7be6dedb4b9a8adf4f00fdc5949202237d611163361fde11cedd1c3e437",
+      "origin": {
+        "start": 5529,
+        "end": 5595,
+        "textHash": "942f30849acdebcc290109259ac3b4824e771baeb22458a9e96a827a364e3d5c"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/review-instructions.ts",
+      "key": "/source_73abf061667d516c4f76e8a1",
+      "reference": [
+        "domain:project-source",
+        "/source_73abf061667d516c4f76e8a1"
+      ],
+      "policyHash": "b0ed0048f86413880a7d2ae8256b277f5c6b4d788b5098a857655303dc2fb779",
+      "origin": {
+        "start": 5696,
+        "end": 5856,
+        "textHash": "8e06b2e33abb1ef9e37d53785303b179f10ffee483b2950daea52e37247bab65"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-instructions.ts",
+      "key": "/source_cc99d7c150f3bbf582e858bf",
+      "reference": [
+        "domain:project-source",
+        "/source_cc99d7c150f3bbf582e858bf"
+      ],
+      "policyHash": "2c7773ead3443a8368d5427c8fdffe0bb4a9e4758da232f5d369d9828dd82513",
+      "origin": {
+        "start": 2208,
+        "end": 2264,
+        "textHash": "cc99d7c150f3bbf582e858bf8bd040644bedf2022263440cfb2195b1f9c6469a"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-instructions.ts",
+      "key": "/source_00472f0802acf3e0d421397d",
+      "reference": [
+        "domain:project-source",
+        "/source_00472f0802acf3e0d421397d"
+      ],
+      "policyHash": "94e70bc0a6e1d538a9a07997eea42a11183aa8dcfc1a829fdb008ea4fa5be3c4",
+      "origin": {
+        "start": 2351,
+        "end": 2399,
+        "textHash": "00472f0802acf3e0d421397ded46122004eac61c8e6c4a3c7ca5c492091ccc42"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-instructions.ts",
+      "key": "/source_1f8eda807d744ca4a67bf6fc",
+      "reference": [
+        "domain:project-source",
+        "/source_1f8eda807d744ca4a67bf6fc"
+      ],
+      "policyHash": "1ef51fc5660c8599e7d1ed1a7c3987a0268565ad86b98548c7c3160a70b8b0bc",
+      "origin": {
+        "start": 2402,
+        "end": 2447,
+        "textHash": "1f8eda807d744ca4a67bf6fc74928d1a329007cd34aad73b9b35b935006fd9a4"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-instructions.ts",
+      "key": "/source_61883d1b00da1c10c5200a8d",
+      "reference": [
+        "domain:project-source",
+        "/source_61883d1b00da1c10c5200a8d"
+      ],
+      "policyHash": "447b3078b63c29a0034ca3b626561ae4a7dd894b6757d426c0eeff26fb898f72",
+      "origin": {
+        "start": 2455,
+        "end": 2499,
+        "textHash": "61883d1b00da1c10c5200a8d5f16d97d6cb0b8e2f13e6560a94629cd5d232111"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-instructions.ts",
+      "key": "/source_d36226e99b019c1ed99fa238",
+      "reference": [
+        "domain:project-source",
+        "/source_d36226e99b019c1ed99fa238"
+      ],
+      "policyHash": "1df95df9ab9054898f7b799fdca4aa95ff28f3e6ea0025f8caa5f6ffdc772d58",
+      "origin": {
+        "start": 2600,
+        "end": 2648,
+        "textHash": "d36226e99b019c1ed99fa2380e90a956eaf89f88ea66c7a5f9cf85dee8ddbf74"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-instructions.ts",
+      "key": "/source_a6dc74aa7247eeb59deb0668",
+      "reference": [
+        "domain:project-source",
+        "/source_a6dc74aa7247eeb59deb0668"
+      ],
+      "policyHash": "769c268b58823f489698eed7ccf05bd60c168debc33158e9a658078ac09a7e34",
+      "origin": {
+        "start": 2742,
+        "end": 2783,
+        "textHash": "a6dc74aa7247eeb59deb066818c614d80d111268dd9c70689b1c63c6271f1fb3"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-instructions.ts",
+      "key": "/source_f4afb4c2ba588849977fe1b8",
+      "reference": [
+        "domain:project-source",
+        "/source_f4afb4c2ba588849977fe1b8"
+      ],
+      "policyHash": "1b08b63b0e34880c8c95b340d8d1954d237d3f97f5855d1f2f5d9b9515e65af1",
+      "origin": {
+        "start": 2874,
+        "end": 2920,
+        "textHash": "f4afb4c2ba588849977fe1b82822d49c19e6253e3f5cc374297594db293344dd"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-instructions.ts",
+      "key": "/source_43ca0f00a4773d45da7e1d3d",
+      "reference": [
+        "domain:project-source",
+        "/source_43ca0f00a4773d45da7e1d3d"
+      ],
+      "policyHash": "45f30c3d2f067a5631a99885b4919d281b24859934f5c4364af7a70bbb50dfb9",
+      "origin": {
+        "start": 2995,
+        "end": 3242,
+        "textHash": "43ca0f00a4773d45da7e1d3df5c4c398997bcba297be8ae17b2349944bde2bb3"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-instructions.ts",
+      "key": "/source_d9cda45c91c6ff29ea881091",
+      "reference": [
+        "domain:project-source",
+        "/source_d9cda45c91c6ff29ea881091"
+      ],
+      "policyHash": "3a4b8168d13138b3865b2f00e14d083270598be3182a1544444df39a33f163a5",
+      "origin": {
+        "start": 3315,
+        "end": 3572,
+        "textHash": "d9cda45c91c6ff29ea881091b746a363e4afbac2cd0d86d5fe1b4eddf9c1b9d1"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-instructions.ts",
+      "key": "/source_dfed801e8e9638fee596e5b4",
+      "reference": [
+        "domain:project-source",
+        "/source_dfed801e8e9638fee596e5b4"
+      ],
+      "policyHash": "d107da6307729f73174dfb0f62dca20ae7f5a0c8b280cdca93e0d7c14f41aad8",
+      "origin": {
+        "start": 3582,
+        "end": 3747,
+        "textHash": "dfed801e8e9638fee596e5b429864369d2dce23329b3e0fb197c663796a13f3a"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-instructions.ts",
+      "key": "/source_8261ade9ed0809809627111c",
+      "reference": [
+        "domain:project-source",
+        "/source_8261ade9ed0809809627111c"
+      ],
+      "policyHash": "3b27e2c50cf10a565897df9cf71f8aa90d720772c532eca1156deaa5d34639ca",
+      "origin": {
+        "start": 4042,
+        "end": 4223,
+        "textHash": "8261ade9ed0809809627111ce6732c0a0a92022753ab4045d60826c011e23b47"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-instructions.ts",
+      "key": "/source_583f82a8d1210fd265688f80",
+      "reference": [
+        "domain:project-source",
+        "/source_583f82a8d1210fd265688f80"
+      ],
+      "policyHash": "df201989848544fdc90d0fe9c3333f366ed71dd0e6e6a5a9515e3f6295ad3df8",
+      "origin": {
+        "start": 4233,
+        "end": 4601,
+        "textHash": "583f82a8d1210fd265688f80182d59b3b4227f418b4a6119790a9aa852895ae0"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-instructions.ts",
+      "key": "/source_2702670d7246710021639e4e",
+      "reference": [
+        "domain:project-source",
+        "/source_2702670d7246710021639e4e"
+      ],
+      "policyHash": "646a0d23febca8fecdcb7701a5790538bf021afaf3faddc14b6ee2a919f873ca",
+      "origin": {
+        "start": 4836,
+        "end": 5016,
+        "textHash": "2702670d7246710021639e4e766de21a21941f69e4a97a9b439504b367e7daba"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-instructions.ts",
+      "key": "/source_6184163cb57fdef4a402c2f8",
+      "reference": [
+        "domain:project-source",
+        "/source_6184163cb57fdef4a402c2f8"
+      ],
+      "policyHash": "4e0a8c3adfacf58d77d9abe7b8cb2d72664b0bfff88d54e51f983f2a9f02a623",
+      "origin": {
+        "start": 5026,
+        "end": 5098,
+        "textHash": "6184163cb57fdef4a402c2f831c5cec1e1eb1140ee801592d2bd87dc5a013ca3"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-instructions.ts",
+      "key": "/source_2be1bbae8e0004cfe3aa317a",
+      "reference": [
+        "domain:project-source",
+        "/source_2be1bbae8e0004cfe3aa317a"
+      ],
+      "policyHash": "1fa9b27fdc2dbd7fbda5737eea1b2c5d7ff9e087af02b68dd71e222e87e772e2",
+      "origin": {
+        "start": 5108,
+        "end": 5400,
+        "textHash": "a28a5a8e4c417fc7be99c5193d4681e98081d30d4fa32de1be1bef0e2eff5d18"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-instructions.ts",
+      "key": "/source_6799339e9ed730a84d73b40e",
+      "reference": [
+        "domain:project-source",
+        "/source_6799339e9ed730a84d73b40e"
+      ],
+      "policyHash": "881de65f9901c64b612ea8567cc21c2af7cd26b39ca5cd71bcd42b2e86726a8a",
+      "origin": {
+        "start": 5410,
+        "end": 5678,
+        "textHash": "6799339e9ed730a84d73b40eba2d67ef7b0dc6535b9f9ae36aeb9cbac16521c1"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-instructions.ts",
+      "key": "/source_76a8ba8a331be95012bb8308",
+      "reference": [
+        "domain:project-source",
+        "/source_76a8ba8a331be95012bb8308"
+      ],
+      "policyHash": "2b8c4bc00d12069630b9790783cb6ab865d6c0fe02bba24b58be9adb2930542b",
+      "origin": {
+        "start": 5688,
+        "end": 5884,
+        "textHash": "76a8ba8a331be95012bb830828fed92551b5f990bcaca923a2b4f42d8ace4fbd"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-instructions.ts",
+      "key": "/source_8916f4f1b2a151ff2fd07015",
+      "reference": [
+        "domain:project-source",
+        "/source_8916f4f1b2a151ff2fd07015"
+      ],
+      "policyHash": "ad395f2ff61a1a92cac040231fa527761f449c80ade65cae3cc4de596714d290",
+      "origin": {
+        "start": 5894,
+        "end": 6037,
+        "textHash": "8916f4f1b2a151ff2fd07015394ccab5b631efbbdc2fdffee31a321f5e4b387c"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-instructions.ts",
+      "key": "/source_6961bf5701ecd7813f9ea868",
+      "reference": [
+        "domain:project-source",
+        "/source_6961bf5701ecd7813f9ea868"
+      ],
+      "policyHash": "5baa1174b1257fcd9fbab8e2be4513eaa1b4045a64b68d4a44ea653caca387d3",
+      "origin": {
+        "start": 6047,
+        "end": 6172,
+        "textHash": "6961bf5701ecd7813f9ea868bb93badc80d3833376cc91c512d8608a74cb4337"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-instructions.ts",
+      "key": "/source_521ff39670f8f49210629d66",
+      "reference": [
+        "domain:project-source",
+        "/source_521ff39670f8f49210629d66"
+      ],
+      "policyHash": "10c23f05c7d50aca6d1eb499e7973fde9de9542cd9f730410ecdba11d13c56d4",
+      "origin": {
+        "start": 6182,
+        "end": 6254,
+        "textHash": "521ff39670f8f49210629d66f4d238378f4664abf123aa654d27ae18f9b0ea5a"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-instructions.ts",
+      "key": "/source_c6e1a29c4e3197ea3f8bf4aa",
+      "reference": [
+        "domain:project-source",
+        "/source_c6e1a29c4e3197ea3f8bf4aa"
+      ],
+      "policyHash": "132b233fc4a5c926dcc37a36c8acbeaa46a889d52da79f445907b030f9b6a335",
+      "origin": {
+        "start": 6264,
+        "end": 6355,
+        "textHash": "c6e1a29c4e3197ea3f8bf4aab83ed69375b2fc72aeebd5427514971a5ceee8f9"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/situation-character-permissions.ts",
+      "key": "/source_89fd9c820c9955825013c8a9",
+      "reference": [
+        "domain:project-source",
+        "/source_89fd9c820c9955825013c8a9"
+      ],
+      "policyHash": "9c4ab0b28219ecb9995e58d9c5cf0b72f914cf642a1ba44b6ea2e633b7b6766b",
+      "origin": {
+        "start": 761,
+        "end": 929,
+        "textHash": "89fd9c820c9955825013c8a99d8602383a3c4b4ee0462278c0612fa2efe20d11"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/situation-character-permissions.ts",
+      "key": "/source_23a190d0c524068b0bbeb1cf",
+      "reference": [
+        "domain:project-source",
+        "/source_23a190d0c524068b0bbeb1cf"
+      ],
+      "policyHash": "4a1e2519943b8490bc1dac6f3badeeb02c6af564cea1832710ec753743f6a2f7",
+      "origin": {
+        "start": 935,
+        "end": 1102,
+        "textHash": "23a190d0c524068b0bbeb1cfa088418f21e59e21ea765c21900e480bf47621d2"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/situation-character-permissions.ts",
+      "key": "/source_fcdcdcb09949d7fb68c7a2e4",
+      "reference": [
+        "domain:project-source",
+        "/source_fcdcdcb09949d7fb68c7a2e4"
+      ],
+      "policyHash": "e168992d1530ce7dbd73c2ffba9358b6cf417f8c3f01c3c9a7109ae3d63ba6d3",
+      "origin": {
+        "start": 1108,
+        "end": 1313,
+        "textHash": "fcdcdcb09949d7fb68c7a2e4616c30ddee79ab8f537a1572cbfd29df3d627660"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/situation-character-permissions.ts",
+      "key": "/source_e06af2e94bbc1072dbe58b6d",
+      "reference": [
+        "domain:project-source",
+        "/source_e06af2e94bbc1072dbe58b6d"
+      ],
+      "policyHash": "6d71d8f38fa990065b2f9bd9f59a266ed51cd95c5a5aa406146fb64fb40c888f",
+      "origin": {
+        "start": 1319,
+        "end": 1447,
+        "textHash": "e06af2e94bbc1072dbe58b6d571c4818bb0257f6d66661a900ea762cc5fc9636"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/situation-character-permissions.ts",
+      "key": "/source_58142103a8937ae0d357bfe7",
+      "reference": [
+        "domain:project-source",
+        "/source_58142103a8937ae0d357bfe7"
+      ],
+      "policyHash": "3e5f8012f3906365f0d534048b516ef14bfcf6455ea694ad0c928326ec61bdd1",
+      "origin": {
+        "start": 1453,
+        "end": 1590,
+        "textHash": "58142103a8937ae0d357bfe7b69726c728cca3c5cd1479b5d34dd196f587172f"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/situation-character-permissions.ts",
+      "key": "/source_fda2237b191ec52c1dee4a1b",
+      "reference": [
+        "domain:project-source",
+        "/source_fda2237b191ec52c1dee4a1b"
+      ],
+      "policyHash": "91771b896f37117426361ccfec8318f337ed212cead0c0a03a57f32183fbd1e8",
+      "origin": {
+        "start": 2096,
+        "end": 2284,
+        "textHash": "fda2237b191ec52c1dee4a1ba8fc88abe735c159e99b4455fe80016361030165"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/situation-character-permissions.ts",
+      "key": "/source_1cbff1461352bcc26f51ad69",
+      "reference": [
+        "domain:project-source",
+        "/source_1cbff1461352bcc26f51ad69"
+      ],
+      "policyHash": "c7825ba8477d1167a300617812324ee9fd46acd9b69f567c2eef1ed95fe14ab4",
+      "origin": {
+        "start": 2290,
+        "end": 2516,
+        "textHash": "1cbff1461352bcc26f51ad69a328f0ca21d2ccf28bf464dbcb4735fd70b0c864"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/situation-development.ts",
+      "key": "/source_0738d318d3fec59b0584abb6",
+      "reference": [
+        "domain:project-source",
+        "/source_0738d318d3fec59b0584abb6"
+      ],
+      "policyHash": "d38e11962be0525e1a1f83f9f8ad31ae288adb7c862654b9d3868392676f3fa8",
+      "origin": {
+        "start": 612,
+        "end": 850,
+        "textHash": "0738d318d3fec59b0584abb65ee277f239503f43da31635b23b19547e7b84bb4"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/situation-development.ts",
+      "key": "/source_e7c662a67697e80f30008d34",
+      "reference": [
+        "domain:project-source",
+        "/source_e7c662a67697e80f30008d34"
+      ],
+      "policyHash": "2da124f091284d32cf12cb784e7691b83d472d456862100ae45dfa731b19cb60",
+      "origin": {
+        "start": 856,
+        "end": 1100,
+        "textHash": "e7c662a67697e80f30008d34096d00c3763cc36b39e16b445a1b05ae5f82bb15"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/situation-development.ts",
+      "key": "/source_ff7868ead27c8b3e5632d772",
+      "reference": [
+        "domain:project-source",
+        "/source_ff7868ead27c8b3e5632d772"
+      ],
+      "policyHash": "068cf81638825b3aaed4dca52aa3e26d13f6cb046e8ab17e22b956d16f4b8ec9",
+      "origin": {
+        "start": 1106,
+        "end": 1356,
+        "textHash": "ff7868ead27c8b3e5632d772709f91464d9499f3d0f877041420b3d491ee0ae6"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/situation-development.ts",
+      "key": "/source_695409f058095859964a40e4",
+      "reference": [
+        "domain:project-source",
+        "/source_695409f058095859964a40e4"
+      ],
+      "policyHash": "d7304560d720a6b5a9b325600ce640c0d1a176b29f34c1e983d34d92446e3bc8",
+      "origin": {
+        "start": 1586,
+        "end": 1856,
+        "textHash": "695409f058095859964a40e4728e09237917e16ffe32ad046edb7fa6ab644cf9"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/situation-development.ts",
+      "key": "/source_85edf7bfd8a8a15f9abf0053",
+      "reference": [
+        "domain:project-source",
+        "/source_85edf7bfd8a8a15f9abf0053"
+      ],
+      "policyHash": "bdd97bf65e5c951f27cc21c0e5043b2907d7fbf0b91f35f637c91f815c427a90",
+      "origin": {
+        "start": 1862,
+        "end": 2018,
+        "textHash": "85edf7bfd8a8a15f9abf005386ef1db61c121d0a201b08ac2f21ce09321f33e5"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/situation-development.ts",
+      "key": "/source_f05a39557e9708b56b21ff09",
+      "reference": [
+        "domain:project-source",
+        "/source_f05a39557e9708b56b21ff09"
+      ],
+      "policyHash": "136c3973e77afa0d2547f0dccbf554488eed40f46b83920680a9b6cc761703d3",
+      "origin": {
+        "start": 2024,
+        "end": 2186,
+        "textHash": "f05a39557e9708b56b21ff09264583382b59246243e07ce55457b4f8eb9326cc"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/turn-completion.ts",
+      "key": "/source_7e10f2f1d6353756a855346e",
+      "reference": [
+        "domain:project-source",
+        "/source_7e10f2f1d6353756a855346e"
+      ],
+      "policyHash": "46e245c8808860119d5ef41e6b95722044f5b983dc092832530922e45185befd",
+      "origin": {
+        "start": 7243,
+        "end": 7605,
+        "textHash": "443701b45c431b9efd63dc65f0b8348893f40bc4a5a7a413124d92a31e736a17"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/turn-completion.ts",
+      "key": "/source_7b09aaf21c5959bce17d101e",
+      "reference": [
+        "domain:project-source",
+        "/source_7b09aaf21c5959bce17d101e"
+      ],
+      "policyHash": "ff56b018eeee1cb7f122c1b613cc40e5572b4e6cf87aa1a41f6b92e68bb8daec",
+      "origin": {
+        "start": 7658,
+        "end": 8039,
+        "textHash": "45e7bec3a56ad12d6d1adbb60316866f150ba75a19142869260f5d90e8d048ba"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/turn-end-control.ts",
+      "key": "/source_475ddf563293961c0b5d177e",
+      "reference": [
+        "domain:project-source",
+        "/source_475ddf563293961c0b5d177e"
+      ],
+      "policyHash": "e743b9e5d56cd15ff26dc63bcc86783902fe76b9e491bb2831975ec952ba1f9c",
+      "origin": {
+        "start": 7922,
+        "end": 8201,
+        "textHash": "746c72744ec3ec8218266ff9d670e35ca99ff763f8cd6b4a55242eef5889c398"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/turn-end-control.ts",
+      "key": "/source_b3a2b47dbc1b1dddbe8428ba",
+      "reference": [
+        "domain:project-source",
+        "/source_b3a2b47dbc1b1dddbe8428ba"
+      ],
+      "policyHash": "3f2235910c7db05abcb819deee4bdaa509ebc5730a30497f53c0a7305479d859",
+      "origin": {
+        "start": 8205,
+        "end": 8325,
+        "textHash": "b3a2b47dbc1b1dddbe8428bab3d599d0d363e866bd81a058f4a0c9a4ca58dd0f"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/turn-end-control.ts",
+      "key": "/source_7a660c732f96fd9b63a8abd7",
+      "reference": [
+        "domain:project-source",
+        "/source_7a660c732f96fd9b63a8abd7"
+      ],
+      "policyHash": "03f24401f5f6822dd5468758ed7458901ae7332de306306396f665a8109fc180",
+      "origin": {
+        "start": 8329,
+        "end": 8457,
+        "textHash": "7a660c732f96fd9b63a8abd70935f6bfc55150801aab8192a7e767c10050c0f5"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/turn-end-control.ts",
+      "key": "/source_7fc1b09dcfa31da1ea8c1110",
+      "reference": [
+        "domain:project-source",
+        "/source_7fc1b09dcfa31da1ea8c1110"
+      ],
+      "policyHash": "6b10db87f67831a7ffb7fbb8a78c0bcc42bab375a71b3e44ce006d80203d1aa2",
+      "origin": {
+        "start": 8528,
+        "end": 8593,
+        "textHash": "7fc1b09dcfa31da1ea8c1110d71879f14db7adaee128efaca3e9a0c45c8d678a"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/turn-end-control.ts",
+      "key": "/source_a6270249a277900b730a93a4",
+      "reference": [
+        "domain:project-source",
+        "/source_a6270249a277900b730a93a4"
+      ],
+      "policyHash": "418b5895caaa733ab4ef35ac1a56b1633d378413660514bcbf9c586a1bc7c427",
+      "origin": {
+        "start": 8597,
+        "end": 8707,
+        "textHash": "a6270249a277900b730a93a424e7a06d14ad85f50a5331a622012c48852d4f43"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/turn-end-control.ts",
+      "key": "/source_9eb2b32f67199c603ee4abdc",
+      "reference": [
+        "domain:project-source",
+        "/source_9eb2b32f67199c603ee4abdc"
+      ],
+      "policyHash": "f13ac4a44375127ad57b2590bb945039aa77bb7d3f1435cb8c1634c3364df758",
+      "origin": {
+        "start": 8711,
+        "end": 8806,
+        "textHash": "9eb2b32f67199c603ee4abdce33a6f5a2de2cd2ddbd7147cde71bbfb8f873fdc"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/turn-end-control.ts",
+      "key": "/source_fe5466a825c90fab8648d94b",
+      "reference": [
+        "domain:project-source",
+        "/source_fe5466a825c90fab8648d94b"
+      ],
+      "policyHash": "a28d275df0a7b391fc1f4d334a271a279a1d51c743d21ac20cd1ea98362c6fa6",
+      "origin": {
+        "start": 8810,
+        "end": 8930,
+        "textHash": "fe5466a825c90fab8648d94b5eb9fdc8f58b997bbe278e58d339a1efc4eea4ce"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/turn-end-control.ts",
+      "key": "/source_dac75ba5bc6f8da5f7c4ac4a",
+      "reference": [
+        "domain:project-source",
+        "/source_dac75ba5bc6f8da5f7c4ac4a"
+      ],
+      "policyHash": "cbf58b276c8337f18c19e96a441201d4f611618022f49d413e0ddd2946b7bf96",
+      "origin": {
+        "start": 8934,
+        "end": 9018,
+        "textHash": "dac75ba5bc6f8da5f7c4ac4a38e266469b5c2040ea86e9a1e501295b13b1ea78"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/turn-end-control.ts",
+      "key": "/source_2fbd64f24599a19c70ab155f",
+      "reference": [
+        "domain:project-source",
+        "/source_2fbd64f24599a19c70ab155f"
+      ],
+      "policyHash": "dfb93f732df05d5a34be01b53d872aeb6d169a9f9456e69ad0b0e74827834716",
+      "origin": {
+        "start": 9022,
+        "end": 9096,
+        "textHash": "2fbd64f24599a19c70ab155f3903a2b7af7030ce8ee07adf224a67b5125e8f7e"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/turn-end-control.ts",
+      "key": "/source_39aff3baa14b94dd5723fe1e",
+      "reference": [
+        "domain:project-source",
+        "/source_39aff3baa14b94dd5723fe1e"
+      ],
+      "policyHash": "e047ec8ed366eb5c1eb36e2d4c21d209ef1dba632f7b1f345abacf027c597f80",
+      "origin": {
+        "start": 9100,
+        "end": 9284,
+        "textHash": "465977ecffa81dce6bad4c2e2ffb9e0ee2b26a581ad7b5e2cdcd4f1cf9b6720c"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/turn-end-control.ts",
+      "key": "/source_a46ce38d216c10b1844630e7",
+      "reference": [
+        "domain:project-source",
+        "/source_a46ce38d216c10b1844630e7"
+      ],
+      "policyHash": "ba05a84167f029e05f0e489e9511a93df231f46ba7cdf84a7011305ecb9967e3",
+      "origin": {
+        "start": 9514,
+        "end": 9690,
+        "textHash": "a46ce38d216c10b1844630e72370c902c2e63548dc0056419990f04725fc55e4"
+      }
+    },
+    {
+      "path": "src/lib/character-interaction/turn-end-control.ts",
+      "key": "/source_d93b083da9a6e406e850698e",
+      "reference": [
+        "domain:project-source",
+        "/source_d93b083da9a6e406e850698e"
+      ],
+      "policyHash": "3bb3b8921779b8e6d99501cac445101e3a60bb28ea2153aa26a578ec237a88e3",
+      "origin": {
+        "start": 9694,
+        "end": 9853,
+        "textHash": "d93b083da9a6e406e850698ecbe3f87f0f073f1153ce6fd9d9d60096bd8c0f1a"
+      }
+    }
+  ],
   "parameterBoundary": "Only canonical policy is hashed; author audience and wire parameters enter after resource lookup.",
   "wholeProjectAccepted": false
 }

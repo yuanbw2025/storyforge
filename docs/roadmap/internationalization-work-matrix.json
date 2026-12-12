@@ -13124,6 +13124,20 @@
       "masterChanged": false,
       "realModelCalls": 0,
       "integratedMain": false
+    },
+    {
+      "id": "chat-policy-source-origins-20261212",
+      "date": "2026-12-12",
+      "status": "complete-within-batch-only",
+      "baseCommit": "1a1558f69",
+      "proof": "tests/fixtures/i18n/chat-policy-source-origins-20261212.json",
+      "canonicalOrigins": 330,
+      "sourceFiles": 36,
+      "keys": 326,
+      "masterChanged": false,
+      "runtimeChanged": false,
+      "realModelCalls": 0,
+      "integratedMain": false
     }
   ],
   "verificationPolicy": {
@@ -13278,7 +13292,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-12 当前：唯一六语言总表 78,121 行、468,726 格，缺译 0；App/播放器 54,883/30,208 key、510,546 个运行格，原生 1,044 格。来源增量 81,306 处，绑定 63,993；16,028 个来源角色、12,071 个来源行、30 项媒资、873 个语言规则及整体验收待处理；这些角色不是欠译或完成率。外语 ready:false，完整国际化未实现。",
+    "translationStatus": "2026-12-12 当前：唯一六语言总表 78,121 行、468,726 格，缺译 0；App/播放器 54,883/30,208 key、510,546 个运行格，原生 1,044 格。来源增量 81,306 处，绑定 64,323；15,698 个来源角色、11,745 个来源行、30 项媒资、873 个语言规则及整体验收待处理；这些角色不是欠译或完成率。外语 ready:false，完整国际化未实现。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -15887,18 +15901,18 @@
     },
     "latestScopedClosure": {
       "date": "2026-12-12",
-      "proof": "tests/fixtures/i18n/creator-controller-copy-20261212.json",
-      "scope": "Reference/style and outline fixed feedback and defaults",
+      "proof": "tests/fixtures/i18n/chat-policy-source-origins-20261212.json",
+      "scope": "Exact canonical source origins for already-native chat instructions",
       "masterRows": 78121,
       "sourceCoverage": {
         "collectedSourceRows": 62987,
-        "coveredSourceRows": 50916,
-        "unresolvedSourceRows": 12071,
+        "coveredSourceRows": 51242,
+        "unresolvedSourceRows": 11745,
         "retainedUnusedTranslationRows": 781,
         "sourceOccurrences": 81306,
-        "boundOccurrences": 63993,
+        "boundOccurrences": 64323,
         "retainedOriginalOccurrences": 1285,
-        "unresolvedOccurrences": 16028,
+        "unresolvedOccurrences": 15698,
         "missingTranslations": 0,
         "localeRulesPending": 873,
         "mediaPending": 30,

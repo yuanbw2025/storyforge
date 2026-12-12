@@ -1,0 +1,181 @@
+{
+  "schema": "storyforge.i18n.chat-policy-source-origins.v1",
+  "baseCommit": "1a1558f69",
+  "scope": "Close exact canonical literals already emitted through native chat policy readers, and retain future source/dependency checks. No new translation or runtime behavior.",
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "ef2ca6fc1920ccacaee4bdf736d223501a86be6887d2f0d7af3d1e2f89819b86",
+    "rows": 78121,
+    "cells": 468726,
+    "changed": false
+  },
+  "sourceOrigins": {
+    "files": 36,
+    "literals": 330,
+    "keys": 326,
+    "cells": 1956,
+    "match": "Actual decoded AST literal, exact span, source text hash, full compiled policy hash and existing master resource; partial literals and unrelated sources remain unresolved."
+  },
+  "preservation": {
+    "baseCommit": "1a1558f69",
+    "originCount": 330,
+    "sourceFiles": 36,
+    "canonicalKeys": 326,
+    "compiledPolicyRows": 363,
+    "compiledCells": 2178,
+    "unchangedPreviousManifestFields": [
+      "schema",
+      "entry",
+      "versions",
+      "scenarios",
+      "selectorVersions",
+      "reviewVersions",
+      "situationReviewVersions",
+      "currentSkills",
+      "reviewScenarios",
+      "runtimeVersions",
+      "runtimeScenarios",
+      "policyFeatureVectors",
+      "paragraphs",
+      "resourceKeys",
+      "cells",
+      "locales",
+      "objectiveFrameKey",
+      "parameterBoundary",
+      "wholeProjectAccepted"
+    ],
+    "unchangedDependencies": 78,
+    "correctedStaleDependency": {
+      "path": "src/i18n/project-copy-value.ts",
+      "before": "a5f36cef8e0c404c5cedf5508d4d2ceedc01fb94e4e65f87096d7487cf08dea5",
+      "current": "749e6b18f424c6c900813368dad66216b4745b1ce61567b404c3123c1c76c4db",
+      "change": "Only ProjectCopyError extends LocalizedDomainError, introduced before this batch; exact source comparison leaves every reader and other declaration unchanged.",
+      "latestDomainProof": {
+        "path": "tests/fixtures/i18n/project-error-domain-20261212.json",
+        "sha256": "0397ff455882d49a7b58dbf7ea8b5c38bde3843cd2af1b1acfefce48210df9dd",
+        "unchangedFromBase": true
+      }
+    },
+    "runtimeUnchanged": true,
+    "masterUnchanged": true,
+    "reusedRuntimeProofs": [
+      {
+        "path": "tests/fixtures/i18n/chat-runtime-instructions-20261212.json",
+        "sha256": "cea5508ca07ff2f455a2232eb5921b63d9937975072e5a0aec2a49babddf65ab",
+        "unchangedFromBase": true
+      },
+      {
+        "path": "tests/fixtures/i18n/chat-choice-review-20261212.json",
+        "sha256": "b88d7ff2cbc30afea1161af812d9e6da2dbdba4f9e2ebe17f22947f56d7cdf62",
+        "unchangedFromBase": true
+      },
+      {
+        "path": "tests/fixtures/i18n/project-error-domain-20261212.json",
+        "sha256": "0397ff455882d49a7b58dbf7ea8b5c38bde3843cd2af1b1acfefce48210df9dd",
+        "unchangedFromBase": true
+      }
+    ]
+  },
+  "sourceFiles": [
+    {
+      "path": "scripts/i18n/project-chat-action-instructions.mjs",
+      "sha256": "e12cd9069f01c1c3b228110fd9843f52e2144344769a96aa6f58832753b1d00f"
+    },
+    {
+      "path": "scripts/i18n/project-canonical-source-bindings.mjs",
+      "sha256": "8c4e19dbb31918f31abad0380717db0c272d36ec9075c319e74b5524b6d0c083"
+    },
+    {
+      "path": "scripts/i18n/project-canonical-source-bindings.test.mjs",
+      "sha256": "0beec7b8cba5c4867f94d52598fe3778ea6322aa5226e2462dc63f7324f76955"
+    },
+    {
+      "path": "scripts/quality/check-merge-scope.mjs",
+      "sha256": "5017d212a71ff48faf4f1de8e019a2d47f6824c6b1e65623c4852a021fc9529e"
+    },
+    {
+      "path": "scripts/quality/check-merge-scope.test.mjs",
+      "sha256": "816e3711d3dca96aadbc5abb61eda74bb0cf0d9473c9d06a1946c27253d2c807"
+    },
+    {
+      "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+      "sha256": "92b3e7648c6f66818dc2c4abd89c69edea077bf8992413c1191301e55fd674e8"
+    }
+  ],
+  "validation": {
+    "nodeCases": 19,
+    "routingCases": 190,
+    "lintWarnings": 0,
+    "canonicalProfileCheck": "All current canonical generators and reviewed consumers checked during the actual --reconcile-index call. 330 exact bindings reconciled; all other source spans retained.",
+    "historicalProofReuse": "Native policy assembly, choice/expression/review and error-domain checks reused only with unchanged current readers, generated runtime artifacts and exact reviewed helper comparison. No real or per-language business/model reruns.",
+    "sourceGateUnreviewedAdditions": 0,
+    "hostProjectionDifferences": 0,
+    "appTypeCheck": "Not repeated: no application TypeScript or runtime data changed.",
+    "receipts": [
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-chat-source-origins-v1/projection.log",
+        "sha256": "c02d2b753eae4d6b5a02273e2baaaf2fa651eb3b76834f25e73155199f2cd851"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-chat-source-origins-v1/node-tests.log",
+        "sha256": "28ccd756de5f626e0652c747b310c06995029f60401f35db5da2cca9c557169a"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-chat-source-origins-v1/routing-tests.log",
+        "sha256": "e0d6573ec67ff53952388f0828dd556bcff04348701fef979273c6141fb72b07"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-chat-source-origins-v1/tooling-lint.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-chat-source-origins-v1/reconcile.log",
+        "sha256": "6e5424346f830e0e29ab0f2d89375ae24f1ea4d82fcea1dcd6c37ad16d89086c"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-chat-source-origins-v1/verify.log",
+        "sha256": "f5f343d137da39e60ebdbae9e821d7623572582c06a030f6deba672fb5d87998"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-chat-source-origins-v1/preservation.json",
+        "sha256": "03fdc9922fe517697137a17d2ed2b480b6fc17436fc669d108637345ba467098"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-chat-source-origins-v1/source-gate.log",
+        "sha256": "14aca20a861f55be6941538f0a85b78cec50c04de3b86b3763163efa570fea30"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-chat-source-origins-v1/host-projection.log",
+        "sha256": "f566fefe980aa73720174a8573cc9e0062882fd12d4604e879952c447713ec66"
+      }
+    ],
+    "realModelCalls": 0,
+    "browserLaunches": 0,
+    "newBuilds": 0
+  },
+  "sourceCoverage": {
+    "collectedSourceRows": 62987,
+    "coveredSourceRows": 51242,
+    "unresolvedSourceRows": 11745,
+    "retainedUnusedTranslationRows": 781,
+    "sourceOccurrences": 81306,
+    "boundOccurrences": 64323,
+    "retainedOriginalOccurrences": 1285,
+    "unresolvedOccurrences": 15698,
+    "missingTranslations": 0,
+    "localeRulesPending": 873,
+    "mediaPending": 30,
+    "scopeErrors": 0,
+    "sourceCoverageComplete": false,
+    "wholeProjectAccepted": false
+  },
+  "sourceCoverageScope": "Historical repository census plus exact current native-origin reconciliation and changed-file refresh; not a fresh whole-repository scan.",
+  "remaining": "15,698 source roles, 873 language-sensitive rules, 30 media items and whole-product/client/player acceptance remain. Foreign ready flags remain false.",
+  "wholeProjectAccepted": false,
+  "integratedMain": false,
+  "cleanup": {
+    "newTemporaryBuilds": 0,
+    "phaseBytesRetained": 55477,
+    "retained": "Small command, preservation and verification receipts. No new browser, server, media copies or dependency directories."
+  }
+}
