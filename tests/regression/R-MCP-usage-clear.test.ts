@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { legacyDeviceMcpAuth } from '../helpers/legacy-device-mcp-auth'
 import { saveClientAccount } from '../../src/lib/account/client-account'
 import { recordUsage } from '../../src/lib/ai/usage-log'
 import { db } from '../../src/lib/db/schema'
 import { exportProjectJSON } from '../../src/lib/export/json-export'
-import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
 import { commitMcpUsageClear, findMcpUsageClear, inspectMcpUsageClear } from '../../src/lib/storyforge-mcp/usage-clear'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 
@@ -16,7 +16,7 @@ async function usage(projectId?: number) {
 }
 
 async function grant(signal = new AbortController().signal) {
-  return { ...await prepareMcpGrant('device-usage-maintenance'), expiresAt: Date.now() + 60_000, signal }
+  return { ...legacyDeviceMcpAuth('device-usage-maintenance'), expiresAt: Date.now() + 60_000, signal }
 }
 
 function operation() { return { id: 'op_' + crypto.randomUUID(), expiresAt: Date.now() + 60_000 } }

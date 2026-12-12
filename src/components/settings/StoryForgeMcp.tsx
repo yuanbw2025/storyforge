@@ -7,8 +7,6 @@ import { describeTaskLengthPlanV1 } from '../../lib/ai/author-length-intent'
 import { useAIStream } from '../../hooks/useAIStream'
 import { useTranslation } from '../../i18n'
 import { subscribeClientAccount } from '../../lib/account/client-account'
-import { ClientAccountWindowContext } from '../account/account-window'
-import { communityClientConfig } from '../../lib/community-works/config'
 import CommunitySnapshotPreview from '../community-works/CommunitySnapshotPreview'
 import { feedbackStageLabels } from '../../lib/feedback/followup-contract'
 import { ACCEPT_ATTR } from '../../lib/doc-parser'
@@ -20,13 +18,12 @@ import { McpAuthorWindow } from '../../lib/storyforge-mcp/author-window'
 import { prepareMcpGrant, readMcpAccount } from '../../lib/storyforge-mcp/authorization'
 import { captureMcpWorkshopSafeModeStartup } from '../../lib/storyforge-mcp/workshop-safe-mode'
 import {
-  mcpStdioConfiguration, openMcpWindow, publishMcpWorkshopTools, readMcpPublicCommunity, receiveMcpDelivery, replyToMcpDelivery, revokeMcpWindow,
+  mcpStdioConfiguration, openMcpWindow, publishMcpWorkshopTools, receiveMcpDelivery, replyToMcpDelivery, revokeMcpWindow,
 } from '../../lib/storyforge-mcp/channel'
 import { McpContext, type McpAuthorizationRequest, type McpConnection, type McpSettingsContext } from '../../lib/storyforge-mcp/connection-context'
 import { PROVIDER_PRESETS, type Project } from '../../lib/types'
 import { WORLD_PACKAGE_USES, type WorldPackageUse } from '../../lib/types/world-sharing'
 import { ATLAS_LAYER_LABELS, type AtlasLayers } from '../../lib/world-map/atlas/layers'
-import { IS_MODEL_DISABLED_BUILD } from '../../lib/showcase/policy'
 import { ensureFolderPermission, isFSASupported, pickFolder } from '../../lib/storage/folder-backup'
 
 
@@ -563,17 +560,6 @@ const LOCAL_GRANT_TITLES: Partial<Record<McpGrantScope, { zh: string; en: string
   library: { zh: '本机作品与世界列表', en: 'Local library' },
   'project-create': { zh: '创建新工作区', en: 'Create a workspace' },
   'project-import': { zh: '导入新工作区', en: 'Import a new workspace' },
-  'device-appearance': { zh: '本机界面外观', en: 'Device appearance' },
-  'device-model-config': { zh: '本机模型连接与预设', en: 'Local model connections and presets' },
-  'device-account': { zh: '本机登录和账号', en: 'Local sign-in and account' },
-  'device-client-update': { zh: '桌面客户端更新', en: 'Desktop client updates' },
-  'device-usage-maintenance': { zh: '本机 AI 消耗统计清空', en: 'Clearing local AI usage records' },
-  'device-cloud-backup': { zh: 'GitHub 云备份账户与本机设置', en: 'GitHub backup account and local settings' },
-  'device-community-works': { zh: '当前社区作品集账号的投稿', en: 'Submissions for the current community account' },
-  'community-works-discovery': { zh: '社区公开作品', en: 'Public community works' },
-  'device-feedback': { zh: '本机反馈与处理进展', en: 'Feedback and follow-up in this browser' },
-  'device-prompt-assets': { zh: '本机提示词模板与实验工作流', en: 'Local prompt templates and experiments' },
-  'device-workshop': { zh: '本机工坊与已安装的插件包', en: 'Local Workshop and installed plugin packages' },
 }
 const EXTENSION_CHANGE_BUTTONS = {
   enable: { zh: '信任并启用', en: 'Trust and enable' },
@@ -2974,14 +2960,12 @@ function ExtensionChangeApproval({ review, zh }: { review: NonNullable<McpApprov
   </div>
 }
 
-export default function StoryForgeMcpProvider({ children, accountOnly = false, publishRemoteContext, takeRemoteRequest }: {
+export default function StoryForgeMcpProvider({ children, publishRemoteContext, takeRemoteRequest }: {
   children?: ReactNode
-  accountOnly?: boolean
   publishRemoteContext?: (context: McpSettingsContext) => void
   takeRemoteRequest?: () => McpAuthorizationRequest | undefined
 }) {
   const navigate = useNavigate()
-  const accountWindow = useContext(ClientAccountWindowContext)
   const safePluginsInUrl = new URLSearchParams(useLocation().search).get('safe-plugins') === '1'
   const [active, setActive] = useState<McpConnection | null>(null)
   const [approvals, setApprovals] = useState<McpApproval[]>([])
@@ -3005,11 +2989,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, p
     connection.app.dispose()
     setActive(null)
     void revokeMcpWindow(connection.window).catch(() => {})
-    if (accountOnly) {
-      authorWindow.current?.close()
-      authorWindow.current = null
-    }
-  }, [accountOnly])
+  }, [])
 
   const connectionLost = useCallback((connection: McpConnection) => {
     if (current.current !== connection) return
@@ -3020,12 +3000,10 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, p
   useEffect(() => {
     const lifetime = new AbortController()
     windowLifetime.current = lifetime
-    if (!accountOnly) {
-      captureMcpWorkshopSafeModeStartup()
-      const actor = new McpAuthorWindow()
-      authorWindow.current = actor
-      void actor.start().then(() => { if (authorWindow.current === actor) setReady(true) })
-    }
+    captureMcpWorkshopSafeModeStartup()
+    const actor = new McpAuthorWindow()
+    authorWindow.current = actor
+    void actor.start().then(() => { if (authorWindow.current === actor) setReady(true) })
     const unsubscribe = subscribeClientAccount(() => {
       const connection = current.current
       if (connection && connection.app.auth.accountSession !== readMcpAccount().session) close()
@@ -3040,7 +3018,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, p
       windowLifetime.current = null
       window.removeEventListener('pagehide', close)
     }
-  }, [accountOnly, close])
+  }, [close])
 
   useEffect(() => {
     if (!active || !allowsMcpWorkshopTools(active.app.auth.capability, active.app.auth.product)) return
@@ -3092,24 +3070,13 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, p
 
   const open = useCallback(async (...[capability, projectId, pairing]: McpAuthorizationRequest) => {
     const lifetime = windowLifetime.current
-    let actor = authorWindow.current
-    if (!lifetime || (!actor && !accountOnly) || opening.current || current.current) return
-    if ((accountOnly && capability !== 'device-account') || (capability === 'device-account' && !accountWindow?.read().required)) return
+    const actor = authorWindow.current
+    if (!lifetime || !actor || opening.current || current.current) return
     opening.current = true
     setBusy(true)
     setNotice('')
     let authorized: McpConnection | undefined
     try {
-      if (capability === 'device-client-update') {
-        const bridge = window.storyforgeClient
-        if (!bridge?.updateReceipt || !(await bridge.getState()).mcpUpdateReceipts) return
-      }
-      if (!actor) {
-        actor = new McpAuthorWindow()
-        authorWindow.current = actor
-        await actor.start()
-        if (lifetime.signal.aborted || authorWindow.current !== actor) return
-      }
       const scope = await prepareMcpGrant(capability, projectId)
       const connection = await openMcpWindow(capability, scope.product, pairing)
       if (lifetime.signal.aborted || scope.accountSession !== readMcpAccount().session || authorWindow.current !== actor) {
@@ -3119,10 +3086,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, p
       const controller = new AbortController()
       const app: McpApplication = new McpApplication({
         ...scope, expiresAt: connection.expiresAt, signal: controller.signal,
-      }, actor, setApprovals, setNotice, navigate, { start: proseStream.start },
-      capability === 'community-works-discovery' ? (query, signal) => readMcpPublicCommunity(connection, query, signal) : undefined,
-      capability === 'device-account' ? accountWindow : undefined,
-      capability === 'device-client-update' ? connection.browserToken : undefined)
+      }, actor, setApprovals, setNotice, navigate, { start: proseStream.start })
       authorized = { app, window: connection, controller, workshopCatalogSequence: 0, workshopCatalogKey: '[]' }
       current.current = authorized
       if (allowsMcpWorkshopTools(capability, scope.product) && workshopPreviewEnabled()) {
@@ -3136,33 +3100,27 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, p
       if (authorized && current.current === authorized) close()
       setNotice(pairing ? (zh ? '远程配对失败。请检查 HTTPS 地址、配对码和允许的数据设备来源。'
         : 'Remote pairing failed. Check the HTTPS URL, pairing code, and allowed data device origin.')
-        : capability === 'device-community-works' && !authorized
-          ? (zh ? '请先在此窗口的社区作品集投稿界面登录，再授权管理投稿。' : 'Sign in to the community works collection in this window and authorize again.')
-          : (zh ? '无法连接到此窗口。请检查应用和项目是否已经打开。' : 'This window could not connect. Check that the application and workspace are open.'))
+        : (zh ? '无法连接到此窗口。请检查应用和项目是否已经打开。' : 'This window could not connect. Check that the application and workspace are open.'))
     } finally {
-      if (accountOnly && !current.current && actor && authorWindow.current === actor) {
-        actor.close()
-        authorWindow.current = null
-      }
       opening.current = false
       setBusy(false)
     }
-  }, [accountOnly, accountWindow, close, navigate, proseStream.start, receive, zh])
+  }, [close, navigate, proseStream.start, receive, zh])
 
   const context = useMemo<McpSettingsContext>(() => ({ connection: active, notice,
-    busy: busy || Boolean(publishRemoteContext && !ready && !accountOnly), remote: Boolean(publishRemoteContext), open, disconnect: close,
-  }), [active, notice, busy, ready, accountOnly, publishRemoteContext, open, close])
+    busy: busy || Boolean(publishRemoteContext && !ready), remote: Boolean(publishRemoteContext), open, disconnect: close,
+  }), [active, notice, busy, ready, publishRemoteContext, open, close])
   useEffect(() => { publishRemoteContext?.(context) }, [context, publishRemoteContext])
   useEffect(() => {
-    if ((!ready && !accountOnly) || !takeRemoteRequest) return
+    if (!ready || !takeRemoteRequest) return
     const request = takeRemoteRequest()
     if (request) void open(...request)
-  }, [accountOnly, open, ready, takeRemoteRequest])
+  }, [open, ready, takeRemoteRequest])
 
   const approval = approvals[0]
   const visibleApproval = approval && reviewing !== approval.operationId
   return <McpContext.Provider value={context}>
-    {accountOnly || ready ? children : !publishRemoteContext && <p role="status" className="p-5 text-sm">{zh ? '正在打开 StoryForge…' : 'Opening StoryForge…'}</p>}
+    {ready ? children : !publishRemoteContext && <p role="status" className="p-5 text-sm">{zh ? '正在打开 StoryForge…' : 'Opening StoryForge…'}</p>}
     {active && visibleApproval && <AuthorApproval key={approval.operationId} approval={approval} app={active.app}
       onReview={() => setReviewing(approval.operationId)} />}
     {active && approval && !visibleApproval && <button type="button" className="lf-action fixed bottom-4 right-4 z-40"
@@ -3202,30 +3160,21 @@ function McpRemotePairingFields({ pairing, disabled, zh }: { pairing: ReturnType
   </div>
 }
 
-export function StoryForgeMcpSettings({ project, accountOnly = false }: { project?: Project | null; accountOnly?: boolean }) {
+export function StoryForgeMcpSettings({ project }: { project?: Project | null }) {
   const context = useContext(McpContext)
   const pairing = useMcpPairingControls(context)
-  const accountWindow = useContext(ClientAccountWindowContext)
   const [copied, setCopied] = useState('')
-  const [clientUpdatesAvailable, setClientUpdatesAvailable] = useState(false)
   const [pairableProjectId, setPairableProjectId] = useState<number | null>(null)
   const projectId = project?.id
   const connectionAvailable = context !== null
   const { lang } = useTranslation()
   const zh = lang === 'zh-CN'
   useEffect(() => {
-    if (projectId == null || accountOnly || !connectionAvailable) return
+    if (projectId == null || !connectionAvailable) return
     const watch = liveQuery(() => prepareMcpGrant('workspace-read', projectId).then(() => projectId, () => null))
       .subscribe(setPairableProjectId)
     return () => watch.unsubscribe()
-  }, [projectId, accountOnly, connectionAvailable])
-  useEffect(() => {
-    const bridge = window.storyforgeClient
-    if (accountOnly || !bridge?.updateReceipt) return
-    let active = true
-    void bridge.getState().then(state => { if (active) setClientUpdatesAvailable(Boolean(state.supported && state.mcpUpdateReceipts)) }).catch(() => {})
-    return () => { active = false }
-  }, [accountOnly])
+  }, [projectId, connectionAvailable])
   if (!context) return null
   const { connection, notice, busy } = context
   const copy = async (format: 'codex' | 'vscode' | 'copilot' | 'json') => {
@@ -3279,10 +3228,6 @@ export function StoryForgeMcpSettings({ project, accountOnly = false }: { projec
         : (zh ? '选择本机客户端的授权范围。授权有效期为一小时。' : 'Choose the local client’s scope. Access lasts one hour.')}</p>
       {context.remote && <McpRemotePairingFields pairing={pairing} disabled={busy} zh={zh} />}
       <div className="flex flex-wrap gap-2 text-sm">
-        {accountWindow?.read().required && <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-account') }}>
-          {zh ? '授权管理本机登录' : 'Authorize local account actions'}
-        </button>}
-        {!accountOnly && <>
         <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('library') }}>
           {zh ? '授权浏览本机作品列表' : 'Authorize local library access'}
         </button>
@@ -3303,39 +3248,6 @@ export function StoryForgeMcpSettings({ project, accountOnly = false }: { projec
         <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('project-create') }}>
           {zh ? '授权创建新工作区' : 'Authorize workspace creation'}
         </button>
-        <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-appearance') }}>
-          {zh ? '授权调整本机外观' : 'Authorize device appearance changes'}
-        </button>
-        {clientUpdatesAvailable && <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-client-update') }}>
-          {zh ? '授权桌面客户端更新' : 'Authorize desktop client updates'}
-        </button>}
-        {!IS_MODEL_DISABLED_BUILD && <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-model-config') }}>
-          {zh ? '授权管理本机模型配置' : 'Authorize local model configuration'}
-        </button>}
-        {!IS_MODEL_DISABLED_BUILD && <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-usage-maintenance') }}>
-          {zh ? '授权清空本机 AI 消耗记录' : 'Authorize clearing local AI usage records'}
-        </button>}
-        <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-cloud-backup') }}>
-          {zh ? '授权管理 GitHub 云备份' : 'Authorize GitHub cloud backups'}
-        </button>
-        {communityClientConfig() && <>
-          <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('community-works-discovery') }}>
-            {zh ? '授权浏览社区公开作品' : 'Authorize public community reading'}
-          </button>
-          <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-community-works') }}>
-            {zh ? '授权管理社区作品集投稿' : 'Authorize community submissions'}
-          </button>
-        </>}
-        <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-feedback') }}>
-          {zh ? '授权管理本机反馈' : 'Authorize feedback in this browser'}
-        </button>
-        <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-prompt-assets') }}>
-          {zh ? '授权管理本机提示词模板与工作流' : 'Authorize local prompt assets'}
-        </button>
-        <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-workshop') }}>
-          {zh ? '授权管理本机工坊插件包' : 'Authorize local Workshop packages'}
-        </button>
-        </>}
       </div>
     </>}
     {notice && <p role="status" className="mt-2 text-sm">{notice}</p>}

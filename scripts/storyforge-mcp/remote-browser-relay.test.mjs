@@ -42,6 +42,7 @@ test('one HTTPS audience serves only its explicit StoryForge browser window', { 
   assert.equal(denied.headers.get('access-control-allow-origin'), null)
   assert.equal((await route('open', { ...open, pairingCode: randomBytes(32).toString('base64url') })).status, 403)
   assert.equal((await route('open', { ...open, scope: 'unknown' })).status, 400)
+  assert.equal((await route('open', { pairingCode, scope: 'device-account' })).status, 400)
   const [first, second] = await Promise.all([route('open', open), route('open', open)])
   const paired = [first, second].find(response => response.ok)
   assert.ok(paired)

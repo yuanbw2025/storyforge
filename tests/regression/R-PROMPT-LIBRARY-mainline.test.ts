@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { legacyDeviceMcpAuth } from '../helpers/legacy-device-mcp-auth'
 import { db } from '../../src/lib/db/schema'
 import { CRAFT_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds-craft'
 import { SYSTEM_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds'
@@ -6,7 +7,6 @@ import { NOVEL_CONTENT_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds-novel'
 import { usePromptStore } from '../../src/stores/prompt'
 import { CONTEXT_SOURCE_BY_KEY } from '../../src/lib/registry/context-sources'
 import { assembleBoundPrompt, promptTemplateMatchesWork } from '../../src/lib/ai/prompt-variable-bindings'
-import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
 import { changeMcpPromptAsset, listMcpPromptAssets, readMcpPromptAsset, recoverMcpPromptAssetChange } from '../../src/lib/storyforge-mcp/prompt-assets'
 import { decodePromptTemplateExchange } from '../../src/lib/ai/prompt-template-exchange'
 import type { PromptTemplate, Work } from '../../src/lib/types'
@@ -25,7 +25,7 @@ describe('小说创作 Prompt 内容回归主模板体系', () => {
     const store = usePromptStore.getState()
     const builtin = SYSTEM_PROMPT_SEEDS.find(seed => seed.moduleKey === 'worldview.dimension' && seed.isActive)!
     const defaultId = await store.saveTemplate({ ...builtin, scope: 'system', isActive: true, createdAt: 1, updatedAt: 1 })
-    const grant = await prepareMcpGrant('device-prompt-assets')
+    const grant = legacyDeviceMcpAuth('device-prompt-assets')
     const authFor = (signal: AbortSignal) => ({ ...grant, signal, expiresAt: Date.now() + 20_000 })
     const auth = authFor(new AbortController().signal)
     const list = () => listMcpPromptAssets(auth, { moduleKey: 'worldview.dimension' })

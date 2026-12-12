@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { legacyDeviceMcpAuth } from '../helpers/legacy-device-mcp-auth'
 import { db } from '../../src/lib/db/schema'
 import { useWorkflowStore } from '../../src/stores/workflow'
 import type { PromptWorkflow } from '../../src/lib/types/workflow'
@@ -7,7 +8,6 @@ import {
   parseImportedWorkflows,
   serializeWorkflows,
 } from '../../src/lib/workflow/import-export'
-import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
 import { changeMcpPromptWorkflow, listMcpPromptWorkflows, readMcpPromptWorkflow, recoverMcpPromptWorkflowChange } from '../../src/lib/storyforge-mcp/prompt-workflows'
 
 function graphWorkflow(name = '可视化工作流'): PromptWorkflow {
@@ -67,7 +67,7 @@ describe('FLOW-1 · 工作流图持久化与专用导入导出', () => {
   })
 
   it('MCP reads and manages the exact native prompt workflow without modifying the original graph', async () => {
-    const auth = { ...await prepareMcpGrant('device-prompt-assets'), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
+    const auth = { ...legacyDeviceMcpAuth('device-prompt-assets'), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
     const graph = graphWorkflow()
     const created = await changeMcpPromptWorkflow(auth, { requestKey: 'fixture-workflow-new', change: {
       kind: 'create', content: { ...graph },

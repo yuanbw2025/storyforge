@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { legacyDeviceMcpAuth } from '../helpers/legacy-device-mcp-auth'
 import { getModelPreset, MODEL_CONTEXT_PRESETS } from '../../src/lib/ai/context-budget'
 import { normalizeProviderModel, PROVIDER_MODELS, PROVIDER_PRESETS } from '../../src/lib/types'
 
@@ -23,7 +24,6 @@ afterEach(() => {
 describe('R-AI-CONFIG · API Key 存储策略', () => {
   it('MCP only changes confirmed native model preferences and returns a redacted view', async () => {
     const store = await freshStore()
-    const { prepareMcpGrant } = await import('../../src/lib/storyforge-mcp/authorization')
     const { changeMcpModelSettings, describeMcpModelSettings, previewMcpModelSettings } =
       await import('../../src/lib/storyforge-mcp/model-settings')
     const key = 'fixture-key-only-in-this-browser'
@@ -33,7 +33,7 @@ describe('R-AI-CONFIG · API Key 存储策略', () => {
     store.getState().setTaskRoute('creation', presetId)
     store.getState().setWorkCoverPresetId(presetId)
     const controller = new AbortController()
-    const auth = { ...await prepareMcpGrant('device-model-config'), signal: controller.signal, expiresAt: Date.now() + 20_000 }
+    const auth = { ...legacyDeviceMcpAuth('device-model-config'), signal: controller.signal, expiresAt: Date.now() + 20_000 }
     const view = await describeMcpModelSettings(auth)
     expect(view.presets).toEqual([{ id: presetId, name: '沙盒连接', provider: 'custom', model: 'test-model', credentialConfigured: true }])
     const { revision, ...publicView } = view
@@ -56,10 +56,9 @@ describe('R-AI-CONFIG · API Key 存储策略', () => {
 
   it('MCP reads the native retirement plan only for the configured official model', async () => {
     const store = await freshStore()
-    const { prepareMcpGrant } = await import('../../src/lib/storyforge-mcp/authorization')
     const { describeMcpModelSettings } = await import('../../src/lib/storyforge-mcp/model-settings')
     const { getModelRetirementPlan } = await import('../../src/lib/ai/provider-model-lifecycle')
-    const auth = { ...await prepareMcpGrant('device-model-config'), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
+    const auth = { ...legacyDeviceMcpAuth('device-model-config'), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
     const apiKey = 'synthetic-not-a-provider-credential'
     store.getState().setConfig({ ...PROVIDER_PRESETS.qwen, provider: 'qwen', model: 'qwen-max', apiKey })
     const official = store.getState().config
@@ -80,14 +79,13 @@ describe('R-AI-CONFIG · API Key 存储策略', () => {
 
   it('MCP uses the native fixed connection probe and reports an unknown dispatched result without replay', async () => {
     const store = await freshStore()
-    const { prepareMcpGrant } = await import('../../src/lib/storyforge-mcp/authorization')
     const { describeMcpModelSettings, previewMcpModelConnection, testMcpModelConnection } =
       await import('../../src/lib/storyforge-mcp/model-settings')
     const { getLogs } = await import('../../src/lib/ai/logger')
     const origin = 'https://native-probe.example.invalid'
     const privateKey = 'fixture-private-test-key'
     store.getState().setConfig({ provider: 'custom', model: 'fixture-model', baseUrl: origin + '/v1', apiKey: privateKey })
-    const auth = { ...await prepareMcpGrant('device-model-config'), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
+    const auth = { ...legacyDeviceMcpAuth('device-model-config'), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
     const { revision } = await describeMcpModelSettings(auth)
     const input = { requestKey: 'fixture-short-probe', expectedRevision: revision }
     const preview = await previewMcpModelConnection(auth, input)
@@ -113,7 +111,6 @@ describe('R-AI-CONFIG · API Key 存储策略', () => {
 
   it('MCP reads real native provider metadata and local usage with only scoped disclosures', async () => {
     const store = await freshStore()
-    const { prepareMcpGrant } = await import('../../src/lib/storyforge-mcp/authorization')
     const { describeMcpModelSettings, readMcpModelUsage, refreshMcpModelMetadata } =
       await import('../../src/lib/storyforge-mcp/model-settings')
     const { db } = await import('../../src/lib/db/schema')
@@ -126,7 +123,7 @@ describe('R-AI-CONFIG · API Key 存储策略', () => {
         key: 'one-model', type: 'llm', loaded_instances: [{ config: { context_length: 16384 } }],
       }] }))
     vi.stubGlobal('fetch', fixture)
-    const auth = { ...await prepareMcpGrant('device-model-config'), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
+    const auth = { ...legacyDeviceMcpAuth('device-model-config'), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
     const { revision } = await describeMcpModelSettings(auth)
     const list = await refreshMcpModelMetadata(auth, { requestKey: 'fixture-native-list', expectedRevision: revision, metadata: { kind: 'models' } })
     expect(list).toEqual({ state: 'completed', result: { models: ['one-model', 'two-model'], nextOffset: null, total: 2 } })
@@ -154,11 +151,10 @@ describe('R-AI-CONFIG · API Key 存储策略', () => {
 
   it('MCP keeps author-entered connection credentials inside the existing browser store', async () => {
     const store = await freshStore()
-    const { prepareMcpGrant } = await import('../../src/lib/storyforge-mcp/authorization')
     const { describeMcpModelSettings, editMcpModelConnection, previewMcpModelConnectionEdit } =
       await import('../../src/lib/storyforge-mcp/model-settings')
     const { parseMcpTool } = await import('../../scripts/storyforge-mcp/catalog.mjs')
-    const auth = { ...await prepareMcpGrant('device-model-config'), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
+    const auth = { ...legacyDeviceMcpAuth('device-model-config'), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
     const { revision } = await describeMcpModelSettings(auth)
     const request = { requestKey: 'fixture-native-connection', expectedRevision: revision, connection: 'chat' as const }
     const secret = 'fixture-author-only-secret'
@@ -181,7 +177,6 @@ describe('R-AI-CONFIG · API Key 存储策略', () => {
 
   it('MCP exposes a Codex connection state while keeping the author login URL local', async () => {
     const store = await freshStore()
-    const { prepareMcpGrant } = await import('../../src/lib/storyforge-mcp/authorization')
     const { controlMcpCodexConnection, describeMcpModelSettings, readMcpCodexStatus, refreshMcpModelMetadata } =
       await import('../../src/lib/storyforge-mcp/model-settings')
     const { readLocalCodexHandoff } = await import('../../src/lib/ai/codex-connection')
@@ -198,7 +193,7 @@ describe('R-AI-CONFIG · API Key 存储策略', () => {
       throw new Error('unexpected path')
     })
     vi.stubGlobal('fetch', fixture)
-    const auth = { ...await prepareMcpGrant('device-model-config'), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
+    const auth = { ...legacyDeviceMcpAuth('device-model-config'), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
     const { revision } = await describeMcpModelSettings(auth)
     const expectedRevision = revision
     expect(await readMcpCodexStatus(auth)).toEqual({ state: 'login-required', activeRequestCount: 0, connectionRevision: head })

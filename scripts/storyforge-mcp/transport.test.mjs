@@ -6,18 +6,23 @@ import { fileURLToPath } from 'node:url'
 import { Client, SUBSCRIPTION_ID_META_KEY } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { createStoryForgeMcpBroker } from './broker.mjs'
-import { listMcpTools, parseMcpTool } from './catalog.mjs'
-import { createStoryForgeMcpHttpHandler, SOURCE_MCP_PATH } from './http.mjs'
+import { listMcpTools, MCP_GRANT_SCOPES, parseMcpTool } from './catalog.mjs'
+import { browserOperation, createStoryForgeMcpHttpHandler, SOURCE_MCP_PATH } from './http.mjs'
 import { WORKSHOP_TOOL_CHUNK_SIZE } from './workshop-tools.mjs'
 
-test('the broker does not grant MCP access to product play or recruitment', t => {
+test('the broker only grants MCP access to authoring projects', t => {
   const broker = createStoryForgeMcpBroker()
   t.after(() => broker.close())
+  assert.deepEqual(MCP_GRANT_SCOPES, ['library', 'project-create', 'project-import',
+    'workspace-read', 'workspace-author', 'workspace-lifecycle'])
   for (const [scope, product] of [
     ['community-lfg-discovery', 'platform.marketplace'],
     ['community-lfg-account', 'upper.ttrpg'],
     ['workspace-ttrpg-online', 'upper.ttrpg'],
     ['device-example-play', undefined],
+    ...['device-appearance', 'device-account', 'device-client-update', 'device-model-config', 'device-usage-maintenance',
+      'device-cloud-backup', 'device-community-works', 'community-works-discovery', 'device-feedback',
+      'device-prompt-assets', 'device-workshop'].map(scope => [scope, undefined]),
   ]) {
     assert.throws(() => broker.open('project-window', scope, product))
     assert.deepEqual(listMcpTools(scope, product), [])
@@ -32,63 +37,17 @@ test('the broker does not grant MCP access to product play or recruitment', t =>
   }
 })
 
-test('public community relay uses its native catalog without account credentials and gates both sides of the request', { timeout: 10_000 }, async t => {
+test('a project browser cannot open or use the former public community MCP scope', async t => {
   const broker = createStoryForgeMcpBroker()
-  const galleryOrigin = 'https://public-community.example.invalid'
-  const browserLaunch = { command: process.execPath, args: [], env: {} }
-  const handler = createStoryForgeMcpHttpHandler({ broker, path: SOURCE_MCP_PATH, browserLaunch, galleryOrigin })
-  const server = createServer((req, res) => handler(req, res, () => res.writeHead(404).end()))
-  t.after(() => { broker.close(); server.closeAllConnections(); server.close() })
-  server.listen(0, '127.0.0.1')
-  await once(server, 'listening')
-  const address = server.address()
-  assert.ok(address && typeof address !== 'string')
-  const localOrigin = 'http://127.0.0.1:' + address.port
-  const entered = Promise.withResolvers()
-  const finish = Promise.withResolvers()
-  const localFetch = fetch
-  const upstream = t.mock.method(globalThis, 'fetch', async (url, options) => {
-    assert.equal(url.origin, galleryOrigin)
-    assert.equal(options.method, 'GET')
-    assert.equal(options.credentials, 'omit')
-    assert.equal(options.redirect, 'error')
-    assert.deepEqual(options.headers, { Accept: 'application/json' })
-    if (url.pathname.endsWith('/unpublished')) return Response.json({ private: 'not public' }, { status: 404 })
-    if (url.pathname.endsWith('/login-required')) return Response.json({ private: 'account required' }, { status: 401 })
-    assert.equal(url.pathname, '/api/community/v1/publications')
-    assert.deepEqual([...url.searchParams], [['kind', 'novel'], ['q', '海 雾?'], ['offset', '1']])
-    entered.resolve()
-    await finish.promise
-    return Response.json({ items: [], nextOffset: null })
-  })
-  /** @param {string} operation @param {object} body @param {string} [credential] @param {string} [sender] */
-  const post = (operation, body, credential, sender = localOrigin) => localFetch(localOrigin + SOURCE_MCP_PATH + '/browser/' + operation, {
-    method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json', Origin: sender,
-      'Sec-Fetch-Site': 'same-origin', ...(credential ? { Authorization: 'Bearer ' + credential } : {}) },
-  })
-  const grant = await (await post('open', { scope: 'community-works-discovery' })).json()
-  const submissions = await (await post('open', { scope: 'device-community-works' })).json()
-  const list = { operation: 'list', kind: 'novel', q: '海 雾?', offset: 1 }
-  assert.equal((await post('public-community-read', list, grant.accessToken)).status, 403)
-  assert.equal((await post('public-community-read', list, submissions.browserToken)).status, 403)
-  assert.equal((await post('public-community-read', list, grant.browserToken, 'https://foreign.example')).status, 403)
-  assert.equal((await post('public-community-read', { ...list, url: 'https://other.example' }, grant.browserToken)).status, 400)
+  t.after(() => broker.close())
+  const request = { broker, owner: 'project-window', galleryOrigin: 'https://public-community.example.invalid' }
+  assert.throws(() => browserOperation({ ...request, operation: 'open', input: { scope: 'community-works-discovery' } }),
+    { status: 400 })
+  const project = broker.open(request.owner, 'workspace-read', 'independent.longform')
+  const upstream = t.mock.method(globalThis, 'fetch', async () => Response.json({ items: [] }))
+  assert.throws(() => browserOperation({ ...request, operation: 'public-community-read', browserToken: project.browserToken,
+    input: { operation: 'list' } }), { status: 403 })
   assert.equal(upstream.mock.callCount(), 0)
-  for (const slug of ['unpublished', 'login-required']) {
-    const result = await (await post('public-community-read', { operation: 'detail', slug }, grant.browserToken)).json()
-    assert.equal(result.state, 'not_available')
-    assert.equal(result.body, undefined)
-  }
-  const inFlight = post('public-community-read', list, grant.browserToken)
-  await entered.promise
-  try { assert.equal((await post('revoke', {}, grant.browserToken)).status, 200) }
-  finally { finish.resolve() }
-  assert.equal((await inFlight).status, 403)
-  assert.equal(upstream.mock.callCount(), 3)
-  const galleryTools = listMcpTools('community-works-discovery').filter(tool => tool.name.startsWith('storyforge_community_'))
-  assert.equal(galleryTools.length, 4)
-  assert.ok(galleryTools.every(tool => tool.annotations?.readOnlyHint === true && tool.annotations.openWorldHint === true))
-  assert.ok(!listMcpTools('device-community-works').some(tool => galleryTools.some(publicTool => publicTool.name === tool.name)))
 })
 
 test('SDK stdio discovery and delivery use separate, scope-bound window and agent tokens', async t => {
@@ -217,6 +176,8 @@ test('project scopes keep project import and maps and reject direct product call
     assert.ok(listMcpTools('workspace-author', product).some(tool => tool.name === 'storyforge_world_map_generate'))
   }
   for (const [product, name] of [
+    ['independent.longform', 'storyforge_community_work_preview'],
+    ['independent.longform', 'storyforge_community_work_submit'],
     ['world-engine', 'storyforge_product_runtime_create'],
     ['world-engine', 'storyforge_world_release_open_product'],
     ['world-engine', 'storyforge_adventure_package_export'],

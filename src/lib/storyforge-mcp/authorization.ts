@@ -83,12 +83,6 @@ export function workspaceProduct(owner: WorkspaceOwnershipResolution): StoryForg
 export async function prepareMcpGrant(capability: McpGrantScope, projectId?: number) {
   if (!MCP_GRANT_SCOPES.includes(capability)) throw mcpUnavailable()
   const account = readMcpAccount()
-  if (capability === 'device-community-works') {
-    const { readMcpCommunitySession } = await import('./community-works')
-    const { user } = await readMcpCommunitySession()
-    return { capability, scopeKey: [capability, account.id, user.id].join(':'),
-      accountSession: account.session, communityAccountId: user.id }
-  }
   if (capability !== 'workspace-read' && capability !== 'workspace-author' && capability !== 'workspace-lifecycle') {
     return { capability, scopeKey: capability + ':' + account.id, accountSession: account.session }
   }

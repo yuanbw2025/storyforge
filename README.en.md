@@ -205,27 +205,7 @@ Smart rename supports characters, locations and codex entries. Request the nativ
 
 Use `storyforge_extension_tool_stop_wait` to stop the local wait for a Workshop tool and read its saved status. With a remote task ID, request a separate task query or cancellation.
 
-Choose **Authorize device appearance changes** to let a client read the current language, theme, workspace opacity, and the editor's font, font size, line spacing and paragraph spacing. The author confirms each change in StoryForge. Typography preferences stay on this device and apply to open editors.
-
-Choose **Authorize local account actions** on the sign-in screen or in Settings. The client can read the sign-in state and ask the author to open email verification, enter existing local work, or sign out. Enter your email and code in StoryForge. Authorize a new connection after changing the signed-in identity or entering the workbench from the sign-in screen.
-
-The same authorization lets the client read the app's offline agreement, its official privacy links, and this browser's current consent and diagnostics settings.
-
-In a desktop release with client updates, choose **Authorize desktop client updates** to read the running version and request a check, download, or installation of an official update. Download and installation also require confirmation in the system dialog. Keep the operation ID, then reauthorize with the same account after restarting to check the installer handoff receipt and running version.
-
-Choose **Authorize local model configuration** to inspect models, presets, task routing, capacity evidence, and recorded usage for the device or a selected project. The author confirms changes to the exchange rate used by the usage display.
-
-Choose **Authorize clearing local AI usage records** to preview a clear for one workspace or the whole browser profile. The author reviews the number of records and confirms in StoryForge. Keep the operation ID to read the receipt after authorizing the same account again in that browser profile.
-
 To delete a workspace or one of its works, choose **Authorize deletion in this workspace**. The client previews the deletion, and the author reviews the target and backup options in StoryForge. Keep the operation ID. For 24 hours after the original request, the same author can authorize a fresh library connection and retrieve the local receipt with that ID.
-
-When the community works collection is available, clients can preview selected chapters or reference-book analyses from a longform workspace. Before submitting, the author reviews the exact content, public pen name, license and publication rights in StoryForge. The submission receipt records its moderation status. After signing in to the community account, choose **Authorize community submissions** to check status or approve a withdrawal or appeal.
-
-Choose **Authorize public community reading** to search the public catalog, read published novel chapters and book analyses in segments, and get links to the original reader. Continuations are tied to the same published revision. This connection uses the service's anonymous reading access.
-
-Choose **Authorize feedback in this browser** to prepare a bug report or feature suggestion and view the local feedback inbox. The author reviews the text, selects screenshots and confirms submission in StoryForge. With follow-up enabled, the same feedback receipt can be checked, marked as read or withdrawn from follow-up. Keep the original operation ID if the outcome of a submission is uncertain.
-
-The client can also request a redacted failure summary. Review the preview in StoryForge to share its JSON as a temporary attachment with the authorized client. View launcher details locally in the app.
 
 #### Connect from another device
 

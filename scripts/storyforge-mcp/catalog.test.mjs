@@ -79,14 +79,15 @@ test('each discoverable fixed tool has an argument type and an application comma
   assert.ok(ts.isObjectLiteralExpression(registry))
   const registered = registry.properties.filter(ts.isPropertyAssignment)
     .map(({ name }) => ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : '')
-  assert.deepEqual(registered.sort(), [...names].sort(), 'The registry contains tools outside the project scopes')
+  const entries = new Set(registered)
+  assert.deepEqual([...names].filter(name => !entries.has(name)), [], 'Discovered tools lack a registry entry')
 
   const types = parseSource('./catalog.d.mts').statements.filter(ts.isInterfaceDeclaration)
     .find(node => node.name.text === 'McpToolArguments')
   assert.ok(types)
   const typed = types.members.filter(ts.isPropertySignature)
     .map(({ name }) => ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : '')
-  assert.deepEqual([...names].sort(), typed.sort(), 'Fixed discovery and McpToolArguments differ')
+  assert.deepEqual(registered.sort(), typed.sort(), 'Fixed registry and McpToolArguments differ')
 
   // A command reference does not certify native behavior or every permission and lifecycle branch.
   const handled = executableToolNames()

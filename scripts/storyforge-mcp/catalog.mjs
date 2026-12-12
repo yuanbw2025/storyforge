@@ -17,7 +17,7 @@ const communityGallery = ['community-works-discovery']
 const feedback = ['device-feedback']
 const promptAssets = ['device-prompt-assets']
 const workshop = ['device-workshop']
-export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...clientAccount, ...clientUpdate, ...modelConfig, ...usageMaintenance, ...cloudBackup, ...communityWorks, ...communityGallery, ...feedback, ...promptAssets, ...workshop])
+export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle])
 const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)
 const usageClearTarget = z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('device') }),
   z.strictObject({ kind: z.literal('project'), projectId: id })])
@@ -3310,11 +3310,12 @@ function toolAppliesToProduct(name, product) {
   return required === undefined || /** @type {readonly string[]} */ (required).includes(product)
 }
 
-const derivedProductTools = [
+const nonProjectToolPrefixes = [
   'storyforge_adventure_',
   'storyforge_avg_',
   'storyforge_chat_',
   'storyforge_community_lfg_',
+  'storyforge_community_work_',
   'storyforge_device_example',
   'storyforge_open_world_',
   'storyforge_product_',
@@ -3324,7 +3325,7 @@ const derivedProductTools = [
 
 /** @param {string} name */
 export function isProjectMcpTool(name) {
-  return name !== 'storyforge_world_release_open_product' && !derivedProductTools.some(prefix => name.startsWith(prefix))
+  return name !== 'storyforge_world_release_open_product' && !nonProjectToolPrefixes.some(prefix => name.startsWith(prefix))
 }
 
 /** @param {string} scope @param {string} name @param {string[]} toolScopes @param {string | undefined} product */
