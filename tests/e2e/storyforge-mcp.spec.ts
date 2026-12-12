@@ -3145,10 +3145,36 @@ test('MCP creates and switches native works in one world with a recoverable auth
   } finally { await client.close() }
 })
 
-test('MCP imports a native backup through the installed VS Code tool host', async ({ page }, info) => {
+test('MCP imports a native backup and exports both project maps through the installed VS Code tool host', async ({ page }, info) => {
   const executablePath = process.env.STORYFORGE_VSCODE_EXECUTABLE
   test.skip(process.platform !== 'linux' || !executablePath, 'Run with an installed VS Code executable and Xvfb on Linux.')
-  test.setTimeout(200_000)
+  test.setTimeout(260_000)
+  const mapModel = { provider: 'ollama' as const, baseUrl: 'http://localhost:1234/v1', model: 'storyforge-vscode-map-e2e' }
+  const maps = {
+    longform: { purpose: 'independent-work', seed: 'vscode-mcp-longform', overview: '长篇原生地理：落灯湾只有一条潮汐航道。', nodeName: '', modelCalls: 0 },
+    world: { purpose: 'world-engine', seed: 'vscode-mcp-world', overview: '独立世界原生地理：云栖群岛由岬桥相连。', nodeName: '', modelCalls: 0 },
+  }
+  await page.context().addInitScript(config => {
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ ...config, apiKey: '', temperature: 0, maxTokens: 0 }))
+  }, mapModel)
+  await page.context().route(mapModel.baseUrl + '/chat/completions', async route => {
+    const request = JSON.stringify(route.request().postDataJSON())
+    const matched = Object.values(maps).filter(map => request.includes(map.overview))
+    expect(matched).toHaveLength(1)
+    const map = matched[0]
+    expect(map.nodeName).toBeTruthy()
+    map.modelCalls++
+    const content = JSON.stringify({
+      seed: map.seed, mapName: map.nodeName, pointCount: 5000,
+      landRatio: 0.68, continentCount: 1, stateCount: 2, burgDensity: 0.2,
+      temperatureShift: 0, precipitationFactor: 1, heightmapTemplate: 'pangea', namingStyle: 'chinese',
+      stateNames: ['起风之陆', '冷潮之陆'], burgNames: ['灯塔港', '听海城'], riverNames: ['溯湾河'],
+      spatialEntities: [], spatialRelations: [],
+    })
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 200, completion_tokens: 80, total_tokens: 280 } } })
+  })
+  await installBrowserServiceCapacityFixtureV1(page, mapModel, 64000)
   await openHome(page)
   const fixture = await createFixture(page, 'independent-work', 'VS Code 实际导入')
   await page.getByRole('button', { name: '授权导入新工作区', exact: true }).click()
@@ -3175,19 +3201,86 @@ test('MCP imports a native backup through the installed VS Code tool host', asyn
   try {
     const window = await editor.firstWindow()
     await window.locator('.monaco-workbench').waitFor({ state: 'visible', timeout: 30_000 })
-    const readEvidence = async (name: string) => {
-      try { return JSON.parse(await readFile(resolve(evidence, name + '.json'), 'utf8')) as ToolResponse }
+    const readEvidence = async <T = ToolResponse>(name: string): Promise<T | undefined> => {
+      try { return JSON.parse(await readFile(resolve(evidence, name + '.json'), 'utf8')) as T }
       catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error }
     }
-    const waitForEvidence = async (name: string) => {
-      let found: ToolResponse | undefined
+    const waitForEvidence = async <T = ToolResponse>(name: string) => {
+      let found: T | undefined
       await expect.poll(async () => {
         const failure = await readEvidence('error')
         if (failure) throw Error(failure.message)
-        found = await readEvidence(name)
+        found = await readEvidence<T>(name)
         return Boolean(found)
       }, { timeout: 45_000 }).toBe(true)
       return found!
+    }
+    type MapProof = {
+      identity: { projectId: number; workspaceUid: string; purpose: string; worldCode: string }
+      worldNodeId: number; otherWorldNodeId: number; rejectedOtherWorld: boolean; rejectedGeneration: string
+      candidateConfigSha256: string; mapRevision: string; pngFile: string; pngSha256: string
+      width: number; height: number; attachmentsReleased: boolean
+    }
+    const verifyNativeMap = async (tab: Page, name: keyof typeof maps, projectId: number, worldNodeId: number, otherWorldNodeId: number) => {
+      const confirm = tab.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+      const approve = () => confirm.getByRole('button', { name: '确认执行', exact: true }).click()
+      const requested = async (step: string) => {
+        expect(await waitForEvidence(name + '-' + step + '-request')).toMatchObject({
+          state: 'awaiting_author', operationId: expect.any(String),
+        })
+      }
+      await requested('geography')
+      await approve()
+      await requested('refuse')
+      expect(maps[name].modelCalls).toBe(0)
+      await confirm.getByRole('button', { name: '拒绝请求', exact: true }).click()
+      expect((await waitForEvidence(name + '-refuse-settled')).state).toBe('cancelled')
+      await requested('generate')
+      expect(maps[name].modelCalls).toBe(0)
+      await expect(confirm.getByText(/storyforge-vscode-map-e2e/)).toBeVisible()
+      await approve()
+      await requested('candidate')
+      await approve()
+      await requested('adopt')
+      await confirm.getByRole('button', { name: '打开地图查看', exact: true }).click()
+      await expect(tab.getByText('地图候选尚未写入', { exact: true })).toBeVisible()
+      await tab.getByRole('button', { name: '查看 MCP 请求', exact: true }).click()
+      await approve()
+      await requested('png')
+      await approve()
+      const proof = await waitForEvidence<MapProof>(name + '-map')
+      expect(proof).toMatchObject({ identity: { projectId, purpose: maps[name].purpose },
+        worldNodeId, otherWorldNodeId, rejectedOtherWorld: true, attachmentsReleased: true })
+      expect(proof.width).toBeGreaterThan(1)
+      expect(proof.height).toBeGreaterThan(1)
+      await tab.evaluate(async () => { await document.fonts.ready })
+      const [download] = await Promise.all([
+        tab.waitForEvent('download'), tab.getByRole('button', { name: '导出高清', exact: true }).click(),
+      ])
+      const nativePng = await readFile((await download.path())!)
+      await download.delete()
+      expect(createHash('sha256').update(nativePng).digest('hex')).toBe(proof.pngSha256)
+      expect(nativePng.equals(await readFile(resolve(evidence, proof.pngFile)))).toBe(true)
+      await tab.reload()
+      await expect(tab.getByRole('button', { name: 'AI 重新生成', exact: true })).toBeVisible({ timeout: 20_000 })
+      const saved = await tab.evaluate(async id => {
+        const dbPath = '/storyforge/src/lib/db/schema.ts'
+        const mapPath = '/storyforge/src/lib/world-map/authoring-commands.ts'
+        const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+        const { worldMapRevision } = await import(mapPath) as typeof import('../../src/lib/world-map/authoring-commands')
+        const node = await db.worldNodes.get(id)
+        if (node?.id == null || node.mapConfigJSON == null) throw Error('Map was not saved in the original project.')
+        return { projectId: node.projectId, revision: worldMapRevision({ ...node, id: node.id }), config: node.mapConfigJSON }
+      }, worldNodeId)
+      const configSha256 = createHash('sha256').update(saved.config).digest('hex')
+      expect(saved.projectId).toBe(projectId)
+      expect(saved.revision).toBe(proof.mapRevision)
+      expect(configSha256).toBe(proof.candidateConfigSha256)
+      expect(maps[name].modelCalls).toBe(1)
+      await writeFile(resolve(evidence, name + '-native-readback.json'), JSON.stringify({
+        projectId, worldNodeId, configSha256, mapRevision: saved.revision, nativePngSha256: proof.pngSha256,
+        approvedModelRequests: maps[name].modelCalls,
+      }))
     }
     await waitForEvidence('host')
     const picker = window.locator('.quick-input-widget').filter({ visible: true })
@@ -3219,24 +3312,42 @@ test('MCP imports a native backup through the installed VS Code tool host', asyn
       const projects = await db.projects.bulkGet(ids)
       const roots = await Promise.all(ids.map(id => db.worldNodes.where('projectId').equals(id).first()))
       return { count: await db.projects.count(), projectIds: projects.map(project => project?.id),
-        rootNames: roots.map(root => root?.name) }
+        rootNames: roots.map(root => root?.name), rootIds: roots.map(root => root?.id) }
     }, { sourceId: fixture.projectId, importedId: imported.projectId })
-    expect(readback).toEqual({ count: 2, projectIds: [fixture.projectId, imported.projectId], rootNames: [fixture.nodeName, fixture.nodeName] })
+    expect(readback).toMatchObject({ count: 2, projectIds: [fixture.projectId, imported.projectId], rootNames: [fixture.nodeName, fixture.nodeName],
+      rootIds: [fixture.worldNodeId, expect.any(Number)] })
     await writeFile(resolve(evidence, 'readback.json'), JSON.stringify({ ...readback, originalSha256 }))
 
-    await page.goto('./home/settings?project=' + imported.projectId)
-    await page.getByRole('button', { name: '授权操作当前工作区', exact: true }).click()
-    await page.getByRole('button', { name: '复制 VS Code 配置', exact: true }).click()
-    configuration.servers['storyforge-project'] = (await copiedConfiguration(page)).servers.storyforge
-    const configPath = resolve(userData, 'User/mcp.json')
-    await writeFile(configPath + '.tmp', JSON.stringify(configuration), { mode: 0o600 })
-    await rename(configPath + '.tmp', configPath)
-    await writeFile(resolve(evidence, 'project-configured.json'), JSON.stringify({ projectId: imported.projectId }))
-    await expect(picker.getByText('storyforge-project', { exact: true })).toBeVisible({ timeout: 30_000 })
-    await window.keyboard.press('Escape')
-    await expect(picker).toBeHidden()
+    const world = await createFixture(page, 'world-engine', 'VS Code 独立世界')
+    const worldCode = world.backup.worlds.find(item => item._exportId === world.backup.ownership.worldExportId)?.code
+    expect(worldCode).toBeTruthy()
+    const importedNode = readback.rootIds[1]!
+    expect(importedNode).not.toBe(fixture.worldNodeId)
+    maps.longform.nodeName = fixture.nodeName
+    maps.world.nodeName = world.nodeName
+    const addProjectConfiguration = async (tab: Page, key: 'project' | 'world', target: {
+      projectId: number; workspaceUid: string | undefined; worldCode: string | undefined; worldNodeId: number; otherWorldNodeId: number
+    }) => {
+      await tab.goto('./home/settings?project=' + target.projectId)
+      await tab.getByRole('button', { name: '授权操作当前工作区', exact: true }).click()
+      await tab.getByRole('button', { name: '复制 VS Code 配置', exact: true }).click()
+      const label = 'storyforge-' + key
+      configuration.servers[label] = (await copiedConfiguration(tab)).servers.storyforge
+      const configPath = resolve(userData, 'User/mcp.json')
+      await writeFile(configPath + '.tmp', JSON.stringify(configuration), { mode: 0o600 })
+      await rename(configPath + '.tmp', configPath)
+      const map = key === 'project' ? maps.longform : maps.world
+      await writeFile(resolve(evidence, key + '-configured.json'), JSON.stringify({
+        ...target, purpose: map.purpose, seed: map.seed, overview: map.overview,
+      }))
+      await expect(picker.getByText(label, { exact: true })).toBeVisible({ timeout: 30_000 })
+      await window.keyboard.press('Escape')
+      await expect(picker).toBeHidden()
+    }
+    await addProjectConfiguration(page, 'project', { projectId: imported.projectId,
+      workspaceUid: imported.workspaceUid, worldCode: imported.world.code, worldNodeId: importedNode, otherWorldNodeId: world.worldNodeId })
 
-    expect(await waitForEvidence('project-catalogue')).toMatchObject({ count: projectTools.length, last: projectTools.at(-1) })
+    expect(await waitForEvidence('project-catalogue')).toMatchObject({ count: projectTools.length, last: projectTools[projectTools.length - 1] })
     expect(await waitForEvidence('project-identity')).toMatchObject({ state: 'available', result: {
       projectId: imported.projectId, workspaceUid: imported.workspaceUid, work: { title: 'VS Code 实际导入' },
       world: { code: imported.world.code },
@@ -3251,6 +3362,15 @@ test('MCP imports a native backup through the installed VS Code tool host', asyn
       worldCode: imported.world.code,
       workTitle: 'VS Code 实际导入', matchedSha256: true, released: true,
     })
+    await verifyNativeMap(page, 'longform', imported.projectId, importedNode, world.worldNodeId)
+    const worldPage = await page.context().newPage()
+    try {
+      await installBrowserServiceCapacityFixtureV1(worldPage, mapModel, 64000)
+      await openHome(worldPage)
+      await addProjectConfiguration(worldPage, 'world', { projectId: world.projectId,
+        workspaceUid: world.backup.project.workspaceUid, worldCode, worldNodeId: world.worldNodeId, otherWorldNodeId: importedNode })
+      await verifyNativeMap(worldPage, 'world', world.projectId, world.worldNodeId, importedNode)
+    } finally { await worldPage.close() }
   } finally { await close() }
 })
 

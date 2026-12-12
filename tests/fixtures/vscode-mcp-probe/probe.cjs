@@ -13,6 +13,12 @@ async function writeEvidence(name, value) {
   await fs.rename(filename + '.tmp', filename)
 }
 
+async function readEvidence(name) {
+  const filename = path.join(process.env.STORYFORGE_VSCODE_PROBE_DIR, name + '.json')
+  try { return JSON.parse(await fs.readFile(filename, 'utf8')) }
+  catch (error) { if (error.code !== 'ENOENT') throw error }
+}
+
 async function until(read, label) {
   const timeout = Date.now() + 40_000
   while (Date.now() < timeout) {
@@ -44,7 +50,7 @@ async function toolsFor(marker) {
   } }
 }
 
-async function readProjectBackup(project, attachment) {
+async function readAndReleaseAttachment(project, attachment) {
   const parts = []
   let offset = 0
   do {
@@ -58,7 +64,109 @@ async function readProjectBackup(project, attachment) {
   const content = Buffer.concat(parts)
   assert.equal(content.length, attachment.size)
   assert.equal(createHash('sha256').update(content).digest('hex'), attachment.sha256)
-  return JSON.parse(content.toString('utf8'))
+  const released = await project.invoke('storyforge_attachment_release', { attachmentId: attachment.id })
+  assert.equal(released.state, 'completed')
+  assert.equal(released.result.released, true)
+  return content
+}
+
+async function confirm(project, evidence, tool, args, expected) {
+  const pending = await project.invoke(tool, args)
+  assert.equal(pending.state, 'awaiting_author', pending.message)
+  assert.match(pending.operationId, /^op_/)
+  await writeEvidence(evidence + '-request', pending)
+  const settled = await until(async () => {
+    const receipt = await project.invoke('storyforge_operation_get', { operationId: pending.operationId })
+    if (receipt.state === 'awaiting_author' || receipt.state === 'running') return undefined
+    assert.equal(receipt.state, expected, evidence + ': ' + (receipt.message ?? ''))
+    assert.equal(receipt.operationId, pending.operationId)
+    return receipt
+  }, evidence)
+  await writeEvidence(evidence + '-settled', settled)
+  return settled
+}
+
+async function verifyMap(project, name, fixture) {
+  const { worldNodeId, otherWorldNodeId } = fixture
+  const identity = await project.invoke('storyforge_workspace_get', {})
+  assert.equal(identity.state, 'available')
+  assert.equal(identity.result.projectId, fixture.projectId)
+  assert.equal(identity.result.workspaceUid, fixture.workspaceUid)
+  assert.equal(identity.result.purpose, fixture.purpose)
+  assert.equal(identity.result.world.code, fixture.worldCode)
+  assert.equal((await project.invoke('storyforge_world_map_get', { worldNodeId: otherWorldNodeId })).state, 'not_available')
+  const geography = await project.invoke('storyforge_geography_get', {})
+  assert.equal(geography.state, 'available')
+  await confirm(project, name + '-geography', 'storyforge_geography_change', {
+    requestKey: name + '-map-geography', expectedRevision: geography.result.expectedRevision,
+    change: { action: 'overview', overview: fixture.overview },
+  }, 'committed')
+  const currentMap = () => project.invoke('storyforge_world_map_get', { worldNodeId })
+  const before = await currentMap()
+  assert.equal(before.state, 'available')
+  assert.equal(before.result.nodeId, worldNodeId)
+  assert.equal(before.result.hasSavedMap, false)
+  assert.equal(before.result.candidate, null)
+  const generate = { worldNodeId, mode: 'voronoi', expectedRevision: before.result.revision }
+  const refusedRequest = { ...generate, requestKey: name + '-refuse-map-generation' }
+  const refused = await confirm(project, name + '-refuse', 'storyforge_world_map_generate', refusedRequest, 'cancelled')
+  assert.deepEqual(await project.invoke('storyforge_world_map_generate', refusedRequest), refused)
+  assert.deepEqual(await currentMap(), before)
+
+  const generated = await confirm(project, name + '-generate', 'storyforge_world_map_generate', {
+    ...generate, requestKey: name + '-generate-map',
+  }, 'candidate_ready')
+  const { runId, candidateHash, contextManifestHash } = generated.result
+  assert.ok(Number.isSafeInteger(runId) && runId > 0)
+  assert.match(contextManifestHash, /^[a-f0-9]{64}$/)
+  assert.match(candidateHash, /^[a-f0-9]{64}$/)
+  const pending = await currentMap()
+  assert.equal(pending.result.hasSavedMap, false)
+  assert.equal(pending.result.candidate.candidateHash, candidateHash)
+  assert.equal(pending.result.candidate.runId, runId)
+  assert.equal(pending.result.revision, before.result.revision)
+  const candidateTarget = { worldNodeId, runId, candidateHash }
+  const candidate = await confirm(project, name + '-candidate', 'storyforge_world_map_candidate_read', {
+    requestKey: name + '-read-map-candidate', ...candidateTarget, format: 'json',
+  }, 'completed')
+  const candidateConfig = await readAndReleaseAttachment(project, candidate.result.attachment)
+  assert.equal(candidate.result.mapConfigHash, candidate.result.attachment.sha256)
+  assert.equal(candidate.result.contextManifestHash, contextManifestHash)
+  assert.equal(JSON.parse(candidateConfig.toString('utf8')).seed, fixture.seed)
+
+  const adopt = { requestKey: name + '-adopt-map', ...candidateTarget }
+  const adopted = await confirm(project, name + '-adopt', 'storyforge_world_map_adopt', adopt, 'committed')
+  assert.match(adopted.result.receiptHash, /^[a-f0-9]{64}$/)
+  assert.deepEqual(await project.invoke('storyforge_world_map_adopt', adopt), adopted)
+  const saved = await currentMap()
+  assert.equal(saved.result.hasSavedMap, true)
+  assert.equal(saved.result.candidate, null)
+  assert.notEqual(saved.result.revision, before.result.revision)
+  const visible = await until(async () => {
+    const result = await project.invoke('storyforge_world_map_view_status', {})
+    if (result.state !== 'available' || result.result?.render?.ready !== true) return undefined
+    assert.equal(result.result.worldNodeId, worldNodeId)
+    assert.equal(result.result.mapRevision, saved.result.revision)
+    return result.result
+  }, name + ' native map render')
+  const png = await confirm(project, name + '-png', 'storyforge_world_map_view_export_png', {
+    requestKey: name + '-export-map', worldNodeId, expectedExportRevision: visible.exportRevision,
+  }, 'completed')
+  assert.equal(png.result.attachment.mimeType, 'image/png')
+  assert.equal(png.result.view.mapRevision, saved.result.revision)
+  const image = await readAndReleaseAttachment(project, png.result.attachment)
+  assert.equal(image.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+  const pngFile = name + '-map.png'
+  await fs.writeFile(path.join(process.env.STORYFORGE_VSCODE_PROBE_DIR, pngFile), image)
+  await writeEvidence(name + '-map', {
+    identity: { projectId: identity.result.projectId, workspaceUid: identity.result.workspaceUid,
+      worldCode: identity.result.world.code, purpose: identity.result.purpose },
+    worldNodeId, otherWorldNodeId, rejectedOtherWorld: true, rejectedGeneration: refused.operationId,
+    runId, candidateHash, contextManifestHash, candidateConfigSha256: candidate.result.attachment.sha256,
+    adoptionOperationId: adopted.operationId, adoptionReceiptHash: adopted.result.receiptHash,
+    mapRevision: saved.result.revision, pngFile, pngSha256: png.result.attachment.sha256,
+    width: image.readUInt32BE(16), height: image.readUInt32BE(20), attachmentsReleased: true,
+  })
 }
 
 exports.run = async () => {
@@ -134,16 +242,24 @@ exports.run = async () => {
       if (receipt.state === 'awaiting_author' || receipt.state === 'running') return undefined
       throw new Error('Native IDE backup finished as ' + receipt.state)
     }, 'the approved workspace backup')
-    const backup = await readProjectBackup(project, exported)
-    const released = await project.invoke('storyforge_attachment_release', { attachmentId: exported.id })
-    assert.equal(released.state, 'completed')
-    assert.equal(released.result.released, true)
+    const backup = JSON.parse((await readAndReleaseAttachment(project, exported)).toString('utf8'))
     await writeEvidence('project-backup', {
       workspaceUid: backup.project.workspaceUid,
       worldCode: backup.worlds.find(item => item._exportId === backup.ownership.worldExportId).code,
       workTitle: backup.works.find(item => item._exportId === backup.ownership.workExportId).title,
       matchedSha256: true, released: true,
     })
+    const longform = await readEvidence('project-configured')
+    await verifyMap(project, 'longform', longform)
+
+    const world = await until(() => readEvidence('world-configured'), 'the independently authorized world configuration')
+    await vscode.commands.executeCommand('workbench.mcp.listServer')
+    const worldServerId = 'mcp.config.usrlocal.storyforge-world'
+    await vscode.commands.executeCommand('workbench.mcp.startServer', worldServerId, { waitForLiveTools: true })
+    // Only an independent World can publish tools for sealed world revisions.
+    const worldTools = await toolsFor('storyforge_world_revision_list')
+    await writeEvidence('world-host', { serverId: worldServerId, marker: 'storyforge_world_revision_list' })
+    await verifyMap(worldTools, 'world', world)
   } catch (error) {
     await writeEvidence('error', { message: error instanceof Error ? error.message : String(error),
       tools: vscode.lm.tools.filter(tool => /storyforge/i.test(tool.name)).map(tool => tool.name) })
