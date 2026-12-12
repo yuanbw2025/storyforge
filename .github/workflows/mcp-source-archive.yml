@@ -19,6 +19,10 @@ on:
         description: 'Verify both source formats and all four installed packages at the same commit'
         type: boolean
         default: false
+      source_with_arch:
+        description: 'Verify both source formats and the Arch Linux package only'
+        type: boolean
+        default: false
   push:
     branches:
       - 'feat/storyforge-external-mcp-*'
@@ -176,7 +180,7 @@ jobs:
           cd "$STORYFORGE_CLONE_SOURCE"
           npm ci --no-audit --no-fund
       - name: Install and verify the macOS desktop package in the background
-        if: always() && runner.os == 'macOS' && env.STORYFORGE_CLONE_SOURCE != ''
+        if: always() && !inputs.source_with_arch && runner.os == 'macOS' && env.STORYFORGE_CLONE_SOURCE != ''
         run: |
           cd "$STORYFORGE_CLONE_SOURCE"
           case "$RUNNER_ARCH" in
@@ -204,7 +208,7 @@ jobs:
           node scripts/storyforge-mcp/desktop-smoke.mjs "$executable" \
             | tee "$STORYFORGE_SOURCE_EVIDENCE/installer-smoke.json"
       - name: Install and verify the Windows desktop package in the background
-        if: always() && runner.os == 'Windows' && env.STORYFORGE_CLONE_SOURCE != ''
+        if: always() && !inputs.source_with_arch && runner.os == 'Windows' && env.STORYFORGE_CLONE_SOURCE != ''
         run: |
           cd "$STORYFORGE_CLONE_SOURCE"
           NODE_OPTIONS=--max-old-space-size=6500 npm run build:windows
@@ -227,7 +231,7 @@ jobs:
           node scripts/storyforge-mcp/desktop-smoke.mjs "$installed/StoryForge.exe" \
             | tee "$STORYFORGE_SOURCE_EVIDENCE/installer-smoke.json"
       - name: Install and verify the Arch Linux desktop package in the background
-        if: (inputs.additional_desktop_only || inputs.desktop_only || inputs.project_distribution) && runner.os == 'Linux' && env.STORYFORGE_CLONE_SOURCE != ''
+        if: always() && (inputs.additional_desktop_only || inputs.desktop_only || inputs.project_distribution || inputs.source_with_arch) && runner.os == 'Linux' && env.STORYFORGE_CLONE_SOURCE != ''
         run: |
           cd "$STORYFORGE_CLONE_SOURCE"
           NODE_OPTIONS=--max-old-space-size=6500 npm run build:linux

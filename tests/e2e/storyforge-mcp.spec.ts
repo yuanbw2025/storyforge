@@ -303,7 +303,7 @@ test('MCP library grants find native works and can open a selected work only aft
   try {
     expect((await client.listTools()).tools.map(tool => tool.name)).toEqual([
       'storyforge_library_list', 'storyforge_library_open', 'storyforge_workspace_deletion_receipt',
-      'storyforge_operation_get', 'storyforge_operation_cancel',
+      'storyforge_operation_get', 'storyforge_operation_find', 'storyforge_operation_cancel',
     ])
     const found = await invoke(client, 'library_list', { query: '东港', order: 'title' })
     const items = found.result?.items as {
@@ -3151,11 +3151,12 @@ test('MCP imports a user-selected native backup once and recovers its real works
     expect(tools.map(tool => tool.name)).toEqual([
       'storyforge_project_import_backup', 'storyforge_project_import_workspace_package', 'storyforge_project_import_folder',
       'storyforge_project_import_original', 'storyforge_project_import_world_package',
-      'storyforge_operation_get', 'storyforge_operation_cancel',
+      'storyforge_operation_get', 'storyforge_operation_find', 'storyforge_operation_cancel',
     ])
     expect((await invoke(client, 'device_account_status')).state).toBe('not_available')
     expect((await invoke(client, 'community_publications_list')).state).toBe('not_available')
     const requestKey = 'mcp-import-fixture-1'
+    const lookup = { toolName: 'storyforge_project_import_backup', originalRequestKey: requestKey }
     const [started, parallel] = await Promise.all([client, peer].map(agent => invoke(agent, 'project_import_backup', { requestKey })))
     expect(started.state).toBe('awaiting_author')
     expect(parallel).toEqual(started)
@@ -3188,6 +3189,7 @@ test('MCP imports a user-selected native backup once and recovers its real works
     await page.reload()
     client = await connect(page, '授权导入新工作区')
     expect(await invoke(client, 'operation_get', { operationId })).toMatchObject({ state: 'committed', result: { workspace: imported } })
+    expect(await invoke(client, 'operation_find', lookup)).toEqual(finalized)
     expect(await count()).toBe(2)
     await test.step('expired confirmation keeps the same native projects', async () => {
       const request = { requestKey: 'native-backup-import-expired-confirmation' }
