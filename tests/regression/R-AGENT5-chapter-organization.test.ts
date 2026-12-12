@@ -326,6 +326,30 @@ describe('AGENT-1 27.2b · 整理本章 Agent', () => {
     expect(await db.temporalFacts.toArray()).toEqual(facts)
   })
 
+  it('独立整理的调用方事务保留原领域写入和相同的确切回执', async () => {
+    const { project, chapterId, characters, foreshadow } = await seedProject()
+    const scope = await resolveScopeLike(project.id!)
+    const candidate = parseChapterOrganizationOutput({
+      raw: JSON.stringify({
+        ...JSON.parse(rawOrganizationOutput()),
+        storyline: { newArcs: [{ name: '月纹谜线', type: 'sub', description: '追查塔门月纹', quote: '月纹' }] },
+      }), projectId: scope.projectId, chapterId, chapterTitle: '第一章 月纹',
+      worldGroupId: null, chapterText, sourceTextHash: await hashChapterText(chapterHtml), characters,
+      existingRelations: [], foreshadows: [foreshadow], budget: new AgentTeamBudgetTracker('economy').snapshot(),
+    })!
+    const selection = selectAllChapterOrganizationCandidates(candidate)
+    const run = await persistChapterOrganizationCandidate(candidate, { scope })
+    const operationId = 'original-standalone-organization-decision'
+    const result = await adoptChapterOrganizationSelection({ run, selection, authority: {
+      scope, operationId, async assertMayWrite() {},
+      transactionalDecision: { attemptOperationId: operationId, async assertMayCommit() {} },
+    } })
+    expect(result.run.candidate.domainErrors).toEqual({})
+    expect(result.written).toEqual({ state: 1, facts: 1, inventory: 1, timeline: 1, relations: 1, foreshadows: 1, storyline: 1 })
+    expect(await db.storyArcs.toArray()).toMatchObject([{ name: '月纹谜线', workId: scope.workId }])
+    expect(result.run.candidate.authorDecision).toEqual({ operationId, attemptOperationId: operationId, selection, applied: true, written: result.written })
+  })
+
   it('作者确认后只经正式入口写入六域，事实仍保持 candidate', async () => {
     const { project, chapterId, characters, foreshadow } = await seedProject()
     const candidate = parseChapterOrganizationOutput({

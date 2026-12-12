@@ -503,6 +503,7 @@ interface PendingRequest {
   locationApprovalHash?: string
   chapterAfterApprovalHash?: string
   chapterOrganizationReadHash?: string
+  chapterOrganizationAdoptionHash?: string
   proseAfterReviewHash?: string
   comic?: AdaptationActionConsent
   motion?: AdaptationActionConsent
@@ -3175,6 +3176,13 @@ export class McpApplication {
       const { recoverMcpChapterOrganization } = await import('./chapter-organization')
       return { ...await recoverMcpChapterOrganization(await readAuthorizedWorkspace(this.auth), row.nativeProseChapterId, row.nativeRunId), operationId: row.id }
     }
+    if (row.name === 'storyforge_work_chapter_organization_adopt' && row.nativeRunId && row.nativeProseChapterId
+      && ['running', 'needs_verification', 'failed'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpChapterOrganizationAdoption } = await import('./chapter-organization-adoption')
+      const actual = await recoverMcpChapterOrganizationAdoption(await readAuthorizedWorkspace(this.auth),
+        { chapterId: row.nativeProseChapterId, runId: row.nativeRunId }, row.id)
+      if (actual) return { ...actual, operationId: row.id }
+    }
     if (row.name === 'storyforge_work_chapter_after_candidate_adopt' && row.nativeRunId && row.nativeParentRunId && row.nativeProseChapterId
       && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpChapterAfterAdoption } = await import('./chapter-after')
@@ -5284,6 +5292,18 @@ export class McpApplication {
         value: source.summary.title + ' · 原任务 #' + source.summary.runId, proposed: '分享这次整理的原文件',
       } }
     }
+    if (command.name === 'storyforge_work_chapter_organization_adopt') {
+      if (command.args.decision.kind === 'resume') {
+        const original = await this.findOperation(command.args.decision.originalOperationId)
+        if (original?.name !== command.name || original.nativeRunId !== command.args.runId
+          || original.nativeProseChapterId !== command.args.chapterId) throw mcpUnavailable()
+      }
+      const { previewMcpChapterOrganizationAdoption } = await import('./chapter-organization-adoption')
+      const source = await previewMcpChapterOrganizationAdoption(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.chapterOrganizationAdoptionHash = source.approvalHash
+      pending.authorText = { fields: source.fields, candidateDecision: 'adopt' }
+      pending.target = source.summary.title
+    }
     if (command.name === 'storyforge_work_consistency_start' || command.name === 'storyforge_work_consistency_read' || command.name === 'storyforge_work_consistency_resume') {
       const owner = await readAuthorizedWorkspace(this.auth)
       const native = await import('./consistency-audit')
@@ -6430,6 +6450,8 @@ export class McpApplication {
       ...(command.name === 'storyforge_work_chapter_organization_start'
         || command.name === 'storyforge_work_consistency_start' || command.name === 'storyforge_work_consistency_resume'
         ? { nativeProseChapterId: command.args.chapterId } : {}),
+      ...(command.name === 'storyforge_work_chapter_organization_adopt'
+        ? { nativeProseChapterId: command.args.chapterId, nativeRunId: command.args.runId } : {}),
       ...(command.name === 'storyforge_work_quality_start' || command.name === 'storyforge_work_quality_revise'
         ? { nativeProseChapterId: command.args.chapterId } : {}),
       ...(command.name === 'storyforge_work_quality_abandon'
@@ -8450,6 +8472,11 @@ export class McpApplication {
       const blob = new Blob([content], { type: mimeType })
       const attachment = await this.attachments.add(blob, filename, this.auth.signal, undefined, async () => { await read() })
       return { state: 'completed', result: { chapterId: summary.chapterId, runId: summary.runId, attachment } }
+    }
+    if (command.name === 'storyforge_work_chapter_organization_adopt') {
+      if (!pending.chapterOrganizationAdoptionHash) throw mcpUnavailable()
+      const { adoptMcpChapterOrganization } = await import('./chapter-organization-adoption')
+      return adoptMcpChapterOrganization(owner, this.auth, command.args, row.id, pending.chapterOrganizationAdoptionHash)
     }
     if (command.name === 'storyforge_work_consistency_start') {
       const { startMcpConsistencyAudit } = await import('./consistency-audit')

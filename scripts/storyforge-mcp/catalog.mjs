@@ -2637,6 +2637,12 @@ const registry = Object.freeze({
     'Use the exact run sequence and candidate or response hash from work_chapter_organization_status. The author confirms sharing the original saved material as an attachment.',
     { requestKey, chapterId: id, runId: id, expectedLastSequence: id,
       part: z.strictObject({ kind: z.enum(['candidate', 'response']), hash }) }, { readOnlyHint: true }),
+  storyforge_work_chapter_organization_adopt: tool(author, 'Apply selected native chapter organization rows',
+    'Use the exact run sequence and candidate hash. StoryForge shows the selected rows and the current inventory or timeline rows they replace. After author approval, continue the original decision by operation ID if a write or verification was interrupted.',
+    { ...proseRun, candidateHash: hash, decision: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('adopt'), selection: organizationSelection }),
+      z.strictObject({ kind: z.literal('resume'), originalOperationId: opId }),
+    ]) }, { destructiveHint: true }),
   storyforge_work_chapter_after_status: tool(workspace, 'Read the native work after a chapter adoption',
     'Read the downstream chain linked to this exact native chapter and adopted run, including stored authorization, task states and candidate fingerprints.',
     { chapterId: id, parentRunId: id }, { readOnlyHint: true }),

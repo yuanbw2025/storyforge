@@ -11745,14 +11745,16 @@ test('MCP chapter adoption follows the reviewed Work policy and never replays au
   } finally { await client.close() }
 })
 
-test('MCP starts the native chapter organization and reads its original candidate and response', async ({ page }) => {
-  test.setTimeout(110_000)
+test('MCP runs chapter organization and resumes only the unwritten author-selected rows', async ({ page }) => {
+  test.setTimeout(120_000)
   const model = 'chapter-organization-mcp-e2e'
   const focusMarker = '潮门守卫佩戴铜哨'
   const raw = JSON.stringify({
-    stateDiffs: [], facts: [], inventoryEvents: [], relations: [], foreshadowUpdates: [],
+    stateDiffs: [], facts: [], relations: [], foreshadowUpdates: [],
+    inventoryEvents: [{ itemName: '铜哨', heldByName: '林舟', action: 'gain', quantity: 1, note: '从门边捡起', sourceQuote: '林舟拾起铜哨。' }],
     storyEvents: [{ title: '旧城门开启', storyTime: '', importance: 2, description: '林舟打开了封闭已久的旧城门。',
-      sourceQuote: '林舟推开旧城门。' }],
+      sourceQuote: '林舟推开旧城门。' }, { title: '街上起风', storyTime: '', importance: 1,
+      description: '风从空街吹来。', sourceQuote: '风从街道深处涌来。' }],
   }, null, 2)
   let calls = 0
   let inputText = ''
@@ -11778,7 +11780,7 @@ test('MCP starts the native chapter organization and reads its original candidat
     ])
     const novel = (name: string, prose: string) => createWorkspace({ name, description: '', genres: [], status: 'drafting',
       targetWordCount: 20_000 }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: prose })
-    const { scope } = await novel('独立整理验收', '第一章 旧城门\n林舟推开旧城门。风从街道深处涌来。')
+    const { scope } = await novel('独立整理验收', '第一章 旧城门\n林舟推开旧城门。风从街道深处涌来。林舟拾起铜哨。')
     const chapter = (await db.chapters.where('projectId').equals(scope.projectId).first())!
     await db.stateCards.add(stampNewRecord(scope, 'stateCards', {
       projectId: scope.projectId, category: 'character', entityName: '潮门守卫',
@@ -11787,6 +11789,10 @@ test('MCP starts the native chapter organization and reads its original candidat
     await db.stateCards.add(stampNewRecord(scope, 'stateCards', {
       projectId: scope.projectId, category: 'character', entityName: '林舟',
       fields: JSON.stringify([{ key: '状态', value: '调查旧城区' }]), createdAt: 1, updatedAt: 1,
+    }, { owner: 'work' }))
+    await db.storyTimelineEvents.add(stampNewRecord(scope, 'storyTimelineEvents', {
+      projectId: scope.projectId, chapterId: chapter.id!, chapterTitle: chapter.title,
+      title: '作者原年表', storyTime: '', importance: 2, description: '作者保存的旧内容', order: 0,
     }, { owner: 'work' }))
     const { scope: foreign } = await novel('另一部小说', '第一章 外地\n其他作品的正文。')
     const foreignChapter = (await db.chapters.where('projectId').equals(foreign.projectId).first())!
@@ -11813,8 +11819,12 @@ test('MCP starts the native chapter organization and reads its original candidat
   const nativeRows = () => page.evaluate(async ({ projectId, chapterId }) => {
     const schemaModule = '/storyforge/src/lib/db/schema.ts'
     const { db } = await import(schemaModule) as typeof import('../../src/lib/db/schema')
-    const rows = await db.storyTimelineEvents.where('projectId').equals(projectId).toArray()
-    return rows.filter(row => row.chapterId === chapterId).map(row => row.title)
+    const [timeline, inventory] = await Promise.all([
+      db.storyTimelineEvents.where('projectId').equals(projectId).toArray(),
+      db.itemLedger.where('projectId').equals(projectId).toArray(),
+    ])
+    return { timeline: timeline.filter(row => row.chapterId === chapterId).map(row => row.title),
+      inventory: inventory.filter(row => row.chapterId === chapterId).map(row => ({ id: row.id, name: row.itemName })) }
   }, fixture)
   const organization = page.getByRole('heading', { name: /^整理本章 · / })
   const closeOrganization = () => page.getByRole('button', { name: '关闭整理本章', exact: true }).click()
@@ -11851,7 +11861,7 @@ test('MCP starts the native chapter organization and reads its original candidat
     expect(inputText).toContain(focusMarker)
     await expect(organization).toBeVisible()
     await expect(page.getByText('旧城门开启 · 重要度 2', { exact: true })).toBeVisible()
-    expect(await nativeRows()).toEqual([])
+    expect(await nativeRows()).toEqual({ timeline: ['作者原年表'], inventory: [] })
     const runId = completed.result?.runId as number
     expect(await invoke(client, 'work_chapter_organization_start', args)).toEqual(completed)
     await closeOrganization()
@@ -11868,7 +11878,9 @@ test('MCP starts the native chapter organization and reads its original candidat
       const attachment = finished.result?.attachment as McpTestAttachment
       const bytes = (await readMcpAttachment(client, attachment)).toString('utf8')
       if (kind === 'candidate') expect(JSON.parse(bytes)).toMatchObject({ chapterId: fixture.chapterId,
-        durable: { runId, candidateHash: summary.candidateHash }, storyEvents: [{ title: '旧城门开启', sourceQuote: '林舟推开旧城门。' }] })
+        durable: { runId, candidateHash: summary.candidateHash }, storyEvents: [
+          { title: '旧城门开启', sourceQuote: '林舟推开旧城门。' }, { title: '街上起风' },
+        ] })
       else expect(bytes).toBe(raw)
       expect((await invoke(client, 'attachment_release', { attachmentId: attachment.id })).state).toBe('completed')
     }
@@ -11882,8 +11894,60 @@ test('MCP starts the native chapter organization and reads its original candidat
     await approve()
     expect((await waitForOperation(client, existing.operationId!, 'candidate_ready')).result?.runId).toBe(runId)
     await expect(organization).toBeVisible()
-    await page.getByRole('button', { name: '确认写入所选（1）', exact: true }).click()
-    await expect.poll(nativeRows).toEqual(['旧城门开启'])
+    await closeOrganization()
+    const target = { chapterId: fixture.chapterId, runId, expectedLastSequence: summary.lastSequence, candidateHash: summary.candidateHash }
+    const adoption = (requestKey: string, selection = { inventoryEvents: [0], storyEvents: [0] }) =>
+      invoke(client, 'work_chapter_organization_adopt', { ...target, requestKey, decision: { kind: 'adopt', selection } })
+    const bad = await adoption('organization-repeated-selection-index', { inventoryEvents: [], storyEvents: [0, 0] })
+    expect(bad.state).toBe('invalid_input')
+    const declined = await adoption('organization-decline-selected')
+    expect(declined.state, declined.message).toBe('awaiting_author')
+    await expect(dialog.getByText(/作者原年表/)).toBeVisible()
+    await expect(dialog.getByText(/旧城门开启/)).toBeVisible()
+    await expect(dialog.getByText(/街上起风/)).toHaveCount(0)
+    await dialog.getByRole('button', { name: '拒绝请求', exact: true }).click()
+    await waitForOperation(client, declined.operationId!, 'cancelled')
+    expect(await nativeRows()).toEqual({ timeline: ['作者原年表'], inventory: [] })
+
+    await page.evaluate(async () => {
+      const schemaModule = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(schemaModule) as typeof import('../../src/lib/db/schema')
+      const fail = (changes: Record<string, unknown>) => {
+        if (typeof changes.payload !== 'string') return
+        const candidate = JSON.parse(changes.payload)
+        if (!candidate.authorDecision || candidate.domainStatus?.timeline !== 'adopted') return
+        db.agentEvents.hook('updating').unsubscribe(fail)
+        document.documentElement.dataset.mcpChapterOrganizationRollback = 'injected'
+        throw new Error('模拟年表写入后的候选回执落盘失败')
+      }
+      db.agentEvents.hook('updating').subscribe(fail)
+    })
+    const pending = await adoption('organization-apply-selected')
+    expect(pending.state, pending.message).toBe('awaiting_author')
+    await approve()
+    const partial = await waitForOperation(client, pending.operationId!, 'needs_verification')
+    expect(partial.result, JSON.stringify(partial)).toMatchObject({ runId, receiptHash: null, domainStatus: { inventory: 'adopted', timeline: 'failed' },
+      adoption: { originalOperationId: pending.operationId, written: { inventory: 1, timeline: 0 }, applied: false,
+        errors: { timeline: '模拟年表写入后的候选回执落盘失败' } } })
+    await expect(page.locator('html')).toHaveAttribute('data-mcp-chapter-organization-rollback', 'injected')
+    const afterFailure = await nativeRows()
+    expect(afterFailure).toEqual({ timeline: ['作者原年表'], inventory: [{ id: expect.any(Number), name: '铜哨' }] })
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await invoke(client, 'operation_get', { operationId: pending.operationId })).result).toEqual(partial.result)
+    const resumeArgs = { ...target, requestKey: 'organization-resume-selected',
+      decision: { kind: 'resume', originalOperationId: pending.operationId } }
+    const resume = await invoke(client, 'work_chapter_organization_adopt', resumeArgs)
+    expect(resume.state, resume.message).toBe('awaiting_author')
+    await expect(dialog.getByText('原操作已写入', { exact: true })).toBeVisible()
+    await approve()
+    const saved = await waitForOperation(client, resume.operationId!, 'committed')
+    expect(saved.result).toMatchObject({ adoption: { originalOperationId: pending.operationId, applied: true,
+      written: { inventory: 1, timeline: 1 } }, receiptHash: expect.any(String) })
+    expect(await invoke(client, 'work_chapter_organization_adopt', resumeArgs)).toEqual(saved)
+    expect(await invoke(client, 'operation_get', { operationId: pending.operationId })).toMatchObject({ state: 'committed', result: saved.result })
+    expect(await nativeRows()).toEqual({ timeline: ['旧城门开启'], inventory: afterFailure.inventory })
     await expect.poll(() => status(runId)).toMatchObject({ result: { latest: { runId, runState: 'completed',
       receiptHash: expect.any(String), domainStatus: { timeline: 'adopted' } } } })
     expect(calls).toBe(1)

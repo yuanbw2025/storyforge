@@ -25,6 +25,10 @@ export async function hashCanonicalValue(value: unknown): Promise<string> {
 }
 
 /** Keep caller-owned IndexedDB writes on their native task queue. */
+export function hashTextInTransactionV1(text: string): string {
+  return bytesToHex(sha256(new TextEncoder().encode(text)))
+}
+
 export function hashCanonicalValueInTransactionV1(value: unknown): string {
-  return bytesToHex(sha256(new TextEncoder().encode(canonicalStringify(value))))
+  return hashTextInTransactionV1(canonicalStringify(value))
 }

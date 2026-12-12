@@ -2,12 +2,13 @@
  * 状态表 Store — 管理角色/地点/物品/势力的状态卡 CRUD
  */
 import { create } from 'zustand'
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../lib/db/schema'
 import type { StateCard, StateCategory, StateDiffItem, StateField, Character, WorkspaceScope } from '../lib/types'
 import { formatStateCardContext, readStateCardFields, stringifyFields } from '../lib/types/state-card'
 import { adopt, adoptionTransactionTablesV1, hashAdoptRecordFieldsV1 } from '../lib/registry/adopt'
-import { assertRecordInScope, readOwnedRows, resolveScopeLike, scopeTransactionTables, stampNewRecord, type WorkspaceScopeLike } from '../lib/workspace/scope'
+import { asScopeInput, assertRecordInScope, assertWorkContentRevisionRowInTransactionV1, readOwnedRows,
+  readWorkContentRevisionRowsInTransactionV1, resolveScope, resolveScopeLike, scopeTransactionTables, stampNewRecord, type WorkspaceScopeLike } from '../lib/workspace/scope'
 
 const now = () => Date.now()
 let loadRequest = 0, writeRevision = 0
@@ -38,7 +39,7 @@ interface StateCardStore {
   deleteCard: (id: number) => Promise<void>
 
   /** 批量应用 diff（用于章后审核确认） */
-  applyDiffs: (scope: WorkspaceScopeLike, diffs: StateDiffItem[], chapterId?: number) => Promise<void>
+  applyDiffs: (scope: WorkspaceScopeLike, diffs: StateDiffItem[], chapterId?: number, transaction?: Transaction) => Promise<void>
 
   /** 构建用于 AI 注入的状态表文本（全量） */
   buildStateContext: () => string
@@ -179,20 +180,21 @@ export const useStateCardStore = create<StateCardStore>((set, get) => ({
     }
   },
 
-  applyDiffs: async (scopeInput, diffs, chapterId) => {
+  applyDiffs: async (scopeInput, diffs, chapterId, transaction) => {
     const frozenDiffs = diffs.map(diff => ({ ...diff }))
-    const scope = await resolveScopeLike(typeof scopeInput === 'number' ? scopeInput : { ...scopeInput })
+    const scope = await resolveScope(asScopeInput(typeof scopeInput === 'number' ? scopeInput : { ...scopeInput }), transaction)
     // Read the target and apply its delta under the same owner transaction.
     // A global display cache is never a baseline for formal adoption.
-    const refreshed = await db.transaction('rw', scopeTransactionTables(db.stateCards, db.characters, db.chapters), async () => {
-      await resolveScopeLike(scope)
-      if (chapterId != null && !await assertRecordInScope(scope, 'chapters', await db.chapters.get(chapterId), { owner: 'work' })) {
+    const write = async (active: Transaction) => {
+      await resolveScope({ scope }, active)
+      if (chapterId != null && !await assertWorkContentRevisionRowInTransactionV1(active, scope, 'chapters',
+        await active.table(db.chapters.name).get(chapterId), { owner: 'work' })) {
         throw new Error('状态候选的来源章节不属于指定作品，未采纳。')
       }
       const knownCharacters = new Set(
-        (await readOwnedRows<Character>(scope, 'characters', { owner: 'world' })).map(character => character.name),
+        (await readWorkContentRevisionRowsInTransactionV1<Character>(active, scope, 'characters', { owner: 'world' })).map(character => character.name),
       )
-      const cards = await readOwnedRows<StateCard>(scope, 'stateCards', { owner: 'work' })
+      const cards = await readWorkContentRevisionRowsInTransactionV1<StateCard>(active, scope, 'stateCards', { owner: 'work' })
       const byEntity = new Map<string, { entityName: string; fields: StateField[] }>()
       for (const diff of frozenDiffs) {
         if (diff.category !== 'character' || !knownCharacters.has(diff.entityName)) {
@@ -217,13 +219,15 @@ export const useStateCardStore = create<StateCardStore>((set, get) => ({
           category: 'character', entityName: acc.entityName,
           fields: stringifyFields(acc.fields), lastChapterId: chapterId ?? null,
         })),
-      })
+      }, { transaction: active, bindChapterOrganizationTransaction: true })
       if (result.written.length !== byEntity.size || result.skipped.length || result.typeErrors.length || result.fkErrors.length || result.unknown.length) {
         throw new Error('状态候选未完整写入，整批已回滚；请核对后重试。')
       }
-      return readOwnedRows<StateCard>(scope, 'stateCards', { owner: 'work' })
-    })
-    if (sameScope(get().loadedScope, scope)) set({ cards: refreshed })
+      return readWorkContentRevisionRowsInTransactionV1<StateCard>(active, scope, 'stateCards', { owner: 'work' })
+    }
+    const refreshed = transaction ? await write(transaction)
+      : await db.transaction('rw', scopeTransactionTables(db.stateCards, db.characters, db.chapters), write)
+    if (!transaction && sameScope(get().loadedScope, scope)) set({ cards: refreshed })
   },
 
   buildStateContext: () => formatStateCardContext(get().cards),

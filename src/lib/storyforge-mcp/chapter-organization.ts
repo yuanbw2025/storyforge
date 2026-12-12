@@ -47,7 +47,7 @@ async function editorSource(auth: McpAuthorization, owner: Owner, chapterId: num
     focusCardCount: latest.focusCardIds.length, busy: latest.busy, content: readback.chapter.content, reopen }
 }
 
-async function readRun(owner: Owner, { chapterId, runId }: { chapterId: number; runId: number }) {
+export async function readMcpChapterOrganizationRun(owner: Owner, { chapterId, runId }: { chapterId: number; runId: number }) {
   const { chapter } = await readMcpChapterReviewTarget(owner, chapterId)
   const snapshot = await readAgentRunV1(owner.scope, runId).catch(() => { throw mcpUnavailable() })
   const step = snapshot.projection.steps[stepId]
@@ -61,8 +61,10 @@ async function readRun(owner: Owner, { chapterId, runId }: { chapterId: number; 
     runState: snapshot.projection.state, stepState: step.status, attempt: step.attempt, candidateHash: step.candidateHash ?? null,
     receiptHash: snapshot.projection.terminalReceiptHash ?? null, originalResponses,
     domainStatus: candidate?.domainStatus ?? null,
+    adoption: candidate?.authorDecision ? { originalOperationId: candidate.authorDecision.operationId,
+      written: candidate.authorDecision.written, applied: candidate.authorDecision.applied, errors: candidate.domainErrors } : null,
     current: candidate ? await isChapterOrganizationCurrent(candidate, owner.scope) : null }
-  return { summary, candidate }
+  return { summary, candidate, stored, snapshot }
 }
 
 export async function getMcpChapterOrganizationStatus(auth: McpAuthorization, owner: Owner, input: Status) {
@@ -71,7 +73,7 @@ export async function getMcpChapterOrganizationStatus(auth: McpAuthorization, ow
     ? await readLatestChapterOrganizationRun({ scope: owner.scope, projectId: owner.scope.projectId, chapterId: input.chapterId, durableStepId: stepId })
     : null
   const runId = input.runId ?? run?.candidate.durable?.runId
-  const latest = runId === undefined ? null : (await readRun(owner, { chapterId: input.chapterId, runId })).summary
+  const latest = runId === undefined ? null : (await readMcpChapterOrganizationRun(owner, { chapterId: input.chapterId, runId })).summary
   const surface = findMountedChapterEditor(owner.scope)
   const editor = surface?.chapterId === input.chapterId && surface.readOrganization()?.ready
     ? await editorSource(auth, owner, input.chapterId).catch(error => {
@@ -93,8 +95,9 @@ export async function previewMcpChapterOrganization(auth: McpAuthorization, owne
 }
 
 export async function recoverMcpChapterOrganization(owner: Owner, chapterId: number, runId: number) {
-  const { summary, candidate } = await readRun(owner, { chapterId, runId })
+  const { summary, candidate } = await readMcpChapterOrganizationRun(owner, { chapterId, runId })
   return { state: summary.receiptHash ? 'committed' as const
+    : candidate?.authorDecision ? 'needs_verification' as const
     : candidate && summary.stepState === 'awaiting_confirmation' ? 'candidate_ready' as const
     : 'needs_verification' as const, result: summary }
 }
@@ -132,7 +135,7 @@ export async function startMcpChapterOrganization(auth: McpAuthorization, owner:
 }
 
 export async function readMcpChapterOrganizationAttachment(owner: Owner, input: Read) {
-  const { summary, candidate } = await readRun(owner, input)
+  const { summary, candidate } = await readMcpChapterOrganizationRun(owner, input)
   if (summary.lastSequence !== input.expectedLastSequence) throw changed()
   const { part } = input
   let content: string

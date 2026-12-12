@@ -958,6 +958,8 @@ export interface McpToolArguments {
   storyforge_work_chapter_organization_start: RequestKey & ExpectedRevision & { chapterId: number; mode: 'run' | 'rerun' }
   storyforge_work_chapter_organization_read: RequestKey & { chapterId: number; runId: number; expectedLastSequence: number;
     part: { kind: 'candidate' | 'response'; hash: string } }
+  storyforge_work_chapter_organization_adopt: RequestKey & { chapterId: number; runId: number; expectedLastSequence: number; candidateHash: string;
+    decision: { kind: 'adopt'; selection: Partial<ChapterOrganizationSelection> } | { kind: 'resume'; originalOperationId: string } }
   storyforge_work_chapter_after_status: { chapterId: number; parentRunId: number }
   storyforge_work_chapter_after_settings_get: Record<string, never>
   storyforge_work_chapter_after_settings_change: RequestKey & ExpectedRevision & { settings: ResolvedPostAdoptionSettingsV1 }

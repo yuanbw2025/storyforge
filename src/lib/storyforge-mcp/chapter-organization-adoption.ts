@@ -1,0 +1,126 @@
+import type { Transaction } from 'dexie'
+import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { useBackupStore } from '../../stores/backup'
+import {
+  adoptChapterOrganizationSelection, CHAPTER_ORGANIZATION_DOMAIN_TARGETS_V1, selectAllChapterOrganizationCandidates,
+  type ChapterOrganizationCandidate, type ChapterOrganizationDomain, type ChapterOrganizationSelection,
+} from '../agent/chapter-organization'
+import { readChapterOrganizationSelectionV1 } from '../agent/chapter-organization-selection'
+import { commitChapterOrganizationDurableAdoptionV1, hashChapterOrganizationCandidateV1 } from '../agent/run/chapter-organization-durable'
+import { hashCanonicalValueInTransactionV1 as hash } from '../agent/run/hash'
+import { db } from '../db/schema'
+import type { AgentRunRecord } from '../types'
+import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { readOwnedRows, readWorkContentRevisionRowsInTransactionV1 } from '../workspace/scope'
+import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable,
+  readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { readMcpChapterOrganizationRun } from './chapter-organization'
+
+type Owner = WorkspaceOwnershipResolution
+type Adopt = McpToolArguments['storyforge_work_chapter_organization_adopt']
+const changed = () => new McpActionError('conflict', 'The original organization decision, manuscript or reviewed records changed.')
+
+const groups = (candidate: ChapterOrganizationCandidate) => ({
+  stateDiffs: { domain: 'state', label: '角色状态', rows: candidate.stateDiffs },
+  facts: { domain: 'facts', label: '事实候选', rows: candidate.facts },
+  inventoryEvents: { domain: 'inventory', label: '本章物品记录', rows: candidate.inventoryEvents },
+  storyEvents: { domain: 'timeline', label: '本章故事年表', rows: candidate.storyEvents },
+  relations: { domain: 'relations', label: '人物关系', rows: candidate.relations },
+  foreshadowUpdates: { domain: 'foreshadows', label: '伏笔进展', rows: candidate.foreshadowUpdates },
+  storylineProgress: { domain: 'storyline', label: '故事线进展', rows: candidate.storyline?.progress ?? [] },
+  storylineCrossings: { domain: 'storyline', label: '故事线交汇', rows: candidate.storyline?.crossings ?? [] },
+  newStoryArcs: { domain: 'storyline', label: '新故事线', rows: candidate.storyline?.newArcs ?? [] },
+} as const)
+
+async function domainRecords(owner: Owner, chapterId: number, domain: ChapterOrganizationDomain, transaction?: Transaction) {
+  return Promise.all(CHAPTER_ORGANIZATION_DOMAIN_TARGETS_V1[domain].map(async table => {
+    const rows = transaction ? await readWorkContentRevisionRowsInTransactionV1<Record<string, unknown>>(transaction, owner.scope, table)
+      : await readOwnedRows(owner.scope, table)
+    return { table, rows: rows.filter(row => (domain !== 'inventory' && domain !== 'timeline') || row.chapterId === chapterId)
+      .sort((left, right) => Number(left.id) - Number(right.id)) }
+  }))
+}
+
+function requestedSelection(candidate: ChapterOrganizationCandidate, selection: Partial<ChapterOrganizationSelection>) {
+  const empty = Object.fromEntries(Object.keys(selectAllChapterOrganizationCandidates(candidate)).map(key => [key, []]))
+  const parsed = readChapterOrganizationSelectionV1({ ...candidate, authorSelection: { ...empty, ...selection } as ChapterOrganizationSelection })
+  if (parsed.error || !Object.values(parsed.selection).some(indexes => indexes.length)) {
+    throw new McpActionError('invalid_input', 'Select distinct row indices from this exact native organization candidate.')
+  }
+  return parsed.selection
+}
+
+export async function previewMcpChapterOrganizationAdoption(owner: Owner, input: Adopt) {
+  const { candidate, stored, summary, snapshot } = await readMcpChapterOrganizationRun(owner, input)
+  if (!stored || !candidate?.durable || summary.lastSequence !== input.expectedLastSequence || summary.candidateHash !== input.candidateHash
+    || !summary.current || summary.receiptHash) throw changed()
+  const prior = candidate.authorDecision
+  let selection: ChapterOrganizationSelection
+  if (input.decision.kind === 'resume') {
+    if (!prior || prior.operationId !== input.decision.originalOperationId
+      || !['awaiting_confirmation', 'running', 'verifying'].includes(summary.runState)) throw changed()
+    selection = prior.selection
+  } else {
+    if (prior || summary.stepState !== 'awaiting_confirmation'
+      || await hashChapterOrganizationCandidateV1(candidate) !== input.candidateHash) throw changed()
+    selection = requestedSelection(candidate, input.decision.selection)
+  }
+  const available = groups(candidate)
+  const reviewed = (Object.keys(available) as (keyof typeof available)[]).flatMap(key => {
+    const group = available[key], indexes = selection[key] ?? []
+    return indexes.length ? [{ ...group, rows: indexes.map(index => group.rows[index]), alreadyWritten: candidate.domainStatus[group.domain] === 'adopted' }] : []
+  })
+  const remaining = new Set(reviewed.filter(group => !group.alreadyWritten).map(group => group.domain))
+  const preState = new Map(await Promise.all([...remaining].map(async domain => [domain, await domainRecords(owner, input.chapterId, domain)] as const)))
+  return { summary, stored, selection, preState, prior, run: snapshot.run,
+    approvalHash: hash({ input, projectionHash: snapshot.run.projectionHash, payload: stored.event.payload, preState: [...preState] }),
+    fields: reviewed.map(group => ({ label: group.label,
+      value: group.alreadyWritten ? '原操作已写入' : preState.has(group.domain) && (group.domain === 'inventory' || group.domain === 'timeline')
+        ? JSON.stringify(preState.get(group.domain)?.[0]?.rows, null, 2) : '当前章节',
+      proposed: JSON.stringify(group.rows, null, 2),
+    })),
+  }
+}
+
+export async function recoverMcpChapterOrganizationAdoption(owner: Owner, input: Pick<Adopt, 'chapterId' | 'runId'>, operationId: string) {
+  const { summary, candidate } = await readMcpChapterOrganizationRun(owner, input)
+  const decision = candidate?.authorDecision
+  if (!decision || (decision.operationId !== operationId && decision.attemptOperationId !== operationId)) return
+  return { state: decision.applied && summary.receiptHash ? 'committed' as const : 'needs_verification' as const, result: summary }
+}
+
+export async function adoptMcpChapterOrganization(owner: Owner, auth: McpAuthorization, input: Adopt, operationId: string, approvalHash: string) {
+  const preview = await previewMcpChapterOrganizationAdoption(owner, input)
+  if (preview.approvalHash !== approvalHash) throw changed()
+  const assertMayWrite = () => assertWorkspaceCommitAuthority(auth)
+  if (!preview.prior) await useBackupStore.getState().createSnapshot(owner.scope.projectId, '采纳整理本章候选前', 'manual',
+    owner.project.workspaceUid, { assertCommitAuthority: assertMayWrite })
+  const guarded = new WeakSet<Transaction>()
+  const assertCommitAuthority = async (transaction?: Transaction) => {
+    if (transaction && !guarded.has(transaction)) {
+      guardMcpTransaction(auth, transaction)
+      guarded.add(transaction)
+    }
+    await assertWorkspaceCommitAuthority(auth, transaction)
+  }
+  const adopted = await adoptChapterOrganizationSelection({ run: preview.stored, selection: preview.selection, authority: {
+    scope: owner.scope, operationId: preview.prior?.operationId ?? operationId, assertMayWrite,
+    transactionalDecision: { attemptOperationId: operationId, async assertMayCommit(transaction, domain) {
+      await assertCommitAuthority(transaction)
+      // Preview already verified the native event stream. Each native append
+      // updates this projection in the same transaction as its event.
+      const original = await transaction.table<AgentRunRecord, number>(db.agentRuns.name).get(input.runId)
+      if (!original || original.projectId !== owner.scope.projectId || original.workId !== owner.scope.workId
+        || original.lastSequence !== input.expectedLastSequence || original.contractHash !== preview.run.contractHash
+        || original.projectionHash !== preview.run.projectionHash || original.projectionJson !== preview.run.projectionJson) throw changed()
+      if (domain && hash(await domainRecords(owner, input.chapterId, domain, transaction)) !== hash(preview.preState.get(domain) ?? null)) throw changed()
+    } },
+  } })
+  if (adopted.run.candidate.authorDecision?.applied) {
+    await commitChapterOrganizationDurableAdoptionV1({ ...adopted, candidate: adopted.run.candidate, scope: owner.scope,
+      runId: input.runId, assertCommitAuthority })
+  }
+  const outcome = await recoverMcpChapterOrganizationAdoption(await readAuthorizedWorkspace(auth), input, operationId)
+  if (!outcome) throw mcpUnavailable()
+  return outcome
+}

@@ -50,6 +50,7 @@ export async function saveChapterOrganizationSelectionV1(input: { run: ChapterOr
       if (event!.payload !== frozen.run.event.payload) throw new Error('另一页面已修改这批候选或选择；没有覆盖，请重新读取后再操作。')
       const candidate = JSON.parse(event!.payload) as ChapterOrganizationCandidate
       if (candidate.type !== 'chapter-organization' || candidate.projectId !== scope.projectId || candidate.chapterId !== chapter!.id) throw new Error('整理候选的身份不匹配，选择没有保存。')
+      if (candidate.authorDecision) throw new Error('本次采纳已记录作者确认。请先查看原决定的处理结果。')
       const updatedCandidate = { ...candidate, authorSelection: parseSelection(frozen.selection, candidate) }
       const payload = JSON.stringify(updatedCandidate), now = Date.now()
       if (await db.agentEvents.update(eventId, { payload }) !== 1) throw new Error('保存勾选未写入任何记录，选择仍未保存。')

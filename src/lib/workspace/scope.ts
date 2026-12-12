@@ -334,8 +334,9 @@ export function assertWorkContentRevisionRowInTransactionV1(
 }
 
 /** Verify each affected record and its registered parents on the lifecycle transaction. */
-export function assertLifecycleRecordInTransactionV1(transaction: Transaction, scope: WorkspaceScope, tableName: string, row: unknown): boolean | Promise<boolean> {
-  return recordInScopeWithReaderV1(scope, tableName, row, {}, bindLifecycleTransactionReader(transaction))
+export function assertLifecycleRecordInTransactionV1(transaction: Transaction, scope: WorkspaceScope, tableName: string, row: unknown,
+  options: ScopeReadOptions = {}): boolean | Promise<boolean> {
+  return recordInScopeWithReaderV1(scope, tableName, row, options, bindLifecycleTransactionReader(transaction))
 }
 
 function bindWorkContentRevisionReader(transaction: Transaction, spec: TableSpec): ScopeReadTableV1 {

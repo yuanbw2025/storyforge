@@ -103,12 +103,13 @@ interface CallerOwnedAdoptionV1 {
   bindInspirationTransaction?: 'workspace' | 'adoption'
   bindCreativeRulesTransaction?: true
   bindChatPlanTransaction?: true
+  bindChapterOrganizationTransaction?: true
 }
 
 const hasBoundRecordReads = (owner?: CallerOwnedAdoptionV1) => owner?.bindOutlineTransaction || owner?.bindImpactTimelineTransaction
   || owner?.bindCharacterRelationshipsTransaction || owner?.bindCharacterSupplementTransaction || owner?.bindNewCharacterTransaction || owner?.bindChapterContentTransaction
   || owner?.bindInspirationTransaction || owner?.bindCreativeRulesTransaction || owner?.bindChatPlanTransaction || owner?.bindStoryArcCreationTransaction
-  || owner?.bindProseCandidateTransaction
+  || owner?.bindProseCandidateTransaction || owner?.bindChapterOrganizationTransaction
 
 function assertCallerAdoptionTransaction(owner: CallerOwnedAdoptionV1 | undefined, tables: readonly Table[] = [], requireAmbient = true) {
   if (!owner) return
@@ -244,7 +245,15 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
   const chapterReconciliationWrite = input.target === 'chapters' && input.recordId != null && input.mode === 'replace' &&
     !Array.isArray(input.data) && Object.keys(input.data).length === 1 && Object.prototype.hasOwnProperty.call(input.data, 'planReconciliation')
   const cultivationProgressBatch = input.target === 'cultivationProgress' && input.recordId == null && input.mode === 'add-many' && Array.isArray(input.data)
-  if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !boundDetailedOutline && !boundImpactTimeline && !boundCharacterRelationships && !boundChapterContent && !boundProseCandidate && !boundInspiration && !boundCreativeRules && !boundChatPlan && !boundStoryArcCreation && !chapterReconciliationWrite && !cultivationProgressBatch) || input.narrativeCandidate || (input.compareAndSet && !boundChapterContent) ||
+  const boundChapterOrganization = owner?.bindChapterOrganizationTransaction && input.scope &&
+    (['stateCards', 'itemLedger', 'storyTimelineEvents'].includes(input.target) && input.mode === 'add-many'
+      && input.recordId == null && Array.isArray(input.data)
+      || input.target === 'foreshadows' && input.recordId != null && input.mode === 'merge-diffs' && !Array.isArray(input.data)
+      || input.target === 'storylineProgress' && (input.mode === 'add' && input.recordId == null || input.mode === 'replace' && input.recordId != null)
+        && !Array.isArray(input.data)
+      || ['storylineCrossings', 'storyArcs'].includes(input.target) && input.mode === 'add' && input.recordId == null && !Array.isArray(input.data))
+  if (owner?.bindChapterOrganizationTransaction && !boundChapterOrganization) throw new Error('[adopt] 整理本章只允许已登记的领域写入。')
+  if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !boundDetailedOutline && !boundImpactTimeline && !boundCharacterRelationships && !boundChapterContent && !boundProseCandidate && !boundInspiration && !boundCreativeRules && !boundChatPlan && !boundStoryArcCreation && !chapterReconciliationWrite && !cultivationProgressBatch && !boundChapterOrganization) || input.narrativeCandidate || (input.compareAndSet && !boundChapterContent) ||
     ADOPTION_BY_TARGET.get(input.target)?.writePolicy))
     throw new Error('[adopt] 当前采纳策略未开放调用方事务模式。')
   if (input.workCoverAdoption) {
@@ -399,8 +408,12 @@ export async function clearAdoptedCollection(input: {
   workspaceScope?: WorkspaceScope
   target: string
   scope: Record<string, unknown>
-}): Promise<number> {
-  const workspaceScope = await resolveScope({ projectId: input.projectId, scope: input.workspaceScope })
+}, transaction?: Transaction): Promise<number> {
+  if (transaction && !['itemLedger', 'storyTimelineEvents'].includes(input.target)) {
+    throw new Error('[adopt] 整理本章的原事务只允许替换本章的物品或年表。')
+  }
+  const workspaceScope = await resolveScope({ projectId: input.projectId, scope: input.workspaceScope }, transaction)
+  const owner = transaction && { transaction, bindChapterOrganizationTransaction: true as const }
   const adoption = ADOPTION_BY_TARGET.get(input.target)
   const tableSpec = REGISTRY_BY_NAME.get(input.target)
   const fields = FIELD_BY_TARGET.get(input.target) ?? []
@@ -416,16 +429,17 @@ export async function clearAdoptedCollection(input: {
   for (const field of adoption.replaceScope) {
     if (normalized[field] == null) throw new Error(`[adopt] ${input.target} replaceScope 缺少 ${field}`)
   }
-  if (!await applyFkChecks(normalized, input.scope, adoption, result, workspaceScope)) {
+  if (!await applyFkChecks(normalized, input.scope, adoption, result, workspaceScope, owner)) {
     throw new Error(`[adopt] ${input.target} replaceScope FK 不属于当前项目`)
   }
 
-  const rows = await readOwnedRows<Record<string, unknown>>(workspaceScope, input.target, { owner: adoption.ownerFrom })
+  const rows = transaction ? await readWorkContentRevisionRowsInTransactionV1<Record<string, unknown>>(transaction, workspaceScope,
+    input.target, { owner: adoption.ownerFrom }) : await readOwnedRows<Record<string, unknown>>(workspaceScope, input.target, { owner: adoption.ownerFrom })
   const ids = rows
     .filter(row => adoption.replaceScope!.every(field => (row[field] ?? null) === (normalized[field] ?? null)))
     .map(row => row.id)
     .filter((id): id is number => typeof id === 'number')
-  if (ids.length) await tableSpec.table.bulkDelete(ids)
+  if (ids.length) await registeredAdoptionTable(owner, tableSpec.table).bulkDelete(ids)
   return ids.length
 }
 
@@ -439,7 +453,7 @@ export async function replaceAdoptedCollection(input: {
   target: string
   scope: Record<string, unknown>
   data: Record<string, unknown>[]
-}): Promise<AdoptResult> {
+}, transaction?: Transaction): Promise<AdoptResult> {
   const adoption = ADOPTION_BY_TARGET.get(input.target)
   const tableSpec = REGISTRY_BY_NAME.get(input.target)
   if (!adoption || !tableSpec || !adoption.replaceScope?.length) {
@@ -448,29 +462,29 @@ export async function replaceAdoptedCollection(input: {
   const workspaceScope = await resolveScope({
     projectId: input.projectId,
     scope: input.workspaceScope,
-  })
-  const tables = adoptionTransactionTablesV1(input.target)
-  return db.transaction('rw', tables, async () => {
+  }, transaction)
+  const write = async () => {
     await clearAdoptedCollection({
       projectId: input.projectId,
       workspaceScope,
       target: input.target,
       scope: input.scope,
-    })
+    }, transaction)
     const result = await adopt({
       projectId: input.projectId,
       scope: workspaceScope,
       target: input.target,
       mode: 'add-many',
       data: input.data,
-    })
+    }, transaction && { transaction, bindChapterOrganizationTransaction: true })
     if (result.written.length !== input.data.length) {
       throw new Error(
         `[adopt] ${input.target} 整批替换未完整写入（${result.written.length}/${input.data.length}），已回滚。`,
       )
     }
     return result
-  })
+  }
+  return transaction ? write() : db.transaction('rw', adoptionTransactionTablesV1(input.target), write)
 }
 
 function emptyResult(): AdoptResult {
