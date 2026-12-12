@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText2, captureProjectCopyParameter as sfCopyParameter2, type ProjectCopyFragment as SfProjectCopyFragment2 } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseTtrpgPrivateGuidanceReceiptV1 } from './private-guidance-model'
@@ -73,7 +75,7 @@ export function assertTtrpgAction(value: unknown): TtrpgRuntimeAction {
   assertExactKeys(value, ["eventSequence", "actorKey", "text"], new SfProjectCopyText("/source_ad8eb85c93fbb11622546acc","跑团动作"));
   const eventSequence = assertFiniteInteger(
     value.eventSequence,
-    "跑团动作事件序号",
+    new SfForwardedCopy("/source_6bd9c12237fbc00b2e91d7ec","跑团动作事件序号"),
     1,
     Number.MAX_SAFE_INTEGER,
   );
@@ -109,14 +111,14 @@ export function assertTtrpgCheck(value: unknown): TtrpgRuntimeCheck {
   );
   const eventSequence = assertFiniteInteger(
     value.eventSequence,
-    "跑团检定事件序号",
+    new SfForwardedCopy("/source_d163733232fc4f66dea5f142","跑团检定事件序号"),
     1,
     Number.MAX_SAFE_INTEGER,
   );
   const actorKey = String(value.actorKey ?? "").trim();
   const skill = String(value.skill ?? "").trim();
   const expression = String(value.expression ?? "").trim();
-  const dc = assertFiniteInteger(value.dc, "检定难度", 0, 1_000);
+  const dc = assertFiniteInteger(value.dc, new SfForwardedCopy("/source_67b7a657bd0daa60801a3fa8","检定难度"), 0, 1_000);
   const dice = value.dice;
   if (!actorKey || actorKey.length > 160)
     throw new SfProjectCopyError("/source_f8d52e4d733ea017155256dd", "跑团检定缺少行动者。");
@@ -126,7 +128,7 @@ export function assertTtrpgCheck(value: unknown): TtrpgRuntimeCheck {
   if (dice.length !== parsed.count)
     throw new SfProjectCopyError("/source_e33fce548870a48d93038631", "跑团检定骰子数量与骰式不一致。");
   const normalizedDice = dice.map((die) =>
-    assertFiniteInteger(die, "检定骰子点数", 1, parsed.sides),
+    assertFiniteInteger(die, new SfForwardedCopy("/source_7a36951b932e02d7751e1252","检定骰子点数"), 1, parsed.sides),
   );
   const modifier = Number(value.modifier);
   const total = Number(value.total);
@@ -236,10 +238,10 @@ export function assertTtrpgCheck(value: unknown): TtrpgRuntimeCheck {
       throw new SfProjectCopyError("/source_58797fa19afef50218e21c80", "正式规则检定骰子证据无效。");
     }
     const rolledDice = value.rule.rolledDice.map((die) =>
-      assertFiniteInteger(die, "正式规则原始骰点", 1, 100),
+      assertFiniteInteger(die, new SfForwardedCopy("/source_0d9c11c9042da3d7f26d211a","正式规则原始骰点"), 1, 100),
     );
     const keptDice = value.rule.keptDice.map((die) =>
-      assertFiniteInteger(die, "正式规则保留骰点", 1, 100),
+      assertFiniteInteger(die, new SfForwardedCopy("/source_b96bec91c61dc24736ba605f","正式规则保留骰点"), 1, 100),
     );
     if (!keptDice.length || keptDice.some((die) => !rolledDice.includes(die))) {
       throw new SfProjectCopyError("/source_381eaa6976b44d4431ad7f28", "正式规则保留骰点不属于原始骰点。");
@@ -296,10 +298,10 @@ export function assertTtrpgCheck(value: unknown): TtrpgRuntimeCheck {
         throw new SfProjectCopyError("/source_df1be4aabf108441aee6be06", "对抗检定目标骰子证据无效。");
       }
       const opponentRolledDice = value.rule.opponent.rolledDice.map((die) =>
-        assertFiniteInteger(die, "对抗检定目标原始骰点", 1, 100),
+        assertFiniteInteger(die, new SfForwardedCopy("/source_d90f644576995f447ab9615f","对抗检定目标原始骰点"), 1, 100),
       );
       const opponentKeptDice = value.rule.opponent.keptDice.map((die) =>
-        assertFiniteInteger(die, "对抗检定目标保留骰点", 1, 100),
+        assertFiniteInteger(die, new SfForwardedCopy("/source_c8f0e7a6e0f89eca233dd880","对抗检定目标保留骰点"), 1, 100),
       );
       const opponentModifier = Number(value.rule.opponent.attributeModifier);
       const opponentTotal = Number(value.rule.opponent.total);
@@ -346,7 +348,7 @@ export function assertTtrpgCheck(value: unknown): TtrpgRuntimeCheck {
       successes:
         value.rule.successes == null
           ? null
-          : assertFiniteInteger(value.rule.successes, "正式规则成功数", 0, 10_000),
+          : assertFiniteInteger(value.rule.successes, new SfForwardedCopy("/source_937b3b680b1bf541f155e811","正式规则成功数"), 0, 10_000),
       winnerRef,
       tiedRefs,
       calculationTrace,
@@ -389,7 +391,7 @@ export function assertTtrpgRuleActionResult(
   );
   const eventSequence = assertFiniteInteger(
     value.eventSequence,
-    "规则行动事件序号",
+    new SfForwardedCopy("/source_d82741d6acc3426dc07abcb5","规则行动事件序号"),
     1,
     Number.MAX_SAFE_INTEGER,
   );
@@ -438,25 +440,25 @@ export function assertTtrpgRuleActionResult(
     const resourceKey = String(raw.resourceKey ?? "").trim();
     const before = assertFiniteInteger(
       raw.before,
-      "规则资源原值",
+      new SfForwardedCopy("/source_0829b7099cb0967d14c17eb9","规则资源原值"),
       0,
       1_000_000_000,
     );
     const delta = assertFiniteInteger(
       raw.delta,
-      "规则资源变化",
+      new SfForwardedCopy("/source_2aadfe6bcd33dcd99e877814","规则资源变化"),
       -1_000_000_000,
       1_000_000_000,
     );
     const after = assertFiniteInteger(
       raw.after,
-      "规则资源结果",
+      new SfForwardedCopy("/source_f6cf1ba362705bd2da57a330","规则资源结果"),
       0,
       1_000_000_000,
     );
     const maximum = assertFiniteInteger(
       raw.maximum,
-      "规则资源上限",
+      new SfForwardedCopy("/source_6c73711e26c576c6fbbaddb7","规则资源上限"),
       1,
       1_000_000_000,
     );
@@ -475,11 +477,11 @@ export function assertTtrpgRuleActionResult(
     if (!isObject(raw)) throw ((sfErrorP059) => new SfProjectCopyError("/source_8cf58ab5ab0e3eabcca69ed8", `规则状态变化 ${sfErrorP059} 无效。`, {p0: sfErrorP059}))(`${(index)}`);
     const entityKey = String(raw.entityKey ?? "").trim();
     const conditionKey = String(raw.conditionKey ?? "").trim();
-    const stacks = assertFiniteInteger(raw.stacks, "规则状态层数", 0, 1_000);
+    const stacks = assertFiniteInteger(raw.stacks, new SfForwardedCopy("/source_fbbc4968491acfb8021fc6d8","规则状态层数"), 0, 1_000);
     const duration =
       raw.duration == null
         ? null
-        : assertFiniteInteger(raw.duration, "规则状态持续时间", 0, 1_000_000);
+        : assertFiniteInteger(raw.duration, new SfForwardedCopy("/source_89baa166e07290a446a7819a","规则状态持续时间"), 0, 1_000_000);
     if (!entityKey || !conditionKey)
       throw ((sfErrorP058) => new SfProjectCopyError("/source_3217844880cbfd7cd9887e32", `规则状态变化 ${sfErrorP058} 字段无效。`, {p0: sfErrorP058}))(`${(index)}`);
     return { entityKey, conditionKey, stacks, duration };
@@ -537,7 +539,7 @@ export function assertTtrpgRuleActionResult(
     const viewerKey = String(value.actorAuthority.viewerKey ?? "").trim();
     const runId = assertFiniteInteger(
       value.actorAuthority.runId,
-      "AI 玩家 Run ID",
+      new SfForwardedCopy("/source_de1cf9d8403071e7a0454d5a","AI 玩家 Run ID"),
       1,
       Number.MAX_SAFE_INTEGER,
     );
@@ -615,7 +617,7 @@ export function assertTtrpgRuleActionResult(
         : String(value.nextActorKey).trim() || null,
     nextRound: assertFiniteInteger(
       value.nextRound,
-      "规则行动下一回合",
+      new SfForwardedCopy("/source_4343afe85a14f398f604606a","规则行动下一回合"),
       1,
       Number.MAX_SAFE_INTEGER,
     ),
@@ -651,7 +653,7 @@ export function parseTtrpgIntentReceiptV2(
   }
   const eventSequence = assertFiniteInteger(
     value.eventSequence,
-    "行动意图事件序号",
+    new SfForwardedCopy("/source_e43a42d0d62841b30d441680","行动意图事件序号"),
     1,
     Number.MAX_SAFE_INTEGER,
   );
@@ -744,13 +746,13 @@ export function parseTtrpgHumanResponseV2(
   }
   const eventSequence = assertFiniteInteger(
     value.eventSequence,
-    "真人回应事件序号",
+    new SfForwardedCopy("/source_71c1113bae3725cee1aa312e","真人回应事件序号"),
     1,
     Number.MAX_SAFE_INTEGER,
   );
   const actionSequence = assertFiniteInteger(
     value.actionSequence,
-    "真人回应行动序号",
+    new SfForwardedCopy("/source_d17eff4f0a75549480c78340","真人回应行动序号"),
     1,
     Number.MAX_SAFE_INTEGER,
   );
@@ -804,7 +806,7 @@ export function parseTtrpgRestReceiptV2(value: unknown): TtrpgRuntimeRestReceipt
   }
   const eventSequence = assertFiniteInteger(
     value.eventSequence,
-    "休息事件序号",
+    new SfForwardedCopy("/source_388fa7201c8283af9e42d297","休息事件序号"),
     1,
     Number.MAX_SAFE_INTEGER,
   );
@@ -872,13 +874,13 @@ function assertTtrpgResource(value: unknown): TtrpgRuntimeResource {
   if (!isObject(value)) throw new SfProjectCopyError("/source_b0b33e9d8a39a920d9accc7d", "跑团资源必须是对象。");
   const current = assertFiniteInteger(
     value.current,
-    "资源当前值",
+    new SfForwardedCopy("/source_4dc9b506f2bcf837c6ac867c","资源当前值"),
     0,
     1_000_000_000,
   );
   const maximum = assertFiniteInteger(
     value.maximum,
-    "资源上限",
+    new SfForwardedCopy("/source_89d419958e1122b9b505d224","资源上限"),
     1,
     1_000_000_000,
   );
@@ -894,10 +896,10 @@ export function assertTtrpgCondition(value: unknown): TtrpgRuntimeCondition {
   const duration =
     value.duration == null
       ? null
-      : assertFiniteInteger(value.duration, "状态效果持续回合", 0, 1_000_000);
+      : assertFiniteInteger(value.duration, new SfForwardedCopy("/source_3b14f993e33db805d1ace310","状态效果持续回合"), 0, 1_000_000);
   const stacks = assertFiniteInteger(
     value.stacks ?? 1,
-    "状态效果层数",
+    new SfForwardedCopy("/source_69bcf2753f388fd78b6a2938","状态效果层数"),
     1,
     1_000,
   );
@@ -911,10 +913,10 @@ export function assertTtrpgCondition(value: unknown): TtrpgRuntimeCondition {
 function assertTtrpgCombatant(value: unknown): TtrpgRuntimeCombatant {
   if (!isObject(value)) throw new SfProjectCopyError("/source_41a6e131c18ebfd32ce88fc2", "战斗参与者必须是对象。");
   const entityKey = String(value.entityKey ?? "").trim();
-  const initiative = assertFiniteInteger(value.initiative, "先攻值", 0, 1_000);
+  const initiative = assertFiniteInteger(value.initiative, new SfForwardedCopy("/source_40b6a7890a02ec5430cf5b61","先攻值"), 0, 1_000);
   const armorClass = assertFiniteInteger(
     value.armorClass,
-    "护甲等级",
+    new SfForwardedCopy("/source_25ed50561f13a0438e87e39a","护甲等级"),
     0,
     1_000,
   );
@@ -947,7 +949,7 @@ export function assertTtrpgEncounter(value: unknown): TtrpgRuntimeEncounter {
   const status = String(value.status ?? "active");
   const round = assertFiniteInteger(
     value.round,
-    "战斗回合",
+    new SfForwardedCopy("/source_a295db4f09a5acb33f0269fd","战斗回合"),
     1,
     Number.MAX_SAFE_INTEGER,
   );
@@ -1021,13 +1023,13 @@ export function assertTtrpgAttackResult(value: unknown): TtrpgRuntimeAttackResul
   if (!Array.isArray(attackDice) || attackDice.length !== attack.count)
     throw new SfProjectCopyError("/source_db3c454b735bdde65b94e758", "攻击骰子数量与骰式不一致。");
   const normalizedAttackDice = attackDice.map((die) =>
-    assertFiniteInteger(die, "攻击骰子点数", 1, attack.sides),
+    assertFiniteInteger(die, new SfForwardedCopy("/source_5b6d6bfd7b5250b6183a4b90","攻击骰子点数"), 1, attack.sides),
   );
   const attackModifier = Number(value.attackModifier);
   const attackTotal = Number(value.attackTotal);
   const armorClass = assertFiniteInteger(
     value.armorClass,
-    "护甲等级",
+    new SfForwardedCopy("/source_25ed50561f13a0438e87e39a","护甲等级"),
     0,
     1_000,
   );
@@ -1053,7 +1055,7 @@ export function assertTtrpgAttackResult(value: unknown): TtrpgRuntimeAttackResul
     )
       throw new SfProjectCopyError("/source_5c1a73395760a49619acb0a1", "伤害骰子数量与骰式不一致。");
     damageDice = value.damageDice.map((die) =>
-      assertFiniteInteger(die, "伤害骰子点数", 1, damage.sides),
+      assertFiniteInteger(die, new SfForwardedCopy("/source_36336508e454794e400bead7","伤害骰子点数"), 1, damage.sides),
     );
     damageModifier = Number(value.damageModifier);
     if (
@@ -1072,7 +1074,7 @@ export function assertTtrpgAttackResult(value: unknown): TtrpgRuntimeAttackResul
   }
   const resourceDelta = assertFiniteInteger(
     value.resourceDelta,
-    "资源变化量",
+    new SfForwardedCopy("/source_ab78fc63cc07ad7f4f9e80a1","资源变化量"),
     -1_000_000_000,
     1_000_000_000,
   );
@@ -1112,25 +1114,25 @@ export function parseTtrpgModelEvidenceV1(
   const usageSource = String(value.usageSource ?? "");
   const inputTokens = assertFiniteInteger(
     value.inputTokens,
-    "AI GM 输入 tokens",
+    new SfForwardedCopy("/source_be5a959ff3644dcffac00e21","AI GM 输入 tokens"),
     0,
     Number.MAX_SAFE_INTEGER,
   );
   const outputTokens = assertFiniteInteger(
     value.outputTokens,
-    "AI GM 输出 tokens",
+    new SfForwardedCopy("/source_f10d9d4277cace5ad98ff654","AI GM 输出 tokens"),
     0,
     Number.MAX_SAFE_INTEGER,
   );
   const totalTokens = assertFiniteInteger(
     value.totalTokens,
-    "AI GM 总 tokens",
+    new SfForwardedCopy("/source_6ec0959c3b6d11c7ea11d210","AI GM 总 tokens"),
     0,
     Number.MAX_SAFE_INTEGER,
   );
   const latencyMs = assertFiniteInteger(
     value.latencyMs,
-    "AI GM 延迟",
+    new SfForwardedCopy("/source_119cbf18365b02bccc9ea50b","AI GM 延迟"),
     0,
     Number.MAX_SAFE_INTEGER,
   );
@@ -1216,8 +1218,8 @@ function parseTtrpgTabletopStateV1(
     return {
       mapKey,
       sceneKeys,
-      width: assertFiniteInteger(raw.width, "桌面地图宽度", 4, 100),
-      height: assertFiniteInteger(raw.height, "桌面地图高度", 4, 100),
+      width: assertFiniteInteger(raw.width, new SfForwardedCopy("/source_850970cbb0ab686bfa9d6cb7","桌面地图宽度"), 4, 100),
+      height: assertFiniteInteger(raw.height, new SfForwardedCopy("/source_d45a510548215129bcd3f53c","桌面地图高度"), 4, 100),
       publicLayerKeys,
       gmLayerKeys,
       areaKeys,
@@ -1270,9 +1272,9 @@ function parseTtrpgTabletopStateV1(
       tokenKey,
       entityKey,
       mapKey,
-      x: assertFiniteInteger(raw.x, "桌面 token x", 0, 100),
-      y: assertFiniteInteger(raw.y, "桌面 token y", 0, 100),
-      size: assertFiniteInteger(raw.size, "桌面 token 大小", 1, 20),
+      x: assertFiniteInteger(raw.x, new SfForwardedCopy("/source_0478a611a0dad793b1f8a883","桌面 token x"), 0, 100),
+      y: assertFiniteInteger(raw.y, new SfForwardedCopy("/source_09b556feaf42667a7c5f8f97","桌面 token y"), 0, 100),
+      size: assertFiniteInteger(raw.size, new SfForwardedCopy("/source_72f52e67638fde297be21d86","桌面 token 大小"), 1, 20),
       controllerKey,
       hidden: raw.hidden,
     };
@@ -1296,7 +1298,7 @@ function parseTtrpgTabletopStateV1(
         ? null
         : assertFiniteInteger(
             value.updatedAtSequence,
-            "桌面更新序号",
+            new SfForwardedCopy("/source_f32ea117f126a524e3b371a8","桌面更新序号"),
             1,
             Number.MAX_SAFE_INTEGER,
           ),
@@ -1324,7 +1326,7 @@ function parseTtrpgMediaStateV1(
     throw new SfProjectCopyError("/source_bd996ffe655152f5fe243bed", "正式 TTRPG 视觉圣经 hash 无效。");
   const generatedCount = assertFiniteInteger(
     value.generatedCount,
-    "运行时已生成媒资数",
+    new SfForwardedCopy("/source_b07cb6d56da77576db34cc23","运行时已生成媒资数"),
     0,
     4_096,
   );
@@ -1346,19 +1348,19 @@ function parseTtrpgMediaStateV1(
     maximumSessionCostUsd: policy.maximumSessionCostUsd,
     maximumConcurrentRequests: assertFiniteInteger(
       policy.maximumConcurrentRequests,
-      "媒资最大并发",
+      new SfForwardedCopy("/source_1d991575d284966446a4de7f","媒资最大并发"),
       1,
       16,
     ),
     maximumAttempts: assertFiniteInteger(
       policy.maximumAttempts,
-      "媒资最大重试",
+      new SfForwardedCopy("/source_f3f14b088776680efea142e7","媒资最大重试"),
       1,
       10,
     ),
     maximumGeneratedAssets: assertFiniteInteger(
       policy.maximumGeneratedAssets,
-      "媒资最大数量",
+      new SfForwardedCopy("/source_c0cc7f78fd109d031e276457","媒资最大数量"),
       0,
       4_096,
     ),
@@ -1382,7 +1384,7 @@ function parseTtrpgMediaStateV1(
         ? null
         : assertFiniteInteger(
             raw.mediaAssetId,
-            "媒资槽资产 ID",
+            new SfForwardedCopy("/source_bbb7306bf98ba4c082c61b7c","媒资槽资产 ID"),
             1,
             Number.MAX_SAFE_INTEGER,
           );
@@ -1391,7 +1393,7 @@ function parseTtrpgMediaStateV1(
         ? null
         : assertFiniteInteger(
             raw.mediaAssetVersion,
-            "媒资槽资产版本",
+            new SfForwardedCopy("/source_9b474fbcdf6ea4e4dc28bc07","媒资槽资产版本"),
             1,
             Number.MAX_SAFE_INTEGER,
           );
@@ -1473,7 +1475,7 @@ function parseTtrpgMediaStateV1(
           ? null
           : assertFiniteInteger(
               raw.updatedAtSequence,
-              "媒资槽更新序号",
+              new SfForwardedCopy("/source_40cda18eb56e38df7d8babe8","媒资槽更新序号"),
               1,
               Number.MAX_SAFE_INTEGER,
             ),
@@ -1570,7 +1572,7 @@ function parseTtrpgProductState(
       ? null
       : assertFiniteInteger(
           value.sessionZero.completedAtSequence,
-          "Session Zero 完成序号",
+          new SfForwardedCopy("/source_584adff440b5dab3a3e26f10","Session Zero 完成序号"),
           1,
           Number.MAX_SAFE_INTEGER,
         );
@@ -1596,7 +1598,7 @@ function parseTtrpgProductState(
     rawSafety.changedAtSequence != null
       ? assertFiniteInteger(
           rawSafety.changedAtSequence,
-          "安全状态变更序号",
+          new SfForwardedCopy("/source_d754a5939636773a45f1d46c","安全状态变更序号"),
           1,
           Number.MAX_SAFE_INTEGER,
         )
@@ -1672,11 +1674,11 @@ function parseTtrpgProductState(
     const onComplete = String(raw.onComplete ?? "").trim();
     const initialValue = assertFiniteInteger(
       raw.initialValue,
-      "Clock 初值",
+      new SfForwardedCopy("/source_7b3483e911ce24b7a3914fc5","Clock 初值"),
       0,
       99,
     );
-    const maximum = assertFiniteInteger(raw.maximum, "Clock 上限", 2, 100);
+    const maximum = assertFiniteInteger(raw.maximum, new SfForwardedCopy("/source_ec0ee2e51ccbda26c26afe39","Clock 上限"), 2, 100);
     if (
       !clockKey ||
       !title ||
@@ -1714,7 +1716,7 @@ function parseTtrpgProductState(
       visibility: visibility as "private" | "party",
       eventSequence: assertFiniteInteger(
         raw.eventSequence,
-        "线索发现序号",
+        new SfForwardedCopy("/source_d7f8ed532cc74a5fda109b15","线索发现序号"),
         1,
         Number.MAX_SAFE_INTEGER,
       ),
@@ -1750,7 +1752,7 @@ function parseTtrpgProductState(
         conditionKey,
         stacks: assertFiniteInteger(
           raw.stacks,
-          "正式 TTRPG 状态层数",
+          new SfForwardedCopy("/source_ab15251fd75aa75a84ac8b4c","正式 TTRPG 状态层数"),
           1,
           1_000,
         ),
@@ -1759,7 +1761,7 @@ function parseTtrpgProductState(
             ? null
             : assertFiniteInteger(
                 raw.duration,
-                "正式 TTRPG 状态时长",
+                new SfForwardedCopy("/source_ca1dd43d40549656a9084f6a","正式 TTRPG 状态时长"),
                 1,
                 1_000_000,
               ),
@@ -1821,7 +1823,7 @@ function parseTtrpgProductState(
       ) as unknown as TtrpgCharacterSheetV2,
       customizedAtSequence: assertFiniteInteger(
         raw.customizedAtSequence,
-        "角色定制事件序号",
+        new SfForwardedCopy("/source_8d43411a1520e418649d1d2c","角色定制事件序号"),
         1,
         Number.MAX_SAFE_INTEGER,
       ),
@@ -1880,7 +1882,7 @@ function parseTtrpgProductState(
         ? null
         : assertFiniteInteger(
             raw.runId,
-            "GM 叙事 Run ID",
+            new SfForwardedCopy("/source_01ef31bd7e43cda1831c1676","GM 叙事 Run ID"),
             1,
             Number.MAX_SAFE_INTEGER,
           );
@@ -1894,7 +1896,7 @@ function parseTtrpgProductState(
     const repairApplied = raw.repairApplied === true;
     const actionSequence = assertFiniteInteger(
       raw.actionSequence,
-      "GM 叙事动作序号",
+      new SfForwardedCopy("/source_abe190e139a0853ae78cbaf3","GM 叙事动作序号"),
       1,
       Number.MAX_SAFE_INTEGER,
     );
@@ -1931,7 +1933,7 @@ function parseTtrpgProductState(
     return {
       eventSequence: assertFiniteInteger(
         raw.eventSequence,
-        "GM 叙事事件序号",
+        new SfForwardedCopy("/source_60154c521f706bbe5c1e5f01","GM 叙事事件序号"),
         1,
         Number.MAX_SAFE_INTEGER,
       ),
@@ -1941,7 +1943,7 @@ function parseTtrpgProductState(
           ? null
           : assertFiniteInteger(
               raw.checkSequence,
-              "GM 叙事检定序号",
+              new SfForwardedCopy("/source_e475493501f7191e2580c75a","GM 叙事检定序号"),
               1,
               Number.MAX_SAFE_INTEGER,
             ),
@@ -1975,7 +1977,7 @@ function parseTtrpgProductState(
         ? null
         : assertFiniteInteger(
             raw.completedAtSequence,
-            "任务完成序号",
+            new SfForwardedCopy("/source_a2966baf130fbcd24efe8356","任务完成序号"),
             1,
             Number.MAX_SAFE_INTEGER,
           );
@@ -2067,7 +2069,7 @@ function parseTtrpgProductState(
       endingKey,
       eventSequence: assertFiniteInteger(
         value.ending.eventSequence,
-        "战役结局序号",
+        new SfForwardedCopy("/source_5d4360e26c80dc7b759e8b29","战役结局序号"),
         1,
         Number.MAX_SAFE_INTEGER,
       ),
@@ -2077,7 +2079,7 @@ function parseTtrpgProductState(
   const currencyName = String(value.advancement.currencyName ?? "").trim();
   const totalAwarded = assertFiniteInteger(
     value.advancement.totalAwarded,
-    "成长奖励总额",
+    new SfForwardedCopy("/source_1ffd2cd85923b79ac6504520","成长奖励总额"),
     0,
     1_000_000_000,
   );
@@ -2093,7 +2095,7 @@ function parseTtrpgProductState(
     const title = String(raw.title ?? "").trim();
     const award = assertFiniteInteger(
       raw.award,
-      "成长里程碑奖励",
+      new SfForwardedCopy("/source_3c5db4bc2a7f6750e306c912","成长里程碑奖励"),
       0,
       1_000_000,
     );
@@ -2156,7 +2158,7 @@ function parseTtrpgProductState(
         const actorKey = String(raw.requestedBy.actorKey ?? "").trim();
         const eventSequence = assertFiniteInteger(
           raw.eventSequence,
-          "物品收据事件序号",
+          new SfForwardedCopy("/source_0a6f1c0b65b5ffd73e794eff","物品收据事件序号"),
           1,
           Number.MAX_SAFE_INTEGER,
         );
@@ -2292,7 +2294,7 @@ function parseTtrpgProductState(
                 const level =
                   raw.level == null
                     ? null
-                    : assertFiniteInteger(raw.level, "角色等级", 1, 1_000);
+                    : assertFiniteInteger(raw.level, new SfForwardedCopy("/source_6e5025fd18b2ecca5440c6bc","角色等级"), 1, 1_000);
                 const rankKey =
                   raw.rankKey == null
                     ? null
@@ -2305,12 +2307,12 @@ function parseTtrpgProductState(
                 }
                 const parseIncreases = (
                   source: Record<string, unknown>,
-                  label: string,
+                  label: string | SfProjectCopyFragment2,
                 ) =>
                   Object.fromEntries(
                     Object.entries(source).map(([entryKey, amount]) => {
                       if (!entryKey.trim())
-                        throw ((sfErrorP012) => new SfProjectCopyError("/source_94b035ecfee9f631d1ea0328", `${sfErrorP012} key 无效。`, {p0: sfErrorP012}))(`${(label)}`);
+                        throw ((sfErrorP012) => new SfProjectCopyError("/source_94b035ecfee9f631d1ea0328", `${sfErrorP012} key 无效。`, {p0: sfErrorP012}))(sfCopyParameter2(label));
                       return [
                         entryKey,
                         assertFiniteInteger(amount, label, 0, 1_000_000),
@@ -2339,7 +2341,7 @@ function parseTtrpgProductState(
                   return {
                     eventSequence: assertFiniteInteger(
                       entry.eventSequence,
-                      "成长事件序号",
+                      new SfForwardedCopy("/source_ab77561371035497a5fc2189","成长事件序号"),
                       1,
                       Number.MAX_SAFE_INTEGER,
                     ),
@@ -2350,7 +2352,7 @@ function parseTtrpgProductState(
                     after: after as number | string,
                     cost: assertFiniteInteger(
                       entry.cost,
-                      "成长消耗",
+                      new SfForwardedCopy("/source_b0b68a592cc95586d2d2868c","成长消耗"),
                       1,
                       1_000_000,
                     ),
@@ -2358,7 +2360,7 @@ function parseTtrpgProductState(
                 });
                 const spentCurrency = assertFiniteInteger(
                   raw.spentCurrency,
-                  "成长已消费货币",
+                  new SfForwardedCopy("/source_8287073b03e9dc1b2ee65c0e","成长已消费货币"),
                   0,
                   1_000_000_000,
                 );
@@ -2377,11 +2379,11 @@ function parseTtrpgProductState(
                     spentCurrency,
                     attributeIncreases: parseIncreases(
                       raw.attributeIncreases,
-                      "属性成长次数",
+                      new SfProjectCopyText2("/source_6a9438d570485ef04949ff9c","属性成长次数"),
                     ),
                     skillIncreases: parseIncreases(
                       raw.skillIncreases,
-                      "技能成长次数",
+                      new SfProjectCopyText2("/source_b49f9cc83e9f6659b1a7232c","技能成长次数"),
                     ),
                     history,
                   },
@@ -2475,7 +2477,7 @@ function parseTtrpgMechanicalState(
   const scene = value.scene == null ? null : assertTtrpgScene(value.scene);
   const round = assertFiniteInteger(
     value.round,
-    "跑团回合",
+    new SfForwardedCopy("/source_ee484c8ff027e3b68230271f","跑团回合"),
     0,
     Number.MAX_SAFE_INTEGER,
   );
@@ -2519,20 +2521,20 @@ function parseTtrpgMechanicalState(
               throw ((sfErrorP09) => new SfProjectCopyError("/source_9a83c950b996e3b45c355e16", `跑团先攻项 ${sfErrorP09} 无效。`, {p0: sfErrorP09}))(`${(index)}`);
             const actorKey = String(raw.actorKey ?? "").trim();
             const rolledDice = raw.rolledDice.map((die) =>
-              assertFiniteInteger(die, "先攻原始骰点", 1, 100),
+              assertFiniteInteger(die, new SfForwardedCopy("/source_f9767c7df24596d4927b55cc","先攻原始骰点"), 1, 100),
             );
             const keptDice = raw.keptDice.map((die) =>
-              assertFiniteInteger(die, "先攻保留骰点", 1, 100),
+              assertFiniteInteger(die, new SfForwardedCopy("/source_aebd4e9845391196829eb6aa","先攻保留骰点"), 1, 100),
             );
             const modifier = assertFiniteInteger(
               raw.modifier,
-              "先攻修正",
+              new SfForwardedCopy("/source_fd22d8dd678811de5a9b55f4","先攻修正"),
               -1_000,
               1_000,
             );
             const total = assertFiniteInteger(
               raw.total,
-              "先攻总值",
+              new SfForwardedCopy("/source_7dad7ce3af7aa32459a11ee1","先攻总值"),
               -100_000,
               100_000,
             );
@@ -2638,7 +2640,7 @@ export function assertTtrpgQuest(value: unknown): TtrpgRuntimeQuest {
       ? null
       : assertFiniteInteger(
           value.dueClock,
-          "任务期限",
+          new SfForwardedCopy("/source_10bdc3554dafb9384b7cb47b","任务期限"),
           0,
           Number.MAX_SAFE_INTEGER,
         );
@@ -2647,11 +2649,11 @@ export function assertTtrpgQuest(value: unknown): TtrpgRuntimeQuest {
     title,
     description,
     status,
-    priority: assertFiniteInteger(value.priority ?? 0, "任务优先级", 0, 5),
+    priority: assertFiniteInteger(value.priority ?? 0, new SfForwardedCopy("/source_a10abc806ce480927f3f6a05","任务优先级"), 0, 5),
     dueClock,
     updatedSequence: assertFiniteInteger(
       value.updatedSequence,
-      "任务更新时间序号",
+      new SfForwardedCopy("/source_97b60d6e751f906f7be41a08","任务更新时间序号"),
       1,
       Number.MAX_SAFE_INTEGER,
     ),
@@ -2674,7 +2676,7 @@ export function assertTtrpgNpcSchedule(value: unknown): TtrpgRuntimeNpcSchedule 
     throw ((sfErrorP06) => new SfProjectCopyError("/source_1b640b3f92189aa34553b7f7", `未知 NPC 日程重复方式: ${sfErrorP06}`, {p0: sfErrorP06}))(`${(recurrence)}`);
   const startClock = assertFiniteInteger(
     value.startClock,
-    "NPC 日程开始时间",
+    new SfForwardedCopy("/source_e1dd31c9439fc0b6089480e2","NPC 日程开始时间"),
     0,
     Number.MAX_SAFE_INTEGER,
   );
@@ -2683,7 +2685,7 @@ export function assertTtrpgNpcSchedule(value: unknown): TtrpgRuntimeNpcSchedule 
       ? null
       : assertFiniteInteger(
           value.endClock,
-          "NPC 日程结束时间",
+          new SfForwardedCopy("/source_6568f6bdf0efff39d78665c8","NPC 日程结束时间"),
           startClock,
           Number.MAX_SAFE_INTEGER,
         );
@@ -2699,7 +2701,7 @@ export function assertTtrpgNpcSchedule(value: unknown): TtrpgRuntimeNpcSchedule 
     recurrence: recurrence as TtrpgRuntimeNpcSchedule["recurrence"],
     updatedSequence: assertFiniteInteger(
       value.updatedSequence,
-      "日程更新时间序号",
+      new SfForwardedCopy("/source_ee415fbf09d83923dbbdf5f9","日程更新时间序号"),
       1,
       Number.MAX_SAFE_INTEGER,
     ),
@@ -2754,7 +2756,7 @@ export function assertTtrpgCampaignPlaySessionV2(
       ? null
       : assertFiniteInteger(
           value.completedSequence,
-          "长期战役分场完成序号",
+          new SfForwardedCopy("/source_4a079f004ac0f1b041de2fe9","长期战役分场完成序号"),
           1,
           Number.MAX_SAFE_INTEGER,
         );
@@ -2762,13 +2764,13 @@ export function assertTtrpgCampaignPlaySessionV2(
     throw new SfProjectCopyError("/source_613fa5895c933ceb9610d88f", "长期战役分场状态与完成序号不一致。");
   return {
     sessionKey: longCampaignKey(value.sessionKey, new SfProjectCopyText("/source_334212cd103f6bd8ba29ae1c","长期战役分场 key")),
-    ordinal: assertFiniteInteger(value.ordinal, "长期战役分场序号", 1, 10_000),
+    ordinal: assertFiniteInteger(value.ordinal, new SfForwardedCopy("/source_2faa3b1920174e1ba851e626","长期战役分场序号"), 1, 10_000),
     title: longCampaignText(value.title, new SfProjectCopyText("/source_084f529c6d2f8783fdf5b360","长期战役分场标题"), 300),
     status: status as TtrpgRuntimeCampaignSessionV2["status"],
     participantKeys,
     startedSequence: assertFiniteInteger(
       value.startedSequence,
-      "长期战役分场开始序号",
+      new SfForwardedCopy("/source_027268003f334b3361e73c74","长期战役分场开始序号"),
       1,
       Number.MAX_SAFE_INTEGER,
     ),
@@ -2814,7 +2816,7 @@ export function assertTtrpgRosterEntryV2(
     reason: longCampaignText(value.reason, new SfProjectCopyText("/source_d7808ad702060f874f49a165","编组变更理由"), 2_000, true),
     updatedSequence: assertFiniteInteger(
       value.updatedSequence,
-      "编组更新序号",
+      new SfForwardedCopy("/source_cd8c6d0e74bb2d85de2f2c80","编组更新序号"),
       0,
       Number.MAX_SAFE_INTEGER,
     ),
@@ -2841,7 +2843,7 @@ export function assertTtrpgCampaignMemoryV2(
     sourceSessionKey: longCampaignKey(value.sourceSessionKey, new SfProjectCopyText("/source_88695aec9c0480c5b9f5dacf","记忆来源分场")),
     updatedSequence: assertFiniteInteger(
       value.updatedSequence,
-      "记忆更新序号",
+      new SfForwardedCopy("/source_90d8ecb10dc3fb0667555234","记忆更新序号"),
       1,
       Number.MAX_SAFE_INTEGER,
     ),
@@ -2873,7 +2875,7 @@ export function assertTtrpgSupplementReceiptV2(
     approvedBy: longCampaignKey(value.approvedBy, new SfProjectCopyText("/source_9dd438edf0cfac060c0a6e38","补充包批准者")),
     updatedSequence: assertFiniteInteger(
       value.updatedSequence,
-      "补充包更新序号",
+      new SfForwardedCopy("/source_e1c0d91840e375f2e3a7db1b","补充包更新序号"),
       1,
       Number.MAX_SAFE_INTEGER,
     ),
@@ -2913,7 +2915,7 @@ export function assertTtrpgWorldEvolutionV2(
         : longCampaignKey(value.reviewedBy, new SfProjectCopyText("/source_e095e93018a2ee02d966ab1f","世界演化审核者")),
     updatedSequence: assertFiniteInteger(
       value.updatedSequence,
-      "世界演化更新序号",
+      new SfForwardedCopy("/source_6ed621164c38086a44a750bc","世界演化更新序号"),
       1,
       Number.MAX_SAFE_INTEGER,
     ),
@@ -2952,7 +2954,7 @@ export function assertTtrpgVersionTransitionV2(
     approvedBy: longCampaignKey(value.approvedBy, new SfProjectCopyText("/source_62f86f360248bfbc6a6f64bd","版本迁移批准者")),
     updatedSequence: assertFiniteInteger(
       value.updatedSequence,
-      "版本迁移更新序号",
+      new SfForwardedCopy("/source_eb102aaecf75de7b6bbf7179","版本迁移更新序号"),
       1,
       Number.MAX_SAFE_INTEGER,
     ),
@@ -3077,7 +3079,7 @@ export function parseTtrpgRuntimeTurnCandidate(
     throw ((sfErrorP02) => new SfProjectCopyError("/source_234b4731fe92405157d9f5f7", `跑团回合候选包含未知字段: ${sfErrorP02}`, {p0: sfErrorP02}))(`${(unknown.join(", "))}`);
   const baseSequence = assertFiniteInteger(
     value.baseSequence,
-    "跑团候选基线序号",
+    new SfForwardedCopy("/source_537052ded9f4ec75687c0baa","跑团候选基线序号"),
     0,
     Number.MAX_SAFE_INTEGER,
   );
@@ -3100,7 +3102,7 @@ export function parseTtrpgRuntimeTurnCandidate(
     const skill = String(value.check.skill ?? "").trim();
     const expression = String(value.check.expression ?? "").trim();
     const reason = String(value.check.reason ?? "").trim();
-    const dc = assertFiniteInteger(value.check.dc, "检定难度", 0, 1_000);
+    const dc = assertFiniteInteger(value.check.dc, new SfForwardedCopy("/source_67b7a657bd0daa60801a3fa8","检定难度"), 0, 1_000);
     parseProductRuntimeDiceExpressionV1(expression);
     if (!skill || skill.length > 120) throw new SfProjectCopyError("/source_f4eb8f49ba2848c8e25b0d5f", "跑团候选技能无效。");
     if (!reason || reason.length > 1_000)
@@ -3160,8 +3162,8 @@ export function parseTtrpgTabletopOperationV1(
     return {
       kind,
       tokenKey: key(value.tokenKey, new SfProjectCopyText("/source_cc83a08c6b7c067f95c88ec8","桌面 token key")),
-      x: assertFiniteInteger(value.x, "桌面 token x", 0, 100),
-      y: assertFiniteInteger(value.y, "桌面 token y", 0, 100),
+      x: assertFiniteInteger(value.x, new SfForwardedCopy("/source_0478a611a0dad793b1f8a883","桌面 token x"), 0, 100),
+      y: assertFiniteInteger(value.y, new SfForwardedCopy("/source_09b556feaf42667a7c5f8f97","桌面 token y"), 0, 100),
     };
   }
   if (kind === "set-token-hidden") {

@@ -149,3 +149,24 @@ test('comma interpolation remains one ordered capture argument', async () => {
   function exercise(run) { const events=[];const error=run(()=>events.push('first'),()=>{events.push('next');return '作者'});return{message:error.message,events} }
   assert.deepEqual(exercise(after.run), exercise(before.run))
 })
+
+test('shared runtime integer labels bind only their imported diagnostic argument', () => {
+  const source = 'import {assertProductRuntimeIntegerV1 as integer} from "./product/runtime-values";'
+    + 'import * as runtime from "./product/runtime-values";'
+    + 'integer(value,"动作序号",1,99);runtime.assertProductRuntimeIntegerV1(value,"检定难度",0,20);'
+    + 'integer("作者原文",authorLabel,1,99);integer(value,"参数不完整",1);'
+  const result = convert(source)
+  assert.equal(result.bindings.length, 2)
+  assert.match(result.source, /integer\(value,new \w+\("\/source_[a-f0-9]+",\s*"动作序号"\),1,99\)/)
+  assert.match(result.source, /integer\("作者原文",authorLabel,1,99\)/)
+  assert.match(result.source, /integer\(value,"参数不完整",1\)/)
+  assert.equal(bindProjectForwardedErrors(file, result.source, collect(result.source, result.table).indexed[0].occurrences).bindings.length, 0)
+})
+
+test('same-named local or unrelated runtime validators do not receive tagged values', () => {
+  for (const source of [
+    'import {assertProductRuntimeIntegerV1 as integer} from "./unrelated/runtime-values";integer(value,"固定字段",1,99);',
+    'function assertProductRuntimeIntegerV1(value,label,min,max){return label}assertProductRuntimeIntegerV1(value,"固定字段",1,99);',
+    'import {assertProductRuntimeIntegerV1 as integer} from "./product/runtime-values";integer(...values,"固定字段",1,99);',
+  ]) assert.equal(convert(source).source, source)
+})

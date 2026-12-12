@@ -2116,3 +2116,10 @@ test('tabletop default copy changes select the shared default, preservation and 
   }
   assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-ttrpg-default-copy.test.tsx'))
 })
+
+test('shared integer diagnostics select native labels and existing runtime behavior checks once', () => {
+  for (const file of ['src/lib/product/runtime-values.ts', 'src/lib/ttrpg/runtime-state.ts', 'src/lib/ttrpg/runtime-event-reducer.ts']) {
+    for (const unit of ['tests/regression/R-I18N-inline-diagnostic-labels.test.ts', 'tests/regression/R-TTRPGOPEN1-runtime-foundation.test.ts', 'tests/regression/R-TTRPGOPEN3-manual-action.test.ts']) assert.ok(plan([file], present).units.includes(unit), file + ':' + unit)
+  }
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-TTRPGOPEN3-manual-action.test.ts'))
+})

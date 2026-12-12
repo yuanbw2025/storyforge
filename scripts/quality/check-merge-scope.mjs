@@ -349,7 +349,9 @@ export function plan(paths, exists = existsSync) {
   }
   if (paths.some(path => ['src/i18n/project-copy-value.ts', 'src/i18n/project-message-state.ts',
     'src/lib/character-interaction/runtime.ts', 'src/lib/ttrpg/runtime-state.ts',
+    'src/lib/product/runtime-values.ts', 'src/lib/ttrpg/runtime-event-reducer.ts',
     'src/lib/node-authoring/graph-codec.ts'].includes(path))) units.push('tests/regression/R-I18N-inline-diagnostic-labels.test.ts')
+  if (paths.some(path => ['src/lib/product/runtime-values.ts', 'src/lib/ttrpg/runtime-state.ts', 'src/lib/ttrpg/runtime-event-reducer.ts'].includes(path))) units.push('tests/regression/R-TTRPGOPEN1-runtime-foundation.test.ts', 'tests/regression/R-TTRPGOPEN3-manual-action.test.ts')
   if (paths.some(path => ['src/i18n/project-copy-value.ts', 'src/i18n/project-message-state.ts',
     'src/lib/context-gateway/resource-uid.ts', 'src/lib/context-gateway/world-query-contract.ts',
     'src/lib/commercial/webhook.ts', 'src/lib/commercial/http-client.ts',

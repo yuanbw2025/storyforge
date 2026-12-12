@@ -1,16 +1,17 @@
+import { assertProductRuntimeIntegerV1 } from '../../src/lib/product/runtime-values'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { changeLanguage, setLang } from '../../src/i18n'
 import { ProjectCopyError } from '../../src/i18n/project-copy-value'
 import { preserveProjectUiMessage, renderProjectUiMessage } from '../../src/i18n/project-message-state'
 import { createInitialInteractionState, parseInteractionState } from '../../src/lib/character-interaction/runtime'
-import { assertTtrpgScene } from '../../src/lib/ttrpg/runtime-state'
+import { assertTtrpgAction, assertTtrpgScene } from '../../src/lib/ttrpg/runtime-state'
 import { parseAuthoringGraph } from '../../src/lib/node-authoring/graph-codec'
 import { emptyAuthoringGraph } from '../../src/lib/node-authoring/contracts'
 
 const author = 'Author 原文 {keep} 😀', originalUrl = location.href
 beforeEach(async () => {
-  history.replaceState(null, '', '/?i18nPreview=1'); await changeLanguage('en')
   vi.stubGlobal('fetch', vi.fn(() => { throw Error('NO_NETWORK_OR_MODEL') }))
+  history.replaceState(null, '', '/?i18nPreview=1'); await changeLanguage('en')
 })
 afterEach(() => {
   expect(fetch).not.toHaveBeenCalled(); vi.unstubAllGlobals(); setLang('zh-CN'); history.replaceState(null, '', originalUrl)
@@ -50,4 +51,22 @@ it('keeps graph identity and empty output while translating an invalid root labe
   const graph = emptyAuthoringGraph(), original = JSON.stringify(graph)
   expect(parseAuthoringGraph(original)).toEqual(graph); expect(JSON.stringify(graph)).toBe(original)
   expect(error.message).toBe(raw)
+})
+
+
+it('keeps nested runtime integer diagnostics native without revalidating or changing author values', async () => {
+  const input = { eventSequence: 0, actorKey: author, text: author }, snapshot = JSON.stringify(input)
+  const validate = vi.fn(() => assertTtrpgAction(input)), error = failure(validate), raw = error.message
+  expect(raw).toBe('跑团动作事件序号 必须是 1..9007199254740991 的整数。')
+  const display = renderProjectUiMessage(preserveProjectUiMessage(error, raw)), english = display()
+  expect(english).not.toMatch(/\p{Script=Han}/u)
+  expect(english).toContain('9007199254740991')
+  await changeLanguage('de')
+  expect(display()).not.toBe(english); expect(display()).not.toMatch(/\p{Script=Han}/u)
+  expect(validate).toHaveBeenCalledOnce(); expect(error.message).toBe(raw); expect(JSON.stringify(input)).toBe(snapshot)
+  const custom = failure(() => assertProductRuntimeIntegerV1(1.5, author, 1, 2))
+  expect(custom.formatNative('en')).toContain(author)
+  expect(custom.message).toBe(`${author} 必须是 1..2 的整数。`)
+  for (const invalid of [NaN, Infinity, 1.5, '2', null]) expect(() => assertProductRuntimeIntegerV1(invalid, 'field.value', 1, 3)).toThrow()
+  expect(assertProductRuntimeIntegerV1(2, 'field.value', 1, 3)).toBe(2)
 })

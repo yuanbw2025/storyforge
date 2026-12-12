@@ -42,7 +42,8 @@ export function isNativeParserDiagnosticSink(call, argument, checker) {
     : specifier.startsWith('.') ? path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier)) : ''
   const module = resolved.replace(/\.tsx?$/, '')
   const signatures = module === 'src/lib/ttrpg/open-contract-parse' ? NATIVE_PARSER_DIAGNOSTIC_ARGUMENTS
-    : module === 'src/lib/avg/protocol-validation' ? AVG_DIAGNOSTIC_ARGUMENTS : undefined
+    : module === 'src/lib/avg/protocol-validation' ? AVG_DIAGNOSTIC_ARGUMENTS
+      : module === 'src/lib/product/runtime-values' ? { assertProductRuntimeIntegerV1: [1, 4, 4] } : undefined
   const signature = signatures && Object.hasOwn(signatures, method) && signatures[method]
   return !!signature && call.arguments.length >= signature[1] && call.arguments.length <= signature[2]
     && call.arguments[signature[0]] === argument

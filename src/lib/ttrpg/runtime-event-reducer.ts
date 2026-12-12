@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { applyTtrpgOpenContinuationStartV1 } from './open-release-continuation-start'
 import { applyTtrpgOpenStageOpeningEventV1 } from './open-stage-opening-reducer'
@@ -440,7 +441,7 @@ export function applyTtrpgRuntimeEventV1(
       const targetKey = String(payload.targetKey ?? "").trim();
       const before = payload.before;
       const after = payload.after;
-      const cost = assertFiniteInteger(payload.cost, "成长消费", 1, 1_000_000);
+      const cost = assertFiniteInteger(payload.cost, new SfForwardedCopy("/source_bfcf56551e43f963880adc32","成长消费"), 1, 1_000_000);
       const progression = product.characterProgression[characterKey];
       if (
         !product.sessionZero.completed ||
@@ -861,13 +862,13 @@ export function applyTtrpgRuntimeEventV1(
       const contentHash = String(payload.mediaContentHash ?? "").trim();
       const mediaAssetId = assertFiniteInteger(
         payload.mediaAssetId,
-        "运行时媒资 ID",
+        new SfForwardedCopy("/source_bc21225c8039ea35eb1f7dd3","运行时媒资 ID"),
         1,
         Number.MAX_SAFE_INTEGER,
       );
       const mediaAssetVersion = assertFiniteInteger(
         payload.mediaAssetVersion,
-        "运行时媒资版本",
+        new SfForwardedCopy("/source_678343510b176f840654b345","运行时媒资版本"),
         1,
         Number.MAX_SAFE_INTEGER,
       );
@@ -1341,7 +1342,7 @@ export function applyTtrpgRuntimeEventV1(
       }
       const actionSequence = assertFiniteInteger(
         payload.actionSequence,
-        "效果选择来源行动序号",
+        new SfForwardedCopy("/source_6f2ad61c01080b05fe704bc8","效果选择来源行动序号"),
         1,
         event.sequence - 1,
       );
@@ -1456,7 +1457,7 @@ export function applyTtrpgRuntimeEventV1(
         throw new SfProjectCopyError("/source_19bd8c91c8833b0dc2d03646", "跑团尚未开始活动场景。");
       const actionSequence = assertFiniteInteger(
         payload.actionSequence,
-        "跑团动作序号",
+        new SfForwardedCopy("/source_2c143f13e321e0562796c583","跑团动作序号"),
         1,
         event.sequence - 1,
       );
@@ -1468,7 +1469,7 @@ export function applyTtrpgRuntimeEventV1(
       if (payload.checkSequence != null) {
         const checkSequence = assertFiniteInteger(
           payload.checkSequence,
-          "跑团检定序号",
+          new SfForwardedCopy("/source_d790bdb3b7b0edd390d832d6","跑团检定序号"),
           1,
           event.sequence - 1,
         );
@@ -1490,7 +1491,7 @@ export function applyTtrpgRuntimeEventV1(
             ? null
             : assertFiniteInteger(
                 payload.runId,
-                "AI GM Run ID",
+                new SfForwardedCopy("/source_8503bacb389921b268e7668c","AI GM Run ID"),
                 1,
                 Number.MAX_SAFE_INTEGER,
               );
@@ -1515,7 +1516,7 @@ export function applyTtrpgRuntimeEventV1(
             ? null
             : assertFiniteInteger(
                 payload.checkSequence,
-                "跑团检定序号",
+                new SfForwardedCopy("/source_d790bdb3b7b0edd390d832d6","跑团检定序号"),
                 1,
                 event.sequence - 1,
               );
@@ -1614,7 +1615,7 @@ export function applyTtrpgRuntimeEventV1(
         if (!isObject(raw)) throw ((sfErrorP03) => new SfProjectCopyError("/source_c970e26e32349ecbce1a1a58", `战役成长奖励 ${sfErrorP03} 无效。`, {p0: sfErrorP03}))(`${(index)}`);
         return {
           milestoneKey: String(raw.milestoneKey ?? "").trim(),
-          award: assertFiniteInteger(raw.award, "战役成长奖励", 0, 1_000_000),
+          award: assertFiniteInteger(raw.award, new SfForwardedCopy("/source_39ff544ade93328077d88b8f","战役成长奖励"), 0, 1_000_000),
         };
       });
       const expectedMilestones = product.advancement.milestones
