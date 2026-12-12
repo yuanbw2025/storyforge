@@ -3,6 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
 import { build } from 'esbuild'
+import ts from 'typescript'
 import { projectResourceRows } from './registered-project-copy.mjs'
 import { formatMessage, messageParameters } from '../../src/i18n/message-contract.mjs'
 import { messageCatalogSourceHash } from '../../src/i18n/catalog-source-contract.mjs'
@@ -15,6 +16,26 @@ const sha = value => createHash('sha256').update(value).digest('hex')
 const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const outputFile = 'src/i18n/chat-action-instructions.generated.ts'
 const manifestFile = 'docs/roadmap/internationalization-chat-action-instructions.json'
+
+function currentChatInstructionVersions(root) {
+  const file = 'src/lib/agent/skill-registry.ts', source = fs.readFileSync(path.join(root, file), 'utf8')
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true), versions = {}
+  const ids = ['character.chat-narrative-action', 'character.chat-narrative-action-review', 'character.chat-narrative-options-review', 'character.chat-situation-review']
+  function visit(node) {
+    if (ts.isObjectLiteralExpression(node)) {
+      const value = name => node.properties.find(p => ts.isPropertyAssignment(p) && p.name.getText(tree) === name)?.initializer
+      const id = value('id'), version = value('promptVersion')
+      if (id && ts.isStringLiteral(id) && ids.includes(id.text)) {
+        if (!version || !ts.isStringLiteral(version) || versions[id.text]) throw Error('I18N_CHAT_SKILL_VERSION_AMBIGUOUS')
+        versions[id.text] = version.text
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(tree)
+  if (Object.keys(versions).length !== ids.length || !CHAT_CONSOLIDATED_VERSIONS.includes(versions[ids[0]])) throw Error('I18N_CHAT_SKILL_VERSION_UNCOVERED')
+  return {path: file, sha256: sha(source), versions}
+}
 
 /** Project policy branch inputs only: no database, author text or model calls. */
 export function* chatInstructionViews() {
@@ -32,9 +53,15 @@ export function* chatInstructionViews() {
   }
 }
 
-export async function projectChatActionInstructions(root, table) {
+export async function projectChatActionInstructions(root, table, {collectMissing = false} = {}) {
+  const currentSkills = currentChatInstructionVersions(root)
+  const versionNumber = (id, prefix) => {
+    const version = currentSkills.versions[id]
+    if (!version.startsWith(prefix) || !/^\d+$/.test(version.slice(prefix.length))) throw Error('I18N_CHAT_SKILL_VERSION_INVALID')
+    return Number(version.slice(prefix.length))
+  }
   const entry = 'src/lib/character-interaction/action-instructions.ts'
-  const compiled = await build({ absWorkingDir: root, entryPoints: [entry], bundle: true, platform: 'node', format: 'esm', write: false, metafile: true, logLevel: 'silent' })
+  const compiled = await build({ absWorkingDir: root, stdin: {contents: `export * from './src/lib/character-interaction/action-instructions.ts'; export {chatActionPromptFeaturesV1} from './src/lib/character-interaction/narrative-action-prompt.ts'; export {chatActionChoiceInstructionPartsV1, chatActionChoiceExampleV1, chatActionChoiceProposalInstructionPartsV1} from './src/lib/character-interaction/action-choice-contract.ts'; export {chatRuntimeReviewInstructionPartsV1, CHAT_REVIEW_DISCLOSURE_TOKEN} from './src/lib/character-interaction/review-instructions.ts'`, resolveDir: root, sourcefile: 'storyforge-i18n-chat-entry.mjs'}, bundle: true, platform: 'node', format: 'esm', write: false, metafile: true, logLevel: 'silent' })
   const factory = await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].contents).toString('base64'))
   const resources = projectResourceRows(table), byKey = new Map(resources.map(row => [row.key, row])), byText = new Map()
   for (const row of resources) {
@@ -42,7 +69,30 @@ export async function projectChatActionInstructions(root, table) {
     const text = formatMessage('zh-CN', row.key, row.source, slots)
     if (!byText.has(text)) byText.set(text, row)
   }
-  const paragraphs = new Map()
+  const paragraphs = new Map(), missing = new Map(), seenParts = new Set()
+  function addPart(line) {
+    if (!line.trim() || seenParts.has(line)) return
+    seenParts.add(line)
+    const sourceHash = messageCatalogSourceHash(line)
+    if (paragraphs.has(sourceHash) || missing.has(sourceHash)) return
+    const parameter = line.includes(CHAT_AUDIENCE_TOKEN) ? 'audience' : line.includes(CHAT_WIRE_TOKEN) ? 'wire' : line.includes(factory.CHAT_REVIEW_DISCLOSURE_TOKEN) ? 'disclosureChecklist' : null
+    const text = line.replace(JSON.stringify([CHAT_AUDIENCE_TOKEN]), '{p0}').replace(CHAT_WIRE_TOKEN, '{p0}').replace(factory.CHAT_REVIEW_DISCLOSURE_TOKEN, '{p0}')
+    const encoded = parameter ? text.split('{p0}').map(s => s.replaceAll('{', '{{').replaceAll('}', '}}')).join('{p0}')
+      : text.replaceAll('{', '{{').replaceAll('}', '}}')
+    const row = byKey.get('/source_' + sha(encoded).slice(0, 24)) ?? byText.get(text)
+    if (!row || row.row.slice(2).some(cell => typeof cell !== 'string' || !cell.trim())) {
+      if (!collectMissing) throw Error('I18N_CHAT_INSTRUCTION_MISSING: ' + sha(encoded))
+      missing.set(sourceHash, {key: row?.key ?? '/source_' + sha(encoded).slice(0, 24), source: encoded, original: line, parameter})
+      return
+    }
+    const expected = parameter ? ['p0'] : []
+    for (const [i, locale] of LOCALES.entries()) {
+      if (JSON.stringify(messageParameters(row.row[i + 2])) !== JSON.stringify(expected)) throw Error('I18N_CHAT_INSTRUCTION_PARAMETERS')
+      const value = formatMessage(locale, row.key, row.row[i + 2], parameter ? { p0: '' } : {})
+      if (locale !== 'zh-CN' && /\p{Script=Han}/u.test(value)) throw Error('I18N_CHAT_INSTRUCTION_HAN')
+    }
+    paragraphs.set(sourceHash, { key: row.key, parameter })
+  }
   let scenarios = 0
   for (const view of chatInstructionViews()) {
     // Include the formerly missed existing-thread path (mask 927), alongside
@@ -51,24 +101,60 @@ export async function projectChatActionInstructions(root, table) {
       scenarios++
       const instruction = factory.chatRuntimeConsolidatedActionPromptV1(view, [CHAT_AUDIENCE_TOKEN], CHAT_WIRE_TOKEN, version)
       for (const line of instruction.split('\n')) {
-        const sourceHash = messageCatalogSourceHash(line)
-        if (paragraphs.has(sourceHash)) continue
-        const parameter = line.includes(CHAT_AUDIENCE_TOKEN) ? 'audience' : line.includes(CHAT_WIRE_TOKEN) ? 'wire' : null
-        const text = line.replace(JSON.stringify([CHAT_AUDIENCE_TOKEN]), '{p0}').replace(CHAT_WIRE_TOKEN, '{p0}')
-        const encoded = parameter ? text.split('{p0}').map(s => s.replaceAll('{', '{{').replaceAll('}', '}}')).join('{p0}')
-          : text.replaceAll('{', '{{').replaceAll('}', '}}')
-        const row = byKey.get('/source_' + sha(encoded).slice(0, 24)) ?? byText.get(text)
-        if (!row || row.row.slice(2).some(cell => typeof cell !== 'string' || !cell.trim())) throw Error('I18N_CHAT_INSTRUCTION_MISSING: ' + sha(encoded))
-        const expected = parameter ? ['p0'] : []
-        for (const [i, locale] of LOCALES.entries()) {
-          if (JSON.stringify(messageParameters(row.row[i + 2])) !== JSON.stringify(expected)) throw Error('I18N_CHAT_INSTRUCTION_PARAMETERS')
-          const value = formatMessage(locale, row.key, row.row[i + 2], parameter ? { p0: '' } : {})
-          if (locale !== 'zh-CN' && /\p{Script=Han}/u.test(value)) throw Error('I18N_CHAT_INSTRUCTION_HAN')
-        }
-        paragraphs.set(sourceHash, { key: row.key, parameter })
+        addPart(line)
       }
     }
   }
+  const selectorVersions = Array.from({length: versionNumber('character.chat-narrative-action', 'chat-narrative-action-v') - 44}, (_, i) => 'chat-narrative-action-v' + (i + 45))
+  for (const version of selectorVersions) {
+    for (const part of factory.chatActionChoiceInstructionPartsV1(version)) addPart(part)
+    const example = factory.chatActionChoiceExampleV1(version)
+    for (const direction of example.directions) {
+      addPart(direction.action); addPart(direction.changes)
+      for (const factKey of direction.evidenceFactKeys) addPart(factKey)
+    }
+    addPart(example.decisionSummary)
+    for (const kind of ['wait', 'own-action']) {
+      const choice = {directions: [{id: 'fixture', kind}], selectedId: 'fixture'}
+      for (const part of factory.chatActionChoiceProposalInstructionPartsV1(choice, version)) addPart(part)
+    }
+  }
+  const baseAction = {kind: 'speak', text: 'author-fixture', goalKey: 'goal', evidenceFactKeys: [], audienceKeys: [], waitingForPlayer: false,
+    newFacts: [], disclosures: [], threadUpdates: [], goalStatus: null, goalUpdates: [], commitmentEffects: [], relationshipUpdates: [],
+    nextPossibilities: null, beliefUpdates: [], situationRequest: null, followupGoal: null, threadFollowupGoal: null, resumeGoal: null,
+    promiseRequest: null, pauseGoal: null, sceneTransition: null, turnCompletion: null}
+  const changedFields = {newFacts: [{kind: 'observation'}], disclosures: [{wording: 'equivalent', factKey: 'author-fact-id'}], threadUpdates: [{}],
+    goalUpdates: [{status: 'paused'}], commitmentEffects: [{}], relationshipUpdates: [{}], nextPossibilities: [{}], beliefUpdates: [{}],
+    followupGoal: {}, threadFollowupGoal: {pauseRequest: {}}, resumeGoal: {}, promiseRequest: {}, pauseGoal: {}, sceneTransition: {}, turnCompletion: {}}
+  const allFields = {...baseAction, ...changedFields, kind: 'pause', goalKey: null, goalStatus: 'paused'}
+  const actions = [baseAction, {...baseAction, goalKey: null}, ...Object.entries(changedFields).map(([k, v]) => ({...baseAction, [k]: v})),
+    ...[undefined, 'player-followup', 'observation-result', 'inquiry-result'].map(purpose => ({...allFields, situationRequest: {purpose}})),
+    {...allFields, kind: 'complete', goalStatus: 'fulfilled'}]
+  const views = [...chatInstructionViews()], selectedViews = new Set([views[0]])
+  const featureValues = new Map()
+  for (const view of views) for (const [name, value] of Object.entries(factory.chatActionPromptFeaturesV1(view))) {
+    const id = name + ':' + value
+    if (!featureValues.has(id)) {featureValues.set(id, true); selectedViews.add(view)}
+  }
+  const actionReviewVersions = Array.from({length: versionNumber('character.chat-narrative-action-review', 'chat-narrative-action-review-v')}, (_, i) => 'chat-narrative-action-review-v' + (i + 1))
+  const reviewVersions = [...actionReviewVersions,
+    ...Array.from({length: versionNumber('character.chat-narrative-options-review', 'chat-narrative-options-review-v')}, (_, i) => 'chat-narrative-options-review-v' + (i + 1))]
+  const situationReviewVersions = Array.from({length: versionNumber('character.chat-situation-review', 'chat-situation-review-v')}, (_, i) => 'chat-situation-review-v' + (i + 1))
+  let reviewScenarios = 0
+  for (const version of reviewVersions) for (const view of selectedViews) for (const action of actions) {
+    const candidate = version.startsWith('chat-narrative-options-') ? {kind: 'chat-narrative-options-candidate', options: [action, action]}
+      : {kind: 'chat-narrative-action-candidate', action}
+    for (const part of factory.chatRuntimeReviewInstructionPartsV1({candidate, promptVersion: version, roleContext: view, disclosureChecklist: factory.CHAT_REVIEW_DISCLOSURE_TOKEN})) addPart(part)
+    reviewScenarios++
+  }
+  for (const version of situationReviewVersions) for (const inquiryResult of [undefined, {}]) {
+    for (const part of factory.chatRuntimeReviewInstructionPartsV1({candidate: {kind: 'chat-situation-candidate', draft: {inquiryResult}}, promptVersion: version})) addPart(part)
+  }
+  for (const promptVersion of actionReviewVersions) for (let version = 1; version <= 4; version++) {
+    for (const part of factory.chatRuntimeReviewInstructionPartsV1({candidate: {kind: 'chat-control-handoff-candidate', handoff: {version}}, promptVersion})) addPart(part)
+  }
+  if (missing.size) return {missing: [...new Map([...missing.values()].map(row => [row.key, row])).values()], availableParts: paragraphs.size,
+    scope: {expressionScenarios: scenarios, selectorVersions: selectorVersions.length, reviewVersions: reviewVersions.length, situationReviewVersions: situationReviewVersions.length, reviewScenarios}}
   const entries = [...paragraphs].sort(([a], [b]) => a.localeCompare(b))
   const objectiveFrame = byText.get('【目标】{p0}\n\n{p1}')
   if (!objectiveFrame || objectiveFrame.row.slice(2).some(cell => typeof cell !== 'string')) throw Error('I18N_CHAT_OBJECTIVE_FRAME_MISSING')
@@ -79,13 +165,13 @@ export async function projectChatActionInstructions(root, table) {
     + `import objectiveFrames from './chat-runtime-objective-frames.json'\n`
     + `export const CHAT_INSTRUCTION_AUDIENCE_TOKEN = ${JSON.stringify(CHAT_AUDIENCE_TOKEN)}\n`
     + `export const CHAT_INSTRUCTION_WIRE_TOKEN = ${JSON.stringify(CHAT_WIRE_TOKEN)}\n`
-    + `export const CHAT_ACTION_INSTRUCTION_KEYS = new Map<string, { key: ProjectCopyKey; parameter: 'audience' | 'wire' | null; read: (locale: LangCode, p0: string) => string }>([\n`
+    + `export const CHAT_ACTION_INSTRUCTION_KEYS = new Map<string, { key: ProjectCopyKey; parameter: 'audience' | 'wire' | 'disclosureChecklist' | null; read: (locale: LangCode, p0: string) => string }>([\n`
     + entries.map(([hash, entry]) => `  [${JSON.stringify(hash)}, { key: ${JSON.stringify(entry.key)}, parameter: ${JSON.stringify(entry.parameter)}, read: ${entry.parameter ? '(locale, p0)' : 'locale'} => readPreparedProjectCopy(locale).text(${JSON.stringify(entry.key)}${entry.parameter ? ', { p0 }' : ''}) }],`).join('\n') + '\n])\n'
     + `export const CHAT_RUNTIME_OBJECTIVE_CONTEXT_FRAMES: Readonly<Record<LangCode, string>> = objectiveFrames\n`
-  const dependencies = Object.keys(compiled.metafile.inputs).filter(file => file.startsWith('src/')).sort()
+  const dependencies = Object.keys(compiled.metafile.inputs).filter(file => file.startsWith('src/') && ![outputFile, 'src/i18n/chat-runtime-objective-frames.json'].includes(file)).sort()
     .map(file => ({ path: file, sha256: sha(fs.readFileSync(path.join(root, file))) }))
   const manifest = { schema: 'storyforge.i18n.chat-action-instructions.v1', entry, versions: CHAT_CONSOLIDATED_VERSIONS,
-    scenarios, paragraphs: entries.length, resourceKeys: [...new Set(entries.map(([, entry]) => entry.key))].sort(),
+    scenarios, selectorVersions, reviewVersions, situationReviewVersions, currentSkills, reviewScenarios, paragraphs: entries.length, resourceKeys: [...new Set(entries.map(([, entry]) => entry.key))].sort(),
     cells: entries.length * LOCALES.length, locales: LOCALES, dependencies, objectiveFrameKey: objectiveFrame.key,
     parameterBoundary: 'Only canonical policy is hashed; author audience and wire parameters enter after resource lookup.', wholeProjectAccepted: false }
   return { files: { [outputFile]: code, 'src/i18n/chat-runtime-objective-frames.json': JSON.stringify(Object.fromEntries(LOCALES.map((locale, i) => [locale, objectiveFrame.row[i + 2]])), null, 2) + '\n', [manifestFile]: JSON.stringify(manifest, null, 2) + '\n' }, manifest }

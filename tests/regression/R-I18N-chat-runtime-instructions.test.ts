@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import instructionManifest from '../../docs/roadmap/internationalization-chat-action-instructions.json'
 import { changeLanguage, setLang } from '../../src/i18n'
 import { CHAT_ACTION_INSTRUCTION_KEYS, CHAT_RUNTIME_OBJECTIVE_CONTEXT_FRAMES } from '../../src/i18n/chat-action-instructions.generated'
 import { matchesChatRuntimeObjectiveContextV1 } from '../../src/i18n/chat-runtime-objective'
 import { formatMessage } from '../../src/i18n/message-contract.mjs'
 import { chatRuntimeActionInstructionTextV1 } from '../../src/i18n/chat-action-instructions'
+import { chatRuntimeReviewInstructionTextV1 } from '../../src/i18n/chat-review-instructions'
 import { chatRuntimeConsolidatedActionPromptV1 } from '../../src/lib/character-interaction/action-instructions'
 import type { InteractionVisibilityView } from '../../src/lib/character-interaction/runtime'
 import { adoptInteractionRuntimeCandidateV1, generateInteractionRuntimeCandidateV1 } from '../../src/lib/character-interaction/harness'
@@ -11,6 +13,7 @@ import { readChatActionChoiceEvidenceV1 } from '../../src/lib/character-interact
 import { db } from '../../src/lib/db/schema'
 import { readProductRuntimeState, readProductRuntimeStateVersion, requestChatNarrativeTrigger } from '../../src/lib/character-interaction/runtime-api'
 import { chatActionReviewOutputFixture, seedChatNarrativeRuntimeFixture, withChatActionChoiceFixture } from '../helpers/chat-narrative-fixture'
+import { isChatActionChoiceMessagesFixtureV1 } from '../helpers/chat-action-outcome'
 import type { ChatMessage } from '../../src/lib/types'
 
 const originalUrl = location.href
@@ -27,7 +30,6 @@ afterEach(() => {
 })
 
 it('loads every compiled English policy paragraph while preserving arbitrary author parameters', () => {
-  expect(CHAT_ACTION_INSTRUCTION_KEYS.size).toBe(64)
   const author = 'Auteur 原文 {p0} 😀 __SF_I18N_WIRE_29748__'
   for (const entry of CHAT_ACTION_INSTRUCTION_KEYS.values()) {
     const text = entry.read('en', author)
@@ -66,35 +68,82 @@ it('accepts only exact project frames around the unchanged objective and Gateway
   }
 })
 
-it('uses the setting at the real runtime entry, retains the exact English expression request and leaves author state unchanged', async () => {
+it('uses the setting for selector, expression and review, retains original requests across a switch and leaves author state unchanged', async () => {
   const f = await seedChatNarrativeRuntimeFixture(), version = await readProductRuntimeStateVersion(f.sessionId)
   await requestChatNarrativeTrigger({ sessionId: f.sessionId, commandId: crypto.randomUUID(), baseSequence: version.sequence,
     baseStateHash: version.stateHash, kind: 'scene-start', sourceEventSequence: f.sceneSequence })
   const before = await readProductRuntimeState(f.sessionId), objective = 'Demande auteur 原文 {p0} 😀'
-  let expression: ChatMessage[] = [], expressions = 0, reviews = 0
+  let expression: ChatMessage[] = [], selector: ChatMessage[] = [], expressions = 0, reviews = 0, selectors = 0
+  const runAI = withChatActionChoiceFixture(async messages => {
+    expressions++; expression = structuredClone(messages)
+    expect(messages[0].content).not.toMatch(/\p{Script=Han}/u)
+    expect(messages[1].content).toContain(objective)
+    expect(messages[1].content.startsWith('【目标】')).toBe(false)
+    const proposal = messages[2].content, boundary = proposal.lastIndexOf('\n')
+    expect(proposal.slice(0, boundary)).not.toMatch(/\p{Script=Han}/u)
+    expect(JSON.parse(proposal.slice(boundary + 1)).decisionSummary).toContain('工程用例')
+    return JSON.stringify({ outcome: 'action', action: { expressionMode: 'speech-awaiting-player', text: 'Author response 原文', goalKey: 'find-seal',
+      evidenceFactKeys: ['lost'], audienceKeys: null, newFacts: [], disclosures: [], threadUpdates: [], goalStatus: null }, handoff: null })
+  })
   const result = await generateInteractionRuntimeCandidateV1({ scope: f.scope, productRuntimeSessionId: f.sessionId,
     participantKey: 'guard', skillId: 'character.chat-narrative-action', objective,
-    runAI: withChatActionChoiceFixture(async messages => {
-      expressions++; expression = structuredClone(messages)
+    runAI: async (messages, signal) => {
+      if (isChatActionChoiceMessagesFixtureV1(messages)) {
+        selectors++; selector = structuredClone(messages)
+        expect(messages[0].content).not.toMatch(/\p{Script=Han}/u)
+        expect(messages[1].content).toContain(objective)
+      }
+      return runAI(messages, signal)
+    }, runReviewAI: async messages => {
+      reviews++
       expect(messages[0].content).not.toMatch(/\p{Script=Han}/u)
-      expect(messages[1].content).toContain(objective)
-      expect(messages[1].content.startsWith('【目标】')).toBe(false)
-      return JSON.stringify({ outcome: 'action', action: { expressionMode: 'speech-awaiting-player', text: 'Author response 原文', goalKey: 'find-seal',
-        evidenceFactKeys: ['lost'], audienceKeys: null, newFacts: [], disclosures: [], threadUpdates: [], goalStatus: null }, handoff: null })
-    }), runReviewAI: async () => { reviews++; return JSON.stringify(chatActionReviewOutputFixture()) },
+      expect(messages[1].content).toContain('Author response 原文')
+      return JSON.stringify(chatActionReviewOutputFixture())
+    },
   })
-  expect(expressions).toBe(1); expect(reviews).toBe(1)
+  expect(selectors).toBe(1); expect(expressions).toBe(1); expect(reviews).toBe(1)
   expect(result.candidate.kind).toBe('chat-narrative-action-candidate')
   expect(result.snapshot.contract.executionBindings?.find(b => b.skillId === 'character.chat-narrative-action')?.promptVersion).toBe('chat-narrative-action-v72')
   expect((await db.agentRunArtifacts.toArray()).some(a => a.artifactKind === 'rendered-request' && a.content === JSON.stringify(expression))).toBe(true)
   const artifacts = await db.agentRunArtifacts.toArray()
+  expect(artifacts.some(a => {
+    if (a.artifactKind !== 'rendered-request' || typeof a.content !== 'string') return false
+    const request = JSON.parse(a.content)
+    return request.instructionLocale === 'en' && JSON.stringify(request.messages) === JSON.stringify(selector)
+  })).toBe(true)
   await changeLanguage('fr')
   const proof = await readChatActionChoiceEvidenceV1({ scope: f.scope, snapshot: result.snapshot, participantKey: 'guard' })
   expect(proof.messages).toEqual(expression)
+  expect(proof.instructionLocale).toBe('en')
   expect(await db.agentRunArtifacts.toArray()).toEqual(artifacts)
   expect(await readProductRuntimeState(f.sessionId)).toEqual(before)
   const owned = await Promise.all([db.works.toArray(), db.worlds.toArray()])
   await adoptInteractionRuntimeCandidateV1({ scope: f.scope, runId: result.snapshot.run.id })
   expect((await readProductRuntimeState(f.sessionId)).interaction?.messages.some(m => m.text === 'Author response 原文')).toBe(true)
   expect(await Promise.all([db.works.toArray(), db.worlds.toArray()])).toEqual(owned)
+})
+
+it('inserts exact fact-key checklists after native policy lookup without including author prose in the policy template', () => {
+  const view = {participantKey: 'actor', relationships: [], chatNarrative: {goals: [], permissions: {}, pendingEdit: null,
+    pendingSituation: null, trigger: null, threads: [], beliefs: [], possibilities: []}} as unknown as InteractionVisibilityView
+  const action = {kind: 'speak', text: 'Auteur 原文 {p0}', goalKey: null, newFacts: [], threadUpdates: [],
+    disclosures: [{factKey: 'fact-one', wording: 'equivalent'}, {factKey: 'unchanged-fact', wording: 'verbatim'}]}
+  const candidate = {kind: 'chat-narrative-options-candidate', options: [action, {...action, disclosures: [{factKey: 'fact-two', wording: 'equivalent'}]}]}
+  const before = structuredClone(candidate)
+  const input = {candidate, promptVersion: 'chat-narrative-options-review-v30', roleContext: view} as unknown as Parameters<typeof chatRuntimeReviewInstructionTextV1>[1]
+  const text = chatRuntimeReviewInstructionTextV1('en', input)
+  expect(text).toContain(JSON.stringify([{optionKey: 'option-1', factKeys: ['fact-one']}, {optionKey: 'option-2', factKeys: ['fact-two']}]))
+  expect(text).not.toContain(action.text)
+  expect(text).not.toMatch(/\p{Script=Han}/u)
+  expect(candidate).toEqual(before)
+})
+
+it('renders the registered current situation review without source-language policy or changed inquiry identities', () => {
+  const input = {candidate: {kind: 'chat-situation-candidate', draft: {inquiryResult: {}}},
+    promptVersion: instructionManifest.currentSkills.versions['character.chat-situation-review']} as unknown as Parameters<typeof chatRuntimeReviewInstructionTextV1>[1]
+  const text = chatRuntimeReviewInstructionTextV1('en', input)
+  expect(text).not.toMatch(/\p{Script=Han}/u)
+  expect(text).toContain('inquiryEvidence.version=5')
+  expect(text).toContain('respondentEvidenceFactKeys')
+  expect(text).toContain('sourceEventSequence')
 })

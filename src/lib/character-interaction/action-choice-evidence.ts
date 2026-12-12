@@ -1,3 +1,5 @@
+import { chatInstructionLocaleV1 } from '../../i18n/chat-instruction-copy'
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { matchesChatRuntimeObjectiveContextV1 } from '../../i18n/chat-runtime-objective'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -74,7 +76,9 @@ export async function readChatActionChoiceEvidenceV1(input: {scope: WorkspaceSco
   const completed = oneEvent(snapshot, CHAT_ACTION_CHOICE_STEP_V1, 'step.succeeded')
   const request = await artifact(scope, snapshot, CHAT_ACTION_CHOICE_STEP_V1, 'rendered-request'), delivered = JSON.parse(request.content)
   const raw = await artifact(scope, snapshot, CHAT_ACTION_CHOICE_STEP_V1, 'raw-response')
-  const messages = buildChatActionChoiceMessagesV1(actorMessages, binding.promptVersion)
+  const instructionLocale = chatInstructionLocaleV1(delivered.instructionLocale)
+  if (instructionLocale) await prepareProjectCopyLocale(instructionLocale)
+  const messages = buildChatActionChoiceMessagesV1(actorMessages, binding.promptVersion, instructionLocale)
   if (delivered.version !== 1 || await hashCanonicalValue(delivered.messages) !== await hashCanonicalValue(messages)
     || requested.payload.bindingHash !== await hashCanonicalValue({runtimeBindingHash: snapshot.contract.runtimeBindingHash,
       manifestHash: selected.manifest.manifestHash, messages, ...(delivered.requestOptions ? {requestOptions: delivered.requestOptions} : {})})
@@ -87,7 +91,8 @@ export async function readChatActionChoiceEvidenceV1(input: {scope: WorkspaceSco
   if (completed.payload.outputHash !== choiceHash) fail(new SfProjectCopyText("/source_250bb773791be5c4dba5ba9b",'选择草稿与完成步骤不一致'))
   return {choice, choiceHash, actorMessages, roleContext, original, expressionManifest: expression.manifest,
     expressionContextSequence: expression.event.sequence, choiceCompletedSequence: completed.sequence,
-    messages: appendChatActionChoiceProposalV1(actorMessages, choice, roleContext, binding.promptVersion)}
+    messages: appendChatActionChoiceProposalV1(actorMessages, choice, roleContext, binding.promptVersion, instructionLocale),
+    ...(instructionLocale ? {instructionLocale} : {})}
 }
 
 /** The expression must have received the exact unconfirmed proposal. Its raw

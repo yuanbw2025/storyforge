@@ -1,3 +1,6 @@
+import type { LangCode } from '../../i18n/catalog'
+import { chatInstructionLocaleV1 } from '../../i18n/chat-instruction-copy'
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { matchesChatRuntimeObjectiveContextV1 } from '../../i18n/chat-runtime-objective'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -37,6 +40,7 @@ async function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type:
 export async function chooseRuntimeChatActionV1(input: {
   scope: WorkspaceScope; snapshot: AgentRunSnapshotV1; participantKey: string
   assembled: Awaited<ReturnType<typeof assembleContext>>; actorMessages: readonly ChatMessage[]
+  instructionLocale?: LangCode
   aiConfig?: AIConfig; runAI?: (messages: ChatMessage[], signal?: AbortSignal) => Promise<string>; signal?: AbortSignal
   /** Host-only crash injection; the named durable boundary is already saved. */
   onDurableBoundary?: (boundary: 'model.requested' | 'raw-response.saved' | 'choice.saved', snapshot: AgentRunSnapshotV1) => void | Promise<void>
@@ -59,13 +63,21 @@ export async function chooseRuntimeChatActionV1(input: {
   const manifest = await createContextManifestFromAssemblyV1({runId: snapshot.run.id, stepId, attempt: 1,
     projectId: input.scope.projectId, worldGroupId: snapshot.run.worldGroupId ?? null, declaredSourceKeys: ['interactionRuntime'],
     assembled: input.assembled, readerVersion: versions.readerVersion})
-  const messages = buildChatActionChoiceMessagesV1(input.actorMessages, binding.promptVersion)
   const artifactEvents = (kind: string) => snapshot.events.filter(event => event.type === 'evidence.artifact.recorded'
     && event.payload.stepId === stepId && event.payload.attempt === 1 && event.payload.artifactKind === kind)
   const requested = snapshot.events.filter(event => event.type === 'model.requested' && event.payload.stepId === stepId)
   const retained = artifactEvents('raw-response')
   if (requested.length > 1 || retained.length > 1) fail(new SfProjectCopyText("/source_f5d96fa4e44b3c82e8c7209f",'选择步骤存在重复请求或响应'))
   if (requested.length && !retained.length) fail(new SfProjectCopyText("/source_fad2f18f33bd396facb5794f",'选择调用结果未知；保留原运行，不会再次调用'))
+  let instructionLocale = chatInstructionLocaleV1(input.instructionLocale === 'zh-CN' ? undefined : input.instructionLocale)
+  const recordedRequests = artifactEvents('rendered-request')
+  if (recordedRequests.length === 1 && recordedRequests[0].type === 'evidence.artifact.recorded') {
+    const prior = JSON.parse(await readAgentRunArtifactExactV1({projectId: input.scope.projectId, artifactKind: 'rendered-request', contentHash: recordedRequests[0].payload.contentHash}))
+    instructionLocale = chatInstructionLocaleV1(prior.instructionLocale)
+  }
+  if (instructionLocale) await prepareProjectCopyLocale(instructionLocale)
+  const messages = buildChatActionChoiceMessagesV1(input.actorMessages, binding.promptVersion, instructionLocale)
+
   let hostInterrupted = false
   const boundary = async (name: Parameters<NonNullable<typeof input.onDurableBoundary>>[0]) => {
     try {await input.onDurableBoundary?.(name, snapshot)} catch (error) {hostInterrupted = true; throw new ChatActionChoiceHostInterruptionV1(String(error))}
@@ -114,7 +126,7 @@ export async function chooseRuntimeChatActionV1(input: {
       contextPacketHash = await record('context-packet', JSON.stringify({version: 1, participantKey: input.participantKey, manifest,
         text: input.assembled.text, actorMessages: input.actorMessages}))
       const requestOptions = input.runAI ? undefined : chatActionChoiceRequestOptionsV1(input.aiConfig!.provider, binding.promptVersion)
-      await record('rendered-request', JSON.stringify({version: 1, messages, ...(requestOptions ? {requestOptions} : {})}))
+      await record('rendered-request', JSON.stringify({version: 1, messages, ...(instructionLocale ? {instructionLocale} : {}), ...(requestOptions ? {requestOptions} : {})}))
       // The retained inputs belong to this exact instance/run. Mark the
       // in-flight phase nonportable before dispatch, including a crash after
       // raw-response persistence but before the completed-choice checkpoint.
@@ -155,7 +167,7 @@ export async function chooseRuntimeChatActionV1(input: {
         resumePayload: phase, expectedLastSequence: snapshot.projection.lastSequence})).snapshot
     }
     await boundary('choice.saved')
-    return {snapshot, choice, choiceHash, contextPacketHash}
+    return {snapshot, choice, choiceHash, contextPacketHash, ...(instructionLocale ? {instructionLocale} : {})}
   } catch (error) {
     if (hostInterrupted) throw error
     snapshot = await readInstanceAgentRunV1(input.scope, snapshot.run.id)

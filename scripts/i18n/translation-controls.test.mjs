@@ -1,3 +1,4 @@
+import { sourceTranslationRows } from './translate-source-table.mjs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
@@ -836,7 +837,8 @@ test('translates reviewed example comments as prose while retaining nearby execu
 
 test('new book schemas and account prose retain exact reviewed identities without approving unrelated source', () => {
   const table=JSON.parse(readFileSync(new URL('../../i18n/translations.json',import.meta.url),'utf8'))
-  const source=prefix=>{const row=table.rows.find(row=>row[1].startsWith('/source_'+prefix));return row[2]??row[3]}
+  const originals=sourceTranslationRows(table)
+  const source=prefix=>originals.find(row=>row.key.startsWith('/source_'+prefix)).source
   for(const key of ['19942c21','1dfb14cc','673c5666','97d098ee','da8e4516','f6c59603','54de1b1f','8eb00d2a','992a1cfa','c1e2c67d']) {
     const text=source(key)
     assert.equal(inspectSourceMessage(text).reviewRequired,false,key)
@@ -851,4 +853,15 @@ test('new book schemas and account prose retain exact reviewed identities withou
   assert.equal(validateSourceTranslation(prose,prose.replace('`0700`','`0755`'),{targetLocale:'en'}).valid,false)
   assert.equal(validateSourceTranslation(prose,prose.replace('StoryForgeAccount','OtherAccount'),{targetLocale:'en'}).valid,false)
   assert.equal(inspectSourceMessage(prose+' Unreviewed/change').reviewRequired,true)
+})
+
+test('translates only registered possibility-check descriptions while retaining parser limits and identities', () => {
+  const source = 'possibilityChecks {{index:从0开始的原位置,disposition:"available|blocked|resolved|not-useful",reason:"基于当前事实和实际对话的简短理由，最多160字"}}'
+  const target = 'possibilityChecks {{index:original position starting from 0,disposition:"available|blocked|resolved|not-useful",reason:"Brief reason based on current facts and actual dialogue, up to 160 characters"}}'
+  assert.equal(validateSourceTranslation(source, target, {targetLocale: 'en'}).valid, true)
+  for (const changed of [target.replace('from 0', 'from 1'), target.replace('160 characters', '161 characters'),
+    target.replace('resolved|not-useful', 'resolved|useful'), target.replace('reason:', 'explanation:'),
+    target.replace('original position starting from 0', '0'), target.replace('possibilityChecks', 'otherChecks')]) {
+    assert.equal(validateSourceTranslation(source, changed, {targetLocale: 'en'}).valid, false)
+  }
 })

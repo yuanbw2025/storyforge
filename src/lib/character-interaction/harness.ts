@@ -844,11 +844,11 @@ async function generateRuntimeCandidate(input: InteractionRuntimeGenerationInput
     let messages = prompt({ locale: instructionLocale, objective, skillId: input.skillId, context: assembled.text, roleContext, producerVersion: executionBinding.promptVersion, audience })
     let choice: ChatActionChoiceV1 | undefined
     if (actionChoice) {
-      const chosen = await chooseRuntimeChatActionV1({scope: input.scope, snapshot, participantKey, assembled, actorMessages: messages,
+      const chosen = await chooseRuntimeChatActionV1({scope: input.scope, snapshot, participantKey, assembled, actorMessages: messages, instructionLocale,
         aiConfig: input.aiConfig, runAI: input.runAI, signal: input.signal, onDurableBoundary: input.onActionChoiceBoundary})
       snapshot = chosen.snapshot
       choice = chosen.choice
-      messages = appendChatActionChoiceProposalV1(messages, chosen.choice, roleContext!, executionBinding.promptVersion)
+      messages = appendChatActionChoiceProposalV1(messages, chosen.choice, roleContext!, executionBinding.promptVersion, chosen.instructionLocale)
       await assertRuntimeHarnessFreshV1({scope: input.scope, contractScope: snapshot.contract.scope, participantKey})
     }
     const expressed = await executeRuntimeExpressionV1({input, snapshot, messages, contextManifestHash: manifest.manifestHash,

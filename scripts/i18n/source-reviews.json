@@ -27258,6 +27258,318 @@
           "sha256": "39b3ee8d9cae3af3d7166d89005e7c266d50730d58d42d7d0c050b3f1106e29a"
         }
       ]
+    },
+    {
+      "file": "src/lib/character-interaction/review-instructions.ts",
+      "contentHash": "b5a2101cdbd52443c1bc5475bbd8a6f48ccdfc87fb3a3c997e6661d229eb1126",
+      "literalHash": "1683d343525f1074193183df8e97c8e13776e835f5c1a052b10520b104d82084",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original review policy moved from situation-harness.ts at 09a639e97. Used through the captured-language native reader and the one-table derived map; author candidate fields are appended separately. This preserves original versioned instruction definitions and is not whole-project acceptance.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+        },
+        {
+          "path": "src/i18n/chat-review-instructions.ts",
+          "sha256": "7208db2bd9af6762cfe7058e0814d5d7e0ef89fc42b47df9626ade0de2c1b4a5"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/review-instructions.ts",
+      "contentHash": "b5a2101cdbd52443c1bc5475bbd8a6f48ccdfc87fb3a3c997e6661d229eb1126",
+      "literalHash": "aa342026a3a1c970620fd0a966b8e1fffad396183c190741b72c0a0d2f1aa74d",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original review policy moved from situation-harness.ts at 09a639e97. Used through the captured-language native reader and the one-table derived map; author candidate fields are appended separately. This preserves original versioned instruction definitions and is not whole-project acceptance.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+        },
+        {
+          "path": "src/i18n/chat-review-instructions.ts",
+          "sha256": "7208db2bd9af6762cfe7058e0814d5d7e0ef89fc42b47df9626ade0de2c1b4a5"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/review-instructions.ts",
+      "contentHash": "b5a2101cdbd52443c1bc5475bbd8a6f48ccdfc87fb3a3c997e6661d229eb1126",
+      "literalHash": "e577a2fd24630ba66f7f6ecca2db23d41de14ecea80a86589835b459d9010dcc",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original review policy moved from situation-harness.ts at 09a639e97. Used through the captured-language native reader and the one-table derived map; author candidate fields are appended separately. This preserves original versioned instruction definitions and is not whole-project acceptance.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+        },
+        {
+          "path": "src/i18n/chat-review-instructions.ts",
+          "sha256": "7208db2bd9af6762cfe7058e0814d5d7e0ef89fc42b47df9626ade0de2c1b4a5"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/review-instructions.ts",
+      "contentHash": "b5a2101cdbd52443c1bc5475bbd8a6f48ccdfc87fb3a3c997e6661d229eb1126",
+      "literalHash": "0f5528491cb1df937dc9425ce26852176ad996dd67b8d0d1b6039440c6a14e41",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original review policy moved from situation-harness.ts at 09a639e97. Used through the captured-language native reader and the one-table derived map; author candidate fields are appended separately. This preserves original versioned instruction definitions and is not whole-project acceptance.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+        },
+        {
+          "path": "src/i18n/chat-review-instructions.ts",
+          "sha256": "7208db2bd9af6762cfe7058e0814d5d7e0ef89fc42b47df9626ade0de2c1b4a5"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/review-instructions.ts",
+      "contentHash": "b5a2101cdbd52443c1bc5475bbd8a6f48ccdfc87fb3a3c997e6661d229eb1126",
+      "literalHash": "a8626798c827902f2581db93593c7bfd733f8a65563c6e470505f3448b5b2afa",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original review policy moved from situation-harness.ts at 09a639e97. Used through the captured-language native reader and the one-table derived map; author candidate fields are appended separately. This preserves original versioned instruction definitions and is not whole-project acceptance.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+        },
+        {
+          "path": "src/i18n/chat-review-instructions.ts",
+          "sha256": "7208db2bd9af6762cfe7058e0814d5d7e0ef89fc42b47df9626ade0de2c1b4a5"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/review-instructions.ts",
+      "contentHash": "b5a2101cdbd52443c1bc5475bbd8a6f48ccdfc87fb3a3c997e6661d229eb1126",
+      "literalHash": "5901a75112d74139ccb38118444becd380364d8bafbbaa2bceba16867edffbab",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original review policy moved from situation-harness.ts at 09a639e97. Used through the captured-language native reader and the one-table derived map; author candidate fields are appended separately. This preserves original versioned instruction definitions and is not whole-project acceptance.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+        },
+        {
+          "path": "src/i18n/chat-review-instructions.ts",
+          "sha256": "7208db2bd9af6762cfe7058e0814d5d7e0ef89fc42b47df9626ade0de2c1b4a5"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/review-instructions.ts",
+      "contentHash": "b5a2101cdbd52443c1bc5475bbd8a6f48ccdfc87fb3a3c997e6661d229eb1126",
+      "literalHash": "0af8ffa285a99e6d2e7e80fa5bde3fae144dcd92fd7532bb806d4d11bef2dd29",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original review policy moved from situation-harness.ts at 09a639e97. Used through the captured-language native reader and the one-table derived map; author candidate fields are appended separately. This preserves original versioned instruction definitions and is not whole-project acceptance.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+        },
+        {
+          "path": "src/i18n/chat-review-instructions.ts",
+          "sha256": "7208db2bd9af6762cfe7058e0814d5d7e0ef89fc42b47df9626ade0de2c1b4a5"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/review-instructions.ts",
+      "contentHash": "b5a2101cdbd52443c1bc5475bbd8a6f48ccdfc87fb3a3c997e6661d229eb1126",
+      "literalHash": "9abb916ec27cec69f63293a2ab1b257650d73663baecd6feb04d5a99607e5411",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original review policy moved from situation-harness.ts at 09a639e97. Used through the captured-language native reader and the one-table derived map; author candidate fields are appended separately. This preserves original versioned instruction definitions and is not whole-project acceptance.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+        },
+        {
+          "path": "src/i18n/chat-review-instructions.ts",
+          "sha256": "7208db2bd9af6762cfe7058e0814d5d7e0ef89fc42b47df9626ade0de2c1b4a5"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/review-instructions.ts",
+      "contentHash": "b5a2101cdbd52443c1bc5475bbd8a6f48ccdfc87fb3a3c997e6661d229eb1126",
+      "literalHash": "f232fef6816b86393a8a32e2230273201a2b92e4b0429a2f8a76c779bd98ce00",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original review policy moved from situation-harness.ts at 09a639e97. Used through the captured-language native reader and the one-table derived map; author candidate fields are appended separately. This preserves original versioned instruction definitions and is not whole-project acceptance.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+        },
+        {
+          "path": "src/i18n/chat-review-instructions.ts",
+          "sha256": "7208db2bd9af6762cfe7058e0814d5d7e0ef89fc42b47df9626ade0de2c1b4a5"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/review-instructions.ts",
+      "contentHash": "b5a2101cdbd52443c1bc5475bbd8a6f48ccdfc87fb3a3c997e6661d229eb1126",
+      "literalHash": "98783681513ce6e0bac0beab8e0fbce2a950793492b61f01b126f5f2de975169",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original review policy moved from situation-harness.ts at 09a639e97. Used through the captured-language native reader and the one-table derived map; author candidate fields are appended separately. This preserves original versioned instruction definitions and is not whole-project acceptance.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+        },
+        {
+          "path": "src/i18n/chat-review-instructions.ts",
+          "sha256": "7208db2bd9af6762cfe7058e0814d5d7e0ef89fc42b47df9626ade0de2c1b4a5"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/review-instructions.ts",
+      "contentHash": "b5a2101cdbd52443c1bc5475bbd8a6f48ccdfc87fb3a3c997e6661d229eb1126",
+      "literalHash": "942f30849acdebcc290109259ac3b4824e771baeb22458a9e96a827a364e3d5c",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original review policy moved from situation-harness.ts at 09a639e97. Used through the captured-language native reader and the one-table derived map; author candidate fields are appended separately. This preserves original versioned instruction definitions and is not whole-project acceptance.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+        },
+        {
+          "path": "src/i18n/chat-review-instructions.ts",
+          "sha256": "7208db2bd9af6762cfe7058e0814d5d7e0ef89fc42b47df9626ade0de2c1b4a5"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/review-instructions.ts",
+      "contentHash": "b5a2101cdbd52443c1bc5475bbd8a6f48ccdfc87fb3a3c997e6661d229eb1126",
+      "literalHash": "8e06b2e33abb1ef9e37d53785303b179f10ffee483b2950daea52e37247bab65",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original review policy moved from situation-harness.ts at 09a639e97. Used through the captured-language native reader and the one-table derived map; author candidate fields are appended separately. This preserves original versioned instruction definitions and is not whole-project acceptance.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-chat-action-instructions.mjs",
+          "sha256": "a9a9df4002d64d5c29bd72ee975cfb2ded65660479d19cb0a30b5c36e16b36b1"
+        },
+        {
+          "path": "docs/roadmap/internationalization-chat-action-instructions.json",
+          "sha256": "0a07a7c5523b0f0f9713bdedbe3b13c8c8813c24530af909ae1215a1e426899f"
+        },
+        {
+          "path": "src/i18n/chat-review-instructions.ts",
+          "sha256": "7208db2bd9af6762cfe7058e0814d5d7e0ef89fc42b47df9626ade0de2c1b4a5"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+          "sha256": "e23a0698768c90b2ae12cb12501d54f33eb264a3f0c35c896f47909e1c32af8e"
+        }
+      ]
     }
   ]
 }

@@ -14,6 +14,15 @@ test('runtime instruction sources and the standalone derived wrapper retain thei
   }
 })
 
+test('runtime instruction consumers run the shared English pipeline while unrelated source keeps only the projection check', () => {
+  for (const file of ['src/lib/character-interaction/action-choice-input-budget.ts', 'src/lib/character-interaction/situation-harness.ts', 'src/i18n/chat-instruction-copy.ts']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-chat-runtime-instructions.test.ts'), file)
+  }
+  const unrelated = plan(['src/new-feature.ts'], present)
+  assert.ok(unrelated.scripts.includes('check:i18n:chat-action-instructions'))
+  assert.ok(!unrelated.units.includes('tests/regression/R-I18N-chat-runtime-instructions.test.ts'))
+})
+
 test('native bridge and launcher changes retain native resources and exact source binding checks', () => {
   for (const file of ['scripts/distribution/arch/storyforge.desktop', 'scripts/desktop/main.mjs', 'scripts/desktop/updater.mjs', 'android/app/src/main/java/com/storyforge/client/ClientUpdatePlugin.java']) {
     const result = plan([file], present)

@@ -2094,6 +2094,21 @@ function validateReviewedMermaid(source, translated, options) {
  * remain governed by their existing contracts; this helper does not infer them.
  * Unknown syntax/roles require review, and cannot produce an automatic pass.
  */
+/** The selector's registered example is deliberately JSON-like: index is a
+ * human description, not a literal value. Its actual parser in
+ * action-choice-continuation.ts fixes zero-based order, the four dispositions
+ * and a 160-character reason. Only those two descriptions may be translated. */
+function possibilityCheckExampleTemplate(template, prefix) {
+  if (!/\bpossibilityChecks\b/.test(prefix)) return undefined
+  const body = template.replace(/^\{+|\}+$/g, '').trim()
+  const match = body.match(/^index\s*:\s*([^:{}"\r\n]+?),\s*disposition\s*:\s*"(available\|blocked\|resolved\|not-useful)",\s*reason\s*:\s*"((?:[^"\\]|\\.)*)"$/u)
+  if (!match || !/\p{Letter}/u.test(match[1]) || !/\p{Letter}/u.test(match[3])
+    || JSON.stringify(match[1].match(/\d+/g)) !== '["0"]'
+    || JSON.stringify(match[3].match(/\d+/g)) !== '["160"]') return undefined
+  return JSON.stringify({type: 'storyforge-possibility-check-example-v1', index: 'zero-based-position-description:0',
+    disposition: match[2], reason: 'display-description:160'})
+}
+
 function inspectMessage(source, reviewedJsonRoles) {
   const controls = { slots: [], escapedBraces: [], templates: [], json: [], code: {}, printf: [], bare: [], indexedFields: [], links: [], headingAnchors: [] }
   const errors = [], reviews = []
@@ -2132,6 +2147,8 @@ function inspectMessage(source, reviewedJsonRoles) {
     if (examples.some(item => match.index < item.end && match.index + match[0].length > item.start)) continue
     // {{{pN}}} is an escaped pair surrounding a real collected-message slot.
     if (/^\{\{\{p\d+\}\}\}$/.test(match[0])) continue
+    const reviewedExample = possibilityCheckExampleTemplate(match[0], source.slice(Math.max(0, match.index - 512), match.index))
+    if (reviewedExample) { controls.templates.push(reviewedExample); continue }
     controls.templates.push(match[0])
     const body = match[0].replace(/^\{+|\}+$/g, '').trim()
     if (body.startsWith('#')) {

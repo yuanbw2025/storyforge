@@ -8,15 +8,15 @@
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26649,
+    "files": 26652,
     "chineseFiles": 14707,
-    "projectFilesWithOccurrences": 2706,
-    "occurrences": 80932,
+    "projectFilesWithOccurrences": 2707,
+    "occurrences": 81091,
     "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
     "bindingReviewOccurrences": 16588,
-    "boundTableLookupOccurrences": 51259,
+    "boundTableLookupOccurrences": 51418,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 2133,
     "boundCanonicalPresentationOccurrences": 4046,
@@ -24,7 +24,7 @@
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 3065,
-    "retainedCodeTokens": 96070,
+    "retainedCodeTokens": 96388,
     "localeRuleReviewTokens": 873,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -98,7 +98,7 @@
     },
     "novelPrompts": {
       "manifest": "docs/roadmap/internationalization-novel-prompt-manifest.json",
-      "manifestHash": "61794b7d8c93c912d6c6b8c8b6f987a813bde8039307ad13ff2bebf17b9600a1",
+      "manifestHash": "ee589ed304fd97c8e546342343630fa9781ddf4c8d53e936d255e5ca921aa5a3",
       "generatorHash": "ef2a6a7295a92b8c515700a074ee3695276589eed78370afbebfc7ea4b7470b4",
       "locales": [
         "zh-CN",
@@ -125,7 +125,7 @@
     },
     "builtinPrompts": {
       "manifest": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
-      "manifestHash": "eecb1afd7491163cb0b0dd252c0caee2b852b1f77b61722b945210d6536a1184",
+      "manifestHash": "6c5bd75241cc7b5fafc5ac7c9c9945a833dbe3f30a5837eef51d8823d398115e",
       "generatorHash": "58e31e798db0559d87fe94fbb104dd54239f97d3b9ac0b27e990a0f42fb73db3",
       "locales": [
         "zh-CN",
@@ -606,7 +606,7 @@
       },
       "worldRules": {
         "manifest": "docs/roadmap/internationalization-world-rule-source-manifest.json",
-        "manifestHash": "2c068fe4f70d3f1331e64ef7a3913ab9b44edd752c5c3e7a4672b38b3395bf34",
+        "manifestHash": "1dcabfe29506155c7bd554efcbd1364103e83e36341748dece62516e92a43ecd",
         "runtime": {
           "path": "src/i18n/world-rules-ui.ts",
           "sha256": "879ad04b9d4c06ff70b32fe8fc150b52c942484eeb70971601d00719f058a098"
@@ -1031,48 +1031,33 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "168f18b713a5e58b099638cd56b692aa732d7f5e",
+    "baseCommit": "09a639e97c7e8dcc5ff61865f40954b99235807e",
     "files": [
       {
-        "path": "src/lib/character-interaction/harness.ts",
+        "path": "src/lib/character-interaction/action-choice-contract.ts",
         "before": {
-          "sha256": "58e0f3c9d77f24316d483ca6077bc0869063bcdb8f1c94fbbefbb7dd4f30a071",
-          "occurrences": 119,
-          "pending": 25,
-          "bound": 94
+          "sha256": "2bddf14a3048ea76f7d53be4678c24e416ad63eafe2a1703239160c1689040a6",
+          "occurrences": 30,
+          "pending": 15,
+          "bound": 15
         },
         "after": {
-          "sha256": "58e0f3c9d77f24316d483ca6077bc0869063bcdb8f1c94fbbefbb7dd4f30a071",
-          "occurrences": 119,
-          "pending": 25,
-          "bound": 94
-        }
-      },
-      {
-        "path": "src/lib/character-interaction/action-instructions.ts",
-        "before": {
-          "sha256": "88b087b36025453b4bbbbb40abf1a7a6438a8bf45df42572d6027d1ab7f74b06",
-          "occurrences": 39,
-          "pending": 39,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "88b087b36025453b4bbbbb40abf1a7a6438a8bf45df42572d6027d1ab7f74b06",
-          "occurrences": 39,
-          "pending": 39,
-          "bound": 0
+          "sha256": "2bddf14a3048ea76f7d53be4678c24e416ad63eafe2a1703239160c1689040a6",
+          "occurrences": 30,
+          "pending": 15,
+          "bound": 15
         }
       },
       {
         "path": "src/lib/character-interaction/action-choice-harness.ts",
         "before": {
-          "sha256": "f8c7b059a9dc6180f60c8e03f00b7c426a50ba5c0faec2e468e7b288f2ab5773",
+          "sha256": "d505769a9fb7d59c247291b10335ebcaea69614e6257f174d6520c3f6b4fddc9",
           "occurrences": 21,
           "pending": 0,
           "bound": 21
         },
         "after": {
-          "sha256": "f8c7b059a9dc6180f60c8e03f00b7c426a50ba5c0faec2e468e7b288f2ab5773",
+          "sha256": "d505769a9fb7d59c247291b10335ebcaea69614e6257f174d6520c3f6b4fddc9",
           "occurrences": 21,
           "pending": 0,
           "bound": 21
@@ -1081,28 +1066,103 @@
       {
         "path": "src/lib/character-interaction/action-choice-evidence.ts",
         "before": {
-          "sha256": "f70b1b6b6c3652f63fd83e648322b26e5ccfeb3e8c5202d055fc7d6b58e0951c",
+          "sha256": "9d204c26631bfb7b0d21fadd5c267b0e53f2fd282ffc1f5c05d0fe10d1d3d789",
           "occurrences": 21,
           "pending": 0,
           "bound": 21
         },
         "after": {
-          "sha256": "f70b1b6b6c3652f63fd83e648322b26e5ccfeb3e8c5202d055fc7d6b58e0951c",
+          "sha256": "9d204c26631bfb7b0d21fadd5c267b0e53f2fd282ffc1f5c05d0fe10d1d3d789",
           "occurrences": 21,
           "pending": 0,
           "bound": 21
         }
       },
       {
-        "path": "src/i18n/chat-action-instructions.ts",
+        "path": "src/lib/character-interaction/harness.ts",
         "before": {
-          "sha256": "017c75b11e4a7aec4beb52252d5cff201ed309a5d8e3cdcdf41bd9defd8b8510",
+          "sha256": "75d1e35e0a7a904003cdcf08fafd15c1dd76b3ceda2c96423761e1cd535fcf1d",
+          "occurrences": 119,
+          "pending": 25,
+          "bound": 94
+        },
+        "after": {
+          "sha256": "75d1e35e0a7a904003cdcf08fafd15c1dd76b3ceda2c96423761e1cd535fcf1d",
+          "occurrences": 119,
+          "pending": 25,
+          "bound": 94
+        }
+      },
+      {
+        "path": "src/lib/character-interaction/situation-harness.ts",
+        "before": {
+          "sha256": "4a34649b92a98c704d065ff2743c15c67b2ecb5ab502852054e729720ec61fd7",
+          "occurrences": 21,
+          "pending": 3,
+          "bound": 18
+        },
+        "after": {
+          "sha256": "4a34649b92a98c704d065ff2743c15c67b2ecb5ab502852054e729720ec61fd7",
+          "occurrences": 21,
+          "pending": 3,
+          "bound": 18
+        }
+      },
+      {
+        "path": "src/lib/character-interaction/review-instructions.ts",
+        "before": {
+          "sha256": "5e247c8d54db14b22c8cd918b296aacb1e5fb9d01bfb53ba56259ed8c701d852",
+          "occurrences": 12,
+          "pending": 12,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "b5a2101cdbd52443c1bc5475bbd8a6f48ccdfc87fb3a3c997e6661d229eb1126",
+          "occurrences": 12,
+          "pending": 12,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+        "before": {
+          "sha256": "e70214e6d95b0b23b0533522c90452d160397ce15c5b12ce7bbf4abf2d39450c",
+          "occurrences": 84,
+          "pending": 83,
+          "bound": 1
+        },
+        "after": {
+          "sha256": "e70214e6d95b0b23b0533522c90452d160397ce15c5b12ce7bbf4abf2d39450c",
+          "occurrences": 84,
+          "pending": 83,
+          "bound": 1
+        }
+      },
+      {
+        "path": "src/i18n/chat-instruction-copy.ts",
+        "before": {
+          "sha256": "39e8479591cb137eb0baa214227f306ff1eade7fa8da78f5ac79fd0783cb86ba",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "017c75b11e4a7aec4beb52252d5cff201ed309a5d8e3cdcdf41bd9defd8b8510",
+          "sha256": "39e8479591cb137eb0baa214227f306ff1eade7fa8da78f5ac79fd0783cb86ba",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/i18n/chat-review-instructions.ts",
+        "before": {
+          "sha256": "7208db2bd9af6762cfe7058e0814d5d7e0ef89fc42b47df9626ade0de2c1b4a5",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "7208db2bd9af6762cfe7058e0814d5d7e0ef89fc42b47df9626ade0de2c1b4a5",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1111,46 +1171,16 @@
       {
         "path": "src/i18n/chat-action-instructions.generated.ts",
         "before": {
-          "sha256": "2a96084295eb6db209e427a509c7a53542b10b1236a891204dad970dbe2d1ad0",
-          "occurrences": 65,
-          "pending": 1,
-          "bound": 64
+          "sha256": "198833f872853697ea111594fdd07b973a4861454ea8f9323ca5c3e6e3f9a3cf",
+          "occurrences": 223,
+          "pending": 0,
+          "bound": 223
         },
         "after": {
-          "sha256": "759fcef8ecdd70fbb63d70c6959fcf1c3fc3a33b3fc38c720219e8a347fcf7c9",
-          "occurrences": 64,
+          "sha256": "198833f872853697ea111594fdd07b973a4861454ea8f9323ca5c3e6e3f9a3cf",
+          "occurrences": 223,
           "pending": 0,
-          "bound": 64
-        }
-      },
-      {
-        "path": "src/i18n/chat-runtime-objective.ts",
-        "before": {
-          "sha256": "05d9dae00e1082fbe10cc4d6345d420926ef1c9a91ea4427a885100c7ea94123",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "05d9dae00e1082fbe10cc4d6345d420926ef1c9a91ea4427a885100c7ea94123",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
-      },
-      {
-        "path": "src/i18n/chat-runtime-objective-frames.json",
-        "before": {
-          "sha256": null,
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "6435ac4a8d6c8339ea8dc5868b77406b842e4d5011e68f4b6fdac2ff4c449852",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
+          "bound": 223
         }
       }
     ],

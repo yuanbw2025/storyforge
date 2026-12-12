@@ -228,6 +228,11 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-document-source-bindings.test.mjs')
   }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/lib\/character-interaction\/(?:harness|action-instructions|action-choice-(?:contract|harness|evidence|input-budget)|situation-harness|review-instructions|narrative-action-prompt)\.ts$/.test(path)
+    || /^src\/i18n\/chat-(?:action-instructions(?:\.generated)?|instruction-copy|review-instructions|runtime-objective)\.ts$/.test(path)
+    || ['src/i18n/chat-runtime-objective-frames.json', 'scripts/i18n/project-chat-action-instructions.mjs'].includes(path))) {
+    units.push('tests/regression/R-I18N-chat-runtime-instructions.test.ts')
+  }
   if (sharedCaptionCopy || paths.includes('i18n/translations.json')) units.push('tests/regression/R-I18N-shared-captions.test.ts', 'tests/regression/R-I18N-codex-fields.test.ts')
   if (skillCopy || paths.includes('i18n/translations.json')) units.push('tests/regression/R-I18N-registered-skill-copy.test.ts')
   if (presetCopy || nodeCatalogCopy || paths.includes('i18n/translations.json')) units.push('tests/regression/R-I18N-preset-and-node-captions.test.ts')
