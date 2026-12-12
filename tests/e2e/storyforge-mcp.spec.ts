@@ -26861,6 +26861,209 @@ test('MCP adopts generated longform artwork and imported independent-world artwo
   }
 })
 
+for (const purpose of ['independent-work', 'world-engine'] as const) {
+  test('MCP operates the visible map and exports its native PNG for ' + purpose, async ({ page }) => {
+    test.setTimeout(100_000)
+    await openHome(page)
+    const source = await createFixture(page, purpose, '原生地图视图验收')
+    const foreign = await createFixture(page, purpose, '另一项目的地图')
+    const childId = await page.evaluate(async ({ projectId, worldNodeId }) => {
+      const scopePath = '/storyforge/src/lib/workspace/scope.ts'
+      const mapPath = '/storyforge/src/lib/world-map/authoring-commands.ts'
+      const ownerPath = '/storyforge/src/lib/workspace/ownership.ts'
+      const cachePath = '/storyforge/src/lib/authoring/atlas-view-cache.ts'
+      const paintPath = '/storyforge/src/lib/world-map/atlas/paint-package.ts'
+      const [{ resolveScopeLike }, { applyWorldNodeChange }, { resolveWorkspaceOwnership },
+        { atlasViewOwnerKey, saveAtlasView }, { atlasTerrainHash }] = await Promise.all([
+        import(scopePath) as Promise<typeof import('../../src/lib/workspace/scope')>,
+        import(mapPath) as Promise<typeof import('../../src/lib/world-map/authoring-commands')>,
+        import(ownerPath) as Promise<typeof import('../../src/lib/workspace/ownership')>,
+        import(cachePath) as Promise<typeof import('../../src/lib/authoring/atlas-view-cache')>,
+        import(paintPath) as Promise<typeof import('../../src/lib/world-map/atlas/paint-package')>,
+      ])
+      const scope = await resolveScopeLike(projectId)
+      const geometry = {
+        version: 1, width: 640, height: 360, features: [
+          { kind: 'land', name: '风屿', rank: 0, points: [[38, 120], [220, 40], [400, 72], [430, 265], [220, 275], [62, 232]] },
+          { kind: 'city', name: '渡风城', rank: 1, points: [[220, 168]] },
+          { kind: 'river', name: '北河', rank: 1, points: [[220, 82], [220, 168], [320, 267]] },
+        ],
+      } as Parameters<typeof atlasTerrainHash>[0]
+      const reference = structuredClone(geometry)
+      reference.features[1].name = '参考港'
+      const seed = 'mcp-live-map-view'
+      await applyWorldNodeChange(scope, { kind: 'update', id: worldNodeId, patch: { mapConfigJSON: JSON.stringify({
+        mapName: '风屿', seed, width: 480, height: 320, pointCount: 1500, stateCount: 2, kmPerPixel: 1,
+        atlasDraft: geometry, atlasReference: reference,
+      }) } })
+      const { project } = await resolveWorkspaceOwnership(projectId)
+      const canvas = document.createElement('canvas')
+      canvas.width = geometry.width
+      canvas.height = geometry.height
+      const context = canvas.getContext('2d')!
+      context.fillStyle = '#804921'
+      context.fillRect(0, 0, canvas.width, canvas.height)
+      await saveAtlasView(atlasViewOwnerKey(project.workspaceUid, worldNodeId), {
+        kind: 'storyforge.atlas-paint', version: 2, geometryHash: await atlasTerrainHash(geometry, seed),
+        style: 'painted', symbols: 'ink', image: canvas.toDataURL('image/png'), rendering: 'masked-v2',
+        source: { provider: 'fixture', model: 'local view art', createdAt: 1, promptRevision: 'fixture' },
+      })
+      return (await applyWorldNodeChange(scope, { kind: 'create', data: {
+        ...scope, name: '另一张原生地图', parentId: worldNodeId, description: '', icon: '🌀', sortOrder: 0,
+      } })).nodeId
+    }, { projectId: source.projectId, worldNodeId: source.worldNodeId })
+    const settings = './home/settings?project=' + source.projectId
+    await page.goto(settings)
+    let client = await connect(page, '授权操作当前工作区')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    type MapRender = import('../../src/lib/world-map/mounted-map-view').MapRenderView
+    type MapChange = import('../../src/lib/world-map/mounted-map-view').MapViewChange
+    const status = async () => {
+      const response = await invoke(client, 'world_map_view_status')
+      expect(response.state, response.message).toBe('available')
+      return response.result as { worldNodeId: number; mapRevision: string; mode: 'voronoi' | 'atlas'; viewRevision: string;
+        exportRevision: string | null; render: MapRender | null }
+    }
+    const viewArgs = async (requestKey: string) => {
+      const { worldNodeId, viewRevision } = await status()
+      return { requestKey, worldNodeId, expectedViewRevision: viewRevision }
+    }
+    const exportArgs = async (requestKey: string) => {
+      const { worldNodeId, exportRevision } = await status()
+      return { requestKey, worldNodeId, expectedExportRevision: exportRevision }
+    }
+    const completed = async (operationId: string) => {
+      let receipt: ToolResponse | undefined
+      await expect.poll(async () => {
+        receipt = await invoke(client, 'operation_get', { operationId })
+        return receipt.state !== 'running' && receipt.state !== 'awaiting_author'
+      }).toBe(true)
+      expect(receipt!.state, receipt!.message).toBe('completed')
+      return receipt!
+    }
+    const apply = async (requestKey: string, change: MapChange) => {
+      const args = { ...await viewArgs(requestKey), change }
+      const pending = await invoke(client, 'world_map_view_change', args)
+      expect(pending.state, pending.message).toBe('awaiting_author')
+      await approve()
+      const receipt = await completed(pending.operationId!)
+      expect(receipt.result).toMatchObject({ windowLocal: true })
+      return { args, receipt }
+    }
+    const compareNativePng = async (requestKey: string, button: string) => {
+      await page.evaluate(async () => { await document.fonts.ready })
+      const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: button, exact: true }).click()])
+      const result = await invoke(client, 'world_map_view_export_png', await exportArgs(requestKey))
+      expect(result.state, result.message).toBe('awaiting_author')
+      await expect(dialog.getByText('按当前画风和可见图层分享原生全图 PNG', { exact: true })).toBeVisible()
+      await approve()
+      const finished = await completed(result.operationId!)
+      const attachment = finished.result?.attachment as McpTestAttachment
+      const native = await readFile((await download.path())!)
+      expect(attachment.sha256).toBe(createHash('sha256').update(native).digest('hex'))
+      expect((await readMcpAttachment(client, attachment)).equals(native)).toBe(true)
+      expect(native.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
+      await invoke(client, 'attachment_release', { attachmentId: attachment.id })
+      return finished
+    }
+    try {
+      const savedMap = await invoke(client, 'world_map_get', { worldNodeId: source.worldNodeId })
+      expect((await invoke(client, 'world_map_view_status')).state).toBe('not_available')
+      const open = await invoke(client, 'workspace_open', { requestKey: 'open-native-map-view', page: 'map' })
+      await approve()
+      await waitForOperation(client, open.operationId!, 'completed')
+      await expect.poll(async () => (await invoke(client, 'world_map_view_status')).result).toMatchObject({
+        worldNodeId: source.worldNodeId, mode: 'atlas', render: { kind: 'atlas', ready: true },
+      })
+      await apply('show-fantasy', { action: 'mode', mode: 'voronoi' })
+      await expect.poll(async () => (await status()).render).toMatchObject({ kind: 'voronoi', ready: true })
+      await apply('show-fantasy-settings', { action: 'panel', panel: 'settings', open: true })
+      await apply('fantasy-parchment', { action: 'style', style: 'parchment' })
+      await expect(page.getByRole('button', { name: '羊皮纸古典', exact: true })).toHaveAttribute('aria-pressed', 'true')
+      await apply('fantasy-hide-rivers', { action: 'layer', layer: 'rivers', visible: false })
+      await expect(page.getByRole('checkbox', { name: '河流', exact: true })).not.toBeChecked()
+      await apply('show-fantasy-legend', { action: 'panel', panel: 'legend', open: true })
+      await expect(page.getByRole('button', { name: '图例', exact: true })).toHaveAttribute('aria-expanded', 'true')
+      await compareNativePng('current-fantasy-png', '导出高清')
+
+      const oldView = await status()
+      const pendingPan = await invoke(client, 'world_map_view_change', { ...await viewArgs('stale-map-camera'),
+        change: { action: 'pan', x: 20, y: -10 } })
+      expect(pendingPan.state).toBe('awaiting_author')
+      await page.getByRole('button', { name: '+', exact: true }).evaluate(element => (element as HTMLButtonElement).click())
+      await approve()
+      await waitForOperation(client, pendingPan.operationId!, 'conflict')
+      expect((await status()).render!.viewport.zoom).toBeGreaterThan(oldView.render!.viewport.zoom)
+      const beforePan = await status()
+      const pan = await apply('native-map-pan', { action: 'pan', x: 21, y: -13 })
+      const afterPan = await status()
+      expect(afterPan.render!.viewport.x - beforePan.render!.viewport.x).toBeCloseTo(21)
+      expect(afterPan.render!.viewport.y - beforePan.render!.viewport.y).toBeCloseTo(-13)
+      await apply('native-fantasy-fit', { action: 'fit' })
+      expect(await invoke(client, 'world_map_view_change', pan.args)).toEqual(pan.receipt)
+      expect((await status()).render!.viewport).not.toEqual(afterPan.render!.viewport)
+
+      await apply('show-native-atlas', { action: 'mode', mode: 'atlas' })
+      await expect.poll(async () => (await status()).render).toMatchObject({ kind: 'atlas', ready: true })
+      await apply('atlas-illustrated', { action: 'style', style: 'illustrated' })
+      await apply('atlas-ink', { action: 'atlas-symbols', symbols: 'ink' })
+      await expect.poll(async () => (await status()).render).toMatchObject({ symbols: 'ink', symbolsLoaded: true })
+      await apply('atlas-reference', { action: 'atlas-geometry', geometry: 'saved-reference' })
+      await expect(page.getByText('作者参考布局', { exact: true })).toBeVisible()
+      await apply('atlas-scale-labels', { action: 'atlas-text-scale', scale: 1.5 })
+      await expect(page.getByRole('slider', { name: '地图文字大小', exact: true })).toHaveValue('1.5')
+      await apply('atlas-show-layers', { action: 'panel', panel: 'layers', open: true })
+      await apply('atlas-hide-rivers', { action: 'layer', layer: 'rivers', visible: false })
+      await expect(page.getByRole('checkbox', { name: '河流', exact: true })).not.toBeChecked()
+      if (purpose === 'independent-work') {
+        const zoom = await apply('native-atlas-zoom', { action: 'zoom', direction: 'in' })
+        expect(zoom.receipt.result).toMatchObject({ render: { viewport: { zoom: 1.25 } } })
+        const outdated = await invoke(client, 'world_map_view_export_png', await exportArgs('stale-native-view-export'))
+        expect(outdated.state).toBe('awaiting_author')
+        await page.getByRole('button', { name: '全图', exact: true }).evaluate(element => (element as HTMLButtonElement).click())
+        await approve()
+        const refused = await waitForOperation(client, outdated.operationId!, 'conflict')
+        expect(refused.result).toBeUndefined()
+        await apply('use-atlas-automatic-layout', { action: 'atlas-geometry', geometry: 'automatic' })
+        await apply('show-adopted-art-style', { action: 'style', style: 'painted' })
+        await expect.poll(async () => (await status()).render).toMatchObject({ artworkVisible: true, style: 'painted' })
+        await apply('expand-current-atlas', { action: 'panel', panel: 'expanded', open: true })
+        await expect(page.getByRole('button', { name: '返回工作台', exact: true })).toBeVisible()
+        await page.getByRole('button', { name: '返回工作台', exact: true }).click()
+      }
+      await compareNativePng('current-atlas-png', '导出图集')
+      expect(await page.evaluate(() => ['storyforge-atlas-art', 'storyforge-atlas-symbols'].map(key => localStorage.getItem(key))))
+        .toEqual([null, null])
+
+      const foreignSelection = await invoke(client, 'world_map_view_change', { ...await viewArgs('foreign-map-view-target'),
+        change: { action: 'select-node', targetNodeId: foreign.worldNodeId, expectedTargetRevision: '0'.repeat(64) } })
+      expect(foreignSelection.state).toBe('not_available')
+      const child = await invoke(client, 'world_map_get', { worldNodeId: childId })
+      const selected = await apply('select-current-world-map-node', { action: 'select-node', targetNodeId: childId,
+        expectedTargetRevision: child.result?.revision as string })
+      expect((await status()).worldNodeId).toBe(childId)
+      await expect(page.getByRole('heading', { name: /世界地图.*另一张原生地图/ })).toBeVisible()
+      expect((await invoke(client, 'world_map_get', { worldNodeId: source.worldNodeId })).result?.revision).toBe(savedMap.result?.revision)
+      await client.close()
+      const mapAddress = new URL(page.url())
+      const mapPath = mapAddress.pathname.replace(/^\/storyforge(?=\/)/, '') + mapAddress.search
+      await page.goto(settings + '&returnTo=' + encodeURIComponent(mapPath))
+      client = await connect(page, '授权操作当前工作区')
+      expect(await invoke(client, 'operation_get', { operationId: selected.receipt.operationId })).toEqual(selected.receipt)
+      await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+      await client.close()
+      client = await connect(page, '授权读取当前工作区')
+      await page.getByRole('button', { name: '返回之前的页面', exact: true }).click()
+      await expect.poll(async () => (await invoke(client, 'world_map_view_status')).result).toMatchObject({
+        worldNodeId: source.worldNodeId, render: { ready: true },
+      })
+      expect((await invoke(client, 'world_map_view_change', selected.args)).state).toBe('not_available')
+      if (purpose === 'world-engine') await compareNativePng('read-grant-native-atlas-png', '导出图集')
+    } finally { await client.close() }
+  })
+}
+
 test('MCP edits the native world tree and procedural map with scoped author approval', async ({ page }) => {
   test.setTimeout(90_000)
   await openHome(page)

@@ -127,10 +127,24 @@ const atlasView = {
   symbols: z.enum(['watercolor', 'ink']), geometry: z.enum(['automatic', 'saved-reference']).optional(),
 }
 const atlasPaintCandidate = { candidateId: opId, candidateHash: hash }
-const atlasLayers = z.strictObject(Object.fromEntries([
+const mapLayer = z.enum([
   'terrain', 'coastlines', 'rivers', 'roads', 'borders', 'provinces', 'stateLabels', 'burgIcons', 'burgLabels',
   'scaleBar', 'vignette', 'mountains', 'forests', 'fortresses', 'walls', 'passages', 'rifts', 'waterBodies',
-].map(layer => [layer, z.boolean().optional()])))
+])
+const atlasLayers = z.strictObject(Object.fromEntries(mapLayer.options.map(layer => [layer, z.boolean().optional()])))
+const mapViewChange = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('mode'), mode: z.enum(['voronoi', 'atlas']) }),
+  z.strictObject({ action: z.literal('select-node'), targetNodeId: id, expectedTargetRevision: hash }),
+  z.strictObject({ action: z.literal('style'), style: z.enum(['topographic', 'parchment', 'watercolor', 'dark', 'clean', 'atlas', 'sketch', 'illustrated', 'painted']) }),
+  z.strictObject({ action: z.literal('layer'), layer: mapLayer, visible: z.boolean() }),
+  z.strictObject({ action: z.literal('panel'), panel: z.enum(['settings', 'legend', 'layers', 'expanded']), open: z.boolean() }),
+  z.strictObject({ action: z.literal('zoom'), direction: z.enum(['in', 'out']) }),
+  z.strictObject({ action: z.literal('pan'), x: z.number().min(-4000).max(4000), y: z.number().min(-4000).max(4000) }),
+  z.strictObject({ action: z.literal('fit') }),
+  z.strictObject({ action: z.literal('atlas-geometry'), geometry: z.enum(['automatic', 'saved-reference']) }),
+  z.strictObject({ action: z.literal('atlas-symbols'), symbols: z.enum(['watercolor', 'ink']) }),
+  z.strictObject({ action: z.literal('atlas-text-scale'), scale: z.number().min(1).max(1.8).multipleOf(0.1) }),
+])
 const shortNovelStage = z.enum(['brief', 'story-design', 'scene-plan', 'chapter-draft', 'continuity-review', 'targeted-rewrite'])
 const shortNovelAuthoringStage = shortNovelStage.extract(['brief', 'story-design', 'scene-plan', 'continuity-review'])
 const shortNovelForm = z.record(z.string(), z.json())
@@ -3125,6 +3139,15 @@ const registry = Object.freeze({
   storyforge_world_map_get: tool(workspace, 'Read the authorized world map',
     'List map nodes in the authorized workspace or read a specific node, its revision, native source and pending candidate. Supports both long-form and independent world workspaces.',
     { worldNodeId: id.optional(), afterNodeId: id.optional() }, { readOnlyHint: true }),
+  storyforge_world_map_view_status: tool(workspace, 'Read the current native map view',
+    'Open the project map first. Read the actual selected map, renderer, camera, style, and layers in the connected author window. Use the view revision for controls and the export revision when a PNG is ready.',
+    {}, { readOnlyHint: true }),
+  storyforge_world_map_view_change: tool(author, 'Operate the native project map view',
+    'Use the current node and view revision. After author approval, select a node in the current world group, switch between the fantasy map and atlas, or use the current renderer’s camera, style, layers or panels. View changes are local to this window. For select-node use the target revision from world_map_get.',
+    { requestKey, ...worldNode, expectedViewRevision: hash, change: mapViewChange }),
+  storyforge_world_map_view_export_png: tool(workspace, 'Export the current native map view as PNG',
+    'Use the current node and export revision from world_map_view_status. After author approval, use the map panel’s own full-map PNG export with the current style, layers, layout and rendered artwork. Read the exact attachment in chunks.',
+    { requestKey, ...worldNode, expectedExportRevision: hash }, { readOnlyHint: true }),
   storyforge_world_map_manual_change: tool(author, 'Change the native world tree or procedural map',
     'Create, rename or remove a world tree node, regenerate a procedural map with a saved seed, or set its scale without a model call. Use the tree revision for creation and the node revision for other actions. Removal previews its subtree and incoming portal changes.',
     { requestKey, expectedRevision: hash, change: z.discriminatedUnion('action', [

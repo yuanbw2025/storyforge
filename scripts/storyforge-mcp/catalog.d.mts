@@ -1137,6 +1137,10 @@ export interface McpToolArguments {
   storyforge_adaptation_source_sync_preview: { adaptationRevision: number; manifestHash: string; productionRevision?: number }
   storyforge_adaptation_source_sync: RequestKey & McpToolArguments['storyforge_adaptation_source_sync_preview'] & { previewHash: string }
   storyforge_world_map_get: { worldNodeId?: number; afterNodeId?: number }
+  storyforge_world_map_view_status: Record<string, never>
+  storyforge_world_map_view_change: RequestKey & WorldNode & { expectedViewRevision: string;
+    change: import('../../src/lib/world-map/mounted-map-view').MapViewChange }
+  storyforge_world_map_view_export_png: RequestKey & WorldNode & { expectedExportRevision: string }
   storyforge_world_map_manual_change: RequestKey & ExpectedRevision & { change:
     | { action: 'create-node'; parentId: number | null; worldGroupId?: number; name: string }
     | (WorldNode & { action: 'rename-node'; name: string })

@@ -3,12 +3,13 @@
  * 调用 generateMap + renderMap，支持缩放/拖拽 + 渲染配置
  */
 
-import { useRef, useEffect, useState, useCallback, useMemo } from 'react'
+import { useRef, useEffect, useLayoutEffect, useState, useCallback, useMemo } from 'react'
 import { Loader2, RefreshCw, Download, Info, Settings2, Map } from 'lucide-react'
 import { generateMap, renderMap, STYLE_PRESET_LABELS } from '../../lib/world-map/engine'
 import { BIOMES } from '../../lib/world-map/engine/climate'
 import { createVoronoiPng, DEFAULT_VORONOI_MAP_LAYERS } from '../../lib/world-map/png-export'
 import type { WorldMapConfigurationChange } from '../../lib/world-map/authoring-commands'
+import type { RegisterMapRenderer } from '../../lib/world-map/mounted-map-view'
 import type {
   MapGenConfig, VoronoiMapData, MapStylePreset, LayerVisibility,
 } from '../../lib/world-map/engine'
@@ -18,6 +19,7 @@ interface Props {
   onMapGenerated?: (data: VoronoiMapData) => void
   onConfigChange?: (change: WorldMapConfigurationChange) => void | Promise<void>
   readOnly?: boolean
+  registerRenderer?: RegisterMapRenderer
 }
 
 // ── 图层名称 ──
@@ -35,10 +37,12 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
   vignette: '暗角',
 }
 
-export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange, readOnly = false }: Props) {
+export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange, readOnly = false, registerRenderer }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const offscreenRef = useRef<HTMLCanvasElement | null>(null)
+  const viewIdentity = useRef({})
+  const renderedConfig = useRef<MapGenConfig | undefined>(undefined)
 
   const [mapData, setMapData] = useState<VoronoiMapData | null>(null)
   const mapDataRef = useRef<VoronoiMapData | null>(null)
@@ -109,6 +113,7 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
             layers: layersRef.current,
           })
           offscreenRef.current = offscreen
+          renderedConfig.current = cfg
           mapDataRef.current = data
           setMapData(data)
           setGenerating(false)
@@ -177,7 +182,7 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
     paint()
   }, [paint])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!mapData) return
     const container = containerRef.current
     if (!container) return
@@ -192,6 +197,13 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
     const onResize = () => paint()
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
+  }, [paint])
+
+  const panBy = useCallback((x: number, y: number) => {
+    const view = vpRef.current
+    view.offsetX -= x / view.scale
+    view.offsetY -= y / view.scale
+    paint()
   }, [paint])
 
   // ── 交互 ──
@@ -213,9 +225,8 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
     const onDown = (e: PointerEvent) => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId) }
     const onMove = (e: PointerEvent) => {
       if (!dragging) return
-      const vp = vpRef.current
-      vp.offsetX -= (e.clientX - lastX) / vp.scale; vp.offsetY -= (e.clientY - lastY) / vp.scale
-      lastX = e.clientX; lastY = e.clientY; paint()
+      panBy(e.clientX - lastX, e.clientY - lastY)
+      lastX = e.clientX; lastY = e.clientY
     }
     const onUp = () => { dragging = false }
 
@@ -231,7 +242,7 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
       canvas.removeEventListener('pointerup', onUp)
       canvas.removeEventListener('pointercancel', onUp)
     }
-  }, [paint])
+  }, [paint, panBy])
 
   const handleZoom = useCallback((delta: number) => {
     const vp = vpRef.current; const container = containerRef.current
@@ -278,9 +289,9 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
     finally {setSaving(false)}
   }, [onConfigChange, rerender, saving, generating])
 
-  const toggleLayer = useCallback((key: keyof LayerVisibility) => {
+  const changeLayer = useCallback((key: keyof LayerVisibility, visible: boolean) => {
     setLayers(prev => {
-      const next = { ...prev, [key]: !prev[key] }
+      const next = { ...prev, [key]: visible }
       layersRef.current = next
       requestAnimationFrame(() => rerender())
       return next
@@ -293,15 +304,20 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
   }, [rerender])
 
   // ── 导出 ──
+  const exportPng = useCallback(() => {
+    const data = mapDataRef.current
+    if (!data) return undefined
+    return createVoronoiPng(data, { kmPerPixel: kmPerPixelRef.current, stylePreset: stylePresetRef.current, layers: layersRef.current })
+  }, [])
+
   const [exporting, setExporting] = useState(false)
   const handleExportHD = useCallback(() => {
     if (!mapData || exporting) return
     setExporting(true)
     requestAnimationFrame(() => setTimeout(() => {
-      void createVoronoiPng(mapData, {
-          kmPerPixel: kmPerPixelRef.current,
-          stylePreset: stylePresetRef.current, layers: layersRef.current,
-        }).then(({ blob, filename }) => {
+      void Promise.resolve().then(exportPng).then(result => {
+          if (!result) throw new Error('地图尚未生成。')
+          const { blob, filename } = result
           const url = URL.createObjectURL(blob)
           const a = document.createElement('a')
           a.href = url
@@ -310,7 +326,39 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
           window.setTimeout(() => URL.revokeObjectURL(url), 1000)
         }).catch(() => setError('无法导出地图 PNG。')).finally(() => setExporting(false))
     }, 50))
-  }, [mapData, exporting])
+  }, [mapData, exporting, exportPng])
+
+  useLayoutEffect(() => {
+    if (!registerRenderer) return
+    const ready = Boolean(mapData && !generating && !saving && renderedConfig.current === mergedConfig)
+    return registerRenderer({
+      identity: viewIdentity.current,
+      source: mapData ?? undefined,
+      read() {
+        const { scale, offsetX, offsetY } = vpRef.current, canvas = canvasRef.current
+        return { kind: 'voronoi', ready, style: stylePreset, layers, panels: { settings: showSettings, legend: showLegend },
+          viewport: { zoom: scale, x: -offsetX * scale, y: -offsetY * scale,
+            width: canvas?.clientWidth ?? 0, height: canvas?.clientHeight ?? 0 } }
+      },
+      prepare(change) {
+        if (!ready) return
+        switch (change.action) {
+          case 'zoom': return () => handleZoom(change.direction === 'in' ? 1 : -1)
+          case 'pan': return () => panBy(change.x, change.y)
+          case 'fit': return handleFitView
+          case 'style': return Object.prototype.hasOwnProperty.call(STYLE_PRESET_LABELS, change.style)
+            ? () => handleStyleChange(change.style as MapStylePreset) : undefined
+          case 'layer': return Object.prototype.hasOwnProperty.call(LAYER_LABELS, change.layer)
+            ? () => changeLayer(change.layer as keyof LayerVisibility, change.visible) : undefined
+          case 'panel':
+            if (change.panel === 'settings') return () => setShowSettings(change.open)
+            if (change.panel === 'legend') return () => setShowLegend(change.open)
+        }
+      },
+      exportPng: () => ready ? exportPng() : undefined,
+    })
+  }, [registerRenderer, mapData, generating, saving, mergedConfig, stylePreset, layers, showSettings, showLegend,
+    exportPng, handleZoom, panBy, handleFitView, handleStyleChange, changeLayer])
 
   return (
     <div ref={containerRef} className="relative w-full h-full min-h-[400px] bg-[#1a1f2e] overflow-hidden">
@@ -377,6 +425,7 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
       {mapData && !generating && (
         <div className="absolute top-3 right-3 flex items-center gap-1.5">
           <button
+            aria-expanded={showSettings}
             onClick={() => setShowSettings(v => !v)}
             className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg shadow-lg border transition-colors ${
               showSettings
@@ -418,6 +467,7 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
               {(Object.entries(STYLE_PRESET_LABELS) as [MapStylePreset, string][]).map(([k, v]) => (
                 <button
                   key={k}
+                  aria-pressed={stylePreset === k}
                   onClick={() => handleStyleChange(k)}
                   className={`text-[10px] px-2 py-1 rounded border transition-colors ${
                     stylePreset === k
@@ -440,7 +490,7 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
                   <input
                     type="checkbox"
                     checked={layers[key] ?? true}
-                    onChange={() => toggleLayer(key)}
+                    onChange={event => changeLayer(key, event.target.checked)}
                     className="accent-accent w-3 h-3"
                   />
                   <span className="text-[10px] text-gray-400 group-hover:text-gray-200">{label}</span>
@@ -465,6 +515,7 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
         <div className="absolute bottom-3 left-3 flex items-end gap-2">
           <div className="flex flex-col gap-1.5">
             <button
+              aria-expanded={showLegend}
               onClick={() => setShowLegend(v => !v)}
               className={`flex items-center gap-1 px-2 py-1 text-[10px] rounded-lg border shadow-lg transition-colors ${
                 showLegend

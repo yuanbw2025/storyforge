@@ -3,7 +3,7 @@
  * 顶层容器：世界树导航 + AI 生成按钮 + Voronoi/2D/3D 切换 + Canvas + 属性编辑器
  */
 
-import { useState, useMemo, useEffect, useCallback, useRef, lazy, Suspense } from 'react'
+import { useState, useMemo, useEffect, useLayoutEffect, useCallback, useRef, lazy, Suspense } from 'react'
 import { Check, Sparkles, Loader2, RefreshCw, Map, Box, Globe, X } from 'lucide-react'
 import { useWorldNodeStore } from '../../stores/world-node'
 import { useWorldGroupStore } from '../../stores/world-group'
@@ -24,6 +24,7 @@ import type { Project, WorkspaceScope } from '../../lib/types'
 import { applyWorldNodeChange, readWorldMapConfiguration, worldMapRevision, type WorldMapConfigurationChange } from '../../lib/world-map/authoring-commands'
 import type { MapGenConfig } from '../../lib/world-map/engine'
 import { indicateMapChanged, WORLD_MAP_CHANGED } from '../../lib/world-map/update-events'
+import { registerMountedMapView, type MapViewMode, type MountedMapRenderer, type RegisterMapRenderer } from '../../lib/world-map/mounted-map-view'
 import WorldTreeSidebar from './WorldTreeSidebar'
 
 // Voronoi 地图引擎组件懒加载
@@ -34,7 +35,7 @@ interface Props {
 }
 
 const WorldAtlasPreview = lazy(() => import('./WorldAtlasPreview'))
-type ViewMode = 'atlas' | 'voronoi' | 'saved'
+type ViewMode = MapViewMode | 'saved'
 
 export default function WorldMapPanel({ project }: Props) {
   const { nodes, activeWorldId, loadNodes, ensureRootWorld } = useWorldNodeStore()
@@ -57,6 +58,12 @@ export default function WorldMapPanel({ project }: Props) {
   const [error, setError] = useState<string | null>(null)
   const [refreshCount, setRefreshCount] = useState(0)
   const modelInFlightNodeId = useRef<number | null>(null)
+  const viewIdentity = useRef({})
+  const rendererRef = useRef<MountedMapRenderer | undefined>(undefined)
+  const registerRenderer = useCallback<RegisterMapRenderer>(renderer => {
+    rendererRef.current = renderer
+    return () => { if (rendererRef.current === renderer) rendererRef.current = undefined }
+  }, [])
 
   // 多世界模式下世界树按世界组隔离；单世界传 null 走原逻辑
   const scopedGroupId = project.enableMultiWorld ? activeGroupId : null
@@ -68,6 +75,26 @@ export default function WorldMapPanel({ project }: Props) {
     return current.activeWorldId === worldNodeId && node != null && (node.worldGroupId ?? null) === worldGroupId
       && (!project.enableMultiWorld || (useWorldGroupStore.getState().activeGroupId ?? null) === worldGroupId)
   }
+  useLayoutEffect(() => {
+    if (!scope || scope.projectId !== project.id || scope.worldId !== project.activeWorldId || scope.workId !== project.activeWorkId) return
+    const inCurrentGroup = (nodeId: number) => useWorldNodeStore.getState().nodes.some(node => node.id === nodeId
+      && node.projectId === scope.projectId && (!project.enableMultiWorld
+        || (node.worldGroupId ?? null) === (useWorldGroupStore.getState().activeGroupId ?? null)))
+    return registerMountedMapView({
+      identity: viewIdentity.current,
+      scope,
+      read() {
+        const current = useWorldNodeStore.getState()
+        const node = current.nodes.find(item => item.id === current.activeWorldId)
+        if (!activeNode?.id || !node?.id || node !== activeNode || !inCurrentGroup(node.id)) return undefined
+        return { nodeId: node.id, mapRevision: worldMapRevision({ ...node, id: node.id }), mode: viewMode,
+          renderer: rendererRef.current }
+      },
+      canSelect: inCurrentGroup,
+      selectNode: id => useWorldNodeStore.getState().setActiveWorld(id),
+      selectMode: setViewMode,
+    })
+  }, [scope, project.id, project.activeWorldId, project.activeWorkId, project.enableMultiWorld, activeNode, viewMode])
 
   // ── 初始化世界树（按世界组作用域） ──
   useEffect(() => {
@@ -81,7 +108,7 @@ export default function WorldMapPanel({ project }: Props) {
       if (!cancelled) setError(reason instanceof Error ? reason.message : String(reason))
     })
     return () => { cancelled = true }
-  }, [project.id, scopedGroupId, ensureRootWorld, loadNodes])
+  }, [project.id, project.activeWorldId, project.activeWorkId, scopedGroupId, ensureRootWorld, loadNodes])
 
   useEffect(() => {
     if (!scope) return
@@ -380,7 +407,7 @@ export default function WorldMapPanel({ project }: Props) {
             </div>
           }>
             {viewMode === 'atlas' && voronoiConfig
-              ? <WorldAtlasPreview key={activeWorldId} config={voronoiConfig} onReference={saveReference}
+              ? <WorldAtlasPreview key={activeWorldId} config={voronoiConfig} onReference={saveReference} registerRenderer={registerRenderer}
                   paintNode={project.workspaceUid && activeNode?.id != null ? {
                     ownerKey: atlasViewOwnerKey(project.workspaceUid, activeNode.id),
                     worldNodeId: activeNode.id, expectedRevision: worldMapRevision({ ...activeNode, id: activeNode.id }),
@@ -394,6 +421,7 @@ export default function WorldMapPanel({ project }: Props) {
               key={activeWorldId ?? 'default'}
               config={voronoiConfig}
               onConfigChange={handleMapConfigChange}
+              registerRenderer={registerRenderer}
             />}
           </Suspense>
         </div>

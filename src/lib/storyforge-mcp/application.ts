@@ -217,7 +217,7 @@ type DocumentConsent = {
   candidateResult?: object
   characterMatches?: { id: number; name: string }[]
 }
-type AuthorTextFieldConsent = { label: string; value?: string; proposed?: string; remove?: true }
+type AuthorTextFieldConsent = { label: string; value?: string; proposed?: string; remove?: true; currentView?: true }
 type EntityRenameConsent = {
   target: McpToolArguments['storyforge_work_entity_rename_preview']['entity']
   workTitle: string
@@ -1273,6 +1273,11 @@ export class McpApplication {
           break
         }
         case 'storyforge_world_map_get': result = { state: 'available', result: await readMcpMap(owner!, command.args) }; break
+        case 'storyforge_world_map_view_status': {
+          const { readMcpMapView } = await import('./world-map-view')
+          result = { state: 'available', result: await readMcpMapView(this.auth, owner!) }
+          break
+        }
         case 'storyforge_world_map_atlas_describe': {
           const { describeMcpAtlas } = await import('./atlas')
           result = { state: 'available', result: await describeMcpAtlas(owner!, command.args) }
@@ -2271,6 +2276,9 @@ export class McpApplication {
     }
     if (row.name === 'storyforge_work_editor_position_change' && row.state === 'running' && !this.executing.has(row.id)) {
       return { ...result, state: 'needs_verification', message: 'Read the current native chapter selection before retrying.' }
+    }
+    if (row.name === 'storyforge_world_map_view_change' && row.state === 'running' && !this.executing.has(row.id)) {
+      return { ...result, state: 'needs_verification', message: 'Read the current map view before retrying the original action.' }
     }
     if (row.name === 'storyforge_device_update_control' && ['running', 'needs_verification'].includes(row.state)) {
       if (this.executing.has(row.id)) return result
@@ -4136,6 +4144,14 @@ export class McpApplication {
       pending.authorText = { field: { label: panel === 'chapters' ? '章节侧栏' : '大纲侧栏',
         value: collapsed ? '已收起' : current,
         proposed: change.kind === 'resize' ? `调整为 ${change.width} px` : change.kind === 'expand' ? '展开侧栏' : '收起侧栏' } }
+    }
+    if (command.name === 'storyforge_world_map_view_change' || command.name === 'storyforge_world_map_view_export_png') {
+      const { reviewMcpMapViewChange, reviewMcpMapViewExport } = await import('./world-map-view')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const field = command.name === 'storyforge_world_map_view_change'
+        ? await reviewMcpMapViewChange(this.auth, owner, command.args)
+        : await reviewMcpMapViewExport(this.auth, owner, command.args)
+      pending.authorText = { field: { ...field, currentView: true } }
     }
     if (command.name === 'storyforge_work_chapter_save') {
       const { describeMcpTextChanges, previewMcpChapterSave } = await import('./author-text')
@@ -6340,6 +6356,13 @@ export class McpApplication {
         await update({ state: 'completed', result })
         return
       }
+      if (command.name === 'storyforge_world_map_view_change') {
+        const { applyMcpMapViewChange } = await import('./world-map-view')
+        const outcome = await this.window.withLiveAuthorState(async () =>
+          applyMcpMapViewChange(this.auth, await readAuthorizedWorkspace(this.auth), command.args))
+        if (!await update(outcome)) throw new Error('Native map view receipt could not be recorded.')
+        return
+      }
       if (command.name === 'storyforge_longform_voice_change') {
         const operations = await import('./longform-voice')
         const owner = await readAuthorizedWorkspace(this.auth)
@@ -6508,6 +6531,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_editor_history' || command.name === 'storyforge_work_editor_replace_selection'
         || command.name === 'storyforge_work_editor_format' || command.name === 'storyforge_work_editor_mode_change'
         || command.name === 'storyforge_work_editor_insert_text' || command.name === 'storyforge_work_editor_position_change'
+        || command.name === 'storyforge_world_map_view_change'
         || command.name === 'storyforge_story_core_field_save'
         || command.name === 'storyforge_worldview_field_save'
         || command.name === 'storyforge_story_core_candidate_revise'
@@ -9284,6 +9308,12 @@ export class McpApplication {
       return { state: 'completed', result: {
         ...readback, attachment: await this.attachments.add(blob, filename, this.auth.signal, undefined, assertCurrent),
       } }
+    }
+    if (command.name === 'storyforge_world_map_view_export_png') {
+      const { exportMcpMapView } = await import('./world-map-view')
+      const { blob, filename, assertCurrent, view } = await exportMcpMapView(this.auth, owner, command.args)
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal, undefined, assertCurrent)
+      return { state: 'completed', result: { view, attachment } }
     }
     if (command.name === 'storyforge_world_map_reference_import') {
       if (file?.kind !== 'atlas-reference') throw mcpUnavailable()

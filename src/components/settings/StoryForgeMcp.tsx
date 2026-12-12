@@ -537,6 +537,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_world_map_paint_read: '向连接的客户端披露地图美术候选',
   storyforge_world_map_paint_adopt: '采纳选定的地图底图',
   storyforge_world_map_paint_mode_change: '切换地图图集的显示方式',
+  storyforge_world_map_view_change: '调整当前世界地图视图',
+  storyforge_world_map_view_export_png: '分享当前世界地图的原生 PNG',
   storyforge_world_map_paint_reject: '丢弃选定的地图底图候选',
   storyforge_world_map_paint_remove: '移除已保存的本机地图底图',
   storyforge_world_map_reference_import: '导入地图参考布局',
@@ -759,11 +761,11 @@ function AuthorTextReview({ edit, zh }: { edit: NonNullable<McpApproval['authorT
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
     {fields.map(field => <div key={field.label}>
       <p className="font-medium">{field.label}</p>
-      <p>{zh ? '已保存内容' : 'Saved text'}</p>
+      <p>{field.currentView ? (zh ? '当前状态' : 'Current state') : (zh ? '已保存内容' : 'Saved text')}</p>
       <pre className="whitespace-pre-wrap">{field.value ?? (zh ? '尚未填写' : 'Empty')}</pre>
       {field.remove && <p>{zh ? '确认后删除这条便签。' : 'Confirm to delete this sticky note.'}</p>}
       {field.proposed !== undefined && <div>
-        <p>{zh ? '拟保存内容' : 'Proposed text'}</p>
+        <p>{field.currentView ? (zh ? '将执行的操作' : 'Requested action') : (zh ? '拟保存内容' : 'Proposed text')}</p>
         <pre className="whitespace-pre-wrap">{field.proposed || (zh ? '清空' : 'Clear')}</pre>
       </div>}
     </div>)}

@@ -148,3 +148,26 @@ test('chapter editor mode and position operations follow the native author scope
   assert.equal(parseMcpTool('workspace-author', positionChange,
     { ...target, target: { kind: 'quote', text: '正文', occurrence: 0, placement: 'select' } }, 'independent.longform').ok, false)
 })
+
+test('the mounted map can be inspected and exported by its two project scopes, with changes reserved for authors', () => {
+  const status = 'storyforge_world_map_view_status'
+  const change = 'storyforge_world_map_view_change'
+  const exportPng = 'storyforge_world_map_view_export_png'
+  const version = { requestKey: 'map-view-test', worldNodeId: 1, expectedViewRevision: 'a'.repeat(64) }
+  for (const product of ['independent.longform', 'world-engine', 'independent.shortform', 'independent.screenplay', 'independent.comic', 'independent.motion-drama']) {
+    const hasMap = product === 'independent.longform' || product === 'world-engine'
+    for (const grant of MCP_GRANT_SCOPES) {
+      const canRead = hasMap && (grant === 'workspace-read' || grant === 'workspace-author')
+      const canChange = hasMap && grant === 'workspace-author'
+      const tools = listMcpTools(grant, product).map(tool => tool.name)
+      assert.equal(tools.includes(status), canRead, product + ' ' + grant)
+      assert.equal(tools.includes(exportPng), canRead, product + ' ' + grant)
+      assert.equal(tools.includes(change), canChange, product + ' ' + grant)
+      assert.equal(parseMcpTool(grant, change, { ...version, change: { action: 'atlas-text-scale', scale: 1.3 } }, product).ok, canChange)
+      assert.equal(parseMcpTool(grant, exportPng, { requestKey: version.requestKey, worldNodeId: version.worldNodeId,
+        expectedExportRevision: version.expectedViewRevision }, product).ok, canRead)
+    }
+  }
+  assert.equal(parseMcpTool('workspace-author', change,
+    { ...version, change: { action: 'atlas-text-scale', scale: 1.35 } }, 'world-engine').ok, false)
+})
