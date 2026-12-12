@@ -3896,8 +3896,11 @@ test('MCP imports a user-selected native backup once and recovers its real works
   const source = await createFixture(page, 'independent-work', '保留的原始手稿')
   const backup = Buffer.from(JSON.stringify(source.backup))
   let client = await connect(page, '授权导入新工作区')
+  const peer = new Client({ name: 'storyforge-e2e-parallel-import', version: '1.0.0' })
   try {
     const readCopiedConfiguration = () => page.evaluate(() => (window as Window & { suiteClipboard?: string }).suiteClipboard!)
+    const stdio = JSON.parse(await readCopiedConfiguration()).mcpServers.storyforge
+    await peer.connect(new StdioClientTransport({ ...stdio, stderr: 'pipe' }))
     await page.getByRole('button', { name: '复制 VS Code 配置', exact: true }).click()
     const editor = JSON.parse(await readCopiedConfiguration()).servers.storyforge
     await page.getByRole('button', { name: '复制 Copilot Global 配置', exact: true }).click()
@@ -3912,8 +3915,9 @@ test('MCP imports a user-selected native backup once and recovers its real works
       'storyforge_operation_get', 'storyforge_operation_cancel',
     ])
     const requestKey = 'mcp-import-fixture-1'
-    const started = await invoke(client, 'project_import_backup', { requestKey })
+    const [started, parallel] = await Promise.all([client, peer].map(agent => invoke(agent, 'project_import_backup', { requestKey })))
     expect(started.state).toBe('awaiting_author')
+    expect(parallel).toEqual(started)
     const operationId = started.operationId!
     const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
     const input = dialog.getByLabel('选择 MCP 导入备份')
@@ -3922,7 +3926,7 @@ test('MCP imports a user-selected native backup once and recovers its real works
     await expect(dialog.getByRole('button', { name: '确认导入', exact: true })).toBeDisabled()
     await input.setInputFiles({ name: 'storyforge-backup.json', mimeType: 'application/json', buffer: backup })
     await expect(dialog.getByText('storyforge-backup.json', { exact: true })).toBeVisible()
-    const preview = await invoke(client, 'operation_get', { operationId })
+    const preview = await invoke(peer, 'operation_get', { operationId })
     expect(preview.result?.sha256).toBe(createHash('sha256').update(backup).digest('hex'))
     expect(await invoke(client, 'project_import_backup', { requestKey })).toMatchObject({ state: 'awaiting_author', operationId })
     await dialog.getByRole('button', { name: '确认导入', exact: true }).click()
@@ -3930,14 +3934,16 @@ test('MCP imports a user-selected native backup once and recovers its real works
     const imported = finalized.result?.workspace as { projectId: number; work: { title: string } }
     expect(imported.projectId).not.toBe(source.projectId)
     expect(imported.work.title).toBe('保留的原始手稿')
-    expect(await invoke(client, 'project_import_backup', { requestKey })).toMatchObject({ state: 'committed', operationId })
+    const replays = await Promise.all([client, peer].map(agent => invoke(agent, 'project_import_backup', { requestKey })))
+    expect(replays).toEqual([finalized, finalized])
+    await expect(dialog).toHaveCount(0)
     const count = () => page.evaluate(async () => {
       const path = '/storyforge/src/lib/db/schema.ts'
       const { db } = await import(path) as typeof import('../../src/lib/db/schema')
       return db.projects.count()
     })
     expect(await count()).toBe(2)
-    await client.close()
+    await Promise.all([client.close(), peer.close()])
     await page.reload()
     client = await connect(page, '授权导入新工作区')
     expect(await invoke(client, 'operation_get', { operationId })).toMatchObject({ state: 'committed', result: { workspace: imported } })
@@ -3945,7 +3951,7 @@ test('MCP imports a user-selected native backup once and recovers its real works
     await page.getByRole('button', { name: '撤销连接', exact: true }).click()
     await expect.poll(async () => (await invoke(client, 'operation_get', { operationId })).state).toBe('application_unavailable')
   } finally {
-    await client.close()
+    await Promise.all([client.close(), peer.close()])
   }
 })
 
