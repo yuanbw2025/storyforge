@@ -1,0 +1,452 @@
+{
+  "schema": "storyforge.i18n.outline-rule-review.v1",
+  "date": "2026-12-13",
+  "baseCommit": "5a405fd50c1a66b3073fac2a6740443fcac744d3",
+  "scope": "Exact historical Chinese parsing compatibility rules; current native parsing comes from the existing six-language master lexicon. This is not a display-copy exemption and changes no author inputs or generated/saved text.",
+  "source": {
+    "path": "src/lib/ai/parse-outline-output.ts",
+    "sha256": "6e5db3b2ff5267d6d0e69cc66d9e0fed2fa325169bdded0fbab083be9248daad"
+  },
+  "evidence": [
+    {
+      "path": "src/i18n/outline-output-parser.ts",
+      "sha256": "c47351e8c5ce18843993a52fedd241e958de90885d7776b161a7f33f7648af5a"
+    },
+    {
+      "path": "src/lib/ai/batch-outline-runner.ts",
+      "sha256": "9247af32df0ee2c8e399f1a0f0393fde8535291c9f85f369cde57442fe6749f2"
+    },
+    {
+      "path": "src/lib/outline/chunked-generator.ts",
+      "sha256": "f4bfeb58efdb558dda69d7e271a47896baf02d411811919d3f271e008851e4fc"
+    },
+    {
+      "path": "src/lib/outline/chunked-session.ts",
+      "sha256": "7eb60fa6dc99b4aae9c3d0d04d49a850db2b53b1e84af2f5f0d7aa0bfd827322"
+    },
+    {
+      "path": "src/lib/outline/candidate-lifecycle.ts",
+      "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+    },
+    {
+      "path": "src/lib/outline/generation-node.ts",
+      "sha256": "e4cf2aa06db3d2a7dbf4b2dfd2f998c3f662b526bdb5a811c463dfd2fb28668f"
+    },
+    {
+      "path": "src/components/outline/useOutlineBatchGeneration.ts",
+      "sha256": "d42699cc1f89527aa3839dd76f6710829676b57fee706bd36c1d71eeb69a6b87"
+    },
+    {
+      "path": "src/components/outline/OutlinePanel.tsx",
+      "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+    },
+    {
+      "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
+      "sha256": "26d28b37189d0d0c84af64f4d6c3d3cacec67c643bb019609c0c7f7ce98900fa"
+    }
+  ],
+  "rules": [
+    {
+      "start": 2319,
+      "end": 2331,
+      "kind": "matching-rule",
+      "owner": "isPreambleOrClosing",
+      "literalHash": "f6bb5d719bb7d75cc64f4c8e53e8cf04f00697ebac566c1968e13eac817e77dc",
+      "counterpart": "foreignOutlineRules(locale).preamble uses the selected-language preamble and closing vocabulary"
+    },
+    {
+      "start": 2337,
+      "end": 2343,
+      "kind": "matching-rule",
+      "owner": "isPreambleOrClosing",
+      "literalHash": "6ccb10c75b104a533cbc688b9f013999a5a21867f8855bd391ef052dee2959bd",
+      "counterpart": "foreignOutlineRules(locale).preamble uses the selected-language preamble and closing vocabulary"
+    },
+    {
+      "start": 2349,
+      "end": 2355,
+      "kind": "matching-rule",
+      "owner": "isPreambleOrClosing",
+      "literalHash": "2c3626224d58b29a28d716db73d0fc4d302a59461748a440becdf57200f6d265",
+      "counterpart": "foreignOutlineRules(locale).preamble uses the selected-language preamble and closing vocabulary"
+    },
+    {
+      "start": 2361,
+      "end": 2367,
+      "kind": "matching-rule",
+      "owner": "isPreambleOrClosing",
+      "literalHash": "67d1d542230709d8f85e65b4b1dea08899a33c34993479cbfbe9e8d3ab7eb648",
+      "counterpart": "foreignOutlineRules(locale).preamble uses the selected-language preamble and closing vocabulary"
+    },
+    {
+      "start": 2373,
+      "end": 2379,
+      "kind": "matching-rule",
+      "owner": "isPreambleOrClosing",
+      "literalHash": "44aadac11fbb945e62e0229e782ff156a4a42996fcdb3a684490677c82d33909",
+      "counterpart": "foreignOutlineRules(locale).preamble uses the selected-language preamble and closing vocabulary"
+    },
+    {
+      "start": 2385,
+      "end": 2391,
+      "kind": "matching-rule",
+      "owner": "isPreambleOrClosing",
+      "literalHash": "99fa57feea2c6f7278f8bf2ef7a17d166d5c933c94662b233d0bedc76ea42bd7",
+      "counterpart": "foreignOutlineRules(locale).preamble uses the selected-language preamble and closing vocabulary"
+    },
+    {
+      "start": 2397,
+      "end": 2403,
+      "kind": "matching-rule",
+      "owner": "isPreambleOrClosing",
+      "literalHash": "9ba2d2a0e5499ea1e9632fd94ad64735a95a2c84e831208264084119dfab6559",
+      "counterpart": "foreignOutlineRules(locale).preamble uses the selected-language preamble and closing vocabulary"
+    },
+    {
+      "start": 2409,
+      "end": 2416,
+      "kind": "matching-rule",
+      "owner": "isPreambleOrClosing",
+      "literalHash": "e49723e885a8e767ddb6cdf78298b39eb44fd169e8795bd2d9eb4988f0ef814c",
+      "counterpart": "foreignOutlineRules(locale).preamble uses the selected-language preamble and closing vocabulary"
+    },
+    {
+      "start": 2422,
+      "end": 2433,
+      "kind": "matching-rule",
+      "owner": "isPreambleOrClosing",
+      "literalHash": "c68d5c7ce4e65c6bfe50f74e6f3ea91c879e144a05a7ab16ed738a7b15d65758",
+      "counterpart": "foreignOutlineRules(locale).preamble uses the selected-language preamble and closing vocabulary"
+    },
+    {
+      "start": 2439,
+      "end": 2445,
+      "kind": "matching-rule",
+      "owner": "isPreambleOrClosing",
+      "literalHash": "2f3fd58afcafe4dc4473ef85b26bbeb95d4b8f5c494af9baba4abf6970382674",
+      "counterpart": "foreignOutlineRules(locale).preamble uses the selected-language preamble and closing vocabulary"
+    },
+    {
+      "start": 2451,
+      "end": 2458,
+      "kind": "matching-rule",
+      "owner": "isPreambleOrClosing",
+      "literalHash": "0350e5424e7ccf310737cd81d67426b2f9dcfb4a1f7b02379035cac9f02aa19a",
+      "counterpart": "foreignOutlineRules(locale).preamble uses the selected-language preamble and closing vocabulary"
+    },
+    {
+      "start": 2464,
+      "end": 2471,
+      "kind": "matching-rule",
+      "owner": "isPreambleOrClosing",
+      "literalHash": "1c4ec5897983ad0ac54abebe2fdd44fe2d579a0ace7dff718203d4803df879c2",
+      "counterpart": "foreignOutlineRules(locale).preamble uses the selected-language preamble and closing vocabulary"
+    },
+    {
+      "start": 2519,
+      "end": 2525,
+      "kind": "matching-rule",
+      "owner": "isPreambleOrClosing",
+      "literalHash": "2e21f9baf47b32848bc957eab0392beb26ea204c11d10e680e445d126e439ab9",
+      "counterpart": "foreignOutlineRules(locale).preamble uses the selected-language preamble and closing vocabulary"
+    },
+    {
+      "start": 2531,
+      "end": 2538,
+      "kind": "matching-rule",
+      "owner": "isPreambleOrClosing",
+      "literalHash": "58850ce069f9dbc47d88fda1ec1a5bb5428061b4e05a57433fb38dc79659e943",
+      "counterpart": "foreignOutlineRules(locale).preamble uses the selected-language preamble and closing vocabulary"
+    },
+    {
+      "start": 2544,
+      "end": 2550,
+      "kind": "matching-rule",
+      "owner": "isPreambleOrClosing",
+      "literalHash": "7ae48cd41907fed2826a3b7c8919767c39a8fa9cde04859044c75da35f0d1b23",
+      "counterpart": "foreignOutlineRules(locale).preamble uses the selected-language preamble and closing vocabulary"
+    },
+    {
+      "start": 2556,
+      "end": 2563,
+      "kind": "matching-rule",
+      "owner": "isPreambleOrClosing",
+      "literalHash": "3b056e4782070cdb31a3e0d9b0d45aaecbce2cf1166ff6bbf0e9c3af5eeaa9f1",
+      "counterpart": "foreignOutlineRules(locale).preamble uses the selected-language preamble and closing vocabulary"
+    },
+    {
+      "start": 2569,
+      "end": 2577,
+      "kind": "matching-rule",
+      "owner": "isPreambleOrClosing",
+      "literalHash": "f9faa12546d8fcb2b30c1443a27d863f07f8302a3bb0be4b536af8965fcd7c4d",
+      "counterpart": "foreignOutlineRules(locale).preamble uses the selected-language preamble and closing vocabulary"
+    },
+    {
+      "start": 2583,
+      "end": 2590,
+      "kind": "matching-rule",
+      "owner": "isPreambleOrClosing",
+      "literalHash": "9c7e66fc000878caacaf48fce3722a63f3ad99d2567a13fcefcc7202d703e5df",
+      "counterpart": "foreignOutlineRules(locale).preamble uses the selected-language preamble and closing vocabulary"
+    },
+    {
+      "start": 2596,
+      "end": 2603,
+      "kind": "matching-rule",
+      "owner": "isPreambleOrClosing",
+      "literalHash": "546333773a16fa048350fa2761fb46b9b9eb8f6dc91518f99418d2ac1f3fb148",
+      "counterpart": "foreignOutlineRules(locale).preamble uses the selected-language preamble and closing vocabulary"
+    },
+    {
+      "start": 2609,
+      "end": 2618,
+      "kind": "matching-rule",
+      "owner": "isPreambleOrClosing",
+      "literalHash": "094f10e75bc1a06a3fdd2824c9c714dfc08f1edd92267528ef8988fbb936e422",
+      "counterpart": "foreignOutlineRules(locale).preamble uses the selected-language preamble and closing vocabulary"
+    },
+    {
+      "start": 2624,
+      "end": 2631,
+      "kind": "matching-rule",
+      "owner": "isPreambleOrClosing",
+      "literalHash": "552475bfaf5a1bb9cacb15f48114ff3cb7ee390d81a0e1bfb3c25cf63af76e26",
+      "counterpart": "foreignOutlineRules(locale).preamble uses the selected-language preamble and closing vocabulary"
+    },
+    {
+      "start": 3038,
+      "end": 3045,
+      "kind": "matching-rule",
+      "owner": "isNonOutlineHeading",
+      "literalHash": "8d4c86af734e6c9f1101d167e6c3c242e92c789f2fd8519e3c41bc1b9ccdde9c",
+      "counterpart": "foreignOutlineRules(locale).metadata uses selected-language structural metadata"
+    },
+    {
+      "start": 3051,
+      "end": 3058,
+      "kind": "matching-rule",
+      "owner": "isNonOutlineHeading",
+      "literalHash": "aaf8929619fbde8491816709b1a9397b41e197e6a8eb118728fdd30e73199bb8",
+      "counterpart": "foreignOutlineRules(locale).metadata uses selected-language structural metadata"
+    },
+    {
+      "start": 3064,
+      "end": 3071,
+      "kind": "matching-rule",
+      "owner": "isNonOutlineHeading",
+      "literalHash": "5dbf89fa58cc09d276936b765b3ba77074df2335d74a1a4b157ef64c34776a18",
+      "counterpart": "foreignOutlineRules(locale).metadata uses selected-language structural metadata"
+    },
+    {
+      "start": 3077,
+      "end": 3084,
+      "kind": "matching-rule",
+      "owner": "isNonOutlineHeading",
+      "literalHash": "ded94e9dcbac123da62c9091ceb64e9ade556ff0c287002bdf1f0452de624679",
+      "counterpart": "foreignOutlineRules(locale).metadata uses selected-language structural metadata"
+    },
+    {
+      "start": 3090,
+      "end": 3098,
+      "kind": "matching-rule",
+      "owner": "isNonOutlineHeading",
+      "literalHash": "3dc9bbfdb17e2fa67b914f36f66a940ef65fa0405f60be59df393d6416b5942c",
+      "counterpart": "foreignOutlineRules(locale).metadata uses selected-language structural metadata"
+    },
+    {
+      "start": 3104,
+      "end": 3114,
+      "kind": "matching-rule",
+      "owner": "isNonOutlineHeading",
+      "literalHash": "3b2aa6816ceff108b837bed62050faae019766611605177de9a6fc5d768f1876",
+      "counterpart": "foreignOutlineRules(locale).metadata uses selected-language structural metadata"
+    },
+    {
+      "start": 3120,
+      "end": 3127,
+      "kind": "matching-rule",
+      "owner": "isNonOutlineHeading",
+      "literalHash": "f39e381737c38b679404f3f9b094a987e6874f4f5237fc8dd694ee4e46ad0a8f",
+      "counterpart": "foreignOutlineRules(locale).metadata uses selected-language structural metadata"
+    },
+    {
+      "start": 3133,
+      "end": 3140,
+      "kind": "matching-rule",
+      "owner": "isNonOutlineHeading",
+      "literalHash": "990ee8d18c8e9162212694a820b2b211843503edd6cd2c64f11ea89bda30e6bf",
+      "counterpart": "foreignOutlineRules(locale).metadata uses selected-language structural metadata"
+    },
+    {
+      "start": 3146,
+      "end": 3153,
+      "kind": "matching-rule",
+      "owner": "isNonOutlineHeading",
+      "literalHash": "03541e8b60659cfbcfd63582a9ed04da53ea6f935313f2c3dc0497d309f2d32a",
+      "counterpart": "foreignOutlineRules(locale).metadata uses selected-language structural metadata"
+    },
+    {
+      "start": 3159,
+      "end": 3168,
+      "kind": "matching-rule",
+      "owner": "isNonOutlineHeading",
+      "literalHash": "d3121f63f32b1351ff5262f3dd4d35f0a2803f4e5049547fe8bee1e1067add7f",
+      "counterpart": "foreignOutlineRules(locale).metadata uses selected-language structural metadata"
+    },
+    {
+      "start": 3174,
+      "end": 3185,
+      "kind": "matching-rule",
+      "owner": "isNonOutlineHeading",
+      "literalHash": "c46a7650483eec134082bea836b083fe1d3f4baceb36d1a919fba8c32a2ad4e7",
+      "counterpart": "foreignOutlineRules(locale).metadata uses selected-language structural metadata"
+    },
+    {
+      "start": 3191,
+      "end": 3202,
+      "kind": "matching-rule",
+      "owner": "isNonOutlineHeading",
+      "literalHash": "984e56cc20d78e42e79e253e350930edd8e885ed222317f5d58558238be7bd74",
+      "counterpart": "foreignOutlineRules(locale).metadata uses selected-language structural metadata"
+    },
+    {
+      "start": 3208,
+      "end": 3215,
+      "kind": "matching-rule",
+      "owner": "isNonOutlineHeading",
+      "literalHash": "3d152da6a4337b170a28dc33dd552a951f1c0610c46a889a0428995860b05b3a",
+      "counterpart": "foreignOutlineRules(locale).metadata uses selected-language structural metadata"
+    },
+    {
+      "start": 3221,
+      "end": 3228,
+      "kind": "matching-rule",
+      "owner": "isNonOutlineHeading",
+      "literalHash": "148dff504a03701b2aeec229d76de33a0c709944cdc692aab3bf437ab3273d68",
+      "counterpart": "foreignOutlineRules(locale).metadata uses selected-language structural metadata"
+    },
+    {
+      "start": 3234,
+      "end": 3241,
+      "kind": "matching-rule",
+      "owner": "isNonOutlineHeading",
+      "literalHash": "50b8f95707e919d841352f3e01eadac91c3f04d08c31553798573784848b385a",
+      "counterpart": "foreignOutlineRules(locale).metadata uses selected-language structural metadata"
+    },
+    {
+      "start": 3247,
+      "end": 3255,
+      "kind": "matching-rule",
+      "owner": "isNonOutlineHeading",
+      "literalHash": "6712770e49e97eae7def00de79e3b422b29c36b92dc1cccafa60a388dafe122e",
+      "counterpart": "foreignOutlineRules(locale).metadata uses selected-language structural metadata"
+    },
+    {
+      "start": 3261,
+      "end": 3266,
+      "kind": "matching-rule",
+      "owner": "isNonOutlineHeading",
+      "literalHash": "f574df04c5f579d5039b4cf14f6f737f1d4eaae2faab8f7a75bd89c89271d755",
+      "counterpart": "foreignOutlineRules(locale).metadata uses selected-language structural metadata"
+    },
+    {
+      "start": 5979,
+      "end": 5982,
+      "kind": "lookup-or-matching-rule",
+      "owner": "chineseToNum",
+      "literalHash": "037cdd5e9b051373fbe70bb724784d6ec8e3d373540041982e54541e53c4115b",
+      "counterpart": "Legacy Chinese numeral decoding; localized headings separately accept explicit native terms and Arabic/Roman numbering"
+    },
+    {
+      "start": 6044,
+      "end": 6047,
+      "kind": "lookup-or-matching-rule",
+      "owner": "chineseToNum",
+      "literalHash": "037cdd5e9b051373fbe70bb724784d6ec8e3d373540041982e54541e53c4115b",
+      "counterpart": "Legacy Chinese numeral decoding; localized headings separately accept explicit native terms and Arabic/Roman numbering"
+    },
+    {
+      "start": 6080,
+      "end": 6083,
+      "kind": "lookup-or-matching-rule",
+      "owner": "chineseToNum",
+      "literalHash": "037cdd5e9b051373fbe70bb724784d6ec8e3d373540041982e54541e53c4115b",
+      "counterpart": "Legacy Chinese numeral decoding; localized headings separately accept explicit native terms and Arabic/Roman numbering"
+    },
+    {
+      "start": 6442,
+      "end": 6496,
+      "kind": "matching-rule",
+      "owner": "matchVolumeTitle",
+      "literalHash": "2af1d81d66e12695e351f89c3ec8e0b4b1cf79b2714f88430deea3fba45756fd",
+      "counterpart": "foreignOutlineHeading(line, volume, locale)"
+    },
+    {
+      "start": 6643,
+      "end": 6696,
+      "kind": "matching-rule",
+      "owner": "matchVolumeTitle",
+      "literalHash": "cef490fa578c42151e6c42e6a347625756e15cfc1c5f8b0a909d3ac7bdd7ff38",
+      "counterpart": "foreignOutlineHeading(line, volume, locale)"
+    },
+    {
+      "start": 7584,
+      "end": 7628,
+      "kind": "matching-rule",
+      "owner": "parseVolumeOutlineOutput",
+      "literalHash": "d2d4c421cc1cd4a4476d66a7d20947ff24a199bca744010ecf6e5eb7eb84d3b3",
+      "counterpart": "stripForeignSummaryLabel(line, locale)"
+    },
+    {
+      "start": 9096,
+      "end": 9150,
+      "kind": "matching-rule",
+      "owner": "matchChapterTitle",
+      "literalHash": "b913b1622f108dfb8dd2b9f3c28c462088ef29592d88e58cab855640f8826d65",
+      "counterpart": "foreignOutlineHeading(line, chapter, locale)"
+    },
+    {
+      "start": 9303,
+      "end": 9340,
+      "kind": "matching-rule",
+      "owner": "matchChapterTitle",
+      "literalHash": "4e02e427f7aaf7ea0dc1739b295cffe8c2a05bdc2c4574e9a7442036df662764",
+      "counterpart": "foreignOutlineHeading(line, chapter, locale)"
+    },
+    {
+      "start": 10330,
+      "end": 10369,
+      "kind": "matching-rule",
+      "owner": "parseChapterOutlineOutput",
+      "literalHash": "0d6ae619caf7fb829fdbb5005f98970a12f8d2794d5e47e28988dcd01f613cd1",
+      "counterpart": "stripForeignSummaryLabel(line, locale) and foreignOutlineRules(locale).characters"
+    },
+    {
+      "start": 10581,
+      "end": 10621,
+      "kind": "matching-rule",
+      "owner": "parseChapterOutlineOutput",
+      "literalHash": "9ff9f0b0947cbfbfd1ed5af9957b3c575a504fd2cfb2ce5eaed5fff50f1fb907",
+      "counterpart": "stripForeignSummaryLabel(line, locale) and foreignOutlineRules(locale).characters"
+    },
+    {
+      "start": 10685,
+      "end": 10697,
+      "kind": "matching-rule",
+      "owner": "parseChapterOutlineOutput",
+      "literalHash": "e4c8ebd755113324f110ae7c604420525166d031458f7e1e1058863e7bf9ef96",
+      "counterpart": "stripForeignSummaryLabel(line, locale) and foreignOutlineRules(locale).characters"
+    }
+  ],
+  "checks": {
+    "sharedEnglishParser": 1,
+    "otherLocaleResourceAndGrammar": 1,
+    "repeatedProductFlows": 0,
+    "nodeGuardContracts": 60,
+    "realModelCalls": 0,
+    "browserWindows": 0
+  },
+  "compatibility": "All parser calls pass the captured producer/candidate locale. The one no-locale chunked adoption call reads the canonical JSON aggregate created immediately beforehand, which bypasses heading grammar; original historical no-locale interpretation remains.",
+  "wholeProjectAccepted": false
+}

@@ -91,3 +91,18 @@ test('catalog generation only accepts source rows explicitly covered by the sour
   assert.equal(catalogsFromTable(t,[],new Set([key])).unbound.length,0)
   assert.throws(()=>catalogsFromTable(t,[],new Set(['/unknown'])),/source coverage acceptance/)
 })
+
+test('locale rule closure requires current source and independent evidence rather than a renamed token kind', () => {
+  const input=fixture(), hash='a'.repeat(64), manifest='tests/rule-review.json', proofHash='b'.repeat(64)
+  input.files[0].sha256=hash
+  const token={start:1,end:3,kind:'reviewed-locale-rule',literalHash:'c'.repeat(64),localeRuleReview:{sourceHash:hash,originalKind:'matching-rule',manifest,manifestHash:proofHash}}
+  input.files[0].retainedTokens=[token]
+  assert.equal(inspectSourceCoverage(input).summary.localeRulesPending,1)
+  input.evidence=new Map([[manifest,proofHash]])
+  assert.equal(inspectSourceCoverage(input).summary.localeRulesPending,0)
+  delete token.localeRuleReview.sourceHash; delete input.files[0].sha256
+  assert.equal(inspectSourceCoverage(input).summary.localeRulesPending,1)
+  input.files[0].sha256=hash
+  token.localeRuleReview.sourceHash='d'.repeat(64)
+  assert.equal(inspectSourceCoverage(input).summary.localeRulesPending,1)
+})

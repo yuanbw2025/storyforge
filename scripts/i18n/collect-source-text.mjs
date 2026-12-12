@@ -984,6 +984,25 @@ function splitReviewedMarkdownTableHeaders(records, source, reviews, contentHash
   })
 }
 
+/** Only already-classified rule tokens can carry an exact locale review.
+ * Display records and neighboring literals never consume these allowances. */
+export function applyLocaleRuleReviews(source, tokens, reviews, contentHash) {
+  const eligible = token => /matching-rule|requires-locale-review/.test(token.kind)
+    && Number.isSafeInteger(token.start) && Number.isSafeInteger(token.end) && token.start >= 0 && token.end > token.start && token.end <= source.length
+  const signature = token => sha(source.slice(token.start, token.end))
+  const counts = new Map()
+  for (const token of tokens.filter(eligible)) { const key = signature(token); counts.set(key, (counts.get(key) ?? 0) + 1) }
+  const checked = new Map(reviews.filter(review => review.category === 'locale-rule'
+    && review.contentHash === contentHash && counts.get(review.literalHash) === review.count
+    && review.evidence?.length).map(review => [review.literalHash, review]))
+  return tokens.map(token => {
+    const review = eligible(token) && checked.get(signature(token))
+    return !review ? token : {...token, kind: 'reviewed-locale-rule', literalHash: signature(token),
+      localeRuleReview: {sourceHash: contentHash, originalKind: token.kind,
+        manifest: review.evidence[0].path, manifestHash: review.evidence[0].sha256}}
+  })
+}
+
 export function collectRepositorySource({ table, files, readFile, reviews = new Map(), includeEnglish = false }) {
   const known = new Map(), newRows = new Map(), indexed = []
   const promptPairs = registeredPromptPairs(table)
@@ -1130,7 +1149,7 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
       ranges.push([binding.start, binding.end])
       covered.add(binding.line)
     }
-    file.retainedTokens = result.retained ?? []
+    file.retainedTokens = applyLocaleRuleReviews(source, result.retained ?? [], previousReviews, entry.sha256)
     for (const token of file.retainedTokens) if (token.start !== undefined) {
       ranges.push([token.start, token.end])
       const first = source.slice(0, token.start).split('\n').length
@@ -1329,6 +1348,7 @@ function main() {
     return decoded.text
   } })
   const projectionProofs = {
+    localeRules: [...new Map(result.indexed.flatMap(file => (file.retainedTokens ?? []).filter(token => token.kind === 'reviewed-locale-rule').map(token => token.localeRuleReview)).map(proof => [proof.manifest + '\0' + proof.manifestHash, {manifest:proof.manifest,manifestHash:proof.manifestHash}])).values()],
     ...(reconcileDocuments ? { documents: reconcileDocumentSourceBindings(root, result.indexed), publicReadmes: reconcileReadmeSourceBindings(root, result.indexed) } : {}),
     ...(reconcileNovelPrompts ? { novelPrompts: reconcileNovelPromptSourceBindings(root, result.indexed) } : {}),
     ...(reconcileBuiltinPrompts ? { builtinPrompts: reconcileBuiltinPromptSourceBindings(root, result.indexed) } : {}),

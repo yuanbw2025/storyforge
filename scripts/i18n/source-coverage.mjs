@@ -104,8 +104,16 @@ export function inspectSourceCoverage({table,files=[],resources,scopeErrors=[],e
   for (const row of table.rows) missingTranslations += row.slice(2).filter(value => value === null || value === undefined).length
   for (const file of files) {
     if (file.parseErrors || file.uncollectedHanLines?.length || file.uncollectedHanSpans?.length) errors.push('uncollected-source:'+file.path)
-    for (const token of file.retainedTokens ?? []) if (/matching-rule|requires-locale-review/.test(token.kind)) {
-      rules.push({file:file.path,start:token.start,end:token.end,kind:token.kind})
+    for (const token of file.retainedTokens ?? []) {
+      const reviewed = token.kind === 'reviewed-locale-rule', proof = token.localeRuleReview
+      const validReview = reviewed && isHash(proof?.sourceHash) && proof.sourceHash === file.sha256 && isHash(token.literalHash)
+        && Number.isSafeInteger(token.start) && token.start >= 0 && Number.isSafeInteger(token.end) && token.end > token.start
+        && /matching-rule|requires-locale-review/.test(proof?.originalKind ?? '')
+        && safePath(proof?.manifest) && isHash(proof?.manifestHash) && evidence.get(proof.manifest) === proof.manifestHash
+      if (reviewed && !validReview) errors.push('locale-rule-review-invalid:'+file.path)
+      if (/matching-rule|requires-locale-review/.test(token.kind) || reviewed && !validReview) {
+        rules.push({file:file.path,start:token.start,end:token.end,kind:token.kind})
+      }
     }
     if (/needs-localized|needs-localization/.test(file.mediaReview?.classification ?? '')
       || ['binary-archive-or-media-review','font-or-icon-review'].includes(file.disposition) && !file.mediaReview) media.push(file.path)

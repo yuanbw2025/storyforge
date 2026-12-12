@@ -8,7 +8,7 @@
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26784,
+    "files": 26785,
     "chineseFiles": 14707,
     "projectFilesWithOccurrences": 2709,
     "occurrences": 81401,
@@ -25,7 +25,7 @@
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 3057,
     "retainedCodeTokens": 98289,
-    "localeRuleReviewTokens": 873,
+    "localeRuleReviewTokens": 824,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
     "archiveMembers": 5041,
@@ -1141,7 +1141,13 @@
           }
         ]
       }
-    }
+    },
+    "localeRules": [
+      {
+        "manifest": "tests/fixtures/i18n/outline-rule-review-20261213.json",
+        "manifestHash": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+      }
+    ]
   },
   "areas": [
     "ai-context-governance",
@@ -1200,18 +1206,18 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "b7c7572e7fd221c69bc685f2839e228ba5ce9661",
+    "baseCommit": "5a405fd50c1a66b3073fac2a6740443fcac744d3",
     "files": [
       {
         "path": "docs/guides/I18N.md",
         "before": {
-          "sha256": "06ad003973c57caf2c58b89fdad44254a898bb6c580c04c7361e43b4f1e744f6",
+          "sha256": "b128b5d88aeef141493944814cdec73d6ec146277dda4e74b552c39ba76ce15a",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "b128b5d88aeef141493944814cdec73d6ec146277dda4e74b552c39ba76ce15a",
+          "sha256": "e95cd461a866ae4c6d387bff1975e7314f2bff37fa4e632e2e51906d37658a4d",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1220,13 +1226,13 @@
       {
         "path": "docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md",
         "before": {
-          "sha256": "0772b00aa99963566fde877f9565ef3c8ea4e8202457b9871fccd5fcafb873d2",
+          "sha256": "f7182cb91e71d7ddcea521c1244823070280796165b19e8e239cc77af4dd005e",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "f7182cb91e71d7ddcea521c1244823070280796165b19e8e239cc77af4dd005e",
+          "sha256": "ffdf576a82ca69c17448b73b71c26ad6db0ec0048d49f84e081721aa95ae0bbb",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1235,73 +1241,118 @@
       {
         "path": "docs/roadmap/internationalization-work-matrix.json",
         "before": {
-          "sha256": "cc29c4f37ebb72b03c0898574468177517e6f192739e1d324f738d8c23d4a21d",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
           "sha256": "f2f37ef31909da856171fe162d6325fa8a445409f647342f6ccea422626fe084",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
-        }
-      },
-      {
-        "path": "scripts/i18n/project-canonical-source-bindings.mjs",
-        "before": {
-          "sha256": "cc67efcab4e1f36f74d877124d1a0719d04ab15530686cf29c32e31a728f5b89",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
         },
         "after": {
-          "sha256": "cc67efcab4e1f36f74d877124d1a0719d04ab15530686cf29c32e31a728f5b89",
+          "sha256": "aeae67ec1e34d491d5617c073c043a7e61db82cf28220230d3213b4c775e16a1",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "scripts/i18n/project-canonical-source-bindings.test.mjs",
+        "path": "scripts/i18n/check-changed-source.mjs",
         "before": {
-          "sha256": "6e0839f3b44dac9ea67bd375f308ee891b1c1a36f581f7b2ba7d07fda111cf2e",
+          "sha256": "33b2df30c8d81cb13d5057be98408084db68cb3484ab7c0f621956062d692202",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "6e0839f3b44dac9ea67bd375f308ee891b1c1a36f581f7b2ba7d07fda111cf2e",
+          "sha256": "33b2df30c8d81cb13d5057be98408084db68cb3484ab7c0f621956062d692202",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "scripts/i18n/project-registry-field-captions.mjs",
+        "path": "scripts/i18n/check-changed-source.test.mjs",
         "before": {
-          "sha256": "0d706e5c5315191e12bbc4f33a650226dfd76e81896662f24fa7c7e4e8246d5b",
+          "sha256": "c6a56265fede8747c1c7efa1d80d903664fee49e7087164a285cf6bdf0f84422",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "0d706e5c5315191e12bbc4f33a650226dfd76e81896662f24fa7c7e4e8246d5b",
+          "sha256": "c6a56265fede8747c1c7efa1d80d903664fee49e7087164a285cf6bdf0f84422",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "scripts/i18n/project-registry-field-captions.test.mjs",
+        "path": "scripts/i18n/collect-source-text.mjs",
         "before": {
-          "sha256": "768f8cfd7c74a531f5d041da2c5caa6d7ef09fc7f5d096ef0bea024e98e5e7a2",
+          "sha256": "6e331288523726b82cb9b93222ca221d64017283ead2bc6e2ce869720ff50ba1",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "768f8cfd7c74a531f5d041da2c5caa6d7ef09fc7f5d096ef0bea024e98e5e7a2",
+          "sha256": "6de5793219ba43c1f83176d9e137806cab307716cbbec3e1893d2d027a25f02b",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "scripts/i18n/collect-source-text.test.mjs",
+        "before": {
+          "sha256": "15a5c87382035c399fc5ad2645f7ee40155780674c9a7817c196f4cc9481a613",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "15a5c87382035c399fc5ad2645f7ee40155780674c9a7817c196f4cc9481a613",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "scripts/i18n/source-coverage.mjs",
+        "before": {
+          "sha256": "23722cb511648c3c90f9b3041ebfdc25c4c81e07cd299ab258eaad2ce73dac2e",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "3e79ad8a1a38efb5b59213c3c00ebda0911c2244ab990505bd0bf73202828136",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "scripts/i18n/source-coverage.test.mjs",
+        "before": {
+          "sha256": "a6a82491ffd7b4d03c8a731a766c96c005a769be36330ccacc5807d377bd5615",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "e55521cfdd231dcaed78fe12a93c265ec9969a7023e21b42b4a6da9eacc3709e",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "scripts/i18n/source-reviews.json",
+        "before": {
+          "sha256": "c610f7cee88a1f09370fe1c42fa957d4c58487d1fa271cce68518f818939b3d5",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "c610f7cee88a1f09370fe1c42fa957d4c58487d1fa271cce68518f818939b3d5",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1316,7 +1367,7 @@
           "bound": 0
         },
         "after": {
-          "sha256": "78f00b145ea52be99ba1272c4635aa9394b18d913dfda682ba0ea141f3d41b3f",
+          "sha256": "8aee581b7e6470715fe72f5cb3aadbf5a21148618489c80b23665e99450765bd",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1331,39 +1382,39 @@
           "bound": 0
         },
         "after": {
-          "sha256": "9a8d4cf124419e38bf1ea4c6161908218144e9639b38ffb1658e384f35f46f58",
+          "sha256": "9448c96b43efa459da93ebfea0f7b4257fce0550de2580d6acdac6cb593eb7df",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "docs/roadmap/internationalization-registry-field-captions-manifest.json",
+        "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
         "before": {
-          "sha256": "127f78944738c3b9d22d23744d06fbc95a154e9c30a4d66ca5e69498ec3697d3",
+          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "127f78944738c3b9d22d23744d06fbc95a154e9c30a4d66ca5e69498ec3697d3",
+          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "tests/fixtures/i18n/registry-caption-origins-20261213.json",
+        "path": "src/lib/ai/parse-outline-output.ts",
         "before": {
-          "sha256": null,
-          "occurrences": 0,
-          "pending": 0,
+          "sha256": "6e5db3b2ff5267d6d0e69cc66d9e0fed2fa325169bdded0fbab083be9248daad",
+          "occurrences": 6,
+          "pending": 6,
           "bound": 0
         },
         "after": {
-          "sha256": "9f5d75d7144e93f7a9448e1965a97cfbd73f63f0ec4e6468e21f7df35c9428e6",
-          "occurrences": 0,
-          "pending": 0,
+          "sha256": "6e5db3b2ff5267d6d0e69cc66d9e0fed2fa325169bdded0fbab083be9248daad",
+          "occurrences": 6,
+          "pending": 6,
           "bound": 0
         }
       }
@@ -1371,9 +1422,9 @@
     "wholeProjectRescanned": false
   },
   "latestProofReuse": {
-    "reason": "184 exact first field-label originals are associated with their existing native reader and master reference, after checking the actual generator and six unchanged display consumers. Legacy aliases, other generation labels and unrelated sources remain pending. All previous native witnesses are unchanged and verified; unrelated generators are not rerun.",
-    "checkedWitnesses": 429,
-    "uniquePaths": 286,
+    "reason": "49 exact historical outline grammar rules have independent selected-language counterparts and current locale propagation. Only pre-classified rule tokens are reviewed; new display literals cannot use these reviews. Existing native witnesses and runtime sources remain unchanged and are hashed, with no unrelated generators repeated.",
+    "checkedWitnesses": 440,
+    "uniquePaths": 297,
     "wholeProjectAccepted": false
   }
 }

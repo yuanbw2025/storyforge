@@ -114,7 +114,7 @@ export function parseReviews(value) {
     if (!entry || typeof entry !== 'object' || typeof entry.file !== 'string' || typeof entry.contentHash !== 'string'
       || !/^[a-f0-9]{64}$/.test(entry.contentHash) || typeof entry.literalHash !== 'string' || !/^[a-f0-9]{64}$/.test(entry.literalHash)
       || !Number.isSafeInteger(entry.count) || entry.count < 1 || typeof entry.reason !== 'string' || entry.reason.trim().length < 20
-      || !['canonical-source', 'machine-contract', 'author-original', 'nonlinguistic-asset', 'localized-public-content'].includes(entry.category)
+      || !['canonical-source', 'machine-contract', 'author-original', 'nonlinguistic-asset', 'localized-public-content', 'locale-rule'].includes(entry.category)
       || !Array.isArray(entry.evidence) || !entry.evidence.length) throw new Error('I18N_SOURCE_REVIEW_INVALID')
     safePath(entry.file)
     const id = entry.file + ':' + entry.literalHash
@@ -185,7 +185,7 @@ export async function checkChangedSource(root, base, { worktree = false } = {}) 
     const added = decoded ? addedLiterals(old ? extract(old.text) : [], extract(decoded.text)) : [{ hash: sha(bytes), line: 1, kind: 'binary-or-encoding-review' }]
     row.added = added.length
     const allowances = new Map()
-    for (const review of reviews.filter(entry => entry.file === file && entry.contentHash === sha(bytes))) {
+    for (const review of reviews.filter(entry => entry.category !== 'locale-rule' && entry.file === file && entry.contentHash === sha(bytes))) {
       for (const proof of review.evidence) {
         const evidence = readCurrent(proof.path)
         if (!evidence || sha(evidence) !== proof.sha256) throw new Error('I18N_SOURCE_STALE_EVIDENCE: ' + proof.path)

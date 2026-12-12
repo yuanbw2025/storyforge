@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { collectCodeText, collectRepositorySource, sourceDisposition } from './collect-source-text.mjs'
+import { collectCodeText, collectRepositorySource, sourceDisposition, applyLocaleRuleReviews } from './collect-source-text.mjs'
 import { findHan } from './inventory.mjs'
 import { createHash } from 'node:crypto'
 import { formatMessage } from '../../src/i18n/message-contract.mjs'
@@ -568,4 +568,20 @@ test('generated registry tables retain wire identities and collect complete capt
   assert.equal(result.indexed[0].uncollectedHanSpans.length,0)
   assert.ok(scan(source,'other.md').rows.some(row=>row[2].includes('source.alpha')))
   assert.ok(scan(source.replace('project |','未知作用域 |')).rows.some(row=>row[2].includes('source.alpha')))
+})
+
+test('locale rule reviews require exact source bytes and duplicate counts and cannot cover display literals', () => {
+  const sha = value => createHash('sha256').update(value).digest('hex')
+  const source = "const a=/第一章/;const b=/第一章/;const title='第一章'"
+  const result = collectCodeText('src/rules.ts', source)
+  const rules = result.retained.filter(token => token.kind === 'matching-rule')
+  assert.equal(rules.length, 2)
+  const review = {category:'locale-rule', contentHash:sha(source), literalHash:sha('/第一章/'), count:2,
+    evidence:[{path:'tests/rule-review.json',sha256:'a'.repeat(64)}]}
+  const accepted = applyLocaleRuleReviews(source, result.retained, [review], sha(source))
+  assert.equal(accepted.filter(token => token.kind === 'reviewed-locale-rule').length, 2)
+  assert.ok(result.records.some(record => record.text === '第一章'))
+  for (const altered of [{...review,count:1},{...review,contentHash:'b'.repeat(64)}, {...review,evidence:[]}]) {
+    assert.equal(applyLocaleRuleReviews(source,result.retained,[altered],sha(source)).filter(token => token.kind === 'reviewed-locale-rule').length, 0)
+  }
 })

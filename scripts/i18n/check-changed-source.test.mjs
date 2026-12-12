@@ -140,3 +140,13 @@ test('invalid, duplicate and path-escaping review entries are rejected', () => {
   assert.equal(parseReviews(wrap([entry])).length, 1)
   for (const value of [null, wrap([{ ...entry, count: 0 }]), wrap([{ ...entry, category: 'display-copy' }]), wrap([{ ...entry, evidence: [] }]), wrap([{ ...entry, file: '../private' }]), wrap([{ ...entry, evidence: [{ path: '/private', sha256: 'c'.repeat(64) }] }]), wrap([entry, entry])]) assert.throws(() => parseReviews(value))
 })
+
+test('a locale rule review never exempts a newly added display literal', () => withRepository(async ({root,write,commit,base}) => {
+  const source = 'const title="新增标题"', evidence = 'Reviewed parser rule compatibility, not display copy.'
+  write('src/label.ts',source);write('tests/rule-review.txt',evidence)
+  write('scripts/i18n/source-reviews.json',JSON.stringify({schema:'storyforge-i18n-source-reviews.v1',entries:[{
+    file:'src/label.ts',contentHash:sha(source),literalHash:literals(source)[0].hash,count:1,category:'locale-rule',
+    reason:'Reviewed matcher compatibility cannot exempt a product display literal.',evidence:[{path:'tests/rule-review.txt',sha256:sha(evidence)}],
+  }]}));commit()
+  assert.equal((await checkChangedSource(root,base)).issues.length,1)
+}))
