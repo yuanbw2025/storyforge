@@ -12,6 +12,7 @@ import { formatMessage, messageParameters } from '../../src/i18n/message-contrac
 import { LOCALES, SOURCE_COLLECTION_CATALOG, DESKTOP_ENTRY_SOURCE_KEYS, encodeDesktopEntryValue } from './translation-table.mjs'
 import { parseReviews } from './check-changed-source.mjs'
 import { collectNativeText } from './collect-native-text.mjs'
+import { isBuiltinGameOriginal, isBuiltinGameScript, collectBuiltinGameScript } from './builtin-game-source-corpus.mjs'
 import { createSourceCodeRoles } from './source-code-roles.mjs'
 import { collectProjectCopyBindings, collectNativeProjectCopyBindings } from './project-copy-bindings.mjs'
 import { projectResourceRows, registeredProjectCopies, registeredCopyForOccurrence } from './registered-project-copy.mjs'
@@ -295,6 +296,7 @@ export function sourceDisposition(file, status) {
   if (file.startsWith(reportDirectory + '/') || file === 'i18n/translations.json') return 'generated-index-or-master'
   if (file.startsWith('src/i18n/domains/project-source/')) return 'generated-pending-resource'
   if (protectedPaths.test(file)) return 'private-configuration-retained'
+  if (isBuiltinGameOriginal(file)) return 'project-source'
   if (file === 'examples/world-map-atlas/demo/project.json.gz') return 'authored-work-retained'
   if (file === 'android/gradle/wrapper/gradle-wrapper.jar') return 'third-party-build-artifact-retained'
   if (file === 'public/licenses/ttrpg-qwen-Apache-2.0.txt' || /^src\/assets\/fonts\/[^/]+-OFL\.txt$/.test(file)) return 'third-party-license-retained'
@@ -668,6 +670,10 @@ function jsonText(file, source, { includeEnglish = false } = {}) {
     'scripts/ttrpg-local-tts/qwen-native-eval-profile-v1.json': 'storyforge.ttrpg-qwen-native-fixture-eval',
   }[file]
   function visit(item, pointer, field = '', contentLanguage, originalTranslations = {}) {
+    if (typeof item === 'string' && field === 'dataBase64' && item.length % 4 === 0
+      && /^[A-Za-z0-9+/]*={0,2}$/.test(item) && Buffer.from(item, 'base64').toString('base64') === item) {
+      retained.push({ pointer, kind: 'json-base64-payload-identity', textHash: sha(item) }); return
+    }
     if (typeof item === 'string' && file === 'scripts/ttrpg-local-tts/runtime-profile.json'
       && value.schema === 'storyforge.ttrpg-local-tts-runtime-profile' && /^\/pythonPackages\/\d+\/licenseMetadata$/.test(pointer)) {
       retained.push({ pointer, kind: 'package-license-metadata-identity', textHash: sha(item) }); return
@@ -1086,7 +1092,7 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
     const source = readFile(entry.path)
     const previousReviews = reviews.get(entry.path) ?? []
     if (previousReviews.length) file.existingReviews = previousReviews
-    if (previousReviews.some(review => review.category === 'author-original' && review.count === 1
+    if (!isBuiltinGameOriginal(entry.path) && previousReviews.some(review => review.category === 'author-original' && review.count === 1
       && review.contentHash === entry.sha256 && review.literalHash === entry.sha256)) {
       file.disposition = 'reviewed-author-original-retained'
       file.hanLineCount = file.hanLines.length
@@ -1109,7 +1115,8 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
       file.hanLineCount = file.hanLines.length
       continue
     }
-    const result = code.test(entry.path) ? collectCodeText(entry.path, source, { includeEnglish })
+    const result = isBuiltinGameScript(entry.path) ? collectBuiltinGameScript(entry.path, source)
+      : code.test(entry.path) ? collectCodeText(entry.path, source, { includeEnglish })
       : /\.java$/i.test(entry.path) ? collectNativeText(entry.path, source, { includeEnglish })
         : entry.path.endsWith('.json') ? jsonText(entry.path, source, { includeEnglish })
           : entry.path.endsWith('.css') ? cssText(source, { includeEnglish })

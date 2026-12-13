@@ -306,6 +306,45 @@ function glossaryFromMaster(table) {
   return glossary
 }
 
+/** Only compiled builtin cast names are term hints for offline translation.
+ * This does not inspect user inputs or replace text in the application.
+ * @param {Task[]} tasks @param {{rows:Json[][]}} table @param {Json[]} files
+ * @returns {Record<string,string>[]}
+ */
+function builtinCastGlossary(tasks, table, files) {
+  const rows = new Map(table.rows.map(row => [row[0] + '\0' + row[1], row]))
+  /** @type {Map<string,Map<string,string[]>>} */
+  const variants = new Map()
+  for (const file of files) {
+    const castDefinition = /^src\/lib\/(?:aphelion|tidemark|tidemark-echo)\/definition\.ts$/.test(file.path)
+    const worldPreset = /^src\/lib\/world-engine\/(?:aphelion|tidemark|tidemark-echo|mist-harbor|salt-ridge)-preset\.ts$/.test(file.path)
+    if (file.disposition !== 'project-source' || !(castDefinition || worldPreset)
+      || !Array.isArray(file.occurrences)) continue
+    for (const occurrence of file.occurrences) {
+      const namedOrigin = castDefinition ? /^CAST(?:\.[A-Za-z_$][\w$]*)+\.name$/.test(occurrence.context ?? '')
+        : /(?:^|\.)name$/.test(occurrence.context ?? '')
+      if (!namedOrigin || !Array.isArray(occurrence.references)) continue
+      for (const reference of occurrence.references) {
+        if (!Array.isArray(reference) || reference.length !== 2) continue
+        const row = rows.get(reference[0] + '\0' + reference[1]), values = row?.slice(2)
+        if (!values || values.length !== 6 || values.some(value => typeof value !== 'string' || !value.trim() || value.length > 80 || /[{}\n\r`]/.test(value) || value.includes('[') || value.includes(']'))
+          || values.slice(1).some(value => /\p{Script=Han}/u.test(value)) || sha(values[0]) !== occurrence.textHash
+          || !tasks.some(task => task.source.includes(values[0]) || task.sourceLocale === 'en' && task.source.includes(values[1]))) continue
+        if (!variants.has(values[0])) variants.set(values[0], new Map())
+        variants.get(values[0])?.set(JSON.stringify(values), values)
+      }
+    }
+  }
+  /** @type {Record<string,string>[]} */
+  const names = []
+  for (const entries of variants.values()) {
+    if (entries.size !== 1) continue
+    for (const values of entries.values()) names.push(Object.fromEntries(['zh-CN', 'en', 'fr', 'de', 'it', 'es'].map((locale, i) => [locale, values[i]])))
+    if (names.length === 24) break
+  }
+  return names
+}
+
 /** @param {string[]} keys @param {Json[]} files */
 function hintsForRows(keys, files) {
   const selected = new Set(keys)
@@ -338,6 +377,7 @@ function hintsForRows(keys, files) {
  */
 export function buildSourceTranslationRequest(tasks, table, files) {
   const groups = aliasesFor(tasks), hints = hintsForRows(tasks.map(task => task.key), files), glossary = glossaryFromMaster(table)
+  glossary.push(...builtinCastGlossary(tasks, table, files).filter(entry => !glossary.some(term => term['zh-CN'] === entry['zh-CN'])))
   const groupKeys = new Map(tasks.map(task => [task.id, task.key]))
   for (const group of groups) group.sourceHints = hints.get(groupKeys.get(group.targets[0].taskId) ?? '') ?? []
   const messages = requestMessages(groups, glossary)

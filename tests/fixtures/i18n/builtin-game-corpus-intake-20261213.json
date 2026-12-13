@@ -1,0 +1,194 @@
+{
+  "schema": "StoryForge.i18n.builtin-game-corpus-intake.v1",
+  "date": "2026-12-13",
+  "baseCommit": "c496e27ec47afda703d903786f919ccef1ad4ea4",
+  "scope": "All shipped game originals for the five builtin player routes are project resources. Original seeds, stored Works, imported packages and frozen releases remain untouched. Their fixed prose must enter the same six-column master.",
+  "sources": [
+    {
+      "path": "src/content/mist-harbor/story.ts",
+      "sha256": "8503050b4d72c706198d3481d5e90e093fc8c7ecb4e54119bb77833f5bd301fc",
+      "beforeDisposition": "reviewed-author-original-retained",
+      "afterDisposition": "project-source",
+      "occurrences": 310
+    },
+    {
+      "path": "src/content/salt-ridge/showcase-package.ts",
+      "sha256": "06aa253ee6b4e69329eb55db35a112b95b5e9ca918ad38ff8b1464085f2dfa37",
+      "beforeDisposition": "reviewed-author-original-retained",
+      "afterDisposition": "project-source",
+      "occurrences": 317
+    },
+    {
+      "path": "public/games/catalog.json",
+      "sha256": "4f516e0aa66d4476f1b72b7c155b52b1ad92c9d57f0ee466faaf9885051cec0a",
+      "beforeDisposition": "reviewed-author-original-retained",
+      "afterDisposition": "project-source",
+      "occurrences": 4
+    },
+    {
+      "path": "public/games/fog-harbor/game.json",
+      "sha256": "7f61bebf10826fb42ac8ed1f4ea8d558edc5bc690a6a4dc29e2f11af1f83f799",
+      "beforeDisposition": "authored-work-retained",
+      "afterDisposition": "project-source",
+      "occurrences": 563
+    },
+    {
+      "path": "src/lib/aphelion/story/branches.txt",
+      "sha256": "b1f26049c530cc3d8c9c9ee97a3e0cfe3cf69da01b84cb1a36becfdc0700590c",
+      "beforeDisposition": "authored-work-retained",
+      "afterDisposition": "project-source",
+      "occurrences": 60
+    },
+    {
+      "path": "src/lib/aphelion/story/chapter1.txt",
+      "sha256": "7607920ecc9dc114c5bb9aa5a334534d495533c52b9069471d64b07aa9af46d3",
+      "beforeDisposition": "authored-work-retained",
+      "afterDisposition": "project-source",
+      "occurrences": 93
+    },
+    {
+      "path": "src/lib/aphelion/story/chapter10.txt",
+      "sha256": "a1cede898fd8413b82daf43cc6674d721e5877a12d72b45f353e54c1aa5af756",
+      "beforeDisposition": "authored-work-retained",
+      "afterDisposition": "project-source",
+      "occurrences": 88
+    },
+    {
+      "path": "src/lib/aphelion/story/chapter2.txt",
+      "sha256": "83aa9762e510c8c6e1a21824e1be83bdf532540a5a51ff64c117f9b95c840379",
+      "beforeDisposition": "authored-work-retained",
+      "afterDisposition": "project-source",
+      "occurrences": 93
+    },
+    {
+      "path": "src/lib/aphelion/story/chapter3.txt",
+      "sha256": "916fc34b9ae1052d608885b41a7c9e978fd742896a383d4c13a5a0439d0d559f",
+      "beforeDisposition": "authored-work-retained",
+      "afterDisposition": "project-source",
+      "occurrences": 92
+    },
+    {
+      "path": "src/lib/aphelion/story/chapter4.txt",
+      "sha256": "1b1cc224c5ad68960a71661ac98b293fc7054c9f0b5f21da8b177fdc424fa400",
+      "beforeDisposition": "authored-work-retained",
+      "afterDisposition": "project-source",
+      "occurrences": 89
+    },
+    {
+      "path": "src/lib/aphelion/story/chapter5.txt",
+      "sha256": "9f02d65377fc50f9a26a5e938ea18fe0895b1ddc9e094d7df2e7a7dab797524b",
+      "beforeDisposition": "authored-work-retained",
+      "afterDisposition": "project-source",
+      "occurrences": 97
+    },
+    {
+      "path": "src/lib/aphelion/story/chapter6.txt",
+      "sha256": "0984d7e1f191631af7930546af5477d1f317a1a22b6d89698de0409d1710b78b",
+      "beforeDisposition": "authored-work-retained",
+      "afterDisposition": "project-source",
+      "occurrences": 90
+    },
+    {
+      "path": "src/lib/aphelion/story/chapter7.txt",
+      "sha256": "1ceace1ebd1587678f061ce67c2edbffce151064b7fb5653974e372d6624752d",
+      "beforeDisposition": "authored-work-retained",
+      "afterDisposition": "project-source",
+      "occurrences": 90
+    },
+    {
+      "path": "src/lib/aphelion/story/chapter8.txt",
+      "sha256": "d0ab9cfc2af7b32da9feacd04f9112fc2b9539e8684a10f5ffb57cd81a058f23",
+      "beforeDisposition": "authored-work-retained",
+      "afterDisposition": "project-source",
+      "occurrences": 89
+    },
+    {
+      "path": "src/lib/aphelion/story/chapter9.txt",
+      "sha256": "c84c546db1db39f9ad84faf631dbeeb2048a48bc4a878c5b0c0a1ae4e2e9f1d1",
+      "beforeDisposition": "authored-work-retained",
+      "afterDisposition": "project-source",
+      "occurrences": 87
+    },
+    {
+      "path": "src/lib/aphelion/story/endings.txt",
+      "sha256": "652501d2e8261da27dd51bf0b3f54391eaa82c721b0d147b2eac7575a638bc95",
+      "beforeDisposition": "authored-work-retained",
+      "afterDisposition": "project-source",
+      "occurrences": 75
+    },
+    {
+      "path": "src/lib/tidemark/story/act1.txt",
+      "sha256": "99b688bbf8b904c72ebd20c0726ed067ec8d6c5a8d7fd7355d4e0b2bb2274092",
+      "beforeDisposition": "authored-work-retained",
+      "afterDisposition": "project-source",
+      "occurrences": 160
+    },
+    {
+      "path": "src/lib/tidemark/story/act2.txt",
+      "sha256": "98ea4607f94a98d3c4928b4a6fe0402442511290e161dfe71f4e9eb7f85b36cd",
+      "beforeDisposition": "authored-work-retained",
+      "afterDisposition": "project-source",
+      "occurrences": 162
+    },
+    {
+      "path": "src/lib/tidemark/story/act3.txt",
+      "sha256": "f1053aa09523df9aa329f43f0b8fda123c06f3503f76f2b2721d845db0884bdf",
+      "beforeDisposition": "authored-work-retained",
+      "afterDisposition": "project-source",
+      "occurrences": 161
+    },
+    {
+      "path": "src/lib/tidemark/story/act4.txt",
+      "sha256": "4a3db5e82b521487dec7c833ad539b97ecc3cdc377980814461915a6d7247329",
+      "beforeDisposition": "authored-work-retained",
+      "afterDisposition": "project-source",
+      "occurrences": 160
+    },
+    {
+      "path": "src/lib/tidemark/story/act5.txt",
+      "sha256": "c040fe66e596ea6ead75bd2ffc5ec77fb1ee606ae6e1d441e4ffc0acc57f4bf6",
+      "beforeDisposition": "authored-work-retained",
+      "afterDisposition": "project-source",
+      "occurrences": 233
+    }
+  ],
+  "scriptBeats": 1919,
+  "distinctAphelionAndTidemarkBeats": 1916,
+  "sourceOccurrences": 3113,
+  "newRows": 2651,
+  "newMissingCells": 13255,
+  "oldMasterRows": 78131,
+  "oldMasterCells": 468786,
+  "masterRows": 80782,
+  "masterCells": 484692,
+  "masterBeforeSha256": "c2dac24915c496b69dac43e03a893e0fd56f7c3d9363b719f218876596fff4fa",
+  "masterAfterAppendSha256": "8083b12a44863c1b68b6910bba456ea6b6535e7b5c32959632bfdb1de64992da",
+  "oldMasterPrefixUnchanged": true,
+  "originalSourcesUnchanged": true,
+  "checks": {
+    "sourceContracts": 35,
+    "actualRuntimeParserCompared": true,
+    "scriptFiles": 17,
+    "scriptBeats": 1919,
+    "modelCalls": 0,
+    "foregroundWindows": 0,
+    "scope": "Source inventory and parser comparison only; subsequent offline translations are recorded separately."
+  },
+  "state": "Chinese originals registered; five-column translation and runtime connection still pending.",
+  "wholeProjectAccepted": false,
+  "translationProgress": {
+    "reviewedImportedCells": 380,
+    "remainingMissingCells": 12875,
+    "originalMasterCellsPreserved": 468786,
+    "originalApiResponsesPreserved": true,
+    "offlineReviewerSuppliedMissingCells": 84,
+    "protectedHistoricalCellsExcluded": 75,
+    "sourceRequestContextContracts": 2,
+    "lintPassed": true,
+    "newIsolatedToolingTypeDiagnostics": 0,
+    "inheritedIsolatedToolingDiagnostics": 376,
+    "runtimeStillUnconnected": true,
+    "protectedHistoricalCellsTranslatedOffline": 75,
+    "protectedHistoricalRecordsPreserved": true
+  }
+}

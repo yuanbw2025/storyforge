@@ -10,21 +10,21 @@
   "summary": {
     "files": 26822,
     "chineseFiles": 14707,
-    "projectFilesWithOccurrences": 2711,
-    "occurrences": 81391,
-    "newTableRows": 62268,
+    "projectFilesWithOccurrences": 2732,
+    "occurrences": 84504,
+    "newTableRows": 65648,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 13756,
+    "bindingReviewOccurrences": 16869,
     "boundTableLookupOccurrences": 53461,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 2156,
     "boundCanonicalPresentationOccurrences": 5092,
     "retainedHistoricalOriginalOccurrences": 1285,
     "sourceRowsNotInMaster": 0,
-    "sourceRowsMissingTranslationCells": 0,
-    "englishSourceOccurrences": 3007,
-    "retainedCodeTokens": 99766,
+    "sourceRowsMissingTranslationCells": 12875,
+    "englishSourceOccurrences": 3055,
+    "retainedCodeTokens": 101786,
     "localeRuleReviewTokens": 824,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -2062,9 +2062,17 @@
     "wholeProjectRescanned": false
   },
   "latestProofReuse": {
-    "reason": "91 remaining fixed product UI positions use the same six-column master. Temporary feedback retains native identity; author values and original actions are preserved. Unchanged native witnesses are hashed and reused.",
-    "checkedWitnesses": 550,
-    "uniquePaths": 336,
+    "reason": "Shipped builtin prose previously excluded as authored originals has been inventoried. The entire existing master prefix and every original source byte are unchanged. Native master witnesses must be renewed after the new translations are filled.",
+    "nativeMasterWitnessRenewalPending": true,
+    "wholeProjectAccepted": false
+  },
+  "latestMasterExpansion": {
+    "baseCommit": "c496e27ec47afda703d903786f919ccef1ad4ea4",
+    "proof": "tests/fixtures/i18n/builtin-game-corpus-intake-20261213.json",
+    "newRows": 2651,
+    "newMissingCells": 13255,
+    "originalSourcesUnchanged": true,
+    "existingMasterCellsUnchanged": true,
     "wholeProjectAccepted": false
   }
 }
