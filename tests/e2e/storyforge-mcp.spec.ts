@@ -5049,6 +5049,111 @@ test('MCP shows native document structure and rechecks private duplicate warning
   } finally { await client.close() }
 })
 
+test('MCP and the native importer retain a textless PDF in the original Work', async ({ page }) => {
+  test.setTimeout(90_000)
+  const raster = '40808040>'
+  const drawImage = 'q 80 0 0 80 10 10 cm /Scan Do Q'
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Resources << /XObject << /Scan 5 0 R >> >> /Contents 4 0 R >>',
+    `<< /Length ${drawImage.length} >>\nstream\n${drawImage}\nendstream`,
+    `<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /ASCIIHexDecode /Length ${raster.length} >>\nstream\n${raster}\nendstream`,
+  ]
+  let raw = '%PDF-1.4\n'
+  const offsets = objects.map((object, index) => {
+    const offset = raw.length
+    raw += `${index + 1} 0 obj\n${object}\nendobj\n`
+    return offset
+  })
+  const xref = raw.length
+  raw += 'xref\n0 6\n0000000000 65535 f \n' + offsets.map(offset => `${String(offset).padStart(10, '0')} 00000 n \n`).join('')
+  raw += `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`
+  const scan = Buffer.from(raw, 'ascii')
+  const sourceSha256 = createHash('sha256').update(scan).digest('hex')
+  const upload = (name: string, buffer = scan) => ({ name, buffer, mimeType: 'application/pdf' })
+  const filename = '没有文字层的扫描件.pdf'
+  const nativeName = '从作者界面保存的扫描件.pdf'
+  const request = { requestKey: 'archive-textless-source', target: { kind: 'reference', depth: 'deep' } }
+  let modelRequests = 0
+  await page.route('**/chat/completions', route => { modelRequests++; return route.abort() })
+  await openHome(page)
+  const other = await createFixture(page, 'independent-work', '另一部作品')
+  const { projectId } = await createFixture(page, 'independent-work', '扫描件归属作品')
+  const settings = './home/settings?project='
+  await page.goto(settings + projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const picker = dialog.getByLabel('选择 MCP 解析文档')
+  try {
+    const started = await invoke(client, 'document_import_prepare', request)
+    await picker.setInputFiles(upload(filename))
+    await expect(dialog.getByText('未识别到可复制文本，可先保留原件', { exact: false })).toBeVisible()
+    expect((await invoke(client, 'document_import_list')).result?.imports).toEqual([])
+    await dialog.getByRole('button', { name: '只保存原件', exact: true }).click()
+    const archived = await waitForOperation(client, started.operationId!, 'committed')
+    const sessionId = archived.result!.sessionId as number
+    const updatedAt = archived.result!.updatedAt as number
+    expect(archived.result).toMatchObject({ sourceSha256, status: 'archived', textLayer: 'empty',
+      hasFrozenRanges: false, totalChars: 0, totalChunks: 0,
+      sourceDiagnostics: { pageCount: 1, warnings: ['pdf-text-layer-empty'] } })
+    expect((await invoke(client, 'document_import_get', { sessionId })).result).toMatchObject({
+      sessionId, status: 'archived', chunks: [], nextChunkIndex: null, publishedReferenceId: null })
+    expect((await invoke(client, 'document_import_parse_next', { requestKey: 'no-text-no-parse', sessionId,
+      chunkIndex: 0, sourceTextHash: sourceSha256 })).state).toBe('conflict')
+    await simulateMcpReplyLoss(page, archived.operationId!)
+    await client.close()
+
+    await page.goto('./workspace/' + projectId + '?module=import-doc')
+    await page.getByText('已存档的原件 · 1', { exact: true }).click()
+    await page.getByRole('button', { name: filename, exact: true }).click()
+    await expect(page.getByRole('heading', { name: '原件已存档' })).toBeVisible()
+    const downloading = page.waitForEvent('download')
+    await page.getByRole('button', { name: '下载原文件', exact: true }).click()
+    const download = await downloading
+    expect(download.suggestedFilename()).toBe(filename)
+    expect(await readFile((await download.path())!)).toEqual(scan)
+    await page.getByRole('button', { name: '完成', exact: true }).click()
+    await page.getByLabel('上传文件', { exact: true }).setInputFiles(upload(nativeName))
+    await page.getByRole('button', { name: '只保存原件', exact: true }).click()
+    await expect(page.getByRole('heading', { name: '原件已存档' })).toBeVisible()
+    await expect(page.getByText('已存档的原件 · 2', { exact: true })).toBeVisible()
+
+    await page.goto(settings + projectId)
+    client = await connect(page, '授权操作当前工作区')
+    expect(await invoke(client, 'document_import_prepare', request)).toEqual(archived)
+    expect((await invoke(client, 'document_import_list')).result?.imports).toMatchObject([
+      { title: nativeName, status: 'archived', sourceSha256 }, { sessionId, title: filename, status: 'archived', sourceSha256 },
+    ])
+    await page.evaluate(async sessionId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      await db.importFiles.delete(sessionId)
+    }, sessionId)
+    const exportArgs = { sessionId, expectedSha256: sourceSha256, requestKey: 'disclose-archived-scan' }
+    expect((await invoke(client, 'document_import_original_export', exportArgs)).state).toBe('not_available')
+    const restore = await invoke(client, 'document_import_original_restore', { sessionId, expectedUpdatedAt: updatedAt, requestKey: 'restore-archived-scan' })
+    await picker.setInputFiles(upload(filename, Buffer.concat([scan, Buffer.from('changed')])))
+    await expect(dialog.getByRole('alert')).toContainText('SHA-256 不一致')
+    await picker.setInputFiles(upload('原件的改名副本.pdf'))
+    await dialog.getByRole('button', { name: '确认恢复原件', exact: true }).click()
+    expect((await waitForOperation(client, restore.operationId!, 'committed')).result).toMatchObject({
+      sessionId, filename, sourceSha256, verification: 'original-bytes',
+    })
+    const exporting = await invoke(client, 'document_import_original_export', { ...exportArgs, requestKey: 'restored-archived-scan-export' })
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const exported = await waitForOperation(client, exporting.operationId!, 'completed')
+    expect(await readMcpAttachment(client, exported.result!.attachment as McpTestAttachment)).toEqual(scan)
+    expect(modelRequests).toBe(0)
+    await client.close()
+
+    await page.goto(settings + other.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await invoke(client, 'document_import_list')).result?.imports).toEqual([])
+    expect((await invoke(client, 'document_import_original_export', exportArgs)).state).toBe('not_available')
+  } finally { await client.close() }
+})
+
 test('MCP restores a lost document archive and resumes the same native candidate', async ({ page }) => {
   test.setTimeout(100_000)
   const baseUrl = 'https://storyforge-restored-original-fixture.invalid/v1'

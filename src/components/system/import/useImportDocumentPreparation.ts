@@ -13,7 +13,14 @@ const DEFAULT_CHUNK_SIZE = 50000
 
 /** 032-L1-a：准备阶段遇到"没有可复制文本"时的显式状态。
  * 只拦截进入分块/候选/adopt，不改抽取文本、不改上限、不碰原件存档路径。 */
-export interface TextLayerBlockedV1 { filename: string; sizeBytes: number; pageCount?: number; status: ExtractResult['status']; warnings: ExtractResult['warnings'] }
+export interface TextLayerBlockedV1 {
+  filename: string
+  sizeBytes: number
+  pageCount?: number
+  sheetCount?: number
+  status: 'empty'
+  warnings: ExtractResult['warnings']
+}
 
 export default function useImportDocumentPreparation() {
   const [blobTextSource, setBlobTextSource] = useState<ImportBlobTextSourceV1 | null>(null)
@@ -78,9 +85,10 @@ export default function useImportDocumentPreparation() {
       const result = await extractTextFromFile(file, { signal: controller.signal, includeDocxStructure: true })
       if (request !== sourceReadSequence.current) return
       if (result.status === 'empty') {
-        // 不进入分块/候选/adopt，也不清掉已选文件：原件仍可由既有 saveBlob 路径存档。
-        setTextLayerBlocked({ filename: file.name, sizeBytes: file.size, pageCount: result.pageCount, status: result.status, warnings: result.warnings })
-        setFileError(textLayerReportLineV1({ filename: file.name, sizeBytes: file.size, pageCount: result.pageCount, status: result.status }))
+        const blocked = { filename: file.name, sizeBytes: file.size, pageCount: result.pageCount,
+          sheetCount: result.sheetCount, status: result.status, warnings: result.warnings }
+        setTextLayerBlocked(blocked)
+        setFileError(textLayerReportLineV1({ ...blocked, archived: false }))
         setCsvGrid(null)
         publishCsvGridViewV1(null)
         setRawText('')

@@ -4606,9 +4606,8 @@ export class McpApplication {
       pending.document = { filename: original.filename, hash }
     }
     if (command.name === 'storyforge_document_import_cancel') {
-      const { readMcpDocumentRevision } = await import('./document-import')
-      const session = await readMcpDocumentRevision(await readAuthorizedWorkspace(this.auth), command.args)
-      if (session.status === 'done') throw new McpActionError('conflict', 'This native import already completed.')
+      const { checkMcpDocumentCancellation } = await import('./document-import')
+      const session = await checkMcpDocumentCancellation(await readAuthorizedWorkspace(this.auth), command.args)
       pending.document = { target: session.importTarget, filename: session.filename }
     }
     if (command.name === 'storyforge_document_import_clear') {

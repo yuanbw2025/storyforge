@@ -9,9 +9,11 @@
 import type { VerificationReceiptV1 } from './agent-run'
 import type { WorkspaceScope } from './world-ownership'
 import type { UnifiedParseResult } from './import-session-data'
+import type { ExtractResult } from '../doc-parser'
 
 /** 导入目标 */
 export type ImportTarget = 'project' | 'reference'
+export type NonTextImportDiagnosticsV1 = Pick<ExtractResult, 'pageCount' | 'sheetCount' | 'warnings'>
 
 /** 会话状态 */
 export type ImportSessionStatus =
@@ -21,6 +23,7 @@ export type ImportSessionStatus =
   | 'failed'     // 所有重试都失败、被整体终止（仍可恢复）
   | 'done'       // 全部 chunk 处理完
   | 'cancelled'  // 用户放弃
+  | 'archived'   // 作者仅保存没有文字层的原件
 
 /** 单个 chunk 的状态 */
 export type ChunkStatus =
@@ -74,6 +77,8 @@ export interface ImportSession {
   originalSha256?: string
   /** The UTF-8 archive represents exact text pasted into the author window. */
   sourceInput?: 'pasted-text'
+  /** Local extraction diagnostics for an archived original with no parseable text. */
+  archivedSource?: NonTextImportDiagnosticsV1
   /** 上传文件名 */
   filename: string
   /** 原文件的快速匹配标识；正式续跑另用逐块 SHA-256 核对原文。 */

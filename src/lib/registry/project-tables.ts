@@ -1699,7 +1699,7 @@ const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [
 
   // ───────────────────── 临时态 / blob ─────────────────────
   { table: db.importSessions, name: 'importSessions', owner: 'transient', exportable: false,
-    domainOwner: WORKSPACE_DOMAIN_OWNER, note: '本机分块、候选链接及原件确认身份不随项目备份迁移' },
+    domainOwner: WORKSPACE_DOMAIN_OWNER, note: '本机分块、候选链接和无文字层的原件存档不随项目备份迁移' },
 
   { table: db.importJobs, name: 'importJobs', owner: 'transient', exportable: false,
     domainOwner: WORKSPACE_DOMAIN_OWNER,

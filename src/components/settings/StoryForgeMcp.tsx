@@ -9,7 +9,7 @@ import { useTranslation } from '../../i18n'
 import { subscribeClientAccount } from '../../lib/account/client-account'
 import CommunitySnapshotPreview from '../community-works/CommunitySnapshotPreview'
 import { feedbackStageLabels } from '../../lib/feedback/followup-contract'
-import { ACCEPT_ATTR } from '../../lib/doc-parser'
+import { ACCEPT_ATTR, UNARCHIVED_TEXT_LAYER_NOTICE_V1 } from '../../lib/doc-parser'
 import { REFERENCE_DUPLICATE_RULE_V1 } from '../../lib/import/dedup'
 import { WORKSHOP_PREFERENCES_CHANGED, WORKSHOP_PREVIEW_KEY, workshopPreviewEnabled } from '../../lib/extensions/workshop-preferences'
 import type { McpModelConnectionDraft } from '../../lib/storyforge-mcp/model-settings'
@@ -1345,7 +1345,7 @@ function DocumentImportSourceReview({ review, zh }: { review: PreparedMcpDocumen
         </li>)}
       </ul>
     </details>}
-    {matches.rows.length > 0 && <div role="status" className="mt-2 rounded border border-warning/30 bg-warning/10 p-2">
+    {!!matches?.rows.length && <div role="status" className="mt-2 rounded border border-warning/30 bg-warning/10 p-2">
       {matches.kind === 'reference' ? <>
         <p className="font-medium">{zh ? '重复或同名参考' : 'Duplicate or same-title references'} · {matches.rows.length}</p>
         <ul className="my-1 max-h-40 overflow-auto">
@@ -1405,6 +1405,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingAtlasReference = approval.name === 'storyforge_world_map_reference_import'
   const choosingAtlasPaint = approval.name === 'storyforge_world_map_paint_import'
   const choosingDocument = approval.name === 'storyforge_document_import_prepare'
+  const archivingDocument = approval.file?.kind === 'document' && approval.file.preview.textLayer === 'empty'
   const restoringDocumentOriginal = approval.name === 'storyforge_document_import_original_restore'
   const choosingReferenceSource = approval.name === 'storyforge_document_reference_analysis_prepare'
   const choosingComicMedia = approval.name === 'storyforge_comic_media_upload'
@@ -2694,20 +2695,21 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.document && <div className="mt-2 space-y-1 break-words text-sm">
       {approval.document.filename && <p>{approval.document.filename}</p>}
-      {approval.document.target && <p>{approval.document.target === 'reference'
+      {archivingDocument ? <p>{zh ? '原件将存档在当前作品' : 'The original stays in this work’s local archive'}</p>
+        : approval.document.target && <p>{approval.document.target === 'reference'
         ? (zh ? '当前作品的项目参考' : 'Reference in the current work')
         : (zh ? '当前作品与世界' : 'Current work and world')}
       {approval.document.worldGroupName && <> · {approval.document.worldGroupName}</>}
       {approval.document.depth && <> · {zh ? (approval.document.depth === 'deep' ? '深度分析' : '浅层分析') : approval.document.depth}</>}</p>}
       {approval.document.chunkIndex !== undefined && <p>{zh ? '分块' : 'Chunk'} {approval.document.chunkIndex + 1}
         {approval.document.charCount != null && <> · {approval.document.charCount.toLocaleString()} {zh ? '字符' : 'characters'}</>}</p>}
-      {approval.name === 'storyforge_document_import_prepare' && <p>{approval.document.manualChunkChars === undefined
+      {choosingDocument && !archivingDocument && <p>{approval.document.manualChunkChars === undefined
         ? (zh ? '自动分块' : 'Automatic chunking')
         : (zh ? `手动分块，每块目标 ${approval.document.manualChunkChars.toLocaleString()} 字符`
           : `Manual chunking, aiming for ${approval.document.manualChunkChars.toLocaleString()} characters per chunk`)}</p>}
       {restoringDocumentOriginal && <p>{zh
-        ? '确认后将原件存回这个导入会话。后续解析仍需另行确认。'
-        : 'Restore the archive to this import session. Further parsing requires a separate confirmation.'}</p>}
+        ? '确认后将原件存回这个导入会话。'
+        : 'Restore the original file to this import session.'}</p>}
       {approval.document.hash && <p className="break-all">SHA-256 <code>{approval.document.hash}</code></p>}
       {approval.name === 'storyforge_document_import_parse_next' && <p>{zh
         ? '应用会将这个原文分块发送给所列模型，可能产生费用。结果会保留为待采纳的候选。'
@@ -3033,7 +3035,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p>{approval.file.preview.characters.toLocaleString()} {zh ? '字符' : 'characters'} · {approval.file.preview.chunks} {zh ? '块' : 'chunks'}</p>
         <p>{zh ? '保存用于续跑的本机原文。模型分析需要另行确认。' : 'Save the local source for resume. Model analysis requires a separate confirmation.'}</p>
       </> : approval.file.kind === 'document-original-restore' ? <>
-        <p>{approval.file.preview.chunks} {zh ? '个分块已核对' : 'frozen ranges verified'}</p>
+        <p>{approval.file.preview.chunks > 0
+          ? (zh ? `${approval.file.preview.chunks} 个分块已核对` : `${approval.file.preview.chunks} frozen ranges verified`)
+          : (zh ? '此原件仅作本机存档' : 'This original is kept in the local archive')}</p>
         <p>{approval.file.preview.verification === 'original-bytes'
           ? (zh ? '原件字节摘要一致。' : 'The stored original digest matches.')
           : (zh ? '旧会话按已保存的分块及文本摘要核对。' : 'This older import was verified against its frozen text and ranges.')}</p>
@@ -3043,8 +3047,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           {approval.file.preview.sheetCount !== undefined && <> · {approval.file.preview.sheetCount} {zh ? '个工作表' : 'worksheets'}</>}</p>
         {approval.file.preview.notices?.map(notice => <p key={notice}>{notice}</p>)}
         {approval.file.preview.warnings?.includes('pdf-text-layer-sparse') && <p>{zh ? '部分页面文字极少' : 'Some pages have very little text.'}</p>}
-        <DocumentImportSourceReview review={approval.file.review} zh={zh} />
-        {!approval.pastedImport && <details>
+        {archivingDocument
+          ? <p role="status">{zh ? UNARCHIVED_TEXT_LAYER_NOTICE_V1
+            : 'The native parser found no copyable text. You can keep the original or provide readable text for a new import.'}</p>
+          : <DocumentImportSourceReview review={approval.file.review} zh={zh} />}
+        {!archivingDocument && !approval.pastedImport && <details>
           <summary>{zh ? '查看开头的抽取结果' : 'Preview the extracted opening'}</summary>
           <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{approval.file.sourceSnippet}</pre>
         </details>}
@@ -3115,6 +3122,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           if (connectingGitHub) setGitHubConnectionDraft({ token: '', rememberOnDevice: false }) }}>
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')
           : restoringDocumentOriginal ? (zh ? '确认恢复原件' : 'Confirm source restore')
+          : archivingDocument ? (zh ? '只保存原件' : 'Keep original only')
           : choosingCover ? (zh ? '保存封面' : 'Save cover') : choosingReferenceSource ? (zh ? '保存原文' : 'Save source')
             : approval.folderBinding?.permissionMode ? (zh ? '重新授权原目录' : 'Renew access to the bound folder')
             : approval.communitySubmission ? (zh ? '确认投稿' : 'Submit for review')

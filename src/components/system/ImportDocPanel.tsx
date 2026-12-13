@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { liveQuery } from 'dexie'
 import { createWorkspace } from '../../lib/workspace/create-workspace'
 import { prepareOriginalNovelImportV1 } from '../../lib/import/novel-original-import'
 import { readPastedImportTextV1 } from '../../lib/import/pasted-text-source'
@@ -16,7 +17,7 @@ import {
 } from '../../lib/import/pipeline'
 import { confirmDocumentImportChunkV1 } from '../../lib/import/document-parse-adoption'
 import type { UnifiedParseResult, ReferenceAnalysisDepth } from '../../lib/types'
-import { hashImportChunkTextV1, hasFrozenImportIdentityV1, ImportSessionAuthorityError, ImportSessionUnavailableError,
+import { archiveNonTextImportSourceV1, hashImportChunkTextV1, hasFrozenImportIdentityV1, ImportSessionAuthorityError, ImportSessionUnavailableError, listArchivedImportSourcesV1,
   readImportSessionAuthorityV1, useImportSessionStore, verifyImportProjectTargetGroupV1 } from '../../stores/import-session'
 import { useImportStatusStore } from '../../stores/import-status'
 import { useWorldGroupStore } from '../../stores/world-group'
@@ -91,12 +92,28 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
     filename, rawText, fileError, loadingFile, extractInfo, plans, chunkSize,
     showConfirm, volumeDetect, previewPlans, handleFile, handleRawTextChange,
     prepareConfirmation, handleChunkSizeChange, closeConfirm, sourceBlob,
-    automaticChunking, handleAutomaticChunkingChange, blobTextSource, totalChars, hasSourceText, cancelFileRead,
+    automaticChunking, handleAutomaticChunkingChange, blobTextSource, totalChars, hasSourceText, cancelFileRead, textLayerBlocked,
   } = source
   const previewIdentity = useMemo(() => ({ projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId,
-    filename, rawText, blobTextSource, targetWorldGroupId, automaticChunking, chunkSize }), [project.id, project.activeWorldId, project.activeWorkId, filename, rawText, blobTextSource, targetWorldGroupId, automaticChunking, chunkSize])
+    filename, rawText, blobTextSource, targetWorldGroupId, automaticChunking, chunkSize, textLayerBlocked }),
+  [project.id, project.activeWorldId, project.activeWorkId, filename, rawText, blobTextSource, targetWorldGroupId, automaticChunking, chunkSize, textLayerBlocked])
   const currentPreviewIdentity = useRef(previewIdentity)
   currentPreviewIdentity.current = previewIdentity
+  const archiveScope = useMemo(() => project.id == null || project.activeWorldId == null || project.activeWorkId == null ? null
+    : { projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId },
+  [project.id, project.activeWorldId, project.activeWorkId])
+  const reportInCurrentWork = reportSession?.projectId === project.id && (!reportSession?.targetScope ||
+    (reportSession.targetScope.worldId === project.activeWorldId && reportSession.targetScope.workId === project.activeWorkId))
+  const [archiveView, setArchiveView] = useState<{ scope: WorkspaceScope; rows: ImportSession[] } | null>(null)
+  const archives = archiveView?.scope === archiveScope ? archiveView?.rows : undefined
+  useEffect(() => {
+    if (!archiveScope) return
+    const subscription = liveQuery(() => listArchivedImportSourcesV1(archiveScope)).subscribe({
+      next: rows => setArchiveView({ scope: archiveScope, rows }),
+      error: () => setArchiveView(null),
+    })
+    return () => subscription.unsubscribe()
+  }, [archiveScope])
   const {
     unfinished, reusable, blobRestored, restoringBlob,
     clearUnfinished, clearReusable, markBlobRestored,
@@ -410,6 +427,37 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
     setReportSession(row)
   }
 
+  const archiveSelectedOriginal = async () => {
+    if (admittingSession.current || !archiveScope || !textLayerBlocked) return
+    const identity = currentPreviewIdentity.current
+    const controller = new AbortController()
+    admittingSession.current = true
+    admissionController.current = controller
+    setCreatingOriginal(true)
+    try {
+      const selected = sourceBlob().blob
+      const { pageCount, sheetCount, warnings } = textLayerBlocked
+      const id = await archiveNonTextImportSourceV1({ scope: archiveScope, original: selected,
+        diagnostics: { pageCount, sheetCount, warnings }, signal: controller.signal,
+        destination: { importTarget: 'project', targetWorldGroupId: project.enableMultiWorld ? targetWorldGroupId : null },
+        assertCommitAuthority: async () => {
+          controller.signal.throwIfAborted()
+          if (currentPreviewIdentity.current !== identity) throw new ImportSessionAuthorityError('所选文件或当前作品已变化。')
+        },
+      })
+      if (currentPreviewIdentity.current === identity && !controller.signal.aborted) {
+        cancelFileRead()
+        await showImportRecord(id)
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) toast.error(error instanceof Error ? error.message : String(error))
+    } finally {
+      admissionController.current = null
+      admittingSession.current = false
+      setCreatingOriginal(false)
+    }
+  }
+
   const runAndReview = async (sessionId: number, signal?: AbortSignal) => {
     await runSession({ sessionId, projectId: project.id!, signal })
     if (useImportStatusStore.getState().sessionId === sessionId) await showImportRecord(sessionId)
@@ -549,7 +597,9 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       confirmText: '清理',
       tone: 'danger',
     })
-    if (!ok) return
+    const current = currentPreviewIdentity.current
+    if (!ok || reportSession.projectId !== current.projectId || (reportSession.targetScope &&
+      (reportSession.targetScope.worldId !== current.worldId || reportSession.targetScope.workId !== current.workId))) return
     try {
       await useImportSessionStore.getState().deleteSession(reportSession.id)
       clearChunkTexts(reportSession.id)
@@ -659,6 +709,17 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       <ImportDocIntro chunkSize={chunkSize} automaticChunking={automaticChunking}
         docxStructure={filename || rawText ? source.docxStructure : recovery.docxStructure} />
 
+      {!!archives?.length && <details className="rounded-lg border border-border bg-bg-surface p-3 text-sm">
+        <summary className="cursor-pointer">已存档的原件 · {archives.length}</summary>
+        <ul className="mt-2 max-h-48 space-y-1 overflow-auto">
+          {archives.map(row => row.id != null && <li key={row.id}>
+            <button type="button" className="break-all text-left text-accent hover:underline" onClick={() => {
+              void showImportRecord(row.id!).catch(error => toast.error(error instanceof Error ? error.message : String(error)))
+            }}>{row.filename}</button>
+          </li>)}
+        </ul>
+      </details>}
+
       {/* 未完成会话提示 */}
       {unfinished && phase === 'idle' && (
         <ImportUnfinishedBanner
@@ -728,6 +789,10 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
           onStart={() => { if (!creatingOriginal) void prepareScopedConfirmation() }}
         />
         <div className="mt-3 space-y-1">
+          {textLayerBlocked && <button type="button" disabled={loadingFile || creatingOriginal}
+            onClick={() => { void archiveSelectedOriginal() }} className="mr-2 rounded border border-border px-3 py-2 text-sm text-accent disabled:opacity-50">
+            只保存原件
+          </button>}
           <button type="button" disabled={loadingFile || creatingOriginal || !hasSourceText || !!fileError}
             onClick={() => { void importOriginalNovel() }} className="px-3 py-2 text-sm text-accent border border-border rounded disabled:opacity-50">
             {creatingOriginal ? '正在导入原文…' : '正文原样导入为新长篇'}
@@ -774,7 +839,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       )}
 
       {/* Report Modal */}
-      {reportSession && (
+      {reportSession && reportInCurrentWork && (
         <ImportReportModal
           session={reportSession}
           onRetryFailed={handleRetryFailed}
