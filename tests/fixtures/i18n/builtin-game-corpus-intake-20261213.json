@@ -177,11 +177,11 @@
   "state": "Chinese originals registered; five-column translation and runtime connection still pending.",
   "wholeProjectAccepted": false,
   "translationProgress": {
-    "reviewedImportedCells": 1060,
-    "remainingMissingCells": 12195,
+    "reviewedImportedCells": 2035,
+    "remainingMissingCells": 11220,
     "originalMasterCellsPreserved": 468786,
     "originalApiResponsesPreserved": true,
-    "offlineReviewerSuppliedMissingCells": 146,
+    "offlineReviewerSuppliedMissingCells": 150,
     "protectedHistoricalCellsExcluded": 75,
     "sourceRequestContextContracts": 2,
     "lintPassed": true,
@@ -191,14 +191,14 @@
     "protectedHistoricalCellsTranslatedOffline": 75,
     "protectedHistoricalRecordsPreserved": true,
     "latestReviewedBatch": {
-      "selectedCells": 680,
-      "originalStrictlyAcceptedCells": 240,
-      "additionalCompleteResponseCellsRecovered": 378,
-      "reviewerSuppliedMissingCells": 62,
-      "semanticCorrectionCells": 106,
-      "originalResponsesPreserved": true,
+      "selectedCells": 975,
+      "sourceRows": 195,
+      "editedOrSuppliedCells": 202,
+      "reviewerSuppliedMissingCells": 4,
+      "scope": "Existing configured-provider results, sources 0 through 194 of the immutable received-order review snapshot; exact machine resource IDs remain unchanged.",
+      "review": "All source rows and English; targeted French/German/Italian/Spanish agency, tradeoff, names, units and grammar corrections; full source/control checks. Existing master cells are unchanged.",
       "newApiCallsDuringReview": 0,
-      "review": "All source rows and English; targeted multilingual semantic, terminology, name and grammar corrections; full control checks.",
+      "sourceAndControlValidation": true,
       "nativeReaderAcceptance": false
     }
   }
