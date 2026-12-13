@@ -618,6 +618,7 @@ test('MCP enforces read, author, and lifecycle grants in all six creation projec
         expect(names).not.toContain('storyforge_workspace_deletion_preview')
         expect((await invoke(client, 'workspace_get')).result).toEqual(workspace)
         expect((await invoke(client, fixture.tool)).state).toBe('available')
+        if (fixture.kind === 'world') expect((await invoke(client, 'world_narrative_compile_list')).state).toBe('not_available')
         expect((await invoke(client, 'workspace_update_metadata', edit)).state).toBe('not_available')
         expect((await invoke(client, 'workspace_deletion_preview', { target })).state).toBe('not_available')
         expect((await invoke(client, 'operation_get', receipt)).state).toBe('not_available')
@@ -1121,8 +1122,16 @@ test('MCP completes a fresh native World narrative compilation once at the first
   await openHome(page)
   const { projectId } = await createFixture(page, 'world-engine', '首轮叙事编译世界')
   await page.goto('./home/settings?project=' + projectId + '&narrative-preview=1')
-  const client = await connect(page, '授权操作当前工作区')
+  let client = await connect(page, '授权操作当前工作区')
+  const comparePreviewTools = async (grant: 'workspace-author' | 'workspace-read') => {
+    const { tools } = await client.listTools()
+    const ordinary = listMcpTools(grant, 'world-engine')
+    expect(tools).toEqual(listMcpTools(grant, 'world-engine', true))
+    expect(tools.length).toBeGreaterThan(ordinary.length)
+    return { product: 'world-engine', grant, narrativePreview: true, tools: tools.length - ordinary.length, comparison: 'definitions' }
+  }
   try {
+    const authorGrant = await comparePreviewTools('workspace-author')
     const selection = { sections: ['foundation'] }
     const preview = await invoke(client, 'world_narrative_compile_preview', selection)
     expect(preview.state, JSON.stringify(preview)).toBe('available')
@@ -1139,6 +1148,21 @@ test('MCP completes a fresh native World narrative compilation once at the first
     expect((await invoke(client, 'world_revision_list')).result).toMatchObject({ revisions: [] })
     await simulateMcpReplyLoss(page, pending.operationId!)
     expect(await invoke(client, 'operation_get', { operationId: pending.operationId })).toEqual(finished)
+    const task = { runId: finished.result?.runId }
+    const authorRead = await invoke(client, 'world_narrative_compile_get', task)
+    expect(authorRead.state).toBe('available')
+    await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+    await expect(client.listTools()).rejects.toThrow('StoryForge connection is unavailable. Check authorization in StoryForge.')
+    await client.close()
+    client = await connect(page, '授权读取当前工作区')
+    const readGrant = await comparePreviewTools('workspace-read')
+    expect(await invoke(client, 'world_narrative_compile_get', task)).toEqual(authorRead)
+    expect((await invoke(client, 'world_narrative_compile_start', { ...input, requestKey: 'read-preview-cannot-compile' })).state).toBe('not_available')
+    expect((await invoke(client, 'operation_get', { operationId: pending.operationId })).state).toBe('not_available')
+    expect((await invoke(client, 'world_narrative_compile_list')).result).toMatchObject({ tasks: [{ ...task, state: 'completed' }] })
+    await test.info().attach('storyforge-mcp-world-preview-grants', {
+      body: JSON.stringify([authorGrant, readGrant]), contentType: 'application/json',
+    })
   } finally { await client.close() }
 })
 
