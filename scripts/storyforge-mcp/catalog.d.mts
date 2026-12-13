@@ -441,12 +441,14 @@ export interface McpToolArguments {
   storyforge_project_import_backup: RequestKey
   storyforge_project_import_workspace_package: RequestKey & { recoverOperationId?: string }
   storyforge_project_import_folder: RequestKey & { recoverOperationId?: string }
-  storyforge_project_import_original: RequestKey
+  storyforge_project_import_original: RequestKey & { source?: 'file' | 'paste' }
   storyforge_project_import_world_package: RequestKey
-  storyforge_work_append_original: RequestKey
+  storyforge_work_append_original: McpToolArguments['storyforge_project_import_original']
   storyforge_document_import_list: { beforeSessionId?: number }
   storyforge_document_import_get: { sessionId: number; offset?: number }
-  storyforge_document_import_prepare: RequestKey & { target: { kind: 'project'; worldGroupId?: number } | { kind: 'reference'; depth?: 'quick' | 'deep' }; manualChunkChars?: number }
+  storyforge_document_import_prepare: McpToolArguments['storyforge_project_import_original'] & {
+    target: { kind: 'project'; worldGroupId?: number } | { kind: 'reference'; depth?: 'quick' | 'deep' }; manualChunkChars?: number
+  }
   storyforge_document_import_parse_next: RequestKey & { sessionId: number; chunkIndex: number; sourceTextHash: string }
   storyforge_document_import_candidate_read: RequestKey & { sessionId: number; chunkIndex: number; candidateHash: string }
   storyforge_document_import_response_export: RequestKey & { sessionId: number; chunkIndex: number; runId: number }

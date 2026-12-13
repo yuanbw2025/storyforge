@@ -129,7 +129,7 @@ function sameChunkIdentity(left: ChunkState, right: ChunkState): boolean {
 
 function sameImportIdentity(left: ImportSession, right: ImportSession): boolean {
   return left.id === right.id && left.projectId === right.projectId && sameScope(left.targetScope, right.targetScope) &&
-    left.admissionUid === right.admissionUid && left.originalSha256 === right.originalSha256 &&
+    left.admissionUid === right.admissionUid && left.originalSha256 === right.originalSha256 && left.sourceInput === right.sourceInput &&
     left.fileHash === right.fileHash && left.totalChars === right.totalChars &&
     left.totalChunks === right.totalChunks && left.chunkSize === right.chunkSize && left.importTarget === right.importTarget &&
     left.targetWorldGroupId === right.targetWorldGroupId && left.analysisDepth === right.analysisDepth &&

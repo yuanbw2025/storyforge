@@ -16,6 +16,7 @@ import { confirmDocumentImportChunkV1, DocumentImportReviewConflict, resolveDocu
 import { readDocumentImportChunkEvidenceV1 } from '../import/document-parse-durable'
 import { recoverFrozenImportSourceV1, registerBlobImportSourceV1, verifyBlobImportSourceV1 } from '../import/frozen-source-recovery'
 import { readOwnedImportOriginalV1 } from '../import/original-file'
+import { createPastedImportFileV1, readPastedImportTextV1 } from '../import/pasted-text-source'
 import { runPublishedReferenceAnalysisV1, runSession } from '../import/pipeline'
 import { workPath } from '../home/catalog'
 import type { ImportSession, Reference } from '../types'
@@ -54,10 +55,14 @@ async function extractDocument(file: File, signal: AbortSignal) {
   } }
 }
 
-export async function prepareMcpDocument(file: File, signal: AbortSignal) {
-  const extracted = await extractDocument(file, signal)
+export async function prepareMcpDocument(source: File | string, signal: AbortSignal) {
+  const pasted = typeof source === 'string'
+  const file = pasted ? createPastedImportFileV1(source) : source
+  const extracted = pasted ? { kind: 'text' as const, text: source, characters: source.length, excerpt: source, diagnostics: {} }
+    : await extractDocument(file, signal)
   const digest = await hashMcpFile(file, signal)
   return { kind: 'document' as const, file, extracted, fileName: file.name, byteSize: file.size, digest,
+    sourceInput: pasted ? 'pasted-text' as const : undefined,
     sourceSnippet: extracted.excerpt.slice(0, 1_000),
     preview: { characters: extracted.characters, ...extracted.diagnostics } }
 }
@@ -87,7 +92,7 @@ function describeSession(owner: Owner, session: ImportSession) {
     finishedChunks: session.chunks.filter(chunk => chunk.status === 'done').length,
     publishedReferenceId: session.publishedReferenceId ?? null, hasFrozenRanges: hasFrozenImportIdentityV1(session),
     codexCandidateCount: session.merged?.codexCandidates?.length ?? 0, codexAdoption: session.codexAdoption ?? null,
-    sourceSha256: session.originalSha256, path: workPath(owner, 'import-doc'),
+    sourceSha256: session.originalSha256, sourceInput: session.sourceInput, path: workPath(owner, 'import-doc'),
   }
 }
 
@@ -149,7 +154,7 @@ export async function createMcpDocumentImport(owner: Owner, auth: McpAuthorizati
   if (!plans.length) throw new McpActionError('invalid_input', 'The document has no usable native parse ranges.')
   assertMcpAuthorization(auth)
   const id = await useImportSessionStore.getState().create({
-    projectId: owner.scope.projectId, targetScope: owner.scope, admissionUid, originalSha256: file.digest,
+    projectId: owner.scope.projectId, targetScope: owner.scope, admissionUid, originalSha256: file.digest, sourceInput: file.sourceInput,
     filename: file.fileName, fileHash: source.kind === 'streamed' ? source.source.fileHash : quickHash(source.text),
     totalChars: file.preview.characters, totalChunks: plans.length,
     chunkSize: manualChunkChars ?? plans.reduce((largest, chunk) => Math.max(largest, chunk.charCount), 1),
@@ -168,7 +173,9 @@ export async function restoreMcpOriginal(owner: Owner, auth: McpAuthorization, s
     throw new McpActionError('conflict', 'The original document is missing or changed. Restore the originally confirmed file.')
   })
   const file = new File([original.blob], original.filename, { type: original.blob.type })
-  const source = await extractDocument(file, signal)
+  const source = session.sourceInput === 'pasted-text'
+    ? { kind: 'text' as const, text: await readPastedImportTextV1(file, signal) }
+    : await extractDocument(file, signal)
   if (source.kind === 'streamed') {
     await verifyBlobImportSourceV1(source.source, session, signal)
     await readImportSessionAuthorityV1(session.id, owner.scope.projectId, session)

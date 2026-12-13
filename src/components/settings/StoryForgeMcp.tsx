@@ -1331,6 +1331,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, setError] = useState('')
   const [reading, setReading] = useState(false)
+  const [pastedSource, setPastedSource] = useState('')
   const [visualInspectionConfirmed, setVisualInspectionConfirmed] = useState(false)
   const [referenceRightsConfirmed, setReferenceRightsConfirmed] = useState(false)
   const [communityRightsConfirmed, setCommunityRightsConfirmed] = useState(false)
@@ -1374,7 +1375,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingWorkshopPackage = approval.name === 'storyforge_workshop_install_file'
   const restoringFolder = approval.name === 'storyforge_project_import_folder'
   const choosingFolder = approval.name === 'storyforge_project_folder_bind' || restoringFolder
-  const filePicker = approval.importedAdaptation?.mode === 'file' ? FILE_CHOOSERS['adaptation-original']
+  const filePicker = approval.pastedImport ? undefined
+    : approval.importedAdaptation?.mode === 'file' ? FILE_CHOOSERS['adaptation-original']
     : choosingMotionNovel ? FILE_CHOOSERS['motion-novel']
     : choosingMotionMedia ? FILE_CHOOSERS['motion-media']
     : choosingWorkshopPackage ? FILE_CHOOSERS['workshop-package']
@@ -2897,6 +2899,24 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {zh ? '确认后，已连接的客户端可以读取导出的正文和项目资料。'
         : 'After approval, the connected client can read the manuscripts and project data in the export.'}
     </p>}
+    {approval.pastedImport && <div className="mt-3 space-y-2 text-sm">
+      <label className="block">
+        {zh ? '粘贴 MCP 原文' : 'Paste the MCP source text'}
+        <textarea className="mt-2 block w-full rounded border border-border bg-bg-base p-2" rows={6}
+          value={pastedSource} disabled={reading} onChange={event => {
+            app.clearPastedImport(approval.operationId)
+            setError('')
+            setPastedSource(event.currentTarget.value)
+          }} />
+      </label>
+      <button type="button" className="lf-action" disabled={reading || !pastedSource.trim()} onClick={() => {
+        setError('')
+        setReading(true)
+        void app.selectPastedImport(approval.operationId, pastedSource)
+          .catch(reason => setError(reason instanceof Error ? reason.message : String(reason)))
+          .finally(() => setReading(false))
+      }}>{zh ? '预览粘贴内容' : 'Preview pasted text'}</button>
+    </div>}
     {filePicker && <label className="mt-3 block text-sm">
       {filePicker[zh ? 'zh' : 'en'][0]}
       <input
@@ -2976,10 +2996,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           {approval.file.preview.sheetCount !== undefined && <> · {approval.file.preview.sheetCount} {zh ? '个工作表' : 'worksheets'}</>}</p>
         {approval.file.preview.notices?.map(notice => <p key={notice}>{notice}</p>)}
         {approval.file.preview.warnings?.includes('pdf-text-layer-sparse') && <p>{zh ? '部分页面文字极少' : 'Some pages have very little text.'}</p>}
-        <details>
+        {!approval.pastedImport && <details>
           <summary>{zh ? '查看开头的抽取结果' : 'Preview the extracted opening'}</summary>
           <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{approval.file.sourceSnippet}</pre>
-        </details>
+        </details>}
       </> : <p>{zh
         ? `${appending ? '将追加一个新卷，写入' : '将创建独立长篇并写入'} ${approval.file.preview.chapterCount} 章，共 ${approval.file.preview.characters.toLocaleString()} 字符。`
         : `${appending ? 'Appends one new volume with' : 'Creates a new long novel with'} ${approval.file.preview.chapterCount} chapters and ${approval.file.preview.characters.toLocaleString()} source characters.`}</p>}
@@ -2996,7 +3016,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {zh ? '我同意本次删除涉及以上其他作品中的已列引用。'
         : 'I approve the listed effects of this deletion on the other works.'}
     </label>}
-    {reading && <p role="status" className="mt-3 text-sm">{zh ? '正在校验文件…' : 'Validating file…'}</p>}
+    {reading && <p role="status" className="mt-3 text-sm">{approval.pastedImport
+      ? (zh ? '正在校验原文…' : 'Validating source text…')
+      : (zh ? '正在校验文件…' : 'Validating file…')}</p>}
     {error && <p role="alert" className="mt-3 text-sm text-error">{error}</p>}
     <div className="mt-5 flex flex-wrap gap-2">
       <button type="button" className="lf-action" autoFocus onClick={withdraw}>{zh ? '拒绝请求' : 'Decline request'}</button>
@@ -3020,7 +3042,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         onReview()
         navigate((approval.shortNovelAuthoring ?? approval.shortNovel)!.path)
       }}>{zh ? '打开短篇工作台查看' : 'Open the short novel to review'}</button>}
-      <button type="button" className="lf-action lf-action-primary" disabled={reading || Boolean(filePicker && !approval.file) ||
+      <button type="button" className="lf-action lf-action-primary" disabled={reading || Boolean((filePicker || approval.pastedImport) && !approval.file) ||
         (choosingReferenceSource && !referenceRightsConfirmed) ||
         (Boolean(approval.communitySubmission) && !communityRightsConfirmed) ||
         (approval.feedbackReport && (feedbackImages.length !== approval.feedbackReport.screenshotCount ||
@@ -3082,7 +3104,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.longformCandidate ? LONGFORM_CANDIDATE_BUTTONS[approval.longformCandidate.action][zh ? 'zh' : 'en']
             : approval.authorText?.entityRename?.snapshotId ? (zh ? '撤销改名' : 'Undo rename')
             : approval.authorText?.replacementUndo ? (zh ? '撤销本次替换' : 'Undo this replacement')
-            : LONGFORM_DRAFT_APPROVAL_BUTTONS[approval.name]?.[zh ? 'zh' : 'en'] ?? (filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action'))}
+            : LONGFORM_DRAFT_APPROVAL_BUTTONS[approval.name]?.[zh ? 'zh' : 'en']
+              ?? (filePicker || approval.pastedImport ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action'))}
       </button>
     </div>
   </dialog>

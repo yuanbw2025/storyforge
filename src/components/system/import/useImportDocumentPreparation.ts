@@ -5,6 +5,7 @@ import type { DocxStructureV1 } from '../../../lib/import/docx-structure'
 import { publishCsvGridViewV1 } from './ImportDocOverview'
 import { chunkDocument, type ChunkPlan } from '../../../lib/import/chunker'
 import { detectVolumeStructure, type VolumeDetectResult } from '../../../lib/import/volume-detector'
+import { createPastedImportFileV1 } from '../../../lib/import/pasted-text-source'
 
 import { isLargeImportTextFileV1, openImportBlobTextSourceV1, type ImportBlobTextSourceV1 } from '../../../lib/import/blob-text-source'
 
@@ -150,10 +151,11 @@ export default function useImportDocumentPreparation() {
     if (hasSourceText) setPlans(automatic ? preview() : manualPreview(chunkSize))
   }
 
-  const sourceBlob = () => ({
-    blob: lastUploadedFile.current ?? new Blob([rawText], { type: 'text/plain;charset=utf-8' }),
-    filename: lastUploadedFile.current?.name || filename || '粘贴内容.txt',
-  })
+  const sourceBlob = () => {
+    const uploaded = lastUploadedFile.current
+    const blob = uploaded ?? createPastedImportFileV1(rawText)
+    return { blob, filename: blob.name, sourceInput: uploaded ? undefined : 'pasted-text' as const }
+  }
 
   const previewPlans = useMemo(() => {
     if (blobTextSource || automaticChunking || !rawText.trim()) return null

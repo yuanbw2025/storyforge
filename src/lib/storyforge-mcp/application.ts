@@ -338,6 +338,11 @@ function requiresAuthorFile(command: RequestedCommand) {
     || (name === 'storyforge_workspace_create_adaptation_from_original' && command.args.creation.source === 'file')
 }
 
+function usesAuthorPastedText(command: RequestedCommand) {
+  return (command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_project_import_original'
+    || command.name === 'storyforge_work_append_original') && command.args.source === 'paste'
+}
+
 interface PendingRequest {
   libraryOpen?: McpLibraryOpenReview
   candidateDraftSave?: Pick<Awaited<ReturnType<typeof prepareMcpCandidateDraftSave>>, 'native' | 'review' | 'reviewHash'>
@@ -587,6 +592,7 @@ export interface McpApproval {
   worldview?: WorldviewConsent
   adaptation?: AdaptationConsent
   document?: DocumentConsent
+  pastedImport?: boolean
   authorText?: AuthorTextConsent
   outline?: OutlineReview
   outlineGeneration?: McpOutlineGenerationReview
@@ -870,6 +876,7 @@ export class McpApplication {
   private publishApprovals() {
     this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, libraryOpen, mapPath, model, appearance, account, clientUpdate, liveEditor, comparisonClipboard, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, workCoverImage, coverImageReview, candidateDraftSave, shortNovel, shortNovelAuthoring, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, importedAdaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, worldMapManual, worldMapRecovery, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, sharing, folderBinding, folderReviewPaths, folderProposedText, folderChapterDeletion, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
+      pastedImport: usesAuthorPastedText(command) || undefined,
       libraryOpen: libraryOpen && { destination: libraryOpen.destination,
         activeWorkTitle: libraryOpen.item.itemType === 'world' ? libraryOpen.row.work.title : undefined },
       model: modelPreview(model ?? comicImageReview?.model),
@@ -6439,14 +6446,45 @@ export class McpApplication {
     }
   }
 
-  async selectImportFile(id: string, file: File) {
-    assertMcpAuthorization(this.auth)
-    const pending = this.pending.get(id)
-    if (!pending || !requiresAuthorFile(pending.command)) throw mcpUnavailable()
+  private beginImportSelection(pending: PendingRequest) {
     const selection = Symbol()
     pending.fileSelection = selection
     pending.file = undefined
     this.publishApprovals()
+    return selection
+  }
+
+  private finishImportSelection(pending: PendingRequest, selection: symbol, prepared: PreparedImport) {
+    assertMcpAuthorization(this.auth)
+    if (this.pending.get(pending.receipt.id) !== pending || pending.fileSelection !== selection) return
+    pending.file = prepared
+    this.publishApprovals()
+  }
+
+  clearPastedImport(id: string) {
+    const pending = this.pending.get(id)
+    if (!pending?.fileSelection || !usesAuthorPastedText(pending.command)) return
+    pending.fileSelection = undefined
+    pending.file = undefined
+    this.publishApprovals()
+  }
+
+  async selectPastedImport(id: string, text: string) {
+    assertMcpAuthorization(this.auth)
+    const pending = this.pending.get(id)
+    if (!pending || !usesAuthorPastedText(pending.command) || this.executing.has(id)) throw mcpUnavailable()
+    const selection = this.beginImportSelection(pending)
+    const prepared = pending.command.name === 'storyforge_document_import_prepare'
+      ? await (await import('./document-import')).prepareMcpDocument(text, this.auth.signal)
+      : await (await import('./original-import')).prepareMcpOriginal(text, this.auth.signal)
+    this.finishImportSelection(pending, selection, prepared)
+  }
+
+  async selectImportFile(id: string, file: File) {
+    assertMcpAuthorization(this.auth)
+    const pending = this.pending.get(id)
+    if (!pending || !requiresAuthorFile(pending.command) || usesAuthorPastedText(pending.command)) throw mcpUnavailable()
+    const selection = this.beginImportSelection(pending)
     const name = pending.command.name
     let prepared: PreparedImport
     switch (name) {
@@ -6510,10 +6548,7 @@ export class McpApplication {
         break
       default: prepared = await (await import('./original-import')).prepareMcpOriginal(file, this.auth.signal)
     }
-    assertMcpAuthorization(this.auth)
-    if (this.pending.get(id) !== pending || pending.fileSelection !== selection) return
-    pending.file = prepared
-    this.publishApprovals()
+    this.finishImportSelection(pending, selection, prepared)
   }
 
   async selectFolderBinding(id: string, selected: FileSystemDirectoryHandle) {

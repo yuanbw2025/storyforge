@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createWorkspace } from '../../lib/workspace/create-workspace'
 import { prepareOriginalNovelImportV1 } from '../../lib/import/novel-original-import'
+import { readPastedImportTextV1 } from '../../lib/import/pasted-text-source'
 import { appendOriginalNovelToWorkV1 } from '../../stores/original-novel-import'
 import { readOwnedImportOriginalV1 } from '../../lib/import/original-file'
 import { saveFile } from '../../lib/platform/save-file'
@@ -324,6 +325,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
         targetScope,
         filename: filename || '未命名文档',
         fileHash,
+        sourceInput: originalSource.sourceInput,
         totalChars,
         totalChunks: admittedPlans.length,
         chunkSize: automaticChunking ? admittedPlans.reduce((largest, plan) => Math.max(largest, plan.charCount), 1) : chunkSize,
@@ -489,26 +491,28 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
   const restoreOriginalFromUpload = async (session: ImportSession) => {
     if (!session.id || !hasSourceText) return
     const id = session.id
-    const newHash = blobTextSource?.fileHash ?? quickHash(rawText)
-    if (newHash !== session.fileHash) {
-      toast.error('上传文件与原导入文件不同。请上传原文件，或为新文件另开导入。')
-      return
-    }
     try {
+      const original = sourceBlob()
       const frozen = await readImportSessionAuthorityV1(id, project.id!, session)
-      if (blobTextSource) {
-        await verifyBlobImportSourceV1(blobTextSource, frozen)
+      const pasted = frozen.sourceInput === 'pasted-text'
+      const source = pasted ? null : blobTextSource
+      const text = pasted ? await readPastedImportTextV1(original.blob) : rawText
+      if ((source?.fileHash ?? quickHash(text)) !== frozen.fileHash) {
+        toast.error('上传文件与原导入文件不同。请上传原文件，或为新文件另开导入。')
+        return
+      }
+      if (source) {
+        await verifyBlobImportSourceV1(source, frozen)
         await readImportSessionAuthorityV1(id, project.id!, frozen)
-        registerBlobImportSourceV1(id, blobTextSource, frozen.chunks)
+        registerBlobImportSourceV1(id, source, frozen.chunks)
       } else {
-        const p = await recoverFrozenImportSourceV1(rawText, frozen)
+        const p = await recoverFrozenImportSourceV1(text, frozen)
         await readImportSessionAuthorityV1(id, project.id!, frozen)
         registerChunkTexts(id, p.map(c => ({ index: c.index, text: c.text })))
       }
       // 普通持久化失败仍可用本次内存原文；父根已删必须停止。
       try {
-        const { blob: fileBlob, filename: saveName } = sourceBlob()
-        await useImportSessionStore.getState().saveBlob(id, saveName, fileBlob, session.fileHash)
+        await useImportSessionStore.getState().saveBlob(id, original.filename, original.blob, frozen.fileHash)
       } catch (error) {
         if (error instanceof ImportSessionUnavailableError) throw error
         toast.info('原文未能保存到本地存档；本次仍可继续，刷新后需要重新上传。')

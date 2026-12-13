@@ -4974,6 +4974,122 @@ test('MCP restores the verified portable workspace package only for its missing 
   } finally { await client.close() }
 })
 
+test('MCP imports author-pasted manuscripts and recovers the exact pasted document source', async ({ page }) => {
+  test.setTimeout(90_000)
+  const baseUrl = 'https://storyforge-pasted-document-fixture.invalid/v1'
+  const model = 'storyforge-pasted-document-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'pasted-document-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const documentText = '\uFEFF\t这里只粘贴到作者窗口。🌊\n\n风港的旧渡牌写着潮向。\n'
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    calls++
+    const request = route.request().postDataJSON() as { messages: { content: string }[] }
+    expect(request.messages.some(message => message.content.includes(documentText))).toBe(true)
+    const content = JSON.stringify({ worldview: { worldOrigin: '渡牌记录了旧日潮向。' } })
+    await route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 200, completion_tokens: 80, total_tokens: 280 } } })
+  })
+  await openHome(page)
+  let client = await connect(page, '授权导入新工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const textBox = dialog.getByLabel('粘贴 MCP 原文')
+  const previewButton = dialog.getByRole('button', { name: '预览粘贴内容' })
+  const confirm = dialog.getByRole('button', { name: '确认导入', exact: true })
+  const sha = (value: string) => createHash('sha256').update(value).digest('hex')
+  const preview = async (operationId: string, text: string) => {
+    await textBox.fill(text)
+    await previewButton.click()
+    await expect(dialog.getByText('粘贴内容.txt', { exact: true })).toBeVisible()
+    const current = await invoke(client, 'operation_get', { operationId })
+    expect(current.result).toMatchObject({ characters: text.length, sha256: sha(text), size: Buffer.byteLength(text) })
+    expect(JSON.stringify(current.result)).not.toContain(text.split('\n')[0])
+  }
+  try {
+    const creation = { requestKey: 'new-native-novel-from-pasted-source', source: 'paste' }
+    const opening = await invoke(client, 'project_import_original', creation)
+    expect(opening).toMatchObject({ state: 'awaiting_author' })
+    await expect(confirm).toBeDisabled()
+    await expect(dialog.locator('input[type=file]')).toHaveCount(0)
+    await textBox.fill('   ')
+    await expect(previewButton).toBeDisabled()
+    const abandoned = '未确认的试稿。'
+    await preview(opening.operationId!, abandoned)
+    const original = '第一章 北桥\n灯经过北桥才熄灭。\n第二章 回航\n船在另一个清晨返回。'
+    await textBox.fill(original)
+    await expect(confirm).toBeDisabled()
+    expect((await invoke(client, 'operation_get', { operationId: opening.operationId })).result).toBeUndefined()
+    await preview(opening.operationId!, original)
+    await confirm.click()
+    const saved = await waitForOperation(client, opening.operationId!, 'committed')
+    expect(saved.result).toMatchObject({ chapterCount: 2, sourceSha256: sha(original), workspace: { work: { title: '导入的长篇' } } })
+    await simulateMcpReplyLoss(page, opening.operationId!)
+    expect(await invoke(client, 'project_import_original', creation)).toEqual(saved)
+    const { projectId } = saved.result!.workspace as { projectId: number }
+
+    await client.close()
+    await page.goto('./home/settings?project=' + projectId)
+    client = await connect(page, '授权操作当前工作区')
+    const initial = (await invoke(client, 'work_chapter_list')).result!.chapters as { chapterId: number }[]
+    expect(initial).toMatchObject([{ title: '第一章 北桥' }, { title: '第二章 回航' }])
+    const append = { requestKey: 'append-native-novel-from-pasted-source', source: 'paste' }
+    const adding = await invoke(client, 'work_append_original', append)
+    const followup = '第三章 入港\n船靠岸时，灯已经亮了。'
+    await preview(adding.operationId!, followup)
+    await dialog.getByRole('button', { name: '确认追加', exact: true }).click()
+    const appended = await waitForOperation(client, adding.operationId!, 'committed')
+    expect(appended.result).toMatchObject({ chapterCount: 1, sourceSha256: sha(followup),
+      volume: { title: '导入原作：粘贴内容.txt' } })
+    await simulateMcpReplyLoss(page, adding.operationId!)
+    expect(await invoke(client, 'work_append_original', append)).toEqual(appended)
+    const chapters = (await invoke(client, 'work_chapter_list')).result!.chapters as { chapterId: number }[]
+    expect(chapters).toMatchObject([...initial, { title: '第三章 入港' }])
+    const contents = await page.evaluate(async ids => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return (await db.chapters.bulkGet(ids)).map(chapter => chapter?.content)
+    }, chapters.map(chapter => chapter.chapterId))
+    expect(contents).toEqual([
+      expect.stringContaining('灯经过北桥才熄灭。'), expect.stringContaining('船在另一个清晨返回。'),
+      expect.stringContaining('船靠岸时，灯已经亮了。'),
+    ])
+
+    const importArgs = { requestKey: 'prepare-native-pasted-document', target: { kind: 'reference', depth: 'quick' }, source: 'paste' }
+    const preparing = await invoke(client, 'document_import_prepare', importArgs)
+    await preview(preparing.operationId!, documentText)
+    await confirm.click()
+    const prepared = await waitForOperation(client, preparing.operationId!, 'committed')
+    expect(prepared.result).toMatchObject({ sourceSha256: sha(documentText), totalChunks: 1, sourceInput: 'pasted-text', target: 'reference' })
+    expect(calls).toBe(0)
+    const sessionId = prepared.result!.sessionId
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect(await invoke(client, 'document_import_prepare', importArgs)).toEqual(prepared)
+    const read = await invoke(client, 'document_import_original_export', {
+      sessionId, expectedSha256: sha(documentText), requestKey: 'disclose-native-pasted-document-bytes',
+    })
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const originalAttachment = await waitForOperation(client, read.operationId!, 'completed')
+    expect(await readMcpAttachment(client, originalAttachment.result!.attachment as McpTestAttachment)).toEqual(Buffer.from(documentText))
+    const status = await invoke(client, 'document_import_get', { sessionId })
+    expect(status.result).toMatchObject({ chunks: [{ sourceTextHash: sha(documentText), status: 'pending' }] })
+    const parse = await invoke(client, 'document_import_parse_next', {
+      sessionId, chunkIndex: 0, sourceTextHash: sha(documentText), requestKey: 'parse-native-pasted-document-after-reload',
+    })
+    expect(parse.state).toBe('awaiting_author')
+    expect(calls).toBe(0)
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const candidate = await waitForOperation(client, parse.operationId!, 'candidate_ready')
+    expect(candidate.result).toMatchObject({ sessionId, sourceTextHash: sha(documentText), candidateHash: expect.any(String) })
+    expect(calls).toBe(1)
+  } finally { await client.close() }
+})
+
 test('MCP imports author-selected manuscripts and exports the latest saved author drafts', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

@@ -72,6 +72,8 @@ export interface ImportSession {
   admissionUid?: string
   /** Exact original bytes when the file and session were confirmed and archived together. */
   originalSha256?: string
+  /** The UTF-8 archive represents exact text pasted into the author window. */
+  sourceInput?: 'pasted-text'
   /** 上传文件名 */
   filename: string
   /** 原文件的快速匹配标识；正式续跑另用逐块 SHA-256 核对原文。 */

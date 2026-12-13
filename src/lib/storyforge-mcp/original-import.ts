@@ -1,5 +1,6 @@
 import { isLargeImportTextFileV1, openImportBlobTextSourceV1 } from '../import/blob-text-source'
 import { prepareOriginalNovelImportV1 } from '../import/novel-original-import'
+import { createPastedImportFileV1 } from '../import/pasted-text-source'
 import { appendOriginalNovelToWorkV1 } from '../../stores/original-novel-import'
 import { db } from '../db/schema'
 import { workPath } from '../home/catalog'
@@ -11,11 +12,13 @@ import { assertMcpAuthorization, assertWorkspaceCommitAuthority, mcpUnavailable,
 import { readMcpWorkspaceByUid } from './backup'
 import { hashMcpFile } from './attachments'
 
-export async function prepareMcpOriginal(file: File, signal: AbortSignal) {
+export async function prepareMcpOriginal(source: File | string, signal: AbortSignal) {
+  const pasted = typeof source === 'string'
+  const file = pasted ? createPastedImportFileV1(source) : source
   if (!/\.(txt|md)$/i.test(file.name) || file.name.length > 512) throw new Error('请选择 TXT 或 Markdown 原文。')
-  const blobTextSource = isLargeImportTextFileV1(file) ? await openImportBlobTextSourceV1(file, { signal }) : null
-  const rawText = blobTextSource ? '' : (await (await import('../doc-parser')).extractTextFromFile(file, { signal })).text
-  const original = await prepareOriginalNovelImportV1({ filename: file.name, rawText, blobTextSource, signal })
+  const blobTextSource = !pasted && isLargeImportTextFileV1(file) ? await openImportBlobTextSourceV1(file, { signal }) : null
+  const rawText = pasted ? source : blobTextSource ? '' : (await (await import('../doc-parser')).extractTextFromFile(file, { signal })).text
+  const original = await prepareOriginalNovelImportV1({ filename: pasted ? '' : file.name, rawText, blobTextSource, signal })
   const digest = await hashMcpFile(file, signal)
   return {
     kind: 'original' as const, original, fileName: file.name, byteSize: file.size, digest,
