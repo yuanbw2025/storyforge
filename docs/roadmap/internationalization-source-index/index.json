@@ -22,7 +22,7 @@
     "boundCanonicalPresentationOccurrences": 5092,
     "retainedHistoricalOriginalOccurrences": 1285,
     "sourceRowsNotInMaster": 0,
-    "sourceRowsMissingTranslationCells": 11220,
+    "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 3055,
     "retainedCodeTokens": 101786,
     "localeRuleReviewTokens": 824,
@@ -2073,6 +2073,8 @@
     "newMissingCells": 13255,
     "originalSourcesUnchanged": true,
     "existingMasterCellsUnchanged": true,
-    "wholeProjectAccepted": false
+    "wholeProjectAccepted": false,
+    "importedTranslationCells": 13255,
+    "remainingMissingTranslationCells": 0
   }
 }
