@@ -31193,9 +31193,13 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
       const reference = structuredClone(geometry)
       reference.features[1].name = '参考港'
       const seed = 'mcp-live-map-view'
+      const landmarks = ['东台', '中台', '西台']
       await applyWorldNodeChange(scope, { kind: 'update', id: worldNodeId, patch: { mapConfigJSON: JSON.stringify({
         mapName: '风屿', seed, width: 480, height: 320, pointCount: 1500, stateCount: 2, kmPerPixel: 1,
         atlasDraft: geometry, atlasReference: reference,
+        spatialEntities: landmarks.map(name => ({ name, kind: 'landmark', source: 'explicit' })),
+        spatialRelations: landmarks.map((from, index) => ({ from, to: landmarks[(index + 1) % landmarks.length],
+          direction: 'east', distanceTier: 'far', source: 'explicit' })),
       }) } })
       const { project } = await resolveWorkspaceOwnership(projectId)
       const canvas = document.createElement('canvas')
@@ -31292,7 +31296,7 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
       await apply('show-fantasy', { action: 'mode', mode: 'voronoi' })
       await expect(page.getByRole('button', { name: '重试', exact: true })).toBeVisible()
       const initialFailure = await status()
-      expect(initialFailure).toMatchObject({ render: { kind: 'voronoi', phase: 'failed', ready: false, renderAttempt: 1 }, exportRevision: null })
+      expect(initialFailure).toMatchObject({ render: { kind: 'voronoi', phase: 'failed', ready: false, renderAttempt: 1, summary: null }, exportRevision: null })
       const retryArgs = { ...await viewArgs('retry-current-render-fails'), change: { action: 'retry-render' as const } }
       const firstRetry = await invoke(client, 'world_map_view_change', retryArgs)
       expect(firstRetry.state).toBe('awaiting_author')
@@ -31307,6 +31311,16 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
       const recovered = await apply('retry-same-saved-render', { action: 'retry-render' })
       expect(recovered.receipt.result).toMatchObject({ windowLocal: true, exportRevision: expect.any(String),
         render: { kind: 'voronoi', phase: 'ready', ready: true, renderAttempt: 3 } })
+      const rendered = (await status()).render
+      if (rendered?.kind !== 'voronoi' || !rendered.summary) throw new Error('The mounted native map did not expose its rendered summary.')
+      const { mapName, stateCount, settlementCount, riverCount, roadCount, scaleResolution, spatialIssueCount } = rendered.summary
+      expect(scaleResolution).toMatchObject({ source: 'manual', kmPerPixel: 1, travelEstimate: false })
+      expect(spatialIssueCount).toBeGreaterThan(0)
+      const nativeSummary = page.getByRole('region', { name: '地图渲染信息' })
+      await expect(nativeSummary).toContainText(mapName)
+      await expect(nativeSummary).toContainText(`${stateCount} 国 · ${settlementCount} 城 · ${riverCount} 河 · ${roadCount} 路`)
+      await expect(nativeSummary).toContainText('比例尺：手动设定')
+      await expect(nativeSummary).toContainText(`${spatialIssueCount} 条空间关系存在冲突`)
       await expect(page.getByRole('button', { name: '重试', exact: true })).toHaveCount(0)
       expect((await invoke(client, 'world_map_get', { worldNodeId: source.worldNodeId })).result?.revision).toBe(savedMap.result?.revision)
       await apply('show-fantasy-settings', { action: 'panel', panel: 'settings', open: true })

@@ -9,7 +9,7 @@ import { generateMap, renderMap, STYLE_PRESET_LABELS } from '../../lib/world-map
 import { BIOMES } from '../../lib/world-map/engine/climate'
 import { createVoronoiPng, DEFAULT_VORONOI_MAP_LAYERS } from '../../lib/world-map/png-export'
 import type { WorldMapConfigurationChange } from '../../lib/world-map/authoring-commands'
-import type { RegisterMapRenderer } from '../../lib/world-map/mounted-map-view'
+import type { RegisterMapRenderer, VoronoiRenderSummary } from '../../lib/world-map/mounted-map-view'
 import type {
   MapGenConfig, VoronoiMapData, MapStylePreset, LayerVisibility,
 } from '../../lib/world-map/engine'
@@ -46,6 +46,15 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
 
   const [mapData, setMapData] = useState<VoronoiMapData | null>(null)
   const mapDataRef = useRef<VoronoiMapData | null>(null)
+  const mapSummary = useMemo<VoronoiRenderSummary | null>(() => mapData && {
+    mapName: mapData.name,
+    stateCount: mapData.states.filter(state => state.i > 0).length,
+    settlementCount: mapData.burgs.filter(burg => burg.i > 0).length,
+    riverCount: mapData.rivers.length,
+    roadCount: mapData.roads.length,
+    scaleResolution: mapData.scaleResolution ?? null,
+    spatialIssueCount: mapData.spatialDiagnostics?.violations.length ?? 0,
+  }, [mapData])
   const [generating, setGenerating] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -368,7 +377,7 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
       source: mapData ?? undefined,
       read() {
         const { scale, offsetX, offsetY } = vpRef.current, canvas = canvasRef.current
-        return { kind: 'voronoi', ready, phase, renderAttempt: attempt, style: stylePreset, layers,
+        return { kind: 'voronoi', ready, phase, renderAttempt: attempt, style: stylePreset, layers, summary: ready ? mapSummary : null,
           panels: { settings: showSettings, legend: showLegend },
           viewport: { zoom: scale, x: -offsetX * scale, y: -offsetY * scale,
             width: canvas?.clientWidth ?? 0, height: canvas?.clientHeight ?? 0 } }
@@ -402,7 +411,7 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
     })
     if (!generating) settleRetry(true)
     return unregister
-  }, [registerRenderer, mapData, generating, saving, error, mergedConfig, stylePreset, layers, showSettings, showLegend,
+  }, [registerRenderer, mapData, mapSummary, generating, saving, error, mergedConfig, stylePreset, layers, showSettings, showLegend,
     exportPng, handleZoom, panBy, handleFitView, handleStyleChange, changeLayer, retryRender, settleRetry])
 
   return (
@@ -443,24 +452,24 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
       <canvas ref={canvasRef} className="block w-full h-full" />
 
       {/* 信息栏 */}
-      {mapData && !generating && (
-        <div className="absolute top-3 left-3 text-xs bg-[#1e2230] text-gray-300 rounded-lg px-2.5 py-1.5 shadow-lg border border-gray-700/50 space-y-0.5">
-          <div className="font-medium text-white">{mapData.name}</div>
+      {mapSummary && !generating && (
+        <div role="region" aria-label="地图渲染信息" className="absolute top-3 left-3 text-xs bg-[#1e2230] text-gray-300 rounded-lg px-2.5 py-1.5 shadow-lg border border-gray-700/50 space-y-0.5">
+          <div className="font-medium text-white">{mapSummary.mapName}</div>
           <div className="text-gray-400">
-            {mapData.states.filter(s => s.i > 0).length} 国 ·{' '}
-            {mapData.burgs.filter(b => b.i > 0).length} 城 ·{' '}
-            {mapData.rivers.length} 河 ·{' '}
-            {mapData.roads.length} 路
+            {mapSummary.stateCount} 国 ·{' '}
+            {mapSummary.settlementCount} 城 ·{' '}
+            {mapSummary.riverCount} 河 ·{' '}
+            {mapSummary.roadCount} 路
           </div>
-          {mapData.scaleResolution && (
+          {mapSummary.scaleResolution && (
             <div className="text-gray-500">
-              比例尺：{scaleSourceLabel(mapData.scaleResolution.source)}
-              {mapData.scaleResolution.travelEstimate ? '（旅行里程估算）' : ''}
+              比例尺：{scaleSourceLabel(mapSummary.scaleResolution.source)}
+              {mapSummary.scaleResolution.travelEstimate ? '（旅行里程估算）' : ''}
             </div>
           )}
-          {(mapData.spatialDiagnostics?.violations.length ?? 0) > 0 && (
+          {mapSummary.spatialIssueCount > 0 && (
             <div className="text-amber-400">
-              {mapData.spatialDiagnostics!.violations.length} 条空间关系存在冲突
+              {mapSummary.spatialIssueCount} 条空间关系存在冲突
             </div>
           )}
         </div>

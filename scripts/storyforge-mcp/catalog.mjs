@@ -3353,7 +3353,7 @@ const registry = Object.freeze({
     'List map nodes in the authorized workspace or read a specific node, its revision, native source and pending candidate. Supports both long-form and independent world workspaces.',
     { worldNodeId: id.optional(), afterNodeId: id.optional() }, { readOnlyHint: true }),
   storyforge_world_map_view_status: tool(workspace, 'Read the current native map view',
-    'Open the project map first. Read the actual selected map, renderer, camera, style, and layers in the connected author window. Use the view revision for controls and the export revision when a PNG is ready.',
+    'Open the project map first. Read the selected map, renderer, camera, style and layers in the connected author window. The fantasy map also reports its rendered geography counts, scale and spatial issues when ready. Use the view revision for controls and the export revision for a ready PNG.',
     {}, { readOnlyHint: true }),
   storyforge_world_map_view_change: tool(author, 'Operate the native project map view',
     'Use the current node and view revision. After author approval, select a map, switch renderers, operate the visible controls, or retry a failed fantasy map render from its saved configuration. View changes are local to this window. For select-node use the target revision from world_map_get.',
