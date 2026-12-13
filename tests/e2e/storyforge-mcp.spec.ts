@@ -4391,7 +4391,14 @@ test('MCP imports only selected native backups from a folder and resumes without
     expect(await invoke(client, tool, request)).toMatchObject({ state: 'committed', operationId, result: result.result })
     expect(await invoke(client, tool, recovery)).toMatchObject({ state: 'committed', operationId: resumed.operationId, result: result.result })
     expect(await invoke(client, tool, finalRecovery)).toEqual(result)
-    expect(await projects()).toBe(5)
+    const nativeWorkspacesAfterReplay = await projects()
+    expect(nativeWorkspacesAfterReplay).toBe(5)
+    if (mcpActionCoverage) await test.info().attach('native-backup-folder-verification', {
+      body: JSON.stringify({ readOnly: true, awaitingAuthorPrivate: true, invalidBackupSkipped: true,
+        changedSourceRejected: true, unselectedFileExcluded: true, receiptAfterReload: true,
+        selectedBackups: [first, second, third], importedCopies: imported.length, nativeWorkspacesAfterReplay }),
+      contentType: 'application/json',
+    })
   } finally {
     await client.close()
   }

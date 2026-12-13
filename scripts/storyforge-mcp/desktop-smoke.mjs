@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { once } from 'node:events'
-import { mkdtemp, realpath, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join, normalize, resolve } from 'node:path'
@@ -49,6 +49,8 @@ modelServer.listen(0, '127.0.0.1')
 await once(modelServer, 'listening')
 
 let app
+/** @type {string | undefined} */
+let backupFolder
 /** @type {Client | undefined} */
 let client
 async function closeClient() { await client?.close() }
@@ -381,6 +383,96 @@ try {
   await chooseGrant('授权导入新工作区')
   assert.deepEqual(await settled(imported.operationId, 'committed'), committed)
 
+  const backupBytes = backup
+  const backupFolderPath = await mkdtemp(join(tmpdir(), 'storyforge-mcp-installed-backups-'))
+  backupFolder = backupFolderPath
+  const folderFiles = ['storyforge-a.json', 'storyforge-b.json', 'storyforge-c.json']
+  const [firstFile, changedFile, unselectedFile] = folderFiles
+  const changedPath = join(backupFolderPath, changedFile)
+  await Promise.all(folderFiles.map(file => writeFile(join(backupFolderPath, file), backupBytes)))
+  await page.evaluate(() => {
+    const dropHandlers = new AbortController()
+    window.addEventListener('dragover', event => event.preventDefault(), { capture: true, signal: dropHandlers.signal })
+    const selected = new Promise(resolve => {
+      window.addEventListener('drop', event => {
+        event.preventDefault()
+        event.stopPropagation()
+        const entry = /** @type {(DataTransferItem & {
+          getAsFileSystemHandle(): Promise<FileSystemHandle | null>
+        }) | undefined} */ (event.dataTransfer?.items[0])
+        resolve(entry?.getAsFileSystemHandle())
+        dropHandlers.abort()
+      }, { capture: true, signal: dropHandlers.signal })
+    })
+    // Use real Chromium read permission from the external directory drop in
+    // place of opening a native chooser from the hidden acceptance window.
+    Object.defineProperty(window, 'showDirectoryPicker', {
+      configurable: true,
+      value: async (/** @type {{ mode?: string }} */ options) => {
+        const handle = /** @type {(FileSystemDirectoryHandle & {
+          queryPermission(options: { mode: 'read' | 'readwrite' }): Promise<PermissionState>
+        }) | undefined} */ (await selected)
+        if (options.mode !== 'read' || handle?.kind !== 'directory'
+          || await handle.queryPermission({ mode: 'read' }) !== 'granted'
+          || await handle.queryPermission({ mode: 'readwrite' }) === 'granted') throw Error('Read-only external folder permission was not observed.')
+        return handle
+      },
+    })
+  })
+  const drag = await page.context().newCDPSession(page)
+  try {
+    for (const type of /** @type {const} */ (['dragEnter', 'dragOver', 'drop'])) {
+      await drag.send('Input.dispatchDragEvent', { type, x: 100, y: 100,
+        data: { items: [], files: [backupFolderPath], dragOperationsMask: 1 } })
+    }
+  } finally {
+    await drag.detach()
+  }
+  const folderArgs = { requestKey: 'desktop-import-selected-backup-folder' }
+  const folderImport = await invoke('project_import_backup_folder', folderArgs)
+  assert.equal(folderImport.state, 'awaiting_author')
+  const chooseFolder = dialog.getByRole('button', { name: '选择备份文件夹', exact: true })
+  const backupCheckbox = (/** @type {string} */ file) => dialog.getByRole('checkbox', { name: file })
+  await chooseFolder.click()
+  await expect(dialog.getByRole('checkbox')).toHaveCount(3)
+  await expect(confirmImport).toBeDisabled()
+  assert.equal((await invoke('operation_get', { operationId: folderImport.operationId })).result, undefined)
+  await backupCheckbox(firstFile).check()
+  await backupCheckbox(changedFile).check()
+  await expect(backupCheckbox(unselectedFile)).not.toBeChecked()
+  await writeFile(changedPath, '{}')
+  await confirmImport.click()
+  await expect.poll(async () => {
+    const progress = await invoke('operation_get', { operationId: folderImport.operationId })
+    return [progress.state, progress.result?.imported?.length]
+  }).toEqual(['conflict', 1])
+  const partial = await settled(folderImport.operationId, 'conflict')
+  assert.deepEqual(partial.imported.map((/** @type {{fileName:string}} */ entry) => entry.fileName), [firstFile])
+  assert.deepEqual(partial.remaining.map((/** @type {{fileName:string}} */ entry) => entry.fileName), [changedFile])
+  assert.equal(partial.recoverOperationId, folderImport.operationId)
+
+  await writeFile(changedPath, backupBytes)
+  const resumeArgs = { requestKey: 'desktop-resume-selected-backup-folder', recoverOperationId: folderImport.operationId }
+  const folderResume = await invoke('project_import_backup_folder', resumeArgs)
+  assert.equal(folderResume.state, 'awaiting_author')
+  await chooseFolder.click()
+  await expect(dialog.getByRole('checkbox')).toHaveCount(1)
+  await backupCheckbox(changedFile).check()
+  await confirmImport.click()
+  const finishedFolder = await settled(folderResume.operationId, 'committed')
+  const restoredFiles = /** @type {{fileName:string,sourceSha256:string,workspace:{projectId:number,work:{title:string}}}[]} */ (finishedFolder.imported)
+  assert.deepEqual(restoredFiles.map(entry => entry.fileName), [firstFile, changedFile])
+  assert.deepEqual(restoredFiles.map(entry => entry.sourceSha256), [approvedSha256, approvedSha256])
+  assert.deepEqual(restoredFiles.map(entry => entry.workspace.work.title), [cases[0].title, cases[0].title])
+  assert.equal(new Set([cases[0].workspace.projectId, committed.workspace.projectId, ...restoredFiles.map(entry => entry.workspace.projectId)]).size, 4)
+  assert.deepEqual(restoredFiles[0], partial.imported[0])
+  assert.deepEqual(finishedFolder.remaining, [])
+  await chooseGrant('授权导入新工作区')
+  assert.deepEqual(await settled(folderImport.operationId, 'committed'), finishedFolder)
+  assert.equal((await invoke('project_import_backup_folder', resumeArgs)).operationId, folderResume.operationId)
+  assert.deepEqual((await readdir(backupFolderPath)).sort(), folderFiles)
+  for (const file of folderFiles) assert.deepEqual(await readFile(join(backupFolderPath, file)), backupBytes)
+
   await chooseGrant('授权操作当前工作区', committed.workspace.projectId)
   const callsBeforeContext = modelCalls
   /** @param {string} name @param {Record<string, unknown>} args */
@@ -517,6 +609,9 @@ try {
   assert.ok(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().every(window => !window.isVisible())))
   console.log(JSON.stringify({ packagedApp: true, platform: process.platform, hiddenWindow: true, isolatedOrigin: origin, modelCalls, mapProducts: cases.map(entry => entry.product),
     verifiedPng: cases.length, verifiedRejectedCandidates: cases.length, nativeBackupRoundtrip: true, readbackAfterReload: true,
+    nativeBackupFolderImport: { selection: 'chromium-external-directory-drop', readOnly: true, awaitingAuthorPrivate: true,
+      committedBeforeConflict: partial.imported.length, committedAfterRecovery: restoredFiles.length,
+      unselectedFileExcluded: true, matchingBackupDigests: true, readbackAfterReload: true, sourceFilesUntouched: true },
     verifiedNativeMapViews: nativeMapViewProducts,
     nativeChapterContext: { operation: 'review', packetHash, contentHash, authorGrant: true, privateUntilApproved: true,
       refusedWithoutAttachment: true, matchesNativePreview: true, releasedAfterRead: true, modelCalls: 0 },
@@ -537,5 +632,6 @@ try {
   }
   modelServer.closeAllConnections()
   modelServer.close()
-  await rm(profile, { recursive: true, force: true, maxRetries: 3 })
+  const cleanupPaths = backupFolder ? [profile, backupFolder] : [profile]
+  await Promise.all(cleanupPaths.map(path => rm(path, { recursive: true, force: true, maxRetries: 3 })))
 }

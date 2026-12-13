@@ -52,7 +52,7 @@ jobs:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       STORYFORGE_MCP_CAPTURE_COVERAGE: '1'
       STORYFORGE_MCP_INSTALLERS_ONLY: ${{ inputs.windows_installer_only || inputs.additional_desktop_only || inputs.desktop_only || matrix.os == 'macos-15-intel' }}
-      STORYFORGE_MCP_SOURCE_CASES: 'MCP imports a user-selected native backup|MCP uses native map candidate, adoption and PNG for (independent-work|world-engine)|MCP recovers only the original native world map rejection|MCP creates adaptations directly from original text|MCP shares only the approved native chapter context preview'
+      STORYFORGE_MCP_SOURCE_CASES: 'MCP imports (a user-selected native backup|only selected native backups from a folder)|MCP uses native map candidate, adoption and PNG for (independent-work|world-engine)|MCP recovers only the original native world map rejection|MCP creates adaptations directly from original text|MCP shares only the approved native chapter context preview'
       GIT_CONFIG_COUNT: '1'
       GIT_CONFIG_KEY_0: core.longpaths
       GIT_CONFIG_VALUE_0: 'true'
