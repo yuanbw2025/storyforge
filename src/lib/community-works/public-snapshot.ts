@@ -28,13 +28,6 @@ export interface BookAnalysisPublicSnapshotV1 {
 
 export type CommunityPublicSnapshotV1 = NovelPublicSnapshotV1 | BookAnalysisPublicSnapshotV1
 
-export type CommunitySnapshotPreviewAccess = { publicRightsConfirmed: boolean } | { localReview: true }
-
-function assertPreviewAccess(input: CommunitySnapshotPreviewAccess) {
-  if (('localReview' in input && input.localReview === true) || ('publicRightsConfirmed' in input && input.publicRightsConfirmed === true)) return
-  throw new Error('公开投稿需要单独确认发布权利')
-}
-
 function requireUniqueIds(ids: readonly number[], description: string): void {
   if (ids.length === 0 || new Set(ids).size !== ids.length || ids.some(id => !Number.isSafeInteger(id) || id < 0)) {
     throw new Error(`${description}必须非空、唯一且有效`)
@@ -53,9 +46,10 @@ export function projectSelectedNovelV1(input: {
   selectedChapterIds: readonly number[]
   includeDescription?: boolean
   includeGenres?: boolean
-} & CommunitySnapshotPreviewAccess): NovelPublicSnapshotV1 {
+  publicRightsConfirmed: boolean
+}): NovelPublicSnapshotV1 {
   const { work, chapters, ownedOutlineNodeIds, selectedChapterIds } = input
-  assertPreviewAccess(input)
+  if (!input.publicRightsConfirmed) throw new Error('公开投稿需要单独确认发布权利')
   if (work.kind !== 'novel' || !work.id) throw new Error('只能从有效的小说作品创建公开快照')
   requireUniqueIds(selectedChapterIds, '所选章节')
 
@@ -89,9 +83,10 @@ export function projectSelectedBookAnalysisV1(input: {
   selectedChunkIndices: readonly number[]
   selectedDimensions: readonly FictionDimension[]
   authorCommentary: string
-} & CommunitySnapshotPreviewAccess): BookAnalysisPublicSnapshotV1 {
+  publicRightsConfirmed: boolean
+}): BookAnalysisPublicSnapshotV1 {
   const { reference, run, chunks, selectedChunkIndices, selectedDimensions } = input
-  assertPreviewAccess(input)
+  if (!input.publicRightsConfirmed) throw new Error('公开投稿需要单独确认发布权利')
   if (!reference.id || !run.id || run.referenceId !== reference.id || run.projectId !== reference.projectId || run.workId !== reference.workId) {
     throw new Error('分析版本与参考作品的归属不匹配')
   }

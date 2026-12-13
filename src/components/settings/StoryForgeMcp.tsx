@@ -7,7 +7,6 @@ import { describeTaskLengthPlanV1 } from '../../lib/ai/author-length-intent'
 import { useAIStream } from '../../hooks/useAIStream'
 import { useTranslation } from '../../i18n'
 import { subscribeClientAccount } from '../../lib/account/client-account'
-import CommunitySnapshotPreview from '../community-works/CommunitySnapshotPreview'
 import { feedbackStageLabels } from '../../lib/feedback/followup-contract'
 import { ACCEPT_ATTR, UNARCHIVED_TEXT_LAYER_NOTICE_V1 } from '../../lib/doc-parser'
 import { REFERENCE_DUPLICATE_RULE_V1 } from '../../lib/import/dedup'
@@ -159,8 +158,6 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_project_cloud_backup_restore: '从 GitHub 云备份恢复为新工作区',
   storyforge_project_cloud_backup_upload: '上传完整工作区备份到 GitHub Gist',
   storyforge_project_cloud_backup_end_waiting: '结束等待本次云备份结果',
-  storyforge_community_work_submit: '向社区作品集提交待审稿件',
-  storyforge_device_community_works_action: '撤回或申诉社区投稿',
   storyforge_device_feedback_submit: '向 StoryForge 维护者发送反馈',
   storyforge_device_feedback_diagnostics: '向授权客户端共享脱敏故障摘要',
   storyforge_device_feedback_action: '管理本机反馈进展',
@@ -1373,7 +1370,6 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const [pastedSource, setPastedSource] = useState('')
   const [visualInspectionConfirmed, setVisualInspectionConfirmed] = useState(false)
   const [referenceRightsConfirmed, setReferenceRightsConfirmed] = useState(false)
-  const [communityRightsConfirmed, setCommunityRightsConfirmed] = useState(false)
   const [feedbackFollowupConfirmed, setFeedbackFollowupConfirmed] = useState(false)
   const [characterReferencesConfirmed, setCharacterReferencesConfirmed] = useState(false)
   const otherCharacterWorkReferences = approval.character?.otherWorkReferences
@@ -2839,24 +2835,6 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {cloudBackupChange.enabled && <p>{zh ? '应用会定时将当前作品的完整工作区 JSON 推送到此 GitHub 账户。' : 'StoryForge will periodically send the active workspace’s full JSON to this GitHub account.'}</p>}
       </>}
     </div>}
-    {approval.communitySubmission && <div className="mt-2 space-y-2 break-words text-sm">
-      <p>{zh ? '以下内容将送交社区作品集审核。' : 'The community works collection will receive the following content for review.'}</p>
-      <p>{approval.communitySubmission.account} · {approval.communitySubmission.destination}</p>
-      <p>{approval.communitySubmission.publicPenName} · {approval.communitySubmission.license === 'cc-by-4.0'
-        ? 'CC BY 4.0' : zh ? '保留所有权利' : 'All rights reserved'}</p>
-      <p className="break-all">SHA-256 <code>{approval.communitySubmission.sha256}</code> · {approval.communitySubmission.byteLength.toLocaleString()} {zh ? '字节' : 'bytes'}</p>
-      <CommunitySnapshotPreview snapshot={approval.communitySubmission.snapshot} />
-      <label className="flex items-start gap-2">
-        <input type="checkbox" checked={communityRightsConfirmed} onChange={event => setCommunityRightsConfirmed(event.target.checked)} />
-        {zh ? '我有权提交并按所选许可公开这份内容。' : 'I have the rights to submit and publish this content under the selected license.'}
-      </label>
-    </div>}
-    {approval.communityAction && <div className="mt-2 space-y-2 break-words text-sm">
-      <p>{approval.communityAction.account} · {approval.communityAction.destination}</p>
-      <p>{approval.communityAction.row.id} · {approval.communityAction.row.status} · {approval.communityAction.row.updated_at}</p>
-      <p className="break-all">SHA-256 <code>{approval.communityAction.row.sha256}</code></p>
-      {approval.communityAction.action.kind === 'appeal' && <p className="whitespace-pre-wrap">{approval.communityAction.action.reason}</p>}
-    </div>}
     {approval.feedbackDiagnostics && <pre className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
       aria-label={zh ? '将共享的故障摘要' : 'Failure summary to share'}>{approval.feedbackDiagnostics}</pre>}
     {approval.feedbackReport && <div className="mt-2 space-y-3 text-sm">
@@ -3100,7 +3078,6 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       }}>{zh ? '打开短篇工作台查看' : 'Open the short novel to review'}</button>}
       <button type="button" className="lf-action lf-action-primary" disabled={reading || Boolean((filePicker || approval.pastedImport) && !approval.file) ||
         (choosingReferenceSource && !referenceRightsConfirmed) ||
-        (Boolean(approval.communitySubmission) && !communityRightsConfirmed) ||
         (approval.feedbackReport && (feedbackImages.length !== approval.feedbackReport.screenshotCount ||
           approval.feedbackReport.followup && !feedbackFollowupConfirmed)) ||
         (choosingFolder && approval.folderBinding?.selectedName === undefined) ||
@@ -3116,7 +3093,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           visualInspectionConfirmed, modelConnectionDraft, referenceRightsConfirmed,
           extensionToolToken: extensionToolToken || undefined,
           githubConnectionDraft: connectingGitHub ? githubConnectionDraft : undefined,
-          communityRightsConfirmed, feedbackFollowupConfirmed, characterReferencesConfirmed,
+          feedbackFollowupConfirmed, characterReferencesConfirmed,
         })
           .catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.'))
           if (extensionToolToken) setExtensionToolToken('')
@@ -3126,9 +3103,6 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           : archivingDocument ? (zh ? '只保存原件' : 'Keep original only')
           : choosingCover ? (zh ? '保存封面' : 'Save cover') : choosingReferenceSource ? (zh ? '保存原文' : 'Save source')
             : approval.folderBinding?.permissionMode ? (zh ? '重新授权原目录' : 'Renew access to the bound folder')
-            : approval.communitySubmission ? (zh ? '确认投稿' : 'Submit for review')
-            : approval.communityAction ? (approval.communityAction.action.kind === 'withdraw'
-              ? (zh ? '确认撤回投稿' : 'Withdraw submission') : (zh ? '确认提交申诉' : 'Submit appeal'))
             : approval.feedbackReport ? (zh ? '发送反馈' : 'Send feedback')
             : (approval.name === 'storyforge_geography_image_prompt_copy' || approval.name === 'storyforge_motion_prompt_pack_shot_copy'
               || approval.name === 'storyforge_work_character_revision_plan_copy' || approval.name === 'storyforge_work_markdown_source_copy' || approval.comparisonClipboard)

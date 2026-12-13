@@ -642,6 +642,46 @@ test('MCP enforces read, author, and lifecycle grants in all six creation projec
   await test.info().attach('storyforge-mcp-project-grants', { body: JSON.stringify(matrix), contentType: 'application/json' })
 })
 
+test('MCP keeps a former community submission receipt local to StoryForge', async ({ page }) => {
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '项目工具范围')
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const persisted = await page.evaluate(async projectId => {
+      const authorization = '/storyforge/src/lib/storyforge-mcp/authorization.ts'
+      const receipts = '/storyforge/src/lib/storyforge-mcp/receipts.ts'
+      const [{ prepareMcpGrant }, { getOrStartMcpReceipt }] = await Promise.all([
+        import(authorization) as Promise<typeof import('../../src/lib/storyforge-mcp/authorization')>,
+        import(receipts) as Promise<typeof import('../../src/lib/storyforge-mcp/receipts')>,
+      ])
+      const { scopeKey } = await prepareMcpGrant('workspace-author', projectId)
+      return getOrStartMcpReceipt({
+        scopeKey, name: 'storyforge_community_work_submit', requestKey: 'former-community-submission',
+        inputHash: '1'.repeat(64), actionSchemaHash: '2'.repeat(64),
+      })
+    }, projectId)
+    const historical = {
+      kind: 'submission', accountId: 'fixture-community-account', destination: 'https://community.example.invalid', sha256: '3'.repeat(64),
+    }
+    await changeMcpReceiptFixture(page, persisted.id, { state: 'running', nativeCommunityReceipt: historical })
+    const operation = { operationId: persisted.id }
+    expect((await invoke(client, 'community_work_submit')).state).toBe('not_available')
+    expect((await invoke(client, 'operation_get', operation)).state).toBe('not_available')
+    expect((await invoke(client, 'operation_cancel', operation)).state).toBe('not_available')
+    expect((await invoke(client, 'operation_find', {
+      toolName: persisted.name, originalRequestKey: persisted.requestKey,
+    })).state).toBe('not_available')
+    const stored = await page.evaluate(async ({ id, scopeKey }) => {
+      const path = '/storyforge/src/lib/storyforge-mcp/receipts.ts'
+      const { readMcpReceipt } = await import(path) as typeof import('../../src/lib/storyforge-mcp/receipts')
+      return readMcpReceipt(scopeKey, id)
+    }, persisted)
+    expect(stored).toEqual({ ...persisted, state: 'running', nativeCommunityReceipt: historical })
+    expect((await invoke(client, 'workspace_get')).result?.projectId).toBe(projectId)
+  } finally { await client.close() }
+})
+
 test('MCP library opens each authorized creation workbench and requires a fresh project grant', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

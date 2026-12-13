@@ -37,16 +37,16 @@ test('the broker only grants MCP access to authoring projects', t => {
   }
 })
 
-test('a project browser cannot open or use the former public community MCP scope', async t => {
+test('a project browser has no public community MCP route', t => {
   const broker = createStoryForgeMcpBroker()
   t.after(() => broker.close())
-  const request = { broker, owner: 'project-window', galleryOrigin: 'https://public-community.example.invalid' }
+  const request = { broker, owner: 'project-window' }
   assert.throws(() => browserOperation({ ...request, operation: 'open', input: { scope: 'community-works-discovery' } }),
     { status: 400 })
   const project = broker.open(request.owner, 'workspace-read', 'independent.longform')
   const upstream = t.mock.method(globalThis, 'fetch', async () => Response.json({ items: [] }))
   assert.throws(() => browserOperation({ ...request, operation: 'public-community-read', browserToken: project.browserToken,
-    input: { operation: 'list' } }), { status: 403 })
+    input: { operation: 'list' } }), { status: 404 })
   assert.equal(upstream.mock.callCount(), 0)
 })
 
@@ -178,6 +178,8 @@ test('project scopes keep project import and maps and reject direct product call
   for (const [product, name] of [
     ['independent.longform', 'storyforge_community_work_preview'],
     ['independent.longform', 'storyforge_community_work_submit'],
+    ['independent.longform', 'storyforge_community_publication_read'],
+    ['independent.longform', 'storyforge_device_community_works_action'],
     ['world-engine', 'storyforge_product_runtime_create'],
     ['world-engine', 'storyforge_world_release_open_product'],
     ['world-engine', 'storyforge_adventure_package_export'],

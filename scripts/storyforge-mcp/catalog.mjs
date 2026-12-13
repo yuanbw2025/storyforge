@@ -12,8 +12,6 @@ const clientUpdate = ['device-client-update']
 const modelConfig = ['device-model-config']
 const usageMaintenance = ['device-usage-maintenance']
 const cloudBackup = ['device-cloud-backup']
-const communityWorks = ['device-community-works']
-const communityGallery = ['community-works-discovery']
 const feedback = ['device-feedback']
 const promptAssets = ['device-prompt-assets']
 const workshop = ['device-workshop']
@@ -24,16 +22,6 @@ const usageClearTarget = z.discriminatedUnion('kind', [z.strictObject({ kind: z.
 const hash = z.string().regex(/^[a-f0-9]{64}$/)
 const uuid = '[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}'
 const uuidId = z.string().regex(new RegExp('^' + uuid + '$'))
-const publicWorkSlug = z.string().regex(/^[a-z0-9-]{1,100}$/)
-const publicReadingIndex = z.number().int().min(0).max(10_000_000)
-const publicDimensionIndex = z.number().int().min(0).max(12)
-const communitySelection = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('novel'), chapterIds: z.array(id).min(1).max(4_000),
-    includeDescription: z.boolean().optional(), includeGenres: z.boolean().optional() }),
-  z.strictObject({ kind: z.literal('book-analysis'), referenceId: id, runId: id,
-    chunkIndices: z.array(z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)).min(1).max(4_000),
-    dimensions: z.array(z.string().min(1).max(32)).min(1).max(13), authorCommentary: z.string().max(20_000).optional() }),
-])
 const opId = z.string().regex(new RegExp('^op_' + uuid + '$'))
 const attachmentId = z.string().regex(new RegExp('^file_' + uuid + '$'))
 const requestKey = z.string().regex(/^[A-Za-z0-9._-]{8,128}$/)
@@ -1095,44 +1083,6 @@ const registry = Object.freeze({
   storyforge_node_legacy_workflow_copy: tool(author, 'Copy a compatible native prompt experiment into the active Work',
     'Approve the exact native migration preview. StoryForge creates a formal node graph under the authorized Work.',
     { requestKey, workflowId: id, workflowRevision: hash, worldGroupId: id.optional(), previewHash: hash }, { destructiveHint: false }),
-  storyforge_community_publications_list: tool(communityGallery, 'Browse published community works',
-    'Search public novels and book analyses by title or pen name. Use the returned nextOffset with the same filters.',
-    { kind: z.enum(['novel', 'book-analysis']).optional(), q: z.string().trim().max(100).optional(), offset: publicReadingIndex.optional() },
-    { readOnlyHint: true, openWorldHint: true }),
-  storyforge_community_publication_get: tool(communityGallery, 'Read a public work and its source link',
-    'Read public attribution, the native reader URL and the chapter or analysis directory for this published slug.',
-    { slug: publicWorkSlug }, { readOnlyHint: true, openWorldHint: true }),
-  storyforge_community_publication_contents: tool(communityGallery, 'Page the native public work directory',
-    'Read exact native chapter or analysis-entry indexes and reader links. Indexes are zero-based.',
-    { slug: publicWorkSlug, offset: publicReadingIndex.optional(), limit: z.number().int().min(1).max(100).optional(),
-      selection: z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('chapters') }),
-        z.strictObject({ kind: z.literal('entries'), dimension: publicDimensionIndex })]) }, { readOnlyHint: true, openWorldHint: true }),
-  storyforge_community_publication_read: tool(communityGallery, 'Read original published text from the community reader',
-    'Read a chapter, analysis entry or author commentary. Pass the returned continuation unchanged for the next segment of that selection.',
-    { slug: publicWorkSlug, selection: z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('chapter'), index: publicReadingIndex }),
-      z.strictObject({ kind: z.literal('entry'), dimension: publicDimensionIndex, index: publicReadingIndex }),
-      z.strictObject({ kind: z.literal('commentary') })]), continuation: z.strictObject({ part: z.number().int().min(0).max(1000),
-      offset: z.number().int().min(0).max(250_000), revision: z.strictObject({ id: uuidId, sha256: hash }),
-      source: z.strictObject({ slug: publicWorkSlug, section: publicReadingIndex, entry: publicReadingIndex }) }).optional() },
-    { readOnlyHint: true, openWorldHint: true }),
-  storyforge_community_work_preview: tool(workspace, 'Preview a selection for the community works collection',
-    'Compute the native local submission snapshot and return its hash and size. Check the actual selected content in StoryForge.',
-    { selection: communitySelection }, { readOnlyHint: true }),
-  storyforge_community_work_submit: tool(author, 'Submit selected StoryForge work for community review',
-    'The author reviews the exact native snapshot and explicitly confirms their rights. The configured community service receives the approved bytes for moderation.',
-    { requestKey, selection: communitySelection, expectedSha256: hash, publicPenName: z.string().trim().min(1).max(120),
-      license: z.enum(['all-rights-reserved', 'cc-by-4.0']) }, { openWorldHint: true }),
-  storyforge_device_community_works_list: tool(communityWorks, 'List submissions for the authorized community account',
-    'Read the latest 50 submission records from the account selected in the native community client.', {}, { readOnlyHint: true, openWorldHint: true }),
-  storyforge_device_community_works_get: tool(communityWorks, 'Read the current status of a community submission',
-    'Read the current moderation or publication status from the native service using the authorized account.',
-    { submissionId: uuidId }, { readOnlyHint: true, openWorldHint: true }),
-  storyforge_device_community_works_action: tool(communityWorks, 'Withdraw or appeal a community submission',
-    'Ask the author to approve a withdrawal or an appeal for the exact submission revision from the native account list.',
-    { requestKey, submissionId: uuidId, sha256: hash, expectedUpdatedAt: z.string().min(1).max(80),
-      action: z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('withdraw') }),
-        z.strictObject({ kind: z.literal('appeal'), reason: z.string().trim().min(1).max(2_000) })]) },
-    { destructiveHint: true, openWorldHint: true }),
   storyforge_device_feedback_list: tool(feedback, 'List native feedback follow-ups in this browser',
     'Read summaries and revisions for the local My Feedback inbox. Follow-up credentials stay in StoryForge.', {}, { readOnlyHint: true }),
   storyforge_device_feedback_get: tool(feedback, 'Read a native feedback follow-up in this browser',
@@ -3582,7 +3532,6 @@ const productTools = /** @type {const} */ ([
   ['storyforge_work_cover_', [...novelProducts, ...adaptationProducts]],
   ['storyforge_document_import_', mapProducts],
   ['storyforge_document_reference_', mapProducts],
-  ['storyforge_community_work_', mapProducts],
   ['storyforge_work_append_original', ['independent.longform']],
   ['storyforge_work_text_replace_', mapProducts],
   ['storyforge_work_manuscript_replace_', mapProducts],
@@ -3640,12 +3589,13 @@ function toolAppliesToProduct(name, product) {
   return required === undefined || /** @type {readonly string[]} */ (required).includes(product)
 }
 
+// These names also gate access to historical operation receipts.
 const nonProjectToolPrefixes = [
   'storyforge_adventure_',
   'storyforge_avg_',
   'storyforge_chat_',
-  'storyforge_community_lfg_',
-  'storyforge_community_work_',
+  'storyforge_community_',
+  'storyforge_device_community_works_',
   'storyforge_device_example',
   'storyforge_open_world_',
   'storyforge_product_',

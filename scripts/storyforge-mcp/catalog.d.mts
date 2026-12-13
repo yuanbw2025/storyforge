@@ -48,7 +48,7 @@ export type McpGrantScope =
   | 'library' | 'project-create' | 'project-import' | 'workspace-read'
   | 'workspace-author' | 'workspace-lifecycle' | 'device-appearance' | 'device-account'
   | 'device-client-update' | 'device-model-config' | 'device-usage-maintenance' | 'device-cloud-backup'
-  | 'device-community-works' | 'community-works-discovery' | 'device-feedback' | 'device-prompt-assets'
+  | 'device-feedback' | 'device-prompt-assets'
   | 'device-workshop'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 
@@ -499,22 +499,6 @@ export interface McpToolArguments {
   storyforge_project_cloud_backup_restore: RequestKey & { revision?: string }
   storyforge_project_cloud_backup_upload: RequestKey
   storyforge_project_cloud_backup_end_waiting: RequestKey & { reference: string }
-  storyforge_community_publications_list: { kind?: 'novel' | 'book-analysis'; q?: string; offset?: number }
-  storyforge_community_publication_get: { slug: string }
-  storyforge_community_publication_contents: { slug: string; offset?: number; limit?: number;
-    selection: { kind: 'chapters' } | { kind: 'entries'; dimension: number } }
-  storyforge_community_publication_read: { slug: string;
-    selection: { kind: 'chapter'; index: number } | { kind: 'entry'; dimension: number; index: number } | { kind: 'commentary' };
-    continuation?: { part: number; offset: number; revision: { id: string; sha256: string };
-      source: { slug: string; section: number; entry: number } } }
-  storyforge_community_work_preview: { selection: { kind: 'novel'; chapterIds: number[]; includeDescription?: boolean; includeGenres?: boolean }
-    | { kind: 'book-analysis'; referenceId: number; runId: number; chunkIndices: number[]; dimensions: string[]; authorCommentary?: string } }
-  storyforge_community_work_submit: McpToolArguments['storyforge_community_work_preview'] & RequestKey & {
-    expectedSha256: string; publicPenName: string; license: 'all-rights-reserved' | 'cc-by-4.0' }
-  storyforge_device_community_works_list: Record<string, never>
-  storyforge_device_community_works_get: { submissionId: string }
-  storyforge_device_community_works_action: RequestKey & { submissionId: string; sha256: string; expectedUpdatedAt: string;
-    action: { kind: 'withdraw' } | { kind: 'appeal'; reason: string } }
   storyforge_device_feedback_list: Record<string, never>
   storyforge_device_feedback_get: { feedbackId: string }
   storyforge_device_feedback_diagnostics: RequestKey

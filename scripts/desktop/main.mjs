@@ -11,7 +11,6 @@ import { installHttpTransport } from './http-transport.mjs'
 import { installFileSystemPermissions } from './file-system-permissions.mjs'
 import { installDesktopStoryForgeMcp } from './storyforge-mcp.mjs'
 import { installDesktopRestartReadiness } from './restart-readiness.mjs'
-import { readStoryForgeGalleryOrigin } from '../storyforge-mcp/community-gallery.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
 // The installed user's profile and origin are part of the data contract.
@@ -72,7 +71,6 @@ else {
     installHttpTransport({ window: mainWindow, ipcMain, origin, fetch: net.fetch })
     desktopMcp = installDesktopStoryForgeMcp({
       window: mainWindow, ipcMain, origin, stdio: join(root, '../storyforge-mcp/stdio.mjs'),
-      galleryOrigin: await readStoryForgeGalleryOrigin(webRoot),
     })
     const restartReadiness = installDesktopRestartReadiness({ window: mainWindow, ipcMain, origin,
       setInvocationsPaused: desktopMcp.setInvocationsPaused })

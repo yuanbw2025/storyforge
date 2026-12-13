@@ -25,7 +25,6 @@ export interface McpAuthorization {
   expiresAt: number
   workspace?: AuthorizedWorkspace
   product?: StoryForgeProductIdV1
-  communityAccountId?: string
   narrativePreview?: boolean
   signal: AbortSignal
 }

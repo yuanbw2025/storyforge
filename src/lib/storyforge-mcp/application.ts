@@ -19,8 +19,6 @@ import type { previewMcpAppearance } from './appearance'
 import type { McpModelConnectionDraft, McpModelSettingsReview } from './model-settings'
 import type { McpUsageClearReview } from './usage-clear'
 import type { McpGitHubConnectionDraft, PreparedMcpDeviceCloudBackupControl } from './device-cloud-backup'
-import type { CommunityGalleryReader } from './community-gallery'
-import type { PreparedMcpCommunitySubmission, PreparedMcpCommunityAction } from './community-works'
 import type { McpFeedbackActionReview, McpFeedbackReportReview, McpFeedbackReceipt } from './feedback'
 import type { FeedbackImage } from '../feedback/attachments'
 import { beginNativeClipboardTextWrite } from '../clipboard'
@@ -547,8 +545,6 @@ interface PendingRequest {
   cloudBackupUpload?: import('./cloud-backup-upload').PreparedMcpCloudBackupUpload
   cloudBackupControl?: PreparedMcpDeviceCloudBackupControl
   cloudBackupEndWaiting?: ReturnType<typeof import('./cloud-backup-upload').reviewMcpCloudBackupEndWaiting>
-  communitySubmission?: PreparedMcpCommunitySubmission
-  communityAction?: PreparedMcpCommunityAction
   feedbackReport?: McpFeedbackReportReview
   feedbackDiagnostics?: string
   feedbackAction?: McpFeedbackActionReview
@@ -682,8 +678,6 @@ export interface McpApproval {
   cloudBackupUpload?: import('./cloud-backup-upload').PreparedMcpCloudBackupUpload['review']
   cloudBackupControl?: PreparedMcpDeviceCloudBackupControl['review']
   cloudBackupEndWaiting?: ReturnType<typeof import('./cloud-backup-upload').reviewMcpCloudBackupEndWaiting>
-  communitySubmission?: PreparedMcpCommunitySubmission['review']
-  communityAction?: PreparedMcpCommunityAction['review']
   feedbackReport?: McpFeedbackReportReview
   feedbackDiagnostics?: string
   feedbackAction?: McpFeedbackActionReview
@@ -835,7 +829,6 @@ export class McpApplication {
     private readonly onFailure: (message: string) => void,
     private readonly navigate: (path: string, options?: { state: { onlineHandoffKey: string } }) => void | Promise<void>,
     private readonly proseStream: Pick<UseAIStreamReturn, 'start'>,
-    private readonly communityGallery?: CommunityGalleryReader,
     private readonly accountWindow?: ClientAccountWindow | null,
     private readonly updateBrowserToken?: string,
   ) {}
@@ -882,7 +875,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, libraryOpen, mapPath, model, appearance, account, clientUpdate, liveEditor, comparisonClipboard, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, workCoverImage, coverImageReview, candidateDraftSave, shortNovel, shortNovelAuthoring, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, importedAdaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, worldMapManual, worldMapRecovery, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, sharing, folderBinding, folderReviewPaths, folderProposedText, folderChapterDeletion, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, libraryOpen, mapPath, model, appearance, account, clientUpdate, liveEditor, comparisonClipboard, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, workCoverImage, coverImageReview, candidateDraftSave, shortNovel, shortNovelAuthoring, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, importedAdaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, worldMapManual, worldMapRecovery, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, sharing, folderBinding, folderReviewPaths, folderProposedText, folderChapterDeletion, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       pastedImport: usesAuthorPastedText(command) || undefined,
       libraryOpen: libraryOpen && { destination: libraryOpen.destination,
@@ -1014,8 +1007,6 @@ export class McpApplication {
       cloudBackupUpload: cloudBackupUpload?.review,
       cloudBackupControl: cloudBackupControl?.review,
       cloudBackupEndWaiting,
-      communitySubmission: communitySubmission?.review,
-      communityAction: communityAction?.review,
       feedbackReport,
       feedbackDiagnostics,
       feedbackAction,
@@ -1043,11 +1034,6 @@ export class McpApplication {
       const command = parsed.name === 'storyforge_operation_find'
         ? { ok: true, name: 'storyforge_operation_get', args: { operationId: await this.findOperationIdByRequest(parsed.args) } } as const
         : parsed
-      const managesOperation = command.name === 'storyforge_operation_get' || command.name === 'storyforge_operation_cancel'
-      if (this.auth.capability === 'device-community-works' && managesOperation) {
-        const { assertMcpCommunityDeviceAccount } = await import('./community-works')
-        await assertMcpCommunityDeviceAccount(this.auth)
-      }
       if (this.auth.product === 'independent.shortform' && (command.name === 'storyforge_operation_get' || command.name === 'storyforge_short_novel_expand')) {
         const receipt = await this.readTransitionReceipt(command)
         if (receipt) return receipt
@@ -2095,29 +2081,6 @@ export class McpApplication {
           result = { state: 'available', result: readMcpFeedback(this.auth, command.args.feedbackId) }
           break
         }
-        case 'storyforge_community_publications_list':
-        case 'storyforge_community_publication_get':
-        case 'storyforge_community_publication_contents':
-        case 'storyforge_community_publication_read': {
-          const { readMcpCommunityGallery } = await import('./community-gallery')
-          result = await readMcpCommunityGallery(this.auth, this.communityGallery, command)
-          break
-        }
-        case 'storyforge_community_work_preview': {
-          const { previewMcpCommunityWork } = await import('./community-works')
-          result = { state: 'available', result: await previewMcpCommunityWork(this.auth, command.args.selection) }
-          break
-        }
-        case 'storyforge_device_community_works_list': {
-          const { listMcpCommunitySubmissions } = await import('./community-works')
-          result = { state: 'available', result: await listMcpCommunitySubmissions(this.auth) }
-          break
-        }
-        case 'storyforge_device_community_works_get': {
-          const { getMcpCommunitySubmission } = await import('./community-works')
-          result = { state: 'available', result: await getMcpCommunitySubmission(this.auth, command.args.submissionId) }
-          break
-        }
         case 'storyforge_device_cloud_backup_status': {
           const { readMcpDeviceCloudBackupSettings } = await import('./device-cloud-backup')
           result = { state: 'available', result: await readMcpDeviceCloudBackupSettings(this.auth) }
@@ -2295,7 +2258,7 @@ export class McpApplication {
 
   private async findOperation(id: string) {
     const row = await readMcpReceiptForStatus(this.auth.scopeKey, id)
-    if (!row || !isProjectMcpTool(row.name)) return undefined
+    if (!row || row.nativeCommunityReceipt || !isProjectMcpTool(row.name)) return undefined
     if (row.name === 'storyforge_extension_publication_apply' && row.nativeExtensionOwner === 'work') return undefined
     if (row.name === 'storyforge_workspace_section_open') {
       const { COMMUNITY_SECTION_ID } = await import('./project-sections')
@@ -2450,17 +2413,6 @@ export class McpApplication {
       if (this.executing.has(row.id)) return result
       const { inspectMcpFeedbackReceipt } = await import('./feedback')
       return inspectMcpFeedbackReceipt(this.auth, row.id)
-    }
-    if (row.nativeCommunityReceipt) {
-      const { assertMcpCommunityReceiptAccount, recoverMcpCommunityReceipt } = await import('./community-works')
-      await assertMcpCommunityReceiptAccount(this.auth, row.nativeCommunityReceipt)
-      if (this.executing.has(row.id) || !['running', 'needs_verification'].includes(row.state)) return result
-      const actual = await recoverMcpCommunityReceipt(this.auth, row.nativeCommunityReceipt).catch(() => undefined)
-      await assertMcpCommunityReceiptAccount(this.auth, row.nativeCommunityReceipt)
-      if (!actual) return { state: 'needs_verification', operationId: row.id, message: 'Check the original community result in StoryForge.' }
-      const recovered = await updateMcpReceipt({ scopeKey: this.auth.scopeKey, id: row.id, expectedState: row.state,
-        patch: { state: 'committed', result: actual, message: undefined } })
-      return recovered ? mcpReceiptResult(recovered) : result
     }
     if ((row.name === 'storyforge_work_outline_chunked_start' || row.name === 'storyforge_work_outline_chunked_change')
       && ['running', 'needs_verification'].includes(row.state)) {
@@ -4438,14 +4390,6 @@ export class McpApplication {
     if (command.name === 'storyforge_device_feedback_action') {
       const { prepareMcpFeedbackAction } = await import('./feedback')
       pending.feedbackAction = prepareMcpFeedbackAction(this.auth, command.args.action)
-    }
-    if (command.name === 'storyforge_community_work_submit') {
-      const { prepareMcpCommunitySubmission } = await import('./community-works')
-      pending.communitySubmission = await prepareMcpCommunitySubmission(this.auth, command.args)
-    }
-    if (command.name === 'storyforge_device_community_works_action') {
-      const { prepareMcpCommunityAction } = await import('./community-works')
-      pending.communityAction = await prepareMcpCommunityAction(this.auth, command.args)
     }
     if (command.name === 'storyforge_project_cloud_backup_upload') {
       const { prepareMcpCloudBackupUpload } = await import('./cloud-backup-upload')
@@ -6665,7 +6609,7 @@ export class McpApplication {
 
   async approve(id: string, {
     visualInspectionConfirmed = false, modelConnectionDraft, referenceRightsConfirmed = false,
-    extensionToolToken, githubConnectionDraft, communityRightsConfirmed = false, feedbackFollowupConfirmed = false,
+    extensionToolToken, githubConnectionDraft, feedbackFollowupConfirmed = false,
     characterReferencesConfirmed = false,
   }: {
     visualInspectionConfirmed?: boolean
@@ -6674,7 +6618,6 @@ export class McpApplication {
     referenceRightsConfirmed?: boolean
     extensionToolToken?: string
     githubConnectionDraft?: McpGitHubConnectionDraft
-    communityRightsConfirmed?: boolean
     feedbackFollowupConfirmed?: boolean
   } = {}): Promise<void> {
     assertMcpAuthorization(this.auth)
@@ -6685,7 +6628,6 @@ export class McpApplication {
     if (pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now()) { await this.cancel(id); return }
     if (requiresAuthorFile(command) && !file) return
     if (command.name === 'storyforge_document_reference_analysis_prepare' && !referenceRightsConfirmed) return
-    if (command.name === 'storyforge_community_work_submit' && !communityRightsConfirmed) return
     if (pending.feedbackReport && ((pending.feedbackImages?.length ?? 0) !== pending.feedbackReport.screenshotCount
       || pending.feedbackReport.followup && !feedbackFollowupConfirmed)) return
     if (command.name === 'storyforge_project_folder_bind' && !pending.folderBinding?.selected) return
@@ -6747,9 +6689,6 @@ export class McpApplication {
       ...(pending.cloudBackupRestore ? { nativeCloudBackupRevision: pending.cloudBackupRestore.review.revision,
         nativeSourceSha256: pending.cloudBackupRestore.review.sourceSha256 } : {}),
       ...(pending.cloudBackupUpload ? { nativeSourceSha256: pending.cloudBackupUpload.review.sourceSha256 } : {}),
-      ...((pending.communitySubmission || pending.communityAction) ? {
-        nativeCommunityReceipt: pending.communitySubmission?.receipt ?? pending.communityAction?.receipt,
-      } : {}),
       ...(command.name === 'storyforge_geography_concept_generate' ? { nativeGeographyConcept: {
         worldGroupId: command.args.worldGroupId ?? null, sourceRevision: command.args.expectedRevision,
       } } : {}),
@@ -7111,26 +7050,6 @@ export class McpApplication {
         }
         return
       }
-      if (command.name === 'storyforge_community_work_submit') {
-        const prepared = pending.communitySubmission
-        if (!prepared || prepared.receipt.kind !== 'submission') throw mcpUnavailable()
-        const source = prepared.receipt
-        const { sendMcpCommunitySubmission } = await import('./community-works')
-        // Flush the actual author workspace before re-reading the approved bytes. Upload does not block the editor.
-        await this.window.withSavedAuthorState(async () => { await assertWorkspaceCommitAuthority(this.auth) })
-        const result = await sendMcpCommunitySubmission(this.auth, command.args, prepared, communityRightsConfirmed, async uploadSessionId => {
-          if (!await update({ nativeCommunityReceipt: { ...source, uploadSessionId } })) throw mcpUnavailable()
-        })
-        await update({ state: 'committed', result })
-        return
-      }
-      if (command.name === 'storyforge_device_community_works_action') {
-        if (!pending.communityAction) throw mcpUnavailable()
-        const { executeMcpCommunityAction } = await import('./community-works')
-        const result = await executeMcpCommunityAction(this.auth, command.args, pending.communityAction)
-        await update({ state: 'committed', result })
-        return
-      }
       if (command.name === 'storyforge_device_cloud_backup_control') {
         const { state, result, message } = await this.execute(pending, started, false, undefined, undefined, githubConnectionDraft)
         await update({ state, result, message })
@@ -7315,7 +7234,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_entity_rename_apply' || command.name === 'storyforge_work_entity_rename_undo'
         || command.name === 'storyforge_project_snapshot_create'
         || command.name === 'storyforge_project_auto_snapshot_retry' || command.name === 'storyforge_project_cloud_backup_upload'
-        || row?.nativeCommunityReceipt || row?.nativeFeedback
+        || row?.nativeFeedback
         || command.name === 'storyforge_work_cover_upload' || command.name === 'storyforge_work_cover_remove'
         || command.name === 'storyforge_work_cover_image_adopt' || command.name === 'storyforge_work_cover_image_recover'
         || command.name === 'storyforge_project_folder_snapshot_save' || command.name === 'storyforge_project_folder_reauthorize'

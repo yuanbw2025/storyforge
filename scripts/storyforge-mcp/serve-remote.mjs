@@ -23,7 +23,7 @@ async function readBrowserRelay(resource) {
   const stateDirectory = resolve(setting('BROWSER_PAIRING_STATE_DIR'))
   await mkdir(stateDirectory, { recursive: true, mode: 0o700 })
   return createStoryForgeRemoteBrowserRelay({ resource, browserOrigin: setting('BROWSER_ORIGIN'),
-    pairingCode: setting('BROWSER_PAIRING_CODE'), galleryOrigin: process.env.STORYFORGE_MCP_REMOTE_GALLERY_ORIGIN,
+    pairingCode: setting('BROWSER_PAIRING_CODE'),
     async consumePairing(id) {
       try {
         await writeFile(join(stateDirectory, id + '.used'), 'used\n', { flag: 'wx', mode: 0o600, flush: true })
