@@ -5,7 +5,7 @@ import type { Snapshot } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { hashMcpFile } from './attachments'
 import { assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
-import { readMcpWorkspaceByUid } from './backup'
+import { assertMcpBackupProject, readMcpWorkspaceByUid } from './backup'
 
 type Owner = WorkspaceOwnershipResolution
 type SnapshotIdentity = { snapshotId: number; sourceSha256: string }
@@ -46,6 +46,12 @@ export async function requireMcpSnapshot(owner: Owner, input: SnapshotIdentity, 
   if (snapshot.detail.sourceSha256 !== input.sourceSha256) {
     throw new McpActionError('conflict', 'The saved snapshot does not match the requested digest.')
   }
+  return snapshot
+}
+
+export async function requireMcpSnapshotRestore(owner: Owner, input: SnapshotIdentity, signal: AbortSignal) {
+  const snapshot = await requireMcpSnapshot(owner, input, signal)
+  assertMcpBackupProject(JSON.parse(snapshot.source.data))
   return snapshot
 }
 
@@ -103,7 +109,8 @@ export async function restoreMcpSnapshot(owner: Owner, auth: McpAuthorization, i
   const { source } = await requireMcpSnapshot(owner, input, auth.signal)
   assertMcpAuthorization(auth)
   const projectId = await useBackupStore.getState().restoreSnapshot(input.snapshotId, {
-    source, destinationWorkspaceUid, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth),
+    source, destinationWorkspaceUid, validateRestoreSource: assertMcpBackupProject,
+    assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth),
   })
   const actual = await readMcpWorkspaceByUid(destinationWorkspaceUid)
   if (actual?.projectId !== projectId) throw Error('The restored workspace could not be verified.')

@@ -6,6 +6,7 @@ import {
 } from '../storage/folder-handle-store'
 import { bindCreatedProjectStorageWorkspace } from '../storage/project-storage-workspace'
 import { assertMcpAuthorization, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertMcpBackupProject } from './backup'
 import type { McpReceipt } from './receipts'
 import { assertMcpMemoryWorkspaceEnabled } from './folder-sync'
 import { readMcpPendingWorkspacePackage, readMcpWorkspacePackageImport } from './workspace-package'
@@ -34,7 +35,7 @@ export function mcpFolderRestoreOrigin(row: McpReceipt): McpFolderRestoreOrigin 
 const differentSource = () => new McpActionError('conflict', 'The selected directory does not match the original workspace restore.')
 
 async function inspectFolder(handle: FileSystemDirectoryHandle) {
-  const { pkg, preview } = await inspectWorkspaceFolderRestoreV1(handle)
+  const { pkg, preview } = await inspectWorkspaceFolderRestoreV1(handle, assertMcpBackupProject)
   const sourceSha256 = await hashCanonicalValue(pkg.files.map(({ relativePath, textHash }) => [relativePath, textHash]))
   return { preview, sourceSha256 }
 }
@@ -121,6 +122,7 @@ export async function importMcpFolder(auth: McpAuthorization, prepared: Prepared
       operationId,
       sourceSha256: origin.sourceSha256,
       recoverOperationId: prepared.origin?.operationId,
+      validateRestoreSource: assertMcpBackupProject,
       assertCommitAuthority: () => {
         assertMcpAuthorization(auth)
         assertMcpMemoryWorkspaceEnabled()

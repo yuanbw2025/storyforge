@@ -35,7 +35,7 @@ import {
   readAuthorizedWorkspace, type McpAuthorization,
 } from './authorization'
 import { hashMcpFile, McpAttachments } from './attachments'
-import { importMcpBackup, prepareMcpBackup, readMcpWorkspaceByUid, type PreparedMcpBackup } from './backup'
+import { importMcpBackup, legacyBackupRestoreOutsideScope, prepareMcpBackup, readMcpWorkspaceByUid, type PreparedMcpBackup } from './backup'
 import type { PreparedMcpBackupFolder } from './backup-folder'
 import type { PreparedMcpDocument, PreparedMcpDocumentOriginalRestore } from './document-import'
 import { assertMcpActualModel, captureMcpModel, readMcpConfirmedModelConfig } from './model'
@@ -2304,6 +2304,7 @@ export class McpApplication {
   private async inspect(row: McpReceipt): Promise<McpResult> {
     const result = mcpReceiptResult(row)
     if (!supportsMcpReceipt(row)) return result
+    if (legacyBackupRestoreOutsideScope(row.name, result.result)) return { ...issue(mcpUnavailable()), operationId: row.id }
     if (row.state === 'awaiting_author' && row.actionSchemaHash) {
       const definition = this.receiptActionDefinition(row.name)
       const issue = mcpPendingSchemaIssue(row, definition && await hashCanonicalValue(definition.inputSchema))
@@ -4446,9 +4447,10 @@ export class McpApplication {
     if (command.name === 'storyforge_project_snapshot_create') pending.snapshot = { label: command.args.label }
     if (command.name === 'storyforge_project_snapshot_export' || command.name === 'storyforge_project_snapshot_restore'
       || command.name === 'storyforge_project_snapshot_delete') {
-      const { requireMcpSnapshot } = await import('./snapshots')
+      const { requireMcpSnapshot, requireMcpSnapshotRestore } = await import('./snapshots')
       const owner = await readAuthorizedWorkspace(this.auth)
-      pending.snapshot = (await requireMcpSnapshot(owner, command.args, this.auth.signal)).detail
+      const requireSnapshot = command.name === 'storyforge_project_snapshot_restore' ? requireMcpSnapshotRestore : requireMcpSnapshot
+      pending.snapshot = (await requireSnapshot(owner, command.args, this.auth.signal)).detail
     }
     await this.prepareManuscriptAndNodeReview(command, pending)
     await this.prepareWorldAndContinuityReview(command, pending)

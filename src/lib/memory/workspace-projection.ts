@@ -2018,6 +2018,7 @@ interface WorkspacePackageCommitV1 {
   operationId: string
   sourceSha256: string
   recoverOperationId?: string
+  validateRestoreSource?: (backup: ProjectExportData) => void
   assertCommitAuthority: () => void
 }
 
@@ -2045,6 +2046,7 @@ async function restoreWorkspaceFromSourceV1(
 ): Promise<RestoredWorkspaceV1> {
   const { backup, workspaceUid, manifest, portableBindings } = await prepareWorkspaceRestoreSourceV1(sourceRoot, options?.workspaceUid)
   const authority = options?.authority
+  authority?.validateRestoreSource?.(backup)
   const identity = options && authority ? {
     operationId: authority.recoverOperationId ?? authority.operationId, sourceSha256: authority.sourceSha256, packageHash: options.packageHash,
   } : undefined
@@ -2375,8 +2377,10 @@ async function readWorkspaceFolderPackageV1(root: FileSystemDirectoryHandle) {
   return workspacePackageFromFilesV1(manifest.workspaceUid, files)
 }
 
-export async function inspectWorkspaceFolderRestoreV1(root: FileSystemDirectoryHandle) {
-  return inspectWorkspacePackageImportV1(await readWorkspaceFolderPackageV1(root))
+export async function inspectWorkspaceFolderRestoreV1(
+  root: FileSystemDirectoryHandle, validateRestoreSource?: WorkspacePackageCommitV1['validateRestoreSource'],
+) {
+  return inspectWorkspacePackageImportV1(await readWorkspaceFolderPackageV1(root), validateRestoreSource)
 }
 
 async function validateWorkspacePackageV1(input: unknown): Promise<WorkspacePackageV1> {
@@ -2444,9 +2448,10 @@ export async function importWorkspacePackageV1(
 }
 
 /** A read-only preflight for the package and its native recovery capsule. */
-export async function inspectWorkspacePackageImportV1(input: unknown) {
+export async function inspectWorkspacePackageImportV1(input: unknown, validateRestoreSource?: WorkspacePackageCommitV1['validateRestoreSource']) {
   const pkg = await validateWorkspacePackageV1(input)
   const source = await prepareWorkspaceRestoreSourceV1(packageDirectoryHandleV1(pkg), pkg.workspaceUid)
+  validateRestoreSource?.(source.backup)
   const existing = await db.projects.where('workspaceUid').equals(pkg.workspaceUid).first()
   return { pkg, preview: {
     projectName: (source.backup.project as Project).name, workspaceUid: pkg.workspaceUid, packageHash: pkg.packageHash,

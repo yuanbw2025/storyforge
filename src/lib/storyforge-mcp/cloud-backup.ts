@@ -62,7 +62,8 @@ export async function prepareMcpGistRestore(source: McpCloudBackupSource, auth: 
   const revision = requestedRevision ?? (await listGistRevisions(source.gistId, source.pat, options).catch(() => { throw unusable() }))[0]?.version
   if (!revision || !gistRevisionPattern.test(revision)) throw mcpUnavailable()
   const file = await readGistBackupFile(source.gistId, source.pat, revision, options).catch(() => { throw unusable() })
-  const backup = await prepareMcpBackup(file).catch(() => {
+  const backup = await prepareMcpBackup(file).catch(error => {
+    if (error instanceof McpActionError) throw error
     throw new McpActionError('invalid_input', 'The selected GitHub revision is not a valid StoryForge workspace backup.')
   })
   return { backup, source, review: { revision, sourceSha256: backup.digest, filename: backup.fileName,

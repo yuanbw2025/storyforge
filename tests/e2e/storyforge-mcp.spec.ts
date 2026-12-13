@@ -4294,6 +4294,161 @@ test('MCP imports a user-selected native backup once and recovers its real works
   }
 })
 
+test('MCP keeps finished product archives outside the project import grant', async ({ page }) => {
+  test.setTimeout(95_000)
+  await openHome(page)
+  const draft = await createFixture(page, 'independent-work', '潮汐手稿')
+  const archived = await page.evaluate(async draftProjectId => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const backupPath = '/storyforge/src/lib/export/json-export.ts'
+    const projectionPath = '/storyforge/src/lib/memory/workspace-projection.ts'
+    const lifecyclePath = '/storyforge/src/lib/workspace/lifecycle.ts'
+    const worksPath = '/storyforge/src/lib/workspace/works.ts'
+    const backupStorePath = '/storyforge/src/stores/backup.ts'
+    const dbPath = '/storyforge/src/lib/db/schema.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { exportProjectJSON } = await import(backupPath) as typeof import('../../src/lib/export/json-export')
+    const { buildWorkspaceSelfCheckReportV1, exportWorkspacePackageFromProjectV1, synchronizeProjectChangesToFolderV1 } =
+      await import(projectionPath) as typeof import('../../src/lib/memory/workspace-projection')
+    const { deleteWorkspace } = await import(lifecyclePath) as typeof import('../../src/lib/workspace/lifecycle')
+    const { createWorldWork, switchActiveWork } = await import(worksPath) as typeof import('../../src/lib/workspace/works')
+    const { useBackupStore } = await import(backupStorePath) as typeof import('../../src/stores/backup')
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const { scope } = await createWorkspace({ name: '雾港互动成品', description: '', genres: [],
+      status: 'drafting', targetWordCount: 0 }, { purpose: 'independent-work', kind: 'avg' })
+    const finished = await exportProjectJSON(scope.projectId)
+    const packed = await exportWorkspacePackageFromProjectV1(scope.projectId)
+    const storage = await navigator.storage.getDirectory()
+    const recovery = await storage.getDirectoryHandle('成品恢复源', { create: true })
+    const { plan } = await buildWorkspaceSelfCheckReportV1(scope.projectId, recovery)
+    await synchronizeProjectChangesToFolderV1({ projectId: scope.projectId, root: recovery, expectedPlanHash: plan.planHash })
+    await deleteWorkspace(scope.projectId)
+    const authorWorkId = (await db.projects.get(draftProjectId))!.activeWorkId!
+    const companion = await createWorldWork(draftProjectId, { title: '同工作区的互动成品', kind: 'avg' })
+    const authorBackup = await exportProjectJSON(draftProjectId)
+    await switchActiveWork(draftProjectId, companion.id!)
+    const snapshotId = await useBackupStore.getState().createSnapshot(draftProjectId, '历史活动作品是互动成品', 'manual')
+    await switchActiveWork(draftProjectId, authorWorkId)
+    const folder = await storage.getDirectoryHandle('混合备份', { create: true })
+    for (const [name, backup] of [['storyforge-author.json', authorBackup], ['storyforge-finished.json', finished]] as const) {
+      const stream = await (await folder.getFileHandle(name, { create: true })).createWritable()
+      await stream.write(JSON.stringify(backup))
+      await stream.close()
+    }
+    Object.defineProperty(window, 'showDirectoryPicker', { configurable: true, value: ({ id }: { id: string }) =>
+      id === 'storyforge-json-backup-import' ? Promise.resolve(folder) : Promise.resolve(recovery) })
+    return { finished, packed, authorBackup, snapshotId }
+  }, draft.projectId)
+  const countProjects = () => page.evaluate(async () => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return db.projects.count()
+  })
+  let client = await connect(page, '授权导入新工作区')
+  try {
+    const root = await invoke(client, 'project_import_backup', { requestKey: 'project-scope-native-backup' })
+    expect(root.state).toBe('awaiting_author')
+    const operationId = root.operationId!
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const input = dialog.getByLabel('选择 MCP 导入备份')
+    const confirm = dialog.getByRole('button', { name: '确认导入', exact: true })
+    await input.setInputFiles({ name: 'complete-avg-backup.json', mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(archived.finished)) })
+    await expect.poll(async () => {
+      const preview = await invoke(client, 'operation_get', { operationId })
+      return (await dialog.getByRole('alert').allTextContents())[0] ?? preview.result?.projectName
+    }).toMatch(/creation project/)
+    expect((await invoke(client, 'operation_get', { operationId })).result).toBeUndefined()
+    await expect(confirm).toBeDisabled()
+    expect(await countProjects()).toBe(1)
+
+    await input.setInputFiles({ name: 'authoring-project-backup.json', mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(archived.authorBackup)) })
+    await expect(confirm).toBeEnabled()
+    await confirm.click()
+    const imported = await waitForOperation(client, operationId, 'committed')
+    expect(imported.result).toMatchObject({
+      workspace: { purpose: 'independent-work', work: { kind: 'novel', title: '潮汐手稿' } },
+    })
+    const copy = imported.result?.workspace as { projectId: number }
+    const preservedKinds = await page.evaluate(async projectId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return (await db.works.where('projectId').equals(projectId).toArray()).map(work => work.kind).sort()
+    }, copy.projectId)
+    expect(preservedKinds).toEqual(['avg', 'novel'])
+    expect(await countProjects()).toBe(2)
+
+    const cancel = (id: string) => invoke(client, 'operation_cancel', { operationId: id })
+    const packageRequest = await invoke(client, 'project_import_workspace_package', { requestKey: 'project-scope-package' })
+    expect(packageRequest.state).toBe('awaiting_author')
+    await dialog.getByLabel('选择 MCP 工作区包').setInputFiles({ name: 'finished.storyforge.json', mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(archived.packed)) })
+    await expect(dialog.getByRole('alert')).toContainText('creation project')
+    await expect(confirm).toBeDisabled()
+    expect((await invoke(client, 'operation_get', { operationId: packageRequest.operationId })).result).toBeUndefined()
+    expect((await cancel(packageRequest.operationId!)).state).toBe('cancelled')
+
+    await setMemoryWorkspace(page, true)
+    const capsule = await invoke(client, 'project_import_folder', { requestKey: 'project-scope-recovery-folder' })
+    expect(capsule.state).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '选择 MCP 工作区文件夹', exact: true }).click()
+    await expect(dialog.getByRole('alert')).toContainText('creation project')
+    await expect(dialog.getByRole('button', { name: '确认执行', exact: true })).toBeDisabled()
+    expect((await invoke(client, 'operation_get', { operationId: capsule.operationId })).result).toBeUndefined()
+    expect((await cancel(capsule.operationId!)).state).toBe('cancelled')
+
+    const groupArgs = { requestKey: 'project-scope-backup-folder' }
+    const group = await invoke(client, 'project_import_backup_folder', groupArgs)
+    expect(group.state).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '选择备份文件夹', exact: true }).click()
+    await expect(dialog.getByRole('checkbox')).toHaveCount(1)
+    await dialog.getByRole('checkbox', { name: /storyforge-author.json/ }).check()
+    await confirm.click()
+    const grouped = await waitForOperation(client, group.operationId!, 'committed')
+    const restored = grouped.result?.imported as { fileName: string; workspace: { projectId: number } }[]
+    expect(restored.map(item => item.fileName)).toEqual(['storyforge-author.json'])
+    await page.evaluate(async projectId => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const worksPath = '/storyforge/src/lib/workspace/works.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const { switchActiveWork } = await import(worksPath) as typeof import('../../src/lib/workspace/works')
+      const companion = await db.works.where('projectId').equals(projectId).filter(work => work.kind === 'avg').first()
+      await switchActiveWork(projectId, companion!.id!)
+    }, restored[0].workspace.projectId)
+    const scopedGroup = await invoke(client, 'operation_get', { operationId: group.operationId })
+    expect(scopedGroup).toMatchObject({ state: 'committed', result: {
+      imported: [{ fileName: 'storyforge-author.json', workspaceUnavailable: true }], remaining: [],
+    } })
+    expect((scopedGroup.result?.imported as object[])[0]).not.toHaveProperty('workspace')
+    expect(await invoke(client, 'project_import_backup_folder', groupArgs)).toEqual(scopedGroup)
+    expect(await countProjects()).toBe(3)
+
+    const legacyArgs = { requestKey: 'historical-finished-backup-receipt' }
+    const legacy = await invoke(client, 'project_import_backup', legacyArgs)
+    expect(legacy.state).toBe('awaiting_author')
+    await changeMcpReceiptFixture(page, legacy.operationId!, { state: 'committed', result: {
+      workspace: { work: { kind: 'avg', title: '雾港互动成品' } },
+    } })
+    for (const reply of [await invoke(client, 'operation_get', { operationId: legacy.operationId }),
+      await invoke(client, 'project_import_backup', legacyArgs)]) {
+      expect(reply.state).toBe('not_available')
+      expect(reply.result).toBeUndefined()
+    }
+
+    await client.close()
+    await page.goto('./home/settings?project=' + draft.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    const snapshot = await invoke(client, 'project_snapshot_get', { snapshotId: archived.snapshotId })
+    expect(snapshot.state).toBe('available')
+    const ignored = await invoke(client, 'project_snapshot_restore', { snapshotId: archived.snapshotId,
+      sourceSha256: snapshot.result?.sourceSha256, requestKey: 'project-scope-snapshot-restore' })
+    expect(ignored.state).toBe('not_available')
+    await expect(dialog).toBeHidden()
+    expect(await countProjects()).toBe(3)
+  } finally { await client.close() }
+})
+
 test('MCP imports only selected native backups from a folder and resumes without duplicating copies', async ({ page }) => {
   test.setTimeout(95_000)
   await openHome(page)
@@ -29926,14 +30081,28 @@ test('MCP restores the approved GitHub backup revision into its own workspace', 
     const owner = await make('石桥云备份', '作者留在云端旧版的原句。')
     const other = await make('其它云备份', '属于另外一部作品。')
     const makeBytes = async (projectId: number) => JSON.stringify(await exportProjectJSON(projectId), null, 2).replaceAll('\n', '\r\n') + '\r\n'
-    return { owner, other, original: await makeBytes(owner.projectId), foreign: await makeBytes(other.projectId) }
+    const original = await makeBytes(owner.projectId)
+    const worksPath = '/storyforge/src/lib/workspace/works.ts'
+    const { createWorldWork, switchActiveWork } = await import(worksPath) as typeof import('../../src/lib/workspace/works')
+    const product = await createWorldWork(owner.projectId, { title: '历史互动成品', kind: 'avg' })
+    await switchActiveWork(owner.projectId, product.id!)
+    const finished = await makeBytes(owner.projectId)
+    await switchActiveWork(owner.projectId, owner.workId)
+    return { owner, other, original, finished, foreign: await makeBytes(other.projectId) }
   })
   const gistId = 'de98e8fbb7a31b76f782'
   const oldRevision = 'a'.repeat(40), newRevision = 'b'.repeat(40), foreignRevision = 'c'.repeat(40)
+  const finishedRevision = 'd'.repeat(40)
   const filename = 'storyforge-石桥云备份.json'
   const account = 'storyforge-backup-fixture'
   const originalDigest = createHash('sha256').update(fixture.original).digest('hex')
   const rawUrl = `https://gist.githubusercontent.com/${account}/${gistId}/raw/${'1'.repeat(40)}/${encodeURIComponent(filename)}`
+  const filesByRevision = new Map([
+    [oldRevision, { filename, truncated: true, raw_url: rawUrl }],
+    [newRevision, { filename, content: fixture.original.replace('云端旧版', '云端新版') }],
+    [foreignRevision, { filename, content: fixture.foreign }],
+    [finishedRevision, { filename, content: fixture.finished }],
+  ])
   const history = [newRevision, oldRevision].map((version, index) => ({ version,
     committed_at: `2026-11-${24 - index}T12:00:00Z`, change_status: { additions: index + 1, deletions: 0 } }))
   const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization,accept' }
@@ -29948,11 +30117,10 @@ test('MCP restores the approved GitHub backup revision into its own workspace', 
     expect(route.request().method()).toBe('GET')
     const root = `/gists/${gistId}`
     const revision = path === root ? latest : path.slice(root.length + 1)
-    if (!path.startsWith(root) || ![oldRevision, newRevision, foreignRevision].includes(revision)) {
+    const file = filesByRevision.get(revision)
+    if (!path.startsWith(root) || !file) {
       return route.fulfill({ headers: cors, status: 404, json: {} })
     }
-    const file = revision === oldRevision ? { filename, truncated: true, raw_url: rawUrl }
-      : { filename, content: revision === foreignRevision ? fixture.foreign : fixture.original.replace('云端旧版', '云端新版') }
     return route.fulfill({ headers: cors, json: { id: gistId, public: false, owner: { login: account }, files: { [filename]: file },
       history: latest === oldRevision ? history.slice(1) : history } })
   })
@@ -29986,6 +30154,10 @@ test('MCP restores the approved GitHub backup revision into its own workspace', 
     expect(JSON.stringify(revisions)).not.toMatch(/fixture-gist-token|de98e8fbb7a31b76f782/)
     const restore = (revision: string, requestKey: string) => invoke(client, 'project_cloud_backup_restore', { revision, requestKey })
     expect((await restore(foreignRevision, 'reject-foreign-cloud-backup')).state).toBe('not_available')
+    expect(await restore(finishedRevision, 'reject-finished-cloud-backup')).toMatchObject({
+      state: 'not_available', message: expect.stringContaining('creation project'),
+    })
+    await expect(dialog).toBeHidden()
     const before = await countWorkspaces()
     const disconnected = await restore(oldRevision, 'disconnect-before-approving-cloud-restore')
     expect(disconnected.state).toBe('awaiting_author')

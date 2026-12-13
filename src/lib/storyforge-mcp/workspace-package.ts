@@ -3,7 +3,7 @@ import { readProjectJSONFile } from '../export/json-file'
 import { importWorkspacePackageV1, inspectWorkspacePackageImportV1, readPendingWorkspacePackageRestoreV1 } from '../memory/workspace-projection'
 import { createNarrativeSha256V1 } from '../narrative-domain/sha256'
 import { assertMcpAuthorization, McpActionError, type McpAuthorization } from './authorization'
-import { readMcpWorkspaceByUid } from './backup'
+import { assertMcpBackupProject, readMcpWorkspaceByUid } from './backup'
 
 export async function prepareMcpWorkspacePackage(file: File, signal: AbortSignal, recoverOperationId?: string) {
   const hash = createNarrativeSha256V1()
@@ -12,7 +12,7 @@ export async function prepareMcpWorkspacePackage(file: File, signal: AbortSignal
       signal.throwIfAborted()
       hash.update(bytes)
     })
-    const { pkg, preview } = await inspectWorkspacePackageImportV1(wire)
+    const { pkg, preview } = await inspectWorkspacePackageImportV1(wire, assertMcpBackupProject)
     const digest = hash.digestHex()
     if (recoverOperationId && !await readPendingWorkspacePackageRestoreV1(pkg.workspaceUid, {
       operationId: recoverOperationId, packageHash: pkg.packageHash, sourceSha256: digest,
@@ -51,7 +51,8 @@ export async function importMcpWorkspacePackage(auth: McpAuthorization, file: Pr
   assertMcpAuthorization(auth)
   if (file.preview.alreadyExists && !file.recoverOperationId) throw new McpActionError('conflict', 'This workspace already exists in StoryForge.')
   const restored = await importWorkspacePackageV1(file.pkg, {
-    operationId, sourceSha256: file.digest, recoverOperationId: file.recoverOperationId, assertCommitAuthority: () => assertMcpAuthorization(auth),
+    operationId, sourceSha256: file.digest, recoverOperationId: file.recoverOperationId,
+    validateRestoreSource: assertMcpBackupProject, assertCommitAuthority: () => assertMcpAuthorization(auth),
   })
   const actual = await readMcpWorkspacePackageImport(file.pkg.workspaceUid, file.pkg.packageHash, file.digest, operationId)
   if (actual?.workspace.projectId !== restored.projectId) throw Error('The native workspace package restoration could not be verified.')

@@ -43,6 +43,11 @@ interface SnapshotCommitAuthority {
   assertCommitAuthority: () => Promise<void>
 }
 
+interface SnapshotRestoreAuthority extends SnapshotCommitAuthority {
+  destinationWorkspaceUid: string
+  validateRestoreSource?: (backup: unknown) => void
+}
+
 type SnapshotCreationAuthority = { operationId?: string; assertCommitAuthority: () => Promise<void> }
 
 export const AUTHOR_AUTO_BACKUP_LABEL = '作者重试自动快照'
@@ -94,7 +99,7 @@ interface BackupStore {
   deleteSnapshot: (id: number, authority?: SnapshotCommitAuthority) => Promise<void>
 
   /** 从快照恢复 — 返回新创建的项目 ID */
-  restoreSnapshot: (snapshotId: number, authority?: SnapshotCommitAuthority & { destinationWorkspaceUid: string }) => Promise<number>
+  restoreSnapshot: (snapshotId: number, authority?: SnapshotRestoreAuthority) => Promise<number>
 
   /** 清理旧快照（保留最新 MAX 条） */
   pruneSnapshots: (projectId: number, expectedWorkspaceUid?: string) => Promise<void>
@@ -262,6 +267,7 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
     if (authority) assertExactSnapshot(snap, authority.source)
 
     const exportData = JSON.parse(snap.data)
+    authority?.validateRestoreSource?.(exportData)
     const newProjectId = await importProjectJSON(exportData, authority && {
       destinationWorkspaceUid: authority.destinationWorkspaceUid,
       finalizeInTransaction: async () => {

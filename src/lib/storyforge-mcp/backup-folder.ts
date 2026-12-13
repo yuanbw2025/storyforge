@@ -17,6 +17,14 @@ async function readOriginal(auth: McpAuthorization, id: string) {
   return plan
 }
 
+async function readBackupFolderDestination(workspaceUid: string) {
+  try { return { workspace: await readMcpWorkspaceByUid(workspaceUid), unavailable: false } }
+  catch (error) {
+    if (error instanceof McpActionError && error.state === 'not_available') return { workspace: undefined, unavailable: true }
+    throw error
+  }
+}
+
 export async function readMcpBackupFolderProgress(auth: McpAuthorization, originalOperationId: string) {
   const plan = await readOriginal(auth, originalOperationId)
   const committed = new Set(plan.committedWorkspaceUids)
@@ -24,13 +32,14 @@ export async function readMcpBackupFolderProgress(auth: McpAuthorization, origin
   const remaining: McpBackupFolderEntry[] = []
   for (const { workspaceUid, ...source } of plan.entries) {
     assertMcpAuthorization(auth)
-    const workspace = await readMcpWorkspaceByUid(workspaceUid)
-    if (workspace) {
+    const { workspace, unavailable } = await readBackupFolderDestination(workspaceUid)
+    if (workspace || unavailable) {
       if (!committed.has(workspaceUid)) {
         assertMcpAuthorization(auth)
         if (!await recordMcpBackupFolderCommit(auth.scopeKey, originalOperationId, workspaceUid)) throw mcpUnavailable()
       }
-      imported.push({ ...source, workspaceUid, workspace, path: '/home/data?project=' + workspace.projectId })
+      imported.push(workspace ? { ...source, workspaceUid, workspace, path: '/home/data?project=' + workspace.projectId }
+        : { ...source, workspaceUid, workspaceUnavailable: true as const })
     } else if (committed.has(workspaceUid)) {
       imported.push({ ...source, workspaceUid, workspaceRemoved: true as const })
     } else {
@@ -97,7 +106,8 @@ export async function importMcpBackupFolder(auth: McpAuthorization, prepared: Pr
       || approved.sourceSha256 !== entry.sourceSha256) throw mcpUnavailable()
     const latest = await readOriginal(auth, originalOperationId)
     if (latest.committedWorkspaceUids?.includes(entry.workspaceUid)) continue
-    if (!await readMcpWorkspaceByUid(entry.workspaceUid)) {
+    const destination = await readBackupFolderDestination(entry.workspaceUid)
+    if (!destination.workspace && !destination.unavailable) {
       if (!await folderPermissionGranted(prepared.handle, false)) throw mcpUnavailable()
       const backup = await prepared.handle.getFileHandle(entry.fileName).then(file => file.getFile())
         .then(prepareMcpBackup).catch(() => undefined)
@@ -106,7 +116,8 @@ export async function importMcpBackupFolder(auth: McpAuthorization, prepared: Pr
       try {
         await importMcpBackup(auth, backup, entry.workspaceUid)
       } catch (error) {
-        if (!await readMcpWorkspaceByUid(entry.workspaceUid)) throw error
+        const observed = await readBackupFolderDestination(entry.workspaceUid)
+        if (!observed.workspace && !observed.unavailable) throw error
       }
     }
     if (!await recordMcpBackupFolderCommit(auth.scopeKey, originalOperationId, entry.workspaceUid)) {
