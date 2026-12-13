@@ -4974,6 +4974,159 @@ test('MCP restores the verified portable workspace package only for its missing 
   } finally { await client.close() }
 })
 
+test('MCP restores a lost document archive and resumes the same native candidate', async ({ page }) => {
+  test.setTimeout(100_000)
+  const baseUrl = 'https://storyforge-restored-original-fixture.invalid/v1'
+  const model = 'storyforge-restored-original-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'restored-original-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const source = '北桥原件\r\n\r\n船夫把铜灯挂在桅杆上。\r\n'
+  const digest = createHash('sha256').update(source).digest('hex')
+  const name = '北桥原件.txt'
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    calls++
+    expect((route.request().postDataJSON() as { messages: { content: string }[] }).messages.some(item => item.content.includes(source))).toBe(true)
+    const content = JSON.stringify({ worldview: { worldOrigin: '北桥用铜灯标记本镇的渡口。' } })
+    await route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 200, completion_tokens: 40, total_tokens: 240 } } })
+  })
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '原件恢复项目')
+  await page.goto('./home/settings?project=' + projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const input = dialog.getByLabel('选择 MCP 解析文档')
+  const action = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const restore = dialog.getByRole('button', { name: '确认恢复原件', exact: true })
+  const select = (contents: string, filename = name) =>
+    input.setInputFiles({ name: filename, mimeType: 'text/plain', buffer: Buffer.from(contents) })
+  const nativeFile = (sessionId: number, replace?: 'delete' | 'corrupt') => page.evaluate(async ({ sessionId, replace }) => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    if (replace === 'delete') await db.importFiles.delete(sessionId)
+    else if (replace === 'corrupt') {
+      const session = (await db.importSessions.get(sessionId))!
+      const blob = new Blob(['损坏的临时原件'], { type: 'text/plain' })
+      await db.importFiles.put({ sessionId, filename: session.filename, fileHash: session.fileHash, blob, fileSize: blob.size, createdAt: Date.now() })
+    }
+    const row = await db.importFiles.get(sessionId)
+    return row ? { filename: row.filename, text: await row.blob.text() } : null
+  }, { sessionId, replace })
+  try {
+    const starting = await invoke(client, 'document_import_prepare', { requestKey: 'restore-original-prepare', target: { kind: 'project' } })
+    await select(source)
+    await dialog.getByRole('button', { name: '确认导入', exact: true }).click()
+    const prepared = await waitForOperation(client, starting.operationId!, 'committed')
+    const sessionId = prepared.result!.sessionId as number
+    const status = async () => (await invoke(client, 'document_import_get', { sessionId })).result!
+    const parsed = await invoke(client, 'document_import_parse_next', {
+      sessionId, chunkIndex: 0, sourceTextHash: digest, requestKey: 'restore-original-parse-once',
+    })
+    await action()
+    const candidate = await waitForOperation(client, parsed.operationId!, 'candidate_ready')
+    const originalStatus = await status()
+    expect(await nativeFile(sessionId, 'delete')).toBeNull()
+    const publicRead = { sessionId, expectedSha256: digest, requestKey: 'restored-original-disclosure' }
+    expect(await invoke(client, 'document_import_original_export', publicRead)).toMatchObject({ state: 'not_available' })
+    const adopt = { sessionId, chunkIndex: 0, candidateHash: candidate.result!.candidateHash }
+    const withoutOriginal = await invoke(client, 'document_import_candidate_adopt', { ...adopt, requestKey: 'restore-original-adopt-too-soon' })
+    await action()
+    await waitForOperation(client, withoutOriginal.operationId!, 'conflict')
+
+    const restoreArgs = { sessionId, expectedUpdatedAt: originalStatus.updatedAt }
+    const stale = await invoke(client, 'document_import_original_restore', { ...restoreArgs, requestKey: 'restore-original-archive-race' })
+    expect(stale.state).toBe('awaiting_author')
+    await select('不同的原始文件。')
+    await expect(dialog.getByRole('alert')).toContainText('SHA-256 不一致')
+    await expect(restore).toBeDisabled()
+    expect(await nativeFile(sessionId)).toBeNull()
+    await select(source, '改名后的副本.txt')
+    await expect(dialog).toContainText('原件字节摘要一致')
+    const damaged = await nativeFile(sessionId, 'corrupt')
+    await restore.click()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect(await nativeFile(sessionId)).toEqual(damaged)
+
+    const interrupted = await invoke(client, 'document_import_original_restore', { ...restoreArgs, requestKey: 'restore-original-receipt-fault' })
+    await select(source)
+    await page.evaluate(() => import('/storyforge/src/lib/db/schema.ts').then(({ db }) => {
+      const interrupt = () => {
+        db.workNoteOperationReceipts.hook('creating').unsubscribe(interrupt)
+        document.body.dataset.originalRestoreFault = 'triggered'
+        throw Error('Fixture interrupted the restore receipt.')
+      }
+      db.workNoteOperationReceipts.hook('creating').subscribe(interrupt)
+    }))
+    await restore.click()
+    await waitForOperation(client, interrupted.operationId!, 'needs_verification')
+    await expect(page.locator('body')).toHaveAttribute('data-original-restore-fault', 'triggered')
+    expect(await nativeFile(sessionId)).toEqual(damaged)
+
+    const request = { ...restoreArgs, requestKey: 'restore-original-correct-source' }
+    const stage = await invoke(client, 'document_import_original_restore', request)
+    await select(source, '改名后的副本.txt')
+    await restore.click()
+    const committed = await waitForOperation(client, stage.operationId!, 'committed')
+    expect(committed.result).toMatchObject({ sessionId, filename: name, sourceSha256: digest, verification: 'original-bytes' })
+    expect(await nativeFile(sessionId)).toEqual({ filename: name, text: source })
+    expect(await status()).toEqual(originalStatus)
+    expect(calls).toBe(1)
+    await simulateMcpReplyLoss(page, stage.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect(await invoke(client, 'document_import_original_restore', request)).toEqual(committed)
+    const read = await invoke(client, 'document_import_original_export', { ...publicRead, requestKey: 'restored-original-verified-disclosure' })
+    await action()
+    const exported = await waitForOperation(client, read.operationId!, 'completed')
+    expect(await readMcpAttachment(client, exported.result!.attachment as McpTestAttachment)).toEqual(Buffer.from(source))
+    const confirming = await invoke(client, 'document_import_candidate_adopt', { ...adopt, requestKey: 'adopt-restored-native-candidate' })
+    await action()
+    expect((await waitForOperation(client, confirming.operationId!, 'committed')).result).toMatchObject({ sessionId, status: 'done' })
+    expect(calls).toBe(1)
+
+    const oldText = '\uFEFF旧笔记\n只留下了冻结的分块摘要。'
+    const older = await page.evaluate(async ({ sessionId, oldText }) => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts', storePath = '/storyforge/src/stores/import-session.ts'
+      const chunkerPath = '/storyforge/src/lib/import/chunker.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const { hashImportChunkTextV1, useImportSessionStore } = await import(storePath) as typeof import('../../src/stores/import-session')
+      const { quickHash } = await import(chunkerPath) as typeof import('../../src/lib/import/chunker')
+      const original = (await db.importSessions.get(sessionId))!
+      const store = useImportSessionStore.getState()
+      const id = await store.create({ projectId: original.projectId, targetScope: original.targetScope,
+        filename: '未命名文档', importTarget: 'project', status: 'pending', fileHash: quickHash(oldText),
+        totalChars: oldText.length, totalChunks: 1, chunkSize: oldText.length, merged: {}, rollingContext: '',
+        chunks: [{ index: 0, startChar: 0, endChar: oldText.length, charCount: oldText.length, status: 'pending', attempts: 0,
+          sourceTextHash: await hashImportChunkTextV1(oldText) }],
+      })
+      return { sessionId: id, expectedUpdatedAt: (await db.importSessions.get(id))!.updatedAt }
+    }, { sessionId, oldText })
+    const oldRequest = { ...older, source: 'paste', requestKey: 'restore-original-legacy-pasted' }
+    const oldStage = await invoke(client, 'document_import_original_restore', oldRequest)
+    const paste = dialog.getByLabel('粘贴 MCP 原文')
+    const preview = dialog.getByRole('button', { name: '预览粘贴内容' })
+    await paste.fill('不是原来的文本。')
+    await preview.click()
+    await expect(dialog.getByRole('alert')).toContainText('分块范围或摘要不一致')
+    await expect(restore).toBeDisabled()
+    await paste.fill(oldText)
+    await preview.click()
+    await expect(dialog).toContainText('旧会话按已保存的分块及文本摘要核对')
+    await restore.click()
+    expect((await waitForOperation(client, oldStage.operationId!, 'committed')).result).toMatchObject({
+      sessionId: older.sessionId, verification: 'frozen-ranges', filename: '粘贴内容.txt',
+      sourceSha256: createHash('sha256').update(oldText).digest('hex'),
+    })
+    expect((await invoke(client, 'document_import_get', { sessionId: older.sessionId })).result?.sourceSha256).toBeUndefined()
+  } finally { await client.close() }
+})
+
 test('MCP imports author-pasted manuscripts and recovers the exact pasted document source', async ({ page }) => {
   test.setTimeout(90_000)
   const baseUrl = 'https://storyforge-pasted-document-fixture.invalid/v1'

@@ -45,7 +45,7 @@ interface ImportSessionStore {
 
   // ── Phase 18 方案 A：Blob 持久化 ────────────────────────────
   /** 把上传的 File / Blob 作为原文存档（免得浏览器关了要重传） */
-  saveBlob: (sessionId: number, filename: string, blob: Blob, fileHash: string) => Promise<void>
+  saveBlob: (sessionId: number, filename: string, blob: Blob, fileHash: string, approved?: ImportOriginalRestoreApprovalV1) => Promise<void>
   /** 读取 Blob 存档 */
   loadBlob: (sessionId: number) => Promise<ImportFileBlob | null>
   /** 显式删除 Blob 存档；关闭报告或开始另一任务不等于删除原件。 */
@@ -257,6 +257,15 @@ interface ImportSessionRemovalApprovalV1 {
   recordRemoval: (transaction: Transaction) => Promise<void>
 }
 
+interface ImportOriginalRestoreApprovalV1 {
+  session: ImportSession & { id: number }
+  sourceSha256: string
+  signal: AbortSignal
+  transactionTables: readonly Table[]
+  assertBeforeSave: (transaction: Transaction) => Promise<void>
+  recordSave: (saved: ImportFileBlob, transaction: Transaction) => Promise<void>
+}
+
 export function importSessionRemovalTablesV1() {
   return scopeTransactionTables(db.importSessions, db.importLogs, db.importFiles, db.agentRuns)
 }
@@ -409,17 +418,34 @@ export const useImportSessionStore = create<ImportSessionStore>((set, get) => ({
     return rows.slice(0, limit)
   },
 
-  saveBlob: async (sessionId, filename, blob, fileHash) => {
+  saveBlob: async (sessionId, filename, blob, fileHash, approved) => {
     const row = importFileRecord(sessionId, filename, blob, fileHash)
     const expected = await db.importSessions.get(sessionId)
-    const originalSha256 = expected?.originalSha256 ? await hashNarrativeBlobV1(blob) : undefined
-    await db.transaction('rw', db.projects, db.importSessions, db.importFiles, async () => {
-      const session = await requireImportSession(sessionId)
+    const originalSha256 = expected?.originalSha256 || approved ? await hashNarrativeBlobV1(blob, approved?.signal) : undefined
+    const tables = approved ? scopeTransactionTables(db.importSessions, db.importFiles, db.worldGroups, ...approved.transactionTables)
+      : [db.projects, db.importSessions, db.importFiles]
+    await db.transaction('rw', tables, async transaction => {
+      const session = approved
+        ? await Dexie.waitFor(readImportSessionAuthorityInTransactionV1(sessionId, approved.session.projectId, approved.session))
+        : await requireImportSession(sessionId)
       if (row.fileHash !== session.fileHash || (session.originalSha256 &&
         (session.originalSha256 !== originalSha256 || session.filename !== filename))) {
         throw new ImportSessionAuthorityError('原文档案与原导入文件不一致。')
       }
-      await db.importFiles.put(row)
+      if (approved) {
+        approved.signal.throwIfAborted()
+        if (session.updatedAt !== approved.session.updatedAt || session.filename !== approved.session.filename ||
+          originalSha256 !== approved.sourceSha256) throw new ImportSessionAuthorityError('导入报告或所选原件已经变化，请重新确认。')
+        await Dexie.waitFor(approved.assertBeforeSave(transaction))
+      }
+      const originals = approved ? transaction.table<ImportFileBlob, number>(db.importFiles.name) : db.importFiles
+      await originals.put(row)
+      if (approved) {
+        const saved = await originals.get(sessionId)
+        if (!saved || saved.fileHash !== row.fileHash || saved.filename !== row.filename ||
+          saved.fileSize !== row.fileSize || saved.blob.size !== row.fileSize) throw new Error('无法核对刚恢复的原件。')
+        await Dexie.waitFor(approved.recordSave(saved, transaction))
+      }
     })
   },
 

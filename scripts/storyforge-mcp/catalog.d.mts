@@ -466,6 +466,7 @@ export interface McpToolArguments {
   storyforge_document_import_clear: RequestKey & { sessionId: number; expectedUpdatedAt: number }
   storyforge_document_import_report_export: RequestKey & { sessionId: number; expectedUpdatedAt: number }
   storyforge_document_import_original_export: RequestKey & { sessionId: number; expectedSha256?: string }
+  storyforge_document_import_original_restore: McpToolArguments['storyforge_project_import_original'] & { sessionId: number; expectedUpdatedAt: number }
   storyforge_document_reference_list: { afterReferenceId?: number }
   storyforge_document_reference_read: RequestKey & { referenceId: number; expectedUpdatedAt: number }
   storyforge_document_reference_edit: McpToolArguments['storyforge_document_reference_read'] & { changes: { title?: string; author?: string;

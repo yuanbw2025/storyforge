@@ -1,6 +1,6 @@
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
-import { cancelImportSessionInScopeV1, hashImportChunkTextV1, hasFrozenImportIdentityV1, importSessionRemovalTablesV1,
+import { cancelImportSessionInScopeV1, hashImportChunkTextV1, hasFrozenImportIdentityV1, ImportSessionAuthorityError, importSessionRemovalTablesV1,
   inspectImportSessionRemovalV1, readImportSessionAuthorityV1, useImportSessionStore, verifyImportProjectTargetGroupV1 } from '../../stores/import-session'
 import { useImportStatusStore } from '../../stores/import-status'
 import { readAgentRunV1 } from '../agent/run/event-store'
@@ -17,10 +17,11 @@ import { confirmDocumentImportChunkV1, DocumentImportReviewConflict, resolveDocu
 import { readDocumentImportChunkEvidenceV1 } from '../import/document-parse-durable'
 import { recoverFrozenImportSourceV1, registerBlobImportSourceV1, verifyBlobImportSourceV1 } from '../import/frozen-source-recovery'
 import { readOwnedImportOriginalV1 } from '../import/original-file'
-import { createPastedImportFileV1, readPastedImportTextV1 } from '../import/pasted-text-source'
+import { createPastedImportFileV1, PASTED_IMPORT_FILENAME_V1, readPastedImportTextV1 } from '../import/pasted-text-source'
 import { runPublishedReferenceAnalysisV1, runSession } from '../import/pipeline'
 import { workPath } from '../home/catalog'
 import type { ImportSession, Reference } from '../types'
+import type { ImportFileBlob } from '../types/import-file'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { hashMcpFile } from './attachments'
@@ -38,6 +39,7 @@ type Next = McpToolArguments['storyforge_document_import_parse_next']
 type Attempt = Omit<Next, 'requestKey'>
 type Candidate = Pick<McpToolArguments['storyforge_document_import_candidate_read'], 'sessionId' | 'chunkIndex' | 'candidateHash'>
 type AdoptCandidate = McpToolArguments['storyforge_document_import_candidate_adopt']
+type OriginalRestore = McpToolArguments['storyforge_document_import_original_restore']
 type ReadCandidate = Awaited<ReturnType<typeof readMcpDocumentCandidate>>
 type DocumentSourceDiagnostics = Pick<ExtractResult, 'pageCount' | 'sheetCount'> & {
   notices?: ExtractResult['formatNotices']
@@ -172,28 +174,31 @@ export async function createMcpDocumentImport(owner: Owner, auth: McpAuthorizati
   return actual
 }
 
+async function verifyFrozenMcpOriginal(file: File, session: ImportSession, signal: AbortSignal) {
+  const pasted = session.sourceInput === 'pasted-text' ||
+    (!session.originalSha256 && session.filename === '未命名文档' && file.name === PASTED_IMPORT_FILENAME_V1)
+  const source = pasted
+    ? { kind: 'text' as const, text: await readPastedImportTextV1(file, signal) }
+    : await extractDocument(file, signal)
+  if (source.kind === 'streamed') {
+    await verifyBlobImportSourceV1(source.source, session, signal)
+    return source
+  }
+  return { kind: 'planned' as const, plans: await recoverFrozenImportSourceV1(source.text, session) }
+}
+
 export async function restoreMcpOriginal(owner: Owner, auth: McpAuthorization, session: ImportSession & { id: number }, signal = auth.signal) {
   const original = await readOwnedImportOriginalV1({ scope: owner.scope, sessionId: session.id, signal }).catch(() => {
     signal.throwIfAborted()
     throw new McpActionError('conflict', 'The original document is missing or changed. Restore the originally confirmed file.')
   })
   const file = new File([original.blob], original.filename, { type: original.blob.type })
-  const source = session.sourceInput === 'pasted-text'
-    ? { kind: 'text' as const, text: await readPastedImportTextV1(file, signal) }
-    : await extractDocument(file, signal)
-  if (source.kind === 'streamed') {
-    await verifyBlobImportSourceV1(source.source, session, signal)
-    await readImportSessionAuthorityV1(session.id, owner.scope.projectId, session)
-    assertMcpAuthorization(auth)
-    signal.throwIfAborted()
-    registerBlobImportSourceV1(session.id, source.source, session.chunks)
-  } else {
-    const plans = await recoverFrozenImportSourceV1(source.text, session)
-    await readImportSessionAuthorityV1(session.id, owner.scope.projectId, session)
-    assertMcpAuthorization(auth)
-    signal.throwIfAborted()
-    registerChunkTexts(session.id, plans)
-  }
+  const source = await verifyFrozenMcpOriginal(file, session, signal)
+  await readImportSessionAuthorityV1(session.id, owner.scope.projectId, session)
+  assertMcpAuthorization(auth)
+  signal.throwIfAborted()
+  if (source.kind === 'streamed') registerBlobImportSourceV1(session.id, source.source, session.chunks)
+  else registerChunkTexts(session.id, source.plans)
 }
 
 export async function checkMcpDocumentNext(owner: Owner, input: Next) {
@@ -357,6 +362,98 @@ export async function readMcpDocumentRevision(owner: Owner, input: DocumentRevis
     throw new McpActionError('conflict', 'The native import changed. Read its latest revision.')
   }
   return session
+}
+
+export async function checkMcpDocumentOriginalRestore(owner: Owner, input: OriginalRestore) {
+  const session = await readMcpDocumentRevision(owner, input)
+  if (!session.chunks.length || !hasFrozenImportIdentityV1(session) || session.status === 'cancelled') {
+    throw new McpActionError('conflict', 'This import has no eligible frozen source to restore.')
+  }
+  if (input.source === 'paste' && session.sourceInput !== 'pasted-text' &&
+    (session.originalSha256 || session.filename !== '未命名文档')) {
+    throw new McpActionError('conflict', 'This import requires the original file.')
+  }
+  return session
+}
+
+function originalArchiveRevision(archive: ImportFileBlob | undefined) {
+  return hashCanonicalValueInTransactionV1(archive ? {
+    sessionId: archive.sessionId, filename: archive.filename, fileSize: archive.fileSize,
+    fileHash: archive.fileHash, createdAt: archive.createdAt, type: archive.blob?.type, size: archive.blob?.size,
+  } : null)
+}
+
+export async function prepareMcpDocumentOriginalRestore(owner: Owner, input: OriginalRestore, source: File | string, signal: AbortSignal) {
+  const session = await checkMcpDocumentOriginalRestore(owner, input)
+  const selected = typeof source === 'string' ? createPastedImportFileV1(source) : source
+  const filename = session.originalSha256 ? session.filename
+    : session.sourceInput === 'pasted-text' || session.filename === '未命名文档' ? PASTED_IMPORT_FILENAME_V1 : session.filename
+  const file = selected.name === filename ? selected : new File([selected], filename, { type: selected.type })
+  const digest = await hashMcpFile(file, signal)
+  if (session.originalSha256 && session.originalSha256 !== digest) {
+    throw new McpActionError('conflict', '原件字节与本次导入保存的 SHA-256 不一致。')
+  }
+  await verifyFrozenMcpOriginal(file, session, signal).catch(() => {
+    signal.throwIfAborted()
+    throw new McpActionError('conflict', '提供的原件与已确认的分块范围或摘要不一致。')
+  })
+  const archive = await db.importFiles.get(session.id)
+  if (!session.originalSha256 && archive) {
+    const readable = await readOwnedImportOriginalV1({ scope: owner.scope, sessionId: session.id, signal }).then(async original => {
+      await verifyFrozenMcpOriginal(new File([original.blob], original.filename, { type: original.blob.type }), session, signal)
+      return true
+    }).catch(() => { signal.throwIfAborted(); return false })
+    if (readable) throw new McpActionError('conflict', '这份旧导入的现有原件仍可使用，请从原会话继续。')
+  }
+  await readImportSessionAuthorityV1(session.id, owner.scope.projectId, session)
+  return { kind: 'document-original-restore' as const, file, fileName: filename, byteSize: file.size, digest, session,
+    archiveRevision: originalArchiveRevision(archive),
+    preview: { sessionId: session.id, chunks: session.totalChunks,
+      verification: session.originalSha256 ? 'original-bytes' as const : 'frozen-ranges' as const } }
+}
+
+export type PreparedMcpDocumentOriginalRestore = Awaited<ReturnType<typeof prepareMcpDocumentOriginalRestore>>
+
+export interface McpDocumentOriginalRestoreResult {
+  change: 'restore-document-original'
+  sessionId: number
+  updatedAt: number
+  filename: string
+  size: number
+  sourceSha256: string
+  verification: PreparedMcpDocumentOriginalRestore['preview']['verification']
+}
+
+export async function applyMcpDocumentOriginalRestore(owner: Owner, auth: McpAuthorization, input: OriginalRestore,
+  prepared: PreparedMcpDocumentOriginalRestore, operation: { id: string; expiresAt: number }) {
+  return applyMcpWorkEditWithReceipt(async () => {
+    const receipt = await recoverMcpWorkEdit(auth, operation.id)
+    return receipt?.change === 'restore-document-original' ? receipt : undefined
+  }, async () => {
+    const { session, file, digest } = prepared
+    if (session.id !== input.sessionId || session.updatedAt !== input.expectedUpdatedAt) throw mcpUnavailable()
+    await useImportSessionStore.getState().saveBlob(session.id, file.name, file, session.fileHash, {
+      session, sourceSha256: digest, signal: auth.signal, transactionTables: [db.workNoteOperationReceipts],
+      async assertBeforeSave(transaction) {
+        guardMcpTransaction(auth, transaction)
+        await assertWorkspaceCommitAuthority(auth, transaction)
+        await readMcpDocumentRevision(owner, input, transaction)
+        const archive = await transaction.table<ImportFileBlob, number>(db.importFiles.name).get(session.id)
+        if (originalArchiveRevision(archive) !== prepared.archiveRevision) {
+          throw new McpActionError('conflict', 'The original archive changed. Review the source again.')
+        }
+      },
+      async recordSave(saved, transaction) {
+        await recordMcpWorkEdit(auth, transaction, operation, { change: 'restore-document-original', sessionId: session.id,
+          updatedAt: session.updatedAt, filename: saved.filename, size: saved.fileSize, sourceSha256: digest,
+          verification: prepared.preview.verification })
+      },
+    }).catch(error => {
+      if (error instanceof ImportSessionAuthorityError) throw new McpActionError('conflict', error.message)
+      throw error
+    })
+    await readAuthorizedWorkspace(auth)
+  })
 }
 
 export async function checkMcpImportedReferenceAnalysis(owner: Owner, input: DocumentRevision) {

@@ -38,7 +38,7 @@ import {
 } from './authorization'
 import { hashMcpFile, McpAttachments } from './attachments'
 import { importMcpBackup, prepareMcpBackup, readMcpWorkspaceByUid, type PreparedMcpBackup } from './backup'
-import type { PreparedMcpDocument } from './document-import'
+import type { PreparedMcpDocument, PreparedMcpDocumentOriginalRestore } from './document-import'
 import { assertMcpActualModel, captureMcpModel, readMcpConfirmedModelConfig } from './model'
 import type { PreparedMcpOriginal } from './original-import'
 import type { ImportedAdaptationReview, PreparedMcpImportedAdaptationFile } from './imported-adaptation'
@@ -162,6 +162,7 @@ type PreparedImport = PreparedMcpBackup
     | PreparedMcpWorldPackage
     | PreparedMcpAtlasReference
     | PreparedMcpDocument
+    | PreparedMcpDocumentOriginalRestore
     | PreparedMcpAtlasPaint
     | PreparedMcpWorkspacePackage
     | PreparedMcpComicMedia
@@ -329,7 +330,8 @@ function requiresAuthorFile(command: RequestedCommand) {
   return name === 'storyforge_project_import_backup' || name === 'storyforge_project_import_original'
     || name === 'storyforge_work_append_original' || name === 'storyforge_project_import_world_package'
     || name === 'storyforge_world_source_attach' || name === 'storyforge_world_map_reference_import'
-    || name === 'storyforge_document_import_prepare' || name === 'storyforge_project_import_workspace_package'
+    || name === 'storyforge_document_import_prepare' || name === 'storyforge_document_import_original_restore'
+    || name === 'storyforge_project_import_workspace_package'
     || name === 'storyforge_world_map_paint_import' || name === 'storyforge_comic_media_upload' || name === 'storyforge_motion_media_upload'
     || name === 'storyforge_work_cover_upload'
     || name === 'storyforge_workshop_install_file'
@@ -339,7 +341,8 @@ function requiresAuthorFile(command: RequestedCommand) {
 }
 
 function usesAuthorPastedText(command: RequestedCommand) {
-  return (command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_project_import_original'
+  return (command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_document_import_original_restore'
+    || command.name === 'storyforge_project_import_original'
     || command.name === 'storyforge_work_append_original') && command.args.source === 'paste'
 }
 
@@ -691,6 +694,7 @@ export interface McpApproval {
     | Omit<PreparedMcpWorldPackage, 'wire'>
     | Omit<PreparedMcpAtlasReference, 'layout'>
     | Omit<PreparedMcpDocument, 'file' | 'extracted'>
+    | Omit<PreparedMcpDocumentOriginalRestore, 'file' | 'session' | 'archiveRevision'>
     | (Omit<PreparedMcpAtlasPaint, 'art' | 'oldArtHash'> & { image: string })
     | Omit<PreparedMcpWorkspacePackage, 'pkg'>
     | (Omit<PreparedMcpComicMedia, 'data'> & { image: Blob })
@@ -729,6 +733,10 @@ function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
   }
   if (file.kind === 'document') {
     const { file: _file, extracted: _extracted, ...preview } = file
+    return preview
+  }
+  if (file.kind === 'document-original-restore') {
+    const { file: _file, session: _session, archiveRevision: _archiveRevision, ...preview } = file
     return preview
   }
   if (file.kind === 'atlas-paint') {
@@ -2361,9 +2369,11 @@ export class McpApplication {
     const updatesWorkspaceMetadata = row.name === 'storyforge_workspace_update_metadata'
     const reusesDocumentInProject = row.name === 'storyforge_document_import_apply_to_project'
     const adoptsDocumentCodex = row.name === 'storyforge_document_import_codex_adopt'
+    const restoresDocumentOriginal = row.name === 'storyforge_document_import_original_restore'
     const clearsDocument = row.name === 'storyforge_document_import_clear'
     if ((editsNotes || changesChapterStatus || changesChapterPerspective || changesChapterAfterSettings || acknowledgesSceneSummary || alignsChapterCoordination
-      || completesLongform || updatesWorkInfo || updatesWorkspaceMetadata || reusesDocumentInProject || adoptsDocumentCodex || clearsDocument)
+      || completesLongform || updatesWorkInfo || updatesWorkspaceMetadata || reusesDocumentInProject || adoptsDocumentCodex
+      || restoresDocumentOriginal || clearsDocument)
       && ['running', 'needs_verification', 'failed'].includes(row.state)) {
       if (this.executing.has(row.id)) return result
       await readAuthorizedWorkspace(this.auth)
@@ -2380,6 +2390,7 @@ export class McpApplication {
         || (updatesWorkspaceMetadata && edit.change === 'set-workspace-metadata')
         || (reusesDocumentInProject && edit.change === 'reuse-document-in-project')
         || (adoptsDocumentCodex && edit.change === 'adopt-document-codex')
+        || (restoresDocumentOriginal && edit.change === 'restore-document-original')
         || (clearsDocument && edit.change === 'clear-document-import'))) {
         const committed = { state: 'committed' as const, result: edit, message: undefined }
         await updateMcpReceipt({ scopeKey: row.scopeKey, id: row.id, expectedState: row.state, patch: committed })
@@ -4550,6 +4561,11 @@ export class McpApplication {
       const { kind: target, ...selection } = await checkMcpDocumentTarget(await readAuthorizedWorkspace(this.auth), command.args.target)
       pending.document = { target, ...selection, manualChunkChars: command.args.manualChunkChars }
     }
+    if (command.name === 'storyforge_document_import_original_restore') {
+      const { checkMcpDocumentOriginalRestore } = await import('./document-import')
+      const session = await checkMcpDocumentOriginalRestore(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.document = { target: session.importTarget, filename: session.filename, hash: session.originalSha256 }
+    }
     if (command.name === 'storyforge_document_import_parse_next') {
       const { checkMcpDocumentNext } = await import('./document-import')
       const { session, chunk } = await checkMcpDocumentNext(await readAuthorizedWorkspace(this.auth), command.args)
@@ -6456,14 +6472,14 @@ export class McpApplication {
 
   private finishImportSelection(pending: PendingRequest, selection: symbol, prepared: PreparedImport) {
     assertMcpAuthorization(this.auth)
-    if (this.pending.get(pending.receipt.id) !== pending || pending.fileSelection !== selection) return
+    if (this.pending.get(pending.receipt.id) !== pending || pending.fileSelection !== selection || this.executing.has(pending.receipt.id)) return
     pending.file = prepared
     this.publishApprovals()
   }
 
   clearPastedImport(id: string) {
     const pending = this.pending.get(id)
-    if (!pending?.fileSelection || !usesAuthorPastedText(pending.command)) return
+    if (!pending?.fileSelection || !usesAuthorPastedText(pending.command) || this.executing.has(id)) return
     pending.fileSelection = undefined
     pending.file = undefined
     this.publishApprovals()
@@ -6474,8 +6490,11 @@ export class McpApplication {
     const pending = this.pending.get(id)
     if (!pending || !usesAuthorPastedText(pending.command) || this.executing.has(id)) throw mcpUnavailable()
     const selection = this.beginImportSelection(pending)
-    const prepared = pending.command.name === 'storyforge_document_import_prepare'
-      ? await (await import('./document-import')).prepareMcpDocument(text, this.auth.signal)
+    const { command } = pending
+    const prepared = command.name === 'storyforge_document_import_original_restore'
+      ? await (await import('./document-import')).prepareMcpDocumentOriginalRestore(await readAuthorizedWorkspace(this.auth), command.args, text, this.auth.signal)
+      : command.name === 'storyforge_document_import_prepare'
+        ? await (await import('./document-import')).prepareMcpDocument(text, this.auth.signal)
       : await (await import('./original-import')).prepareMcpOriginal(text, this.auth.signal)
     this.finishImportSelection(pending, selection, prepared)
   }
@@ -6483,7 +6502,7 @@ export class McpApplication {
   async selectImportFile(id: string, file: File) {
     assertMcpAuthorization(this.auth)
     const pending = this.pending.get(id)
-    if (!pending || !requiresAuthorFile(pending.command) || usesAuthorPastedText(pending.command)) throw mcpUnavailable()
+    if (!pending || !requiresAuthorFile(pending.command) || usesAuthorPastedText(pending.command) || this.executing.has(id)) throw mcpUnavailable()
     const selection = this.beginImportSelection(pending)
     const name = pending.command.name
     let prepared: PreparedImport
@@ -6543,6 +6562,12 @@ export class McpApplication {
       case 'storyforge_document_import_prepare':
         prepared = await (await import('./document-import')).prepareMcpDocument(file, this.auth.signal)
         break
+      case 'storyforge_document_import_original_restore': {
+        if (pending.command.name !== 'storyforge_document_import_original_restore') throw mcpUnavailable()
+        const { prepareMcpDocumentOriginalRestore } = await import('./document-import')
+        prepared = await prepareMcpDocumentOriginalRestore(await readAuthorizedWorkspace(this.auth), pending.command.args, file, this.auth.signal)
+        break
+      }
       case 'storyforge_document_reference_analysis_prepare':
         prepared = await (await import('./reference-analysis')).prepareMcpReferenceSource(file, this.auth.signal)
         break
@@ -7199,6 +7224,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_style_calibration_start' || command.name === 'storyforge_work_style_calibration_save'
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_document_import_apply_to_project'
         || command.name === 'storyforge_document_import_apply_to_reference' || command.name === 'storyforge_document_import_clear'
+        || command.name === 'storyforge_document_import_original_restore'
         || command.name === 'storyforge_document_import_codex_adopt'
         || command.name === 'storyforge_work_chapter_save'
         || command.name === 'storyforge_work_editor_history' || command.name === 'storyforge_work_editor_replace_selection'
@@ -9726,6 +9752,11 @@ export class McpApplication {
       if (file?.kind !== 'document') throw mcpUnavailable()
       const { createMcpDocumentImport } = await import('./document-import')
       return { state: 'committed', result: await createMcpDocumentImport(owner, this.auth, file, command.args, row.id.slice(3)) }
+    }
+    if (command.name === 'storyforge_document_import_original_restore') {
+      if (file?.kind !== 'document-original-restore' || row.nativeSourceSha256 !== file.digest) throw mcpUnavailable()
+      const { applyMcpDocumentOriginalRestore } = await import('./document-import')
+      return { state: 'committed', result: await applyMcpDocumentOriginalRestore(owner, this.auth, command.args, file, row) }
     }
     if (command.name === 'storyforge_document_import_parse_next') {
       const { parseMcpDocumentNext } = await import('./document-import')

@@ -149,6 +149,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_document_import_codex_adopt: '将选定的文档词条候选采纳到项目',
   storyforge_document_import_report_export: '向连接的客户端导出原生导入报告',
   storyforge_document_import_original_export: '向连接的客户端导出原件',
+  storyforge_document_import_original_restore: '恢复导入会话的原件',
   storyforge_project_export_backup: '导出完整项目备份',
   storyforge_project_export_workspace_package: '导出工作区包',
   storyforge_project_cloud_backup_restore: '从 GitHub 云备份恢复为新工作区',
@@ -1367,6 +1368,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingAtlasReference = approval.name === 'storyforge_world_map_reference_import'
   const choosingAtlasPaint = approval.name === 'storyforge_world_map_paint_import'
   const choosingDocument = approval.name === 'storyforge_document_import_prepare'
+  const restoringDocumentOriginal = approval.name === 'storyforge_document_import_original_restore'
   const choosingReferenceSource = approval.name === 'storyforge_document_reference_analysis_prepare'
   const choosingComicMedia = approval.name === 'storyforge_comic_media_upload'
   const choosingMotionMedia = approval.name === 'storyforge_motion_media_upload'
@@ -1387,7 +1389,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     : importingOriginal ? FILE_CHOOSERS['original']
     : choosingWorldPackage ? FILE_CHOOSERS['world-package']
     : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference']
-    : choosingDocument ? FILE_CHOOSERS['document']
+    : choosingDocument || restoringDocumentOriginal ? FILE_CHOOSERS['document']
     : choosingReferenceSource ? FILE_CHOOSERS['reference-source']
     : choosingAtlasPaint ? FILE_CHOOSERS['atlas-paint'] : undefined
   const title = zh ? APPROVAL_TITLES[approval.name] : approval.title
@@ -2666,6 +2668,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         ? (zh ? '自动分块' : 'Automatic chunking')
         : (zh ? `手动分块，每块目标 ${approval.document.manualChunkChars.toLocaleString()} 字符`
           : `Manual chunking, aiming for ${approval.document.manualChunkChars.toLocaleString()} characters per chunk`)}</p>}
+      {restoringDocumentOriginal && <p>{zh
+        ? '确认后将原件存回这个导入会话。后续解析仍需另行确认。'
+        : 'Restore the archive to this import session. Further parsing requires a separate confirmation.'}</p>}
       {approval.document.hash && <p className="break-all">SHA-256 <code>{approval.document.hash}</code></p>}
       {approval.name === 'storyforge_document_import_parse_next' && <p>{zh
         ? '应用会将这个原文分块发送给所列模型，可能产生费用。结果会保留为待采纳的候选。'
@@ -2990,6 +2995,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </> : approval.file.kind === 'reference-source' ? <>
         <p>{approval.file.preview.characters.toLocaleString()} {zh ? '字符' : 'characters'} · {approval.file.preview.chunks} {zh ? '块' : 'chunks'}</p>
         <p>{zh ? '保存用于续跑的本机原文。模型分析需要另行确认。' : 'Save the local source for resume. Model analysis requires a separate confirmation.'}</p>
+      </> : approval.file.kind === 'document-original-restore' ? <>
+        <p>{approval.file.preview.chunks} {zh ? '个分块已核对' : 'frozen ranges verified'}</p>
+        <p>{approval.file.preview.verification === 'original-bytes'
+          ? (zh ? '原件字节摘要一致。' : 'The stored original digest matches.')
+          : (zh ? '旧会话按已保存的分块及文本摘要核对。' : 'This older import was verified against its frozen text and ranges.')}</p>
       </> : approval.file.kind === 'document' ? <>
         <p>{approval.file.preview.characters.toLocaleString()} {zh ? '字符' : 'characters'}
           {approval.file.preview.pageCount !== undefined && <> · {approval.file.preview.pageCount} {zh ? '页' : 'pages'}</>}
@@ -3066,6 +3076,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           if (extensionToolToken) setExtensionToolToken('')
           if (connectingGitHub) setGitHubConnectionDraft({ token: '', rememberOnDevice: false }) }}>
         {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')
+          : restoringDocumentOriginal ? (zh ? '确认恢复原件' : 'Confirm source restore')
           : choosingCover ? (zh ? '保存封面' : 'Save cover') : choosingReferenceSource ? (zh ? '保存原文' : 'Save source')
             : approval.folderBinding?.permissionMode ? (zh ? '重新授权原目录' : 'Renew access to the bound folder')
             : approval.communitySubmission ? (zh ? '确认投稿' : 'Submit for review')
