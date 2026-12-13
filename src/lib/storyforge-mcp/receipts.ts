@@ -22,6 +22,19 @@ type HistoricalCommunityReceipt = { accountId: string; destination: string; sha2
   | { kind: 'withdraw' | 'appeal'; submissionId: string }
 )
 
+export interface McpBackupFolderEntry {
+  fileName: string
+  byteSize: number
+  sourceSha256: string
+  workspaceUid: string
+}
+
+export interface McpBackupFolderReceipt {
+  originalOperationId: string
+  entries: McpBackupFolderEntry[]
+  committedWorkspaceUids?: string[]
+}
+
 export interface McpReceipt {
   id: string
   scopeKey: string
@@ -42,6 +55,7 @@ export interface McpReceipt {
   nativeWorkspacePackageHash?: string
   nativeSourceSha256?: string
   nativeFolderRestore?: { originalOperationId: string; handle: FileSystemDirectoryHandle }
+  nativeBackupFolder?: McpBackupFolderReceipt
   nativeFolderPermission?: import('./folder-snapshot').McpFolderPermissionOrigin
   nativeFolderChapterDeletion?: import('./folder-chapter-deletion').McpFolderChapterDeletionOrigin
   nativeCommunityReceipt?: HistoricalCommunityReceipt
@@ -173,6 +187,7 @@ export async function readMcpReceiptByRequest(scopeKey: string, name: string, re
 
 type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | 'nativeWorkspaceUid' |
   'nativeLibraryOpen' | 'nativeWorkspacePackageHash' | 'nativeStyleDecision' | 'nativeSourceSha256' | 'nativeFolderRestore' |
+  'nativeBackupFolder' |
   'nativeFolderPermission' | 'nativeFolderChapterDeletion' | 'nativeFeedback' |
   'nativeCloudBackupRevision' | 'nativeSnapshotId' | 'nativeReferenceId' | 'nativeReferenceAnalysisResult' | 'nativeCoverAdoption' |
   'nativeLongformDraftIntent' | 'nativeSourceDeclarationHash' | 'nativeOriginalChapterCount' | 'nativeVolumeUid' |
@@ -205,6 +220,21 @@ export async function updateMcpReceipt(input: {
     const next = { ...row, ...input.patch, updatedAt: now, expiresAt: now + RETENTION_MS }
     await receipts.put(next)
     return next
+  })
+}
+
+export async function recordMcpBackupFolderCommit(scopeKey: string, originalOperationId: string, workspaceUid: string) {
+  return journal.transaction('rw', receipts, async () => {
+    const row = await readMcpReceipt(scopeKey, originalOperationId)
+    const folder = row?.nativeBackupFolder
+    if (!row || row.name !== 'storyforge_project_import_backup_folder' || folder?.originalOperationId !== row.id
+      || !folder.entries.some(entry => entry.workspaceUid === workspaceUid)) return false
+    const committed = folder.committedWorkspaceUids ?? []
+    if (committed.includes(workspaceUid)) return true
+    const now = Date.now()
+    await receipts.put({ ...row, updatedAt: now, expiresAt: now + RETENTION_MS,
+      nativeBackupFolder: { ...folder, committedWorkspaceUids: [...committed, workspaceUid] } })
+    return true
   })
 }
 

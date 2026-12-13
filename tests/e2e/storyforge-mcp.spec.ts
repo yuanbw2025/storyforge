@@ -4222,7 +4222,8 @@ test('MCP imports a user-selected native backup once and recovers its real works
     expect(JSON.stringify(copilot) === JSON.stringify(editor)).toBe(true)
     const { tools } = await client.listTools()
     expect(tools.map(tool => tool.name)).toEqual([
-      'storyforge_project_import_backup', 'storyforge_project_import_workspace_package', 'storyforge_project_import_folder',
+      'storyforge_project_import_backup', 'storyforge_project_import_backup_folder',
+      'storyforge_project_import_workspace_package', 'storyforge_project_import_folder',
       'storyforge_project_import_original', 'storyforge_project_import_world_package',
       'storyforge_operation_get', 'storyforge_operation_find', 'storyforge_operation_cancel',
     ])
@@ -4290,6 +4291,109 @@ test('MCP imports a user-selected native backup once and recovers its real works
     await expect.poll(async () => (await invoke(client, 'operation_get', { operationId })).state).toBe('application_unavailable')
   } finally {
     await Promise.all([client.close(), peer.close()])
+  }
+})
+
+test('MCP imports only selected native backups from a folder and resumes without duplicating copies', async ({ page }) => {
+  test.setTimeout(95_000)
+  await openHome(page)
+  const longform = await createFixture(page, 'independent-work', '目录中的长篇备份')
+  const world = await createFixture(page, 'world-engine', '目录中的世界备份')
+  const first = 'storyforge-a.json'
+  const second = 'storyforge-b.json'
+  const third = 'storyforge-c.json'
+  const unselected = 'storyforge-d.json'
+  const folderName = '孤立的本机备份文件夹'
+  const originalSecond = JSON.stringify(world.backup)
+  const writeBackups = (files: Record<string, string>) => page.evaluate(async ({ folderName, files }) => {
+    const directory = await (await navigator.storage.getDirectory()).getDirectoryHandle(folderName, { create: true })
+    for (const [name, contents] of Object.entries(files)) {
+      const stream = await (await directory.getFileHandle(name, { create: true })).createWritable()
+      await stream.write(contents)
+      await stream.close()
+    }
+  }, { folderName, files })
+  await writeBackups({ [first]: JSON.stringify(longform.backup), [second]: originalSecond, [third]: JSON.stringify(longform.backup),
+    [unselected]: JSON.stringify(longform.backup), 'storyforge-invalid.json': '{}', 'ignored.json': originalSecond })
+  await page.evaluate(folderName => {
+    Object.defineProperty(window, 'showDirectoryPicker', { configurable: true, value: async ({ mode }: { mode: string }) => {
+      if (mode !== 'read') throw Error('Backups must be selected with read-only directory access.')
+      return (await navigator.storage.getDirectory()).getDirectoryHandle(folderName)
+    } })
+  }, folderName)
+  const projects = () => page.evaluate(async () => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return db.projects.count()
+  })
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const choose = dialog.getByRole('button', { name: '选择备份文件夹', exact: true })
+  const confirm = dialog.getByRole('button', { name: '确认导入', exact: true })
+  const checkbox = (name: string) => dialog.getByRole('checkbox', { name })
+  const tool = 'project_import_backup_folder'
+  const request = { requestKey: 'native-backup-folder-selected-files' }
+  let client = await connect(page, '授权导入新工作区')
+  try {
+    const started = await invoke(client, tool, request)
+    expect(started.state).toBe('awaiting_author')
+    const operationId = started.operationId!
+    await expect(confirm).toBeDisabled()
+    await choose.click()
+    await expect(dialog.getByRole('checkbox')).toHaveCount(4)
+    await expect(dialog.getByText('跳过的文件 · 1', { exact: true })).toBeVisible()
+    await expect(confirm).toBeDisabled()
+    expect(JSON.stringify(await invoke(client, 'operation_get', { operationId }))).not.toContain(first)
+    await checkbox(first).check()
+    await checkbox(second).check()
+    await checkbox(third).check()
+    await expect(checkbox(unselected)).not.toBeChecked()
+    await writeBackups({ [second]: '{}' })
+    await confirm.click()
+    const firstCopy = { fileName: first, workspace: { purpose: 'independent-work', work: { title: '目录中的长篇备份' } } }
+    await expect.poll(() => invoke(client, 'operation_get', { operationId })).toMatchObject({
+      state: 'conflict', result: { imported: [firstCopy], remaining: [{ fileName: second }, { fileName: third }], recoverOperationId: operationId },
+    })
+    expect(await projects()).toBe(3)
+
+    const recovery = { requestKey: 'native-backup-folder-resume', recoverOperationId: operationId }
+    const resumed = await invoke(client, tool, recovery)
+    expect(resumed.state).toBe('awaiting_author')
+    await choose.click()
+    await expect(checkbox(third)).toBeVisible()
+    await expect(dialog.getByRole('checkbox')).toHaveCount(1)
+    await expect(checkbox(second)).toHaveCount(0)
+    await expect(confirm).toBeDisabled()
+    await writeBackups({ [second]: originalSecond })
+    await choose.click()
+    await expect(dialog.getByRole('checkbox')).toHaveCount(2)
+    await checkbox(second).check()
+    await confirm.click()
+    const secondCopy = { fileName: second, workspace: { purpose: 'world-engine', world: { name: '目录中的世界备份' } } }
+    const resumedResult = await waitForOperation(client, resumed.operationId!, 'committed')
+    expect(resumedResult.result).toMatchObject({ imported: [firstCopy, secondCopy], remaining: [{ fileName: third }] })
+    expect(await projects()).toBe(4)
+    expect((await invoke(client, 'operation_get', { operationId })).state).toBe('conflict')
+
+    const finalRecovery = { ...recovery, requestKey: 'native-backup-folder-resume-last-file' }
+    const last = await invoke(client, tool, finalRecovery)
+    expect(last.state).toBe('awaiting_author')
+    await choose.click()
+    await expect(dialog.getByRole('checkbox')).toHaveCount(1)
+    await checkbox(third).check()
+    await confirm.click()
+    const result = await waitForOperation(client, last.operationId!, 'committed')
+    expect(result.result).toMatchObject({ imported: [firstCopy, secondCopy, { ...firstCopy, fileName: third }], remaining: [] })
+    const imported = result.result?.imported as { workspace: { projectId: number } }[]
+    expect(new Set([longform.projectId, world.projectId, ...imported.map(item => item.workspace.projectId)]).size).toBe(5)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权导入新工作区')
+    expect(await invoke(client, tool, request)).toMatchObject({ state: 'committed', operationId, result: result.result })
+    expect(await invoke(client, tool, recovery)).toMatchObject({ state: 'committed', operationId: resumed.operationId, result: result.result })
+    expect(await invoke(client, tool, finalRecovery)).toEqual(result)
+    expect(await projects()).toBe(5)
+  } finally {
+    await client.close()
   }
 })
 

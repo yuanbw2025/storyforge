@@ -22,6 +22,7 @@ interface WindowWithFSA extends Window {
 }
 
 export interface PickFolderOptions {
+  mode?: 'read' | 'readwrite'
   /** Lets the browser remember the last picker location for this purpose. */
   id?: string
   /** Opens a relocation picker at the currently bound project folder when supported. */
@@ -33,7 +34,7 @@ export function isFSASupported(): boolean {
   return typeof window !== 'undefined' && 'showDirectoryPicker' in window
 }
 
-/** 弹出系统选择框让用户挑一个文件夹（readwrite）。取消返回 null，其它失败交由入口提示。 */
+/** 弹出系统选择框。默认请求读写；取消返回 null，其它失败由入口处理。 */
 export async function pickFolder(options: PickFolderOptions = {}): Promise<FileSystemDirectoryHandle | null> {
   const picker = (window as WindowWithFSA).showDirectoryPicker
   if (!picker) return null
@@ -180,30 +181,35 @@ export interface FolderBackupFile {
   data: ProjectExportData
 }
 
+export async function* listStoryforgeBackupFiles(handle: FileSystemDirectoryHandle) {
+  const dir = handle as unknown as {
+    entries: () => AsyncIterableIterator<[string, FileSystemHandle]>
+  }
+  for await (const [name, entry] of dir.entries()) {
+    if (entry.kind === 'file' && /^storyforge-.*\.json$/i.test(name)) {
+      yield { name, entry: entry as FileSystemFileHandle }
+    }
+  }
+}
+
 /** 读回文件夹里所有 storyforge-*.json（解析失败的单个文件跳过，不阻断）。 */
 export async function readStoryforgeBackups(
   handle: FileSystemDirectoryHandle,
 ): Promise<FolderBackupFile[]> {
   const out: FolderBackupFile[] = []
-  // entries() 是异步迭代器（FileSystemDirectoryHandle）
-  const dir = handle as unknown as {
-    entries: () => AsyncIterableIterator<[string, { kind: string; getFile: () => Promise<File> }]>
-  }
-  for await (const [name, entry] of dir.entries()) {
-    if (entry.kind === 'file' && /^storyforge-.*\.json$/i.test(name)) {
-      try {
-        const file = await entry.getFile()
-        const text = await file.text()
-        const parsed = JSON.parse(text) as ProjectExportData
-        const report = inspectProjectBackup(parsed)
-        if (!report.valid) {
-          console.warn('[folder] 跳过非当前格式的备份文件:', name, report.errors.join('；'))
-          continue
-        }
-        out.push({ name, data: parsed })
-      } catch (e) {
-        console.warn('[folder] 跳过无法解析的备份文件:', name, e)
+  for await (const { name, entry } of listStoryforgeBackupFiles(handle)) {
+    try {
+      const file = await entry.getFile()
+      const text = await file.text()
+      const parsed = JSON.parse(text) as ProjectExportData
+      const report = inspectProjectBackup(parsed)
+      if (!report.valid) {
+        console.warn('[folder] 跳过非当前格式的备份文件:', name, report.errors.join('；'))
+        continue
       }
+      out.push({ name, data: parsed })
+    } catch (e) {
+      console.warn('[folder] 跳过无法解析的备份文件:', name, e)
     }
   }
   return out

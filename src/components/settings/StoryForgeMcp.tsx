@@ -134,6 +134,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_info_description_read: '共享原作品简介',
   storyforge_work_info_update: '核对并保存作品基本信息',
   storyforge_project_import_backup: '导入完整项目备份',
+  storyforge_project_import_backup_folder: '从文件夹导入项目备份',
   storyforge_project_import_workspace_package: '从工作区包恢复原工作区',
   storyforge_project_import_original: '将原文导入为独立长篇',
   storyforge_project_import_world_package: '导入可编辑的独立世界副本',
@@ -1370,6 +1371,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const [pastedSource, setPastedSource] = useState('')
   const [visualInspectionConfirmed, setVisualInspectionConfirmed] = useState(false)
   const [referenceRightsConfirmed, setReferenceRightsConfirmed] = useState(false)
+  const [selectedBackups, setSelectedBackups] = useState<string[]>([])
   const [feedbackFollowupConfirmed, setFeedbackFollowupConfirmed] = useState(false)
   const [characterReferencesConfirmed, setCharacterReferencesConfirmed] = useState(false)
   const otherCharacterWorkReferences = approval.character?.otherWorkReferences
@@ -1394,6 +1396,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const chapterExtraction = approval.inventoryExtraction ?? approval.storyTimelineExtraction
   useEffect(() => { if (dialog.current && !dialog.current.open) dialog.current.showModal() }, [])
   const importingBackup = approval.name === 'storyforge_project_import_backup'
+  const importingBackupFolder = approval.name === 'storyforge_project_import_backup_folder'
+  const backupFolder = approval.backupFolder
   const recoveringPackage = approval.name === 'storyforge_project_import_workspace_package'
   const appending = approval.name === 'storyforge_work_append_original'
   const attachingSource = approval.name === 'storyforge_world_source_attach'
@@ -1487,6 +1491,44 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.folderRestore.resumePhase === 'restoring-database' && <p role="status">{zh
         ? '从上次核对的原目录继续恢复浏览器项目。' : 'Continue restoring the browser workspace from the previously reviewed directory.'}</p>}
       {approval.folderRestore.alreadyExists && !approval.folderRestore.resumePhase && <p role="status">{zh ? '此工作区已存在，可从原生作品库打开。' : 'This workspace is already available in the native library.'}</p>}
+    </div>}
+    {importingBackupFolder && <div className="mt-2 space-y-2 break-words text-sm">
+      {isFSASupported() && <button type="button" className="lf-action" disabled={reading} onClick={() => {
+        setReading(true)
+        setError('')
+        void pickFolder({ id: 'storyforge-json-backup-import', mode: 'read' }).then(async selected => {
+          if (!selected) return
+          if (!await ensureFolderPermission(selected, false)) {
+            throw new Error(zh ? '未获得此文件夹的读取权限。' : 'Read access to this folder was not granted.')
+          }
+          setSelectedBackups([])
+          await app.selectBackupFolder(approval.operationId, selected)
+        }).catch(reason => setError(reason instanceof Error ? reason.message : String(reason))).finally(() => setReading(false))
+      }}>{zh ? '选择备份文件夹' : 'Choose backup folder'}</button>}
+      {backupFolder && <>
+        <p>{zh ? '选定目录' : 'Selected directory'} · {backupFolder.directory}</p>
+        <p>{backupFolder.resuming
+          ? (zh ? '这里只显示原审批中尚未导入且内容仍一致的备份。' : 'Only the unchanged backups still pending in the original approval are shown.')
+          : (zh ? '勾选要导入的备份。每份备份会创建一个独立工作区。' : 'Select the backups to import. Each creates an independent workspace.')}</p>
+        {!!backupFolder.skipped && <p>{zh ? '跳过的文件' : 'Skipped files'} · {backupFolder.skipped}</p>}
+        {backupFolder.entries.length ? <ul className="max-h-60 space-y-2 overflow-auto">
+          {backupFolder.entries.map(entry => <li key={entry.fileName}>
+            <label className="flex items-start gap-2">
+              <input type="checkbox" checked={selectedBackups.includes(entry.fileName)} disabled={reading} onChange={event => {
+                const checked = event.currentTarget.checked
+                setSelectedBackups(files => checked ? [...files, entry.fileName] : files.filter(name => name !== entry.fileName))
+              }} />
+              <span>{entry.fileName} · {entry.projectName}</span>
+            </label>
+            <details className="ml-5">
+              <summary>{zh ? '备份详情' : 'Backup details'}</summary>
+              <p>v{entry.version} · {entry.recordCount.toLocaleString()} {zh ? '条记录' : 'records'} · {entry.byteSize.toLocaleString()} B</p>
+              <code className="break-all">{entry.sourceSha256}</code>
+              {entry.warnings.map(warning => <p key={warning}>{warning}</p>)}
+            </details>
+          </li>)}
+        </ul> : <p role="status">{zh ? '此目录没有可导入的备份。' : 'This folder has no eligible backups.'}</p>}
+      </>}
     </div>}
     {approval.workCoverImage && <img className="mt-2 max-h-48 w-full object-contain" src={approval.workCoverImage}
       alt={zh ? '当前已保存的封面' : 'Current saved cover'} />}
@@ -3077,6 +3119,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         navigate((approval.shortNovelAuthoring ?? approval.shortNovel)!.path)
       }}>{zh ? '打开短篇工作台查看' : 'Open the short novel to review'}</button>}
       <button type="button" className="lf-action lf-action-primary" disabled={reading || Boolean((filePicker || approval.pastedImport) && !approval.file) ||
+        (importingBackupFolder && (!backupFolder || !selectedBackups.length)) ||
         (choosingReferenceSource && !referenceRightsConfirmed) ||
         (approval.feedbackReport && (feedbackImages.length !== approval.feedbackReport.screenshotCount ||
           approval.feedbackReport.followup && !feedbackFollowupConfirmed)) ||
@@ -3093,6 +3136,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           visualInspectionConfirmed, modelConnectionDraft, referenceRightsConfirmed,
           extensionToolToken: extensionToolToken || undefined,
           githubConnectionDraft: connectingGitHub ? githubConnectionDraft : undefined,
+          backupFolderSelection: backupFolder && { reviewId: backupFolder.id, files: selectedBackups },
           feedbackFollowupConfirmed, characterReferencesConfirmed,
         })
           .catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.'))
@@ -3137,7 +3181,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.authorText?.entityRename?.snapshotId ? (zh ? '撤销改名' : 'Undo rename')
             : approval.authorText?.replacementUndo ? (zh ? '撤销本次替换' : 'Undo this replacement')
             : LONGFORM_DRAFT_APPROVAL_BUTTONS[approval.name]?.[zh ? 'zh' : 'en']
-              ?? (filePicker || approval.pastedImport ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action'))}
+              ?? (filePicker || approval.pastedImport || importingBackupFolder
+                ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action'))}
       </button>
     </div>
   </dialog>
