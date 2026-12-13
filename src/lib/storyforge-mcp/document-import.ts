@@ -7,6 +7,7 @@ import { readAgentRunV1 } from '../agent/run/event-store'
 import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { verifyVerificationReceiptIntegrityV1 } from '../agent/run/verification-receipt'
 import { db } from '../db/schema'
+import type { ExtractResult } from '../doc-parser'
 import { isLargeImportTextFileV1, openImportBlobTextSourceV1 } from '../import/blob-text-source'
 import { chunkDocument, quickHash } from '../import/chunker'
 import { clearChunkTexts, registerChunkTexts } from '../import/chunk-text-registry'
@@ -38,6 +39,10 @@ type Attempt = Omit<Next, 'requestKey'>
 type Candidate = Pick<McpToolArguments['storyforge_document_import_candidate_read'], 'sessionId' | 'chunkIndex' | 'candidateHash'>
 type AdoptCandidate = McpToolArguments['storyforge_document_import_candidate_adopt']
 type ReadCandidate = Awaited<ReturnType<typeof readMcpDocumentCandidate>>
+type DocumentSourceDiagnostics = Pick<ExtractResult, 'pageCount' | 'sheetCount'> & {
+  notices?: ExtractResult['formatNotices']
+  warnings?: ExtractResult['warnings']
+}
 
 async function extractDocument(file: File, signal: AbortSignal) {
   if (isLargeImportTextFileV1(file)) {
@@ -58,7 +63,7 @@ async function extractDocument(file: File, signal: AbortSignal) {
 export async function prepareMcpDocument(source: File | string, signal: AbortSignal) {
   const pasted = typeof source === 'string'
   const file = pasted ? createPastedImportFileV1(source) : source
-  const extracted = pasted ? { kind: 'text' as const, text: source, characters: source.length, excerpt: source, diagnostics: {} }
+  const extracted = pasted ? { kind: 'text' as const, text: source, characters: source.length, excerpt: source, diagnostics: {} as DocumentSourceDiagnostics }
     : await extractDocument(file, signal)
   const digest = await hashMcpFile(file, signal)
   return { kind: 'document' as const, file, extracted, fileName: file.name, byteSize: file.size, digest,
