@@ -133,11 +133,11 @@ export default function useImportDocumentPreparation() {
     const startChar = index * size, endChar = Math.min(totalChars, startChar + size)
     return { index, startChar, endChar, charCount: endChar - startChar, label: `预计区段 ${index + 1}`, text: '' }
   }) : chunkDocument(rawText, { targetChars: size })
-  const prepareConfirmation = () => {
+  const prepareConfirmation = (structure = blobTextSource ? null : detectVolumeStructure(rawText)) => {
     // 没有可复制文本时，作者手动补文字前不允许进入确认/解析。
     if (textLayerBlocked || !hasSourceText) return
     setPlans(automaticChunking ? preview() : manualPreview(chunkSize))
-    setVolumeDetect(blobTextSource ? null : detectVolumeStructure(rawText))
+    setVolumeDetect(structure)
     setShowConfirm(true)
   }
 

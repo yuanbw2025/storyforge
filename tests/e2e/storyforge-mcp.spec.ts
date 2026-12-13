@@ -4974,6 +4974,81 @@ test('MCP restores the verified portable workspace package only for its missing 
   } finally { await client.close() }
 })
 
+test('MCP shows native document structure and rechecks private duplicate warnings before import', async ({ page }) => {
+  const csv = '地点,备注\r\n灯塔,"原文里的私密备注,东北侧"\r\n'
+  const chapter = '第一章 铜灯桥'
+  const docx = new JSZip()
+  docx.file('[Content_Types].xml', '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')
+  docx.file('_rels/.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')
+  docx.file('word/document.xml', '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+    + '<w:p><w:r><w:t>' + chapter + '</w:t></w:r></w:p><w:tbl><w:tr><w:tc><w:p><w:r><w:t>私密表格内容</w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:body></w:document>')
+  const word = await docx.generateAsync({ type: 'nodebuffer' })
+
+  await openHome(page)
+  const other = await createFixture(page, 'independent-work', '另一本作品')
+  const { projectId } = await createFixture(page, 'independent-work', '文档预览项目')
+  const addReference = (projectId: number, title: string, sameSource = true) =>
+    page.evaluate(async ({ projectId, title, source }) => {
+      const referencePath = '/storyforge/src/stores/reference.ts'
+      const chunkerPath = '/storyforge/src/lib/import/chunker.ts'
+      const { useReferenceStore } = await import(referencePath) as typeof import('../../src/stores/reference')
+      const { quickHash } = await import(chunkerPath) as typeof import('../../src/lib/import/chunker')
+      await useReferenceStore.getState().addReference({ projectId, title,
+        type: 'story', author: '', note: '', url: '', fileHash: source ? quickHash(source) : undefined })
+    }, { projectId, title, source: sameSource ? csv : undefined })
+  await addReference(other.projectId, '其他作品的同一文件')
+  await addReference(projectId, '书架中的早期文件名')
+  await page.evaluate(async ({ projectId, chapter }) => {
+    const path = '/storyforge/src/stores/outline.ts'
+    const { useOutlineStore } = await import(path) as typeof import('../../src/stores/outline')
+    await useOutlineStore.getState().addNode({ projectId, parentId: null, type: 'chapter', order: 0, title: chapter, summary: '' })
+  }, { projectId, chapter })
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = dialog.getByRole('button', { name: '确认导入', exact: true })
+  const upload = dialog.getByLabel('选择 MCP 解析文档')
+  const selectCsv = () => upload.setInputFiles({ name: '航路表.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) })
+  const countSessions = async () => ((await invoke(client, 'document_import_list')).result?.imports as unknown[]).length
+  const metadata = async (operationId: string) => (await invoke(client, 'operation_get', { operationId })).result
+  try {
+    const options = { target: { kind: 'reference', depth: 'quick' }, manualChunkChars: 20_000 }
+    const first = await invoke(client, 'document_import_prepare', { ...options, requestKey: 'document-preview-stale' })
+    await selectCsv()
+    await expect(dialog.getByRole('cell', { name: '原文里的私密备注,东北侧' })).toBeVisible()
+    await expect(dialog.getByText('同一原件 · 书架中的早期文件名')).toBeVisible()
+    await expect(dialog.getByText('其他作品的同一文件')).toHaveCount(0)
+    expect(await metadata(first.operationId!)).toMatchObject({ characters: csv.length, sha256: createHash('sha256').update(csv).digest('hex') })
+    expect(JSON.stringify(await metadata(first.operationId!))).not.toMatch(/私密备注|书架中的早期文件名|csvGrid/)
+    expect(await countSessions()).toBe(0)
+
+    await addReference(projectId, '航路表', false)
+    await confirm.click()
+    await waitForOperation(client, first.operationId!, 'conflict')
+    expect(await countSessions()).toBe(0)
+
+    const review = await invoke(client, 'document_import_prepare', { ...options, requestKey: 'document-preview-reread' })
+    await selectCsv()
+    await expect(dialog.getByText('同名参考 · 航路表')).toBeVisible()
+    await confirm.click()
+    expect((await waitForOperation(client, review.operationId!, 'committed')).result).toMatchObject({
+      target: 'reference', sourceSha256: createHash('sha256').update(csv).digest('hex') })
+
+    const project = await invoke(client, 'document_import_prepare',
+      { requestKey: 'document-preview-structure', target: { kind: 'project' }, manualChunkChars: 20_000 })
+    await upload.setInputFiles({ name: '灯塔.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: word })
+    await dialog.getByText('Word 文档结构对照', { exact: false }).click()
+    await expect(dialog.getByRole('cell', { name: '私密表格内容' })).toBeVisible()
+    await expect(dialog.getByText('原文卷章结构 · 0 卷 · 1 章')).toBeVisible()
+    await expect(dialog.getByText('可能与目标中的大纲同名 · 1')).toBeVisible()
+    expect(JSON.stringify(await metadata(project.operationId!))).not.toMatch(/私密表格内容|铜灯桥|docxStructure/)
+    await confirm.click()
+    expect((await waitForOperation(client, project.operationId!, 'committed')).result).toMatchObject({
+      target: 'project', sourceSha256: createHash('sha256').update(word).digest('hex') })
+    expect(await countSessions()).toBe(2)
+  } finally { await client.close() }
+})
+
 test('MCP restores a lost document archive and resumes the same native candidate', async ({ page }) => {
   test.setTimeout(100_000)
   const baseUrl = 'https://storyforge-restored-original-fixture.invalid/v1'

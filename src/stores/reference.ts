@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../lib/db/schema'
+import { documentReferenceTitleV1 } from '../lib/import/dedup'
 import type { Reference, CreateReferenceInput, ReferenceChunkAnalysis, WorkspaceScope, ImportSession } from '../lib/types'
 import {
   deleteReferenceWithAnalysis,
@@ -65,7 +66,7 @@ export async function addReferenceInTransactionV1(data: CreateReferenceInput, in
 
 export function importedReferenceDataV1(session: ImportSession & { id: number }, depth: 'quick' | 'deep'): CreateReferenceInput {
   return {
-    projectId: session.projectId, title: session.filename.replace(/\.[^.]+$/, ''), author: '', type: 'story',
+    projectId: session.projectId, title: documentReferenceTitleV1(session.filename), author: '', type: 'story',
     note: `从「${session.filename}」导入 · ${session.totalChars.toLocaleString()} 字`, url: '', fileHash: session.fileHash,
     importSessionId: session.id, analysisDepth: depth, importedData: {
       worldview: session.merged.worldview, geography: session.merged.geography, history: session.merged.history,

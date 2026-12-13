@@ -693,7 +693,7 @@ export interface McpApproval {
     | Omit<PreparedMcpImportedAdaptationFile, 'source'>
     | Omit<PreparedMcpWorldPackage, 'wire'>
     | Omit<PreparedMcpAtlasReference, 'layout'>
-    | Omit<PreparedMcpDocument, 'file' | 'extracted'>
+    | Omit<PreparedMcpDocument, 'file' | 'extracted' | 'fileHash'>
     | Omit<PreparedMcpDocumentOriginalRestore, 'file' | 'session' | 'archiveRevision'>
     | (Omit<PreparedMcpAtlasPaint, 'art' | 'oldArtHash'> & { image: string })
     | Omit<PreparedMcpWorkspacePackage, 'pkg'>
@@ -732,7 +732,7 @@ function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
     return preview
   }
   if (file.kind === 'document') {
-    const { file: _file, extracted: _extracted, ...preview } = file
+    const { file: _file, extracted: _extracted, fileHash: _fileHash, ...preview } = file
     return preview
   }
   if (file.kind === 'document-original-restore') {
@@ -6474,6 +6474,9 @@ export class McpApplication {
     assertMcpAuthorization(this.auth)
     if (this.pending.get(pending.receipt.id) !== pending || pending.fileSelection !== selection || this.executing.has(pending.receipt.id)) return
     pending.file = prepared
+    if (prepared.kind === 'document' && pending.document?.target === 'project') {
+      pending.document.worldGroupName = prepared.review.worldGroupName
+    }
     this.publishApprovals()
   }
 
@@ -6494,7 +6497,7 @@ export class McpApplication {
     const prepared = command.name === 'storyforge_document_import_original_restore'
       ? await (await import('./document-import')).prepareMcpDocumentOriginalRestore(await readAuthorizedWorkspace(this.auth), command.args, text, this.auth.signal)
       : command.name === 'storyforge_document_import_prepare'
-        ? await (await import('./document-import')).prepareMcpDocument(text, this.auth.signal)
+        ? await (await import('./document-import')).prepareMcpDocument(await readAuthorizedWorkspace(this.auth), command.args.target, text, this.auth.signal)
       : await (await import('./original-import')).prepareMcpOriginal(text, this.auth.signal)
     this.finishImportSelection(pending, selection, prepared)
   }
@@ -6559,9 +6562,12 @@ export class McpApplication {
       case 'storyforge_world_map_reference_import':
         prepared = await (await import('./atlas-reference')).prepareMcpAtlasReference(file)
         break
-      case 'storyforge_document_import_prepare':
-        prepared = await (await import('./document-import')).prepareMcpDocument(file, this.auth.signal)
+      case 'storyforge_document_import_prepare': {
+        if (pending.command.name !== 'storyforge_document_import_prepare') throw mcpUnavailable()
+        const { prepareMcpDocument } = await import('./document-import')
+        prepared = await prepareMcpDocument(await readAuthorizedWorkspace(this.auth), pending.command.args.target, file, this.auth.signal)
         break
+      }
       case 'storyforge_document_import_original_restore': {
         if (pending.command.name !== 'storyforge_document_import_original_restore') throw mcpUnavailable()
         const { prepareMcpDocumentOriginalRestore } = await import('./document-import')

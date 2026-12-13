@@ -79,7 +79,7 @@ export function ImportDocIntro({ chunkSize, automaticChunking = false, docxStruc
   )
 }
 
-function DocxPreviewCardV1({ structure }: { structure: DocxStructureV1 }) {
+export function DocxPreviewCardV1({ structure }: { structure: DocxStructureV1 }) {
   const tables = structure.blocks.filter(block => block.kind === 'table')
   return <details className="mb-3 rounded-lg border border-border bg-bg-surface p-3 text-xs" aria-label="Word 文档结构对照">
     <summary className="cursor-pointer font-medium">Word 文档结构对照 · {structure.blocks.length} 段结构 · {tables.length} 张表格</summary>
@@ -164,7 +164,7 @@ export function ImportReusableSessionBanner({
 }
 
 /** 032-L1-c：CSV 行列只读对照卡片（仅展示，不写入任何持久化或 AI 链）。最多前 10 行 + 列数/ragged 提示。 */
-function CsvPreviewCardV1({ grid }: { grid: import('../../../lib/import/csv-grid').CsvGridV1 }) {
+export function CsvPreviewCardV1({ grid }: { grid: CsvGridV1 }) {
   const previewRows = grid.rows.slice(0, 10)
   return (
     <div role="status" className="mb-2 rounded-lg border border-border bg-bg-surface p-3 text-xs">

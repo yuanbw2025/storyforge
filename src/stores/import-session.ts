@@ -30,7 +30,8 @@ interface ImportSessionStore {
   create: (data: Omit<ImportSession, 'id' | 'createdAt' | 'updatedAt'>, options?: {
     original: File
     signal?: AbortSignal
-    assertCommitAuthority: () => Promise<void>
+    authorityTables?: readonly Table[]
+    assertCommitAuthority: (transaction: Transaction) => Promise<void>
   }) => Promise<number>
   /** 覆盖更新（部分字段） */
   patch: (sessionId: number, partial: Partial<ImportSession>) => Promise<void>
@@ -333,8 +334,8 @@ export const useImportSessionStore = create<ImportSessionStore>((set, get) => ({
         throw new ImportSessionAuthorityError('导入缺少可验证的本机原件。')
       }
     }
-    const tables = scopeTransactionTables(db.importSessions, db.worldGroups, ...(original ? [db.importFiles] : []))
-    const row = await db.transaction('rw', tables, async () => {
+    const tables = scopeTransactionTables(db.importSessions, db.worldGroups, ...(original ? [db.importFiles] : []), ...(options?.authorityTables ?? []))
+    const row = await db.transaction('rw', tables, async transaction => {
       await requireImportProject(data.projectId)
       const current = await resolveScope({ projectId: data.projectId })
       if (data.targetScope && !sameScope(current, data.targetScope))
@@ -347,7 +348,7 @@ export const useImportSessionStore = create<ImportSessionStore>((set, get) => ({
       const id = await db.importSessions.add(candidate) as number
       if (original && options) {
         await db.importFiles.add(importFileRecord(id, original.name, original, candidate.fileHash))
-        await Dexie.waitFor(options.assertCommitAuthority())
+        await Dexie.waitFor(options.assertCommitAuthority(transaction))
       }
       return { ...candidate, id }
     })

@@ -12,6 +12,8 @@ import { isLargeImportTextFileV1, openImportBlobTextSourceV1 } from '../import/b
 import { chunkDocument, quickHash } from '../import/chunker'
 import { clearChunkTexts, registerChunkTexts } from '../import/chunk-text-registry'
 import { readImportCharactersByNameV1 } from '../import/chunk-writer'
+import { detectDocumentOutlineConflictsV1, detectReferenceDuplicatesV1, documentReferenceTitleV1,
+  type ReferenceDuplicateItemV1, type SameNameConflictItemV1 } from '../import/dedup'
 import { planNewBlobDocumentImportV1, planNewDocumentImportV1 } from '../import/document-import-plan'
 import { confirmDocumentImportChunkV1, DocumentImportReviewConflict, resolveDocumentImportReviewV1 } from '../import/document-parse-adoption'
 import { readDocumentImportChunkEvidenceV1 } from '../import/document-parse-durable'
@@ -19,11 +21,12 @@ import { recoverFrozenImportSourceV1, registerBlobImportSourceV1, verifyBlobImpo
 import { readOwnedImportOriginalV1 } from '../import/original-file'
 import { createPastedImportFileV1, PASTED_IMPORT_FILENAME_V1, readPastedImportTextV1 } from '../import/pasted-text-source'
 import { runPublishedReferenceAnalysisV1, runSession } from '../import/pipeline'
+import { detectVolumeStructure, type VolumeDetectResult } from '../import/volume-detector'
 import { workPath } from '../home/catalog'
-import type { ImportSession, Reference } from '../types'
+import type { ImportSession, OutlineNode, Reference } from '../types'
 import type { ImportFileBlob } from '../types/import-file'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
+import { assertRecordInScope, readOwnedRows, readOwnedRowsInTransactionV1 } from '../workspace/scope'
 import { hashMcpFile } from './attachments'
 import { assertMcpAuthorization, assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, readAuthorizedWorkspace,
   type McpAuthorization } from './authorization'
@@ -45,30 +48,60 @@ type DocumentSourceDiagnostics = Pick<ExtractResult, 'pageCount' | 'sheetCount'>
   notices?: ExtractResult['formatNotices']
   warnings?: ExtractResult['warnings']
 }
+type DocumentImportMatches =
+  | { kind: 'reference'; rows: ReferenceDuplicateItemV1[] }
+  | { kind: 'project'; rows: SameNameConflictItemV1[] }
 
-async function extractDocument(file: File, signal: AbortSignal) {
+async function extractDocument(file: File, signal: AbortSignal, includeDocxStructure = false) {
   if (isLargeImportTextFileV1(file)) {
     const source = await openImportBlobTextSourceV1(file, { signal })
     if (!source.hasText) throw new Error('原文件没有可解析的正文。')
     return { kind: 'streamed' as const, source, characters: source.totalChars, excerpt: source.preview, diagnostics: {} }
   }
   const { extractTextFromFile, textLayerReportLineV1 } = await import('../doc-parser')
-  const result = await extractTextFromFile(file, { signal })
+  const result = await extractTextFromFile(file, { signal, includeDocxStructure })
   if (result.status === 'empty') throw new Error(textLayerReportLineV1({
     filename: file.name, sizeBytes: file.size, pageCount: result.pageCount, status: result.status,
   }))
-  return { kind: 'text' as const, text: result.text, characters: result.rawChars, excerpt: result.text, diagnostics: {
-    pageCount: result.pageCount, sheetCount: result.sheetCount, notices: result.formatNotices, warnings: result.warnings,
-  } }
+  return { kind: 'text' as const, text: result.text, characters: result.rawChars, excerpt: result.text,
+    structure: { csvGrid: result.csvGrid, docxStructure: result.docxStructure }, diagnostics: {
+      pageCount: result.pageCount, sheetCount: result.sheetCount,
+      notices: result.docxStructure ? undefined : result.formatNotices, warnings: result.warnings,
+    } }
 }
 
-export async function prepareMcpDocument(source: File | string, signal: AbortSignal) {
+async function readDocumentImportMatches(owner: Owner, target: Target, filename: string, fileHash: string,
+  volumes: VolumeDetectResult | null, transaction?: Transaction): Promise<DocumentImportMatches> {
+  const scope = owner.scope
+  if (target.kind === 'reference') {
+    const references = transaction
+      ? await readOwnedRowsInTransactionV1<Reference>(transaction, scope, 'references', { owner: 'work' })
+      : await readOwnedRows<Reference>(scope, 'references', { owner: 'work' })
+    return { kind: 'reference', rows: detectReferenceDuplicatesV1({
+      existingReferences: references, incomingTitle: documentReferenceTitleV1(filename), incomingFileHash: fileHash,
+    }) }
+  }
+  if (!volumes?.totalChapters) return { kind: 'project', rows: [] }
+  const outlines = transaction
+    ? await readOwnedRowsInTransactionV1<OutlineNode>(transaction, scope, 'outlineNodes', { owner: 'work' })
+    : await readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' })
+  return { kind: 'project', rows: detectDocumentOutlineConflictsV1(volumes, outlines, target.worldGroupId ?? null) }
+}
+
+export async function prepareMcpDocument(owner: Owner, target: Target, source: File | string, signal: AbortSignal) {
   const pasted = typeof source === 'string'
   const file = pasted ? createPastedImportFileV1(source) : source
-  const extracted = pasted ? { kind: 'text' as const, text: source, characters: source.length, excerpt: source, diagnostics: {} as DocumentSourceDiagnostics }
-    : await extractDocument(file, signal)
+  const extracted = pasted ? { kind: 'text' as const, text: source, characters: source.length, excerpt: source,
+    diagnostics: {} as DocumentSourceDiagnostics, structure: undefined } : await extractDocument(file, signal, true)
+  const fileHash = extracted.kind === 'streamed' ? extracted.source.fileHash : quickHash(extracted.text)
+  const volumes = extracted.kind === 'text' ? detectVolumeStructure(extracted.text) : null
   const digest = await hashMcpFile(file, signal)
+  const destination = await checkMcpDocumentTarget(owner, target)
+  const matches = await readDocumentImportMatches(owner, target, file.name, fileHash, volumes)
+  signal.throwIfAborted()
   return { kind: 'document' as const, file, extracted, fileName: file.name, byteSize: file.size, digest,
+    fileHash,
+    review: { ...(extracted.kind === 'text' ? extracted.structure : undefined), volumes, matches, worldGroupName: destination.worldGroupName },
     sourceInput: pasted ? 'pasted-text' as const : undefined,
     sourceSnippet: extracted.excerpt.slice(0, 1_000),
     preview: { characters: extracted.characters, ...extracted.diagnostics } }
@@ -162,13 +195,25 @@ export async function createMcpDocumentImport(owner: Owner, auth: McpAuthorizati
   assertMcpAuthorization(auth)
   const id = await useImportSessionStore.getState().create({
     projectId: owner.scope.projectId, targetScope: owner.scope, admissionUid, originalSha256: file.digest, sourceInput: file.sourceInput,
-    filename: file.fileName, fileHash: source.kind === 'streamed' ? source.source.fileHash : quickHash(source.text),
+    filename: file.fileName, fileHash: file.fileHash,
     totalChars: file.preview.characters, totalChunks: plans.length,
     chunkSize: manualChunkChars ?? plans.reduce((largest, chunk) => Math.max(largest, chunk.charCount), 1),
     chunks: plans.map(chunk => ({ ...chunk, status: 'pending', attempts: 0 })),
     merged: { worldview: {}, characters: [], outline: [], codexCandidates: [] }, rollingContext: '',
     importTarget: destination.kind, targetWorldGroupId: settings.targetWorldGroupId, analysisDepth: destination.depth, status: 'pending',
-  }, { original: file.file, signal: auth.signal, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  }, {
+    original: file.file, signal: auth.signal, authorityTables: destination.kind === 'reference' ? [db.references] : [db.outlineNodes],
+    assertCommitAuthority: async transaction => {
+      guardMcpTransaction(auth, transaction)
+      await assertWorkspaceCommitAuthority(auth, transaction)
+      const group = settings.targetWorldGroupId === null ? undefined
+        : await transaction.table<{ name: string }, number>(db.worldGroups.name).get(settings.targetWorldGroupId)
+      const matches = await readDocumentImportMatches(owner, target, file.fileName, file.fileHash, file.review.volumes, transaction)
+      if (group?.name !== file.review.worldGroupName || JSON.stringify(matches) !== JSON.stringify(file.review.matches)) {
+        throw new McpActionError('conflict', 'The import destination or duplicate warnings changed. Review the file again.')
+      }
+    },
+  })
   const actual = await readMcpPreparedDocument(owner, admissionUid, file.digest, auth.signal)
   if (actual?.sessionId !== id) throw new Error('The native import and original file could not be verified.')
   return actual

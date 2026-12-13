@@ -10,9 +10,11 @@ import { subscribeClientAccount } from '../../lib/account/client-account'
 import CommunitySnapshotPreview from '../community-works/CommunitySnapshotPreview'
 import { feedbackStageLabels } from '../../lib/feedback/followup-contract'
 import { ACCEPT_ATTR } from '../../lib/doc-parser'
+import { REFERENCE_DUPLICATE_RULE_V1 } from '../../lib/import/dedup'
 import { WORKSHOP_PREFERENCES_CHANGED, WORKSHOP_PREVIEW_KEY, workshopPreviewEnabled } from '../../lib/extensions/workshop-preferences'
 import type { McpModelConnectionDraft } from '../../lib/storyforge-mcp/model-settings'
 import type { McpGitHubConnectionDraft } from '../../lib/storyforge-mcp/device-cloud-backup'
+import type { PreparedMcpDocument } from '../../lib/storyforge-mcp/document-import'
 import { McpApplication, type McpApproval } from '../../lib/storyforge-mcp/application'
 import { McpAuthorWindow } from '../../lib/storyforge-mcp/author-window'
 import { prepareMcpGrant, readMcpAccount } from '../../lib/storyforge-mcp/authorization'
@@ -25,6 +27,7 @@ import { PROVIDER_PRESETS, type Project } from '../../lib/types'
 import { WORLD_PACKAGE_USES, type WorldPackageUse } from '../../lib/types/world-sharing'
 import { ATLAS_LAYER_LABELS, type AtlasLayers } from '../../lib/world-map/atlas/layers'
 import { ensureFolderPermission, isFSASupported, pickFolder } from '../../lib/storage/folder-backup'
+import { CsvPreviewCardV1, DocxPreviewCardV1 } from '../system/import/ImportDocOverview'
 
 
 async function updateWorkshopCatalog(connection: McpConnection, tools: WorkshopTool[]) {
@@ -1326,6 +1329,40 @@ function CharacterReferenceList({ records, zh }: { records: NonNullable<NonNulla
     {item.action && ' · '}{item.table} · #{item.id}{item.title && ' · ' + item.title}
     {!!item.fields?.length && ' · ' + item.fields.join('、')}
   </li>)}</ul>
+}
+
+function DocumentImportSourceReview({ review, zh }: { review: PreparedMcpDocument['review']; zh: boolean }) {
+  const { csvGrid, docxStructure, volumes, matches } = review
+  return <>
+    {csvGrid && <CsvPreviewCardV1 grid={csvGrid} />}
+    {docxStructure && <DocxPreviewCardV1 structure={docxStructure} />}
+    {volumes && (volumes.hasVolumes || volumes.totalChapters > 0) && <details>
+      <summary>{zh ? '原文卷章结构' : 'Source volume and chapter structure'} · {volumes.totalVolumes} {zh ? '卷' : 'volumes'} · {volumes.totalChapters} {zh ? '章' : 'chapters'}</summary>
+      <ul className="my-1 max-h-48 overflow-auto pl-4">
+        {volumes.orphanChapters.map(chapter => <li key={chapter.offset}>{chapter.title}</li>)}
+        {volumes.volumes.map(volume => <li key={volume.offset}>{volume.title}
+          <ul className="pl-4">{volume.chapters.map(chapter => <li key={chapter.offset}>{chapter.title}</li>)}</ul>
+        </li>)}
+      </ul>
+    </details>}
+    {matches.rows.length > 0 && <div role="status" className="mt-2 rounded border border-warning/30 bg-warning/10 p-2">
+      {matches.kind === 'reference' ? <>
+        <p className="font-medium">{zh ? '重复或同名参考' : 'Duplicate or same-title references'} · {matches.rows.length}</p>
+        <ul className="my-1 max-h-40 overflow-auto">
+          {matches.rows.map((row, index) => <li key={row.existingId ?? index}>
+            {row.reason === 'same-file' ? (zh ? '同一原件' : 'Same source') : (zh ? '同名参考' : 'Same title')} · {row.existingTitle}
+          </li>)}
+        </ul>
+        <p>{zh ? REFERENCE_DUPLICATE_RULE_V1 : 'Confirm only if you want to import another copy.'}</p>
+      </> : <>
+        <p className="font-medium">{zh ? '可能与目标中的大纲同名' : 'Possible outline title matches in the destination'} · {matches.rows.length}</p>
+        <ul className="my-1 max-h-40 overflow-auto">
+          {matches.rows.map((row, index) => <li key={index}>{row.incomingName}</li>)}
+        </ul>
+        <p>{zh ? '实际合并由导入器按审查后的大纲层级决定。' : 'The importer determines matches from the reviewed outline hierarchy.'}</p>
+      </>}
+    </div>}
+  </>
 }
 
 function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; app: McpApplication; onReview: () => void }) {
@@ -3006,6 +3043,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           {approval.file.preview.sheetCount !== undefined && <> · {approval.file.preview.sheetCount} {zh ? '个工作表' : 'worksheets'}</>}</p>
         {approval.file.preview.notices?.map(notice => <p key={notice}>{notice}</p>)}
         {approval.file.preview.warnings?.includes('pdf-text-layer-sparse') && <p>{zh ? '部分页面文字极少' : 'Some pages have very little text.'}</p>}
+        <DocumentImportSourceReview review={approval.file.review} zh={zh} />
         {!approval.pastedImport && <details>
           <summary>{zh ? '查看开头的抽取结果' : 'Preview the extracted opening'}</summary>
           <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{approval.file.sourceSnippet}</pre>

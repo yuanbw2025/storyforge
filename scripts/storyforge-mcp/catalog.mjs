@@ -1313,7 +1313,7 @@ const registry = Object.freeze({
     'Read the native import report state, exact source hashes and original attempt IDs for a page of chunks. Source text and model output require separate disclosure.',
     { sessionId: id, offset }, { readOnlyHint: true }),
   storyforge_document_import_prepare: tool(author, 'Prepare a native document import with its original file',
-    'Ask the author to select TXT, Markdown, CSV, PDF, DOCX or XLSX or paste text in StoryForge. Freeze the approved destination, original source and native parse ranges. Omit manualChunkChars for automatic chunking.',
+    'Ask the author to select TXT, Markdown, CSV, PDF, DOCX or XLSX or paste text in StoryForge. The local preview checks document structure and matching project content. Freeze the approved destination, original source and native parse ranges. Omit manualChunkChars for automatic chunking.',
     { requestKey, target: z.discriminatedUnion('kind', [
       z.strictObject({ kind: z.literal('project'), worldGroupId: id.optional() }),
       z.strictObject({ kind: z.literal('reference'), depth: z.enum(['quick', 'deep']).optional() }),
