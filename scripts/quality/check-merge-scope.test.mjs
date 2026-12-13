@@ -21,6 +21,13 @@ test('builtin script translations retain source, six-column and consumer checks 
   }
 })
 
+test('builtin feedback, canvas and player changes select shared display verification; translation columns alone do not replay it', () => {
+  for (const file of ['src/lib/aphelion/scene.ts', 'src/lib/tidemark/scene.ts', 'src/lib/builtin-adventure/production.ts', 'src/lib/builtin-adventure/progress.ts', 'src/pages/AphelionPage.tsx']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-builtin-game-metadata.test.tsx'), file)
+  }
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-builtin-game-metadata.test.tsx'))
+})
+
 test('fact caption, prompt, export and display changes retain source and language checks', () => {
   for (const file of ['src/i18n/fact-predicate-copy.ts', 'src/lib/registry/fact-predicate-registry.ts', 'src/lib/ai/adapters/fact-extract-adapter.ts', 'src/lib/node-authoring/chapter-source.ts', 'src/lib/fact-ledger/human-readable-io.ts', 'src/components/facts/FactLibraryPanel.tsx', 'src/components/facts/WorldConstitutionPanel.tsx']) {
     const checks = plan([file], present)

@@ -65,7 +65,7 @@ export function plan(paths, exists = existsSync) {
   if (paths.includes('tests/acceptance/narrative-world/manifest-v1.json')) scripts.add('check:narrative-world')
   const nodeTests = new Set(present.filter(path => nodeTest.test(path)))
   if (paths.some(path => path === 'i18n/translations.json'
-    || /^src\/lib\/(?:aphelion|tidemark)\/(?:story\/[^/]+\.txt|compiler\.ts)$/.test(path)
+    || /^src\/lib\/(?:aphelion|tidemark)\/(?:story\/[^/]+\.txt|compiler\.ts|scene\.ts)$/.test(path)
     || /^src\/pages\/(?:Aphelion|Tidemark)Page\.tsx$/.test(path)
     || /^src\/i18n\/builtin-(?:story|game)-copy(?:-react|-keys)?\.(?:ts|json)$/.test(path)
     || path === 'src/lib/aphelion/use-player.ts'
@@ -266,6 +266,9 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-document-source-bindings.test.mjs')
   }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/lib\/(?:aphelion\/use-player|(?:aphelion|tidemark)\/scene|builtin-adventure\/(?:production|progress))\.ts$/.test(path)
+    || /^src\/pages\/(?:Aphelion|Tidemark)Page\.tsx$/.test(path)
+    || /^src\/i18n\/builtin-game-copy(?:-react)?\.ts$/.test(path))) units.push('tests/regression/R-I18N-builtin-game-metadata.test.tsx')
   if (paths.some(path => ['i18n/translations.json', 'src/lib/registry/fact-predicate-registry.ts',
     'src/i18n/fact-predicate-copy.ts', 'src/lib/ai/adapters/fact-extract-adapter.ts',
     'src/lib/node-authoring/chapter-source.ts', 'src/lib/fact-ledger/human-readable-io.ts',

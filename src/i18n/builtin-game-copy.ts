@@ -3,6 +3,7 @@ import * as tidemark from '../lib/tidemark/definition'
 import type { FrozenNarrativeChoice } from '../lib/types'
 import type { ProjectCopyKey } from './project-copy-core.mjs'
 import { messageCatalogSourceHash } from './catalog-source-contract.mjs'
+import { ProjectCopyText } from './project-copy-value'
 import keys from './builtin-game-copy-keys.json'
 
 export type BuiltinGame = 'aphelion' | 'tidemark'
@@ -25,6 +26,16 @@ const projection = keys as unknown as {
 }
 export type ChoiceField = 'text' | 'description' | 'unavailableReason'
 const choiceFields: readonly ChoiceField[] = ['text', 'description', 'unavailableReason']
+
+/** Only imported project metadata is addressable; no author objects enter. */
+export function builtinMetadataMessage(game: BuiltinGame, pointer: string): ProjectCopyText | undefined {
+  const recipe = projection.metadata[game][pointer]
+  if (!recipe) return undefined
+  let value: unknown = originals[game]
+  for (const part of pointer.slice(1).split('/')) value = value && typeof value === 'object' ? Reflect.get(value, part) : undefined
+  if (typeof value !== 'string' || Object.keys(recipe.parameters).length || messageCatalogSourceHash(value) !== recipe.sourceHash) throw Error('I18N_BUILTIN_METADATA_SOURCE_CHANGED')
+  return ProjectCopyText.fromTransferV1(recipe.key, value, {})
+}
 
 function render(recipe: Recipe, copy: Copy): string {
   return copy.text(recipe.key, Object.fromEntries(Object.entries(recipe.parameters).map(([name, value]) => [name, copy.text(value.key)])))

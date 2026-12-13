@@ -16036,15 +16036,18 @@
     },
     "latestScopedClosure": {
       "date": "2026-12-13",
-      "proof": "tests/fixtures/i18n/builtin-game-metadata-20261213.json",
-      "scope": "301 fixed builtin metadata fields and 110 choices in actual Aphelion/Tidemark display; original definitions, compilers and saves unchanged.",
-      "sourceOrigins": 344,
-      "sourceBindingClosure": false,
-      "masterRows": 80782,
-      "missingTranslationCells": 0,
-      "nodeContracts": 239,
+      "proof": "tests/fixtures/i18n/builtin-game-feedback-20261213.json",
+      "scope": "44 fixed runtime messages/defaults, reactive progress and scene accessibility copy; no saved data rewrites.",
+      "newTableBindings": 44,
+      "sourceFiles": 13,
+      "nodeContracts": 205,
       "reactContracts": 1,
       "newTypeDiagnostics": 0,
+      "remainingSourceRoles": 14906,
+      "remainingLocaleRules": 824,
+      "remainingMedia": 23,
+      "masterUnchanged": true,
+      "runtimeResourcesUnchanged": true,
       "wholeProjectAccepted": false
     },
     "latestBuiltinGameCorpus": {
@@ -16102,6 +16105,22 @@
       "nodeContracts": 239,
       "reactContracts": 1,
       "newTypeDiagnostics": 0,
+      "wholeProjectAccepted": false
+    },
+    "latestBuiltinGameFeedback": {
+      "date": "2026-12-13",
+      "proof": "tests/fixtures/i18n/builtin-game-feedback-20261213.json",
+      "scope": "44 fixed runtime messages/defaults, reactive progress and scene accessibility copy; no saved data rewrites.",
+      "newTableBindings": 44,
+      "sourceFiles": 13,
+      "nodeContracts": 205,
+      "reactContracts": 1,
+      "newTypeDiagnostics": 0,
+      "remainingSourceRoles": 14906,
+      "remainingLocaleRules": 824,
+      "remainingMedia": 23,
+      "masterUnchanged": true,
+      "runtimeResourcesUnchanged": true,
       "wholeProjectAccepted": false
     }
   }

@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { builtinAdventureProgress, type BuiltinAdventureProgress } from './progress'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { resolveScope } from '../workspace/scope'
@@ -24,7 +26,7 @@ export interface BuiltinAdventureBriefInput {
   intent: (participants: string[]) => ProductProductionBriefV3['intent']
 }
 export interface BuiltinAdventureProductionConfig {
-  id: string; slug: string; title: string; worldTitle: string
+  id: string; slug: string; title: string; worldTitle: string | ProjectCopyText
   createWorldPreset(): Promise<{ scope: WorkspaceScope; worldReleaseId: number }>
   createBrief(scope: WorkspaceScope, worldReleaseId: number): Promise<ProductProductionBriefV3>
   compile(brief: ProductProductionBriefV3): AdventureProductRuntimePackageV1
@@ -123,25 +125,26 @@ export function createBuiltinAdventureProduction(config: BuiltinAdventureProduct
   }
 
   /** User-triggered, resumable installation through the existing production lifecycle. */
-  function install(onProgress: (message: string) => void = () => {}) {
+  function install(onProgress: BuiltinAdventureProgress = () => {}) {
+    const reportProgress = builtinAdventureProgress(onProgress)
     if (installation) return installation
     const performInstall = async () => {
       const installed = await findInstalled()
       if (installed) return installed
-      onProgress(`准备${config.worldTitle}的世界版本…`)
+      reportProgress(new ProjectCopyText("/source_f6806d3764bdf49337ed7e68", `准备${config.worldTitle}的世界版本…`, {p0:config.worldTitle}))
       const world = await config.createWorldPreset()
       const { scope } = world
       const releases = await db.productReleases.where('workId').equals(scope.workId).toArray()
       const release = releases.find(row => { try { return parseAdventureProductReleaseManifest(row.manifestJson).definition.productKey === config.id } catch { return false } })
       if (release) { await assertProductReleaseUnchanged(release.id!); return { scope, releaseId: release.id! } }
-      onProgress('锁定剧情与世界来源…')
+      reportProgress(new ProjectCopyText("/source_26432ab8a9ab78653c59e730", '锁定剧情与世界来源…'))
       const workspace = await listProductProductionWorkspaceV1(scope, ['text-adventure'])
       let productionId = workspace.productions.find(item => item.title === config.title && item.status !== 'archived')?.id
       if (productionId == null) productionId = await createProductProductionWithBriefV1({ scope, worldReleaseId: world.worldReleaseId, title: config.title, brief: await config.createBrief(scope, world.worldReleaseId) })
       let details = await readProductProductionDetailsV1(scope, productionId)
       if (!details?.brief) throw new SfProjectCopyError("/source_cec67eb27cb7ef2c2f84563b", '内置游戏 Brief 缺失')
       if (details.build && ['failed', 'cancelled'].includes(details.build.status)) {
-        onProgress('保留上次准备记录，重新核验内置内容…')
+        reportProgress(new ProjectCopyText("/source_63f4141bf527976c7966aa9d", '保留上次准备记录，重新核验内置内容…'))
         await archiveProductProductionV1({ scope, production: details.production })
         productionId = await createProductProductionWithBriefV1({ scope, worldReleaseId: world.worldReleaseId, title: config.title, brief: await config.createBrief(scope, world.worldReleaseId) })
         details = await readProductProductionDetailsV1(scope, productionId)
@@ -163,22 +166,22 @@ export function createBuiltinAdventureProduction(config: BuiltinAdventureProduct
           type: 'authorize-start', commandId: `${config.slug}.authorize.${productionId}.${details.brief.revision}`, expectedStateRevision: details.production.stateRevision,
           briefRevision: details.brief.revision, briefHash: details.brief.briefHash, authorizationNonce: `player-start.${crypto.randomUUID()}`,
         } })
-        if (!authorized.ok) throw new Error(String(authorized.errorCode ?? '内置游戏开始授权失败'))
+        if (!authorized.ok) throw authorized.errorCode == null ? new SfProjectCopyError("/source_1bdf9ca1387e6e52a1630783", '内置游戏开始授权失败') : new Error(String(authorized.errorCode))
         details = await readProductProductionDetailsV1(scope, productionId)
       }
       if (!details?.build || !details.brief) throw new SfProjectCopyError("/source_02a0c37f48a4b41d8fb6f9ba", '内置游戏构建未就绪')
       const brief = parseProductProductionBriefV3(details.brief.briefJson)
       if (!['release-ready', 'released'].includes(details.build.status)) {
-        onProgress('编译剧情、任务与分支，核验内容完整性…')
+        reportProgress(new ProjectCopyText("/source_470bfeea4877fd2e1cbe05a2", '编译剧情、任务与分支，核验内容完整性…'))
         const result = await runProductProductionUntilBlockedV1({ scope, productionId, suppliedPlan: createPlan(brief, details.brief.briefHash, details.build.buildNumber, details.build.controlEpoch), executor: executor(brief), maximumCycles: 12,
           onDurableBoundary: (boundary, snapshot) => {
             const quality = Boolean(snapshot.projection.steps['quality.verify'])
-            onProgress(boundary === 'root.completed' ? '剧情核验完成，正在保存版本…' : quality ? '核验全部章节与分支结局…' : boundary === 'candidate.checkpoint' || boundary === 'artifact.accepted' ? '保存完整剧本与任务…' : `读取${config.worldTitle}的世界设定…`)
+            reportProgress(boundary === 'root.completed' ? new ProjectCopyText("/source_b2cf9edc738ff7e82f0972c3", '剧情核验完成，正在保存版本…') : quality ? new ProjectCopyText("/source_6e2e3d9f92b50d9ef8086e00", '核验全部章节与分支结局…') : boundary === 'candidate.checkpoint' || boundary === 'artifact.accepted' ? new ProjectCopyText("/source_27b830146efe71802846ed32", '保存完整剧本与任务…') : new ProjectCopyText("/source_8edef945be62d87339f0322e", `读取${config.worldTitle}的世界设定…`, {p0:config.worldTitle}))
           },
         })
         if (result.buildStatus !== 'release-ready') throw ((sfErrorP0) => new SfProjectCopyError("/source_eae5fc004774bfdd453d7718", `内置内容准备中断：${sfErrorP0}。已有进度已保留。`, {p0: sfErrorP0}))(`${(result.buildStatus)}`)
       }
-      onProgress('保存不可变游戏版本…')
+      reportProgress(new ProjectCopyText("/source_1a36f88b8a2dca0a89424b6b", '保存不可变游戏版本…'))
       await publishProductProductionV1({ scope, productionId })
       const completed = await readProductProductionDetailsV1(scope, productionId)
       const releaseId = completed?.production.currentProductReleaseId
