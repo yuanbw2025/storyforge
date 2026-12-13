@@ -384,7 +384,10 @@ try {
   assert.deepEqual(await settled(imported.operationId, 'committed'), committed)
 
   const backupBytes = backup
-  const backupFolderPath = await mkdtemp(join(tmpdir(), 'storyforge-mcp-installed-backups-'))
+  // A Windows temp directory can live under AppData, where Chromium can
+  // restrict external directory handles. The isolated checkout is an ordinary folder.
+  const backupFolderParent = process.platform === 'win32' ? process.cwd() : tmpdir()
+  const backupFolderPath = await mkdtemp(join(backupFolderParent, 'storyforge-mcp-installed-backups-'))
   backupFolder = backupFolderPath
   const folderFiles = ['storyforge-a.json', 'storyforge-b.json', 'storyforge-c.json']
   const [firstFile, changedFile, unselectedFile] = folderFiles
@@ -411,10 +414,14 @@ try {
       value: async (/** @type {{ mode?: string }} */ options) => {
         const handle = /** @type {(FileSystemDirectoryHandle & {
           queryPermission(options: { mode: 'read' | 'readwrite' }): Promise<PermissionState>
-        }) | undefined} */ (await selected)
-        if (options.mode !== 'read' || handle?.kind !== 'directory'
-          || await handle.queryPermission({ mode: 'read' }) !== 'granted'
-          || await handle.queryPermission({ mode: 'readwrite' }) === 'granted') throw Error('Read-only external folder permission was not observed.')
+        }) | undefined} */ (await Promise.race([selected, new Promise(resolve => setTimeout(resolve, 5000))]))
+        if (handle?.kind !== 'directory') throw Error('Chromium did not deliver the selected external directory.')
+        if (options.mode !== 'read') throw Error('The backup approval must request a read-only directory.')
+        const readPermission = await handle.queryPermission({ mode: 'read' })
+        const writePermission = await handle.queryPermission({ mode: 'readwrite' })
+        if (readPermission !== 'granted' || writePermission === 'granted') {
+          throw Error('External directory permissions were read=' + readPermission + ', readwrite=' + writePermission)
+        }
         return handle
       },
     })
@@ -433,8 +440,16 @@ try {
   assert.equal(folderImport.state, 'awaiting_author')
   const chooseFolder = dialog.getByRole('button', { name: '选择备份文件夹', exact: true })
   const backupCheckbox = (/** @type {string} */ file) => dialog.getByRole('checkbox', { name: file })
-  await chooseFolder.click()
-  await expect(dialog.getByRole('checkbox')).toHaveCount(3)
+  /** @param {number} files */
+  async function reviewBackupFolder(files) {
+    await chooseFolder.click()
+    await expect.poll(async () => {
+      const errors = await dialog.getByRole('alert').allTextContents()
+      if (errors.length) throw Error('Packaged backup folder selection failed: ' + errors.join(' '))
+      return dialog.getByRole('checkbox').count()
+    }, { timeout: 12_000 }).toBe(files)
+  }
+  await reviewBackupFolder(3)
   await expect(confirmImport).toBeDisabled()
   assert.equal((await invoke('operation_get', { operationId: folderImport.operationId })).result, undefined)
   await backupCheckbox(firstFile).check()
@@ -455,8 +470,7 @@ try {
   const resumeArgs = { requestKey: 'desktop-resume-selected-backup-folder', recoverOperationId: folderImport.operationId }
   const folderResume = await invoke('project_import_backup_folder', resumeArgs)
   assert.equal(folderResume.state, 'awaiting_author')
-  await chooseFolder.click()
-  await expect(dialog.getByRole('checkbox')).toHaveCount(1)
+  await reviewBackupFolder(1)
   await backupCheckbox(changedFile).check()
   await confirmImport.click()
   const finishedFolder = await settled(folderResume.operationId, 'committed')
