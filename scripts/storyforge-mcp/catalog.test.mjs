@@ -333,6 +333,9 @@ test('the mounted map can be inspected and exported by its two project scopes, w
       assert.equal(tools.includes('storyforge_world_map_view_offshore_read'), canRead, product + ' ' + grant)
       assert.equal(tools.includes(change), canChange, product + ' ' + grant)
       assert.equal(parseMcpTool(grant, change, { ...version, change: { action: 'atlas-text-scale', scale: 1.3 } }, product).ok, canChange)
+      assert.equal(parseMcpTool(grant, change, { ...version,
+        change: { action: 'zoom-at', direction: 'in', anchorX: 1, anchorY: 0 },
+      }, product).ok, canChange)
       assert.equal(parseMcpTool(grant, exportPng, { requestKey: version.requestKey, worldNodeId: version.worldNodeId,
         expectedExportRevision: version.expectedViewRevision }, product).ok, canRead)
       assert.equal(parseMcpTool(grant, 'storyforge_world_map_view_offshore_read', {
@@ -342,4 +345,7 @@ test('the mounted map can be inspected and exported by its two project scopes, w
   }
   assert.equal(parseMcpTool('workspace-author', change,
     { ...version, change: { action: 'atlas-text-scale', scale: 1.35 } }, 'world-engine').ok, false)
+  assert.equal(parseMcpTool('workspace-author', change, { ...version,
+    change: { action: 'zoom-at', direction: 'out', anchorX: 0.5, anchorY: 1.01 },
+  }, 'world-engine').ok, false)
 })

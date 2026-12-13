@@ -14,6 +14,7 @@ export type MapRenderChange =
   | { action: 'layer'; layer: MapViewLayer; visible: boolean }
   | { action: 'panel'; panel: MapViewPanel; open: boolean }
   | { action: 'zoom'; direction: 'in' | 'out' }
+  | { action: 'zoom-at'; direction: 'in' | 'out'; anchorX: number; anchorY: number }
   | { action: 'pan'; x: number; y: number }
   | { action: 'fit' }
   | { action: 'retry-render' }

@@ -139,6 +139,9 @@ export default function WorldAtlasPreview({ config, onReference, navigation, pai
     redraw((n) => n + 1)
   }, [])
   const zoom = useCallback((direction: 'in' | 'out') => zoomAt(direction === 'in' ? 1.25 : 0.8, 0, 0), [zoomAt])
+  const wheelZoomAt = useCallback((direction: 'in' | 'out', x: number, y: number) => {
+    zoomAt(direction === 'in' ? 1.22 : 1 / 1.22, x, y)
+  }, [zoomAt])
   useEffect(() => {
     fit()
   }, [fit, geometry])
@@ -149,8 +152,8 @@ export default function WorldAtlasPreview({ config, onReference, navigation, pai
     const wheel = (e: WheelEvent) => {
       e.preventDefault()
       const b = el.getBoundingClientRect()
-      zoomAt(
-        e.deltaY < 0 ? 1.22 : 1 / 1.22,
+      wheelZoomAt(
+        e.deltaY < 0 ? 'in' : 'out',
         e.clientX - b.left - b.width / 2,
         e.clientY - b.top - b.height / 2,
       )
@@ -188,7 +191,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, pai
       el.removeEventListener('pointermove', move)
       el.removeEventListener('keydown', key)
     }
-  }, [geometry, expanded, fit, panBy, zoom, zoomAt])
+  }, [geometry, expanded, fit, panBy, zoom, wheelZoomAt])
   useEffect(() => {
     const el = viewport.current
     if (!el || !geometry || !terrain) return
@@ -249,16 +252,21 @@ export default function WorldAtlasPreview({ config, onReference, navigation, pai
       identity: viewIdentity.current,
       source: terrain,
       read() {
-        const canvas = viewport.current
+        const bounds = viewport.current?.getBoundingClientRect()
         return { kind: 'atlas', ready, style: viewStyle, layers, availableLayers, panels: { layers: showLayers, expanded },
           geometry: reference ? 'saved-reference' : 'automatic', hasReference: Boolean(config.atlasReference), symbols: symbolStyle,
           symbolsLoaded: Boolean(sheet), artworkVisible: Boolean(painted), textScale,
-          viewport: { ...camera.current, width: canvas?.clientWidth ?? 0, height: canvas?.clientHeight ?? 0 } }
+          viewport: { ...camera.current, width: bounds?.width ?? 0, height: bounds?.height ?? 0 } }
       },
       prepare(change) {
         if (!ready) return
         switch (change.action) {
           case 'zoom': return () => zoom(change.direction)
+          case 'zoom-at': {
+            const bounds = viewport.current?.getBoundingClientRect()
+            if (!bounds?.width || !bounds.height) return
+            return () => wheelZoomAt(change.direction, (change.anchorX - 0.5) * bounds.width, (change.anchorY - 0.5) * bounds.height)
+          }
           case 'pan': return () => panBy(change.x, change.y)
           case 'fit': return fit
           case 'style': {

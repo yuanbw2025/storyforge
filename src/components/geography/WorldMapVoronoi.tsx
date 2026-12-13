@@ -245,6 +245,21 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
     paint()
   }, [paint])
 
+  const zoomAt = useCallback((factor: number, x: number, y: number) => {
+    const view = vpRef.current
+    const worldX = view.offsetX + x / view.scale
+    const worldY = view.offsetY + y / view.scale
+    const scale = Math.max(0.2, Math.min(8, view.scale * factor))
+    view.scale = scale
+    view.offsetX = worldX - x / scale
+    view.offsetY = worldY - y / scale
+    setScalePercent(Math.round(scale * 100))
+    paint()
+  }, [paint])
+  const wheelZoomAt = useCallback((direction: 'in' | 'out', x: number, y: number) => {
+    zoomAt(direction === 'in' ? 1.15 : 1 / 1.15, x, y)
+  }, [zoomAt])
+
   // ── 交互 ──
   useEffect(() => {
     const canvas = canvasRef.current
@@ -253,13 +268,8 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
 
     const onWheel = (e: WheelEvent) => {
       e.preventDefault()
-      const vp = vpRef.current
       const rect = canvas.getBoundingClientRect()
-      const mx = e.clientX - rect.left, my = e.clientY - rect.top
-      const wx = vp.offsetX + mx / vp.scale, wy = vp.offsetY + my / vp.scale
-      const newScale = Math.max(0.2, Math.min(8, vp.scale * (e.deltaY < 0 ? 1.15 : 1 / 1.15)))
-      vp.scale = newScale; vp.offsetX = wx - mx / newScale; vp.offsetY = wy - my / newScale
-      setScalePercent(Math.round(newScale * 100)); paint()
+      wheelZoomAt(e.deltaY < 0 ? 'in' : 'out', e.clientX - rect.left, e.clientY - rect.top)
     }
     const onDown = (e: PointerEvent) => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId) }
     const onMove = (e: PointerEvent) => {
@@ -281,17 +291,13 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
       canvas.removeEventListener('pointerup', onUp)
       canvas.removeEventListener('pointercancel', onUp)
     }
-  }, [paint, panBy])
+  }, [panBy, wheelZoomAt])
 
   const handleZoom = useCallback((delta: number) => {
-    const vp = vpRef.current; const container = containerRef.current
+    const container = containerRef.current
     if (!container) return
-    const cw = container.clientWidth, ch = container.clientHeight
-    const cx = vp.offsetX + cw / (2 * vp.scale), cy = vp.offsetY + ch / (2 * vp.scale)
-    const newScale = Math.max(0.2, Math.min(8, vp.scale * (delta > 0 ? 1.3 : 1 / 1.3)))
-    vp.scale = newScale; vp.offsetX = cx - cw / (2 * newScale); vp.offsetY = cy - ch / (2 * newScale)
-    setScalePercent(Math.round(newScale * 100)); paint()
-  }, [paint])
+    zoomAt(delta > 0 ? 1.3 : 1 / 1.3, container.clientWidth / 2, container.clientHeight / 2)
+  }, [zoomAt])
 
   const handleFitView = useCallback(() => {
     if (!mapData) return
@@ -376,11 +382,12 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
       identity: viewIdentity.current,
       source: mapData ?? undefined,
       read() {
-        const { scale, offsetX, offsetY } = vpRef.current, canvas = canvasRef.current
+        const { scale, offsetX, offsetY } = vpRef.current
+        const bounds = canvasRef.current?.getBoundingClientRect()
         return { kind: 'voronoi', ready, phase, renderAttempt: attempt, style: stylePreset, layers, summary: ready ? mapSummary : null,
           panels: { settings: showSettings, legend: showLegend },
           viewport: { zoom: scale, x: -offsetX * scale, y: -offsetY * scale,
-            width: canvas?.clientWidth ?? 0, height: canvas?.clientHeight ?? 0 } }
+            width: bounds?.width ?? 0, height: bounds?.height ?? 0 } }
       },
       prepare(change) {
         if (change.action === 'retry-render') {
@@ -396,6 +403,11 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
         if (!ready) return
         switch (change.action) {
           case 'zoom': return () => handleZoom(change.direction === 'in' ? 1 : -1)
+          case 'zoom-at': {
+            const bounds = canvasRef.current?.getBoundingClientRect()
+            if (!bounds?.width || !bounds.height) return
+            return () => wheelZoomAt(change.direction, change.anchorX * bounds.width, change.anchorY * bounds.height)
+          }
           case 'pan': return () => panBy(change.x, change.y)
           case 'fit': return handleFitView
           case 'style': return Object.prototype.hasOwnProperty.call(STYLE_PRESET_LABELS, change.style)
@@ -412,7 +424,7 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
     if (!generating) settleRetry(true)
     return unregister
   }, [registerRenderer, mapData, mapSummary, generating, saving, error, mergedConfig, stylePreset, layers, showSettings, showLegend,
-    exportPng, handleZoom, panBy, handleFitView, handleStyleChange, changeLayer, retryRender, settleRetry])
+    exportPng, handleZoom, wheelZoomAt, panBy, handleFitView, handleStyleChange, changeLayer, retryRender, settleRetry])
 
   return (
     <div ref={containerRef} className="relative w-full h-full min-h-[400px] bg-[#1a1f2e] overflow-hidden">

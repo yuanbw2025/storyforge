@@ -1,4 +1,4 @@
-import { chromium, expect, test, type Page, type TestInfo } from '@playwright/test'
+import { chromium, expect, test, type Locator, type Page, type TestInfo } from '@playwright/test'
 import { Client, StreamableHTTPClientTransport, type ClientOptions } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { execFile } from 'node:child_process'
@@ -31238,12 +31238,12 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
       const { worldNodeId, exportRevision } = await status()
       return { requestKey, worldNodeId, expectedExportRevision: exportRevision }
     }
-    const completed = async (operationId: string) => {
+    const completed = async (operationId: string, timeout?: number) => {
       let receipt: ToolResponse | undefined
       await expect.poll(async () => {
         receipt = await invoke(client, 'operation_get', { operationId })
         return receipt.state !== 'running' && receipt.state !== 'awaiting_author'
-      }).toBe(true)
+      }, { timeout }).toBe(true)
       expect(receipt!.state, receipt!.message).toBe('completed')
       return receipt!
     }
@@ -31256,6 +31256,33 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
       expect(receipt.result).toMatchObject({ windowLocal: true })
       return { args, receipt }
     }
+    const anchor = { anchorX: 0.72, anchorY: 0.44 }
+    const compareWheelZoom = async (requestKey: string, canvas: Locator) => {
+      const box = await canvas.boundingBox()
+      if (!box) throw new Error('The native map canvas is missing.')
+      const start = (await status()).render!.viewport
+      expect(start.width).toBeCloseTo(box.width)
+      expect(start.height).toBeCloseTo(box.height)
+      const point = { clientX: Math.round(box.x + box.width * anchor.anchorX), clientY: Math.round(box.y + box.height * anchor.anchorY) }
+      const eventAnchor = { anchorX: (point.clientX - box.x) / box.width, anchorY: (point.clientY - box.y) / box.height }
+      await canvas.dispatchEvent('wheel', { ...point, deltaY: -120, cancelable: true })
+      const nativeIn = (await status()).render!.viewport
+      expect(nativeIn.zoom).toBeGreaterThan(start.zoom)
+      expect(nativeIn.x).not.toBeCloseTo(start.x)
+      await canvas.dispatchEvent('wheel', { ...point, deltaY: 120, cancelable: true })
+      const nativeOut = (await status()).render!.viewport
+      expect(nativeOut.zoom).toBeCloseTo(start.zoom, 5)
+      const zoomIn = await apply(requestKey + '-in', { action: 'zoom-at', direction: 'in', ...eventAnchor })
+      const zoomOut = await apply(requestKey + '-out', { action: 'zoom-at', direction: 'out', ...eventAnchor })
+      for (const [result, native] of [[zoomIn, nativeIn], [zoomOut, nativeOut]] as const) {
+        const actual = (result.receipt.result?.render as MapRender).viewport
+        expect(actual.zoom).toBeCloseTo(native.zoom, 5)
+        expect(actual.x).toBeCloseTo(native.x, 2)
+        expect(actual.y).toBeCloseTo(native.y, 2)
+      }
+      expect((await status()).render!.viewport).toEqual((zoomOut.receipt.result?.render as MapRender).viewport)
+      return zoomIn
+    }
     const compareNativePng = async (requestKey: string, button: string) => {
       await page.evaluate(async () => { await document.fonts.ready })
       const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: button, exact: true }).click()])
@@ -31263,7 +31290,7 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
       expect(result.state, result.message).toBe('awaiting_author')
       await expect(dialog.getByText('按当前画风和可见图层分享原生全图 PNG', { exact: true })).toBeVisible()
       await approve()
-      const finished = await completed(result.operationId!)
+      const finished = await completed(result.operationId!, 20_000)
       const attachment = finished.result?.attachment as McpTestAttachment
       const native = await readFile((await download.path())!)
       expect(attachment.sha256).toBe(createHash('sha256').update(native).digest('hex'))
@@ -31348,6 +31375,25 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
       await apply('native-fantasy-fit', { action: 'fit' })
       expect(await invoke(client, 'world_map_view_change', pan.args)).toEqual(pan.receipt)
       expect((await status()).render!.viewport).not.toEqual(afterPan.render!.viewport)
+      const fantasyZoom = await compareWheelZoom('native-fantasy-wheel', page.locator('canvas:not([aria-label])').filter({ visible: true }))
+      if (purpose === 'independent-work') {
+        const initial = await status()
+        const change = { action: 'zoom-at', direction: 'in', ...anchor }
+        const pending = await invoke(client, 'world_map_view_change', { ...await viewArgs('resize-during-zoom-review'), change })
+        expect(pending.state).toBe('awaiting_author')
+        await expect(dialog.getByText('放大地图 · 以画布左起 72%、上起 44% 处为中心', { exact: true })).toBeVisible()
+        const windowSize = page.viewportSize()!
+        await page.setViewportSize({ width: windowSize.width - 160, height: windowSize.height })
+        await expect.poll(async () => (await status()).render!.viewport.width).not.toBe(initial.render!.viewport.width)
+        const resized = await status()
+        expect(resized.exportRevision).toBe(initial.exportRevision)
+        await approve()
+        const stale = await waitForOperation(client, pending.operationId!, 'conflict')
+        expect(stale.result).toBeUndefined()
+        expect((await status()).render!.viewport).toEqual(resized.render!.viewport)
+        await page.setViewportSize(windowSize)
+        await expect.poll(async () => (await status()).render!.viewport.width).toBe(initial.render!.viewport.width)
+      }
 
       await apply('show-native-atlas', { action: 'mode', mode: 'atlas' })
       await expect.poll(async () => (await status()).render).toMatchObject({ kind: 'atlas', ready: true })
@@ -31361,6 +31407,7 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
       await apply('atlas-show-layers', { action: 'panel', panel: 'layers', open: true })
       await apply('atlas-hide-rivers', { action: 'layer', layer: 'rivers', visible: false })
       await expect(page.getByRole('checkbox', { name: '河流', exact: true })).not.toBeChecked()
+      const atlasZoom = await compareWheelZoom('native-atlas-wheel', page.getByLabel(/^二维世界图集，滚轮缩放/))
       if (purpose === 'independent-work') {
         const zoom = await apply('native-atlas-zoom', { action: 'zoom', direction: 'in' })
         expect(zoom.receipt.result).toMatchObject({ render: { viewport: { zoom: 1.25 } } })
@@ -31397,6 +31444,8 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
       client = await connect(page, '授权操作当前工作区')
       expect(await invoke(client, 'operation_get', { operationId: selected.receipt.operationId })).toEqual(selected.receipt)
       expect(await invoke(client, 'operation_get', { operationId: recovered.receipt.operationId })).toEqual(recovered.receipt)
+      expect(await invoke(client, 'operation_get', { operationId: fantasyZoom.receipt.operationId })).toEqual(fantasyZoom.receipt)
+      expect(await invoke(client, 'operation_get', { operationId: atlasZoom.receipt.operationId })).toEqual(atlasZoom.receipt)
       await page.getByRole('button', { name: '撤销连接', exact: true }).click()
       await client.close()
       client = await connect(page, '授权读取当前工作区')
@@ -31406,6 +31455,7 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
       })
       expect((await invoke(client, 'world_map_view_change', selected.args)).state).toBe('not_available')
       expect((await invoke(client, 'world_map_view_change', recovered.args)).state).toBe('not_available')
+      expect((await invoke(client, 'world_map_view_change', atlasZoom.args)).state).toBe('not_available')
       if (purpose === 'world-engine') await compareNativePng('read-grant-native-atlas-png', '导出图集')
     } finally { await client.close() }
   })

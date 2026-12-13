@@ -48,9 +48,12 @@ async function captureView(auth: McpAuthorization, owner: Owner) {
   const render = renderer?.read() ?? null
   const status = { worldNodeId: node.id, worldGroupId: node.worldGroupId ?? null, name: node.name,
     mapRevision: current.mapRevision, mode: current.mode }
-  const viewRevision = hashCanonicalValueInTransactionV1({ ...status, controls: viewControls(render), panel: instanceKey(panel.identity),
+  const renderedRevision = hashCanonicalValueInTransactionV1({ ...status, controls: viewControls(render), panel: instanceKey(panel.identity),
     renderer: instanceKey(renderer?.identity) })
-  const exportRevision = render?.ready ? hashCanonicalValueInTransactionV1({ viewRevision, source: instanceKey(renderer?.source) }) : null
+  const size = render && { width: render.viewport.width, height: render.viewport.height }
+  const viewRevision = hashCanonicalValueInTransactionV1({ renderedRevision, size })
+  const exportRevision = render?.ready
+    ? hashCanonicalValueInTransactionV1({ viewRevision: renderedRevision, source: instanceKey(renderer?.source) }) : null
   const locations = render?.kind === 'atlas' ? renderer?.readOffshoreLocations?.() : undefined
   const offshore = render?.kind === 'atlas' && locations ? {
     geometry: render.geometry, locations,
@@ -103,6 +106,7 @@ async function prepareChange(auth: McpAuthorization, owner: Owner, input: Change
 const ATLAS_STYLE_LABELS = { sketch: '简笔地图', illustrated: '绘本地图', painted: '连续绘画' }
 const STYLE_LABELS = { ...STYLE_PRESET_LABELS, ...ATLAS_STYLE_LABELS }
 const PANEL_LABELS = { settings: '渲染设置', legend: '图例', layers: '图层筛选', expanded: '全屏地图' }
+const anchorPercent = new Intl.NumberFormat('zh-CN', { style: 'percent', maximumFractionDigits: 2 })
 const modeLabel = (mode: 'atlas' | 'voronoi') => mode === 'atlas' ? '地图图集' : '奇幻地图'
 
 function describeChange(change: Exclude<MapViewChange, { action: 'mode' | 'select-node' }>) {
@@ -111,6 +115,7 @@ function describeChange(change: Exclude<MapViewChange, { action: 'mode' | 'selec
     case 'layer': return (change.visible ? '显示图层 · ' : '隐藏图层 · ') + ATLAS_LAYER_LABELS[change.layer]
     case 'panel': return (change.open ? '展开 · ' : '收起 · ') + PANEL_LABELS[change.panel]
     case 'zoom': return change.direction === 'in' ? '放大地图' : '缩小地图'
+    case 'zoom-at': return `${change.direction === 'in' ? '放大' : '缩小'}地图 · 以画布左起 ${anchorPercent.format(change.anchorX)}、上起 ${anchorPercent.format(change.anchorY)} 处为中心`
     case 'pan': return `平移地图 · 横向 ${change.x} px，纵向 ${change.y} px`
     case 'fit': return '返回全图'
     case 'retry-render': return '用原保存配置重试渲染'
@@ -158,6 +163,19 @@ function matchesRenderedChange(before: MapRenderView | null, after: MapRenderVie
     case 'atlas-symbols': return after.kind === 'atlas' && after.symbols === change.symbols
     case 'atlas-text-scale': return after.kind === 'atlas' && after.textScale === change.scale
     case 'zoom': return (after.viewport.zoom - before.viewport.zoom) * (change.direction === 'in' ? 1 : -1) >= 0
+    case 'zoom-at': {
+      const from = before.viewport
+      const to = after.viewport
+      if (from.width !== to.width || from.height !== to.height
+        || (to.zoom - from.zoom) * (change.direction === 'in' ? 1 : -1) < 0) return false
+      if (after.kind === 'atlas' && to.zoom === 1) return to.x === 0 && to.y === 0
+      const origin = after.kind === 'atlas' ? 0.5 : 0
+      const anchorX = (change.anchorX - origin) * to.width
+      const anchorY = (change.anchorY - origin) * to.height
+      const ratio = to.zoom / from.zoom
+      return Math.abs(to.x - (anchorX + (from.x - anchorX) * ratio)) < 0.01
+        && Math.abs(to.y - (anchorY + (from.y - anchorY) * ratio)) < 0.01
+    }
     case 'pan': return Math.abs(after.viewport.x - before.viewport.x - change.x) < 0.01
       && Math.abs(after.viewport.y - before.viewport.y - change.y) < 0.01
     case 'fit': return after.kind === 'voronoi' ? after.viewport.zoom <= 1
@@ -189,7 +207,7 @@ export async function applyMcpMapViewChange(auth: McpAuthorization, owner: Owner
   if (!result || after?.panel.identity !== before.panel.identity
     || (change.action === 'select-node' ? result.worldNodeId !== change.targetNodeId || result.mapRevision !== change.expectedTargetRevision
       : result.worldNodeId !== input.worldNodeId || result.mapRevision !== before.status.mapRevision)
-    || (change.action === 'retry-render' && after?.renderer?.identity !== before.renderer?.identity)
+    || ((change.action === 'retry-render' || change.action === 'zoom-at') && after?.renderer?.identity !== before.renderer?.identity)
     || (change.action === 'mode' ? result.mode !== change.mode : change.action !== 'select-node'
       && !matchesRenderedChange(before.status.render, result.render, change))) {
     return { state: 'needs_verification', message: 'Read the current map view before retrying the original action.' }
