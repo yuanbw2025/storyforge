@@ -177,11 +177,11 @@
   "state": "Chinese originals registered; five-column translation and runtime connection still pending.",
   "wholeProjectAccepted": false,
   "translationProgress": {
-    "reviewedImportedCells": 380,
-    "remainingMissingCells": 12875,
+    "reviewedImportedCells": 1060,
+    "remainingMissingCells": 12195,
     "originalMasterCellsPreserved": 468786,
     "originalApiResponsesPreserved": true,
-    "offlineReviewerSuppliedMissingCells": 84,
+    "offlineReviewerSuppliedMissingCells": 146,
     "protectedHistoricalCellsExcluded": 75,
     "sourceRequestContextContracts": 2,
     "lintPassed": true,
@@ -189,6 +189,17 @@
     "inheritedIsolatedToolingDiagnostics": 376,
     "runtimeStillUnconnected": true,
     "protectedHistoricalCellsTranslatedOffline": 75,
-    "protectedHistoricalRecordsPreserved": true
+    "protectedHistoricalRecordsPreserved": true,
+    "latestReviewedBatch": {
+      "selectedCells": 680,
+      "originalStrictlyAcceptedCells": 240,
+      "additionalCompleteResponseCellsRecovered": 378,
+      "reviewerSuppliedMissingCells": 62,
+      "semanticCorrectionCells": 106,
+      "originalResponsesPreserved": true,
+      "newApiCallsDuringReview": 0,
+      "review": "All source rows and English; targeted multilingual semantic, terminology, name and grammar corrections; full control checks.",
+      "nativeReaderAcceptance": false
+    }
   }
 }
