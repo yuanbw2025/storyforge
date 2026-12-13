@@ -24,6 +24,7 @@ import { createPastedImportFileV1, PASTED_IMPORT_FILENAME_V1, readPastedImportTe
 import { runPublishedReferenceAnalysisV1, runSession } from '../import/pipeline'
 import { detectVolumeStructure, type VolumeDetectResult } from '../import/volume-detector'
 import { workPath } from '../home/catalog'
+import { listImportedReferenceSectionsV1 } from '../reference-analysis/imported-reference-view'
 import type { ImportSession, OutlineNode, Reference } from '../types'
 import type { ImportFileBlob } from '../types/import-file'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
@@ -664,7 +665,7 @@ export async function readMcpDocumentReport(owner: Owner, input: DocumentRevisio
 function describeReference(reference: Reference) {
   return { referenceId: reference.id, title: reference.title, type: reference.type,
     sourceSessionId: reference.importSessionId, analysisDepth: reference.analysisDepth, analysisStatus: reference.analysisStatus,
-    updatedAt: reference.updatedAt }
+    updatedAt: reference.updatedAt, importedSections: listImportedReferenceSectionsV1(reference.importedData) }
 }
 
 export async function listMcpDocumentReferences(owner: Owner, afterReferenceId = 0) {

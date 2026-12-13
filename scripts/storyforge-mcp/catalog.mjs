@@ -1371,6 +1371,10 @@ const registry = Object.freeze({
   storyforge_document_reference_read: tool(workspace, 'Disclose the selected native bookshelf record',
     'Ask the author to disclose the exact saved title, author, category, notes and original source identity without sending the analysis or original manuscript.',
     { requestKey, referenceId: id, expectedUpdatedAt: id }, { readOnlyHint: true }),
+  storyforge_document_reference_imported_read: tool(workspace, 'Disclose saved content from an imported bookshelf reference',
+    'After author approval, return the selected worldview and its geography and history overviews, characters, or outline as displayed in the native bookshelf. Omit sections for all available sections. The original manuscript has its own disclosure action.',
+    { requestKey, referenceId: id, expectedUpdatedAt: id, sections: z.array(z.enum(['worldview', 'characters', 'outline']))
+      .min(1).max(3).refine(sections => new Set(sections).size === sections.length).optional() }, { readOnlyHint: true }),
   storyforge_document_reference_edit: tool(author, 'Edit a native bookshelf record',
     'Ask the author to approve the exact metadata changes on the currently saved record. StoryForge uses the same writer as the bookshelf editor.',
     { requestKey, referenceId: id, expectedUpdatedAt: id, changes: z.strictObject({ title: z.string().max(400).optional(),

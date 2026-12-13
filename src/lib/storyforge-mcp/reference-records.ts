@@ -5,6 +5,7 @@ import { useReferenceStore } from '../../stores/reference'
 import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { flushPendingEditsV1 } from '../authoring/pending-edit-coordinator'
 import { db } from '../db/schema'
+import { listImportedReferenceSectionsV1, projectImportedReferenceV1 } from '../reference-analysis/imported-reference-view'
 import { deleteReferenceWithAnalysis, discardReferenceAnalysisRun, inspectReferenceRemovalV1, referenceRemovalTransactionTablesV1 } from '../reference-analysis/lifecycle'
 import type { CreativeRules, Reference, ReferenceAnalysisRun } from '../types'
 import { parseLegacyIdArray } from '../utils/legacy-id-array'
@@ -33,6 +34,17 @@ export async function readMcpReferenceRecord(owner: Owner, args: Read) {
   const value = visible(await readMcpReference(owner, args.referenceId))
   if (value.updatedAt !== args.expectedUpdatedAt) throw conflict()
   return { value, valueHash: hashCanonicalValueInTransactionV1(value) }
+}
+
+export async function readMcpImportedReferenceRecord(owner: Owner, args: McpToolArguments['storyforge_document_reference_imported_read']) {
+  const reference = await readMcpReference(owner, args.referenceId)
+  if (reference.updatedAt !== args.expectedUpdatedAt) throw conflict()
+  const available = listImportedReferenceSectionsV1(reference.importedData)
+  const sections = args.sections ?? available
+  if (!sections.length || sections.some(section => !available.includes(section))) throw mcpUnavailable()
+  const value = { referenceId: reference.id!, title: reference.title, updatedAt: reference.updatedAt,
+    sections: projectImportedReferenceV1(reference.importedData, sections) }
+  return { sections, value, valueHash: hashCanonicalValueInTransactionV1(value) }
 }
 
 export async function prepareMcpReferenceRecordEdit(owner: Owner, args: Edit) {

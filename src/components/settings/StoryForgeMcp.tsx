@@ -107,6 +107,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_style_profile_read: '披露当前作品的文风画像与样本',
   storyforge_work_style_profile_change: '编辑当前作品的文风画像与样本',
   storyforge_document_reference_read: '披露选中的项目参考信息',
+  storyforge_document_reference_imported_read: '披露项目书架的指定栏目',
   storyforge_document_reference_edit: '确认修改项目参考信息',
   storyforge_document_reference_remove: '确认备份并移除项目参考',
   storyforge_document_reference_analysis_discard: '确认移除选中的拆书分析版本',

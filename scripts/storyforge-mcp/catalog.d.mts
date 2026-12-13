@@ -469,6 +469,9 @@ export interface McpToolArguments {
   storyforge_document_import_original_restore: McpToolArguments['storyforge_project_import_original'] & { sessionId: number; expectedUpdatedAt: number }
   storyforge_document_reference_list: { afterReferenceId?: number }
   storyforge_document_reference_read: RequestKey & { referenceId: number; expectedUpdatedAt: number }
+  storyforge_document_reference_imported_read: McpToolArguments['storyforge_document_reference_read'] & {
+    sections?: ('worldview' | 'characters' | 'outline')[]
+  }
   storyforge_document_reference_edit: McpToolArguments['storyforge_document_reference_read'] & { changes: { title?: string; author?: string;
     type?: 'story' | 'style' | 'historical'; note?: string } }
   storyforge_document_reference_remove: McpToolArguments['storyforge_document_reference_read']

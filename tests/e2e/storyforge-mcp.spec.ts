@@ -5856,6 +5856,100 @@ async function checkMcpReferenceDocumentImport(page: Page, purpose: 'independent
   }
 }
 
+test('MCP shares only the approved native bookshelf sections restored from a project backup', async ({ page }) => {
+  const title = '作者的潮岸参考'
+  const worldText = '巡夜人只在暗潮时点亮蓝灯。\n灯有两处刻痕。'
+  const characterSecret = '她把旧口令藏在桥下。'
+  const outlineText = '码头下留有第二条路。'
+  const hidden = '导入快照内、书架不展示的私密原稿'
+  const changed = '入夜后只用一盏铜灯。'
+  await openHome(page)
+  const source = await createFixture(page, 'independent-work', '书架的原始作品')
+  const ids = await page.evaluate(async ({ projectId, title, worldText, characterSecret, outlineText, hidden }) => {
+    const exportsPath = '/storyforge/src/lib/export/json-export.ts'
+    const storePath = '/storyforge/src/stores/reference.ts'
+    const schemaPath = '/storyforge/src/lib/db/schema.ts'
+    const [{ exportProjectJSON, importProjectJSON }, { useReferenceStore }, { db }] = await Promise.all([
+      import(exportsPath) as Promise<typeof import('../../src/lib/export/json-export')>,
+      import(storePath) as Promise<typeof import('../../src/stores/reference')>,
+      import(schemaPath) as Promise<typeof import('../../src/lib/db/schema')>,
+    ])
+    const originalId = await useReferenceStore.getState().addReference({
+      projectId, title, author: '书架作者', type: 'story', note: '单独的作者备注', url: '',
+      importedData: {
+        worldview: { worldOrigin: worldText, economyOverview: '  ' },
+        geography: { overview: '渡桥朝东。' }, history: { overview: '老灯塔始建于长潮年。' },
+        characters: [{ name: '陆舟', role: '船工', shortDescription: '戴渔帽的人', background: characterSecret, rawManuscript: hidden }],
+        outline: [{ title: '第一卷 潮岸', draft: hidden, children: [{ title: '第一章 夜路', summary: outlineText }] }],
+      },
+    })
+    const copyProjectId = await importProjectJSON(await exportProjectJSON(projectId))
+    const copy = await db.references.where('projectId').equals(copyProjectId).first()
+    if (!copy?.id || copy.importSessionId !== undefined) throw new Error('Expected a restored reference without a local import session.')
+    return { originalId, copyProjectId, referenceId: copy.id }
+  }, { projectId: source.projectId, title, worldText, characterSecret, outlineText, hidden })
+  await page.goto('./workspace/' + ids.copyProjectId + '?module=references')
+  await page.getByRole('button', { name: new RegExp(title) }).click()
+  await page.getByRole('button', { name: /^世界观\s*\(3\)$/ }).click()
+  await expect(page.getByText(worldText, { exact: false })).toBeVisible()
+  await page.getByRole('button', { name: /^角色\s*\(1\)$/ }).click()
+  await page.getByRole('button', { name: /陆舟/ }).click()
+  await expect(page.getByText(characterSecret, { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: /^大纲\s*\(1\)$/ }).click()
+  await expect(page.getByText(outlineText, { exact: true })).toBeVisible()
+
+  await page.goto('./home/settings?project=' + ids.copyProjectId)
+  const client = await connect(page, '授权读取当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  try {
+    const listed = await invoke(client, 'document_reference_list')
+    const [entry] = listed.result!.references as { referenceId: number; updatedAt: number; sourceSessionId?: number }[]
+    expect(entry).toMatchObject({ referenceId: ids.referenceId, title, importedSections: ['worldview', 'characters', 'outline'] })
+    expect(entry.sourceSessionId).toBeUndefined()
+    expect(JSON.stringify(listed)).not.toContain(hidden)
+    expect(JSON.stringify(listed)).not.toContain(characterSecret)
+    const args = { referenceId: ids.referenceId, expectedUpdatedAt: entry.updatedAt }
+    expect((await invoke(client, 'document_reference_imported_read', { ...args, referenceId: ids.originalId,
+      requestKey: 'bookshelf-content-other-work' })).state).toBe('not_available')
+
+    const rejected = await invoke(client, 'document_reference_imported_read', { ...args, requestKey: 'bookshelf-content-declined', sections: ['characters'] })
+    await expect(dialog.getByText(characterSecret, { exact: false })).toBeVisible()
+    expect((await invoke(client, 'operation_get', { operationId: rejected.operationId })).result).toBeUndefined()
+    await dialog.getByRole('button', { name: '拒绝请求', exact: true }).click()
+    expect((await waitForOperation(client, rejected.operationId!, 'cancelled')).result).toBeUndefined()
+
+    const stale = await invoke(client, 'document_reference_imported_read', { ...args, requestKey: 'bookshelf-content-stale', sections: ['worldview'] })
+    await page.evaluate(async ({ referenceId, changed }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const reference = (await db.references.get(referenceId))!
+      await db.references.update(referenceId, { importedData: { ...reference.importedData,
+        worldview: { ...reference.importedData?.worldview, worldOrigin: changed } } })
+    }, { referenceId: ids.referenceId, changed })
+    await confirm()
+    expect((await waitForOperation(client, stale.operationId!, 'conflict')).result).toBeUndefined()
+
+    const read = async (requestKey: string, sections?: string[]) => {
+      const pending = await invoke(client, 'document_reference_imported_read', { ...args, requestKey, sections })
+      expect(pending.state).toBe('awaiting_author')
+      await confirm()
+      const result = await waitForOperation(client, pending.operationId!, 'completed')
+      return readAndReleaseMcpJson(client, result.result!.attachment as McpTestAttachment)
+    }
+    const onlyOutline = await read('bookshelf-outline-only', ['outline'])
+    expect(Object.keys(onlyOutline.sections)).toEqual(['outline'])
+    expect(onlyOutline.sections.outline[0].children).toEqual([{ title: '第一章 夜路', summary: outlineText, children: [] }])
+    const all = await read('bookshelf-visible-sections')
+    expect(all.sections.worldview).toEqual([['worldOrigin', changed], ['geographyOverview', '渡桥朝东。'], ['historyOverview', '老灯塔始建于长潮年。']])
+    expect(all.sections.characters).toEqual([{ name: '陆舟', role: '船工', shortDescription: '戴渔帽的人',
+      details: [{ field: 'background', label: '背景', value: characterSecret }] }])
+    expect(all.sections.outline).toEqual(onlyOutline.sections.outline)
+    expect(JSON.stringify(all)).not.toContain(hidden)
+    expect(JSON.stringify(all)).not.toContain('单独的作者备注')
+  } finally { await client.close() }
+})
+
 test('MCP discloses and activates the exact native bookshelf analysis version',
   async ({ page }) => checkMcpBookshelfRecords(page, 'independent-work'))
 test('MCP independent World discloses and activates the exact native bookshelf analysis version',

@@ -4250,6 +4250,16 @@ export class McpApplication {
       pending.authorText = { field: { label: '项目参考', value: JSON.stringify(record.value, null, 2) } }
       pending.referenceRecordReviewHash = record.valueHash
     }
+    if (command.name === 'storyforge_document_reference_imported_read') {
+      const { readMcpImportedReferenceRecord } = await import('./reference-records')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const record = await readMcpImportedReferenceRecord(owner, command.args)
+      const labels = { worldview: '世界观', characters: '角色', outline: '大纲' }
+      pending.target = record.value.title
+      pending.authorText = { field: { label: record.sections.map(section => labels[section]).join('、'),
+        value: JSON.stringify(record.value, null, 2) } }
+      pending.referenceRecordReviewHash = record.valueHash
+    }
     if (command.name === 'storyforge_document_reference_edit') {
       const { prepareMcpReferenceRecordEdit } = await import('./reference-records')
       const record = await prepareMcpReferenceRecordEdit(await readAuthorizedWorkspace(this.auth), command.args)
@@ -9172,6 +9182,21 @@ export class McpApplication {
       const blob = new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' })
       return { state: 'completed', result: { referenceId: value.referenceId, updatedAt: value.updatedAt, valueHash,
         attachment: await this.attachments.add(blob, `reference-${value.referenceId}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_document_reference_imported_read') {
+      const { readMcpImportedReferenceRecord } = await import('./reference-records')
+      const readReviewed = async () => {
+        const record = await readMcpImportedReferenceRecord(await readAuthorizedWorkspace(this.auth), command.args)
+        if (record.valueHash !== pending.referenceRecordReviewHash) {
+          throw new McpActionError('conflict', 'The imported reference content changed during author review.')
+        }
+        return record
+      }
+      const { sections, value, valueHash } = await readReviewed()
+      const blob = new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' })
+      return { state: 'completed', result: { referenceId: value.referenceId, updatedAt: value.updatedAt, sections, valueHash,
+        attachment: await this.attachments.add(blob, `reference-${value.referenceId}-imported.json`, this.auth.signal,
+          undefined, async () => { await readReviewed() }) } }
     }
     if (command.name === 'storyforge_document_reference_edit') {
       const { editMcpReferenceRecord } = await import('./reference-records')
