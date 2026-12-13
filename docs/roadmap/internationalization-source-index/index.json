@@ -8,7 +8,7 @@
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26825,
+    "files": 26828,
     "chineseFiles": 14707,
     "projectFilesWithOccurrences": 2732,
     "occurrences": 84504,
@@ -34,7 +34,7 @@
     "classifiedMediaFiles": 275,
     "mediaRequiringLocalizedResources": 23,
     "unclassifiedMediaFiles": 0,
-    "reusedSourceReviewFiles": 183,
+    "reusedSourceReviewFiles": 181,
     "mediaOrArchiveReviewFiles": 217
   },
   "projectionProofs": {
@@ -1340,8 +1340,10 @@
     ],
     "builtinStories": {
       "manifest": "docs/roadmap/internationalization-builtin-story-manifest.json",
-      "manifestHash": "4395896e88c580c1b6c2a6520c32f85f0ea89f22dffb1030359589d5f0458875",
+      "manifestHash": "2388b2755aa5848a5a65c9cb78ab443d49a4f1c756beddd49582febcbeb917c4",
       "boundOccurrences": 1919,
+      "presentationOrigins": 344,
+      "presentationSourceBindingClosure": false,
       "wholeProjectAccepted": false
     }
   },
@@ -2090,5 +2092,14 @@
     "sourceFilesRefreshed": 5,
     "builtinStoryBeats": 1919,
     "fullInventoryRescanned": false
+  },
+  "latestBuiltinGameMetadataRefresh": {
+    "date": "2026-12-13",
+    "proof": "tests/fixtures/i18n/builtin-game-metadata-20261213.json",
+    "metadataFields": 301,
+    "choiceCount": 110,
+    "presentationOrigins": 344,
+    "presentationSourceBindingClosure": false,
+    "wholeProjectRescanned": false
   }
 }

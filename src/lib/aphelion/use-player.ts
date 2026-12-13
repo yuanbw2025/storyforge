@@ -1,16 +1,19 @@
+import { useBuiltinGameCopy } from '../../i18n/builtin-game-copy-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAdventureGamePlayerStore } from '../../stores/adventure-game-player'
 import { readBoundInstances } from '../product/runtime-instances'
 import { builtinAdventureSessions, openBuiltinAdventurePlayer, selectBuiltinAdventureSession } from '../builtin-adventure/player'
 import { createBuiltinAdventurePreferences } from '../builtin-adventure/preferences'
 import { findInstalledAphelion, installAphelion } from './production'
-import { ALL_SCENES, APHELION_ID, CAST, CLUES, ENDINGS, PLACES, PUZZLES, SCENES, STORY_REQUIREMENTS, type PlaceKey } from './definition'
+import { APHELION_ID, STORY_REQUIREMENTS, type PlaceKey } from './definition'
 import { puzzleStepKey } from './compiler'
 import type { AphelionScene } from './scene'
 
 const preferences=createBuiltinAdventurePreferences('aphelion')
 export type Panel='map'|'journal'|'saves'|'settings'|null
 export function useAphelionPlayer() {
+  const gameCopy = useBuiltinGameCopy('aphelion')
+  const { ALL_SCENES, CAST, CLUES, ENDINGS, PLACES, PUZZLES, SCENES } = gameCopy
   const store=useAdventureGamePlayerStore(),api=useRef<AphelionScene|null>(null),inFlight=useRef(false)
   const [playing,setPlaying]=useState(false),[loading,setLoading]=useState(true),[installing,setInstalling]=useState(false),[hasSave,setHasSave]=useState(false),[releaseId,setReleaseId]=useState<number|null>(null)
   const [error,setError]=useState(''),[progress,setProgress]=useState(''),[toast,setToast]=useState(''),[performing,setPerforming]=useState(false)
@@ -28,7 +31,7 @@ export function useAphelionPlayer() {
   const atPlace=display.fallback||nearby===place.key
   const atQuest=place.key===scene.place&&atPlace&&!required
   const beats=manifest?.narrative.beats.filter(beat=>beat.nodeKey===narrative?.currentNodeKey).sort((a,b)=>a.order-b.order)??[]
-  const choices=manifest?.narrative.choices.filter(choice=>choice.sourceNodeKey===narrative?.currentNodeKey)??[]
+  const choices=manifest?.narrative.choices.filter(choice=>choice.sourceNodeKey===narrative?.currentNodeKey).map(gameCopy.choice)??[]
   const busy=loading||installing||performing||store.loading||store.busy
   useEffect(()=>{let active=true;void(async()=>{const installed=await findInstalledAphelion();if(installed){const sessions=await readBoundInstances(installed.scope);if(active)setHasSave(builtinAdventureSessions(sessions,installed.releaseId).length>0)}})().catch(problem=>{if(active)setError(String(problem instanceof Error?problem.message:problem))}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[])
   useEffect(()=>{preferences.save(display)},[display])

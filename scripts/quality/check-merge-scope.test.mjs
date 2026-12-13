@@ -10,10 +10,12 @@ const present = () => true
 
 test('builtin script translations retain source, six-column and consumer checks without per-language business runs', () => {
   for (const file of ['i18n/translations.json', 'src/lib/aphelion/story/chapter1.txt', 'src/pages/TidemarkPage.tsx',
-    'src/i18n/builtin-story-copy-keys.json', 'src/i18n/builtin-story-copy-react.ts', 'scripts/i18n/builtin-story-consumers.json']) {
+    'src/i18n/builtin-story-copy-keys.json', 'src/i18n/builtin-story-copy-react.ts', 'scripts/i18n/builtin-story-consumers.json',
+    'src/i18n/builtin-game-copy-keys.json', 'scripts/i18n/builtin-game-presentation.mjs']) {
     const selected = plan([file], present)
     assert.ok(selected.scripts.includes('check:i18n:builtin-story'), file)
     assert.ok(selected.nodeTests.includes('scripts/i18n/project-builtin-story-copy.test.mjs'), file)
+    assert.ok(selected.nodeTests.includes('scripts/i18n/builtin-game-presentation.test.mjs'), file)
     assert.ok(!selected.units.includes('tests/regression/R-APHELION-builtin.test.ts'), file)
     assert.ok(!selected.units.includes('tests/regression/R-TIDEMARK-builtin.test.ts'), file)
   }

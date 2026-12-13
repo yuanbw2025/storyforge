@@ -341,7 +341,7 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
     .map(binding => [binding.legacyStart + ':' + binding.legacyEnd, binding]))
   const jsxText = node => jsx.get(node) ?? jsxWhitespace(node.text)
   function retain(node, kind, extra = {}) {
-    if (findHan(node.getText(tree)).length || includeEnglish && ['markdown-parser-rule-identity', 'font-family-identity', 'local-matching-rule', 'step-identity-value', 'project-field-selector-identity'].includes(kind)) retained.push({ start: node.getStart(tree), end: node.end, kind, ...extra })
+    if (findHan(node.getText(tree)).length || includeEnglish && ['markdown-parser-rule-identity', 'font-family-identity', 'local-matching-rule', 'step-identity-value', 'project-field-selector-identity', 'keyboard-key-identity'].includes(kind)) retained.push({ start: node.getStart(tree), end: node.end, kind, ...extra })
   }
   function add(node, text, kind, params = [], extra = {}) {
     const existingLocale = inlineLocaleMessage(node, tree)
@@ -487,6 +487,10 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
       return
     }
     if (ts.isJsxText(node)) {
+      if (ts.isJsxElement(node.parent) && node.parent.openingElement.tagName.getText(tree) === 'kbd'
+        && /^[A-Z0-9]$/.test(jsxText(node).trim())) {
+        retain(node, 'keyboard-key-identity'); return
+      }
       if (!groupedText.has(node)) add(node, jsxText(node).trim(), 'jsx-text', [],
         ts.isJsxElement(node.parent) && node.parent.openingElement.tagName.getText(tree) === 'option'
           ? { optionValue: jsxText(node).replace(/[\t\n\f\r ]+/g, ' ').trim() } : {})

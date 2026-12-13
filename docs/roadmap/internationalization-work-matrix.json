@@ -16036,22 +16036,15 @@
     },
     "latestScopedClosure": {
       "date": "2026-12-13",
-      "proof": "tests/fixtures/i18n/builtin-story-display-20261213.json",
-      "scope": "Connect all 1919 shipped Aphelion/Tidemark beats at six reading/journal sites; original seeds, frozen packages and saves stay unchanged.",
-      "sourceFiles": 17,
-      "sourceOccurrences": 1919,
-      "actualReadSites": 6,
+      "proof": "tests/fixtures/i18n/builtin-game-metadata-20261213.json",
+      "scope": "301 fixed builtin metadata fields and 110 choices in actual Aphelion/Tidemark display; original definitions, compilers and saves unchanged.",
+      "sourceOrigins": 344,
+      "sourceBindingClosure": false,
       "masterRows": 80782,
-      "masterCells": 484692,
       "missingTranslationCells": 0,
-      "appKeys": 57338,
-      "playerKeys": 30490,
-      "nodeContracts": 217,
+      "nodeContracts": 239,
       "reactContracts": 1,
-      "selectedTypeRoots": 7,
       "newTypeDiagnostics": 0,
-      "lint": "passed",
-      "nativeMasterWitnessRenewalPending": false,
       "wholeProjectAccepted": false
     },
     "latestBuiltinGameCorpus": {
@@ -16096,6 +16089,19 @@
       "newTypeDiagnostics": 0,
       "lint": "passed",
       "nativeMasterWitnessRenewalPending": false,
+      "wholeProjectAccepted": false
+    },
+    "latestBuiltinGameMetadata": {
+      "date": "2026-12-13",
+      "proof": "tests/fixtures/i18n/builtin-game-metadata-20261213.json",
+      "scope": "301 fixed builtin metadata fields and 110 choices in actual Aphelion/Tidemark display; original definitions, compilers and saves unchanged.",
+      "sourceOrigins": 344,
+      "sourceBindingClosure": false,
+      "masterRows": 80782,
+      "missingTranslationCells": 0,
+      "nodeContracts": 239,
+      "reactContracts": 1,
+      "newTypeDiagnostics": 0,
       "wholeProjectAccepted": false
     }
   }
