@@ -174,3 +174,10 @@ AI 小镇会谈与导演入口在首次异步读取前捕获语言，并传给�
 
 
 当前聊天整合表达的固定段落，由 `project-chat-action-instructions.mjs` 从原指令与本表生成 key/散列映射；目标包装的六列同时生成 `src/i18n/chat-runtime-objective-frames.json`，用于保留请求的准确原文校验。两份派生物均不单独维护译文。修改后先运行该脚本 `--write`，再运行原资源投影；`check:i18n:chat-action-instructions` 核对全部已登记版本、六列、参数及源依赖。选择、草稿附加与审查等剩余入口继续按全项目施工清单接入，不能把本批当作整个聊天完成。
+
+
+## 内置游戏正文读取
+
+远日点/潮痕的项目随附正文由 `project-builtin-story-copy.mjs` 从原脚本和同一总表生成稳定 key、准确来源及六列摘要。两款页面的逐句/全文阅读与日志读取当前设置；原脚本、冻结包和存档保持。修改脚本后先刷新准确来源并同步总表六列，再运行 `node scripts/i18n/project-builtin-story-copy.mjs --write`、`node scripts/i18n/project-source-projection.mjs --write` 及对应 `--check`。读取器或消费页面改变时，核对实际取值路径后更新 `builtin-story-consumers.json`，不得用重新生成替代消费方检查。新脚本自动进入同一范围；未归表、缺列或来源不符时拒绝生成。
+
+该检查已进入常规生成、`check:i18n` 及定向检查选择；翻译列变更只跑来源/资源合同，共用切换逻辑不逐语言重做业务。本轮只完成这些正文的显示读取，标题、人物、选择等其它项目文字与完整国际化继续按施工清单处理。

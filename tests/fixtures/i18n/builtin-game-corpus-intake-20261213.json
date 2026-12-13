@@ -204,6 +204,13 @@
     },
     "allMasterTranslationCellsPresent": true,
     "reviewScope": "All imports passed full source/control validation. English/source reviews plus targeted native semantic checks; Codex bulk was semantically sampled, not fully read in all five target languages.",
-    "masterAfterTranslationSha256": "8b1ddb71c462f3e2146e344ff11dd9586b56ce7312d20ff84849a6a90c32dbef"
+    "masterAfterTranslationSha256": "8b1ddb71c462f3e2146e344ff11dd9586b56ce7312d20ff84849a6a90c32dbef",
+    "storyBodyPresentation": {
+      "proof": "tests/fixtures/i18n/builtin-story-display-20261213.json",
+      "scriptFiles": 17,
+      "beats": 1919,
+      "otherBuiltinPresentationStillPending": true,
+      "nativeMasterWitnessRenewalPending": false
+    }
   }
 }

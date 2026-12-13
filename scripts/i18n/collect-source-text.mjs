@@ -20,6 +20,7 @@ import { reconcileDocumentSourceBindings, reconcileReadmeSourceBindings } from '
 import { reconcileNovelPromptSourceBindings } from './project-novel-prompt-source-bindings.mjs'
 import { reconcileBuiltinPromptSourceBindings } from './project-builtin-prompt-source-bindings.mjs'
 import { reconcileCanonicalSourceBindings } from './project-canonical-source-bindings.mjs'
+import { reconcileBuiltinStorySources } from './project-builtin-story-copy.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const containerReader = path.join(root, 'scripts/i18n/read-source-containers.py')
@@ -1359,7 +1360,7 @@ function main() {
     ...(reconcileDocuments ? { documents: reconcileDocumentSourceBindings(root, result.indexed), publicReadmes: reconcileReadmeSourceBindings(root, result.indexed) } : {}),
     ...(reconcileNovelPrompts ? { novelPrompts: reconcileNovelPromptSourceBindings(root, result.indexed) } : {}),
     ...(reconcileBuiltinPrompts ? { builtinPrompts: reconcileBuiltinPromptSourceBindings(root, result.indexed) } : {}),
-    ...(reconcileCanonical ? { canonicalPresentations: reconcileCanonicalSourceBindings(root, result.indexed) } : {}),
+    ...(reconcileCanonical ? { canonicalPresentations: reconcileCanonicalSourceBindings(root, result.indexed), builtinStories: reconcileBuiltinStorySources(root, result.indexed) } : {}),
   }
   const existingSourceKeys = new Set(table.rows.filter(row => row[0] === pendingCatalog).map(row => row[1]))
   const missingSourceRows = result.rows.filter(row => !existingSourceKeys.has(row[1]))

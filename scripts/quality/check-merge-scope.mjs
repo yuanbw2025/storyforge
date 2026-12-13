@@ -64,6 +64,14 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => /^src\/lib\/registry\/(?:context-sources|field-registry|adoption-schema)\.ts$/.test(path))) scripts.add('check:ai-manual')
   if (paths.includes('tests/acceptance/narrative-world/manifest-v1.json')) scripts.add('check:narrative-world')
   const nodeTests = new Set(present.filter(path => nodeTest.test(path)))
+  if (paths.some(path => path === 'i18n/translations.json'
+    || /^src\/lib\/(?:aphelion|tidemark)\/(?:story\/[^/]+\.txt|compiler\.ts)$/.test(path)
+    || /^src\/pages\/(?:Aphelion|Tidemark)Page\.tsx$/.test(path)
+    || /^src\/i18n\/builtin-story-copy(?:-react|-keys)?\.(?:ts|json)$/.test(path)
+    || /^scripts\/i18n\/(?:project-builtin-story-copy(?:\.test)?\.mjs|builtin-story-consumers\.json|collect-source-text\.mjs)$/.test(path))) {
+    scripts.add('check:i18n:builtin-story')
+    nodeTests.add('scripts/i18n/project-builtin-story-copy.test.mjs')
+  }
   if (paths.some(path => /^(?:docs\/assets\/readme\/|website-docs\/public\/assets\/current\/|website-docs\/public\/images\/tutorials\/)/.test(path)
     || path === 'docs/roadmap/internationalization-public-media-manifest.json' || /^scripts\/i18n\/public-document-media(?:\.test)?\.mjs$/.test(path))) {
     scripts.add('check:i18n:public-media')

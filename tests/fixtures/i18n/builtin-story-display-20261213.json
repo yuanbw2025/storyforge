@@ -1,0 +1,147 @@
+{
+  "schema": "storyforge.i18n.builtin-story-display.v1",
+  "date": "2026-12-13",
+  "baseCommit": "738f0175d4f77e49548a58a40786f1ee2bfbfa4f",
+  "task": {
+    "product": "Project-provided Aphelion and Tidemark examples",
+    "lifecycle": "Product development",
+    "stage": "S3 presentation only",
+    "dataOwner": "Existing product Release/session/save owners unchanged",
+    "worldReferences": "Existing frozen references unchanged",
+    "mediaOwner": "Existing procedural scenes unchanged",
+    "contextSources": [],
+    "adoptionFields": [],
+    "projectTables": [],
+    "newModelCalls": 0
+  },
+  "scope": {
+    "scriptFiles": 17,
+    "sourceOccurrences": 1919,
+    "actualPageReadSites": 6,
+    "paths": [
+      "Single-beat reading",
+      "Full-text reading",
+      "Journal replay"
+    ],
+    "masterOnlyMaintenance": true,
+    "bodyBindingsComplete": true,
+    "otherBuiltinPresentationPending": true,
+    "wholeProjectAccepted": false
+  },
+  "resources": {
+    "masterRows": 80782,
+    "masterCells": 484692,
+    "missingCells": 0,
+    "masterBytesUnchanged": true,
+    "originalSourceHashesUnchanged": 21,
+    "appKeys": 57338,
+    "playerKeys": 30490,
+    "oldRuntimeValuesPreserved": 510876,
+    "newRuntimeValues": 16092,
+    "removedOrphanKeys": [
+      "/source_17f79c61913e5a63585b9b87",
+      "/source_1c34f88707b55e6104c4eb20",
+      "/source_1dc6a5021e62a78d5c0775d7",
+      "/source_5ef5ef0364b6939c4ca61f34",
+      "/source_8e35f8a5be32f314b4b73bc8",
+      "/source_bf8e5ca0b2d5abd3393eb6d1",
+      "/source_defbd30f4f7922c2feff1db0"
+    ],
+    "removedKeysHaveNoCurrentSourceOrMetadataReader": true,
+    "immutableNativePromptBindingsPreserved": 2156,
+    "nativeMetadataAndSupersededTemplateRolesPreserved": 62,
+    "nativeMasterWitnessRenewalPending": false
+  },
+  "checks": {
+    "nodeStoryContracts": 2,
+    "sourceAndProjectionContracts": 14,
+    "mergeScopeContracts": 201,
+    "reactSwitchContracts": 1,
+    "allSixLocaleBeatFormats": 11514,
+    "selectedProductAndTestTypeRoots": 5,
+    "selectedToolingTypeRoots": 2,
+    "selectedRootTypeDiagnostics": 0,
+    "lint": "passed with explicit Node globals for tooling",
+    "changedSourceUnreviewedAdditions": 0,
+    "fullProjectTypesOrAcceptanceClaimed": false,
+    "nativeReaderAcceptance": false,
+    "modelOrNetworkRequests": 0,
+    "foregroundBrowserWindows": 0,
+    "reviewedCompilerImportsMatchAllScriptSources": true
+  },
+  "preservation": {
+    "releaseAndSaveWrites": 0,
+    "originalScriptEdits": 0,
+    "readingPositionAndDomPreserved": true,
+    "userOrEditedTextPreserved": true
+  },
+  "remaining": {
+    "sourceRoleOccurrences": 14950,
+    "localeRules": 824,
+    "media": 23
+  },
+  "evidence": [
+    {
+      "path": "src/i18n/builtin-story-copy.ts",
+      "sha256": "e33127264a6ed2e17413e17d7b4223d0c075f61d534abe7326076d078737dfd5"
+    },
+    {
+      "path": "src/i18n/builtin-story-copy-react.ts",
+      "sha256": "aac096d7cc422081d1792985a625b1f0dea3c14d8d82343475b9773981b35cfe"
+    },
+    {
+      "path": "src/pages/AphelionPage.tsx",
+      "sha256": "a751cb2b3a3c382600a0ad05ad2e524b8c1206d5bc3c7aa2fc41e2b16ea3d333"
+    },
+    {
+      "path": "src/pages/TidemarkPage.tsx",
+      "sha256": "2f32a2ade0a661aafdfc7e8fa9f9747beab9c8aa0475b1af8673a1b8db2f01f7"
+    },
+    {
+      "path": "src/i18n/builtin-story-copy-keys.json",
+      "sha256": "cfcdaf2d79c7f6646fa5eb7ef32702dc1a53732e9056481173bdf76ad78e5776"
+    },
+    {
+      "path": "scripts/i18n/project-builtin-story-copy.mjs",
+      "sha256": "ef1572c8111f2aedd715c2e3cb401fd5ca214b2f61cf2b3bbe31e8d6aaa613a9"
+    },
+    {
+      "path": "scripts/i18n/builtin-story-consumers.json",
+      "sha256": "a1e50081aac27ad20bbe5146dd96661049bf92a5ff3ca7a929a24a5665044455"
+    },
+    {
+      "path": "docs/roadmap/internationalization-builtin-story-manifest.json",
+      "sha256": "4395896e88c580c1b6c2a6520c32f85f0ea89f22dffb1030359589d5f0458875"
+    },
+    {
+      "path": "src/i18n/project-copy/catalog.json",
+      "sha256": "5d9d69919e8cac743046170fcb4fa371e42f46e7fabda61c350424ca5aecc17f"
+    },
+    {
+      "path": "src/i18n/project-copy-player/catalog.json",
+      "sha256": "7b0b98e2276ef9163001a6b71567062ace321e5303104013ae1d96d8260da0d1"
+    },
+    {
+      "path": "tests/regression/R-I18N-builtin-story-display.test.tsx",
+      "sha256": "41fbfcabd0a679ffd2d11e246df1e5bc0eb5953e1c3e31a47c4408e1d2c9563d"
+    },
+    {
+      "path": "scripts/i18n/project-builtin-story-copy.test.mjs",
+      "sha256": "1dc1e3941e9c0894c031b5120010f4b9513944e74d12c2a86952c35caf97d8d8"
+    },
+    {
+      "path": "src/lib/aphelion/compiler.ts",
+      "sha256": "0a7ebe3dcca72213d4331ee19919e55ed42543839d4f53535309f4f969a5a816"
+    },
+    {
+      "path": "src/lib/tidemark/compiler.ts",
+      "sha256": "27652baf04f6d0121a8813b1b81db1a07276a58ef9fd08190a3d6ad1bf518d6e"
+    }
+  ],
+  "i18nImpact": {
+    "newProjectCopy": 0,
+    "existingMasterRowsReused": 1916,
+    "allSixColumnsPresent": true,
+    "engineeringDocs": "Construction records and internal evidence; not a new product UI, user help page or model instruction."
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "src/i18n/builtin-story-copy.ts": "e33127264a6ed2e17413e17d7b4223d0c075f61d534abe7326076d078737dfd5",
+  "src/i18n/builtin-story-copy-react.ts": "aac096d7cc422081d1792985a625b1f0dea3c14d8d82343475b9773981b35cfe",
+  "src/pages/AphelionPage.tsx": "a751cb2b3a3c382600a0ad05ad2e524b8c1206d5bc3c7aa2fc41e2b16ea3d333",
+  "src/pages/TidemarkPage.tsx": "2f32a2ade0a661aafdfc7e8fa9f9747beab9c8aa0475b1af8673a1b8db2f01f7",
+  "src/lib/aphelion/compiler.ts": "0a7ebe3dcca72213d4331ee19919e55ed42543839d4f53535309f4f969a5a816",
+  "src/lib/tidemark/compiler.ts": "27652baf04f6d0121a8813b1b81db1a07276a58ef9fd08190a3d6ad1bf518d6e"
+}
