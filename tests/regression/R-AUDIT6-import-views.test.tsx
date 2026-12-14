@@ -1,3 +1,7 @@
+import { changeLanguage } from '../../src/i18n'
+import { useImportStatusStore } from '../../src/stores/import-status'
+import ImportStatusBar from '../../src/components/system/import/ImportStatusBar'
+import ImportReportModal from '../../src/components/system/import/ImportReportModal'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -7,7 +11,7 @@ import CodexImportReviewModal from '../../src/components/system/import/CodexImpo
 import useImportDocumentPreparation from '../../src/components/system/import/useImportDocumentPreparation'
 import type { ImportSession } from '../../src/lib/types/import-session'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const mounted: Array<{ host: HTMLDivElement; root: ReturnType<typeof createRoot> }> = []
 
@@ -209,6 +213,42 @@ describe('AUDIT-6 · 文档导入视图', () => {
     expect(onConfirm.mock.calls[0][0]).toHaveLength(1)
     expect(onConfirm.mock.calls[0][0][0].name).toBe('新临渊城')
     expect(host.textContent).toContain('逐字证据')
+  })
+
+  it('updates a running import and its usage report without replacing the filename or restarting the import', async () => {
+    const filename = '原稿 {p0}.md'
+    const store = useImportStatusStore
+    const evidence = { state: 'failed', raw: null, candidate: null,
+      observation: { usage: { inputTokens: 125, outputTokens: 53, totalTokens: 178 } }
+    } as React.ComponentProps<typeof ImportReportModal>['evidence']
+    store.setState({phase: 'running', filename, finishedChunks: 1, failedChunks: 1, totalChunks: 4})
+    const before = store.getState()
+    const status = await mount(<ImportStatusBar />)
+    const retry = vi.fn()
+    const report = await mount(<ImportReportModal session={{...session, filename}} evidence={evidence}
+      onClose={vi.fn()} onRetryFailed={retry} onDiscard={vi.fn()} />)
+    try {
+      for (const lang of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+        await act(async () => { await changeLanguage(lang) })
+        expect(status.textContent).toContain(filename)
+        expect(status.textContent).toContain('2/4')
+        expect(status.textContent).toContain('50')
+        expect(report.textContent).toContain('178')
+        if (lang !== 'zh-CN') {
+          for (const element of [status, report]) {
+            expect(element.textContent?.split(filename).join('')).not.toMatch(/\p{Script=Han}|\/source_/u)
+          }
+        }
+        if (lang === 'en') {
+          expect(status.textContent).toContain('Parsing 2/4 (50%)')
+          expect(report.textContent).toContain('Recorded token usage: input 125, output 53, total 178.')
+        }
+      }
+      expect(store.getState()).toBe(before)
+      expect(retry).not.toHaveBeenCalled()
+    } finally {
+      await act(async () => { store.getState().reset(); await changeLanguage('zh-CN') })
+    }
   })
 
   it('流水线控制栏按 phase 显示暂停、恢复和取消命令', async () => {

@@ -1,7 +1,7 @@
 import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
-import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
-import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import { preserveProjectUiMessage, useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyFragment, ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -13,11 +13,12 @@ import { createCommunityRequestIntentsV1 } from '../../lib/community/request-int
 
 type ReviewClientV1 = Pick<CommunityHttpClientV1, 'listReviews' | 'reviewCapabilities' | 'upsertReview' | 'withdrawReview' | 'respondToReview'>
 
-function messageOf(error: unknown): string {
+function messageOf(error: unknown) {
   const typed = error as Partial<CommunityHttpErrorV1>
-  if (typed.code === 'review_eligibility_required') return '当前账号没有通过该评价类型的权益或出席验证。'
-  if (typed.code === 'self_review') return '创作者不能评价自己的发行版本。'
-  return error instanceof Error ? error.message.replace(/^\[[^\]]+\]\s*/, '') : String(error)
+  if (typed?.code === 'review_eligibility_required') return new SfProjectCopyText('/source_e5c5a9a7b52c7c88ff4d8109', '当前账号没有通过该评价类型的权益或出席验证。')
+  if (typed?.code === 'self_review') return new SfProjectCopyText('/source_eae44578088721d124435734', '创作者不能评价自己的发行版本。')
+  if (typed?.diagnostic instanceof ProjectCopyFragment) return typed.diagnostic
+  return preserveProjectUiMessage(error, error instanceof Error ? error.message.replace(/^\[[^\]]+\]\s*/, '') : String(error))
 }
 
 function stars(value: number | null): string {

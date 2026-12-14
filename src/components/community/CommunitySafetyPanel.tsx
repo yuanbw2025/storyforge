@@ -1,7 +1,7 @@
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
-import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
-import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import { preserveProjectUiMessage, useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyFragment, ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -13,10 +13,11 @@ import { createCommunityRequestIntentsV1 } from '../../lib/community/request-int
 
 type SafetyClientV1 = Pick<CommunityHttpClientV1, 'createReport' | 'myReports' | 'createAppeal' | 'myAppeals'>
 
-function messageOf(error: unknown): string {
+function messageOf(error: unknown) {
   const typed = error as Partial<CommunityHttpErrorV1>
-  if (typed.code === 'appeal_forbidden') return '当前账号不是这项处罚的主体，或该处罚尚不能申诉。'
-  return error instanceof Error ? error.message.replace(/^\[[^\]]+\]\s*/, '') : String(error)
+  if (typed?.code === 'appeal_forbidden') return new SfProjectCopyText('/source_5d385fc44ea672049d5e3a33', '当前账号不是这项处罚的主体，或该处罚尚不能申诉。')
+  if (typed?.diagnostic instanceof ProjectCopyFragment) return typed.diagnostic
+  return preserveProjectUiMessage(error, error instanceof Error ? error.message.replace(/^\[[^\]]+\]\s*/, '') : String(error))
 }
 
 export default function CommunitySafetyPanel(props: {

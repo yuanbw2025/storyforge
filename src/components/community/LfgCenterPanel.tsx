@@ -1,8 +1,8 @@
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
-import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
-import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import { preserveProjectUiMessage, useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyFragment, ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -22,12 +22,13 @@ type LfgClientV1 = Pick<CommunityHttpClientV1,
 
 export interface LfgReleaseOptionV1 { releaseHash: string; title: string }
 
-function errorMessage(error: unknown): string {
+function errorMessage(error: unknown) {
   const typed = error as Partial<CommunityHttpErrorV1>
-  if (typed.code === 'profile_required') return '请先保存社区资料，再申请或创建招募。'
-  if (typed.code === 'entitlement_required') return '当前账号没有主持该发行物的有效权益。'
-  if (typed.code === 'age_restricted') return '该招募仅面向已确认成年用户。'
-  return error instanceof Error ? error.message.replace(/^\[[^\]]+\]\s*/, '') : String(error)
+  if (typed?.code === 'profile_required') return new SfProjectCopyText('/source_b249266d2b910a0249deb2ac', '请先保存社区资料，再申请或创建招募。')
+  if (typed?.code === 'entitlement_required') return new SfProjectCopyText('/source_90c1d8cb96039e7e3e12cf66', '当前账号没有主持该发行物的有效权益。')
+  if (typed?.code === 'age_restricted') return new SfProjectCopyText('/source_1ef231f7ead0dc053bcb0b1e', '该招募仅面向已确认成年用户。')
+  if (typed?.diagnostic instanceof ProjectCopyFragment) return typed.diagnostic
+  return preserveProjectUiMessage(error, error instanceof Error ? error.message.replace(/^\[[^\]]+\]\s*/, '') : String(error))
 }
 
 export default function LfgCenterPanel(props: {

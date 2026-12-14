@@ -70,9 +70,9 @@ export default function ImportReportModal({
     requestLifecycle?: { phase?: string; responseStatus?: number | null } | null
   } | null | undefined
   const attemptNote = observation?.usage?.totalTokens != null
-    ? `已记录用量：输入 ${observation.usage.inputTokens ?? '—'}，输出 ${observation.usage.outputTokens ?? '—'}，合计 ${observation.usage.totalTokens} tokens。`
-    : observation?.requestLifecycle?.phase === 'pre-dispatch' ? '请求未发送。'
-      : observation?.requestLifecycle?.responseStatus ? `服务返回 HTTP ${observation.requestLifecycle.responseStatus}。` : null
+    ? sfProjectCopy.text('/source_faad31da24236876a5d4cfe9', { p0: observation.usage.inputTokens ?? '—', p1: observation.usage.outputTokens ?? '—', p2: observation.usage.totalTokens })
+    : observation?.requestLifecycle?.phase === 'pre-dispatch' ? sfProjectCopy.text('/source_12061fe35a36321c3c63bee7')
+      : observation?.requestLifecycle?.responseStatus ? sfProjectCopy.text('/source_4838b3dc36db8e66ad601ea8', { p0: observation.requestLifecycle.responseStatus }) : null
   if (review) return <ImportChunkReview key={review.candidate.candidateHash} filename={session.filename}
     review={review} onClose={onClose} attemptNote={attemptNote} targetScope={session.targetScope} />
   const codexCandidates = session.merged?.codexCandidates?.length || 0

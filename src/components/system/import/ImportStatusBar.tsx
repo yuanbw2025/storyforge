@@ -1,3 +1,4 @@
+import { useProjectCopy } from '../../../i18n/project-copy-react'
 import { useImportStatusStore } from '../../../stores/import-status'
 import { Loader2, CheckCircle2, AlertTriangle, PauseCircle, Sparkles } from 'lucide-react'
 
@@ -5,6 +6,7 @@ import { Loader2, CheckCircle2, AlertTriangle, PauseCircle, Sparkles } from 'luc
  * 顶部常驻状态条 —— 用户切到其它 Tab 再回来，能一眼看到导入流水线当前在做什么。
  */
 export default function ImportStatusBar() {
+  const sfProjectCopy = useProjectCopy()
   const s = useImportStatusStore()
   if (s.phase === 'idle') return null
 
@@ -14,12 +16,12 @@ export default function ImportStatusBar() {
 
   const cfg = (() => {
     switch (s.phase) {
-      case 'preparing': return { Icon: Loader2, color: 'text-accent', text: '准备中...', spin: true }
-      case 'running':   return { Icon: Sparkles, color: 'text-accent', text: `解析中 ${s.finishedChunks + s.failedChunks}/${s.totalChunks}（${pct}%）`, spin: false }
-      case 'merging':   return { Icon: Sparkles, color: 'text-warning', text: '🔀 跨块角色合并中...', spin: true }
-      case 'paused':    return { Icon: PauseCircle, color: 'text-warning', text: `已暂停（${pct}%）`, spin: false }
-      case 'failed':    return { Icon: AlertTriangle, color: 'text-error', text: `失败（${s.failedChunks} 块）`, spin: false }
-      case 'done':      return { Icon: CheckCircle2, color: 'text-success', text: '✓ 已完成', spin: false }
+      case 'preparing': return { Icon: Loader2, color: 'text-accent', text: sfProjectCopy.text('/source_c68d88d6f41e5563905799ad'), spin: true }
+      case 'running':   return { Icon: Sparkles, color: 'text-accent', text: sfProjectCopy.text('/source_a7d853d7eb285bdd8f76edfd', { p0: s.finishedChunks + s.failedChunks, p1: s.totalChunks, p2: pct }), spin: false }
+      case 'merging':   return { Icon: Sparkles, color: 'text-warning', text: sfProjectCopy.text('/source_2ed5416108f06e7b94397184'), spin: true }
+      case 'paused':    return { Icon: PauseCircle, color: 'text-warning', text: sfProjectCopy.text('/source_b992a8a07f879e79c987d5b9', { p0: pct }), spin: false }
+      case 'failed':    return { Icon: AlertTriangle, color: 'text-error', text: sfProjectCopy.text('/source_403bc483d7e185f5380b4ad9', { p0: s.failedChunks }), spin: false }
+      case 'done':      return { Icon: CheckCircle2, color: 'text-success', text: sfProjectCopy.text('/source_856989a3e63f11cbc68faacf'), spin: false }
       default:          return null
     }
   })()

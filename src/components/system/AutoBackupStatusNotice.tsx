@@ -72,12 +72,12 @@ function Status({ owner, compact = false }: { owner: BackupOwner; compact?: bool
   }
   if (compact && !problem && maintenance.length === 0) return null
   const retry = () => {
-    void createSnapshot(owner.projectId, '作者重试自动快照', 'auto', owner.workspaceUid).catch(() => {
+    void createSnapshot(owner.projectId, sfProjectCopy.text('/source_faa71814486db0a0d9a62658'), 'auto', owner.workspaceUid).catch(() => {
       // The original owner retains a safe failure; another owner is never used.
     })
   }
   const latest = status?.lastSuccessAt != null
-    ? '最近可核对的自动快照：' + new Date(status.lastSuccessAt).toLocaleString(getSfDisplayLocale())
+    ? sfProjectCopy.text('/source_ec24901f0dffde827f821b41', { p0: new Date(status.lastSuccessAt).toLocaleString(getSfDisplayLocale()) })
     : getSfHelperCopy().text("/source_d513cef51fdf2d920a7e14aa")
   return <aside data-auto-backup-notice role={problem ? 'alert' : 'status'} aria-label={sfProjectCopy.text("/source_6455059ad3f592b1e9a92749")}
     className={compact

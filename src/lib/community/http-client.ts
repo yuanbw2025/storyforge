@@ -512,7 +512,7 @@ export class CommunityHttpClientV1 {
       if (!response.ok) {
         const error = record(value, new SfProjectCopyText("/source_b29ea827089649e3d948d9da",'error response'))
         const code = typeof error.code === 'string' ? error.code : 'request_failed'
-        const message = typeof error.message === 'string' ? error.message : '社区请求失败'
+        const message = typeof error.message === 'string' ? error.message : new SfProjectCopyText('/source_7f7d6f6ad2382a6034118820', '社区请求失败')
         fail(code, message, response.status === 408 || response.status === 429 || response.status >= 500, response.status)
       }
       return value
