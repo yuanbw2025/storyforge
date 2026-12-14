@@ -1,3 +1,4 @@
+import { changeLanguage, setLang } from '../../src/i18n'
 import { requireFixedBudgetValueV1 } from '../../src/lib/agent/finite-budget'
 import { getAgentSkillV1 } from '../../src/lib/agent/skill-registry'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -39,7 +40,7 @@ async function seed(label = 'h79') {
   const created = await seedCurrentWorkspace(`年表影响重建-${label}`)
   const { projectId, worldId, workId } = created.scope
   const worldGroupId = await db.worldGroups.add({
-    projectId, worldId, name: '主世界', order: 0, createdAt: now, updatedAt: now,
+    projectId, worldId, name: '主世界', description: '', type: 'primary', order: 0, createdAt: now, updatedAt: now,
   }) as number
   const volumeId = await db.outlineNodes.add({
     projectId, workId, worldGroupId, parentId: null, type: 'volume', title: '第一卷', summary: '',
@@ -138,6 +139,32 @@ async function prepare(
 describe.sequential('R-HARNESS79 · H57 单事件故事年表受控重建', { timeout: 30_000 }, () => {
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => db.close())
+
+  it('uses English for the request and keeps its evidence labels when the language changes', async () => {
+    const fixture = await seed()
+    const { replan, item } = await prepare(fixture)
+    try {
+      await changeLanguage('en')
+      const generated = await generateImpactStoryTimelineRegenerationCandidateV1({
+        scope: fixture.scope, expectedReplan: replan, itemId: item.id,
+        runAI: async messages => {
+          const [system, user] = messages.map(message => message.content)
+          expect(system).not.toMatch(/\p{Script=Han}|\/source_/u)
+          expect(user).toContain('Plan rationale:')
+          expect(user).not.toContain(item.reason)
+          expect(user).toContain('侦察队抵达旧港')
+          expect(user).not.toMatch(/受控重建任务|严格输出协议|依赖节点|登记 Context|当前可修订值|实际 Context 分段标签|证据名|\/source_/u)
+          setLang('zh-CN')
+          return JSON.stringify({ ...JSON.parse(VALID_OUTPUT), evidenceRefs: ['Chapter prose', 'Target story timeline event'] })
+        },
+      })
+      expect(generated.snapshot.contract.objective).not.toMatch(/\p{Script=Han}/u)
+      const recovered = await readPendingImpactStoryTimelineRegenerationCandidateV1({
+        scope: fixture.scope, sourceChapterId: fixture.sourceChapterId,
+      })
+      expect(recovered?.candidate.candidateHash).toBe(generated.candidate.candidateHash)
+    } finally { setLang('zh-CN') }
+  })
 
   it('只经登记 Context 调一次模型，绑定 H57 child 且确认前正式事件零写入', async () => {
     const fixture = await seed()

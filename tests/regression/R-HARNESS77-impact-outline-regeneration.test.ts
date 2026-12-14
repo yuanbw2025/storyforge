@@ -1,3 +1,4 @@
+import { changeLanguage, setLang } from '../../src/i18n'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import type { WorkspaceScope } from '../../src/lib/types'
@@ -35,7 +36,7 @@ async function seed(label = 'h77') {
   const created = await seedCurrentWorkspace(`生成式影响重建-${label}`, { enableMultiWorld: true })
   const { projectId } = created.scope
   const worldGroupId = await db.worldGroups.add(stampNewRecord(created.scope, 'worldGroups', {
-    projectId, name: '主世界', type: 'primary', order: 0, createdAt: now, updatedAt: now,
+    projectId, name: '主世界', description: '', type: 'primary', order: 0, createdAt: now, updatedAt: now,
   }, { owner: 'world' })) as number
   const volumeId = await db.outlineNodes.add(stampNewRecord(created.scope, 'outlineNodes', {
     projectId, worldGroupId, parentId: null, type: 'volume', title: '第一卷', summary: '',
@@ -150,6 +151,32 @@ async function addDownstreamTarget(
 describe.sequential('R-HARNESS77 · H57 生成式下游章纲摘要重建', { timeout: 30_000 }, () => {
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => db.close())
+
+  it('uses English for the request and keeps its evidence labels when the language changes', async () => {
+    const fixture = await seed()
+    const { replan, item } = await prepare(fixture)
+    try {
+      await changeLanguage('en')
+      const generated = await generateImpactOutlineRegenerationCandidateV1({
+        scope: fixture.scope, expectedReplan: replan, itemId: item.id,
+        runAI: async messages => {
+          const [system, user] = messages.map(message => message.content)
+          expect(system).not.toMatch(/\p{Script=Han}|\/source_/u)
+          expect(user).toContain('Plan rationale:')
+          expect(user).not.toContain(item.reason)
+          expect(user).toContain('潮门只开启一半')
+          expect(user).not.toMatch(/受控重建任务|严格输出协议|依赖节点|登记 Context|当前可修订值|实际 Context 分段标签|证据名|\/source_/u)
+          setLang('zh-CN')
+          return JSON.stringify({ ...JSON.parse(VALID_OUTPUT), evidenceRefs: ['Chapter prose', 'Current chapter outline'] })
+        },
+      })
+      expect(generated.snapshot.contract.objective).not.toMatch(/\p{Script=Han}/u)
+      const recovered = await readPendingImpactOutlineRegenerationCandidateV1({
+        scope: fixture.scope, sourceChapterId: fixture.sourceChapterId,
+      })
+      expect(recovered?.candidate.candidateHash).toBe(generated.candidate.candidateHash)
+    } finally { setLang('zh-CN') }
+  })
 
   it('只经登记 Context 调一次模型，建立 H57 child 候选且确认前正式摘要零写入', async () => {
     const fixture = await seed()

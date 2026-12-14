@@ -1,6 +1,8 @@
+import { getLang, type LangCode } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ChatMessage } from '../types'
-import type { ImpactRemediationItemV1 } from './impact-remediation-plan'
+import { impactPlanReason, type ImpactRemediationItemV1 } from './impact-remediation-plan'
 
 export const IMPACT_STORY_TIMELINE_REGENERATION_PROMPT_VERSION_V1 = 'impact-story-timeline-regeneration-v1' as const
 
@@ -74,19 +76,20 @@ export function parseImpactStoryTimelineRegenerationResultStrictV1(
   }
 }
 
-export function readImpactStoryTimelineRegenerationPromptTemplateV1() {
+export function readImpactStoryTimelineRegenerationPromptTemplateV1(locale: LangCode = getLang()) {
+  const copy = getProjectCopy(locale)
   return {
     version: IMPACT_STORY_TIMELINE_REGENERATION_PROMPT_VERSION_V1,
     system: [
-      '你是 StoryForge 的 Prose Agent，负责在作者修正上游后复核一个既有故事年表事件。',
-      '只使用已登记并实际提供的当前章节正文与故事年表；不得新增、删除或重命名事件，不得改章节绑定和顺序。',
-      '只返回 storyTime、importance、description 三个可修订字段以及 reason、evidenceRefs；不得把推测写成既成事实。',
-      '输出必须是单个 JSON 对象，不得使用 Markdown 代码块，也不得包含协议外字段。',
+      copy.text('/source_eb7203d46ec57432ad40a07e'),
+      copy.text('/source_c9097abf41f204e102fb6cf7'),
+      copy.text('/source_e490033cf29fe37a408fc176'),
+      copy.text('/source_d0684280c406ae41d61611fd'),
     ].join('\n'),
     outputProtocol: [
-      '{"storyTime":"修订后的故事时间，可为空","importance":2,"description":"修订后的事件描述，可为空","reason":"为何需要这样修订","evidenceRefs":["实际 Context 分段标签"]}',
-      'importance 只能是 1、2、3；evidenceRefs 只能从允许标签中选择 1～4 个。',
-      '目标事件的 title、chapterId、chapterTitle、order 已冻结，不得在输出中出现或试图修改。',
+      copy.text('/source_7625cdc855e341b78292ff03'),
+      copy.text('/source_765739d3a3d95574cf4d2911'),
+      copy.text('/source_58919d66c5fa8b4b0bd79db7'),
     ].join('\n'),
   }
 }
@@ -102,38 +105,41 @@ export function readImpactStoryTimelineRegenerationPromptTemplateSnapshotV1(
 }
 
 export function buildImpactStoryTimelineRegenerationMessagesV1(input: {
+  locale?: LangCode
   registeredContext: string
   item: ImpactRemediationItemV1
   target: ImpactStoryTimelineTargetV1
   allowedEvidenceRefs: readonly string[]
   template?: ReturnType<typeof readImpactStoryTimelineRegenerationPromptTemplateV1>
 }): ChatMessage[] {
-  const template = input.template ?? readImpactStoryTimelineRegenerationPromptTemplateV1()
+  const locale = input.locale ?? getLang()
+  const copy = getProjectCopy(locale)
+  const template = input.template ?? readImpactStoryTimelineRegenerationPromptTemplateV1(locale)
   return [
     { role: 'system', content: template.system },
     {
       role: 'user',
       content: [
-        '【受控重建任务】',
-        `影响项：${input.item.id}`,
-        `目标事件：#${input.target.id} ${input.target.title}`,
-        `冻结章节：#${input.target.chapterId} ${input.target.chapterTitle}`,
-        `冻结顺序：${input.target.order}`,
-        `当前可修订值：${JSON.stringify({
+        copy.text('/source_c7828bcd798777f974e61d53'),
+        copy.text('/source_d7b46170ad1ddd5cbdaca577', { p0: input.item.id }),
+        copy.text('/source_cf038607bc91b546cae73197', { p0: input.target.id, p1: input.target.title }),
+        copy.text('/source_9eb9835359241d94700d6e31', { p0: input.target.chapterId, p1: input.target.chapterTitle }),
+        copy.text('/source_e7d5b3d50aa92cdc662e9e9b', { p0: input.target.order }),
+        copy.text('/source_1820baf738085e5fe675f663', { p0: JSON.stringify({
           storyTime: input.target.storyTime,
           importance: input.target.importance,
           description: input.target.description,
-        })}`,
-        `计划理由：${input.item.reason}`,
-        `依赖节点：${input.item.dependencyNodeIds.join('、') || '无'}`,
+        }) }),
+        copy.text('/source_d700b7532de78d5ab83ee8f3', { p0: impactPlanReason(input.item, locale) }),
+        copy.text('/source_54888a6e8b5fc98130133dc1', { p0: input.item.dependencyNodeIds.join(locale === 'zh-CN' ? '、' : ', ') || copy.text('/source_030b6e817d46a1f57ec1c1aa') }),
         '',
-        '【允许引用的 Context 分段标签】',
+        copy.text('/source_0725f151bfcc6bd8c0145747'),
         input.allowedEvidenceRefs.join('\n'),
         '',
-        '【登记 Context】',
+        copy.text('/source_bfe4f662a59e4ac1af51503c'),
         input.registeredContext,
         '',
-        '【HARNESS-79 严格输出协议】',
+        copy.text('/source_4addecd9e8b4d61711d5d1e2'),
         template.outputProtocol,
       ].join('\n'),
     },

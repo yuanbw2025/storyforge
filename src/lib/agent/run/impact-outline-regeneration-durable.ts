@@ -1,3 +1,6 @@
+import { getLang, type LangCode } from '../../../i18n'
+import { isLangCode } from '../../../i18n/catalog'
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../finite-budget'
@@ -88,6 +91,7 @@ export type ImpactOutlineRegenerationReadinessV1 = ImpactTargetReadinessV1
 export interface ImpactOutlineRegenerationCandidateV1 {
   version: 1
   kind: 'impact-outline-regeneration-candidate'
+  instructionLocale?: LangCode
   portable: false
   projectId: number
   worldId: number
@@ -262,6 +266,7 @@ export async function readImpactOutlineRegenerationReadinessV1(input: {
 }
 
 async function prepareInput(input: {
+  locale: LangCode
   scope: WorkspaceScope
   replan: ImpactPostCorrectionReplanResultV1
   item: ImpactRemediationItemV1
@@ -279,6 +284,7 @@ async function prepareInput(input: {
   }
   const baseline = targetBaseline(target as Record<string, any>)
   const assembled = await assembleContext({
+    locale: input.locale,
     projectId: input.scope.projectId,
     scope: input.scope,
     worldGroupId: baseline.worldGroupId,
@@ -294,8 +300,9 @@ async function prepareInput(input: {
     }
   }
   const allowedEvidenceRefs = [...new Set(assembled.segments.map(segment => segment.label))]
-  const template = readImpactOutlineRegenerationPromptTemplateV1()
+  const template = readImpactOutlineRegenerationPromptTemplateV1(input.locale)
   const messages = buildImpactOutlineRegenerationMessagesV1({
+    locale: input.locale,
     registeredContext: assembled.text,
     item: input.item,
     targetTitle: baseline.title,
@@ -320,6 +327,7 @@ async function prepareInput(input: {
 }
 
 function contract(input: {
+  locale: LangCode
   scope: WorkspaceScope
   worldGroupId: number | null
   sourceChapterId: number
@@ -331,7 +339,7 @@ function contract(input: {
   const skill = getAgentSkillV1(IMPACT_OUTLINE_REGENERATION_SKILL_ID_V1, 'outline')
   return {
     version: 1 as const,
-    objective: `根据 H57 当前影响计划重建后续章纲 #${input.targetOutlineNodeId} 的摘要候选（依赖 ${input.dependencyProofHash}）`,
+    objective: getProjectCopy(input.locale).text('/source_681d5cecfc9b53f40b3ac758', { p0: input.targetOutlineNodeId, p1: input.dependencyProofHash }),
     workflowKind: 'generate-verify-revise' as const,
     lineage: { parent: {
       runId: input.parent.snapshot.run.id,
@@ -408,6 +416,7 @@ async function parseCandidate(value: unknown): Promise<ImpactOutlineRegeneration
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_f24f5ba89a1b4b83b0be687e", '生成式重建候选检查点无效。')
   const row = value as Record<string, any>
   exactKeys(row, [
+    ...(isLangCode(row.instructionLocale) ? ['instructionLocale'] : []),
     'version', 'kind', 'portable', 'projectId', 'worldId', 'workId', 'worldGroupId',
     'sourceChapterId', 'targetOutlineNodeId', 'durableRunId', 'item', 'lineage',
     'dependencyProofs', 'dependencyProofHash', 'targetBaseline',
@@ -552,7 +561,7 @@ async function currentEvidence(
   }
   let prepared: PreparedInputV1 | null = null
   if (currentReplan && item) {
-    try { prepared = await prepareInput({ scope, replan: currentReplan, item }) } catch { /* stale */ }
+    try { prepared = await prepareInput({ scope, replan: currentReplan, item, locale: candidate.instructionLocale ?? 'zh-CN' }) } catch { /* stale */ }
   }
   const currentTarget = await db.outlineNodes.get(candidate.targetOutlineNodeId)
   const target = currentTarget && await assertRecordInScope(scope, 'outlineNodes', currentTarget, { owner: 'work' })
@@ -595,6 +604,7 @@ export async function generateImpactOutlineRegenerationCandidateV1(input: {
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ImpactOutlineRegenerationCandidateV1 }> {
   const callbackReceiver = input
   const runAI = input.runAI
+  const locale = getLang()
   const onDurableBoundary = input.onDurableBoundary
   input = { ...input, scope: { ...input.scope }, expectedReplan: structuredClone(input.expectedReplan),
     aiConfig: input.aiConfig ? { ...input.aiConfig } : undefined }
@@ -617,12 +627,13 @@ export async function generateImpactOutlineRegenerationCandidateV1(input: {
   if (!readiness.ready) {
     throw ((sfErrorP02) => new SfProjectCopyError("/source_7abd9711443e91effc90b16e", `生成式重建依赖未就绪：${sfErrorP02}`, {p0: sfErrorP02}))(`${(readiness.blockers.join('；'))}`)
   }
-  const prepared = await prepareInput({ scope: input.scope, replan, item })
+  const prepared = await prepareInput({ scope: input.scope, replan, item, locale })
   const relation = await nextImpactGenerativeSlotRelationV1({ scope: input.scope, replan })
   let snapshot = await createAgentRunV1({
     scope: input.scope,
     worldGroupId: prepared.targetBaseline.worldGroupId,
     contract: contract({
+      locale,
       scope: input.scope,
       worldGroupId: prepared.targetBaseline.worldGroupId,
       sourceChapterId: replan.output.sourceChapterId,
@@ -722,6 +733,7 @@ export async function generateImpactOutlineRegenerationCandidateV1(input: {
   const body = {
     version: 1 as const,
     kind: 'impact-outline-regeneration-candidate' as const,
+    instructionLocale: locale,
     portable: false as const,
     projectId: input.scope.projectId,
     worldId: input.scope.worldId,
