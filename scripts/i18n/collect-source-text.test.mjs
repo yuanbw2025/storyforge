@@ -7,6 +7,25 @@ import { formatMessage } from '../../src/i18n/message-contract.mjs'
 import { inspectSourceMessage } from './translation-controls.mjs'
 import { sourceArea } from './check-changed-source.mjs'
 
+test('mixed reader files keep authored metadata and collect software actions', () => {
+  const file = 'src/components/short-novel/ShortNovelShowcase.tsx'
+  const code = "export const SHORT_NOVEL_SHOWCASES = [{title:'原作', promise:'内容'}]; const button = <button>复制</button>"
+  assert.deepEqual(collectCodeText(file, code).records.map(r => r.text), ['复制'])
+})
+
+test('sample stories, scripts, comics, video examples and their titles never enter translation', () => {
+  const paths = ['showcase/short-novel/book/story.md', 'showcase/screenplay/work/script.fountain',
+    'showcase/comic/work/1.png', 'showcase/motion-drama/work/seedance-execution-pack.md',
+    'public/demo-assets/last-letter/index.html', 'src/components/examples/originals.json']
+  const result = collectRepositorySource({ table: { rows: [] }, includeEnglish: true,
+    files: paths.map(path => ({ path, area: 'application', status: 'text-scanned', han: findHan('原作') })),
+    readFile: () => assert.fail('Sample content was opened for translation') })
+  assert.deepEqual(result.rows, [])
+  assert.equal(result.indexed.length, paths.length)
+  for (const file of result.indexed) assert.equal(file.disposition, 'authored-work-retained', file.path)
+  assert.equal(sourceDisposition('src/components/examples/ExampleLibrary.tsx', 'text-scanned'), 'project-source')
+})
+
 test('full and incremental scans exclude bundled games and keep shared tools in scope', () => {
   const paths = ['src/pages/MistHarborPage.tsx', 'src/pages/TidemarkEchoPage.tsx',
     'src/content/salt-ridge/showcase-package.ts', 'src/lib/tidemark/definition.ts',
@@ -333,11 +352,11 @@ test('reuses inline bilingual object resources without collecting foreign varian
 
 test('retains existing locale documents in both file and directory forms', () => {
   const paths = [
-    'showcase/motion-drama/last-train-echo/locales/en.md',
-    'showcase/motion-drama/last-train-echo/locales/fr.md',
-    'showcase/motion-drama/last-train-echo/locales/de.md',
-    'showcase/motion-drama/last-train-echo/locales/it.md',
-    'showcase/motion-drama/last-train-echo/locales/es.md',
+    'public/guide/locales/en.md',
+    'public/guide/locales/fr.md',
+    'public/guide/locales/de.md',
+    'public/guide/locales/it.md',
+    'public/guide/locales/es.md',
     'public/guide/locales/fr/overview.md',
     'public/guide/locales/es.fountain',
   ]

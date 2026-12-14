@@ -15,8 +15,7 @@ test('the actual six-language CI checker bootstraps on a fresh checkout with no 
     fs.cpSync(path.join(root, 'src/i18n'), path.join(fixtureRoot, 'src/i18n'), { recursive: true,
       filter: source => fs.lstatSync(source).isDirectory() || /\.(?:json|mjs)$/.test(source) })
     for (const file of ['package.json', 'scripts/i18n/check-resources.mjs', 'src/lib/ai/builtin-prompt-identities.json',
-      'src/lib/ai/builtin-workflow-identities.json', 'docs/roadmap/internationalization-work-matrix.json',
-      'public/demo-assets/last-letter/locales.json', 'public/demo-assets/last-letter/index.html']) {
+      'src/lib/ai/builtin-workflow-identities.json', 'docs/roadmap/internationalization-work-matrix.json']) {
       const target = path.join(fixtureRoot, file)
       fs.mkdirSync(path.dirname(target), { recursive: true }); fs.copyFileSync(path.join(root, file), target)
     }
@@ -44,7 +43,6 @@ test('missing translation, hidden Chinese, mismatched slots and premature releas
   const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'storyforge-i18n-resources-'))
   const files = ['catalog.json', 'catalog-source-hashes.json', 'emergency.json', 'prompts/catalog.json', 'workflows/catalog.json', ...['en','fr','de','it','es'].flatMap(code => [`prompts/${code}.json`, `workflows/${code}.json`]), ...['zh-CN','en','fr','de','it','es'].flatMap(code => [`locales/${code}.json`, `preview/${code}.json`])]
   try {
-    fs.cpSync(path.join(root, 'public/demo-assets/last-letter'), path.join(fixtureRoot, 'public/demo-assets/last-letter'), { recursive: true, filter: source => fs.lstatSync(source).isDirectory() || /\/(?:locales\.json|index\.html)$/.test(source) })
     fs.cpSync(path.join(root, 'src/i18n/domains'), path.join(fixtureRoot, 'src/i18n/domains'), { recursive: true })
     for (const file of files) {
       const target = path.join(fixtureRoot, 'src/i18n', file)
@@ -77,18 +75,6 @@ test('missing translation, hidden Chinese, mismatched slots and premature releas
       assert.throws(() => checkResources(fixtureRoot), expected, kind)
     }
     fs.writeFileSync(target, original)
-    const movieFile = path.join(fixtureRoot, 'public/demo-assets/last-letter/locales.json')
-    const movieOriginal = fs.readFileSync(movieFile, 'utf8')
-    for (const kind of ['missing', 'chinese', 'slot', 'storage']) {
-      const data = JSON.parse(movieOriginal)
-      if (kind === 'missing') delete data.locales.fr.caption0
-      if (kind === 'chinese') data.locales.fr.caption0 = '\u4e2d\u6587'
-      if (kind === 'slot') data.locales.fr.hint = '{wrong}'
-      if (kind === 'storage') data.languageStorageKey = 'movie_lang'
-      fs.writeFileSync(movieFile, JSON.stringify(data))
-      assert.throws(() => checkResources(fixtureRoot), /I18N_|Untranslated|movie locale contract/, kind)
-    }
-    fs.writeFileSync(movieFile, movieOriginal)
     const domain = path.join(fixtureRoot, 'src/i18n/domains/prompt-library/fr.json')
     const domainOriginal = fs.readFileSync(domain, 'utf8')
     for (const kind of ['missing', 'chinese', 'slot', 'empty']) {

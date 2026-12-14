@@ -10,7 +10,7 @@ import { parseDocument, isMap, isSeq, isScalar } from 'yaml'
 import { decodeText, findHan, areaFor } from './inventory.mjs'
 import { formatMessage, messageParameters } from '../../src/i18n/message-contract.mjs'
 import { LOCALES, SOURCE_COLLECTION_CATALOG, DESKTOP_ENTRY_SOURCE_KEYS, encodeDesktopEntryValue } from './translation-table.mjs'
-import { isBundledGameFile, parseReviews } from './check-changed-source.mjs'
+import { isBundledGameFile, isExampleWorkFile, isExampleWorkValue, parseReviews } from './check-changed-source.mjs'
 import { collectNativeText } from './collect-native-text.mjs'
 import { createSourceCodeRoles } from './source-code-roles.mjs'
 import { collectProjectCopyBindings, collectNativeProjectCopyBindings } from './project-copy-bindings.mjs'
@@ -28,7 +28,6 @@ const escape = text => text.replaceAll('{', '{{').replaceAll('}', '}}')
 const pendingCatalog = SOURCE_COLLECTION_CATALOG
 const reportDirectory = 'docs/roadmap/internationalization-source-index'
 const protectedPaths = /(?:^|\/)(?:\.env[^/]*$|(?:credentials?|secrets?|private[-_]config)(?:\/|\.|$))/i
-const authoredWork = /^showcase\/(?:short-novel|screenplay|comic)\//
 const historicalEvidence = /(?:^|\/)(?:release-evidence|acceptance-receipt|original-task-plan)\.json$/
 const engineering = /^(?:tests\/|docs\/(?:audits|roadmap|products|research|architecture|decisions)\/|product-planning\/|\.claude\/)/
 const markup = /\.(?:md|html|vue|xml|svg|fountain|fdx|txt)$/i
@@ -206,6 +205,7 @@ function propertyContext(property, tree) {
 
 /** Syntactic identities are retained; this never inspects user input at runtime. */
 function literalPurpose(node, tree, roles) {
+  if (isExampleWorkValue(tree.fileName, node, ts)) return { retain: 'example-work-original' }
   for (let ancestor = node.parent; ancestor; ancestor = ancestor.parent) {
     if (ts.isVariableDeclaration(ancestor) && ts.isIdentifier(ancestor.name)
       && /^STORYFORGE_STORES_V\d+$/.test(ancestor.name.text)) return { retain: 'database-schema-identity' }
@@ -295,12 +295,11 @@ export function sourceDisposition(file, status) {
   if (file.startsWith(reportDirectory + '/') || file === 'i18n/translations.json') return 'generated-index-or-master'
   if (file.startsWith('src/i18n/domains/project-source/')) return 'generated-pending-resource'
   if (protectedPaths.test(file)) return 'private-configuration-retained'
-  if (isBundledGameFile(file)) return 'authored-work-retained'
+  if (isBundledGameFile(file) || isExampleWorkFile(file)) return 'authored-work-retained'
   if (file === 'examples/world-map-atlas/demo/project.json.gz') return 'authored-work-retained'
   if (file === 'android/gradle/wrapper/gradle-wrapper.jar') return 'third-party-build-artifact-retained'
   if (file === 'public/licenses/ttrpg-qwen-Apache-2.0.txt' || /^src\/assets\/fonts\/[^/]+-OFL\.txt$/.test(file)) return 'third-party-license-retained'
-  if (authoredWork.test(file) && !/\.(?:[cm]?[jt]sx?|html|vue|css)$/i.test(file)
-    || /(?:\.storyforge-product\.json$|\/author-reviewed-module\.json$)/.test(file)) return 'authored-work-retained'
+  if (/(?:\.storyforge-product\.json$|\/author-reviewed-module\.json$)/.test(file)) return 'authored-work-retained'
   if (historicalEvidence.test(file) || engineering.test(file)
     || /(?:\.(?:test|spec)\.[cm]?[jt]sx?$|\/(?:__tests__|__fixtures__)\/|(?:^|\/)test_[^/]+\.py$|\/src\/(?:androidTest|test)\/)/.test(file)
     || /^src\/lib\/evals\/.+\/fixtures\.[jt]s$/.test(file)
@@ -317,8 +316,7 @@ export function sourceDisposition(file, status) {
     || /^(?:public\/workshop|website-docs\/public\/downloads\/workshop)\/storyforge-plugin-author\.zip!\/storyforge-plugin-author\/guides\/(?:en|fr|de|it|es)\//.test(file)
     || file === 'src/components/extensions/developer-prompt.generated.txt'
     || file === 'scripts/desktop/locales.json' || file === 'android/app/src/main/assets/storyforge-native-locales.json'
-    || /^website-docs\/\.vitepress\/i18n\/(?:zh-CN|en|fr|de|it|es)\.json$/.test(file)
-    || file === 'public/demo-assets/last-letter/locales.json') return 'registered-language-resource'
+    || /^website-docs\/\.vitepress\/i18n\/(?:zh-CN|en|fr|de|it|es)\.json$/.test(file)) return 'registered-language-resource'
   if (status === 'archive-indexed') return 'archive-indexed-requires-binding-review'
   if (status !== 'text-scanned') return /\.(?:woff2?|ttf|otf|ico|icns)$/i.test(file) ? 'font-or-icon-review' : 'binary-archive-or-media-review'
   if (sourceMap.test(file) || /^website-docs\/\.vitepress\/i18n-(?:source-manifest|legacy-anchors)\.json$/.test(file)) return 'generated-or-lock-retained'

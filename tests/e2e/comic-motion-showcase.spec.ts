@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-const playerPath = './demo-assets/last-letter/index.html?lang=zh-CN'
+const playerPath = './demo-assets/last-letter/index.html'
 const audioTime = (page: Page) => page.locator('#sound').evaluate((audio: HTMLAudioElement) => audio.currentTime)
 async function seek(page: Page, seconds: number) {
   await page.locator('#seek').fill(String(seconds))
@@ -15,7 +15,7 @@ test('comic library and homepage examples expose the same read-only, lazy-loaded
     await expect(page.getByRole('heading', { name: '末班来信', exact: true })).toBeVisible()
     const card = page.locator('.comic-motion-showcase')
     await expect(card).toContainText('不代表当前漫画产品可自动生成同等动画')
-    await expect(card.getByRole('link', { name: '播放完整短片' })).toHaveAttribute('href', '/storyforge/demo-assets/last-letter/index.html?lang=zh-CN')
+    await expect(card.getByRole('link', { name: '播放完整短片' })).toHaveAttribute('href', '/storyforge/demo-assets/last-letter/index.html')
     await expect(page.locator('.comic-showcase-card')).toHaveCount(4)
   }
   expect(requests.filter(url => /last-letter\/(?:player\.|assets\/(?!portrait\.webp))/.test(url))).toEqual([])
@@ -29,7 +29,7 @@ test('comic library and homepage examples expose the same read-only, lazy-loaded
   await page.getByRole('link', { name: '播放完整短片', exact: true }).click()
   const player = await opened
   await expect(player.locator('#start')).toBeEnabled()
-  await expect(player).toHaveURL(/\/storyforge\/demo-assets\/last-letter\/index\.html\?lang=zh-CN$/)
+  await expect(player).toHaveURL(/\/storyforge\/demo-assets\/last-letter\/index\.html$/)
   expect(await player.evaluate(() => window.opener)).toBeNull()
   expect(await player.locator('#sound').evaluate((audio: HTMLAudioElement) => audio.paused)).toBe(true)
   if (before !== null) expect(await works()).toBe(before)

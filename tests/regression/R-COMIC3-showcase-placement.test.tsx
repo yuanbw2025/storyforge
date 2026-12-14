@@ -30,7 +30,7 @@ describe('R-COMIC3 漫画成品只在小说转漫画页展示', () => {
     await act(async () => root.render(<ComicShowcase />))
     expect(host.querySelector('[data-testid="comic-showcase"]')).not.toBeNull()
     const motion = host.querySelector<HTMLAnchorElement>('.comic-motion-copy a')
-    expect(motion?.getAttribute('href')).toBe(`${import.meta.env.BASE_URL}demo-assets/last-letter/index.html?lang=zh-CN`)
+    expect(motion?.getAttribute('href')).toBe(`${import.meta.env.BASE_URL}demo-assets/last-letter/index.html`)
     expect(motion?.getAttribute('target')).toBe('_blank')
     expect(motion?.getAttribute('rel')).toContain('noopener')
     expect(host.querySelector('.comic-motion-boundary')?.textContent).toContain('不代表当前漫画产品可自动生成同等动画')

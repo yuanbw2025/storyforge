@@ -28,11 +28,40 @@ export function isBundledGameFile(file) {
     || /^src\/(?:components\/text-game|pages)\/(?:BuiltinGameShelf\.tsx|builtin-game-[\w-]+\.svg|(?:builtin-games|aphelion|mist-harbor|salt-ridge|tidemark|tidemark-echo)\.css)$/.test(file)
 }
 
+/** Original works are not software messages. Reader controls remain in scope.
+ * @param {string} file */
+export function isExampleWorkFile(file) {
+  return file === 'src/components/examples/originals.json'
+    || file.startsWith('public/demo-assets/last-letter/')
+    || (/^showcase\/(?:short-novel|screenplay|comic|motion-drama)\//.test(file)
+      && !/\.(?:[cm]?[jt]sx?|html|vue|css)$/i.test(file))
+}
+
+const originalCollections = new Map([
+  ['src/components/short-novel/ShortNovelShowcase.tsx', 'SHORT_NOVEL_SHOWCASES'],
+  ['src/components/screenplay/ScreenplayShowcase.tsx', 'SCREENPLAY_SHOWCASES'],
+  ['src/components/comic/ComicShowcase.tsx', 'COMIC_SHOWCASES'],
+  ['src/components/motion-drama/MotionDramaShowcase.tsx', 'MOTION_DRAMA_SHOWCASE'],
+])
+
+/** Only the authored fields of the four original collections. All UI in the same files is checked.
+ * @param {string} file @param {import('typescript').Node} node @param {typeof import('typescript')} ts */
+export function isExampleWorkValue(file, node, ts) {
+  const collection = originalCollections.get(file)
+  if (!collection || !ts.isStringLiteralLike(node) || !ts.isPropertyAssignment(node.parent)) return false
+  const field = node.parent
+  if (field.initializer !== node || !/^(title|genre|length|format|scale|artDirection|promise)$/.test(field.name.getText())) return false
+  const container = field.parent.parent
+  const declaration = ts.isArrayLiteralExpression(container) || ts.isAsExpression(container) ? container.parent : container
+  return ts.isVariableDeclaration(declaration) && declaration.name.getText() === collection
+}
+
 /** Every changed path receives a disposition. Internal material remains in the
  * exhaustive inventory; this gate does not pretend it is shipped product text.
  * @param {string} file */
 export function sourceArea(file) {
   if (isBundledGameFile(file)) return 'bundled-game'
+  if (isExampleWorkFile(file)) return 'example-work'
   if (/^website-docs\/\.vitepress\/i18n-(?:source-manifest|legacy-anchors)\.json$/.test(file)) return 'engineering-evidence'
   if (/^(?:docs|tests)\//.test(file) || /^android\/app\/src\/(?:test|androidTest)\//.test(file)
     || /^website-docs\/\.vitepress\/check-[^/]+\.mjs$/.test(file)
@@ -45,7 +74,7 @@ export function sourceArea(file) {
     || /^(?:public\/workshop|website-docs\/public\/downloads\/workshop)\/(?:(?:zh-CN|en|fr|de|it|es)\/)?(?:storyforge-plugin-author\.zip|developer-prompt\.txt|developer-kit\.json)$/.test(file)
     || file === 'src/components/extensions/developer-prompt.generated.txt'
     || /^src\/i18n\/project-copy(?:-player)?\/(?:(?:zh-CN|en|fr|de|it|es)\/[a-f0-9]|catalog)\.json$/.test(file)
-    || file === 'public/demo-assets/last-letter/locales.json' || file === 'i18n/translations.json'
+    || file === 'i18n/translations.json'
     || file === 'scripts/desktop/locales.json' || file === 'android/app/src/main/assets/storyforge-native-locales.json') return 'validated-language-resource'
   if (/^(?:src|public|android|packaging|showcase|ui-preview|services|tools|examples|website-docs)\//.test(file)
     || /\.(?:html|svg|xml)$/.test(file) || /^scripts\/(?:desktop|distribution)\//.test(file)) return 'product-source'
@@ -65,6 +94,7 @@ export function codeLiterals(file, text, ts) {
   /** @param {import('typescript').Node} node */
   function visit(node) {
     if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node) || ts.isJsxText(node)) {
+      if (isExampleWorkValue(file, node, ts)) return
       const value = node.text.trim(), parent = node.parent
       const key = parent && ts.isPropertyAssignment(parent) ? parent.name.getText(ast).replace(/^['"]|['"]$/g, '') : ''
       const attribute = parent && ts.isJsxAttribute(parent) ? parent.name.getText(ast) : ''

@@ -1625,10 +1625,10 @@ test('registered world-state projections verify all eighteen actual sources, ori
   }
 })
 
-test('short-story resources, complete editions and creation changes select native production, cold drafts and reader checks', () => {
+test('short-story resources, original stories and creation changes select native production, cold drafts and reader checks', () => {
   for (const file of ['src/i18n/domains/short-novel/de.json', 'src/i18n/domains/examples/fr.json',
     'src/lib/short-novel/card.ts', 'src/lib/agent/run/short-novel-durable.ts', 'src/lib/workspace/create-workspace.ts',
-    'showcase/short-novel/tide-radio/locales/it.md', 'showcase/short-novel/localization-manifest.json']) {
+    'showcase/short-novel/tide-radio/story.md', 'src/components/short-novel/ShortNovelShowcase.tsx']) {
     const selected = plan([file], present)
     for (const target of ['R-I18N-short-novel.test.tsx', 'R-I18N-short-novel-reader.test.tsx', 'R-SHORT-author-draft-refresh.test.tsx']) {
       assert.ok(selected.units.includes('tests/regression/' + target), file + ': ' + target)
@@ -1645,11 +1645,11 @@ test('shared editor resources and extensions retain language-switch, undo and un
   }
 })
 
-test('screenplay language changes retain whole native production, frozen exports and reader editions',()=>{
+test('screenplay language changes retain whole native production, frozen exports and reader controls',()=>{
   for(const file of ['src/i18n/domains/screenplay-ui/en.json','src/i18n/domains/screenplay-generation/de.json','src/i18n/domains/screenplay-diagnostics/fr.json',
     'src/i18n/screenplay-ui-text.ts','src/i18n/screenplay-generation.ts','src/i18n/screenplay-diagnostics.ts','src/pages/ScreenplayPage.tsx',
     'src/lib/screenplay/durable-production.ts','src/lib/adaptation/source-manifest.ts','src/lib/registry/context-sources.ts',
-    'src/lib/examples/screenplay-editions.ts','src/components/examples/SourceExamples.tsx','showcase/screenplay/table-zero/locales/es/screenplay.fountain']){
+    'src/components/screenplay/ScreenplayShowcase.tsx','src/components/examples/SourceExamples.tsx','showcase/screenplay/table-zero/table-zero-final.fountain']){
     const selected=plan([file],present)
     for(const suite of ['R-I18N-screenplay.test.tsx','R-I18N-screenplay-reader.test.tsx','R-SCREEN2-professional-pipeline.test.ts','R-SCREEN5-planning-refresh.test.tsx','R-QUALITY017-screenplay-frozen-intent.test.ts']){
       assert.ok(selected.units.includes('tests/regression/'+suite),file+': '+suite)
@@ -1662,9 +1662,9 @@ test('screenplay language changes retain whole native production, frozen exports
 })
 
 test('comic resources, art, standalone movie and shared source reads select the complete product closure',()=>{
-  for(const file of ['src/i18n/domains/comic-ui/es.json','src/i18n/domains/comic-showcase/de.json','src/i18n/comic-image.ts',
+  for(const file of ['src/i18n/domains/comic-ui/es.json','src/components/comic/ComicShowcase.tsx','src/i18n/comic-image.ts',
     'src/lib/comic/image-request-guard.ts','src/pages/ComicPage.tsx','src/hooks/useAdaptationSourceContent.ts',
-    'showcase/comic/before-the-gun/locales/fr/source-novel.md','public/demo-assets/last-letter/locales.json']){
+    'showcase/comic/before-the-gun/source-novel.md','public/demo-assets/last-letter/index.html']){
     const selected=plan([file],present)
     for(const suite of ['R-I18N-comic.test.tsx','R-I18N-comic-lifecycle.test.ts','R-I18N-comic-reader.test.tsx','R-COMIC1-complete-workflow.test.ts','R-COMIC2-professional-pipeline.test.ts','R-ADAPTCORE1-source-manifest.test.ts'])assert.ok(selected.units.includes('tests/regression/'+suite),file+': '+suite)
     if(file==='src/hooks/useAdaptationSourceContent.ts')assert.ok(selected.units.includes('tests/regression/R-I18N-screenplay.test.tsx'))

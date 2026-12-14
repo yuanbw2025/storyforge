@@ -59,32 +59,6 @@ export async function discoverCatalogs(root) {
   for (const name of fs.readdirSync(path.join(base, 'domains')).sort()) {
     if (fs.statSync(path.join(base, 'domains', name)).isDirectory()) files('domain:' + name, path.join(base, 'domains', name))
   }
-  const motionSample=path.join(root,'showcase/motion-drama/last-train-echo/seedance-execution-pack.md')
-  if(fs.existsSync(motionSample)) {
-    const directory=path.join(path.dirname(motionSample),'locales')
-    const values=Object.fromEntries(LOCALES.map(locale=>{
-      const file=locale==='zh-CN'?motionSample:path.join(directory,locale+'.md')
-      return [locale,fs.existsSync(file)?{body:fs.readFileSync(file,'utf8')}:{}]
-    }))
-    groups.push({id:'raw:motion-showcase',rawText:true,values,write(locale,value){
-      if(locale==='zh-CN')return
-      if(value.body!==undefined){fs.mkdirSync(directory,{recursive:true});fs.writeFileSync(path.join(directory,locale+'.md'),value.body)}
-    }})
-  }
-  const movieFile=path.join(root,'public/demo-assets/last-letter/locales.json')
-  if(fs.existsSync(movieFile)) {
-    const movie=read(movieFile)
-    groups.push({id:'public:comic-motion',values:movie.locales,writeAll(values){fs.writeFileSync(movieFile,JSON.stringify({...movie,locales:values},null,2)+'\n')}})
-    const htmlFile=path.join(path.dirname(movieFile),'index.html'), html=fs.readFileSync(htmlFile,'utf8')
-    const embedded=html.match(/<script id="localeEmergency" type="application\/json">([\s\S]*?)<\/script>/)
-    if(!embedded)throw Error('Missing movie emergency source')
-    const original=JSON.parse(embedded[1])
-    groups.push({id:'public:comic-motion-emergency',values:original,writeAll(values){
-      let next=html.replace(embedded[0],embedded[0].replace(embedded[1],JSON.stringify(values).replaceAll('<','\\u003c')))
-      for(const locale of LOCALES)next=next.replace(`<p lang="${locale}">${original[locale].javascriptRequired}</p>`,`<p lang="${locale}">${values[locale].javascriptRequired}</p>`)
-      fs.writeFileSync(htmlFile,next)
-    }})
-  }
   // Chinese built-ins retain their immutable compatibility source. Foreign
   // columns project onto the existing template/workflow translation formats.
   if (fs.existsSync(path.join(base, 'prompts/catalog.json'))) {

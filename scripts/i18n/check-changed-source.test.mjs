@@ -51,9 +51,25 @@ test('non-code scan detects encoded Han and binds the complete changed line', ()
   assert.equal(addedLiterals(textLiterals('保存 A'), textLiterals('保存 B')).length, 1)
 })
 
+test('the incremental gate checks controls next to original titles', () => {
+  const file = 'src/components/short-novel/ShortNovelShowcase.tsx'
+  const code = "export const SHORT_NOVEL_SHOWCASES = [{title:'原作', promise:'内容'}]; const button = <button>复制</button>"
+  assert.equal(codeLiterals(file, code, ts).length, 1)
+  assert.equal(codeLiterals('src/Other.tsx', code, ts).length, 3)
+})
+
+test('retains original examples but still checks the product reader and authoring UI', () => {
+  for (const file of ['src/components/examples/originals.json', 'public/demo-assets/last-letter/player.js',
+    'showcase/comic/before-rain-stops/source-novel.md', 'showcase/motion-drama/last-train-echo/seedance-execution-pack.md']) {
+    assert.equal(sourceArea(file), 'example-work', file)
+  }
+  for (const file of ['src/components/short-novel/ShortNovelShowcase.tsx', 'src/components/examples/ExampleLibrary.tsx',
+    'showcase/comic/reader.ts']) assert.equal(sourceArea(file), 'product-source', file)
+})
+
 test('dispositions cover native/client/player/public sources and explicitly separate validated resources and engineering evidence', () => {
   for (const file of ['src/App.tsx', 'public/players/player.html', 'android/app/src/main/res/values/strings.xml', 'android/app/src/main/java/com/storyforge/client/ClientLanguage.java', 'android/app/src/main/assets/other.json', 'packaging/x.svg', 'website-docs/start.md', 'tools/runtime/player.ts', 'examples/demo.json', 'showcase/x.tsx', 'ui-preview/index.tsx', 'scripts/desktop/start.sh']) assert.equal(sourceArea(file), 'product-source', file)
-  for (const file of ['src/i18n/domains/test/fr.json', 'src/i18n/locales/zh-CN.json', 'src/i18n/prompts/es.json', 'src/i18n/emergency.json', 'public/demo-assets/last-letter/locales.json', 'i18n/translations.json', 'scripts/desktop/locales.json', 'android/app/src/main/assets/storyforge-native-locales.json']) assert.equal(sourceArea(file), 'validated-language-resource', file)
+  for (const file of ['src/i18n/domains/test/fr.json', 'src/i18n/locales/zh-CN.json', 'src/i18n/prompts/es.json', 'src/i18n/emergency.json', 'i18n/translations.json', 'scripts/desktop/locales.json', 'android/app/src/main/assets/storyforge-native-locales.json']) assert.equal(sourceArea(file), 'validated-language-resource', file)
   assert.equal(sourceArea('src/i18n/new-source.ts'), 'product-source')
   assert.equal(sourceArea('src/i18n/domains/test/not-a-locale.json'), 'product-source')
   assert.equal(sourceArea('tests/fixtures/original.json'), 'engineering-evidence')

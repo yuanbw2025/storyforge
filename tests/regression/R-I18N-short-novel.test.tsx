@@ -1,17 +1,17 @@
-import { canonRowResourceKeysV1, UNCACHED_CANON_RESOURCE_PROVIDER_V1 } from '../../src/lib/context-gateway/canon-provider'
-import { verifiedResourceReadPresentationV1 } from '../../src/lib/context-gateway/resource-presentation'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { changeLanguage, setLang } from '../../src/i18n'
 import { db } from '../../src/lib/db/schema'
 import { createWorkspace } from '../../src/lib/workspace/create-workspace'
 import { buildShortNovelPromptV1, type ShortNovelArtifactKindV1 } from '../../src/lib/short-novel/prompts'
 import { generateShortNovelCandidateV1, adoptShortNovelCandidateV1, readPendingShortNovelCandidateV1 } from '../../src/lib/agent/run/short-novel-durable'
 import { ensureShortNovelProductionV1, buildShortNovelManuscriptSnapshotV1, inspectShortNovelCompletionV1, publishShortNovelReleaseV1, readShortNovelReleaseManifestV1, renderShortNovelReleaseJsonV1, renderShortNovelReleaseMarkdownV1, renderShortNovelReleaseTextV1, assertShortNovelReviewEvidenceV1 } from '../../src/lib/short-novel/service'
+import { canonRowResourceKeysV1, UNCACHED_CANON_RESOURCE_PROVIDER_V1 } from '../../src/lib/context-gateway/canon-provider'
+import { verifiedResourceReadPresentationV1 } from '../../src/lib/context-gateway/resource-presentation'
 import { readShortNovelManuscriptContextV1 } from '../../src/lib/short-novel/context'
 import { parseShortNovelBriefV1 } from '../../src/lib/short-novel/contracts'
 import ShortNovelFields from '../../src/components/short-novel/ShortNovelFields'
-import { setLang } from '../../src/i18n'
 import type { LangCode } from '../../src/i18n/catalog'
 import { SHORT_NOVEL_MESSAGES, ShortNovelMessageErrorV1, shortNovelCardForLocaleV1, shortNovelFailureTextV1, shortNovelNoticeTextV1, shortNovelTranslatorV1 } from '../../src/i18n/short-novel'
 import { validateMessageCatalogs } from '../../src/i18n/core'
@@ -23,7 +23,7 @@ const oldUrl = location.href
 let host: HTMLDivElement, root: Root
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 beforeEach(async () => {
-  vi.stubEnv('DEV', true); history.replaceState(null, '', '/?i18nPreview=1'); setLang('zh-CN')
+  history.replaceState(null, '', '/'); setLang('zh-CN')
   await db.delete(); await db.open()
   host = document.createElement('div'); document.body.append(host); root = createRoot(host)
 })
@@ -38,16 +38,17 @@ it('six dictionaries have the same complete message and placeholder contract', (
 
 for (const locale of locales) describe(locale, () => {
   const t = shortNovelTranslatorV1(locale)
+  const workTitle = 'Studio 42', premise = 'A courier races to deliver a letter before midnight.'
   const native = (text: string) => { if (locale !== 'zh-CN') expect(text).not.toMatch(/\p{Script=Han}/u) }
   async function fixture() {
-    return createWorkspace({ name: t('sampleSaltTitle'), description: t('sampleSaltSummary'), genres: [], targetWordCount: 5000, status: 'drafting' }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'short', preferredChapterCount: 3, locale })
+    return createWorkspace({ name: workTitle, description: premise, genres: [], targetWordCount: 5000, status: 'drafting' }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'short', preferredChapterCount: 3, locale })
   }
   function brief(): ShortNovelBriefV1 {
-    return { version: 1, premise: t('sampleSaltSummary'), coreChange: t('coreChange'), dominantEmotion: t('dominantEmotion'), pointOfView: 'third-limited', tense: 'past', audience: t('defaultAudience'), storyPromise: t('storyPromise'), mustKeep: [], forbidden: [], targetWordCount: 5000, chapterCount: 3 }
+    return { version: 1, premise: premise, coreChange: t('coreChange'), dominantEmotion: t('dominantEmotion'), pointOfView: 'third-limited', tense: 'past', audience: t('defaultAudience'), storyPromise: t('storyPromise'), mustKeep: [], forbidden: [], targetWordCount: 5000, chapterCount: 3 }
   }
   it('forms, format recovery and validation errors switch without changing any authored value', async () => {
     const payload = brief(); payload.premise = '作者原文 « manuscript » {name}'; const text = JSON.stringify(payload), change = vi.fn()
-    await act(async () => { setLang(locale); root.render(<ShortNovelFields kind="brief" text={text} onChange={change} />) })
+    await act(async () => { await changeLanguage(locale); root.render(<ShortNovelFields kind="brief" text={text} onChange={change} />) })
     expect(host.querySelector('[aria-label="' + t('premise') + '"]')?.getAttribute('aria-label')).toBe(t('premise'))
     expect(host.querySelector<HTMLTextAreaElement>('[data-short-field="premise"] textarea')?.value).toBe(payload.premise)
     expect(change).not.toHaveBeenCalled()
@@ -64,10 +65,10 @@ for (const locale of locales) describe(locale, () => {
     expect(initial.chapters).toHaveLength(3); initial.chapters.forEach(chapter => native(chapter.title))
     const requests: ChatMessage[][] = []
     async function produce(kind: ShortNovelArtifactKindV1, payload: unknown, options: { chapterKey?: string; issueKey?: string } = {}) {
-      const generated = await generateShortNovelCandidateV1({ scope, locale, artifactKind: kind, ...options, authorInstruction: t('sampleSaltSummary'), runAI: async messages => { requests.push(structuredClone(messages)); messages.forEach(m => native(m.content)); return JSON.stringify(payload) } })
+      const generated = await generateShortNovelCandidateV1({ scope, locale, artifactKind: kind, ...options, authorInstruction: premise, runAI: async messages => { requests.push(structuredClone(messages)); messages.forEach(m => native(m.content)); return JSON.stringify(payload) } })
       const record = JSON.stringify(generated.candidate)
       // A switch cannot mutate the existing candidate, or turn adoption into another model call.
-      setLang(locale === 'de' ? 'fr' : 'de'); db.close(); await db.open()
+      await changeLanguage(locale === 'de' ? 'fr' : 'de'); db.close(); await db.open()
       const pending = await readPendingShortNovelCandidateV1({ scope })
       expect(pending?.candidate).toEqual(JSON.parse(record))
       await adoptShortNovelCandidateV1({ scope, runId: generated.snapshot.run.id, authorPayload: payload as never })
@@ -92,7 +93,7 @@ for (const locale of locales) describe(locale, () => {
       expect(JSON.parse(presented.content)).toMatchObject({ purpose: plan[0].purpose, targetWordCount: plan[0].targetWordCount })
     }
     expect((await buildShortNovelManuscriptSnapshotV1(scope)).manuscriptHash).toBe(hash)
-    const prefix = t('sampleSaltSummary')
+    const prefix = premise
     const content = prefix + '\n\n' + '·'.repeat(1667 - prefix.replace(/\s+/g, '').length)
     for (const card of plan) await produce('chapter-draft', { version: 1, chapterKey: card.stableKey, title: card.title, content }, { chapterKey: card.stableKey })
     const issue = { stableKey: 'issue-1', severity: 'major', category: 'continuity', chapterKeys: ['chapter-1'], evidence: (locale === 'de' ? '„' : locale === 'fr' || locale === 'it' || locale === 'es' ? '«' : '“') + plan[0].purpose + (locale === 'de' ? '“' : locale === 'fr' || locale === 'it' || locale === 'es' ? '»' : '”'), problem: t('problem'), suggestion: t('suggestion'), status: 'open' }
@@ -112,7 +113,7 @@ for (const locale of locales) describe(locale, () => {
     expect(JSON.parse(renderShortNovelReleaseJsonV1(manifest))).toEqual(JSON.parse(frozen))
     expect((await db.creationReleases.get(release.id))?.manifestJson).toBe(frozen)
     expect(requests).toHaveLength(9)
-    expect((await db.works.get(scope.workId))?.title).toBe(t('sampleSaltTitle'))
+    expect((await db.works.get(scope.workId))?.title).toBe(workTitle)
   }, 30000)
 })
 
