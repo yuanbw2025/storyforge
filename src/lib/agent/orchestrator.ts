@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError, formatProjectCopyText } from "../../i18n/project-copy-value"
+import { ProjectCopyText, ProjectCopyError as SfProjectCopyError, formatProjectCopyText } from "../../i18n/project-copy-value"
 import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { assertCurrentStorylineInstructionLanguageV1, captureStorylineInstructionLanguageV1, parseStorylineInstructionLanguageV1, type StorylineInstructionLanguageV1 } from '../../i18n/storyline-generation'
 import { captureProseInstructionLanguageV1, assertCurrentProseInstructionLanguageV1 } from '../../i18n/prose-authoring'
@@ -76,7 +76,6 @@ import {
   adoptCharacterCopilotCandidate,
   parseCharacterCandidateDraft,
   prepareCharacterCopilot,
-  type CharacterCopilotCandidate,
   type CharacterRosterSnapshot,
 } from './character-copilot'
 import {
@@ -2601,6 +2600,8 @@ async function adoptHistoryMasterCandidateV1(input: { scope: AgentRunOwnerScopeV
 }
 
 export async function adoptMasterCandidate(input: {
+  /** Keep the canonical receipt string separate from the host's presentation. */
+  onResultText?: (notice: ProjectCopyText) => void
   projectId: number
   scope?: AgentRunOwnerScopeV1
   worldGroupId: number | null
@@ -2824,54 +2825,62 @@ export async function adoptMasterCandidate(input: {
     useChapterStore.getState().loadAll(scope),
     useCharacterDrivenPlanStore.getState().loadAll(scope),
   ])
-  return input.payload.agentId === 'world-origin'
-    ? input.payload.skillId === 'world-origin.history-keyword-refine'
-      ? '原历史关键词所选字段已保存。'
-      : input.payload.skillId === 'world-origin.history-keyword-content'
-      ? '所选字段已采纳到关键词草稿，尚未自动新建正式词条。'
-      : input.payload.skillId === 'world-origin.history-keyword-suggestions'
-      ? '所选关键词建议已转入独立草稿，尚未成为正式设定。'
-      : input.payload.skillId === 'world-origin.history-event-refine'
-      ? '原事件所选字段已保存。'
-      : input.payload.skillId === 'world-origin.history-events'
-      ? '所选历史事件已加入时间轴。'
-      : input.payload.skillId === 'world-origin.history-text'
-      ? `历史设定“${input.payload.label}”已写入当前世界。`
-      : input.payload.skillId === 'world-origin.power-authoring'
-      ? `力量设定“${input.payload.label}”已按本次目标写入。`
-      : input.payload.skillId === 'world-origin.worldview-field'
-      ? `世界基座“${input.payload.label}”已写入当前世界。`
-      : input.payload.skillId === 'world-origin.story-core'
-      ? `故事核心“${input.payload.label}”已写入项目。`
-      : input.payload.skillId === 'world-origin.creative-rules'
-      ? `创作规则“${input.payload.label}”已写入项目。`
-      : (() => { throw ((sfErrorP0) => new SfProjectCopyError("/source_ffef49144b517dcd4342969e", `世界领域候选使用了未登记的当前 Skill：${sfErrorP0}`, {p0: sfErrorP0}))(`${(input.payload.skillId ?? 'missing')}`) })()
-    : input.payload.agentId === 'character'
-      ? input.payload.skillId === 'character.lifecycle'
-        ? `角色状态已更新为 ${(parseCharacterLifecycleCandidateV1(
-            input.draft,
-            input.payload.baseSnapshot as CharacterLifecycleSnapshotV1,
-          )).targetStatus}。`
-      : input.payload.skillId === 'character.supplement'
-        ? `角色设定已补全 ${input.payload.characterSupplementRequest?.dimensions.length ?? 0} 个字段。`
-        : `角色“${(parseCharacterCandidateDraft(input.draft) as CharacterCopilotCandidate).name}”已加入项目。`
-      : input.payload.agentId === 'inspiration'
-        ? `已保存新的${isInspirationPreparationMode(input.payload.mode) ? INSPIRATION_PREPARATION_LABELS[input.payload.mode] : input.payload.mode === 'multiworld' ? '多世界灵感' : '单世界灵感'}版本。`
-        : input.payload.agentId === 'outline'
-          ? input.payload.skillId === 'outline.details' ? '场景细纲已写入当前章节，可在分步骤的场景细纲中继续编辑。' : input.payload.skillId === 'outline.character-revision'
-            ? '选中的未来大纲 patch 已写入项目；已写正文、故事主线和只读影响建议均未修改。'
-            : input.payload.skillId === 'outline.character-driven'
-            ? '角色驱动卷章方案已保存到当前版本。'
-            : input.payload.skillId === 'outline.story-arcs'
-            ? '故事线已写入项目。'
-            : input.payload.skillId === 'outline.storyline-progress'
-            ? '本章故事线进度、交汇和疑似新线候选已按作者确认写入项目。'
-            : input.payload.outlineMode === 'volumes'
-            ? '卷级大纲已写入项目。'
-            : '章节大纲已写入目标卷。'
-          : input.payload.proseOperation === 'continue'
-            ? '续写内容已追加到目标章节。'
-            : '正文已写入目标章节。'
+  const { payload, draft } = input
+  const label = payload.label
+  const report = (notice: ProjectCopyText) => {
+    input.onResultText?.(notice)
+    return notice.original
+  }
+  if (payload.agentId === 'world-origin') {
+    switch (payload.skillId) {
+      case 'world-origin.history-keyword-refine': return report(new ProjectCopyText('/source_b5faa4096752d13d86f31e08', '原历史关键词所选字段已保存。'))
+      case 'world-origin.history-keyword-content': return report(new ProjectCopyText('/source_3f70c48b92af379492bb9a30', '所选字段已采纳到关键词草稿，尚未自动新建正式词条。'))
+      case 'world-origin.history-keyword-suggestions': return report(new ProjectCopyText('/source_ad0172013f0275934b04aa6e', '所选关键词建议已转入独立草稿，尚未成为正式设定。'))
+      case 'world-origin.history-event-refine': return report(new ProjectCopyText('/source_f454e49f039201a99b134669', '原事件所选字段已保存。'))
+      case 'world-origin.history-events': return report(new ProjectCopyText('/source_090af7ab41104f1e9d53d9f5', '所选历史事件已加入时间轴。'))
+      case 'world-origin.history-text': return report(new ProjectCopyText('/source_196b33d795f6120ddb3b4011', `历史设定“${label}”已写入当前世界。`, { p0: label }))
+      case 'world-origin.power-authoring': return report(new ProjectCopyText('/source_4b8326f2791b5837bbc8db18', `力量设定“${label}”已按本次目标写入。`, { p0: label }))
+      case 'world-origin.worldview-field': return report(new ProjectCopyText('/source_1020261502b74ee5009fe490', `世界基座“${label}”已写入当前世界。`, { p0: payload.worldviewField ?? label }))
+      case 'world-origin.story-core': return report(new ProjectCopyText('/source_47090d1fdfb06b0f08a38b20', `故事核心“${label}”已写入项目。`, { p0: payload.storyCoreField ?? label }))
+      case 'world-origin.creative-rules': return report(new ProjectCopyText('/source_2bb2d5d51dfd1869441ecee9', `创作规则“${label}”已写入项目。`, { p0: label }))
+      default: {
+        const skill = payload.skillId ?? 'missing'
+        throw new SfProjectCopyError('/source_ffef49144b517dcd4342969e', `世界领域候选使用了未登记的当前 Skill：${skill}`, { p0: skill })
+      }
+    }
+  }
+  if (payload.agentId === 'character') {
+    if (payload.skillId === 'character.lifecycle') {
+      const status = parseCharacterLifecycleCandidateV1(draft, payload.baseSnapshot as CharacterLifecycleSnapshotV1).targetStatus
+      return report(new ProjectCopyText('/source_110be666f01c37767f475b0e', `角色状态已更新为 ${status}。`, { p0: status }))
+    }
+    if (payload.skillId === 'character.supplement') {
+      const count = payload.characterSupplementRequest?.dimensions.length ?? 0
+      return report(new ProjectCopyText('/source_a5532d7d6aa6551483d5f0d7', `角色设定已补全 ${count} 个字段。`, { p0: count }))
+    }
+    const name = parseCharacterCandidateDraft(draft).name
+    return report(new ProjectCopyText('/source_00847e2cf0b111759f400d27', `角色“${name}”已加入项目。`, { p0: name }))
+  }
+  if (payload.agentId === 'inspiration') {
+    const mode = isInspirationPreparationMode(payload.mode) ? payload.mode : payload.mode === 'multiworld' ? 'multiworld' : 'single'
+    const oldLabel = isInspirationPreparationMode(mode) ? INSPIRATION_PREPARATION_LABELS[mode] : mode === 'multiworld' ? '多世界灵感' : '单世界灵感'
+    return report(new ProjectCopyText('/source_5961c40e912187b30ce016b6', `已保存新的${oldLabel}版本。`, { p0: mode }))
+  }
+  if (payload.agentId === 'outline') {
+    switch (payload.skillId) {
+      case 'outline.details': return report(new ProjectCopyText('/source_c0154731658f6ead1937a50b', '场景细纲已写入当前章节，可在分步骤的场景细纲中继续编辑。'))
+      case 'outline.character-revision': return report(new ProjectCopyText('/source_b5e0b44f8f7e0ea6e2482d74', '选中的未来大纲 patch 已写入项目；已写正文、故事主线和只读影响建议均未修改。'))
+      case 'outline.character-driven': return report(new ProjectCopyText('/source_e78bb0d134f4ca22bda8135e', '角色驱动卷章方案已保存到当前版本。'))
+      case 'outline.story-arcs': return report(new ProjectCopyText('/source_2f29551192631a6e204cab7c', '故事线已写入项目。'))
+      case 'outline.storyline-progress': return report(new ProjectCopyText('/source_8795a6f8db215bcbc6138cdc', '本章故事线进度、交汇和疑似新线候选已按作者确认写入项目。'))
+      default: return report(payload.outlineMode === 'volumes'
+        ? new ProjectCopyText('/source_5a8bf7cd52cf562dd922cd91', '卷级大纲已写入项目。')
+        : new ProjectCopyText('/source_3fe1812d0e2256b35c04b50f', '章节大纲已写入目标卷。'))
+    }
+  }
+  return report(payload.proseOperation === 'continue'
+    ? new ProjectCopyText('/source_00ee353704ea5f46aa32fc16', '续写内容已追加到目标章节。')
+    : new ProjectCopyText('/source_b246bed9db1769f62067e243', '正文已写入目标章节。'))
 }
 
 export function assertMasterCreativeArtifactAdoptableV1(payload: MasterCandidatePayload): void {

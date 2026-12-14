@@ -1,9 +1,30 @@
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { expect, it } from 'vitest'
 import { ownedMasterMessageV1, projectOwnedMasterMessageV1, masterMessageViewV1, MASTER_SYSTEM_MESSAGE_KEYS_V1 } from '../../src/i18n/master-message-presentation'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { displayMasterUI } from '../../src/i18n/master-ui'
 import type { AgentEvent } from '../../src/lib/types/agent-session'
 import legacy from '../fixtures/i18n/master-system-messages-legacy-v1.json'
+
+it('re-renders only verified software feedback and leaves names and receipt data exact', async () => {
+  await prepareProjectCopyLocale('zh-CN')
+  const name = '顾晚 {p0} / Mare'
+  const value = ownedMasterMessageV1('zh-CN', [
+    { key: '/source_00847e2cf0b111759f400d27', params: { p0: name } },
+    { key: '/source_92b8b222b55ee936e012aac4', params: { p0: '' } },
+  ], { version: 1, kind: 'harness-lifecycle', lifecycle: { id: 'original' } })
+  const stored = { kind: 'message', role: 'assistant', content: value.content, payload: JSON.stringify(value.payload) } as const
+  expect(value.payload).toMatchObject({ kind: 'harness-lifecycle', lifecycle: { id: 'original' } })
+  for (const target of SUPPORTED_LOCALES) {
+    await prepareProjectCopyLocale(target)
+    const view = masterMessageViewV1(target, stored)
+    expect(view.body).toContain(name)
+    if (target !== 'zh-CN') expect(view.body.replace(name, '')).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+  }
+  expect(projectOwnedMasterMessageV1({ ...stored, role: 'user' }, 'en')).toBeUndefined()
+  expect(projectOwnedMasterMessageV1({ ...stored, content: 'changed' }, 'en')).toBeUndefined()
+  expect(stored.content).toContain('角色')
+}, 15_000)
 
 function event(locale: typeof SUPPORTED_LOCALES[number], key: typeof MASTER_SYSTEM_MESSAGE_KEYS_V1[number]): Pick<AgentEvent, 'kind' | 'role' | 'content' | 'payload'> {
   const value = ownedMasterMessageV1(locale, [{ key, params: {} }], { kind: 'existing-host-kind', untouched: { original: 'Author 原文 {value}' } })

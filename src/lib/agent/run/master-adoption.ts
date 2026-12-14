@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
+import { ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
 import { assertHistoryKeywordRefineReadyV1, adoptRestoredHistoryKeywordRefineCandidateV1, historyKeywordRefineCandidateMatchesDraftsV1 } from '../history-keyword-refine-copilot'
 import { historyKeywordRefineTransactionTablesV1, type HistoryKeywordRefineSnapshotV1 } from '../../history/keyword-refine'
@@ -107,6 +107,7 @@ export interface MasterAgentCandidateAdoptionRefV1 {
 }
 export interface MasterAgentCandidateAdoptionResultV1 {
   message: string
+  resultText?: ProjectCopyText
   adoptionHash: string
   snapshot: AgentRunSnapshotV1
 }
@@ -343,8 +344,10 @@ export async function commitMasterAgentCandidateAdoptionV1(
   assertMasterCreativeArtifactAdoptableV1(resolved.candidate.payload)
   let step = resolved.snapshot.projection.steps[resolved.stepId]
   if (step.status === 'succeeded' && step.adoptionHash) {
+    const resultText = new ProjectCopyText('/source_69a2b6206b8e5192f3a0558c', '候选已经完成采纳。')
     return {
-      message: '候选已经完成采纳。',
+      message: resultText.original,
+      resultText,
       adoptionHash: step.adoptionHash,
       snapshot: resolved.snapshot,
     }
@@ -395,6 +398,7 @@ export async function commitMasterAgentCandidateAdoptionV1(
 
   await assertRequiredSemanticReviewFresh(resolved)
   let message: string
+  let resultText: ProjectCopyText | undefined
   let adoptionHash: string
   let snapshot: AgentRunSnapshotV1
   if (['world-origin.power-authoring', 'world-origin.history-text', 'world-origin.history-events', 'world-origin.history-event-refine', 'world-origin.history-keyword-suggestions', 'world-origin.history-keyword-content', 'world-origin.history-keyword-refine'].includes(resolved.candidate.payload.skillId!)) {
@@ -405,7 +409,14 @@ export async function commitMasterAgentCandidateAdoptionV1(
     const isHistory = isEvents || resolved.candidate.payload.skillId === 'world-origin.history-text'
     const history = resolved.candidate.payload.baseSnapshot as HistoryTextSnapshotV1
     const power = resolved.candidate.payload.baseSnapshot as PowerAuthoringCopilotSnapshotV1
-    message = isRefine ? '原历史关键词所选字段已保存。' : isContent ? '所选字段已采纳到关键词草稿，尚未自动新建正式词条。' : isSuggestions ? '所选关键词建议已转入独立草稿，尚未成为正式设定。' : `${isHistory ? '历史' : '力量'}设定“${resolved.candidate.payload.label}”已按本次目标写入。`
+    const label = resolved.candidate.payload.label
+    const kind = isHistory ? '历史' : '力量'
+    resultText = isRefine ? new ProjectCopyText('/source_b5faa4096752d13d86f31e08', '原历史关键词所选字段已保存。')
+      : isContent ? new ProjectCopyText('/source_3f70c48b92af379492bb9a30', '所选字段已采纳到关键词草稿，尚未自动新建正式词条。')
+      : isSuggestions ? new ProjectCopyText('/source_ad0172013f0275934b04aa6e', '所选关键词建议已转入独立草稿，尚未成为正式设定。')
+      : new ProjectCopyText('/source_9a0dfbb24169da2bae3799da', `${kind}设定“${label}”已按本次目标写入。`,
+        { p0: isHistory ? 'history' : 'power', p1: label })
+    message = resultText.original
     adoptionHash = await hashCanonicalValue({ version: 1, candidateHash: resolved.candidate.payload.candidateHash,
       evidence: { agentId: 'world-origin', candidateEventId: input.candidateEventId, message } })
     snapshot = await readAgentRunV1(input.scope, input.runId)
@@ -444,6 +455,7 @@ export async function commitMasterAgentCandidateAdoptionV1(
   const adopt = dependencies.adopt ?? adoptMasterCandidate
   maybeInjectHarnessFaultV1('adoption.before-write')
   message = await adopt({
+    onResultText: notice => { resultText = notice },
     projectId: input.scope.projectId,
     scope: input.scope,
     worldGroupId: resolved.snapshot.run.worldGroupId ?? null,
@@ -520,7 +532,7 @@ export async function commitMasterAgentCandidateAdoptionV1(
       })
     }
   }
-  return { message, adoptionHash, snapshot }
+  return { message, ...(resultText ? { resultText } : {}), adoptionHash, snapshot }
 }
 
 export async function rejectMasterAgentCandidateV1(

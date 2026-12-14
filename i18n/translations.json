@@ -254506,11 +254506,11 @@
       "domain:project-source",
       "/source_92b8b222b55ee936e012aac4",
       "{p0} 已基于采纳后的最新正式内容生成下一阶段候选。",
-      "{p0} has generated a candidate for the next stage based on the latest canonical content following adoption.",
-      "{p0} a généré une proposition pour l’étape suivante à partir de la dernière version du contenu canonique après adoption.",
-      "{p0} hat auf Grundlage des nach der Übernahme aktuellen verbindlichen Inhalts einen Vorschlag für die nächste Phase erstellt.",
-      "{p0} ha generato una proposta per la fase successiva sulla base del contenuto canonico più recente dopo l’adozione.",
-      "{p0} ha generado una propuesta para la siguiente fase a partir del contenido canónico más reciente tras la adopción."
+      "{p0} The next candidate is ready and reflects the changes you just accepted.",
+      "{p0} La proposition de l’étape suivante tient compte des modifications que vous venez de valider.",
+      "{p0} Der nächste Vorschlag berücksichtigt die soeben übernommenen Änderungen.",
+      "{p0} La proposta per la fase successiva tiene conto delle modifiche appena accettate.",
+      "{p0} La propuesta de la siguiente etapa incorpora los cambios que acabas de aceptar."
     ],
     [
       "domain:project-source",
@@ -254556,11 +254556,11 @@
       "domain:project-source",
       "/source_4739c057a8e115002c91c580",
       "{p0} 终态校验未通过：{p1}。",
-      "Final state validation failed for {p0}: {p1}.",
-      "Échec de la validation de l’état final de {p0} : {p1}.",
-      "Prüfung des Endzustands von {p0} fehlgeschlagen: {p1}.",
-      "Verifica dello stato finale di {p0} non riuscita: {p1}.",
-      "Falló la validación del estado final de {p0}: {p1}."
+      "{p0} Final validation failed ({p1}).",
+      "{p0} La validation finale a échoué ({p1}).",
+      "{p0} Die abschließende Prüfung ist fehlgeschlagen ({p1}).",
+      "{p0} La verifica finale non è riuscita ({p1}).",
+      "{p0} La validación final falló ({p1})."
     ],
     [
       "domain:project-source",

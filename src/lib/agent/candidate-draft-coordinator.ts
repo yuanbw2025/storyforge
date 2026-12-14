@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError, ProjectCopyText, projectCopyErrorMessage, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * WEH-0D · local candidate draft persistence coordinator.
  *
@@ -7,7 +7,7 @@ import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-
  * boundary; it never writes a business table itself.
  */
 
-export class CandidateDraftSyncErrorV1 extends Error {
+export class CandidateDraftSyncErrorV1 extends ProjectCopyDiagnosticError {
   readonly key: string
   readonly cause: unknown
 
@@ -15,7 +15,7 @@ export class CandidateDraftSyncErrorV1 extends Error {
     const detail = cause instanceof Error && cause.message.trim()
       ? cause.message
       : String(cause)
-    super(`候选草稿尚未同步，已阻止后续操作：${detail}`)
+    super(new ProjectCopyText('/source_1067123edfa161f3ee91c541', `候选草稿尚未同步，已阻止后续操作：${detail}`, { p0: projectCopyErrorMessage(cause) ?? detail }))
     this.name = 'CandidateDraftSyncErrorV1'
     this.key = key
     this.cause = cause

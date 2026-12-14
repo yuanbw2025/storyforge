@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { appendAgentEvent, readAgentEvents } from './conversations'
 import { publishLongformContinuationV1 } from './longform-stage-queue'
@@ -21,6 +22,8 @@ export async function prepareMasterChapterPostAdoptionV1(input: {
   scope: WorkspaceScope; runId: number; signal?: AbortSignal; prepareOnly?: boolean
 }): Promise<string[]> {
   const instructionLocale = getLang()
+  const copy = getProjectCopy(instructionLocale)
+  const separator = instructionLocale === 'zh-CN' ? '：' : ': '
   const restored = await restoreMasterAgentCandidatesV1(input)
   const parent = restored.snapshot
   if (parent.projection.state !== 'completed' || !parent.projection.terminalReceiptHash) throw new SfProjectCopyError("/source_57c01d61f2229b31f0a1abde", '主 Agent 本阶段尚未通过终验。')
@@ -38,21 +41,21 @@ export async function prepareMasterChapterPostAdoptionV1(input: {
     processed.add(chapter.id)
     const existing = await readLatestChapterPostAdoptionRunV1({ scope: input.scope, chapterId: chapter.id })
     if (existing?.contract.lineage?.parent.runId === input.runId) {
-      messages.push(`${chapter.title}：章后处理记录已存在，请在正文页查看或继续。`)
+      messages.push(copy.text('/source_e02a2116652575624da695e3', { p0: chapter.title }))
       continue
     }
     const task = { instructionLocale, chapterId: chapter.id, chapterTitle: chapter.title, chapterContent: chapter.content, chapterPlainText: htmlToPlainText(chapter.content), parent: { runId: input.runId, receiptHash: parent.projection.terminalReceiptHash, artifactHash: await hashChapterText(chapter.content) } }
     const aiConfig = useAIConfigStore.getState().config
     const prepared = await prepareChapterPostAdoptionV1({ project, aiConfig, task })
-    if (!prepared.snapshot) { messages.push(`${chapter.title}：${prepared.reason ?? '章后任务未启动'}`); continue }
+    if (!prepared.snapshot) { messages.push(chapter.title + separator + (prepared.reason ?? copy.text('/source_ab19b9e5121b70d92a66202e'))); continue }
     if (input.prepareOnly) {
-      messages.push(`${chapter.title}：章后交接已恢复，请在正文页确认或继续；本次没有调用模型。`)
+      messages.push(copy.text('/source_6e2da182b2e11de26468b7af', { p0: chapter.title }))
     } else if (prepared.settings.policy === 'suggest') {
-      messages.push(`${chapter.title}：章后整理与记忆待授权，请在“正文”打开该章确认。`)
+      messages.push(copy.text('/source_4fefdcde996748575eca13c9', { p0: chapter.title }))
     } else if (prepared.snapshot.projection.state !== 'completed') {
       const errors: string[] = []
       await runChapterPostAdoptionV1({ project, aiConfig, task: { ...task, resumeRunId: prepared.snapshot.run.id }, signal: input.signal, callbacks: { onError: error => errors.push(error) } })
-      messages.push(`${chapter.title}：${errors.length ? errors.join('；') : '章后流程已处理，请在“正文”查看结果并确认整理候选。'}`)
+      messages.push(chapter.title + separator + (errors.length ? errors.join(instructionLocale === 'zh-CN' ? '；' : '\n') : copy.text('/source_e34add22e347c4a9ece7e8cc')))
     }
   }
   return messages
@@ -74,5 +77,5 @@ export async function recoverLongformPhaseHandoffV1(scope: WorkspaceScope, conve
   if (restored.snapshot.projection.state !== 'completed') return
   const continued = await publishLongformContinuationV1(scope, runId)
   const messages = await prepareMasterChapterPostAdoptionV1({ scope, runId, prepareOnly: true })
-  await appendAgentEvent({ projectId: scope.projectId, scope, conversationId, kind: 'message', role: 'assistant', content: [continued ? '后续任务已恢复为待确认计划。' : '本阶段交接已核对。', ...messages].join('\n'), payload: { type: 'longform-phase-handoff-v1', handoffRunId: runId } })
+  await appendAgentEvent({ projectId: scope.projectId, scope, conversationId, kind: 'message', role: 'assistant', content: [getProjectCopy().text(continued ? '/source_beaf1eb212faadbc11e7cff1' : '/source_b5e2881feecba7a35cc3ed2a'), ...messages].join('\n'), payload: { type: 'longform-phase-handoff-v1', handoffRunId: runId } })
 }
