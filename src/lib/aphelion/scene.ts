@@ -1,6 +1,3 @@
-import { getProjectCopy } from '../../i18n/project-copy-browser'
-import { subscribeLanguage } from '../../i18n'
-import { ProjectCopyText } from '../../i18n/project-copy-value'
 import * as THREE from 'three'
 import { CAST, PLACES, type CastKey, type PlaceKey } from './definition'
 import { walkable, walkingPath } from './navigation'
@@ -12,7 +9,7 @@ export interface AphelionScene {
 }
 export interface AphelionSceneOptions {
   initialPlace:PlaceKey; preview:boolean; reducedMotion:boolean
-  onNearby(place:PlaceKey|null):void; onArrive(place:PlaceKey):void; onInteract():void; onFailure(message: string, copy?: ProjectCopyText): void
+  onNearby(place:PlaceKey|null):void; onArrive(place:PlaceKey):void; onInteract():void; onFailure(message:string):void
 }
 /** Product-owned original geometry. No downloaded models, textures, or runtime world writes. */
 export function createAphelionScene(host:HTMLDivElement,options:AphelionSceneOptions):AphelionScene {
@@ -20,7 +17,7 @@ export function createAphelionScene(host:HTMLDivElement,options:AphelionSceneOpt
   const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2
-  renderer.domElement.tabIndex=0;const updateSceneLabel=()=>renderer.domElement.setAttribute('aria-label',getProjectCopy().text("/source_de051b6d8c73001fbae1fe2a"));updateSceneLabel()
+  renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label','远日点空间站三维场景，方向键移动，E 交谈')
   host.appendChild(renderer.domElement)
   const camera=new THREE.PerspectiveCamera(43,1,.1,600)
   scene.add(new THREE.HemisphereLight('#b7d6ed','#162139',2.5))
@@ -118,7 +115,7 @@ export function createAphelionScene(host:HTMLDivElement,options:AphelionSceneOpt
   const cancel=()=>{down=null}
   const wheel=(event:WheelEvent)=>{event.preventDefault();distance=THREE.MathUtils.clamp(distance+event.deltaY*.015,18,50)}
   const context=(event:Event)=>event.preventDefault()
-  const lost=(event:Event)=>{event.preventDefault();const message=new ProjectCopyText("/source_0ce191a1cc756fe26172ccbf", '三维画面暂时中断，已切换到文字探索。旅程仍可继续。');options.onFailure(String(message),message)}
+  const lost=(event:Event)=>{event.preventDefault();options.onFailure('三维画面暂时中断，已切换到文字探索。旅程仍可继续。')}
   window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);window.addEventListener('blur',blur)
   const canvas=renderer.domElement
   canvas.addEventListener('pointerdown',pointerdown);canvas.addEventListener('pointermove',pointermove);canvas.addEventListener('pointerup',pointerup);canvas.addEventListener('pointercancel',cancel);canvas.addEventListener('wheel',wheel,{passive:false});canvas.addEventListener('contextmenu',context);canvas.addEventListener('webglcontextlost',lost)
@@ -163,13 +160,12 @@ export function createAphelionScene(host:HTMLDivElement,options:AphelionSceneOpt
     renderer.render(scene,camera)
   }
   frameId=requestAnimationFrame(frame)
-  const unsubscribeLanguage=subscribeLanguage(updateSceneLabel)
   return {
     travel(place){const destination=PLACES.find(item=>item.key===place);if(destination)path=walkingPath(player.group.position,destination)},
     setPaused(value){if(paused!==value){needsRender=true;last=performance.now()}paused=value;if(value)blur()},setInput(x,z){touch={x,z}},setEnding(value){ending=value;needsRender=true},
     setQuality(value){low=value;renderer.setPixelRatio(value?1:Math.min(devicePixelRatio,1.75));renderer.shadowMap.enabled=!value;resize()},
     setQuest(place,speaker){quest=place;needsRender=true;for(const p of PLACES)updateNpc(p,p.key===place?speaker:p.npc)},
-    dispose(){unsubscribeLanguage();disposed=true;cancelAnimationFrame(frameId);observer.disconnect();window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);canvas.removeEventListener('pointerdown',pointerdown);canvas.removeEventListener('pointermove',pointermove);canvas.removeEventListener('pointerup',pointerup);canvas.removeEventListener('pointercancel',cancel);canvas.removeEventListener('wheel',wheel);canvas.removeEventListener('contextmenu',context);canvas.removeEventListener('webglcontextlost',lost);const geometries=new Set<THREE.BufferGeometry>(),mats=new Set<THREE.Material>();scene.traverse(object=>{if(object instanceof THREE.Mesh||object instanceof THREE.Points){geometries.add(object.geometry);(Array.isArray(object.material)?object.material:[object.material]).forEach(mat=>mats.add(mat))}});geometries.forEach(geometry=>geometry.dispose());new Set([...materials.values(),...mats]).forEach(mat=>mat.dispose());renderer.dispose();canvas.remove()},
+    dispose(){disposed=true;cancelAnimationFrame(frameId);observer.disconnect();window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);canvas.removeEventListener('pointerdown',pointerdown);canvas.removeEventListener('pointermove',pointermove);canvas.removeEventListener('pointerup',pointerup);canvas.removeEventListener('pointercancel',cancel);canvas.removeEventListener('wheel',wheel);canvas.removeEventListener('contextmenu',context);canvas.removeEventListener('webglcontextlost',lost);const geometries=new Set<THREE.BufferGeometry>(),mats=new Set<THREE.Material>();scene.traverse(object=>{if(object instanceof THREE.Mesh||object instanceof THREE.Points){geometries.add(object.geometry);(Array.isArray(object.material)?object.material:[object.material]).forEach(mat=>mats.add(mat))}});geometries.forEach(geometry=>geometry.dispose());new Set([...materials.values(),...mats]).forEach(mat=>mat.dispose());renderer.dispose();canvas.remove()},
   }
   function updateNpc(place:typeof PLACES[number],speaker:CastKey){npcs.get(place.key)?.outfit.forEach(part=>{part.material=material(CAST[speaker].color,place.key==='core')})}
 }

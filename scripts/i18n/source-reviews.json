@@ -23487,7 +23487,7 @@
     },
     {
       "file": "src/pages/AphelionPage.tsx",
-      "contentHash": "a751cb2b3a3c382600a0ad05ad2e524b8c1206d5bc3c7aa2fc41e2b16ea3d333",
+      "contentHash": "fe1a2b0aa401d47feabce7b709d0de29c038af4bb8d1cec90585b92d9633c2b1",
       "literalHash": "08f271887ce94707da822d5263bae19d5519cb3614e0daedc4c7ce5dab7473f1",
       "count": 1,
       "category": "machine-contract",
@@ -23520,20 +23520,12 @@
         {
           "path": "tests/fixtures/i18n/readonly-display-list-integration-20261211.json",
           "sha256": "3245a161e1a730e3e8b5181d35a3c4359a2e96981ae5df0febd2f4aadd167369"
-        },
-        {
-          "path": "tests/fixtures/i18n/builtin-story-keyboard-review-20261213.json",
-          "sha256": "93a0f5945d0fc7c02aa05a26d08a6a998321a1cdd35e85fb24b55cbb21195a2b"
-        },
-        {
-          "path": "src/lib/aphelion/use-player.ts",
-          "sha256": "a9d819aa047846e14a758c28b616bf201e3bc89bd1cf0ea3c5e3e24aa12df2e9"
         }
       ]
     },
     {
       "file": "src/pages/TidemarkPage.tsx",
-      "contentHash": "2f32a2ade0a661aafdfc7e8fa9f9747beab9c8aa0475b1af8673a1b8db2f01f7",
+      "contentHash": "d847c78bce92218b668a2d6225204be5e29c067715f4752c43d87ad31cc3e88b",
       "literalHash": "08f271887ce94707da822d5263bae19d5519cb3614e0daedc4c7ce5dab7473f1",
       "count": 1,
       "category": "machine-contract",
@@ -23566,10 +23558,6 @@
         {
           "path": "tests/fixtures/i18n/source-token-revalidation-20261205-display-functions.json",
           "sha256": "bc30cde92eb60a55b504a54001aab2d93e01fc30e09156c01fc1b09c91bb1e43"
-        },
-        {
-          "path": "tests/fixtures/i18n/builtin-story-keyboard-review-20261213.json",
-          "sha256": "93a0f5945d0fc7c02aa05a26d08a6a998321a1cdd35e85fb24b55cbb21195a2b"
         }
       ]
     },

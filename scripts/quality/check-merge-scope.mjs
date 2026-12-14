@@ -64,16 +64,6 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => /^src\/lib\/registry\/(?:context-sources|field-registry|adoption-schema)\.ts$/.test(path))) scripts.add('check:ai-manual')
   if (paths.includes('tests/acceptance/narrative-world/manifest-v1.json')) scripts.add('check:narrative-world')
   const nodeTests = new Set(present.filter(path => nodeTest.test(path)))
-  if (paths.some(path => path === 'i18n/translations.json'
-    || /^src\/lib\/(?:aphelion|tidemark)\/(?:story\/[^/]+\.txt|compiler\.ts|scene\.ts)$/.test(path)
-    || /^src\/pages\/(?:Aphelion|Tidemark)Page\.tsx$/.test(path)
-    || /^src\/i18n\/builtin-(?:story|game)-copy(?:-react|-keys)?\.(?:ts|json)$/.test(path)
-    || path === 'src/lib/aphelion/use-player.ts'
-    || /^scripts\/i18n\/(?:project-builtin-story-copy(?:\.test)?\.mjs|builtin-game-presentation(?:\.test)?\.mjs|builtin-story-consumers\.json|collect-source-text\.mjs)$/.test(path))) {
-    scripts.add('check:i18n:builtin-story')
-    nodeTests.add('scripts/i18n/project-builtin-story-copy.test.mjs')
-    nodeTests.add('scripts/i18n/builtin-game-presentation.test.mjs')
-  }
   if (paths.some(path => /^(?:docs\/assets\/readme\/|website-docs\/public\/assets\/current\/|website-docs\/public\/images\/tutorials\/)/.test(path)
     || path === 'docs/roadmap/internationalization-public-media-manifest.json' || /^scripts\/i18n\/public-document-media(?:\.test)?\.mjs$/.test(path))) {
     scripts.add('check:i18n:public-media')
@@ -266,9 +256,6 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-document-source-bindings.test.mjs')
   }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
-  if (paths.some(path => /^src\/lib\/(?:aphelion\/use-player|(?:aphelion|tidemark)\/scene|builtin-adventure\/(?:production|progress))\.ts$/.test(path)
-    || /^src\/pages\/(?:Aphelion|Tidemark)Page\.tsx$/.test(path)
-    || /^src\/i18n\/builtin-game-copy(?:-react)?\.ts$/.test(path))) units.push('tests/regression/R-I18N-builtin-game-metadata.test.tsx')
   if (paths.some(path => ['i18n/translations.json', 'src/lib/registry/fact-predicate-registry.ts',
     'src/i18n/fact-predicate-copy.ts', 'src/lib/ai/adapters/fact-extract-adapter.ts',
     'src/lib/node-authoring/chapter-source.ts', 'src/lib/fact-ledger/human-readable-io.ts',

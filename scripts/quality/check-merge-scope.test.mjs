@@ -8,26 +8,6 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
-test('builtin script translations retain source, six-column and consumer checks without per-language business runs', () => {
-  for (const file of ['i18n/translations.json', 'src/lib/aphelion/story/chapter1.txt', 'src/pages/TidemarkPage.tsx',
-    'src/i18n/builtin-story-copy-keys.json', 'src/i18n/builtin-story-copy-react.ts', 'scripts/i18n/builtin-story-consumers.json',
-    'src/i18n/builtin-game-copy-keys.json', 'scripts/i18n/builtin-game-presentation.mjs']) {
-    const selected = plan([file], present)
-    assert.ok(selected.scripts.includes('check:i18n:builtin-story'), file)
-    assert.ok(selected.nodeTests.includes('scripts/i18n/project-builtin-story-copy.test.mjs'), file)
-    assert.ok(selected.nodeTests.includes('scripts/i18n/builtin-game-presentation.test.mjs'), file)
-    assert.ok(!selected.units.includes('tests/regression/R-APHELION-builtin.test.ts'), file)
-    assert.ok(!selected.units.includes('tests/regression/R-TIDEMARK-builtin.test.ts'), file)
-  }
-})
-
-test('builtin feedback, canvas and player changes select shared display verification; translation columns alone do not replay it', () => {
-  for (const file of ['src/lib/aphelion/scene.ts', 'src/lib/tidemark/scene.ts', 'src/lib/builtin-adventure/production.ts', 'src/lib/builtin-adventure/progress.ts', 'src/pages/AphelionPage.tsx']) {
-    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-builtin-game-metadata.test.tsx'), file)
-  }
-  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-builtin-game-metadata.test.tsx'))
-})
-
 test('fact caption, prompt, export and display changes retain source and language checks', () => {
   for (const file of ['src/i18n/fact-predicate-copy.ts', 'src/lib/registry/fact-predicate-registry.ts', 'src/lib/ai/adapters/fact-extract-adapter.ts', 'src/lib/node-authoring/chapter-source.ts', 'src/lib/fact-ledger/human-readable-io.ts', 'src/components/facts/FactLibraryPanel.tsx', 'src/components/facts/WorldConstitutionPanel.tsx']) {
     const checks = plan([file], present)

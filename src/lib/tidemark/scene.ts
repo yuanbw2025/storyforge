@@ -1,6 +1,3 @@
-import { getProjectCopy } from '../../i18n/project-copy-browser'
-import { subscribeLanguage } from '../../i18n'
-import { ProjectCopyText } from '../../i18n/project-copy-value'
 import * as THREE from 'three'
 import { CAST, PLACES, type CastKey, type PlaceKey } from './definition'
 import { groundHeight, walkable, walkingPath, type Obstacle, type Point } from './navigation'
@@ -21,7 +18,7 @@ export interface TidemarkScene {
 export function createTidemarkScene(host: HTMLDivElement, options: {
   initialPlace: PlaceKey; preview: boolean; reducedMotion: boolean;
   onArrive(place: PlaceKey): void; onNearby(place: PlaceKey | null): void; onInteract(): void;
-  onFrame?(framesPerSecond: number): void; onFailure(message: string, copy?: ProjectCopyText): void;
+  onFrame?(framesPerSecond: number): void; onFailure(message: string): void;
 }): TidemarkScene {
   const scene = new THREE.Scene()
   scene.background = new THREE.Color('#162e3c')
@@ -30,7 +27,7 @@ export function createTidemarkScene(host: HTMLDivElement, options: {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75))
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.35
-  const updateSceneLabel=()=>renderer.domElement.setAttribute('aria-label',getProjectCopy().text("/source_97aac9f451af7967cd3794c8"));updateSceneLabel()
+  renderer.domElement.setAttribute('aria-label', '白礁镇三维探索场景，使用方向键移动，E 键交谈')
   renderer.domElement.tabIndex = 0
   host.appendChild(renderer.domElement)
   const camera = new THREE.PerspectiveCamera(42, 1, 0.2, 320)
@@ -180,7 +177,7 @@ export function createTidemarkScene(host: HTMLDivElement, options: {
   }
   const wheel=(event:WheelEvent)=>{event.preventDefault();distance=THREE.MathUtils.clamp(distance+event.deltaY*.018,19,55)}
   const context=(event:Event)=>event.preventDefault()
-  const lost=(event:Event)=>{event.preventDefault();const message=new ProjectCopyText("/source_f4d8511f7a93556a6363b474", '三维画面暂时中断。可切换到文字探索继续，或刷新恢复。');options.onFailure(String(message),message)}
+  const lost=(event:Event)=>{event.preventDefault();options.onFailure('三维画面暂时中断。可切换到文字探索继续，或刷新恢复。')}
   window.addEventListener('keydown',keyDown);window.addEventListener('keyup',keyUp);window.addEventListener('blur',blur)
   renderer.domElement.addEventListener('pointerdown',pointerDown);renderer.domElement.addEventListener('pointermove',pointerMove);renderer.domElement.addEventListener('pointerup',pointerUp)
   renderer.domElement.addEventListener('wheel',wheel,{passive:false});renderer.domElement.addEventListener('contextmenu',context);renderer.domElement.addEventListener('webglcontextlost',lost)
@@ -225,12 +222,11 @@ export function createTidemarkScene(host: HTMLDivElement, options: {
     renderer.render(scene,camera)
   }
   frameId=requestAnimationFrame(frame)
-  const unsubscribeLanguage=subscribeLanguage(updateSceneLabel)
   return {
     travel(place){const destination=PLACES.find(p=>p.key===place)!;waypoints=walkingPath(player.group.position,destination,obstacles)},
     setPaused(value){if(paused!==value){needsRender=true;last=performance.now()}paused=value;if(value)blur()}, setQuest(place,speaker){quest=place;needsRender=true;for(const location of PLACES){const npc=npcs.get(location.key)!;npc.outfit.forEach(part=>{part.material=material(CAST[location.key===place?speaker:location.npc].color)})}},
     setQuality(value){low=value;renderer.setPixelRatio(value?1:Math.min(window.devicePixelRatio,1.75));renderer.shadowMap.enabled=!value;resized()},
     setPreview(value){preview=value},setInput(x,z){touch={x,z}},setEnding(value){ending=value;needsRender=true},
-    dispose(){unsubscribeLanguage();disposed=true;cancelAnimationFrame(frameId);resizeObserver.disconnect();window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);window.removeEventListener('blur',blur);renderer.domElement.removeEventListener('pointerdown',pointerDown);renderer.domElement.removeEventListener('pointermove',pointerMove);renderer.domElement.removeEventListener('pointerup',pointerUp);renderer.domElement.removeEventListener('wheel',wheel);renderer.domElement.removeEventListener('contextmenu',context);renderer.domElement.removeEventListener('webglcontextlost',lost);const geometries=new Set<THREE.BufferGeometry>();const mats=new Set<THREE.Material>();scene.traverse(object=>{if(object instanceof THREE.Mesh){geometries.add(object.geometry);(Array.isArray(object.material)?object.material:[object.material]).forEach(mat=>mats.add(mat))}});geometries.forEach(geometry=>geometry.dispose());mats.forEach(mat=>mat.dispose());renderer.dispose();renderer.domElement.remove()},
+    dispose(){disposed=true;cancelAnimationFrame(frameId);resizeObserver.disconnect();window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);window.removeEventListener('blur',blur);renderer.domElement.removeEventListener('pointerdown',pointerDown);renderer.domElement.removeEventListener('pointermove',pointerMove);renderer.domElement.removeEventListener('pointerup',pointerUp);renderer.domElement.removeEventListener('wheel',wheel);renderer.domElement.removeEventListener('contextmenu',context);renderer.domElement.removeEventListener('webglcontextlost',lost);const geometries=new Set<THREE.BufferGeometry>();const mats=new Set<THREE.Material>();scene.traverse(object=>{if(object instanceof THREE.Mesh){geometries.add(object.geometry);(Array.isArray(object.material)?object.material:[object.material]).forEach(mat=>mats.add(mat))}});geometries.forEach(geometry=>geometry.dispose());mats.forEach(mat=>mat.dispose());renderer.dispose();renderer.domElement.remove()},
   }
 }

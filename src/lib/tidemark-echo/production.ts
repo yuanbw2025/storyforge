@@ -1,5 +1,3 @@
-import { getProjectCopy } from '../../i18n/project-copy-browser'
-import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { WorkspaceScope } from '../types'
 import { createBuiltinAdventureBrief, createBuiltinAdventureProduction } from '../builtin-adventure/production'
 import { openBuiltinAdventurePlayer } from '../builtin-adventure/player'
@@ -15,11 +13,11 @@ export async function createEchoBrief(scope: WorkspaceScope, worldReleaseId: num
   })
 }
 const production = createBuiltinAdventureProduction({
-  id: ECHO_ID, slug: 'tidemark-echo', title: ECHO_TITLE, worldTitle: new ProjectCopyText("/source_56ecaf58a7d07de7cba647a6", '两声之间'),
+  id: ECHO_ID, slug: 'tidemark-echo', title: ECHO_TITLE, worldTitle: '两声之间',
   createWorldPreset: createEchoWorldPreset, createBrief: createEchoBrief,
   compile: compileEchoPackage, measure: measureEchoContent,
   contentMinimum: { mainHan: 250, uniqueDialogueLines: 30 },
 })
 export const installEcho = production.install
 export const findInstalledEcho = production.findInstalled
-export const openEchoPlayer = (installed: { scope: WorkspaceScope; releaseId: number }, fresh: boolean) => openBuiltinAdventurePlayer(installed, fresh, getProjectCopy().text("/source_099eea3d1f8b5d262e4c16bd"))
+export const openEchoPlayer = (installed: { scope: WorkspaceScope; releaseId: number }, fresh: boolean) => openBuiltinAdventurePlayer(installed, fresh, '两声之间 · 我的接应')

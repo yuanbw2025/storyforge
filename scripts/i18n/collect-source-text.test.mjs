@@ -132,7 +132,7 @@ test('collects complete templates, nested fallback text and JSX while retaining 
   assert.deepEqual(found.records.map(row => row.text), ['第 {p0} 页：{p1}', '未知', '标题', '保存'])
   assert.deepEqual(found.records[0].params, ['count', 'name ?? "未知"'])
   assert.equal(sourceDisposition('showcase/short-novel/work/body.md', 'text-scanned'), 'authored-work-retained')
-  assert.equal(sourceDisposition('src/lib/aphelion/story/chapter1.txt', 'text-scanned'), 'project-source')
+  assert.equal(sourceDisposition('src/lib/aphelion/story/chapter1.txt', 'text-scanned'), 'authored-work-retained')
   assert.equal(sourceDisposition('tests/fixtures/work.json', 'text-scanned'), 'engineering-evidence-retained')
   assert.equal(sourceDisposition('scripts/voice/test_server.py', 'text-scanned'), 'engineering-evidence-retained')
   assert.equal(sourceDisposition('android/app/src/androidTest/java/ClientTest.java', 'text-scanned'), 'engineering-evidence-retained')

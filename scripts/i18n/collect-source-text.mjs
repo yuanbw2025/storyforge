@@ -12,7 +12,6 @@ import { formatMessage, messageParameters } from '../../src/i18n/message-contrac
 import { LOCALES, SOURCE_COLLECTION_CATALOG, DESKTOP_ENTRY_SOURCE_KEYS, encodeDesktopEntryValue } from './translation-table.mjs'
 import { parseReviews } from './check-changed-source.mjs'
 import { collectNativeText } from './collect-native-text.mjs'
-import { isBuiltinGameOriginal, isBuiltinGameScript, collectBuiltinGameScript } from './builtin-game-source-corpus.mjs'
 import { createSourceCodeRoles } from './source-code-roles.mjs'
 import { collectProjectCopyBindings, collectNativeProjectCopyBindings } from './project-copy-bindings.mjs'
 import { projectResourceRows, registeredProjectCopies, registeredCopyForOccurrence } from './registered-project-copy.mjs'
@@ -20,7 +19,6 @@ import { reconcileDocumentSourceBindings, reconcileReadmeSourceBindings } from '
 import { reconcileNovelPromptSourceBindings } from './project-novel-prompt-source-bindings.mjs'
 import { reconcileBuiltinPromptSourceBindings } from './project-builtin-prompt-source-bindings.mjs'
 import { reconcileCanonicalSourceBindings } from './project-canonical-source-bindings.mjs'
-import { reconcileBuiltinStorySources } from './project-builtin-story-copy.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const containerReader = path.join(root, 'scripts/i18n/read-source-containers.py')
@@ -297,7 +295,6 @@ export function sourceDisposition(file, status) {
   if (file.startsWith(reportDirectory + '/') || file === 'i18n/translations.json') return 'generated-index-or-master'
   if (file.startsWith('src/i18n/domains/project-source/')) return 'generated-pending-resource'
   if (protectedPaths.test(file)) return 'private-configuration-retained'
-  if (isBuiltinGameOriginal(file)) return 'project-source'
   if (file === 'examples/world-map-atlas/demo/project.json.gz') return 'authored-work-retained'
   if (file === 'android/gradle/wrapper/gradle-wrapper.jar') return 'third-party-build-artifact-retained'
   if (file === 'public/licenses/ttrpg-qwen-Apache-2.0.txt' || /^src\/assets\/fonts\/[^/]+-OFL\.txt$/.test(file)) return 'third-party-license-retained'
@@ -341,7 +338,7 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
     .map(binding => [binding.legacyStart + ':' + binding.legacyEnd, binding]))
   const jsxText = node => jsx.get(node) ?? jsxWhitespace(node.text)
   function retain(node, kind, extra = {}) {
-    if (findHan(node.getText(tree)).length || includeEnglish && ['markdown-parser-rule-identity', 'font-family-identity', 'local-matching-rule', 'step-identity-value', 'project-field-selector-identity', 'keyboard-key-identity'].includes(kind)) retained.push({ start: node.getStart(tree), end: node.end, kind, ...extra })
+    if (findHan(node.getText(tree)).length || includeEnglish && ['markdown-parser-rule-identity', 'font-family-identity', 'local-matching-rule', 'step-identity-value', 'project-field-selector-identity'].includes(kind)) retained.push({ start: node.getStart(tree), end: node.end, kind, ...extra })
   }
   function add(node, text, kind, params = [], extra = {}) {
     const existingLocale = inlineLocaleMessage(node, tree)
@@ -487,10 +484,6 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
       return
     }
     if (ts.isJsxText(node)) {
-      if (ts.isJsxElement(node.parent) && node.parent.openingElement.tagName.getText(tree) === 'kbd'
-        && /^[A-Z0-9]$/.test(jsxText(node).trim())) {
-        retain(node, 'keyboard-key-identity'); return
-      }
       if (!groupedText.has(node)) add(node, jsxText(node).trim(), 'jsx-text', [],
         ts.isJsxElement(node.parent) && node.parent.openingElement.tagName.getText(tree) === 'option'
           ? { optionValue: jsxText(node).replace(/[\t\n\f\r ]+/g, ' ').trim() } : {})
@@ -675,10 +668,6 @@ function jsonText(file, source, { includeEnglish = false } = {}) {
     'scripts/ttrpg-local-tts/qwen-native-eval-profile-v1.json': 'storyforge.ttrpg-qwen-native-fixture-eval',
   }[file]
   function visit(item, pointer, field = '', contentLanguage, originalTranslations = {}) {
-    if (typeof item === 'string' && field === 'dataBase64' && item.length % 4 === 0
-      && /^[A-Za-z0-9+/]*={0,2}$/.test(item) && Buffer.from(item, 'base64').toString('base64') === item) {
-      retained.push({ pointer, kind: 'json-base64-payload-identity', textHash: sha(item) }); return
-    }
     if (typeof item === 'string' && file === 'scripts/ttrpg-local-tts/runtime-profile.json'
       && value.schema === 'storyforge.ttrpg-local-tts-runtime-profile' && /^\/pythonPackages\/\d+\/licenseMetadata$/.test(pointer)) {
       retained.push({ pointer, kind: 'package-license-metadata-identity', textHash: sha(item) }); return
@@ -1097,7 +1086,7 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
     const source = readFile(entry.path)
     const previousReviews = reviews.get(entry.path) ?? []
     if (previousReviews.length) file.existingReviews = previousReviews
-    if (!isBuiltinGameOriginal(entry.path) && previousReviews.some(review => review.category === 'author-original' && review.count === 1
+    if (previousReviews.some(review => review.category === 'author-original' && review.count === 1
       && review.contentHash === entry.sha256 && review.literalHash === entry.sha256)) {
       file.disposition = 'reviewed-author-original-retained'
       file.hanLineCount = file.hanLines.length
@@ -1120,8 +1109,7 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
       file.hanLineCount = file.hanLines.length
       continue
     }
-    const result = isBuiltinGameScript(entry.path) ? collectBuiltinGameScript(entry.path, source)
-      : code.test(entry.path) ? collectCodeText(entry.path, source, { includeEnglish })
+    const result = code.test(entry.path) ? collectCodeText(entry.path, source, { includeEnglish })
       : /\.java$/i.test(entry.path) ? collectNativeText(entry.path, source, { includeEnglish })
         : entry.path.endsWith('.json') ? jsonText(entry.path, source, { includeEnglish })
           : entry.path.endsWith('.css') ? cssText(source, { includeEnglish })
@@ -1364,7 +1352,7 @@ function main() {
     ...(reconcileDocuments ? { documents: reconcileDocumentSourceBindings(root, result.indexed), publicReadmes: reconcileReadmeSourceBindings(root, result.indexed) } : {}),
     ...(reconcileNovelPrompts ? { novelPrompts: reconcileNovelPromptSourceBindings(root, result.indexed) } : {}),
     ...(reconcileBuiltinPrompts ? { builtinPrompts: reconcileBuiltinPromptSourceBindings(root, result.indexed) } : {}),
-    ...(reconcileCanonical ? { canonicalPresentations: reconcileCanonicalSourceBindings(root, result.indexed), builtinStories: reconcileBuiltinStorySources(root, result.indexed) } : {}),
+    ...(reconcileCanonical ? { canonicalPresentations: reconcileCanonicalSourceBindings(root, result.indexed) } : {}),
   }
   const existingSourceKeys = new Set(table.rows.filter(row => row[0] === pendingCatalog).map(row => row[1]))
   const missingSourceRows = result.rows.filter(row => !existingSourceKeys.has(row[1]))

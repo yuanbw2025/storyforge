@@ -8,23 +8,23 @@
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26829,
-    "chineseFiles": 14706,
-    "projectFilesWithOccurrences": 2732,
-    "occurrences": 84504,
-    "newTableRows": 65648,
+    "files": 26822,
+    "chineseFiles": 14707,
+    "projectFilesWithOccurrences": 2711,
+    "occurrences": 81391,
+    "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 14906,
-    "boundTableLookupOccurrences": 53505,
+    "bindingReviewOccurrences": 13756,
+    "boundTableLookupOccurrences": 53461,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 2156,
-    "boundCanonicalPresentationOccurrences": 7011,
+    "boundCanonicalPresentationOccurrences": 5092,
     "retainedHistoricalOriginalOccurrences": 1285,
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
-    "englishSourceOccurrences": 3055,
-    "retainedCodeTokens": 101861,
+    "englishSourceOccurrences": 3007,
+    "retainedCodeTokens": 99766,
     "localeRuleReviewTokens": 824,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -34,7 +34,7 @@
     "classifiedMediaFiles": 275,
     "mediaRequiringLocalizedResources": 23,
     "unclassifiedMediaFiles": 0,
-    "reusedSourceReviewFiles": 181,
+    "reusedSourceReviewFiles": 183,
     "mediaOrArchiveReviewFiles": 217
   },
   "projectionProofs": {
@@ -98,7 +98,7 @@
     },
     "novelPrompts": {
       "manifest": "docs/roadmap/internationalization-novel-prompt-manifest.json",
-      "manifestHash": "567723426b989474ee7658e17739bf2cbba82d56b17324739bf250c9020bf422",
+      "manifestHash": "7000e23b93ce9a6f54123dc69aee8a535ef1ea5e7c8c3d0ea9cd0e7cc3dcc393",
       "generatorHash": "ef2a6a7295a92b8c515700a074ee3695276589eed78370afbebfc7ea4b7470b4",
       "locales": [
         "zh-CN",
@@ -125,7 +125,7 @@
     },
     "builtinPrompts": {
       "manifest": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
-      "manifestHash": "189469c22f224f6206c80cf5516176ef360c35d5e3a9d795588a705b858d1686",
+      "manifestHash": "99a2ccbd1b0a3e1295fcc744cfa2869bff2649a71c05b471f8ccd0ac0bfe5cc7",
       "generatorHash": "b1284c40f3e02a431ccc4b6bde521584be957ce7e812cb54a9d068383279badc",
       "locales": [
         "zh-CN",
@@ -1337,15 +1337,7 @@
         "manifest": "tests/fixtures/i18n/outline-rule-review-20261213.json",
         "manifestHash": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
       }
-    ],
-    "builtinStories": {
-      "manifest": "docs/roadmap/internationalization-builtin-story-manifest.json",
-      "manifestHash": "e2a940edc7d723a9fa24d5ba9e59c8352a1d95d582a75b112db6641363b9e82e",
-      "boundOccurrences": 1919,
-      "presentationOrigins": 344,
-      "presentationSourceBindingClosure": false,
-      "wholeProjectAccepted": false
-    }
+    ]
   },
   "areas": [
     "ai-context-governance",
@@ -2070,41 +2062,9 @@
     "wholeProjectRescanned": false
   },
   "latestProofReuse": {
-    "reason": "Shipped builtin prose previously excluded as authored originals has been inventoried. The entire existing master prefix and every original source byte are unchanged. Native master witnesses must be renewed after the new translations are filled.",
-    "nativeMasterWitnessRenewalPending": true,
+    "reason": "91 remaining fixed product UI positions use the same six-column master. Temporary feedback retains native identity; author values and original actions are preserved. Unchanged native witnesses are hashed and reused.",
+    "checkedWitnesses": 550,
+    "uniquePaths": 336,
     "wholeProjectAccepted": false
-  },
-  "latestMasterExpansion": {
-    "baseCommit": "c496e27ec47afda703d903786f919ccef1ad4ea4",
-    "proof": "tests/fixtures/i18n/builtin-game-corpus-intake-20261213.json",
-    "newRows": 2651,
-    "newMissingCells": 13255,
-    "originalSourcesUnchanged": true,
-    "existingMasterCellsUnchanged": true,
-    "wholeProjectAccepted": false,
-    "importedTranslationCells": 13255,
-    "remainingMissingTranslationCells": 0
-  },
-  "latestBuiltinStoryRefresh": {
-    "date": "2026-12-13",
-    "proof": "tests/fixtures/i18n/builtin-story-display-20261213.json",
-    "scope": "Two actual pages, three generated-reader resources, and exact source/beat projection of 17 unchanged builtin scripts",
-    "sourceFilesRefreshed": 5,
-    "builtinStoryBeats": 1919,
-    "fullInventoryRescanned": false
-  },
-  "latestBuiltinGameMetadataRefresh": {
-    "date": "2026-12-13",
-    "proof": "tests/fixtures/i18n/builtin-game-metadata-20261213.json",
-    "metadataFields": 301,
-    "choiceCount": 110,
-    "presentationOrigins": 344,
-    "presentationSourceBindingClosure": false,
-    "wholeProjectRescanned": false
-  },
-  "latestBuiltinGameFeedbackRefresh": {
-    "date": "2026-12-13",
-    "proof": "tests/fixtures/i18n/builtin-game-feedback-20261213.json",
-    "wholeProjectRescanned": false
   }
 }

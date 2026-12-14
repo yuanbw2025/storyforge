@@ -24,19 +24,6 @@ const registry = { version: 2, bindingVersion: 1, scope: 'formal-ai-execution-en
 const translations = { en: 'Save the file {p0}.', fr: 'Enregistrer le fichier {p0}.', de: 'Datei {p0} speichern.',
   it: 'Salva il file {p0}.', es: 'Guardar el archivo {p0}.' }
 
-test('builtin character names use only complete unambiguous master tuples and compiled cast origins', () => {
-  const task = { id: 't', catalog: 'domain:project-source', key: '/source_line', sourceLocale: 'zh-CN', sourceHash: sha('砾回答了。'), targetLocale: 'fr', source: '砾回答了。' }
-  const row = ['domain:project-source', '/source_name', '砾', 'Li', 'Li', 'Li', 'Li', 'Li']
-  const origin = { path: 'src/lib/aphelion/definition.ts', disposition: 'project-source', occurrences: [{ context: 'CAST.li.name', textHash: sha('砾'), references: [[row[0], row[1]]] }] }
-  const glossary = (/** @type {Json[][]} */ rows, /** @type {Json[]} */ files) => JSON.parse(buildSourceTranslationRequest([task], { rows }, files).messages[1].content).glossary
-  assert.deepEqual(glossary([row], [origin]), [{ 'zh-CN': '砾', en: 'Li', fr: 'Li', de: 'Li', it: 'Li', es: 'Li' }])
-  assert.deepEqual(glossary([row], [{ ...origin, path: 'src/lib/world-engine/aphelion-preset.ts', occurrences: [{ ...origin.occurrences[0], context: 'world.characters.name' }] }]), [{ 'zh-CN': '砾', en: 'Li', fr: 'Li', de: 'Li', it: 'Li', es: 'Li' }])
-  assert.deepEqual(glossary([row], [{ ...origin, path: 'src/AuthorPage.tsx' }]), [])
-  assert.deepEqual(glossary([[...row.slice(0, 7), null]], [origin]), [])
-  const variant = [...row]; variant[1] = '/source_other'; variant[3] = 'Gravel'
-  assert.deepEqual(glossary([row, variant], [{ ...origin, occurrences: [...origin.occurrences, { ...origin.occurrences[0], references: [[variant[0], variant[1]]] }] }]), [])
-})
-
 test('request assembly adds only safe bounded hints and an unambiguous master-derived six-language glossary', () => {
   const f = fixture()
   try {

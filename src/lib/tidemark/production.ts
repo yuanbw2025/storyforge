@@ -1,4 +1,3 @@
-import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { WorkspaceScope } from '../types'
 import { createBuiltinAdventureBrief, createBuiltinAdventureProduction } from '../builtin-adventure/production'
 import { createTidemarkWorldPreset } from '../world-engine/tidemark-preset'
@@ -13,7 +12,7 @@ export async function createTidemarkBrief(scope: WorkspaceScope, worldReleaseId:
   })
 }
 const production = createBuiltinAdventureProduction({
-  id: TIDEMARK_ID, slug: 'tidemark', title: TIDEMARK_TITLE, worldTitle: new ProjectCopyText("/source_aade351e6d769ae709d67510", '白礁镇'),
+  id: TIDEMARK_ID, slug: 'tidemark', title: TIDEMARK_TITLE, worldTitle: '白礁镇',
   createWorldPreset: createTidemarkWorldPreset, createBrief: createTidemarkBrief,
   compile: compileTidemarkPackage, measure: measureTidemarkContent,
 })
