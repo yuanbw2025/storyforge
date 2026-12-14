@@ -16058,7 +16058,17 @@
     },
     "applicationVerification": {
       "date": "2026-12-14",
-      "code": "49ffe52ae",
+      "code": "2bf060336",
+      "settingsAndBackup": {
+        "commit": "2bf060336",
+        "usageCategories": 27,
+        "verification": [
+          "tests/regression/R-I18N-usage-and-backup-ui.test.tsx",
+          "tests/regression/R-gist-backup.test.ts"
+        ],
+        "externalService": false,
+        "backupBodyUnchanged": true
+      },
       "authorTools": {
         "downloadAndLibrary": "6e6b65273",
         "contextInspection": "0f59a21db",
