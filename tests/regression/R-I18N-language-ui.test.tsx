@@ -6,12 +6,13 @@ import StartupFailure from '../../src/components/system/StartupFailure'
 import { changeLanguage, getLang, setLang, useTranslation } from '../../src/i18n'
 import { CORE_CATALOGS } from '../../src/i18n/resources'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { readInitialBrowserLocale } from '../../src/i18n/browser-locale'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 let root: Root
 let host: HTMLDivElement
 beforeEach(() => {
-  vi.stubEnv('DEV', true)
+  vi.stubEnv('DEV', false)
   window.history.replaceState(null, '', '/')
   setLang('zh-CN')
   host = document.createElement('div')
@@ -26,17 +27,15 @@ afterEach(async () => {
   vi.unstubAllEnvs()
 })
 
-it('keeps incomplete languages out of ordinary and production settings', async () => {
-  await act(async () => root.render(<LanguageSelector />))
-  expect(host.querySelector('select')).toBeNull()
-  window.history.replaceState(null, '', '/?i18nPreview=1')
-  vi.stubEnv('DEV', false)
-  await act(async () => root.render(<LanguageSelector />))
-  expect(host.querySelector('select')).toBeNull()
+it('offers the same six choices in account access and settings without a preview URL', async () => {
+  await act(async () => root.render(<><LanguageSelector compact /><LanguageSelector /></>))
+  const controls = [...host.querySelectorAll('select')]
+  expect(controls).toHaveLength(2)
+  for (const select of controls) expect([...select.options].map(option => option.value)).toEqual(SUPPORTED_LOCALES)
+  expect(host.querySelector('[role="note"]')).toBeNull()
 })
 
-it('changes an explicit development preview atomically without remounting an author draft', async () => {
-  window.history.replaceState(null, '', '/?i18nPreview=1')
+it('switches and restores all six choices without a page reload or remounting the editor', async () => {
   function Example() {
     const { t } = useTranslation()
     return <><input defaultValue="unsaved author draft" aria-label="author draft" /><LanguageSelector /><button>{t('common.save')}</button></>
@@ -46,21 +45,23 @@ it('changes an explicit development preview atomically without remounting an aut
   draft.value = 'still unsaved'
   const selector = host.querySelector('select')!
   expect([...selector.options].map(option => option.value)).toEqual(SUPPORTED_LOCALES)
-  await act(async () => {
-    selector.value = 'de'
-    selector.dispatchEvent(new Event('change', { bubbles: true }))
-    await vi.waitFor(() => expect(getLang()).toBe('de'))
-  })
-  expect(host.textContent).toContain('Speichern')
-  expect(host.textContent).toContain(CORE_CATALOGS.de.language.previewNotice)
-  expect(host.querySelector('input')).toBe(draft)
-  expect(draft.value).toBe('still unsaved')
-  expect(document.documentElement.lang).toBe('de')
-  expect(localStorage.getItem('sf_lang')).toBe('de')
-})
+  for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+    await act(async () => {
+      selector.value = locale
+      selector.dispatchEvent(new Event('change', { bubbles: true }))
+      await vi.waitFor(() => expect(getLang()).toBe(locale), { timeout: 4000 })
+    })
+    expect(host.querySelector('button')?.textContent).toBe(CORE_CATALOGS[locale].common.save)
+    expect(selector.getAttribute('aria-label')).toBe(CORE_CATALOGS[locale].language.select)
+    expect(host.querySelector('input')).toBe(draft)
+    expect(draft.value).toBe('still unsaved')
+    expect(document.documentElement.lang).toBe(locale)
+    expect(localStorage.getItem('sf_lang')).toBe(locale)
+    expect(readInitialBrowserLocale()).toBe(locale)
+  }
+}, 25_000) // One mounted editor, six cold locale loads with a 4s limit each.
 
 it.each(SUPPORTED_LOCALES)('localizes %s startup failure while retaining the explicitly labeled original diagnostic', async locale => {
-  window.history.replaceState(null, '', '/?i18nPreview=1')
   const retry = vi.fn()
   const originalDiagnostic = '原始诊断：版本不匹配'
   await act(async () => { await changeLanguage(locale); root.render(<StartupFailure message={originalDiagnostic} onRetry={retry} />) })

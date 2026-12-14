@@ -21,9 +21,10 @@ test('the actual six-language CI checker bootstraps on a fresh checkout with no 
       fs.mkdirSync(path.dirname(target), { recursive: true }); fs.copyFileSync(path.join(root, file), target)
     }
     assert.equal(fs.existsSync(path.join(fixtureRoot, 'node_modules')), false)
-    const output = execFileSync(process.execPath, ['scripts/i18n/check-resources.mjs'], { cwd: fixtureRoot,
+    const output = execFileSync(process.execPath, ['scripts/i18n/check-resources.mjs', '--resources-only'], { cwd: fixtureRoot,
       env: { ...process.env, NODE_OPTIONS: '', NODE_PATH: '' }, encoding: 'utf8', timeout: 15_000 })
     assert.match(output, /i18n resources passed: 6 locales/)
+    assert.match(output, /Product acceptance was not checked/)
   } finally { fs.rmSync(fixtureRoot, { recursive: true, force: true }) }
 })
 
@@ -36,7 +37,7 @@ test('duplicate/escaped resource keys cannot silently replace a message', () => 
 })
 
 test('six current core dictionaries pass the runtime-shared contract', () => {
-  assert.equal(checkResources(root).locales, 6)
+  assert.equal(checkResources(root, { resourcesOnly: true }).locales, 6)
 })
 
 test('missing translation, hidden Chinese, mismatched slots and premature release fail', () => {
@@ -140,11 +141,16 @@ test('missing translation, hidden Chinese, mismatched slots and premature releas
       assert.throws(() => checkResources(fixtureRoot), /Preview|Untranslated core text/, kind)
     }
     fs.writeFileSync(previewFile, previewOriginal)
-    const catalogFile = path.join(fixtureRoot, 'src/i18n/catalog.json')
-    const catalog = JSON.parse(fs.readFileSync(catalogFile, 'utf8'))
-    catalog.fr.ready = true
-    fs.writeFileSync(catalogFile, JSON.stringify(catalog))
-    assert.throws(() => checkResources(fixtureRoot), /before product\/surface acceptance/)
+    const matrixFile = path.join(fixtureRoot, matrix)
+    const acceptance = JSON.parse(fs.readFileSync(matrixFile, 'utf8'))
+    for (const row of [...acceptance.products, ...acceptance.surfaces]) {
+      for (const locale of acceptance.locales) row.localeStatus[locale] = 'verified'
+    }
+    fs.writeFileSync(matrixFile, JSON.stringify(acceptance))
+    assert.equal(checkResources(fixtureRoot).locales, 6)
+    acceptance.products[0].localeStatus.fr = 'pending'
+    fs.writeFileSync(matrixFile, JSON.stringify(acceptance))
+    assert.throws(() => checkResources(fixtureRoot), /before product\/surface acceptance: fr/)
   } finally {
     fs.rmSync(fixtureRoot, { recursive: true, force: true })
   }

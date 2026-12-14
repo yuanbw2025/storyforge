@@ -33,8 +33,9 @@ export function parseResourceJSON(text, file) {
   return result
 }
 
-/** @param {string} root */
-export function checkResources(root) {
+/** @param {string} root
+ * @param {{resourcesOnly?: boolean}} [options] */
+export function checkResources(root, { resourcesOnly = false } = {}) {
   /** @param {string} file */
   const read = file => parseResourceJSON(fs.readFileSync(path.join(root, file), 'utf8'), file)
   // Reviewed legacy identities are source evidence, not display messages. Their
@@ -167,17 +168,23 @@ export function checkResources(root) {
   if (!record(matrix) || !Array.isArray(matrix.locales) || JSON.stringify(matrix.locales) !== JSON.stringify(locales)) {
     throw new Error('Locale directory and implementation matrix differ')
   }
-  for (const [locale, entry] of Object.entries(directory)) {
-    if (locale === 'zh-CN' || !record(entry) || !entry.ready) continue
-    const allRows = [matrix.products, matrix.surfaces]
-    if (allRows.some(rows => !Array.isArray(rows) || !rows.length || rows.some(row => (
-      !record(row) || !record(row.localeStatus) || row.localeStatus[locale] !== 'verified'
-    )))) throw new Error(`Locale is public before product/surface acceptance: ${locale}`)
+  // Branch resource checks may run before all product paths have been verified.
+  // The default CLI, merge check and release workflow always require acceptance.
+  if (!resourcesOnly) {
+    for (const [locale, entry] of Object.entries(directory)) {
+      if (locale === 'zh-CN' || !record(entry) || !entry.ready) continue
+      const allRows = [matrix.products, matrix.surfaces]
+      if (allRows.some(rows => !Array.isArray(rows) || !rows.length || rows.some(row => (
+        !record(row) || !record(row.localeStatus) || row.localeStatus[locale] !== 'verified'
+      )))) throw new Error(`Locale is public before product/surface acceptance: ${locale}`)
+    }
   }
-  return { locales: locales.length, domains: domains.length, result: 'Core, product dictionaries and registered prompt resources, placeholders, controls and readiness agree; full source coverage remains pending.' }
+  return { locales: locales.length, domains: domains.length, result: resourcesOnly
+    ? 'Resource files and parameters only. Product acceptance was not checked.'
+    : 'Resources, parameters and product acceptance agree.' }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const result = checkResources(defaultRoot)
+  const result = checkResources(defaultRoot, { resourcesOnly: process.argv.includes('--resources-only') })
   console.log(`i18n resources passed: ${result.locales} locales. ${result.result}`)
 }

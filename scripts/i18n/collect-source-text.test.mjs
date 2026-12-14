@@ -5,6 +5,32 @@ import { findHan } from './inventory.mjs'
 import { createHash } from 'node:crypto'
 import { formatMessage } from '../../src/i18n/message-contract.mjs'
 import { inspectSourceMessage } from './translation-controls.mjs'
+import { sourceArea } from './check-changed-source.mjs'
+
+test('full and incremental scans exclude bundled games and keep shared tools in scope', () => {
+  const paths = ['src/pages/MistHarborPage.tsx', 'src/pages/TidemarkEchoPage.tsx',
+    'src/content/salt-ridge/showcase-package.ts', 'src/lib/tidemark/definition.ts',
+    'src/lib/aphelion/story/epilogue.txt', 'src/lib/world-engine/mist-harbor-preset.ts',
+    'src/components/text-game/BuiltinGameShelf.tsx', 'public/games/catalog.json',
+    'public/games/fog-harbor/cover.png']
+  const files = paths.map(path => ({ path, area: 'application', status: 'text-scanned',
+    han: findHan('示例正文'), ...(path.endsWith('.png') ? {
+      mediaReview: { classification: 'needs-localization', fixedText: [{ text: '示例封面' }] },
+    } : {}) }))
+  const result = collectRepositorySource({ table: { rows: [] }, files,
+    readFile: () => assert.fail('Bundled game content was opened for translation') })
+  assert.deepEqual(result.rows, [])
+  for (const item of result.indexed) {
+    assert.equal(item.disposition, 'authored-work-retained', item.path)
+    assert.equal(sourceArea(item.path), 'bundled-game', item.path)
+    assert.equal(item.mediaReview, undefined)
+  }
+  for (const file of ['src/components/text-game/Editor.tsx', 'src/lib/adventure/runtime.ts',
+    'src/lib/ai/workflow-seeds.ts', 'src/adventure-web-player.tsx']) {
+    assert.equal(sourceDisposition(file, 'text-scanned'), 'project-source', file)
+    assert.equal(sourceArea(file), 'product-source', file)
+  }
+})
 
 test('native failure field selectors retain exact machine roles without hiding neighboring display text', () => {
   const result = collectCodeText('src/Card.tsx', `

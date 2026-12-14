@@ -20,10 +20,13 @@ describe('locale matching and readiness', () => {
     expect(resolveInitialLocale({ browserLanguages: ['pt-BR'], available: SUPPORTED_LOCALES })).toBe('en')
     expect(() => resolveInitialLocale({ available: [] })).toThrow('I18N_NO_AVAILABLE_LOCALE')
   })
-  it('cannot automatically expose an unfinished locale from an old preference or browser language', () => {
-    expect(selectableLocales().map(locale => locale.code)).toEqual(['zh-CN'])
-    expect(resolveInitialLocale({ saved: 'fr', browserLanguages: ['en-US'] })).toBe('zh-CN')
-    expect(selectableLocales(true).map(locale => locale.code)).toEqual(SUPPORTED_LOCALES)
+  it('offers all six languages and honors an explicit choice over the device locale', () => {
+    expect(selectableLocales().map(locale => locale.code)).toEqual(['zh-CN', 'en', 'fr', 'de', 'it', 'es'])
+    for (const saved of SUPPORTED_LOCALES) {
+      expect(resolveInitialLocale({ saved, browserLanguages: ['en-US'] })).toBe(saved)
+    }
+    expect(resolveInitialLocale({ browserLanguages: ['fr-CA'] })).toBe('fr')
+    expect(resolveInitialLocale({ saved: 'fr', browserLanguages: ['en-US'], available: ['zh-CN'] })).toBe('zh-CN')
   })
 })
 

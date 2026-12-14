@@ -1,7 +1,7 @@
 {
   "schema": "storyforge-internationalization-work-matrix.v1",
   "taskId": "BASE-I18N-01",
-  "date": "2026-12-02",
+  "date": "2026-12-14",
   "plan": "docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md",
   "implementationStatus": "not-complete",
   "locales": [
@@ -31,6 +31,7 @@
     ]
   },
   "rules": [
+    "Scope covers StoryForge application features and built-in instructions only. Bundled games and dedicated pages, example works, user content, machine identifiers and internal engineering materials are excluded. Historical inventories never expand this scope.",
     "Product completion requires covered source texts, integrated subpages, English verification of shared paths, complete six-locale resources and resolved language/platform display defects; full product/model execution is not repeated per locale.",
     "Do not infer other language results from English; do not infer failure, native, media or export results from a page screenshot.",
     "A source hash change invalidates affected prior reviews; preserve unaffected evidence and review the actual merged difference.",
@@ -888,7 +889,7 @@
     },
     {
       "id": "I18N-21",
-      "work": "内置实例、独立播放器、可下载运行包",
+      "work": "通用播放器和软件导出控件",
       "dependsOn": [
         "I18N-15",
         "I18N-16",
@@ -898,7 +899,7 @@
         "I18N-20"
       ],
       "prerequisiteRule": "15～20 的对应产品",
-      "acceptance": "第 9.2/10 节全部实例与包内实际运行通过，脱离作者端也有正确语言",
+      "acceptance": "共用控件和错误提示使用所选语言，排除内置游戏和作品内容",
       "status": "planned",
       "localeStatus": {
         "zh-CN": "pending",
@@ -1914,17 +1915,13 @@
       "openIssues": []
     },
     {
-      "id": "players-and-builtins",
+      "id": "shared-players",
       "taskId": "I18N-21",
       "sources": [
         "scripts/build-adventure-player.mjs",
         "adventure-web.html",
-        "src/lib/builtin-adventure",
-        "src/pages/MistHarborPage.tsx",
-        "src/pages/SaltRidgePage.tsx",
-        "src/pages/TidemarkPage.tsx",
-        "src/pages/TidemarkEchoPage.tsx",
-        "src/pages/AphelionPage.tsx"
+        "src/adventure-web-entry.ts",
+        "src/adventure-web-player.tsx"
       ],
       "scopeExpansion": "pending",
       "localeStatus": {

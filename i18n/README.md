@@ -2,9 +2,9 @@
 
 `translations.json` 是集中编辑入口：`columns` 声明列名，每行依次为资源组、稳定 key、中文、英文、法文、德文、意大利文、西班牙文。完整指令保留全文；复数消息和内置模板使用结构化单元格，不拆掉其执行字段。`null` 明确表示缺译。
 
-当前总表 78,124 行、六列缺译 0，处于统一接入阶段；资源完整不代表全项目接入完成。最新实际绑定及剩余范围见[施工方案](../docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md)。故事线指令 key/原文散列清单与纯 Node 共享错误子集分别由 `storyline-copy-resources.mjs` 和 `shared-error-copy.mjs` 从总表生成；两项均纳入 `check:i18n`，不构成新的译文维护入口。
+总表行数和缺译格数以当前文件为准。项目本体的固定文案和内置指令使用同一语言设置。实际接入与验收范围见[施工方案](../docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md)。故事线指令 key/原文散列清单与纯 Node 共享错误子集分别由 `storyline-copy-resources.mjs` 和 `shared-error-copy.mjs` 从总表生成，两项均纳入 `check:i18n`。
 
-目前总表收录已提取的核心、领域、预览、应急、内置模板、工作流和静态短片语言资源，并收录漫剧示例执行包的完整正文和客户端原生提示。尚未迁移的硬编码、其他示例正文和帮助内容继续纳入同一张表；表格存在不代表整个项目已经完成。
+内置游戏及专属页面、示例作品、用户自定义内容、内部工程文档与机器标识不进入翻译队列。通用创作工具和各端向用户展示的软件提示仍须接入总表。
 
 修改语言列后运行：
 

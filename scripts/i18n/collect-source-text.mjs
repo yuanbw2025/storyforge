@@ -10,7 +10,7 @@ import { parseDocument, isMap, isSeq, isScalar } from 'yaml'
 import { decodeText, findHan, areaFor } from './inventory.mjs'
 import { formatMessage, messageParameters } from '../../src/i18n/message-contract.mjs'
 import { LOCALES, SOURCE_COLLECTION_CATALOG, DESKTOP_ENTRY_SOURCE_KEYS, encodeDesktopEntryValue } from './translation-table.mjs'
-import { parseReviews } from './check-changed-source.mjs'
+import { isBundledGameFile, parseReviews } from './check-changed-source.mjs'
 import { collectNativeText } from './collect-native-text.mjs'
 import { createSourceCodeRoles } from './source-code-roles.mjs'
 import { collectProjectCopyBindings, collectNativeProjectCopyBindings } from './project-copy-bindings.mjs'
@@ -28,7 +28,7 @@ const escape = text => text.replaceAll('{', '{{').replaceAll('}', '}}')
 const pendingCatalog = SOURCE_COLLECTION_CATALOG
 const reportDirectory = 'docs/roadmap/internationalization-source-index'
 const protectedPaths = /(?:^|\/)(?:\.env[^/]*$|(?:credentials?|secrets?|private[-_]config)(?:\/|\.|$))/i
-const authoredWork = /^(?:showcase\/(?:short-novel|screenplay|comic)\/|src\/lib\/(?:aphelion|tidemark)\/story\/)/
+const authoredWork = /^showcase\/(?:short-novel|screenplay|comic)\//
 const historicalEvidence = /(?:^|\/)(?:release-evidence|acceptance-receipt|original-task-plan)\.json$/
 const engineering = /^(?:tests\/|docs\/(?:audits|roadmap|products|research|architecture|decisions)\/|product-planning\/|\.claude\/)/
 const markup = /\.(?:md|html|vue|xml|svg|fountain|fdx|txt)$/i
@@ -295,11 +295,12 @@ export function sourceDisposition(file, status) {
   if (file.startsWith(reportDirectory + '/') || file === 'i18n/translations.json') return 'generated-index-or-master'
   if (file.startsWith('src/i18n/domains/project-source/')) return 'generated-pending-resource'
   if (protectedPaths.test(file)) return 'private-configuration-retained'
+  if (isBundledGameFile(file)) return 'authored-work-retained'
   if (file === 'examples/world-map-atlas/demo/project.json.gz') return 'authored-work-retained'
   if (file === 'android/gradle/wrapper/gradle-wrapper.jar') return 'third-party-build-artifact-retained'
   if (file === 'public/licenses/ttrpg-qwen-Apache-2.0.txt' || /^src\/assets\/fonts\/[^/]+-OFL\.txt$/.test(file)) return 'third-party-license-retained'
   if (authoredWork.test(file) && !/\.(?:[cm]?[jt]sx?|html|vue|css)$/i.test(file)
-    || /(?:\.storyforge-product\.json$|\/author-reviewed-module\.json$|^public\/games\/[^/]+\/game\.json$)/.test(file)) return 'authored-work-retained'
+    || /(?:\.storyforge-product\.json$|\/author-reviewed-module\.json$)/.test(file)) return 'authored-work-retained'
   if (historicalEvidence.test(file) || engineering.test(file)
     || /(?:\.(?:test|spec)\.[cm]?[jt]sx?$|\/(?:__tests__|__fixtures__)\/|(?:^|\/)test_[^/]+\.py$|\/src\/(?:androidTest|test)\/)/.test(file)
     || /^src\/lib\/evals\/.+\/fixtures\.[jt]s$/.test(file)
@@ -1066,11 +1067,12 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
     if (entry.container) file.container = entry.container
     if (entry.archiveMembers) file.archiveMembers = entry.archiveMembers
     if (entry.mediaDiscovery) file.mediaDiscovery = entry.mediaDiscovery
-    if (entry.mediaReview) {
-      const { fixedText, ...review } = entry.mediaReview
+    const mediaReview = disposition === 'authored-work-retained' ? undefined : entry.mediaReview
+    if (mediaReview) {
+      const { fixedText, ...review } = mediaReview
       file.mediaReview = { ...review, ...(fixedText ? { fixedText: [] } : {}) }
     }
-    for (const caption of entry.mediaReview?.fixedText ?? []) {
+    for (const caption of mediaReview?.fixedText ?? []) {
       if (!han.test(caption.text)) continue
       const occurrence = register(file, { ...caption, params: [], kind: 'asset-overlay', purpose: 'project-fixed-artwork-caption',
         positionUnit: 'normalized rectangle; bottom origin', binding: 'requires-localized-asset', sourceAction: 'localize-project-overlay-only' })

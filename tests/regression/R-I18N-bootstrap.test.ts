@@ -20,8 +20,8 @@ vi.mock('../../src/main', () => { mainImports.count++; throw new TypeError('Isol
 
 let root: HTMLDivElement
 beforeEach(() => {
-  vi.stubEnv('DEV', true)
-  window.history.replaceState(null, '', '/?i18nPreview=1')
+  vi.stubEnv('DEV', false)
+  window.history.replaceState(null, '', '/')
   localStorage.setItem('sf_lang', 'en')
   localStorage.setItem('author-original', '作者原稿 {untouched}')
   state.showcase = false
@@ -52,11 +52,10 @@ async function failStartup() {
   await vi.waitFor(() => expect(root.textContent).not.toBe(''))
 }
 
-it('uses the same initial locale and public readiness rules without requiring application resources', () => {
+it('restores a saved language during normal startup and uses device preferences when storage is unavailable', () => {
   expect(readInitialBrowserLocale()).toBe('en')
-  vi.stubEnv('DEV', false)
-  expect(readInitialBrowserLocale()).toBe('zh-CN')
-  vi.stubEnv('DEV', true)
+  localStorage.setItem('sf_lang', 'it')
+  expect(readInitialBrowserLocale()).toBe('it')
   vi.stubGlobal('localStorage', { getItem() { throw new Error('blocked storage') } })
   vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['de-AT', 'en-US'])
   expect(readInitialBrowserLocale()).toBe('de')

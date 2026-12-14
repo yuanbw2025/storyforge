@@ -9,30 +9,30 @@
     "name": "English",
     "htmlLang": "en",
     "speechLocale": "en-US",
-    "ready": false
+    "ready": true
   },
   "fr": {
     "name": "Français",
     "htmlLang": "fr",
     "speechLocale": "fr-FR",
-    "ready": false
+    "ready": true
   },
   "de": {
     "name": "Deutsch",
     "htmlLang": "de",
     "speechLocale": "de-DE",
-    "ready": false
+    "ready": true
   },
   "it": {
     "name": "Italiano",
     "htmlLang": "it",
     "speechLocale": "it-IT",
-    "ready": false
+    "ready": true
   },
   "es": {
     "name": "Español",
     "htmlLang": "es",
     "speechLocale": "es-ES",
-    "ready": false
+    "ready": true
   }
 }

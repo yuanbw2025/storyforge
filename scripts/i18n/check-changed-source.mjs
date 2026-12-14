@@ -18,10 +18,21 @@ const styleAttributes = new Set(['className', 'class', 'style', 'data-testid', '
 /** @param {string | Buffer} value */
 const sha = value => createHash('sha256').update(value).digest('hex')
 
+/** Bundled titles own their pages and artwork. Shared authoring and player
+ * components stay in the product translation checks.
+ * @param {string} file */
+export function isBundledGameFile(file) {
+  return /^(?:src\/(?:content|lib)\/(?:aphelion|mist-harbor|salt-ridge|tidemark|tidemark-echo|builtin-adventure)|public\/(?:games|demo-assets\/mist-harbor))\//.test(file)
+    || /^src\/pages\/(?:Aphelion|MistHarbor|SaltRidge|Tidemark|TidemarkEcho)Page\.tsx$/.test(file)
+    || /^src\/lib\/world-engine\/(?:aphelion|mist-harbor|salt-ridge|tidemark|tidemark-echo)-preset\.ts$/.test(file)
+    || /^src\/(?:components\/text-game|pages)\/(?:BuiltinGameShelf\.tsx|builtin-game-[\w-]+\.svg|(?:builtin-games|aphelion|mist-harbor|salt-ridge|tidemark|tidemark-echo)\.css)$/.test(file)
+}
+
 /** Every changed path receives a disposition. Internal material remains in the
  * exhaustive inventory; this gate does not pretend it is shipped product text.
  * @param {string} file */
 export function sourceArea(file) {
+  if (isBundledGameFile(file)) return 'bundled-game'
   if (/^website-docs\/\.vitepress\/i18n-(?:source-manifest|legacy-anchors)\.json$/.test(file)) return 'engineering-evidence'
   if (/^(?:docs|tests)\//.test(file) || /^android\/app\/src\/(?:test|androidTest)\//.test(file)
     || /^website-docs\/\.vitepress\/check-[^/]+\.mjs$/.test(file)
