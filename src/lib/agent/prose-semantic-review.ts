@@ -1,3 +1,5 @@
+import { getLang, type LangCode } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ChatMessage } from '../types'
@@ -118,10 +120,10 @@ function reviewSegments(assembled: AssembleContextResult): ReviewSegmentV1[] {
   })
 }
 
-function formatReviewContext(segments: readonly ReviewSegmentV1[]): string {
+function formatReviewContext(segments: readonly ReviewSegmentV1[], copy: ReturnType<typeof getProjectCopy>): string {
   return segments.length
     ? segments.map(segment => `<source key="${segment.key}">\n${segment.content}\n</source>`).join('\n\n')
-    : '（没有可用的已登记证据来源）'
+    : copy.text('/source_df5535fd5c1f78c71baaa6bd')
 }
 
 function parseJsonObject(raw: string): Record<string, unknown> {
@@ -238,37 +240,31 @@ function parseIssues(input: {
 }
 
 export function buildProseSemanticReviewPromptV1(input: {
+  locale?: LangCode
   chapterTitle: string
   candidateText: string
   assembled: AssembleContextResult
 }): ChatMessage[] {
+  const copy = getProjectCopy(input.locale)
   return [
     {
       role: 'system',
-      content: `你是 StoryForge 正文候选的证据型语义评审 Skill。只判断需要语义理解的质量问题；格式、信息边界、作用域、物品数量等硬规则由代码负责，你不得覆盖硬判。
-
-输出严格 JSON：
-{"issues":[{"code":"${PROSE_SEMANTIC_ISSUE_CODES_V1.join('|')}","severity":"blocking|warning|uncertain","candidateQuote":"候选逐字引文","evidence":[{"sourceKey":"已提供的 source key","quote":"该来源逐字引文"}],"reason":"问题与影响","revisionInstruction":"仅 blocking 且可定向修复时填写，否则空字符串","autoRevisable":true}]}
-
-规则：
-1. candidateQuote 必须逐字来自候选；每条 evidence.quote 必须逐字来自所标 sourceKey；
-2. blocking 只用于有直接登记证据的明确矛盾，并且必须至少一条 evidence；证据不足用 warning 或 uncertain；
-3. 只有能在不改动作者设定、章纲目标和事实前提下局部修复的问题才可 autoRevisable=true；
-4. 不评判个人文风偏好，不要求把留白解释完整，不把有意伏笔当漏洞；
-5. 没有问题返回 {"issues":[]}；不得输出总分、思维过程或修改后的正文。`,
+      content: copy.text('/source_791279a753810203e30fdc4b', { p0: PROSE_SEMANTIC_ISSUE_CODES_V1.join('|') }),
     },
     {
       role: 'user',
-      content: `【章节】${input.chapterTitle}\n\n【待审候选】\n${input.candidateText}\n\n【登记证据来源】\n${formatReviewContext(reviewSegments(input.assembled))}\n\n请输出 JSON：`,
+      content: copy.text('/source_07264fdef9237352f2cd09ea', { p0: input.chapterTitle, p1: input.candidateText, p2: formatReviewContext(reviewSegments(input.assembled), copy) }),
     },
   ]
 }
 
 export function buildProseSemanticRevisionPromptV1(input: {
+  locale?: LangCode
   generationMessages: readonly ChatMessage[]
   candidateText: string
   review: ProseSemanticReviewArtifactV1
 }): ChatMessage[] {
+  const copy = getProjectCopy(input.locale)
   const issues = input.review.issues.filter(issue => issue.severity === 'blocking' && issue.autoRevisable)
   return [
     ...input.generationMessages.map(message => ({ ...message })),
@@ -276,11 +272,11 @@ export function buildProseSemanticRevisionPromptV1(input: {
     {
       role: 'user',
       content: [
-        '【语义评审定向打回】上一版没有写入项目。只修复下列有逐字证据的问题；不得改动未列出的情节、事实、信息边界和输出格式，也不要解释。',
+        copy.text('/source_4a26941fa03cf8eed078023a'),
         ...issues.map(issue => [
           `- ${issue.code}: ${issue.reason}`,
-          `  候选引文：“${issue.candidateQuote}”`,
-          `  修订要求：${issue.revisionInstruction}`,
+          copy.text('/source_530af61c8492fc7a483d24e2', { p0: issue.candidateQuote }),
+          ...(issue.revisionInstruction ? [copy.text('/source_45ca769ae76473589142ab88', { p0: issue.revisionInstruction })] : []),
         ].join('\n')),
       ].join('\n'),
     },
@@ -410,17 +406,20 @@ export async function runProseSemanticReviewCycleV1(input: {
   onRevisionArtifact?: (artifact: ProseSemanticRevisionArtifactV1) => Promise<void>
   now?: () => number
 }): Promise<ProseSemanticReviewCycleResultV1> {
+  const locale = getLang()
+  const copy = getProjectCopy(locale)
   const now = input.now ?? Date.now
   const reviewOnce = async (candidateText: string, round: 1 | 2) => {
     const phase = round === 1 ? 'review' as const : 'rereview' as const
     const messages = buildProseSemanticReviewPromptV1({
+      locale,
       chapterTitle: input.chapterTitle,
       candidateText,
       assembled: input.assembled,
     })
     const raw = await callBudgeted({
       budget: input.budget,
-      label: round === 1 ? '正文语义评审' : '正文修订复核',
+      label: round === 1 ? copy.text('/source_a448e5861a7e9104bb3033d6') : copy.text('/source_f78e5a6575b8576742628a5e'),
       messages,
       maxOutputTokens: 3_000,
       call: input.review,
@@ -486,13 +485,14 @@ export async function runProseSemanticReviewCycleV1(input: {
   }
 
   const revisionMessages = buildProseSemanticRevisionPromptV1({
+    locale,
     generationMessages: input.generationMessages,
     candidateText: input.originalText,
     review: initialReview,
   })
   const revisedText = await callBudgeted({
     budget: input.budget,
-    label: '正文语义定向修订',
+    label: copy.text('/source_95f20b3b8c6c8c148f77bec6'),
     messages: revisionMessages,
     maxOutputTokens: 16_000,
     call: input.revise,
