@@ -2,7 +2,7 @@ import { ProjectCopyText as SfFeedbackText } from "../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback, projectUiMessageParameter as sfFeedbackParameter } from "../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage5 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../i18n/project-copy-react"
-import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
+import { projectUiFailure, useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
@@ -46,7 +46,7 @@ export default function LongformLibraryPage() {
   const dialog = useDialog()
   const [renameDraft, setRenameDraft] = useState<{ scope: WorkspaceScope; original: string; value: string } | null>(null)
   const [renaming, setRenaming] = useState(false)
-  const [renameError, setRenameError] = useState('')
+  const [renameError, setRenameError] = useSfProjectMessageState('')
   const renameBusyRef = useRef(false)
   const renameComposingRef = useRef(false)
   useBeforeUnload(Boolean(renameDraft && (renaming || renameDraft.value !== renameDraft.original)))
@@ -114,7 +114,7 @@ export default function LongformLibraryPage() {
     try {
       await useProjectStore.getState().updateActiveWork(snapshot.scope.projectId, { title: snapshot.value.trim() }, snapshot.scope)
       setRenameDraft(current => current === snapshot ? null : current)
-    } catch (cause) { setRenameError(cause instanceof Error ? cause.message : String(cause)) }
+    } catch (cause) { setRenameError(projectUiFailure(cause)) }
     finally { renameBusyRef.current = false; setRenaming(false) }
   }
   const open = async (project: Project, work: Work, path = destination(project.id!)) => {

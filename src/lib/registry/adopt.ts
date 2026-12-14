@@ -525,6 +525,22 @@ export async function hashAdoptRecordFieldsV1(
   }))))
 }
 
+// Keep the translation identity only for the original in-memory failure.
+// Neither the serialized result nor the write conditions depend on locale.
+type SkippedFieldUpdate = AdoptResult['skipped'][number]
+const fieldUpdateMessages = new WeakMap<SkippedFieldUpdate, SfProjectCopyError>()
+
+function skippedFieldUpdate(input: AdoptInput, message: SfProjectCopyError): SkippedFieldUpdate {
+  const skipped = { reason: message.message, data: input.data }
+  fieldUpdateMessages.set(skipped, message)
+  return skipped
+}
+
+export function fieldUpdateFailure(skipped: SkippedFieldUpdate): SfProjectCopyError | undefined {
+  const message = fieldUpdateMessages.get(skipped)
+  return message?.message === skipped.reason ? message : undefined
+}
+
 async function adoptRegisteredRecordFieldsWithCas(
   input: AdoptInput,
   fieldSpecs: FieldSpec[],
@@ -569,12 +585,14 @@ async function adoptRegisteredRecordFieldsWithCas(
     await resolveScope(input)
     const target = await tableSpec.table.get(input.recordId!)
     if (!target || !await assertRecordInScope(input.scope!, input.target, target, { owner: adoption.ownerFrom })) {
-      result.skipped.push({ reason: `record ${input.recordId} 不存在或不属于当前 scope`, data: input.data })
+      result.skipped.push(skippedFieldUpdate(input, new SfProjectCopyError('/source_a201adec10fdbe6facd46675',
+        `record ${input.recordId} 不存在或不属于当前 scope`, { p0: input.recordId! })))
       return
     }
     const currentHash = await Dexie.waitFor(hashAdoptRecordFieldsV1(target, cas.fields))
     if (currentHash !== cas.expectedHash) {
-      result.skipped.push({ reason: `CAS 失败：${input.target} 的工作区字段已变化`, data: input.data })
+      result.skipped.push(skippedFieldUpdate(input, new SfProjectCopyError('/source_c12d08a6cb298b81f63b452b',
+        `CAS 失败：${input.target} 的工作区字段已变化`, { p0: input.target })))
       return
     }
     if (!await validateReferencePatch(patch, input, adoption, result)) return

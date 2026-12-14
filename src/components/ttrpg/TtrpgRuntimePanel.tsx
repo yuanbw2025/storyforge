@@ -1,5 +1,5 @@
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
-import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
+import { projectUiFailure, useProjectMessageState, renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useTtrpgOpenPreviewEnabledV1 } from '../../lib/ttrpg/open-preview-preferences'
@@ -38,7 +38,7 @@ export default function TtrpgRuntimePanel(props: {
   const store = useTtrpgRuntimePlayerStore()
   const { loading: selectionLoading, selectedSessionId, select: selectSession } = store
   const dialog = useDialog()
-  const [actionError, setActionError] = useState('')
+  const [actionError, setActionError] = useProjectMessageState('')
   const [toolsOpen, setToolsOpen] = useState(false)
   const [playing, setPlaying] = useState(false), [saving, setSaving] = useState(false)
   const busy = playing || saving
@@ -90,7 +90,7 @@ export default function TtrpgRuntimePanel(props: {
       setActionError('')
       await store.remove(selected.id)
     } catch (cause) {
-      setActionError(cause instanceof Error ? cause.message : String(cause))
+      setActionError(projectUiFailure(cause))
     }
   }
 

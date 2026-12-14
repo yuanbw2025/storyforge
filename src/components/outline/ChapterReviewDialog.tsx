@@ -1,3 +1,5 @@
+import { useTranslation } from '../../i18n'
+import { projectUiFailure, projectUiMessageText, useProjectMessageState, type ProjectUiMessage } from '../../i18n/project-message-state'
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -33,7 +35,7 @@ type CustomSuggestions = Record<string, string> // issueId -> 用户编辑的建
 function rewritePreview(rewrite: RewriteResult | undefined, accepted: ReadonlySet<string>) {
   if (!rewrite) return { text: '', error: '' }
   try { return { text: applySelectedChapterReviewChanges(rewrite, accepted), error: '' } }
-  catch (cause) { return { text: '', error: cause instanceof Error ? cause.message : String(cause) } }
+  catch (cause) { return { text: '', error: projectUiFailure(cause) } }
 }
 
 export default function ChapterReviewDialog({
@@ -44,6 +46,7 @@ export default function ChapterReviewDialog({
   onReview,
   onRewrite,
 }: Props) {
+  const { lang } = useTranslation()
   const sfDisplayCopy = useSfDisplayCopy()
   const severityLabels = {
     high: sfDisplayCopy.text('/source_9d09222ccbcf9ad9f8e5e14d'),
@@ -61,8 +64,8 @@ const ISSUE_TYPE_LABELS: Record<string, string> = {
 
   const sfProjectCopy = useSfProjectCopy()
 
-  const [applyError, setApplyError] = useState('')
-  const [failures, setFailures] = useState<Array<{ message: string; rawOutput?: string }>>([])
+  const [applyError, setApplyError] = useProjectMessageState('')
+  const [failures, setFailures] = useState<Array<{ message: ProjectUiMessage; rawOutput?: string }>>([])
   const [applying, setApplying] = useState(false)
   const [diagnosing, setDiagnosing] = useState(false)
   const [rewriting, setRewriting] = useState<string | null>(null)
@@ -80,7 +83,7 @@ const ISSUE_TYPE_LABELS: Record<string, string> = {
 
   const recordFailure = (cause: unknown) => {
     setFailures(previous => [...previous, {
-      message: cause instanceof Error ? cause.message : String(cause),
+      message: projectUiFailure(cause),
       rawOutput: cause instanceof ChapterReviewError ? cause.rawOutput : undefined,
     }])
   }
@@ -185,7 +188,7 @@ const ISSUE_TYPE_LABELS: Record<string, string> = {
         const finalSummary = applySelectedChapterReviewChanges(rewrite, accepted)
         await onApplyRewrite(issue.affectedChapters[0], finalSummary, rewrite.target)
         setAppliedChapters(prev => new Set([...prev, issue.affectedChapters[0]]))
-      } catch (cause) { setApplyError(cause instanceof Error ? cause.message : String(cause)) }
+      } catch (cause) { setApplyError(projectUiFailure(cause)) }
       finally { setApplying(false) }
     }
   }
@@ -297,7 +300,7 @@ const ISSUE_TYPE_LABELS: Record<string, string> = {
           {applyError && <p role="alert" className="text-error p-3">{applyError}</p>}
           {failures.map((failure, index) => (
             <div key={index} role="alert" className="text-error text-xs border border-error/30 rounded p-3 mb-3">
-              <p><SfProjectMessage id="/source_b57209ac0e92fd878e298297" params={{p0: (index + 1), p1: (failure.message)}} /></p>
+              <p><SfProjectMessage id="/source_b57209ac0e92fd878e298297" params={{p0: (index + 1), p1: projectUiMessageText(failure.message, lang)}} /></p>
               <p><SfProjectMessage id="/source_7de3dec8c99d7c18fc7f5270" /></p>
               {failure.rawOutput !== undefined && (
                 <details className="mt-2">
@@ -525,7 +528,7 @@ const ISSUE_TYPE_LABELS: Record<string, string> = {
                                   <div className="bg-bg-surface border border-border rounded p-2">
                                     <div className="text-[10px] text-text-muted mb-1"><SfProjectMessage id="/source_32bf5f1a76d970943ae5638b" /></div>
                                     <div className="text-xs text-text-secondary whitespace-pre-wrap" data-testid="chapter-review-preview">
-                                      {preview.error ? <p role="alert" className="text-error">{preview.error}</p> : preview.text}
+                                      {preview.error ? <p role="alert" className="text-error">{projectUiMessageText(preview.error, lang)}</p> : preview.text}
                                     </div>
                                   </div>
                                 )}

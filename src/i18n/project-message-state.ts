@@ -26,6 +26,11 @@ export function preserveProjectUiMessage(value: unknown, legacyDisplay: ProjectU
   return legacyDisplay
 }
 
+/** Capture a caught UI failure before converting it to a plain string. */
+export function projectUiFailure(cause: unknown): ProjectUiMessage {
+  return preserveProjectUiMessage(cause, cause instanceof Error ? cause.message : String(cause))
+}
+
 class ProjectUiMessageParameter extends ProjectCopyFragment {
   constructor(original: string, private readonly value: ProjectUiMessage) { super(original) }
   formatNative(locale: LangCode): string { return projectUiMessageText(this.value, locale) }

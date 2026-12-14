@@ -1,3 +1,4 @@
+import { projectUiFailure, projectUiMessageText, type ProjectUiMessage } from '../../i18n/project-message-state'
 import { projectCapabilityIssueTextV1 } from '../../i18n/capability-readiness-copy'
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import type { MessageParams } from '../../i18n/types'
@@ -407,7 +408,9 @@ export default function ProductProductionStudio(props: {
   )
   const [requiredFactsText, setRequiredFactsText] = useState('')
   const [forbiddenChangesText, setForbiddenChangesText] = useState('')
-  const [contentBoundariesText, setContentBoundariesText] = useState(() => productText('doNotGenerateUnauthorizedExplicitOrHateful161'))
+  // Only unedited software defaults follow the display language. An explicit empty value is also input.
+  const [contentBoundariesTextInput, setContentBoundariesText] = useState<string | null>(null)
+  const contentBoundariesText = contentBoundariesTextInput ?? productText('doNotGenerateUnauthorizedExplicitOrHateful161')
   const [productType, setProductType] = useState<SupportedProduct>(initialProduct)
   const [qualityProfile, setQualityProfile] = useState<ProductProductionBriefV3['qualityProfile']>(props.chatSetup?.settings.qualityProfile ?? props.avgSetup?.settings.qualityProfile ?? 'prototype')
   const [visualLevel, setVisualLevel] = useState<'none' | 'key-scenes' | 'illustrated'>(
@@ -493,16 +496,20 @@ export default function ProductProductionStudio(props: {
     setUnknownResultDisposition('')
   }, [recoveryDraftIdentity])
   const [performanceGate, setPerformanceGate] = useState<VerifiedProductBrowserPerformanceGateV1 | null>(null)
-  const [performanceGateError, setPerformanceGateError] = useState('')
+  const [performanceGateErrorMessage, setPerformanceGateError] = useState<ProjectUiMessage>('')
+  const performanceGateError = projectUiMessageText(performanceGateErrorMessage, lang)
   const [performanceLabRunning, setPerformanceLabRunning] = useState(false)
   const [performanceLabProgress, setPerformanceLabProgress] = useState<InAppBrowserPerformanceLabProgressV1 | null>(null)
   const [playthroughGate, setPlaythroughGate] = useState<VerifiedProductMainRoutePlaythroughGateV1 | null>(null)
-  const [playthroughGateError, setPlaythroughGateError] = useState('')
+  const [playthroughGateErrors, setPlaythroughGateErrors] = useState<ProjectUiMessage[]>([])
+  const playthroughGateError = playthroughGateErrors.map(value => projectUiMessageText(value, lang)).filter(Boolean).join(lang === 'zh-CN' ? '；' : '; ')
   const [humanPlaytestGate, setHumanPlaytestGate] = useState<VerifiedTextAdventureHumanPlaytestGateV1 | null>(null)
-  const [humanPlaytestGateError, setHumanPlaytestGateError] = useState('')
+  const [humanPlaytestGateErrorMessage, setHumanPlaytestGateError] = useState<ProjectUiMessage>('')
+  const humanPlaytestGateError = projectUiMessageText(humanPlaytestGateErrorMessage, lang)
   const [humanPlaytestSessionId, setHumanPlaytestSessionId] = useState<number | null>(null)
   const [humanPlaytestRole, setHumanPlaytestRole] = useState<'author' | 'independent-player'>('author')
-  const [humanPlaytestParticipantLabel, setHumanPlaytestParticipantLabel] = useState(() => productText('author162'))
+  const [humanPlaytestParticipantLabelInput, setHumanPlaytestParticipantLabel] = useState<string | null>(null)
+  const humanPlaytestParticipantLabel = humanPlaytestParticipantLabelInput ?? productText('author162')
   const [humanPlaytestIndependenceConfirmed, setHumanPlaytestIndependenceConfirmed] = useState(false)
   const [humanPlaytestRatings, setHumanPlaytestRatings] = useState({
     comprehension: 0, pacing: 0, agency: 0, emotionalImpact: 0,
@@ -513,9 +520,11 @@ export default function ProductProductionStudio(props: {
   const [humanPlaytestBlockingIssues, setHumanPlaytestBlockingIssues] = useState('')
   const [humanPlaytestNote, setHumanPlaytestNote] = useState('')
   const [mediaRuntimeGate, setMediaRuntimeGate] = useState<VerifiedProductMediaRuntimeGateV1 | null>(null)
-  const [mediaRuntimeGateError, setMediaRuntimeGateError] = useState('')
+  const [mediaRuntimeGateErrorMessage, setMediaRuntimeGateError] = useState<ProjectUiMessage>('')
+  const mediaRuntimeGateError = projectUiMessageText(mediaRuntimeGateErrorMessage, lang)
   const [humanVisualGate, setHumanVisualGate] = useState<VerifiedTextAdventureHumanVisualReviewGateV1 | null>(null)
-  const [humanVisualGateError, setHumanVisualGateError] = useState('')
+  const [humanVisualGateErrorMessage, setHumanVisualGateError] = useState<ProjectUiMessage>('')
+  const humanVisualGateError = projectUiMessageText(humanVisualGateErrorMessage, lang)
   const [humanVisualReviewReadyBuildId, setHumanVisualReviewReadyBuildId] = useState<number | null>(null)
   const [humanVisualDecisions, setHumanVisualDecisions] = useState<Record<string, 'approved' | 'rejected' | null>>({})
   const [humanVisualNotes, setHumanVisualNotes] = useState<Record<string, string>>({})
@@ -524,8 +533,10 @@ export default function ProductProductionStudio(props: {
   const [completedPlaythroughs, setCompletedPlaythroughs] = useState<CompletedProductBuildPlaythroughV1[]>([])
   const [reviewArtifacts, setReviewArtifacts] = useState<ProductProductionReviewArtifactV1[]>([])
   const [mediaAssets, setMediaAssets] = useState<TextAdventureMediaAssetV1[]>([])
-  const [mediaLicense, setMediaLicense] = useState(() => productText('originalWorkByTheAuthorLicensedFor163'))
-  const [mediaDeclaration, setMediaDeclaration] = useState(() => productText('iConfirmThatIHoldTheNecessary164'))
+  const [mediaLicenseInput, setMediaLicense] = useState<string | null>(null)
+  const mediaLicense = mediaLicenseInput ?? productText('originalWorkByTheAuthorLicensedFor163')
+  const [mediaDeclarationInput, setMediaDeclaration] = useState<string | null>(null)
+  const mediaDeclaration = mediaDeclarationInput ?? productText('iConfirmThatIHoldTheNecessary164')
   const [mediaCommercialUse, setMediaCommercialUse] = useState(false)
   const [mediaRedistribution, setMediaRedistribution] = useState(false)
   const [message, setMessage] = useState<ProductProductionUiText>('')
@@ -681,7 +692,7 @@ export default function ProductProductionStudio(props: {
       setPerformanceGate(null)
       setPerformanceGateError('')
       setPlaythroughGate(null)
-      setPlaythroughGateError('')
+      setPlaythroughGateErrors([])
       setMediaRuntimeGate(null)
       setMediaRuntimeGateError('')
       setHumanVisualGate(null)
@@ -731,7 +742,7 @@ export default function ProductProductionStudio(props: {
         setPerformanceGateError('')
       } catch (cause) {
         setPerformanceGate(null)
-        setPerformanceGateError(cause instanceof Error ? cause.message : String(cause))
+        setPerformanceGateError(projectUiFailure(cause))
       }
       try {
         setMediaRuntimeGate(await qualityReceipts.readLatestProductMediaRuntimeGateV1({
@@ -740,16 +751,16 @@ export default function ProductProductionStudio(props: {
         setMediaRuntimeGateError('')
       } catch (cause) {
         setMediaRuntimeGate(null)
-        setMediaRuntimeGateError(cause instanceof Error ? cause.message : String(cause))
+        setMediaRuntimeGateError(projectUiFailure(cause))
       }
-      let nextPlaythroughError = ''
+      const nextPlaythroughErrors: ProjectUiMessage[] = []
       try {
         setPlaythroughGate(await qualityReceipts.readLatestProductBuildMainRouteGateV1({
           scope, productBuildId: nextDetails.build.id!,
         }))
       } catch (cause) {
         setPlaythroughGate(null)
-        nextPlaythroughError = cause instanceof Error ? cause.message : String(cause)
+        nextPlaythroughErrors.push(projectUiFailure(cause))
       }
       let nextCompletedPlaythroughs: CompletedProductBuildPlaythroughV1[] = []
       try {
@@ -762,10 +773,9 @@ export default function ProductProductionStudio(props: {
           ? current : nextCompletedPlaythroughs[0]?.sessionId ?? null)
       } catch (cause) {
         setCompletedPlaythroughs([])
-        const message = cause instanceof Error ? cause.message : String(cause)
-        nextPlaythroughError = [nextPlaythroughError, message].filter(Boolean).join('；')
+        nextPlaythroughErrors.push(projectUiFailure(cause))
       }
-      setPlaythroughGateError(nextPlaythroughError)
+      setPlaythroughGateErrors(nextPlaythroughErrors)
       let nextBrief: ProductProductionBriefV3 | null = null
       try { nextBrief = nextDetails.brief ? JSON.parse(nextDetails.brief.briefJson) as ProductProductionBriefV3 : null }
       catch { nextBrief = null }
@@ -778,7 +788,7 @@ export default function ProductProductionStudio(props: {
           setHumanPlaytestGateError('')
         } catch (cause) {
           setHumanPlaytestGate(null)
-          setHumanPlaytestGateError(cause instanceof Error ? cause.message : String(cause))
+          setHumanPlaytestGateError(projectUiFailure(cause))
         }
       } else {
         setHumanPlaytestGate(null)
@@ -805,7 +815,7 @@ export default function ProductProductionStudio(props: {
           ])))
         } catch (cause) {
           setHumanVisualGate(null)
-          setHumanVisualGateError(cause instanceof Error ? cause.message : String(cause))
+          setHumanVisualGateError(projectUiFailure(cause))
           setHumanVisualDecisions(Object.fromEntries(nextMediaAssets.map(asset => [asset.artifactKey, null])))
           setHumanVisualNotes(Object.fromEntries(nextMediaAssets.map(asset => [asset.artifactKey, ''])))
         }
@@ -820,7 +830,7 @@ export default function ProductProductionStudio(props: {
       setPerformanceGate(null)
       setPerformanceGateError('')
       setPlaythroughGate(null)
-      setPlaythroughGateError('')
+      setPlaythroughGateErrors([])
       setHumanPlaytestGate(null)
       setHumanPlaytestGateError('')
       setHumanPlaytestSessionId(null)
@@ -2128,7 +2138,7 @@ export default function ProductProductionStudio(props: {
           <label className="grid gap-2 text-[10px] text-text-muted">{productText('audioTarget440')}<select disabled={productType !== 'avg' && productType !== 'ai-town'} value={audioLevel} onChange={event => { setAudioLevel(event.target.value as 'none' | 'music-sfx'); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary disabled:opacity-50"><option value="none">{productText('silent441')}</option><option value="music-sfx">{productType === 'ai-town' ? productText('townAmbience442') : productText('themeMusicAndKeySoundEffects443')}</option></select><span>{productType === 'character-interaction' ? productText('chatSupportsDeviceSpeechInputAndCharacter444') : audioLevel === 'music-sfx' ? qualityProfile === 'commercial-candidate' ? productText('musicAndSoundEffectsRequireASeparate445') : productText('audioIsProducedAlongsideContentAndArt446') : productText('noAudioProductionTheProductRemainsFully447')}</span></label>
           {productType === 'ttrpg' && ttrpgWizard && <Suspense fallback={<p role="status" className="text-xs text-text-muted md:col-span-2">{productText('loadingTheTtrpgProductionWizard448')}</p>}><TtrpgProductionWizard scope={props.scope} value={ttrpgWizard} sourceOptions={sourceOptions} sourceSelection={sourceSelection} onChange={next => { setTtrpgWizard(next); setConfirmTtrpgDefaultMappings(next.confirmAll); setDraft(null) }} /><label className="flex items-start gap-2 rounded border border-border bg-bg-base p-3 text-[10px] leading-5 text-text-muted md:col-span-2"><input type="checkbox" checked={confirmTtrpgDefaultMappings} onChange={event => { setConfirmTtrpgDefaultMappings(event.target.checked); setTtrpgWizard(current => current ? ({ ...current, confirmAll: event.target.checked }) : current); setDraft(null) }} className="mt-1" /><span><strong className="block text-xs text-text-primary">{productText('confirmFirstPartyRuleDefaults449')}</strong>{productText('alsoConfirmTheWorldBoundariesRuleLicenses450')}</span></label></Suspense>}
           {productType === 'text-adventure' && <TextAdventureProductionWizard value={textAdventureWizard} onChange={next => { setTextAdventureWizard(next); setDraft(null) }} />}
-          <details className="rounded border border-border bg-bg-base p-3 text-[10px] text-text-muted md:col-span-2"><summary className="cursor-pointer text-xs text-text-primary">{productText('contentBoundariesAndWorldConstraintsOptional451')}</summary><div className="mt-3 grid gap-3 md:grid-cols-3"><label className="grid gap-1">{productText('factsToPreserve452')}<textarea rows={3} value={requiredFactsText} onChange={event => { setRequiredFactsText(event.target.value); setDraft(null) }} placeholder={productText('oneItemPerLine453')} className="rounded border border-border bg-bg-elevated p-2" /></label><label className="grid gap-1">{productText('forbiddenChanges454')}<textarea rows={3} value={forbiddenChangesText} onChange={event => { setForbiddenChangesText(event.target.value); setDraft(null) }} placeholder={productText('oneItemPerLine453')} className="rounded border border-border bg-bg-elevated p-2" /></label><label className="grid gap-1">{productText('contentBoundaries455')}<textarea rows={3} value={contentBoundariesText} onChange={event => { setContentBoundariesText(event.target.value); setDraft(null) }} placeholder={productText('oneItemPerLine453')} className="rounded border border-border bg-bg-elevated p-2" /></label></div></details>
+          <details className="rounded border border-border bg-bg-base p-3 text-[10px] text-text-muted md:col-span-2"><summary className="cursor-pointer text-xs text-text-primary">{productText('contentBoundariesAndWorldConstraintsOptional451')}</summary><div className="mt-3 grid gap-3 md:grid-cols-3"><label className="grid gap-1">{productText('factsToPreserve452')}<textarea rows={3} value={requiredFactsText} onChange={event => { setRequiredFactsText(event.target.value); setDraft(null) }} placeholder={productText('oneItemPerLine453')} className="rounded border border-border bg-bg-elevated p-2" /></label><label className="grid gap-1">{productText('forbiddenChanges454')}<textarea rows={3} value={forbiddenChangesText} onChange={event => { setForbiddenChangesText(event.target.value); setDraft(null) }} placeholder={productText('oneItemPerLine453')} className="rounded border border-border bg-bg-elevated p-2" /></label><label className="grid gap-1">{productText('contentBoundaries455')}<textarea rows={3} value={contentBoundariesText} onInput={event => { setContentBoundariesText(event.currentTarget.value); setDraft(null) }} placeholder={productText('oneItemPerLine453')} className="rounded border border-border bg-bg-elevated p-2" /></label></div></details>
           <div className="flex flex-wrap gap-2 md:col-span-2"><button disabled={(busy || worldReleaseId == null) || (!catalogEntry.enterable)} onClick={consult} className="flex items-center gap-2 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40"><Sparkles className="h-3.5 w-3.5" />{productText('analyzePlayableStartingPoints456')}</button>{suggestionKey && <button disabled={(busy || !openingSituation.trim() || !playerRole.trim()) || (!catalogEntry.enterable)} onClick={compileBrief} className="flex items-center gap-2 rounded border border-accent/40 bg-accent/10 px-4 py-2 text-xs text-accent disabled:opacity-40"><FileCheck2 className="h-3.5 w-3.5" />{productText('generateStrictBrief457')}</button>}{draft && <button disabled={(busy || !title.trim()) || (!catalogEntry.enterable)} onClick={saveBrief} className="flex items-center gap-2 rounded border border-success/40 bg-success/10 px-4 py-2 text-xs text-success"><ShieldCheck className="h-3.5 w-3.5" />{productText('saveBriefRevision198')}</button>}</div>
         </fieldset>
         {suggestions.length > 0 && <section className="mt-5">
@@ -2446,8 +2456,8 @@ export default function ProductProductionStudio(props: {
             <ul className="mt-3 grid gap-2 md:grid-cols-2">{visualRepairTargets.map(target => <li key={target.artifactKey} className="rounded border border-border bg-bg-base p-3"><span className="flex items-center justify-between gap-2"><strong>{target.artifactKey}</strong><em className="not-italic text-error">{productProductionVisualLabel(target.verdict, lang)}</em></span>{target.issues.length > 0 ? <ul className="mt-2 grid gap-1 text-text-muted">{target.issues.map((issue, index) => <li key={`${target.artifactKey}:${index}`}><strong className={issue.severity === 'blocking' ? 'text-error' : 'text-accent'}>{issue.severity === 'blocking' ? productText('blockingIssue') : productText('production726')}{productText('labelSeparator')}</strong>{issue.detail}<span className="block pl-8">{productText('production727')}{issue.recommendation}</span></li>)}</ul> : <p className="mt-2 text-text-muted">{productText('production728')}</p>}</li>)}</ul>
           </div>}
           <div className="mt-4 grid gap-3 rounded border border-border bg-bg-base p-3 text-[10px] md:grid-cols-2">
-            <label className="grid gap-1"><span>{productText('authorImageLicense729')}</span><input value={mediaLicense} onChange={event => setMediaLicense(event.target.value)} maxLength={500} className="rounded border border-border bg-bg-surface px-3 py-2" /></label>
-            <label className="grid gap-1"><span>{productText('rightsDeclaration730')}</span><input value={mediaDeclaration} onChange={event => setMediaDeclaration(event.target.value)} maxLength={4000} className="rounded border border-border bg-bg-surface px-3 py-2" /></label>
+            <label className="grid gap-1"><span>{productText('authorImageLicense729')}</span><input value={mediaLicense} onInput={event => setMediaLicense(event.currentTarget.value)} maxLength={500} className="rounded border border-border bg-bg-surface px-3 py-2" /></label>
+            <label className="grid gap-1"><span>{productText('rightsDeclaration730')}</span><input value={mediaDeclaration} onInput={event => setMediaDeclaration(event.currentTarget.value)} maxLength={4000} className="rounded border border-border bg-bg-surface px-3 py-2" /></label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={mediaCommercialUse} onChange={event => setMediaCommercialUse(event.target.checked)} />{productText('iConfirmCommercialUseIsPermitted731')}</label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={mediaRedistribution} onChange={event => setMediaRedistribution(event.target.checked)} />{productText('iConfirmRedistributionWithExportedPackagesAnd732')}</label>
           </div>
@@ -2532,9 +2542,9 @@ export default function ProductProductionStudio(props: {
           {humanPlaytestGate && <p className={`mt-3 rounded border p-3 text-[10px] ${humanPlaytestGate.evidence.passed ? 'border-success/30 bg-success/5 text-success' : 'border-accent/30 bg-accent/5 text-accent'}`}>{productText('production811')}{humanPlaytestGate.evidence.passed ? productText('production812') : humanPlaytestGate.gateReceipt.status === 'failed' ? productText('production813') : productText('production814')} {productText('receiptLabel')} {compactHash(humanPlaytestGate.gateReceipt.receiptHash)}</p>}
           <div className="mt-4 grid gap-3 text-[10px] md:grid-cols-2">
             <label className="grid gap-1"><span>{productText('production815')}</span><select value={humanPlaytestSessionId ?? ''} onChange={event => setHumanPlaytestSessionId(event.target.value ? Number(event.target.value) : null)} className="rounded border border-border bg-bg-base p-2"><option value="">{productText('production816')}</option>{completedPlaythroughs.map(item => <option key={item.sessionId} value={item.sessionId}>{productText('playtestOption', { p0: item.sessionId, p1: Math.round(item.elapsedMs / 60_000), p2: item.choiceCount, p3: item.meaningfulActionCount, p4: item.actionCount, p5: item.endingKey })}</option>)}</select></label>
-            <label className="grid gap-1"><span>{productText('production821')}</span><select value={humanPlaytestRole} onChange={event => { const role = event.target.value as 'author' | 'independent-player'; setHumanPlaytestRole(role); setHumanPlaytestParticipantLabel(role === 'author' ? productText('author162') : ''); setHumanPlaytestIndependenceConfirmed(false) }} className="rounded border border-border bg-bg-base p-2"><option value="author">{productText('author162')}</option><option value="independent-player">{productText('production822')}</option></select></label>
+            <label className="grid gap-1"><span>{productText('production821')}</span><select value={humanPlaytestRole} onChange={event => { const role = event.target.value as 'author' | 'independent-player'; setHumanPlaytestRole(role); setHumanPlaytestParticipantLabel(role === 'author' ? null : ''); setHumanPlaytestIndependenceConfirmed(false) }} className="rounded border border-border bg-bg-base p-2"><option value="author">{productText('author162')}</option><option value="independent-player">{productText('production822')}</option></select></label>
           </div>
-          <label className="mt-3 grid gap-1 text-[10px]"><span>{productText('production823')}</span><input value={humanPlaytestParticipantLabel} onChange={event => setHumanPlaytestParticipantLabel(event.target.value)} maxLength={200} className="rounded border border-border bg-bg-base p-2" /></label>
+          <label className="mt-3 grid gap-1 text-[10px]"><span>{productText('production823')}</span><input value={humanPlaytestParticipantLabel} onInput={event => setHumanPlaytestParticipantLabel(event.currentTarget.value)} maxLength={200} className="rounded border border-border bg-bg-base p-2" /></label>
           {humanPlaytestRole === 'independent-player' && <label className="mt-3 flex items-start gap-2 rounded border border-border bg-bg-base p-3 text-[10px]"><input type="checkbox" checked={humanPlaytestIndependenceConfirmed} onChange={event => setHumanPlaytestIndependenceConfirmed(event.target.checked)} /><span>{productText('production824')}</span></label>}
           {selectedHumanPlaytest && <p className="mt-3 rounded border border-border bg-bg-base p-3 text-[10px] text-text-muted">{productText('measuredPlaytest', { p0: Math.round(selectedHumanPlaytest.elapsedMs / 60_000), p1: Math.round(selectedBrief!.scale.targetPlayMinutes * 0.75), p2: Math.round(selectedBrief!.scale.targetPlayMinutes * 1.25), p3: selectedHumanPlaytest.choiceCount, p4: Math.max(2, Math.ceil(selectedBrief!.scale.targetPlayMinutes / 6)), p5: selectedHumanPlaytest.meaningfulActionCount, p6: Math.max(6, Math.ceil(selectedBrief!.scale.targetPlayMinutes / 4)), p7: selectedHumanPlaytest.actionCount, p8: selectedHumanPlaytest.dialogueActionCount })}</p>}
           {selectedHumanPlaytestClaimedByOtherRole && <p className="mt-3 rounded border border-error/30 bg-error/5 p-3 text-[10px] text-error">{productText('production830')}</p>}

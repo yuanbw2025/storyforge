@@ -90,6 +90,14 @@ describe('SFQA-098/099 · actual review dialog and governed persistence', () => 
     complete.mockResolvedValueOnce(raw).mockResolvedValueOnce('{"summary":"本次未定位到问题","issues":[]}')
     await click('开始诊断')
     expect(host.querySelector('[role=alert]')?.textContent).toContain('诊断失败')
+    if (raw.startsWith('{')) {
+      try {
+        await act(async () => { await changeLanguage('en') })
+        const alert = host.querySelector('[role=alert]')
+        expect(alert?.querySelector('p')?.textContent).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+        expect(alert?.querySelector('pre')?.textContent).toBe(raw)
+      } finally { await act(async () => { await changeLanguage('zh-CN') }) }
+    }
     expect(host.textContent).not.toContain('诊断完成 ✓')
     expect(host.textContent).not.toContain('匹配良好')
     expect(host.querySelector('pre')?.textContent).toBe(raw || '（空响应）')
@@ -132,6 +140,14 @@ describe('SFQA-098/099 · actual review dialog and governed persistence', () => 
     await db.outlineNodes.update(node.id!, { summary: '作者的新稿，不能覆盖。' })
     await click('应用选中修改')
     await until(() => host.querySelector('[role=alert]')?.textContent?.includes('CAS') ?? false)
+    try {
+      await act(async () => { await changeLanguage('en') })
+      const message = host.querySelector('[role=alert]')?.textContent
+      expect(message).toContain('CAS')
+      expect(message).toContain('outlineNodes')
+      expect(message).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+      expect(apply).toHaveBeenCalledOnce()
+    } finally { await act(async () => { await changeLanguage('zh-CN') }) }
     expect((await db.outlineNodes.get(node.id!))?.summary).toBe('作者的新稿，不能覆盖。')
     expect(host.querySelectorAll('[role=checkbox]')[1]?.getAttribute('aria-checked')).toBe('false')
     expect(host.textContent).not.toContain('已应用到：')

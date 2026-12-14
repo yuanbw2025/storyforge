@@ -46,7 +46,7 @@ export const NATIVE_NAVIGATION_CONSUMERS = [
   },
   {
     "path": "src/pages/LongformLibraryPage.tsx",
-    "sha256": "35eced484aa70f8b64aa05ada134f98fe19b093d6a242f3fe20057753878c58c"
+    "sha256": "4c084b13f1e2272d2f42c0ba10bb19e3f21968ae52de73e82fe06db641d88504"
   },
   {
     "path": "src/components/comic/navigation.ts",

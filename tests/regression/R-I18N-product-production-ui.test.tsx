@@ -2,7 +2,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import ProductProductionStudio from '../../src/components/product/ProductProductionStudio'
-import { getLang, setLang } from '../../src/i18n'
+import { changeLanguage, getLang } from '../../src/i18n'
 import {
   PRODUCT_PRODUCTION_MESSAGES as messages, productProductionLabels, productProductionSourceFacets,
   productProductionStatusLabel, productProductionLaneLabel, productProductionCommandLabel, productProductionArtifactLabel, productProductionTaskPresentation, productProductionText,
@@ -27,13 +27,13 @@ vi.mock('../../src/lib/product-production/service', async importOriginal => {
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 let host: HTMLDivElement | undefined, root: Root | undefined
 beforeEach(async () => {
-  vi.stubEnv('DEV', true); history.replaceState(null, '', '/?i18nPreview=1')
-  localStorage.clear(); setLang('en'); await db.delete(); await db.open()
+  history.replaceState(null, '', '/')
+  localStorage.clear(); await changeLanguage('en'); await db.delete(); await db.open()
   vi.mocked(listProductProductionWorkspaceV1).mockClear(); vi.mocked(compileProductProductionBriefV3).mockClear(); vi.mocked(runAuthorizedProductProductionV1).mockClear(); vi.mocked(createProductProductionWithBriefV1).mockClear(); vi.mocked(beginProductProductionEvolutionV1).mockClear(); vi.mocked(consultProductProductionStartV1).mockClear()
 })
 afterEach(async () => {
   if (root) await act(async () => root!.unmount()); host?.remove(); host = undefined; root = undefined
-  await db.delete(); localStorage.clear(); setLang('zh-CN'); history.replaceState(null, '', '/')
+  await db.delete(); localStorage.clear(); await changeLanguage('zh-CN'); history.replaceState(null, '', '/')
   vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs()
 })
 function button(label: string) {
@@ -112,7 +112,7 @@ it('uses one English source-selection and brief compilation path without startin
   expect(host!.querySelector('[data-testid="product-production-source-selection-summary"]')?.textContent).toContain(messages.en.characters7)
   const summary = host!.querySelector('[data-testid="product-production-brief-summary"]')!
   for (const locale of ['fr', 'de', 'it', 'es'] as const) {
-    await act(async () => setLang(locale))
+    await act(async () => { expect(await changeLanguage(locale)).toBe(true) })
     expect(host!.querySelector('[data-testid="product-production-brief-summary"]')).toBe(summary)
     expect(summary.textContent).toContain(messages[locale].summaryExperience)
     expect(summary.textContent).toContain(messages[locale].summaryCompletion)
@@ -126,7 +126,7 @@ it('uses one English source-selection and brief compilation path without startin
   expect(runAuthorizedProductProductionV1).not.toHaveBeenCalled()
 })
 
-it('keeps initialized defaults and authored or empty input stable across display switches without rereading or writing', async () => {
+it('switches untouched software defaults and keeps authored or empty input without rereading or writing', async () => {
   await mount()
   const input = control(messages.en.gameTitle382) as HTMLInputElement
   const boundary = control(messages.en.contentBoundaries455) as HTMLTextAreaElement
@@ -135,21 +135,21 @@ it('keeps initialized defaults and authored or empty input stable across display
   expect(initialBoundary).toBe(messages.en.doNotGenerateUnauthorizedExplicitOrHateful161)
   const reads = vi.mocked(listProductProductionWorkspaceV1).mock.calls.length
   const tableCounts = await Promise.all([db.productBuilds.count(), db.productProductions.count()])
-  await act(async () => setLang('fr'))
+  await act(async () => { expect(await changeLanguage('fr')).toBe(true) })
   expect(getLang()).toBe('fr')
   expect(control(messages.fr.gameTitle382)).toBe(input)
   expect(control(messages.fr.contentBoundaries455)).toBe(boundary)
   expect(input.value).toBe('作者原稿 e\u0301 {untouched}')
-  expect(boundary.value).toBe(initialBoundary)
+  expect(boundary.value).toBe(messages.fr.doNotGenerateUnauthorizedExplicitOrHateful161)
   const types = control(messages.fr.productType369) as HTMLSelectElement
   expect([...types.options].map(option => option.value)).toEqual(['text-adventure', 'avg', 'text-open-world'])
   expect([...types.options].map(option => option.textContent)).toEqual(['text-adventure', 'avg', 'text-open-world'].map(code => productProductionLabels('fr')[code as 'avg']))
   const authoredBoundary = '作者边界 e\u0301 {raw}'
   await fill(boundary, authoredBoundary)
-  await act(async () => setLang('en'))
+  await act(async () => { expect(await changeLanguage('en')).toBe(true) })
   expect(boundary.value).toBe(authoredBoundary)
   await fill(boundary, '')
-  await act(async () => setLang('fr'))
+  await act(async () => { expect(await changeLanguage('fr')).toBe(true) })
   expect(boundary.value).toBe('')
   expect(vi.mocked(listProductProductionWorkspaceV1).mock.calls.length).toBe(reads)
   expect(await Promise.all([db.productBuilds.count(), db.productProductions.count()])).toEqual(tableCounts)
@@ -193,7 +193,7 @@ it('keeps generated defaults and a pending save stable across display changes wi
   expect(role.value).toMatch(/^Play /)
   const originalRole = role.value, originalOpening = opening.value
   const reads = vi.mocked(listProductProductionWorkspaceV1).mock.calls.length
-  await act(async () => setLang('fr'))
+  await act(async () => { expect(await changeLanguage('fr')).toBe(true) })
   expect(control(messages.fr.gameTitle382)).toBe(title)
   expect(title.value).toBe(originalTitle)
   expect(role.value).toBe(originalRole)
@@ -201,7 +201,7 @@ it('keeps generated defaults and a pending save stable across display changes wi
   expect(host!.textContent).toContain(messages.fr.stateReverifiedAgainstThePersistedProjection172)
   expect(vi.mocked(listProductProductionWorkspaceV1).mock.calls.length).toBe(reads)
   expect(consultProductProductionStartV1).toHaveBeenCalledTimes(1)
-  await act(async () => setLang('en'))
+  await act(async () => { expect(await changeLanguage('en')).toBe(true) })
   expect(role.value).toBe(originalRole)
   expect(opening.value).toBe(originalOpening)
   await act(async () => button(messages.en.generateStrictBrief457).click())
@@ -218,7 +218,7 @@ it('keeps generated defaults and a pending save stable across display changes wi
   await vi.waitFor(() => expect(saved).toBeDefined())
   const stored = await db.productProductions.get(saved!)
   const briefBefore = await db.productProductionBriefs.toArray()
-  await act(async () => setLang('fr'))
+  await act(async () => { expect(await changeLanguage('fr')).toBe(true) })
   expect(title.value).toBe(originalTitle)
   expect(host!.querySelector('[data-testid="product-production-command-activity"]')?.textContent).toContain(messages.fr.waitingForADurableReceipt169)
   release()
@@ -242,7 +242,7 @@ it('localizes an unknown workspace failure and retains the original diagnostic i
   expect(diagnostic.open).toBe(false)
   expect(diagnostic.querySelector('pre')?.textContent).toBe(error.message)
   const reads = vi.mocked(listProductProductionWorkspaceV1).mock.calls.length
-  await act(async () => setLang('de'))
+  await act(async () => { expect(await changeLanguage('de')).toBe(true) })
   expect(alert.textContent).toContain(messages.de.operationFailed)
   expect(diagnostic.open).toBe(false)
   expect(diagnostic.querySelector('pre')?.textContent).toBe(error.message)
@@ -270,7 +270,7 @@ it('sends one English visual-repair brief through the real service while foreign
   const declaration = control(messages.en.rightsDeclaration730) as HTMLInputElement
   const reads = vi.mocked(listProductProductionWorkspaceV1).mock.calls.length
   for (const locale of ['fr', 'de', 'it', 'es'] as const) {
-    await act(async () => setLang(locale))
+    await act(async () => { expect(await changeLanguage(locale)).toBe(true) })
     expect(control(messages[locale].authorImageLicense729)).toBe(license)
     expect(control(messages[locale].rightsDeclaration730)).toBe(declaration)
     expect(host!.querySelector('[data-testid="text-adventure-media-authoring"]')?.textContent).toContain(messages[locale].production712)
@@ -282,7 +282,7 @@ it('sends one English visual-repair brief through the real service while foreign
   await fill(license, license.value)
   const explicit = license.value
   await fill(declaration, '')
-  await act(async () => setLang('en'))
+  await act(async () => { expect(await changeLanguage('en')).toBe(true) })
   expect(license.value).toBe(explicit); expect(declaration.value).toBe('')
   const actual = await vi.importActual<typeof import('../../src/lib/product-production/service')>('../../src/lib/product-production/service')
   let release!: () => void
@@ -294,7 +294,7 @@ it('sends one English visual-repair brief through the real service while foreign
   await vi.waitFor(() => expect(beginProductProductionEvolutionV1).toHaveBeenCalledTimes(1))
   const input = vi.mocked(beginProductProductionEvolutionV1).mock.calls[0][0]
   expect(input).toMatchObject({ productionId: f.productionId, affectedLanes: ['visual'], userText: messages.en.reviseTheCurrentTextAdventureArtRequirements291 })
-  await act(async () => setLang('fr'))
+  await act(async () => { expect(await changeLanguage('fr')).toBe(true) })
   release()
   const created = await vi.mocked(beginProductProductionEvolutionV1).mock.results[0].value
   expect(created.briefRevision).toBe(priorBrief.revision + 1)

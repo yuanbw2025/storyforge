@@ -1,5 +1,5 @@
 import {getLang as getSfDisplayLocale} from "../i18n"
-import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
+import { projectUiFailure, useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
 import ProductFrame from '../components/navigation/ProductFrame'
@@ -28,7 +28,7 @@ export function TtrpgSessionView({ sessionId, embedded = false }: { sessionId: n
   const [checkpoints, setCheckpoints] = useState<ProductRuntimeCheckpoint[]>([])
   const [restoring, setRestoring] = useState(false), [playing, setPlaying] = useState(false)
   const [loaded, setLoaded] = useState<{ session: ProductRuntimeSession; state: ProductRuntimeState; scope: WorkspaceScope } | null>(null)
-  const [loadError, setLoadError] = useSfProjectMessageState(''), [restoreError, setRestoreError] = useState('')
+  const [loadError, setLoadError] = useSfProjectMessageState(''), [restoreError, setRestoreError] = useSfProjectMessageState('')
   const [loadAttempt, setLoadAttempt] = useState(0)
   const request = useRef(0), mounted = useRef(true), restoringRef = useRef(false)
   const refresh = useCallback(async () => {
@@ -63,7 +63,7 @@ export function TtrpgSessionView({ sessionId, embedded = false }: { sessionId: n
         title: `${loaded.session.title} · ${checkpoint.name}` })
       if (mounted.current) navigate(`/ttrpg/play?project=${child.projectId}&work=${child.workId}&session=${child.id}`)
     } catch (cause) {
-      if (mounted.current) setRestoreError(cause instanceof Error ? cause.message : String(cause))
+      if (mounted.current) setRestoreError(projectUiFailure(cause))
     } finally {
       restoringRef.current = false
       if (mounted.current) setRestoring(false)
