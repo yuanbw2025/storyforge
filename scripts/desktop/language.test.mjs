@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { CLIENT_LOCALES, createDesktopLanguage, installLanguageBridge, nativeClientText } from './language.mjs'
+import { CLIENT_LOCALES, createDesktopLanguage, installLanguageBridge, nativeClientText, readDesktopLocale } from './language.mjs'
 
 test('native locale persists separately without changing the author profile or rewriting user text', () => {
   const root = mkdtempSync(join(tmpdir(), 'storyforge-native-language-'))
@@ -24,6 +24,28 @@ test('native locale persists separately without changing the author profile or r
     }
     writeFileSync(join(root, 'client-language.json'), '{broken')
     assert.equal(createDesktopLanguage({ app }).getLocale(), 'de')
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('an early startup failure uses the saved language before OS locale discovery', () => {
+  const root = mkdtempSync(join(tmpdir(), 'storyforge-native-language-startup-'))
+  try {
+    const unavailable = () => { throw new Error('not ready') }
+    const app = { isPackaged: true, getPath: () => root, getLocale: unavailable }
+    const file = join(root, 'client-language.json')
+    assert.equal(readDesktopLocale(app), 'en')
+    for (const locale of Object.keys(CLIENT_LOCALES.catalog)) {
+      const preference = JSON.stringify({ version: 1, locale })
+      writeFileSync(file, preference)
+      const selected = readDesktopLocale(app)
+      assert.equal(selected, locale)
+      for (const key of ['startupTitle', 'startupDetail']) {
+        assert.equal(nativeClientText(selected, key), CLIENT_LOCALES.messages[locale][key])
+      }
+      assert.equal(readFileSync(file, 'utf8'), preference)
+    }
+    assert.equal(readDesktopLocale({ ...app, getPath: unavailable, getLocale: () => 'fr_CA' }), 'fr')
+    assert.equal(readDesktopLocale({ ...app, getPath: unavailable }), 'en')
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
 

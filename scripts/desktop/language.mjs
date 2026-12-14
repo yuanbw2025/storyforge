@@ -8,28 +8,41 @@ export const CLIENT_LOCALES = JSON.parse(readFileSync(new URL('./locales.json', 
 export function nativeClientText(locale, key, params) {
   return formatMessage(locale, key, CLIENT_LOCALES.messages[locale]?.[key], params)
 }
-/** @param {{app:{isPackaged:boolean,getPath:(name:'userData')=>string,getLocale:()=>string}}} options */
-export function createDesktopLanguage({ app }) {
-  const directory = app.getPath('userData'), file = join(directory, 'client-language.json')
-  const supported = Object.keys(CLIENT_LOCALES.catalog)
-  /** @param {unknown} value @param {boolean} [preview] */
-  const allowed = (value, preview = false) => typeof value === 'string' && supported.includes(value)
-    && (CLIENT_LOCALES.catalog[value].ready || preview && !app.isPackaged)
-  let locale = 'zh-CN'
+/** @typedef {{isPackaged:boolean,getPath:(name:'userData')=>string,getLocale:()=>string}} LanguageApp */
+
+/** @param {unknown} value @param {boolean} [preview] */
+function allowed(value, preview = false) {
+  return typeof value === 'string' && Object.hasOwn(CLIENT_LOCALES.catalog, value)
+    && (CLIENT_LOCALES.catalog[value].ready || preview)
+}
+
+/** Startup can fail before the window or the OS locale service is ready.
+ * @param {LanguageApp} app
+ * @returns {string}
+ */
+export function readDesktopLocale(app) {
+  try {
+    const file = join(app.getPath('userData'), 'client-language.json')
+    const saved = JSON.parse(readFileSync(file, 'utf8'))
+    if (saved.version === 1 && allowed(saved.locale, !app.isPackaged)) return saved.locale
+  } catch { /* A missing or damaged preference cannot block startup. */ }
   try {
     const code = Intl.getCanonicalLocales(app.getLocale().replaceAll('_', '-'))[0].split('-')[0]
     const matched = code === 'zh' ? 'zh-CN' : code
-    locale = allowed(matched) ? matched : CLIENT_LOCALES.catalog.en.ready ? 'en' : 'zh-CN'
-  } catch { /* The source locale remains available before OS locale discovery. */ }
-  try {
-    const saved = JSON.parse(readFileSync(file, 'utf8'))
-    if (saved.version === 1 && allowed(saved.locale, !app.isPackaged)) locale = saved.locale
-  } catch { /* A missing or damaged preference cannot block author data. */ }
+    if (allowed(matched)) return matched
+  } catch { /* Use the same default as the web client when OS discovery fails. */ }
+  return 'en'
+}
+
+/** @param {{app:LanguageApp}} options */
+export function createDesktopLanguage({ app }) {
+  const directory = app.getPath('userData'), file = join(directory, 'client-language.json')
+  let locale = readDesktopLocale(app)
   return {
     getLocale: () => locale,
     /** @param {string} next @param {boolean} [preview] */
     setLocale(next, preview = false) {
-      if (!allowed(next, preview)) throw new Error('SF_NATIVE_LOCALE_UNSUPPORTED')
+      if (!allowed(next, preview && !app.isPackaged)) throw new Error('SF_NATIVE_LOCALE_UNSUPPORTED')
       locale = next
       try {
         mkdirSync(directory, { recursive: true })

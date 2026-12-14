@@ -8,7 +8,7 @@ import { desktopDiagnostics } from './diagnostics.mjs'
 import { createMacUpdater, createArchUpdater } from './mac-updater.mjs'
 import { installHttpTransport } from './http-transport.mjs'
 import { installFileSystemPermissions } from './file-system-permissions.mjs'
-import { createDesktopLanguage, installLanguageBridge, nativeClientText } from './language.mjs'
+import { createDesktopLanguage, installLanguageBridge, nativeClientText, readDesktopLocale } from './language.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
 // This identity, profile and origin are part of the data contract. Never randomize them.
@@ -87,8 +87,8 @@ else {
     mainWindow.once('ready-to-show', () => mainWindow.show())
     await mainWindow.loadURL(origin + '/storyforge/')
   }).catch(() => {
-    const text = language?.text ?? ((/** @type {string} */ key) => nativeClientText('zh-CN', key))
-    dialog.showErrorBox(text('startupTitle'), text('startupDetail'))
+    const locale = language?.getLocale() ?? readDesktopLocale(app)
+    dialog.showErrorBox(nativeClientText(locale, 'startupTitle'), nativeClientText(locale, 'startupDetail'))
     exitApproved = true
     app.quit()
   })
