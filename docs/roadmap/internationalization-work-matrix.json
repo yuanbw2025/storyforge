@@ -13422,7 +13422,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "普通设置已开放六语。总表共 76,792 行，缺译为零。应用固定文案包有 53,735 个键，通用播放器有 30,147 个键。两个包共检查 419,410 个外语值，未发现汉字、空白或裸键。实际调用处的完整覆盖仍在验收。",
+    "translationStatus": "普通设置已开放六语。总表共 76,831 行，缺译为零。应用固定文案包有 53,736 个键，通用播放器有 30,147 个键。两个包共检查 419,415 个外语值，未发现汉字、空白或裸键。实际调用处的完整覆盖仍在验收。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Visible product text or an actual assembled instruction. A search hit alone cannot add work. An unreviewed count is neither a translation count nor a measure of progress.",
     "remainingInventory": [
@@ -16058,7 +16058,27 @@
     },
     "applicationVerification": {
       "date": "2026-12-14",
-      "code": "e047e9dae",
+      "code": "02fb4ec83",
+      "desktopMenus": {
+        "commit": "02fb4ec83",
+        "proof": "scripts/desktop/language.test.mjs",
+        "masterRowsAdded": 39,
+        "templates": ["darwin", "win32", "linux"],
+        "ordinarySwitchAndSavedLocale": true,
+        "installedClientVerified": false
+      },
+      "editorAndWorkers": {
+        "editor": "404bf0878",
+        "previewAndDialogs": "tests/regression/R-I18N-registry-caption-surfaces.test.tsx",
+        "workers": "d24e095ad",
+        "failureMessages": "tests/regression/R-I18N-creation-worker-errors.test.ts",
+        "ports": 5
+      },
+      "imageInstructions": {
+        "commit": "3c50fa6b9",
+        "proof": "tests/regression/R-PRODUCTPROD1F-production-executor.test.ts",
+        "scope": "Language of normalized prompts, alt text, character constraints and the assembled English image request. Original author notes and supplied model text preserved."
+      },
       "desktopStartup": {
         "commit": "5212cd0a8",
         "proof": "scripts/desktop/language.test.mjs",
@@ -16076,13 +16096,13 @@
       "inScope": "Existing application UI, in-app help, application-owned default text, native UI, and the fixed portions of model instructions for all products.",
       "resources": {
         "master": "i18n/translations.json",
-        "applicationKeys": 53735,
+        "applicationKeys": 53736,
         "sharedPlayerKeys": 30147,
-        "foreignValuesChecked": 419410,
+        "foreignValuesChecked": 419415,
         "containsHan": 0,
         "blank": 0,
         "rawSourceKey": 0,
-        "masterRows": 76792,
+        "masterRows": 76831,
         "missingTranslations": 0,
         "catalogDifferences": 0
       },
@@ -16126,7 +16146,8 @@
         "tests/regression/R-OPEN-WORLD6-runtime-dialogue.test.ts",
         "tests/regression/R-AI-completion-response.test.ts",
         "tests/regression/R-I18N-chat-source-instructions.test.ts",
-        "tests/regression/R-CHAT-07-contextual-visuals.test.ts"
+        "tests/regression/R-CHAT-07-contextual-visuals.test.ts",
+        "tests/regression/R-PRODUCTPROD1F-production-executor.test.ts"
       ],
       "verificationLimits": "Intercepted model requests and simulated responses. No new commercial model runs or release acceptance.",
       "oldRecords": "Earlier inventory rows, source counts and pending roles are historical. They never reintroduce the exclusions above.",
