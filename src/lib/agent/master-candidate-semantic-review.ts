@@ -8,7 +8,8 @@ import type { AssembleContextResult } from '../registry/types'
 import type { AIConfig, ChatMessage } from '../types'
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './run/owner-scope'
 import { useAIConfigStore } from '../../stores/ai-config'
-import { getLang } from '../../i18n'
+import { getLang, type LangCode } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { getAgentSkillLabelV1 } from './skill-registry'
 import { resolveAgentContextPolicy, type AgentContextProfile } from './context-policy'
 import {
@@ -96,10 +97,10 @@ export class MasterCandidateSemanticReviewBlockedError extends Error {
   readonly artifact: MasterCandidateSemanticReviewArtifactV1
 
   constructor(artifact: MasterCandidateSemanticReviewArtifactV1) {
-    super(`候选语义终验硬门未通过：${artifact.findings
-      .filter(finding => finding.severity === 'blocking')
-      .map(finding => finding.message)
-      .join('；')}`)
+    const locale = getLang()
+    const reasons = artifact.findings.filter(finding => finding.severity === 'blocking')
+      .map(finding => finding.message).join(locale === 'zh-CN' ? '；' : '; ')
+    super(getProjectCopy(locale).text('/source_9be8a42c6fb06ffcf63701f7', { p0: reasons }))
     this.name = 'MasterCandidateSemanticReviewBlockedError'
     this.artifact = artifact
   }
@@ -160,22 +161,22 @@ function reviewSegments(assembled: AssembleContextResult): Array<{ key: string; 
   })
 }
 
-function formatReviewContext(assembled: AssembleContextResult): string {
+function formatReviewContext(assembled: AssembleContextResult, copy: ReturnType<typeof getProjectCopy>): string {
   const segments = reviewSegments(assembled)
   return segments.length
     ? segments.map(segment => `【${segment.key}】\n${segment.content}`).join('\n\n')
-    : '本次没有实际交付给 reviewer 的登记来源。'
+    : copy.text('/source_7311f00846e9d97d6962d5da')
 }
 
-function domainRubric(domain: MasterCandidateReviewDomainV1): string {
+function domainRubric(domain: MasterCandidateReviewDomainV1, copy: ReturnType<typeof getProjectCopy>): string {
   return domain === 'world-origin'
     ? [
-        '核对世界基座候选是否与已登记世界观、故事核心、力量体系、角色、故事线、词条和项目概况发生可逐字举证的冲突。',
-        '没有登记来源证据时，空泛、因果不足或偏离作者意图只能记为 warning/uncertain，不能 blocking。',
+        copy.text('/source_a9a92900a0069ad2ff915d98'),
+        copy.text('/source_b458198f8d8731643732711d'),
       ].join('\n')
     : [
-        '核对候选是否忠实保留已选灵感、是否与最近确认版本冲突、是否制造可逐字举证的重复实体风险。',
-        '没有登记来源证据时，缺项或创意强弱只能记为 warning/uncertain，不能 blocking。',
+        copy.text('/source_0fee003ea750ee916379117e'),
+        copy.text('/source_460d961da5b8a2f2a3565728'),
       ].join('\n')
 }
 
@@ -184,28 +185,30 @@ export function buildMasterCandidateSemanticReviewPromptV1(input: {
   authorRequest: string
   candidateText: string
   assembled: AssembleContextResult
+  locale?: LangCode
 }): ChatMessage[] {
+  const copy = getProjectCopy(input.locale)
   const issueCodes = issueCodesFor(input.domain).join('|')
   return [
     {
       role: 'system',
       content: [
-        '你是 StoryForge 候选终验 reviewer。你不续写、不润色、不补设定，只做证据型语义核对。',
-        domainRubric(input.domain),
-        'blocking 必须同时给出候选逐字引文、登记来源 key 和该来源逐字引文；任一引文无法逐字找到都不得 blocking。',
-        '确定性格式校验已经由代码完成，不要重复声称 JSON/长度问题。',
-        '只返回一个 JSON 对象，禁止 Markdown、解释或额外字段：',
-        '{"verdict":"pass|block","findings":[{"code":"问题码","severity":"blocking|warning|uncertain","message":"简述","candidateQuote":"候选逐字引文","sourceKey":"登记来源key或null","sourceQuote":"来源逐字引文或null"}]}',
-        `允许的问题码：${issueCodes}。`,
-        'verdict=block 当且仅当至少存在一条 blocking；否则 verdict=pass。',
+        copy.text('/source_6f9d4cadaebf1a69e7af74a8'),
+        domainRubric(input.domain, copy),
+        copy.text('/source_b7289b08a6109bd019f69206'),
+        copy.text('/source_0e245b1e647d26bdd1d7b01e'),
+        copy.text('/source_86811104293cd0a934d13fc3'),
+        copy.text('/source_01f082feabd1aa727e87f8f3'),
+        copy.text('/source_9292b643a70aad3dd8f1830c', { p0: issueCodes }),
+        copy.text('/source_fec04a76f024b9948484e0d4'),
       ].join('\n'),
     },
     {
       role: 'user',
       content: [
-        `【作者本轮要求】\n${input.authorRequest.trim()}`,
-        `【待终验候选】\n${input.candidateText}`,
-        `【独立装配的登记来源】\n${formatReviewContext(input.assembled)}`,
+        copy.text('/source_2ced46db98b7290b08e43960', { p0: input.authorRequest.trim() }),
+        copy.text('/source_c191c5c8329edeb30a0aac2b', { p0: input.candidateText }),
+        copy.text('/source_bf637f48a8f4b2113b889387', { p0: formatReviewContext(input.assembled, copy) }),
       ].join('\n\n'),
     },
   ]
@@ -512,7 +515,9 @@ export async function runMasterCandidateSemanticReviewV1(input: {
     ?? useAIConfigStore.getState().agentContextProfiles[skill.contextTaskKind]
   const policy = resolveAgentContextPolicy(skill.contextTaskKind, profile)
   if (!isWorkAgentRunScopeV1(input.scope)) throw new SfProjectCopyError("/source_4a5609b38879c29f8486a778", 'World 历史固定任务不使用作品语义复核。')
+  const locale = getLang()
   const assembled = await assembleContext({
+    locale,
     projectId: input.scope.projectId,
     scope: input.scope,
     worldGroupId: input.worldGroupId,
@@ -536,13 +541,14 @@ export async function runMasterCandidateSemanticReviewV1(input: {
     readerVersion: `${skill.promptVersion}-context-v1`,
   })
   const messages = buildMasterCandidateSemanticReviewPromptV1({
+    locale,
     domain: input.domain,
     authorRequest: input.authorRequest,
     candidateText: input.candidateText,
     assembled,
   })
   const reservation = input.budget.reserveCall({
-    label: `${getAgentSkillLabelV1(skill, getLang())} · ${input.taskId}`,
+    label: `${getAgentSkillLabelV1(skill, locale)} · ${input.taskId}`,
     messages,
     maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens),
   })

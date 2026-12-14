@@ -1,3 +1,4 @@
+import { changeLanguage, setLang } from '../../src/i18n'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
@@ -115,16 +116,20 @@ describe('035 image one-shot dispatch/materialization', () => {
     vi.stubGlobal('fetch', post)
     const fixture = await prepared()
     expect(post).not.toHaveBeenCalled()
+    await changeLanguage('en')
     const get = vi.spyOn(db.chapters, 'get'), where = vi.spyOn(db.chapters, 'where')
     const auth = await prepareCoverRunV1({ scope: fixture.scope, draftId: fixture.draft.id,
       expectedDraftRevision: fixture.draft.revision, connection, currentConnection: () => connection })
     expect(get).not.toHaveBeenCalled(); expect(where).not.toHaveBeenCalled()
     get.mockRestore(); where.mockRestore()
+    setLang('zh-CN')
     await submitCoverImageOnceV1(auth)
     expect(post).toHaveBeenCalledTimes(1)
     const request = JSON.parse(post.mock.calls[0][1]!.body as string)
     expect(request).toMatchObject({ model: 'agnes-image-2.1-flash', size: '1K', ratio: '2:3', return_base64: true })
     expect(Object.keys(request).sort()).toEqual(['model', 'prompt', 'ratio', 'return_base64', 'size'])
+    expect(request.prompt).toMatch(/^Create one book-cover image/)
+    expect(request.prompt).not.toMatch(/封面作品元信息|封面提示词|\/source_/u)
     expect(request.prompt).toContain('海上灯塔')
     await expect(submitCoverImageOnceV1(auth)).rejects.toThrow('不会重复发送')
     expect(post).toHaveBeenCalledTimes(1)

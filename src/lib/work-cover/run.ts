@@ -1,3 +1,5 @@
+import { getLang } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { AIConfig, WorkspaceScope, AgentRunFormalAIEntryBindingV1 } from '../types'
@@ -60,19 +62,21 @@ export async function prepareCoverRunV1(input: {
   connection: CoverImageConnectionV1; currentConnection: () => CoverImageConnectionV1; signal?: AbortSignal
 }): Promise<CoverRunAuthorizationV1> {
   assertGenerationAvailable(); input.signal?.throwIfAborted()
+  const locale = getLang()
+  const copy = getProjectCopy(locale)
   const scope = await resolveScope({ scope: input.scope })
   const route = await resolveWorkCoverImageRouteV1(input.connection)
-  const assembled = await assembleContext({ projectId: scope.projectId, scope, worldGroupId: null,
+  const assembled = await assembleContext({ locale, projectId: scope.projectId, scope, worldGroupId: null,
     sourceKeys: [...WORK_COVER_SOURCES_V1], workCoverDraftId: input.draftId,
     workCoverDraftRevision: input.expectedDraftRevision, inputBudgetTokens: 16_000 })
   if (assembled.overBudgetAfterTrim || assembled.trimmed.length
     || assembled.sourceEvidence?.some(source => source.delivery === 'truncated' || source.delivery === 'compressed')) throw new SfProjectCopyError("/source_7010b48328df8b337f8f42c1", '封面来源未完整交付或超出预算，请缩短输入后重新生成。')
-  const prompt = `Create one book-cover image from the following author-approved sources. Do not add lettering unless the author prompt explicitly asks for it.\n${assembled.text}`
+  const prompt = copy.text('/source_79c944fa1cf24165f3df9ac4', { p0: assembled.text })
   const requestJson = canonicalStringify(buildCoverImageRequestV1(route, prompt))
   const skill = getAgentSkillV1('inspiration.work-cover-image-v1')
   const formalEntry = await freezeFormalAIEntryBindingV1('work-cover.image.generate')
   const snapshot = await createAgentRunV1({ scope, contract: {
-    version: 1, objective: '只生成一张可恢复的作品封面图片候选；正式封面须另经作者明确采用', workflowKind: 'direct-generation',
+    version: 1, objective: copy.text('/source_27b12cbc893cf785b10ddb26'), workflowKind: 'direct-generation',
     scope: { projectId: scope.projectId, worldGroupId: null },
     permissions: { contextSourceKeys: [...WORK_COVER_SOURCES_V1], writeTargets: [{ table: 'works', fields: ['coverImage'], mode: 'candidate-only' }] },
     runtimeBindingHash: route.routeHash, executionBindings: [{ stepId: STEP, ...createAgentSkillExecutionBindingV1(skill), formalEntry }],
