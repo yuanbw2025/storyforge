@@ -103,15 +103,15 @@ describe('SFQA-062 · scoped state diff adoption', () => {
     let release!: () => void, ready!: () => void
     const gate = new Promise<void>(resolve => { release = resolve })
     const reached = new Promise<void>(resolve => { ready = resolve })
-    const original = scopes.resolveScopeLike
-    vi.spyOn(scopes, 'resolveScopeLike').mockImplementationOnce(async input => {
-      const resolved = await original(input)
+    const original = scopes.resolveScope
+    vi.spyOn(scopes, 'resolveScope').mockImplementationOnce(async (...args) => {
+      const resolved = await original(...args)
       ready(); await gate
       return resolved
     })
     const candidate = structuredClone(diffs)
     const adopting = useStateCardStore.getState().applyDiffs(f.a, candidate)
-    await reached
+    await Promise.race([reached, adopting.then(() => { throw new Error('State adoption missed the scope check') })])
     await db.projects.update(f.a.projectId, { activeWorkId: f.b.workId })
     await useStateCardStore.getState().loadAll(f.b)
     const displayedB = useStateCardStore.getState().cards
