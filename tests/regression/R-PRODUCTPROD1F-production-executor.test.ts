@@ -4140,6 +4140,7 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
         audio: [],
       }
       requirements.visual[3].prompt = "River holds O'Brien's scarf."
+      requirements.visual[5].prompt = "R-19 指针停在「X」位置，表盘刻有潮位刻度"
       const source = JSON.stringify({ job, anchors, requirements })
       const result = parseProductMediaRequirementsArtifactV2(requirements, job, anchors)
       const portrait = result.visual[1]
@@ -4150,11 +4151,21 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
       expect(result.visual[3].prompt).toContain(requirements.visual[3].prompt)
       const text = JSON.stringify(result.visual).split(authorNote).join('')
       expect(text).not.toMatch(/\p{Script=Han}|\/source_[a-f0-9]{24}|\{p\d+\}/u)
+      const item = result.visual[5].prompt
+      expect(item).toContain('R-19')
+      expect(item).toContain({
+        en: 'Abstract tide markings encircle the dial',
+        fr: 'Des graduations abstraites figurant les marées entourent le cadran',
+        de: 'Abstrakte Gezeitenmarkierungen umgeben das Zifferblatt',
+        it: 'Tacche astratte che rappresentano le maree circondano il quadrante',
+        es: 'Unas marcas abstractas de marea rodean la esfera',
+      }[locale])
       captures.add(portrait.prompt)
       if (locale === 'en') {
         expect(portrait.prompt).toContain('Depict only the locked character')
         expect(portrait.hardConstraints).toContain('Character identity: River · player · Navigator')
-        expect(result.visual[5].prompt).toContain('Depict only this one item')
+        expect(item).toContain('Depict only this one item')
+        expect(item).toContain('The needle deflects to the threshold of the abnormal range')
         expect(parseProductMediaRequirementsArtifactV2(result, job, anchors, null, 'frozen')).toEqual(result)
       }
       expect(JSON.stringify({ job, anchors, requirements })).toBe(source)

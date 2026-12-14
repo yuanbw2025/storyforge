@@ -2859,9 +2859,9 @@ export function productMediaCharacterPresentationConstraintV1(
 
 function glyphSafeTextAdventureItemPromptV1(prompt: string, locale?: LangCode): string {
   const normalized = prompt
-    .replace(/指针停在\s*[「『“"]?[^，。；\n」』”"]+[」』”"]?\s*位置/gu, '指针偏转至异常边界')
+    .replace(/指针停在\s*[「『“"]?[^，。；\n」』”"]+[」』”"]?\s*位置/gu, sfDefaultSourceText(locale, '/source_799431a26a46cbb4f4037c0b', '指针偏转至异常边界'))
     .replace(/(?:背面|正面|表面|柄部|匙身)?(?:刻有|刻满|刻着|写有|写满|写着|标有|印有|显示)[^，。；\n]*(?:字样|文字|名称|词句|铭文|符文|字符|字母|数字|人名|名字|姓名|名姓|标记)/gu, '')
-    .replace(/表盘刻有潮位刻度/gu, '表盘环绕抽象潮汐刻度线')
+    .replace(/表盘刻有潮位刻度/gu, sfDefaultSourceText(locale, '/source_e3175298ffaf48099679f919', '表盘环绕抽象潮汐刻度线'))
     .replace(/[「『“"][^」』”"]+[」』”"]/gu, sfDefaultSourceText(locale, '/source_67b967d979d361c17f13ab1e', '抽象无字标记'))
     .replace(/[，。；]{2,}/gu, '。')
     .trim()
