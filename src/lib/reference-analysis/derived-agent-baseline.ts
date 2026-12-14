@@ -203,7 +203,7 @@ function sourceStatement(baseline: ReferenceDerivedBaselineV1, locale: LangCode)
     copy.text('/source_fa5d38a1eea6f4b2b365624c', { p0: run.version, p1: run.status, p2: run.depth }),
     copy.text('/source_7e7f875cc0cffcaf825bdba3', { p0: run.sourceFilename }),
     copy.text('/source_7347ea9cd39ff7b7a38cf31e', { p0: run.fileHash }),
-    copy.text('/source_32fd1e40e83274119ca0777a', { p0: run.sourceKind, p1: run.usageScope, p2: copy.text(run.rightsConfirmed ? '/source_d91004e5dddcc3c956e39b25' : '/source_aa33a9fb2a56b1b4027c939a') }),
+    copy.text('/source_32fd1e40e83274119ca0777a', { p0: run.sourceKind, p1: run.usageScope, p2: run.rightsConfirmed ? copy.text('/source_d91004e5dddcc3c956e39b25') : copy.text('/source_aa33a9fb2a56b1b4027c939a') }),
     copy.text('/source_2da5a87041a46d3a4ec43eb9', { p0: run.rightsNote || copy.text('/source_0193b9e6f777d7fa3d073be9') }),
   ]
 }
@@ -224,7 +224,7 @@ export function formatReferenceDerivedBaselineV1(baseline: ReferenceDerivedBasel
       ])
   return [
     copy.text('/source_3f3ef5f3aadd624689bb5b31'),
-    copy.text('/source_02d902c880cd1a9b3d312f1b', { p0: copy.text(baseline.mode === 'summary' ? '/source_a5b9db40e2bde0d478772be8' : '/source_74e40ea6ce134b664441e1b0') }),
+    copy.text('/source_02d902c880cd1a9b3d312f1b', { p0: baseline.mode === 'summary' ? copy.text('/source_a5b9db40e2bde0d478772be8') : copy.text('/source_74e40ea6ce134b664441e1b0') }),
     ...sourceStatement(baseline, locale),
     '',
     ...body,

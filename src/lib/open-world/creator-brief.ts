@@ -6,7 +6,7 @@ import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopy
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
 import { estimateTokens } from '../ai/context-budget'
-import { TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1, isTextOpenWorldCreatorEndingCountV1 } from './creator-ending-count'
+import { TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_MESSAGE_V1, isTextOpenWorldCreatorEndingCountV1 } from './creator-ending-count'
 import { resolveRequestConfig, type ChatResult } from '../ai/client'
 import { computeKnownCostUsd } from '../ai/usage-log'
 import {
@@ -679,7 +679,7 @@ export async function saveTextOpenWorldCreatorBriefDraftV1(input: {
   await recheckSelection(requireSessionSelection(input.session))
   const draft = parseTextOpenWorldCreatorBriefDraftV1(input.draft)
   if (!isTextOpenWorldCreatorEndingCountV1(draft.scale.endings)) {
-    fail('ending-count', TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1)
+    fail('ending-count', TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_MESSAGE_V1)
   }
   const payload: CreatorBriefDraftEventV1 = {
     schema: 'storyforge.text-open-world-creator-brief-draft-event',
@@ -1242,7 +1242,7 @@ export async function confirmTextOpenWorldCreatorBriefV1(input: {
   await assertTextOpenWorldCreatorBriefLifecycleV1({ scope: input.session.scope, production, phase: 'revise' })
   const draft = parseTextOpenWorldCreatorBriefDraftV1(input.draft)
   if (!isTextOpenWorldCreatorEndingCountV1(draft.scale.endings)) {
-    fail('ending-count', TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1)
+    fail('ending-count', TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_MESSAGE_V1)
   }
   if (draft.unresolvedQuestions.length) fail('unresolved', new SfProjectCopyText("/source_b2641dc7e8b53d014db03ed8",'仍有未决问题；请回答、删除或转为明确接受的假设'))
   if (!input.acknowledgements.sourceIdentityReviewed

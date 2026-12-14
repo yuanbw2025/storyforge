@@ -88,19 +88,19 @@ import {
 } from '../../lib/agent/structured-output-pipeline'
 
 const failureLabels = {
-  save: '/source_e4892fe2cdf12bbf8c624130',
-  scope: '/source_4be2433f9a485e65de94fbfe',
-  context: '/source_6e10d01e699206b505cd2b64',
-  budget: '/source_61647679a411b048536eb197',
-  provider: '/source_43de42b3b4b7260e666905ca',
-  parse: '/source_32c191fccda2b058b1e4440d',
-  schema: '/source_06491e90eb6bbe553678701f',
-  gate: '/source_08fcd9f0316e59b30d4ce198',
-  candidate: '/source_ddc21923aa8f96304fe2c123',
-  stale: '/source_68a320dbbe739cd4d9ccd9db',
-  adoption: '/source_ea662601be98ece3e8b2da75',
-  terminal: '/source_551962c53f26231ed02565b3',
-} as const satisfies Record<HarnessFailureClassV1, string>
+  save: (locale: LangCode) => getProjectCopy(locale).text('/source_e4892fe2cdf12bbf8c624130'),
+  scope: (locale: LangCode) => getProjectCopy(locale).text('/source_4be2433f9a485e65de94fbfe'),
+  context: (locale: LangCode) => getProjectCopy(locale).text('/source_6e10d01e699206b505cd2b64'),
+  budget: (locale: LangCode) => getProjectCopy(locale).text('/source_61647679a411b048536eb197'),
+  provider: (locale: LangCode) => getProjectCopy(locale).text('/source_43de42b3b4b7260e666905ca'),
+  parse: (locale: LangCode) => getProjectCopy(locale).text('/source_32c191fccda2b058b1e4440d'),
+  schema: (locale: LangCode) => getProjectCopy(locale).text('/source_06491e90eb6bbe553678701f'),
+  gate: (locale: LangCode) => getProjectCopy(locale).text('/source_08fcd9f0316e59b30d4ce198'),
+  candidate: (locale: LangCode) => getProjectCopy(locale).text('/source_ddc21923aa8f96304fe2c123'),
+  stale: (locale: LangCode) => getProjectCopy(locale).text('/source_68a320dbbe739cd4d9ccd9db'),
+  adoption: (locale: LangCode) => getProjectCopy(locale).text('/source_ea662601be98ece3e8b2da75'),
+  terminal: (locale: LangCode) => getProjectCopy(locale).text('/source_551962c53f26231ed02565b3'),
+} satisfies Record<HarnessFailureClassV1, (locale: LangCode) => string>
 
 function errorMessage(error: unknown, locale: LangCode = getLang()): string {
   if (error instanceof LocalizedDomainError) return error.formatNative(locale)
@@ -157,7 +157,7 @@ async function classifiedFailurePayload(
   const failure = await classifyHarnessFailureV1(error, { stage })
   const structured = structuredOutputFailurePayload(error)
   const locale = getLang()
-  const label = getProjectCopy(locale).text(failureLabels[failure.failureClass])
+  const label = failureLabels[failure.failureClass](locale)
   return {
     message: locale === 'zh-CN' ? `【${label}】${errorMessage(error, locale)}` : `[${label}] ${errorMessage(error, locale)}`,
     payload: {

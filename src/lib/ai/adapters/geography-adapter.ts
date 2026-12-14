@@ -28,7 +28,7 @@ export const locationTypeLabels: Record<LocationType, ProjectCopyKey> = {
   building: '/source_1b2299f1f97fa6200160a53b', other: '/source_a49c2b845353beef18d2328c',
 }
 
-function locationType(copy: ReturnType<typeof getProjectCopy>, value: LocationType) {
+export function locationType(copy: ReturnType<typeof getProjectCopy>, value: LocationType) {
   return Object.prototype.hasOwnProperty.call(locationTypeLabels, value) ? copy.text(locationTypeLabels[value]) : value
 }
 

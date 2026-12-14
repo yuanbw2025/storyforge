@@ -56,12 +56,12 @@ export function NativeOnceAudio(props: { sessionId: number; cueKey: string; visi
   }, [generation, props.receipt?.generation, status, props.src, props.paused, setError]) // eslint-disable-line react-hooks/exhaustive-deps
   const unknown = status === 'requested' && generation === null && starts.current.size === 0
   const recover = unknown || status === 'failed' || !!error
-  const channelLabel = sfProjectCopy.text(({
-    bgm: '/source_50561faf3f5f0fbab3d0b9da',
-    ambience: '/source_52e81210f24c0a3533b1754a',
-    sfx: '/source_5e9d80d0e3c3953a8a5bc76a',
-    voice: '/source_41318cd30bbc3cc22ed43940',
-  } as const)[props.channel])
+  const channelLabel = ({
+    bgm: sfProjectCopy.text('/source_50561faf3f5f0fbab3d0b9da'),
+    ambience: sfProjectCopy.text('/source_52e81210f24c0a3533b1754a'),
+    sfx: sfProjectCopy.text('/source_5e9d80d0e3c3953a8a5bc76a'),
+    voice: sfProjectCopy.text('/source_41318cd30bbc3cc22ed43940'),
+  } as const)[props.channel]
   return <div className="avg-once-audio-transport" data-cue={props.cueKey} data-status={status ?? 'loading'}>
     <audio ref={audio} src={props.src} preload="auto" data-channel={props.channel} data-generation={generation ?? ''} />
     {recover && <div className="avg-voice-recovery" role="status" aria-label={sfProjectCopy.text("/source_2a8bd20f368f321db6224135", {p0: (`${(channelLabel)}`)})}><strong>{channelLabel}</strong><span>{error || (unknown ? <SfProjectMessage2 id="/source_3feb0f85e95112766ea5d66c" /> : props.receipt?.reason)}</span>

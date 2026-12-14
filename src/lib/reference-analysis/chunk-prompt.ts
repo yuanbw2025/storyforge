@@ -30,7 +30,7 @@ export function referenceChunkMessages(args: ReferenceChunkInput): ChatMessage[]
     copy.text('/source_d62b5f4fbcf82dcc8cc8897c', { p0: referenceDimensionLabel(locale, key) }),
   ]))
   return [
-    { role: 'system', content: copy.text('/source_bffa762cf3fc9ac0dd9665f3', { p0: copy.text('/source_c9dcb24cfcb5291eca4cf721'), p1: JSON.stringify({ ...contract, rawExcerpt: copy.text('/source_19fe6746e6431f197c19f735') }), p2: copy.text(depth === 'deep' ? '/source_a8f2ea14d86e3a14680302b3' : '/source_b0c96a3787c0621bf0e40303') }) },
+    { role: 'system', content: copy.text('/source_bffa762cf3fc9ac0dd9665f3', { p0: copy.text('/source_c9dcb24cfcb5291eca4cf721'), p1: JSON.stringify({ ...contract, rawExcerpt: copy.text('/source_19fe6746e6431f197c19f735') }), p2: depth === 'deep' ? copy.text('/source_a8f2ea14d86e3a14680302b3') : copy.text('/source_b0c96a3787c0621bf0e40303') }) },
     { role: 'user', content: copy.text('/source_ade6f634e47d56a85bef598e', { p0: ref.title, p1: ref.author || unknown, p2: ref.type, p3: ref.genre || unknown, p4: chunk.index + 1, p5: totalChunks, p6: chunk.label || copy.text('/source_9054ed4fa3c3f54e59d613ac'), p7: chunk.startChar ?? unknown, p8: chunk.endChar ?? unknown, p9: chunk.text }) },
   ]
 }

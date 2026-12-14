@@ -338,7 +338,7 @@ export async function commitNarrativeAnnotationFromAdoptV1(input: AdoptInput): P
     const assertAtomic = (phase: string) => {
       if (!transaction.active || Dexie.currentTransaction !== transaction) {
         if (transaction.active) transaction.abort()
-        fail(new ProjectCopyText('/source_6703adfb4a84435fab74676d', '采纳事务边界丢失，已停止写入：' + phase, { p0: phase }))
+        fail(new ProjectCopyText('/source_6703adfb4a84435fab74676d', `采纳事务边界丢失，已停止写入：${phase}`, { p0: phase }))
       }
     }
     let snapshot = await readVerifiedAgentRunInTransactionV1(scope, proof.runId)

@@ -40,9 +40,9 @@ export function readReferenceDerivedPromptTemplateV1(
   return Object.freeze({
     version: 'reference-derived-v1',
     mode,
-    system: copy.text(summary ? '/source_34840a58cbf09b0308b37e91' : '/source_69ea1715d2cc352e05e3da8b'),
-    task: copy.text(summary ? '/source_7e9a84518876c8e0c0a3459d' : '/source_cb1857eba35580d923b31eb4'),
-    outputContract: copy.text(summary ? '/source_2050b798bb7a47d5d2d713b3' : '/source_3f28863de42312e6c7d22710'),
+    system: summary ? copy.text('/source_34840a58cbf09b0308b37e91') : copy.text('/source_69ea1715d2cc352e05e3da8b'),
+    task: summary ? copy.text('/source_7e9a84518876c8e0c0a3459d') : copy.text('/source_cb1857eba35580d923b31eb4'),
+    outputContract: summary ? copy.text('/source_2050b798bb7a47d5d2d713b3') : copy.text('/source_3f28863de42312e6c7d22710'),
   })
 }
 

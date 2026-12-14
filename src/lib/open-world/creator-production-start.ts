@@ -36,7 +36,7 @@ import {
   parseTextOpenWorldCreatorSourceBindingV1,
   verifyTextOpenWorldCreatorBriefV1,
 } from './creator-brief-persistence'
-import { TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_V1, TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1, isTextOpenWorldCreatorEndingCountV1 } from './creator-ending-count'
+import { TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_MESSAGE_V1 as endingCountError, isTextOpenWorldCreatorEndingCountV1 } from './creator-ending-count'
 import { verifyTextOpenWorldCreatorProductionPreflightConfirmationV1 } from './creator-production-preflight'
 import { createTextOpenWorldProductionPlanV1 } from './production-contract'
 import { TEXT_OPEN_WORLD_SOURCE_PIN_LIMITS_V1 } from './source-pin-contract'
@@ -56,16 +56,12 @@ const STABLE_KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 // imports Creator parsers transitively and may still be initializing here.
 const MAX_SOURCE_TOTAL_CHARS = TEXT_OPEN_WORLD_SOURCE_PIN_LIMITS_V1.maximumTotalChars
 
-const endingCountError = new ProjectCopyText('/source_02c725f7e4ef7152cff234ea', TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1, {
-  p0: TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_V1.minimum, p1: TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_V1.maximum,
-})
-
 function fail(message: string | ProjectCopyFragment): never {
   throw new ProjectCopyDiagnosticError(message, '[text-open-world-creator-start] ')
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(new ProjectCopyText('/source_e6d38577daace9ae48188f55', label + ' 必须是对象', { p0: label }))
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(new ProjectCopyText('/source_7cf1621755353d73468f17f0', `${label} 必须是对象`, { p0: label }))
   return value as Record<string, unknown>
 }
 
@@ -73,34 +69,34 @@ function exactKeys(value: Record<string, unknown>, keys: readonly string[], labe
   const actual = Object.keys(value).sort()
   const expected = [...keys].sort()
   if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) {
-    fail(new ProjectCopyText('/source_af199aad8ee00832bda97497', label + ' 字段不精确', { p0: label }))
+    fail(new ProjectCopyText('/source_af199aad8ee00832bda97497', `${label} 字段不精确`, { p0: label }))
   }
 }
 
 function stableKey(value: unknown, label: string): string {
-  if (typeof value !== 'string' || !STABLE_KEY.test(value)) fail(new ProjectCopyText('/source_0efe6b06abd8fcb0c703451f', label + ' 不是稳定 key', { p0: label }))
+  if (typeof value !== 'string' || !STABLE_KEY.test(value)) fail(new ProjectCopyText('/source_0efe6b06abd8fcb0c703451f', `${label} 不是稳定 key`, { p0: label }))
   return value
 }
 
 function hash(value: unknown, label: string): string {
-  if (typeof value !== 'string' || !isSha256Hash(value)) fail(new ProjectCopyText('/source_3bee7b32593de19731b470a2', label + ' 不是 SHA-256', { p0: label }))
+  if (typeof value !== 'string' || !isSha256Hash(value)) fail(new ProjectCopyText('/source_3bee7b32593de19731b470a2', `${label} 不是 SHA-256`, { p0: label }))
   return value
 }
 
 function positiveInteger(value: unknown, label: string): number {
-  if (!Number.isSafeInteger(value) || Number(value) < 1) fail(new ProjectCopyText('/source_297411e126a7e0d1e12ac064', label + ' 必须是正整数', { p0: label }))
+  if (!Number.isSafeInteger(value) || Number(value) < 1) fail(new ProjectCopyText('/source_297411e126a7e0d1e12ac064', `${label} 必须是正整数`, { p0: label }))
   return Number(value)
 }
 
 function nonNegativeInteger(value: unknown, label: string): number {
-  if (!Number.isSafeInteger(value) || Number(value) < 0) fail(new ProjectCopyText('/source_43288debe6f94314498df54f', label + ' 必须是非负整数', { p0: label }))
+  if (!Number.isSafeInteger(value) || Number(value) < 0) fail(new ProjectCopyText('/source_43288debe6f94314498df54f', `${label} 必须是非负整数`, { p0: label }))
   return Number(value)
 }
 
 function normalizedText(value: unknown, label: string, maximum: number, allowEmpty = false): string {
-  if (typeof value !== 'string') fail(new ProjectCopyText('/source_105f4c9e14088064ffa0f788', label + ' 必须是字符串', { p0: label }))
+  if (typeof value !== 'string') fail(new ProjectCopyText('/source_105f4c9e14088064ffa0f788', `${label} 必须是字符串`, { p0: label }))
   const result = value.trim().normalize('NFC')
-  if ((!allowEmpty && !result) || result.length > maximum) fail(new ProjectCopyText('/source_cf7a17e1a1147277c73b3e4b', label + ' 为空或过长', { p0: label }))
+  if ((!allowEmpty && !result) || result.length > maximum) fail(new ProjectCopyText('/source_cf7a17e1a1147277c73b3e4b', `${label} 为空或过长`, { p0: label }))
   return result
 }
 

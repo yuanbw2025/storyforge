@@ -264,7 +264,7 @@ function contract(scope: WorkspaceScope, request: ReferenceDerivedRequestV1) {
   const field = outputField(request.mode)
   return {
     version: 1 as const,
-    objective: copy.text('/source_5cc380961749b158adfc2a21', { p0: request.runId, p1: copy.text(request.mode === 'summary' ? '/source_6dc3f863ceff95f51ea09dab' : '/source_1e13b8f4021aafcf64cbb50a') }),
+    objective: copy.text('/source_5cc380961749b158adfc2a21', { p0: request.runId, p1: request.mode === 'summary' ? copy.text('/source_6dc3f863ceff95f51ea09dab') : copy.text('/source_1e13b8f4021aafcf64cbb50a') }),
     workflowKind: 'generate-verify-revise' as const,
     scope: { projectId: scope.projectId, worldGroupId: null },
     permissions: {

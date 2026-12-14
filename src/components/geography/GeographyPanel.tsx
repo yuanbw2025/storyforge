@@ -13,7 +13,7 @@ import { useWorldGroupStore } from '../../stores/world-group'
 import WorldGroupSwitcher from '../world-group/WorldGroupSwitcher'
 import { useAIStream } from '../../hooks/useAIStream'
 import { createAISessionKey } from '../../stores/ai-generation-session'
-import { buildConceptMapPrompt, buildImageMapPrompt, locationTypeLabels } from '../../lib/ai/adapters/geography-adapter'
+import { buildConceptMapPrompt, buildImageMapPrompt, locationType, locationTypeLabels } from '../../lib/ai/adapters/geography-adapter'
 import type { Project, Location, LocationType } from '../../lib/types'
 import { nanoid } from '../../lib/utils/id'
 import { sanitizeSvg } from '../../lib/utils/sanitize-svg'
@@ -53,7 +53,7 @@ export default function GeographyPanel({ project }: Props) {
 
 function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupId: number | null }) {
   const sfProjectCopy = useSfProjectCopy()
-  const locationTypes = (Object.keys(locationTypeLabels) as LocationType[]).map(value => ({ value, label: sfProjectCopy.text(locationTypeLabels[value]) }))
+  const locationTypes = (Object.keys(locationTypeLabels) as LocationType[]).map(value => ({ value, label: locationType(sfProjectCopy, value) }))
 
   const confirmedMode = useContext(AuthorRecordSaveScopeV1) !== null
   const activeWork = useActiveWork(project)

@@ -10,8 +10,8 @@ import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from '../i18n
  */
 // Vite URL import — pdfjs 的 worker 必须走 URL 引入（仅 URL 字符串，不进主包）
 import { parseCsvGridV1, type CsvGridV1 } from './import/csv-grid'
-import { XLSX_MAX_FILE_BYTES_V1, XLSX_FORMAT_NOTICE } from './import/xlsx-text'
-import { DOCX_STRUCTURE_NOTICE_V1, type DocxStructureV1 } from './import/docx-structure'
+import { XLSX_MAX_FILE_BYTES_V1, XLSX_FORMAT_NOTICE, xlsxFormatMessage } from './import/xlsx-text'
+import { docxStructureMessage, DOCX_STRUCTURE_NOTICE_V1, type DocxStructureV1 } from './import/docx-structure'
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.mjs?url'
 
 // pdfjs / mammoth 体积大（~870KB）且仅在用户导入文件时才需要，改为动态导入按需加载，
@@ -73,21 +73,28 @@ export const TEXT_LAYER_MIN_TOTAL_UNITS_V1 = 32
  * 不作为空白判定的唯一依据，但会进报告，避免"有文字层却几乎读不到"。 */
 export const TEXT_LAYER_SPARSE_PAGE_UNITS_V1 = 8
 /** 032-L1-a 固定文案：作者侧必须看到的同一句话，不在组件里各写一份。 */
-export const NO_TEXT_LAYER_NOTICE_V1 = '未识别到可复制文本，已保留原件；请另附可复制文本或人工录入'
-const PDF_FORMAT_NOTICE = 'PDF 仅提取可复制文字；多栏阅读顺序、表格结构、图片和排版请对照原件。扫描页不自动 OCR，不保证逐字保真。'
-const wordPrefix = 'Word 转换提示：'
-const structurePrefix = 'Word 结构对照未能生成：'
-const structureSuffix = '。原纯文本未改动，请对照原件。'
+const noTextLayerMessage = new ProjectCopyText('/source_9f118200bb677c4f24c5224f', '未识别到可复制文本，已保留原件；请另附可复制文本或人工录入')
+export const NO_TEXT_LAYER_NOTICE_V1 = noTextLayerMessage.original
+const pdfFormatMessage = new ProjectCopyText('/source_7422021fb5814c221937bc30', 'PDF 仅提取可复制文字；多栏阅读顺序、表格结构、图片和排版请对照原件。扫描页不自动 OCR，不保证逐字保真。')
+const PDF_FORMAT_NOTICE = pdfFormatMessage.original
+const wordNotice = (detail: string) => new ProjectCopyText('/source_9616d1a8924eaca22b920175', `Word 转换提示：${detail}`, { p0: detail })
+const structureNotice = (detail: string) => new ProjectCopyText('/source_8eda5d49239b992585fe79f2', `Word 结构对照未能生成：${detail}。原纯文本未改动，请对照原件。`, { p0: detail })
+const wordPrefix = wordNotice('').original
+const [structurePrefix, structureSuffix] = structureNotice('{p0}').original.split('{p0}')
 
 /** Only parser-generated notices are passed here. Do not translate extracted
  * document text, filenames or diagnostics supplied by conversion libraries. */
 export function importFormatNotice(notice: string): string | ProjectCopyText {
-  if (notice === PDF_FORMAT_NOTICE) return new ProjectCopyText('/source_7422021fb5814c221937bc30', notice)
-  if (notice === XLSX_FORMAT_NOTICE) return new ProjectCopyText('/source_6bd44daa989d098ccd1be02e', notice)
-  if (notice === DOCX_STRUCTURE_NOTICE_V1) return new ProjectCopyText('/source_d632a845b93622a4946be217', notice)
-  if (notice.startsWith(wordPrefix)) return new ProjectCopyText('/source_9616d1a8924eaca22b920175', notice, { p0: notice.slice(wordPrefix.length) })
+  if (notice === PDF_FORMAT_NOTICE) return pdfFormatMessage
+  if (notice === XLSX_FORMAT_NOTICE) return xlsxFormatMessage
+  if (notice === DOCX_STRUCTURE_NOTICE_V1) return docxStructureMessage
+  if (notice.startsWith(wordPrefix)) {
+    const detail = notice.slice(wordPrefix.length)
+    return wordNotice(detail)
+  }
   if (notice.startsWith(structurePrefix) && notice.endsWith(structureSuffix)) {
-    return new ProjectCopyText('/source_8eda5d49239b992585fe79f2', notice, { p0: notice.slice(structurePrefix.length, -structureSuffix.length) })
+    const detail = notice.slice(structurePrefix.length, -structureSuffix.length)
+    return structureNotice(detail)
   }
   return notice
 }
@@ -154,7 +161,7 @@ export function textLayerReportMessageV1(input: {
   const name = input.filename || new ProjectCopyText('/source_86bd1698c33380e330e27064', '未命名')
   return new ProjectCopyText('/source_09dc1b196a1c74ae6b5efbe6',
     `${NO_TEXT_LAYER_NOTICE_V1}（文件 ${name} · ${mb} MB${pages} · 状态 ${status}）`, {
-      p0: new ProjectCopyText('/source_9f118200bb677c4f24c5224f', NO_TEXT_LAYER_NOTICE_V1),
+      p0: noTextLayerMessage,
       p1: name, p2: mb, p3: pages, p4: status,
     })
 }

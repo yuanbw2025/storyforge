@@ -1,6 +1,6 @@
 import { getLang, type LangCode } from '../../../i18n'
 import { getProjectCopy } from '../../../i18n/project-copy-browser'
-import { locationTypeLabels } from './geography-adapter'
+import { locationType } from './geography-adapter'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 /**
@@ -95,7 +95,7 @@ export function buildVoronoiMapPrompt(
   const locationList = locations.length > 0
     ? locations
         .map(l => {
-          const kind = copy.text(locationTypeLabels[l.type])
+          const kind = locationType(copy, l.type)
           const description = l.description || copy.text('/source_cb8266069d0c544590526d08')
           return locale === 'zh-CN' ? `- ${l.name}（${kind}）：${description}` : `- ${l.name} (${kind}): ${description}`
         })

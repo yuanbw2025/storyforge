@@ -77,5 +77,5 @@ export async function recoverLongformPhaseHandoffV1(scope: WorkspaceScope, conve
   if (restored.snapshot.projection.state !== 'completed') return
   const continued = await publishLongformContinuationV1(scope, runId)
   const messages = await prepareMasterChapterPostAdoptionV1({ scope, runId, prepareOnly: true })
-  await appendAgentEvent({ projectId: scope.projectId, scope, conversationId, kind: 'message', role: 'assistant', content: [getProjectCopy().text(continued ? '/source_beaf1eb212faadbc11e7cff1' : '/source_b5e2881feecba7a35cc3ed2a'), ...messages].join('\n'), payload: { type: 'longform-phase-handoff-v1', handoffRunId: runId } })
+  await appendAgentEvent({ projectId: scope.projectId, scope, conversationId, kind: 'message', role: 'assistant', content: [continued ? getProjectCopy().text('/source_beaf1eb212faadbc11e7cff1') : getProjectCopy().text('/source_b5e2881feecba7a35cc3ed2a'), ...messages].join('\n'), payload: { type: 'longform-phase-handoff-v1', handoffRunId: runId } })
 }

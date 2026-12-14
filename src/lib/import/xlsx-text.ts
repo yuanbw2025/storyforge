@@ -11,7 +11,8 @@ const MAX_CELLS = 200_000
 const MAIN = ['http://schemas.openxmlformats.org/spreadsheetml/2006/main', 'http://purl.oclc.org/ooxml/spreadsheetml/main']
 const REL = ['http://schemas.openxmlformats.org/officeDocument/2006/relationships/', 'http://purl.oclc.org/ooxml/officeDocument/relationships/']
 const PACKAGE_REL = 'http://schemas.openxmlformats.org/package/2006/relationships'
-const NOTICE = 'XLSX：保留工作表、单元格坐标和合并区域；公式仅保留原式与缓存值，不重新计算。数值与日期保留底层原值和样式编号；图片、图表、批注及排版未提取，请对照原件。'
+export const xlsxFormatMessage = new SfProjectCopyText('/source_6bd44daa989d098ccd1be02e', 'XLSX：保留工作表、单元格坐标和合并区域；公式仅保留原式与缓存值，不重新计算。数值与日期保留底层原值和样式编号；图片、图表、批注及排版未提取，请对照原件。')
+const NOTICE = xlsxFormatMessage.original
 export { NOTICE as XLSX_FORMAT_NOTICE }
 type Entry = { size: number; crc: number }
 

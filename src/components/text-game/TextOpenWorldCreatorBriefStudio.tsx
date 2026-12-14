@@ -9,7 +9,7 @@ import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProject
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
-import { TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_V1, TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1, isTextOpenWorldCreatorEndingCountV1 } from '../../lib/open-world/creator-ending-count'
+import { TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_V1, isTextOpenWorldCreatorEndingCountV1 } from '../../lib/open-world/creator-ending-count'
 import {
   AlertTriangle,
   ArrowLeft,
@@ -411,7 +411,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
             aria-invalid={!endingCountReady} aria-describedby={endingCountReady ? undefined : 'tow-ending-count-error'}
             className="mt-1 w-full rounded-lg border border-border bg-bg-base px-3 py-2 text-sm"
             onChange={event => updateScale({ endings: Number(event.target.value) })} />), p1: (!endingCountReady && <span id="tow-ending-count-error" className="mt-1 block text-text-muted">
-            {TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1}
+            {sfProjectCopy3.text('/source_02c725f7e4ef7152cff234ea', { p0: TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_V1.minimum, p1: TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_V1.maximum })}
           </span>)}} /></label>
         <label className="space-y-1.5 text-xs font-medium" htmlFor="tow-threads"><SfProjectMessage id="/source_3904c54b82f64c854af9dddd" params={{p0: (<input id="tow-threads" type="number" min={0} max={30} value={draft.scale.significantStorylines}
             className="mt-1 w-full rounded-lg border border-border bg-bg-base px-3 py-2 text-sm"

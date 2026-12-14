@@ -98,6 +98,46 @@ function parts(value: unknown): OwnedPart[] | undefined {
   }
   return result
 }
+// Only previously validated receipt templates reach this switch. Literal lookups let
+// the source checker compare every parameter set with the master table.
+function renderResult(locale: LangCode, key: ResultKey, values: MessageParams): string {
+  const copy = readPreparedProjectCopy(locale)
+  switch (key) {
+    case '/source_b5faa4096752d13d86f31e08': return copy.text('/source_b5faa4096752d13d86f31e08')
+    case '/source_3f70c48b92af379492bb9a30': return copy.text('/source_3f70c48b92af379492bb9a30')
+    case '/source_ad0172013f0275934b04aa6e': return copy.text('/source_ad0172013f0275934b04aa6e')
+    case '/source_f454e49f039201a99b134669': return copy.text('/source_f454e49f039201a99b134669')
+    case '/source_090af7ab41104f1e9d53d9f5': return copy.text('/source_090af7ab41104f1e9d53d9f5')
+    case '/source_196b33d795f6120ddb3b4011': return copy.text('/source_196b33d795f6120ddb3b4011', { p0: values.p0 })
+    case '/source_4b8326f2791b5837bbc8db18': return copy.text('/source_4b8326f2791b5837bbc8db18', { p0: values.p0 })
+    case '/source_1020261502b74ee5009fe490': return copy.text('/source_1020261502b74ee5009fe490', { p0: values.p0 })
+    case '/source_47090d1fdfb06b0f08a38b20': return copy.text('/source_47090d1fdfb06b0f08a38b20', { p0: values.p0 })
+    case '/source_2bb2d5d51dfd1869441ecee9': return copy.text('/source_2bb2d5d51dfd1869441ecee9', { p0: values.p0 })
+    case '/source_110be666f01c37767f475b0e': return copy.text('/source_110be666f01c37767f475b0e', { p0: values.p0 })
+    case '/source_a5532d7d6aa6551483d5f0d7': return copy.text('/source_a5532d7d6aa6551483d5f0d7', { p0: values.p0 })
+    case '/source_00847e2cf0b111759f400d27': return copy.text('/source_00847e2cf0b111759f400d27', { p0: values.p0 })
+    case '/source_5961c40e912187b30ce016b6': return copy.text('/source_5961c40e912187b30ce016b6', { p0: values.p0 })
+    case '/source_c0154731658f6ead1937a50b': return copy.text('/source_c0154731658f6ead1937a50b')
+    case '/source_b5e0b44f8f7e0ea6e2482d74': return copy.text('/source_b5e0b44f8f7e0ea6e2482d74')
+    case '/source_e78bb0d134f4ca22bda8135e': return copy.text('/source_e78bb0d134f4ca22bda8135e')
+    case '/source_2f29551192631a6e204cab7c': return copy.text('/source_2f29551192631a6e204cab7c')
+    case '/source_8795a6f8db215bcbc6138cdc': return copy.text('/source_8795a6f8db215bcbc6138cdc')
+    case '/source_5a8bf7cd52cf562dd922cd91': return copy.text('/source_5a8bf7cd52cf562dd922cd91')
+    case '/source_3fe1812d0e2256b35c04b50f': return copy.text('/source_3fe1812d0e2256b35c04b50f')
+    case '/source_00ee353704ea5f46aa32fc16': return copy.text('/source_00ee353704ea5f46aa32fc16')
+    case '/source_b246bed9db1769f62067e243': return copy.text('/source_b246bed9db1769f62067e243')
+    case '/source_69a2b6206b8e5192f3a0558c': return copy.text('/source_69a2b6206b8e5192f3a0558c')
+    case '/source_9a0dfbb24169da2bae3799da': return copy.text('/source_9a0dfbb24169da2bae3799da', { p0: values.p0, p1: values.p1 })
+    case '/source_099e87744d6043148ee68a95': return copy.text('/source_099e87744d6043148ee68a95')
+    case '/source_92b8b222b55ee936e012aac4': return copy.text('/source_92b8b222b55ee936e012aac4', { p0: values.p0 })
+    case '/source_dc8c2c59b10041b740b6144c': return copy.text('/source_dc8c2c59b10041b740b6144c', { p0: values.p0, p1: values.p1 })
+    case '/source_4739c057a8e115002c91c580': return copy.text('/source_4739c057a8e115002c91c580', { p0: values.p0, p1: values.p1 })
+    case '/source_d47acb2d3b9794928324e13f': return copy.text('/source_d47acb2d3b9794928324e13f')
+    case '/source_2e1c724e9b21f849b58f76f8': return copy.text('/source_2e1c724e9b21f849b58f76f8')
+    case '/source_5dfc329ea3e612f4f4ec6436': return copy.text('/source_5dfc329ea3e612f4f4ec6436', { p0: values.p0 })
+  }
+}
+
 function render(locale: LangCode, items: OwnedPart[]): MasterSystemMessageProjectionV1 {
   const chunks: MessagePart[][] = []
   for (const { key, params } of items) {
@@ -120,19 +160,19 @@ function render(locale: LangCode, items: OwnedPart[]): MasterSystemMessageProjec
     } else if (key === '/source_5961c40e912187b30ce016b6') {
       const mode = values.p0
       if (mode === 'single' || mode === 'multiworld') {
-        values.p0 = copy.text(mode === 'multiworld' ? '/source_314f3cb1618743f70ee69baf' : '/source_594b66ce55e4c99bba30563b')
+        values.p0 = mode === 'multiworld' ? copy.text('/source_314f3cb1618743f70ee69baf') : copy.text('/source_594b66ce55e4c99bba30563b')
       } else if (mode === 'organize' || mode === 'compare' || mode === 'deepen' || mode === 'position-open' || mode === 'position-defined') {
         values.p0 = displayInspirationUI(locale, mode === 'position-open' ? 'mode_position_open'
           : mode === 'position-defined' ? 'mode_position_defined' : `mode_${mode}`)
       }
     } else if (key === '/source_9a0dfbb24169da2bae3799da') {
-      values.p0 = copy.text(values.p0 === 'history' ? '/source_ed765ef62edc158375a13c2d' : '/source_16b7568de4799d09bbbb19f5')
+      values.p0 = values.p0 === 'history' ? copy.text('/source_ed765ef62edc158375a13c2d') : copy.text('/source_16b7568de4799d09bbbb19f5')
     } else if (key === '/source_92b8b222b55ee936e012aac4' || key === '/source_dc8c2c59b10041b740b6144c' || key === '/source_4739c057a8e115002c91c580') {
       // Re-render the preceding result before applying a follow-up template.
       if (!chunks.length || values.p0 !== '') throw new MessageContractError('I18N_INVALID_MESSAGE_PRESENTATION', locale, key)
       values.p0 = chunks.pop()!.map(part => part.text).join('')
     }
-    chunks.push([{ kind: 'literal', text: copy.text(key, values).trim() }])
+    chunks.push([{ kind: 'literal', text: renderResult(locale, key, values).trim() }])
   }
   return { chunks, text: chunks.map(chunk => chunk.map(part => part.text).join('')).join(' ') }
 }
