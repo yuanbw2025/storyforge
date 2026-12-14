@@ -309,7 +309,7 @@ export function compileInteractionModulesV1(input: ProductModuleCompilerInputV1)
     const settings = chat?.characters.find(c=>c.sourceKey===sourceCharacter?.resourceKey)
     const spoken = input.narrative.beats.filter(beat => beat.speakerKey === frozenCharacterKey)
       .slice(0, 12).map(beat => beat.text)
-    const reviewedVoice = projected ? composeChatRoleVoiceRulesV1(projected.voices[index], settings?.voiceRules ?? '', projected.roleProfiles[index]) : ''
+    const reviewedVoice = projected ? composeChatRoleVoiceRulesV1(projected.voices[index], settings?.voiceRules ?? '', projected.roleProfiles[index], input.brief.instructionLocale) : ''
     return {
       participantKey, characterKey: frozenCharacterKey,
       name: projected?.names[index] ?? sourceCharacter?.name ?? ((sfRuntimeP0) => sfRuntimeText(input.brief.instructionLocale, "/source_eb68852030e93bdb3d38bc95", `产品角色 ${sfRuntimeP0}`, {p0:sfRuntimeP0}))(`${(index + 1)}`),
@@ -464,7 +464,7 @@ function compileReviewedChatSource(input: Pick<ProductModuleCompilerInputV1, 'br
     }), ...(sourceUnits ? compileChatSourceUnitKnowledgeV1(sourceUnits, draft, sourceKeys, keys, participantKeys) : [])],
   }
   return {content,
-    roleProfiles: keys.map(key => {const profile = roleProfiles?.profiles.find(row => row.actorKey === key); return profile ? formatChatRoleProfileV1(profile) : ''}),
+    roleProfiles: keys.map(key => {const profile = roleProfiles?.profiles.find(row => row.actorKey === key); return profile ? formatChatRoleProfileV1(profile, input.brief.instructionLocale) : ''}),
     names: keys.map((key, index) => {
       const name = views[0].find(fragment => fragment.resourceKey === key && ['/name', '/atom/canonicalLabel'].includes(fragment.pointer))
       const value: unknown = name ? JSON.parse(name.valueJson) : null

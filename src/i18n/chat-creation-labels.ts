@@ -3,10 +3,10 @@ import type { ChatUpgradeBlockerV1 } from '../lib/character-interaction/release-
 import type { ChatRoleProfileCandidateV1 } from '../lib/character-interaction/role-profile'
 import type { CHAT_OPENING_CHECKS } from '../lib/character-interaction/situation-production-review'
 import { displayMasterUI } from './master-ui'
-import { projectCopyTranslator } from './project-copy'
+import { readPreparedProjectCopy } from './project-copy-value'
 
 export function chatRoleTraitLabels(locale: LangCode): Record<ChatRoleProfileCandidateV1['traits'][number]['kind'], string> {
-  const copy = projectCopyTranslator(locale)
+  const copy = readPreparedProjectCopy(locale)
   return {
     identity: copy.text('/source_7aff88c764573b0141e89adb'),
     value: displayMasterUI(locale, 'field_characters_values'),
@@ -18,7 +18,7 @@ export function chatRoleTraitLabels(locale: LangCode): Record<ChatRoleProfileCan
 }
 
 export function chatOpeningCheckLabels(locale: LangCode): Record<typeof CHAT_OPENING_CHECKS[number], string> {
-  const copy = projectCopyTranslator(locale)
+  const copy = readPreparedProjectCopy(locale)
   return {
     'seed-purpose': copy.text('/source_67d002b3c8f741fa214f18e4'),
     'role-motivation': copy.text('/source_c0db7373592a738691df1236'),
@@ -29,7 +29,7 @@ export function chatOpeningCheckLabels(locale: LangCode): Record<typeof CHAT_OPE
 }
 
 export function chatUpgradeBlockerLabels(locale: LangCode): Record<ChatUpgradeBlockerV1, string> {
-  const copy = projectCopyTranslator(locale)
+  const copy = readPreparedProjectCopy(locale)
   return {
     'different-product': copy.text('/source_c2793aadfa7b8687557878e6'),
     'unrelated-release': copy.text('/source_da84eadf408ce8bcb55b8dd9'),

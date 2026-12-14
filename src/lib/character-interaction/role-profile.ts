@@ -1,3 +1,7 @@
+import type { LangCode } from '../../i18n/catalog'
+import { chatRoleTraitLabels } from '../../i18n/chat-creation-labels'
+import { productProductionText } from '../../i18n/product-production'
+import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {canonicalStringify} from '../agent/run/hash'
@@ -135,12 +139,27 @@ export function validateChatRoleProfilesForSourceV1(value: unknown, draft: ChatS
   return set
 }
 
-export function formatChatRoleProfileV1(profile: ChatRoleProfileV1): string {
+export function formatChatRoleProfileV1(profile: ChatRoleProfileV1, locale?: LangCode): string {
+  if (locale !== undefined) {
+    const labels = chatRoleTraitLabels(locale)
+    const separator = productProductionText(locale, 'labelSeparator')
+    const traits = profile.candidate.traits.map(row => labels[row.kind] + separator + row.text).join('\n')
+    return readPreparedProjectCopy(locale).text('/source_bd35d457a1001de689540387', { p0: traits })
+  }
   return `作者审定的原文解读（产品私域整理，不是世界新增事实；不表示目标已经实现）：\n${profile.candidate.traits.map(row => `${CHAT_ROLE_TRAIT_LABELS[row.kind]}：${row.text}`).join('\n')}`
 }
 
 /** Source voice, author voice and approved interpretation are delivered together in full. */
-export function composeChatRoleVoiceRulesV1(sourceVoice: string, authorVoice: string, interpretation = ''): string {
+export function composeChatRoleVoiceRulesV1(sourceVoice: string, authorVoice: string, interpretation = '', locale?: LangCode): string {
+  if (locale !== undefined) {
+    const copy = readPreparedProjectCopy(locale)
+    return copy.text('/source_c0e60aa101075c498522c807', {
+      p0: copy.text('/source_e07b6e2cfc7dd294bbf8577b'),
+      p1: sourceVoice && locale !== 'zh-CN' ? '\n' + sourceVoice : sourceVoice,
+      p2: interpretation ? '\n' + interpretation : '',
+      p3: authorVoice,
+    })
+  }
   const instruction = '遵守已确认的身份、知识和动机；动机是意愿，不代表行动已经完成。不替玩家决定行动。'
   return `${instruction}${sourceVoice}${interpretation ? `\n${interpretation}` : ''}\n作者补充：${authorVoice}`
 }

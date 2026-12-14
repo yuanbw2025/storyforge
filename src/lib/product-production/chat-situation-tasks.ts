@@ -1,3 +1,5 @@
+import { characterInteractionText } from '../../i18n/character-interaction'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {CHAT_OPENING_REVIEW_KEY, assertChatOpeningReviewedV1, minimumChatOpeningReviewVersionV1} from '../character-interaction/situation-production-review'
@@ -60,6 +62,7 @@ export async function executeChatSituationDeterministicTaskV1(input: ProductProd
 }): Promise<ProductProductionTaskExecutionResultV1> {
   const startedAt = performance.now()
   const settings = options.brief.characterChat
+  const locale = options.brief.instructionLocale
   if (options.brief.intent.productType !== 'character-interaction' || settings?.version !== 3) fail(new SfProjectCopyText("/source_84893d6ae79606a4da057582",'情境制作需要聊天 v3 Brief'))
   const artifacts: ProductProductionTaskExecutionResultV1['artifacts'] = []
   if (input.task.taskKey === 'content.design') {
@@ -76,8 +79,8 @@ export async function executeChatSituationDeterministicTaskV1(input: ProductProd
       source: projected.content,
       participants: projected.participantKeys.map((participantKey, index) => ({
         participantKey, characterKey: projected.characterKeys[index], name: projected.names[index],
-        voiceRules: projected.roleProfiles[index] ? composeChatRoleVoiceRulesV1(projected.voices[index], settings.characters.find(c => c.sourceKey === projected.characterKeys[index])?.voiceRules ?? '', projected.roleProfiles[index])
-          : [projected.voices[index], settings.characters.find(c => c.sourceKey === projected.characterKeys[index])?.voiceRules].filter(Boolean).join('\n') || '按已确认的人物性格自然表达',
+        voiceRules: projected.roleProfiles[index] ? composeChatRoleVoiceRulesV1(projected.voices[index], settings.characters.find(c => c.sourceKey === projected.characterKeys[index])?.voiceRules ?? '', projected.roleProfiles[index], locale)
+          : [projected.voices[index], settings.characters.find(c => c.sourceKey === projected.characterKeys[index])?.voiceRules].filter(Boolean).join('\n') || formatProjectCopyText(locale, '/source_0d48e3d2ce795d8bd54e4392', '按已确认的人物性格自然表达'),
       })),
     }
     validateChatNarrativeProductionSourceV1(source)
@@ -98,7 +101,8 @@ export async function executeChatSituationDeterministicTaskV1(input: ProductProd
       {artifactKey: 'content.chat-selection', kind: 'product-design', payload: selection, quality: {authorSelected: true}, rights: {}},
       {artifactKey: 'content.product-module', kind: 'product-module', payload: {
         schema: 'storyforge.product-module-artifact', version: 1, productType: 'character-interaction',
-        interfaceStyle: settings.experience || '角色聊天', interactionNotes: ['角色按情境和自身目标行动，玩家可以拒绝、改道和休息'],
+        interfaceStyle: settings.experience || characterInteractionText(locale ?? 'zh-CN', 'chatPage4'),
+        interactionNotes: [formatProjectCopyText(locale, '/source_bf780ce0bc6d8661ae9afa15', '角色按情境和自身目标行动，玩家可以拒绝、改道和休息')],
         presentationPolicy: {pacing: 'balanced', transitionMs: 0, backgroundStrategy: 'none'},
       }, quality: {authorSelected: true}, rights: {}},
     )
