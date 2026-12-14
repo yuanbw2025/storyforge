@@ -1713,5 +1713,17 @@
   "chatAdvancedInstruction35": "con el refId de references de la dirección y cada hecho",
   "chatAdvancedInstruction36": "\nDevuelve un array options; cada elemento contiene optionKey, agency, development y checks, con cada propuesta y los cinco controles presentes una vez. Los controles contienen check, passed, reason y evidence.\nCada evidence contiene solo {{\"refId\":\"Identificador exacto de references\"}}. El sistema genera catálogo desde fuentes completas y propuesta; pointer y start/end indican ruta original y límites UTF-16. Texto íntegro en artifacts. No rellenes target, pointer, quote, inventes identificadores ni cites otras propuestas. El catálogo no da juicios, hechos o permisos; elige solo pruebas reales. Tras restaurar el texto siguen los controles de actor, conocimiento, primer paso y desarrollo.\nLas evidence de viable-agency/open-development seleccionan aparte dirección y todos los basisFact. adaptive exige otra dirección existente distinta de agency, no la misma reformulada. No cambies juicios semánticos para evitar errores de estructura; sin fundamento conserva null y fallo. No añadas contexto ni cambies fuentes de la propuesta.\nEl JSON Schema siguiente solo define formato. Devuelve JSON completo sin cercas Markdown, explicaciones ni campos adicionales.",
   "chatAdvancedInstruction37": "Si repair-feedback",
-  "chatAdvancedInstruction38": "\nJSON Schema de salida: "
+  "chatAdvancedInstruction38": "\nJSON Schema de salida: ",
+  "townMoodCalm": "En calma",
+  "townMoodBright": "De buen humor",
+  "townMoodTired": "Cansancio",
+  "townMoodUneasy": "Inquietud",
+  "townMoodUpset": "Malestar",
+  "mediaPose": "Pose del personaje",
+  "mediaExpression": "Expresión facial",
+  "mediaInterface": "Recurso de interfaz",
+  "mediaMusicTrack": "Música de fondo",
+  "mediaAmbientTrack": "Sonido ambiental",
+  "mediaEffectTrack": "Efecto de sonido",
+  "mediaVoiceTrack": "Doblaje"
 }

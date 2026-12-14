@@ -1713,5 +1713,17 @@
   "chatAdvancedInstruction35": "avec le refId de references pour la direction et chaque fait",
   "chatAdvancedInstruction36": "\nRetournez un tableau options ; chaque élément contient optionKey, agency, development et checks, chaque proposition et les cinq contrôles figurant une fois. Les contrôles contiennent check, passed, reason et evidence.\nChaque evidence contient seulement {{\"refId\":\"Identifiant exact de references\"}}. Le système crée le catalogue depuis les sources complètes et la proposition ; pointer et start/end indiquent chemin original et bornes UTF-16. Le texte intégral reste dans artifacts. Ne fournissez pas target, pointer ou quote, n'inventez pas d'identifiants et ne citez pas d'autres propositions. Le catalogue n'ajoute ni jugement, fait ou permission ; choisissez les références réellement probantes. Après restitution, les contrôles existants d'acteur, connaissance, premier pas et développement restent exécutés.\nLes evidence de viable-agency/open-development sélectionnent séparément leur direction et tous les basisFact. adaptive exige une direction existante différente de agency ; reformuler la même ne crée pas une autre méthode. Ne changez pas un jugement pour éviter une erreur structurelle ; sans preuve, gardez null et refus. N'ajoutez pas de contexte ni ne changez de source pour la proposition.\nLe JSON Schema ci-dessous définit seulement le format. Retournez le JSON complet sans balises Markdown, explications ni champs supplémentaires.",
   "chatAdvancedInstruction37": "Si repair-feedback",
-  "chatAdvancedInstruction38": "\nJSON Schema de sortie : "
+  "chatAdvancedInstruction38": "\nJSON Schema de sortie : ",
+  "townMoodCalm": "Calme",
+  "townMoodBright": "De bonne humeur",
+  "townMoodTired": "Fatigue",
+  "townMoodUneasy": "Inquiétude",
+  "townMoodUpset": "Contrariété",
+  "mediaPose": "Pose du personnage",
+  "mediaExpression": "Expression du visage",
+  "mediaInterface": "Élément d’interface",
+  "mediaMusicTrack": "Musique de fond",
+  "mediaAmbientTrack": "Son d’ambiance",
+  "mediaEffectTrack": "Effet sonore",
+  "mediaVoiceTrack": "Voix"
 }

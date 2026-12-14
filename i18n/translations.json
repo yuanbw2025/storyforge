@@ -31215,6 +31215,366 @@
       ", "
     ],
     [
+      "domain:community-sharing",
+      "/state_draft",
+      "草稿",
+      "Draft",
+      "Brouillon",
+      "Entwurf",
+      "Bozza",
+      "Borrador"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_suspended",
+      "已暂停",
+      "Suspended",
+      "Suspendu",
+      "Ausgesetzt",
+      "Sospeso",
+      "Suspendido"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_pending",
+      "待处理",
+      "Pending",
+      "En attente",
+      "Ausstehend",
+      "In attesa",
+      "Pendiente"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_accepted",
+      "已接受",
+      "Accepted",
+      "Acceptée",
+      "Angenommen",
+      "Accettata",
+      "Aceptada"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_waitlisted",
+      "候补中",
+      "On the waiting list",
+      "Sur liste d’attente",
+      "Auf der Warteliste",
+      "In lista d’attesa",
+      "En lista de espera"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_declined",
+      "已拒绝",
+      "Declined",
+      "Refusée",
+      "Abgelehnt",
+      "Rifiutata",
+      "Rechazada"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_confirmed",
+      "已确认出席",
+      "Attendance confirmed",
+      "Présence confirmée",
+      "Teilnahme bestätigt",
+      "Presenza confermata",
+      "Asistencia confirmada"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_no_show",
+      "未出席",
+      "No-show",
+      "Absence",
+      "Nicht erschienen",
+      "Assenza",
+      "Ausencia"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_replaced",
+      "已替补",
+      "Replaced",
+      "Remplacement effectué",
+      "Ersetzt",
+      "Sostituzione effettuata",
+      "Sustitución realizada"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_open",
+      "处理中",
+      "Open",
+      "En cours",
+      "Offen",
+      "In corso",
+      "En curso"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_dismissed",
+      "已驳回",
+      "Dismissed",
+      "Classé sans suite",
+      "Abgewiesen",
+      "Respinta",
+      "Desestimado"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_actioned",
+      "已采取措施",
+      "Action taken",
+      "Mesures prises",
+      "Maßnahmen ergriffen",
+      "Provvedimenti adottati",
+      "Medidas tomadas"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_appealed",
+      "已申诉",
+      "Appeal submitted",
+      "Recours déposé",
+      "Einspruch eingelegt",
+      "Ricorso presentato",
+      "Apelación presentada"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_resolved",
+      "已解决",
+      "Resolved",
+      "Résolu",
+      "Gelöst",
+      "Risolto",
+      "Resuelto"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_none",
+      "未采取措施",
+      "No action",
+      "Aucune mesure",
+      "Keine Maßnahme",
+      "Nessun provvedimento",
+      "Sin medidas"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_warning",
+      "警告",
+      "Warning",
+      "Avertissement",
+      "Verwarnung",
+      "Avvertimento",
+      "Advertencia"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_suspend",
+      "暂停使用",
+      "Suspension",
+      "Suspension",
+      "Sperrung",
+      "Sospensione",
+      "Suspensión"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_remove",
+      "移除",
+      "Removal",
+      "Suppression",
+      "Entfernung",
+      "Rimozione",
+      "Retirada"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_pending_verification",
+      "等待验证",
+      "Awaiting verification",
+      "En attente de vérification",
+      "Bestätigung ausstehend",
+      "In attesa di verifica",
+      "Verificación pendiente"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_verified",
+      "已验证",
+      "Verified",
+      "Vérifié",
+      "Bestätigt",
+      "Verificato",
+      "Verificado"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_restricted",
+      "受限",
+      "Restricted",
+      "Restreint",
+      "Eingeschränkt",
+      "Con restrizioni",
+      "Restringido"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_requested",
+      "已申请",
+      "Requested",
+      "Demande envoyée",
+      "Beantragt",
+      "Richiesta inviata",
+      "Solicitud enviada"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_submitted",
+      "已提交",
+      "Submitted",
+      "Envoyé",
+      "Eingereicht",
+      "Inviato",
+      "Enviado"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_paid",
+      "已付款",
+      "Paid",
+      "Paiement effectué",
+      "Bezahlt",
+      "Pagamento effettuato",
+      "Pago realizado"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_failed",
+      "失败",
+      "Failed",
+      "Échec",
+      "Fehlgeschlagen",
+      "Operazione non riuscita",
+      "Error"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_waiting_requester",
+      "等待申请人回复",
+      "Awaiting your reply",
+      "En attente de votre réponse",
+      "Ihre Antwort steht aus",
+      "In attesa della tua risposta",
+      "Esperando tu respuesta"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_waiting_support",
+      "等待客服回复",
+      "Awaiting support reply",
+      "En attente du service d’assistance",
+      "Antwort des Supports steht aus",
+      "In attesa di risposta dall’assistenza",
+      "Esperando la respuesta de soporte"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_closed",
+      "已关闭",
+      "Closed",
+      "Fermé",
+      "Geschlossen",
+      "Chiuso",
+      "Cerrado"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_executing",
+      "执行中",
+      "In progress",
+      "En cours",
+      "Wird ausgeführt",
+      "In corso",
+      "En curso"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_completed",
+      "已完成",
+      "Completed",
+      "Terminé",
+      "Abgeschlossen",
+      "Completato",
+      "Completado"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_legal_hold",
+      "依法暂停删除",
+      "Deletion on legal hold",
+      "Suppression suspendue pour motif juridique",
+      "Löschung aus rechtlichen Gründen ausgesetzt",
+      "Eliminazione sospesa per motivi legali",
+      "Eliminación suspendida por motivos legales"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_investigating",
+      "排查中",
+      "Investigating",
+      "En cours d’analyse",
+      "Wird untersucht",
+      "Indagine in corso",
+      "En investigación"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_identified",
+      "已定位问题",
+      "Issue identified",
+      "Problème identifié",
+      "Problem erkannt",
+      "Problema individuato",
+      "Problema identificado"
+    ],
+    [
+      "domain:community-sharing",
+      "/state_monitoring",
+      "监测中",
+      "Monitoring",
+      "Sous surveillance",
+      "Wird überwacht",
+      "Monitoraggio in corso",
+      "En seguimiento"
+    ],
+    [
+      "domain:community-sharing",
+      "/reviewedByName",
+      "审核人 {name}",
+      "Reviewed by {name}",
+      "Examen par {name}",
+      "Geprüft von {name}",
+      "Revisione di {name}",
+      "Revisión de {name}"
+    ],
+    [
+      "domain:community-sharing",
+      "/deletionReceipt",
+      "删除回执 {id}",
+      "Deletion receipt {id}",
+      "Reçu de suppression {id}",
+      "Löschbeleg {id}",
+      "Ricevuta di eliminazione {id}",
+      "Comprobante de eliminación {id}"
+    ],
+    [
       "domain:consistency-findings",
       "/categoryHeld",
       "物品持有连续性",
@@ -103805,6 +104165,126 @@
       "\nAusgabe-JSON-Schema: ",
       "\nJSON Schema di output: ",
       "\nJSON Schema de salida: "
+    ],
+    [
+      "domain:product-production",
+      "/townMoodCalm",
+      "平静",
+      "Calm",
+      "Calme",
+      "Ruhig",
+      "Calmo",
+      "En calma"
+    ],
+    [
+      "domain:product-production",
+      "/townMoodBright",
+      "愉快",
+      "Cheerful",
+      "De bonne humeur",
+      "Fröhlich",
+      "Di buon umore",
+      "De buen humor"
+    ],
+    [
+      "domain:product-production",
+      "/townMoodTired",
+      "疲惫",
+      "Tired",
+      "Fatigue",
+      "Müde",
+      "Stanchezza",
+      "Cansancio"
+    ],
+    [
+      "domain:product-production",
+      "/townMoodUneasy",
+      "不安",
+      "Uneasy",
+      "Inquiétude",
+      "Unruhig",
+      "Inquietudine",
+      "Inquietud"
+    ],
+    [
+      "domain:product-production",
+      "/townMoodUpset",
+      "心烦",
+      "Upset",
+      "Contrariété",
+      "Verärgert",
+      "Turbamento",
+      "Malestar"
+    ],
+    [
+      "domain:product-production",
+      "/mediaPose",
+      "角色姿势",
+      "Character pose",
+      "Pose du personnage",
+      "Figurenpose",
+      "Posa del personaggio",
+      "Pose del personaje"
+    ],
+    [
+      "domain:product-production",
+      "/mediaExpression",
+      "角色表情",
+      "Facial expression",
+      "Expression du visage",
+      "Gesichtsausdruck",
+      "Espressione del viso",
+      "Expresión facial"
+    ],
+    [
+      "domain:product-production",
+      "/mediaInterface",
+      "界面素材",
+      "Interface asset",
+      "Élément d’interface",
+      "Oberflächenelement",
+      "Elemento dell’interfaccia",
+      "Recurso de interfaz"
+    ],
+    [
+      "domain:product-production",
+      "/mediaMusicTrack",
+      "背景音乐",
+      "Background music",
+      "Musique de fond",
+      "Hintergrundmusik",
+      "Musica di sottofondo",
+      "Música de fondo"
+    ],
+    [
+      "domain:product-production",
+      "/mediaAmbientTrack",
+      "环境音",
+      "Ambient sound",
+      "Son d’ambiance",
+      "Umgebungsgeräusch",
+      "Suono ambientale",
+      "Sonido ambiental"
+    ],
+    [
+      "domain:product-production",
+      "/mediaEffectTrack",
+      "音效",
+      "Sound effect",
+      "Effet sonore",
+      "Soundeffekt",
+      "Effetto sonoro",
+      "Efecto de sonido"
+    ],
+    [
+      "domain:product-production",
+      "/mediaVoiceTrack",
+      "配音",
+      "Voice-over",
+      "Voix",
+      "Sprachaufnahme",
+      "Doppiaggio",
+      "Doblaje"
     ],
     [
       "domain:prompt-execution",

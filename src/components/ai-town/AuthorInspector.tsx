@@ -1,3 +1,5 @@
+import { useTranslation } from '../../i18n'
+import { productMediaKindLabel } from '../../i18n/product-production'
 import { getProjectCopy as getSfPanelCopy } from "../../i18n/project-copy-browser"
 import { ProjectCopyText as SfPanelText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfPanelMessage } from "../../i18n/project-message-state"
@@ -26,7 +28,8 @@ export default function AuthorInspector({
   page: string;
   onProduction: () => void;
 }) {
- const sfDisplayCopy=useSfDisplayCopy()
+  const { lang } = useTranslation()
+  const sfDisplayCopy = useSfDisplayCopy()
 
 
   const sfProjectCopy = useSfProjectCopy()
@@ -168,7 +171,7 @@ export default function AuthorInspector({
                     {urls[a.assetKey] && a.mimeType.startsWith('audio/') && <audio controls src={urls[a.assetKey]}/>}
                     {!urls[a.assetKey] && <p><SfProjectMessage id="/source_fae844233a96d2bbd83c0f79" /></p>}
                     <p>
-                      {a.kind} · {a.source}
+                      {productMediaKindLabel(lang, a.kind)} · {a.source}
                     </p>
                     <p><SfProjectMessage id="/source_87f5be205537c262d5060e8c" params={{p0: (a.license)}} /></p>
                   </article>

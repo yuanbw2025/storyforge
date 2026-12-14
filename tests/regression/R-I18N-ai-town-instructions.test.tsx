@@ -1,3 +1,5 @@
+import { aiTownMoodLabel, productMediaKindLabel } from '../../src/i18n/product-production'
+import { PRODUCT_MEDIA_KINDS } from '../../src/lib/types/product-media'
 import { captureMediaFailure, MediaFailureList } from '../../src/i18n/product-media-failure'
 import * as runtimeSource from '../../src/lib/product-production/preview-source'
 import { act, createElement } from 'react'
@@ -122,6 +124,13 @@ it('updates live event reasons on a language switch while retaining the event bu
     for (const locale of ['fr', 'de', 'it', 'es', 'zh-CN', 'en'] as const) {
       if (locale !== 'fr') await act(async () => { await changeLanguage(locale) })
       const copy = projectCopyTranslator(locale)
+      const mood = aiTownMoodLabel(locale, 'calm')
+      expect(host.textContent).toContain(mood)
+      const moodLabels = (['calm', 'bright', 'tired', 'uneasy', 'upset'] as const).map(m => aiTownMoodLabel(locale, m))
+      const mediaLabels = PRODUCT_MEDIA_KINDS.map(kind => productMediaKindLabel(locale, kind))
+      expect(new Set(moodLabels).size).toBe(5)
+      expect(new Set(mediaLabels).size).toBe(PRODUCT_MEDIA_KINDS.length)
+      if (locale !== 'zh-CN') expect([...moodLabels, ...mediaLabels].join('')).not.toMatch(/\p{Script=Han}|\/source_/u)
       const message = copy.text('/source_fa52959066980ad6ccadb96b')
       const nested = copy.text('/source_2f97ef414839bf2d40af555f', { p0: author })
       expect(host.textContent).toContain('fixture.missing(' + message + ')')

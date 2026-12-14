@@ -1713,5 +1713,17 @@
   "chatAdvancedInstruction35": "mit dem refId aus references für Richtung und jeden Fakt",
   "chatAdvancedInstruction36": "\nGib ein options-Array zurück; jedes Element enthält optionKey, agency, development und checks, jeder Vorschlag und alle fünf Prüfungen erscheinen einmal. Prüfungen enthalten check, passed, reason und evidence.\nJeder evidence-Eintrag enthält nur {{\"refId\":\"Unveränderte Kennung aus references\"}}. Das System erzeugt den Katalog aus vollständigen Quellen und aktuellem Vorschlag; pointer und start/end bestimmen Originalpfad und UTF-16-Auszugsgrenzen. Volltext bleibt in artifacts. Kein eigenes target, pointer, quote, keine erfundenen Kennungen oder Fremdvorschläge. Der Katalog liefert weder Urteil noch neue Fakten oder Rechte; nur wirklich stützende Verweise wählen. Nach Textrückführung bleiben Akteur-, Wissens-, Erstschritt- und Entwicklungsprüfungen bestehen.\nviable-agency/open-development.evidence wählen Richtung und jeden basisFact-Verweis getrennt. adaptive braucht eine andere bestehende Richtung als agency, nicht dieselbe umformuliert. Semantische Urteile nicht zur Strukturfehlervermeidung ändern. Bei unbelegter Grundlage null und Nichtbestehen bewahren. Keine Hintergründe ergänzen oder Quellen ändern.\nDas folgende JSON Schema definiert nur das Ausgabeformat. Vollständiges JSON ohne Markdown-Codezäune, Erklärungen oder Zusatzfelder zurückgeben.",
   "chatAdvancedInstruction37": "Wenn repair-feedback",
-  "chatAdvancedInstruction38": "\nAusgabe-JSON-Schema: "
+  "chatAdvancedInstruction38": "\nAusgabe-JSON-Schema: ",
+  "townMoodCalm": "Ruhig",
+  "townMoodBright": "Fröhlich",
+  "townMoodTired": "Müde",
+  "townMoodUneasy": "Unruhig",
+  "townMoodUpset": "Verärgert",
+  "mediaPose": "Figurenpose",
+  "mediaExpression": "Gesichtsausdruck",
+  "mediaInterface": "Oberflächenelement",
+  "mediaMusicTrack": "Hintergrundmusik",
+  "mediaAmbientTrack": "Umgebungsgeräusch",
+  "mediaEffectTrack": "Soundeffekt",
+  "mediaVoiceTrack": "Sprachaufnahme"
 }

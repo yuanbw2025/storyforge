@@ -1712,5 +1712,17 @@
   "chatAdvancedInstruction35": "使用 references 中对应方向及每项事实的 refId",
   "chatAdvancedInstruction36": "\n输出 options 数组，每项包含 optionKey、agency、development、checks；每个候选和五项检查各出现一次。检查包含 check、passed、reason、evidence。\nevidence 每项只填写 {{\"refId\":\"references 中的原样编号\"}}。目录由系统从完整来源和当前候选生成，pointer 与 start/end 标明原文路径及 UTF-16 摘录范围；完整原文仍在 artifacts 中；不可自行填写 target、pointer、quote 或编造编号，不能引用其它候选。目录不提供判断，不新增事实或权限；只选择实际支持本项判断的引用。系统还原原文后仍执行原有角色、知情、首步和发展依据检查。\nviable-agency/open-development 的 evidence 须分别选中其 direction 和每项 basisFact 的引用。adaptive 必须使用不同于 agency 的已有方向；同一方向换措辞不算另一个办法。不要为避免结构错误改判语义；依据不成立时保留 null 和不通过。不得替候选补写背景或改变来源。\n下附 JSON Schema 仅定义输出格式，须返回完整 JSON，不返回 Markdown 围栏、解释或额外字段。",
   "chatAdvancedInstruction37": "如果 repair-feedback",
-  "chatAdvancedInstruction38": "\n输出 JSON Schema："
+  "chatAdvancedInstruction38": "\n输出 JSON Schema：",
+  "townMoodCalm": "平静",
+  "townMoodBright": "愉快",
+  "townMoodTired": "疲惫",
+  "townMoodUneasy": "不安",
+  "townMoodUpset": "心烦",
+  "mediaPose": "角色姿势",
+  "mediaExpression": "角色表情",
+  "mediaInterface": "界面素材",
+  "mediaMusicTrack": "背景音乐",
+  "mediaAmbientTrack": "环境音",
+  "mediaEffectTrack": "音效",
+  "mediaVoiceTrack": "配音"
 }

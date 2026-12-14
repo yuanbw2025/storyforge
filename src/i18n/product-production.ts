@@ -1,7 +1,7 @@
 import { isLangCode, type LangCode } from './catalog'
 import { LocalizedDomainError } from './domain-error'
 import type { MessageParams } from './types'
-import type { ProductionProductKindV1, ProductProductionCommandTypeV1, ProductProductionTaskLaneV1, ProductProductionBriefV3, ProductProductionSourceOptionsV1, ProductProductionSourceSelectionV1 } from '../lib/types'
+import type { ProductMediaKind, AiTownResidentStateV1, ProductionProductKindV1, ProductProductionCommandTypeV1, ProductProductionTaskLaneV1, ProductProductionBriefV3, ProductProductionSourceOptionsV1, ProductProductionSourceSelectionV1 } from '../lib/types'
 import { displayTranslation, resolveCatalogMessage } from './core'
 import m0 from './domains/product-production/zh-CN.json'
 import m1 from './domains/product-production/en.json'
@@ -22,6 +22,22 @@ export function aiTownDefaultText(locale: LangCode) {
     homeConcept: productProductionText(locale, 'direction46'),
     sharedProjectConcept: productProductionText(locale, 'direction49'),
   }
+}
+const moodKeys = {
+  calm: 'townMoodCalm', bright: 'townMoodBright', tired: 'townMoodTired',
+  uneasy: 'townMoodUneasy', upset: 'townMoodUpset',
+} as const satisfies Record<AiTownResidentStateV1['mood'], ProductProductionKey>
+export function aiTownMoodLabel(locale: LangCode, mood: AiTownResidentStateV1['mood']) {
+  return productProductionText(locale, moodKeys[mood])
+}
+
+const mediaKeys = {
+  background: 'mediaBackground', cg: 'mediaCg', ui: 'mediaInterface',
+  'character-pose': 'mediaPose', 'character-expression': 'mediaExpression',
+  bgm: 'mediaMusicTrack', ambience: 'mediaAmbientTrack', sfx: 'mediaEffectTrack', voice: 'mediaVoiceTrack',
+} as const satisfies Record<ProductMediaKind, ProductProductionKey>
+export function productMediaKindLabel(locale: LangCode, kind: ProductMediaKind) {
+  return productProductionText(locale, mediaKeys[kind])
 }
 const text = productProductionText
 

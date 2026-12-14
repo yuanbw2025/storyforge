@@ -1713,5 +1713,17 @@
   "chatAdvancedInstruction35": "using the refId in references for the direction and each fact",
   "chatAdvancedInstruction36": "\nReturn an options array; each item contains optionKey, agency, development and checks, with every candidate and all five checks appearing once. Checks contain check, passed, reason and evidence.\nEach evidence entry contains only {{\"refId\":\"Exact identifier from references\"}}. The system builds the catalog from complete sources and the current candidate; pointer and start/end specify the original path and UTF-16 excerpt bounds. Full text stays in artifacts. Never supply target, pointer or quote yourself, invent identifiers or cite other candidates. The catalog supplies no verdict, facts or permissions; choose only references actually supporting this judgment. After restoring original excerpts, the system still performs existing actor, knowledge, first-step and development checks.\nviable-agency/open-development evidence must select their direction and every basisFact reference separately. adaptive must choose an existing direction different from agency; rewording the same direction is not another method. Never change semantic judgments to avoid structural errors. Keep null and failing verdicts when evidence is unsupported. Do not add background or change sources for a candidate.\nThe JSON Schema below defines output format only. Return complete JSON without Markdown fences, explanations or extra fields.",
   "chatAdvancedInstruction37": "If repair-feedback",
-  "chatAdvancedInstruction38": "\nOutput JSON Schema: "
+  "chatAdvancedInstruction38": "\nOutput JSON Schema: ",
+  "townMoodCalm": "Calm",
+  "townMoodBright": "Cheerful",
+  "townMoodTired": "Tired",
+  "townMoodUneasy": "Uneasy",
+  "townMoodUpset": "Upset",
+  "mediaPose": "Character pose",
+  "mediaExpression": "Facial expression",
+  "mediaInterface": "Interface asset",
+  "mediaMusicTrack": "Background music",
+  "mediaAmbientTrack": "Ambient sound",
+  "mediaEffectTrack": "Sound effect",
+  "mediaVoiceTrack": "Voice-over"
 }
