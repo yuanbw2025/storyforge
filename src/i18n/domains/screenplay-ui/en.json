@@ -393,5 +393,7 @@
   "reviewContinuity": "Continuity",
   "reviewDramaturgy": "Dramatic structure",
   "reviewFormat": "Formatting",
-  "reviewBlock": "Block {p0}"
+  "reviewBlock": "Block {p0}",
+  "beatCount": "Beats ({p0})",
+  "sceneCardCount": "Scene cards ({p0})"
 }

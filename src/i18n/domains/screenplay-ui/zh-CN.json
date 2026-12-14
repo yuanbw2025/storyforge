@@ -393,5 +393,7 @@
   "reviewContinuity": "连续性",
   "reviewDramaturgy": "戏剧结构",
   "reviewFormat": "格式",
-  "reviewBlock": "剧本块 {p0}"
+  "reviewBlock": "剧本块 {p0}",
+  "beatCount": "节拍数 {p0}",
+  "sceneCardCount": "场次卡数量 {p0}"
 }

@@ -67,6 +67,7 @@ export function screenplayOwnedDiagnosticTextV1(locale: LangCode, source: string
     if (!match) continue
     const params = Object.fromEntries(row.params.map((key, index) => [key, match[index + 1]]))
     if (labeledErrors.has(row.key)) params.p0 = screenplayDiagnosticLabelV1(params.p0)(locale)
+    if (row.key === 'msg_0f1b199ad6') params.p1 = screenplayDiagnosticLabelV1(params.p1)(locale)
     return screenplayDiagnosticTextV1(locale, row.key, params)
   }
   if (block) return block[1] + screenplayOwnedDiagnosticTextV1(locale, block[2])

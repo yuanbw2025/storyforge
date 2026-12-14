@@ -59342,21 +59342,21 @@
       "domain:motion-diagnostics",
       "/msg_8ae3cb1104",
       "[motion-drama] {p0} 必须是{p1}文本且不超过 {p2} 字符",
-      "[motion-drama] {p0}: expected {p1} text, at most {p2} characters",
-      "[motion-drama] {p0} doit être texte {p1} et ≤ {p2} caractères",
-      "[motion-drama] {p0} muss {p1}Text mit höchstens {p2} Zeichen sein",
-      "[motion-drama] {p0} deve essere testo {p1} e non superare {p2} caratteri",
-      "[motion-drama] {p0} debe ser texto {p1} y no superar {p2} caracteres"
+      "[motion-drama] {p0} must be text of at most {p2} characters. {p1}",
+      "[motion-drama] {p0} doit être un texte de {p2} caractères maximum. {p1}",
+      "[motion-drama] {p0} muss ein Text mit höchstens {p2} Zeichen sein. {p1}",
+      "[motion-drama] {p0} deve essere un testo di massimo {p2} caratteri. {p1}",
+      "[motion-drama] {p0} debe ser un texto de {p2} caracteres como máximo. {p1}"
     ],
     [
       "domain:motion-diagnostics",
       "/msg_50f1f5b3c9",
       "非空",
-      "Not empty",
-      "Non vide",
-      "Nicht leer",
-      "Non vuoto",
-      "No vacío"
+      "It cannot be empty.",
+      "Il ne peut pas être vide.",
+      "Ein leerer Wert ist unzulässig.",
+      "Non può essere vuoto.",
+      "No puede estar vacío."
     ],
     [
       "domain:motion-diagnostics",
@@ -59382,21 +59382,21 @@
       "domain:motion-diagnostics",
       "/msg_8fa9cdb3e3",
       "[motion-drama] {p0} 必须是{p1}数组",
-      "[motion-drama] {p0}: expected {p1} array",
-      "[motion-drama] {p0} doit être tableau {p1}",
-      "[motion-drama] {p0} muss {p1}Array sein",
-      "[motion-drama] {p0} deve essere array {p1}",
-      "[motion-drama] {p0} debe ser un array {p1}"
+      "[motion-drama] {p0} must be an array. {p1}",
+      "[motion-drama] {p0} doit être un tableau. {p1}",
+      "[motion-drama] {p0} muss ein Array sein. {p1}",
+      "[motion-drama] {p0} deve essere un array. {p1}",
+      "[motion-drama] {p0} debe ser un arreglo. {p1}"
     ],
     [
       "domain:motion-diagnostics",
       "/msg_6f0318cda6",
       "可空",
-      "Nullable",
-      "Acceptant les valeurs nulles",
-      "Nullabel",
-      "Accettante valori nulli",
-      "Admite nulos"
+      "It may be empty.",
+      "Il peut être vide.",
+      "Es darf leer sein.",
+      "Può essere vuoto.",
+      "Puede estar vacío."
     ],
     [
       "domain:motion-diagnostics",
@@ -117596,31 +117596,31 @@
       "domain:screenplay-diagnostics",
       "/msg_0f1b199ad6",
       "[screenplay-production] {p0} 必须为{p1}、无重复的 stable key 数组",
-      "[screenplay-production] {p0} must be an array of {p1} unique stable keys",
-      "[screenplay-production] {p0} doit être un tableau de {p1} clés stables uniques",
-      "[screenplay-production] {p0} muss ein Array aus {p1} eindeutigen Stable-Keys sein",
-      "[screenplay-production] {p0} deve essere un array di {p1} stable key uniche",
-      "[screenplay-production] {p0} debe ser una matriz de {p1} stable keys únicas"
+      "[screenplay-production] {p0} must be an array of unique stable keys. {p1}",
+      "[screenplay-production] {p0} doit être un tableau de clés stables sans doublons. {p1}",
+      "[screenplay-production] {p0} muss ein Array aus eindeutigen, stabilen Schlüsseln sein. {p1}",
+      "[screenplay-production] {p0} deve essere un array di chiavi stabili senza duplicati. {p1}",
+      "[screenplay-production] {p0} debe ser un arreglo de claves estables sin duplicados. {p1}"
     ],
     [
       "domain:screenplay-diagnostics",
       "/msg_6f0318cda6",
       "可空",
-      "Nullable",
-      "Acceptant les valeurs nulles",
-      "Nullabel",
-      "Accettante valori nulli",
-      "Admite nulos"
+      "The array may be empty.",
+      "Le tableau peut être vide.",
+      "Das Array darf leer sein.",
+      "L’array può essere vuoto.",
+      "El arreglo puede estar vacío."
     ],
     [
       "domain:screenplay-diagnostics",
       "/msg_50f1f5b3c9",
       "非空",
-      "Not empty",
-      "Non vide",
-      "Nicht leer",
-      "Non vuoto",
-      "No vacío"
+      "At least one key is required.",
+      "Au moins une clé est requise.",
+      "Mindestens ein Schlüssel ist erforderlich.",
+      "È necessaria almeno una chiave.",
+      "Se requiere al menos una clave."
     ],
     [
       "domain:screenplay-diagnostics",
@@ -125271,6 +125271,26 @@
       "Block {p0}",
       "Blocco {p0}",
       "Bloque {p0}"
+    ],
+    [
+      "domain:screenplay-ui",
+      "/beatCount",
+      "节拍数 {p0}",
+      "Beats ({p0})",
+      "Temps dramatiques ({p0})",
+      "Handlungsschritte ({p0})",
+      "Snodi narrativi ({p0})",
+      "Pulsos dramáticos ({p0})"
+    ],
+    [
+      "domain:screenplay-ui",
+      "/sceneCardCount",
+      "场次卡数量 {p0}",
+      "Scene cards ({p0})",
+      "Fiches de scène ({p0})",
+      "Szenenkarten ({p0})",
+      "Schede delle scene ({p0})",
+      "Fichas de escena ({p0})"
     ],
     [
       "domain:selection-edit",

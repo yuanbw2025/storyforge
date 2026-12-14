@@ -393,5 +393,7 @@
   "reviewContinuity": "Continuidad",
   "reviewDramaturgy": "Estructura dramática",
   "reviewFormat": "Formato",
-  "reviewBlock": "Bloque {p0}"
+  "reviewBlock": "Bloque {p0}",
+  "beatCount": "Pulsos dramáticos ({p0})",
+  "sceneCardCount": "Fichas de escena ({p0})"
 }

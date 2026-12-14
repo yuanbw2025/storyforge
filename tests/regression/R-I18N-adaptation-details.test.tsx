@@ -1,4 +1,5 @@
 import { act } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { createRoot } from 'react-dom/client'
 import { expect, it, vi } from 'vitest'
 import { changeLanguage, setLang } from '../../src/i18n'
@@ -6,7 +7,12 @@ import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { comicSourceChangeTextV1, comicChoiceTextV1 } from '../../src/i18n/comic-choice-labels'
 import { ComicMessageErrorV1, comicOwnedDiagnosticTextV1, comicDiagnosticTextV1 } from '../../src/i18n/comic-diagnostics'
 import { ScreenplayMessageErrorV1, screenplayDiagnosticLabelV1, screenplayOwnedDiagnosticTextV1 } from '../../src/i18n/screenplay-diagnostics'
-import { screenplayReviewLabelV1 } from '../../src/i18n/screenplay-ui'
+import { MotionMessageErrorV1, motionOwnedDiagnosticTextV1, motionDiagnosticTextV1 } from '../../src/i18n/motion-diagnostics'
+import { assertScreenplayReviewIssueCandidateV1 } from '../../src/lib/screenplay/production-contracts'
+import type { AdaptationProject } from '../../src/lib/types'
+import ScreenplayPipelinePanel from '../../src/components/screenplay/ScreenplayPipelinePanel'
+import { DialogProvider } from '../../src/components/shared/Dialog'
+import { screenplayReviewLabelV1, screenplayUiTextV1 } from '../../src/i18n/screenplay-ui'
 import { motionChoiceTextV1 } from '../../src/i18n/motion-choice-labels'
 import { assertNormalizedFrameV1 } from '../../src/lib/comic/contracts'
 import ScreenplayFields from '../../src/components/screenplay/ScreenplayFields'
@@ -54,6 +60,50 @@ it('switches three open review forms without exposing field keys or changing the
     await act(async () => root.unmount())
     setLang('zh-CN')
   }
+}, 30000)
+
+it('renders the two stage counts and both empty-list rules without changing protocol fields', async () => {
+  const scope = { projectId: 1, workId: 2, worldId: 3 }
+  const adaptation = { id: 1, revision: 1, activeSourceManifestVersion: 2 } as AdaptationProject
+  const failure = (category: 'grounding' | 'continuity') => {
+    try {
+      assertScreenplayReviewIssueCandidateV1({
+        stableKey: 'r1', sceneKey: 's1', severity: 'major', category, blockId: null,
+        evidence: 'A', problem: 'B', suggestion: 'C', sourceUnitKeys: ['a', 'a'],
+      })
+    } catch (error) {
+      expect(error).toBeInstanceOf(ScreenplayMessageErrorV1)
+      return error as ScreenplayMessageErrorV1
+    }
+    throw new Error('Expected duplicate source unit rejection')
+  }
+  const optional = failure('continuity'), required = failure('grounding')
+  const motion = new MotionMessageErrorV1('msg_8fa9cdb3e3', {
+    p0: 'assetKeys', p1: locale => motionDiagnosticTextV1(locale, 'msg_6f0318cda6'),
+  })
+  try {
+    for (const locale of SUPPORTED_LOCALES) {
+      await changeLanguage(locale)
+      const view = document.createElement('div')
+      view.innerHTML = renderToStaticMarkup(<DialogProvider>
+        <ScreenplayPipelinePanel scope={scope} adaptation={adaptation} sourceUnits={[]} scenes={[]}
+          allowedStages={['beat-sheet', 'scene-card']} onChanged={async () => {}} />
+      </DialogProvider>)
+      expect([...view.querySelectorAll('.screenplay-pipeline-steps small')].map(el => el.textContent)).toEqual([
+        screenplayUiTextV1(locale, 'beatCount', { p0: 0 }), screenplayUiTextV1(locale, 'sceneCardCount', { p0: 0 }),
+      ])
+      expect(optional.formatNative(locale)).not.toBe(required.formatNative(locale))
+      for (const notice of [optional, required]) {
+        expect(notice.key).toBe('msg_0f1b199ad6')
+        expect(notice.formatNative(locale)).toContain('ReviewIssue.sourceUnitKeys')
+        expect(screenplayOwnedDiagnosticTextV1(locale, notice.message)).toBe(notice.formatNative(locale))
+        if (locale !== 'zh-CN') expect(notice.formatNative(locale)).not.toMatch(/\p{Script=Han}/u)
+      }
+      expect(motionOwnedDiagnosticTextV1(locale, motion.message)).toBe(motion.formatNative(locale))
+    }
+    expect(optional.formatNative('en')).toContain('The array may be empty.')
+    expect(required.formatNative('en')).toContain('At least one key is required.')
+  } finally { setLang('zh-CN') }
 }, 30000)
 
 it('resolves source changes by origin and preserves even a title matching a software message', () => {

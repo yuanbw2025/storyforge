@@ -1,4 +1,4 @@
-import { ScreenplayMessageErrorV1, screenplayDiagnosticLabelV1, screenplayOwnedDiagnosticParamV1 } from '../../i18n/screenplay-diagnostics'
+import { ScreenplayMessageErrorV1, screenplayDiagnosticLabelV1, screenplayDiagnosticTextV1, screenplayOwnedDiagnosticParamV1 } from '../../i18n/screenplay-diagnostics'
 import type {
   ScreenplayBeatCandidateV1,
   ScreenplayReviewCategoryV1,
@@ -40,7 +40,10 @@ function nonNegative(value: unknown, label: string): asserts value is number {
 function keyArray(value: unknown, label: string, allowEmpty = false): asserts value is string[] {
   if (!Array.isArray(value) || (!allowEmpty && value.length === 0) || value.length > 500
     || value.some(item => typeof item !== 'string' || !KEY.test(item)) || new Set(value).size !== value.length) {
-    throw new ScreenplayMessageErrorV1('msg_0f1b199ad6', { p0: screenplayDiagnosticLabelV1(label), p1: String(allowEmpty ? '可空' : '非空') })
+    throw new ScreenplayMessageErrorV1('msg_0f1b199ad6', {
+      p0: screenplayDiagnosticLabelV1(label),
+      p1: locale => screenplayDiagnosticTextV1(locale, allowEmpty ? 'msg_6f0318cda6' : 'msg_50f1f5b3c9'),
+    })
   }
 }
 
