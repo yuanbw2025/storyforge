@@ -9,6 +9,30 @@ type Render = (locale: LangCode) => string
 // are eligible. No model response, assumption, title or draft is a lookup key.
 const diagnosticKey = (code: string, signature: string) => code + ':' + signature
 const fixed = new Map<string, Render>([
+  [diagnosticKey('ttrpg-open-intent-cancelled', '6ad4335fa731ef1e82d11d17a957cb31800d5f4c361ae521f9839d901560ad05'),
+    locale => readPreparedProjectCopy(locale).text('/source_772304d753c809779c3ce25f')],
+  [diagnosticKey('ttrpg-public-situation-generation-gate', 'adfb1c832b810e897277d5e53fad13ebabdd9d0b390d4df33bd1814d93a269d6'),
+    locale => readPreparedProjectCopy(locale).text('/source_d3834f4e3841046e73d630a5')],
+  [diagnosticKey('ttrpg-situation-generation-gate', '6ce76d38397539ecb336594935d8faf6a41118e1e146663fab2ed73a285098f1'),
+    locale => readPreparedProjectCopy(locale).text('/source_55df29d045f3f47e3240807b')],
+  [diagnosticKey('ttrpg-common-oracle-protocol', '965a4e9da937278e3108613d742d1429e46cc1d5b5b183981b2671353f864738'),
+    locale => readPreparedProjectCopy(locale).text('/source_c986466c0925048b4c9134ec')],
+  [diagnosticKey('ttrpg-entity-protocol', 'f412a4457b722aed3b4c4e493b32d77ccabf192a4df10654a1cb2c024d59111d'),
+    locale => readPreparedProjectCopy(locale).text('/source_92bf92228230723b1092edab')],
+  [diagnosticKey('ttrpg-public-situation-protocol', '6a696367169472dcb9986f1d720b92d6b29363dec92f0a5436bc30b40ab8ab3c'),
+    locale => readPreparedProjectCopy(locale).text('/source_0bdd65957fab8d2b2f69f978')],
+  [diagnosticKey('ttrpg-open-brief-protocol', '1dde0437dc5bc43115c12ece387903b2663f1dfd07f793f5539bafc7819c064e'),
+    locale => readPreparedProjectCopy(locale).text('/source_a2cd45f2481f53be8d8d27e3')],
+  [diagnosticKey('ttrpg-open-intent-protocol', '0f066e9e954711d991e33866aeb86f7b914c8fcc42870e677e862310b1681579'),
+    locale => readPreparedProjectCopy(locale).text('/source_91b450aec4b65d653f706792')],
+  [diagnosticKey('ttrpg-open-intent-stale', 'c94e032dce03493421a1c180a0c9506da11dc7a4ea4f88d8dff71d9fa9ef7709'),
+    locale => readPreparedProjectCopy(locale).text('/source_60a848dc456eefc4b76da541')],
+  [diagnosticKey('ttrpg-open-intent-cost-unknown', '4b5c1f84750acab249b4764d5cfdc609dd383776254e3bbc0f75783dd9d7eadf'),
+    locale => readPreparedProjectCopy(locale).text('/source_1be63402d465818a92e0e871')],
+  [diagnosticKey('ttrpg-local-voice-output-invalid', '91c19849b127efabd999e362eeabbdb011d3d9fc6031f32b6e30d5a51223dfef'),
+    locale => readPreparedProjectCopy(locale).text('/source_5c2ccc41bb430b2f75c3a227')],
+  [diagnosticKey('ttrpg-local-voice-first-delivery-stop', '5919c33da43e528fe029bc4e96b628eb4fbadf4c9d400d299bf225bb85c889e6'),
+    locale => readPreparedProjectCopy(locale).text('/source_dbf6d10a92c6816d4778749b')],
   [diagnosticKey('creative-repair-pre-dispatch-rejected', 'ec1dac48db6b8dcd18a9800217ff51e60c8e0af7764c07fac05b8fc196f6240e'),
     locale => readPreparedProjectCopy(locale).text('/source_8a3ffad600f7bf7e401dd8e4')],
   [diagnosticKey('creative-repair-provider-failed', 'ef063c942473e11222c9e409f30f84fa51dbff0c5e562d13c7ddec0a90314700'),
@@ -84,6 +108,15 @@ function issueCopy({code, message}: CreativeIssue): ProjectCopyFragment | string
       if (detail) return new IssueCopy(message, locale => readPreparedProjectCopy(locale).text('/source_7c63be18868fdbfd2f3bb565', { p0: detail }))
       code = 'creative-repair-pre-dispatch-rejected'
       break
+    }
+    case 'ttrpg-situation-protocol': {
+      const detail = /^局势私域验证未通过：(.*)；原始回答已保存。$/su.exec(message)?.[1]
+      if (detail === undefined) return message
+      return new IssueCopy(message, locale => {
+        const reason = messageCatalogSourceHash(detail) === '0d12c01250d092105f44f14e738b5fcd67a89a2a0d029e7d7a3769c29babccb8'
+          ? readPreparedProjectCopy(locale).text('/source_f9c8f720207dfd31aa27782d') : detail
+        return readPreparedProjectCopy(locale).text('/source_b8d1c093f04516d697f3f813', { p0: reason })
+      })
     }
     case 'outline-count-exceeded': {
       const match = /^本轮只允许 (\d+) 项，候选包含 (\d+) 项。请删除多余项后再采纳。$/u.exec(message)

@@ -1,3 +1,5 @@
+import { creativeIssueText } from '../../i18n/creative-issues'
+import { useTranslation } from '../../i18n'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -23,6 +25,7 @@ export default function TtrpgOpenIntentReview(props: Props) {
 function TtrpgOpenIntentReviewBody(props: Props) {
   const sfProjectCopy2 = useSfProjectCopy2()
 
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const [review,setReview] = useState<Review | null>(null),[error,setError] = useSfProjectMessageState(''),[editing,setEditing] = useState(false)
@@ -111,7 +114,7 @@ function TtrpgOpenIntentReviewBody(props: Props) {
     {review?.canConfirm && review.canClarify && !editing && <button disabled={busy} onClick={() => setEditing(true)}><SfProjectMessage id="/source_811f9422ddcad4eebe1a95ff" /></button>}
     {editing && <button disabled={busy} onClick={() => setEditing(false)}><SfProjectMessage id="/source_9ece3eb493b55c33a3f4586e" /></button>}
     {review && review.attempts === 3 && !review.canClarify && <p><SfProjectMessage id="/source_1c992a33004e0578237ba9e9" /></p>}
-    {!ready && <><p><SfProjectMessage id="/source_e5a4e274ce9ecef409b22a9f" /></p>{candidate.artifact.issues.filter(i => i.disposition === 'blocking').map(i => <p key={`${i.code}:${i.path}`} role="alert">{i.message}</p>)}</>}
+    {!ready && <><p><SfProjectMessage id="/source_e5a4e274ce9ecef409b22a9f" /></p>{candidate.artifact.issues.filter(i => i.disposition === 'blocking').map(i => <p key={`${i.code}:${i.path}`} role="alert">{creativeIssueText(lang, i)}</p>)}</>}
     <button disabled={busy} onClick={() => action(() => rejectTtrpgOpenTableIntentV1(source))}><SfProjectMessage id="/source_5c8c05285c96e0a83811ad89" /></button>
   </div>
 }

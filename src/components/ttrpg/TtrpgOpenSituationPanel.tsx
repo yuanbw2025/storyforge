@@ -1,3 +1,5 @@
+import { creativeIssueText } from '../../i18n/creative-issues'
+import { useTranslation } from '../../i18n'
 import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import { ProjectCopyText as SfOpenMessageText } from "../../i18n/project-copy-value"
 import { useProjectMessageState as useSfOpenMessageState, preserveProjectUiMessage as preserveSfOpenMessage, type ProjectUiMessage as SfOpenMessageValue } from "../../i18n/project-message-state"
@@ -54,6 +56,7 @@ const audiences = { 'gm-only': sfDisplayCopy2.text("/source_9ab8b5dd3c9df866756d
  const sfDisplayCopy=useSfDisplayCopy()
 
 
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const config = useAIConfigStore(s => s.config), [page, setPage] = useState<Desk>(null)
@@ -136,7 +139,7 @@ const audiences = { 'gm-only': sfDisplayCopy2.text("/source_9ab8b5dd3c9df866756d
         </article>)}
         <details><summary><SfProjectMessage id="/source_9d9fbdaccbf8ab1509997c9a" /></summary><p>{template.driverGoal}</p><pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{JSON.stringify(template, null, 2)}</pre></details>
       </> : <p><SfProjectMessage id="/source_ec82bd9e8790b05c75b7bed6" /></p>}
-      {candidate.artifact.issues.filter(i => i.suggestedAction !== 'none').map(i => <p key={i.code + i.path}>{i.message}</p>)}
+      {candidate.artifact.issues.filter(i => i.suggestedAction !== 'none').map(i => <p key={i.code + i.path}>{creativeIssueText(lang, i)}</p>)}
       <details><summary><SfProjectMessage id="/source_44432d3b7674fd520a2b6a53" /></summary><pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{candidate.artifact.originalText}</pre></details>
       {page?.confirmationUnavailable && <p>{page.confirmationUnavailable}</p>}
       {page?.canConfirm && <fieldset disabled={props.busy}><legend><SfProjectMessage id="/source_5f7cb65478a3273af7bc2d98" /></legend>

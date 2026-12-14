@@ -1,3 +1,5 @@
+import { creativeIssueText } from '../../i18n/creative-issues'
+import { useTranslation } from '../../i18n'
 import {getProjectCopy as getSfMappedCopy} from "../../i18n/project-copy-browser"
 import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
 import type {ProjectUiMessage as SfFeedbackMessage} from "../../i18n/project-message-state"
@@ -22,6 +24,7 @@ function sourceLabel(source: TtrpgOpenBriefAttributionV1, actors: Array<{ key: s
 
 /** Identity-keyed human desk. Rendering and refresh never request a model. */
 export default function TtrpgOpenBriefPanel(props: { input: TtrpgOpenBriefDeskInputV1; sequence: number; busy: boolean; perform: (job: (signal?: AbortSignal) => Promise<void>) => Promise<void> }) {
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const config = useAIConfigStore(state => state.config)
@@ -84,7 +87,7 @@ export default function TtrpgOpenBriefPanel(props: { input: TtrpgOpenBriefDeskIn
           return source && <li key={key}>{sourceLabel(source, page!.actors)}{source.originalSources && <ul>{source.originalSources.map(original => <li key={`${original.resourceKey}:${original.contentHash}`}>{sourceLabel(original, page!.actors)}</li>)}</ul>}</li>
         })}</ul></details>
       </article>)}
-      {candidate.artifact.issues.filter(issue => issue.disposition === 'blocking' || issue.suggestedAction !== 'none').map(issue => <p key={`${issue.code}:${issue.path}`}>{issue.message}</p>)}
+      {candidate.artifact.issues.filter(issue => issue.disposition === 'blocking' || issue.suggestedAction !== 'none').map(issue => <p key={`${issue.code}:${issue.path}`}>{creativeIssueText(lang, issue)}</p>)}
       {!candidate.brief && <p><SfProjectMessage id="/source_3718327a9b5149f9efd5ffc2" /></p>}
       <details><summary><SfProjectMessage id="/source_9fc05d1c6139a36d5b669600" /></summary><pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{candidate.artifact.originalText}</pre></details>
       {page?.canConfirm && <button disabled={props.busy} onClick={() => void act(() => confirmTtrpgOpenBriefDeskV1({ ...input(), candidateHash: candidate.candidateHash }), new SfFeedbackText("/source_7831d2472376ddd9ed7f9fc1", '复盘已作为 AI 生成、主持确认的本局记忆保存。'))}><SfProjectMessage id="/source_b1a528cbd1ba0b8da89d0102" /></button>}

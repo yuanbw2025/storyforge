@@ -1,3 +1,4 @@
+import { creativeIssueText } from '../../src/i18n/creative-issues'
 import { intentReasonText, intentStatusText } from '../../src/i18n/ttrpg-intent-receipt'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -12,6 +13,27 @@ import TtrpgProductionWizard from '../../src/components/ttrpg/TtrpgProductionWiz
 const oldUrl = location.href, priorAct = Reflect.get(globalThis, 'IS_REACT_ACT_ENVIRONMENT')
 beforeAll(() => { history.replaceState(null, '', '/'); Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true); vi.stubGlobal('fetch', vi.fn(() => { throw Error('NO_NETWORK_OR_MODEL') })) })
 afterAll(async () => { await changeLanguage('zh-CN'); history.replaceState(null, '', oldUrl); expect(fetch).not.toHaveBeenCalled(); vi.unstubAllGlobals(); if (priorAct === undefined) Reflect.deleteProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT'); else Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', priorAct) })
+
+it('updates comparison, recap and voice diagnostics without rewriting the original response or external detail', async () => {
+  const detail = '原始诊断 {p0}'
+  const issues = [
+    { code: 'ttrpg-open-brief-protocol', message: '复盘格式不完整，或引用了本次未实际交付的资料；原始回复已保留。' },
+    { code: 'ttrpg-open-intent-cancelled', message: '请求已由真人取消，保留响应与用量，不采用候选。' },
+    { code: 'ttrpg-local-voice-output-invalid', message: '原返回未通过准确输入、物理音频或片段证据校验。原文保留，不重发或采用。' },
+    { code: 'ttrpg-situation-protocol', message: '局势私域验证未通过：格式或来源不完整；原始回答已保存。' },
+    { code: 'ttrpg-situation-protocol', message: `局势私域验证未通过：${detail}；原始回答已保存。` },
+  ]
+  const before = structuredClone(issues)
+  for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+    await changeLanguage(locale)
+    const values = issues.map(issue => creativeIssueText(locale, issue))
+    expect(values[values.length - 1]).toContain(detail)
+    if (locale === 'zh-CN') expect(values).toEqual(issues.map(issue => issue.message))
+    else expect(values.join('').replace(detail, '')).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+    expect(creativeIssueText(locale, {code:'external', message:issues[0].message})).toBe(issues[0].message)
+  }
+  expect(issues).toEqual(before)
+})
 
 it('localizes the same action receipt in local and online tables, keeping names, instructions and original reasons', async () => {
   const custom = '资源 {p0} / Night'

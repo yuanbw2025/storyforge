@@ -1,3 +1,4 @@
+import { creativeIssueText } from '../../i18n/creative-issues'
 import {ProjectCopyText as SfMappedCopyText, type ProjectCopyFragment as SfMappedCopyFragment} from "../../i18n/project-copy-value"
 import { useProjectCopy as useSfDisplayCopy3 } from "../../i18n/project-copy-react"
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
@@ -263,7 +264,7 @@ const labels: Record<string, string> = { rule: sfDisplayCopy2.text("/source_3fa0
         {candidate.schema === 'storyforge.ttrpg-open-kp-candidate' && (['ready', 'usable-with-warnings'].includes(candidate.artifact.status) ? <button disabled={busy} onClick={() => void perform(async () => {
           await acceptTtrpgOpenTableCandidateV1({ ...input(), runId: candidate.runId, requestKey: candidate.requestKey, candidateHash: candidate.candidateHash, kind: candidate.schema === 'storyforge.ttrpg-open-kp-candidate' ? 'kp' : 'intent' })
         })}><SfProjectMessage id="/source_f245b3e1e05f9c4536fe67e5" params={{p0: (candidate.schema === 'storyforge.ttrpg-open-kp-candidate' ? getSfHelperCopy().text("/source_3b648ae6dfa5a7655d0693f0") : getSfHelperCopy().text("/source_2550d0a6da4161630191dae7"))}} /></button> : <><p><SfProjectMessage id="/source_e5a4e274ce9ecef409b22a9f" /></p>
-          {candidate.artifact.issues.filter(issue => issue.disposition === 'blocking').map(issue => <p key={`${issue.code}:${issue.path}`} role="alert">{issue.message}</p>)}</>)}
+          {candidate.artifact.issues.filter(issue => issue.disposition === 'blocking').map(issue => <p key={`${issue.code}:${issue.path}`} role="alert">{creativeIssueText(lang, issue)}</p>)}</>)}
       </section>)}
       {op && <section className="sf-open-table-card" aria-label={sfProjectCopy.text("/source_ef26096871c7cc29adb767d1")}><h2>{op.ruleLabel}</h2><p><SfProjectMessage id="/source_8d4c43f676e3cf3197b8d4fe" params={{p0: (op.actorName), p1: (op.targetName ?? getSfHelperCopy().text("/source_fce8c1eb9110ad923360fee6"))}} /></p><p><SfProjectMessage id="/source_297d3e65ba2b96e679c3949f" params={{p0: (labels[op.nextStepKey?.split('.')[0] ?? ''] ?? getSfHelperCopy().text("/source_8de6164adcf8982209dbb01c"))}} /></p><p><SfProjectMessage id="/source_4b1d3aea748a64fe1d561ef7" params={{p0: (op.timeCostWorldTurns)}} /></p>
         {p.gateRecovery && <section aria-label={sfProjectCopy.text("/source_51917180410b0f13a1770e32")}><h3><SfProjectMessage id="/source_51917180410b0f13a1770e32" /></h3>
