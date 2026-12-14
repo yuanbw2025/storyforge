@@ -731714,13 +731714,13 @@
     ],
     [
       "domain:project-source",
-      "/source_098e3396d4a69061a7d9fc08",
-      "先试玩《盐脊：断流之夜》",
-      "Try playing Salt Ridge: The Night the Flow Stopped first",
-      "Essayez d’abord de jouer à Crête de Sel : La nuit où le courant s’est arrêté",
-      "Spiele zuerst probeweise Salzgrat: Die Nacht, in der der Strom versiegte",
-      "Prova prima a giocare a Cresta di Sale: La notte in cui il flusso si interruppe",
-      "Prueba primero Cresta de Sal: La noche en que se detuvo la corriente"
+      "/source_602a09f328b272a0b1d2e5de",
+      "先试玩《{p0}》",
+      "Try “{p0}” first",
+      "Essayez d’abord « {p0} »",
+      "Zuerst „{p0}“ ausprobieren",
+      "Prova prima «{p0}»",
+      "Prueba primero «{p0}»"
     ],
     [
       "domain:project-source",

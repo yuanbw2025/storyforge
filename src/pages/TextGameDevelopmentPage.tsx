@@ -12,6 +12,7 @@ import { useLocation, useNavigate, useParams, useSearchParams } from 'react-rout
 import AdventureProductFrame from '../components/text-game/AdventureProductFrame'
 import { readAdventureWorkspace, rememberAdventureWorkspace } from '../components/text-game/adventure-navigation'
 import ErrorBoundary from '../components/shared/ErrorBoundary'
+import originals from '../components/examples/originals.json'
 import { BuiltinGameShelf } from '../components/text-game/BuiltinGameShelf'
 import { liveQuery } from 'dexie'
 import ProductFrame from '../components/navigation/ProductFrame'
@@ -267,7 +268,7 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
       <p>{openWorld ? sfProjectCopy.text("/source_6436a821524569eb9aca71c6") : sfProjectCopy.text("/source_350d9e42f9c4e5efab0720b0")}</p>
       {openWorld && <div className="home-actions">
         <button className="lf-action lf-action-primary" onClick={() => navigate('/play/salt-ridge')}>
-          <SfProjectMessage id="/source_098e3396d4a69061a7d9fc08" /></button>
+          <SfProjectMessage id="/source_602a09f328b272a0b1d2e5de" params={{ p0: originals.titles.salt }} /></button>
         <small><SfProjectMessage id="/source_c15adcccf3297e6b271bd983" /></small>
       </div>}
       {!decision.enterable
