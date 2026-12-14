@@ -1,4 +1,5 @@
-import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
+import { projectCopyErrorMessage, ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ContextMaterialAllocationV2, ExplicitAuthorConsumptionConstraintsV2, ModelCapacityFactsV2 } from '../types/agent-run'
@@ -550,12 +551,12 @@ export async function* streamChat(
     if (result) result.completion = signal?.aborted || (err instanceof Error && err.name === 'AbortError') ? 'cancelled' : 'failed'
     if (err instanceof AIError) throw err
     const duration = Date.now() - startTime
-    updateLog(log.id, { status: 'error', duration, errorMessage: (err as Error).message })
+    updateLog(log.id, { status: 'error', duration, errorMessage: projectCopyErrorMessage(err) ?? (err as Error).message })
     throw err
   } finally {
     if (!terminalObserved) {
       if (result) result.completion = 'cancelled'
-      updateLog(log.id, { status: 'error', duration: Date.now() - startTime, errorMessage: '流已由调用方停止' })
+      updateLog(log.id, { status: 'error', duration: Date.now() - startTime, errorMessage: new FailureMessage('/source_842001cc57502d4745024a80', '流已由调用方停止') })
     }
     // Exactly one best-effort aggregate write for this generator. Durable
     // callers still own run/step/attempt receipts and cross-refresh accounting.
@@ -679,8 +680,10 @@ export async function chat(
     updateLog(log.id, {
       status: 'error', duration: Date.now() - startedAt,
       ...(error instanceof AIError ? { statusCode: error.status } : {}),
-      errorMessage: error instanceof AICompletionResponseErrorV1 || error instanceof ModelDispatchGuardRejectedV1 ? error.message
-        : error instanceof AIError ? `模型服务返回 HTTP ${error.status}` : '模型请求失败或连接中断',
+      errorMessage: error instanceof AICompletionResponseErrorV1 ? error.detail
+        : error instanceof ModelDispatchGuardRejectedV1 ? projectCopyErrorMessage(error) ?? error.message
+        : error instanceof AIError ? new FailureMessage('/source_c28532581ee04526162ebef0', `模型服务返回 HTTP ${error.status}`, { p0: error.status })
+        : new FailureMessage('/source_2cac82728c07cb275794eae1', '模型请求失败或连接中断'),
     })
     throw error
   }
@@ -700,13 +703,15 @@ async function* loggedCodex(
     yield* streamCodex(messages, config.model, signal, receipt, schema, responseFormat, capacityPolicy, preparedRequestV2)
     updateLog(log.id, { status: 'success', duration: Date.now() - startedAt, usage: receipt.usage })
   } catch (error) {
-    updateLog(log.id, { status: 'error', duration: Date.now() - startedAt, errorMessage: error instanceof Error ? error.message : 'Codex 连接失败' })
+    const detail = error instanceof ProjectCopyAbortError ? error.projectCopyMessageV1()
+      : projectCopyErrorMessage(error) ?? (error instanceof Error ? error.message : new SfForwardedCopy("/source_854e186e3ebdc926bdee48a7",'Codex 连接失败'))
+    updateLog(log.id, { status: 'error', duration: Date.now() - startedAt, errorMessage: detail })
     if (error instanceof ModelDispatchGuardRejectedV1 || modelDispatchWasCancelledV1(receipt)) {
       refusedBeforeDispatch = true
       throw error
     }
     if (error instanceof DOMException && error.name === 'AbortError') throw error
-    throw new CodexRequestError(error instanceof Error ? error.message : new SfForwardedCopy("/source_854e186e3ebdc926bdee48a7",'Codex 连接失败'))
+    throw new CodexRequestError(detail)
   } finally {
     if (!refusedBeforeDispatch && receipt.usage) void recordUsage(usageEntry(meta, config, taskKind, receipt.usage))
   }
@@ -1143,7 +1148,7 @@ async function dispatchPreparedRequestV2(
         })
       }
     }
-    if (log) updateLog(log.id, { status: 'error', duration: Date.now() - startedAt, errorMessage: '冻结请求已停止；请保留原运行与已保存证据。' })
+    if (log) updateLog(log.id, { status: 'error', duration: Date.now() - startedAt, errorMessage: new FailureMessage('/source_7f78933361584c17893c4157', '冻结请求已停止；请保留原运行与已保存证据。') })
     throw new PreparedRequestStoppedV2(structuredClone(response), stoppedBy)
   } finally {
     if (streaming) {

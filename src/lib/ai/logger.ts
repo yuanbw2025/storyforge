@@ -1,3 +1,9 @@
+import type { LangCode } from '../../i18n/catalog'
+import {
+  formatProjectCopyText, ProjectCopyText, projectCopyParts, readPreparedProjectCopy,
+  type ProjectCopyFragment, type ProjectCopyTransferNodeV1,
+} from '../../i18n/project-copy-value'
+
 /**
  * AI 连接日志系统
  * 记录所有 API 调用的详细信息，方便排错
@@ -40,7 +46,12 @@ const ENDPOINT_UNAVAILABLE = '[endpoint unavailable]'
 let logs: AILogEntry[] = []
 let logSnapshot: AILogEntry[] = []
 let listeners: Array<() => void> = []
-const redactionContexts = new Map<string, { sensitiveValues: string[]; baseUrl: string | null }>()
+type LogContext = {
+  sensitiveValues: string[]
+  baseUrl: string | null
+  errorCopy?: { source: string; detail: ProjectCopyFragment; includeLocalHint: boolean }
+}
+const redactionContexts = new Map<string, LogContext>()
 
 function generateId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
@@ -169,10 +180,34 @@ export function createLog(
   return { ...log, ...(log.usage ? { usage: { ...log.usage } } : {}) }
 }
 
-/** 更新日志 */
-export function updateLog(id: string, update: Partial<AILogEntry>) {
+// Keep only sanitized parameters for software messages. A log never retains
+// an exception, an arbitrary formatter, or a reference to a provider response.
+function sanitizedCopy(node: ProjectCopyTransferNodeV1, context: LogContext): ProjectCopyFragment {
+  const part = (value: string | ProjectCopyTransferNodeV1) =>
+    typeof value === 'string' ? sanitizeText(value, context) : sanitizedCopy(value, context)
+  if (node.kind === 'parts') return projectCopyParts(node.values.map(part))
+  const params = Object.fromEntries(Object.entries(node.params).map(([key, value]) =>
+    [key, typeof value === 'number' ? value : part(value)]))
+  return ProjectCopyText.fromTransferV1(node.key, sanitizeText(node.original, context), params)
+}
+
+type LogUpdate = Omit<Partial<AILogEntry>, 'errorMessage'> & { errorMessage?: string | ProjectCopyFragment }
+export function updateLog(id: string, update: LogUpdate, display?: { detail: string | ProjectCopyFragment; includeLocalHint?: boolean }) {
   const context = redactionContexts.get(id)
-  const sanitizedUpdate = sanitizeLogEntry(update, context)
+  const { errorMessage, ...fields } = update
+  const sanitizedUpdate: Partial<AILogEntry> = sanitizeLogEntry(fields, context)
+  if ('errorMessage' in update) {
+    const source = errorMessage === undefined ? undefined : sanitizeText(String(errorMessage), context)
+    sanitizedUpdate.errorMessage = source
+    if (context) {
+      delete context.errorCopy
+      const detail = display?.detail ?? errorMessage
+      const node = typeof detail === 'string' ? undefined : detail?.toTransferV1()
+      if (node && source) context.errorCopy = {
+        source, detail: sanitizedCopy(node, context), includeLocalHint: display?.includeLocalHint ?? false,
+      }
+    }
+  }
   logs = logs.map((l) => (l.id === id ? { ...l, ...sanitizedUpdate, id: l.id, timestamp: l.timestamp } : l))
   refreshLogSnapshot()
   notify()
@@ -204,15 +239,27 @@ function notify() {
 }
 
 /** 格式化日志为可读文本 */
-export function formatLog(entry: AILogEntry): string {
-  const safeEntry = sanitizeLogEntry(entry, redactionContexts.get(entry.id))
-  const time = new Date(safeEntry.timestamp).toLocaleTimeString('zh-CN')
+export function formatLog(entry: AILogEntry, locale?: LangCode): string {
+  const context = redactionContexts.get(entry.id)
+  const safeEntry = sanitizeLogEntry(entry, context)
+  const time = new Date(safeEntry.timestamp).toLocaleTimeString(locale ?? 'zh-CN')
   const status = safeEntry.status === 'success' ? '✅' : safeEntry.status === 'error' ? '❌' : '⏳'
   const dur = safeEntry.duration ? ` (${safeEntry.duration}ms)` : ''
-  let line = `${status} [${time}] ${safeEntry.type.toUpperCase()} → ${safeEntry.provider} ${safeEntry.url}${dur}`
+  const endpoint = locale && safeEntry.url === ENDPOINT_UNAVAILABLE
+    ? readPreparedProjectCopy(locale).text('/source_2d3af752881cec5afadfb51f') : safeEntry.url
+  let line = `${status} [${time}] ${safeEntry.type.toUpperCase()} → ${safeEntry.provider} ${endpoint}${dur}`
   if (safeEntry.statusCode) line += ` HTTP ${safeEntry.statusCode}`
   if (safeEntry.usage) line += `\n   Token: ↑${safeEntry.usage.inputTokens} ↓${safeEntry.usage.outputTokens} = ${safeEntry.usage.totalTokens}`
-  if (safeEntry.responseSummary) line += `\n   响应: ${safeEntry.responseSummary}`
-  if (safeEntry.errorMessage) line += `\n   错误: ${safeEntry.errorMessage}`
+  if (safeEntry.responseSummary) line += formatProjectCopyText(locale, '/source_3f01b140771d07aa7bfdbe9f',
+    `\n   响应: ${safeEntry.responseSummary}`, { p0: safeEntry.responseSummary })
+  if (safeEntry.errorMessage) {
+    const copy = context?.errorCopy
+    let message = safeEntry.errorMessage
+    if (locale && copy && copy.source === message) {
+      const hint = copy.includeLocalHint ? readPreparedProjectCopy(locale).text('/source_cf2d8364b5b3873a62305ef0') : ''
+      message = sanitizeText(copy.detail.formatNative(locale) + hint, context)
+    }
+    line += formatProjectCopyText(locale, '/source_0fbfc2e8883669be25bf307c', `\n   错误: ${message}`, { p0: message })
+  }
   return line
 }

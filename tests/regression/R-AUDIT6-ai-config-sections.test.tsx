@@ -1,3 +1,7 @@
+import { changeLanguage, getLang } from '../../src/i18n'
+import { getProjectCopy } from '../../src/i18n/project-copy-browser'
+import { clearLogs, getLogs, updateLog } from '../../src/lib/ai/logger'
+import { useAIConfigStore } from '../../src/stores/ai-config'
 import { act, createElement, type ComponentType } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -131,6 +135,47 @@ describe('AUDIT-6 / HEALTH-4 · AI 设置分区', () => {
     })
     expect(onSetCreativeQualityMode).toHaveBeenCalledWith('economy')
   })
+
+  it('redisplays a single connection failure with redacted parameters in all six languages', async () => {
+    const original = getLang()
+    const previous = useAIConfigStore.getState().config
+    const fetch = vi.fn(async (_url: string, _init: RequestInit) => new Response(JSON.stringify({
+      error: { message: 'server {p0} café / 保留 test-key' },
+    }), { status: 401 }))
+    vi.stubGlobal('fetch', fetch)
+    clearLogs()
+    try {
+      useAIConfigStore.setState({ config: { ...config, provider: 'custom', baseUrl: 'https://example.test/v1' } })
+      await changeLanguage('en')
+      expect((await useAIConfigStore.getState().testConnection()).statusCode).toBe(401)
+      expect(JSON.parse(fetch.mock.calls[0][1].body as string).messages[0].content).toBe('Please reply "Connection successful"')
+      const log = getLogs()[0]
+      updateLog(log.id, { responseSummary: 'choices=0' })
+      const logs = getLogs()
+      const snapshot = JSON.stringify(logs)
+      const host = await mount(AIConnectionLogPanel as ComponentType<never>, { logs, onClear: vi.fn() })
+      for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+        await act(async () => { await changeLanguage(locale) })
+        const copy = getProjectCopy(locale)
+        const visible = host.querySelector('pre')!.textContent!
+        expect(visible).toContain(new Date(log.timestamp).toLocaleTimeString(locale))
+        expect(visible).toContain(copy.text('/source_3f01b140771d07aa7bfdbe9f', { p0: 'choices=0' }))
+        expect(visible).toContain(copy.text('/source_0fbfc2e8883669be25bf307c', { p0: 'server {p0} café / 保留 [REDACTED]' }))
+        expect(visible).toContain(copy.text('/source_bc839e3b8d2387485f9bf141'))
+        expect(visible).toContain(copy.text('/source_cf2d8364b5b3873a62305ef0').split('LM Studio')[0].trim())
+        expect(visible).not.toContain('test-key')
+        expect(visible).not.toContain('/source_')
+      }
+      expect(fetch).toHaveBeenCalledTimes(1)
+      expect(JSON.stringify(getLogs())).toBe(snapshot)
+      expect(snapshot).not.toContain('test-key')
+    } finally {
+      vi.unstubAllGlobals()
+      clearLogs()
+      useAIConfigStore.setState({ config: previous })
+      await act(async () => { await changeLanguage(original) })
+    }
+  }, 30000)
 
   it('连接日志保留可读格式并转发清空命令', async () => {
     const onClear = vi.fn()

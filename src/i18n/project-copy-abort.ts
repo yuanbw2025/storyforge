@@ -8,5 +8,6 @@ export class ProjectCopyAbortError extends DOMException {
     super(String(message), 'AbortError')
     Object.defineProperty(this, 'copy', { value: message })
   }
+  projectCopyMessageV1(): ProjectCopyFragment { return this.copy }
   formatNative(locale: LangCode): string { return this.copy.formatNative(locale) }
 }

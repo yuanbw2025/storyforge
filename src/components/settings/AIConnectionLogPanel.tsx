@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { Trash2 } from 'lucide-react'
 import { formatLog, type AILogEntry } from '../../lib/ai/logger'
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export default function AIConnectionLogPanel({ logs, onClear }: Props) {
+  const { lang } = useTranslation()
   return (
     <div className="bg-bg-surface border border-border rounded-xl p-4 mb-6">
       <div className="flex items-center justify-between mb-3">
@@ -19,7 +21,7 @@ export default function AIConnectionLogPanel({ logs, onClear }: Props) {
           <p className="text-text-muted"><SfProjectMessage id="/source_336320310d99797d4ee1c044" /></p>
         ) : (
           logs.map(log => (
-            <pre key={log.id} className="text-text-secondary whitespace-pre-wrap break-all">{formatLog(log)}</pre>
+            <pre key={log.id} className="text-text-secondary whitespace-pre-wrap break-all">{formatLog(log, lang)}</pre>
           ))
         )}
       </div>

@@ -575,8 +575,9 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
         updateLog(log.id, { status: 'success', duration: Date.now() - startedAt })
         return { ok: Boolean(text.trim()), ...connectionMessage(new ProjectCopyText('/source_699f59acc8fbe01c9af84cef', 'Codex 最小生成成功，使用本机 ChatGPT 登录；消耗套餐额度，不代表长文或剩余额度充足。')), duration: Date.now() - startedAt }
       } catch (error) {
-        const result = connectionMessage(projectCopyErrorMessage(error) ?? (error instanceof Error ? error.message : new ProjectCopyText('/source_854e186e3ebdc926bdee48a7', 'Codex 连接失败')))
-        updateLog(log.id, { status: 'error', duration: Date.now() - startedAt, errorMessage: result.message })
+        const detail = projectCopyErrorMessage(error) ?? (error instanceof Error ? error.message : new ProjectCopyText('/source_854e186e3ebdc926bdee48a7', 'Codex 连接失败'))
+        const result = connectionMessage(detail)
+        updateLog(log.id, { status: 'error', duration: Date.now() - startedAt, errorMessage: result.message }, { detail })
         return { ok: false, ...result, duration: Date.now() - startedAt }
       }
     }
@@ -666,7 +667,7 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
       const detail = projectCopyParts([rawErrorMsg, ...(explanation ? [' (', explanation, ')'] : []), urlHint])
       const errorMsg = connectionMessage(detail, includeLocalHint).message
 
-      updateLog(log.id, { status: 'error', statusCode: response.status, duration, errorMessage: errorMsg, responseBody: bodyText.slice(0, 500) })
+      updateLog(log.id, { status: 'error', statusCode: response.status, duration, errorMessage: errorMsg, responseBody: bodyText.slice(0, 500) }, { detail, includeLocalHint })
       return { ok: false, ...connectionMessage(projectCopyParts(['❌ ', detail]), includeLocalHint), statusCode: response.status, duration }
 
     } catch (err: unknown) {
@@ -683,7 +684,7 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
           : projectCopyErrorMessage(error) ?? (error.message || new ProjectCopyText('/source_13a46616e16fe5e684349b20', '未知错误'))
       }
 
-      updateLog(log.id, { status: 'error', duration, errorMessage: connectionMessage(detail).message })
+      updateLog(log.id, { status: 'error', duration, errorMessage: connectionMessage(detail).message }, { detail })
       return { ok: false, ...connectionMessage(projectCopyParts(['❌ ', detail])), duration }
     } finally {
       window.clearTimeout(timeoutId)

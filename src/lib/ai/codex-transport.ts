@@ -1,4 +1,5 @@
-import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
+import { projectCopyErrorMessage, ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertGenerationAvailable } from '../showcase/policy'
 import type { ChatMessage } from '../types'
 import type { TokenUsage } from './logger'
@@ -94,9 +95,9 @@ export async function acknowledgeBoundCodexReceiptV1(input: {
   return value
 }
 
-export class ModelDispatchGuardRejectedV1 extends Error {
+export class ModelDispatchGuardRejectedV1 extends ProjectCopyDiagnosticError {
   constructor(readonly cause: unknown) {
-    super(cause instanceof Error ? cause.message : '模型请求未通过本地来源校验，未发送。')
+    super(projectCopyErrorMessage(cause) ?? (cause instanceof Error ? cause.message : new ProjectCopyText('/source_722190382c87024a702e6a75', '模型请求未通过本地来源校验，未发送。')))
     this.name = 'ModelDispatchGuardRejectedV1'
   }
 }
@@ -182,7 +183,7 @@ export async function* streamCodex(
       result.modelDispatchGuardCancelled = true
       signal.throwIfAborted()
     }
-    throw new DOMException('请求已取消', 'AbortError')
+    throw new ProjectCopyAbortError(new ProjectCopyText('/source_282c4cfbc8fd8b95fd50c5ba', '请求已取消'))
   }
   const prepared = preparedRequestV2 ? nativePreparedV2.get(preparedRequestV2) : undefined
   if (preparedRequestV2 && (!prepared || nativeAssessmentV2.get(prepared.context)?.dispatched || capacityPolicy
@@ -208,7 +209,7 @@ export async function* streamCodex(
   try {
     await onPrepared?.(binding)
     if (result?.beforeModelDispatch) await assertModelDispatchGuardV1(result, signal)
-    if (signal?.aborted) throw new DOMException('请求已取消', 'AbortError')
+    if (signal?.aborted) throw new ProjectCopyAbortError(new ProjectCopyText('/source_282c4cfbc8fd8b95fd50c5ba', '请求已取消'))
     // A lost acceptance response is an unknown result, never pre-dispatch safe-to-retry.
     if (prepared) {
       const assessment = nativeAssessmentV2.get(prepared.context)
@@ -220,7 +221,7 @@ export async function* streamCodex(
     if (prepared) await codexSerializedRequest('/requests', wire)
     else await codexRequest('/requests', JSON.parse(wire))
     while (true) {
-      if (signal?.aborted) throw new DOMException('请求已取消', 'AbortError')
+      if (signal?.aborted) throw new ProjectCopyAbortError(new ProjectCopyText('/source_282c4cfbc8fd8b95fd50c5ba', '请求已取消'))
       const receipt = onPrepared || prepared ? await readBoundCodexReceiptV1(binding) : await codexRequest<CodexReceipt>(`/requests/${id}`)
       if (receipt.usage && result) result.usage = receipt.usage
       if (['failed', 'cancelled', 'unknown'].includes(receipt.status)) {
@@ -235,7 +236,8 @@ export async function* streamCodex(
           if (failure.success) result.terminalFailure = failure.data
         }
         // The dispatched boundary still prevents automatic inference replay, even with a receipt.
-        throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_ba840e1d45bff41aa4c55505", `${sfErrorP0}（请求 ${sfErrorP1}）`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(receipt.error || 'Codex 生成未完成。')}`, `${(id)}`)
+        const reason = receipt.error || new ProjectCopyText('/source_428aedbccfa0d59581f1d7b9', 'Codex 生成未完成。')
+        throw new SfProjectCopyError('/source_ba840e1d45bff41aa4c55505', `${reason}（请求 ${id}）`, {p0: reason, p1: id})
       }
       if (receipt.status === 'completed') {
         terminal = true
