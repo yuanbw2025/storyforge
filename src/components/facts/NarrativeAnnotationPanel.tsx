@@ -1,7 +1,7 @@
+import { useEditableDefault } from '../../i18n/project-copy-react'
 import { getProjectCopy as getSfPanelCopy } from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useTranslation } from '../../i18n'
-import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getNarrativeLabelCopy} from '../../i18n/project-copy-browser'
 import {useTranslation as useNarrativeLabelsLocale} from '../../i18n'
@@ -123,7 +123,7 @@ export default function NarrativeAnnotationPanel({ project, onBack }: { project:
   const [entries, setEntries] = useState<RagLibraryEntry[]>([])
   const [target, setTarget] = useState('')
   const [selected, setSelected] = useState<string[]>([])
-  const [instruction, setInstruction] = useState(() => getSfInitialCopy().text("/source_ac67a6513a442c3b1864a0d8"))
+  const [instruction, setInstruction] = useEditableDefault(sfProjectCopy.text("/source_ac67a6513a442c3b1864a0d8"))
   const [run, setRun] = useState<LoadedRun | null>(null)
   const [draft, setDraft] = useState<NarrativeAnnotationProposalV1 | null>(null)
   const [runs, setRuns] = useState<Array<{ id: number; status: string }>>([])

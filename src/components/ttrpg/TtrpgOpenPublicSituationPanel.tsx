@@ -1,7 +1,7 @@
+import { useEditableDefault } from '../../i18n/project-copy-react'
 import { ProjectCopyText as SfOpenMessageText } from "../../i18n/project-copy-value"
 import { useProjectMessageState as useSfOpenMessageState, type ProjectUiMessage as SfOpenMessageValue } from "../../i18n/project-message-state"
 import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
-import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -27,7 +27,7 @@ export default function TtrpgOpenPublicSituationPanel(props: { input: TtrpgOpenS
 
   const config = useAIConfigStore(s => s.config), [page, setPage] = useState<Desk>(null)
   const [error, setError] = useSfProjectMessageState(''), [readError, setReadError] = useSfOpenMessageState(''), [notice, setNotice] = useSfProjectMessageState(''), [expanded, setExpanded] = useState(false)
-  const [draft, setDraft] = useState(() => getSfInitialCopy().text("/source_bd4c4fa4a877b8538ab82608")), [cost, setCost] = useState('0.10')
+  const [draft, setDraft] = useEditableDefault(sfProjectCopy.text("/source_bd4c4fa4a877b8538ab82608")), [cost, setCost] = useState('0.10')
   const [shared, setShared] = useState(false), [delegated, setDelegated] = useState(false), [sending, setSending] = useState(false)
   const [includeRuntimeEntities, setIncludeRuntimeEntities] = useState(false)
   const live = useRef(true), revision = useRef(0), controller = useRef<AbortController | null>(null), stopRequested = useRef(false)

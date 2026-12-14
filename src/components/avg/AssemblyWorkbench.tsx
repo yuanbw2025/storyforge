@@ -1,7 +1,7 @@
+import { useEditableDefault } from '../../i18n/project-copy-react'
 import { productProductionText } from '../../i18n/product-production'
 import { useProjectMessageState as useSfProjectMessageState2 } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText2, captureProjectCopyParameter as captureSfFeedbackParameter } from "../../i18n/project-copy-value"
-import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -85,7 +85,7 @@ const SECTIONS: Array<[Section,string]> = [['dialogue',sfDisplayCopy.text("/sour
   const [error,setError]=useSfProjectMessageState(''),[notice,setNotice]=useSfProjectMessageState2(''),[sceneKey,setSceneKey]=useState('')
   const [progressReadError,setProgressReadError]=useState('')
   const [advanced,setAdvanced]=useState(''),[jsonPending,setJsonPending]=useState(false),[reviewed,setReviewed]=useState<Record<string,boolean>>({})
-  const [declaration,setDeclaration]=useState(() => getSfInitialCopy().text("/source_6cb3c556a74f3edc61103bc6"))
+  const [declaration,setDeclaration]=useEditableDefault(sfProjectCopy.text("/source_6cb3c556a74f3edc61103bc6"))
   const [selectedAsset,setSelectedAsset]=useState<FrozenRuntimeMediaAssetV2|null>(null)
   const [file,setFile]=useState<File|null>(null),[mediaKind,setMediaKind]=useState<ProductMediaKind>('background')
   const [mediaName,setMediaName]=useState(''),[license,setLicense]=useState(''),[alt,setAlt]=useState(''),[character,setCharacter]=useState('')

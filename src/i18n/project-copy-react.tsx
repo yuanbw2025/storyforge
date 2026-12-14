@@ -1,7 +1,17 @@
-import { Fragment, type ReactNode } from 'react'
+import { Fragment, useCallback, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { useTranslation } from './index'
 import { projectCopyTranslator } from './project-copy'
 import type { ProjectCopyKey } from './project-copy-core.mjs'
+
+/** Only the software suggestion follows the UI. An explicitly entered value,
+ * including an empty string, belongs to the author for this form's lifetime. */
+export function useEditableDefault(defaultText: string): readonly [string, Dispatch<SetStateAction<string>>] {
+  const [input, setInput] = useState<string>()
+  const update = useCallback<Dispatch<SetStateAction<string>>>(next => {
+    setInput(current => typeof next === 'function' ? next(current ?? defaultText) : next)
+  }, [defaultText])
+  return [input ?? defaultText, update]
+}
 
 export function useProjectCopy() {
   const { lang } = useTranslation()

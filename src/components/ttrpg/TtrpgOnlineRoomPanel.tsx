@@ -1,3 +1,4 @@
+import { useEditableDefault } from '../../i18n/project-copy-react'
 import { intentReasonText, intentStatusText } from '../../i18n/ttrpg-intent-receipt'
 import { useTranslation } from '../../i18n'
 import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
@@ -118,7 +119,7 @@ export default function TtrpgOnlineRoomPanel(props: {
   const credentialsRef = useRef<OnlineRoomCredentialBundleV1 | null>(null);
   const appliedHandoffRef = useRef("");
   const [roomId, setRoomId] = useState(generatedRoomId);
-  const [displayName, setDisplayName] = useState(() => getSfInitialCopy().text("/source_f6ed44ed7a95b06e53444ad1"));
+  const [displayName, setDisplayName] = useEditableDefault(sfProjectCopy.text("/source_f6ed44ed7a95b06e53444ad1"));
   const [creatorAccessToken, setCreatorAccessToken] = useState("");
   const [inviteId, setInviteId] = useState("");
   const [inviteToken, setInviteToken] = useState("");
@@ -178,9 +179,7 @@ export default function TtrpgOnlineRoomPanel(props: {
   const [onlineEffectAudience, setOnlineEffectAudience] = useState<
     "party" | "gm" | "actor"
   >("party");
-  const [onlineEffectReason, setOnlineEffectReason] = useState(
-    () => getSfInitialCopy().text("/source_2fa04bda1e157ee0e4c3db99"),
-  );
+  const [onlineEffectReason, setOnlineEffectReason] = useEditableDefault(sfProjectCopy.text("/source_2fa04bda1e157ee0e4c3db99"));
   const [onlineEffectRequiresChoice, setOnlineEffectRequiresChoice] = useState(false);
   const [onlineAlternativeEffectKind, setOnlineAlternativeEffectKind] = useState<
     "clock" | "xp" | "relationship" | "resource.gain" | "resource.spend"
@@ -192,17 +191,11 @@ export default function TtrpgOnlineRoomPanel(props: {
   const [onlineSessionMemoryAudience, setOnlineSessionMemoryAudience] = useState<
     "party" | "gm-only" | `actor:${string}`
   >("party");
-  const [onlineAiPlayerObjective, setOnlineAiPlayerObjective] = useState(
-    () => getSfInitialCopy().text("/source_e66a7e41fd341069952c4a1c"),
-  );
-  const [onlineAiGmObjective, setOnlineAiGmObjective] = useState(
-    () => getSfInitialCopy().text("/source_6a9c8cfb53bd25918b75e69d"),
-  );
-  const [onlineAiGmActorObjective, setOnlineAiGmActorObjective] = useState(
-    () => getSfInitialCopy().text("/source_57af79855949240daf5b96ce"),
-  );
+  const [onlineAiPlayerObjective, setOnlineAiPlayerObjective] = useEditableDefault(sfProjectCopy.text("/source_e66a7e41fd341069952c4a1c"));
+  const [onlineAiGmObjective, setOnlineAiGmObjective] = useEditableDefault(sfProjectCopy.text("/source_6a9c8cfb53bd25918b75e69d"));
+  const [onlineAiGmActorObjective, setOnlineAiGmActorObjective] = useEditableDefault(sfProjectCopy.text("/source_57af79855949240daf5b96ce"));
   const [safetyReason, setSafetyReason] =
-    useState(() => getSfInitialCopy().text("/source_9837fc4764ad6a3ad21c0647"));
+    useEditableDefault(sfProjectCopy.text("/source_9837fc4764ad6a3ad21c0647"));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useSfProjectMessageState('');
   const diceValidation = useMemo(() => {
@@ -239,7 +232,7 @@ export default function TtrpgOnlineRoomPanel(props: {
     setInviteActorKey(handoff.actorKey);
     setClueActorKey(handoff.actorKey);
     setError("");
-  }, [props.initialHandoff, props.releaseHash, setError]);
+  }, [props.initialHandoff, props.releaseHash, setError, setDisplayName]);
 
   useEffect(() => {
     const credentials = credentialsRef.current;

@@ -177,10 +177,12 @@ describe("PLATFORM-1B · online room product UI", () => {
     const dice = host.querySelector<HTMLInputElement>('input[aria-label="' + getProjectCopy().text('/source_740f0ad09f9aff12fb72f756') + '"]')!;
     const original = getLang();
     const initialPolls = vi.mocked(transport.waitForAdvance).mock.calls.length;
+    const reason = host.querySelector<HTMLInputElement>('input[aria-label="' + getProjectCopy().text('/source_bb99446b97c85ef7ae1e6af3') + '"]')!;
     try {
       await act(async () => setInput(dice, "自填 {invalid}"));
       for (const locale of ["en", "fr", "de", "it", "es", "zh-CN"] as const) {
         await act(async () => { await changeLanguage(locale); });
+        expect(reason.value).toBe(getProjectCopy(locale).text('/source_9837fc4764ad6a3ad21c0647'));
         expect(dice.isConnected).toBe(true);
         expect(dice.value).toBe("自填 {invalid}");
         expect(dice.getAttribute("aria-invalid")).toBe("true");

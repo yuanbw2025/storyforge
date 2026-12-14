@@ -1,5 +1,5 @@
+import { useEditableDefault, useProjectCopy } from '../../i18n/project-copy-react'
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
-import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {useTranslation as useSfHelperLocale} from "../../i18n"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -64,10 +64,11 @@ export default function TextOpenWorldCreatorMediaStudio(
   const [mode, setMode] = useState<TextOpenWorldCreatorMediaModeV1>('author-import')
   const [maximumCostUsd, setMaximumCostUsd] = useState('1.00')
   const [imports, setImports] = useState<Record<string, ImportedSlotV1>>({})
-  const [source, setSource] = useState(() => getSfInitialCopy().text("/source_38b1f8c92dda84ce1193182c"))
-  const [license, setLicense] = useState(() => getSfInitialCopy().text("/source_3c821711805171f4d84fc253"))
+  const sfProjectCopy = useProjectCopy()
+  const [source, setSource] = useEditableDefault(sfProjectCopy.text("/source_38b1f8c92dda84ce1193182c"))
+  const [license, setLicense] = useEditableDefault(sfProjectCopy.text("/source_3c821711805171f4d84fc253"))
   const [rightsBasis, setRightsBasis] = useState<TextOpenWorldCreatorMediaRightsBasisV1>('author-owned')
-  const [rightsNote, setRightsNote] = useState(() => getSfInitialCopy().text("/source_542b55c64c5e49ed38e286a0"))
+  const [rightsNote, setRightsNote] = useEditableDefault(sfProjectCopy.text("/source_542b55c64c5e49ed38e286a0"))
   const [prepared, setPrepared] = useState<TextOpenWorldCreatorMediaPreparationV1 | null>(null)
   const [acknowledgement, setAcknowledgement] = useState<Record<(typeof ACKNOWLEDGEMENTS)[number][0], boolean>>({
     completeBundle: false,

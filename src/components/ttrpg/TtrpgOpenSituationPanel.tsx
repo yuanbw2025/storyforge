@@ -1,10 +1,10 @@
+import { useEditableDefault } from '../../i18n/project-copy-react'
 import { creativeIssueText } from '../../i18n/creative-issues'
 import { useTranslation } from '../../i18n'
 import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import { ProjectCopyText as SfOpenMessageText } from "../../i18n/project-copy-value"
 import { useProjectMessageState as useSfOpenMessageState, preserveProjectUiMessage as preserveSfOpenMessage, type ProjectUiMessage as SfOpenMessageValue } from "../../i18n/project-message-state"
 import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
-import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
@@ -61,7 +61,7 @@ const audiences = { 'gm-only': sfDisplayCopy2.text("/source_9ab8b5dd3c9df866756d
 
   const config = useAIConfigStore(s => s.config), [page, setPage] = useState<Desk>(null)
   const [error, setError] = useSfProjectMessageState(''), [readError, setReadError] = useSfOpenMessageState(''), [notice, setNotice] = useSfProjectMessageState(''), [expanded, setExpanded] = useState(false)
-  const [draft, setDraft] = useState(() => getSfInitialCopy().text("/source_c488a3ea2f4f0b6ef6a3a959")), [cost, setCost] = useState('0.10')
+  const [draft, setDraft] = useEditableDefault(sfProjectCopy.text("/source_c488a3ea2f4f0b6ef6a3a959")), [cost, setCost] = useState('0.10')
   const [disclosedHash, setDisclosedHash] = useState(''), [sending, setSending] = useState(false)
   const [includeRuntimeEntities, setIncludeRuntimeEntities] = useState(false)
   const live = useRef(true), revision = useRef(0), controller = useRef<AbortController | null>(null), stopRequested = useRef(false)

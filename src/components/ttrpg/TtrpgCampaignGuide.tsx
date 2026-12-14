@@ -1,3 +1,4 @@
+import { useEditableDefault } from '../../i18n/project-copy-react'
 import { actionReceiptText, intentReasonText, intentStatusText } from '../../i18n/ttrpg-intent-receipt'
 import { getLang, useTranslation } from '../../i18n'
 import { formatProjectCopyText, ProjectCopyText as SfCampaignCopyText } from '../../i18n/project-copy-value'
@@ -298,9 +299,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
   const [humanResponseAudience, setHumanResponseAudience] = useState<
     "party" | "gm-only"
   >("party");
-  const [effectReason, setEffectReason] = useState(
-    () => getSfInitialCopy().text("/source_09134346d61a56c7ff88e1e9"),
-  );
+  const [effectReason, setEffectReason] = useEditableDefault(sfProjectCopy.text("/source_09134346d61a56c7ff88e1e9"));
   const [effectAudience, setEffectAudience] =
     useState<TtrpgEffectAudienceV2>("party");
   const [effectClueKey, setEffectClueKey] = useState("");
@@ -312,9 +311,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
   const [effectSocialAmount, setEffectSocialAmount] = useState(0);
   const [inventoryGrantItemKey, setInventoryGrantItemKey] = useState("");
   const [inventoryGrantOwnerKey, setInventoryGrantOwnerKey] = useState("");
-  const [gmObjective, setGmObjective] = useState(
-    () => getSfInitialCopy().text("/source_253c231a28b7f3acdd8654f5"),
-  );
+  const [gmObjective, setGmObjective] = useEditableDefault(sfProjectCopy.text("/source_253c231a28b7f3acdd8654f5"));
   const [humanGmNarration, setHumanGmNarration] = useState("");
   const [gmCandidate, setGmCandidate] =
     useState<TtrpgGmNarrationCandidateV1 | null>(null);
@@ -330,7 +327,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
     useState<number | null>(null);
   const [aiPlayerCycleSummary, setAiPlayerCycleSummary] = useSfProjectMessageState("");
   const [safetyReason, setSafetyReason] =
-    useState(() => getSfInitialCopy().text("/source_8fa1caf6b83da926203eb1d3"));
+    useEditableDefault(sfProjectCopy.text("/source_8fa1caf6b83da926203eb1d3"));
   const [checkpointName, setCheckpointName] = useState(() => getSfInitialCopy().text("/source_0645286ce45d0b159426e135"));
   const [branchTitle, setBranchTitle] = useState(() => getSfInitialCopy().text("/source_d5a586878501988f68683068"));
   const [campaignSessionTitle, setCampaignSessionTitle] = useState("");
@@ -340,7 +337,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
     "party" | "gm-only" | `actor:${string}`
   >("party");
   const [campaignRosterReason, setCampaignRosterReason] =
-    useState(() => getSfInitialCopy().text("/source_2e50faa006f37ca3623380f9"));
+    useEditableDefault(sfProjectCopy.text("/source_2e50faa006f37ca3623380f9"));
   const [campaignSupplementTitle, setCampaignSupplementTitle] =
     useState(() => getSfInitialCopy().text("/source_f5141feda22df24894e06d81"));
   const [campaignSupplementHash, setCampaignSupplementHash] = useState("");

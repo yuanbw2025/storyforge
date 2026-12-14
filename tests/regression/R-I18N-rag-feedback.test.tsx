@@ -1,3 +1,6 @@
+// Load the same skill registry as the app before importing the partially mocked retrieval graph.
+import '../../src/lib/agent/skill-registry'
+import { getProjectCopy } from '../../src/i18n/project-copy-browser'
 import {act} from 'react'
 import {createRoot} from 'react-dom/client'
 import {afterAll,afterEach,beforeAll,beforeEach,expect,it,vi} from 'vitest'
@@ -21,7 +24,7 @@ vi.mock('../../src/lib/retrieval/rag-library',async original=>({...await origina
 vi.mock('../../src/lib/retrieval/retrieval',async original=>({...await original<typeof import('../../src/lib/retrieval/retrieval')>(),rebuildProjectRetrievalChunks:rebuildChunks,rebuildProjectNarrativeSummaries:rebuildSummaries,clearProjectRetrievalCache:clear}))
 const oldUrl=location.href,priorAct=Reflect.get(globalThis,'IS_REACT_ACT_ENVIRONMENT')
 let host:HTMLDivElement,root:ReturnType<typeof createRoot>
-beforeAll(()=>{Reflect.set(globalThis,'IS_REACT_ACT_ENVIRONMENT',true);history.replaceState(null,'','/?i18nPreview=1');vi.stubGlobal('fetch',vi.fn(()=>{throw Error('NO_NETWORK_OR_MODEL')}))})
+beforeAll(()=>{Reflect.set(globalThis,'IS_REACT_ACT_ENVIRONMENT',true);history.replaceState(null,'','/');vi.stubGlobal('fetch',vi.fn(()=>{throw Error('NO_NETWORK_OR_MODEL')}))})
 beforeEach(async()=>{
   await db.delete();await db.open();await changeLanguage('en')
   for(const mock of [library,recent,policy,rebuildChunks,rebuildSummaries,clear])mock.mockReset()
@@ -155,6 +158,11 @@ it('switches annotation source and field captions without reloading Canon, reset
   expect(option).toBeDefined();expect(option.textContent).toContain(canonContextTranslator('en')('table_chapters'))
   await act(async()=>{Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value')!.set!.call(choice,option.value);choice.dispatchEvent(new Event('change',{bubbles:true}))})
   const instruction=host.querySelector<HTMLTextAreaElement>('textarea')!,original='Author instruction / 作者 {keep} 😀'
+  for (const locale of ['fr', 'de', 'it', 'es', 'zh-CN', 'en'] as const) {
+    await act(async () => { await changeLanguage(locale) })
+    expect(instruction.value).toBe(getProjectCopy(locale).text('/source_ac67a6513a442c3b1864a0d8'))
+    expect(host.querySelector('textarea')).toBe(instruction)
+  }
   await act(async()=>{Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value')!.set!.call(instruction,original);instruction.dispatchEvent(new Event('input',{bubbles:true}))})
   const selected=[...host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].map(i=>i.checked),span=[...host.querySelectorAll('fieldset label span')].find(n=>n.textContent?.includes(canonContextTranslator('en')('field_chapters_content')))!
   expect(span).toBeDefined()
@@ -163,5 +171,11 @@ it('switches annotation source and field captions without reloading Canon, reset
   expect(span.textContent).toContain(canonContextTranslator('de')('field_chapters_content'))
   expect(choice.value).toBe(option.value);expect([...host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].map(i=>i.checked)).toEqual(selected)
   expect(host.querySelector('textarea')).toBe(instruction);expect(instruction.value).toBe(original)
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(instruction, '')
+    instruction.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  await act(async () => { await changeLanguage('es') })
+  expect(instruction.value).toBe('')
   expect(library).toHaveBeenCalledOnce();expect(await snapshot()).toEqual(before);expect(onBack).not.toHaveBeenCalled()
 })

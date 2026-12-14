@@ -1,9 +1,9 @@
+import { useEditableDefault } from '../../i18n/project-copy-react'
 import { creativeIssueText } from '../../i18n/creative-issues'
 import { useTranslation } from '../../i18n'
 import {getProjectCopy as getSfMappedCopy} from "../../i18n/project-copy-browser"
 import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
 import type {ProjectUiMessage as SfFeedbackMessage} from "../../i18n/project-message-state"
-import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -30,7 +30,7 @@ export default function TtrpgOpenBriefPanel(props: { input: TtrpgOpenBriefDeskIn
   const config = useAIConfigStore(state => state.config)
   const [page, setPage] = useState<Desk>(null), [error, setError] = useSfProjectMessageState(''), [notice, setNotice] = useSfProjectMessageState('')
   const [expanded, setExpanded] = useState(false)
-  const [draft, setDraft] = useState(() => getSfInitialCopy().text("/source_c96867ce2861e20aaf594e78")), [cost, setCost] = useState('0.10'), [sending, setSending] = useState(false)
+  const [draft, setDraft] = useEditableDefault(sfProjectCopy.text("/source_c96867ce2861e20aaf594e78")), [cost, setCost] = useState('0.10'), [sending, setSending] = useState(false)
   const live = useRef(true), revision = useRef(0), controller = useRef<AbortController | null>(null)
   const { sessionId, viewerKey, scope: { projectId, worldId, workId } } = props.input
   const input = useCallback(() => ({ scope: { projectId, worldId, workId }, sessionId, viewerKey }), [projectId, worldId, workId, sessionId, viewerKey])

@@ -1,3 +1,4 @@
+import { useEditableDefault } from '../../i18n/project-copy-react'
 import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { comicConfigNoticeV1 } from '../../i18n/comic-ui'
@@ -162,7 +163,7 @@ export default function ComicStudio({ scope, page }: Props) {
   const [canvasZoom, setCanvasZoom] = useState(85);
   const [newPanelCount, setNewPanelCount] = useState(4);
   const [assetUrls, setAssetUrls] = useState<Record<string, string>>({});
-  const [rightsDeclaration, setRightsDeclaration] = useState(
+  const [rightsDeclaration, setRightsDeclaration] = useEditableDefault(
     comicUiTextV1(getLang(), 'msg_4c97f133cc'),
   );
   const [commercialUse, setCommercialUse] =
