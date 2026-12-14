@@ -266,6 +266,8 @@ MCP 作品库可以查找作者自己的长篇、短篇、改编、漫剧、独�
 
 **AVG 方案会谈**用 `storyforge_avg_authoring_consult_get` 查看记录及当前版本。提问、分享会谈原文或原答、保存候选和归档分别调用同前缀的 `generate`、`read`、`adopt`、`archive`。回执丢失时先按原操作 ID 查询。已启用图片制作的工作台可通过 `storyforge_avg_authoring_image_draft` 保存需求、加工草稿或人物家族方案。人物基准图外发与变体使用的权限和声明由作者在窗口内填写。保存草稿不会发送图片请求。
 
+**返修自建跑团的制作原稿**时，连接实际拥有这次制作的跑团或世界工作区。用 `storyforge_product_production_get` 核对制作和轮次。原回答恢复从 `storyforge_ttrpg_production_original_options` 开始。对已暂停且未发布的轮次，用 `storyforge_ttrpg_production_revision_options` 选稿，申请读取 `revision_source`，核对 `revision_preview` 的影响和摘要，再由作者确认 `revision_apply`。仅引用同一个冻结世界不会取得另一作品的制作权限。
+
 **开放跑团的作者诊断**用 `storyforge_ttrpg_production_diagnostics` 和制作 ID 列出自建团局的试玩记录，再传入存档 ID 获取诊断版本。用 `storyforge_ttrpg_production_diagnostics_read` 申请导出诊断 JSON 或修订要求草稿。仅凭主持人席位或安装副本无法读取作者诊断，导出也不会推进团局。
 
 **开放跑团**需先在本机启用试用。可由作者在本机外观、阅读与跑团试用设置中确认，再授权创建工作区，使用 `tabletopFormat: "open"`。在自己的团局中先用 `storyforge_ttrpg_open_table_catalog` 读取实际席位和版本。选定本人席位后，`storyforge_ttrpg_open_desk_read` 可申请查看该席位的原生面板，`storyforge_ttrpg_open_desk_change` 可请求记录记忆、咨询、分享线索、确认事实或分步创建实体。世界补丁导出只生成待审文件。已经随软件安装的成品不进入此流程。

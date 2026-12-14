@@ -178,6 +178,22 @@ test('a historical novel can inspect its own open world records without a produc
   }
 })
 
+test('existing tabletop productions can recover originals and edit drafts in the owning World or tabletop workspace', () => {
+  const reads = ['original_options', 'original_query', 'original_read', 'revision_options', 'revision_source', 'revision_preview']
+  const writes = ['original_retain', 'original_book', 'revision_apply']
+  for (const product of ['world-engine', 'upper.ttrpg', 'independent.longform', 'upper.avg', 'upper.character-interaction']) {
+    for (const grant of ['workspace-read', 'workspace-author', 'workspace-lifecycle']) {
+      const names = new Set(listMcpTools(grant, product).map(tool => tool.name))
+      for (const action of [...reads, ...writes]) {
+        const allowed = ['world-engine', 'upper.ttrpg'].includes(product)
+          && (grant === 'workspace-author' || (grant === 'workspace-read' && reads.includes(action)))
+        assert.equal(names.has('storyforge_ttrpg_production_' + action), allowed, [product, grant, action].join(' '))
+      }
+      if (product === 'world-engine') assert.ok(!names.has('storyforge_ttrpg_authoring_save'))
+    }
+  }
+})
+
 test('review, planning and diagnostics keep the native author and project boundaries', () => {
   const chapterTools = ['work_outline_review', 'work_chapter_organization_selection_save']
   const avgRead = ['avg_authoring_consult_get', 'avg_authoring_consult_read']

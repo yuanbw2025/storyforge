@@ -3,7 +3,7 @@ import type { WorkspaceScope } from '../../src/lib/types'
 import { beforeEach, afterEach, expect, it, vi } from "vitest"
 import { db } from "../../src/lib/db/schema"
 import { useAIConfigStore } from "../../src/stores/ai-config"
-import { openProductionFixtureV1 } from "../helpers/open-ttrpg-production"
+import { authoredOpenProductionFixtureV1, openProductionFixtureV1 } from "../helpers/open-ttrpg-production"
 import { executeProductProductionCommand } from "../../src/lib/product-production/commands"
 import { resolveConfiguredTextCapabilityV1 } from "../../src/lib/product-production/capabilities"
 import { createConfiguredProductProductionExecutorV1 } from "../../src/lib/product-production/production-executor"
@@ -31,8 +31,8 @@ beforeEach(async () => {
 })
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();if(previousLocks)Object.defineProperty(navigator,'locks',previousLocks);else Reflect.deleteProperty(navigator,'locks');db.close()})
 
-async function authorized() {
-  const { scope, productionId, brief } = await openProductionFixtureV1()
+async function authorized(prepareProduction = openProductionFixtureV1) {
+  const { scope, productionId, brief } = await prepareProduction()
   const data = await openProductionCompilerFixtureV1(true, {scope,productionId,brief})
   const previous = (await db.productProductions.get(productionId))!
   expect((await executeProductProductionCommand({ scope, productionId, command: { type: 'save-brief-revision',
@@ -107,8 +107,8 @@ function transport(mode: 'completed' | 'lost-poll', scope: WorkspaceScope, optio
 
 
 const confirmation = 'retain-original-complete-response-without-inference-v1' as const
-async function blocked() {
- const data=await authorized(), fake=transport('lost-poll',data.scope,{output:JSON.stringify(data.data.sourceFacts)})
+async function blocked(prepareProduction = openProductionFixtureV1) {
+ const data=await authorized(prepareProduction), fake=transport('lost-poll',data.scope,{output:JSON.stringify(data.data.sourceFacts)})
  const stopped=await runProductProductionUntilBlockedV1(data), original=await requestEvidence(data.scope,fake.runId)
  const query={scope:data.scope,productionId:data.productionId,buildId:stopped.buildId,runId:fake.runId,
   taskKey:original.owner.taskKey,attempt:original.owner.attempt,confirmation}
@@ -308,7 +308,7 @@ it('normal UI services book independently, reset model confirmations into the sa
 },30000)
 
 it('retains and books the exact tabletop original through MCP, discloses the native draft, and submits the sourced revision without resending', async () => {
-  const fixture = await blocked()
+  const fixture = await blocked(authoredOpenProductionFixtureV1)
   const owner = await resolveWorkspaceOwnership(fixture.scope.projectId)
   const grant = await prepareMcpGrant('workspace-author', fixture.scope.projectId)
   const auth = { ...grant, expiresAt: Date.now() + 60_000, signal: new AbortController().signal }

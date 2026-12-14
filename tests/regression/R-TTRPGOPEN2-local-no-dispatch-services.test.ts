@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
+import { createAuthoredTabletopBriefFixtureV1 } from '../helpers/open-ttrpg-production'
 import { openContentRevisionFixtureV1 } from '../helpers/open-ttrpg-content-revision'
 import { inspectTtrpgOpenContentRevisionV1 as inspect, readTtrpgOpenContentRevisionDraftV1 as read,
   prepareTtrpgOpenContentRevisionProposalV1 as prepareContent, prepareTtrpgOpenLocalNoDispatchProposalV1 as prepare,
@@ -14,8 +15,8 @@ afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); db.close() })
 const snapshot = async () => JSON.stringify({ builds: await db.productBuilds.toArray(), productions: await db.productProductions.toArray(),
   commands: await db.productProductionCommands.toArray(), runs: await db.agentRuns.toArray(), events: await db.agentRunEvents.toArray(),
   raw: await db.agentRunArtifacts.toArray(), artifacts: await db.productBuildArtifacts.toArray(), worlds: await db.worldReleases.toArray() })
-async function fixture() {
-  const f = await openContentRevisionFixtureV1({ legacyNoDispatch: true }), build = (await db.productBuilds.get(f.buildId))!, p = (await db.productProductions.get(f.productionId))!
+async function fixture(authored?: Awaited<ReturnType<typeof createAuthoredTabletopBriefFixtureV1>>) {
+  const f = await openContentRevisionFixtureV1({ legacyNoDispatch: true, authored }), build = (await db.productBuilds.get(f.buildId))!, p = (await db.productProductions.get(f.productionId))!
   const view = { scope: f.scope, productionId: f.productionId, buildId: f.buildId, controlEpoch: build.controlEpoch,
     expectedStateRevision: p.stateRevision, planHash: build.planHash }
   const inspection = await inspect(view), source = await read({ owner: inspection.owner, artifactKey: 'ttrpg.open.situation-layer' })
@@ -56,7 +57,7 @@ it('replays the original bookkeeping receipt after the committed readback return
   expect(fetch).not.toHaveBeenCalled(); expect(f.calls).toHaveLength(3)
 }, 30000)
 it('uses MCP to close proven historical local attempts, then explicitly revise the exact adopted draft on the same Build', async () => {
-  const f = await fixture(), before = await snapshot()
+  const f = await fixture(await createAuthoredTabletopBriefFixtureV1()), before = await snapshot()
   const owner = await resolveWorkspaceOwnership(f.scope.projectId)
   const auth = { ...await prepareMcpGrant('workspace-author', f.scope.projectId), expiresAt: Date.now() + 60_000, signal: new AbortController().signal }
   const exact = { productionId: f.productionId, buildId: f.buildId }

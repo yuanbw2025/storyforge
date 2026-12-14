@@ -830,7 +830,6 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_chat_player_message_plan: '读取角色聊天历史消息的影响或分支草稿',
   storyforge_chat_player_message_change: '更改消息检索或创建独立改写分支',
   storyforge_chat_player_edit_apply: '处理当前改写分支的草稿',
-  storyforge_chat_player_edit_run_get: '核对改写运行状态',
   storyforge_chat_player_edit_run_read: '披露已审查的角色改写候选',
   storyforge_chat_player_edit_run_decide: '确认、取消或恢复本次改写审查',
   storyforge_chat_player_history: '披露角色聊天中玩家可见的消息',

@@ -45302,3 +45302,92 @@ test('MCP protects original choices and requires an author decision for a revise
     expect(calls).toBe(2)
   } finally { await client.close() }
 })
+
+test('MCP revises the exact paused tabletop production in a self-authored World without reissuing the task', async ({ page }) => {
+  test.setTimeout(70_000)
+  let providerCalls = 0
+  await page.route('**/chat/completions*', async route => { providerCalls++; await route.abort() })
+  await openHome(page)
+  const seed = await page.evaluate(async () => {
+    const source = '/storyforge/tests/helpers/open-ttrpg-production.ts'
+    const path = '/storyforge/tests/helpers/open-ttrpg-content-revision.ts'
+    const [{ createAuthoredTabletopBriefFixtureV1 }, { openContentRevisionFixtureV1 }] = await Promise.all([
+      import(source) as Promise<typeof import('../helpers/open-ttrpg-production')>,
+      import(path) as Promise<typeof import('../helpers/open-ttrpg-content-revision')>,
+    ])
+    const authored = await createAuthoredTabletopBriefFixtureV1()
+    const { buildId, data } = await openContentRevisionFixtureV1({ authored, pause: false })
+    return { projectId: authored.scope.projectId, productionId: authored.productionId, buildId, draft: JSON.stringify(data.situationLayer),
+      worldReleaseId: authored.worldReleaseId, sourceHash: authored.sourceHash }
+  })
+  const { productionId, buildId } = seed
+  const target = { productionId, buildId }
+  const other = await createFixture(page, 'world-engine', '作者的跑团制作')
+  await page.goto('./home/settings?project=' + other.projectId)
+  const foreign = await connect(page, '授权操作当前工作区')
+  try {
+    for (const action of ['revision_options', 'original_options']) {
+      expect((await invoke(foreign, 'ttrpg_production_' + action, target)).state).toBe('not_available')
+    }
+  } finally { await foreign.close() }
+  await page.goto('./home/settings?project=' + seed.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const finish = async (request: ToolResponse, state: string, preview?: string) => {
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    if (preview) await expect(dialog).toContainText(preview)
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, request.operationId!, state, 10_000)
+  }
+  try {
+    const describe = () => invoke(client, 'product_production_get', { productionId })
+    const before = await describe()
+    const blocker = await invoke(client, 'product_production_blocker_options', target)
+    expect(blocker.result, JSON.stringify(blocker)).toMatchObject({ taskKey: 'ttrpg.open.media-plan', buildId })
+    const task = { ...target, taskKey: 'ttrpg.open.situation-layer' }
+    const evidence = await invoke(client, 'product_production_task_evidence', task)
+    expect(evidence.state, JSON.stringify(evidence)).toBe('available')
+    const { runId, runAttempt } = evidence.result!
+    const entry = (evidence.result?.evidence as { index: number; kind: string; contentHash: string }[]).find(item => item.kind === 'raw-response')
+    expect(entry, JSON.stringify(evidence)).toBeDefined()
+    const raw = await finish(await invoke(client, 'product_production_task_evidence_read', { ...task, runId, runAttempt, index: entry!.index,
+      evidenceHash: entry!.contentHash, requestKey: 'read-original-situation' }), 'completed')
+    const bytes = await readMcpAttachment(client, raw.result?.attachment as McpTestAttachment)
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(entry!.contentHash)
+    expect(JSON.parse(bytes.toString('utf8'))).toEqual(JSON.parse(seed.draft))
+    await finish(await invoke(client, 'product_production_control', { productionId, action: 'pause',
+      expectedStateRevision: before.result?.stateRevision, requestKey: 'pause-before-tabletop-revision' }), 'committed')
+    const current = await invoke(client, 'ttrpg_production_revision_options', target)
+    expect(current.result, JSON.stringify(current)).toMatchObject({ mode: 'paused', buildId, unreportedFailedCount: 0 })
+    const artifactKey = task.taskKey
+    const choice = (current.result?.choices as { artifactKey: string; contentHash: string }[]).find(row => row.artifactKey === artifactKey)!
+    const ref = { ...target, stateHash: current.result?.stateHash }
+    const source = { ...ref, artifactKey, sourceHash: choice.contentHash }
+    expect((await invoke(client, 'ttrpg_production_revision_source', { ...source, requestKey: 'reject-stale-draft', sourceHash: 'a'.repeat(64) })).state).toBe('conflict')
+    const original = await finish(await invoke(client, 'ttrpg_production_revision_source', { ...source, requestKey: 'read-source-draft' }), 'completed')
+    const draft = JSON.parse((await readMcpAttachment(client, original.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(draft.metadata.visualBible.characters[0].expressionBaselines).toEqual([])
+    draft.metadata.visualBible.characters[0].expressionBaselines = [{ expressionKey: 'neutral', prompt: '注视桥上的灯' }]
+    const change = { kind: 'content', artifactKey, sourceHash: choice.contentHash, authorDraftJson: JSON.stringify(draft), note: '补齐人物表情' }
+    const preview = await invoke(client, 'ttrpg_production_revision_preview', { ...ref, change })
+    expect(preview.result, JSON.stringify(preview)).toMatchObject({ kind: 'content', artifactKey, proposalHash: expect.any(String) })
+    const args = { ...ref, change, proposalHash: preview.result?.proposalHash, requestKey: 'submit-native-tabletop-draft' }
+    const paused = await describe()
+    const request = await invoke(client, 'ttrpg_production_revision_apply', args)
+    expect(await describe()).toEqual(paused)
+    const saved = await finish(request, 'committed', change.note)
+    expect(saved.result).toMatchObject({ ...target, kind: 'content', sourceProofHash: expect.any(String) })
+    expect((await describe()).result?.state).toBe('producing')
+    await simulateMcpReplyLoss(page, request.operationId!)
+    expect(await waitForOperation(client, request.operationId!, 'committed')).toEqual(saved)
+    const actual = await page.evaluate(async ({ worldReleaseId, productionId, commandId }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const [world, receipt] = await Promise.all([db.worldReleases.get(worldReleaseId),
+        db.productProductionCommands.where('[productionId+commandId]').equals([productionId, commandId]).first()])
+      return { sourceHash: world?.contentHash, revision: JSON.parse(receipt!.resultJson).revisionSourceProofHash }
+    }, { worldReleaseId: seed.worldReleaseId, productionId, commandId: request.operationId! })
+    expect(actual).toEqual({ sourceHash: seed.sourceHash, revision: saved.result?.sourceProofHash })
+    expect(providerCalls).toBe(0)
+  } finally { await client.close() }
+})
