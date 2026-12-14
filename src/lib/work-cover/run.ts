@@ -221,8 +221,14 @@ export async function submitCoverImageOnceV1(authorization: CoverRunAuthorizatio
         const code = `image-http-${response.status}`
         await db.workCoverResponseBuffers.update(bufferId, { state: 'failed', errorCode: code, updatedAt: Date.now() })
         await failCoverRunV1(scope, authorization.runId, code)
-        throw new Error(response.status === 401 || response.status === 403 ? '图片连接未获授权，请检查凭据和图片权限；未自动重发。'
-          : response.status === 402 ? '图片连接额度不足，请检查账户；未自动重发。' : `图片服务返回 HTTP ${response.status}；未自动重发。`)
+        const status = response.status
+        if (status === 401 || status === 403) {
+          throw new SfProjectCopyError('/source_2c9044c89919250f847f15b3', '图片连接未获授权，请检查凭据和图片权限；未自动重发。')
+        }
+        if (status === 402) {
+          throw new SfProjectCopyError('/source_a0bd920a64b32f03d7aa5ee3', '图片连接额度不足，请检查账户；未自动重发。')
+        }
+        throw new SfProjectCopyError('/source_4170564acb95b08c953fbc57', `图片服务返回 HTTP ${status}；未自动重发。`, { p0: status })
       }
     }, { projectId: scope.projectId, category: 'work-cover.image.generate' }, timeout.signal)
   } catch (error) {

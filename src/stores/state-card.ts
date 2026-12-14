@@ -140,7 +140,9 @@ export const useStateCardStore = create<StateCardStore>((set, get) => ({
     })
     if (!result.written.some(row => row.id === id)) {
       const reason = result.typeErrors[0]?.got || result.skipped[0]?.reason || '状态卡未保存，输入已保留。'
-      throw new Error(reason.startsWith('CAS 失败') ? '状态字段已被另一页面修改，请重新打开后修复。当前输入已保留。' : reason)
+      throw reason.startsWith('CAS 失败')
+        ? new SfProjectCopyError('/source_d9e0bd544c88563d419c0807', '状态字段已被另一页面修改，请重新打开后修复。当前输入已保留。')
+        : new Error(reason)
     }
     const revision = ++writeRevision, saved = await db.stateCards.get(id)
     if (!saved || Reflect.get(saved, 'ragDocumentId') !== Reflect.get(current, 'ragDocumentId')

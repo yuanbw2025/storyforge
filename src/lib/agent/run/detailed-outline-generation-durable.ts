@@ -892,9 +892,9 @@ export async function commitDetailedOutlineGenerationAdoptionV1(input: {
         reason: 'source_changed',
       })
     }
-    throw new Error(contextChanged
-      ? '细纲生成所依据的正式上下文已变化，候选已过期，请重新生成。'
-      : '章节大纲已变化，细纲候选已过期，请重新生成。')
+    throw contextChanged
+      ? new SfProjectCopyError('/source_d6cc3df5b5786845d1165d65', '细纲生成所依据的正式上下文已变化，候选已过期，请重新生成。')
+      : new SfProjectCopyError('/source_29407c8bc1d856445dde1922', '章节大纲已变化，细纲候选已过期，请重新生成。')
   }
   const step = snapshot.projection.steps[DETAILED_OUTLINE_GENERATION_STEP_ID_V1]
   if (!step || step.status !== 'awaiting_confirmation' || step.candidateHash !== input.candidate.durable.candidateHash) {
@@ -942,9 +942,9 @@ export async function commitDetailedOutlineGenerationAdoptionV1(input: {
       await input.adopt()
       const postState = await input.postState()
       if (postState == null || (input.postStateMatches && !input.postStateMatches(postState))) {
-        throw new Error(postState == null
-          ? '细纲采纳后未找到正式数据，终态校验失败。'
-          : '细纲采纳后的正式数据与作者确认候选不一致。')
+        throw postState == null
+          ? new SfProjectCopyError('/source_403927718b6bb0c3ea1dcdd2', '细纲采纳后未找到正式数据，终态校验失败。')
+          : new SfProjectCopyError('/source_0ec8a99022ebb4e3e1a494fd', '细纲采纳后的正式数据与作者确认候选不一致。')
       }
       if (governed && !input.postStateMatches) {
         throw new SfProjectCopyError("/source_243adeec7be760229dadd26c", '细纲采纳缺少正式后状态匹配校验。')

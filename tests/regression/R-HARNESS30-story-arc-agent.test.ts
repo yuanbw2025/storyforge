@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { projectCopyErrorMessage } from '../../src/i18n/project-copy-value'
 import {
   createStoryArcCopilotNode,
   parseStoryArcCandidateDraft,
@@ -773,6 +775,19 @@ describe.sequential('R-HARNESS30 · 故事线 Agent Skill 与受治理采纳', (
     expect(() => assertMasterCreativeArtifactAdoptableV1({
       creativeArtifact: generated.artifact,
     } as never)).toThrow('需要手动修复')
+    const detail = 'Author 原文 {p0}'
+    const issue = { ...generated.artifact.issues[0], message: detail }
+    let rejection: unknown
+    try {
+      assertMasterCreativeArtifactAdoptableV1({
+        creativeArtifact: { ...generated.artifact, issues: [issue] },
+      } as never)
+    } catch (error) { rejection = error }
+    await prepareProjectCopyLocale('en')
+    const notice = projectCopyErrorMessage(rejection)?.formatNative('en')
+    expect(notice).toContain('pass local validation')
+    expect(notice).toContain(detail)
+    expect(runAI).toHaveBeenCalledOnce()
     expect(() => assertMasterCreativeArtifactAdoptableV1({
       creativeArtifact: revalidated,
     } as never)).not.toThrow()

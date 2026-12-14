@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 /** Human situation desk. Reading never sends, repairs, confirms or activates. */
 import type { WorkspaceScope } from '../types'
@@ -101,7 +101,7 @@ export async function requestTtrpgOpenSituationDeskV1(input: TtrpgOpenSituationD
   if (input.includeRuntimeEntities !== undefined && typeof input.includeRuntimeEntities !== 'boolean') throw new SfProjectCopyError("/source_cbf5039846cbab028fac37b2", '请明确选择是否使用本局已创建实例。')
   if (input.signal?.aborted) throw input.signal.reason ?? new SfProjectCopyError("/source_dc2a7c544bcc2d88a9f77771", '局势请求已停止。')
   const page = await readTtrpgOpenSituationDeskV1(input)
-  if (!page?.canRequest) throw new Error(page?.unavailable ?? '只有当前真人主持可以请求局势。')
+  if (!page?.canRequest) throw new ProjectCopyDiagnosticError(page?.unavailable ?? new ProjectCopyText('/source_d9905d5b016d44baf552757b', '只有当前真人主持可以请求局势。'))
   const key = submissionKey(input.submissionKey)
   if (!Number.isFinite(input.maximumCostUsd) || input.maximumCostUsd < 0 || input.maximumCostUsd > 1000) throw new SfProjectCopyError("/source_60f9d991290b99cf4c3805ac", '请填写有效的调用预留上限。')
   if (!input.aiConfig && !input.runAI) throw new SfProjectCopyError("/source_618fcdde8204f151ed9cdb58", '请先配置明确的模型。')

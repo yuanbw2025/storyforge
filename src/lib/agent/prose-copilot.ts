@@ -269,9 +269,9 @@ export function resolveProseChapterTargetV1(
       })
   const selected = numbered ?? named ?? automatic
   if (!selected?.outlineNode.id) {
-    throw new Error(operation === 'continue'
-      ? '没有可续写的已写章节，请明确章节或先生成正文。'
-      : '没有可安全生成的空白章节；已有正文不会被默认覆盖。')
+    throw operation === 'continue'
+      ? new SfProjectCopyError('/source_5589b758c1666eae958932fc', '没有可续写的已写章节，请明确章节或先生成正文。')
+      : new SfProjectCopyError('/source_c0888bbf529b1edfe8d40040', '没有可安全生成的空白章节；已有正文不会被默认覆盖。')
   }
   const chapter = chaptersByOutline.get(selected.outlineNode.id) ?? null
   const hasContent = Boolean(htmlToPlainText(chapter?.content ?? '').trim())

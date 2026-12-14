@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 /** Human recap desk. Reads never send, repair, adopt, or inherit an imported Run's authority. */
 import { db } from '../db/schema'
@@ -42,7 +42,11 @@ export async function readTtrpgOpenBriefDeskV1(input: TtrpgOpenBriefDeskInputV1)
   try {
     if (!content.campaign.runtimePolicy.enabled || runtime.product.safety.status !== 'active') throw new SfProjectCopyError("/source_463bc0282eb094562ead4515", '当前冒险尚未允许 AI 复盘，或已暂停。')
     assertTtrpgOpenModelActorV1(runtime.authorization!, 'prose.ttrpg-open-brief', 'gm', input.viewerKey)
-    if (active) throw new Error(active.triggerKind === 'request-brief' ? '请先处理或结束当前复盘。' : '请先完成并结束当前主持窗口，再请求复盘。')
+    if (active) {
+      throw active.triggerKind === 'request-brief'
+        ? new SfProjectCopyError('/source_37fff3ceb9b291db6e8a2145', '请先处理或结束当前复盘。')
+        : new SfProjectCopyError('/source_20ce91925d0565ff12b4c170', '请先完成并结束当前主持窗口，再请求复盘。')
+    }
     assertTtrpgOpenBriefEpochAuthorityV1(runtime, input.viewerKey)
     canRequest = true
   } catch (cause) { unavailable = cause instanceof Error ? cause.message : String(cause) }
@@ -57,7 +61,7 @@ export async function readTtrpgOpenBriefDeskV1(input: TtrpgOpenBriefDeskInputV1)
 export async function requestTtrpgOpenBriefDeskV1(input: TtrpgOpenBriefDeskInputV1 & Transport & { submissionKey: string; rawInput: string; maximumCostUsd: number }) {
   if (input.signal?.aborted) throw input.signal.reason ?? new SfProjectCopyError("/source_a0beff0899ece6b1db0c676b", '复盘已取消。')
   const page = await readTtrpgOpenBriefDeskV1(input)
-  if (!page?.canRequest) throw new Error(page?.unavailable ?? '只有当前真人主持可以请求共同复盘。')
+  if (!page?.canRequest) throw new ProjectCopyDiagnosticError(page?.unavailable ?? new ProjectCopyText('/source_ef692b08dcfb2020f3066008', '只有当前真人主持可以请求共同复盘。'))
   if (!/^[a-zA-Z0-9._-]{1,96}$/.test(input.submissionKey) || !Number.isFinite(input.maximumCostUsd) || input.maximumCostUsd < 0 || input.maximumCostUsd > 1000) throw new SfProjectCopyError("/source_60f9d991290b99cf4c3805ac", '请填写有效的调用预留上限。')
   if (!input.aiConfig && !input.runAI) throw new SfProjectCopyError("/source_618fcdde8204f151ed9cdb58", '请先配置明确的模型。')
   const loaded = await loadTtrpgOpenMemoryReadStateV1({ ...input, reader: { kind: 'human', viewerKey: input.viewerKey } })

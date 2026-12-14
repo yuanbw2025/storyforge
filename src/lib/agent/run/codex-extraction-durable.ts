@@ -877,8 +877,9 @@ async function continueExtraction(input: {
             : observedStatus === 200 ? 'protocol' : 'deterministic', action: 'fail' })
         await append(input.scope, snapshot, 'run.failed', { code, retryable: false })
         if (cause instanceof CodexExtractionRequestBudgetErrorV1) throw cause
-        throw new Error(observedStatus != null ? `词条拆分收到 HTTP ${observedStatus}，未取得有效候选；已停止本次运行，未自动重发。`
-          : '词条拆分在发送前已停止；请检查输入与模型配置，再明确开始新的提取。')
+        throw observedStatus != null
+          ? new SfProjectCopyError('/source_5ec3a74cb452a5a0b0b57d51', `词条拆分收到 HTTP ${observedStatus}，未取得有效候选；已停止本次运行，未自动重发。`, { p0: observedStatus })
+          : new SfProjectCopyError('/source_36ab396c119522a6be07a8bb', '词条拆分在发送前已停止；请检查输入与模型配置，再明确开始新的提取。')
       }
       await pauseUnsafeRun(input.scope, snapshot, 'codex-extraction-model-outcome-unknown')
       if (input.runAI) throw error

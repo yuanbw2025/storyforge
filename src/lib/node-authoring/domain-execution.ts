@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertCurrentProseInstructionLanguageV1 } from '../../i18n/prose-authoring'
 import { parseProseInstructionLanguageV1, ProseInstructionErrorV1, type ProseInstructionLanguageV1 } from '../../i18n/prose-authoring-source'
 import { parseStoryArcInstructionLanguageV1, StoryArcInstructionErrorV1, type StoryArcInstructionLanguageV1 } from '../../i18n/story-arc-generation-source'
@@ -260,7 +260,7 @@ async function executeWorldviewField(input: DomainExecutionInput, sourceNode: Au
     try {
       const payload = await prepared.node.run(prepared.prepared.messages)
       const gate = await prepared.node.gate?.(payload)
-      if (gate?.status !== 'pass') throw new Error(gate?.issues.map(issue => issue.message).join('；') || '原字段候选硬校验未通过。')
+      if (gate?.status !== 'pass') throw new ProjectCopyDiagnosticError(gate?.issues.map(issue => issue.message).join('；') || new ProjectCopyText('/source_b935822d8e94d474c2ed0f72', '原字段候选硬校验未通过。'))
       const sealed = await producer.sealCandidate({ payload, domain, sourceBinding: binding,
         qualityMode: creativeReliabilitySettings(input).qualityMode })
       variants.push(sealed.output)
@@ -324,7 +324,7 @@ async function executeStoryCoreField(input: DomainExecutionInput, sourceNode: Au
     try {
       const payload = await prepared.node.run(prepared.prepared.messages)
       const gate = await prepared.node.gate?.(payload)
-      if (gate?.status !== 'pass') throw new Error(gate?.issues.map(issue => issue.message).join('；') || '原字段候选硬校验未通过。')
+      if (gate?.status !== 'pass') throw new ProjectCopyDiagnosticError(gate?.issues.map(issue => issue.message).join('；') || new ProjectCopyText('/source_b935822d8e94d474c2ed0f72', '原字段候选硬校验未通过。'))
       const sealed = await producer.sealCandidate({ payload, domain, sourceBinding: binding,
         qualityMode: creativeReliabilitySettings(input).qualityMode })
       variants.push(sealed.output)
@@ -832,7 +832,9 @@ async function resolveOrganizationChapter(input: DomainExecutionInput) {
       && (!title || chapter.title === title || outline?.title === title)
   })
   if (candidates.length !== 1 || candidates[0]?.id == null) {
-    throw new Error(title ? `找不到唯一的目标章节《${title}》。` : '整理本章节点需要填写唯一的目标章节标题。')
+    throw title
+      ? new SfProjectCopyError('/source_a4155c7a4583ee1cbc16cf28', `找不到唯一的目标章节《${title}》。`, { p0: title })
+      : new SfProjectCopyError('/source_8c770598740fd9b72064e1a0', '整理本章节点需要填写唯一的目标章节标题。')
   }
   const chapter = candidates[0]!
   const outline = outlineById.get(chapter.outlineNodeId)
@@ -1158,7 +1160,7 @@ export async function adoptDomainCandidate(input: {
       // 伏笔是项目级共享表，可跨世界引用；埋设/呼应/回收章节仍由其软引用处理。
       validForeshadowIds: new Set(foreshadows.flatMap(row => row.id == null ? [] : [row.id])),
     })
-    if (!result.ok) throw new Error(result.reason ?? '细纲候选未能采纳。')
+    if (!result.ok) throw new ProjectCopyDiagnosticError(result.reason ?? new ProjectCopyText('/source_96f28dcbcbebe7fc80a26e02', '细纲候选未能采纳。'))
     const saved = (await readOwnedRows<any>(scope, 'detailedOutlines', { owner: 'work' }))
       .filter(row => row.outlineNodeId === outlineNodeId)
     const latest = saved.sort((left, right) => right.updatedAt - left.updatedAt)[0]

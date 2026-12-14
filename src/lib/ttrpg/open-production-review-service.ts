@@ -62,9 +62,11 @@ export async function readTtrpgOpenProductionReviewDraftV1(input: TtrpgOpenProdu
   const source = originals.length === 0 ? await import('../product-production/original-response-author-source') : null
   const authored = source ? await source.readProductProductionRejectedOriginalAuthorDraftV1(input) : null
   const retainedInput = source && authored == null ? await source.readProductProductionRejectedAuthorInputV1(input) : null
-  if (originals.length !== 1 && authored == null && retainedInput == null) throw new Error(originals.length
-    ? '原任务存在不同版本的回答，请先查看制作记录；系统不会替你选择。'
-    : '原任务没有完整回答可供逐项审阅；原记录仍保留，可使用高级修订。')
+  if (originals.length !== 1 && authored == null && retainedInput == null) {
+    throw originals.length
+      ? new SfProjectCopyError('/source_bf7a0ac99f641063e7871e30', '原任务存在不同版本的回答，请先查看制作记录；系统不会替你选择。')
+      : new SfProjectCopyError('/source_a8e7351e97739032081021b9', '原任务没有完整回答可供逐项审阅；原记录仍保留，可使用高级修订。')
+  }
   const value = parseProductionModelJsonObjectV1(authored ?? retainedInput ?? originals[0], input.taskKey)
   const artifact = authored != null ? parseTtrpgOpenProductionReviewDraftV1(input.taskKey, authored, before.brief).artifact
     : input.taskKey === 'ttrpg.open.source-facts'

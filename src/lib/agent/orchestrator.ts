@@ -1,4 +1,4 @@
-import { ProjectCopyText, ProjectCopyError as SfProjectCopyError, formatProjectCopyText } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError, formatProjectCopyText } from "../../i18n/project-copy-value"
 import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { assertCurrentStorylineInstructionLanguageV1, captureStorylineInstructionLanguageV1, parseStorylineInstructionLanguageV1, type StorylineInstructionLanguageV1 } from '../../i18n/storyline-generation'
 import { captureProseInstructionLanguageV1, assertCurrentProseInstructionLanguageV1 } from '../../i18n/prose-authoring'
@@ -2676,7 +2676,7 @@ export async function adoptMasterCandidate(input: {
             : parseProseCandidateDraft(input.draft)
     const result = await adoptGenerationNodeOutput(input.runtime.runtimeNode, output)
     if (!result.adopted) {
-      throw new Error(result.gate?.issues.map(issue => issue.message).join('；') || '候选没有通过确认闸门。')
+      throw new ProjectCopyDiagnosticError(result.gate?.issues.map(issue => issue.message).join('；') || new ProjectCopyText('/source_96f694b849eb6cc075654bac', '候选没有通过确认闸门。'))
     }
   } else if (input.payload.agentId === 'world-origin') {
     if (input.payload.skillId === 'world-origin.worldview-field') {
@@ -2887,9 +2887,7 @@ export function assertMasterCreativeArtifactAdoptableV1(payload: MasterCandidate
   const artifact = payload.creativeArtifact
   if (!artifact || creativeArtifactCanAdoptV1(artifact)) return
   const summary = artifact.issues.slice(0, 3).map(issue => issue.message).join('；')
-  throw new Error(
-    artifact.status === 'blocked'
-      ? `该候选存在阻断问题，不能采纳。${summary}`
-      : `该候选需要手动修复并通过本地校验后才能采纳。${summary}`,
-  )
+  throw artifact.status === 'blocked'
+    ? new SfProjectCopyError('/source_2bfe72d2710c9e1f37e69af1', `该候选存在阻断问题，不能采纳。${summary}`, { p0: summary })
+    : new SfProjectCopyError('/source_44daa11478ba82d6fcc9608a', `该候选需要手动修复并通过本地校验后才能采纳。${summary}`, { p0: summary })
 }

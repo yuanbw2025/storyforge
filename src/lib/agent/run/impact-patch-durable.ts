@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../../db/schema'
 import { parseAgentEventPayload, type AgentEvent, type WorkspaceScope } from '../../types'
@@ -445,7 +445,7 @@ export async function adoptImpactPatchCandidateV1(input: {
       })
       const adoption = result.written.find(row => row.id === target.id)
       if (!adoption || result.unknown.length || result.typeErrors.length || result.fkErrors.length || result.skipped.length) {
-        throw new Error(result.skipped[0]?.reason ?? '影响 patch 未完整写入目标大纲。')
+        throw new ProjectCopyDiagnosticError(result.skipped[0]?.reason ?? new ProjectCopyText('/source_9d1da13121f5a6e701c09d1f', '影响 patch 未完整写入目标大纲。'))
       }
       const writtenTarget = await readTargetOutline(input.scope, target.id)
       if (writtenTarget.summary !== input.candidate.proposal.fields.summary) {

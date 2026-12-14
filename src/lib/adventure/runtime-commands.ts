@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Product-owned deterministic runtime commands: adventure. */
 import { adventureNarrativeActionContext, availableAdventureActions, applyAdventureEffects, adventureEffectiveAbilityValue, adventureNarrativeProjection, adventureProgressionLevel } from "./runtime";
 import { db } from "../db/schema";
@@ -514,9 +514,9 @@ export async function commitAdventureAction(
     adventureNarrativeActionContext(previewState.narrative),
   ).find((item) => item.action.key === actionKey);
   if (!previewAvailable?.available) {
-    throw new Error(
+    throw new ProjectCopyDiagnosticError(
       previewAvailable?.reason ||
-        "[adventure] 行动不在当前位置或前置条件未满足。",
+        new ProjectCopyText('/source_a6c45904dac9bc067a9574f5', "[adventure] 行动不在当前位置或前置条件未满足。"),
     );
   }
   if (
@@ -596,8 +596,8 @@ export async function commitAdventureAction(
         adventureNarrativeActionContext(projected.narrative),
       ).find((item) => item.action.key === actionKey);
       if (!available?.available)
-        throw new Error(
-          available?.reason || "[adventure] 行动不在当前位置或前置条件未满足。",
+        throw new ProjectCopyDiagnosticError(
+          available?.reason || new ProjectCopyText('/source_a6c45904dac9bc067a9574f5', "[adventure] 行动不在当前位置或前置条件未满足。"),
         );
       const action = available.action;
       if (session.kind === "text-open-world" && action.kind === "move") {

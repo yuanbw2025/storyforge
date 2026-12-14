@@ -1,7 +1,7 @@
 import { getLang, type LangCode } from '../../i18n'
 import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
 import type {
   ChatMessage,
@@ -708,7 +708,7 @@ export async function acceptCultivationProgressCandidate(args: {
     )),
   })
   const id = result.written[0]?.id
-  if (id == null) throw new Error(result.skipped[0]?.reason || '修炼进度写入失败')
+  if (id == null) throw new ProjectCopyDiagnosticError(result.skipped[0]?.reason || new SfProjectCopyText('/source_8b42548943f061234c5a6609', '修炼进度写入失败'))
 
   await normalizeProgressTransitions(scope, character.id!, system.id!, stages)
   return id

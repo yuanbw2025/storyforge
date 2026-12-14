@@ -1,3 +1,5 @@
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { preserveProjectUiMessage, projectUiMessageText } from '../../src/i18n/project-message-state'
 import { changeLanguage, setLang } from '../../src/i18n'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
@@ -33,6 +35,28 @@ async function prepared(currentConnection = () => connection) {
 }
 
 describe('035 image one-shot dispatch/materialization', () => {
+  it.each([[401, 'not authorized'], [402, 'insufficient quota'], [503, 'HTTP 503']] as const)(
+    'localizes one cover rejection (%i) without resending the image request', async (status, expected) => {
+      const post = vi.fn(async () => new Response('{}', { status }))
+      vi.stubGlobal('fetch', post)
+      const fixture = await prepared()
+      const error: unknown = await submitCoverImageOnceV1(fixture.authorization).catch(reason => reason)
+      if (!(error instanceof Error)) throw new Error('Expected the rejected provider response')
+      const message = preserveProjectUiMessage(error, error.message)
+      for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+        await prepareProjectCopyLocale(locale)
+        const text = projectUiMessageText(message, locale)
+        expect(text.trim()).not.toBe('')
+        if (locale === 'zh-CN') expect(text).toBe(error.message)
+        else expect(text).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+        if (locale === 'en') expect(text).toContain(expected)
+        if (status === 503) expect(text).toContain('503')
+      }
+      expect(post).toHaveBeenCalledTimes(1)
+      expect(await db.workCoverResponseBuffers.toArray()).toMatchObject([{ state: 'failed', errorCode: `image-http-${status}` }])
+    },
+  )
+
   it('retains a late stale candidate for explicit review with a new CAS, without adopting or resending', async () => {
     const post = vi.fn(async () => new Response(payload(), { status: 200 })); vi.stubGlobal('fetch', post)
     const fixture = await prepared(); await submitCoverImageOnceV1(fixture.authorization)

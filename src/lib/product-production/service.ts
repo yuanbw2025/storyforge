@@ -1,5 +1,5 @@
 import { projectCapabilityIssueCopyV1 } from '../../i18n/capability-readiness-copy'
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { parseProductInstructionLocaleV1, productProductionMessage as notice, ProductProductionUiError } from '../../i18n/product-production'
 export { productStartingPointContentV1 } from './consultation'
@@ -1575,9 +1575,9 @@ export async function retryProductProductionBlockerV1(input: {
   const providerReservationFailure = productProductionFailureNeedsProviderAccountingV1(input.details.build)
   if (providerReservationFailure && !input.originalResponseSource) {
     if (!input.unknownResultDisposition) {
-      throw new Error(failure.code === 'provider-response-uncheckpointed'
-        ? '[product-production-service] 已收到供应商响应证据；请按冻结预留上限封账后重试'
-        : '[product-production-service] 结果未知；请先确认供应商是否计费')
+      throw failure.code === 'provider-response-uncheckpointed'
+        ? new SfProjectCopyError('/source_fd07df2f45abd108caeed662', '[product-production-service] 已收到供应商响应证据；请按冻结预留上限封账后重试')
+        : new SfProjectCopyError('/source_45268f2c193aead8ed793562', '[product-production-service] 结果未知；请先确认供应商是否计费')
     }
     if (failure.code === 'provider-response-uncheckpointed'
       && input.unknownResultDisposition !== 'charge-reservation-upper-bound') {
@@ -1933,7 +1933,7 @@ export async function runAuthorizedProductProductionV1(input: {
       detail = typeof failure.detail === 'string'
         ? `${typeof failure.taskKey === 'string' ? `${failure.taskKey}: ` : ''}${failure.detail}` : ''
     } catch { /* corrupted failureJson is reported by the status fallback */ }
-    throw new Error(detail || `自动制作停在 ${projection.buildStatus}，请查看任务阻塞信息。`)
+    throw new ProjectCopyDiagnosticError(detail || new ProjectCopyText('/source_4bb4a0cffe572e53052e0d91', `自动制作停在 ${projection.buildStatus}，请查看任务阻塞信息。`, { p0: projection.buildStatus }))
   }
   return projection
 }

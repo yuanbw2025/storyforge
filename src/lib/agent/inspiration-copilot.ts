@@ -315,7 +315,7 @@ export async function prepareInspirationCopilot(input: {
     { fragmentIds: selectedFragmentIds, mode, ...(directionIndex != null ? { directionIndex } : {}) },
   )
   if (!context.ok || !context.meta.included.includes('inspirationWorkspace')) {
-    throw new Error(context.error || '当前选择没有可用的灵感上下文。')
+    throw new LocalizedFailure(context.error || new FailureMessage('/source_ccb182feeae5a6e8f3ffd825', '当前选择没有可用的灵感上下文。'))
   }
 
   if (isInspirationPreparationMode(mode) && (context.meta.trimmed.includes('inspirationWorkspace')

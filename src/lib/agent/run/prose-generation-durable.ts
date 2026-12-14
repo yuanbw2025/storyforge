@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { parseProseInstructionLanguageV1, ProseInstructionErrorV1 } from '../../../i18n/prose-authoring-source'
 import { MULTILINGUAL_PROSE_BOUNDARY_V1 } from '../information-boundary-language'
@@ -1753,7 +1753,7 @@ export async function commitProseGenerationAdoptionV1(input: {
       })
       if (!result.written.some(item => item.id === input.candidate.chapterId && item.fields.includes('content'))
         || result.unknown.length || result.typeErrors.length || result.fkErrors.length || result.skipped.length) {
-        throw new Error(result.skipped[0]?.reason || '正文候选没有完整写入章节。')
+        throw new ProjectCopyDiagnosticError(result.skipped[0]?.reason || new ProjectCopyText('/source_1d21fa39bbbc4f65448f8493', '正文候选没有完整写入章节。'))
       }
       const writtenChapter = await db.chapters.get(input.candidate.chapterId)
       if (!writtenChapter || writtenChapter.content !== input.contentHtml || writtenChapter.wordCount !== input.wordCount) {

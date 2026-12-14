@@ -2,7 +2,7 @@ import { getLang, type LangCode } from '../../../i18n'
 import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { isLangCode } from '../../../i18n/catalog'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
-import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError, ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { chat, resolveRequestConfig } from '../../ai/client'
 import { evidencedInputBudgetV1, prepareModelCapacityV1 } from '../../ai/model-capacity'
@@ -700,7 +700,7 @@ export async function adoptWorldMapConfigCandidateV1(input: {
         },
       })
       if (!result.written.some(row => row.id === candidate.worldNodeId && row.fields.includes('mapConfigJSON'))) {
-        throw new Error(result.skipped[0]?.reason ?? '世界地图候选未写入目标节点。')
+        throw new ProjectCopyDiagnosticError(result.skipped[0]?.reason ?? new SfProjectCopyText('/source_3e07d3c68d086c66c46e14bf', '世界地图候选未写入目标节点。'))
       }
       evidence = await currentEvidence(input.scope, candidate, frozenWorldMapInputBudgetV1(snapshot))
     }

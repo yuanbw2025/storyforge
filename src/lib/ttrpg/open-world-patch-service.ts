@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Deterministic session-owned review/export. No model call, new table, world write, or adoption is performed. */
 import type { WorkspaceScope } from '../types'
 import { readSessionEvents } from '../product/runtime-core'
@@ -90,7 +90,7 @@ export async function readTtrpgWorldPatchDeskV1(input: TtrpgWorldPatchDeskInputV
 }
 export async function buildTtrpgWorldPatchCandidateV1(input: TtrpgWorldPatchDeskInputV1 & { reviewBasisHash: string; selectedFactKeys: string[]; exportedAt?: number }): Promise<TtrpgWorldPatchCandidateV1> {
   const review = await loadReview(input)
-  if (!review || review.unavailable !== null) throw new Error(review?.unavailable ?? '只有当前真人主持可以整理本局补丁。')
+  if (!review || review.unavailable !== null) throw new ProjectCopyDiagnosticError(review?.unavailable ?? new ProjectCopyText('/source_6340af438ba8b85da6c7bc0a', '只有当前真人主持可以整理本局补丁。'))
   if (review.reviewBasisHash !== input.reviewBasisHash) throw new SfProjectCopyError("/source_f64d7e90facd364c1d8e611f", '审阅期间团局进度、来源、身份或可见范围已变化，请重新读取并选择。')
   if (!Array.isArray(input.selectedFactKeys) || !input.selectedFactKeys.length || new Set(input.selectedFactKeys).size !== input.selectedFactKeys.length) throw new SfProjectCopyError("/source_fa33786105185703687fa95d", '请明确选择至少一条、互不重复的已确认事实。')
   const selected = new Set(input.selectedFactKeys), allowed = new Set(review.body.facts.map(f => f.entry.fact.factKey))

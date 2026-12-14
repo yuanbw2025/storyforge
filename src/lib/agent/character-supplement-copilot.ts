@@ -525,11 +525,13 @@ export async function prepareCharacterSupplementCopilotV1(
     contextPolicy.maxInputTokens,
   )
   const inputState = projectContextGatewayInputStateV1(skill, contextGatewayExecution, assembled)
-  if (inputState.state === 'empty') throw new Error(inputState.handling === 'require-author-input'
-    ? inputState.missingSourceKeys.includes('targetCharacter')
-      ? '目标角色不存在或不属于当前世界。'
-      : '角色补全缺少作者输入。'
-    : '角色补全上下文不可用。')
+  if (inputState.state === 'empty') {
+    throw inputState.handling === 'require-author-input'
+      ? inputState.missingSourceKeys.includes('targetCharacter')
+        ? new SfProjectCopyError('/source_89279b688acdf508766c541b', '目标角色不存在或不属于当前世界。')
+        : new SfProjectCopyError('/source_64205395e401959009d4c8b8', '角色补全缺少作者输入。')
+      : new SfProjectCopyError('/source_5617dba88614132cf5102101', '角色补全上下文不可用。')
+  }
   const bindings = await gatewaySourceBindings(contextGatewayExecution)
   const snapshot = buildSnapshot(request, bindings)
   const contextEvidence = attachAgentContextInputStateV1(

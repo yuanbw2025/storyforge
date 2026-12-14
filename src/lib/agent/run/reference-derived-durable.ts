@@ -2,7 +2,7 @@ import { getLang, type LangCode } from '../../../i18n'
 import { isLangCode } from '../../../i18n/catalog'
 import { prepareProjectCopyLocale, projectCopyTranslator } from '../../../i18n/project-copy'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
-import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError, ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { storeReferenceProgressV1, restoreReferenceProgressV1, type StoredReferenceProgressV1 } from '../../reference-analysis/progress-evidence'
 import { readAgentRunArtifactExactV1 } from '../../memory/artifact-store'
 import { runAdaptiveReferenceRequestsV1, isReferenceContextRejectionV1, referenceSelectionContextV1, reviewReferenceAcrossBatchesV1, type ReferenceGlobalProgressV1, type ReferenceCompletedAnswerV1 } from '../../reference-analysis/adaptive-requests'
@@ -861,7 +861,7 @@ async function writeFieldWithCas(input: {
   })
   if (result.written.length !== 1 || result.unknown.length || result.typeErrors.length
     || result.fkErrors.length || result.skipped.length) {
-    throw new Error(result.skipped[0]?.reason ?? '字段校验未通过')
+    throw new ProjectCopyDiagnosticError(result.skipped[0]?.reason ?? new SfProjectCopyText('/source_e56d8065c8109463f550292d', '字段校验未通过'))
   }
 }
 

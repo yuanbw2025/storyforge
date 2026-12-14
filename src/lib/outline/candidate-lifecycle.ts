@@ -1,7 +1,7 @@
 import { isLangCode, type LangCode } from '../../i18n/catalog'
 import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { MessageContractError } from '../../i18n/message-contract.mjs'
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseChapterOutlineOutput } from '../ai/parse-outline-output'
 import Dexie from 'dexie'
 import {
@@ -726,7 +726,7 @@ async function executeOutlineAdoptionIntent(
       intent.targetId,
       intent.summary,
     )
-    if (!result.written) throw new Error(result.reason ?? '定点大纲采纳没有写入')
+    if (!result.written) throw new ProjectCopyDiagnosticError(result.reason ?? new ProjectCopyText('/source_3300b4043d7b39c73960e31f', '定点大纲采纳没有写入'))
     await faultInjector?.('business-write-in-progress')
     return { recovered: true, kind: intent.kind, targetIds: [intent.targetId], result }
   }

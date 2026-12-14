@@ -4889,10 +4889,11 @@ function recordLedgerEntryV2(
     if (sameFailedAttempt && (entry.usage == null || existing.usageKnown
       && canonicalProductProductionJsonV2(entry.usage) === canonicalProductProductionJsonV2(existing.usage))) return
     if (canonicalProductProductionJsonV2(existing) !== canonicalProductProductionJsonV2(attempt)) {
-      throw new Error(
+      const mismatch = existing.idempotencyKey !== attempt.idempotencyKey ? 'idempotency-key-mismatch' : 'receipt-mismatch'
+      throw new SfProjectCopyError('/source_33e6dae6246d97bc09eb0d02',
         `[product-production-scheduler] budget ledger attempt 不可覆写:${identity}:` +
-        `${existing.taskKey}/${existing.outcome}->${attempt.taskKey}/${attempt.outcome}:` +
-        `${existing.idempotencyKey !== attempt.idempotencyKey ? 'idempotency-key-mismatch' : 'receipt-mismatch'}`,
+        `${existing.taskKey}/${existing.outcome}->${attempt.taskKey}/${attempt.outcome}:${mismatch}`,
+        { p0: identity, p1: existing.taskKey, p2: existing.outcome, p3: attempt.taskKey, p4: attempt.outcome, p5: mismatch },
       )
     }
     if (updateTaskProjection) ledger.tasks[taskKey] = entry
@@ -5513,8 +5514,10 @@ async function runClaimedTaskCore(input: {
           : openSystem ? Math.max(assembled.totalInputTokens, estimateTokens(assembled.text)) + openSystemTokens
           : assembled.totalInputTokens
         if (assembled.overBudgetAfterTrim) {
-          throw new Error('[product-production-scheduler] Brief/Artifact 与冻结世界事实合并后超过任务输入预算'
-            + `（required=${requestInputTokenEstimate}, budget=${totalInputBudget}）`)
+          throw new SfProjectCopyError('/source_d1e5a7549df46cad4193d74c',
+            '[product-production-scheduler] Brief/Artifact 与冻结世界事实合并后超过任务输入预算'
+              + `（required=${requestInputTokenEstimate}, budget=${totalInputBudget}）`,
+            { p0: requestInputTokenEstimate, p1: totalInputBudget })
         }
         if (openSystem) openRequestHash = await hashProductProductionValueV2({ system: openSystem,
           contextText: assembled.text, maximumOutputTokens: openMaximumOutputTokens })

@@ -3815,9 +3815,11 @@ async function readHistoricalAvgProducerEvidenceV1(input:AvgHistoricalMediaEvide
       ||proof.attempt!==1||proof.task.maxAttempts!==1||proof.task.outputArtifactKeys.length!==1||proof.task.outputArtifactKeys[0]!==row.artifactKey
       ||proof.task.budgetReservation.modelCalls!==0||proof.task.budgetReservation.mediaCalls!==0||proof.task.budgetReservation.maximumCostUsd!==0
       ||processing&&proof.task.capabilityRequirementKeys.length!==0
-      ||usage.modelCalls!==0||usage.mediaCalls!==0||usage.costUsd!==0)throw new Error(processing
-        ?'[avg-image-process] 需要实际单次零调用本地加工 producer，不能替代原始供应商证据'
-        :'[avg-image-reuse] 需要实际单次零调用图片复验 producer，不能替代原始供应商证据')
+      ||usage.modelCalls!==0||usage.mediaCalls!==0||usage.costUsd!==0){
+        throw processing
+          ? new SfProjectCopyError('/source_b2821bd5dbd29740367f6bc1', '[avg-image-process] 需要实际单次零调用本地加工 producer，不能替代原始供应商证据')
+          : new SfProjectCopyError('/source_e40962f7022d727b18ecbd26', '[avg-image-reuse] 需要实际单次零调用图片复验 producer，不能替代原始供应商证据')
+      }
     const run=await readAgentRunV1(scope,row.producerRunId)
     if(run.events.some(event=>event.type==='model.requested'||event.type==='tool.called'
       ||event.type==='evidence.artifact.recorded'&&event.payload.artifactKind==='raw-response'))throw new SfProjectCopyError("/source_a85666bb879c4d4851ed60a9", '[avg-image-reuse] 本地复验 Run 不能保留供应商派发或新原始响应')
@@ -3895,7 +3897,13 @@ async function verifyAvgMediaEvidenceV1(input: AvgHistoricalMediaEvidenceInputV1
     || input.sourceControlEpoch < 0 || input.sourceControlEpoch > build.controlEpoch) throw new SfProjectCopyError("/source_b26170587aeec65baeb1d3c0", '[product-production-artifact] 保留输入 Build 状态或冻结版本已变化')
   const production = await db.productProductions.get(build.productionId)
   if (!production || production.productType !== 'avg' || !input.artifactKey.startsWith(voice?'avg.voice.raw.':processed?'avg.media.processed.':'avg.media.raw.')
-    || !await assertRecordInScope(scope, 'productProductions', production, { owner: 'work' })) throw new Error(voice?'[product-production-artifact] 历史配音核验仅用于 AVG 原始配音，不授予其他产品入口':processed?'[product-production-artifact] 加工图核验仅用于 AVG 加工图，不授予其他产品入口':'[product-production-artifact] 保留原图核验仅用于 AVG 原图，不授予其他产品入口')
+    || !await assertRecordInScope(scope, 'productProductions', production, { owner: 'work' })) {
+      throw voice
+        ? new SfProjectCopyError('/source_de244b69379147aba26eab54', '[product-production-artifact] 历史配音核验仅用于 AVG 原始配音，不授予其他产品入口')
+        : processed
+          ? new SfProjectCopyError('/source_aed9b89f81eb3302bfaf9ce8', '[product-production-artifact] 加工图核验仅用于 AVG 加工图，不授予其他产品入口')
+          : new SfProjectCopyError('/source_4cef1a4e77f7d278f3b375c3', '[product-production-artifact] 保留原图核验仅用于 AVG 原图，不授予其他产品入口')
+    }
   const briefRow = await db.productProductionBriefs.where('[productionId+revision]').equals([build.productionId, build.briefRevision]).first()
   if (!briefRow?.id || !await assertRecordInScope(scope, 'productProductionBriefs', briefRow, { owner: 'work' })
     || !['authorized', 'superseded'].includes(briefRow.status) || briefRow.briefHash !== build.briefHash
@@ -3903,7 +3911,11 @@ async function verifyAvgMediaEvidenceV1(input: AvgHistoricalMediaEvidenceInputV1
   const brief = parseProductProductionBriefV3(briefRow.briefJson)
   if (!brief.avgAssembly || (voice ? brief.avgAssembly.version !== 3
     : brief.avgAssembly.version === 1 || brief.avgAssembly.version === 3 && !brief.avgAssembly.image)
-    || await hashProductProductionValueV2(brief) !== build.briefHash) throw new Error(voice?'[product-production-artifact] 历史配音缺少准确 AVG V3 Brief/hash':'[product-production-artifact] 保留原图缺少准确 AVG 图片 Brief/hash')
+    || await hashProductProductionValueV2(brief) !== build.briefHash) {
+      throw voice
+        ? new SfProjectCopyError('/source_e914ddea1c9bc2cf13f230c3', '[product-production-artifact] 历史配音缺少准确 AVG V3 Brief/hash')
+        : new SfProjectCopyError('/source_3fe714d504f4018ab545c825', '[product-production-artifact] 保留原图缺少准确 AVG 图片 Brief/hash')
+    }
   const plan = parseProductProductionPlanV3(build.planJson, brief, build.briefHash)
   if (plan.controlEpoch !== input.sourceControlEpoch) throw new SfProjectCopyError("/source_3095c61b64779fcbf06737a7", '[product-production-artifact] 保留输入不属于冻结 Plan epoch')
   const rows = await db.productBuildArtifacts.where('[buildId+artifactKey]').equals([build.id, input.artifactKey]).toArray()

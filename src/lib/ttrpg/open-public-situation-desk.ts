@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 /** Player-host desk: explicit once delegation, opaque candidate, original-run recovery. Reads never mutate. */
 import type { TtrpgOpenSituationDeskInputV1 } from './open-situation-desk-service'
@@ -101,7 +101,7 @@ export async function requestTtrpgOpenPublicSituationDeskV1(input: Input & Trans
   // Validate both decisions before preparing a Run or touching an epoch.
   if (input.sharingDecision !== 'share-this-request-with-current-party' || input.delegationDecision !== 'adopt-this-one-candidate') throw new SfProjectCopyError("/source_82ea548443a852f0750a818d", '请明确共享本次输入，并委托 AI 主持采用本次这一个候选。')
   const page = await readTtrpgOpenPublicSituationDeskV1(input)
-  if (!page?.canRequest) throw new Error(page?.unavailable ?? '只有当前真人主持可以请求共同局势。')
+  if (!page?.canRequest) throw new ProjectCopyDiagnosticError(page?.unavailable ?? new ProjectCopyText('/source_a0044c705ffddc480d7c6253', '只有当前真人主持可以请求共同局势。'))
   if (!input.aiConfig && !input.runAI) throw new SfProjectCopyError("/source_618fcdde8204f151ed9cdb58", '请先配置明确的模型。')
   const loaded = await loadTtrpgOpenMemoryReadStateV1({ ...input, reader: { kind: 'human', viewerKey: input.viewerKey } })
   const maximumOutputTokens = Math.min(requireFixedBudgetValueV1(getAgentSkillV1('prose.ttrpg-open-public-situation-propose').maxOutputTokens), loaded.content.campaign.runtimePolicy.maximumOutputTokens)

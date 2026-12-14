@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertGenerationAvailable } from '../showcase/policy'
 import type { ChatMessage } from '../types'
 import type { TokenUsage } from './logger'
@@ -45,7 +45,11 @@ async function codexSerializedRequest<T>(path: string, wire?: string): Promise<T
   } catch { throw new SfProjectCopyError("/source_b7ac0227e56061254408d7db", '本机 Codex 服务未响应。已提交的请求可能仍在运行，请到设置中的请求记录检查；不会自动重发。') }
   if (!response.headers.get('content-type')?.includes('application/json')) throw new SfProjectCopyError("/source_c395099d20e236efedd8ed52", '本机连接服务不可用。请更新 StoryForge 并运行 npm run dev 或 npm run preview；保持原来的地址和端口以访问原有手稿。')
   const data = await response.json()
-  if (!response.ok) throw new Error(typeof data.error === 'string' ? data.error : `Codex 服务返回 HTTP ${response.status}`)
+  if (!response.ok) {
+    if (typeof data.error === 'string') throw new Error(data.error)
+    const status = response.status
+    throw new SfProjectCopyError('/source_fa6e91caac59f3b3282ca348', `Codex 服务返回 HTTP ${status}`, { p0: status })
+  }
   return data as T
 }
 
@@ -188,7 +192,7 @@ export async function* streamCodex(
   }
   if (!prepared) {
     const status = await codexRequest<CodexStatus>('/status')
-    if (status.state !== 'ready') throw new Error(status.message || '请在设置中连接本机 Codex 的 ChatGPT 登录。')
+    if (status.state !== 'ready') throw new ProjectCopyDiagnosticError(status.message || new ProjectCopyText('/source_abdfb1b319f1e145ea633ce9', '请在设置中连接本机 Codex 的 ChatGPT 登录。'))
     if (!model.trim()) throw new SfProjectCopyError("/source_f7a4df4f31d00812391b5454", '请先刷新 Codex 模型目录并选择模型。')
   }
   const id = prepared?.binding.requestId ?? crypto.randomUUID()
