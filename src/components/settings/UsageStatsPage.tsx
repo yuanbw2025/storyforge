@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import {getProjectCopy as getSfMappedCopy} from "../../i18n/project-copy-browser"
 import { getProjectCopy as getSfDialogCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
@@ -49,6 +50,7 @@ const TASK_KIND_LABELS = {
 } as const
 
 export default function UsageStatsPage({ project }: Props) {
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const dialog = useDialog()
@@ -114,8 +116,8 @@ export default function UsageStatsPage({ project }: Props) {
 
       {/* 汇总卡 */}
       <div className="grid grid-cols-3 gap-3">
-        <SummaryCard label={sfProjectCopy.text("/source_c3992998333bf1d4f08d8d99")} value={totals.input.toLocaleString()} />
-        <SummaryCard label={sfProjectCopy.text("/source_06ee83411648ec8a9241155b")} value={totals.output.toLocaleString()} />
+        <SummaryCard label={sfProjectCopy.text("/source_c3992998333bf1d4f08d8d99")} value={totals.input.toLocaleString(lang)} />
+        <SummaryCard label={sfProjectCopy.text("/source_06ee83411648ec8a9241155b")} value={totals.output.toLocaleString(lang)} />
         <SummaryCard
           label={sfProjectCopy.text("/source_d4c4d072cc3cb71a2ec1ca7e")}
           value={fmtUsd(totals.usd)}
@@ -164,8 +166,8 @@ export default function UsageStatsPage({ project }: Props) {
                       </div>
                     )}
                   </td>
-                  <td className="px-3 py-2 text-right text-text-secondary tabular-nums">{e.inputTokens.toLocaleString()}</td>
-                  <td className="px-3 py-2 text-right text-text-secondary tabular-nums">{e.outputTokens.toLocaleString()}</td>
+                  <td className="px-3 py-2 text-right text-text-secondary tabular-nums">{e.inputTokens.toLocaleString(lang)}</td>
+                  <td className="px-3 py-2 text-right text-text-secondary tabular-nums">{e.outputTokens.toLocaleString(lang)}</td>
                   <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
                     <div className="text-text-primary">{e.costUsd == null ? <SfProjectMessage2 id="/source_01d620005fc985c5b5628f1b" /> : fmtUsd(e.costUsd)}</div>
                     <div className="text-text-muted text-xs">{e.costUsd == null ? <SfProjectMessage2 id="/source_5c1b18350ab7291dc6cc017d" /> : fmtCny(e.costUsd * rate)}</div>

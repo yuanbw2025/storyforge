@@ -46,7 +46,7 @@ export function useCsvGridViewV1() {
 }
 
 export function ImportDocIntro({ chunkSize, automaticChunking = false, docxStructure }: { chunkSize: number; automaticChunking?: boolean; docxStructure?: DocxStructureV1 | null }) {
-  useSfHelperLocale()
+  const { lang } = useSfHelperLocale()
 
   const textLayerNotice = useTextLayerNoticeV1()
   const csvGrid = useCsvGridViewV1()
@@ -74,7 +74,7 @@ export function ImportDocIntro({ chunkSize, automaticChunking = false, docxStruc
           ))}
         </div>
         <div className="mt-2 text-[11px] text-text-muted leading-relaxed"><SfProjectMessage id="/source_abc9abbcf562a42890a8c245" params={{p0: (automaticChunking ? getSfHelperCopy().text("/source_8a6de7eceb66486ac6c9acf1")
-            : <><SfProjectMessage id="/source_bd57ffc5b1ea814ed29a1cdd" params={{p0: (chunkSize.toLocaleString())}} /></>), p1: (<br />), p2: (<br />), p3: (<br />), p4: (<br />), p5: (<strong><SfProjectMessage id="/source_6514f5cce0660b59fc75df96" /></strong>)}} /></div>
+            : <><SfProjectMessage id="/source_bd57ffc5b1ea814ed29a1cdd" params={{p0: (chunkSize.toLocaleString(lang))}} /></>), p1: (<br />), p2: (<br />), p3: (<br />), p4: (<br />), p5: (<strong><SfProjectMessage id="/source_6514f5cce0660b59fc75df96" /></strong>)}} /></div>
       </div>
     </div>
   )
@@ -126,10 +126,11 @@ export function ImportReusableSessionBanner({
   onRestoreOriginal?: () => void
   onIgnore: () => void
 }) {
+  const { lang } = useSfHelperLocale()
   const confirmed = session.chunks.every(chunk => chunk.durableParse?.confirmation)
   return (
     <div className="rounded-lg border border-purple-400/40 bg-purple-400/5 p-3 text-xs">
-      <div className="flex items-center gap-1.5 font-medium text-purple-300 mb-1"><SfProjectMessage id="/source_737e641e7ed1e88190b43384" params={{p0: (session.filename), p1: (session.totalChars.toLocaleString()), p2: (session.totalChunks)}} /></div>
+      <div className="flex items-center gap-1.5 font-medium text-purple-300 mb-1"><SfProjectMessage id="/source_737e641e7ed1e88190b43384" params={{p0: (session.filename), p1: (session.totalChars.toLocaleString(lang)), p2: (session.totalChunks)}} /></div>
       <div className="text-text-muted mb-2 leading-relaxed">
         {confirmed ? <SfProjectMessage2 id="/source_7e9a36a8ac50388c30a7cb22" /> : <SfProjectMessage2 id="/source_5c5812e0a0e8db3140cdb782" />}
         {!originalTextAvailable && confirmed && <SfProjectMessage2 id="/source_d62b01bbb5e89edeaf816af8" />}

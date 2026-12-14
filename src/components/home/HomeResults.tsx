@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import { useHomeLabels } from './home-labels'
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy } from "../../i18n/project-copy-react"
 import type { ReactNode } from 'react'
@@ -19,6 +20,7 @@ export function HomeResults({ data, open, renderWorkCard }: {
   open: HomeOpen
   renderWorkCard: (row: HomeWork) => ReactNode
 }) {
+  const { lang } = useTranslation()
   const copy=useProjectCopy()
   const {workLabel:nativeWorkLabel}=useHomeLabels()
 const PRODUCT_LABELS: Record<string, string> = {
@@ -42,7 +44,7 @@ const PRODUCT_LABELS: Record<string, string> = {
           return (
             <article className="home-task" key={release.id}>
               <div>
-                <small>{nativeWorkLabel(row.work)} · {new Date(release.createdAt).toLocaleString()}</small>
+                <small>{nativeWorkLabel(row.work)} · {new Date(release.createdAt).toLocaleString(lang)}</small>
                 <h4><SfProjectMessage id="/source_fe985ae40a56044f9712d862" params={{p0: (row.work.title), p1: (release.version)}} /></h4>
                 <p>{release.label}</p>
               </div>
@@ -62,7 +64,7 @@ const PRODUCT_LABELS: Record<string, string> = {
             <article className="home-task" key={release.id}>
               <div>
                 <h4><SfProjectMessage id="/source_fe985ae40a56044f9712d862" params={{p0: (release.label), p1: (release.version)}} /></h4>
-                <p>{PRODUCT_LABELS[release.productType] || release.productType} · {new Date(release.createdAt).toLocaleString()}</p>
+                <p>{PRODUCT_LABELS[release.productType] || release.productType} · {new Date(release.createdAt).toLocaleString(lang)}</p>
                 <small><SfProjectMessage id="/source_4e323ce2b57512be939d9cea" params={{p0: (release.contentHash.slice(0, 16))}} /></small>
               </div>
               <button className="lf-action" onClick={() => void open(path, row)}><SfProjectMessage id="/source_fa1e4c5e36bdd11dd9f0a0b5" /></button>

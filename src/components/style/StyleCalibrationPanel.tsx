@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import { useProjectMessageState as useReadinessErrorState, preserveProjectUiMessage as preserveReadinessMessage, projectUiMessageParameter as readinessErrorParameter } from '../../i18n/project-message-state'
 import { getProjectCopy as getReadinessUiCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as ReadinessUiText } from '../../i18n/project-copy-value'
@@ -28,6 +29,7 @@ interface Props {
 }
 
 export default function StyleCalibrationPanel({ projectId, profile }: Props) {
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const aiConfig = useAIConfigStore(state => state.config)
@@ -135,7 +137,7 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
         className="w-full resize-y rounded border border-border bg-bg-base px-3 py-2 text-sm leading-relaxed text-text-secondary focus:border-accent focus:outline-none"
       />
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_d1e31e7c42710ad77401407b" params={{p0: (sourceText.length.toLocaleString())}} /></span>
+        <span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_d1e31e7c42710ad77401407b" params={{p0: (sourceText.length.toLocaleString(lang))}} /></span>
         <button
           type="button"
           onClick={() => { void generate() }}

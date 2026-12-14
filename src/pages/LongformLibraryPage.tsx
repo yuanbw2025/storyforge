@@ -6,7 +6,7 @@ import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMe
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
-import { getLang } from '../i18n'
+import { getLang, useTranslation } from '../i18n'
 import { displayBackupSafety } from '../i18n/backup-safety'
 import { canonicalPowerModule } from '../lib/workspace/module-alias'
 import ProjectStorageFolderField from '../components/shared/ProjectStorageFolderField'
@@ -35,6 +35,7 @@ import type { WorkspaceScope } from '../lib/types'
 import '../components/longform/longform-library.css'
 
 export default function LongformLibraryPage() {
+  const { lang } = useTranslation()
   const sfProjectCopy3 = useSfProjectCopy3()
 
   const sfProjectCopy2 = useSfProjectCopy2()
@@ -171,7 +172,7 @@ export default function LongformLibraryPage() {
     </section>
     {loading ? <p role="status"><SfProjectMessage id="/source_7196e9e86420a27e8da56796" /></p> : !rows.length ? <section className="lf-paper lf-library-empty"><BookOpen size={30} aria-hidden="true"/><div><h3><SfProjectMessage id="/source_c7eac974408da5118cd7ba52" /></h3><p><SfProjectMessage id="/source_cb8111c74c7d4319c0841b50" /></p></div></section> : !visibleRows.length ? <section className="lf-paper lf-library-empty" role="status"><Search size={28} aria-hidden="true"/><div><h3><SfProjectMessage id="/source_53fd547431d2c745810d2841" /></h3><p><SfProjectMessage id="/source_4fe41c433759b7fa4ebb0bfc" /></p><button className="lf-action" onClick={() => setSearch('')}><SfProjectMessage id="/source_ee32f25f70508f9c7f88ddd9" /></button></div></section> : <div className="lf-library-books">{visibleRows.map(({ project, work }) => <article className="lf-paper lf-library-card" key={work.id} aria-label={work.title}>
       <WorkCoverCard work={work} onManual={() => void open(project, work, `/home/cover?work=${work.id}`)}>
-        <div className="lf-library-book-info"><h3>{work.title}</h3><p className="lf-library-description">{work.description || <SfProjectMessage2 id="/source_e509b1d4e5bf269c673d962a" />}</p><div className="lf-library-meta"><span><SfProjectMessage5 id="/source_7dc3fb221de0ea16dbfbc59d" params={{p0: (work.currentWordCount.toLocaleString())}} /></span><span><SfProjectMessage id="/source_af97034e747b7399f71a7df6" params={{p0: (<time dateTime={new Date(work.updatedAt).toJSON() ?? undefined}>{new Date(work.updatedAt).toLocaleDateString(getLang())}</time>)}} /></span></div></div>
+        <div className="lf-library-book-info"><h3>{work.title}</h3><p className="lf-library-description">{work.description || <SfProjectMessage2 id="/source_e509b1d4e5bf269c673d962a" />}</p><div className="lf-library-meta"><span><SfProjectMessage5 id="/source_7dc3fb221de0ea16dbfbc59d" params={{p0: (work.currentWordCount.toLocaleString(lang))}} /></span><span><SfProjectMessage id="/source_af97034e747b7399f71a7df6" params={{p0: (<time dateTime={new Date(work.updatedAt).toJSON() ?? undefined}>{new Date(work.updatedAt).toLocaleDateString(getLang())}</time>)}} /></span></div></div>
       </WorkCoverCard>
       <div className="lf-library-card-actions">
         <button className="lf-action lf-action-primary" onClick={() => void open(project, work, `/workspace/${project.id}?module=info`)}><SfProjectMessage id="/source_75e6dc84aabb58d9388fa187" params={{p0: (<ArrowRight size={16} aria-hidden="true"/>)}} /></button>

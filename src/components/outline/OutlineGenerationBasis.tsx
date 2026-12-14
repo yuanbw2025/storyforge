@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { AlertTriangle, BookOpenCheck, Loader2 } from 'lucide-react'
 import { CONTEXT_SOURCE_BY_KEY } from '../../lib/registry/context-sources'
@@ -27,6 +28,7 @@ export default function OutlineGenerationBasis({
   loading: boolean
   error: string
 }) {
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   if (loading) {
@@ -56,7 +58,7 @@ export default function OutlineGenerationBasis({
       <div className="flex items-center gap-2 text-text-primary">
         <BookOpenCheck className="h-3.5 w-3.5 text-accent" />
         <span className="font-medium"><SfProjectMessage id="/source_0613e84cdbcf3a0179ff3eb3" /></span>
-        <span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_5014bfcb1e419236a9dbbf86" params={{p0: (context.totalInputTokens.toLocaleString()), p1: (context.inputBudget.toLocaleString())}} /></span>
+        <span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_5014bfcb1e419236a9dbbf86" params={{p0: (context.totalInputTokens.toLocaleString(lang)), p1: (context.inputBudget.toLocaleString(lang))}} /></span>
       </div>
 
       <div className="flex flex-wrap gap-1.5" aria-label={sfProjectCopy.text("/source_f3cee42fb42af41ba03e3391")}>

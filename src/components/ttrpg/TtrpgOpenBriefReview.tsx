@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -12,6 +13,7 @@ import type { ProductProductionBriefV3 } from '../../lib/types'
 export default function TtrpgOpenBriefReview({ brief, started, onProduction }: {
   brief: ProductProductionBriefV3; started: boolean; onProduction?: () => void
 }) {
+ const { lang } = useTranslation()
  const sfDisplayCopy2=useSfDisplayCopy2()
 const GM_MODES = { human: sfDisplayCopy2.text("/source_33595e65fc5b14eb120cf5b8"), ai: sfDisplayCopy2.text("/source_95d5506826f73cf97ef4f7b4"), hybrid: sfDisplayCopy2.text("/source_6926b3b4c3314c5cd1ad6655") } as const
 
@@ -51,7 +53,7 @@ const CONTROLLERS = { human: sfDisplayCopy.text("/source_271684499104db94fee1e9d
       {trigger.predicate.op !== 'world-turn-at-least' && <details><summary><SfProjectMessage id="/source_d986f024bab904277d0fa62f" /></summary><pre>{JSON.stringify(trigger.predicate, null, 2)}</pre></details>}
     </li>)}</ul>
     <h4><SfProjectMessage id="/source_f3b22bc416ca7ee2890e8bde" /></h4>
-    <p><SfProjectMessage id="/source_c62e763d0129c5c52daabf15" params={{p0: (brief.productionBudget.maximumModelCalls), p1: (brief.productionBudget.maximumInputTokens.toLocaleString()), p2: (brief.productionBudget.maximumOutputTokens.toLocaleString()), p3: (brief.productionBudget.maximumCostUsd === null ? getSfHelperCopy().text("/source_f614fd0aa8bf392b6be9e546") : `$${brief.productionBudget.maximumCostUsd}`)}} /></p>
+    <p><SfProjectMessage id="/source_c62e763d0129c5c52daabf15" params={{p0: (brief.productionBudget.maximumModelCalls), p1: (brief.productionBudget.maximumInputTokens.toLocaleString(lang)), p2: (brief.productionBudget.maximumOutputTokens.toLocaleString(lang)), p3: (brief.productionBudget.maximumCostUsd === null ? getSfHelperCopy().text("/source_f614fd0aa8bf392b6be9e546") : `$${brief.productionBudget.maximumCostUsd}`)}} /></p>
     <h4><SfProjectMessage id="/source_d7e67f2bb5e61d19f540129f" /></h4>
     {open.compatibleOpeningRevision ? <ol><li><SfProjectMessage id="/source_98ce4e576d31de7b9f0584ce" /></li><li><SfProjectMessage id="/source_afa7cf749e5a7e744d2bd3e8" /></li>
       <li><SfProjectMessage id="/source_4b7473e1118149ab058843fb" /></li></ol> : <ol><li><SfProjectMessage id="/source_1745de6a9b2c8d1d5468085f" /></li><li><SfProjectMessage id="/source_af3e2c85a993726222dca809" /></li>

@@ -9,7 +9,7 @@ const fixture = vi.hoisted(() => {
   const rows = ['long', 'short'].map((novelProfile, index) => ({
     work: { id: index + 1, code: `author-${index}`, projectId: index + 1, worldId: index + 1,
       kind: 'novel', novelProfile, status: 'drafting', title: index ? 'Second / segundo' : 'Auteur / 作者原文',
-      description: 'Contenido / 内容原文', coverImage: '', currentWordCount: 123, targetWordCount: 10000,
+      description: 'Contenido / 内容原文', coverImage: '', currentWordCount: 12345, targetWordCount: 20000,
       genres: [], updatedAt: 1 },
     project: { id: index + 1, workspacePurpose: 'independent-work' }, world: { id: index + 1 },
   }))
@@ -18,10 +18,10 @@ const fixture = vi.hoisted(() => {
 vi.mock('../../src/components/home/useHomeData', () => ({ useHomeData: () => ({ data: fixture.data, error: '' }) }))
 vi.mock('../../src/components/examples/ExampleLibrary', () => ({ default: () => null, ExampleShelf: () => null }))
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 beforeAll(() => {
   vi.stubEnv('DEV', true)
-  window.history.replaceState(null, '', '/?i18nPreview=1')
+  window.history.replaceState(null, '', '/')
   vi.stubGlobal('fetch', vi.fn(() => { throw Error('NO_NETWORK') }))
 })
 afterAll(() => {
@@ -53,9 +53,15 @@ it('switches the real home labels while retaining filter values, input nodes and
     })
     expect(host.querySelectorAll('.home-work-card')).toHaveLength(1)
     expect(kind.selectedOptions[0].textContent).toBe('Long fiction')
+    const stats = () => host.querySelector('.home-work-card')?.textContent
+    const { currentWordCount, updatedAt } = fixture.data.rows[0].work
+    expect(stats()).toContain(currentWordCount.toLocaleString('en'))
+    expect(stats()).toContain(new Date(updatedAt).toLocaleString('en'))
     const heading = host.querySelector('h2')!.textContent
     await act(async () => { expect(await changeLanguage('fr')).toBe(true) })
     expect(host.querySelector('h2')?.textContent).not.toBe(heading)
+    expect(stats()).toContain(currentWordCount.toLocaleString('fr'))
+    expect(stats()).toContain(new Date(updatedAt).toLocaleString('fr'))
     expect(host.querySelector('input')).toBe(input)
     expect(input.value).toBe('Auteur')
     expect(host.querySelector('select')).toBe(kind)

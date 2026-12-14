@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import { getProjectCopy as getSfPanelCopy } from "../../i18n/project-copy-browser"
 import { ProjectCopyText as SfPanelText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfPanelMessage, preserveProjectUiMessage as preserveSfPanelMessage, useProjectMessageState as useSfPanelMessageState } from "../../i18n/project-message-state"
@@ -54,6 +55,7 @@ const PACE_COLORS: Record<ScenePace, string> = {
 
 
 export default function OutlinePreview({ outlineNodeId, onClose }: Props) {
+ const { lang } = useTranslation()
  const sfDisplayCopy=useSfDisplayCopy()
 const PACE_LABELS: Record<ScenePace, string> = {
   slow: getSfPanelCopy().text("/source_10ffd2636b0db642b0bc3733"), medium: getSfPanelCopy().text("/source_ed420b1dd2740b8fff6c0139"), fast: getSfPanelCopy().text("/source_63aafe3681387b29ab3e7c1a"), climax: sfDisplayCopy.text("/source_a3dd2da9ba4c82368d19cbc4"),
@@ -249,7 +251,7 @@ const PACE_LABELS: Record<ScenePace, string> = {
                   </div>
                 </div>
               ))}
-              <div className="text-xs text-text-muted text-right pt-1 border-t border-border"><SfProjectMessage id="/source_618b761d4a5982caf1dae53e" params={{p0: (<TrendingUp className="w-3 h-3 inline mr-1" />), p1: (detail.scenes.reduce((s, sc) => s + (sc.estimatedWords || 0), 0).toLocaleString())}} /></div>
+              <div className="text-xs text-text-muted text-right pt-1 border-t border-border"><SfProjectMessage id="/source_618b761d4a5982caf1dae53e" params={{p0: (<TrendingUp className="w-3 h-3 inline mr-1" />), p1: (detail.scenes.reduce((s, sc) => s + (sc.estimatedWords || 0), 0).toLocaleString(lang))}} /></div>
             </div>
           </div>
         )}

@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import { useProjectMessageState as useSfOpenMessageState, preserveProjectUiMessage as preserveSfOpenMessage } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -23,6 +24,7 @@ export default function TtrpgOpenProductionBudgetRevision(props: {
   view: View; disabled: boolean; onBusy: (busy: boolean) => void
   onSaved: (result: Awaited<ReturnType<typeof saveTtrpgOpenProductionBudgetRevisionV1>>) => void
 }) {
+ const { lang } = useTranslation()
  const sfDisplayCopy=useSfDisplayCopy()
 const sfBudgetLabels: Record<typeof FIELDS[number][0],string> = {"maximumModelCalls":sfDisplayCopy.text("/source_50a749a1232077b9a7c955eb"),"maximumInputTokens":sfDisplayCopy.text("/source_4dcef0bb6ea5f85ced157c35"),"maximumOutputTokens":sfDisplayCopy.text("/source_7af535203dd5543ba757a9f4")}
 
@@ -89,15 +91,15 @@ const TASKS: Record<string, string> = { 'ttrpg.open.source-facts': sfDisplayCopy
         {sfBudgetLabels[name]}<input aria-label={sfBudgetLabels[name]} type="number" min="1" step="1" disabled={props.disabled || busy} value={fields[name]}
           onChange={event => { const next = { ...currentFields.current, [name]: event.target.value }; currentFields.current = next; setFields(next); setProposal(null); saveId.current = null }}
           className="rounded border border-border bg-bg-base p-2" />
-        <span className="text-text-muted"><SfProjectMessage id="/source_bcf685fbf33f1b550be28f61" params={{p0: (inspection.budget[name].toLocaleString())}} /></span>
+        <span className="text-text-muted"><SfProjectMessage id="/source_bcf685fbf33f1b550be28f61" params={{p0: (inspection.budget[name].toLocaleString(lang))}} /></span>
       </label>)}</div>
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" disabled={props.disabled || busy || !numbersValid} onClick={() => { void preview() }} className="rounded border border-accent/40 px-3 py-2"><SfProjectMessage id="/source_c5781c3844ebb7c67016107f" /></button>
         <button type="button" disabled={props.disabled || busy || !proposal || proposal.fieldsKey !== fieldKey(fields)} onClick={() => { void save() }} className="rounded border border-accent/40 px-3 py-2"><SfProjectMessage id="/source_8960e38ca9726fb7ca773402" /></button>
       </div>
       {proposal && <div className="mt-3 rounded border border-border bg-bg-base p-3" role="status">
-        <p><SfProjectMessage id="/source_76599cbaa489438cb89c7f0c" params={{p0: (proposal.value.values.maximumModelCalls), p1: (proposal.value.values.maximumInputTokens.toLocaleString()), p2: (proposal.value.values.maximumOutputTokens.toLocaleString())}} /></p>
-        <ul className="my-2 space-y-1">{proposal.value.previewPlan.tasks.filter(task => task.executionMode === 'model').map(task => <li key={task.taskKey}><SfProjectMessage id="/source_c37c94335d7b0cd749657757" params={{p0: (TASKS[task.taskKey] ?? getSfHelperCopy().text("/source_9fe05b76cf684a28185d5889")), p1: (task.budgetReservation.inputTokens.toLocaleString()), p2: (task.budgetReservation.outputTokens.toLocaleString())}} /></li>)}</ul>
+        <p><SfProjectMessage id="/source_76599cbaa489438cb89c7f0c" params={{p0: (proposal.value.values.maximumModelCalls), p1: (proposal.value.values.maximumInputTokens.toLocaleString(lang)), p2: (proposal.value.values.maximumOutputTokens.toLocaleString(lang))}} /></p>
+        <ul className="my-2 space-y-1">{proposal.value.previewPlan.tasks.filter(task => task.executionMode === 'model').map(task => <li key={task.taskKey}><SfProjectMessage id="/source_c37c94335d7b0cd749657757" params={{p0: (TASKS[task.taskKey] ?? getSfHelperCopy().text("/source_9fe05b76cf684a28185d5889")), p1: (task.budgetReservation.inputTokens.toLocaleString(lang)), p2: (task.budgetReservation.outputTokens.toLocaleString(lang))}} /></li>)}</ul>
         <p><SfProjectMessage id="/source_5ddbe9cb9ac49c15410f9a57" /></p>
       </div>}
     </>}

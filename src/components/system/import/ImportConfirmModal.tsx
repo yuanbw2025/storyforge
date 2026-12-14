@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../i18n'
 import { getProjectCopy as getSfNativeCaptionCopy } from "../../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../../i18n/project-copy-react"
@@ -52,6 +53,7 @@ export default function ImportConfirmModal({
   sameNameConflicts,
   referenceDuplicates,
 }: Props) {
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const [showStructure, setShowStructure] = useState(false)
@@ -114,7 +116,7 @@ export default function ImportConfirmModal({
           <div className="bg-bg-base border border-border rounded-lg p-3">
             <div className="text-xs text-text-muted mb-1"><SfProjectMessage id="/source_39932f24fe11a6baf55145a8" /></div>
             <div className="text-sm text-text-primary font-medium break-all">{filename}</div>
-            <div className="text-xs text-text-muted mt-1"><SfProjectMessage id="/source_86d4c0af94242d6ba0f8c63f" params={{p0: (totalChars.toLocaleString()), p1: (automaticChunking ? getSfHelperCopy().text("/source_2b7b6a1651715f6cdba55b97") : getSfHelperCopy().text("/source_3d58056804ae51f03a7bb611",{p0:(`${(stats.totalChunks)}`)}))}} /></div>
+            <div className="text-xs text-text-muted mt-1"><SfProjectMessage id="/source_86d4c0af94242d6ba0f8c63f" params={{p0: (totalChars.toLocaleString(lang)), p1: (automaticChunking ? getSfHelperCopy().text("/source_2b7b6a1651715f6cdba55b97") : getSfHelperCopy().text("/source_3d58056804ae51f03a7bb611",{p0:(`${(stats.totalChunks)}`)}))}} /></div>
           </div>
 
           <p className="text-sm text-text-secondary">
@@ -168,7 +170,7 @@ export default function ImportConfirmModal({
           {!automaticChunking && <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-xs text-text-secondary flex items-center gap-1"><SfProjectMessage id="/source_2e921e456b7a5b0afeb17da9" params={{p0: (<Gauge className="w-3 h-3" />)}} /></label>
-              <span className="text-xs text-accent font-mono"><SfProjectMessage id="/source_ab227538d16d1f576d714644" params={{p0: (chunkSize.toLocaleString())}} /></span>
+              <span className="text-xs text-accent font-mono"><SfProjectMessage id="/source_ab227538d16d1f576d714644" params={{p0: (chunkSize.toLocaleString(lang))}} /></span>
             </div>
             <input
               type="range"

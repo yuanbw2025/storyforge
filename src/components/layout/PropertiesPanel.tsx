@@ -1,4 +1,4 @@
-import {getLang} from '../../i18n'
+import { getLang, useTranslation } from '../../i18n'
 import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -45,6 +45,7 @@ function Section({ title, icon: Icon, children }: { title: string; icon: React.C
 
 /** 大纲 & 写作 属性 */
 function OutlineProps() {
+  const { lang } = useTranslation()
   const sfProjectCopy8 = useSfProjectCopy3()
 
   const sfProjectCopy6 = useSfProjectCopy2()
@@ -67,13 +68,13 @@ function OutlineProps() {
         <Stat label={sfProjectCopy.text("/source_84e313762ba6f79ee5121a1b")} value={arcs} />
         <Stat label={sfProjectCopy8.text("/source_97595b2c59bbf46f1a6fc5f1")} value={chapterNodes} />
         <Stat label={sfProjectCopy.text("/source_e7e3810983f86025e3d3d42c")} value={`${writtenChapters} / ${chapterNodes}`} />
-        <Stat label={sfProjectCopy.text("/source_7ee5561de211a9bb454e64b4")} value={sfProjectCopy.text("/source_7dc3fb221de0ea16dbfbc59d", {p0: `${totalWords.toLocaleString()}`})} />
+        <Stat label={sfProjectCopy.text("/source_7ee5561de211a9bb454e64b4")} value={sfProjectCopy.text("/source_7dc3fb221de0ea16dbfbc59d", {p0: `${totalWords.toLocaleString(lang)}`})} />
       </Section>
       {currentChapter && (
         <Section title={sfProjectCopy.text("/source_66a743057542c0651fba74d0")} icon={PenTool}>
           <Stat label={sfProjectCopy6.text("/source_2d1fa0952a814b79353f4e49")} value={currentChapter.title} />
           <Stat label={sfProjectCopy8.text("/source_e0a17c9963046f3ca48d2f61")} value={currentChapter.status} />
-          <Stat label={sfProjectCopy6.text("/source_c0eef5418f2e13922718e241")} value={sfProjectCopy.text("/source_7dc3fb221de0ea16dbfbc59d", {p0: `${currentChapter.wordCount.toLocaleString()}`})} />
+          <Stat label={sfProjectCopy6.text("/source_c0eef5418f2e13922718e241")} value={sfProjectCopy.text("/source_7dc3fb221de0ea16dbfbc59d", {p0: `${currentChapter.wordCount.toLocaleString(lang)}`})} />
           <Stat label={sfProjectCopy.text("/source_0a5f9a892960a00a6c0f42d2")} value={formatDate(currentChapter.updatedAt)} />
         </Section>
       )}

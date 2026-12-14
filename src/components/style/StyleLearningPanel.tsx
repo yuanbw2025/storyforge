@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import { useProjectMessageState } from '../../i18n/project-message-state'
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
@@ -30,13 +31,14 @@ interface Props {
 const CORPUS_STATUSES: ChapterStatus[] = ['revised', 'polished', 'final']
 
 
-function formatRecordedSampleCount(value: unknown): string {
+function formatRecordedSampleCount(value: unknown, lang: import('../../i18n/catalog').LangCode): string {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
-    ? value.toLocaleString()
+    ? value.toLocaleString(lang)
     : getSfHelperCopy().text("/source_9a6dbcd5859149446567fd83")
 }
 
 export default function StyleLearningPanel({ project }: Props) {
+ const { lang } = useTranslation()
  const sfDisplayCopy=useSfDisplayCopy()
 const STATUS_LABEL: Record<string, string> = { revised: sfDisplayCopy.text("/source_d7170475b77e02d63efc16e6"), polished: sfDisplayCopy.text("/source_61855e098944d3124956d3f1"), final: sfDisplayCopy.text("/source_7f2a0520efffc2491a351dab") }
 
@@ -126,7 +128,7 @@ const STATUS_LABEL: Record<string, string> = { revised: sfDisplayCopy.text("/sou
         <div className="bg-bg-surface border border-border rounded-lg p-4 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-text-primary"><SfProjectMessage id="/source_c026ef76a3e2c527440251c9" /></span>
-            <span className="text-xs text-text-muted"><SfProjectMessage id="/source_2380a59eb7b6dc4fb06f3f75" params={{p0: (selected.length), p1: (sampleWords.toLocaleString())}} /></span>
+            <span className="text-xs text-text-muted"><SfProjectMessage id="/source_2380a59eb7b6dc4fb06f3f75" params={{p0: (selected.length), p1: (sampleWords.toLocaleString(lang))}} /></span>
           </div>
 
           {candidates.length === 0 ? (
@@ -149,7 +151,7 @@ const STATUS_LABEL: Record<string, string> = { revised: sfDisplayCopy.text("/sou
                   <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent/10 text-accent shrink-0">
                     {STATUS_LABEL[c.status] || c.status}
                   </span>
-                  <span className="text-[10px] text-text-muted shrink-0"><SfProjectMessage4 id="/source_7dc3fb221de0ea16dbfbc59d" params={{p0: ((c.wordCount || c.content.length).toLocaleString())}} /></span>
+                  <span className="text-[10px] text-text-muted shrink-0"><SfProjectMessage4 id="/source_7dc3fb221de0ea16dbfbc59d" params={{p0: ((c.wordCount || c.content.length).toLocaleString(lang))}} /></span>
                 </label>
               ))}
             </div>
@@ -193,7 +195,7 @@ const STATUS_LABEL: Record<string, string> = { revised: sfDisplayCopy.text("/sou
           <div className="space-y-3 rounded-lg border border-accent/40 bg-accent/5 p-4" data-testid="style-learning-candidate">
             <div>
               <h3 className="text-sm font-medium text-text-primary"><SfProjectMessage id="/source_f3ffcdbeef764a06f22ea44c" /></h3>
-              <p className="mt-1 text-[11px] leading-5 text-text-muted"><SfProjectMessage id="/source_1e9a2aa9c31840f550604363" params={{p0: (styleAI.lane.candidate.baseline.sampleCount), p1: (styleAI.lane.candidate.baseline.sampleWords.toLocaleString())}} /></p>
+              <p className="mt-1 text-[11px] leading-5 text-text-muted"><SfProjectMessage id="/source_1e9a2aa9c31840f550604363" params={{p0: (styleAI.lane.candidate.baseline.sampleCount), p1: (styleAI.lane.candidate.baseline.sampleWords.toLocaleString(lang))}} /></p>
             </div>
             <textarea
               value={styleAI.lane.candidate.result}
@@ -255,7 +257,7 @@ const STATUS_LABEL: Record<string, string> = { revised: sfDisplayCopy.text("/sou
               </button>
             </div>
 
-            <p className="text-[11px] text-text-muted"><SfProjectMessage id="/source_faa622cd567fff49ff156b6e" params={{p0: (formatRecordedSampleCount(profile.sampleCount)), p1: (formatRecordedSampleCount(profile.sampleWords))}} /></p>
+            <p className="text-[11px] text-text-muted"><SfProjectMessage id="/source_faa622cd567fff49ff156b6e" params={{p0: (formatRecordedSampleCount(profile.sampleCount, lang)), p1: (formatRecordedSampleCount(profile.sampleWords, lang))}} /></p>
 
             <textarea
               ref={taRef}

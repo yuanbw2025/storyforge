@@ -377,7 +377,7 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
             <h3 className="text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_cc215bed5e28fd7e06cfffea" params={{p0: (candidate.payload.label)}} /></h3>
             <span className="text-[11px] text-text-muted">
               {candidate.payload.contextEvidence
-                ? <SfProjectMessage2 id="/source_14cb5e2be6d7f51f4d17ac35" params={{p0: (`${(candidate.payload.contextEvidence.estimatedInputTokens.toLocaleString())}`)}} />
+                ? <SfProjectMessage2 id="/source_14cb5e2be6d7f51f4d17ac35" params={{p0: (`${(candidate.payload.contextEvidence.estimatedInputTokens.toLocaleString(lang))}`)}} />
                 : <SfProjectMessage2 id="/source_3a17104b79ad4f0145fac067" params={{p0: (`${(candidate.payload.contextSources.length)}`)}} />}
             </span>
           </div>

@@ -10,7 +10,7 @@ import { CheckCircle2, XCircle, Loader2, Circle, Clock } from 'lucide-react'
 
 /** 分块进度面板：N 个小方块，每个方块显示第 X 块状态 */
 export default function ImportProgressPanel() {
-  useSfHelperLocale()
+  const { lang } = useSfHelperLocale()
 
   const status = useImportStatusStore()
   const [session, setSession] = useState<ImportSession | null>(null)
@@ -36,7 +36,7 @@ export default function ImportProgressPanel() {
       <div className="flex items-center justify-between mb-3">
         <div>
           <div className="text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_fa797974edecfa9933e90665" params={{p0: (session.filename)}} /></div>
-          <div className="text-xs text-text-muted mt-0.5"><SfProjectMessage id="/source_56c829e9473b53ae1966b641" params={{p0: (session.totalChunks), p1: (session.chunkSize.toLocaleString()), p2: (session.totalChars.toLocaleString())}} /></div>
+          <div className="text-xs text-text-muted mt-0.5"><SfProjectMessage id="/source_56c829e9473b53ae1966b641" params={{p0: (session.totalChunks), p1: (session.chunkSize.toLocaleString(lang)), p2: (session.totalChars.toLocaleString(lang))}} /></div>
         </div>
         <div className="text-right text-xs">
           <div className="text-success">✓ {status.finishedChunks}</div>
@@ -50,6 +50,7 @@ export default function ImportProgressPanel() {
           <ChunkCell
             key={c.index}
             chunk={c}
+            lang={lang}
             isActive={status.activeChunkIndex === c.index}
             activeAttempts={status.activeChunkIndex === c.index ? status.activeAttempts : 0}
           />
@@ -65,14 +66,15 @@ export default function ImportProgressPanel() {
   )
 }
 
-function ChunkCell({ chunk, isActive, activeAttempts }: {
+function ChunkCell({ chunk, isActive, activeAttempts, lang }: {
+  lang: import('../../../i18n/catalog').LangCode
   chunk: ChunkState
   isActive: boolean
   activeAttempts: number
 }) {
   let Icon = Circle
   let color = 'text-text-muted bg-bg-base'
-  let title = getSfPendingCopy().text("/source_2778733cbc11c07980569dd0", { p0: `${(chunk.index + 1)}`, p1: `${(chunk.charCount.toLocaleString())}` })
+  let title = getSfPendingCopy().text("/source_2778733cbc11c07980569dd0", { p0: `${(chunk.index + 1)}`, p1: `${(chunk.charCount.toLocaleString(lang))}` })
   if (chunk.label) title += ` · ${chunk.label}`
 
   if (chunk.status === 'done') {

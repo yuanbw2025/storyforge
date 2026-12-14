@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../i18n'
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../../i18n/project-copy-react"
 import { Upload, Sparkles, AlertTriangle, FileText, Wand2 } from 'lucide-react'
@@ -40,6 +41,7 @@ export default function ImportUploadZone({
   onRawTextChange,
   onStart,
 }: Props) {
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   return (
@@ -88,11 +90,11 @@ export default function ImportUploadZone({
         className="w-full px-3 py-2 bg-bg-base border border-border rounded text-sm text-text-primary font-mono resize-y focus:outline-none focus:border-accent"
       />
 
-      {automaticChunking && hasSourceText && <p className="mt-2 text-xs text-text-muted"><SfProjectMessage id="/source_256450a76896dce2bba6e1be" params={{p0: (totalChars.toLocaleString())}} /></p>}
+      {automaticChunking && hasSourceText && <p className="mt-2 text-xs text-text-muted"><SfProjectMessage id="/source_256450a76896dce2bba6e1be" params={{p0: (totalChars.toLocaleString(lang))}} /></p>}
 
       {/* 预切块预览 */}
       {previewPlans && previewPlans.length > 0 && (
-        <div className="mt-2 text-xs text-text-muted flex items-center gap-1"><SfProjectMessage id="/source_b42638254a85c821f0a2f127" params={{p0: (<Wand2 className="w-3 h-3 text-accent" />), p1: (<strong className="text-accent">{previewPlans.length}</strong>), p2: (chunkSize.toLocaleString()), p3: (totalChars.toLocaleString())}} /></div>
+        <div className="mt-2 text-xs text-text-muted flex items-center gap-1"><SfProjectMessage id="/source_b42638254a85c821f0a2f127" params={{p0: (<Wand2 className="w-3 h-3 text-accent" />), p1: (<strong className="text-accent">{previewPlans.length}</strong>), p2: (chunkSize.toLocaleString(lang)), p3: (totalChars.toLocaleString(lang))}} /></div>
       )}
 
       {/* 开始按钮 */}

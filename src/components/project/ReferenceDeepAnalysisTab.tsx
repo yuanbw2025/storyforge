@@ -198,7 +198,7 @@ const STATUS_LABEL: Record<ReferenceAnalysisRun['status'], string> = {
         signal: controller.signal,
         onProgress: (read, total) => {
           setProgress(total ? Math.round(read / total * 100) : 0)
-          setStatusMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>, sfFeedbackP1: ReturnType<typeof captureSfFeedbackParameter>, sfFeedbackP2: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_cc134df8478e23c5d57916f7", `正在读取「${sfFeedbackP0}」：${sfFeedbackP1} / ${sfFeedbackP2} 字节`, {p0: sfFeedbackP0, p1: sfFeedbackP1, p2: sfFeedbackP2}))(captureSfFeedbackParameter(file.name), captureSfFeedbackParameter(read.toLocaleString()), captureSfFeedbackParameter(total.toLocaleString())))
+          setStatusMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>, sfFeedbackP1: ReturnType<typeof captureSfFeedbackParameter>, sfFeedbackP2: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_cc134df8478e23c5d57916f7", `正在读取「${sfFeedbackP0}」：${sfFeedbackP1} / ${sfFeedbackP2} 字节`, {p0: sfFeedbackP0, p1: sfFeedbackP1, p2: sfFeedbackP2}))(captureSfFeedbackParameter(file.name), captureSfFeedbackParameter(read.toLocaleString(lang)), captureSfFeedbackParameter(total.toLocaleString(lang))))
         },
       })
       setStatusMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_282f8aa2e87d9f780541b15a", `正在逐块保存「${sfFeedbackP0}」断点原文…`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(file.name)))
@@ -217,7 +217,7 @@ const STATUS_LABEL: Record<ReferenceAnalysisRun['status'], string> = {
         signal: controller.signal,
       })
       setSelectedRunId(run.id)
-      setStatusMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>, sfFeedbackP1: ReturnType<typeof captureSfFeedbackParameter>, sfFeedbackP2: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_a34c2814b7e96a125c6cf5fc", `已保存「${sfFeedbackP0}」断点原文，共 ${sfFeedbackP1} 字、${sfFeedbackP2} 块`, {p0: sfFeedbackP0, p1: sfFeedbackP1, p2: sfFeedbackP2}))(captureSfFeedbackParameter(file.name), captureSfFeedbackParameter(plan.totalChars.toLocaleString()), captureSfFeedbackParameter(plan.sourceReader.chunks.length)))
+      setStatusMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>, sfFeedbackP1: ReturnType<typeof captureSfFeedbackParameter>, sfFeedbackP2: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_a34c2814b7e96a125c6cf5fc", `已保存「${sfFeedbackP0}」断点原文，共 ${sfFeedbackP1} 字、${sfFeedbackP2} 块`, {p0: sfFeedbackP0, p1: sfFeedbackP1, p2: sfFeedbackP2}))(captureSfFeedbackParameter(file.name), captureSfFeedbackParameter(plan.totalChars.toLocaleString(lang)), captureSfFeedbackParameter(plan.sourceReader.chunks.length)))
       setActivityLog([])
       setProgress(0)
       await reloadRuns(run.id)

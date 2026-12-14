@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -96,6 +97,7 @@ export default function TtrpgOnlineRoomPanel(props: {
   onInitialHandoffConsumed?: () => void;
   publicPresentation?: boolean;
 }) {
+  const { lang } = useTranslation()
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -2296,7 +2298,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                   <p
                     className="w-full rounded border border-warning/40 bg-warning/5 p-2 text-[10px] text-warning"
                     data-testid="incoming-gm-transfer"
-                  ><SfProjectMessage id="/source_49fcf864a813d317e6527af0" params={{p0: (new Date(incomingTransfer.expiresAt).toLocaleTimeString())}} /></p>
+                  ><SfProjectMessage id="/source_49fcf864a813d317e6527af0" params={{p0: (new Date(incomingTransfer.expiresAt).toLocaleTimeString(lang))}} /></p>
                 )}
                 <input
                   value={incomingGmTransferId}

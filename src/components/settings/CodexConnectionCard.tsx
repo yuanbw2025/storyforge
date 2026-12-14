@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import { getProjectCopy as getSfPendingCopy } from "../../i18n/project-copy-browser"
 import { ProjectCopyText as SfPendingText } from "../../i18n/project-copy-value"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -10,6 +11,7 @@ import { useAIConfigStore } from '../../stores/ai-config'
 import { codexRequest, isLocalCodexHost, type CodexModel, type CodexReceipt, type CodexStatus } from '../../lib/ai/codex-transport'
 
 export default function CodexConnectionCard() {
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const model = useAIConfigStore(s => s.config.model)
@@ -71,7 +73,7 @@ export default function CodexConnectionCard() {
         <summary className="cursor-pointer"><SfProjectMessage id="/source_d06fc88dad0e70b00038e386" /></summary>
         <p className="my-2 text-xs"><SfProjectMessage id="/source_91e35167bf693e8210580f14" /></p>
         <div className="max-h-96 space-y-2 overflow-auto">{records.map(r => <article key={r.id} className="rounded border border-border p-2 text-xs">
-          <p>{new Date(r.createdAt).toLocaleString()} · {r.model} · {({ accepted: getSfPendingCopy().text("/source_615e902bcce5422b29444eae"), running: getSfPendingCopy().text("/source_969ef41f7e5bf3a8b5c80c2c"), completed: getSfPendingCopy().text("/source_07f50d7f3254b209c25788c1"), failed: r.dispatched ? getSfPendingCopy().text("/source_c7128709d9686c105f912a7a") : getSfPendingCopy().text("/source_a8f011b3298b73c89666da3b"), cancelled: getSfPendingCopy().text("/source_1f09917d209d3af7bbcd9e65"), unknown: getSfPendingCopy().text("/source_fb7e71452c047b3d9cce8a6e") })[r.status]}</p>
+          <p>{new Date(r.createdAt).toLocaleString(lang)} · {r.model} · {({ accepted: getSfPendingCopy().text("/source_615e902bcce5422b29444eae"), running: getSfPendingCopy().text("/source_969ef41f7e5bf3a8b5c80c2c"), completed: getSfPendingCopy().text("/source_07f50d7f3254b209c25788c1"), failed: r.dispatched ? getSfPendingCopy().text("/source_c7128709d9686c105f912a7a") : getSfPendingCopy().text("/source_a8f011b3298b73c89666da3b"), cancelled: getSfPendingCopy().text("/source_1f09917d209d3af7bbcd9e65"), unknown: getSfPendingCopy().text("/source_fb7e71452c047b3d9cce8a6e") })[r.status]}</p>
           <p className="break-all text-text-muted">{r.id}</p>
           {r.error && <p>{r.error}</p>}
           {['accepted', 'running'].includes(r.status) && <button type="button" className={button} onClick={() => { void codexRequest(`/requests/${r.id}/cancel`, {}).then(refresh).catch(e => setError(preserveSfProjectMessage(e, String(e), "string"))) }}><SfProjectMessage3 id="/source_2a07882ac07738514987ccfd" /></button>}

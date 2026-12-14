@@ -1,5 +1,5 @@
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
-import {getLang as getSfDisplayLocale} from "../../i18n"
+import { getLang as getSfDisplayLocale, useTranslation } from "../../i18n"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -33,6 +33,7 @@ export default function TtrpgOpenDesignAssistant({ scope, revision, hasUnsavedEd
   needsInitialFacts: boolean
   beforeGenerate: () => Promise<number>; beforeAdopt: () => Promise<void>; onAdopted: () => Promise<void>
 }) {
+ const { lang } = useTranslation()
  const sfDisplayCopy=useSfDisplayCopy()
 const statusLabels: Record<string, string> = { planned: sfDisplayCopy.text("/source_8bef70b009895a8e418bf42e"), running: sfDisplayCopy.text("/source_771c4713318f109139250625"), paused: sfDisplayCopy.text("/source_968d01b3411a45c74285f5d4"), recovering: sfDisplayCopy.text("/source_7567989a7f2c92e9cc5645a2"),
   awaiting_confirmation: sfDisplayCopy.text("/source_4e62518147154180d81ae43d"), verifying: sfDisplayCopy.text("/source_3f6f2aaabca8987c8699fe5b"), completed: sfDisplayCopy.text('/source_07f50d7f3254b209c25788c1'), cancelled: sfDisplayCopy.text("/source_d79b1d0e5c61745ba89a882e"), failed: sfDisplayCopy.text('/source_f6d42bb982b81577676a7092') }
@@ -167,7 +168,7 @@ const statusLabels: Record<string, string> = { planned: sfDisplayCopy.text("/sou
       }}><SfProjectMessage id="/source_b6cced7850ca75ecc67a8bc2" /></button>}
       {!!runs.length && <label><SfProjectMessage id="/source_2cc9c1080efde1d83e048d2a" params={{p0: (<select aria-label={sfProjectCopy.text("/source_019292c615fae6994e6267d8")} disabled={pending} value={selectedId ?? ''} onChange={event => {
         epoch.current++; loadedCandidate.current = ''; setReview(null); setAdoption(null); setRaw(null); setFrozenOutputBudget(null); setUnknownAck(false); setError(''); setRunId(Number(event.target.value))
-      }}>{runs.map(item => <option key={item.id} value={item.id}><SfProjectMessage id="/source_8910e33738cd5d46de904ddd" params={{p0: (item.id), p1: (statusLabels[item.status] ?? item.status), p2: (new Date(item.createdAt).toLocaleString())}} /></option>)}</select>)}} /></label>}
+      }}>{runs.map(item => <option key={item.id} value={item.id}><SfProjectMessage id="/source_8910e33738cd5d46de904ddd" params={{p0: (item.id), p1: (statusLabels[item.status] ?? item.status), p2: (new Date(item.createdAt).toLocaleString(lang))}} /></option>)}</select>)}} /></label>}
       <button className="lf-action" type="button" onClick={() => setRefresh(value => value + 1)}><SfProjectMessage id="/source_2dc2950c274d85ba4b4d96b5" /></button>
     </fieldset>
     {busy && <p role="status"><SfProjectMessage id="/source_6e24cb95c06a554a165575db" params={{p0: (controller.current && <button className="lf-action" type="button" onClick={() => controller.current?.abort()}><SfProjectMessage id="/source_0f505fbcf67e5bd4f2cc12d8" /></button>)}} /></p>}

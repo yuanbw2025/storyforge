@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import { useProjectLoadError } from '../../i18n/project-message-state'
 import { getProjectCopy as getSfFixedCopy } from "../../i18n/project-copy-browser"
 import { ProjectCopyText as SfFixedText } from "../../i18n/project-copy-value"
@@ -53,6 +54,7 @@ export default function GeographyPanel({ project }: Props) {
 }
 
 function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupId: number | null }) {
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
   const locationTypes = (Object.keys(locationTypeLabels) as LocationType[]).map(value => ({ value, label: locationType(sfProjectCopy, value) }))
 
@@ -352,11 +354,11 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
           {/* SVG 概念地图输出 */}
           {ai.isStreaming && !svgContent && (
             <div className="flex items-center gap-2 text-text-muted text-sm py-8 justify-center"><SfProjectMessage id="/source_e6cb3c35a6912b03fbd02fe4" params={{p0: (<Loader2 className="w-4 h-4 animate-spin" />), p1: (ai.output.length > 0 && (
-                <span className="text-xs"><SfProjectMessage id="/source_df17ae73da0e93f9b73fb14b" params={{p0: (Math.round(ai.output.length * 1.5).toLocaleString())}} /></span>
+                <span className="text-xs"><SfProjectMessage id="/source_df17ae73da0e93f9b73fb14b" params={{p0: (Math.round(ai.output.length * 1.5).toLocaleString(lang))}} /></span>
               ))}} /></div>
           )}
           {ai.tokenUsage && !ai.isStreaming && (
-            <div className="text-[10px] text-text-muted mb-2"><SfProjectMessage id="/source_80896ae716237f670cd53315" params={{p0: (ai.tokenUsage.inputTokens.toLocaleString()), p1: (ai.tokenUsage.outputTokens.toLocaleString())}} /></div>
+            <div className="text-[10px] text-text-muted mb-2"><SfProjectMessage id="/source_80896ae716237f670cd53315" params={{p0: (ai.tokenUsage.inputTokens.toLocaleString(lang)), p1: (ai.tokenUsage.outputTokens.toLocaleString(lang))}} /></div>
           )}
           {ai.error && (
             <div className="text-error text-sm p-3 bg-error/10 rounded-lg">{ai.error}</div>
