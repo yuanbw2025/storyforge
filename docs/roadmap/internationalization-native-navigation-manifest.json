@@ -42,7 +42,7 @@
     "path": "src/i18n/message-contract.mjs",
     "sha256": "7a408b68cca42d91dac8dab01db411bd11ca0e07366601821e9a637ce9e0d58c"
   },
-  "generatorHash": "4ab3cb0ca5018e8996270484b846609c600b164115d688a69cb22d0e7a2fa31c",
+  "generatorHash": "28f351576b66932a694fa0bbd5111097456f88aae283be88305ca6e30f664615",
   "locales": [
     "zh-CN",
     "en",
@@ -8738,7 +8738,7 @@
     },
     {
       "path": "src/pages/LongformLibraryPage.tsx",
-      "sha256": "a9356bb29e39c9af4062992064016d4d2f42e5e181d37df83d2eabe6a7b6591a"
+      "sha256": "35eced484aa70f8b64aa05ada134f98fe19b093d6a242f3fe20057753878c58c"
     },
     {
       "path": "src/i18n/comic-ui.ts",
@@ -8832,7 +8832,7 @@
     },
     {
       "path": "src/pages/LongformLibraryPage.tsx",
-      "sha256": "a9356bb29e39c9af4062992064016d4d2f42e5e181d37df83d2eabe6a7b6591a"
+      "sha256": "35eced484aa70f8b64aa05ada134f98fe19b093d6a242f3fe20057753878c58c"
     },
     {
       "path": "src/components/comic/navigation.ts",
