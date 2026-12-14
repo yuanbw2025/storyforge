@@ -11,10 +11,15 @@ import { readInitialBrowserLocale } from '../../src/i18n/browser-locale'
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 let root: Root
 let host: HTMLDivElement
+let manifest: HTMLLinkElement
 beforeEach(() => {
   vi.stubEnv('DEV', false)
   window.history.replaceState(null, '', '/')
   setLang('zh-CN')
+  manifest = document.createElement('link')
+  manifest.rel = 'manifest'
+  manifest.href = '/storyforge/manifest.webmanifest'
+  document.head.append(manifest)
   host = document.createElement('div')
   document.body.append(host)
   root = createRoot(host)
@@ -22,6 +27,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount())
   host.remove()
+  manifest.remove()
   setLang('zh-CN')
   window.history.replaceState(null, '', '/')
   vi.unstubAllEnvs()
@@ -56,6 +62,7 @@ it('switches and restores all six choices without a page reload or remounting th
     expect(host.querySelector('input')).toBe(draft)
     expect(draft.value).toBe('still unsaved')
     expect(document.documentElement.lang).toBe(locale)
+    expect(new URL(manifest.href).pathname).toBe('/storyforge/manifest.' + locale + '.webmanifest')
     expect(localStorage.getItem('sf_lang')).toBe(locale)
     expect(readInitialBrowserLocale()).toBe(locale)
   }

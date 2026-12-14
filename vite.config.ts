@@ -1,4 +1,5 @@
-import { defineConfig, type ViteDevServer, type PreviewServer } from 'vite'
+import { defineConfig, type Plugin, type ViteDevServer, type PreviewServer } from 'vite'
+import { readFile } from 'node:fs/promises'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { localCodexPlugin } from './scripts/local-codex/bridge.mjs'
@@ -7,6 +8,48 @@ import { localAccountPlugin } from './scripts/local-account/bridge.mjs'
 import { execSync } from 'node:child_process'
 import { providerProxies } from './scripts/distribution/proxies.mjs'
 import { promptResourceChunksPlugin, promptResourceChunkName } from './scripts/i18n/prompt-resource-chunks.mjs'
+
+/** The install metadata shares one app identity. Only the build process reads the master table. */
+function localizedAppManifests(): Plugin {
+  return {
+    name: 'storyforge-localized-manifests',
+    apply: 'build',
+    generateBundle: {
+      order: 'post',
+      async handler(_, bundle) {
+        const base = bundle['manifest.webmanifest']
+        if (base?.type !== 'asset' || typeof base.source !== 'string') throw new Error('I18N_PWA_MANIFEST_MISSING')
+        const shared = JSON.parse(base.source)
+        const tablePath = new URL('./i18n/translations.json', import.meta.url)
+        const { columns, rows } = JSON.parse(await readFile(tablePath, 'utf8')) as { columns: string[]; rows: unknown[][] }
+        const localized = (group: string, key: string) => {
+          const row = rows.find(row => row[0] === group && row[1] === key)
+          if (!row) throw new Error('I18N_PWA_SOURCE_MISSING ' + key)
+          return (index: number) => {
+            const value = row[index]
+            if (typeof value !== 'string' || !value.trim() || (columns[index] !== 'zh-CN' && /\p{Script=Han}/u.test(value))) {
+              throw new Error('I18N_PWA_TRANSLATION_MISSING ' + columns[index] + key)
+            }
+            return value
+          }
+        }
+        const name = localized('domain:project-source', '/source_306512f15b2469eb104c9699')
+        const description = localized('domain:project-source', '/source_97dd33231926e2b8f1c53eb4')
+        const brand = localized('core', '/nav/brandTagline')
+        for (const [offset, lang] of columns.slice(2).entries()) {
+          const index = offset + 2
+          this.emitFile({
+            type: 'asset', fileName: 'manifest.' + lang + '.webmanifest',
+            source: JSON.stringify({
+              ...shared, lang, name: name(index), description: description(index),
+              short_name: lang === 'zh-CN' ? brand(index) : shared.short_name,
+            }),
+          })
+        }
+      },
+    },
+  }
+}
 
 function resolveBuildSha(): string {
   const envSha = process.env.STORYFORGE_ANDROID_SOURCE_SHA || process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA
@@ -373,6 +416,7 @@ export default defineConfig(({ mode }) => {
     }] : []),
     { name: 'storyforge-base-redirect', configureServer: installBaseRedirect, configurePreviewServer: installBaseRedirect },
     react(),
+    ...(!showcase && mode !== 'android' ? [localizedAppManifests()] : []),
     VitePWA({
       disable: showcase || mode === 'android',
       injectRegister: null,
@@ -380,15 +424,16 @@ export default defineConfig(({ mode }) => {
       base: '/storyforge/',
       scope: '/storyforge/',
       manifest: {
-        name: '故事熔炉 StoryForge',
-        short_name: '故事熔炉',
-        description: 'AI 驱动的小说创作工坊',
+        id: '/storyforge/',
+        name: 'StoryForge',
+        short_name: 'StoryForge',
+        description: 'StoryForge',
         theme_color: '#153e37',
         background_color: '#e4eee7',
         display: 'standalone',
         start_url: '/storyforge/',
         scope: '/storyforge/',
-        lang: 'zh-CN',
+        lang: 'en',
         icons: [
           {
             src: '/storyforge/icon-192.png',
@@ -409,7 +454,7 @@ export default defineConfig(({ mode }) => {
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}', 'manifest.*.webmanifest'],
         globIgnores: ['ui-preview/**', 'assets/ui-preview-*', 'demo-assets/last-letter/**'],
         navigateFallback: '/storyforge/index.html',
         navigateFallbackDenylist: [/^\/storyforge\/local-codex(?:\/|$)/, /^\/(?!storyforge)/, /^\/storyforge\/ui-preview(?:\/|$)/, /^\/storyforge\/demo-assets\/last-letter(?:\/|$)/],

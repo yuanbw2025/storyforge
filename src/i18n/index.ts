@@ -20,6 +20,14 @@ export { isLanguagePreviewEnabled } from './browser-locale'
 function updateDocument(locale: LangCode) {
   if (typeof document === 'undefined') return
   document.documentElement.lang = LOCALE_CATALOG.find(item => item.code === locale)!.htmlLang
+  const manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')
+  if (manifest) {
+    const url = new URL(manifest.href)
+    if (url.origin === document.location.origin && /^\/storyforge\/manifest(?:\.[a-zA-Z-]+)?\.webmanifest$/.test(url.pathname)) {
+      url.pathname = '/storyforge/manifest.' + locale + '.webmanifest'
+      if (url.href !== manifest.href) manifest.href = url.href
+    }
+  }
   void syncClientLanguage(locale).catch(() => console.warn('[SF_NATIVE_LOCALE_SYNC_FAILED]'))
 }
 
