@@ -357,6 +357,7 @@ type OpenWorldCreatorConsent = { label: string; worldName?: string; releaseHash?
   media?: Awaited<ReturnType<typeof import('./open-world-creator-media').previewMcpCreatorMediaPlan>>;
   rebuild?: Awaited<ReturnType<typeof import('./open-world-creator-recovery').previewMcpCreatorRebuild>>;
   pausedResume?: Awaited<ReturnType<typeof import('./open-world-creator-pause').checkMcpCreatorResume>>['review'];
+  editProposal?: Awaited<ReturnType<typeof import('./open-world-creator-edit').checkMcpCreatorEditGeneration>>['review'];
   editControl?: Awaited<ReturnType<typeof import('./open-world-creator-edit').checkMcpCreatorEditControl>>['review'];
   publication?: Awaited<ReturnType<typeof import('./open-world-creator-release').previewMcpCreatorPublication>> & { label: string } }
 type OpenWorldCreatorAcknowledgements = { brief?: TextOpenWorldCreatorBriefAcknowledgementsV1; preflight?: TextOpenWorldCreatorPreflightAcknowledgementV1;
@@ -9184,7 +9185,7 @@ export class McpApplication {
       const owner = await readAuthorizedWorkspace(this.auth)
       const { checkMcpCreatorEditGeneration } = await import('./open-world-creator-edit')
       const { review, summary } = await checkMcpCreatorEditGeneration(owner, command.args)
-      pending.openWorldCreator = { label: summary.target.artifactKey, buildNumber: summary.buildNumber, run: review }
+      pending.openWorldCreator = { label: summary.target.artifactKey, buildNumber: summary.buildNumber, editProposal: review }
       if (command.args.edit.mode === 'agent') {
         const { TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_CATEGORY_V1 } = await import('../open-world/creator-artifact-edit')
         pending.model = await captureMcpModel(TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_CATEGORY_V1, owner.scope.projectId)

@@ -66,11 +66,29 @@ export async function readMcpCreatorEditBasis(owner: Owner, input: McpToolArgume
   return { summary, basis: context.semanticDraft }
 }
 
+type EditContext = Awaited<ReturnType<typeof prepareTextOpenWorldCreatorArtifactEditV1>>
+export type McpCreatorFieldReview = {
+  fieldId: string; label: string; pointer: string; base: unknown; value: unknown
+}
+
+// The application displays these values only in the local author dialog. Clients
+// still need a separate approved basis read to disclose any original fields.
+function compareFields(context: EditContext, operations: TextOpenWorldCreatorEditPatchOperationV1[]): McpCreatorFieldReview[] {
+  assertEditFields(context.editableFields, operations)
+  const current = new Map(context.semanticDraft.fields.map(field => [field.fieldId, field.value]))
+  const descriptors = new Map(context.editableFields.map(field => [field.fieldId, field]))
+  return operations.map(({ fieldId, value }) => {
+    const descriptor = descriptors.get(fieldId)
+    if (!descriptor || !current.has(fieldId)) throw changed()
+    return { fieldId, label: descriptor.label, pointer: descriptor.jsonPointer, base: current.get(fieldId), value }
+  })
+}
+
 export async function checkMcpCreatorEditGeneration(owner: Owner, input: Generate) {
   await requireOwnedCreatorBuild(owner, input)
   const target = await prepareTarget(owner, input)
-  if (input.edit.mode === 'direct') assertEditFields(target.summary.editableFields, input.edit.operations)
-  return { ...target, review: { target: target.summary.target, baseDraftHash: target.summary.baseDraftHash, edit: input.edit } }
+  const fields = input.edit.mode === 'direct' ? compareFields(target.context, input.edit.operations) : undefined
+  return { ...target, review: { target: target.summary.target, baseDraftHash: target.summary.baseDraftHash, edit: input.edit, fields } }
 }
 
 function assertEditFields(known: Array<Pick<TextOpenWorldCreatorEditFieldV1, 'fieldId' | 'baseValueHash'>>, operations: TextOpenWorldCreatorEditPatchOperationV1[]) {
@@ -141,14 +159,23 @@ export async function checkMcpCreatorEditControl(owner: Owner, input: Control) {
   if ('candidateHash' in decision) {
     const candidate = native.state?.candidate
     if (!candidate || candidate.candidateHash !== decision.candidateHash) throw changed()
-    if (decision.kind === 'revise') assertEditFields(candidate.editableFields, decision.operations)
     const warningIssues = decision.kind === 'confirm' ? candidate.validation.issues.filter(issue => issue.severity === 'warning') : []
     const warnings = [...new Set(warningIssues.map(issue => issue.code))].map(code => ({ code,
       messages: [...new Set(warningIssues.filter(issue => issue.code === code).map(issue => issue.message))] }))
     const selection = { scope: owner.scope, productionId: input.productionId, buildId: input.buildId,
       expectedSnapshotHash: candidate.governanceSnapshotHash, artifactKey: candidate.target.artifactKey, entityIdentity: candidate.target.entityIdentity }
+    // A superseded candidate can still be rejected without reopening the original.
+    const context = await prepareTextOpenWorldCreatorArtifactEditV1(selection).catch(() => undefined)
+    const sameDraft = context && context.baseDraftHash === candidate.baseDraftHash
+    if (!sameDraft && decision.kind !== 'reject') throw changed()
+    const proposedFields = sameDraft ? compareFields(context, candidate.patch.operations)
+      : candidate.patch.operations.map(({ fieldId, value }) => {
+        const field = candidate.editableFields.find(item => item.fieldId === fieldId)
+        return { fieldId, label: field?.label ?? fieldId, pointer: field?.jsonPointer ?? '', base: undefined, value }
+      })
+    const revisedFields = sameDraft && decision.kind === 'revise' ? compareFields(context, decision.operations) : undefined
     return { selection, review: { decision, mode: candidate.mode, target: summary.target, warnings,
-      proposedFields: candidate.patch.operations, sendsModel: false } }
+      proposedFields, revisedFields, unavailableBase: !sameDraft, sendsModel: false } }
   }
   const intake = native.intake?.checkpoint.intake
   if (!intake || intake.intakeHash !== decision.intakeHash || ['cancelled', 'failed', 'completed'].includes(summary.runState)) throw changed()
@@ -156,7 +183,7 @@ export async function checkMcpCreatorEditControl(owner: Owner, input: Control) {
   if (decision.kind === 'abandon-unknown' && (!native.modelRequested || native.modelResultRecorded)) throw changed()
   if (decision.kind === 'resume' && native.modelRequested && !native.modelResultRecorded) throw changed()
   return { selection: intake.selection, review: { decision, mode: intake.mode, target: summary.target, warnings: [],
-    proposedFields: undefined, sendsModel: decision.kind === 'resume' && intake.mode === 'agent' && !native.modelRequested } }
+    proposedFields: undefined, revisedFields: undefined, unavailableBase: false, sendsModel: decision.kind === 'resume' && intake.mode === 'agent' && !native.modelRequested } }
 }
 
 export function creatorEditAcknowledged(review: Awaited<ReturnType<typeof checkMcpCreatorEditControl>>['review'], input?: McpCreatorEditAcknowledgement) {

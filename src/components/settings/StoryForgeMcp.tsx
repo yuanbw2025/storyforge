@@ -2007,6 +2007,23 @@ function ProductBlockerReview({ review, zh }: { review: McpApproval['productBloc
   </div>
 }
 
+function CreatorEditFields({ fields, zh }: {
+  fields: import('../../lib/storyforge-mcp/open-world-creator-edit').McpCreatorFieldReview[]; zh: boolean
+}) {
+  const display = (value: unknown) => typeof value === 'string' && value.trim() ? value : JSON.stringify(value, null, 2)
+  return <dl className="max-h-64 space-y-3 overflow-auto break-words">
+    {fields.map(field => <div key={field.fieldId} className="rounded border border-border p-2">
+      <dt className="font-medium">{field.label} <code className="break-all text-xs">{field.pointer}</code></dt>
+      <dd className="grid gap-2 sm:grid-cols-2">
+        <div className="min-w-0"><span className="text-text-muted">{zh ? '原值' : 'Original'}</span>
+          <pre className="whitespace-pre-wrap break-words">{field.base === undefined ? (zh ? '原值不可用' : 'Unavailable') : display(field.base)}</pre></div>
+        <div className="min-w-0"><span className="text-text-muted">{zh ? '拟改为' : 'Proposed'}</span>
+          <pre className="whitespace-pre-wrap break-words">{display(field.value)}</pre></div>
+      </dd>
+    </div>)}
+  </dl>
+}
+
 function TtrpgProductionOriginalReview({ review, zh }: { review: McpApproval['ttrpgProductionOriginal']; zh: boolean }) {
   if (!review) return null
   const confirmation = {
@@ -3810,6 +3827,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.openWorldCreator.productBoundary && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.openWorldCreator.productBoundary, null, 2)}</pre>}
       {approval.openWorldCreator.preflight && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.openWorldCreator.preflight, null, 2)}</pre>}
       {approval.openWorldCreator.evidence && <p className="break-all">{approval.openWorldCreator.evidence.kind} · <code>{approval.openWorldCreator.evidence.hash}</code></p>}
+      {approval.openWorldCreator.editProposal && <>
+        <p className="break-all">{approval.openWorldCreator.editProposal.target.entityIdentity} · {approval.openWorldCreator.editProposal.baseDraftHash}</p>
+        {approval.openWorldCreator.editProposal.fields && <CreatorEditFields fields={approval.openWorldCreator.editProposal.fields} zh={zh} />}
+        {approval.openWorldCreator.editProposal.edit.mode === 'agent' && <p className="whitespace-pre-wrap break-words">
+          {approval.openWorldCreator.editProposal.edit.authorInstruction}</p>}
+      </>}
       {approval.openWorldCreator.run && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.openWorldCreator.run, null, 2)}</pre>}
       {approval.openWorldCreator.plan && <div className="space-y-1">
         <p>{approval.openWorldCreator.plan.rightsBasis} · {approval.openWorldCreator.plan.rightsNote}</p>
@@ -3945,11 +3968,15 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </fieldset>}
     {creatorEdit && <fieldset className="mt-2 space-y-2 text-sm">
       <legend>{creatorEditLabels[creatorEdit.decision.kind]}</legend>
-      {creatorEdit.proposedFields && <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words">{JSON.stringify(creatorEdit.proposedFields, null, 2)}</pre>}
-      {creatorEdit.decision.kind === 'revise' && <div>
-        <p>{zh ? '拟修订字段' : 'Proposed field changes'}</p>
-        <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words">{JSON.stringify(creatorEdit.decision.operations, null, 2)}</pre>
-      </div>}
+      {creatorEdit.unavailableBase && <p>{zh ? '原草稿已无法核对，仅可拒绝候选。' : 'The original draft is no longer available. You can only reject this candidate.'}</p>}
+      {creatorEdit.proposedFields && <>
+        <p>{zh ? '当前候选' : 'Current candidate'}</p>
+        <CreatorEditFields fields={creatorEdit.proposedFields} zh={zh} />
+      </>}
+      {creatorEdit.revisedFields && <>
+        <p>{zh ? '修订后的候选' : 'Revised candidate'}</p>
+        <CreatorEditFields fields={creatorEdit.revisedFields} zh={zh} />
+      </>}
       {creatorEdit.warnings.map(warning => <label key={warning.code} className="flex items-start gap-2">
         <input type="checkbox" checked={creatorWarnings.includes(warning.code)} onChange={event => {
           const checked = event.currentTarget.checked

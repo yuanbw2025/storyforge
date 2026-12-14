@@ -30,7 +30,7 @@ import { seedCurrentWorkspace } from '../helpers/current-workspace'
 import { stampNewRecord } from '../../src/lib/workspace/scope'
 import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
 import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
-import { applyMcpCreatorEditControl, generateMcpCreatorEdit, readMcpCreatorEditBasis, readMcpCreatorEditEvidence,
+import { applyMcpCreatorEditControl, checkMcpCreatorEditControl, checkMcpCreatorEditGeneration, generateMcpCreatorEdit, readMcpCreatorEditBasis, readMcpCreatorEditEvidence,
   readMcpCreatorEditState, readMcpCreatorEditTarget, recoverMcpCreatorEditIntakeClosure } from '../../src/lib/storyforge-mcp/open-world-creator-edit'
 
 const mockRuntime = vi.hoisted(() => ({
@@ -702,10 +702,25 @@ describe.sequential('R-OPEN-WORLD5 · Creator Artifact edit durable Harness', ()
     expect(source.editableFields[0]).toMatchObject({ fieldId: operation(fixture).fieldId, baseValueHash: operation(fixture).baseValueHash })
     const draft = await readMcpCreatorEditBasis(owner, { ...target, baseDraftHash: source.baseDraftHash, requestKey: 'read-edit-basis' })
     expect(draft.basis.fields[0]?.fieldId).toBe(operation(fixture).fieldId)
+    const proposal = await checkMcpCreatorEditGeneration(owner, { ...target, baseDraftHash: source.baseDraftHash, requestKey: 'preview-edit',
+      edit: { mode: 'direct', operations: [operation(fixture)] } })
+    expect(proposal.review.fields).toEqual([{ fieldId: FIELD_ID, label: '故事摘要', pointer: '/summary', base: BASE_SUMMARY, value: DIRECT_SUMMARY }])
+    expect(JSON.stringify(source)).not.toContain(BASE_SUMMARY)
     const recordRun = vi.fn(async (_runId: number) => {})
     const state = await generateMcpCreatorEdit(owner, auth, { ...target, baseDraftHash: source.baseDraftHash, requestKey: 'generate-direct',
       edit: { mode: 'direct', operations: [operation(fixture)] } }, recordRun)
     const persisted = await readAgentRunV1(fixture.scope, state.runId)
+    const reviewRef = { productionId: target.productionId, buildId: target.buildId, runId: state.runId,
+      requestKey: 'preview-revision', expectedSequence: state.sequence }
+    const { review } = await checkMcpCreatorEditControl(owner, { ...reviewRef, decision: {
+      kind: 'revise', candidateHash: state.candidateHash!, operations: [operation(fixture, '作者第二次修订的摘要')],
+    } })
+    expect(review.proposedFields).toEqual(proposal.review.fields)
+    expect(review.revisedFields).toEqual([{ fieldId: FIELD_ID, label: '故事摘要', pointer: '/summary', base: BASE_SUMMARY, value: '作者第二次修订的摘要' }])
+    await expect(checkMcpCreatorEditControl(owner, { ...reviewRef, decision: {
+      kind: 'revise', candidateHash: state.candidateHash!, operations: [{ ...operation(fixture), baseValueHash: '0'.repeat(64) }],
+    } })).rejects.toMatchObject({ state: 'conflict' })
+    expect(JSON.stringify(state)).not.toContain(BASE_SUMMARY)
     const rebound = await readMcpCreatorEditTarget(owner, target)
     expect(rebound.relatedRuns).toEqual([{ runId: state.runId, sequence: state.sequence, runState: 'awaiting_confirmation',
       candidateHash: state.candidateHash, exactTarget: true, intentHash: null, modelRequested: false, modelResultRecorded: false }])
@@ -2119,6 +2134,9 @@ describe.sequential('R-OPEN-WORLD5 · Creator Artifact edit durable Harness', ()
 
     const confirm = { ...key, requestKey: 'confirm-creator-edit', expectedSequence: revised.result.sequence,
       decision: { kind: 'confirm' as const, candidateHash: revised.result.candidateHash! } }
+    const approval = await checkMcpCreatorEditControl(owner, confirm)
+    expect(approval.review.proposedFields).toEqual([{ fieldId: FIELD_ID, label: '故事摘要', pointer: '/summary',
+      base: BASE_SUMMARY, value: secondCandidate.patch.operations[0].value }])
     await expect(applyMcpCreatorEditControl(owner, auth, { ...confirm, expectedSequence: previous.sequence }))
       .rejects.toMatchObject({ state: 'conflict' })
     const revoked = new AbortController()

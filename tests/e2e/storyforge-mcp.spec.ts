@@ -45559,3 +45559,66 @@ test('MCP lets a World author recover one interrupted tabletop response and subm
     expect(calls).toMatchObject({ starts: 1, acks: 1 })
   } finally { await client.close() }
 })
+
+test('MCP isolates a self-authored tabletop recap and records a separate private host memory', async ({ page, baseURL }) => {
+  test.setTimeout(70_000)
+  page.setDefaultTimeout(12_000)
+  await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))
+  await page.route(url => url.origin !== new URL(baseURL!).origin || url.pathname.includes('/local-codex/'), route => route.abort())
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const [{ seedTtrpgOpenBriefDeskV1 }, service, { db }, { isBuiltinWorkspace }] = await Promise.all([
+      load<typeof import('../helpers/open-ttrpg-brief-desk')>('/storyforge/tests/helpers/open-ttrpg-brief-desk.ts'),
+      load<typeof import('../../src/lib/ttrpg/open-brief-service')>('/storyforge/src/lib/ttrpg/open-brief-service.ts'),
+      load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts'),
+      load<typeof import('../../src/lib/workspace/builtin-identity')>('/storyforge/src/lib/workspace/builtin-identity.ts'),
+    ])
+    const { host } = await seedTtrpgOpenBriefDeskV1(true)
+    const project = await db.projects.get(host.scope.projectId)
+    if (!project || isBuiltinWorkspace(project.workspaceUid)) throw new Error('Expected a new author project')
+    const text = '英雄仍在怀疑旧港船只的问题。'
+    await service.requestTtrpgOpenBriefDeskV1({ ...host, rawInput: '回顾旧港。', submissionKey: 'recap.isolated.author', maximumCostUsd: 0.1,
+      runAI: async () => JSON.stringify({ paragraphs: [{ text, sourceKeys: ['memory.brief-desk.shared'] }] }) })
+    const original = await service.readTtrpgOpenBriefDeskV1(host)
+    return { ...host, text, candidateHash: original!.candidate!.candidateHash }
+  })
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const { sessionId, viewerKey, candidateHash } = fixture
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const head = async () => {
+      const { result } = await invoke(client, 'ttrpg_open_table_catalog', { sessionId })
+      return { sessionId, viewerKey, role: 'host', baseSequence: result!.baseSequence, baseStateHash: result!.baseStateHash }
+    }
+    const finish = async (pending: ToolResponse, state: string) => {
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+      return waitForOperation(client, pending.operationId!, state, 10_000)
+    }
+    const desk = async (panel: string, requestKey: string) => finish(await invoke(client, 'ttrpg_open_desk_read',
+      { ...await head(), panel, requestKey }), 'completed')
+    const read = async (reply: ToolResponse) => (await readMcpAttachment(client, reply.result?.attachment as McpTestAttachment)).toString()
+    const first = await desk('brief', 'review-native-recap')
+    const content = await read(first)
+    expect(JSON.parse(content).candidate.candidateHash).toBe(candidateHash)
+    expect(content).not.toContain('GM-PRIVATE-BRIEF-DESK-EXCLUDED')
+    const adopt = { ...await head(), action: { panel: 'brief', kind: 'adopt', candidateHash }, reviewHash: first.result?.reviewHash }
+    expect((await invoke(client, 'ttrpg_open_model_desk', { ...adopt, requestKey: 'wrong-review', reviewHash: 'a'.repeat(64) })).state).toBe('conflict')
+    const pending = await invoke(client, 'ttrpg_open_model_desk', { ...adopt, requestKey: 'adopt-exact-recap' })
+    await expect(dialog).toContainText(fixture.text)
+    const saved = await finish(pending, 'committed')
+    expect(JSON.parse(await read(saved)).saved).toBe(true)
+    const active = await head()
+    const summary = '仅主持可见的复盘备注'
+    const note = await invoke(client, 'ttrpg_open_desk_change', { ...active, requestKey: 'record-one-gm-note',
+      change: { kind: 'record-memory', draft: { observerKey: 'gm', reliability: 'belief', audience: 'gm-only',
+        knownBy: [], summary, fromEventSequence: 1, toEventSequence: active.baseSequence } } })
+    await expect(dialog).toContainText(summary)
+    const written = await finish(note, 'committed')
+    expect(written.result?.baseSequence).toBeGreaterThan(Number(active.baseSequence))
+    expect(await read(await desk('memories', 'read-updated-memories'))).toContain(summary)
+    expect(await read(await desk('brief', 'read-shared-recap'))).not.toContain(summary)
+  } finally { await client.close() }
+})
