@@ -16,8 +16,11 @@ import { useNodeFlowStore } from '../../src/stores/node-flow'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 import { assertRecordInScope } from '../../src/lib/workspace/scope'
 import { flushPendingEditsV1, registerPendingDraftFlusherV1 } from '../../src/lib/authoring/pending-edit-coordinator'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
+import * as qualityExecution from '../../src/lib/node-authoring/quality-execution'
+import { registeredSourceLabelTextV1 } from '../../src/i18n/registered-source-labels.generated'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
-import { setLang } from '../../src/i18n'
+import { changeLanguage, setLang } from '../../src/i18n'
 import { nodeSourceLabel, nodeOfficialTemplatePresentation, nodeWorkspaceTranslator } from '../../src/i18n/node-workspace'
 
 let host: HTMLDivElement, root: Root | undefined
@@ -51,7 +54,7 @@ const ownText = (element: Element) => {
 }
 beforeEach(async () => {
   await db.delete(); await db.open(); localStorage.clear()
-  history.replaceState(null, '', '/?i18nPreview=1'); setLang('zh-CN')
+  history.replaceState(null, '', '/'); await changeLanguage('zh-CN')
   Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
   host = document.createElement('div'); document.body.append(host); root = createRoot(host)
   useNodeFlowStore.setState({ projectId: null, workId: null, flows: [], runs: [], loading: false })
@@ -63,16 +66,20 @@ afterEach(async () => {
   history.replaceState(null, '', previousUrl)
 })
 
-it('projects all current source labels and official template labels without executing or changing registry/template entries', () => {
+it('projects all current source labels and official template labels without executing or changing registry/template entries', async () => {
   const sources = CONTEXT_SOURCES.map(row => ({ ...row })), templates = AUTHORING_OFFICIAL_TEMPLATES.map(row => ({ ...row }))
   for (const locale of SUPPORTED_LOCALES) {
+    await prepareProjectCopyLocale(locale)
     const labels = CONTEXT_SOURCES.map(source => nodeSourceLabel(locale, source))
+    const prior = sources.findIndex(row => row.key === 'longformDraftPredecessors')
+    expect(labels[prior]).toBe(registeredSourceLabelTextV1(locale, 'longformDraftPredecessors'))
     const views = AUTHORING_OFFICIAL_TEMPLATES.map(row => nodeOfficialTemplatePresentation(locale, row))
     if (locale === 'zh-CN') { expect(labels).toEqual(sources.map(row => row.label)); expect(views).toEqual(templates) }
     else expect([...labels, ...views.flatMap(row => [row.name, row.description])].join('\n')).not.toMatch(/\p{Script=Han}/u)
     expect(views.map(row => row.build)).toEqual(templates.map(row => row.build))
   }
   expect(CONTEXT_SOURCES).toEqual(sources); expect(AUTHORING_OFFICIAL_TEMPLATES).toEqual(templates)
+  expect(() => nodeSourceLabel('de', { key: 'longformDraftPredecessors', label: 'Changed' })).toThrow('I18N_NODE_SOURCE_LABEL_CHANGED')
   expect(() => nodeSourceLabel('en', { key: 'untranslated-new-source', label: '新来源' })).toThrow('I18N_NODE_SOURCE_LABEL_CHANGED')
   expect(() => nodeSourceLabel('en', { ...sources[0], label: '修改来源' })).toThrow('I18N_NODE_SOURCE_LABEL_CHANGED')
   expect(() => nodeOfficialTemplatePresentation('fr', { ...templates[0], description: 'Changed source' })).toThrow('I18N_NODE_OFFICIAL_LABEL_CHANGED')
@@ -96,7 +103,7 @@ it('switches the whole source selector, toolbar, template menu and status in pla
   expect(sourceControls.length).toBe(CONTEXT_SOURCES.filter(row => row.key !== 'ragSelection').length)
   const selected = sourceControls.map(input => input.checked)
   for (const locale of SUPPORTED_LOCALES) {
-    await act(async () => { setLang(locale) })
+    await act(async () => { await changeLanguage(locale) })
     const nw = nodeWorkspaceTranslator(locale)
     expect(host.querySelector('.node-workspace-header > span')?.textContent).toBe(nw('saved'))
     expect(host.querySelector('input[aria-label="' + nw('flowName') + '"]')).toBe(input)
@@ -128,7 +135,7 @@ it('retains a failed-save draft and raw diagnostic while changing only its nativ
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 750)) })
     const before = await snapshot(), calls = save.mock.calls.length
     for (const locale of SUPPORTED_LOCALES) {
-      await act(async () => { setLang(locale) })
+      await act(async () => { await changeLanguage(locale) })
       const nw = nodeWorkspaceTranslator(locale), alert = host.querySelector('[role="alert"]')!
       expect(alert.querySelector('p')?.textContent).toBe(nw('errorSave'))
       expect(alert.querySelector('pre')?.textContent).toBe(failure)
@@ -151,18 +158,23 @@ it('retains a failed-save draft and raw diagnostic while changing only its nativ
 it.each(['quality', 'revision'] as const)('switches the actual %s panel including its read failure without repeating reads on language changes', async kind => {
   const workspace = await seedCurrentWorkspace('Original work')
   const node = makeNode(kind === 'quality' ? 'chapter.quality-review' : 'chapter.quality-revision')
-  node.config.chapterTitle = 'Missing author chapter'
+  const read = vi.spyOn(qualityExecution, 'resolveQualityAuthoringChapterV1')
+  const title = 'Missing author chapter 原文 {p0}'
+  node.config.chapterTitle = title
   await act(async () => { root!.render(kind === 'quality'
     ? createElement(QualityNodeActions, { projectId: workspace.scope.projectId, worldGroupId: null, node, ready: false })
     : createElement(RevisionNodeSelection, { projectId: workspace.scope.projectId, worldGroupId: null, node, onConfigChange: vi.fn() })) })
   await settle(() => expect(host.querySelector('[role="alert"] p')).not.toBeNull())
-  const before = await snapshot(), originalDiagnostic = host.querySelector('pre')!.textContent
+  const before = await snapshot(), reads = read.mock.calls.length
+  expect(reads).toBeGreaterThan(0)
   for (const locale of SUPPORTED_LOCALES) {
-    await act(async () => { setLang(locale) })
-    const nw = nodeWorkspaceTranslator(locale)
-    expect(host.querySelector('[role="alert"] p')?.textContent).toBe(nw(kind === 'quality' ? 'errorChapterRead' : 'errorRevisionRead'))
-    expect(host.querySelector('pre')?.textContent).toBe(originalDiagnostic)
-    if (locale !== 'zh-CN') expect(ownText(host)).not.toMatch(/\p{Script=Han}/u)
+    await act(async () => { await changeLanguage(locale) })
+    const expected = projectCopyTranslator(locale).text('/source_da154cb6b732849cd19aab1e', { p0: title })
+    expect(host.querySelector('[role="alert"] p')?.textContent).toBe(expected)
+    expect(expected).toContain(title)
+    expect(host.querySelector('[data-node-original-diagnostic]')).toBeNull()
+    if (locale !== 'zh-CN') expect(ownText(host).split(title).join('')).not.toMatch(/\p{Script=Han}|\/source_/u)
+    expect(read).toHaveBeenCalledTimes(reads)
     expect(await snapshot()).toEqual(before)
   }
   expect(fetch).not.toHaveBeenCalled()
@@ -177,7 +189,7 @@ it('retranslates an open destructive confirmation while retaining its captured a
   await settle(() => expect(host.querySelector('[role="dialog"]')).not.toBeNull())
   const modal = host.querySelector('[role="dialog"]')!, before = await snapshot()
   for (const locale of SUPPORTED_LOCALES) {
-    await act(async () => { setLang(locale) })
+    await act(async () => { await changeLanguage(locale) })
     const nw = nodeWorkspaceTranslator(locale)
     expect(host.querySelector('[role="dialog"]')).toBe(modal)
     expect(modal.textContent).toContain(nw('deleteFlowTitle', { name: author }))
@@ -195,7 +207,7 @@ it('retranslates an open destructive confirmation while retaining its captured a
 
 it('captures the new blank graph name before a pending-save wait and preserves its original owner through a UI language change', async () => {
   const workspace = await seedCurrentWorkspace('Original work')
-  await act(async () => { setLang('en'); root!.render(createElement(MemoryRouter, null, createElement(DialogProvider, null, createElement(ToastProvider, null, createElement(NodeAuthoringWorkspace, { project: workspace.project, worldGroupId: null }))))) })
+  await act(async () => { await changeLanguage('en'); root!.render(createElement(MemoryRouter, null, createElement(DialogProvider, null, createElement(ToastProvider, null, createElement(NodeAuthoringWorkspace, { project: workspace.project, worldGroupId: null }))))) })
   await settle(() => expect(Array.from(host.querySelectorAll('button')).some(button => button.textContent === 'Create a blank node graph')).toBe(true))
   let release = () => {}, waiting = false
   const gate = new Promise<void>(resolve => { release = resolve })
@@ -205,7 +217,7 @@ it('captures the new blank graph name before a pending-save wait and preserves i
     await act(async () => { create.click() })
     await settle(() => expect(waiting).toBe(true))
     expect(await db.nodeFlows.count()).toBe(0)
-    await act(async () => { setLang('fr'); release() })
+    await act(async () => { await changeLanguage('fr'); release() })
     await settle(async () => expect(await db.nodeFlows.count()).toBe(1))
     const saved = (await db.nodeFlows.toArray())[0]
     expect(saved.name).toBe('Untitled node graph')

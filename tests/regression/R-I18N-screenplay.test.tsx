@@ -26,11 +26,11 @@ let host: HTMLDivElement, root: Root
 const oldUrl = location.href
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 beforeEach(async () => {
-  vi.stubEnv('DEV', true); history.replaceState(null, '', '/?i18nPreview=1'); setLang('zh-CN')
+  history.replaceState(null, '', '/'); setLang('zh-CN')
   await db.delete(); await db.open(); host = document.createElement('div'); document.body.append(host); root = createRoot(host)
   vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('UNEXPECTED_SCREENPLAY_NETWORK') }))
 })
-afterEach(async () => { await act(async () => root.unmount()); host.remove(); db.close(); expect(fetch).not.toHaveBeenCalled(); setLang('zh-CN'); history.replaceState(null, '', oldUrl); vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
+afterEach(async () => { await act(async () => root.unmount()); host.remove(); db.close(); expect(fetch).not.toHaveBeenCalled(); setLang('zh-CN'); history.replaceState(null, '', oldUrl); vi.unstubAllGlobals(); vi.restoreAllMocks() })
 
 it('the ten complete independently captured legacy requests retain every original byte', () => {
   for (const row of legacy.cases) expect(buildScreenplayProfessionalMessagesV1(row.stage as ScreenplayProfessionalStageV1, row.input.context, row.input.targetKeys, row.input.authorInstruction, row.input.targetSpec, row.input.referenceKeys)).toEqual(row.messages)

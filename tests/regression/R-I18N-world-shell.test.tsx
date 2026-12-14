@@ -42,8 +42,8 @@ async function fixture() {
  const second = await db.works.add(currentWorkFixtureRecordV1({ projectId: f.scope.projectId, worldId: f.scope.worldId, title: 'Second author work 第二部', status: 'ongoing' }))
  return { ...f, second }
 }
-beforeEach(async () => { vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1'); vi.spyOn(HTMLElement.prototype, 'scrollTo').mockImplementation(() => {}); vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(() => {}); await db.delete(); await db.open(); resetPendingEditCoordinatorForTestsV1(); setLang('zh-CN') })
-afterEach(async () => { for (const { root, node } of roots.splice(0)) { await act(async () => root.unmount()); node.remove() } resetPendingEditCoordinatorForTestsV1(); setLang('zh-CN'); db.close(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
+beforeEach(async () => { window.history.replaceState(null, '', '/'); vi.spyOn(HTMLElement.prototype, 'scrollTo').mockImplementation(() => {}); vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(() => {}); await db.delete(); await db.open(); resetPendingEditCoordinatorForTestsV1(); setLang('zh-CN') })
+afterEach(async () => { for (const { root, node } of roots.splice(0)) { await act(async () => root.unmount()); node.remove() } resetPendingEditCoordinatorForTestsV1(); setLang('zh-CN'); db.close(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
 
 it.each(SUPPORTED_LOCALES)('%s preserves every canonical navigation identity, order and route', l => {
  assertWorldNavigationSources(); const n = getWorldNavigation(l)

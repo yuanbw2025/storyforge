@@ -55,9 +55,9 @@ beforeAll(async () => { await Promise.all([
   import('../../src/i18n/builtin-prompts'), import('../../src/i18n/builtin-workflows'), import('../../src/i18n/prose-generation'),
 ]) })
 beforeEach(async () => {
-  vi.stubEnv('DEV', true); vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal('fetch', vi.fn(() => { throw Error('NO_NETWORK_OR_MODEL_IN_COMMUNITY_UI') }))
-  window.history.replaceState(null, '', '/?i18nPreview=1'); setLang('zh-CN'); await db.delete(); await db.open()
+  window.history.replaceState(null, '', '/'); setLang('zh-CN'); await db.delete(); await db.open()
   fake.session = null; fake.transmissions.length = 0
   fake.auth.getSession.mockReset().mockImplementation(async () => ({ data: { session: fake.session }, error: null }))
   fake.auth.onAuthStateChange.mockClear(); fake.auth.signInWithOtp.mockReset().mockResolvedValue({ error: null }); fake.auth.verifyOtp.mockReset().mockResolvedValue({ error: null }); fake.auth.signOut.mockReset().mockResolvedValue({ error: null })
@@ -70,7 +70,7 @@ beforeEach(async () => {
 })
 afterEach(async () => {
   for (const { host, root } of mounted.splice(0)) { await act(async () => root.unmount()); host.remove() }
-  expect(fetch).not.toHaveBeenCalled(); setLang('zh-CN'); db.close(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks()
+  expect(fetch).not.toHaveBeenCalled(); setLang('zh-CN'); db.close(); vi.unstubAllGlobals(); vi.restoreAllMocks()
 })
 async function mount(child: ReactNode) {
   const host = document.createElement('div'); document.body.append(host); const root = createRoot(host); mounted.push({ host, root })

@@ -21,8 +21,8 @@ import { encodeFixtureRasterV1, installRasterDecoderForVitestV1 } from '../helpe
 
 installRasterDecoderForVitestV1()
 const oldUrl=location.href
-beforeEach(async()=>{vi.stubEnv('DEV',true);history.replaceState(null,'','/?i18nPreview=1');await db.delete();await db.open();vi.stubGlobal('fetch',vi.fn(async()=>{throw Error('UNEXPECTED_COMIC_NETWORK')}))})
-afterEach(()=>{db.close();expect(fetch).not.toHaveBeenCalled();setLang('zh-CN');history.replaceState(null,'',oldUrl);vi.unstubAllGlobals();vi.unstubAllEnvs()})
+beforeEach(async()=>{history.replaceState(null,'','/');await db.delete();await db.open();vi.stubGlobal('fetch',vi.fn(async()=>{throw Error('UNEXPECTED_COMIC_NETWORK')}))})
+afterEach(()=>{db.close();expect(fetch).not.toHaveBeenCalled();setLang('zh-CN');history.replaceState(null,'',oldUrl);vi.unstubAllGlobals()})
 
 it.each(SUPPORTED_LOCALES)('%s: all twelve actual durable stages, cold adoption, repair, native exports and immutable backup round trip',async locale=>{
   await changeLanguage(locale)

@@ -18,11 +18,11 @@ Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true})
 const originalUrl=location.href
 let host:HTMLDivElement,root:Root
 beforeEach(async()=>{
-  vi.stubEnv('DEV',true);history.replaceState(null,'','/?i18nPreview=1');setLang('zh-CN')
+  history.replaceState(null,'','/');setLang('zh-CN')
   await db.delete();await db.open();host=document.createElement('div');document.body.append(host);root=createRoot(host)
 })
 afterEach(async()=>{
-  await act(async()=>root.unmount());host.remove();db.close();setLang('zh-CN');history.replaceState(null,'',originalUrl);vi.restoreAllMocks();vi.unstubAllEnvs()
+  await act(async()=>root.unmount());host.remove();db.close();setLang('zh-CN');history.replaceState(null,'',originalUrl);vi.restoreAllMocks()
 })
 async function until(check:()=>void){
   const deadline=Date.now()+3000

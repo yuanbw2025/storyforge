@@ -13,15 +13,6 @@ export type NodeWorkspaceKey = keyof typeof zh
 export const nodeWorkspaceTranslator = (locale: LangCode) => (key: NodeWorkspaceKey, params?: MessageParams): string =>
   resolveCatalogMessage(NODE_WORKSPACE_MESSAGES, locale, key, params)
 
-/** Only selector metadata is projected. No registry read, permission, budget,
- * source identity, snapshot, or saved graph is changed. A new/edited label
- * must be translated rather than silently falling back to its source text. */
-export function nodeSourceLabel(locale: LangCode, source: { key: string; label: string }): string {
-  const key = `source_${source.key.split('.').join('__dot__').split('-').join('__dash__')}` as NodeWorkspaceKey
-  if (!Object.prototype.hasOwnProperty.call(zh, key) || zh[key] !== source.label) throw new Error('I18N_NODE_SOURCE_LABEL_CHANGED')
-  return nodeWorkspaceTranslator(locale)(key)
-}
-
 export function nodeOfficialTemplatePresentation<T extends { id: string; name: string; description: string }>(locale: LangCode, template: T): T {
   const fields = ['name', 'description'] as const
   const result = { ...template }

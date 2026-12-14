@@ -17,13 +17,13 @@ import sourceMessages from '../../src/i18n/domains/world-generation/zh-CN.json'
 
 let originals: PromptTemplate[]
 beforeEach(async () => {
-  vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1'); setLang('zh-CN')
+  window.history.replaceState(null, '', '/'); setLang('zh-CN')
   vi.stubGlobal('fetch', vi.fn(() => { throw Error('NO_MODEL_OR_NETWORK_IN_WORLD_REQUEST_ADAPTER') }))
   await db.delete(); await db.open()
   originals = TOOL_PROMPT_SEEDS.filter(seed => ['world-group.suggest', 'world-group.expand'].includes(seed.moduleKey)).map((seed, index) => ({ ...structuredClone(seed), id: index + 1, createdAt: 1, updatedAt: 1 }))
   await db.promptTemplates.bulkAdd(originals); usePromptStore.setState({ templates: originals, loaded: true, initializationIssue: null })
 })
-afterEach(() => { expect(fetch).not.toHaveBeenCalled(); setLang('zh-CN'); db.close(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks() })
+afterEach(() => { expect(fetch).not.toHaveBeenCalled(); setLang('zh-CN'); db.close(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
 function request(item: typeof gold.requests[number], locale?: typeof SUPPORTED_LOCALES[number]) {
   if (item.mode === 'template-snapshot') return item.kind === 'suggest' ? api.readWorldSuggestPromptTemplateSnapshotV1(locale) : api.readWorldExpandPromptTemplateSnapshotV1(locale)
   if (item.mode.startsWith('registered-')) return item.kind === 'suggest' ? api.buildWorldSuggestPromptFromRegisteredContextV1(item.contextText!, locale) : api.buildWorldExpandPromptFromRegisteredContextV1(item.contextText!, locale)

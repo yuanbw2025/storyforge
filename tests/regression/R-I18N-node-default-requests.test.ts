@@ -13,7 +13,7 @@ import { useAIConfigStore } from '../../src/stores/ai-config'
 import { seedModelAllocationFixtureV1 } from '../helpers/model-capacity-fixture'
 import { resetModelCapacityForTestsV1 } from '../../src/lib/ai/model-capacity'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
-import { setLang } from '../../src/i18n'
+import { changeLanguage, setLang } from '../../src/i18n'
 import { nodeDefaultsTranslator } from '../../src/i18n/node-defaults'
 import master from '../fixtures/i18n/master-detail-authoring-legacy-v1.json'
 import gold from '../fixtures/i18n/node-detail-legacy-v1.json'
@@ -47,7 +47,7 @@ async function fixture(): Promise<NodeFlow> {
   return (await db.nodeFlows.get(id))!
 }
 beforeEach(async () => {
-  vi.stubEnv('DEV', true); history.replaceState(null, '', '/?i18nPreview=1'); setLang('de')
+  history.replaceState(null, '', '/'); await changeLanguage('de')
   vi.spyOn(Date, 'now').mockReturnValue(master.clock)
   await db.delete(); await db.open()
   for (const [table, rows] of Object.entries(master.tables)) if (rows.length) await db.table(table).bulkPut(structuredClone(rows))
@@ -65,7 +65,7 @@ beforeEach(async () => {
 })
 afterEach(async () => {
   await Promise.allSettled(usage); db.close(); setLang('zh-CN'); history.replaceState(null, '', previousUrl)
-  resetModelCapacityForTestsV1(); useAIConfigStore.setState(oldAI, true); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs()
+  resetModelCapacityForTestsV1(); useAIConfigStore.setState(oldAI, true); vi.restoreAllMocks(); vi.unstubAllGlobals()
 })
 
 it.each(SUPPORTED_LOCALES)('%s sends the native default through the actual source gateway and registered client while preserving the original saved graph and author ownership', async locale => {
@@ -92,7 +92,7 @@ it('resumes after a real close/reopen using frozen English defaults through a la
     if (parseAuthoringExecutionPlan(update.run.executionPlanJson)?.completedNodeIds.includes('chapter')) controller.abort('paused')
   } })
   expect(paused.run.status).toBe('paused'); expect(requests).toHaveLength(0)
-  db.close(); await db.open(); setLang('fr')
+  db.close(); await db.open(); await changeLanguage('fr')
   const result = await runAuthoringGraph({ flow, resumeRunId: paused.run.id, instructionLocale: 'es' })
   expect(result.run.status).toBe('completed'); expect(requests).toHaveLength(1)
   expect(requests[0].map(row => row.content).join('\n')).toContain(nodeDefaultsTranslator('en')('requestDetail'))
