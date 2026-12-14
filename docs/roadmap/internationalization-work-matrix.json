@@ -37,7 +37,7 @@
     "A source hash change invalidates affected prior reviews; preserve unaffected evidence and review the actual merged difference.",
     "Preserve source-owned raw content only at exact provenance-checked leaves; system defaults are not user content.",
     "prerequisiteRule includes product/platform-specific gates beyond explicit numeric dependsOn.",
-    "The initial generated candidate lists require semantic expansion. Future updates must retain reviewed dispositions and evidence rather than regenerate them away.",
+    "Include a candidate only after identifying the application control or software-supplied instruction that uses it. Keep exclusions and earlier evidence when updating the matrix.",
     "Every addition or modification requires an i18n impact review, synchronized target-locale resources and affected-path verification; a no-impact result requires specific evidence. Missing translations or required checks block completion and merge, including after the migration is finished.",
     "Shared product and model paths are verified with English; retain affected Chinese compatibility checks. French, German, Italian and Spanish reuse those paths and require complete translations, matching parameters/control structures, locale loading and display checks. Add targeted execution only for evidenced language or platform differences.",
     "One master table: one row per stable text/instruction key, columns zh-CN/en/fr/de/it/es. Runtime catalogs are generated or synchronized from this table."
@@ -55,10 +55,10 @@
   "tasks": [
     {
       "id": "I18N-00",
-      "work": "全来源与逐处语义台账、媒体/归档队列、入口闭包",
+      "work": "核对项目本体的功能入口、固定文案和内置指令",
       "dependsOn": [],
       "prerequisiteRule": "本方案",
-      "acceptance": "每处命中及未解析项可追踪；源文件全集与 Git 对齐，动态入口和二进制不丢项",
+      "acceptance": "按实际显示位置或请求字段核对本体文字。检索结果只作线索，排除项不进入待办",
       "status": "in-progress",
       "localeStatus": {
         "zh-CN": "pending",
@@ -359,7 +359,7 @@
       ],
       "openIssues": [
         "node-detail-103: native official detail requests and run-language lifecycle are verified, but node UI/persisted diagnostics and detailed parser/type/durable/adoption fallback scene titles still need captured-language/native-identity projection; request tests do not establish all displays native.",
-        "node-context-115: captured native base Canon/RAG reads and source freshness are verified for new Node runs; full library/overview UI titles, historical source display, remaining enum presentation, prose/relation/chapter organization/fact internals, fixed diagnostics/default names, all other products/clients/player/help/media/counting and real six-language model/native/human/release acceptance remain open."
+        "node-context-115: Check the visible titles, source labels, enum captions, fixed diagnostics and software defaults in the library, overview, prose, relationship, chapter and fact tools. Preserve historical content."
       ]
     },
     {
@@ -452,7 +452,7 @@
         }
       ],
       "openIssues": [
-        "Exact new-source reviews, compact copy origins and bundled font OFL sidecars are verified; scoped source checks do not establish whole-product, native, model, human or release acceptance."
+        "The checked source changes do not establish coverage of the entire shared interface on all clients."
       ]
     },
     {
@@ -588,8 +588,8 @@
         }
       ],
       "openIssues": [
-        "Full project-bound prompts, durable recovery, old-data self-service and real browser/model/native acceptance remain pending.",
-        "node-context-115: captured native base Canon/RAG reads and source freshness are verified for new Node runs; full library/overview UI titles, historical source display, remaining enum presentation, prose/relation/chapter organization/fact internals, fixed diagnostics/default names, all other products/clients/player/help/media/counting and real six-language model/native/human/release acceptance remain open."
+        "Check the fixed text in node requests, recovery and the corresponding controls in the application.",
+        "node-context-115: Check the visible titles, source labels, enum captions, fixed diagnostics and software defaults in the library, overview, prose, relationship, chapter and fact tools. Preserve historical content."
       ]
     },
     {
@@ -613,7 +613,7 @@
       },
       "evidence": [],
       "openIssues": [
-        "Shortform pages, forms, native requests, frozen candidate recovery, release/export wrappers and twenty example editions are integrated. Complete six-language real-model, whole-App, platform and author acceptance remain pending; shared and other product gaps stay open."
+        "Check remaining shortform controls, generated request instructions and export messages. Original stories stay unchanged."
       ]
     },
     {
@@ -641,7 +641,7 @@
         "tests/regression/R-SCREEN2-professional-pipeline.test.ts"
       ],
       "openIssues": [
-        "Real-model quality, shared deep diagnostics, native/platform and complete six-language usage acceptance remain unverified."
+        "Check the shared diagnostics, screenplay controls and fixed instructions in the assembled requests."
       ]
     },
     {
@@ -671,7 +671,7 @@
         "tests/e2e/comic-motion-showcase.spec.ts"
       ],
       "openIssues": [
-        "Core six-language integration is covered by deterministic product and headless browser checks; real-model, complete product/platform and independent native-language acceptance remain pending."
+        "Check comic production controls, text in the generated image instructions, and software export messages."
       ]
     },
     {
@@ -1070,7 +1070,7 @@
         }
       ],
       "openIssues": [
-        "node-context-115: captured native base Canon/RAG reads and source freshness are verified for new Node runs; full library/overview UI titles, historical source display, remaining enum presentation, prose/relation/chapter organization/fact internals, fixed diagnostics/default names, all other products/clients/player/help/media/counting and real six-language model/native/human/release acceptance remain open."
+        "node-context-115: Check the visible titles, source labels, enum captions, fixed diagnostics and software defaults in the library, overview, prose, relationship, chapter and fact tools. Preserve historical content."
       ]
     },
     {
@@ -1168,7 +1168,7 @@
         }
       ],
       "openIssues": [
-        "node-context-115: captured native base Canon/RAG reads and source freshness are verified for new Node runs; full library/overview UI titles, historical source display, remaining enum presentation, prose/relation/chapter organization/fact internals, fixed diagnostics/default names, all other products/clients/player/help/media/counting and real six-language model/native/human/release acceptance remain open."
+        "node-context-115: Check the visible titles, source labels, enum captions, fixed diagnostics and software defaults in the library, overview, prose, relationship, chapter and fact tools. Preserve historical content."
       ]
     },
     {
@@ -1277,7 +1277,7 @@
         }
       ],
       "openIssues": [
-        "node-context-115: captured native base Canon/RAG reads and source freshness are verified for new Node runs; full library/overview UI titles, historical source display, remaining enum presentation, prose/relation/chapter organization/fact internals, fixed diagnostics/default names, all other products/clients/player/help/media/counting and real six-language model/native/human/release acceptance remain open."
+        "node-context-115: Check the visible titles, source labels, enum captions, fixed diagnostics and software defaults in the library, overview, prose, relationship, chapter and fact tools. Preserve historical content."
       ]
     },
     {
@@ -1430,8 +1430,7 @@
         "src/lib/screenplay",
         "src/lib/adaptation",
         "src/lib/registry/context-sources.ts",
-        "src/components/examples/SourceExamples.tsx",
-        "showcase/screenplay"
+        "src/components/examples/SourceExamples.tsx"
       ],
       "scopeExpansion": "expanded",
       "localeStatus": {
@@ -1466,7 +1465,7 @@
         "tests/regression/R-SCREEN2-professional-pipeline.test.ts"
       ],
       "openIssues": [
-        "Real-model quality, shared deep diagnostics, native/platform and complete six-language usage acceptance remain unverified."
+        "Check the shared diagnostics, screenplay controls and fixed instructions in the assembled requests."
       ]
     },
     {
@@ -1481,9 +1480,7 @@
         "src/i18n/domains/comic-diagnostics",
         "src/i18n/domains/comic-generation",
         "src/i18n/domains/comic-image",
-        "src/i18n/domains/comic-showcase",
-        "showcase/comic",
-        "public/demo-assets/last-letter"
+        "src/i18n/domains/comic-showcase"
       ],
       "scopeExpansion": "expanded",
       "localeStatus": {
@@ -1520,7 +1517,7 @@
         "tests/e2e/comic-motion-showcase.spec.ts"
       ],
       "openIssues": [
-        "Core six-language integration is covered by deterministic product and headless browser checks; real-model, complete product/platform and independent native-language acceptance remain pending."
+        "Check comic production controls, text in the generated image instructions, and software export messages."
       ]
     },
     {
@@ -2300,76 +2297,6 @@
     },
     {
       "path": "/play/session/:sessionId",
-      "status": "pending",
-      "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
-      },
-      "expandedCases": [],
-      "evidence": []
-    },
-    {
-      "path": "/play/mist-harbor",
-      "status": "pending",
-      "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
-      },
-      "expandedCases": [],
-      "evidence": []
-    },
-    {
-      "path": "/play/salt-ridge",
-      "status": "pending",
-      "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
-      },
-      "expandedCases": [],
-      "evidence": []
-    },
-    {
-      "path": "/play/tidemark",
-      "status": "pending",
-      "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
-      },
-      "expandedCases": [],
-      "evidence": []
-    },
-    {
-      "path": "/play/tidemark-echo",
-      "status": "pending",
-      "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
-      },
-      "expandedCases": [],
-      "evidence": []
-    },
-    {
-      "path": "/play/aphelion",
       "status": "pending",
       "localeStatus": {
         "zh-CN": "pending",

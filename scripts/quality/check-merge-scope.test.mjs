@@ -471,7 +471,8 @@ test('node catalogue views retain six-locale controls, real graph drafts and the
 })
 
 test('changed-source regression gate runs on every merge tree and its own contracts stay selected', () => {
-  for (const file of ['scripts/i18n/check-changed-source.mjs', 'scripts/i18n/source-reviews.json', 'scripts/i18n/inventory.mjs']) {
+  for (const file of ['src/App.tsx', 'docs/roadmap/internationalization-work-matrix.json',
+    'scripts/i18n/check-changed-source.mjs', 'scripts/i18n/source-reviews.json', 'scripts/i18n/inventory.mjs']) {
     const selected = plan([file], present)
     assert.ok(selected.nodeTests.includes('scripts/i18n/check-changed-source.test.mjs'), file)
     assert.ok(selected.npm, file)

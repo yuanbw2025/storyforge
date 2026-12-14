@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
+import { Buffer } from 'node:buffer'
 import test from 'node:test'
+import { URL } from 'node:url'
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
@@ -72,6 +74,38 @@ test('the incremental gate checks controls next to original titles', () => {
   const code = "export const SHORT_NOVEL_SHOWCASES = [{title:'原作', promise:'内容'}]; const button = <button>复制</button>"
   assert.equal(codeLiterals(file, code, ts).length, 1)
   assert.equal(codeLiterals('src/Other.tsx', code, ts).length, 3)
+})
+
+test('the active matrix covers application routes and controls without scheduling bundled titles or sample files', () => {
+  const matrix = JSON.parse(fs.readFileSync(new URL('../../docs/roadmap/internationalization-work-matrix.json', import.meta.url), 'utf8'))
+  const app = fs.readFileSync(new URL('../../src/App.tsx', import.meta.url), 'utf8')
+  const source = ts.createSourceFile('App.tsx', app, ts.ScriptTarget.Latest, true)
+  const expected = new Set()
+  /** @param {import('typescript').Node} node */
+  function visit(node) {
+    if ((ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) && node.tagName.getText(source) === 'Route') {
+      const attrs = node.attributes.properties.filter(ts.isJsxAttribute)
+      const route = attrs.find(attr => attr.name.getText(source) === 'path')?.initializer
+      const element = attrs.find(attr => attr.name.getText(source) === 'element')?.initializer
+      const page = element?.getText(source).match(/<([A-Z]\w+Page)\b/)?.[1]
+      if (route && ts.isStringLiteral(route) && (!page || sourceArea(`src/pages/${page}.tsx`) !== 'bundled-game')) {
+        expected.add(route.text)
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+  const actual = new Set()
+  for (const { path } of matrix.appRoutes) actual.add(path)
+  assert.deepEqual(actual, expected)
+  for (const row of [...matrix.products, ...matrix.surfaces]) {
+    for (const file of row.sources) {
+      for (const candidate of [file, file + '/']) {
+        assert.ok(!['example-work', 'bundled-game'].includes(sourceArea(candidate)), file)
+      }
+    }
+  }
+  for (const product of matrix.products) assert.ok(actual.has(product.entryRoute), product.productId)
 })
 
 test('retains original examples but still checks the product reader and authoring UI', () => {
