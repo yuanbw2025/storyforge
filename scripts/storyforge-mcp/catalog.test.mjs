@@ -78,7 +78,7 @@ test('each discoverable fixed tool has an argument type and an application comma
       : scope === 'community-lfg-account' ? ['platform.marketplace', 'upper.ttrpg']
         : scope === 'community-lfg-discovery' ? ['platform.marketplace'] : [undefined]
     return products.flatMap(product => {
-      const preview = product === 'world-engine' && (scope === 'workspace-read' || scope === 'workspace-author')
+      const preview = (product === 'world-engine' || product === 'independent.longform') && (scope === 'workspace-read' || scope === 'workspace-author')
       const visible = listMcpTools(scope, product, preview).map(tool => tool.name)
       assert.ok(!visible.some(name => name.startsWith('storyforge_device_example_')))
       assert.equal(new Set(visible.map(name => ('storyforge__' + name).slice(0, 64))).size, visible.length)
@@ -133,6 +133,19 @@ test('version actions are offered only in their native project types', () => {
   }
   assert.equal(parseMcpTool('workspace-read', 'storyforge_world_release_list', {}, 'world-engine').ok, true)
   assert.equal(parseMcpTool('workspace-read', 'storyforge_work_release_list', {}, 'independent.longform').ok, true)
+})
+
+test('work annotations require the native preview and a compatible project grant', () => {
+  const name = 'storyforge_work_annotation_generate'
+  const args = { requestKey: 'native-annotation', targetKey: 'a', entryKeys: ['a'], instruction: '核对' }
+  for (const product of ['independent.longform', 'independent.shortform', 'world-engine', undefined]) {
+    for (const preview of [false, true]) {
+      const allowed = preview && (product === 'independent.longform' || product === 'world-engine')
+      assert.equal(parseMcpTool('workspace-author', name, args, product, preview).ok, allowed)
+      assert.equal(parseMcpTool('workspace-read', name, args, product, preview).ok, false)
+      assert.equal(listMcpTools('workspace-read', product, preview).some(row => row.name === 'storyforge_work_annotation_get'), allowed)
+    }
+  }
 })
 
 test('narrative compilation requires an independent World preview grant', () => {

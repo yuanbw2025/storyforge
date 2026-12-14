@@ -895,7 +895,7 @@ describe('R-PRODUCTPROD-1I · durable Build quality receipts', () => {
     const independentSelection = selection(independentId, 'independent-player')
     const get = (operationId: string) => app.dispatch('storyforge_operation_get', { operationId })
     const approval = (operationId: string, attestation: McpProductPlaytestAttestation) =>
-      app.approve(operationId, false, undefined, undefined, false, undefined, undefined, false, false, attestation)
+      app.approve(operationId, { productPlaytestAttestation: attestation })
     const entered = { confirmed: true, participantLabel: '工程测试作者',
       assessment: { ...passingHumanAssessment(), blockingIssues: ['测试夹具主动保留阻断问题'] } }
     try {

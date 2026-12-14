@@ -2039,6 +2039,11 @@ function questSkeletonsRunner(options: {
               requirement,
               ...(ordinaryDelivery ? [deliveryPickup] : []),
               ...mainlineRecognition,
+              // A quest cannot require its own reward. Make a teacher available before its skill check.
+              ...(kind === 'skill' ? [{
+                kind: 'actor', title: source.title + '授课人', description: '在任务完成前教会玩家所需技能。',
+                requestedTraits: ['教学', '服务' + source.title], minimumCount: 1, criticality,
+              }] : []),
               ...(kind === 'faction' ? [{
                 kind: 'actor', title: `${source.title}对话代表`,
                 description: `向${source.title}代表核对事实。`,

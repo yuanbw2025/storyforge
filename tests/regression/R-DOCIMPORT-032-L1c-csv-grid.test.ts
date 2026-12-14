@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ACCEPT_ATTR, FILE_SIZE_LIMITS, NO_TEXT_LAYER_NOTICE_V1, extractTextFromFile } from '../../src/lib/doc-parser'
+import { ACCEPT_ATTR, FILE_SIZE_LIMITS, UNARCHIVED_TEXT_LAYER_NOTICE_V1, extractTextFromFile } from '../../src/lib/doc-parser'
 import { parseCsvGridV1 } from '../../src/lib/import/csv-grid'
 import { publishCsvGridViewV1, useCsvGridViewV1, ImportDocIntro } from '../../src/components/system/import/ImportDocOverview'
 import useImportDocumentPreparation from '../../src/components/system/import/useImportDocumentPreparation'
@@ -186,7 +186,7 @@ describe('032-L1-c preparation hook csvGrid wiring', () => {
     })
     expect(prep!.textLayerBlocked?.status).toBe('empty')
     expect(prep!.csvGrid).toBeNull()
-    expect(prep!.fileError).toContain(NO_TEXT_LAYER_NOTICE_V1)
+    expect(prep!.fileError).toContain(UNARCHIVED_TEXT_LAYER_NOTICE_V1)
   })
 })
 

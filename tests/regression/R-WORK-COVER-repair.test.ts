@@ -1,6 +1,6 @@
 import Dexie from 'dexie'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { db, StoryForgeDB, STORYFORGE_STORES, STORYFORGE_STORES_V15 } from '../../src/lib/db/schema'
+import { db, StoryForgeDB, STORYFORGE_SCHEMA_VERSION, STORYFORGE_STORES_V16, STORYFORGE_STORES_V15 } from '../../src/lib/db/schema'
 import { PROJECT_TABLES } from '../../src/lib/registry/project-tables'
 import { assertRegisteredSourceRunsUnreferencedV1, exactArtifactOwnerTablesV1 } from '../../src/lib/memory/artifact-root-registry'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
@@ -253,8 +253,8 @@ describe('035 saved local response repair', () => {
 
 describe('035 local repair foundation', () => {
   it('freezes V15 and upgrades populated media/Run/cover rows with only two extra indexes', async () => {
-    expect(Object.keys(STORYFORGE_STORES)).toEqual(Object.keys(STORYFORGE_STORES_V15))
-    expect(Object.keys(STORYFORGE_STORES).filter(key => STORYFORGE_STORES[key as keyof typeof STORYFORGE_STORES]
+    expect(Object.keys(STORYFORGE_STORES_V16)).toEqual(Object.keys(STORYFORGE_STORES_V15))
+    expect(Object.keys(STORYFORGE_STORES_V16).filter(key => STORYFORGE_STORES_V16[key as keyof typeof STORYFORGE_STORES_V16]
       !== STORYFORGE_STORES_V15[key as keyof typeof STORYFORGE_STORES_V15])).toEqual(['workCoverAssets', 'workCoverAdoptions'])
     const name = `cover-v15-${crypto.randomUUID()}`, old = new Dexie(name)
     old.version(15).stores(STORYFORGE_STORES_V15); await old.open()
@@ -272,7 +272,7 @@ describe('035 local repair foundation', () => {
     old.close()
     const next = new StoryForgeDB(name)
     try {
-      await next.open(); expect(next.verno).toBe(16)
+      await next.open(); expect(next.verno).toBe(STORYFORGE_SCHEMA_VERSION)
       for (const [table, row] of Object.entries(entries)) expect(await next.table(table).get(row.id)).toEqual(row)
       for (const table of ['workCoverAssets', 'workCoverAdoptions']) {
         expect(next.table(table).schema.indexes.some(index => index.name === 'materializationRunId')).toBe(true)

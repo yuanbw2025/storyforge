@@ -520,7 +520,8 @@ export async function createAdaptation(input: CreateAdaptationInput, options: {
       updatedAt: now,
     } as AdaptationProject, { owner: 'work' })
     const adaptationProjectId = await adaptations.add(rootSeed)
-    const manifest = await resolveAdaptationSourceManifest({
+    // Keep the caller's write transaction alive while a large selection is hashed chapter by chapter.
+    const manifest = await Dexie.waitFor(resolveAdaptationSourceManifest({
       sourceWork,
       selection: input.sourceSelection,
       ...rows,
@@ -528,7 +529,7 @@ export async function createAdaptation(input: CreateAdaptationInput, options: {
       adaptationProjectId,
       manifestVersion: 1,
       now,
-    })
+    }))
     if (expectedSourceHash !== undefined && await sourceSelectionHash(sourceWork, input.sourceSelection, manifest.units) !== expectedSourceHash) {
       throw new AdaptationSourceConflictError('[adaptation] 已选来源发生变化，请重新预览和确认')
     }
@@ -787,7 +788,8 @@ export async function resyncAdaptationSource(input: {
     const rows = await readSourceRows({ projectId: root.projectId, worldId: root.worldId, workId: sourceWork.id! })
     const nextVersion = root.activeSourceManifestVersion + 1
     const now = Date.now()
-    const manifest = await resolveAdaptationSourceManifest({
+    // Keep the caller's write transaction alive while a large selection is hashed chapter by chapter.
+    const manifest = await Dexie.waitFor(resolveAdaptationSourceManifest({
       sourceWork,
       selection,
       ...rows,
@@ -796,7 +798,7 @@ export async function resyncAdaptationSource(input: {
       manifestVersion: nextVersion,
       existingUnits: activeUnits,
       now,
-    })
+    }))
     if (manifest.manifestHash === root.activeSourceManifestHash) throw new Error('[adaptation] 来源没有变化，无需同步')
     if (input.expectedSelectionHash && await sourceSelectionHash(sourceWork, selection, manifest.units) !== input.expectedSelectionHash) {
       throw new AdaptationSourceConflictError('[adaptation] 作者批准的原著选择已变化')

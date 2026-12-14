@@ -6480,10 +6480,12 @@ export async function postTtrpgOpenTableMessageV1(input: FormalTtrpgCommandEnvel
 export async function recordTtrpgOpenNarrativeMemoryV1(input: FormalTtrpgCommandEnvelope & {
   viewerKey: string; draft: TtrpgOpenMemoryDraftV1
 }): Promise<ProductRuntimeEvent> {
-  assertTtrpgOpenManualMemoryInputV1(input)
+  // The host commit guard is never a field of the serialized manual-memory request.
+  const { assertCurrentCommit, ...manual } = input
+  assertTtrpgOpenManualMemoryInputV1(manual)
   const viewerKey = input.viewerKey.trim(), draft = parseTtrpgOpenMemoryDraftV1(input.draft), commandId = normalizeCommandId(input.commandId)
   const intent = { viewerKey, origin: 'human-authored' as const, draft }
-  return appendFormalTtrpgCommand({ ...input, type: 'ttrpg.memory.recorded', intent,
+  return appendFormalTtrpgCommand({ ...manual, assertCurrentCommit, type: 'ttrpg.memory.recorded', intent,
     build: async ({ session, state, sequence, participants }) => {
       const runtime = parseTtrpgRuntimeStateV2(state.ttrpg)
       if (!runtime?.authorization || !runtime.openRun) throw new Error('[ttrpg-memory] 请先完成实际开团')

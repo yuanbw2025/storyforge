@@ -213,11 +213,12 @@ export async function rebuildProjectRetrievalChunks(args: {
  * RAG-1 可见资料库的“删除派生索引”边界。
  * 只清 retrievalChunks / narrativeSummaryNodes；章节正文与任何 Canon 记录绝不删除。
  */
-export async function clearProjectRetrievalCache(projectId: number): Promise<{
+export async function clearProjectRetrievalCache(projectId: number, target?: WorkspaceScope): Promise<{
   chunks: number
   summaries: number
 }> {
-  const scope = await resolveScopeLike(projectId)
+  const scope = await resolveScopeLike(target ?? projectId)
+  if (scope.projectId !== projectId) throw new Error('检索索引工作区不匹配')
   const [chunks, summaries] = await Promise.all([
     readOwnedRows<RetrievalChunk>(scope, 'retrievalChunks', { owner: 'work' }),
     readOwnedRows<NarrativeSummaryNode>(scope, 'narrativeSummaryNodes', { owner: 'work' }),

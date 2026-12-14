@@ -628,13 +628,13 @@ export async function generateImpactStoryTimelineRegenerationCandidateV1(input: 
     snapshot: AgentRunSnapshotV1,
   ) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ImpactStoryTimelineRegenerationCandidateV1 }> {
-  const appendAuthorized = bindImpactRegenerationAppenderV1(input.scope, input.authority)
-  await input.authority?.assertCommitAuthority()
   const callbackReceiver = input
   const runAI = input.runAI
   const onDurableBoundary = input.onDurableBoundary
   input = { ...input, scope: { ...input.scope }, expectedReplan: structuredClone(input.expectedReplan),
     aiConfig: input.aiConfig ? { ...input.aiConfig } : undefined }
+  const appendAuthorized = bindImpactRegenerationAppenderV1(input.scope, input.authority)
+  await input.authority?.assertCommitAuthority()
   const notify = (boundary: ImpactStoryTimelineRegenerationBoundaryV1, current: AgentRunSnapshotV1) =>
     onDurableBoundary?.call(callbackReceiver, boundary, current)
   if (!input.runAI && !input.aiConfig) throw new Error('年表重建缺少 AI 配置。')

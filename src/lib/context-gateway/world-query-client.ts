@@ -1,7 +1,6 @@
 import { CONTEXT_SOURCES } from '../registry/context-sources'
 import type { OpenAuthorWorldQueryInputV1, WorldQueryAccessV1, WorldQueryItemV1, WorldQueryProviderProtocolV1, WorldQueryV1 } from '../types/world-query'
 import { worldQueryFailV1 } from './world-query-contract'
-import { worldNarrativeResourceKeyV1 } from './world-release-query-provider'
 
 function protocol() {
   return CONTEXT_SOURCES.find(source => source.key === 'worldRelease')?.resources?.worldQuery
@@ -53,6 +52,8 @@ export function authorWorldQueryPageV1(access: WorldQueryAccessV1, input: Author
 
 export async function readWorldQueryOriginalsV1(access: WorldQueryAccessV1, target: Pick<WorldQueryItemV1, 'semanticId' | 'revisionHash'>) {
   const provider = await bindWorldQueryResourcesV1(access)
+  // Keep the read-only tool catalog independent from the provider's export/Run graph during module initialization.
+  const { worldNarrativeResourceKeyV1 } = await import('./world-release-query-provider')
   const resourceKey = await worldNarrativeResourceKeyV1(access.reference.releaseUid, target.semanticId)
   const request = { scope: access.scope, resourceKey, maxTokens: 100_000 }
   const { descriptor } = await provider.read({ ...request, depth: 'index' })

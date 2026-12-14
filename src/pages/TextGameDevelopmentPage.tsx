@@ -1,3 +1,5 @@
+import { ADVENTURE_PAGE, textGameAuthorSectionId, type PageMode } from '../components/text-game/author-navigation'
+import { useMountedProjectSection } from '../lib/workspace/mounted-project-section'
 import '../components/text-game/adventure-showcase.css'
 import '../components/text-game/open-world-layout.css'
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
@@ -36,30 +38,10 @@ const ProductProductionStudio = lazy(() => import('../components/product/Product
 const TextOpenWorldCreatorWorkflow = lazy(() => import('../components/text-game/TextOpenWorldCreatorWorkflow')
   .then(module => ({ default: module.TextOpenWorldCreatorWorkflow })))
 
-type StudioView = 'confirm' | 'production' | 'review' | 'release'
-type PageMode = 'play' | 'production'
-
 function scopeForProject(project: Project | undefined): WorkspaceScope | undefined {
   return project?.id != null && project.activeWorldId != null && project.activeWorkId != null
     ? { projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId }
     : undefined
-}
-
-const ADVENTURE_PAGE: Record<string, { label: string; mode: PageMode; studioView?: StudioView }> = {
-  library: { label: '作品与试玩', mode: 'play' },
-  vision: { label: '产品定向', mode: 'production', studioView: 'confirm' },
-  systems: { label: '玩法与资源', mode: 'production', studioView: 'confirm' },
-  production: { label: '自动制作', mode: 'production', studioView: 'production' },
-  map: { label: '地点与地图', mode: 'production', studioView: 'production' },
-  actions: { label: '物品、能力与行动', mode: 'production', studioView: 'production' },
-  quests: { label: '任务与结局', mode: 'production', studioView: 'production' },
-  review: { label: '质量验收', mode: 'production', studioView: 'review' },
-  'media-all': { label: '素材总览', mode: 'production', studioView: 'review' },
-  release: { label: '发布与导出', mode: 'production', studioView: 'release' },
-  play: { label: '开始冒险', mode: 'play' },
-  playmap: { label: '探索地图', mode: 'play' },
-  history: { label: '冒险与存档', mode: 'play' },
-  runtime: { label: '制作与试玩', mode: 'play' },
 }
 
 /** Product-owned S2/S3 production and runtime entry for the two text-game products. */
@@ -172,6 +154,10 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
     onlineServiceConfigured: false,
     aiGmBetaGatePassed: currentAiGmBetaGatePassedV1(),
   })
+
+  const authorScope = openWorld ? worldScope ?? novelScope : scope
+  useMountedProjectSection(mode === 'production' && !error && decision.enterable ? authorScope ?? null : null,
+    textGameAuthorSectionId(openWorld, pageId))
 
   const workspacePath = (nextPage: string, extra?: {
     session?: number | null; mode?: PageMode; scope?: WorkspaceScope

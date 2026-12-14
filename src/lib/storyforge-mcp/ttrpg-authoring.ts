@@ -13,6 +13,7 @@ import {
   checkTtrpgSourceSelection, createTtrpgDraft, prepareTtrpgBrief, previewTtrpgBrief, readTtrpgDraft,
   saveTtrpgDraft, saveTtrpgSourceSelection, selectTtrpgWorld, type TtrpgDraftCommit,
 } from '../ttrpg/authoring-service'
+import { readTtrpgOpenPreviewEnabledV1 } from '../ttrpg/open-preview-preferences'
 import { defaultTtrpgSettingsV2 } from '../ttrpg/authoring-contract-v2'
 import { createStoryForgeOpenRulePackV2 } from '../ttrpg/storyforge-open-rule-pack'
 import { parseRulePackV2 } from '../ttrpg/rule-pack-v2'
@@ -53,6 +54,9 @@ function checkEntry() {
 
 export function checkMcpTtrpgCreation(input: Create) {
   checkEntry()
+  if (input.tabletopFormat === 'open' && !readTtrpgOpenPreviewEnabledV1()) {
+    throw new McpActionError('not_available', 'Enable the native open tabletop preview in this browser before creating an open campaign.')
+  }
   if (input.product !== 'ttrpg' || input.description !== undefined || input.targetWordCount !== undefined ||
     input.chatMode !== undefined || input.title.length > 200) {
     throw new McpActionError('invalid_input', 'Create a tabletop draft with its title, then save its native settings.')
@@ -65,13 +69,17 @@ export async function recoverMcpTtrpgCreation(workspaceUid: string) {
   const owner = await resolveWorkspaceOwnership(project.id)
   if (owner.work.kind !== 'ttrpg') return
   const draft = await readTtrpgDraft(owner.scope)
-  return { workspace: describeMcpWorkspace(owner), draftId: draft.id, path: workPath(owner) }
+  return { workspace: describeMcpWorkspace(owner), draftId: draft.id, runFormat: ttrpgSettingsRunFormat(settingsFromTtrpgDraft(draft)), path: workPath(owner) }
 }
 
 export async function createMcpTtrpgWorkspace(input: Create, auth: McpAuthorization, workspaceUid: string) {
   checkMcpTtrpgCreation(input)
-  const created = await createTtrpgDraft(input.title, undefined, {
-    workspaceUid, assertCurrent: transaction => guardMcpTransaction(auth, transaction),
+  const settings = input.tabletopFormat === 'open' ? defaultTtrpgSettingsV2('open') : undefined
+  const created = await createTtrpgDraft(input.title, settings, {
+    workspaceUid, assertCurrent: transaction => {
+      checkMcpTtrpgCreation(input)
+      guardMcpTransaction(auth, transaction)
+    },
   })
   const result = await recoverMcpTtrpgCreation(workspaceUid)
   assertMcpAuthorization(auth)

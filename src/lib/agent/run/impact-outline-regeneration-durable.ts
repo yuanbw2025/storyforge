@@ -607,13 +607,13 @@ export async function generateImpactOutlineRegenerationCandidateV1(input: {
     snapshot: AgentRunSnapshotV1,
   ) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ImpactOutlineRegenerationCandidateV1 }> {
-  const appendAuthorized = bindImpactRegenerationAppenderV1(input.scope, input.authority)
-  await input.authority?.assertCommitAuthority()
   const callbackReceiver = input
   const runAI = input.runAI
   const onDurableBoundary = input.onDurableBoundary
   input = { ...input, scope: { ...input.scope }, expectedReplan: structuredClone(input.expectedReplan),
     aiConfig: input.aiConfig ? { ...input.aiConfig } : undefined }
+  const appendAuthorized = bindImpactRegenerationAppenderV1(input.scope, input.authority)
+  await input.authority?.assertCommitAuthority()
   const notify = (boundary: ImpactOutlineRegenerationBoundaryV1, current: AgentRunSnapshotV1) =>
     onDurableBoundary?.call(callbackReceiver, boundary, current)
   if (!input.runAI && !input.aiConfig) throw new Error('生成式重建缺少 AI 配置。')

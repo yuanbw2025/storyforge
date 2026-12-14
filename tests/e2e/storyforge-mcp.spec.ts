@@ -290,11 +290,78 @@ async function createFixture(page: Page, purpose: 'independent-work' | 'world-en
   }, { purpose, title })
 }
 
+test('MCP binds the native map image selection to the separate device model permission', async ({ page }) => {
+  await openHome(page)
+  const client = await connect(page, '授权管理本机模型配置')
+  try {
+    const current = (await invoke(client, 'device_model_config_get')).result!
+    const connection = { protocol: 'openai-edit', model: 'atlas-fixture', presetId: '$current', capability: 'reference-image' }
+    const native = () => page.evaluate(async () => {
+      const path = '/storyforge/src/lib/world-map/atlas/image-connection.ts'
+      return (await import(path) as typeof import('../../src/lib/world-map/atlas/image-connection')).readAtlasImageConnection()
+    })
+    const args = { expectedRevision: current.revision, change: { kind: 'atlas-image', connection } }
+    const pending = await invoke(client, 'device_model_config_change', { ...args, requestKey: 'atlas-select' })
+    expect(pending.state).toBe('awaiting_author')
+    expect((await native()).presetId).toBe('')
+    await page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' }).getByRole('button', { name: '确认执行', exact: true }).click()
+    const saved = await waitForOperation(client, pending.operationId!, 'committed')
+    expect(saved.result?.atlasImageConnection).toEqual(connection)
+    expect(await native()).toEqual(connection)
+    expect(saved.result?.revision).not.toBe(current.revision)
+    expect((await invoke(client, 'device_model_config_change', { ...args, requestKey: 'atlas-stale' })).state).toBe('conflict')
+  } finally { await client.close() }
+})
+
+test('MCP keeps tabletop preview, local reading settings and campaign creation under separate approvals', async ({ page }) => {
+  test.setTimeout(65_000)
+  await openHome(page)
+  let client = await connect(page, '授权创建新工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = async (pending: ToolResponse) => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, pending.operationId!, 'committed', 10_000)
+  }
+  const switchTo = async (label: string) => {
+    await page.getByRole('region', { name: 'StoryForge MCP' }).getByRole('button', { name: '撤销连接', exact: true }).click()
+    await client.close()
+    client = await connect(page, label)
+  }
+  try {
+    const args = { product: 'ttrpg', tabletopFormat: 'open', title: '终点的渡口' }
+    const preview = () => page.evaluate(async () => {
+      const path = '/storyforge/src/lib/ttrpg/open-preview-preferences.ts'
+      return (await import(path) as typeof import('../../src/lib/ttrpg/open-preview-preferences')).readTtrpgOpenPreviewEnabledV1()
+    })
+    if (!await preview()) {
+      const denied = await invoke(client, 'workspace_create', { ...args, requestKey: 'open-table-off' })
+      expect(denied.state).not.toBe('awaiting_author')
+    }
+    await switchTo('授权调整本机外观、阅读与跑团试用设置')
+    const inspect = () => invoke(client, 'device_appearance_get')
+    const change = async (setting: string, value: unknown, property?: string) => invoke(client, 'device_appearance_set', {
+      expectedRevision: (await inspect()).result?.revision, requestKey: 'table-' + setting, change: { setting, property, value },
+    })
+    expect((await approve(await change('narrationRate', 1.2))).result?.value).toBe(1.2)
+    expect((await approve(await change('avgReader', 0.6, 'bgmVolume'))).result?.value).toBe(0.6)
+    if (!(await inspect()).result?.openTablePreviewForced) {
+      const pending = await change('openTablePreview', true)
+      expect(await preview()).toBe(false)
+      await approve(pending)
+      expect(await preview()).toBe(true)
+    }
+    await switchTo('授权创建新工作区')
+    const opened = await approve(await invoke(client, 'workspace_create', { ...args, requestKey: 'open-table-create' }))
+    expect(opened.result).toMatchObject({ draftId: expect.any(Number), runFormat: 'open' })
+  } finally { await client.close() }
+})
+
 test('MCP exposes settings only through their own local authorizations', async ({ page }) => {
   test.setTimeout(90_000)
   await openHome(page)
   for (const [label, tool] of [
-    ['授权调整本机外观', 'device_appearance_get'],
+    ['授权调整本机外观、阅读与跑团试用设置', 'device_appearance_get'],
     ['授权管理本机模型配置', 'device_model_config_get'],
     ['授权管理本机提示词模板与工作流', 'device_prompt_asset_list'],
     ['授权管理本机工坊插件包', 'workshop_status'],
@@ -622,6 +689,51 @@ test('MCP creates an author tabletop project, selects a world and prepares its r
     }, workspace.projectId)
     expect(actual.row).toMatchObject({ id: prepared.result?.productionId, status: 'brief-ready', currentBuildNumber: null })
     expect(actual.brief).toMatchObject({ briefHash, sourcePlanHash: prepared.result?.sourcePlanHash, status: 'draft' })
+  } finally { await client.close() }
+})
+
+test('MCP deletes only a confirmed unstarted adventure production and recovers its native snapshot', async ({ page }) => {
+  test.setTimeout(60_000)
+  await openHome(page)
+  const seed = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { createWorkspace } = await load<typeof import('../../src/lib/workspace/create-workspace')>('/storyforge/src/lib/workspace/create-workspace.ts')
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { scope } = await createWorkspace({ name: '自建世界', description: '', genres: [], status: 'drafting', targetWordCount: 0 },
+      { purpose: 'world-engine', kind: 'novel', novelProfile: 'long' })
+    const create = async (title: string, started: boolean) => {
+      const productionId = await db.productProductions.add({ ...scope, title, productionKey: 'draft.' + crypto.randomUUID(),
+        productType: 'text-adventure', status: started ? 'producing' : 'consulting', stateRevision: 1, controlEpoch: 0,
+        currentBriefRevision: null, currentBuildNumber: started ? 1 : null, currentProductReleaseId: null,
+        lastErrorJson: '{}', createdAt: Date.now(), updatedAt: Date.now() }) as number
+      await db.productProductionCommands.add({ ...scope, productionId, commandId: 'create.' + productionId,
+        type: 'create-intent', payloadHash: 'a'.repeat(64), expectedStateRevision: 0, status: 'succeeded',
+        resultJson: '{}', errorCode: null, createdAt: 1, completedAt: 1 })
+      return productionId
+    }
+    return { scope, draft: await create('未开始的草稿', false), sibling: await create('保留的制作', true) }
+  })
+  const read = () => page.evaluate(async ({ scope, draft, sibling }) => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return [!!await db.productProductions.get(draft), await db.productProductionCommands.where('productionId').equals(draft).count(),
+      !!await db.productProductions.get(sibling), !!await db.works.get(scope.workId), !!await db.worlds.get(scope.worldId)]
+  }, seed)
+  await page.goto('./home/settings?project=' + seed.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const change = (productionId: number) => invoke(client, 'product_production_control',
+      { productionId, expectedStateRevision: 1, action: 'delete-adventure-draft', requestKey: 'draft-delete-' + productionId })
+    expect((await change(seed.sibling)).state).not.toBe('awaiting_author')
+    const pending = await change(seed.draft)
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    expect(await read()).toEqual([true, 1, true, true, true])
+    await page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' }).getByRole('button', { name: '确认执行', exact: true }).click()
+    const saved = await waitForOperation(client, pending.operationId!, 'committed', 12_000)
+    expect(saved.result).toMatchObject({ deleted: true, retainedWorkId: seed.scope.workId, snapshotId: expect.any(Number) })
+    expect(await read()).toEqual([false, 0, true, true, true])
+    await simulateMcpReplyLoss(page, pending.operationId!)
+    expect((await waitForOperation(client, pending.operationId!, 'committed', 5_000)).result).toEqual(saved.result)
   } finally { await client.close() }
 })
 
@@ -1354,6 +1466,166 @@ test('MCP library opens each authorized creation workbench and requires a fresh 
       expect((await invoke(project, target.tool)).state).toBe('available')
     } finally { await project.close() }
   }
+})
+
+for (const family of ['constitution', 'annotation'] as const) {
+  test('MCP imports a reviewed native ' + family + ' candidate without a second model call', async ({ page }) => {
+    test.setTimeout(95_000)
+    test.skip(family === 'annotation' && process.env.PLAYWRIGHT_PRODUCTION_PREVIEW === '1', 'Native preview is disabled in production')
+    const model = { provider: 'custom' as const, baseUrl: 'https://native-facts.invalid/v1', model: 'native-' + family }
+    await page.addInitScript(config => {
+      localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+      localStorage.setItem('storyforge-ai-config', JSON.stringify({ ...config, apiKey: 'fixture', temperature: 0, maxTokens: 0 }))
+    }, model)
+    await installBrowserServiceCapacityFixtureV1(page, model, 64_000)
+    await openHome(page)
+    const seed = await page.evaluate(async which => {
+      const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+      if (which === 'annotation') {
+        const { seedConfirmedNarrativeDomainV1 } = await load<typeof import('../helpers/narrative-domain-fixture')>('/storyforge/tests/helpers/narrative-domain-fixture.ts')
+        const { makeRagEntryKey } = await load<typeof import('../../src/lib/retrieval/rag-library')>('/storyforge/src/lib/retrieval/rag-library.ts')
+        const { scope, event } = await seedConfirmedNarrativeDomainV1(undefined, Date.now() - 60_000)
+        const key = makeRagEntryKey(event.row.ragDocumentId, 'description')
+        const annotations = { narrativeModalityV1: 'intent', narrativeVisibilityV1: { class: 'author-only', audienceKeys: [], policyVersion: 'review-v1' } }
+        return { scope, key, eventId: event.id, reply: JSON.stringify({ annotations, clearFields: [] }) }
+      }
+      const { createWorkspace } = await load<typeof import('../../src/lib/workspace/create-workspace')>('/storyforge/src/lib/workspace/create-workspace.ts')
+      const { adopt } = await load<typeof import('../../src/lib/registry/adopt')>('/storyforge/src/lib/registry/adopt.ts')
+      const { listSettingAssertionSources, listSettingAssertionSubjects } =
+        await load<typeof import('../../src/lib/fact-ledger/setting-assertions')>('/storyforge/src/lib/fact-ledger/setting-assertions.ts')
+      const { scope } = await createWorkspace({ name: '月门宪法', description: '', genres: [], status: 'drafting', targetWordCount: 30_000 },
+        { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })
+      await adopt({ projectId: scope.projectId, scope, target: 'worldviews', mode: 'replace',
+        data: { worldOrigin: '本地魔法源于月亮潮汐。', powerHierarchy: '本地魔法源于血脉觉醒。' } })
+      const sources = await listSettingAssertionSources(scope.projectId, undefined, scope)
+      const subject = (await listSettingAssertionSubjects(scope)).worldGroups[0]!
+      return { scope, reply: JSON.stringify({ assertions: [{ subjectType: 'worldGroup', subjectId: subject.id,
+        predicate: 'magicSource', value: '月亮潮汐', sourceKey: sources.find(source => source.field === 'worldOrigin')!.sourceKey, quote: '魔法源于月亮潮汐' }] }) }
+    }, family)
+    let calls = 0
+    await page.route(model.baseUrl + '/chat/completions', async route => {
+      calls++
+      await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: seed.reply }, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 540, completion_tokens: 110, total_tokens: 650 } } })
+    })
+    await page.goto('./home/settings?project=' + seed.scope.projectId + (seed.key ? '&narrative-preview=1' : ''))
+    const client = await connect(page, '授权操作当前工作区')
+    const prefix = 'work_' + family + '_'
+    const confirm = async (name: string, args: object, state: string, suffix = '') => {
+      const pending = await invoke(client, prefix + name, { requestKey: 'native-' + family + '-' + name + suffix, ...args })
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      await page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' }).getByRole('button', { name: '确认执行', exact: true }).click()
+      return waitForOperation(client, pending.operationId!, state, 13_000)
+    }
+    const actual = () => page.evaluate(async ({ scope, eventId }) => {
+      const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+      const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+      if (eventId) return (await db.storyTimelineEvents.get(eventId))?.narrativeModalityV1
+      const { listFacts } = await load<typeof import('../../src/lib/fact-ledger/fact-ledger')>('/storyforge/src/lib/fact-ledger/fact-ledger.ts')
+      return (await listFacts(scope)).filter(fact => fact.value === '月亮潮汐').map(fact => fact.status)
+    }, seed)
+    try {
+      const generated = await confirm('generate', seed.key ? { targetKey: seed.key, entryKeys: [seed.key], instruction: '确认事件的叙事状态和可见性' } : {}, 'candidate_ready')
+      const { runId, lastSequence, candidateHash } = generated.result!
+      const ref = { runId, expectedLastSequence: lastSequence }
+      const response = await confirm('read', { ...ref, candidateHash }, 'completed')
+      const reviewed = await readAndReleaseMcpJson(client, response.result!.attachment as McpTestAttachment)
+      expect(reviewed.candidate.candidateHash).toBe(candidateHash)
+      expect(await actual()).toEqual(seed.key ? 'established' : [])
+      let reviewedHash = candidateHash
+      if (seed.key) {
+        expect(reviewed.candidate.proposal, JSON.stringify(reviewed.candidate.artifact.issues)).toBeTruthy()
+        const draft = seed.reply.replace('review-v1', 'review-v2')
+        const revised = await confirm('change', { ...ref, decision: { kind: 'revise', candidateHash, draft } }, 'candidate_ready', '-edit')
+        expect(await actual()).toBe('established')
+        reviewedHash = revised.result!.candidateHash
+        expect(reviewedHash).not.toBe(candidateHash)
+        ref.expectedLastSequence = revised.result!.lastSequence
+      }
+      const adopted = await confirm('change', { ...ref, decision: { kind: 'adopt', candidateHash: reviewedHash } }, 'committed')
+      expect(await actual()).toEqual(seed.key ? 'intent' : ['candidate'])
+      expect((await invoke(client, prefix + 'get', { runId })).result).toMatchObject({ status: 'completed', candidateHash: reviewedHash })
+      await simulateMcpReplyLoss(page, adopted.operationId!)
+      expect((await waitForOperation(client, adopted.operationId!, 'committed')).result).toEqual(adopted.result)
+      expect(calls).toBe(1)
+    } finally { await client.close() }
+  })
+}
+
+test('MCP edits a real retrieval policy and manages derived indexes and fact candidates without modifying chapters', async ({ page }) => {
+  test.setTimeout(100_000)
+  await openHome(page)
+  const projectId = await page.evaluate(async () => {
+    const path = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const { createWorkspace } = await import(path) as typeof import('../../src/lib/workspace/create-workspace')
+    return (await createWorkspace({ name: '归帆', description: '', genres: [], status: 'drafting', targetWordCount: 9000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 夜航\n林飞去了北境。\n\n第二章 潮下\n短笛传出消息。' })).scope.projectId
+  })
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = async (tool: string, key: string, args: object, state = 'committed') => {
+    const pending = await invoke(client, tool, { requestKey: 'rag-test-' + key, ...args })
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, pending.operationId!, state)
+  }
+  const inspect = () => invoke(client, 'work_retrieval_status').then(row => row.result!)
+  const read = async (key: string, view: string, fieldKey?: string) => readAndReleaseMcpJson(client,
+    (await approve('work_retrieval_read', key, { view, fieldKey }, 'completed')).result?.attachment as McpTestAttachment)
+  try {
+    const fields = await read('before', 'catalog')
+    const chapter = fields.find((row: { tableName: string; fieldKey: string }) => row.tableName === 'chapters' && row.fieldKey === 'content')
+    expect(chapter, JSON.stringify(fields.map((row: { fieldKey: string }) => row.fieldKey))).toBeDefined()
+    const saved = await read('original', 'field', chapter.key)
+    const policy = { expectedRevision: chapter.expectedRevision, fieldKey: chapter.key, change: { target: 'document', weight: 2 } }
+    const changed = await approve('work_retrieval_policy', 'policy', policy)
+    expect((await read('after', 'field', chapter.key)).documentWeight).toBe(2)
+    expect((await invoke(client, 'work_retrieval_policy', { ...policy, requestKey: 'rag-stale-policy' })).state).toBe('conflict')
+    await simulateMcpReplyLoss(page, changed.operationId!)
+    expect((await waitForOperation(client, changed.operationId!, 'committed')).result).toEqual(changed.result)
+    const initial = await inspect()
+    const rebuilt = await approve('work_retrieval_index', 'rebuild', { action: 'rebuild', indexRevision: initial.indexRevision })
+    expect(rebuilt.result?.chunks).toBeGreaterThan(0)
+    const fact = { subjectName: '林飞', predicate: 'location', value: '北境' }
+    const imported = await approve('fact_candidate_import', 'fact', { factRevision: (await inspect()).factRevision,
+      facts: [fact, fact, { ...fact, validFromChapterId: 9999999 }] })
+    expect(imported.result).toMatchObject({ written: 1, skippedDuplicate: 1, skippedInvalid: 1 })
+    const markdown = await approve('fact_memory_export', 'markdown', {}, 'completed')
+    const text = (await readMcpAttachment(client, markdown.result?.attachment as McpTestAttachment)).toString('utf8')
+    expect(text).toContain('[candidate] 林飞')
+    const cleared = await approve('work_retrieval_index', 'clear', { action: 'clear', indexRevision: (await inspect()).indexRevision })
+    expect(cleared.result).toMatchObject({ chapters: 2, chunks: 0, summaries: 0 })
+    expect((await read('preserved', 'field', chapter.key)).content).toBe(saved.content)
+    expect((await inspect()).facts).toBe(1)
+  } finally { await client.close() }
+})
+
+test('MCP opens text game author pages in the selected world without opening a bundled game', async ({ page }) => {
+  test.setTimeout(65_000)
+  await openHome(page)
+  const scope = await page.evaluate(async () => {
+    const path = '/storyforge/tests/helpers/current-product-world.ts'
+    const { seedCurrentProductWorld } = await import(path) as typeof import('../helpers/current-product-world')
+    return (await seedCurrentProductWorld('作者专用世界')).scope
+  })
+  await page.goto('./home/settings?project=' + scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const catalog = () => invoke(client, 'workspace_section_list')
+    const sections = (await catalog()).result?.sections as { id: string; path: string }[]
+    expect(sections.some(row => row.path.startsWith('/play/'))).toBe(false)
+    for (const sectionId of ['adventure-vision', 'openworld-creator']) {
+      const section = sections.find(row => row.id === sectionId)
+      expect(section?.path).toContain('project=' + scope.projectId + '&work=' + scope.workId)
+      const pending = await invoke(client, 'workspace_section_open', { requestKey: 'open-' + sectionId, sectionId })
+      expect(pending.state).toBe('awaiting_author')
+      await page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' }).getByRole('button', { name: '确认执行', exact: true }).click()
+      await waitForOperation(client, pending.operationId!, 'completed')
+      expect((await catalog()).result?.activeSection).toMatchObject(section!)
+      if (sectionId === 'openworld-creator') expect(page.url()).toContain('mode=production')
+    }
+  } finally { await client.close() }
 })
 
 test('MCP discovers and opens native project sections for all six creation workspaces', async ({ page }) => {

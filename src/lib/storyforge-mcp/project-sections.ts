@@ -1,3 +1,4 @@
+import { ADVENTURE_AUTHOR_PAGES, textGameAuthorSectionId } from '../../components/text-game/author-navigation'
 import { TOWN_PAGES } from '../../components/ai-town/author-navigation'
 import { AVG_PAGES } from '../../components/avg/navigation'
 import { CHAT_PAGES } from '../../components/character-interaction/navigation'
@@ -43,7 +44,7 @@ function longformSections(owner: Owner): ProjectSection[] {
   return [...panels, ...worldSections, ...modes]
 }
 
-function projectSections(owner: Owner): ProjectSection[] {
+function workbenchSections(owner: Owner): ProjectSection[] {
   const { projectId, workId } = owner.scope
   const authorPath = (base: string, page: string) => `/${base}/${page}?project=${projectId}&work=${workId}`
   switch (workspaceProduct(owner)) {
@@ -61,6 +62,25 @@ function projectSections(owner: Owner): ProjectSection[] {
         ?? { id: page.id, label: page.label, path: worldPagePath(page.id, projectId) })
     default: throw mcpUnavailable()
   }
+}
+
+function projectSections(owner: Owner) {
+  const sections = workbenchSections(owner)
+  const product = workspaceProduct(owner)
+  const { projectId, workId } = owner.scope
+  const query = new URLSearchParams({ project: String(projectId), work: String(workId) })
+  if (product === 'world-engine' && evaluateCurrentProductEntryV1('upper.text-adventure').enterable) {
+    for (const [page, entry] of ADVENTURE_AUTHOR_PAGES) {
+      const id = textGameAuthorSectionId(false, page)
+      if (id) sections.push({ id, label: '文字冒险 · ' + entry.label, path: '/adventure/' + page + '?' + query })
+    }
+  }
+  if ((product === 'world-engine' || product === 'independent.longform' || product === 'independent.shortform')
+    && evaluateCurrentProductEntryV1('upper.text-open-world').enterable) {
+    query.set('mode', 'production')
+    sections.push({ id: textGameAuthorSectionId(true, 'runtime')!, label: '文字开放世界 · 制作', path: '/openworld/runtime?' + query })
+  }
+  return sections
 }
 
 export function listMcpProjectSections(owner: Owner) {

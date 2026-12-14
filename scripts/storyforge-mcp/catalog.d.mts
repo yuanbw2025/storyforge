@@ -310,6 +310,10 @@ type LibraryKind = 'world' | 'longform' | 'short-novel' | 'screenplay' | 'comic'
 export type McpAppearanceChange = { setting: 'language'; value: 'zh-CN' | 'en' }
   | { setting: 'theme'; value: string }
   | { setting: 'workspaceOpacity'; value: number | null }
+  | { setting: 'openTablePreview'; value: boolean }
+  | { setting: 'narrationRate'; value: number }
+  | { setting: 'narratorVoice'; value: import('../../src/lib/ttrpg/narration-listening-preferences').TtrpgNarratorVoiceV1 }
+  | { setting: 'avgReader'; property: Exclude<keyof import('../../src/lib/avg/reader-preferences').AvgReaderPreferencesV1, 'auto' | 'fast'>; value: number | boolean | null }
   | { setting: 'editorTypography'; property: keyof import('../../src/lib/editor-typography').EditorTypography; value: string }
 type AdaptationTarget = ({ medium: 'screenplay' } & Partial<Pick<ScreenplayTargetSpecV1, 'format' | 'targetMinutesPerEpisode'>> & { episodeCount?: number })
   | ({ medium: 'comic' } & Partial<Omit<ComicTargetSpecV1, 'format' | 'imageCapabilityRequirement'>>)
@@ -451,6 +455,8 @@ export interface McpToolArguments {
     | { kind: 'preset-create'; name: string } | { kind: 'preset-rename'; presetId: string; name: string }
     | { kind: 'preset-apply' | 'preset-update' | 'preset-delete'; presetId: string }
     | { kind: 'task-route'; taskKind: string; presetId: string | null }
+    | { kind: 'atlas-image'; connection: { presetId: string; protocol: 'agnes' | 'openai-edit' | 'gemini-interactions'
+        model: string; capability: 'unknown' | 'text' | 'vision' | 'text-to-image' | 'reference-image' } | null }
     | { kind: 'cover-preset'; presetId: string | null }
     | { kind: 'temperature'; value: number }
     | { kind: 'team-budget'; profile: 'economy' | 'balanced' | 'expanded' | 'service-capacity' }
@@ -518,6 +524,7 @@ export interface McpToolArguments {
     title: string
     description?: string
     targetWordCount?: number
+    tabletopFormat?: 'scripted' | 'open'
     chatMode?: 'classic' | 'story-preview'
   }
   storyforge_workspace_create_motion_drama: RequestKey & { title: string; target?: MotionTargetSettings; source: { mode: 'premise' | 'manuscript'; text: string } }
@@ -975,6 +982,24 @@ export interface McpToolArguments {
   storyforge_location_extraction_response_read: RequestKey & LocationRun & { responseHash: string }
   storyforge_location_extraction_decide: RequestKey & LocationCandidate & { decision: 'adopt' | 'reject'; selectedIndexes?: number[] }
   storyforge_location_extraction_end: RequestKey & LocationRun
+  storyforge_work_retrieval_status: Record<string, never>
+  storyforge_work_retrieval_read: RequestKey & { view: 'catalog' | 'field' | 'recalls'; worldGroupId?: number; fieldKey?: string }
+  storyforge_work_retrieval_policy: RequestKey & { expectedRevision: string; fieldKey: string; worldGroupId?: number;
+    change: { target: 'document' | 'field'; enabled: boolean } | { target: 'document'; weight: number } }
+  storyforge_work_retrieval_index: RequestKey & { indexRevision: string; action: 'clear' | 'rebuild' }
+  storyforge_fact_memory_export: RequestKey
+  storyforge_fact_candidate_import: RequestKey & { factRevision: string;
+    facts: import('../../src/lib/fact-ledger/human-readable-io').FactCandidateDiffRow[] }
+  storyforge_work_constitution_get: { runId?: number }
+  storyforge_work_constitution_generate: RequestKey
+  storyforge_work_constitution_read: RequestKey & { runId: number; expectedLastSequence: number; candidateHash: string }
+  storyforge_work_constitution_change: RequestKey & { runId: number; expectedLastSequence: number; decision:
+    { kind: 'adopt' | 'reject'; candidateHash: string } | { kind: 'abandon' } }
+  storyforge_work_annotation_get: { runId?: number }
+  storyforge_work_annotation_generate: RequestKey & { instruction: string; targetKey: string; entryKeys: string[]; worldGroupId?: number }
+  storyforge_work_annotation_read: McpToolArguments['storyforge_work_constitution_read']
+  storyforge_work_annotation_change: RequestKey & { runId: number; expectedLastSequence: number; decision:
+    McpToolArguments['storyforge_work_constitution_change']['decision'] | { kind: 'revise'; candidateHash: string; draft: string } }
   storyforge_fact_list: { status?: TemporalFact['status']; afterFactId?: number }
   storyforge_fact_read: RequestKey & { factId: number; expectedRevision: string }
   storyforge_fact_decide: McpToolArguments['storyforge_fact_read'] & { decision: 'confirm' | 'reject' | 'replace-constitution' }
@@ -1801,6 +1826,17 @@ export interface McpToolArguments {
   storyforge_ttrpg_scripted_continuation_preview: RequestKey & ScriptedContinuation
   storyforge_ttrpg_scripted_continuation_create: RequestKey & ScriptedContinuation & { planHash: string }
   storyforge_ttrpg_open_table_catalog: { sessionId: number }
+  storyforge_ttrpg_open_desk_read: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
+    panel: 'memories' | 'brief' | 'situation' | 'public-situation' | 'consultation' | 'common-oracle' | 'entity' | 'facts'
+      | 'identities' | 'world-patch' | 'sound' | 'voice' | 'oracle-model' | 'entity-model' | 'normalization-model'
+    includePrivate?: boolean; includeGmOnly?: boolean }
+  storyforge_ttrpg_open_patch_export: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
+    reviewBasisHash: string; selectedFactKeys: string[]; includePrivate?: boolean; includeGmOnly?: boolean }
+  storyforge_ttrpg_open_desk_change: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
+    change: { kind: 'start-consultation' | 'close-consultation' }
+      | { kind: 'consult'; oracleKey: string; question: string; likelihoodTierKey: string | null }
+      | { kind: 'share-clue'; actorKey: string; sourceKnowledgeKey: string; audience: 'party' | 'private' | 'public'; recipientActorKeys: string[] }
+      | { kind: 'record-memory'; draft: Omit<import('../../src/lib/ttrpg/open-memory-contract').TtrpgOpenMemoryDraftV1, 'revisionKey'> } }
   storyforge_ttrpg_open_table_read: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     viewerKey: string; role: 'player' | 'host' }
   storyforge_ttrpg_open_seat_claim: McpToolArguments['storyforge_ttrpg_open_table_read'] & { seatRevision: number; aiAdviceAllowed: boolean }
@@ -1858,7 +1894,7 @@ export interface McpToolArguments {
   storyforge_product_production_list: { productType?: ProductType; beforeProductionId?: number }
   storyforge_product_production_get: { productionId: number }
   storyforge_product_production_control: RequestKey & {
-    productionId: number; expectedStateRevision: number; action: 'pause' | 'stop' | 'archive' | 'restore'
+    productionId: number; expectedStateRevision: number; action: 'pause' | 'stop' | 'archive' | 'restore' | 'delete-adventure-draft' | 'revalidate-import'
   }
   storyforge_product_production_paused_get: { productionId: number; buildId: number }
   storyforge_product_production_task_evidence: { productionId: number; buildId: number; taskKey: string; offset?: number }
@@ -1902,7 +1938,8 @@ export interface McpToolArguments {
   storyforge_ttrpg_production_revision_apply: RequestKey & McpToolArguments['storyforge_ttrpg_production_revision_preview'] & { proposalHash: string }
   storyforge_product_production_resolve_blocker: RequestKey & McpToolArguments['storyforge_product_production_blocker_options'] & {
     blockerHash: string; note?: string; accounting?: 'confirmed-not-charged' | 'charge-reservation-upper-bound';
-    change: { kind: 'retry' } | { kind: 'change-capability' } | { kind: 'author-edit'; authorDraftJson: string;
+    change: { kind: 'retry' } | { kind: 'change-capability' }
+      | { kind: 'accept-product-private-expansion' | 'retry-source-review' | 'confirm-character-anchors' | 'cancel-build' } | { kind: 'author-edit'; authorDraftJson: string;
       candidates?: { section: string; page: number; contextSelectionHash: string };
       originalResponse?: { captureRunId: number; captureReceiptHash: string } } }
   storyforge_product_release_list: { productType?: ProductType; beforeReleaseId?: number }

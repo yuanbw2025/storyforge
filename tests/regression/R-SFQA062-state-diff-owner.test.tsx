@@ -87,8 +87,13 @@ describe('SFQA-062 · scoped state diff adoption', () => {
     const card = (await db.stateCards.get(f.aId))!
     await db.stateCards.add({ ...card, id: undefined, entityName: '阿迟', fields: JSON.stringify([{ key: '位置', value: 'C位置' }]) })
     const before = await db.stateCards.toArray()
-    const update = db.stateCards.update.bind(db.stateCards)
-    vi.spyOn(db.stateCards, 'update').mockImplementationOnce(update).mockRejectedValueOnce(new Error('测试写失败'))
+    const prototype = Object.getPrototypeOf(db.stateCards) as typeof db.stateCards
+    const update = prototype.update
+    let count = 0
+    vi.spyOn(prototype, 'update').mockImplementation(function (this: typeof db.stateCards, ...args: Parameters<typeof update>) {
+      if (this.name === 'stateCards' && ++count === 2) throw new Error('测试写失败')
+      return update.apply(this, args)
+    })
     await expect(useStateCardStore.getState().applyDiffs(f.a, [...diffs, { ...diffs[0], entityName: '阿迟', oldValue: 'C位置' }])).rejects.toThrow('测试写失败')
     expect(await db.stateCards.toArray()).toEqual(before)
   })

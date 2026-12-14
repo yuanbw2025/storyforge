@@ -603,7 +603,7 @@ export interface AdoptInput {
   historyTextBaseline?: { recordId: number | null; overview: string; eraSystem: string }
   /** NW-1C: author-selected durable candidate. Payload is loaded from verified
    * ledger state; caller-provided fields are never trusted on this route. */
-  narrativeCandidate?: { runId: number; candidateHash: string }
+  narrativeCandidate?: { runId: number; candidateHash: string; assertCommitAuthority?: (transaction: Transaction) => Promise<void> }
   workCoverAdoption?: { draftId: number; operationKey: string; assertCommitAuthority?: WorkCoverCommitAuthorityV1 }
   /** Author-operated, registry-allowlisted exact text edits; never set from model payloads. */
   preserveAuthorText?: boolean

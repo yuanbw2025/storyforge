@@ -101,11 +101,13 @@ export interface McpReceipt {
   nativeChatNarrativeOption?: McpToolArguments['storyforge_chat_player_narrative_select']['optionKey']
   nativeChatVisualOperation?: import('./chat-visuals').McpChatVisualOperation
   nativeChatReleaseUpgrade?: import('./chat-upgrade').McpChatUpgradeWitness
+  nativeTableDesk?: import('./ttrpg-desks').DeskProof
   nativeTtrpgViewer?: { role: 'player' | 'host'; viewerKey: string }
   nativeTtrpgScripted?: import('./ttrpg-scripted').ScriptedTableWitness
   nativeScriptedKp?: import('./ttrpg-scripted-kp').ScriptedKpWitness
   nativeScriptedDecision?: import('./ttrpg-scripted-decision').ScriptedDecisionWitness
   nativeScriptedMedia?: import('./ttrpg-scripted-media').ScriptedMediaWitness
+  nativeFactRun?: import('./fact-runs').FactRunWitness
   nativeTtrpgDesign?: import('./ttrpg-design').DesignWitness
   nativeTtrpgCampaignProposal?: import('./ttrpg-campaign-proposals').TtrpgCampaignProposalWitness
   nativeTtrpgCampaignDesignHash?: string
@@ -259,10 +261,11 @@ type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | '
   'nativeCreatorConversationId' | 'nativeCreatorMediaStage' | 'nativeOpenWorldPendingCommand' | 'nativeLfgChange' |
   'nativeLfgRoom' | 'nativeOnlineRoom' | 'nativeProductionId' | 'nativeBuildId' |
   'nativeRuntimeSessionId' | 'nativeAdventureDecision' | 'nativeChatReplyDecision' | 'nativeChatNarrativeOption' |
-  'nativeChatVisualOperation' | 'nativeChatReleaseUpgrade' | 'nativeTtrpgViewer' | 'nativeTtrpgKp' |
+  'nativeChatVisualOperation' | 'nativeChatReleaseUpgrade' | 'nativeTableDesk' | 'nativeTtrpgViewer' | 'nativeTtrpgKp' |
   'nativeTtrpgHosting' | 'nativeTtrpgContinuation' | 'nativeTtrpgStage' | 'nativeTtrpgIntentOrigin' |
   'nativeTtrpgIntentAdoption' | 'nativeTtrpgIntentClarification' | 'nativeTtrpgEpochKey' | 'nativeTtrpgManualResume' |
   'nativeTtrpgStartBaseSequence' | 'nativeTtrpgRisk' | 'nativeTtrpgSettlement' | 'nativeChatSourceTask' |
+  'nativeFactRun' |
   'nativeTtrpgDesign' | 'nativeTtrpgCampaignProposal' | 'nativeTtrpgCampaignDesignHash' | 'nativeWorkshopInstall'>>
 
 export async function updateMcpReceipt(input: {

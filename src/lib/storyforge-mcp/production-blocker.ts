@@ -17,7 +17,10 @@ import { prepareProductProductionOriginalAuthorSourceV1 } from '../product-produ
 import { inspectProductProductionBuildRecoveryPolicyV1, readProductProductionRecoveryTaskKeyV1 } from '../product-production/recovery-policy'
 import { productProductionFailureNeedsProviderAccountingV1, type ProductProductionTaskUsageV1 } from '../product-production/scheduler'
 import { canRetryProductProductionBlockerV1, prepareProductProductionBlockerResolutionV1,
+  isTextAdventureSourceDecisionBlockerV1, isTextAdventureMediaAnchorBlockerV1, listProductProductionReviewArtifactsV1,
+  resolveTextAdventureSourceDecisionV1, resolveTextAdventureMediaAnchorDecisionV1, retryTextAdventureSourceReviewV1,
   readProductProductionDetailsV1, retryProductProductionBlockerV1 } from '../product-production/service'
+import { sourceDecisionDisplay, mediaAnchorDisplay } from '../product-production/text-adventure-decisions'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
 import { assertWorkspaceCommitAuthority, McpActionError, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
@@ -54,7 +57,19 @@ async function readBlocker(owner: Owner, input: Options) {
   const production = await requireMcpProduction(owner, input.productionId)
   const details = await readProductProductionDetailsV1(owner.scope, input.productionId, [production.productType])
   const build = details.build
-  if (build?.id !== input.buildId || !canRetryProductProductionBlockerV1(details)) throw changed()
+  const source = isTextAdventureSourceDecisionBlockerV1(details)
+  const media = isTextAdventureMediaAnchorBlockerV1(details)
+  if (build?.id !== input.buildId || !(source || media || canRetryProductProductionBlockerV1(details))) throw changed()
+  const artifacts = source || media ? await listProductProductionReviewArtifactsV1({ scope: owner.scope, buildId: input.buildId }) : []
+  const decision = source ? sourceDecisionDisplay(artifacts) : media ? mediaAnchorDisplay(artifacts) : null
+  const choices: Resolve['change']['kind'][] = []
+  if (source || media) {
+    if (source && decision && 'decision' in decision && decision.decision === 'ready-with-private-additions' && decision.privateAdditions.length)
+      choices.push('accept-product-private-expansion')
+    if (source) choices.push('retry-source-review')
+    if (media && decision && 'characterAnchors' in decision && decision.characterAnchors.length) choices.push('confirm-character-anchors')
+    choices.push('cancel-build')
+  }
   const taskKey = readProductProductionRecoveryTaskKeyV1(build.failureJson)
   let failed: FailureEvidence
   try {
@@ -62,7 +77,8 @@ async function readBlocker(owner: Owner, input: Options) {
     if (!failed || typeof failed !== 'object' || Array.isArray(failed)) throw Error('Invalid failure evidence')
   } catch { throw changed('The native failure evidence cannot be read.') }
   const policy = taskKey ? inspectProductProductionBuildRecoveryPolicyV1({ productType: production.productType, planJson: build.planJson, taskKey }) : null
-  const blockerHash = await hashProductProductionValueV2({ productionId: production.id, stateRevision: details.production.stateRevision, build })
+  const blockerHash = await hashProductProductionValueV2({ productionId: production.id, stateRevision: details.production.stateRevision, build,
+    ...(choices.length && { decision, choices, artifacts: artifacts.map(row => row.contentHash) }) })
   const repairTask = production.productType === 'text-open-world' && policy?.authorDraftAllowed && isRepairTask(taskKey) ? taskKey : null
   const provenance = failed.failureProvenance
   const requiresAccounting = productProductionFailureNeedsProviderAccountingV1(build)
@@ -74,7 +90,7 @@ async function readBlocker(owner: Owner, input: Options) {
     : null
   return { details, build, repairTask, summary: {
     productionId: production.id, buildId: build.id, buildNumber: build.buildNumber, planHash: build.planHash,
-    title: details.production.title, taskKey, failureCode: failed.code ?? null, blockerHash,
+    ...(choices.length ? { decision, choices } : {}), title: details.production.title, taskKey, failureCode: failed.code ?? null, blockerHash,
     canGiveRepairNote: policy?.repairNoteAllowed ?? false, canSupplyDraft: policy?.authorDraftAllowed ?? false,
     repairSections: repairTask ? sections[repairTask] : [],
     accounting: requiresAccounting ? { runId: provenance?.runId ?? null, attempt: provenance?.attempt ?? null,
@@ -118,6 +134,11 @@ export async function previewMcpProductionBlocker(owner: Owner, input: Resolve) 
   const { details, summary, repairTask } = await readBlocker(owner, input)
   if (summary.blockerHash !== input.blockerHash) throw changed()
   const { change } = input
+  if (summary.choices) {
+    if (!summary.choices.includes(change.kind) || input.accounting || summary.accounting
+      || change.kind === 'confirm-character-anchors' && !input.note?.trim()
+      || change.kind === 'retry-source-review' && input.note) throw changed()
+  } else if (change.kind !== 'retry' && change.kind !== 'author-edit' && change.kind !== 'change-capability') throw changed()
   const originalResponse = change.kind === 'author-edit' ? change.originalResponse : undefined
   let draft: string | undefined
   if (change.kind === 'author-edit') {
@@ -137,7 +158,7 @@ export async function previewMcpProductionBlocker(owner: Owner, input: Resolve) 
   const native = { scope: owner.scope, details, repairNote: input.note, authorDraftJson: draft,
     afterCapabilityChange: change.kind === 'change-capability', unknownResultDisposition: input.accounting, originalResponseSource: originalResponse }
   let originalResponseHash: string | undefined
-  try {
+  if (!summary.choices) try {
     const prepared = prepareProductProductionBlockerResolutionV1(native)
     const proposed = { type: 'resolve-blocker' as const, commandId: 'mcp-review', expectedStateRevision: details.production.stateRevision, ...prepared }
     parseProductProductionCommandV1(proposed)
@@ -179,7 +200,26 @@ export async function resolveMcpProductionBlocker(owner: Owner, auth: McpAuthori
   if (prior) return prior
   const { native } = await previewMcpProductionBlocker(owner, input)
   try {
-    await retryProductProductionBlockerV1(native, { commandId: operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+    const authority = { commandId: operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) }
+    const { scope, details } = native
+    const note = input.note?.trim()
+    switch (input.change.kind) {
+      case 'retry-source-review': await retryTextAdventureSourceReviewV1({ scope, details }, authority); break
+      case 'confirm-character-anchors':
+        await resolveTextAdventureMediaAnchorDecisionV1({ scope, details, action: input.change.kind, note: note! }, authority)
+        break
+      case 'accept-product-private-expansion':
+        await resolveTextAdventureSourceDecisionV1({ scope, details, action: input.change.kind,
+          note: note ?? '作者确认本次产品私域补充，保持冻结世界不变。' }, authority)
+        break
+      case 'cancel-build': {
+        const cancel = isTextAdventureSourceDecisionBlockerV1(details)
+          ? resolveTextAdventureSourceDecisionV1 : resolveTextAdventureMediaAnchorDecisionV1
+        await cancel({ scope, details, action: 'cancel', note: note ?? '作者拒绝当前制作方案，取消此 Build。' }, authority)
+        break
+      }
+      default: await retryProductProductionBlockerV1(native, authority)
+    }
   } catch (cause) {
     const receipt = await recoverMcpProductionBlocker(await readAuthorizedWorkspace(auth), exact, operationId)
     if (receipt) return receipt

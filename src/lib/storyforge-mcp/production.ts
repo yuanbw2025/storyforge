@@ -497,7 +497,44 @@ export async function checkMcpProductionRevision(
   if (row.stateRevision !== args.expectedStateRevision) {
     throw new McpActionError('conflict', 'Read the current production state before requesting this change.')
   }
+  if (args.action === 'delete-adventure-draft' && (row.productType !== 'text-adventure'
+    || !['consulting', 'brief-ready'].includes(row.status) || row.currentBuildNumber || row.currentProductReleaseId
+    || await db.productBuilds.where('productionId').equals(row.id).count())) throw mcpUnavailable()
+  if (args.action === 'revalidate-import') await reviewImportedBuild(owner, row)
   return row
+}
+
+async function reviewImportedBuild(owner: WorkspaceOwnershipResolution, row: ProductProductionRecordV1 & { id: number }) {
+  const { readProductProductionProgressV1 } = await import('../product-production/service')
+  const progress = await readProductProductionProgressV1({ scope: owner.scope, productionId: row.id })
+  if (!progress.importedProofRecoveryRequired &&
+    (progress.terminal || !['release-ready', 'preview-ready', 'released'].includes(progress.buildStatus))) throw mcpUnavailable()
+  return progress
+}
+
+async function deleteAdventureDraft(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, operationId: string,
+  row: ProductProductionRecordV1 & { id: number }) {
+  const [{ useBackupStore }, { flushPendingEditsV1 }, { deleteTextAdventureDraftV1 }, { transactionTablesFor },
+    { writeMcpSnapshotEditReceipt }, { guardMcpTransaction }, { hashCanonicalValueInTransactionV1 }] = await Promise.all([
+    import('../../stores/backup'), import('../authoring/pending-edit-coordinator'), import('../product-production/delete-draft'),
+    import('../registry/lifecycle'), import('./author-text'), import('./authorization'), import('../agent/run/hash'),
+  ])
+  await flushPendingEditsV1()
+  await assertWorkspaceCommitAuthority(auth)
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '删除文字冒险制作草稿前', 'manual',
+    owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  const deletedAdventureDraft = { productionId: row.id, title: row.title, stateRevision: row.stateRevision }
+  await db.transaction('rw', transactionTablesFor('deleteProject'), async tx => {
+    guardMcpTransaction(auth, tx)
+    await assertWorkspaceCommitAuthority(auth, tx)
+    await deleteTextAdventureDraftV1(owner.scope, row)
+    if (await db.productProductions.get(row.id) || !await db.works.get(owner.scope.workId)) throw mcpUnavailable()
+    await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, deletedAdventureDraft, changedRecords: 1, changeCount: 1,
+      postStateHash: hashCanonicalValueInTransactionV1(deletedAdventureDraft) }, tx)
+  })
+  const result = await readMcpProductionControl(await readAuthorizedWorkspace(auth), row.id, operationId)
+  if (!result) throw mcpUnavailable()
+  return result
 }
 
 export async function readMcpProductCommand(owner: WorkspaceOwnershipResolution, productionId: number, operationId: string) {
@@ -512,6 +549,16 @@ export async function readMcpProductCommand(owner: WorkspaceOwnershipResolution,
 export async function readMcpProductionControl(
   owner: WorkspaceOwnershipResolution, productionId: number, operationId: string,
 ): Promise<McpResult | undefined> {
+  if (!await db.productProductions.get(productionId)) {
+    const [{ readMcpSnapshotAuthorProof }, { hashCanonicalValueInTransactionV1 }] = await Promise.all([import('./author-text'), import('../agent/run/hash')])
+    const proof = await readMcpSnapshotAuthorProof(owner, operationId)
+    const deleted = proof?.receipt.deletedAdventureDraft
+    if (deleted?.productionId === productionId && proof?.receipt.postStateHash === hashCanonicalValueInTransactionV1(deleted)) {
+      return { state: 'committed', operationId,
+        result: { ...deleted, action: 'delete-adventure-draft', deleted: true, snapshotId: proof.snapshotId, retainedWorkId: owner.scope.workId } }
+    }
+    return undefined
+  }
   const native = await readMcpProductCommand(owner, productionId, operationId)
   if (!native) return undefined
   const { row, command } = native
@@ -525,7 +572,23 @@ export async function controlMcpProduction(
   auth: McpAuthorization, owner: WorkspaceOwnershipResolution, operationId: string,
   args: McpToolArguments['storyforge_product_production_control'],
 ): Promise<McpResult> {
-  await checkMcpProductionRevision(owner, args)
+  const row = await checkMcpProductionRevision(owner, args)
+  if (args.action === 'delete-adventure-draft') return deleteAdventureDraft(owner, auth, operationId, row)
+  if (args.action === 'revalidate-import') {
+    const { recoverImportedProductProductionProofsV1 } = await import('../product-production/service')
+    const assertCommitAuthority = async () => {
+      await assertWorkspaceCommitAuthority(auth)
+      const current = await db.productProductions.get(row.id)
+      if (!current || current.stateRevision !== row.stateRevision || current.currentBuildNumber !== row.currentBuildNumber
+        || current.controlEpoch !== row.controlEpoch) throw mcpUnavailable()
+    }
+    await assertCommitAuthority()
+    const progress = await recoverImportedProductProductionProofsV1({ scope: owner.scope, productionId: row.id, assertCommitAuthority })
+    const actual = await readMcpProduction(await readAuthorizedWorkspace(auth), row.id)
+    if (actual.build?.buildId !== progress.buildId || progress.importedProofRecoveryRequired) throw mcpUnavailable()
+    return { state: 'committed', operationId, result: { ...actual, action: args.action, terminal: progress.terminal,
+      rootRunId: progress.rootRunId, importedProofRecoveryRequired: false, budget: progress.budget } }
+  }
   const base = { commandId: operationId, expectedStateRevision: args.expectedStateRevision }
   let command: ProductProductionCommandV1
   switch (args.action) {

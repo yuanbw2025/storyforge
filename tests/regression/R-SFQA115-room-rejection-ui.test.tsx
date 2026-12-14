@@ -64,6 +64,7 @@ it('the unchanged room UI shows a rejected send, retains the draft and allows a 
   }
   try {
     await act(async () => root.render(createElement(TtrpgOnlineRoomPanel, { releaseHash, selectedCharacterKeys: ['player.1'], characterNames: { 'player.1': 'Player' }, transport })))
+    await act(async () => fill(host.querySelector<HTMLInputElement>('[aria-label="在线房间 ID"]')!, created.room.roomId))
     await act(async () => fill(host.querySelector<HTMLInputElement>('[aria-label="托管服务访问凭据"]')!, 'fixture-access'))
     await act(async () => { button('创建并连接').click(); await connected; await settle() })
     expect(host.textContent).toContain('online · #0')

@@ -88,8 +88,9 @@ function dedupeKey(fact: Pick<TemporalFact, 'subjectName' | 'predicate' | 'value
   return [fact.subjectName, fact.predicate, fact.value, fact.validFromChapterId ?? ''].join('|')
 }
 
-export async function exportFactMemoryMarkdown(projectId: number): Promise<string> {
-  const scope = await resolveReadScopeLike(projectId)
+export async function exportFactMemoryMarkdown(projectId: number, target?: WorkspaceScope): Promise<string> {
+  const scope = await resolveReadScopeLike(target ?? projectId)
+  if (scope.projectId !== projectId) throw new Error('事实导出工作区不匹配')
   const [project, facts, summaries] = await Promise.all([
     db.projects.get(projectId),
     readOwnedRows<TemporalFact>(scope, 'temporalFacts', { owner: 'work' }),
@@ -138,8 +139,9 @@ export async function exportFactMemoryMarkdown(projectId: number): Promise<strin
   return lines.filter((line, index, all) => !(line === '' && all[index - 1] === '')).join('\n')
 }
 
-export async function importFactCandidateDiff(projectId: number, raw: unknown): Promise<ImportFactCandidateDiffResult> {
-  const scope = await resolveScopeLike(projectId)
+export async function importFactCandidateDiff(projectId: number, raw: unknown, target?: WorkspaceScope): Promise<ImportFactCandidateDiffResult> {
+  const scope = await resolveScopeLike(target ?? projectId)
+  if (scope.projectId !== projectId) throw new Error('事实候选工作区不匹配')
   const result: ImportFactCandidateDiffResult = { written: 0, skippedInvalid: 0, skippedDuplicate: 0 }
   const rows = normalizeRows(raw)
   const existing = await readOwnedRows<TemporalFact>(scope, 'temporalFacts', { owner: 'work' })

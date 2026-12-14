@@ -68,8 +68,10 @@ describe('Feedback #56: bounded, diagnosable import failures', () => {
     const capacity = getModelCapacityV1(useAIConfigStore.getState().config)
     expect(capacity.outputLimit).toBeGreaterThan(0)
     expect(capacity.outputLimitSource).not.toBe('policy')
-    expect(body).toMatchObject({ response_format: { type: 'json_object' }, thinking: { type: 'disabled' },
-      max_tokens: capacity.outputLimit })
+    // prepareDocumentParseRequestConfigV1 reserves input from service metadata but leaves output provider-managed.
+    expect(body).toMatchObject({ response_format: { type: 'json_object' }, thinking: { type: 'disabled' } })
+    expect(body).not.toHaveProperty('max_tokens')
+    expect(useAIConfigStore.getState().config.maxTokens).toBe(4096)
   })
 
   it('keeps custom import JSON mode without DeepSeek thinking options', async () => {

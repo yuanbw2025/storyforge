@@ -135,6 +135,11 @@ export interface SnapshotAuthorEditReceiptV1 {
   detailedSceneChange?: { outlineNodeId: number; detailId: number; sceneId: string; action: 'add' | 'edit' | 'remove' }
   detailedOutlineDecision?: { outlineNodeId: number; runId: number; candidateHash: string; action: 'adopt' | 'reject'; receiptHash: string | null }
   detailedOutlineRevision?: { outlineNodeId: number; runId: number; previousCandidateHash: string; candidateHash: string }
+  deletedAdventureDraft?: { productionId: number; stateRevision: number; title: string }
+  retrievalChange?:
+    | { action: 'clear' | 'rebuild'; chapters: number; chunks: number; summaries: number; indexRevision: string }
+    | { action: 'policy'; key: string; revision: number; policyHash: string; expectedRevision: string; enabled?: boolean; weight?: number }
+    | { action: 'import'; written: number; skippedInvalid: number; skippedDuplicate: number; candidateIds: number[]; factRevision: string }
   factDecision?: { factId: number; decision: 'confirm' | 'reject' | 'replace-constitution'; savedStatus: string;
     savedRevision: string; affectedFactIds: number[] }
   proseRevision?: { chapterId: number; runId: number; previousCandidateHash: string; candidateHash: string }

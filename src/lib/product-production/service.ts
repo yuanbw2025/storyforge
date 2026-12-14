@@ -459,7 +459,9 @@ export function resumeTextOpenWorldCreatorArtifactEditIntakeV1(input: Pick<TextO
 }
 
 export function cancelTextOpenWorldCreatorArtifactEditIntakeV1(input: Parameters<typeof cancelTextOpenWorldCreatorArtifactEditIntakeCoreV1>[0]) {
-  return cancelTextOpenWorldCreatorArtifactEditIntakeCoreV1(input)
+  const { selection, runId, expectedSequence, assertCommitAuthority } = input
+  return cancelTextOpenWorldCreatorArtifactEditIntakeCoreV1({ selection, runId,
+    ...(expectedSequence !== undefined && { expectedSequence }), ...(assertCommitAuthority && { assertCommitAuthority }) })
 }
 
 export function reviseTextOpenWorldCreatorArtifactEditCandidateV1(input: TextOpenWorldCreatorArtifactEditRevisionInputV1) {
@@ -1656,10 +1658,12 @@ export function prepareProductProductionBlockerResolutionV1(input: ProductProduc
   } }
 }
 
-export async function retryProductProductionBlockerV1(input: ProductProductionBlockerInput, authority?: {
+type ApprovedProductionCommandV1 = {
   commandId: string
   assertCommitAuthority: () => Promise<void>
-}): Promise<
+}
+
+export async function retryProductProductionBlockerV1(input: ProductProductionBlockerInput, authority?: ApprovedProductionCommandV1): Promise<
   | 'provider-actual-charge'
   | 'author-confirmed-not-charged'
   | 'author-charged-reservation-upper-bound'
@@ -1745,15 +1749,17 @@ export async function resolveTextAdventureSourceDecisionV1(input: {
   details: ProductProductionDetailsV1
   action: 'accept-product-private-expansion' | 'cancel'
   note: string
-}): Promise<void> {
+}, authority?: ApprovedProductionCommandV1): Promise<void> {
   if (!input.details.build || !isTextAdventureSourceDecisionBlockerV1(input.details)) {
     throw new Error('[product-production-service] 当前 Build 没有待作者处理的来源决策')
   }
   const receipt = await executeProductProductionCommand({
     scope: input.scope,
     productionId: input.details.production.id!,
+    assertCommitAuthority: authority?.assertCommitAuthority,
+    approvedBlockerBuild: authority ? input.details.build : undefined,
     command: {
-      type: 'resolve-blocker', commandId: commandId('source-decision'),
+      type: 'resolve-blocker', commandId: authority?.commandId ?? commandId('source-decision'),
       expectedStateRevision: input.details.production.stateRevision,
       blockerKey: 'source.author-gate',
       resolution: { action: input.action, note: input.note.trim() },
@@ -1765,15 +1771,17 @@ export async function resolveTextAdventureSourceDecisionV1(input: {
 export async function retryTextAdventureSourceReviewV1(input: {
   scope: WorkspaceScope
   details: ProductProductionDetailsV1
-}): Promise<void> {
+}, authority?: ApprovedProductionCommandV1): Promise<void> {
   if (!input.details.build || !isTextAdventureSourceDecisionBlockerV1(input.details)) {
     throw new Error('[product-production-service] 当前 Build 没有可重新审查的来源结论')
   }
   const receipt = await executeProductProductionCommand({
     scope: input.scope,
     productionId: input.details.production.id!,
+    assertCommitAuthority: authority?.assertCommitAuthority,
+    approvedBlockerBuild: authority ? input.details.build : undefined,
     command: {
-      type: 'resolve-blocker', commandId: commandId('source-review-retry'),
+      type: 'resolve-blocker', commandId: authority?.commandId ?? commandId('source-review-retry'),
       expectedStateRevision: input.details.production.stateRevision,
       blockerKey: 'content.source-sufficiency',
       resolution: {
@@ -1790,15 +1798,17 @@ export async function resolveTextAdventureMediaAnchorDecisionV1(input: {
   details: ProductProductionDetailsV1
   action: 'confirm-character-anchors' | 'cancel'
   note: string
-}): Promise<void> {
+}, authority?: ApprovedProductionCommandV1): Promise<void> {
   if (!input.details.build || !isTextAdventureMediaAnchorBlockerV1(input.details)) {
     throw new Error('[product-production-service] 当前 Build 没有待作者处理的角色视觉锚点')
   }
   const receipt = await executeProductProductionCommand({
     scope: input.scope,
     productionId: input.details.production.id!,
+    assertCommitAuthority: authority?.assertCommitAuthority,
+    approvedBlockerBuild: authority ? input.details.build : undefined,
     command: {
-      type: 'resolve-blocker', commandId: commandId('media-anchor-decision'),
+      type: 'resolve-blocker', commandId: authority?.commandId ?? commandId('media-anchor-decision'),
       expectedStateRevision: input.details.production.stateRevision,
       blockerKey: 'media.anchor-author-gate',
       resolution: { action: input.action, note: input.note.trim() },
@@ -1817,6 +1827,7 @@ export async function readProductProductionProgressV1(input: {
 /** Re-seal a terminal Build after a trusted project import remapped local IDs.
  * This path is deterministic and never resolves or calls an AI/media provider. */
 export async function recoverImportedProductProductionProofsV1(input: {
+  assertCommitAuthority?: () => Promise<void>
   scope: WorkspaceScope
   productionId: number
 }): Promise<ProductProductionSchedulerProjectionV1> {

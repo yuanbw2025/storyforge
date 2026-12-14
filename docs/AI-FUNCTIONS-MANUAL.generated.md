@@ -443,8 +443,8 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 | `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1066` |
 | `agent.readonly` | `src/lib/agent/client-adapter.ts:118` |
 | `authoring.ttrpg-campaign` | `src/lib/ttrpg/campaign-proposal-harness.ts:442` |
-| `canon.narrative.extract` | `src/lib/agent/run/narrative-annotation-durable.ts:218` |
-| `canon.setting.extract` | `src/lib/agent/run/constitution-extraction-durable.ts:509` |
+| `canon.narrative.extract` | `src/lib/agent/run/narrative-annotation-durable.ts:225` |
+| `canon.setting.extract` | `src/lib/agent/run/constitution-extraction-durable.ts:545` |
 | `chapter.content` | `src/lib/generation/chapter-generation-node.ts:44`<br/>`src/lib/generation/chapter-generation-node.ts:47` |
 | `chapter.continue` | `src/lib/generation/chapter-generation-node.ts:45`<br/>`src/lib/generation/chapter-generation-node.ts:48` |
 | `chapter.deai` | `src/components/editor/ChapterEditor.tsx:2043` |
@@ -637,4 +637,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `bf4c972b7`
+生成时间基准:commit `f5f5258b1`

@@ -1,4 +1,8 @@
 import type { McpAppearanceChange, McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { readTtrpgOpenPreviewEnabledV1, saveTtrpgOpenPreviewEnabledV1 } from '../ttrpg/open-preview-preferences'
+import { readTtrpgNarratorVoiceV1, readTtrpgNarrationRateV1, saveTtrpgNarratorVoiceV1, saveTtrpgNarrationRateV1,
+  TTRPG_NARRATOR_VOICES_V1, TTRPG_NARRATION_RATES_V1 } from '../ttrpg/narration-listening-preferences'
+import { loadAvgReaderPreferencesV1, saveAvgReaderPreferencesV1 } from '../avg/reader-preferences'
 import { getLang, setLang } from '../../i18n'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { EDITOR_TYPOGRAPHY_OPTIONS, loadEditorTypography, saveEditorTypography } from '../editor-typography'
@@ -14,7 +18,9 @@ type AppearanceRequest = McpToolArguments['storyforge_device_appearance_set']
 function readDeviceAppearance() {
   const theme = getStoryForgeTheme()
   return { language: getLang(), theme, workspaceOpacity: supportsThemeWorkspaceOpacity(theme) ? getThemeWorkspaceOpacity() : null,
-    editorTypography: loadEditorTypography() }
+    editorTypography: loadEditorTypography(), openTablePreview: readTtrpgOpenPreviewEnabledV1(),
+    openTablePreviewForced: import.meta.env.VITE_ENABLE_TTRPG_OPEN_PREVIEW === '1',
+    narratorVoice: readTtrpgNarratorVoiceV1(), narrationRate: readTtrpgNarrationRateV1(), avgReader: loadAvgReaderPreferencesV1() }
 }
 
 export async function describeMcpAppearance() {
@@ -23,12 +29,28 @@ export async function describeMcpAppearance() {
     ...state, revision: await hashCanonicalValue(state),
     languages: Object.entries(labels).map(([id, name]) => ({ id, name })),
     themes: THEME_OPTIONS.map(({ id, name, group }) => ({ id, name, group, workspaceOpacity: supportsThemeWorkspaceOpacity(id) })),
+    narratorVoices: TTRPG_NARRATOR_VOICES_V1, narrationRates: TTRPG_NARRATION_RATES_V1,
     editorTypographyOptions: EDITOR_TYPOGRAPHY_OPTIONS,
   }
 }
 
 function appearanceValue(state: ReturnType<typeof readDeviceAppearance>, change: McpAppearanceChange) {
   switch (change.setting) {
+    case 'openTablePreview':
+      if (state.openTablePreviewForced) throw new McpActionError('not_available', 'The preview is enabled by this build.')
+      return { current: String(state.openTablePreview), desired: String(change.value) }
+    case 'narrationRate':
+      if (!TTRPG_NARRATION_RATES_V1.some(rate => rate === change.value)) throw new McpActionError('invalid_input', 'Select a listed rate.')
+      return { current: String(state.narrationRate), desired: String(change.value) }
+    case 'narratorVoice': return { current: state.narratorVoice, desired: change.value }
+    case 'avgReader': {
+      const { property, value } = change
+      const valid = typeof state.avgReader[property] === 'boolean' ? typeof value === 'boolean'
+        : property === 'autoDelayMs' ? value === null || typeof value === 'number' && value >= 0 && value <= 5000
+          : typeof value === 'number' && (property === 'textSpeed' ? value >= 1 && value <= 200 : value >= 0 && value <= 1)
+      if (!valid) throw new McpActionError('invalid_input', 'Select a valid native reader preference.')
+      return { current: property + ' · ' + String(state.avgReader[property]), desired: property + ' · ' + String(value) }
+    }
     case 'theme': {
       const theme = THEME_OPTIONS.find(entry => entry.id === change.value)
       if (!theme) throw new McpActionError('invalid_input', 'Choose a theme from the connected StoryForge application.')
@@ -68,6 +90,10 @@ export async function setMcpAppearance(auth: McpAuthorization, input: Appearance
   const choice = appearanceValue(state, change)
   assertMcpAuthorization(auth)
   switch (change.setting) {
+    case 'openTablePreview': saveTtrpgOpenPreviewEnabledV1(change.value); break
+    case 'narratorVoice': saveTtrpgNarratorVoiceV1(change.value); break
+    case 'narrationRate': saveTtrpgNarrationRateV1(change.value); break
+    case 'avgReader': saveAvgReaderPreferencesV1({ ...state.avgReader, [change.property]: change.value }); break
     case 'language': setLang(change.value); break
     case 'theme':
       if (!choice.themeId) throw new McpActionError('invalid_input', 'Choose a known StoryForge theme.')
@@ -77,8 +103,9 @@ export async function setMcpAppearance(auth: McpAuthorization, input: Appearance
     case 'editorTypography': saveEditorTypography({ ...state.editorTypography, [change.property]: change.value }); break
   }
   const actual = readDeviceAppearance()
-  const value = change.setting === 'editorTypography' ? actual.editorTypography[change.property] : actual[change.setting]
-  if (change.value !== null && value !== change.value) {
+  const value = change.setting === 'editorTypography' ? actual.editorTypography[change.property]
+    : change.setting === 'avgReader' ? actual.avgReader[change.property] : actual[change.setting]
+  if ((change.setting !== 'workspaceOpacity' || change.value !== null) && value !== change.value) {
     throw Error('The selected appearance preference could not be read back.')
   }
   return { ...actual, revision: await hashCanonicalValue(actual), setting: change.setting, typographyProperty: choice.typographyProperty, value }

@@ -285,6 +285,17 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_outline_chunked_start: '核对精细章纲的原卷和分块设置',
   storyforge_work_outline_chunked_read: '披露精细章纲会话的原始内容',
   storyforge_work_outline_chunked_change: '处理原卷的精细章纲进度',
+  storyforge_work_retrieval_read: '核对资料库、字段原文或节点召回记录',
+  storyforge_work_retrieval_policy: '更改资料库文档或字段的召回策略',
+  storyforge_work_retrieval_index: '维护当前作品的检索块和派生摘要',
+  storyforge_fact_memory_export: '导出当前作品的事实和派生记忆 Markdown',
+  storyforge_fact_candidate_import: '导入事实差异为待确认候选',
+  storyforge_work_constitution_generate: '从已登记的设定来源扫描世界宪法候选',
+  storyforge_work_constitution_read: '披露世界宪法候选及原始设定证据',
+  storyforge_work_constitution_change: '核对世界宪法扫描决定（写入后仍需逐条确认事实）',
+  storyforge_work_annotation_generate: '从明确选择的原文生成叙事注释候选',
+  storyforge_work_annotation_read: '披露叙事注释候选和模型原答',
+  storyforge_work_annotation_change: '核对叙事注释修订、采纳或结束请求',
   storyforge_fact_read: '披露选定事实和来源证据',
   storyforge_fact_decide: '核对并处理选定的事实',
   storyforge_work_knowledge_read: '披露所选角色认知事件原件',
@@ -843,6 +854,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_scripted_kp_decide: '确认原生剧本跑团主持候选的采用决定',
   storyforge_ttrpg_scripted_continuation_preview: '披露剧本跑团续团计划',
   storyforge_ttrpg_scripted_continuation_create: '确认冻结发布并创建独立剧本续团',
+  storyforge_ttrpg_open_desk_read: '核对本人席位后披露指定跑团面板',
+  storyforge_ttrpg_open_patch_export: '导出所选事实的待审世界补丁文件',
+  storyforge_ttrpg_open_desk_change: '以本人席位执行当前咨询、线索分享或记录',
   storyforge_ttrpg_open_table_read: '核对本人实际席位并披露跑团桌面',
   storyforge_ttrpg_open_seat_claim: '本人确认跑团席位和安全约定',
   storyforge_ttrpg_open_start: '核对全员确认的跑团开局约定',
@@ -918,7 +932,10 @@ const CREATE_PRODUCT_NAMES: Record<string, string> = { longform: '长篇', 'shor
   'character-interaction': '角色聊天', 'ai-town': 'AI 小镇', avg: 'AVG', ttrpg: '跑团' }
 const VIEW_NAMES: Record<string, string> = { workbench: '工作台', settings: '设置', versions: '版本', backups: '数据与备份', map: '地图', geography: '地理设定' }
 const SEARCH_NAMES: Record<string, string> = { all: '全部', works: '作品', worlds: '世界草稿', chapters: '正文', characters: '人物', settings: '设定' }
-const PRODUCTION_ACTIONS: Record<string, string> = { pause: '暂停', stop: '停止并保留 Build', archive: '归档', restore: '恢复归档' }
+const PRODUCTION_ACTIONS: Record<string, string> = { pause: '暂停', stop: '停止并保留 Build', archive: '归档', restore: '恢复归档',
+  'delete-adventure-draft': '删除尚未开工的文字冒险制作草稿。保留原作品、世界和其他制作记录。',
+  'revalidate-import': '在当前作品复验导入的制作记录。保留原有用量、未完成任务和阻塞状态，不调用模型。',
+}
 const WORLD_USE_NAMES: Record<WorldPackageUse, string> = {
   'world-remix': '复制并改编世界', ttrpg: '跑团', 'character-interaction': '角色互动', 'ai-town': 'AI 小镇',
   'text-adventure': '文字冒险', avg: 'AVG', 'text-open-world': '文字开放世界',
@@ -935,7 +952,7 @@ const LOCAL_GRANT_TITLES: Partial<Record<McpGrantScope, { zh: string; en: string
   library: { zh: '本机作品与世界列表', en: 'Local library' },
   'project-create': { zh: '创建新工作区', en: 'Create a workspace' },
   'project-import': { zh: '导入新工作区', en: 'Import a new workspace' },
-  'device-appearance': { zh: '本机界面外观', en: 'Device appearance' },
+  'device-appearance': { zh: '本机外观、阅读与跑团试用设置', en: 'Device appearance, reading and tabletop preview' },
   'device-model-config': { zh: '本机模型连接与预设', en: 'Local model connections and presets' },
   'device-account': { zh: '本机登录和账号', en: 'Local sign-in and account' },
   'device-client-update': { zh: '桌面客户端更新', en: 'Desktop client updates' },
@@ -1002,6 +1019,7 @@ const MODEL_SETTING_NAMES = {
   'preset-rename': { zh: '重命名预设', en: 'Rename preset' },
   'preset-delete': { zh: '删除预设', en: 'Delete preset' },
   'task-route': { zh: '修改任务路由', en: 'Change task routing' },
+  'atlas-image': { zh: '配置地图图片连接', en: 'Configure the map image connection' },
   'cover-preset': { zh: '修改封面连接预设', en: 'Change the cover connection preset' },
   temperature: { zh: '修改采样温度', en: 'Change temperature' },
   'team-budget': { zh: '修改 Agent 团队预算', en: 'Change Agent team budget' },
@@ -1017,6 +1035,10 @@ const APPEARANCE_NAMES = {
   language: { zh: '语言', en: 'Language' },
   theme: { zh: '主题外观', en: 'Theme' },
   workspaceOpacity: { zh: '工作区底板不透明度', en: 'Workspace opacity' },
+  openTablePreview: { zh: '开放跑团试用（实验性，仅显示入口）', en: 'Experimental tabletop preview (visibility only)' },
+  narratorVoice: { zh: '新旁白声线', en: 'Voice for new narration' },
+  narrationRate: { zh: '旁白播放语速', en: 'Narration playback speed' },
+  avgReader: { zh: '本机 AVG 阅读偏好', en: 'Local AVG reader preferences' },
   editorTypography: { zh: '正文编辑器排版', en: 'Editor typography' },
   fontFamily: { zh: '正文字体', en: 'Editor font family' },
   fontSize: { zh: '正文字号', en: 'Editor font size' },
@@ -1877,11 +1899,16 @@ function ProductBlockerReview({ review, zh }: { review: McpApproval['productBloc
   const { accounting, action, buildNumber, disposition, draft, failureCode, note, originalResponse, taskKey } = review
   const actions = {
     'author-edit': zh ? '提交完整的作者修订稿' : 'Submit the complete author revision',
+    'accept-product-private-expansion': zh ? '接受以下补充并继续制作，仅限当前作品，不回写世界' : 'Accept the listed additions only for this production and continue',
+    'retry-source-review': zh ? '拒绝现有结论，要求按现有世界和方案重新审查来源' : 'Reject the finding and review the frozen sources again',
+    'confirm-character-anchors': zh ? '确认以下视觉锚点，继续图片制作' : 'Confirm these character anchors and continue image production',
+    'cancel-build': zh ? '拒绝本次方案，取消当前 Build，保留历史记录' : 'Reject this proposal and cancel the current Build, preserving its history',
     'change-capability': zh ? '调整模型能力后重试' : 'Retry after updating the model capability',
     retry: zh ? '按冻结任务输入重试' : 'Retry using the frozen task inputs',
   }
   return <div className="mt-2 max-h-64 space-y-1 overflow-auto break-words text-sm">
     <p>Build #{buildNumber} · {taskKey ?? failureCode}</p>
+    {review.decision && <pre className="whitespace-pre-wrap">{JSON.stringify(review.decision, null, 2)}</pre>}
     <p>{actions[action]}</p>
     {accounting && <div>
       <p>{disposition === 'confirmed-not-charged'
@@ -3318,6 +3345,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {approval.longformCandidate && <LongformCandidateApproval review={approval.longformCandidate} zh={zh} />}
     {approval.creation && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{zh ? CREATE_PRODUCT_NAMES[approval.creation.product] : approval.creation.product}</p>
+      {approval.creation.tabletopFormat && <p>{approval.creation.tabletopFormat === 'open'
+        ? (zh ? '新建开放跑团（试用）' : 'Create an open campaign (preview)')
+        : (zh ? '新建剧本跑团' : 'Create a scripted campaign')}</p>}
       {approval.creation.chatMode && <p>{approval.creation.chatMode === 'story-preview'
         ? (zh ? '单角色故事（技术预览）' : 'Single-character story (technical preview)') : (zh ? '经典角色聊天' : 'Classic character chat')}</p>}
       {approval.creation.targetWordCount != null && <p>{approval.creation.targetWordCount.toLocaleString()} {zh ? '目标字数' : 'target words'}</p>}
@@ -5347,7 +5377,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
         extra = await prepareMcpOnlineRoomGrant(onlineBindingKey, readMcpAccount().id)
       }
       const scope = { ...grant, ...extra }
-      const connection = await openMcpWindow(capability, scope.product, pairing, scope.product === 'world-engine' && scope.narrativePreview === true)
+      const connection = await openMcpWindow(capability, scope.product, pairing, (scope.product === 'world-engine' || scope.product === 'independent.longform') && scope.narrativePreview === true)
       if (lifetime.signal.aborted || scope.accountSession !== readMcpAccount().session || authorWindow.current !== actor) {
         void revokeMcpWindow(connection).catch(() => {})
         return
@@ -5466,7 +5496,7 @@ export function StoryForgeMcpRecruitment({ baseUrl, accessToken, scope, worldGro
   const connection = context?.connection?.app.auth.communityRecruitment
   const disconnect = context?.disconnect
   const bound = connection?.workspace?.scope
-  const browserEndpoint = baseUrl.trim().replace(/\/+$/, '')
+  const browserEndpoint = (baseUrl ?? '').trim().replace(/\/+$/, '')
   const ownerChanged = Boolean(bound && (!scope || bound.projectId !== scope.projectId || bound.worldId !== scope.worldId || bound.workId !== scope.workId
     || connection?.workspace?.worldGroupId !== worldGroupId))
   useEffect(() => {
@@ -5475,6 +5505,7 @@ export function StoryForgeMcpRecruitment({ baseUrl, accessToken, scope, worldGro
   }, [connection, browserEndpoint, ownerChanged, accessToken, disconnect])
   if (!context) return null
   if (connection) return <StoryForgeMcpSettings />
+  if (!browserEndpoint) return null
   const draft = { baseUrl, accessToken, scope, worldGroupId }
   return <section aria-label={zh ? '社区招募 MCP' : 'Community recruitment MCP'} className="mb-3 flex flex-wrap gap-2 text-sm">
     {context.remote && <McpRemotePairingFields pairing={pairing} disabled={context.busy} zh={zh} />}
@@ -5609,7 +5640,7 @@ export function StoryForgeMcpSettings({ project, accountOnly = false }: { projec
           {zh ? '授权创建新工作区' : 'Authorize workspace creation'}
         </button>
         <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-appearance') }}>
-          {zh ? '授权调整本机外观' : 'Authorize device appearance changes'}
+          {zh ? '授权调整本机外观、阅读与跑团试用设置' : 'Authorize appearance, reader and tabletop preview settings'}
         </button>
         {clientUpdatesAvailable && <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-client-update') }}>
           {zh ? '授权桌面客户端更新' : 'Authorize desktop client updates'}

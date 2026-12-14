@@ -1,5 +1,7 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { getAIConfigPresetApiKeyV1, MODEL_CONNECTION_PROBE_PROMPTS, useAIConfigStore } from '../../stores/ai-config'
+import { defaultAtlasImageConnection, readAtlasImageConnection, saveAtlasImageConnection,
+  resolveAtlasImagePresetV1, type AtlasImageConnection } from '../world-map/atlas/image-connection'
 import { IS_MODEL_DISABLED_BUILD } from '../showcase/policy'
 import { AI_TASK_KINDS } from '../ai/task-routing'
 import { isAIConfigReady } from '../ai/config-readiness'
@@ -32,7 +34,7 @@ function modelSettingState() {
   const stamp = JSON.stringify([state.config, state.embedding, state.rememberApiKey,
     state.presets.map(preset => [preset, getAIConfigPresetApiKeyV1(preset)]),
     state.activePresetId, state.workCoverPresetId, state.taskRoutes, state.agentTeamBudgetProfile,
-    state.agentContextProfiles, state.creativeQualityMode, getUsdCnyRate()])
+    state.agentContextProfiles, state.creativeQualityMode, getUsdCnyRate(), readAtlasImageConnection()])
   return { state, stamp }
 }
 
@@ -53,6 +55,14 @@ function discloseCapacity(capacity: ModelCapacityV1) {
   return { totalWindow, inputLimit, outputLimit, outputLimitSource, confidence, source, verifiedAt, expiresAt }
 }
 
+function describeAtlasConnection(state: State) {
+  const connection = readAtlasImageConnection()
+  const { presetId, model, capability, protocol } = connection
+  if (!presetId) return null
+  const preset = resolveAtlasImagePresetV1(connection, state.presets, state.config)
+  return { presetId, protocol, capability, model: safeLabel(model, preset?.apiKey) }
+}
+
 function describeSettings(state: State) {
   return {
     model: { ...modelIdentity(state.config), temperature: state.config.temperature },
@@ -62,6 +72,7 @@ function describeSettings(state: State) {
     presets: state.presets.map(preset => ({ id: preset.id, name: safeLabel(preset.name),
       ...modelIdentity(preset.config, Boolean(getAIConfigPresetApiKeyV1(preset))) })),
     taskRoutes: AI_TASK_KINDS.map(taskKind => ({ taskKind, presetId: state.taskRoutes[taskKind] ?? null })),
+    atlasImageConnection: describeAtlasConnection(state),
     coverPresetId: state.workCoverPresetId,
     rememberCredential: state.rememberApiKey,
     embedding: { ...modelIdentity(state.embedding), enabled: state.embedding.enabled },
@@ -187,6 +198,24 @@ function planChange(state: State, change: Request['change']) {
         },
       }
     }
+    case 'atlas-image': {
+      const next = change.connection ?? defaultAtlasImageConnection()
+      if (change.connection && !resolveAtlasImagePresetV1(next, state.presets, state.config)) throw mcpUnavailable()
+      const describe = (row: AtlasImageConnection) => row.presetId
+        ? [row.presetId === '$current' ? currentModel : presetLabel(row.presetId) ?? row.presetId,
+          row.protocol, row.model, row.capability].join(' / ') : '—'
+      return {
+        target: 'Atlas', current: describe(readAtlasImageConnection()), next: describe(next), affectedRoutes: [],
+        apply: () => {
+          saveAtlasImageConnection(next)
+          return () => {
+            const saved = readAtlasImageConnection()
+            return saved.presetId === next.presetId && saved.protocol === next.protocol &&
+              saved.model === next.model && saved.capability === next.capability
+          }
+        },
+      }
+    }
     case 'cover-preset': return {
       target: 'cover', current: presetLabel(state.workCoverPresetId), next: preset?.name ?? null, affectedRoutes: [],
       apply: () => {
@@ -238,7 +267,9 @@ export async function previewMcpModelSettings(auth: McpAuthorization, input: Req
   const { state } = await checkedCurrent(auth, input.expectedRevision)
   const { change } = input
   const { target, current, next, affectedRoutes } = planChange(state, change)
-  const config = change.kind === 'embedding-enabled' && change.enabled ? state.embedding : change.kind === 'preset-update' ? state.config
+  const config = change.kind === 'atlas-image' && change.connection
+    ? resolveAtlasImagePresetV1(change.connection, state.presets, state.config)
+    : change.kind === 'embedding-enabled' && change.enabled ? state.embedding : change.kind === 'preset-update' ? state.config
     : 'presetId' in change && (change.kind === 'preset-apply' || change.kind === 'task-route' || change.kind === 'cover-preset')
       ? state.presets.find(entry => entry.id === change.presetId)?.config : undefined
   let destination: string | undefined = config?.provider

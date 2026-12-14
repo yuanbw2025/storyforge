@@ -38,11 +38,10 @@ const equalSet = (a: readonly string[], b: readonly string[]) => JSON.stringify(
 
 /** Test-owned fixture translation. Gold annotations never enter model context,
  * production registries, author storage, or the reader being measured. */
-export async function seedNarrativeFamily(family: NarrativeFamily) {
+export async function seedNarrativeFamily(family: NarrativeFamily, now = 1_800_000_000_000) {
   const created = await createWorkspace({ name: family.title, genres: ['fantasy'], status: 'drafting',
     description: 'NW-0B 原创隔离评测夹具', targetWordCount: 10_000, enableMultiWorld: false,
   }, { purpose: 'world-engine', kind: 'novel', novelProfile: 'long' })
-  const now = 1_800_000_000_000
   const localIds = new Map<string, number>()
   const source = (suffix: string) => {
     const value = family.sources.find(item => item.id === `${family.id}:${suffix}`)

@@ -604,7 +604,7 @@ describe('TOW-G5-09 · Creator质量、灰盒和问题回执', () => {
         snapshotHash: (preview.result as { snapshotHash: string }).snapshotHash, change: { kind: 'calibrate' } })
       expect(pending.state).toBe('awaiting_author')
       expect(provider).not.toHaveBeenCalled()
-      await app.approve(pending.operationId!, false, { quality: { reviewCalibration: true } })
+      await app.approve(pending.operationId!, { creatorAcknowledgements: { quality: { reviewCalibration: true } } })
       const outputHash = await hashCanonicalValue(rawOutput)
       const failed = await get(pending.operationId!)
       expect(failed).toMatchObject({ state: 'failed', result: { ...target, outputHash } })

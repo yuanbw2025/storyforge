@@ -158,10 +158,15 @@ describe('ADAPT-CORE-1A · 来源冻结、stale 与生命周期', () => {
     const targetWorkCode = generateWorkCode()
     const opts = { expectedSourceHash: preview.selectionHash, targetWorkCode, keepSourceActive: true }
     await expect(createAdaptation(request, { ...opts, expectedSourceHash: 'f'.repeat(64) })).rejects.toThrow('已选来源发生变化')
-    let checks = 0
+    const checks: string[] = []
     await expect(createAdaptation(request, {
-      ...opts, assertCommitAuthority: async () => { if (++checks === 2) throw Error('author revoked this adaptation') },
+      ...opts, authority: {
+        tables: [],
+        assertBeforeChange: async () => { checks.push('before') },
+        record: async () => { checks.push('receipt'); throw Error('author revoked this adaptation') },
+      },
     })).rejects.toThrow('author revoked this adaptation')
+    expect(checks).toEqual(['before', 'receipt'])
     expect(await db.works.count()).toBe(1)
     expect(await db.adaptationProjects.count()).toBe(0)
     expect(await db.adaptationSourceUnits.count()).toBe(0)

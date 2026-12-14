@@ -94,6 +94,7 @@ export type TtrpgOpenReview = {
   name: string
   viewerKey: string
   baseSequence: number
+  deskHash?: string
   part: 'table' | 'claim-seat' | 'start' | 'continuation-options' | 'continuation-start' | 'stage-options' | 'stage-change' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'intent-generate' | 'intent-review' | 'intent-clarify' | 'intent-adopt' | 'intent-reject' | 'intent-reject-receipt' | 'model-cancel' | 'risk-decision' | 'private-choice-preview' | 'private-choice-disclose' | 'consequence-choose' | 'effect-review' | 'effect-propose' | 'effect-decide' | 'settle' | 'host-narration' | 'kp-generate' | 'kp-adopt' | 'kp-response' | 'hosting' | 'finish-turn' | 'safety'
   count?: number
   text?: string
@@ -168,7 +169,7 @@ export async function listMcpTtrpgOpenSeats(owner: Owner, sessionId: number) {
     safetyStatus: table.safetyStatus, requiredItemKeys: table.requiredItemKeys, baseSequence: head.sequence, baseStateHash: head.stateHash }
 }
 
-async function readSeat(owner: Owner, input: TableRead) {
+export async function readSeat(owner: Owner, input: TableRead) {
   const lobby = await listMcpTtrpgOpenSeats(owner, input.sessionId)
   if (lobby.baseSequence !== input.baseSequence || lobby.baseStateHash !== input.baseStateHash) throw changed()
   const seat = lobby.seats.find(item => item.viewerKey === input.viewerKey && item.role === input.role && item.claimed && item.human)
@@ -176,12 +177,12 @@ async function readSeat(owner: Owner, input: TableRead) {
   return { lobby, seat, nativeInput: { scope: owner.scope, sessionId: input.sessionId, viewerKey: seat.viewerKey } }
 }
 
-async function assertOpenViewCurrent(input: Pick<TableRead, 'sessionId' | 'baseSequence' | 'baseStateHash'>, sequence: number) {
+export async function assertOpenViewCurrent(input: Pick<TableRead, 'sessionId' | 'baseSequence' | 'baseStateHash'>, sequence: number) {
   const head = await readProductRuntimeStateVersion(input.sessionId)
   if (sequence !== input.baseSequence || head.sequence !== input.baseSequence || head.stateHash !== input.baseStateHash) throw changed()
 }
 
-function tabletopCommitAuthority(owner: Owner, auth: McpAuthorization, sessionId: number) {
+export function tabletopCommitAuthority(owner: Owner, auth: McpAuthorization, sessionId: number) {
   return async (session: ProductRuntimeSession, transaction?: Transaction) => {
     await assertWorkspaceCommitAuthority(auth, transaction)
     if (!readTtrpgOpenPreviewEnabledV1() || session.id !== sessionId || session.projectId !== owner.scope.projectId ||

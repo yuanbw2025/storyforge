@@ -92,8 +92,9 @@ describe('R-HARNESS59 / WEH-0H · 正式 AI 入口机器绑定', () => {
     // The shared detailed-outline runners retain both original bindings and add two call sites.
     // The one-click longform draft adds a plan binding and a chapter binding.
     // Full-book design and writing add two formal bindings and two dispatch sites.
-    expect(output).toContain('89 bindings / 93 calls')
-    expect(output).toContain('formal 65, auxiliary 17, evaluation 6, experimental 1')
+    // Include the native concept map, consistency review and the shared registered callers.
+    expect(output).toContain('91 bindings / 98 calls')
+    expect(output).toContain('formal 66, auxiliary 18, evaluation 6, experimental 1')
   })
 
   it('B02 binds its sole physical durable caller and refuses the old helper path or an unprepared request without a POST', async () => {

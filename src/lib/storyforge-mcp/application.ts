@@ -668,6 +668,8 @@ interface PendingRequest {
   adventureVisual?: AdventureVisualConsent
   adventureImagesRead?: Set<string>
   adventurePackage?: AdventurePackageConsent
+  factRunReviewHash?: string
+  retrievalReviewHash?: string
   ttrpgDraftReviewHash?: string
   townAuthoring?: TownAuthoringConsent
   townBuild?: TownBuildConsent
@@ -730,7 +732,7 @@ export interface McpApproval {
   mapMode?: 'voronoi' | 'atlas'
   candidate?: { runId: number; hash: string }
   candidateDraftSave?: McpCandidateDraftSaveReview
-  creation?: { product: string; description?: string; targetWordCount?: number; chatMode?: 'classic' | 'story-preview' }
+  creation?: { product: string; description?: string; targetWordCount?: number; chatMode?: 'classic' | 'story-preview'; tabletopFormat?: 'scripted' | 'open' }
   worldRevision?: { hash: string; sections?: string[] }
   format?: string
   view?: string
@@ -1283,6 +1285,7 @@ export class McpApplication {
       candidateDraftSave: candidateDraftSave?.review,
       creation: command.name === 'storyforge_workspace_create' ? {
         product: command.args.product, description: command.args.description, targetWordCount: command.args.targetWordCount,
+        tabletopFormat: command.args.product === 'ttrpg' ? command.args.tabletopFormat ?? 'scripted' : undefined,
         chatMode: command.args.product === 'character-interaction' ? command.args.chatMode ?? 'classic' : undefined,
       } : undefined,
       worldRevision: 'revisionHash' in command.args ? {
@@ -2430,6 +2433,18 @@ export class McpApplication {
         case 'storyforge_work_knowledge_projection_status': {
           const { projectMcpChapterKnowledge } = await import('./knowledge')
           result = { state: 'available', result: (await projectMcpChapterKnowledge(owner!, command.args)).summary }
+          break
+        }
+        case 'storyforge_work_retrieval_status': {
+          const { readMcpRetrievalStatus } = await import('./retrieval')
+          result = { state: 'available', result: await readMcpRetrievalStatus(owner!) }
+          break
+        }
+        case 'storyforge_work_annotation_get':
+        case 'storyforge_work_constitution_get': {
+          const { inspectMcpFactRun } = await import('./fact-runs')
+          result = { state: 'available', result: await inspectMcpFactRun(owner!, this.auth,
+            command.name === 'storyforge_work_annotation_get' ? 'annotation' : 'constitution', command.args.runId) }
           break
         }
         case 'storyforge_fact_list': {
@@ -4296,6 +4311,22 @@ export class McpApplication {
       const { recoverMcpKnowledgeWrite } = await import('./knowledge')
       const result = await recoverMcpKnowledgeWrite(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.nativeTableDesk && !this.executing.has(row.id) && ['running', 'needs_verification'].includes(row.state)) {
+      const { recoverMcpDesk } = await import('./ttrpg-desks')
+      const result = await recoverMcpDesk(await readAuthorizedWorkspace(this.auth), row.nativeTableDesk)
+      if (result) return { state: 'committed', operationId: row.id, result }
+    }
+    if (row.nativeFactRun && !this.executing.has(row.id) && ['running', 'needs_verification'].includes(row.state)) {
+      const { recoverMcpFactRun } = await import('./fact-runs')
+      const result = await recoverMcpFactRun(await readAuthorizedWorkspace(this.auth), this.auth, row.nativeFactRun)
+      return { ...result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_work_retrieval_policy' || row.name === 'storyforge_work_retrieval_index'
+      || row.name === 'storyforge_fact_candidate_import') {
+      const { recoverMcpRetrievalChange } = await import('./retrieval')
+      const native = await recoverMcpRetrievalChange(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { operationId: row.id, state: 'committed', result: native }
     }
     if (row.name === 'storyforge_fact_decide') {
       const { recoverMcpFactDecision } = await import('./facts')
@@ -6265,6 +6296,9 @@ export class McpApplication {
         : { field: { label: '作品简介', value: readMcpWorkInfoDescription(owner, command.args.expectedUpdatedAt) } }
     }
     if (command.name === 'storyforge_workspace_create') {
+      if (command.args.tabletopFormat !== undefined && command.args.product !== 'ttrpg') {
+        throw new McpActionError('invalid_input', 'Only tabletop projects have a campaign format.')
+      }
       if (command.args.chatMode !== undefined && command.args.product !== 'character-interaction') {
         throw new McpActionError('invalid_input', 'Character chat mode applies only to a character chat workspace.')
       }
@@ -7724,6 +7758,26 @@ export class McpApplication {
       const { projectMcpChapterKnowledge } = await import('./knowledge')
       const { summary } = await projectMcpChapterKnowledge(await readAuthorizedWorkspace(this.auth), command.args, command.args.expectedRevision)
       pending.knowledge = { action: 'projection', character: summary.characterName, chapter: summary.chapterTitle, count: summary.count }
+    }
+    if (command.name === 'storyforge_work_constitution_generate' || command.name === 'storyforge_work_constitution_read'
+      || command.name === 'storyforge_work_constitution_change' || command.name === 'storyforge_work_annotation_generate'
+      || command.name === 'storyforge_work_annotation_read' || command.name === 'storyforge_work_annotation_change') {
+      const { reviewMcpFactRun } = await import('./fact-runs')
+      const planned = await reviewMcpFactRun(await readAuthorizedWorkspace(this.auth), this.auth, command)
+      pending.factRunReviewHash = planned.hash
+      pending.target = planned.review.title
+      pending.model = planned.model
+      pending.authorText = { field: { label: '事实与注释 / Facts and annotations', value: JSON.stringify(planned.review, null, 2) } }
+    }
+    if (command.name === 'storyforge_work_retrieval_read' || command.name === 'storyforge_work_retrieval_policy'
+      || command.name === 'storyforge_work_retrieval_index' || command.name === 'storyforge_fact_memory_export'
+      || command.name === 'storyforge_fact_candidate_import') {
+      const { reviewMcpRetrieval } = await import('./retrieval')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const review = await reviewMcpRetrieval(owner, command)
+      pending.retrievalReviewHash = hashCanonicalValueInTransactionV1(review)
+      pending.target = owner.work.title
+      pending.authorText = { field: { label: '资料库与事实 / Retrieval and facts', value: JSON.stringify(review, null, 2) } }
     }
     if (command.name === 'storyforge_fact_read' || command.name === 'storyforge_fact_decide') {
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -9413,6 +9467,13 @@ export class McpApplication {
       pending.target = review.title
       pending.ttrpgSave = review
     }
+    if (command.name === 'storyforge_ttrpg_open_desk_read' || command.name === 'storyforge_ttrpg_open_desk_change'
+      || command.name === 'storyforge_ttrpg_open_patch_export') {
+      const { prepareMcpDesk } = await import('./ttrpg-desks')
+      const plan = await prepareMcpDesk(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = plan.review.title
+      pending.ttrpgOpen = plan.review
+    }
     if (command.name === 'storyforge_ttrpg_open_table_read' || command.name === 'storyforge_ttrpg_open_discussion_read') {
       const { readMcpTtrpgOpenTable, readMcpTtrpgOpenDiscussion } = await import('./ttrpg-open')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -10302,6 +10363,7 @@ export class McpApplication {
     let localViewChanged = false
     let voiceStarted = false
     const controller = command.name === 'storyforge_world_map_paint_generate' || command.name === 'storyforge_work_chapter_organization_start'
+      || command.name === 'storyforge_work_constitution_generate' || command.name === 'storyforge_work_annotation_generate'
       || command.name === 'storyforge_ttrpg_design_generate'
       || command.name === 'storyforge_world_structure_generation_start'
       || command.name === 'storyforge_work_scene_outline_workshop_generate'
@@ -10702,6 +10764,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_inspiration_start'
         || command.name === 'storyforge_work_creative_rules_run_start'
         || (command.name === 'storyforge_ttrpg_scripted_media_change' && command.args.change.kind !== 'cancel')
+        || command.name === 'storyforge_work_constitution_generate' || command.name === 'storyforge_work_annotation_generate'
         || command.name === 'storyforge_ttrpg_design_generate'
         || command.name === 'storyforge_ttrpg_campaign_proposals_generate'
         || isWorldOriginRunCommand(command, 'start')
@@ -10753,6 +10816,10 @@ export class McpApplication {
         || command.name === 'storyforge_story_core_candidate_revise'
         || command.name === 'storyforge_work_outline_write'
         || command.name === 'storyforge_work_scene_outline_write'
+        || command.name === 'storyforge_work_constitution_generate' || command.name === 'storyforge_work_annotation_generate'
+        || command.name === 'storyforge_work_constitution_change' || command.name === 'storyforge_work_annotation_change'
+        || command.name === 'storyforge_work_retrieval_policy' || command.name === 'storyforge_work_retrieval_index'
+        || command.name === 'storyforge_fact_candidate_import'
         || command.name === 'storyforge_fact_decide'
         || command.name === 'storyforge_work_knowledge_create' || command.name === 'storyforge_work_knowledge_decide'
         || command.name === 'storyforge_work_inventory_write'
@@ -12416,6 +12483,35 @@ export class McpApplication {
     if (command.name === 'storyforge_location_extraction_decide' || command.name === 'storyforge_location_extraction_end') {
       const { decideMcpLocationExtraction } = await import('./location-extraction')
       return decideMcpLocationExtraction(owner, this.auth, command.args)
+    }
+    if (command.name === 'storyforge_work_constitution_generate' || command.name === 'storyforge_work_constitution_read'
+      || command.name === 'storyforge_work_constitution_change' || command.name === 'storyforge_work_annotation_generate'
+      || command.name === 'storyforge_work_annotation_read' || command.name === 'storyforge_work_annotation_change') {
+      if (!pending.factRunReviewHash) throw mcpUnavailable()
+      const { executeMcpFactRun } = await import('./fact-runs')
+      const native = await executeMcpFactRun(owner, this.auth, command, pending.factRunReviewHash, pending.model,
+        this.cancellableRequests.get(row.id)?.controller.signal ?? this.auth.signal, async nativeFactRun => {
+          const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+            patch: { nativeRunId: nativeFactRun.runId, nativeFactRun } })
+          if (!saved) throw mcpUnavailable()
+        })
+      if (!('content' in native)) return native
+      const attachment = await this.attachments.add(new Blob([native.content], { type: 'application/json' }),
+        command.name + '.json', this.auth.signal, undefined, () => assertWorkspaceCommitAuthority(this.auth))
+      return { state: 'completed', result: { attachment } }
+    }
+    if (command.name === 'storyforge_work_retrieval_read' || command.name === 'storyforge_work_retrieval_policy'
+      || command.name === 'storyforge_work_retrieval_index' || command.name === 'storyforge_fact_memory_export'
+      || command.name === 'storyforge_fact_candidate_import') {
+      if (!pending.retrievalReviewHash) throw mcpUnavailable()
+      const { executeMcpRetrieval } = await import('./retrieval')
+      const native = await executeMcpRetrieval(owner, this.auth, command, pending.retrievalReviewHash, row.id)
+      if ('blob' in native) {
+        const attachment = await this.attachments.add(native.blob, native.filename, this.auth.signal, undefined,
+          () => assertWorkspaceCommitAuthority(this.auth))
+        return { state: 'completed', result: { attachment } }
+      }
+      return { state: 'committed', result: native }
     }
     if (command.name === 'storyforge_fact_read') {
       const { readMcpFact } = await import('./facts')
@@ -15023,6 +15119,19 @@ export class McpApplication {
     if (command.name === 'storyforge_chat_player_voice_change') {
       const { changeMcpChatVoice } = await import('./chat-voice')
       return { state: 'committed', result: await changeMcpChatVoice(this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_ttrpg_open_desk_read' || command.name === 'storyforge_ttrpg_open_desk_change'
+      || command.name === 'storyforge_ttrpg_open_patch_export') {
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { applyMcpDesk } = await import('./ttrpg-desks')
+      const outcome = await applyMcpDesk(owner, this.auth, command.args, pending.ttrpgOpen, async nativeTableDesk => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeTableDesk } })
+        if (!saved) throw mcpUnavailable()
+      })
+      if (outcome.result) return { state: 'committed', result: outcome.result }
+      const attachment = await this.attachments.add(new Blob([outcome.content], { type: 'application/json' }), outcome.filename,
+        this.auth.signal, undefined, () => assertWorkspaceCommitAuthority(this.auth))
+      return { state: 'completed', result: { sessionId: command.args.sessionId, reviewHash: outcome.reviewHash, attachment } }
     }
     if (command.name === 'storyforge_ttrpg_open_table_read' || command.name === 'storyforge_ttrpg_open_discussion_read') {
       const { readMcpTtrpgOpenTable, readMcpTtrpgOpenDiscussion } = await import('./ttrpg-open')

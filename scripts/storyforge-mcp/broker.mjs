@@ -105,7 +105,7 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
         throw new McpHostError(400, 'Invalid authorization product scope.')
       }
       if (narrativePreview !== undefined && (typeof narrativePreview !== 'boolean'
-        || narrativePreview && (product !== 'world-engine' || selected !== 'workspace-author' && selected !== 'workspace-read'))) {
+        || narrativePreview && ((product !== 'world-engine' && product !== 'independent.longform') || selected !== 'workspace-author' && selected !== 'workspace-read'))) {
         throw new McpHostError(400, 'Invalid narrative preview authorization.')
       }
       if (sessions.size >= MAX_SESSIONS) throw new McpHostError(429, 'Too many active StoryForge connections.')
