@@ -260,9 +260,6 @@ describe('炉娘全书一键写作', () => {
 
   it('keeps English project instructions across a resumed book run and preserves author text', async () => {
     const previousLocale = getLang()
-    const previousUrl = location.href
-    vi.stubEnv('DEV', true)
-    history.replaceState(null, '', '/?i18nPreview=1')
     try {
       await changeLanguage('en')
       const target = await bookTarget()
@@ -290,16 +287,11 @@ describe('炉娘全书一键写作', () => {
       expect(await db.chapters.count()).toBe(0)
     } finally {
       await changeLanguage(previousLocale)
-      history.replaceState(null, '', previousUrl)
-      vi.unstubAllEnvs()
     }
   }, 30_000)
 
   it('renders the pending book caption and unknown-outcome notice in English without extra dispatch', async () => {
     const previousLocale = getLang()
-    const previousUrl = location.href
-    vi.stubEnv('DEV', true)
-    history.replaceState(null, '', '/?i18nPreview=1')
     try {
       await changeLanguage('en')
       const target = await bookTarget()
@@ -316,8 +308,6 @@ describe('炉娘全书一键写作', () => {
       expect(calls).toHaveBeenCalledTimes(1)
     } finally {
       await changeLanguage(previousLocale)
-      history.replaceState(null, '', previousUrl)
-      vi.unstubAllEnvs()
     }
   }, 30_000)
 })
