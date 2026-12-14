@@ -1,6 +1,11 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import emergency from '../../i18n/emergency.json'
+import { matchLocale } from '../../i18n/catalog'
+
 export const IS_ADVENTURE_WEB_PLAYER = import.meta.env.MODE === 'adventure-player'
-export const ADVENTURE_WEB_PLAYER_NOTICE = '这是独立游戏播放器，只运行作品内的剧情和规则，不连接 AI 服务。'
+export const ADVENTURE_WEB_PLAYER_NOTICE = IS_ADVENTURE_WEB_PLAYER && typeof document !== 'undefined'
+  ? document.getElementById('root')?.dataset.playerNotice || emergency[matchLocale(document.documentElement.lang) ?? 'en'].unavailable
+  : emergency.en.unavailable
 
 export function adventureWebPlayerStorageName(hash: string): string {
   if (!/^[a-f0-9]{64}$/.test(hash)) throw new SfProjectCopyError("/source_3870644d792dc6dfaa088ced", '游戏包身份无效，请重新导出。')

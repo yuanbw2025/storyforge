@@ -101,7 +101,7 @@ export default function TextAdventurePackagePanel(props: TextAdventurePackagePan
       if (web) {
         const response = await fetch(`${import.meta.env.BASE_URL}player/adventure-player-template.zip`, { cache: 'no-store' })
         if (!response.ok) throw new ProductProductionUiError(notice('panels60'))
-        const result = await (props.exportWebZip ?? createAdventureWebZipV1)({ candidate, template: await response.arrayBuffer() })
+        const result = await (props.exportWebZip ?? createAdventureWebZipV1)({ candidate, locale: lang, template: await response.arrayBuffer() })
         blob = result.blob
         filename = result.filename
       }

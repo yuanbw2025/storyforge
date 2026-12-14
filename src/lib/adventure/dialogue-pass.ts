@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -123,13 +125,16 @@ function issueTags(value: unknown, label: string | SfProjectCopyFragment): TextA
 }
 
 function canonicalReviewRationale(
+  locale: LangCode | undefined,
   rationale: string,
   suppliedIssueTags: TextAdventureDialogueIssueV1[],
   verdict: 'keep' | 'revise',
 ): string {
   if (verdict === 'revise' || suppliedIssueTags.every(tag => tag === 'none')) return rationale
   const unresolved = suppliedIssueTags.filter(tag => tag !== 'none')
-  const suffix = `（输入标记 ${unresolved.join('、')}，但未产生有效改写；规则保留冻结原文并交由独立质量门复验。）`
+  const tags = unresolved.join(!locale || locale === 'zh-CN' ? '、' : ', ')
+  const suffix = formatProjectCopyText(locale, '/source_e0a018990c9983a6f1d66f45',
+    `（输入标记 ${tags}，但未产生有效改写；规则保留冻结原文并交由独立质量门复验。）`, { p0: tags })
   return `${rationale.slice(0, Math.max(0, 2_000 - suffix.length))}${suffix}`
 }
 
@@ -154,6 +159,7 @@ export function parseTextAdventureDialoguePassArtifactV1(input: {
   if (input.brief.intent.productType !== 'text-adventure' || !input.brief.textAdventure) {
     fail(new SfProjectCopyText("/source_bfa150d9150211c4ae14bd1f",'对白审校只允许文字冒险产品'))
   }
+  const locale = input.brief.instructionLocale
   const row = record(input.value, 'dialoguePass')
   const ordinalCompact = row.reviewedBeatCount !== undefined
     || row.reviewedChoiceCount !== undefined
@@ -195,7 +201,7 @@ export function parseTextAdventureDialoguePassArtifactV1(input: {
         characterKey,
         voiceDistinctness: 'adequate',
         knowledgeBoundary: 'passed',
-        notes: '已纳入本幕全量逐项审校；最终声音差异由独立叙事质量门复验。',
+        notes: formatProjectCopyText(locale, '/source_329b350e7345cdf599854c01', '已纳入本幕全量逐项审校；最终声音差异由独立叙事质量门复验。'),
       }))
     : (() => {
         const parsed = array(
@@ -283,7 +289,7 @@ export function parseTextAdventureDialoguePassArtifactV1(input: {
         // of emitting the former invalid keep + issueTags combination.
         issueTags: verdict === 'keep'
           ? ['none'] as TextAdventureDialogueIssueV1[] : suppliedIssueTags,
-        rationale: canonicalReviewRationale(rationale, suppliedIssueTags, verdict),
+        rationale: canonicalReviewRationale(locale, rationale, suppliedIssueTags, verdict),
         revisedText,
       }
     })
@@ -309,7 +315,7 @@ export function parseTextAdventureDialoguePassArtifactV1(input: {
     speakerKey: sourceBeatByKey.get(beatKey)!.speakerKey,
     verdict: 'keep' as const,
     issueTags: ['none'] as TextAdventureDialogueIssueV1[],
-    rationale: '已逐条审校并保留冻结原文。',
+    rationale: formatProjectCopyText(locale, '/source_aa70a472f674981d6325e44b', '已逐条审校并保留冻结原文。'),
     revisedText: sourceBeatByKey.get(beatKey)!.text,
   })
   // Dialogue Editor owns wording, never dialogue identity. A frequent model
@@ -338,7 +344,7 @@ export function parseTextAdventureDialoguePassArtifactV1(input: {
     beatReviews = beatReviews.map(review => {
       if (!rejectedCopyBeatKeys.has(review.beatKey)) return review
       const sourceBeat = sourceBeatByKey.get(review.beatKey)!
-      const suffix = '（该改写与另一说话人的对白发生整句复制；规则已拒绝改写并保留冻结原文。）'
+      const suffix = formatProjectCopyText(locale, '/source_df85f6ad9e9d374002cfd380', '（该改写与另一说话人的对白发生整句复制；规则已拒绝改写并保留冻结原文。）')
       return {
         ...review,
         verdict: 'keep' as const,
@@ -409,7 +415,7 @@ export function parseTextAdventureDialoguePassArtifactV1(input: {
         verdict,
         issueTags: verdict === 'keep'
           ? ['none'] as TextAdventureDialogueIssueV1[] : suppliedIssueTags,
-        rationale: canonicalReviewRationale(rationale, suppliedIssueTags, verdict),
+        rationale: canonicalReviewRationale(locale, rationale, suppliedIssueTags, verdict),
         revisedText,
         revisedDescription,
       }
@@ -437,11 +443,13 @@ export function parseTextAdventureDialoguePassArtifactV1(input: {
     choiceKey,
     verdict: 'keep' as const,
     issueTags: ['none'] as TextAdventureDialogueIssueV1[],
-    rationale: '已逐条审校并保留冻结原文。',
+    rationale: formatProjectCopyText(locale, '/source_aa70a472f674981d6325e44b', '已逐条审校并保留冻结原文。'),
     revisedText: sourceChoiceByKey.get(choiceKey)!.text,
     revisedDescription: sourceChoiceByKey.get(choiceKey)!.description,
   })
 
+  const revisedBeats = beatReviews.filter(review => review.verdict === 'revise').length
+  const revisedChoices = parsedChoiceReviews.filter(review => review.verdict === 'revise').length
   return {
     schema: 'storyforge.text-adventure-dialogue-pass-artifact',
     version: 1,
@@ -450,7 +458,9 @@ export function parseTextAdventureDialoguePassArtifactV1(input: {
     beatReviews,
     choiceReviews,
     summary: ordinalCompact
-      ? `已逐项审校 ${source.beats.length} 条对白与 ${source.choices.length} 个玩家选择；实际修订 ${beatReviews.filter(review => review.verdict === 'revise').length} 条对白、${parsedChoiceReviews.filter(review => review.verdict === 'revise').length} 个选择，未完成的修订建议保留问题标签供独立质量门复验。`
+      ? formatProjectCopyText(locale, '/source_47189e52f887ff14d72c6177',
+          `已逐项审校 ${source.beats.length} 条对白与 ${source.choices.length} 个玩家选择；实际修订 ${revisedBeats} 条对白、${revisedChoices} 个选择，未完成的修订建议保留问题标签供独立质量门复验。`,
+          { p0: source.beats.length, p1: source.choices.length, p2: revisedBeats, p3: revisedChoices })
       : text(row.summary, 'summary', 4_000),
   }
 }

@@ -1,11 +1,12 @@
 import { beforeEach, expect, it, vi } from 'vitest'
+import emergency from '../../src/i18n/emergency.json'
 
 const { prepare, mount, boundary, events } = vi.hoisted(() => ({
   prepare: vi.fn<(locale: string) => Promise<void>>(), mount: vi.fn<() => Promise<void>>(),
   boundary: vi.fn(), events: [] as string[],
 }))
 vi.mock('../../src/i18n/project-copy', () => ({ prepareProjectCopyLocale: prepare }))
-vi.mock('../../src/i18n/browser-locale', () => ({ readInitialBrowserLocale: () => 'en' }))
+vi.mock('../../src/i18n/browser-locale', () => ({ prepareStartupLocale: async () => 'en' }))
 vi.mock('../../src/lib/showcase/bootstrap', () => ({ installShowcaseBoundary: boundary }))
 vi.mock('../../src/lib/adventure/web-player-policy', () => ({
   adventureWebPlayerIdentity: () => 'isolated-player', adventureWebPlayerStorageName: () => 'isolated-player-storage',
@@ -30,7 +31,7 @@ it('prepares the selected player resources inside its storage boundary before im
     return new Promise<void>(resolve => { release = resolve })
   })
   await import('../../src/adventure-web-entry')
-  expect(prepare).toHaveBeenCalledWith('en')
+  await vi.waitFor(() => expect(prepare).toHaveBeenCalledWith('en'))
   expect(events).toEqual(['boundary', 'prepare'])
   expect(mount).not.toHaveBeenCalled()
   release()
@@ -44,5 +45,6 @@ it('does not mount or change stored author values after a player resource failur
   await import('../../src/adventure-web-entry')
   await vi.waitFor(() => expect(document.getElementById('root')?.getAttribute('role')).toBe('alert'))
   expect(mount).not.toHaveBeenCalled()
+  expect(document.getElementById('root')?.textContent).toBe(emergency.en.unavailable)
   expect(localStorage.getItem('isolated-author-marker')).toBe('Auteur / 原始内容')
 })

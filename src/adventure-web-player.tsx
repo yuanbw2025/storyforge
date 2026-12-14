@@ -12,6 +12,7 @@ import { installAdventureWebPackageV1 } from './lib/adventure/web-player-install
 import { applyStoryForgeTheme, resolveStoryForgeTheme } from './lib/theme-bootstrap'
 import './index.css'
 import { initializeLanguage } from './i18n'
+import { getProjectCopy } from './i18n/project-copy-browser'
 
 function WebPlayer({ game }: { game: Awaited<ReturnType<typeof installAdventureWebPackageV1>> }) {
   const [sessionId, setSessionId] = useState<number | null>(() => {
@@ -30,7 +31,7 @@ export async function mountAdventureWebPlayer() {
   initializeLanguage()
   applyStoryForgeTheme(resolveStoryForgeTheme(null))
   const root = document.getElementById('root')!
-  root.textContent = '正在读取剧情与图片，首次打开需要稍候…'
+  root.textContent = getProjectCopy().text('/source_9553983b59f72ab39db57c1f')
   const bytes = await readAdventureWebFileV1('game.json', MAXIMUM_ADVENTURE_WEB_METADATA_BYTES_V1)
   const candidate = await readAdventureWebPackageV1(JSON.parse(new TextDecoder().decode(bytes)), adventureWebPlayerIdentity(), readAdventureWebFileV1)
   validateRegistry()

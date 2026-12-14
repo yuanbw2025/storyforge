@@ -32,7 +32,11 @@ describe('website experience boundaries', () => {
   it.each(['showcase', 'adventure-player'])('refuses configuration and explicit AI credentials in %s', async mode => {
     const meta = document.createElement('meta')
     meta.name = 'storyforge-game'; meta.content = 'a'.repeat(64); document.head.append(meta)
-    const notice = mode === 'showcase' ? '官网体验版' : '独立游戏播放器'
+    const root = document.createElement('div')
+    root.id = 'root'
+    root.dataset.playerNotice = 'Standalone player offline'
+    document.body.append(root)
+    const notice = mode === 'showcase' ? '官网体验版' : root.dataset.playerNotice
     vi.stubEnv('MODE', mode)
     vi.resetModules()
     const fetchSpy = vi.spyOn(globalThis, 'fetch')
@@ -55,6 +59,7 @@ describe('website experience boundaries', () => {
       await expect(embedTexts(['private'], embedding)).rejects.toThrow(notice)
       expect(fetchSpy).not.toHaveBeenCalled()
     } finally {
+      root.remove()
       meta.remove()
       fetchSpy.mockRestore()
       vi.unstubAllEnvs()

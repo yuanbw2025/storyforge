@@ -2519,7 +2519,8 @@ function parseNarrative(
     }
     repairedChoices.push({
       choiceKey, sourceNodeKey: entryNodeKey, targetNodeKey: target.key,
-      text: `转向：${target.title}`, description: target.summary, unavailableReason: '',
+      text: sfDefaultSourceText(brief.instructionLocale, '/source_ce4cfbabcf7cde4cdd4fed07', `转向：${target.title}`, { p0: target.title }),
+      description: target.summary, unavailableReason: '',
       displayConditionJson: '{}', availableConditionJson: '{}', effectsJson: '[]',
       tags: ['recovered-draft'], order: 900_000 + recoveryIndex,
     })

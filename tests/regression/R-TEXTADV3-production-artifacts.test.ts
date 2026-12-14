@@ -1,3 +1,4 @@
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
 import { describe, expect, it } from 'vitest'
 import type { ProductProductionBriefV3 } from '../../src/lib/types'
 import {
@@ -632,7 +633,7 @@ describe('TEXTADV-3 · 专业生产工件合同', () => {
     })).toThrow('偏离冻结目标「取得记录」')
   })
 
-  it('三幕 Scene Writer 只能填写冻结槽位，并由确定性装配器生成唯一叙事图', () => {
+  it('三幕 Scene Writer 只能填写冻结槽位，并由确定性装配器生成唯一叙事图', async () => {
     const inputBrief = brief()
     const story = storyBible()
     const cast = castBible()
@@ -720,7 +721,7 @@ describe('TEXTADV-3 · 专业生产工件合同', () => {
     expect(compactDialoguePass.beatReviews).toHaveLength(dialogueBeats.length)
     expect(compactDialoguePass.choiceReviews).toHaveLength(choices.length)
     expect(compactDialoguePass.choiceReviews.every(review => review.verdict === 'keep')).toBe(true)
-    const ordinalCompactDialoguePass = parseTextAdventureDialoguePassArtifactV1({
+    const ordinalReview = {
       value: {
         schema: dialoguePassValue.schema, version: dialoguePassValue.version,
         actKey: dialoguePassValue.actKey,
@@ -734,12 +735,25 @@ describe('TEXTADV-3 · 专业生产工件合同', () => {
         choiceReviews: [],
       },
       brief: inputBrief, cast, bundles: [bundles[0]],
-    })
+    }
+    const ordinalCompactDialoguePass = parseTextAdventureDialoguePassArtifactV1(ordinalReview)
     expect(ordinalCompactDialoguePass.beatReviews).toHaveLength(dialogueBeats.length)
     expect(ordinalCompactDialoguePass.beatReviews[0].verdict).toBe('revise')
     expect(ordinalCompactDialoguePass.choiceReviews.every(review => review.verdict === 'keep')).toBe(true)
     expect(ordinalCompactDialoguePass.characterAssessments).toHaveLength(1)
     expect(ordinalCompactDialoguePass.summary).toContain(`已逐项审校 ${dialogueBeats.length} 条对白`)
+    await prepareProjectCopyLocale('en')
+    const english = parseTextAdventureDialoguePassArtifactV1({
+      ...ordinalReview, brief: { ...inputBrief, instructionLocale: 'en' },
+    })
+    const copy = projectCopyTranslator('en')
+    expect(english.summary).toBe(copy.text('/source_47189e52f887ff14d72c6177', {
+      p0: dialogueBeats.length, p1: choices.length, p2: 1, p3: 0,
+    }))
+    expect(english.characterAssessments[0].notes).toBe(copy.text('/source_329b350e7345cdf599854c01'))
+    expect(english.choiceReviews[0].rationale).toBe(copy.text('/source_aa70a472f674981d6325e44b'))
+    expect(english.beatReviews[0]).toEqual(ordinalCompactDialoguePass.beatReviews[0])
+    expect(english.choiceReviews[0].revisedText).toBe(choices[0].text)
     const reorderedDialoguePass = parseTextAdventureDialoguePassArtifactV1({
       value: {
         ...dialoguePassValue,
