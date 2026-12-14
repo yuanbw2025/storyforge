@@ -1,3 +1,5 @@
+import { mediaReviewRow } from '../../i18n/product-media-failure'
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { avgCompiledImageInstructionsV1 } from './media-instructions'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
@@ -81,12 +83,14 @@ export async function readAvgHistoricalImageCandidatesV4(input:Omit<AvgHistorica
   for(const requirement of resolved.definition.mediaBatch.requirements){
     const rows=await db.productBuildArtifacts.where('[buildId+artifactKey]').equals([build.id!,avgRawMediaArtifactKeyV1(requirement.requirementKey)])
       .filter(r=>r.status==='accepted'&&r.controlEpoch===controlEpoch).toArray()
-    if(!rows.length){candidates.push({requirement,available:false as const,issue:'本版暂无可核对的原图记录'});continue}
+    if(!rows.length){candidates.push(mediaReviewRow({ requirement, available: false as const }, { issue: new ProjectCopyText('/source_c8abc98e86933ea20166827e', '本版暂无可核对的原图记录') }));continue}
     try{
       if(rows.length!==1)throw new SfProjectCopyError("/source_f39e392646f6dcd2da0d2a9e", '[avg-visual-history] 原图版本不唯一')
       const image=await inspectHistoricalRaw(resolved,ref(rows[0]))
       candidates.push({requirement,available:true as const,asset:image.asset,raw:ref(image.raw),reuseSource:await avgVisualRawReuseDescriptorV4(image),costUsd:image.payload.provider.costUsd})
-    }catch(error){candidates.push({requirement,available:false as const,issue:error instanceof Error?error.message:'原图来源未通过核验'})}
+    }catch(error){candidates.push(mediaReviewRow({ requirement, available: false as const }, {
+        issue: error instanceof Error ? error : new ProjectCopyText('/source_8468d3d8254129d4820013dc', '原图来源未通过核验'),
+      }))}
   }
   await assertFresh(resolved)
   const {scope:_scope,productionId:_production,...previewBoundary}=boundary

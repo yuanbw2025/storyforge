@@ -597,7 +597,7 @@ export default function ProductProductionStudio(props: {
   const sourceAdmissionKeyRef = useRef(sourceAdmissionKey)
   sourceAdmissionKeyRef.current = sourceAdmissionKey
   const [sourceAdmission, setSourceAdmission] = useState<{
-    key: string; kind: 'checking' | 'world-release' | 'novel' | 'not-applicable' | 'error'; error?: string
+    key: string; kind: 'checking' | 'world-release' | 'novel' | 'not-applicable' | 'error'; error?: ProjectUiMessage
   }>({ key: '', kind: 'checking' })
   const selectedSourceBelongsToScope = details?.production.id === selectedProductionId
     && details?.production.projectId === props.scope.projectId
@@ -620,7 +620,7 @@ export default function ProductProductionStudio(props: {
         if (active && sourceAdmissionKeyRef.current === sourceAdmissionKey) setSourceAdmission({ key: sourceAdmissionKey, kind })
       }).catch(cause => {
         if (active && sourceAdmissionKeyRef.current === sourceAdmissionKey) setSourceAdmission({ key: sourceAdmissionKey,
-          kind: 'error', error: cause instanceof Error ? cause.message : String(cause) })
+          kind: 'error', error: projectUiFailure(cause) })
       })
     return () => { active = false }
   }, [sourceAdmissionKey, selectedSourceBelongsToScope, details?.production.productType, selectedProductionId,
@@ -2026,7 +2026,7 @@ export default function ProductProductionStudio(props: {
   })
   const chatVisualAvailability = (() => {
     try {return {count: chatVisualMediaProfileV1(props.chatSetup?.settings, 'key-scenes').imageCount, issue: ''}}
-    catch (cause) {return {count: 0, issue: cause instanceof Error ? cause.message.replace(/^\[chat-visual-intent\] /, '') : String(cause)}}
+    catch (cause) {return {count: 0, issue: projectUiMessageText(projectUiFailure(cause), lang).replace(/^\[chat-visual-intent\] /, '')}}
   })()
   const requestedImageReady = (qualityProfile !== 'commercial-candidate' && productType !== 'character-interaction')
     || !['avg', 'ttrpg', 'ai-town', 'text-adventure', 'character-interaction'].includes(productType)
@@ -2222,7 +2222,7 @@ export default function ProductProductionStudio(props: {
           {sourceNewWorkBlocked && <p role="status" data-testid="text-open-world-source-admission-notice" className="mt-3 rounded border border-warning/40 bg-warning/5 p-3 text-xs leading-6">{historicalNovelReadOnly
             ? productText('historicalWorldSourceRequired')
             : sourceAdmission.key === sourceAdmissionKey && sourceAdmission.kind === 'error'
-              ? productText('production506', { p0: String(sourceAdmission.error) })
+              ? productText('production506', { p0: projectUiMessageText(sourceAdmission.error ?? '', lang) })
               : productText('production507')} {productText('production508')}</p>}
           {historicalNovelReadOnly && details.production.currentProductReleaseId != null && <button type="button" disabled={busy}
             onClick={exportCommunityGame} className="mt-3 rounded border border-border px-3 py-2 text-xs">{productText('production509')}</button>}

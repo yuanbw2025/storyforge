@@ -1,3 +1,7 @@
+import { changeLanguage, setLang } from '../../src/i18n'
+import { mediaReviewRow, mediaReviewText } from '../../src/i18n/product-media-failure'
+import { ProjectCopyError, ProjectCopyText } from '../../src/i18n/project-copy-value'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import { act } from 'react'
 import { createRoot,type Root } from 'react-dom/client'
 import { afterEach,beforeEach,describe,expect,it,vi } from 'vitest'
@@ -25,6 +29,28 @@ async function click(host:HTMLElement,label='读取原图与来源'){
   expect(button).toBeDefined();await act(async()=>{button!.click();await vi.dynamicImportSettled()})
 }
 describe('AVG explicit stopped image source panel',()=>{
+  it('updates unavailable-source and retry notices without rereading an image or changing the original report', async () => {
+    const issue = new ProjectCopyText('/source_c8abc98e86933ea20166827e', '本版暂无可核对的原图记录')
+    const blocker = new ProjectCopyError('/source_4dd8caaec3143723f1327de4', '尚无准确加工结果')
+    const row = mediaReviewRow({ available: false, requirement: result().candidates[0].requirement }, { issue, retryBlocker: blocker })
+    const raw = JSON.stringify(row)
+    readers.history.mockResolvedValue({ ...result(), candidates: [row] })
+    const {host} = await mount()
+    await click(host)
+    try {
+      for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+        await act(async () => { await changeLanguage(locale) })
+        const copy = projectCopyTranslator(locale)
+        expect(host.textContent).toContain(copy.text('/source_c8abc98e86933ea20166827e'))
+        expect(mediaReviewText(row, 'retryBlocker', locale)).toBe(copy.text('/source_4dd8caaec3143723f1327de4'))
+        expect(mediaReviewText(structuredClone(row), 'issue', locale)).toBe(issue.original)
+      }
+      expect(JSON.stringify(row)).toBe(raw)
+      expect(readers.history).toHaveBeenCalledOnce()
+      expect(fetch).not.toHaveBeenCalled()
+    } finally { setLang('zh-CN') }
+  })
+
   it('reads only on demand, retains unknown original fees and provides no generation/adoption controls',async()=>{
     readers.history.mockResolvedValue(result())
     const {host}=await mount();expect(readers.history).not.toHaveBeenCalled()

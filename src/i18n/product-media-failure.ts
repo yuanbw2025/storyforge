@@ -20,6 +20,31 @@ export function mediaFailureReason(failure: Failure): Reason | string {
   return reasons.get(failure) ?? failure.reason
 }
 
+type ReviewField = 'issue' | 'retryBlocker' | 'processingIssue'
+const reviewReasons = new WeakMap<object, Partial<Record<ReviewField, Reason>>>()
+
+/** Keep the public strings and availability checks of image and voice reviews.
+ * The transient row carries only the software diagnostics it actually received. */
+export function mediaReviewRow<T extends object, K extends ReviewField>(
+  row: T, fields: Record<K, unknown>, style: 'message' | 'string' = 'message',
+): T & Record<K, string> {
+  const result = { ...row } as T & Record<K, string>
+  const notes: Partial<Record<ReviewField, Reason>> = {}
+  for (const key of Object.keys(fields) as K[]) {
+    const value = fields[key]
+    const text = style === 'message' && value instanceof Error ? value.message : String(value)
+    Object.assign(result, { [key]: text })
+    if (value instanceof ProjectCopyFragment || value instanceof LocalizedDomainError) notes[key] = value
+  }
+  if (Object.keys(notes).length) reviewReasons.set(result, notes)
+  return result
+}
+
+export function mediaReviewText<K extends ReviewField>(row: Record<K, string>, key: K, locale: LangCode): string {
+  const issue = reviewReasons.get(row)?.[key]
+  return issue ? issue.formatNative(locale) : row[key]
+}
+
 export class MediaFailureList extends ProjectCopyFragment {
   constructor(private readonly failures: readonly Failure[]) {
     super(failures.map(f => f.assetKey + '：' + f.reason).join('；'))

@@ -1,3 +1,5 @@
+import { useTranslation } from '../../i18n'
+import { mediaReviewText } from '../../i18n/product-media-failure'
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -45,6 +47,7 @@ export default function VoiceRecoveryPanel({ scope, view, disabled, visible, onP
 }) {
   const sfProjectCopy2 = useSfProjectCopy2()
 
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const build = view.details?.build, productionId = view.details?.production.id, stored = view.details?.executionBrief?.avgAssembly
@@ -101,8 +104,8 @@ export default function VoiceRecoveryPanel({ scope, view, disabled, visible, onP
         {visible && voiceOpen === item.requirementKey && <RecoveryVoiceAudio key={`${build.id}:${item.requirementKey}:${item.contentHash}`} scope={scope} productionId={productionId} item={item} disabled={disabled} onSeen={markVoiceSeen} />}
         <label><SfProjectMessage id="/source_2c9a5273ae8e893867c727c5" params={{p0: (<input type="checkbox" checked={voices.includes(item.requirementKey)} disabled={disabled || seenVoices[item.requirementKey] !== item.contentHash}
           onChange={e => { setVoices(e.target.checked ? [...voices, item.requirementKey] : voices.filter(k => k !== item.requirementKey)); changed() }} />)}} /></label>
-      </> : <p><SfProjectMessage id="/source_beab314548cd70def0dd0519" params={{p0: (item.issue)}} /></p>}
-      {!voices.includes(item.requirementKey) && item.retryBlocker && <p role="alert">{item.retryBlocker}</p>}
+      </> : <p><SfProjectMessage id="/source_beab314548cd70def0dd0519" params={{p0: (mediaReviewText(item, 'issue', lang))}} /></p>}
+      {!voices.includes(item.requirementKey) && item.retryBlocker && <p role="alert">{mediaReviewText(item, 'retryBlocker', lang)}</p>}
     </article>)}
     {options?.images && <section aria-label={sfProjectCopy.text("/source_ecfc20db54e071781e7b825a")}><h5><SfProjectMessage id="/source_bc6a94dbbb974f6eef4b2847" /></h5>
       {options.images.items.map(item => <article key={item.requirementKey}><strong>{item.name}</strong>
@@ -112,8 +115,8 @@ export default function VoiceRecoveryPanel({ scope, view, disabled, visible, onP
             onObserved={() => setSeenImages(old => old[item.requirementKey] === item.proof!.contentHash ? old : { ...old, [item.requirementKey]: item.proof!.contentHash })} />}
           <label><SfProjectMessage id="/source_de5eb7f58ae6f75d291d324f" params={{p0: (<input type="checkbox" checked={images.includes(item.requirementKey)} disabled={disabled || seenImages[item.requirementKey] !== item.proof.contentHash}
             onChange={e => { setImages(e.target.checked ? [...images, item.requirementKey] : images.filter(k => k !== item.requirementKey)); changed() }} />), p1: (item.name)}} /></label>
-        </> : <p><SfProjectMessage id="/source_1f66d233b231a485261fd0a3" params={{p0: (item.issue)}} /></p>}
-        {!images.includes(item.requirementKey) && item.retryBlocker && <p role="alert">{item.retryBlocker}</p>}
+        </> : <p><SfProjectMessage id="/source_1f66d233b231a485261fd0a3" params={{p0: (mediaReviewText(item, 'issue', lang))}} /></p>}
+        {!images.includes(item.requirementKey) && item.retryBlocker && <p role="alert">{mediaReviewText(item, 'retryBlocker', lang)}</p>}
       </article>)}
     </section>}
     <p><SfProjectMessage id="/source_c3e48acd2236528dfbb35787" params={{p0: (voices.length), p1: (voiceReruns.length), p2: (images.length), p3: (imageRequestCount)}} /></p>

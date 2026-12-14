@@ -1,3 +1,5 @@
+import { useTranslation } from '../../i18n'
+import { mediaReviewText } from '../../i18n/product-media-failure'
 import { ProjectCopyText as SfProjectCopyText2 } from "../../i18n/project-copy-value"
 import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -28,6 +30,7 @@ export default function HistoricalImagePanel({scope,view,disabled=false,onAction
 
   const sfProjectCopy2 = useSfProjectCopy2()
 
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const details=view.details!,build=details.build!
@@ -83,7 +86,7 @@ export default function HistoricalImagePanel({scope,view,disabled=false,onAction
           <button className="lf-action" onClick={()=>setExpanded(expanded===candidate.requirement.requirementKey?'':candidate.requirement.requirementKey)}>{expanded===candidate.requirement.requirementKey?<SfProjectMessage2 id="/source_869b2522bb0c2afbad893ec8" />:<SfProjectMessage2 id="/source_3bf80228de8cb64171a5a76e" />}</button>
           {expanded===candidate.requirement.requirementKey&&<MediaAssetPreview scope={scope} productionId={details.production.id!} asset={candidate.asset}
             raw={{requirementKey:candidate.requirement.requirementKey,version:candidate.raw.version,contentHash:candidate.raw.contentHash,historical:snapshot.boundary,historicalSource:candidate.reuseSource}}/>}
-        </>:<p>{candidate.issue}</p>}
+        </>:<p>{mediaReviewText(candidate, 'issue', lang)}</p>}
       </article>)}
     </>}
     {canSelect&&<><p><SfProjectMessage id="/source_f9bf21b7f98fff8edf1f9b50" params={{p0: (selected.length), p1: (next!.avgVisualPlanning!.scope.templates.length-selected.length)}} /></p>

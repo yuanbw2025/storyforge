@@ -1,3 +1,4 @@
+import { mediaReviewRow } from '../../i18n/product-media-failure'
 import { productionCommandError } from '../../i18n/production-command'
 import { formatProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
@@ -343,10 +344,11 @@ export async function readAvgImageRecoveryOptionsV1(scope:WorkspaceScope,product
   if(!build?.id||!a||build.previewHash||!['cancelled','failed','recovery-required'].includes(build.status))throw new SfProjectCopyError("/source_9ea2fbf3cee6331e04d8576b", '[avg-media] 当前版本不能准备未封存图片恢复')
   const items=[]
   for(const r of a.mediaBatch.requirements){
-    let candidate:Awaited<ReturnType<typeof reviewRetainedImage>>|null=null,issue='',retryBlocker=''
-    try{candidate=await reviewRetainedImage({scope,productionId,requirementKey:r.requirementKey})}catch(error){issue=error instanceof Error?error.message:String(error)}
-    try{await assertAvgKnownImageRetriesV1(scope,build,[r.requirementKey])}catch(error){retryBlocker=error instanceof Error?error.message:String(error)}
-    items.push({requirementKey:r.requirementKey,name:r.name,asset:candidate?.asset??null,proof:candidate?.proof??null,issue,retryBlocker})
+    let candidate:Awaited<ReturnType<typeof reviewRetainedImage>>|null=null, issue: unknown = '', retryBlocker: unknown = ''
+    try{candidate=await reviewRetainedImage({scope,productionId,requirementKey:r.requirementKey})}catch(error){issue=error}
+    try{await assertAvgKnownImageRetriesV1(scope,build,[r.requirementKey])}catch(error){retryBlocker=error}
+    items.push(mediaReviewRow({ requirementKey: r.requirementKey, name: r.name,
+      asset: candidate?.asset ?? null, proof: candidate?.proof ?? null }, { issue, retryBlocker }))
   }
   return {buildId:build.id,buildRevision:build.stateRevision,items}
 }
@@ -377,7 +379,7 @@ export async function readAvgVoiceRecoveryOptionsV1(scope: WorkspaceScope, produ
   for (const r of assembly.voice.batch.requirements) {
     const rows = await db.productBuildArtifacts.where('[buildId+artifactKey]').equals([buildId, `avg.voice.raw.${r.requirementKey}`])
       .filter(a => a.status === 'accepted' && a.controlEpoch === plan.controlEpoch).limit(2).toArray()
-    let selected: Awaited<ReturnType<typeof readAvgRawVoiceSourceV1>> | null = null, issue = '', retryBlocker = ''
+    let selected: Awaited<ReturnType<typeof readAvgRawVoiceSourceV1>> | null = null, issue: unknown = '', retryBlocker: unknown = ''
     try {
       if (rows.length !== 1) throw new SfProjectCopyError("/source_76239ff74b58ed3fe6c4126d", '[avg-voice] 本句没有准确的已接收原音频')
       const raw = rows[0]!
@@ -385,13 +387,13 @@ export async function readAvgVoiceRecoveryOptionsV1(scope: WorkspaceScope, produ
         raw: { artifactKey: raw.artifactKey, version: raw.version, contentHash: raw.contentHash },
         historicalReadOnly: { expectedBuildRevision: build.stateRevision, expectedBriefHash: build.briefHash,
           expectedPlanHash: build.planHash, sourceControlEpoch: plan.controlEpoch } })
-    } catch (error) { issue = error instanceof Error ? error.message : String(error) }
+    } catch (error) { issue = error }
     try { await assertAvgNoUnresolvedVoiceRequestsV1({ scope, requests: requests.filter(request => request.requirementKey === r.requirementKey) }) }
-    catch (error) { retryBlocker = error instanceof Error ? error.message : String(error) }
-    voices.push({ requirementKey: r.requirementKey, text: r.text, asset: selected?.asset ?? null,
+    catch (error) { retryBlocker = error }
+    voices.push(mediaReviewRow({ requirementKey: r.requirementKey, text: r.text, asset: selected?.asset ?? null,
       version: selected?.raw.version ?? null, contentHash: selected?.raw.contentHash ?? null,
       voiceId: assembly.voice.batch.presets.find(p => p.presetKey === r.presetKey)!.voiceId,
-      costUsd: selected?.payload.provider.costUsd ?? null, issue, retryBlocker })
+      costUsd: selected?.payload.provider.costUsd ?? null }, { issue, retryBlocker }))
   }
   const images = assembly.image ? await readAvgImageRecoveryOptionsV1(scope, productionId) : null
   const current = await db.productBuilds.get(buildId), production = await db.productProductions.get(productionId)

@@ -1,3 +1,5 @@
+import { mediaReviewRow } from '../../i18n/product-media-failure'
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { WorkspaceScope,FrozenRuntimeMediaAssetV2,ProductBuildArtifactRecordV1 } from '../types'
@@ -76,22 +78,22 @@ export async function readAvgHistoricalImageCandidatesV5(input:{scope:WorkspaceS
   const rows=await db.productBuildArtifacts.where('buildId').equals(build.id!).toArray()
   const candidates=await Promise.all(compiled.definition.mediaBatch.requirements.map(async requirement=>{
     const raws=rows.filter(row=>row.artifactKey===avgRawMediaArtifactKeyV1(requirement.requirementKey)&&row.status==='accepted'&&row.controlEpoch===boundary.controlEpoch)
-    if(raws.length!==1)return {requirement,available:false as const,issue:'准确原图缺失或版本不唯一'}
+    if (raws.length !== 1) return mediaReviewRow({ requirement, available: false as const }, { issue: new ProjectCopyText('/source_de0f9c827d36a9c3a64161d0', '准确原图缺失或版本不唯一') })
     try{
       const original=await readAvgHistoricalRawImageV5({...boundary,artifact:{artifactKey:raws[0].artifactKey,version:raws[0].version,contentHash:raws[0].contentHash}})
       const expected=compiled.definition.imageProcessing?.entries.some(e=>e.requirementKey===requirement.requirementKey)
-      let processed:null|{row:ProductBuildArtifactRecordV1;asset:FrozenRuntimeMediaAssetV2}=null,processingIssue=''
+      let processed:null|{row:ProductBuildArtifactRecordV1;asset:FrozenRuntimeMediaAssetV2}=null, processingIssue: unknown = ''
       if(expected){
         const images=rows.filter(row=>row.artifactKey===avgProcessedImageArtifactKeyV1(requirement.requirementKey)&&row.status==='accepted'&&row.controlEpoch===boundary.controlEpoch)
         try{
           if(images.length!==1)throw new SfProjectCopyError("/source_4dd8caaec3143723f1327de4", '尚无准确加工结果')
           const evidence=await readAvgVisualProcessingEvidenceV5({scope:input.scope,compiled,artifact:{artifactKey:images[0].artifactKey,version:images[0].version,contentHash:images[0].contentHash}})
           processed={row:evidence.processing,asset:evidence.image.asset}
-        }catch(cause){processingIssue=String(cause)}
+        }catch(cause){processingIssue=cause}
       }
-      return {requirement,available:true as const,raw:original.raw,asset:original.asset,
-        reuseSource:await avgVisualRawReuseDescriptorV5(original),processed,processingIssue}
-    }catch(cause){return {requirement,available:false as const,issue:String(cause)}}
+      return mediaReviewRow({requirement,available:true as const,raw:original.raw,asset:original.asset,
+        reuseSource:await avgVisualRawReuseDescriptorV5(original),processed}, { processingIssue }, 'string')
+    }catch(cause){return mediaReviewRow({ requirement, available: false as const }, { issue: cause }, 'string')}
   }))
   await originalBoundary(input)
   return {buildNumber:build.buildNumber,boundary:input.historical,candidates}

@@ -1,3 +1,5 @@
+import { useTranslation } from '../../i18n'
+import { mediaReviewText } from '../../i18n/product-media-failure'
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -12,6 +14,7 @@ type View=Awaited<ReturnType<typeof readAvgAssemblyWorkspaceV1>>
 type Options=Awaited<ReturnType<typeof readAvgImageRecoveryOptionsV1>>
 export default function MediaRecoveryPanel({scope,view,disabled,visible,onAction,onReload,onNotice}:{scope:WorkspaceScope;view:View;disabled:boolean;visible:boolean;
   onAction:(action:()=>Promise<void>)=>Promise<void>;onReload:()=>Promise<void>;onNotice:(notice:SfNoticeMessage)=>void}){
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const build=view.details?.build,productionId=view.details?.production.id
@@ -35,8 +38,8 @@ export default function MediaRecoveryPanel({scope,view,disabled,visible,onAction
     {options?.items.map(r=><article key={r.requirementKey}><strong>{r.name}</strong>{r.asset&&r.proof?<><button className="lf-action" onClick={()=>setExpanded(expanded===r.requirementKey?'':r.requirementKey)}><SfProjectMessage id="/source_2a056325bd0385b1051149cb" params={{p0: (r.name)}} /></button>
       {visible&&expanded===r.requirementKey&&<MediaAssetPreview scope={scope} productionId={productionId} asset={r.asset} raw={{requirementKey:r.requirementKey,version:r.proof.artifactVersion,contentHash:r.proof.contentHash,retained:true}}
         onObserved={()=>setObserved(old=>({...old,[r.requirementKey]:r.proof!.contentHash}))}/>}
-      <label><SfProjectMessage id="/source_de5eb7f58ae6f75d291d324f" params={{p0: (<input type="checkbox" checked={selected.includes(r.requirementKey)} disabled={disabled||observed[r.requirementKey]!==r.proof.contentHash} onChange={event=>{setSelected(event.target.checked?[...selected,r.requirementKey]:selected.filter(key=>key!==r.requirementKey));setReviewed(false)}}/>), p1: (r.name)}} /></label></>:<p><SfProjectMessage id="/source_8ac25d86cef002b41a801c1f" params={{p0: (r.issue)}} /></p>}
-      {!selected.includes(r.requirementKey)&&r.retryBlocker&&<p role="alert">{r.retryBlocker}</p>}</article>)}
+      <label><SfProjectMessage id="/source_de5eb7f58ae6f75d291d324f" params={{p0: (<input type="checkbox" checked={selected.includes(r.requirementKey)} disabled={disabled||observed[r.requirementKey]!==r.proof.contentHash} onChange={event=>{setSelected(event.target.checked?[...selected,r.requirementKey]:selected.filter(key=>key!==r.requirementKey));setReviewed(false)}}/>), p1: (r.name)}} /></label></>:<p><SfProjectMessage id="/source_8ac25d86cef002b41a801c1f" params={{p0: (mediaReviewText(r, 'issue', lang))}} /></p>}
+      {!selected.includes(r.requirementKey)&&r.retryBlocker&&<p role="alert">{mediaReviewText(r, 'retryBlocker', lang)}</p>}</article>)}
     <p><SfProjectMessage id="/source_7df5d34c07999d51dcd2f2af" params={{p0: (selected.length), p1: (rerun.length)}} /></p>
     <label><SfProjectMessage id="/source_d3c198730e7c912bc7f4acf2" params={{p0: (<input type="checkbox" checked={reviewed} disabled={disabled||!selected.length} onChange={event=>setReviewed(event.target.checked)}/>)}} /></label>
     <button className="lf-action" disabled={disabled||!avgMediaProductionEnabledV2()||!options||!selected.length||!reviewed||rerun.some(r=>!!r.retryBlocker)} onClick={()=>void onAction(async()=>{

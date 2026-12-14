@@ -1,3 +1,5 @@
+import { useTranslation } from '../../i18n'
+import { mediaReviewText } from '../../i18n/product-media-failure'
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -21,6 +23,7 @@ export default function HistoricalImagePanelV5({scope,view,disabled,visible,onAc
   onAction:(task:()=>Promise<void>)=>Promise<void>;onReload:()=>Promise<void>;onNotice:(notice:SfNoticeMessage)=>void;onPending:(value:boolean)=>void}){
   const sfProjectCopy2 = useSfProjectCopy2()
 
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const details=view.details!,build=details.build!
@@ -72,13 +75,13 @@ export default function HistoricalImagePanelV5({scope,view,disabled,visible,onAc
           {canSelect&&next!.avgVisualPlanning!.scope.templates.some(t=>t.parameters.requirementKey===c.requirement.requirementKey)&&<label><SfProjectMessage id="/source_17f1781b367b995435f98087" params={{p0: (<input type="checkbox" aria-label={sfProjectCopy2.text("/source_7e3a2870b3daabdae300f788", {p0: (`${(c.requirement.name)}`)})} disabled={disabled||loading}
             checked={selected.some(s=>s.requirementKey===c.requirement.requirementKey&&s.raw.proofHash===c.reuseSource.raw.proofHash)}
             onChange={e=>setSelected(previous=>[...previous.filter(s=>s.requirementKey!==c.requirement.requirementKey),...(e.target.checked?[c.reuseSource]:[])])}/>)}} /></label>}
-          {c.processingIssue&&<p><SfProjectMessage id="/source_b6eba016db421429c85d441f" params={{p0: (c.processingIssue)}} /></p>}
+          {c.processingIssue&&<p><SfProjectMessage id="/source_b6eba016db421429c85d441f" params={{p0: (mediaReviewText(c, 'processingIssue', lang))}} /></p>}
           <button className="lf-action" onClick={()=>setExpanded(expanded===c.requirement.requirementKey?'':c.requirement.requirementKey)}>{expanded===c.requirement.requirementKey?<SfProjectMessage2 id="/source_1417bae3d17d6405b3af8809" />:<SfProjectMessage2 id="/source_3e975d2c325d8caf5096d620" />}</button>
           {visible&&expanded===c.requirement.requirementKey&&<div className="avg-visual-review-grid">
             <MediaAssetPreview scope={scope} productionId={details.production.id!} asset={c.asset} caption={sfProjectCopy2.text("/source_f2ab2187a0ed08a9cf408557")} raw={{visualVersion:5,historicalV5:snapshot.boundary,requirementKey:c.requirement.requirementKey,version:c.raw.version,contentHash:c.raw.contentHash}}/>
             {c.processed&&<MediaAssetPreview scope={scope} productionId={details.production.id!} asset={c.processed.asset} caption={sfProjectCopy2.text("/source_68f09e5dc13cc05bf4da04d9")} raw={{visualVersion:5,historicalV5:snapshot.boundary,processed:true,requirementKey:c.requirement.requirementKey,version:c.processed.row.version,contentHash:c.processed.row.contentHash}}/>}
           </div>}
-        </>:<p role="alert">{c.issue}</p>}
+        </>:<p role="alert">{mediaReviewText(c, 'issue', lang)}</p>}
       </article>)}
     </>}
     {canSelect&&<><p><SfProjectMessage id="/source_c2077881f2c6d99eaea40311" params={{p0: (selected.length), p1: (next!.avgVisualPlanning!.scope.templates.length-selected.length)}} /></p>

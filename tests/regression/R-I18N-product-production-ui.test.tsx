@@ -1,3 +1,4 @@
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -90,6 +91,21 @@ it('renders the same known labels, numbered tasks and unknown machine codes in e
     expect(productProductionCommandLabel('toString', locale)).toBe('toString')
     expect(productProductionSourceFacets(locale).map(row => row.slice(0, 2))).toEqual(legacy.facets.map(row => row.slice(0, 2)))
   }
+})
+
+it('switches a missing character visual plan notice in place without starting a production', async () => {
+  const owned = await seedCurrentProductWorld('Visual setup')
+  host = document.createElement('div'); document.body.append(host); root = createRoot(host)
+  await act(async () => root!.render(<ProductProductionStudio scope={owned.scope}
+    initialProduct="character-interaction" allowedProducts={['character-interaction']} />))
+  const key = '/source_f68bed524489cfe54666e929'
+  await vi.waitFor(() => expect(host!.textContent).toContain(projectCopyTranslator('en').text(key)))
+  const calls = vi.mocked(listProductProductionWorkspaceV1).mock.calls.length
+  await act(async () => { await changeLanguage('fr') })
+  expect(host!.textContent).toContain(projectCopyTranslator('fr').text(key))
+  expect(vi.mocked(listProductProductionWorkspaceV1).mock.calls.length).toBe(calls)
+  expect(createProductProductionWithBriefV1).not.toHaveBeenCalled()
+  expect(runAuthorizedProductProductionV1).not.toHaveBeenCalled()
 })
 
 it('uses one English source-selection and brief compilation path without starting production', async () => {
