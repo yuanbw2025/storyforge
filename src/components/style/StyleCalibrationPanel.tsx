@@ -5,7 +5,7 @@ import { ProjectCopyText as ReadinessUiText } from '../../i18n/project-copy-valu
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Check, Loader2, MessageSquareText, Save, Sparkles, Wrench } from 'lucide-react'
 import { buildStyleCalibrationPrompt } from '../../lib/ai/adapters/style-adapter'
 import { resolveRequestConfig } from '../../lib/ai/client'
@@ -42,14 +42,6 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
   const [running, setRunning] = useState(false)
   const [error, setError] = useReadinessErrorState('')
 
-  const revisionPairs = useMemo(
-    () => formatStyleFewShotPairs(parseStyleRevisionPairs(profile.revisionPairs)),
-    [profile.revisionPairs],
-  )
-  const calibrationFeedback = useMemo(
-    () => formatStyleCalibrationFeedback(parseStyleCalibrationFeedback(profile.calibrationFeedback)),
-    [profile.calibrationFeedback],
-  )
   const hasChangedResult = !!sourceText.trim()
     && !!resultText.trim()
     && sourceText.trim() !== resultText.trim()
@@ -66,10 +58,10 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
     try {
       const messages = buildStyleCalibrationPrompt({
         profile: profile.profile,
-        revisionPairs,
-        calibrationFeedback,
+        revisionPairs: formatStyleFewShotPairs(parseStyleRevisionPairs(profile.revisionPairs), undefined, lang),
+        calibrationFeedback: formatStyleCalibrationFeedback(parseStyleCalibrationFeedback(profile.calibrationFeedback), undefined, lang),
         sourceText: sourceText.trim(),
-      })
+      }, { locale: lang })
       const output = await executeRegisteredAIEntryV1('style.calibration.preview', messages, aiConfig, {
         category: 'style.calibrate',
         projectId,

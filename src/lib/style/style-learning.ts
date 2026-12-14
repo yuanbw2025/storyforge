@@ -157,7 +157,7 @@ export function formatStyleCalibrationFeedback(
     .sort((left, right) => right.createdAt - left.createdAt)
     .slice(0, Math.max(0, limit))
     .map(item =>
-      `- ${item.verdict === 'closer' ? formatAuthoringText(locale, "/source_49289bda5b0d71c8821b8cbf", '接近作者风格') : formatAuthoringText(locale, "/source_e6be460bdae9fecad8ff9980", '仍需调整')}：${
+      `- ${item.verdict === 'closer' ? formatAuthoringText(locale, "/source_49289bda5b0d71c8821b8cbf", '接近作者风格') : formatAuthoringText(locale, "/source_e6be460bdae9fecad8ff9980", '仍需调整')}${locale && locale !== 'zh-CN' ? ': ' : '：'}${
         item.note.trim() || formatAuthoringText(locale, "/source_d0cdf82e8d7be203bfe1db59", '作者未补充文字说明')
       }`,
     )
