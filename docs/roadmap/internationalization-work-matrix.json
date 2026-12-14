@@ -16119,7 +16119,7 @@
     },
     "applicationVerification": {
       "date": "2026-12-14",
-      "code": "731d29cc1",
+      "code": "52573679d",
       "sharedChecks": [
         {"id":"shared","code":"731d29cc1","scope":"普通设置、内置工作流步骤、暂停与恢复","checks":["tests/regression/R-I18N-language-ui.test.tsx","tests/regression/R-I18N-workflow-localization-ui.test.tsx"]},
         {"id":"shared-players","code":"731d29cc1","scope":"通用读取器启动、资源加载失败、重试按钮和库页面的固定说明","checks":["tests/regression/R-I18N-player-bootstrap.test.ts","tests/regression/R-I18N-player-boundary-labels.test.tsx","tests/regression/R-I18N-player-library-copy.test.tsx"]},
@@ -16147,19 +16147,24 @@
         {"id":"platform.marketplace","code":"9391ee627","scope":"社区目录故障、恢复、作品分享控件与账号确认提示","checks":["tests/regression/R-I18N-community-catalog-ui.test.tsx","tests/regression/R-I18N-community-sharing-ui.test.tsx"]}
       ],
       "bindingReview": {
-        "source": "70ae6d809",
+        "source": "52573679d",
+        "snapshot": "70ae6d809",
+        "rescannedFiles": 27,
         "applicationReaders": 2008,
-        "applicationReferences": 54746,
+        "applicationReferences": 54806,
         "invalidReferences": 0,
         "updatedConsumer": "b5fac6bcc",
         "recheckedPaths": 21732,
         "scopeErrors": 0,
-        "unresolvedOccurrencesAcrossRepository": 11344,
-        "localeRulesPendingAcrossRepository": 839,
+        "unresolvedOccurrencesAcrossRepository": 11321,
+        "localeRulesPendingAcrossRepository": 845,
         "mediaPendingAcrossRepository": 23,
         "completeProductAcceptance": false
       },
       "integratedApplicationCases": [
+        {"code":"20f25cbee","scope":"通用跑团候选、复盘和配音校验的固定说明，未知诊断保留原文","checks":["tests/regression/R-I18N-ttrpg-default-copy.test.tsx","tests/regression/R-SFQA101-brief-finish.test.tsx","tests/regression/R-TTRPGOPEN10-voice-studio.test.tsx"]},
+        {"code":"76757c263","scope":"节点连线校验、内置端口名、用户自定义名称与原始报告","checks":["tests/regression/R-I18N-node-workspace.test.tsx","tests/regression/R-FLOW3A-domain-node-contract.test.ts"]},
+        {"code":"52573679d","scope":"跑团准备提示及结算说明只使用当前角色可见的信息","checks":["tests/regression/R-I18N-ttrpg-default-copy.test.tsx","tests/regression/R-TTRPG4B-private-guidance.test.ts"]},
         {"code":"a0193d7c4","scope":"长篇任务校验、阶段和恢复说明保留编号与输入","checks":["tests/regression/R-HARNESS1-master-durable-orchestrator.test.ts","tests/regression/R-I18N-master-error-cause.test.tsx"]},
         {"code":"0b723bec2","scope":"插件字段校验、媒资完整性、参考分析与来源权限","checks":["tests/extensions/language.test.tsx","tests/regression/R-PRODUCTPROD1A2-media-blob-store.test.ts","tests/regression/R-SFQA044-reference-attempt-recovery.test.ts","tests/regression/R-SFQA021-product-purpose-admission.test.ts"]},
         {"code":"708021942","scope":"通用工具按当前语言显示多项校验错误，保留原报告","checks":["tests/regression/R-TEXTADV2-foundation.test.ts"]},
