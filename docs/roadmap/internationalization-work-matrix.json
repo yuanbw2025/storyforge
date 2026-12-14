@@ -13409,29 +13409,26 @@
     "scope": "Base inventory refreshed by collector with added/modified source bytes; follow-up engineering docs recorded after snapshot."
   },
   "currentExecution": {
-    "date": "2026-12-13",
-    "phase": "uniform-source-binding",
+    "date": "2026-12-14",
+    "phase": "application-integration-and-verification",
     "sequence": [
-      "correct-uncommitted-scope",
-      "complete-source-inventory-and-master-table",
-      "translate-five-columns",
-      "integrate-language-lookups",
-      "concentrated-checks",
-      "ongoing-maintenance"
+      "confirm-user-facing-or-instruction-text",
+      "bind-existing-master-row",
+      "verify-affected-language-path",
+      "check-next-change"
     ],
     "languageRule": "Use the one setting for all project-provided UI, default text and instructions. User content in any language stays unchanged; no input language detection, restriction or rewriting.",
-    "excludedExpansion": "Removed uncommitted dynamic Work-field replacement and edit tracking; original V2/V3 draft creation APIs restored.",
+    "excludedExpansion": "Bundled games and dedicated pages were withdrawn in 1e22fd559. Example works, stored titles, drafts, saves, inputs, machine identifiers, engineering notes and comments stay out of scope. No work-level language or input language classification.",
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-13 当前：唯一六语言总表 78,131 行、468,786 格，缺译 0；App/播放器 54,928/30,222 key、510,900 个运行格，原生 1,044 格。历史盘点加精确增量 81,408 处，绑定 66,217；13,906 个来源角色、10,799 个来源行、23 项媒资、824 个语言规则及整体验收待处理。来源角色不是欠译或完成率；外语 ready:false，完整国际化未实现。",
+    "translationStatus": "普通设置已开放六语。总表共 78,131 行。应用固定文案包有 54,925 个键，独立播放器固定文案包有 30,226 个键。两个包共检查 425,755 个外语值，未发现汉字、空白或裸键。实际调用处的完整覆盖仍在验收。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
-    "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
+    "coverageUnit": "Visible product text or an actual assembled instruction. A search hit alone cannot add work. An unreviewed count is neither a translation count nor a measure of progress.",
     "remainingInventory": [
-      "Resolve the remaining machine/control ownership and binding roles at their actual callers; source collection alone is not acceptance.",
-      "Review language-sensitive comparisons, switch/case markers, Markdown headings and structured examples together with matching rules; preserve genuine machine identities and author originals.",
-      "Bind every collected project surface, client, player, document and media resource to the selected global language without rewriting user content. Check loading and switching centrally, then resolve only actual platform or locale differences.",
-      "The 13 preserved original kinship lexemes and their relationship-matching RegExp still require multilingual applicability review during uniform integration; machine classification does not establish functional coverage."
+      "Resolve fixed interface or instruction text confirmed in an actual application path. Keep raw values and software captions separate.",
+      "Complete checks for deeper product actions, errors, dialogs and in-app help. Reuse validated shared paths and verify each issue at the caller.",
+      "Confirm client-specific display and persistence. Native resources and browser checks alone do not verify an installed client."
     ],
     "mediaClassification": "The source index records exact-byte discovery classifications, verified project captions, original evidence and required locale editions. Artwork without detected project copy and checked common font glyphs are not full display or native acceptance.",
     "translationSnapshot": {
@@ -16058,6 +16055,62 @@
       },
       "wholeProjectRescanned": false,
       "wholeProjectAccepted": false
+    },
+    "applicationVerification": {
+      "date": "2026-12-14",
+      "code": "d62146a76",
+      "inScope": "Existing application UI, in-app help, application-owned default text, native UI, and the fixed portions of model instructions for all products.",
+      "resources": {
+        "master": "i18n/translations.json",
+        "applicationKeys": 54925,
+        "sharedPlayerKeys": 30226,
+        "foreignValuesChecked": 425755,
+        "containsHan": 0,
+        "blank": 0,
+        "rawSourceKey": 0
+      },
+      "ordinaryLanguageSetting": {
+        "commit": "e8ae5d07c",
+        "proof": "tests/regression/R-I18N-language-ui.test.tsx",
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "persistedAfterBrowserReload": "es",
+        "previewParameter": false
+      },
+      "headlessEnglish": {
+        "topLevelEntries": 16,
+        "longformModuleEntries": 39,
+        "limits": "Entry views and exercised controls only. Unopened states, installed desktop and Android UI remain unverified."
+      },
+      "pwa": {
+        "commit": "131a77227",
+        "manifests": 6,
+        "appId": "/storyforge/",
+        "sharedOfflineCache": true,
+        "deviceInstallationVerified": false
+      },
+      "requestChecks": [
+        "tests/regression/R-I18N-prompt-localization.test.ts",
+        "tests/regression/R-SFQA098-099-chapter-review.test.ts",
+        "tests/regression/R-HARNESS19-prose-semantic-review.test.ts",
+        "tests/regression/R-HARNESS27-master-candidate-semantic-review.test.ts",
+        "tests/regression/R-HARNESS61-emotion-beat-durable.test.ts",
+        "tests/regression/R-HARNESS66-world-map-durable.test.ts",
+        "tests/regression/R-HARNESS77-impact-outline-regeneration.test.ts",
+        "tests/regression/R-HARNESS79-impact-story-timeline-regeneration.test.ts",
+        "tests/regression/R-TTRPG3M-campaign-proposal-harness.test.ts",
+        "tests/regression/R-WORK-COVER-dispatch.test.ts",
+        "tests/regression/R-OPEN-WORLD6-runtime-dialogue.test.ts",
+        "tests/regression/R-AI-completion-response.test.ts"
+      ],
+      "verificationLimits": "Intercepted model requests and simulated responses. No new commercial model runs or release acceptance.",
+      "oldRecords": "Earlier inventory rows, source counts and pending roles are historical. They never reintroduce the exclusions above."
     }
   }
 }
