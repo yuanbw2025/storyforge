@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { Client } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
+import { connectLocalStdio, invoke, registerMcpActionEvidence } from './helpers/mcp-actions'
+
 async function localProjects(page: Page) {
   return page.evaluate(() => new Promise<string>((resolve, reject) => {
     const open = indexedDB.open('storyforge-core')
@@ -13,6 +15,8 @@ async function localProjects(page: Page) {
   }))
 }
 const session={token:'a'.repeat(43),userId:'36c67826-fcbb-43c7-9ad1-3b52ab709aa3',email:'reader@example.test'}
+
+registerMcpActionEvidence()
 
 test('a native account switch revokes the project grant and isolates author receipts', async ({ page, context }) => {
   const secondAuthor = { token: 'b'.repeat(43), userId: 'd6a7d291-66b4-4b2d-9690-ecc9770bb45a', email: 'other-author@example.test' }
@@ -144,7 +148,7 @@ test('MCP account actions follow native login, switching, sign-out and local wor
     } })
   })
   await page.route('https://accounts.storyforge-lab.com/account/client/**', async route => {
-    const path = new URL(route.request().url()).pathname.split('/').at(-1)
+    const path = new URL(route.request().url()).pathname.split('/').pop()
     const headers = { 'Access-Control-Allow-Origin': '*' }
     if (path === 'start') {
       starts++
@@ -164,15 +168,11 @@ test('MCP account actions follow native login, switching, sign-out and local wor
   async function connectAccount() {
     await page.getByRole('button', { name: '授权管理本机登录', exact: true }).click()
     await page.getByRole('button', { name: '复制 MCP JSON', exact: true }).click()
-    const config = await page.evaluate(() => JSON.parse((window as Window & { accountTestClipboard: string }).accountTestClipboard).mcpServers.storyforge)
+    const config = await page.evaluate(() => JSON.parse((window as Window & { accountTestClipboard?: string }).accountTestClipboard!).mcpServers.storyforge)
     const client = new Client({ name: 'storyforge-account-e2e', version: '1.0.0' })
     clients.push(client)
-    await client.connect(new StdioClientTransport({ ...config, stderr: 'pipe' }))
+    await connectLocalStdio(client, config)
     return client
-  }
-  async function invoke(client: Client, name: string, args: Record<string, unknown> = {}) {
-    const response = await client.callTool({ name: 'storyforge_' + name, arguments: args })
-    return response.structuredContent as { state: string; operationId?: string; result?: Record<string, unknown> }
   }
   const status = (client: Client) => invoke(client, 'device_account_status')
   async function request(client: Client, action: string, requestKey: string) {

@@ -5,8 +5,7 @@ import { db } from "../../src/lib/db/schema"
 import { useAIConfigStore } from "../../src/stores/ai-config"
 import { authoredOpenProductionFixtureV1, openProductionFixtureV1 } from "../helpers/open-ttrpg-production"
 import { executeProductProductionCommand } from "../../src/lib/product-production/commands"
-import { resolveConfiguredTextCapabilityV1 } from "../../src/lib/product-production/capabilities"
-import { createConfiguredProductProductionExecutorV1 } from "../../src/lib/product-production/production-executor"
+import { authorizeTabletopResponseFixture } from '../helpers/tabletop-original-response'
 import { runProductProductionUntilBlockedV1 } from "../../src/lib/product-production/scheduler"
 import { readAgentRunV1 } from "../../src/lib/agent/run/event-store"
 import { readAgentRunArtifactExactV1 } from "../../src/lib/memory/artifact-store"
@@ -32,23 +31,7 @@ beforeEach(async () => {
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();if(previousLocks)Object.defineProperty(navigator,'locks',previousLocks);else Reflect.deleteProperty(navigator,'locks');db.close()})
 
 async function authorized(prepareProduction = openProductionFixtureV1) {
-  const { scope, productionId, brief } = await prepareProduction()
-  const data = await openProductionCompilerFixtureV1(true, {scope,productionId,brief})
-  const previous = (await db.productProductions.get(productionId))!
-  expect((await executeProductProductionCommand({ scope, productionId, command: { type: 'save-brief-revision',
-    commandId: 'native-binding.save', expectedStateRevision: previous.stateRevision,
-    parentRevision: previous.currentBriefRevision, brief } })).ok).toBe(true)
-  const current = (await db.productProductions.get(productionId))!
-  const row = (await db.productProductionBriefs.where('[productionId+revision]').equals([productionId, current.currentBriefRevision!]).first())!
-  expect((await executeProductProductionCommand({ scope, productionId, command: { type: 'authorize-start',
-    commandId: 'native-binding.start', expectedStateRevision: current.stateRevision,
-    briefRevision: row.revision, briefHash: row.briefHash, authorizationNonce: 'explicit.fixture.author' } })).ok).toBe(true)
-  const requirementKey = brief.capabilityRequirements.find(r => r.mediaClass === 'text')!.requirementKey
-  const resolved = await resolveConfiguredTextCapabilityV1({ projectId: scope.projectId, category: 'product-production', requirementKey })
-  const capabilityBindings = [{ requirementKey, adapterId: 'configured-text.v1', bindingHash: resolved.receipt.capabilityHash,
-    provider: resolved.receipt.provider, model: resolved.receipt.model }]
-  const executor = createConfiguredProductProductionExecutorV1({ production: (await db.productProductions.get(productionId))!, brief })
-  return { scope, productionId, brief, capabilityBindings, executor, data }
+  return authorizeTabletopResponseFixture(await prepareProduction())
 }
 async function requestEvidence(scope: WorkspaceScope, runId: number, attempt = 1) {
   const snapshot = await readAgentRunV1(scope, runId)
@@ -158,7 +141,6 @@ async function captured(options: { usage?: { inputTokens: number; outputTokens: 
 function ledgerAttempt(build:{budgetLedgerJson:string},runId:number){return JSON.parse(build.budgetLedgerJson).attempts.find((row:{runId:number})=>row.runId===runId)}
 
 
-import { openProductionCompilerFixtureV1 } from '../helpers/open-ttrpg-production-artifacts'
 import { prepareProductProductionOriginalAuthorSourceV1, assertProductProductionOriginalAuthorSourceCurrentV1, readProductProductionOriginalAuthorSourceForExecutionV1 } from '../../src/lib/product-production/original-response-author-source'
 
 async function booked(){const f=await captured();expect((await f.book()).ok).toBe(true);return f}

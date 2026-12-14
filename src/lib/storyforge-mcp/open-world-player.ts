@@ -52,6 +52,13 @@ export async function readOpenWorldSession(owner: Owner, sessionId: number) {
   return { session, projection, runtime, binding, legacy: head.state.openWorld }
 }
 
+export async function readMcpOpenWorldPreferenceProduct(owner: Owner, sessionId: number) {
+  const { projection, runtime, session } = await readOpenWorldSession(owner, sessionId)
+  if (!projection || projection.runtimePackage.sourceManifest.kind !== 'world-release') throw mcpUnavailable()
+  const { runtimePackage } = await verifyProductRuntimeSessionSourceV1({ scope: owner.scope, session })
+  return { runtime, productKey: runtimePackage.definition.productKey }
+}
+
 function playerOpenConflict() {
   return new McpActionError('conflict', 'Read the player’s current save head and open that exact save again.')
 }

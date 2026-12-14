@@ -119,6 +119,8 @@ export async function recoverMcpTtrpgOriginalCapture(owner: Owner, input: Target
 export async function prepareMcpTtrpgOriginalBook(owner: Owner, input: Book, commandId = 'mcp-review') {
   const { nativeOwner, identity, details, recoveryHash } = await readOriginalTarget(owner, input)
   if (recoveryHash !== input.recoveryHash) throw changed()
+  const retained = await readProductProductionOriginalCaptureResultV1(nativeOwner)
+  if (!retained || retained.runId !== input.captureRunId || retained.receiptHash !== input.captureReceiptHash) throw changed()
   const command = { type: 'book-original-response' as const, commandId, expectedStateRevision: details.production.stateRevision,
     buildNumber: identity.buildNumber, controlEpoch: nativeOwner.controlEpoch, planHash: nativeOwner.planHash,
     taskKey: identity.taskKey, originalRunId: identity.runId, originalAttempt: identity.attempt,
@@ -156,6 +158,7 @@ export async function readMcpTtrpgOriginal(owner: Owner, input: Read) {
   if (recoveryHash !== input.recoveryHash) throw changed()
   const source = { captureRunId: input.captureRunId, captureReceiptHash: input.captureReceiptHash }
   const retained = await readProductProductionCapturedResponseForAuthorV1({ ...nativeOwner, ...source })
+    .catch(() => { throw changed() })
   const draft = input.view === 'author-draft' ? await readTtrpgOpenOriginalResponseDraftV1({ owner: nativeOwner, source, existingDraft: '' }) : null
   if ((await readOriginalTarget(owner, input)).recoveryHash !== recoveryHash) throw changed()
   const review: McpTtrpgOriginalReview = { ...identity, kind: input.view, proof: { runId: source.captureRunId, hash: source.captureReceiptHash } }

@@ -96,11 +96,11 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
       const selected = MCP_GRANT_SCOPES.find(candidate => candidate === scope)
       if (!selected) throw new McpHostError(400, 'Invalid authorization scope.')
       const workspaceScope = selected === 'workspace-author' || selected === 'workspace-read' || selected === 'workspace-lifecycle'
-      const recruitment = selected === 'community-lfg-discovery' || selected === 'community-lfg-account'
+      const marketplace = selected === 'community-creator' || selected === 'community-lfg-discovery' || selected === 'community-lfg-account'
       const tabletop = selected === 'workspace-ttrpg-online' || selected === 'community-lfg-account'
       const validProduct = workspaceScope ? isMcpProjectProduct(product)
-        : recruitment && product === 'platform.marketplace' || tabletop && product === 'upper.ttrpg'
-          || !recruitment && !tabletop && product === undefined
+        : marketplace && product === 'platform.marketplace' || tabletop && product === 'upper.ttrpg'
+          || !marketplace && !tabletop && product === undefined
       if (!validProduct) {
         throw new McpHostError(400, 'Invalid authorization product scope.')
       }

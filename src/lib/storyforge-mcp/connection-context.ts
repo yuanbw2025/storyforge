@@ -15,7 +15,7 @@ export interface McpConnection {
 export type McpAuthorizationRequest = [
   scope: McpGrantScope,
   projectId?: number,
-  recruitment?: CommunityRecruitmentDraft,
+  community?: CommunityRecruitmentDraft | import('./community-creator').CreatorPanel,
   onlineBindingKey?: string,
   pairing?: McpRemotePairing,
 ]

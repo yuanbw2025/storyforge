@@ -76,7 +76,7 @@ test('each discoverable fixed tool has an argument type and an application comma
   const names = new Set(MCP_GRANT_SCOPES.flatMap(scope => {
     const products = scope === 'workspace-ttrpg-online' ? ['upper.ttrpg'] : scope.startsWith('workspace-') ? projects
       : scope === 'community-lfg-account' ? ['platform.marketplace', 'upper.ttrpg']
-        : scope === 'community-lfg-discovery' ? ['platform.marketplace'] : [undefined]
+        : scope === 'community-lfg-discovery' || scope === 'community-creator' ? ['platform.marketplace'] : [undefined]
     return products.flatMap(product => {
       const preview = (product === 'world-engine' || product === 'independent.longform') && (scope === 'workspace-read' || scope === 'workspace-author')
       const visible = listMcpTools(scope, product, preview).map(tool => tool.name)

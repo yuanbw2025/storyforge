@@ -248,6 +248,8 @@ MCP 作品库可以查找作者自己的长篇、短篇、改编、漫剧、独�
 
 **制作互动作品**时，先核对保存的方案和所选世界的版本与使用许可。以跑团为例，先用 `storyforge_ttrpg_authoring_get` 读取当前修订，申请读取或修改方案，再选择冻结世界、核对起点和资料、预览并保存制作方案。剧本提案与开放设计使用各自的候选和确认流程。启用工作区自动制作、授权某次制作、运行及发布分别处理。启用开关不会自动发送模型请求。
 
+**向社区提交自己的发行物**需要当前环境已开放「社区与发行」。在「创作者提交」中选好本地作品，授权当前页面。`storyforge_community_creator_status` 列出自建作品的正式版本和该账号下匹配的申请。`storyforge_community_creator_preview` 在本机复验分发包。使用返回的包哈希申请 `storyforge_community_creator_submit`，修订时还要传入退回申请的 ID 和更新时间。作者核对售价、许可、媒资和权利后才能送审。需要撤回时使用 `storyforge_community_creator_withdraw` 并再次确认。未配置服务和凭据时仅能在本地查看和复验。切换作品、服务、凭据或离开提交页会断开授权。遇到断线先回读原操作，避免重复送审。
+
 **卷内章纲审校**从 `storyforge_work_outline_list` 取得卷 ID 和版本。用 `storyforge_work_outline_review` 的 `diagnose` 取得报告，再用 `rewrite` 指定报告附件和问题 ID。作者可以在 `apply` 中只采纳选定的修改。每一步都要单独确认。请在原连接中保留上一步的附件直到下一步完成。离开授权窗口或释放附件后，原候选无法继续使用。章后整理若只需保存勾选，用 `storyforge_work_chapter_organization_selection_save`，可清空勾选，正式采纳另行确认。
 
 **核对角色互动的会谈依据**时，使用 `storyforge_chat_author_build_get` 取得制作修订号和已保存的 `brief` 标识。将 `productionId`、`expectedStateRevision`、`brief` 内三个字段和新的 `requestKey` 传给 `storyforge_chat_author_consultation_evidence_read`。作者确认后，附件提供这份方案中已采纳的字段、理由及引文。`total` 是冻结记录数，`available` 是能还原的记录数。缺失的原文不会重新生成。

@@ -1,15 +1,14 @@
-import { chromium, expect, test, type Locator, type Page, type TestInfo } from '@playwright/test'
+import { chromium, expect, test, type Locator, type Page } from '@playwright/test'
 import { Client, StreamableHTTPClientTransport, type ClientOptions } from '@modelcontextprotocol/client'
-import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { execFile } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { basename, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import JSZip from 'jszip'
-import { isMcpProjectProduct, listMcpTools, MCP_GRANT_SCOPES } from '../../scripts/storyforge-mcp/catalog.mjs'
+import { listMcpTools } from '../../scripts/storyforge-mcp/catalog.mjs'
 import { BUILTIN_WORKSPACE_UIDS } from '../../src/lib/workspace/builtin-identity'
-import { createStoryForgeLocalClient } from '../../scripts/storyforge-mcp/local-client.mjs'
+import { actionGrants, connectLocalStdio, invoke, mcpActionCoverage, registerMcpActionEvidence, type ToolResponse } from './helpers/mcp-actions'
 import { bookChapterOutline, bookFoundation, bookMemory, bookVolumeOutline, BOOK_IDEA, finale, prologue } from '../helpers/longform-book-fixture'
 import { xlsxImportFixtureV1 } from '../fixtures/xlsx-import'
 import { readFileSync } from 'node:fs'
@@ -25,63 +24,7 @@ import { enterWorkDescriptionEditorV1, expectWorkDescriptionSourceV1 } from './h
 import { launchIsolatedVsCode } from './helpers/vscode-display'
 import { createStoryForgeOAuthFixture } from './helpers/storyforge-remote-oauth'
 
-interface ToolResponse {
-  state: string
-  message?: string
-  operationId?: string
-  result?: Record<string, unknown>
-}
-
-interface McpActionEvent {
-  tool: string
-  state: string
-  grant?: string
-  projectType?: string
-  narrativePreview?: true
-  operation?: number
-  originTool?: string
-}
-
-const mcpActionCoverage = process.env.STORYFORGE_MCP_CAPTURE_COVERAGE === '1'
-const actionGrants = new WeakMap<Client, Pick<McpActionEvent, 'grant' | 'projectType' | 'narrativePreview'>>()
-const actionEvidence = new WeakMap<TestInfo, {
-  events: McpActionEvent[]
-  operations: Map<string, { ordinal: number; tool: string }>
-}>()
-
-if (mcpActionCoverage) {
-  test.afterEach(async () => {
-    const info = test.info()
-    const coverage = actionEvidence.get(info)
-    actionEvidence.delete(info)
-    if (!coverage) return
-    await info.attach('storyforge-mcp-action-events', {
-      body: JSON.stringify(coverage.events), contentType: 'application/json',
-    })
-  })
-}
-
-function recordMcpAction(client: Client, tool: string, state: string, operationId?: string) {
-  const info = test.info()
-  let coverage = actionEvidence.get(info)
-  if (!coverage) {
-    coverage = { events: [], operations: new Map() }
-    actionEvidence.set(info, coverage)
-  }
-  const event = { tool, state, ...actionGrants.get(client) }
-  if (!operationId) {
-    coverage.events.push(event)
-    return
-  }
-  // Reports contain only per-test ordinals, never request arguments or native IDs.
-  const isFollowUp = tool === 'storyforge_operation_get' || tool === 'storyforge_operation_find' || tool === 'storyforge_operation_cancel'
-  let operation = coverage.operations.get(operationId)
-  if (!operation && !isFollowUp) {
-    operation = { ordinal: coverage.operations.size + 1, tool }
-    coverage.operations.set(operationId, operation)
-  }
-  coverage.events.push({ ...event, operation: operation?.ordinal, originTool: isFollowUp ? operation?.tool : undefined })
-}
+registerMcpActionEvidence()
 
 async function openHome(page: Page) {
   const errors: string[] = []
@@ -127,33 +70,6 @@ async function connect(page: Page, authorization: string, options?: ClientOption
   const client = new Client({ name: 'storyforge-e2e', version: '1.0.0' }, options)
   await connectLocalStdio(client, config)
   return client
-}
-
-async function connectLocalStdio(client: Client, config: Awaited<ReturnType<typeof copyMcpConfiguration>>) {
-  if (mcpActionCoverage) {
-    const request = createStoryForgeLocalClient(config.env.STORYFORGE_MCP_ENDPOINT, config.env.STORYFORGE_MCP_TOKEN)
-    const { scope, product, narrativePreview } = await request('scope', {})
-    const grant = MCP_GRANT_SCOPES.find(value => value === scope)
-    if (grant) actionGrants.set(client, {
-      grant, ...(typeof product === 'string' && isMcpProjectProduct(product) ? { projectType: product } : {}),
-      ...(narrativePreview === true && { narrativePreview: true }),
-    })
-  }
-  await client.connect(new StdioClientTransport({ ...config, stderr: 'pipe' }))
-}
-
-async function invoke(client: Client, name: string, args: Record<string, unknown> = {}): Promise<ToolResponse> {
-  const tool = 'storyforge_' + name
-  const call = client.callTool({ name: tool, arguments: args })
-  if (!mcpActionCoverage) return (await call).structuredContent as unknown as ToolResponse
-  const response = await call.catch((error: unknown) => {
-    recordMcpAction(client, tool, 'transport_error')
-    throw error
-  })
-  const value = response.structuredContent as unknown as ToolResponse
-  const operationId = value?.operationId ?? (typeof args.operationId === 'string' ? args.operationId : undefined)
-  recordMcpAction(client, tool, value?.state ?? (response.isError ? 'protocol_error' : 'unstructured'), operationId)
-  return value
 }
 
 interface McpTestAttachment { filename?: string; id: string; size: number; sha256: string; mimeType: string }
@@ -33655,7 +33571,7 @@ test('MCP submits only the reviewed native community snapshot and withdraws thro
     if (origin !== api || request.headers().authorization !== 'Bearer ' + accessToken) return route.abort()
     if (request.method() === 'POST') {
       const body = request.postDataJSON()
-      writes.push(pathname.split('/').at(-1)!)
+      writes.push(pathname.split('/').pop()!)
       if (pathname.endsWith('/upload-sessions')) {
         expect(Object.keys(body).sort()).toEqual(['byteLength', 'idempotencyKey', 'kind', 'sha256'])
         allocation = body
@@ -33776,8 +33692,11 @@ test('MCP submits only the reviewed native community snapshot and withdraws thro
     expect((await invoke(client, 'device_community_works_get', { submissionId })).result).toEqual({ submissionId, status: 'submitted' })
     const withdraw = { submissionId, sha256: current.result!.sha256, expectedUpdatedAt: revisedAt, action: { kind: 'withdraw' } }
     expect((await invoke(client, 'device_community_works_action', { ...withdraw, expectedUpdatedAt: 'old-revision', requestKey: 'refuse-stale-withdrawal' })).state).toBe('conflict')
+    expect((await invoke(client, 'community_creator_status')).state).toBe('not_available')
     const operation = await invoke(client, 'device_community_works_action', { ...withdraw, requestKey: 'approved-community-withdrawal' })
     expect(operation.state).toBe('awaiting_author')
+    expect((await invoke(client, 'device_community_works_action', { ...withdraw, requestKey: 'approved-community-withdrawal',
+      action: { kind: 'appeal', reason: '禁止复用已提交的撤回请求' } })).state).toBe('conflict')
     expect(writes).toHaveLength(2)
     await dialog.getByRole('button', { name: '确认撤回投稿', exact: true }).click()
     expect((await waitForOperation(client, operation.operationId!, 'committed')).result).toMatchObject({ submissionId, status: 'withdrawn', evidence: 'native-status' })
@@ -35545,8 +35464,9 @@ test('MCP clears selected usage logs through author approval and recovers the na
   } finally { await client.close() }
 })
 
-test('MCP manages verified local and catalog Workshop packages without activating them', async ({ page }) => {
+test('MCP manages verified local and catalog Workshop packages without activating them', async ({ page, baseURL }) => {
   test.setTimeout(120_000)
+  await page.route(url => url.origin !== new URL(baseURL!).origin, route => route.abort())
   await openHome(page)
   const { projectId } = await createFixture(page, 'independent-work', '工坊验收作品')
   const communityAddress = 'https://workshop.example.invalid/catalog.json'
@@ -35573,6 +35493,8 @@ test('MCP manages verified local and catalog Workshop packages without activatin
     const community = await invoke(client, 'workshop_community_catalog', { requestKey: 'approve-community-catalog', address: communityAddress })
     expect(community.state).toBe('awaiting_author')
     await expect(approval).toContainText(communityAddress)
+    expect((await invoke(client, 'workshop_community_catalog', { requestKey: 'approve-community-catalog',
+      address: 'https://different.example.invalid/catalog.json' })).state).toBe('conflict')
     expect(communityReads).toBe(0)
     await approve()
     expect((await waitForOperation(client, community.operationId!, 'completed')).result).toMatchObject({ name: '验收目录', entries: [] })
@@ -36136,10 +36058,8 @@ test('MCP compiles and saves the authorized native product Brief before creating
   }
 })
 
-test('MCP publishes the verified native product Build and exports its real release', async ({ page }) => {
-  test.setTimeout(120_000)
-  await openHome(page)
-  const fixture = await page.evaluate(async () => {
+async function seedMcpAuthorReleaseBuild(page: Page) {
+  return page.evaluate(async () => {
     const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
     const [world, consultation, commands, acceptance] = await Promise.all([
       load<typeof import('../helpers/current-product-world')>('/storyforge/tests/helpers/current-product-world.ts'),
@@ -36167,8 +36087,14 @@ test('MCP publishes the verified native product Build and exports its real relea
     } })
     if (!start.ok) throw new Error(start.errorCode ?? 'Could not authorize the fixture Build')
     const build = await acceptance.runCurrentProductProductionAcceptanceFixture({ scope, productionId })
-    return { projectId: scope.projectId, productionId, buildId: build.buildId }
+    return { scope, projectId: scope.projectId, productionId, buildId: build.buildId }
   })
+}
+
+test('MCP publishes the verified native product Build and exports its real release', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const fixture = await seedMcpAuthorReleaseBuild(page)
   await page.goto('./home/settings?project=' + fixture.projectId)
   const client = await connect(page, '授权操作当前工作区')
   try {
@@ -45389,5 +45315,247 @@ test('MCP revises the exact paused tabletop production in a self-authored World 
     }, { worldReleaseId: seed.worldReleaseId, productionId, commandId: request.operationId! })
     expect(actual).toEqual({ sourceHash: seed.sourceHash, revision: saved.result?.sourceProofHash })
     expect(providerCalls).toBe(0)
+  } finally { await client.close() }
+})
+
+test('MCP creator submissions require a matching authored release, current panel and explicit distribution rights', async ({ page, baseURL }) => {
+  test.setTimeout(95_000)
+  page.setDefaultTimeout(12_000)
+  await page.addInitScript(() => localStorage.setItem('storyforge:experimental-products', 'enabled'))
+  const service = 'https://creator-mcp-fixture.test'
+  const token = 'synthetic-author-credentials-for-test'
+  const origin = new URL(baseURL!).origin
+  const writes: string[] = []
+  type Listing = import('../../src/lib/commercial/authority').CommercialListingV1
+  let listing: Listing | undefined
+  let foreign: Listing | undefined
+  let dropReply = true
+  await page.route(url => url.origin !== origin, async route => {
+    const request = route.request()
+    const url = new URL(request.url())
+    if (url.origin !== service || request.method() !== 'POST' || request.headers().authorization !== 'Bearer ' + token) return route.abort()
+    const path = url.pathname
+    const body = request.postDataJSON()
+    if (path.endsWith('/mine')) return route.fulfill({ json: [listing, foreign].filter(Boolean) })
+    writes.push(path)
+    if (path === '/v1/commercial/listings') {
+      const { requestId: _id, ...terms } = body
+      listing = { ...terms, creatorId: 'creator.mine', listingId: 'listing.mine', createdAt: 1000, updatedAt: 1000,
+        status: 'draft', rightsConfirmed: false, reviewedBy: null, reviewReasonCode: null }
+      return route.fulfill({ json: listing })
+    }
+    if (!listing) return route.abort()
+    if (path.endsWith('/register')) {
+      return route.fulfill({ json: { releaseHash: body.bundle.productRelease.contentHash, bundleHash: body.bundle.bundleHash, duplicate: false } })
+    }
+    if (body.listingId !== listing.listingId) return route.abort()
+    if (path.endsWith('/submit') && body.rightsConfirmed === true) {
+      listing = { ...listing, status: 'submitted', updatedAt: listing.updatedAt + 1, rightsConfirmed: true }
+      if (dropReply) { dropReply = false; return route.abort() }
+    } else if (path.endsWith('/revise') && listing.status === 'changes-requested') {
+      const { requestId: _id, ...terms } = body
+      listing = { ...listing, ...terms, status: 'draft', updatedAt: listing.updatedAt + 1, rightsConfirmed: false, reviewReasonCode: null }
+    } else if (path.endsWith('/withdraw')) {
+      listing = { ...listing, status: 'withdrawn', updatedAt: listing.updatedAt + 1 }
+    } else return route.abort()
+    return route.fulfill({ json: listing })
+  })
+  await openHome(page)
+  const { scope, productionId } = await seedMcpAuthorReleaseBuild(page)
+  const release = await page.evaluate(async input => {
+    const path = '/storyforge/src/lib/product-production/service.ts'
+    const { publishProductProductionV1 } = await import(path) as typeof import('../../src/lib/product-production/service')
+    const { receipt } = await publishProductProductionV1(input)
+    return { releaseId: receipt.productReleaseId, releaseHash: receipt.releaseContentHash }
+  }, { scope, productionId })
+  await page.goto(new URL('community/market', baseURL!).href)
+  await page.getByLabel('社区接收作品').selectOption(String(scope.workId))
+  const market = page.getByTestId('community-marketplace')
+  await market.getByRole('button', { name: '创作者提交', exact: true }).click()
+  const credential = market.getByLabel('账号访问凭据（仅保存在当前页面内存）', { exact: true })
+  await market.getByLabel('市场服务地址', { exact: true }).fill(service)
+  await credential.fill(token)
+  const client = await connect(page, '授权管理当前作品的发行申请')
+  try {
+    const call = (action: string, args: Record<string, unknown> = {}) => invoke(client, 'community_creator_' + action, args)
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const submit = dialog.getByRole('button', { name: '确认提交审核', exact: true })
+    expect(await call('status')).toMatchObject({ state: 'available', result: { connected: true, releases: [release], listings: [] } })
+    expect(await call('preview', { ...release, releaseId: release.releaseId + 1 })).toMatchObject({ state: 'not_available' })
+    const preview = await call('preview', release)
+    expect(preview).toMatchObject({ state: 'available', result: { ...release, bundleHash: expect.stringMatching(/^[a-f0-9]{64}$/) } })
+    const draft = { ...release, title: '自建作品发行', summary: '作者审阅后的简介', amountMinor: 0, allowRemix: false,
+      requiresAttribution: true, expectedBundleHash: preview.result?.bundleHash, requestKey: 'creator-submit-first' }
+    expect(await call('submit', { ...draft, expectedBundleHash: '0'.repeat(64), requestKey: 'creator-submit-stale' })).toMatchObject({ state: 'conflict' })
+    const approval = await call('submit', draft)
+    expect(approval.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(draft.summary)
+    await expect(submit).toBeDisabled()
+    expect(writes).toEqual([])
+    await dialog.getByRole('checkbox', { name: /我确认拥有分发权/ }).check()
+    await submit.click()
+    const first = await waitForOperation(client, approval.operationId!, 'committed')
+    expect(first.result).toMatchObject({ releaseId: release.releaseId, listing: { listingId: 'listing.mine', status: 'submitted', rightsConfirmed: true } })
+    expect(await call('submit', draft)).toMatchObject({ operationId: approval.operationId, state: 'committed' })
+    expect(writes.map(path => path.split('/').pop())).toEqual(['listings', 'register', 'submit'])
+    foreign = { ...listing!, listingId: 'listing.other', title: '其他项目', releaseHash: 'a'.repeat(64) }
+    listing = { ...listing!, status: 'changes-requested', rightsConfirmed: false, updatedAt: 1200, reviewReasonCode: 'revise.summary' }
+    const status = await call('status')
+    expect(status.result).toMatchObject({ listings: [{ listingId: listing.listingId, status: 'changes-requested' }] })
+    expect(JSON.stringify(status)).not.toContain(token)
+    expect(await call('withdraw', { ...release, listingId: foreign.listingId, expectedUpdatedAt: foreign.updatedAt, requestKey: 'creator-foreign' }))
+      .toMatchObject({ state: 'not_available' })
+    const revision = { listingId: listing.listingId, expectedUpdatedAt: listing.updatedAt }
+    const revised = await call('submit', { ...draft, summary: '修订后的简介', revision, requestKey: 'creator-correct' })
+    await expect(dialog).toContainText('修订后的简介')
+    await expect(submit).toBeDisabled()
+    await dialog.getByRole('checkbox', { name: /我确认拥有分发权/ }).check()
+    await submit.click()
+    const second = await waitForOperation(client, revised.operationId!, 'committed')
+    expect(second.result).toMatchObject({ listing: { status: 'submitted', summary: '修订后的简介' } })
+    const withdrawal = { ...release, listingId: listing.listingId, expectedUpdatedAt: listing.updatedAt, requestKey: 'creator-withdraw' }
+    const stale = await call('withdraw', withdrawal)
+    listing.updatedAt++
+    await dialog.getByRole('button', { name: '确认撤回发行', exact: true }).click()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    const pending = await call('withdraw', { ...withdrawal, requestKey: 'creator-withdraw-current', expectedUpdatedAt: listing.updatedAt })
+    await dialog.getByRole('button', { name: '确认撤回发行', exact: true }).click()
+    expect((await waitForOperation(client, pending.operationId!, 'committed')).result).toMatchObject({ listing: { status: 'withdrawn' } })
+    expect(writes.map(path => path.split('/').pop())).toEqual(['listings', 'register', 'submit', 'revise', 'register', 'submit', 'withdraw'])
+    await credential.fill('synthetic-different-creator-account')
+    await expect.poll(async () => (await call('status')).state).toBe('application_unavailable')
+  } finally { await client.close() }
+})
+
+test('MCP limits personal recruitment history to the selected account without requiring a room', async ({ page, baseURL }) => {
+  test.setTimeout(45_000)
+  await page.addInitScript(() => localStorage.setItem('storyforge:experimental-products', 'enabled'))
+  const service = 'https://community-mcp-fixture.test'
+  const token = 'synthetic-mcp-account-history'
+  const record = { applicationId: 'application.author', postId: 'post.test', userId: 'account.author',
+    characterPreference: '', note: '我的申请', status: 'pending', createdAt: 1000, updatedAt: 1000 }
+  const calls: string[] = []
+  await page.route(url => url.origin !== new URL(baseURL!).origin, async route => {
+    const request = route.request()
+    const { origin, pathname } = new URL(request.url())
+    if (origin !== service || request.headers().authorization !== 'Bearer ' + token) return route.abort()
+    calls.push(pathname)
+    if (pathname.endsWith('/my-applications')) return route.fulfill({ json: [record] })
+    if (pathname.endsWith('/my-participation')) return route.fulfill({ json: [] })
+    return route.abort()
+  })
+  await openHome(page)
+  await page.goto(new URL('community/market', baseURL!).href)
+  const market = page.getByTestId('community-marketplace')
+  await market.getByLabel('市场服务地址', { exact: true }).fill(service)
+  await market.getByRole('button', { name: '组团中心', exact: true }).click()
+  const guest = await connect(page, '授权浏览社区招募')
+  try {
+    expect((await guest.listTools()).tools.map(tool => tool.name)).not.toContain('storyforge_community_lfg_my_activity')
+    await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+  } finally { await guest.close() }
+  await market.getByLabel('账号访问凭据（仅保存在当前页面内存）', { exact: true }).fill(token)
+  const account = await connect(page, '授权管理本账号招募和在线席位')
+  try {
+    const result = await invoke(account, 'community_lfg_my_activity')
+    expect(result).toMatchObject({ state: 'available', result: { applications: [record], participation: [] } })
+    expect(JSON.stringify(result)).not.toContain(token)
+    expect(calls.sort()).toEqual(['/v1/community/lfg/my-applications', '/v1/community/lfg/my-participation'])
+  } finally { await account.close() }
+})
+
+test('MCP lets a World author recover one interrupted tabletop response and submit the exact reviewed repair', async ({ page, baseURL }) => {
+  test.setTimeout(90_000)
+  page.setDefaultTimeout(12_000)
+  const calls = { starts: 0, acks: 0, reads: 0 }
+  let reply: { id: string; model: string; requestHash: string } | undefined
+  let output = ''
+  const origin = new URL(baseURL!).origin
+  await page.route(url => url.origin !== origin || url.pathname.includes('/local-codex/') || url.pathname.endsWith('/chat/completions'), async route => {
+    const request = route.request()
+    const path = new URL(request.url()).pathname
+    if (!path.startsWith('/storyforge/local-codex/v1/')) return route.abort()
+    if (path.endsWith('/status')) return route.fulfill({ json: { state: 'ready' } })
+    if (path.endsWith('/requests') && request.method() === 'POST') {
+      calls.starts++
+      const { id, model, receiptRetention } = request.postDataJSON()
+      if (reply || receiptRetention !== 'until-owner-ack-v1') return route.abort()
+      reply = { id, model, requestHash: createHash('sha256').update(request.postDataBuffer()!).digest('hex') }
+      return route.fulfill({ json: { id, status: 'accepted' } })
+    }
+    if (reply && path.endsWith('/requests/' + reply.id) && request.method() === 'GET') {
+      if (!output) return route.abort('connectionreset')
+      calls.reads++
+      return route.fulfill({ json: { ...reply, status: 'completed', text: output, createdAt: Date.now(),
+        requestHashAlgorithm: 'sha256-json-request-v1', receiptRetention: 'until-owner-ack-v1', dispatched: true,
+        usage: { inputTokens: 101, outputTokens: 11 } } })
+    }
+    if (reply && path.endsWith('/requests/' + reply.id + '/acknowledge') && request.method() === 'POST') {
+      calls.acks++
+      return route.fulfill({ json: { id: reply.id, status: 'completed', acknowledged: true, acknowledgedAt: Date.now() } })
+    }
+    return route.abort()
+  })
+  await openHome(page)
+  const seed = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const [{ useAIConfigStore }, { authoredOpenProductionFixtureV1 }, { authorizeTabletopResponseFixture }, scheduler] = await Promise.all([
+      load<typeof import('../../src/stores/ai-config')>('/storyforge/src/stores/ai-config.ts'),
+      load<typeof import('../helpers/open-ttrpg-production')>('/storyforge/tests/helpers/open-ttrpg-production.ts'),
+      load<typeof import('../helpers/tabletop-original-response')>('/storyforge/tests/helpers/tabletop-original-response.ts'),
+      load<typeof import('../../src/lib/product-production/scheduler')>('/storyforge/src/lib/product-production/scheduler.ts'),
+    ])
+    useAIConfigStore.getState().setConfig({ provider: 'codex', model: 'fixture-native-only', apiKey: '', contextWindow: 131072, maxTokens: 16000 })
+    const prepared = await authorizeTabletopResponseFixture(await authoredOpenProductionFixtureV1())
+    const stopped = await scheduler.runProductProductionUntilBlockedV1(prepared)
+    return { projectId: prepared.scope.projectId, productionId: prepared.productionId, buildId: stopped.buildId, source: JSON.stringify(prepared.data.sourceFacts) }
+  })
+  expect(calls.starts).toBe(1)
+  output = seed.source
+  await page.goto('./home/settings?project=' + seed.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const target = { productionId: seed.productionId, buildId: seed.buildId }
+  const original = (name: string, extra: Record<string, unknown> = {}) => invoke(client, 'ttrpg_production_original_' + name, { ...target, ...extra })
+  const approve = async (pending: ToolResponse, state: string) => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, pending.operationId!, state, 12_000)
+  }
+  try {
+    const options = await original('options')
+    expect(options, JSON.stringify(options)).toMatchObject({ state: 'available', result: { retained: null, booking: null, ...target } })
+    const { taskKey, runId, attempt, recoveryHash } = options.result!
+    const request = await original('query', { requestKey: 'inspect-the-failed-task', taskKey, runId, attempt })
+    expect(calls.reads).toBe(0)
+    const source = await approve(request, 'completed')
+    expect((await readMcpAttachment(client, source.result?.attachment as McpTestAttachment)).toString()).toBe(output)
+    expect(calls.reads).toBe(1)
+    const capture = await approve(await original('retain', { requestKey: 'retain-original-response', recoveryHash }), 'committed')
+    expect(capture.result).toMatchObject({ originalRunId: runId, modelCalls: 0, usage: { inputTokens: 101, outputTokens: 11 } })
+    const { captureRunId, captureReceiptHash } = capture.result!
+    const proof = { recoveryHash, captureRunId, captureReceiptHash }
+    expect((await original('read', { ...proof, requestKey: 'reject-stale-response', view: 'raw-response',
+      captureReceiptHash: 'f'.repeat(64) })).state).toBe('conflict')
+    const raw = await approve(await original('read', { ...proof, requestKey: 'read-actual-raw', view: 'raw-response' }), 'completed')
+    expect((await readMcpAttachment(client, raw.result?.attachment as McpTestAttachment)).toString()).toBe(output)
+    const book = { ...proof, requestKey: 'book-the-original-usage', disposition: 'use-native-token-usage' }
+    expect((await original('book', { ...book, requestKey: 'reject-another-proof', captureReceiptHash: 'f'.repeat(64) })).state).toBe('conflict')
+    const booked = await approve(await original('book', book), 'committed')
+    expect(booked.result).toMatchObject({ newModelCalls: 0 })
+    await simulateMcpReplyLoss(page, booked.operationId!)
+    expect((await original('book', book)).result).toEqual(booked.result)
+    const latest = await original('options')
+    expect(latest.result).toMatchObject({ authorRevisionAvailable: true })
+    const draft = await approve(await original('read', { ...proof, recoveryHash: latest.result!.recoveryHash,
+      requestKey: 'read-editable-draft', view: 'author-draft' }), 'completed')
+    const data = JSON.parse((await readMcpAttachment(client, draft.result?.attachment as McpTestAttachment)).toString())
+    expect(data.factPolicy.some((row: { authorConfirmed: boolean }) => !row.authorConfirmed)).toBe(true)
+    const blocker = await invoke(client, 'product_production_blocker_options', target)
+    const edit = await invoke(client, 'product_production_resolve_blocker', { ...target, blockerHash: blocker.result?.blockerHash,
+      requestKey: 'submit-author-reviewed-source', change: { kind: 'author-edit', authorDraftJson: output, originalResponse: { captureRunId, captureReceiptHash } } })
+    const resolved = await approve(edit, 'committed')
+    expect(resolved.result).toMatchObject({ originalResponseAuthorSourceHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect(calls).toMatchObject({ starts: 1, acks: 1 })
   } finally { await client.close() }
 })

@@ -15,13 +15,14 @@ const usageMaintenance = ['device-usage-maintenance']
 const cloudBackup = ['device-cloud-backup']
 const communityWorks = ['device-community-works']
 const communityGallery = ['community-works-discovery']
+const communityCreator = ['community-creator']
 const communityRecruitment = ['community-lfg-discovery', 'community-lfg-account']
 const communityRecruitmentAccount = ['community-lfg-account']
 const onlineTabletop = ['workspace-ttrpg-online']
 const feedback = ['device-feedback']
 const promptAssets = ['device-prompt-assets']
 const workshop = ['device-workshop']
-export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...memoryPreference, ...clientAccount, ...clientUpdate, ...modelConfig, ...usageMaintenance, ...cloudBackup, ...communityWorks, ...communityGallery, ...communityRecruitment, ...onlineTabletop, ...feedback, ...promptAssets, ...workshop])
+export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...memoryPreference, ...clientAccount, ...clientUpdate, ...modelConfig, ...usageMaintenance, ...cloudBackup, ...communityWorks, ...communityGallery, ...communityCreator, ...communityRecruitment, ...onlineTabletop, ...feedback, ...promptAssets, ...workshop])
 const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)
 const usageClearTarget = z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('device') }),
   z.strictObject({ kind: z.literal('project'), projectId: id })])
@@ -150,6 +151,7 @@ const workspaceDeletionTarget = z.discriminatedUnion('kind', [z.strictObject({ k
 const worldNode = { worldNodeId: id }
 const candidate = { ...worldNode, runId: id, candidateHash: hash }
 const release = { releaseId: id, releaseHash: hash }
+const creatorListing = { listingId: z.string().regex(/^[A-Za-z0-9_.:-]{1,200}$/), expectedUpdatedAt: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER) }
 const revision = { revisionId: id, revisionHash: hash }
 const narrativeKey = z.string().min(1).max(1024)
 const narrativeTick = z.string().max(80).regex(/^(0|-?[1-9][0-9]*)$/)
@@ -1529,6 +1531,20 @@ const registry = Object.freeze({
       action: z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('withdraw') }),
         z.strictObject({ kind: z.literal('appeal'), reason: z.string().trim().min(1).max(2_000) })]) },
     { destructiveHint: true, openWorldHint: true }),
+  storyforge_community_creator_status: tool(communityCreator, 'Read the selected author’s release submissions',
+    'Read locally authored releases in the selected Work and matching entries from the connected creator account. A missing remote row is not proof of a failed upload.',
+    { beforeReleaseId: id.optional(), releaseId: id.optional(), listingOffset: z.number().int().min(0).max(100000).optional() },
+    { readOnlyHint: true, openWorldHint: true }),
+  storyforge_community_creator_preview: tool(communityCreator, 'Verify the native creator distribution package',
+    'Run the local export and any required creator candidate checks for this exact release. Read the package hash and media summary without uploading.', release, { readOnlyHint: true }),
+  storyforge_community_creator_submit: tool(communityCreator, 'Request creator submission or revision for review',
+    'Use the preview bundle hash and the selected Work. A revision must target an owned changes-requested listing. Only the author can confirm distribution rights and upload the full package for review.',
+    { requestKey, ...release, expectedBundleHash: hash, revision: z.strictObject(creatorListing).optional(),
+      title: z.string().trim().min(1).max(300), summary: z.string().trim().min(1).max(4000), amountMinor: z.number().int().min(0).max(1_000_000_000),
+      allowRemix: z.boolean(), requiresAttribution: z.boolean() }, { destructiveHint: false, openWorldHint: true }),
+  storyforge_community_creator_withdraw: tool(communityCreator, 'Request withdrawal of your release submission',
+    'Request author confirmation to withdraw one listing linked to this Work and account. Already exported copies are unaffected.',
+    { requestKey, ...release, ...creatorListing }, { destructiveHint: true, openWorldHint: true }),
   storyforge_community_lfg_discover: tool(communityRecruitment, 'Discover public tabletop recruitment',
     'Discover future recruitment and available seats from the community service selected in the StoryForge group center.',
     { locale: lfgLocale.optional(), releaseHash: hash.optional(), includeFull: z.boolean().optional() }, { readOnlyHint: true, openWorldHint: true }),
@@ -4208,6 +4224,18 @@ const registry = Object.freeze({
   storyforge_open_world_player_action: tool(author, 'Perform an available native text open world action',
     'Confirm an option offered by the selected player screen. Pass consultDirector to request the configured narrative adviser when the product’s local setting and native rules allow it.',
     { requestKey, sessionId: id, ...runtimeSaveHead, runtimeSourceHash: hash, action: openWorldRuntimeAction, consultDirector: z.boolean().optional() }),
+  storyforge_open_world_player_preferences_get: tool(workspace, 'Read local presentation and audio settings for this open world',
+    'Read font size, line spacing, accessibility, mute and volume for the verified project in this browser. Shared across its versions and saves.',
+    { sessionId: id }, { readOnlyHint: true }),
+  storyforge_open_world_player_preferences_change: tool(author, 'Request a local display or sound preference change',
+    'Review one setting in StoryForge. The native reset also turns off director advice. No save, release or model request is changed.',
+    { requestKey, sessionId: id, expectedRevision: hash, change: z.discriminatedUnion('setting', [
+      z.strictObject({ setting: z.literal('fontSizePx'), value: z.number().int().min(14).max(32) }),
+      z.strictObject({ setting: z.literal('lineHeight'), value: z.number().min(1.25).max(2.5).multipleOf(0.05) }),
+      z.strictObject({ setting: z.literal('volume'), value: z.number().min(0).max(1).multipleOf(0.05) }),
+      z.strictObject({ setting: z.enum(['highContrast', 'reducedMotion', 'muted']), value: z.boolean() }),
+      z.strictObject({ setting: z.literal('reset') }),
+    ]) }, { destructiveHint: false }),
   storyforge_open_world_player_director_get: tool(workspace, 'Read the native narrative director preference for this product',
     'Inspect the device’s existing narrative director permission for the selected save’s frozen product.',
     { sessionId: id }, { readOnlyHint: true }),
@@ -5901,7 +5929,8 @@ export function isProjectMcpTool(name) {
 
 /** @param {string} scope @param {string} name @param {string[]} toolScopes @param {string | undefined} product @param {boolean} narrativePreview */
 function canUseProjectTool(scope, name, toolScopes, product, narrativePreview) {
-  const discovery = (scope === 'community-lfg-discovery' || scope === 'community-lfg-account') && product === 'platform.marketplace'
+  if (scope === 'community-creator' && product !== 'platform.marketplace') return false
+  const discovery = (scope === 'community-creator' || scope === 'community-lfg-discovery' || scope === 'community-lfg-account') && product === 'platform.marketplace'
   return MCP_GRANT_SCOPES.includes(scope) && toolScopes.includes(scope)
     && (product === undefined || discovery || isMcpProjectProduct(product)) && toolAppliesToProduct(name, product)
     && (!name.startsWith('storyforge_work_annotation_') || narrativePreview && (product === 'world-engine' || product === 'independent.longform'))

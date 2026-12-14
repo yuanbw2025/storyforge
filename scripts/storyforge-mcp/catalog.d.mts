@@ -60,7 +60,7 @@ type CreatorMediaPlanInput = { productionId: number; buildId: number; mediaRequi
     source: string; license: string; rightsBasis: TextOpenWorldCreatorMediaRightsBasisV1; rightsNote: string }
     | { mode: 'provider-generate'; maximumCostUsd: number; providerBoundAt?: number } }
 
-export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'workspace-lifecycle' | 'device-appearance' | 'device-memory-workspace' | 'device-account' | 'device-client-update' | 'device-model-config' | 'device-usage-maintenance' | 'device-cloud-backup' | 'device-community-works' | 'community-works-discovery' | 'community-lfg-discovery' | 'community-lfg-account' | 'workspace-ttrpg-online' | 'device-feedback' | 'device-prompt-assets' | 'device-workshop'
+export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'workspace-lifecycle' | 'device-appearance' | 'device-memory-workspace' | 'device-account' | 'device-client-update' | 'device-model-config' | 'device-usage-maintenance' | 'device-cloud-backup' | 'device-community-works' | 'community-works-discovery' | 'community-creator' | 'community-lfg-discovery' | 'community-lfg-account' | 'workspace-ttrpg-online' | 'device-feedback' | 'device-prompt-assets' | 'device-workshop'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 
 type RequestKey = { requestKey: string }
@@ -615,6 +615,11 @@ export interface McpToolArguments {
   storyforge_device_community_works_get: { submissionId: string }
   storyforge_device_community_works_action: RequestKey & { submissionId: string; sha256: string; expectedUpdatedAt: string;
     action: { kind: 'withdraw' } | { kind: 'appeal'; reason: string } }
+  storyforge_community_creator_status: { beforeReleaseId?: number; releaseId?: number; listingOffset?: number }
+  storyforge_community_creator_preview: Release
+  storyforge_community_creator_submit: RequestKey & Release & { expectedBundleHash: string; revision?: { listingId: string; expectedUpdatedAt: number }
+    title: string; summary: string; amountMinor: number; allowRemix: boolean; requiresAttribution: boolean }
+  storyforge_community_creator_withdraw: RequestKey & Release & { listingId: string; expectedUpdatedAt: number }
   storyforge_community_lfg_discover: { locale?: string; releaseHash?: string; includeFull?: boolean }
   storyforge_community_lfg_my_activity: Record<string, never>
   storyforge_community_lfg_host_status: { postId: string }
@@ -1511,6 +1516,11 @@ export interface McpToolArguments {
     { surface: 'map' | 'quests' | 'inventory' | 'combat'; actionKey: string; targetKey: string | null } |
     { surface: 'economy'; kind: 'craft'; actionKey: string; targetKey: string; quantity: number } |
     { surface: 'economy'; kind: 'buy' | 'sell'; actionKey: string; targetKey: string; itemKey: string; quantity: number } }
+  storyforge_open_world_player_preferences_get: { sessionId: number }
+  storyforge_open_world_player_preferences_change: RequestKey & { sessionId: number; expectedRevision: string; change:
+    | { setting: 'fontSizePx' | 'lineHeight' | 'volume'; value: number }
+    | { setting: 'highContrast' | 'reducedMotion' | 'muted'; value: boolean }
+    | { setting: 'reset' } }
   storyforge_open_world_player_director_get: { sessionId: number }
   storyforge_open_world_player_director_change: RequestKey & { sessionId: number; expectedRevision: string; enabled: boolean }
   storyforge_open_world_player_model_status: { sessionId: number; runId?: number }

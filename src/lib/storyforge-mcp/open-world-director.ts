@@ -8,12 +8,11 @@ import { parseTextOpenWorldEffectsAppliedEventPayloadV1 } from '../open-world/ev
 import { readTextOpenWorldFeedbackV1 } from '../open-world/feedback'
 import { getTextOpenWorldRuntimeAISkillContractV1 } from '../open-world/runtime-ai-contract'
 import { createTextOpenWorldRuntimeAIPreferencesStoreV1 } from '../open-world/runtime-ai-preferences'
-import { verifyProductRuntimeSessionSourceV1 } from '../product-production/preview-source'
 import type { AIConfig } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { assertMcpActualModel, readMcpConfirmedModelConfig, type McpCapturedModel } from './model'
-import { readOpenWorldSession } from './open-world-player'
+import { readMcpOpenWorldPreferenceProduct } from './open-world-player'
 
 type Owner = WorkspaceOwnershipResolution
 type Change = McpToolArguments['storyforge_open_world_player_director_change']
@@ -21,15 +20,8 @@ export const openWorldDirectorModelCategory = getTextOpenWorldRuntimeAISkillCont
 
 const changed = () => new McpActionError('conflict', 'The open world’s local narrative director permission changed.')
 
-async function activeDirectorProduct(owner: Owner, sessionId: number) {
-  const { projection, runtime, session } = await readOpenWorldSession(owner, sessionId)
-  if (!projection || projection.runtimePackage.sourceManifest.kind !== 'world-release') throw mcpUnavailable()
-  const { runtimePackage } = await verifyProductRuntimeSessionSourceV1({ scope: owner.scope, session })
-  return { runtime, productKey: runtimePackage.definition.productKey }
-}
-
 export async function readMcpOpenWorldDirectorPreference(owner: Owner, sessionId: number) {
-  const { runtime, productKey } = await activeDirectorProduct(owner, sessionId)
+  const { runtime, productKey } = await readMcpOpenWorldPreferenceProduct(owner, sessionId)
   const enabled = createTextOpenWorldRuntimeAIPreferencesStoreV1(productKey).getSnapshot().directionEnabled
   return { sessionId, title: runtime.title, runtimeSourceHash: runtime.runtimeSourceHash, productKey, enabled,
     revision: await hashCanonicalValue({ productKey, enabled }) }

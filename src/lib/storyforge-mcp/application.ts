@@ -27,6 +27,7 @@ import type { McpUsageClearReview } from './usage-clear'
 import type { McpGitHubConnectionDraft, PreparedMcpDeviceCloudBackupControl } from './device-cloud-backup'
 import type { CommunityGalleryReader } from './community-gallery'
 import type { PreparedMcpCommunitySubmission, PreparedMcpCommunityAction } from './community-works'
+import type { McpCreatorReview } from './community-creator'
 import type { McpLfgChangeReview, McpLfgRoomReview } from './community-recruitment'
 import type { McpOnlineSetupReview, McpOnlineCommandReview, McpOnlineConnectionReview, McpOnlineManagementReview, McpOnlineRoomOperation } from './online-room'
 import type { McpFeedbackActionReview, McpFeedbackReportReview, McpFeedbackReceipt } from './feedback'
@@ -715,6 +716,7 @@ interface PendingRequest {
   cloudBackupEndWaiting?: ReturnType<typeof import('./cloud-backup-upload').reviewMcpCloudBackupEndWaiting>
   communitySubmission?: PreparedMcpCommunitySubmission
   communityAction?: PreparedMcpCommunityAction
+  communityCreator?: McpCreatorReview
   communityLfgChange?: McpLfgChangeReview
   communityLfgRoom?: McpLfgRoomReview
   onlineSetup?: McpOnlineSetupReview
@@ -895,6 +897,7 @@ export interface McpApproval {
   cloudBackupEndWaiting?: ReturnType<typeof import('./cloud-backup-upload').reviewMcpCloudBackupEndWaiting>
   communitySubmission?: PreparedMcpCommunitySubmission['review']
   communityAction?: PreparedMcpCommunityAction['review']
+  communityCreator?: McpCreatorReview
   communityLfgChange?: McpLfgChangeReview
   communityLfgRoom?: McpLfgRoomReview
   onlineSetup?: McpOnlineSetupReview
@@ -1289,6 +1292,7 @@ export class McpApplication {
       avgAuthoring, adventurePlayer, adventureAuthorReview, adventureContentRevision, adventureVisual, adventurePackage,
       townPlayer, townAuthoring, townBuild, chatAuthoring, chatConsultation, chatBuild,
       chatExperience, chatUpgrade, chatPlayer, ttrpgOpen, ttrpgScripted, ttrpgSave,
+      communityCreator,
       communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       pastedImport: usesAuthorPastedText(command) || undefined,
@@ -1465,6 +1469,7 @@ export class McpApplication {
       cloudBackupEndWaiting,
       communitySubmission: communitySubmission?.review,
       communityAction: communityAction?.review,
+      communityCreator,
       communityLfgChange,
       communityLfgRoom,
       onlineSetup,
@@ -1500,6 +1505,10 @@ export class McpApplication {
         return this.dispatch('storyforge_operation_get', { operationId })
       }
       const managesOperation = command.name === 'storyforge_operation_get' || command.name === 'storyforge_operation_cancel'
+      if (this.auth.capability === 'community-creator' && managesOperation) {
+        const { assertMcpCreatorAccess } = await import('./community-creator')
+        await assertMcpCreatorAccess(this.auth)
+      }
       if (this.auth.communityRecruitment && managesOperation) {
         const { assertMcpCommunityRecruitmentAccess } = await import('./community-recruitment')
         assertMcpCommunityRecruitmentAccess(this.auth)
@@ -2587,6 +2596,16 @@ export class McpApplication {
           result = { state: 'available', result: await readMcpOnlineMembers(this.auth, command.args) }
           break
         }
+        case 'storyforge_community_creator_status': {
+          const { readMcpCreatorStatus } = await import('./community-creator')
+          result = { state: 'available', result: await readMcpCreatorStatus(this.auth, command.args) }
+          break
+        }
+        case 'storyforge_community_creator_preview': {
+          const { previewMcpCreatorRelease } = await import('./community-creator')
+          result = { state: 'available', result: await previewMcpCreatorRelease(this.auth, command.args) }
+          break
+        }
         case 'storyforge_community_lfg_discover': {
           const { discoverMcpCommunityLfg } = await import('./community-recruitment')
           result = { state: 'available', result: await discoverMcpCommunityLfg(this.auth, command.args) }
@@ -2858,6 +2877,11 @@ export class McpApplication {
         case 'storyforge_open_world_player_model_status': {
           const { readMcpOpenWorldPlayerModelStatus } = await import('./open-world-player-model')
           result = { state: 'available', result: await readMcpOpenWorldPlayerModelStatus(owner!, command.args) }
+          break
+        }
+        case 'storyforge_open_world_player_preferences_get': {
+          const { readMcpOpenWorldPreferences } = await import('./open-world-preferences')
+          result = { state: 'available', result: await readMcpOpenWorldPreferences(owner!, command.args.sessionId) }
           break
         }
         case 'storyforge_open_world_player_director_get': {
@@ -3588,6 +3612,16 @@ export class McpApplication {
         return { state: 'needs_verification', operationId: row.id, message: 'No native usage clear receipt is available.' }
       }
       return result
+    }
+    if (row.nativeCreatorChange && (row.state === 'running' || row.state === 'needs_verification')) {
+      if (this.executing.has(row.id)) return result
+      const { recoverMcpCreatorChange } = await import('./community-creator')
+      const actual = await recoverMcpCreatorChange(this.auth, row.nativeCreatorChange).catch(() => undefined)
+      assertMcpAuthorization(this.auth)
+      if (!actual) return { ...result, state: 'needs_verification' }
+      const confirmed = await updateMcpReceipt({ scopeKey: row.scopeKey, id: row.id, expectedState: row.state,
+        patch: { state: 'committed', result: actual, message: undefined } })
+      return confirmed ? mcpReceiptResult(confirmed) : result
     }
     if (row.nativeOnlineRoom && (row.state === 'running' || row.state === 'needs_verification')) {
       if (this.executing.has(row.id)) return result
@@ -6512,6 +6546,11 @@ export class McpApplication {
       const { prepareMcpOnlineManagement } = await import('./online-room')
       pending.onlineManagement = await prepareMcpOnlineManagement(this.auth, command.args)
     }
+    if (command.name === 'storyforge_community_creator_submit' || command.name === 'storyforge_community_creator_withdraw') {
+      const { prepareMcpCreatorChange } = await import('./community-creator')
+      pending.communityCreator = await prepareMcpCreatorChange(this.auth, command.args)
+      pending.target = pending.communityCreator.workTitle
+    }
     if (command.name === 'storyforge_community_lfg_change') {
       const { prepareMcpLfgChange } = await import('./community-recruitment')
       pending.communityLfgChange = await prepareMcpLfgChange(this.auth, command.args)
@@ -8893,6 +8932,12 @@ export class McpApplication {
       pending.model = await captureMcpModel(native.openWorldDirectorModelCategory, owner.scope.projectId)
       pending.authorText = { field: { label: '叙事导演', value: '游戏规则判定至少有两个合法的非主线候选时，导演可能调用一次所列模型。' } }
     }
+    if (command.name === 'storyforge_open_world_player_preferences_change') {
+      const { previewMcpOpenWorldPreferences } = await import('./open-world-preferences')
+      const review = await previewMcpOpenWorldPreferences(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.before.title
+      pending.authorText = { field: review.field }
+    }
     if (command.name === 'storyforge_open_world_player_director_change') {
       const { previewMcpOpenWorldDirectorPreference } = await import('./open-world-director')
       const preference = await previewMcpOpenWorldDirectorPreference(await readAuthorizedWorkspace(this.auth), command.args)
@@ -10282,7 +10327,7 @@ export class McpApplication {
     if (requiresAuthorFile(command) && !file) return
     if (file?.kind === 'chat-experience' && file.preview.blocked) return
     if (command.name === 'storyforge_document_reference_analysis_prepare' && !referenceRightsConfirmed) return
-    if (command.name === 'storyforge_community_work_submit' && !communityRightsConfirmed) return
+    if ((command.name === 'storyforge_community_work_submit' || command.name === 'storyforge_community_creator_submit') && !communityRightsConfirmed) return
     if (pending.feedbackReport && ((pending.feedbackImages?.length ?? 0) !== pending.feedbackReport.screenshotCount
       || pending.feedbackReport.followup && !feedbackFollowupConfirmed)) return
     if (command.name === 'storyforge_project_folder_bind' && !pending.folderBinding?.selected) return
@@ -10875,6 +10920,16 @@ export class McpApplication {
         await update({ state: outcome.state, result: outcome.result, message: outcome.message })
         return
       }
+      if (command.name === 'storyforge_community_creator_submit' || command.name === 'storyforge_community_creator_withdraw') {
+        if (!pending.communityCreator) throw mcpUnavailable()
+        const { sendMcpCreatorChange } = await import('./community-creator')
+        const result = await sendMcpCreatorChange(this.auth, command.args, pending.communityCreator, async nativeCreatorChange => {
+          assertMcpAuthorization(this.auth)
+          if (!await update({ nativeCreatorChange })) throw mcpUnavailable()
+        })
+        await update({ state: 'committed', result })
+        return
+      }
       if (command.name === 'storyforge_community_lfg_change') {
         if (!pending.communityLfgChange) throw mcpUnavailable()
         const { sendMcpLfgChange } = await import('./community-recruitment')
@@ -11037,7 +11092,7 @@ export class McpApplication {
     } catch (error) {
       const row = await readMcpReceipt(scopeKey, id)
       const direct = issue(error)
-      const interruptedOnlineRequest = Boolean((row?.nativeFeedback || row?.nativeLfgChange || row?.nativeLfgRoom || row?.nativeOnlineRoom)
+      const interruptedOnlineRequest = Boolean((row?.nativeFeedback || row?.nativeCreatorChange || row?.nativeLfgChange || row?.nativeLfgRoom || row?.nativeOnlineRoom)
         && (this.auth.signal.aborted || this.auth.expiresAt <= Date.now()))
       const needVerification = Boolean(row?.nativeProductionId || row?.nativeRuntimeSessionId || row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeBackupFolder || row?.nativeVolumeUid || row?.nativeLongformDraftIntent || row?.nativeOutlineBatch || row?.nativeChapterOpening
         || row?.nativeLibraryOpen
@@ -11140,7 +11195,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_entity_rename_apply' || command.name === 'storyforge_work_entity_rename_undo'
         || command.name === 'storyforge_project_snapshot_create'
         || command.name === 'storyforge_project_auto_snapshot_retry' || command.name === 'storyforge_project_cloud_backup_upload'
-        || row?.nativeCommunityReceipt || row?.nativeFeedback || row?.nativeLfgChange || row?.nativeLfgRoom || row?.nativeOnlineRoom
+        || row?.nativeCommunityReceipt || row?.nativeFeedback || row?.nativeCreatorChange || row?.nativeLfgChange || row?.nativeLfgRoom || row?.nativeOnlineRoom
         || command.name === 'storyforge_work_cover_upload' || command.name === 'storyforge_work_cover_remove'
         || command.name === 'storyforge_work_cover_image_adopt' || command.name === 'storyforge_work_cover_image_recover'
         || command.name === 'storyforge_project_folder_snapshot_save' || command.name === 'storyforge_project_folder_reauthorize'
@@ -14564,6 +14619,10 @@ export class McpApplication {
       }
       const { applyMcpOpenWorldPlayerIntent } = await import('./open-world-player-model')
       return applyMcpOpenWorldPlayerIntent(owner, this.auth, command.args, row.id, director)
+    }
+    if (command.name === 'storyforge_open_world_player_preferences_change') {
+      const { saveMcpOpenWorldPreferences } = await import('./open-world-preferences')
+      return saveMcpOpenWorldPreferences(owner, this.auth, command.args)
     }
     if (command.name === 'storyforge_open_world_player_director_change') {
       const { saveMcpOpenWorldDirectorPreference } = await import('./open-world-director')

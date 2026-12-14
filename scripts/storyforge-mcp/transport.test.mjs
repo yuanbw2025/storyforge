@@ -10,6 +10,24 @@ import { listMcpTools, MCP_GRANT_SCOPES, parseMcpTool } from './catalog.mjs'
 import { createStoryForgeMcpHttpHandler, SOURCE_MCP_PATH } from './http.mjs'
 import { WORKSHOP_TOOL_CHUNK_SIZE } from './workshop-tools.mjs'
 
+test('community creator submission is isolated from project, group and device permissions', t => {
+  const broker = createStoryForgeMcpBroker()
+  t.after(() => broker.close())
+  const capability = 'community-creator'
+  const product = 'platform.marketplace'
+  const owner = 'creator-panel-test'
+  assert.throws(() => broker.open(owner, capability))
+  assert.throws(() => broker.open(owner, capability, 'world-engine'))
+  assert.ok(broker.open(owner, capability, product).accessToken)
+  const own = listMcpTools(capability, product).filter(item => item.name.startsWith('storyforge_community_')).map(item => item.name)
+  assert.deepEqual(own, ['status', 'preview', 'submit', 'withdraw'].map(action => 'storyforge_community_creator_' + action))
+  for (const scope of MCP_GRANT_SCOPES.filter(item => item !== capability)) {
+    for (const name of own) assert.equal(parseMcpTool(scope, name, {}, product).state, 'not_available')
+  }
+  assert.equal(parseMcpTool(capability, own[0], { accessToken: 'must-not-be-accepted' }, product).state, 'invalid_input')
+  assert.equal(parseMcpTool(capability, own[0], {}).state, 'not_available')
+})
+
 test('community and mounted tabletop grants expose only their exact authorized scopes', t => {
   const broker = createStoryForgeMcpBroker()
   t.after(() => broker.close())

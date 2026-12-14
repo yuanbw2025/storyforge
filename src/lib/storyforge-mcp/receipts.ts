@@ -55,6 +55,7 @@ export interface McpReceipt {
   nativeFolderPermission?: import('./folder-snapshot').McpFolderPermissionOrigin
   nativeFolderChapterDeletion?: import('./folder-chapter-deletion').McpFolderChapterDeletionOrigin
   nativeCommunityReceipt?: import('./community-works').McpCommunityReceipt
+  nativeCreatorChange?: import('./community-creator').McpCreatorReceipt
   nativeLfgChange?: import('./community-recruitment').McpCommunityRecruitmentReceipt
   nativeLfgRoom?: { applicationId: string; releaseHash: string }
   nativeOnlineRoom?: import('./online-room').McpOnlineRoomOperation
@@ -259,7 +260,7 @@ type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | '
   'nativeAdventurePackage' | 'nativeTtrpgScripted' | 'nativeScriptedKp' | 'nativeScriptedDecision' |
   'nativeScriptedMedia' | 'nativeScriptedContinuation' | 'nativeTtrpgChoice' | 'nativeTtrpgEffect' |
   'nativeTtrpgIntentRejection' | 'nativeTtrpgModelCancellation' | 'nativeAvgAssemblyPlanHash' | 'nativeOpenWorldCreatorStartCommandId' |
-  'nativeCreatorConversationId' | 'nativeCreatorMediaStage' | 'nativeOpenWorldPendingCommand' | 'nativeLfgChange' |
+  'nativeCreatorConversationId' | 'nativeCreatorMediaStage' | 'nativeOpenWorldPendingCommand' | 'nativeCreatorChange' | 'nativeLfgChange' |
   'nativeLfgRoom' | 'nativeOnlineRoom' | 'nativeProductionId' | 'nativeBuildId' |
   'nativeRuntimeSessionId' | 'nativeAdventureDecision' | 'nativeChatReplyDecision' | 'nativeChatNarrativeOption' |
   'nativeChatVisualOperation' | 'nativeChatReleaseUpgrade' | 'nativeTableDesk' | 'nativeTtrpgViewer' | 'nativeTtrpgKp' |

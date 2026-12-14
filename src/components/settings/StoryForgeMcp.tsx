@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { liveQuery } from 'dexie'
 import { useLocation, useNavigate } from 'react-router'
 import type { McpGrantScope } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -182,6 +182,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_project_cloud_backup_end_waiting: '结束等待本次云备份结果',
   storyforge_community_work_submit: '向社区作品集提交待审稿件',
   storyforge_device_community_works_action: '撤回或申诉社区投稿',
+  storyforge_community_creator_submit: '将本人作品的发行物提交社区审核',
+  storyforge_community_creator_withdraw: '撤回本人作品的发行申请',
   storyforge_community_lfg_change: '处理社区跑团招募',
   storyforge_community_lfg_prepare_room: '准备已接受邀请的在线房间',
   storyforge_ttrpg_online_room_connect: '连接原生在线跑团房间',
@@ -641,6 +643,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_open_world_player_experience_feedback_export: '填写并导出文字开放世界体验反馈',
   storyforge_open_world_player_tutorial_change: '更改文字开放世界的本机教程设置',
   storyforge_open_world_player_model_apply: '确认执行自由输入对应的原生动作',
+  storyforge_open_world_player_preferences_change: '更改此作品在本机的阅读和声音偏好',
   storyforge_open_world_player_director_change: '更改此作品在本机的叙事导演设置',
   storyforge_open_world_player_head_repair: '从规范事件修复此文字开放世界存档的运行缓存',
   storyforge_open_world_player_checkpoint_save: '保存此文字开放世界检查点',
@@ -989,6 +992,7 @@ const LOCAL_GRANT_TITLES: Partial<Record<McpGrantScope, { zh: string; en: string
   'device-cloud-backup': { zh: 'GitHub 云备份账户与本机设置', en: 'GitHub backup account and local settings' },
   'device-community-works': { zh: '当前社区作品集账号的投稿', en: 'Submissions for the current community account' },
   'community-works-discovery': { zh: '社区公开作品', en: 'Public community works' },
+  'community-creator': { zh: '当前作品的社区发行申请', en: 'Community submissions for this Work' },
   'community-lfg-discovery': { zh: '社区公开招募', en: 'Public community recruitment' },
   'community-lfg-account': { zh: '当前账号的社区招募与在线席位', en: 'Recruitment and online seats for the current community account' },
   'workspace-ttrpg-online': { zh: '当前在线跑团房间和席位', en: 'The current online tabletop room and seat' },
@@ -4781,6 +4785,29 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p className="break-all">SHA-256 <code>{approval.communityAction.row.sha256}</code></p>
       {approval.communityAction.action.kind === 'appeal' && <p className="whitespace-pre-wrap">{approval.communityAction.action.reason}</p>}
     </div>}
+    {approval.communityCreator && <div className="mt-2 space-y-2 break-words text-sm">
+      <p>{approval.communityCreator.workTitle} · {approval.communityCreator.release.title} · v{approval.communityCreator.release.version}</p>
+      <p className="break-all">{approval.communityCreator.destination} · {approval.communityCreator.release.releaseHash}</p>
+      {approval.communityCreator.current && <p>{approval.communityCreator.current.title} · {approval.communityCreator.current.listingId}
+        {' · '}{approval.communityCreator.current.status} · {approval.communityCreator.current.releaseHash}</p>}
+      {approval.communityCreator.terms && approval.communityCreator.upload ? <>
+        <p>{approval.communityCreator.current ? (zh ? '修订后重新送审' : 'Revise and resubmit') : (zh ? '新建发行申请' : 'Create submission')}</p>
+        <strong>{approval.communityCreator.terms.title}</strong>
+        <p className="whitespace-pre-wrap">{approval.communityCreator.terms.summary}</p>
+        <p>CNY {(approval.communityCreator.terms.amountMinor / 100).toFixed(2)} · {zh ? '作者分成' : 'Creator share'} {approval.communityCreator.terms.creatorShareBps / 100}%</p>
+        <p>{approval.communityCreator.terms.license.allowRemix ? (zh ? '允许派生' : 'Remix allowed') : (zh ? '禁止派生' : 'No remix')}
+          {' · '}{approval.communityCreator.terms.license.requiresAttribution ? (zh ? '要求署名' : 'Attribution required') : (zh ? '无需署名' : 'Attribution optional')}
+          {' · '}{zh ? '允许离线导出，禁止商业复用' : 'Offline export allowed, no commercial reuse'}
+          {' · '}{approval.communityCreator.terms.license.licenseId} {approval.communityCreator.terms.license.licenseVersion}</p>
+        <p className="break-all">{zh ? '完整分发包' : 'Full package'} · {approval.communityCreator.upload.bundleHash}
+          {' · '}{approval.communityCreator.upload.mediaCount} {zh ? '项媒资' : 'media assets'} · {approval.communityCreator.upload.mediaBytes} B</p>
+        {approval.communityCreator.upload.candidate && <p className="break-all">{zh ? '随包上传候选证据' : 'Included candidate evidence'} · {approval.communityCreator.upload.candidate.hash}</p>}
+        <label className="flex items-start gap-2">
+          <input type="checkbox" checked={communityRightsConfirmed} onChange={event => setCommunityRightsConfirmed(event.target.checked)} />
+          {zh ? '我确认拥有分发权，同意按上述许可上传完整发行物，审核通过后公开。' : 'I hold distribution rights and consent to upload under these terms and publication after review.'}
+        </label>
+      </> : <p>{zh ? '撤回该发行申请。已导出的合法副本会保留。' : 'Withdraw this submission. Previously exported copies will remain.'}</p>}
+    </div>}
     {approval.communityLfgChange && <CommunityLfgApproval review={approval.communityLfgChange} zh={zh} />}
     {approval.communityLfgRoom && <div className="mt-2 space-y-2 break-words text-sm">
       <p>{approval.communityLfgRoom.baseUrl}</p>
@@ -5139,7 +5166,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         (Boolean(approval.ttrpgOpen?.audio) && !tableAudio.confirmed) ||
         (importingBackupFolder && (!backupFolder || !selectedBackups.length)) ||
         (choosingReferenceSource && !referenceRightsConfirmed) ||
-        (Boolean(approval.communitySubmission) && !communityRightsConfirmed) ||
+        (Boolean(approval.communitySubmission || approval.communityCreator?.terms) && !communityRightsConfirmed) ||
         (approval.feedbackReport && (feedbackImages.length !== approval.feedbackReport.screenshotCount ||
           approval.feedbackReport.followup && !feedbackFollowupConfirmed)) ||
         (choosingFolder && approval.folderBinding?.selectedName === undefined) ||
@@ -5190,6 +5217,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           : archivingDocument ? (zh ? '只保存原件' : 'Keep original only')
           : choosingCover ? (zh ? '保存封面' : 'Save cover') : choosingReferenceSource ? (zh ? '保存原文' : 'Save source')
             : approval.folderBinding?.permissionMode ? (zh ? '重新授权原目录' : 'Renew access to the bound folder')
+            : approval.communityCreator ? (approval.communityCreator.upload ? (zh ? '确认提交审核' : 'Submit for review') : (zh ? '确认撤回发行' : 'Withdraw submission'))
             : approval.communitySubmission ? (zh ? '确认投稿' : 'Submit for review')
             : approval.communityAction ? (approval.communityAction.action.kind === 'withdraw'
               ? (zh ? '确认撤回投稿' : 'Withdraw submission') : (zh ? '确认提交申诉' : 'Submit appeal'))
@@ -5508,7 +5536,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
     }
   }, [connectionLost])
 
-  const open = useCallback(async (...[capability, projectId, recruitment, onlineBindingKey, pairing]: McpAuthorizationRequest) => {
+  const open = useCallback(async (...[capability, projectId, community, onlineBindingKey, pairing]: McpAuthorizationRequest) => {
     const lifetime = windowLifetime.current
     let actor = authorWindow.current
     if (!lifetime || (!actor && !accountOnly) || opening.current || current.current) return
@@ -5530,11 +5558,17 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
       }
       const grant = await prepareMcpGrant(capability, projectId)
       let extra: Awaited<ReturnType<typeof import('../../lib/storyforge-mcp/community-recruitment').prepareCommunityRecruitmentGrant>>
+        | Awaited<ReturnType<typeof import('../../lib/storyforge-mcp/community-creator').prepareMcpCreatorGrant>>
         | Awaited<ReturnType<typeof import('../../lib/storyforge-mcp/online-room').prepareMcpOnlineRoomGrant>> | undefined
+      if (capability === 'community-creator') {
+        if (!community || !('panel' in community)) throw new Error('Open the creator submission panel first.')
+        const { prepareMcpCreatorGrant } = await import('../../lib/storyforge-mcp/community-creator')
+        extra = await prepareMcpCreatorGrant(community, readMcpAccount().id)
+      }
       if (capability === 'community-lfg-discovery' || capability === 'community-lfg-account') {
-        if (!recruitment) throw new Error('Select the community service in the StoryForge group center.')
+        if (!community || !('worldGroupId' in community)) throw new Error('Select the community service in the StoryForge group center.')
         const { prepareCommunityRecruitmentGrant } = await import('../../lib/storyforge-mcp/community-recruitment')
-        extra = await prepareCommunityRecruitmentGrant(capability, recruitment, readMcpAccount().id)
+        extra = await prepareCommunityRecruitmentGrant(capability, community, readMcpAccount().id)
       }
       if (capability === 'workspace-ttrpg-online') {
         if (!onlineBindingKey) throw new Error('Open the native tabletop room before authorizing it.')
@@ -5559,6 +5593,11 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
       })
       authorized = { app, window: connection, controller, workshopCatalogSequence: 0, workshopCatalogKey: '[]' }
       current.current = authorized
+      if (app.auth.communityCreator) {
+        const { panel } = app.auth.communityCreator
+        if (panel.aborted) { close(); return }
+        panel.addEventListener('abort', () => { if (current.current === authorized) close() }, { once: true, signal: controller.signal })
+      }
       if (allowsMcpWorkshopTools(capability, scope.product) && workshopPreviewEnabled()) {
         const { listMcpWorkshopWorkflows } = await import('../../lib/storyforge-mcp/workshop-workflows')
         await updateWorkshopCatalog(authorized, await listMcpWorkshopWorkflows(app.auth))
@@ -5651,6 +5690,35 @@ function McpRemotePairingFields({ pairing, disabled, zh }: { pairing: ReturnType
     </label>
     <p className="break-all text-text-secondary">{zh ? '当前数据设备来源' : 'Current data device origin'} · {location.origin}</p>
   </div>
+}
+
+export function StoryForgeMcpCreator({ baseUrl, accessToken, scope }: Pick<CommunityRecruitmentDraft, 'baseUrl' | 'accessToken' | 'scope'>) {
+  const context = useContext(McpContext)
+  const pairing = useMcpPairingControls(context)
+  const { lang } = useTranslation()
+  const zh = lang === 'zh-CN'
+  const lifetime = useRef<AbortController | null>(null)
+  useLayoutEffect(() => {
+    const panel = new AbortController()
+    lifetime.current = panel
+    return () => { panel.abort(); lifetime.current = null }
+  }, [baseUrl, accessToken, scope?.projectId, scope?.worldId, scope?.workId])
+  if (!context || !scope) return null
+  if (context.connection?.app.auth.communityCreator) return <StoryForgeMcpSettings />
+  const connected = Boolean(baseUrl.trim() && accessToken?.trim())
+  return <section aria-label={zh ? '创作者发行 MCP' : 'Creator submission MCP'} className="mb-3 space-y-2 text-sm">
+    {context.remote && <McpRemotePairingFields pairing={pairing} disabled={context.busy} zh={zh} />}
+    <button type="button" className="lf-action" disabled={context.busy || !pairing.ready || Boolean(context.connection)}
+      onClick={() => {
+        const panel = lifetime.current?.signal
+        if (panel) pairing.open('community-creator', undefined, { baseUrl, accessToken, scope, panel })
+      }}>
+      {connected ? (zh ? '授权管理当前作品的发行申请' : 'Authorize submissions for this Work')
+        : (zh ? '授权复验当前作品的本地发行包' : 'Authorize local package verification')}
+    </button>
+    <p>{zh ? '仅限所选作品。切换作品、服务、凭据或离开此页会断开授权。' : 'Limited to this Work. Switching Work, service, credentials or leaving this panel disconnects access.'}</p>
+    {context.notice && <p role="status">{context.notice}</p>}
+  </section>
 }
 
 export function StoryForgeMcpRecruitment({ baseUrl, accessToken, scope, worldGroupId }: CommunityRecruitmentDraft) {

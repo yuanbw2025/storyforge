@@ -27,6 +27,7 @@ export interface McpAuthorization {
   workspace?: AuthorizedWorkspace
   product?: StoryForgeProductIdV1
   communityAccountId?: string
+  communityCreator?: import('./community-creator').McpCreatorGrant
   communityRecruitment?: import('./community-recruitment').McpCommunityRecruitment
   onlineRoom?: import('./online-room').McpOnlineRoomGrant
   narrativePreview?: boolean
