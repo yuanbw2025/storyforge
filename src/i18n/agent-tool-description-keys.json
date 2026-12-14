@@ -7,13 +7,13 @@
       "origins": [
         {
           "file": "src/lib/agent/context-gateway-tools.ts",
-          "start": 31549,
-          "end": 31571
+          "start": 32106,
+          "end": 32128
         },
         {
           "file": "src/lib/agent/context-gateway-tools.ts",
-          "start": 32820,
-          "end": 32842
+          "start": 33377,
+          "end": 33399
         }
       ]
     },
@@ -23,13 +23,13 @@
       "origins": [
         {
           "file": "src/lib/agent/context-gateway-tools.ts",
-          "start": 31372,
-          "end": 31382
+          "start": 31929,
+          "end": 31939
         },
         {
           "file": "src/lib/agent/context-gateway-tools.ts",
-          "start": 32101,
-          "end": 32111
+          "start": 32658,
+          "end": 32668
         }
       ]
     },
@@ -83,8 +83,8 @@
       "origins": [
         {
           "file": "src/lib/agent/context-gateway-tools.ts",
-          "start": 30826,
-          "end": 30933
+          "start": 31383,
+          "end": 31490
         }
       ]
     },
@@ -220,13 +220,13 @@
       "origins": [
         {
           "file": "src/lib/agent/context-gateway-tools.ts",
-          "start": 31469,
-          "end": 31481
+          "start": 32026,
+          "end": 32038
         },
         {
           "file": "src/lib/agent/context-gateway-tools.ts",
-          "start": 32740,
-          "end": 32752
+          "start": 33297,
+          "end": 33309
         }
       ]
     },
@@ -236,8 +236,8 @@
       "origins": [
         {
           "file": "src/lib/agent/context-gateway-tools.ts",
-          "start": 31976,
-          "end": 31992
+          "start": 32533,
+          "end": 32549
         }
       ]
     },
@@ -280,8 +280,8 @@
       "origins": [
         {
           "file": "src/lib/agent/context-gateway-tools.ts",
-          "start": 33935,
-          "end": 33980
+          "start": 34492,
+          "end": 34537
         }
       ]
     },
@@ -291,8 +291,8 @@
       "origins": [
         {
           "file": "src/lib/agent/context-gateway-tools.ts",
-          "start": 31142,
-          "end": 31187
+          "start": 31699,
+          "end": 31744
         }
       ]
     },
@@ -313,8 +313,8 @@
       "origins": [
         {
           "file": "src/lib/agent/context-gateway-tools.ts",
-          "start": 33081,
-          "end": 33152
+          "start": 33638,
+          "end": 33709
         }
       ]
     },
@@ -357,8 +357,8 @@
       "origins": [
         {
           "file": "src/lib/agent/context-gateway-tools.ts",
-          "start": 32192,
-          "end": 32227
+          "start": 32749,
+          "end": 32784
         }
       ]
     },
@@ -434,8 +434,8 @@
       "origins": [
         {
           "file": "src/lib/agent/context-gateway-tools.ts",
-          "start": 33701,
-          "end": 33774
+          "start": 34258,
+          "end": 34331
         }
       ]
     },
@@ -456,8 +456,8 @@
       "origins": [
         {
           "file": "src/lib/agent/context-gateway-tools.ts",
-          "start": 32310,
-          "end": 32348
+          "start": 32867,
+          "end": 32905
         }
       ]
     },
@@ -467,8 +467,8 @@
       "origins": [
         {
           "file": "src/lib/agent/context-gateway-tools.ts",
-          "start": 31777,
-          "end": 31820
+          "start": 32334,
+          "end": 32377
         }
       ]
     }

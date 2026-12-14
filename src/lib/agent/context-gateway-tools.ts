@@ -1,4 +1,6 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { agentProtocolFailureTextV1 } from '../../i18n/agent-protocol-failure'
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
+import { formatProjectCopyText, ProjectCopyError as SfProjectCopyError } from '../../i18n/project-copy-value'
 import { verifiedResourcePresentationMetadataV1, verifiedResourceReadPresentationV1 } from '../context-gateway/resource-presentation'
 import { estimateTokens } from '../ai/context-budget'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
@@ -62,15 +64,20 @@ interface GatewayCursorV1 {
   scopeFingerprint: string
 }
 
-function failure(
+async function failure(
   toolName: string,
   session: ContextGatewayToolSessionV1 | undefined,
   error: unknown,
-): AgentToolResult {
+  requestLocale: AgentToolExecutionContext['locale'],
+): Promise<AgentToolResult> {
+  const locale = session?.locale ?? requestLocale
+  if (locale !== undefined) await prepareProjectCopyLocale(locale)
   return {
     ok: false,
     content: '',
-    error: error instanceof Error ? error.message : 'Context Gateway 工具执行失败',
+    error: error instanceof Error
+      ? agentProtocolFailureTextV1(locale, error, error.message)
+      : formatProjectCopyText(locale, '/source_e088cff9429e6b7c6e216074', 'Context Gateway 工具执行失败'),
     meta: {
       toolName,
       sourceKeys: GATEWAY_SOURCE_KEYS,
@@ -446,7 +453,7 @@ async function executeCatalog(
       descriptors: result.page.items, content, nextCursor: result.page.nextCursor,
     })
   } catch (error) {
-    return failure('list_context_catalog', session, error)
+    return failure('list_context_catalog', session, error, context.locale)
   }
 }
 
@@ -483,7 +490,7 @@ async function executeSearch(
       descriptors: result.page.items, content, nextCursor: result.page.nextCursor,
     })
   } catch (error) {
-    return failure('search_context', session, error)
+    return failure('search_context', session, error, context.locale)
   }
 }
 
@@ -526,7 +533,7 @@ async function executeWorldQuery(context: AgentToolExecutionContext, raw: Record
     const content = JSON.stringify({ version: 1, result, descriptors: await Promise.all(descriptors.map(item => publicDescriptor(item, session))) })
     return success({ toolName: 'query_world_release', session, operation: 'search', bindings: [binding], descriptors,
       content, nextCursor: result.nextCursor })
-  } catch (error) { return failure('query_world_release', session, error) }
+  } catch (error) { return failure('query_world_release', session, error, context.locale) }
 }
 
 async function executeReadResource(
@@ -590,7 +597,7 @@ async function executeReadResource(
     // Issuance through result settlement is synchronous. A failed read may
     // withdraw its new entries, but must preserve earlier successful grants.
     for (const token of issued) if (!previouslyIssued.has(token)) session?.capabilities.delete(token)
-    return failure('read_context_resource', session, error)
+    return failure('read_context_resource', session, error, context.locale)
   }
 }
 
@@ -652,7 +659,7 @@ async function executeReadOriginal(
       descriptors: [original.descriptor], content, contentHashes: [original.contentHash],
     })
   } catch (error) {
-    return failure('read_original_evidence', session, error)
+    return failure('read_original_evidence', session, error, context.locale)
   }
 }
 

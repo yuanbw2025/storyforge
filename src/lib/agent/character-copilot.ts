@@ -1,4 +1,6 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { agentProtocolFailureTextV1 } from '../../i18n/agent-protocol-failure'
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
+import { formatProjectCopyText, ProjectCopyError as SfProjectCopyError } from '../../i18n/project-copy-value'
 import { characterUiTranslator, CharacterUiGuardErrorV1 } from '../../i18n/character-ui'
 import { requireFixedBudgetValueV1 } from './finite-budget'
 import type { LangCode } from '../../i18n/catalog'
@@ -304,6 +306,7 @@ function buildCharacterCopilotPrompt(input: CharacterCopilotInput) {
 function candidateIssues(
   output: CharacterCopilotCandidate,
   snapshot: CharacterRosterSnapshot,
+  locale?: LangCode,
 ): GenerationGateIssue[] {
   const issues: GenerationGateIssue[] = []
   let parsed: CharacterCopilotCandidate | null = null
@@ -312,13 +315,15 @@ function candidateIssues(
   } catch (error) {
     issues.push({
       code: 'character-invalid-structure',
-      message: error instanceof Error ? error.message : '角色候选结构无效。',
+      message: error instanceof Error
+        ? agentProtocolFailureTextV1(locale, error, error.message)
+        : formatProjectCopyText(locale, '/source_144158060786b68afd17c755', '角色候选结构无效。'),
     })
   }
   if (parsed && snapshot.visibleNames.includes(normalizeName(parsed.name))) {
     issues.push({
       code: 'character-duplicate-name',
-      message: `当前世界已经存在名为“${parsed.name}”的可见角色。`,
+      message: formatProjectCopyText(locale, '/source_a1594ad2a52a85e10c800850', `当前世界已经存在名为“${parsed.name}”的可见角色。`, { p0: parsed.name }),
     })
   }
   return issues
@@ -348,8 +353,7 @@ export async function prepareCharacterCopilot(input: {
   const usesFrozenTemplate = Boolean(suppliedPrompt) || input.locale !== undefined || locale !== 'zh-CN'
   const templateSnapshot = !suppliedPrompt && usesFrozenTemplate && usePromptStore.getState().loaded
     ? structuredClone(usePromptStore.getState().getActive('character.generate', 'zh-CN')) : undefined
-  await prepareMasterGenerationLocale(locale)
-  await prepareBuiltinPromptLocale(locale)
+  await Promise.all([prepareMasterGenerationLocale(locale), prepareBuiltinPromptLocale(locale), prepareProjectCopyLocale(locale)])
   const t = masterGenerationTranslator(locale)
   const project = await db.projects.get(input.projectId)
   if (!project) throw new SfProjectCopyError("/source_0f5ac0f0ed2a30154840433e", '项目不存在。')
@@ -546,7 +550,7 @@ export function createCharacterCopilotNode(
     assembleInput: buildCharacterCopilotPrompt,
     run: async messages => parseCharacterCandidateDraft(await runAI(messages)),
     gate: output => {
-      const issues = candidateIssues(output, input.snapshot)
+      const issues = candidateIssues(output, input.snapshot, input.instructionLocale)
       return { status: issues.length ? 'blocked' : 'pass', issues }
     },
     adopt: async output => {

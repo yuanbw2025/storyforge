@@ -1,6 +1,3 @@
-import { CANON_RESOURCE_PROVIDER_V1 } from '../../../src/lib/context-gateway/canon-provider'
-import { selectContextResourcesV1 } from '../../../src/lib/context-gateway/selector'
-import { createContextAccessPolicyFromSkillV1 } from '../../../src/lib/context-gateway/skill-policy'
 import { db } from '../../../src/lib/db/schema'
 import { stampNewRecord } from '../../../src/lib/workspace/scope'
 import { getAgentSkillV1 } from '../../../src/lib/agent/skill-registry'
@@ -24,19 +21,4 @@ export async function seedGatewayLanguageFixture(mode: 'empty' | 'full' | 'origi
   }
   const key = `worldview-field:${uid}:field:races`
   return { ...f, mode, key, skill: getAgentSkillV1('world-origin.worldview-field') }
-}
-
-/** Find an actual soft deficit using the real finite selector; no planning call
- * is dispatched while choosing the bounded fixture budget. */
-export async function gatewayPlanningBudget(f: Awaited<ReturnType<typeof seedGatewayLanguageFixture>>) {
-  const scope={...f.scope,worldGroupId:null}, descriptors=[]
-  let cursor: string | undefined
-  do { const page=await CANON_RESOURCE_PROVIDER_V1.listMetadata({scope,limit:100,cursor});descriptors.push(...page.items);cursor=page.nextCursor??undefined }while(cursor)
-  const accessPolicy=createContextAccessPolicyFromSkillV1(f.skill)
-  for(let budgetTokens=100;budgetTokens<=4000;budgetTokens+=25){
-    try { const selected=await selectContextResourcesV1({taskKind:f.skill.contextTaskKind,accessPolicy,scope,descriptors,budgetTokens,query:'Original races navigator',readsAllowed:true})
-      if(selected.sufficiency.additionalRead==='needed'&&selected.selected.length&&!selected.sufficiency.obligations.some(row=>row.required&&(row.status==='missing'||row.status==='conflicted')))return budgetTokens
-    }catch{ /* A smaller budget can fail a hard obligation, as in the old CTXG fixture. */ }
-  }
-  throw new Error('No actual bounded Gateway planning fixture')
 }

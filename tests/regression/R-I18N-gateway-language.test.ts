@@ -2,7 +2,7 @@ import { readAgentRunV1 } from '../../src/lib/agent/run/event-store'
 import { runDurableReadOnlyAgentV1 } from '../../src/lib/agent/run/read-only-durable'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
-import { setLang } from '../../src/i18n'
+import { changeLanguage, setLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { prepareRegisteredContextLocale, registeredContextTranslator } from '../../src/i18n/registered-context'
 import { formatAgentToolCatalog, buildAgentProtocolSystemPrompt, buildNativeAgentSystemPrompt } from '../../src/lib/agent/protocol'
@@ -18,12 +18,14 @@ import { assembleContextGatewayPacketV1 } from '../../src/lib/agent/context-gate
 import { sha256Text } from '../../src/lib/ai/chapter-memory/text-normalization'
 import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
 import { exportProjectJSON } from '../../src/lib/export/json-export'
-import { seedGatewayLanguageFixture, gatewayPlanningBudget } from '../fixtures/i18n/gateway-language-fixture'
+import { seedGatewayLanguageFixture } from '../fixtures/i18n/gateway-language-fixture'
+import * as resourceSelector from '../../src/lib/context-gateway/selector'
+import { createContextSufficiencyReportV1 } from '../../src/lib/context-gateway/contracts'
 import legacy from '../fixtures/i18n/gateway-language-legacy-v1.json'
 
 const TOOLS = CONTEXT_GATEWAY_READ_TOOLS_V1.map(tool => tool.name)
 beforeEach(async () => {
-  vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1')
+  window.history.replaceState(null, '', '/')
   vi.stubGlobal('fetch', vi.fn(() => { throw new Error('NO_NETWORK_OR_MODEL') }))
   vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(1_900_000_000_000)
   await db.delete(); await db.open()
@@ -66,7 +68,7 @@ describe('I18N · captured Gateway request language foundation', () => {
     const f = await seedGatewayLanguageFixture('original'), before = await hashCanonicalValue(await exportProjectJSON(f.scope.projectId))
     const catalog = vi.spyOn(CANON_RESOURCE_PROVIDER_V1,'listMetadata'), original = vi.spyOn(CANON_RESOURCE_PROVIDER_V1,'readOriginal')
     const request = { locale, skill:f.skill, scope:f.scope, worldGroupId:null,query:'Original races',mandatoryResourceKeys:[f.key],mandatoryOriginalResourceKeys:[f.key],additionalReadsEnabled:false }
-    const pending = executeContextGatewayV1(request); request.locale = locale === 'fr' ? 'de' : 'fr'; setLang(locale === 'fr' ? 'en' : 'fr')
+    const pending = executeContextGatewayV1(request); request.locale = locale === 'fr' ? 'de' : 'fr'; await changeLanguage(locale === 'fr' ? 'en' : 'fr')
     const r = await pending; expect(r.session.locale).toBe(locale)
     expect(catalog).toHaveBeenCalled(); expect(original).toHaveBeenCalled()
     for (const [arg]of catalog.mock.calls) expect(arg.locale).toBe(locale)
@@ -90,10 +92,38 @@ describe('I18N · captured Gateway request language foundation', () => {
     for (const [arg]of read.mock.calls) expect(arg.locale).toBe(locale)
     for (const [arg]of original.mock.calls) expect(arg.locale).toBe(locale)
     const blocked = await executeAgentTool('read_context_resource',context,{resourceKey:f.key,depth:'full',maxTokens:4000,locale:'de'})
-    expect(blocked.ok).toBe(false); expect(session.policy).toEqual(policyBefore); expect(session.policyHash).toBe(hashBefore)
+    expect(blocked.ok).toBe(false)
+    expect(blocked.error).toContain('locale')
+    if (locale !== 'zh-CN') expect(blocked.error).not.toMatch(/\p{Script=Han}|\/source_/u)
+    expect(session.policy).toEqual(policyBefore); expect(session.policyHash).toBe(hashBefore)
     const row = (await db.worldviews.toArray())[0]; await db.worldviews.update(row.id!, { races: 'Changed original races' })
     const stale = await executeAgentTool('read_original_evidence',context,{sourceRef:capability,maxTokens:4000})
     expect(stale.ok).toBe(false)
+  })
+  it('sends the localized tool failure to the next model request without retrying the rejected read', async () => {
+    const f = await seedGatewayLanguageFixture()
+    const session = await createContextGatewayToolSessionV1({
+      locale: 'en', scope: { ...f.scope, worldGroupId: null }, policy: createContextAccessPolicyFromSkillV1(f.skill),
+    })
+    const read = vi.spyOn(CANON_RESOURCE_PROVIDER_V1, 'read')
+    const requests: string[] = []
+    const result = await runReadOnlyAgent({
+      goal: 'Author 原文 $&', context: { projectId: f.scope.projectId, scope: f.scope, contextGatewaySession: session },
+      allowedToolNames: TOOLS,
+      model: { complete: async messages => {
+        requests.push(messages[messages.length - 1].content)
+        return { content: JSON.stringify(requests.length === 1
+          ? { type: 'tool', calls: [{ name: 'read_context_resource', arguments: { resourceKey: f.key, locale: 'de' } }] }
+          : { type: 'final', answer: 'Done' }) }
+      } },
+    })
+    expect(result.status).toBe('completed')
+    expect(result.toolCalls).toBe(1)
+    expect(requests).toHaveLength(2)
+    expect(requests[0]).toContain('Author 原文 $&')
+    expect(requests[1]).toContain('Parameter not allowed: locale')
+    expect(requests[1]).not.toMatch(/\p{Script=Han}|\/source_/u)
+    expect(read).not.toHaveBeenCalled()
   })
   it.each(SUPPORTED_LOCALES)('%s supplies the actual readonly Runner with a native complete text protocol and captured user-goal wrapper', async locale => {
     await prepareRegisteredContextLocale(locale); const t = registeredContextTranslator(locale); let calls=0
@@ -102,7 +132,7 @@ describe('I18N · captured Gateway request language foundation', () => {
       calls++; expect(messages[0].content).toBe(buildAgentProtocolSystemPrompt(TOOLS,t)); expect(messages[1].content).toBe(t('agentUserGoal',{goal:'Original author goal {value} 😀'}))
       return {content:JSON.stringify({type:'final',answer:'Original answer 😀'})}
     }}}
-    const pending=runReadOnlyAgent(request); request.goal='EXCLUDED changed goal'; request.allowedToolNames=[]; setLang(locale==='fr'?'de':'fr');const result=await pending
+    const pending=runReadOnlyAgent(request); request.goal='EXCLUDED changed goal'; request.allowedToolNames=[]; await changeLanguage(locale==='fr'?'de':'fr');const result=await pending
     expect(calls).toBe(1);expect(result.status).toBe('completed');expect(result.answer).toBe('Original answer 😀');expect(result.toolCalls).toBe(0)
   })
   it.each(SUPPORTED_LOCALES)('%s refuses a conflicting explicit request language before any model call', async locale => {
@@ -129,14 +159,43 @@ describe('I18N · captured Gateway request language foundation', () => {
     expect(result.status).toBe('completed');expect(result.answer).toBe('Original class answer');expect(model.calls).toBe(1)
   })
 
-  it.each(SUPPORTED_LOCALES)('%s supplies the actual bounded additional-read planner with the captured native goal and complete text protocol',async locale=>{
-    const f=await seedGatewayLanguageFixture('complex'), budgetTokens=await gatewayPlanningBudget(f);await prepareRegisteredContextLocale(locale)
+  it('does not dispatch a planner for an English request just because the retired token hint is small', async () => {
+    const f = await seedGatewayLanguageFixture('complex')
+    const complete = vi.fn(async () => ({ content: JSON.stringify({ type: 'final', answer: 'Stop' }) }))
+    const actual = await executeContextGatewayV1({
+      locale: 'en', skill: f.skill, scope: f.scope, worldGroupId: null, query: 'Original races navigator',
+      budgetTokens: 1, additionalReadModel: { complete },
+    })
+    expect(actual.path).toBe('deterministic-fast')
+    expect(actual.contextPacket.content).toContain('Original navigator 7')
+    expect(complete).not.toHaveBeenCalled()
+  })
+
+  it.each(SUPPORTED_LOCALES)('%s passes the captured language to the planner with a simulated optional gap',async locale=>{
+    const f = await seedGatewayLanguageFixture('complex')
+    await prepareRegisteredContextLocale(locale)
+    // CTXG7 delivers the entire selection even with a small token hint. Supply
+    // just the optional gap and leave the real packet, planner and runner intact.
+    const select = resourceSelector.selectContextResourcesV1
+    vi.spyOn(resourceSelector, 'selectContextResourcesV1').mockImplementationOnce(async input => {
+      const actual = await select(input)
+      expect(actual.sufficiency.additionalRead).toBe('not-needed')
+      const sufficiency = await createContextSufficiencyReportV1({
+        readsAllowed: input.readsAllowed,
+        assumptions: actual.sufficiency.assumptions,
+        obligations: [...actual.sufficiency.obligations, {
+          id: 'entity:optional-reference', kind: 'entity', status: 'missing', required: false,
+          evidenceResourceKeys: [], reasonCode: 'optional-reference-missing',
+        }],
+      })
+      return { ...actual, sufficiency }
+    })
     const t=registeredContextTranslator(locale);let calls=0
-    const r=await executeContextGatewayV1({locale,skill:f.skill,scope:f.scope,worldGroupId:null,query:'Original races navigator',budgetTokens,additionalReadModel:{complete:async messages=>{
+    const r=await executeContextGatewayV1({locale,skill:f.skill,scope:f.scope,worldGroupId:null,query:'Original races navigator',additionalReadModel:{complete:async messages=>{
       calls++;expect(messages[0].content).toContain(t('agentTextDataBoundary'));expect(messages[1].content).toContain(t('gatewayPlanningInstruction'))
       expect(messages[1].content).toContain(t('gatewayTask',{skill:f.skill.id}));expect(messages[1].content).toContain('Original races navigator')
       if(locale!=='zh-CN')expect(messages.map(m=>m.content).join('\n')).not.toMatch(/\p{Script=Han}/u)
-      setLang(locale==='fr'?'de':'fr');return{content:JSON.stringify({type:'final',answer:'Original bounded stop'})}
+      await changeLanguage(locale==='fr'?'de':'fr');return{content:JSON.stringify({type:'final',answer:'Original bounded stop'})}
     }}})
     expect(calls).toBe(1);expect(r.path).toBe('bounded-additional-read');expect(r.metrics.additionalPlanningModelCalls).toBe(1)
     expect(r.session.locale).toBe(locale);expect(r.metrics.additionalToolCalls).toBe(0)
@@ -149,10 +208,13 @@ describe('I18N · captured Gateway request language foundation', () => {
         calls++;expect(messages[0].content).toBe(buildAgentProtocolSystemPrompt(TOOLS,t));expect(messages[1].content).toBe(t('agentUserGoal',{goal:'Original durable goal'}))
         return{content:JSON.stringify({type:'final',answer:'Original durable answer'})}
       }}}
-    const pending=runDurableReadOnlyAgentV1(input); input.locale=locale==='fr'?'de':'fr';setLang(input.locale)
+    const pending=runDurableReadOnlyAgentV1(input); input.locale=locale==='fr'?'de':'fr'; await changeLanguage(input.locale)
     const r=await pending;expect(calls).toBe(1);expect(r.execution.status).toBe('completed');expect(r.projection.state).toBe('paused');expect((await readAgentRunV1(f.scope,r.runId)).contract.permissions.writeTargets).toEqual([])
     expect(r.liveResult!.transcript[0].content).toBe(buildAgentProtocolSystemPrompt(TOOLS,t))
-    const restored=await runDurableReadOnlyAgentV1({...input,runId:r.runId})
+    // A UI language change does not authorize changing the recorded instruction language.
+    await expect(runDurableReadOnlyAgentV1({ ...input, runId: r.runId })).rejects.toThrow()
+    expect(calls).toBe(1)
+    const restored=await runDurableReadOnlyAgentV1({...input,locale,runId:r.runId})
     expect(restored.resumed).toBe(true);expect(restored.execution).toEqual(Object.fromEntries(Object.entries(r.liveResult!).filter(([key])=>!['transcript','events'].includes(key))));expect(restored.liveResult).toBeNull();expect(calls).toBe(1)
     const [before,after]=[beforeExport,await exportProjectJSON(f.scope.projectId)].map(data=>Object.fromEntries(Object.entries(data).filter(([key])=>!['exportedAt','agentRuns','agentRunEvents','agentRunCheckpoints','agentRunArtifacts'].includes(key))))
     expect(await hashCanonicalValue(after)).toBe(await hashCanonicalValue(before))
