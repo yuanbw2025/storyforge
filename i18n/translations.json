@@ -837561,6 +837561,56 @@
       "Ressource",
       "Risorsa",
       "Recurso"
+    ],
+    [
+      "domain:project-source",
+      "/source_dcab81575d770ddfd2cccc77",
+      "收起：{p0}",
+      "Unequipped: {p0}",
+      "Objet déséquipé : {p0}",
+      "Abgelegt: {p0}",
+      "Oggetto rimosso dall’equipaggiamento: {p0}",
+      "Objeto desequipado: {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_022b9d6e97a39be55daab24e",
+      "解除状态：{p0}",
+      "Status removed: {p0}",
+      "État supprimé : {p0}",
+      "Status aufgehoben: {p0}",
+      "Stato rimosso: {p0}",
+      "Estado eliminado: {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_a33193cd055b0be8ab21adba",
+      "接受任务：{p0}",
+      "Quest accepted: {p0}",
+      "Quête acceptée : {p0}",
+      "Auftrag angenommen: {p0}",
+      "Missione accettata: {p0}",
+      "Misión aceptada: {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_19e5d7c8d7185d4e0aed00f1",
+      "完成任务：{p0}",
+      "Quest completed: {p0}",
+      "Quête terminée : {p0}",
+      "Auftrag abgeschlossen: {p0}",
+      "Missione completata: {p0}",
+      "Misión completada: {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_6d4a3259908c20778098145b",
+      "任务失败：{p0}",
+      "Quest failed: {p0}",
+      "Quête échouée : {p0}",
+      "Auftrag fehlgeschlagen: {p0}",
+      "Missione fallita: {p0}",
+      "Misión fallida: {p0}"
     ]
   ]
 }

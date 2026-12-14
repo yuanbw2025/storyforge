@@ -438,6 +438,10 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => ['src/lib/adventure/production-compiler.ts', 'src/lib/product-production/public-copy.ts', 'src/lib/product-production/context.ts'].includes(path))) {
     units.push('tests/regression/R-TEXTADV-showcase-guidance.test.ts', 'tests/regression/R-PRODUCTPROD1J-public-copy.test.ts')
   }
+  if (paths.includes('src/lib/character-interaction/narrative-options-history.ts')) units.push('tests/regression/R-CHAT-03-options-history.test.ts')
+  if (paths.some(path => ['src/lib/adventure/player-experience.ts', 'src/components/text-game/AdventureGamePlayer.tsx'].includes(path))) {
+    units.push('tests/regression/R-TEXTADV-player-transcript.test.ts')
+  }
   if (paths.some(path => ['src/lib/ttrpg/campaign.ts', 'src/lib/ttrpg/campaign-proposal.ts', 'src/lib/ttrpg/production-compiler.ts'].includes(path))) {
     units.push('tests/regression/R-TTRPG3E-production-brief.test.ts')
   }

@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import type {
   AdventureActionDefinition,
   AdventureActionHistoryEntry,
@@ -295,62 +297,89 @@ function projectActionNarrativeBlocks(
   return [...base, ...story.filter(block => !base.some(item => item.kind === block.kind && item.text === block.text))]
 }
 
-function eventChange(event: ProductRuntimeEvent, manifest: AdventureProductRuntimePackageV1): string | null {
+function statChange(title: string, delta: unknown, after: unknown, locale?: LangCode): string {
+  const total = locale && locale !== 'zh-CN' ? ` (${after})` : `（${after}）`
+  return `${title} ${signed(delta)}${total}`
+}
+
+function eventChange(event: ProductRuntimeEvent, manifest: AdventureProductRuntimePackageV1, locale?: LangCode): string | null {
   const body = payload(event)
   const adventure = manifest.adventure
   if (event.type === 'adventure.location.entered') {
     const location = adventure.locations.find(item => item.key === body.locationKey)
-    return `抵达：${location?.title ?? String(body.locationKey ?? '')}`
+    const title = location?.title ?? String(body.locationKey ?? '')
+    return formatProjectCopyText(locale, '/source_a9fec01b7da0d6c9062518d0', `抵达：${title}`, { p0: title })
   }
   if (event.type === 'adventure.item.gained') {
     const item = adventure.items.find(value => value.key === body.itemKey)
-    return `获得：${item?.title ?? String(body.itemKey ?? '')} ×${body.quantity}`
+    const title = item?.title ?? String(body.itemKey ?? '')
+    return formatProjectCopyText(locale, '/source_8b6f93315a5682561561fda4', `获得：${title} ×${body.quantity}`, { p0: title, p1: String(body.quantity) })
   }
   if (event.type === 'adventure.item.used') {
     const item = adventure.items.find(value => value.key === body.itemKey)
-    return `消耗：${item?.title ?? String(body.itemKey ?? '')} ×${body.quantity}`
+    const title = item?.title ?? String(body.itemKey ?? '')
+    return formatProjectCopyText(locale, '/source_05b5cb93c0f35fbf33859813', `消耗：${title} ×${body.quantity}`, { p0: title, p1: String(body.quantity) })
   }
   if (event.type === 'adventure.item.transferred') {
     const item = adventure.items.find(value => value.key === body.itemKey)
-    return `交付：${item?.title ?? String(body.itemKey ?? '')} ×${body.quantity}`
+    const title = item?.title ?? String(body.itemKey ?? '')
+    return formatProjectCopyText(locale, '/source_6d2ea6cd13c845950511dc4a', `交付：${title} ×${body.quantity}`, { p0: title, p1: String(body.quantity) })
   }
   if (event.type === 'adventure.item.state-changed') {
     const item = adventure.items.find(value => value.key === body.itemKey)
-    return `${body.state === 'equipped' ? '装备' : '收起'}：${item?.title ?? String(body.itemKey ?? '')}`
+    const title = item?.title ?? String(body.itemKey ?? '')
+    const equipped = body.state === 'equipped'
+    const key = equipped ? '/source_f6654b692bdd70c61caaa3d4' : '/source_dcab81575d770ddfd2cccc77'
+    return formatProjectCopyText(locale, key, `${equipped ? '装备' : '收起'}：${title}`, { p0: title })
   }
   if (event.type === 'adventure.resource.changed') {
     const definition = adventure.resources.find(item => item.key === body.resourceKey)
-    return `${definition?.title ?? String(body.resourceKey ?? '')} ${signed(body.delta)}（${body.after}）`
+    return statChange(definition?.title ?? String(body.resourceKey ?? ''), body.delta, body.after, locale)
   }
   if (event.type === 'adventure.ability.changed') {
     const definition = adventure.abilities.find(item => item.key === body.abilityKey)
-    return `${definition?.title ?? String(body.abilityKey ?? '')} ${signed(Number(body.after) - Number(body.before))}（${body.after}）`
+    return statChange(definition?.title ?? String(body.abilityKey ?? ''), Number(body.after) - Number(body.before), body.after, locale)
   }
   if (event.type === 'adventure.condition.applied' || event.type === 'adventure.condition.removed') {
     const definition = adventure.conditions.find(item => item.key === body.conditionKey)
-    return `${event.type.endsWith('applied') ? '获得状态' : '解除状态'}：${definition?.title ?? String(body.conditionKey ?? '')}`
+    const title = definition?.title ?? String(body.conditionKey ?? '')
+    const applied = event.type === 'adventure.condition.applied'
+    const key = applied ? '/source_748be870000a11442e3a4867' : '/source_022b9d6e97a39be55daab24e'
+    return formatProjectCopyText(locale, key, `${applied ? '获得状态' : '解除状态'}：${title}`, { p0: title })
   }
   if (event.type === 'adventure.quest.accepted' || event.type === 'adventure.quest.completed' || event.type === 'adventure.quest.failed') {
     const quest = adventure.quests.find(item => item.key === body.questKey)
-    const verb = event.type.endsWith('accepted') ? '接受任务' : event.type.endsWith('completed') ? '完成任务' : '任务失败'
-    return `${verb}：${quest?.title ?? String(body.questKey ?? '')}`
+    const title = quest?.title ?? String(body.questKey ?? '')
+    const [key, verb] = event.type === 'adventure.quest.accepted' ? ['/source_a33193cd055b0be8ab21adba', '接受任务'] as const
+      : event.type === 'adventure.quest.completed' ? ['/source_19e5d7c8d7185d4e0aed00f1', '完成任务'] as const
+      : ['/source_6d4a3259908c20778098145b', '任务失败'] as const
+    return formatProjectCopyText(locale, key, `${verb}：${title}`, { p0: title })
   }
   if (event.type === 'adventure.quest.objective-updated') {
     const quest = adventure.quests.find(item => item.key === body.questKey)
     const objective = quest?.objectives.find(item => item.key === body.objectiveKey)
-    return `目标完成：${objective?.title ?? String(body.objectiveKey ?? '')}`
+    const title = objective?.title ?? String(body.objectiveKey ?? '')
+    return formatProjectCopyText(locale, '/source_b3818baaba369b270794d12f', `目标完成：${title}`, { p0: title })
   }
   if (event.type === 'adventure.check.resolved') {
     const evidence = body.evidence && typeof body.evidence === 'object' ? body.evidence as Record<string, unknown> : {}
     const ability = adventure.abilities.find(item => item.key === evidence.abilityKey)
-    const outcome = evidence.outcome === 'success' ? '成功' : evidence.outcome === 'costly-success' ? '付出代价后成功' : evidence.outcome === 'failure' ? '失败' : '条件不足'
-    return `${ability?.title ?? '行动'}判定：${evidence.total}/${evidence.difficulty} · ${outcome}`
+    const outcome = evidence.outcome === 'success' ? formatProjectCopyText(locale, '/source_053461ce86d265729d98285c', '成功')
+      : evidence.outcome === 'costly-success' ? formatProjectCopyText(locale, '/source_2acc04372a98032fe06ce20c', '付出代价后成功')
+      : evidence.outcome === 'failure' ? formatProjectCopyText(locale, '/source_f6d42bb982b81577676a7092', '失败')
+      : formatProjectCopyText(locale, '/source_4e3b6c263abafafd50f5b04d', '条件不足')
+    const title = ability?.title ?? formatProjectCopyText(locale, '/source_253fb75906c692ba3b0a4ab7', '行动')
+    return formatProjectCopyText(locale, '/source_033842ce981a6ea65ea49649',
+      `${title}判定：${evidence.total}/${evidence.difficulty} · ${outcome}`,
+      { p0: title, p1: String(evidence.total), p2: String(evidence.difficulty), p3: outcome })
   }
   if (event.type === 'interaction.relationship.changed') {
     const profile = manifest.interaction.profiles.find(item => item.participantKey === body.fromParticipantKey)
       ?? manifest.interaction.profiles.find(item => item.participantKey === body.toParticipantKey)
     const dimension = profile?.relationshipDimensions.find(item => item.key === body.dimensionKey)
-    return `${profile?.name ?? '人物'}${dimension?.label ?? '关系'} ${signed(body.delta)}`
+    const person = profile?.name ?? formatProjectCopyText(locale, '/source_6f91bb13f450f9ef99dbdc02', '人物')
+    const label = dimension?.label ?? formatProjectCopyText(locale, '/source_e8cc6eb3765cc76f01d35eb9', '关系')
+    return `${person}${locale && locale !== 'zh-CN' ? ' · ' : ''}${label} ${signed(body.delta)}`
   }
   return null
 }
@@ -359,6 +388,7 @@ export function projectAdventureTranscript(
   manifest: AdventureProductRuntimePackageV1,
   history: AdventureActionHistoryEntry[],
   events: ProductRuntimeEvent[],
+  locale?: LangCode,
 ): AdventureTranscriptEntry[] {
   // A fork inherits parent history, but its own event ledger starts at 1.
   // Anchor effects to local committed commands before joining that history;
@@ -366,7 +396,7 @@ export function projectAdventureTranscript(
   const settlements = new Map<string, { sequence: number; actionKey: unknown; changes: string[] }>()
   let pendingChanges: string[] = []
   for (const event of [...events].sort((left, right) => left.sequence - right.sequence)) {
-    const change = eventChange(event, manifest)
+    const change = eventChange(event, manifest, locale)
     if (change != null) pendingChanges.push(change)
     if (event.type !== 'adventure.action.committed') continue
     const body = payload(event)

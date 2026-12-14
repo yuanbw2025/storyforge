@@ -5,7 +5,7 @@ import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
-import {getLang as getSfDisplayLocale} from "../../i18n"
+import { getLang as getSfDisplayLocale, useTranslation } from "../../i18n"
 import { ProjectCopyMessage as SfProjectMessage5, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
@@ -421,9 +421,10 @@ const ACTION_KIND = {
     const target = manifest?.narrative.nodes.find(item => item.key === history.toNodeKey)
     return { ...history, label: presentationText(choice?.text) || history.choiceKey, targetTitle: presentationText(target?.title) || history.toNodeKey }
   }), [manifest?.narrative.choices, manifest?.narrative.nodes, store.runtimeState.narrative?.choiceHistory])
+  const { lang } = useTranslation()
   const transcript = useMemo(() => manifest && adventure
-    ? projectAdventureTranscript(manifest, adventure.actionHistory, store.events)
-    : [], [adventure, manifest, store.events])
+    ? projectAdventureTranscript(manifest, adventure.actionHistory, store.events, lang)
+    : [], [adventure, manifest, store.events, lang])
   const mediaCacheKey = `${store.selectedSessionId ?? 'title'}:${manifest?.presentation?.assets
     .map(asset => `${asset.assetKey}@${asset.version}:${asset.contentHash}`).join('|') ?? ''}`
   const visibleMediaAssetKeys = [...new Set([
