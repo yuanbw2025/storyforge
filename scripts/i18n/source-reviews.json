@@ -11591,7 +11591,7 @@
     },
     {
       "file": "src/components/system/AutoBackupStatusNotice.tsx",
-      "contentHash": "3d1afb6d362d70819bf17cdcf40f62f39bde14d1006a792ff2d4747b507dc5b0",
+      "contentHash": "7ef4958a31e152e1e7b4dfc982e804a86c8c0529ae90e0198bda3ca42833cd6b",
       "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
       "count": 1,
       "category": "machine-contract",
@@ -11625,7 +11625,7 @@
     },
     {
       "file": "src/components/system/AutoBackupStatusNotice.tsx",
-      "contentHash": "3d1afb6d362d70819bf17cdcf40f62f39bde14d1006a792ff2d4747b507dc5b0",
+      "contentHash": "7ef4958a31e152e1e7b4dfc982e804a86c8c0529ae90e0198bda3ca42833cd6b",
       "literalHash": "be11b33c8307b8e2736baf13fb95c014f2856c2ea29563f30b32051eca674138",
       "count": 1,
       "category": "machine-contract",
@@ -12539,7 +12539,7 @@
     },
     {
       "file": "src/components/shared/ErrorBoundary.tsx",
-      "contentHash": "619f702771092319dad45a458316062234453aa86018901590916a117007cda7",
+      "contentHash": "db86c061e9f0fbe6b9f84e2076afd20ed5d57f259629b39361d5e99993335a10",
       "literalHash": "275976081ce1abf67779eb3c388b5e14531082e52137502e264776e1a6a11595",
       "count": 1,
       "category": "machine-contract",
@@ -12833,7 +12833,7 @@
     },
     {
       "file": "src/lib/import/document-parse-durable.ts",
-      "contentHash": "9e3ff362c587f2439ba8653be83c88e40e7540df3ee69bf807e8f33c97afca7a",
+      "contentHash": "5b3f9c0600c719642367e0d548b40d67f99ec37ecc014a236edaed3f2c202981",
       "literalHash": "0badac3c6df445ad3aea62da1350683923aba37c685978afed96a515d12921a3",
       "count": 3,
       "category": "machine-contract",
@@ -12907,7 +12907,7 @@
     },
     {
       "file": "src/stores/text-open-world-player.ts",
-      "contentHash": "5e9fddd366603be359ea942bb2ba9208a76af5a42bc30c4af1804a9a7ff7efbf",
+      "contentHash": "f3439d0e906fb60f13ca4c844cb6d55aab6abe433f7aadd1f3acd094a282aa51",
       "literalHash": "07d6638c60a5d719a9c5e052864f3a9d3b2704fcf1001e8d61735ccb7b676a11",
       "count": 1,
       "category": "machine-contract",
@@ -13637,7 +13637,7 @@
     },
     {
       "file": "src/components/system/ImportDocPanel.tsx",
-      "contentHash": "ce49e5b59bf2cedc8a23982660209891f25069bd42d934ca5cf499e1ed2bd5dc",
+      "contentHash": "2a371af05fdfb304a93828be108df4b822204988ea0ae80438cbac41d0d2382f",
       "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
       "count": 9,
       "category": "machine-contract",
@@ -13651,7 +13651,7 @@
     },
     {
       "file": "src/components/system/VersionHistoryPanel.tsx",
-      "contentHash": "c5028d0900753e0439b5d46379cd3340666b529a8f84be12385861219755e297",
+      "contentHash": "f73261f533443f4cbbd8c5f1542f11e69c02baaa5351aff6b0b5806b99c01650",
       "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
       "count": 1,
       "category": "machine-contract",
@@ -18533,7 +18533,7 @@
     },
     {
       "file": "src/components/outline/OutlinePanel.tsx",
-      "contentHash": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc",
+      "contentHash": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184",
       "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
       "count": 1,
       "category": "machine-contract",
@@ -21911,9 +21911,9 @@
     },
     {
       "file": "src/lib/import/document-parse-durable.ts",
-      "contentHash": "9e3ff362c587f2439ba8653be83c88e40e7540df3ee69bf807e8f33c97afca7a",
+      "contentHash": "5b3f9c0600c719642367e0d548b40d67f99ec37ecc014a236edaed3f2c202981",
       "literalHash": "64be3612d6582a00daa4472ed4ba4bc7dee4657f2754f66006f5256baed61853",
-      "count": 1,
+      "count": 2,
       "category": "machine-contract",
       "reason": "Exact document-import-parse diagnostic prefix retained as its existing machine identity; following human configuration text reads the sole master in the selected locale.",
       "evidence": [
@@ -22172,6 +22172,48 @@
         {
           "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
           "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+      "contentHash": "f77ff7ee9a5e522d789e3c6b1b819a77e6f5d5346e7fce8b1f84c27be2f821af",
+      "literalHash": "52fc674b13f20e8daf325156c5e1022152c23b08394dec616805680d6d18fe65",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable diagnostic prefix in the second argument of ProjectCopyDiagnosticError. The first argument carries the localizable explanation.",
+      "evidence": [
+        {
+          "path": "src/i18n/project-copy-value.ts",
+          "sha256": "749e6b18f424c6c900813368dad66216b4745b1ce61567b404c3123c1c76c4db"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/creator-production-start.ts",
+      "contentHash": "3283dd034dd60533d837afa44a9eb58d3772f7a7b8f89cbc2355d3b19f1d8442",
+      "literalHash": "c51936349d8c228b507b28aea9a1894dc83d1ab57a2382f792b39f6144332b8e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable diagnostic prefix in the second argument of ProjectCopyDiagnosticError. The first argument carries the localizable explanation.",
+      "evidence": [
+        {
+          "path": "src/i18n/project-copy-value.ts",
+          "sha256": "749e6b18f424c6c900813368dad66216b4745b1ce61567b404c3123c1c76c4db"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/world-engine/source-purpose-contract.ts",
+      "contentHash": "2c908f46524ed59e786d12127d7566f95a3b72db22e97dcf4cb25f3eaf50483c",
+      "literalHash": "b062ae8543504efd0b5ee918d0accf68d2cfaef2b42adc36e4a915530980148d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable diagnostic prefix in the second argument of ProjectCopyDiagnosticError. The first argument carries the localizable explanation.",
+      "evidence": [
+        {
+          "path": "src/i18n/project-copy-value.ts",
+          "sha256": "749e6b18f424c6c900813368dad66216b4745b1ce61567b404c3123c1c76c4db"
         }
       ]
     }

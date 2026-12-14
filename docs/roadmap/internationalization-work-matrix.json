@@ -970,13 +970,13 @@
     },
     {
       "id": "I18N-24",
-      "work": "展示站/UI 预览/目录与静态页面",
+      "work": "本体的示例目录与通用阅读控件",
       "dependsOn": [
         "I18N-01",
         "I18N-03"
       ],
       "prerequisiteRule": "01、03",
-      "acceptance": "全部页面/交互/链接/资源覆盖，预览不冒充正式产品能力",
+      "acceptance": "分类、操作、加载、失败和无障碍说明随设置变化，作品标题、原文、图片和原始下载内容保持不变",
       "status": "in-progress",
       "localeStatus": {
         "zh-CN": "pending",
@@ -998,12 +998,12 @@
     },
     {
       "id": "I18N-25",
-      "work": "六语言知识库、README、法律与反馈",
+      "work": "应用内帮助、协议与反馈",
       "dependsOn": [
         "I18N-01"
       ],
       "prerequisiteRule": "01、对应产品",
-      "acceptance": "页面/导航/搜索/反馈/下载/截图及语义审校通过，中文权威源保持",
+      "acceptance": "本体内的帮助、导航、同意及反馈操作均随设置变化，切换语言不更改同意记录",
       "status": "in-progress",
       "localeStatus": {
         "zh-CN": "pending",
@@ -1030,13 +1030,13 @@
     },
     {
       "id": "I18N-26",
-      "work": "媒资/压缩包、工程文档/注释/夹具处置",
+      "work": "本体展示的图文和软件资源",
       "dependsOn": [
         "I18N-00",
         "I18N-01"
       ],
       "prerequisiteRule": "00、01、对应产品",
-      "acceptance": "全部文件逐个有结论和语言对应；工程材料和原始内容归属完整",
+      "acceptance": "只核对应用提供的固定文字、图注和替代文本。排除内置游戏、示例和用户媒资",
       "status": "in-progress",
       "localeStatus": {
         "zh-CN": "pending",
@@ -1075,12 +1075,12 @@
     },
     {
       "id": "I18N-27",
-      "work": "持续检查、入口/台账覆盖与运行语言检测",
+      "work": "每次新增与修改的多语言检查",
       "dependsOn": [
         "I18N-00"
       ],
       "prerequisiteRule": "从 00 起持续建设",
-      "acceptance": "第 5/13/14/18 节的自动门接入；每次新增或修改均检查六语言影响，新增遗漏必失败，来源豁免精确到叶子",
+      "acceptance": "全仓搜索用于发现位置。逐项确认本体显示或指令用途，检查增量及累计差异",
       "status": "in-progress",
       "localeStatus": {
         "zh-CN": "pending",
@@ -1173,7 +1173,7 @@
     },
     {
       "id": "I18N-28",
-      "work": "六语言全产品状态/布局/E2E 验收",
+      "work": "六语言产品界面与状态验收",
       "dependsOn": [
         "I18N-08",
         "I18N-09",
@@ -1197,7 +1197,7 @@
         "I18N-27"
       ],
       "prerequisiteRule": "08～27",
-      "acceptance": "所有适用单元逐语言有实际结果；失败、空态、深链和恢复不遗漏",
+      "acceptance": "英语核对共用操作与失败恢复，其余语言核对译文、参数、加载和显示，按具体问题补查",
       "status": "planned",
       "localeStatus": {
         "zh-CN": "pending",
@@ -1218,12 +1218,12 @@
     },
     {
       "id": "I18N-29",
-      "work": "六语言真实模型/媒体/运行结果验收",
+      "work": "生成、审查与修复请求验收",
       "dependsOn": [
         "I18N-05"
       ],
       "prerequisiteRule": "05、各产品工程验证",
-      "acceptance": "完整请求、结果及修复链逐语言留证；无授权则标待验，不能假定通过",
+      "acceptance": "用英语核对组装完成的请求，检查其余语言的固定说明与参数。保留作者输入和原有机器协议",
       "status": "planned",
       "localeStatus": {
         "zh-CN": "pending",
@@ -1244,12 +1244,12 @@
     },
     {
       "id": "I18N-30",
-      "work": "兼容性/生命周期总复验与最终残留审查",
+      "work": "语言切换与兼容性复核",
       "dependsOn": [
         "I18N-04"
       ],
       "prerequisiteRule": "04、各产品及平台",
-      "acceptance": "第 15 节正反例、媒体/文档/所有剩余项闭环；旧数据及证据不损坏",
+      "acceptance": "检查本体各端重启保留、显示和导出说明。已存内容与历史记录保持原样",
       "status": "in-progress",
       "localeStatus": {
         "zh-CN": "pending",
@@ -1282,14 +1282,14 @@
     },
     {
       "id": "I18N-31",
-      "work": "合并差异、全量发行和平台封板",
+      "work": "国际化独立分支交付",
       "dependsOn": [
         "I18N-28",
         "I18N-29",
         "I18N-30"
       ],
       "prerequisiteRule": "28～30",
-      "acceptance": "实际合并提交检查、完整发行 CI/平台验收、六语言发布清单和回滚证据完整",
+      "acceptance": "提交已验证的本体改动与验收结果，合并、部署和正式发行另行处理",
       "status": "planned",
       "localeStatus": {
         "zh-CN": "pending",
@@ -1986,9 +1986,11 @@
       "id": "website-preview",
       "taskId": "I18N-24",
       "sources": [
-        "showcase",
-        "ui-preview",
-        "ui-preview/src/catalog.ts"
+        "src/components/examples",
+        "src/components/short-novel/ShortNovelShowcase.tsx",
+        "src/components/screenplay/ScreenplayShowcase.tsx",
+        "src/components/comic/ComicShowcase.tsx",
+        "src/components/motion-drama/MotionDramaShowcase.tsx"
       ],
       "scopeExpansion": "pending",
       "localeStatus": {
@@ -2000,20 +2002,18 @@
         "es": "pending"
       },
       "evidence": [],
-      "openIssues": []
+      "openIssues": [],
+      "applicationScope": "分类、操作、加载、失败和无障碍说明随设置变化，作品标题、原文、图片和原始下载内容保持不变"
     },
     {
       "id": "public-docs-legal",
       "taskId": "I18N-25",
       "sources": [
-        "website-docs",
         "src/components/settings/ClientAgreement.tsx",
-        "README.md",
-        "README.en.md",
-        "README.fr.md",
-        "README.de.md",
-        "README.it.md",
-        "README.es.md"
+        "src/components/history/HistoryHelpPanels.tsx",
+        "src/components/extensions/WorkshopHelp.tsx",
+        "src/components/ttrpg/TtrpgCampaignGuide.tsx",
+        "src/components/character-interaction/WorkflowGuide.tsx"
       ],
       "scopeExpansion": "pending",
       "localeStatus": {
@@ -2032,18 +2032,17 @@
           "result": "Five new native screenshot families share the existing media resolver and manifest. Other media and whole-surface acceptance remain pending."
         }
       ],
-      "openIssues": []
+      "openIssues": [],
+      "applicationScope": "本体内的帮助、导航、同意及反馈操作均随设置变化，切换语言不更改同意记录"
     },
     {
       "id": "media-archives-engineering",
       "taskId": "I18N-26",
       "sources": [
+        "src/assets",
         "public",
-        "examples",
-        "docs",
-        "tests",
-        "scripts",
-        ".github"
+        "src/components/shared",
+        "src/components/settings"
       ],
       "scopeExpansion": "pending",
       "localeStatus": {
@@ -2062,7 +2061,8 @@
           "result": "Five new native screenshot families share the existing media resolver and manifest. Other media and whole-surface acceptance remain pending."
         }
       ],
-      "openIssues": []
+      "openIssues": [],
+      "applicationScope": "只核对应用提供的固定文字、图注和替代文本。排除内置游戏、示例和用户媒资"
     },
     {
       "id": "data-and-outputs",
@@ -13418,11 +13418,11 @@
       "check-next-change"
     ],
     "languageRule": "Use the one setting for all project-provided UI, default text and instructions. User content in any language stays unchanged; no input language detection, restriction or rewriting.",
-    "excludedExpansion": "Bundled games and dedicated pages were withdrawn in 1e22fd559. Example works, stored titles, drafts, saves, inputs, machine identifiers, engineering notes and comments stay out of scope. No work-level language or input language classification.",
+    "excludedExpansion": "All bundled games, dedicated pages and assets, example works and user content are excluded. See 1e22fd559, 12642136b and 4e9537816. Keep titles, drafts, saves, personal input and original downloads unchanged. No additional language setting, automatic detection, restrictions or model output-language directives. Engineering documents, comments, machine identifiers and separate sites stay outside application acceptance.",
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "普通设置已开放六语。总表共 78,133 行，缺译为零。应用固定文案包有 54,925 个键，独立播放器固定文案包有 30,226 个键。两个包共检查 425,755 个外语值，未发现汉字、空白或裸键。实际调用处的完整覆盖仍在验收。",
+    "translationStatus": "普通设置已开放六语。总表共 76,792 行，缺译为零。应用固定文案包有 53,735 个键，通用播放器有 30,147 个键。两个包共检查 419,410 个外语值，未发现汉字、空白或裸键。实际调用处的完整覆盖仍在验收。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Visible product text or an actual assembled instruction. A search hit alone cannot add work. An unreviewed count is neither a translation count nor a measure of progress.",
     "remainingInventory": [
@@ -16058,7 +16058,7 @@
     },
     "applicationVerification": {
       "date": "2026-12-14",
-      "code": "d62146a76",
+      "code": "e047e9dae",
       "desktopStartup": {
         "commit": "5212cd0a8",
         "proof": "scripts/desktop/language.test.mjs",
@@ -16076,12 +16076,15 @@
       "inScope": "Existing application UI, in-app help, application-owned default text, native UI, and the fixed portions of model instructions for all products.",
       "resources": {
         "master": "i18n/translations.json",
-        "applicationKeys": 54925,
-        "sharedPlayerKeys": 30226,
-        "foreignValuesChecked": 425755,
+        "applicationKeys": 53735,
+        "sharedPlayerKeys": 30147,
+        "foreignValuesChecked": 419410,
         "containsHan": 0,
         "blank": 0,
-        "rawSourceKey": 0
+        "rawSourceKey": 0,
+        "masterRows": 76792,
+        "missingTranslations": 0,
+        "catalogDifferences": 0
       },
       "ordinaryLanguageSetting": {
         "commit": "e8ae5d07c",
@@ -16121,10 +16124,35 @@
         "tests/regression/R-TTRPG3M-campaign-proposal-harness.test.ts",
         "tests/regression/R-WORK-COVER-dispatch.test.ts",
         "tests/regression/R-OPEN-WORLD6-runtime-dialogue.test.ts",
-        "tests/regression/R-AI-completion-response.test.ts"
+        "tests/regression/R-AI-completion-response.test.ts",
+        "tests/regression/R-I18N-chat-source-instructions.test.ts",
+        "tests/regression/R-CHAT-07-contextual-visuals.test.ts"
       ],
       "verificationLimits": "Intercepted model requests and simulated responses. No new commercial model runs or release acceptance.",
-      "oldRecords": "Earlier inventory rows, source counts and pending roles are historical. They never reintroduce the exclusions above."
+      "oldRecords": "Earlier inventory rows, source counts and pending roles are historical. They never reintroduce the exclusions above.",
+      "scopeCheck": {
+        "mergeBase": "128faf66b116379a97ff5370672ac3ce27a9e5db",
+        "commits": [
+          "1e22fd559",
+          "12642136b",
+          "4e9537816",
+          "2940a6ea6"
+        ],
+        "excludedRecords": 207,
+        "excludedTranslationOccurrences": 0,
+        "removedMasterRows": 1341,
+        "retainedOriginalMetadata": "src/components/examples/originals.json",
+        "checks": [
+          "scripts/i18n/check-changed-source.test.mjs",
+          "scripts/i18n/collect-source-text.test.mjs",
+          "tests/regression/R-I18N-comic-reader.test.tsx",
+          "tests/regression/R-I18N-motion-reader.test.tsx",
+          "tests/regression/R-I18N-short-novel-reader.test.tsx",
+          "tests/regression/R-I18N-screenplay-reader.test.tsx"
+        ],
+        "sourceCoverageComplete": false,
+        "completeProductAcceptance": false
+      }
     }
   }
 }
