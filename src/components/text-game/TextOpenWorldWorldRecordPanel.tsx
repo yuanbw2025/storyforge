@@ -29,7 +29,7 @@ export default function TextOpenWorldWorldRecordPanel(props: {
 }) {
  const sfDisplayCopy=useSfDisplayCopy()
 const TAB_LABELS: Record<TextOpenWorldPlayerWorldRecordTabV1, string> = {
-  relationships: '关系',
+  relationships: sfDisplayCopy.text('/source_e29c6b2a2801e659afab62a6'),
   encyclopedia: sfDisplayCopy.text("/source_0062b9767b551b0be4c5a0a5"),
   rumors: sfDisplayCopy.text("/source_872aef50f8fb01cf07855264"),
   history: sfDisplayCopy.text("/source_275feed2c12bdf9a99dc1a53"),

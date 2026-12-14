@@ -16,7 +16,7 @@ const LABELS: Record<string, string> = {
   'p2.experience-design': sfDisplayCopy.text("/source_bc8c6ba098c207fb498a959a"), 'p2.gameplay-ruleset': sfDisplayCopy.text("/source_3e890d601a164899cc40a8fd"),
   'p2.presentation-profile': sfDisplayCopy.text("/source_ca02ad0b6db9fa1a10e74f8f"), 'p3.story-architecture': sfDisplayCopy.text("/source_d6b278d5e8c1c7343c398167"),
   'p4.region-skeleton': sfDisplayCopy.text("/source_15abd47c3e35be40b32cf44e"), 'p4.player-build': sfDisplayCopy.text("/source_abc9c45a99f286a4a44cbd43"),
-  'p5.mainline': '主线', 'p6.significant-threads': sfDisplayCopy.text("/source_81585d6cccaa7ad16abf3409"),
+  'p5.mainline': sfDisplayCopy.text('/source_6c36146b3baf29f2bd75ec30'), 'p6.significant-threads': sfDisplayCopy.text("/source_81585d6cccaa7ad16abf3409"),
   'p7.region-narrative-packs': sfDisplayCopy.text("/source_6ccda46640f9a7f4b313114e"), 'p8.quest-skeletons': sfDisplayCopy.text("/source_07693b366cc0f44a8df13edd"),
   'p8.catalog.progression': sfDisplayCopy.text("/source_f081cc10407eefa6f7a0bce3"), 'p8.catalog.encounters': sfDisplayCopy.text("/source_1cf797a7bf9460f43c153e2a"),
   'p8.catalog.items-rewards': sfDisplayCopy.text("/source_a121727a62a99eee3a62927f"), 'p8.catalog.crafting-economy': sfDisplayCopy.text("/source_3c5e83ff186234e259f566f4"),

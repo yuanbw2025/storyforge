@@ -24,7 +24,7 @@ const TIER_LABELS = {
   resident: sfDisplayCopy.text("/source_1b8dde6fdbabedeb7b2e552d"),
   transient: sfDisplayCopy.text("/source_0c9054e78547a33228697dcd"),
 } as const
-const ATTITUDE_LABELS = { good: sfDisplayCopy.text("/source_b09958f8d9bd99ee9baafffb"), neutral: '一般', bad: sfDisplayCopy.text("/source_f7e3b0481c82457c94e09649") } as const
+const ATTITUDE_LABELS = { good: sfDisplayCopy.text("/source_b09958f8d9bd99ee9baafffb"), neutral: sfDisplayCopy.text('/source_5ad8a6ce49fc5e3ca14713c8'), bad: sfDisplayCopy.text("/source_f7e3b0481c82457c94e09649") } as const
 
   const modules = parseTextOpenWorldModulesV1(props.runtimePackage)
   const actors = projectTextOpenWorldActorsV1({

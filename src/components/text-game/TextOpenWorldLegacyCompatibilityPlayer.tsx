@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import { useProjectMessageState } from '../../i18n/project-message-state'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -19,7 +20,7 @@ import {
   UserRound,
 } from 'lucide-react'
 import {
-  getAIConfigRequiredMessage,
+  getAIConfigRequiredCopy,
   isAIConfigReady,
 } from '../../lib/ai/config-readiness'
 import { resolveRequestConfig } from '../../lib/ai/client'
@@ -34,6 +35,7 @@ import TextOpenWorldSaveSettingsPanel from './TextOpenWorldSaveSettingsPanel'
 
 /** Compatibility player for immutable legacy ProductReleases; never a Build Preview target. */
 export default function TextOpenWorldLegacyCompatibilityPlayer() {
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const store = useTextOpenWorldPlayerStore()
@@ -57,9 +59,9 @@ export default function TextOpenWorldLegacyCompatibilityPlayer() {
   const aiConfigurationIssue: TextOpenWorldPlayerIssueV1 | null = aiReady ? null : {
     state: 'degraded',
     code: 'TOW-PLAYER-OPTIONAL-AI',
-    title: '可选 AI 表现尚未配置',
-    message: '当前没有可用的模型配置；系统行动、地图、任务和存档仍可继续。',
-    guidance: `${getAIConfigRequiredMessage(resolvedAI.config)} 不配置也可以继续游玩。`,
+    title: sfProjectCopy.text('/source_9c5bb6008d6fbfdad3529d34'),
+    message: sfProjectCopy.text('/source_c942cf0e75816382fe1ff795'),
+    guidance: sfProjectCopy.text('/source_ce21de05f9d283a78a4619e7', { p0: getAIConfigRequiredCopy(resolvedAI.config).formatNative(lang) }),
     retryAllowed: false,
     gameplayAvailability: 'enabled',
     recoveryActions: ['dismiss'],
@@ -85,14 +87,14 @@ export default function TextOpenWorldLegacyCompatibilityPlayer() {
       // Optional AI failures are projected by the Store as a safe degraded issue.
     }
   }
-  const publicError = localError || (store.error ? '操作未能完成，请确认当前状态后重试。' : '')
+  const publicError = localError || (store.error ? sfProjectCopy.text('/source_452b92c12cff7f33beecbdd0') : '')
 
   if (!selected?.id || !world || !openWorld || store.selectedSessionSource !== 'release') return null
 
   const selectedReleaseVersion = selected.productReleaseId == null
     ? null
     : store.releases.find(item => item.release.id === selected.productReleaseId)?.release.version ?? null
-  const sourceLabel = `TEXT-OPEN-WORLD · 历史 PRODUCT RELEASE v${selectedReleaseVersion ?? '?'} · 兼容只读包已固定`
+  const sourceLabel = sfProjectCopy.text('/source_3c57cabe241a4cf298f2ad20', { p0: selectedReleaseVersion ?? "?" })
   const productionKey = manifest.definition.productKey
   const currentRegionTitle = currentRegion?.title ?? world.currentRegionKey
   const currentRegionDescription = currentRegion?.description || getSfHelperCopy().text("/source_b249e852f5a28e7c95f1fac7")

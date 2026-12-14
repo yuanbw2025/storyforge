@@ -261,7 +261,7 @@ export default function TextOpenWorldCombatPanel({
               const reasons = [...action.unavailableReasons]
               const targetMissing = action.targetMode === 'single-enemy'
                 && (!selectedEnemyKey || !action.validEnemyTargetKeys.includes(selectedEnemyKey))
-              if (targetMissing) reasons.push('请先选择一名仍可行动的敌人。')
+              if (targetMissing) reasons.push(sfProjectCopy.text('/source_7e2fdb4a3a7d299ab1ffe7d8'))
               const disabled = busy || !action.available || targetMissing
               const reasonId = `text-open-world-combat-${group.key}-reason-${index}`
               const meta = actionMeta(action)

@@ -173,10 +173,10 @@ export default function TextOpenWorldTutorialCoach(props: TextOpenWorldTutorialC
 
  const sfDisplayCopy=useSfDisplayCopy()
 const VIEW_LABELS: Readonly<Record<TextOpenWorldTutorialViewV1, string>> = {
-  scene: '场景',
+  scene: sfDisplayCopy.text('/source_f7031b9aa0db417bd1e4073d'),
   map: sfDisplayCopy.text("/source_41ab2e0ecbec6674679cf06c"),
-  quests: '任务',
-  character: '角色',
+  quests: sfDisplayCopy.text('/source_f63fecd6a525b4704b917704'),
+  character: sfDisplayCopy.text('/source_acae74bd42b4e88a0af84292'),
   more: sfDisplayCopy.text("/source_38844b135cf70dfce3b4fa55"),
 }
 

@@ -327416,11 +327416,11 @@
       "domain:project-source",
       "/source_ce21de05f9d283a78a4619e7",
       "{p0} 不配置也可以继续游玩。",
-      "You can keep playing without configuring {p0}.",
-      "Vous pouvez continuer à jouer sans configurer {p0}.",
-      "Du kannst weiterspielen, ohne {p0} einzurichten.",
-      "Puoi continuare a giocare senza configurare {p0}.",
-      "Puedes seguir jugando sin configurar {p0}."
+      "{p0} You can also keep playing without setting up AI.",
+      "{p0} Vous pouvez aussi continuer à jouer sans configurer l’IA.",
+      "{p0} Du kannst auch ohne KI-Einrichtung weiterspielen.",
+      "{p0} Puoi anche continuare a giocare senza configurare l’IA.",
+      "{p0} También puedes seguir jugando sin configurar la IA."
     ],
     [
       "domain:project-source",

@@ -3,7 +3,7 @@ import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browse
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {useTranslation as useSfHelperLocale} from "../../i18n"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
-import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import { ProjectCopyError, ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
@@ -37,10 +37,10 @@ interface ImportedSlotV1 {
 }
 
 const ACKNOWLEDGEMENTS = [
-  ['completeBundle', '本次会整体替换头像与场景背景，不保留半套混合结果。'],
-  ['rightsAndProvenance', '我已核对来源、许可与权利说明，并授权用于本产品。'],
-  ['costAndProvider', '我已核对 Provider 与费用上限；本地导入不会调用图片模型。'],
-  ['oldBuildImmutable', '我理解系统会创建新的子 Build，旧 Build、Release 与存档保持不变。'],
+  ['completeBundle', new SfProjectCopyText('/source_c50fd161d01bf85c939db85c', '本次会整体替换头像与场景背景，不保留半套混合结果。')],
+  ['rightsAndProvenance', new SfProjectCopyText('/source_1c0cc5960c5a6ca149dc7f78', '我已核对来源、许可与权利说明，并授权用于本产品。')],
+  ['costAndProvider', new SfProjectCopyText('/source_a2473a35adfdd9ae0b19235b', '我已核对 Provider 与费用上限；本地导入不会调用图片模型。')],
+  ['oldBuildImmutable', new SfProjectCopyText('/source_14f2b972062c3640e3b8be6b', '我理解系统会创建新的子 Build，旧 Build、Release 与存档保持不变。')],
 ] as const
 
 function shortHash(value: string): string {
@@ -58,7 +58,7 @@ export interface TextOpenWorldCreatorMediaStudioProps {
 export default function TextOpenWorldCreatorMediaStudio(
   props: TextOpenWorldCreatorMediaStudioProps,
 ) {
-  useSfHelperLocale()
+  const { lang } = useSfHelperLocale()
 
   const [workspace, setWorkspace] = useState<TextOpenWorldCreatorMediaWorkspaceV1 | null>(null)
   const [mode, setMode] = useState<TextOpenWorldCreatorMediaModeV1>('author-import')
@@ -189,7 +189,11 @@ export default function TextOpenWorldCreatorMediaStudio(
     setError('')
     try {
       const receipt = await authorizeTextOpenWorldCreatorMediaV1({ prepared, acknowledgement })
-      if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '媒资授权失败'))
+      if (!receipt.ok) {
+        const message = receipt.result.message ?? receipt.errorCode
+        if (message == null) throw new ProjectCopyError('/source_0d2537a5661f9e279f740b1a', '媒资授权失败')
+        throw new Error(String(message))
+      }
       setMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_0b81e3479107fdf780e59b70", `已创建媒资子 Build #${sfFeedbackP0}，可以继续自动制作。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(prepared.mediaPlan.targetBuildNumber)))
       setPrepared(null)
       await props.onChanged?.()
@@ -240,7 +244,7 @@ export default function TextOpenWorldCreatorMediaStudio(
       {prepared && estimated && <div className="mt-4 rounded border border-accent/30 bg-accent/5 p-4" data-testid="creator-media-plan-preview">
         <h3 className="text-xs font-semibold"><SfProjectMessage id="/source_edbe8557f891eb2367354516" params={{p0: (prepared.mediaPlan.targetBuildNumber)}} /></h3>
         <p className="mt-2 text-[10px] leading-5 text-text-muted"><SfProjectMessage id="/source_9822d00a27e1c653c1ac4fab" params={{p0: (prepared.mediaPlan.mode), p1: (prepared.mediaPlan.capability.adapterId), p2: (prepared.mediaPlan.staleTaskKeys.join('、')), p3: (prepared.mediaPlan.reuseTaskKeys.length), p4: (estimated.mediaCalls), p5: (estimated.maximumCostUsd?.toFixed(2) ?? getSfHelperCopy().text("/source_3832842e910c67dcd131eacf"))}} /></p>
-        <fieldset className="mt-3 grid gap-2"><legend className="text-[10px] font-semibold"><SfProjectMessage3 id="/source_f715e957e5946222d3435829" /></legend>{ACKNOWLEDGEMENTS.map(([key, label]) => <label key={key} className="flex items-start gap-2 text-[10px] text-text-muted"><input type="checkbox" checked={acknowledgement[key]} onChange={event => setAcknowledgement(current => ({ ...current, [key]: event.target.checked }))} /><span>{label}</span></label>)}</fieldset>
+        <fieldset className="mt-3 grid gap-2"><legend className="text-[10px] font-semibold"><SfProjectMessage3 id="/source_f715e957e5946222d3435829" /></legend>{ACKNOWLEDGEMENTS.map(([key, label]) => <label key={key} className="flex items-start gap-2 text-[10px] text-text-muted"><input type="checkbox" checked={acknowledgement[key]} onChange={event => setAcknowledgement(current => ({ ...current, [key]: event.target.checked }))} /><span>{label.formatNative(lang)}</span></label>)}</fieldset>
         <button type="button" disabled={Boolean(props.disabled || busyKey || !allAcknowledged)} onClick={() => void authorize()} className="mt-4 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40">{busyKey === 'authorize' ? <SfProjectMessage3 id="/source_5e5ebdbbff2a1c619cde3730" /> : <SfProjectMessage2 id="/source_05076d391a8958dbcdaab6d9" />}</button>
       </div>}
       {message && <p role="status" className="mt-3 rounded border border-success/30 bg-success/5 p-3 text-[10px] text-success">{message}</p>}

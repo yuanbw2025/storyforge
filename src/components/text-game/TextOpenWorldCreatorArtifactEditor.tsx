@@ -2,7 +2,7 @@ import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captur
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
-import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { preserveProjectUiMessage, useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -202,8 +202,8 @@ function warningCodes(candidate: TextOpenWorldCreatorEditCandidateV1 | null): st
     .map(issue => issue.code))].sort((left, right) => left.localeCompare(right))
 }
 
-function errorMessage(cause: unknown): string {
-  return cause instanceof Error ? cause.message : String(cause)
+function errorMessage(cause: unknown) {
+  return preserveProjectUiMessage(cause, cause instanceof Error ? cause.message : String(cause))
 }
 
 export default function TextOpenWorldCreatorArtifactEditor(
@@ -565,9 +565,9 @@ export default function TextOpenWorldCreatorArtifactEditor(
         expectedTargetPlanHash: repairPreview.targetPlanHash,
       })
       if (!receipt.ok) {
-        throw new Error(typeof receipt.result.message === 'string'
-          ? receipt.result.message
-          : `修复 Build 创建失败：${receipt.errorCode ?? 'unknown'}`)
+        if (typeof receipt.result.message === 'string') throw new Error(receipt.result.message)
+        const code = receipt.errorCode ?? 'unknown'
+        throw new SfProjectCopyError('/source_553a5dd26ecee7dbb0f4657b', `修复 Build 创建失败：${code}`, {p0: code})
       }
       setRepairCreated(true)
       setNotice(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_0f0101252d07c7b512147d88", `修复 Build #${sfFeedbackP0} 已创建；原 Build 保持不变，等待执行受影响任务。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(repairPreview.impactPlan.targetBuildNumber)))

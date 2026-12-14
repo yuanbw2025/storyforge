@@ -3,7 +3,7 @@ import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-reac
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {projectUiMessageParameter as nativeSfFeedbackParameter} from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
-import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { preserveProjectUiMessage, projectUiMessageText, type ProjectUiMessage, useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -53,9 +53,12 @@ export interface TextOpenWorldCreatorBriefStudioProps {
 
 type BusyAction = 'opening' | 'saving' | 'consulting' | 'confirming' | null
 
-function errorMessage(cause: unknown, fallback: string): string {
-  if (!(cause instanceof Error) || !cause.message.trim()) return fallback
-  return cause.message.replace(/^\[[^\]]+\]\s*/, '').slice(0, 500)
+function errorMessage(cause: unknown, fallback: SfProjectCopyText) {
+  return preserveProjectUiMessage(cause, cause instanceof Error && cause.message.trim() ? cause.message : fallback)
+}
+
+function briefErrorText(text: string): string {
+  return text.replace(/^\[[^\]]+\]\s*/, '').slice(0, 500)
 }
 
 function lines(value: string): string[] {
@@ -143,11 +146,12 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
   const [roleChoices, setRoleChoices] = useState<{
     referenceHash: string
     options: Awaited<ReturnType<typeof listTextOpenWorldCreatorProtagonistChoicesV1>>
-    error?: string
+    error?: ProjectUiMessage
   } | null>(null)
   const [followUp, setFollowUp] = useState('')
   const [busy, setBusy] = useState<BusyAction>(props.initialSession ? null : 'opening')
-  const [error, setError] = useSfProjectMessageState('')
+  const [displayError, setError] = useSfProjectMessageState('')
+  const error = briefErrorText(displayError)
   const [notice, setNotice] = useSfProjectMessageState('')
   const [acknowledgements, setAcknowledgements] = useState({
     sourceIdentityReviewed: false,
@@ -185,7 +189,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
       setBusy(null)
     }).catch(cause => {
       if (generation.current !== current) return
-      setError(errorMessage(cause, '无法打开创作者会谈。'))
+      setError(errorMessage(cause, new SfProjectCopyText('/source_37549be69be7f6f721919ad5', '无法打开创作者会谈。')))
       setBusy(null)
     })
     return () => { generation.current += 1 }
@@ -203,7 +207,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
       if (!cancelled) setRoleChoices({ referenceHash: sourceReferenceHash, options })
     }).catch(cause => {
       if (!cancelled) setRoleChoices({ referenceHash: sourceReferenceHash, options: [],
-        error: errorMessage(cause, '无法读取当前封存角色。') })
+        error: errorMessage(cause, new SfProjectCopyText('/source_78aa7c5b30c5ec0b1a260443', '无法读取当前封存角色。')) })
     })
     return () => { cancelled = true }
   }, [readOnly, selectedSource, sourceCharacterMode, sourceReferenceHash])
@@ -245,7 +249,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
     try {
       const next = await saveTextOpenWorldCreatorBriefDraftV1({ session, draft })
       setSession(next); setDraft(next.draft); setNotice(new SfProjectCopyText("/source_3d71df6d3691f21de815fe13", '草稿已保存，可刷新后继续。'))
-    } catch (cause) { setError(errorMessage(cause, '保存草稿失败。')) }
+    } catch (cause) { setError(errorMessage(cause, new SfProjectCopyText('/source_190b7c86d2f903737523bb5f', '保存草稿失败。'))) }
     finally { setBusy(null) }
   }
 
@@ -293,7 +297,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
       setSession(next); setDraft(next.draft)
       setNotice(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_88830004d67985b47a913c0b", `Brief v${sfFeedbackP0} 已确认，当前只进入待授权状态，尚未创建新 Build。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(next.confirmedBrief?.revision ?? '—')))
       props.onConfirmed?.(next)
-    } catch (cause) { setError(errorMessage(cause, '确认 Brief 失败。')) }
+    } catch (cause) { setError(errorMessage(cause, new SfProjectCopyText('/source_28b59331410f6c3095701076', '确认 Brief 失败。'))) }
     finally { setBusy(null) }
   }
 
@@ -371,7 +375,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
               {option.label}
             </option>)}
           </select>
-          {currentRoleChoices?.error && <span role="alert" className="block text-xs text-danger">{currentRoleChoices.error}</span>}
+          {currentRoleChoices?.error && <span role="alert" className="block text-xs text-danger">{briefErrorText(projectUiMessageText(currentRoleChoices.error, getLang()))}</span>}
           {currentRoleChoices && !currentRoleChoices.error && currentRoleChoices.options.length === 0 &&
             <span className="block text-xs text-text-muted"><SfProjectMessage id="/source_b12d11dc00836bf89d495311" /></span>}
         </label>}
