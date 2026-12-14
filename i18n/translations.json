@@ -599066,7 +599066,7 @@
       "domain:project-source",
       "/source_c0f27a99310ed2d12e320a71",
       "{p0} 模型服务需要不含账号密码的{p1} 地址。",
-      "The {p0} model service requires a {p1} address without a username or password.",
+      "The {p0} model service requires an {p1} address without a username or password.",
       "Le service de modèles {p0} nécessite une adresse {p1} sans nom d’utilisateur ni mot de passe.",
       "Der Modelldienst {p0} benötigt eine {p1}-Adresse ohne Benutzernamen oder Passwort.",
       "Il servizio di modelli {p0} richiede un indirizzo {p1} senza nome utente né password.",

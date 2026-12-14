@@ -1,3 +1,6 @@
+import { changeLanguage, getLang } from '../../src/i18n'
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import { describe, expect, it, vi } from 'vitest'
 import type { NativeHttp } from '../../src/lib/platform/android-fetch'
 import { createDesktopFetch } from '../../src/lib/platform/desktop-fetch'
@@ -9,6 +12,26 @@ function fixture() {
   return { native, browser, fetch: createDesktopFetch(native, browser, 'http://localhost:17831') }
 }
 describe('Desktop model transport selection', () => {
+  it('uses the same installed transport across all languages and never sends a rejected request', async () => {
+    const original = getLang(), f = fixture()
+    try {
+      for (const locale of SUPPORTED_LOCALES) {
+        await changeLanguage(locale)
+        const copy = projectCopyTranslator(locale)
+        const address = copy.text('/source_c0f27a99310ed2d12e320a71', {
+          p0: copy.text('/source_a3dc386f84de1e1f71fce395'), p1: locale === 'zh-CN' ? ' HTTP(S)' : 'HTTP(S)',
+        })
+        const cover = copy.text('/source_b7d9003cbaefe5862da260c1')
+        if (locale !== 'zh-CN') expect(address + cover).not.toMatch(/\p{Script=Han}|\/source_/u)
+        await expect(f.fetch('https://user@example.invalid/v1/models')).rejects.toThrow(address)
+        expect(() => f.fetch('https://example.invalid/images', {
+          method: 'POST', headers: { 'X-Storyforge-Image-Adapter': 'work-cover-b64-sync-v1' },
+        })).toThrow(cover)
+      }
+      expect(f.native.open).not.toHaveBeenCalled()
+      expect(f.browser).not.toHaveBeenCalled()
+    } finally { await changeLanguage(original) }
+  }, 20_000)
   it('uses native image transport only for the explicit dedicated cover marker', async () => {
     const f = fixture(), endpoint = 'https://apihub.agnes-ai.com/v1/images/generations'
     await (await f.fetch(endpoint, { method: 'POST' })).text()

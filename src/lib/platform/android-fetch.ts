@@ -1,3 +1,6 @@
+import { getLang } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+
 /**
  * B20d: one complete logical POST can exceed the old 32 MiB bridge cap. The
  * bridge's own native side assembles the whole body before transmission, so
@@ -92,7 +95,12 @@ export function createNativeFetch(native: NativeHttp, browserFetch: typeof fetch
   return async (input, init) => {
     const url = new URL(input instanceof Request ? input.url : String(input), origin)
     if (url.origin === origin || !['http:', 'https:'].includes(url.protocol)) return browserFetch(input, init)
-    if ((!policy.allowHttp && url.protocol !== 'https:') || url.username || url.password) throw new TypeError(`${policy.label} 模型服务需要不含账号密码的${policy.allowHttp ? ' HTTP(S)' : ' HTTPS'} 地址。`)
+    if ((!policy.allowHttp && url.protocol !== 'https:') || url.username || url.password) {
+      const protocol = policy.allowHttp ? 'HTTP(S)' : 'HTTPS'
+      throw new TypeError(getProjectCopy().text('/source_c0f27a99310ed2d12e320a71', {
+        p0: policy.label, p1: getLang() === 'zh-CN' ? ' ' + protocol : protocol,
+      }))
+    }
     const request = new Request(url, input instanceof Request ? input : undefined)
     const effective = new Request(request, init)
     const signal = effective.signal
@@ -135,7 +143,12 @@ export function createNativeFetch(native: NativeHttp, browserFetch: typeof fetch
             if (chunk.done) { value.close(); cleanup() }
             else if (chunk.data) value.enqueue(Uint8Array.from(atob(chunk.data), char => char.charCodeAt(0)))
           } catch {
-            if (!finished) { value.error(new TypeError(`${policy.label} 网络流中断；请求结果可能未知，请检查生成记录。`)); cancel(); cleanup() }
+            if (!finished) {
+              const label = getLang() === 'zh-CN' ? policy.label : '[' + policy.label + ']'
+              value.error(new TypeError(getProjectCopy().text('/source_ae4c1e5809f375ce38d15191', {p0: label})))
+              cancel()
+              cleanup()
+            }
           }
         },
         cancel() { cancel(); cleanup() },
