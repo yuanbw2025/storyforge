@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { TextOpenWorldMediaRequirementsV1, WorkspaceScope } from '../types'
 import { assertRecordInScope, resolveScope } from '../workspace/scope'
@@ -56,7 +56,8 @@ export async function readTextOpenWorldResponsibilityWorkspaceV1(input: {
   const degradations = requirement
     ? (JSON.parse(requirement.payloadJson) as TextOpenWorldMediaRequirementsV1).slots
       .filter(slot => ['fallback-only', 'procedural-code'].includes(slot.productionMode))
-      .map(slot => `${slot.title}：${slot.fallback}（冻结需求）`)
+      .map(({title, fallback}) => new ProjectCopyText('/source_40776e2aa3dc5efe0e3a5821',
+        `${title}：${fallback}（冻结需求）`, { p0: title, p1: fallback }))
     : []
   return projectTextOpenWorldResponsibilitiesV1({ plan, progress, governance, usage, degradations })
 }

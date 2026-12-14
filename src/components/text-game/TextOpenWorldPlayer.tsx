@@ -2,7 +2,7 @@ import { useProjectCopy as useSfAttributeCopy } from '../../i18n/project-copy-re
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
-import { textOpenWorldUnsupportedRuntimeIssueV1 } from '../../lib/open-world/player-resilience'
+import { classifyTextOpenWorldPlayerIssueV1, textOpenWorldUnsupportedRuntimeIssueV1 } from '../../lib/open-world/player-resilience'
 import type { Project, WorkspaceScope } from '../../lib/types'
 import { useTextOpenWorldPlayerStore, type TextOpenWorldPlayerState } from '../../stores/text-open-world-player'
 import TextOpenWorldLauncher from './TextOpenWorldLauncher'
@@ -92,6 +92,7 @@ export default function TextOpenWorldPlayer(props: {
   }
   if (store.runtimeState.textOpenWorld && store.selectedManifest?.textOpenWorldVNext) {
     if (store.selectedManifest.textOpenWorldVNext.sourceManifest.kind === 'novel-source-pin') {
+      const issue = store.issue ?? classifyTextOpenWorldPlayerIssueV1({ error: store.error, surface: 'runtime-load' })
       return <div className="open-world-launcher p-5" data-testid="text-open-world-legacy-novel-readonly">
         <main className="mx-auto max-w-5xl space-y-4 rounded-xl border border-border bg-bg-elevated p-5">
           <h2 className="text-lg font-semibold"><SfProjectMessage id="/source_ad81fd2402b00721ccafa47c" /></h2>
@@ -100,7 +101,7 @@ export default function TextOpenWorldPlayer(props: {
           <div className="flex gap-3"><button type="button" onClick={() => void store.select(store.selectedSessionId)} className="rounded border border-border px-3 py-2 text-xs"><SfProjectMessage id="/source_45c3b22d7b01d31bb146eadb" /></button><button type="button" onClick={() => void store.select(null)} className="rounded border border-border px-3 py-2 text-xs"><SfProjectMessage id="/source_596a53ed74d56c17902b752a" /></button></div>
           <details open><summary className="cursor-pointer text-sm"><SfProjectMessage id="/source_c584f40bd18fd3bd86ac5c92" /></summary><pre className="mt-3 max-h-[60vh] overflow-auto whitespace-pre-wrap break-all text-xs">{JSON.stringify(store.events, null, 2)}</pre></details>
           <details><summary className="cursor-pointer text-sm"><SfProjectMessage id="/source_3794e791ce1c75b6e8298804" /></summary><pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap break-all text-xs">{JSON.stringify(store.checkpoints, null, 2)}</pre></details>
-          {store.error && <p role="alert" className="text-xs text-danger">{store.error}</p>}
+          {store.error && issue && <TextOpenWorldPlayerStateNotice issue={issue} compact />}
         </main>
       </div>
     }
