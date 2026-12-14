@@ -2,6 +2,11 @@
   "version": 1,
   "consumers": [
     {
+      "path": "src/lib/import/codex-classification.ts",
+      "sha256": "68135993ec1307d698cc105f1470c15ecc676ea303ae193befc5092cf413db9d",
+      "role": "Import prompts use localized built-in option labels. Replies resolve against the same choices and retain canonical option values and custom categories."
+    },
+    {
       "path": "src/stores/codex.ts",
       "sha256": "29aa5af75c6f1d61b33b03f5a7d04eec2c6fc6d29435cb5be1abf3eaac9ca0fe",
       "role": "canonical seed identity and source schema; no translated writes"
