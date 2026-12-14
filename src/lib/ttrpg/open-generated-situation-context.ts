@@ -1,3 +1,4 @@
+import { situationCaptionSlotsV1 } from './open-context-instructions'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { planTtrpgOpenSituationReferenceNeedsV1 } from './open-generated-situation-delivery'
 /** GM-model-only drafting input. Never expose this projection through the human fallback desk. */
@@ -206,13 +207,11 @@ async function catalog(scope: FrozenResourceScopeV1) {
   const refs: ContextResourceDescriptorV1['sourceRefs'] = [
     { table: immutable.table, recordId: immutable.recordId, field: immutable.field, revision: source.packageHash, contentHash: await sha256Text(immutable.raw!) },
     { table: 'productRuntimeSessions', recordId: input.sessionId, field: 'runtimeHeadStateJson', revision: state.lastSequence, contentHash: stateHash }]
-  const adopted = new Set(basis.sessionTemplates.map(template => 'situation-definition.' + template.templateKey))
+  const slots = situationCaptionSlotsV1(context.resources, basis.sessionTemplates)
   const resources: TtrpgOpenResourceRowV1[] = await Promise.all(context.resources.map(async item => {
     const content = canonicalStringify(item.value), contentHash = await sha256Text(content), tokenCount = estimateTokens(content)
-    const captionSlot = adopted.has(item.suffix) ? item.suffix.replace('situation-definition.', 'adopted-situation.')
-      : item.suffix.startsWith('entity.') && (item.value as { schema?: unknown }).schema === 'storyforge.ttrpg-open-current-instance-reference'
-        ? item.suffix.replace('entity.', 'instance.') : item.suffix
-    return { captionSlot, content, tokenCount, searchText: content, descriptor: { version: 1,
+    const directorySlots = item.suffix === 'situation-directory' ? slots : undefined
+    return { captionSlot: slots.get(item.suffix), directorySlots, content, tokenCount, searchText: content, descriptor: { version: 1,
       resourceKey: 'fact:ttrpg-open:' + runtime.sessionKey + ':gm:' + item.suffix, sourceKey: TTRPG_OPEN_SITUATION_INPUT_SOURCE_V1,
       kind: item.mandatory ? 'fact' : 'reference', title: item.title, shortSummary: item.title,
       authority: ['session-fact.', 'situation-history.', 'personalization.choice.', 'entity.', 'front.', 'clock.', 'world-fact.', 'situation-frame'].some(prefix => item.suffix.startsWith(prefix)) ? 'confirmed-evidence' : 'author-canon',

@@ -1,3 +1,4 @@
+import { instructionBodySourceV1, instructionBudgetRowV1 } from './open-context-instructions'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { buildTtrpgOpenRuntimeMessagesV1 } from './open-runtime-messages'
 import { getLang } from '../../i18n'
@@ -273,8 +274,10 @@ async function prepareTtrpgOpenModelInputV1(input: TtrpgOpenRuntimeModelInputV1,
     if (!provider) throw new SfProjectCopyError("/source_561a825c10564c677fea6d21", '[ttrpg-open-input] 正式来源缺少登记 Provider')
     let cursor: string | undefined
     do {
-      const page = await provider.listMetadata({ scope: resourceScope, limit: 1000, cursor })
-      inventory.push(...page.items); cursor = page.nextCursor ?? undefined
+      const page = await provider.listMetadata({ scope: resourceScope, limit: 1000, cursor,
+        locale: instructionBodySourceV1(sourceKey) ? locale : undefined })
+      inventory.push(...page.items.map(instructionBudgetRowV1))
+      cursor = page.nextCursor ?? undefined
     } while (cursor)
   }
   if (entityProposal) {

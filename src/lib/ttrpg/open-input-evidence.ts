@@ -3,7 +3,7 @@ import { verifyTtrpgOpenContextSelectionEvidenceV1 } from './open-context-select
 import type { TtrpgOpenModelCallV1 } from './open-model-calls'
 /** Frozen, exact Gateway evidence available before the model response exists. */
 import type { ContextManifestV2, WorkspaceScope } from '../types'
-import type { ContextGatewayPreflightEvidenceV1 } from '../context-gateway/attempt-evidence'
+import type { ContextGatewayPreflightEvidenceV1, ContextGatewaySourceSnapshotInputV1 } from '../context-gateway/attempt-evidence'
 import { verifyContextGatewayPreflightEvidenceV1 } from '../context-gateway/attempt-evidence'
 import type { ContextGatewayExecutionV1 } from '../context-gateway/execution'
 import { verifyContextManifestIntegrityV2 } from '../agent/run/context-manifest'
@@ -63,6 +63,13 @@ export async function verifyTtrpgOpenInputEvidenceV1(input: {
     || !sourceKeys.includes(item.sourceKey))) {
     throw new SfProjectCopyError("/source_7742703375ebda256d259095", '[ttrpg-open-input] 输入读取越过当前角色权限')
   }
+  // Gateway verified the delivered bytes and their presentation above. The
+  // selector always identifies the canonical source, even for translated JSON.
+  const sourceRefs = e.preflight.artifacts.filter(ref => ref.role === 'source-snapshot')
+  const snapshots = new Map(sourceRefs.map(ref => [ref.resourceKey,
+    JSON.parse(bodies[ref.contentHash]) as ContextGatewaySourceSnapshotInputV1]))
+  const inconsistentRead = () => new SfProjectCopyError("/source_2d712bf40d399c6e7d260cc5", '[ttrpg-open-input] Manifest 与实际角色读取证据不一致')
+  if (snapshots.size !== sourceRefs.length) throw inconsistentRead()
   if (input.mode !== 'finish') {
     const providers = new Map<string, { provider: import('../registry/types').ContextResourceProviderV1; assertCurrent?: () => Promise<void> }>()
     for (const sourceKey of new Set(e.selector.selected.map(item => item.sourceKey))) {
@@ -72,27 +79,33 @@ export async function verifyTtrpgOpenInputEvidenceV1(input: {
       providers.set(sourceKey, session ?? { provider: registered })
     }
     for (const item of e.selector.selected) {
-      const read = await providers.get(item.sourceKey)!.provider.read({ scope: { ...input.scope, productRuntimeSessionId: input.sessionId,
+      const display = snapshots.get(item.resourceKey)?.presentation?.read
+      const translated = display && display.contentHash !== display.canonicalReadHash
+      const read = await providers.get(item.sourceKey)!.provider.read({ locale: translated ? display.locale : undefined,
+        scope: { ...input.scope, productRuntimeSessionId: input.sessionId,
         runtimeActorKey: input.actorKey }, resourceKey: item.resourceKey, depth: 'full', maxTokens: manifest.inputBudget })
-      if (read.contentHash !== item.contentHash || read.descriptor.policyHash !== item.policyHash) {
+      if (read.contentHash !== item.contentHash || read.descriptor.policyHash !== item.policyHash
+        || translated && read.presentation?.contentHash !== display.contentHash) {
         throw new SfProjectCopyError("/source_9159edab2087c63a9cd6a809", '[ttrpg-open-input] 实际角色输入或读取权限已经 stale')
       }
     }
     for (const session of providers.values()) await session.assertCurrent?.()
   }
   for (const source of manifest.sources) {
-    const refs = e.preflight.artifacts.filter(ref => ref.role === 'source-snapshot' && ref.sourceKey === source.key)
+    const refs = sourceRefs.filter(ref => ref.sourceKey === source.key)
       .sort((a, b) => (a.resourceKey ?? '').localeCompare(b.resourceKey ?? ''))
     const content = refs.map(ref => {
-      const snapshot = JSON.parse(bodies[ref.contentHash]) as { content: unknown }
-      if (typeof snapshot.content !== 'string') throw new SfProjectCopyError("/source_efc23790845a23471ce7e4cc", '[ttrpg-open-input] 角色输入必须保留完整 JSON 原文')
+      const snapshot = snapshots.get(ref.resourceKey)
+      const display = snapshot?.presentation?.read
+      if (typeof snapshot?.content !== 'string' || display && (!display.complete || display.depth !== 'full'
+        || display.contentHash !== ref.sourceContentHash)) throw new SfProjectCopyError("/source_efc23790845a23471ce7e4cc", '[ttrpg-open-input] 角色输入必须保留完整 JSON 原文')
       return snapshot.content
     }).join('\n')
     if (!refs.length || source.status !== 'included' || source.delivery !== 'full'
       || source.contentHash !== await sha256Text(content) || source.tokens !== estimateTokens(content)
       || refs.some(ref => !e.selector.selected.some(item => item.resourceKey === ref.resourceKey
-        && item.sourceKey === source.key && item.depth === 'full' && item.contentHash === ref.sourceContentHash))) {
-      throw new SfProjectCopyError("/source_2d712bf40d399c6e7d260cc5", '[ttrpg-open-input] Manifest 与实际角色读取证据不一致')
+        && item.sourceKey === source.key && item.depth === 'full' && item.contentHash === (snapshots.get(ref.resourceKey)?.presentation?.read.canonicalReadHash ?? ref.sourceContentHash)))) {
+      throw inconsistentRead()
     }
   }
 }

@@ -1,3 +1,4 @@
+import { sameInstructionReadV1, verifiedInstructionReadV1 } from './open-context-instructions'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Public projection proof. A clock observation, rule affordance or actor name is never
@@ -22,7 +23,7 @@ type Context = Awaited<ReturnType<typeof loadTtrpgOpenPublicSituationContextV1>>
 export function assertTtrpgOpenPublicSituationDraftMaterialV1(snapshot: TtrpgOpenPublicSituationKernelV1, reads: readonly ContextGatewaySourceSnapshotInputV1[]) {
   const prefix = `fact:ttrpg-open:${snapshot.basis.sessionKey}:gm:`
   const full = snapshot.resources.filter(row => reads.some(read => read.sourceKey === 'ttrpgOpenPublicSituationInput'
-    && read.resourceKey === prefix + row.suffix && read.content === canonicalStringify(row.value)))
+    && read.resourceKey === prefix + row.suffix && sameInstructionReadV1(read, row)))
   const get = (suffix: string) => full.find(row => row.suffix === suffix)?.value
   const frame = get('public-situation-frame') as Context['frame'] | undefined
   const rules = get('public-situation-rules') as Context['rules'] | undefined
@@ -45,7 +46,7 @@ export async function reviewTtrpgOpenDeliveredPublicSituationV1(input: {
   for (const read of input.reads) {
     if (read.sourceKey !== 'ttrpgOpenPublicSituationInput' || !read.resourceKey?.startsWith(prefix) || typeof read.content !== 'string') reject()
     const suffix = read.resourceKey!.slice(prefix.length), expected = snapshot.resources.find(row => row.suffix === suffix)
-    if (!expected || delivered.has(suffix) || read.content !== canonicalStringify(expected.value)) reject()
+    if (!expected || delivered.has(suffix) || !await verifiedInstructionReadV1(read, expected)) reject()
     delivered.set(suffix, { resourceKey: read.resourceKey!, contentHash: await hashCanonicalValue(expected!.value) })
   }
   for (const resource of snapshot.resources) if (resource.mandatory && !delivered.has(resource.suffix)) reject()

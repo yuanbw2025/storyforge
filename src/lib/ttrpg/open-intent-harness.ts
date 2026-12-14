@@ -1,3 +1,4 @@
+import { readOpenSourceSnapshotV1 } from './open-context-instructions'
 import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { readTtrpgOpenSituationKernelSnapshotV1, projectTtrpgOpenSituationCandidateSummaryV1, assertTtrpgOpenSituationHumanGmV1, assertTtrpgOpenSituationRequesterV1, readTtrpgOpenSituationCandidateSummaryV1, type TtrpgOpenSituationCandidateV1 } from './open-generated-situation-candidate'
@@ -616,10 +617,10 @@ async function buildSucceededCandidate(args: {
   const visibleRefs = new Set([call.actorKey]), visibleResources = new Set<string>()
   let source: TtrpgOpenIntentV1['source'] = 'player'
   for (const ref of frozen.preflight.artifacts.filter(ref => ref.role === 'source-snapshot')) {
-    const stored = JSON.parse(await readAgentRunArtifactExactV1({ projectId: input.scope.projectId,
-      artifactKind: ref.artifactKind, contentHash: ref.contentHash })) as { content: string }
+    const stored = readOpenSourceSnapshotV1(ref, await readAgentRunArtifactExactV1({ projectId: input.scope.projectId,
+      artifactKind: ref.artifactKind, contentHash: ref.contentHash }))
     const value = JSON.parse(stored.content)
-    deliveredReads.push({ sourceKey: ref.sourceKey, resourceKey: ref.resourceKey, content: stored.content })
+    deliveredReads.push(stored)
     deliveredValues.push(value)
     if (value.schema === 'storyforge.ttrpg-open-gm-oracle-contract') oracleContract = value
     if (value.schema === 'storyforge.ttrpg-open-gm-oracle-input') oraclePacket = value

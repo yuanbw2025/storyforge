@@ -1,3 +1,4 @@
+import { readOpenSourceSnapshotV1 } from './open-context-instructions'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Public-input drafting still produces unrevealed GM-owned candidate material. */
 import type { TtrpgOpenSituationCandidateV1 } from './open-generated-situation-candidate'
@@ -74,7 +75,7 @@ export async function verifyTtrpgOpenPublicSituationCandidateProofV1(input: Ttrp
   const reads = frozen.preflight.artifacts.filter(row => row.role === 'source-snapshot').map(ref => {
     const row = evidence.artifacts.find(row => row.artifactKind === ref.artifactKind && row.contentHash === ref.contentHash)
     if (!row?.content) throw new SfProjectCopyError("/source_5a87bb51d62952e7a8b33a5d", '共同局势缺少原完整读取正文')
-    return { sourceKey: ref.sourceKey, resourceKey: ref.resourceKey, content: JSON.parse(row.content).content }
+    return readOpenSourceSnapshotV1(ref, row.content)
   })
   const raw = evidence.artifacts.find(row => row.artifactKind === 'raw-response' && row.contentHash === candidate.rawResponseHash)
   if (typeof raw?.content !== 'string') throw new SfProjectCopyError("/source_43ac46cda919204e56ba7569", '共同局势缺少原始回答')

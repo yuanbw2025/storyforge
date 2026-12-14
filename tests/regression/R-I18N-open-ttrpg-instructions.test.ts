@@ -1,3 +1,4 @@
+import {openInstructionBodyV1} from '../../src/lib/ttrpg/open-context-instructions'
 import {openContextCaptionV1,openContextSummaryV1} from '../../src/lib/ttrpg/open-context-caption'
 import fs from 'node:fs'
 import ts from 'typescript'
@@ -94,6 +95,45 @@ it('localizes only software headings across the five foreign catalogs, including
   }
   expect(samples.size).toBe(locales.length)
 },20000)
+
+it('renders only the registered JSON instructions and keeps literal user text and protocol tokens intact', async () => {
+  await Promise.all(locales.map(locale => prepareProjectCopyLocale(locale)))
+  const variants = new Set<string>()
+  for (const locale of locales) {
+    const source = 'ttrpgOpenSituationInput'
+    const canonical = JSON.stringify({ version: 2, author, output: { template: '原值', personalizationSourceKeys: '原值' },
+      invariants: ['S1-S10', 'A1', 'A2', 'A3', 'cooldown'], semanticRequirements: [] })
+    expect(openInstructionBodyV1(source, 'campaign-premise', canonical, locale)).toBe(canonical)
+    expect(openInstructionBodyV1('ttrpgOpenAuthority', 'situation-contract', canonical, locale)).toBe(canonical)
+    const rendered = JSON.parse(openInstructionBodyV1(source, 'situation-contract', canonical, locale))
+    expect(rendered.author).toBe(author)
+    expect(rendered.output.template).toMatch(/outputJsonSchema.*templateKey/)
+    expect(rendered.invariants[0]).toBe('S1-S10')
+    expect(rendered.invariants[4]).toBe('cooldown')
+    expect(rendered.semanticRequirements).toHaveLength(11)
+    expect(rendered.semanticRequirements[1]).toContain('factRef')
+    variants.add(rendered.semanticRequirements[0])
+    const example = JSON.stringify({ author, output: { paragraphs: [{ text: '叙述', sourceKeys: ['action.receipt'] }] } })
+    const controls = [rendered.output.template, ...rendered.invariants, ...rendered.semanticRequirements]
+    for (const [provider, slot] of [['ttrpgOpenKpInput','kp-contract.v3'], ['ttrpgOpenBriefInput','brief-contract']]) {
+      const original = slot === 'brief-contract' ? example.replace('叙述','复盘文字') : example
+      const body = JSON.parse(openInstructionBodyV1(provider, slot, original, locale))
+      expect(body.author).toBe(author)
+      expect(body.output.paragraphs[0].sourceKeys).toEqual(['action.receipt'])
+      controls.push(body.output.paragraphs[0].text)
+    }
+    if (locale === 'zh-CN') continue
+    const shared = JSON.parse(openInstructionBodyV1('ttrpgOpenPublicSituationInput', 'public-situation-contract',
+      JSON.stringify({ author, semanticRequirements: [] }), locale))
+    expect(shared.author).toBe(author)
+    expect(shared.semanticRequirements).toHaveLength(11)
+    expect(shared.semanticRequirements[8]).toMatch(/whyNowRefs.*world:.*session:.*clock:/)
+    controls.push(...shared.semanticRequirements)
+    expect(controls.every(t => !!t.trim())).toBe(true)
+    expect(controls.join(' ')).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+  }
+  expect(variants.size).toBe(locales.length)
+}, 20000)
 
 it('retains every schema token and quoted protocol value when compacting the real output type documentation',()=>{
   function schema(text: string) {

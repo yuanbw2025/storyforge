@@ -1,3 +1,5 @@
+import { instructionBodySourceV1, instructionBudgetRowV1 } from './open-context-instructions'
+import type { ResourcePresentationEvidenceV1 } from '../context-gateway/resource-presentation'
 import { ttrpgOpenRuntimeFixedInstructionV1, type TtrpgOpenFixedInstructionKindV1 } from './open-runtime-messages'
 import { isLangCode, type LangCode } from '../../i18n/catalog'
 import { prepareProjectCopyLocale, projectCopyTranslator } from '../../i18n/project-copy'
@@ -83,10 +85,18 @@ export async function verifyTtrpgOpenContextSelectionEvidenceV1(input: {
   const expected = receipt.selected.map(({ resourceKey, sourceKey, contentHash }) => ({ resourceKey, sourceKey, contentHash }))
   const sort = (rows: typeof selected) => rows.sort((a, b) => a.resourceKey < b.resourceKey ? -1 : a.resourceKey > b.resourceKey ? 1 : 0)
   if (canonicalStringify(sort(selected)) !== canonicalStringify(sort(expected)) || new Set(expected.map(row => row.resourceKey)).size !== expected.length) throw new SfProjectCopyError("/source_d7e5cc3542e14d7f5fc1664f", '[ttrpg-context] 情境计划与真实读取或硬预算不一致')
+  const translatedSources = new Set<string>()
   for (const row of receipt.selected) {
     const ref = e.preflight.artifacts.find(ref => ref.role === 'source-snapshot' && ref.sourceKey === row.sourceKey && ref.resourceKey === row.resourceKey)
     if (!ref) throw new SfProjectCopyError("/source_1a9a118e7c9f3230b11325f7", '[ttrpg-context] 情境条目缺少真实读取工件')
-    const wrapper = JSON.parse(input.bodies[ref.contentHash]) as { content: string }
+    const wrapper = JSON.parse(input.bodies[ref.contentHash]) as { content: string; presentation?: ResourcePresentationEvidenceV1 }
+    const display = wrapper.presentation?.read
+    if (display && display.contentHash !== display.canonicalReadHash) {
+      if (display.locale !== locale || display.canonicalReadHash !== row.contentHash || !instructionBodySourceV1(row.sourceKey)) {
+        throw new Error('I18N_TTRPG_INSTRUCTION_LOCALE_INVALID')
+      }
+      translatedSources.add(row.sourceKey)
+    }
     if (estimateTokens(wrapper.content) !== row.tokens) throw new SfProjectCopyError("/source_bc34113133a5d70f85eca64e", '[ttrpg-context] 情境条目的实际 token 证据不一致')
   }
   if (input.mode === 'finish') return
@@ -116,7 +126,14 @@ export async function verifyTtrpgOpenContextSelectionEvidenceV1(input: {
     const provider = CONTEXT_SOURCE_BY_KEY.get(sourceKey)?.resources
     if (!provider) throw new SfProjectCopyError("/source_e0e91760e1d65361a78d7fac", '[ttrpg-context] 正式情境来源已缺失')
     let cursor: string | undefined
-    do { const page = await provider.listMetadata({ scope: { ...input.scope, productRuntimeSessionId: input.sessionId, runtimeActorKey: input.actorKey }, limit: 1000, cursor }); inventory.push(...page.items); cursor = page.nextCursor ?? undefined } while (cursor)
+    do {
+      // Recompute only presentations in the frozen request. Earlier calls
+      // retain their original token counts even after the UI switches.
+      const page = await provider.listMetadata({ scope: { ...input.scope, productRuntimeSessionId: input.sessionId,
+        runtimeActorKey: input.actorKey }, limit: 1000, cursor, locale: translatedSources.has(sourceKey) ? locale : undefined })
+      inventory.push(...page.items.map(instructionBudgetRowV1))
+      cursor = page.nextCursor ?? undefined
+    } while (cursor)
   }
   const oracleSourceRef = input.call?.commonOracle?.oracleSourceRef ?? input.call?.oracleInterpretation?.oracleSourceRef ?? input.call?.supportSlot?.oracleSourceRef
   if (definition.purpose === 'common-oracle-interpret') {

@@ -1,3 +1,4 @@
+import { readOpenSourceSnapshotV1 } from './open-context-instructions'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Historical private read only. Parent deletion/import never restores the old Run's live authority. */
 import type { WorkspaceScope } from '../types'
@@ -49,7 +50,7 @@ export async function readTtrpgOpenSessionSituationAuditV1(input: { scope: Works
   const reads = evidence.preflight.artifacts.filter(r => r.role === 'source-snapshot').map(r => {
     const source = bodies.get(r.artifactKind + ':' + r.contentHash)
     if (!source) throw new SfProjectCopyError("/source_413cca7c803cd03635bcb076", '局势历史缺少原始完整交付正文')
-    return { sourceKey: r.sourceKey, resourceKey: r.resourceKey, content: JSON.parse(source).content }
+    return readOpenSourceSnapshotV1(r, source)
   })
   const rawResponse = bodies.get('raw-response:' + receipt.model.rawResponseHash)
   if (rawResponse === undefined) throw new SfProjectCopyError("/source_594adddd05f2c320b60ac1d7", '局势历史缺少原始回答')

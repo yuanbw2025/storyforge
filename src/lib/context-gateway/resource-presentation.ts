@@ -23,7 +23,10 @@ export async function createResourcePresentationMetadataV1(
   descriptor: ContextResourceDescriptorV1,
   input: { locale: LangCode; catalogVersion: string; title: string; shortSummary: string; bodies: ResourcePresentationBodiesV1 },
 ): Promise<ContextResourcePresentationMetadataV1> {
-  if (!isLangCode(input.locale) || input.locale === 'zh-CN' || !HASH.test(input.catalogVersion)) fail()
+  // Mixed-language canonical instructions can also need a Chinese rendering.
+  // Ordinary Chinese reads still carry no presentation.
+  if (!isLangCode(input.locale) || !HASH.test(input.catalogVersion)) fail()
+  if (input.locale === 'zh-CN' && await sha256Text(input.bodies.full) === descriptor.contentHash) fail()
   const metadata = {
     version: 1 as const, locale: input.locale, catalogVersion: input.catalogVersion,
     canonicalDescriptorHash: await hashCanonicalValue(canonicalResourceDescriptorV1(descriptor)),
@@ -38,7 +41,8 @@ export async function verifiedResourcePresentationMetadataV1(descriptor: Context
   const p = descriptor.presentation
   if (!p) return null
   const { metadataHash, ...metadata } = p
-  if (locale === 'zh-CN' || p.locale !== locale || p.version !== 1 || !HASH.test(p.catalogVersion)
+  if (!isLangCode(locale) || (locale === 'zh-CN' && p.depthHashes.full === descriptor.contentHash)
+    || p.locale !== locale || p.version !== 1 || !HASH.test(p.catalogVersion)
     || !HASH.test(metadataHash) || metadataHash !== await hashCanonicalValue(metadata)
     || p.canonicalDescriptorHash !== await hashCanonicalValue(canonicalResourceDescriptorV1(descriptor))
     || typeof p.title !== 'string' || typeof p.shortSummary !== 'string'
@@ -71,7 +75,8 @@ export interface ResourcePresentationEvidenceV1 {
 export async function verifyResourcePresentationEvidenceV1(evidence: ResourcePresentationEvidenceV1, content: unknown): Promise<void> {
   const { metadata: m, read: r } = evidence
   const { metadataHash, ...metadata } = m
-  if (m.version !== 1 || !isLangCode(m.locale) || m.locale === 'zh-CN' || !HASH.test(m.catalogVersion)
+  if (m.version !== 1 || !isLangCode(m.locale) || !HASH.test(m.catalogVersion)
+    || (m.locale === 'zh-CN' && (r.depth !== 'full' || !r.complete || r.canonicalReadHash === r.contentHash))
     || !HASH.test(m.canonicalDescriptorHash) || metadataHash !== await hashCanonicalValue(metadata)
     || r.version !== 1 || r.locale !== m.locale || r.metadataHash !== metadataHash || !DEPTHS.includes(r.depth)
     || !HASH.test(r.canonicalReadHash) || typeof content !== 'string' || r.content !== content

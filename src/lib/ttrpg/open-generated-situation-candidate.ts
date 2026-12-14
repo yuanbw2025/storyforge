@@ -1,3 +1,4 @@
+import { readOpenSourceSnapshotV1 } from './open-context-instructions'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Private candidate proof and deliberately opaque human-fallback progress. No adoption authority. */
 import type { TtrpgOpenIntentCandidateV1 } from './open-intent-candidate'
@@ -82,7 +83,7 @@ export async function verifyTtrpgOpenSituationCandidateProofV1(input: TtrpgOpenC
   const reads = frozen.preflight.artifacts.filter(r => r.role === 'source-snapshot').map(ref => {
     const row = evidence.artifacts.find(r => r.artifactKind === ref.artifactKind && r.contentHash === ref.contentHash)
     if (!row?.content) throw new SfProjectCopyError("/source_fc3c4ccf7c8889135a2d24d9", '局势候选缺少原完整读取')
-    return { sourceKey: ref.sourceKey, resourceKey: ref.resourceKey, content: JSON.parse(row.content).content }
+    return readOpenSourceSnapshotV1(ref, row.content)
   })
   const raw = evidence.artifacts.find(r => r.artifactKind === 'raw-response' && r.contentHash === call.responseArtifactHash)
   if (typeof raw?.content !== 'string') throw new SfProjectCopyError("/source_ac4559d769bf7a7e08574342", '局势候选缺少原始回复')

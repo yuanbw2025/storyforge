@@ -1,3 +1,4 @@
+import { situationCaptionSlotsV1, verifiedInstructionReadV1 } from './open-context-instructions'
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Actual full model reads, not a directory or internal validation snapshot, support each external reference. */
@@ -33,11 +34,12 @@ export async function reviewTtrpgOpenDeliveredSituationV1(input: {
 }) {
   const { basis, resources } = input.snapshot, prefix = 'fact:ttrpg-open:' + basis.sessionKey + ':gm:'
   const delivered = new Map<string, { resourceKey: string; contentHash: string }>()
+  const slots = situationCaptionSlotsV1(resources, basis.sessionTemplates)
   for (const read of input.reads) {
     if (read.sourceKey !== TTRPG_OPEN_SITUATION_INPUT_SOURCE_V1 || !read.resourceKey?.startsWith(prefix)
       || typeof read.content !== 'string') p.fail(new SfForwardedCopy("/source_0de801b1245951e3a1542a3d",'局势引用混入其他来源/角色或不是完整正文'))
     const suffix = read.resourceKey!.slice(prefix.length), expected = resources.find(r => r.suffix === suffix)
-    if (!expected || read.content !== canonicalStringify(expected.value)
+    if (!expected || !await verifiedInstructionReadV1(read, expected, slots)
       || delivered.has(suffix)) p.fail(new SfForwardedCopy("/source_2530e228f626e3dfb23eacce",'局势实际交付正文与原授权来源快照不一致或重复'))
     delivered.set(suffix, { resourceKey: read.resourceKey!, contentHash: await hashCanonicalValue(expected.value) })
   }

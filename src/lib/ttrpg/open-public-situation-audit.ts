@@ -1,3 +1,4 @@
+import { readOpenSourceSnapshotV1 } from './open-context-instructions'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Historical proof may be checked internally without disclosing unrevealed GM prose or kernel state. */
 import type { WorkspaceScope } from '../types'
@@ -50,7 +51,7 @@ export async function readTtrpgOpenPublicSessionSituationAuditV1(input: { scope:
     const reads = evidence.preflight.artifacts.filter(ref => ref.role === 'source-snapshot').map(ref => {
       const source = bodies.get(ref.artifactKind + ':' + ref.contentHash)
       if (!source) throw new Error('original-read')
-      return { sourceKey: ref.sourceKey, resourceKey: ref.resourceKey, content: JSON.parse(source).content }
+      return readOpenSourceSnapshotV1(ref, source)
     })
     const raw = bodies.get('raw-response:' + receipt.model.rawResponseHash)
     if (raw === undefined) throw new Error('original-response')
