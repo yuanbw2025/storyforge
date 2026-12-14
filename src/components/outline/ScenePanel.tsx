@@ -53,7 +53,7 @@ export default function ScenePanel({ project, outlineNodeId, chapterTitle, chapt
     void Promise.all([loadAll(scope), loadCharacters(scope), loadForeshadows(scope)]).then(() => {
       const detailState = useDetailedOutlineStore.getState(), characterState = useCharacterStore.getState()
       if (detailState.loadError) throw detailState.loadFailure ?? new Error(detailState.loadError)
-      if (characterState.loadError) throw new Error(characterState.loadError)
+      if (characterState.loadError) throw characterState.loadFailure?.cause ?? new Error(characterState.loadError)
       if (active) setLoaded(true)
     }).catch(error => { if (active) setLoadFailure({ cause: error, fallback: 'errorLoadScenes' }) })
     return () => { active = false }

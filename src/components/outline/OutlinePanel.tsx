@@ -1,3 +1,4 @@
+import { useProjectLoadError } from '../../i18n/project-message-state'
 import { useProjectMessageState, projectUiMessageParameter } from '../../i18n/project-message-state'
 import { getProjectCopy as getSfDialogCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfNestedFeedbackText, captureProjectCopyParameter as captureSfNestedParameter } from "../../i18n/project-copy-value"
@@ -66,7 +67,8 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
   const dialog = useDialog()
   const toast = useToast()
   const activeWork = useActiveWork(project)
-  const { nodes, loading, loadError, loadAll, addNode, addNodes, updateNode, deleteNode, deleteNodes, reorderNodes, insertNodeAt, moveNodeToParent } = useOutlineStore()
+  const { nodes, loading, loadError: originalError, loadErrorCause, loadAll, addNode, addNodes, updateNode, deleteNode, deleteNodes, reorderNodes, insertNodeAt, moveNodeToParent } = useOutlineStore()
+  const loadError = useProjectLoadError(originalError, loadErrorCause)
   const worldGroups = useWorldGroupStore(s => s.groups)
   const aiConfig = useAIConfigStore(s => s.config)
   const storyArcStore = useStoryArcStore(s => s.buildStoryArcContext)  // 添加 useStoryArcStore 调用

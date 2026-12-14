@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../src/i18n/project-copy-value'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -12,7 +13,7 @@ import { setLang, changeLanguage } from '../../src/i18n'
 import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import { usePromptStore } from '../../src/stores/prompt'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const runnerMocks = vi.hoisted(() => ({
   generate: vi.fn(),
@@ -75,7 +76,7 @@ describe('R-HARNESS72 · 伏笔建议作者确认 UI', () => {
   it('候选先可见且正式表零写入，作者选取后才调用 durable 采纳并刷新正式伏笔', async () => {
     const now = Date.now()
     const projectId = await seedCurrentProject({
-      name: '伏笔 UI', genres: ['suspense'], createdAt: now, updatedAt: now,
+      name: '伏笔 UI', genres: ['suspense'],
     })
     const project = (await db.projects.get(projectId))!
     const scope = {
@@ -137,8 +138,7 @@ describe('R-HARNESS72 · 伏笔建议作者确认 UI', () => {
   })
 
   it('挂载时恢复待确认候选且拒绝整批不写正式伏笔', async () => {
-    const now = Date.now()
-    const projectId = await seedCurrentProject({ name: '伏笔恢复 UI', createdAt: now, updatedAt: now })
+    const projectId = await seedCurrentProject({ name: '伏笔恢复 UI' })
     const project = (await db.projects.get(projectId))!
     runnerMocks.readPending.mockResolvedValue({
       snapshot: { run: { id: 73 } },
@@ -168,9 +168,6 @@ describe('R-HARNESS72 · 伏笔建议作者确认 UI', () => {
   })
 
   it('switches the retained recovery notice without reloading candidates or changing author content', async () => {
-    const originalUrl = location.href
-    vi.stubEnv('DEV', true)
-    history.replaceState(null, '', '/?i18nPreview=1')
     await changeLanguage('en')
     try {
       const projectId = await seedCurrentProject({ name: '作者作品' })
@@ -187,9 +184,13 @@ describe('R-HARNESS72 · 伏笔建议作者确认 UI', () => {
       await act(async () => root.render(createElement(ToastProvider, null,
         createElement(DialogProvider, null, createElement(ForeshadowPanel, { project })))))
       await act(async () => vi.waitFor(() => expect(host.textContent).toContain(projectCopyTranslator('en').text('/source_7da0cf92a6412dbb58d0a2ef', { p0: 1 }))))
+      const failure = new ProjectCopyError('/source_086b28ddf85a0db62e0db949', '伏笔读取失败。')
+      await act(async () => useForeshadowStore.setState({ loadError: failure.message, loadErrorCause: failure }))
+      expect(host.textContent).toContain(projectCopyTranslator('en').text('/source_086b28ddf85a0db62e0db949'))
       const reads = runnerMocks.readPending.mock.calls.length
       await act(async () => { await changeLanguage('de') })
       expect(host.textContent).toContain(projectCopyTranslator('de').text('/source_7da0cf92a6412dbb58d0a2ef', { p0: 1 }))
+      expect(host.textContent).toContain(projectCopyTranslator('de').text('/source_086b28ddf85a0db62e0db949'))
       expect(host.textContent).toContain(candidate.suggestions[0].name)
       expect(runnerMocks.readPending).toHaveBeenCalledTimes(reads)
       expect(runnerMocks.generate).not.toHaveBeenCalled()
@@ -197,8 +198,7 @@ describe('R-HARNESS72 · 伏笔建议作者确认 UI', () => {
       expect(await tables()).toEqual(before)
     } finally {
       await act(async () => setLang('zh-CN'))
-      history.replaceState(null, '', originalUrl)
-      vi.unstubAllEnvs()
+      useForeshadowStore.setState({ loadError: null, loadErrorCause: null })
     }
   })
 })

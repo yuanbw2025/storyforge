@@ -1,3 +1,4 @@
+import { useProjectLoadError } from '../../i18n/project-message-state'
 import { useTranslation } from '../../i18n'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { useProjectMessageState, preserveProjectUiMessage, renderProjectUiMessage, type ProjectUiMessage } from '../../i18n/project-message-state'
@@ -63,7 +64,8 @@ export default function ForeshadowPanel({ project }: Props) {
 
   const sfProjectCopy = useSfProjectCopy()
 
-  const { foreshadows, loadAll: loadForeshadows, addForeshadow, updateForeshadow, deleteForeshadow, updateStatus, loadError } = useForeshadowStore()
+  const { foreshadows, loadAll: loadForeshadows, addForeshadow, updateForeshadow, deleteForeshadow, updateStatus, loadError: originalError, loadErrorCause } = useForeshadowStore()
+  const loadError = useProjectLoadError(originalError, loadErrorCause)
   const projectScope = useMemo(() => ({ projectId: project.id!, worldId: project.activeWorldId!, workId: project.activeWorkId! }), [project.id, project.activeWorldId, project.activeWorkId])
   const { chapters, loadAll: loadChapters } = useChapterStore()
   const { nodes: outlineNodes, loadAll: loadOutline } = useOutlineStore()

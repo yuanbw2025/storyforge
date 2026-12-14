@@ -1,3 +1,4 @@
+import { useProjectLoadError } from '../../i18n/project-message-state'
 import { getProjectCopy as getSfFixedCopy } from "../../i18n/project-copy-browser"
 import { ProjectCopyText as SfFixedText } from "../../i18n/project-copy-value"
 import { useProjectMessageState as useSfFixedMessageState, preserveProjectUiMessage as preserveSfFixedMessage } from "../../i18n/project-message-state"
@@ -57,7 +58,8 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
 
   const confirmedMode = useContext(AuthorRecordSaveScopeV1) !== null
   const activeWork = useActiveWork(project)
-  const { geography, loadAll, save, loadedScope, loading, loadError } = useGeographyStore()
+  const { geography, loadAll, save, loadedScope, loading, loadError: originalError, loadErrorCause } = useGeographyStore()
+  const loadError = useProjectLoadError(originalError, loadErrorCause)
   const scope = useMemo(() => ({ projectId: project.id!, worldId: project.activeWorldId!, workId: project.activeWorkId! }), [project.id, project.activeWorldId, project.activeWorkId])
   const groupId = project.enableMultiWorld ? activeGroupId : null
   const readReady = !loading && !loadError && loadedScope?.projectId === scope.projectId

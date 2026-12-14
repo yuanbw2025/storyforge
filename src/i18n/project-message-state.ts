@@ -44,6 +44,14 @@ export function projectUiMessageText(value: ProjectUiMessage, locale: LangCode):
   return displayTranslation(locale, () => value.formatNative(locale), { strict: import.meta.env.DEV })
 }
 
+/** A store can keep its public string diagnostic while an open panel
+ * renders the matching tagged failure in the current language. */
+export function useProjectLoadError(legacy: string | null, cause: unknown): string | null {
+  const { lang } = useTranslation()
+  if (!legacy || !(cause instanceof Error) || cause.message !== legacy) return legacy
+  return projectUiMessageText(preserveProjectUiMessage(cause, legacy), lang)
+}
+
 /** Dialogs and toasts already accept render callbacks. Capture the message
  * once; their existing language subscription chooses its display language. */
 export function renderProjectUiMessage(value: ProjectUiMessage): () => string {

@@ -27,6 +27,7 @@ interface ForeshadowStore {
   loading: boolean
   loadedScope: WorkspaceScope | null
   loadError: string | null
+  loadErrorCause?: Error | null
 
   loadAll: (scope: WorkspaceScopeLike) => Promise<void>
   addForeshadow: (f: Omit<Foreshadow, 'id' | 'createdAt' | 'updatedAt'>, scope?: WorkspaceScope) => Promise<number>
@@ -49,7 +50,7 @@ export const useForeshadowStore = create<ForeshadowStore>((set, get) => ({
 
   loadAll: async (scopeInput: WorkspaceScopeLike) => {
     const request = ++readRequest
-    set({ loading: true, loadError: null })
+    set({ loading: true, loadError: null, loadErrorCause: null })
     try {
       const scope = await resolveScopeLike(typeof scopeInput === 'number' ? scopeInput : { ...scopeInput })
       if (request !== readRequest) return
@@ -64,7 +65,10 @@ export const useForeshadowStore = create<ForeshadowStore>((set, get) => ({
       if (observed !== writeRevision) throw new SfProjectCopyError("/source_0cfdfa77e59b5e02d5b14168", '读取期间伏笔持续变化，请重新读取。')
       if (request === readRequest) set({ foreshadows, loading: false, loadedScope: scope })
     } catch (error) {
-      if (request === readRequest) set({ loading: false, loadError: error instanceof Error ? error.message : '伏笔读取失败。' })
+      if (request === readRequest) {
+        const failure = error instanceof Error ? error : new SfProjectCopyError('/source_086b28ddf85a0db62e0db949', '伏笔读取失败。')
+        set({ loading: false, loadError: failure.message, loadErrorCause: failure })
+      }
       throw error
     }
   },

@@ -25,6 +25,7 @@ interface ReferenceStore {
   loading: boolean
   loadedScope: WorkspaceScope | null
   loadError: string | null
+  loadErrorCause?: Error | null
   loadAll: (scope: WorkspaceScopeLike) => Promise<void>
   addReference: (data: CreateReferenceInput, scope?: WorkspaceScope) => Promise<number>
   updateReference: ReferenceAuthorUpdateV1
@@ -75,7 +76,7 @@ export const useReferenceStore = create<ReferenceStore>((set, get) => ({
 
   loadAll: async (scopeInput: WorkspaceScopeLike) => {
     const request = ++loadSequence
-    set({ loading: true, loadError: null })
+    set({ loading: true, loadError: null, loadErrorCause: null })
     try {
       const scope = await resolveScopeLike(typeof scopeInput === 'number' ? scopeInput : { ...scopeInput })
       if (request !== loadSequence) return
@@ -90,7 +91,10 @@ export const useReferenceStore = create<ReferenceStore>((set, get) => ({
       if (observed !== writeRevision) throw new SfProjectCopyError("/source_6d43c866734d434486882f5a", '读取期间参考持续变化，请重新读取。')
       if (request === loadSequence) set({ references, loading: false, loadedScope: scope })
     } catch (error) {
-      if (request === loadSequence) set({ loading: false, loadError: error instanceof Error ? error.message : '参考读取失败。' })
+      if (request === loadSequence) {
+        const failure = error instanceof Error ? error : new SfProjectCopyError('/source_aa9f6e842dda12d1edd7cf9d', '参考读取失败。')
+        set({ loading: false, loadError: failure.message, loadErrorCause: failure })
+      }
       throw error
     }
   },

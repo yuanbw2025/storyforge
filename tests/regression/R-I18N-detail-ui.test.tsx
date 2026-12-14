@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import legacy from '../fixtures/i18n/detail-ui-errors-legacy-v1.json'
 import configGold from '../fixtures/i18n/outline-copilot-legacy-v1.json'
 import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
-import { setLang } from '../../src/i18n'
+import { changeLanguage, setLang } from '../../src/i18n'
 import { DETAIL_UI_CATALOGS, DetailUiErrorV1, detailUiTranslator, type DetailUiErrorKey } from '../../src/i18n/detail-ui-source'
 import { detailUiFailureText, detailBatchProgressText, detailScenePacesPresentation, detailSceneTaskPresentation } from '../../src/i18n/detail-ui'
 import { DetailGenerationChangedErrorV1 } from '../../src/i18n/detail-generation-source'
@@ -46,7 +46,7 @@ async function mount(element: ReturnType<typeof createElement>) {
   await act(async () => root.render(element)); return host
 }
 async function unmount() { const entry = mounts.pop(); if (entry) { await act(async () => entry.root.unmount()); entry.host.remove() } }
-async function language(locale: LangCode) { await act(async () => setLang(locale)) }
+async function language(locale: LangCode) { await act(async () => { await changeLanguage(locale) }) }
 async function settled(check: () => void) { await vi.waitFor(async () => { await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) }); check() }) }
 async function seed() {
   const { scope } = await seedCurrentWorkspace('The tide')
@@ -73,7 +73,7 @@ function controlValue(input: HTMLInputElement, value: string) {
   input.dispatchEvent(new Event('input', { bubbles: true }))
 }
 beforeEach(async () => {
-  vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1'); setLang('zh-CN')
+  setLang('zh-CN')
   vi.spyOn(Date, 'now').mockReturnValue(configGold.clock)
   resetPendingEditCoordinatorForTestsV1(); await db.delete(); await db.open()
   useDetailedOutlineStore.setState({ detailedOutlines: [], loading: false, loadedScope: null, loadError: null, loadFailure: null, loadAll: originalStoreLoad })

@@ -25,6 +25,7 @@ interface OutlineStore {
   loading: boolean
   loadedScope: WorkspaceScope | null
   loadError: string | null
+  loadErrorCause?: Error | null
 
   loadAll: (scope: WorkspaceScopeLike) => Promise<void>
   addNode: (node: Omit<OutlineNode, 'id' | 'createdAt' | 'updatedAt'>, scope?: WorkspaceScope) => Promise<number>
@@ -137,7 +138,7 @@ export const useOutlineStore = create<OutlineStore>((set, get) => ({
 
   loadAll: async (scopeInput: WorkspaceScopeLike) => {
     const request = ++loadSequence
-    set({ loading: true, loadError: null })
+    set({ loading: true, loadError: null, loadErrorCause: null })
     try {
       const scope = await resolveReadScopeLike(scopeInput)
       if (request !== loadSequence) return
@@ -152,7 +153,10 @@ export const useOutlineStore = create<OutlineStore>((set, get) => ({
       if (observed !== confirmedWriteRevision) throw new SfProjectCopyError("/source_f52ec06bab56bc14b92bad2e", '读取期间大纲持续变化，请重新读取。')
       if (request === loadSequence) set({ nodes, loading: false, loadedScope: scope })
     } catch (cause) {
-      if (request === loadSequence) set({ loading: false, loadError: cause instanceof Error ? cause.message : '大纲读取失败。' })
+      if (request === loadSequence) {
+        const failure = cause instanceof Error ? cause : new SfProjectCopyError('/source_cec799caff60cd87ba91cfb1', '大纲读取失败。')
+        set({ loading: false, loadError: failure.message, loadErrorCause: failure })
+      }
     }
   },
 

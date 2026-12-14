@@ -61,6 +61,7 @@ interface SingletonSave<T> {
 export type ProjectSingletonStore<K extends string, T extends ProjectScopedRecord> = {
   loading: boolean
   loadError: string | null
+  loadErrorCause?: Error | null
   loadedScope: WorkspaceScope | null
   /** 当前加载的世界组（null = 单世界 / 未指定，Phase 25.4） */
   activeWorldGroupId: number | null
@@ -354,7 +355,7 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
         const request = ++loadRequest
         loadingScope = null
         historyView = null
-        set({ loading: true, loadError: null, ...(historyAuthoring ? { historyLoadFailureV1: null } : {}), loadedScope: null, activeWorldGroupId: worldGroupId,
+        set({ loading: true, loadError: null, loadErrorCause: null, ...(historyAuthoring ? { historyLoadFailureV1: null } : {}), loadedScope: null, activeWorldGroupId: worldGroupId,
           ...(historyAuthoring ? { loadedHistoryAuthorOrigin: null, loadedHistoryAuthorSelection: null } : {}) } as Partial<State> as State)
         try {
           const scope = await resolveScopeLike(scopeInput)
@@ -368,7 +369,7 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
             : scopedRows.find(r => (r as { worldGroupId?: number | null }).worldGroupId === worldGroupId)
           if (request === loadRequest) set({ [key]: record ?? null, loadedScope: scope } as unknown as Partial<State> as State)
         } catch (cause) {
-          if (request === loadRequest) set({ loadError: cause instanceof Error ? cause.message : String(cause) } as Partial<State> as State)
+          if (request === loadRequest) set({ loadError: cause instanceof Error ? cause.message : String(cause), loadErrorCause: cause instanceof Error ? cause : null } as Partial<State> as State)
           throw cause
         } finally {
           if (request === loadRequest) { loadingScope = null; set({ loading: false } as Partial<State> as State) }

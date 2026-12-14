@@ -86,9 +86,9 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
     setReady(false); setLoadFailure(null)
     void Promise.all([loadOutline(scope), loadDetailed(scope), loadForeshadows(scope), loadCharacters(scope)]).then(() => {
       const outlineState = useOutlineStore.getState(), detailState = useDetailedOutlineStore.getState(), characterState = useCharacterStore.getState()
-      if (outlineState.loadError) throw new Error(outlineState.loadError)
+      if (outlineState.loadError) throw outlineState.loadErrorCause ?? new Error(outlineState.loadError)
       if (detailState.loadError) throw detailState.loadFailure ?? new Error(detailState.loadError)
-      if (characterState.loadError) throw new Error(characterState.loadError)
+      if (characterState.loadError) throw characterState.loadFailure?.cause ?? new Error(characterState.loadError)
       if (active) setReady(true)
     }).catch(error => { if (active) setLoadFailure({ cause: error, fallback: 'errorLoadDetails' }) })
     return () => { active = false }

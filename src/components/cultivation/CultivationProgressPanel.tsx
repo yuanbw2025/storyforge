@@ -98,7 +98,10 @@ const TRANSITION_LABELS = {
     let active = true
     setRead({ identity: readIdentity, ready: false, error: null })
     void Promise.all([loadChapters(project.id), loadOutline(project.id), loadCharacters(project.id), loadSystems(project.id), loadEvents(project.id)]).then(() => {
-      const error = useOutlineStore.getState().loadError || useCharacterStore.getState().loadError || useCultivationStore.getState().loadError
+      const outline = useOutlineStore.getState(), character = useCharacterStore.getState()
+      if (outline.loadError) throw outline.loadErrorCause ?? new Error(outline.loadError)
+      if (character.loadError) throw character.loadFailure?.cause ?? new Error(character.loadError)
+      const error = useCultivationStore.getState().loadError
       if (error) throw new Error(error)
       if (active) setRead({ identity: readIdentity, ready: true, error: null })
     }).catch(error => {

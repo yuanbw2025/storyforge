@@ -1,3 +1,4 @@
+import { useProjectLoadError } from '../../i18n/project-message-state'
 import { useProjectCopy } from '../../i18n/project-copy-react'
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback, preserveProjectUiMessage, useProjectMessageState } from "../../i18n/project-message-state"
@@ -33,7 +34,8 @@ interface Props {
 export default function ReferencePanel({ project, initialReferenceId }: Props) {
   const copy = useProjectCopy()
   const dialog = useDialog()
-  const { references, loadAll, updateReference, deleteReference, loadError } = useReferenceStore()
+  const { references, loadAll, updateReference, deleteReference, loadError: originalError, loadErrorCause } = useReferenceStore()
+  const loadError = useProjectLoadError(originalError, loadErrorCause)
   const [navigationError, setNavigationError] = useProjectMessageState('')
   const [filter, setFilter] = useState<ReferenceType | 'all'>('all')
   const [selected, setSelected] = useState<number | null>(null)
