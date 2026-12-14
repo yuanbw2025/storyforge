@@ -503,7 +503,7 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 - `src/lib/comic/durable-production.ts:568 · chat`
 - `src/lib/evals/agent-harness/story-arc-main-path-browser.ts:99 · chat`
 - `src/lib/evals/creative-reliability/browser.ts:89 · chat`
-- `src/lib/generation/workflow-generation-node.ts:22 · ai.start`
+- `src/lib/generation/workflow-generation-node.ts:25 · ai.start`
 - `src/lib/motion-drama/durable-production.ts:415 · chat`
 - `src/lib/node-authoring/domain-execution.ts:725 · chat`
 - `src/lib/node-authoring/domain-execution.ts:869 · chat`
@@ -637,4 +637,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `31800b049`
+生成时间基准:commit `7123f8b5c`
