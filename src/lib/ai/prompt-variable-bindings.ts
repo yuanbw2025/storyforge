@@ -146,6 +146,7 @@ export async function assembleBoundPrompt(input: AssembleBoundPromptInput): Prom
 
   const assembled = input.project?.id && sourceKeys.length && !missingScopes.has('world')
     ? await assembleContext({
+        locale,
         projectId: input.project.id,
         ...(scope ? { scope } : {}),
         worldGroupId: input.worldGroupId,

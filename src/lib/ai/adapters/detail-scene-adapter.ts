@@ -1,4 +1,4 @@
-import type { LangCode } from '../../../i18n/catalog'
+import { getLang, type LangCode } from '../../../i18n'
 import { detailGenerationTranslatorV1 } from '../../../i18n/detail-generation-source'
 import type { DetailSceneInstructionsV1 } from '../../../i18n/detail-generation'
 import type { ChatMessage, DetailedScene, ScenePace } from '../../types'
@@ -18,7 +18,8 @@ export function buildDetailSceneGeneratePrompt(
   userHint?: string,
   instructions?: DetailSceneInstructionsV1,
 ): ChatMessage[] {
-  const tpl = instructions?.template ?? usePromptStore.getState().getActive('detail.scene')
+  const locale = instructions?.locale ?? getLang()
+  const tpl = instructions?.template ?? usePromptStore.getState().getActive('detail.scene', locale)
   const { messages } = renderPrompt(tpl, {
     chapterTitle,
     chapterSummary,
@@ -26,7 +27,7 @@ export function buildDetailSceneGeneratePrompt(
     characters: characters || '',
     previousChapterEnding: previousChapterEnding || '',
     userHint,
-  }, instructions ? { locale: instructions.locale } : undefined)
+  }, { locale })
   return messages
 }
 
@@ -46,7 +47,7 @@ export function buildEnhancedDetailPrompt(
   userHint?: string,
   instructions?: Pick<DetailSceneInstructionsV1, 'locale' | 'messages'>,
 ): ChatMessage[] {
-  const t = detailGenerationTranslatorV1(instructions?.locale ?? 'zh-CN', instructions?.messages)
+  const t = detailGenerationTranslatorV1(instructions?.locale ?? getLang(), instructions?.messages)
   const parts = [t('chapter', { title: chapterTitle }), t('chapterOutline', { text: chapterSummary || t('none') })]
   if (prevChapterSummary) parts.push(t('previousChapter', { text: prevChapterSummary }))
   if (nextChapterSummary) parts.push(t('nextChapter', { text: nextChapterSummary }))

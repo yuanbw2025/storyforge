@@ -1,3 +1,4 @@
+import { getLang } from '../../../i18n'
 import type { ChatMessage } from '../../types'
 import type { OutlineRequestInstructionsV1, OutlineRequestModuleV1 } from '../../outline/prompt-instructions'
 import { outlineRequestTranslatorV1, OutlineRequestChangedErrorV1 } from '../../../i18n/outline-request-source'
@@ -6,6 +7,7 @@ import { usePromptStore } from '../../../stores/prompt'
 import { renderPrompt } from '../prompt-engine'
 import {
   SIMPLIFIED_CHINESE_OUTPUT_CONSTRAINT,
+  appendLanguageOutputConstraint,
   appendUserConstraint,
 } from './prompt-guards'
 
@@ -19,14 +21,20 @@ export interface RunOptions {
 
 function requestParts(moduleKey: OutlineRequestModuleV1, options?: RunOptions) {
   const instructions = options?.instructions
+  const locale = instructions?.locale ?? getLang()
   if (instructions && (instructions.template.moduleKey !== moduleKey || instructions.binding.moduleKey !== moduleKey)) throw new OutlineRequestChangedErrorV1()
   return {
-    template: instructions?.template ?? usePromptStore.getState().getActive(moduleKey),
-    t: outlineRequestTranslatorV1(instructions?.locale ?? 'zh-CN', instructions?.messages),
+    locale,
+    template: instructions?.template ?? usePromptStore.getState().getActive(moduleKey, locale),
+    t: outlineRequestTranslatorV1(locale, instructions?.messages),
   }
 }
 function appendOutputConstraint(messages: ChatMessage[], options?: RunOptions): ChatMessage[] {
-  return appendUserConstraint(messages, options?.instructions?.languageConstraint ?? SIMPLIFIED_CHINESE_OUTPUT_CONSTRAINT)
+  if (options?.instructions) return appendUserConstraint(messages, options.instructions.languageConstraint)
+  const locale = getLang()
+  // Runs created before instruction language was recorded keep their original request bytes.
+  return locale === 'zh-CN' ? appendUserConstraint(messages, SIMPLIFIED_CHINESE_OUTPUT_CONSTRAINT)
+    : appendLanguageOutputConstraint(messages, locale)
 }
 function hasWrittenProgress(worldContext: string, options?: RunOptions): boolean {
   return options?.hasWrittenProgress === true || worldContext.includes('【本卷已写正文进度')
@@ -67,7 +75,7 @@ export function buildVolumeOutlinePrompt(
       volumeCount: hasExplicitVolumeCount ? Math.floor(explicitVolumeCount) : '',
     },
   }
-  const { template: tpl, t } = requestParts('outline.volume', options)
+  const { template: tpl, t, locale } = requestParts('outline.volume', options)
   const { messages } = renderPrompt(tpl, {
     projectName,
     genres: genre,
@@ -80,7 +88,7 @@ export function buildVolumeOutlinePrompt(
     existingVolumesContext: request?.existingVolumesContext || '',
     existingVolumeCount,
     userHint,
-  }, { ...normalizedOptions, ...(options?.instructions ? { locale: options.instructions.locale } : {}) })
+  }, { ...normalizedOptions, locale })
 
   const constraints: string[] = [t('volumeHeader'), t('skeleton')]
   // CF-3：故事主线/核心非空时，强制以主线为骨架，避免自动卷纲偏离用户已填主线。
@@ -106,8 +114,8 @@ export function buildVolumeOutlinePrompt(
   }
   const pace = options?.parameterValues?.pace
   if (typeof pace === 'string' && pace.trim()) {
-    const parameter = options?.instructions && tpl.parameters?.find(item => item.key === 'pace')
-    const label = parameter ? promptParameterValue(parameter, pace.trim(), options!.instructions!.locale) : pace.trim()
+    const parameter = (options?.instructions || locale !== 'zh-CN') && tpl.parameters?.find(item => item.key === 'pace')
+    const label = parameter ? promptParameterValue(parameter, pace.trim(), locale) : pace.trim()
     constraints.push(t('pace', { pace: String(label) }))
   }
   return appendOutputConstraint(
@@ -127,7 +135,7 @@ export function buildChapterOutlinePrompt(
   /** Phase 32: 世界规则清单 */
   worldRulesContext?: string,
 ): ChatMessage[] {
-  const { template: tpl, t } = requestParts('outline.chapter', options)
+  const { template: tpl, t, locale } = requestParts('outline.chapter', options)
   const { messages } = renderPrompt(tpl, {
     volumeTitle,
     volumeSummary,
@@ -136,7 +144,7 @@ export function buildChapterOutlinePrompt(
     characterContext: characterContext || '',
     worldRulesContext: worldRulesContext || '',
     userHint,
-  }, options?.instructions ? { ...options, locale: options.instructions.locale } : options)
+  }, { ...options, locale })
   // CF-3：章纲必须服从本卷 summary 所承载的主线方向，不得另起支线压过主线。
   const constraints = [t('chapterMainline')]
   if (hasWrittenProgress(worldContext, options)) {
@@ -179,7 +187,7 @@ export function buildSingleChapterOutlinePrompt(
     characterContext,
     worldRulesContext,
   )
-  const t = outlineRequestTranslatorV1(options?.instructions?.locale ?? 'zh-CN', options?.instructions?.messages)
+  const t = outlineRequestTranslatorV1(options?.instructions?.locale ?? getLang(), options?.instructions?.messages)
   return appendOutputConstraint(appendUserConstraint(messages, t('singleChapter', {
     title: chapterTitle, siblings: siblingChaptersContext || t('noSiblings'),
   })), options)

@@ -234,8 +234,10 @@ export function buildChapterContentRequestV1(
   userHint?: string,
   options?: RunOptions,
 ): ChapterPromptRequestV1 {
-  const locale = options?.locale, t = proseAuthoringTranslatorV1(locale ?? 'zh-CN')
-  const tpl = options?.template ?? usePromptStore.getState().getActive('chapter.content', locale)
+  const selected = options?.locale ?? getLang()
+  const locale = options?.locale === undefined && selected === 'zh-CN' ? undefined : selected
+  const t = proseAuthoringTranslatorV1(selected)
+  const tpl = options?.template ?? usePromptStore.getState().getActive('chapter.content', selected)
   const safeWorldContext = options?.skipContinuityEnvelope || options?.requiredGatewayContext !== undefined
     ? worldContext
     : sanitizeProseGenerationContext(worldContext)
@@ -247,7 +249,7 @@ export function buildChapterContentRequestV1(
     previousChapterEnding: options?.continuity ? t('continuityReference') : (previousChapterEnding || t('firstChapter')),
     worldRulesContext: worldRulesContext || '',
     userHint,
-  }, authorLengthOptionsV1(tpl, userHint, options))
+  }, authorLengthOptionsV1(tpl, userHint, { ...options, locale: selected }))
   const envelope = buildContinuityEnvelope({
     task: `${chapterTitle}\n${chapterSummary}`,
     continuity: options?.continuity,
@@ -274,8 +276,10 @@ export function buildContinueRequestV1(
   userHint?: string,
   options?: RunOptions,
 ): ChapterPromptRequestV1 {
-  const locale = options?.locale, t = proseAuthoringTranslatorV1(locale ?? 'zh-CN')
-  const tpl = options?.template ?? usePromptStore.getState().getActive('chapter.continue', locale)
+  const selected = options?.locale ?? getLang()
+  const locale = options?.locale === undefined && selected === 'zh-CN' ? undefined : selected
+  const t = proseAuthoringTranslatorV1(selected)
+  const tpl = options?.template ?? usePromptStore.getState().getActive('chapter.continue', selected)
   const safeWorldContext = options?.skipContinuityEnvelope || options?.requiredGatewayContext !== undefined
     ? worldContext
     : sanitizeProseGenerationContext(worldContext)
@@ -284,7 +288,7 @@ export function buildContinueRequestV1(
     worldContext: safeWorldContext || t('empty'),
     existingContent: existingContent,
     userHint,
-  }, authorLengthOptionsV1(tpl, userHint, options))
+  }, authorLengthOptionsV1(tpl, userHint, { ...options, locale: selected }))
   const envelope = buildContinuityEnvelope({
     task: chapterSummary,
     continuity: options?.continuity,

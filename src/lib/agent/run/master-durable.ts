@@ -1,3 +1,4 @@
+import { getLang } from '../../../i18n'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError } from '../../../i18n/project-copy-value'
@@ -2064,6 +2065,7 @@ export async function runDurableMasterAgentPlanV1(
   input: RunDurableMasterAgentInputV1,
   dependencies: MasterAgentDurableDependenciesV1 = {},
 ): Promise<DurableMasterAgentResultV1> {
+  const selectedLocale = getLang()
   if (input.plan?.phase === 'proposal') throw new SfProjectCopyError("/source_f60432eecdc560bd1fd555fd", '创作计划尚未获得作者确认。')
   const now = input.now ?? Date.now
   const execute = dependencies.execute ?? executeMasterAgentPlan
@@ -2087,7 +2089,11 @@ export async function runDurableMasterAgentPlanV1(
     // Recovery keeps the historical plan and its original prompt evidence.
     plan = { ...plan, tasks: await Promise.all(plan.tasks.map(async task =>
       resolveAgentSkillV1(task.agentId, task.skillId).executionMode === 'story-core' && !task.promptExecution
-        ? { ...task, promptExecution: await freezePromptExecutionOptionsV1({ request: { version: 1, moduleKey: 'story.generate' }, template: usePromptStore.getState().getActive('story.generate') }) }
+        ? { ...task, promptExecution: await freezePromptExecutionOptionsV1({
+          request: { version: 1, moduleKey: 'story.generate' },
+          template: usePromptStore.getState().getActive('story.generate', selectedLocale),
+          instructionLocale: selectedLocale,
+        }) }
         : task)) }
     // The supplied tracker already accounts for planning; preserve its identity
     // and usage. Frozen recovery below retains the historical profile as-is.

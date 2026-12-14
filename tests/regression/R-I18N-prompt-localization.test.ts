@@ -1,3 +1,8 @@
+import { buildCharacterDimensionPrompt } from '../../src/lib/ai/adapters/character-adapter'
+import { buildChapterOutlinePrompt } from '../../src/lib/ai/adapters/outline-adapter'
+import { buildChapterContentPrompt } from '../../src/lib/ai/adapters/chapter-adapter'
+import { buildDetailSceneGeneratePrompt } from '../../src/lib/ai/adapters/detail-scene-adapter'
+import { prepareChapterMemoryRequest } from '../../src/lib/ai/adapters/chapter-memory-adapter'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { db } from '../../src/lib/db/schema'
@@ -25,6 +30,25 @@ const resource = (locale = 'en') => JSON.parse(readFileSync(`src/i18n/prompts/${
 const sourceRows = async () => Promise.all(seeds.map(async seed => ({ seed, hash: await builtinPromptContentHash(seed) })))
 
 describe('actual source-bound prompt language resources', () => {
+  it('uses one setting across character edits, chapter planning, prose, scenes, and chapter memory', async () => {
+    const author = '保持原样·Río'
+    try {
+      await changeLanguage('en')
+      const messages = [
+        buildCharacterDimensionPrompt(author, 'Motivation', '', '', undefined, 'Existing detail'),
+        buildChapterOutlinePrompt(author, 'Summary', '', ''),
+        buildChapterContentPrompt(author, 'Summary', '', '', '', ''),
+        buildDetailSceneGeneratePrompt(author, 'Summary', '', '', ''),
+        (await prepareChapterMemoryRequest(author, 'Chapter text', 'Plan')).messages,
+      ]
+      for (const group of messages) {
+        const wire = group.map(message => message.content).join('\n')
+        expect(wire).toContain(author)
+        expect(wire.split(author).join('')).not.toMatch(/\p{Script=Han}|\/source_[a-f\d]{24}|\{p\d+\}/u)
+      }
+      expect(messages[0].map(m => m.content).join('')).toContain('Existing detail')
+    } finally { await changeLanguage('zh-CN') }
+  }, 15_000)
   it.each(SUPPORTED_LOCALES)('covers every shipped asset and renders every %s system-owned body and select choice', async locale => {
     const ids = seeds.map(seed => seed.assetId)
     expect(new Set(ids).size).toBe(ids.length)

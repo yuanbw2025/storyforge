@@ -4,7 +4,7 @@ import type {
   ChatMessage,
 } from '../../types'
 import { usePromptStore } from '../../../stores/prompt'
-import type { LangCode } from '../../../i18n/catalog'
+import { getLang, type LangCode } from '../../../i18n'
 import { chapterMemoryTextV1 } from '../../../i18n/chapter-memory-source'
 import { captureChapterMemoryInstructionsV1, type ChapterMemoryInstructionsV1 } from '../chapter-memory/instructions'
 import { renderPrompt } from '../prompt-engine'
@@ -72,30 +72,25 @@ export async function prepareChapterMemoryRequest(
   language?: LangCode | ChapterMemoryInstructionsV1,
 ): Promise<PreparedChapterMemoryRequest> {
   const instructions = typeof language === 'string' ? await captureChapterMemoryInstructionsV1(language) : language
+  const locale = instructions?.locale ?? getLang()
   const normalizedText = normalizeChapterText(chapterContent)
   const sourceTextHash = await hashChapterText(chapterContent)
-  const tpl = instructions?.template ?? usePromptStore.getState().getActive('chapter.memory')
+  const tpl = instructions?.template ?? usePromptStore.getState().getActive('chapter.memory', locale)
   const { messages } = renderPrompt(tpl, {
     chapterTitle,
     chapterText: normalizedText,
     chapterPlan,
     nextChapterPlan,
-  }, instructions ? { locale: instructions.locale } : undefined)
+  }, { locale })
   if (chapterPlan && !tpl.variables.includes('chapterPlan')) {
     const last = messages[messages.length - 1]
     if (last?.role === 'user') {
-      last.content += instructions ? [
+      last.content += [
         '',
-        chapterMemoryTextV1(instructions.locale, 'compatHeader', undefined, instructions.messages),
-        chapterMemoryTextV1(instructions.locale, 'compatCurrent', { text: chapterPlan }, instructions.messages),
-        chapterMemoryTextV1(instructions.locale, 'compatNext', { text: nextChapterPlan || chapterMemoryTextV1(instructions.locale, 'none', undefined, instructions.messages) }, instructions.messages),
-        chapterMemoryTextV1(instructions.locale, 'compatRule', undefined, instructions.messages),
-      ].join('\n') : [
-        '',
-        '【兼容追加：计划—正文对账】',
-        `原章纲与细纲：\n${chapterPlan}`,
-        `下一章当前计划：\n${nextChapterPlan || '（无）'}`,
-        '请在原 JSON 顶层同时输出 planReconciliation；每个条目必须带正文逐字 evidenceQuotes。',
+        chapterMemoryTextV1(locale, 'compatHeader', undefined, instructions?.messages),
+        chapterMemoryTextV1(locale, 'compatCurrent', { text: chapterPlan }, instructions?.messages),
+        chapterMemoryTextV1(locale, 'compatNext', { text: nextChapterPlan || chapterMemoryTextV1(locale, 'none', undefined, instructions?.messages) }, instructions?.messages),
+        chapterMemoryTextV1(locale, 'compatRule', undefined, instructions?.messages),
       ].join('\n')
     }
   }
