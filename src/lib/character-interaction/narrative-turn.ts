@@ -1,3 +1,6 @@
+import type { LangCode } from '../../i18n/catalog'
+import { getLang } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {chatCanFollowThreadV1} from './narrative-thread-followup'
 import {chatNewTurnAllowanceV1, chatPreparedTurnAllowanceV1, chatSituationAndActionAllowanceV1} from './narrative-budget'
@@ -17,11 +20,14 @@ import { readProductRuntimeState, readProductRuntimeStateVersion, requestChatNar
 export type ChatPlayerTriggerV1 = Exclude<ChatNarrativeTriggerV1, 'player-seed'>
 
 /** Never infer acceptance of a suggestion from continuing or returning to chat. */
-const objectives: Record<ChatPlayerTriggerV1, string> = {
-  'scene-start': '开始当前情境。依角色自己的动机采取一次有意义的表达或行动，给玩家留下回应空间。',
-  'player-response': '承接最新玩家消息，尤其是拒绝、改换办法或休息的要求。依当前情境和自身动机行动，不替玩家接受建议。',
-  continue: '玩家明确请角色继续演绎，但没有因此接受任何建议。承接当前局面，必要时等待玩家，也可以留白或收束。',
-  return: '玩家返回会话并明确继续。承接最后已发生的局面，不推定离线时间、玩家行为或关系惩罚。',
+function turnObjective(kind: ChatPlayerTriggerV1, locale: LangCode): string {
+  const copy = getProjectCopy(locale)
+  switch (kind) {
+    case 'scene-start': return copy.text('/source_73f40999d82087e1a4782f9d')
+    case 'player-response': return copy.text('/source_f99930b17aabf1ada80e5343')
+    case 'continue': return copy.text('/source_4ede85e311ae05fd688e123e')
+    case 'return': return copy.text('/source_54b6615683aa0784ae321b04')
+  }
 }
 
 /** Read-only recovery view. It never grants a new trigger or resets its limits. */
@@ -86,6 +92,7 @@ export async function resumeChatNarrativeTurnV1(input: {
   scope: WorkspaceScope; sessionId: number; expectedSequence: number; participantKey?: string
   aiConfig: AIConfig; situationAiConfig?: AIConfig; signal?: AbortSignal; onRunCreated?: (id: number) => void
 }): Promise<void> {
+  const instructionLocale = getLang()
   await assertInstanceBinding(input.sessionId, input.scope)
   if (input.signal?.aborted) throw new SfProjectCopyError("/source_e646466e8ed3375a529e32f2", '角色行动已取消。')
   const state = await readProductRuntimeState(input.sessionId)
@@ -103,15 +110,15 @@ export async function resumeChatNarrativeTurnV1(input: {
   const request = chatSituationConstructionRequestV1(state.interaction, actor)
   if (request?.origin === 'player-request') {
     if (state.interaction.remainingDirectorBudget < chatSituationAndActionAllowanceV1()) throw new SfProjectCopyError("/source_b261456f3b625c5e6c081a1e", '当前预算不足以构建、审查并演绎新情境。')
-    const generated = await generateInteractionRuntimeCandidateV1({scope: input.scope, productRuntimeSessionId: input.sessionId,
+    const generated = await generateInteractionRuntimeCandidateV1({instructionLocale, scope: input.scope, productRuntimeSessionId: input.sessionId,
       skillId: 'character.chat-situation-construction', participantKey: 'player', narrativeTriggerSequence: trigger.requestedSequence,
-      objective: '补齐本轮尚未发起的情境构建，承接原玩家请求与旧局面，保留玩家选择。',
+      objective: getProjectCopy(instructionLocale).text('/source_2c65c389c9b4f2ff1dd79dbe'),
       aiConfig: input.situationAiConfig ?? input.aiConfig, signal: input.signal, onRunCreated: input.onRunCreated})
     if (input.signal?.aborted) return
     await adoptInteractionRuntimeCandidateV1({scope: input.scope, runId: generated.snapshot.run.id})
   }
-  await performPreparedTurn({...input, actor, triggerSequence: trigger.requestedSequence,
-    objective: trigger.kind === 'player-seed' ? '承接本轮已经构建的情境，仅按自己的知识和动机演绎，不重建背景或替玩家决定。' : objectives[trigger.kind]})
+  await performPreparedTurn({...input, instructionLocale, actor, triggerSequence: trigger.requestedSequence,
+    objective: trigger.kind === 'player-seed' ? getProjectCopy(instructionLocale).text('/source_6958d3c18bd254fc314d5aea') : turnObjective(trigger.kind, instructionLocale)})
 }
 
 /** Active run IDs only; an interrupted call with unknown outcome is not a retry instruction. */
@@ -162,6 +169,7 @@ export async function advanceChatNarrativeTurnV1(input: {
   signal?: AbortSignal
   onRunCreated?: (id: number) => void
 }): Promise<void> {
+  const instructionLocale = getLang()
   const selectedAudience = input.audienceKeys == null ? input.audienceKeys : [...input.audienceKeys]
   await assertInstanceBinding(input.sessionId, input.scope)
   if (input.signal?.aborted) throw new SfProjectCopyError("/source_e646466e8ed3375a529e32f2", '角色行动已取消。')
@@ -196,14 +204,16 @@ export async function advanceChatNarrativeTurnV1(input: {
   const requested = await requestChatNarrativeTrigger({sessionId: input.sessionId,
     commandId: `chat.turn:${crypto.randomUUID()}`, baseSequence: version.sequence, baseStateHash: version.stateHash,
     kind: input.kind, sourceEventSequence: source, ...(requestedDirection ? {direction: requestedDirection} : {})})
-  await performPreparedTurn({...input, actor, triggerSequence: requested.sequence, objective: objectives[input.kind]})
+  await performPreparedTurn({...input, instructionLocale, actor, triggerSequence: requested.sequence, objective: turnObjective(input.kind, instructionLocale)})
 }
 
 async function performPreparedTurn(input: {
+  instructionLocale: LangCode
   scope: WorkspaceScope; sessionId: number; actor: string; triggerSequence: number; objective: string; aiConfig: AIConfig
   signal?: AbortSignal; onRunCreated?: (id: number) => void
   compare?: boolean
 }): Promise<void> {
+  const {instructionLocale} = input
   const initial = (await readProductRuntimeState(input.sessionId)).interaction!
   const originalTrigger = initial.chatNarrative!.triggers.slice(-1)[0]!
   const remaining = chatTurnActionLimitV1(initial.chatNarrative!.permissions, originalTrigger) - originalTrigger.actionSequences.length
@@ -220,9 +230,9 @@ async function performPreparedTurn(input: {
     const request = chatSituationConstructionRequestV1(current, actor)
     if (request?.actorKey === actor) {
       if (current.remainingDirectorBudget < chatSituationAndActionAllowanceV1(input.compare)) throw new SfProjectCopyError("/source_2dec00dfd6e12e7d82b97b70", '当前预算不足以发展角色方向并继续演绎。')
-      const situation = await generateInteractionRuntimeCandidateV1({scope: input.scope, productRuntimeSessionId: input.sessionId,
+      const situation = await generateInteractionRuntimeCandidateV1({instructionLocale, scope: input.scope, productRuntimeSessionId: input.sessionId,
         skillId: 'character.chat-situation-construction', participantKey: 'player', narrativeTriggerSequence: input.triggerSequence,
-        objective: '依已经审查的角色方向补足当前局面中的开放条件，承接自己的未完成事项或玩家明确提出的新事项，保留已完成结果、其他角色的打算与玩家选择。',
+        objective: getProjectCopy(instructionLocale).text('/source_c0a687fbe8577a8b99b45d28'),
         aiConfig: input.aiConfig, signal: input.signal, onRunCreated: input.onRunCreated})
       if (input.signal?.aborted) return
       await adoptInteractionRuntimeCandidateV1({scope: input.scope, runId: situation.snapshot.run.id})
@@ -233,7 +243,7 @@ async function performPreparedTurn(input: {
       if (!actor) return
     }
     if (current.remainingDirectorBudget < chatPreparedTurnAllowanceV1(current, actor, input.compare)) return
-    const generated = await generateInteractionRuntimeCandidateV1({scope: input.scope, productRuntimeSessionId: input.sessionId,
+    const generated = await generateInteractionRuntimeCandidateV1({instructionLocale, scope: input.scope, productRuntimeSessionId: input.sessionId,
       skillId: input.compare ? 'character.chat-narrative-options' : 'character.chat-narrative-action', participantKey: actor, narrativeTriggerSequence: input.triggerSequence,
       objective: input.objective, aiConfig: input.aiConfig, signal: input.signal, onRunCreated: input.onRunCreated})
     if (input.signal?.aborted) return
@@ -247,9 +257,9 @@ async function performPreparedTurn(input: {
   if (current.chatNarrative!.triggers.slice(-1)[0]?.requestedSequence !== input.triggerSequence
     || !chatHasPendingTurnSettlementV1(current)) return
   if (current.remainingDirectorBudget < 2) throw new SfProjectCopyError("/source_73cd1f96fa7258efdbaa959f", '角色这一步已保存；本轮情境尚未补齐，剩余预算不足。')
-  const settlement = await generateInteractionRuntimeCandidateV1({scope: input.scope, productRuntimeSessionId: input.sessionId,
+  const settlement = await generateInteractionRuntimeCandidateV1({instructionLocale, scope: input.scope, productRuntimeSessionId: input.sessionId,
     skillId: 'character.chat-situation-construction', participantKey: 'player', narrativeTriggerSequence: input.triggerSequence,
-    objective: '补齐本轮最后一步已审查方向所需的背景或已完成观察的结果。保留拒绝与暂停，不把打算写成已经执行，不替玩家作决定，不继续角色行动。',
+    objective: getProjectCopy(instructionLocale).text('/source_7173a63c114603d659e93059'),
     aiConfig: input.aiConfig, signal: input.signal, onRunCreated: input.onRunCreated})
   if (input.signal?.aborted) return
   await adoptInteractionRuntimeCandidateV1({scope: input.scope, runId: settlement.snapshot.run.id})
@@ -261,6 +271,7 @@ export async function createChatNarrativeSituationV1(input: {
   scope: WorkspaceScope; sessionId: number; expectedSequence: number; seed: string; participantKey?: string; actionLimit?: number; schedulingMode?: ChatSchedulingModeV1; settleSituation?: true; audienceKeys?: string[] | null
   aiConfig: AIConfig; actionAiConfig?: AIConfig; signal?: AbortSignal; onRunCreated?: (id: number) => void
 }): Promise<void> {
+  const instructionLocale = getLang()
   const selectedAudience = input.audienceKeys == null ? input.audienceKeys : [...input.audienceKeys]
   await assertInstanceBinding(input.sessionId, input.scope)
   if (input.signal?.aborted) throw new SfProjectCopyError("/source_931b43e87271823c286b69ea", '情境构建已取消。')
@@ -282,12 +293,12 @@ export async function createChatNarrativeSituationV1(input: {
   if (conversation) requestedDirection = {...(requestedDirection ?? {actorKey: actor, actionLimit: input.actionLimit ?? state.chatNarrative.permissions.maxActionsPerTrigger}), ...conversation}
   const trigger = await requestChatNarrativeTrigger({sessionId: input.sessionId, commandId: `chat.seed:${crypto.randomUUID()}`,
     baseSequence: version.sequence, baseStateHash: version.stateHash, kind: 'player-seed', sourceEventSequence: version.sequence, seed: input.seed, ...(requestedDirection ? {direction: requestedDirection} : {})})
-  const generated = await generateInteractionRuntimeCandidateV1({scope: input.scope, productRuntimeSessionId: input.sessionId,
+  const generated = await generateInteractionRuntimeCandidateV1({instructionLocale, scope: input.scope, productRuntimeSessionId: input.sessionId,
     skillId: 'character.chat-situation-construction', participantKey: 'player', narrativeTriggerSequence: trigger.sequence,
-    objective: '将玩家最新情境请求内化为当前背景与开放方向，承接旧问题，保留玩家选择。',
+    objective: getProjectCopy(instructionLocale).text('/source_39775260c58fa245fb8dde90'),
     aiConfig: input.aiConfig, signal: input.signal, onRunCreated: input.onRunCreated})
   if (input.signal?.aborted) return
   await adoptInteractionRuntimeCandidateV1({scope: input.scope, runId: generated.snapshot.run.id})
-  await performPreparedTurn({...input, aiConfig: input.actionAiConfig ?? input.aiConfig, actor, triggerSequence: trigger.sequence,
-    objective: '情境已经审查并更新。只根据你可知的新旧事实和自身动机采取一次合理行动，不替玩家作决定，不把未来打算当成已发生。'})
+  await performPreparedTurn({...input, instructionLocale, aiConfig: input.actionAiConfig ?? input.aiConfig, actor, triggerSequence: trigger.sequence,
+    objective: getProjectCopy(instructionLocale).text('/source_e75fbfc29d5bddacd73d8b73')})
 }

@@ -1,3 +1,5 @@
+import { getLang } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {assertInstanceBinding} from '../product/runtime-instances'
 import type {AIConfig, WorkspaceScope} from '../types'
@@ -67,6 +69,8 @@ export async function forkChatMessageEditV1(input: {scope: WorkspaceScope; plan:
 /** Every retry is a fresh, explicit edit request. Unfinished/unknown runs must
  * first be recovered or cancelled through the existing visible recovery path. */
 export async function applyChatMessageEditV1(input: {scope: WorkspaceScope; sessionId: number; expectedSequence: number; text: string; aiConfig?: AIConfig; signal?: AbortSignal; onRunCreated?: (id: number) => void}) {
+  const instructionLocale = getLang()
+  const copy = getProjectCopy(instructionLocale)
   await assertInstanceBinding(input.sessionId, input.scope)
   const version = await readProductRuntimeStateVersion(input.sessionId), state = (await readProductRuntimeState(input.sessionId)).interaction
   const draft = state?.chatNarrative?.pendingEdit
@@ -82,10 +86,10 @@ export async function applyChatMessageEditV1(input: {scope: WorkspaceScope; sess
     return commitInteractionPlayerMessage({sessionId: input.sessionId, commandId: `chat.edit.player:${saved.sequence}`, baseSequence: fresh.sequence, baseStateHash: fresh.stateHash,
       messageId: `message:edit:${crypto.randomUUID()}`, text: input.text, audienceKeys: draft.audienceKeys})
   }
-  const candidate = await generateInteractionRuntimeCandidateV1({scope: input.scope, productRuntimeSessionId: input.sessionId, participantKey: draft.actorKey,
+  const candidate = await generateInteractionRuntimeCandidateV1({instructionLocale, scope: input.scope, productRuntimeSessionId: input.sessionId, participantKey: draft.actorKey,
     narrativeEditSequence: saved.sequence,
     skillId: 'character.chat-narrative-action', narrativeTriggerSequence: state!.chatNarrative!.triggers.slice(-1)[0]!.requestedSequence,
-    objective: draft.mode === 'continue' ? '将 pendingEdit.text 逐字作为开头，仅向后连贯续写当前这段回复。输出完整合并正文；从当前分支前态核对整段的全部实际后果，不遗漏前文已表达的后果，不重复计入同一事实或关系，不替玩家回应。' : '逐字保留 pendingEdit.text，重新核对这段角色表达的实际后果，不读取原时间线后续结果，不增加台词；不成立或越权的改写必须拒绝。',
+    objective: draft.mode === 'continue' ? copy.text('/source_f838a70010520109e61c3e6d') : copy.text('/source_db1d95106905aefc97311094'),
     aiConfig: input.aiConfig, signal: input.signal, onRunCreated: input.onRunCreated})
   if (!input.signal?.aborted) await adoptInteractionRuntimeCandidateV1({scope: input.scope, runId: candidate.snapshot.run.id})
 }

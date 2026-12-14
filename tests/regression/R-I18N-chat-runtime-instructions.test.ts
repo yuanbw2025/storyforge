@@ -1,3 +1,6 @@
+import * as reviewInstructions from '../../src/i18n/chat-review-instructions'
+import * as chatHarness from '../../src/lib/character-interaction/harness'
+import { advanceChatNarrativeTurnV1 } from '../../src/lib/character-interaction/narrative-turn'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import instructionManifest from '../../docs/roadmap/internationalization-chat-action-instructions.json'
 import { changeLanguage, setLang } from '../../src/i18n'
@@ -21,9 +24,7 @@ import { CHAT_HISTORY_POLICY_V1 } from '../../src/lib/character-interaction/hist
 import { planChatCoordinatorDialogueV1 } from '../../src/lib/character-interaction/coordinator-dialogue'
 import * as artifactReader from '../../src/lib/memory/artifact-store'
 
-const originalUrl = location.href
 beforeEach(async () => {
-  history.replaceState(null, '', '/?i18nPreview=1')
   await changeLanguage('en')
   db.close(); await db.delete(); await db.open()
   vi.stubGlobal('fetch', vi.fn(() => { throw Error('NO_NETWORK') }))
@@ -31,7 +32,40 @@ beforeEach(async () => {
 afterEach(() => {
   expect(fetch).not.toHaveBeenCalled()
   vi.unstubAllGlobals(); vi.restoreAllMocks(); db.close()
-  setLang('zh-CN'); history.replaceState(null, '', originalUrl)
+  setLang('zh-CN')
+})
+
+it('assembles the scene-start objective at the player entry and keeps selection, expression and review together across a switch', async () => {
+  const f = await seedChatNarrativeRuntimeFixture(), version = await readProductRuntimeStateVersion(f.sessionId)
+  const generate = chatHarness.generateInteractionRuntimeCandidateV1
+  const review = vi.spyOn(reviewInstructions, 'chatRuntimeReviewInstructionTextV1')
+  const sent: ChatMessage[][] = []
+  vi.spyOn(chatHarness, 'generateInteractionRuntimeCandidateV1').mockImplementation(async input => {
+    expect(input.objective).toMatch(/^Begin the current situation\./)
+    await changeLanguage('fr')
+    const respond = withChatActionChoiceFixture(async () => JSON.stringify({ outcome: 'action', action: {
+      expressionMode: 'speech-awaiting-player', text: 'Réponse 原文 {p0}', goalKey: 'find-seal',
+      evidenceFactKeys: ['lost'], audienceKeys: null, newFacts: [], disclosures: [], threadUpdates: [], goalStatus: null
+    }, handoff: null }))
+    return generate({...input,
+      runAI: async (messages, signal) => {
+        sent.push(structuredClone(messages))
+        expect(messages[1].content).toContain(input.objective)
+        return respond(messages, signal)
+      },
+      runReviewAI: async messages => {
+        sent.push(structuredClone(messages))
+        expect(messages[1].content).toContain('Réponse 原文 {p0}')
+        return JSON.stringify(chatActionReviewOutputFixture())
+      }})
+  })
+  await advanceChatNarrativeTurnV1({scope: f.scope, sessionId: f.sessionId, expectedSequence: version.sequence,
+    participantKey: 'guard', kind: 'scene-start', actionLimit: 1, aiConfig: {} as never})
+  expect(sent).toHaveLength(3)
+  expect(review.mock.calls.map(([locale]) => locale)).toEqual(['en'])
+  expect(sent[2][0].content).toBe(review.mock.results[0].value)
+  for (const request of sent) expect(request[0].content).not.toMatch(/\p{Script=Han}/u)
+  expect((await readProductRuntimeState(f.sessionId)).interaction?.messages.slice(-1)[0]?.text).toBe('Réponse 原文 {p0}')
 })
 
 it('loads every compiled English policy paragraph while preserving arbitrary author parameters', () => {

@@ -61,7 +61,7 @@ async function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type:
 export async function reviewRuntimeChatCandidateV1<T extends ChatSituationCandidateV1 | ChatControlHandoffCandidateV1 | ChatNarrativeActionCandidateV1 | ChatNarrativeOptionsCandidateV1>(input: InteractionRuntimeGenerationInputV1 & {
   snapshot: AgentRunSnapshotV1; candidate: T
 }): Promise<{snapshot: AgentRunSnapshotV1; candidate: T}> {
-  const instructionLocale = getLang()
+  const instructionLocale = input.instructionLocale ?? getLang()
   let snapshot = await readInstanceAgentRunV1(input.scope, input.snapshot.run.id)
   const candidate = input.candidate, situation = candidate.kind === 'chat-situation-candidate'
   const options = candidate.kind === 'chat-narrative-options-candidate'

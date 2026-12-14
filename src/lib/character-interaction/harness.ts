@@ -469,6 +469,8 @@ export interface InteractionRuntimeGenerationInputV1 {
   participantKey: string
   skillId: InteractionRuntimeSkillIdV1
   objective: string
+  /** Captured with the task's software-supplied objective, before any async work. */
+  instructionLocale?: LangCode
   /** Reply generation may target an older visible player message for retry. */
   replyToSequence?: number
   /** The exact active character reply replaced by a retry. */
@@ -520,7 +522,7 @@ export async function chatRuntimeInputBudgetV1(input: {
 }
 
 export async function generateInteractionRuntimeCandidateV1(input: InteractionRuntimeGenerationInputV1): Promise<{ snapshot: AgentRunSnapshotV1; candidate: InteractionRuntimeCandidateV1 }> {
-  input = { ...input, scope: structuredClone(input.scope), ...(input.aiConfig === undefined ? {} : { aiConfig: structuredClone(input.aiConfig) }) }
+  input = { ...input, instructionLocale: input.instructionLocale ?? getLang(), scope: structuredClone(input.scope), ...(input.aiConfig === undefined ? {} : { aiConfig: structuredClone(input.aiConfig) }) }
   if ((await db.productRuntimeSessions.get(input.productRuntimeSessionId))?.kind === 'text-open-world') {
     await assertTextOpenWorldSessionNewWorkV1({ scope: input.scope, sessionId: input.productRuntimeSessionId,
       operation: '新互动兼容模型运行' })
@@ -678,7 +680,7 @@ export async function resumeChatNarrativeActionV1(input: Pick<InteractionRuntime
 }
 
 async function generateRuntimeCandidate(input: InteractionRuntimeGenerationInputV1): Promise<{ snapshot: AgentRunSnapshotV1; candidate: InteractionRuntimeCandidateV1 }> {
-  const instructionLocale = getLang()
+  const instructionLocale = input.instructionLocale ?? getLang()
   const participantKey = stringValue(input.participantKey, 'participantKey', 160)
   if (input.signal?.aborted) fail(new SfProjectCopyText("/source_76978e903fb2720fc9ba41f7",'运行已取消'))
   const objective = stringValue(input.objective, 'objective', 4_000)

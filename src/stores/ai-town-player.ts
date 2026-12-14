@@ -239,6 +239,7 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
       await refresh()
     }),
     sendMessage: async (message, targetResidentKey, aiConfig) => withBusy(async () => {
+      const instructionLocale = getLang()
       const scope = get().scope
       const town = get().runtimeState.town
       const interaction = get().runtimeState.interaction
@@ -279,7 +280,8 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
             productRuntimeSessionId: base.sessionId,
             participantKey,
             skillId: 'character.ai-town-reply',
-            objective: `在后日谈小镇当下回应玩家消息 #${playerEvent.sequence}；保持自己的日程、知识边界和独立立场。`,
+            instructionLocale,
+            objective: formatTownText(instructionLocale, '/source_40891827c1b872fdf0a7d2cf', `在后日谈小镇当下回应玩家消息 #${playerEvent.sequence}；保持自己的日程、知识边界和独立立场。`, {p0: playerEvent.sequence}),
             replyToSequence: playerEvent.sequence,
             replyBudgetCost: 1,
             aiConfig,

@@ -29,7 +29,7 @@ async function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type:
 export async function reviewChatMemoryCandidateV1(input: InteractionRuntimeGenerationInputV1 & {
   snapshot: AgentRunSnapshotV1; candidate: InteractionMemoryCandidateV1
 }): Promise<{snapshot: AgentRunSnapshotV1; candidate: InteractionMemoryCandidateV1}> {
-  const instructionLocale = getLang()
+  const instructionLocale = input.instructionLocale ?? getLang()
   let snapshot = await readInstanceAgentRunV1(input.scope, input.snapshot.run.id)
   const candidate = input.candidate, stepId = CHAT_MEMORY_REVIEW_STEP
   const binding = snapshot.contract.executionBindings?.find(b => b.stepId === stepId && b.skillId === CHAT_MEMORY_REVIEW_SKILL)

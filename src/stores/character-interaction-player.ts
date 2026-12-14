@@ -1,3 +1,5 @@
+import { getLang } from '../i18n'
+import { getProjectCopy } from '../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import {applyChatMemoryManagementPlanV1, type ChatMemoryManagementPlanV1, type ChatMemoryManagementActionV1} from '../lib/character-interaction/memory-management'
 import {CHAT_ACTION_REVISION_SKILL, readChatActionRevisionSourceV1} from '../lib/character-interaction/action-revision'
@@ -467,6 +469,8 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
     }),
 
     generateReplies: async input => withBusy(async () => {
+      const instructionLocale = getLang()
+      const copy = getProjectCopy(instructionLocale)
       if (get().runtimeState.interaction?.chatNarrative) {
         await performNarrative({aiConfig: input.aiConfig, kind: 'player-response', replyToSequence: input.replyToSequence, participantKey: input.preferredParticipantKey, actionLimit: input.actionLimit, schedulingMode: input.schedulingMode, audienceKeys: input.audienceKeys})
         return
@@ -497,7 +501,8 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
           participantKey: active[0],
           skillId: 'prose.interaction-scene-director',
           replyToSequence: input.replyToSequence,
-          objective: `根据玩家消息 #${input.replyToSequence} 选择有必要回应的角色和顺序。`,
+          instructionLocale,
+          objective: copy.text('/source_c9fb4be3c21badc1d5339ff3', { p0: input.replyToSequence }),
           aiConfig: input.aiConfig,
           signal,
           onRunCreated: id => { set({ generatingRunId: id }) },
@@ -529,7 +534,8 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
           productRuntimeSessionId: sessionId,
           participantKey,
           skillId: 'character.interaction-reply',
-          objective: `回应意图：${intents.get(participantKey) ?? "直接回应玩家"}。回应玩家消息 #${input.replyToSequence}，budgetCost 设为 1，只披露角色实际知道的信息。`,
+          instructionLocale,
+          objective: copy.text('/source_02d9e59bfb32effbc02f9f3d', { p0: intents.get(participantKey) ?? copy.text('/source_ea05659589a69312eac5f178'), p1: input.replyToSequence }),
           replyToSequence: input.replyToSequence,
           replyBudgetCost: 1,
           aiConfig: input.aiConfig,
@@ -563,6 +569,8 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
       } catch (reason) {if (!controller.signal.aborted) throw reason}
     }),
     reviseNarrativeAction: async (runId, aiConfig) => withBusy(async () => {
+      const instructionLocale = getLang()
+      const copy = getProjectCopy(instructionLocale)
       const scope = get().scope, sessionId = get().selectedSessionId
       if (!scope || sessionId == null || get().actionRevisionRunId !== runId) throw new SfProjectCopyError("/source_be54c5114b83b4afa7bdd609", '当前没有该可修订回复。')
       const source = await readChatActionRevisionSourceV1({scope, sessionId})
@@ -571,7 +579,8 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
       try {
         const generated = await generateInteractionRuntimeCandidateV1({scope, productRuntimeSessionId: sessionId,
           skillId: CHAT_ACTION_REVISION_SKILL, participantKey: source.actorKey, narrativeTriggerSequence: source.triggerSequence,
-          objective: '玩家明确请求修订上一条未生效回复的后果登记。保留原表达和玩家选择，重新审查后才可生效；最多一次，不继续下一次行动。',
+          instructionLocale,
+          objective: copy.text('/source_a31bd1fe5e9bd0c55640a8d2'),
           aiConfig, signal: controller.signal, onRunCreated: id => set({generatingRunId: id})})
         if (!controller.signal.aborted) await adoptInteractionRuntimeCandidateV1({scope, runId: generated.snapshot.run.id})
       } catch (reason) {if (!controller.signal.aborted) throw reason}
@@ -648,6 +657,8 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
     }),
 
     retryReply: async input => withBusy(async () => {
+      const instructionLocale = getLang()
+      const copy = getProjectCopy(instructionLocale)
       if (get().runtimeState.interaction?.chatNarrative) throw new SfProjectCopyError("/source_1e94d414a3dd9a890ac8cba0", '角色行动包含已经发生的后果；请从行动前的检查点建立分支，不可只替换台词。')
       const scope = get().scope
       const sessionId = get().selectedSessionId
@@ -660,7 +671,8 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
         productRuntimeSessionId: sessionId,
         participantKey: reply.speakerKey,
         skillId: 'character.interaction-reply',
-        objective: `重新回应玩家消息 #${reply.replyToSequence}，budgetCost 设为 0，不重复提交玩家消息。`,
+        instructionLocale,
+        objective: copy.text('/source_beb3bbb46eca639391c95b7c', { p0: reply.replyToSequence }),
         replyToSequence: reply.replyToSequence,
         supersedesSequence: reply.eventSequence,
         replyBudgetCost: 0,
@@ -698,6 +710,8 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
     }, false),
 
     finishScene: async (reason, aiConfig) => withBusy(async () => {
+      const instructionLocale = getLang()
+      const copy = getProjectCopy(instructionLocale)
       const state = get().runtimeState.interaction
       if (!state?.activeScene) throw new SfProjectCopyError("/source_d3a5c47bca4c743475266eb9", '当前没有进行中的场景。')
       const scope = get().scope
@@ -714,7 +728,8 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
               participantKey,
               skillId: 'character.interaction-memory-curator',
               signal,
-              objective: `在场景 ${state.activeScene.sceneId} 结束前，仅依据该角色可见的真实消息提出一条可追溯摘要或关键记忆候选。`,
+              instructionLocale,
+              objective: copy.text('/source_579e396175befe6cc1402536', { p0: state.activeScene.sceneId }),
               aiConfig,
               onRunCreated: id => { set({ generatingRunId: id }) },
             })
