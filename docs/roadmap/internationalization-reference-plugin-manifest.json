@@ -2313,7 +2313,7 @@
   ],
   "seedPayloadValidation": {
     "source": "src/lib/extensions/schema.ts",
-    "sha256": "581894d156544ad3adc1943eaea55d360ad64ee064549227bc175b8c391b433f",
+    "sha256": "455645509811b77923637204b7c13b3f8d14ed8756eafffc5dd2ed55771a99f4",
     "checks": 24
   },
   "excluded": [
