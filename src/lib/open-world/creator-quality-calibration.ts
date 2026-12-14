@@ -1,3 +1,7 @@
+import { getLang, type LangCode } from '../../i18n'
+import { SUPPORTED_LOCALES } from '../../i18n/catalog'
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AIRequestConfigResolution, ChatResult } from '../ai/client'
@@ -342,45 +346,69 @@ export function buildTextOpenWorldCreatorCalibrationContextV1(input: Calibration
   }
 }
 
-function messages(context: TextOpenWorldCreatorCalibrationReviewContextV1) {
+// The unsuffixed prompt version and message bytes belong to existing receipts.
+function calibrationPromptVersion(locale: LangCode) {
+  const version = TEXT_OPEN_WORLD_CREATOR_CALIBRATION_PROMPT_VERSION_V1
+  return locale === 'zh-CN' ? version : `${version}.${locale}`
+}
+
+export function calibrationPromptLocaleV1(version: string) {
+  return SUPPORTED_LOCALES.find(locale => calibrationPromptVersion(locale) === version)
+}
+
+function messages(context: TextOpenWorldCreatorCalibrationReviewContextV1, locale: LangCode) {
+  const instructionLocale = locale === 'zh-CN' ? undefined : locale
   return [
     {
       role: 'system' as const,
       content: [
-        '你是独立的文字开放世界叙事校准评审员。只评价输入中的已完成Build，不创造新事实、不修改内容或状态，只返回JSON。',
-        '按顺序评价：mainline-quality（主线目标、递进、揭示、结局回收）、significant-stories（人物/势力/地区重要故事的冲突与升级）、template-differentiation（同模板三份变体是否不仅换名，而在动机、情境、阻碍或结果表达上有可感差异）。',
-        '每项0到100整数分；70为最低发布校准线，低于85必须在findings给出可定位问题。不得把估算时长冒充真人游玩时长。',
-        '输出必须是可由JSON.parse直接读取的单个JSON对象。不要Markdown、前言、注释或尾逗号；所有字段名与字符串使用双引号，字符串中的换行用\\n转义。不要在对象之外输出分析。',
-        'calibration-input.schema只标识输入资料。返回schema必须严格为storyforge.text-open-world-creator-calibration-grade，不得复制输入的review-input身份。',
-        'scores中每项都必须是独立JSON对象，且只有metricKey、score、rationale三个字段。解释字段拼写固定为rationale，不得改名、缺失或放到对象之外。',
-        'rationale和findings中的引用优先使用中文引号“”。若使用ASCII双引号，必须按JSON规则转义；不要把原文里的双引号直接嵌入字符串。每段解释和每条finding均不超过1000字符。',
-        `返回：{"schema":"storyforge.text-open-world-creator-calibration-grade","version":1,"scores":[{"metricKey":"mainline-quality","score":80,"rationale":"..."},{"metricKey":"significant-stories","score":80,"rationale":"..."},{"metricKey":"template-differentiation","score":80,"rationale":"..."}],"findings":["..."]}`,
+        formatProjectCopyText(instructionLocale, '/source_a6736d2b330e63ddc9559f0e',
+          '你是独立的文字开放世界叙事校准评审员。只评价输入中的已完成Build，不创造新事实、不修改内容或状态，只返回JSON。'),
+        formatProjectCopyText(instructionLocale, '/source_c89d74671e7e38014e5a3839',
+          '按顺序评价：mainline-quality（主线目标、递进、揭示、结局回收）、significant-stories（人物/势力/地区重要故事的冲突与升级）、template-differentiation（同模板三份变体是否不仅换名，而在动机、情境、阻碍或结果表达上有可感差异）。'),
+        formatProjectCopyText(instructionLocale, '/source_c5d70b2532bc365e9ddbe1cd',
+          '每项0到100整数分；70为最低发布校准线，低于85必须在findings给出可定位问题。不得把估算时长冒充真人游玩时长。'),
+        formatProjectCopyText(instructionLocale, '/source_2fd076b4696e4e6f2d3dad30',
+          '输出必须是可由JSON.parse直接读取的单个JSON对象。不要Markdown、前言、注释或尾逗号；所有字段名与字符串使用双引号，字符串中的换行用\\n转义。不要在对象之外输出分析。'),
+        formatProjectCopyText(instructionLocale, '/source_72c637e2b77e56ff9af86e0e',
+          'calibration-input.schema只标识输入资料。返回schema必须严格为storyforge.text-open-world-creator-calibration-grade，不得复制输入的review-input身份。'),
+        formatProjectCopyText(instructionLocale, '/source_a4a17d4f75606f6587c9aeee',
+          'scores中每项都必须是独立JSON对象，且只有metricKey、score、rationale三个字段。解释字段拼写固定为rationale，不得改名、缺失或放到对象之外。'),
+        formatProjectCopyText(instructionLocale, '/source_c9729acf576491689bdc9a01',
+          'rationale和findings中的引用优先使用中文引号“”。若使用ASCII双引号，必须按JSON规则转义；不要把原文里的双引号直接嵌入字符串。每段解释和每条finding均不超过1000字符。'),
+        formatProjectCopyText(instructionLocale, '/source_11f25fecb0de966929cc8b53',
+          `返回：{"schema":"storyforge.text-open-world-creator-calibration-grade","version":1,"scores":[{"metricKey":"mainline-quality","score":80,"rationale":"..."},{"metricKey":"significant-stories","score":80,"rationale":"..."},{"metricKey":"template-differentiation","score":80,"rationale":"..."}],"findings":["..."]}`),
       ].join('\n'),
     },
     { role: 'user' as const, content: `<calibration-input>\n${JSON.stringify(context)}\n</calibration-input>` },
   ]
 }
 
-export function hashTextOpenWorldCreatorCalibrationReviewInputV1(
-  context: TextOpenWorldCreatorCalibrationReviewContextV1,
+export async function hashTextOpenWorldCreatorCalibrationReviewInputV1(
+  context: TextOpenWorldCreatorCalibrationReviewContextV1, locale: LangCode = 'zh-CN',
 ): Promise<string> {
-  return hashCanonicalValue(messages(context))
+  if (locale !== 'zh-CN') await prepareProjectCopyLocale(locale)
+  return hashCanonicalValue(messages(context, locale))
 }
 
 export async function runTextOpenWorldCreatorIndependentCalibrationReviewV1(input: {
+  instructionLocale?: LangCode
   projectId: number
   config: AIConfig
   frozenResolution?: AIRequestConfigResolution
   context: TextOpenWorldCreatorCalibrationReviewContextV1
   signal?: AbortSignal
 }): Promise<TextOpenWorldCreatorCalibrationEvidenceV1['independentReview']> {
-  const requestMessages = messages(input.context)
+  const locale = input.instructionLocale ?? getLang()
+  if (locale !== 'zh-CN') await prepareProjectCopyLocale(locale)
+  const requestMessages = messages(input.context, locale)
   const result: ChatResult = {}
   const controller = new AbortController()
   const forwardAbort = () => controller.abort(input.signal?.reason)
   if (input.signal?.aborted) forwardAbort()
   else input.signal?.addEventListener('abort', forwardAbort, { once: true })
-  const timeout = globalThis.setTimeout(() => controller.abort(new DOMException('G7-11独立校准超时', 'TimeoutError')), TIMEOUT_MS)
+  const timeout = globalThis.setTimeout(() => controller.abort(new DOMException(formatProjectCopyText(locale === 'zh-CN' ? undefined : locale,
+    '/source_4c58be39e75cc074a9e8ac9e', 'G7-11独立校准超时'), 'TimeoutError')), TIMEOUT_MS)
   const startedAt = Date.now()
   try {
     const requestOptions = input.config.provider === 'nvidia'
@@ -433,7 +461,7 @@ export async function runTextOpenWorldCreatorIndependentCalibrationReviewV1(inpu
         schema: 'storyforge.text-open-world-calibration-output-failure', version: 1,
         buildPackageHash: input.context.buildPackageHash,
         provider: input.config.provider, model: input.config.model,
-        promptVersion: TEXT_OPEN_WORLD_CREATOR_CALIBRATION_PROMPT_VERSION_V1,
+        promptVersion: calibrationPromptVersion(locale),
         inputHash: await hashCanonicalValue(requestMessages), outputHash: await hashCanonicalValue(output),
         rawOutput: output, inputTokens: result.usage?.inputTokens ?? null,
         outputTokens: result.usage?.outputTokens ?? null, finishReason: result.finishReason ?? null,
@@ -443,7 +471,7 @@ export async function runTextOpenWorldCreatorIndependentCalibrationReviewV1(inpu
     }
     return {
       provider: input.config.provider, model: input.config.model,
-      promptVersion: TEXT_OPEN_WORLD_CREATOR_CALIBRATION_PROMPT_VERSION_V1,
+      promptVersion: calibrationPromptVersion(locale),
       inputHash: await hashCanonicalValue(requestMessages), outputHash: await hashCanonicalValue(output),
       inputTokens: result.usage?.inputTokens ?? null, outputTokens: result.usage?.outputTokens ?? null,
       finishReason: result.finishReason ?? null, durationMs: Math.max(1, Date.now() - startedAt),

@@ -1,3 +1,5 @@
+import { getLang, type LangCode } from '../../i18n'
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -289,6 +291,8 @@ export interface TextOpenWorldCreatorArtifactEditUnknownOutcomeAbandonInputV1 {
   acknowledgePossibleCharge: true
 }
 
+type CreatorEditBinding = AgentSkillExecutionBindingV2 & { instructionLocale?: LangCode }
+
 interface GenerationPreparedV1 {
   selection: TextOpenWorldCreatorArtifactEditSelectionV1
   workspace: TextOpenWorldCreatorEditWorkspaceV1
@@ -300,7 +304,7 @@ interface GenerationPreparedV1 {
   runtimeBindingHash: string
   relation: string
   modelIdentity: CreatorEditModelIdentityV1
-  executionBinding: AgentSkillExecutionBindingV2 | null
+  executionBinding: CreatorEditBinding | null
   formalEntry: Awaited<ReturnType<typeof freezeFormalAIEntryBindingV1>> | null
   resolvedConfig: AIRequestConfigResolution | null
 }
@@ -324,7 +328,7 @@ interface CreatorEditLineageValidationContextV1 {
 }
 
 interface FrozenCreatorEditAgentExecutionV1 {
-  executionBinding: AgentSkillExecutionBindingV2
+  executionBinding: CreatorEditBinding
   formalEntry: AgentRunFormalAIEntryBindingV1
 }
 
@@ -704,9 +708,9 @@ function toolResultArtifactSchemaV1(value: string): string | null {
   }
 }
 
-function parseRenderedRequestArtifactBody(
-  value: string,
-): CreatorEditRenderedRequestArtifactV1 {
+async function parseRenderedRequestArtifactBody(
+  value: string, instructionLocale?: LangCode,
+): Promise<CreatorEditRenderedRequestArtifactV1> {
   let parsed: unknown
   try {
     parsed = JSON.parse(value)
@@ -740,7 +744,9 @@ function parseRenderedRequestArtifactBody(
     }
     return { role: message.role as ChatMessage['role'], content: message.content }
   })
+  if (instructionLocale) await prepareProjectCopyLocale(instructionLocale)
   const expectedMessages = buildTextOpenWorldCreatorArtifactEditMessagesV1({
+    instructionLocale,
     registeredContext: row.registeredContext,
     authorInstruction: row.authorInstruction,
   })
@@ -820,6 +826,7 @@ function normalizeInstruction(value: string | undefined): string {
 }
 
 async function prepareGeneration(input: {
+  instructionLocale?: LangCode
   selection: TextOpenWorldCreatorArtifactEditSelectionV1
   mode: 'direct' | 'agent'
   operations?: readonly TextOpenWorldCreatorEditPatchOperationV1[]
@@ -869,7 +876,10 @@ async function prepareGeneration(input: {
       formalEntry = frozen.formalEntry
     } else {
       const skill = getAgentSkillV1(TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_SKILL_ID_V1)
-      executionBinding = await createAgentSkillExecutionBindingV2(skill, { writeTargets: [] })
+      executionBinding = {
+        ...await createAgentSkillExecutionBindingV2(skill, { writeTargets: [] }),
+        ...(input.instructionLocale && input.instructionLocale !== 'zh-CN' ? { instructionLocale: input.instructionLocale } : {}),
+      }
       formalEntry = await freezeFormalAIEntryBindingV1(
         TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_ENTRY_ID_V1,
       )
@@ -1138,7 +1148,7 @@ async function assertCreatorEditModelInputEvidenceV1(input: {
     || manifest.sources.some(source => source.status !== 'included')) {
     fail('model-input-evidence', new SfProjectCopyText("/source_b9c9291211770e24c4b54c78",'ContextManifest 正文、Run、来源或预算证据不闭合'))
   }
-  const renderedRequest = parseRenderedRequestArtifactBody(requestText)
+  const renderedRequest = await parseRenderedRequestArtifactBody(requestText, input.snapshot.contract.executionBindings?.[0]?.instructionLocale)
   const contextSource = manifest.sources.find(source => source.key === CONTEXT_SOURCE_KEY_V1)
   const instructionSource = manifest.sources.find(source => source.key === MANUAL_SOURCE_KEY_V1)
   const intake = input.intakeState.checkpoint.intake
@@ -2537,7 +2547,7 @@ async function assertCheckpointEvidence(
       contentHash: response.payload.contentHash,
     }),
   ])
-  const renderedRequest = parseRenderedRequestArtifactBody(requestText)
+  const renderedRequest = await parseRenderedRequestArtifactBody(requestText, snapshot.contract.executionBindings?.[0]?.instructionLocale)
   const contextSource = manifest.sources.find(source => source.key === CONTEXT_SOURCE_KEY_V1)
   const instructionSource = manifest.sources.find(source => source.key === MANUAL_SOURCE_KEY_V1)
   if (contextSource?.contentHash !== await sha256Text(renderedRequest.registeredContext)
@@ -2893,7 +2903,10 @@ async function resolveAgentPatch(input: {
   modelUsage: TextOpenWorldCreatorEditModelUsageV1
 }> {
   if (!input.prepared.authorInstruction) fail('instruction', new SfProjectCopyText("/source_f99b65d4a1273707afdfad30",'Agent 模式缺少作者要求'))
+  const instructionLocale = input.snapshot.contract.executionBindings?.[0]?.instructionLocale
+  if (instructionLocale) await prepareProjectCopyLocale(instructionLocale)
   const messages = buildTextOpenWorldCreatorArtifactEditMessagesV1({
+    instructionLocale,
     registeredContext: input.registeredContext,
     authorInstruction: input.prepared.authorInstruction,
   })
@@ -3265,10 +3278,11 @@ export async function generateTextOpenWorldCreatorArtifactEditCandidateV1(
     ...(input.modelIdentity === undefined ? {} : { modelIdentity: structuredClone(input.modelIdentity) }),
     ...(input.aiConfig === undefined ? {} : { aiConfig: structuredClone(input.aiConfig) }),
   }
+  const instructionLocale = input.mode === 'agent' ? getLang() : undefined
   await readTextOpenWorldCreatorBuildNewWorkAuthorityV1({
     scope: input.selection.scope, buildId: input.selection.buildId, operation: '创建新工件修改候选',
   })
-  const prepared = await prepareGeneration(input)
+  const prepared = await prepareGeneration({ ...input, instructionLocale })
   return withCreatorEditOperationLockV1(
     groupOperationLockKey(
       input.selection.scope,

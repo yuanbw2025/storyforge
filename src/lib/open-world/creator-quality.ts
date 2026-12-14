@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -74,7 +75,7 @@ import {
 import {
   buildTextOpenWorldCreatorCalibrationContextV1,
   hashTextOpenWorldCreatorCalibrationReviewInputV1,
-  TEXT_OPEN_WORLD_CREATOR_CALIBRATION_PROMPT_VERSION_V1,
+  calibrationPromptLocaleV1,
   projectTextOpenWorldContentDurationV1,
   projectTextOpenWorldTemplateDifferentiationV1,
   runTextOpenWorldCreatorIndependentCalibrationReviewV1,
@@ -325,10 +326,11 @@ async function verifyReusedCalibrationReview(
   generator: TextOpenWorldCreatorCalibrationEvidence['generator'],
 ): Promise<void> {
   const evidence = previous.evidence
+  const locale = calibrationPromptLocaleV1(evidence.independentReview.promptVersion)
   if (evidence.version !== 1 || !bindingEquals(evidence.build, authority.buildBinding)
     || canonicalProductProductionJsonV2(evidence.generator) !== canonicalProductProductionJsonV2(generator)
-    || evidence.independentReview.promptVersion !== TEXT_OPEN_WORLD_CREATOR_CALIBRATION_PROMPT_VERSION_V1
-    || evidence.independentReview.inputHash !== await hashTextOpenWorldCreatorCalibrationReviewInputV1(context)
+    || !locale
+    || evidence.independentReview.inputHash !== await hashTextOpenWorldCreatorCalibrationReviewInputV1(context, locale)
     || previous.gateReceipt.verifierKind !== 'provider-review'
     || previous.gateReceipt.environmentHash !== null
     || previous.gateReceipt.createdAt !== evidence.evaluatedAt
@@ -1790,6 +1792,7 @@ export async function recordTextOpenWorldCreatorCalibrationV1(input: {
   runReview?: typeof runTextOpenWorldCreatorIndependentCalibrationReviewV1
   now?: () => number
 } = {}): Promise<TextOpenWorldCreatorQualityReceiptV1<TextOpenWorldCreatorCalibrationEvidence>> {
+  const instructionLocale = getLang()
   input = { ...input, scope: structuredClone(input.scope) }
   dependencies = { ...dependencies }
   const authority = await loadBuildAuthority({
@@ -1822,7 +1825,7 @@ export async function recordTextOpenWorldCreatorCalibrationV1(input: {
   // ledger/schema failure must not discard an otherwise valid model review.
   const independentReview = previous?.evidence.independentReview ?? await (dependencies.runReview ?? runTextOpenWorldCreatorIndependentCalibrationReviewV1)({
     projectId: authority.scope.projectId, config: state.graderConfig,
-    frozenResolution: state.graderResolution, context, signal: input.signal,
+    frozenResolution: state.graderResolution, context, signal: input.signal, instructionLocale,
   })
   if (!previous && (independentReview.provider !== state.readiness.grader.provider
     || independentReview.model !== state.readiness.grader.model)) fail(new SfProjectCopyText("/source_2a03aa3c3a21dd163b64ad9f",'独立grader返回身份与冻结路由不一致'))
