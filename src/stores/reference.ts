@@ -1,3 +1,5 @@
+import { getLang } from '../i18n'
+import { projectCopyTranslator } from '../i18n/project-copy'
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { create } from 'zustand'
 import Dexie, { type Transaction } from 'dexie'
@@ -56,9 +58,12 @@ export async function addReferenceInTransactionV1(data: CreateReferenceInput, in
 }
 
 export function importedReferenceDataV1(session: ImportSession & { id: number }, depth: 'quick' | 'deep'): CreateReferenceInput {
+  const locale = getLang()
   return {
     projectId: session.projectId, title: session.filename.replace(/\.[^.]+$/, ''), author: '', type: 'story',
-    note: `从「${session.filename}」导入 · ${session.totalChars.toLocaleString()} 字`, url: '', fileHash: session.fileHash,
+    note: projectCopyTranslator(locale).text('/source_9bc0af909eb5314529dfde3c', {
+      p0: session.filename, p1: session.totalChars.toLocaleString(locale),
+    }), url: '', fileHash: session.fileHash,
     importSessionId: session.id, analysisDepth: depth, importedData: {
       worldview: session.merged.worldview, geography: session.merged.geography, history: session.merged.history,
       characters: session.merged.characters, outline: session.merged.outline,

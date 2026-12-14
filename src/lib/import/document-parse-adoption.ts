@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Author confirmation for the exact paid import candidate. No model calls here. */
 import Dexie from 'dexie'
@@ -163,7 +164,7 @@ export async function confirmDocumentImportChunkV1(input: ConfirmDocumentImportC
         status: finished ? 'done' : 'paused', fatalError: undefined, updatedAt: Date.now(),
         ...(publishedReferenceId == null ? {} : { publishedReferenceId }),
       }
-      if (finished) next.finalReport = buildFinalReport({ ...live, ...next })
+      if (finished) next.finalReport = buildFinalReport({ ...live, ...next }, getLang())
       if (!await db.importSessions.update(input.sessionId, next)) throw new SfProjectCopyError("/source_14a14ab592ac5097d0514bca", '原导入会话已删除。')
       return { receipt, changed: true, publishedReferenceId }
     }))

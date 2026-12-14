@@ -1,3 +1,5 @@
+import { useTranslation } from '../../../i18n'
+import { buildFinalReport } from '../../../lib/import/unified-merge'
 import { getProjectCopy as getSfNativeCaptionCopy } from "../../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../../i18n/project-copy-react"
@@ -46,6 +48,9 @@ export default function ImportReportModal({
   session, onRetryFailed, onClose, onDiscard, onNavigate, onReviewCodex, review, evidence, onStartAnalysis, onDownloadOriginal,
 }: Props) {
   const sfProjectCopy = useSfProjectCopy()
+  const { lang } = useTranslation()
+  // Render the software summary from its counters. Keep the original receipt intact.
+  const reportText = useMemo(() => session.finalReport && buildFinalReport(session, lang), [session, lang])
 
   const toReference = session.importTarget === 'reference'
   const { done, failed, totalWv, totalChars, totalOl, failedChunks } = useMemo(() => {
@@ -102,7 +107,7 @@ export default function ImportReportModal({
           <div className="bg-bg-base border border-border rounded-lg p-3">
             <div className="flex items-center gap-1.5 text-xs text-text-muted mb-1"><SfProjectMessage id="/source_7133c24858781cc11ca1f94c" params={{p0: (<FileText className="w-3 h-3" />)}} /></div>
             <div className="text-sm text-text-primary font-medium break-all">{session.filename}</div>
-            <div className="text-xs text-text-muted mt-1"><SfProjectMessage id="/source_248e5f89b05e5d47ce0e986f" params={{p0: (session.totalChars.toLocaleString()), p1: (session.totalChunks), p2: (session.chunkSize.toLocaleString())}} /></div>
+            <div className="text-xs text-text-muted mt-1"><SfProjectMessage id="/source_248e5f89b05e5d47ce0e986f" params={{p0: (session.totalChars.toLocaleString(lang)), p1: (session.totalChunks), p2: (session.chunkSize.toLocaleString(lang))}} /></div>
           </div>
 
           {/* 结果摘要 */}
@@ -161,11 +166,11 @@ export default function ImportReportModal({
           )}
 
           {/* finalReport 详文 */}
-          {session.finalReport && (
+          {reportText && (
             <div className="bg-bg-base border border-border rounded-lg p-3">
               <div className="text-xs text-text-secondary mb-1.5"><SfProjectMessage id="/source_8384cb87aca5ab555cc12d6b" /></div>
               <pre className="text-xs text-text-primary font-mono whitespace-pre-wrap max-h-64 overflow-y-auto leading-relaxed">
-                {session.finalReport}
+                {reportText}
               </pre>
             </div>
           )}

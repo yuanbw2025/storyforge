@@ -1,4 +1,7 @@
+import { buildFinalReport } from '../../src/lib/import/unified-merge'
+import { importedReferenceDataV1 } from '../../src/stores/reference'
 import { changeLanguage } from '../../src/i18n'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { useImportStatusStore } from '../../src/stores/import-status'
 import ImportStatusBar from '../../src/components/system/import/ImportStatusBar'
 import ImportReportModal from '../../src/components/system/import/ImportReportModal'
@@ -216,6 +219,8 @@ describe('AUDIT-6 · 文档导入视图', () => {
   })
 
   it('updates a running import and its usage report without replacing the filename or restarting the import', async () => {
+    const locales = ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const
+    await Promise.all(locales.map(locale => prepareProjectCopyLocale(locale)))
     const filename = '原稿 {p0}.md'
     const store = useImportStatusStore
     const evidence = { state: 'failed', raw: null, candidate: null,
@@ -225,15 +230,33 @@ describe('AUDIT-6 · 文档导入视图', () => {
     const before = store.getState()
     const status = await mount(<ImportStatusBar />)
     const retry = vi.fn()
-    const report = await mount(<ImportReportModal session={{...session, filename}} evidence={evidence}
+    const completed = { ...session, id: 12, filename, chunks: [
+      confirmedChunk,
+      { ...confirmedChunk, index: 1, status: 'failed' as const, durableParse: undefined },
+      { ...confirmedChunk, index: 2, status: 'failed' as const, durableParse: undefined,
+        label: 'Chapter {p1}', errorMessage: 'Provider {p2} $&' },
+    ], finalReport: '' }
+    completed.finalReport = buildFinalReport(completed)
+    const saved = JSON.stringify(completed)
+    const report = await mount(<ImportReportModal session={completed} evidence={evidence}
       onClose={vi.fn()} onRetryFailed={retry} onDiscard={vi.fn()} />)
     try {
-      for (const lang of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+      for (const lang of locales) {
         await act(async () => { await changeLanguage(lang) })
         expect(status.textContent).toContain(filename)
         expect(status.textContent).toContain('2/4')
         expect(status.textContent).toContain('50')
         expect(report.textContent).toContain('178')
+        const summary = report.querySelector('pre')?.textContent
+        expect(summary).toContain(filename)
+        expect(summary).toContain('Chapter {p1}')
+        expect(summary).toContain('Provider {p2} $&')
+        expect(summary).toContain(completed.totalChars.toLocaleString(lang))
+        const note = importedReferenceDataV1(completed, 'quick').note!
+        expect(note).toContain(filename)
+        expect(note).toContain(completed.totalChars.toLocaleString(lang))
+        if (lang !== 'zh-CN') expect(note.replace(filename, '')).not.toMatch(/\p{Script=Han}|\/source_/u)
+        expect(JSON.stringify(completed)).toBe(saved)
         if (lang !== 'zh-CN') {
           for (const element of [status, report]) {
             expect(element.textContent?.split(filename).join('')).not.toMatch(/\p{Script=Han}|\/source_/u)
@@ -242,6 +265,9 @@ describe('AUDIT-6 · 文档导入视图', () => {
         if (lang === 'en') {
           expect(status.textContent).toContain('Parsing 2/4 (50%)')
           expect(report.textContent).toContain('Recorded token usage: input 125, output 53, total 178.')
+          expect(summary).toContain('Task report: ' + filename)
+          expect(summary).toContain('Unknown cause')
+          expect(note).toBe(`Imported from “${filename}” · Character count: 12,345`)
         }
       }
       expect(store.getState()).toBe(before)
@@ -249,7 +275,7 @@ describe('AUDIT-6 · 文档导入视图', () => {
     } finally {
       await act(async () => { store.getState().reset(); await changeLanguage('zh-CN') })
     }
-  })
+  }, 20_000)
 
   it('流水线控制栏按 phase 显示暂停、恢复和取消命令', async () => {
     const onPause = vi.fn()
