@@ -108,6 +108,27 @@ test('the active matrix covers application routes and controls without schedulin
   for (const product of matrix.products) assert.ok(actual.has(product.entryRoute), product.productId)
 })
 
+test('the active matrix follows product model entry points and their registered callers', () => {
+  const matrix = JSON.parse(fs.readFileSync(new URL('../../docs/roadmap/internationalization-work-matrix.json', import.meta.url), 'utf8'))
+  assert.equal(matrix.aiEntrySource, 'src/lib/agent/ai-entry-registry.json')
+  const registry = JSON.parse(fs.readFileSync(new URL('../../src/lib/agent/ai-entry-registry.json', import.meta.url), 'utf8'))
+  const recorded = new Map()
+  for (const entry of matrix.aiCollections.entries) {
+    assert.equal(recorded.has(entry.entryId), false, entry.entryId)
+    recorded.set(entry.entryId, entry)
+  }
+  for (const entry of registry.entries) {
+    if (entry.entryKind === 'evaluation') continue
+    const callers = []
+    for (const file of entry.allowedCallers) if (sourceArea(file) === 'product-source') callers.push(file)
+    if (!callers.length) continue
+    const row = recorded.get(entry.entryId)
+    assert.ok(row, entry.entryId)
+    assert.deepEqual([...row.callers].sort(), callers.sort(), entry.entryId)
+    assert.equal(row.boundary, entry.executionBoundary, entry.entryId)
+  }
+})
+
 test('retains original examples but still checks the product reader and authoring UI', () => {
   for (const file of ['src/components/examples/originals.json', 'public/demo-assets/last-letter/player.js',
     'showcase/comic/before-rain-stops/source-novel.md', 'showcase/motion-drama/last-train-echo/seedance-execution-pack.md']) {

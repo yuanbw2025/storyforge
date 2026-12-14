@@ -122,7 +122,7 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-copy-bindings.test.mjs')
     nodeTests.add('scripts/i18n/collect-native-text.test.mjs')
   }
-  if (paths.some(path => ['src/App.tsx', 'docs/roadmap/internationalization-work-matrix.json',
+  if (paths.some(path => ['src/App.tsx', 'src/lib/agent/ai-entry-registry.json', 'docs/roadmap/internationalization-work-matrix.json',
     'scripts/i18n/check-changed-source.mjs', 'scripts/i18n/source-reviews.json', 'scripts/i18n/inventory.mjs'].includes(path))) {
     nodeTests.add('scripts/i18n/check-changed-source.test.mjs')
   }

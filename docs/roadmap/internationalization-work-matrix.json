@@ -2768,6 +2768,18 @@
   "aiEntrySource": "src/lib/agent/ai-entry-registry.json",
   "aiCollections": {
     "entries": [
+      {"entryId":"world.power-authoring","callers":["src/lib/agent/power-authoring-copilot.ts"],"boundary":"durable-run","scopeExpansion":"expanded","localeStatus":{"zh-CN":"pending","en":"pending","fr":"pending","de":"pending","it":"pending","es":"pending"},"evidence":[]},
+      {"entryId":"world.history-text","callers":["src/lib/agent/history-text-copilot.ts"],"boundary":"durable-run","scopeExpansion":"expanded","localeStatus":{"zh-CN":"pending","en":"pending","fr":"pending","de":"pending","it":"pending","es":"pending"},"evidence":[]},
+      {"entryId":"world.history-events","callers":["src/lib/agent/history-events-copilot.ts"],"boundary":"durable-run","scopeExpansion":"expanded","localeStatus":{"zh-CN":"pending","en":"pending","fr":"pending","de":"pending","it":"pending","es":"pending"},"evidence":[]},
+      {"entryId":"world.history-event-refine","callers":["src/lib/agent/history-events-copilot.ts"],"boundary":"durable-run","scopeExpansion":"expanded","localeStatus":{"zh-CN":"pending","en":"pending","fr":"pending","de":"pending","it":"pending","es":"pending"},"evidence":[]},
+      {"entryId":"world.history-keyword-suggestions","callers":["src/lib/agent/history-keyword-suggestions-copilot.ts"],"boundary":"durable-run","scopeExpansion":"expanded","localeStatus":{"zh-CN":"pending","en":"pending","fr":"pending","de":"pending","it":"pending","es":"pending"},"evidence":[]},
+      {"entryId":"world.history-keyword-content","callers":["src/lib/agent/history-keyword-content-copilot.ts"],"boundary":"durable-run","scopeExpansion":"expanded","localeStatus":{"zh-CN":"pending","en":"pending","fr":"pending","de":"pending","it":"pending","es":"pending"},"evidence":[]},
+      {"entryId":"world.history-keyword-refine","callers":["src/lib/agent/history-keyword-refine-copilot.ts"],"boundary":"durable-run","scopeExpansion":"expanded","localeStatus":{"zh-CN":"pending","en":"pending","fr":"pending","de":"pending","it":"pending","es":"pending"},"evidence":[]},
+      {"entryId":"work-cover.image.generate","callers":["src/lib/work-cover/run.ts"],"boundary":"durable-run","scopeExpansion":"expanded","localeStatus":{"zh-CN":"pending","en":"pending","fr":"pending","de":"pending","it":"pending","es":"pending"},"evidence":[]},
+      {"entryId":"longform.book.design","callers":["src/lib/agent/run/longform-draft-writing.ts"],"boundary":"durable-run","scopeExpansion":"expanded","localeStatus":{"zh-CN":"pending","en":"pending","fr":"pending","de":"pending","it":"pending","es":"pending"},"evidence":[]},
+      {"entryId":"longform.book.prose","callers":["src/lib/agent/run/longform-draft-writing.ts"],"boundary":"durable-run","scopeExpansion":"expanded","localeStatus":{"zh-CN":"pending","en":"pending","fr":"pending","de":"pending","it":"pending","es":"pending"},"evidence":[]},
+      {"entryId":"longform.draft.plan","callers":["src/lib/agent/run/longform-draft-writing.ts"],"boundary":"durable-run","scopeExpansion":"expanded","localeStatus":{"zh-CN":"pending","en":"pending","fr":"pending","de":"pending","it":"pending","es":"pending"},"evidence":[]},
+      {"entryId":"longform.draft.chapter","callers":["src/lib/agent/run/longform-draft-writing.ts"],"boundary":"durable-run","scopeExpansion":"expanded","localeStatus":{"zh-CN":"pending","en":"pending","fr":"pending","de":"pending","it":"pending","es":"pending"},"evidence":[]},
       {
         "entryId": "world.worldview-field.v2",
         "callers": [
@@ -13349,7 +13361,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "普通设置已开放六语。总表共 76,834 行，缺译为零。应用固定文案包有 53,739 个键，通用播放器有 30,150 个键。两个包共检查 419,445 个外语值，未发现汉字、空白或裸键。实际调用处的完整覆盖仍在验收。",
+    "translationStatus": "普通设置已开放六语。总表共 76,839 行，缺译为零。应用固定文案包有 53,744 个键，通用播放器有 30,161 个键。两个包共检查 419,525 个外语值，未发现汉字、空白或裸键。实际调用处的完整覆盖仍在验收。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Visible product text or an actual assembled instruction. A search hit alone cannot add work. An unreviewed count is neither a translation count nor a measure of progress.",
     "remainingInventory": [
@@ -15985,7 +15997,15 @@
     },
     "applicationVerification": {
       "date": "2026-12-14",
-      "code": "24bff03ac",
+      "code": "90de40dad",
+      "integratedApplicationCases": [
+        {"code":"f888b89ec","scope":"文风校准请求中的改稿对照与作者反馈","checks":["tests/regression/R-FB5-style-calibration-ui.test.tsx","tests/regression/R-I18N-style-learning.test.ts","tests/regression/R-I18N-shared-authoring-context.test.ts"]},
+        {"code":"1c6c108f1","scope":"导入确认中的同名说明、内置分类路径和字段名称","checks":["tests/regression/R-AUDIT6-import-views.test.tsx","tests/regression/R-WORLD1-codex-import-classification.test.ts"]},
+        {"code":"4d8a37ebd","scope":"通用跑团方案的固定说明、向导默认值及模型请求中的规则名称","checks":["tests/regression/R-I18N-product-executor.test.ts","tests/regression/R-I18N-ttrpg-default-copy.test.tsx","tests/regression/R-I18N-builtin-ttrpg-rules.test.tsx"]},
+        {"code":"e0be3be91","scope":"通用创作校验失败详情与产品质量警告","checks":["tests/regression/R-TTRPG3E-production-brief.test.ts","tests/regression/R-PRODUCTPROD1G-product-quality.test.ts"]},
+        {"code":"259bf204f","scope":"角色聊天查看候选时的失败说明","checks":["tests/regression/R-CHAT-03-options-history.test.ts"]},
+        {"code":"90de40dad","scope":"通用创作预览中的事件说明，只在显示时填入参数","checks":["tests/regression/R-TEXTADV-player-transcript.test.ts"]}
+      ],
       "applicationRoutes": {
         "scopeCheck": "772e3dd68",
         "total": 21,
@@ -16158,13 +16178,13 @@
       "inScope": "Existing application UI, in-app help, application-owned default text, native UI, and the fixed portions of model instructions for all products.",
       "resources": {
         "master": "i18n/translations.json",
-        "applicationKeys": 53739,
-        "sharedPlayerKeys": 30150,
-        "foreignValuesChecked": 419445,
+        "applicationKeys": 53744,
+        "sharedPlayerKeys": 30161,
+        "foreignValuesChecked": 419525,
         "containsHan": 0,
         "blank": 0,
         "rawSourceKey": 0,
-        "masterRows": 76834,
+        "masterRows": 76839,
         "missingTranslations": 0,
         "catalogDifferences": 0
       },
