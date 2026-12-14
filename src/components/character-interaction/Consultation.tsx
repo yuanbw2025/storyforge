@@ -1,3 +1,5 @@
+import {useTranslation} from '../../i18n'
+import {chatConsultationLabels} from '../../i18n/chat-consultation'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -13,7 +15,7 @@ import {useAIConfigStore} from '../../stores/ai-config'
 import {isAIConfigReady} from '../../lib/ai/config-readiness'
 import {loadChatSourceProjectionV1, type ChatConversationTurnV1} from '../../lib/character-interaction/draft-service'
 import {chatProjectionResourcesV1, type ChatSourceProjectionDraftV1} from '../../lib/character-interaction/source-projection'
-import {CHAT_PLAN_FIELDS, chatPlanMissingInputsV1, type ChatPlanFieldV1} from '../../lib/character-interaction/consultation-plan'
+import {chatPlanMissingInputsV1, type ChatPlanFieldV1} from '../../lib/character-interaction/consultation-plan'
 import {generateChatConsultationV2, readLatestChatConsultationV2, adoptChatConsultationV2, recoverChatConsultationV2, cancelChatConsultationV2, type ChatConsultationViewV2} from '../../lib/character-interaction/consultation-harness'
 
 export default function Consultation({scope, draft, dirty, onSource, onProduction}: {
@@ -22,6 +24,8 @@ export default function Consultation({scope, draft, dirty, onSource, onProductio
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
+  const { lang } = useTranslation()
+  const labels = chatConsultationLabels(lang)
 
   const canAuthor = evaluateCurrentProductEntryV1('upper.character-interaction').enterable
   const config = useAIConfigStore(state => state.config)
@@ -114,7 +118,7 @@ export default function Consultation({scope, draft, dirty, onSource, onProductio
       {candidate ? <>
         <p className="whitespace-pre-wrap">{candidate.answer}</p>
         {candidate.changes.map(change => <article key={change.field} className="space-y-2 rounded border border-border p-3" data-testid="chat-plan-change">
-          <label><input type="checkbox" disabled={busy || !canAuthor || dirty || view?.status !== 'ready'} checked={fields.includes(change.field)} onChange={event => setFields(list => event.target.checked ? [...list, change.field] : list.filter(field => field !== change.field))}/>{CHAT_PLAN_FIELDS[change.field]}</label>
+          <label><input type="checkbox" disabled={busy || !canAuthor || dirty || view?.status !== 'ready'} checked={fields.includes(change.field)} onChange={event => setFields(list => event.target.checked ? [...list, change.field] : list.filter(field => field !== change.field))}/>{labels.fields[change.field]}</label>
           <p className="text-sm">{change.basis === 'source' ? <SfProjectMessage2 id="/source_c49279918baeed018a5bb9e6" /> : <SfProjectMessage2 id="/source_98b2293a48ebb23b888eb152" />}</p>
           <p className="whitespace-pre-wrap break-words"><SfProjectMessage id="/source_e4628c86d475365ff06fd093" params={{p0: (String(view?.context?.plan[change.field] ?? '') || getSfHelperCopy().text("/source_04f59e5d1ad3abb61be7160b"))}} /></p>
           <p className="whitespace-pre-wrap break-words"><SfProjectMessage id="/source_56a51b8f8672f9049946b122" params={{p0: (change.value)}} /></p><p>{change.reason}</p>
@@ -122,7 +126,7 @@ export default function Consultation({scope, draft, dirty, onSource, onProductio
         </article>)}
         {candidate.changes.length > 0 && <button className="lf-action lf-action-primary" disabled={busy || !canAuthor || dirty || view?.status !== 'ready' || !fields.length || !scope} onClick={() => void act(() => adoptChatConsultationV2({scope: scope!, runId: view!.runId, expectedCandidateHash: view!.candidateHash!, fields}))}><SfProjectMessage id="/source_358c3a7169dea684294ac0e0" /></button>}
       </> : <p><SfProjectMessage id="/source_e30f8912c5bacce4b79bc699" /></p>}
-      {missing.length > 0 && <section aria-label={sfProjectCopy.text("/source_14393ea999509262ed72b63f")}><h4><SfProjectMessage id="/source_1c2a9e88dd8f1fc085eb32a0" /></h4><ul>{missing.map(item => <li key={item}>{item}</li>)}</ul></section>}
+      {missing.length > 0 && <section aria-label={sfProjectCopy.text("/source_14393ea999509262ed72b63f")}><h4><SfProjectMessage id="/source_1c2a9e88dd8f1fc085eb32a0" /></h4><ul>{missing.map(item => <li key={item}>{labels.requirements[item]}</li>)}</ul></section>}
       <p><SfProjectMessage id="/source_89ac3c91cec21f06344c1c23" /></p>
       <button className="lf-action" disabled={busy || dirty} onClick={onProduction}><SfProjectMessage id="/source_5d5e5b875dd1799cc758aacf" /></button>
     </aside>

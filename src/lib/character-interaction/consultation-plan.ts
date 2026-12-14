@@ -8,16 +8,17 @@ export const CHAT_PLAN_FIELDS = {
   'narrative.personaName': '玩家称呼', 'narrative.location': '开场地点', 'narrative.timeLabel': '开场时间',
 } as const
 export type ChatPlanFieldV1 = keyof typeof CHAT_PLAN_FIELDS
+export type ChatPlanRequirementV1 = 'world' | 'playerRole' | 'openingSituation' | 'characters' | 'sourceReview'
 /** Basic author-facing checklist; the production adapter still validates the complete Brief and source contract. */
-export function chatPlanMissingInputsV1(settings: ChatAuthoringSettings, hasWorld: boolean): string[] {
+export function chatPlanMissingInputsV1(settings: ChatAuthoringSettings, hasWorld: boolean): ChatPlanRequirementV1[] {
   const count = settings.characters.length + (settings.version === 3 ? settings.privateCharacters?.length ?? 0 : 0)
-  return [
-    ...(!hasWorld ? ['选择冻结世界版本'] : []),
-    ...(!settings.playerRole.trim() ? ['填写玩家虚构身份'] : []),
-    ...(!settings.openingSituation.trim() ? ['填写开场情景或矛盾'] : []),
-    ...(!count || settings.mode === 'single' && count !== 1 ? ['确认参与角色，单角色模式需要一人'] : []),
-    ...(settings.version === 1 || !settings.sourceReview ? ['检查并确认角色资料知情范围'] : []),
-  ]
+  const missing: ChatPlanRequirementV1[] = []
+  if (!hasWorld) missing.push('world')
+  if (!settings.playerRole.trim()) missing.push('playerRole')
+  if (!settings.openingSituation.trim()) missing.push('openingSituation')
+  if (!count || settings.mode === 'single' && count !== 1) missing.push('characters')
+  if (settings.version === 1 || !settings.sourceReview) missing.push('sourceReview')
+  return missing
 }
 export interface ChatPlanChangeV1 {
   field: ChatPlanFieldV1; value: string | number; reason: string
