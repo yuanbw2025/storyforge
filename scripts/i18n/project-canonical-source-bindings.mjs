@@ -61,11 +61,11 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
   },
   {
     "path": "src/components/node-authoring/NodeAuthoringWorkspace.tsx",
-    "sha256": "feb6e89b565547dacd11ab21523746038f3ebe42a41670da79c205b23386af4e"
+    "sha256": "906c9e9cb27f43a552c2b2de75d6dd2f951640145dc1974966bcf036b3e34f53"
   },
   {
     "path": "src/lib/node-authoring/executor.ts",
-    "sha256": "42de282156c1b413b8f993460a4dd71471e24eed1cda125899289dca7995fde3"
+    "sha256": "e45dfbe3cda79eb411e2a85bcfda0758e8a181e2c0ea33a993992f0bb352a576"
   },
   {
     "path": "src/lib/node-authoring/domain-execution.ts",

@@ -28,6 +28,9 @@ for (const [name, source] of [
   ['JSX child expression', 'const x = <button>{"Save"}</button>'],
   ['accessible name', 'const x = <input aria-label="Name" />'],
   ['UI property', 'const x = { label: "Name" }'],
+  ['direct button caption', 'button.textContent = "Save"'],
+  ['imperative accessible name', 'button.setAttribute("aria-label", "Save")'],
+  ['imperative placeholder', 'editor.setAttribute("data-placeholder", "Write")'],
   ['error message', 'throw new Error("Unavailable")'],
   ['interpolated prompt text', 'const x = `请写${title}的场景`'],
 ]) test('detects ' + name + ' without evaluating code', () => {
@@ -55,6 +58,17 @@ test('checks the language of new displayed dates and counts without touching ide
   for (const file of ['src/pages/AphelionPage.tsx', 'src/components/text-game/BuiltinGameShelf.tsx', 'tests/fixture.tsx']) {
     assert.deepEqual(codeLiterals(file, code, ts), [])
   }
+})
+
+test('direct DOM checks ignore machine attributes, comparisons, translated values and caller input', () => {
+  assert.deepEqual(literals(`
+    input.setAttribute("role", "textbox")
+    input.setAttribute("data-state", "open")
+    input.setAttribute("aria-hidden", "false")
+    input.setAttribute("aria-label", copy.text("/source_035c212fa6d40f5aaa1a182b"))
+    if (node.textContent === "Name") button.textContent = item.name
+    input.placeholder = getPlaceholder()
+  `), [])
 })
 
 test('retains per-file multiplicity and decoded value identity, while detecting edits and duplication', () => {

@@ -1,0 +1,15 @@
+{
+  "scope": "Review the host's reference flow import after the localized graph validation change in 76757c263.",
+  "previous": "39e783ceabe515911a2113152843cf65440386b6ddf78ae3b69f38eefbf3d7e4",
+  "change": "compileExtensionFlow preserves graph issue identities when reporting a failure. createExtensionFlow still captures the selected language, localizes the reference manifest and keeps author input and node IDs unchanged.",
+  "checks": [
+    "tests/extensions/plugin-lifecycle.test.ts",
+    "tests/regression/R-I18N-node-workspace.test.tsx"
+  ],
+  "sourceFiles": [
+    {
+      "path": "src/lib/extensions/flows.ts",
+      "sha256": "0446fd3d2d0f68d2e6c09973cce51068292030f992cb579602e372c2ab26b85c"
+    }
+  ]
+}

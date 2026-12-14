@@ -125,7 +125,15 @@ export function codeLiterals(file, text, ts) {
       }
       const errorCall = parent && (ts.isCallExpression(parent) || ts.isNewExpression(parent))
         && /^(?:Error|TypeError|RangeError|alert|confirm|prompt|toast(?:\.(?:error|success|info|warning))?)$/.test(parent.expression.getText(ast)) && !/^[A-Z][A-Z0-9_]+$/.test(value)
-      const visible = ts.isJsxText(node) || visibleNames.test(attribute) || parent && ts.isJsxExpression(parent) && (ts.isJsxElement(parent.parent) || ts.isJsxFragment(parent.parent)) || visibleNames.test(key) || errorCall
+      const domLabel = parent && (
+        ts.isBinaryExpression(parent) && parent.right === node && parent.operatorToken.kind === ts.SyntaxKind.EqualsToken
+          && ts.isPropertyAccessExpression(parent.left)
+          && /^(?:innerText|textContent|ariaLabel|placeholder|alt)$/.test(parent.left.name.text)
+        || ts.isCallExpression(parent) && parent.arguments[1] === node && ts.isPropertyAccessExpression(parent.expression)
+          && parent.expression.name.text === 'setAttribute' && ts.isStringLiteral(parent.arguments[0])
+          && /^(?:aria-label|aria-description|aria-roledescription|aria-valuetext|title|placeholder|data-placeholder|alt)$/.test(parent.arguments[0].text)
+      )
+      const visible = domLabel || ts.isJsxText(node) || visibleNames.test(attribute) || parent && ts.isJsxExpression(parent) && (ts.isJsxElement(parent.parent) || ts.isJsxFragment(parent.parent)) || visibleNames.test(key) || errorCall
       const machineAtom = /^[A-Za-z_][\w-]*(?:[.:/][\w.-]+)+$/.test(value) || /^\/source_[a-f0-9]{24}$/.test(value)
       if (value && !moduleSpecifier && !propertyName && !style && (han.test(value) || !machineAtom && (naturalWords.test(value) || visible && /\p{Letter}/u.test(value)))) {
         found.push({ hash: sha(value), line: ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1, kind: han.test(value) ? 'han-literal' : 'natural-language-literal' })
