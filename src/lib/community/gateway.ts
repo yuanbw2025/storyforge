@@ -1,3 +1,5 @@
+import { serviceMessageFields } from '../../i18n/service-message'
+import { ProjectCopyText as ServiceText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import {
   CommunityAuthorityErrorV1,
@@ -111,14 +113,14 @@ export function createCommunityGatewayV1(input: {
     let userId: string | null = null
     let requestId: string | null = null
     let code = 'ok'
-    let result = response(500, { code: 'internal_error', message: '社区服务未产生响应' })
+    let result = response(500, { code: 'internal_error', ...serviceMessageFields(new ServiceText('/source_014bbf25d76d071cf7cf8ddd', '社区服务未产生响应')) })
     try {
       if (request.method.toUpperCase() !== 'POST') {
         code = 'method_not_allowed'
-        result = response(405, { code, message: '只支持 POST' })
+        result = response(405, { code, ...serviceMessageFields(new ServiceText('/source_52c8035b6ed725350876beca', '只支持 POST')) })
       } else if (!/^application\/json(?:\s*;|$)/i.test(request.contentType)) {
         code = 'unsupported_media_type'
-        result = response(415, { code, message: '请求必须使用 application/json' })
+        result = response(415, { code, ...serviceMessageFields(new ServiceText('/source_75b5744332c6932a6c62cef5', '请求必须使用 application/json')) })
       } else {
         const encoded = JSON.stringify(request.body)
         if (encoded === undefined || encoded.length > 64_000) {
@@ -313,7 +315,7 @@ export function createCommunityGatewayV1(input: {
             } satisfies Parameters<CommunityPlatformAuthorityV1['resolveAppeal']>[0]))
           } else {
             code = 'endpoint_not_found'
-            result = response(404, { code, message: '社区端点不存在' })
+            result = response(404, { code, ...serviceMessageFields(new ServiceText('/source_ed5011f4daa3c9eea93af0a6', '社区端点不存在')) })
           }
         }
       }
@@ -322,11 +324,11 @@ export function createCommunityGatewayV1(input: {
         code = error.code
         result = response(statusFor(error.code), {
           code: error.code,
-          message: error.message.replace(/^\[community-authority:[^\]]+\]\s*/, ''),
+          ...serviceMessageFields(error.diagnostic, error.message.replace(/^\[community-authority:[^\]]+\]\s*/, '')),
         })
       } else {
         code = 'internal_error'
-        result = response(500, { code, message: '社区服务发生内部错误' })
+        result = response(500, { code, ...serviceMessageFields(new ServiceText('/source_75c66937193247398ad6f9f0', '社区服务发生内部错误')) })
       }
     }
     await input.audit?.({

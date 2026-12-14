@@ -11087,7 +11087,7 @@
     },
     {
       "file": "src/lib/commercial/fetch-service.ts",
-      "contentHash": "a7070657429e485eb1516ad32cb27420e528f28360ce34699e77787b4b836e0f",
+      "contentHash": "c7c251113247b3ce69f1898969d9dc53b4261f82ec7ddbea440aaf13f5912e16",
       "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
       "count": 1,
       "category": "machine-contract",
@@ -11105,7 +11105,7 @@
     },
     {
       "file": "src/lib/commercial/gateway.ts",
-      "contentHash": "a41fa9888821c0515936f1c02a52a3e44bd5c9b1ef1d691801260ed5e425a546",
+      "contentHash": "2eb1dfa0bcdda52ca44b972df0ffcdf7e4f0f0ac4138680c3495b3675d96ff12",
       "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
       "count": 1,
       "category": "machine-contract",
@@ -11141,7 +11141,7 @@
     },
     {
       "file": "src/lib/commercial/operations-gateway.ts",
-      "contentHash": "16a929f556c20caf18f04088a286fcc0804e8e783bbf63a304c17e647f04870b",
+      "contentHash": "e5ac3d47e9e89f756a817b30b3e131c72d7603c1b54d304cc2241d58e225ae0d",
       "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
       "count": 1,
       "category": "machine-contract",
@@ -11155,7 +11155,7 @@
     },
     {
       "file": "src/lib/commercial/release-delivery-gateway.ts",
-      "contentHash": "1624feb044e6e972553729a7e4dff4b0502365377c324227462dd87ddd397f8e",
+      "contentHash": "8af4b5e6118422124e5d4fc42e608a35902e7e3c79c92d891876edca3b5c9ae6",
       "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
       "count": 1,
       "category": "machine-contract",
@@ -11169,7 +11169,7 @@
     },
     {
       "file": "src/lib/community/fetch-service.ts",
-      "contentHash": "ff0fe001f279cce27d790cae1c6dbd5197d762826ab83e055d00631ba4dced00",
+      "contentHash": "18740f3c5b8c11739c6ea050e2f2fae8ff882db5bf64f4d5b61a8a3841933bb4",
       "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
       "count": 1,
       "category": "machine-contract",
@@ -11187,7 +11187,7 @@
     },
     {
       "file": "src/lib/community/gateway.ts",
-      "contentHash": "049bd0a13ecf2868227b279101114bf0dcdef42b7eec6b447138472c312c74b8",
+      "contentHash": "2f671cb1589a485d8da032d502f73e5f0f521865624abd13e5f7222ff6a5a05f",
       "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
       "count": 1,
       "category": "machine-contract",

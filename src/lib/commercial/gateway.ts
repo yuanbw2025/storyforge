@@ -1,3 +1,5 @@
+import { serviceMessageFields } from '../../i18n/service-message'
+import { ProjectCopyText as ServiceText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
@@ -326,14 +328,14 @@ export function createCommercialGatewayV1(input: {
     let requestId: string | null = null
     let eventId: string | null = null
     let code = 'ok'
-    let result = response(500, { code: 'internal_error', message: '商业服务未产生响应' })
+    let result = response(500, { code: 'internal_error', ...serviceMessageFields(new ServiceText('/source_81d74afdb24bbf3f22de1a81', '商业服务未产生响应')) })
     try {
       if (request.method.toUpperCase() !== 'POST') {
         code = 'method_not_allowed'
-        result = response(405, { code, message: '只支持 POST' })
+        result = response(405, { code, ...serviceMessageFields(new ServiceText('/source_52c8035b6ed725350876beca', '只支持 POST')) })
       } else if (!/^application\/json(?:\s*;|$)/i.test(request.contentType)) {
         code = 'unsupported_media_type'
-        result = response(415, { code, message: '请求必须使用 application/json' })
+        result = response(415, { code, ...serviceMessageFields(new ServiceText('/source_75b5744332c6932a6c62cef5', '请求必须使用 application/json')) })
       } else if (request.path === '/v1/commercial/payment-webhook') {
         if (typeof request.rawBody !== 'string') throw new CommercialWebhookErrorV1('protocol', new SfForwardedCopy("/source_15de694d476f13486be92eb6",'支付回调缺少原始请求体'))
         const signatureHeader = header(request.headers, 'x-storyforge-signature')
@@ -522,7 +524,7 @@ export function createCommercialGatewayV1(input: {
             }))
           } else {
             code = 'endpoint_not_found'
-            result = response(404, { code, message: '商业端点不存在' })
+            result = response(404, { code, ...serviceMessageFields(new ServiceText('/source_7a3403b849dce3a578b56902', '商业端点不存在')) })
           }
         }
       }
@@ -531,11 +533,11 @@ export function createCommercialGatewayV1(input: {
         code = error.code
         result = response(statusFor(error.code), {
           code: error.code,
-          message: error.message.replace(/^\[(?:commercial-authority|commercial-webhook):[^\]]+\]\s*/, ''),
+          ...serviceMessageFields(error.diagnostic, error.message.replace(/^\[(?:commercial-authority|commercial-webhook):[^\]]+\]\s*/, '')),
         })
       } else {
         code = 'internal_error'
-        result = response(500, { code, message: '商业服务发生内部错误' })
+        result = response(500, { code, ...serviceMessageFields(new ServiceText('/source_86e554dac9cb8e7975e2a8f1', '商业服务发生内部错误')) })
       }
     }
     await input.audit?.({

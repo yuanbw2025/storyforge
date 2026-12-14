@@ -1,3 +1,4 @@
+import { readServiceMessage } from '../../i18n/service-message'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
@@ -520,7 +521,7 @@ export class CommercialHttpClientV1 {
       if (!response.ok) {
         const error = record(value, new SfProjectCopyText("/source_b29ea827089649e3d948d9da",'error response'))
         const code = typeof error.code === 'string' ? error.code : 'request_failed'
-        const message = typeof error.message === 'string' ? error.message : new SfProjectCopyText('/source_e6be9b5a46243eaa990fb59f', '市场请求失败')
+        const message = readServiceMessage(error, new SfProjectCopyText('/source_e6be9b5a46243eaa990fb59f', '市场请求失败'))
         fail(code, message, response.status === 408 || response.status === 429 || response.status >= 500, response.status)
       }
       return { value, response }

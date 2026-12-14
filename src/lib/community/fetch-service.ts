@@ -1,3 +1,5 @@
+import { serviceMessageFields } from '../../i18n/service-message'
+import { ProjectCopyText as ServiceText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { CommunityGatewayRequestV1, CommunityGatewayResponseV1 } from './gateway'
 
@@ -45,33 +47,33 @@ export function createCommunityFetchHandlerV1(input: {
       vary: 'origin',
     }
     if (allowed && normalized) headers['access-control-allow-origin'] = normalized
-    if (!allowed) return json(403, { code: 'origin_forbidden', message: '请求 Origin 未获社区服务授权' }, headers)
+    if (!allowed) return json(403, { code: 'origin_forbidden', ...serviceMessageFields(new ServiceText('/source_fc51636b3a6b565cbe54fc5e', '请求 Origin 未获社区服务授权')) }, headers)
     if (request.method.toUpperCase() === 'OPTIONS') {
       return new Response(null, { status: 204, headers: {
         ...headers, 'access-control-allow-methods': 'POST, OPTIONS',
         'access-control-allow-headers': 'authorization, content-type, accept', 'access-control-max-age': '600',
       } })
     }
-    if (url.search || url.hash) return json(400, { code: 'query_forbidden', message: '社区 API 不接受 query 或 fragment' }, headers)
+    if (url.search || url.hash) return json(400, { code: 'query_forbidden', ...serviceMessageFields(new ServiceText('/source_cda6c9a5b89535b7d24505f4', '社区 API 不接受 query 或 fragment')) }, headers)
     if (url.pathname === '/healthz/community') {
       return request.method.toUpperCase() === 'GET'
         ? json(200, { status: 'ok', protocolVersion: 1, serviceVersion }, headers)
-        : json(405, { code: 'method_not_allowed', message: '健康检查只支持 GET' }, headers)
+        : json(405, { code: 'method_not_allowed', ...serviceMessageFields(new ServiceText('/source_9383a3ae2272840a6a436dab', '健康检查只支持 GET')) }, headers)
     }
     const contentLength = request.headers.get('content-length')
     if (contentLength && (!/^\d+$/.test(contentLength) || Number(contentLength) > maximumBodyBytes)) {
-      return json(413, { code: 'payload_too_large', message: `请求体超过 ${maximumBodyBytes} bytes` }, headers)
+      return json(413, { code: 'payload_too_large', ...serviceMessageFields(new ServiceText('/source_fcbd5afbf0ed65b57ce793d2', `请求体超过 ${maximumBodyBytes} bytes`, { p0: maximumBodyBytes })) }, headers)
     }
     let raw: string
     try { raw = await request.text() } catch {
-      return json(400, { code: 'body_unreadable', message: '无法读取请求体' }, headers)
+      return json(400, { code: 'body_unreadable', ...serviceMessageFields(new ServiceText('/source_c10fd00c80f96b3c4d753414', '无法读取请求体')) }, headers)
     }
     if (new TextEncoder().encode(raw).byteLength > maximumBodyBytes) {
-      return json(413, { code: 'payload_too_large', message: `请求体超过 ${maximumBodyBytes} bytes` }, headers)
+      return json(413, { code: 'payload_too_large', ...serviceMessageFields(new ServiceText('/source_fcbd5afbf0ed65b57ce793d2', `请求体超过 ${maximumBodyBytes} bytes`, { p0: maximumBodyBytes })) }, headers)
     }
     let body: unknown
     try { body = JSON.parse(raw) } catch {
-      return json(400, { code: 'invalid_json', message: '请求体不是合法 JSON' }, headers)
+      return json(400, { code: 'invalid_json', ...serviceMessageFields(new ServiceText('/source_f92e4d96a46a0e7f1a4d44ae', '请求体不是合法 JSON')) }, headers)
     }
     try {
       const response = await input.gateway({
@@ -81,7 +83,7 @@ export function createCommunityFetchHandlerV1(input: {
       })
       return json(response.status, response.body, { ...headers, ...response.headers })
     } catch {
-      return json(500, { code: 'service_unavailable', message: '社区服务暂时不可用' }, headers)
+      return json(500, { code: 'service_unavailable', ...serviceMessageFields(new ServiceText('/source_75ea5a4e33ea04f28bbdbb01', '社区服务暂时不可用')) }, headers)
     }
   }
 }

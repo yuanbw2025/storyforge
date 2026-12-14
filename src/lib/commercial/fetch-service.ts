@@ -1,3 +1,5 @@
+import { serviceMessageFields } from '../../i18n/service-message'
+import { ProjectCopyText as ServiceText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { CommercialGatewayRequestV1, CommercialGatewayResponseV1 } from './gateway'
 import type {
@@ -148,7 +150,7 @@ export function createCommercialFetchHandlerV1(input: {
       vary: 'origin',
     }
     if (originAllowed && normalizedRequestOrigin) headers['access-control-allow-origin'] = normalizedRequestOrigin
-    if (!originAllowed) return json(403, { code: 'origin_forbidden', message: '请求 Origin 未获市场服务授权' }, headers)
+    if (!originAllowed) return json(403, { code: 'origin_forbidden', ...serviceMessageFields(new ServiceText('/source_0ef5f1e913cbf044cc7b93f6', '请求 Origin 未获市场服务授权')) }, headers)
     if (request.method.toUpperCase() === 'OPTIONS') {
       return new Response(null, {
         status: 204,
@@ -161,12 +163,12 @@ export function createCommercialFetchHandlerV1(input: {
       })
     }
     if (url.search || url.hash) {
-      return json(400, { code: 'query_forbidden', message: '市场 API 不接受 query 或 fragment' }, headers)
+      return json(400, { code: 'query_forbidden', ...serviceMessageFields(new ServiceText('/source_e86632d995b2c27ca743e01f', '市场 API 不接受 query 或 fragment')) }, headers)
     }
     if (url.pathname === '/healthz') {
       return request.method.toUpperCase() === 'GET'
         ? json(200, { status: 'ok', protocolVersion: 1, serviceVersion }, headers)
-        : json(405, { code: 'method_not_allowed', message: '健康检查只支持 GET' }, headers)
+        : json(405, { code: 'method_not_allowed', ...serviceMessageFields(new ServiceText('/source_9383a3ae2272840a6a436dab', '健康检查只支持 GET')) }, headers)
     }
     const isDistributionUpload = url.pathname === '/v1/commercial/releases/register'
     const maximumBytes = isDistributionUpload ? maximumDistributionBytes : maximumCommandBytes
@@ -174,7 +176,7 @@ export function createCommercialFetchHandlerV1(input: {
     const contentLength = request.headers.get('content-length')
     if (contentLength && (!/^\d+$/.test(contentLength) || Number(contentLength) > maximumBytes)) {
       cancelUnreadBody(request, 'storyforge-invalid-or-oversized-content-length')
-      return json(413, { code: 'payload_too_large', message: `请求体超过 ${maximumBytes} bytes` }, headers)
+      return json(413, { code: 'payload_too_large', ...serviceMessageFields(new ServiceText('/source_fcbd5afbf0ed65b57ce793d2', `请求体超过 ${maximumBytes} bytes`, { p0: maximumBytes })) }, headers)
     }
     const requestHeaders = Object.fromEntries(request.headers.entries())
     if (isDistributionUpload) {
@@ -182,7 +184,7 @@ export function createCommercialFetchHandlerV1(input: {
       if (!preflight) {
         cancelUnreadBody(request, 'storyforge-upload-preflight-unavailable')
         return json(503, {
-          code: 'upload_authentication_unavailable', message: '发行物上传认证边界不可用',
+          code: 'upload_authentication_unavailable', ...serviceMessageFields(new ServiceText('/source_2e3689483ffc2b5a626a2288', '发行物上传认证边界不可用')),
         }, headers)
       }
       let rejected: CommercialReleaseDeliveryGatewayResponseV1 | null
@@ -194,7 +196,7 @@ export function createCommercialFetchHandlerV1(input: {
       } catch {
         cancelUnreadBody(request, 'storyforge-upload-preflight-failed')
         return json(503, {
-          code: 'upload_authentication_unavailable', message: '发行物上传认证边界暂不可用',
+          code: 'upload_authentication_unavailable', ...serviceMessageFields(new ServiceText('/source_8b943739771299622ee96694', '发行物上传认证边界暂不可用')),
         }, headers)
       }
       if (rejected) {
@@ -203,11 +205,11 @@ export function createCommercialFetchHandlerV1(input: {
       }
       if (request.signal.aborted) {
         cancelUnreadBody(request, 'storyforge-request-aborted')
-        return json(408, { code: 'request_aborted', message: '请求在读取正文前已中止' }, headers)
+        return json(408, { code: 'request_aborted', ...serviceMessageFields(new ServiceText('/source_b07298195d93060d94daee59', '请求在读取正文前已中止')) }, headers)
       }
       if (activeDistributionUploads >= maximumConcurrentDistributionUploads) {
         cancelUnreadBody(request, 'storyforge-upload-concurrency-limited')
-        return json(429, { code: 'upload_concurrency_limited', message: '发行物上传并发预算已满' }, {
+        return json(429, { code: 'upload_concurrency_limited', ...serviceMessageFields(new ServiceText('/source_bb9042029a9abcd2bbbc9285', '发行物上传并发预算已满')) }, {
           ...headers, 'retry-after': '1',
         })
       }
@@ -216,23 +218,23 @@ export function createCommercialFetchHandlerV1(input: {
     try {
       const bodyRead = await readRequestBodyBoundedV1(request, maximumBytes, bodyReadTimeoutMs)
       if (bodyRead.status === 'too-large') {
-        return json(413, { code: 'payload_too_large', message: `请求体超过 ${maximumBytes} bytes` }, headers)
+        return json(413, { code: 'payload_too_large', ...serviceMessageFields(new ServiceText('/source_fcbd5afbf0ed65b57ce793d2', `请求体超过 ${maximumBytes} bytes`, { p0: maximumBytes })) }, headers)
       }
       if (bodyRead.status === 'timed-out') {
-        return json(408, { code: 'body_timeout', message: '请求正文读取超时' }, {
+        return json(408, { code: 'body_timeout', ...serviceMessageFields(new ServiceText('/source_4ffec9feb8dd462f1ab63c8a', '请求正文读取超时')) }, {
           ...headers, 'retry-after': '1',
         })
       }
       if (bodyRead.status === 'aborted') {
-        return json(408, { code: 'request_aborted', message: '请求在正文读取期间已中止' }, headers)
+        return json(408, { code: 'request_aborted', ...serviceMessageFields(new ServiceText('/source_e91cfce05b21f4483c7aeaf2', '请求在正文读取期间已中止')) }, headers)
       }
       if (bodyRead.status === 'unreadable') {
-        return json(400, { code: 'body_unreadable', message: '无法读取请求体' }, headers)
+        return json(400, { code: 'body_unreadable', ...serviceMessageFields(new ServiceText('/source_c10fd00c80f96b3c4d753414', '无法读取请求体')) }, headers)
       }
       const rawBody = bodyRead.text
       let body: unknown
       try { body = JSON.parse(rawBody) } catch {
-        return json(400, { code: 'invalid_json', message: '请求体不是合法 JSON' }, headers)
+        return json(400, { code: 'invalid_json', ...serviceMessageFields(new ServiceText('/source_f92e4d96a46a0e7f1a4d44ae', '请求体不是合法 JSON')) }, headers)
       }
       const gatewayResponse = url.pathname.startsWith('/v1/commercial/releases/')
         ? await input.deliveryGateway({
@@ -245,7 +247,7 @@ export function createCommercialFetchHandlerV1(input: {
           })
       return json(gatewayResponse.status, gatewayResponse.body, { ...headers, ...gatewayResponse.headers })
     } catch {
-      return json(500, { code: 'service_unavailable', message: '市场服务暂时不可用' }, headers)
+      return json(500, { code: 'service_unavailable', ...serviceMessageFields(new ServiceText('/source_4969c7aca32c6469efc771e5', '市场服务暂时不可用')) }, headers)
     } finally {
       if (isDistributionUpload) activeDistributionUploads -= 1
     }

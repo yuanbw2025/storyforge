@@ -1,3 +1,4 @@
+import { readServiceMessage } from '../../i18n/service-message'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import type {
@@ -114,7 +115,12 @@ export class CommercialOperationsHttpClientV1 {
       const response = await this.fetchImpl(`${this.url}${path}`, { method: 'POST', headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body), signal: controller.signal })
       const raw = await response.text(); let value: unknown
       try { value = raw ? JSON.parse(raw) : null } catch { fail('protocol', new SfProjectCopyText("/source_186a9c48dfe3d60d373cb547",'运营服务返回了非 JSON')) }
-      if (!response.ok) { const row = record(value, 'error'); const code = typeof row.code === 'string' ? row.code : 'http_error'; const message = typeof row.message === 'string' ? row.message : `HTTP ${response.status}`; fail(code, message, response.status >= 500 || response.status === 429, response.status) }
+      if (!response.ok) {
+        const row = record(value, 'error')
+        const code = typeof row.code === 'string' ? row.code : 'http_error'
+        const message = readServiceMessage(row, `HTTP ${response.status}`)
+        fail(code, message, response.status >= 500 || response.status === 429, response.status)
+      }
       return value
     } catch (error) {
       if (error instanceof CommercialOperationsHttpErrorV1) throw error
