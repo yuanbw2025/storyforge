@@ -12487,7 +12487,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "5778230b87d667c0f5d961da366c85428cf56f3968c7600fb5be39b477a05b8b",
+      "contentHash": "36f3970a0e7a347f81c7461ba1748177206611b9021bebc8554dd3ed8c51d6b0",
       "literalHash": "018fa96a44715c90bf93be148069cb28dd45d398f2cc75aa1565311f6e55d174",
       "count": 1,
       "category": "machine-contract",
@@ -12775,7 +12775,7 @@
     },
     {
       "file": "src/lib/character-interaction/visual-design.ts",
-      "contentHash": "07201a7acbfcfafc037e5930546d6cc4cd5903748d1ce6e5c7cd46a15d01fa2d",
+      "contentHash": "ce7b98adef4224f647142a668a7a194740180e2c71a53714065e1834c63a5e26",
       "literalHash": "13c346247d16e589a943310ce301567b4ec51fcf5dca851afa543eba72e16621",
       "count": 1,
       "category": "machine-contract",

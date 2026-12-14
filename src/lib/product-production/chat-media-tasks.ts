@@ -56,7 +56,7 @@ export async function verifyDesignedChatRequirementsV1(input: Pick<ProductProduc
   const design = parseChatVisualDesignV1(chatProductionArtifactPayloadV1(input, 'media.chat-design'))
   await assertChatVisualDesignContextV1(design, context, intent.runtimeImages)
   const actual = chatProductionArtifactPayloadV1(input, 'media.requirements') as {visual: Array<{beatKey: string}>}
-  const expected = createDesignedChatVisualRequirementsV1(design, context, actual.visual[0]?.beatKey)
+  const expected = createDesignedChatVisualRequirementsV1(design, context, actual.visual[0]?.beatKey, brief.instructionLocale)
   if (canonicalProductProductionJsonV2(expected) !== canonicalProductProductionJsonV2(actual)) fail(new SfProjectCopyText("/source_601ba19270d83bd350f20fc0",'图片请求与已完成的角色场景设计不一致'))
   return design
 }
@@ -86,8 +86,8 @@ export async function executeChatMediaDeterministicTaskV1(input: ProductProducti
       await assertChatVisualDesignContextV1(design, context, settings.visuals.runtimeImages)
       if (canonicalProductProductionJsonV2(context) !== canonicalProductProductionJsonV2(chatProductionArtifactPayloadV1(input, 'media.chat-context'))) fail(new SfProjectCopyText("/source_416f5288208848f89ed6c852",'设计来源与已确认内容不一致'))
     }
-    const requirements = design && context ? createDesignedChatVisualRequirementsV1(design, context, openingBeatKey)
-      : createChatVisualRequirementsV1(settings.visuals, interaction, openingBeatKey)
+    const requirements = design && context ? createDesignedChatVisualRequirementsV1(design, context, openingBeatKey, options.brief.instructionLocale)
+      : createChatVisualRequirementsV1(settings.visuals, interaction, openingBeatKey, options.brief.instructionLocale)
     if (requirements.visual.length !== options.brief.media.imageCount) fail(new SfProjectCopyText("/source_71b7e292b1875fbd91271c82",'图片数量与冻结 Brief 不一致'))
     if (input.task.taskKey === 'media.requirements') {
       artifacts.push({artifactKey: 'media.requirements', kind: 'asset-manifest', payload: requirements,

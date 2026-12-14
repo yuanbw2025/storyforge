@@ -1,4 +1,4 @@
-import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { formatProjectCopyText, ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { productProductionText } from '../../i18n/product-production'
@@ -29,7 +29,10 @@ export interface ChatVisualDesignDraftV1 {
   characters: Array<{characterKey: string; appearance: string; costume: string; evidenceKeys: string[]}>
   scene: {depiction: string; evidenceKeys: string[]}
 }
-export const CHAT_DESIGNED_CHARACTER_CONSTRAINTS_V1 = ['单人完整衣着，中性站姿，不持道具，不加文字；独立人物图片卡片，简洁自然背景，无需透明或品红底']
+export function chatDesignedCharacterConstraintsV1(locale?: LangCode) {
+  return [formatProjectCopyText(locale, '/source_d92477513b8c28168e02bdf0', '单人完整衣着，中性站姿，不持道具，不加文字；独立人物图片卡片，简洁自然背景，无需透明或品红底')]
+}
+export const CHAT_DESIGNED_CHARACTER_CONSTRAINTS_V1 = chatDesignedCharacterConstraintsV1()
 function fail(message: string | SfProjectCopyFragment): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_423949cc40ad9a4123541d49", `[chat-visual-design] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))}
 function exact(value: unknown, keys: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).sort().join(',') !== keys.split(',').sort().join(',')) fail(new SfProjectCopyText("/source_24ea0412c25b12e299db7a36",'设计字段无效'))
@@ -59,21 +62,43 @@ export function createChatVisualContextV1(content: Pick<FrozenInteractionRuntime
       ...content.chatSource.knowledge.filter(item => item.audienceKeys.includes('player')).map(item => ({key: `source.${item.key}`, text: item.content}))],
   }
 }
-export function createDesignedChatVisualRequirementsV1(design: ChatVisualDesignV1, context: ChatVisualContextV1, openingBeatKey: string) {
+export function createDesignedChatVisualRequirementsV1(design: ChatVisualDesignV1, context: ChatVisualContextV1, openingBeatKey: string, locale?: LangCode) {
   parseChatVisualDesignV1(design)
   const base = {sceneTag: design.scene.sceneKey, beatKey: openingBeatKey, palette: ['#112233', '#445566', '#ddeeff'] as [string, string, string]}
   const facts = (keys: string[]) => keys.map(key => context.facts.find(fact => fact.key === key)?.text ?? fail(new SfProjectCopyText("/source_600843dea4942729f971d99a",'图片设计依据缺失'))).join('\n')
-  const visual = design.characters.map((character, index) => ({...base,
-    artifactKey: `media.visual.${String(index + 1).padStart(3, '0')}`, mediaKind: 'character-pose' as 'character-pose' | 'background',
-    prompt: [`统一画风：${design.style}`, `人物：${character.name}`, `稳定外貌：${character.appearance}`, `服装：${character.costume}`,
-      `已确认依据（保持明确外貌、时代和职业；不演出事件）：${facts(character.evidenceKeys)}`,
-      `作者补充：${context.characters.find(item => item.characterKey === character.characterKey)?.preference ?? ''}`].join('\n'),
-    altText: `${character.name}的角色立绘`, width: 768, height: 1024,
-    characterAnchorRefs: [character.characterKey], hardConstraints: [...CHAT_DESIGNED_CHARACTER_CONSTRAINTS_V1],
-  }))
+  const style = formatProjectCopyText(locale, '/source_cd0665a59ff88f1f7ac8c099', `统一画风：${design.style}`, { p0: design.style })
+  const note = (value: string) => {
+    const message = formatProjectCopyText(locale, '/source_038f55b75481463f12d9a2d0', `作者补充：${value}`, { p0: value })
+    // A space before an empty final parameter would change the request at validation.
+    return value === '' ? message.trimEnd() : message
+  }
+  const visual = design.characters.map((character, index) => {
+    const support = facts(character.evidenceKeys)
+    return { ...base,
+      artifactKey: `media.visual.${String(index + 1).padStart(3, '0')}`, mediaKind: 'character-pose' as 'character-pose' | 'background',
+      prompt: [
+        style,
+        formatProjectCopyText(locale, '/source_0087ba6be4500b8e97e2622d', `人物：${character.name}`, { p0: character.name }),
+        formatProjectCopyText(locale, '/source_f6ef69654c4ee2cce8bec712', `稳定外貌：${character.appearance}`, { p0: character.appearance }),
+        formatProjectCopyText(locale, '/source_59a4948a1fac8a1295941f8b', `服装：${character.costume}`, { p0: character.costume }),
+        formatProjectCopyText(locale, '/source_072303dbdba0b3fa991a3c72', `已确认依据（保持明确外貌、时代和职业；不演出事件）：${support}`, { p0: support }),
+        note(context.characters.find(item => item.characterKey === character.characterKey)?.preference ?? ''),
+      ].join('\n'),
+      altText: formatProjectCopyText(locale, '/source_dcaef8a7612f1ad869bb14bb', `${character.name}的角色立绘`, { p0: character.name }),
+      width: 768, height: 1024, characterAnchorRefs: [character.characterKey], hardConstraints: chatDesignedCharacterConstraintsV1(locale),
+    }
+  })
+  const surroundings = facts(design.scene.evidenceKeys)
   visual.push({...base, artifactKey: `media.visual.${String(visual.length + 1).padStart(3, '0')}`, mediaKind: 'background',
-    prompt: [`统一画风：${design.style}`, `准确地点：${design.scene.location}`, `准确时间：${design.scene.timeLabel}`,
-      design.scene.depiction, '只画环境，不画人物；保持当前天气、时间与时代，不预演未来事件', `已确认环境依据：${facts(design.scene.evidenceKeys)}`, `作者补充：${context.scene.preference}`].join('\n'),
+    prompt: [
+      style,
+      formatProjectCopyText(locale, '/source_7fb9287587f10552f4a31680', `准确地点：${design.scene.location}`, { p0: design.scene.location }),
+      formatProjectCopyText(locale, '/source_14f8b4fbeef7556514d839c1', `准确时间：${design.scene.timeLabel}`, { p0: design.scene.timeLabel }),
+      design.scene.depiction,
+      formatProjectCopyText(locale, '/source_d0492390566bf5d0b02ffda6', '只画环境，不画人物；保持当前天气、时间与时代，不预演未来事件'),
+      formatProjectCopyText(locale, '/source_7dd7692b4509bd893f41f0ab', `已确认环境依据：${surroundings}`, { p0: surroundings }),
+      note(context.scene.preference),
+    ].join('\n'),
     altText: `${design.scene.location} · ${design.scene.timeLabel}`, width: 1536, height: 1024, characterAnchorRefs: [],
     hardConstraints: [],
   })

@@ -1,4 +1,5 @@
-import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText, ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { characterInteractionText } from '../../i18n/character-interaction'
 import {canonicalProductProductionJsonV2} from '../product-production/hash'
@@ -20,10 +21,11 @@ export interface ChatVisualIntentV2 extends Omit<ChatVisualIntentV1, 'version'> 
   runtimeImages: boolean
 }
 export type ChatVisualIntent = ChatVisualIntentV1 | ChatVisualIntentV2
-export const DEFAULT_CHAT_VISUAL_INTENT_V2: ChatVisualIntentV2 = {
-  version: 2, characters: [], openingBackground: '',
-  style: characterInteractionText('zh-CN', 'chatPage113'), runtimeImages: true,
+export function createDefaultChatVisualIntentV2(locale: LangCode): ChatVisualIntentV2 {
+  return { version: 2, characters: [], openingBackground: '',
+    style: characterInteractionText(locale, 'chatPage113'), runtimeImages: true }
 }
+export const DEFAULT_CHAT_VISUAL_INTENT_V2 = createDefaultChatVisualIntentV2('zh-CN')
 
 function fail(message: string | SfProjectCopyFragment): never {throw ((sfErrorP0) => new SfProjectCopyError("/source_74ec1a2fbca12e59c6e63120", `[chat-visual-intent] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))}
 function exact(value: unknown, keys: string[]): Record<string, unknown> {
@@ -73,15 +75,15 @@ export function compileChatVisualIntentV1(value: unknown, content: FrozenInterac
 
 /** Deterministic input to the existing media transport. The provider sees
  * only descriptions explicitly written for pictures and technical rules. */
-export function createChatVisualRequirementsV1(value: unknown, content: FrozenInteractionRuntimeV2, openingBeatKey: string) {
+export function createChatVisualRequirementsV1(value: unknown, content: FrozenInteractionRuntimeV2, openingBeatKey: string, locale?: LangCode) {
   if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(openingBeatKey)) fail(new SfProjectCopyText("/source_2e9c65c5cd71d8bfae5deb3e",'画面缺少选定开场的导航标识'))
   compileChatVisualIntentV1(value, content)
   const intent = parseChatVisualIntentV1(value)
   if (intent.version !== 1) fail(new SfProjectCopyText("/source_21eea045cae315a5265498fa",'世界情境配图必须先完成角色与场景设计'))
-  return visualRequirementsForScene(intent, content.chatNarrative!.initialSituation.sceneKey, openingBeatKey)
+  return visualRequirementsForScene(intent, content.chatNarrative!.initialSituation.sceneKey, openingBeatKey, locale)
 }
 
-function visualRequirementsForScene(intent: ChatVisualIntentV1, sceneKey: string, openingBeatKey: string) {
+function visualRequirementsForScene(intent: ChatVisualIntentV1, sceneKey: string, openingBeatKey: string, locale?: LangCode) {
   const visual: Array<{
     artifactKey: string; mediaKind: 'character-pose' | 'background'; sceneTag: string; beatKey: string
     prompt: string; altText: string; width: number; height: number; palette: [string, string, string]
@@ -89,23 +91,26 @@ function visualRequirementsForScene(intent: ChatVisualIntentV1, sceneKey: string
   }> = intent.characters.map((character, index) => ({
     artifactKey: `media.visual.${String(index + 1).padStart(3, '0')}`, mediaKind: 'character-pose',
     sceneTag: sceneKey, beatKey: openingBeatKey,
-    prompt: character.description, altText: '作者指定外观的角色立绘', width: 768, height: 1024,
+    prompt: character.description, altText: formatProjectCopyText(locale, '/source_c42532c1cd05580ced81de61', '作者指定外观的角色立绘'), width: 768, height: 1024,
     palette: ['#112233', '#445566', '#ddeeff'], characterAnchorRefs: [character.characterKey],
-    hardConstraints: [...CHAT_PUBLIC_VISUAL_CONSTRAINTS_V1],
+    hardConstraints: chatPublicVisualConstraintsV1(locale),
   }))
   if (intent.openingBackground.trim()) visual.push({
     artifactKey: `media.visual.${String(visual.length + 1).padStart(3, '0')}`, mediaKind: 'background',
     sceneTag: sceneKey, beatKey: openingBeatKey,
-    prompt: intent.openingBackground, altText: '作者指定的开场背景', width: 1536, height: 1024,
+    prompt: intent.openingBackground, altText: formatProjectCopyText(locale, '/source_55dc1ee020d5611d625efa83', '作者指定的开场背景'), width: 1536, height: 1024,
     palette: ['#112233', '#445566', '#ddeeff'], characterAnchorRefs: [], hardConstraints: [],
   })
   return {schema: 'storyforge.product-media-requirements-artifact' as const, version: 2 as const, visual, audio: []}
 }
 
-export const CHAT_PUBLIC_VISUAL_CONSTRAINTS_V1 = [
-  '只按作者明确填写的公开外观绘制，不添加人物经历、秘密或剧情事件',
-  '单人立绘，完整保留人物头部与轮廓，不添加文字、边框或背景',
-].sort()
+export function chatPublicVisualConstraintsV1(locale?: LangCode) {
+  return [
+    formatProjectCopyText(locale, '/source_5579fcae5b20c0f70e0e333f', '只按作者明确填写的公开外观绘制，不添加人物经历、秘密或剧情事件'),
+    formatProjectCopyText(locale, '/source_894d1d532c1e98762abf0f27', '单人立绘，完整保留人物头部与轮廓，不添加文字、边框或背景'),
+  ].sort()
+}
+export const CHAT_PUBLIC_VISUAL_CONSTRAINTS_V1 = chatPublicVisualConstraintsV1()
 
 /** Only an explicit illustrated Brief enables production. A saved picture
  * draft alone does not authorize calls or turn historical text plans on. */
@@ -129,11 +134,11 @@ export function chatVisualMediaProfileV1(settings: ChatAuthoringSettings | undef
 
 /** Recheck the exact public payload immediately before the media transport.
  * Scene/beat IDs are subsequently checked against the selected opening. */
-export function assertChatVisualRequirementsV1(value: unknown, intent: ChatVisualIntent) {
+export function assertChatVisualRequirementsV1(value: unknown, intent: ChatVisualIntent, locale?: LangCode) {
   if (intent.version === 2) return // Exact design/source validation is performed by the V2 build tasks.
   const row = value as {visual?: Array<{sceneTag?: unknown; beatKey?: unknown}>}
   const first = row?.visual?.[0]
   if (typeof first?.sceneTag !== 'string' || typeof first.beatKey !== 'string') fail(new SfProjectCopyText("/source_36f0b2b3096471676df7eb84",'图片需求缺少开场标识'))
-  const expected = visualRequirementsForScene(intent, first.sceneTag, first.beatKey)
+  const expected = visualRequirementsForScene(intent, first.sceneTag, first.beatKey, locale)
   if (canonicalProductProductionJsonV2(value) !== canonicalProductProductionJsonV2(expected)) fail(new SfProjectCopyText("/source_4c1f0a3dbfdc40deb491af6c",'图片请求与作者公开画面描述不一致'))
 }

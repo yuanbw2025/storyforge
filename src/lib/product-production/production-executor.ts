@@ -8,13 +8,13 @@ import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-
 import type { LangCode } from '../../i18n/catalog'
 import type { MessageParams } from '../../i18n/types'
 import { productProductionText, parseProductInstructionLocaleV1, type ProductProductionKey } from '../../i18n/product-production'
-import {CHAT_DESIGNED_CHARACTER_CONSTRAINTS_V1, chatVisualDesignPromptV1, compileChatVisualDesignV1, type ChatVisualContextV1} from '../character-interaction/visual-design'
+import {chatDesignedCharacterConstraintsV1, chatVisualDesignPromptV1, compileChatVisualDesignV1, type ChatVisualContextV1} from '../character-interaction/visual-design'
 import {chatOpeningPerspectiveProductionPromptV1, chatOpeningPerspectiveReviewPromptV1, chatOpeningPerspectiveReviewSchemaV1, parseChatOpeningPerspectiveReviewV1} from '../character-interaction/opening-perspectives'
 import {chatOpeningRelationalReviewPromptV1, chatOpeningRelationalReviewSchemaV1} from '../character-interaction/opening-review-relations'
 import {chatOpeningProofReviewPromptV1, chatOpeningProofReviewSchemaV1, parseChatOpeningProofReviewV1} from '../character-interaction/opening-review-proof-citations'
 import {chatOpeningKeyedReviewPromptV1, chatOpeningKeyedReviewSchemaV1, parseChatOpeningKeyedReviewV1} from '../character-interaction/opening-review-keyed'
 import {assertChatOpeningReviewReferencesDeliveredV1, chatOpeningReviewReferencePromptV1, chatOpeningReviewReferenceSchemaV1, parseChatOpeningReferenceReviewV1} from '../character-interaction/opening-review-references'
-import {assertChatVisualRequirementsV1, CHAT_PUBLIC_VISUAL_CONSTRAINTS_V1} from '../character-interaction/visual-intent'
+import {assertChatVisualRequirementsV1, chatPublicVisualConstraintsV1} from '../character-interaction/visual-intent'
 import {executeChatMediaDeterministicTaskV1, verifyDesignedChatRequirementsV1, verifyChatSystemConfigV1} from './chat-media-tasks'
 import {createChatMediaReviewSourceV1} from '../character-interaction/media-selection'
 import {readChatMediaAuthorConfirmationV1} from './chat-media-authority'
@@ -3298,7 +3298,9 @@ export function parseProductMediaRequirementsArtifactV2(
         .map(character => [character.characterKey, character] as const)),
     ).values()]
     const requiredCharacterConstraints = brief.intent.productType === 'character-interaction'
-      ? [...(brief.characterChat?.version === 3 && brief.characterChat.visuals?.version === 2 ? CHAT_DESIGNED_CHARACTER_CONSTRAINTS_V1 : CHAT_PUBLIC_VISUAL_CONSTRAINTS_V1)] : [...new Set([
+      ? (brief.characterChat?.version === 3 && brief.characterChat.visuals?.version === 2
+        ? chatDesignedCharacterConstraintsV1(brief.instructionLocale)
+        : chatPublicVisualConstraintsV1(brief.instructionLocale)) : [...new Set([
       '保持角色身份、年龄段与核心视觉特征',
       ...(anchoredCharacters.length > 0
         ? anchoredCharacters.flatMap(character => [
@@ -3423,7 +3425,7 @@ export function parseProductMediaRequirementsArtifactV2(
   }
   if (brief.intent.productType === 'character-interaction' && visual.length) {
     if (brief.characterChat?.version !== 3 || !brief.characterChat.visuals) fail(new SfProjectCopyText("/source_5e9eebc162dfd353bbf423fc",'角色聊天缺少公开画面描述'))
-    assertChatVisualRequirementsV1(value, brief.characterChat.visuals)
+    assertChatVisualRequirementsV1(value, brief.characterChat.visuals, brief.instructionLocale)
   }
   return { schema: 'storyforge.product-media-requirements-artifact', version: 2, visual, audio }
 }
