@@ -1,8 +1,8 @@
-import { getLang } from '../i18n'
+import { getLang, type LangCode } from '../i18n'
 import { getProjectCopy } from '../i18n/project-copy-browser'
 import { ProjectCopyText, joinProjectCopyMessages, projectCopyErrorMessage, projectCopyParts, type ProjectCopyFragment } from '../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
-import { IS_MODEL_DISABLED_BUILD, IS_SHOWCASE, MODEL_DISABLED_NOTICE } from '../lib/showcase/policy'
+import { IS_MODEL_DISABLED_BUILD, IS_SHOWCASE } from '../lib/showcase/policy'
 import { streamCodex } from '../lib/ai/codex-transport'
 import { create } from 'zustand'
 import type { AIConfig, AIProvider, AIConfigPreset, EmbeddingConfig } from '../lib/types'
@@ -347,16 +347,21 @@ function presetConfig(config: AIConfig, rememberApiKey: boolean): AIConfig {
   return rememberApiKey ? { ...config } : { ...config, apiKey: '' }
 }
 
-function connectionMessage(detail: string | ProjectCopyFragment) {
-  if (typeof detail === 'string') return { message: detail }
-  const locale = getLang()
-  return { message: locale === 'zh-CN' ? detail.original : detail.formatNative(locale), detail }
+function connectionMessage(content: string | ProjectCopyFragment, includeLocalHint = false) {
+  if (typeof content === 'string') return { message: content }
+  const detail = {
+    formatNative(locale: LangCode) {
+      const message = locale === 'zh-CN' ? content.original : content.formatNative(locale)
+      return includeLocalHint ? message + getProjectCopy(locale).text('/source_cf2d8364b5b3873a62305ef0') : message
+    },
+  }
+  return { message: detail.formatNative(getLang()), detail }
 }
 
 export interface TestResult {
   ok: boolean
   message: string
-  detail?: ProjectCopyFragment
+  detail?: { formatNative(locale: LangCode): string }
   statusCode?: number
   duration?: number
 }
@@ -557,9 +562,9 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
 
   testConnection: async (): Promise<TestResult> => {
     const copy = getProjectCopy()
-    if (IS_MODEL_DISABLED_BUILD) return { ok: false, ...connectionMessage(IS_SHOWCASE
-      ? new ProjectCopyText('/source_221a8c66ded0b968e26fe030', MODEL_DISABLED_NOTICE)
-      : new ProjectCopyText('/source_3f1604cc64491799e3ad5de3', MODEL_DISABLED_NOTICE)) }
+    if (IS_MODEL_DISABLED_BUILD) return { ok: false, message: IS_SHOWCASE
+      ? copy.text('/source_221a8c66ded0b968e26fe030')
+      : copy.text('/source_3f1604cc64491799e3ad5de3') }
     const { config } = get()
     if (config.provider === 'codex') {
       const startedAt = Date.now()
@@ -657,14 +662,12 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
 
       const explanation = connectionExplanation(response.status, rawErrorMsg)
       const urlHint = warnings.length ? projectCopyParts([' ', joinProjectCopyMessages(warnings, ' ')]) : ''
-      const localHint = ['custom', 'ollama'].includes(config.provider)
-        ? new ProjectCopyText('/source_e2b36b73b1f0b0ee247e9f62', '；本地 OpenAI 兼容服务的 Base URL 通常应填到 /v1，例如 LM Studio: http://主机:1234/v1，Ollama: http://localhost:11434/v1')
-        : ''
-      const detail = projectCopyParts([rawErrorMsg, ...(explanation ? [' (', explanation, ')'] : []), urlHint, localHint])
-      const errorMsg = connectionMessage(detail).message
+      const includeLocalHint = ['custom', 'ollama'].includes(config.provider)
+      const detail = projectCopyParts([rawErrorMsg, ...(explanation ? [' (', explanation, ')'] : []), urlHint])
+      const errorMsg = connectionMessage(detail, includeLocalHint).message
 
       updateLog(log.id, { status: 'error', statusCode: response.status, duration, errorMessage: errorMsg, responseBody: bodyText.slice(0, 500) })
-      return { ok: false, ...connectionMessage(projectCopyParts(['❌ ', detail])), statusCode: response.status, duration }
+      return { ok: false, ...connectionMessage(projectCopyParts(['❌ ', detail]), includeLocalHint), statusCode: response.status, duration }
 
     } catch (err: unknown) {
       const duration = Date.now() - startTime

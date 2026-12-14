@@ -747714,13 +747714,13 @@
     ],
     [
       "domain:project-source",
-      "/source_e2b36b73b1f0b0ee247e9f62",
-      "；本地 OpenAI 兼容服务的 Base URL 通常应填到 /v1，例如 LM Studio: http://主机:1234/v1，Ollama: http://localhost:11434/v1",
-      "; the base URL for a local OpenAI-compatible service should usually end in /v1, for example LM Studio: http://主机:1234/v1, Ollama: http://localhost:11434/v1",
-      " ; l’URL de base d’un service local compatible avec OpenAI doit généralement se terminer par /v1, par exemple LM Studio : http://主机:1234/v1, Ollama : http://localhost:11434/v1",
-      "; die Basis-URL eines lokalen OpenAI-kompatiblen Dienstes sollte normalerweise auf /v1 enden, zum Beispiel LM Studio: http://主机:1234/v1, Ollama: http://localhost:11434/v1",
-      "; l’URL di base di un servizio locale compatibile con OpenAI dovrebbe di norma terminare con /v1, ad esempio LM Studio: http://主机:1234/v1, Ollama: http://localhost:11434/v1",
-      "; la URL base de un servicio local compatible con OpenAI normalmente debe terminar en /v1, por ejemplo, LM Studio: http://主机:1234/v1, Ollama: http://localhost:11434/v1"
+      "/source_cf2d8364b5b3873a62305ef0",
+      "；本地 OpenAI 兼容服务的 Base URL 通常应填到 /v1，例如 LM Studio: http://localhost:1234/v1，Ollama: http://localhost:11434/v1",
+      "; the base URL for a local OpenAI-compatible service should usually end in /v1, for example LM Studio: http://localhost:1234/v1, Ollama: http://localhost:11434/v1",
+      " ; l’URL de base d’un service local compatible avec OpenAI doit généralement se terminer par /v1, par exemple LM Studio : http://localhost:1234/v1, Ollama : http://localhost:11434/v1",
+      "; die Basis-URL eines lokalen OpenAI-kompatiblen Dienstes sollte normalerweise auf /v1 enden, zum Beispiel LM Studio: http://localhost:1234/v1, Ollama: http://localhost:11434/v1",
+      "; l’URL di base di un servizio locale compatibile con OpenAI dovrebbe di norma terminare con /v1, ad esempio LM Studio: http://localhost:1234/v1, Ollama: http://localhost:11434/v1",
+      "; la URL base de un servicio local compatible con OpenAI normalmente debe terminar en /v1, por ejemplo, LM Studio: http://localhost:1234/v1, Ollama: http://localhost:11434/v1"
     ],
     [
       "domain:project-source",

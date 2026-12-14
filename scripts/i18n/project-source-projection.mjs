@@ -31,6 +31,9 @@ export function projectSourceResources(table, selectedKeys) {
     for (const [index, locale] of LOCALES.entries()) {
       const value = row[index + 2]
       if (typeof value !== 'string' || !value.trim()) throw Error('I18N_PROJECT_TRANSLATION_MISSING')
+      // Only packaged product strings are checked here, before any user data is interpolated.
+      if (locale !== 'zh-CN' && /\p{Script=Han}/u.test(value)) throw Error('I18N_PROJECT_UNTRANSLATED_TEXT ' + locale + ':' + key)
+      if (/\/source_[0-9a-f]{24}/u.test(value)) throw Error('I18N_PROJECT_EXPOSED_KEY ' + locale + ':' + key)
       if (JSON.stringify(messageParameters(value)) !== JSON.stringify(parameters)) throw Error('I18N_PROJECT_PARAMETERS_CHANGED')
       Object.defineProperty(resources[locale][bucket], key, { value, enumerable: true })
     }

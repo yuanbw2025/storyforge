@@ -35,6 +35,16 @@ test('new imported pure consumers are projected before discovery refresh, while 
   } finally { fs.rmSync(root, {recursive:true,force:true}) }
 })
 
+test('rejects Chinese text inside translated examples and visible source keys in shipped copy', () => {
+  const edited = structuredClone(table)
+  edited.rows[1][4] = 'Exemple http://主机:1234/v1'
+  assert.throws(() => projectSourceResources(edited, [secondKey]), /I18N_PROJECT_UNTRANSLATED_TEXT fr/)
+  edited.rows[1][4] = 'Étiquette ' + key
+  assert.throws(() => projectSourceResources(edited, [secondKey]), /I18N_PROJECT_EXPOSED_KEY fr/)
+  // Other material in the source table is outside this projection.
+  assert.doesNotThrow(() => projectSourceResources(edited, [key]))
+})
+
 test('projects six columns once and renders a shared instruction without changing author text or JSON numbers', async () => {
   const { manifest, resources } = projection(), calls = []
   const service = createProjectCopyService(manifest, async (locale, bucket) => { calls.push([locale, bucket]); return resources[locale][bucket] })

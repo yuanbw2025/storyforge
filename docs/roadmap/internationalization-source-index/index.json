@@ -11,12 +11,12 @@
     "files": 26822,
     "chineseFiles": 14707,
     "projectFilesWithOccurrences": 2711,
-    "occurrences": 81391,
+    "occurrences": 81392,
     "newTableRows": 62268,
-    "reusedOccurrences": 51684,
+    "reusedOccurrences": 51725,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 13756,
-    "boundTableLookupOccurrences": 53461,
+    "bindingReviewOccurrences": 13716,
+    "boundTableLookupOccurrences": 53502,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 2156,
     "boundCanonicalPresentationOccurrences": 5092,
@@ -24,7 +24,7 @@
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 3007,
-    "retainedCodeTokens": 99766,
+    "retainedCodeTokens": 99840,
     "localeRuleReviewTokens": 824,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -1395,7 +1395,7 @@
     "historicalSnapshot": true,
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
-  "latestIncrementalRefresh": {
+  "previousIncrementalRefresh": {
     "baseCommit": "c7058902942818912efdbea07023bca6bc20ed86",
     "files": [
       {
@@ -2056,6 +2056,27 @@
           "occurrences": 0,
           "pending": 0,
           "bound": 0
+        }
+      }
+    ],
+    "wholeProjectRescanned": false
+  },
+  "latestIncrementalRefresh": {
+    "baseCommit": "fd85af062c187e88bc83f68b4641d3d2b9c5723b",
+    "files": [
+      {
+        "path": "src/stores/ai-config.ts",
+        "before": {
+          "sha256": "b1b0fc3727a06625316f9db87689ac1ddc1b2877ca2cd0be29c6d2bb9a5e2215",
+          "occurrences": 45,
+          "pending": 41,
+          "bound": 4
+        },
+        "after": {
+          "sha256": "3e3d380edb9294a255e551671659a40fb30568c3795e67839215c647815ac4b4",
+          "occurrences": 46,
+          "pending": 1,
+          "bound": 45
         }
       }
     ],

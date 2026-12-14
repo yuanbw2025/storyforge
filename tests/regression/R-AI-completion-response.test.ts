@@ -79,6 +79,25 @@ describe('HTTP 200 is not sufficient evidence of a usable model answer', () => {
     } finally { setLang('zh-CN') }
   })
 
+  it('renders the local endpoint example in each language without resending the probe', async () => {
+    const fetch = vi.fn(async () => new Response('test failure', { status: 400 }))
+    vi.stubGlobal('fetch', fetch)
+    useAIConfigStore.setState({ config: { ...config, provider: 'custom' } })
+    try {
+      await changeLanguage('en')
+      const result = await useAIConfigStore.getState().testConnection()
+      expect(result.statusCode).toBe(400)
+      for (const locale of ['en', 'fr', 'de', 'it', 'es'] as const) {
+        await changeLanguage(locale)
+        const message = result.detail?.formatNative(locale)
+        expect(message).toContain('test failure')
+        expect(message).toContain('http://localhost:1234/v1')
+        expect(message).not.toMatch(/\p{Script=Han}|\/source_/u)
+      }
+      expect(fetch).toHaveBeenCalledTimes(1)
+    } finally { setLang('zh-CN') }
+  })
+
   it('records successful text diagnostics without retaining the answer', async () => {
     const fetch = reply(completion('private-answer'))
     vi.stubGlobal('fetch', fetch)
