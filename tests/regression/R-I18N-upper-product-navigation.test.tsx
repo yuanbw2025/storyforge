@@ -2,6 +2,7 @@ import {act} from 'react'
 import {createRoot} from 'react-dom/client'
 import {MemoryRouter,Route,Routes,useLocation} from 'react-router'
 import {afterAll,afterEach,beforeAll,beforeEach,expect,it,vi} from 'vitest'
+import {productProductionText} from '../../src/i18n/product-production'
 import {changeLanguage} from '../../src/i18n'
 import {db} from '../../src/lib/db/schema'
 import {getUpperProductNavigation} from '../../src/i18n/upper-product-navigation'
@@ -24,7 +25,7 @@ vi.mock('../../src/components/community/CommunityPrototypeGallery',()=>({default
 vi.mock('../../src/pages/TtrpgCommunityPage',()=>({default:()=>null}))
 const oldUrl=location.href,oldAct=Reflect.get(globalThis,'IS_REACT_ACT_ENVIRONMENT')
 let host:HTMLDivElement,root:ReturnType<typeof createRoot>
-beforeAll(()=>{Reflect.set(globalThis,'IS_REACT_ACT_ENVIRONMENT',true);history.replaceState(null,'','/?i18nPreview=1');vi.stubGlobal('fetch',vi.fn(()=>{throw Error('NO_NETWORK_OR_MODEL')}))})
+beforeAll(()=>{Reflect.set(globalThis,'IS_REACT_ACT_ENVIRONMENT',true);history.replaceState(null,'','/');vi.stubGlobal('fetch',vi.fn(()=>{throw Error('NO_NETWORK_OR_MODEL')}))})
 beforeEach(async()=>{await db.delete();await db.open();await changeLanguage('en');host=document.createElement('div');document.body.append(host);root=createRoot(host)})
 afterEach(async()=>{await act(async()=>root.unmount());host.remove();await changeLanguage('zh-CN');db.close()})
 afterAll(()=>{expect(fetch).not.toHaveBeenCalled();vi.unstubAllGlobals();history.replaceState(null,'',oldUrl);if(oldAct===undefined)Reflect.deleteProperty(globalThis,'IS_REACT_ACT_ENVIRONMENT');else Reflect.set(globalThis,'IS_REACT_ACT_ENVIRONMENT',oldAct)})
@@ -42,6 +43,33 @@ it('retains all original Chinese navigation captions, canonical phase identities
   }
   for(const type of Object.keys(MODULE_CONTENT_TYPE_DEFINITIONS) as ModuleContentType[])expect(getModuleContentTypeDefinition(type)).toEqual(MODULE_CONTENT_TYPE_DEFINITIONS[type])
 })
+
+it('localizes blank town controls, leaving the typed name and cleared home field unchanged', async () => {
+  const before = await snapshot()
+  await act(async () => root.render(<MemoryRouter initialEntries={['/town/vision']}>
+    <DialogProvider><ToastProvider><Routes><Route path="/town/:pageId" element={<AiTownPage />} /></Routes></ToastProvider></DialogProvider>
+  </MemoryRouter>))
+  await settle(() => expect(host.querySelector('.town-name-field textarea')).not.toBeNull())
+  const [name, home] = host.querySelectorAll<HTMLTextAreaElement>('.town-settings textarea')
+  for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+    if (locale !== 'en') await act(async () => { await changeLanguage(locale) })
+    expect(name.value).toBe(productProductionText(locale, 'direction45'))
+    expect(home.value).toBe(productProductionText(locale, 'direction46'))
+  }
+  const input = (field: HTMLTextAreaElement, value: string) => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(field, value)
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+  await act(async () => input(name, 'Auteur 原文 {p0}'))
+  await act(async () => { await changeLanguage('fr') })
+  expect(name.value).toBe('Auteur 原文 {p0}')
+  expect(home.value).toBe(productProductionText('fr', 'direction46'))
+  await act(async () => input(home, ''))
+  await act(async () => { await changeLanguage('en') })
+  expect(home.value).toBe('')
+  expect(name.value).toBe('Auteur 原文 {p0}')
+  expect(await snapshot()).toEqual(before)
+}, 15000)
 
 it.each([
   {name:'avg',base:'avg',Page:AvgPage,child:'routes',childIndex:1},

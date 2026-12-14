@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { productProductionText } from '../../i18n/product-production'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
 import { db } from "../db/schema";
@@ -220,14 +222,15 @@ export function prepareAiTownBrief(scope: WorkspaceScope, revision: number): Pro
 export function prepareAiTownBrief(
   scope: WorkspaceScope,
   revision: number,
-  options: { includeSavedDraft: true },
+  options: { includeSavedDraft: true; locale?: LangCode },
 ): Promise<{ productionId: number; draft: AiTownAuthoringDraftV1 }>;
 export async function prepareAiTownBrief(
   scope: WorkspaceScope,
   revision: number,
-  options?: { includeSavedDraft: true },
+  options?: { includeSavedDraft: true; locale?: LangCode },
 ) {
   const includeSavedDraft = options?.includeSavedDraft === true;
+  const locale = options?.locale;
   const {
     consultProductProductionStartV1,
     compileProductProductionBriefV3,
@@ -243,6 +246,7 @@ export async function prepareAiTownBrief(
   const settings = settingsFromAiTownDraft(row);
   const sources = await consultProductProductionStartV1({
     scope,
+    locale,
     worldReleaseId: row.worldReleaseId,
   });
   const suggestion =
@@ -259,6 +263,7 @@ export async function prepareAiTownBrief(
   if (!work) throw new SfProjectCopyError("/source_f33e8626ec87f694779b0ac9", "作品不存在");
   const compiled = await compileProductProductionBriefV3({
     scope,
+    locale,
     worldReleaseId: row.worldReleaseId,
     suggestionKey: suggestion.suggestionKey,
     productType: "ai-town",
@@ -266,7 +271,7 @@ export async function prepareAiTownBrief(
     scale: "short-arc",
     visualLevel: settings.town.portraits || settings.town.locationCards ? "key-scenes" : "none",
     audioLevel: settings.town.ambientAudio ? "music-sfx" : "none",
-    playerRole: settings.town.playerName || "新居民",
+    playerRole: settings.town.playerName || productProductionText(locale ?? 'zh-CN', 'direction45'),
     openingSituation: settings.openingSituation || suggestion.openingConflict,
     aiTown: {...settings.town, townTitle:work.title},
     sourceSelection: selection,

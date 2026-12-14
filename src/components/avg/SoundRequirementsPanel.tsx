@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n'
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -118,7 +119,7 @@ const NAMES = { bgm: sfDisplayCopy.text("/source_3c3638bb300c2032fec39135"), amb
         await clearAvgSoundProductionDraftV1({ scope, expectedDraftRevision }); await onReload(); onNotice(new SfProjectCopyText("/source_89fcd7964795c867ee8c209f", '未进入演出的声音需求已清除，原始产物与记录保留。'))
       })}><SfProjectMessage id="/source_9273042253563a0198fd77a6" /></button>
     <button className="lf-action" disabled={locked || dirty || !saved || !avgSoundProductionExecutionReadyV1()} onClick={() => void onAction(async () => {
-      await prepareAvgAssemblyBriefV1({ scope, expectedDraftRevision }); await onReload(); onNotice(new SfProjectCopyText("/source_0e4abee596c7d3b1284db54e", '声音制作方案已保存，请到制作页核对后明确开始。'))
+      await prepareAvgAssemblyBriefV1({ scope, expectedDraftRevision, locale: getLang() }); await onReload(); onNotice(new SfProjectCopyText("/source_0e4abee596c7d3b1284db54e", '声音制作方案已保存，请到制作页核对后明确开始。'))
     })}><SfProjectMessage id="/source_8f8461462c984f813ddbf065" /></button></div>
   </section>
 }

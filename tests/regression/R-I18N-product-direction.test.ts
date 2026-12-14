@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import legacy from '../fixtures/i18n/product-direction-legacy-20261202.json'
-import { productProductionText, productProductionUiDisplay } from '../../src/i18n/product-production'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { createAiTownDraft, prepareAiTownBrief, selectAiTownWorld } from '../../src/lib/ai-town/authoring-service'
+import { defaultAiTownSettings, settingsFromAiTownDraft } from '../../src/lib/ai-town/authoring-contract'
+import { createAvgDraftV1, selectAvgWorldV1 } from '../../src/lib/avg/draft-service'
+import { saveAvgAuthorWorkspaceV1 } from '../../src/lib/avg/editor-service'
+import { prepareAvgAssemblyBriefV1 } from '../../src/lib/avg/assembly-service'
+import { avgAuthorWorkspaceFixture } from '../helpers/avg-author-stage-fixture'
+import { aiTownDefaultText, productProductionText, productProductionUiDisplay } from '../../src/i18n/product-production'
 import { db } from '../../src/lib/db/schema'
 import { suggestProductStartingPoints, draftProductProductionBriefV3, productStartingPointContentV1 } from '../../src/lib/product-production/consultation'
 import { parseProductProductionBriefV3 } from '../../src/lib/product-production/contracts'
@@ -28,6 +35,35 @@ it('keeps the legacy complete prompt exact and checks other columns without runn
     expect(wrapper.split(original)).toHaveLength(3)
   }
 })
+
+it('prepares town and visual novel instructions in English while retaining the supplied source and author text', async () => {
+  await prepareProjectCopyLocale('en')
+  const world = await seedCurrentProductWorld('Test world', { minimumCharacters: 4 })
+  const settings = defaultAiTownSettings()
+  const authored = 'Author 原文 {keep}'
+  Object.assign(settings.town, aiTownDefaultText('en'), { residentTarget: 4, playerName: '', homeConcept: authored })
+  const town = await createAiTownDraft(authored, settings)
+  const basis = await selectAiTownWorld(town.scope, 0, world.release.id!)
+  const result = await prepareAiTownBrief(town.scope, basis.revision, { includeSavedDraft: true, locale: 'en' })
+  const record = await db.productProductionBriefs.where('productionId').equals(result.productionId).last()
+  const brief = parseProductProductionBriefV3(record!.briefJson)
+  expect(brief.instructionLocale).toBe('en')
+  expect(brief.intent.playerRole).toBe(productProductionText('en', 'direction45'))
+  expect(brief.aiTown?.player.homeConcept).toBe(authored)
+  expect(brief.aiTown?.management.sharedProjectConcept).toBe(productProductionText('en', 'direction49'))
+  expect(brief.intent.openingSituation).toBe(brief.source.startingPoint.openingConflict)
+  expect(settingsFromAiTownDraft(result.draft)).toEqual(settings)
+
+  const visual = await createAvgDraftV1(authored)
+  const selected = await selectAvgWorldV1(visual.scope, 0, world.release.id!)
+  const saved = await saveAvgAuthorWorkspaceV1(visual.scope, selected.revision, avgAuthorWorkspaceFixture())
+  const details = await prepareAvgAssemblyBriefV1({ scope: visual.scope, expectedDraftRevision: saved.revision, locale: 'en' })
+  const prepared = parseProductProductionBriefV3(details.brief!.briefJson)
+  expect(prepared.instructionLocale).toBe('en')
+  expect(prepared.intent.forbiddenChanges).toEqual(['Source world is read-only'])
+  expect(prepared.source.worldContentHash).toBe(world.release.contentHash)
+  expect(brief.source.worldContentHash).toBe(prepared.source.worldContentHash)
+}, 20000)
 
 it('freezes one English S2 brief and round-trips its locale without changing source identity or author text', async () => {
   const owned = await seedCurrentProductWorld('Original world e\u0301')

@@ -82,11 +82,11 @@ export const NATIVE_NAVIGATION_CONSUMERS = [
   },
   {
     "path": "src/pages/TtrpgPage.tsx",
-    "sha256": "b49fecdb070e111d812a92a00ddb02d072cb4ba4d655ba100fafaa01cf02dd53"
+    "sha256": "c075189ffcd32f808d7fa20824adec10f3dc224f208ef52b5dcbeedc1ba43b31"
   },
   {
     "path": "src/pages/AiTownPage.tsx",
-    "sha256": "a12a9a1e0ce21f349eef58a24cbf3246bf408ea0df0d40a4802df43083cef839"
+    "sha256": "2dd3f79b14137392d2fb3e6feeee21d7aa5cb90d2349aa954218577f778fa451"
   },
   {
     "path": "src/i18n/module-content-type.ts",

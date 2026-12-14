@@ -4,7 +4,7 @@ import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-
 import type { MessageParams } from '../../i18n/types'
 import { getLang, useTranslation } from '../../i18n'
 import {
-  productProductionText, productProductionVisualLabel, productProductionLaneLabel, productProductionCommandLabel, type ProductProductionKey, productProductionMediaActionMessage, productProductionMediaModeLabel, productProductionMessage as notice,
+  aiTownDefaultText, productProductionText, productProductionVisualLabel, productProductionLaneLabel, productProductionCommandLabel, type ProductProductionKey, productProductionMediaActionMessage, productProductionMediaModeLabel, productProductionMessage as notice,
   productProductionUiDisplay, productProductionFailureDisplay, productProductionOriginalDiagnostic, ProductProductionUiError, type ProductProductionUiText, productProductionLabels, productProductionSourceFacets,
   productProductionSourceSummary, productProductionStatusLabel, productProductionArtifactLabel, productProductionTaskPresentation,
 } from '../../i18n/product-production'
@@ -424,7 +424,8 @@ export default function ProductProductionStudio(props: {
   const [textAdventureWizard, setTextAdventureWizard] = useState<TextAdventureProductionWizardValueV1>(
     () => createDefaultTextAdventureProductionWizardValueV1(initialProduct === 'text-adventure' ? 'short-arc' : 'scene'),
   )
-  const [aiTownSettings, setAiTownSettings] = useState<AiTownBriefSettingsV1>(DEFAULT_AI_TOWN_SETTINGS)
+  const [townInputs, setAiTownSettings] = useState<Partial<AiTownBriefSettingsV1>>({})
+  const aiTownSettings: AiTownBriefSettingsV1 = { ...DEFAULT_AI_TOWN_SETTINGS, ...aiTownDefaultText(lang), ...townInputs }
   const [draft, setDraft] = useState<ProductProductionBriefV3 | null>(null)
   const [briefRepairDraft, setBriefRepairDraft] = useState<{
     productionId: number

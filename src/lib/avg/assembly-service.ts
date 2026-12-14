@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { formatProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { parseProductInstructionLocaleV1, productProductionText, type ProductProductionKey } from '../../i18n/product-production'
 import { revalidateWorldSourcePurposeV1 } from '../world-engine/source-purpose-actions'
@@ -729,9 +729,10 @@ async function expectedBaselinePackageHash(details: ProductProductionDetailsV1) 
 }
 
 /** Prepare a reviewable Brief only. User start and per-artifact adoption remain explicit. */
-export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; expectedDraftRevision: number;
+export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; expectedDraftRevision: number; locale?: LangCode;
   imageRecovery?:AvgImageRecoveryV1; voiceRecovery?: AvgVoiceRecovery; visualPlanning?: AvgVisualPlanningDraftV4|AvgVisualPlanningDraftV5;
   visualStageContinuation?:{expectedBuildId:number;expectedBuildRevision:number} }) {
+  const locale = input.locale === undefined ? undefined : parseProductInstructionLocaleV1(input.locale)
   let draft = await readAvgDraftV1(input.scope)
   if (draft.revision !== input.expectedDraftRevision) throw new SfProjectCopyError("/source_6c63781e8d93260e881269a2", '[avg] 编辑草稿已变化，请刷新后再准备方案')
   let workspace = parseAvgAuthorWorkspaceV1(draft.editorJson)
@@ -966,10 +967,10 @@ export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; 
   const priorBrief = details.brief ? parseProductProductionBriefV3(details.brief.briefJson) : null
   if (priorBrief?.avgVisualPlanning && !visual&&!input.visualStageContinuation) throw new SfProjectCopyError("/source_a976c075704c73939cad858f", '[avg-visual-plan] 当前专业视觉方案不能按旧版组装重新解释')
   const sourceValue = priorBrief ?? await (async () => {
-    const suggestions = await suggestProductStartingPoints({ scope:input.scope,worldReleaseId:draft.worldReleaseId! })
+    const suggestions = await suggestProductStartingPoints({ scope:input.scope,worldReleaseId:draft.worldReleaseId!,locale })
     if (!suggestions.suggestions[0]) throw new SfProjectCopyError("/source_6b2aa760a6c81550e66a77d7", '[avg] 当前来源没有可用定向入口')
-    return draftProductProductionBriefV3({ scope:input.scope,worldReleaseId:draft.worldReleaseId!,
-      suggestionKey:suggestions.suggestions[0].suggestionKey,productType:'avg',scale:'scene',visualLevel:'none',audioLevel:'none',requiredFacts:[],forbiddenChanges:['源世界只读'] })
+    return draftProductProductionBriefV3({ scope:input.scope,worldReleaseId:draft.worldReleaseId!,locale,
+      suggestionKey:suggestions.suggestions[0].suggestionKey,productType:'avg',scale:'scene',visualLevel:'none',audioLevel:'none',requiredFacts:[],forbiddenChanges:[formatProjectCopyText(locale, '/source_0a0f053adb60119ede6eae70', '源世界只读')] })
   })()
   const { avgVisualPlanning: _priorVisual, avgSoundPlanning: _priorSound, avgAudioProcessing: _priorProcessing, ...sourceBrief } = sourceValue
   const assets = workspace.presentation.stage.assets

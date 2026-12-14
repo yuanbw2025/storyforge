@@ -249,7 +249,7 @@ export async function prepareTtrpgBrief(
   if (row.revision !== revision) throw new SfProjectCopyError("/source_f2da56722e5c8ac7cb6ea0b2", "方案已变化，请刷新");
   const settings = settingsFromTtrpgDraft(row);
   if (isTtrpgAuthoringSettingsV2(settings) && settings.runFormat === 'open') {
-    return prepareTtrpgOpenProductionBriefV3({ scope, revision })
+    return prepareTtrpgOpenProductionBriefV3({ scope, revision, locale })
   }
   assertTtrpgScriptedAuthoringSettings(settings);
   if (!row.worldReleaseId) throw new SfProjectCopyError("/source_d16873e8db5278f7edc36f91", "开始制作，需要一个世界引擎");
@@ -267,6 +267,7 @@ export async function prepareTtrpgBrief(
   );
   const sources = await consultProductProductionStartV1({
     scope,
+    locale,
     worldReleaseId: row.worldReleaseId,
   });
   const suggestion =
@@ -357,11 +358,12 @@ export async function prepareTtrpgBrief(
 
 /** Normal open S2 preparation: creates its own intent and SourcePlan without a scripted Brief. */
 export async function prepareTtrpgOpenProductionBriefV3(input: {
-  scope: WorkspaceScope; revision: number; commandId?: string
+  scope: WorkspaceScope; revision: number; commandId?: string; locale?: LangCode
   stagePolicyRevision?: 'revise-pending-stage-policy'
   openingRevision?: 'revise-pending-compatible-opening'
   authoringRevision?: 'revise-pending-authoring'
 }): Promise<number> {
+  const { locale } = input
   if (input.authoringRevision !== undefined && input.authoringRevision !== 'revise-pending-authoring' || input.authoringRevision && (input.openingRevision || input.stagePolicyRevision)) throw new SfProjectCopyError("/source_dae7dd2e5d0463588279334f", '完整方案修订需要独立的明确选择')
   if (input.openingRevision !== undefined && input.openingRevision !== 'revise-pending-compatible-opening' || input.openingRevision && input.stagePolicyRevision) throw new SfProjectCopyError("/source_8c94f7f78ae84a440526c79d", '兼容开局修订需要独立的明确选择')
   if (input.stagePolicyRevision !== undefined && input.stagePolicyRevision !== 'revise-pending-stage-policy') throw new SfProjectCopyError("/source_16d0f5201521e76b7c2e4fd3", '阶段条件修订需要本次明确选择')
@@ -404,12 +406,12 @@ export async function prepareTtrpgOpenProductionBriefV3(input: {
   const { hashProductProductionValueV2 } = await import('../product-production/hash')
   const { executeProductProductionCommand } = await import('../product-production/commands')
   const worldReference = await createWorldReferenceV1(draft.worldReleaseId)
-  const suggestions = await suggestProductStartingPoints({ scope, worldReleaseId: draft.worldReleaseId })
+  const suggestions = await suggestProductStartingPoints({ scope, worldReleaseId: draft.worldReleaseId, locale })
   const suggestion = suggestions.suggestions.find(item => item.suggestionKey === draft.suggestionKey)
     ?? suggestions.suggestions.find(item => item.recommendedProductTypes.includes('ttrpg'))
   if (!suggestion) throw new SfProjectCopyError("/source_26ebbeb1ffedbec221f43f93", 'open 世界没有可用起点')
   const selection = draft.selectionJson ? JSON.parse(draft.selectionJson) : suggestions.selectionDefaults[suggestion.suggestionKey]
-  const compiledCommon = await draftTtrpgOpenProductionCommonBriefV3({ scope, worldReleaseId: draft.worldReleaseId,
+  const compiledCommon = await draftTtrpgOpenProductionCommonBriefV3({ scope, worldReleaseId: draft.worldReleaseId, locale,
     suggestionKey: suggestion.suggestionKey, qualityProfile: settings.qualityProfile, scale: 'campaign',
     visualLevel: settings.wizard.maximumGeneratedAssets > 0 ? 'key-scenes' : 'none', audioLevel: 'none',
     playerRole: settings.playerRole, openingSituation: settings.openingSituation, sourceSelection: selection })

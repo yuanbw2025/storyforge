@@ -42,7 +42,7 @@
     "path": "src/i18n/message-contract.mjs",
     "sha256": "7a408b68cca42d91dac8dab01db411bd11ca0e07366601821e9a637ce9e0d58c"
   },
-  "generatorHash": "a34e6ef93a6e91756a067547f0355628c6f244cfef47f15b563512e00b000755",
+  "generatorHash": "825cb3a842472babb6a2c6f18304007834f5056f6c306eaaf57c8ef217d535c3",
   "locales": [
     "zh-CN",
     "en",
@@ -8766,11 +8766,11 @@
     },
     {
       "path": "src/pages/TtrpgPage.tsx",
-      "sha256": "b49fecdb070e111d812a92a00ddb02d072cb4ba4d655ba100fafaa01cf02dd53"
+      "sha256": "c075189ffcd32f808d7fa20824adec10f3dc224f208ef52b5dcbeedc1ba43b31"
     },
     {
       "path": "src/pages/AiTownPage.tsx",
-      "sha256": "a12a9a1e0ce21f349eef58a24cbf3246bf408ea0df0d40a4802df43083cef839"
+      "sha256": "2dd3f79b14137392d2fb3e6feeee21d7aa5cb90d2349aa954218577f778fa451"
     },
     {
       "path": "src/i18n/module-content-type.ts",
@@ -8868,11 +8868,11 @@
     },
     {
       "path": "src/pages/TtrpgPage.tsx",
-      "sha256": "b49fecdb070e111d812a92a00ddb02d072cb4ba4d655ba100fafaa01cf02dd53"
+      "sha256": "c075189ffcd32f808d7fa20824adec10f3dc224f208ef52b5dcbeedc1ba43b31"
     },
     {
       "path": "src/pages/AiTownPage.tsx",
-      "sha256": "a12a9a1e0ce21f349eef58a24cbf3246bf408ea0df0d40a4802df43083cef839"
+      "sha256": "2dd3f79b14137392d2fb3e6feeee21d7aa5cb90d2349aa954218577f778fa451"
     },
     {
       "path": "src/i18n/module-content-type.ts",

@@ -1,3 +1,5 @@
+import { getLang, useTranslation } from '../i18n'
+import { aiTownDefaultText, productProductionUiDisplay } from '../i18n/product-production'
 import { getProjectCopy as getRemainingCopy } from "../i18n/project-copy-browser"
 import { getUpperProductNavigation } from '../i18n/upper-product-navigation'
 import { ProjectCopyMessage as SfProjectMessage4 } from "../i18n/project-copy-react"
@@ -35,7 +37,7 @@ import {
   prepareAiTownBrief,
   saveAiTownSourceSelection,
 } from "../lib/ai-town/authoring-service";
-import { consultProductProductionStartV1 } from "../lib/product-production/service";
+import { consultProductProductionStartV1, productStartingPointContentV1 } from "../lib/product-production/service";
 import { listLocalWorldReferenceChoicesV1 } from "../lib/world-engine/reference-cache";
 import { updateWorkspace } from "../lib/workspace/works";
 import { scopeTransactionTables } from "../lib/workspace/scope";
@@ -151,7 +153,8 @@ export default function AiTownPage() {
     [busy, setBusy] = useState(false),
     [menu, setMenu] = useState(false),
     [innerMenu, setInnerMenu] = useState(false);
-  const [settings, setSettings] = useState(defaultAiTownSettings),
+  const { lang } = useTranslation()
+  const [formSettings, setSettings] = useState(defaultAiTownSettings),
     [title, setTitle] = useState(""),
     [dirty, setDirtyState] = useState(false),
     [search, setSearch] = useState("");
@@ -169,6 +172,11 @@ export default function AiTownPage() {
   const [basis, setBasis] = useState<EditingBasis | null>(null);
   const [editingTarget, setEditingTarget] = useState<Row | null>(null);
   const [formKey, setFormKey] = useState("new");
+  // Only a blank form has defaults. Loaded and retained settings already belong to the author.
+  const [newTownInputs, setNewTownInputs] = useState<Partial<ReturnType<typeof aiTownDefaultText>>>({})
+  const settings = useMemo(() => formKey === "new" && !editingTarget
+    ? { ...formSettings, town: { ...formSettings.town, ...aiTownDefaultText(lang), ...newTownInputs } }
+    : formSettings, [formKey, editingTarget, formSettings, lang, newTownInputs])
   const [committed, setCommitted] = useState<EditingFrame | null>(null);
   const retained = useRef(new Map<string, EditingFrame>());
   const [, refreshRetained] = useState(0);
@@ -213,6 +221,10 @@ export default function AiTownPage() {
     frameRef.current = frame;
     setFormKey(frame.key); setBasis(frame.basis); setEditingTarget(frame.target);
     setTitle(frame.title); setSettings(frame.settings); setDirtyState(frame.dirty);
+    if (frame.key === "new") {
+      const { playerName, homeConcept, sharedProjectConcept } = frame.settings.town
+      setNewTownInputs(frame.dirty ? { playerName, homeConcept, sharedProjectConcept } : {})
+    }
     // Source loading can have queued a newer selection in this React batch.
     // Preserving it means leaving those state queues untouched, not writing
     // the previous render's frameRef values back over the queued result.
@@ -324,6 +336,7 @@ export default function AiTownPage() {
     if (scope && row?.draft?.worldReleaseId)
       void consultProductProductionStartV1({
         scope,
+        locale: getLang(),
         worldReleaseId: row.draft.worldReleaseId,
       })
         .then((v) => {
@@ -540,6 +553,7 @@ export default function AiTownPage() {
   );
   const compile = () =>
     void run(async () => {
+      const locale = getLang()
       const isCurrent = currentAction();
       await saveSource();
       if (!isCurrent()) return;
@@ -559,7 +573,7 @@ export default function AiTownPage() {
         navigate(path("confirm", target));
         throw new SfProjectCopyError("/source_1e118ab4bbcd8c9b30c316fd", "需要一个世界引擎；配置已保存，请到世界引擎页选择版本");
       }
-      const prepared = await prepareAiTownBrief(targetScope, captured.basis.revision, { includeSavedDraft: true });
+      const prepared = await prepareAiTownBrief(targetScope, captured.basis.revision, { includeSavedDraft: true, locale });
       if (!isCurrent()) return;
       acknowledgeRevision(prepared.draft, captured, isCurrent);
       navigate(path("production", target, `&production=${prepared.productionId}`));
@@ -826,7 +840,13 @@ export default function AiTownPage() {
                               setDirty(true);
                             }}
                           />)}} /></label>
-                        <AuthorSettings settings={settings} page={page[0]} onChange={s=>{setSettings(s);setDirty(true)}}/>
+                        <AuthorSettings settings={settings} page={page[0]} onChange={(next, field) => {
+                          if (field && formKey === "new") {
+                            setNewTownInputs(previous => ({ ...previous, [field]: next.town[field] }))
+                          }
+                          setSettings(next)
+                          setDirty(true)
+                        }} />
                         <div className="avg-actions">
                           <button disabled={!canAuthor}
                             className="lf-action lf-action-primary"
@@ -954,7 +974,7 @@ export default function AiTownPage() {
                                     key={s.suggestionKey}
                                     value={s.suggestionKey}
                                   >
-                                    {s.title}
+                                    {productProductionUiDisplay(productStartingPointContentV1(s, 'title'), getLang())}
                                   </option>
                                 ))}
                               </select>)}} /></label>

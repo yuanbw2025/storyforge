@@ -1,3 +1,4 @@
+import { productProductionUiDisplay } from '../i18n/product-production'
 import { getLang } from "../i18n"
 import { getUpperProductNavigation } from '../i18n/upper-product-navigation'
 import { ProjectCopyText as SfFeedbackText2 } from "../i18n/project-copy-value"
@@ -44,7 +45,7 @@ import {
   prepareTtrpgOpenProductionBriefV3,
   saveTtrpgSourceSelection,
 } from "../lib/ttrpg/authoring-service";
-import { consultProductProductionStartV1 } from "../lib/product-production/service";
+import { consultProductProductionStartV1, productStartingPointContentV1 } from "../lib/product-production/service";
 import { listLocalWorldReferenceChoicesV1 } from "../lib/world-engine/reference-cache";
 import { updateWorkspace } from "../lib/workspace/works";
 import { exportProjectJSON, downloadJSON } from "../lib/export/json-export";
@@ -249,6 +250,7 @@ export default function TtrpgPage() {
     if (scope && row?.draft?.worldReleaseId)
       void consultProductProductionStartV1({
         scope,
+        locale: getLang(),
         worldReleaseId: row.draft.worldReleaseId,
       })
         .then((v) => {
@@ -438,7 +440,7 @@ export default function TtrpgPage() {
         throw new SfProjectCopyError("/source_1e118ab4bbcd8c9b30c316fd", "需要一个世界引擎；配置已保存，请到世界引擎页选择版本");
       }
       const id = revisionChoice
-        ? await prepareTtrpgOpenProductionBriefV3({ scope: targetScope, revision: latest.revision, ...(revisionChoice === 'revise-pending-stage-policy' ? { stagePolicyRevision: revisionChoice } : revisionChoice === 'revise-pending-authoring' ? { authoringRevision: revisionChoice } : { openingRevision: revisionChoice }) })
+        ? await prepareTtrpgOpenProductionBriefV3({ scope: targetScope, revision: latest.revision, locale, ...(revisionChoice === 'revise-pending-stage-policy' ? { stagePolicyRevision: revisionChoice } : revisionChoice === 'revise-pending-authoring' ? { authoringRevision: revisionChoice } : { openingRevision: revisionChoice }) })
         : await prepareTtrpgBrief(targetScope, latest.revision, locale);
       navigate(path("agent", target, `&production=${id}`));
       setNotice(settings.runFormat === 'open' ? new SfFeedbackText("/source_6d43a6aa1113e88b0c189ec3", '开放审查方案已保存，请核对并到制作页明确开始。') : new SfFeedbackText("/source_a2b55757b364d8e16c0cc756", '审查方案已保存，请比较提案并确认。尚未开始制作。'));
@@ -944,7 +946,7 @@ export default function TtrpgPage() {
                                     key={s.suggestionKey}
                                     value={s.suggestionKey}
                                   >
-                                    {s.title}
+                                    {productProductionUiDisplay(productStartingPointContentV1(s, 'title'), getLang())}
                                   </option>
                                 ))}
                               </select>)}} /></label>

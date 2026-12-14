@@ -15,6 +15,14 @@ export type ProductProductionKey = keyof typeof m0
 export function productProductionText(locale: LangCode, key: ProductProductionKey, params?: MessageParams): string {
   return displayTranslation(locale, () => resolveCatalogMessage(PRODUCT_PRODUCTION_MESSAGES, locale, key, params), { strict: import.meta.env.DEV })
 }
+/** Built-in text for a new town. Previously supplied settings keep their own values. */
+export function aiTownDefaultText(locale: LangCode) {
+  return {
+    playerName: productProductionText(locale, 'direction45'),
+    homeConcept: productProductionText(locale, 'direction46'),
+    sharedProjectConcept: productProductionText(locale, 'direction49'),
+  }
+}
 const text = productProductionText
 
 export function productProductionLabels(locale: LangCode): Record<ProductionProductKindV1, string> {
