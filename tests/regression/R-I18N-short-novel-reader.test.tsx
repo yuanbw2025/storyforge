@@ -1,5 +1,7 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
+import WorldDerivationActions from '../../src/components/world-engine/WorldDerivationActions'
 import ShortformPage from '../../src/pages/ShortformPage'
 import { DialogProvider } from '../../src/components/shared/Dialog'
 import { MemoryRouter } from 'react-router'
@@ -94,6 +96,32 @@ it('translates controls but reads and copies the original story with its metadat
   await act(async () => copy.click())
   expect(copies).toEqual([original])
 })
+
+it('renders the short-form label in world creation confirmations without starting either action', async () => {
+  const { project } = await createWorkspace({ name: 'A title {p0}', genres: [], description: '', targetWordCount: 5000, status: 'drafting' },
+    { kind: 'novel', novelProfile: 'short', locale: 'en' })
+  const onDerived = vi.fn()
+  await act(async () => {
+    await changeLanguage('en')
+    root.render(<DialogProvider><WorldDerivationActions project={project} onDerived={onDerived} /></DialogProvider>)
+  })
+  await until(() => expect(host.querySelectorAll('button')).toHaveLength(2))
+  const actions = [...host.querySelectorAll('button')]
+  const messages = ['/source_c0972f95904dec07f7ebc5ac', '/source_0850eeebeb409f0c33bd7f69'] as const
+  for (const [index, key] of messages.entries()) {
+    await act(async () => actions[index].click())
+    const dialog = host.querySelector('[role="dialog"]')!
+    for (const locale of SUPPORTED_LOCALES) {
+      await act(async () => { await changeLanguage(locale) })
+      const copy = projectCopyTranslator(locale)
+      expect(dialog.textContent).toContain(copy.text(key, { p0: copy.text('/source_16538a4e468ca31b54422139') }))
+      if (locale !== 'zh-CN') expect(dialog.textContent).not.toMatch(/\p{Script=Han}/u)
+    }
+    await act(async () => dialog.querySelector<HTMLButtonElement>('button[aria-label]')!.click())
+  }
+  expect(onDerived).not.toHaveBeenCalled()
+  expect(await db.projects.count()).toBe(1)
+}, 30000)
 
 it('updates an open short-form dialog without applying its input or changing the work', async () => {
   const name = 'Original {author}'
