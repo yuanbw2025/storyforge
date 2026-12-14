@@ -6,7 +6,7 @@ import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-va
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { readTtrpgOpenAudioDeskV1, prepareTtrpgOpenAudioUploadV1, prepareTtrpgOpenRetainedAudioV1, confirmTtrpgOpenAudioReviewV1,
   readTtrpgOpenAudioClipV1, readTtrpgOpenAudioTransitionsV1, ttrpgOpenAudioClipMatchesViewV1, type TtrpgOpenAudioDeskInputV1, type TtrpgOpenAudioDeskV1, type TtrpgOpenAudioReviewV1 } from '../../lib/ttrpg/open-audio-service'
 import type { TtrpgAudioAudienceV1, TtrpgAudioChannelV1 } from '../../lib/ttrpg/open-audio-runtime'
@@ -14,8 +14,9 @@ import type { TtrpgOpenAudioRequestV1 } from '../../lib/ttrpg/open-audio-contrac
 import TtrpgOpenAudioPlayer, { type TtrpgLocalAudioStopV1 } from './TtrpgOpenAudioPlayer'
 import { rememberTtrpgAudioPositionV1 } from '../../lib/ttrpg/open-audio-playback'
 import { createTtrpgAudioTransitionPlaybackV1 } from '../../lib/ttrpg/open-audio-transition-playback'
-import TtrpgOpenVoiceStudio from './TtrpgOpenVoiceStudio'
+import { useTranslation } from '../../i18n'
 
+const TtrpgOpenVoiceStudio = lazy(() => import('./TtrpgOpenVoiceStudio'))
 
 const audiences: Record<TtrpgAudioAudienceV1, string> = { get public() { return getSfNativeCaptionCopy().text("/source_7a73baf0ce9abe54e3b5011d") }, get party() { return getSfNativeCaptionCopy().text("/source_bf2a3a827a295fce11c9c870") }, get private() { return getSfNativeCaptionCopy().text("/source_237ee2bfd4076bf61d7a0c4d") }, get 'gm-only'() { return getSfNativeCaptionCopy().text("/source_9ab8b5dd3c9df866756d2b86") } }
 function duration(file: File, signal: AbortSignal): Promise<number | null> {
@@ -34,6 +35,7 @@ export default function TtrpgOpenAudioPanel(props: {
  const sfDisplayCopy=useSfDisplayCopy()
 const channels: Record<TtrpgAudioChannelV1, string> = { music: sfDisplayCopy.text("/source_3c3638bb300c2032fec39135"), ambience: sfDisplayCopy.text("/source_ddb3bf0b2a687927e8d86858"), sfx: sfDisplayCopy.text("/source_5e9d80d0e3c3953a8a5bc76a"), voice: sfDisplayCopy.text("/source_41318cd30bbc3cc22ed43940") }
 
+  const { t } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const { projectId, worldId, workId } = props.input.scope, { sessionId, viewerKey } = props.input
@@ -218,7 +220,9 @@ const channels: Record<TtrpgAudioChannelV1, string> = { music: sfDisplayCopy.tex
       {clipFailures[track.clipKey] && <><p role="status"><SfProjectMessage id="/source_8a1902983d2149e69be0908c" /></p><button onClick={() => { const clip = clips.current.get(track.clipKey); if (clip) URL.revokeObjectURL(clip.url); clips.current.delete(track.clipKey); setReload(value => value + 1) }}><SfProjectMessage id="/source_bf2e9c9380e9a0dedb0397de" /></button></>}
       {!retiring && view?.humanHost && <button disabled={working || props.busy || !view.canStop} onClick={() => void prepareSaved(track.sourceRef, 'stop')}><SfProjectMessage id="/source_15f6c403e2e4380c5c1d262e" params={{p0: (channels[track.channel])}} /></button>}
     </article> })}
-    {view?.humanHost && <TtrpgOpenVoiceStudio key={`${identity}:${view.authorizationRevision}`} input={input()} view={view} enabled={enabled&&!silenced} busy={props.busy} sequence={props.sequence} registerStop={registerVoiceStop} onChanged={props.onChanged}/>}
+    {view?.humanHost && <Suspense fallback={<span role="status">{t('common.loading')}</span>}>
+      <TtrpgOpenVoiceStudio key={`${identity}:${view.authorizationRevision}`} input={input()} view={view} enabled={enabled&&!silenced} busy={props.busy} sequence={props.sequence} registerStop={registerVoiceStop} onChanged={props.onChanged}/>
+    </Suspense>}
     {view?.humanHost && <details><summary><SfProjectMessage id="/source_2ef5044940875a02233bf9a9" /></summary>
       {view.unavailable && <p>{view.unavailable}</p>}
       {!pending && <fieldset disabled={working || props.busy || !view.canPlay}>

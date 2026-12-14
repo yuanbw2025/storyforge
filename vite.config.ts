@@ -68,12 +68,13 @@ const TTRPG_REPLAY_CHUNK_MODULES = {
   accounting: ['runtime-media-attempt-accounting'],
   mechanics: [
     'ability-ledger', 'action-economy', 'action-feedback', 'action-requirement',
-    'advancement', 'dice', 'world-time', 'open-narrative-envelope',
+    'advancement', 'dice', 'world-time', 'open-narrative-envelope', 'resolution', 'rule-pack',
+    'character-sheet', 'effect-plan', 'item-ledger',
   ],
   state: [
-    'campaign', 'campaign-v2', 'character-sheet',
-    'content-version', 'director-model', 'effect-plan',
-    'effect-runtime', 'frozen-facts', 'frozen-content-cache', 'item-ledger', 'media-contract',
+    'campaign', 'campaign-v2',
+    'content-version', 'director-model',
+    'effect-runtime', 'frozen-facts', 'frozen-content-cache', 'media-contract',
     'open-authorization', 'open-chaos', 'open-content-authoring', 'open-content-common',
     'open-content-predicates', 'open-content-references', 'open-content-situations', 'open-content-templates',
     'open-contract', 'open-contract-parse', 'context-trigger-contract', 'open-context-policy', 'open-model-purpose-contract', 'open-memory-contract', 'open-memory-receipt', 'open-model-memory-contract', 'open-brief-contract', 'open-memory-event-digest', 'open-memory-prefix-proof', 'open-private-choice-contract', 'open-coordination',
@@ -81,7 +82,7 @@ const TTRPG_REPLAY_CHUNK_MODULES = {
     'open-knowledge', 'open-knowledge-share', 'open-identity-knowledge-contract', 'open-kp-binding', 'open-kp-narration',
     'open-kp-receipt', 'open-model-calls', 'open-model-purpose', 'open-oracle-contract',
     'open-interaction', 'oracle', 'participants', 'predicate', 'pressure-runtime',
-    'private-guidance-model', 'resolution', 'rule-action-mechanical', 'rule-pack',
+    'private-guidance-model', 'rule-action-mechanical',
     'rule-pack-v2', 'run-format', 'runtime-state', 'session-facts',
     'situation-engine', 'open-session-situation-contract', 'open-session-situation-catalog',
     'character-mechanical-initialization', 'open-public-situation-authorization-contract', 'open-public-situation-request',
@@ -136,6 +137,11 @@ function manualChunkFor(moduleId: string): string | undefined {
   // Keep view-only leaf panels in small synchronous chunks. They depend on
   // React, display helpers and passive contracts, without owning runtime state
   // or adoption. No loading state or business boundary changes are introduced.
+  // Isolate the larger localized panels and validation messages so the shared
+  // authoring and player entries stay within their existing bundle budgets.
+  if (/\/src\/i18n\/domains\/(?:community-sharing|work-info)\/[^/]+\.json$/.test(id)) return 'i18n-work-and-sharing'
+  if (/\/src\/lib\/open-world\/(?:modules|runtime-package|product-config|mainline-recognition-runtime-contract)\.ts$/.test(id)) return 'open-world-module-contracts'
+  if (/\/src\/components\/text-game\/TextOpenWorld(?:InventoryPanel|CharacterPanel|CombatPanel)\.tsx$/.test(id)) return 'open-world-character-ui'
   if (id.endsWith('/src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx')) return 'open-world-crafting-ui'
   if (/\/src\/components\/ttrpg\/(?:TtrpgNarrationListeningSettings|TtrpgOpenVoiceAuditionPlayer|TtrpgOpenAudioPlayer)\.tsx$/.test(id)) return 'ttrpg-listening-ui'
   // These leaves do not import the table or open stores. The audio controller
