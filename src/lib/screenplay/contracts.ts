@@ -1,4 +1,5 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyError } from '../../i18n/project-copy-value'
+import { ScreenplayIssueListV1 } from '../../i18n/screenplay-diagnostics'
 import type { AdaptationProject, ScreenplayBlock, ScreenplayScene, WorkCharacterBinding } from '../types'
 import { assertAdaptationProjectInvariant } from '../adaptation/contracts'
 
@@ -104,5 +105,8 @@ export function validateScreenplaySceneV1(input: {
 
 export function assertValidScreenplaySceneV1(input: Parameters<typeof validateScreenplaySceneV1>[0]): void {
   const report = validateScreenplaySceneV1(input)
-  if (!report.valid) throw ((sfErrorP0) => new SfProjectCopyError("/source_126c27f6b3dc909372594c66", `[screenplay] ${sfErrorP0}`, {p0: sfErrorP0}))(`${(report.issues.filter(item => item.level === 'error').map(item => item.message).join('；'))}`)
+  if (!report.valid) {
+    const details = new ScreenplayIssueListV1(report.issues.filter(item => item.level === 'error'))
+    throw new ProjectCopyError('/source_126c27f6b3dc909372594c66', `[screenplay] ${details}`, { p0: details })
+  }
 }

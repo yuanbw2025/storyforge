@@ -1,3 +1,4 @@
+import { ProjectCopyFragment, readPreparedProjectCopy } from './project-copy-value'
 import type { LangCode } from './catalog'
 import type { MessageParams } from './types'
 import { LocalizedDomainError } from './domain-error'
@@ -74,17 +75,42 @@ export function screenplayOwnedDiagnosticTextV1(locale: LangCode, source: string
   // Unknown original diagnostics stay in the task evidence, not in system UI.
   return screenplayDiagnosticTextV1(locale,'validationFailure')
 }
-export function screenplayOwnedDiagnosticParamV1(source: string): (locale: LangCode) => string {
-  return locale => locale === 'zh-CN' ? source : source.split('；').map(part => screenplayOwnedDiagnosticTextV1(locale, part)).join('; ')
+type ScreenplayIssue = { code?: string; message: string; blockId?: string }
+
+// Format each validator result separately. A quoted character name can contain the join separator.
+export class ScreenplayIssueListV1 extends ProjectCopyFragment {
+  private readonly rows: readonly ScreenplayIssue[]
+  constructor(issues: readonly ScreenplayIssue[], private readonly showBlock = false) {
+    const rows = issues.map(({ code, message, blockId }) => ({ code, message, blockId }))
+    super(rows.map(row => (showBlock && row.blockId ? `[${row.blockId}] ` : '') + row.message).join('；'))
+    this.rows = rows
+  }
+  formatNative(locale: LangCode): string {
+    if (locale === 'zh-CN') return this.original
+    return this.rows.map(row => {
+      const prefix = this.showBlock && row.blockId ? `[${row.blockId}] ` : ''
+      const text = row.code === 'block-text'
+        ? readPreparedProjectCopy(locale).text('/source_dba385cb6a4ee013725bf159')
+        : screenplayOwnedDiagnosticTextV1(locale, row.message)
+      return prefix + text
+    }).join('; ')
+  }
+}
+
+export function screenplayOwnedDiagnosticParamV1(issues: readonly ScreenplayIssue[], showBlock = false): (locale: LangCode) => string {
+  const details = new ScreenplayIssueListV1(issues, showBlock)
+  return locale => details.formatNative(locale)
 }
 
 export class ScreenplayValidationErrorV1 extends LocalizedDomainError {
   declare readonly issues: readonly { message: string }[]
-  constructor(issues: readonly { message: string }[]) {
-    super(issues.map(issue => issue.message).join('；'))
-    Object.defineProperty(this, 'issues', { value: issues.map(issue => ({ message: issue.message })) })
+  declare readonly diagnostic: ScreenplayIssueListV1
+  constructor(issues: readonly ScreenplayIssue[]) {
+    const details = new ScreenplayIssueListV1(issues)
+    super(details.original, details)
+    Object.defineProperty(this, 'issues', { value: issues.map(({ message }) => ({ message })) })
   }
   formatNative(locale: LangCode): string {
-    return this.issues.map(issue => screenplayOwnedDiagnosticTextV1(locale, issue.message)).join(locale === 'zh-CN' ? '；' : '; ')
+    return this.diagnostic.formatNative(locale)
   }
 }

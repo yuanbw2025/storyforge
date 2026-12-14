@@ -6,9 +6,11 @@ import { changeLanguage, setLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { comicSourceChangeTextV1, comicChoiceTextV1 } from '../../src/i18n/comic-choice-labels'
 import { ComicMessageErrorV1, comicOwnedDiagnosticTextV1, comicDiagnosticTextV1 } from '../../src/i18n/comic-diagnostics'
-import { ScreenplayMessageErrorV1, screenplayDiagnosticLabelV1, screenplayOwnedDiagnosticTextV1 } from '../../src/i18n/screenplay-diagnostics'
+import { validateScreenplayBlocksV1 } from '../../src/lib/screenplay/contracts'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
+import { ScreenplayValidationErrorV1, screenplayOwnedDiagnosticParamV1, ScreenplayMessageErrorV1, screenplayDiagnosticLabelV1, screenplayOwnedDiagnosticTextV1 } from '../../src/i18n/screenplay-diagnostics'
 import { MotionMessageErrorV1, motionOwnedDiagnosticTextV1, motionDiagnosticTextV1 } from '../../src/i18n/motion-diagnostics'
-import { assertScreenplayReviewIssueCandidateV1 } from '../../src/lib/screenplay/production-contracts'
+import { assertScreenplayReviewIssueCandidateV1, assertScreenplayRewritePatchCandidateV1 } from '../../src/lib/screenplay/production-contracts'
 import type { AdaptationProject } from '../../src/lib/types'
 import ScreenplayPipelinePanel from '../../src/components/screenplay/ScreenplayPipelinePanel'
 import { DialogProvider } from '../../src/components/shared/Dialog'
@@ -104,6 +106,34 @@ it('renders the two stage counts and both empty-list rules without changing prot
     expect(optional.formatNative('en')).toContain('The array may be empty.')
     expect(required.formatNative('en')).toContain('At least one key is required.')
   } finally { setLang('zh-CN') }
+}, 30000)
+
+it('uses the same specific block error in the editor, draft repair and rewrite validation', async () => {
+  const blocks = [{ type: 'action' as const, id: 'b1', text: '' }]
+  const { issues } = validateScreenplayBlocksV1(blocks)
+  const editor = new ScreenplayValidationErrorV1(issues)
+  const detail = screenplayOwnedDiagnosticParamV1(issues, true)
+  const name = 'Renée；林 {p0}'
+  const original = `角色“${name}”尚未绑定到目标 Work。`
+  const quoted = screenplayOwnedDiagnosticParamV1([{ code: 'cast-binding', message: original }])
+  let rejection: unknown
+  try {
+    assertScreenplayRewritePatchCandidateV1({ sceneKey: 's1', expectedSceneRevision: 1, issueKeys: ['r1'], summary: 'A', blocks })
+  } catch (error) { rejection = error }
+  expect(rejection).toBeInstanceOf(ScreenplayMessageErrorV1)
+  try {
+    for (const locale of SUPPORTED_LOCALES) {
+      await changeLanguage(locale)
+      const expected = projectCopyTranslator(locale).text('/source_dba385cb6a4ee013725bf159')
+      expect(editor.formatNative(locale)).toBe(expected)
+      expect(detail(locale)).toBe(`[b1] ${expected}`)
+      expect((rejection as ScreenplayMessageErrorV1).formatNative(locale)).toContain(expected)
+      expect(quoted(locale)).toContain(name)
+      if (locale !== 'zh-CN') expect(quoted(locale).replace(name, '')).not.toMatch(/\p{Script=Han}/u)
+    }
+  } finally { setLang('zh-CN') }
+  expect(editor.message).toBe('块文本不能为空。')
+  expect(blocks[0].text).toBe('')
 }, 30000)
 
 it('resolves source changes by origin and preserves even a title matching a software message', () => {

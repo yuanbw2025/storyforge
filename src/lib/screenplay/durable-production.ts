@@ -256,7 +256,7 @@ function parseScene(value: unknown): asserts value is ScreenplaySceneCandidateV1
     if (Object.keys(block).some(key => !keys.includes(key))) throw new ScreenplayMessageErrorV1('msg_aad8429892')
   })
   const blockReport = validateScreenplayBlocksV1(value.blocks)
-  if (!blockReport.valid) throw new ScreenplayMessageErrorV1('msg_5c95a133aa', { p0: screenplayOwnedDiagnosticParamV1(String(blockReport.issues.filter(item => item.level === 'error').map(item => `${item.blockId ? `[${item.blockId}] ` : ''}${item.message}`).join('；'))) })
+  if (!blockReport.valid) throw new ScreenplayMessageErrorV1('msg_5c95a133aa', { p0: screenplayOwnedDiagnosticParamV1(blockReport.issues.filter(item => item.level === 'error'), true) })
 }
 
 export function parseScreenplayProfessionalPayloadV1(stage: ScreenplayProfessionalStageV1, value: unknown): ScreenplayProfessionalPayloadV1 {

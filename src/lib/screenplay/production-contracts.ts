@@ -100,7 +100,7 @@ export function assertScreenplayRewritePatchCandidateV1(value: unknown): asserts
   keyArray(value.issueKeys, 'RewritePatch.issueKeys'); text(value.summary, 'RewritePatch.summary', 20_000)
   if (!Array.isArray(value.blocks)) throw new ScreenplayMessageErrorV1('msg_e9231780b7')
   const report = validateScreenplayBlocksV1(value.blocks as ScreenplayRewritePatchCandidateV1['blocks'])
-  if (!report.valid) throw new ScreenplayMessageErrorV1('msg_4e5f73f134', { p0: screenplayOwnedDiagnosticParamV1(String(report.issues.filter(item => item.level === 'error').map(item => item.message).join('；'))) })
+  if (!report.valid) throw new ScreenplayMessageErrorV1('msg_4e5f73f134', { p0: screenplayOwnedDiagnosticParamV1(report.issues.filter(item => item.level === 'error')) })
 }
 
 export function assertCandidateBatchV1<T>(values: unknown, validate: (value: unknown) => asserts value is T, label: string, allowEmpty = false, max = 500): asserts values is T[] {
