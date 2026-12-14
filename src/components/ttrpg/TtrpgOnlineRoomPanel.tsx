@@ -39,7 +39,7 @@ import type { OnlineRoomMemberV1 } from "../../lib/online/room-authority";
 import { parseOnlineTtrpgRoomProjectionV1 } from "../../lib/online/ttrpg-projection";
 import {
   currentProductPlatformEnvironmentV1,
-  evaluateProductPlatformCapabilityV1,
+  productPlatformCapabilityViewV1,
 } from "../../lib/product-platform/capability-status";
 import TtrpgTabletopSurface from "./TtrpgTabletopSurface";
 import { parseTtrpgDiceExpressionV2 } from "../../lib/ttrpg/dice";
@@ -355,7 +355,7 @@ export default function TtrpgOnlineRoomPanel(props: {
     );
   }
 
-  const capabilityDecision = evaluateProductPlatformCapabilityV1(
+  const capabilityDecision = productPlatformCapabilityViewV1(lang,
     "online-authoritative-room",
     {
       environment: currentProductPlatformEnvironmentV1(),
@@ -373,10 +373,10 @@ export default function TtrpgOnlineRoomPanel(props: {
       >
         <div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_0fb5df46ff836042f5171e94" params={{p0: (<Wifi className="h-4 w-4 text-warning" />)}} /></div>
         <p className="mt-2 text-xs leading-5 text-text-muted">
-          {capabilityDecision.capability.reason}
+          {sfProjectCopy.text('/source_b77eff35bbabddd2e3cc2bf6')}
         </p>
         <p className="mt-2 text-[10px] text-warning">
-          {capabilityDecision.blockers.join("；")}
+          {capabilityDecision.notice}
         </p>
         <p className="mt-2 text-[10px] text-text-muted">
           <SfProjectMessage id="/source_813c5dc5c202e256d508fa57" /></p>

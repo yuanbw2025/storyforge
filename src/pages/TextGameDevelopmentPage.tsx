@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n'
 import {getProjectCopy as getSfHelperCopy} from "../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
@@ -26,7 +27,7 @@ import {
 import {
   currentAiGmBetaGatePassedV1,
   currentProductPlatformEnvironmentV1,
-  evaluateProductPlatformCapabilityV1,
+  productPlatformCapabilityViewV1,
 } from '../lib/product-platform/capability-status'
 import { updateWorkspace } from '../lib/workspace/works'
 import {
@@ -71,6 +72,7 @@ function adventurePages(): Record<string, { label: string; mode: PageMode; studi
 
 /** Product-owned S2/S3 production and runtime entry for the two text-game products. */
 export default function TextGameDevelopmentPage({ openWorld = false }: { openWorld?: boolean }) {
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const routeProduct = openWorld ? 'text-open-world' as const : 'text-adventure' as const
@@ -175,7 +177,7 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
     return () => { active = false }
   }, [encodedHandoff, navigate, params, routeProduct, setError])
 
-  const productionDecision = evaluateProductPlatformCapabilityV1('product-production-v3', {
+  const productionDecision = productPlatformCapabilityViewV1(lang, 'product-production-v3', {
     environment: currentProductPlatformEnvironmentV1(),
     experimentalProject: false,
     authorOptIn: project?.productPlatformOptIns?.productProductionV3 === true,
@@ -313,7 +315,7 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
               />
             : <div>
                 <h3><SfProjectMessage id="/source_dab4dcf4e753f30cc1264524" /></h3>
-                <p>{productionDecision.blockers.join('；')}</p>
+                <p>{productionDecision.notice}</p>
                 <button
                   className="lf-action"
                   disabled={!decision.enterable}

@@ -1,4 +1,4 @@
-import { getLang } from '../../i18n'
+import { getLang, useTranslation } from '../../i18n'
 import { formatProjectCopyText, ProjectCopyText as SfCampaignCopyText } from '../../i18n/project-copy-value'
 import { useProjectCopy as useSfDisplayCopy3 } from "../../i18n/project-copy-react"
 import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
@@ -108,7 +108,7 @@ import type { OnlineRoomJoinHandoffV1 } from "../../lib/online/http-transport";
 import {
   currentAiGmBetaGatePassedV1,
   currentProductPlatformEnvironmentV1,
-  evaluateProductPlatformCapabilityV1,
+  productPlatformCapabilityViewV1,
 } from "../../lib/product-platform/capability-status";
 import type {
   ProductRelease,
@@ -280,6 +280,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
 
   const sfProjectCopy2 = useSfProjectCopy2()
 
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const [frozen, setFrozen] = useState<FrozenCampaignView | null>(null);
@@ -890,7 +891,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
       setBusy(false);
     }
   };
-  const aiGmDecision = evaluateProductPlatformCapabilityV1("ttrpg-ai-gm", {
+  const aiGmDecision = productPlatformCapabilityViewV1(lang, "ttrpg-ai-gm", {
     environment: currentProductPlatformEnvironmentV1(),
     experimentalProject: aiExperimentEnabled,
     authorOptIn: false,
@@ -2798,7 +2799,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                         </div>
                         {!aiGmDecision.enabled && (
                           <div className="mt-2 rounded border border-warning/30 bg-warning/5 p-2 text-[10px] text-warning">
-                            <span>{aiGmDecision.blockers.join("；")}</span>
+                            <span>{aiGmDecision.notice}</span>
                             {!aiExperimentEnabled && (
                               <button
                                 type="button"
@@ -4069,7 +4070,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                       data-testid="ttrpg-ai-gm-capability-blocker"
                     >
                       <strong className="block"><SfProjectMessage id="/source_8eef01434d2b2931984e61e5" /></strong>
-                      <span>{aiGmDecision.blockers.join("；")}</span>
+                      <span>{aiGmDecision.notice}</span>
                       {!aiExperimentEnabled && (
                         <button
                           type="button"

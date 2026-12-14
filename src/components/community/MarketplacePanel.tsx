@@ -3,7 +3,7 @@ import { ProjectCopyText as SfPanelText } from "../../i18n/project-copy-value"
 import { preserveProjectUiMessage as preserveSfPanelMessage, type ProjectUiMessage as SfPanelUiMessage } from "../../i18n/project-message-state"
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
-import {getLang as getSfDisplayLocale} from "../../i18n"
+import { getLang as getSfDisplayLocale, useTranslation } from "../../i18n"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -46,7 +46,7 @@ import CommunitySafetyPanel from './CommunitySafetyPanel'
 import CommercialOperationsPanel from './CommercialOperationsPanel'
 import {
   currentProductPlatformEnvironmentV1,
-  evaluateProductPlatformCapabilityV1,
+  productPlatformCapabilityViewV1,
 } from '../../lib/product-platform/capability-status'
 
 type MarketplaceClientV1 = Pick<CommercialHttpClientV1,
@@ -120,6 +120,7 @@ export default function MarketplacePanel(props: {
     provenance: MarketplaceImportProvenanceV2
   }) => Promise<ProductRelease>
 }) {
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const canCreate = evaluateCurrentProductEntryV1('platform.marketplace').enterable
@@ -459,19 +460,18 @@ export default function MarketplacePanel(props: {
     setMessage(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_c1b99c9aef6bb8c8f10fa8bd", `《${sfFeedbackP0}》已撤回；已合法导出的本地副本不会被远程删除。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(listing.title)))
   })
 
-  const catalogDecision = evaluateProductPlatformCapabilityV1('release-catalog', {
+  const catalogDecision = productPlatformCapabilityViewV1(lang, 'release-catalog', {
     environment: currentProductPlatformEnvironmentV1(), experimentalProject: false, authorOptIn: false,
     onlineServiceConfigured: client != null, aiGmBetaGatePassed: false,
   })
   const selectedLocalRelease = localReleases.find(item => item.row.id === selectedReleaseId) ?? null
   const textAdventureCandidateReady = selectedLocalRelease?.productType !== 'text-adventure'
     || textAdventureCandidate?.releaseContentHash === selectedLocalRelease.row.contentHash
-  const rolloutBlockers = catalogDecision.blockers.filter(blocker => blocker !== '在线服务未配置')
-  if (rolloutBlockers.length > 0) {
+  if (catalogDecision.hasNotice) {
     return <section className="m-5 rounded-lg border border-warning/40 bg-warning/5 p-6" data-testid="marketplace-rollout-blocked">
       <div className="flex items-center gap-2 text-sm font-semibold text-text-primary"><SfProjectMessage id="/source_20ebd0f6db8875d1b676269a" params={{p0: (<ShieldAlert className="h-4 w-4 text-warning" />)}} /></div>
-      <p className="mt-2 max-w-3xl text-xs leading-6 text-text-secondary">{catalogDecision.capability.reason}</p>
-      <p className="mt-2 text-[10px] text-warning">{rolloutBlockers.join('；')}</p>
+      <p className="mt-2 max-w-3xl text-xs leading-6 text-text-secondary">{sfProjectCopy.text('/source_5f309e92115a939028c334b2')}</p>
+      <p className="mt-2 text-[10px] text-warning">{catalogDecision.notice}</p>
       <p className="mt-2 text-[10px] text-text-muted"><SfProjectMessage id="/source_bec1ff819a17b2b32e22fef8" /></p>
     </section>
   }

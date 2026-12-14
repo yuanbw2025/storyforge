@@ -1,3 +1,5 @@
+import { evaluateProductPlatformCapabilityV1, productPlatformCapabilityViewV1, type ProductPlatformCapabilityContextV1 } from '../../src/lib/product-platform/capability-status'
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { changeLanguage } from '../../src/i18n'
 import { getProjectCopy } from '../../src/i18n/project-copy-browser'
 import { act, createElement } from 'react'
@@ -139,6 +141,44 @@ describe('PLATFORM-1E · Marketplace product UI', () => {
   })
   afterEach(async () => { await act(async () => root.unmount()); host.remove(); await changeLanguage('zh-CN'); vi.unstubAllGlobals() })
   afterAll(() => db.close())
+
+  it('keeps production availability fixed and displays localized platform notices without reconnecting', async () => {
+    const context: ProductPlatformCapabilityContextV1 = {
+      environment: 'production', experimentalProject: false, authorOptIn: false,
+      onlineServiceConfigured: false, aiGmBetaGatePassed: false,
+    }
+    const original = evaluateProductPlatformCapabilityV1('release-catalog', context)
+    const network = vi.fn(() => { throw Error('UNEXPECTED_NETWORK') })
+    vi.stubGlobal('fetch', network)
+    vi.stubEnv('MODE', 'production')
+    vi.stubEnv('PROD', true)
+    vi.stubEnv('DEV', false)
+    try {
+      await changeLanguage('en')
+      await act(async () => root.render(createElement(MarketplacePanel, {})))
+      const panel = host.querySelector('[data-testid="marketplace-rollout-blocked"]')!
+      expect(panel.textContent).toContain('Environment production is not authorized')
+      for (const locale of SUPPORTED_LOCALES) {
+        await act(async () => { await changeLanguage(locale) })
+        const copy = getProjectCopy()
+        expect(host.querySelector('[data-testid="marketplace-rollout-blocked"]')).toBe(panel)
+        expect(panel.textContent).toContain(copy.text('/source_5f309e92115a939028c334b2'))
+        expect(panel.textContent).toContain(copy.text('/source_c077a43a31878b6a3f4d851d'))
+        expect(panel.textContent).not.toContain(copy.text('/source_6f2a470a9171430200af45dc'))
+        if (locale !== 'zh-CN') expect(panel.textContent).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+        for (const id of ['release-catalog', 'online-authoritative-room', 'product-production-v3', 'ttrpg-ai-gm', 'commerce-payments'] as const) {
+          const view = productPlatformCapabilityViewV1(locale, id, context)
+          expect(view.enabled).toBe(evaluateProductPlatformCapabilityV1(id, context).enabled)
+          expect(view.hasNotice).toBe(true)
+          if (locale !== 'zh-CN') expect(view.notice).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+        }
+        const local = productPlatformCapabilityViewV1(locale, 'release-catalog', { ...context, environment: 'development' })
+        expect(local).toMatchObject({ enabled: false, hasNotice: false, notice: '' })
+      }
+      expect(evaluateProductPlatformCapabilityV1('release-catalog', context)).toEqual(original)
+      expect(network).not.toHaveBeenCalled()
+    } finally { vi.unstubAllEnvs() }
+  }, 25_000)
 
   it('keeps a rejected English download and original catalog/input while its project warning switches display languages', async () => {
     history.replaceState(null, '', '/?i18nPreview=1')
