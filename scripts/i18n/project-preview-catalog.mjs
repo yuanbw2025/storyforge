@@ -18,6 +18,7 @@ const sha = value => createHash('sha256').update(value).digest('hex')
 // Exact authoring/navigation roles where the source registry lists several
 // existing translations. No first-match or runtime source-text lookup.
 const vocabulary = new Map([
+  ['剧本', ['core', '/nav/screenplay']], ['漫画', ['core', '/nav/comic']],
   ['世界引擎', ['core', '/nav/worldEngine']], ['作品', ['core', '/terms/work']],
   ['故事设计', ['domain:short-novel', '/storyDesign']], ['场景细纲', ['domain:detail-ui', '/title']],
   ['正文', ['domain:master-ui', '/domainProse']], ['故事线', ['domain:canon-context', '/table_storyArcs']],
