@@ -26,9 +26,9 @@ const reviewedConsumers={
   {path:'src/i18n/chat-action-instructions.ts',sha256:'017c75b11e4a7aec4beb52252d5cff201ed309a5d8e3cdcdf41bd9defd8b8510'},
   {path:'src/i18n/runtime-instructions.ts',sha256:'d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea'},
   {path:'src/i18n/chat-review-instructions.ts',sha256:'7208db2bd9af6762cfe7058e0814d5d7e0ef89fc42b47df9626ade0de2c1b4a5'},
-  {path:'src/lib/character-interaction/harness.ts',sha256:'157ee09b2a2b2e5d8fc5f2b202da7bcc42f4edb3be22aa2fe801ebd75c459738'},
+  {path:'src/lib/character-interaction/harness.ts',sha256:'e7d5cba15ed3d1a59987b9bc80581502372466ebaece845b55aa9897fc2397d1'},
   {path:'src/lib/character-interaction/action-choice-contract.ts',sha256:'2bddf14a3048ea76f7d53be4678c24e416ad63eafe2a1703239160c1689040a6'},
-  {path:'src/lib/character-interaction/situation-harness.ts',sha256:'74615e502004efbecfb661c65f6b8323ea6132381af6679dd113139f8ac69104'},
+  {path:'src/lib/character-interaction/situation-harness.ts',sha256:'46c731c462a43e03222fd1b17ca97166a34c4d2b53a001ab07f1bf6ee76a37f4'},
   {path:'src/lib/character-interaction/action-choice-harness.ts',sha256:'912c200a152a098d8990d260593c144839858f04676aa605403832f8a069e3ca'},
   {path:'src/lib/character-interaction/action-choice-message-evidence.ts',sha256:'8b9bb9b8c4cf100388a498b897d20afce2d086a38db73c10d6f14beefa4002f9'},
  ],
@@ -73,7 +73,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
   },
   {
     "path": "src/lib/node-authoring/field-producer.ts",
-    "sha256": "e0568117bbace613e97a264452e056425e9b2d349d6128e7322702b58c8d647e"
+    "sha256": "5f61eda0e1b43979310563249ac53e904de2e7e97648a9f7a48ff07b6ece26ba"
   }
 ],
 
