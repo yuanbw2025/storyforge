@@ -1,6 +1,6 @@
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, joinProjectCopyMessages, projectCopyErrorMessage } from "../../i18n/project-copy-value"
 import { ADVENTURE_V2_CORE_CAPABILITIES } from '../types'
 import { parseProductRuntimeDiceExpressionV1 } from '../product/runtime-dice'
 import type {
@@ -177,19 +177,22 @@ function validateHistoricalExpressionShape(value: string): void {
   if (!/^\d{1,3}d\d{1,4}(?:[+-]\d{1,7})?$/.test(value.trim().toLowerCase())) fail(((sfDetailP010)=>new SfProjectCopyText("/source_0ae6c1ceb264a028621c5d0b",`随机表达式无效:${sfDetailP010}`,{p0:sfDetailP010}))(sfCopyParameter(value)))
 }
 
-function adventureActionDiceFailureV1(action: AdventureActionDefinition): string | null {
+function adventureActionDiceFailureV1(action: AdventureActionDefinition): SfProjectCopyFragment | null {
   if (action.rule.kind !== 'random') return null
   try { parseProductRuntimeDiceExpressionV1(action.rule.expression); return null }
   catch (cause) {
-    return `行动 ${action.key} 的随机表达式 ${action.rule.expression} 不受当前冻结骰式执行器支持：${cause instanceof Error ? cause.message : String(cause)}`
+    const detail = projectCopyErrorMessage(cause) ?? (cause instanceof Error ? cause.message : String(cause))
+    return new SfProjectCopyText('/source_29a9845433ccbc01cc3f378e',
+      `行动 ${action.key} 的随机表达式 ${action.rule.expression} 不受当前冻结骰式执行器支持：${detail}`,
+      { p0: action.key, p1: action.rule.expression, p2: detail })
   }
 }
 
 /** Admission for newly produced content, using the exact parser that settles
  * formal actions. Validation never normalizes stored expressions or old hashes. */
 export function assertAdventureRuntimeDiceSupportV1(content: AdventureContent): void {
-  const errors = content.actions.map(adventureActionDiceFailureV1).filter((error): error is string => error !== null)
-  if (errors.length) fail(errors.join('；'))
+  const errors = content.actions.map(adventureActionDiceFailureV1).filter(error => error !== null)
+  if (errors.length) fail(joinProjectCopyMessages(errors, new SfProjectCopyText('/source_a1ca30adcc8772803d4eeba8', '；')))
 }
 
 export interface AdventureContentReport {
@@ -1022,24 +1025,54 @@ export function adventureNarrativeActionContext(
 }
 
 export function availableAdventureActions(content: AdventureContent, state: AdventureRuntimeState, narrativeVariables: Record<string, unknown> = {}): Array<{ action: AdventureActionDefinition; available: boolean; reason: string }> {
+  // Deterministic readers and replay evidence retain the original string contract.
+  return describeAdventureActionsV1(content, state, narrativeVariables).map(({ action, available, reason }) => ({
+    action, available, reason: String(reason),
+  }))
+}
+
+/** Keep fixed reasons renderable across language changes. Author messages pass through verbatim. */
+export function describeAdventureActionsV1(
+  content: AdventureContent,
+  state: AdventureRuntimeState,
+  narrativeVariables: Record<string, unknown> = {},
+) {
   return content.actions.filter(action => action.locationKey === state.currentLocationKey).map(action => {
     const diceFailure = adventureActionDiceFailureV1(action)
     if (diceFailure) return { action, available: false, reason: diceFailure }
     const available = (action.repeatable || !state.completedActionKeys.includes(action.key)) && action.requirements.every(item => adventureRequirementSatisfied(item, state, narrativeVariables, content))
-    let reason = available ? '' : action.unavailableText
+    let reason: string | SfProjectCopyFragment = available ? '' : action.unavailableText
     if (!available && content.version === 2) {
-      if (!action.repeatable && state.completedActionKeys.includes(action.key)) reason = '这个行动已经完成。'
+      if (!action.repeatable && state.completedActionKeys.includes(action.key)) reason = new SfProjectCopyText('/source_b99182ac45c8c4ac87c3eb05', '这个行动已经完成。')
       else {
         const missing = action.requirements.filter(item => !adventureRequirementSatisfied(item, state, narrativeVariables, content))
         const explanations = missing.map(item => {
           if (item.itemKey && !adventureRequirementSatisfied({ itemKey: item.itemKey, itemQuantity: item.itemQuantity, itemState: item.itemState }, state)) {
-            const title = content.items.find(value => value.key === item.itemKey)?.title ?? '任务物品'
+            const title = content.items.find(value => value.key === item.itemKey)?.title
+              ?? new SfProjectCopyText('/source_63ca26c86eb399e7cb49b2a8', '任务物品')
             const held = state.inventory.find(value => value.itemKey === item.itemKey && value.ownerKey === 'player' && value.state !== 'transferred')
-            if ((held?.quantity ?? 0) < (item.itemQuantity ?? 1)) return `需要${title} ×${item.itemQuantity ?? 1}`
-            return item.itemState === 'equipped' ? `需要先装备${title}` : item.itemState === 'carried' ? `需要先将${title}收回背包` : action.unavailableText
+            const quantity = item.itemQuantity ?? 1
+            if ((held?.quantity ?? 0) < quantity) {
+              return new SfProjectCopyText('/source_d209935e068ff9a8ef0c4916', `需要${title} ×${quantity}`, { p0: title, p1: quantity })
+            }
+            return item.itemState === 'equipped'
+              ? new SfProjectCopyText('/source_009b29e89da15da76b2bd353', `需要先装备${title}`, { p0: title })
+              : item.itemState === 'carried'
+                ? new SfProjectCopyText('/source_c139dc85af4b087fc52d23d3', `需要先将${title}收回背包`, { p0: title })
+                : action.unavailableText
           }
-          if (item.resourceKey && !adventureRequirementSatisfied({ resourceKey: item.resourceKey, resourceMinimum: item.resourceMinimum }, state)) return `需要${content.resources.find(value => value.key === item.resourceKey)?.title ?? '资源'}达到 ${item.resourceMinimum ?? 0}`
-          if (item.abilityKey && !adventureRequirementSatisfied({ abilityKey: item.abilityKey, abilityMinimum: item.abilityMinimum }, state, narrativeVariables, content)) return `需要${content.abilities.find(value => value.key === item.abilityKey)?.title ?? '能力'}达到 ${item.abilityMinimum ?? 0}`
+          if (item.resourceKey && !adventureRequirementSatisfied({ resourceKey: item.resourceKey, resourceMinimum: item.resourceMinimum }, state)) {
+            const title = content.resources.find(value => value.key === item.resourceKey)?.title
+              ?? new SfProjectCopyText('/source_dcb226c8f04b1d2f81a16fff', '资源')
+            const minimum = item.resourceMinimum ?? 0
+            return new SfProjectCopyText('/source_0fd8e447354004096c27ef2a', `需要${title}达到 ${minimum}`, { p0: title, p1: minimum })
+          }
+          if (item.abilityKey && !adventureRequirementSatisfied({ abilityKey: item.abilityKey, abilityMinimum: item.abilityMinimum }, state, narrativeVariables, content)) {
+            const title = content.abilities.find(value => value.key === item.abilityKey)?.title
+              ?? new SfProjectCopyText('/source_e17b900728b82b05f55d3b41', '能力')
+            const minimum = item.abilityMinimum ?? 0
+            return new SfProjectCopyText('/source_0fd8e447354004096c27ef2a', `需要${title}达到 ${minimum}`, { p0: title, p1: minimum })
+          }
           if (item.conditionKey && (item.conditionPresent ?? true) && !adventureRequirementSatisfied({ conditionKey: item.conditionKey, conditionPresent: true }, state)) {
             const objectiveEffect = content.actions.flatMap(candidate => {
               const effects = candidate.successEffects
@@ -1048,12 +1081,15 @@ export function availableAdventureActions(content: AdventureContent, state: Adve
             })[0]
             if (objectiveEffect?.op === 'complete-objective') {
               const objective = content.quests.find(quest => quest.key === objectiveEffect.questKey)?.objectives.find(value => value.key === objectiveEffect.objectiveKey)
-              if (objective) return `先完成：${objective.title}`
+              if (objective) return new SfProjectCopyText('/source_bad0bc4906d0ca970789a23e', `先完成：${objective.title}`, { p0: objective.title })
             }
           }
           return null
-        }).filter((value): value is string => value != null)
-        if (explanations.length) reason = [...new Set(explanations)].join('；')
+        }).filter(value => value != null)
+        if (explanations.length) {
+          const unique = new Map(explanations.map(value => [String(value), value]))
+          reason = joinProjectCopyMessages([...unique.values()], new SfProjectCopyText('/source_a1ca30adcc8772803d4eeba8', '；'))
+        }
       }
     }
     return { action, available, reason }

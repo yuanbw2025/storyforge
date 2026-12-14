@@ -15,7 +15,7 @@ import {
   recoverProductRuntimeCheckpointFromEventsV1,
   verifyProductRuntimeCheckpoint,
 } from '../lib/adventure/runtime-api'
-import { adventureNarrativeActionContext, availableAdventureActions } from '../lib/adventure/runtime'
+import { adventureNarrativeActionContext, describeAdventureActionsV1 } from '../lib/adventure/runtime'
 import { isAdventureActionPlayerVisible } from '../lib/adventure/player-experience'
 import {
   adoptAdventureRuntimeCandidateV1,
@@ -561,7 +561,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
 
 export function selectAdventureActions(state: AdventurePlayerState) {
   if (!state.selectedManifest || !state.runtimeState.adventure) return []
-  return availableAdventureActions(
+  return describeAdventureActionsV1(
     state.selectedManifest.adventure,
     state.runtimeState.adventure,
     adventureNarrativeActionContext(state.runtimeState.narrative),

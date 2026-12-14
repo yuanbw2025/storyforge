@@ -11,9 +11,9 @@ function fail(message: string | SfProjectCopyFragment): never {
   throw ((sfErrorP0) => new SfProjectCopyError("/source_d91feb01faa48f002072048f", `[ttrpg-dice] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-export function assertTtrpgDieSidesV2(value: unknown, label = '骰面'): number {
+export function assertTtrpgDieSidesV2(value: unknown, label?: string): number {
   if (!Number.isInteger(value) || Number(value) < TTRPG_DIE_SIDES_MIN_V2 || Number(value) > TTRPG_DIE_SIDES_MAX_V2) {
-    fail(((sfDetailP0,sfDetailP1,sfDetailP2)=>new SfProjectCopyText("/source_e510dc320fe250c4637d26f2",`${sfDetailP0}必须为 d${sfDetailP1}～d${sfDetailP2}`,{p0:sfDetailP0,p1:sfDetailP1,p2:sfDetailP2}))(sfCopyParameter(label),sfCopyParameter(TTRPG_DIE_SIDES_MIN_V2),sfCopyParameter(TTRPG_DIE_SIDES_MAX_V2)))
+    fail(((sfDetailP0,sfDetailP1,sfDetailP2)=>new SfProjectCopyText("/source_e510dc320fe250c4637d26f2",`${sfDetailP0}必须为 d${sfDetailP1}～d${sfDetailP2}`,{p0:sfDetailP0,p1:sfDetailP1,p2:sfDetailP2}))(label === undefined ? new SfProjectCopyText('/source_393eb768f01a21707fe19299', '骰面') : sfCopyParameter(label),sfCopyParameter(TTRPG_DIE_SIDES_MIN_V2),sfCopyParameter(TTRPG_DIE_SIDES_MAX_V2)))
   }
   return Number(value)
 }

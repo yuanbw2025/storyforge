@@ -1,6 +1,6 @@
 import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Product-owned deterministic runtime commands: adventure. */
-import { adventureNarrativeActionContext, availableAdventureActions, applyAdventureEffects, adventureEffectiveAbilityValue, adventureNarrativeProjection, adventureProgressionLevel } from "./runtime";
+import { adventureNarrativeActionContext, describeAdventureActionsV1, applyAdventureEffects, adventureEffectiveAbilityValue, adventureNarrativeProjection, adventureProgressionLevel } from "./runtime";
 import { db } from "../db/schema";
 import { applyProductRuntimeEvent, assertFormalRuntimeSourceUnchangedV1, commitNarrativeChoice, hashStateJson, normalizeCommandId, parseEventPayload, parseProductRuntimeState, readProductRuntimeState, readSessionEvents, replayProductRuntimeEvents, verifyFormalRuntimeSourceV1 } from "../product/runtime-core";
 import { buildProductRuntimeDiceResolutionV1, parseProductRuntimeDiceExpressionV1 } from "../product/runtime-dice";
@@ -508,7 +508,7 @@ export async function commitAdventureAction(
   ) {
     throw new SfProjectCopyError("/source_8f4a735d686dfc9236afde22", "[adventure] 实例 Product Release/Build 绑定无效。");
   }
-  const previewAvailable = availableAdventureActions(
+  const previewAvailable = describeAdventureActionsV1(
     adventureContent,
     previewState.adventure,
     adventureNarrativeActionContext(previewState.narrative),
@@ -590,7 +590,7 @@ export async function commitAdventureAction(
       ) {
         throw new SfProjectCopyError("/source_8f4a735d686dfc9236afde22", "[adventure] 实例 Product Release/Build 绑定无效。");
       }
-      const available = availableAdventureActions(
+      const available = describeAdventureActionsV1(
         adventureContent,
         projected.adventure,
         adventureNarrativeActionContext(projected.narrative),

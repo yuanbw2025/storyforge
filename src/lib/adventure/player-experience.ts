@@ -1,5 +1,5 @@
 import type { LangCode } from '../../i18n/catalog'
-import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import { formatProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type {
   AdventureActionDefinition,
   AdventureActionHistoryEntry,
@@ -11,13 +11,13 @@ import type {
 export interface AdventureActionAvailability {
   action: AdventureActionDefinition
   available: boolean
-  reason: string
+  reason: string | ProjectCopyFragment
 }
 
 export type AdventureSystemCommand = 'help' | 'status' | 'inventory' | 'skills' | 'quests' | 'history' | 'saves'
 
 export type AdventurePlayerCommandResult =
-  | { kind: 'action'; action: AdventureActionDefinition; available: boolean; reason: string }
+  | ({ kind: 'action' } & AdventureActionAvailability)
   | { kind: 'system'; command: AdventureSystemCommand }
   | { kind: 'unknown'; suggestions: string[] }
 

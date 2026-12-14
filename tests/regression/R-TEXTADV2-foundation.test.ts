@@ -1,10 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { preserveProjectUiMessage, projectUiMessageText } from '../../src/i18n/project-message-state'
+import { parseAdventurePlayerCommand } from '../../src/lib/adventure/player-experience'
 import {
+  assertAdventureRuntimeDiceSupportV1,
   adventureEffectiveAbilityValue,
   adventureRequirementSatisfied,
   applyAdventureEffects,
   availableAdventureStorylets,
   availableAdventureActions,
+  describeAdventureActionsV1,
   createInitialAdventureState,
   parseAdventureContent,
   qualifiedAdventureEndings,
@@ -444,6 +449,51 @@ describe('TEXTADV-2 · 通用文字冒险基座纵切面', () => {
       parentThroughSequence: damaged.throughSequence,
     })
     expect((await readProductRuntimeState(branch.id!)).adventure?.actionHistory).toHaveLength(1)
+  })
+
+  it('renders shared action requirements in the selected language without changing replay or author reasons', async () => {
+    const content = createTextAdventureFoundationContentV2()
+    const state = createInitialAdventureState(content, 'b'.repeat(64))
+    const base = content.actions.find(item => item.locationKey === state.currentLocationKey)!
+    const title = 'Amulet 护符 {p0}'
+    const note = 'An authored hint 原文 {p1}'
+    const item = content.items[0]
+    item.title = title
+    state.inventory = []
+    const need = { itemKey: item.key, itemQuantity: 2 }
+    content.actions = [
+      { ...base, key: 'missing', label: 'Wear amulet', requirements: [need, need, { resourceKey: 'energy', resourceMinimum: 7 }] },
+      { ...base, key: 'complete', repeatable: false, requirements: [] },
+      { ...base, key: 'custom', unavailableText: note, requirements: [{ narrativePath: 'unmet', narrativeEquals: true }] },
+      { ...base, key: 'invalid', rule: { kind: 'random', abilityKey: 'sense', expression: '1d101', difficulty: 9, costlySuccessFloor: null } },
+    ]
+    state.completedActionKeys = ['complete']
+    const before = JSON.stringify([content, state])
+    const view = describeAdventureActionsV1(content, state)
+    let invalid: unknown
+    try { assertAdventureRuntimeDiceSupportV1(content) } catch (error) { invalid = error }
+    if (!(invalid instanceof Error)) throw new Error('Expected unsupported dice to prevent publication')
+    const failure = preserveProjectUiMessage(invalid, invalid.message)
+    const replay = availableAdventureActions(content, state)
+    expect(replay).toEqual(view.map(entry => ({ ...entry, reason: String(entry.reason) })))
+    expect(replay.every(entry => !entry.available)).toBe(true)
+    expect(replay[0].reason).toBe(`需要${title} ×2；需要资源达到 7`)
+    expect(replay[2].reason).toBe(note)
+    const command = parseAdventurePlayerCommand('Wear amulet', view)
+    if (command.kind !== 'action') throw new Error('Expected an exact command match')
+    for (const locale of ['en', 'fr', 'de', 'it', 'es'] as const) {
+      await prepareProjectCopyLocale(locale)
+      const lines = view.map(entry => projectUiMessageText(entry.reason, locale))
+      expect(projectUiMessageText(command.reason, locale)).toBe(lines[0])
+      expect(lines[0].split(title)).toHaveLength(2)
+      expect(lines[0]).toContain('7')
+      expect(lines[2]).toBe(note)
+      expect(lines[3]).toContain('1d101')
+      expect(projectUiMessageText(failure, locale)).toContain(lines[3])
+      expect([lines[0].replace(title, ''), lines[1], lines[3]].join('')).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+      if (locale === 'en') expect(lines[1]).toBe('This action has already been completed.')
+    }
+    expect(JSON.stringify([content, state])).toBe(before)
   })
 
   it('可用行动闭集会隐藏未满足条件的移动，并为失败推进保留合法后续', () => {
