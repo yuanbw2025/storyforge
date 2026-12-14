@@ -15,7 +15,7 @@ import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectC
 
 import { useRef, useEffect, useState, useCallback, useMemo } from 'react'
 import { Loader2, RefreshCw, Download, Info, Settings2, Map } from 'lucide-react'
-import { generateMap, renderMap, STYLE_PRESET_LABELS } from '../../lib/world-map/engine'
+import { generateMap, renderMap } from '../../lib/world-map/engine'
 import { BIOMES } from '../../lib/world-map/engine/climate'
 import type {
   MapGenConfig, VoronoiMapData, MapStylePreset, LayerVisibility,
@@ -30,6 +30,35 @@ interface Props {
 
 // ── 图层名称 ──
 
+
+export function mapStyleLabels(copy: ReturnType<typeof useSfProjectCopy>): Record<MapStylePreset, string> {
+  return {
+    'topographic': copy.text('/source_37ffce0fa9ef37ed03a04ac4'),
+    'parchment': copy.text('/source_0b15056493d13b1f653dcd87'),
+    'watercolor': copy.text('/source_a62fd14d069b9cfa9c65fdb0'),
+    'dark': copy.text('/source_9a0001bca0cef1e762928be7'),
+    'clean': copy.text('/source_a050c31a774f164836f98804'),
+    'atlas': copy.text('/source_f643c5e8ebbe4055ec0625ed'),
+  }
+}
+
+export function mapBiomeLabels(copy: ReturnType<typeof useSfProjectCopy>): Record<number, string> {
+  return {
+    '0': copy.text('/source_eb2374358ee99f6d8bac0e0f'),
+    '1': copy.text('/source_f8d32dd401bb36d7e0955e79'),
+    '2': copy.text('/source_d7c74071270dc976bb9c3746'),
+    '3': copy.text('/source_c8564a1d9acfeab61f1f5088'),
+    '4': copy.text('/source_0c615fb7ad774b63419e2d02'),
+    '5': copy.text('/source_3af56fb6b13e5616a1471152'),
+    '6': copy.text('/source_985ab5d0d596150c2c180233'),
+    '7': copy.text('/source_79f0fc54df13d8b4922c3eca'),
+    '8': copy.text('/source_67ba51f47e1e4f1f205fe755'),
+    '9': copy.text('/source_b1a9b33767008cdec70526ae'),
+    '10': copy.text('/source_f45256ebe32487f5f97f7653'),
+    '11': copy.text('/source_b7c9a4940d9bfa8c20c6400f'),
+    '12': copy.text('/source_c06063869722a3de0bd3f5f5'),
+  }
+}
 
 export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange, readOnly = false }: Props) {
  const sfDisplayCopy=useSfDisplayCopy()
@@ -47,7 +76,8 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
   vignette: sfDisplayCopy.text("/source_da89443e202bc4778ed34de4"),
 }
 
-  useSfHelperLocale()
+  const { lang } = useSfHelperLocale()
+  const renderLocale = useRef(lang)
 
   const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -118,6 +148,7 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
           const renderScale = Math.min(dpr, 3)
           const offscreen = document.createElement('canvas')
           renderMap(offscreen, data, {
+            locale: renderLocale.current,
             scale: renderScale,
             kmPerPixel: kmPerPixelRef.current,
             stylePreset: stylePresetRef.current,
@@ -183,6 +214,7 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
     const dpr = window.devicePixelRatio || 1
     const offscreen = document.createElement('canvas')
     renderMap(offscreen, md, {
+      locale: renderLocale.current,
       scale: Math.min(dpr, 3),
       kmPerPixel: kmPerPixelRef.current,
       stylePreset: stylePresetRef.current,
@@ -191,6 +223,12 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
     offscreenRef.current = offscreen
     paint()
   }, [paint])
+
+  useEffect(() => {
+    if (lang === renderLocale.current) return
+    renderLocale.current = lang
+    if (layersRef.current.scaleBar) rerender()
+  }, [lang, rerender])
 
   useEffect(() => {
     if (!mapData) return
@@ -316,6 +354,7 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
       try {
         const exportCanvas = document.createElement('canvas')
         renderMap(exportCanvas, mapData, {
+          locale: lang,
           scale: 5, kmPerPixel: kmPerPixelRef.current,
           stylePreset: stylePresetRef.current, layers: layersRef.current,
         })
@@ -329,7 +368,7 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
         }, 'image/png')
       } catch { setExporting(false) }
     }, 50))
-  }, [mapData, exporting])
+  }, [mapData, exporting, lang])
 
   return (
     <div ref={containerRef} className="relative w-full h-full min-h-[400px] bg-[#1a1f2e] overflow-hidden">
@@ -418,7 +457,7 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
           <div className="mb-3">
             <label className="text-[10px] text-gray-400 block mb-1.5"><SfProjectMessage id="/source_afe95cac75c720b9f7894d40" /></label>
             <div className="grid grid-cols-2 gap-1">
-              {(Object.entries(STYLE_PRESET_LABELS) as [MapStylePreset, string][]).map(([k, v]) => (
+              {(Object.entries(mapStyleLabels(sfDisplayCopy)) as [MapStylePreset, string][]).map(([k, v]) => (
                 <button
                   key={k}
                   onClick={() => handleStyleChange(k)}
@@ -532,6 +571,7 @@ function MapLegend() {
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
+  const biomeLabels = mapBiomeLabels(sfProjectCopy)
 
   return (
     <div className="absolute bottom-14 left-3 bg-[#1e2230] rounded-lg shadow-xl border border-gray-700/50 p-3 max-h-[60vh] overflow-y-auto w-40 z-20">
@@ -546,7 +586,7 @@ function MapLegend() {
 
       <LegendSection title={sfProjectCopy.text("/source_2da0e52d0ff155e96bc8deb2")}>
         {BIOMES.filter(b => b.id > 0).map(b => (
-          <LegendColor key={b.id} color={b.color} label={b.name} />
+          <LegendColor key={b.id} color={b.color} label={biomeLabels[b.id]} />
         ))}
       </LegendSection>
 
