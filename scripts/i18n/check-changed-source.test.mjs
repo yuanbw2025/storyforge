@@ -176,6 +176,18 @@ async function withRepository(action) {
   finally { fs.rmSync(root, { recursive: true, force: true }) }
 }
 
+test('flags a dynamic resource key even with unchanged wording and accepts its repair', () => withRepository(async ({ root, write, commit, base }) => {
+  const file = 'src/label.ts'
+  const imports = "import {formatProjectCopyText as text} from './i18n/project-copy-value'\n"
+  write(file, imports + 'export const label = text(locale, key, "旧文案")\n')
+  const broken = commit()
+  await assert.rejects(checkChangedSource(root, base), /src\/label\.ts I18N_PROJECT_BINDING_KEY_INVALID/)
+  write(file, imports + 'export const label = text(locale, "/source_0123456789abcdef01234567", "旧文案")\n')
+  assert.equal((await checkChangedSource(root, broken, { worktree: true })).issues.length, 0)
+  write(file, imports + 'export const label = text(locale, "/source_0123456789abcdef01234567", original)\n')
+  await assert.rejects(checkChangedSource(root, broken, { worktree: true }), /I18N_PROJECT_BINDING_DIAGNOSTIC_DYNAMIC/)
+}))
+
 test('real Git merge-tree comparison ignores dirty editor bytes and distinguishes new, changed, removed and untracked files', () => withRepository(async ({ root, write, git, commit, base }) => {
   write('src/label.ts', 'export const label="修改文案"\n')
   write('src/new.ts', 'export const prompt="Write a short story"\n')

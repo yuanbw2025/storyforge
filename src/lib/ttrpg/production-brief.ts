@@ -1,6 +1,6 @@
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import type { LangCode } from "../../i18n/catalog"
-import { formatProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { formatProjectCopyText, readPreparedProjectCopy, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { TTRPG_DEFAULT_STARTING_TIER } from "./authoring-settings";
 import { db } from "../db/schema";
 import {
@@ -851,13 +851,12 @@ export async function ttrpgProductionContextV2(input: {
     ? builtInRuleFactories[origin](locale)
     : pack;
   const characters = brief.characters;
-  const useRuleDefault = locale && characters.startingLevelOrTier === TTRPG_DEFAULT_STARTING_TIER;
   return {
-    brief: useRuleDefault ? {
+    brief: locale && characters.startingLevelOrTier === TTRPG_DEFAULT_STARTING_TIER ? {
       ...brief,
       characters: {
         ...characters,
-        startingLevelOrTier: formatProjectCopyText(locale, "/source_396363381c7092757ccf783e", TTRPG_DEFAULT_STARTING_TIER),
+        startingLevelOrTier: readPreparedProjectCopy(locale).text("/source_396363381c7092757ccf783e"),
       },
     } : brief,
     rules: {

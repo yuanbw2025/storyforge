@@ -1,5 +1,5 @@
 import type { LangCode } from '../../i18n/catalog'
-import { formatProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
+import { formatProjectCopyText, readPreparedProjectCopy, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type {
   AdventureActionDefinition,
   AdventureActionHistoryEntry,
@@ -329,8 +329,11 @@ function eventChange(event: ProductRuntimeEvent, manifest: AdventureProductRunti
     const item = adventure.items.find(value => value.key === body.itemKey)
     const title = item?.title ?? String(body.itemKey ?? '')
     const equipped = body.state === 'equipped'
-    const key = equipped ? '/source_f6654b692bdd70c61caaa3d4' : '/source_dcab81575d770ddfd2cccc77'
-    return formatProjectCopyText(locale, key, `${equipped ? '装备' : '收起'}：${title}`, { p0: title })
+    if (locale === undefined) return `${equipped ? '装备' : '收起'}：${title}`
+    const copy = readPreparedProjectCopy(locale)
+    return equipped
+      ? copy.text('/source_f6654b692bdd70c61caaa3d4', { p0: title })
+      : copy.text('/source_dcab81575d770ddfd2cccc77', { p0: title })
   }
   if (event.type === 'adventure.resource.changed') {
     const definition = adventure.resources.find(item => item.key === body.resourceKey)
@@ -344,16 +347,23 @@ function eventChange(event: ProductRuntimeEvent, manifest: AdventureProductRunti
     const definition = adventure.conditions.find(item => item.key === body.conditionKey)
     const title = definition?.title ?? String(body.conditionKey ?? '')
     const applied = event.type === 'adventure.condition.applied'
-    const key = applied ? '/source_748be870000a11442e3a4867' : '/source_022b9d6e97a39be55daab24e'
-    return formatProjectCopyText(locale, key, `${applied ? '获得状态' : '解除状态'}：${title}`, { p0: title })
+    if (locale === undefined) return `${applied ? '获得状态' : '解除状态'}：${title}`
+    const copy = readPreparedProjectCopy(locale)
+    return applied
+      ? copy.text('/source_748be870000a11442e3a4867', { p0: title })
+      : copy.text('/source_022b9d6e97a39be55daab24e', { p0: title })
   }
   if (event.type === 'adventure.quest.accepted' || event.type === 'adventure.quest.completed' || event.type === 'adventure.quest.failed') {
     const quest = adventure.quests.find(item => item.key === body.questKey)
     const title = quest?.title ?? String(body.questKey ?? '')
-    const [key, verb] = event.type === 'adventure.quest.accepted' ? ['/source_a33193cd055b0be8ab21adba', '接受任务'] as const
-      : event.type === 'adventure.quest.completed' ? ['/source_19e5d7c8d7185d4e0aed00f1', '完成任务'] as const
-      : ['/source_6d4a3259908c20778098145b', '任务失败'] as const
-    return formatProjectCopyText(locale, key, `${verb}：${title}`, { p0: title })
+    if (locale === undefined) {
+      const verb = event.type.endsWith('accepted') ? '接受任务' : event.type.endsWith('completed') ? '完成任务' : '任务失败'
+      return `${verb}：${title}`
+    }
+    const copy = readPreparedProjectCopy(locale)
+    if (event.type === 'adventure.quest.accepted') return copy.text('/source_a33193cd055b0be8ab21adba', { p0: title })
+    if (event.type === 'adventure.quest.completed') return copy.text('/source_19e5d7c8d7185d4e0aed00f1', { p0: title })
+    return copy.text('/source_6d4a3259908c20778098145b', { p0: title })
   }
   if (event.type === 'adventure.quest.objective-updated') {
     const quest = adventure.quests.find(item => item.key === body.questKey)

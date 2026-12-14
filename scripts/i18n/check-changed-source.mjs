@@ -239,7 +239,19 @@ export async function checkChangedSource(root, base, { worktree = false } = {}) 
     const previous = prior.has(file) ? git(['show', baseCommit + ':' + file]) : null
     if (previous?.equals(bytes)) continue
     const decoded = decodeText(bytes), old = previous ? decodeText(previous) : null
-    if (code.test(file) && decoded) ts ??= (await import('typescript')).default
+    if (code.test(file) && decoded) {
+      ts ??= (await import('typescript')).default
+      // Check the resulting consumer, including edits that only change the key
+      // expression. Parsing the old binding would prevent fixing invalid code.
+      if (decoded.text.includes('project-copy')) {
+        const { collectProjectCopyBindings } = await import('./project-copy-bindings.mjs')
+        try {
+          collectProjectCopyBindings(ts.createSourceFile(file, decoded.text, ts.ScriptTarget.Latest, true))
+        } catch (error) {
+          throw new Error(file + ' ' + (error instanceof Error ? error.message : String(error)))
+        }
+      }
+    }
     const extract = /** @param {string} text */ text => code.test(file) && ts ? codeLiterals(file, text, ts) : textLiterals(text)
     const added = decoded ? addedLiterals(old ? extract(old.text) : [], extract(decoded.text)) : [{ hash: sha(bytes), line: 1, kind: 'binary-or-encoding-review' }]
     row.added = added.length
