@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { canonicalStringify } from '../agent/run/hash'
@@ -7,10 +8,10 @@ import { estimateTtrpgOpenProductionTextV3, TTRPG_OPEN_WIRE_ESTIMATION_V3,
 import * as p from './open-contract-parse'
 
 /** A pre-dispatch refusal; it never represents a sent, failed or unknown call. */
-export class TtrpgOpenInputBudgetErrorV1 extends Error {
+export class TtrpgOpenInputBudgetErrorV1 extends LocalizedFailure {
   readonly code = 'ttrpg-open-input-budget-exhausted'
   constructor(inputTokens: number, outputTokens: number, remainingTokens: number) {
-    super(`[ttrpg-open-input] 完整请求超过剩余硬预算（输入预留 ${inputTokens}，输出预留 ${outputTokens}，剩余 ${remainingTokens}）；既有进度已保存`)
+    super(new FailureMessage('/source_4e769822bdf1477447e2f629', `[ttrpg-open-input] 完整请求超过剩余硬预算（输入预留 ${inputTokens}，输出预留 ${outputTokens}，剩余 ${remainingTokens}）；既有进度已保存`, { p0: inputTokens, p1: outputTokens, p2: remainingTokens }))
     this.name = 'TtrpgOpenInputBudgetErrorV1'
   }
 }

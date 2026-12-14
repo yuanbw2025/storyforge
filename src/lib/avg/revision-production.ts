@@ -64,14 +64,10 @@ export async function prepareAvgRevisionV1(input: {
     runtimePackage: pkg,
     brief: prior,
   });
-  if (!quality.passed)
-    throw new Error(
-      "修订未通过检查：" +
-        quality.gates
-          .filter((g) => !g.passed)
-          .map((g) => g.gateId)
-          .join("、"),
-    );
+  if (!quality.passed) {
+    const gates = quality.gates.filter((g) => !g.passed).map((g) => g.gateId).join("、");
+    throw new SfProjectCopyError('/source_03e620fb202e7bcb2305a62b', `修订未通过检查：${gates}`, {p0: gates});
+  }
   // Verify every referenced immutable blob belongs to this Work before persisting the revision.
   for (const asset of pkg.presentation?.assets ?? []) {
     if(!asset.license.trim()||!asset.source.trim())throw ((sfErrorP03) => new SfProjectCopyError("/source_98c06b2c9f2b9dda06519c17", `素材缺少来源或授权说明：${sfErrorP03}`, {p0: sfErrorP03}))(`${(asset.name)}`)
@@ -343,11 +339,10 @@ export async function runAvgRevisionV1(input: {
       runtimePackage: pkg,
       brief,
     });
-    if (!quality.passed)
-      throw new Error(
-        "AVG 修订验收失败：" +
-          JSON.stringify(quality.gates.filter((g) => !g.passed)),
-      );
+    if (!quality.passed) {
+      const gates = JSON.stringify(quality.gates.filter((g) => !g.passed));
+      throw new SfProjectCopyError('/source_899b8bd9d73bb21e6700d261', `AVG 修订验收失败：${gates}`, {p0: gates});
+    }
     const packageHash = await hashProductProductionValueV2(pkg);
     const report: ProductBuildQualityReportV1 = {
       schema: "storyforge.product-build-quality-report",

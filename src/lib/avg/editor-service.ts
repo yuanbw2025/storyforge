@@ -151,7 +151,10 @@ async function importAvgMedia(input: AvgMediaImportInputV1, decode: boolean) {
         environment: { browserName: 'browser', browserVersion: navigator.userAgent, platform: navigator.platform,
           viewport: { width: window.innerWidth, height: window.innerHeight } } });
       const probe = result.assets[0];
-      if (!probe || probe.status !== 'decoded') throw new Error('素材实际解码失败：' + (probe?.failureCode ?? 'unknown'));
+      if (!probe || probe.status !== 'decoded') {
+        const failure = probe?.failureCode ?? 'unknown';
+        throw new SfProjectCopyError('/source_57788c2422792e517cc8cb34', `素材实际解码失败：${failure}`, {p0: failure});
+      }
       asset.width = probe.decodedWidth; asset.height = probe.decodedHeight; asset.durationMs = probe.decodedDurationMs;
       if (isAudio && (!Number.isFinite(asset.durationMs) || asset.durationMs! <= 0 || asset.durationMs! > 600_000)) throw new SfProjectCopyError("/source_55748b7231120988242ee597", '音频时长需为 0～600 秒');
       if (!isAudio && (!Number.isSafeInteger(asset.width) || !Number.isSafeInteger(asset.height) || asset.width! < 1 || asset.height! < 1)) throw new SfProjectCopyError("/source_7f8b3dc1ae441fe82ba2d411", '图片实际尺寸无效');

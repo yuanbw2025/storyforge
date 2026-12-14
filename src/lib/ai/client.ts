@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ContextMaterialAllocationV2, ExplicitAuthorConsumptionConstraintsV2, ModelCapacityFactsV2 } from '../types/agent-run'
@@ -746,9 +747,9 @@ export interface AIRequestEvidenceV2 {
   forecastBasis: 'source-token-estimate-v1'
   sentParameters: Record<string, unknown>
 }
-export class PreparedRequestStoppedV2 extends Error {
+export class PreparedRequestStoppedV2 extends LocalizedFailure {
   constructor(readonly visibleObservation: PublicAIResponseV2, readonly cause: unknown) {
-    super('冻结请求已停止；保留已观察原答与持久化前缀，不自动重发。')
+    super(new FailureMessage('/source_31a149c638eacf6db839f28b', '冻结请求已停止；保留已观察原答与持久化前缀，不自动重发。'))
     this.name = 'PreparedRequestStoppedV2'
   }
 }

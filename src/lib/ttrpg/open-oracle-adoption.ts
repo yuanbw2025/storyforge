@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage, projectCopyErrorMessage as capturedCause } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Reconcile a real E5 into the Instance Harness; this function never writes another runtime fact. */
 import { db } from '../db/schema'
@@ -14,10 +15,11 @@ import { createVerificationReceiptV1, parseVerificationReceiptV1, verifyVerifica
 import { AgentRunArtifactStoreError, recordAgentRunArtifactV1, readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 
 const ORACLE_VERIFIER = 'ttrpg-open-oracle-interpret-v1'
-export class TtrpgOpenOracleReceiptPendingError extends Error {
+export class TtrpgOpenOracleReceiptPendingError extends LocalizedFailure {
   readonly code: string
   constructor(readonly sessionId: number, readonly eventSequence: number, readonly runId: number, cause: unknown, kind: 'fact' | 'review' = 'fact') {
-    super(`确认已提交，但终验回执尚未完成；请恢复回执。${cause instanceof Error ? cause.message : ''}`)
+    const detail = capturedCause(cause) ?? (cause instanceof Error ? cause.message : '')
+    super(new FailureMessage('/source_57580c984ed1bb76146abf99', `确认已提交，但终验回执尚未完成；请恢复回执。${detail}`, { p0: detail }))
     this.name = 'TtrpgOpenOracleReceiptPendingError'
     this.code = `oracle-${kind}-committed-receipt-pending`
   }

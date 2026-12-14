@@ -166,7 +166,7 @@ export async function openCurrentSchema(): Promise<CurrentSchemaState> {
   if (db.verno !== STORYFORGE_SCHEMA_VERSION
     || db.backendDB().version !== STORYFORGE_SCHEMA_VERSION * 10) {
     db.close()
-    throw new Error('[schema] 只支持当前 schema v' + STORYFORGE_SCHEMA_VERSION)
+    throw new SfProjectCopyError('/source_7fdd7d9333c7be805de5b6ab', `[schema] 只支持当前 schema v${STORYFORGE_SCHEMA_VERSION}`, {p0: STORYFORGE_SCHEMA_VERSION})
   }
   const tables = db.tables.map(table => table.name).sort()
   const expected = [...REQUIRED_TABLES].sort()

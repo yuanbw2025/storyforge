@@ -37,9 +37,12 @@ export async function readAvgSoundPlanningExecutionSourcesV1(input: ProductProdu
   }
   if (assembled.text !== input.contextText || assembled.overBudgetAfterTrim || normal.segments.length !== 1
     || canonicalProductProductionJsonV2(normal.included) !== canonicalProductProductionJsonV2([AVG_SOUND_CONTEXT_V1])
-    || !assembled.sourceEvidence?.length || assembled.sourceEvidence.some(s => s.status !== 'included' || s.delivery !== 'full')) throw new Error('[avg-sound-plan] 实际上下文不是完整登记投影：' + JSON.stringify({
+    || !assembled.sourceEvidence?.length || assembled.sourceEvidence.some(s => s.status !== 'included' || s.delivery !== 'full')) {
+    const details = JSON.stringify({
       sameText: assembled.text === input.contextText, overBudget: assembled.overBudgetAfterTrim, segments: assembled.segments.length,
-      included: assembled.included, evidence: assembled.sourceEvidence?.map(s => ({ key: s.key, status: s.status, delivery: s.delivery })) }))
+      included: assembled.included, evidence: assembled.sourceEvidence?.map(s => ({ key: s.key, status: s.status, delivery: s.delivery })) })
+    throw new SfProjectCopyError('/source_9dea3a31b8adc3abe3dd2e61', `[avg-sound-plan] 实际上下文不是完整登记投影：${details}`, {p0:details})
+  }
   const packet = JSON.parse(normal.segments[0].content) as { artifacts: Array<{ artifactKey: string; version: number; contentHash: string }> }
   const supplied = input.inputArtifacts.map(r => ({ artifactKey: r.artifactKey, version: r.version, contentHash: r.contentHash }))
   const refs = input.task.inputArtifactKeys.map(key => supplied.find(r => r.artifactKey === key))

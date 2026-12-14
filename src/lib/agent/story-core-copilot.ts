@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { workAuthoringIntentResourceKeyV1 } from '../context-gateway/work-intent-provider'
 import type { LangCode } from '../../i18n/catalog'
@@ -147,9 +148,9 @@ export const STORY_CORE_FIELD_LABELS = Object.fromEntries(
   STORY_CORE_GENERATABLE_FIELD_SPECS.map(spec => [spec.field, spec.aiGeneration.label]),
 ) as Record<StoryCoreField, string>
 
-export class StoryCoreCopilotStaleError extends Error {
+export class StoryCoreCopilotStaleError extends LocalizedFailure {
   constructor() {
-    super('故事核心已在候选生成后发生变化。为避免覆盖作者的新修改，请重新生成候选。')
+    super(new FailureMessage('/source_8e1879632cee0bab2324ea46', '故事核心已在候选生成后发生变化。为避免覆盖作者的新修改，请重新生成候选。'))
     this.name = 'StoryCoreCopilotStaleError'
   }
 }

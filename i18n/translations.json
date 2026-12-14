@@ -513756,111 +513756,111 @@
       "domain:project-source",
       "/source_69e0295748f20db285772a78",
       "[portable-ledger] 导入运行 #{p0} {p1}，无法安全备份或还原。",
-      "[portable-ledger] Import run #{p0} {p1}. It cannot be safely backed up or restored.",
-      "[portable-ledger] Exécution d’importation nº {p0} {p1}. Impossible de la sauvegarder ou de la restaurer en toute sécurité.",
-      "[portable-ledger] Importlauf #{p0} {p1}. Eine sichere Sicherung oder Wiederherstellung ist nicht möglich.",
-      "[portable-ledger] Esecuzione dell’importazione n. {p0} {p1}. Non è possibile eseguirne il backup o il ripristino in sicurezza.",
-      "[portable-ledger] Ejecución de importación n.º {p0} {p1}. No se puede hacer una copia de seguridad ni restaurarla de forma segura."
+      "[portable-ledger] Import run #{p0} cannot be backed up or restored safely. {p1}",
+      "[portable-ledger] Impossible de sauvegarder ou de restaurer l’importation nº {p0} en toute sécurité. {p1}",
+      "[portable-ledger] Der Importvorgang Nr. {p0} kann nicht sicher gesichert oder wiederhergestellt werden. {p1}",
+      "[portable-ledger] Impossibile eseguire il backup o il ripristino dell’importazione n. {p0} in sicurezza. {p1}",
+      "[portable-ledger] No se puede guardar una copia de seguridad de la importación n.º {p0} ni restaurarla de forma segura. {p1}"
     ],
     [
       "domain:project-source",
       "/source_d240c3c6be99bef1d0d2a1c1",
       "的历史项目导入凭据与正式入口不符",
-      "’s legacy project import credentials do not match the official entry point",
-      " : les justificatifs d’importation de l’ancien projet ne correspondent pas au point d’entrée officiel",
-      ": Die Importnachweise für das Altprojekt stimmen nicht mit dem offiziellen Einstiegspunkt überein",
-      ": le credenziali di importazione del progetto precedente non corrispondono al punto di accesso ufficiale",
-      ": las credenciales de importación del proyecto anterior no coinciden con el punto de entrada oficial"
+      "The original project import record does not match the registered entry point.",
+      "Le justificatif d’importation du projet ne correspond pas au point d’entrée enregistré.",
+      "Der ursprüngliche Importnachweis für das Projekt passt nicht zum registrierten Einstiegspunkt.",
+      "Il record originale di importazione del progetto non corrisponde al punto di ingresso registrato.",
+      "El registro original de importación del proyecto no coincide con el punto de entrada registrado."
     ],
     [
       "domain:project-source",
       "/source_f9180f09338e7180c9bad066",
       "的历史项目导入凭据不是有效 JSON",
-      "’s legacy project import credential is not valid JSON",
-      " : le justificatif d’importation du projet historique n’est pas au format JSON valide",
-      ": Der Importnachweis für das frühere Projekt ist kein gültiges JSON",
-      ": le credenziali di importazione del progetto precedente non sono in formato JSON valido",
-      ": las credenciales de importación del proyecto anterior no están en un formato JSON válido"
+      "The original project import record is not valid JSON.",
+      "Le justificatif d’importation du projet n’est pas un document JSON valide.",
+      "Der ursprüngliche Importnachweis für das Projekt liegt nicht in gültigem JSON vor.",
+      "Il record originale di importazione del progetto non è un documento JSON valido.",
+      "El registro original de importación del proyecto no tiene un formato JSON válido."
     ],
     [
       "domain:project-source",
       "/source_45c404621cc4557917628d1d",
       "的历史项目导入凭据与原请求摘要不一致",
-      "’s legacy project import credential does not match the original request digest",
-      " : le justificatif d’importation du projet historique ne correspond pas à l’empreinte de la requête d’origine",
-      ": Der Importnachweis für das Altprojekt stimmt nicht mit dem Prüfwert der ursprünglichen Anfrage überein",
-      ": la credenziale di importazione del progetto precedente non corrisponde al digest della richiesta originale",
-      ": la credencial de importación del proyecto anterior no coincide con el resumen de la solicitud original"
+      "The original project import record does not match the original request hash.",
+      "Le justificatif d’importation du projet ne correspond pas à l’empreinte de la requête initiale.",
+      "Der Importnachweis für das Projekt stimmt nicht mit dem Hashwert der ursprünglichen Anfrage überein.",
+      "Il record di importazione del progetto non corrisponde all’hash della richiesta originale.",
+      "El registro de importación del proyecto no coincide con el hash de la solicitud original."
     ],
     [
       "domain:project-source",
       "/source_f425790a063d0a6f9a8e7381",
       "的正式入口缺少冻结正文",
-      "’s formal entry point is missing its frozen body text",
-      " n’a pas de texte principal figé dans son point d’entrée formel",
-      " hat am formalen Einstiegspunkt keinen eingefrorenen Haupttext",
-      " non ha il testo principale congelato nel suo punto di accesso formale",
-      " no tiene el cuerpo de texto congelado en su punto de entrada formal"
+      "The registered entry point is missing the frozen request body.",
+      "Le corps figé de la requête manque au point d’entrée enregistré.",
+      "Am registrierten Einstiegspunkt fehlt der festgeschriebene Anfrageinhalt.",
+      "Nel punto di ingresso registrato manca il corpo della richiesta salvato al momento della conferma.",
+      "En el punto de entrada registrado falta el cuerpo de la solicitud guardado al confirmarla."
     ],
     [
       "domain:project-source",
       "/source_7f58be1745192ea9e421e484",
       "的正式入口或原冻结合同校验不符",
-      "’s formal entry point or original frozen contract does not match during validation",
-      " : le contrôle de conformité du point d’entrée formel ou du contrat d’origine figé a échoué",
-      ": Der formale Einstiegspunkt oder der ursprüngliche eingefrorene Vertrag stimmt bei der Validierung nicht überein",
-      ": il punto di ingresso formale o il contratto originale congelato non corrisponde in fase di convalida",
-      ": el punto de entrada formal o el contrato original congelado no coincide en la validación"
+      "The registered entry point or the original frozen contract failed verification.",
+      "La vérification du point d’entrée enregistré ou du contrat initial figé a échoué.",
+      "Die Prüfung des registrierten Einstiegspunkts oder des ursprünglich festgeschriebenen Vertrags ist fehlgeschlagen.",
+      "La verifica del punto di ingresso registrato o del contratto originale confermato non è riuscita.",
+      "No se pudo verificar el punto de entrada registrado o el contrato original confirmado."
     ],
     [
       "domain:project-source",
       "/source_0682bccf3aaa1978500ae717",
       "绑定多个导入或分析步骤",
-      "Linked to multiple import or analysis steps",
-      "Lié à plusieurs étapes d’importation ou d’analyse",
-      "Mit mehreren Import- oder Analyseschritten verknüpft",
-      "Associato a più passaggi di importazione o analisi",
-      "Vinculado a varios pasos de importación o análisis"
+      "This run is linked to more than one import or analysis step.",
+      "Cette importation est liée à plusieurs étapes d’importation ou d’analyse.",
+      "Der Vorgang ist mit mehreren Import- oder Analyseschritten verknüpft.",
+      "L’operazione è collegata a più passaggi di importazione o analisi.",
+      "La operación está vinculada a varios pasos de importación o análisis."
     ],
     [
       "domain:project-source",
       "/source_9452705c188ce78d68061f38",
       "在多个原会话或分块中出现",
-      "Appears in multiple original sessions or chunks",
-      "Apparaît dans plusieurs sessions d’origine ou segments",
-      "Kommt in mehreren Ursprungssitzungen oder Abschnitten vor",
-      "Compare in più sessioni originali o blocchi",
-      "Aparece en varias sesiones originales o bloques"
+      "This run appears in multiple source sessions or chunks.",
+      "Cette importation figure dans plusieurs sessions ou segments d’origine.",
+      "Der Vorgang kommt in mehreren ursprünglichen Sitzungen oder Abschnitten vor.",
+      "L’operazione compare in più sessioni o segmenti di origine.",
+      "La operación aparece en varias sesiones o fragmentos de origen."
     ],
     [
       "domain:project-source",
       "/source_fe9cc42fb190794997e44bd6",
       "缺少可核实的原会话和普通项目导入凭据",
-      "Missing a verifiable original session and proof of standard project import",
-      "Il manque une session d’origine vérifiable et un justificatif d’importation standard du projet",
-      "Eine überprüfbare ursprüngliche Sitzung und der Nachweis für den regulären Projektimport fehlen",
-      "Mancano una sessione originale verificabile e una prova di importazione standard del progetto",
-      "Faltan una sesión original verificable y un comprobante de importación estándar del proyecto"
+      "The source session cannot be verified and there is no record of a standard project import.",
+      "La session d’origine ne peut pas être vérifiée et il manque le justificatif d’importation standard du projet.",
+      "Die ursprüngliche Sitzung lässt sich nicht überprüfen und der Nachweis für einen regulären Projektimport fehlt.",
+      "La sessione originale non è verificabile e manca il record di importazione standard del progetto.",
+      "No se puede verificar la sesión original y falta el registro de importación estándar del proyecto."
     ],
     [
       "domain:project-source",
       "/source_b30bd6a2f815fc02c632f5a6",
       "的作品、导入目标或原分块不匹配",
-      "’s work, import target, or original chunk does not match",
-      " : son œuvre, sa destination d’importation ou son segment d’origine ne correspond pas",
-      ": Das zugehörige Werk, das Importziel oder der ursprüngliche Abschnitt stimmt nicht überein",
-      ": l’opera, la destinazione dell’importazione o il blocco originale non corrisponde",
-      ": no coincide su obra, su destino de importación o su bloque original"
+      "The work, import destination or original chunk does not match.",
+      "L’œuvre, la destination de l’importation ou le segment d’origine ne correspond pas.",
+      "Das Werk, das Importziel oder der ursprüngliche Abschnitt stimmt nicht überein.",
+      "L’opera, la destinazione dell’importazione o il segmento originale non corrisponde.",
+      "La obra, el destino de la importación o el fragmento original no coinciden."
     ],
     [
       "domain:project-source",
       "/source_6a4383f4930745eb4110870f",
       "的原会话与冻结请求摘要不符",
-      "’s original session does not match the frozen request summary",
-      " : la session d’origine ne correspond pas au résumé figé de la requête",
-      ": Die ursprüngliche Sitzung stimmt nicht mit der eingefrorenen Anfragezusammenfassung überein",
-      ": la sessione originale non corrisponde al riepilogo congelato della richiesta",
-      ": la sesión original no coincide con el resumen congelado de la solicitud"
+      "The original session does not match the frozen request hash.",
+      "La session d’origine ne correspond pas à l’empreinte figée de la requête.",
+      "Die ursprüngliche Sitzung stimmt nicht mit dem festgeschriebenen Hashwert der Anfrage überein.",
+      "La sessione originale non corrisponde all’hash registrato della richiesta.",
+      "La sesión original no coincide con el hash registrado de la solicitud."
     ],
     [
       "domain:project-source",

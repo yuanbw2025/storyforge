@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -128,8 +129,8 @@ export function settleTtrpgOpenPressureEffectPlanV1(input: { state: ProductRunti
   return applied
 }
 
-export class TtrpgOpenPressurePaymentErrorV1 extends Error {
-  constructor() { super('[ttrpg-pressure] 压力代价资源不足，不能以截断支付宣称完成') }
+export class TtrpgOpenPressurePaymentErrorV1 extends LocalizedFailure {
+  constructor() { super(new FailureMessage('/source_df5647cb402c7ac9ae40accd', '[ttrpg-pressure] 压力代价资源不足，不能以截断支付宣称完成')) }
 }
 export function pressureEffectRevisionReasonV1(input: { state: ProductRuntimeState; runtime: TtrpgRuntimeStateV2; cycle: TtrpgOpenConsequenceEffectBasisV1; work: TtrpgOpenConsequenceEffectWorkV1;
   review: TtrpgOpenPressureEffectReviewV1; epochKey: string }): 'rejected' | 'stale' | 'unpayable' {

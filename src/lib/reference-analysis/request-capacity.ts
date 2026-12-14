@@ -1,9 +1,10 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import type { AIConfig, ChatMessage } from '../types'
 import { estimateTokens } from '../ai/context-budget'
 
-export class ReferenceServiceWindowError extends Error {
+export class ReferenceServiceWindowError extends LocalizedFailure {
   constructor(readonly inputLimit: number) {
-    super('当前模型服务无法一次承载完整资料；需要继续分批处理。')
+    super(new FailureMessage('/source_0d4a5b4c81117702f8690004', '当前模型服务无法一次承载完整资料；需要继续分批处理。'))
   }
 }
 

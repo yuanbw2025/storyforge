@@ -1,5 +1,7 @@
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
-import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
+import type { LangCode } from '../../i18n/catalog'
+import { captureStructuredOutputRepairV1, structuredOutputRepairIssueTextV1 } from '../../i18n/structured-output-repair-source'
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { estimateTokens } from '../ai/context-budget'
 import type { ChatMessage } from '../types'
 
@@ -59,6 +61,23 @@ function outputText(value: unknown): string {
     return JSON.stringify(value)
   } catch {
     return String(value)
+  }
+}
+
+type BudgetIssue = { code?: string; path?: string; message: string }
+
+class BudgetIssueList extends SfNativeDiagnosticFragment {
+  private readonly items: BudgetIssue[]
+  constructor(issues: readonly BudgetIssue[], private readonly root: 'object' | 'array') {
+    super(issues.map(issue => issue.message).join('；'))
+    this.items = issues.map(({code, path, message}) => ({code, path, message}))
+  }
+  formatNative(locale: LangCode): string {
+    if (locale === 'zh-CN') return this.original
+    const instructions = captureStructuredOutputRepairV1(locale)
+    return this.items.map(issue => issue.code
+      ? structuredOutputRepairIssueTextV1(instructions, { ...issue, code: issue.code }, this.root)
+      : issue.message).join(' · ')
   }
 }
 
@@ -135,12 +154,12 @@ export class AgentTeamBudgetTracker {
     this.outstandingReservations.delete(reservation.reservationId)
   }
 
-  claimCanonRetry(issues: readonly { message: string }[]): void {
+  claimCanonRetry(issues: readonly BudgetIssue[], root: 'object' | 'array' = 'object'): void {
     if (this.canonRetries >= this.policy.maxCanonRetries) {
-      throw new AgentTeamBudgetExceededError(
-        `确定性 Canon 校验仍未通过，且本轮 ${this.policy.maxCanonRetries} 次受控打回机会已经用完：`
-        + issues.map(issue => issue.message).join('；'),
-      )
+      const count = this.policy.maxCanonRetries
+      const details = new BudgetIssueList(issues, root)
+      throw new AgentTeamBudgetExceededError(new SfForwardedCopy('/source_b6aac319edfab10e4e0be7b6',
+        `确定性 Canon 校验仍未通过，且本轮 ${count} 次受控打回机会已经用完：${details}`, {p0: count, p1: details}))
     }
     this.canonRetries += 1
   }

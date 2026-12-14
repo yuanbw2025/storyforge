@@ -189,6 +189,7 @@ export async function runBudgetedGenerationNode<TInput, TOutput, TAdoption>(inpu
     retryIssues = first.error.evidence.issues.map(item => ({
       code: item.code,
       message: item.message,
+      path: item.path,
     }))
     repairMessages = buildStructuredOutputRepairMessagesV1({ evidence: firstEvidence, language: instructions,
       issueMessage: issue => input.repairIssueMessage?.(issue, first.error) })
@@ -206,7 +207,7 @@ export async function runBudgetedGenerationNode<TInput, TOutput, TAdoption>(inpu
     }
   }
 
-  input.budget.claimCanonRetry(retryIssues)
+  input.budget.claimCanonRetry(retryIssues, firstEvidence?.contractShape.root)
   const retry = await runOnce({
     ...input,
     callLabel: input.callLabel + (instructions ? structuredOutputRepairTextV1(instructions, 'repairCallSuffix') : '（定向修复）'),

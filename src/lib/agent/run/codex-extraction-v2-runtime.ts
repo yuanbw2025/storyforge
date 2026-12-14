@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { getLang } from '../../../i18n'
 import type { LangCode } from '../../../i18n/catalog'
@@ -46,9 +47,9 @@ import { assertCodexExtractionPlanV2, CODEX_EXTRACTION_SKILL_V2, CODEX_EXTRACTIO
 
 /** One cursor for each explicit execution/recovery. A write failure seals it;
  * only a new authorized prefix read may begin a later local continuation. */
-export class CodexEvidenceCursorStoppedV2 extends Error {
+export class CodexEvidenceCursorStoppedV2 extends LocalizedFailure {
   constructor(readonly lastKnownCommittedSnapshot: AgentRunSnapshotV1, readonly cause: unknown) {
-    super('本次证据保存已停止；请保留最后真实提交前缀，显式核对后恢复。')
+    super(new FailureMessage('/source_9b397edab069473db1cd17de', '本次证据保存已停止；请保留最后真实提交前缀，显式核对后恢复。'))
     this.name = 'CodexEvidenceCursorStoppedV2'
   }
 }
@@ -217,10 +218,10 @@ export async function inspectCodexNativeHandoffV2(input: {
   if (actual.projection.lastSequence !== snapshot.projection.lastSequence || actual.projection.contractHash !== snapshot.projection.contractHash) throw new SfProjectCopyError("/source_296f951b19af142b891290ee", '只读回执核对期间Run已推进，不能沿旧前缀交接。')
   return { snapshot, root, plan, frame, call, response, nativeReceipt }
 }
-export class CodexNativeHandoffStoppedV2 extends Error {
+export class CodexNativeHandoffStoppedV2 extends LocalizedFailure {
   constructor(readonly lastKnownCommittedSnapshot: AgentRunSnapshotV1,
     readonly ackFailure: unknown, readonly pendingFailure: unknown) {
-    super('原答已提交；原生回执交接与pending证据保存均失败。保留最后已知提交前缀，显式回读后恢复，不重新生成。')
+    super(new FailureMessage('/source_21ab616a28b1a461768910b0', '原答已提交；原生回执交接与pending证据保存均失败。保留最后已知提交前缀，显式回读后恢复，不重新生成。'))
     this.name = 'CodexNativeHandoffStoppedV2'
   }
 }

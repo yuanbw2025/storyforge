@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Browser-side original-output adapter. No inference, storage or adoption.
@@ -16,8 +17,8 @@ export interface TtrpgOpenVoiceResultIdentityV1 {
   sourceTextHash: string; originalPart: TtrpgOpenVoiceRequestV1['part']
   normalizedText: string; normalizedTextSha256: string; previewHash: string
 }
-export class TtrpgOpenVoiceResultErrorV1 extends Error {
-  constructor() { super('原语音返回未通过准确输入、物理文件或片段证据校验；保留原始响应。'); this.name = 'TtrpgOpenVoiceResultErrorV1' }
+export class TtrpgOpenVoiceResultErrorV1 extends LocalizedFailure {
+  constructor() { super(new FailureMessage('/source_a41db21315e929eea094db78', '原语音返回未通过准确输入、物理文件或片段证据校验；保留原始响应。')); this.name = 'TtrpgOpenVoiceResultErrorV1' }
 }
 function invalid(): never { throw new TtrpgOpenVoiceResultErrorV1() }
 const integer = (v: unknown, label: string | SfProjectCopyFragment, maximum = Number.MAX_SAFE_INTEGER, minimum = 0) => p.integer(v,label,minimum,maximum)

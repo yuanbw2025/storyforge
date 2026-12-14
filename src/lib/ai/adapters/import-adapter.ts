@@ -90,10 +90,11 @@ function tryParseWithRepair(jsonStr: string, mightBeTruncated = false): unknown 
           return obj
         } catch { /* 继续抛原始错误 */ }
       }
-      throw new Error(
-        `AI 输出的 JSON 被截断（${(err as Error).message}）。` +
+      const diagnostic = (err as Error).message
+      throw new SfProjectCopyError('/source_6a6e2ab2eebf716cfb740a03',
+        `AI 输出的 JSON 被截断（${diagnostic}）。` +
         `请核对模型服务返回的截断或格式错误。` +
-        `原文未在本地缩短；确认服务能力或选择其他连接后由作者重新开始。`,
+        `原文未在本地缩短；确认服务能力或选择其他连接后由作者重新开始。`, {p0: diagnostic},
       )
     }
     throw err

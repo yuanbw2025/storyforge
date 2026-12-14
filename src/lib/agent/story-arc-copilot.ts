@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -200,9 +201,9 @@ const MAX_STAGE_DESCRIPTION_CHARS = 2_000
 const MAX_EVENT_CHARS = STORY_ARC_STAGE_EVENT_LIMITS_V1.eventChars
 const MAX_KEY_EVENTS = 5
 
-export class StoryArcCopilotStaleError extends Error {
+export class StoryArcCopilotStaleError extends LocalizedFailure {
   constructor() {
-    super('故事线已在候选生成后发生变化。为避免覆盖或合并到错误版本，请重新生成候选。')
+    super(new FailureMessage('/source_292daa525bc96ad0ca66de25', '故事线已在候选生成后发生变化。为避免覆盖或合并到错误版本，请重新生成候选。'))
     this.name = 'StoryArcCopilotStaleError'
   }
 }

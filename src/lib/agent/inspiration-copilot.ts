@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { prepareMasterGenerationLocale, masterGenerationTranslator } from '../../i18n/master-generation'
@@ -117,9 +118,9 @@ interface InspirationCopilotDependencies {
   saveVersion?: (result: InspirationCopilotResult) => Promise<InspirationVersion>
 }
 
-export class InspirationCopilotStaleError extends Error {
+export class InspirationCopilotStaleError extends LocalizedFailure {
   constructor() {
-    super('灵感工作区已在候选生成后发生变化。为避免覆盖新版本，请重新生成候选。')
+    super(new FailureMessage('/source_9ecdf30a95d0434ff9190414', '灵感工作区已在候选生成后发生变化。为避免覆盖新版本，请重新生成候选。'))
     this.name = 'InspirationCopilotStaleError'
   }
 }

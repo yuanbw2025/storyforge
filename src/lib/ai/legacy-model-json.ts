@@ -1,3 +1,5 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
+
 function escapeJsonStringControls(source: string): string {
   let result = ''
   let inString = false
@@ -116,7 +118,7 @@ function singleJsonSpan(source: string): string | null {
  */
 export function parseLegacyModelJsonV1(raw: string, errorPrefix: string): unknown {
   const normalized = raw.trim().replace(/^\uFEFF/, '')
-  if (!normalized) throw new Error(errorPrefix + ' 模型输出为空')
+  if (!normalized) throw new ProjectCopyError('/source_bd9ea38706bf031a66a7fdda', `${errorPrefix} 模型输出为空`, {p0: errorPrefix})
   const candidates = [normalized]
   const extracted = singleJsonSpan(normalized)
   if (extracted && extracted !== normalized) candidates.push(extracted)
@@ -129,5 +131,5 @@ export function parseLegacyModelJsonV1(raw: string, errorPrefix: string): unknow
       try { return JSON.parse(repaired) } catch { /* reject ambiguous or structurally invalid output */ }
     }
   }
-  throw new Error(errorPrefix + ' 模型输出无法解析为唯一 JSON')
+  throw new ProjectCopyError('/source_67ad5d95b5893c23f7898d7b', `${errorPrefix} 模型输出无法解析为唯一 JSON`, {p0: errorPrefix})
 }

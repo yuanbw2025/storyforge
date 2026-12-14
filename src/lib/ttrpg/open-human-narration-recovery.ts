@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage, projectCopyErrorMessage as capturedCause } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Reconcile model runs superseded by a real human narration; never send a request. */
 import { db } from '../db/schema'
@@ -16,9 +17,12 @@ import { readTtrpgOpenImportedCallOwnerV1 } from './open-run-portability'
 import type { TtrpgOpenModelCallV1 } from './open-model-calls'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { stableProductRuntimeJsonV1 as stable } from '../product/runtime-values'
-export class TtrpgOpenHumanNarrationReceiptPendingError extends Error {
+export class TtrpgOpenHumanNarrationReceiptPendingError extends LocalizedFailure {
   readonly code = 'human-narration-committed-receipt-pending'
-  constructor(readonly sessionId: number, readonly eventSequence: number, cause: unknown) { super(`人工叙述已保存，原候选的停止回执尚需补齐；不会重发模型。${cause instanceof Error ? cause.message : ''}`) }
+  constructor(readonly sessionId: number, readonly eventSequence: number, cause: unknown) {
+    const detail = capturedCause(cause) ?? (cause instanceof Error ? cause.message : '')
+    super(new FailureMessage('/source_520483c52fb521cce908ffbd', `人工叙述已保存，原候选的停止回执尚需补齐；不会重发模型。${detail}`, { p0: detail }))
+  }
 }
 type NarrationOwnerInput = { scope: WorkspaceScope; sessionId: number; viewerKey: string }
 /** Exact owner selection for stopping a superseded KP Run only. Never a dispatch/adoption alias. */

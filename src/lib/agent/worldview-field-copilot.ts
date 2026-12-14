@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from './finite-budget'
@@ -175,9 +176,9 @@ export const WORLDVIEW_AGENT_FIELD_CAPABILITIES = new Map(
   WORLDVIEW_GENERATABLE_FIELD_SPECS.map(spec => [spec.field, spec.aiGeneration]),
 ) as ReadonlyMap<WorldviewAgentField, typeof WORLDVIEW_GENERATABLE_FIELD_SPECS[number]['aiGeneration']>
 
-export class WorldviewFieldCopilotStaleError extends Error {
+export class WorldviewFieldCopilotStaleError extends LocalizedFailure {
   constructor() {
-    super('世界基座已在候选生成后发生变化。为避免覆盖作者的新修改，请重新生成候选。')
+    super(new FailureMessage('/source_0e8a3d0085418c642a5982af', '世界基座已在候选生成后发生变化。为避免覆盖作者的新修改，请重新生成候选。'))
     this.name = 'WorldviewFieldCopilotStaleError'
   }
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { outlineCopilotTranslatorV1, OutlineCopilotTargetErrorV1 } from '../../i18n/outline-copilot-source'
@@ -149,9 +150,9 @@ const MAX_CANDIDATE_CHARS = 120_000
 export const MAX_OUTLINE_COPILOT_ITEMS_V1 = 100
 const MAX_TITLE_CHARS = 160
 
-export class OutlineCopilotStaleError extends Error {
+export class OutlineCopilotStaleError extends LocalizedFailure {
   constructor() {
-    super('大纲已在候选生成后发生变化。为避免覆盖或错位追加，请重新生成候选。')
+    super(new FailureMessage('/source_a76d0e77e15ad101c1e8cebd', '大纲已在候选生成后发生变化。为避免覆盖或错位追加，请重新生成候选。'))
     this.name = 'OutlineCopilotStaleError'
   }
 }

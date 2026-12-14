@@ -213,8 +213,9 @@ export function assertWorldMapContextCompleteV1(input: {
     || input.sourceEvidence?.some(source => source.key === key && source.delivery === 'truncated')
   ))
   if (incomplete.length) {
-    throw new Error(`世界地图登记来源未完整进入上下文预算：${incomplete.join('、')}；`
-      + '请缩小材料或改用更大上下文模型后重试，未发起模型生成。')
+    const sources = incomplete.join('、')
+    throw new SfProjectCopyError('/source_e9fdd9039fd62647ff08a20c', `世界地图登记来源未完整进入上下文预算：${sources}；`
+      + '请缩小材料或改用更大上下文模型后重试，未发起模型生成。', {p0: sources})
   }
 }
 

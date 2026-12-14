@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { authoringTemplatePresentation } from '../../i18n/node-catalog'
@@ -446,8 +447,8 @@ export function createNodeFieldProducerV1(input: FieldProducerInput) {
   return { runModel, sealCandidate, fail }
 }
 
-export class NodeFieldProducerWitnessConflictErrorV1 extends Error {
-  constructor() { super('原节点候选的作用域、槽位或封存证据无法核验；未改写结果或重新调用模型。') }
+export class NodeFieldProducerWitnessConflictErrorV1 extends LocalizedFailure {
+  constructor() { super(new FailureMessage('/source_b165b81d261e8c49916db78c', '原节点候选的作用域、槽位或封存证据无法核验；未改写结果或重新调用模型。')) }
 }
 
 // This is an ephemeral read/publication witness. Only prefix data is projected

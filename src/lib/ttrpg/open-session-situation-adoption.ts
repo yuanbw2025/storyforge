@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Domain adoption and terminal repair remain separate; neither path sends a model request. */
 import { db } from '../db/schema'
@@ -16,10 +17,10 @@ import { finalizeTtrpgOpenRuntimeAdoptionV1 } from './open-runtime-adoption'
 import { freezeTtrpgOpenRunOriginForExportV1, parseTtrpgOpenRunOriginV1 } from './open-run-portability'
 
 export type TtrpgOpenSituationAdoptionInputV1 = TtrpgOpenCandidateReadV1 & { candidateHash: string; templateHash: string; disclosure: 'player-and-discovery-text-reviewed' }
-export class TtrpgOpenSituationReceiptPendingError extends Error {
+export class TtrpgOpenSituationReceiptPendingError extends LocalizedFailure {
   readonly code = 'situation-committed-receipt-pending'
   constructor(readonly sessionId: number, readonly eventSequence: number, readonly runId: number) {
-    super('局势定义已采用，原运行终验回执尚待补齐；无需再次生成或采用。')
+    super(new FailureMessage('/source_801adae02570a60045f9784d', '局势定义已采用，原运行终验回执尚待补齐；无需再次生成或采用。'))
   }
 }
 /** Called only inside the existing formal command preflight and its shared evidence CAS. */

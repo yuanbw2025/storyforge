@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {z} from 'zod'
 import type {ChatComposerDraftV1} from '../types/character-interaction'
@@ -21,9 +22,9 @@ export function chatComposerAudienceEqualV1(left: ChatComposerDraftV1['audienceK
 export function chatComposerContentEqualV1(left: Pick<ChatComposerDraftV1, 'text' | 'audienceKeys'>, right: Pick<ChatComposerDraftV1, 'text' | 'audienceKeys'> | null): boolean {
   return left.text === (right?.text ?? '') && chatComposerAudienceEqualV1(left.audienceKeys, right?.audienceKeys)
 }
-export class ChatComposerConflictError extends Error {
+export class ChatComposerConflictError extends LocalizedFailure {
   constructor(readonly current: ChatComposerDraftV1 | null) {
-    super('另一页面已经修改这份草稿；你的文字和收件人仍保留，请选择要使用的版本。')
+    super(new FailureMessage('/source_16dba2671ffa5caed90a0815', '另一页面已经修改这份草稿；你的文字和收件人仍保留，请选择要使用的版本。'))
     this.name = 'ChatComposerConflictError'
   }
 }

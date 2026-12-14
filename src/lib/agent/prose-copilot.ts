@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { chapterPostAdoptionChainStateV1, readLatestChapterPostAdoptionRunV1 } from './run/chapter-post-adoption-durable'
 import { readWorkPostAdoptionSettingsV1 } from '../prose/post-adoption-policy'
 import { affirmativeAuthorActionsV1, parseAuthorOrdinalV1 } from './author-intent'
@@ -165,8 +165,9 @@ interface ProseCopilotDependencies {
 
 const MIN_PROSE_CHARS = 80
 
-export class ProseCopilotStaleError extends Error {
-  constructor(message = '目标章节或正文已在候选生成后发生变化。为保护作者手稿，请重新生成候选。') {
+export class ProseCopilotStaleError extends ProjectCopyDiagnosticError {
+  constructor(message: string | ProjectCopyText = new ProjectCopyText('/source_eeb0ac153f2c0c7cf198b44b',
+    '目标章节或正文已在候选生成后发生变化。为保护作者手稿，请重新生成候选。')) {
     super(message)
     this.name = 'ProseCopilotStaleError'
   }
@@ -179,7 +180,9 @@ async function assertProseContentRevisionFreshV1(
   if (!frozen) return
   const result = await verifyWorkspaceContentRevisionV1(frozen, input)
   if (!result.fresh) {
-    throw new ProseCopilotStaleError(`候选生成后项目内容已变化，必须重新生成。变化表：${result.changedTables.join('、') || '未知'}`)
+    const tables = result.changedTables.join('、') || new ProjectCopyText('/source_f1632d9b47563ba85c183880', '未知')
+    throw new ProseCopilotStaleError(new ProjectCopyText('/source_aa0a9ce1726a866fa5c176a3',
+      `候选生成后项目内容已变化，必须重新生成。变化表：${tables}`, {p0: tables}))
   }
 }
 

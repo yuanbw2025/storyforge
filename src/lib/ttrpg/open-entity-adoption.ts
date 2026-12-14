@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** A human may adopt one exact model candidate as a pending plan. F13 still needs every affected approval. */
 import type { ProductRuntimeSession, ProductRuntimeState } from '../types'
@@ -19,10 +20,10 @@ import { db } from '../db/schema'
 export type TtrpgOpenEntityAdoptionInputV1 = TtrpgOpenCandidateReadV1 & {
   candidateHash: string; decision: 'reviewed-this-model-entity-candidate';
 }
-export class TtrpgOpenEntityReceiptPendingError extends Error {
+export class TtrpgOpenEntityReceiptPendingError extends LocalizedFailure {
   readonly code = 'entity-plan-committed-receipt-pending'
   constructor(readonly sessionId: number, readonly eventSequence: number, readonly runId: number) {
-    super('实体待确认计划已保存，原模型采用回执尚待补齐；无需再次生成或采用，尚未创建实体。')
+    super(new FailureMessage('/source_8caaec6e91db04847dd2399d', '实体待确认计划已保存，原模型采用回执尚待补齐；无需再次生成或采用，尚未创建实体。'))
   }
 }
 export async function prepareTtrpgOpenEntityAdoptionV1(input: TtrpgOpenEntityAdoptionInputV1, context: {

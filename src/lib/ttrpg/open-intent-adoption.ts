@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Generation ends at a proven proposal admission, independently of later risk and settlement. */
 import { db } from '../db/schema'
@@ -15,10 +16,10 @@ import { assertTtrpgOpenAuthorizationCurrentV1 } from './open-authorization'
 import { hashTtrpgOpenIntentClarificationV1 } from './open-intent-clarification-contract'
 import { ttrpgOpenMechanicalStateHashV1 } from './open-rule-plan'
 
-export class TtrpgOpenIntentReceiptPendingError extends Error {
+export class TtrpgOpenIntentReceiptPendingError extends LocalizedFailure {
   readonly code = 'intent-committed-receipt-pending'
   constructor(readonly sessionId: number,readonly eventSequence: number,readonly runId: number,readonly cause: unknown) {
-    super('行动提案已保存，生成任务的终验回执尚未完成；请补齐原回执。')
+    super(new FailureMessage('/source_0f8e5c01cdba80f514a9aa9b', '行动提案已保存，生成任务的终验回执尚未完成；请补齐原回执。'))
   }
 }
 export async function reconcileTtrpgOpenIntentRunV1(input: TtrpgOpenCandidateReadV1 & { candidateHash: string }): Promise<string> {

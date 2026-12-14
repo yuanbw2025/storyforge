@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage, projectCopyErrorMessage as capturedCause } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Repair only the actual committed model memory's terminal receipt; never re-send or duplicate its row. */
 import { db } from '../db/schema'
@@ -11,10 +12,11 @@ import { hashCanonicalValue } from '../agent/run/hash'
 import { finalizeTtrpgOpenRuntimeAdoptionV1 } from './open-runtime-adoption'
 import { loadTtrpgOpenMemoryReadStateV1 } from './open-memory-read-state'
 
-export class TtrpgOpenBriefMemoryReceiptPendingError extends Error {
+export class TtrpgOpenBriefMemoryReceiptPendingError extends LocalizedFailure {
   readonly code = 'brief-memory-committed-receipt-pending'
   constructor(readonly sessionId: number, readonly eventSequence: number, readonly runId: number, cause: unknown) {
-    super(`复盘记忆已保存，终验回执尚未完成；请恢复回执。${cause instanceof Error ? cause.message : ''}`)
+    const detail = capturedCause(cause) ?? (cause instanceof Error ? cause.message : '')
+    super(new FailureMessage('/source_2d4e9fd8b922e58219b58cc0', `复盘记忆已保存，终验回执尚未完成；请恢复回执。${detail}`, { p0: detail }))
   }
 }
 export async function reconcileTtrpgOpenBriefMemoryRunV1(input: TtrpgOpenCandidateReadV1 & { candidateHash: string }): Promise<string> {

@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage, projectCopyErrorMessage as capturedCause } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { finalizeTtrpgOpenRuntimeAdoptionV1 } from './open-runtime-adoption'
 /** Restore the durable adoption receipt from a real committed narration; never re-send or re-write prose. */
@@ -9,9 +10,12 @@ import type { TtrpgOpenCandidateReadV1 } from './open-runtime-candidate'
 import { parseTtrpgOpenNarrationReceiptV1, isTtrpgOpenModelNarrationReceiptV1, type TtrpgOpenModelNarrationReceiptV1 } from './open-kp-receipt'
 import { stableProductRuntimeJsonV1 as stable } from '../product/runtime-values'
 import { hashCanonicalValue } from '../agent/run/hash'
-export class TtrpgOpenKpReceiptPendingError extends Error {
+export class TtrpgOpenKpReceiptPendingError extends LocalizedFailure {
   readonly code = 'kp-committed-receipt-pending'
-  constructor(readonly sessionId: number, readonly eventSequence: number, readonly runId: number, cause: unknown) { super(`叙述已保存，终验回执尚未完成；请恢复回执。${cause instanceof Error ? cause.message : ''}`) }
+  constructor(readonly sessionId: number, readonly eventSequence: number, readonly runId: number, cause: unknown) {
+    const detail = capturedCause(cause) ?? (cause instanceof Error ? cause.message : '')
+    super(new FailureMessage('/source_356b67cdc16c005ede2e4d04', `叙述已保存，终验回执尚未完成；请恢复回执。${detail}`, { p0: detail }))
+  }
 }
 export async function reconcileTtrpgOpenKpRunV1(input: TtrpgOpenCandidateReadV1 & { candidateHash: string }): Promise<string> {
   const { candidate } = await verifyTtrpgOpenKpCandidateProofV1(input), session = await db.productRuntimeSessions.get(input.sessionId)

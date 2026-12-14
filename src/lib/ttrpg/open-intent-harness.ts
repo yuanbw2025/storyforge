@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { readTtrpgOpenSituationKernelSnapshotV1, projectTtrpgOpenSituationCandidateSummaryV1, assertTtrpgOpenSituationHumanGmV1, assertTtrpgOpenSituationRequesterV1, readTtrpgOpenSituationCandidateSummaryV1, type TtrpgOpenSituationCandidateV1 } from './open-generated-situation-candidate'
 import { reviewTtrpgOpenDeliveredSituationV1 } from './open-generated-situation-delivery'
@@ -198,11 +199,11 @@ export async function generateTtrpgOpenKpCandidateV1(input: Omit<Parameters<type
 }
 
 /** Public failures retain only an original-request locator, never provider/private validation text. */
-export class TtrpgOpenSituationRequestError extends Error {
+export class TtrpgOpenSituationRequestError extends LocalizedFailure {
   readonly runId?: number
   readonly requestKey?: string
   constructor(locator?: { runId: number; requestKey: string }) {
-    super('局势生成未完成；请核对原请求状态，私域诊断由真人 GM 审阅。')
+    super(new FailureMessage('/source_10a78ad9610b3f1a2517e60a', '局势生成未完成；请核对原请求状态，私域诊断由真人 GM 审阅。'))
     this.name = 'TtrpgOpenSituationRequestError'; this.runId = locator?.runId; this.requestKey = locator?.requestKey
   }
 }
