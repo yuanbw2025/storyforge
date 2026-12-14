@@ -67,19 +67,31 @@ export async function prepareMcpDesk(owner: Owner, request: Read | Export | Chan
   const review: TtrpgOpenReview = { title: lobby.title, role: seat.role, name: seat.name, viewerKey: seat.viewerKey,
     baseSequence: request.baseSequence, part: 'table' }
   const { baseSequence, baseStateHash, viewerKey, sessionId, role } = request
+  if ('selectedFactKeys' in request) {
+    // Only the seat's native projection can supply facts for local review.
+    // Never reflect caller-supplied keys or facts outside that projection.
+    const desk = await readTtrpgWorldPatchDeskV1({ ...nativeInput,
+      includePrivate: request.includePrivate === true, includeGmOnly: request.includeGmOnly === true })
+    if (!desk?.canExport) throw mcpUnavailable()
+    if (desk.reviewBasisHash !== request.reviewBasisHash) stale()
+    const keys = new Set(request.selectedFactKeys)
+    const facts = desk.facts.filter(({ fact }) => keys.has(fact.factKey))
+      .map(({ fact: { factKey, detail, audience, subjectRef, predicateKey, objectRef, canonicalValue } }) =>
+        ({ factKey, detail, audience, subjectRef, predicateKey, objectRef, canonicalValue }))
+    if (!facts.length || keys.size !== request.selectedFactKeys.length || keys.size !== facts.length) stale()
+    review.worldPatch = { includePrivate: desk.includePrivate, includeGmOnly: desk.includeGmOnly,
+      facts, pendingCount: desk.facts.length - facts.length }
+    review.deskHash = await hashCanonicalValue({ basis: desk.reviewBasisHash, selection: review.worldPatch })
+    await assertOpenViewCurrent(request, request.baseSequence)
+    return { review, nativeInput }
+  }
   if (!('change' in request)) {
-    const exporting = 'selectedFactKeys' in request
-    const display = exporting ? 'world-patch' : request.panel
-    const projection = await panel(nativeInput, { ...request, panel: display })
+    const projection = await panel(nativeInput, request)
     if (!projection) throw mcpUnavailable()
     const content = JSON.stringify(projection)
-    const deskHash = await hashCanonicalValue(content)
-    const fields = { panel: display, nativeRequestKey: exporting ? undefined : request.nativeRequestKey, includePrivate: request.includePrivate === true, includeGmOnly: request.includeGmOnly === true }
-    const selection = exporting ? { reviewBasisHash: request.reviewBasisHash, selectedFactKeys: request.selectedFactKeys } : undefined
-    if (exporting && (!('reviewBasisHash' in Object(projection)) ||
-      (projection as {reviewBasisHash: string}).reviewBasisHash !== request.reviewBasisHash)) stale()
-    review.deskHash = deskHash
-    review.text = JSON.stringify({ ...fields, selection }, null, 2)
+    review.deskHash = await hashCanonicalValue(content)
+    review.text = JSON.stringify({ panel: request.panel, nativeRequestKey: request.nativeRequestKey,
+      includePrivate: request.includePrivate === true, includeGmOnly: request.includeGmOnly === true }, null, 2)
     await assertOpenViewCurrent(request, request.baseSequence)
     return { review, nativeInput, content }
   }

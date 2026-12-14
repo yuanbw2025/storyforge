@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261214-project-mcp-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261214-project-mcp-v2.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261214-project-mcp-v1.json",
+        "sha256": "d48fc78f71bd6a5a2fd96a7c0379158b2f7c62079569839b7c9b7cf09c8bde1e",
+        "note": "Preserve the comparator before restoring access to the authorized historical novel batch evidence. Only service.ts changed among evaluated inputs. All deterministic observations, gaps and thresholds are unchanged."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261204-verified-skill-dates-v1.json",
         "sha256": "1d8828c1c9b6a025d57077a44822a798e5cbe1b8929f3c70e6bcb43434e28e24",

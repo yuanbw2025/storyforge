@@ -3124,7 +3124,7 @@ export class McpApplication {
         }
         case 'storyforge_town_authoring_consult_get': {
           const { getMcpTownConsult } = await import('./town-consultation')
-          result = { state: 'available', result: (await getMcpTownConsult(owner!, command.args.runId)).result }
+          result = await getMcpTownConsult(owner!, command.args.runId)
           break
         }
         case 'storyforge_town_author_build_get': {

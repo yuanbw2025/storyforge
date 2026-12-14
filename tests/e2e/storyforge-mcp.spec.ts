@@ -155,6 +155,17 @@ async function simulateMcpReplyLoss(page: Page, operationId: string, state: 'run
   await changeMcpReceiptFixture(page, operationId, { state, result: undefined, message: undefined })
 }
 
+async function expectMcpOriginalCandidate(client: Client, tool: string, run: Record<string, unknown>,
+  scope: Record<string, unknown> = {}) {
+  const { runId, candidateHash } = run
+  expect(candidateHash).toMatch(/^[a-f0-9]{64}$/)
+  const current = await invoke(client, tool, { ...scope, runId })
+  expect(current.state, tool + ' ' + JSON.stringify(current)).toBe('candidate_ready')
+  expect(current.result).toMatchObject({ runId, candidateHash })
+  expect(current.result).not.toHaveProperty('attachment')
+  expect(current.result).not.toHaveProperty('text')
+}
+
 async function interruptNativeRunEvent(page: Page, type: 'model.requested' | 'candidate.persisted' | 'run.failed' | 'adoption.committed' | 'verification.accepted', stepId?: string) {
   await page.evaluate(async ({ type, stepId }) => {
     const path = '/storyforge/src/lib/db/schema.ts'
@@ -37392,6 +37403,17 @@ test('MCP prepares the native AVG professional visual Brief and consumer slots a
     String(routed.result?.briefHash), 'completed')
     const actual = JSON.parse((await readMcpAttachment(client, activeBrief.result?.attachment as McpTestAttachment)).toString('utf8'))
     expect(actual.brief.avgVisualPlanning).toMatchObject({ proposalReuse: [direction.source], imageBinding: { adapterId: change.adapterId } })
+    const { requirementKey, width, height } = actual.brief.avgVisualPlanning.scope.templates[0].parameters
+    const declaration = '仅在作者本机调整该演出图的画布'
+    const processing = { schema: 'storyforge.avg.image-processing-plan', version: 1, entries: [{ requirementKey, recipe: {
+      schema: 'storyforge.avg.image-processing-recipe', version: 1, crop: null, width, height, fit: 'contain',
+      anchor: { x: 5000, y: 5000 }, background: null, declaration,
+    } }] }
+    const processed = await approve('avg_authoring_visual_processing_save', { ...plan, expectedRevision: await revision(),
+      briefHash: routed.result?.briefHash, plan: processing, requestKey: 'save-only-reviewed-local-canvas' }, declaration, 'committed')
+    expect(processed.result?.imageProcessing).toEqual(processing)
+    await simulateMcpReplyLoss(page, processed.operationId!)
+    expect((await waitForOperation(client, processed.operationId!, 'committed')).result).toEqual(processed.result)
     expect((await production()).result).toMatchObject({ state: 'brief-ready', build: { buildId: stopped.buildId, state: 'cancelled' } })
     expect(modelReplies).toHaveLength(callsBeforeReuse)
     expect(retained).toEqual({ status: 'accepted', contentHash: subject.contentHash })
@@ -37650,6 +37672,19 @@ test('MCP discloses the original generated AVG candidate only after author confi
     expect(compiled.result).toMatchObject({ buildId: build.buildId, buildStatus: 'preview-ready', terminal: true })
     const compiledHead = await invoke(client, 'product_production_get', { productionId: build.productionId })
     expect(compiledHead.result).toMatchObject({ build: { state: 'preview-ready', previewHash: expect.stringMatching(/^[a-f0-9]{64}$/) } })
+    const { stateRevision, previewHash } = compiledHead.result!.build as { stateRevision: number; previewHash: string }
+    const approvedPreview = { ...build, buildRevision: stateRevision, previewHash,
+      expectedRevision: (await invoke(client, 'avg_authoring_get')).result?.expectedRevision }
+    expect((await invoke(client, 'avg_authoring_image_retain',
+      { ...approvedPreview, requestKey: 'reject-another-stage', previewHash: '0'.repeat(64) })).state).toBe('conflict')
+    const kept = await approve('avg_authoring_image_retain',
+      { ...approvedPreview, requestKey: 'retain-original-desk-stage' }, asset.contentHash, 'committed')
+    const next = await approve('avg_authoring_editor_read', { expectedRevision: kept.result?.expectedRevision,
+      requestKey: 'read-stage-after-retaining' }, String(kept.result?.editorHash), 'completed')
+    const stored = await readAndReleaseMcpJson(client, next.result?.attachment as McpTestAttachment)
+    expect(stored.presentation.inheritedImages).toMatchObject([{ assetKey: asset.assetKey }])
+    expect(stored.presentation.stage.assets).toContainEqual(asset)
+    expect(stored.mediaBatch).toBeUndefined()
     expect(requestCount()).toBe(1)
   } finally { await client.close() }
 })
@@ -39096,6 +39131,7 @@ test('MCP carries chat source analysis, role profiles and exact fact permissions
     expect(calls).toHaveLength(0)
 
     const suggestion = await start('source-suggestions', roleSource)
+    await expectMcpOriginalCandidate(client, 'chat_authoring_source_run_get', suggestion, { task: 'source-suggestions' })
     expect(suggestion).toMatchObject({ status: 'ready', expectedRevision: initial })
     expect(JSON.stringify(suggestion)).not.toContain(suggestions.suggestions[0].interpretation)
     expect(await disclose('source-suggestions', suggestion, 'response')).toBe(calls[0].raw)
@@ -40354,6 +40390,7 @@ test('MCP governs a nearby AI town resident’s native reply and exact shared co
     await simulateMcpReplyLoss(page, sent.operationId!)
     expect((await waitForOperation(client, sent.operationId!, 'committed')).result).toEqual(sent.result)
     const generated = await generate('generate-town-resident-native-candidate')
+    await expectMcpOriginalCandidate(client, 'town_player_reply_get', generated.result!, { sessionId: fixture.sessionId })
     expect(generated.result).toMatchObject({ playerVisible: true, current: true })
     expect(calls).toBe(1)
     expect((await invoke(client, 'town_player_reply_generate', { ...await head(), residentKey: 'town.resident.1', messageSequence: replyToSequence,
@@ -40478,6 +40515,7 @@ test('MCP preserves AI town authoring conversation replies and saves only the se
     await expect(dialog).toContainText(question)
     await approve()
     const generated = await waitForOperation(client, active.operationId!, 'candidate_ready')
+    await expectMcpOriginalCandidate(client, 'town_authoring_consult_get', generated.result!)
     expect(generated.result).toMatchObject({ runState: 'completed', candidateHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
     expect(calls).toBe(1)
     await simulateMcpReplyLoss(page, active.operationId!)
@@ -40523,12 +40561,14 @@ test('MCP preserves AI town authoring conversation replies and saves only the se
     await approve()
     const failed = await waitForOperation(client, invalid.operationId!, 'failed')
     expect(failed.result?.candidateHash).toBeNull()
+    expect((await invoke(client, 'town_authoring_consult_get', { runId: failed.result?.runId })).state).toBe('failed')
     expect(await readOriginal(failed, 'read-original-malformed-town-consult-answer')).toBe(malformed)
     const lost = await ask('lose-one-original-town-consult-model-response', '此轮模拟原模型传输中断。')
     expect(lost.state).toBe('awaiting_author')
     await approve()
     const unresolved = await waitForOperation(client, lost.operationId!, 'needs_verification')
     expect(unresolved.result).toMatchObject({ runState: 'paused', responses: [] })
+    expect((await invoke(client, 'town_authoring_consult_get', { runId: unresolved.result?.runId })).state).toBe('needs_verification')
     expect((await ask('refuse-a-second-call-with-prior-town-result-unknown')).state).toBe('conflict')
     expect(calls).toBe(3)
     const end = await invoke(client, 'town_authoring_consult_end', { ...answerReference(unresolved), requestKey: 'end-unresolved-native-town-authoring-run' })
@@ -40537,6 +40577,7 @@ test('MCP preserves AI town authoring conversation replies and saves only the se
     await waitForOperation(client, end.operationId!, 'cancelled')
     await simulateMcpReplyLoss(page, end.operationId!)
     expect((await waitForOperation(client, end.operationId!, 'cancelled')).result?.runId).toBe(unresolved.result?.runId)
+    expect((await invoke(client, 'town_authoring_consult_get', { runId: unresolved.result?.runId })).state).toBe('cancelled')
     const historyInput = { expectedRevision: (await get()).result?.expectedRevision, archived: false }
     const live = JSON.parse(await fileFor('town_authoring_consult_history', { ...historyInput, requestKey: 'read-exact-live-town-authoring-history' }))
     expect(live).toHaveLength(3)
@@ -40610,6 +40651,7 @@ test('MCP uses the native AI town director, preserving replies and separate majo
   try {
     const initial = await view()
     const proposed = await generate('native-town-director-event-candidate')
+    await expectMcpOriginalCandidate(client, 'town_player_director_get', proposed.result!, { sessionId: fixture.sessionId })
     expect(proposed.result).toMatchObject({ kind: 'ai-town-director-event-candidate', current: true, eventSequence: null })
     expect((await view()).result?.baseStateHash).toBe(initial.result?.baseStateHash)
     expect((await request('refuse-parallel-director-for-current-town')).state).toBe('conflict')
@@ -40849,6 +40891,7 @@ test('MCP confirms a character reply model, then discloses and adopts the origin
     expect(pending.state).toBe('awaiting_author')
     await approve()
     const generated = await waitForOperation(client, pending.operationId!, 'candidate_ready')
+    await expectMcpOriginalCandidate(client, 'chat_player_reply_get', generated.result!, { sessionId: fixture.sessionId })
     expect(generated.result).toMatchObject({ playerVisible: true, runId: expect.any(Number), candidateHash: expect.any(String) })
     const candidate = { sessionId: fixture.sessionId, runId: generated.result?.runId, candidateHash: generated.result?.candidateHash,
       expectedLastSequence: generated.result?.lastSequence }
@@ -41649,6 +41692,7 @@ test('MCP reviews the original role memory, records a proposal and recovers the 
     expect((await list()).result?.entries).toEqual([])
     await approve()
     const generated = await waitForOperation(client, request.operationId!, 'candidate_ready')
+    await expectMcpOriginalCandidate(client, 'chat_player_memory_run_get', generated.result!, { sessionId })
     expect(generated.result).toMatchObject({ status: 'running', candidateHash: expect.any(String), proposalSaved: false })
     expect(calls.map(call => call.reviewer)).toEqual([false, true])
     expect(calls[0].prompt).not.toContain(privateText)
@@ -45620,5 +45664,613 @@ test('MCP isolates a self-authored tabletop recap and records a separate private
     expect(written.result?.baseSequence).toBeGreaterThan(Number(active.baseSequence))
     expect(await read(await desk('memories', 'read-updated-memories'))).toContain(summary)
     expect(await read(await desk('brief', 'read-shared-recap'))).not.toContain(summary)
+  } finally { await client.close() }
+})
+
+async function connectMcpAuthoredWorld(page: Page, baseURL: string, channel: 'preview' | 'release' | 'media') {
+  const origin = new URL(baseURL).origin
+  await page.route(url => url.origin !== origin || url.pathname.includes('/local-codex/'), route => route.abort())
+  await openHome(page)
+  const fixture = await page.evaluate(async mode => {
+    const path = '/storyforge/tests/helpers/mcp-authored-world.ts'
+    const { seedMcpAuthoredWorld } = await import(path) as typeof import('../helpers/mcp-authored-world')
+    return seedMcpAuthoredWorld(mode)
+  }, channel)
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const read = async (tool: string, args: Record<string, unknown> = {}) => {
+    const response = await invoke(client, tool, { sessionId: fixture.sessionId, ...args })
+    expect(response.state, tool + ' ' + JSON.stringify(response)).toBe('available')
+    return response.result!
+  }
+  const finish = async (pending: ToolResponse, state = 'committed', label = '确认执行') => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: label, exact: true }).click()
+    return (await waitForOperation(client, pending.operationId!, state, 12_000)).result!
+  }
+  return { ...fixture, client, dialog, read, finish }
+}
+
+test('MCP manages a self-authored open world preview without writing to its source or advancing its save', async ({ page, baseURL }) => {
+  test.setTimeout(85_000)
+  const { client, dialog, read, finish, sessionId, productKey } = await connectMcpAuthoredWorld(page, baseURL!, 'preview')
+  try {
+    const head = await read('open_world_player_view')
+    expect(head).toMatchObject({ sessionId, buildId: expect.any(Number), releaseId: null, title: '档案馆校样' })
+    const initial = await read('open_world_player_preferences_get')
+    expect(initial).toMatchObject({ productKey, directionEnabled: false, settings: { fontSizePx: 18 } })
+    const edit = { sessionId, expectedRevision: initial.revision, change: { setting: 'fontSizePx', value: 24 } }
+    const change = await invoke(client, 'open_world_player_preferences_change', { ...edit, requestKey: 'archive-font' })
+    expect(change.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('24 px')
+    expect(await read('open_world_player_preferences_get')).toEqual(initial)
+    expect(await finish(change)).toMatchObject({ settings: { fontSizePx: 24 } })
+    expect((await invoke(client, 'open_world_player_preferences_change', { ...edit, requestKey: 'archive-stale' })).state).toBe('conflict')
+
+    const director = await read('open_world_player_director_get')
+    expect(director).toMatchObject({ productKey, enabled: false })
+    await finish(await invoke(client, 'open_world_player_director_change',
+      { sessionId, enabled: true, expectedRevision: director.revision, requestKey: 'archive-director' }))
+    const active = await read('open_world_player_preferences_get')
+    expect(active).toMatchObject({ directionEnabled: true, settings: { fontSizePx: 24 } })
+    await finish(await invoke(client, 'open_world_player_preferences_change',
+      { sessionId, expectedRevision: active.revision, change: { setting: 'reset' }, requestKey: 'archive-reset' }))
+    expect(await read('open_world_player_preferences_get')).toEqual(initial)
+    expect(await read('open_world_player_director_get')).toEqual(director)
+
+    const help = await read('open_world_player_tutorial_get', { help: { kind: 'list' } })
+    expect(help).toMatchObject({ runtimeChannel: 'build-preview', suppressAutomatic: false })
+    await finish(await invoke(client, 'open_world_player_tutorial_change',
+      { sessionId, expectedRevision: help.revision, action: 'pause', requestKey: 'archive-pause' }))
+    expect((await read('open_world_player_tutorial_get')).suppressAutomatic).toBe(true)
+    expect((await read('open_world_player_pending')).pending).toBeNull()
+    expect((await read('open_world_player_model_status')).observability).toMatchObject({ recentRuns: [] })
+    const { runtimeSourceHash, baseSequence, baseStateHash } = head
+    const previewSave = await invoke(client, 'open_world_player_checkpoint_save',
+      { sessionId, baseSequence, baseStateHash, name: '预览不能创建正式存档', requestKey: 'no-preview-save' })
+    expect(previewSave.state).toBe('not_available')
+    expect((await read('open_world_player_checkpoint_list')).checkpoints).toEqual([])
+    expect(await read('open_world_player_view')).toEqual(head)
+    const opened = await finish(await invoke(client, 'open_world_player_open',
+      { sessionId, runtimeSourceHash, baseSequence, baseStateHash, requestKey: 'archive-open' }), 'completed')
+    expect(opened.runtime).toMatchObject({ sessionId, runtimeSourceHash, baseSequence, baseStateHash })
+  } finally { await client.close() }
+})
+
+test('MCP repairs and branches user-owned open world saves without changing the canonical events', async ({ page, baseURL }) => {
+  test.setTimeout(95_000)
+  const { client, read, finish, sessionId } = await connectMcpAuthoredWorld(page, baseURL!, 'release')
+  try {
+    const { baseSequence, baseStateHash, releaseId } = await read('open_world_player_view')
+    expect(await read('open_world_player_saves')).toMatchObject({ totalBranches: 1 })
+    const saved = await finish(await invoke(client, 'open_world_player_checkpoint_save',
+      { sessionId, baseSequence, baseStateHash, name: '校对前', requestKey: 'archive-save' }))
+    const checkpointId = Number(saved.checkpointId)
+    const inspect = () => read('open_world_player_checkpoint_inspect', { checkpointId })
+    const initial = await inspect()
+    expect(initial).toMatchObject({ valid: true, name: '校对前', sessionId, checkpointId })
+    expect((await read('open_world_player_checkpoint_list')).checkpoints).toContainEqual(expect.objectContaining({ checkpointId }))
+
+    // Damage only the two caches in this isolated database. Both repairs
+    // must agree with replay, never manufacture a replacement origin.
+    const events = await page.evaluate(async ({ sessionId, checkpointId }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      await db.productRuntimeCheckpoints.update(checkpointId, { stateJson: '{' })
+      await db.productRuntimeSessions.update(sessionId, { runtimeHeadStateJson: '{' })
+      return db.productRuntimeEvents.where('sessionId').equals(sessionId).toArray()
+    }, { sessionId, checkpointId })
+    const health = await read('open_world_player_head_inspect')
+    expect(health.inspection).toMatchObject({ repairable: true, canonicalStateHash: baseStateHash })
+    expect(await finish(await invoke(client, 'open_world_player_head_repair',
+      { sessionId, expectedRevision: health.expectedRevision, requestKey: 'archive-repair-head' })))
+      .toMatchObject({ sessionId, health: 'available', sequence: baseSequence })
+    expect((await read('open_world_player_head_inspect')).inspection).toMatchObject({ code: 'valid' })
+    const damaged = await inspect()
+    expect(damaged.valid).toBe(false)
+    expect((await invoke(client, 'open_world_player_checkpoint_repair',
+      { sessionId, checkpointId, expectedRevision: initial.expectedRevision, requestKey: 'archive-stale-cache' })).state).toBe('conflict')
+    await finish(await invoke(client, 'open_world_player_checkpoint_repair',
+      { sessionId, checkpointId, expectedRevision: damaged.expectedRevision, requestKey: 'archive-repair-checkpoint' }))
+    const repaired = await inspect()
+    expect(repaired).toMatchObject({ valid: true, checkpointHash: initial.checkpointHash })
+    const child = await finish(await invoke(client, 'open_world_player_fork',
+      { sessionId, checkpointId, checkpointHash: repaired.checkpointHash, title: '校对分支', requestKey: 'archive-branch' }))
+    expect(child).toMatchObject({ parentSessionId: sessionId, parentThroughSequence: baseSequence, releaseId })
+    expect((await read('open_world_player_saves')).totalBranches).toBe(2)
+    const removedPoint = await finish(await invoke(client, 'open_world_player_checkpoint_delete',
+      { sessionId, checkpointId, expectedRevision: repaired.expectedRevision, requestKey: 'archive-remove-point' }))
+    expect(removedPoint).toMatchObject({ snapshotId: expect.any(Number), sessionId, checkpointId })
+    expect((await read('open_world_player_checkpoint_list')).checkpoints).not.toContainEqual(expect.objectContaining({ checkpointId }))
+    const preview = await read('open_world_player_save_delete_preview', { sessionId: child.sessionId })
+    expect(preview).toMatchObject({ title: '校对分支', childCount: 0 })
+    const removed = await finish(await invoke(client, 'open_world_player_save_delete',
+      { sessionId: child.sessionId, expectedRevision: preview.expectedRevision, requestKey: 'archive-remove-branch' }))
+    expect(removed.snapshotId).toEqual(expect.any(Number))
+    expect((await read('open_world_player_saves')).totalBranches).toBe(1)
+    expect(await read('open_world_player_view')).toMatchObject({ baseSequence, baseStateHash, releaseId })
+    expect(await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return db.productRuntimeEvents.where('sessionId').equals(id).toArray()
+    }, sessionId)).toEqual(events)
+  } finally { await client.close() }
+})
+
+test('MCP migrates an authored open world save to its compatible child and preserves the original', async ({ page, baseURL }) => {
+  const { client, read, finish, sessionId, targetReleaseId } = await connectMcpAuthoredWorld(page, baseURL!, 'release')
+  try {
+    const original = await read('open_world_player_view')
+    const preview = await read('open_world_player_migration_preview', { targetReleaseId })
+    expect(preview).toMatchObject({ status: 'ready', source: { releaseVersion: 1, stateHash: original.baseStateHash },
+      target: { releaseVersion: 2 }, actionIdentity: { sourceSessionId: sessionId, targetProductReleaseId: targetReleaseId } })
+    const input = { sessionId, targetReleaseId, title: '独立的第二版' }
+    expect((await invoke(client, 'open_world_player_migrate',
+      { ...input, previewHash: '0'.repeat(64), requestKey: 'reject-other-preview' })).state).toBe('conflict')
+    const child = await finish(await invoke(client, 'open_world_player_migrate',
+      { ...input, previewHash: preview.previewHash, requestKey: 'archive-migrate' }))
+    expect(child).toMatchObject({ parentSessionId: sessionId, releaseId: targetReleaseId, title: input.title, previewHash: preview.previewHash })
+    expect(child.sessionId).not.toBe(sessionId)
+    expect(await read('open_world_player_view', { sessionId: child.sessionId }))
+      .toMatchObject({ releaseId: targetReleaseId, runtimeSourceHash: child.runtimeSourceHash, title: input.title })
+    expect(await read('open_world_player_view')).toEqual(original)
+  } finally { await client.close() }
+})
+
+test('MCP discloses only the selected open world preview image and locally confirmed feedback', async ({ page, baseURL }) => {
+  const { client, dialog, read, finish, original, sessionId } = await connectMcpAuthoredWorld(page, baseURL!, 'media')
+  try {
+    const { visuals, baseSequence, baseStateHash, runtimeSourceHash } = await read('open_world_player_media_list')
+    const assetHash = createHash('sha256').update(original!).digest('hex')
+    const slotKey = 'media.background.room'
+    expect(visuals).toMatchObject([{ slotKey, kind: 'background', asset: { assetHash, mimeType: 'image/svg+xml' } }])
+    const file = { sessionId, baseSequence, baseStateHash, runtimeSourceHash, slotKey, assetHash }
+    expect((await invoke(client, 'open_world_player_media_read',
+      { ...file, requestKey: 'no-other-image', assetHash: 'a'.repeat(64) })).state).toBe('conflict')
+    const disclosed = await finish(await invoke(client, 'open_world_player_media_read',
+      { ...file, requestKey: 'archive-source-svg' }), 'completed')
+    expect((await readMcpAttachment(client, disclosed.attachment as McpTestAttachment)).toString()).toBe(original)
+    const { summaryHash, summary } = await read('open_world_player_experience')
+    expect(summary).toMatchObject({ throughSequence: baseSequence, scope: 'current-session-branch', runtimeSourceHash })
+    const feedback = await invoke(client, 'open_world_player_experience_feedback_export',
+      { sessionId, summaryHash, requestKey: 'archive-feedback' })
+    expect(feedback.state).toBe('awaiting_author')
+    const confirm = dialog.getByRole('button', { name: '确认导出反馈文件' })
+    const note = '校样背景与本地存档核对'
+    await expect(confirm).toBeDisabled()
+    const field = dialog.getByRole('textbox', { name: /反馈描述/ })
+    const excluded = dialog.getByRole('checkbox', { name: /确认描述不含原文/ })
+    await field.fill('尚未完成的反馈')
+    await excluded.check()
+    await field.fill(note)
+    await expect(confirm).toBeDisabled()
+    await excluded.check()
+    const exported = await finish(feedback, 'completed', '确认导出反馈文件')
+    const json = await readAndReleaseMcpJson(client, exported.attachment as McpTestAttachment)
+    expect(json).toMatchObject({ summary, note, sourceTextExcluded: true, formalAcceptance: false, feedbackHash: exported.feedbackHash })
+    expect(JSON.stringify(json)).not.toContain(original)
+  } finally { await client.close() }
+})
+
+test('MCP creates one isolated preview from a self-authored Creator build and recovers the exact save', async ({ page, baseURL }) => {
+  const origin = new URL(baseURL!).origin
+  await page.route(url => url.origin !== origin || url.pathname.includes('/local-codex/'), route => route.abort())
+  await openHome(page)
+  const { projectId, productionId, buildId, previewHash } = await page.evaluate(async () => {
+    const path = '/storyforge/tests/helpers/mcp-authored-world.ts'
+    const { seedMcpCreatorPreview } = await import(path) as typeof import('../helpers/mcp-authored-world')
+    return seedMcpCreatorPreview()
+  })
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const selection = { productionId, buildId }
+    const preview = await invoke(client, 'open_world_creator_play_preview', selection)
+    expect(preview.state, JSON.stringify(preview)).toBe('available')
+    expect(preview.result).toMatchObject({ ...selection, previewHash, worldGroupId: null })
+    const expectedPackageHash = preview.result!.packageHash
+    const input = { ...selection, previewHash, expectedPackageHash }
+    expect((await invoke(client, 'open_world_creator_play',
+      { ...input, expectedPackageHash: '0'.repeat(64), requestKey: 'refuse-stale-archive' })).state).toBe('conflict')
+    const start = await invoke(client, 'open_world_creator_play', { ...input, requestKey: 'isolate-archive-preview' })
+    expect(start.state, JSON.stringify(start)).toBe('awaiting_author')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    await expect(dialog).toContainText('档案馆校样')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const reply = await waitForOperation(client, start.operationId!, 'committed', 12_000)
+    expect(reply.result).toMatchObject({ ...selection, previewHash, runtimeSourceHash: expectedPackageHash })
+    const sessionId = reply.result!.sessionId
+    await simulateMcpReplyLoss(page, start.operationId!)
+    expect((await waitForOperation(client, start.operationId!, 'committed', 12_000)).result).toEqual(reply.result)
+    expect((await invoke(client, 'open_world_player_view', { sessionId })).result)
+      .toMatchObject({ sessionId, runtimeSourceHash: expectedPackageHash, releaseId: null, buildId })
+    expect(await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return (await db.productRuntimeSessions.where('projectId').equals(id).toArray()).map(row => row.id)
+    }, projectId)).toEqual([sessionId])
+  } finally { await client.close() }
+})
+
+async function setupMcpAuthoredTable(page: Page, baseURL: string) {
+  const origin = new URL(baseURL).origin
+  await page.route(url => url.origin !== origin || url.pathname.includes('/local-codex/'), route => route.abort())
+  await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))
+  await openHome(page)
+}
+
+async function connectMcpAuthoredTable(page: Page, projectId: number, sessionId: number) {
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const head = async () => {
+    const lobby = await invoke(client, 'ttrpg_open_table_catalog', { sessionId })
+    expect(lobby.state, JSON.stringify(lobby)).toBe('available')
+    const { baseSequence, baseStateHash } = lobby.result!
+    return { sessionId, baseSequence, baseStateHash }
+  }
+  const finish = async (request: ToolResponse, state = 'completed') => {
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return (await waitForOperation(client, request.operationId!, state, 14_000)).result!
+  }
+  return { client, head, dialog, finish }
+}
+
+test('MCP previews only selected world patch facts for the authorized author and returns a native review file', async ({ page, baseURL }) => {
+  test.setTimeout(120_000)
+  await setupMcpAuthoredTable(page, baseURL!)
+  const fixture = await page.evaluate(async () => {
+    const worlds = '/storyforge/tests/helpers/current-product-world.ts'
+    const patch = '/storyforge/tests/helpers/open-ttrpg-world-patch.ts'
+    const { seedCurrentProductWorld } = await import(worlds) as typeof import('../helpers/current-product-world')
+    const { seedTtrpgWorldPatchReviewV1 } = await import(patch) as typeof import('../helpers/open-ttrpg-world-patch')
+    const { release } = await seedCurrentProductWorld('作者的原始世界')
+    if (release.id == null) throw Error('Missing authored release')
+    const { host, entries } = await seedTtrpgWorldPatchReviewV1(release.id)
+    return { projectId: host.scope.projectId, sessionId: host.sessionId, viewerKey: host.viewerKey,
+      hidden: entries[2].fact.factKey, sourceHash: release.contentHash, sourceId: release.id }
+  })
+  const { client, head, dialog, finish } = await connectMcpAuthoredTable(page, fixture.projectId, fixture.sessionId)
+  try {
+    const address = { ...await head(), role: 'host', viewerKey: fixture.viewerKey }
+    const desk = await finish(await invoke(client, 'ttrpg_open_desk_read',
+      { ...address, panel: 'world-patch', requestKey: 'own-world-facts' }))
+    const view = await readAndReleaseMcpJson(client, desk.attachment as McpTestAttachment)
+    expect(view).toMatchObject({ canExport: true, source: { worldReference: { releaseHash: fixture.sourceHash } } })
+    expect(view.facts).toHaveLength(2)
+    const [first, second] = view.facts.map(({ fact }: { fact: { factKey: string; detail: string } }) => fact)
+    const request = (requestKey: string, selectedFactKeys: string[]) => invoke(client, 'ttrpg_open_patch_export',
+      { ...address, reviewBasisHash: view.reviewBasisHash, selectedFactKeys, requestKey })
+    expect((await request('private-fact-not-selected', [fixture.hidden])).state).toBe('conflict')
+    expect((await request('duplicate-fact-not-selected', [first.factKey, first.factKey])).state).toBe('conflict')
+    await expect(dialog).not.toBeVisible()
+    const selected = await request('one-fact-for-author', [first.factKey])
+    expect(selected.state, JSON.stringify(selected)).toBe('awaiting_author')
+    await expect(dialog).toContainText(first.detail)
+    await expect(dialog).not.toContainText(second.detail)
+    await expect(dialog).toContainText('仅附待审编号 1')
+    const exported = await finish(selected)
+    const candidate = await readAndReleaseMcpJson(client, exported.attachment as McpTestAttachment)
+    expect(candidate).toMatchObject({ purpose: 'author-review-only', reviewHash: exported.reviewHash,
+      facts: [{ entry: { fact: first } }], decisions: [{ decision: 'selected-for-review' }, { decision: 'pending' }] })
+    expect(JSON.stringify(candidate)).not.toMatch(/PRIVATE-PATCH|GM-PATCH|RETIRED-PATCH|BELIEF-MEMORY/)
+    expect(await head()).toMatchObject({ baseStateHash: address.baseStateHash, baseSequence: address.baseSequence })
+    expect(await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return (await db.worldReleases.get(id))?.contentHash
+    }, fixture.sourceId)).toBe(fixture.sourceHash)
+  } finally { await client.close() }
+})
+
+test('MCP separates host proposals from seat decisions on an authored table and restores the rejection receipt', async ({ page, baseURL }) => {
+  await setupMcpAuthoredTable(page, baseURL!)
+  const fixture = await page.evaluate(async () => {
+    const path = '/storyforge/tests/helpers/open-ttrpg-pressure-effect.ts'
+    const { setupPressureEffectFixtureV1 } = await import(path) as typeof import('../helpers/open-ttrpg-pressure-effect')
+    const { f, gmViewer, command, cycleKey, workKey, target } = await setupPressureEffectFixtureV1({ humanGm: true })
+    return { projectId: f.scope.projectId, sessionId: f.sessionId, gmViewer, player: command.viewerKey, target,
+      location: { owner: 'pressure', operationKey: command.operationKey, cycleKey, workKey } }
+  })
+  const { client, head, finish, dialog } = await connectMcpAuthoredTable(page, fixture.projectId, fixture.sessionId)
+  try {
+    const host = { ...await head(), ...fixture.location, role: 'host', viewerKey: fixture.gmViewer,
+      request: { bindings: { actor: fixture.target }, alternativeKey: 'small' } }
+    const review = await finish(await invoke(client, 'ttrpg_open_effect_review', { ...host, requestKey: 'review-host-effect' }))
+    expect(review).toMatchObject({ reviewable: true, riskHash: expect.any(String), reviewKey: expect.any(String) })
+    const selection = { reviewKey: review.reviewKey, riskHash: review.riskHash }
+    const proposed = await finish(await invoke(client, 'ttrpg_open_effect_propose',
+      { ...host, ...selection, requestKey: 'submit-host-effect' }), 'committed')
+    expect(proposed).toMatchObject({ ...selection, actorKey: 'gm', proposed: true })
+    const decision = { ...await head(), ...fixture.location, ...selection, actorKey: fixture.target,
+      viewerKey: fixture.player, decision: 'reject' }
+    expect((await invoke(client, 'ttrpg_open_effect_decide',
+      { ...decision, riskHash: '0'.repeat(64), requestKey: 'unseen-effect' })).state).toBe('conflict')
+    const request = await invoke(client, 'ttrpg_open_effect_decide', { ...decision, requestKey: 'decline-host-effect' })
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    await expect(dialog).toContainText('拒绝')
+    const rejected = await finish(request, 'committed')
+    expect(rejected).toMatchObject({ ...selection, actorKey: fixture.target, proposed: false, decision: 'reject' })
+    const current = await head()
+    await simulateMcpReplyLoss(page, request.operationId!)
+    expect((await waitForOperation(client, request.operationId!, 'committed', 10_000)).result).toEqual(rejected)
+    expect(await head()).toEqual(current)
+  } finally { await client.close() }
+})
+
+test('MCP reads only the approved original voice script of an authored table without generating sound', async ({ page, baseURL }) => {
+  await setupMcpAuthoredTable(page, baseURL!)
+  const text = '本次校对到此为止。\n\n下一项留待作者确认。'
+  const fixture = await page.evaluate(async text => {
+    const path = '/storyforge/tests/helpers/open-audio-runtime.ts'
+    const { setupAudioRuntimeV1 } = await import(path) as typeof import('../helpers/open-audio-runtime')
+    const { owner, narrationSourceRef } = await setupAudioRuntimeV1(true, text)
+    return { projectId: owner.scope.projectId, sessionId: owner.sessionId, viewerKey: owner.viewerKey, narrationSourceRef }
+  }, text)
+  const { client, head, finish, dialog } = await connectMcpAuthoredTable(page, fixture.projectId, fixture.sessionId)
+  try {
+    const before = await head()
+    const request = await invoke(client, 'ttrpg_open_audio', { ...before, viewerKey: fixture.viewerKey, role: 'host',
+      requestKey: 'review-original-table-script', action: { kind: 'script', narrationSourceRef: fixture.narrationSourceRef,
+        audience: 'party', privateActorKey: null } })
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    await expect(dialog).toContainText('本次校对到此为止')
+    const result = await finish(request)
+    const value = await readAndReleaseMcpJson(client, result.attachment as McpTestAttachment)
+    expect(value).toMatchObject({ script: { text, narrationSourceRef: fixture.narrationSourceRef },
+      generationAllowed: false, adoptionAllowed: false, textHash: createHash('sha256').update(text).digest('hex') })
+    expect(value).not.toHaveProperty('reviewKey')
+    expect(await head()).toEqual(before)
+  } finally { await client.close() }
+})
+
+test('MCP cancels an unsent tabletop request and recovers a different original reply for rejection without a second dispatch', async ({ page, baseURL }) => {
+  test.setTimeout(85_000)
+  await setupMcpAuthoredTable(page, baseURL!)
+  const prepare = async (label: string) => page.evaluate(async title => {
+    const sessions = '/storyforge/tests/helpers/open-ttrpg-session.ts'
+    const commands = '/storyforge/src/lib/ttrpg/runtime-commands.ts'
+    const intent = '/storyforge/src/lib/ttrpg/open-intent-input.ts'
+    const { readyOpenTtrpgSessionV1, openEnvelopeV1, OPEN_HUMAN_VIEWER: viewerKey } = await import(sessions) as typeof import('../helpers/open-ttrpg-session')
+    const { startTtrpgOpenEpochV1 } = await import(commands) as typeof import('../../src/lib/ttrpg/runtime-commands')
+    const { prepareTtrpgOpenIntentInputV1 } = await import(intent) as typeof import('../../src/lib/ttrpg/open-intent-input')
+    const { sessionId, scope } = await readyOpenTtrpgSessionV1(title, pkg => {
+      if (pkg.ttrpg?.campaign.version !== 2) throw Error('Expected a self-authored open campaign')
+      pkg.ttrpg.campaign.runtimePolicy.enabled = true
+      pkg.ttrpg.campaign.runtimePolicy.maximumEpochTokens = 50000
+    })
+    const rawInput = '核对公开记录'
+    await startTtrpgOpenEpochV1({ ...await openEnvelopeV1(sessionId, 'review.epoch'), viewerKey, triggerKind: 'submit-action', rawInput })
+    const prepared = await prepareTtrpgOpenIntentInputV1({ ...await openEnvelopeV1(sessionId, 'review.prepare'), scope, viewerKey,
+      actorKey: 'hero', rawInput, maximumOutputTokens: 800, maximumCostUsd: 0.1, modelIdentity: { provider: 'test-adapter', model: 'injected' } })
+    return { scope, sessionId, viewerKey, runId: prepared.runId, requestKey: prepared.requestKey }
+  }, label)
+  const unsent = await prepare('未发送的作者请求')
+  const first = await connectMcpAuthoredTable(page, unsent.scope.projectId, unsent.sessionId)
+  try {
+    const cancelled = await first.finish(await invoke(first.client, 'ttrpg_open_model_cancel', { ...await first.head(),
+      viewerKey: unsent.viewerKey, change: 'cancel', nativeRequestKey: unsent.requestKey, requestKey: 'cancel-before-send' }), 'committed')
+    expect(cancelled).toMatchObject({ runId: unsent.runId, reconciled: true, usage: { actualCostUsd: 0, outputTokens: 0 } })
+  } finally { await first.client.close() }
+
+  const input = await prepare('收到原答后中断')
+  await interruptNativeRunEvent(page, 'candidate.persisted')
+  const interrupted = await page.evaluate(async input => {
+    const path = '/storyforge/src/lib/ttrpg/open-intent-harness.ts'
+    const { executeTtrpgOpenIntentRequestV1 } = await import(path) as typeof import('../../src/lib/ttrpg/open-intent-harness')
+    let calls = 0
+    const error = await executeTtrpgOpenIntentRequestV1({ ...input, runAI: async (_messages, _signal, result) => {
+      calls++
+      result.usage = { inputTokens: 2200, outputTokens: 40, totalTokens: 2240 }
+      return JSON.stringify({ goal: '检查公开数据', method: '查阅', targetRefs: [], declaredResources: [],
+        declaredAssumptions: [], requestedOutcome: null })
+    } }).then(() => null, (e: Error) => e.message)
+    return { error, calls }
+  }, input)
+  expect(interrupted).toMatchObject({ calls: 1, error: expect.stringContaining('isolated native run event write interruption') })
+  const { client, head, finish, dialog } = await connectMcpAuthoredTable(page, input.scope.projectId, input.sessionId)
+  try {
+    const { viewerKey, runId, requestKey: nativeRequestKey } = input
+    const repair = { kind: 'response', runId, nativeRequestKey }
+    const address = { ...await head(), viewerKey, role: 'player' }
+    expect((await invoke(client, 'ttrpg_open_table_recover', { ...address, repair: { ...repair, nativeRequestKey: unsent.requestKey },
+      requestKey: 'refuse-other-authored-request' })).state).toBe('conflict')
+    const restored = await finish(await invoke(client, 'ttrpg_open_table_recover',
+      { ...address, repair, requestKey: 'read-original-intent' }), 'candidate_ready')
+    const rejection = await invoke(client, 'ttrpg_open_intent_reject', { ...await head(), viewerKey, runId, nativeRequestKey,
+      candidateHash: restored.candidateHash, change: { kind: 'reject' }, requestKey: 'decline-this-intent' })
+    expect(rejection.state, JSON.stringify(rejection)).toBe('awaiting_author')
+    await expect(dialog).toContainText('检查公开数据')
+    const refused = await finish(rejection, 'committed')
+    expect(refused).toMatchObject({ reconciled: true, eventSequence: expect.any(Number) })
+    const state = await page.evaluate(async input => {
+      const path = '/storyforge/src/lib/product/runtime-core.ts'
+      const { readProductRuntimeState } = await import(path) as typeof import('../../src/lib/product/runtime-core')
+      const contract = '/storyforge/src/lib/ttrpg/open-runtime-contract.ts'
+      const { parseTtrpgRuntimeStateV2 } = await import(contract) as typeof import('../../src/lib/ttrpg/open-runtime-contract')
+      const run = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg)!.openRun!
+      return { calls: run.coordination.calls.length, operations: run.operations.length }
+    }, input)
+    expect(state).toEqual({ calls: 1, operations: 0 })
+  } finally { await client.close() }
+})
+
+test('MCP reads and revises an authored scripted character card before play, and exports the selected adventure journal', async ({ page, baseURL }) => {
+  test.setTimeout(75_000)
+  const origin = new URL(baseURL!).origin
+  await page.route(url => url.origin !== origin || url.pathname.includes('/local-codex/'), route => route.abort())
+  await openHome(page)
+  const { projectId, tableId, adventureId } = await page.evaluate(async () => {
+    const worlds = '/storyforge/tests/helpers/current-product-world.ts'
+    const scripted = '/storyforge/tests/helpers/current-product-runtime-internal.ts'
+    const adventure = '/storyforge/tests/helpers/text-adventure-v2-foundation.ts'
+    const builds = '/storyforge/tests/helpers/current-product-build.ts'
+    const { seedCurrentProductWorld, loadCurrentProductWorldSourceCatalogV1 } = await import(worlds) as typeof import('../helpers/current-product-world')
+    const { createCurrentProductBuildPreviewFixture } = await import(scripted) as typeof import('../helpers/current-product-runtime-internal')
+    const { createTextAdventureFoundationRuntimePackageV2 } = await import(adventure) as typeof import('../helpers/text-adventure-v2-foundation')
+    const { seedCurrentProductBuild } = await import(builds) as typeof import('../helpers/current-product-build')
+    const { scope, release } = await seedCurrentProductWorld('两个草稿共用一个作者世界')
+    const worldRelease = { ...release, id: release.id! }
+    const catalog = (productType: 'ttrpg' | 'text-adventure') =>
+      loadCurrentProductWorldSourceCatalogV1({ scope, productType, worldReleaseId: worldRelease.id })
+    const table = await createCurrentProductBuildPreviewFixture({ scope, worldRelease, sourceCatalog: await catalog('ttrpg'), title: '开局前校对' })
+    const runtimePackage = createTextAdventureFoundationRuntimePackageV2({ worldRelease, sourceCatalog: await catalog('text-adventure') })
+    const journal = await seedCurrentProductBuild({ scope, worldRelease, runtimePackage, title: '只读日志归属' })
+    return { projectId: scope.projectId, tableId: table.session.id!, adventureId: journal.session.id! }
+  })
+  const { client, finish } = await connectMcpAuthoredTable(page, projectId, tableId)
+  try {
+    const cardHead = async () => {
+      const lobby = await invoke(client, 'ttrpg_scripted_table_catalog', { sessionId: tableId })
+      expect(lobby.state).toBe('available')
+      const { seats, sessionId, baseSequence, baseStateHash, runtimeSourceHash, rosterHash } = lobby.result!
+      const first = (seats as Array<{ actorKey: string; viewerKey: string; role: string }>).find(s => s.role === 'player')!
+      return { sessionId, baseSequence, baseStateHash, runtimeSourceHash, rosterHash, actorKey: first.actorKey,
+        seat: { role: 'player', viewerKey: first.viewerKey } }
+    }
+    const card = async (requestKey: string) => {
+      const response = await finish(await invoke(client, 'ttrpg_scripted_character_options', { ...await cardHead(), requestKey }))
+      return readAndReleaseMcpJson(client, response.attachment as McpTestAttachment)
+    }
+    const before = await card('scripted-before-review')
+    const { actorKey, ...head } = await cardHead()
+    const attributes = Object.fromEntries(before.attributes.map(({ key, value }: { key: string; value: number }) => [key, value]))
+    const description = '我的角色卡校订记录'
+    await finish(await invoke(client, 'ttrpg_scripted_table_change', { ...head, requestKey: 'save-my-card',
+      change: { kind: 'character-build', actorKey, name: before.name, description, attributes } }), 'committed')
+    expect(await card('scripted-card-readback')).toMatchObject({ description, actorKey, budget: before.budget })
+    const after = await cardHead()
+    const journal = async () => {
+      const result = await invoke(client, 'adventure_player_view', { sessionId: adventureId })
+      expect(result.state).toBe('available')
+      const { baseSequence, baseStateHash } = result.result!
+      return { sessionId: adventureId, baseSequence, baseStateHash }
+    }
+    await finish(await invoke(client, 'adventure_player_action', { ...await journal(), requestKey: 'record-journal-entry',
+      action: { type: 'act', actionKey: 'action.look.harbor' } }), 'committed')
+    const current = await journal()
+    const exported = await finish(await invoke(client, 'adventure_player_history', { ...current, requestKey: 'own-adventure-journal' }))
+    expect(await readAndReleaseMcpJson(client, exported.attachment as McpTestAttachment)).toMatchObject([{ actionKey: 'action.look.harbor' }])
+    expect(await journal()).toEqual(current)
+    expect(await cardHead()).toEqual(after)
+  } finally { await client.close() }
+})
+
+test('MCP resumes one authored preview command and binds the generated description to the exact later receipt', async ({ page, baseURL }) => {
+  test.setTimeout(90_000)
+  const config = { provider: 'ollama' as const, model: 'author-preview-fixture', baseUrl: 'http://localhost:1234/v1' }
+  await page.addInitScript(config => localStorage.setItem('storyforge-ai-config', JSON.stringify({
+    ...config, apiKey: '', temperature: 0, maxTokens: 0,
+  })), config)
+  const { client, sessionId, read, finish } = await connectMcpAuthoredWorld(page, baseURL!, 'preview')
+  try {
+    const initial = await read('open_world_player_view')
+    const { runtimeSourceHash, baseSequence, baseStateHash } = initial
+    const actionKey = 'archive.observe'
+    expect(initial.data).toMatchObject({ actions: expect.arrayContaining([expect.objectContaining({ actionKey, label: '核对目录' })]) })
+    const commandId = 'archive.pending.review'
+    await page.evaluate(async command => {
+      const path = '/storyforge/src/lib/open-world/commands.ts'
+      const { commitTextOpenWorldCommandV1 } = await import(path) as typeof import('../../src/lib/open-world/commands')
+      await commitTextOpenWorldCommandV1({ schema: 'storyforge.text-open-world.command', version: 1, ...command,
+        actorKey: 'player', payload: {}, source: 'system-action', requestedAt: Date.now() })
+    }, { commandId, sessionId, baseSequence, baseStateHash, actionKey })
+    const queued = await read('open_world_player_pending')
+    const action = { surface: 'scene', actionKey, targetKey: null }
+    const target = { sessionId, runtimeSourceHash, baseSequence: queued.baseSequence, baseStateHash: queued.baseStateHash }
+    expect((await invoke(client, 'open_world_player_action', { ...target, action, requestKey: 'no-stacked-action' })).state).toBe('conflict')
+    const resumed = await finish(await invoke(client, 'open_world_player_resume', { ...target, requestKey: 'settle-once',
+      commandId, requestFingerprint: (queued.pending as { requestFingerprint: string }).requestFingerprint }))
+    expect(resumed).toMatchObject({ commandId, phase: 'terminal', outcomeCommitted: true })
+    const settled = await read('open_world_player_pending')
+    expect(settled.pending).toBeNull()
+    const confirmed = await finish(await invoke(client, 'open_world_player_action', { sessionId, runtimeSourceHash,
+      baseSequence: settled.baseSequence, baseStateHash: settled.baseStateHash, action, requestKey: 'review-second-page' }))
+    expect(confirmed).toMatchObject({ outcomeCommitted: true, phase: 'terminal' })
+    expect(confirmed.commandId).not.toEqual(commandId)
+    const current = await read('open_world_player_model_status')
+    const expression = { kind: 'expression', commandId: confirmed.commandId, receiptHash: confirmed.receiptHash }
+    const head = { sessionId, runtimeSourceHash, baseSequence: current.baseSequence, baseStateHash: current.baseStateHash }
+    let calls = 0
+    const text = '这一页的目录已经核对完毕。'
+    await installBrowserServiceCapacityFixtureV1(page, config, 64000)
+    await page.route(config.baseUrl + '/chat/completions', async route => {
+      const request = route.request().postDataJSON() as { messages: Array<{ content: string }> }
+      const lines = request.messages.flatMap(message => message.content.split('\n'))
+      const value = (key: string) => lines.find(line => line.startsWith(key))!.slice(key.length)
+      const receipt = JSON.parse(value('【唯一正式终态回执】'))
+      expect(receipt).toMatchObject({ actionKey, commandId: confirmed.commandId })
+      const content = JSON.stringify({ kind: value('【代码确定类型】'), text, dialogue: '',
+        evidenceEventSequences: receipt.evidenceEventSequences, assertedReferences: [
+          { kind: 'action', key: actionKey }, { kind: 'outcome', key: 'outcome.' + receipt.status },
+        ] })
+      calls++
+      await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content }, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 550, completion_tokens: 64, total_tokens: 614 } } })
+    })
+    const generated = await finish(await invoke(client, 'open_world_player_model_start',
+      { ...head, target: expression, requestKey: 'describe-reviewed-command' }), 'completed')
+    const description = await finish(await invoke(client, 'open_world_player_model_read', { sessionId, runId: generated.runId,
+      artifact: { kind: 'presentation', candidateHash: generated.candidateHash }, requestKey: 'read-original-description' }), 'completed')
+    expect(await readAndReleaseMcpJson(client, description.attachment as McpTestAttachment)).toMatchObject({
+      commandId: confirmed.commandId, receiptHash: confirmed.receiptHash, text,
+    })
+    expect(calls).toBe(1)
+    expect(await read('open_world_player_view')).toMatchObject(head)
+  } finally { await client.close() }
+})
+
+test('MCP preserves the stopped creator budget and resumes only the newly authorized build', async ({ page, baseURL }) => {
+  test.setTimeout(85_000)
+  const origin = new URL(baseURL!).origin
+  await page.route(url => url.origin !== origin || url.pathname.includes('/local-codex/'), route => route.abort())
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const path = '/storyforge/tests/helpers/mcp-authored-world.ts'
+    const { seedMcpBudgetRefusal } = await import(path) as typeof import('../helpers/mcp-authored-world')
+    return seedMcpBudgetRefusal()
+  })
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const commit = async (request: ToolResponse) => {
+      expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+      await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+      return (await waitForOperation(client, request.operationId!, 'committed', 12_000)).result!
+    }
+    const { productionId, buildId } = fixture
+    const target = { productionId, buildId, kind: 'budget-recovery' }
+    const preview = await invoke(client, 'open_world_creator_rebuild_preview', target)
+    expect(preview.state, JSON.stringify(preview)).toBe('available')
+    expect(preview.result).toMatchObject({ basePlanHash: fixture.planHash, reusedTasks: ['p0.source-lock'] })
+    const { basePlanHash, targetPlanHash, evidenceHash, expectedStateRevision } = preview.result!
+    const ref = { ...target, basePlanHash, targetPlanHash, evidenceHash, expectedStateRevision }
+    expect((await invoke(client, 'open_world_creator_rebuild',
+      { ...ref, requestKey: 'refuse-wrong-budget', evidenceHash: '0'.repeat(64) })).state).toBe('conflict')
+    const request = await invoke(client, 'open_world_creator_rebuild', { ...ref, requestKey: 'new-approved-budget' })
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    await expect(dialog).toContainText('预算续建')
+    const created = await commit(request)
+    expect(created).toMatchObject({ productionId, sourceBuildId: buildId, targetPlanHash, evidenceHash, buildNumber: 2 })
+    await simulateMcpReplyLoss(page, request.operationId!)
+    expect((await waitForOperation(client, request.operationId!, 'committed')).result).toEqual(created)
+
+    const next = { productionId, buildId: created.buildId }
+    const active = await invoke(client, 'product_production_get', { productionId })
+    await commit(await invoke(client, 'product_production_control', { productionId, action: 'pause',
+      expectedStateRevision: active.result?.stateRevision, requestKey: 'pause-unused-new-budget' }))
+    const paused = await invoke(client, 'product_production_paused_get', next)
+    expect(paused.result).toMatchObject({ ...next, reservations: [], resumeState: 'authorized' })
+    const resume = await invoke(client, 'product_production_resume',
+      { ...next, requestKey: 'only-restore-authorization', pauseHash: paused.result?.pauseHash })
+    expect(await commit(resume)).toMatchObject({ ...next, restored: 'authorized', nativeCommandId: resume.operationId })
+    expect(await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return (await db.productBuilds.get(id))!.budgetLedgerJson
+    }, buildId)).toEqual(fixture.ledger)
   } finally { await client.close() }
 })

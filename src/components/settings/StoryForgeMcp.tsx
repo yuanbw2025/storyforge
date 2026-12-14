@@ -1937,6 +1937,29 @@ function ProductMediaApproval({ review, zh }: { review: McpApproval['productMedi
   </div>
 }
 
+function WorldPatchReview({ selection, zh }: {
+  selection: NonNullable<NonNullable<McpApproval['ttrpgOpen']>['worldPatch']>; zh: boolean
+}) {
+  const audience = zh
+    ? { 'gm-only': '仅主持', private: '私密', party: '队伍', public: '公开' }
+    : { 'gm-only': 'Host only', private: 'Private', party: 'Party', public: 'Public' }
+  return <section className="space-y-2 rounded border border-border p-3">
+    <p>{zh ? '确认后，客户端将收到所选事实、来源证据和世界对照资料。世界内容保持不变。'
+      : 'The client will receive selected facts, source evidence and frozen World comparisons. The World stays unchanged.'}</p>
+    <p>{zh ? '对照资料可见范围' : 'Comparison scope'} · {audience.public} · {audience.party}
+      {selection.includePrivate && ' · ' + audience.private}
+      {selection.includeGmOnly && ' · ' + audience['gm-only']}</p>
+    <p>{zh ? '选中' : 'Selected'} {selection.facts.length} · {zh ? '仅附待审编号' : 'Pending IDs only'} {selection.pendingCount}</p>
+    <ul className="max-h-56 space-y-2 overflow-auto">
+      {selection.facts.map(fact => <li key={fact.factKey} className="border-t border-border pt-2">
+        <strong>{audience[fact.audience]}</strong> · <code>{fact.factKey}</code>
+        <p className="whitespace-pre-wrap">{fact.detail}</p>
+        <code>{[fact.subjectRef, fact.predicateKey, fact.objectRef].filter(Boolean).join(' · ')} = {JSON.stringify(fact.canonicalValue)}</code>
+      </li>)}
+    </ul>
+  </section>
+}
+
 function OpenWorldExperienceFeedbackApproval({ review, draft, onChange, zh }: {
   review: McpApproval['openWorldExperienceFeedback']; draft: TextOpenWorldExperienceFeedbackDraftV1;
   onChange: (draft: TextOpenWorldExperienceFeedbackDraftV1) => void; zh: boolean;
@@ -3001,6 +3024,7 @@ function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpApproval;
             : (zh ? '本桌真人席位可见' : 'Visible to the human seats at this table')}
         {approval.ttrpgOpen.count !== undefined && ' · ' + approval.ttrpgOpen.count}</p>
       {approval.ttrpgOpen.question && <blockquote className="whitespace-pre-wrap">{approval.ttrpgOpen.question}</blockquote>}
+      {approval.ttrpgOpen.worldPatch && <WorldPatchReview selection={approval.ttrpgOpen.worldPatch} zh={zh} />}
       {approval.ttrpgOpen.text && <p className="whitespace-pre-wrap">{approval.ttrpgOpen.text}</p>}
       {approval.ttrpgOpen.continuationOptions && <div className="max-h-48 space-y-1 overflow-auto">
         {approval.ttrpgOpen.continuationOptions.releases.map(release => <p key={release.id}>

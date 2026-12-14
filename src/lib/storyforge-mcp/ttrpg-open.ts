@@ -94,6 +94,13 @@ export type TtrpgOpenReview = {
   name: string
   viewerKey: string
   baseSequence: number
+  worldPatch?: {
+    includePrivate: boolean
+    includeGmOnly: boolean
+    pendingCount: number
+    facts: Array<Pick<import('../ttrpg/session-facts').TtrpgSessionFactV1,
+      'factKey' | 'detail' | 'audience' | 'subjectRef' | 'predicateKey' | 'objectRef' | 'canonicalValue'>>
+  }
   deskHash?: string
   audio?: 'listen-accept' | 'listen-reject' | 'upload' | 'usage-rights' | 'audition' | 'listen-track'
   part: 'table' | 'claim-seat' | 'start' | 'continuation-options' | 'continuation-start' | 'stage-options' | 'stage-change' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'intent-generate' | 'intent-review' | 'intent-clarify' | 'intent-adopt' | 'intent-reject' | 'intent-reject-receipt' | 'model-cancel' | 'risk-decision' | 'private-choice-preview' | 'private-choice-disclose' | 'consequence-choose' | 'effect-review' | 'effect-propose' | 'effect-decide' | 'settle' | 'host-narration' | 'kp-generate' | 'kp-adopt' | 'kp-response' | 'hosting' | 'finish-turn' | 'safety'

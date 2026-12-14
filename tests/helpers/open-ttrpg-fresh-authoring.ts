@@ -2,11 +2,10 @@
 import { createTtrpgDraft, saveTtrpgDraft, selectTtrpgWorld } from '../../src/lib/ttrpg/authoring-service'
 import { defaultTtrpgSettingsV2 } from '../../src/lib/ttrpg/authoring-contract-v2'
 import { saveTtrpgRulePackV1, saveTtrpgRulePackV2 } from '../../src/lib/ttrpg/rule-pack-library'
-import { createMistHarborWorld } from '../../src/lib/world-engine/mist-harbor-preset'
 import { createStoryForgeRulePackV1 } from '../../src/lib/ttrpg/storyforge-rule-pack'
 import { openCampaignFixture, openRuleFixture, openPublicationCampaignFixture } from './ttrpg-open-content'
 
-export async function createFreshOpenDraftFixtureV1(ruleVersion: 1 | 2 = 2, publishable = false, options: { humanGm?: boolean; runtimeAIEnabled?: boolean; cooperative?: boolean; maximumEpochTokens?: number } = {}) {
+export async function createFreshOpenDraftFixtureV1(ruleVersion: 1 | 2 = 2, publishable = false, options: { sourceWorldReleaseId?: number; humanGm?: boolean; runtimeAIEnabled?: boolean; cooperative?: boolean; maximumEpochTokens?: number } = {}) {
     const settings = defaultTtrpgSettingsV2('open')
     if (settings.runFormat !== 'open') throw new Error('fixture format')
     settings.openingSituation = '潮水上涨时寻找灯塔钥匙'; settings.playerRole = '港口调查队'
@@ -35,9 +34,11 @@ export async function createFreshOpenDraftFixtureV1(ruleVersion: 1 | 2 = 2, publ
       pressure: { clocks: campaign.clocks, fronts: campaign.fronts }, companionPolicy: campaign.companionPolicy,
       stageClosurePolicy: campaign.stageClosurePolicy, dynamicEntityTemplates: [], runtimePolicy: campaign.runtimePolicy }
     if (options.humanGm) settings.wizard.gmMode = 'human'
-    if (options.runtimeAIEnabled !== undefined) settings.openAuthoring.runtimePolicy.enabled = options.runtimeAIEnabled
-    const made = await createTtrpgDraft('新建开放跑团', settings), world = await createMistHarborWorld()
-    const selected = await selectTtrpgWorld(made.scope, 0, world.worldReleaseId)
+    if (options.runtimeAIEnabled !== undefined) campaign.runtimePolicy.enabled = options.runtimeAIEnabled
+    const made = await createTtrpgDraft('新建开放跑团', settings)
+    const sourceId = options.sourceWorldReleaseId ??
+      (await (await import('../../src/lib/world-engine/mist-harbor-preset')).createMistHarborWorld()).worldReleaseId
+    const selected = await selectTtrpgWorld(made.scope, 0, sourceId)
     const openRule = openRuleFixture()
     if (options.cooperative) openRule.actions.find(a => a.key === 'investigate')!.effects = []
     const rule = ruleVersion === 2 ? await saveTtrpgRulePackV2({ scope: made.scope, rulePack: openRule })
