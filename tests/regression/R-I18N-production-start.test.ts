@@ -4,7 +4,10 @@ import { useAIConfigStore } from '../../src/stores/ai-config'
 import { seedCurrentProductWorld } from '../helpers/current-product-world'
 import { freezeWorldSourcePurposeV1 } from '../../src/lib/world-engine/source-purpose'
 import { draftProductProductionBriefV3 } from '../../src/lib/product-production/consultation'
-import { authorizeProductProductionStartV1, createProductProductionWithBriefV1, readProductProductionDetailsV1 } from '../../src/lib/product-production/service'
+import { productionCommandError } from '../../src/i18n/production-command'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
+import { projectUiFailure, projectUiMessageText } from '../../src/i18n/project-message-state'
+import { archiveProductProductionV1, authorizeProductProductionStartV1, createProductProductionWithBriefV1, readProductProductionDetailsV1 } from '../../src/lib/product-production/service'
 import { executeProductProductionCommand } from '../../src/lib/product-production/commands'
 import { parseProductProductionBriefV3 } from '../../src/lib/product-production/contracts'
 import { parseProductProductionSourcePlanV1 } from '../../src/lib/product-production/source-contracts'
@@ -92,6 +95,29 @@ it('rejects stale or invalid locale starts and preflight failures without creati
     parentRevision: f.details.brief!.revision, brief: edited,
   } })
   const rows = await db.productProductionBriefs.toArray()
+  const changed = await db.productProductions.get(f.productionId)
+  const rejected = await archiveProductProductionV1({ scope: f.scope, production: f.details.production })
+    .catch((cause: unknown) => cause)
+  expect(rejected).toBeInstanceOf(Error)
+  const failure = projectUiFailure(rejected)
+  const record = (await db.productProductionCommands.where('productionId').equals(f.productionId).toArray())
+    .find(command => command.type === 'archive')!
+  expect(record).toMatchObject({ status: 'failed', errorCode: 'production-state-conflict' })
+  expect(JSON.parse(record.resultJson)).toEqual({ message: (rejected as Error).message })
+  const replay = productionCommandError({ ok: false, errorCode: 'production-state-conflict', productionId: f.productionId,
+    commandId: record.commandId, commandType: 'archive', stateRevision: changed!.stateRevision,
+    result: JSON.parse(record.resultJson), replayed: true })
+  for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+    await prepareProjectCopyLocale(locale)
+    const actual = projectUiMessageText(failure, locale)
+    expect(actual).toBe(projectCopyTranslator(locale).text('/source_06baeb7674a1d0cf6d29f24f',
+      { p0: f.details.production.stateRevision, p1: changed!.stateRevision }))
+    const recorded = projectUiMessageText(projectUiFailure(replay), locale)
+    if (locale === 'zh-CN') expect(recorded).toEqual(actual)
+    else expect(actual + recorded).not.toMatch(/\p{Script=Han}|\/source_/u)
+  }
+  expect(await db.productProductions.get(f.productionId)).toEqual(changed)
+  expect(await db.productProductionCommands.get(record.id!)).toEqual(record)
   await expect(authorizeProductProductionStartV1({ scope: f.scope, details: f.details, locale: 'en' })).rejects.toThrow()
   expect(await db.productProductionBriefs.toArray()).toEqual(rows)
   for (const locale of ['ja', null] as unknown as LangCode[]) {

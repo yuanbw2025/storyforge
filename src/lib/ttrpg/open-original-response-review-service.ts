@@ -1,3 +1,5 @@
+import { productionCommandError } from '../../i18n/production-command'
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Normal author controls for the existing retained-original and author-edit contracts. */
 import type { WorkspaceScope, ProductProductionBlockerResolutionV1 } from '../types'
@@ -60,7 +62,7 @@ export async function bookTtrpgOpenOriginalResponseV1(input: { owner: TtrpgOpenO
       controlEpoch: owner.controlEpoch, planHash: owner.planHash, taskKey: owner.taskKey,
       originalRunId: owner.runId, originalAttempt: owner.attempt, captureRunId: input.source.captureRunId,
       captureReceiptHash: input.source.captureReceiptHash, disposition: input.disposition } })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '原用量核对失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_9b64260c776bf7c525e71dec', '原用量核对失败'))
   const after = await current(owner), progress = await readProductProductionProgressV1({ scope: owner.scope, productionId: owner.productionId })
   if (after.details.production.stateRevision !== receipt.stateRevision || progress.buildId !== owner.buildId
     || progress.controlEpoch !== owner.controlEpoch || progress.planHash !== owner.planHash) {

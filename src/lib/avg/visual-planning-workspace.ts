@@ -1,3 +1,4 @@
+import { productionCommandError } from '../../i18n/production-command'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
@@ -220,7 +221,7 @@ async function refuseVisualBatch(input:Parameters<typeof refuseAvgVisualPlanning
   const receipt=await executeProductProductionCommand({scope:input.scope,productionId:input.productionId,command:{type:'pause',
     commandId:`avg.visual.refuse.${crypto.randomUUID()}`,expectedStateRevision:details.production.stateRevision,
     reason:canonicalProductProductionJsonV2({decision:'author-refused-visual-batch',proposal:input.proposal,reason})}})
-  if(!receipt.ok)throw new Error(String(receipt.result.message??receipt.errorCode))
+  if(!receipt.ok)throw productionCommandError(receipt)
   const paused=await readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
   await stopProductProductionV1({scope:input.scope,production:paused.production})
 }

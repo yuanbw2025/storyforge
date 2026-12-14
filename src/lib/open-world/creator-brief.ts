@@ -1,3 +1,4 @@
+import { productionCommandReason } from '../../i18n/production-command'
 import type { LangCode } from '../../i18n/catalog'
 import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -565,7 +566,7 @@ export async function startTextOpenWorldCreatorBriefSessionV1(input: {
     },
     now: createdAt,
   })
-  if (!intent.ok) fail(intent.errorCode ?? 'production-intent', String(intent.result.message ?? '无法创建 ProductProduction'))
+  if (!intent.ok) fail(intent.errorCode ?? 'production-intent', productionCommandReason(intent, new SfProjectCopyText('/source_5b6d457899e612c5fe13ca93', '无法创建 ProductProduction')))
   assertCurrentProductEntryV1('upper.text-open-world')
   const conversation = await getOrCreateAgentConversation({
     projectId: scope.projectId,
@@ -1385,7 +1386,7 @@ export async function confirmTextOpenWorldCreatorBriefV1(input: {
     now: confirmedAt,
   })
   if (!saveReceipt.ok) {
-    fail(saveReceipt.errorCode ?? 'brief-save', String(saveReceipt.result.message ?? 'Creator Brief 未能写入正式生命周期'))
+    fail(saveReceipt.errorCode ?? 'brief-save', productionCommandReason(saveReceipt, new SfProjectCopyText('/source_0e34b42780791921eaf104f2', 'Creator Brief 未能写入正式生命周期')))
   }
   const payload: CreatorBriefConfirmationEventV1 = {
     schema: 'storyforge.text-open-world-creator-brief-confirmation-event',

@@ -1,3 +1,4 @@
+import { productionCommandError } from '../../i18n/production-command'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertAvgPendingVisualParentV1,avgPendingVisualWorldSourceV4 } from './visual-pending-source'
 import type { WorkspaceScope } from '../types'
@@ -61,6 +62,6 @@ async function prepareVisualImageRoute(input:Parameters<typeof prepareAvgVisualI
   if(same(parsed,brief))return current
   const receipt=await executeProductProductionCommand({scope:input.scope,productionId:input.productionId,command:{type:'save-brief-revision',
     commandId:`avg.visual.image-route.${crypto.randomUUID()}`,expectedStateRevision:details.production.stateRevision,parentRevision:details.brief!.revision,brief:parsed}})
-  if(!receipt.ok)throw new Error(String(receipt.result.message??receipt.errorCode))
+  if(!receipt.ok)throw productionCommandError(receipt)
   return readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
 }

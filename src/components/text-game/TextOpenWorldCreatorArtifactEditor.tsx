@@ -1,3 +1,4 @@
+import { productionCommandError } from '../../i18n/production-command'
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale} from "../../i18n"
@@ -565,7 +566,7 @@ export default function TextOpenWorldCreatorArtifactEditor(
         expectedTargetPlanHash: repairPreview.targetPlanHash,
       })
       if (!receipt.ok) {
-        if (typeof receipt.result.message === 'string') throw new Error(receipt.result.message)
+        if (typeof receipt.result.message === 'string') throw productionCommandError(receipt)
         const code = receipt.errorCode ?? 'unknown'
         throw new SfProjectCopyError('/source_553a5dd26ecee7dbb0f4657b', `修复 Build 创建失败：${code}`, {p0: code})
       }

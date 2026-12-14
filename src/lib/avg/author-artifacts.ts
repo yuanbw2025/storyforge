@@ -1,4 +1,4 @@
-import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy, ProjectCopyDiagnosticError, projectCopyErrorMessage } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
 import { avgSoundProductionTemplates } from './sound-production-brief'
@@ -86,7 +86,7 @@ interface AvgVisualProposalValidationV4 { proposal: Ref; scopeHash: string; orig
 type AuthorCandidate = AuthorCandidateBody & { candidateHash: string }
 type AdoptCommand = Extract<ProductProductionCommandV1, { type: 'adopt-avg-artifact' }>
 
-export class AvgAuthorArtifactErrorV1 extends Error {}
+export class AvgAuthorArtifactErrorV1 extends ProjectCopyDiagnosticError {}
 const hash = hashProductProductionValueV2
 const ref = (row: ProductBuildArtifactRecordV1): Ref => ({ artifactKey: row.artifactKey, version: row.version, contentHash: row.contentHash })
 
@@ -1499,7 +1499,7 @@ export async function applyAvgAuthorArtifactAdoptionV1(input: {
       || claim.type !== 'adopt-avg-artifact' || claim.status !== 'claimed' || claim.payloadHash !== await hash(input.command)) throw new SfProjectCopyError("/source_623215b91cfdd96281d1df3b", '[avg] 缺少实际作者命令 claim')
     prepared = await prepareAdoption(input.scope, input.production, input.command)
   }
-  catch (cause) { throw new AvgAuthorArtifactErrorV1(cause instanceof Error ? cause.message : String(cause)) }
+  catch (cause) { throw new AvgAuthorArtifactErrorV1(cause instanceof Error ? (projectCopyErrorMessage(cause) ?? cause.message) : String(cause)) }
   const { context, candidate, body, derived, invalidated } = prepared
   const receiptBody = { schema: 'storyforge.avg.author-adoption', version: 1, commandId: input.command.commandId,
     candidate: body, adoptedAt: input.now, derivedScript: derived ? { artifactKey: derived.base.artifactKey, version: derived.version, contentHash: derived.contentHash } : null }

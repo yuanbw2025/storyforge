@@ -1,3 +1,4 @@
+import { productionCommandError } from '../../i18n/production-command'
 import { projectCapabilityIssueCopyV1 } from '../../i18n/capability-readiness-copy'
 import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
@@ -794,7 +795,7 @@ export async function reviseTextAdventureContentV1(input: {
       retainedImages: input.assets.map(asset => ({ artifactKey: asset.artifactKey, expectedArtifactHash: asset.contentHash })),
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '内容修订失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_4a3a193ee6e3618a6dd3d349', '内容修订失败'))
   return { buildNumber: Number(receipt.result.buildNumber) }
 }
 
@@ -868,7 +869,7 @@ export async function reviseTextAdventureMediaAssetV1(input: {
       replacement: uploadContract,
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '媒资修订失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_80a38c67e02013bd0d619651', '媒资修订失败'))
   return {
     parentBuildNumber: Number(receipt.result.parentBuildNumber),
     buildNumber: Number(receipt.result.buildNumber),
@@ -900,7 +901,7 @@ export async function regenerateTextAdventureMediaAssetsV1(input: {
       ...(input.authorReview ? { authorReview: input.authorReview } : {}),
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '批量媒资修复失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_79ac04049f7b94dede298f1a', '批量媒资修复失败'))
   return {
     parentBuildNumber: Number(receipt.result.parentBuildNumber),
     buildNumber: Number(receipt.result.buildNumber),
@@ -1044,7 +1045,7 @@ export async function authorizeTextOpenWorldCreatorProductionStartV1(
       authorizedAt: input.authorizedAt,
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '文字开放世界启动失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_4cc48c93a5bd2237ed5317b4', '文字开放世界启动失败'))
   return receipt
 }
 
@@ -1123,7 +1124,7 @@ export async function createProductProductionWithBriefV1(input: {
       parentRevision: null, brief: input.brief,
     },
   })
-  if (!saved.ok) throw new Error(String(saved.result.message ?? saved.errorCode ?? 'Brief 保存失败'))
+  if (!saved.ok) throw productionCommandError(saved, new ProjectCopyText('/source_87aea4d510c3f6272013bea8', 'Brief 保存失败'))
   return created.productionId
 }
 
@@ -1288,7 +1289,7 @@ export async function saveStoppedProductProductionBriefRevisionV1(input: {
       brief: input.brief,
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? 'Brief 修订保存失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_7aff2bff821e73e7dced5ee8', 'Brief 修订保存失败'))
 }
 
 export async function authorizeProductProductionStartV1(input: {
@@ -1356,7 +1357,7 @@ export async function authorizeProductProductionStartV1(input: {
       authorizationNonce: `author.${crypto.randomUUID()}`,
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '授权失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_d02e67e9a72ba5dadb4201f7', '授权失败'))
 }
 
 export async function setProductProductionPausedV1(input: {
@@ -1474,7 +1475,7 @@ export async function setProductProductionPausedV1(input: {
           reason: '作者从制作工作台暂停',
         },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '状态切换失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_f587eadb4692440d593998a0', '状态切换失败'))
   return paused ? 'resumed' : 'paused'
 }
 
@@ -1489,7 +1490,7 @@ export async function stopProductProductionV1(input: {
       retention: 'keep-build',
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '停止失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_166eff44414383e6d3499a57', '停止失败'))
 }
 
 export async function archiveProductProductionV1(input: {
@@ -1504,7 +1505,7 @@ export async function archiveProductProductionV1(input: {
       reason: '作者从版本页归档 Production；保留 Build、Release、receipt 与存档引用',
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '归档失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_793283cb8a0b06c5b5799020', '归档失败'))
 }
 
 export async function restoreArchivedProductProductionV1(input: {
@@ -1518,7 +1519,7 @@ export async function restoreArchivedProductProductionV1(input: {
       expectedStateRevision: input.production.stateRevision,
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '恢复归档失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_6129db8380456b0d167886ae', '恢复归档失败'))
 }
 
 export async function retryProductProductionBlockerV1(input: {
@@ -1618,7 +1619,7 @@ export async function retryProductProductionBlockerV1(input: {
       },
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? 'blocker 重试失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_62357ba851ce093b7c56c35a', 'blocker 重试失败'))
   const accounting = receipt.result.unknownResultAccounting
   if (accounting == null) return null
   if (!accounting || typeof accounting !== 'object' || Array.isArray(accounting)) {
@@ -1650,7 +1651,7 @@ export async function confirmChatSituationDecisionV1(input: {
     resolution: {action: 'confirm-chat-situation', note: '作者已比较并选定初始情境，后续剧情由玩家与角色共同演绎。',
       chatSituation: {candidatesHash: input.candidatesHash, sourceHash: input.sourceHash, selectedOptionKey: input.selectedOptionKey}},
   }})
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '初始情境选择失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_8f73a519e8340b61f680681c', '初始情境选择失败'))
 }
 
 export function isChatMediaDecisionBlockerV1(details: ProductProductionDetailsV1): boolean {
@@ -1668,7 +1669,7 @@ export async function confirmChatMediaDecisionV1(input: {
     blockerKey: 'media.chat-author-gate', resolution: {action: 'confirm-chat-media',
       note: '作者已查看当前原图、来源与许可，确认用于对应角色和开场场景。', chatMedia: input.decision},
   }})
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '图片确认失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_8234889fb0dd34e3dd588f1a', '图片确认失败'))
 }
 
 export async function resolveTextAdventureSourceDecisionV1(input: {
@@ -1690,7 +1691,7 @@ export async function resolveTextAdventureSourceDecisionV1(input: {
       resolution: { action: input.action, note: input.note.trim() },
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '来源决策失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_ae7a64d400973c3048dc715c', '来源决策失败'))
 }
 
 export async function retryTextAdventureSourceReviewV1(input: {
@@ -1713,7 +1714,7 @@ export async function retryTextAdventureSourceReviewV1(input: {
       },
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '来源重新审查失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_74c83b806e3df5de0e9eb379', '来源重新审查失败'))
 }
 
 export async function resolveTextAdventureMediaAnchorDecisionV1(input: {
@@ -1735,7 +1736,7 @@ export async function resolveTextAdventureMediaAnchorDecisionV1(input: {
       resolution: { action: input.action, note: input.note.trim() },
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '角色视觉锚点决策失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_cb9ba55e2f7790987302d90a', '角色视觉锚点决策失败'))
 }
 
 export async function readProductProductionProgressV1(input: {
@@ -1995,7 +1996,7 @@ export async function startProductProductionPreviewV1(input: {
       buildNumber: details.build.buildNumber,
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? 'Preview 请求失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_3386cf7e63333f7506fbc83e', 'Preview 请求失败'))
   const previewHash = typeof receipt.result.previewHash === 'string' ? receipt.result.previewHash : ''
   if (previewHash !== details.build.previewHash) {
     throw new SfProjectCopyError("/source_e03a6ea401341d36c94849d0", '[product-production-service] Preview command 返回的 hash 已过期')
@@ -2129,7 +2130,7 @@ export async function beginProductProductionEvolutionV1(input: {
       expectedStateRevision: details.production.stateRevision, base, userText, affectedLanes,
     },
   })
-  if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '演化 Brief 创建失败'))
+  if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_a11d203320f888ec96535042', '演化 Brief 创建失败'))
   const briefRevision = receipt.result.briefRevision
   if (typeof briefRevision !== 'number') throw new SfProjectCopyError("/source_cfadeb8295ba3e351995a453", '[product-production-service] 演化命令未返回 Brief revision')
   return { briefRevision }

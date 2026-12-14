@@ -1,3 +1,4 @@
+import { productionCommandError } from '../../i18n/production-command'
 import { formatProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { parseProductInstructionLocaleV1, productProductionText, type ProductProductionKey } from '../../i18n/product-production'
@@ -713,7 +714,7 @@ export async function confirmAvgWorkspaceInputV1(input: { scope: WorkspaceScope;
   const result = await executeProductProductionCommand({scope:input.scope,productionId:input.productionId,command:{type:'adopt-avg-artifact',
     commandId:commandId('confirm'),expectedStateRevision:details.production.stateRevision,expectedBuildRevision:details.build.stateRevision,
     buildNumber:details.build.buildNumber,controlEpoch:details.build.controlEpoch,artifactKey:input.artifactKey,candidateVersion:input.candidateVersion,candidateHash:input.candidateHash}})
-  if (!result.ok) throw new Error(String(result.result.message??result.errorCode))
+  if (!result.ok) throw productionCommandError(result)
   return result
 }
 
@@ -957,7 +958,7 @@ export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; 
   } else {
     const created = await executeProductProductionCommand({ scope:input.scope,command:{ type:'create-intent',commandId:commandId('intent'),
       productionKey:`avg.assembly.${crypto.randomUUID()}`,productType:'avg',worldReleaseId:draft.worldReleaseId,userText:'作者组装 AVG 系统与表现' } })
-    if (!created.ok) throw new Error(String(created.result.message ?? created.errorCode))
+    if (!created.ok) throw productionCommandError(created)
     productionId = created.productionId
     draft=await bindAvgDraftProductionV1(input.scope,draft.revision,productionId)
   }
@@ -1012,7 +1013,7 @@ export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; 
   if(soundRepair)brief=soundServices!.completeAvgSoundLocalRepairBriefV2(brief,soundRepair)
   const saved = await executeProductProductionCommand({ scope:input.scope,productionId,command:{ type:'save-brief-revision',commandId:commandId('brief'),
     expectedStateRevision:continuationState?.productionRevision??details.production.stateRevision,parentRevision:details.brief?.revision ?? null,brief } })
-  if (!saved.ok) throw new Error(String(saved.result.message ?? saved.errorCode))
+  if (!saved.ok) throw productionCommandError(saved)
   // Persist the reviewable intent first. If the independent draft CAS fails,
   // explicit start can finish this exact saved proposal after revalidation.
   if(visual&&canonicalProductProductionJsonV2(workspace)!==canonicalProductProductionJsonV2(parseAvgAuthorWorkspaceV1(draft.editorJson))){

@@ -1,3 +1,4 @@
+import { productionCommandError } from '../../i18n/production-command'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgPendingVisualWorldSourceV4 } from './visual-pending-source'
 import { db } from '../db/schema'
@@ -100,6 +101,6 @@ export async function prepareAvgVisualProposalReuseV4(input:{scope:WorkspaceScop
     ||latest.production.stateRevision!==details.production.stateRevision||latest.brief?.briefHash!==input.expectedBriefHash)throw new SfProjectCopyError("/source_a393151fdfd9651bbc68d413", '[avg-visual-reuse] 核对期间新方案或草稿已变化')
   const receipt=await executeProductProductionCommand({scope:input.scope,productionId:input.productionId,command:{type:'save-brief-revision',
     commandId:`avg.visual.reuse.${crypto.randomUUID()}`,expectedStateRevision:details.production.stateRevision,parentRevision:details.brief!.revision,brief:parsed}})
-  if(!receipt.ok)throw new Error(String(receipt.result.message??receipt.errorCode))
+  if(!receipt.ok)throw productionCommandError(receipt)
   return readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
 }

@@ -1,3 +1,4 @@
+import { productionCommandError } from '../../i18n/production-command'
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -94,7 +95,7 @@ export default function AuthorProposal({
     });
     if (!receipt.ok) {
       if (receipt.result.message == null) throw new SfProjectCopyError('/source_3928b470038cdc9222620553', "方案已变化")
-      throw new Error(String(receipt.result.message))
+      throw productionCommandError(receipt)
     }
     setDetails(
       await readProductProductionDetailsV1(scope, productionId, ["ttrpg"]),

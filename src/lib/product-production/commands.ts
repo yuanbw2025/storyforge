@@ -63,7 +63,8 @@ import type {
 import { assertRecordInScope, resolveScope, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from './hash'
 import { parseProductProductionBriefV3, parseProductProductionCommandV1 } from './contracts'
-import { productProductionText } from '../../i18n/product-production'
+import { productionRejectionResult, ProductionStartChanged } from '../../i18n/production-command'
+import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import { selectChatNarrativeCandidateV1, parseChatSituationCandidatesV1, type ChatNarrativeProductionSourceV1 } from '../character-interaction/narrative-production'
 import {
   createConfirmedProductBriefV1,
@@ -1124,7 +1125,7 @@ async function applyCommand(input: {
   preparedTextRevision?: Awaited<ReturnType<typeof prepareTextContentRevisionV1>> | null
   preparedPausedBuild?: PreparedPausedBuildV1 | null
   preparedFailureRun?: PreparedPausedProductTaskFailureV1
-  preparedOpenWorldRevision?: { prepared: TextOpenWorldPausedRevisionPreparationV1 | null; error: string | null } | null
+  preparedOpenWorldRevision?: { prepared: TextOpenWorldPausedRevisionPreparationV1 | null; error: string | SfProjectCopyFragment | null } | null
   scope: WorkspaceScope
   production: ProductProductionRecordV1 & { id: number }
   command: ProductProductionCommandV1
@@ -1167,7 +1168,7 @@ async function applyCommand(input: {
   if (command.type === 'adopt-avg-artifact') {
     try { return await applyAvgAuthorArtifactAdoptionV1({ scope, production, command, now }) }
     catch (cause) {
-      if (cause instanceof AvgAuthorArtifactErrorV1) reject('avg-artifact-invalid', cause.message)
+      if (cause instanceof AvgAuthorArtifactErrorV1) reject('avg-artifact-invalid', projectCopyErrorMessage(cause) ?? cause.message)
       throw cause
     }
   }
@@ -1972,7 +1973,7 @@ async function applyCommand(input: {
           prepared: revisionPreparation.prepared,
         })
       } catch (cause) {
-        reject('source-stale', cause instanceof Error ? cause.message : String(cause))
+        reject('source-stale', cause instanceof Error ? (projectCopyErrorMessage(cause) ?? cause.message) : String(cause))
       }
     }
     if (contentRevision) {
@@ -2367,7 +2368,7 @@ async function applyCommand(input: {
         await confirmChatMediaSelectionV1({source: review.source,
           submitted: {sourceHash: decision.sourceHash, bindings: decision.bindings}, authorCommandId: command.commandId})
       } catch (cause) {
-        reject('invalid-state-transition', cause instanceof Error ? cause.message : new SfForwardedCopy("/source_73f5c428089ff41feeb9b041",'当前图片不能确认，请重新查看'))
+        reject('invalid-state-transition', cause instanceof Error ? (projectCopyErrorMessage(cause) ?? cause.message) : new SfForwardedCopy("/source_73f5c428089ff41feeb9b041",'当前图片不能确认，请重新查看'))
       }
     }
     if (![
@@ -3251,7 +3252,7 @@ async function executeTransaction(input: {
   preparedTextRevision?: Awaited<ReturnType<typeof prepareTextContentRevisionV1>> | null
   preparedPausedBuild?: PreparedPausedBuildV1 | null
   preparedFailureRun?: PreparedPausedProductTaskFailureV1
-  preparedOpenWorldRevision?: { prepared: TextOpenWorldPausedRevisionPreparationV1 | null; error: string | null } | null
+  preparedOpenWorldRevision?: { prepared: TextOpenWorldPausedRevisionPreparationV1 | null; error: string | SfProjectCopyFragment | null } | null
   scope: WorkspaceScope
   productionId?: number
   command: ProductProductionCommandV1
@@ -3488,7 +3489,7 @@ async function executeTransaction(input: {
       }
     } catch (cause) {
       if (!(cause instanceof ExpectedCommandFailure)) throw cause
-      const result = { message: cause.message }
+      const result = productionRejectionResult(cause)
       await db.productProductionCommands.update(claimId, {
         status: 'failed', resultJson: safeJson(result), errorCode: cause.code, completedAt: now,
       })
@@ -3712,7 +3713,7 @@ export async function executeProductProductionCommand(input: {
         if (beforeLocale !== afterLocale
           && await hashProductProductionValueV2(before) === await hashProductProductionValueV2(after)) {
           if (await hashProductProductionValueV2(prior) !== previous.briefHash) {
-            reject('source-stale', productProductionText('zh-CN', 'instructionStartChanged'))
+            reject('source-stale', new ProductionStartChanged())
           }
           // Language alone must not upgrade an adapter, selection or permission.
           preparedSourcePlan = await refreezeProductProductionEvolutionSourcePlanV2({
@@ -3981,7 +3982,7 @@ export async function executeProductProductionCommand(input: {
     ? await prepareProductProductionOriginalResponseBookingV1({ scope, productionId: input.productionId!, command, now }) : null
   let preparedPausedBuild: PreparedPausedBuildV1 | null = null
   let preparedFailureRun: PreparedPausedProductTaskFailureV1 = null
-  let preparedOpenWorldRevision: { prepared: TextOpenWorldPausedRevisionPreparationV1 | null; error: string | null } | null = null
+  let preparedOpenWorldRevision: { prepared: TextOpenWorldPausedRevisionPreparationV1 | null; error: string | SfProjectCopyFragment | null } | null = null
   if (command.type === 'resume') {
     const production = await productionInScope(scope, input.productionId!)
     const before = await currentBuild(production)
@@ -4001,7 +4002,7 @@ export async function executeProductProductionCommand(input: {
           scope, production, build: after, revision: command.openWorldContentRevision,
         }), error: null }
       } catch (cause) {
-        preparedOpenWorldRevision = { prepared: null, error: cause instanceof Error ? cause.message : String(cause) }
+        preparedOpenWorldRevision = { prepared: null, error: cause instanceof Error ? (projectCopyErrorMessage(cause) ?? cause.message) : String(cause) }
       }
     }
   }

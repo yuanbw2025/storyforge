@@ -1,3 +1,4 @@
+import { productionCommandError } from '../../i18n/production-command'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Author-edited AVG revisions use the same durable production graph and gates.
  * No model call and no direct mutation of an existing Build or ProductRelease. */
@@ -147,7 +148,7 @@ export async function prepareAvgRevisionV1(input: {
     },
   });
   if (!receipt.ok)
-    throw new Error(String(receipt.result.message ?? receipt.errorCode));
+    throw productionCommandError(receipt);
   return readProductProductionDetailsV1(input.scope, input.productionId, [
     "avg",
   ]);

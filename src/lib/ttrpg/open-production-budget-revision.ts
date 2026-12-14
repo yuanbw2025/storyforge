@@ -1,3 +1,4 @@
+import { productionCommandReason } from '../../i18n/production-command'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Manual open-TTRPG budget revision on the existing stopped Production lineage. */
@@ -124,6 +125,6 @@ export async function saveTtrpgOpenProductionBudgetRevisionV1(input: {
   if (previous && previous.payloadHash !== await hashProductProductionValueV2(command)) fail(new SfProjectCopyText("/source_392eaf7c368bac76267bd4a3",'该保存标识已经绑定另一份新方案'))
   const receipt = await executeProductProductionCommand({ scope: input.owner.scope,
     productionId: input.owner.productionId, command })
-  if (!receipt.ok) fail(String(receipt.result.message ?? receipt.errorCode ?? '新方案未保存，请保留原轮次并重新核对'))
+  if (!receipt.ok) fail(productionCommandReason(receipt, new SfProjectCopyText('/source_c849300ae62627f3b31af40c', '新方案未保存，请保留原轮次并重新核对')))
   return { receipt, details: await readProductProductionDetailsV1(input.owner.scope, input.owner.productionId, ['ttrpg']) }
 }

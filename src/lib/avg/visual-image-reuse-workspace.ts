@@ -1,3 +1,4 @@
+import { productionCommandError } from '../../i18n/production-command'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgPendingVisualWorldSourceV4 } from './visual-pending-source'
 import type { ProductProductionBriefV3,WorkspaceScope } from '../types'
@@ -62,7 +63,7 @@ export async function prepareAvgVisualRawReuseV4(input:{scope:WorkspaceScope;pro
   if(same(parsed,brief))return latest
   const receipt=await executeProductProductionCommand({scope:input.scope,productionId:input.productionId,command:{type:'save-brief-revision',
     commandId:`avg.visual.raw-reuse.${crypto.randomUUID()}`,expectedStateRevision:details.production.stateRevision,parentRevision:details.brief!.revision,brief:parsed}})
-  if(!receipt.ok)throw new Error(String(receipt.result.message??receipt.errorCode))
+  if(!receipt.ok)throw productionCommandError(receipt)
   return readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
 }
 
@@ -112,6 +113,6 @@ export async function prepareAvgVisualRawReuseV5(input:{scope:WorkspaceScope;pro
   if(same(parsed,brief))return latest
   const receipt=await executeProductProductionCommand({scope:input.scope,productionId:input.productionId,command:{type:'save-brief-revision',
     commandId:`avg.visual.v5-raw-reuse.${crypto.randomUUID()}`,expectedStateRevision:details.production.stateRevision,parentRevision:details.brief!.revision,brief:parsed}})
-  if(!receipt.ok)throw new Error(String(receipt.result.message??receipt.errorCode))
+  if(!receipt.ok)throw productionCommandError(receipt)
   return readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
 }

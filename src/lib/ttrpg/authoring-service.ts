@@ -1,3 +1,5 @@
+import { productionCommandError } from '../../i18n/production-command'
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { LangCode } from "../../i18n/catalog"
 import { formatProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -328,7 +330,7 @@ export async function prepareTtrpgBrief(
       },
     });
     if (!receipt.ok)
-      throw new Error(String(receipt.result.message ?? "方案保存失败"));
+      throw productionCommandError(receipt, new ProjectCopyText('/source_6985753c3ab452fba5354030', "方案保存失败"));
   } else {
     id = await createProductProductionWithBriefV1({
       scope,
@@ -453,14 +455,14 @@ export async function prepareTtrpgOpenProductionBriefV3(input: {
   if (productionId === null) {
     const created = await executeProductProductionCommand({ scope, command: { type: 'create-intent', commandId: `${commandId}.intent`,
       productionKey, productType: 'ttrpg', worldReleaseId: draft.worldReleaseId, userText: work.title } })
-    if (!created.ok) throw new Error(String(created.result.message ?? 'open 制作意图创建失败'))
+    if (!created.ok) throw productionCommandError(created, new ProjectCopyText('/source_92d927c741e552d66a0caf15', 'open 制作意图创建失败'))
     productionId = created.productionId
   }
   const production = reuse ? prior! : (await db.productProductions.get(productionId))!
   const saved = await executeProductProductionCommand({ scope, productionId, command: { type: 'save-brief-revision',
     commandId: `${commandId}.brief`, expectedStateRevision: production.stateRevision,
     parentRevision: production.currentBriefRevision, brief } })
-  if (!saved.ok) throw new Error(String(saved.result.message ?? 'open 制作方案保存失败'))
+  if (!saved.ok) throw productionCommandError(saved, new ProjectCopyText('/source_7ffceb432c45580b7b1357b2', 'open 制作方案保存失败'))
   await db.transaction('rw', scopeTransactionTables(db.ttrpgAuthoringDrafts), async () => {
     const latest = await readTtrpgDraft(scope)
     if (JSON.stringify(latest) !== JSON.stringify(draft)) throw new SfProjectCopyError("/source_3b2516bcc3203d0ff7e7ebdd", 'open 方案已变化，已保存版本保留在制作记录中，请重新核对')
@@ -634,7 +636,7 @@ export async function saveTtrpgOpenBriefV3(
     },
   });
   if (!receipt.ok)
-    throw new Error(String(receipt.result.message ?? receipt.errorCode ?? "open Brief 保存失败"));
+    throw productionCommandError(receipt, new ProjectCopyText('/source_ee8ecd8bfa3555294d8142d0', "open Brief 保存失败"));
   return { candidate, receipt };
 }
 
@@ -680,7 +682,7 @@ export async function startTtrpgOpenBriefV3(
     },
   });
   if (!receipt.ok)
-    throw new Error(String(receipt.result.message ?? receipt.errorCode ?? "open Brief 开始确认失败"));
+    throw productionCommandError(receipt, new ProjectCopyText('/source_f1a0821e0434a96fba172cd6', "open Brief 开始确认失败"));
   return { candidate, receipt };
 }
 

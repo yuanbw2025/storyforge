@@ -1,3 +1,5 @@
+import { productionCommandError } from '../../i18n/production-command'
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { LangCode } from '../../i18n/catalog'
 import { productProductionText } from '../../i18n/product-production'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -300,7 +302,7 @@ export async function prepareAiTownBrief(
       },
     });
     if (!receipt.ok)
-      throw new Error(String(receipt.result.message ?? "方案保存失败"));
+      throw productionCommandError(receipt, new ProjectCopyText('/source_6985753c3ab452fba5354030', "方案保存失败"));
   } else {
     id = await createProductProductionWithBriefV1({
       scope,

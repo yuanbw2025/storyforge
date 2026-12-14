@@ -1,3 +1,4 @@
+import { productionCommandError } from '../../i18n/production-command'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -28,7 +29,7 @@ export default function TextOpenWorldBudgetRecovery(props: {
     setBusy(true); setError('')
     try {
       const receipt = await authorizeTextOpenWorldCreatorBudgetRecoveryV1({ prepared })
-      if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode))
+      if (!receipt.ok) throw productionCommandError(receipt)
       setPrepared(null)
       await props.onAuthorized()
     } catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
