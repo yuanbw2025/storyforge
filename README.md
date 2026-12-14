@@ -262,9 +262,15 @@ MCP 作品库可以查找作者自己的长篇、短篇、改编、漫剧、独�
 
 **找回文字开放世界编辑记录**时，`storyforge_open_world_creator_edit_target` 返回 `relatedRuns`。用 `exactTarget` 区分当前条目与同一组里的其他目标，再按运行 ID 查看候选或中断状态。查询本身不修复或重发请求。早期以小说为来源的项目可以读取原制作计划、任务证据和制作记录。用 `storyforge_product_runtime_list` 取得历史存档 ID，再通过 `storyforge_open_world_player_archive_read` 申请原事件和检查点。开始新制作仍须先封存世界。
 
+**核对自建开放世界的图片**时，先用 `storyforge_open_world_creator_media_workspace` 选定槽位。调用 `storyforge_open_world_creator_media_stage` 后，作者在本机选择原图，核对槽位并确认导入。客户端用操作 ID 和内容哈希准备整组替换。导入原图、授权替换和逐图审查各自独立。逐图审查须在当前授权窗口逐一打开原图，再由作者确认。
+
+**核对自建开放世界的预览结果**时，`storyforge_open_world_player_model_apply` 需要作者确认已有候选中的具体选项。回执里的 `resultingSequence` 和 `resultingStateHash` 对应这次选择。后续事件可能继续推进存档。`observedSaveHead` 是生成回复时读到的存档版本。继续操作前用 `storyforge_open_world_player_view` 读取最新版本。
+
 **修订自建 AVG 的原版编辑草稿**时，用制作 ID 调用 `storyforge_avg_revision_get`，再用返回的 `expectedRevision` 申请 `storyforge_avg_revision_read`。把附件 `fields` 中要改的条目放入 `storyforge_avg_revision_save` 的 `change`，每个传入的数组都会整体替换。保存后重新调用 `get` 核对版本和结构，`draftRevision` 可用于导入本作品媒资。用最新的编辑版本调用 `storyforge_avg_revision_prepare` 提交方案。作者另行确认 `storyforge_product_production_authorize` 和 `storyforge_product_production_run` 后，新版本通过原生任务生成，不调用模型或媒资供应商。旧版本和存档继续保留。
 
 **核对 AVG 视觉来源**时，启用图片工作台的版本可用 `storyforge_avg_authoring_reference_list` 查询本作品采用的图片。作者查看并确认后，`storyforge_avg_authoring_reference_read` 返回原图和来源。专业视觉工作台可用 `storyforge_avg_authoring_visual_history_read` 查看原方案或原图记录，`storyforge_avg_authoring_visual_plan_change` 调整未开始方案的图片模型，或用完整的 `selection` 或 `reuseSource` 清单指定沿用项。历史评审不会自动变成当前授权。
+
+**沿用已采用的 AVG 专业演出图**时，从 `storyforge_product_production_get` 读取制作版本及 `previewHash`，从 `storyforge_avg_authoring_get` 读取 `expectedRevision`。如果制作已停止且没有冻结预览，按查询结果传入 `previewHash: null`。作者核对后，`storyforge_avg_authoring_visual_retain` 保留原图来源并准备零生成调用的方案。开始制作仍需单独确认。
 
 **AVG 方案会谈**用 `storyforge_avg_authoring_consult_get` 查看记录及当前版本。提问、分享会谈原文或原答、保存候选和归档分别调用同前缀的 `generate`、`read`、`adopt`、`archive`。回执丢失时先按原操作 ID 查询。已启用图片制作的工作台可通过 `storyforge_avg_authoring_image_draft` 保存需求、加工草稿或人物家族方案。人物基准图外发与变体使用的权限和声明由作者在窗口内填写。保存草稿不会发送图片请求。
 

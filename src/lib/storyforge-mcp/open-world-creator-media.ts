@@ -77,7 +77,10 @@ export async function recoverMcpCreatorMediaStage(owner: Owner, row: McpReceipt)
   if (!stored) return undefined
   const bytes = await readMediaBlobObjectData({ scope: owner.scope, blobObjectId: stored.id,
     expected: { contentHash: stage.contentHash, mimeType: stored.mimeType, byteSize: stored.byteSize } })
-  return { ...stage, blobObjectId: stored.id, byteSize: stored.byteSize, ...inspectTextOpenWorldCreatorAuthorMediaV1(bytes) }
+  // The original filename is a local input to the author's import plan.
+  // A client only needs the slot and verified content identity to reuse it.
+  const { fileName: _name, ...identity } = stage
+  return { ...identity, blobObjectId: stored.id, byteSize: stored.byteSize, ...inspectTextOpenWorldCreatorAuthorMediaV1(bytes) }
 }
 
 export async function stageMcpCreatorMedia(owner: Owner, auth: McpAuthorization, input: Stage, file: PreparedMcpCreatorMedia, row: McpReceipt) {
@@ -126,7 +129,8 @@ async function prepareMcpCreatorMediaPlan(owner: Owner, auth: McpAuthorization, 
 }
 
 export async function previewMcpCreatorMediaPlan(owner: Owner, auth: McpAuthorization, input: Plan) {
-  return (await prepareMcpCreatorMediaPlan(owner, auth, input)).summary
+  const { imports, ...summary } = (await prepareMcpCreatorMediaPlan(owner, auth, input)).summary
+  return { ...summary, imports: imports.map(({ name: _localName, ...item }) => item) }
 }
 
 export async function checkMcpCreatorMediaStart(owner: Owner, auth: McpAuthorization, input: Start) {

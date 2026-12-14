@@ -1219,6 +1219,55 @@ describe('W6 versioned visual review gate', () => {
     const evidence = JSON.parse(JSON.parse(receipt.receiptJson).measuredJson)
     expect(evidence.decisions.map((decision: { artifactKey: string }) => decision.artifactKey)).toEqual(workspace.assets.map(asset => asset.artifactKey))
   })
+  it('binds MCP image observations to one local author approval and ignores client downloads', async () => {
+    const seeded = await visualFixture(2)
+    const target = { productionId: seeded.productionId, buildId: seeded.buildId }
+    const auth = { ...await prepareMcpGrant('workspace-author', seeded.scope.projectId),
+      signal: new AbortController().signal, expiresAt: Date.now() + 30_000 }
+    const actor = new McpAuthorWindow()
+    vi.spyOn(actor, 'withSavedAuthorState').mockImplementation(run => run())
+    const app = new McpApplication(auth, actor, vi.fn(), vi.fn(), vi.fn(), { start: vi.fn() })
+    const get = (operationId: string) => app.dispatch('storyforge_operation_get', { operationId })
+    try {
+      const summary = await app.dispatch('storyforge_open_world_creator_visual_review', target)
+      expect(summary.state, JSON.stringify(summary)).toBe('available')
+      const { assetsHash, assets } = summary.result as Awaited<ReturnType<typeof readMcpCreatorVisualReview>>
+      const [first, second] = assets
+      const read = await app.dispatch('storyforge_open_world_creator_visual_read', { ...target,
+        assetsHash, artifactKey: first!.artifactKey, contentHash: first!.contentHash, requestKey: 'download-first-image' })
+      expect(read.state).toBe('awaiting_author')
+      await app.approve(read.operationId!)
+      expect(await get(read.operationId!)).toMatchObject({ state: 'completed', result: { contentHash: first!.contentHash } })
+      const decisions = assets.map(asset => ({ artifactKey: asset.artifactKey, decision: 'rejected', note: '图像样本不符合要求，需更换' }))
+      const pending = await app.dispatch('storyforge_open_world_creator_visual_confirm',
+        { ...target, assetsHash, decisions, requestKey: 'review-each-original' })
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      const id = pending.operationId!
+      const submit = () => app.approve(id, { visualInspectionConfirmed: true })
+      expect(app.observeVisualApprovalImage(id, first!.artifactKey)).toBe(false)
+      await submit()
+      expect((await get(id)).state).toBe('awaiting_author')
+      await app.readVisualApprovalImage(id, first!.artifactKey)
+      await app.readVisualApprovalImage(id, second!.artifactKey)
+      // Simulate only the first image's load notification. Neither a download
+      // nor an unopened second original may stand in for its own observation.
+      expect(app.observeVisualApprovalImage(id, first!.artifactKey)).toBe(true)
+      expect(app.observeVisualApprovalImage(read.operationId!, second!.artifactKey)).toBe(false)
+      await submit()
+      expect((await get(id)).state).toBe('awaiting_author')
+      expect(await db.productQualityGateReceipts.where('buildId').equals(seeded.buildId).count()).toBe(0)
+      expect(app.observeVisualApprovalImage(id, second!.artifactKey)).toBe(true)
+      await app.approve(id)
+      expect((await get(id)).state).toBe('awaiting_author')
+      await submit()
+      expect(await get(id)).toMatchObject({ state: 'committed', result: { status: 'failed' } })
+      expect(app.observeVisualApprovalImage(id, first!.artifactKey)).toBe(false)
+    } finally {
+      app.dispose()
+      actor.close()
+    }
+  })
+
   it('requires explicit decisions, persists immutable human evidence, and fails closed on changed images', async () => {
     const seeded = await visualFixture()
     const before = await db.productBuilds.get(seeded.buildId)

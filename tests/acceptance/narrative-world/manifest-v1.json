@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261214-project-mcp-v2.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261214-project-mcp-v3.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261214-project-mcp-v2.json",
+        "sha256": "d35641ff5457a173f4f4a7342f34f2568017f7b966a5ac8a342a23fe75ec0c56",
+        "note": "Preserve the comparator before isolating the MCP cache-repair case from the shared player-save test. The player-save test returns to main. The evaluation corpus and thresholds are unchanged."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261214-project-mcp-v1.json",
         "sha256": "d48fc78f71bd6a5a2fd96a7c0379158b2f7c62079569839b7c9b7cf09c8bde1e",

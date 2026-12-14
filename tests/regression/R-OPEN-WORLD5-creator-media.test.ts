@@ -21,14 +21,13 @@ import {
 } from '../../src/lib/product-production/hash'
 import { putMediaBlobObject } from '../../src/lib/product-production/media-blob-store'
 import { resolveTrustedRelayMediaCapabilityV1 } from '../../src/lib/product-production/media-transport'
-import { stampNewRecord } from '../../src/lib/workspace/scope'
-import type {
-  ProductBuildArtifactRecordV1,
-  ProductProductionPlanV3,
-  TextOpenWorldMediaRequirementsV1,
-} from '../../src/lib/types'
-import { seedCurrentProductWorld } from '../helpers/current-product-world'
-import { seedAuthorizedTextOpenWorldCreatorBuildV1 } from '../helpers/text-open-world-creator-build'
+import { McpApplication } from '../../src/lib/storyforge-mcp/application'
+import { McpAuthorWindow } from '../../src/lib/storyforge-mcp/author-window'
+import { type previewMcpCreatorMediaPlan, type readMcpCreatorMediaWorkspace, recoverMcpCreatorMediaStart } from '../../src/lib/storyforge-mcp/open-world-creator-media'
+import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
+import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
+import type { ProductBuildArtifactRecordV1 } from '../../src/lib/types'
+import { fixtureVisualSlots, seedCreatorMediaWorkspace, type FixtureV1 } from '../helpers/creator-media-workspace'
 
 const governance = vi.hoisted(() => ({
   productionId: 0,
@@ -88,205 +87,12 @@ function pngWithLargeMetadata() {
   return png.buffer
 }
 
-function fixtureVisualSlots() {
-  return [
-    ...Array.from({ length: 12 }, (_, index) => ({
-      key: `media.background.${String(index + 1).padStart(3, '0')}`,
-      kind: 'scene-background' as const,
-      subjectKey: `location.creator-test.${String(index + 1).padStart(3, '0')}`,
-    })),
-    ...Array.from({ length: 6 }, (_, index) => ({
-      key: `media.portrait.${String(index + 1).padStart(3, '0')}`,
-      kind: 'character-portrait' as const,
-      subjectKey: `actor.creator-test.${String(index + 1).padStart(3, '0')}`,
-    })),
-  ]
-}
-
-async function mediaRequirements(input: {
-  productInstanceKey: string
-}): Promise<TextOpenWorldMediaRequirementsV1> {
-  const hash = 'a'.repeat(64)
-  const slot = (
-    key: string,
-    order: number,
-    kind: TextOpenWorldMediaRequirementsV1['slots'][number]['kind'],
-    subjectKey: string,
-    productionMode: TextOpenWorldMediaRequirementsV1['slots'][number]['productionMode'],
-    fallback: TextOpenWorldMediaRequirementsV1['slots'][number]['fallback'],
-  ): TextOpenWorldMediaRequirementsV1['slots'][number] => ({
-    key,
-    order,
-    kind,
-    subjectKind: kind === 'character-portrait' ? 'actor' : kind === 'scene-background' ? 'location' : 'world',
-    subjectKey,
-    title: key,
-    creativeBrief: `测试媒资需求:${key}`,
-    required: true,
-    productionMode,
-    fallback,
-    sourceArtifactKey: 'text-open-world.presentation-profile',
-    sourceEntityKey: hash,
-    consumerKeys: ['play.scene'],
-  })
-  const body = {
-    schema: 'storyforge.text-open-world-media-requirements' as const,
-    version: 1 as const,
-    productType: 'text-open-world' as const,
-    productInstanceKey: input.productInstanceKey,
-    presentationProfileHash: hash,
-    npcRuntimeCatalogHash: hash,
-    mapInteractionCatalogHash: hash,
-    sceneScriptsHash: hash,
-    slots: [
-      slot('media.map', 1, 'procedural-map', input.productInstanceKey, 'procedural-code', 'procedural-svg'),
-      ...fixtureVisualSlots().map((item, index) => slot(
-        item.key,
-        index + 2,
-        item.kind,
-        item.subjectKey,
-        'generate-or-import',
-        'text-description',
-      )),
-    ],
-    coverage: {
-      requiredVisualKinds: ['procedural-map', 'character-portrait', 'scene-background'] as const,
-      coveredRequiredVisualKinds: ['procedural-map', 'character-portrait', 'scene-background'] as const,
-      requiredActorKeys: fixtureVisualSlots().filter(item => item.kind === 'character-portrait').map(item => item.subjectKey),
-      coveredActorKeys: fixtureVisualSlots().filter(item => item.kind === 'character-portrait').map(item => item.subjectKey),
-      requiredRegionKeys: ['region.creator-test'],
-      coveredRegionKeys: ['region.creator-test'],
-      requiredSlotKeys: ['media.map', ...fixtureVisualSlots().map(item => item.key)],
-      fallbackReadySlotKeys: ['media.map', ...fixtureVisualSlots().map(item => item.key)],
-      missingRequiredSlotKeys: [] as [],
-    },
-    productionBudget: {
-      requestedGeneratedSlotCount: 18,
-      authorizedMaximumMediaCalls: 18,
-      fitsAuthorizedMediaCalls: true,
-      overflowSlotKeys: [] as string[],
-    },
-    governance: {
-      requirementsDerivedAfterContent: true as const,
-      mediaNeverBlocksTextFallback: true as const,
-      proceduralMapRequiresNoModelCall: true as const,
-      everyRequiredSlotHasFallback: true as const,
-      rightsCheckedAtAssetAcceptance: true as const,
-    },
-    basisHash: hash,
-    createdAt: 1,
-  }
-  return {
-    ...body,
-    mediaRequirementsHash: await hashProductProductionValueV2(body),
-  }
-}
-
-interface FixtureV1 {
-  scope: Awaited<ReturnType<typeof seedCurrentProductWorld>>['scope']
-  productionId: number
-  buildId: number
-  buildNumber: number
-  plan: ProductProductionPlanV3
-}
-
 async function seedMediaFixture(): Promise<FixtureV1> {
-  const world = await seedCurrentProductWorld(`G5-08 media ${crypto.randomUUID()}`)
-  const creator = await seedAuthorizedTextOpenWorldCreatorBuildV1({
-    source: {
-      kind: 'world-release',
-      scope: world.scope,
-      localReleaseRecordId: world.release.id!,
-      expectedReleaseHash: world.release.contentHash,
-    },
-    sessionKey: `g5-08-media-${crypto.randomUUID()}`,
-  })
-  const build = (await db.productBuilds.get(creator.buildId))!
-  const production = (await db.productProductions.get(creator.productionId))!
-  const plan = JSON.parse(build.planJson) as ProductProductionPlanV3
-  const visualTask = plan.tasks.find(task => task.taskKey === 'media.visual')!
-  expect(visualTask.outputArtifactKeys).toHaveLength(18)
-  const requirements = await mediaRequirements({
-    productInstanceKey: creator.productionKey,
-  })
-  const now = Date.now()
-  const rows: ProductBuildArtifactRecordV1[] = []
-  for (const task of plan.tasks) {
-    for (const [index, artifactKey] of task.outputArtifactKeys.entries()) {
-      const payload = artifactKey === 'text-open-world.media-requirements'
-        ? requirements
-        : { schema: artifactKey, version: 1, marker: `base:${artifactKey}` }
-      const payloadJson = canonicalProductProductionJsonV2(payload)
-      const isVisual = task.taskKey === 'media.visual'
-      const mediaKind = isVisual
-        ? fixtureVisualSlots()[index]!.kind === 'scene-background' ? 'background' : 'character-pose'
-        : null
-      const row = stampNewRecord(world.scope, 'productBuildArtifacts', {
-        projectId: world.scope.projectId,
-        worldId: world.scope.worldId,
-        workId: world.scope.workId,
-        buildId: build.id!,
-        artifactKey,
-        requirementKey: isVisual ? visualTask.capabilityRequirementKeys[0] : null,
-        version: 1,
-        kind: isVisual ? 'image' : artifactKey,
-        mediaKind,
-        status: 'accepted' as const,
-        producerRunId: 10_000 + rows.length,
-        producerReceiptHash: await hashProductProductionValueV2({ artifactKey, receipt: true }),
-        controlEpoch: build.controlEpoch,
-        inputHash: await hashProductProductionValueV2({ artifactKey, input: true }),
-        contentHash: await hashProductProductionValueV2(payload),
-        payloadJson,
-        metadataJson: isVisual ? canonicalProductProductionJsonV2({
-          assetKey: `${creator.productionKey}.${artifactKey}`,
-          source: 'storyforge-procedural-svg-v1',
-          license: 'CC0-1.0',
-        }) : '{}',
-        qualityJson: '{}',
-        rightsJson: '{}',
-        blobObjectId: null,
-        mimeType: isVisual ? 'image/svg+xml' : null,
-        byteSize: new TextEncoder().encode(payloadJson).byteLength,
-        parentArtifactHash: null,
-        carriedFrom: null,
-        createdAt: now,
-        updatedAt: now,
-      } as never, { owner: 'work' })
-      const id = await db.productBuildArtifacts.add(row) as number
-      rows.push({ ...row, id } as ProductBuildArtifactRecordV1)
-    }
-  }
-  const manifestHash = await hashProductProductionValueV2({ build: build.buildNumber, rows: rows.length })
-  const rootTerminalReceiptHash = await hashProductProductionValueV2({ manifestHash, terminal: true })
-  await db.productBuilds.update(build.id!, {
-    status: 'release-ready',
-    stateRevision: build.stateRevision + 1,
-    manifestHash,
-    rootTerminalReceiptHash,
-    packageHash: await hashProductProductionValueV2({ package: true }),
-    completedAt: now,
-    updatedAt: now,
-  })
-  const productionStateRevision = production.stateRevision + 1
-  await db.productProductions.update(production.id!, {
-    status: 'preview-ready',
-    stateRevision: productionStateRevision,
-    updatedAt: now,
-  })
-  governance.productionId = production.id!
-  governance.productionStateRevision = productionStateRevision
-  governance.buildId = build.id!
-  governance.buildNumber = build.buildNumber
-  governance.planHash = build.planHash
-  governance.artifactKeys = plan.tasks.flatMap(task => task.outputArtifactKeys)
-  return {
-    scope: world.scope,
-    productionId: production.id!,
-    buildId: build.id!,
-    buildNumber: build.buildNumber,
-    plan,
-  }
+  const { productionStateRevision, planHash, ...fixture } = await seedCreatorMediaWorkspace()
+  expect(fixture.plan.tasks.find(task => task.taskKey === 'media.visual')!.outputArtifactKeys).toHaveLength(18)
+  Object.assign(governance, { productionId: fixture.productionId, productionStateRevision, buildId: fixture.buildId,
+    buildNumber: fixture.buildNumber, planHash, artifactKeys: fixture.plan.tasks.flatMap(task => task.outputArtifactKeys) })
+  return fixture
 }
 
 async function importedPreparation(fixture: FixtureV1, data = PNG_1X1) {
@@ -333,6 +139,67 @@ describe.sequential('Text Open World G5-08 · governed Creator media Build', () 
     governance.artifactKeys = []
   })
   afterAll(() => db.close())
+
+  it('binds each local original to the authorized MCP slot and reads back the native media child', async () => {
+    const input = await seedMediaFixture()
+    const before = await db.productBuilds.get(input.buildId)
+    const signal = new AbortController().signal
+    const auth = { ...await prepareMcpGrant('workspace-author', input.scope.projectId), expiresAt: Date.now() + 120_000, signal }
+    const actor = new McpAuthorWindow()
+    vi.spyOn(actor, 'withSavedAuthorState').mockImplementation(run => run())
+    const app = new McpApplication(auth, actor, vi.fn(), vi.fn(), vi.fn(), { start: vi.fn() })
+    const get = (operationId: string) => app.dispatch('storyforge_operation_get', { operationId })
+    try {
+      // This unit fixture substitutes upstream production validation only.
+      // File selection, confirmations, receipts and the native child are real.
+      const target = { productionId: input.productionId, buildId: input.buildId }
+      const workspace = await app.dispatch('storyforge_open_world_creator_media_workspace', target)
+      expect(workspace.state).toBe('available')
+      const { slots, mediaRequirementsHash } = workspace.result as Awaited<ReturnType<typeof readMcpCreatorMediaWorkspace>>
+      const imports = []
+      for (const slot of slots) {
+        const pending = await app.dispatch('storyforge_open_world_creator_media_stage', {
+          ...target, mediaRequirementsHash, artifactKey: slot.artifactKey, requestKey: `stage-${slot.slotKey}`,
+        })
+        expect(pending.state).toBe('awaiting_author')
+        const operationId = pending.operationId!
+        await app.selectImportFile(operationId, new File([PNG_1X1], `original-${slot.slotKey}.png`, { type: 'image/png' }))
+        await app.approve(operationId)
+        const stored = await get(operationId)
+        expect(stored).toMatchObject({ state: 'committed', result: { artifactKey: slot.artifactKey,
+          slotKey: slot.slotKey, mediaRequirementsHash, contentHash: expect.stringMatching(/^[a-f0-9]{64}$/) } })
+        expect(stored.result).not.toHaveProperty('fileName')
+        imports.push({ artifactKey: slot.artifactKey, stagedOperationId: operationId,
+          contentHash: (stored.result as { contentHash: string }).contentHash })
+      }
+      const mediaInput = { ...target, mediaRequirementsHash, media: { mode: 'author-import', imports,
+        source: 'Isolated regression PNG fixture', license: 'Test-only fixture', rightsBasis: 'author-owned',
+        rightsNote: 'Original test image authorized for use in this local test project.' } }
+      const plan = await app.dispatch('storyforge_open_world_creator_media_plan', mediaInput)
+      expect(plan.state, JSON.stringify(plan)).toBe('available')
+      const prepared = plan.result as Awaited<ReturnType<typeof previewMcpCreatorMediaPlan>>
+      expect(prepared.imports.every(item => !('name' in item))).toBe(true)
+      expect(prepared.imports.map(item => item.contentHash)).toEqual(imports.map(item => item.contentHash))
+      const start = await app.dispatch('storyforge_open_world_creator_media_start', { ...mediaInput, requestKey: 'portable-media',
+        mediaPlanHash: prepared.mediaPlanHash, targetPlanHash: prepared.targetPlanHash })
+      expect(start.state, JSON.stringify(start)).toBe('awaiting_author')
+      await app.approve(start.operationId!)
+      expect((await get(start.operationId!)).state).toBe('awaiting_author')
+      expect(await db.productBuilds.where('productionId').equals(input.productionId).count()).toBe(1)
+      await app.approve(start.operationId!, { creatorAcknowledgements: { media: {
+        completeBundle: true, rightsAndProvenance: true, costAndProvider: true, oldBuildImmutable: true,
+      } } })
+      const child = await get(start.operationId!)
+      expect(child).toMatchObject({ state: 'committed', result: { sourceBuildId: input.buildId,
+        buildNumber: input.buildNumber + 1, importedImages: slots.length, mediaPlanHash: prepared.mediaPlanHash } })
+      expect(await recoverMcpCreatorMediaStart(await resolveWorkspaceOwnership(input.scope.projectId), target, start.operationId!))
+        .toEqual(child.result)
+      expect(await db.productBuilds.get(input.buildId)).toEqual(before)
+    } finally {
+      app.dispose()
+      actor.close()
+    }
+  }, 30_000)
 
   it('imports the complete visual sibling group into an immutable adjacent child Build', async () => {
     const fixture = await seedMediaFixture()

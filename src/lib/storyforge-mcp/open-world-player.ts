@@ -260,6 +260,11 @@ async function readNativeOpenWorldFeedback(
   const notifications = projectTextOpenWorldPlayerNotificationsV1({ sessionId, projection: historical.textOpenWorld, events: await eventsThrough(sessionId, sequence) })
   return { sessionId, commandId, runtimeSourceHash: runtime.runtimeSourceHash, phase: receipt.phase, status: receipt.status,
     baseSequence: receipt.baseSequence, resultingSequence: receipt.resultingSequence, resultingStateHash: receipt.resultingStateHash,
+    // Native follow-up events can advance the save after the action settles.
+    // Preserve the command's original evidence separately from the verified
+    // head observed when this reply was assembled (including on recovery).
+    observedSaveHead: runtime.baseSequence >= sequence
+      ? { baseSequence: runtime.baseSequence, baseStateHash: runtime.baseStateHash } : null,
     outcomeCommitted: receipt.outcomeCommitted, evidenceEventSequences: receipt.evidenceEventSequences, receiptHash: receipt.receiptHash,
     presentation: projectTextOpenWorldPlayerFeedbackV1(receipt, notifications), location: projectTextOpenWorldPlayerHudV1(historical.textOpenWorld).location }
 }

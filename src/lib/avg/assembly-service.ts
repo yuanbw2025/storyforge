@@ -156,6 +156,12 @@ export async function clearAvgVisualBatchDraftV1(input: { scope: WorkspaceScope;
   })
 }
 
+// Unfrozen Builds persist an empty string. The workbench and external clients
+// use null to request that exact state. Only undefined omits the comparison.
+function matchesRetentionPreview(actual: string, expected: string | null | undefined) {
+  return expected === undefined || (actual || null) === (expected === '' ? null : expected)
+}
+
 /** An explicit new-scope proposal: keep adopted stage images, retire only the
  * editable generation batch, retain all old Runs, pending bills and Blobs. */
 type AvgImageRetentionInputV1 = {
@@ -168,7 +174,7 @@ export async function prepareAvgGeneratedImageStageRetentionV1(input: AvgImageRe
   const { build, production } = details
   if(draft.revision!==input.expectedDraftRevision||draft.productionId!==input.productionId||build?.id!==input.expectedBuildId
     ||input.expectedBuildRevision!==undefined&&build.stateRevision!==input.expectedBuildRevision
-    ||input.expectedPreviewHash!==undefined&&(build.previewHash??null)!==input.expectedPreviewHash
+    ||!matchesRetentionPreview(build.previewHash, input.expectedPreviewHash)
     ||!details.executionBrief?.avgAssembly||!build.previewHash&&!['cancelled','failed','recovery-required'].includes(build.status))throw new Error('[avg-media] 请先明确停止或完成当前批次，再保留演出图')
   const workspace=parseAvgAuthorWorkspaceV1(draft.editorJson)
   if(!workspace.mediaBatch)throw new Error('[avg-media] 当前草稿没有待结束的图片批次')
@@ -206,7 +212,7 @@ export async function prepareAvgGeneratedVoiceStageRetentionV1(input: AvgVoiceRe
   const build = details.build, brief = details.executionBrief
   if (draft.revision !== input.expectedDraftRevision || draft.productionId !== input.productionId || build?.id !== input.expectedBuildId
     || input.expectedBuildRevision !== undefined && build.stateRevision !== input.expectedBuildRevision
-    || input.expectedPreviewHash !== undefined && (build.previewHash ?? null) !== input.expectedPreviewHash
+    || !matchesRetentionPreview(build.previewHash, input.expectedPreviewHash)
     || details.production.status === 'brief-ready' && details.brief?.revision !== build.briefRevision
     || brief?.avgAssembly?.version !== 3 || !build.previewHash && !['cancelled', 'failed', 'recovery-required'].includes(build.status)) {
     throw new Error('[avg-voice] 请先明确停止或完成当前配音批次，再保留已采用音频')

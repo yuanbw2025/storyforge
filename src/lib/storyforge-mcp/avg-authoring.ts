@@ -168,7 +168,7 @@ export async function readMcpAvgSoundDraft(owner: Owner) {
   return { ...summary, preparationEnabled: avgSoundPreparationEnabledV1(), productionEnabled, processingEnabled,
     localRepairAvailable: productionEnabled && processingEnabled,
     localRepairSaved: !!workspace?.soundLocalRepair,
-    build: build ? { buildId: build.id, buildRevision: build.stateRevision, previewHash: build.previewHash ?? null } : null,
+    build: build ? { buildId: build.id, buildRevision: build.stateRevision, previewHash: build.previewHash || null } : null,
     inherited: workspace?.presentation.inheritedSounds?.flatMap(entry => {
       const asset = workspace.presentation.stage.assets.find(item => item.assetKey === entry.assetKey)
       return asset ? [{ assetKey: asset.assetKey, assetHash: asset.contentHash, mimeType: asset.mimeType, requirementKey: entry.source.requirementKey }] : []
@@ -303,7 +303,7 @@ export async function readMcpAvgVoiceDraft(owner: Owner) {
   const { summary, workspace, saved, available, build, productionEnabled, processing, localRepairAvailable } = await readMcpAvgVoiceDraftContext(owner)
   const { AVG_LOCAL_VOICE_IDS_V1, AVG_LOCAL_VOICE_MODEL_V1, AVG_LOCAL_VOICE_RIGHTS_REFERENCE_V1 } = await import('../avg/voice-local-profile')
   return { ...summary, available, productionEnabled, processingAvailable: processing, localRepairAvailable,
-    build: build ? { buildId: build.id, buildRevision: build.stateRevision, previewHash: build.previewHash ?? null, status: build.status } : null,
+    build: build ? { buildId: build.id, buildRevision: build.stateRevision, previewHash: build.previewHash || null, status: build.status } : null,
     localRepairSaved: !!workspace?.voiceLocalRepair,
     inherited: workspace?.presentation.inheritedVoices?.map(entry => ({ assetKey: entry.assetKey,
       assetHash: workspace.presentation.stage.assets.find(asset => asset.assetKey === entry.assetKey)?.contentHash,
@@ -357,7 +357,7 @@ export async function previewMcpAvgVoiceDraft(owner: Owner, input: VoiceChange) 
       case 'retain': {
         const { prepareAvgGeneratedVoiceStageRetentionV1 } = await import('../avg/assembly-service')
         if (current.draft.productionId == null || current.build?.id !== change.buildId || current.build.stateRevision !== change.buildRevision
-          || (current.build.previewHash ?? null) !== change.previewHash) throw changed()
+          || (current.build.previewHash || null) !== change.previewHash) throw changed()
         const retention = { scope: owner.scope, productionId: current.draft.productionId, expectedDraftRevision: current.draft.revision,
           expectedBuildId: change.buildId, expectedBuildRevision: change.buildRevision, expectedPreviewHash: change.previewHash }
         const prepared = await prepareAvgGeneratedVoiceStageRetentionV1(retention)

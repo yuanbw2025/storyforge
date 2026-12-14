@@ -354,7 +354,7 @@ type OpenWorldCreatorConsent = { label: string; worldName?: string; releaseHash?
   buildNumber?: number; evidence?: { kind: string; hash: string }; run?: object;
   quality?: import('./open-world-creator-quality').McpCreatorQualityReview;
   visual?: Awaited<ReturnType<typeof import('./open-world-creator-visual').checkMcpCreatorVisualConfirmation>>['review'];
-  media?: Awaited<ReturnType<typeof import('./open-world-creator-media').previewMcpCreatorMediaPlan>>;
+  media?: Awaited<ReturnType<typeof import('./open-world-creator-media').checkMcpCreatorMediaStart>>['summary'];
   rebuild?: Awaited<ReturnType<typeof import('./open-world-creator-recovery').previewMcpCreatorRebuild>>;
   pausedResume?: Awaited<ReturnType<typeof import('./open-world-creator-pause').checkMcpCreatorResume>>['review'];
   editProposal?: Awaited<ReturnType<typeof import('./open-world-creator-edit').checkMcpCreatorEditGeneration>>['review'];
@@ -675,7 +675,7 @@ interface PendingRequest {
   adventureAuthorReviewRevision?: string
   adventureContentRevision?: AdventureContentRevisionConsent
   adventureVisual?: AdventureVisualConsent
-  adventureImagesRead?: Set<string>
+  visualImages?: { opened: Set<string>; viewed: Set<string> }
   adventurePackage?: AdventurePackageConsent
   factRunReviewHash?: string
   retrievalReviewHash?: string
@@ -918,7 +918,7 @@ export interface McpApproval {
     | Omit<PreparedMcpDocumentOriginalRestore, 'file' | 'session' | 'archiveRevision'>
     | (Omit<PreparedMcpAtlasPaint, 'art' | 'oldArtHash'> & { image: string })
     | Omit<PreparedMcpWorkspacePackage, 'pkg'> | (Omit<PreparedMcpComicMedia, 'data'> & { image: Blob }) | Omit<PreparedMcpAdventurePackage, 'candidate'>
-    | Omit<PreparedMcpAvgAuthorMedia, 'data'> | Omit<PreparedMcpCreatorMedia, 'data'>
+    | Omit<PreparedMcpAvgAuthorMedia, 'data'> | (Omit<PreparedMcpCreatorMedia, 'data'> & { image: Blob })
     | (Omit<PreparedMcpMotionMedia, 'data'> & { media: Blob })
     | Omit<PreparedMcpMotionNovel, 'source'>
     | Omit<PreparedMcpAdventureContentRevision, 'revisions' | 'reviewed'>
@@ -976,7 +976,7 @@ function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
     const { pkg: _pkg, ...preview } = file
     return preview
   }
-  if (file.kind === 'comic-media') {
+  if (file.kind === 'comic-media' || file.kind === 'creator-media') {
     const { data, ...preview } = file
     return { ...preview, image: new Blob([data], { type: preview.preview.mimeType }) }
   }
@@ -996,7 +996,7 @@ function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
     const { candidate: _candidate, ...preview } = file
     return preview
   }
-  if (file.kind === 'avg-author-media' || file.kind === 'creator-media') {
+  if (file.kind === 'avg-author-media') {
     const { data: _data, ...preview } = file
     return preview
   }
@@ -1202,8 +1202,18 @@ export class McpApplication {
       : await (await import('./open-world-creator-visual')).readMcpCreatorVisualImageBytes(owner, creatorAsset!)
     assertMcpAuthorization(this.auth)
     if (this.pending.get(id) !== pending) throw mcpUnavailable()
-    if (adventureAsset) pending.adventureImagesRead?.add(key)
+    pending.visualImages?.opened.add(key)
     return blob
+  }
+
+  // Reading an attachment through a client never satisfies a local image
+  // review. Only the pending dialog reports a successful image load.
+  observeVisualApprovalImage(id: string, key: string) {
+    const pending = this.pending.get(id)
+    if (!pending?.visualImages?.opened.has(key) || this.auth.signal.aborted || this.executing.has(id)
+      || pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now()) return false
+    pending.visualImages.viewed.add(key)
+    return true
   }
 
   async readAvgApprovalAudio(id: string) {
@@ -8563,7 +8573,7 @@ export class McpApplication {
     if (command.name === 'storyforge_adventure_author_visual_confirm') {
       const { checkMcpAdventureVisualConfirmation } = await import('./adventure-visual-review')
       pending.adventureVisual = await checkMcpAdventureVisualConfirmation(await readAuthorizedWorkspace(this.auth), command.args)
-      pending.adventureImagesRead = new Set()
+      pending.visualImages = { opened: new Set(), viewed: new Set() }
     }
     if (command.name === 'storyforge_adventure_package_delete') {
       const { previewMcpAdventurePackageRemoval } = await import('./adventure-package')
@@ -9147,6 +9157,7 @@ export class McpApplication {
       const { review, originals } = await checkMcpCreatorVisualConfirmation(await readAuthorizedWorkspace(this.auth), command.args)
       pending.openWorldCreator = { label: 'Creator visual review', buildNumber: review.buildNumber, visual: review }
       pending.openWorldCreatorImages = originals
+      pending.visualImages = { opened: new Set(), viewed: new Set() }
     }
     if (command.name === 'storyforge_open_world_creator_media_stage') {
       const { checkMcpCreatorMediaStage } = await import('./open-world-creator-media')
@@ -10336,9 +10347,10 @@ export class McpApplication {
       (!pending.folderRestore || pending.folderRestore.preview.alreadyExists && !pending.folderRestore.preview.resumePhase)) return
     if (command.name === 'storyforge_device_model_connection_edit' && !modelConnectionDraft) return
     if (command.name === 'storyforge_device_cloud_backup_control' && command.args.change.kind === 'connect' && !githubConnectionDraft?.token.trim()) return
-    if ((pending.comic?.visualInspection || pending.openWorldCreator?.visual || pending.chatBuild?.pictures) && !visualInspectionConfirmed) return
-    if (pending.adventureVisual && (!visualInspectionConfirmed
-      || pending.adventureVisual.originals.some(asset => !pending.adventureImagesRead?.has(asset.assetKey)))) return
+    if ((pending.comic?.visualInspection || pending.openWorldCreator?.visual || pending.chatBuild?.pictures || pending.adventureVisual)
+      && !visualInspectionConfirmed) return
+    if (pending.openWorldCreator?.visual?.assets.some(asset => !pending.visualImages?.viewed.has(asset.artifactKey))
+      || pending.adventureVisual?.originals.some(asset => !pending.visualImages?.viewed.has(asset.assetKey))) return
     if (pending.productPlaytest && !isMcpProductPlaytestConfirmed(pending.productPlaytest.review, productPlaytestAttestation)) return
     if (pending.openWorldExperienceFeedback && !isTextOpenWorldExperienceFeedbackConfirmedV1(openWorldExperienceFeedbackDraft)) return
     if (command.name === 'storyforge_avg_authoring_reference_read' &&

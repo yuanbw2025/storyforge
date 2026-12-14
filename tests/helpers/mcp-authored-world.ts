@@ -260,3 +260,42 @@ export async function seedMcpBudgetRefusal() {
   return { projectId: scope.projectId, productionId, buildId, planHash: first.planHash,
     ledger: (await db.productBuilds.get(buildId))!.budgetLedgerJson }
 }
+
+// Deliberately incomplete review evidence. The real governance reader must
+// keep publication blocked while the author can still record and export issues.
+export async function seedMcpCreatorQualityDesk() {
+  const { scope, release } = await seedCurrentProductWorld(title)
+  const creator = await seedAuthorizedTextOpenWorldCreatorBuildV1({
+    source: { kind: 'world-release', scope, localReleaseRecordId: release.id!, expectedReleaseHash: release.contentHash },
+    sessionKey: 'archive-reviews.' + crypto.randomUUID(), briefDraft: { gameTitle: title },
+  })
+  const { buildId, productionId, productionKey } = creator
+  const build = (await db.productBuilds.get(buildId))!
+  const now = Date.now()
+  for (const kind of ['balance', 'semantic'] as const) {
+    const artifactKey = `text-open-world.${kind}-review` as const
+    const metrics = kind === 'balance' ? ['progression'] : ['mainline-arc', 'significant-stories', 'repetition', 'duration-and-guidance']
+    const review = { schema: `storyforge.text-open-world-${kind}-review`, version: 1, productType: 'text-open-world',
+      productInstanceKey: productionKey, threshold: 70, minimumScore: 30, findings: [], verdict: 'repair-required',
+      scores: metrics.map(metricKey => ({ metricKey, score: 30, rationale: '档案馆校样仍缺少完整的索引和结尾。' })) }
+    const payload = { ...review, [kind + 'ReviewHash']: await hashProductProductionValueV2(review) }
+    const payloadJson = canonicalProductProductionJsonV2(payload)
+    await db.productBuildArtifacts.add({ ...scope, buildId, controlEpoch: build.controlEpoch,
+      artifactKey, requirementKey: null, kind: artifactKey, version: 1, status: 'accepted',
+      mediaKind: null, producerRunId: null, producerReceiptHash: null, blobObjectId: null, mimeType: null,
+      metadataJson: '{}', qualityJson: '{}', rightsJson: '{}', parentArtifactHash: null, carriedFrom: null,
+      payloadJson, inputHash: build.planHash, contentHash: await hashProductProductionValueV2(payload),
+      byteSize: new TextEncoder().encode(payloadJson).byteLength, createdAt: now, updatedAt: now })
+  }
+  const packageHash = await hashProductProductionValueV2({ productionKey, version: 'unfinished' })
+  const quality = { schema: 'storyforge.product-build-quality-report', version: 1, buildNumber: build.buildNumber,
+    packageHash, hardGateResults: [{ gateId: 'schema.valid', passed: false, evidence: [packageHash] }],
+    softGateResults: [], mediaCoverage: 0, playable: false, releaseReady: false, warnings: ['校样尚未完成'] }
+  await db.productBuilds.update(buildId, { status: 'preview-ready', completedAt: now, packageHash,
+    previewHash: await hashProductProductionValueV2({ preview: packageHash }),
+    manifestHash: await hashProductProductionValueV2({ manifest: packageHash }),
+    rootTerminalReceiptHash: await hashProductProductionValueV2({ root: packageHash }),
+    qualityReportJson: canonicalProductProductionJsonV2(quality), qualityReportHash: await hashProductProductionValueV2(quality) })
+  await db.productProductions.update(productionId, { status: 'preview-ready' })
+  return { projectId: scope.projectId, productionId, buildId }
+}

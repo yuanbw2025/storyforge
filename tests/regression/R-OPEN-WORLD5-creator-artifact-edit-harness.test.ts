@@ -29,6 +29,8 @@ import type { AIConfig, WorkspaceScope } from '../../src/lib/types'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 import { stampNewRecord } from '../../src/lib/workspace/scope'
 import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
+import { McpApplication } from '../../src/lib/storyforge-mcp/application'
+import { McpAuthorWindow } from '../../src/lib/storyforge-mcp/author-window'
 import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
 import { applyMcpCreatorEditControl, checkMcpCreatorEditControl, checkMcpCreatorEditGeneration, generateMcpCreatorEdit, readMcpCreatorEditBasis, readMcpCreatorEditEvidence,
   readMcpCreatorEditState, readMcpCreatorEditTarget, recoverMcpCreatorEditIntakeClosure } from '../../src/lib/storyforge-mcp/open-world-creator-edit'
@@ -688,6 +690,63 @@ describe.sequential('R-OPEN-WORLD5 · Creator Artifact edit durable Harness', ()
     mockRuntime.projection = null
   })
   afterAll(() => db.close())
+
+  it('requires a local decision for the MCP field patch and keeps a rejected candidate out of the author build', async () => {
+    // Use the harness's existing isolated edit context. Only the real
+    // application dispatch and durable edit lifecycle are covered here.
+    const fixture = await seedHarnessFixture('world-engine')
+    const before = await businessRows(fixture)
+    const auth = { ...await prepareMcpGrant('workspace-author', fixture.scope.projectId),
+      signal: new AbortController().signal, expiresAt: Date.now() + 30_000 }
+    const actor = new McpAuthorWindow()
+    vi.spyOn(actor, 'withSavedAuthorState').mockImplementation(run => run())
+    const app = new McpApplication(auth, actor, vi.fn(), vi.fn(), vi.fn(), { start: vi.fn() })
+    const { productionId, buildId, artifactKey, entityIdentity, expectedSnapshotHash: snapshotHash } = fixture.selection
+    const target = { productionId, buildId, artifactKey, entityIdentity, snapshotHash }
+    const submit = async (name: string, args: object, state: string) => {
+      const pending = await app.dispatch('storyforge_open_world_creator_edit_' + name, args)
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      expect(pending.result).toBeUndefined()
+      await app.approve(pending.operationId!)
+      const saved = await app.dispatch('storyforge_operation_get', { operationId: pending.operationId })
+      expect(saved.state, JSON.stringify(saved)).toBe(state)
+      return saved.result!
+    }
+    const disclose = async (name: string, args: object) => {
+      const result = await submit(name, args, 'completed') as { attachment: { id: string; size: number } }
+      const { id, size } = result.attachment
+      const chunk = await app.dispatch('storyforge_attachment_read', { attachmentId: id, offset: 0, length: size })
+      expect(chunk.state).toBe('available')
+      return Buffer.from((chunk.result as { data: string }).data, 'base64').toString('utf8')
+    }
+    try {
+      const description = await app.dispatch('storyforge_open_world_creator_edit_target', target)
+      expect(description.state, JSON.stringify(description)).toBe('available')
+      expect(JSON.stringify(description)).not.toContain(BASE_SUMMARY)
+      const base = { ...target, baseDraftHash: (description.result as { baseDraftHash: string }).baseDraftHash }
+      const basis = await disclose('basis_read', { ...base, requestKey: 'exact-field-source' })
+      expect(basis).toContain(BASE_SUMMARY)
+      const candidate = await submit('generate', { ...base, requestKey: 'draft-one-change',
+        edit: { mode: 'direct', operations: [operation(fixture)] } }, 'candidate_ready') as Awaited<ReturnType<typeof readMcpCreatorEditState>>
+      const ref = { productionId, buildId, runId: candidate.runId }
+      const inspect = () => app.dispatch('storyforge_open_world_creator_edit_state', ref)
+      expect((await inspect()).result).toEqual(candidate)
+      const original = await disclose('evidence', { ...ref, kind: 'candidate', evidenceHash: candidate.candidateHash,
+        requestKey: 'check-before-decision' })
+      expect(original).toContain(DIRECT_SUMMARY)
+      const decision = { ...ref, expectedSequence: candidate.sequence, decision: { kind: 'reject', candidateHash: candidate.candidateHash } }
+      expect((await app.dispatch('storyforge_open_world_creator_edit_control', { ...decision,
+        expectedSequence: candidate.sequence + 1, requestKey: 'refuse-old-choice' })).state).toBe('conflict')
+      const rejected = await submit('control', { ...decision, requestKey: 'keep-original-summary' }, 'committed')
+      expect((await inspect()).result).toEqual(rejected)
+      expect(rejected).toMatchObject({ ...ref, intentHash: null })
+      expect(await businessRows(fixture)).toEqual(before)
+      expect(formalAIRuntime.execute).not.toHaveBeenCalled()
+    } finally {
+      app.dispose()
+      actor.close()
+    }
+  })
 
   it('direct 模式零模型调用，只形成待确认候选且不写正式业务表', async () => {
     const fixture = await seedHarnessFixture('world-engine')

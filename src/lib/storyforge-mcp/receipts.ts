@@ -312,10 +312,16 @@ export function mcpReceiptResult(row: McpReceipt): McpResult {
     return { state: 'needs_verification', operationId: row.id,
       message: 'This receipt uses an incompatible StoryForge format. Keep the operation ID and check it in a compatible version.' }
   }
+  let result = row.result
+  // Older stage receipts persisted the local original's name in the reply.
+  if (row.name === 'storyforge_open_world_creator_media_stage' && result && 'fileName' in result) {
+    const { fileName: _localName, ...publicResult } = result
+    result = publicResult
+  }
   return {
     state: row.state,
     operationId: row.id,
     ...(row.message ? { message: row.message } : {}),
-    ...(row.result ? { result: row.result } : {}),
+    ...(result ? { result } : {}),
   }
 }

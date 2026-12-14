@@ -1671,7 +1671,8 @@ function VisualApprovalImage({ app, operationId, imageKey, asset, onViewed, zh }
       ? (zh ? '拟接受' : 'Proposed approval') : (zh ? '拟退回' : 'Proposed rejection')}</summary>
     {failed ? <p role="alert">{zh ? '图片校验或解码失败。' : 'The image could not be verified or decoded.'}</p>
       : url ? <img src={url} alt={asset.alt} className="mx-auto max-h-72 max-w-full object-contain"
-        onLoad={() => onViewed(imageKey)} onError={() => setFailed(true)} />
+        onLoad={() => { if (app.observeVisualApprovalImage(operationId, imageKey)) onViewed(imageKey) }}
+        onError={() => setFailed(true)} />
         : requested && <p role="status">{zh ? '正在核验图片' : 'Verifying the image'}</p>}
     <p>{asset.width}×{asset.height} · {asset.license}</p>
     {asset.decision.note && <p className="whitespace-pre-wrap">{asset.decision.note}</p>}
@@ -5132,6 +5133,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {approval.file.preview.blocked && <p role="alert">{zh ? '该发行版本在当前作品中有冲突或已损坏。请选择另一份有效体验包。'
           : 'The existing release with this version is conflicting or damaged. Choose a different valid package.'}</p>}
       </div> : approval.file.kind === 'creator-media' ? <>
+        <ApprovalMediaPreview media={approval.file.image} label={zh ? '本次选取的媒资原图' : 'Original image for this media slot'} />
+        <p className="break-all">{approval.file.preview.slotKey} · {approval.file.preview.artifactKey}</p>
         <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'work-cover' ? <>
         <img className="max-h-48 w-full object-contain" src={approval.file.image} alt={zh ? '选取的封面' : 'Selected cover'} />

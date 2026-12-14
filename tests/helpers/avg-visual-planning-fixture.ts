@@ -10,8 +10,8 @@ import { avgVoiceAssemblyFixtureV3 } from './avg-voice-production-fixture'
 
 /** Actual S2 V1 setup supplies a valid full outer Brief and isolated Work.
  * V4 itself cannot be saved/started yet; this is a contract fixture, not a Run. */
-export async function avgVisualPlanningFixtureV4(mode: 'evidence' | 'linear' = 'evidence') {
-  const source = createAvgAuthoringPresetV1(mode), owner = await prepareNativeAvgAssembly(source)
+export async function avgVisualPlanningFixtureV4(mode: 'evidence' | 'linear' = 'evidence', sourceReleaseId?: number) {
+  const source = createAvgAuthoringPresetV1(mode), owner = await prepareNativeAvgAssembly(source, sourceReleaseId)
   const brief = parseProductProductionBriefV3(owner.details.brief!.briefJson)
   delete brief.avgAssembly
   const { assembly, capabilities } = await avgVoiceAssemblyFixtureV3(true), original = assembly.image!.mediaBatch.requirements[0]

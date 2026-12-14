@@ -96,7 +96,7 @@ export async function previewMcpAvgVisualRetention(owner: Owner, input: Retain) 
   const nativeInput = { scope: owner.scope, productionId: input.productionId, expectedDraftRevision: current.draft.revision,
     expectedBuildId: input.buildId, expectedBuildRevision: input.buildRevision }
   const { build, inherited, expectedWorkspaceHash } = await previewAvgVisualStageContinuationV1(nativeInput).catch(() => { throw changed() })
-  if ((build.previewHash ?? null) !== input.previewHash) throw changed()
+  if ((build.previewHash || null) !== input.previewHash) throw changed()
   const retainedStageImages = describeMcpAvgRetainedStageImages(inherited, build.buildNumber, true)
   return { nativeInput, expectedHash: expectedWorkspaceHash, review: { ...current.review, retainedStageImages } }
 }

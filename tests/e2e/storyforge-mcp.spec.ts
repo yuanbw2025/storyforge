@@ -38564,7 +38564,11 @@ test('MCP reviews, locks, unlocks and replaces exact native adventure images', a
     await expect(checkedImages).toBeDisabled()
     await expect(saveReview).toBeDisabled()
     expect((await readReview()).result?.priorReceiptHash).toBeNull()
-    for (const entry of await reviewGroup.locator('summary').all()) await entry.click()
+    const rows = reviewGroup.locator('summary')
+    await rows.first().click()
+    await expect(reviewGroup).toContainText('1/2')
+    await expect(checkedImages).toBeDisabled()
+    await rows.last().click()
     await expect(checkedImages).toBeEnabled()
     await expect(reviewGroup).toContainText(note)
     await checkedImages.check()
@@ -46272,5 +46276,184 @@ test('MCP preserves the stopped creator budget and resumes only the newly author
       const { db } = await import(path) as typeof import('../../src/lib/db/schema')
       return (await db.productBuilds.get(id))!.budgetLedgerJson
     }, buildId)).toEqual(fixture.ledger)
+  } finally { await client.close() }
+})
+
+test('MCP carries adopted professional AVG images to a zero-call author brief without replacing the source build', async ({ page }, info) => {
+  test.skip(process.env.VITE_STORYFORGE_AVG_MEDIA_PRODUCTION !== '1' || process.env.VITE_STORYFORGE_AVG_VISUAL_PLANNING !== '1',
+    'Only available when the native professional visual workbench is enabled')
+  test.setTimeout(180_000)
+  await openHome(page)
+  const { prepareCombinedVisualStage } = await import('../helpers/avg-combined-native-visual-fixture')
+  const sourceReleaseId = await seedMcpAvgSourceRelease(page)
+  const { source, configured, models, images } = await prepareCombinedVisualStage(page, info, 5, false, sourceReleaseId)
+  const original = await page.evaluate(async scope => {
+    const assemblyPath = '/storyforge/src/lib/avg/assembly-service.ts'
+    const servicePath = '/storyforge/src/lib/product-production/service.ts'
+    const { readAvgAssemblyWorkspaceV1 } = await import(assemblyPath) as typeof import('../../src/lib/avg/assembly-service')
+    const { stopProductProductionV1 } = await import(servicePath) as typeof import('../../src/lib/product-production/service')
+    const { production } = (await readAvgAssemblyWorkspaceV1(scope)).details!
+    await stopProductProductionV1({ scope, production })
+    return { productionId: production.id! }
+  }, source.scope)
+  const calls = [models.length, images.length]
+  const assets = configured.assets as { assetKey: string; contentHash: string }[]
+  expect(assets).toHaveLength(5)
+  await page.goto('./home/settings?project=' + source.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const currentRevision = async () => (await invoke(client, 'avg_authoring_get')).result!.expectedRevision
+    const expectedRevision = await currentRevision()
+    const before = await invoke(client, 'product_production_get', original)
+    const { buildId, stateRevision, previewHash } = before.result!.build as { buildId: number; stateRevision: number; previewHash: string | null }
+    expect(before.result!.build).toMatchObject({ state: 'cancelled', previewHash: null })
+    const retain = (requestKey: string, expectedPreview = previewHash) =>
+      invoke(client, 'avg_authoring_visual_retain', { ...original, requestKey, buildId, buildRevision: stateRevision,
+        previewHash: expectedPreview, expectedRevision })
+    const stale = await retain('ignore-superseded-visual-stage', 'f'.repeat(64))
+    expect(stale.state, JSON.stringify(stale)).toBe('conflict')
+    const pending = await retain('retain-reviewed-professional-stage')
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    for (const asset of assets) await expect(dialog).toContainText(asset.contentHash)
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const kept = await waitForOperation(client, pending.operationId!, 'committed')
+    expect(kept.result).toMatchObject({ productionId: original.productionId,
+      budget: { maximumModelCalls: 0, maximumMediaCalls: 0 } })
+    expect([...(kept.result!.stageAssetKeys as string[])].sort()).toEqual(assets.map(asset => asset.assetKey).sort())
+    await simulateMcpReplyLoss(page, pending.operationId!)
+    expect((await waitForOperation(client, pending.operationId!, 'committed')).result).toEqual(kept.result)
+    const current = await invoke(client, 'product_production_get', { productionId: original.productionId })
+    expect(current.result).toMatchObject({ state: 'brief-ready', build: { buildId, state: 'cancelled' } })
+    const editor = await invoke(client, 'avg_authoring_editor_read',
+      { expectedRevision: await currentRevision(), requestKey: 'verify-retained-stage-images' })
+    expect(editor.state).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const reply = await waitForOperation(client, editor.operationId!, 'completed')
+    const draft = await readAndReleaseMcpJson(client, reply.result!.attachment as McpTestAttachment)
+    expect(draft.presentation.inheritedImages).toHaveLength(assets.length)
+    expect(draft.presentation.stage.assets).toEqual(assets)
+    expect([models.length, images.length]).toEqual(calls)
+  } finally { await client.close() }
+})
+
+test('MCP stages an original image for one authored Creator slot and keeps the local filename in the author window', async ({ page, baseURL }) => {
+  const origin = new URL(baseURL!).origin
+  await page.route(url => url.origin !== origin || url.pathname.includes('/local-codex/'), route => route.abort())
+  await openHome(page)
+  const { projectId, productionId, buildId, data } = await page.evaluate(async () => {
+    const path = '/storyforge/tests/helpers/creator-media-workspace.ts'
+    const { seedCreatorMediaWorkspace } = await import(path) as typeof import('../helpers/creator-media-workspace')
+    const { scope, productionId, buildId } = await seedCreatorMediaWorkspace()
+    const canvas = document.createElement('canvas')
+    canvas.width = 1200
+    canvas.height = 675
+    const ctx = canvas.getContext('2d')!
+    ctx.fillStyle = '#2f544e'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    return { projectId: scope.projectId, productionId, buildId, data: canvas.toDataURL().split(',')[1]! }
+  })
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const target = { productionId, buildId }
+    const workspace = await invoke(client, 'open_world_creator_media_workspace', target)
+    expect(workspace.state, JSON.stringify(workspace)).toBe('available')
+    const { slots, mediaRequirementsHash } = workspace.result as { slots: { artifactKey: string; slotKey: string }[]; mediaRequirementsHash: string }
+    const { artifactKey, slotKey } = slots[0]!
+    const buffer = Buffer.from(data, 'base64')
+    const expectedSha256 = createHash('sha256').update(buffer).digest('hex')
+    const stage = { ...target, mediaRequirementsHash, artifactKey, expectedSha256 }
+    expect((await invoke(client, 'open_world_creator_media_stage',
+      { ...stage, mediaRequirementsHash: 'f'.repeat(64), requestKey: 'obsolete-author-slots' })).state).toBe('conflict')
+    const pending = await invoke(client, 'open_world_creator_media_stage', { ...stage, requestKey: 'keep-author-original-private' })
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const button = dialog.getByRole('button', { name: '确认导入', exact: true })
+    await expect(button).toBeDisabled()
+    const name = 'private-local-project-photo.png'
+    await dialog.getByLabel('选择 MCP Creator 原图', { exact: true }).setInputFiles({ name, mimeType: 'image/png', buffer })
+    await expect(dialog).toContainText(name)
+    await expect(dialog).toContainText(slotKey)
+    const preview = dialog.getByRole('img', { name: '本次选取的媒资原图', exact: true })
+    await expect.poll(() => preview.evaluate(element => (element as HTMLImageElement).naturalWidth)).toBe(1200)
+    await button.click()
+    const staged = await waitForOperation(client, pending.operationId!, 'committed', 12_000)
+    expect(staged.result).toMatchObject({ ...target, slotKey, artifactKey, mediaRequirementsHash, contentHash: expectedSha256,
+      byteSize: buffer.length, width: 1200, height: 675, mimeType: 'image/png' })
+    expect(JSON.stringify(staged)).not.toContain(name)
+    expect(staged.result).not.toHaveProperty('blobObjectId')
+    await simulateMcpReplyLoss(page, pending.operationId!)
+    expect((await waitForOperation(client, pending.operationId!, 'committed', 12_000)).result).toEqual(staged.result)
+    expect((await invoke(client, 'open_world_creator_media_workspace', target)).result).toEqual(workspace.result)
+    expect(await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return db.productBuilds.where('productionId').equals(id).count()
+    }, productionId)).toBe(1)
+  } finally { await client.close() }
+})
+
+test('MCP records and exports an issue on an incomplete author build without granting publication', async ({ page, baseURL }) => {
+  const origin = new URL(baseURL!).origin
+  await page.route(url => url.origin !== origin || url.pathname.includes('/local-codex/'), route => route.abort())
+  await openHome(page)
+  const { projectId, ...ref } = await page.evaluate(async () => {
+    const path = '/storyforge/tests/helpers/mcp-authored-world.ts'
+    const { seedMcpCreatorQualityDesk } = await import(path) as typeof import('../helpers/mcp-authored-world')
+    return seedMcpCreatorQualityDesk()
+  })
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const confirm = dialog.getByRole('button', { name: '确认执行', exact: true })
+    const quality = async () => {
+      const head = await invoke(client, 'open_world_creator_quality', ref)
+      expect(head.state, JSON.stringify(head)).toBe('available')
+      expect(head.result).toMatchObject({ ...ref, hardGatesPassed: false, releaseQualityReady: false })
+      return head.result!
+    }
+    const before = await quality()
+    expect(before.issueCount).toBe(0)
+    const calibration = await invoke(client, 'open_world_creator_calibration_preview', ref)
+    expect(calibration.state, JSON.stringify(calibration)).toBe('available')
+    expect(calibration.result).toMatchObject({ ...ref, ready: false, latest: null, governanceSnapshotHash: before.governanceSnapshotHash })
+    const change = { kind: 'report-issue', severity: 'blocking', category: 'narrative',
+      summary: '档案馆校样没有索引结尾', preconditions: ['选择当前校样'], reproductionSteps: ['核对绕行段落的最后一项'],
+      expected: '显示后续索引', actual: '当前缺少结尾', affectedStableKeys: [] }
+    const request = { ...ref, snapshotHash: before.snapshotHash, change, requestKey: 'archive-issue-new' }
+    const pending = await invoke(client, 'open_world_creator_quality_change', request)
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await expect(dialog).toContainText(change.summary)
+    await expect(confirm).toBeDisabled()
+    await dialog.getByLabel('我确认问题报告没有引用来源原文', { exact: true }).check()
+    await confirm.click()
+    const recorded = await waitForOperation(client, pending.operationId!, 'committed', 12_000)
+    const issueReceiptHash = recorded.result!.receiptHash
+    await simulateMcpReplyLoss(page, pending.operationId!)
+    expect((await waitForOperation(client, pending.operationId!, 'committed', 12_000)).result).toEqual(recorded.result)
+    const after = await quality()
+    expect(after.issueCount).toBe(1)
+    expect(after.snapshotHash).not.toEqual(before.snapshotHash)
+    expect((await invoke(client, 'open_world_creator_quality_change', { ...request, requestKey: 'archive-stale-issue' })).state).toBe('conflict')
+    const disclose = async (name: string, extra: Record<string, unknown> = {}) => {
+      const read = await invoke(client, name, { ...ref, snapshotHash: after.snapshotHash, ...extra, requestKey: 'author-' + name })
+      expect(read.state, JSON.stringify(read)).toBe('awaiting_author')
+      await confirm.click()
+      const reply = await waitForOperation(client, read.operationId!, 'completed', 12_000)
+      return readAndReleaseMcpJson(client, reply.result!.attachment as McpTestAttachment)
+    }
+    const report = await disclose('open_world_creator_quality_read')
+    expect(report.issues).toMatchObject([{ receipt: { receiptHash: issueReceiptHash, evidence: { summary: change.summary } } }])
+    const exported = await disclose('open_world_creator_issue_export', { issueReceiptHash })
+    expect(exported).toMatchObject({ schema: 'storyforge.text-open-world-creator-portable-issue', issueReceiptHash, waiver: null,
+      issue: { summary: change.summary, sourceTextExcluded: true, expected: change.expected, actual: change.actual } })
+    expect((await invoke(client, 'open_world_creator_release_preview', ref)).state).toBe('conflict')
+    expect(await page.evaluate(async ({ productionId }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return (await db.productProductions.get(productionId))!.currentProductReleaseId
+    }, ref)).toBeNull()
   } finally { await client.close() }
 })
