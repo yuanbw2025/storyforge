@@ -848,12 +848,13 @@ async function executeChapterOrganization(input: DomainExecutionInput): Promise<
   const canonicalContext = chapterNodeContextPolicy(input.node.templateId, contextBudgetValue, input.aiConfig)
   const { assembled, chapterText, messages, sourceHash, characters, visibleRelations, foreshadows } = await readOrganizationNodeSource({
     projectId: input.projectId, scope, worldGroupId: input.worldGroupId, chapter, policy: canonicalContext,
+    ...(input.contextLanguage ? { contextLanguage: input.contextLanguage } : {}),
   })
   if (!chapterText) throw new SfProjectCopyError("/source_410e1210c54b7f56487fb080", '目标章节没有可整理的正文。')
   const tracker = new AgentTeamBudgetTracker(organizationBudgetProfile(contextBudgetValue))
   if (configText(input.node, 'request')) messages.push({ role: 'user', content: configText(input.node, 'request') })
   if (input.assertResumeSourcesCurrent) await input.assertResumeSourcesCurrent()
-  const trackerReservation = tracker.reserveCall({ label: '整理本章', messages, maxOutputTokens: 8_000 })
+  const trackerReservation = tracker.reserveCall({ label: executionLabel(input), messages, maxOutputTokens: 8_000 })
   let raw: string
   const dispatchResult: ChatResult | undefined = input.assertResumeSourcesCurrent
     ? { beforeModelDispatch: input.assertResumeSourcesCurrent } : undefined
@@ -892,6 +893,7 @@ async function executeChapterOrganization(input: DomainExecutionInput): Promise<
     sourceHash,
     sourceEvidence: {
       canonicalContext,
+      ...(input.contextLanguage ? { contextLanguage: input.contextLanguage } : {}),
       included: assembled.included,
       omitted: assembled.omitted,
       trimmed: assembled.trimmed,
@@ -913,6 +915,7 @@ async function executeFactNode(input: DomainExecutionInput): Promise<DomainExecu
   const canonicalContext = chapterNodeContextPolicy(input.node.templateId, contextBudgetValue, input.aiConfig)
   const { assembled, chapterText, messages, sourceHash } = await readFactNodeSource({
     projectId: input.projectId, scope, worldGroupId: input.worldGroupId, chapter, policy: canonicalContext,
+    ...(input.contextLanguage ? { contextLanguage: input.contextLanguage } : {}),
   })
   if (!chapterText) throw new SfProjectCopyError("/source_9c1de95088cc47e82bea5733", '目标章节没有可抽取事实的正文。')
   if (configText(input.node, 'request')) messages.push({ role: 'user', content: configText(input.node, 'request') })
@@ -931,7 +934,7 @@ async function executeFactNode(input: DomainExecutionInput): Promise<DomainExecu
     semantic: 'continuity.fact',
     sourceKeys: assembled.included,
     sourceHash,
-    sourceEvidence: { canonicalContext, included: assembled.included, omitted: assembled.omitted, trimmed: assembled.trimmed, missing: [] },
+    sourceEvidence: { canonicalContext, ...(input.contextLanguage ? { contextLanguage: input.contextLanguage } : {}), included: assembled.included, omitted: assembled.omitted, trimmed: assembled.trimmed, missing: [] },
     domain: { kind: 'facts', chapterId: chapter.id!, sourceTextHash, candidateJson: JSON.stringify(candidates) },
   }
 }

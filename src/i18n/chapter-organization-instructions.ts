@@ -22,7 +22,9 @@ function invalid(): never {
 function resourceText(reader: ReturnType<typeof readPreparedProjectCopy>, key: ProjectCopyKey, params: ProjectCopyParams): string {
   return reader.text(key, params)
 }
-function prepared(locale: LangCode): ChapterOrganizationInstructionLanguageV1 {
+/** For registered source assembly, which has already prepared the captured locale. */
+export function preparedChapterOrganizationInstructionsV1(locale: LangCode): ChapterOrganizationInstructionLanguageV1 {
+  if (!isLangCode(locale)) return invalid()
   const reader = readPreparedProjectCopy(locale)
   const resources = scope.entries.map(entry => ({ ...entry,
     text: resourceText(reader, entry.key as ProjectCopyKey, Object.fromEntries(entry.parameters.map(name => [name, `__I18N_SLOT_${name}__`]))),
@@ -35,14 +37,14 @@ export async function captureChapterOrganizationInstructionsV1(locale: LangCode)
   if (!isLangCode(locale)) return invalid()
   const [{ prepareProjectCopyLocale }, { prepareRegisteredContextLocale }] = await Promise.all([import('./project-copy'), import('./registered-context')])
   await Promise.all([prepareProjectCopyLocale(locale), prepareRegisteredContextLocale(locale)])
-  return prepared(locale)
+  return preparedChapterOrganizationInstructionsV1(locale)
 }
 /** Undefined is only the old immutable request protocol. New product callers capture a record. */
 export function readChapterOrganizationInstructionLocaleV1(value?: ChapterOrganizationInstructionLanguageV1): LangCode | undefined {
   if (value === undefined) return undefined
   if (!value || Object.keys(value).sort().join('|') !== 'locale|resourceVersion|version' || value.version !== 1
     || !isLangCode(value.locale) || typeof value.resourceVersion !== 'string' || !/^[a-f0-9]{64}$/.test(value.resourceVersion)) return invalid()
-  if (prepared(value.locale).resourceVersion !== value.resourceVersion) return invalid()
+  if (preparedChapterOrganizationInstructionsV1(value.locale).resourceVersion !== value.resourceVersion) return invalid()
   return value.locale
 }
 export function chapterOrganizationPromptBindingV1(value: ChapterOrganizationInstructionLanguageV1): AgentRunPromptExecutionBindingV1 {

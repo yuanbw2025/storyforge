@@ -2,7 +2,7 @@ import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-
 import { assembleContext } from '../registry/assemble-context'
 import Dexie from 'dexie'
 import { assertCurrentNodeContextLanguageV1, prepareNodeContextLocaleV1 } from '../../i18n/node-context'
-import { parseNodeContextLanguageV1, NodeContextLanguageErrorV1, type NodeContextLanguageV1 } from '../../i18n/node-context-source'
+import { parseNodeContextLanguageV1, type NodeContextLanguageV1 } from '../../i18n/node-context-source'
 import { AUTHORING_NODE_BY_ID } from './catalog'
 import { buildRagLibrary, makeRagEntryKey } from '../retrieval/rag-library'
 import { createRagSelectionTrace, type RagLibraryEntry } from '../types/rag-library'
@@ -192,7 +192,6 @@ export async function readAuthoringCanonBinding(input: {
 }): Promise<AuthoringBindingRead> {
   const language = input.contextLanguage === undefined ? undefined : parseNodeContextLanguageV1(input.contextLanguage)
   if (language) {
-    if (input.canonicalContext) throw new NodeContextLanguageErrorV1('errorInvalid')
     input = { ...input, node: structuredClone(input.node), scope: input.scope && { ...input.scope }, contextLanguage: language }
     if (!Dexie.currentTransaction) await prepareNodeContextLocaleV1(language.locale)
     assertCurrentNodeContextLanguageV1(language)
@@ -249,11 +248,12 @@ export async function readAuthoringCanonBinding(input: {
 
   const chapter = await resolveChapterScope(input.node, scope, input.worldGroupId, canonical ? input.chapterId : undefined)
   if (canonical && chapter) {
-    const sourceInput = { projectId: input.projectId, scope, worldGroupId: input.worldGroupId, chapter, policy: canonical }
+    const sourceInput = { projectId: input.projectId, scope, worldGroupId: input.worldGroupId, chapter, policy: canonical,
+      ...(language ? { contextLanguage: language } : {}) }
     const { assembled, sourceHash } = input.node.templateId === 'chapter.organize'
       ? await readOrganizationNodeSource(sourceInput) : await readFactNodeSource(sourceInput)
-    return { content: assembled.text, sourceHash, sourceKeys, included: assembled.included, omitted: assembled.omitted,
-      trimmed: assembled.trimmed, missing: [] }
+    return finish({ content: assembled.text, sourceHash, sourceKeys, included: assembled.included, omitted: assembled.omitted,
+      trimmed: assembled.trimmed, missing: [] })
   }
   const assembled = await assembleContext({
     ...(language ? { locale: language.locale } : {}),
