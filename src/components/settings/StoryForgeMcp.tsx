@@ -856,7 +856,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_scripted_continuation_create: '确认冻结发布并创建独立剧本续团',
   storyforge_ttrpg_open_desk_read: '核对本人席位后披露指定跑团面板',
   storyforge_ttrpg_open_patch_export: '导出所选事实的待审世界补丁文件',
-  storyforge_ttrpg_open_desk_change: '以本人席位执行当前咨询、线索分享或记录',
+  storyforge_ttrpg_open_desk_change: '以本人席位核对事实、实体、身份、咨询和记忆',
+  storyforge_ttrpg_open_model_desk: '核对本次跑团模型请求、候选或原记录',
+  storyforge_ttrpg_open_audio: '核对本局音轨或本机配音',
   storyforge_ttrpg_open_table_read: '核对本人实际席位并披露跑团桌面',
   storyforge_ttrpg_open_seat_claim: '本人确认跑团席位和安全约定',
   storyforge_ttrpg_open_start: '核对全员确认的跑团开局约定',
@@ -1487,6 +1489,53 @@ function ApprovalMediaPreview({ media, label, onImageLoad, onImageError }: {
   if (!url) return null
   return media.type.startsWith('audio/') ? <audio src={url} controls preload="metadata" aria-label={label} />
     : <img className="mx-auto max-h-60 max-w-full object-contain" src={url} alt={label} onLoad={onImageLoad} onError={onImageError} />
+}
+
+function TableAudioApproval({ app, id, mode, zh, onChange }: {
+  app: McpApplication; id: string; zh: boolean
+  mode: NonNullable<NonNullable<McpApproval['ttrpgOpen']>['audio']>
+  onChange: (value: import('../../lib/storyforge-mcp/ttrpg-audio').AudioConsent) => void
+}) {
+  const [file, setFile] = useState<File>()
+  const [active, setActive] = useState(false)
+  const [url, setUrl] = useState('')
+  const [heard, setHeard] = useState(false)
+  const [agreed, setAgreed] = useState(false)
+  const listening = mode !== 'upload' && mode !== 'usage-rights'
+  const opinion = mode === 'listen-accept' || mode === 'listen-reject'
+  useEffect(() => {
+    if (!active || !listening) return
+    let closed = false, link = '', dispose = () => {}
+    const close = () => {
+      if (closed) return
+      closed = true
+      dispose()
+      if (link) URL.revokeObjectURL(link)
+    }
+    const invalidate = () => {
+      close()
+      setActive(false); setUrl(''); setHeard(false); setAgreed(false); onChange({})
+    }
+    void app.auditionTableAudio(id, invalidate).then(value => {
+      if (closed) { value.dispose(); return }
+      dispose = value.dispose
+      link = URL.createObjectURL(value.blob)
+      setUrl(link)
+    }).catch(invalidate)
+    return close
+  }, [app, id, active, listening, onChange])
+  const label = mode === 'listen-accept' ? (zh ? '我本人已试听并认可此候选的质量' : 'I listened and accept this candidate’s quality')
+    : mode === 'listen-reject' ? (zh ? '我本人已试听并按上述理由拒绝此候选' : 'I listened and reject this candidate for the reason shown')
+    : listening ? (zh ? '结束本机试听，不发送音频' : 'End local preview and keep audio on this device')
+    : (zh ? '我有权为本局所列接收者使用这份音频' : 'I have the rights to use this audio for the listed recipients')
+  return <div className="space-y-2">
+    {mode === 'upload' && <input type="file" accept="audio/*" aria-label={zh ? '选择本局音频' : 'Choose session audio'}
+      onChange={event => { setFile(event.currentTarget.files?.[0]); setAgreed(false); onChange({}) }} />}
+    {listening && !active && <button type="button" className="lf-action" onClick={() => setActive(true)}>{zh ? '读取原音频供本机试听' : 'Load original audio locally'}</button>}
+    {url && <audio src={url} controls preload="metadata" onEnded={() => setHeard(true)} />}
+    <label><input type="checkbox" checked={agreed} disabled={(listening && !url) || (opinion && !heard) || (mode === 'upload' && !file)}
+      onChange={event => { setAgreed(event.currentTarget.checked); onChange({ file, confirmed: event.currentTarget.checked }) }} /> {label}</label>
+  </div>
 }
 
 function AvgAudioApproval({ app, operationId, onReady, zh }: {
@@ -3007,6 +3056,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const [error, setError] = useState('')
   const [reading, setReading] = useState(false)
   const [pastedSource, setPastedSource] = useState('')
+  const [tableAudio, setTableAudio] = useState<import('../../lib/storyforge-mcp/ttrpg-audio').AudioConsent>({})
   const [visualInspectionConfirmed, setVisualInspectionConfirmed] = useState(false)
   const [playtestConfirmed, setPlaytestConfirmed] = useState(false)
   const [playtestParticipant, setPlaytestParticipant] = useState('')
@@ -4160,6 +4210,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {zh ? '我已查看每张原图，并确认来源、许可和对应角色或场景用途。' : 'I inspected each original image and confirmed its source, license, and role or scene use.'}
     </label>}
     <InteractiveWorkReviewDetails approval={approval} zh={zh} />
+    {approval.ttrpgOpen?.audio && <TableAudioApproval app={app} id={approval.operationId} mode={approval.ttrpgOpen.audio}
+      zh={zh} onChange={setTableAudio} />}
     {approval.candidate && <p className="mt-2 break-all text-sm">
       {zh ? '运行' : 'Run'} #{approval.candidate.runId} · <code>{approval.candidate.hash}</code>
     </p>}
@@ -4976,6 +5028,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         navigate((approval.shortNovelAuthoring ?? approval.shortNovel)!.path)
       }}>{zh ? '打开短篇工作台查看' : 'Open the short novel to review'}</button>}
       <button type="button" className="lf-action lf-action-primary" disabled={reading || Boolean((filePicker || approval.pastedImport) && !approval.file) ||
+        (Boolean(approval.ttrpgOpen?.audio) && !tableAudio.confirmed) ||
         (importingBackupFolder && (!backupFolder || !selectedBackups.length)) ||
         (choosingReferenceSource && !referenceRightsConfirmed) ||
         (Boolean(approval.communitySubmission) && !communityRightsConfirmed) ||
@@ -5011,6 +5064,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             edit: { warningCodes: creatorWarnings, possibleCharge: creatorPossibleCharge },
           },
           productPlaytestAttestation: playtestAttestation, openWorldExperienceFeedbackDraft: openWorldFeedbackDraft,
+          ttrpgAudioConsent: tableAudio,
           visualInspectionConfirmed, modelConnectionDraft, referenceRightsConfirmed,
           extensionToolToken: extensionToolToken || undefined,
           githubConnectionDraft: connectingGitHub ? githubConnectionDraft : undefined,

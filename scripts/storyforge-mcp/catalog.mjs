@@ -1012,6 +1012,31 @@ const ttrpgProductionRevisionTarget = { productionId: id, buildId: id, stateHash
 const ttrpgDesk = { requestKey, sessionId: id, baseSequence: z.number().int().nonnegative(), baseStateHash: hash,
   viewerKey: z.string().min(1).max(200), role: z.enum(['player', 'host']) }
 const deskKey = z.string().min(1).max(200)
+const deskSource = z.strictObject({ sessionKey: deskKey, sequence: id })
+const deskRequest = { maximumCostUsd: z.number().min(0).max(1000) }
+const deskText = z.string().trim().min(1).max(10_000)
+const deskEntitySelection = z.strictObject({
+  schema: z.literal('storyforge.ttrpg-open-entity-model-selection'), version: z.literal(1), oracleSourceRef: deskSource,
+  scope: z.strictObject({ scopeKey: deskKey, audience: z.enum(['public', 'party', 'private', 'gm-only']), recipientActorKeys: z.array(deskKey) }),
+  templateKeys: z.array(deskKey), placementRefs: z.array(deskKey), epochInputRevision: deskKey,
+})
+const deskReview = {
+  nativeRequestKey: deskKey, candidateHash: hash, interpretationDecision: z.enum(['accept', 'reject']), interpretationReason: z.string().nullable(),
+  choices: z.array(z.strictObject({ proposalIndex: z.number().int().nonnegative(), decision: z.enum(['adopt', 'discard']), reason: z.string().nullable() })),
+}
+const deskNarration = { narrationSourceRef: deskSource, audience: z.enum(['party', 'private', 'gm-only']), privateActorKey: deskKey.nullable() }
+const deskRecording = { nativeRequestKey: deskKey, candidateHash: hash }
+const deskRights = { source: z.string().trim().min(1).max(5000), license: z.string().trim().min(1).max(5000) }
+const deskTextSpan = { textOffset: z.number().int().nonnegative(), textLength: id }
+const deskPlan = { operationKey: deskKey, planHash: hash }
+const deskQuestion = { oracleKey: deskKey, question: z.string().trim().min(1).max(2000), likelihoodTierKey: deskKey.nullable() }
+const deskFactProposal = z.strictObject({
+  kind: z.enum(['entity', 'relation', 'state', 'event-truth', 'location', 'item']), subjectRef: deskKey, objectRef: deskKey.nullable(),
+  predicateKey: z.enum(['exists', 'located-at', 'owns', 'knows', 'allied-with', 'hostile-to', 'owes', 'promised', 'damaged', 'destroyed', 'blocked', 'open']),
+  canonicalValue: z.union([z.string(), z.number().finite(), z.boolean()]), detail: z.string().min(1),
+  sourceFactRefs: z.array(deskKey), audience: z.enum(['gm-only', 'party', 'private', 'public']), knownByActorKeys: z.array(deskKey),
+  supersedes: deskKey.nullable(), supersedeReason: z.string().nullable(),
+})
 const patchAudience = { includePrivate: z.boolean().optional(), includeGmOnly: z.boolean().optional() }
 const ttrpgProductionRevisionAnchor = { artifactKey: z.enum(['ttrpg.open.source-facts', 'ttrpg.open.rule-system', 'ttrpg.open.situation-layer']), sourceHash: hash }
 const ttrpgProductionRevisionChange = z.discriminatedUnion('kind', [
@@ -5044,16 +5069,71 @@ const registry = Object.freeze({
   storyforge_ttrpg_open_desk_read: tool(workspace, 'Read a claimed seat’s native campaign panel',
     'Request one original role-filtered panel at the inspected table head. Private or host-only patch rows require an explicit choice and the native rights.',
     { ...ttrpgDesk, panel: z.enum(['memories', 'brief', 'situation', 'public-situation', 'consultation', 'common-oracle', 'entity',
-      'facts', 'identities', 'world-patch', 'sound', 'voice', 'oracle-model', 'entity-model', 'normalization-model']), ...patchAudience },
+      'facts', 'identities', 'world-patch', 'sound', 'voice', 'oracle-model', 'entity-model', 'normalization-model']), nativeRequestKey: deskKey.optional(), ...patchAudience },
     { readOnlyHint: true }),
+  storyforge_ttrpg_open_audio: tool(author, 'Review campaign audio, local narration and track changes',
+    'Use sound and voice panels to select a cause, existing clip or native request. The author supplies files, listens locally and confirms rights. Preparing a track or reading returns a short-lived ticket. Reservation, local generation, quality, and adding audio are separate. Never retry an unknown job.',
+    { ...ttrpgDesk, action: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.enum(['play', 'stop']), sourceRef: deskSource, fade: z.number().int().nonnegative().optional() }),
+      z.strictObject({ kind: z.literal('listen-track'), sourceRef: deskSource, clipKey: deskKey }),
+      z.strictObject({ kind: z.literal('prepare-upload'), ...deskNarration, ...deskRights, audience: z.enum(['party', 'private', 'gm-only', 'public']),
+        channel: z.enum(['music', 'ambience', 'sfx', 'voice']), durationMs: id.nullable(), fade: z.number().int().nonnegative() }),
+      z.strictObject({ kind: z.literal('script'), ...deskNarration }),
+      z.strictObject({ kind: z.literal('preview-reading'), ...deskNarration, part: z.strictObject(deskTextSpan),
+        overrides: z.array(z.strictObject({ ...deskTextSpan, spokenText: z.string().min(1).max(4000) })) }),
+      z.strictObject({ kind: z.enum(['confirm-audio', 'reserve-voice']), ticket: z.string().uuid() }),
+      z.strictObject({ kind: z.literal('prepare-generated'), ...deskRecording, ...deskRights, name: z.string().trim().min(1).max(500) }),
+      z.strictObject({ kind: z.enum(['recover-intent', 'cancel-unsent', 'prepare-voice', 'generate', 'stop-job', 'job', 'recover-raw',
+        'candidate', 'prepare-candidate', 'rejection', 'adoption']), nativeRequestKey: deskKey }),
+      z.strictObject({ kind: z.enum(['quality', 'audition', 'accept', 'resume-review', 'prepared-files']), ...deskRecording }),
+      z.strictObject({ kind: z.literal('reject'), ...deskRecording, reason: z.string().trim().min(1) }),
+    ]) }, { destructiveHint: true }),
+  storyforge_ttrpg_open_model_desk: tool(author, 'Act on a human-approved campaign model panel',
+    'Use the reviewHash returned by desk_read on this seat and panel. Select earlier requests by nativeRequestKey. Only request and explicit resume can send a paid call. Public situations delegate one adoption. Review, recovery, discard and closing the window are separate author decisions.',
+    { ...ttrpgDesk, reviewHash: hash, action: z.union([
+      z.strictObject({ panel: z.literal('brief'), kind: z.literal('request'), ...deskRequest, rawInput: deskText }),
+      z.strictObject({ panel: z.literal('situation'), kind: z.literal('request'), ...deskRequest, rawInput: deskText, includeRuntimeEntities: z.boolean() }),
+      z.strictObject({ panel: z.literal('public-situation'), kind: z.literal('request'), ...deskRequest, rawInput: deskText, includeRuntimeEntities: z.boolean(), sharingDecision: z.literal('share-this-request-with-current-party'), delegationDecision: z.literal('adopt-this-one-candidate') }),
+      z.strictObject({ panel: z.literal('common-oracle'), kind: z.literal('request'), ...deskRequest, oracleSourceRef: deskSource, contentHash: hash, snapshotHash: hash.nullable() }),
+      z.strictObject({ panel: z.literal('entity-model'), kind: z.literal('request'), ...deskRequest, selection: deskEntitySelection }),
+      z.strictObject({ panel: z.literal('oracle-model'), kind: z.literal('request'), ...deskRequest, oracleSourceRef: deskSource, snapshotHash: hash }),
+      z.strictObject({ panel: z.literal('normalization-model'), kind: z.literal('request'), ...deskRequest, reviewSourceRef: deskSource, reviewHash: hash, snapshotHash: hash }),
+      z.strictObject({ panel: z.enum(['brief', 'situation', 'public-situation']), kind: z.literal('resume') }),
+      z.strictObject({ panel: z.enum(['brief', 'situation']), kind: z.enum(['recover', 'cancel-prepared']) }),
+      z.strictObject({ panel: z.enum(['brief', 'situation']), kind: z.enum(['decline', 'repair-adoption']), candidateHash: hash }),
+      z.strictObject({ panel: z.literal('brief'), kind: z.literal('adopt'), candidateHash: hash }),
+      z.strictObject({ panel: z.literal('situation'), kind: z.literal('adopt'), candidateHash: hash, templateHash: hash, disclosure: z.literal('player-and-discovery-text-reviewed') }),
+      z.strictObject({ panel: z.literal('brief'), kind: z.literal('finish'), epochKey: deskKey }),
+      z.strictObject({ panel: z.enum(['situation', 'public-situation']), kind: z.enum(['finish', 'repair-response']) }),
+      z.strictObject({ panel: z.enum(['situation', 'public-situation']), kind: z.literal('abandon-wait'), decision: z.literal('abandon-wait-as-unknown') }),
+      z.strictObject({ panel: z.enum(['situation', 'public-situation']), kind: z.literal('enable'), templateKey: deskKey }),
+      z.strictObject({ panel: z.literal('public-situation'), kind: z.literal('finalize'), delegationDecision: z.literal('adopt-this-one-candidate') }),
+      z.strictObject({ panel: z.enum(['common-oracle', 'entity-model', 'oracle-model', 'normalization-model']), kind: z.enum(['resume', 'repair']), nativeRequestKey: deskKey }),
+      z.strictObject({ panel: z.enum(['common-oracle', 'entity-model', 'oracle-model', 'normalization-model']), kind: z.literal('discard'), nativeRequestKey: deskKey }),
+      z.strictObject({ panel: z.literal('common-oracle'), kind: z.enum(['close-reviewed', 'archive-unresumable']), nativeRequestKey: deskKey }),
+      z.strictObject({ panel: z.literal('entity-model'), kind: z.literal('adopt'), nativeRequestKey: deskKey, candidateHash: hash }),
+      z.strictObject({ panel: z.enum(['oracle-model', 'normalization-model', 'common-oracle']), kind: z.literal('review'), ...deskReview }),
+      z.strictObject({ panel: z.enum(['oracle-model', 'normalization-model', 'entity-model']), kind: z.literal('close-window'), epochKey: deskKey }),
+    ]) }, { destructiveHint: true }),
   storyforge_ttrpg_open_patch_export: tool(workspace, 'Export selected reviewed session facts as a World patch candidate',
     'Return the original JSON file for this exact selection. Does not apply it to a World or change the session.',
     { ...ttrpgDesk, ...patchAudience, reviewBasisHash: hash, selectedFactKeys: z.array(deskKey).min(1) }, { readOnlyHint: true }),
-  storyforge_ttrpg_open_desk_change: tool(author, 'Record memory or participate in a human campaign consultation',
-    'Select one native action for the approved seat. Review the exact observation, question or clue and recipients. No model is invoked.',
+  storyforge_ttrpg_open_desk_change: tool(author, 'Review campaign facts, entities, identities, memory and consultations',
+    'Select one native action for the approved seat. Read the matching panel first. Review the exact text, recipients, oracle result or pending plan. Proposing, approving, creating and retiring are separate actions. No model is invoked.',
     { ...ttrpgDesk, change: z.discriminatedUnion('kind', [
-      z.strictObject({ kind: z.enum(['start-consultation', 'close-consultation']) }),
-      z.strictObject({ kind: z.literal('consult'), oracleKey: deskKey, question: z.string().trim().min(1).max(2000), likelihoodTierKey: deskKey.nullable() }),
+      z.strictObject({ kind: z.enum(['start-consultation', 'close-consultation', 'start-facts', 'close-facts', 'start-entities', 'close-entities']) }),
+      z.strictObject({ kind: z.enum(['consult', 'consult-facts', 'consult-entities']), ...deskQuestion }),
+      z.strictObject({ kind: z.literal('assert-fact'), oracleSourceRef: deskSource, proposal: deskFactProposal, includeRuntimeEntities: z.boolean() }),
+      z.strictObject({ kind: z.literal('retire-fact'), factKey: deskKey, reason: z.string().min(1).max(1000) }),
+      z.strictObject({ kind: z.literal('propose-entities'), oracleSourceRef: deskSource, proposals: z.array(z.strictObject({
+        templateKey: deskKey, name: z.string().min(1), description: z.string(), parameters: z.record(deskKey, z.string()),
+        locationRef: deskKey.nullable(), ownerRef: deskKey.nullable(),
+      })).min(1) }),
+      z.strictObject({ kind: z.literal('review-entities'), ...deskPlan, actorKey: deskKey, decision: z.enum(['approve', 'reject']) }),
+      z.strictObject({ kind: z.literal('create-entities'), ...deskPlan }),
+      z.strictObject({ kind: z.literal('dispose-entities'), ...deskPlan, reason: z.string().min(1) }),
+      z.strictObject({ kind: z.enum(['observe-identities', 'share-identities']), actorKey: deskKey.nullable(), sourceKnowledgeKey: deskKey,
+        entityRefs: z.array(deskKey).min(1), audience: z.enum(['private', 'party', 'public']), recipientActorKeys: z.array(deskKey) }),
       z.strictObject({ kind: z.literal('share-clue'), actorKey: deskKey, sourceKnowledgeKey: deskKey, audience: z.enum(['party', 'private', 'public']),
         recipientActorKeys: z.array(deskKey) }),
       z.strictObject({ kind: z.literal('record-memory'), draft: z.strictObject({ observerKey: deskKey.nullable(),

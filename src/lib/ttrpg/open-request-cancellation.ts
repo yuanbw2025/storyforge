@@ -8,9 +8,15 @@ import { parseTtrpgRuntimeStateV2 } from './open-runtime-contract'
 import { finishTtrpgOpenModelCallV1 } from './runtime-commands'
 import { appendAgentRunEventV1, readInstanceAgentRunV1, AgentRunStoreError } from '../agent/run/event-store'
 import { TtrpgOpenReadConflictV1 } from './open-read-conflict'
-type PreparedCancellationInputV1 = { scope: WorkspaceScope; sessionId: number; viewerKey: string; runId: number; requestKey: string;
-  assertCurrentCommit?: import('./runtime-commands').FormalTtrpgCommandEnvelope['assertCurrentCommit'];
-  expectedHead?: { sequence: number; stateHash: string }; assertRunCommit?: (transaction?: Transaction) => Promise<void> }
+export interface TtrpgOpenDeskAuthorityV1 {
+  assertCurrentCommit?: import('./runtime-commands').FormalTtrpgCommandEnvelope['assertCurrentCommit']
+  assertRunCommit?: (transaction?: Transaction) => Promise<void>
+  assertDispatchAuthority?: () => Promise<void>
+}
+type PreparedCancellationInputV1 = TtrpgOpenDeskAuthorityV1 & {
+  scope: WorkspaceScope; sessionId: number; viewerKey: string; runId: number; requestKey: string
+  expectedHead?: { sequence: number; stateHash: string }
+}
 export async function cancelTtrpgOpenPreparedRequestV1(input: PreparedCancellationInputV1) {
   return cancelPrepared(input, false)
 }

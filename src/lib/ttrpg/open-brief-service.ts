@@ -1,3 +1,4 @@
+import type { TtrpgOpenDeskAuthorityV1 } from './open-request-cancellation'
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 /** Human recap desk. Reads never send, repair, adopt, or inherit an imported Run's authority. */
 import { db } from '../db/schema'
@@ -15,7 +16,7 @@ import { cancelTtrpgOpenPreparedRequestV1 } from './open-request-cancellation'
 import { readTtrpgOpenImportedCallOwnerV1 } from './open-run-portability'
 import { readInstanceAgentRunV1, appendAgentRunEventV1, AgentRunStoreError } from '../agent/run/event-store'
 
-export interface TtrpgOpenBriefDeskInputV1 { scope: WorkspaceScope; sessionId: number; viewerKey: string }
+export interface TtrpgOpenBriefDeskInputV1 extends TtrpgOpenDeskAuthorityV1 { scope: WorkspaceScope; sessionId: number; viewerKey: string }
 type Transport = Pick<Parameters<typeof generateTtrpgOpenBriefCandidateV1>[0], 'aiConfig' | 'runAI' | 'signal'>
 async function envelope(sessionId: number, commandId: string) {
   const current = await readProductRuntimeStateVersion(sessionId)
@@ -61,7 +62,7 @@ export async function requestTtrpgOpenBriefDeskV1(input: TtrpgOpenBriefDeskInput
   if (!input.aiConfig && !input.runAI) throw new Error('请先配置明确的模型。')
   const loaded = await loadTtrpgOpenMemoryReadStateV1({ ...input, reader: { kind: 'human', viewerKey: input.viewerKey } })
   const maximumOutputTokens = Math.min(requireFixedBudgetValueV1(getAgentSkillV1('prose.ttrpg-open-brief').maxOutputTokens), loaded.content.campaign.runtimePolicy.maximumOutputTokens)
-  await startTtrpgOpenEpochV1({ ...await envelope(input.sessionId, `brief.desk.${input.submissionKey}`), viewerKey: input.viewerKey, triggerKind: 'request-brief', rawInput: input.rawInput })
+  await startTtrpgOpenEpochV1({ assertCurrentCommit: input.assertCurrentCommit, ...await envelope(input.sessionId, `brief.desk.${input.submissionKey}`), viewerKey: input.viewerKey, triggerKind: 'request-brief', rawInput: input.rawInput })
   return generateTtrpgOpenBriefCandidateV1({ ...input, ...await envelope(input.sessionId, `brief.prepare.${input.submissionKey}`), maximumOutputTokens })
 }
 async function currentRead(input: TtrpgOpenBriefDeskInputV1) {
@@ -97,8 +98,8 @@ export async function rejectTtrpgOpenBriefDeskV1(input: TtrpgOpenBriefDeskInputV
     if (step?.confirmation === 'adopt' || snapshot.projection.state === 'completed') throw new Error('此复盘已经确认保存。')
     if (snapshot.projection.state === 'cancelled') return
     try {
-      if (step?.confirmation !== 'reject') await appendAgentRunEventV1({ ...read, productRuntimeSessionId: input.sessionId, type: 'confirmation.recorded', payload: { stepId: 'ttrpg.open.brief', candidateHash: input.candidateHash, decision: 'reject' }, expectedLastSequence: snapshot.projection.lastSequence })
-      else await appendAgentRunEventV1({ ...read, productRuntimeSessionId: input.sessionId, type: 'run.cancelled', payload: { reason: 'human-declined-stage-recap' }, expectedLastSequence: snapshot.projection.lastSequence })
+      if (step?.confirmation !== 'reject') await appendAgentRunEventV1({ ...read, assertCommitAuthority: input.assertRunCommit, productRuntimeSessionId: input.sessionId, type: 'confirmation.recorded', payload: { stepId: 'ttrpg.open.brief', candidateHash: input.candidateHash, decision: 'reject' }, expectedLastSequence: snapshot.projection.lastSequence })
+      else await appendAgentRunEventV1({ ...read, assertCommitAuthority: input.assertRunCommit, productRuntimeSessionId: input.sessionId, type: 'run.cancelled', payload: { reason: 'human-declined-stage-recap' }, expectedLastSequence: snapshot.projection.lastSequence })
     } catch (cause) { if (!(cause instanceof AgentRunStoreError && cause.code === 'sequence_conflict')) throw cause }
   }
   throw new Error('放弃记录正在保存，请读取后重试；不会再次发送。')
@@ -134,7 +135,7 @@ export async function finishTtrpgOpenBriefDeskV1(input: TtrpgOpenBriefDeskInputV
   await loaded.assertCurrent()
   // The persisted original command owns retry identity, baseline and intent.
   // A first click uses this exact verified read; it never silently rebases.
-  return closeTtrpgOpenEpochV1({ sessionId: input.sessionId, commandId,
+  return closeTtrpgOpenEpochV1({ assertCurrentCommit: input.assertCurrentCommit, sessionId: input.sessionId, commandId,
     baseSequence: prior?.baseSequence ?? loaded.state.lastSequence,
     baseStateHash: prior?.baseStateHash ?? loaded.stateHash,
     viewerKey: input.viewerKey, epochKey: epoch.epochKey, reason })

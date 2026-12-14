@@ -12,6 +12,8 @@ import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mc
   readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertOpenViewCurrent, listMcpTtrpgOpenSeats, readSeat, tabletopCommitAuthority, type TtrpgOpenReview } from './ttrpg-open'
 
+import { deskEvents, prepareDeskAction } from './ttrpg-desk-actions'
+
 type Read = McpToolArguments['storyforge_ttrpg_open_desk_read']
 type Export = McpToolArguments['storyforge_ttrpg_open_patch_export']
 type Change = McpToolArguments['storyforge_ttrpg_open_desk_change']
@@ -26,28 +28,31 @@ function stale(): never {
 
 // Only the native human-facing projections can cross this boundary. In particular,
 // the loaded session, host context and native command envelope are not projections.
-async function panel(address: Address, request: Read): Promise<unknown> {
+export async function panel(address: Address, request: Read): Promise<unknown> {
   if (request.panel !== 'world-patch' && (request.includeGmOnly || request.includePrivate)) throw mcpUnavailable()
+  if (request.nativeRequestKey && !['common-oracle', 'entity-model', 'oracle-model', 'normalization-model'].includes(request.panel)) throw mcpUnavailable()
+  const selected = request.nativeRequestKey ? { ...address, requestKey: request.nativeRequestKey } : address
   switch (request.panel) {
     case 'memories': return readTtrpgOpenNarrativeMemoriesV1(address)
     case 'brief': return (await import('../ttrpg/open-brief-service')).readTtrpgOpenBriefDeskV1(address)
     case 'situation': return (await import('../ttrpg/open-situation-desk-service')).readTtrpgOpenSituationDeskV1(address)
     case 'public-situation': return (await import('../ttrpg/open-public-situation-desk')).readTtrpgOpenPublicSituationDeskV1(address)
     case 'consultation': return consultation.readTtrpgOpenConsultationDeskV1(address)
-    case 'common-oracle': return (await import('../ttrpg/open-common-oracle-desk')).readTtrpgOpenCommonOracleDeskV1(address)
+    case 'common-oracle': return (await import('../ttrpg/open-common-oracle-desk')).readTtrpgOpenCommonOracleDeskV1(selected)
     case 'entity': return (await import('../ttrpg/open-entity-desk')).readTtrpgOpenEntityDeskV1(address)
     case 'facts': return (await import('../ttrpg/open-fact-desk')).readTtrpgOpenFactDeskV1(address)
     case 'identities': return (await import('../ttrpg/open-identity-knowledge-service')).readTtrpgOpenIdentityKnowledgeDeskV1(address)
     case 'sound': return (await import('../ttrpg/open-audio-service')).readTtrpgOpenAudioDeskV1(address)
     case 'voice': return (await import('../ttrpg/open-voice-request-service')).readTtrpgOpenVoiceRequestDeskV1(address)
-    case 'oracle-model': return (await import('../ttrpg/open-semantic-model-desk')).readTtrpgOpenOracleModelDeskV1(address)
-    case 'normalization-model': return (await import('../ttrpg/open-semantic-model-desk')).readTtrpgOpenNormalizationModelDeskV1(address)
-    case 'entity-model': return (await import('../ttrpg/open-entity-model-desk')).readTtrpgOpenEntityModelDeskV1(address)
+    case 'oracle-model': return (await import('../ttrpg/open-semantic-model-desk')).readTtrpgOpenOracleModelDeskV1(selected)
+    case 'normalization-model': return (await import('../ttrpg/open-semantic-model-desk')).readTtrpgOpenNormalizationModelDeskV1(selected)
+    case 'entity-model': return (await import('../ttrpg/open-entity-model-desk')).readTtrpgOpenEntityModelDeskV1(selected)
     case 'world-patch': return readTtrpgWorldPatchDeskV1({ ...address, includePrivate: request.includePrivate === true, includeGmOnly: request.includeGmOnly === true })
   }
 }
 
 const eventType = {
+  ...deskEvents,
   'start-consultation': 'ttrpg.open.epoch.started', 'close-consultation': 'ttrpg.open.epoch.closed',
   'record-memory': 'ttrpg.memory.recorded', consult: 'ttrpg.oracle.consulted', 'share-clue': 'ttrpg.open.knowledge.shared',
 } as const
@@ -65,7 +70,7 @@ export async function prepareMcpDesk(owner: Owner, request: Read | Export | Chan
     if (!projection) throw mcpUnavailable()
     const content = JSON.stringify(projection)
     const deskHash = await hashCanonicalValue(content)
-    const fields = { panel: display, includePrivate: request.includePrivate === true, includeGmOnly: request.includeGmOnly === true }
+    const fields = { panel: display, nativeRequestKey: exporting ? undefined : request.nativeRequestKey, includePrivate: request.includePrivate === true, includeGmOnly: request.includeGmOnly === true }
     const selection = exporting ? { reviewBasisHash: request.reviewBasisHash, selectedFactKeys: request.selectedFactKeys } : undefined
     if (exporting && (!('reviewBasisHash' in Object(projection)) ||
       (projection as {reviewBasisHash: string}).reviewBasisHash !== request.reviewBasisHash)) stale()
@@ -78,13 +83,14 @@ export async function prepareMcpDesk(owner: Owner, request: Read | Export | Chan
   const { change } = request
   const submissionKey = 'mcp.' + (await hashCanonicalValue({ sessionId, viewerKey, role, requestKey: request.requestKey, baseStateHash })).slice(0, 56)
   let clue: Awaited<ReturnType<typeof prepareTtrpgOpenClueShareV1>> | undefined
+  let planned: Awaited<ReturnType<typeof prepareDeskAction>> | undefined
   let commandId: string
   if (change.kind === 'record-memory') {
     const memories = await readTtrpgOpenNarrativeMemoriesV1(nativeInput)
     if (!memories?.canRecord) throw mcpUnavailable()
     commandId = 'memory.desk.' + submissionKey
     review.text = JSON.stringify(change, null, 2)
-  } else {
+  } else if (change.kind === 'start-consultation' || change.kind === 'close-consultation' || change.kind === 'consult' || change.kind === 'share-clue') {
     const desk = await consultation.readTtrpgOpenConsultationDeskV1(nativeInput)
     if (!desk) throw mcpUnavailable()
     const purpose = { 'start-consultation': 'consultation.start', 'close-consultation': 'consultation.close',
@@ -100,11 +106,15 @@ export async function prepareMcpDesk(owner: Owner, request: Read | Export | Chan
       if (!(change.kind === 'consult' ? desk.canConsult : change.kind === 'start-consultation' ? desk.canStart : desk.canClose)) stale()
       review.text = JSON.stringify(change, null, 2)
     }
+  } else {
+    planned = await prepareDeskAction(nativeInput, change, submissionKey)
+    commandId = planned.commandId
+    review.text = JSON.stringify({ ...change, display: planned.display }, null, 2)
   }
   await assertOpenViewCurrent(request, baseSequence)
   const proof: DeskProof = { baseSequence, baseStateHash, viewerKey, sessionId, role, commandId, action: change.kind }
   review.deskHash = await hashCanonicalValue({ proof, text: review.text })
-  return { review, nativeInput, submissionKey, proof, clue }
+  return { review, nativeInput, submissionKey, proof, clue, planned }
 }
 
 export async function recoverMcpDesk(owner: Owner, proof: DeskProof) {
@@ -119,7 +129,7 @@ export async function recoverMcpDesk(owner: Owner, proof: DeskProof) {
 
 export async function applyMcpDesk(owner: Owner, auth: McpAuthorization, request: Read | Export | Change, approved: TtrpgOpenReview,
   bind: (proof: DeskProof) => Promise<void>) {
-  const { review, nativeInput, proof, submissionKey, clue, content } = await prepareMcpDesk(owner, request)
+  const { review, nativeInput, proof, submissionKey, clue, planned, content } = await prepareMcpDesk(owner, request)
   if (!review.deskHash || approved.deskHash !== review.deskHash || approved.name !== review.name || approved.title !== review.title ||
     approved.viewerKey !== review.viewerKey || approved.role !== review.role || approved.text !== review.text) stale()
   await assertWorkspaceCommitAuthority(auth)
@@ -154,6 +164,9 @@ export async function applyMcpDesk(owner: Owner, auth: McpAuthorization, request
       await confirmTtrpgOpenClueShareV1({ ...nativeInput, review: clue, decision: 'share-this-exact-clue-with-these-recipients' }, assertCommit)
       break
     }
+    default:
+      if (!planned) throw mcpUnavailable()
+      await planned.commit(assertCommit)
   }
   const result = await recoverMcpDesk(await readAuthorizedWorkspace(auth), proof)
   if (!result) stale()

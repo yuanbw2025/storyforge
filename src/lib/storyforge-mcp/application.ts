@@ -449,6 +449,7 @@ function usesAuthorPastedText(command: RequestedCommand) {
 }
 
 interface PendingRequest {
+  ttrpgAudioConsent?: import('./ttrpg-audio').AudioConsent
   libraryOpen?: McpLibraryOpenReview
   candidateDraftSave?: Pick<Awaited<ReturnType<typeof prepareMcpCandidateDraftSave>>, 'native' | 'review' | 'reviewHash'>
   command: RequestedCommand
@@ -9467,6 +9468,19 @@ export class McpApplication {
       pending.target = review.title
       pending.ttrpgSave = review
     }
+    if (command.name === 'storyforge_ttrpg_open_audio') {
+      const { prepareMcpAudio } = await import('./ttrpg-audio')
+      const { review } = await prepareMcpAudio(await readAuthorizedWorkspace(this.auth), this.auth, command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_model_desk') {
+      const { prepareMcpModelDesk } = await import('./ttrpg-model-desks')
+      const { review, model } = await prepareMcpModelDesk(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+      pending.model = model
+    }
     if (command.name === 'storyforge_ttrpg_open_desk_read' || command.name === 'storyforge_ttrpg_open_desk_change'
       || command.name === 'storyforge_ttrpg_open_patch_export') {
       const { prepareMcpDesk } = await import('./ttrpg-desks')
@@ -10009,12 +10023,22 @@ export class McpApplication {
     return result ? { ...result, operationId: id } : this.getOperation(id)
   }
 
+  async auditionTableAudio(id: string, invalidate: () => void) {
+    const pending = this.pending.get(id)
+    if (!pending || pending.command.name !== 'storyforge_ttrpg_open_audio' || this.executing.has(id)) throw mcpUnavailable()
+    const { localMcpAudition } = await import('./ttrpg-audio')
+    const preview = await localMcpAudition(this.auth, pending.command.args, invalidate)
+    if (this.pending.get(id) !== pending || this.executing.has(id)) { preview.dispose(); throw mcpUnavailable() }
+    return preview
+  }
+
   async approve(id: string, {
     visualInspectionConfirmed = false, modelConnectionDraft, referenceRightsConfirmed = false,
     extensionToolToken, githubConnectionDraft, communityRightsConfirmed = false, feedbackFollowupConfirmed = false,
     characterReferencesConfirmed = false, backupFolderSelection,
-    creatorAcknowledgements, productPlaytestAttestation, openWorldExperienceFeedbackDraft,
+    creatorAcknowledgements, productPlaytestAttestation, openWorldExperienceFeedbackDraft, ttrpgAudioConsent,
   }: {
+    ttrpgAudioConsent?: import('./ttrpg-audio').AudioConsent
     creatorAcknowledgements?: OpenWorldCreatorAcknowledgements
     productPlaytestAttestation?: McpProductPlaytestAttestation
     openWorldExperienceFeedbackDraft?: TextOpenWorldExperienceFeedbackDraftV1
@@ -10033,6 +10057,10 @@ export class McpApplication {
     if (!pending || this.executing.has(id)) return
     const { command, file } = pending
     const { scopeKey } = pending.receipt
+    if (command.name === 'storyforge_ttrpg_open_audio' && pending.ttrpgOpen?.audio) {
+      if (!ttrpgAudioConsent?.confirmed || (pending.ttrpgOpen.audio === 'upload' && !ttrpgAudioConsent.file)) return
+      pending.ttrpgAudioConsent = ttrpgAudioConsent
+    }
     if (pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now()) { await this.cancel(id); return }
     if (requiresAuthorFile(command) && !file) return
     if (file?.kind === 'chat-experience' && file.preview.blocked) return
@@ -10234,6 +10262,8 @@ export class McpApplication {
         || command.name === 'storyforge_ttrpg_open_continuation_start' || command.name === 'storyforge_ttrpg_open_stage_change'
         || command.name === 'storyforge_ttrpg_open_intent_generate' || command.name === 'storyforge_ttrpg_open_intent_adopt'
         || command.name === 'storyforge_ttrpg_open_intent_clarify' || command.name === 'storyforge_ttrpg_open_intent_reject'
+        || command.name === 'storyforge_ttrpg_open_audio'
+        || command.name === 'storyforge_ttrpg_open_model_desk'
         || command.name === 'storyforge_ttrpg_open_model_cancel'
         || command.name === 'storyforge_ttrpg_open_checkpoint_save' || command.name === 'storyforge_ttrpg_open_fork'
         ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
@@ -10771,6 +10801,8 @@ export class McpApplication {
         || (isWorldOriginRunCommand(command, 'change') && command.args.change.kind === 'resume')
         || ((command.name === 'storyforge_codex_production_start' || command.name === 'storyforge_codex_production_control')
           && Boolean(pending.codexProduction?.modelCategory || pending.codexProduction?.recoverySource === 'provider-receipt'))
+        || (command.name === 'storyforge_ttrpg_open_audio' && command.args.action.kind === 'generate')
+        || (command.name === 'storyforge_ttrpg_open_model_desk' && ['request', 'resume'].includes(command.args.action.kind))
         || (command.name === 'storyforge_device_update_control' && command.args.action !== 'install')
         // Flush author edits before execution and release the window lock so
         // authors can still use the native pause or stop-waiting controls.
@@ -15119,6 +15151,25 @@ export class McpApplication {
     if (command.name === 'storyforge_chat_player_voice_change') {
       const { changeMcpChatVoice } = await import('./chat-voice')
       return { state: 'committed', result: await changeMcpChatVoice(this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_ttrpg_open_audio') {
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { applyMcpAudio } = await import('./ttrpg-audio')
+      const { content, ...result } = await applyMcpAudio(owner, this.auth, command.args, pending.ttrpgOpen, pending.ttrpgAudioConsent)
+      const attachment = await this.attachments.add(new Blob([content], { type: 'application/json' }), 'storyforge-table-audio.json',
+        this.auth.signal, undefined, () => assertWorkspaceCommitAuthority(this.auth))
+      return { state: result.baseSequence > command.args.baseSequence ? 'committed' : 'completed', result: { ...result, attachment } }
+    }
+    if (command.name === 'storyforge_ttrpg_open_model_desk') {
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { applyMcpModelDesk } = await import('./ttrpg-model-desks')
+      const { content, candidate, ...result } = await applyMcpModelDesk(owner, this.auth, command.args, pending.ttrpgOpen, pending.model)
+      const attachment = await this.attachments.add(new Blob([content], { type: 'application/json' }), 'storyforge-table-' + result.panel + '.json',
+        this.auth.signal, undefined, () => assertWorkspaceCommitAuthority(this.auth))
+      const sending = result.action === 'request' || result.action === 'resume'
+      const state = sending && !candidate ? 'needs_verification' : candidate && (sending || result.action === 'recover')
+        ? 'candidate_ready' : result.changed ? 'committed' : 'completed'
+      return { state, result: { ...result, attachment } }
     }
     if (command.name === 'storyforge_ttrpg_open_desk_read' || command.name === 'storyforge_ttrpg_open_desk_change'
       || command.name === 'storyforge_ttrpg_open_patch_export') {

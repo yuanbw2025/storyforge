@@ -248,7 +248,9 @@ MCP 作品库可以查找作者自己的长篇、短篇、改编、漫剧、独�
 
 **制作互动作品**时，先核对保存的方案和所选世界的版本与使用许可。以跑团为例，先用 `storyforge_ttrpg_authoring_get` 读取当前修订，申请读取或修改方案，再选择冻结世界、核对起点和资料、预览并保存制作方案。剧本提案与开放设计使用各自的候选和确认流程。启用工作区自动制作、授权某次制作、运行及发布分别处理。启用开关不会自动发送模型请求。
 
-**开放跑团**需先在本机启用试用。可由作者在本机外观、阅读与跑团试用设置中确认，再授权创建工作区，使用 `tabletopFormat: "open"`。在自己的团局中先用 `storyforge_ttrpg_open_table_catalog` 读取实际席位和版本。选定本人席位后，`storyforge_ttrpg_open_desk_read` 可申请查看该席位的原生面板，`storyforge_ttrpg_open_desk_change` 可请求记录记忆、咨询或分享线索。世界补丁导出只生成待审文件。已经随软件安装的成品不进入此流程。
+**开放跑团**需先在本机启用试用。可由作者在本机外观、阅读与跑团试用设置中确认，再授权创建工作区，使用 `tabletopFormat: "open"`。在自己的团局中先用 `storyforge_ttrpg_open_table_catalog` 读取实际席位和版本。选定本人席位后，`storyforge_ttrpg_open_desk_read` 可申请查看该席位的原生面板，`storyforge_ttrpg_open_desk_change` 可请求记录记忆、咨询、分享线索、确认事实或分步创建实体。世界补丁导出只生成待审文件。已经随软件安装的成品不进入此流程。
+
+使用 `storyforge_ttrpg_open_model_desk` 时，传回上次读取的 `reviewHash`。查阅历史候选时，两次操作都要指定同一个 `nativeRequestKey`。请求新候选、恢复原回答和作者确认是独立操作。结果未知时先查原回执，勿重复请求。`storyforge_ttrpg_open_audio` 沿用本机试听和作者选文件。准备音轨或读法后，在原授权窗口核对接收人，再用返回的临时凭据确认。试听音频留在本机，客户端只能收到确认结果和所授权的记录。
 
 **资料库和地图**沿用各自的授权。通过 `storyforge_work_retrieval_status` 核对来源和索引版本。导入事实和采纳设定提取结果后，事实仍需作者确认。叙事标注沿用开发预览入口。原生地图可以直接生成，图片增强所需的本机连接可通过模型设置中的 `atlas-image` 选择。该选择不会生成图片或发送凭据。
 

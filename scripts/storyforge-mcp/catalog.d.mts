@@ -1829,12 +1829,67 @@ export interface McpToolArguments {
   storyforge_ttrpg_open_desk_read: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
     panel: 'memories' | 'brief' | 'situation' | 'public-situation' | 'consultation' | 'common-oracle' | 'entity' | 'facts'
       | 'identities' | 'world-patch' | 'sound' | 'voice' | 'oracle-model' | 'entity-model' | 'normalization-model'
-    includePrivate?: boolean; includeGmOnly?: boolean }
+    nativeRequestKey?: string; includePrivate?: boolean; includeGmOnly?: boolean }
+  storyforge_ttrpg_open_audio: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
+    action: { kind: 'play' | 'stop'; sourceRef: import('../../src/lib/ttrpg/open-coordination').TtrpgOpenSourceRefV1; fade?: number }
+      | { kind: 'listen-track'; sourceRef: import('../../src/lib/ttrpg/open-coordination').TtrpgOpenSourceRefV1; clipKey: string }
+      | { kind: 'prepare-upload'; channel: 'music' | 'sfx' | 'ambience' | 'voice'; audience: 'private' | 'party' | 'public' | 'gm-only'
+          privateActorKey: string | null; narrationSourceRef: import('../../src/lib/ttrpg/open-coordination').TtrpgOpenSourceRefV1
+          source: string; license: string; durationMs: number | null; fade: number }
+      | { kind: 'script'; audience: 'private' | 'party' | 'gm-only'; privateActorKey: string | null
+          narrationSourceRef: import('../../src/lib/ttrpg/open-coordination').TtrpgOpenSourceRefV1 }
+      | { kind: 'preview-reading'; audience: 'private' | 'party' | 'gm-only'; privateActorKey: string | null
+          narrationSourceRef: import('../../src/lib/ttrpg/open-coordination').TtrpgOpenSourceRefV1
+          part: { textOffset: number; textLength: number }; overrides: Array<{ textOffset: number; textLength: number; spokenText: string }> }
+      | { kind: 'confirm-audio' | 'reserve-voice'; ticket: string }
+      | { kind: 'prepare-generated'; nativeRequestKey: string; candidateHash: string; name: string; source: string; license: string }
+      | { kind: 'recover-intent' | 'cancel-unsent' | 'prepare-voice' | 'generate' | 'stop-job' | 'job' | 'recover-raw' | 'candidate'
+          | 'prepare-candidate' | 'rejection' | 'adoption'; nativeRequestKey: string }
+      | { kind: 'quality' | 'audition' | 'accept' | 'resume-review' | 'prepared-files'; nativeRequestKey: string; candidateHash: string }
+      | { kind: 'reject'; nativeRequestKey: string; candidateHash: string; reason: string }
+  }
+  storyforge_ttrpg_open_model_desk: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
+    reviewHash: string
+    action: { panel: 'brief'; kind: 'request'; maximumCostUsd: number; rawInput: string }
+      | { panel: 'situation'; kind: 'request'; maximumCostUsd: number; rawInput: string; includeRuntimeEntities: boolean }
+      | { panel: 'public-situation'; kind: 'request'; maximumCostUsd: number; rawInput: string; includeRuntimeEntities: boolean; sharingDecision: 'share-this-request-with-current-party'; delegationDecision: 'adopt-this-one-candidate' }
+      | { panel: 'common-oracle'; kind: 'request'; maximumCostUsd: number; oracleSourceRef: import('../../src/lib/ttrpg/open-coordination').TtrpgOpenSourceRefV1; contentHash: string; snapshotHash: string | null }
+      | { panel: 'entity-model'; kind: 'request'; maximumCostUsd: number; selection: import('../../src/lib/ttrpg/open-entity-model-contract').TtrpgOpenEntityModelSelectionV1 }
+      | { panel: 'oracle-model'; kind: 'request'; maximumCostUsd: number; oracleSourceRef: import('../../src/lib/ttrpg/open-coordination').TtrpgOpenSourceRefV1; snapshotHash: string }
+      | { panel: 'normalization-model'; kind: 'request'; maximumCostUsd: number; reviewSourceRef: import('../../src/lib/ttrpg/open-coordination').TtrpgOpenSourceRefV1; reviewHash: string; snapshotHash: string }
+      | { panel: 'brief' | 'situation' | 'public-situation'; kind: 'resume' }
+      | { panel: 'brief' | 'situation'; kind: 'recover' | 'cancel-prepared' }
+      | { panel: 'brief' | 'situation'; kind: 'decline' | 'repair-adoption'; candidateHash: string }
+      | { panel: 'brief'; kind: 'adopt'; candidateHash: string }
+      | { panel: 'situation'; kind: 'adopt'; candidateHash: string; templateHash: string; disclosure: 'player-and-discovery-text-reviewed' }
+      | { panel: 'brief'; kind: 'finish'; epochKey: string }
+      | { panel: 'situation' | 'public-situation'; kind: 'finish' | 'repair-response' }
+      | { panel: 'situation' | 'public-situation'; kind: 'abandon-wait'; decision: 'abandon-wait-as-unknown' }
+      | { panel: 'situation' | 'public-situation'; kind: 'enable'; templateKey: string }
+      | { panel: 'public-situation'; kind: 'finalize'; delegationDecision: 'adopt-this-one-candidate' }
+      | { panel: 'common-oracle' | 'entity-model' | 'oracle-model' | 'normalization-model'; kind: 'resume' | 'repair'; nativeRequestKey: string }
+      | { panel: 'common-oracle' | 'entity-model' | 'oracle-model' | 'normalization-model'; kind: 'discard'; nativeRequestKey: string }
+      | { panel: 'common-oracle'; kind: 'close-reviewed' | 'archive-unresumable'; nativeRequestKey: string }
+      | { panel: 'entity-model'; kind: 'adopt'; nativeRequestKey: string; candidateHash: string }
+      | { panel: 'oracle-model' | 'normalization-model' | 'common-oracle'; kind: 'review'; nativeRequestKey: string; candidateHash: string; interpretationDecision: 'accept' | 'reject'; interpretationReason: string | null
+          choices: Array<{ proposalIndex: number; decision: 'adopt' | 'discard'; reason: string | null }> }
+      | { panel: 'oracle-model' | 'normalization-model' | 'entity-model'; kind: 'close-window'; epochKey: string }
+  }
   storyforge_ttrpg_open_patch_export: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
     reviewBasisHash: string; selectedFactKeys: string[]; includePrivate?: boolean; includeGmOnly?: boolean }
   storyforge_ttrpg_open_desk_change: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
-    change: { kind: 'start-consultation' | 'close-consultation' }
-      | { kind: 'consult'; oracleKey: string; question: string; likelihoodTierKey: string | null }
+    change: { kind: 'start-consultation' } | { kind: 'close-consultation' } | { kind: 'start-facts' } | { kind: 'close-facts' }
+      | { kind: 'start-entities' } | { kind: 'close-entities' }
+      | { kind: 'assert-fact'; oracleSourceRef: import('../../src/lib/ttrpg/open-coordination').TtrpgOpenSourceRefV1
+        proposal: import('../../src/lib/ttrpg/open-fact-ledger').TtrpgOpenOracleFactProposalV1; includeRuntimeEntities: boolean }
+      | { kind: 'retire-fact'; factKey: string; reason: string }
+      | { kind: 'propose-entities'; oracleSourceRef: import('../../src/lib/ttrpg/open-coordination').TtrpgOpenSourceRefV1
+        proposals: import('../../src/lib/ttrpg/open-entity-contract').TtrpgOpenEntityProposalV1[] }
+      | { kind: 'review-entities'; operationKey: string; planHash: string; actorKey: string; decision: 'approve' | 'reject' }
+      | { kind: 'create-entities'; operationKey: string; planHash: string }
+      | { kind: 'dispose-entities'; operationKey: string; planHash: string; reason: string }
+      | ({ kind: 'observe-identities' | 'share-identities' } & Omit<import('../../src/lib/ttrpg/open-identity-knowledge-contract').TtrpgOpenIdentityKnowledgeRequestV1, 'mode'>)
+      | { kind: 'consult' | 'consult-facts' | 'consult-entities'; oracleKey: string; question: string; likelihoodTierKey: string | null }
       | { kind: 'share-clue'; actorKey: string; sourceKnowledgeKey: string; audience: 'party' | 'private' | 'public'; recipientActorKeys: string[] }
       | { kind: 'record-memory'; draft: Omit<import('../../src/lib/ttrpg/open-memory-contract').TtrpgOpenMemoryDraftV1, 'revisionKey'> } }
   storyforge_ttrpg_open_table_read: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;

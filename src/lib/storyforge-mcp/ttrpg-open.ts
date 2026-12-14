@@ -95,6 +95,7 @@ export type TtrpgOpenReview = {
   viewerKey: string
   baseSequence: number
   deskHash?: string
+  audio?: 'listen-accept' | 'listen-reject' | 'upload' | 'usage-rights' | 'audition' | 'listen-track'
   part: 'table' | 'claim-seat' | 'start' | 'continuation-options' | 'continuation-start' | 'stage-options' | 'stage-change' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'intent-generate' | 'intent-review' | 'intent-clarify' | 'intent-adopt' | 'intent-reject' | 'intent-reject-receipt' | 'model-cancel' | 'risk-decision' | 'private-choice-preview' | 'private-choice-disclose' | 'consequence-choose' | 'effect-review' | 'effect-propose' | 'effect-decide' | 'settle' | 'host-narration' | 'kp-generate' | 'kp-adopt' | 'kp-response' | 'hosting' | 'finish-turn' | 'safety'
   count?: number
   text?: string
@@ -190,7 +191,7 @@ export function tabletopCommitAuthority(owner: Owner, auth: McpAuthorization, se
   }
 }
 
-function tabletopRunCommitAuthority(owner: Owner, auth: McpAuthorization, sessionId: number) {
+export function tabletopRunCommitAuthority(owner: Owner, auth: McpAuthorization, sessionId: number) {
   const assertCurrent = tabletopCommitAuthority(owner, auth, sessionId)
   return {
     assertCurrent,

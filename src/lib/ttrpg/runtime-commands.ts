@@ -1030,7 +1030,7 @@ async function reviewTtrpgOpenSemanticCandidateV1(input: FormalTtrpgCommandEnvel
   const commandId = await ttrpgOpenScopedKeyV1(before.sessionKey, 'oracle.review', [requestKey,candidateHash]);
   const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId,commandId]).first();
   const envelope = { sessionId: input.sessionId, commandId, baseSequence: prior?.baseSequence ?? input.baseSequence, baseStateHash: prior?.baseStateHash ?? input.baseStateHash };
-  const event = await appendFormalTtrpgCommand({ ...envelope, type: 'ttrpg.open.oracle.reviewed',
+  const event = await appendFormalTtrpgCommand({ ...envelope, assertCurrentCommit: input.assertCurrentCommit, type: 'ttrpg.open.oracle.reviewed',
     intent: { viewerKey,requestKey,candidateHash,interpretationDecision: input.interpretationDecision,interpretationReason,choices },
     build: async context => {
       const prepared = await prepareTtrpgOpenFactAuthorityV1(context,viewerKey,true);
@@ -6720,7 +6720,8 @@ export async function disposeTtrpgOpenEntityOperationV1(input: FormalTtrpgComman
 export async function reserveTtrpgOpenVoiceRequestForKernelV1(request: FormalTtrpgCommandEnvelope & {
   scope: import('../types').WorkspaceScope; viewerKey: string; request: import('./open-voice-request-contract').TtrpgOpenVoiceRequestV1
 }) {
-  const input = structuredClone(request)
+  const { assertCurrentCommit, ...payload } = request
+  const input = { ...structuredClone(payload), assertCurrentCommit }
   const contract = await import('./open-voice-request-contract'), row = contract.parseTtrpgOpenVoiceRequestV1(structuredClone(input.request))
   const intent = contract.ttrpgOpenVoiceReservationPayloadV1(row).intent
   return appendFormalTtrpgCommand({ ...input, type: 'ttrpg.audio.voice.reserved', intent, build: async ({ session, state, sequence }) => {
@@ -6742,7 +6743,8 @@ export async function reserveTtrpgOpenVoiceRequestForKernelV1(request: FormalTtr
 export async function cancelTtrpgOpenVoiceRequestForKernelV1(request: FormalTtrpgCommandEnvelope & {
   scope: import('../types').WorkspaceScope; viewerKey: string; requestKey: string
 }) {
-  const input = structuredClone(request)
+  const { assertCurrentCommit, ...payload } = request
+  const input = { ...structuredClone(payload), assertCurrentCommit }
   const contract = await import('./open-voice-request-contract')
   const intent = { viewerKey: input.viewerKey, requestKey: input.requestKey, decision: contract.TTRPG_OPEN_VOICE_CANCEL_DECISION_V1 }
   return appendFormalTtrpgCommand({ ...input, type: 'ttrpg.audio.voice.cancelled', intent, build: async ({ state, sequence }) => {

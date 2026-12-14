@@ -129,5 +129,5 @@ export async function finishTtrpgOpenPublicSituationDeskV1(input: Input) {
 export async function enableTtrpgOpenPublicSituationDeskV1(input: Input & { templateKey: string; submissionKey: string }) {
   const page = await readTtrpgOpenPublicSituationDeskV1(input)
   if (!page?.canEnable || !page.accepted.some(r => r.templateKey === input.templateKey)) throw new Error('请先结束当前窗口和待结算业务，再单独启用已保存局势。')
-  return activateTtrpgOpenSessionSituationV1({ ...await envelope(input.sessionId, 'public.situation.enable.' + key(input.submissionKey)), viewerKey: input.viewerKey, templateKey: input.templateKey })
+  return activateTtrpgOpenSessionSituationV1({ assertCurrentCommit: input.assertCurrentCommit, ...await envelope(input.sessionId, 'public.situation.enable.' + key(input.submissionKey)), viewerKey: input.viewerKey, templateKey: input.templateKey })
 }

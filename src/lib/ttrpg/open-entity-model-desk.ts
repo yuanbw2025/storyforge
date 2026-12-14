@@ -215,7 +215,7 @@ export async function closeTtrpgOpenEntityModelWindowDeskV1(input: Input & {
   if (input.decision !== 'close-this-consultation-and-discard-unused-ai-drafts') throw new Error('请明确结束本次咨询，保留所有原回答与费用，并放弃未采用草稿。')
   const page = await readTtrpgOpenEntityModelDeskV1(input)
   if (page?.closeWindowEpochKey !== input.epochKey) throw new Error('本次原咨询不能结束，请先处理当前请求、行动或待确认计划。')
-  await closeTtrpgOpenEpochV1({ ...await envelope(input.sessionId, 'entity.model.desk.close.' + input.epochKey), viewerKey: input.viewerKey,
+  await closeTtrpgOpenEpochV1({ assertCurrentCommit: input.assertCurrentCommit, ...await envelope(input.sessionId, 'entity.model.desk.close.' + input.epochKey), viewerKey: input.viewerKey,
     epochKey: input.epochKey, reason: '真人明确结束本次实体咨询并放弃未采用 AI 草稿；保留原回答、实际费用和已采用计划。' })
   await reconcileClosedUnusedWindow(input, input.epochKey)
 }

@@ -1,4 +1,7 @@
 /** Human-GM fact desk; all writes delegate to the existing formal fact/Oracle commands. */
+import type { TtrpgOpenDeskAuthorityV1 } from './open-request-cancellation'
+import type { FormalTtrpgCommandEnvelope } from './runtime-commands'
+type CommitAuthority = FormalTtrpgCommandEnvelope['assertCurrentCommit']
 import type { WorkspaceScope } from '../types'
 import { db } from '../db/schema'
 import { loadTtrpgOpenMemoryReadStateV1 } from './open-memory-read-state'
@@ -17,7 +20,7 @@ import { parseTtrpgOpenFactDeskReviewV1, ttrpgOpenFactScalarLabelV1, TTRPG_FACT_
   type TtrpgOpenFactDeskChangeV1, type TtrpgOpenFactDeskReviewV1 } from './open-fact-desk-contract'
 import * as p from './open-contract-parse'
 
-export interface TtrpgOpenFactDeskInputV1 { scope: WorkspaceScope; sessionId: number; viewerKey: string }
+export interface TtrpgOpenFactDeskInputV1 extends TtrpgOpenDeskAuthorityV1 { scope: WorkspaceScope; sessionId: number; viewerKey: string }
 type Loaded = Awaited<ReturnType<typeof loadTtrpgOpenMemoryReadStateV1>>
 const submission = (value: string) => { if (!/^[A-Za-z0-9._-]{1,96}$/.test(value)) p.fail('事实操作标识无效'); return value }
 export async function loadTtrpgOpenFactDeskOwnerV1(input: TtrpgOpenFactDeskInputV1) {
@@ -129,7 +132,7 @@ export async function prepareTtrpgOpenFactDeskAssertionV1(input: TtrpgOpenFactDe
 export async function prepareTtrpgOpenFactDeskRetirementV1(input: TtrpgOpenFactDeskInputV1 & { submissionKey: string; factKey: string; reason: string }) {
   return prepare(await human(input), input, 'fact.desk.retire.' + submission(input.submissionKey), { kind: 'retire', factKey: p.key(input.factKey, 'retired fact'), reason: p.text(input.reason, 'retirement reason', 1000) })
 }
-export async function confirmTtrpgOpenFactDeskV1(input: TtrpgOpenFactDeskInputV1 & { review: TtrpgOpenFactDeskReviewV1; decision: 'confirm-this-exact-fact-change' }) {
+export async function confirmTtrpgOpenFactDeskV1(input: TtrpgOpenFactDeskInputV1 & { review: TtrpgOpenFactDeskReviewV1; decision: 'confirm-this-exact-fact-change' }, assertCurrentCommit?: CommitAuthority) {
   if (input.decision !== 'confirm-this-exact-fact-change') p.fail('请先完整审阅并明确确认本版本事实变更')
   const loaded = await human(input), review = parseTtrpgOpenFactDeskReviewV1(input.review), { reviewHash, ...body } = review
   if (stable(review.scope) !== stable(input.scope) || review.sessionId !== input.sessionId || review.viewerKey !== input.viewerKey
@@ -139,30 +142,30 @@ export async function confirmTtrpgOpenFactDeskV1(input: TtrpgOpenFactDeskInputV1
     if (review.envelope.baseSequence !== loaded.state.lastSequence || review.envelope.baseStateHash !== loaded.stateHash) p.fail('事实审阅基线已变化，请重新准备并审阅')
     if (stable(await prepare(loaded, input, review.envelope.commandId, review.change)) !== stable(review)) p.fail('事实显示内容不是当前准确原版本')
   }
-  const command = { ...review.envelope, sessionId: input.sessionId, viewerKey: input.viewerKey }, change = review.change
+  const command = { assertCurrentCommit, ...review.envelope, sessionId: input.sessionId, viewerKey: input.viewerKey }, change = review.change
   const event = change.kind === 'retire' ? await retireTtrpgOpenSessionFactV1({ ...command, factKey: change.factKey, reason: change.reason })
     : change.referencePolicy === 'release-only-v1' ? await commitTtrpgOpenOracleFactV1({ ...command, ...change })
       : await commitTtrpgOpenOracleRuntimeEntityFactV1({ ...command, ...change, referencePolicy: change.referencePolicy })
   return { sequence: event.sequence }
 }
-export async function startTtrpgOpenFactDeskConsultationV1(input: TtrpgOpenFactDeskInputV1 & { submissionKey: string; decision: 'start-this-fact-consultation' }) {
+export async function startTtrpgOpenFactDeskConsultationV1(input: TtrpgOpenFactDeskInputV1 & { submissionKey: string; decision: 'start-this-fact-consultation' }, assertCurrentCommit?: CommitAuthority) {
   const loaded = await human(input)
   if (input.decision !== 'start-this-fact-consultation' || !available(loaded, input).canStart) p.fail('请在空闲且未暂停时明确开始本次事实咨询')
-  const event = await startTtrpgOpenEpochV1({ ...envelope(loaded, 'fact.desk.start.' + submission(input.submissionKey)), viewerKey: input.viewerKey,
+  const event = await startTtrpgOpenEpochV1({ assertCurrentCommit, ...envelope(loaded, 'fact.desk.start.' + submission(input.submissionKey)), viewerKey: input.viewerKey,
     triggerKind: 'continue-host', rawInput: '真人 GM 明确开始本次 Oracle 咨询与事实审阅' })
   return { sequence: event.sequence }
 }
-export async function consultTtrpgOpenFactDeskV1(input: TtrpgOpenFactDeskInputV1 & { submissionKey: string; oracleKey: string; question: string; likelihoodTierKey: string | null; decision: 'consult-this-once' }) {
+export async function consultTtrpgOpenFactDeskV1(input: TtrpgOpenFactDeskInputV1 & { submissionKey: string; oracleKey: string; question: string; likelihoodTierKey: string | null; decision: 'consult-this-once' }, assertCurrentCommit?: CommitAuthority) {
   const loaded = await human(input)
   if (input.decision !== 'consult-this-once' || !available(loaded, input).canConsult) p.fail('当前不能进行新的事实咨询，请保留原结果')
-  const event = await consultTtrpgOracleV1({ ...envelope(loaded, 'fact.desk.oracle.' + submission(input.submissionKey)), viewerKey: input.viewerKey,
+  const event = await consultTtrpgOracleV1({ assertCurrentCommit, ...envelope(loaded, 'fact.desk.oracle.' + submission(input.submissionKey)), viewerKey: input.viewerKey,
     oracleKey: input.oracleKey, question: input.question, likelihoodTierKey: input.likelihoodTierKey, askedBy: 'gm' })
   return { sequence: event.sequence }
 }
-export async function closeTtrpgOpenFactDeskV1(input: TtrpgOpenFactDeskInputV1 & { submissionKey: string; decision: 'close-this-fact-consultation' }) {
+export async function closeTtrpgOpenFactDeskV1(input: TtrpgOpenFactDeskInputV1 & { submissionKey: string; decision: 'close-this-fact-consultation' }, assertCurrentCommit?: CommitAuthority) {
   const loaded = await human(input), flags = available(loaded, input)
   if (input.decision !== 'close-this-fact-consultation' || !flags.canClose) p.fail('请先处理原行动或模型请求，并在原请求面板完成收尾')
-  const event = await closeTtrpgOpenEpochV1({ ...envelope(loaded, 'fact.desk.close.' + submission(input.submissionKey)), viewerKey: input.viewerKey,
+  const event = await closeTtrpgOpenEpochV1({ assertCurrentCommit, ...envelope(loaded, 'fact.desk.close.' + submission(input.submissionKey)), viewerKey: input.viewerKey,
     epochKey: flags.epoch!.epochKey, reason: '真人 GM 明确结束本次事实咨询与审阅，保留已确认记录' })
   return { sequence: event.sequence }
 }
