@@ -489,7 +489,12 @@ async function draftProductProductionBriefValueV3(
     if (characterChatProfiles) validateChatRoleProfilesForSourceV1(characterChatProfiles, catalog.chatSourceProjection, characterChat.sourceReview)
     if (characterChatSourceUnits) validateChatSourceUnitSetForProjectionV1(characterChatSourceUnits, catalog.chatSourceProjection, characterChat.sourceReview)
   }
-  const ttrpg = input.productType === 'ttrpg' && !openMode ? await compileTtrpgProductionBriefV2({
+  const scriptedTabletop = input.productType === 'ttrpg' && !openMode
+  if (scriptedTabletop && locale !== 'zh-CN') {
+    await (await import('../../i18n/project-copy')).prepareProjectCopyLocale(locale)
+  }
+  const ttrpg = scriptedTabletop ? await compileTtrpgProductionBriefV2({
+    locale: locale === 'zh-CN' ? undefined : locale,
     scope, selection, worldContentHash: source.release.contentHash,
     title: input.ttrpg?.campaign?.title ?? selected.title,
     premise: input.openingSituation?.trim() || selected.openingConflict,

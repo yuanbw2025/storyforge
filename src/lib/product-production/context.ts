@@ -353,12 +353,13 @@ export async function readProductProductionBriefContext(input: AssembleContextIn
   if (content.intent?.productType === 'character-interaction' && content.characterChat) {
     content.characterChat = chatSettingsForAIContextV1(content.characterChat)
   }
-  const ttrpgRules = content.intent?.productType === 'ttrpg' && content.ttrpg
-    ? await (await import('../ttrpg/production-brief')).resolveTtrpgProductionRulePackV2({ scope, brief: content.ttrpg as TtrpgProductionBriefV2 })
-    : null
+  const tabletop = content.intent?.productType === 'ttrpg' && content.ttrpg
+    ? await (await import('../ttrpg/production-brief')).ttrpgProductionContextV2({
+      scope, brief: content.ttrpg as TtrpgProductionBriefV2, locale: content.instructionLocale,
+    }) : null
+  if (tabletop) content.ttrpg = tabletop.brief
   return JSON.stringify({
-    ...(ttrpgRules ? { ttrpgRules: { contentHash: content.ttrpg.rules.effectiveContentHash,
-      attributes: ttrpgRules.attributes, actions: ttrpgRules.actions.map(action => ({ key: action.key, name: action.name, description: action.description, target: action.target })) } } : {}),
+    ...(tabletop ? { ttrpgRules: tabletop.rules } : {}),
     schema: 'storyforge.product-production.brief-context', version: 1,
     productionKey: production.productionKey, briefRevision: brief.revision, briefHash: brief.briefHash,
     sourceWorldContentHash: brief.sourceWorldContentHash, userIntentSummary: brief.userIntentSummary,

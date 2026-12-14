@@ -2,7 +2,7 @@ import { projectUiFailure, projectUiMessageText, type ProjectUiMessage } from '.
 import { projectCapabilityIssueTextV1 } from '../../i18n/capability-readiness-copy'
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import type { MessageParams } from '../../i18n/types'
-import { getLang, useTranslation } from '../../i18n'
+import { useTranslation } from '../../i18n'
 import {
   aiTownDefaultText, productProductionText, productProductionVisualLabel, productProductionLaneLabel, productProductionCommandLabel, type ProductProductionKey, productProductionMediaActionMessage, productProductionMediaModeLabel, productProductionMessage as notice,
   productProductionUiDisplay, productProductionFailureDisplay, productProductionOriginalDiagnostic, ProductProductionUiError, type ProductProductionUiText, productProductionLabels, productProductionSourceFacets,
@@ -106,7 +106,7 @@ import type {
 } from '../../lib/product-production/quality-receipts'
 import type { InAppBrowserPerformanceLabProgressV1 } from '../../lib/product-production/in-app-browser-performance-lab'
 import { parseProductProductionHandoffV1 } from '../../lib/product-production/handoff'
-import type { TtrpgProductionWizardValueV2 } from '../ttrpg/TtrpgProductionWizard'
+import { createDefaultTtrpgProductionWizardValueV2, type TtrpgProductionWizardValueV2 } from '../../lib/ttrpg/authoring-settings'
 import TtrpgCampaignProposalSelector from '../ttrpg/TtrpgCampaignProposalSelector'
 import TextAdventureProductionWizard, {
   createDefaultTextAdventureProductionWizardValueV1,
@@ -420,7 +420,10 @@ export default function ProductProductionStudio(props: {
   )
   const [audioLevel, setAudioLevel] = useState<'none' | 'music-sfx'>(props.avgSetup?.settings.audioLevel ?? (initialProduct === 'avg' ? 'music-sfx' : 'none'))
   const [confirmTtrpgDefaultMappings, setConfirmTtrpgDefaultMappings] = useState(false)
-  const [ttrpgWizard, setTtrpgWizard] = useState<TtrpgProductionWizardValueV2 | null>(null)
+  const [tabletopInputs, setTtrpgWizard] = useState<TtrpgProductionWizardValueV2 | null>(null)
+  const ttrpgWizard = useMemo(() => productType === 'ttrpg'
+    ? tabletopInputs ?? createDefaultTtrpgProductionWizardValueV2(lang)
+    : null, [lang, productType, tabletopInputs])
   const [textAdventureWizard, setTextAdventureWizard] = useState<TextAdventureProductionWizardValueV1>(
     () => createDefaultTextAdventureProductionWizardValueV1(initialProduct === 'text-adventure' ? 'short-arc' : 'scene'),
   )
@@ -854,13 +857,6 @@ export default function ProductProductionStudio(props: {
     await refreshWorkspace(preferredId)
   }, [refreshWorkspace])
 
-  useEffect(() => {
-    let active = true
-    void loadTtrpgProductionWizardV2().then(module => {
-      if (active) setTtrpgWizard(current => current ?? module.createDefaultTtrpgProductionWizardValueV2(getLang()))
-    })
-    return () => { active = false }
-  }, [])
   useEffect(() => {
     let active = true
     void refresh().catch(cause => {
@@ -2109,7 +2105,7 @@ export default function ProductProductionStudio(props: {
             </select>
             {purposeChoices.find(row => row.choiceKey === pickedSource?.key)?.contentWarnings?.map((warning, index) => <span key={index}>{warning}</span>)}
           </label>
-          <label className="grid gap-2 text-[10px] text-text-muted">{productText('productType369')}<select aria-label={productText('productType369')} disabled={props.allowedProducts.length === 1} value={productType} onChange={event => { const next = event.target.value as SupportedProduct; if (!props.allowedProducts.includes(next)) return; const nextScale = next === 'text-adventure' ? 'short-arc' : 'scene'; setProductType(next); setPickedSource(null); setScale(nextScale); setTextAdventureWizard(createDefaultTextAdventureProductionWizardValueV1(nextScale)); props.onProductSelected?.(next); setVisualLevel(next === 'avg' || next === 'ttrpg' || next === 'ai-town' || next === 'text-adventure' ? 'key-scenes' : 'none'); setAudioLevel(next === 'avg' ? 'music-sfx' : 'none'); setConfirmTtrpgDefaultMappings(false); void loadTtrpgProductionWizardV2().then(module => setTtrpgWizard(module.createDefaultTtrpgProductionWizardValueV2())); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary disabled:opacity-70">{props.allowedProducts.map(kind => <option key={kind} value={kind}>{PRODUCT_LABELS[kind]}</option>)}</select><span>{productType === 'ttrpg' ? productText('ttrpgUsesItsOwnRequirementsAdapterRules370') : productType === 'text-adventure' ? productText('textAdventureOwnsItsNarrativeRulesMedia371') : productText('eachProductUsesItsOwnRequirementsAdapter372')}</span></label>
+          <label className="grid gap-2 text-[10px] text-text-muted">{productText('productType369')}<select aria-label={productText('productType369')} disabled={props.allowedProducts.length === 1} value={productType} onChange={event => { const next = event.target.value as SupportedProduct; if (!props.allowedProducts.includes(next)) return; const nextScale = next === 'text-adventure' ? 'short-arc' : 'scene'; setProductType(next); setPickedSource(null); setScale(nextScale); setTextAdventureWizard(createDefaultTextAdventureProductionWizardValueV1(nextScale)); props.onProductSelected?.(next); setVisualLevel(next === 'avg' || next === 'ttrpg' || next === 'ai-town' || next === 'text-adventure' ? 'key-scenes' : 'none'); setAudioLevel(next === 'avg' ? 'music-sfx' : 'none'); setConfirmTtrpgDefaultMappings(false); setTtrpgWizard(null); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary disabled:opacity-70">{props.allowedProducts.map(kind => <option key={kind} value={kind}>{PRODUCT_LABELS[kind]}</option>)}</select><span>{productType === 'ttrpg' ? productText('ttrpgUsesItsOwnRequirementsAdapterRules370') : productType === 'text-adventure' ? productText('textAdventureOwnsItsNarrativeRulesMedia371') : productText('eachProductUsesItsOwnRequirementsAdapter372')}</span></label>
           <label className="grid gap-2 text-[10px] text-text-muted">{productText('productionQuality373')}<select value={qualityProfile} onChange={event => { setQualityProfile(event.target.value as ProductProductionBriefV3['qualityProfile']); setDraft(null) }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary"><option value="prototype">{productType === 'character-interaction' ? productText('technicalPreviewRealImages374') : productText('prototypeBuiltInPlaceholders375')}</option><option value="internal">{productType === 'character-interaction' ? productText('internalReview376') : productText('internalReviewGenerateImagesIfAgnesIs377')}</option><option value="commercial-candidate">{productType === 'character-interaction' ? productText('commercialCandidateCompleteQualityGates378') : productText('commercialCandidateProductionImagesAndCompleteQuality379')}</option></select><span>{productText('textUsesTheGlobalOrTaskRouted380')}</span></label>
           <label className="grid gap-2 text-[10px] text-text-muted">{productType === 'character-interaction' ? productText('workTitle381') : productText('gameTitle382')}<input value={title} onChange={event => setTitle(event.target.value)} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" placeholder={productText('youCanEditThisAfterConsultation383')} /></label>
           <div className={`rounded border p-3 text-[10px] leading-5 md:col-span-2 ${capabilityReadiness.text.ready && requestedImageReady && requestedCommercialAudioReady ? 'border-success/30 bg-success/5 text-success' : 'border-error/30 bg-error/5 text-error'}`} data-testid="product-production-capability-readiness"><strong className="block text-xs">{capabilityReadiness.text.ready ? productText('textGenerationIsReady384') : productText('textGenerationIsNotReady385')}</strong><span>{capabilityReadiness.text.ready ? productText('reusingDirectlyNoNeedToEnterYour386', { p0: String(capabilityReadiness.text.provider), p1: String(capabilityReadiness.text.model) }) : projectCapabilityIssueTextV1(lang, capabilityReadiness.text.issue ?? '')}</span>{['avg', 'ttrpg', 'ai-town', 'text-adventure', 'character-interaction'].includes(productType) && (productType === 'ttrpg' ? (ttrpgWizard?.maximumGeneratedAssets ?? 0) > 0 : visualLevel !== 'none') && <span className="block">{productType === 'ai-town' && qualityProfile === 'internal' && capabilityReadiness.authoredImagePackReady ? productText('originalMediaPackReadySha256Mime387', { p0: String(capabilityReadiness.authoredImagePackManifestPath) }) : capabilityReadiness.image.ready ? productText('imageGenerationReadyReusesTheSameAgnes388', { p0: String(capabilityReadiness.image.model) }) : capabilityReadiness.mediaRelayReady ? productText('agnesImagesAreUnavailableTheConnectedMedia389', { p0: String(capabilityReadiness.mediaRelayOrigin ? `：${capabilityReadiness.mediaRelayOrigin}` : '') }) : projectCapabilityIssueTextV1(lang, capabilityReadiness.image.issue ?? '')}</span>}{(productType === 'avg' || productType === 'ai-town') && audioLevel !== 'none' && <span className="block">{capabilityReadiness.mediaRelayReady ? productText('musicAndSoundEffectsCapabilityConnected390', { p0: String(capabilityReadiness.mediaRelayOrigin ? `：${capabilityReadiness.mediaRelayOrigin}` : '') }) : productText('agnesCurrentlyHasNoSeparateMusicSfx391')}</span>}</div>

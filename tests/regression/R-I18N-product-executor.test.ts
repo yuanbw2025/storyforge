@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import legacy from '../fixtures/i18n/product-executor-legacy-20261202.json'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { createStoryForgeRulePackV1 } from '../../src/lib/ttrpg/storyforge-rule-pack'
+import { readProductProductionBriefContext } from '../../src/lib/product-production/context'
 import { db } from '../../src/lib/db/schema'
 import { seedCurrentProductWorld } from '../helpers/current-product-world'
 import { draftProductProductionBriefV3 } from '../../src/lib/product-production/consultation'
@@ -18,7 +21,44 @@ import {productProductionText} from '../../src/i18n/product-production'
 beforeEach(async () => { await db.delete(); await db.open() })
 afterEach(() => { vi.restoreAllMocks(); db.close() })
 
+it('keeps author text and the verified rule identity in the English tabletop production request', async () => {
+  const { scope, release } = await seedCurrentProductWorld('Tabletop world', { minimumCharacters: 4 })
+  const authored = 'Harbor 港口 {p0}'
+  const brief = await draftProductProductionBriefV3({
+    scope, worldReleaseId: release.id!, productType: 'ttrpg', locale: 'en', scale: 'scene',
+    suggestionKey: 'custom:option', visualLevel: 'none', audioLevel: 'none',
+    openingSituation: authored, playerRole: 'Archivist', confirmTtrpgDefaultMappings: true,
+    ttrpg: { campaign: { title: authored }, rules: { houseRulePatches: [
+      { path: 'turnStructure.actionsPerTurn', value: 2, reason: authored },
+    ] } },
+  })
+  const productionId = await createProductProductionWithBriefV1({ scope, worldReleaseId: release.id!, title: authored, brief })
+  const row = (await db.productProductionBriefs.where('productionId').equals(productionId).last())!
+  const authorization = await executeProductProductionCommand({ scope, productionId, command: {
+    type: 'authorize-start', commandId: 'tabletop.authorize', expectedStateRevision: 1,
+    briefRevision: row.revision, briefHash: row.briefHash, authorizationNonce: 'tabletop.fixture.start',
+  } })
+  expect(authorization.ok).toBe(true)
+  const contextText = await readProductProductionBriefContext({ projectId: scope.projectId, scope, productProductionId: productionId })
+  const context = JSON.parse(contextText)
+  const request = productProductionModelMessagesV1({
+    system: productProductionTaskSystemV1('content.product-module', brief), contextText, instructionLocale: brief.instructionLocale,
+  })
+  expect(request[1].content).toContain(contextText)
+  expect(context.brief.ttrpg.campaign.title).toBe(authored)
+  expect(context.brief.ttrpg.rules.houseRuleOverlay.patches[0].reason).toBe(authored)
+  expect(context.ttrpgRules.contentHash).toBe(brief.ttrpg!.rules.effectiveContentHash)
+  expect(context.briefHash).toBe(row.briefHash)
+  expect((await db.productProductionBriefs.get(row.id!))!.briefJson).toBe(row.briefJson)
+  const fixed = JSON.stringify([request[0].content, context.brief.ttrpg, context.ttrpgRules]).split(authored).join('')
+  expect([...new Set(fixed.match(/\p{Script=Han}+/gu))]).toEqual([])
+  expect(context.brief.ttrpg.naturalLanguageInstruction).toContain(authored)
+  expect(context.brief.ttrpg.campaignDesign.proposals[0].title).toBe(authored + ' · Evidence web')
+  expect(context.ttrpgRules.attributes[0].name).toBe(createStoryForgeRulePackV1('en').attributes[0].name)
+})
+
 it('uses the frozen English locale for actual generic executor messages without changing provider authority', async () => {
+  await prepareProjectCopyLocale('en')
   const owned = await seedCurrentProductWorld('Original world')
   const release = (await db.worldReleases.toArray()).find(row => row.projectId === owned.scope.projectId && row.worldId === owned.scope.worldId)!
   const sourcePurpose = await freezeWorldSourcePurposeV1({ worldReleaseId: release.id!, expectedProjectId: owned.scope.projectId, expectedWorldId: owned.scope.worldId, purpose: 'avg' })
@@ -74,6 +114,7 @@ it('uses the frozen English locale for actual generic executor messages without 
   expect(dispatch).toHaveBeenCalledTimes(4)
   // Resource-column checks only: no additional executor/provider calls.
   for (const locale of ['en', 'fr', 'de', 'it', 'es'] as const) {
+    await prepareProjectCopyLocale(locale)
     for (const task of ['content.design', 'content.narrative', 'content.product-module', 'media.requirements']) {
       expect(productProductionTaskSystemV1(task, { ...brief, instructionLocale: locale })).not.toMatch(/\p{Script=Han}/u)
     }

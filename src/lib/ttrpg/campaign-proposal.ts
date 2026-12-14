@@ -1,5 +1,6 @@
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   TtrpgCampaignContentV1,
   TtrpgCampaignDesignV2,
@@ -140,6 +141,7 @@ export function resolveTtrpgCampaignDesignV2(value: TtrpgCampaignDesignV2 | unkn
 }
 
 export function createAuthorGuidedTtrpgCampaignDesignV2(input: {
+  locale?: LangCode
   sourceWorldContentHash: string
   title: string
   background: string
@@ -152,33 +154,33 @@ export function createAuthorGuidedTtrpgCampaignDesignV2(input: {
   const sourceRefs = [...new Set(input.sourceRefs.length ? input.sourceRefs : [`world:${input.sourceWorldContentHash}`])]
   const proposals: TtrpgCampaignProposalV2[] = [
     {
-      proposalKey: 'proposal.evidence-web', title: `${input.title} · 证据网`,
-      pitch: '从多条可失败前进的调查路径拼出真相，再决定公开、交换或保护。',
+      proposalKey: 'proposal.evidence-web', title: formatProjectCopyText(input.locale, '/source_7de38ef348a23e092d87f91c', `${input.title} · 证据网`, { p0: input.title }),
+      pitch: formatProjectCopyText(input.locale, '/source_dc4efd2fa0017970bc5d5958', '从多条可失败前进的调查路径拼出真相，再决定公开、交换或保护。'),
       background: input.background, coreConflict: input.coreConflict, structure: 'node-based',
       opening: input.opening,
-      frontConcepts: [`掌握关键证据的一方试图抢先定义“${input.coreConflict}”`, '时间与资源压力迫使队伍在查证和行动之间取舍'],
-      secretConcepts: ['公开事实背后还存在一个改变动机判断的隐情', '一名关键人物只掌握局部真相且会保护自己的利益'],
-      endingConcepts: ['公开完整真相并承担后果', '以部分真相换取眼前保护'], sourceRefs,
+      frontConcepts: [formatProjectCopyText(input.locale, '/source_7817ef980dc99a82a509a9e5', `掌握关键证据的一方试图抢先定义“${input.coreConflict}”`, { p0: input.coreConflict }), formatProjectCopyText(input.locale, '/source_feee19798ac5480b1bfe2b23', '时间与资源压力迫使队伍在查证和行动之间取舍')],
+      secretConcepts: [formatProjectCopyText(input.locale, '/source_bf8d7353b6f9fedd15d56c38', '公开事实背后还存在一个改变动机判断的隐情'), formatProjectCopyText(input.locale, '/source_9d64a26d3b58865971c2d91c', '一名关键人物只掌握局部真相且会保护自己的利益')],
+      endingConcepts: [formatProjectCopyText(input.locale, '/source_4b04d22cc4687c26b16f7d35', '公开完整真相并承担后果'), formatProjectCopyText(input.locale, '/source_976c16b55a381891652e781a', '以部分真相换取眼前保护')], sourceRefs,
     },
     {
-      proposalKey: 'proposal.faction-pressure', title: `${input.title} · 阵营压力`,
-      pitch: '把核心冲突拆成多个目标相斥的 Front，让关系、声望和承诺决定终局。',
-      background: `${input.background} 各方已经围绕这一局势形成互不兼容的利益。`,
-      coreConflict: `谁有权决定并承担“${input.coreConflict}”的结果`, structure: 'branching',
-      opening: `${input.opening}；第一位来访者要求队伍立刻选边。`,
-      frontConcepts: ['强势阵营扩大控制并吸纳中立者', '弱势阵营以秘密和人情争取生存空间'],
-      secretConcepts: ['两个公开敌对阵营曾有一项未履行的共同承诺', '看似中立的见证者正在等待最有利的揭示时机'],
-      endingConcepts: ['重建一份代价明确的新协议', '拒绝所有阵营并开辟危险的第三条道路'], sourceRefs,
+      proposalKey: 'proposal.faction-pressure', title: formatProjectCopyText(input.locale, '/source_3635af6049725ca4959d1e13', `${input.title} · 阵营压力`, { p0: input.title }),
+      pitch: formatProjectCopyText(input.locale, '/source_2d2d6c4050963333b023012c', '把核心冲突拆成多个目标相斥的 Front，让关系、声望和承诺决定终局。'),
+      background: formatProjectCopyText(input.locale, '/source_760d0ceb0ebcefd5a56aa465', `${input.background} 各方已经围绕这一局势形成互不兼容的利益。`, { p0: input.background }),
+      coreConflict: formatProjectCopyText(input.locale, '/source_00a78cf08d7ab07570f2247b', `谁有权决定并承担“${input.coreConflict}”的结果`, { p0: input.coreConflict }), structure: 'branching',
+      opening: formatProjectCopyText(input.locale, '/source_3e53260597bf6782323d28a6', `${input.opening}；第一位来访者要求队伍立刻选边。`, { p0: input.opening }),
+      frontConcepts: [formatProjectCopyText(input.locale, '/source_996f7638d9f9eb703ddf326e', '强势阵营扩大控制并吸纳中立者'), formatProjectCopyText(input.locale, '/source_ec60dfee4f34318fd02dc0a6', '弱势阵营以秘密和人情争取生存空间')],
+      secretConcepts: [formatProjectCopyText(input.locale, '/source_b832d0428786478300f5510a', '两个公开敌对阵营曾有一项未履行的共同承诺'), formatProjectCopyText(input.locale, '/source_d2d02755e9e0edb65efe0c95', '看似中立的见证者正在等待最有利的揭示时机')],
+      endingConcepts: [formatProjectCopyText(input.locale, '/source_82b9bcbb6cd42efc37a36f72', '重建一份代价明确的新协议'), formatProjectCopyText(input.locale, '/source_04331b3e182fb19cdd2c06ec', '拒绝所有阵营并开辟危险的第三条道路')], sourceRefs,
     },
     {
-      proposalKey: 'proposal.escalating-crisis', title: `${input.title} · 升级危机`,
-      pitch: '以可见与隐藏 Clock 推动局势，即使行动失败也产生新场景、代价与机会。',
-      background: `${input.background} 一个正在升级的危机让既有矛盾无法继续搁置。`,
-      coreConflict: `${input.coreConflict}，同时必须阻止不可逆的局势升级`, structure: input.structure,
-      opening: `${input.opening}；第一个危险 Clock 已经推进一格。`,
-      frontConcepts: ['直接威胁沿着六格 Clock 逐步兑现后果', '幕后推动者利用每次撤退和失败扩大优势'],
-      secretConcepts: ['危机并非自然发生，而是某个目标的副产品', '完成 Clock 不等于团灭，而会永久改变下一阶段局势'],
-      endingConcepts: ['及时阻止危机并保留调查成果', '接受局部灾变以换取更重要的人或真相'], sourceRefs,
+      proposalKey: 'proposal.escalating-crisis', title: formatProjectCopyText(input.locale, '/source_ed1b7f692a953571e254db00', `${input.title} · 升级危机`, { p0: input.title }),
+      pitch: formatProjectCopyText(input.locale, '/source_e2af16f1ed2503b55fab398d', '以可见与隐藏 Clock 推动局势，即使行动失败也产生新场景、代价与机会。'),
+      background: formatProjectCopyText(input.locale, '/source_239a2c1d729a89a7c981cd9a', `${input.background} 一个正在升级的危机让既有矛盾无法继续搁置。`, { p0: input.background }),
+      coreConflict: formatProjectCopyText(input.locale, '/source_3195d69b648bd877af5b5237', `${input.coreConflict}，同时必须阻止不可逆的局势升级`, { p0: input.coreConflict }), structure: input.structure,
+      opening: formatProjectCopyText(input.locale, '/source_a0d42521313ccd2029682c40', `${input.opening}；第一个危险 Clock 已经推进一格。`, { p0: input.opening }),
+      frontConcepts: [formatProjectCopyText(input.locale, '/source_4606f55237fe1506a9a08eaf', '直接威胁沿着六格 Clock 逐步兑现后果'), formatProjectCopyText(input.locale, '/source_bed5d7f80a7f90cc0e0c3128', '幕后推动者利用每次撤退和失败扩大优势')],
+      secretConcepts: [formatProjectCopyText(input.locale, '/source_914384e1bb015443fd14517e', '危机并非自然发生，而是某个目标的副产品'), formatProjectCopyText(input.locale, '/source_8d7d948ad5a43bfc85a06f9d', '完成 Clock 不等于团灭，而会永久改变下一阶段局势')],
+      endingConcepts: [formatProjectCopyText(input.locale, '/source_274d23591a2e1f9cf5b923c4', '及时阻止危机并保留调查成果'), formatProjectCopyText(input.locale, '/source_38ff44b9e8b208faf2ead507', '接受局部灾变以换取更重要的人或真相')], sourceRefs,
     },
   ]
   const baseProposalKey = proposals[0].proposalKey

@@ -1,5 +1,7 @@
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { TTRPG_DEFAULT_STARTING_TIER } from "./authoring-settings";
 import { db } from "../db/schema";
 import {
   hashProductProductionValueV2,
@@ -727,6 +729,7 @@ export interface TtrpgProductionBriefDraftInputV2 {
 }
 
 function defaultSeats(input: {
+  locale?: LangCode;
   playerCount: number;
   selection: ProductWorldSourceSelection;
   defaultMode: TtrpgProductionSeatV2["characterMode"];
@@ -741,17 +744,24 @@ function defaultSeats(input: {
         : input.defaultMode;
     return {
       seatKey: `player.${index + 1}`,
-      label: `玩家 ${index + 1}`,
+      label: formatProjectCopyText(input.locale, "/source_56bf69b86135e7c9b8b057e2", `玩家 ${index + 1}`, { p0: index + 1 }),
       controller: index === 0 ? ("human" as const) : ("ai" as const),
       role: "player" as const,
       characterMode,
       sourceCharacterResourceKey: worldTemplate ? resourceKey : null,
-      characterName: worldTemplate ? `世界角色 ${index + 1}` : "",
+      characterName: worldTemplate ? formatProjectCopyText(input.locale, "/source_f96483bae02dd6383a15d838", `世界角色 ${index + 1}`, { p0: index + 1 }) : "",
       rankTier: characterMode === "quick-card" ? ("C" as const) : null,
       privateGoal: "",
     };
   });
 }
+
+const builtInRuleFactories = {
+  "builtin-storyforge": createStoryForgeRulePackV1,
+  "builtin-rank-lite": createRankLiteRulePackV1,
+  "builtin-d20-fantasy": createD20FantasyRulePackV1,
+  "builtin-d100-investigation": createD100InvestigationRulePackV1,
+};
 
 async function resolveRulePack(input: {
   scope: WorkspaceScope;
@@ -764,14 +774,7 @@ async function resolveRulePack(input: {
 }> {
   const origin = input.rules?.origin ?? "builtin-storyforge";
   if (origin !== "saved-rule-pack") {
-    const base =
-      origin === "builtin-rank-lite"
-        ? createRankLiteRulePackV1()
-        : origin === "builtin-d20-fantasy"
-          ? createD20FantasyRulePackV1()
-          : origin === "builtin-d100-investigation"
-            ? createD100InvestigationRulePackV1()
-            : createStoryForgeRulePackV1();
+    const base = builtInRuleFactories[origin]();
     return {
       origin,
       recordId: null,
@@ -834,8 +837,46 @@ export async function resolveTtrpgProductionRulePackV2(input: {
   return applied.rulePack;
 }
 
+/** Verify the canonical pack before projecting built-in labels for the request.
+ * House rules may change mechanics. Saved packs own their own wording. */
+export async function ttrpgProductionContextV2(input: {
+  scope: WorkspaceScope;
+  brief: TtrpgProductionBriefV2;
+  locale?: LangCode;
+}) {
+  const { brief, locale } = input;
+  const pack = await resolveTtrpgProductionRulePackV2(input);
+  const { origin, effectiveContentHash } = brief.rules;
+  const labels = locale && origin !== "saved-rule-pack"
+    ? builtInRuleFactories[origin](locale)
+    : pack;
+  const characters = brief.characters;
+  const useRuleDefault = locale && characters.startingLevelOrTier === TTRPG_DEFAULT_STARTING_TIER;
+  return {
+    brief: useRuleDefault ? {
+      ...brief,
+      characters: {
+        ...characters,
+        startingLevelOrTier: formatProjectCopyText(locale, "/source_396363381c7092757ccf783e", TTRPG_DEFAULT_STARTING_TIER),
+      },
+    } : brief,
+    rules: {
+      contentHash: effectiveContentHash,
+      attributes: pack.attributes.map(attribute => {
+        const { name, description } = labels.attributes.find(item => item.key === attribute.key)!;
+        return { ...attribute, name, description };
+      }),
+      actions: pack.actions.map(({ key, target }) => {
+        const { name, description } = labels.actions.find(item => item.key === key)!;
+        return { key, name, description, target };
+      }),
+    },
+  };
+}
+
 /** Deterministically compile the nine-step author choices into a frozen contract. */
 export async function compileTtrpgProductionBriefV2(input: {
+  locale?: LangCode;
   scope: WorkspaceScope;
   selection: ProductWorldSourceSelection;
   worldContentHash: string;
@@ -866,8 +907,8 @@ export async function compileTtrpgProductionBriefV2(input: {
       schema: "storyforge.ttrpg-house-rule-overlay",
       version: 2,
       overlayKey: `brief.overlay.${resolved.base.ruleSystemId.replace(/[^A-Za-z0-9._:-]/g, "-")}`,
-      title: draft.rules?.overlayTitle?.trim() || "本团村规",
-      author: "StoryForge 作者",
+      title: draft.rules?.overlayTitle?.trim() || formatProjectCopyText(input.locale, "/source_ac8e47f645ab0e6dc39a008c", "本团村规"),
+      author: formatProjectCopyText(input.locale, "/source_b64eae2d96d100d041fd9022", "StoryForge 作者"),
       baseRuleSystemId: resolved.base.ruleSystemId,
       baseRuleSystemVersion: resolved.base.ruleSystemVersion,
       baseContentHash: resolved.baseHash,
@@ -897,6 +938,7 @@ export async function compileTtrpgProductionBriefV2(input: {
   const seats =
     draft.seats ??
     defaultSeats({
+      locale: input.locale,
       playerCount,
       selection: input.selection,
       defaultMode: defaultCreationMode,
@@ -936,11 +978,12 @@ export async function compileTtrpgProductionBriefV2(input: {
   const campaignTitle = draft.campaign?.title ?? input.title;
   const campaignPremise = draft.campaign?.premise ?? input.premise;
   const campaignBackground = draft.campaign?.background
-    ?? "严格基于冻结 WorldRelease 展开，不把产品生成内容反写为世界 Canon。";
+    ?? formatProjectCopyText(input.locale, "/source_4a5ca13bcfbec0a5658f81d0", "严格基于冻结 WorldRelease 展开，不把产品生成内容反写为世界 Canon。");
   const campaignCoreConflict = draft.campaign?.coreConflict ?? input.premise;
   const campaignStructure = draft.story?.structure ?? "node-based";
   const campaignDesign = draft.campaignDesign ?? (() => {
     const generated = createAuthorGuidedTtrpgCampaignDesignV2({
+      locale: input.locale,
       sourceWorldContentHash: input.worldContentHash,
       title: campaignTitle,
       background: campaignBackground,
@@ -964,13 +1007,13 @@ export async function compileTtrpgProductionBriefV2(input: {
     creationMode: draft.creationMode ?? "quick",
     naturalLanguageInstruction:
       draft.naturalLanguageInstruction?.trim() ||
-      `请依据冻结 WorldRelease 制作跑团：${input.premise}`,
+      formatProjectCopyText(input.locale, "/source_0f65ae07f464e9548fe81d58", `请依据冻结 WorldRelease 制作跑团：${input.premise}`, { p0: input.premise }),
     campaign: {
       title: campaignTitle,
       premise: campaignPremise,
       background: campaignBackground,
       coreConflict: campaignCoreConflict,
-      genreTags: draft.campaign?.genreTags ?? ["世界引擎衍生", "角色驱动"],
+      genreTags: draft.campaign?.genreTags ?? [formatProjectCopyText(input.locale, "/source_509a24d30842a1900640ac0f", "世界引擎衍生"), formatProjectCopyText(input.locale, "/source_fcd2bd5d518e2bd3f2fb6c28", "角色驱动")],
       tone: draft.campaign?.tone ?? input.tone,
       difficulty: draft.campaign?.difficulty ?? "standard",
       targetSessions: draft.campaign?.targetSessions ?? targetSessions,
@@ -1016,19 +1059,19 @@ export async function compileTtrpgProductionBriefV2(input: {
           ? "C"
           : resolved.origin === "builtin-d20-fantasy"
             ? "1"
-            : "规则默认"),
+            : TTRPG_DEFAULT_STARTING_TIER),
       requiredProfileFields: draft.characters?.requiredProfileFields ?? [
-        "姓名",
-        "性别",
-        "年龄",
-        "身份",
-        "外观",
-        "动机",
-        "属性",
-        "技能",
-        "资源",
-        "物品",
-        "行动",
+        formatProjectCopyText(input.locale, "/source_3292fa81d190dd156b337b86", "姓名"),
+        formatProjectCopyText(input.locale, "/source_a752a7d8c127ff1554a7ebec", "性别"),
+        formatProjectCopyText(input.locale, "/source_9ee831fcb82d7223cfefbe84", "年龄"),
+        formatProjectCopyText(input.locale, "/source_51126a9c196e1ced015f3f9f", "身份"),
+        formatProjectCopyText(input.locale, "/source_699c751b451adcae1c440b5a", "外观"),
+        formatProjectCopyText(input.locale, "/source_72cc836becb7f86d33f99f7d", "动机"),
+        formatProjectCopyText(input.locale, "/source_86de52d178203799951d818b", "属性"),
+        formatProjectCopyText(input.locale, "/source_99aea2f9131ad6dad0e5f8ee", "技能"),
+        formatProjectCopyText(input.locale, "/source_daa6d02a55bc3de909f27179", "资源"),
+        formatProjectCopyText(input.locale, "/source_ab42f07de8c8c114c5faf0ea", "物品"),
+        formatProjectCopyText(input.locale, "/source_253fb75906c692ba3b0a4ab7", "行动"),
       ],
     },
     story: {
@@ -1057,21 +1100,21 @@ export async function compileTtrpgProductionBriefV2(input: {
     safety: {
       sessionZeroRequired: draft.safety?.sessionZeroRequired ?? true,
       consentChecklist: draft.safety?.consentChecklist ?? [
-        "主题与强度",
-        "角色间冲突",
-        "录制与回放",
-        "AI 参与",
+        formatProjectCopyText(input.locale, "/source_dcae5c347ae6dbbce10d998a", "主题与强度"),
+        formatProjectCopyText(input.locale, "/source_a9c10ac120c3c37830bf1167", "角色间冲突"),
+        formatProjectCopyText(input.locale, "/source_ffd765b63698d044fa5a041b", "录制与回放"),
+        formatProjectCopyText(input.locale, "/source_9f479e9afeeba0d1c07beab7", "AI 参与"),
       ],
       lines: draft.safety?.lines ?? input.contentBoundaries,
       veils: draft.safety?.veils ?? [],
       contentWarnings: draft.safety?.contentWarnings ?? input.contentBoundaries,
-      pauseSignal: draft.safety?.pauseSignal ?? "暂停",
+      pauseSignal: draft.safety?.pauseSignal ?? formatProjectCopyText(input.locale, "/source_c777cab1a27d10d39a4b2d26", "暂停"),
       openDoor: draft.safety?.openDoor ?? true,
     },
     media: {
       visualStyle:
         mediaTargets.visualStyle ??
-        "延续冻结世界的视觉语言，保证角色、场景和物品跨回合一致。",
+        formatProjectCopyText(input.locale, "/source_38fbb337a3e8c8064fe885e2", "延续冻结世界的视觉语言，保证角色、场景和物品跨回合一致。"),
       sceneImages: mediaTargets.sceneImages ?? anyMedia,
       characterPortraits: mediaTargets.characterPortraits ?? anyMedia,
       characterExpressions: mediaTargets.characterExpressions ?? false,

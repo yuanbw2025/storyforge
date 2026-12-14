@@ -438,6 +438,10 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => ['src/lib/adventure/production-compiler.ts', 'src/lib/product-production/public-copy.ts', 'src/lib/product-production/context.ts'].includes(path))) {
     units.push('tests/regression/R-TEXTADV-showcase-guidance.test.ts', 'tests/regression/R-PRODUCTPROD1J-public-copy.test.ts')
   }
+  if (paths.some(path => ['src/lib/ttrpg/production-brief.ts', 'src/lib/ttrpg/campaign-proposal.ts',
+    'src/lib/product-production/consultation.ts', 'src/lib/product-production/context.ts'].includes(path))) {
+    units.push('tests/regression/R-I18N-product-executor.test.ts')
+  }
   if (paths.some(path => ['src/lib/product-production/context.ts', 'src/lib/product-production/scheduler.ts', 'src/i18n/project-copy-value.ts'].includes(path))) {
     units.push('tests/regression/R-I18N-production-context-diagnostics.test.ts')
   }
