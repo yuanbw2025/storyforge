@@ -47,7 +47,7 @@ export default function MediaAssetPreview({ scope, asset, productionId, raw, raw
   const [processingEvidence,setProcessingEvidence]=useState<AvgV5ProcessedImageDisplayEvidence|null>(null)
   const [backdrop, setBackdrop] = useState<PreviewBackdrop>('original')
   const [readAttempt, setReadAttempt] = useState(0)
-  const [voiceOrigin, setVoiceOrigin] = useState<{ buildNumber: number; text: string; speaker: string; voiceId: string;
+  const [voiceOrigin, setVoiceOrigin] = useState<{ buildNumber: number; text: string; speaker: string | null; voiceId: string;
     declaration: string; reference: string } | null>(null)
   const unavailable=useRef(onUnavailable);unavailable.current=onUnavailable
   const audio = useRef<HTMLAudioElement>(null)
@@ -81,7 +81,7 @@ export default function MediaAssetPreview({ scope, asset, productionId, raw, raw
         const candidate = await readAvgAdoptedGeneratedVoice({ scope, source: JSON.parse(generatedVoiceSourceJson) as AvgGeneratedVoiceSource })
         if (canonicalProductProductionJsonV2(candidate.asset) !== canonicalProductProductionJsonV2(current)) throw new SfProjectCopyError("/source_dc8b87fe784692e15aa7b9df", '显示配音与准确已采用来源不一致')
         if (alive) setVoiceOrigin({ buildNumber: candidate.source.raw.buildNumber, text: candidate.requirement.text,
-          speaker: candidate.requirement.speakerKey ?? '旁白', voiceId: candidate.preset.voiceId,
+          speaker: candidate.requirement.speakerKey ?? null, voiceId: candidate.preset.voiceId,
           declaration: candidate.preset.rights.declaration, reference: candidate.preset.rights.reference })
         return candidate.data
       }
@@ -131,7 +131,7 @@ export default function MediaAssetPreview({ scope, asset, productionId, raw, raw
     <p><SfProjectMessage id="/source_b6154d9548331bb2a05cc3a9" params={{p0: (asset.width && asset.height ? `${asset.width} × ${asset.height}` : getSfHelperCopy().text("/source_67d54f9c74b780b7c8b29102",{p0:(`${(((asset.durationMs ?? 0) / 1000).toFixed(2))}`)})), p1: (Math.ceil(asset.byteSize / 1024))}} /></p>
     <p><SfProjectMessage id="/source_aa8706aa0d8ade710caf13af" params={{p0: (asset.source), p1: (asset.license)}} /></p>
     {voiceOrigin && <div aria-label={sfProjectCopy.text("/source_8e98fe1afc969e973621850e")}>
-      <p><SfProjectMessage id="/source_04a9c6e2a782157bfda2d80d" params={{p0: (voiceOrigin.buildNumber), p1: (voiceOrigin.speaker), p2: (voiceOrigin.voiceId)}} /></p>
+      <p><SfProjectMessage id="/source_04a9c6e2a782157bfda2d80d" params={{p0: (voiceOrigin.buildNumber), p1: voiceOrigin.speaker ?? sfProjectCopy.text('/source_d7ccc83c58b44901a7d25417'), p2: (voiceOrigin.voiceId)}} /></p>
       <p><SfProjectMessage id="/source_628eb5d18f537c315f527905" params={{p0: (voiceOrigin.text)}} /></p><p><SfProjectMessage id="/source_ed40def8f7f8b37415027d09" params={{p0: (voiceOrigin.declaration)}} /></p><p><SfProjectMessage id="/source_87b777fd02df2e38f6ad8dd8" params={{p0: (voiceOrigin.reference)}} /></p>
     </div>}
   </figure>

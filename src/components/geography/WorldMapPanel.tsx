@@ -330,7 +330,7 @@ export default function WorldMapPanel({ project }: Props) {
         <div className="mb-3 p-3 bg-accent/10 border border-accent/20 rounded-lg">
           <div className="text-xs text-amber-400 mb-1"><SfProjectMessage id="/source_fb67d28995aa546e76ffb6f6" /></div>
           <div className="text-sm text-text-primary mb-1">
-            {candidate.mapConfig.mapName} · {candidate.mapConfig.atlasDraft ? <SfProjectMessage2 id="/source_32008837ad9e35078f3adc71" /> : (candidate.mapConfig.stateCount ?? 0) + ' 国 · ' + candidate.mapConfig.heightmapTemplate}
+            {candidate.mapConfig.mapName} · {candidate.mapConfig.atlasDraft ? <SfProjectMessage2 id="/source_32008837ad9e35078f3adc71" /> : sfProjectCopy.text('/source_b6f6af472720fc954755ffe8', { p0: candidate.mapConfig.stateCount ?? 0, p1: String(candidate.mapConfig.heightmapTemplate) })}
           </div>
           <div className="text-xs text-text-muted mb-2"><SfProjectMessage id="/source_bf63251494d35c911a57f17b" params={{p0: (candidate.mapConfig.spatialEntities?.length ?? 0), p1: (candidate.mapConfig.spatialRelations?.length ?? 0)}} /></div>
           <div className="flex items-center gap-2">

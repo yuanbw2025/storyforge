@@ -48,7 +48,7 @@ export default function TtrpgOpenManualAction(props: {
       <label><SfProjectMessage id="/source_2b7f630598e4be68a9887eb9" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_b59bae01cbcf4cdde3d35cb8")} maxLength={10000} value={rawInput} onChange={e => setRawInput(e.target.value)} placeholder={sfProjectCopy.text("/source_e3628e1d1141e19715104939")} />)}} /></label>
       <button disabled={!ready} onClick={() => void props.perform(async () => {
         if (!rule || !target || discoveryKey && !discovery?.available) return
-        await proposeTtrpgOpenManualActionV1({ ...props.input,submissionKey: submission.current,basisHash: catalog.basisHash,rawInput: rawInput.trim() || `我选择${rule.label}`,
+        await proposeTtrpgOpenManualActionV1({ ...props.input,submissionKey: submission.current,basisHash: catalog.basisHash,rawInput: rawInput.trim() || sfProjectCopy.text('/source_820c0783ff132428b05ccfd5', { p0: rule.label }),
           request: { ...(rule.interactionKey ? { interactionKey: rule.interactionKey } : {}),route: rule.route,ruleKey: rule.ruleKey,actorKey: catalog.actorKey,controllerMode: 'human',targetKey: JSON.parse(target) as string | null,effectBindings: makeBindings(rule,bindings),
             ...(discovery ? { discovery: { situationKey: discovery.situationKey,evidenceRef: discovery.evidenceRef,interventionPointKey: discovery.interventionPointKey,effectBindings: makeBindings(discovery,discoveryBindings) } } : {}) } })
       })}><SfProjectMessage id="/source_d6e8164ae8f123b5f3f24465" /></button>

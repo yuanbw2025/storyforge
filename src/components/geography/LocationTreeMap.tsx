@@ -132,7 +132,7 @@ export default function LocationTreeMap({ locations }: Props) {
             <span style={{ color: NODE_COLORS[key] }}>
               {{ continent:sfDisplayCopy.text("/source_3010a09a9c634b7733edb4e4"), country:sfDisplayCopy.text("/source_0cc659a9f57c24934d08e517"), city:sfDisplayCopy.text("/source_ed84a1665f79b6ca43e821a4"), sect:sfDisplayCopy.text("/source_76c1261afecb0cc8dd2c938b"),
                  secret:sfDisplayCopy.text("/source_61cc0e09dfda1a19d382dab0"), ruin:sfDisplayCopy.text("/source_2b12c4022b2dc316bdfa025d"), battlefield:sfDisplayCopy.text("/source_0d99042570b3f3ac41fe685d"), nature:sfDisplayCopy.text("/source_4f12408398369b19b2617b36"),
-                 building:sfDisplayCopy.text("/source_1b2299f1f97fa6200160a53b"), other:'其他' }[key]}
+                 building:sfDisplayCopy.text("/source_1b2299f1f97fa6200160a53b"), other:sfDisplayCopy.text('/source_a49c2b845353beef18d2328c') }[key]}
             </span>
           </div>
         ))}

@@ -92,7 +92,7 @@ const labels = { music: sfDisplayCopy.text("/source_3c3638bb300c2032fec39135"), 
   }, [caption.active, url, props.failed])
   const mark = !generated && url && !props.failed && caption.active >= 0 ? marks[caption.active] : undefined
   const readingMark = generated && url && !props.failed && caption.active >= 0 ? generated.clock.segments[caption.active] : undefined
-  const text = track.channel === 'voice' || props.failed ? track.fallbackText : '音轨仅供辅助，可继续使用文字游玩。'
+  const text = track.channel === 'voice' || props.failed ? track.fallbackText : sfProjectCopy.text('/source_dd1a5a4dc7179ca824f1956a')
   const seek = (index: number) => {
     const node = element.current, segment = generated?.clock.segments[index], target = marks[index]
     const seconds = segment && generated ? segment.sampleOffset/generated.clock.sampleRate : target ? target.startMs/1000 : null

@@ -139,7 +139,7 @@ function CurrentVoiceReview({ scope, productionId, raw, processed, processingReq
       <h5><SfProjectMessage id="/source_3472601330e57d46a39257d6" /></h5>
       {processed && <p><SfProjectMessage id="/source_217671fe7c6fc968ebee154b" /></p>}
       <p><SfProjectMessage id="/source_25e28a6eb9545146a1008872" params={{p0: (selected.payload.preset.voiceId), p1: (selected.payload.measurement.durationMs)}} /></p>
-      <VoiceMeasurementSummary label={processed ? '当前加工版本技术分析' : '当前原始版本技术分析'}
+      <VoiceMeasurementSummary label={processed ? sfProjectCopy.text('/source_1eb6d1aedc9f1c9f2db59769') : sfProjectCopy.text('/source_5c30918ae84c2d5b04a6cd2c')}
         measurement={processedMeasurement ?? selected.payload.measurement}/>
       {processed && <VoiceMeasurementSummary label={sfProjectCopy.text("/source_ed2bd3df98eaaa68d6010718")} measurement={selected.payload.measurement}/>}
       <p><SfProjectMessage id="/source_10927381b3e8f5d553c46939" /></p>

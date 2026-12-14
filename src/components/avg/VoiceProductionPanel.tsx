@@ -70,7 +70,7 @@ function VoiceBatchEditor({ scope, view, workspace, disabled, canEdit, onPending
     return next
   })))
   const lineOptions = workspace.scripts.flatMap(script => script.lines.map((line, index) => ({ sceneKey: script.sceneKey, line,
-    label: `${workspace.systemPlan.scenes.find(s => s.key === script.sceneKey)?.title ?? '场景'} · 第 ${index + 1} 句` })))
+    label: sfProjectCopy.text('/source_928d2148516239fcaa186b31', { p0: workspace.systemPlan.scenes.find(s => s.key === script.sceneKey)?.title ?? sfProjectCopy.text('/source_f7031b9aa0db417bd1e4073d'), p1: index + 1 }) })))
   const save = async () => {
     const route = local ? undefined : await readConfiguredAvgVoiceDraftRouteV1({ projectId: scope.projectId, model })
     const protocol = local ? await avgLocalVoiceProtocolV1() : parseAvgSpeechProtocolV1({ schema: 'storyforge.avg.speech-protocol', version: 1,
@@ -97,7 +97,7 @@ function VoiceBatchEditor({ scope, view, workspace, disabled, canEdit, onPending
         : <><p><SfProjectMessage id="/source_a5fe990391835acc478eacb0" /></p><button type="button" onClick={() => change(() => {
           setLocal(true); setModel(AVG_LOCAL_VOICE_MODEL_V1)
           setRows(old => old.map(r => ({ ...r, voiceId: 'Serena', presetRevision: r.presetRevision + 1,
-            rightsDeclaration: 'Qwen 官方固定音色模型，模型标注 Apache-2.0；实际输出仍需审听和权利复核。',
+            rightsDeclaration: sfProjectCopy.text('/source_a1dbfe4a7ff6be0dad8a2b4d'),
             rightsReference: AVG_LOCAL_VOICE_RIGHTS_REFERENCE_V1, performance: { ...r.performance, speed: null } })))
         })}><SfProjectMessage id="/source_2ca6e58b8eaeb3dc3a4cd74a" /></button></>}
       {!local && <><label><SfProjectMessage id="/source_2388bf6ff7bde9813741e866" params={{p0: (<input value={model} maxLength={200} onChange={e => change(() => setModel(e.target.value))} />)}} /></label>
@@ -118,7 +118,7 @@ function VoiceBatchEditor({ scope, view, workspace, disabled, canEdit, onPending
           presetKey: `voice.preset.${crypto.randomUUID()}`, presetRevision: 1, sceneKey: option.sceneKey, lineKey: option.line.lineKey,
           maximumDurationMs: 10_000, performance: { revision: 1, intent: 'natural-reading', pronunciations: [], instructions: null, speed: null },
           voiceId: local ? 'Serena' : '',
-          rightsDeclaration: local ? 'Qwen 官方固定音色模型，模型标注 Apache-2.0；实际输出仍需审听和权利复核。' : '',
+          rightsDeclaration: local ? sfProjectCopy.text('/source_a1dbfe4a7ff6be0dad8a2b4d') : '',
           rightsReference: local ? AVG_LOCAL_VOICE_RIGHTS_REFERENCE_V1 : '',
         }] : old.filter(r => r.sceneKey !== option.sceneKey || r.lineKey !== option.line.lineKey)))} />
         {option.label}：{option.line.text}</label>)}

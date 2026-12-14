@@ -160,12 +160,12 @@ export default function TtrpgSessionRecap({ recap, hidden, resolveEntityName }: 
           </div>
           <p className="mt-2 text-text-muted"><SfProjectMessage id="/source_1deb87e5bd05f35613e0a90c" params={{p0: ([
               ...recap.outstanding.exhaustedAbilityNames.map(
-                (name) => `能力 ${name}`,
+                (name) => getSfHelperCopy().text('/source_fd25be38fba5d824b33aab52', { p0: name }),
               ),
               ...recap.outstanding
                 .activeConditionNames,
               ...recap.outstanding.activeQuestTitles.map(
-                (name) => `任务 ${name}`,
+                (name) => getSfHelperCopy().text('/source_20ab56cbff752d34dd72bbff', { p0: name }),
               ),
               ...recap.outstanding.incompleteClockTitles.map(
                 (name) => `Clock ${name}`,

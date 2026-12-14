@@ -97,7 +97,7 @@ const reliabilityLabels = { observed: sfDisplayCopy.text("/source_33ea79dfda2aca
         {page.humanHost && observer !== 'self' && <option value="gm-only"><SfProjectMessage id="/source_9ab8b5dd3c9df866756d2b86" /></option>}
       </select>)}} /></label>
       {audience === 'private' && <fieldset><legend><SfProjectMessage id="/source_fbec574b1b2f67ce552f170e" /></legend><p><SfProjectMessage id="/source_71f69a942b2f4d69260fe2a5" /></p>
-        {[...page.actors, { key: 'gm', name: '主持' }].filter(actor => actor.key !== (observer === 'self' ? page.actorKey : 'gm')).map(actor => <label key={actor.key}>
+        {[...page.actors, { key: 'gm', name: sfProjectCopy.text('/source_1561e3b8c8fd136785b0c1a3') }].filter(actor => actor.key !== (observer === 'self' ? page.actorKey : 'gm')).map(actor => <label key={actor.key}>
           <input type="checkbox" checked={recipients.includes(actor.key)} onChange={event => setRecipients(keys => event.target.checked ? [...keys, actor.key] : keys.filter(key => key !== actor.key))} />{actor.name}
         </label>)}
       </fieldset>}

@@ -234,7 +234,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
       const url = URL.createObjectURL(blob),
         a = document.createElement('a')
       a.href = url
-      a.download = (config.mapName || '世界') + '-' + ({ sketch: '简笔地图', illustrated: '绘本地图', painted: '连续绘画' }[viewStyle]) + '.png'
+      a.download = (config.mapName || sfProjectCopy.text('/source_924a5634fba4c68fd3077293')) + '-' + ({ sketch: sfProjectCopy.text('/source_b7dabfed31b6deca5233464e'), illustrated: sfProjectCopy.text('/source_5f408e73067b64a55b399ea0'), painted: sfProjectCopy.text('/source_021dc95517e57b5b2bb63c6c') }[viewStyle]) + '.png'
       a.click()
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
     })

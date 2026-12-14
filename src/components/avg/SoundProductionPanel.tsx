@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -26,6 +27,7 @@ export default function SoundProductionPanel({ scope, view, disabled, canAdopt, 
   onPending, onAction, onReload, onGenerate, onCancel, onNotice }: Props) {
   const sfProjectCopy2 = useSfProjectCopy2()
 
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const [planPending, setPlanPending] = useState(false), [reviews, setReviews] = useState<Record<string, boolean>>({}), [expanded, setExpanded] = useState('')
@@ -49,8 +51,8 @@ export default function SoundProductionPanel({ scope, view, disabled, canAdopt, 
     try {
       const failure = JSON.parse(build.failureJson)
       const tasks = failure.taskFailures ? Object.values(failure.taskFailures) as Array<{ taskKey?: string; code?: string; detail?: string }> : [failure]
-      failures = tasks.map(t => `${t.taskKey ?? '本批任务'}：${t.detail ?? t.code ?? '原始失败记录保留'}`)
-    } catch { failures = ['本批失败记录无法读取，请保留原始记录并核对制作来源。'] }
+      failures = tasks.map(t => `${t.taskKey ?? sfProjectCopy.text('/source_de0725909aef1334422b9a39')}${lang === 'zh-CN' ? '：' : ': '}${t.detail ?? t.code ?? sfProjectCopy.text('/source_caa57d8867289df6f0fb24c4')}`)
+    } catch { failures = [sfProjectCopy.text('/source_e6b8e47e19a706edddc0f737')] }
   }
   return <section className="lf-paper avg-sound-production" aria-label={sfProjectCopy.text("/source_479d02ead739785347be132f")}><h4><SfProjectMessage id="/source_6bc6901adbe6625812640f9d" /></h4>
     {planning.version === 2 ? <p><SfProjectMessage id="/source_896432b3af6996fc8b3629ed" /></p>

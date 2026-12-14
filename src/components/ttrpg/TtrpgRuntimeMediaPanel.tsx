@@ -57,7 +57,7 @@ const STATUS_LABELS: Record<
   queued: sfDisplayCopy.text("/source_d6f766f2adf532274a487ddd"),
   available: sfDisplayCopy.text("/source_4d99c976beb8827ecac5f423"),
   failed: sfDisplayCopy.text("/source_be5303a3d96fa17bcd075e0f"),
-  cancelled: "已取消",
+  cancelled: sfDisplayCopy.text('/source_1f09917d209d3af7bbcd9e65'),
 }
 
   const sfProjectCopy = useSfProjectCopy()

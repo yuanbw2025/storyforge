@@ -16,7 +16,7 @@ import type { WorldQueryAccessV1, WorldQueryItemV1, WorldQueryResultV1, WorldQue
 
 export default function NarrativeResourceBrowser({ access: authorAccess }: { access: WorldQueryAccessV1 }) {
  const sfDisplayCopy=useSfDisplayCopy()
-const kindLabels = { entity: sfDisplayCopy.text("/source_622e37bcf1ae7f5d1b9d45f7"), event: '事件', assertion: sfDisplayCopy.text("/source_932ec54e1387791214fa40a8"), relation: '关系', rule: '规则', 'epistemic-event': sfDisplayCopy.text("/source_0e3588711a87cb64ea73416d"), development: sfDisplayCopy.text("/source_c5a1e90765dc6529681f7163"), disclosure: sfDisplayCopy.text("/source_1ef97ff4dfe1a689ee7b95cd") }
+const kindLabels = { entity: sfDisplayCopy.text("/source_622e37bcf1ae7f5d1b9d45f7"), event: sfDisplayCopy.text('/source_5576bc2a5e7b0bbe494e7bf7'), assertion: sfDisplayCopy.text("/source_932ec54e1387791214fa40a8"), relation: sfDisplayCopy.text('/source_e29c6b2a2801e659afab62a6'), rule: sfDisplayCopy.text('/source_9d37250106d50dbceb6051c5'), 'epistemic-event': sfDisplayCopy.text("/source_0e3588711a87cb64ea73416d"), development: sfDisplayCopy.text("/source_c5a1e90765dc6529681f7163"), disclosure: sfDisplayCopy.text("/source_1ef97ff4dfe1a689ee7b95cd") }
 const diagnosticLabels: Record<string, string> = { 'unknown-time': sfDisplayCopy.text("/source_4030bcd31364847e0b890890"), 'incomparable-time': sfDisplayCopy.text("/source_2a7ebdc98774c4bed389cb94"),
   insufficient: sfDisplayCopy.text("/source_45887dbb5a13333b1bbc9084"), conflict: sfDisplayCopy.text("/source_824225cad5f3b197333403cf"),
   budget: sfDisplayCopy.text("/source_0a5a62bb135c572d49fbdffb"), missing: sfDisplayCopy.text("/source_0434ce1ab9a99e0f36a2437b"), unsupported: sfDisplayCopy.text("/source_630f19616b186ec4b9ee3da4") }

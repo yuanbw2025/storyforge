@@ -1,3 +1,5 @@
+import { useTranslation } from '../../i18n'
+import { productProductionText } from '../../i18n/product-production'
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -32,14 +34,15 @@ export default function Consultation({
   onConfirm: (value: AiTownAuthoringSettingsV1) => void;
   onSource: () => void;
 }) {
- const sfDisplayCopy=useSfDisplayCopy()
-const LABELS:Record<string,string>={openingSituation:sfDisplayCopy.text("/source_68310ed501df00636514ade7"),qualityProfile:sfDisplayCopy.text("/source_23f011c0ebd497c56da60a9b"),playerRole:'玩家身份',playerName:sfDisplayCopy.text("/source_4a6ccb7f7bae667f35ec31db"),homeConcept:sfDisplayCopy.text("/source_f7107db329f699706994f650"),townTitle:sfDisplayCopy.text("/source_92c862d403384102bd46be39"),elapsedDays:sfDisplayCopy.text("/source_3b2b264510d8b47d71be4c12"),romance:sfDisplayCopy.text("/source_b9f3568e30ff55d8a1f66092"),residentTarget:sfDisplayCopy.text("/source_4c89dccb064f6aa23f238179"),majorLocationTarget:sfDisplayCopy.text("/source_c542b634c4a52d239277bc83"),actionsPerDay:sfDisplayCopy.text("/source_7457fff3bd3a953abf585c91"),offlineEnabled:sfDisplayCopy.text("/source_9c6b60043897d11a40cea8c3"),offlineMaximumDays:sfDisplayCopy.text("/source_daae049023494f6f563b423b"),resourceKeys:'资源',startingMoney:sfDisplayCopy.text("/source_0436f96285d5074686ab753b"),sharedProjectConcept:sfDisplayCopy.text("/source_70f259112c2c3e33e4eccd89"),portraits:sfDisplayCopy.text("/source_8797e8c0b84ba7fb0dd5fa81"),expressions:sfDisplayCopy.text("/source_c762ed73d49bee83bae7d83a"),locationCards:sfDisplayCopy.text("/source_0088ef57323d19c8d022c947"),ambientAudio:sfDisplayCopy.text("/source_52e81210f24c0a3533b1754a")}
+  const { lang } = useTranslation()
+  const sfDisplayCopy = useSfDisplayCopy()
+const LABELS:Record<string,string>={openingSituation:sfDisplayCopy.text("/source_68310ed501df00636514ade7"),qualityProfile:sfDisplayCopy.text("/source_23f011c0ebd497c56da60a9b"),playerRole:sfDisplayCopy.text('/source_7ce2ec01d363c98f273345ac'),playerName:sfDisplayCopy.text("/source_4a6ccb7f7bae667f35ec31db"),homeConcept:sfDisplayCopy.text("/source_f7107db329f699706994f650"),townTitle:sfDisplayCopy.text("/source_92c862d403384102bd46be39"),elapsedDays:sfDisplayCopy.text("/source_3b2b264510d8b47d71be4c12"),romance:sfDisplayCopy.text("/source_b9f3568e30ff55d8a1f66092"),residentTarget:sfDisplayCopy.text("/source_4c89dccb064f6aa23f238179"),majorLocationTarget:sfDisplayCopy.text("/source_c542b634c4a52d239277bc83"),actionsPerDay:sfDisplayCopy.text("/source_7457fff3bd3a953abf585c91"),offlineEnabled:sfDisplayCopy.text("/source_9c6b60043897d11a40cea8c3"),offlineMaximumDays:sfDisplayCopy.text("/source_daae049023494f6f563b423b"),resourceKeys:sfDisplayCopy.text('/source_daa6d02a55bc3de909f27179'),startingMoney:sfDisplayCopy.text("/source_0436f96285d5074686ab753b"),sharedProjectConcept:sfDisplayCopy.text("/source_70f259112c2c3e33e4eccd89"),portraits:sfDisplayCopy.text("/source_8797e8c0b84ba7fb0dd5fa81"),expressions:sfDisplayCopy.text("/source_c762ed73d49bee83bae7d83a"),locationCards:sfDisplayCopy.text("/source_0088ef57323d19c8d022c947"),ambientAudio:sfDisplayCopy.text("/source_52e81210f24c0a3533b1754a")}
 const VALUES: Record<string, string> = {
   none: sfDisplayCopy.text("/source_5379ce2a8636484cd1072a8c"),
   "key-scenes": sfDisplayCopy.text("/source_072f374e0982daffc69c9bc8"),
   "music-sfx": sfDisplayCopy.text("/source_75da1a6367beaf3aeec8c98a"),
-  prototype: "原型",
-  internal: "内部评审",
+  prototype: productProductionText(lang, 'direction76'),
+  internal: sfDisplayCopy.text('/source_d4beadf5c3a19ebdd6693f65'),
   "commercial-candidate": sfDisplayCopy.text("/source_42338d5ab6d8c21637bf20a0"),
 }
 

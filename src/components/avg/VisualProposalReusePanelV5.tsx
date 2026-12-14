@@ -24,7 +24,7 @@ export default function VisualProposalReusePanelV5({scope,view,workspace,disable
   onReload:()=>Promise<void>;onNotice:(message:SfNoticeMessage)=>void;onPending:(pending:boolean)=>void
 }){
  const sfDisplayCopy=useSfDisplayCopy()
-const statusLabel:Record<string,string>={cancelled:sfDisplayCopy.text("/source_66b0fa12f6f0bcb22abe382d"),failed:'失败','recovery-required':sfDisplayCopy.text("/source_6784a00991bf71cab7132f6e"),paused:'已暂停',
+const statusLabel:Record<string,string>={cancelled:sfDisplayCopy.text("/source_66b0fa12f6f0bcb22abe382d"),failed:sfDisplayCopy.text('/source_f6d42bb982b81577676a7092'),'recovery-required':sfDisplayCopy.text("/source_6784a00991bf71cab7132f6e"),paused:sfDisplayCopy.text('/source_403697b177162c200116c36c'),
   'preview-ready':sfDisplayCopy.text("/source_f4a5399c61b5b7295af43cdf"),'release-ready':sfDisplayCopy.text("/source_44e09340202d8fdcabc8932e"),released:sfDisplayCopy.text("/source_c8062b50346684c9768cd532")}
 
   const sfProjectCopy2 = useSfProjectCopy2()

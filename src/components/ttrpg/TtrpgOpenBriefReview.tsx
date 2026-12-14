@@ -47,7 +47,7 @@ const CONTROLLERS = { human: sfDisplayCopy.text("/source_271684499104db94fee1e9d
     {settings.openAuthoring.contextPolicy && <p><SfProjectMessage id="/source_631b51dc7bea4996d99ada0e" params={{p0: (settings.openAuthoring.contextPolicy.maximumContextTokens), p1: (settings.openAuthoring.contextPolicy.triggers.length), p2: (settings.openAuthoring.contextPolicy.cjkTextMatching === 'explicit-phrase' ? getSfHelperCopy().text("/source_23e02dddbd0d0cc432b01b27") : getSfHelperCopy().text("/source_f95ea7f4c063eea7e863c6e4"))}} /></p>}
     <h4><SfProjectMessage id="/source_73b5710ca17608275eec6f8d" /></h4>
     <ul>{settings.openAuthoring.stageClosurePolicy?.triggers.map(trigger => <li key={trigger.triggerKey}>
-      {trigger.predicate.op === 'world-turn-at-least' ? '达到第 ' + trigger.predicate.value + ' 个世界回合' : <SfProjectMessage2 id="/source_b13715b991e5f2cae9d96055" />}：{trigger.summaryPrompt}
+      {trigger.predicate.op === 'world-turn-at-least' ? sfProjectCopy.text('/source_50d3a84cc32146ac9281cc1a', { p0: trigger.predicate.value }) : <SfProjectMessage2 id="/source_b13715b991e5f2cae9d96055" />}：{trigger.summaryPrompt}
       {trigger.predicate.op !== 'world-turn-at-least' && <details><summary><SfProjectMessage id="/source_d986f024bab904277d0fa62f" /></summary><pre>{JSON.stringify(trigger.predicate, null, 2)}</pre></details>}
     </li>)}</ul>
     <h4><SfProjectMessage id="/source_f3b22bc416ca7ee2890e8bde" /></h4>

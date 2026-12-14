@@ -57,7 +57,7 @@ const NAMES = { bgm: sfDisplayCopy.text("/source_3c3638bb300c2032fec39135"), amb
     const line = lines.find(l => !templates.some(t => t.channel === channel && t.cue.beatKey === l.lineKey && t.cue.phase === 'before')) ?? lines[0]
     if (!line) return
     const id = crypto.randomUUID(), key = `sound.${id}`
-    setTemplates(old => [...old, { requirementKey: key, assetKey: key, channel, purpose: '', constraints: ['为对白留出空间，使用原创或已授权声音'],
+    setTemplates(old => [...old, { requirementKey: key, assetKey: key, channel, purpose: '', constraints: [sfProjectCopy.text('/source_ff4c01d2a36fe1d4c04f57e3')],
       consumer: { consumerKey: `consumer.${id}`, domain: 'stage', slot: channel, subjectKey: line.sceneKey, sceneKey: line.sceneKey,
         lineKey: null, required: true, fallback: 'none' },
       cue: { cueKey: `cue.${id}`, beatKey: line.lineKey, phase: 'before', order: 10 + old.length, volume: channel === 'bgm' ? .2 : .6, loop: channel === 'bgm' },

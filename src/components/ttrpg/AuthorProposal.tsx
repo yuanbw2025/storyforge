@@ -92,8 +92,10 @@ export default function AuthorProposal({
         },
       },
     });
-    if (!receipt.ok)
-      throw new Error(String(receipt.result.message ?? "方案已变化"));
+    if (!receipt.ok) {
+      if (receipt.result.message == null) throw new SfProjectCopyError('/source_3928b470038cdc9222620553', "方案已变化")
+      throw new Error(String(receipt.result.message))
+    }
     setDetails(
       await readProductProductionDetailsV1(scope, productionId, ["ttrpg"]),
     );
