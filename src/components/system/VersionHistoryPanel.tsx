@@ -45,7 +45,7 @@ export default function VersionHistoryPanel({ project }: Props) {
   const handleCreate = async () => {
     setCreating(true)
     try {
-      await createSnapshot(project.id!, newLabel.trim() || `手动快照 · ${formatTime(Date.now())}`, 'manual', project.workspaceUid)
+      await createSnapshot(project.id!, newLabel.trim() || sfProjectCopy.text('/source_db4a1a076cd902308c3e4b91', { p0: formatTime(Date.now()) }), 'manual', project.workspaceUid)
       setNewLabel('')
     } catch {
       toast.error({render:renderSfFeedback(new SfFeedbackText("/source_9eded1887c1bdd5c198cc41a",'手动快照创建失败，请保留原稿并导出外部备份。'))})

@@ -918,6 +918,13 @@ describe('TEXTADV-3 · 专业生产工件合同', () => {
       locationTitles: ['冰窟渔村', '观潮台废墟'],
     })
     expect(unnamedCrossLocation[0].description).toContain('选择后立即进入观潮台废墟')
+    const originalChoice = { ...alignedChoices[0], text: 'Continue 原文', description: 'Author $&' }
+    const localized = canonicalizeTextAdventureChoiceLocationsV1({
+      nodes: locationNodes, choices: [originalChoice], instructionLocale: 'en',
+      locationTitles: ['Start', '目的地 $&'],
+    })
+    expect(localized[0]).toEqual({ ...originalChoice, description: 'Author $&\nEnter 目的地 $& immediately after making the selection.' })
+    expect(originalChoice.description).toBe('Author $&')
     const omittedCosmeticOrder = bundleValue(0)
     delete omittedCosmeticOrder.scenes[0].beats[0].order
     delete omittedCosmeticOrder.choices[0].order

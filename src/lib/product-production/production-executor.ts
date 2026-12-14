@@ -2554,7 +2554,7 @@ function parseNarrative(
   const knownSpeakerKeys = new Set([...productCharacterKeys(brief), ...textAdventureCastKeys])
   const canonicalChoices = brief.intent.productType === 'text-adventure'
     ? canonicalizeTextAdventureChoiceLocationsV1({
-        nodes, choices, locationTitles: textAdventureLocationTitles,
+        nodes, choices, locationTitles: textAdventureLocationTitles, instructionLocale: brief.instructionLocale,
       })
     : choices
   const report = validateNarrativeContentGraph({

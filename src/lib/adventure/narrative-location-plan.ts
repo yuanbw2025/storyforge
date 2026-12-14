@@ -1,4 +1,5 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { formatProjectCopyText, ProjectCopyError as SfProjectCopyError } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
 export interface TextAdventureNarrativeLocationPlanEntryV1 {
   sceneIndex: number
   locationIndex: number
@@ -66,6 +67,7 @@ export function canonicalizeTextAdventureChoiceLocationsV1(input: {
   nodes: readonly FrozenProductNarrativeNode[]
   choices: readonly FrozenNarrativeChoice[]
   locationTitles: readonly string[]
+  instructionLocale?: LangCode
 }): FrozenNarrativeChoice[] {
   const assignedTitleByNode = assignedLocationTitleByNodeV1(input.nodes, input.locationTitles)
   return input.choices.map(choice => {
@@ -92,7 +94,8 @@ export function canonicalizeTextAdventureChoiceLocationsV1(input: {
     const text = replace(choice.text)
     let description = replace(choice.description)
     if (sourceTitle !== expectedTitle && !`${text}\n${description}`.includes(expectedTitle)) {
-      description = [description, `选择后立即进入${expectedTitle}。`].filter(Boolean).join('\n')
+      const transition = formatProjectCopyText(input.instructionLocale, '/source_a6b102d075da6bd852e29fa8', `选择后立即进入${expectedTitle}。`, { p0: expectedTitle })
+      description = [description, transition].filter(Boolean).join('\n')
     }
     return { ...choice, text, description }
   })

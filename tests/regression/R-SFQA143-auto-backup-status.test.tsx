@@ -8,6 +8,9 @@ import { useAutoBackup } from '../../src/hooks/useAutoBackup'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 import { ToastProvider } from '../../src/components/shared/Toast'
 import App from '../../src/App'
+import VersionHistoryPanel from '../../src/components/system/VersionHistoryPanel'
+import { DialogProvider } from '../../src/components/shared/Dialog'
+import { changeLanguage, getLang } from '../../src/i18n'
 import AutoBackupStatusNotice from '../../src/components/system/AutoBackupStatusNotice'
 import * as projectExport from '../../src/lib/export/json-export'
 import { registerPendingDraftFlusherV1 } from '../../src/lib/authoring/pending-edit-coordinator'
@@ -56,6 +59,40 @@ afterEach(async () => {
   vi.restoreAllMocks()
   db.close()
 })
+
+it('reads software labels when creating a new backup without resetting the timer or renaming existing records', async () => {
+  const previous = getLang()
+  const { project } = await seedCurrentWorkspace('Version history')
+  const id = project.id!
+  const original = '手动快照 · custom $&'
+  const first = await useBackupStore.getState().createSnapshot(id, original, 'manual')
+  function History() {
+    useAutoBackup(id)
+    return createElement(VersionHistoryPanel, { project })
+  }
+  try {
+    await changeLanguage('fr')
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
+    host = document.createElement('div')
+    document.body.append(host)
+    root = createRoot(host)
+    await act(async () => root!.render(<MemoryRouter><DialogProvider><ToastProvider><History /></ToastProvider></DialogProvider></MemoryRouter>))
+    await settle(() => Boolean(host!.textContent?.includes(original)))
+    await act(async () => vi.advanceTimersByTimeAsync(AUTO_BACKUP_INTERVAL - 1))
+    await act(async () => { await changeLanguage('en') })
+    await act(async () => vi.advanceTimersByTimeAsync(1))
+    await settle(() => Boolean(host!.textContent?.includes('Automatic backup ')))
+    await act(async () => { host!.querySelector<HTMLButtonElement>('input + button')!.click() })
+    await settle(() => Boolean(host!.textContent?.includes('Manual snapshot · ')))
+    const rows = await db.snapshots.where('projectId').equals(id).toArray()
+    expect(rows).toHaveLength(3)
+    expect(rows.find(row => row.id === first)?.label).toBe(original)
+    expect(rows.find(row => row.type === 'auto')?.label).toMatch(/^Automatic backup \d{4}-/)
+    expect(rows.find(row => row.type === 'manual' && row.id !== first)?.label).toMatch(/^Manual snapshot · \d{4}-/)
+  } finally {
+    await act(async () => { await changeLanguage(previous) })
+  }
+}, 20_000)
 
 it('143 the actual shared author surface retains a quota failure past a toast lifetime', async () => {
   const fixture = await seedCurrentWorkspace('143独立自动快照')

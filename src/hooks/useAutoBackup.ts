@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
+import { getLang } from '../i18n'
+import { projectCopyTranslator } from '../i18n/project-copy'
 import { useBackupStore, AUTO_BACKUP_INTERVAL, type BackupOwner } from '../stores/backup'
 
 /**
@@ -35,7 +37,8 @@ export function useAutoBackup(projectId: number | null) {
         frozenOwner = owner
         const now = new Date()
         const timeStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
-        await createSnapshot(projectId, `自动备份 ${timeStr}`, 'auto', frozenOwner.workspaceUid)
+        const label = projectCopyTranslator(getLang()).text('/source_de7cf8b8637d478ae8744400', { p0: timeStr })
+        await createSnapshot(projectId, label, 'auto', frozenOwner.workspaceUid)
       } catch {
         console.error('[AutoBackup] 自动快照未更新，请查看当前工作区的备份提示。')
       }
