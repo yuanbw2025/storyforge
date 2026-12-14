@@ -3,7 +3,8 @@ import { installRuntimeDiagnostics, recordRuntimeDiagnosticError } from './lib/d
 import { failureFeedbackLink } from './lib/diagnostics/failure-summary'
 import { buildFailureSummary } from './lib/diagnostics/build-failure-summary'
 import { acknowledgeBootstrapModuleLoadV1, reserveBootstrapModuleReloadV1 } from './lib/module-load-recovery'
-import { readInitialBrowserLocale } from './i18n/browser-locale'
+import { getStartupLocale, prepareStartupLocale } from './i18n/browser-locale'
+import { getClientBridge } from './lib/platform/client-updates'
 import emergency from './i18n/emergency.json'
 import { documentationUrl } from './i18n/document-links'
 
@@ -14,10 +15,14 @@ async function start() {
     const { installShowcaseBoundary } = await import('./lib/showcase/bootstrap')
     installShowcaseBoundary()
   }
+  const locale = await prepareStartupLocale(IS_SHOWCASE ? undefined : async () => {
+    const bridge = await getClientBridge()
+    return (await bridge?.getLanguage?.())?.locale
+  })
+  document.documentElement.lang = locale
   const [{ prepareProjectCopyLocale }, { prepareCanonContextLocale }] = await Promise.all([
     import('./i18n/project-copy'), import('./i18n/canon-context'),
   ])
-  const locale = readInitialBrowserLocale()
   await Promise.all([prepareProjectCopyLocale(locale), prepareCanonContextLocale(locale)])
   await import('./main')
 }
@@ -26,7 +31,7 @@ void start().then(() => {
 }).catch((error: unknown) => {
   if (!IS_SHOWCASE) recordRuntimeDiagnosticError(error, 'bootstrap')
   const root = document.getElementById('root')
-  const locale = readInitialBrowserLocale()
+  const locale = getStartupLocale()
   const copy = emergency[locale].bootstrap
   document.documentElement.lang = locale
   if (!IS_SHOWCASE && reserveBootstrapModuleReloadV1(error, () => window.sessionStorage)) {

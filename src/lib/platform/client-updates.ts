@@ -8,6 +8,7 @@ export interface ClientUpdateState {
   errorKey?: string
 }
 export interface ClientBridge {
+  getLanguage?(): Promise<{ locale?: string | null }>
   setLanguage?(value: { locale: import('../../i18n/catalog').LangCode }): Promise<void>
   diagnosticContext?(value: { enabled: boolean; trail: import('../diagnostics/diagnostic-context').DiagnosticStep[] }): Promise<void>
   http?: import('./android-fetch').NativeHttp
@@ -31,6 +32,7 @@ export async function getClientBridge(): Promise<ClientBridge | undefined> {
     addListener(event: string, listener: (state: ClientUpdateState) => void): Promise<{ remove(): Promise<void> }>
   }>('ClientUpdate')
   androidClient = {
+    getLanguage: () => plugin.getLanguage!(),
     setLanguage: value => plugin.setLanguage!(value),
     getState: () => plugin.getState(), check: () => plugin.check(),
     download: () => plugin.download(), install: () => plugin.install(),

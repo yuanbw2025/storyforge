@@ -59,18 +59,27 @@ test('only the trusted main document can change a packaged native preference', (
     const window = { isDestroyed: () => false, webContents: { mainFrame: frame } }
     /** @type {(event:{sender:unknown,senderFrame:unknown},value:unknown)=>void} */
     let handler = () => { throw new Error('Language bridge not installed') }
-    installLanguageBridge({ language, window, app, origin: 'http://localhost:17831', ipcMain: { handle: (_key, callback) => { handler = callback } } })
+    /** @type {typeof handler} */
+    let read = () => { throw new Error('Language reader not installed') }
+    installLanguageBridge({ language, window, app, origin: 'http://localhost:17831', ipcMain: { handle: (key, callback) => {
+      if (key === 'client-language:get') read = callback
+      if (key === 'client-language:set') handler = callback
+    } } })
     const event = { sender: window.webContents, senderFrame: frame }
+    assert.deepEqual(read(event, undefined), { locale: null })
+    assert.throws(() => read({ ...event, senderFrame: { url: frame.url } }, undefined), /SF_NATIVE_LOCALE_UNTRUSTED_CALLER/)
     assert.throws(() => handler(event, { locale: 'xx' }), /SF_NATIVE_LOCALE_UNSUPPORTED/)
     for (const value of [null, [], { locale: 'en', extra: true }, { locale: 'xx' }, { locale: 12 }]) assert.throws(() => handler(event, value))
     assert.throws(() => handler({ ...event, senderFrame: { url: frame.url } }, { locale: 'en' }), /SF_NATIVE_LOCALE_UNTRUSTED_CALLER/)
     assert.throws(() => handler({ ...event, sender: {} }, { locale: 'en' }), /SF_NATIVE_LOCALE_UNTRUSTED_CALLER/)
     frame.url = 'https://example.com/storyforge/?i18nPreview=1'
+    assert.throws(() => read(event, undefined), /SF_NATIVE_LOCALE_UNTRUSTED_CALLER/)
     assert.throws(() => handler(event, { locale: 'en' }), /SF_NATIVE_LOCALE_UNTRUSTED_CALLER/)
     frame.url = 'http://localhost:17831/storyforge/'
     handler(event, { locale: 'en' })
     assert.equal(language.text('exitTitle'), 'Quit StoryForge?')
     handler(event, { locale: 'fr' })
+    assert.deepEqual(read(event, undefined), { locale: 'fr' })
     assert.equal(language.text('exitTitle'), CLIENT_LOCALES.messages.fr.exitTitle)
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
@@ -92,7 +101,7 @@ test('the installed desktop menus follow ordinary language changes and restart w
     const window = { isDestroyed: () => false, webContents: { mainFrame: frame } }
     /** @type {(event:{sender:unknown,senderFrame:unknown}, value:unknown)=>void} */
     let apply = () => assert.fail('No desktop language handler')
-    installLanguageBridge({ app, origin, window, language, ipcMain: { handle: (_key, fn) => { apply = fn } } })
+    installLanguageBridge({ app, origin, window, language, ipcMain: { handle: (key, fn) => { if (key === 'client-language:set') apply = fn } } })
     const event = { sender: window.webContents, senderFrame: frame }
     assert.throws(() => apply({ ...event, sender: {} }, { locale: 'fr' }), /UNTRUSTED/)
     for (const locale of ['de', 'en', 'en', 'fr', 'zh-CN', 'it', 'es']) apply(event, { locale })

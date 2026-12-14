@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
-import { setLang } from '../../src/i18n'
+import { changeLanguage, setLang } from '../../src/i18n'
 import { createRegisteredContextLocaleService, prepareRegisteredContextLocale, registeredContextTranslator, REGISTERED_CONTEXT_SOURCE_HASH } from '../../src/i18n/registered-context'
 import { REGISTERED_CONTEXT_CATALOGS } from '../../src/i18n/registered-context-catalogs'
 import { translateRegisteredContextSource } from '../../src/i18n/registered-context-source'
@@ -27,7 +27,7 @@ function renderLegacy(row: typeof legacy.cases[number], t = translateRegisteredC
     : formatCharacterKnowledgeContext(row.input as unknown as Parameters<typeof formatCharacterKnowledgeContext>[0], t)
 }
 beforeEach(async () => {
-  vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1')
+  vi.stubEnv('DEV', false); window.history.replaceState(null, '', '/')
   vi.stubGlobal('fetch', vi.fn(() => { throw new Error('NO_NETWORK_OR_MODEL') }))
   await db.delete(); await db.open()
 })
@@ -90,7 +90,7 @@ describe('I18N · registered source wrappers and immutable author text', () => {
     const before = await snapshot(), captures: ConsistencyAuditSourceReadV1[] = []
     const source = CONTEXT_SOURCE_BY_KEY.get('itemLedger')!, originalRead = source.read
     const spy = vi.spyOn(source, 'read').mockImplementation(async input => {
-      setLang(locale === 'fr' ? 'de' : 'fr')
+      await changeLanguage(locale === 'fr' ? 'de' : 'fr')
       await Promise.resolve()
       expect(input.locale).toBe(locale)
       return originalRead(input)

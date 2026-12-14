@@ -16,16 +16,25 @@ function allowed(value, preview = false) {
     && (CLIENT_LOCALES.catalog[value].ready || preview)
 }
 
-/** Startup can fail before the window or the OS locale service is ready.
- * @param {LanguageApp} app
- * @returns {string}
+/** @param {LanguageApp} app
+ * @returns {string | null}
  */
-export function readDesktopLocale(app) {
+function savedDesktopLocale(app) {
   try {
     const file = join(app.getPath('userData'), 'client-language.json')
     const saved = JSON.parse(readFileSync(file, 'utf8'))
     if (saved.version === 1 && allowed(saved.locale, !app.isPackaged)) return saved.locale
   } catch { /* A missing or damaged preference cannot block startup. */ }
+  return null
+}
+
+/** Startup can fail before the window or the OS locale service is ready.
+ * @param {LanguageApp} app
+ * @returns {string}
+ */
+export function readDesktopLocale(app) {
+  const saved = savedDesktopLocale(app)
+  if (saved) return saved
   try {
     const code = Intl.getCanonicalLocales(app.getLocale().replaceAll('_', '-'))[0].split('-')[0]
     const matched = code === 'zh' ? 'zh-CN' : code
@@ -41,6 +50,7 @@ export function createDesktopLanguage({ app, onLocaleChange }) {
   onLocaleChange?.(locale)
   return {
     getLocale: () => locale,
+    getSavedLocale: () => savedDesktopLocale(app),
     /** @param {string} next @param {boolean} [preview] */
     setLocale(next, preview = false) {
       if (!allowed(next, preview && !app.isPackaged)) throw new Error('SF_NATIVE_LOCALE_UNSUPPORTED')
@@ -59,11 +69,20 @@ export function createDesktopLanguage({ app, onLocaleChange }) {
 
 /** @param {{language:ReturnType<typeof createDesktopLanguage>,window:{isDestroyed:()=>boolean,webContents:{mainFrame:{url:string}}},ipcMain:{handle:(channel:string,handler:(event:{sender:unknown,senderFrame:unknown},value:unknown)=>void)=>void},origin:string,app:{isPackaged:boolean}}} options */
 export function installLanguageBridge({ language, window, ipcMain, origin, app }) {
-  ipcMain.handle('client-language:set', (event, value) => {
+  /** @param {{sender:unknown,senderFrame:unknown}} event */
+  function trustedFrameUrl(event) {
     const frame = window.webContents.mainFrame
     const url = new URL(frame.url)
     if (window.isDestroyed() || event.sender !== window.webContents || event.senderFrame !== frame
       || url.origin !== origin || !url.pathname.startsWith('/storyforge/')) throw new Error('SF_NATIVE_LOCALE_UNTRUSTED_CALLER')
+    return url
+  }
+  ipcMain.handle('client-language:get', event => {
+    trustedFrameUrl(event)
+    return { locale: language.getSavedLocale() }
+  })
+  ipcMain.handle('client-language:set', (event, value) => {
+    const url = trustedFrameUrl(event)
     if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== 1 || !('locale' in value) || !Object.hasOwn(value, 'locale') || typeof value.locale !== 'string') throw new Error('SF_NATIVE_LOCALE_INVALID')
     language.setLocale(value.locale, !app.isPackaged && url.searchParams.get('i18nPreview') === '1')
   })

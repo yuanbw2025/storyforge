@@ -228,7 +228,7 @@ function manualChunkFor(moduleId: string): string | undefined {
   if (id.endsWith('/src/lib/context-gateway/canon-aggregate-text.ts')) return 'canon-context-text'
   if (id.endsWith('/src/i18n/canon-context.ts') || id.endsWith('/src/i18n/domains/canon-context/zh-CN.json')) return 'i18n-canon-context'
   // Owned Work presets and presentation use only pure metadata and dictionaries.
-  if (/\/src\/lib\/ai\/(?:genre-metadata|writing-styles)\.ts$/.test(id)
+  if (id.endsWith('/src/lib/types/project.ts') || /\/src\/lib\/ai\/(?:genre-metadata|writing-styles)\.ts$/.test(id)
     || id.endsWith('/src/i18n/work-intent.ts')
     || id.endsWith('/src/i18n/domains/work-intent/zh-CN.json')) return 'work-intent-source'
   // Pure state parsing, immutable error identities and small dictionaries have
@@ -239,13 +239,20 @@ function manualChunkFor(moduleId: string): string | undefined {
     || /\/src\/i18n\/domains\/state-card\/[^/]+\.json$/.test(id)) return 'state-card-domain'
   // Planning/continuity presenters and their scene validator are passive leaves.
   if (/\/src\/lib\/(?:outline\/planning-context-text|ai\/chapter-memory\/(?:continuity-text|handoff-format)|types\/detailed-outline)\.ts$/.test(id)) return 'planning-context-text'
-  // Pure core messages/format/state have no dependency on product stores.
-  // Cache the first-screen language contract independently of their large cycle.
+  // The renderer needs the saved preference before the React controller loads.
+  if (id.endsWith('/src/lib/platform/client-updates.ts')) return 'client-bridge'
+  if (id.endsWith('/src/lib/showcase/policy.ts') || id.endsWith('/src/lib/adventure/web-player-policy.ts')) return 'build-policy'
+  // Loading the first locale must not initialize the context registry or stores.
+  if (id.endsWith('/src/i18n/catalog-source-hashes.json') || id.endsWith('/src/i18n/message-domain.ts')) return 'i18n-message-domain'
+  if (id.endsWith('/src/i18n/codex-fields.ts') || id.endsWith('/src/i18n/codex-ui.ts')) return 'i18n-codex-fields'
+  // Keep the diagnostic base classes below both the resource loader and its
+  // hash backend. ContextResourceIdentityError extends one during module init.
+  if (id.endsWith('/src/i18n/project-copy-value.ts') || id.endsWith('/src/i18n/browser-locale.ts')) return 'i18n-core'
   if (/\/src\/i18n\/(?:catalog|emergency|locales\/[^/]+)\.json$/.test(id)
     || /\/src\/i18n\/(?:catalog|core|resources|format|state|message-error|domain-error|content-signature)\.ts$/.test(id)
     || id.endsWith('/src/i18n/message-contract.mjs')) return 'i18n-core'
   // Registered source text is a passive renderer; foreign dictionaries remain lazy.
-  if (/\/src\/i18n\/registered-context(?:-source)?\.ts$/.test(id)
+  if (/\/src\/i18n\/registered-context-(?:service|source)\.ts$/.test(id)
     || id.endsWith('/src/i18n/domains/registered-context/zh-CN.json')) return 'i18n-registered-context'
   if (id.endsWith('/src/i18n/world-field-generation.ts')
     || id.endsWith('/src/i18n/domains/world-field-generation/zh-CN.json')) return 'i18n-world-field-generation'
@@ -285,6 +292,8 @@ function manualChunkFor(moduleId: string): string | undefined {
   if (/\/src\/i18n\/domains\/native-client\/[^/]+\.json$/.test(id)) return 'i18n-native-client'
   if (/\/src\/i18n\/domains\/client-account\/[^/]+\.json$/.test(id)) return 'i18n-client-account'
   if (/\/src\/i18n\/domains\/client-feedback\/[^/]+\.json$/.test(id)) return 'i18n-client-feedback'
+  // Opening instructions are read during policy module initialization.
+  if (id.endsWith('/src/i18n/product-production.ts')) return 'i18n-product-production'
   const productionLocale = /\/src\/i18n\/domains\/product-production\/([^/]+)\.json$/.exec(id)
   if (productionLocale) return `i18n-product-production-${productionLocale[1]}`
   if (/\/src\/i18n\/domains\/story-arc-generation\/[^/]+\.json$/.test(id)) return 'i18n-story-arc-generation'

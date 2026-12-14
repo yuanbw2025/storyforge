@@ -43,6 +43,12 @@ public class ClientUpdatePlugin extends Plugin {
     private String text(String key) { return ClientLanguage.text(getContext(), key); }
     private void changed(String next) { status = next; errorKey = null; notifyListeners("state", state()); }
     private void failed(String key) { status = "error"; errorKey = key; notifyListeners("state", state()); }
+    @PluginMethod public void getLanguage(PluginCall call) {
+        JSObject result = new JSObject();
+        String saved = ClientLanguage.getSavedLocale(getContext());
+        if (saved != null) result.put("locale", saved);
+        call.resolve(result);
+    }
     @PluginMethod public void setLanguage(PluginCall call) {
         if (call.getData().length() != 1) { call.reject(text("/source_7679de29c98a1ea9bc68e71b")); return; }
         getActivity().runOnUiThread(() -> {

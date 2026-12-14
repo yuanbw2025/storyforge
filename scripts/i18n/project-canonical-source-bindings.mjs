@@ -164,7 +164,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
   "sourceLabels": [
     {
       "path": "src/i18n/registered-context.ts",
-      "sha256": "bec9a01d8681ab2c304638b2d60f2a29bb7e952712263345dcdb025d22258d2b"
+      "sha256": "2f34e1bda5e6be9e7197a83cd9bc64e1087915ff874be7c3d222fbb636e88bab"
     },
     {
       "path": "src/lib/registry/assemble-context.ts",

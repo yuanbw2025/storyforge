@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { db } from '../../src/lib/db/schema'
-import { setLang } from '../../src/i18n'
+import { changeLanguage, setLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { prepareRegisteredContextLocale, registeredContextTranslator, registeredContextSourceLabel } from '../../src/i18n/registered-context'
 import { CONTEXT_SOURCE_BY_KEY } from '../../src/lib/registry/context-sources'
@@ -29,7 +29,7 @@ async function cache() {
   return (await db.narrativeSummaryNodes.toArray()).map(({ level, sourceChapterId, sourceOutlineNodeId, title, summary, sourceHash, status }) => ({ level, sourceChapterId, sourceOutlineNodeId, title, summary, sourceHash, status }))
 }
 beforeEach(async () => {
-  vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1')
+  vi.stubEnv('DEV', false); window.history.replaceState(null, '', '/')
   vi.stubGlobal('fetch', vi.fn(() => { throw new Error('NO_NETWORK_OR_MODEL') }))
   vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(1_900_000_000_000)
   await db.delete(); await db.open()
@@ -90,8 +90,10 @@ describe('I18N · narrative source presentation', () => {
   })
   it.each(SUPPORTED_LOCALES)('%s freezes the requested language through assembly and records full source hashes', async locale => {
     const f = await seedNarrativeSourcesFixture(), before = await hashCanonicalValue(await exportProjectJSON(f.scope.projectId))
-    const pending = assembleContext({ ...input(f, locale), sourceKeys: [...NARRATIVE_SOURCE_KEYS], inputBudgetMaxTokens: 30_000 }); setLang(locale === 'fr' ? 'de' : 'fr')
-    const result = await pending
+    const [result] = await Promise.all([
+      assembleContext({ ...input(f, locale), sourceKeys: [...NARRATIVE_SOURCE_KEYS], inputBudgetMaxTokens: 30_000 }),
+      changeLanguage(locale === 'fr' ? 'de' : 'fr'),
+    ])
     expect(result.included).toEqual([...NARRATIVE_SOURCE_KEYS])
     for (const [i, segment] of result.segments.entries()) {
       expect(segment.label).toBe(registeredContextTranslator(locale)(LABELS[i]))

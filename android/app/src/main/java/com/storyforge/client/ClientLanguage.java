@@ -34,10 +34,14 @@ public final class ClientLanguage {
             return metadata.getBoolean("ready") || BuildConfig.DEBUG && preview;
         } catch (Exception error) { return false; }
     }
+    public static synchronized String getSavedLocale(Context context) {
+        String saved = context.getSharedPreferences("storyforge-client-language", Context.MODE_PRIVATE).getString("locale", null);
+        return allowed(context, saved, BuildConfig.DEBUG) ? saved : null;
+    }
     public static synchronized String getLocale(Context context) {
         if (locale != null) return locale;
-        String saved = context.getSharedPreferences("storyforge-client-language", Context.MODE_PRIVATE).getString("locale", null);
-        if (allowed(context, saved, BuildConfig.DEBUG)) { locale = saved; return locale; }
+        locale = getSavedLocale(context);
+        if (locale != null) return locale;
         String system = Locale.getDefault().getLanguage();
         if (system.equals("zh")) system = "zh-CN";
         locale = allowed(context, system, false) ? system : allowed(context, "en", false) ? "en" : "zh-CN";

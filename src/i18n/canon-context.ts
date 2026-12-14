@@ -1,4 +1,4 @@
-import { prepareRegisteredContextLocale } from './registered-context'
+import { prepareRegisteredContextLocale } from './registered-context-service'
 import type { LangCode } from './catalog'
 import { createMessageDomainLocaleService } from './message-domain'
 import source from './domains/canon-context/zh-CN.json'

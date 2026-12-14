@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
-import { setLang } from '../../src/i18n'
+import { changeLanguage, setLang } from '../../src/i18n'
 import { prepareRegisteredContextLocale, registeredContextTranslator } from '../../src/i18n/registered-context'
 import { CONSTITUTION_CONTEXT_LABEL_KEYS, translateRegisteredContextSource } from '../../src/i18n/registered-context-source'
 import { formatCanonAssertionsContext, canonAssertionContextRows, fingerprintSettingSource } from '../../src/lib/fact-ledger/setting-assertions'
@@ -25,7 +25,7 @@ import legacy from '../fixtures/i18n/canon-context-legacy-v1.json'
 const narrativeCases = legacy.narrativeCases.map(row => ({ ...row, projection: row.projection as unknown as NarrativeDomainProjectionV1 }))
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(() => { throw new Error('NO_NETWORK_OR_MODEL') }))
-  vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1')
+  vi.stubEnv('DEV', false); window.history.replaceState(null, '', '/')
 })
 afterEach(() => {
   expect(fetch).not.toHaveBeenCalled(); db.close(); vi.restoreAllMocks(); vi.useRealTimers()
@@ -116,10 +116,10 @@ describe('I18N · real registered canon projection and exact citations', () => {
     const original = 'Original canon 😀 {value}'
     const sourceWorldviewId = await db.worldviews.add(stampNewRecord(scope, 'worldviews', { projectId: scope.projectId, worldGroupId: fixture.group.id, worldOrigin: original, createdAt: 1, updatedAt: 1 }, { owner: 'world' }))
     const factId = await db.temporalFacts.add(stampNewRecord<TemporalFact>(scope, 'temporalFacts', { projectId: scope.projectId, worldGroupId: fixture.group.id, subjectWorldGroupId: fixture.group.id, subjectName: 'Original world', predicate: 'magicSource', value: original, factKind: 'state', sourceType: 'setting', sourceWorldviewId, sourceRecordTable: 'worldviews', sourceField: 'worldOrigin', sourceFingerprint: fingerprintSettingSource(original), status: 'confirmed', locked: false, createdAt: 1, updatedAt: 1 }, { owner: 'work' }))
-    await prepareRegisteredContextLocale(locale); setLang(locale)
+    await changeLanguage(locale)
     const t = registeredContextTranslator(locale), snapshot = async () => hashCanonicalValue(await exportProjectJSON(scope.projectId)), before = await snapshot()
     const actual = projectionModule.projectNarrativeDomainCaptureV1
-    const spy = vi.spyOn(projectionModule, 'projectNarrativeDomainCaptureV1').mockImplementation(async (...args) => { setLang(locale === 'fr' ? 'de' : 'fr'); await Promise.resolve(); return actual(...args) })
+    const spy = vi.spyOn(projectionModule, 'projectNarrativeDomainCaptureV1').mockImplementation(async (...args) => { await changeLanguage(locale === 'fr' ? 'de' : 'fr'); await Promise.resolve(); return actual(...args) })
     const captures: ConsistencyAuditSourceReadV1[] = []
     const input = { locale, projectId: scope.projectId, scope, worldGroupId: fixture.group.id, sourceKeys: ['canonAssertions'] }
     const result = await assembleContext({ ...input, captureConsistencyAuditSource: value => { captures.push(value) } })

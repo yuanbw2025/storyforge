@@ -7,6 +7,8 @@ const summary = vi.hoisted(() => vi.fn())
 const feedbackLink = vi.hoisted(() => vi.fn(() => 'https://docs.storyforge-lab.com/en/feedback/bug#isolated-summary'))
 const prepareCopy = vi.hoisted(() => vi.fn())
 const prepareCanon = vi.hoisted(() => vi.fn())
+const getLanguage = vi.hoisted(() => vi.fn())
+vi.mock('../../src/lib/platform/client-updates', () => ({ getClientBridge: async () => ({ getLanguage }) }))
 const mainImports = vi.hoisted(() => ({ count: 0 }))
 vi.mock('../../src/lib/showcase/policy', () => ({ get IS_SHOWCASE() { return state.showcase } }))
 vi.mock('../../src/lib/showcase/bootstrap', () => ({ installShowcaseBoundary: vi.fn() }))
@@ -24,6 +26,7 @@ beforeEach(() => {
   window.history.replaceState(null, '', '/')
   localStorage.setItem('sf_lang', 'en')
   localStorage.setItem('author-original', '作者原稿 {untouched}')
+  getLanguage.mockReset()
   state.showcase = false
   state.retry = false
   summary.mockReset().mockResolvedValue({ isolated: true })
@@ -59,6 +62,41 @@ it('restores a saved language during normal startup and uses device preferences 
   vi.stubGlobal('localStorage', { getItem() { throw new Error('blocked storage') } })
   vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['de-AT', 'en-US'])
   expect(readInitialBrowserLocale()).toBe('de')
+})
+
+it('restores a native preference when renderer storage is unavailable and keeps the prepared locale through startup', async () => {
+  vi.stubGlobal('localStorage', { getItem() { throw new Error('blocked storage') } })
+  vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['de-AT'])
+  getLanguage.mockResolvedValueOnce({ locale: 'es' })
+  await failStartup()
+  expect(getLanguage).toHaveBeenCalledOnce()
+  expect(prepareCopy).toHaveBeenCalledExactlyOnceWith('es')
+  expect(prepareCanon).toHaveBeenCalledExactlyOnceWith('es')
+  expect((await import('../../src/i18n/browser-locale')).getStartupLocale()).toBe('es')
+  expect(document.documentElement.lang).toBe('es')
+  expect(root.textContent).toContain(emergency.es.bootstrap.failed)
+})
+
+it('honors the explicit setting ahead of the native mirror, and keeps the same locale while resources load', async () => {
+  getLanguage.mockResolvedValueOnce({ locale: 'de' })
+  localStorage.setItem('sf_lang', 'it')
+  prepareCopy.mockImplementationOnce(async () => { localStorage.setItem('sf_lang', 'fr') })
+  await failStartup()
+  expect(getLanguage).not.toHaveBeenCalled()
+  expect(prepareCopy).toHaveBeenCalledExactlyOnceWith('it')
+  expect(document.documentElement.lang).toBe('it')
+  expect(root.textContent).toContain(emergency.it.bootstrap.failed)
+  expect(localStorage.getItem('sf_lang')).toBe('fr')
+})
+
+it('continues with device languages when a legacy client cannot read the native preference', async () => {
+  localStorage.removeItem('sf_lang')
+  getLanguage.mockRejectedValueOnce(new Error('legacy bridge'))
+  vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['fr-CA'])
+  await failStartup()
+  expect(prepareCopy).toHaveBeenCalledExactlyOnceWith('fr')
+  expect(root.textContent).toContain(emergency.fr.bootstrap.failed)
+  expect(localStorage.getItem('sf_lang')).toBeNull()
 })
 
 it('shows English early failure and prepares explicit feedback locally while retaining author storage', async () => {

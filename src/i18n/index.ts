@@ -8,8 +8,8 @@ import { MessageContractError, translateForDisplay, validateMessageCatalogs } fr
 import { CORE_CATALOGS } from './resources'
 import { createLanguageController } from './state'
 import type { MessageKey, MessageParams } from './types'
-import { availableBrowserLocales, readInitialBrowserLocale } from './browser-locale'
-import { syncClientLanguage } from '../lib/platform/client-language'
+import { availableBrowserLocales, getStartupLocale } from './browser-locale'
+import { restoreCommittedClientLanguage, syncClientLanguage } from '../lib/platform/client-language'
 import { isProjectCopyLocalePrepared, prepareProjectCopyLocale } from './project-copy'
 
 export type { LangCode } from './catalog'
@@ -44,15 +44,17 @@ export async function prepareLocale(locale: LangCode): Promise<void> {
 }
 
 async function prepareNativeLanguage(locale: LangCode, isCurrent: () => boolean): Promise<void> {
-  try { await syncClientLanguage(locale) } finally {
-    // A newer request may fail while an earlier native command is still pending.
-    // Reconcile to the committed UI language; this cannot issue a model request.
-    if (!isCurrent()) await syncClientLanguage(controller.getLang())
+  try {
+    await syncClientLanguage(locale)
+  } catch (error) {
+    await restoreCommittedClientLanguage(controller.getLang())
+    throw error
   }
+  if (!isCurrent()) await restoreCommittedClientLanguage(controller.getLang())
 }
 
 const controller = createLanguageController({
-  initialLocale: readInitialBrowserLocale(),
+  initialLocale: getStartupLocale(),
   preparedLocales: SUPPORTED_LOCALES.filter(isProjectCopyLocalePrepared),
   prepare: prepareLocale,
   beforeCommit: prepareNativeLanguage,

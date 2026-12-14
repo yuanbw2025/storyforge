@@ -12,8 +12,8 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 let host: HTMLDivElement
 let root: Root
 beforeEach(() => {
-  vi.stubEnv('DEV', true)
-  window.history.replaceState(null, '', '/?i18nPreview=1')
+  vi.stubEnv('DEV', false)
+  window.history.replaceState(null, '', '/')
   setLang('zh-CN')
   host = document.createElement('div'); document.body.append(host); root = createRoot(host)
 })
@@ -40,18 +40,18 @@ function bridge(initial: ClientUpdateState) {
 it('synchronizes startup and committed languages to the native bridge, preserving the same panel and pending state', async () => {
   const state: ClientUpdateState = { platform: 'windows', currentVersion: '4.0.0', status: 'available', version: '4.0.1' }
   const f = bridge(state)
-  await act(async () => { setLang('en'); initializeLanguage(); root.render(<ClientUpdatePanel />) })
+  await act(async () => { await changeLanguage('en'); initializeLanguage(); root.render(<ClientUpdatePanel />) })
   const panel = host.querySelector('section')!
   expect(panel.getAttribute('aria-label')).toBe('Client updates')
   expect(host.textContent).toContain('Version 4.0.1 is available to download.')
   expect(f.client.setLanguage).toHaveBeenLastCalledWith({ locale: 'en' })
   expect(f.client.setLanguage).toHaveBeenCalledTimes(1)
-  await act(async () => setLang('fr'))
+  await act(async () => { await changeLanguage('fr') })
   expect(host.querySelector('section')).toBe(panel)
   expect(host.textContent).toContain(NATIVE_CLIENT_MESSAGES.fr.panelLabel)
   expect(f.client.setLanguage).toHaveBeenLastCalledWith({ locale: 'fr' })
   for (const locale of ['de', 'it', 'es'] as const) {
-    await act(async () => setLang(locale))
+    await act(async () => { await changeLanguage(locale) })
     expect(host.querySelector('section')).toBe(panel)
     expect(host.textContent).toContain(NATIVE_CLIENT_MESSAGES[locale].available.replace('{version}', '4.0.1'))
     expect(f.client.setLanguage).toHaveBeenLastCalledWith({ locale })
@@ -66,11 +66,33 @@ it('synchronizes startup and committed languages to the native bridge, preservin
 
 it('keeps the current UI language if native synchronization fails and does not retry on its own', async () => {
   const f = bridge({ platform: 'windows', currentVersion: '4.0.0', status: 'idle' })
-  await act(async () => setLang('en'))
+  await act(async () => { await changeLanguage('en') })
   f.client.setLanguage.mockRejectedValueOnce(new Error('native bridge unavailable'))
   await expect(changeLanguage('fr')).rejects.toThrow('native bridge unavailable')
   expect(getLang()).toBe('en')
   expect(f.client.setLanguage).toHaveBeenCalledTimes(2)
+  expect(f.client.check).not.toHaveBeenCalled()
+})
+
+it('keeps the last selection in the menu and storage when native writes arrive out of order', async () => {
+  const f = bridge({ platform: 'macos', currentVersion: '4.0.0', status: 'idle' })
+  let nativeLocale: LangCode = 'en'
+  let release!: () => void
+  const pending = new Promise<void>(resolve => { release = resolve })
+  f.client.setLanguage.mockImplementation(async ({ locale }) => {
+    if (locale === 'fr') await pending
+    nativeLocale = locale
+  })
+  await act(async () => { await changeLanguage('en') })
+  const older = changeLanguage('fr')
+  await vi.waitFor(() => expect(f.client.setLanguage).toHaveBeenCalledWith({ locale: 'fr' }))
+  expect(await changeLanguage('de')).toBe(true)
+  expect(nativeLocale).toBe('de')
+  release()
+  expect(await older).toBe(false)
+  expect(getLang()).toBe('de')
+  expect(localStorage.getItem('sf_lang')).toBe('de')
+  expect(nativeLocale).toBe('de')
   expect(f.client.check).not.toHaveBeenCalled()
 })
 
@@ -84,7 +106,7 @@ it('restores the committed native language when an older command finishes after 
     nativeLocale = locale
     if (locale === 'fr') await pending
   })
-  await act(async () => setLang('en'))
+  await act(async () => { await changeLanguage('en') })
   const older = changeLanguage('fr')
   await vi.waitFor(() => expect(nativeLocale).toBe('fr'))
   await expect(changeLanguage('de')).rejects.toThrow('newer native selection failed')
@@ -99,9 +121,9 @@ it('restores the committed native language when an older command finishes after 
 it('projects a legacy native failure into the current language and confines unknown original causes to a closed diagnostic', async () => {
   const base: ClientUpdateState = { platform: 'android', currentVersion: '4.0.0', status: 'error', error: NATIVE_CLIENT_MESSAGES['zh-CN'].androidNetwork }
   const f = bridge(base)
-  await act(async () => { setLang('en'); root.render(<ClientUpdatePanel />) })
+  await act(async () => { await changeLanguage('en'); root.render(<ClientUpdatePanel />) })
   expect(host.querySelector('[role=status]')?.textContent).toBe(NATIVE_CLIENT_MESSAGES.en.androidNetwork)
-  await act(async () => setLang('de'))
+  await act(async () => { await changeLanguage('de') })
   expect(host.querySelector('[role=status]')?.textContent).toBe(NATIVE_CLIENT_MESSAGES.de.androidNetwork)
   await act(async () => f.update({ ...base, error: '原始未知诊断 {untouched}' }))
   expect(host.querySelector('[role=status]')?.textContent).toBe(NATIVE_CLIENT_MESSAGES.de.unknownError)
@@ -115,11 +137,11 @@ it('retains English save-before-install protection and reprojects its failure on
   const f = bridge({ platform: 'windows', currentVersion: '4.0.0', status: 'downloaded', version: '4.0.1' })
   const unregister = registerPendingDraftFlusherV1(async () => { throw new Error('private save cause') })
   try {
-    await act(async () => { setLang('en'); root.render(<ClientUpdatePanel />) })
+    await act(async () => { await changeLanguage('en'); root.render(<ClientUpdatePanel />) })
     await act(async () => [...host.querySelectorAll('button')].find(button => button.textContent === 'Install update')!.click())
     expect(f.client.install).not.toHaveBeenCalled()
     expect(host.querySelector('[role=status]')?.textContent).toBe(NATIVE_CLIENT_MESSAGES.en.actionFailed)
-    await act(async () => setLang('es'))
+    await act(async () => { await changeLanguage('es') })
     expect(host.querySelector('[role=status]')?.textContent).toBe(NATIVE_CLIENT_MESSAGES.es.actionFailed)
     expect(host.textContent).not.toContain('private save cause')
   } finally { unregister() }
