@@ -60,7 +60,7 @@ type CreatorMediaPlanInput = { productionId: number; buildId: number; mediaRequi
     source: string; license: string; rightsBasis: TextOpenWorldCreatorMediaRightsBasisV1; rightsNote: string }
     | { mode: 'provider-generate'; maximumCostUsd: number; providerBoundAt?: number } }
 
-export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'workspace-lifecycle' | 'device-appearance' | 'device-account' | 'device-client-update' | 'device-model-config' | 'device-usage-maintenance' | 'device-cloud-backup' | 'device-community-works' | 'community-works-discovery' | 'community-lfg-discovery' | 'community-lfg-account' | 'workspace-ttrpg-online' | 'device-feedback' | 'device-prompt-assets' | 'device-workshop'
+export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'workspace-lifecycle' | 'device-appearance' | 'device-memory-workspace' | 'device-account' | 'device-client-update' | 'device-model-config' | 'device-usage-maintenance' | 'device-cloud-backup' | 'device-community-works' | 'community-works-discovery' | 'community-lfg-discovery' | 'community-lfg-account' | 'workspace-ttrpg-online' | 'device-feedback' | 'device-prompt-assets' | 'device-workshop'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 
 type RequestKey = { requestKey: string }
@@ -310,6 +310,7 @@ type LibraryKind = 'world' | 'longform' | 'short-novel' | 'screenplay' | 'comic'
 export type McpAppearanceChange = { setting: 'language'; value: 'zh-CN' | 'en' }
   | { setting: 'theme'; value: string }
   | { setting: 'workspaceOpacity'; value: number | null }
+  | { setting: 'inputArea'; key: string; value: { width: number; height: number } | null }
   | { setting: 'openTablePreview'; value: boolean }
   | { setting: 'narrationRate'; value: number }
   | { setting: 'narratorVoice'; value: import('../../src/lib/ttrpg/narration-listening-preferences').TtrpgNarratorVoiceV1 }
@@ -419,6 +420,8 @@ export interface McpToolArguments {
   storyforge_project_folder_missing_chapters_delete: RequestKey & { expectedPlanHash: string; recoverOperationId?: string }
   storyforge_library_open: RequestKey & { itemType: 'work' | 'world'; itemId: number; workspaceUid: string;
     expectedUpdatedAt: number; destination?: 'workbench' | 'versions' }
+  storyforge_device_memory_workspace_get: Record<string, never>
+  storyforge_device_memory_workspace_set: RequestKey & ExpectedRevision & { enabled: boolean }
   storyforge_device_appearance_get: Record<string, never>
   storyforge_device_appearance_set: RequestKey & { expectedRevision: string; change: McpAppearanceChange }
   storyforge_device_account_status: Record<string, never>

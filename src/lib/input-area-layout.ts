@@ -91,6 +91,17 @@ function readBoxes(storage: LayoutStorage | null): Partial<Record<InputAreaLayou
     return result
   } catch { return null }
 }
+export function readInputAreaPreferencesV1() {
+  const boxes = readBoxes(browserStorage())
+  return { persistable: boxes !== null, boxes: boxes ?? {} }
+}
+
+const resizeListeners = new Set<(key: InputAreaLayoutKeyV1) => void>()
+export function onInputAreaResizeV1(listener: (key: InputAreaLayoutKeyV1) => void) {
+  resizeListeners.add(listener)
+  return () => { resizeListeners.delete(listener) }
+}
+
 export function readInputAreaBoxV1(key?: InputAreaLayoutKeyV1, storage?: LayoutStorage | null): { box: InputAreaDesiredBoxV1 | null; persistable: boolean } {
   if (!isInputAreaLayoutKeyV1(key)) return { box: null, persistable: false }
   const boxes = readBoxes(storage === undefined ? browserStorage() : storage)
@@ -111,5 +122,6 @@ export function saveInputAreaBoxV1(key: InputAreaLayoutKeyV1 | undefined, box: I
     else delete boxes[key]
     if (Object.keys(boxes).length) target.setItem(INPUT_AREA_STORAGE_KEY_V1, JSON.stringify({ version: 1, boxes }))
     else target.removeItem(INPUT_AREA_STORAGE_KEY_V1)
+    if (storage === undefined) for (const listener of resizeListeners) listener(key)
   } catch { /* Optional display preference: current session remains usable. */ }
 }

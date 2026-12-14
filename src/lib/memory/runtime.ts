@@ -10,12 +10,20 @@ export function isMemoryEngineeringRuntimeEnabledV1(): boolean {
   }
 }
 
+const listeners = new Set<(enabled: boolean) => void>()
+export function onMemoryEngineeringRuntimeChangeV1(listener: (enabled: boolean) => void) {
+  listeners.add(listener)
+  return () => { listeners.delete(listener) }
+}
+
 export function setMemoryEngineeringRuntimeEnabledV1(enabled: boolean): void {
   try {
     globalThis.localStorage?.setItem(
       MEMORY_ENGINEERING_RUNTIME_STORAGE_KEY_V1,
       enabled ? 'enabled' : 'disabled',
     )
+    const actual = isMemoryEngineeringRuntimeEnabledV1()
+    for (const listener of listeners) listener(actual)
   } catch {
     // The caller still requires an explicit folder selection and user gesture.
   }

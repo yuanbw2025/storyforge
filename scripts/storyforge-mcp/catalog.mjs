@@ -7,6 +7,7 @@ const imports = ['project-import']
 const creation = ['project-create']
 const library = ['library']
 const appearance = ['device-appearance']
+const memoryPreference = ['device-memory-workspace']
 const clientAccount = ['device-account']
 const clientUpdate = ['device-client-update']
 const modelConfig = ['device-model-config']
@@ -20,7 +21,7 @@ const onlineTabletop = ['workspace-ttrpg-online']
 const feedback = ['device-feedback']
 const promptAssets = ['device-prompt-assets']
 const workshop = ['device-workshop']
-export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...clientAccount, ...clientUpdate, ...modelConfig, ...usageMaintenance, ...cloudBackup, ...communityWorks, ...communityGallery, ...communityRecruitment, ...onlineTabletop, ...feedback, ...promptAssets, ...workshop])
+export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...memoryPreference, ...clientAccount, ...clientUpdate, ...modelConfig, ...usageMaintenance, ...cloudBackup, ...communityWorks, ...communityGallery, ...communityRecruitment, ...onlineTabletop, ...feedback, ...promptAssets, ...workshop])
 const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)
 const usageClearTarget = z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('device') }),
   z.strictObject({ kind: z.literal('project'), projectId: id })])
@@ -979,6 +980,8 @@ const appearanceChange = z.discriminatedUnion('setting', [
   z.strictObject({ setting: z.literal('language'), value: z.enum(['zh-CN', 'en']) }),
   z.strictObject({ setting: z.literal('theme'), value: z.string().min(1).max(100) }),
   z.strictObject({ setting: z.literal('workspaceOpacity'), value: z.number().int().min(0).max(100).nullable() }),
+  z.strictObject({ setting: z.literal('inputArea'), key: z.string().min(1).max(110),
+    value: z.strictObject({ width: z.number().int().min(160).max(4096), height: z.number().int().min(64).max(2048) }).nullable() }),
   z.strictObject({ setting: z.literal('openTablePreview'), value: z.boolean() }),
   z.strictObject({ setting: z.literal('narrationRate'), value: z.number().min(0.75).max(1.25) }),
   z.strictObject({ setting: z.literal('narratorVoice'), value: z.enum(['qwen.uncle_fu', 'qwen.serena', 'melo.zh']) }),
@@ -1402,11 +1405,16 @@ const registry = Object.freeze({
   storyforge_project_folder_missing_chapters_delete: tool(lifecycle, 'Confirm deletion of the chapters missing from the bound folder',
     'Use the plan hash from project_folder_check. The author reviews the exact chapters, preserves the native trash copies, and approves deletion and folder sync. If only folder sync remains, request a fresh plan and provide the original recoverOperationId.',
     { requestKey, expectedPlanHash: hash, recoverOperationId: opId.optional() }, { destructiveHint: true }),
+  storyforge_device_memory_workspace_get: tool(memoryPreference, 'Read the local memory workspace switch',
+    'Read the device preference only. Does not inspect a directory or grant file access.', {}, { readOnlyHint: true }),
+  storyforge_device_memory_workspace_set: tool(memoryPreference, 'Enable or disable the local memory workspace',
+    'Ask the author to change the device-wide switch. Reading, syncing or restoring files requires separate actions.',
+    { requestKey, expectedRevision: hash, enabled: z.boolean() }, { destructiveHint: true }),
   storyforge_device_appearance_get: tool(appearance, 'Read the device’s StoryForge appearance',
     'Read native language, theme, workspace opacity, editor typography, local AVG reader settings, tabletop preview and narration choices.',
     {}, { readOnlyHint: true }),
   storyforge_device_appearance_set: tool(appearance, 'Update a StoryForge appearance preference',
-    'Request one local preference using the current revision. AVG reader volumes use 0–1, textSpeed 1–200 and autoDelayMs 0–5000 or null. Tabletop preview only reveals experimental tools. Playback never starts. Use null for the theme opacity default or an empty value for an editor typography default.',
+    'Request one local preference using the current revision. For inputArea choose a listed field/role key and desired pixel size, or null to reset. AVG reader volumes use 0–1, textSpeed 1–200 and autoDelayMs 0–5000 or null. Tabletop preview only reveals experimental tools. Playback never starts. Use null for the theme opacity default or an empty value for an editor typography default.',
     { requestKey, expectedRevision: hash, change: appearanceChange }, { destructiveHint: true }),
   storyforge_device_account_status: tool(clientAccount, 'Read the native StoryForge account window state',
     'Read the sign-in state and whether the native login form or an existing local workbench is available in this window.',

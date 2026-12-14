@@ -3,6 +3,9 @@ import { readTtrpgOpenPreviewEnabledV1, saveTtrpgOpenPreviewEnabledV1 } from '..
 import { readTtrpgNarratorVoiceV1, readTtrpgNarrationRateV1, saveTtrpgNarratorVoiceV1, saveTtrpgNarrationRateV1,
   TTRPG_NARRATOR_VOICES_V1, TTRPG_NARRATION_RATES_V1 } from '../ttrpg/narration-listening-preferences'
 import { loadAvgReaderPreferencesV1, saveAvgReaderPreferencesV1 } from '../avg/reader-preferences'
+import { INPUT_AREA_FIELDS_V1, INPUT_AREA_ROLES_V1, isInputAreaLayoutKeyV1, readInputAreaPreferencesV1,
+  saveInputAreaBoxV1, type InputAreaDesiredBoxV1 } from '../input-area-layout'
+import { isMemoryEngineeringRuntimeEnabledV1, setMemoryEngineeringRuntimeEnabledV1 } from '../memory/runtime'
 import { getLang, setLang } from '../../i18n'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { EDITOR_TYPOGRAPHY_OPTIONS, loadEditorTypography, saveEditorTypography } from '../editor-typography'
@@ -18,7 +21,7 @@ type AppearanceRequest = McpToolArguments['storyforge_device_appearance_set']
 function readDeviceAppearance() {
   const theme = getStoryForgeTheme()
   return { language: getLang(), theme, workspaceOpacity: supportsThemeWorkspaceOpacity(theme) ? getThemeWorkspaceOpacity() : null,
-    editorTypography: loadEditorTypography(), openTablePreview: readTtrpgOpenPreviewEnabledV1(),
+    editorTypography: loadEditorTypography(), inputArea: readInputAreaPreferencesV1(), openTablePreview: readTtrpgOpenPreviewEnabledV1(),
     openTablePreviewForced: import.meta.env.VITE_ENABLE_TTRPG_OPEN_PREVIEW === '1',
     narratorVoice: readTtrpgNarratorVoiceV1(), narrationRate: readTtrpgNarrationRateV1(), avgReader: loadAvgReaderPreferencesV1() }
 }
@@ -27,6 +30,7 @@ export async function describeMcpAppearance() {
   const state = readDeviceAppearance()
   return {
     ...state, revision: await hashCanonicalValue(state),
+    inputAreaKeys: INPUT_AREA_FIELDS_V1.flatMap(field => INPUT_AREA_ROLES_V1.map(role => field + '/' + role)),
     languages: Object.entries(labels).map(([id, name]) => ({ id, name })),
     themes: THEME_OPTIONS.map(({ id, name, group }) => ({ id, name, group, workspaceOpacity: supportsThemeWorkspaceOpacity(id) })),
     narratorVoices: TTRPG_NARRATOR_VOICES_V1, narrationRates: TTRPG_NARRATION_RATES_V1,
@@ -36,6 +40,13 @@ export async function describeMcpAppearance() {
 
 function appearanceValue(state: ReturnType<typeof readDeviceAppearance>, change: McpAppearanceChange) {
   switch (change.setting) {
+    case 'inputArea': {
+      const { key, value } = change
+      if (!isInputAreaLayoutKeyV1(key)) throw new McpActionError('invalid_input', 'Select a registered input area field and role.')
+      if (!state.inputArea.persistable) throw new McpActionError('not_available', 'The current input preference store cannot be updated.')
+      const size = (box?: InputAreaDesiredBoxV1 | null) => key + ' · ' + (box ? box.width + ' × ' + box.height : 'auto')
+      return { current: size(state.inputArea.boxes[key]), desired: size(value) }
+    }
     case 'openTablePreview':
       if (state.openTablePreviewForced) throw new McpActionError('not_available', 'The preview is enabled by this build.')
       return { current: String(state.openTablePreview), desired: String(change.value) }
@@ -76,6 +87,30 @@ async function assertAppearanceRevision(state: ReturnType<typeof readDeviceAppea
   }
 }
 
+type MemoryPreference = McpToolArguments['storyforge_device_memory_workspace_set']
+export async function readMcpMemoryPreference() {
+  const enabled = isMemoryEngineeringRuntimeEnabledV1()
+  return { enabled, revision: await hashCanonicalValue({ enabled }) }
+}
+export async function previewMcpMemoryPreference(input: MemoryPreference) {
+  const before = await readMcpMemoryPreference()
+  if (before.revision !== input.expectedRevision || before.enabled !== isMemoryEngineeringRuntimeEnabledV1()) {
+    throw new McpActionError('conflict', 'Read the current memory workspace switch again.')
+  }
+  return { current: String(before.enabled), desired: String(input.enabled), setting: 'memoryWorkspace' as const, typographyProperty: undefined }
+}
+export async function setMcpMemoryPreference(auth: McpAuthorization, input: MemoryPreference) {
+  const { current } = await previewMcpMemoryPreference(input)
+  assertMcpAuthorization(auth)
+  if (auth.capability !== 'device-memory-workspace' || current !== String(isMemoryEngineeringRuntimeEnabledV1())) {
+    throw new McpActionError('conflict', 'Check the current grant and memory workspace switch.')
+  }
+  setMemoryEngineeringRuntimeEnabledV1(input.enabled)
+  const actual = await readMcpMemoryPreference()
+  if (actual.enabled !== input.enabled) throw new McpActionError('not_available', 'The memory workspace preference could not be saved.')
+  return actual
+}
+
 export async function previewMcpAppearance(input: AppearanceRequest) {
   const state = readDeviceAppearance()
   await assertAppearanceRevision(state, input.expectedRevision)
@@ -90,6 +125,10 @@ export async function setMcpAppearance(auth: McpAuthorization, input: Appearance
   const choice = appearanceValue(state, change)
   assertMcpAuthorization(auth)
   switch (change.setting) {
+    case 'inputArea':
+      if (!isInputAreaLayoutKeyV1(change.key)) throw new McpActionError('invalid_input', 'Select a registered input area.')
+      saveInputAreaBoxV1(change.key, change.value)
+      break
     case 'openTablePreview': saveTtrpgOpenPreviewEnabledV1(change.value); break
     case 'narratorVoice': saveTtrpgNarratorVoiceV1(change.value); break
     case 'narrationRate': saveTtrpgNarrationRateV1(change.value); break
@@ -104,8 +143,9 @@ export async function setMcpAppearance(auth: McpAuthorization, input: Appearance
   }
   const actual = readDeviceAppearance()
   const value = change.setting === 'editorTypography' ? actual.editorTypography[change.property]
-    : change.setting === 'avgReader' ? actual.avgReader[change.property] : actual[change.setting]
-  if ((change.setting !== 'workspaceOpacity' || change.value !== null) && value !== change.value) {
+    : change.setting === 'avgReader' ? actual.avgReader[change.property]
+      : change.setting === 'inputArea' ? actual.inputArea.boxes[change.key] ?? null : actual[change.setting]
+  if ((change.setting !== 'workspaceOpacity' || change.value !== null) && (canonicalStringify(value) !== canonicalStringify(change.value) || (change.setting === 'inputArea' && !actual.inputArea.persistable))) {
     throw Error('The selected appearance preference could not be read back.')
   }
   return { ...actual, revision: await hashCanonicalValue(actual), setting: change.setting, typographyProperty: choice.typographyProperty, value }

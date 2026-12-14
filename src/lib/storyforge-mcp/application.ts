@@ -21,7 +21,7 @@ import type { WorldPackageManifest } from '../types/world-sharing'
 import { indicateMapChanged } from '../world-map/update-events'
 import { trackDesktopMcpApproval, type McpAuthorWindow } from './author-window'
 import type { describeMcpTextChanges } from './author-text'
-import type { previewMcpAppearance } from './appearance'
+import type { previewMcpAppearance, previewMcpMemoryPreference } from './appearance'
 import type { McpModelConnectionDraft, McpModelSettingsReview } from './model-settings'
 import type { McpUsageClearReview } from './usage-clear'
 import type { McpGitHubConnectionDraft, PreparedMcpDeviceCloudBackupControl } from './device-cloud-backup'
@@ -462,7 +462,7 @@ interface PendingRequest {
   model?: Awaited<ReturnType<typeof captureMcpModel>>
   chatVisualModel?: Awaited<ReturnType<typeof import('./chat-visuals').prepareMcpChatVisualGeneration>>['model']
   chatReviewer?: Awaited<ReturnType<typeof captureMcpModel>>
-  appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
+  appearance?: Awaited<ReturnType<typeof previewMcpAppearance | typeof previewMcpMemoryPreference>>
   account?: McpAccountReview
   clientUpdate?: McpClientUpdateReview
   liveEditor?: PreparedMcpLiveChapterEditor
@@ -860,7 +860,7 @@ export interface McpApproval {
   ttrpgScripted?: TtrpgScriptedConsent
   ttrpgCampaignProposal?: TtrpgCampaignProposalConsent
   ttrpgSave?: TtrpgSaveConsent
-  appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
+  appearance?: Awaited<ReturnType<typeof previewMcpAppearance | typeof previewMcpMemoryPreference>>
   account?: McpAccountReview
   clientUpdate?: McpClientUpdateReview
   liveEditor?: PreparedMcpLiveChapterEditor['review']
@@ -1675,6 +1675,11 @@ export class McpApplication {
           const { readMcpWorkspaceFolderCheck } = await import('./folder-sync')
           const folderOwner = owner ?? await readAuthorizedWorkspace(this.auth)
           result = { state: 'available', result: (await readMcpWorkspaceFolderCheck(folderOwner, this.auth)).status }
+          break
+        }
+        case 'storyforge_device_memory_workspace_get': {
+          const { readMcpMemoryPreference } = await import('./appearance')
+          result = { state: 'available', result: await readMcpMemoryPreference() }
           break
         }
         case 'storyforge_device_appearance_get': {
@@ -6132,6 +6137,10 @@ export class McpApplication {
         pending.folderReviewPaths = report.plan.items.filter(item => writes ? selected.includes(item.changeKind) : item.changeKind !== 'clean')
           .map(item => item.relativePath)
       }
+    }
+    if (command.name === 'storyforge_device_memory_workspace_set') {
+      const { previewMcpMemoryPreference } = await import('./appearance')
+      pending.appearance = await previewMcpMemoryPreference(command.args)
     }
     if (command.name === 'storyforge_device_appearance_set') {
       const { previewMcpAppearance } = await import('./appearance')
@@ -11222,6 +11231,10 @@ export class McpApplication {
       const result = await copyMcpWorkshopWorkflow(this.auth, command.args.toolName, pending.workshopWorkflow, row)
       await this.navigateToNativeView(result.path)
       return { state: 'committed', result }
+    }
+    if (command.name === 'storyforge_device_memory_workspace_set') {
+      const { setMcpMemoryPreference } = await import('./appearance')
+      return { state: 'committed', result: await setMcpMemoryPreference(this.auth, command.args) }
     }
     if (command.name === 'storyforge_device_appearance_set') {
       const { setMcpAppearance } = await import('./appearance')

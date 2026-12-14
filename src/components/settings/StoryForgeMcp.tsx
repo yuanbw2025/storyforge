@@ -81,6 +81,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_node_run_control: '暂停或取消原生活动节点运行',
   storyforge_ttrpg_online_room_manage: '确认在线跑团邀请或主持权交接',
   storyforge_library_open: '打开选定的作品或世界',
+  storyforge_device_memory_workspace_set: '启停本机记忆工作区（所有项目）',
   storyforge_device_appearance_set: '更改本机 StoryForge 外观',
   storyforge_device_account_control: '确认本机账号操作',
   storyforge_device_update_control: '确认客户端更新操作',
@@ -954,6 +955,7 @@ const LOCAL_GRANT_TITLES: Partial<Record<McpGrantScope, { zh: string; en: string
   library: { zh: '本机作品与世界列表', en: 'Local library' },
   'project-create': { zh: '创建新工作区', en: 'Create a workspace' },
   'project-import': { zh: '导入新工作区', en: 'Import a new workspace' },
+  'device-memory-workspace': { zh: '本机记忆工作区启停', en: 'Local memory workspace switch' },
   'device-appearance': { zh: '本机外观、阅读与跑团试用设置', en: 'Device appearance, reading and tabletop preview' },
   'device-model-config': { zh: '本机模型连接与预设', en: 'Local model connections and presets' },
   'device-account': { zh: '本机登录和账号', en: 'Local sign-in and account' },
@@ -1037,6 +1039,8 @@ const APPEARANCE_NAMES = {
   language: { zh: '语言', en: 'Language' },
   theme: { zh: '主题外观', en: 'Theme' },
   workspaceOpacity: { zh: '工作区底板不透明度', en: 'Workspace opacity' },
+  inputArea: { zh: '长篇输入框尺寸偏好', en: 'Longform input size preference' },
+  memoryWorkspace: { zh: '本机所有项目的记忆工作区开关，目录读取、恢复和同步另行确认', en: 'Device-wide memory workspace switch. Reading, restoring and syncing require separate approval.' },
   openTablePreview: { zh: '开放跑团试用（实验性，仅显示入口）', en: 'Experimental tabletop preview (visibility only)' },
   narratorVoice: { zh: '新旁白声线', en: 'Voice for new narration' },
   narrationRate: { zh: '旁白播放语速', en: 'Narration playback speed' },
@@ -5692,6 +5696,9 @@ export function StoryForgeMcpSettings({ project, accountOnly = false }: { projec
         </button>
         <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('project-create') }}>
           {zh ? '授权创建新工作区' : 'Authorize workspace creation'}
+        </button>
+        <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-memory-workspace') }}>
+          {zh ? '授权启停本机记忆工作区' : 'Authorize the local memory workspace switch'}
         </button>
         <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-appearance') }}>
           {zh ? '授权调整本机外观、阅读与跑团试用设置' : 'Authorize appearance, reader and tabletop preview settings'}
