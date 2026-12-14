@@ -12469,7 +12469,7 @@
     },
     {
       "file": "src/lib/product-production/in-app-browser-performance-lab.ts",
-      "contentHash": "08cec36d650d9b09a2bb30b07c12ae4cf000ae3f0d28ddf57b64019ae1816532",
+      "contentHash": "3e68999d9fafb022e61eba9f6dd126a1c2c11b87ebc4c6d0d4a5fbd5ccbc71e3",
       "literalHash": "13fb830d6935702992c1f408d146a7e5967b5928148fd54be014a20fc15922bc",
       "count": 1,
       "category": "machine-contract",
@@ -12797,7 +12797,7 @@
     },
     {
       "file": "src/lib/editor/authoring-markdown-view.ts",
-      "contentHash": "cb174d26e336d8e216fe1c8b4c455bf8c573afd7124644746e7d46d87b86eaef",
+      "contentHash": "e3ead03ab893a2421501bb682b1707bc2dca20124a2fed03da9ec720eef259c5",
       "literalHash": "0ab4b2c43447e27df3bdd80097e340991b09a7088b4d1495ccd8558742dafeb9",
       "count": 1,
       "category": "machine-contract",
