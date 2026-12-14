@@ -3,8 +3,8 @@ import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser
 import {useTranslation as useSfHelperLocale} from "../../i18n"
 import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
-import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { preserveProjectUiMessage, useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import TextOpenWorldNovelWorldDraft from './TextOpenWorldNovelWorldDraft'
@@ -80,9 +80,8 @@ function formatCount(value: number): string {
   return new Intl.NumberFormat(getSfDisplayLocale()).format(value)
 }
 
-function safeError(cause: unknown, fallback: string): string {
-  if (!(cause instanceof Error) || !cause.message.trim()) return fallback
-  return cause.message.replace(/^\[[^\]]+\]\s*/, '').slice(0, 300)
+function safeError(cause: unknown, fallback: ProjectCopyText) {
+  return preserveProjectUiMessage(cause, cause instanceof Error && cause.message.trim() ? cause.message : fallback)
 }
 
 function stableHandoffJson(value: ProductProductionHandoffV1 | null | undefined): string {
@@ -198,7 +197,8 @@ const CAPABILITY_STATUS_LABELS: Record<string, string> = {
     : `kind:${props.initialSourceKind ?? ''}`
   const [sourceKind, setSourceKind] = useState<CreatorSourceKindV1>(initialKind)
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useSfProjectMessageState('')
+  const [sourceError, setError] = useSfProjectMessageState('')
+  const error = sourceError.replace(/^\[[^\]]+\]\s*/, '').slice(0, 300)
   const [worldSources, setWorldSources] = useState<TextOpenWorldCreatorWorldSourceCandidateV1[] | null>(null)
   const [selectedWorldId, setSelectedWorldId] = useState<string | null>(null)
   const [worldPreview, setWorldPreview] = useState<TextOpenWorldCreatorWorldSourceCandidateV1 | null>(null)
@@ -279,7 +279,7 @@ const CAPABILITY_STATUS_LABELS: Record<string, string> = {
         }
       } catch (cause) {
         if (generation !== requestGeneration.current) return
-        setError(safeError(cause, '来源暂时无法核验，请稍后重试。'))
+        setError(safeError(cause, new ProjectCopyText("/source_b3c524a0200b958cb0cebd6f", '来源暂时无法核验，请稍后重试。')))
       } finally {
         if (generation === requestGeneration.current) setLoading(false)
       }
@@ -307,7 +307,7 @@ const CAPABILITY_STATUS_LABELS: Record<string, string> = {
       if (generation === requestGeneration.current) setWorldPreview(inspected)
     } catch (cause) {
       if (generation === requestGeneration.current) {
-        setError(safeError(cause, '世界版本核验失败，请重新选择。'))
+        setError(safeError(cause, new ProjectCopyText("/source_002984eb677517c4ab4c9bd2", '世界版本核验失败，请重新选择。')))
       }
     } finally {
       if (generation === requestGeneration.current) setLoading(false)
