@@ -1,3 +1,4 @@
+import { creativeIssueText } from '../../i18n/creative-issues'
 import type { CreativeArtifactV1 } from '../../lib/agent/creative-reliability'
 import type { NarrativeBriefV1 } from '../../lib/agent/narrative-brief'
 import { useTranslation } from '../../i18n'
@@ -121,7 +122,7 @@ export default function CreativeArtifactSummary({
           <summary className="cursor-pointer">{t('issueCount', { count: artifact.issues.length })}</summary>
           <ul className="mt-1 list-disc space-y-0.5 pl-4">
             {artifact.issues.slice(0, 8).map((issue, index) => (
-              <li key={`${issue.code}:${issue.path}:${index}`}>{issue.message}</li>
+              <li key={`${issue.code}:${issue.path}:${index}`}>{creativeIssueText(lang, issue)}</li>
             ))}
           </ul>
         </details>

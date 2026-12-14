@@ -1,3 +1,4 @@
+import { creativeIssueSummary, creativeIssueText } from '../../src/i18n/creative-issues'
 import { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router'
@@ -26,7 +27,7 @@ import legacy from '../fixtures/i18n/master-detail-legacy-v1.json'
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 let root: ReturnType<typeof createRoot>, host: HTMLDivElement
 beforeEach(async () => {
-  vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1'); setLang('zh-CN')
+  window.history.replaceState(null, '', '/'); setLang('zh-CN')
   await db.delete(); await db.open()
   host = document.createElement('div'); document.body.append(host); root = createRoot(host)
   vi.stubGlobal('fetch', vi.fn(() => { throw Error('MASTER_DETAIL_TEST_FORBIDS_NETWORK') }))
@@ -115,6 +116,45 @@ it.each(SUPPORTED_LOCALES)('%s renders owned error identities natively and retai
   expect(host.querySelector('[role=alert] p')?.textContent).toBe(displayMasterUI(locale, 'operationFailed'))
   expect(host.querySelector('details')?.open).toBe(false)
   expect(host.querySelector('[data-i18n-original-diagnostic=master]')?.textContent).toBe(error.message)
+})
+
+it('updates software validation reasons on the same artifact and keeps authored and external text intact', async () => {
+  const name = '作者“原文” {p0} / Chapter'
+  const reason = '外部诊断 {p1}'
+  const issue = (code: string, message: string) => ({ version: 1, code, message, path: '$', severity: 'warning',
+    disposition: 'advisory', suggestedAction: 'none', evidenceRefs: [], deterministic: true })
+  const artifact = parseCreativeArtifactV1({
+    version: 1, policyVersion: 'creative-reliability-v1', qualityMode: 'balanced', status: 'usable-with-warnings',
+    originalText: name, editableText: name, validFragments: [], rejectedFragments: [], assumptions: [], canonEvidenceRefs: [],
+    callEvidence: [{ version: 1, callIndex: 1, purpose: 'generate', status: 'succeeded', provider: 'fixture', model: 'fixture', usageSource: 'provider', inputTokens: 1000, outputTokens: 200, totalTokens: 1200, latencyMs: 1234, estimatedCostUsd: 0.000123, outputHash: null }], repair: null,
+    issues: [
+      issue('story-arc-duplicate-name', `当前作品已存在故事线“${name}”。`),
+      issue('outline-count-exceeded', '本轮只允许 3 项，候选包含 15 项。请删除多余项后再采纳。'),
+      issue('story-arc-empty-response', '模型没有返回故事线内容。'),
+      issue('creative-repair-pre-dispatch-cancelled', `未发送定向修复；已保留首次产物。${reason}`),
+    ],
+  })
+  const original = JSON.stringify(artifact)
+  const summary = creativeIssueSummary(artifact.issues)
+  expect(String(summary)).toBe(artifact.issues.map(issue => issue.message).join('；'))
+  await act(async () => { root.render(<CreativeArtifactSummary artifact={artifact} />) })
+  const results = new Set<string>()
+  for (const locale of SUPPORTED_LOCALES) {
+    await act(async () => { await changeLanguage(locale) })
+    const lines = [...host.querySelectorAll('li')].map(item => item.textContent!)
+    expect(lines).toHaveLength(4)
+    expect(lines[0]).toContain(name)
+    expect(lines[1]).toContain('15')
+    expect(lines[3]).toContain(reason)
+    if (locale === 'en') expect(lines[2]).toBe('The model returned no storyline content.')
+    if (locale !== 'zh-CN') expect(lines.join('').replace(name, '').replace(reason, '')).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+    results.add(lines.join(''))
+    expect(creativeIssueText(locale, {code:'external', message:artifact.issues[0].message})).toBe(artifact.issues[0].message)
+    expect(creativeIssueText(locale, {code:'story-arc-duplicate-name', message:reason})).toBe(reason)
+    if (typeof summary !== 'string') for (const line of lines) expect(summary.formatNative(locale)).toContain(line)
+  }
+  expect(results.size).toBe(SUPPORTED_LOCALES.length)
+  expect(JSON.stringify(artifact)).toBe(original)
 })
 
 it.each(SUPPORTED_LOCALES)('%s renders plural evidence and the stated USD estimate without mutating saved artifact text or amounts', async locale => {

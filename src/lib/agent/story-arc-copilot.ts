@@ -1,3 +1,4 @@
+import { creativeIssueSummary } from '../../i18n/creative-issues'
 import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -1325,7 +1326,7 @@ async function adoptCandidates(input: {
     if (current.serialized !== input.snapshot.serialized) throw new StoryArcCopilotStaleError()
     const issues = candidateIssues(input.candidates, current, 'mixed', mutation)
       .filter(issue => issue.code !== 'story-arc-kind-mismatch')
-    if (issues.length) throw new Error(issues.map(issue => issue.message).join('；'))
+    if (issues.length) throw new LocalizedFailure(creativeIssueSummary(issues))
     const projectionMetadata = storyArcIntentProjectionMetadataV1({
       intent: input.snapshot.storyIntent,
       producerRunId: input.producerRunId,
@@ -1733,7 +1734,7 @@ export function createStoryArcCopilotNode(
       if (current.serialized !== input.snapshot.serialized) throw new StoryArcCopilotStaleError()
       const candidates = input.mutation.stageEvents ? assertStoryArcStageEventCandidatesV1(output, current, input.mutation) : parseStoryArcCandidateDraftForMutationV1(JSON.stringify(output), current, input.mutation)
       const issues = candidateIssues(candidates, current, input.kind, input.mutation)
-      if (issues.length) throw new Error(issues.map(issue => issue.message).join('；'))
+      if (issues.length) throw new LocalizedFailure(creativeIssueSummary(issues))
       return saveCandidates(candidates)
     },
   }

@@ -1,3 +1,4 @@
+import { creativeIssueSummary } from '../../i18n/creative-issues'
 import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
@@ -396,7 +397,7 @@ async function adoptCandidate(input: {
     )
     if (current.serialized !== input.snapshot.serialized) throw new OutlineCopilotStaleError()
     const issues = candidateIssues(input.items, { ...current, maxItems: input.snapshot.maxItems })
-    if (issues.length) throw new Error(issues.map(issue => issue.message).join('；'))
+    if (issues.length) throw new LocalizedFailure(creativeIssueSummary(issues))
     const result = await adoptGeneratedOutlineItems({
       projectId: input.projectId,
       workspaceScope,

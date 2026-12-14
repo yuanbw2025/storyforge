@@ -1,3 +1,4 @@
+import { creativeIssueText } from '../../i18n/creative-issues'
 import { useTranslation } from '../../i18n'
 import { masterUITranslator, masterDomainLabels } from '../../i18n/master-ui'
 import { formatNumber } from '../../i18n/format'
@@ -579,7 +580,7 @@ export default function ChatCopilotPanel({
               {candidate.payload.creativeArtifact &&
                 !creativeArtifactCanAdoptV1(candidate.payload.creativeArtifact) && (
                   <p role="status" className="mt-2 text-xs text-warning">
-                    {t('candidateNeedsChanges', { reasons: candidate.payload.creativeArtifact.issues.map(issue => issue.message).join(t('listSeparator')) || t('seeQualityReasons') })}
+                    {t('candidateNeedsChanges', { reasons: candidate.payload.creativeArtifact.issues.map(issue => creativeIssueText(lang, issue)).join(t('listSeparator')) || t('seeQualityReasons') })}
                   </p>
                 )}
               <div className="agent-candidate-actions mt-3 flex justify-end gap-2">
