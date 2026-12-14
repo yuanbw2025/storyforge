@@ -420,14 +420,14 @@
       ],
       "prerequisiteRule": "02、03",
       "acceptance": "第 9.1 节全部公共表面/状态覆盖，后台及懒加载弹窗无漏译",
-      "status": "in-progress",
+      "status": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "evidence": [
         {
@@ -453,11 +453,28 @@
         "tests/regression/R-I18N-language-ui.test.tsx",
         "tests/regression/R-I18N-workflow-localization-ui.test.tsx",
         "tests/regression/R-I18N-usage-and-backup-ui.test.tsx",
-        "tests/regression/R-I18N-prompt-parameter-ui.test.tsx"
+        "tests/regression/R-I18N-prompt-parameter-ui.test.tsx",
+        "tests/regression/R-I18N-home-language-switch.test.tsx",
+        "tests/regression/R-I18N-home-search.test.tsx",
+        "tests/regression/R-I18N-settings-resource-captions.test.tsx",
+        "tests/regression/R-I18N-prompt-library-ui.test.tsx",
+        "tests/regression/R-I18N-prompt-initialization-ui.test.tsx",
+        "tests/regression/R-I18N-registry-caption-surfaces.test.tsx",
+        "tests/regression/R-I18N-bootstrap.test.ts",
+        "scripts/desktop/language.test.mjs",
+        "android/app/src/test/java/com/storyforge/client/ClientLanguageTest.java",
+        "tests/regression/R-I18N-client-ui.test.tsx",
+        "scripts/desktop/file-system-permissions.test.mjs",
+        "scripts/i18n/check-changed-source.test.mjs",
+        "scripts/quality/check-merge-scope.test.mjs",
+        "tests/regression/R-I18N-community-catalog-ui.test.tsx",
+        "tests/regression/R-TTRPG4H-session-route-recovery.test.tsx",
+        "tests/regression/R-SFQA098-099-chapter-review-ui.test.tsx",
+        "tests/regression/R-I18N-product-production-ui.test.tsx",
+        "tests/regression/R-I18N-upper-product-navigation.test.tsx",
+        "tests/regression/R-I18N-product-direction.test.ts"
       ],
-      "openIssues": [
-        "The checked source changes do not establish coverage of the entire shared interface on all clients."
-      ]
+      "openIssues": []
     },
     {
       "id": "I18N-08",
@@ -469,14 +486,14 @@
       ],
       "prerequisiteRule": "05、06、07",
       "acceptance": "第 9 节长篇全链及隐藏操作、下游、导出六语言通过",
-      "status": "in-progress",
+      "status": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "evidence": [
         {
@@ -531,7 +548,11 @@
         "scripts/i18n/project-shared-captions.test.mjs",
         "tests/regression/R-I18N-editor-ui.test.tsx",
         "tests/regression/R-EDITOR7-save-and-history.test.tsx",
-        "tests/regression/R-I18N-registered-source-labels.test.ts"
+        "tests/regression/R-I18N-registered-source-labels.test.ts",
+        "tests/regression/R-I18N-longform-navigation.test.tsx",
+        "tests/regression/R-I18N-longform-start-plan.test.ts",
+        "tests/regression/R-I18N-chapter-request-v2.test.ts",
+        "tests/regression/R-I18N-chapter-organization-run.test.ts"
       ],
       "openIssues": []
     },
@@ -735,14 +756,14 @@
       ],
       "prerequisiteRule": "05、06、07",
       "acceptance": "所有模块、封存/出口/导入全覆盖；版本/hash/权限原样可核对",
-      "status": "in-progress",
+      "status": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "evidence": [
         {
@@ -751,7 +772,13 @@
           "result": "Actual outer click/template capture and3shared candidate components/native errors integrated.208files3137pass9existingcalibrationSkip+68Node;6languages24sourceviews;10originalhistory+1source/1productionreview flows.WholeHistory product and project remain pending."
         },
         "tests/regression/R-I18N-world-shell.test.tsx",
-        "tests/regression/R-I18N-world-group-requests.test.ts"
+        "tests/regression/R-I18N-world-group-requests.test.ts",
+        "tests/regression/R-SFQA118-worldview-visible-candidate.test.tsx",
+        "tests/regression/R-I18N-master-details.test.tsx",
+        "tests/regression/R-I18N-world-field-ui-cold.test.ts",
+        "tests/regression/R-I18N-world-field-runtime.test.ts",
+        "tests/regression/R-I18N-world-history-integration.test.ts",
+        "tests/regression/R-I18N-map-paint-copy.test.ts"
       ],
       "openIssues": []
     },
@@ -766,14 +793,14 @@
       ],
       "prerequisiteRule": "05、06、07、14",
       "acceptance": "全制作/运行、房间/会话、失败与恢复覆盖；原预算与授权有效",
-      "status": "in-progress",
+      "status": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "evidence": [
         "tests/regression/R-I18N-ttrpg-prompts.test.ts",
@@ -781,7 +808,12 @@
         "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
         "tests/regression/R-ONLINE1-room-ui.test.tsx",
         "tests/regression/R-SFQA101-brief-finish.test.tsx",
-        "tests/regression/R-TTRPGOPEN10-narration-listening.test.tsx"
+        "tests/regression/R-TTRPGOPEN10-narration-listening.test.tsx",
+        "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+        "tests/regression/R-TTRPGOPEN3-table-consequence.test.ts",
+        "tests/regression/R-TTRPGOPEN3-human-gm-desk.test.ts",
+        "tests/regression/R-TTRPGOPEN3-player-table-ui.test.tsx",
+        "tests/regression/R-TTRPG4B-private-guidance.test.ts"
       ],
       "openIssues": []
     },
@@ -796,14 +828,14 @@
       ],
       "prerequisiteRule": "05、06、07、14",
       "acceptance": "全链和群聊覆盖，人物知识边界及来源证据不变",
-      "status": "in-progress",
+      "status": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "evidence": [
         {
@@ -820,7 +852,11 @@
         "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
         "tests/regression/R-CHAT-03-run-progress.test.ts",
         "tests/regression/R-I18N-product-production-ui.test.tsx",
-        "tests/regression/R-I18N-chat-runtime-media.test.ts"
+        "tests/regression/R-I18N-chat-runtime-media.test.ts",
+        "tests/regression/R-CHAT-08-experience-package-ui.test.tsx",
+        "tests/regression/R-CHAT-07-release-start.test.tsx",
+        "tests/regression/R-CHAT-02-action-choice-harness.test.ts",
+        "tests/regression/R-CHAT-02-completion-output.test.ts"
       ],
       "openIssues": []
     },
@@ -865,14 +901,14 @@
       ],
       "prerequisiteRule": "05、06、07、14",
       "acceptance": "英文误报消除，专业步骤/行动/结局/存档和出口六语言通过",
-      "status": "in-progress",
+      "status": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "evidence": [
         {
@@ -884,7 +920,13 @@
         "tests/regression/R-TEXTADV2-foundation.test.ts",
         "tests/regression/R-TEXTADV-player-transcript.test.ts",
         "tests/regression/R-I18N-production-vision.test.ts",
-        "tests/regression/R-SFQA050-provider-dispatch-binding.test.ts"
+        "tests/regression/R-SFQA050-provider-dispatch-binding.test.ts",
+        "tests/regression/R-I18N-product-executor.test.ts",
+        "tests/regression/R-I18N-product-production-ui.test.tsx",
+        "tests/regression/R-I18N-text-adventure-prompts.test.ts",
+        "tests/regression/R-I18N-production-diagnostic-values.test.ts",
+        "tests/regression/R-PRODUCTPROD1F-production-executor.test.ts",
+        "tests/regression/R-TEXTADV3-production-artifacts.test.ts"
       ],
       "openIssues": []
     },
@@ -899,20 +941,22 @@
       ],
       "prerequisiteRule": "05、06、07、14",
       "acceptance": "视听/变量/字幕/选项/存档/回看及缺资源反馈覆盖",
-      "status": "in-progress",
+      "status": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "evidence": [
         "tests/regression/R-I18N-avg-planning-wire.test.ts",
         "tests/regression/R-I18N-product-executor.test.ts",
         "tests/regression/R-AVG-04A5-historical-image-panel.test.tsx",
-        "tests/regression/R-AVG-04B-voice-recovery-pending-scope.test.tsx"
+        "tests/regression/R-AVG-04B-voice-recovery-pending-scope.test.tsx",
+        "tests/regression/R-SFQA104-avg-auto-delay.test.tsx",
+        "tests/regression/R-AVG-03A-player-scope.test.ts"
       ],
       "openIssues": []
     },
@@ -927,14 +971,14 @@
       ],
       "prerequisiteRule": "05、06、07、14",
       "acceptance": "全部玩法、运行反馈与设置返回覆盖，保持世界来源闸门",
-      "status": "in-progress",
+      "status": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "evidence": [
         {
@@ -952,7 +996,10 @@
         "tests/regression/R-OPEN-WORLD7-calibration-lineage.test.ts",
         "tests/regression/R-OPEN-WORLD5-creator-media-ui.test.tsx",
         "tests/regression/R-I18N-product-production-ui.test.tsx",
-        "tests/regression/R-I18N-production-start.test.ts"
+        "tests/regression/R-I18N-production-start.test.ts",
+        "tests/regression/R-OPEN-WORLD8-responsibility.test.ts",
+        "tests/regression/R-OPEN-WORLD8-responsibility-ui.test.tsx",
+        "tests/regression/R-QUALITY005-legacy-readonly-ui.test.tsx"
       ],
       "openIssues": []
     },
@@ -1356,7 +1403,46 @@
         "tests/regression/R-AVG-04B-voice-recovery-pending-scope.test.tsx",
         "tests/regression/R-I18N-product-production-ui.test.tsx",
         "tests/regression/R-I18N-prompt-parameter-ui.test.tsx",
-        "tests/regression/R-TTRPGOPEN10-narration-listening.test.tsx"
+        "tests/regression/R-TTRPGOPEN10-narration-listening.test.tsx",
+        "tests/regression/R-I18N-world-field-ui-cold.test.ts",
+        "tests/regression/R-I18N-world-field-runtime.test.ts",
+        "tests/regression/R-I18N-world-history-integration.test.ts",
+        "tests/regression/R-I18N-map-paint-copy.test.ts",
+        "tests/regression/R-I18N-longform-navigation.test.tsx",
+        "tests/regression/R-I18N-longform-start-plan.test.ts",
+        "tests/regression/R-I18N-chapter-request-v2.test.ts",
+        "tests/regression/R-I18N-chapter-organization-run.test.ts",
+        "tests/regression/R-LONGFORM-million-word-book.test.ts",
+        "tests/regression/R-LONGFORM-one-click-draft.test.ts",
+        "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+        "tests/regression/R-TTRPGOPEN3-table-consequence.test.ts",
+        "tests/regression/R-TTRPGOPEN3-human-gm-desk.test.ts",
+        "tests/regression/R-TTRPGOPEN3-player-table-ui.test.tsx",
+        "tests/regression/R-TTRPG4B-private-guidance.test.ts",
+        "tests/regression/R-CHAT-08-experience-package-ui.test.tsx",
+        "tests/regression/R-CHAT-07-release-start.test.tsx",
+        "tests/regression/R-CHAT-02-action-choice-harness.test.ts",
+        "tests/regression/R-CHAT-02-completion-output.test.ts",
+        "tests/regression/R-I18N-product-executor.test.ts",
+        "tests/regression/R-I18N-text-adventure-prompts.test.ts",
+        "tests/regression/R-I18N-production-diagnostic-values.test.ts",
+        "tests/regression/R-PRODUCTPROD1F-production-executor.test.ts",
+        "tests/regression/R-TEXTADV3-production-artifacts.test.ts",
+        "tests/regression/R-SFQA104-avg-auto-delay.test.tsx",
+        "tests/regression/R-AVG-03A-player-scope.test.ts",
+        "tests/regression/R-OPEN-WORLD8-responsibility.test.ts",
+        "tests/regression/R-OPEN-WORLD8-responsibility-ui.test.tsx",
+        "tests/regression/R-QUALITY005-legacy-readonly-ui.test.tsx",
+        "tests/regression/R-I18N-home-language-switch.test.tsx",
+        "tests/regression/R-I18N-home-search.test.tsx",
+        "tests/regression/R-I18N-settings-resource-captions.test.tsx",
+        "tests/regression/R-I18N-prompt-library-ui.test.tsx",
+        "tests/regression/R-I18N-prompt-initialization-ui.test.tsx",
+        "tests/regression/R-I18N-registry-caption-surfaces.test.tsx",
+        "tests/regression/R-I18N-bootstrap.test.ts",
+        "scripts/desktop/language.test.mjs",
+        "android/app/src/test/java/com/storyforge/client/ClientLanguageTest.java",
+        "tests/regression/R-SFQA143-auto-backup-status.test.tsx"
       ],
       "openIssues": []
     },
@@ -1414,7 +1500,17 @@
         "tests/regression/R-SFQA050-provider-dispatch-binding.test.ts",
         "tests/regression/R-I18N-node-run-click-language.test.tsx",
         "tests/regression/R-I18N-production-vision.test.ts",
-        "tests/extensions/reference-manifests-language.test.tsx"
+        "tests/extensions/reference-manifests-language.test.tsx",
+        "tests/regression/R-LONGFORM-million-word-book.test.ts",
+        "tests/regression/R-LONGFORM-one-click-draft.test.ts",
+        "tests/regression/R-TTRPG4B-private-guidance.test.ts",
+        "tests/regression/R-CHAT-02-action-choice-harness.test.ts",
+        "tests/regression/R-I18N-chapter-request-v2.test.ts",
+        "tests/regression/R-I18N-chapter-organization-run.test.ts",
+        "tests/regression/R-I18N-world-field-runtime.test.ts",
+        "tests/regression/R-I18N-world-history-integration.test.ts",
+        "tests/regression/R-I18N-text-adventure-prompts.test.ts",
+        "tests/regression/R-I18N-product-executor.test.ts"
       ],
       "openIssues": []
     },
@@ -1458,7 +1554,8 @@
         "tests/regression/R-I18N-bootstrap.test.ts",
         "tests/regression/R-SFQA022-legacy-import-admission.test.ts",
         "tests/regression/R-I18N-home-language-switch.test.tsx",
-        "tests/regression/R-I18N-language-ui.test.tsx"
+        "tests/regression/R-I18N-language-ui.test.tsx",
+        "tests/regression/R-SFQA143-auto-backup-status.test.tsx"
       ],
       "openIssues": []
     },
@@ -1495,14 +1592,14 @@
         "src/components/world-engine/navigation.ts",
         "src/lib/world-engine"
       ],
-      "scopeExpansion": "pending",
+      "scopeExpansion": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "scenarioIds": [
         "LANG-01",
@@ -1526,7 +1623,11 @@
         "tests/regression/R-I18N-world-shell.test.tsx",
         "tests/regression/R-I18N-world-group-requests.test.ts",
         "tests/regression/R-SFQA118-worldview-visible-candidate.test.tsx",
-        "tests/regression/R-I18N-master-details.test.tsx"
+        "tests/regression/R-I18N-master-details.test.tsx",
+        "tests/regression/R-I18N-world-field-ui-cold.test.ts",
+        "tests/regression/R-I18N-world-field-runtime.test.ts",
+        "tests/regression/R-I18N-world-history-integration.test.ts",
+        "tests/regression/R-I18N-map-paint-copy.test.ts"
       ],
       "openIssues": []
     },
@@ -1539,14 +1640,14 @@
         "src/pages/LongformLibraryPage.tsx",
         "src/components/longform/navigation.ts"
       ],
-      "scopeExpansion": "pending",
+      "scopeExpansion": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "scenarioIds": [
         "LANG-01",
@@ -1579,7 +1680,11 @@
         "scripts/i18n/project-shared-captions.test.mjs",
         "tests/regression/R-I18N-editor-ui.test.tsx",
         "tests/regression/R-EDITOR7-save-and-history.test.tsx",
-        "tests/regression/R-I18N-registered-source-labels.test.ts"
+        "tests/regression/R-I18N-registered-source-labels.test.ts",
+        "tests/regression/R-I18N-longform-navigation.test.tsx",
+        "tests/regression/R-I18N-longform-start-plan.test.ts",
+        "tests/regression/R-I18N-chapter-request-v2.test.ts",
+        "tests/regression/R-I18N-chapter-organization-run.test.ts"
       ],
       "openIssues": []
     },
@@ -1827,14 +1932,14 @@
         "src/components/ttrpg/author-navigation.ts",
         "src/lib/ttrpg"
       ],
-      "scopeExpansion": "pending",
+      "scopeExpansion": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "scenarioIds": [
         "LANG-01",
@@ -1860,7 +1965,12 @@
         "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
         "tests/regression/R-ONLINE1-room-ui.test.tsx",
         "tests/regression/R-SFQA101-brief-finish.test.tsx",
-        "tests/regression/R-TTRPGOPEN10-narration-listening.test.tsx"
+        "tests/regression/R-TTRPGOPEN10-narration-listening.test.tsx",
+        "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+        "tests/regression/R-TTRPGOPEN3-table-consequence.test.ts",
+        "tests/regression/R-TTRPGOPEN3-human-gm-desk.test.ts",
+        "tests/regression/R-TTRPGOPEN3-player-table-ui.test.tsx",
+        "tests/regression/R-TTRPG4B-private-guidance.test.ts"
       ],
       "openIssues": []
     },
@@ -1873,14 +1983,14 @@
         "src/components/character-interaction/navigation.ts",
         "src/lib/character-interaction"
       ],
-      "scopeExpansion": "pending",
+      "scopeExpansion": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "scenarioIds": [
         "LANG-01",
@@ -1905,7 +2015,11 @@
         "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
         "tests/regression/R-CHAT-03-run-progress.test.ts",
         "tests/regression/R-I18N-product-production-ui.test.tsx",
-        "tests/regression/R-I18N-chat-runtime-media.test.ts"
+        "tests/regression/R-I18N-chat-runtime-media.test.ts",
+        "tests/regression/R-CHAT-08-experience-package-ui.test.tsx",
+        "tests/regression/R-CHAT-07-release-start.test.tsx",
+        "tests/regression/R-CHAT-02-action-choice-harness.test.ts",
+        "tests/regression/R-CHAT-02-completion-output.test.ts"
       ],
       "openIssues": []
     },
@@ -1964,14 +2078,14 @@
         "src/lib/adventure",
         "src/lib/product-production"
       ],
-      "scopeExpansion": "pending",
+      "scopeExpansion": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "scenarioIds": [
         "LANG-01",
@@ -2001,7 +2115,13 @@
         "tests/regression/R-TEXTADV2-foundation.test.ts",
         "tests/regression/R-TEXTADV-player-transcript.test.ts",
         "tests/regression/R-I18N-production-vision.test.ts",
-        "tests/regression/R-SFQA050-provider-dispatch-binding.test.ts"
+        "tests/regression/R-SFQA050-provider-dispatch-binding.test.ts",
+        "tests/regression/R-I18N-product-executor.test.ts",
+        "tests/regression/R-I18N-product-production-ui.test.tsx",
+        "tests/regression/R-I18N-text-adventure-prompts.test.ts",
+        "tests/regression/R-I18N-production-diagnostic-values.test.ts",
+        "tests/regression/R-PRODUCTPROD1F-production-executor.test.ts",
+        "tests/regression/R-TEXTADV3-production-artifacts.test.ts"
       ],
       "openIssues": []
     },
@@ -2014,14 +2134,14 @@
         "src/components/avg/navigation.ts",
         "src/lib/avg"
       ],
-      "scopeExpansion": "pending",
+      "scopeExpansion": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "scenarioIds": [
         "LANG-01",
@@ -2045,7 +2165,9 @@
         "tests/regression/R-I18N-avg-planning-wire.test.ts",
         "tests/regression/R-I18N-product-executor.test.ts",
         "tests/regression/R-AVG-04A5-historical-image-panel.test.tsx",
-        "tests/regression/R-AVG-04B-voice-recovery-pending-scope.test.tsx"
+        "tests/regression/R-AVG-04B-voice-recovery-pending-scope.test.tsx",
+        "tests/regression/R-SFQA104-avg-auto-delay.test.tsx",
+        "tests/regression/R-AVG-03A-player-scope.test.ts"
       ],
       "openIssues": []
     },
@@ -2057,14 +2179,14 @@
         "src/pages/TextGameDevelopmentPage.tsx",
         "src/lib/open-world"
       ],
-      "scopeExpansion": "pending",
+      "scopeExpansion": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "scenarioIds": [
         "LANG-01",
@@ -2100,7 +2222,10 @@
         "tests/regression/R-OPEN-WORLD7-calibration-lineage.test.ts",
         "tests/regression/R-OPEN-WORLD5-creator-media-ui.test.tsx",
         "tests/regression/R-I18N-product-production-ui.test.tsx",
-        "tests/regression/R-I18N-production-start.test.ts"
+        "tests/regression/R-I18N-production-start.test.ts",
+        "tests/regression/R-OPEN-WORLD8-responsibility.test.ts",
+        "tests/regression/R-OPEN-WORLD8-responsibility-ui.test.tsx",
+        "tests/regression/R-QUALITY005-legacy-readonly-ui.test.tsx"
       ],
       "openIssues": []
     },
@@ -2165,20 +2290,29 @@
         "src/components/navigation",
         "src/lib/home"
       ],
-      "scopeExpansion": "pending",
+      "scopeExpansion": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "evidence": [
         "tests/regression/R-I18N-language-ui.test.tsx",
         "tests/regression/R-I18N-workflow-localization-ui.test.tsx",
         "tests/regression/R-I18N-usage-and-backup-ui.test.tsx",
-        "tests/regression/R-I18N-prompt-parameter-ui.test.tsx"
+        "tests/regression/R-I18N-prompt-parameter-ui.test.tsx",
+        "tests/regression/R-I18N-home-language-switch.test.tsx",
+        "tests/regression/R-I18N-home-search.test.tsx",
+        "tests/regression/R-I18N-settings-resource-captions.test.tsx",
+        "tests/regression/R-I18N-prompt-library-ui.test.tsx",
+        "tests/regression/R-I18N-prompt-initialization-ui.test.tsx",
+        "tests/regression/R-I18N-registry-caption-surfaces.test.tsx",
+        "tests/regression/R-I18N-bootstrap.test.ts",
+        "scripts/desktop/language.test.mjs",
+        "android/app/src/test/java/com/storyforge/client/ClientLanguageTest.java"
       ],
       "openIssues": []
     },
@@ -2406,7 +2540,8 @@
         "tests/regression/R-I18N-bootstrap.test.ts",
         "tests/regression/R-SFQA022-legacy-import-admission.test.ts",
         "tests/regression/R-I18N-home-language-switch.test.tsx",
-        "tests/regression/R-I18N-language-ui.test.tsx"
+        "tests/regression/R-I18N-language-ui.test.tsx",
+        "tests/regression/R-SFQA143-auto-backup-status.test.tsx"
       ],
       "openIssues": []
     }
@@ -13689,13 +13824,13 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "普通设置已开放六语。总表共 76,839 行，缺译为零。应用固定文案包有 53,744 个键，通用播放器有 30,162 个键。两个包共检查 419,530 个外语值，未发现汉字、空白或裸键。实际调用处的完整覆盖仍在验收。",
+    "translationStatus": "普通设置支持六语。总表 76,916 行，六列无缺译。核对应用 53,748 个键、通用播放器 30,163 个键，共 419,555 个外语值，无汉字、空白或裸键。14 个产品和 8 组共用功能的核对范围、提交和检查文件见 applicationVerification。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Visible product text or an actual assembled instruction. A search hit alone cannot add work. An unreviewed count is neither a translation count nor a measure of progress.",
     "remainingInventory": [
-      "Resolve fixed interface or instruction text confirmed in an actual application path. Keep raw values and software captions separate.",
-      "Complete checks for deeper product actions, errors, dialogs and in-app help. Reuse validated shared paths and verify each issue at the caller.",
-      "Confirm client-specific display and persistence. Native resources and browser checks alone do not verify an installed client."
+      "后续仅按实际显示位置或最终请求确认本体遗漏。每次新增、修改都须同步六语，核对受影响的调用方。",
+      "保留全仓来源检查的未判定结果。不得据此把排除项纳回，或把扫描数量解释为缺译数。",
+      "浏览器、无窗口桌面和 Android 接口的检查不覆盖真机安装、外部模型质量或正式发行。"
     ],
     "mediaClassification": "The source index records exact-byte discovery classifications, verified project captions, original evidence and required locale editions. Artwork without detected project copy and checked common font glyphs are not full display or native acceptance.",
     "translationSnapshot": {
@@ -16325,44 +16460,44 @@
     },
     "applicationVerification": {
       "date": "2026-12-15",
-      "code": "732e11b7c",
+      "code": "65a6eff0a",
       "sharedChecks": [
-        {"id":"shared","code":"732e11b7c","scope":"普通设置、内置工作流步骤、暂停与恢复、用量清空弹窗的标题与操作按钮、数值参数占位和读屏名称","checks":["tests/regression/R-I18N-language-ui.test.tsx","tests/regression/R-I18N-workflow-localization-ui.test.tsx","tests/regression/R-I18N-usage-and-backup-ui.test.tsx","tests/regression/R-I18N-prompt-parameter-ui.test.tsx"]},
+        {"id":"shared","code":"3e33d8955","scope":"普通设置、内置工作流步骤、暂停与恢复、用量清空弹窗的标题与操作按钮、数值参数占位和读屏名称、普通首页、搜索、设置、提示词库、初始化、注册字段和重启恢复","checks":["tests/regression/R-I18N-language-ui.test.tsx","tests/regression/R-I18N-workflow-localization-ui.test.tsx","tests/regression/R-I18N-usage-and-backup-ui.test.tsx","tests/regression/R-I18N-prompt-parameter-ui.test.tsx","tests/regression/R-I18N-home-language-switch.test.tsx","tests/regression/R-I18N-home-search.test.tsx","tests/regression/R-I18N-settings-resource-captions.test.tsx","tests/regression/R-I18N-prompt-library-ui.test.tsx","tests/regression/R-I18N-prompt-initialization-ui.test.tsx","tests/regression/R-I18N-registry-caption-surfaces.test.tsx","tests/regression/R-I18N-bootstrap.test.ts","scripts/desktop/language.test.mjs","android/app/src/test/java/com/storyforge/client/ClientLanguageTest.java"]},
         {"id":"shared-players","code":"302eff12f","scope":"通用播放器、启动和重试、读取失败、资源加载及恢复选项","checks":["tests/regression/R-I18N-player-bootstrap.test.ts","tests/regression/R-I18N-player-boundary-labels.test.tsx","tests/regression/R-I18N-player-library-copy.test.tsx","tests/regression/R-I18N-open-world-player-surfaces.test.tsx","tests/regression/R-I18N-ai-town-instructions.test.tsx","tests/regression/R-I18N-open-world-player-errors.test.tsx"]},
         {"id":"native-and-web","code":"732e11b7c","scope":"普通设置、网页重载、PWA 清单、离线资源、桌面端启动和菜单、目录权限、升级及 Android 语言桥接","checks":["scripts/desktop/language.test.mjs","tests/regression/R-I18N-client-ui.test.tsx","tests/regression/R-I18N-language-ui.test.tsx","tests/regression/R-I18N-bootstrap.test.ts","scripts/desktop/file-system-permissions.test.mjs","android/app/src/test/java/com/storyforge/client/ClientLanguageTest.java"]},
         {"id":"services-tools-plugins","code":"848c776a5","scope":"账号、连接、反馈、工坊、插件界面、内置指令和本体服务的错误显示","checks":["tests/regression/R-I18N-client-account-ui.test.tsx","tests/regression/R-I18N-client-feedback-ui.test.tsx","tests/extensions/language.test.tsx","tests/regression/R-AUDIT6-ai-config-sections.test.tsx","tests/regression/R-CODEX-provider.test.ts","tests/regression/R-AI-log-redaction.test.ts","tests/regression/R-AI-completion-response.test.ts","tests/extensions/reference-manifests-language.test.tsx","tests/extensions/reference-views-language.test.tsx","tests/extensions/reference-rules-language.test.tsx","tests/regression/R-PLATFORM1F-community-http.test.ts","tests/regression/R-PLATFORM1K-commercial-fetch-streaming.test.ts","tests/regression/R-I18N-community-catalog-ui.test.tsx"]},
         {"id":"website-preview","code":"23567d0a4","scope":"应用内目录八个分类的控件、阅读和关闭、下载、复制进度与错误。示例原作、标题和资源保持原样","checks":["tests/regression/R-I18N-short-novel-reader.test.tsx","tests/regression/R-I18N-screenplay-reader.test.tsx","tests/regression/R-I18N-comic-reader.test.tsx","tests/regression/R-I18N-motion-reader.test.tsx"]},
         {"id":"public-docs-legal","code":"23567d0a4","scope":"应用内帮助、历史说明、工作流引导、反馈入口、离线协议与同意记录","checks":["tests/regression/R-I18N-help.test.tsx","tests/regression/R-I18N-client-feedback-ui.test.tsx","tests/regression/R-I18N-history-ui.test.tsx","tests/regression/R-I18N-chat-page-resources.test.ts","tests/regression/R-I18N-ttrpg-default-copy.test.tsx"]},
         {"id":"media-archives-engineering","code":"732e11b7c","scope":"通用图像和语音面板、媒资类型、载入和恢复提示、试听说明、图片审查请求","checks":["tests/regression/R-PRODUCTPROD1A2-media-blob-store.test.ts","tests/regression/R-I18N-creation-worker-errors.test.ts","tests/regression/R-PRODUCTPROD1I-in-app-performance-lab.test.ts","tests/regression/R-TTRPGOPEN10-narration-listening.test.tsx","tests/regression/R-AVG-04A5-historical-image-panel.test.tsx","tests/regression/R-AVG-04B-voice-recovery-pending-scope.test.tsx","tests/regression/R-I18N-production-vision.test.ts","tests/regression/R-I18N-media-request-language.test.ts","tests/regression/R-I18N-chat-runtime-media.test.ts","tests/regression/R-SFQA050-provider-dispatch-binding.test.ts"]},
-        {"id":"data-and-outputs","code":"732e11b7c","scope":"导入和报告、导出结果、备份提示和恢复确认、语言设置留存","checks":["tests/regression/R-I18N-data-feedback.test.tsx","tests/regression/R-AUDIT6-import-views.test.tsx","tests/regression/R-I18N-usage-and-backup-ui.test.tsx","tests/regression/R-I18N-backup-safety.test.tsx","tests/regression/R-I18N-bootstrap.test.ts","tests/regression/R-SFQA022-legacy-import-admission.test.ts","tests/regression/R-I18N-home-language-switch.test.tsx","tests/regression/R-I18N-language-ui.test.tsx"]}
+        {"id":"data-and-outputs","code":"65a6eff0a","scope":"导入和报告、导出结果、备份提示和恢复确认、语言设置留存、新建时的手动与自动备份默认标签","checks":["tests/regression/R-I18N-data-feedback.test.tsx","tests/regression/R-AUDIT6-import-views.test.tsx","tests/regression/R-I18N-usage-and-backup-ui.test.tsx","tests/regression/R-I18N-backup-safety.test.tsx","tests/regression/R-I18N-bootstrap.test.ts","tests/regression/R-SFQA022-legacy-import-admission.test.ts","tests/regression/R-I18N-home-language-switch.test.tsx","tests/regression/R-I18N-language-ui.test.tsx","tests/regression/R-SFQA143-auto-backup-status.test.tsx"]}
       ],
       "productChecks": [
-        {"id":"world-engine","code":"a9192e3ca","scope":"世界导航、创建与切换、确认和失败恢复、世界分组请求、世界观编辑提示和原始诊断","checks":["tests/regression/R-I18N-world-shell.test.tsx","tests/regression/R-I18N-world-group-requests.test.ts","tests/regression/R-SFQA118-worldview-visible-candidate.test.tsx","tests/regression/R-I18N-master-details.test.tsx"]},
-        {"id":"independent.longform","code":"b2401772e","scope":"一键长篇计划与章节请求、候选校验、章节整理恢复和创作助手报错、正文 Markdown 显示、撤销历史和标注默认指令、百科关联读取失败、协调视图冲突详情、上下文快照的请求说明和清空确认","checks":["tests/regression/R-LONGFORM-one-click-draft.test.ts","tests/regression/R-LONGFORM-million-word-book.test.ts","tests/regression/R-LONGFORM-organization-ui.test.tsx","tests/regression/R-I18N-master-details.test.tsx","tests/regression/R-HARNESS1-master-durable-orchestrator.test.ts","tests/regression/R-EDITOR9-longform-markdown-mount.test.ts","tests/regression/R-I18N-rag-feedback.test.tsx","tests/regression/R-I18N-codex-fields-ui.test.tsx","tests/regression/R-I18N-codex-fields-source-contract.test.ts","scripts/i18n/project-shared-captions.test.mjs","tests/regression/R-I18N-editor-ui.test.tsx","tests/regression/R-EDITOR7-save-and-history.test.tsx","tests/regression/R-I18N-registered-source-labels.test.ts"]},
+        {"id":"world-engine","code":"3e33d8955","scope":"世界导航、创建与切换、确认和失败恢复、世界分组请求、世界观编辑提示和原始诊断、世界字段、八组历史模块和地图图层、样式、比例尺与导出","checks":["tests/regression/R-I18N-world-shell.test.tsx","tests/regression/R-I18N-world-group-requests.test.ts","tests/regression/R-SFQA118-worldview-visible-candidate.test.tsx","tests/regression/R-I18N-master-details.test.tsx","tests/regression/R-I18N-world-field-ui-cold.test.ts","tests/regression/R-I18N-world-field-runtime.test.ts","tests/regression/R-I18N-world-history-integration.test.ts","tests/regression/R-I18N-map-paint-copy.test.ts"]},
+        {"id":"independent.longform","code":"3e33d8955","scope":"一键长篇计划与章节请求、候选校验、章节整理恢复和创作助手报错、正文 Markdown 显示、撤销历史和标注默认指令、百科关联读取失败、协调视图冲突详情、上下文快照的请求说明和清空确认、普通入口导航、十二项章节操作、续写和插入正文、整理中断与恢复","checks":["tests/regression/R-LONGFORM-one-click-draft.test.ts","tests/regression/R-LONGFORM-million-word-book.test.ts","tests/regression/R-LONGFORM-organization-ui.test.tsx","tests/regression/R-I18N-master-details.test.tsx","tests/regression/R-HARNESS1-master-durable-orchestrator.test.ts","tests/regression/R-EDITOR9-longform-markdown-mount.test.ts","tests/regression/R-I18N-rag-feedback.test.tsx","tests/regression/R-I18N-codex-fields-ui.test.tsx","tests/regression/R-I18N-codex-fields-source-contract.test.ts","scripts/i18n/project-shared-captions.test.mjs","tests/regression/R-I18N-editor-ui.test.tsx","tests/regression/R-EDITOR7-save-and-history.test.tsx","tests/regression/R-I18N-registered-source-labels.test.ts","tests/regression/R-I18N-longform-navigation.test.tsx","tests/regression/R-I18N-longform-start-plan.test.ts","tests/regression/R-I18N-chapter-request-v2.test.ts","tests/regression/R-I18N-chapter-organization-run.test.ts"]},
         {"id":"independent.shortform","code":"1c47e7160","scope":"短篇六阶段请求、审校与重写、编辑和故障提示、导出、重命名弹窗与两种世界派生确认。取消后不创建新世界","checks":["tests/regression/R-I18N-short-novel.test.tsx","tests/regression/R-I18N-short-novel-reader.test.tsx"]},
         {"id":"independent.screenplay","code":"c9d188851","scope":"剧本十阶段请求、场景和块校验、审查类型与计数、修复指令、Fountain 分集标记、FDX 与打印输出","checks":["tests/regression/R-I18N-screenplay.test.tsx","tests/regression/R-I18N-adaptation-details.test.tsx","tests/regression/R-SFQA029-fountain-export.test.ts","tests/regression/R-SCREEN1A-screenplay-scenes.test.ts"]},
         {"id":"independent.comic","code":"f53e96cd9","scope":"漫画十二阶段请求、审查与修复、来源变化、镜头和主体状态、排字与图像指令、导出与恢复","checks":["tests/regression/R-I18N-comic.test.tsx","tests/regression/R-I18N-comic-lifecycle.test.ts","tests/regression/R-I18N-adaptation-details.test.tsx"]},
         {"id":"independent.motion-drama","code":"a3e95cb3a","scope":"漫剧八阶段请求、修复、审查字段、镜头衔接和生成类型、各服务商提示词包与交付","checks":["tests/regression/R-MOTIONDRAMA1-preproduction.test.ts","tests/regression/R-I18N-motion-contracts.test.ts","tests/regression/R-I18N-motion-ui.test.tsx","tests/regression/R-I18N-adaptation-details.test.tsx"]},
         {"id":"authoring.nodes","code":"30f249259","scope":"节点来源、面板、模板、原生字段、章节整理和事实提取、请求恢复、图往返及采纳前核对","checks":["tests/regression/R-I18N-node-default-requests.test.ts","tests/regression/R-I18N-node-workspace.test.tsx","tests/regression/R-I18N-node-catalog-ui.test.tsx","tests/regression/R-I18N-node-defaults-lifecycle.test.ts","tests/regression/R-I18N-node-execution-requests.test.ts","tests/regression/R-I18N-node-run-click-language.test.tsx","tests/regression/R-I18N-node-context-runs.test.ts","tests/regression/R-SFQA052-canonical-source-fingerprint.test.ts","tests/regression/R-SFQA057-node-domain-adoption-ui.test.tsx"]},
-        {"id":"upper.ttrpg","code":"732e11b7c","scope":"通用跑团创作、模板指令、方案上下文、本地及联机界面的行动提示、联机输入错误、默认提示与请求次数、试听语言、语速和声线控件","checks":["tests/regression/R-I18N-ttrpg-prompts.test.ts","tests/regression/R-I18N-product-executor.test.ts","tests/regression/R-I18N-ttrpg-default-copy.test.tsx","tests/regression/R-ONLINE1-room-ui.test.tsx","tests/regression/R-SFQA101-brief-finish.test.tsx","tests/regression/R-TTRPGOPEN10-narration-listening.test.tsx"]},
-        {"id":"upper.character-interaction","code":"451e87b5b","scope":"角色聊天生成、行动、审查和记忆请求，进行中切换进度显示、配图前置要求和媒体故障原因","checks":["tests/regression/R-I18N-chat-production-prompts.test.ts","tests/regression/R-I18N-chat-runtime-instructions.test.ts","tests/regression/R-CHAT-03-run-progress.test.ts","tests/regression/R-I18N-product-production-ui.test.tsx","tests/regression/R-I18N-chat-runtime-media.test.ts"]},
+        {"id":"upper.ttrpg","code":"aaeb223b0","scope":"通用跑团创作、模板指令、方案上下文、本地及联机界面的行动提示、联机输入错误、默认提示与请求次数、试听语言、语速和声线控件、桌面风险、行动、代价、角色、澄清及私密建议","checks":["tests/regression/R-I18N-ttrpg-prompts.test.ts","tests/regression/R-I18N-product-executor.test.ts","tests/regression/R-I18N-ttrpg-default-copy.test.tsx","tests/regression/R-ONLINE1-room-ui.test.tsx","tests/regression/R-SFQA101-brief-finish.test.tsx","tests/regression/R-TTRPGOPEN10-narration-listening.test.tsx","tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx","tests/regression/R-TTRPGOPEN3-table-consequence.test.ts","tests/regression/R-TTRPGOPEN3-human-gm-desk.test.ts","tests/regression/R-TTRPGOPEN3-player-table-ui.test.tsx","tests/regression/R-TTRPG4B-private-guidance.test.ts"]},
+        {"id":"upper.character-interaction","code":"d835ac1bf","scope":"角色聊天生成、行动、审查和记忆请求，进行中切换进度显示、配图前置要求和媒体故障原因、体验包、启动、输出结构说明、选择中断与恢复","checks":["tests/regression/R-I18N-chat-production-prompts.test.ts","tests/regression/R-I18N-chat-runtime-instructions.test.ts","tests/regression/R-CHAT-03-run-progress.test.ts","tests/regression/R-I18N-product-production-ui.test.tsx","tests/regression/R-I18N-chat-runtime-media.test.ts","tests/regression/R-CHAT-08-experience-package-ui.test.tsx","tests/regression/R-CHAT-07-release-start.test.tsx","tests/regression/R-CHAT-02-action-choice-harness.test.ts","tests/regression/R-CHAT-02-completion-output.test.ts"]},
         {"id":"upper.ai-town","code":"082aec611","scope":"AI 小镇方案、角色状态、主持请求、日程、事件条件、制作确认、媒资失败和恢复控件","checks":["tests/regression/R-I18N-ai-town-instructions.test.tsx","tests/regression/R-I18N-product-direction.test.ts","tests/regression/R-I18N-product-panels.test.tsx","tests/regression/R-I18N-product-navigation.test.tsx","tests/regression/R-I18N-production-start.test.ts","tests/regression/R-AITOWN4-player-ui.test.tsx"]},
-        {"id":"upper.text-adventure","code":"8c96b9560","scope":"通用创作工具的校验、行动条件与预览记录，未读取内置游戏、通用图片审查请求的最终标签和字节","checks":["tests/regression/R-TEXTADV2-foundation.test.ts","tests/regression/R-TEXTADV-player-transcript.test.ts","tests/regression/R-I18N-production-vision.test.ts","tests/regression/R-SFQA050-provider-dispatch-binding.test.ts"]},
-        {"id":"upper.avg","code":"451e87b5b","scope":"可视小说图像和声音方案生成、通用制作请求及作者参数、原图和配音恢复、未通过核验的原因","checks":["tests/regression/R-I18N-avg-planning-wire.test.ts","tests/regression/R-I18N-product-executor.test.ts","tests/regression/R-AVG-04A5-historical-image-panel.test.tsx","tests/regression/R-AVG-04B-voice-recovery-pending-scope.test.tsx"]},
-        {"id":"upper.text-open-world","code":"451e87b5b","scope":"开放世界创作页入口、发送的生成和修复指令、原始引用保持不变、内容修改及评审说明、旧请求复核和结果显示、核验来源和修复失败时的原操作提示","checks":["tests/regression/R-BUG030-open-world-layout.test.tsx","tests/regression/R-I18N-open-world-production-wire.test.ts","tests/regression/R-OPEN-WORLD5-creator-artifact-edit-harness.test.ts","tests/regression/R-OPEN-WORLD7-release-calibration.test.ts","tests/regression/R-OPEN-WORLD5-creator-quality.test.ts","tests/regression/R-OPEN-WORLD5-creator-quality-ui.test.tsx","tests/regression/R-OPEN-WORLD7-calibration-lineage.test.ts","tests/regression/R-OPEN-WORLD5-creator-media-ui.test.tsx","tests/regression/R-I18N-product-production-ui.test.tsx","tests/regression/R-I18N-production-start.test.ts"]},
+        {"id":"upper.text-adventure","code":"65a6eff0a","scope":"通用创作工具的校验、行动条件与预览记录，未读取内置游戏、通用图片审查请求的最终标签和字节、新建表单、制作请求、配图要求和地点提示","checks":["tests/regression/R-TEXTADV2-foundation.test.ts","tests/regression/R-TEXTADV-player-transcript.test.ts","tests/regression/R-I18N-production-vision.test.ts","tests/regression/R-SFQA050-provider-dispatch-binding.test.ts","tests/regression/R-I18N-product-executor.test.ts","tests/regression/R-I18N-product-production-ui.test.tsx","tests/regression/R-I18N-text-adventure-prompts.test.ts","tests/regression/R-I18N-production-diagnostic-values.test.ts","tests/regression/R-PRODUCTPROD1F-production-executor.test.ts","tests/regression/R-TEXTADV3-production-artifacts.test.ts"]},
+        {"id":"upper.avg","code":"4952a0e6a","scope":"可视小说图像和声音方案生成、通用制作请求及作者参数、原图和配音恢复、未通过核验的原因、通用书架与阅读时的加载失败、手动推进和自动播放","checks":["tests/regression/R-I18N-avg-planning-wire.test.ts","tests/regression/R-I18N-product-executor.test.ts","tests/regression/R-AVG-04A5-historical-image-panel.test.tsx","tests/regression/R-AVG-04B-voice-recovery-pending-scope.test.tsx","tests/regression/R-SFQA104-avg-auto-delay.test.tsx","tests/regression/R-AVG-03A-player-scope.test.ts"]},
+        {"id":"upper.text-open-world","code":"1074a792d","scope":"开放世界创作页入口、发送的生成和修复指令、原始引用保持不变、内容修改及评审说明、旧请求复核和结果显示、核验来源和修复失败时的原操作提示、制作进度、目标和媒资、前置条件及缺失的记录","checks":["tests/regression/R-BUG030-open-world-layout.test.tsx","tests/regression/R-I18N-open-world-production-wire.test.ts","tests/regression/R-OPEN-WORLD5-creator-artifact-edit-harness.test.ts","tests/regression/R-OPEN-WORLD7-release-calibration.test.ts","tests/regression/R-OPEN-WORLD5-creator-quality.test.ts","tests/regression/R-OPEN-WORLD5-creator-quality-ui.test.tsx","tests/regression/R-OPEN-WORLD7-calibration-lineage.test.ts","tests/regression/R-OPEN-WORLD5-creator-media-ui.test.tsx","tests/regression/R-I18N-product-production-ui.test.tsx","tests/regression/R-I18N-production-start.test.ts","tests/regression/R-OPEN-WORLD8-responsibility.test.ts","tests/regression/R-OPEN-WORLD8-responsibility-ui.test.tsx","tests/regression/R-QUALITY005-legacy-readonly-ui.test.tsx"]},
         {"id":"platform.marketplace","code":"848c776a5","scope":"社区浏览和分享、工坊入口、招募、状态、举报、客服和运营故障","checks":["tests/regression/R-I18N-community-catalog-ui.test.tsx","tests/regression/R-I18N-community-sharing-ui.test.tsx","tests/regression/R-I18N-typed-diagnostics.test.ts","tests/regression/R-PLATFORM1F-community-http.test.ts","tests/regression/R-PLATFORM1K-commercial-fetch-streaming.test.ts","tests/extensions/language.test.tsx","tests/extensions/reference-views-language.test.tsx"]}
       ],
       "bindingReview": {
-        "source": "732e11b7c",
-        "snapshot": "732e11b7c",
-        "rescannedFiles": 0,
-        "applicationReaders": 2017,
-        "applicationReferences": 54952,
+        "source": "65a6eff0a",
+        "snapshot": "aaeb223b0",
+        "rescannedFiles": 17,
+        "applicationReaders": 2023,
+        "applicationReferences": 55106,
         "invalidReferences": 0,
-        "updatedConsumer": "451e87b5b",
-        "recheckedPaths": 21738,
+        "updatedConsumer": "65a6eff0a",
+        "recheckedPaths": 21739,
         "scopeErrors": 0,
-        "unresolvedOccurrencesAcrossRepository": 11164,
+        "unresolvedOccurrencesAcrossRepository": 11016,
         "localeRulesPendingAcrossRepository": 845,
         "mediaPendingAcrossRepository": 23,
         "completeProductAcceptance": false
@@ -16680,9 +16815,9 @@
       "inScope": "Existing application UI, in-app help, application-owned default text, native UI, and the fixed portions of model instructions for all products.",
       "resources": {
         "master": "i18n/translations.json",
-        "applicationKeys": 53744,
-        "sharedPlayerKeys": 30162,
-        "foreignValuesChecked": 419530,
+        "applicationKeys": 53748,
+        "sharedPlayerKeys": 30163,
+        "foreignValuesChecked": 419555,
         "containsHan": 0,
         "blank": 0,
         "rawSourceKey": 0,
@@ -16748,7 +16883,17 @@
         "tests/regression/R-SFQA050-provider-dispatch-binding.test.ts",
         "tests/regression/R-I18N-node-run-click-language.test.tsx",
         "tests/regression/R-I18N-production-vision.test.ts",
-        "tests/extensions/reference-manifests-language.test.tsx"
+        "tests/extensions/reference-manifests-language.test.tsx",
+        "tests/regression/R-LONGFORM-million-word-book.test.ts",
+        "tests/regression/R-LONGFORM-one-click-draft.test.ts",
+        "tests/regression/R-TTRPG4B-private-guidance.test.ts",
+        "tests/regression/R-CHAT-02-action-choice-harness.test.ts",
+        "tests/regression/R-I18N-chapter-request-v2.test.ts",
+        "tests/regression/R-I18N-chapter-organization-run.test.ts",
+        "tests/regression/R-I18N-world-field-runtime.test.ts",
+        "tests/regression/R-I18N-world-history-integration.test.ts",
+        "tests/regression/R-I18N-text-adventure-prompts.test.ts",
+        "tests/regression/R-I18N-product-executor.test.ts"
       ],
       "verificationLimits": "Intercepted model requests and simulated responses. No new commercial model runs or release acceptance.",
       "oldRecords": "Earlier inventory rows, source counts and pending roles are historical. They never reintroduce the exclusions above.",
@@ -16777,7 +16922,7 @@
       },
       "scopedAcceptance": {
         "date": "2026-12-15",
-        "code": "732e11b7c",
+        "code": "65a6eff0a",
         "locales": [
           "zh-CN",
           "en",
@@ -16787,8 +16932,8 @@
           "es"
         ],
         "sharedPath": "在英语下核对共用业务与组装的模型请求，保留中文协议检查。各语言核对资源、参数、加载与显示。",
-        "resourceRows": 7336,
-        "resourceValues": 44016,
+        "resourceRows": 14624,
+        "resourceValues": 87744,
         "areas": [
           {
             "id": "independent.shortform",
@@ -16883,10 +17028,66 @@
           },
           {
             "id": "data-and-outputs",
-            "checkedAt": "732e11b7c",
+            "checkedAt": "65a6eff0a",
             "sourcesReviewed": 35,
             "domainRows": 77,
-            "review": "核对导入报告和失败、导出与恢复提示、备份文件后缀和账号连接故障。原始内容、文件名中的作品名和历史记录不翻译。未使用真实用户导入或备份。"
+            "review": "核对导入报告和失败、导出与恢复提示、备份文件后缀和账号连接故障。原始内容、文件名中的作品名和历史记录不翻译。未使用真实用户导入或备份。 在隔离库中复核切换不重置自动备份计时，新标签取创建时的语言，原标签不变。"
+          },
+          {
+            "id": "world-engine",
+            "checkedAt": "3e33d8955",
+            "sourcesReviewed": 84,
+            "domainRows": 1026,
+            "review": "核对两版字段和世界历史的实际请求。地图预览和导出采用相同单位，切换后重绘图例和比例尺，无需重新生成地形。"
+          },
+          {
+            "id": "independent.longform",
+            "checkedAt": "3e33d8955",
+            "sourcesReviewed": 448,
+            "domainRows": 5405,
+            "review": "核对英文计划、章节、上下文和候选恢复。重新进入时按启动时的请求语言继续，保留原文与作者的修改。世界历史的共用显示词条已在公用资源中计数。"
+          },
+          {
+            "id": "upper.ttrpg",
+            "checkedAt": "aaeb223b0",
+            "sourcesReviewed": 438,
+            "domainRows": 0,
+            "review": "核对主持端和玩家端的显示，保留私密结果、原有名称和已确认的记录。模拟一次英文私密建议请求，核对输入和可见范围。"
+          },
+          {
+            "id": "upper.character-interaction",
+            "checkedAt": "d835ac1bf",
+            "sourcesReviewed": 196,
+            "domainRows": 0,
+            "review": "核对七类结构的六语说明和固定字段。捕获选择恢复后的英文请求，保留原选项和消息。体验包出错也能切换语言，原始内容保持不变。"
+          },
+          {
+            "id": "upper.text-adventure",
+            "checkedAt": "65a6eff0a",
+            "sourcesReviewed": 24,
+            "domainRows": 0,
+            "review": "仅核对通用创作工具。测试新建时的固定属性、已清空的输入、架构和模块请求、两项物品绘图说明和自动添加的转场说明。原始地名和已确认的素材不变。"
+          },
+          {
+            "id": "upper.avg",
+            "checkedAt": "4952a0e6a",
+            "sourcesReviewed": 326,
+            "domainRows": 0,
+            "review": "仅核对通用界面与恢复，语言切换不重新读取素材，不推进场景，不改变对白或确认的记录。"
+          },
+          {
+            "id": "upper.text-open-world",
+            "checkedAt": "1074a792d",
+            "sourcesReviewed": 201,
+            "domainRows": 0,
+            "review": "核对三类制作进度、责任轨道、二十六项制作目标和两项媒资要求。面板复用原读取结果，旧记录按原限制只读显示。"
+          },
+          {
+            "id": "shared",
+            "checkedAt": "3e33d8955",
+            "sourcesReviewed": 53,
+            "domainRows": 857,
+            "review": "使用普通设置核对应用入口和搜索、提示词切换及恢复。复用 21 条应用路由、桌面菜单和 Android 语言桥的检查。终端安装和发行验收单独记录。"
           }
         ],
         "wholeProjectAccepted": false
