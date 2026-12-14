@@ -604176,11 +604176,11 @@
       "domain:project-source",
       "/source_9b786f6033bdc4892eab34e5",
       "缓存场景 {p0}",
-      "Cache scene {p0}",
-      "Mettre en cache la scène {p0}",
-      "Szene {p0} zwischenspeichern",
-      "Memorizza nella cache la scena {p0}",
-      "Guardar la escena {p0} en caché"
+      "Cached scene {p0}",
+      "Scène {p0} en cache",
+      "Zwischengespeicherte Szene {p0}",
+      "Scena {p0} nella cache",
+      "Escena {p0} en caché"
     ],
     [
       "domain:project-source",

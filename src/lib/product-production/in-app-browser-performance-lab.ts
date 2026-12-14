@@ -1,4 +1,7 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { subscribeLanguage } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
+import { ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { WorkspaceScope } from '../types'
 import { assertRecordInScope, resolveScope } from '../workspace/scope'
@@ -29,7 +32,7 @@ export interface BrowserPerformanceSampleCollectionV1 {
 }
 
 function abortError(): DOMException {
-  return new DOMException('浏览器性能验收已停止', 'AbortError')
+  return new ProjectCopyAbortError(new ProjectCopyText('/source_bbcb8e9fbec5736f55c165ce', '浏览器性能验收已停止'))
 }
 
 function ensureActive(signal: AbortSignal): void {
@@ -220,7 +223,6 @@ export async function runInAppBrowserPerformanceLabV1(input: {
       .map(row => `${row.assetKey}:${row.reason}`).join(','))}`)
   }
   const surface = document.createElement('section')
-  surface.setAttribute('aria-label', '当前 Build 浏览器性能采样舞台')
   surface.style.cssText = 'position:relative;overflow:hidden;width:100%;height:180px;border-radius:8px;background:#111827;color:#f8fafc;contain:layout paint style;'
   const visual = document.createElement('div')
   visual.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;'
@@ -228,7 +230,6 @@ export async function runInAppBrowserPerformanceLabV1(input: {
   label.style.cssText = 'position:absolute;left:12px;bottom:12px;z-index:3;padding:6px 10px;border-radius:6px;background:rgba(0,0,0,.65);font-size:12px;'
   const button = document.createElement('button')
   button.type = 'button'
-  button.textContent = '基准选择'
   button.style.cssText = 'position:absolute;right:12px;bottom:12px;z-index:4;padding:6px 10px;border-radius:6px;background:#a44b32;color:white;'
   const images = (preview.runtimePackage.presentation?.assets ?? [])
     .filter(asset => asset.mimeType.startsWith('image/') && catalog.urls[asset.assetKey])
@@ -249,17 +250,29 @@ export async function runInAppBrowserPerformanceLabV1(input: {
   }
   const sceneLabels = preview.runtimePackage.narrative.nodes.map(node => node.title)
   let sceneIndex = 0
+  const updateSceneLabel = () => {
+    label.textContent = sceneLabels[sceneIndex % Math.max(1, sceneLabels.length)]
+      ?? getProjectCopy().text('/source_9b786f6033bdc4892eab34e5', { p0: sceneIndex + 1 })
+  }
+  const updateStageLabels = () => {
+    const copy = getProjectCopy()
+    surface.setAttribute('aria-label', copy.text('/source_e62b0c974cd12fbd6880dfcb'))
+    button.textContent = copy.text('/source_598577b4d418741be7c90c6a')
+    if (surface.dataset.sceneIndex !== undefined) updateSceneLabel()
+  }
   const renderScene = () => {
     sceneIndex = (sceneIndex + 1) % Math.max(1, sceneLabels.length, images.length)
     surface.dataset.sceneIndex = String(sceneIndex)
-    label.textContent = sceneLabels[sceneIndex % Math.max(1, sceneLabels.length)] ?? `缓存场景 ${sceneIndex + 1}`
+    updateSceneLabel()
     images.forEach((image, index) => { image.style.opacity = index === sceneIndex % images.length ? '1' : '0' })
   }
   button.addEventListener('click', renderScene)
   visual.append(label, button)
   surface.appendChild(visual)
-  input.host.replaceChildren(surface)
+  const unsubscribe = subscribeLanguage(updateStageLabels)
   try {
+    updateStageLabels()
+    input.host.replaceChildren(surface)
     await Promise.all(images.map(image => image.decode().catch(() => undefined)))
     renderScene()
     const measureTransition = async () => {
@@ -305,6 +318,7 @@ export async function runInAppBrowserPerformanceLabV1(input: {
       ...samples, measuredAt: Date.now(),
     }
   } finally {
+    unsubscribe()
     input.host.replaceChildren()
     resolver.dispose()
   }
