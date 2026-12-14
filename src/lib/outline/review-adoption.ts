@@ -16,6 +16,8 @@ export async function adoptOutlineReview(target: OutlineReviewTarget, projectId:
   if (!result.written.length) {
     const skip = result.skipped[0]
     const failure = skip && fieldUpdateFailure(skip)
-    throw failure ?? new SfProjectCopyError('/source_f40b573a2bcc2b3fd2f62f0f', skip?.reason ?? '章纲未能保存，请重新审校。')
+    if (failure) throw failure
+    if (skip?.reason != null) throw new Error(skip.reason)
+    throw new SfProjectCopyError('/source_f40b573a2bcc2b3fd2f62f0f', '章纲未能保存，请重新审校。')
   }
 }
