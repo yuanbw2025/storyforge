@@ -23,17 +23,12 @@ interface Props {
   project?: Project
 }
 
-function fmtTime(ts: number): string {
-  const d = new Date(ts)
-  const p = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
-}
-
-function fmtUsd(n: number): string {
-  return '$' + n.toFixed(n < 0.01 ? 6 : 4)
-}
-function fmtCny(n: number): string {
-  return '¥' + n.toFixed(n < 0.01 ? 4 : 2)
+function priceFormatters(lang: string, currency: 'USD' | 'CNY', precision: number) {
+  const make = (places: number) => new Intl.NumberFormat(lang, {
+    style: 'currency', currency, minimumFractionDigits: places, maximumFractionDigits: places,
+  })
+  const small = make(precision + 2), normal = make(precision)
+  return (value: number) => (value < 0.01 ? small : normal).format(value)
 }
 
 const TASK_KIND_LABELS = {
@@ -52,6 +47,11 @@ const TASK_KIND_LABELS = {
 export default function UsageStatsPage({ project }: Props) {
   const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
+  const { fmtTime, fmtUsd, fmtCny } = useMemo(() => ({
+    fmtTime: new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'medium' }).format,
+    fmtUsd: priceFormatters(lang, 'USD', 4),
+    fmtCny: priceFormatters(lang, 'CNY', 2),
+  }), [lang])
 
   const dialog = useDialog()
   const { entries, loading, loadAll, clearAll } = useAIUsageStore()
@@ -146,7 +146,7 @@ export default function UsageStatsPage({ project }: Props) {
               <tr><td colSpan={6} className="text-center text-text-muted py-8"><SfProjectMessage id="/source_791bd1af7d6fae1eea451be2" /></td></tr>
             )}
             {entries.map(e => {
-              const meta = categoryMeta(e.category)
+              const meta = categoryMeta(e.category, sfProjectCopy)
               return (
                 <tr key={e.id} className="border-t border-border/50 hover:bg-bg-hover/50">
                   <td className="px-3 py-2 text-text-secondary whitespace-nowrap">{fmtTime(e.timestamp)}</td>

@@ -1,5 +1,5 @@
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
-import { renderProjectUiMessage as renderSfFeedback, useNullableProjectMessageState } from "../../i18n/project-message-state"
+import { renderProjectUiMessage as renderSfFeedback, useNullableProjectMessageState, useProjectLoadError } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale} from "../../i18n"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -24,7 +24,8 @@ interface Props {
 export default function CloudBackupCard({ projectId, onImported }: Props) {
   const sfProjectCopy = useSfProjectCopy()
 
-  const { pat, username, rememberPat, autoBackup, busy, error, connect, disconnect, backupProject, restoreFromGist, listBackups, listRevisions, setAutoBackup, projBackup } = useGistStore()
+  const { pat, username, rememberPat, autoBackup, busy, error: originalError, errorCause, connect, disconnect, backupProject, restoreFromGist, listBackups, listRevisions, setAutoBackup, projBackup } = useGistStore()
+  const error = useProjectLoadError(originalError, errorCause)
   const dialog = useDialog()
   const [patInput, setPatInput] = useState('')
   const [rememberPatInput, setRememberPatInput] = useState(false)
@@ -46,7 +47,8 @@ export default function CloudBackupCard({ projectId, onImported }: Props) {
   const handleShowRestore = async () => {
     setMsg(null)
     setRevisions(null)
-    setBackups(await listBackups())
+    // The store retains failed reads for display. Keep them distinct from an empty list.
+    setBackups(await listBackups().catch(() => null))
   }
   const handleRestore = async (gistId: string, title: string) => {
     const ok = await dialog.confirm({
@@ -61,9 +63,9 @@ export default function CloudBackupCard({ projectId, onImported }: Props) {
   const handleShowRevisions = async () => {
     setMsg(null)
     setBackups(null)
-    const list = await listRevisions(projectId)
+    const list = await listRevisions(projectId).catch(() => null)
     setRevisions(list)
-    if (list.length === 0) setMsg(new SfFeedbackText('/source_d0482d858fa00e96da6bb345', '该项目暂无云端历史版本（先备份一次，之后每次备份都会自动留一版）。'))
+    if (list?.length === 0) setMsg(new SfFeedbackText('/source_d0482d858fa00e96da6bb345', '该项目暂无云端历史版本（先备份一次，之后每次备份都会自动留一版）。'))
   }
   const handleRestoreRevision = async (rev: GistRevisionMeta) => {
     if (!proj?.gistId) return

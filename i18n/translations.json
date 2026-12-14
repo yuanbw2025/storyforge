@@ -281316,11 +281316,11 @@
       "domain:project-source",
       "/source_f67e8016a0bda87a591347ab",
       "{p0} 从云端恢复",
-      "Restored from the cloud: {p0}",
-      "Restauration depuis le cloud : {p0}",
-      "Aus der Cloud wiederhergestellt: {p0}",
-      "Ripristino dal cloud: {p0}",
-      "Restauración desde la nube: {p0}"
+      "{p0} Restore from the cloud",
+      "{p0} Restaurer depuis le cloud",
+      "{p0} Aus der Cloud wiederherstellen",
+      "{p0} Ripristina dal cloud",
+      "{p0} Restaurar desde la nube"
     ],
     [
       "domain:project-source",

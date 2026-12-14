@@ -30,42 +30,44 @@ export interface AIUsageEntry {
 // ── 消耗类型 → 友好标签 + 配色 ────────────────────────────────
 
 interface CategoryMeta { label: string; color: string }
+type UsageCopy = ReturnType<typeof import('../../i18n/project-copy-value').readPreparedProjectCopy>
+type CategoryEntry = { label: (copy: UsageCopy) => string; color: string }
 
 /** moduleKey 前缀 → 类型标签。未命中归「其他」。 */
-const CATEGORY_RULES: Array<{ test: (k: string) => boolean; meta: CategoryMeta }> = [
-  { test: k => k.startsWith('chapter.content') || k.startsWith('chapter.continue'), meta: { label: '正文生成', color: '#6E8BdE' } },
-  { test: k => k.startsWith('chapter.'), meta: { label: '正文润色', color: '#7BA0C8' } },
-  { test: k => k.startsWith('outline.'), meta: { label: '大纲生成', color: '#C8956E' } },
-  { test: k => k.startsWith('detail.'), meta: { label: '细纲生成', color: '#C8A86E' } },
-  { test: k => k.startsWith('worldview.'), meta: { label: '世界观生成', color: '#5EA88A' } },
-  { test: k => k.startsWith('story.timeline'), meta: { label: '故事年表提取', color: '#9B8BC0' } },
-  { test: k => k.startsWith('story.'), meta: { label: '故事设计生成', color: '#7B9BC0' } },
-  { test: k => k.startsWith('rules.'), meta: { label: '创作规则生成', color: '#B0926E' } },
-  { test: k => k.startsWith('character.'), meta: { label: '角色生成', color: '#B06B9B' } },
-  { test: k => k.startsWith('foreshadow.'), meta: { label: '伏笔生成', color: '#6EB0A8' } },
-  { test: k => k.startsWith('storyArc') || k.startsWith('story-arc'), meta: { label: '故事线生成', color: '#8BA86E' } },
-  { test: k => k.startsWith('state.extract'), meta: { label: '主角状态提取', color: '#C07B7B' } },
-  { test: k => k.startsWith('fact.extract'), meta: { label: '事实抽取(NS-4)', color: '#7B9BC0' } },
-  { test: k => k.startsWith('retrieval.embed'), meta: { label: '语义索引(NS-5)', color: '#6EA8B0' } },
-  { test: k => k.startsWith('inventory'), meta: { label: '物品提取', color: '#C09B6E' } },
-  { test: k => k.startsWith('relation'), meta: { label: '关系提取', color: '#9B6EB0' } },
-  { test: k => k.startsWith('scene.verify'), meta: { label: '场景考证', color: '#6E9BC0' } },
-  { test: k => k.startsWith('agent.'), meta: { label: 'Agent 团队', color: '#6E8FA8' } },
-  { test: k => k.startsWith('review') || k.startsWith('readability'), meta: { label: '章节审校', color: '#A88B5E' } },
-  { test: k => k.startsWith('codex'), meta: { label: '词条/角色聚合', color: '#5E9BA8' } },
-  { test: k => k.startsWith('summary'), meta: { label: '摘要生成', color: '#8B8B8B' } },
-  { test: k => k.startsWith('inspiration'), meta: { label: '灵感反推', color: '#C0A05E' } },
-  { test: k => k.startsWith('world-group'), meta: { label: '世界建议', color: '#5EA8A0' } },
-  { test: k => k.startsWith('import'), meta: { label: '导入解析', color: '#8B7BB0' } },
-  { test: k => k.startsWith('reference') || k.startsWith('master'), meta: { label: '作品分析', color: '#A07B8B' } },
-  { test: k => k === 'test', meta: { label: '连接测试', color: '#888888' } },
+const CATEGORY_RULES: Array<{ test: (k: string) => boolean; meta: CategoryEntry }> = [
+  { test: k => k.startsWith('chapter.content') || k.startsWith('chapter.continue'), meta: { label: copy => copy.text('/source_df122bf937d0c97f57228cf9'), color: '#6E8BdE' } },
+  { test: k => k.startsWith('chapter.'), meta: { label: copy => copy.text('/source_5e037458a9c4474ae16c4cd7'), color: '#7BA0C8' } },
+  { test: k => k.startsWith('outline.'), meta: { label: copy => copy.text('/source_1023df59861bc201d8847366'), color: '#C8956E' } },
+  { test: k => k.startsWith('detail.'), meta: { label: copy => copy.text('/source_dd452055696ddcd2f298f7e5'), color: '#C8A86E' } },
+  { test: k => k.startsWith('worldview.'), meta: { label: copy => copy.text('/source_e0ac1d43f17dd3d245b5676f'), color: '#5EA88A' } },
+  { test: k => k.startsWith('story.timeline'), meta: { label: copy => copy.text('/source_9d960a885db9f5c09111d885'), color: '#9B8BC0' } },
+  { test: k => k.startsWith('story.'), meta: { label: copy => copy.text('/source_4db803a0decdf5836c8c1eec'), color: '#7B9BC0' } },
+  { test: k => k.startsWith('rules.'), meta: { label: copy => copy.text('/source_9fbb921b2c4f2035870b6c1b'), color: '#B0926E' } },
+  { test: k => k.startsWith('character.'), meta: { label: copy => copy.text('/source_0932e02c28cdf1e2d46b4d1f'), color: '#B06B9B' } },
+  { test: k => k.startsWith('foreshadow.'), meta: { label: copy => copy.text('/source_7457de28651293b796efae6e'), color: '#6EB0A8' } },
+  { test: k => k.startsWith('storyArc') || k.startsWith('story-arc'), meta: { label: copy => copy.text('/source_3099da1b2fd437e3b2322ab3'), color: '#8BA86E' } },
+  { test: k => k.startsWith('state.extract'), meta: { label: copy => copy.text('/source_50a35199eb951987c6783d20'), color: '#C07B7B' } },
+  { test: k => k.startsWith('fact.extract'), meta: { label: copy => copy.text('/source_6eb91d9110f5d4cf505ddee9'), color: '#7B9BC0' } },
+  { test: k => k.startsWith('retrieval.embed'), meta: { label: copy => copy.text('/source_1082e7dc7f68ba438c272cc8'), color: '#6EA8B0' } },
+  { test: k => k.startsWith('inventory'), meta: { label: copy => copy.text('/source_0235ab201c7a0b7611846adb'), color: '#C09B6E' } },
+  { test: k => k.startsWith('relation'), meta: { label: copy => copy.text('/source_986a5400ea44ebad82ad5a0d'), color: '#9B6EB0' } },
+  { test: k => k.startsWith('scene.verify'), meta: { label: copy => copy.text('/source_8bc906f2a5e7781e01c7f531'), color: '#6E9BC0' } },
+  { test: k => k.startsWith('agent.'), meta: { label: copy => copy.text('/source_0e1bae54fc323ea472f1c4c0'), color: '#6E8FA8' } },
+  { test: k => k.startsWith('review') || k.startsWith('readability'), meta: { label: copy => copy.text('/source_4dde98a93e01a7ae77c38455'), color: '#A88B5E' } },
+  { test: k => k.startsWith('codex'), meta: { label: copy => copy.text('/source_3bd0346aae4f3a195d9196c3'), color: '#5E9BA8' } },
+  { test: k => k.startsWith('summary'), meta: { label: copy => copy.text('/source_2834cf755087f50d8d353566'), color: '#8B8B8B' } },
+  { test: k => k.startsWith('inspiration'), meta: { label: copy => copy.text('/source_1395d809448e11a094a2c1d4'), color: '#C0A05E' } },
+  { test: k => k.startsWith('world-group'), meta: { label: copy => copy.text('/source_57024cca04e09217b21ccc69'), color: '#5EA8A0' } },
+  { test: k => k.startsWith('import'), meta: { label: copy => copy.text('/source_a3edf2868c6847e5383dcff9'), color: '#8B7BB0' } },
+  { test: k => k.startsWith('reference') || k.startsWith('master'), meta: { label: copy => copy.text('/source_8cf96513736c1f70c9190777'), color: '#A07B8B' } },
+  { test: k => k === 'test', meta: { label: copy => copy.text('/source_200f465659c179b32a7b0649'), color: '#888888' } },
 ]
 
-const OTHER_META: CategoryMeta = { label: '其他', color: '#999999' }
+const OTHER_META: CategoryEntry = { label: copy => copy.text('/source_a49c2b845353beef18d2328c'), color: '#999999' }
 
-export function categoryMeta(category: string | undefined): CategoryMeta {
-  if (!category) return OTHER_META
-  return CATEGORY_RULES.find(r => r.test(category))?.meta ?? OTHER_META
+export function categoryMeta(category: string | undefined, copy: UsageCopy): CategoryMeta {
+  const meta = (category ? CATEGORY_RULES.find(rule => rule.test(category))?.meta : undefined) ?? OTHER_META
+  return { label: meta.label(copy), color: meta.color }
 }
 
 // ── 价格表（每 1M token 的美元单价；按模型名子串匹配，估算值，可在页面调汇率） ──

@@ -1,5 +1,12 @@
+import type { LangCode } from '../../i18n/catalog'
+import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProjectExportData } from './json-export'
+
+function apiError(status: number, detail?: string) {
+  if (detail != null) return new Error(detail)
+  return new SfProjectCopyError('/source_ddfd8b80076a7d18a5eb2b09', `GitHub API 错误 ${status}`, {p0: String(status)})
+}
 
 const GIST_API = 'https://api.github.com/gists'
 
@@ -20,13 +27,16 @@ export interface GistResult {
  */
 export async function exportToGist(
   data: ProjectExportData,
-  config: GistConfig
+  config: GistConfig,
+  locale: LangCode,
 ): Promise<GistResult> {
   const filename = `storyforge-${data.project.name.replace(/\s+/g, '-')}.json`
   const content = JSON.stringify(data, null, 2)
 
   const body = {
-    description: `故事熔炉备份 — ${data.project.name} (${new Date().toLocaleString('zh-CN')})`,
+    description: readPreparedProjectCopy(locale).text('/source_bd46d762099702934417e592', {
+      p0: data.project.name, p1: new Date().toLocaleString(locale),
+    }),
     public: false,
     files: {
       [filename]: { content },
@@ -59,7 +69,7 @@ export async function exportToGist(
 
   if (!response.ok) {
     const err = await response.json().catch(() => ({}))
-    throw new Error(err.message ?? `GitHub API 错误 ${response.status}`)
+    throw apiError(response.status, err.message)
   }
 
   const json = await response.json()
@@ -85,7 +95,7 @@ export async function listStoryforgeGists(pat: string): Promise<GistBackupMeta[]
   const response = await fetch(`${GIST_API}?per_page=100`, {
     headers: { Authorization: `Bearer ${pat}`, Accept: 'application/vnd.github+json' },
   })
-  if (!response.ok) throw ((sfErrorP0) => new SfProjectCopyError("/source_ddfd8b80076a7d18a5eb2b09", `GitHub API 错误 ${sfErrorP0}`, {p0: sfErrorP0}))(`${(response.status)}`)
+  if (!response.ok) throw apiError(response.status)
   const gists = await response.json() as any[]
   const out: GistBackupMeta[] = []
   for (const g of gists) {
@@ -105,7 +115,7 @@ export async function importFromGist(gistId: string, pat: string, sha?: string):
   })
   if (!response.ok) {
     const err = await response.json().catch(() => ({}))
-    throw new Error(err.message ?? `GitHub API 错误 ${response.status}`)
+    throw apiError(response.status, err.message)
   }
   const json = await response.json()
   const file = Object.values(json.files || {}).find((f: any) => /^storyforge-.*\.json$/i.test(f?.filename || '')) as any
@@ -141,7 +151,7 @@ export async function listGistRevisions(gistId: string, pat: string): Promise<Gi
   })
   if (!response.ok) {
     const err = await response.json().catch(() => ({}))
-    throw new Error(err.message ?? `GitHub API 错误 ${response.status}`)
+    throw apiError(response.status, err.message)
   }
   const json = await response.json()
   const history = Array.isArray(json.history) ? json.history : []
