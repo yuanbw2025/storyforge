@@ -1,3 +1,4 @@
+import ChatReviewIssue from './ChatReviewIssue'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -121,7 +122,7 @@ export default function SourceUnitConfirmation(props: {scope: WorkspaceScope; dr
       {pending && <p><SfProjectMessage id="/source_25b8be330c369d6ad8c6574f" /></p>}
       {view.status === 'stale' && <p><SfProjectMessage id="/source_c62b89cf7303926668d98cd7" /></p>}
       {view.failure && <SourceRunFailure failure={view.failure} pending={view.status === 'pending'}/>}
-      {view.result?.artifact.issues.map(issue => <p key={issue.code}>{issue.message}</p>)}
+      {view.result?.artifact.issues.map(issue => <ChatReviewIssue key={issue.code} issue={issue} hasReport={!!view.result?.report} />)}
       {view.result?.report && <details><summary><SfProjectMessage id="/source_bd82a27ab03969aa14aa5878" /></summary>
         {view.result.report.interpretation.fragments.map(row => <p key={row.fragmentKey}><SfProjectMessage id="/source_7df909d11ad6d77a2a4953ac" params={{p0: (row.complete ? getSfHelperCopy().text("/source_636e01e0493f5a9244c19d01") : getSfHelperCopy().text("/source_18c9e97fd010fbaf74c504c2")), p1: (row.reason), p2: (row.facts.map(fact => `；${fact.reason}`).join('')), p3: (row.constraints.map(item => `；${item.reason}`).join(''))}} /></p>)}
         {view.result.report.permissions.map(row => <p key={canonicalStringify([row.fragmentKey, row.unitKey])}><SfProjectMessage id="/source_71974528accf58512413c67f" params={{p0: (row.initialKnowledgeFaithful ? getSfHelperCopy().text("/source_636e01e0493f5a9244c19d01") : getSfHelperCopy().text("/source_18c9e97fd010fbaf74c504c2")), p1: (row.discoverySupported ? getSfHelperCopy().text("/source_636e01e0493f5a9244c19d01") : getSfHelperCopy().text("/source_18c9e97fd010fbaf74c504c2")), p2: (row.reason)}} /></p>)}

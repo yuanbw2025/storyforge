@@ -1,3 +1,7 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { changeLanguage, getLang } from '../../src/i18n'
+import ChatReviewIssue from '../../src/components/character-interaction/ChatReviewIssue'
 import { chatOpeningCheckLabels, chatRoleTraitLabels, chatUpgradeBlockerLabels } from '../../src/i18n/chat-creation-labels'
 import { CHAT_ROLE_TRAIT_LABELS } from '../../src/lib/character-interaction/role-profile'
 import { CHAT_OPENING_CHECK_LABELS } from '../../src/lib/character-interaction/situation-production-review'
@@ -53,6 +57,32 @@ it('localizes all registered trait, opening review and compatibility labels with
     })
   }
 }, 20000)
+
+it('renders review notices in the active language while leaving original diagnoses and unknown notices intact', async () => {
+  const previous = getLang()
+  const cases = [
+    ['author-interpretation-required', false], ['role-profile-author-review', false],
+    ['plan-author-review', false], ['source-units-author-review', false],
+    ['source-units-author-review', true], ['source-unit-confirmation-required', true],
+    ['source-units-rejected', true], ['source-unit-confirmation-rejected', true],
+  ] as const
+  const message = '原始证据 {p0} $&'
+  try {
+    for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+      await changeLanguage(locale)
+      const rendered = cases.map(([code, hasReport]) => renderToStaticMarkup(createElement(ChatReviewIssue,
+        {issue: {code, severity: code.endsWith('rejected') ? 'error' : 'warning', message}, hasReport})))
+      expect(new Set(rendered).size).toBe(cases.length)
+      if (locale !== 'zh-CN') expect(rendered.join('')).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+    }
+    const issue = {code:'source-units-rejected', message, severity:'error'}
+    const original = renderToStaticMarkup(createElement(ChatReviewIssue, {issue, hasReport:false}))
+    expect(original.split('<details')[0]).not.toContain('原始证据')
+    expect(original.split('<details')[1]).toContain('原始证据 {p0}')
+    expect(renderToStaticMarkup(createElement(ChatReviewIssue, {issue:{...issue,code:'extension'}}))).toContain('原始证据 {p0}')
+    expect(issue.message).toBe(message)
+  } finally { await changeLanguage(previous) }
+}, 30000)
 
 it('preserves original Chinese messages, navigation identities and default contracts across the native resource columns', () => {
   expect(CHAT_PAGES).toEqual(original.pages); expect(CHAT_PRIMARY).toEqual(original.primary)

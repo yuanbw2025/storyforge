@@ -1,3 +1,4 @@
+import ChatReviewIssue from './ChatReviewIssue'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -109,7 +110,7 @@ export default function SourceUnits(props: {scope: WorkspaceScope; revision: num
       {view.status === 'stale' && <p><SfProjectMessage id="/source_315614268cd61f0505475b2e" params={{p0: (label)}} /></p>}
       {view.failure && <SourceRunFailure failure={view.failure} pending={view.status === 'pending'}/>}
       {view.status === 'blocked' && <p className="text-danger"><SfProjectMessage id="/source_4e521648eb976d4cf971d433" params={{p0: (label)}} /></p>}
-      {view.result?.artifact.issues.map(issue => <p key={issue.code}>{label}：{issue.message}</p>)}
+      {view.result?.artifact.issues.map(issue => <ChatReviewIssue key={issue.code} issue={issue} label={label} hasReport={!!view.result && 'report' in view.result && !!view.result.report} />)}
     </div>)}
     {candidate && <div data-testid="chat-source-units-candidate" className="space-y-3">
       {candidate.fragments.map(fragment => {

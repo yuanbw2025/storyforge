@@ -1,3 +1,4 @@
+import ChatReviewIssue from './ChatReviewIssue'
 import {useTranslation} from '../../i18n'
 import {chatConsultationLabels} from '../../i18n/chat-consultation'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -111,7 +112,7 @@ export default function Consultation({scope, draft, dirty, onSource, onProductio
       {view?.status === 'stale' && <p role="status"><SfProjectMessage id="/source_a03b0ac0a02f7ab9cc7e363a" /></p>}
       {view?.status === 'adopted' && <p role="status"><SfProjectMessage id="/source_9dfce4336d2b54bd97f97f6d" /></p>}
       {view?.status === 'cancelled' && <p><SfProjectMessage id="/source_fcce5f8461862b9365886acf" /></p>}
-      {view?.result?.artifact.issues.map(issue => <p key={issue.code}>{issue.message}</p>)}
+      {view?.result?.artifact.issues.map(issue => <ChatReviewIssue key={issue.code} issue={issue} />)}
       {view?.result && !candidate && <details><summary><SfProjectMessage id="/source_607018cfe645da9ef298fcf8" /></summary><p className="whitespace-pre-wrap break-words">{view.result.artifact.originalText}</p></details>}
       {view?.failure && <SourceRunFailure failure={view.failure} pending={view.status === 'pending'}/>}
       {view?.status === 'blocked' && !view.result && !view.failure && <p><SfProjectMessage id="/source_11a5d0f36a9f97d41e490dd3" /></p>}

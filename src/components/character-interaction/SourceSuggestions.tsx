@@ -1,3 +1,4 @@
+import ChatReviewIssue from './ChatReviewIssue'
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -87,7 +88,7 @@ const CAUTIONS = {ordinary: sfDisplayCopy.text("/source_f2338300334d681df431c8f6
     {view?.status === 'cancelled' && <p><SfProjectMessage id="/source_d8c81b284997051b56b9eaa0" /></p>}
     {view?.failure && <SourceRunFailure failure={view.failure} pending={view.status === 'pending'}/>}
     {view?.status === 'blocked' && !view.result && !view.failure && <p><SfProjectMessage id="/source_680b48ff7ecda51f5b74432c" /></p>}
-    {view?.result?.artifact.issues.map(issue => <p key={issue.code} className={issue.severity === 'error' ? 'text-danger' : 'text-text-muted'}>{issue.message}</p>)}
+    {view?.result?.artifact.issues.map(issue => <ChatReviewIssue key={issue.code} issue={issue} />)}
     {view?.result?.suggestions?.suggestions.map(row => <article key={row.fragmentKey} className="space-y-1 rounded bg-bg-base p-3" data-testid="chat-source-suggestion">
       <strong>{props.labels.get(row.fragmentKey) ?? <SfProjectMessage2 id="/source_fef53f7b3f07afe85efcfa64" />} · {PURPOSES[row.purpose]}</strong>
       <p className="text-xs">{CAUTIONS[row.caution]}</p><p className="whitespace-pre-wrap break-words">{row.interpretation}</p>

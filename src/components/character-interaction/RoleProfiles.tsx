@@ -1,3 +1,4 @@
+import ChatReviewIssue from './ChatReviewIssue'
 import { useTranslation } from '../../i18n'
 import { productProductionText } from '../../i18n/product-production'
 import { chatRoleTraitLabels } from '../../i18n/chat-creation-labels'
@@ -105,7 +106,7 @@ export default function RoleProfiles(props: {
       {view.status === 'cancelled' && <p><SfProjectMessage id="/source_f8f1a2ec8e9ec2c3a1a62582" /></p>}
       {view.failure && <SourceRunFailure failure={view.failure} pending={view.status === 'pending'}/>}
       {view.status === 'blocked' && !view.failure && <p role="status"><SfProjectMessage id="/source_50d6cc442bf31838d73c2a20" /></p>}
-      {view.result?.artifact.issues.map(issue => <p key={issue.code} className={issue.severity === 'error' ? 'text-danger' : 'text-text-muted'}>{issue.message}</p>)}
+      {view.result?.artifact.issues.map(issue => <ChatReviewIssue key={issue.code} issue={issue} />)}
       {view.result && <details><summary><SfProjectMessage id="/source_0ab56ce45009fc1c3cb00b71" /></summary><pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words text-xs">{view.result.artifact.originalText}</pre></details>}
       {view.status === 'ready' && view.result?.candidate && view.context && view.candidateHash && <button type="button" className="lf-action" disabled={(disabled) || !catalogAllowsAuthoring} onClick={() => {
         setContext(structuredClone(view.context!)); setTraits(structuredClone(view.result!.candidate!.traits)); setActorKey(view.context!.perspective!.actorKey)
