@@ -13422,7 +13422,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "普通设置已开放六语。总表共 78,131 行。应用固定文案包有 54,925 个键，独立播放器固定文案包有 30,226 个键。两个包共检查 425,755 个外语值，未发现汉字、空白或裸键。实际调用处的完整覆盖仍在验收。",
+    "translationStatus": "普通设置已开放六语。总表共 78,133 行，缺译为零。应用固定文案包有 54,925 个键，独立播放器固定文案包有 30,226 个键。两个包共检查 425,755 个外语值，未发现汉字、空白或裸键。实际调用处的完整覆盖仍在验收。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Visible product text or an actual assembled instruction. A search hit alone cannot add work. An unreviewed count is neither a translation count nor a measure of progress.",
     "remainingInventory": [
@@ -16059,6 +16059,20 @@
     "applicationVerification": {
       "date": "2026-12-14",
       "code": "d62146a76",
+      "desktopStartup": {
+        "commit": "5212cd0a8",
+        "proof": "scripts/desktop/language.test.mjs",
+        "savedLocalePriority": true,
+        "installedClientVerified": false
+      },
+      "comicGallery": {
+        "commit": "76fc0019c",
+        "proof": "tests/regression/R-I18N-comic.test.tsx",
+        "masterRows": 78133,
+        "missingTranslations": 0,
+        "catalogDifferences": 0,
+        "completeProductAcceptance": false
+      },
       "inScope": "Existing application UI, in-app help, application-owned default text, native UI, and the fixed portions of model instructions for all products.",
       "resources": {
         "master": "i18n/translations.json",
