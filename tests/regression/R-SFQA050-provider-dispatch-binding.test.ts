@@ -1,3 +1,4 @@
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
 import { inflateSync } from 'node:zlib'
 import type { ChatResult } from '../../src/lib/ai/client'
 import { readAgentRunV1 } from '../../src/lib/agent/run/event-store'
@@ -50,6 +51,29 @@ describe('SFQA050 · original frozen provider reaches the real dispatch', () => 
     })
     return requests
   }
+
+  it('formats vision labels in the captured language on the final wire without modifying image identity or author text', async () => {
+    const image = await sfqa050ImageV1()
+    const label = image.artifactKey + ' / sha256:' + image.contentHash
+    const author = 'Original 原文 {p0} 😀'
+    const requests = transport()
+    for (const instructionLocale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN', undefined] as const) {
+      await prepareProjectCopyLocale(instructionLocale ?? 'zh-CN')
+      await runConfiguredProductionVisionV1({
+        ...scope, instructionLocale, messages: [{ role: 'user', content: author }],
+        images: [image], maximumOutputTokens: 256, responseFormat: 'json_object',
+      })
+      const calls = vi.mocked(fetch).mock.calls
+      const body = JSON.parse(String(calls[calls.length - 1]![1]!.body))
+      expect(body).not.toHaveProperty('instructionLocale')
+      const text = projectCopyTranslator(instructionLocale ?? 'zh-CN').text('/source_8a4b9d86840ed3352be68e69', { p0: label })
+      expect(body.messages[0].content).toEqual([
+        { type: 'text', text: author }, { type: 'text', text },
+        { type: 'image_url', image_url: { url: 'data:' + image.mimeType + ';base64,' + btoa(String.fromCharCode(...new Uint8Array(image.data))), detail: image.detail } },
+      ])
+    }
+    expect(requests).toHaveLength(7)
+  })
 
   it('does not re-resolve vision to global route B after capability A has been validated', async () => {
     const config = { ...SFQA050_CONFIG_A }

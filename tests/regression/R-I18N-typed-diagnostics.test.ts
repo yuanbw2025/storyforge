@@ -4,7 +4,7 @@ import { ProjectCopyDiagnosticError } from '../../src/i18n/project-copy-value'
 import { preserveProjectUiMessage, renderProjectUiMessage } from '../../src/i18n/project-message-state'
 import { createPortableResourceUidV1, ContextResourceIdentityError } from '../../src/lib/context-gateway/resource-uid'
 import { parseCommercialPaymentEventV1, CommercialWebhookErrorV1 } from '../../src/lib/commercial/webhook'
-import { CommercialHttpErrorV1 } from '../../src/lib/commercial/http-client'
+import { CommercialHttpClientV1, CommercialHttpErrorV1 } from '../../src/lib/commercial/http-client'
 import { parseWorldQueryV1, WorldQueryErrorV1 } from '../../src/lib/context-gateway/world-query-contract'
 import { parseTextOpenWorldCreatorSourceLocatorV1, TextOpenWorldCreatorBriefContractErrorV1 } from '../../src/lib/open-world/creator-brief-persistence'
 import { assertExactRunArtifactBodySafeV1, ExactRunArtifactPolicyError } from '../../src/lib/memory/evidence-policy'
@@ -58,6 +58,21 @@ it('retains fail-closed query, source-locator and credential-storage checks with
   const storage = failure(() => assertExactRunArtifactBodySafeV1({ artifactKind: 'source-snapshot', body: { apiKey: 'fixture-only' } }))
   expect(storage).toBeInstanceOf(ExactRunArtifactPolicyError)
   expect(storage.formatNative('en')).not.toMatch(/\p{Script=Han}/u)
+})
+
+it('renders a missing marketplace error message in the chosen language and leaves server messages alone', async () => {
+  const request = vi.fn(async () => ({ ok: false, status: 503, text: async () => JSON.stringify({ code: 'unavailable' }) }))
+  const client = new CommercialHttpClientV1({ baseUrl: 'https://fixture.invalid', fetch: request })
+  const failure = await client.myListings('fixture').catch((error: unknown) => error)
+  expect(failure).toBeInstanceOf(CommercialHttpErrorV1)
+  const display = renderProjectUiMessage(preserveProjectUiMessage(failure, ''))
+  expect(display()).toContain('Marketplace request failed')
+  await changeLanguage('fr')
+  expect(display()).not.toMatch(/\p{Script=Han}|Marketplace request failed/u)
+  request.mockResolvedValueOnce({ ok: false, status: 503, text: async () => JSON.stringify({ message: author }) })
+  const supplied = await client.myListings('fixture').catch((error: unknown) => error)
+  expect(renderProjectUiMessage(preserveProjectUiMessage(supplied, ''))()).toContain(author)
+  expect(request).toHaveBeenCalledTimes(2)
 })
 
 it('preserves external messages, retry flags, status and serialized error fields without treating author text as a translation key', () => {

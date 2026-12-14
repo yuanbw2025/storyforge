@@ -5938,6 +5938,7 @@ async function defaultVisionRunner(input: Parameters<ProductionVisionRunnerV1>[0
   const response = await runConfiguredProductionVisionV1({
     projectId: input.projectId, category: input.category, requirementKey: input.requirementKey,
     messages: productProductionModelMessagesV1(input, true),
+    instructionLocale: input.instructionLocale,
     images: input.images,
     expectedCapabilityHash: input.expectedCapabilityHash,
     maximumOutputTokens: input.maximumOutputTokens, signal: input.signal, result,

@@ -1,3 +1,4 @@
+import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useAIConfigStore } from '../../stores/ai-config'
 import {
@@ -365,6 +366,7 @@ function mediaDataUrlV1(image: ConfiguredProductionVisionImageV1): string {
  * product-owned images were disclosed.
  */
 export async function runConfiguredProductionVisionV1(input: {
+  instructionLocale?: LangCode
   projectId: number
   category: string
   requirementKey: string
@@ -396,6 +398,7 @@ export async function runConfiguredProductionVisionV1(input: {
     })),
     resolved.config,
     {
+      instructionLocale: input.instructionLocale,
       category: input.category, projectId: input.projectId,
       configOverrides: { maxTokens: input.maximumOutputTokens }, contextOverflowPolicy: 'reject',
     },

@@ -1,5 +1,6 @@
+import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
-import { projectCopyErrorMessage, ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
+import { formatProjectCopyText, projectCopyErrorMessage, ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ContextMaterialAllocationV2, ExplicitAuthorConsumptionConstraintsV2, ModelCapacityFactsV2 } from '../types/agent-run'
@@ -352,7 +353,7 @@ export async function chatWithImagesV1(
   messages: ChatMessage[],
   images: ChatImageInputV1[],
   config: AIConfig,
-  meta?: AICallMeta,
+  meta?: AICallMeta & { instructionLocale?: LangCode },
   signal?: AbortSignal,
   result?: ChatResult,
   options?: ChatRequestOptions,
@@ -360,6 +361,7 @@ export async function chatWithImagesV1(
 ): Promise<string> {
   assertGenerationAvailable()
   if (!images.length || images.length > 12) throw new SfProjectCopyError("/source_4f4ff6812570b52012e1d9b3", '[AI] 多模态请求必须包含 1–12 张图片')
+  const instructionLocale = meta?.instructionLocale
   const parsedImages = images.map(parseChatImageInputV1)
   const resolved = frozenResolution ?? resolveRequestConfig(config, meta)
   warnRouteFallback(resolved, meta)
@@ -380,7 +382,7 @@ export async function chatWithImagesV1(
     content: [
       { type: 'text', text: trimmed.messages[userIndex].content },
       ...parsedImages.flatMap(image => [
-        { type: 'text', text: `图片标签：${image.label}` },
+        { type: 'text', text: formatProjectCopyText(instructionLocale, '/source_8a4b9d86840ed3352be68e69', `图片标签：${image.label}`, { p0: image.label }) },
         { type: 'image_url', image_url: { url: image.dataUrl, detail: image.detail } },
       ]),
     ],
@@ -640,7 +642,7 @@ export async function chat(
 
     let json
     try { json = await response.json() } catch {
-      throw new AICompletionResponseErrorV1('invalid-json', '无法读取 chat/completions 响应。')
+      throw new AICompletionResponseErrorV1('invalid-json', new FailureMessage('/source_411e2f6a611d768946d2af05', '无法读取 chat/completions 响应。'))
     }
     const responseSummary = inspectCompletionResponseV1(json).summary
     updateLog(log.id, { statusCode: response.status, responseSummary })
