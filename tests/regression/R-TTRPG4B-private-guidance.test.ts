@@ -3,7 +3,7 @@ import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { db } from '../../src/lib/db/schema'
 import { readyAiKpSession } from '../helpers/ready-ttrpg-session'
 import { adoptTtrpgPrivateGuidanceV1, captureTtrpgPrivateGuidanceViewV1, generateTtrpgPrivateGuidanceV1 } from '../../src/lib/ttrpg/private-guidance'
-import { createTtrpgViewerProjectionV1 } from '../../src/lib/ttrpg/viewer-projection'
+import { createTtrpgViewerProjectionV1, ttrpgPreparationText } from '../../src/lib/ttrpg/viewer-projection'
 import { changeTtrpgSafetyStatus, readProductRuntimeStateVersion, readProductRuntimeState, replayProductRuntimeEvents } from '../../src/lib/ttrpg/runtime-api'
 import { readTtrpgSessionParticipantsV2 } from '../../src/lib/ttrpg/participants'
 
@@ -11,6 +11,31 @@ describe('R-TTRPG4B · role-private guidance', () => {
   beforeAll(() => prepareProjectCopyLocale('en'))
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => db.close())
+  it('updates recap instructions for each viewer without changing the source projection or exposing unseen titles', async () => {
+    const fixture = await readyAiKpSession('recap')
+    const state = await readProductRuntimeState(fixture.sessionId)
+    const { campaign, rulePack } = fixture.runtimePackage.ttrpg!
+    const projection = (role: 'gm' | 'spectator') =>
+      createTtrpgViewerProjectionV1({ state, campaign, rulePack: rulePack.content, role }).recap
+    const gm = projection('gm'), spectator = projection('spectator')
+    const before = JSON.stringify([gm, spectator])
+    for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+      await prepareProjectCopyLocale(locale)
+      for (const recap of [gm, spectator]) {
+        const text = ttrpgPreparationText(recap, locale)
+        if (locale === 'zh-CN') expect(text).toBe(recap.nextPreparation)
+        else expect(text).not.toMatch(/下一场准备|下次继续|等待主持人公开|继续任务：|准备未解线索|处理状态：|恢复能力：|关注 Clock|\/source_|\{p\d+\}/u)
+        for (const title of recap.outstanding.activeQuestTitles) expect(text).toContain(title)
+      }
+      for (const title of gm.unresolvedRequiredClues.visibleTitles) {
+        if (!spectator.nextPreparation.includes(title)) expect(ttrpgPreparationText(spectator, locale)).not.toContain(title)
+      }
+    }
+    expect(JSON.stringify([gm, spectator])).toBe(before)
+    expect(projection('gm')).toEqual(gm)
+    expect(ttrpgPreparationText({ ...gm, nextPreparation: 'Author 原文' }, 'en')).toBe('Author 原文')
+  })
+
   it('只读本人知情范围，指引持久化且不进入公开投影，重放不改变结果', async () => {
     const fixture = await readyAiKpSession('私密指引')
     const campaign = fixture.runtimePackage.ttrpg!.campaign

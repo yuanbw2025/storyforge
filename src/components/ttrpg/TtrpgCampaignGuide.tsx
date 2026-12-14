@@ -1,4 +1,4 @@
-import { intentReasonText, intentStatusText } from '../../i18n/ttrpg-intent-receipt'
+import { actionReceiptText, intentReasonText, intentStatusText } from '../../i18n/ttrpg-intent-receipt'
 import { getLang, useTranslation } from '../../i18n'
 import { formatProjectCopyText, ProjectCopyText as SfCampaignCopyText } from '../../i18n/project-copy-value'
 import { useProjectCopy as useSfDisplayCopy3 } from "../../i18n/project-copy-react"
@@ -802,6 +802,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
     viewerProjection?.recentActions[
       viewerProjection.recentActions.length - 1
     ] ?? null;
+  const latestFeedback = latestProjectedAction && actionReceiptText(lang, latestProjectedAction)
   const latestVisibleCheck = latestCheck
     && latestProjectedAction
     && latestCheck.eventSequence === latestProjectedAction.eventSequence
@@ -3451,7 +3452,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                     <p className="mt-2 rounded bg-bg-surface p-2 text-text-secondary"><SfProjectMessage id="/source_342c1442d9fd630e8bf90f11" params={{p0: (latestProjectedAction.receipt.declaredIntent.rawInput)}} /></p>
                   )}
                   <p className="mt-2 leading-5 text-text-secondary">
-                    {latestProjectedAction.receipt.mechanicalSummary}
+                    {latestFeedback?.mechanicalSummary}
                   </p>
                   {latestVisibleCheck ? (
                     <p className="mt-2 rounded bg-bg-surface p-2 font-mono text-[10px] text-text-secondary" data-testid="ttrpg-dice-proof-summary"><SfProjectMessage id="/source_3e5668762609254b9f3ff42a" params={{p0: (latestVisibleCheck.expression), p1: (latestVisibleCheck.dice.join("、")), p2: (latestVisibleCheck.modifier >= 0 ? "+" : ""), p3: (latestVisibleCheck.modifier), p4: (latestVisibleCheck.rule?.proofHash ? getSfHelperCopy().text("/source_d7cf2c961369f67a303fed1c",{p0:(`${(latestVisibleCheck.rule.proofHash.slice(0, 16))}`)}) : "")}} /></p>
@@ -3463,14 +3464,14 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                       <span className="text-[9px] text-text-muted">
                         <SfProjectMessage id="/source_ada476379265d6c1c2f4be36" /></span>
                       <p className="mt-1 text-text-secondary">
-                        {latestProjectedAction.receipt.actorConsequence}
+                        {latestFeedback?.actorConsequence}
                       </p>
                     </div>
                     <div className="rounded bg-bg-surface p-2">
                       <span className="text-[9px] text-text-muted">
                         <SfProjectMessage id="/source_546f5fb4e2d953f123d4e632" /></span>
                       <p className="mt-1 text-text-secondary">
-                        {latestProjectedAction.receipt.sceneConsequence}
+                        {latestFeedback?.sceneConsequence}
                       </p>
                     </div>
                   </div>
@@ -3544,7 +3545,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                       </p>
                     ))}
                   <p className="mt-2 text-[9px] text-text-muted">
-                    {latestProjectedAction.receipt.worldConsequence}
+                    {latestFeedback?.worldConsequence}
                   </p>
                 </div>
               )}

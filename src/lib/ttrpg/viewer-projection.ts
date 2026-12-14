@@ -1,5 +1,5 @@
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, joinProjectCopyMessages } from "../../i18n/project-copy-value"
 import type {
   RulePackV1,
   ProductRuntimeState,
@@ -642,6 +642,15 @@ export function createTtrpgAutomaticSessionRecapsV2(input: {
 
 function fail(message: string | SfProjectCopyFragment): never {
   throw ((sfErrorP0) => new SfProjectCopyError("/source_e8cc94e3e07772ffbd76c92b", `[ttrpg-viewer] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message));
+}
+
+// Keep the original projection and its serialized recap stable. Only the
+// current viewer has access to the display fragments created for that recap.
+const preparationCopy = new WeakMap<TtrpgViewerProjectionV1['recap'], SfProjectCopyText>()
+
+export function ttrpgPreparationText(recap: TtrpgViewerProjectionV1['recap'], locale: import('../../i18n/catalog').LangCode) {
+  const copy = preparationCopy.get(recap)
+  return copy && copy.original === recap.nextPreparation ? copy.formatNative(locale) : recap.nextPreparation
 }
 
 /**
@@ -1550,11 +1559,11 @@ export function createTtrpgViewerProjectionV1(input: {
   const incompleteClockTitles = clocks.filter(clock => !clock.completed).map(clock => clock.title);
   const activeQuestTitles = quests.filter(quest => quest.status === "active").map(quest => quest.title);
   const nextPreparationItems = [
-    ...activeQuestTitles.map(title => `继续任务：${title}`),
-    ...incompleteClockTitles.map(title => `关注 Clock：${title}`),
-    ...exhaustedAbilityNames.map(title => `恢复能力：${title}`),
-    ...activeConditionNames.map(title => `处理状态：${title}`),
-    ...(input.role === "gm" ? unresolvedRequired.map(clue => `准备未解线索：${clue.title}`) : []),
+    ...activeQuestTitles.map(title => new SfProjectCopyText('/source_7eafd7e0c8ea136cd218b1fd', `继续任务：${title}`, {p0: title})),
+    ...incompleteClockTitles.map(title => new SfProjectCopyText('/source_626adce19db17a205d3d9b71', `关注 Clock：${title}`, {p0: title})),
+    ...exhaustedAbilityNames.map(title => new SfProjectCopyText('/source_48bac62f3c8bb8783c0e77a6', `恢复能力：${title}`, {p0: title})),
+    ...activeConditionNames.map(title => new SfProjectCopyText('/source_2f606107c44c5cd18f5111d6', `处理状态：${title}`, {p0: title})),
+    ...(input.role === "gm" ? unresolvedRequired.map(clue => new SfProjectCopyText('/source_c5e11b1b7826b9aee7588bac', `准备未解线索：${clue.title}`, {p0: clue.title})) : []),
   ];
   const tabletopContent = input.campaign.tabletop?.maps.find(
     (map) => map.mapKey === tabletopState?.currentMapKey,
@@ -1728,7 +1737,17 @@ export function createTtrpgViewerProjectionV1(input: {
       }),
     ),
   };
-  return {
+  const separator = new SfProjectCopyText('/source_f8c3993b033662abfbd7dd6e', '、')
+  const next = input.role === 'gm' ? [...nextSceneTitles, ...nextPreparationItems] : nextPreparationItems
+  const items = joinProjectCopyMessages(next, separator)
+  const preparation = ending
+    ? new SfProjectCopyText('/source_e1e2f837bb913370e44d2d65', '战役已完成；可回看事件、建立分支或从新发布开启下一阶段。')
+    : !next.length
+      ? new SfProjectCopyText('/source_7b31cdc82ec6d768cfd28e32', '等待主持人公开下一阶段安排。')
+      : input.role === 'gm'
+        ? new SfProjectCopyText('/source_25d3aab8d41c5d372358ea5c', `下一场准备：${items}`, {p0: items})
+        : new SfProjectCopyText('/source_b05ad09736458cc0a84ce2d6', `下次继续：${items}`, {p0: items})
+  const projection: TtrpgViewerProjectionV1 = {
     schema: "storyforge.ttrpg-viewer-projection",
     version: 1,
     role: input.role,
@@ -1870,13 +1889,9 @@ export function createTtrpgViewerProjectionV1(input: {
         ? { title: ending.title, epilogue: ending.epilogue }
         : null,
       advancementAwarded: product.advancement.totalAwarded,
-      nextPreparation: ending
-        ? "战役已完成；可回看事件、建立分支或从新发布开启下一阶段。"
-        : input.role === "gm" && (nextSceneTitles.length || nextPreparationItems.length)
-          ? `下一场准备：${[...nextSceneTitles, ...nextPreparationItems].join("、")}`
-          : nextPreparationItems.length
-            ? `下次继续：${nextPreparationItems.join("、")}`
-          : "等待主持人公开下一阶段安排。",
+      nextPreparation: preparation.original,
     },
   };
+  preparationCopy.set(projection.recap, preparation)
+  return projection
 }

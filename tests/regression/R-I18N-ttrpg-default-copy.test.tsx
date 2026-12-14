@@ -1,5 +1,5 @@
 import { creativeIssueText } from '../../src/i18n/creative-issues'
-import { intentReasonText, intentStatusText } from '../../src/i18n/ttrpg-intent-receipt'
+import { actionReceiptText, intentReasonText, intentStatusText } from '../../src/i18n/ttrpg-intent-receipt'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterAll, beforeAll, expect, it, vi } from 'vitest'
@@ -13,6 +13,37 @@ import TtrpgProductionWizard from '../../src/components/ttrpg/TtrpgProductionWiz
 const oldUrl = location.href, priorAct = Reflect.get(globalThis, 'IS_REACT_ACT_ENVIRONMENT')
 beforeAll(() => { history.replaceState(null, '', '/'); Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true); vi.stubGlobal('fetch', vi.fn(() => { throw Error('NO_NETWORK_OR_MODEL') })) })
 afterAll(async () => { await changeLanguage('zh-CN'); history.replaceState(null, '', oldUrl); expect(fetch).not.toHaveBeenCalled(); vi.unstubAllGlobals(); if (priorAct === undefined) Reflect.deleteProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT'); else Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', priorAct) })
+
+it('uses only the visible action result, keeps custom names intact and never expands hidden information', async () => {
+  const name = '作者 {p0}', actionName = '自定义 {p1}'
+  const receipt = {
+    mechanicalSummary: `${name}执行「${actionName}」：成功；检定 11 + 4 - 3 = 12，难度 10。`,
+    actorConsequence: `${name}自身的资源或状态已按规则更新。`,
+    sceneConsequence: `行动直接影响${name}；其他反应只可来自当前场景中的相关角色。`,
+    worldConsequence: '本行动不会直接修改世界 Canon；任何长期事实、奖励、惩罚、关系或 Clock 变化必须另行提交 EffectPlan。',
+  }
+  const original = structuredClone(receipt)
+  const results = new Set<string>()
+  for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+    await changeLanguage(locale)
+    const text = actionReceiptText(locale, { outcome: 'success', actionName, receipt })!
+    if (locale === 'zh-CN') expect(text).toEqual(original)
+    expect(text.mechanicalSummary).toContain('11 + 4 - 3')
+    expect(text.mechanicalSummary).toContain(actionName)
+    expect(text.actorConsequence).toContain(name)
+    expect(text.sceneConsequence).toContain(name)
+    const fixed = Object.values(text).join('').split(name).join('').replace(actionName, '')
+    if (locale !== 'zh-CN') expect(fixed).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+    results.add(fixed)
+    const hidden = JSON.stringify(actionReceiptText(locale, { outcome: 'hidden', actionName, receipt }))
+    expect(hidden).not.toContain(name)
+    expect(hidden).not.toContain(actionName)
+    expect(hidden).not.toContain('11 + 4')
+    expect(actionReceiptText(locale, { outcome: 'success', actionName, receipt: { ...receipt, mechanicalSummary: name } })?.mechanicalSummary).toBe(name)
+  }
+  expect(results.size).toBe(6)
+  expect(receipt).toEqual(original)
+})
 
 it('updates comparison, recap and voice diagnostics without rewriting the original response or external detail', async () => {
   const detail = '原始诊断 {p0}'

@@ -6,6 +6,71 @@ import { readPreparedProjectCopy } from './project-copy-value'
 type Receipt = Pick<TtrpgViewerProjectionV1['recentIntentReceipts'][number], 'terminalStatus' | 'reason'>
 type Read = (locale: LangCode) => string
 
+type Action = TtrpgViewerProjectionV1['recentActions'][number]
+type ResultText = Pick<NonNullable<Action['receipt']>, 'mechanicalSummary' | 'actorConsequence' | 'sceneConsequence' | 'worldConsequence'>
+type ActionView = Pick<Action, 'actionName' | 'outcome'> & { receipt: ResultText | null }
+const degrees = {
+  'automatic': { signature: '32f8f2abddd327561ed24a4ca0e7fffbd68f14f9d6d419a8aaadf8b3c50cf93e',
+    read: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_68a8fe38d8798ed05f64c4a6') },
+  'critical-failure': { signature: 'd60e9098887d015a8972e195af5d1bcf54d9009d470ba0a2ca51199578e46469',
+    read: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_9b3bc71c7bc4ce89d7d36d09') },
+  'failure': { signature: '08729fca199db9d18b7232827e4bd8f9cff245da0c95e0b74d19a529f5c6e1c0',
+    read: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_f6d42bb982b81577676a7092') },
+  'partial-success': { signature: 'f41df0a323e8384dc77cbacfe666f4f1e096c0dc332904bdee1944d4a7e0ec63',
+    read: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_553dc98d899f39dd3c1c6153') },
+  'success': { signature: 'fdeefd190544370caa794f348fce4a7a03e3ca82604e69dfd4a8a05863dcd1ef',
+    read: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_053461ce86d265729d98285c') },
+  'hard-success': { signature: '5db770915709626c1c3a7f6106aa0702f8018f8ce078f945ac95c84bc7db69d0',
+    read: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_3839f4e647558410772bfde9') },
+  'extreme-success': { signature: '310fec8a7895c7189afcb29e6770ca3e114053283709a3dd1fe3905445137fe3',
+    read: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_a64be1a090d67b5365fbe8b9') },
+  'critical-success': { signature: '4496e0e5d800f3863369a642d315ca015f9418958aff2dcdd4399abc6fd0f39b',
+    read: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_e77baa59efdd48548a77a018') },
+}
+
+/** Accept only the four fields already projected for this viewer. Never
+ * consult the event store to fill a hidden field or resolve a name. */
+export function actionReceiptText(locale: LangCode, action: ActionView): ResultText | null {
+  const { receipt, outcome, actionName } = action
+  if (!receipt) return null
+  if (outcome === 'hidden') return {
+    mechanicalSummary: readPreparedProjectCopy(locale).text('/source_64cf026d437dc7b16704b92b'),
+    actorConsequence: readPreparedProjectCopy(locale).text('/source_b44a5415bfa66223f4b56547'),
+    sceneConsequence: readPreparedProjectCopy(locale).text('/source_41e4486c1b98a2b208cd070d'),
+    worldConsequence: readPreparedProjectCopy(locale).text('/source_b7657eef60717d63daf130a4'),
+  }
+  const { mechanicalSummary, actorConsequence, sceneConsequence, worldConsequence } = receipt
+  const text = { mechanicalSummary, actorConsequence, sceneConsequence, worldConsequence }
+  if (locale === 'zh-CN') return text
+
+  const match = /^(.*)执行「(.*)」：([^；]+)；(.*)。$/su.exec(mechanicalSummary)
+  if (match && match[2] === actionName && degrees[outcome]?.signature === messageCatalogSourceHash(match[3])) {
+    const check = /^检定 ([0-9]+(?: \+ [0-9]+)*)( - [0-9]+)? = ([-.\d]+)，难度 ([-.\d]+)$/u.exec(match[4])
+    const detail = check ? readPreparedProjectCopy(locale).text('/source_9c60a7bdc27a80d9e6a9cfba', {
+      p0: check[1], p1: check[2] ?? '', p2: check[3], p3: check[4],
+    }) : messageCatalogSourceHash(match[4]) === '3b390741fe90a010e2a84bf8d3011248d910427ce350a4726f9fe4860e0ee9cb'
+      ? readPreparedProjectCopy(locale).text('/source_52d3fda3e2fe29e7cde7fa34') : undefined
+    if (detail) text.mechanicalSummary = readPreparedProjectCopy(locale).text('/source_6a2582ad313c35d19cd81379', {
+      p0: match[1], p1: actionName, p2: degrees[outcome].read(locale), p3: detail,
+    })
+  }
+
+  const resources = /^(.+)自身的资源或状态已按规则更新。$/su.exec(actorConsequence)
+  const counts = /^(.+)的行动次数、冷却与行动经济已按规则记录。$/su.exec(actorConsequence)
+  if (resources) text.actorConsequence = readPreparedProjectCopy(locale).text('/source_43954699f9029b9ea66526c0', { p0: resources[1] })
+  if (counts) text.actorConsequence = readPreparedProjectCopy(locale).text('/source_2824c50e3bf47cf4a380838d', { p0: counts[1] })
+
+  const affected = /^行动直接影响(.+)；其他反应只可来自当前场景中的相关角色。$/su.exec(sceneConsequence)
+  if (affected) text.sceneConsequence = readPreparedProjectCopy(locale).text('/source_377fbd17a0e8d348f5f7b49f', { p0: affected[1] })
+  if (messageCatalogSourceHash(sceneConsequence) === '81e154a7c843eee58367360b3a34c496b62e68b7190b72bb8f496c8d6b14b3e6') {
+    text.sceneConsequence = readPreparedProjectCopy(locale).text('/source_62eb5148e5ea8a36958dd504')
+  }
+  if (messageCatalogSourceHash(worldConsequence) === '6a45aac982869dc8106d874f31a6ded8853fbebd993c3df2f76b570b99c5ff89') {
+    text.worldConsequence = readPreparedProjectCopy(locale).text('/source_5a8f8839cc557dd667c5a70c')
+  }
+  return text
+}
+
 export function intentStatusText(locale: LangCode, status: Receipt['terminalStatus']): string {
   switch (status) {
     case 'needs-clarification': return readPreparedProjectCopy(locale).text('/source_5d471b10a67ab749fd3b690c')

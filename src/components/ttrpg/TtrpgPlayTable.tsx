@@ -1,3 +1,4 @@
+import { actionReceiptText } from '../../i18n/ttrpg-intent-receipt'
 import { getLang } from '../../i18n'
 import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import {ProjectCopyText as SfMappedCopyText, type ProjectCopyFragment as SfMappedCopyFragment} from "../../i18n/project-copy-value"
@@ -263,7 +264,7 @@ const outcomeLabels: Record<string, string> = { automatic: sfDisplayCopy.text("/
             <div><strong>{projection.actors.find(actor => actor.actorKey === row.action.actorKey)?.name ?? <SfProjectMessage4 id="/source_652dfd4991d7042808ccbb66" />}</strong><span>{row.action.actionName}</span></div>
             {row.action.receipt?.declaredIntent && <p>{row.action.receipt.declaredIntent.rawInput}</p>}
             <details><summary><Dices size={14} />{outcomeLabels[row.action.outcome] ?? row.action.outcome}{row.action.total != null && <span>{row.action.total}{row.action.difficulty == null ? '' : ` / ${row.action.difficulty}`}</span>}</summary>
-              <p>{row.action.receipt?.mechanicalSummary}</p>{row.action.dice.length > 0 && <p><SfProjectMessage id="/source_9c1a5547b10eede4b2068b4c" params={{p0: (row.action.dice.join(' + ')), p1: (row.action.modifier)}} /></p>}</details>
+              <p>{actionReceiptText(getLang(), row.action)?.mechanicalSummary}</p>{row.action.dice.length > 0 && <p><SfProjectMessage id="/source_9c1a5547b10eede4b2068b4c" params={{p0: (row.action.dice.join(' + ')), p1: (row.action.modifier)}} /></p>}</details>
           </article> : row.kind === 'response' ? <article key={row.sequence} className="sf-ttrpg-action"><strong>{projection.actors.find(actor => actor.actorKey === row.response.actorKey)?.name ?? <SfProjectMessage4 id="/source_652dfd4991d7042808ccbb66" />}{row.response.audience === 'gm-only' ? <SfProjectMessage2 id="/source_9908321eb6b81f298c62025a" /> : ''}</strong><p>{row.response.text}</p></article> : <article key={row.sequence} className="sf-ttrpg-kp"><span className="sf-ttrpg-kp-label"><SfProjectMessage id="/source_134c72aa1733fdca5995725e" params={{p0: (<Sparkles size={14} />)}} /></span><p>{row.narration.text}</p></article>)}
           {ending && <article className="sf-ttrpg-ending"><Flag size={26} /><span className="sf-ttrpg-eyebrow"><SfProjectMessage id="/source_561b1258a48b65d492229177" /></span><h3>{ending.title}</h3><p>{ending.epilogue}</p><small><SfProjectMessage id="/source_c809834c7b905a8d0df0bd0e" /></small></article>}
           <div ref={transcriptEnd} />

@@ -4,7 +4,7 @@ import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { ScrollText } from "lucide-react";
-import type { TtrpgViewerProjectionV1 } from "../../lib/ttrpg/viewer-projection";
+import { ttrpgPreparationText, type TtrpgViewerProjectionV1 } from "../../lib/ttrpg/viewer-projection";
 
 interface Props {
   recap: TtrpgViewerProjectionV1["recap"];
@@ -13,7 +13,8 @@ interface Props {
 }
 
 export default function TtrpgSessionRecap({ recap, hidden, resolveEntityName }: Props) {
-  useSfHelperLocale()
+  const { lang } = useSfHelperLocale()
+  const separator = getSfHelperCopy().text('/source_f8c3993b033662abfbd7dd6e')
 
   return (
     <section hidden={hidden}
@@ -25,14 +26,14 @@ export default function TtrpgSessionRecap({ recap, hidden, resolveEntityName }: 
         <div className="rounded bg-bg-surface p-3">
           <div className="text-[10px] text-text-muted"><SfProjectMessage id="/source_7549adceae59114ab9c20fa8" /></div>
           <div className="mt-1">
-            {recap.openedSceneTitles.join("、") ||
+            {recap.openedSceneTitles.join(separator) ||
               <SfProjectMessage2 id="/source_541e6553303b9e13a101aa8e" />}
           </div>
         </div>
         <div className="rounded bg-bg-surface p-3">
           <div className="text-[10px] text-text-muted"><SfProjectMessage id="/source_8454216dd5a8342da7b6f105" /></div>
           <div className="mt-1">
-            {recap.visibleClueTitles.join("、") ||
+            {recap.visibleClueTitles.join(separator) ||
               <SfProjectMessage2 id="/source_0ba9585c89b857063274a9c6" />}
           </div>
         </div>
@@ -52,11 +53,7 @@ export default function TtrpgSessionRecap({ recap, hidden, resolveEntityName }: 
               : <SfProjectMessage2 id="/source_2da01335b43b76355e469fa0" />}
         </span>
         <span className="ml-2"><SfProjectMessage id="/source_52df26c872d551b99364bae6" params={{p0: (recap.scope.fromSequence), p1: (recap.scope.toSequence)}} /></span>
-        <p className="mt-1"><SfProjectMessage id="/source_4d15b02296f1aa5af814cbbe" params={{p0: (recap.discoveredThisSessionTitles.join(
-            "、",
-          ) || getSfHelperCopy().text("/source_4b7eb3d026a81912b5951286")), p1: (" "), p2: (recap.unresolvedRequiredClues.visibleTitles.join(
-            "、",
-          ) ||
+        <p className="mt-1"><SfProjectMessage id="/source_4d15b02296f1aa5af814cbbe" params={{p0: (recap.discoveredThisSessionTitles.join(separator) || getSfHelperCopy().text("/source_4b7eb3d026a81912b5951286")), p1: (" "), p2: (recap.unresolvedRequiredClues.visibleTitles.join(separator) ||
             getSfHelperCopy().text("/source_1f230c7b1b9052c72b7b2c7e",{p0:(`${(recap.unresolvedRequiredClues.hiddenCount)}`)}))}} /></p>
       </div>
       <div className="mt-3 grid gap-3 lg:grid-cols-2">
@@ -170,7 +167,7 @@ export default function TtrpgSessionRecap({ recap, hidden, resolveEntityName }: 
               ...recap.outstanding.incompleteClockTitles.map(
                 (name) => `Clock ${name}`,
               ),
-            ].join("、") || getSfHelperCopy().text("/source_4b7eb3d026a81912b5951286"))}} /></p>
+            ].join(separator) || getSfHelperCopy().text("/source_4b7eb3d026a81912b5951286"))}} /></p>
         </article>
       </div>
       {recap.ending && (
@@ -184,7 +181,7 @@ export default function TtrpgSessionRecap({ recap, hidden, resolveEntityName }: 
         </div>
       )}
       <p className="mt-3 text-xs text-text-muted">
-        {recap.nextPreparation}
+        {ttrpgPreparationText(recap, lang)}
       </p>
     </section>
   );
