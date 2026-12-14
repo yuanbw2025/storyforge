@@ -4111,6 +4111,57 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => db.close())
 
+  it('keeps the captured language in normalized image prompts, constraints and descriptions', async () => {
+    const languages = ['en', 'fr', 'de', 'it', 'es'] as const
+    await Promise.all(languages.map(locale => prepareProjectCopyLocale(locale)))
+    const { brief } = await fixtureForProduct('text-adventure', {
+      scale: 'short-arc', visualLevel: 'key-scenes', qualityProfile: 'commercial-candidate', locale: 'en',
+    })
+    const authorNote = 'Conserver 原文 {p0} $&'
+    const anchors = ['River', 'Ford', 'Casey'].map((name, ordinal) => ({
+      characterKey: ordinal ? `character.npc.${ordinal}` : 'character.player',
+      sourceResourceKey: null, name, role: ordinal ? 'major-npc' as const : 'player' as const,
+      publicIdentity: 'Navigator', visualAnchor: "O'Brien's blue scarf",
+    }))
+    const captures = new Set<string>()
+    for (const locale of languages) {
+      const job = { ...brief, instructionLocale: locale, intent: { ...brief.intent, forbiddenChanges: [authorNote] } }
+      const slots = textAdventureVisualBlueprintsV1(job.media.imageCount, locale)
+      const requirements = {
+        schema: 'storyforge.product-media-requirements-artifact', version: 2,
+        visual: slots.map((slot, index) => ({
+          artifactKey: `media.visual.${String(index + 1).padStart(3, '0')}`,
+          mediaKind: slot.mediaKind, sceneTag: slot.sceneTag, beatKey: slot.beatKey,
+          prompt: slot.prompt, altText: slot.altText, width: slot.width, height: slot.height,
+          palette: ['#112233', '#445566', '#ddeeff'],
+          characterAnchorRefs: slot.characterOrdinal == null ? [] : [anchors[slot.characterOrdinal].characterKey],
+          hardConstraints: [],
+        })),
+        audio: [],
+      }
+      requirements.visual[3].prompt = "River holds O'Brien's scarf."
+      const source = JSON.stringify({ job, anchors, requirements })
+      const result = parseProductMediaRequirementsArtifactV2(requirements, job, anchors)
+      const portrait = result.visual[1]
+      expect(portrait.prompt).toContain(slots[1].prompt)
+      expect(portrait.prompt).toContain(anchors[0].visualAnchor)
+      expect(portrait.altText).toContain(anchors[0].name)
+      expect(portrait.hardConstraints).toContain(authorNote)
+      expect(result.visual[3].prompt).toContain(requirements.visual[3].prompt)
+      const text = JSON.stringify(result.visual).split(authorNote).join('')
+      expect(text).not.toMatch(/\p{Script=Han}|\/source_[a-f0-9]{24}|\{p\d+\}/u)
+      captures.add(portrait.prompt)
+      if (locale === 'en') {
+        expect(portrait.prompt).toContain('Depict only the locked character')
+        expect(portrait.hardConstraints).toContain('Character identity: River · player · Navigator')
+        expect(result.visual[5].prompt).toContain('Depict only this one item')
+        expect(parseProductMediaRequirementsArtifactV2(result, job, anchors, null, 'frozen')).toEqual(result)
+      }
+      expect(JSON.stringify({ job, anchors, requirements })).toBe(source)
+    }
+    expect(captures.size).toBe(languages.length)
+  }, 20_000)
+
   it('文字冒险美术合同覆盖冲突角色描述、绑定场景人物并移除可读物品文字', async () => {
     const owned = await fixtureForProduct('text-adventure', {
       scale: 'short-arc', visualLevel: 'key-scenes', qualityProfile: 'commercial-candidate',
@@ -4660,7 +4711,13 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
     expect(JSON.stringify(relayCalls)).not.toMatch(/api[-_]?key|authorization|bearer\s|sk-/i)
     const characterImageCall = relayCalls.find(call => call.adapterId === 'openai.gpt-image-2.v1'
       && String(call.body.prompt).includes('Frozen character anchors'))
-    expect(characterImageCall?.body.prompt).toContain('保持角色身份、年龄段与核心视觉特征')
+    const identity = productProductionText('en', 'executor615')
+    const role = productProductionText('en', 'executor616', { p0: owned.brief.intent.playerRole })
+    expect(characterImageCall?.body.prompt).toContain(identity)
+    expect(characterImageCall?.body.prompt).toContain(role)
+    expect(characterImageCall?.body.prompt).toContain(owned.brief.intent.forbiddenChanges[0])
+    expect(characterImageCall?.body.prompt).toContain(outputs['media.requirements'].visual[1].prompt)
+    expect(characterImageCall?.body.prompt).not.toMatch(/保持角色身份、年龄段与核心视觉特征|角色定位：|\/source_[0-9a-f]{24}/u)
     const backgroundImageCall = relayCalls.find(call => call.adapterId === 'openai.gpt-image-2.v1'
       && !String(call.body.prompt).includes('Frozen character anchors'))
     expect(backgroundImageCall?.body.prompt).toContain('empty background for a separate standing character')
@@ -4687,8 +4744,7 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
       anchorRulesHash: expect.stringMatching(/^[a-f0-9]{64}$/),
       characterAnchorRefs: [firstCharacterAnchor(owned.brief)],
       hardConstraintsApplied: expect.arrayContaining([
-        '不得写回世界正式表', '保持角色身份、年龄段与核心视觉特征',
-        `角色定位：${owned.brief.intent.playerRole}`,
+        ...owned.brief.intent.forbiddenChanges, identity, role,
       ]),
     })
     // The shared blob store deduplicates the four identical fixture audio bytes.

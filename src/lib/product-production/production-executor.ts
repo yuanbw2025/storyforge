@@ -2856,15 +2856,15 @@ export function productMediaCharacterPresentationConstraintV1(
     : sfImageSourceText(locale,"/source_402ebfa2bad1e7a06272657e",'这是完整叙事场景；角色必须融入场景，禁止透明背景、角色卡、拼贴、分屏或舞台立绘排布。')
 }
 
-function glyphSafeTextAdventureItemPromptV1(prompt: string): string {
+function glyphSafeTextAdventureItemPromptV1(prompt: string, locale?: LangCode): string {
   const normalized = prompt
     .replace(/指针停在\s*[「『“"]?[^，。；\n」』”"]+[」』”"]?\s*位置/gu, '指针偏转至异常边界')
     .replace(/(?:背面|正面|表面|柄部|匙身)?(?:刻有|刻满|刻着|写有|写满|写着|标有|印有|显示)[^，。；\n]*(?:字样|文字|名称|词句|铭文|符文|字符|字母|数字|人名|名字|姓名|名姓|标记)/gu, '')
     .replace(/表盘刻有潮位刻度/gu, '表盘环绕抽象潮汐刻度线')
-    .replace(/[「『“"][^」』”"]+[」』”"]/gu, '抽象无字标记')
+    .replace(/[「『“"][^」』”"]+[」』”"]/gu, sfDefaultSourceText(locale, '/source_67b967d979d361c17f13ab1e', '抽象无字标记'))
     .replace(/[，。；]{2,}/gu, '。')
     .trim()
-  return normalized || '以材质、形状、颜色和使用痕迹表达物品的剧情功能'
+  return normalized || sfDefaultSourceText(locale, '/source_a5ed270f1fc790192159e618', '以材质、形状、颜色和使用痕迹表达物品的剧情功能')
 }
 
 function glyphSafeTextAdventureScenePromptV1(
@@ -3073,14 +3073,18 @@ function textAdventureNarrativeBeatForVisualV1(input: {
 function textAdventureCharacterFramingPromptV1(
   character: ProductMediaCharacterAnchorV1,
   editorialJob: string,
+  locale?: LangCode,
 ): string {
   const anatomy = `${character.publicIdentity}\n${character.visualAnchor}`
   const hasMissingUpperLimb = /(?:失去|缺失|截肢|断裂|断肢)[^，。；\n]{0,8}(?:手臂|臂|手)|(?:独臂|断臂|断手)/u.test(anatomy)
   const visibleBody = hasMissingUpperLimb
-    ? '头部、冻结外观中实际存在的肢体与身份物件必须完整清晰，严禁补画缺失肢体'
-    : '头部、双手与身份物件必须完整清晰'
+    ? sfDefaultSourceText(locale, '/source_d44c4a2168c80d9a4d95eb41', '头部、冻结外观中实际存在的肢体与身份物件必须完整清晰，严禁补画缺失肢体')
+    : sfDefaultSourceText(locale, '/source_de709d1d05b3f3d1cd5dd719', '头部、双手与身份物件必须完整清晰')
+  const framing = sfDefaultSourceText(locale, '/source_0b8fe0eba1a03b8b7c4ca73c',
+    `${visibleBody}，脸部细节可辨`, { p0: visibleBody })
+  if (locale && locale !== 'zh-CN') return hasMissingUpperLimb ? framing : editorialJob
   return editorialJob
-    .replace(/头部、双手与身份物件必须完整清晰，脸部细节可辨/gu, `${visibleBody}，脸部细节可辨`)
+    .replace(/头部、双手与身份物件必须完整清晰，脸部细节可辨/gu, framing)
     .replace(/脸部、双手和身份物件清晰可辨/gu, `脸部、${hasMissingUpperLimb ? '冻结外观中实际存在的肢体' : '双手'}和身份物件清晰可辨${hasMissingUpperLimb ? '，严禁补画缺失肢体' : ''}`)
 }
 
@@ -3093,63 +3097,85 @@ function normalizeTextAdventureVisualRequirementPromptV1(input: {
   anchoredCharacters: readonly ProductMediaCharacterAnchorV1[]
   narrativeBeat: FrozenNarrativeBeat | null
   narrativeItemTerm: string | null
-}): string {
+}, locale?: LangCode): string {
+  const localized = locale !== undefined && locale !== 'zh-CN'
   const isCharacter = input.mediaKind === 'character-pose' || input.mediaKind === 'character-expression'
-  const noGlyphContract = '画面不得出现任何可读文字、字母、数字、符文、伪文字、Logo 或签名。'
+  const noGlyphContract = sfDefaultSourceText(locale, '/source_8658eabb554c4932e6c7a500', '画面不得出现任何可读文字、字母、数字、符文、伪文字、Logo 或签名。')
   if (isCharacter && input.anchoredCharacters.length > 0) {
     const character = input.anchoredCharacters[0]
     const editorialJob = textAdventureCharacterFramingPromptV1(
       character,
       input.blueprint?.prompt
-      ?? '透明背景的单人角色视觉锚点立绘，头部、双手与身份物件完整清晰'
+        ?? sfDefaultSourceText(locale, '/source_64f26dec6adf1bd14601841a', '透明背景的单人角色视觉锚点立绘，头部、双手与身份物件完整清晰'),
+      locale,
     )
-    return `${editorialJob}。仅表现已冻结角色「${character.name}」：${character.publicIdentity}。` +
+    return sfDefaultSourceText(locale, '/source_d815756607b23b513f04e6ca',
+      `${editorialJob}。仅表现已冻结角色「${character.name}」：${character.publicIdentity}。` +
       `冻结外观必须逐项呈现：${character.visualAnchor}。` +
-      `使用自然站姿和克制表情，不新增年龄、发色、伤痕、服饰、肢体或身份设定。${noGlyphContract}`
+      `使用自然站姿和克制表情，不新增年龄、发色、伤痕、服饰、肢体或身份设定。${noGlyphContract}`, {
+        p0: editorialJob, p1: character.name, p2: character.publicIdentity,
+        p3: character.visualAnchor, p4: localized ? ` ${noGlyphContract}` : noGlyphContract,
+      })
   }
   if (input.sceneTag === 'region-map') {
     return textAdventureGlyphSafeMapRepairPromptV1({
       originalPrompt: input.prompt,
       palette: input.palette,
-    }) || input.prompt
+    }, locale) || input.prompt
   }
   if (input.sceneTag === 'important-item-primary'
     || input.sceneTag === 'important-item-secondary'
     || input.sceneTag === 'important-item-tertiary') {
-    const editorialJob = input.blueprint?.prompt ?? '关键物品的原创叙事特写'
+    const editorialJob = input.blueprint?.prompt
+      ?? sfDefaultSourceText(locale, '/source_ddf62999b8fb793673a1adbd', '关键物品的原创叙事特写')
     const itemTerm = input.narrativeItemTerm
+    const subject = glyphSafeTextAdventureItemPromptV1(itemTerm || input.prompt, locale)
     const governedIdentity = itemTerm
-      ? `唯一冻结身份：正文中的关键物品「${glyphSafeTextAdventureItemPromptV1(itemTerm)}」。`
-      : `候选物品外观：${glyphSafeTextAdventureItemPromptV1(input.prompt)}。`
-    return `${editorialJob}。${governedIdentity}` +
+      ? sfDefaultSourceText(locale, '/source_554c1e46c1f9cc14fd57c621', `唯一冻结身份：正文中的关键物品「${subject}」。`, { p0: subject })
+      : sfDefaultSourceText(locale, '/source_1ddadad8554c1e9429cb7684', `候选物品外观：${subject}。`, { p0: subject })
+    return sfDefaultSourceText(locale, '/source_4e1f211c95945acde7791493',
+      `${editorialJob}。${governedIdentity}` +
       '仅表现这一件物品；同一节拍提到的其他人物、手部、物品、地点或事件均不得入画。' +
       '正文未冻结的材质、形状和磨损只能作不改变物品功能的非叙事性视觉设计。' +
       '画面仅包含物品本体及中性承托面，不出现人物、手部或额外场景事件。' +
-      '全部信息只用材质、颜色、形状、抽象刻度和磨损表达；物品与背景上不得出现任何可读文字、字母、数字、品牌或标志。'
+      '全部信息只用材质、颜色、形状、抽象刻度和磨损表达；物品与背景上不得出现任何可读文字、字母、数字、品牌或标志。',
+      { p0: editorialJob, p1: localized ? `${governedIdentity} ` : governedIdentity })
   }
-  const narrativeGroundedPrompt = input.mediaKind === 'cg' && input.narrativeBeat
-    ? `${input.blueprint?.prompt ?? '关键叙事事件的原创插图'}。` +
-      `冻结叙事节拍（唯一事件事实）：${input.narrativeBeat.text.trim()}。` +
+  const portrayedNames = input.anchoredCharacters.map(character => character.name)
+  // Keep the translated template out of the legacy scene substitutions. In
+  // particular a pair of French apostrophes must not eat part of a sentence.
+  let narrativeGroundedPrompt = input.prompt
+  if (input.mediaKind === 'cg' && input.narrativeBeat) {
+    const job = input.blueprint?.prompt
+      ?? sfDefaultSourceText(locale, '/source_5c48ea241fb73a08d6c367cd', '关键叙事事件的原创插图')
+    const beat = input.narrativeBeat.text.trim()
+    narrativeGroundedPrompt = sfDefaultSourceText(locale, '/source_9af381ab331d446d790b798e',
+      `${job}。` +
+      `冻结叙事节拍（唯一事件事实）：${beat}。` +
       '完整节拍用于核对动作、道具及其状态。只描绘当下场景，下方角色锚点以外的提及人物不得入画；记录、回忆、猜测和内心感受不得改画成同场人物或新增事件。' +
-      '只把该节拍已经发生的人物、动作、地点、道具与后果转成一个明确画面；不得新增或改写人物身份、生死、道具、地点、选择与因果。'
-    : input.prompt
-  const glyphSafePrompt = glyphSafeTextAdventureScenePromptV1(
-    narrativeGroundedPrompt,
-    input.anchoredCharacters.map(character => character.name),
-  )
+      '只把该节拍已经发生的人物、动作、地点、道具与后果转成一个明确画面；不得新增或改写人物身份、生死、道具、地点、选择与因果。', { p0: job, p1: beat })
+  }
+  const glyphSafePrompt = localized
+    ? narrativeGroundedPrompt
+    : glyphSafeTextAdventureScenePromptV1(narrativeGroundedPrompt, portrayedNames)
   const identityVisiblePrompt = input.anchoredCharacters.reduce((prompt, character) => {
     const name = character.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     return prompt.replace(
       new RegExp(`${name}的身影[^，。；\\n]{0,64}(?:剪影|轮廓)`, 'gu'),
-      `${character.name}以三分之二侧面清晰呈现面部与身份特征`,
+      () => sfDefaultSourceText(locale, '/source_4cac2744109889c020f2cc8b', `${character.name}以三分之二侧面清晰呈现面部与身份特征`, { p0: character.name }),
     )
   }, glyphSafePrompt)
   const sentencePrompt = identityVisiblePrompt.replace(/。+$/u, '')
-  if (input.anchoredCharacters.length === 0) return `${sentencePrompt}。${noGlyphContract}`
-  const authority = input.anchoredCharacters.map(character => (
-    `「${character.name}」=${character.publicIdentity}；${character.visualAnchor}`
-  )).join('。')
-  return `${sentencePrompt}。画面中的已登记角色必须严格服从冻结身份与外观：${authority}。${noGlyphContract}`
+  if (input.anchoredCharacters.length === 0) {
+    return localized ? `${sentencePrompt} ${noGlyphContract}` : `${sentencePrompt}。${noGlyphContract}`
+  }
+  const authority = input.anchoredCharacters.map(character => localized
+    ? `“${character.name}”=${character.publicIdentity}; ${character.visualAnchor}`
+    : `「${character.name}」=${character.publicIdentity}；${character.visualAnchor}`
+  ).join(localized ? '. ' : '。')
+  return sfDefaultSourceText(locale, '/source_6686d26d243c21d54663ecb2',
+    `${sentencePrompt}。画面中的已登记角色必须严格服从冻结身份与外观：${authority}。${noGlyphContract}`,
+    { p0: sentencePrompt, p1: authority, p2: noGlyphContract })
 }
 
 export function parseProductMediaRequirementsArtifactV2(
@@ -3171,7 +3197,7 @@ export function parseProductMediaRequirementsArtifactV2(
     ...characterAnchors.flatMap(anchor => [anchor.characterKey, ...(anchor.sourceResourceKey ? [anchor.sourceResourceKey] : [])]),
   ])
   const textAdventureBlueprints = brief.intent.productType === 'text-adventure'
-    ? textAdventureVisualBlueprintsV1(row.visual.length)
+    ? textAdventureVisualBlueprintsV1(row.visual.length, brief.instructionLocale)
     : []
   const claimedVisualBeatKeys = new Set<string>()
   const visual: VisualRequirementV1[] = row.visual.map((value, index) => {
@@ -3301,20 +3327,30 @@ export function parseProductMediaRequirementsArtifactV2(
       ? (brief.characterChat?.version === 3 && brief.characterChat.visuals?.version === 2
         ? chatDesignedCharacterConstraintsV1(brief.instructionLocale)
         : chatPublicVisualConstraintsV1(brief.instructionLocale)) : [...new Set([
-      '保持角色身份、年龄段与核心视觉特征',
+      sfDefaultSourceText(brief.instructionLocale, '/source_1b1e43a10217a42482821b4f', '保持角色身份、年龄段与核心视觉特征'),
       ...(anchoredCharacters.length > 0
         ? anchoredCharacters.flatMap(character => [
-            `角色身份：${character.name} · ${character.role} · ${character.publicIdentity}`,
-            `视觉锚点：${character.visualAnchor}`,
+            sfDefaultSourceText(brief.instructionLocale, '/source_cc04d11bd31fd2e63f9ca409',
+              `角色身份：${character.name} · ${character.role} · ${character.publicIdentity}`,
+              { p0: character.name, p1: character.role, p2: character.publicIdentity }),
+            sfDefaultSourceText(brief.instructionLocale, '/source_99735b628df40060c7490b8e',
+              `视觉锚点：${character.visualAnchor}`, { p0: character.visualAnchor }),
           ])
-        : [`角色定位：${brief.intent.playerRole}`]),
+        : [sfDefaultSourceText(brief.instructionLocale, '/source_006fd79731bbadee1f50095f',
+            `角色定位：${brief.intent.playerRole}`, { p0: brief.intent.playerRole })]),
       ...brief.intent.forbiddenChanges,
     ])].sort()
     const hardConstraints = hasCharacterContract ? requiredCharacterConstraints : []
     const rawAltText = text(item.altText, `visual[${index}].altText`, 1_000)
-    const governedAltText = isCharacter && anchoredCharacters.length > 0
-      ? `${anchoredCharacters[0].name}的${mediaKind === 'character-expression' ? '关键情绪' : '三分之二身'}透明背景视觉锚点图`
-      : rawAltText
+    let governedAltText = rawAltText
+    if (isCharacter && anchoredCharacters.length > 0) {
+      const shot = mediaKind === 'character-expression'
+        ? sfDefaultSourceText(brief.instructionLocale, '/source_5e53ccc7c0055eb679516b6d', '关键情绪')
+        : sfDefaultSourceText(brief.instructionLocale, '/source_d7ec44f5f6cac2106ab16bed', '三分之二身')
+      const name = anchoredCharacters[0].name
+      governedAltText = sfDefaultSourceText(brief.instructionLocale, '/source_094c5eb9bf5138d1f0177523',
+        `${name}的${shot}透明背景视觉锚点图`, { p0: name, p1: shot })
+    }
     return {
       artifactKey: key(item.artifactKey, `visual[${index}].artifactKey`),
       mediaKind,
@@ -3332,7 +3368,7 @@ export function parseProductMediaRequirementsArtifactV2(
             anchoredCharacters,
             narrativeBeat: frozenVisualBeat,
             narrativeItemTerm,
-          })
+          }, brief.instructionLocale)
         : rawPrompt,
       altText: governedAltText,
       width: integer(item.width, `visual[${index}].width`, 320, 4096),
