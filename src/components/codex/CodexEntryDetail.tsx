@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from '../../i18n'
 import { codexUiTranslator } from '../../i18n/codex-ui'
@@ -27,9 +28,6 @@ import { useLocationStore } from '../../stores/location'
 import { useCodexEntryDraft, type SaveCodexDraft } from './useCodexEntryDraft'
 import type { CodexLocalSaveContractV1 } from '../../lib/authoring/codex-local-save-evidence'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
-
-// Preserve the legacy diagnostic; only MasterFailure's folded original shows it.
-const CULTIVATION_SOURCE_CHANGED_DIAGNOSTIC = '修炼来源已切换，请重新读取。'
 
 interface Props {
   entry: CodexEntry
@@ -279,23 +277,23 @@ function CodexCultivationLink({
   const loadAll = useCultivationStore(state => state.loadAll)
   const [retry, setRetry] = useState(0)
   const identity = `${entry.projectId}:${worldId}`
-  const [read, setRead] = useState<{ identity: string; ready: boolean; error: string | null } | null>(null)
+  const [read, setRead] = useState<{ identity: string; ready: boolean; changed?: boolean; error: Error | null } | null>(null)
   useEffect(() => {
     let active = true
     setRead({ identity, ready: false, error: null })
     void loadAll(entry.projectId).then(() => {
       const state = useCultivationStore.getState()
       if (state.loadError) throw new Error(state.loadError)
-      if (state.loadedScope?.projectId !== entry.projectId || (worldId != null && state.loadedScope.worldId !== worldId)) throw new Error(CULTIVATION_SOURCE_CHANGED_DIAGNOSTIC)
-      if (active) setRead({ identity, ready: true, error: null })
+      const changed = state.loadedScope?.projectId !== entry.projectId || (worldId != null && state.loadedScope.worldId !== worldId)
+      if (active) setRead({ identity, ready: !changed, changed, error: null })
     }).catch(error => {
-      if (active) setRead({ identity, ready: false, error: error instanceof Error ? error.message : String(error) })
+      if (active) setRead({ identity, ready: false, error: error instanceof Error ? error : new Error(String(error)) })
     })
     return () => { active = false }
   }, [entry.projectId, worldId, identity, loadAll, retry])
   const ready = read?.identity === identity && read.ready && systemsScope?.projectId === entry.projectId
     && (worldId == null || systemsScope.worldId === worldId)
-  const readError = read?.error || (read?.ready && !ready ? CULTIVATION_SOURCE_CHANGED_DIAGNOSTIC : null)
+  const changed = read?.changed || (read?.ready && !ready)
   const visible = (ready ? systems : []).filter(system => system.projectId === entry.projectId
     && (worldId == null || Reflect.get(system, 'worldId') === worldId)
     && (system.worldGroupId ?? null) === (entry.worldGroupId ?? null))
@@ -304,7 +302,11 @@ function CodexCultivationLink({
   return (
     <div className="grid grid-cols-2 gap-2 border-t border-border pt-3">
       {!ready && <div className="col-span-2 text-xs text-text-muted">
-        {readError ? <><MasterFailure cause={readError} message={t('cultivationReadFailed')} /><button type="button" onClick={() => setRetry(value => value + 1)}>{t('reload')}</button></> : <p role="status">{t('cultivationReading')}</p>}
+        {changed || read?.error ? <>
+          <MasterFailure cause={read?.error} message={changed
+            ? getProjectCopy(lang).text('/source_e63bb62ad1246acb698d69d0') : t('cultivationReadFailed')} />
+          <button type="button" onClick={() => setRetry(value => value + 1)}>{t('reload')}</button>
+        </> : <p role="status">{t('cultivationReading')}</p>}
       </div>}
       <label>
         <span className="block text-xs text-text-muted mb-1">{t('cultivationSystem')}</span>

@@ -77,7 +77,7 @@
     },
     {
       "path": "src/components/codex/CodexEntryDetail.tsx",
-      "sha256": "ab0d115a4de750cb6ef3b59f3a9423f7e9686f7938d7371a4ff97693849bd82e",
+      "sha256": "e30c16ccc819ec70b866969b4aa2fb4d9735875fa78f5d45752aeee9f60ff730",
       "role": "current-language format diagnostics and native field labels; original entry retained"
     },
     {

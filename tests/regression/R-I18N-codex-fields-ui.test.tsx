@@ -1,8 +1,9 @@
+import { getProjectCopy } from '../../src/i18n/project-copy-browser'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
-import { changeLanguage, setLang } from '../../src/i18n'
+import { changeLanguage, getLang, setLang } from '../../src/i18n'
 import { codexCategoryDisplayName, codexUiTranslator } from '../../src/i18n/codex-ui'
 import { codexFieldPresentation } from '../../src/i18n/codex-fields'
 import { BUILTIN_CATEGORIES, parseFieldSchema, stringifyFieldSchema, type BuiltInCodexKey, type CodexCategory, type CodexEntry } from '../../src/lib/types/codex'
@@ -23,7 +24,7 @@ vi.mock('../../src/stores/location', () => ({ useLocationStore: (selector: (stat
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 let host: HTMLDivElement, root: ReturnType<typeof createRoot>
 beforeEach(() => {
-  vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1')
+  vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/')
   resetPendingEditCoordinatorForTestsV1()
   linked.cultivation.loadedScope = { projectId: 1, worldId: 1 }; linked.cultivation.systems = []; linked.cultivation.loadError = null
   linked.cultivation.loadAll.mockReset().mockResolvedValue(undefined); linked.locations.loadAll.mockClear()
@@ -189,6 +190,23 @@ it.each(SUPPORTED_LOCALES)('%s shows invalid original schema and entry only in f
   expect(host.querySelector('[data-i18n-original-diagnostic="codex-entry"]')!.textContent).toContain('原始损坏内容')
   expect(host.querySelector('input')).toBeNull(); native(locale); expect(save).not.toHaveBeenCalled()
 })
+it('redisplays the cultivation scope change without reading a second time until retry', async () => {
+  const value = { ...entry(), worldId: 1 }, save = vi.fn<SaveCodexDraft>(async () => undefined), cat = category('beast')
+  linked.cultivation.loadedScope = { projectId: 1, worldId: 2 }
+  await act(async () => root.render(<CodexEntryDetail entry={value} category={cat} allCategories={[cat]} allEntries={[]} onChange={save} />))
+  for (const locale of SUPPORTED_LOCALES) {
+    await act(async () => { await changeLanguage(locale) })
+    expect(host.textContent).toContain(getProjectCopy(locale).text('/source_e63bb62ad1246acb698d69d0'))
+    expect(host.querySelector('[data-i18n-original-diagnostic=master]')).toBeNull()
+    expect(linked.cultivation.loadAll).toHaveBeenCalledTimes(1)
+  }
+  linked.cultivation.loadedScope = { projectId: 1, worldId: 1 }
+  await button(codexUiTranslator(getLang())('reload'))
+  expect(linked.cultivation.loadAll).toHaveBeenCalledTimes(2)
+  expect(host.querySelector('[role=alert]')).toBeNull()
+  expect(save).not.toHaveBeenCalled()
+}, 30000)
+
 it.each(SUPPORTED_LOCALES)('%s keeps cultivation read recovery and city location owners in their original scopes', async locale => {
   await act(async () => { await changeLanguage(locale) })
   const value = { ...entry(), worldId: 1 }, save = vi.fn<SaveCodexDraft>(async () => undefined), cat = category('beast')
