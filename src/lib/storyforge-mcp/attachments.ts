@@ -30,7 +30,7 @@ export class McpAttachments {
   private readonly files = new Map<string, { blob: Blob; info: AttachmentInfo }>()
   private readonly preparing = new Set<symbol>()
 
-  async add(blob: Blob, filename: string, signal: AbortSignal, expectedSha256?: string, assertCurrent?: () => Promise<void>) {
+  async add(source: Blob | (() => Promise<Blob>), filename: string, signal: AbortSignal, expectedSha256?: string, assertCurrent?: () => Promise<void>) {
     if (signal.aborted) throw mcpUnavailable()
     for (const [id, entry] of this.files) {
       if (entry.info.expiresAt <= Date.now()) this.files.delete(id)
@@ -41,6 +41,8 @@ export class McpAttachments {
     const reservation = Symbol()
     this.preparing.add(reservation)
     try {
+      // Reserve a slot before a native provider call that cannot safely be replayed.
+      const blob = typeof source === 'function' ? await source() : source
       const sha256 = await hashMcpFile(blob, signal)
       if (expectedSha256 !== undefined && sha256 !== expectedSha256) {
         throw new McpActionError('conflict', 'The original file changed. Request a new author confirmation.')
@@ -66,6 +68,12 @@ export class McpAttachments {
   has(id: string) {
     const entry = this.files.get(id)
     return Boolean(entry && entry.info.expiresAt > Date.now())
+  }
+
+  /** Only a still-live file in this exact connection can identify a follow-up operation. */
+  source(id: string) {
+    if (!this.has(id)) throw mcpUnavailable()
+    return this.files.get(id)!.blob
   }
 
   release(id: string) {

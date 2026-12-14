@@ -108,6 +108,29 @@ test('each discoverable fixed tool has an argument type and an application comma
   assert.deepEqual([...names].filter(name => !handled.has(name)), [], 'Fixed tools lack a command route')
 })
 
+test('review, planning and diagnostics keep the native author and project boundaries', () => {
+  const chapterTools = ['work_outline_review', 'work_chapter_organization_selection_save']
+  const avgRead = ['avg_authoring_consult_get', 'avg_authoring_consult_read']
+  const avgWrite = ['avg_authoring_consult_generate', 'avg_authoring_consult_adopt', 'avg_authoring_consult_archive', 'avg_authoring_image_draft']
+  for (const product of ['independent.longform', 'world-engine', 'independent.shortform', 'upper.avg', 'upper.ttrpg', 'upper.ai-town']) {
+    for (const grant of ['workspace-read', 'workspace-author', 'workspace-lifecycle']) {
+      const names = new Set(listMcpTools(grant, product).map(tool => tool.name))
+      const canWrite = grant === 'workspace-author'
+      const canRead = canWrite || grant === 'workspace-read'
+      for (const name of chapterTools) assert.equal(names.has('storyforge_' + name), canWrite && ['independent.longform', 'world-engine'].includes(product))
+      for (const name of avgRead) assert.equal(names.has('storyforge_' + name), canRead && product === 'upper.avg')
+      for (const name of avgWrite) assert.equal(names.has('storyforge_' + name), canWrite && product === 'upper.avg')
+      for (const name of ['ttrpg_production_diagnostics', 'ttrpg_production_diagnostics_read']) {
+        assert.equal(names.has('storyforge_' + name), canRead && ['upper.ttrpg', 'world-engine'].includes(product))
+      }
+    }
+  }
+  const request = { requestKey: 'author-image-draft', expectedRevision: 'a'.repeat(64), change: { kind: 'family', plan: {} } }
+  assert.equal(parseMcpTool('workspace-author', 'storyforge_avg_authoring_image_draft', request, 'upper.avg').ok, true)
+  const forged = { ...request, change: { ...request.change, approval: { providerInputAllowed: true, derivativeUseAllowed: true } } }
+  assert.equal(parseMcpTool('workspace-author', 'storyforge_avg_authoring_image_draft', forged, 'upper.avg').ok, false)
+})
+
 test('version actions are offered only in their native project types', () => {
   const independent = ['independent.longform', 'independent.shortform', 'independent.screenplay',
     'independent.comic', 'independent.motion-drama']

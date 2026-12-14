@@ -266,6 +266,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_story_core_response_read: '披露故事核心模型原答',
   storyforge_story_core_candidate_revise: '修订故事核心候选',
   storyforge_story_core_candidate_decide: '处理选定的故事核心候选',
+  storyforge_work_outline_review: '审校本卷章纲，按本次确认的范围处理',
   storyforge_work_outline_write: '保存作者确认的大纲改动',
   storyforge_work_outline_generation_start: '确认生成卷章大纲',
   storyforge_work_outline_generation_read: '确认披露原大纲结果',
@@ -464,6 +465,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_world_structure_generation_change: '确认或恢复原生世界候选',
   storyforge_work_chapter_organization_focus_change: '修改本章的手动整理关注卡',
   storyforge_work_chapter_organization_read: '分享整理本章的候选或模型原答',
+  storyforge_work_chapter_organization_selection_save: '只保存整理本章的勾选，暂不采纳',
   storyforge_work_chapter_organization_adopt: '核对并写入选定的整理条目',
   storyforge_work_chapter_after_response_read: '披露章后任务的模型原答',
   storyforge_work_chapter_after_candidate_read: '披露选定章节的整理候选',
@@ -613,6 +615,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_campaign_proposals_change: '保存或确认剧本跑团提案选择',
   storyforge_ttrpg_production_original_retain: '从本机保留跑团制作的完整原回答',
   storyforge_ttrpg_production_original_query: '查询所选跑团制作尝试的原本机回执',
+  storyforge_ttrpg_production_diagnostics_read: '分享本作品的开放跑团试玩诊断或修订草稿',
   storyforge_ttrpg_production_original_book: '核对并记入跑团原请求的用量',
   storyforge_ttrpg_production_original_read: '披露原回答或从原回答载入的修订草稿',
   storyforge_ttrpg_production_revision_source: '披露暂停轮次中的已采用原稿',
@@ -676,6 +679,10 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_open_world_creator_edit_control: '处理此文字开放世界工件候选或中断任务',
   storyforge_avg_player_history: '披露 AVG 原生历史回看',
   storyforge_avg_player_media_read: '披露 AVG 当前场景或历史的冻结媒资',
+  storyforge_avg_authoring_consult_generate: '用当前 AVG 方案及未归档会谈提问，生成待确认候选',
+  storyforge_avg_authoring_consult_read: '分享指定 AVG 会谈记录、候选或原始回答',
+  storyforge_avg_authoring_consult_adopt: '将已核对的 AVG 会谈候选保存为当前方案',
+  storyforge_avg_authoring_consult_archive: '将当前 AVG 会谈移入历史，从后续提问中排除',
   storyforge_avg_authoring_read: '披露 AVG 原生方案内容',
   storyforge_avg_authoring_save: '保存此 AVG 方案和作品名称',
   storyforge_avg_authoring_world_choices: '披露 AVG 可选择的本机世界版本',
@@ -693,6 +700,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_avg_authoring_assembly_prepare: '准备此 AVG 工作台制作方案',
   storyforge_avg_authoring_voice_recovery_prepare: '核对原图与原配音后准备恢复方案',
   storyforge_avg_authoring_image_recovery_prepare: '查看选定原图后准备恢复方案',
+  storyforge_avg_authoring_image_draft: '修改 AVG 图片需求、加工草稿或人物家族方案',
   storyforge_avg_authoring_visual_processing_save: '核对并保存专业视觉的本地加工方案',
   storyforge_avg_authoring_visual_restart_prepare: '核对并准备专业视觉续作方案',
   storyforge_avg_authoring_image_retain: '保留已采用演出图并结束图片批次',
@@ -3071,6 +3079,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     confirmed: playtestConfirmed, participantLabel: playtestParticipant,
     assessment: prepareTextAdventurePlaytestAssessment(playtestDraft),
   }
+  const [avgRights, setAvgRights] = useState({ declaration: '', providerInputAllowed: false, derivativeUseAllowed: false })
+  const avgFamily = approval.avgAuthoring?.imageDraft?.kind === 'family'
   const [avgAuditionReady, setAvgAuditionReady] = useState(false)
   const [avgRecoveryViewed, setAvgRecoveryViewed] = useState<ReadonlySet<string>>(() => new Set())
   const avgRecovery = approval.avgAuthoring?.mediaRecovery
@@ -3925,6 +3935,23 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {approval.avgAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.avgAuthoring.title}</p>
       <p>{zh ? '方案版本' : 'Draft revision'} {approval.avgAuthoring.revision}</p>
+      {approval.avgAuthoring.imageDraft && <>
+        <p>{zh ? '仅保存图片草稿。生成、评审与选用需要另行确认。' : 'Save the image draft only. Production, review and selection require separate approval.'}</p>
+        <pre className="whitespace-pre-wrap">{approval.avgAuthoring.imageDraft.json}</pre>
+        {avgFamily && <fieldset className="grid gap-2">
+          <legend>{zh ? '人物家族授权' : 'Character reference permissions'}</legend>
+          <label className="grid gap-1">{zh ? '本批基准与衍生授权声明' : 'Reference and derivative rights declaration'}
+            <textarea maxLength={2000} value={avgRights.declaration} onChange={event =>
+              setAvgRights({ declaration: event.target.value, providerInputAllowed: false, derivativeUseAllowed: false })} />
+          </label>
+          <label><input type="checkbox" checked={avgRights.providerInputAllowed} onChange={event =>
+            setAvgRights({ ...avgRights, providerInputAllowed: event.target.checked })} />
+            {zh ? '我有权将此基准发送给本批全部图片请求' : 'I can send this reference for every image in the batch'}</label>
+          <label><input type="checkbox" checked={avgRights.derivativeUseAllowed} onChange={event =>
+            setAvgRights({ ...avgRights, derivativeUseAllowed: event.target.checked })} />
+            {zh ? '我有权以此基准制作本批全部变体' : 'I can use this reference for every proposed variant'}</label>
+        </fieldset>}
+      </>}
       {approval.avgAuthoring.settings && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.avgAuthoring.settings, null, 2)}</pre>}
       {approval.avgAuthoring.editor && <div>
         <p>{approval.avgAuthoring.editor.persisted ? (zh ? '已有工作台草稿' : 'Existing workbench draft') : (zh ? '工作台尚无已保存的草稿' : 'No saved workbench draft yet')}</p>
@@ -5052,6 +5079,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         (adventureVisual && (!visualInspectionConfirmed || !adventureImagesComplete)) ||
         (productPlaytest && !isMcpProductPlaytestConfirmed(productPlaytest.review, playtestAttestation)) ||
         (approval.openWorldExperienceFeedback && !isTextOpenWorldExperienceFeedbackConfirmedV1(openWorldFeedbackDraft)) ||
+        (avgFamily && (!avgRights.providerInputAllowed || !avgRights.derivativeUseAllowed || !avgRights.declaration.trim())) ||
         (approval.avgAuthoring?.artifact?.requiresAudition === true && !avgAuditionReady) || avgRecoveryPending ||
         (creatorMedia && !Object.values(creatorMediaReview).every(Boolean)) ||
         (creatorRebuild?.kind === 'artifact-repair' && !creatorRepairAcknowledged) ||
@@ -5070,6 +5098,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           },
           productPlaytestAttestation: playtestAttestation, openWorldExperienceFeedbackDraft: openWorldFeedbackDraft,
           ttrpgAudioConsent: tableAudio,
+          avgFamilyConsent: avgFamily ? avgRights : undefined,
           visualInspectionConfirmed, modelConnectionDraft, referenceRightsConfirmed,
           extensionToolToken: extensionToolToken || undefined,
           githubConnectionDraft: connectingGitHub ? githubConnectionDraft : undefined,

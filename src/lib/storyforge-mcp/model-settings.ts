@@ -13,6 +13,7 @@ import { categoryMeta, getUsdCnyRate, readAIUsageEntries, setUsdCnyRate, summari
 import { CodexConnectionResponseError, codexRequest, isLocalCodexHost, type CodexModel, type CodexStatus } from '../ai/codex-transport'
 import { disconnectLocalCodex, readLocalCodexConnectionHead, startLocalCodexLogin } from '../ai/codex-connection'
 import { resolveAgentTeamBudgetPolicy } from '../agent/team-budget'
+import { isBuiltinWorkspace } from '../workspace/builtin-identity'
 import { db } from '../db/schema'
 import { PROVIDER_PRESETS, type AIConfig, type AIProvider } from '../types'
 import { assertMcpAuthorization, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
@@ -103,7 +104,8 @@ export async function readMcpModelUsage(auth: McpAuthorization, input: McpToolAr
   const { projectId, since, detail } = input
   const entries = projectId === undefined ? await readAIUsageEntries({ since })
     : await db.transaction('r', [db.projects, db.aiUsageLog], async () => {
-      if (!await db.projects.get(projectId)) throw mcpUnavailable()
+      const project = await db.projects.get(projectId)
+      if (!project || isBuiltinWorkspace(project.workspaceUid)) throw mcpUnavailable()
       return readAIUsageEntries({ projectId, since })
     })
   assertModelSettingsAuthority(auth)

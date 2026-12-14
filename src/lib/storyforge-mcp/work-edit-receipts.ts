@@ -8,6 +8,7 @@ import type { McpAdaptationCreationReceipt } from './adaptation'
 import type { ImportedAdaptationReceipt, ImportedAdaptationSourceReceipt } from './imported-adaptation'
 import type { describeMcpChapter } from './chapters'
 import type { ChapterPerspectiveCharacter } from './chapter-perspective'
+import type { McpOrganizationSelectionReceipt } from './chapter-organization-adoption'
 import type { McpChapterAfterSettingsResult } from './chapter-after-settings'
 import type { McpLongformCompletionResult } from './longform-completion'
 import type { McpWorkInfoResult } from './work-info'
@@ -34,7 +35,7 @@ type WorkEditResult = WorkNoteOperationResultV1 | McpChapterStatusResult | McpCh
   | ImportedAdaptationSourceReceipt | ImportedAdaptationReceipt | McpChapterAfterSettingsResult | McpSceneSummaryReviewResult
   | McpChapterCoordinationResult | McpOutlineWorkshopAdoption | McpNarrativeCompilationEvidence | McpStorylineProgressRevision
   | McpDocumentProjectReuseResult | McpDocumentReferenceReuseResult | McpDocumentCleanupResult | McpDocumentCodexAdoptionResult
-  | McpDocumentOriginalRestoreResult
+  | McpDocumentOriginalRestoreResult | McpOrganizationSelectionReceipt
 
 export interface WorkEditOperationReceiptV1 {
   operationId: string

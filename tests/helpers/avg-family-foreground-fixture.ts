@@ -8,8 +8,8 @@ const png=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAA
 export const AVG_FAMILY_FOREGROUND_DECLARATION_FIXTURE='工程作者明确纯品红仅作背景、主体不使用该色，并允许本地分离与共同画布；结果仍待实际视觉评审，不签艺术通过。'
 
 /** Actual isolated Work and imported baseline; no Build, model or simulated author receipt. */
-export async function avgFamilyForegroundFixture(){
- const source=createAvgAuthoringPresetV1('evidence'),owner=await prepareNativeAvgAssembly(source)
+export async function avgFamilyForegroundFixture(sourceReleaseId?: number){
+ const source=createAvgAuthoringPresetV1('evidence'),owner=await prepareNativeAvgAssembly(source, sourceReleaseId)
  const asset=await importAvgMediaV1({scope:owner.scope,data:png,mimeType:'image/png',name:'原创身份工程参考',kind:'character-pose',license:'原创工程像素，不代表人物美术/外部确权',altText:'工程参考',characterTag:'keeper'})
  const plan:AvgCharacterFamilyPlanV1={schema:'storyforge.avg.character-family-plan',version:1,familyKey:'keeper',revision:1,subjectKey:'keeper',name:'保管员家族',
   baseline:{assetKey:asset.assetKey,assetVersion:asset.version,contentHash:asset.contentHash,mimeType:'image/png',byteSize:asset.byteSize,license:asset.license},

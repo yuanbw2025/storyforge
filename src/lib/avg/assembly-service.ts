@@ -86,8 +86,8 @@ function unstartedAvgVisualPlanningScopesV5(details:Awaited<ReturnType<typeof re
 
 /** A new Build freezes this separately from the original provider request.
  * Saving does not execute processing, adopt an image or change an old Build. */
-export async function saveAvgImageProcessingDraftV1(input:{scope:WorkspaceScope;expectedDraftRevision:number;plan:AvgImageProcessingPlan|null}){
-  return db.transaction('rw',scopeTransactionTables(db.avgAuthoringDrafts,db.productProductions,db.productBuilds),async()=>{
+export async function saveAvgImageProcessingDraftV1(input:{scope:WorkspaceScope;expectedDraftRevision:number;plan:AvgImageProcessingPlan|null}, authority?: AvgDraftCommitAuthorityV1){
+  return db.transaction('rw',scopeTransactionTables(db.avgAuthoringDrafts,db.productProductions,db.productBuilds,...(authority?.tables ?? [])),async()=>{
   const draft=await readAvgDraftV1(input.scope)
   if(draft.revision!==input.expectedDraftRevision)throw new Error('[avg-process] 加工草稿已变化')
   if(draft.productionId){
@@ -111,27 +111,27 @@ export async function saveAvgImageProcessingDraftV1(input:{scope:WorkspaceScope;
   }
   if(nextPlan===null)delete workspace.imageProcessing
   else workspace.imageProcessing=nextPlan
-  return saveAvgAuthorWorkspaceV1(input.scope,draft.revision,workspace)
+  return saveAvgAuthorWorkspaceV1(input.scope,draft.revision,workspace,authority)
   })
 }
 
 /** Saves a proposed batch and prospective item image references only. The
  * author still reviews a Brief, starts production and confirms each choice. */
 export async function saveAvgVisualBatchDraftV1(input: { scope: WorkspaceScope; expectedDraftRevision: number;
-  batchKey: string; revision: number; requirements: AvgVisualProductionRequirementV1[];visualReviewPolicy?:'author-visual-v1' }) {
+  batchKey: string; revision: number; requirements: AvgVisualProductionRequirementV1[];visualReviewPolicy?:'author-visual-v1' }, authority?: AvgDraftCommitAuthorityV1) {
   const draft = await readAvgDraftV1(input.scope)
   if (draft.revision !== input.expectedDraftRevision) throw new Error('[avg-media] 编辑草稿已变化')
   if(parseAvgAuthorWorkspaceV1(draft.editorJson).mediaBatch?.characterFamily)throw new Error('[avg-family] 请通过人物家族编辑保留身份方案，或明确结束当前家族批次后再新建普通需求')
   const workspace = prepareAvgMediaConsumerDeclarationsV1(resetAvgUnconsumedMediaDeclarationsV1(parseAvgAuthorWorkspaceV1(draft.editorJson)), input.requirements)
   workspace.mediaBatch = await freezeAvgVisualProductionBatchV1({ schema: 'storyforge.avg.visual-production-batch', version: 1,
     batchKey: input.batchKey, revision: input.revision, requirements: input.requirements,...(input.visualReviewPolicy||workspace.mediaBatch?.visualReviewPolicy?{visualReviewPolicy:input.visualReviewPolicy??workspace.mediaBatch!.visualReviewPolicy!}:{}) }, workspace)
-  return saveAvgAuthorWorkspaceV1(input.scope, draft.revision, workspace)
+  return saveAvgAuthorWorkspaceV1(input.scope, draft.revision, workspace, authority)
 }
 
 /** Explicitly remove an unused batch, retaining imported references/Blobs and
  * every production receipt. A live or already consumed batch is not erased. */
-export async function clearAvgVisualBatchDraftV1(input: { scope: WorkspaceScope; expectedDraftRevision: number }) {
-  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productProductions, db.productBuilds), async () => {
+export async function clearAvgVisualBatchDraftV1(input: { scope: WorkspaceScope; expectedDraftRevision: number }, authority?: AvgDraftCommitAuthorityV1) {
+  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productProductions, db.productBuilds, ...(authority?.tables ?? [])), async () => {
     const draft = await readAvgDraftV1(input.scope)
     if (draft.revision !== input.expectedDraftRevision) throw new Error('[avg-media] 编辑草稿已变化')
     const workspace = parseAvgAuthorWorkspaceV1(draft.editorJson)
@@ -152,7 +152,7 @@ export async function clearAvgVisualBatchDraftV1(input: { scope: WorkspaceScope;
     const next = resetAvgUnconsumedMediaDeclarationsV1(workspace)
     delete next.mediaBatch
     delete next.imageProcessing
-    return saveAvgAuthorWorkspaceV1(input.scope, draft.revision, next)
+    return saveAvgAuthorWorkspaceV1(input.scope, draft.revision, next, authority)
   })
 }
 

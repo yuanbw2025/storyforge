@@ -45,7 +45,7 @@ import {
   readAuthorizedWorkspace, type McpAuthorization,
 } from './authorization'
 import { hashMcpFile, McpAttachments } from './attachments'
-import { importMcpBackup, legacyBackupRestoreOutsideScope, prepareMcpBackup, readMcpWorkspaceByUid, type PreparedMcpBackup } from './backup'
+import { importMcpBackup, backupReceiptOutsideScope, prepareMcpBackup, readMcpWorkspaceByUid, type PreparedMcpBackup } from './backup'
 import type { PreparedMcpBackupFolder } from './backup-folder'
 import type { PreparedMcpDocument, PreparedMcpDocumentOriginalRestore } from './document-import'
 import { assertMcpActualModel, captureMcpModel, readMcpConfirmedModelConfig } from './model'
@@ -656,6 +656,7 @@ interface PendingRequest {
   openWorldCreatorStart?: { productionId: number; commandId: string }
   openWorldCreatorImages?: Awaited<ReturnType<typeof import('./open-world-creator-visual').checkMcpCreatorVisualConfirmation>>['originals']
   avgAction?: AvgActionConsent
+  avgFamilyConsent?: import('./avg-authoring').AvgFamilyConsent
   avgAuthoring?: AvgAuthoringConsent
   avgAudition?: { validate: (observation: McpAvgAudioObservation) => void; observation?: McpAvgAudioObservation }
   avgMediaRecovery?: { expectedRecoveryHash: string; openedImages: Set<string>; viewed: Set<string> }
@@ -2736,6 +2737,11 @@ export class McpApplication {
           result = { state: 'available', result: await readMcpRuntime(owner!, command.args.sessionId) }
           break
         }
+        case 'storyforge_avg_authoring_consult_get': {
+          const { inspectMcpAvgConsultation } = await import('./avg-consultation')
+          result = { state: 'available', result: await inspectMcpAvgConsultation(owner!, command.args) }
+          break
+        }
         case 'storyforge_avg_authoring_get': {
           const { readMcpAvgDraft } = await import('./avg-authoring')
           result = { state: 'available', result: (await readMcpAvgDraft(owner!)).summary }
@@ -3248,6 +3254,11 @@ export class McpApplication {
           result = await getMcpTtrpgCampaignProposalRun(owner!, this.auth, command.args)
           break
         }
+        case 'storyforge_ttrpg_production_diagnostics': {
+          const { inspectMcpTtrpgDiagnostics } = await import('./ttrpg-diagnostics')
+          result = { state: 'available', result: await inspectMcpTtrpgDiagnostics(owner!, command.args) }
+          break
+        }
         case 'storyforge_ttrpg_production_original_options': {
           const { readMcpTtrpgOriginalOptions } = await import('./ttrpg-production-original')
           result = { state: 'available', result: await readMcpTtrpgOriginalOptions(owner!, command.args) }
@@ -3417,7 +3428,7 @@ export class McpApplication {
   private async inspect(row: McpReceipt): Promise<McpResult> {
     const result = mcpReceiptResult(row)
     if (!supportsMcpReceipt(row)) return result
-    if (legacyBackupRestoreOutsideScope(row.name, result.result)) return { ...issue(mcpUnavailable()), operationId: row.id }
+    if (backupReceiptOutsideScope(row)) return { ...issue(mcpUnavailable()), operationId: row.id }
     if (row.state === 'awaiting_author' && row.actionSchemaHash) {
       const definition = this.receiptActionDefinition(row.name)
       const issue = mcpPendingSchemaIssue(row, definition && await hashCanonicalValue(definition.inputSchema))
@@ -3446,6 +3457,7 @@ export class McpApplication {
     const mediaScan = this.productMediaScans.get(row.id)
     if (row.state === 'running' && mediaScan) return { ...result, result: { progress: mediaScan.progress } }
     const editsNotes = row.name === 'storyforge_work_note_change'
+    const savesOrganizationSelection = row.name === 'storyforge_work_chapter_organization_selection_save'
     const changesChapterStatus = row.name === 'storyforge_work_chapter_status_change'
     const changesChapterPerspective = row.name === 'storyforge_work_chapter_perspective_change'
     const changesChapterAfterSettings = row.name === 'storyforge_work_chapter_after_settings_change'
@@ -3458,7 +3470,7 @@ export class McpApplication {
     const adoptsDocumentCodex = row.name === 'storyforge_document_import_codex_adopt'
     const restoresDocumentOriginal = row.name === 'storyforge_document_import_original_restore'
     const clearsDocument = row.name === 'storyforge_document_import_clear'
-    if ((editsNotes || changesChapterStatus || changesChapterPerspective || changesChapterAfterSettings || acknowledgesSceneSummary || alignsChapterCoordination
+    if ((editsNotes || savesOrganizationSelection || changesChapterStatus || changesChapterPerspective || changesChapterAfterSettings || acknowledgesSceneSummary || alignsChapterCoordination
       || completesLongform || updatesWorkInfo || updatesWorkspaceMetadata || reusesDocumentInProject || adoptsDocumentCodex
       || restoresDocumentOriginal || clearsDocument)
       && ['running', 'needs_verification', 'failed'].includes(row.state)) {
@@ -3467,6 +3479,7 @@ export class McpApplication {
       const { recoverMcpWorkEdit } = await import('./work-edit-receipts')
       const edit = await recoverMcpWorkEdit(this.auth, row.id)
       if (edit && ((editsNotes && 'note' in edit)
+        || (savesOrganizationSelection && edit.change === 'save-organization-selection')
         || (changesChapterStatus && edit.change === 'set-chapter-status')
         || (changesChapterPerspective && edit.change === 'set-chapter-perspective')
         || (changesChapterAfterSettings && edit.change === 'set-chapter-after-settings')
@@ -4578,7 +4591,7 @@ export class McpApplication {
         : await api.recoverMcpEntityRenameUndo(owner, row.nativeSnapshotId!, row.id)
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
     }
-    if (row.name === 'storyforge_work_outline_write') {
+    if (row.name === 'storyforge_work_outline_write' || row.name === 'storyforge_work_outline_review') {
       const { recoverMcpOutlineWrite } = await import('./outline')
       const actual = await recoverMcpOutlineWrite(await readAuthorizedWorkspace(this.auth), row.id)
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
@@ -4963,7 +4976,13 @@ export class McpApplication {
         { productionId: row.nativeProductionId, buildId: row.nativeBuildId }, row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
-    if ((row.name === 'storyforge_avg_authoring_save' || row.name === 'storyforge_avg_authoring_world_select'
+    if (row.name === 'storyforge_avg_authoring_consult_generate' && row.nativeRunId &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpAvgConsultation } = await import('./avg-consultation')
+      return { ...await recoverMcpAvgConsultation(await readAuthorizedWorkspace(this.auth), row.nativeRunId), operationId: row.id }
+    }
+    if ((row.name === 'storyforge_avg_authoring_image_draft' || row.name === 'storyforge_avg_authoring_consult_adopt' || row.name === 'storyforge_avg_authoring_consult_archive'
+      || row.name === 'storyforge_avg_authoring_save' || row.name === 'storyforge_avg_authoring_world_select'
       || row.name === 'storyforge_avg_authoring_editor_save' || row.name === 'storyforge_avg_authoring_sound_change'
       || row.name === 'storyforge_avg_authoring_voice_change' || row.name === 'storyforge_avg_authoring_image_retain') &&
       ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
@@ -6710,6 +6729,15 @@ export class McpApplication {
       pending.authorText = { field: prepared.review }
       pending.workNoteApprovalRevision = prepared.revision
     }
+    if (command.name === 'storyforge_work_outline_review') {
+      const { reviewMcpOutlineAction } = await import('./outline-review')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const reviewed = await reviewMcpOutlineAction(owner, this.auth, this.attachments, command.args)
+      pending.outlineReviewHash = reviewed.approvalHash
+      pending.authorText = { field: reviewed.field }
+      pending.target = reviewed.title
+      if (reviewed.kind !== 'apply') pending.model = await captureMcpModel(reviewed.category, owner.scope.projectId)
+    }
     if (command.name === 'storyforge_work_outline_read') {
       const { readMcpOutline } = await import('./outline')
       const detail = await readMcpOutline(await readAuthorizedWorkspace(this.auth), command.args)
@@ -7565,6 +7593,12 @@ export class McpApplication {
         label: command.args.part.kind === 'candidate' ? '整理本章候选' : '整理本章模型原答',
         value: source.summary.title + ' · 原任务 #' + source.summary.runId, proposed: '分享这次整理的原文件',
       } }
+    }
+    if (command.name === 'storyforge_work_chapter_organization_selection_save') {
+      const { previewMcpOrganizationSelection } = await import('./chapter-organization-adoption')
+      const source = await previewMcpOrganizationSelection(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = source.summary.title
+      pending.authorText = { fields: source.fields }
     }
     if (command.name === 'storyforge_work_chapter_organization_adopt') {
       if (command.args.decision.kind === 'resume') {
@@ -8502,6 +8536,30 @@ export class McpApplication {
       pending.productRuntime = { kind: 'preview', productType: preview.productType, label: `Build #${preview.buildNumber}`,
         sourceHash: preview.previewHash, runtimeSourceHash: preview.packageHash, worldGroupId: preview.worldGroupId }
     }
+    if (command.name === 'storyforge_avg_authoring_consult_generate' || command.name === 'storyforge_avg_authoring_consult_read'
+      || command.name === 'storyforge_avg_authoring_consult_archive' || command.name === 'storyforge_avg_authoring_consult_adopt') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./avg-consultation')
+      pending.target = owner.work.title
+      if (command.name === 'storyforge_avg_authoring_consult_adopt') {
+        pending.avgAuthoring = (await native.reviewMcpAvgChoice(owner, command.args)).review
+      } else if (command.name === 'storyforge_avg_authoring_consult_read') {
+        const source = await native.readMcpAvgConsultation(owner, command.args)
+        pending.authorText = { field: { label: source.label, value: source.turnId, proposed: '仅分享这条记录的原文' } }
+      } else {
+        const { turns, review } = await native.avgConversation(owner, command.args)
+        const active = turns.filter(turn => !turn.archived)
+        pending.avgAuthoring = review
+        if (command.name === 'storyforge_avg_authoring_consult_generate') {
+          pending.model = await captureMcpModel(native.AVG_CONSULT_CATEGORY, owner.scope.projectId)
+          pending.authorText = { field: { label: 'AVG 方案会谈', value: '发送当前方案与 ' + active.length + ' 条未归档记录',
+            proposed: command.args.question } }
+        } else {
+          if (!active.length) throw new McpActionError('conflict', 'There are no active AVG turns to archive.')
+          pending.authorText = { field: { label: '归档会谈', value: active.length + ' 条未归档记录', proposed: '移入会谈历史，保留已保存的方案' } }
+        }
+      }
+    }
     if (command.name === 'storyforge_avg_authoring_read' || command.name === 'storyforge_avg_authoring_save' ||
       command.name === 'storyforge_avg_authoring_world_choices' || command.name === 'storyforge_avg_authoring_world_select' ||
       command.name === 'storyforge_avg_authoring_editor_read' || command.name === 'storyforge_avg_authoring_editor_save') {
@@ -8531,6 +8589,11 @@ export class McpApplication {
         ? await previewMcpAvgImageRecovery(owner, command.args) : await previewMcpAvgVoiceRecovery(owner, command.args)
       pending.avgAuthoring = review
       pending.avgMediaRecovery = { expectedRecoveryHash, openedImages: new Set(), viewed: new Set() }
+    }
+    if (command.name === 'storyforge_avg_authoring_image_draft') {
+      const { previewMcpAvgImageDraft } = await import('./avg-authoring')
+      pending.avgAuthoring = (await previewMcpAvgImageDraft(await readAuthorizedWorkspace(this.auth), command.args)).review
+      pending.target = pending.avgAuthoring.title
     }
     if (command.name === 'storyforge_avg_authoring_visual_processing_save' || command.name === 'storyforge_avg_authoring_visual_restart_prepare') {
       const { previewMcpAvgVisualProcessing, previewMcpAvgVisualRestart } = await import('./avg-visual-preparation')
@@ -9624,6 +9687,15 @@ export class McpApplication {
       pending.productResume = review
       pending.target = review.title
     }
+    if (command.name === 'storyforge_ttrpg_production_diagnostics_read') {
+      const { reviewMcpTtrpgDiagnostics } = await import('./ttrpg-diagnostics')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { summary } = await reviewMcpTtrpgDiagnostics(owner, command.args)
+      pending.target = owner.work.title
+      pending.authorText = { field: { label: '开放跑团试玩 #' + summary.sessionId + ' · 制作版本 ' + summary.buildNumber,
+        value: '记录 ' + summary.sequence + ' · 检查 ' + summary.evaluations + ' · 恢复 ' + summary.recoveries + ' · 待处理 ' + summary.pending,
+        proposed: command.args.part === 'report' ? '分享原生诊断 JSON，包含完整检查依据和恢复记录' : '分享修订要求草稿，保留存档和已有版本' } }
+    }
     if (command.name === 'storyforge_ttrpg_production_original_retain' || command.name === 'storyforge_ttrpg_production_original_book'
       || command.name === 'storyforge_ttrpg_production_original_read') {
       const original = await import('./ttrpg-production-original')
@@ -10050,9 +10122,11 @@ export class McpApplication {
   async approve(id: string, {
     visualInspectionConfirmed = false, modelConnectionDraft, referenceRightsConfirmed = false,
     extensionToolToken, githubConnectionDraft, communityRightsConfirmed = false, feedbackFollowupConfirmed = false,
+    avgFamilyConsent,
     characterReferencesConfirmed = false, backupFolderSelection,
     creatorAcknowledgements, productPlaytestAttestation, openWorldExperienceFeedbackDraft, ttrpgAudioConsent,
   }: {
+    avgFamilyConsent?: import('./avg-authoring').AvgFamilyConsent
     ttrpgAudioConsent?: import('./ttrpg-audio').AudioConsent
     creatorAcknowledgements?: OpenWorldCreatorAcknowledgements
     productPlaytestAttestation?: McpProductPlaytestAttestation
@@ -10072,6 +10146,11 @@ export class McpApplication {
     if (!pending || this.executing.has(id)) return
     const { command, file } = pending
     const { scopeKey } = pending.receipt
+    if (command.name === 'storyforge_avg_authoring_image_draft' && command.args.change.kind === 'family') {
+      if (!avgFamilyConsent?.providerInputAllowed || !avgFamilyConsent.derivativeUseAllowed ||
+        !avgFamilyConsent.declaration.trim() || avgFamilyConsent.declaration.length > 2000) return
+      pending.avgFamilyConsent = { ...avgFamilyConsent }
+    }
     if (command.name === 'storyforge_ttrpg_open_audio' && pending.ttrpgOpen?.audio) {
       if (!ttrpgAudioConsent?.confirmed || (pending.ttrpgOpen.audio === 'upload' && !ttrpgAudioConsent.file)) return
       pending.ttrpgAudioConsent = ttrpgAudioConsent
@@ -10862,7 +10941,7 @@ export class McpApplication {
         || command.name === 'storyforge_story_core_field_save'
         || command.name === 'storyforge_worldview_field_save'
         || command.name === 'storyforge_story_core_candidate_revise'
-        || command.name === 'storyforge_work_outline_write'
+        || command.name === 'storyforge_work_outline_write' || command.name === 'storyforge_work_outline_review'
         || command.name === 'storyforge_work_scene_outline_write'
         || command.name === 'storyforge_work_constitution_generate' || command.name === 'storyforge_work_annotation_generate'
         || command.name === 'storyforge_work_constitution_change' || command.name === 'storyforge_work_annotation_change'
@@ -10953,6 +11032,9 @@ export class McpApplication {
         || command.name === 'storyforge_device_update_control'
         || command.name === 'storyforge_product_runtime_create' || command.name === 'storyforge_product_production_preview_open'
         || command.name === 'storyforge_town_player_action'
+        || command.name === 'storyforge_avg_authoring_image_draft'
+        || command.name === 'storyforge_avg_authoring_consult_archive' || command.name === 'storyforge_avg_authoring_consult_adopt'
+        || command.name === 'storyforge_avg_authoring_consult_generate' || command.name === 'storyforge_work_chapter_organization_selection_save'
         || command.name === 'storyforge_avg_authoring_save' || command.name === 'storyforge_avg_authoring_world_select'
         || command.name === 'storyforge_avg_authoring_editor_save' || command.name === 'storyforge_avg_authoring_sound_change'
         || command.name === 'storyforge_avg_authoring_voice_change' || command.name === 'storyforge_avg_authoring_voice_recovery_prepare'
@@ -11597,6 +11679,11 @@ export class McpApplication {
       return { state: 'completed', result: { node,
         attachment: await this.attachments.add(blob, 'storyforge-outline-' + node.nodeId + '.txt', this.auth.signal),
       } }
+    }
+    if (command.name === 'storyforge_work_outline_review') {
+      if (!pending.outlineReviewHash) throw mcpUnavailable()
+      const { runMcpOutlineReview } = await import('./outline-review')
+      return runMcpOutlineReview(owner, this.auth, this.attachments, command.args, row.id, pending.outlineReviewHash, pending.model)
     }
     if (command.name === 'storyforge_work_outline_write') {
       const { writeMcpOutline } = await import('./outline')
@@ -12678,6 +12765,10 @@ export class McpApplication {
       const blob = new Blob([content], { type: mimeType })
       const attachment = await this.attachments.add(blob, filename, this.auth.signal, undefined, async () => { await read() })
       return { state: 'completed', result: { chapterId: summary.chapterId, runId: summary.runId, attachment } }
+    }
+    if (command.name === 'storyforge_work_chapter_organization_selection_save') {
+      const { saveMcpOrganizationSelection } = await import('./chapter-organization-adoption')
+      return { state: 'committed', result: await saveMcpOrganizationSelection(owner, this.auth, command.args, row) }
     }
     if (command.name === 'storyforge_work_chapter_organization_adopt') {
       if (!pending.chapterOrganizationAdoptionHash) throw mcpUnavailable()
@@ -14091,6 +14182,32 @@ export class McpApplication {
       const { openMcpProductPreview } = await import('./runtime')
       return { state: 'committed', result: await openMcpProductPreview(owner, this.auth, command.args, row.id) }
     }
+    if (command.name === 'storyforge_avg_authoring_consult_generate') {
+      const { generateMcpAvgConsultation } = await import('./avg-consultation')
+      return generateMcpAvgConsultation(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_avg_authoring_consult_read') {
+      const { readMcpAvgConsultation } = await import('./avg-consultation')
+      const { content, turnId } = await readMcpAvgConsultation(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const raw = command.args.part.kind === 'response'
+      const attachment = await this.attachments.add(new Blob([content], { type: raw ? 'text/plain;charset=utf-8' : 'application/json' }),
+        'storyforge-avg-consult-' + command.args.part.kind + (raw ? '.txt' : '.json'), this.auth.signal)
+      return { state: 'completed', result: { turnId, kind: command.args.part.kind, attachment } }
+    }
+    if (command.name === 'storyforge_avg_authoring_consult_adopt') {
+      const { reviewMcpAvgChoice } = await import('./avg-consultation')
+      const { settings } = await reviewMcpAvgChoice(owner, command.args)
+      const { adoptMcpAvgConversation } = await import('./avg-authoring')
+      return { state: 'committed', result: await adoptMcpAvgConversation(owner, this.auth, command.args.expectedRevision, settings, row.id) }
+    }
+    if (command.name === 'storyforge_avg_authoring_consult_archive') {
+      const { archiveMcpAvgConversation } = await import('./avg-authoring')
+      return { state: 'committed', result: await archiveMcpAvgConversation(owner, this.auth, command.args.expectedRevision, row.id) }
+    }
     if (command.name === 'storyforge_avg_authoring_read' || command.name === 'storyforge_avg_authoring_save' ||
       command.name === 'storyforge_avg_authoring_world_choices' || command.name === 'storyforge_avg_authoring_world_select' ||
       command.name === 'storyforge_avg_authoring_editor_read' || command.name === 'storyforge_avg_authoring_editor_save') {
@@ -14158,6 +14275,11 @@ export class McpApplication {
       const { prepareMcpAvgImageRecovery } = await import('./avg-media-recovery')
       return { state: 'committed', result: await prepareMcpAvgImageRecovery(owner, this.auth, command.args, row.id,
         pending.avgMediaRecovery.expectedRecoveryHash) }
+    }
+    if (command.name === 'storyforge_avg_authoring_image_draft') {
+      const { saveMcpAvgImageDraft } = await import('./avg-authoring')
+      return { state: 'committed', result: await saveMcpAvgImageDraft(owner, this.auth, command.args, row.id,
+        pending.avgAuthoring?.imageDraft, pending.avgFamilyConsent) }
     }
     if (command.name === 'storyforge_avg_authoring_visual_processing_save' || command.name === 'storyforge_avg_authoring_visual_restart_prepare') {
       if (!pending.avgVisualPreparationHash) throw mcpUnavailable()
@@ -15677,6 +15799,13 @@ export class McpApplication {
     if (command.name === 'storyforge_product_production_media_verify') {
       if (!pending.productMedia) throw mcpUnavailable()
       return this.withProductMediaScan(owner, command.args, pending.productMedia, row.id)
+    }
+    if (command.name === 'storyforge_ttrpg_production_diagnostics_read') {
+      const { exportMcpTtrpgDiagnostics } = await import('./ttrpg-diagnostics')
+      const { file, summary } = await exportMcpTtrpgDiagnostics(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([file.content], { type: file.type }), file.filename, this.auth.signal)
+      return { state: 'completed', result: { ...summary, part: command.args.part, attachment } }
     }
     if (command.name === 'storyforge_ttrpg_production_original_retain' || command.name === 'storyforge_ttrpg_production_original_book'
       || command.name === 'storyforge_ttrpg_production_original_read') {

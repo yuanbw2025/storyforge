@@ -10,8 +10,8 @@ import type { ProviderCapabilityRequirementV1 } from '../../src/lib/types'
 
 /** Actual isolated S2 owner and author draft; references are declared engineering
  * metadata, not verified bytes or rights. No saved V5 Brief, Build or Run. */
-export async function avgV5FormalFixture(){
-  const author=avgVersionedPlanningFixture(),owner=await prepareNativeAvgAssembly(author.source)
+export async function avgV5FormalFixture(sourceReleaseId?: number){
+  const author=avgVersionedPlanningFixture(),owner=await prepareNativeAvgAssembly(author.source, sourceReleaseId)
   const base=parseProductProductionBriefV3(owner.details.brief!.briefJson);delete base.avgAssembly
   const image=await avgVoiceAssemblyFixtureV3(true),scope=await freezeAvgVisualPlanningScopeV2(author.versioned,author.source)
   const planning=parseAvgVisualPlanningBriefV5({schema:'storyforge.avg.visual-planning-brief',version:5,

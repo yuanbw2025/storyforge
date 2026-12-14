@@ -4,6 +4,8 @@ import { recordUsage } from '../../src/lib/ai/usage-log'
 import { db } from '../../src/lib/db/schema'
 import { exportProjectJSON } from '../../src/lib/export/json-export'
 import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
+import { readMcpModelUsage } from '../../src/lib/storyforge-mcp/model-settings'
+import { BUILTIN_WORKSPACE_UIDS } from '../../src/lib/workspace/builtin-identity'
 import { commitMcpUsageClear, findMcpUsageClear, inspectMcpUsageClear } from '../../src/lib/storyforge-mcp/usage-clear'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 
@@ -22,6 +24,23 @@ async function grant(signal = new AbortController().signal) {
 function operation() { return { id: 'op_' + crypto.randomUUID(), expiresAt: Date.now() + 60_000 } }
 
 describe('MCP native usage clear', () => {
+  it('checks the selected project identity both at review and when committing a clear', async () => {
+    const { scope } = await seedCurrentWorkspace('用量归属变更')
+    const { projectId } = scope
+    await usage(projectId)
+    const auth = await grant()
+    const model = { ...auth, ...await prepareMcpGrant('device-model-config') }
+    const target = { kind: 'project', projectId } as const
+    const review = await inspectMcpUsageClear(auth, target)
+    expect(await readMcpModelUsage(model, { projectId })).toMatchObject({ scope: 'local-project', calls: 1 })
+    await db.projects.update(projectId, { workspaceUid: BUILTIN_WORKSPACE_UIDS.mistHarbor })
+    await expect(readMcpModelUsage(model, { projectId })).rejects.toMatchObject({ state: 'not_available' })
+    await expect(inspectMcpUsageClear(auth, target)).rejects.toMatchObject({ state: 'not_available' })
+    await expect(commitMcpUsageClear(auth, review, operation())).rejects.toMatchObject({ state: 'not_available' })
+    expect(await db.aiUsageLog.count()).toBe(1)
+    expect(await db.usageClearReceipts.count()).toBe(0)
+  })
+
   it.each(['write-failure', 'revoke'] as const)('preserves usage rows when receipt creation is interrupted by %s', async failure => {
     const { scope } = await seedCurrentWorkspace('保留用量日志')
     await usage(scope.projectId)

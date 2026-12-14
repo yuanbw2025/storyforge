@@ -1,6 +1,7 @@
 import Dexie from 'dexie'
 import { clearAIUsageEntries, readAIUsageRecordKeys, type AIUsageClearReceiptV1, type AIUsageClearTarget } from '../ai/usage-log'
 import { hashCanonicalValue } from '../agent/run/hash'
+import { isBuiltinWorkspace } from '../workspace/builtin-identity'
 import { db } from '../db/schema'
 import { isWorkspaceUid } from '../memory/identity'
 import { assertMcpAuthorization, guardMcpTransaction, McpActionError, mcpUnavailable, readMcpAccount, type McpAuthorization } from './authorization'
@@ -19,7 +20,7 @@ async function captureUsageClear(auth: McpAuthorization, request: AIUsageClearTa
   let title: string | undefined
   if (projectId !== undefined) {
     const project = await db.projects.get(projectId)
-    if (!project || !isWorkspaceUid(project.workspaceUid)) throw mcpUnavailable()
+    if (!project || !isWorkspaceUid(project.workspaceUid) || isBuiltinWorkspace(project.workspaceUid)) throw mcpUnavailable()
     target = { kind: 'project', projectId, workspaceUid: project.workspaceUid }
     if (project.workspacePurpose === 'world-engine' && project.activeWorldId != null) {
       const world = await db.worlds.get(project.activeWorldId)
@@ -55,6 +56,7 @@ async function usageClearActor(auth: McpAuthorization) {
 }
 
 function usageClearResult(receipt: AIUsageClearReceiptV1) {
+  if (receipt.target.kind === 'project' && isBuiltinWorkspace(receipt.target.workspaceUid)) throw mcpUnavailable()
   return { target: receipt.target, clearedEntries: receipt.clearedEntries, clearedAt: receipt.clearedAt, remainingAtCommit: 0 }
 }
 

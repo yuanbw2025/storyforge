@@ -66,6 +66,7 @@ export async function readMcpChapterOrganizationRun(owner: Owner, { chapterId, r
     runState: snapshot.projection.state, stepState: step.status, attempt: step.attempt, candidateHash: step.candidateHash ?? null,
     receiptHash: snapshot.projection.terminalReceiptHash ?? null, originalResponses,
     modelStop: readChapterOrganizationStopV1(snapshot),
+    selectionRevision: stored && candidate ? hash(stored.event.payload) : null,
     domainStatus: candidate?.domainStatus ?? null,
     adoption: candidate?.authorDecision ? { originalOperationId: candidate.authorDecision.operationId,
       written: candidate.authorDecision.written, applied: candidate.authorDecision.applied, errors: candidate.domainErrors } : null,

@@ -1,7 +1,7 @@
 import { generateWorkspaceUid } from '../memory/identity'
 import { folderPermissionGranted, listStoryforgeBackupFiles } from '../storage/folder-backup'
 import { assertMcpAuthorization, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
-import { importMcpBackup, prepareMcpBackup, readMcpWorkspaceByUid, type PreparedMcpBackup } from './backup'
+import { backupReceiptOutsideScope, importMcpBackup, prepareMcpBackup, readMcpWorkspaceByUid, type PreparedMcpBackup } from './backup'
 import { readMcpReceipt, recordMcpBackupFolderCommit, type McpBackupFolderEntry, type McpBackupFolderReceipt } from './receipts'
 
 type Source = Omit<McpBackupFolderEntry, 'workspaceUid'>
@@ -12,7 +12,7 @@ async function readOriginal(auth: McpAuthorization, id: string) {
   const row = await readMcpReceipt(auth.scopeKey, id)
   const plan = row?.nativeBackupFolder
   assertMcpAuthorization(auth)
-  if (!row || row.name !== 'storyforge_project_import_backup_folder' || plan?.originalOperationId !== id
+  if (!row || row.name !== 'storyforge_project_import_backup_folder' || plan?.originalOperationId !== id || backupReceiptOutsideScope(row)
     || row.state === 'awaiting_author' || row.state === 'cancelled') throw mcpUnavailable()
   return plan
 }

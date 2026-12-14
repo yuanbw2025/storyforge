@@ -40,9 +40,13 @@ type VoiceRetention = Parameters<typeof import('../avg/assembly-service').keepAv
 type VoiceLocalRepair = Parameters<typeof import('../avg/voice-local-repair-service').saveAvgVoiceLocalRepairDraftV2>[0]
 type Summary = NonNullable<SnapshotAuthorEditReceiptV1['avgDraftChange']>
 
+type ImageDraft = McpToolArguments['storyforge_avg_authoring_image_draft']
+export type AvgFamilyConsent = { providerInputAllowed: boolean; derivativeUseAllowed: boolean; declaration: string }
+
 export interface AvgAuthoringConsent {
   title: string
   revision: number
+  imageDraft?: { kind: ImageDraft['change']['kind']; json: string; proposalHash?: string }
   settings?: AvgAuthoringSettingsV1
   editor?: { json?: string; hash: string; persisted: boolean }
   assembly?: { scenes: string[]; sourceHash: string; editorHash?: string; productionId: number | null;
@@ -482,6 +486,10 @@ export async function previewMcpAvgEditorSave(owner: Owner, input: EditorSave) {
     if (error instanceof McpActionError) throw error
     throw new McpActionError('invalid_input', 'The editor input did not pass the native AVG workbench configuration contract.')
   }
+  if (next.mediaBatch?.characterFamily && canonicalProductProductionJsonV2(next.mediaBatch.characterFamily)
+    !== canonicalProductProductionJsonV2((stored && parseAvgAuthorWorkspaceV1(stored).mediaBatch?.characterFamily) ?? null)) {
+    throw new McpActionError('invalid_input', 'A new character family requires the author’s local rights confirmation in avg_authoring_image_draft.')
+  }
   const json = canonicalProductProductionJsonV2(next)
   const editor = { json: JSON.stringify(next, null, 2), hash: await sha256Text(json), persisted: Boolean(stored) }
   const change = input.source.kind === 'media' ? input.source.change.action : undefined
@@ -544,6 +552,98 @@ async function readCommittedDraft(auth: McpAuthorization, operationId: string, s
   const actual = await recoverMcpAvgDraftChange(await readAuthorizedWorkspace(auth), operationId)
   if (!actual || actual.snapshotId !== snapshotId) throw new Error('The original AVG authoring receipt could not be verified.')
   return actual
+}
+
+export async function previewMcpAvgImageDraft(owner: Owner, input: ImageDraft) {
+  const current = await readMcpAvgDraft(owner, input)
+  const { draft } = current
+  const { avgMediaProductionEnabledV2 } = await import('../avg/assembly-contract')
+  if (!avgMediaProductionEnabledV2() || !draft.editorJson) throw mcpUnavailable()
+  const base = await readAvgEditableWorkbenchBase(draft)
+  const { readAvgAssemblyWorkspaceV1 } = await import('../avg/assembly-service')
+  const view = await readAvgAssemblyWorkspaceV1(owner.scope, draft.productionId)
+  if (view.draft.revision !== draft.revision || view.details?.executionBrief?.avgVisualPlanning) throw changed()
+  const workspace = parseAvgAuthorWorkspaceV1(draft.editorJson)
+  const batch = workspace.mediaBatch
+  const args = { scope: owner.scope, expectedDraftRevision: draft.revision }
+  const { change } = input
+  const prepared = await (async () => {
+    if (change.kind === 'clear') {
+      if (!batch) throw changed()
+      return { kind: change.kind, batchKey: batch.batchKey, requirements: batch.requirements.map(r => r.requirementKey) }
+    }
+    if (change.kind === 'requirements') {
+      if (batch?.characterFamily) throw changed()
+      const { parseAvgVisualProductionRequirementV1 } = await import('../avg/media-production-contract')
+      return { kind: change.kind, requirements: change.requirements.map(row => parseAvgVisualProductionRequirementV1(row)) }
+    }
+    const { parseAvgImageProcessingPlan } = await import('../avg/image-processing-contract')
+    if (change.kind === 'processing') {
+      if (!batch?.visualReviewPolicy) throw changed()
+      return { kind: change.kind, plan: change.plan === null ? null : parseAvgImageProcessingPlan(change.plan) }
+    }
+    const { parseAvgCharacterFamilyPlanV1 } = await import('../avg/character-family-contract')
+    const { prepareAvgCharacterFamilyProposalV1 } = await import('../avg/character-family-service')
+    const proposal = await prepareAvgCharacterFamilyProposalV1({ ...args, plan: parseAvgCharacterFamilyPlanV1(change.plan) })
+    return { kind: change.kind, proposal, ...(change.imageProcessing === undefined ? {} : {
+      imageProcessing: change.imageProcessing === null ? null : parseAvgImageProcessingPlan(change.imageProcessing),
+    }) }
+  })().catch(error => {
+    if (error instanceof McpActionError) throw error
+    throw new McpActionError('invalid_input', 'Check the native image requirements, reference bytes and processing plan.')
+  })
+  const imageDraft = { kind: prepared.kind, json: JSON.stringify(prepared, null, 2),
+    proposalHash: prepared.kind === 'family' ? prepared.proposal.proposalHash : undefined }
+  return { current, batch, args, prepared, base, review: { ...current.review, imageDraft } }
+}
+
+export async function saveMcpAvgImageDraft(owner: Owner, auth: McpAuthorization, input: ImageDraft, operationId: string,
+  reviewed: AvgAuthoringConsent['imageDraft'], rights?: AvgFamilyConsent) {
+  const { current, args, prepared, batch, base, review } = await previewMcpAvgImageDraft(owner, input)
+  if (reviewed?.json !== review.imageDraft.json || reviewed.proposalHash !== review.imageDraft.proposalHash) throw changed()
+  const original = await prepareDraftCommit(owner, auth, current.summary, operationId, 1)
+  const authority: AvgDraftCommitAuthorityV1 = {
+    ...original.authority, tables: [...original.authority.tables, db.productProductions, db.productBuilds],
+    async verify(transaction) {
+      await original.authority.verify(transaction)
+      if (base !== await readAvgEditableWorkbenchBase(current.draft, transaction)) throw changed()
+    },
+  }
+  const native = await import('../avg/assembly-service')
+  switch (prepared.kind) {
+    case 'requirements':
+      await native.saveAvgVisualBatchDraftV1({ ...args, requirements: prepared.requirements,
+        batchKey: batch?.batchKey ?? 'batch.' + crypto.randomUUID(), revision: (batch?.revision ?? 0) + 1,
+        visualReviewPolicy: 'author-visual-v1' }, authority)
+      break
+    case 'clear': await native.clearAvgVisualBatchDraftV1(args, authority); break
+    case 'processing': await native.saveAvgImageProcessingDraftV1({ ...args, plan: prepared.plan }, authority); break
+    case 'family': {
+      if (!rights?.providerInputAllowed || !rights.derivativeUseAllowed || !rights.declaration.trim()) throw mcpUnavailable()
+      const { saveAvgCharacterFamilyBatchDraftV1 } = await import('../avg/character-family-service')
+      await saveAvgCharacterFamilyBatchDraftV1({ ...args, proposal: prepared.proposal,
+        ...(prepared.imageProcessing === undefined ? {} : { imageProcessing: prepared.imageProcessing }),
+        approval: { ...rights, proposalHash: prepared.proposal.proposalHash } }, authority)
+      break
+    }
+  }
+  return readCommittedDraft(auth, operationId, original.snapshotId)
+}
+
+export async function adoptMcpAvgConversation(owner: Owner, auth: McpAuthorization, expectedRevision: string,
+  settings: AvgAuthoringSettingsV1, operationId: string) {
+  const { draft, summary } = await readMcpAvgDraft(owner, { expectedRevision })
+  const { authority, snapshotId } = await prepareDraftCommit(owner, auth, summary, operationId, 1)
+  await saveAvgDraftV1(owner.scope, draft.revision, settings, undefined, authority)
+  return readCommittedDraft(auth, operationId, snapshotId)
+}
+
+export async function archiveMcpAvgConversation(owner: Owner, auth: McpAuthorization, expectedRevision: string, operationId: string) {
+  const { draft, summary } = await readMcpAvgDraft(owner, { expectedRevision })
+  const { authority, snapshotId } = await prepareDraftCommit(owner, auth, summary, operationId, 1)
+  const { archiveAvgConversationV1 } = await import('../avg/draft-service')
+  await archiveAvgConversationV1(owner.scope, draft.revision, authority)
+  return readCommittedDraft(auth, operationId, snapshotId)
 }
 
 export async function saveMcpAvgDraft(owner: Owner, auth: McpAuthorization, input: Save, operationId: string) {

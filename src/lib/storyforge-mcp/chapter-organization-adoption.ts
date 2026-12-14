@@ -5,7 +5,7 @@ import {
   adoptChapterOrganizationSelection, CHAPTER_ORGANIZATION_DOMAIN_TARGETS_V1, selectAllChapterOrganizationCandidates,
   type ChapterOrganizationCandidate, type ChapterOrganizationDomain, type ChapterOrganizationSelection,
 } from '../agent/chapter-organization'
-import { readChapterOrganizationSelectionV1 } from '../agent/chapter-organization-selection'
+import { readChapterOrganizationSelectionV1, saveChapterOrganizationSelectionV1 } from '../agent/chapter-organization-selection'
 import { commitChapterOrganizationDurableAdoptionV1, hashChapterOrganizationCandidateV1 } from '../agent/run/chapter-organization-durable'
 import { hashCanonicalValueInTransactionV1 as hash } from '../agent/run/hash'
 import { db } from '../db/schema'
@@ -15,6 +15,8 @@ import { readOwnedRows, readWorkContentRevisionRowsInTransactionV1 } from '../wo
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable,
   readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { readMcpChapterOrganizationRun } from './chapter-organization'
+
+import { applyMcpWorkEditWithReceipt, recordMcpWorkEdit, recoverMcpWorkEdit } from './work-edit-receipts'
 
 type Owner = WorkspaceOwnershipResolution
 type Adopt = McpToolArguments['storyforge_work_chapter_organization_adopt']
@@ -41,13 +43,63 @@ async function domainRecords(owner: Owner, chapterId: number, domain: ChapterOrg
   }))
 }
 
-function requestedSelection(candidate: ChapterOrganizationCandidate, selection: Partial<ChapterOrganizationSelection>) {
+function requestedSelection(candidate: ChapterOrganizationCandidate, selection: Partial<ChapterOrganizationSelection>, allowEmpty = false) {
   const empty = Object.fromEntries(Object.keys(selectAllChapterOrganizationCandidates(candidate)).map(key => [key, []]))
   const parsed = readChapterOrganizationSelectionV1({ ...candidate, authorSelection: { ...empty, ...selection } as ChapterOrganizationSelection })
-  if (parsed.error || !Object.values(parsed.selection).some(indexes => indexes.length)) {
+  if (parsed.error || (!allowEmpty && !Object.values(parsed.selection).some(indexes => indexes.length))) {
     throw new McpActionError('invalid_input', 'Select distinct row indices from this exact native organization candidate.')
   }
   return parsed.selection
+}
+
+type SaveSelection = McpToolArguments['storyforge_work_chapter_organization_selection_save']
+export type McpOrganizationSelectionReceipt = Pick<SaveSelection, 'runId' | 'chapterId' | 'candidateHash' | 'selectionRevision'> & {
+  change: 'save-organization-selection'; selection: ChapterOrganizationSelection
+}
+
+export async function previewMcpOrganizationSelection(owner: Owner, input: SaveSelection) {
+  const { summary, stored, candidate, snapshot } = await readMcpChapterOrganizationRun(owner, input)
+  if (!stored || !candidate?.durable || candidate.authorDecision || !summary.current || summary.receiptHash ||
+    summary.stepState !== 'awaiting_confirmation' || summary.lastSequence !== input.expectedLastSequence ||
+    summary.selectionRevision !== input.selectionRevision || summary.candidateHash !== input.candidateHash ||
+    await hashChapterOrganizationCandidateV1(candidate) !== input.candidateHash) throw changed()
+  const selection = requestedSelection(candidate, input.selection, true)
+  const available = groups(candidate)
+  const previous = readChapterOrganizationSelectionV1(candidate)
+  const fields = (Object.keys(available) as (keyof typeof available)[]).flatMap(key => {
+    const group = available[key]
+    if (!group.rows.length) return []
+    const rows = (idx: number[]) => JSON.stringify(idx.map(i => group.rows[i]), null, 2)
+    return [{ label: group.label + ' · 勾选草稿', value: previous.error ?? rows(previous.selection[key] ?? []),
+      proposed: rows(selection[key] ?? []) }]
+  })
+  return { stored, summary, selection, fields, run: snapshot.run }
+}
+
+export async function saveMcpOrganizationSelection(owner: Owner, auth: McpAuthorization, input: SaveSelection,
+  operation: { id: string; expiresAt: number }) {
+  return applyMcpWorkEditWithReceipt(async () => {
+    const result = await recoverMcpWorkEdit(auth, operation.id)
+    return result?.change === 'save-organization-selection' ? result : undefined
+  }, async () => {
+    const { stored, selection, run } = await previewMcpOrganizationSelection(owner, input)
+    await saveChapterOrganizationSelectionV1({ run: stored, selection }, {
+      tables: [db.agentRuns, db.workNoteOperationReceipts],
+      async beforeWrite(transaction) {
+        guardMcpTransaction(auth, transaction)
+        await assertWorkspaceCommitAuthority(auth, transaction)
+        const original = await db.agentRuns.get(input.runId)
+        if (!original || original.projectId !== owner.scope.projectId || original.workId !== owner.scope.workId
+          || original.lastSequence !== input.expectedLastSequence || original.contractHash !== run.contractHash
+          || original.projectionHash !== run.projectionHash || original.projectionJson !== run.projectionJson) throw changed()
+      },
+      async record(transaction, saved) {
+        await recordMcpWorkEdit(auth, transaction, operation, { change: 'save-organization-selection',
+          chapterId: input.chapterId, runId: input.runId, candidateHash: input.candidateHash,
+          selectionRevision: hash(saved.event.payload), selection: saved.candidate.authorSelection! })
+      },
+    })
+  })
 }
 
 export async function previewMcpChapterOrganizationAdoption(owner: Owner, input: Adopt) {

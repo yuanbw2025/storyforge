@@ -712,6 +712,10 @@ export interface McpToolArguments {
   storyforge_story_core_candidate_decide: RequestKey & StoryCoreCandidate & { decision: 'adopt' | 'reject' }
   storyforge_work_outline_list: { afterNodeId?: number }
   storyforge_work_outline_read: RequestKey & ExpectedRevision & { nodeId: number }
+  storyforge_work_outline_review: RequestKey & ExpectedRevision & { action:
+    { kind: 'diagnose'; volumeId: number; question?: string; instruction?: string }
+    | { kind: 'rewrite'; attachmentId: string; issueId: string; suggestion?: string }
+    | { kind: 'apply'; attachmentId: string; changeIds: string[] } }
   storyforge_work_outline_write: RequestKey & ExpectedRevision & { change:
     | { type: 'add'; kind: 'volume' | 'arc' | 'storyBlock' | 'chapter'; parentId: number | null; title: string; summary: string; worldGroupId?: number }
     | { type: 'edit'; nodeId: number; title: string; summary: string }
@@ -1149,6 +1153,8 @@ export interface McpToolArguments {
   storyforge_work_chapter_organization_start: RequestKey & ExpectedRevision & { chapterId: number; mode: 'run' | 'rerun' }
   storyforge_work_chapter_organization_read: RequestKey & { chapterId: number; runId: number; expectedLastSequence: number;
     part: { kind: 'candidate' | 'response'; hash: string } }
+  storyforge_work_chapter_organization_selection_save: RequestKey & { chapterId: number; runId: number; expectedLastSequence: number;
+    candidateHash: string; selectionRevision: string; selection: Partial<ChapterOrganizationSelection> }
   storyforge_work_chapter_organization_adopt: RequestKey & { chapterId: number; runId: number; expectedLastSequence: number; candidateHash: string;
     decision: { kind: 'adopt'; selection: Partial<ChapterOrganizationSelection> } | { kind: 'resume'; originalOperationId: string } }
   storyforge_work_chapter_after_status: { chapterId: number; parentRunId: number }
@@ -1377,6 +1383,13 @@ export interface McpToolArguments {
   storyforge_product_runtime_get: { sessionId: number }
   storyforge_product_runtime_create: RequestKey & Release & { title: string; worldGroupId?: number }
   storyforge_avg_authoring_get: Record<string, never>
+  storyforge_avg_authoring_consult_get: { runId?: number; offset?: number }
+  storyforge_avg_authoring_consult_generate: RequestKey & ExpectedRevision & { question: string }
+  storyforge_avg_authoring_consult_read: RequestKey & ExpectedRevision & { part:
+    { kind: 'turn'; turnId: string } | { kind: 'candidate'; runId: number; expectedLastSequence: number; candidateHash: string }
+    | { kind: 'response'; runId: number; expectedLastSequence: number; responseHash: string } }
+  storyforge_avg_authoring_consult_adopt: RequestKey & ExpectedRevision & { runId: number; expectedLastSequence: number; candidateHash: string }
+  storyforge_avg_authoring_consult_archive: RequestKey & ExpectedRevision
   storyforge_avg_authoring_read: RequestKey & { expectedRevision: string }
   storyforge_avg_authoring_save: RequestKey & { expectedRevision: string; title: string; settings: import('../../src/lib/avg/authoring-contract').AvgAuthoringSettingsV1 }
   storyforge_avg_authoring_world_choices: RequestKey & { expectedRevision: string; beforeChoiceKey?: string }
@@ -1413,6 +1426,10 @@ export interface McpToolArguments {
   storyforge_avg_authoring_image_recovery_prepare: RequestKey & McpToolArguments['storyforge_avg_authoring_image_recovery_options'] & {
     expectedRevision: string; retainImages: NonNullable<McpToolArguments['storyforge_avg_authoring_voice_recovery_prepare']['retainImages']>;
     declaration: string }
+  storyforge_avg_authoring_image_draft: RequestKey & ExpectedRevision & { change:
+    { kind: 'requirements'; requirements: Record<string, unknown>[] } | { kind: 'clear' }
+    | { kind: 'processing'; plan: Record<string, unknown> | null }
+    | { kind: 'family'; plan: Record<string, unknown>; imageProcessing?: Record<string, unknown> | null } }
   storyforge_avg_authoring_visual_processing_save: RequestKey & { productionId: number; expectedRevision: string; briefHash: string;
     parentBuild: { id: number; revision: number } | null; plan: Record<string, unknown> | null }
   storyforge_avg_authoring_visual_restart_prepare: RequestKey & McpToolArguments['storyforge_avg_authoring_image_recovery_options'] & {
@@ -1986,6 +2003,8 @@ export interface McpToolArguments {
   storyforge_ttrpg_campaign_proposals_change: RequestKey & TtrpgCampaignDesignHead & { change:
     | (TtrpgCampaignProposalRun & { kind: 'stage'; candidateHash: string })
     | import('../../src/lib/ttrpg/campaign-proposal').TtrpgCampaignSelectionChangeV2 }
+  storyforge_ttrpg_production_diagnostics: { productionId: number; sessionId?: number }
+  storyforge_ttrpg_production_diagnostics_read: RequestKey & ExpectedRevision & { productionId: number; sessionId: number; part: 'report' | 'revision-draft' }
   storyforge_ttrpg_production_original_options: { productionId: number; buildId: number }
   storyforge_ttrpg_production_original_query: RequestKey & McpToolArguments['storyforge_ttrpg_production_original_options'] & { taskKey: string; runId: number; attempt: number }
   storyforge_ttrpg_production_original_retain: RequestKey & McpToolArguments['storyforge_ttrpg_production_original_options'] & { recoveryHash: string }

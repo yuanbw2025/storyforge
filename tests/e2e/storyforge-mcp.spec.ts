@@ -5391,6 +5391,13 @@ test('MCP imports only selected native backups from a folder and resumes without
     expect(await invoke(client, tool, finalRecovery)).toEqual(result)
     const nativeWorkspacesAfterReplay = await projects()
     expect(nativeWorkspacesAfterReplay).toBe(5)
+    await changeMcpReceiptFixture(page, last.operationId!, { nativeBackupFolder: undefined,
+      result: { imported: [...imported, { workspace: { workspaceUid: BUILTIN_WORKSPACE_UIDS.mistHarbor } }], remaining: [] } })
+    const outside = await invoke(client, 'operation_get', { operationId: last.operationId })
+    expect(outside.state).toBe('not_available')
+    expect(outside.result).toBeUndefined()
+    expect((await invoke(client, tool, finalRecovery)).state).toBe('not_available')
+    expect(await projects()).toBe(nativeWorkspacesAfterReplay)
     if (mcpActionCoverage) await test.info().attach('native-backup-folder-verification', {
       body: JSON.stringify({ readOnly: true, awaitingAuthorPrivate: true, invalidBackupSkipped: true,
         changedSourceRejected: true, unselectedFileExcluded: true, receiptAfterReload: true,
@@ -14696,7 +14703,7 @@ test('MCP sets chapter organization focus and retains native adoption and stop r
     const runId = completed.result?.runId as number
     expect(await invoke(client, 'work_chapter_organization_start', args)).toEqual(completed)
     await closeOrganization()
-    const summary = (await status(runId)).result?.latest as { candidateHash: string; lastSequence: number; originalResponses: { responseHash: string }[] }
+    const summary = (await status(runId)).result?.latest as { candidateHash: string; selectionRevision: string; lastSequence: number; originalResponses: { responseHash: string }[] }
     expect(summary).toMatchObject({ candidateHash: expect.any(String), originalResponses: [{ responseHash: expect.any(String) }] })
     for (const kind of ['candidate', 'response'] as const) {
       const pending = await invoke(client, 'work_chapter_organization_read', { requestKey: 'read-organization-' + kind,
@@ -14727,6 +14734,21 @@ test('MCP sets chapter organization focus and retains native adoption and stop r
     await expect(organization).toBeVisible()
     await closeOrganization()
     const target = { chapterId: fixture.chapterId, runId, expectedLastSequence: summary.lastSequence, candidateHash: summary.candidateHash }
+    const select = (requestKey: string, selectionRevision: string) => invoke(client, 'work_chapter_organization_selection_save', {
+      ...target, requestKey, selectionRevision, selection: { storyEvents: [0] },
+    })
+    const proposed = await select('organization-check-rows', summary.selectionRevision)
+    expect(proposed.state, proposed.message).toBe('awaiting_author')
+    await expect(dialog.getByText(/只保存整理本章的勾选/)).toBeVisible()
+    await approve()
+    const checked = await waitForOperation(client, proposed.operationId!, 'committed')
+    expect(checked.result).toMatchObject({ candidateHash: target.candidateHash, selection: { inventoryEvents: [], storyEvents: [0] } })
+    expect(checked.result?.selectionRevision).not.toBe(summary.selectionRevision)
+    expect((await status(runId)).result?.latest).toMatchObject({ selectionRevision: checked.result?.selectionRevision, adoption: null })
+    expect((await select('organization-stale-review', summary.selectionRevision)).state).toBe('conflict')
+    expect(await nativeRows()).toEqual({ timeline: ['作者原年表'], inventory: [] })
+    await simulateMcpReplyLoss(page, proposed.operationId!)
+    expect((await waitForOperation(client, proposed.operationId!, 'committed')).result).toEqual(checked.result)
     const adoption = (requestKey: string, selection = { inventoryEvents: [0], storyEvents: [0] }) =>
       invoke(client, 'work_chapter_organization_adopt', { ...target, requestKey, decision: { kind: 'adopt', selection } })
     const bad = await adoption('organization-repeated-selection-index', { inventoryEvents: [], storyEvents: [0, 0] })
@@ -37284,16 +37306,13 @@ test('MCP imports AVG media, plays the native workbench and saves the verified l
   test.setTimeout(190_000)
   await openHome(page)
   const { scope, releaseId, releaseHash, releaseLabel, imageBytes, audioBytes } = await page.evaluate(async () => {
-    const draftPath = '/storyforge/src/lib/avg/draft-service.ts', worldPath = '/storyforge/src/lib/world-engine/mist-harbor-preset.ts'
-    const dbPath = '/storyforge/src/lib/db/schema.ts'
+    const draftPath = '/storyforge/src/lib/avg/draft-service.ts', worldPath = '/storyforge/tests/helpers/current-product-world.ts'
     const { createAvgDraftV1 } = await import(draftPath) as typeof import('../../src/lib/avg/draft-service')
-    const { createMistHarborWorld } = await import(worldPath) as typeof import('../../src/lib/world-engine/mist-harbor-preset')
-    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const { seedCurrentProductWorld } = await import(worldPath) as typeof import('../helpers/current-product-world')
     const audioPath = '/storyforge/tests/helpers/avg-reading-fixture.ts'
     const { avgReadingAudioFixture } = await import(audioPath) as typeof import('../helpers/avg-reading-fixture')
     const { scope } = await createAvgDraftV1('联合工作台原生作者')
-    const { worldReleaseId } = await createMistHarborWorld()
-    const release = (await db.worldReleases.get(worldReleaseId))!
+    const { release } = await seedCurrentProductWorld('自建组装世界')
     const canvas = document.createElement('canvas')
     canvas.width = 32
     canvas.height = 18
@@ -37634,14 +37653,14 @@ test('MCP saves native AVG sound cues and processing without enabling generation
   await page.route(/chat\/completions|audio\/speech|127\.0\.0\.1:529[78]/, route => { providerCalls++; return route.abort() })
   const fixture = await page.evaluate(async () => {
     const draftPath = '/storyforge/src/lib/avg/draft-service.ts', editorPath = '/storyforge/src/lib/avg/editor-service.ts'
-    const presetPath = '/storyforge/src/lib/avg/authoring-presets.ts', worldPath = '/storyforge/src/lib/world-engine/mist-harbor-preset.ts'
+    const presetPath = '/storyforge/src/lib/avg/authoring-presets.ts', worldPath = '/storyforge/tests/helpers/current-product-world.ts'
     const { createAvgDraftV1, selectAvgWorldV1 } = await import(draftPath) as typeof import('../../src/lib/avg/draft-service')
     const { saveAvgAuthorWorkspaceV1 } = await import(editorPath) as typeof import('../../src/lib/avg/editor-service')
     const { createAvgAuthoringPresetV1 } = await import(presetPath) as typeof import('../../src/lib/avg/authoring-presets')
-    const { createMistHarborWorld } = await import(worldPath) as typeof import('../../src/lib/world-engine/mist-harbor-preset')
+    const { seedCurrentProductWorld } = await import(worldPath) as typeof import('../helpers/current-product-world')
     const owner = await createAvgDraftV1('AVG 台词触发声音')
-    const world = await createMistHarborWorld()
-    const selected = await selectAvgWorldV1(owner.scope, 0, world.worldReleaseId)
+    const world = await seedCurrentProductWorld('自建声音工作区')
+    const selected = await selectAvgWorldV1(owner.scope, 0, world.release.id!)
     await saveAvgAuthorWorkspaceV1(owner.scope, selected.revision, createAvgAuthoringPresetV1('linear'))
     return owner.scope
   })
@@ -37709,14 +37728,14 @@ test('MCP saves and clears the exact native AVG voice draft without dispatching 
   await page.route(/chat\/completions|audio\/speech|127\.0\.0\.1:529[78]/, route => { providerCalls++; return route.abort() })
   const fixture = await page.evaluate(async () => {
     const draftPath = '/storyforge/src/lib/avg/draft-service.ts', editorPath = '/storyforge/src/lib/avg/editor-service.ts'
-    const presetPath = '/storyforge/src/lib/avg/authoring-presets.ts', worldPath = '/storyforge/src/lib/world-engine/mist-harbor-preset.ts'
+    const presetPath = '/storyforge/src/lib/avg/authoring-presets.ts', worldPath = '/storyforge/tests/helpers/current-product-world.ts'
     const { createAvgDraftV1, selectAvgWorldV1 } = await import(draftPath) as typeof import('../../src/lib/avg/draft-service')
     const { saveAvgAuthorWorkspaceV1 } = await import(editorPath) as typeof import('../../src/lib/avg/editor-service')
     const { createAvgAuthoringPresetV1 } = await import(presetPath) as typeof import('../../src/lib/avg/authoring-presets')
-    const { createMistHarborWorld } = await import(worldPath) as typeof import('../../src/lib/world-engine/mist-harbor-preset')
+    const { seedCurrentProductWorld } = await import(worldPath) as typeof import('../helpers/current-product-world')
     const owner = await createAvgDraftV1('AVG 配音准确台词检查')
-    const world = await createMistHarborWorld()
-    const selected = await selectAvgWorldV1(owner.scope, 0, world.worldReleaseId)
+    const world = await seedCurrentProductWorld('自建声音工作区')
+    const selected = await selectAvgWorldV1(owner.scope, 0, world.release.id!)
     const workspace = createAvgAuthoringPresetV1('linear')
     const [script] = workspace.scripts
     const [{ lineKey, text, speakerKey }] = script.lines
@@ -37802,14 +37821,14 @@ async function seedMcpNativeAvgVoice(page: Page, withImage = false) {
       load<typeof import('../../src/lib/avg/draft-service')>('/storyforge/src/lib/avg/draft-service.ts'),
       load<typeof import('../../src/lib/avg/editor-service')>('/storyforge/src/lib/avg/editor-service.ts'),
       load<typeof import('../../src/lib/avg/authoring-presets')>('/storyforge/src/lib/avg/authoring-presets.ts'),
-      load<typeof import('../../src/lib/world-engine/mist-harbor-preset')>('/storyforge/src/lib/world-engine/mist-harbor-preset.ts'),
+      load<typeof import('../helpers/current-product-world')>('/storyforge/tests/helpers/current-product-world.ts'),
       load<typeof import('../../src/lib/avg/voice-draft-service')>('/storyforge/src/lib/avg/voice-draft-service.ts'),
       load<typeof import('../../src/lib/avg/assembly-service')>('/storyforge/src/lib/avg/assembly-service.ts'),
       load<typeof import('../helpers/avg-reading-fixture')>('/storyforge/tests/helpers/avg-reading-fixture.ts'),
     ])
     const { scope } = await drafts.createAvgDraftV1(withImage ? 'AVG 原生图音联合恢复工程样例' : 'AVG 原生对白 WAV 审听工程样例')
-    const world = await worlds.createMistHarborWorld()
-    const selected = await drafts.selectAvgWorldV1(scope, 0, world.worldReleaseId)
+    const world = await worlds.seedCurrentProductWorld('自建配音工作区')
+    const selected = await drafts.selectAvgWorldV1(scope, 0, world.release.id!)
     const workspace = presets.createAvgAuthoringPresetV1('linear')
     const saved = await editor.saveAvgAuthorWorkspaceV1(scope, selected.revision, workspace)
     const [script] = workspace.scripts
@@ -38175,7 +38194,7 @@ test('MCP requires native audio playback before saving an AVG sound assessment',
   })
   const fixture = await page.evaluate(async ({ sourceKey, baseUrl, draftPlan }) => {
     const draftPath = '/storyforge/src/lib/avg/draft-service.ts', editorPath = '/storyforge/src/lib/avg/editor-service.ts'
-    const presetPath = '/storyforge/src/lib/avg/authoring-presets.ts', worldPath = '/storyforge/src/lib/world-engine/mist-harbor-preset.ts'
+    const presetPath = '/storyforge/src/lib/avg/authoring-presets.ts', worldPath = '/storyforge/tests/helpers/current-product-world.ts'
     const scopePath = '/storyforge/src/lib/avg/sound-draft-service.ts', libraryPath = '/storyforge/src/lib/avg/sound-provider-contract.ts'
     const assemblyPath = '/storyforge/src/lib/avg/assembly-service.ts', configPath = '/storyforge/src/stores/ai-config.ts'
     const reviewPath = '/storyforge/src/lib/avg/sound-workbench-service.ts', dbPath = '/storyforge/src/lib/db/schema.ts'
@@ -38183,7 +38202,7 @@ test('MCP requires native audio playback before saving an AVG sound assessment',
     const { createAvgDraftV1, selectAvgWorldV1 } = await import(draftPath) as typeof import('../../src/lib/avg/draft-service')
     const { saveAvgAuthorWorkspaceV1 } = await import(editorPath) as typeof import('../../src/lib/avg/editor-service')
     const { createAvgAuthoringPresetV1 } = await import(presetPath) as typeof import('../../src/lib/avg/authoring-presets')
-    const { createMistHarborWorld } = await import(worldPath) as typeof import('../../src/lib/world-engine/mist-harbor-preset')
+    const { seedCurrentProductWorld } = await import(worldPath) as typeof import('../helpers/current-product-world')
     const { saveAvgSoundProductionDraftV1 } = await import(scopePath) as typeof import('../../src/lib/avg/sound-draft-service')
     const { listAvgSoundLibraryMetadataV2 } = await import(libraryPath) as typeof import('../../src/lib/avg/sound-provider-contract')
     const assembly = await import(assemblyPath) as typeof import('../../src/lib/avg/assembly-service')
@@ -38192,8 +38211,8 @@ test('MCP requires native audio playback before saving an AVG sound assessment',
     const { AVG_SOUND_PROPOSAL_KEY_V1 } = await import(planPath) as typeof import('../../src/lib/avg/sound-production-plan')
     const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
     useAIConfigStore.getState().setConfig({ provider: 'agnes', baseUrl, apiKey: 'mcp-avg-sound-fixture-no-network', model: 'agnes-2.5-flash' })
-    const { scope } = await createAvgDraftV1('原生 AVG 环境声音'); const { worldReleaseId } = await createMistHarborWorld()
-    const selected = await selectAvgWorldV1(scope, 0, worldReleaseId)
+    const { scope } = await createAvgDraftV1('原生 AVG 环境声音'); const { release } = await seedCurrentProductWorld('自建环境音世界')
+    const selected = await selectAvgWorldV1(scope, 0, release.id!)
     const workspace = createAvgAuthoringPresetV1('linear')
     const saved = await saveAvgAuthorWorkspaceV1(scope, selected.revision, workspace)
     const [script] = workspace.scripts
@@ -38282,13 +38301,21 @@ test('MCP requires native audio playback before saving an AVG sound assessment',
   } finally { await client.close() }
 })
 
+async function seedMcpAvgSourceRelease(page: Page) {
+  return page.evaluate(async () => {
+    const path = '/storyforge/tests/helpers/current-product-world.ts'
+    const { seedCurrentProductWorld } = await import(path) as typeof import('../helpers/current-product-world')
+    return (await seedCurrentProductWorld('自建视觉小说世界')).release.id!
+  })
+}
+
 test('MCP prepares the native AVG professional visual Brief and consumer slots atomically', async ({ page }) => {
   test.skip(process.env.VITE_STORYFORGE_AVG_MEDIA_PRODUCTION !== '1' || process.env.VITE_STORYFORGE_AVG_VISUAL_PLANNING !== '1', 'The native professional visual workbench is disabled by default')
   test.setTimeout(120_000)
   await openHome(page)
   let providerCalls = 0
   await page.route('https://apihub.agnes-ai.com/v1/**', route => { providerCalls += 1; return route.abort() })
-  const fixture = await page.evaluate(async () => {
+  const fixture = await page.evaluate(async sourceReleaseId => {
     const fixturePath = '/storyforge/tests/helpers/avg-v5-workbench-preparation-fixture.ts'
     const draftPath = '/storyforge/src/lib/avg/draft-service.ts'
     const editorPath = '/storyforge/src/lib/avg/editor-service.ts'
@@ -38298,7 +38325,7 @@ test('MCP prepares the native AVG professional visual Brief and consumer slots a
     const { saveAvgAuthorWorkspaceV1 } = await import(editorPath) as typeof import('../../src/lib/avg/editor-service')
     const { useAIConfigStore } = await import(configPath) as typeof import('../../src/stores/ai-config')
     useAIConfigStore.getState().setConfig({ provider: 'agnes', apiKey: 'avg-visual-workbench-test-key', model: 'agnes-2.5-flash', baseUrl: 'https://apihub.agnes-ai.com/v1' })
-    const { owner: { scope, productionId }, planning, workspace } = await avgV5WorkbenchPreparationFixture()
+    const { owner: { scope, productionId }, planning, workspace } = await avgV5WorkbenchPreparationFixture(sourceReleaseId)
     const itemTemplate = planning.templates.find(row => row.parameters.consumer.domain === 'inventory')!.parameters
     const { systemPlan } = workspace
     if (systemPlan.version !== 2) throw Error('The visual fixture needs a native inventory')
@@ -38307,7 +38334,7 @@ test('MCP prepares the native AVG professional visual Brief and consumer slots a
     slot.iconAssetKey = null
     await saveAvgAuthorWorkspaceV1(scope, (await readAvgDraftV1(scope)).revision, workspace)
     return { scope, productionId, planning, expectedAsset: itemTemplate.assetKey, itemKey: item.key, variantKey: itemTemplate.itemVariantKey }
-  })
+  }, await seedMcpAvgSourceRelease(page))
   await page.goto(`./home/settings?project=${fixture.scope.projectId}`)
   const client = await connect(page, '授权操作当前工作区')
   try {
@@ -38457,7 +38484,7 @@ test('MCP prepares the native AVG professional visual Brief and consumer slots a
 async function seedMcpNativeAvgImage(page: Page) {
   await openHome(page)
   const { png, requestCount } = await routeMcpNativeAvgPng(page)
-  const fixture = await page.evaluate(async () => {
+  const fixture = await page.evaluate(async sourceReleaseId => {
     const fixturePath = '/storyforge/tests/helpers/avg-production-assembly-fixture.ts'
     const assemblyPath = '/storyforge/src/lib/avg/assembly-service.ts'
     const draftPath = '/storyforge/src/lib/avg/draft-service.ts'
@@ -38467,7 +38494,7 @@ async function seedMcpNativeAvgImage(page: Page) {
     const { readAvgDraftV1 } = await import(draftPath) as typeof import('../../src/lib/avg/draft-service')
     const { useAIConfigStore } = await import(configPath) as typeof import('../../src/stores/ai-config')
     useAIConfigStore.getState().setConfig({ provider: 'agnes', apiKey: 'test-only-intercepted-no-network', model: 'agnes-2.5-flash', baseUrl: 'https://apihub.agnes-ai.com/v1' })
-    const { scope, productionId } = await prepareNativeAvgAssembly()
+    const { scope, productionId } = await prepareNativeAvgAssembly(undefined, sourceReleaseId)
     const saved = await assembly.saveAvgVisualBatchDraftV1({ scope, expectedDraftRevision: (await readAvgDraftV1(scope)).revision,
       batchKey: 'mcp.image.candidate', revision: 1, visualReviewPolicy: 'author-visual-v1', requirements: [{
         requirementKey: 'desk.background', revision: 1, assetKey: 'avg.generated.desk', name: '原生生成绘景', altText: '工程用绘景',
@@ -38487,7 +38514,7 @@ async function seedMcpNativeAvgImage(page: Page) {
         candidateVersion: candidate.version, candidateHash: JSON.parse(candidate.metadataJson).candidateHash })
     }
     return { scope, productionId, buildId: started.build!.id!, requirement: configuration.mediaBatch!.requirements[0] }
-  })
+  }, await seedMcpAvgSourceRelease(page))
   return { fixture, png, requestCount }
 }
 
@@ -38702,7 +38729,7 @@ test('MCP discloses the original generated AVG candidate only after author confi
 test('MCP uses native AVG evidence and recovers the original historical player result', async ({ page }) => {
   test.setTimeout(170_000)
   await openHome(page)
-  const fixture = await page.evaluate(async () => {
+  const fixture = await page.evaluate(async sourceReleaseId => {
     const nativePath = '/storyforge/tests/helpers/avg-native-fixture.ts', inventoryPath = '/storyforge/tests/helpers/avg-inventory-fixture.ts'
     const mediaPath = '/storyforge/tests/helpers/avg-inventory-media-fixture.ts'
     const runtimePath = '/storyforge/src/lib/product/runtime-instances.ts'
@@ -38716,14 +38743,14 @@ test('MCP uses native AVG evidence and recovers the original historical player r
       plan.inventory.items[0].iconAssetKey = 'ui.envelope'
       plan.inventory.items[0].variants[0].iconAssetKey = 'ui.envelope'
       plan.inventory.items[0].variants[0].detailAssetKey = 'cg.seal-detail'
-      const native = await seedAvgNativePreview(plan, media)
+      const native = await seedAvgNativePreview(plan, media, undefined, [], sourceReleaseId)
       const save = await createProductRuntimeInstance({ scope: native.scope, kind: 'avg', title,
         productSource: { kind: 'build', productBuildId: native.buildId, expectedPreviewHash: native.preview.previewHash } })
       return { projectId: native.scope.projectId, sessionId: save.id! }
     }
     return { own: await createSave('证物原生 AVG'), other: await createSave('另一作品的 AVG'),
       originals: media.map(({ asset, data }) => ({ assetKey: asset.assetKey, assetHash: asset.blobContentHash, raw: new TextDecoder().decode(data) })) }
-  })
+  }, await seedMcpAvgSourceRelease(page))
   const { projectId, sessionId } = fixture.own
   await page.goto('./home/settings?project=' + projectId)
   const client = await connect(page, '授权操作当前工作区')
@@ -38802,16 +38829,16 @@ test('MCP uses native AVG evidence and recovers the original historical player r
 test('MCP reads the original AVG voice clip after the native browser player actually reaches the line', async ({ page }) => {
   test.setTimeout(140_000)
   await openHome(page)
-  const fixture = await page.evaluate(async () => {
+  const fixture = await page.evaluate(async sourceReleaseId => {
     const readingPath = '/storyforge/tests/helpers/avg-reading-fixture.ts', runtimePath = '/storyforge/src/lib/product/runtime-instances.ts'
     const { seedAvgReadingPreview, avgReadingAudioFixture } = await import(readingPath) as typeof import('../helpers/avg-reading-fixture')
     const { createProductRuntimeInstance } = await import(runtimePath) as typeof import('../../src/lib/product/runtime-instances')
-    const native = await seedAvgReadingPreview({}, 1800)
+    const native = await seedAvgReadingPreview({}, 1800, false, false, sourceReleaseId)
     const audio = await avgReadingAudioFixture(1800)
     const save = await createProductRuntimeInstance({ scope: native.scope, kind: 'avg', title: '真实浏览器音频历史',
       productSource: { kind: 'build', productBuildId: native.buildId, expectedPreviewHash: native.preview.previewHash } })
     return { scope: native.scope, sessionId: save.id!, assetKey: audio.asset.assetKey, assetHash: audio.asset.blobContentHash, byteSize: audio.asset.byteSize }
-  })
+  }, await seedMcpAvgSourceRelease(page))
   const { sessionId, scope } = fixture
   const settings = `./home/settings?project=${scope.projectId}`
   await page.goto(settings)
@@ -38861,17 +38888,17 @@ test('MCP reads the original AVG voice clip after the native browser player actu
 test('MCP resumes an independent native AVG branch after deleting its original save', async ({ page }) => {
   test.setTimeout(160_000)
   await openHome(page)
-  const fixture = await page.evaluate(async () => {
+  const fixture = await page.evaluate(async sourceReleaseId => {
     const nativePath = '/storyforge/tests/helpers/avg-native-fixture.ts', inventoryPath = '/storyforge/tests/helpers/avg-inventory-fixture.ts'
     const runtimePath = '/storyforge/src/lib/product/runtime-instances.ts'
     const { seedAvgNativePreview } = await import(nativePath) as typeof import('../helpers/avg-native-fixture')
     const { avgInventoryFixture } = await import(inventoryPath) as typeof import('../helpers/avg-inventory-fixture')
     const { createProductRuntimeInstance } = await import(runtimePath) as typeof import('../../src/lib/product/runtime-instances')
-    const native = await seedAvgNativePreview(avgInventoryFixture())
+    const native = await seedAvgNativePreview(avgInventoryFixture(), [], undefined, [], sourceReleaseId)
     const createSave = (title: string) => createProductRuntimeInstance({ scope: native.scope, kind: 'avg', title,
       productSource: { kind: 'build', productBuildId: native.buildId, expectedPreviewHash: native.preview.previewHash } })
     return { projectId: native.scope.projectId, sessionId: (await createSave('封印信原生存档')).id!, otherId: (await createSave('同作品的另一存档')).id! }
-  })
+  }, await seedMcpAvgSourceRelease(page))
   const { sessionId } = fixture
   await page.goto('./home/settings?project=' + fixture.projectId)
   const client = await connect(page, '授权操作当前工作区')
@@ -45146,5 +45173,520 @@ test('MCP settles an authorized open tabletop check and resumes its original dic
     const resumed = await waitForOperation(client, resume.operationId!, 'committed')
     expect(resumed.result).toMatchObject({ status: 'active', reason: '主持确认可以继续。', eventSequence: Number(paused.result?.eventSequence) + 1 })
     expect((await invoke(client, 'ttrpg_open_table_catalog', { sessionId: fixture.sessionId })).result?.safetyStatus).toBe('active')
+  } finally { await client.close() }
+})
+
+test('MCP changes the local memory switch only after approval and rejects an outdated revision', async ({ page }) => {
+  await openHome(page)
+  const client = await connect(page, '授权启停本机记忆工作区')
+  const native = () => page.evaluate(async () => {
+    const module = '/storyforge/src/lib/memory/runtime.ts'
+    const runtime = await import(module) as typeof import('../../src/lib/memory/runtime')
+    return runtime.isMemoryEngineeringRuntimeEnabledV1()
+  })
+  try {
+    const before = await invoke(client, 'device_memory_workspace_get')
+    expect(before.state).toBe('available')
+    expect(before.result?.enabled).toBe(await native())
+    const enabled = !before.result?.enabled
+    const change = (requestKey: string) => invoke(client, 'device_memory_workspace_set', {
+      expectedRevision: before.result?.revision, enabled, requestKey,
+    })
+    const request = await change('author-memory-workspace-switch')
+    expect(request.state).toBe('awaiting_author')
+    expect(await native()).toBe(!enabled)
+    await page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+      .getByRole('button', { name: '确认执行', exact: true }).click()
+    const saved = await waitForOperation(client, request.operationId!, 'committed')
+    expect(saved.result?.enabled).toBe(enabled)
+    expect(saved.result?.revision).not.toBe(before.result?.revision)
+    expect(await native()).toBe(enabled)
+    expect((await change('author-memory-stale-revision')).state).toBe('conflict')
+  } finally { await client.close() }
+})
+
+test('MCP clones a prompt and a workflow into personal assets and discloses their exact native exports', async ({ page }) => {
+  await openHome(page)
+  const client = await connect(page, '授权管理本机提示词模板与工作流')
+  const approve = async (request: ToolResponse, state: 'committed' | 'completed') => {
+    expect(request.state, request.message).toBe('awaiting_author')
+    expect(request.result?.attachment).toBeUndefined()
+    await page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+      .getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, request.operationId!, state)
+  }
+  try {
+    for (const [asset, collection, id, name] of [
+      ['prompt_asset', 'templates', 'templateId', '自建起源提示词'],
+      ['workflow', 'workflows', 'workflowId', '自建起源流程'],
+    ] as const) {
+      const list = async (scope: 'system' | 'user') => {
+        const response = await invoke(client, 'device_' + asset + '_list', { scope })
+        expect(response.state).toBe('available')
+        return response.result?.[collection] as Array<Record<string, unknown>>
+      }
+      const [source] = await list('system')
+      expect(source[id]).toEqual(expect.any(Number))
+      const copy = await approve(await invoke(client, 'device_' + asset + '_change', {
+        requestKey: 'author-clone-' + asset,
+        change: { kind: 'clone', [id]: source[id], expectedRevision: source.expectedRevision, name },
+      }), 'committed')
+      const row = (await list('user')).find(item => item.name === name)!
+      expect(row).toMatchObject({ scope: 'user', [id]: expect.any(Number) })
+      expect(row[id]).not.toBe(source[id])
+      expect(copy.result?.[asset === 'workflow' ? 'workflow' : 'template']).toMatchObject({ name, [id]: row[id] })
+      const read = await approve(await invoke(client, 'device_' + asset + '_read', {
+        requestKey: 'author-disclose-' + asset, [id]: row[id], expectedRevision: row.expectedRevision,
+      }), 'completed')
+      const json = await readAndReleaseMcpJson(client, read.result?.attachment as McpTestAttachment)
+      if (asset === 'workflow') {
+        expect(json).toMatchObject([{ name, id: row[id], scope: 'user', steps: expect.any(Array) }])
+        expect(json[0].steps).toHaveLength(source.stepCount as number)
+        expect(json[0]).not.toHaveProperty('lastAuthorOperationId')
+      } else {
+        expect(json.templates).toMatchObject([{ name, moduleKey: source.moduleKey }])
+        expect(row.parentTemplateId).toBe(source[id])
+        expect(json.templates[0]).not.toHaveProperty('lastAuthorOperationId')
+      }
+    }
+  } finally { await client.close() }
+})
+
+test('MCP recovers an account backup into a new author workspace and scopes the saved receipt', async ({ page }) => {
+  await openHome(page)
+  const original = await createFixture(page, 'independent-work', '回声河自建长篇')
+  const id = 'a4b5c6d7e8f911223344'
+  const owner = { login: 'isolated-cloud-author' }
+  const filename = 'storyforge-original.json'
+  const content = JSON.stringify(original.backup)
+  const revision = 'b'.repeat(40)
+  const updated = new Date().toISOString()
+  const snapshot = { id, owner, public: false, updated_at: updated, files: { [filename]: { filename, content } },
+    history: [{ version: revision, committed_at: updated }] }
+  const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization,accept,content-type,x-github-api-version',
+    'access-control-allow-methods': 'GET,OPTIONS' }
+  await page.route('https://api.github.com/**', route => {
+    const request = route.request()
+    const path = new URL(request.url()).pathname
+    if (request.method() === 'OPTIONS') return route.fulfill({ headers, status: 204 })
+    if (request.method() !== 'GET') return route.abort()
+    if (path === '/user') return route.fulfill({ headers, json: owner })
+    if (path === '/gists') return route.fulfill({ headers, json: [snapshot] })
+    if (path === '/gists/' + id || path === '/gists/' + id + '/' + revision) return route.fulfill({ headers, json: snapshot })
+    return route.abort()
+  })
+  const client = await connect(page, '授权管理 GitHub 云备份')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  try {
+    const before = await invoke(client, 'device_cloud_backup_status')
+    expect(before.result?.connected).toBe(false)
+    const link = await invoke(client, 'device_cloud_backup_control', {
+      expectedRevision: before.result?.revision, change: { kind: 'connect' }, requestKey: 'isolated-cloud-author-connect',
+    })
+    expect(link.state).toBe('awaiting_author')
+    await dialog.locator('input[type="password"]').fill('isolated-cloud-test-value')
+    await approve()
+    const linked = await waitForOperation(client, link.operationId!, 'committed')
+    expect(linked.result?.connected).toBe(true)
+    const list = await invoke(client, 'device_cloud_backup_list')
+    const [item] = list.result?.backups as { backupRef: string; filename: string }[]
+    expect(item.filename).toBe(filename)
+    const { backupRef } = item
+    const versions = await invoke(client, 'device_cloud_backup_revisions', { backupRef })
+    expect(versions.result?.revisions).toMatchObject([{ version: revision }])
+    const request = { backupRef, revision, requestKey: 'recover-inspected-github-original' }
+    const restore = await invoke(client, 'device_cloud_backup_restore', request)
+    expect(restore.state, restore.message).toBe('awaiting_author')
+    const projects = () => page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return db.projects.toArray()
+    })
+    const initial = await projects()
+    await approve()
+    const restored = await waitForOperation(client, restore.operationId!, 'committed')
+    expect(restored.result).toMatchObject({ revision, sourceSha256: createHash('sha256').update(content).digest('hex'),
+      workspace: { work: { kind: 'novel', title: '回声河自建长篇' } } })
+    const copy = restored.result?.workspace as { projectId: number; workspaceUid: string }
+    expect(copy.projectId).not.toBe(original.projectId)
+    expect((await projects()).find(row => row.id === copy.projectId)?.workspaceUid).toBe(copy.workspaceUid)
+    expect(await invoke(client, 'device_cloud_backup_restore', request)).toEqual(restored)
+    expect(JSON.stringify([linked, list, versions, restored])).not.toContain('isolated-cloud-test-value')
+    await changeMcpReceiptFixture(page, restore.operationId!, { result: {
+      workspace: { workspaceUid: BUILTIN_WORKSPACE_UIDS.mistHarbor, work: { kind: 'novel' } },
+    } })
+    const status = await invoke(client, 'operation_get', { operationId: restore.operationId })
+    expect(status.state).toBe('not_available')
+    expect(status.result).toBeUndefined()
+    expect((await invoke(client, 'device_cloud_backup_restore', request)).state).toBe('not_available')
+    expect(await projects()).toHaveLength(initial.length + 1)
+  } finally { await client.close() }
+})
+
+test('MCP keeps local connection details in the author window and binds model actions to their reviewed revisions', async ({ page }) => {
+  const baseUrl = 'https://isolated-model.example.invalid/v1'
+  const model = 'local-author-model'
+  const secret = 'fixture-local-only-secret'
+  const revision = 'a'.repeat(64)
+  let probes = 0
+  let disconnects = 0
+  await page.route('**/storyforge/local-codex/**', route => {
+    const path = new URL(route.request().url()).pathname
+    if (path.endsWith('/status')) return route.fulfill({ json: { state: disconnects ? 'login-required' : 'ready', label: secret } })
+    if (path.endsWith('/connection')) return route.fulfill({ json: { activeRequestCount: 0, revision } })
+    if (path.endsWith('/disconnect') && route.request().postDataJSON().expectedRevision === revision) {
+      disconnects++
+      return route.fulfill({ json: { disconnected: true } })
+    }
+    return route.abort()
+  })
+  await page.route(baseUrl + '/**', route => {
+    const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization,content-type',
+      'access-control-allow-methods': 'GET,POST,OPTIONS' }
+    const request = route.request()
+    if (request.method() === 'OPTIONS') return route.fulfill({ headers, status: 204 })
+    if (request.headers().authorization !== 'Bearer ' + secret) return route.abort()
+    if (request.url().endsWith('/models')) return route.fulfill({ headers, json: { data: [{ id: model }, { id: secret }] } })
+    if (request.url().endsWith('/chat/completions') && request.postDataJSON().model === model) {
+      probes++
+      return route.fulfill({ headers, json: { choices: [{ message: { role: 'assistant', content: '确认' }, finish_reason: 'stop' }] } })
+    }
+    return route.abort()
+  })
+  await openHome(page)
+  const client = await connect(page, '授权管理本机模型配置')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const read = () => invoke(client, 'device_model_config_get')
+  const approve = async (request: ToolResponse, state: 'committed' | 'completed') => {
+    expect(request.state, request.message).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, request.operationId!, state)
+  }
+  const edit = async (provider: 'custom' | 'codex') => {
+    const request = await invoke(client, 'device_model_connection_edit', {
+      connection: 'chat', requestKey: 'local-model-edit-' + provider, expectedRevision: (await read()).result?.revision,
+    })
+    expect(request.state).toBe('awaiting_author')
+    await dialog.getByLabel('模型服务提供商').selectOption(provider)
+    if (provider === 'custom') {
+      await dialog.getByLabel('模型服务地址').fill(baseUrl)
+      await dialog.getByLabel('连接密钥').selectOption('replace')
+      await dialog.getByLabel('新密钥，仅在本机填写').fill(secret)
+    }
+    await dialog.getByLabel('模型标识').fill(model)
+    const receipt = await approve(request, 'committed')
+    expect(receipt.result?.model).toMatchObject({ provider, model, credentialConfigured: provider === 'custom' })
+    return receipt
+  }
+  try {
+    const custom = await edit('custom')
+    const expectedRevision = custom.result?.revision
+    const metadata = await approve(await invoke(client, 'device_model_metadata_refresh', {
+      metadata: { kind: 'models' }, requestKey: 'author-model-list', expectedRevision,
+    }), 'completed')
+    expect(metadata.result?.models).toEqual([model])
+    const request = await invoke(client, 'device_model_connection_test', { requestKey: 'author-model-probe', expectedRevision })
+    expect(probes).toBe(0)
+    const probe = await approve(request, 'completed')
+    expect(probe.result?.outcome).toBe('short-response-confirmed')
+    expect(probes).toBe(1)
+    const codex = await edit('codex')
+    const status = await invoke(client, 'device_codex_status')
+    expect(status.result).toMatchObject({ state: 'ready', connectionRevision: revision })
+    const disconnect = (requestKey: string, connectionRevision: string) => invoke(client, 'device_codex_control', {
+      action: { kind: 'disconnect', connectionRevision }, requestKey, expectedRevision: codex.result?.revision,
+    })
+    expect((await disconnect('stale-model-connection', 'b'.repeat(64))).state).toBe('conflict')
+    const pending = await disconnect('approved-model-connection', revision)
+    expect(disconnects).toBe(0)
+    const actual = await approve(pending, 'committed')
+    expect(actual.result?.disconnected).toBe(true)
+    expect((await invoke(client, 'device_codex_status')).result?.state).toBe('login-required')
+    expect(disconnects).toBe(1)
+    const disclosed = JSON.stringify([custom, metadata, probe, codex, status, actual])
+    expect(disclosed).not.toContain(secret)
+    expect(disclosed).not.toContain(baseUrl)
+  } finally { await client.close() }
+})
+
+test('MCP exports only the author’s verified open tabletop diagnostic and revision draft', async ({ page }) => {
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const path = '/storyforge/tests/helpers/open-ttrpg-session.ts'
+    const { readyOpenTtrpgSessionV1 } = await import(path) as typeof import('../helpers/open-ttrpg-session')
+    const own = await readyOpenTtrpgSessionV1('自建团局诊断')
+    const other = await readyOpenTtrpgSessionV1('另一项目')
+    return { scope: own.scope, projectId: own.scope.projectId, productionId: own.productionId, sessionId: own.sessionId, other: other.sessionId }
+  })
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权读取当前工作区')
+  const { productionId, sessionId } = fixture
+  try {
+    const inspect = (id?: number) => invoke(client, 'ttrpg_production_diagnostics', { productionId, sessionId: id })
+    const list = await inspect()
+    expect(list.result?.playtests).toMatchObject([{ sessionId, sourceKind: 'build' }])
+    expect((await inspect(fixture.other)).state).toBe('not_available')
+    const before = await inspect(sessionId)
+    const { expectedRevision } = before.result!
+    const share = (part: string, revision: unknown, requestKey: string) => invoke(client, 'ttrpg_production_diagnostics_read',
+      { requestKey, productionId, sessionId, part, expectedRevision: revision })
+    expect((await share('report', '0'.repeat(64), 'stale-author-diagnostics')).state).toBe('conflict')
+    for (const part of ['report', 'revision-draft']) {
+      const pending = await share(part, expectedRevision, 'share-native-' + part)
+      expect(pending.state).toBe('awaiting_author')
+      expect(pending.result).toBeUndefined()
+      await page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' }).getByRole('button', { name: '确认执行', exact: true }).click()
+      const exported = await waitForOperation(client, pending.operationId!, 'completed')
+      const file = exported.result?.attachment as McpTestAttachment
+      const native = await page.evaluate(async locator => {
+        const path = '/storyforge/src/lib/ttrpg/open-author-diagnostics.ts'
+        const api = await import(path) as typeof import('../../src/lib/ttrpg/open-author-diagnostics')
+        const target = { scope: locator.scope, productionId: locator.productionId, sessionId: locator.sessionId }
+        const { receipt } = await api.readTtrpgOpenAuthorDiagnosticsV1(target)
+        return locator.part === 'report' ? (await api.exportTtrpgOpenAuthorDiagnosticsV1({ ...target, expectedReceipt: receipt })).content
+          : api.draftTtrpgOpenAuthorRevisionV1({ ...target, expectedReceipt: receipt })
+      }, { productionId, sessionId, part, scope: fixture.scope })
+      expect((await readMcpAttachment(client, file)).toString('utf8')).toBe(native)
+      expect((await invoke(client, 'attachment_release', { attachmentId: file.id })).state).toBe('completed')
+    }
+    expect(await inspect(sessionId)).toEqual(before)
+  } finally { await client.close() }
+})
+
+test('MCP preserves the exact AVG consultation and requires separate confirmation for adoption and archiving', async ({ page }) => {
+  test.setTimeout(85_000)
+  const baseUrl = 'https://author-avg-consult.invalid/v1', model = 'avg-fixture-model'
+  await page.addInitScript(({ model, baseUrl }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', model, baseUrl, apiKey: 'avg-fixture-only', temperature: 0, maxTokens: 0 }))
+  }, { model, baseUrl })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', model, baseUrl }, 64_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const path = '/storyforge/src/lib/avg/draft-service.ts'
+    const { createAvgDraftV1, readAvgDraftV1 } = await import(path) as typeof import('../../src/lib/avg/draft-service')
+    const { scope } = await createAvgDraftV1('返航灯塔')
+    return { scope, settings: JSON.parse((await readAvgDraftV1(scope)).settingsJson) }
+  })
+  const settings = { ...fixture.settings, openingSituation: '往来船只失去了灯塔的信号。' }
+  const raw = JSON.stringify({ answer: '请先决定灯塔的值班人。', settings }, null, 2)
+  const question = '为自建灯塔故事起草开场'
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    expect(route.request().postData()).toContain(question)
+    calls++
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: raw }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 120, completion_tokens: 80 } } })
+  })
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const readNative = () => page.evaluate(async scope => {
+    const path = '/storyforge/src/lib/avg/draft-service.ts'
+    const { readAvgDraftV1 } = await import(path) as typeof import('../../src/lib/avg/draft-service')
+    const draft = await readAvgDraftV1(scope)
+    return { settings: JSON.parse(draft.settingsJson), turns: JSON.parse(draft.conversationJson), productionId: draft.productionId }
+  }, fixture.scope)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = async (request: ToolResponse, state: string) => {
+    expect(request.state, request.message).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, request.operationId!, state)
+  }
+  try {
+    const list = () => invoke(client, 'avg_authoring_consult_get')
+    const initial = await list()
+    expect(initial.result?.turns).toEqual([])
+    const args = { question, expectedRevision: initial.result?.expectedRevision, requestKey: 'isolated-avg-planning-question' }
+    const start = await invoke(client, 'avg_authoring_consult_generate', args)
+    await expect(dialog.getByText(question, { exact: true })).toBeVisible()
+    expect(calls).toBe(0)
+    const reply = await approve(start, 'candidate_ready')
+    expect(reply.result).toMatchObject({ runState: 'completed', candidateHash: expect.any(String), responses: [expect.any(String)] })
+    expect(JSON.stringify(reply)).not.toContain(settings.openingSituation)
+    expect((await readNative()).settings).toEqual(fixture.settings)
+    await simulateMcpReplyLoss(page, start.operationId!)
+    expect((await invoke(client, 'avg_authoring_consult_generate', args)).result).toEqual(reply.result)
+    const { runId, turnId, expectedRevision, lastSequence: expectedLastSequence, candidateHash, responses } = reply.result!
+    const inspected = await invoke(client, 'avg_authoring_consult_get', { runId })
+    expect(inspected.result).toEqual(reply.result)
+    const target = { runId, expectedLastSequence, candidateHash }
+    for (const part of [{ kind: 'candidate', ...target }, { kind: 'response', runId, expectedLastSequence, responseHash: (responses as string[])[0] }]) {
+      const pending = await invoke(client, 'avg_authoring_consult_read', { part, expectedRevision, requestKey: 'read-original-avg-' + part.kind })
+      expect(pending.result?.attachment).toBeUndefined()
+      const result = await approve(pending, 'completed')
+      const file = result.result?.attachment as McpTestAttachment
+      if (part.kind === 'response') {
+        expect((await readMcpAttachment(client, file)).toString('utf8')).toBe(raw)
+        expect((await invoke(client, 'attachment_release', { attachmentId: file.id })).state).toBe('completed')
+      } else expect(await readAndReleaseMcpJson(client, file)).toMatchObject({ runId, settings, question })
+    }
+    const choice = await invoke(client, 'avg_authoring_consult_adopt', { ...target, expectedRevision, requestKey: 'adopt-avg-open-scene' })
+    await expect(dialog.getByText(new RegExp(settings.openingSituation))).toBeVisible()
+    expect((await readNative()).settings).toEqual(fixture.settings)
+    const saved = await approve(choice, 'committed')
+    expect((await readNative()).settings).toEqual(settings)
+    expect((await invoke(client, 'avg_authoring_consult_archive', { requestKey: 'refuse-stale-avg-history', expectedRevision })).state).toBe('conflict')
+    const archived = await approve(await invoke(client, 'avg_authoring_consult_archive', {
+      expectedRevision: saved.result?.expectedRevision, requestKey: 'archive-avg-open-scene',
+    }), 'committed')
+    expect((await list()).result?.turns).toMatchObject([{ turnId, archived: true }])
+    const stored = await approve(await invoke(client, 'avg_authoring_consult_read', { requestKey: 'read-archived-avg-question',
+      expectedRevision: archived.result?.expectedRevision, part: { kind: 'turn', turnId } }), 'completed')
+    expect(await readAndReleaseMcpJson(client, stored.result?.attachment as McpTestAttachment)).toMatchObject({ question, archived: true, runId })
+    const after = await readNative()
+    expect(after.turns).toMatchObject([{ archived: true, question, settings }])
+    expect(after.productionId).toBeNull()
+    expect(calls).toBe(1)
+  } finally { await client.close() }
+})
+
+test('MCP diagnoses a saved volume and adopts only selected chapter outline fixes from the original rewrite', async ({ page }) => {
+  test.setTimeout(80_000)
+  const baseUrl = 'https://outline-review.invalid/v1'
+  const model = 'author-outline-review'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', baseUrl, model, apiKey: 'fixture-review', temperature: 0, maxTokens: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const originalSummary = '小舟靠岸，船工点起了灯。'
+  const question = '渡口的时辰是否一致？'
+  const suggestion = '保留原来的船工。'
+  const report = { issues: [{ id: 'dusk', issueType: 'timeline', severity: 'medium', description: '靠岸的时辰不明确。',
+    affectedChapters: [0], suggestion: '写清时辰。' }], summary: '建议补充时辰。' }
+  const proposal = { originalSummary, revisedSummary: '小舟黄昏靠岸，旅人点起了灯。', summary: '补充时辰和人物。',
+    changes: [{ id: 'time', chapterIndex: 0, before: '小舟靠岸', after: '小舟黄昏靠岸', reason: '交代时间' },
+      { id: 'actor', chapterIndex: 0, before: '船工', after: '旅人', reason: '调整人物' }] }
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const body = route.request().postData()!
+    expect(body).toContain(calls === 0 ? question : suggestion)
+    expect(body).toContain(originalSummary)
+    const content = JSON.stringify(calls++ === 0 ? report : proposal)
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 230, completion_tokens: 90 } } })
+  })
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '自建渡口')
+  const { volumeId, chapterId } = await page.evaluate(async ({ projectId, originalSummary }) => {
+    const store = '/storyforge/src/stores/outline.ts', scopes = '/storyforge/src/lib/workspace/scope.ts'
+    const { useOutlineStore } = await import(store) as typeof import('../../src/stores/outline')
+    const { resolveScopeLike } = await import(scopes) as typeof import('../../src/lib/workspace/scope')
+    const scope = await resolveScopeLike(projectId)
+    const { addNode } = useOutlineStore.getState()
+    const volumeId = await addNode({ projectId, parentId: null, type: 'volume', order: 0, title: '渡口', summary: '渡船靠岸。' }, scope)
+    const chapterId = await addNode({ projectId, parentId: volumeId, type: 'chapter', order: 0, title: '点灯', summary: originalSummary }, scope)
+    return { volumeId, chapterId }
+  }, { projectId, originalSummary })
+  const native = () => page.evaluate(async id => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return (await db.outlineNodes.get(id))?.summary
+  }, chapterId)
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = async (request: ToolResponse, state: string) => {
+    expect(request.state, request.message).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const result = await waitForOperation(client, request.operationId!, state)
+    return result
+  }
+  try {
+    const expectedRevision = (await invoke(client, 'work_outline_list')).result?.expectedRevision
+    const review = (requestKey: string, action: object) => invoke(client, 'work_outline_review', { requestKey, expectedRevision, action })
+    const pending = await review('diagnose-volume-outlines', { kind: 'diagnose', volumeId, question })
+    expect(calls).toBe(0)
+    const diagnosis = await confirm(pending, 'completed')
+    const evidence = diagnosis.result?.attachment as McpTestAttachment
+    expect(JSON.parse((await readMcpAttachment(client, evidence)).toString())).toMatchObject({ ...report, rawOutput: JSON.stringify(report) })
+    const rewrite = { kind: 'rewrite', attachmentId: evidence.id, issueId: 'dusk', suggestion }
+    const candidate = await confirm(await review('rewrite-volume-issue', rewrite), 'candidate_ready')
+    const file = candidate.result?.attachment as McpTestAttachment
+    expect(JSON.parse((await readMcpAttachment(client, file)).toString())).toMatchObject({ ...proposal, rawOutput: JSON.stringify(proposal) })
+    expect((await invoke(client, 'attachment_release', { attachmentId: evidence.id })).state).toBe('completed')
+    expect((await review('expired-review-source', rewrite)).state).toBe('not_available')
+    const selection = { kind: 'apply', attachmentId: file.id, changeIds: ['time'] }
+    expect((await review('invalid-review-change', { ...selection, changeIds: ['another'] })).state).toBe('invalid_input')
+    const apply = await review('apply-one-outline-change', selection)
+    expect(apply.state, apply.message).toBe('awaiting_author')
+    await expect(dialog.getByText('小舟黄昏靠岸，船工点起了灯。', { exact: true })).toBeVisible()
+    expect(await native()).toBe(originalSummary)
+    const saved = await confirm(apply, 'committed')
+    expect(saved.result).toMatchObject({ outlineChange: { changedNodeIds: [chapterId], removedNodeIds: [] } })
+    expect(await native()).toBe('小舟黄昏靠岸，船工点起了灯。')
+    await simulateMcpReplyLoss(page, apply.operationId!)
+    expect((await waitForOperation(client, apply.operationId!, 'committed')).result).toEqual(saved.result)
+    expect((await review('stale-review-selection', selection)).state).toBe('conflict')
+    expect(calls).toBe(2)
+  } finally { await client.close() }
+})
+
+test('MCP saves ordinary AVG image requirements and binds both local rights checks to the exact family proposal', async ({ page }) => {
+  test.skip(process.env.VITE_STORYFORGE_AVG_MEDIA_PRODUCTION !== '1', 'The image workbench is opt-in')
+  test.setTimeout(80_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async releaseId => {
+    const path = '/storyforge/tests/helpers/avg-family-foreground-fixture.ts'
+    const { avgFamilyForegroundFixture } = await import(path) as typeof import('../helpers/avg-family-foreground-fixture')
+    const { owner, plan } = await avgFamilyForegroundFixture(releaseId)
+    return { scope: owner.scope, plan }
+  }, await seedMcpAvgSourceRelease(page))
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = dialog.getByRole('button', { name: '确认执行', exact: true })
+  const readNative = () => page.evaluate(async scope => {
+    const service = '/storyforge/src/lib/avg/draft-service.ts'
+    const { readAvgDraftV1 } = await import(service) as typeof import('../../src/lib/avg/draft-service')
+    return JSON.parse((await readAvgDraftV1(scope)).editorJson!)
+  }, fixture.scope)
+  const change = async (requestKey: string, change: object) => invoke(client, 'avg_authoring_image_draft',
+    { requestKey, expectedRevision: (await invoke(client, 'avg_authoring_get')).result?.expectedRevision, change })
+  const save = async (request: ToolResponse) => {
+    expect(request.state, request.message).toBe('awaiting_author')
+    await confirm.click()
+    return waitForOperation(client, request.operationId!, 'committed')
+  }
+  try {
+    const requirement = { requirementKey: 'desk.background', revision: 1, assetKey: 'avg.generated.desk',
+      name: '桌面背景', altText: '原创桌面', family: { subjectKey: 'desk', familyKey: 'desk.day', variantKey: 'day', revision: 1 },
+      consumer: { consumerKey: 'desk.background', domain: 'stage', slot: 'background', subjectKey: 'desk', sceneKey: 'desk',
+        lineKey: null, required: true, fallback: 'none' }, triggerBeatKey: 'line.desk', itemVariantKey: null, mediaKind: 'background',
+      prompt: '自建场景的桌面', negativePrompt: '', invariants: [], forbiddenDepictions: [], width: 576, height: 324,
+      resolutionTier: '1K', alpha: 'not-required', references: [] }
+    await save(await change('save-avg-background-requirement', { kind: 'requirements', requirements: [requirement] }))
+    expect((await readNative()).mediaBatch.requirements).toMatchObject([requirement])
+    await save(await change('clear-avg-processing', { kind: 'processing', plan: null }))
+    await save(await change('remove-avg-image-batch', { kind: 'clear' }))
+    expect((await readNative()).mediaBatch).toBeUndefined()
+    const family = { kind: 'family', plan: fixture.plan }
+    expect((await change('refuse-remote-avg-rights', { ...family, approval: { providerInputAllowed: true } })).state).toBe('invalid_input')
+    const pending = await change('author-avg-family', family)
+    expect(pending.state, pending.message).toBe('awaiting_author')
+    await expect(confirm).toBeDisabled()
+    const declaration = dialog.getByLabel('本批基准与衍生授权声明')
+    const send = dialog.getByRole('checkbox', { name: /有权将此基准发送/ })
+    const derive = dialog.getByRole('checkbox', { name: /有权以此基准制作/ })
+    await declaration.fill('仅在本机核验。')
+    await send.check()
+    await expect(confirm).toBeDisabled()
+    await derive.check()
+    await expect(confirm).toBeEnabled()
+    const statement = '测试图像由本测试创建，准许本组变体使用。'
+    await declaration.fill(statement)
+    await expect(send).not.toBeChecked()
+    await expect(derive).not.toBeChecked()
+    await send.check()
+    await derive.check()
+    const saved = await save(pending)
+    const actual = (await readNative()).mediaBatch.characterFamily
+    expect(actual.approval).toEqual({ providerInputAllowed: true, derivativeUseAllowed: true, proposalHash: actual.proposal.proposalHash,
+      declaration: statement })
+    expect(actual.proposal.plan).toEqual(fixture.plan)
+    expect(JSON.stringify(saved)).not.toContain(statement)
+    await simulateMcpReplyLoss(page, pending.operationId!)
+    expect((await waitForOperation(client, pending.operationId!, 'committed')).result).toEqual(saved.result)
   } finally { await client.close() }
 })

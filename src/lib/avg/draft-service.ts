@@ -188,14 +188,15 @@ export async function saveAvgConversationV1(
   scope: WorkspaceScope,
   revision: number,
   turn: AvgConversationTurnV1,
+  assertCommit?: (transaction: Transaction) => Promise<void>,
 ) {
 
   if (turn.settings) parseAvgAuthoringSettingsV1(turn.settings);
   return db.transaction(
     "rw",
     scopeTransactionTables(db.avgAuthoringDrafts),
-    async () => {
-      const row = await readAvgDraftV1(scope);
+    async transaction => {
+      const row = await readAvgDraftV1(scope, transaction);
       if (row.revision !== revision)
         throw new Error("方案已变化，候选保留在任务记录中，请重新对照当前方案");
       const history = JSON.parse(
@@ -210,6 +211,7 @@ export async function saveAvgConversationV1(
         revision: revision + 1,
         updatedAt: Date.now(),
       };
+      if (assertCommit) await Dexie.waitFor(assertCommit(transaction));
       await db.avgAuthoringDrafts.put(next);
       return next;
     },
@@ -232,8 +234,21 @@ export async function ensureAvgProductionDraftV1(scope:WorkspaceScope,production
  })
 }
 
-export async function archiveAvgConversationV1(scope:WorkspaceScope,revision:number){
- return db.transaction('rw',scopeTransactionTables(db.avgAuthoringDrafts),async()=>{const row=await readAvgDraftV1(scope);if(row.revision!==revision)throw new Error('会谈已变化，请刷新后重试');const turns=JSON.parse(row.conversationJson) as AvgConversationTurnV1[];await db.avgAuthoringDrafts.put({...row,conversationJson:JSON.stringify(turns.map(t=>({...t,archived:true}))),revision:revision+1,updatedAt:Date.now()})})
+export async function archiveAvgConversationV1(scope: WorkspaceScope, revision: number, authority?: AvgDraftCommitAuthorityV1) {
+  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, ...(authority?.tables ?? [])), async transaction => {
+    const row = await readAvgDraftV1(scope, transaction)
+    if (row.revision !== revision) throw new Error('会谈已变化，请刷新后重试')
+    const turns = JSON.parse(row.conversationJson) as AvgConversationTurnV1[]
+    const next = { ...row, conversationJson: JSON.stringify(turns.map(t => ({ ...t, archived: true }))),
+      revision: revision + 1, updatedAt: Date.now() }
+    if (authority) await Dexie.waitFor(authority.verify(transaction))
+    await db.avgAuthoringDrafts.put(next)
+    if (authority) {
+      const work = await db.works.get(scope.workId)
+      if (!work) throw new Error('AVG 会谈所属作品不存在')
+      await Dexie.waitFor(authority.record(await readAvgDraftV1(scope, transaction), work.title, transaction))
+    }
+  })
 }
 
 /** A Work-owned pointer only; production records stay in their registered command lifecycle. */
