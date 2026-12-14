@@ -9,7 +9,7 @@ import { ProjectCopyAbortError } from './project-copy-abort'
 
 class ProjectUiErrorText {
   constructor(readonly error: LocalizedDomainError | LocalizedMessageError | ProjectCopyError | ProjectCopyAbortError, readonly prefix: string) {}
-  formatNative(locale: LangCode): string { return this.prefix + messageText(this.error, locale) }
+  formatNative(locale: LangCode): string { return this.prefix + projectUiMessageText(this.error, locale) }
 }
 
 export type ProjectUiMessage = string | LocalizedDomainError | LocalizedMessageError | ProjectCopyError | ProjectCopyAbortError | ProjectCopyFragment | ProjectUiErrorText
@@ -28,7 +28,7 @@ export function preserveProjectUiMessage(value: unknown, legacyDisplay: ProjectU
 
 class ProjectUiMessageParameter extends ProjectCopyFragment {
   constructor(original: string, private readonly value: ProjectUiMessage) { super(original) }
-  formatNative(locale: LangCode): string { return messageText(this.value, locale) }
+  formatNative(locale: LangCode): string { return projectUiMessageText(this.value, locale) }
 }
 
 /** A known project failure nested in fixed UI feedback keeps its identity.
@@ -38,7 +38,7 @@ export function projectUiMessageParameter(value: unknown, original: string, styl
   return typeof captured === 'string' ? captured : new ProjectUiMessageParameter(original, captured)
 }
 
-function messageText(value: ProjectUiMessage, locale: LangCode): string {
+export function projectUiMessageText(value: ProjectUiMessage, locale: LangCode): string {
   if (typeof value === 'string') return value
   if (value instanceof LocalizedMessageError) return translate(locale, value.key, value.params)
   return displayTranslation(locale, () => value.formatNative(locale), { strict: import.meta.env.DEV })
@@ -47,7 +47,7 @@ function messageText(value: ProjectUiMessage, locale: LangCode): string {
 /** Dialogs and toasts already accept render callbacks. Capture the message
  * once; their existing language subscription chooses its display language. */
 export function renderProjectUiMessage(value: ProjectUiMessage): () => string {
-  return () => messageText(value, getLang())
+  return () => projectUiMessageText(value, getLang())
 }
 
 /** Ephemeral UI feedback only. The outward value stays a string, so existing
@@ -56,9 +56,9 @@ export function useProjectMessageState(initial: string): readonly [string, Proje
   const [value, setValue] = useState<ProjectUiMessage>(initial)
   const { lang } = useTranslation()
   const setMessage: ProjectUiMessageSetter = useCallback(next => {
-    setValue(previous => typeof next === 'function' ? next(messageText(previous, getLang())) : next)
+    setValue(previous => typeof next === 'function' ? next(projectUiMessageText(previous, getLang())) : next)
   }, [])
-  return [messageText(value, lang), setMessage]
+  return [projectUiMessageText(value, lang), setMessage]
 }
 
 /** Nullable feedback keeps null distinct from an empty message. This is used
@@ -67,7 +67,7 @@ export function useNullableProjectMessageState(initial: string | null): readonly
   const [value, setValue] = useState<ProjectUiMessage | null>(initial)
   const { lang } = useTranslation()
   const setMessage: ProjectNullableUiMessageSetter = useCallback(next => {
-    setValue(previous => typeof next === 'function' ? next(previous === null ? null : messageText(previous, getLang())) : next)
+    setValue(previous => typeof next === 'function' ? next(previous === null ? null : projectUiMessageText(previous, getLang())) : next)
   }, [])
-  return [value === null ? null : messageText(value, lang), setMessage]
+  return [value === null ? null : projectUiMessageText(value, lang), setMessage]
 }

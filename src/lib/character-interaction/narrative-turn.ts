@@ -36,6 +36,7 @@ export interface ChatNarrativeTurnResumeV1 {
   actorKey: string | null
   remainingActions: number
   blockedReason: string | null
+  blockedError?: SfProjectCopyError
   schedulingMode?: Exclude<ChatSchedulingModeV1, 'manual'>
   pendingSituation?: true
 }
@@ -56,12 +57,13 @@ export async function readChatNarrativeTurnResumeV1(scope: WorkspaceScope, sessi
   const view = {triggerSequence: trigger.requestedSequence, actorKey, remainingActions, blockedReason: null as string | null,
     ...(settlement ? {pendingSituation: true as const} : {}),
     ...(trigger.direction?.scheduling ? {schedulingMode: trigger.direction.scheduling.mode} : {})}
-  if (!onlyPausedAfterAction && (!remainingActions && !settlement || state.remainingDirectorBudget < chatPreparedTurnAllowanceV1(state, actorKey))) return {...view, blockedReason: '本轮剩余额度不足，不能继续生成。'}
-  if (trigger.direction?.scheduling && !actorKey) return {...view, blockedReason: '本轮已没有可继续行动的角色，无需补齐。'}
-  if (!trigger.direction?.scheduling && lastAction != null && !actorKey) return {...view, blockedReason: '本轮原角色消息不完整，不能推定由谁继续。'}
-  if (!settlement && !constructingSeed && actorKey && !chatHasUnfinishedGoalV1(state, actorKey) && !chatHasPendingPlayerFollowupV1(state, actorKey) && !chatCanRespondAfterClosureV1(state, actorKey, trigger) && !chatCanFollowThreadV1(state, actorKey, trigger)) return {...view, blockedReason: '本轮角色的目标已经结束，无需补齐行动。'}
+  const blocked = (blockedError: SfProjectCopyError) => ({...view, blockedReason: blockedError.message, blockedError})
+  if (!onlyPausedAfterAction && (!remainingActions && !settlement || state.remainingDirectorBudget < chatPreparedTurnAllowanceV1(state, actorKey))) return blocked(new SfProjectCopyError('/source_3b91018999e063edf925bd2f', '本轮剩余额度不足，不能继续生成。'))
+  if (trigger.direction?.scheduling && !actorKey) return blocked(new SfProjectCopyError('/source_32e4145e4efed3c7a6137d43', '本轮已没有可继续行动的角色，无需补齐。'))
+  if (!trigger.direction?.scheduling && lastAction != null && !actorKey) return blocked(new SfProjectCopyError('/source_632875c980faa3fe4f5eb600', '本轮原角色消息不完整，不能推定由谁继续。'))
+  if (!settlement && !constructingSeed && actorKey && !chatHasUnfinishedGoalV1(state, actorKey) && !chatHasPendingPlayerFollowupV1(state, actorKey) && !chatCanRespondAfterClosureV1(state, actorKey, trigger) && !chatCanFollowThreadV1(state, actorKey, trigger)) return blocked(new SfProjectCopyError('/source_08646fe40adaf365dde5722e', '本轮角色的目标已经结束，无需补齐行动。'))
   if (story.pendingSituation && (trigger.direction?.scheduling || story.pendingSituation.actorKey === actorKey)
-    && chatSituationConstructionBlockedV1(state)) return {...view, blockedReason: '本轮已经发展过一次局面。新的角色方向需在下一轮明确继续。'}
+    && chatSituationConstructionBlockedV1(state)) return blocked(new SfProjectCopyError('/source_56c44bfdf6c9dcb31c871ffb', '本轮已经发展过一次局面。新的角色方向需在下一轮明确继续。'))
   const [rows, events] = await Promise.all([
     db.agentRuns.where('productRuntimeSessionId').equals(sessionId).toArray(),
     db.productRuntimeEvents.where('sessionId').equals(sessionId).toArray(),
@@ -77,9 +79,9 @@ export async function readChatNarrativeTurnResumeV1(scope: WorkspaceScope, sessi
       && adopted.payload.commandIds.every(id => events.some(event => event.commandId === id && event.sequence > adopted.payload.baseSequence && event.sequence <= adopted.payload.resultingSequence))) continue
     const unknown = snapshot.events.some(event => event.type === 'model.requested'
       && !snapshot.events.some(response => response.type === 'evidence.artifact.recorded' && response.payload.artifactKind === 'raw-response' && response.payload.stepId === event.payload.stepId))
-    return {...view, blockedReason: unknown
-      ? `本轮调用结果未知（运行 #${row.id}），补齐不会重发。请先处理原运行；需要新尝试时明确开始下一轮，原调用可能已经计费。`
-      : `本轮有尚未采用、失败或取消的运行 #${row.id}。请先恢复已有候选；需要新尝试时明确开始下一轮。`}
+    return blocked(unknown
+      ? new SfProjectCopyError('/source_cdce5dc48cc135a8414f9802', `本轮调用结果未知（运行 #${row.id}），补齐不会重发。请先处理原运行；需要新尝试时明确开始下一轮，原调用可能已经计费。`, {p0: String(row.id)})
+      : new SfProjectCopyError('/source_a2738e2b20fb4eff0e56677f', `本轮有尚未采用、失败或取消的运行 #${row.id}。请先恢复已有候选；需要新尝试时明确开始下一轮。`, {p0: String(row.id)}))
   }
   // Inspect durable runs first: an earlier extra call may still be failed,
   // unknown or awaiting adoption. No-active-goal inference must not hide it.
@@ -99,7 +101,7 @@ export async function resumeChatNarrativeTurnV1(input: {
   if (state.lastSequence !== input.expectedSequence || !state.interaction) throw new SfProjectCopyError("/source_7904d6efe92561a7c3f8d76b", '当前情境已变化，请刷新后继续。')
   const view = await readChatNarrativeTurnResumeV1(input.scope, input.sessionId, state.interaction)
   if (!view) throw new SfProjectCopyError("/source_cd7277495061e1925089f3c0", '当前没有可以补齐的未完成轮次。')
-  if (view.blockedReason) throw new Error(view.blockedReason)
+  if (view.blockedReason) throw view.blockedError ?? new Error(view.blockedReason)
   if (!view.schedulingMode && view.actorKey && input.participantKey && input.participantKey !== view.actorKey) throw new SfProjectCopyError("/source_712f4443d00311456dc531b9", '补齐本轮须沿用原行动角色；换角色请开始下一轮。')
   const trigger = state.interaction.chatNarrative!.triggers.slice(-1)[0]!
   const actor = view.schedulingMode || chatSituationConstructionRequestV1(state.interaction)?.origin === 'player-request'

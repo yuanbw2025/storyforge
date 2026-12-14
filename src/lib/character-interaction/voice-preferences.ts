@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Device preferences, not Work content or a portable voice license. No text,
  * microphone data, service endpoints or credentials belong in this record. */
@@ -9,7 +10,8 @@ export interface ChatVoicePreferencesV1 {
   voices: Array<{sourceHash: string; participantKey: string; voiceURI: string}>
 }
 const defaults = (): ChatVoicePreferencesV1 => ({version: 1, volume: 1, voices: []})
-const storageError = '浏览器无法保存语音设置，本次修改仅在当前页面有效。'
+const storageError = new ProjectCopyText('/source_4865406cb9fcbea39d2093d9', '浏览器无法保存语音设置，本次修改仅在当前页面有效。')
+const readError = new ProjectCopyText('/source_63ca156f428a3dafbdc20213', '无法读取此设备的语音设置，暂用默认设置；文字聊天可继续。')
 function validBinding(value: unknown): value is ChatVoicePreferencesV1['voices'][number] {
   if (!value || typeof value !== 'object') return false
   const v = value as Record<string, unknown>
@@ -28,9 +30,9 @@ function parse(raw: string | null): ChatVoicePreferencesV1 {
     || new Set(value.voices.map(v => JSON.stringify([v.sourceHash, v.participantKey]))).size !== value.voices.length) throw new SfProjectCopyError("/source_eebcf1ec99c2a9e23fb93be6", '语音设置无效')
   return value
 }
-export function readChatVoicePreferencesV1(): {preferences: ChatVoicePreferencesV1; error: string} {
+export function readChatVoicePreferencesV1(): {preferences: ChatVoicePreferencesV1; error: string; errorCopy?: ProjectCopyText} {
   try {return {preferences: parse(localStorage.getItem(CHAT_VOICE_PREFERENCES_KEY)), error: ''}}
-  catch {return {preferences: defaults(), error: '无法读取此设备的语音设置，暂用默认设置；文字聊天可继续。'}}
+  catch {return {preferences: defaults(), error: readError.original, errorCopy: readError}}
 }
 export function chatRoleVoiceV1(preferences: ChatVoicePreferencesV1, sourceHash: string, participantKey: string): string {
   return preferences.voices.find(v => v.sourceHash === sourceHash && v.participantKey === participantKey)?.voiceURI ?? ''
@@ -48,5 +50,5 @@ export function saveChatVoicePreferenceV1(current: {preferences: ChatVoicePrefer
       ...(change.voiceURI ? [change] : [])].slice(-MAX_ROLE_VOICES),
   }
   try {localStorage.setItem(CHAT_VOICE_PREFERENCES_KEY, JSON.stringify(preferences)); return {preferences, error: ''}}
-  catch {return {preferences, error: storageError}}
+  catch {return {preferences, error: storageError.original, errorCopy: storageError}}
 }

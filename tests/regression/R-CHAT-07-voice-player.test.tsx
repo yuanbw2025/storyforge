@@ -1,3 +1,4 @@
+import {changeLanguage} from '../../src/i18n'
 import {afterEach, beforeEach, expect, it, vi} from 'vitest'
 import {act, createElement} from 'react'
 import {createRoot, type Root} from 'react-dom/client'
@@ -75,6 +76,11 @@ it('reads only committed visible character messages by ID and rejects hidden, re
     message({messageId: 'old', supersededBySequence: 8}), message({messageId: 'player', role: 'player'}), message({messageId: 'long', text: '长'.repeat(2001)})]})
   for (const id of ['secret', 'old', 'player', 'candidate-not-committed', 'long']) await act(async () => voice.speak(id))
   expect(speak).not.toHaveBeenCalled(); expect(voice.error).toContain('2000')
+  try {
+    await act(async () => { await changeLanguage('en') })
+    expect(voice.error).toContain('2000-character limit')
+    expect(speak).not.toHaveBeenCalled()
+  } finally { await act(async () => { await changeLanguage('zh-CN') }) }
   await act(async () => voice.speak('reply'))
   expect(speak).toHaveBeenCalledOnce(); expect(speak.mock.calls[0][0].text).toBe('那就先休息。')
   expect(fetcher).not.toHaveBeenCalled()

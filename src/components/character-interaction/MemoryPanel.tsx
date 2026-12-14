@@ -1,4 +1,3 @@
-import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -6,17 +5,37 @@ import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProject
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useRef, useState} from 'react'
 import type {CharacterInteractionRuntimeState, WorkspaceScope} from '../../lib/types'
-import {CHAT_MEMORY_KIND_LABELS, CHAT_MEMORY_STATUS_LABELS, chatMemoryPlayerViewV1, readChatMemoryManagementPlanV1,
+import {chatMemoryPlayerViewV1, readChatMemoryManagementPlanV1,
   type ChatMemoryManagementPlanV1, type ChatMemoryManagementActionV1, type ChatMemoryPlayerViewV1} from '../../lib/character-interaction/memory-management'
 
 const button = 'rounded border border-border px-3 py-2 text-xs hover:bg-bg-hover disabled:opacity-40'
 const field = 'mt-1 w-full rounded border border-border bg-bg-base px-3 py-2 text-sm'
-const legacyNotice = '这条旧记忆尚未完成正文检查，摘要暂不展示；原记录与既有使用状态保留。'
+function speakerLabel(source: ChatMemoryPlayerViewV1['sources'][number], copy: ReturnType<typeof useSfProjectCopy>) {
+  return source.fromPlayer ? copy.text('/source_b759182aa16e08708bd19acb') : source.speaker ?? copy.text('/source_e785557eb7350c3edc9e9571')
+}
 
 type Props = {scope: WorkspaceScope; sessionId: number; interaction: CharacterInteractionRuntimeState; sequence: number; disabled: boolean;
   onApply: (plan: ChatMemoryManagementPlanV1, action: ChatMemoryManagementActionV1) => Promise<void>}
 
 export default function MemoryPanel(props: Props) {
+  const copy = useSfProjectCopy()
+  const legacyNotice = copy.text('/source_9ecd542cbdcd52ef2f289161')
+  const kindLabels = {
+    'scene-summary': copy.text('/source_1dae57cc0be4110357212754'),
+    'key-memory': copy.text('/source_e65494ad8bf4cad9e4c016ab'),
+    commitment: copy.text('/source_a2335f3879b766e8ae45ece6'),
+    secret: copy.text('/source_062a2931da683a9897c5a0b5'),
+    conflict: copy.text('/source_4ade93319dec35c842ab01f9'),
+    gift: copy.text('/source_bd2214d95e800c4fcbd317f1'),
+  }
+  const statusLabels = {
+    proposed: copy.text('/source_0bf3a4f69b03769a8f0fd885'),
+    accepted: copy.text('/source_fa48e89389404e60ab8cddfd'),
+    disabled: copy.text('/source_a8c3698b5b8c485d8bd403c2'),
+    revoked: copy.text('/source_7c50995dd29c50a32d736c8f'),
+    rejected: copy.text('/source_690ca23caf06204ab313a9c1'),
+    superseded: copy.text('/source_aec3eb10b79767416c2dcc14'),
+  }
   const [plan, setPlan] = useState<ChatMemoryManagementPlanV1 | null>(null)
   const [pending, setPending] = useState(false)
   const [error, setError] = useSfProjectMessageState('')
@@ -46,12 +65,12 @@ export default function MemoryPanel(props: Props) {
     return <article key={item.memoryId} data-testid="chat-memory-entry" data-memory-id={item.memoryId} tabIndex={-1}
       ref={element => {if (element) cards.current.set(item.memoryId, element); else cards.current.delete(item.memoryId)}}
       className="space-y-2 rounded border border-border bg-bg-base p-3 text-sm focus:outline focus:outline-2 focus:outline-accent">
-      <div className="flex flex-wrap items-center justify-between gap-2"><strong>{item.participantName} · {CHAT_MEMORY_KIND_LABELS[item.kind]}</strong><span className="text-xs text-text-muted">{CHAT_MEMORY_STATUS_LABELS[item.status]}</span></div>
+      <div className="flex flex-wrap items-center justify-between gap-2"><strong>{item.participantName ?? copy.text('/source_7bf7da0483e69212a3e9a6b8')} · {kindLabels[item.kind]}</strong><span className="text-xs text-text-muted">{statusLabels[item.status]}</span></div>
       <p className="whitespace-pre-wrap break-words text-text-secondary">{item.content ?? legacyNotice}</p>
       {item.authoredByPlayer && <p className="text-xs text-text-muted"><SfProjectMessage id="/source_a9fac2ac4d86ab85562ab4fd" /></p>}
       {item.playerPinned && <p className="text-xs text-accent"><SfProjectMessage id="/source_176b5e168c652a22ceddfa48" /></p>}
       <details className="text-xs"><summary className="cursor-pointer py-1 text-accent"><SfProjectMessage id="/source_3565054f080ef7f71a1249d3" params={{p0: (item.sources.length)}} /></summary><div className="mt-2 space-y-2">{item.sources.map(source => <blockquote key={source.messageId} className="border-l-2 border-border pl-3">
-        <p className="mb-1 text-text-muted">{source.speaker}{source.replaced ? <SfProjectMessage2 id="/source_a52e8d788466e1134bc40d66" /> : ''}</p><p className="whitespace-pre-wrap break-words">{source.text}</p>
+        <p className="mb-1 text-text-muted">{speakerLabel(source, copy)}{source.replaced ? <SfProjectMessage2 id="/source_a52e8d788466e1134bc40d66" /> : ''}</p><p className="whitespace-pre-wrap break-words">{source.text}</p>
       </blockquote>)}</div></details>
       {historical ? <p className="text-xs text-text-muted">{item.status === 'superseded' ? <SfProjectMessage2 id="/source_2445f6f614fbbac682a559ca" /> : <SfProjectMessage2 id="/source_12f2ee1232fe0bec4da7c8bb" />}</p> : <div className="flex flex-wrap gap-2">
         {item.status === 'proposed' && <><button className={button} disabled={disabled || !item.reviewed} onClick={() => void apply(item, {kind: 'accept'})}><SfProjectMessage id="/source_6f6004072ae719c784673f59" /></button><button className={button} disabled={disabled} onClick={() => void apply(item, {kind: 'reject'})}><SfProjectMessage3 id="/source_1623d1c8727acd2c96607a08" /></button></>}
@@ -63,7 +82,7 @@ export default function MemoryPanel(props: Props) {
           onClick={() => void apply(item, {kind: item.playerPinned ? 'unpin' : 'pin'})}>{item.playerPinned ? <SfProjectMessage2 id="/source_20590a6a7b9a6ab98794d0a3" /> : <SfProjectMessage2 id="/source_4256e5b65ff71a8ab785ba6d" />}</button>}
         {['accepted', 'disabled'].includes(item.status) && <button className={button} disabled={disabled} onClick={() => void apply(item, {kind: 'revoke'})}><SfProjectMessage id="/source_bf2fa345636549a6e81aac19" /></button>}
       </div>}
-      {replacement && <button type="button" className={button} onClick={() => followCorrection(replacement.memoryId)}><SfProjectMessage id="/source_131a434de409f7f67ee6083b" params={{p0: (CHAT_MEMORY_STATUS_LABELS[replacement.status])}} /></button>}
+      {replacement && <button type="button" className={button} onClick={() => followCorrection(replacement.memoryId)}><SfProjectMessage id="/source_131a434de409f7f67ee6083b" params={{p0: (statusLabels[replacement.status])}} /></button>}
       {item.sources.some(s => s.replaced) && <p className="text-xs text-text-muted"><SfProjectMessage id="/source_c2d6c09828ffbf85ee188a48" /></p>}
     </article>
   }
@@ -92,24 +111,25 @@ function MemoryEditor(props: {plan: ChatMemoryManagementPlanV1; stale: boolean; 
   const [content, setContent] = useState(plan.memory.content ?? '')
   const [selected, setSelected] = useState(plan.memory.sources.filter(s => !s.replaced).map(s => s.sequence))
   const [excerpt, setExcerpt] = useState(plan.memory.excerpt)
-  const [reason, setReason] = useState(() => getSfInitialCopy().text("/source_645be0d414fd9f6d9a97b269"))
+  const [editedReason, setReason] = useState<string | null>(null)
+  const reason = editedReason ?? sfProjectCopy.text('/source_645be0d414fd9f6d9a97b269')
   const [query, setQuery] = useState('')
   const [shown, setShown] = useState(20)
-  const candidates = plan.availableSources.filter(s => `${s.speaker}\n${s.text}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
+  const candidates = plan.availableSources.filter(s => `${speakerLabel(s, sfProjectCopy)}\n${s.text}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
   const missingSource = selected.some(sequence => !plan.availableSources.some(s => s.sequence === sequence))
   const excerptValid = excerpt.trim().length > 0 && plan.availableSources.some(s => selected.includes(s.sequence) && s.text.includes(excerpt.trim()))
   const retired = !['accepted', 'disabled', 'proposed'].includes(plan.memory.status)
   const valid = content.trim().length > 0 && selected.length > 0 && reason.trim().length > 0 && excerptValid && !missingSource && !retired
   const toggle = (sequence: number) => setSelected(current => current.includes(sequence) ? current.filter(s => s !== sequence) : [...current, sequence])
   return <form data-testid="chat-memory-editor" className="mb-4 space-y-3 rounded border border-accent/40 bg-bg-base p-3" onSubmit={event => {event.preventDefault(); if (valid && !props.disabled && !props.stale) void props.onSave({kind: 'correct', content, sourceEventSequences: selected, evidenceExcerpt: excerpt, reason})}}>
-    <h3 className="font-semibold"><SfProjectMessage id="/source_7e62e9bc1898046096425072" params={{p0: (plan.memory.participantName)}} /></h3>
+    <h3 className="font-semibold"><SfProjectMessage id="/source_7e62e9bc1898046096425072" params={{p0: (plan.memory.participantName ?? sfProjectCopy.text('/source_7bf7da0483e69212a3e9a6b8'))}} /></h3>
     {!plan.memory.content && <p className="text-xs text-text-muted"><SfProjectMessage id="/source_a5fe6e22de732861ad926e16" /></p>}
     <label className="block text-sm"><SfProjectMessage id="/source_adc84103b84901f875c2ef68" params={{p0: (<textarea disabled={props.disabled} aria-label={sfProjectCopy.text("/source_fbea8d1c9834d2a45c55df68")} className={field} rows={4} maxLength={8000} value={content} onChange={event => setContent(event.target.value)} />)}} /></label>
     <fieldset className="space-y-2"><legend className="text-sm"><SfProjectMessage id="/source_dfaf7f9e1fddc1f4c0197eb1" params={{p0: (selected.length)}} /></legend>
       <input disabled={props.disabled} className={field} aria-label={sfProjectCopy.text("/source_088d17af5b504c0893a50dfb")} placeholder={sfProjectCopy.text("/source_7ed938f33d944a3ccbb6b783")} value={query} onChange={event => {setQuery(event.target.value); setShown(20)}} />
       <div className="max-h-64 space-y-2 overflow-y-auto">{candidates.slice(0, shown).map((source, index) => <label key={source.messageId} className="flex items-start gap-2 rounded border border-border p-2 text-xs">
-        <input disabled={props.disabled} type="checkbox" aria-label={sfProjectCopy2.text("/source_d00118727550e2c163240109", {p0: (`${(index + 1)}`), p1: (`${(source.speaker)}`)})} className="mt-0.5 shrink-0" checked={selected.includes(source.sequence)} onChange={() => toggle(source.sequence)} />
-        <span className="min-w-0"><strong>{source.speaker}</strong><span className="mt-1 block whitespace-pre-wrap break-words">{source.text}</span></span>
+        <input disabled={props.disabled} type="checkbox" aria-label={sfProjectCopy2.text("/source_d00118727550e2c163240109", {p0: (`${(index + 1)}`), p1: (`${(speakerLabel(source, sfProjectCopy))}`)})} className="mt-0.5 shrink-0" checked={selected.includes(source.sequence)} onChange={() => toggle(source.sequence)} />
+        <span className="min-w-0"><strong>{speakerLabel(source, sfProjectCopy)}</strong><span className="mt-1 block whitespace-pre-wrap break-words">{source.text}</span></span>
       </label>)}</div>
       {candidates.length > shown && <button type="button" className={button} onClick={() => setShown(n => n + 20)}><SfProjectMessage id="/source_487cab5d856bded20e62331e" params={{p0: (candidates.length - shown)}} /></button>}
       {!candidates.length && <p className="text-xs text-text-muted"><SfProjectMessage id="/source_a1020f5acf3b22c0fe6d2581" /></p>}

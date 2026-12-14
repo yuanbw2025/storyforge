@@ -1,3 +1,4 @@
+import { preserveProjectUiMessage, type ProjectUiMessage } from '../i18n/project-message-state'
 import { getLang } from '../i18n'
 import { getProjectCopy } from '../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
@@ -68,7 +69,7 @@ import {forkChatHistoricalOptionV1, readChatHistoricalOptionMessageIdsV1, type C
 export interface CharacterInteractionLibraryItem {
   release: ProductRelease
   manifest: CharacterInteractionProductRuntimePackageV1 | null
-  error: string
+  error: ProjectUiMessage
 }
 
 interface CharacterInteractionPlayerState {
@@ -94,7 +95,7 @@ interface CharacterInteractionPlayerState {
   loading: boolean
   busy: boolean
   generatingRunId: number | null
-  error: string
+  error: ProjectUiMessage
   load(scope: WorkspaceScope, worldGroupId: number | null, initialSessionId?: number | null): Promise<void>
   select(sessionId: number | null): Promise<void>
   start(productReleaseId: number, title?: string, options?: {sceneKey?: string}): Promise<number>
@@ -145,7 +146,7 @@ async function readLibrary(scope: WorkspaceScope): Promise<CharacterInteractionL
       items.push({
         release,
         manifest: null,
-        error: reason instanceof Error ? reason.message : String(reason),
+        error: preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason)),
       })
     }
   }
@@ -289,7 +290,7 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
     set({ busy: true, error: '' })
     try { return await operation() } catch (reason) {
       // The composer presents both drafts and owns this actionable conflict.
-      set({ error: !reportError || reason instanceof ChatComposerConflictError ? '' : reason instanceof Error ? reason.message : String(reason) })
+      set({ error: !reportError || reason instanceof ChatComposerConflictError ? '' : preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason)) })
       throw reason
     } finally {
       generationAbortController = null
@@ -343,7 +344,7 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
         || get().scope?.workId !== scope.workId || get().worldGroupId !== worldGroupId
       set({ scope, worldGroupId, loading: true, error: '', ...(changed ? { selectedSessionId: null } : {}) })
       try { await reload(initialSessionId ?? undefined) } catch (reason) {
-        if (epoch === loadEpoch) set({ error: reason instanceof Error ? reason.message : String(reason) })
+        if (epoch === loadEpoch) set({ error: preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason)) })
       } finally { if (epoch === loadEpoch) set({ loading: false }) }
     },
 
@@ -354,7 +355,7 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
       try {
         if (selectedSessionId == null) set({ events: [], checkpoints: [], recoverableRunIds: [], pendingNarrativeRunIds: [], narrativeTurnResume: null, pendingNarrativeReviewRunIds: [], pendingNarrativeActionRunIds: [], pendingActionReviewRunIds: [], pendingMemoryReviewRunIds: [], actionRevisionRunId: null, narrativeOptions: [], narrativeOptionRunIds: [], historicalOptionMessageIds: [], runtimeState: structuredClone(EMPTY_PRODUCT_RUNTIME_STATE) })
         else await refresh()
-      } catch (reason) { if (epoch === loadEpoch) set({ error: reason instanceof Error ? reason.message : String(reason) }) }
+      } catch (reason) { if (epoch === loadEpoch) set({ error: preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason)) }) }
       finally { if (epoch === loadEpoch) set({ loading: false }) }
     },
 

@@ -2,7 +2,7 @@ import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { changeLanguage, setLang } from '../../src/i18n'
-import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
 import { consultAiTownV1 } from '../../src/lib/ai-town/consultation'
 import { generateAiTownDirectorCandidateV1 } from '../../src/lib/ai-town/director-harness'
 import { aiTownMajorChangeEligibilityV1, availableAiTownEventSeedsV1, createInitialAiTownStateV1 } from '../../src/lib/ai-town/runtime'
@@ -18,15 +18,15 @@ import { useAIConfigStore } from '../../src/stores/ai-config'
 import { aiTownRuntimeContent, seedAiTownRuntimeFixture } from '../helpers/ai-town-runtime'
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true
-const author = 'Author 原文 {keep} 😀', originalUrl = location.href, originalStore = useAiTownPlayerStore.getState(), originalAI = useAIConfigStore.getState()
+const author = 'Author 原文 {keep} 😀', originalStore = useAiTownPlayerStore.getState(), originalAI = useAIConfigStore.getState()
 beforeEach(async () => {
-  history.replaceState(null, '', '/?i18nPreview=1'); await db.delete(); await db.open(); await changeLanguage('en')
+  await db.delete(); await db.open(); await changeLanguage('en')
   vi.stubGlobal('fetch', vi.fn(() => { throw Error('NO_NETWORK_OR_MODEL') }))
 })
 afterEach(() => {
   expect(fetch).not.toHaveBeenCalled(); vi.restoreAllMocks(); vi.unstubAllGlobals(); db.close()
   useAiTownPlayerStore.setState(originalStore, true); useAIConfigStore.setState(originalAI, true)
-  setLang('zh-CN'); history.replaceState(null, '', originalUrl)
+  setLang('zh-CN')
 })
 
 it('presents six-language eligibility reasons without changing event availability, participant identity or source content', async () => {
@@ -91,6 +91,8 @@ it('updates live event reasons on a language switch while retaining the event bu
   try {
     await act(async () => { root.render(createElement(AiTownPanel, { project: seeded.project, workspaceScope: seeded.scope, initialSessionId: seeded.session.id!, worldGroupId: null })) })
     expect(load).toHaveBeenCalledOnce(); load.mockClear()
+    await act(async () => { await expect(useAiTownPlayerStore.getState().start(-1)).rejects.toThrow() })
+    expect(host.textContent).toContain(projectCopyTranslator('en').text('/source_b642cabaae3778421ade1bc6'))
     const unavailable = availableAiTownEventSeedsV1(town.content, town, 'en').find(e => e.reason)!
     const button = [...host.querySelectorAll('button')].find(b => b.title === unavailable.reason)!
     expect(button).toBeTruthy(); expect(button.disabled).toBe(true)
@@ -100,6 +102,7 @@ it('updates live event reasons on a language switch while retaining the event bu
       input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: author }))
     })
     await act(async () => { await changeLanguage('fr') })
+    expect(host.textContent).toContain(projectCopyTranslator('fr').text('/source_b642cabaae3778421ade1bc6'))
     const native = availableAiTownEventSeedsV1(town.content, town, 'fr').find(e => e.seed.key === unavailable.seed.key)!
     expect(button.title).toBe(native.reason); expect(button.isConnected).toBe(true); expect(button.disabled).toBe(true)
     expect(input.value).toBe(author); expect(load).not.toHaveBeenCalled()

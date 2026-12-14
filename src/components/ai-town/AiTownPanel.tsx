@@ -1,3 +1,4 @@
+import { preserveProjectUiMessage, projectUiMessageText, useProjectMessageState } from '../../i18n/project-message-state'
 import { useTranslation } from '../../i18n'
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
@@ -93,7 +94,7 @@ const ACTIONS: Array<{ kind: AiTownPlayerActionKindV1; label: string; icon: type
   const [actionNote, setActionNote] = useState('')
   const [checkpointName, setCheckpointName] = useState('')
   const [branchName, setBranchName] = useState('')
-  const [localError, setLocalError] = useState('')
+  const [localError, setLocalError] = useProjectMessageState('')
   const [mediaAssets, setMediaAssets] = useState<FrozenRuntimeMediaAssetV2[]>([])
   const [mediaUrls, setMediaUrls] = useState<Record<string, string>>({})
   const [mediaFailures, setMediaFailures] = useState<Array<{ assetKey: string; reason: string }>>([])
@@ -122,7 +123,7 @@ const ACTIONS: Array<{ kind: AiTownPlayerActionKindV1; label: string; icon: type
   const resolvedDirectorAi = resolveRequestConfig(config, { category: 'runtime.prose.ai-town-director' })
   const aiReady = isAIConfigReady(resolvedAi.config)
   const directorReady = isAIConfigReady(resolvedDirectorAi.config)
-  const error = localError || store.error
+  const error = localError || projectUiMessageText(store.error, lang)
   const mediaProjectId = props.workspaceScope?.projectId
   const mediaWorldId = props.workspaceScope?.worldId
   const mediaWorkId = props.workspaceScope?.workId
@@ -178,7 +179,7 @@ const ACTIONS: Array<{ kind: AiTownPlayerActionKindV1; label: string; icon: type
   const run = async (operation: () => Promise<void>) => {
     setLocalError('')
     try { await operation(); const id=useAiTownPlayerStore.getState().selectedSessionId; if(id!=null && id!==props.initialSessionId)props.onSessionSelected?.(id) }
-    catch (reason) { setLocalError(reason instanceof Error ? reason.message : String(reason)) }
+    catch (reason) { setLocalError(preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason))) }
   }
 
   if (!props.workspaceScope) return <div className="product-runtime-empty"><ShieldCheck className="h-8 w-8" /><h2><SfProjectMessage id="/source_6114c88fc1072e67a1932e84" /></h2><p><SfProjectMessage id="/source_de4cffefb22c46a4ae9cd204" /></p></div>
@@ -190,7 +191,7 @@ const ACTIONS: Array<{ kind: AiTownPlayerActionKindV1; label: string; icon: type
       <div className="space-y-2">{store.releases.map(item => <article key={item.release.id} className="rounded border border-border bg-bg-base p-3">
         <strong className="block text-sm">{item.manifest?.definition.title ?? item.release.label}</strong>
         <span className="mt-1 block text-[10px] text-text-muted"><SfProjectMessage id="/source_b0c181fb24589bf4b3ca2eba" params={{p0: (item.release.version), p1: (item.manifest?.town.residents.length ?? 0), p2: (item.manifest?.town.map.locations.length ?? 0)}} /></span>
-        {item.error && <p className="mt-2 text-[10px] text-danger">{item.error}</p>}
+        {item.error && <p className="mt-2 text-[10px] text-danger">{projectUiMessageText(item.error, lang)}</p>}
         <button disabled={!item.manifest || !!item.error || store.busy} onClick={() => void run(async () => { await store.start(item.release.id!) })} className="mt-3 flex w-full items-center justify-center gap-1 rounded bg-accent px-2 py-1.5 text-xs text-white disabled:opacity-40"><SfProjectMessage id="/source_a4bfcea97db03a7ac60f0c66" params={{p0: (<Plus className="h-3 w-3" />)}} /></button>
       </article>)}</div>
       {!store.releases.length && !store.loading && <div className="rounded border border-dashed border-border p-4 text-center text-xs text-text-muted"><SfProjectMessage id="/source_9075cfc929414836cfeadba7" /></div>}

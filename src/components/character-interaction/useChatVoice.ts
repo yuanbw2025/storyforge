@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import {useEffect, useRef, useState} from 'react'
 import {VoiceSession, type VoiceSnapshot} from '../../lib/longform-voice/session'
 import {DEFAULT_COMPANION, VOICE_MAX_TEXT} from '../../lib/longform-voice/contract'
@@ -22,7 +23,7 @@ export function useChatVoice(input: {
   const owner = useRef<{key: string; session: VoiceSession; speakingId: string | null; speakingText: string | null} | null>(null)
   const [loaded, setLoaded] = useState<{key: string; state: VoiceSnapshot; speakingId: string | null}>({key: '', state: idle(), speakingId: null})
   const [pending, setPending] = useState<{key: string; text: string} | null>(null)
-  const [localError, setLocalError] = useState<{key: string; text: string} | null>(null)
+  const [localError, setLocalError] = useState<{key: string; text: ProjectCopyText} | null>(null)
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([])
   const [device, setDevice] = useState(readChatVoicePreferencesV1)
   const volume = device.preferences.volume
@@ -65,7 +66,7 @@ export function useChatVoice(input: {
   useEffect(() => {owner.current?.session.setVolume(volume)}, [volume, identity])
   const state = loaded.key === identity ? loaded.state : idle()
   const transcript = pending?.key === identity ? pending.text : ''
-  const error = localError?.key === identity ? localError.text : state.error ? voiceFailureTextV1(lang, state.errorCause ?? state.error) : ''
+  const error = localError?.key === identity ? localError.text.formatNative(lang) : state.error ? voiceFailureTextV1(lang, state.errorCause ?? state.error) : ''
   function ready() {return input.enabled && !input.busy && owner.current?.key === identity ? owner.current : null}
   function clearError() {setLocalError(null)}
   function stop() {owner.current?.session.cancel(); setPending(null); clearError()}
@@ -73,10 +74,10 @@ export function useChatVoice(input: {
     const entry = ready(); if (!entry) return
     const message = current.current.messages.find(item => item.messageId === messageId && item.role === 'character'
       && item.supersededBySequence == null && (item.audienceKeys == null || item.audienceKeys.includes(current.current.playerKey)))
-    if (!message) {entry.session.cancel(); setLocalError({key: identity, text: '这条消息已不可朗读，请选择当前可见的角色消息。'}); return}
-    if (message.text.length > VOICE_MAX_TEXT) {entry.session.cancel(); setLocalError({key: identity, text: `这条消息超过单次朗读的 ${VOICE_MAX_TEXT} 字上限，请继续阅读完整文字。`}); return}
+    if (!message) {entry.session.cancel(); setLocalError({key: identity, text: new ProjectCopyText('/source_e63c691e56fa5c176d28310e', '这条消息已不可朗读，请选择当前可见的角色消息。')}); return}
+    if (message.text.length > VOICE_MAX_TEXT) {entry.session.cancel(); setLocalError({key: identity, text: new ProjectCopyText('/source_44d0977848c78bcbad7e4197', `这条消息超过单次朗读的 ${VOICE_MAX_TEXT} 字上限，请继续阅读完整文字。`, { p0: VOICE_MAX_TEXT })}); return}
     const selectedVoice = chatRoleVoiceV1(device.preferences, input.voiceScopeKey, message.speakerKey)
-    if (selectedVoice && !voices.some(voice => voice.voiceURI === selectedVoice)) {entry.session.cancel(); setLocalError({key: identity, text: '此设备已找不到所选音色，请重新选择。'}); return}
+    if (selectedVoice && !voices.some(voice => voice.voiceURI === selectedVoice)) {entry.session.cancel(); setLocalError({key: identity, text: new ProjectCopyText('/source_737fd3a02dc7f146b3c2ede6', '此设备已找不到所选音色，请重新选择。')}); return}
     clearError(); entry.speakingId = messageId; entry.speakingText = message.text
     void entry.session.speak(message.text, {...DEFAULT_COMPANION, browserVoice: selectedVoice}, getLang())
   }
@@ -88,9 +89,9 @@ export function useChatVoice(input: {
   function confirmTranscript() {
     if (!ready() || !transcript) return
     if (current.current.onConfirmTranscript(transcript)) {setPending(null); clearError()}
-    else setLocalError({key: identity, text: '输入框暂时无法接收这段文字；请检查草稿状态或缩短输入后再确认。'})
+    else setLocalError({key: identity, text: new ProjectCopyText('/source_56078710d41f6a02a7d4b2ee', '输入框暂时无法接收这段文字；请检查草稿状态或缩短输入后再确认。')})
   }
-  return {state, transcript, error, preferencesError: device.error, voices, volume, speakingId: loaded.key === identity ? loaded.speakingId : null,
+  return {state, transcript, error, preferencesError: device.errorCopy?.formatNative(lang) ?? device.error, voices, volume, speakingId: loaded.key === identity ? loaded.speakingId : null,
     available: !!ready(), speak, listen, confirmTranscript, stop,
     finish: () => ready()?.session.finish(), pause: () => ready()?.session.pause(), resume: () => {void ready()?.session.resume()},
     setVolume: (value: number) => {if (Number.isFinite(value) && value >= 0 && value <= 1) setDevice(saveChatVoicePreferenceV1(device, {volume: value}))},

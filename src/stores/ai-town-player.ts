@@ -1,3 +1,4 @@
+import { preserveProjectUiMessage, type ProjectUiMessage } from '../i18n/project-message-state'
 import { getLang } from '../i18n'
 import { prepareProjectCopyLocale } from '../i18n/project-copy'
 import { formatProjectCopyText as formatTownText } from '../i18n/project-copy-value'
@@ -45,7 +46,7 @@ import { EMPTY_PRODUCT_RUNTIME_STATE } from '../lib/types'
 export interface AiTownLibraryItemV1 {
   release: ProductRelease
   manifest: AiTownProductRuntimePackageV1 | null
-  error: string
+  error: ProjectUiMessage
 }
 
 interface AiTownPlayerStoreV1 {
@@ -61,7 +62,7 @@ interface AiTownPlayerStoreV1 {
   busy: boolean
   generatingRunId: number | null
   directorRunId: number | null
-  error: string
+  error: ProjectUiMessage
   load(scope: WorkspaceScope, worldGroupId: number | null, initialSessionId?: number | null): Promise<void>
   select(sessionId: number | null): Promise<void>
   start(productReleaseId: number): Promise<number>
@@ -90,7 +91,7 @@ async function readLibrary(scope: WorkspaceScope): Promise<AiTownLibraryItemV1[]
       if (parseAnyProductReleaseManifest(release.manifestJson).productType !== 'ai-town') continue
       result.push({ release, manifest: parseAiTownProductReleaseManifest(release.manifestJson), error: '' })
     } catch (reason) {
-      if (release.productType === 'ai-town') result.push({ release, manifest: null, error: reason instanceof Error ? reason.message : String(reason) })
+      if (release.productType === 'ai-town') result.push({ release, manifest: null, error: preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason)) })
     }
   }
   return result
@@ -152,7 +153,7 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
     set({ busy: true, error: '' })
     try { return await operation() }
     catch (reason) {
-      set({ error: reason instanceof Error ? reason.message : String(reason) })
+      set({ error: preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason)) })
       throw reason
     } finally { set({ busy: false, generatingRunId: null, directorRunId: null }) }
   }
@@ -182,7 +183,7 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
         || get().scope?.workId !== scope.workId || get().worldGroupId !== worldGroupId
       set({ scope, worldGroupId, loading: true, error: '', ...(changed ? { selectedSessionId: null } : {}) })
       try { await reload(initialSessionId === undefined ? undefined : initialSessionId) }
-      catch (reason) { set({ error: reason instanceof Error ? reason.message : String(reason) }) }
+      catch (reason) { set({ error: preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason)) }) }
       finally { set({ loading: false }) }
     },
     select: async selectedSessionId => {
@@ -190,7 +191,7 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
       try {
         if (selectedSessionId == null) set({ runtimeState: structuredClone(EMPTY_PRODUCT_RUNTIME_STATE), events: [], checkpoints: [] })
         else await refresh()
-      } catch (reason) { set({ error: reason instanceof Error ? reason.message : String(reason) }) }
+      } catch (reason) { set({ error: preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason)) }) }
       finally { set({ loading: false }) }
     },
     start: async productReleaseId => withBusy(async () => {

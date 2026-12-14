@@ -1,3 +1,5 @@
+import { useTranslation } from '../../i18n'
+import { preserveProjectUiMessage, projectUiMessageText, useProjectMessageState } from '../../i18n/project-message-state'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
@@ -58,6 +60,7 @@ export default function CharacterInteractionPanel(props: {
   onSessionSelected?: (id:number|null)=>void
   initialSessionId?: number | null
 }) {
+  const { lang } = useTranslation()
   const sfProjectCopy3 = useSfProjectCopy3()
 
   const sfProjectCopy2 = useSfProjectCopy2()
@@ -77,7 +80,7 @@ export default function CharacterInteractionPanel(props: {
   const message = composer.text
   const [checkpointName, setCheckpointName] = useState('')
   const [branchTitle, setBranchTitle] = useState('')
-  const [localError, setLocalError] = useState('')
+  const [localError, setLocalError] = useProjectMessageState('')
   const [participantKey, setParticipantKey] = useState('')
   const [pacingChoice, setPacingChoice] = useState<{sessionId: number; limit: number} | null>(null)
   const [schedulingMode, setSchedulingMode] = useState<ChatSchedulingModeV1>('manual')
@@ -149,11 +152,11 @@ export default function CharacterInteractionPanel(props: {
       return true
     },
   })
-  const error = localError || store.error
+  const error = localError || projectUiMessageText(store.error, lang)
 
   const run = async (action: () => Promise<void>) => {
     setLocalError('')
-    try { await action() } catch (reason) { setLocalError(reason instanceof Error ? reason.message : String(reason)) }
+    try { await action() } catch (reason) { setLocalError(preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason))) }
   }
 
   const send = async () => {
@@ -237,7 +240,7 @@ export default function CharacterInteractionPanel(props: {
         {editPlan && story && editPlan.sessionId === selected.id && <MessageEditPreview key={`${editPlan.messageId}:${editPlan.mode ?? 'edit'}`} plan={editPlan} disabled={store.busy || store.loading} maxCharacters={editPlan.role === 'player' ? 12000 : story.permissions.maxActionCharacters} onCancel={() => setEditPlan(null)} onConfirm={text => void run(async () => {await store.forkMessageEdit(editPlan, text); setEditPlan(null)})} />}
         {story?.pendingEdit && <PendingMessageEdit key={`${selected.id}:${story.pendingEdit.sourceMessageId}:${story.pendingEdit.requestedSequence}`} draft={story.pendingEdit} disabled={store.busy || store.loading} canApply={!store.pendingNarrativeRunIds.length && (story.pendingEdit.role === 'player' || aiReady)} maxCharacters={story.pendingEdit.role === 'player' ? 12000 : story.permissions.maxActionCharacters} onApply={text => void run(async () => {await store.applyMessageEdit(text, resolved.config)})} onCancel={() => void run(async () => {await store.cancelMessageEdit()})} />}
 
-        {historyPlan && story && historyPlan.edit.sessionId === selected.id && <NarrativeHistoryOptions plan={historyPlan} names={Object.fromEntries([[interaction.playerKey, '你'], ...interaction.profiles.map(profile => [profile.participantKey, profile.name])])} disabled={store.busy || store.loading} onCancel={() => setHistoryPlan(null)} onChoose={key => void run(async () => {await store.forkHistoricalOption(historyPlan, key); setHistoryPlan(null)})} />}
+        {historyPlan && story && historyPlan.edit.sessionId === selected.id && <NarrativeHistoryOptions plan={historyPlan} names={Object.fromEntries([[interaction.playerKey, sfProjectCopy.text('/source_b759182aa16e08708bd19acb')], ...interaction.profiles.map(profile => [profile.participantKey, profile.name])])} disabled={store.busy || store.loading} onCancel={() => setHistoryPlan(null)} onChoose={key => void run(async () => {await store.forkHistoricalOption(historyPlan, key); setHistoryPlan(null)})} />}
         {store.narrativeOptions.map(candidate => <NarrativeOptions key={candidate.runId} candidate={candidate} disabled={store.busy || store.loading} onChoose={key => void run(async () => {await store.selectNarrativeOption(candidate.runId, key)})} onCancel={() => void run(async () => {await store.cancelPendingRun(candidate.runId)})} />)}
 
         {<section data-section="chat" className="rounded-lg border border-border bg-bg-surface"><div className="chat-conversation-header flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3"><div className="flex items-center gap-2 text-sm font-semibold"><MapPin className="h-4 w-4 text-accent" />{scene?.title ?? <SfProjectMessage2 id="/source_b53654e6b37c7c8f592a93c6" />}<span className="text-xs font-normal text-text-muted">· {scene?.activeParticipantKeys.map(key => interaction.profiles.find(item => item.participantKey === key)?.name ?? key).join('、')}</span></div><div className="flex items-center gap-4"><ChatMedia media={media} open={mediaOpen} panelId={mediaPanelId} onToggle={() => setMediaOpen(current => !current)} /><ChatVoiceControls voice={voice} profiles={interaction.profiles}/><details className="text-[10px] text-text-muted"><summary className="cursor-pointer"><SfProjectMessage id="/source_d7a3eee5b90316d12eae7d4f" /></summary><span><SfProjectMessage id="/source_be8a4d271d6c6a9aecaaa0fe" params={{p0: (interaction.remainingDirectorBudget), p1: (scene?.playerTurns ?? 0), p2: (scene?.maxTurns ?? '—')}} /></span></details></div></div>

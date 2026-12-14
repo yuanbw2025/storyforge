@@ -38,8 +38,8 @@ export default function CharacterCardImport({disabled, onImport}: {disabled: boo
       <p><SfProjectMessage id="/source_bba26bbb7effe4bdaff5037f" /></p>
       {preview.origin.creatorNotes && <details><summary><SfProjectMessage id="/source_a3e9cb78732d16e954abbb4e" /></summary><p className="whitespace-pre-wrap break-words">{preview.origin.creatorNotes}</p></details>}
       <dl className="space-y-3">{[
-        ['姓名 → 姓名', preview.name], ['description → 经历与目标', preview.background],
-        ['personality → 性格与顾虑', preview.personality], ['mes_example → 说话方式参考', preview.voice],
+        [sfProjectCopy.text('/source_deeb80ae545c9849b17b32fd'), preview.name], [sfProjectCopy.text('/source_5dcf5633e48be16394a29645'), preview.background],
+        [sfProjectCopy.text('/source_070d4ebb790338a4677f052e'), preview.personality], [sfProjectCopy.text('/source_6d5ee0729fa07374813f6cf1'), preview.voice],
       ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded border border-border p-2">{value || <SfProjectMessage2 id="/source_2f8267a89ad55e6b6ccc4831" />}</dd></div>)}</dl>
       {preview.scenario && <details><summary><SfProjectMessage id="/source_8d275295bb9b42d45053d5dd" /></summary><p className="whitespace-pre-wrap break-words">{preview.scenario}</p></details>}
       <p><SfProjectMessage id="/source_dea0a23b4b89aaa36fae4ee8" /></p>

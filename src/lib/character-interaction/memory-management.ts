@@ -5,15 +5,13 @@ import {hasChatMemoryContentReviewV1} from './memory-review-contract'
 import {interactionMessageVisibleTo} from './message-visibility'
 import {changeChatMemoryUse, correctChatMemory, readProductRuntimeState, readProductRuntimeStateVersion, resolveInteractionMemory} from './runtime-api'
 
-export const CHAT_MEMORY_KIND_LABELS = {'scene-summary': '场景摘要', 'key-memory': '共同经历', commitment: '承诺', secret: '秘密', conflict: '冲突', gift: '礼物'} as const
-export const CHAT_MEMORY_STATUS_LABELS = {proposed: '待确认', accepted: '使用中', disabled: '已停用', revoked: '已撤回', rejected: '已拒绝', superseded: '已被修正'} as const
-
 function sharedMessage(state: CharacterInteractionRuntimeState, participantKey: string, sequence: number) {
   return state.messages.find(m => m.eventSequence === sequence && interactionMessageVisibleTo(m, state.playerKey) && interactionMessageVisibleTo(m, participantKey))
 }
 function sourceView(state: CharacterInteractionRuntimeState, message: CharacterInteractionRuntimeState['messages'][number]) {
   return {messageId: message.messageId, sequence: message.eventSequence, text: message.text,
-    speaker: message.speakerKey === state.playerKey ? '你' : state.profiles.find(p => p.participantKey === message.speakerKey)?.name ?? '场景消息',
+    fromPlayer: message.speakerKey === state.playerKey,
+    speaker: state.profiles.find(p => p.participantKey === message.speakerKey)?.name,
     replaced: message.supersededBySequence != null}
 }
 
@@ -24,7 +22,7 @@ export function chatMemoryPlayerViewV1(state: CharacterInteractionRuntimeState, 
   if (!sources.length || sources.some(s => !s)) return null
   const reviewed = hasChatMemoryContentReviewV1(state, memory)
   return {memoryId: memory.memoryId, participantKey: memory.participantKey,
-    participantName: state.profiles.find(p => p.participantKey === memory.participantKey)?.name ?? '角色',
+    participantName: state.profiles.find(p => p.participantKey === memory.participantKey)?.name,
     kind: memory.kind, status: memory.status,
     content: memory.authorship === 'player-correction' || reviewed ? memory.content : null,
     authoredByPlayer: memory.authorship === 'player-correction', reviewed,
