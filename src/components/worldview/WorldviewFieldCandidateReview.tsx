@@ -21,6 +21,20 @@ import { worldviewTargetTextV2 } from '../../lib/agent/worldview-field-v2-contra
 import { compareWorldviewTextBlocksV1, WORLDVIEW_TEXT_COMPARISON_VERSION_V1, type WorldviewTextBlockStatusV1 } from '../../lib/agent/worldview-text-comparison'
 import CandidateMarkdownField from '../agent/CandidateMarkdownField'
 
+const compositionMessage = new SfProjectCopyError('/source_ebea03127f35bb9f0f46291e', '正在组合输入，请先完成输入或放弃本次修改。')
+function invalidObject(detail: string) {
+  return new SfProjectCopyError('/source_1f2bf0ff978689d098bdd34d', `对象 JSON 无效：${detail}`, { p0: detail })
+}
+const invalidObjectPrefix = invalidObject('').message
+
+// The two editor versions report the same fixed UI diagnostics. The callback
+// remains string-based for compatibility and never receives translated input.
+export function worldviewEditDiagnostic(error: string) {
+  if (error === compositionMessage.message) return compositionMessage
+  if (error.startsWith(invalidObjectPrefix)) return invalidObject(error.slice(invalidObjectPrefix.length))
+  return undefined
+}
+
 export interface WorldviewReviewViewV1 {
   version: 'worldview-review-view-v1'; status: 'verified' | 'unknown'; generation: number; sessionKey: string
   projectId: number; worldId: number; workId: number; worldGroupId: number | null; field: string
@@ -164,7 +178,7 @@ function WorldviewFieldCandidateReviewV1({candidate,busy,visibleDraft,onUpdate,o
       else {if(!parsed)throw new SfProjectCopyError("/source_15580efdbd9e71ec17e5f194", '候选编辑类型未确定。');const value=typeof parsed.value==='string'?raw:JSON.parse(raw);content=JSON.stringify({...parsed,value},null,2)}
       const validated=parseWorldviewFieldCandidateDraft(content)
       if(validated.field!==(candidate.payload.worldviewField??parsed?.field))throw new SfProjectCopyError("/source_a4dbc67c94d72f74e2ab2f4b", '不能修改候选对应的世界字段。')
-    }catch(error){content=null;target.issued={content:null,raw,kind:target.kind};onInvalidEdit?.(raw,error instanceof SyntaxError?`对象 JSON 无效：${error.message}`:error instanceof Error?error.message:String(error))}
+    }catch(error){content=null;target.issued={content:null,raw,kind:target.kind};onInvalidEdit?.(raw,error instanceof SyntaxError?invalidObject(error.message).message:error instanceof Error?error.message:String(error))}
     if(content!==null){target.issued={content,raw,kind:target.kind};onUpdate(content,raw)}
     if(target.tailPending){target.tailDuplicate=raw;target.compositionActive=false;target.tailPending=false;compositionOwner.current=null;notify(target)}
     target.pendingTail=null;redraw(value=>value+1)
@@ -179,7 +193,7 @@ function WorldviewFieldCandidateReviewV1({candidate,busy,visibleDraft,onUpdate,o
       if(!allowed())return
       activeSession.compositionActive=true;activeSession.tailPending=true;compositionOwner.current=activeSession;notify(activeSession)
       activeSession.issued={content:null,raw:event.currentTarget.value,kind:activeSession.kind}
-      onInvalidEdit?.(event.currentTarget.value,'正在组合输入，请先完成输入或放弃本次修改。');redraw(value=>value+1)
+      onInvalidEdit?.(event.currentTarget.value,compositionMessage.message);redraw(value=>value+1)
     },
     onCompositionEndCapture:()=>{const target=compositionOwner.current;if(target){target.compositionActive=false;target.tailPending=true;notify(target)}},
     onInputCapture:(event:FormEvent<HTMLTextAreaElement>)=>{
@@ -192,7 +206,7 @@ function WorldviewFieldCandidateReviewV1({candidate,busy,visibleDraft,onUpdate,o
         // value before CTextarea reads the actual composition text in bubble.
         // The parent action fence was already set synchronously at start.
         if(compositionDraftTimer.current!==null)clearTimeout(compositionDraftTimer.current)
-        compositionDraftTimer.current=setTimeout(()=>{compositionDraftTimer.current=null;if(target===activeSession&&allowed()&&target.compositionActive&&compositionOwner.current===target&&target.pendingTail===raw){target.raw=raw;target.issued={content:null,raw,kind:target.kind};onInvalidEdit?.(raw,'正在组合输入，请先完成输入或放弃本次修改。')}},0)}
+        compositionDraftTimer.current=setTimeout(()=>{compositionDraftTimer.current=null;if(target===activeSession&&allowed()&&target.compositionActive&&compositionOwner.current===target&&target.pendingTail===raw){target.raw=raw;target.issued={content:null,raw,kind:target.kind};onInvalidEdit?.(raw,compositionMessage.message)}},0)}
     },onChange:(event:React.ChangeEvent<HTMLTextAreaElement>)=>input(event.target.value),
   }
   const remember=()=>{const element=editor.current;if(element)selection.current={start:element.selectionStart,end:element.selectionEnd,direction:element.selectionDirection,top:element.scrollTop,left:element.scrollLeft}}
@@ -293,14 +307,14 @@ function WorldviewFieldCandidateReviewMainV2({
     ? (draft: string) => parseWorldviewFieldCandidateDraftV2(draft, { preserveText: true })
     : parseWorldviewFieldCandidateDraft, [isV2])
   const [frozenBaseline,setFrozenBaseline] = useState<WorldviewFieldCopilotSnapshot|null>(null)
-  const [baselineError,setBaselineError] = useState<string|null>(null)
+  const [baselineError,setBaselineError] = useState<{ cause?: Error } | null>(null)
   useEffect(() => {
     let active = true
     setFrozenBaseline(null);setBaselineError(null)
     if (isV2 && candidate.payload.workspaceScope && isWorkAgentRunScopeV1(candidate.payload.workspaceScope) && candidate.payload.runId != null) {
       void import('../../lib/agent/run/worldview-field-v2-durable').then(module => module.restoreWorldviewFieldMasterV2(
         { ...candidate.payload.workspaceScope!, workId: candidate.payload.workspaceScope!.workId! },candidate.payload.runId!)).then(read => {if(active)setFrozenBaseline(read.baseline)})
-        .catch(error => {if(active)setBaselineError(error instanceof Error?error.message:'原稿读取失败。')})
+        .catch(error => {if(active)setBaselineError(error instanceof Error ? { cause: error } : {})})
     }
     return () => {active=false}
   },[isV2,candidate.payload.runId,candidate.event.id,candidate.payload.workspaceScope])
@@ -397,13 +411,13 @@ function WorldviewFieldCandidateReviewMainV2({
       if (field && validated.field !== field) throw new SfProjectCopyError("/source_a4dbc67c94d72f74e2ab2f4b", '不能修改候选对应的世界字段。')
     } catch (cause) {
       const detail = cause instanceof Error ? cause.message : String(cause)
-      onInvalidEdit?.(raw, cause instanceof SyntaxError ? `对象 JSON 无效：${detail}` : detail)
+      onInvalidEdit?.(raw, cause instanceof SyntaxError ? invalidObject(detail).message : detail)
       return
     }
     onUpdate(content, raw)
   }
 
-  const compositionError = '正在组合输入，请先完成输入或放弃本次修改。'
+  const compositionError = compositionMessage.message
   const editEvents = {
     onCompositionStartCapture: (event: CompositionEvent<HTMLTextAreaElement>) => {
       composing.current = true
@@ -427,7 +441,7 @@ function WorldviewFieldCandidateReviewMainV2({
       lengthNotice = <p role="status" className="text-xs text-text-secondary">{t('lengthMeasured', {final:formatNumber(lang,measured.finalWords),additional:formatNumber(lang,measured.additionalWords),measured:formatNumber(lang,measured.measuredWords),status:t(measured.status === 'automatic' ? 'length_automatic' : measured.status === 'within' ? 'length_within' : 'length_outside')})}</p>
     } catch { lengthNotice = <p role="status" className="text-xs text-warning">{t('objectIncomplete')}</p> }
   }
-  const evidenceNotice = <>{lengthNotice}{baselineError && <MasterFailure error={baselineError} message={t('baselineReadFailed')} className="text-xs text-error" />}</>
+  const evidenceNotice = <>{lengthNotice}{baselineError && <MasterFailure cause={baselineError.cause} message={t('baselineReadFailed')} className="text-xs text-error" />}</>
   if (!parsed) {
     return (
       <div className="space-y-2">

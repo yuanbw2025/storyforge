@@ -1,3 +1,4 @@
+import { CandidateDraftSyncErrorV1 } from '../../lib/agent/candidate-draft-coordinator'
 import AuthorLengthControl, { AuthorLengthProgress } from '../shared/AuthorLengthControl'
 import { getLang, useTranslation } from '../../i18n'
 import { formatNumber } from '../../i18n/format'
@@ -20,7 +21,7 @@ import {
 import type { FieldGenerationMode } from '../../lib/ai/field-generation-context'
 import type { Project } from '../../lib/types'
 import HarnessEvidencePanel from '../agent/HarnessEvidencePanel'
-import WorldviewFieldCandidateReview, { isWorldviewReviewViewV1, worldviewReviewSessionKeyV1, worldviewEditorSessionKeyV1, readWorldviewEditorSessionKeyV1, type WorldviewReviewViewV1, type WorldviewEditorCompositionV1 } from './WorldviewFieldCandidateReview'
+import WorldviewFieldCandidateReview, { worldviewEditDiagnostic, isWorldviewReviewViewV1, worldviewReviewSessionKeyV1, worldviewEditorSessionKeyV1, readWorldviewEditorSessionKeyV1, type WorldviewReviewViewV1, type WorldviewEditorCompositionV1 } from './WorldviewFieldCandidateReview'
 import CandidateSaveFeedback from '../agent/CandidateSaveFeedback'
 import { db } from '../../lib/db/schema'
 import { assertRecordInScope } from '../../lib/workspace/scope'
@@ -166,6 +167,12 @@ export default function WorldviewAgentControls({
   const pendingFieldLabel = otherFieldCandidate ? masterCandidateLabelV1(lang,otherFieldCandidate.payload) : otherPendingWorldviewLabel ?? ''
   const candidateEventId = candidate?.event.id
   const visibleDraft = copilot.readVisibleCandidateDraft(candidateEventId)
+  const editIssue = visibleDraft?.status === 'blocked' && visibleDraft.error
+    ? worldviewEditDiagnostic(visibleDraft.error) : undefined
+  const failure = editIssue && copilot.errorCause instanceof CandidateDraftSyncErrorV1
+    && copilot.errorCause.cause instanceof Error && copilot.errorCause.cause.message === editIssue.message
+    ? new CandidateDraftSyncErrorV1(copilot.errorCause.key, editIssue)
+    : editIssue && copilot.error === editIssue.message ? editIssue : copilot.errorCause
   const legacyReview = candidate?.payload.skillId === 'world-origin.worldview-field'
   const legacyFence = useLegacyWorldviewReviewFence({field,project,activeGroupId,copilot,candidate:legacyReview?candidate:undefined,hasDraft:!!visibleDraft})
   const candidateBlocked = legacyReview ? legacyFence.candidateBlocked : copilot.busy
@@ -260,7 +267,7 @@ export default function WorldviewAgentControls({
       )}
 
       {copilot.error && (
-        <MasterFailure error={copilot.error} cause={copilot.errorCause} className="rounded border border-error/30 bg-error/5 px-3 py-2 text-xs text-error" />
+        <MasterFailure error={copilot.error} cause={failure} className="rounded border border-error/30 bg-error/5 px-3 py-2 text-xs text-error" />
       )}
 
       {!copilot.busy && copilot.endableWorldviewRun && !copilot.pendingCandidates.length && <div className="rounded border border-warning/30 bg-warning/5 px-3 py-2 text-xs">
@@ -337,7 +344,7 @@ export default function WorldviewAgentControls({
           {visibleDraft && (
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
               {visibleDraft.error
-                ? <MasterFailure error={visibleDraft.error} message={t('candidateEditFailed')} className="text-error" />
+                ? <MasterFailure error={visibleDraft.error} cause={editIssue} message={editIssue ? undefined : t('candidateEditFailed')} className="text-error" />
                 : <p role="status" className="text-text-muted">{t(visibleDraft.status === 'discarding' ? 'readingSaved' : 'savingEdits')}</p>}
               <button type="button" className="text-text-secondary underline disabled:opacity-50"
                 disabled={candidateBlocked || visibleDraft.status === 'discarding'}

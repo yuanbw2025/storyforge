@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import CandidateDraftEditor from '../../src/components/agent/CandidateDraftEditor'
+import { ProjectCopyDiagnosticError, ProjectCopyText } from '../../src/i18n/project-copy-value'
 import MasterFailure from '../../src/components/agent/MasterFailure'
 import LongformAgentProgress from '../../src/components/longform/LongformAgentProgress'
 import CreativeArtifactSummary from '../../src/components/agent/CreativeArtifactSummary'
@@ -105,6 +106,21 @@ it.each(SUPPORTED_LOCALES)('%s fills a native next-step request only on explicit
   const next = SUPPORTED_LOCALES[(SUPPORTED_LOCALES.indexOf(locale) + 1) % SUPPORTED_LOCALES.length]
   await act(async () => { await changeLanguage(next) })
   expect(request).toHaveBeenCalledTimes(1); expect(reader).toHaveBeenCalledTimes(reads); expect(await snapshot()).toBe(before)
+})
+
+it('keeps a separate software error detail collapsed and re-renders it in the selected language', async () => {
+  const error = new ProjectCopyDiagnosticError(new ProjectCopyText('/source_1f2bf0ff978689d098bdd34d',
+    '对象 JSON 无效：detail {keep}', { p0: 'detail {keep}' }))
+  for (const locale of SUPPORTED_LOCALES) {
+    await act(async () => {
+      await changeLanguage(locale)
+      root.render(<MasterFailure cause={error} message={displayMasterUI(locale, 'operationFailed')} />)
+    })
+    expect(host.querySelector('details')?.open).toBe(false)
+    expect(host.querySelector('details p')?.textContent).toBe(error.formatNative(locale))
+    expect(host.textContent).toContain('detail {keep}')
+    if (locale !== 'zh-CN') expect(host.textContent).not.toContain('对象 JSON 无效')
+  }
 })
 
 it.each(SUPPORTED_LOCALES)('%s renders owned error identities natively and retains an unknown identical diagnostic only in collapsed details', async locale => {
