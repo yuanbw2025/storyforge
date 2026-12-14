@@ -3257,7 +3257,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     mediaAndFallbacksReviewed: zh ? '我已检查媒资和回退表现' : 'I reviewed media and fallback behavior',
     allObservedProblemsReported: zh ? '我已记录试玩遇到的问题' : 'I reported every problem found during play',
     personallyPlayedAllRoutes: zh ? '我亲手完成了所选路线' : 'I personally played every selected route',
-    noAutomationOrModelProxy: zh ? '我亲自完成了本次试玩或核验' : 'I personally completed the playtest or verification',
+    noAutomationOrModelProxy: zh ? '我亲自完成了本次试玩或核验，没有让脚本、测试样本或模型代替我判断。' : 'I completed the playtest or verification myself. No script, test fixture or model made the judgment for me.',
     freeInputActuallyTested: zh ? '我实际测试了自由输入' : 'I tested free input during play',
     reviewCalibration: zh ? '我确认本次独立质量校准' : 'I authorize this independent quality calibration',
     repairedBehaviorRetested: zh ? '我已复测修复后的行为' : 'I retested the repaired behavior',
@@ -3957,7 +3957,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <label className="flex items-start gap-2">
         <input type="checkbox" disabled={!creatorImagesComplete} checked={visualInspectionConfirmed}
           onChange={event => setVisualInspectionConfirmed(event.currentTarget.checked)} />
-        <span>{zh ? '我已亲自查看全部图片，核对角色一致性并确认每张图的判断。' : 'I personally viewed every image, checked character consistency and confirmed each decision.'}</span>
+        <span>{zh ? '我已亲自查看全部图片，核对角色一致性并确认每张图的判断，未使用自动化工具或模型代签。' : 'I personally viewed every image, checked character consistency and confirmed each decision. No automation or model signed off for me.'}</span>
       </label>
     </fieldset>}
     {creatorMedia && <fieldset className="mt-2 space-y-2 text-sm">

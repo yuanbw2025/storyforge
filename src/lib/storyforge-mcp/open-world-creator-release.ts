@@ -8,7 +8,7 @@ import {
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { hashMcpFile } from './attachments'
 import { assertWorkspaceCommitAuthority, McpActionError, type McpAuthorization } from './authorization'
-import { requireOwnedCreatorBuild, requireReadableCreatorBuild } from './open-world-creator-build'
+import { creatorReviewConflict, requireOwnedCreatorBuild, requireReadableCreatorBuild } from './open-world-creator-build'
 import { recoverMcpProductPublication } from './production'
 
 type Owner = WorkspaceOwnershipResolution
@@ -19,7 +19,8 @@ export async function readMcpOpenWorldCreatorQuality(owner: Owner, input: Build 
   await requireReadableCreatorBuild(owner, input)
   const workspace = await readTextOpenWorldCreatorQualityWorkspaceV1({ scope: owner.scope,
     productionId: input.productionId, expectedBuildId: input.buildId })
-    .catch(() => { throw new McpActionError('conflict', 'The current Creator Build has no verified assembly for quality review.') })
+    .catch(() => creatorReviewConflict(owner, input,
+      new McpActionError('conflict', 'The current Creator Build has no verified assembly for quality review.')))
   const blob = new Blob([JSON.stringify(workspace)], { type: 'application/json' })
   const snapshotHash = await hashMcpFile(blob, signal)
   if (input.snapshotHash !== undefined && input.snapshotHash !== snapshotHash) {
@@ -44,7 +45,11 @@ async function prepareMcpCreatorPublication(owner: Owner, input: Build) {
   await requireOwnedCreatorBuild(owner, input)
   const prepared = await prepareTextOpenWorldCreatorReleaseV1({ scope: owner.scope,
     productionId: input.productionId, expectedBuildId: input.buildId })
-    .catch(() => { throw new McpActionError('conflict', 'The current Creator Build has not passed native publication review.') })
+    .catch(() => {
+      throw new McpActionError('conflict', 'StoryForge could not verify publication readiness for this Build. '
+        + 'Check storyforge_open_world_creator_quality first. To review blockers, request storyforge_open_world_creator_quality_read '
+        + 'with the current snapshotHash and author approval.')
+    })
   const { title, releaseVersion, adoptionIntentHash, intent, creatorRelease, mediaAssetKeys } = prepared
   const preview = { productionId: input.productionId, buildId: intent.buildId, title, releaseVersion, adoptionIntentHash,
     buildNumber: intent.buildNumber, packageHash: intent.packageHash, manifestHash: intent.manifestHash,

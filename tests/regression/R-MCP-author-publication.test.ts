@@ -1,13 +1,36 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { creatorReleaseAuthorizationNonceHash, validateTextOpenWorldCreatorReleaseAuthorizationV1 } from '../../src/lib/open-world/creator-release-contract'
+import * as service from '../../src/lib/product-production/service'
 import * as adoption from '../../src/lib/product-production/adoption'
 import { McpApplication } from '../../src/lib/storyforge-mcp/application'
 import { McpAuthorWindow } from '../../src/lib/storyforge-mcp/author-window'
-import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
+import { prepareMcpGrant, readAuthorizedWorkspace } from '../../src/lib/storyforge-mcp/authorization'
+import { readMcpCreatorVisualReview } from '../../src/lib/storyforge-mcp/open-world-creator-visual'
+import { readMcpOpenWorldCreatorQuality } from '../../src/lib/storyforge-mcp/open-world-creator-release'
 import { seedMcpCreatorPreview } from '../helpers/mcp-authored-world'
 
 afterEach(() => { vi.restoreAllMocks(); db.close() })
+
+it('only suggests import recovery for the matching Build and never revalidates on read', async () => {
+  await db.open()
+  const { projectId, productionId, buildId } = await seedMcpCreatorPreview()
+  const auth = { ...await prepareMcpGrant('workspace-author', projectId), signal: new AbortController().signal, expiresAt: Date.now() + 60_000 }
+  const owner = await readAuthorizedWorkspace(auth)
+  const target = { productionId, buildId }
+  const restore = vi.spyOn(service, 'recoverImportedProductProductionProofsV1')
+  const progress = await service.readProductProductionProgressV1({ scope: owner.scope, productionId })
+  const read = vi.spyOn(service, 'readProductProductionProgressV1')
+  const imported = { ...progress, terminal: false, importedProofRecoveryRequired: true }
+  read.mockResolvedValue({ ...imported, buildId: buildId + 1 })
+  await expect(readMcpCreatorVisualReview(owner, target)).rejects.toThrow('Review the exact current Creator images')
+  read.mockResolvedValue(imported)
+  await expect(readMcpCreatorVisualReview(owner, target)).rejects.toThrow('revalidate-import')
+  await expect(readMcpOpenWorldCreatorQuality(owner, target, auth.signal)).rejects.toThrow('revalidate-import')
+  read.mockResolvedValue({ ...progress, importedProofRecoveryRequired: false })
+  await expect(readMcpOpenWorldCreatorQuality(owner, target, auth.signal)).rejects.toThrow('no verified assembly')
+  expect(restore).not.toHaveBeenCalled()
+}, 45_000)
 
 it('binds Creator publication to the current author, four acknowledgements and one operation, stopping before the native transaction', async () => {
   await db.open()
@@ -21,7 +44,10 @@ it('binds Creator publication to the current author, four acknowledgements and o
   const app = new McpApplication(auth, actor, vi.fn(), vi.fn(), vi.fn(), { start: vi.fn() })
   try {
     const preview = () => app.dispatch('storyforge_open_world_creator_release_preview', target)
-    expect((await preview()).state).toBe('conflict')
+    const blocked = await preview()
+    expect(blocked).toMatchObject({ state: 'conflict',
+      message: expect.stringContaining('storyforge_open_world_creator_quality_read') })
+    expect(blocked).not.toHaveProperty('result')
     // The fixture lacks production quality evidence. Exercise the handoff in isolation,
     // intercept the transaction, and require that the application never claims success.
     const hash = (n: number) => n.toString(16).repeat(64)

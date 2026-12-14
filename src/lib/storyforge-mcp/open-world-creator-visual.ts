@@ -8,7 +8,7 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
 import { productMediaFilename } from './attachments'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
-import { requireOwnedCreatorBuild, requireReadableCreatorBuild } from './open-world-creator-build'
+import { creatorReviewConflict, requireOwnedCreatorBuild, requireReadableCreatorBuild } from './open-world-creator-build'
 
 type Owner = WorkspaceOwnershipResolution
 type Inspect = McpToolArguments['storyforge_open_world_creator_visual_review']
@@ -20,7 +20,8 @@ const changed = () => new McpActionError('conflict', 'Review the exact current C
 async function visualWorkspace(owner: Owner, input: Inspect & { assetsHash?: string }) {
   await requireReadableCreatorBuild(owner, input)
   const current = await readTextOpenWorldVisualReviewWorkspaceV1({ scope: owner.scope,
-    productionId: input.productionId, buildId: input.buildId }).catch(() => { throw changed() })
+    productionId: input.productionId, buildId: input.buildId })
+    .catch(() => creatorReviewConflict(owner, input, changed()))
   if (input.assetsHash !== undefined && input.assetsHash !== current.consistency.assetsHash) throw changed()
   return current
 }

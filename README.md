@@ -268,6 +268,10 @@ MCP 作品库可以查找作者自己的长篇、短篇、改编、漫剧、独�
 
 **核对自建开放世界的图片**时，先用 `storyforge_open_world_creator_media_workspace` 选定槽位。调用 `storyforge_open_world_creator_media_stage` 后，作者在本机选择原图，核对槽位并确认导入。客户端用操作 ID 和内容哈希准备整组替换。导入原图、授权替换和逐图审查各自独立。逐图审查须在当前授权窗口逐一打开原图，再由作者确认。
 
+**导入自建开放世界后**，重新授权导入所得的工作区，用 `storyforge_product_production_list` 和 `storyforge_product_production_get` 找到当前制作与版本。用 `storyforge_product_production_progress` 查看复验状态。如果 `importedProofRecoveryRequired` 为真，请从制作记录取 `stateRevision`，作为 `expectedStateRevision` 交给 `storyforge_product_production_control`，操作选 `revalidate-import`。作者确认后在本机复验，再读取进度。若提示用量未结清或结果待核实，先到原项目核对任务用量，切勿重发制作请求。
+
+**核对发布条件**时，先查 `storyforge_open_world_creator_quality`。用返回的 `snapshotHash` 申请 `storyforge_open_world_creator_quality_read`，经作者同意后查看报告中的 `blockers`。图片与体验判断须由本人完成。条件满足后用 `storyforge_open_world_creator_release_preview` 获取发布意图、运行包和质量回执的哈希。调用 `storyforge_open_world_creator_publish` 时，作者仍须在当前窗口确认权利、版本与质量、版本不可变和立即发布。
+
 **核对自建开放世界的预览结果**时，`storyforge_open_world_player_model_apply` 需要作者确认已有候选中的具体选项。回执里的 `resultingSequence` 和 `resultingStateHash` 对应这次选择。后续事件可能继续推进存档。`observedSaveHead` 是生成回复时读到的存档版本。继续操作前用 `storyforge_open_world_player_view` 读取最新版本。
 
 **修订自建 AVG 的原版编辑草稿**时，用制作 ID 调用 `storyforge_avg_revision_get`，再用返回的 `expectedRevision` 申请 `storyforge_avg_revision_read`。把附件 `fields` 中要改的条目放入 `storyforge_avg_revision_save` 的 `change`，每个传入的数组都会整体替换。保存后重新调用 `get` 核对版本和结构，`draftRevision` 可用于导入本作品媒资。用最新的编辑版本调用 `storyforge_avg_revision_prepare` 提交方案。作者另行确认 `storyforge_product_production_authorize` 和 `storyforge_product_production_run` 后，新版本通过原生任务生成，不调用模型或媒资供应商。旧版本和存档继续保留。

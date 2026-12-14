@@ -50,6 +50,23 @@ export async function requireReadableCreatorBuild(owner: Owner, ids: Pick<Run, '
     : (await readCreatorEvidenceAuthority(owner, ids)).build
 }
 
+// Import changes the workspace identity. Only suggest the native revalidation
+// command when this exact Build's progress reports outstanding imported proofs.
+export async function creatorReviewConflict(
+  owner: Owner, ids: Pick<Run, 'productionId' | 'buildId'>, fallback: McpActionError,
+): Promise<never> {
+  if (owner.project.workspacePurpose === 'world-engine') {
+    const progress = await readMcpProductionProgress(owner, { productionId: ids.productionId, buildId: ids.buildId, offset: 0 })
+      .catch(() => null)
+    if (progress?.importedProofRecoveryRequired) {
+      throw new McpActionError('conflict', 'This imported Build needs local proof verification. Check storyforge_product_production_progress '
+        + 'and read stateRevision from storyforge_product_production_get. With author approval, use storyforge_product_production_control '
+        + 'with action revalidate-import and expectedStateRevision. Check progress again before continuing. Do not restart production.')
+    }
+  }
+  throw fallback
+}
+
 export async function readMcpOpenWorldCreatorBuildEvidence(owner: Owner, input: Evidence) {
   const native = await readCreatorEvidenceAuthority(owner, input)
   const source = input.kind === 'source-plan'
