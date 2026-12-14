@@ -22332,7 +22332,7 @@ test('MCP removes an original character with native reference cleanup and an ato
       const sourceScope = await resolveScopeLike(projectId)
       const continuation = await createWorldWork(projectId, { title: '桥港另一卷' })
       const parallel = await createWorldWork(projectId, { title: '桥港外传稿' })
-      const excluded = await createWorldWork(projectId, { title: '桥港互动草稿', kind: 'avg' })
+      const interactive = await createWorldWork(projectId, { title: '桥港互动草稿', kind: 'avg' })
       const now = Date.now()
       const card = await db.stateCards.add(stampNewRecord({ ...sourceScope, workId: continuation.id! }, 'stateCards', {
         projectId, category: 'character' as const, entityName: '桥港阿文', fields: '[]', createdAt: now, updatedAt: now,
@@ -22341,27 +22341,27 @@ test('MCP removes an original character with native reference cleanup and an ato
         projectId, itemName, action: 'gain' as const, quantity: 1, heldByName: '桥港阿文', characterId, createdAt: now,
       }))
       const item = await createItem(parallel.id!, '外传保留的秘密物件')
-      const excludedItem = await createItem(excluded.id!, '成品私有标记')
-      return { card, item, excludedItem, sourceScope }
+      const interactiveItem = await createItem(interactive.id!, '视觉小说的原始物件')
+      return { card, item, interactiveItem, sourceScope }
     }, { projectId: other.projectId, characterId: keys.foreign })
     const requestWorldRemoval = (requestKey: string) =>
       invoke(client, 'character_remove', { characterId: keys.foreign, expectedRevision: worldRevision, requestKey })
-    const readWorldReferences = () => page.evaluate(async ({ card, item, excludedItem }) => {
+    const readWorldReferences = () => page.evaluate(async ({ card, item, interactiveItem }) => {
       const path = '/storyforge/src/lib/db/schema.ts'
       const { db } = await import(path) as typeof import('../../src/lib/db/schema')
-      return { card: await db.stateCards.get(card), item: await db.itemLedger.get(item), excluded: await db.itemLedger.get(excludedItem) }
+      return { card: await db.stateCards.get(card), item: await db.itemLedger.get(item), interactive: await db.itemLedger.get(interactiveItem) }
     }, worldItems)
     const mixedReview = await requestWorldRemoval('references-in-an-authored-avg')
     expect(mixedReview.state).toBe('awaiting_author')
     await expect(dialog).toContainText('桥港互动草稿')
     expect((await invoke(client, 'operation_cancel', { operationId: mixedReview.operationId })).state).toBe('cancelled')
-    expect(await readWorldReferences()).toMatchObject({ excluded: { characterId: keys.foreign } })
+    expect(await readWorldReferences()).toMatchObject({ interactive: { characterId: keys.foreign } })
     await expect(dialog).toHaveCount(0)
-    await page.evaluate(async excludedItem => {
+    await page.evaluate(async interactiveItem => {
       const path = '/storyforge/src/lib/db/schema.ts'
       const { db } = await import(path) as typeof import('../../src/lib/db/schema')
-      await db.itemLedger.delete(excludedItem)
-    }, worldItems.excludedItem)
+      await db.itemLedger.delete(interactiveItem)
+    }, worldItems.interactiveItem)
 
     const originalReferences = await readWorldReferences()
     const confirmation = dialog.getByRole('checkbox', { name: '我同意本次删除涉及以上其他作品中的已列引用。' })
@@ -30694,23 +30694,43 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
   })
 }
 
-test('MCP keeps finished products outside multi-world workspace migration', async ({ page }) => {
+test('MCP includes a self-authored tabletop draft in reviewed multi-world migration', async ({ page }) => {
   await openHome(page)
-  const { projectId } = await createFixture(page, 'independent-work', '混有已有成品的工作区')
-  await page.evaluate(async projectId => {
+  const { projectId } = await createFixture(page, 'independent-work', '共享世界的两部作品')
+  const draft = await page.evaluate(async projectId => {
     const path = '/storyforge/src/lib/workspace/works.ts'
     const { createWorldWork } = await import(path) as typeof import('../../src/lib/workspace/works')
-    await createWorldWork(projectId, { kind: 'ttrpg', title: '已有成品' })
+    return createWorldWork(projectId, { kind: 'ttrpg', title: '作者的跑团草稿' })
   }, projectId)
   await page.goto('./home/settings?project=' + projectId)
   const client = await connect(page, '授权操作当前工作区')
   try {
     const list = () => invoke(client, 'world_structure_list', { kind: 'group' })
     const before = await list()
-    expect((await invoke(client, 'world_structure_change', { requestKey: 'keep-mixed-product-out-of-migration',
-      expectedRevision: before.result?.expectedRevision, change: { action: 'enable' } })).state).toBe('not_available')
-    await expect(page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })).toHaveCount(0)
+    expect(before.result?.enabled).toBe(false)
+    const request = (requestKey: string) => invoke(client, 'world_structure_change', {
+      requestKey, expectedRevision: before.result?.expectedRevision, change: { action: 'enable' },
+    })
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const declined = await request('decline-shared-workspace-migration')
+    expect(declined.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('工作区内的作品数 · 2')
+    await expect(dialog).toContainText(draft.title)
+    expect((await invoke(client, 'operation_cancel', { operationId: declined.operationId })).state).toBe('cancelled')
     expect(await list()).toEqual(before)
+    const reviewed = await request('approve-shared-workspace-migration')
+    expect(reviewed.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(draft.title)
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const committed = await waitForOperation(client, reviewed.operationId!, 'committed')
+    expect(committed.result).toMatchObject({ action: 'enable', modeEnabled: true, migratedWorldCount: 1 })
+    expect((await list()).result).toMatchObject({ enabled: true, items: [{ type: 'primary' }] })
+    const after = await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return db.works.get(id)
+    }, draft.id!)
+    expect(after).toEqual(draft)
   } finally { await client.close() }
 })
 
@@ -30958,19 +30978,19 @@ test('MCP restores the approved GitHub backup revision into its own workspace', 
       importedNovelText: `第一章 石桥\n${manuscript}` })).scope
     const owner = await make('石桥云备份', '作者留在云端旧版的原句。')
     const other = await make('其它云备份', '属于另外一部作品。')
-    const makeBytes = async (projectId: number) => JSON.stringify(await exportProjectJSON(projectId), null, 2).replaceAll('\n', '\r\n') + '\r\n'
+    const makeBytes = async (projectId: number) => JSON.stringify(await exportProjectJSON(projectId), null, 2).replace(/\n/g, '\r\n') + '\r\n'
     const original = await makeBytes(owner.projectId)
     const worksPath = '/storyforge/src/lib/workspace/works.ts'
     const { createWorldWork, switchActiveWork } = await import(worksPath) as typeof import('../../src/lib/workspace/works')
-    const product = await createWorldWork(owner.projectId, { title: '历史互动成品', kind: 'avg' })
+    const product = await createWorldWork(owner.projectId, { title: '作者的视觉小说草稿', kind: 'avg' })
     await switchActiveWork(owner.projectId, product.id!)
-    const finished = await makeBytes(owner.projectId)
+    const authoredAvg = await makeBytes(owner.projectId)
     await switchActiveWork(owner.projectId, owner.workId)
-    return { owner, other, original, finished, foreign: await makeBytes(other.projectId) }
+    return { owner, other, original, authoredAvg, foreign: await makeBytes(other.projectId) }
   })
   const gistId = 'de98e8fbb7a31b76f782'
   const oldRevision = 'a'.repeat(40), newRevision = 'b'.repeat(40), foreignRevision = 'c'.repeat(40)
-  const finishedRevision = 'd'.repeat(40)
+  const authoredAvgRevision = 'd'.repeat(40)
   const filename = 'storyforge-石桥云备份.json'
   const account = 'storyforge-backup-fixture'
   const originalDigest = createHash('sha256').update(fixture.original).digest('hex')
@@ -30979,7 +30999,7 @@ test('MCP restores the approved GitHub backup revision into its own workspace', 
     [oldRevision, { filename, truncated: true, raw_url: rawUrl }],
     [newRevision, { filename, content: fixture.original.replace('云端旧版', '云端新版') }],
     [foreignRevision, { filename, content: fixture.foreign }],
-    [finishedRevision, { filename, content: fixture.finished }],
+    [authoredAvgRevision, { filename, content: fixture.authoredAvg }],
   ])
   const history = [newRevision, oldRevision].map((version, index) => ({ version,
     committed_at: `2026-11-${24 - index}T12:00:00Z`, change_status: { additions: index + 1, deletions: 0 } }))
@@ -31032,11 +31052,30 @@ test('MCP restores the approved GitHub backup revision into its own workspace', 
     expect(JSON.stringify(revisions)).not.toMatch(/fixture-gist-token|de98e8fbb7a31b76f782/)
     const restore = (revision: string, requestKey: string) => invoke(client, 'project_cloud_backup_restore', { revision, requestKey })
     expect((await restore(foreignRevision, 'reject-foreign-cloud-backup')).state).toBe('not_available')
-    expect(await restore(finishedRevision, 'reject-finished-cloud-backup')).toMatchObject({
-      state: 'not_available', message: expect.stringContaining('creation project'),
-    })
     await expect(dialog).toBeHidden()
+    const initial = await countWorkspaces()
+    const interactive = await restore(authoredAvgRevision, 'restore-authored-avg-cloud-backup')
+    expect(interactive.state).toBe('awaiting_author')
+    await expect(dialog.getByText(authoredAvgRevision, { exact: true })).toBeVisible()
+    expect(await countWorkspaces()).toBe(initial)
+    await approve()
+    const interactiveCopy = await waitForOperation(client, interactive.operationId!, 'committed')
+    expect(interactiveCopy.result).toMatchObject({ revision: authoredAvgRevision,
+      sourceSha256: createHash('sha256').update(fixture.authoredAvg).digest('hex'),
+      workspace: { work: { kind: 'avg', title: '作者的视觉小说草稿' } } })
+    const copy = interactiveCopy.result!.workspace as { projectId: number; work: { id: number } }
+    expect(copy.projectId).not.toBe(fixture.owner.projectId)
+    const owners = await page.evaluate(async ({ owner, copy }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const source = await db.projects.get(owner.projectId)
+      const restored = await db.projects.get(copy.projectId)
+      const work = await db.works.get(copy.work.id)
+      return { source: source?.activeWorkId, restored: restored?.activeWorkId, projectId: work?.projectId, kind: work?.kind }
+    }, { owner: fixture.owner, copy })
+    expect(owners).toEqual({ source: fixture.owner.workId, restored: copy.work.id, projectId: copy.projectId, kind: 'avg' })
     const before = await countWorkspaces()
+    expect(before).toBe(initial + 1)
     const disconnected = await restore(oldRevision, 'disconnect-before-approving-cloud-restore')
     expect(disconnected.state).toBe('awaiting_author')
     await updateConnection(false)
