@@ -43,7 +43,8 @@ export function mcpUnavailable(): McpActionError {
 }
 
 export function assertMcpAuthorization(auth: McpAuthorization): void {
-  if (auth.signal.aborted || auth.expiresAt <= Date.now() || auth.accountSession !== readMcpAccount().session) {
+  if (auth.signal.aborted || auth.expiresAt <= Date.now() || isBuiltinWorkspace(auth.workspace?.workspaceUid)
+    || auth.accountSession !== readMcpAccount().session) {
     throw mcpUnavailable()
   }
 }
@@ -115,7 +116,7 @@ export async function prepareMcpGrant(capability: McpGrantScope, projectId?: num
 
 export async function readAuthorizedWorkspace(auth: McpAuthorization, access?: 'short-novel-expansion-receipt'): Promise<WorkspaceOwnershipResolution> {
   assertMcpAuthorization(auth)
-  if (!auth.workspace || isBuiltinWorkspace(auth.workspace.workspaceUid)) throw mcpUnavailable()
+  if (!auth.workspace) throw mcpUnavailable()
   const owner = await resolveWorkspaceOwnership(auth.workspace.projectId).catch(() => { throw mcpUnavailable() })
   assertMcpAuthorization(auth)
   const product = workspaceProduct(owner)
@@ -130,7 +131,7 @@ export async function readAuthorizedWorkspace(auth: McpAuthorization, access?: '
  * cached or out-of-transaction ownership lookup. */
 export async function assertWorkspaceCommitAuthority(auth: McpAuthorization, transaction?: Transaction): Promise<void> {
   assertMcpAuthorization(auth)
-  if (!auth.workspace || isBuiltinWorkspace(auth.workspace.workspaceUid)) throw mcpUnavailable()
+  if (!auth.workspace) throw mcpUnavailable()
   const projects = transaction ? transaction.table<Project, number>(db.projects.name) : db.projects
   const project = await projects.get(auth.workspace.projectId)
   if (project?.workspaceUid !== auth.workspace.workspaceUid

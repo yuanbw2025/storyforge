@@ -13586,8 +13586,10 @@ test('MCP freezes, compares and publishes the exact world snapshot', async ({ pa
     const diff = comparison.result as { added: string[]; changed: string[]; removed: string[]; path: string }
 
     const release = { releaseId: published.result?.releaseId, releaseHash: published.result?.releaseHash }
-    expect((await invoke(client, 'world_release_open_product', { ...release, requestKey: 'product-handoff-outside-project-mcp', productType: 'ttrpg' })).state)
-      .toBe('not_available')
+    const openSetup = (requestKey: string, target = release) =>
+      invoke(client, 'world_release_open_product', { ...target, requestKey, productType: 'ttrpg' })
+    expect((await openSetup('reject-another-world-handoff', foreign.release)).state).toBe('not_available')
+    expect((await openSetup('reject-stale-world-handoff', { ...release, releaseHash: '0'.repeat(64) })).state).toBe('conflict')
     const versionedReceipt = await page.evaluate(async projectId => {
       const scopePath = '/storyforge/src/lib/storyforge-mcp/authorization.ts'
       const receiptPath = '/storyforge/src/lib/storyforge-mcp/receipts.ts'
@@ -13601,14 +13603,26 @@ test('MCP freezes, compares and publishes the exact world snapshot', async ({ pa
     }, source.projectId)
     const legacy = { ...versionedReceipt, schemaVersion: undefined, actionSchemaHash: undefined, build: 'legacy' }
     await changeMcpReceiptFixture(page, legacy.id, legacy)
-    expect((await invoke(client, 'operation_get', { operationId: legacy.id })).state).toBe('not_available')
-    expect((await invoke(client, 'operation_cancel', { operationId: legacy.id })).state).toBe('not_available')
-    const storedLegacy = await page.evaluate(async ({ scopeKey, id }) => {
-      const receiptPath = '/storyforge/src/lib/storyforge-mcp/receipts.ts'
-      const { readMcpReceipt } = await import(receiptPath) as typeof import('../../src/lib/storyforge-mcp/receipts')
-      return readMcpReceipt(scopeKey, id)
-    }, legacy)
-    expect(storedLegacy).toEqual(legacy)
+    // A prior author request for setup can be inspected or cancelled, never silently approved.
+    expect((await invoke(client, 'operation_get', { operationId: legacy.id })).state).toBe('awaiting_author')
+    expect((await invoke(client, 'operation_cancel', { operationId: legacy.id })).state).toBe('cancelled')
+    expect((await invoke(client, 'operation_get', { operationId: legacy.id })).state).toBe('cancelled')
+    const beforeSetup = page.url()
+    const setup = await openSetup('open-author-ttrpg-setup')
+    expect(setup.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('作者确认的港口')
+    await expect(dialog).toContainText('跑团')
+    expect(page.url()).toBe(beforeSetup)
+    await approve()
+    const opened = await waitForOperation(client, setup.operationId!, 'completed')
+    const handoff = { schema: 'storyforge.product-production-handoff', version: 1, productType: 'ttrpg',
+      worldReleaseId: release.releaseId, worldContentHash: release.releaseHash }
+    const url = new URL(page.url())
+    expect(url.pathname).toBe('/storyforge/ttrpg/source')
+    expect(JSON.parse(url.searchParams.get('worldHandoff')!)).toEqual(handoff)
+    expect(opened.result).toEqual({ handoff, path: '/ttrpg/source' + url.search })
+    await expect(page.getByTestId('ttrpg-author-page').getByRole('heading', { name: /世界引擎带入/ })).toHaveCount(1)
+    expect(await openSetup('open-author-ttrpg-setup')).toEqual(opened)
     const downstream = await page.evaluate(async () => {
       const path = '/storyforge/src/lib/db/schema.ts'
       const { db } = await import(path) as typeof import('../../src/lib/db/schema')

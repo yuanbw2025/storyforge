@@ -4,6 +4,7 @@ import { db } from '../../src/lib/db/schema'
 import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
 import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
 import { findMcpWorkspaceDeletion, inspectMcpWorkspaceDeletion, runMcpWorkspaceDeletion } from '../../src/lib/storyforge-mcp/workspace-deletion'
+import { BUILTIN_WORKSPACE_UIDS } from '../../src/lib/workspace/builtin-identity'
 import { createWorldWork } from '../../src/lib/workspace/works'
 import { useNoteStore } from '../../src/stores/note'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
@@ -63,6 +64,11 @@ describe('MCP native workspace deletion authority', () => {
     await expect(inspectMcpWorkspaceDeletion(author, { kind: 'workspace' })).rejects.toMatchObject({ state: 'not_available' })
     saveClientAccount({ ...account, verifiedAt: account.verifiedAt + 1 })
     expect(await findMcpWorkspaceDeletion(await library(), operation.id)).toEqual(original)
+    const reservedId = 'op_' + crypto.randomUUID()
+    const record = await db.workspaceDeletionReceipts.where('operationId').equals(operation.id).first()
+    await db.workspaceDeletionReceipts.add({ ...record!, id: undefined, operationId: reservedId,
+      workspaceUid: BUILTIN_WORKSPACE_UIDS.mistHarbor })
+    expect(await findMcpWorkspaceDeletion(await library(), reservedId)).toBeUndefined()
     saveClientAccount({ ...account, userId: crypto.randomUUID() })
     expect(await findMcpWorkspaceDeletion(await library(), operation.id)).toBeUndefined()
     saveClientAccount(account)

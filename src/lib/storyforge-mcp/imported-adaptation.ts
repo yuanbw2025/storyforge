@@ -1,4 +1,5 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { workspaceReceiptOutsideScope } from './workspace-receipt-scope'
 import { createImportedAdaptationSource } from '../adaptation/imported-source'
 import { AdaptationSourceConflictError, adaptationCreationTransactionTablesV1, createAdaptation, previewAdaptationSourceSelection } from '../adaptation/source-manifest'
 import { db } from '../db/schema'
@@ -73,6 +74,7 @@ export type PreparedMcpImportedAdaptationFile = Awaited<ReturnType<typeof prepar
 function sourceReceiptId(workCode: string) { return workCode + ':original' }
 
 function identity(row: McpReceipt): Identity | undefined {
+  if (workspaceReceiptOutsideScope(row)) throw mcpUnavailable()
   return row.nativeWorkspaceUid && row.nativeAdaptationWorkCode
     ? { workspaceUid: row.nativeWorkspaceUid, workCode: row.nativeAdaptationWorkCode } : undefined
 }

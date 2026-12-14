@@ -7,6 +7,7 @@ import { transactionTablesFor, type WorkspaceDeletionBoundaryV1 } from '../regis
 import { decideBackupBefore } from '../safety/require-backup-before'
 import type { AdaptationProject, Work } from '../types'
 import type { Project, WorkspaceDeletionBackupV1, WorkspaceDeletionReceiptV1, WorkspaceDeletionTargetV1 } from '../types/project'
+import { isBuiltinWorkspace } from '../workspace/builtin-identity'
 import { deleteWork, deleteWorkspace } from '../workspace/lifecycle'
 import { resolveHistoryWorkAuthorScopeV1 } from '../workspace/ownership'
 import { hashMcpFile } from './attachments'
@@ -99,7 +100,7 @@ export async function findMcpWorkspaceDeletion(auth: McpAuthorization, operation
   const actorKey = await deletionActorKey(auth)
   const receipt = await db.workspaceDeletionReceipts.where('operationId').equals(operationId).first()
   assertMcpAuthorization(auth)
-  if (!receipt || receipt.actorKey !== actorKey || receipt.expiresAt <= Date.now()) return undefined
+  if (!receipt || receipt.actorKey !== actorKey || receipt.expiresAt <= Date.now() || isBuiltinWorkspace(receipt.workspaceUid)) return undefined
   if (auth.capability === 'workspace-lifecycle' && (receipt.workspaceUid !== auth.workspace?.workspaceUid
     || receipt.projectId !== auth.workspace?.projectId)) return undefined
   const { id: _id, actorKey: _actorKey, expiresAt: _expiresAt, operationId: _operationId, ...result } = receipt

@@ -1,12 +1,10 @@
 import { isBuiltinWorkspace } from '../workspace/builtin-identity'
-import type { McpReceipt } from './receipts'
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import { inspectProjectBackup } from '../export/backup-trust'
 import type { ProjectExportData } from '../export/json-export'
 import { readProjectJSONFile } from '../export/json-file'
 import { createNarrativeSha256V1 } from '../narrative-domain/sha256'
-import type { Work } from '../types'
 import { resolveWorkspaceOwnership } from '../workspace/ownership'
 import {
   assertMcpAuthorization, describeMcpWorkspace, guardMcpTransaction, isMcpProjectWork, McpActionError, type McpAuthorization,
@@ -23,32 +21,6 @@ export function assertMcpBackupProject(input: unknown) {
   const work = Number.isSafeInteger(activeWorkId) && Array.isArray(backup?.works)
     ? backup.works.find(row => row?._exportId === activeWorkId) : undefined
   if (isBuiltinWorkspace(backup?.project?.workspaceUid) || !work || !isMcpProjectWork(work)) throw outsideProjectRestoreScope()
-}
-
-const backupRestoreTools = new Set([
-  'storyforge_project_import_backup', 'storyforge_project_import_workspace_package', 'storyforge_project_import_folder',
-  'storyforge_project_cloud_backup_restore', 'storyforge_device_cloud_backup_restore', 'storyforge_project_snapshot_restore',
-  'storyforge_project_import_backup_folder',
-])
-
-type RestoreEntry = { workspaceUid?: string; workspace?: { workspaceUid?: string; work?: { kind?: Work['kind'] } } }
-
-function outsideRestoreEntry(entry?: RestoreEntry) {
-  if (isBuiltinWorkspace(entry?.workspaceUid) || isBuiltinWorkspace(entry?.workspace?.workspaceUid)) return true
-  // The receipt summary predates novelProfile. The importer validates the complete Work.
-  const kind = entry?.workspace?.work?.kind
-  return kind != null && kind !== 'novel' && !isMcpProjectWork({ kind, novelProfile: null })
-}
-
-export function backupReceiptOutsideScope(row: Pick<McpReceipt, 'name' | 'nativeWorkspaceUid' | 'nativeBackupFolder' | 'result'>) {
-  if (!backupRestoreTools.has(row.name)) return false
-  if (isBuiltinWorkspace(row.nativeWorkspaceUid)) return true
-  const result = row.result as RestoreEntry & { imported?: RestoreEntry[]; remaining?: RestoreEntry[] } | undefined
-  if (outsideRestoreEntry(result)) return true
-  if (row.name !== 'storyforge_project_import_backup_folder') return false
-  // Check both the persisted plan and the cached reply before resuming a folder import.
-  return [row.nativeBackupFolder?.entries, result?.imported, result?.remaining]
-    .some(group => group != null && (!Array.isArray(group) || group.some(outsideRestoreEntry)))
 }
 
 export async function prepareMcpBackup(file: File) {

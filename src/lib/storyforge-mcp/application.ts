@@ -45,7 +45,8 @@ import {
   readAuthorizedWorkspace, type McpAuthorization,
 } from './authorization'
 import { hashMcpFile, McpAttachments } from './attachments'
-import { importMcpBackup, backupReceiptOutsideScope, prepareMcpBackup, readMcpWorkspaceByUid, type PreparedMcpBackup } from './backup'
+import { importMcpBackup, prepareMcpBackup, readMcpWorkspaceByUid, type PreparedMcpBackup } from './backup'
+import { workspaceReceiptOutsideScope } from './workspace-receipt-scope'
 import type { PreparedMcpBackupFolder } from './backup-folder'
 import type { PreparedMcpDocument, PreparedMcpDocumentOriginalRestore } from './document-import'
 import { assertMcpActualModel, captureMcpModel, readMcpConfirmedModelConfig } from './model'
@@ -3428,7 +3429,7 @@ export class McpApplication {
   private async inspect(row: McpReceipt): Promise<McpResult> {
     const result = mcpReceiptResult(row)
     if (!supportsMcpReceipt(row)) return result
-    if (backupReceiptOutsideScope(row)) return { ...issue(mcpUnavailable()), operationId: row.id }
+    if (workspaceReceiptOutsideScope(row)) return { ...issue(mcpUnavailable()), operationId: row.id }
     if (row.state === 'awaiting_author' && row.actionSchemaHash) {
       const definition = this.receiptActionDefinition(row.name)
       const issue = mcpPendingSchemaIssue(row, definition && await hashCanonicalValue(definition.inputSchema))
@@ -5841,6 +5842,7 @@ export class McpApplication {
     const prior = await readMcpReceiptByRequest(scopeKey, command.name, command.args.requestKey)
     const requestIssue = (row: McpReceipt): McpResult | undefined => {
       if (!supportsMcpReceipt(row)) return mcpReceiptResult(row)
+      if (workspaceReceiptOutsideScope(row)) throw mcpUnavailable()
       if (row.inputHash !== inputHash) return { state: 'conflict', message: 'This request key is already bound to different input.' }
       return mcpPendingSchemaIssue(row, actionSchemaHash)
     }
@@ -10046,7 +10048,7 @@ export class McpApplication {
   async cancel(id: string): Promise<McpResult> {
     assertMcpAuthorization(this.auth)
     const target = await this.findOperation(id)
-    if (!target) throw mcpUnavailable()
+    if (!target || workspaceReceiptOutsideScope(target)) throw mcpUnavailable()
     if (!supportsMcpReceipt(target)) return mcpReceiptResult(target)
     const active = this.cancellableRequests.get(id)
     if (active) {

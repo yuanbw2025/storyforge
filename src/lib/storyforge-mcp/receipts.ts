@@ -1,5 +1,6 @@
 import Dexie, { type Table } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { workspaceReceiptOutsideScope } from './workspace-receipt-scope'
 
 const RETENTION_MS = 24 * 60 * 60 * 1000
 // V1 only adds metadata to the legacy row. A future incompatible format must
@@ -282,6 +283,9 @@ export async function updateMcpReceipt(input: {
       || (input.expectedActionSchemaHash !== undefined && (row.actionSchemaHash ?? null) !== input.expectedActionSchemaHash)) return
     const now = Date.now()
     const next = { ...row, ...input.patch, updatedAt: now, expiresAt: now + RETENTION_MS }
+    // The journal may change in another window while the author reviews a request.
+    if (row.state === 'awaiting_author' && (next.state === 'running' || next.state === 'cancelled')
+      && (workspaceReceiptOutsideScope(row) || workspaceReceiptOutsideScope(next))) return
     await receipts.put(next)
     return next
   })
