@@ -2,6 +2,7 @@ import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Project } from '../../src/lib/types'
+import { changeLanguage, setLang } from '../../src/i18n'
 const mocks = vi.hoisted(() => ({ assemble: vi.fn(), start: vi.fn() }))
 vi.mock('../../src/lib/registry/assemble-context', () => ({ assembleContext: mocks.assemble }))
 vi.mock('../../src/hooks/useAIStream', () => ({ useAIStream: () => ({ start: mocks.start, stop: vi.fn(), output: '', isStreaming: false, error: null }) }))
@@ -18,8 +19,30 @@ function change(element: HTMLTextAreaElement, value: string) {
 }
 async function mount(value = project) { await act(async () => root.render(createElement(SceneVerifyPanel, { project: value }))) }
 beforeEach(() => { localStorage.clear(); mocks.start.mockReset(); mocks.assemble.mockReset(); mocks.assemble.mockResolvedValue(assembled); host = document.createElement('div'); document.body.append(host); root = createRoot(host) })
-afterEach(async () => { await act(async () => root.unmount()); host.remove() })
+afterEach(async () => { await act(async () => root.unmount()); host.remove(); setLang('zh-CN') })
 describe('研究入口的实际资料状态与作用域', () => {
+  it('uses the selected language for the whole scene request and leaves supplied material untouched', async () => {
+    await changeLanguage('en')
+    const supplied = '剑桥 / carte {p0}'
+    mocks.assemble.mockImplementation(async ({ manualSourceText }) => ({
+      ...assembled, text: manualSourceText, segments: [{ label: 'Manual sources', content: manualSourceText }],
+    }))
+    await mount()
+    await act(async () => {
+      change(host.querySelector('textarea')!, supplied)
+      change(host.querySelectorAll('textarea')[1], 'Check the bridge.')
+    })
+    await act(async () => host.querySelector('button')!.click())
+    expect(mocks.assemble).toHaveBeenCalledWith(expect.objectContaining({
+      locale: 'en', manualSourceText: expect.stringContaining(supplied),
+    }))
+    expect(mocks.start).toHaveBeenCalledTimes(1)
+    const messages = mocks.start.mock.calls[0][0] as Array<{ content: string }>
+    const request = messages.map(message => message.content).join('\n')
+    expect(request).toContain(supplied)
+    expect(request).toContain('Material provided by the author')
+    expect(request.split(supplied).join('')).not.toMatch(/\p{Script=Han}/u)
+  })
   it('作者资料经登记manualText读取，固定标注未联网，不提供无操作的采纳', async () => {
     await mount()
     await act(async () => {

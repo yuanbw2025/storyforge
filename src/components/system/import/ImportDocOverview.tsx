@@ -5,16 +5,17 @@ import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProject
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../../i18n/project-copy-react"
 import { useSyncExternalStore } from 'react'
 import { Info } from 'lucide-react'
-import { FILE_LIMIT_HINTS } from '../../../lib/doc-parser'
+import { FILE_LIMIT_HINTS, importFormatNotice } from '../../../lib/doc-parser'
+import type { ProjectCopyText } from '../../../i18n/project-copy-value'
 import type { CsvGridV1 } from '../../../lib/import/csv-grid'
 import type { DocxStructureV1 } from '../../../lib/import/docx-structure'
 import type { ImportSession } from '../../../lib/types/import-session'
 
 /** 032-L1-a：恢复钩子与介绍区都在授权写集内，用一个只读外部快照把
  * 固定提示送到真实界面；不要求修改 ImportDocPanel，也不新增平行入口。 */
-let textLayerNoticeV1: string | null = null
+let textLayerNoticeV1: string | ProjectCopyText | null = null
 const textLayerListeners = new Set<() => void>()
-export function publishTextLayerNoticeV1(notice: string | null) {
+export function publishTextLayerNoticeV1(notice: string | ProjectCopyText | null) {
   if (textLayerNoticeV1 === notice) return
   textLayerNoticeV1 = notice
   for (const listener of textLayerListeners) listener()
@@ -25,7 +26,9 @@ function subscribeTextLayerNoticeV1(listener: () => void) {
 }
 function readTextLayerNoticeV1() { return textLayerNoticeV1 }
 export function useTextLayerNoticeV1() {
-  return useSyncExternalStore(subscribeTextLayerNoticeV1, readTextLayerNoticeV1, readTextLayerNoticeV1)
+  const { lang } = useSfHelperLocale()
+  const notice = useSyncExternalStore(subscribeTextLayerNoticeV1, readTextLayerNoticeV1, readTextLayerNoticeV1)
+  return typeof notice === 'string' || !notice ? notice : notice.formatNative(lang)
 }
 
 /** 032-L1-c：仅 csv 上传成功时出现的只读对照侧车快照；不进 AI/adopt/persistence。
@@ -63,7 +66,9 @@ export function ImportDocIntro({ chunkSize, automaticChunking = false, docxStruc
           {FILE_LIMIT_HINTS.map(hint => (
             <div key={hint.ext} className="text-center px-2 py-1.5 bg-bg-base rounded">
               <div className="text-xs font-mono text-accent">.{hint.ext}</div>
-              <div className="text-[10px] text-text-muted">{hint.label}</div>
+              <div className="text-[10px] text-text-muted">{hint.ext === 'txt'
+                ? <SfProjectMessage id="/source_f9124b40e8ccbeabb73c3cfb" />
+                : hint.ext === 'xlsx' ? <SfProjectMessage id="/source_4cfd2a71932c922d7246fe07" /> : hint.label}</div>
               <div className="text-xs text-text-primary font-medium">{hint.mb === null ? <SfProjectMessage2 id="/source_d55e2bf9485ff7a3a9f4faed" /> : `≤ ${hint.mb} MB`}</div>
             </div>
           ))}
@@ -76,6 +81,7 @@ export function ImportDocIntro({ chunkSize, automaticChunking = false, docxStruc
 }
 
 function DocxPreviewCardV1({ structure }: { structure: DocxStructureV1 }) {
+  const { lang } = useSfHelperLocale()
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -83,7 +89,10 @@ function DocxPreviewCardV1({ structure }: { structure: DocxStructureV1 }) {
   const tables = structure.blocks.filter(block => block.kind === 'table')
   return <details className="mb-3 rounded-lg border border-border bg-bg-surface p-3 text-xs" aria-label={sfProjectCopy.text("/source_3d8ab3dd5a815df6c8dba95c")}>
     <summary className="cursor-pointer font-medium"><SfProjectMessage id="/source_53fede969019efea9d3453dd" params={{p0: (structure.blocks.length), p1: (tables.length)}} /></summary>
-    {structure.notices.map((notice, index) => <p className="my-2 text-text-muted" key={index}>{notice}</p>)}
+    {structure.notices.map((notice, index) => {
+      const message = importFormatNotice(notice)
+      return <p className="my-2 text-text-muted" key={index}>{typeof message === 'string' ? message : message.formatNative(lang)}</p>
+    })}
     <p className="my-2 text-text-muted"><SfProjectMessage id="/source_0a75fbd94956a93e90beccb9" /></p>
     <div className="max-h-96 space-y-2 overflow-auto">
       {structure.blocks.slice(0, 20).map(block => <div key={block.index} className="rounded border border-border p-2">

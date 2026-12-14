@@ -1,5 +1,5 @@
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
-import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
+import { renderProjectUiMessage as renderSfFeedback, preserveProjectUiMessage, useProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
@@ -32,14 +32,17 @@ interface Props {
 export default function ReferencePanel({ project, initialReferenceId }: Props) {
   const dialog = useDialog()
   const { references, loadAll, updateReference, deleteReference, loadError } = useReferenceStore()
-  const [navigationError, setNavigationError] = useState('')
+  const [navigationError, setNavigationError] = useProjectMessageState('')
   const [filter, setFilter] = useState<ReferenceType | 'all'>('all')
   const [selected, setSelected] = useState<number | null>(null)
 
   useEffect(() => { void loadAll({ projectId: project.id!, worldId: project.activeWorldId!, workId: project.activeWorkId! }).catch(() => undefined) }, [project.id, project.activeWorldId, project.activeWorkId, loadAll])
   const guarded = async (action: () => void | Promise<void>) => {
     try { await flushPendingEditsV1(); await action(); setNavigationError('') }
-    catch (error) { setNavigationError(error instanceof Error ? error.message : '参考输入尚未保存。') }
+    catch (error) {
+      setNavigationError(preserveProjectUiMessage(error, error instanceof Error
+        ? error.message : new SfFeedbackText('/source_e1ae6a6812a417b1cc5d9341', '参考输入尚未保存。')))
+    }
   }
 
   const displayed = filter === 'all'

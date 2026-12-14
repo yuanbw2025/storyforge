@@ -14,6 +14,7 @@ class ProjectUiErrorText {
 
 export type ProjectUiMessage = string | LocalizedDomainError | LocalizedMessageError | ProjectCopyError | ProjectCopyAbortError | ProjectCopyFragment | ProjectUiErrorText
 export type ProjectUiMessageSetter = (value: ProjectUiMessage | ((previous: string) => ProjectUiMessage)) => void
+export type ProjectNullableUiMessageSetter = (value: ProjectUiMessage | null | ((previous: string | null) => ProjectUiMessage | null)) => void
 
 /** Only known project errors retain identities; all other values use the
  * caller's original diagnostic conversion, without guessing their language. */
@@ -58,4 +59,15 @@ export function useProjectMessageState(initial: string): readonly [string, Proje
     setValue(previous => typeof next === 'function' ? next(messageText(previous, getLang())) : next)
   }, [])
   return [messageText(value, lang), setMessage]
+}
+
+/** Nullable feedback keeps null distinct from an empty message. This is used
+ * only for transient software feedback, never document or input state. */
+export function useNullableProjectMessageState(initial: string | null): readonly [string | null, ProjectNullableUiMessageSetter] {
+  const [value, setValue] = useState<ProjectUiMessage | null>(initial)
+  const { lang } = useTranslation()
+  const setMessage: ProjectNullableUiMessageSetter = useCallback(next => {
+    setValue(previous => typeof next === 'function' ? next(previous === null ? null : messageText(previous, getLang())) : next)
+  }, [])
+  return [value === null ? null : messageText(value, lang), setMessage]
 }

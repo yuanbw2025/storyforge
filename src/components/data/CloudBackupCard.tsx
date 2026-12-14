@@ -1,5 +1,5 @@
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
-import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
+import { renderProjectUiMessage as renderSfFeedback, useNullableProjectMessageState } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale} from "../../i18n"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -28,7 +28,7 @@ export default function CloudBackupCard({ projectId, onImported }: Props) {
   const dialog = useDialog()
   const [patInput, setPatInput] = useState('')
   const [rememberPatInput, setRememberPatInput] = useState(false)
-  const [msg, setMsg] = useState<string | null>(null)
+  const [msg, setMsg] = useNullableProjectMessageState(null)
   const [backups, setBackups] = useState<GistBackupMeta[] | null>(null)
   const [revisions, setRevisions] = useState<GistRevisionMeta[] | null>(null)
   const proj = projBackup(projectId)
@@ -36,12 +36,12 @@ export default function CloudBackupCard({ projectId, onImported }: Props) {
   const handleConnect = async () => {
     if (!patInput.trim()) return
     const ok = await connect(patInput, rememberPatInput)
-    if (ok) { setPatInput(''); setRememberPatInput(false); setMsg('已连接 GitHub') }
+    if (ok) { setPatInput(''); setRememberPatInput(false); setMsg(new SfFeedbackText('/source_1ea653466a4ab882011ceb7d', '已连接 GitHub')) }
   }
   const handleBackup = async () => {
     setMsg(null)
     const r = await backupProject(projectId)
-    if (r) setMsg('✓ 已备份到云端')
+    if (r) setMsg(new SfFeedbackText('/source_2751969e5eb79bfc2cc41592', '✓ 已备份到云端'))
   }
   const handleShowRestore = async () => {
     setMsg(null)
@@ -56,14 +56,14 @@ export default function CloudBackupCard({ projectId, onImported }: Props) {
     })
     if (!ok) return
     const newId = await restoreFromGist(gistId)
-    if (newId) { setMsg('✓ 已从云端恢复为新项目'); setBackups(null); onImported?.(newId) }
+    if (newId) { setMsg(new SfFeedbackText('/source_578f20f8a14e509063e74a7a', '✓ 已从云端恢复为新项目')); setBackups(null); onImported?.(newId) }
   }
   const handleShowRevisions = async () => {
     setMsg(null)
     setBackups(null)
     const list = await listRevisions(projectId)
     setRevisions(list)
-    if (list.length === 0) setMsg('该项目暂无云端历史版本（先备份一次，之后每次备份都会自动留一版）。')
+    if (list.length === 0) setMsg(new SfFeedbackText('/source_d0482d858fa00e96da6bb345', '该项目暂无云端历史版本（先备份一次，之后每次备份都会自动留一版）。'))
   }
   const handleRestoreRevision = async (rev: GistRevisionMeta) => {
     if (!proj?.gistId) return
@@ -75,7 +75,7 @@ export default function CloudBackupCard({ projectId, onImported }: Props) {
     })
     if (!ok) return
     const newId = await restoreFromGist(proj.gistId, rev.version)
-    if (newId) { setMsg(`✓ 已恢复 ${when} 的版本为新项目`); setRevisions(null); onImported?.(newId) }
+    if (newId) { setMsg(new SfFeedbackText('/source_9b71f8c11f2ff3f8eb085397', `✓ 已恢复 ${when} 的版本为新项目`, { p0: when })); setRevisions(null); onImported?.(newId) }
   }
 
   return (

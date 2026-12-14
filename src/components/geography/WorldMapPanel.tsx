@@ -1,6 +1,7 @@
+import { useNullableProjectMessageState, preserveProjectUiMessage } from '../../i18n/project-message-state'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 /**
@@ -62,7 +63,7 @@ export default function WorldMapPanel({ project }: Props) {
   const [runId, setRunId] = useState<number | null>(null)
   const [unsafeRunId, setUnsafeRunId] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useNullableProjectMessageState(null)
   const modelInFlightNodeId = useRef<number | null>(null)
 
   // 多世界模式下世界树按世界组隔离；单世界传 null 走原逻辑
@@ -82,10 +83,10 @@ export default function WorldMapPanel({ project }: Props) {
       await loadNodes(resolved, scopedGroupId)
       if (!cancelled) setScope(resolved)
     }).catch(reason => {
-      if (!cancelled) setError(reason instanceof Error ? reason.message : String(reason))
+      if (!cancelled) setError(preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason)))
     })
     return () => { cancelled = true }
-  }, [project.id, scopedGroupId, ensureRootWorld, loadNodes])
+  }, [project.id, scopedGroupId, ensureRootWorld, loadNodes, setError])
 
   useEffect(() => {
     setCandidate(null)
@@ -115,14 +116,14 @@ export default function WorldMapPanel({ project }: Props) {
         })
         if (!cancelled && recoverable && !recoverable.safeToResume) {
           setUnsafeRunId(recoverable.snapshot.run.id)
-          setError('上次地图运行停在模型结果不可判定窗口，系统不会自动重试。请放弃后重新生成。')
+          setError(new ProjectCopyText('/source_04d599eb8a95ed6819e3597a', '上次地图运行停在模型结果不可判定窗口，系统不会自动重试。请放弃后重新生成。'))
         }
       } catch (reason) {
-        if (!cancelled) setError(reason instanceof Error ? reason.message : String(reason))
+        if (!cancelled) setError(preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason)))
       }
     })()
     return () => { cancelled = true }
-  }, [activeWorldId, scope, scopedGroupId])
+  }, [activeWorldId, scope, scopedGroupId, setError])
 
   // ── AI 生成地图 ─────────────────────────────────────────
   const handleGenerate = async () => {
@@ -151,7 +152,7 @@ export default function WorldMapPanel({ project }: Props) {
         worldNodeId: targetWorldNodeId,
       }).catch(() => null)
       if (isCurrentTarget(targetWorldNodeId, targetWorldGroupId)) {
-        setError(reason instanceof Error ? reason.message : String(reason))
+        setError(preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason)))
         if (recoverable && !recoverable.safeToResume) setUnsafeRunId(recoverable.snapshot.run.id)
       }
     } finally {
@@ -183,7 +184,7 @@ export default function WorldMapPanel({ project }: Props) {
       }
     } catch (reason) {
       if (isCurrentTarget(targetWorldNodeId, targetWorldGroupId)) {
-        setError(reason instanceof Error ? reason.message : String(reason))
+        setError(preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason)))
       }
     } finally {
       setBusy(false)
@@ -205,7 +206,7 @@ export default function WorldMapPanel({ project }: Props) {
       }
     } catch (reason) {
       if (isCurrentTarget(targetWorldNodeId, targetWorldGroupId)) {
-        setError(reason instanceof Error ? reason.message : String(reason))
+        setError(preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason)))
       }
     } finally {
       setBusy(false)
@@ -225,7 +226,7 @@ export default function WorldMapPanel({ project }: Props) {
       }
     } catch (reason) {
       if (isCurrentTarget(targetWorldNodeId, targetWorldGroupId)) {
-        setError(reason instanceof Error ? reason.message : String(reason))
+        setError(preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason)))
       }
     } finally {
       setBusy(false)

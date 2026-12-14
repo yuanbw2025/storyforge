@@ -1,7 +1,7 @@
 import { getProjectCopy as getSfDialogCopy } from '../../i18n/project-copy-browser'
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
-import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
+import { renderProjectUiMessage as renderSfFeedback, useProjectMessageState, preserveProjectUiMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -114,7 +114,7 @@ export default function H86HumanReviewPanel({ checkpoint }: { checkpoint: H86Che
   const [reviewA, setReviewA] = useState<H86HumanCandidateReviewV1>(() => initialReview('', null))
   const [reviewB, setReviewB] = useState<H86HumanCandidateReviewV1>(() => initialReview('', null))
   const [preference, setPreference] = useState<'A' | 'B' | 'tie'>('tie')
-  const [error, setError] = useState('')
+  const [error, setError] = useProjectMessageState('')
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
@@ -126,16 +126,16 @@ export default function H86HumanReviewPanel({ checkpoint }: { checkpoint: H86Che
     void loadH86HumanReviewV1().then(value => {
       if (!active || !value) return
       if (value.checkpointHash !== checkpoint.checkpointHash) {
-        setError('本机盲评记录属于另一份 H86 checkpoint；请先导出或清除旧盲评。')
+        setError(new SfFeedbackText('/source_329f2b450c2b8998671ca1bb', '本机盲评记录属于另一份 H86 checkpoint；请先导出或清除旧盲评。'))
         return
       }
       setRecord(value)
       setReviewer(value.reviewer)
     }).catch(cause => {
-      if (active) setError(cause instanceof Error ? cause.message : String(cause))
+      if (active) setError(preserveProjectUiMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     })
     return () => { active = false }
-  }, [checkpoint?.checkpointHash, checkpoint?.status])
+  }, [checkpoint?.checkpointHash, checkpoint?.status, setError])
 
   const currentItem = useMemo(() => record?.items.find(item => !reviewed(item)) ?? null, [record])
   const fixture = currentItem
@@ -160,7 +160,7 @@ export default function H86HumanReviewPanel({ checkpoint }: { checkpoint: H86Che
       await persistH86HumanReviewV1(next)
       setRecord(next)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveProjectUiMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     } finally {
       setSaving(false)
     }
@@ -181,7 +181,7 @@ export default function H86HumanReviewPanel({ checkpoint }: { checkpoint: H86Che
       await persistH86HumanReviewV1(next)
       setRecord(next)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveProjectUiMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     } finally {
       setSaving(false)
     }
@@ -210,7 +210,7 @@ export default function H86HumanReviewPanel({ checkpoint }: { checkpoint: H86Che
         `storyforge-h86-human-review-${record.checkpointHash.slice(0, 12)}.json`,
       )
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(preserveProjectUiMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     }
   }
 

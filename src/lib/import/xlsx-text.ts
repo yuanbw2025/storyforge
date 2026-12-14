@@ -12,6 +12,7 @@ const MAIN = ['http://schemas.openxmlformats.org/spreadsheetml/2006/main', 'http
 const REL = ['http://schemas.openxmlformats.org/officeDocument/2006/relationships/', 'http://purl.oclc.org/ooxml/officeDocument/relationships/']
 const PACKAGE_REL = 'http://schemas.openxmlformats.org/package/2006/relationships'
 const NOTICE = 'XLSX：保留工作表、单元格坐标和合并区域；公式仅保留原式与缓存值，不重新计算。数值与日期保留底层原值和样式编号；图片、图表、批注及排版未提取，请对照原件。'
+export { NOTICE as XLSX_FORMAT_NOTICE }
 type Entry = { size: number; crc: number }
 
 function invalid(detail: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_2b04d637f1e270f78197d16f", `XLSX 无法完整解析：${sfErrorP0}；原文件未改动，请在 Excel / WPS 修复或另存后重试。`, {p0: sfErrorP0}))(sfCopyParameter(detail)) }

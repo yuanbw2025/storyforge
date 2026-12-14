@@ -1,5 +1,6 @@
+import { useProjectMessageState } from '../../i18n/project-message-state'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
@@ -23,7 +24,7 @@ function ExactSoundAudition({ data, contentHash, requestIdentityHash, durationMs
   const sfProjectCopy = useSfProjectCopy()
 
   const versionName = variant === 'processed' ? getSfHelperCopy().text("/source_baa2c711362c92996ba4626a") : getSfHelperCopy().text("/source_c300a57610b6a4101a37d510")
-  const [playing, setPlaying] = useState(false), [error, setError] = useState('')
+  const [playing, setPlaying] = useState(false), [error, setError] = useProjectMessageState('')
   const [observation, setObservation] = useState<AvgSoundAuditionObservationV1 | null>(null)
   const [muted, setMuted] = useState(false), [volume, setVolume] = useState(1)
   const engine = useRef<Engine | null>(null), alive = useRef(true), callback = useRef(onObservation)
@@ -50,7 +51,7 @@ function ExactSoundAudition({ data, contentHash, requestIdentityHash, durationMs
       if (e.capture.isTerminal()) release(e)
     } catch {
       release(e)
-      if (alive.current) { setObservation(null); callback.current(null); setError('原音频或原生输出观察已变化，本轮不能作为审听依据。') }
+      if (alive.current) { setObservation(null); callback.current(null); setError(new ProjectCopyText('/source_c08425ecdbce1a3e708e75ca', '原音频或原生输出观察已变化，本轮不能作为审听依据。')) }
     }
   }
   const generationOf = useRef('')
@@ -81,7 +82,7 @@ function ExactSoundAudition({ data, contentHash, requestIdentityHash, durationMs
       e = { context, source: null, gain: null, capture: null, timer: null, deadline: null }
       engine.current = e; setPlaying(true)
       // Watchdog only interrupts; wall time can never grant heard coverage.
-      e.deadline = setTimeout(() => { if (engine.current === e) { interrupt(); setError('原生播放未在期限内完成，请检查声音权限后从头重听。') } }, durationMs * (loop ? 2 : 1) + 15_000)
+      e.deadline = setTimeout(() => { if (engine.current === e) { interrupt(); setError(new ProjectCopyText('/source_29cc4596e360c0df177fb947', '原生播放未在期限内完成，请检查声音权限后从头重听。')) } }, durationMs * (loop ? 2 : 1) + 15_000)
       await context.resume()
       if (!alive.current || engine.current !== e) return
       if (typeof context.getOutputTimestamp !== 'function' || context.state !== 'running') throw new SfProjectCopyError("/source_5ccefad2676748f30b990482", 'Native output clock unavailable')
@@ -105,9 +106,9 @@ function ExactSoundAudition({ data, contentHash, requestIdentityHash, durationMs
     } catch {
       if (e && engine.current === e) {
         release(e); setObservation(null); callback.current(null)
-        if (alive.current) setError('准确声音无法在当前浏览器解码或启动原生输出，请检查声音权限后重新审听。')
+        if (alive.current) setError(new ProjectCopyText('/source_3789ed3a5d9b8c114015fee7', '准确声音无法在当前浏览器解码或启动原生输出，请检查声音权限后重新审听。'))
       }
-      if (!e && alive.current) setError('当前浏览器不支持所需的原生声音输出，请使用兼容浏览器。')
+      if (!e && alive.current) setError(new ProjectCopyText('/source_c3760d22959a68994849a972', '当前浏览器不支持所需的原生声音输出，请使用兼容浏览器。'))
     }
   }
   return <section className="avg-sound-audition" aria-label={sfProjectCopy.text("/source_c51b1f4ba645e1ecf4ce916a")}>

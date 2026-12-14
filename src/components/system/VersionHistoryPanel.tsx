@@ -1,4 +1,4 @@
-import { projectUiMessageParameter as sfTaggedFailureParameter } from "../../i18n/project-message-state"
+import { projectUiMessageParameter as sfTaggedFailureParameter, useProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -31,16 +31,16 @@ export default function VersionHistoryPanel({ project }: Props) {
   const [newLabel, setNewLabel] = useState('')
   const [creating, setCreating] = useState(false)
   const [restoring, setRestoring] = useState<number | null>(null)
-  const [listError, setListError] = useState('')
+  const [listError, setListError] = useProjectMessageState('')
 
   useEffect(() => {
     let active = true
     setListError('')
     void loadSnapshots(project.id!).catch(() => {
-      if (active) setListError('快照列表读取失败，请保留原稿，重新打开版本历史后再试。')
+      if (active) setListError(new SfFeedbackText('/source_e52fb5b79bb06779652a1e91', '快照列表读取失败，请保留原稿，重新打开版本历史后再试。'))
     })
     return () => { active = false }
-  }, [project.id, project.workspaceUid, loadSnapshots])
+  }, [project.id, project.workspaceUid, loadSnapshots, setListError])
 
   const handleCreate = async () => {
     setCreating(true)

@@ -1,9 +1,10 @@
+import { useProjectMessageState } from '../../i18n/project-message-state'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale} from "../../i18n"
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, type MouseEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { backupOwnerKey, readBackupOwner, useBackupStore, type BackupOwner } from '../../stores/backup'
 import type { Project } from '../../lib/types'
@@ -50,12 +51,12 @@ function Status({ owner, compact = false }: { owner: BackupOwner; compact?: bool
   const currentFrame = useRef(frameKey)
   currentFrame.current = frameKey
   const active = useRef(true)
-  const [navigationError, setNavigationError] = useState('')
+  const [navigationError, setNavigationError] = useProjectMessageState('')
   useEffect(() => {
     active.current = true
     setNavigationError('')
     return () => { active.current = false }
-  }, [frameKey])
+  }, [frameKey, setNavigationError])
   const openBackup = async (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
@@ -66,7 +67,7 @@ function Status({ owner, compact = false }: { owner: BackupOwner; compact?: bool
       if (actual.workspaceUid !== owner.workspaceUid) throw new SfProjectCopyError("/source_91516f448150df4619b3e966", '工作区身份已改变。')
       navigate('/home/data?project=' + owner.projectId)
     } catch {
-      if (active.current && currentFrame.current === frameKey) setNavigationError('未能确认当前原稿保存与工作区状态，已停止跳转。请保留当前输入后重试。')
+      if (active.current && currentFrame.current === frameKey) setNavigationError(new ProjectCopyText('/source_33a12672b4e478f7b37e0481', '未能确认当前原稿保存与工作区状态，已停止跳转。请保留当前输入后重试。'))
     }
   }
   if (compact && !problem && maintenance.length === 0) return null

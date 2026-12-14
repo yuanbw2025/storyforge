@@ -1,6 +1,7 @@
+import { useProjectMessageState, projectUiMessageParameter, preserveProjectUiMessage, type ProjectUiMessage } from '../../i18n/project-message-state'
 import { getLang } from "../../i18n"
 import { prepareOutlineRequestLocaleV1 } from "../../i18n/outline-request"
-import { formatProjectCopyText } from "../../i18n/project-copy-value"
+import { formatProjectCopyText, ProjectCopyText } from "../../i18n/project-copy-value"
 import { useState, useCallback, useRef, useEffect } from 'react'
 import type { BlockChoice, ChunkedGenerationProgress, ChunkedGenerationResult } from '../../lib/outline/chunked-generator'
 import { runChunkedOutlineGeneration } from '../../lib/outline/chunked-generator'
@@ -15,7 +16,7 @@ import { useAIConfigStore } from '../../stores/ai-config'
 interface Options {
   project: Project; volumeId: number; volumeTitle: string; volumeSummary: string; totalChapters: number; authorHint?: string
   config: ChunkedGenerationConfig; assembled: AssembleContextResult; storyArcContext?: string
-  onProgress?: (progress: ChunkedGenerationProgress) => void; onInfo?: (message: string) => void; onError?: (message: string) => void
+  onProgress?: (progress: ChunkedGenerationProgress) => void; onInfo?: (message: ProjectUiMessage) => void; onError?: (message: ProjectUiMessage) => void
 }
 interface PendingChoice {
   resolve: (result: { action: 'accept'; choiceId: string } | { action: 'cancel' }) => void
@@ -31,7 +32,7 @@ export function useChunkedGeneration(project: Project) {
   const [isRegenerating, setIsRegenerating] = useState(false)
   const [favorites, setFavorites] = useState<Set<string>>(new Set())
   const [session, setSession] = useState<ChunkedOutlineSession | null>(null)
-  const [error, setError] = useState('')
+  const [error, setError] = useProjectMessageState('')
   const [restoring, setRestoring] = useState(true)
   const signalRef = useRef<AbortController | null>(null)
   const pendingChoiceRef = useRef<PendingChoice | null>(null)
@@ -46,9 +47,9 @@ export function useChunkedGeneration(project: Project) {
     void restoreChunkedOutlineSession(project.id!).then(value => {
       if (!active) return
       if (value) { publish(value); if (value.blocks.length) setResult(resultFromSession(value)); setError(value.error ?? '') }
-    }).catch(cause => { if (active) setError(`精细生成恢复失败：${String(cause)}`) }).finally(() => { if (active) setRestoring(false) })
+    }).catch(cause => { if (active) setError(new ProjectCopyText('/source_c83e6764a0a42e744ff741b1', `精细生成恢复失败：${String(cause)}`, { p0: projectUiMessageParameter(cause, String(cause), 'string') })) }).finally(() => { if (active) setRestoring(false) })
     return () => { active = false; signalRef.current?.abort(); pendingChoiceRef.current?.resolve({ action: 'cancel' }) }
-  }, [project.id, publish])
+  }, [project.id, publish, setError])
 
   const run = useCallback(async (value: ChunkedOutlineSession, options?: Options) => {
     if (busyRef.current) return
@@ -76,27 +77,36 @@ export function useChunkedGeneration(project: Project) {
       if (!generated.cancelled) {
         value.phase = 'completed'; value.inFlightRunId = undefined
         await saveChunkedOutlineSession(value); publish(value); setResult(generated)
-        options?.onInfo?.(`精细生成完成：共 ${generated.totalChapters} 章，等待你确认采纳。`)
+        options?.onInfo?.(new ProjectCopyText('/source_f697fa5a306bf141feffda4e',
+          `精细生成完成：共 ${generated.totalChapters} 章，等待你确认采纳。`, { p0: generated.totalChapters }))
       } else if (value.blocks.length) setResult(resultFromSession(value))
     } catch (cause) {
-      const message = controller.signal.aborted ? '已停止请求，已保存的进度仍可查看。' : `精细生成停止：${cause instanceof Error ? cause.message : String(cause)}`
-      setError(message); value.error = message
-      try { await saveChunkedOutlineSession(value); publish(value) } catch (saveError) { setError(`${message}；进度保存失败：${String(saveError)}`) }
+      const reason = cause instanceof Error ? cause.message : String(cause)
+      const message = controller.signal.aborted
+        ? new ProjectCopyText('/source_29f205d52c3e6616fcc6c6ed', '已停止请求，已保存的进度仍可查看。')
+        : new ProjectCopyText('/source_6ed812c8a00ebcf0a0e04b7c', `精细生成停止：${reason}`, { p0: projectUiMessageParameter(cause, reason) })
+      setError(message)
+      value.error = message.formatNative(locale)
+      try { await saveChunkedOutlineSession(value); publish(value) } catch (saveError) { setError(new ProjectCopyText('/source_256a7156fc4e0ee613a38d68', `${message}；进度保存失败：${String(saveError)}`, { p0: message, p1: projectUiMessageParameter(saveError, String(saveError), 'string') })) }
       if (value.blocks.length) setResult(resultFromSession(value))
       options?.onError?.(message)
     } finally {
       busyRef.current = false; setIsRunning(false); setProgress(null); signalRef.current = null; pendingChoiceRef.current = null
     }
-  }, [publish])
+  }, [publish, setError])
   const start = useCallback(async (options: Options) => {
     if (busyRef.current || restoring) return
     busyRef.current = true; setIsRunning(true)
     try {
       const value = await createChunkedOutlineSession({ projectId: options.project.id!, volumeId: options.volumeId, config: options.config, totalChapters: options.totalChapters, authorHint: options.authorHint })
       publish(value); setFavorites(new Set()); busyRef.current = false; await run(value, options)
-    } catch (cause) { const message = String(cause); setError(message); options.onError?.(message) }
+    } catch (cause) {
+      const message = preserveProjectUiMessage(cause, String(cause), 'string')
+      setError(message)
+      options.onError?.(message)
+    }
     finally { busyRef.current = false; setIsRunning(false) }
-  }, [publish, restoring, run])
+  }, [publish, restoring, run, setError])
   const resume = useCallback(async () => { if (currentSession.current) await run(currentSession.current) }, [run])
   const selectChoice = useCallback(async (choiceId: string) => {
     if (isRegenerating || !pendingChoiceRef.current) return
@@ -112,21 +122,21 @@ export function useChunkedGeneration(project: Project) {
       if (currentSession.current) await assertWorkspaceContentRevisionFreshV1(currentSession.current.revision, { scope: currentSession.current.scope, worldGroupId: currentSession.current.worldGroupId })
       const choice = await pendingChoiceRef.current.regenerate()
       setProgress({ ...progress, choices: [choice, ...(currentSession.current?.choices.filter(row => row.id !== choice.id) ?? [])] })
-    } catch (cause) { setError(`重新生成失败：${String(cause)}；原方案仍可选择。`) }
+    } catch (cause) { setError(new ProjectCopyText('/source_2bc29358c5e49015dd6a8cdf', `重新生成失败：${String(cause)}；原方案仍可选择。`, { p0: projectUiMessageParameter(cause, String(cause), 'string') })) }
     finally { setIsRegenerating(false) }
-  }, [progress, isRegenerating])
+  }, [progress, isRegenerating, setError])
   const toggleFavorite = useCallback(async (choiceId: string) => { setFavorites(previous => { const next = new Set(previous); if (next.has(choiceId)) next.delete(choiceId); else next.add(choiceId); return next }) }, [])
   const adopt = useCallback(async () => {
     if (!currentSession.current || busyRef.current) return
     busyRef.current = true; setIsRunning(true); setError('')
     try { await adoptChunkedOutlineSession(currentSession.current); setSession(null); currentSession.current = null; setResult(null) }
-    catch (cause) { setError(`采纳失败：${String(cause)}`); throw cause }
+    catch (cause) { setError(new ProjectCopyText('/source_01844fb5727781aded0583ce', `采纳失败：${String(cause)}`, { p0: projectUiMessageParameter(cause, String(cause), 'string') })); throw cause }
     finally { busyRef.current = false; setIsRunning(false) }
-  }, [])
+  }, [setError])
   const dismiss = useCallback(async () => {
     if (!currentSession.current || busyRef.current) return
     try { await dismissChunkedOutlineSession(currentSession.current); currentSession.current = null; setSession(null); setResult(null); setProgress(null); setError('') }
-    catch (cause) { setError(`关闭任务失败：${String(cause)}`) }
-  }, [])
+    catch (cause) { setError(new ProjectCopyText('/source_5c6b9ddb1742e5638fb63e96', `关闭任务失败：${String(cause)}`, { p0: projectUiMessageParameter(cause, String(cause), 'string') })) }
+  }, [setError])
   return { progress, result, isRunning, isRegenerating, favorites, session, restoring, error, start, resume, selectChoice, regenerateChoice, toggleFavorite, cancel, adopt, dismiss }
 }

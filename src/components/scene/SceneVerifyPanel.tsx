@@ -1,4 +1,5 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
+import { preserveProjectUiMessage, useProjectMessageState } from '../../i18n/project-message-state'
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -53,7 +54,7 @@ export default function SceneVerifyPanel({ project }: Props) {
   const [sources, setSources] = useState('')
   const [readSources, setReadSources] = useState<string[]>([])
   const [building, setBuilding] = useState(false)
-  const [researchError, setResearchError] = useState('')
+  const [researchError, setResearchError] = useProjectMessageState('')
   const [hasLegacyDraft, setHasLegacyDraft] = useState(false)
   const [legacyText, setLegacyText] = useState('')
 
@@ -68,7 +69,7 @@ export default function SceneVerifyPanel({ project }: Props) {
         setScene(d.scene || ''); setSceneEra(d.sceneEra || ''); setSceneLocation(d.sceneLocation || ''); setSources(d.sources || ''); if (['scene', 'plan', 'sources'].includes(d.researchMode)) setResearchMode(d.researchMode)
       }
     } catch { /* ignore */ }
-  }, [draftKey, project.id])
+  }, [draftKey, project.id, setResearchError])
   useEffect(() => {
     const t = setTimeout(() => {
       try { localStorage.setItem(draftKey, JSON.stringify({ scene, sceneEra, sceneLocation, sources, researchMode })) } catch { /* ignore */ }
@@ -85,7 +86,8 @@ export default function SceneVerifyPanel({ project }: Props) {
       const assembled = await assembleContext({
         projectId: project.id!,
         scope: { projectId: project.id!, worldId: project.activeWorldId, workId: project.activeWorkId },
-        manualSourceText: sources.trim() ? `【作者本轮提供的资料（未经本系统核验）】\n${sources.trim()}` : '',
+        locale: lang,
+        manualSourceText: sources.trim() ? sfProjectCopy.text('/source_74ea82c5d9f456d80cb39321', { p0: sources.trim() }) : '',
         worldGroupId: project.enableMultiWorld ? activeGroupId ?? null : null,
         sourceKeys: ['canonAssertions', 'worldview', 'storyCore', 'powerSystem', 'codex', 'historical', 'worldRules', 'locations', 'references', 'manualText'],
       })
@@ -101,6 +103,7 @@ export default function SceneVerifyPanel({ project }: Props) {
       const worldRulesContext = part('worldRules')
       setBuilding(false)
       const messages = buildSceneVerifyPrompt({
+        locale: lang,
         worldContext,
         historyContext,
         worldRulesContext,
@@ -113,7 +116,10 @@ export default function SceneVerifyPanel({ project }: Props) {
         formalEntryId: 'world.scene.verify', category: 'scene.verify', projectId: project.id!,
       })
     } catch (error) {
-      if (currentScope.current === operationScope) setResearchError(error instanceof Error ? error.message : '研究资料读取失败，请检查后重试。')
+      if (currentScope.current === operationScope) {
+        setResearchError(preserveProjectUiMessage(error, error instanceof Error
+          ? error.message : new ProjectCopyText('/source_ff0aac55394f633bbcf661ac', '研究资料读取失败，请检查后重试。')))
+      }
     } finally {
       setBuilding(false)
     }

@@ -4,6 +4,7 @@ import { File as NativeFile, Blob as NativeBlob } from 'node:buffer'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import useImportDocumentPreparation from '../../src/components/system/import/useImportDocumentPreparation'
 import * as parser from '../../src/lib/doc-parser'
+import { changeLanguage, setLang } from '../../src/i18n'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 let source: ReturnType<typeof useImportDocumentPreparation>, root: ReturnType<typeof createRoot>, host: HTMLDivElement
@@ -16,7 +17,26 @@ beforeEach(async () => {
   host = document.createElement('div'); document.body.append(host); root = createRoot(host)
   await act(async () => root.render(<Harness />))
 })
-afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
+afterEach(async () => { await act(async () => root.unmount()); host.remove(); setLang('zh-CN'); vi.restoreAllMocks(); vi.unstubAllGlobals() })
+
+it('updates the open import summary and error without rereading the source file', async () => {
+  const original = file('资料.txt', '作者原文 {p0}')
+  const read = vi.spyOn(parser, 'extractTextFromFile')
+  await act(async () => choose(original))
+  expect(source.extractInfo).toContain('抽取')
+  await act(async () => { await changeLanguage('en') })
+  expect(source.extractInfo).toContain(`character count: ${source.rawText.length}`)
+  expect(source.extractInfo).not.toMatch(/\p{Script=Han}/u)
+  expect(source.rawText).toBe('作者原文 {p0}')
+  expect(source.sourceBlob()).toEqual({ blob: original, filename: original.name })
+  expect(read).toHaveBeenCalledTimes(1)
+  await act(async () => choose(file('资料.doc')))
+  expect(source.fileError).toContain('Word 97-2003')
+  expect(source.fileError).not.toMatch(/\p{Script=Han}/u)
+  await act(async () => { await changeLanguage('zh-CN') })
+  expect(source.fileError).toContain('二进制格式')
+  expect(read).toHaveBeenCalledTimes(2)
+})
 
 it('keeps the uploaded original, then gives pasted text a truthful plain-text Blob and filename', async () => {
   vi.spyOn(parser, 'extractTextFromFile').mockResolvedValue(result('已抽取的 Word 内容'))

@@ -10,6 +10,16 @@ import { installFakeIdbTransactionLifecycleV1 } from './helpers/fake-idb-transac
 
 installFakeIdbTransactionLifecycleV1(globalThis.indexedDB)
 
+// The existing product fixtures use a Chinese device with no saved choice.
+// Keep real preference resolution enabled. Locale tests can set other device
+// languages or change the application language through the regular control.
+if (typeof window !== 'undefined') {
+  Object.defineProperties(window.navigator, {
+    language: { configurable: true, get: () => 'zh-CN' },
+    languages: { configurable: true, get: () => ['zh-CN', 'en-US'] },
+  })
+}
+
 // Product imports in component tests bypass entry.ts. Reproduce its real
 // resource preparation only when the reader is imported, retaining every
 // implementation export. Pure tests that do not import it load no resources.

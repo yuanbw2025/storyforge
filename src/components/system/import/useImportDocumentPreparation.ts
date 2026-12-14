@@ -1,5 +1,10 @@
+import { useNullableProjectMessageState, preserveProjectUiMessage } from '../../../i18n/project-message-state'
+import { ProjectCopyText } from '../../../i18n/project-copy-value'
+import { useTranslation } from '../../../i18n'
+import { useProjectCopy } from '../../../i18n/project-copy-react'
+import { formatNumber } from '../../../i18n/format'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { extractTextFromFile, textLayerReportLineV1, type ExtractResult } from '../../../lib/doc-parser'
+import { extractTextFromFile, importFormatNotice, textLayerReportMessageV1, type ExtractResult } from '../../../lib/doc-parser'
 import type { CsvGridV1 } from '../../../lib/import/csv-grid'
 import type { DocxStructureV1 } from '../../../lib/import/docx-structure'
 import { publishCsvGridViewV1 } from './ImportDocOverview'
@@ -10,18 +15,44 @@ import { isLargeImportTextFileV1, openImportBlobTextSourceV1, type ImportBlobTex
 
 const DEFAULT_CHUNK_SIZE = 50000
 
+type ImportProgress = { percent: number }
+  | { bytes: number; totalChars: number }
+  | { bytes: number } & Pick<ExtractResult, 'rawChars' | 'pageCount' | 'sheetCount' | 'formatNotices' | 'warnings'>
+
 /** 032-L1-a：准备阶段遇到"没有可复制文本"时的显式状态。
  * 只拦截进入分块/候选/adopt，不改抽取文本、不改上限、不碰原件存档路径。 */
 export interface TextLayerBlockedV1 { filename: string; sizeBytes: number; pageCount?: number; status: ExtractResult['status']; warnings: ExtractResult['warnings'] }
 
 export default function useImportDocumentPreparation() {
+  const { lang } = useTranslation()
+  const copy = useProjectCopy()
   const [blobTextSource, setBlobTextSource] = useState<ImportBlobTextSourceV1 | null>(null)
   const readController = useRef<AbortController | null>(null)
   const [filename, setFilename] = useState('')
   const [rawText, setRawText] = useState('')
-  const [fileError, setFileError] = useState<string | null>(null)
+  const [fileError, setFileError] = useNullableProjectMessageState(null)
   const [loadingFile, setLoadingFile] = useState(false)
-  const [extractInfo, setExtractInfo] = useState<string | null>(null)
+  const [progress, setExtractInfo] = useState<ImportProgress | null>(null)
+  const extractInfo = useMemo(() => {
+    if (!progress) return null
+    if ('percent' in progress) return copy.text('/source_41c4c2575b1cf9ca12d71238', { p0: progress.percent })
+    const mb = formatNumber(lang, progress.bytes / 1024 / 1024, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    if ('totalChars' in progress) return copy.text('/source_8aebc750d592570e982dbc63', {
+      p0: mb, p1: formatNumber(lang, progress.totalChars),
+    })
+    const parts = [
+      copy.text('/source_07048111faf0e1d720c11211', { p0: mb }),
+      copy.text('/source_59e6bdd3ccfa49c5939575d3', { p0: formatNumber(lang, progress.rawChars) }),
+    ]
+    if (progress.pageCount) parts.push(copy.text('/source_5dbd0dbc5ed46296a3d74d45', { p0: progress.pageCount }))
+    if (progress.sheetCount) parts.push(copy.text('/source_494101b49adf919f652d88e6', { p0: progress.sheetCount }))
+    for (const notice of progress.formatNotices ?? []) {
+      const message = importFormatNotice(notice)
+      parts.push(typeof message === 'string' ? message : message.formatNative(lang))
+    }
+    if (progress.warnings.includes('pdf-text-layer-sparse')) parts.push(copy.text('/source_3b40160d43fd292dcd746ff6'))
+    return parts.join(' · ')
+  }, [copy, lang, progress])
   const [plans, setPlans] = useState<ChunkPlan[] | null>(null)
   const [chunkSize, setChunkSize] = useState(DEFAULT_CHUNK_SIZE)
   const [automaticChunking, setAutomaticChunking] = useState(true)
@@ -64,14 +95,15 @@ export default function useImportDocumentPreparation() {
         const streamed = await openImportBlobTextSourceV1(file, { signal: controller.signal, onProgress: (read, total) => {
           const percent = Math.floor(read / total * 100)
           if (request === sourceReadSequence.current && percent !== lastPercent) {
-            lastPercent = percent; setExtractInfo(`正在读取原文 ${percent}%`)
+            lastPercent = percent
+            setExtractInfo({ percent })
           }
         } })
         if (request !== sourceReadSequence.current) return
         setBlobTextSource(streamed)
         setRawText(streamed.preview)
-        setExtractInfo(`文件 ${(file.size / 1024 / 1024).toFixed(2)} MB · 共 ${streamed.totalChars.toLocaleString()} 字符 · 仅显示开头预览，解析使用完整原文件`)
-        if (!streamed.hasText) setFileError('原文件没有可解析的正文。')
+        setExtractInfo({ bytes: file.size, totalChars: streamed.totalChars })
+        if (!streamed.hasText) setFileError(new ProjectCopyText('/source_26af1a6b98a877bb850603e9', '原文件没有可解析的正文。'))
         return
       }
       const result = await extractTextFromFile(file, { signal: controller.signal, includeDocxStructure: true })
@@ -79,7 +111,7 @@ export default function useImportDocumentPreparation() {
       if (result.status === 'empty') {
         // 不进入分块/候选/adopt，也不清掉已选文件：原件仍可由既有 saveBlob 路径存档。
         setTextLayerBlocked({ filename: file.name, sizeBytes: file.size, pageCount: result.pageCount, status: result.status, warnings: result.warnings })
-        setFileError(textLayerReportLineV1({ filename: file.name, sizeBytes: file.size, pageCount: result.pageCount, status: result.status }))
+        setFileError(textLayerReportMessageV1({ filename: file.name, sizeBytes: file.size, pageCount: result.pageCount, status: result.status }))
         setCsvGrid(null)
         publishCsvGridViewV1(null)
         setRawText('')
@@ -89,20 +121,13 @@ export default function useImportDocumentPreparation() {
       setDocxStructure(result.docxStructure ?? null)
       publishCsvGridViewV1(result.csvGrid ?? null)
       setRawText(result.text)
-      const parts = [
-        `文件 ${(file.size / 1024 / 1024).toFixed(2)} MB`,
-        `抽取 ${result.rawChars.toLocaleString()} 字符`,
-      ]
-      if (result.pageCount) parts.push(`${result.pageCount} 页`)
-      if (result.sheetCount) parts.push(`${result.sheetCount} 个工作表`)
-      if (result.formatNotices) parts.push(...result.formatNotices)
-      if (result.warnings.includes('pdf-text-layer-sparse')) parts.push('部分页面文字极少')
-      setExtractInfo(parts.join(' · '))
+      const { rawChars, pageCount, sheetCount, formatNotices, warnings } = result
+      setExtractInfo({ bytes: file.size, rawChars, pageCount, sheetCount, formatNotices, warnings })
     } catch (error) {
       if (request !== sourceReadSequence.current) return
       setFilename('')
       lastUploadedFile.current = null
-      setFileError(error instanceof Error ? error.message : String(error))
+      setFileError(preserveProjectUiMessage(error, error instanceof Error ? error.message : String(error)))
     } finally {
       if (request === sourceReadSequence.current) setLoadingFile(false)
     }
@@ -127,10 +152,10 @@ export default function useImportDocumentPreparation() {
 
   const totalChars = blobTextSource?.totalChars ?? rawText.length
   const hasSourceText = blobTextSource?.hasText ?? !!rawText.trim()
-  const preview = () => [{ index: 0, startChar: 0, endChar: totalChars, charCount: totalChars, label: '开始前自动分块', text: rawText }]
+  const preview = () => [{ index: 0, startChar: 0, endChar: totalChars, charCount: totalChars, label: copy.text('/source_215a19876c18965df7d93b62'), text: rawText }]
   const manualPreview = (size: number) => blobTextSource ? Array.from({ length: Math.ceil(totalChars / size) }, (_, index) => {
     const startChar = index * size, endChar = Math.min(totalChars, startChar + size)
-    return { index, startChar, endChar, charCount: endChar - startChar, label: `预计区段 ${index + 1}`, text: '' }
+    return { index, startChar, endChar, charCount: endChar - startChar, label: copy.text('/source_b13a3c10af3c5fdd85058ed5', { p0: index + 1 }), text: '' }
   }) : chunkDocument(rawText, { targetChars: size })
   const prepareConfirmation = () => {
     // 没有可复制文本时，作者手动补文字前不允许进入确认/解析。
@@ -152,7 +177,7 @@ export default function useImportDocumentPreparation() {
 
   const sourceBlob = () => ({
     blob: lastUploadedFile.current ?? new Blob([rawText], { type: 'text/plain;charset=utf-8' }),
-    filename: lastUploadedFile.current?.name || filename || '粘贴内容.txt',
+    filename: lastUploadedFile.current?.name || filename || copy.text('/source_d7a28295461440ae8443cebb'),
   })
 
   const previewPlans = useMemo(() => {

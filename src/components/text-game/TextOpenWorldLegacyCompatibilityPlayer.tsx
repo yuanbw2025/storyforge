@@ -1,10 +1,12 @@
+import { useProjectMessageState } from '../../i18n/project-message-state'
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import {
   Bot,
   Check,
@@ -36,7 +38,7 @@ export default function TextOpenWorldLegacyCompatibilityPlayer() {
 
   const store = useTextOpenWorldPlayerStore()
   const { config } = useAIConfigStore()
-  const [localError, setLocalError] = useState('')
+  const [localError, setLocalError] = useProjectMessageState('')
   const selected = store.selectedSession
   const world = store.runtimeState.openWorld
   const manifest = store.selectedManifest
@@ -72,7 +74,7 @@ export default function TextOpenWorldLegacyCompatibilityPlayer() {
     try {
       await operation()
     } catch {
-      setLocalError('操作未能完成，请确认当前状态后重试。')
+      setLocalError(new ProjectCopyText('/source_452b92c12cff7f33beecbdd0', '操作未能完成，请确认当前状态后重试。'))
     }
   }
   const runPresentation = async (operation: () => Promise<unknown>) => {

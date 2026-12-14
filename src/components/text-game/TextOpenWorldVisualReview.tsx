@@ -18,7 +18,7 @@ type Asset = Workspace['assets'][number]
 
 function ReviewImage(props: { scope: WorkspaceScope; asset: Asset; onViewed: (key: string) => void }) {
   const [url, setUrl] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useSfProjectMessageState('')
   const { projectId, worldId, workId } = props.scope
   const { blobObjectId, contentHash, mimeType, byteSize } = props.asset
   useEffect(() => {
@@ -31,13 +31,13 @@ function ReviewImage(props: { scope: WorkspaceScope; asset: Asset; onViewed: (ke
       if (!active) return
       created = URL.createObjectURL(new Blob([bytes], { type: mimeType }))
       setUrl(created)
-    }).catch(() => { if (active) setError('图片字节校验失败，请返修') })
+    }).catch(() => { if (active) setError(new SfForwardedCopy('/source_432885befbd0a6b2524ccb0d', '图片字节校验失败，请返修')) })
     return () => { active = false; if (created) URL.revokeObjectURL(created) }
-  }, [projectId, worldId, workId, blobObjectId, contentHash, mimeType, byteSize])
+  }, [projectId, worldId, workId, blobObjectId, contentHash, mimeType, byteSize, setError])
   if (error) return <p role="alert">{error}</p>
   if (!url) return <p><SfProjectMessage2 id="/source_79d8f147a7f30794ea76fda7" /></p>
   return <img src={url} alt={props.asset.alt} className="max-h-80 w-full object-contain"
-    onLoad={() => props.onViewed(props.asset.artifactKey)} onError={() => setError('图片无法解码，请返修')} />
+    onLoad={() => props.onViewed(props.asset.artifactKey)} onError={() => setError(new SfForwardedCopy('/source_40e09359ad12b7a844a99ec8', '图片无法解码，请返修'))} />
 }
 
 export default function TextOpenWorldVisualReview(props: {

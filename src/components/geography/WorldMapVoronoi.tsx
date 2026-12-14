@@ -1,3 +1,5 @@
+import { useNullableProjectMessageState, projectUiMessageParameter, preserveProjectUiMessage } from '../../i18n/project-message-state'
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -54,7 +56,7 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
   const [mapData, setMapData] = useState<VoronoiMapData | null>(null)
   const mapDataRef = useRef<VoronoiMapData | null>(null)
   const [generating, setGenerating] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useNullableProjectMessageState(null)
   const [saving, setSaving] = useState(false)
 
   const regenerate = async () => {
@@ -64,7 +66,7 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
       // Persist the exact random seed before rendering it, so refresh reproduces
       // the author's confirmed map. Failed writes keep the previous map visible.
       await onConfigChange({seed: crypto.randomUUID()})
-    } catch (cause) { setError(`保存地图失败：${cause instanceof Error ? cause.message : String(cause)}`) }
+    } catch (cause) { setError(new ProjectCopyText('/source_aa608abee0a66960b33bfcd4', `保存地图失败：${cause instanceof Error ? cause.message : String(cause)}`, { p0: projectUiMessageParameter(cause, cause instanceof Error ? cause.message : String(cause)) })) }
     finally { setSaving(false) }
   }
 
@@ -128,12 +130,12 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
           onMapGenerated?.(data)
         } catch (e) {
           console.error('[WorldMapVoronoi] Generation failed:', e)
-          setError(e instanceof Error ? e.message : String(e))
+          setError(preserveProjectUiMessage(e, e instanceof Error ? e.message : String(e)))
           setGenerating(false)
         }
       }, 50))
     },
-    [onMapGenerated],
+    [onMapGenerated, setError],
   )
 
   // 仅在有 AI 生成的配置时才自动生成地图
@@ -287,9 +289,9 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
       setMapData(next)
     }
     rerender()
-    } catch (cause) {setError(`保存比例尺失败：${cause instanceof Error ? cause.message : String(cause)}`)}
+    } catch (cause) {setError(new ProjectCopyText('/source_2ea97c80e554f976605460da', `保存比例尺失败：${cause instanceof Error ? cause.message : String(cause)}`, { p0: projectUiMessageParameter(cause, cause instanceof Error ? cause.message : String(cause)) }))}
     finally {setSaving(false)}
-  }, [onConfigChange, rerender, saving, generating])
+  }, [onConfigChange, rerender, saving, generating, setError])
 
   const toggleLayer = useCallback((key: keyof LayerVisibility) => {
     setLayers(prev => {

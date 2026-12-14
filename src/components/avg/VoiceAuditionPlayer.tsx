@@ -1,4 +1,5 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { useProjectMessageState } from '../../i18n/project-message-state'
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -32,7 +33,7 @@ export default function VoiceAuditionPlayer(props: Props) {
 function VerifiedAudition({ data, assetKey, contentHash, requestIdentityHash, durationMs, maximumDurationMs, text, disabled = false, onObservation }: Props) {
   const sfProjectCopy = useSfProjectCopy()
 
-  const [url, setUrl] = useState(''), [error, setError] = useState(''), [generation, setGeneration] = useState(0)
+  const [url, setUrl] = useState(''), [error, setError] = useProjectMessageState(''), [generation, setGeneration] = useState(0)
   const [observation, setObservation] = useState<AvgNativeAuditionObservationV1 | null>(null)
   const audio = useRef<HTMLAudioElement | null>(null), callback = useRef(onObservation)
   callback.current = onObservation
@@ -54,19 +55,19 @@ function VerifiedAudition({ data, assetKey, contentHash, requestIdentityHash, du
       if (!active.current || controller.signal.aborted) return
       if (Math.abs(result.measurement.durationMs - durationMs) > 1) throw new SfProjectCopyError("/source_754290665d2ec47faed8f5a4", 'duration mismatch')
       created = URL.createObjectURL(new Blob([result.data], { type: 'audio/wav' })); setUrl(created)
-    }).catch(() => { if (active.current && !controller.signal.aborted) setError('准确音频的字节或实际解码检查失败，不能审听选用。') })
+    }).catch(() => { if (active.current && !controller.signal.aborted) setError(new ProjectCopyText('/source_09c59c01e641fb000367dbc7', '准确音频的字节或实际解码检查失败，不能审听选用。')) })
     return () => {
       active.current = false; controller.abort(); haltAudio()
       if (created) URL.revokeObjectURL(created)
       callback.current(null)
     }
-  }, [data, assetKey, contentHash, durationMs, maximumDurationMs, haltAudio])
+  }, [data, assetKey, contentHash, durationMs, maximumDurationMs, haltAudio, setError])
 
   const observe = (event: AvgNativeAuditionEventV1, element: HTMLAudioElement) => {
     if (!active.current || element !== audio.current) return
     if (event === 'playing' && (disabled || !capture.current || capture.current.isTerminal())) {
       capture.current = null; element.pause(); setObservation(null); callback.current(null)
-      if (!disabled) setError('上一轮审听已结束或中断，请从头开启新一轮。')
+      if (!disabled) setError(new ProjectCopyText('/source_cb7be701424d159eadb95715', '上一轮审听已结束或中断，请从头开启新一轮。'))
       return
     }
     if (!capture.current) return
@@ -78,7 +79,7 @@ function VerifiedAudition({ data, assetKey, contentHash, requestIdentityHash, du
       callback.current(current ? { audioHash: contentHash, requestIdentityHash, audition: current } : null)
     } catch {
       capture.current = null; element.pause(); setObservation(null); callback.current(null)
-      setError('播放观察与准确音频不一致，请重新读取并核对音频。')
+      setError(new ProjectCopyText('/source_d1b4a055ece20c92f334efbe', '播放观察与准确音频不一致，请重新读取并核对音频。'))
     }
   }
   useEffect(() => {
