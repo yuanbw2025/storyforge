@@ -1,4 +1,5 @@
-import { editorToastNoticeV1, editorDialogNoticeV1, editorNoticeV1, editorFailureNoticeV1 } from '../../i18n/editor-ui'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { editorJoinNoticeV1, editorToastNoticeV1, editorDialogNoticeV1, editorNoticeV1, editorFailureNoticeV1 } from '../../i18n/editor-ui'
 import { editorUiTextV1, editorFailureTextV1 } from '../../i18n/editor-ui'
 
 import { getLang, useTranslation } from '../../i18n'
@@ -9,7 +10,7 @@ import { useChapterStore } from '../../stores/chapter'
 import { useCharacterStore } from '../../stores/character'
 import { useDialog } from '../shared/Dialog'
 import { useToast } from '../shared/Toast'
-import { buildChapterSearchTargets, findChapterMatches, type ChapterMatchPreview, type FindReplaceOptions } from '../../lib/editor/find-replace'
+import { buildChapterSearchTargets, chapterMatchTitle, findChapterMatches, type ChapterMatchPreview, type FindReplaceOptions } from '../../lib/editor/find-replace'
 import { countPlannedReplacements, executeFindReplace, undoFindReplace, type ReplaceMode, type FindReplaceUndoPatch } from '../../lib/editor/find-replace-operation'
 import type { Chapter, OutlineNode } from '../../lib/types'
 import EntityRenamePanel from './EntityRenamePanel'
@@ -61,7 +62,7 @@ export default function FindReplacePanel({
   const [useRegex, setUseRegex] = useState(false)
   const [selected, setSelected] = useState<{ chapterId: number; occurrenceIndex: number } | null>(null)
   const [busy, setBusy] = useState(false)
-  const [undoPatch, setUndoPatch] = useState<FindReplaceUndoPatch | null>(null)
+  const [undoPatch, setUndoPatch] = useState<(FindReplaceUndoPatch & { displayTime: string }) | null>(null)
   const [panelMode, setPanelMode] = useState<'text' | 'entity' | 'settings'>('text')
 
   useEffect(() => {
@@ -167,11 +168,11 @@ export default function FindReplacePanel({
 
     const ok = await dialog.confirm({
       title: editorDialogNoticeV1(editorNoticeV1('FindReplacePanel_647b5676'), getLang),
-      message: editorDialogNoticeV1([
+      message: editorDialogNoticeV1(editorJoinNoticeV1([
         editorNoticeV1('FindReplacePanel_9d5e7aca', { p0: String(plan.count), p1: String(plan.affectedChapters) }),
         editorNoticeV1('FindReplacePanel_780dd602'),
         editorNoticeV1('FindReplacePanel_f6031c1d'),
-      ].join('\n'), getLang),
+      ], '\n'), getLang),
       confirmText: editorDialogNoticeV1(editorNoticeV1('FindReplacePanel_8ba8f88e'), getLang),
       cancelText: editorDialogNoticeV1(editorNoticeV1('ChapterEditorToolbar_2cd0f3be'), getLang),
       tone: mode === 'book' ? 'danger' : 'info',
@@ -181,6 +182,7 @@ export default function FindReplacePanel({
     setBusy(true)
     try {
       await flushPendingEditsV1()
+      const displayTime = formatTime(Date.now())
       const result = await executeFindReplace({
         mode,
         targets: chaptersToReplace,
@@ -189,10 +191,10 @@ export default function FindReplacePanel({
         projectId,
         selected: activeSelected,
         createSnapshot,
-        label: editorUiTextV1(ownedRequestLocale, 'FindReplacePanel_9851f863', { p0: String(formatTime(Date.now())) }),
+        label: editorUiTextV1(ownedRequestLocale, 'FindReplacePanel_9851f863', { p0: displayTime }),
       })
 
-      setUndoPatch(result.undoPatch)
+      setUndoPatch({ ...result.undoPatch, displayTime })
       setSelected(null)
       toast.success(editorToastNoticeV1(editorNoticeV1('FindReplacePanel_3c876d44', { p0: String(result.replaced) }), getLang))
       await loadChapters(projectId).catch(() => toast.error(editorToastNoticeV1(editorNoticeV1('FindReplacePanel_426867f1'), getLang)))
@@ -209,7 +211,14 @@ export default function FindReplacePanel({
     if (!undoPatch) return
     const ok = await dialog.confirm({
       title: editorDialogNoticeV1(editorNoticeV1('FindReplacePanel_56d26fb4'), getLang),
-      message: editorDialogNoticeV1(editorNoticeV1('FindReplacePanel_8b13c88e', { p0: String(undoPatch.chapters.length), p1: String(undoPatch.label) }), getLang),
+      message: () => {
+        const locale = getLang()
+        const label = editorUiTextV1(locale, 'FindReplacePanel_9851f863', { p0: undoPatch.displayTime })
+        const snapshotId = undoPatch.receipt.snapshotId
+        const copy = getProjectCopy(locale)
+        const snapshot = copy.text('/source_f5f5223f1623e0a2e07d7d0d', { p0: label, p1: snapshotId })
+        return editorUiTextV1(locale, 'FindReplacePanel_8b13c88e', { p0: undoPatch.chapters.length, p1: snapshot })
+      },
       confirmText: editorDialogNoticeV1(editorNoticeV1('FindReplacePanel_926a50b9'), getLang),
       cancelText: editorDialogNoticeV1(editorNoticeV1('ChapterEditorToolbar_2cd0f3be'), getLang),
       tone: 'danger',
@@ -377,7 +386,7 @@ export default function FindReplacePanel({
                   }}
                   className="w-full truncate text-left text-[11px] font-medium text-accent hover:underline"
                 >
-                  {match.title} · {match.count} {editorUiTextV1(getLang(), 'FindReplacePanel_34ee554a')}</button>
+                  {chapterMatchTitle(match, editorDisplayLocale)} · {match.count} {editorUiTextV1(getLang(), 'FindReplacePanel_34ee554a')}</button>
                 {match.occurrences.slice(0, 5).map(occurrence => {
                   const active = activeSelected?.chapterId === match.chapterId && activeSelected.occurrenceIndex === occurrence.occurrenceIndex
                   return (
@@ -405,7 +414,7 @@ export default function FindReplacePanel({
           </div>
           {selectedChapterMatch && (
             <p className="mt-2 border-t border-border pt-2 text-[10px] text-text-muted">
-              {editorUiTextV1(getLang(), 'FindReplacePanel_4db077f2')}{selectedChapterMatch.title} {editorUiTextV1(getLang(), 'FindReplacePanel_af50a0fe')}{(activeSelected?.occurrenceIndex ?? 0) + 1} {editorUiTextV1(getLang(), 'FindReplacePanel_34ee554a')}</p>
+              {editorUiTextV1(getLang(), 'FindReplacePanel_4db077f2')}{chapterMatchTitle(selectedChapterMatch, editorDisplayLocale)} {editorUiTextV1(getLang(), 'FindReplacePanel_af50a0fe')}{(activeSelected?.occurrenceIndex ?? 0) + 1} {editorUiTextV1(getLang(), 'FindReplacePanel_34ee554a')}</p>
           )}
         </aside>
       </div>

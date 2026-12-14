@@ -1,4 +1,5 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import type { LangCode } from '../../i18n/catalog'
+import { ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { countWords } from '../utils/html'
 import { buildBestChapterByOutlineMap } from '../chapters/selectors'
 import { walkOutlineChaptersInCanonicalOrder } from '../outline/canonical-outline-walk'
@@ -22,6 +23,7 @@ export interface ChapterMatchPreview {
   chapterId: number
   outlineNodeId: number
   title: string
+  generatedTitle?: ProjectCopyText
   count: number
   occurrences: FindReplaceOccurrence[]
 }
@@ -30,7 +32,12 @@ export interface ChapterSearchTarget {
   id: number
   outlineNodeId: number
   title: string
+  generatedTitle?: ProjectCopyText
   content: string
+}
+
+export function chapterMatchTitle(match: ChapterMatchPreview, locale: LangCode): string {
+  return match.generatedTitle?.formatNative(locale) ?? match.title
 }
 
 interface TextMatch {
@@ -63,10 +70,13 @@ export function buildChapterSearchTargets(
       if (outlineNodeId == null) return null
       const chapter = chapterByOutline.get(outlineNodeId)
       if (!chapter?.id) return null
+      const title = entry.outlineNode.title || chapter.title
+      const generatedTitle = !title ? new ProjectCopyText('/source_82477e02e0532c17874bdc2f', `章节#${chapter.id}`, { p0: chapter.id }) : undefined
       return {
         id: chapter.id,
         outlineNodeId,
-        title: entry.outlineNode.title || chapter.title || `章节#${chapter.id}`,
+        title: generatedTitle?.original ?? title,
+        ...(generatedTitle ? { generatedTitle } : {}),
         content: chapter.content || '',
       }
     })
@@ -201,6 +211,7 @@ export function findChapterMatches(
     chapterId: target.id,
     outlineNodeId: target.outlineNodeId,
     title: target.title,
+    ...(target.generatedTitle ? { generatedTitle: target.generatedTitle } : {}),
     count: occurrences.length,
     occurrences,
   }

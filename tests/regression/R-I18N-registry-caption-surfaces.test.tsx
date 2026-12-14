@@ -7,6 +7,11 @@ import { editorFailureTextV1, editorUiTextV1 } from '../../src/i18n/editor-ui'
 import { registeredFieldFirstLabelText } from '../../src/i18n/registered-field-captions'
 import { ProjectCopyError } from '../../src/i18n/project-copy-value'
 import RegisteredTextReplacePanel from '../../src/components/editor/RegisteredTextReplacePanel'
+import { ToastProvider } from '../../src/components/shared/Toast'
+import EntityRenamePanel from '../../src/components/editor/EntityRenamePanel'
+import FindReplacePanel from '../../src/components/editor/FindReplacePanel'
+import * as rename from '../../src/lib/editor/entity-rename'
+import type { Character } from '../../src/lib/types'
 import { DialogProvider } from '../../src/components/shared/Dialog'
 import * as replacements from '../../src/lib/editor/registered-text-replacement'
 import { db } from '../../src/lib/db/schema'
@@ -22,7 +27,7 @@ import { useWorldRulesStore } from '../../src/stores/world-rules'
 
 const oldUrl = location.href, priorAct = Reflect.get(globalThis, 'IS_REACT_ACT_ENVIRONMENT')
 let host: HTMLDivElement, root: ReturnType<typeof createRoot>
-beforeAll(() => { Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true); history.replaceState(null, '', '/?i18nPreview=1'); vi.stubGlobal('fetch', vi.fn(() => { throw Error('NO_NETWORK_OR_MODEL') })) })
+beforeAll(() => { Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true); history.replaceState(null, '', '/'); vi.stubGlobal('fetch', vi.fn(() => { throw Error('NO_NETWORK_OR_MODEL') })) })
 beforeEach(async () => {
   await db.delete(); await db.open(); await changeLanguage('en')
   host = document.createElement('div'); document.body.append(host); root = createRoot(host)
@@ -36,6 +41,86 @@ async function settle(check: () => boolean) {
   for (let index = 0; index < 100; index++) { if (check()) return; await act(async () => { await new Promise(resolve => setTimeout(resolve, 2)) }) }
   throw Error('REGISTRY_CAPTION_UI_NOT_SETTLED')
 }
+const byCaption = (key: Parameters<typeof editorUiTextV1>[1]) =>
+  [...host.querySelectorAll('button')].find(node => node.textContent?.trim() === editorUiTextV1('en', key))!
+const dismiss = () => act(async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) })
+
+it('changes rename details, warnings, conflicts and an open confirmation without rerunning the preview', async () => {
+  const { scope } = await seedCurrentWorkspace('Studio')
+  const row: Character = { projectId: scope.projectId, name: 'Mira', roleWeight: 'main', moralAxis: 'good', orderAxis: 'neutral', shortDescription: '', appearance: '', personality: '', background: '', motivation: '', abilities: '', relationships: '[]', arc: '', createdAt: 1, updatedAt: 1 }
+  const id = await db.characters.add(stampNewRecord(scope, 'characters', row, { owner: 'world' }))
+  const title = '作者标题 {p0} Mira'
+  await db.outlineNodes.add(stampNewRecord(scope, 'outlineNodes', { projectId: scope.projectId, type: 'chapter' as const,
+    parentId: null, title, summary: '', order: 0, createdAt: 1, updatedAt: 1 }))
+  const before = await snapshot()
+  const read = vi.spyOn(rename, 'buildEntityRenamePreview')
+  await act(async () => root.render(<ToastProvider><DialogProvider>
+    <EntityRenamePanel projectId={scope.projectId} onSelectOutlineNode={() => {}} />
+  </DialogProvider></ToastProvider>))
+  const option = () => host.querySelector(`option[value="character:${id}"]`)
+  await settle(() => !!option())
+  expect(option()!.textContent).toContain('Main world or ungrouped')
+  const select = host.querySelector('select')!
+  await act(async () => { select.value = `character:${id}`; select.dispatchEvent(new Event('change', { bubbles: true })) })
+  const field = host.querySelector('input')!
+  await input(field, 'Mira')
+  await act(async () => byCaption('EntityRenamePanel_77a04454').click())
+  await settle(() => !!host.textContent?.includes(getProjectCopy().text('/source_20e36a92f881fcc903b3d5ea')))
+  expect(byCaption('EntityRenamePanel_348d808a')).toBeUndefined()
+  expect(host.textContent).toContain(getProjectCopy().text('/source_674f7e5fa715bb7f3fb396fd'))
+  expect(host.textContent).toContain(title)
+  expect(host.textContent!.replace(title, '')).not.toMatch(/\p{Script=Han}|\/source_|\[object Object\]/u)
+  for (const locale of ['fr', 'de', 'it', 'es'] as const) {
+    await act(async () => { await changeLanguage(locale) })
+    const copy = getProjectCopy(locale)
+    expect(host.textContent).toContain(copy.text('/source_20e36a92f881fcc903b3d5ea'))
+    expect(host.textContent).toContain(copy.text('/source_e0813d878f351fd9786529b0'))
+    expect(host.textContent).toContain(copy.text('/source_1924e89767b8c4c00de2269d'))
+    expect(option()!.textContent).toContain(copy.text('/source_ef2147677b82f051d3ba06af'))
+    expect(field.value).toBe('Mira')
+    expect(host.textContent).toContain(title)
+  }
+  expect(read).toHaveBeenCalledTimes(1)
+  await act(async () => { await changeLanguage('en') })
+  await input(field, '蓝 {p0}')
+  await act(async () => byCaption('EntityRenamePanel_77a04454').click())
+  await settle(() => !!byCaption('EntityRenamePanel_348d808a'))
+  expect(host.textContent).toContain(getProjectCopy().text('/source_e83892b191de8354afbc6a89'))
+  await act(async () => byCaption('EntityRenamePanel_348d808a').click())
+  const dialog = host.querySelector('[role="dialog"]')!
+  expect(dialog.textContent).toContain('蓝 {p0}')
+  expect(dialog.textContent).toContain(editorUiTextV1('en', 'EntityRenamePanel_21d05890'))
+  await act(async () => { await changeLanguage('fr') })
+  expect(dialog.textContent).toContain(editorUiTextV1('fr', 'EntityRenamePanel_21d05890'))
+  expect(dialog.textContent).not.toContain('[object Object]')
+  await dismiss()
+  expect(await snapshot()).toEqual(before)
+})
+
+it('translates only the software caption for an untitled chapter and renders all lines of the replace dialog', async () => {
+  const { scope } = await seedCurrentWorkspace('Studio')
+  const nodes = [1, 2].map(id => ({ id, projectId: scope.projectId, type: 'chapter' as const, parentId: null,
+    title: id === 1 ? '' : '章节#2', summary: '', order: id, createdAt: 1, updatedAt: 1 }))
+  const chapters = nodes.map(({ id, title }) => ({ id, projectId: scope.projectId, title, outlineNodeId: id, notes: '',
+    content: '<p>Mira</p>', wordCount: 4, order: id, status: 'draft' as const, createdAt: 1, updatedAt: 1 }))
+  await act(async () => root.render(<ToastProvider><DialogProvider><FindReplacePanel projectId={scope.projectId}
+    outlineNodes={nodes} chapters={chapters} selectedOutlineNodeId={1} onSelectOutlineNode={() => {}} initialScope="book" />
+  </DialogProvider></ToastProvider>))
+  const fields = host.querySelectorAll<HTMLInputElement>('input')
+  await input(fields[0], 'Mira')
+  await input(fields[1], 'Noah')
+  expect(host.textContent).toContain('Chapter #1')
+  expect(host.textContent).toContain('章节#2')
+  await act(async () => byCaption('FindReplacePanel_6b8181bc').click())
+  const dialog = host.querySelector('[role="dialog"]')!
+  expect(dialog.textContent).toContain(editorUiTextV1('en', 'FindReplacePanel_780dd602'))
+  await act(async () => { await changeLanguage('de') })
+  expect(dialog.textContent).toContain(editorUiTextV1('de', 'FindReplacePanel_f6031c1d'))
+  expect(host.textContent).toContain('章节#2')
+  await dismiss()
+  expect(await db.snapshots.count()).toBe(0)
+})
+
 async function fixture(damaged = false) {
   const { scope } = await seedCurrentWorkspace('Author workspace')
   const categoryId = await db.codexCategories.add(stampNewRecord(scope, 'codexCategories', { projectId: scope.projectId, name: '作者分类', key: 'author', icon: 'X', fieldSchema: '[{"key":"body","label":"作者字段","type":"text"}]', order: 0, createdAt: 1, updatedAt: 1 }) as never)
