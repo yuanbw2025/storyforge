@@ -306,8 +306,7 @@ function parseAdventureContentV1(value: string | AdventureContentV1 | Record<str
     actions,
     initialInventory,
   }
-  const report = validateAdventureContent(result)
-  if (!report.valid) fail(report.errors.join('；'))
+  assertContentForAuthoring(result)
   return structuredClone(result)
 }
 
@@ -551,8 +550,7 @@ function parseAdventureContentV2(source: Record<string, unknown>): AdventureCont
     endings,
     media,
   }
-  const report = validateAdventureContent(result)
-  if (!report.valid) fail(report.errors.join('；'))
+  assertContentForAuthoring(result)
   return structuredClone(result)
 }
 
@@ -565,84 +563,97 @@ export function parseAdventureContent(value: string | AdventureContent): Adventu
 /** Frozen content structure validation. New execution admission also requires
  * assertAdventureRuntimeDiceSupportV1; historical readability is not a playability claim. */
 export function validateAdventureContent(value: AdventureContent): AdventureContentReport {
-  const errors: string[] = []; const warnings: string[] = []
-  const error = (message: string) => errors.push(message)
+  const report = inspectAdventureContent(value)
+  return { ...report, errors: report.errors.map(String) }
+}
+
+// Keep the public report stable. Only failures shown by the creation tools
+// need the individual messages and parameters after a language change.
+function assertContentForAuthoring(value: AdventureContent): void {
+  const { errors } = inspectAdventureContent(value)
+  if (errors.length) fail(joinProjectCopyMessages(errors, new SfProjectCopyText('/source_a1ca30adcc8772803d4eeba8', '；')))
+}
+
+function inspectAdventureContent(value: AdventureContent) {
+  const errors: (string | SfProjectCopyFragment)[] = []
+  const warnings: string[] = []
+  const error = (message: string | SfProjectCopyFragment) => errors.push(message)
   try {
     unique(value.locations.map(item => item.key), new SfProjectCopyText("/source_6251d98e9e41bf094ca99e92",'地点 key')); unique(value.objects.map(item => item.key), new SfProjectCopyText("/source_7edf8d2b4a378fc6a4aedd06",'交互物 key'))
     unique(value.items.map(item => item.key), new SfProjectCopyText("/source_14d2e6eeb733aa21d107cad3",'物品 key')); unique(value.abilities.map(item => item.key), new SfProjectCopyText("/source_2e5e6bcf0a39af2acc388af7",'能力 key'))
     unique(value.conditions.map(item => item.key), new SfProjectCopyText("/source_036ae70a9fd0333bc926555b",'状态 key')); unique(value.resources.map(item => item.key), new SfProjectCopyText("/source_b45076babc2aa3989ce1e89e",'资源 key'))
     unique(value.quests.map(item => item.key), new SfProjectCopyText("/source_309477a367d72e02f91bc8a6",'任务 key')); unique(value.actions.map(item => item.key), new SfProjectCopyText("/source_fa0e62a73432fe8c5d8655dc",'行动 key'))
     for (const quest of value.quests) unique(quest.objectives.map(item => item.key), ((sfDetailP023)=>new SfProjectCopyText("/source_89c1961595d017445a68a5cd",`任务 ${sfDetailP023} 目标 key`,{p0:sfDetailP023}))(sfCopyParameter(quest.key)))
-  } catch (cause) { error(cause instanceof Error ? cause.message : String(cause)) }
+  } catch (cause) { error(projectCopyErrorMessage(cause) ?? (cause instanceof Error ? cause.message : String(cause))) }
   const locations = new Set(value.locations.map(item => item.key)); const objects = new Set(value.objects.map(item => item.key))
   const items = new Set(value.items.map(item => item.key)); const abilities = new Set(value.abilities.map(item => item.key))
   const conditions = new Set(value.conditions.map(item => item.key)); const resources = new Set(value.resources.map(item => item.key))
   const quests = new Map(value.quests.map(item => [item.key, item])); const actions = new Set(value.actions.map(item => item.key))
-  if (!locations.has(value.initialLocationKey)) error(`初始地点不存在:${value.initialLocationKey}`)
-  for (const object of value.objects) if (!locations.has(object.locationKey)) error(`交互物地点不存在:${object.key}`)
+  if (!locations.has(value.initialLocationKey)) error(new SfProjectCopyText('/source_7d2198d5eeec70befe2634d7', `初始地点不存在:${value.initialLocationKey}`, { p0: value.initialLocationKey }))
+  for (const object of value.objects) if (!locations.has(object.locationKey)) error(new SfProjectCopyText('/source_24725c399621cb4fbd820293', `交互物地点不存在:${object.key}`, { p0: object.key }))
   const effects = value.actions.flatMap(item => [...item.successEffects, ...item.costlySuccessEffects, ...item.failureEffects])
     .concat(value.quests.flatMap(item => item.rewardEffects))
-  const checkRequirement = (item: AdventureRequirement, owner: string) => {
-    if (item.itemKey && !items.has(item.itemKey)) error(`${owner} 引用不存在物品:${item.itemKey}`)
-    if (item.resourceKey && !resources.has(item.resourceKey)) error(`${owner} 引用不存在资源:${item.resourceKey}`)
-    if (item.abilityKey && !abilities.has(item.abilityKey)) error(`${owner} 引用不存在能力:${item.abilityKey}`)
-    if (item.conditionKey && !conditions.has(item.conditionKey)) error(`${owner} 引用不存在状态:${item.conditionKey}`)
-    if (item.questKey && !quests.has(item.questKey)) error(`${owner} 引用不存在任务:${item.questKey}`)
+  const checkRequirement = (item: AdventureRequirement, owner: string | SfProjectCopyFragment) => {
+    if (item.itemKey && !items.has(item.itemKey)) error(new SfProjectCopyText('/source_e3ebbe0f650f577e282261fd', `${owner} 引用不存在物品:${item.itemKey}`, { p0: owner, p1: item.itemKey }))
+    if (item.resourceKey && !resources.has(item.resourceKey)) error(new SfProjectCopyText('/source_ea8156f851832da5ef599a81', `${owner} 引用不存在资源:${item.resourceKey}`, { p0: owner, p1: item.resourceKey }))
+    if (item.abilityKey && !abilities.has(item.abilityKey)) error(new SfProjectCopyText('/source_367608b744a551cc6e45712e', `${owner} 引用不存在能力:${item.abilityKey}`, { p0: owner, p1: item.abilityKey }))
+    if (item.conditionKey && !conditions.has(item.conditionKey)) error(new SfProjectCopyText('/source_f36e2997d4aa768a964ca81e', `${owner} 引用不存在状态:${item.conditionKey}`, { p0: owner, p1: item.conditionKey }))
+    if (item.questKey && !quests.has(item.questKey)) error(new SfProjectCopyText('/source_720a67cff12b1b21e2542b60', `${owner} 引用不存在任务:${item.questKey}`, { p0: owner, p1: item.questKey }))
   }
   for (const action of value.actions) {
-    if (!locations.has(action.locationKey)) error(`行动地点不存在:${action.key}`)
+    if (!locations.has(action.locationKey)) error(new SfProjectCopyText('/source_ed748c6ab9b79981ff70135c', `行动地点不存在:${action.key}`, { p0: action.key }))
     if (action.targetKey && !locations.has(action.targetKey) && !objects.has(action.targetKey)
       && !items.has(action.targetKey) && !action.targetKey.startsWith('character:')) {
-      error(`行动目标不存在:${action.key}`)
+      error(new SfProjectCopyText('/source_36838ab8500b1d2e706e0a1e', `行动目标不存在:${action.key}`, { p0: action.key }))
     }
-    action.requirements.forEach(item => checkRequirement(item, `行动 ${action.key}`))
-    if ((action.rule.kind === 'threshold' || action.rule.kind === 'random') && !abilities.has(action.rule.abilityKey)) error(`行动规则能力不存在:${action.key}`)
-    if (action.rule.kind === 'resource-payment' && !resources.has(action.rule.resourceKey)) error(`行动支付资源不存在:${action.key}`)
-    if (action.rule.kind === 'random') try { validateHistoricalExpressionShape(action.rule.expression) } catch (cause) { error(cause instanceof Error ? cause.message : String(cause)) }
+    action.requirements.forEach(item => checkRequirement(item, new SfProjectCopyText('/source_4a3639f0e4287f32728d9a4d', `行动 ${action.key}`, { p0: action.key })))
+    if ((action.rule.kind === 'threshold' || action.rule.kind === 'random') && !abilities.has(action.rule.abilityKey)) error(new SfProjectCopyText('/source_0b3b3a635516477529e8a744', `行动规则能力不存在:${action.key}`, { p0: action.key }))
+    if (action.rule.kind === 'resource-payment' && !resources.has(action.rule.resourceKey)) error(new SfProjectCopyText('/source_8313ae35af7a44a52747bf1d', `行动支付资源不存在:${action.key}`, { p0: action.key }))
+    if (action.rule.kind === 'random') try { validateHistoricalExpressionShape(action.rule.expression) } catch (cause) { error(projectCopyErrorMessage(cause) ?? (cause instanceof Error ? cause.message : String(cause))) }
     if (action.kind === 'move') {
       const entered = [...action.successEffects, ...action.costlySuccessEffects]
         .filter(effect => effect.op === 'enter-location')
-      if (!entered.length) error(`移动行动没有进入地点效果:${action.key}`)
+      if (!entered.length) error(new SfProjectCopyText('/source_a95b7a16becb98f4a96de316', `移动行动没有进入地点效果:${action.key}`, { p0: action.key }))
       if (action.targetKey && entered.some(effect => effect.op === 'enter-location' && effect.locationKey !== action.targetKey)) {
-        error(`移动行动目标与进入地点不一致:${action.key}`)
+        error(new SfProjectCopyText('/source_b5728b98f224541499b3e1e2', `移动行动目标与进入地点不一致:${action.key}`, { p0: action.key }))
       }
     }
-    if (action.kind === 'talk' && !action.interaction) error(`talk 行动缺少共享角色互动绑定:${action.key}`)
-    if (action.kind !== 'talk' && action.interaction) error(`非 talk 行动不能绑定角色互动:${action.key}`)
+    if (action.kind === 'talk' && !action.interaction) error(new SfProjectCopyText('/source_a9285d61836e3498bdda320a', `talk 行动缺少共享角色互动绑定:${action.key}`, { p0: action.key }))
+    if (action.kind !== 'talk' && action.interaction) error(new SfProjectCopyText('/source_9eba8ebb378859d5ce7388ef', `非 talk 行动不能绑定角色互动:${action.key}`, { p0: action.key }))
   }
   for (const quest of value.quests) {
-    quest.prerequisites.forEach(item => checkRequirement(item, `任务 ${quest.key}`))
-    if (!quest.objectives.length) error(`任务没有目标:${quest.key}`)
+    quest.prerequisites.forEach(item => checkRequirement(item, new SfProjectCopyText('/source_20ab56cbff752d34dd72bbff', `任务 ${quest.key}`, { p0: quest.key })))
+    if (!quest.objectives.length) error(new SfProjectCopyText('/source_af24375eaa51a8cd34d2b8e8', `任务没有目标:${quest.key}`, { p0: quest.key }))
     for (const objective of quest.objectives) {
-      if (!objective.alternativeActionKeys.length) error(`任务目标没有完成行动:${quest.key}.${objective.key}`)
+      if (!objective.alternativeActionKeys.length) error(new SfProjectCopyText('/source_fa5f1c3f7c56d48214d17fb6', `任务目标没有完成行动:${quest.key}.${objective.key}`, { p0: quest.key, p1: objective.key }))
       for (const actionKey of objective.alternativeActionKeys) {
         if (!actions.has(actionKey)) {
-          error(`任务目标引用不存在行动:${actionKey}`)
+          error(new SfProjectCopyText('/source_09920d5511a8496521b71663', `任务目标引用不存在行动:${actionKey}`, { p0: actionKey }))
           continue
         }
         const action = value.actions.find(item => item.key === actionKey)!
         const completesObjective = [...action.successEffects, ...action.costlySuccessEffects]
           .some(effect => effect.op === 'complete-objective'
             && effect.questKey === quest.key && effect.objectiveKey === objective.key)
-        if (!completesObjective) error(`任务目标替代行动没有完成对应目标:${quest.key}.${objective.key}->${actionKey}`)
+        if (!completesObjective) error(new SfProjectCopyText('/source_bf673ceccf8c5c08223d5ac7', `任务目标替代行动没有完成对应目标:${quest.key}.${objective.key}->${actionKey}`, { p0: quest.key, p1: objective.key, p2: actionKey }))
       }
     }
     for (const reward of quest.rewardEffects) {
       if (!['gain-item', 'change-resource', 'change-ability', 'apply-condition'].includes(reward.op)) {
-        error(`任务奖励效果首期不支持:${quest.key}.${reward.op}`)
+        error(new SfProjectCopyText('/source_6b62a03a18ebbce2e01458bc', `任务奖励效果首期不支持:${quest.key}.${reward.op}`, { p0: quest.key, p1: reward.op }))
       }
     }
   }
-  for (const item of value.initialInventory) if (!items.has(item.itemKey)) error(`初始背包物品不存在:${item.itemKey}`)
+  for (const item of value.initialInventory) if (!items.has(item.itemKey)) error(new SfProjectCopyText('/source_2e8163c2e1546057ddbc264d', `初始背包物品不存在:${item.itemKey}`, { p0: item.itemKey }))
   for (const item of effects) {
-    if ('locationKey' in item && !locations.has(item.locationKey)) error(`效果地点不存在:${item.locationKey}`)
-    if ('itemKey' in item && !items.has(item.itemKey)) error(`效果物品不存在:${item.itemKey}`)
-    if ('resourceKey' in item && !resources.has(item.resourceKey)) error(`效果资源不存在:${item.resourceKey}`)
-    if ('abilityKey' in item && !abilities.has(item.abilityKey)) error(`效果能力不存在:${item.abilityKey}`)
-    if ('conditionKey' in item && !conditions.has(item.conditionKey)) error(`效果状态不存在:${item.conditionKey}`)
+    if ('locationKey' in item && !locations.has(item.locationKey)) error(new SfProjectCopyText('/source_815eab578b6fb0144bf2b60f', `效果地点不存在:${item.locationKey}`, { p0: item.locationKey }))
+    if ('itemKey' in item && !items.has(item.itemKey)) error(new SfProjectCopyText('/source_d2fc53a9b29abfadda37d1aa', `效果物品不存在:${item.itemKey}`, { p0: item.itemKey }))
+    if ('resourceKey' in item && !resources.has(item.resourceKey)) error(new SfProjectCopyText('/source_5f9d6cc668420909c9bb2694', `效果资源不存在:${item.resourceKey}`, { p0: item.resourceKey }))
+    if ('abilityKey' in item && !abilities.has(item.abilityKey)) error(new SfProjectCopyText('/source_286843f3e223613551a54d6a', `效果能力不存在:${item.abilityKey}`, { p0: item.abilityKey }))
+    if ('conditionKey' in item && !conditions.has(item.conditionKey)) error(new SfProjectCopyText('/source_9bab1a5b12d1c989776ccc1d', `效果状态不存在:${item.conditionKey}`, { p0: item.conditionKey }))
     if ('questKey' in item) {
-      const quest = quests.get(item.questKey); if (!quest) error(`效果任务不存在:${item.questKey}`)
-      if (item.op === 'complete-objective' && quest && !quest.objectives.some(objective => objective.key === item.objectiveKey)) error(`效果任务目标不存在:${item.questKey}.${item.objectiveKey}`)
+      const quest = quests.get(item.questKey); if (!quest) error(new SfProjectCopyText('/source_112e5f1d0fde94b82394e4b9', `效果任务不存在:${item.questKey}`, { p0: item.questKey }))
+      if (item.op === 'complete-objective' && quest && !quest.objectives.some(objective => objective.key === item.objectiveKey)) error(new SfProjectCopyText('/source_4d1664885c9b113673d4ff59', `效果任务目标不存在:${item.questKey}.${item.objectiveKey}`, { p0: item.questKey, p1: item.objectiveKey }))
     }
   }
   if (value.version === 2) {
@@ -658,120 +669,120 @@ export function validateAdventureContent(value: AdventureContent): AdventureCont
       unique(value.equipmentSlots.map(item => item.key), new SfProjectCopyText("/source_9eba42859e6323f4892b58c2",'装备槽 key'))
       unique(value.storylets.map(item => item.key), new SfProjectCopyText("/source_4e7c12d9d242e7f5c19dbb65",'storylet key'))
       unique(value.endings.map(item => item.key), new SfProjectCopyText("/source_80ffc9953b68b1053cdf4680",'ending key'))
-    } catch (cause) { error(cause instanceof Error ? cause.message : String(cause)) }
+    } catch (cause) { error(projectCopyErrorMessage(cause) ?? (cause instanceof Error ? cause.message : String(cause))) }
     for (const required of ADVENTURE_V2_CORE_CAPABILITIES) {
       const capability = value.capabilities.find(item => item.key === required)
-      if (!capability?.enabled || !capability.required || capability.version < 1) error(`缺少必需 V2 capability:${required}`)
+      if (!capability?.enabled || !capability.required || capability.version < 1) error(new SfProjectCopyText('/source_7722ceed0a5f61bdab7a5d0d', `缺少必需 V2 capability:${required}`, { p0: required }))
     }
     for (const region of value.regions) for (const areaKey of region.areaKeys) {
-      if (!areaKeys.has(areaKey)) error(`大区域引用不存在区域:${region.key}.${areaKey}`)
-      else if (value.areas.find(area => area.key === areaKey)?.regionKey !== region.key) error(`大区域与区域父引用不一致:${region.key}.${areaKey}`)
+      if (!areaKeys.has(areaKey)) error(new SfProjectCopyText('/source_38b1945898f86def0d887d3d', `大区域引用不存在区域:${region.key}.${areaKey}`, { p0: region.key, p1: areaKey }))
+      else if (value.areas.find(area => area.key === areaKey)?.regionKey !== region.key) error(new SfProjectCopyText('/source_19ed3523b4adcfb19faae0ec', `大区域与区域父引用不一致:${region.key}.${areaKey}`, { p0: region.key, p1: areaKey }))
     }
     for (const area of value.areas) {
-      if (!regionKeys.has(area.regionKey)) error(`区域引用不存在大区域:${area.key}.${area.regionKey}`)
-      else if (!value.regions.find(region => region.key === area.regionKey)?.areaKeys.includes(area.key)) error(`区域未被父大区域收录:${area.key}.${area.regionKey}`)
-      for (const locationKey of area.locationKeys) if (!locations.has(locationKey)) error(`区域引用不存在地点:${area.key}.${locationKey}`)
+      if (!regionKeys.has(area.regionKey)) error(new SfProjectCopyText('/source_7c2681810b406091fac5437b', `区域引用不存在大区域:${area.key}.${area.regionKey}`, { p0: area.key, p1: area.regionKey }))
+      else if (!value.regions.find(region => region.key === area.regionKey)?.areaKeys.includes(area.key)) error(new SfProjectCopyText('/source_81b13f009503880b661922ab', `区域未被父大区域收录:${area.key}.${area.regionKey}`, { p0: area.key, p1: area.regionKey }))
+      for (const locationKey of area.locationKeys) if (!locations.has(locationKey)) error(new SfProjectCopyText('/source_66a3c2b5ff4324325c101735', `区域引用不存在地点:${area.key}.${locationKey}`, { p0: area.key, p1: locationKey }))
     }
     for (const location of value.locations) {
-      if (!areaKeys.has(location.areaKey)) error(`地点引用不存在区域:${location.key}.${location.areaKey}`)
-      else if (!value.areas.find(area => area.key === location.areaKey)?.locationKeys.includes(location.key)) error(`地点未被父区域收录:${location.key}.${location.areaKey}`)
-      if (!location.sceneKeys.length) error(`地点没有场景:${location.key}`)
+      if (!areaKeys.has(location.areaKey)) error(new SfProjectCopyText('/source_df9e3ac11ab03253fb7609b1', `地点引用不存在区域:${location.key}.${location.areaKey}`, { p0: location.key, p1: location.areaKey }))
+      else if (!value.areas.find(area => area.key === location.areaKey)?.locationKeys.includes(location.key)) error(new SfProjectCopyText('/source_dc88c6f591fbc40b570f7da1', `地点未被父区域收录:${location.key}.${location.areaKey}`, { p0: location.key, p1: location.areaKey }))
+      if (!location.sceneKeys.length) error(new SfProjectCopyText('/source_e0b9f2a7f5dbb76a3b3de20c', `地点没有场景:${location.key}`, { p0: location.key }))
       for (const sceneKey of location.sceneKeys) {
-        if (!sceneKeys.has(sceneKey)) error(`地点引用不存在场景:${location.key}.${sceneKey}`)
-        else if (value.scenes.find(scene => scene.key === sceneKey)?.locationKey !== location.key) error(`地点与场景父引用不一致:${location.key}.${sceneKey}`)
+        if (!sceneKeys.has(sceneKey)) error(new SfProjectCopyText('/source_dd91a763d1c83d02a9dd87b4', `地点引用不存在场景:${location.key}.${sceneKey}`, { p0: location.key, p1: sceneKey }))
+        else if (value.scenes.find(scene => scene.key === sceneKey)?.locationKey !== location.key) error(new SfProjectCopyText('/source_6edd90b601f3b40fa437bd71', `地点与场景父引用不一致:${location.key}.${sceneKey}`, { p0: location.key, p1: sceneKey }))
       }
     }
     for (const scene of value.scenes) {
-      if (!locations.has(scene.locationKey)) error(`场景引用不存在地点:${scene.key}.${scene.locationKey}`)
-      else if (!value.locations.find(location => location.key === scene.locationKey)?.sceneKeys.includes(scene.key)) error(`场景未被父地点收录:${scene.key}.${scene.locationKey}`)
+      if (!locations.has(scene.locationKey)) error(new SfProjectCopyText('/source_524ad5394a4a17ee2323b6b1', `场景引用不存在地点:${scene.key}.${scene.locationKey}`, { p0: scene.key, p1: scene.locationKey }))
+      else if (!value.locations.find(location => location.key === scene.locationKey)?.sceneKeys.includes(scene.key)) error(new SfProjectCopyText('/source_b048aa085b4f0826bd2e3c14', `场景未被父地点收录:${scene.key}.${scene.locationKey}`, { p0: scene.key, p1: scene.locationKey }))
       for (const actionKey of scene.actionKeys) {
-        if (!actions.has(actionKey)) error(`场景引用不存在行动:${scene.key}.${actionKey}`)
-        else if (value.actions.find(action => action.key === actionKey)?.locationKey !== scene.locationKey) error(`场景行动不属于同一地点:${scene.key}.${actionKey}`)
+        if (!actions.has(actionKey)) error(new SfProjectCopyText('/source_710824bef1d717fe4129332f', `场景引用不存在行动:${scene.key}.${actionKey}`, { p0: scene.key, p1: actionKey }))
+        else if (value.actions.find(action => action.key === actionKey)?.locationKey !== scene.locationKey) error(new SfProjectCopyText('/source_cd8baa516a7e13122cfb97a5', `场景行动不属于同一地点:${scene.key}.${actionKey}`, { p0: scene.key, p1: actionKey }))
       }
     }
-    for (const action of value.actions) if (!value.scenes.some(scene => scene.locationKey === action.locationKey && scene.actionKeys.includes(action.key))) error(`V2 行动未被地点场景收录:${action.key}`)
+    for (const action of value.actions) if (!value.scenes.some(scene => scene.locationKey === action.locationKey && scene.actionKeys.includes(action.key))) error(new SfProjectCopyText('/source_0f18be908689282527e2612e', `V2 行动未被地点场景收录:${action.key}`, { p0: action.key }))
     for (const action of value.actions) {
       const successfulEffects = [...action.successEffects, ...action.costlySuccessEffects]
       if (action.kind === 'take' && !successfulEffects.some(effect => effect.op === 'gain-item')) {
-        error(`V2 取得行动没有物品入包效果:${action.key}`)
+        error(new SfProjectCopyText('/source_156348288a2eccf9e47db629', `V2 取得行动没有物品入包效果:${action.key}`, { p0: action.key }))
       }
       if (action.kind === 'give' && !successfulEffects.some(effect => (
         effect.op === 'transfer-item' || effect.op === 'remove-item'
-      ))) error(`V2 交付行动没有物品转移效果:${action.key}`)
+      ))) error(new SfProjectCopyText('/source_b73960d46330586c8cc69c00', `V2 交付行动没有物品转移效果:${action.key}`, { p0: action.key }))
       if (action.kind === 'use' && !action.requirements.some(requirement => requirement.itemKey)) {
-        error(`V2 使用行动没有物品前置条件:${action.key}`)
+        error(new SfProjectCopyText('/source_bd8fc69f069e147572ba71e4', `V2 使用行动没有物品前置条件:${action.key}`, { p0: action.key }))
       }
     }
     for (const object of value.objects) if (object.sceneKey) {
       const scene = value.scenes.find(candidate => candidate.key === object.sceneKey)
-      if (!scene) error(`交互物引用不存在场景:${object.key}.${object.sceneKey}`)
-      else if (scene.locationKey !== object.locationKey) error(`交互物场景与地点不一致:${object.key}.${object.sceneKey}`)
+      if (!scene) error(new SfProjectCopyText('/source_44a1d96a3be28f341f75a695', `交互物引用不存在场景:${object.key}.${object.sceneKey}`, { p0: object.key, p1: object.sceneKey }))
+      else if (scene.locationKey !== object.locationKey) error(new SfProjectCopyText('/source_457cd8fe1de89e50b436d38e', `交互物场景与地点不一致:${object.key}.${object.sceneKey}`, { p0: object.key, p1: object.sceneKey }))
     }
     for (const item of value.items) {
-      if (item.category === 'equipment' && !item.equipmentSlotKey) error(`装备缺少装备槽:${item.key}`)
-      if (item.category === 'equipment' && item.stackable) error(`装备不能堆叠:${item.key}`)
-      if (item.category !== 'equipment' && item.equipmentSlotKey) error(`非装备物品不能占用装备槽:${item.key}`)
-      if (item.category !== 'equipment' && item.modifiers.length) error(`非装备物品不能携带装备修正:${item.key}`)
-      if (item.equipmentSlotKey && !slotKeys.has(item.equipmentSlotKey)) error(`物品引用不存在装备槽:${item.key}.${item.equipmentSlotKey}`)
+      if (item.category === 'equipment' && !item.equipmentSlotKey) error(new SfProjectCopyText('/source_a2be256b65be923bcce89ed1', `装备缺少装备槽:${item.key}`, { p0: item.key }))
+      if (item.category === 'equipment' && item.stackable) error(new SfProjectCopyText('/source_f99039f2c1dce47e3d259c90', `装备不能堆叠:${item.key}`, { p0: item.key }))
+      if (item.category !== 'equipment' && item.equipmentSlotKey) error(new SfProjectCopyText('/source_9c2c60832c701d97de8835a3', `非装备物品不能占用装备槽:${item.key}`, { p0: item.key }))
+      if (item.category !== 'equipment' && item.modifiers.length) error(new SfProjectCopyText('/source_739f4e3c350b665bdcb5b770', `非装备物品不能携带装备修正:${item.key}`, { p0: item.key }))
+      if (item.equipmentSlotKey && !slotKeys.has(item.equipmentSlotKey)) error(new SfProjectCopyText('/source_b1693111dcd82130a291e1bb', `物品引用不存在装备槽:${item.key}.${item.equipmentSlotKey}`, { p0: item.key, p1: item.equipmentSlotKey }))
       if (item.equipmentSlotKey) {
         const slot = value.equipmentSlots.find(candidate => candidate.key === item.equipmentSlotKey)
         if (slot?.acceptsTags.length && !item.tags.some(tag => slot.acceptsTags.includes(tag))) {
-          error(`装备标签不满足槽位:${item.key}.${item.equipmentSlotKey}`)
+          error(new SfProjectCopyText('/source_aa057416a003ca8067d95b7d', `装备标签不满足槽位:${item.key}.${item.equipmentSlotKey}`, { p0: item.key, p1: item.equipmentSlotKey }))
         }
       }
-      if (item.usableActionKey && !actions.has(item.usableActionKey)) error(`物品引用不存在使用行动:${item.key}.${item.usableActionKey}`)
-      for (const modifier of item.modifiers) if (!abilities.has(modifier.abilityKey)) error(`装备修正引用不存在能力:${item.key}.${modifier.abilityKey}`)
+      if (item.usableActionKey && !actions.has(item.usableActionKey)) error(new SfProjectCopyText('/source_ad60d780b23e33c32e7c3fc9', `物品引用不存在使用行动:${item.key}.${item.usableActionKey}`, { p0: item.key, p1: item.usableActionKey }))
+      for (const modifier of item.modifiers) if (!abilities.has(modifier.abilityKey)) error(new SfProjectCopyText('/source_5a19067fdd3bee648ff1c01e', `装备修正引用不存在能力:${item.key}.${modifier.abilityKey}`, { p0: item.key, p1: modifier.abilityKey }))
     }
-    if (!abilities.has(value.progression.levelAbilityKey)) error(`成长配置等级能力不存在:${value.progression.levelAbilityKey}`)
-    if (!resources.has(value.progression.experienceResourceKey)) error(`成长配置经验资源不存在:${value.progression.experienceResourceKey}`)
-    if (!resources.has(value.progression.skillPointResourceKey)) error(`成长配置技能点资源不存在:${value.progression.skillPointResourceKey}`)
-    if (!resources.has(value.clock.resourceKey)) error(`时间配置资源不存在:${value.clock.resourceKey}`)
+    if (!abilities.has(value.progression.levelAbilityKey)) error(new SfProjectCopyText('/source_bb4da01e94a4fafc8809712f', `成长配置等级能力不存在:${value.progression.levelAbilityKey}`, { p0: value.progression.levelAbilityKey }))
+    if (!resources.has(value.progression.experienceResourceKey)) error(new SfProjectCopyText('/source_590aac6f0f7c8b5770165b6c', `成长配置经验资源不存在:${value.progression.experienceResourceKey}`, { p0: value.progression.experienceResourceKey }))
+    if (!resources.has(value.progression.skillPointResourceKey)) error(new SfProjectCopyText('/source_3566069e11e755650e3dd112', `成长配置技能点资源不存在:${value.progression.skillPointResourceKey}`, { p0: value.progression.skillPointResourceKey }))
+    if (!resources.has(value.clock.resourceKey)) error(new SfProjectCopyText('/source_9447d7c57769c3f5c1fec95a', `时间配置资源不存在:${value.clock.resourceKey}`, { p0: value.clock.resourceKey }))
     const levelAbility = value.abilities.find(item => item.key === value.progression.levelAbilityKey)
     const experienceResource = value.resources.find(item => item.key === value.progression.experienceResourceKey)
     const skillPointResource = value.resources.find(item => item.key === value.progression.skillPointResourceKey)
     const clockResource = value.resources.find(item => item.key === value.clock.resourceKey)
-    if (levelAbility?.role !== 'stat' || levelAbility?.initial !== levelAbility?.minimum) error('等级能力必须是从最小值开始的 stat')
-    if (experienceResource?.role !== 'experience') error('成长配置经验资源 role 必须是 experience')
-    if (skillPointResource?.role !== 'skill-points') error('成长配置技能点资源 role 必须是 skill-points')
-    if (skillPointResource?.minimum !== 0) error('技能点资源 minimum 必须为 0')
-    if (clockResource?.role !== 'clock') error('时间配置资源 role 必须是 clock')
+    if (levelAbility?.role !== 'stat' || levelAbility?.initial !== levelAbility?.minimum) error(new SfProjectCopyText('/source_5090953cbfc9303b41238181', '等级能力必须是从最小值开始的 stat'))
+    if (experienceResource?.role !== 'experience') error(new SfProjectCopyText('/source_4dc87beb331efa7eb74469e0', '成长配置经验资源 role 必须是 experience'))
+    if (skillPointResource?.role !== 'skill-points') error(new SfProjectCopyText('/source_ccbd711b2df9f489ac73218b', '成长配置技能点资源 role 必须是 skill-points'))
+    if (skillPointResource?.minimum !== 0) error(new SfProjectCopyText('/source_8bf2ce124dbcb1715625c3d3', '技能点资源 minimum 必须为 0'))
+    if (clockResource?.role !== 'clock') error(new SfProjectCopyText('/source_b67a44d26adef1e7ee4218a5', '时间配置资源 role 必须是 clock'))
     const singletonRoles = value.resources.filter(item => item.role !== 'custom').map(item => item.role)
-    if (new Set(singletonRoles).size !== singletonRoles.length) error('非 custom 资源 role 不得重复')
+    if (new Set(singletonRoles).size !== singletonRoles.length) error(new SfProjectCopyText('/source_32437b12f417717fa4d8e9bf', '非 custom 资源 role 不得重复'))
     if (!value.progression.experienceThresholds.length
       || value.progression.experienceThresholds.some((threshold, index, all) => index > 0 && threshold <= all[index - 1])) {
-      error('经验阈值必须严格递增')
+      error(new SfProjectCopyText('/source_f6f7c481f6b7ca228350da62', '经验阈值必须严格递增'))
     }
-    if (value.progression.experienceThresholds[0] !== 0) error('经验阈值必须从 0 开始')
-    if (value.progression.experienceThresholds.length > (levelAbility?.maximum ?? 0) - (levelAbility?.minimum ?? 0) + 1) error('经验阈值超过等级能力范围')
-    if (effects.some(effect => effect.op === 'change-ability' && effect.abilityKey === value.progression.levelAbilityKey)) error('等级只能由经验阈值推进')
-    if (effects.some(effect => effect.op === 'change-resource' && effect.resourceKey === value.progression.experienceResourceKey && effect.delta < 0)) error('经验资源不能减少')
+    if (value.progression.experienceThresholds[0] !== 0) error(new SfProjectCopyText('/source_51020bc281c812e65a4840dd', '经验阈值必须从 0 开始'))
+    if (value.progression.experienceThresholds.length > (levelAbility?.maximum ?? 0) - (levelAbility?.minimum ?? 0) + 1) error(new SfProjectCopyText('/source_f90826cf9fba6d96ea5a856f', '经验阈值超过等级能力范围'))
+    if (effects.some(effect => effect.op === 'change-ability' && effect.abilityKey === value.progression.levelAbilityKey)) error(new SfProjectCopyText('/source_f4b64efe3378d413a9d7a739', '等级只能由经验阈值推进'))
+    if (effects.some(effect => effect.op === 'change-resource' && effect.resourceKey === value.progression.experienceResourceKey && effect.delta < 0)) error(new SfProjectCopyText('/source_06b78b7048302977531a5005', '经验资源不能减少'))
     for (const quest of value.quests) {
       const objectiveKeys = new Set(quest.objectives.map(item => item.key))
       const stageKeys = new Set(quest.stages.map(item => item.key))
-      if (!quest.stages.length) error(`V2 任务没有阶段:${quest.key}`)
+      if (!quest.stages.length) error(new SfProjectCopyText('/source_4f6541eda4478fc7931a63d6', `V2 任务没有阶段:${quest.key}`, { p0: quest.key }))
       for (const stage of quest.stages) {
-        if (!stage.objectiveKeys.length) error(`任务阶段没有目标:${quest.key}.${stage.key}`)
-        for (const objectiveKey of stage.objectiveKeys) if (!objectiveKeys.has(objectiveKey)) error(`任务阶段引用不存在目标:${quest.key}.${stage.key}.${objectiveKey}`)
+        if (!stage.objectiveKeys.length) error(new SfProjectCopyText('/source_72db84eca916fc4c3377f4f0', `任务阶段没有目标:${quest.key}.${stage.key}`, { p0: quest.key, p1: stage.key }))
+        for (const objectiveKey of stage.objectiveKeys) if (!objectiveKeys.has(objectiveKey)) error(new SfProjectCopyText('/source_98ce2cb7cf30d2702ba7e9e0', `任务阶段引用不存在目标:${quest.key}.${stage.key}.${objectiveKey}`, { p0: quest.key, p1: stage.key, p2: objectiveKey }))
       }
-      for (const objective of quest.objectives) if (!stageKeys.has(objective.stageKey)) error(`任务目标引用不存在阶段:${quest.key}.${objective.key}.${objective.stageKey}`)
+      for (const objective of quest.objectives) if (!stageKeys.has(objective.stageKey)) error(new SfProjectCopyText('/source_7ffb9159983bef0f0c2edd7c', `任务目标引用不存在阶段:${quest.key}.${objective.key}.${objective.stageKey}`, { p0: quest.key, p1: objective.key, p2: objective.stageKey }))
     }
     for (const storylet of value.storylets) {
-      if (!storylet.actionKeys.length) error(`storylet 没有行动:${storylet.key}`)
-      for (const actionKey of storylet.actionKeys) if (!actions.has(actionKey)) error(`storylet 引用不存在行动:${storylet.key}.${actionKey}`)
+      if (!storylet.actionKeys.length) error(new SfProjectCopyText('/source_738535ecaee5db50d0fa0a45', `storylet 没有行动:${storylet.key}`, { p0: storylet.key }))
+      for (const actionKey of storylet.actionKeys) if (!actions.has(actionKey)) error(new SfProjectCopyText('/source_151655b01abfc8a27036f83f', `storylet 引用不存在行动:${storylet.key}.${actionKey}`, { p0: storylet.key, p1: actionKey }))
       if (storylet.once && storylet.actionKeys.every(actionKey => value.actions.find(action => action.key === actionKey)?.repeatable !== false)) {
-        error(`一次性 storylet 必须绑定至少一个不可重复行动:${storylet.key}`)
+        error(new SfProjectCopyText('/source_e5ef01ac23709f50fc378dc4', `一次性 storylet 必须绑定至少一个不可重复行动:${storylet.key}`, { p0: storylet.key }))
       }
       storylet.requirements.forEach(item => checkRequirement(item, `storylet ${storylet.key}`))
     }
     for (const ending of value.endings) {
-      if (!ending.requirements.length) error(`结局必须具有可解释的状态条件:${ending.key}`)
+      if (!ending.requirements.length) error(new SfProjectCopyText('/source_77c6e36129e8fb5eb56dba40', `结局必须具有可解释的状态条件:${ending.key}`, { p0: ending.key }))
       ending.requirements.forEach(item => checkRequirement(item, `ending ${ending.key}`))
     }
     const initialInventoryKeys = value.initialInventory.map(item => item.itemKey)
-    if (new Set(initialInventoryKeys).size !== initialInventoryKeys.length) error('V2 初始背包物品不得重复')
+    if (new Set(initialInventoryKeys).size !== initialInventoryKeys.length) error(new SfProjectCopyText('/source_f6b3d3e1a75ccf7c16b71b76', 'V2 初始背包物品不得重复'))
     for (const entry of value.initialInventory) {
       const definition = value.items.find(item => item.key === entry.itemKey)
-      if (definition && !definition.stackable && entry.quantity !== 1) error(`不可堆叠物品初始数量必须为 1:${entry.itemKey}`)
+      if (definition && !definition.stackable && entry.quantity !== 1) error(new SfProjectCopyText('/source_08a0f910665b4a4ef1b6296c', `不可堆叠物品初始数量必须为 1:${entry.itemKey}`, { p0: entry.itemKey }))
     }
   }
   const reachable = new Set([value.initialLocationKey]); let changed = true
@@ -782,9 +793,9 @@ export function validateAdventureContent(value: AdventureContent): AdventureCont
     }
   }
   const unreachableLocationKeys = value.locations.map(item => item.key).filter(item => !reachable.has(item))
-  if (unreachableLocationKeys.length) error(`不可达地点:${unreachableLocationKeys.join(',')}`)
+  if (unreachableLocationKeys.length) error(new SfProjectCopyText('/source_466994482d2e6ae77d76c746', `不可达地点:${unreachableLocationKeys.join(',')}`, { p0: unreachableLocationKeys.join(',') }))
   const unavailableQuestKeys = value.quests.filter(item => item.initialStatus === 'locked' && !effects.some(effect => effect.op === 'accept-quest' && effect.questKey === item.key)).map(item => item.key)
-  if (unavailableQuestKeys.length) error(`无法接受任务:${unavailableQuestKeys.join(',')}`)
+  if (unavailableQuestKeys.length) error(new SfProjectCopyText('/source_bc970a74418b6d6cafffd6c1', `无法接受任务:${unavailableQuestKeys.join(',')}`, { p0: unavailableQuestKeys.join(',') }))
   const sourceLessItemKeys = value.items.filter(item => !value.initialInventory.some(seed => seed.itemKey === item.key) && !effects.some(effect => effect.op === 'gain-item' && effect.itemKey === item.key)).map(item => item.key)
   if (sourceLessItemKeys.length) warnings.push(`无来源物品:${sourceLessItemKeys.join(',')}`)
   return { valid: errors.length === 0, errors, warnings, unreachableLocationKeys, unavailableQuestKeys, sourceLessItemKeys }

@@ -102,6 +102,33 @@ describe('TEXTADV-2 · 通用文字冒险基座纵切面', () => {
     expect(validateAdventureContent(parsed)).toMatchObject({ valid: true, errors: [] })
   })
 
+  it('renders combined creator validation failures without changing the original report or supplied identifiers', async () => {
+    const input = createTextAdventureFoundationContentV2()
+    const key = input.actions[0].key
+    input.actions[0].requirements = [{ itemKey: 'custom.missing' }, { itemKey: 'other.missing' }]
+    const before = JSON.stringify(input)
+    const original = validateAdventureContent(input)
+    expect(original.errors.length).toBeGreaterThanOrEqual(2)
+    let cause: unknown
+    try { parseAdventureContent(input) } catch (error) { cause = error }
+    if (!(cause instanceof Error)) throw new Error('Expected the invalid references to fail')
+    expect(cause.message).toBe('[adventure] ' + original.errors.join('；'))
+    const failure = preserveProjectUiMessage(cause, cause.message)
+    const rendered = new Set<string>()
+    for (const locale of ['en', 'fr', 'de', 'it', 'es'] as const) {
+      await prepareProjectCopyLocale(locale)
+      const text = projectUiMessageText(failure, locale)
+      expect(text).toContain(key)
+      expect(text).toContain('custom.missing')
+      expect(text).toContain('other.missing')
+      expect(text).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}|；/u)
+      rendered.add(text)
+    }
+    expect(rendered.size).toBe(5)
+    expect(JSON.stringify(input)).toBe(before)
+    expect(validateAdventureContent(input)).toEqual(original)
+  })
+
   it('拒绝跨层引用和缺失的通用 capability', () => {
     const content = createTextAdventureFoundationContentV2()
     expect(() => parseAdventureContent({
