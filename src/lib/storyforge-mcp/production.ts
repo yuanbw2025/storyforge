@@ -420,7 +420,7 @@ export async function checkMcpProductPublication(owner: WorkspaceOwnershipResolu
 
 export async function recoverMcpProductPublication(owner: WorkspaceOwnershipResolution, productionId: number, operationId: string, creatorBuildId?: number) {
   const production = await requireMcpProduction(owner, productionId)
-  if (creatorBuildId !== undefined && production.productType !== 'text-open-world') return undefined
+  if ((creatorBuildId !== undefined) !== (production.productType === 'text-open-world')) return undefined
   const command = await db.productProductionCommands.where('[productionId+commandId]').equals([productionId, operationId]).first()
   if (!command || command.type !== 'publish' || command.status !== 'succeeded'
     || !await assertRecordInScope(owner.scope, 'productProductionCommands', command, { owner: 'work' })) return undefined
@@ -435,12 +435,30 @@ export async function recoverMcpProductPublication(owner: WorkspaceOwnershipReso
   if (await hashProductProductionValueV2(manifest) !== release.contentHash) return undefined
   let creator: { qualityReceiptHash: string; releaseAuthorizationHash: string } | undefined
   if (creatorBuildId !== undefined) {
-    const source = manifest.sourceContracts
-    if (receipt.buildId !== creatorBuildId || release.productType !== 'text-open-world'
-      || !('schema' in source) || source.schema !== 'storyforge.text-open-world-creator-release-source-contracts') return undefined
+    // An interrupted request can only attest the exact native publication and local approval.
+    if (owner.project.workspacePurpose !== 'world-engine' || release.productType !== 'text-open-world'
+      || receipt.productionId !== productionId || receipt.buildId !== creatorBuildId || receipt.buildNumber !== build.buildNumber
+      || build.status !== 'released' || production.productionKey !== release.productionKey
+      || command.expectedStateRevision == null || receipt.stateRevision !== command.expectedStateRevision + 1) return undefined
+    const [{ verifyProductReleaseManifestV1 }, { creatorReleaseAuthorizationNonceHash }] = await Promise.all([
+      import('../product-production/runtime-package'), import('../open-world/creator-release-contract'),
+    ])
+    const verified = await verifyProductReleaseManifestV1(manifest).catch(() => null)
+    const source = verified?.sourceContracts
+    if (!source || !('schema' in source) || source.schema !== 'storyforge.text-open-world-creator-release-source-contracts'
+      || source.sourcePlan.sourceKind !== 'world-release') return undefined
     const { releaseAuthorization, releaseQuality } = source
-    if (releaseAuthorization.adoptionIntentHash !== receipt.adoptionIntentHash || releaseAuthorization.runtimePackageHash !== receipt.packageHash
-      || releaseAuthorization.releaseQualityReceiptHash !== releaseQuality.receiptHash) return undefined
+    if (releaseAuthorization.productInstanceKey !== production.productionKey || releaseAuthorization.buildNumber !== build.buildNumber
+      || releaseAuthorization.buildManifestHash !== build.manifestHash || releaseAuthorization.releaseLabel !== release.label
+      || releaseAuthorization.adoptionIntentHash !== receipt.adoptionIntentHash || releaseAuthorization.runtimePackageHash !== receipt.packageHash
+      || releaseAuthorization.releaseQualityReceiptHash !== releaseQuality.receiptHash
+      || releaseAuthorization.authorizationNonceHash !== await creatorReleaseAuthorizationNonceHash(operationId, releaseAuthorization)) return undefined
+    const payload = {
+      type: 'publish', commandId: operationId, expectedStateRevision: command.expectedStateRevision, buildNumber: build.buildNumber,
+      expectedManifestHash: build.manifestHash, adoptionIntentHash: receipt.adoptionIntentHash,
+      creatorReleaseAuthorizationHash: releaseAuthorization.authorizationHash,
+    } satisfies ProductProductionCommandV1
+    if (command.payloadHash !== await hashProductProductionValueV2(payload)) return undefined
     creator = { qualityReceiptHash: releaseQuality.receiptHash, releaseAuthorizationHash: releaseAuthorization.authorizationHash }
   }
   return { state: 'committed' as const, result: {

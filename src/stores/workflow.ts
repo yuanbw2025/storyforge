@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { db } from '../lib/db/schema'
 import type { PromptWorkflow } from '../lib/types/workflow'
 import { SYSTEM_WORKFLOW_SEEDS } from '../lib/ai/workflow-seeds'
+import { parseImportedWorkflows } from '../lib/workflow/import-export'
 import { validateWorkflowGraph } from '../lib/workflow/graph'
 import { writeLocalAuthorAsset, type LocalAuthorAssetWrite } from './local-author-asset'
 
@@ -14,6 +15,7 @@ interface WorkflowStore {
 
   init(): Promise<void>
   reload(): Promise<void>
+  importWorkflows(json: string, authority?: WorkflowWriteAuthority): Promise<number>
   save(w: PromptWorkflow, authority?: WorkflowWriteAuthority): Promise<number>
   remove(id: number, authority?: WorkflowWriteAuthority): Promise<void>
   clone(id: number, newName?: string, authority?: WorkflowWriteAuthority): Promise<number>
@@ -62,6 +64,15 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => ({
   reload: async () => {
     const all = await db.promptWorkflows.toArray()
     set({ workflows: all })
+  },
+
+  importWorkflows: async (json, authority) => {
+    const rows = parseImportedWorkflows(JSON.parse(json))
+    await writeLocalAuthorAsset(db.promptWorkflows, authority, async () => {
+      if (rows.length) await db.promptWorkflows.bulkAdd(rows.map(row => ({ ...row, lastAuthorOperationId: authority?.operationId })))
+    })
+    await get().reload()
+    return rows.length
   },
 
   save: async (w, authority) => {

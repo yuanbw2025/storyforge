@@ -46457,3 +46457,163 @@ test('MCP records and exports an issue on an incomplete author build without gra
     }, ref)).toBeNull()
   } finally { await client.close() }
 })
+
+if (process.env.STORYFORGE_MCP_MEASURE_PREVIEW === '1') {
+  test.use({ video: 'off' })
+  test('MCP finishes one full native measurement and retrieves the exact quality gate for the authorized preview', async ({ page }, info) => {
+    test.setTimeout(34 * 60_000)
+    const { scope, productionId, parentBuildId: buildId } = await seedMcpAdventureCommercialWorkbench(page)
+    await page.goto('./home/settings?project=' + scope.projectId)
+    const client = await connect(page, '授权操作当前工作区')
+    try {
+      const target = { productionId, buildId }
+      const quality = () => invoke(client, 'product_production_quality', target)
+      const original = await quality()
+      const previewHash = original.result!.previewHash
+      const input = { ...target, previewHash, requestKey: 'one-native-browser-receipt' }
+      const command = await invoke(client, 'product_production_performance_start', input)
+      expect(command.state, JSON.stringify(command)).toBe('awaiting_author')
+      const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+      await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+      const lab = page.getByRole('region', { name: '浏览器性能验收' })
+      await expect(lab.getByRole('button', { name: '停止性能验收' })).toBeEnabled()
+      const operationId = command.operationId!
+      const get = () => invoke(client, 'operation_get', { operationId })
+      const running = await get()
+      expect(running).toMatchObject({ state: 'running', result: { durationMs: 30 * 60_000 } })
+      // Wait for the native surface to close. Do not poll the transport for half an hour.
+      await lab.waitFor({ state: 'hidden', timeout: 32 * 60_000 })
+      const result = await waitForOperation(client, operationId, 'committed', 12_000)
+      const current = await quality()
+      await info.attach('measured-preview', { contentType: 'application/json',
+        body: Buffer.from(JSON.stringify({ result: result.result, gates: current.result?.gates })) })
+      expect(result.result).toMatchObject({ ...target, receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+        summary: { previewHash, packageHash: original.result?.packageHash } })
+      const summary = result.result!.summary as { metrics: { longRunDurationMs: number } }
+      expect(summary.metrics.longRunDurationMs).toBeGreaterThanOrEqual(30 * 60_000)
+      expect(current.result?.gates).toContainEqual(expect.objectContaining({ gate: 'browser-performance',
+        state: result.result?.status, receiptHash: result.result?.receiptHash }))
+      await simulateMcpReplyLoss(page, operationId)
+      expect((await get()).result).toEqual(result.result)
+    } finally { await client.close() }
+  })
+}
+
+test('MCP exports the two prompt libraries and runs only explicitly approved experimental workflow steps', async ({ page }) => {
+  test.setTimeout(100_000)
+  const baseUrl = 'https://experiment-mcp.invalid/v1'
+  const model = 'experiment-preview-only'
+  const requests: string[] = []
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'workflow-fixture-only',
+      baseUrl, model, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const body = route.request().postDataJSON() as { messages: { content: string }[] }
+    requests.push(body.messages.map(item => item.content).join('\n'))
+    const chunk = { choices: [{ delta: { content: '门后藏有未寄的信。' }, finish_reason: 'stop' }] }
+    await route.fulfill({ contentType: 'text/event-stream', body: 'data: ' + JSON.stringify(chunk) + '\n\ndata: [DONE]\n\n' })
+  })
+  await openHome(page)
+  const work = await createFixture(page, 'independent-work', '北门书局')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = dialog.getByRole('button', { name: '确认执行', exact: true })
+  const name = '书局提示词实验'
+  const steps = ['origin', 'echo'].map(stepId => ({ stepId, label: stepId, promptModuleKey: 'worldview.dimension',
+    userConfirmRequired: true, saveTarget: { type: 'worldview-field', field: 'worldOrigin' } }))
+  const graph = { version: 1, nodes: steps.map(({ stepId }, n) => ({ stepId, x: n * 240, y: 60 })),
+    edges: [{ edgeId: 'letter', sourceStepId: 'origin', targetStepId: 'echo', targetVariable: 'worldContext' }] }
+  let client = await connect(page, '授权管理本机提示词模板与工作流')
+  const approve = async (pending: ToolResponse, state = 'completed') => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await confirm.click()
+    return waitForOperation(client, pending.operationId!, state)
+  }
+  const library = (library: string, requestKey: string) => invoke(client, 'device_prompt_export_all', { library, requestKey })
+  try {
+    const draft = { name, steps, graph }
+    expect((await client.listTools()).tools.map(row => row.name)).not.toContain('storyforge_node_workflow_experiment')
+    await approve(await invoke(client, 'device_workflow_change', { requestKey: 'create-experiment-graph',
+      change: { kind: 'create', content: draft } }), 'committed')
+    const list = await invoke(client, 'device_workflow_list', { scope: 'user' })
+    const row = (list.result!.workflows as { name: string; workflowId: number; expectedRevision: string }[]).find(item => item.name === name)!
+    const target = { workflowId: row.workflowId, workflowRevision: row.expectedRevision }
+    const genre = () => invoke(client, 'device_prompt_genres', {})
+    const original = (await genre()).result!
+    const changeLibrary = (requestKey: string, change: object) =>
+      invoke(client, 'device_prompt_library_change', { requestKey, change })
+    expect((await changeLibrary('malformed-workflow-batch', { kind: 'workflows',
+      source: { json: JSON.stringify([draft, { error: 'not-a-workflow' }]) } })).state).toBe('invalid_input')
+    for (const kind of ['templates', 'workflows']) {
+      const result = await approve(await library(kind, 'export-all-' + kind))
+      const file = result.result!.attachment as McpTestAttachment
+      const payload = JSON.parse((await readMcpAttachment(client, file)).toString())
+      const imported = await approve(await changeLibrary('import-native-' + kind, {
+        kind, source: { attachmentId: file.id },
+      }), 'committed')
+      expect(imported.result).toMatchObject({ library: kind, count: result.result?.count })
+      await simulateMcpReplyLoss(page, imported.operationId!)
+      expect((await waitForOperation(client, imported.operationId!, 'committed')).result).toEqual(imported.result)
+      await invoke(client, 'attachment_release', { attachmentId: file.id })
+      const collection = kind === 'templates' ? payload.templates : payload
+      expect(collection).toHaveLength(result.result!.count as number)
+      expect(collection.length).toBeGreaterThan(0)
+      if (kind === 'workflows') expect(collection).toContainEqual(expect.objectContaining({ name, graph }))
+      expect(JSON.stringify(payload)).not.toContain('lastAuthorOperationId')
+    }
+    const activate = (key: string, genreId: string, expectedRevision: unknown) =>
+      changeLibrary(key, { kind: 'genre', genreId, expectedRevision })
+    expect((await activate('old-genre-version', 'lishi', original.expectedRevision)).state).toBe('conflict')
+    const changed = await approve(await activate('switch-to-history', 'lishi', (await genre()).result!.expectedRevision), 'committed')
+    expect(changed.result?.genreId).toBe('lishi')
+    expect((await genre()).result?.current).toBe('lishi')
+    await approve(await activate('switch-to-general', 'general', changed.result!.expectedRevision), 'committed')
+    await client.close()
+    await page.goto('./home/settings?project=' + work.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    const experiment = (requestKey: string, change: object, extra = {}) =>
+      invoke(client, 'node_workflow_experiment', { requestKey, ...target, change, ...extra })
+    const enable = async (request: ToolResponse) => {
+      expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+      await expect(confirm).toBeDisabled()
+      await dialog.getByLabel(/仅本次启用提示词实验/).check()
+    }
+    const step = async (pending: ToolResponse) => {
+      await enable(pending)
+      const result = await approve(pending)
+      expect(result.result?.draftOnly).toBe(true)
+      expect(JSON.stringify(result)).not.toContain('门后藏有')
+      return result.result!.attachment as McpTestAttachment
+    }
+    expect((await experiment('cannot-jump-ahead', { kind: 'run' }, { stepId: 'echo' })).state).toBe('invalid_input')
+    const initial = await experiment('generate-origin-step', { kind: 'run', userInput: '请读信封' })
+    expect(initial.state, JSON.stringify(initial)).toBe('awaiting_author')
+    await expect(dialog).toContainText('请读信封')
+    await expect(dialog).toContainText(model)
+    expect(requests).toHaveLength(0)
+    const first = await step(initial)
+    expect((await readMcpAttachment(client, first)).toString()).toBe('门后藏有未寄的信。')
+    expect(requests).toHaveLength(1)
+    expect(requests[0]).toContain('请读信封')
+    const edit = await step(await experiment('edit-draft-only', { kind: 'edit', output: '北门还有一把锁。' },
+      { stepId: 'origin', previousAttachmentId: first.id }))
+    expect((await readMcpAttachment(client, edit)).toString()).toBe('北门还有一把锁。')
+    const echo = await step(await experiment('next-approved-step', { kind: 'run' }, { previousAttachmentId: edit.id }))
+    expect(requests).toHaveLength(2)
+    expect(requests[1]).toContain('北门还有一把锁。')
+    expect(requests[1]).not.toContain('门后藏有')
+    await step(await experiment('skip-and-drop-downstream', { kind: 'skip' }, { stepId: 'origin', previousAttachmentId: echo.id }))
+    const expired = await experiment('expire-before-approval', { kind: 'run' }, { previousAttachmentId: first.id })
+    await enable(expired)
+    await invoke(client, 'attachment_release', { attachmentId: first.id })
+    await approve(expired, 'not_available')
+    expect(requests).toHaveLength(2)
+    expect(await page.evaluate(async projectId => {
+      const database = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(database) as typeof import('../../src/lib/db/schema')
+      return (await db.worldviews.where('projectId').equals(projectId).toArray()).some(item => item.worldOrigin)
+    }, work.projectId)).toBe(false)
+  } finally { await client.close() }
+})

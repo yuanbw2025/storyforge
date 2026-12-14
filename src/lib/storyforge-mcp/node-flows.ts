@@ -136,7 +136,7 @@ export function nativeNodeJsonForDisclosure(value: string) {
   }
 }
 
-async function readGroup(owner: Owner, worldGroupId?: number | null) {
+export async function readGroup(owner: Owner, worldGroupId?: number | null) {
   if (worldGroupId == null) return null
   const group = await db.worldGroups.get(worldGroupId)
   if (!owner.project.enableMultiWorld || !group || !await assertRecordInScope(owner.scope, 'worldGroups', group, { owner: 'world' })) throw mcpUnavailable()

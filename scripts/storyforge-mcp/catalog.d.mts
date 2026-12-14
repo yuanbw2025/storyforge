@@ -436,6 +436,12 @@ export interface McpToolArguments {
     | { kind: 'replace'; templateId: number; expectedRevision: string; content: Record<string, unknown> }
     | { kind: 'clone'; templateId: number; expectedRevision: string; name?: string }
     | { kind: 'activate' | 'restore-default' | 'delete'; templateId: number; expectedRevision: string } }
+  storyforge_device_prompt_genres: Record<string, never>
+  storyforge_device_prompt_library_change: RequestKey & { change:
+    | { kind: 'genre'; genreId: string; expectedRevision: string }
+    | { kind: 'templates' | 'workflows'; source: { attachmentId: string } | { json: string } }
+  }
+  storyforge_device_prompt_export_all: RequestKey & { library: 'templates' | 'workflows' }
   storyforge_device_workflow_list: { scope?: 'user' | 'system'; offset?: number }
   storyforge_device_workflow_read: RequestKey & { workflowId: number; expectedRevision: string }
   storyforge_device_workflow_change: RequestKey & { change:
@@ -838,6 +844,10 @@ export interface McpToolArguments {
   storyforge_node_flow_create: RequestKey & ExpectedRevision & { worldGroupId?: number; preset: NodeGraphPreset }
   storyforge_node_flow_edit: McpToolArguments['storyforge_node_flow_read'] & { edit: NodeGraphEdit }
   storyforge_node_flow_remove: McpToolArguments['storyforge_node_flow_read']
+  storyforge_node_workflow_experiment: RequestKey & McpToolArguments['storyforge_node_legacy_workflow_preview'] & {
+    previousAttachmentId?: string; stepId?: string
+    change: { kind: 'run'; userInput?: string } | { kind: 'skip' } | { kind: 'edit'; output: string }
+  }
   storyforge_node_legacy_workflow_preview: { workflowId: number; workflowRevision: string; worldGroupId?: number }
   storyforge_node_legacy_workflow_copy: RequestKey & McpToolArguments['storyforge_node_legacy_workflow_preview'] & { previewHash: string }
   storyforge_node_run_list: { flowId: number; afterRunId?: number }

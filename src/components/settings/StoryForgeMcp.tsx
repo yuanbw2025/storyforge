@@ -119,6 +119,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_character_lifecycle_decide: '确认采纳或拒绝角色状态候选',
   storyforge_device_prompt_asset_read: '向连接的客户端披露此提示词模板',
   storyforge_device_prompt_asset_change: '更改本机 StoryForge 提示词模板',
+  storyforge_device_prompt_library_change: '审核题材包切换或个人提示词库导入',
+  storyforge_device_prompt_export_all: '向连接的客户端导出所选提示词库的全部内容',
+  storyforge_node_workflow_experiment: '审核当前项目的提示词实验步骤',
   storyforge_device_workflow_read: '向连接的客户端披露此提示词工作流',
   storyforge_device_workflow_change: '更改本机 StoryForge 提示词工作流',
   storyforge_work_style_start: '使用选定语料生成文风画像候选',
@@ -3177,6 +3180,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const [referenceRightsConfirmed, setReferenceRightsConfirmed] = useState(false)
   const [selectedBackups, setSelectedBackups] = useState<string[]>([])
   const [communityRightsConfirmed, setCommunityRightsConfirmed] = useState(false)
+  const [experimentEnabled, setExperimentEnabled] = useState(false)
   const [feedbackFollowupConfirmed, setFeedbackFollowupConfirmed] = useState(false)
   const [characterReferencesConfirmed, setCharacterReferencesConfirmed] = useState(false)
   const otherCharacterWorkReferences = approval.character?.otherWorkReferences
@@ -4427,6 +4431,45 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <pre className="max-h-56 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.promptAsset.content, null, 2)}</pre>
       </details>}
     </div>}
+    {approval.libraryChange && <div className="mt-2 space-y-2 break-words text-sm">
+      {approval.libraryChange.kind === 'genre' ? <>
+        <p>{zh ? '切换本机题材包，按下列顺序激活模板' : 'Switch the local genre and activate these templates in order'}
+          {' · '}{approval.libraryChange.current} → {approval.libraryChange.genre}</p>
+        <pre className="max-h-52 overflow-auto whitespace-pre-wrap">{approval.libraryChange.targets.map(item =>
+          item.moduleKey + ' · ' + item.name + ' (#' + item.templateId + ')').join('\n')}</pre>
+      </> : <>
+        <p>{approval.libraryChange.kind === 'templates' ? (zh ? '导入未激活的个人模板' : 'Import inactive personal templates')
+          : (zh ? '新增个人工作流' : 'Import new personal workflows')} · {approval.libraryChange.count}</p>
+        <details><summary>{zh ? '核对完整内容' : 'Inspect all entries'}</summary>
+          <pre className="max-h-52 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.libraryChange.items, null, 2)}</pre>
+        </details>
+      </>}
+    </div>}
+    {approval.libraryExport && <div className="mt-2 space-y-2 break-words text-sm">
+      <p>{approval.libraryExport.library === 'templates' ? (zh ? '全部提示词模板' : 'All prompt templates') : (zh ? '全部工作流' : 'All workflows')}
+        {' · '}{approval.libraryExport.names.length}</p>
+      <p>{zh ? '包含个人条目。确认后，客户端可下载下列条目的完整原生 JSON。'
+        : 'Includes personal entries. The client can download the full native JSON of the following items.'}</p>
+      <pre className="max-h-52 overflow-auto whitespace-pre-wrap">{approval.libraryExport.names.join('\n')}</pre>
+    </div>}
+    {approval.experiment && <div className="mt-2 space-y-2 break-words text-sm">
+      <p>{approval.experiment.name} · {approval.experiment.label} · {approval.experiment.group}</p>
+      {approval.experiment.kind === 'run' ? <>
+        <p>{zh ? '模型将接收下列内容，可能产生费用。本次仅生成一步。'
+          : 'One model step sends the content below and may incur charges.'} {approval.experiment.template}</p>
+        <pre className="max-h-56 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.experiment.messages, null, 2)}</pre>
+      </> : <p>{approval.experiment.kind === 'skip' ? (zh ? '跳过此步' : 'Skip this step') : (zh ? '编辑实验草稿' : 'Edit the experiment draft')}</p>}
+      {approval.experiment.original !== undefined && <pre className="max-h-36 overflow-auto whitespace-pre-wrap">
+        {zh ? '原稿' : 'Original'} · {approval.experiment.original}</pre>}
+      {approval.experiment.edited !== undefined && <pre className="max-h-36 overflow-auto whitespace-pre-wrap">
+        {zh ? '修改稿' : 'Edited'} · {approval.experiment.edited}</pre>}
+      {!!approval.experiment.invalidated.length && <p>{zh ? '新草稿将丢弃后续步骤' : 'Later steps removed from the new draft'}
+        {' · '}{approval.experiment.invalidated.join(', ')}</p>}
+      <label className="flex items-start gap-2"><input type="checkbox" checked={experimentEnabled}
+        onChange={event => setExperimentEnabled(event.target.checked)} />
+        {zh ? '仅本次启用提示词实验，并向客户端返回此步草稿。不会写入作品。'
+          : 'Enable this experiment step once and share its draft with the client. No changes to the Work.'}</label>
+    </div>}
     {approval.promptWorkflow && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{PROMPT_WORKFLOW_ACTIONS[approval.promptWorkflow.kind][zh ? 'zh' : 'en']} · {approval.promptWorkflow.target}</p>
       <p>{zh ? '步骤数' : 'Steps'} · {approval.promptWorkflow.stepCount}</p>
@@ -5226,6 +5269,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         (choosingFolder && approval.folderBinding?.selectedName === undefined) ||
         (restoringFolder && (!approval.folderRestore || approval.folderRestore.alreadyExists && !approval.folderRestore.resumePhase)) ||
         (productionReview?.visualInspection === true && !visualInspectionConfirmed) ||
+        (approval.experiment && !experimentEnabled) ||
         (otherCharacterWorkReferences && !characterReferencesConfirmed) ||
         (Boolean(chatPictures) && (!chatPicturesComplete || !visualInspectionConfirmed)) ||
         (approval.openWorldCreator?.confirmBrief && !Object.values(creatorAcknowledgements).every(Boolean)) ||
@@ -5249,6 +5293,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         (approval.file?.kind === 'chat-experience' && approval.file.preview.blocked) ||
         (approval.file?.kind === 'workspace-package' && approval.file.preview.alreadyExists && !approval.file.preview.resuming)}
         onClick={() => { void app.approve(approval.operationId, {
+          experimentEnabled,
           creatorAcknowledgements: {
             brief: creatorAcknowledgements, preflight: creatorBudgetReview, publication: creatorPublication,
             quality: creatorQualityChecks, media: creatorMediaReview, repair: creatorRepairAcknowledged,
@@ -5638,7 +5683,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
       const controller = new AbortController()
       const app: McpApplication = new McpApplication({
         ...scope, expiresAt: connection.expiresAt, signal: controller.signal,
-      }, actor, setApprovals, setNotice, navigate, { start: proseStream.start },
+      }, actor, setApprovals, setNotice, navigate, { start: proseStream.start, stop: proseStream.stop },
       capability === 'community-works-discovery' ? (query, signal) => readMcpPublicCommunity(connection, query, signal) : undefined,
       capability === 'device-account' ? accountWindow : undefined,
       capability === 'device-client-update' ? connection.browserToken : undefined, {
@@ -5674,7 +5719,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
       opening.current = false
       setBusy(false)
     }
-  }, [accountOnly, accountWindow, close, navigate, proseStream.start, receive, zh])
+  }, [accountOnly, accountWindow, close, navigate, proseStream.start, proseStream.stop, receive, zh])
 
   const context = useMemo<McpSettingsContext>(() => ({ connection: active, notice,
     busy: busy || Boolean(publishRemoteContext && !ready && !accountOnly), remote: Boolean(publishRemoteContext), open, disconnect: close,

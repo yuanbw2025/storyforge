@@ -1,5 +1,6 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useWorkflowStore, type WorkflowWriteAuthority } from '../../stores/workflow'
+import { encodePromptTemplateExchange } from '../ai/prompt-template-exchange'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { db } from '../db/schema'
 import type { PromptWorkflow } from '../types/workflow'
@@ -49,6 +50,19 @@ export async function readMcpPromptWorkflow(auth: McpAuthorization, input: Read)
   const row = await inspectPromptWorkflow(input.workflowId, input.expectedRevision)
   assertPromptAuthority(auth)
   return { workflow: workflowSummary(row), content: serializeWorkflows([row]), filename: 'storyforge-workflow-' + row.id + '.json' }
+}
+
+export async function prepareMcpLibraryExport(auth: McpAuthorization, { library }: McpToolArguments['storyforge_device_prompt_export_all']) {
+  assertPromptAuthority(auth)
+  if (library === 'workflows') await useWorkflowStore.getState().init()
+  const { content, names } = library === 'workflows'
+    ? await db.promptWorkflows.toArray().then(rows => ({ content: serializeWorkflows(rows), names: rows.map(row => row.name) }))
+    : await db.promptTemplates.toArray().then(rows => ({ content: encodePromptTemplateExchange(rows), names: rows.map(row => row.name) }))
+  const revision = await sha256Text(content)
+  assertPromptAuthority(auth)
+  const name = library === 'templates' ? 'prompts' : 'workflows'
+  return { content, filename: 'storyforge-' + name + '-' + new Date().toISOString().slice(0, 10) + '.json',
+    review: { library, revision, names } }
 }
 
 function workflowContent(value: unknown): PromptWorkflow {

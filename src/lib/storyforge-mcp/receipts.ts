@@ -47,6 +47,7 @@ export interface McpReceipt {
   result?: object
   message?: string
   nativeWorkspaceUid?: string
+  nativePromptImport?: import('./prompt-library').ImportReceipt
   nativeLibraryOpen?: true
   nativeWorkspacePackageHash?: string
   nativeSourceSha256?: string

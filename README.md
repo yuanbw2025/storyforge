@@ -246,6 +246,10 @@ MCP 作品库可以查找作者自己的长篇、短篇、改编、漫剧、独�
 
 **连接当前项目**时，请保留授权的浏览器标签页或桌面窗口。用 `storyforge_workspace_get` 确认项目、世界和作品身份，再用 `storyforge_workspace_section_list` 查看工作台可进入的页面。切换作品后重新授权。外观、模型配置、提示词和工作流、工坊、云备份与账号各有独立授权。本机外观授权支持读取和重置长篇输入框的尺寸偏好。记忆工作区开关需单独授权。用 `storyforge_device_memory_workspace_get` 获取状态和修订，再请求 `storyforge_device_memory_workspace_set`。此开关影响本机所有项目，切换时不会读写目录。涉及登录、密钥、文件选择和作者确认的步骤在应用内完成。
 
+**使用提示词库。** 在本机提示词授权下，通过 `storyforge_device_prompt_genres` 查看题材包和修订，用 `storyforge_device_prompt_library_change` 切换题材包或批量导入。`storyforge_device_prompt_export_all` 可导出完整的模板库或工作流库。大文件可把同一连接中尚未释放的导出附件传给导入操作。导入创建个人副本，模板默认不激活。
+
+**运行提示词实验。** 先用 `storyforge_device_workflow_list` 取得工作流编号和修订，再授权操作目标长篇或独立世界。`storyforge_node_workflow_experiment` 每次执行一步，作者须在原窗口启用本次实验并核对模型输入。通过 `previousAttachmentId` 继续、修改、跳过或重做，改动前序节点会使后续草稿失效。附件到期前请另存需要的内容。实验不会写入作品。
+
 **制作互动作品**时，先核对保存的方案和所选世界的版本与使用许可。以跑团为例，先用 `storyforge_ttrpg_authoring_get` 读取当前修订，申请读取或修改方案，再选择冻结世界、核对起点和资料、预览并保存制作方案。剧本提案与开放设计使用各自的候选和确认流程。启用工作区自动制作、授权某次制作、运行及发布分别处理。启用开关不会自动发送模型请求。
 
 **向社区提交自己的发行物**需要当前环境已开放「社区与发行」。在「创作者提交」中选好本地作品，授权当前页面。`storyforge_community_creator_status` 列出自建作品的正式版本和该账号下匹配的申请。`storyforge_community_creator_preview` 在本机复验分发包。使用返回的包哈希申请 `storyforge_community_creator_submit`，修订时还要传入退回申请的 ID 和更新时间。作者核对售价、许可、媒资和权利后才能送审。需要撤回时使用 `storyforge_community_creator_withdraw` 并再次确认。未配置服务和凭据时仅能在本地查看和复验。切换作品、服务、凭据或离开提交页会断开授权。遇到断线先回读原操作，避免重复送审。

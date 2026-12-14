@@ -1,4 +1,6 @@
 import { STORY_CORE_PREVIOUS_SEEDS } from '../lib/ai/story-core-seed-history'
+import { isRetiredPromptModuleKey } from '../lib/types/prompt'
+import { GENRE_PACKS } from '../lib/ai/prompt-seeds-genre-packs'
 import { create } from 'zustand'
 import { db } from '../lib/db/schema'
 import type { PromptTemplate, PromptModuleKey } from '../lib/types/prompt'
@@ -11,6 +13,7 @@ type PromptWriteOptions = { expectedModuleKey?: PromptModuleKey; authority?: Pro
 
 interface PromptStore {
   templates: PromptTemplate[]
+  genrePack: string
   loaded: boolean
 
   /** 启动时调用一次：从 IndexedDB 加载，若空则注入系统 seed。 */
@@ -25,7 +28,8 @@ interface PromptStore {
   saveTemplate(t: PromptTemplate, options?: PromptWriteOptions): Promise<number>
 
   /** Import a fully validated batch as new, inactive user templates. */
-  importTemplates(json: string): Promise<number>
+  importTemplates(json: string, authority?: PromptTemplateWriteAuthority): Promise<number>
+  activateGenre(genreId: string, authority?: PromptTemplateWriteAuthority): Promise<void>
 
   /** 从已有模板克隆一份给用户编辑（scope='user'，isActive=false）。 */
   cloneTemplate(id: number, newName?: string, authority?: PromptTemplateWriteAuthority): Promise<number>
@@ -40,8 +44,46 @@ interface PromptStore {
   reload(): Promise<void>
 }
 
+export function selectedPromptGenre() {
+  try { return localStorage.getItem('sf-genre-pack') || 'general' } catch { return 'general' }
+}
+
+export function genreActivationTargets(rows: PromptTemplate[], genreId: string) {
+  if (!GENRE_PACKS.some(entry => entry.id === genreId)) throw new Error('未找到题材包。')
+  const seen = new Set<string>()
+  return rows.filter(row => {
+    if (isRetiredPromptModuleKey(row.moduleKey)) return false
+    if (genreId !== 'general') return !row.isActive && row.genres?.includes(genreId)
+    if (row.scope !== 'system' || (row.genres?.length && !row.genres.includes('general')) || seen.has(row.moduleKey)) return false
+    seen.add(row.moduleKey)
+    return !row.isActive
+  })
+}
+
+async function activateTemplate(id: number, options?: PromptWriteOptions, operationId = options?.authority?.operationId) {
+  const expectedModuleKey = options?.expectedModuleKey
+  const now = Date.now()
+  const target = await db.promptTemplates.get(id)
+  if (!target) throw new Error(`template ${id} not found`)
+  if (expectedModuleKey !== undefined && target.moduleKey !== expectedModuleKey) {
+    throw new Error('模板所属模块已在其他位置改变，激活未执行；请先核对当前模块。')
+  }
+  // Resolve the actual route and siblings in the same native transaction
+  // that changes activation, including concurrent tabs and content saves.
+  const siblings = await db.promptTemplates.where('moduleKey').equals(target.moduleKey).toArray()
+  options?.authority?.assertCurrent(target, siblings)
+  for (const s of siblings) {
+    if (s.id === id) {
+      await db.promptTemplates.update(s.id!, { isActive: true, updatedAt: now, lastAuthorOperationId: operationId })
+    } else if (s.isActive) {
+      await db.promptTemplates.update(s.id!, { isActive: false, updatedAt: now, lastAuthorOperationId: undefined })
+    }
+  }
+}
+
 export const usePromptStore = create<PromptStore>((set, get) => ({
   templates: [],
+  genrePack: selectedPromptGenre(),
   loaded: false,
 
   init: async () => {
@@ -189,13 +231,14 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
     return id
   },
 
-  importTemplates: async (json: string): Promise<number> => {
+  importTemplates: async (json: string, authority): Promise<number> => {
     const contents = decodePromptTemplateExchange(json)
     const now = Date.now()
     const rows: PromptTemplate[] = contents.map(content => ({
       ...content, scope: 'user', isActive: false, createdAt: now, updatedAt: now,
+      ...(authority && { lastAuthorOperationId: authority.operationId }),
     }))
-    await db.transaction('rw', db.promptTemplates, async () => {
+    await writeLocalAuthorAsset(db.promptTemplates, authority, async () => {
       if (rows.length) await db.promptTemplates.bulkAdd(rows)
     })
     await get().reload()
@@ -225,27 +268,24 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
   },
 
   setActive: async (id: number, options): Promise<void> => {
-    const expectedModuleKey = options?.expectedModuleKey
-    const now = Date.now()
-    await writeLocalAuthorAsset(db.promptTemplates, options?.authority, async () => {
-      const target = await db.promptTemplates.get(id)
-      if (!target) throw new Error(`template ${id} not found`)
-      if (expectedModuleKey !== undefined && target.moduleKey !== expectedModuleKey) {
-        throw new Error('模板所属模块已在其他位置改变，激活未执行；请先核对当前模块。')
-      }
-      // Resolve the actual route and siblings in the same native transaction
-      // that changes activation, including concurrent tabs and content saves.
-      const siblings = await db.promptTemplates.where('moduleKey').equals(target.moduleKey).toArray()
-      options?.authority?.assertCurrent(target, siblings)
-      for (const s of siblings) {
-        if (s.id === id) {
-          await db.promptTemplates.update(s.id!, { isActive: true, updatedAt: now, lastAuthorOperationId: options?.authority?.operationId })
-        } else if (s.isActive) {
-          await db.promptTemplates.update(s.id!, { isActive: false, updatedAt: now, lastAuthorOperationId: undefined })
-        }
+    await writeLocalAuthorAsset(db.promptTemplates, options?.authority, () => activateTemplate(id, options))
+    await get().reload()
+  },
+
+  activateGenre: async (genreId, authority) => {
+    await writeLocalAuthorAsset(db.promptTemplates, authority, async () => {
+      const rows = await db.promptTemplates.toArray()
+      authority?.assertCurrent(undefined, rows)
+      for (const row of genreActivationTargets(rows, genreId)) {
+        await activateTemplate(row.id!, { expectedModuleKey: row.moduleKey }, authority?.operationId)
       }
     })
     await get().reload()
+    authority?.assertAuthorized()
+    try { localStorage.setItem('sf-genre-pack', genreId) } catch (error) {
+      if (authority) throw error
+    }
+    set({ genrePack: genreId })
   },
 
   deleteTemplate: async (id: number, authority?: PromptTemplateWriteAuthority): Promise<void> => {

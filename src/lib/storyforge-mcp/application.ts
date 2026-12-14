@@ -475,6 +475,9 @@ interface PendingRequest {
   editorSettingLookupHash?: string
   modelSettings?: McpModelSettingsReview
   usageClear?: McpUsageClearReview
+  experiment?: import('./workflow-experiment').ExperimentReview
+  libraryChange?: import('./prompt-library').LibraryChangeReview
+  libraryExport?: Awaited<ReturnType<typeof import('./prompt-workflows').prepareMcpLibraryExport>>['review']
   promptAsset?: McpPromptAssetReview
   promptWorkflow?: McpPromptWorkflowReview
   styleLearning?: McpStyleReview
@@ -559,6 +562,7 @@ interface PendingRequest {
   storyArc?: StoryArcConsent
   storyArcApprovalHash?: string
   nodeFlow?: NodeFlowConsent
+  experimentRevision?: string
   nodeFlowApprovalHash?: string
   nodeRunModels?: import('./node-runs').NodeModelApproval[]
   history?: HistoryConsent
@@ -876,6 +880,9 @@ export interface McpApproval {
   comparisonClipboard?: TextComparisonCopyConsent
   modelSettings?: McpModelSettingsReview
   usageClear?: McpUsageClearReview
+  experiment?: import('./workflow-experiment').ExperimentReview
+  libraryChange?: import('./prompt-library').LibraryChangeReview
+  libraryExport?: Awaited<ReturnType<typeof import('./prompt-workflows').prepareMcpLibraryExport>>['review']
   promptAsset?: McpPromptAssetReview
   promptWorkflow?: McpPromptWorkflowReview
   styleLearning?: McpStyleReview
@@ -1078,7 +1085,7 @@ export class McpApplication {
   }
 
   private async withProseStream(action: (stream: Pick<UseAIStreamReturn, 'start'>) => Promise<McpResult>) {
-    if (this.proseStreamActive) throw new McpActionError('conflict', 'This authorized window already has an active chapter task.')
+    if (this.proseStreamActive) throw new McpActionError('conflict', 'This authorized window already has an active model stream.')
     this.proseStreamActive = true
     try { return await action(this.proseStream) }
     finally { this.proseStreamActive = false }
@@ -1166,7 +1173,7 @@ export class McpApplication {
     private readonly onApprovals: (approvals: McpApproval[]) => void,
     private readonly onFailure: (message: string) => void,
     private readonly navigate: (path: string, options?: { state: { onlineHandoffKey: string } }) => void | Promise<void>,
-    private readonly proseStream: Pick<UseAIStreamReturn, 'start'>,
+    private readonly proseStream: Pick<UseAIStreamReturn, 'start'> & Partial<Pick<UseAIStreamReturn, 'stop'>>,
     private readonly communityGallery?: CommunityGalleryReader,
     private readonly accountWindow?: ClientAccountWindow | null,
     private readonly updateBrowserToken?: string,
@@ -1296,7 +1303,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, ttrpgCampaignProposal, libraryOpen, mapPath, model, appearance, account, clientUpdate, liveEditor, comparisonClipboard, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, workCoverImage, coverImageReview, candidateDraftSave, shortNovel, shortNovelAuthoring, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, importedAdaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, worldMapManual, worldMapRecovery, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, sharing, folderBinding, folderReviewPaths, folderProposedText, folderChapterDeletion, folderRestore, backupFolder, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages,
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, ttrpgCampaignProposal, libraryOpen, mapPath, model, appearance, account, clientUpdate, liveEditor, comparisonClipboard, modelSettings, usageClear, experiment, libraryChange, libraryExport, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, workCoverImage, coverImageReview, candidateDraftSave, shortNovel, shortNovelAuthoring, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, importedAdaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, worldMapManual, worldMapRecovery, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, sharing, folderBinding, folderReviewPaths, folderProposedText, folderChapterDeletion, folderRestore, backupFolder, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages,
       chatVisualModel, productBrief, productStart, productPublish, productRuntime, productBlocker,
       productResume, productTaskEvidence, productQuality, productPlaytest, productPerformance, productMedia,
       ttrpgProductionOriginal, ttrpgProductionRevision, openWorldPlayer, openWorldExperienceFeedback, openWorldCreator, avgAction,
@@ -1443,6 +1450,9 @@ export class McpApplication {
       comparisonClipboard,
       modelSettings,
       usageClear,
+      experiment,
+      libraryChange,
+      libraryExport,
       promptAsset,
       promptWorkflow,
       styleLearning,
@@ -1729,6 +1739,11 @@ export class McpApplication {
         case 'storyforge_device_prompt_asset_list': {
           const { listMcpPromptAssets } = await import('./prompt-assets')
           result = { state: 'available', result: await listMcpPromptAssets(this.auth, command.args) }
+          break
+        }
+        case 'storyforge_device_prompt_genres': {
+          const { inspectMcpPromptGenres } = await import('./prompt-library')
+          result = { state: 'available', result: await inspectMcpPromptGenres(this.auth) }
           break
         }
         case 'storyforge_device_workflow_list': {
@@ -3940,6 +3955,12 @@ export class McpApplication {
       ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpPromptAssetChange } = await import('./prompt-assets')
       const native = await recoverMcpPromptAssetChange(this.auth, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_device_prompt_library_change' && row.nativePromptImport &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { readMcpLibraryImport } = await import('./prompt-library')
+      const native = await readMcpLibraryImport(this.auth, row.id, row.nativePromptImport)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.name === 'storyforge_device_workflow_change' &&
@@ -6285,6 +6306,21 @@ export class McpApplication {
     if (command.name === 'storyforge_device_prompt_asset_read') {
       const { previewMcpPromptAssetRead } = await import('./prompt-assets')
       pending.promptAsset = await previewMcpPromptAssetRead(this.auth, command.args)
+    }
+    if (command.name === 'storyforge_device_prompt_library_change') {
+      const { prepareMcpPromptLibraryChange } = await import('./prompt-library')
+      pending.libraryChange = (await prepareMcpPromptLibraryChange(this.auth, command.args, this.attachments)).review
+    }
+    if (command.name === 'storyforge_device_prompt_export_all') {
+      const { prepareMcpLibraryExport } = await import('./prompt-workflows')
+      pending.libraryExport = (await prepareMcpLibraryExport(this.auth, command.args)).review
+    }
+    if (command.name === 'storyforge_node_workflow_experiment') {
+      const { planMcpExperiment } = await import('./workflow-experiment')
+      const plan = await planMcpExperiment(this.auth, command.args, this.attachments)
+      pending.experiment = plan.review
+      pending.experimentRevision = plan.revision
+      pending.model = plan.model
     }
     if (command.name === 'storyforge_device_workflow_change') {
       const { previewMcpPromptWorkflowChange } = await import('./prompt-workflows')
@@ -10303,7 +10339,7 @@ export class McpApplication {
     visualInspectionConfirmed = false, modelConnectionDraft, referenceRightsConfirmed = false,
     extensionToolToken, githubConnectionDraft, communityRightsConfirmed = false, feedbackFollowupConfirmed = false,
     avgFamilyConsent,
-    characterReferencesConfirmed = false, backupFolderSelection,
+    experimentEnabled = false, characterReferencesConfirmed = false, backupFolderSelection,
     creatorAcknowledgements, productPlaytestAttestation, openWorldExperienceFeedbackDraft, ttrpgAudioConsent,
   }: {
     avgFamilyConsent?: import('./avg-authoring').AvgFamilyConsent
@@ -10312,6 +10348,7 @@ export class McpApplication {
     productPlaytestAttestation?: McpProductPlaytestAttestation
     openWorldExperienceFeedbackDraft?: TextOpenWorldExperienceFeedbackDraftV1
     visualInspectionConfirmed?: boolean
+    experimentEnabled?: boolean
     characterReferencesConfirmed?: boolean
     backupFolderSelection?: { reviewId: string; files: string[] }
     modelConnectionDraft?: McpModelConnectionDraft
@@ -10376,6 +10413,7 @@ export class McpApplication {
       || (editReview.decision.kind === 'abandon-unknown' && creatorAcknowledgements?.edit?.possibleCharge !== true))) return
     if (pending.productPlaytest) pending.productPlaytestAttestation = productPlaytestAttestation
     if (pending.openWorldExperienceFeedback) pending.openWorldExperienceFeedbackDraft = openWorldExperienceFeedbackDraft
+    if (command.name === 'storyforge_node_workflow_experiment' && (!pending.experiment || !experimentEnabled)) return
     if (pending.character?.otherWorkReferences?.length && !characterReferencesConfirmed) return
     let backupFolder: McpBackupFolderReceipt | undefined
     if (command.name === 'storyforge_project_import_backup_folder') {
@@ -10478,6 +10516,8 @@ export class McpApplication {
         ? { nativeDocumentSourceTextHash: command.args.sourceTextHash, nativeDocumentParseBound: true as const } : {}),
       ...(command.name === 'storyforge_document_import_candidate_adopt' ? { nativeDocumentCandidateHash: command.args.candidateHash,
         nativeDocumentReviewedResultHash: pending.documentReviewedResultHash } : {}),
+      ...(pending.libraryChange && pending.libraryChange.kind !== 'genre'
+        ? { nativePromptImport: { library: pending.libraryChange.kind, count: pending.libraryChange.count } } : {}),
       ...('productionId' in command.args ? { nativeProductionId: command.args.productionId } : {}),
       ...(pending.openWorldCreatorStart ? { nativeProductionId: pending.openWorldCreatorStart.productionId,
         nativeOpenWorldCreatorStartCommandId: pending.openWorldCreatorStart.commandId } : {}),
@@ -10674,7 +10714,8 @@ export class McpApplication {
     let clipboardWritten = false
     let localViewChanged = false
     let voiceStarted = false
-    const controller = command.name === 'storyforge_world_map_paint_generate' || command.name === 'storyforge_work_chapter_organization_start'
+    const controller = command.name === 'storyforge_node_workflow_experiment'
+      || command.name === 'storyforge_world_map_paint_generate' || command.name === 'storyforge_work_chapter_organization_start'
       || command.name === 'storyforge_work_constitution_generate' || command.name === 'storyforge_work_annotation_generate'
       || command.name === 'storyforge_ttrpg_design_generate'
       || command.name === 'storyforge_world_structure_generation_start'
@@ -11046,6 +11087,7 @@ export class McpApplication {
         || (command.name === 'storyforge_open_world_creator_edit_control' && pending.openWorldCreator?.editControl?.sendsModel === true)
         || (command.name === 'storyforge_open_world_creator_quality_change' && command.args.change.kind === 'calibrate' && !command.args.change.reuseReceiptHash)
         || command.name === 'storyforge_work_memory_generate' || command.name === 'storyforge_work_style_start'
+        || command.name === 'storyforge_node_workflow_experiment' && command.args.change.kind === 'run'
         || command.name === 'storyforge_work_style_calibration_start'
         || command.name === 'storyforge_document_reference_analysis_resume'
         || command.name === 'storyforge_document_import_parse_next'
@@ -11113,6 +11155,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_outline_generation_start' || command.name === 'storyforge_work_scene_outline_batch_start'
         || command.name === 'storyforge_work_outline_chunked_start' || command.name === 'storyforge_work_outline_chunked_change'
         || row?.nativeAdventurePackage || row?.nativeWorkshopInstall || row?.nativeWorkshopRemoval
+        || command.name === 'storyforge_device_prompt_library_change'
         || command.name === 'storyforge_device_prompt_asset_change' || command.name === 'storyforge_device_workflow_change'
         || command.name === 'storyforge_work_style_start' || command.name === 'storyforge_work_style_control'
         || command.name === 'storyforge_work_style_profile_change'
@@ -11571,6 +11614,18 @@ export class McpApplication {
       const { template, content, filename } = await readMcpPromptAsset(this.auth, command.args)
       const attachment = await this.attachments.add(new Blob([content], { type: 'application/json' }), filename, this.auth.signal)
       return { state: 'completed', result: { template, attachment } }
+    }
+    if (command.name === 'storyforge_device_prompt_library_change') {
+      const { changeMcpPromptLibrary } = await import('./prompt-library')
+      if (!pending.libraryChange) throw mcpUnavailable()
+      return { state: 'committed', result: await changeMcpPromptLibrary(this.auth, command.args, this.attachments, row.id, pending.libraryChange) }
+    }
+    if (command.name === 'storyforge_device_prompt_export_all') {
+      const { prepareMcpLibraryExport } = await import('./prompt-workflows')
+      const { content, filename, review } = await prepareMcpLibraryExport(this.auth, command.args)
+      if (review.revision !== pending.libraryExport?.revision) throw new McpActionError('conflict', 'Review the updated library before export.')
+      const attachment = await this.attachments.add(new Blob([content], { type: 'application/json' }), filename, this.auth.signal)
+      return { state: 'completed', result: { library: review.library, count: review.names.length, attachment } }
     }
     if (command.name === 'storyforge_device_workflow_change') {
       const { changeMcpPromptWorkflow } = await import('./prompt-workflows')
@@ -12339,6 +12394,14 @@ export class McpApplication {
       const { removeMcpNodeFlow } = await import('./node-flows')
       if (!pending.nodeFlowApprovalHash) throw mcpUnavailable()
       return { state: 'committed', result: await removeMcpNodeFlow(owner, this.auth, command.args, row.id, pending.nodeFlowApprovalHash) }
+    }
+    if (command.name === 'storyforge_node_workflow_experiment') {
+      const { runMcpExperiment } = await import('./workflow-experiment')
+      const signal = this.cancellableRequests.get(row.id)?.controller.signal
+      const revision = pending.experimentRevision
+      if (!revision || !signal) throw mcpUnavailable()
+      return this.withProseStream(() => runMcpExperiment(this.auth, command.args, this.attachments,
+        revision, pending.model, this.proseStream, signal))
     }
     if (command.name === 'storyforge_node_legacy_workflow_copy') {
       const { copyMcpLegacyWorkflow } = await import('./node-flows')

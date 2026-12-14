@@ -14,7 +14,6 @@ import WorkflowRunner from './WorkflowRunner'
 import { useDialog } from '../../shared/Dialog'
 import { useToast } from '../../shared/Toast'
 import {
-  parseImportedWorkflows,
   serializeWorkflows,
 } from '../../../lib/workflow/import-export'
 import { createLinearWorkflowGraph } from '../../../lib/workflow/graph'
@@ -45,7 +44,7 @@ export default function PromptWorkflowsPanel({ project }: Props = {}) {
   const cloneWorkflow = useWorkflowStore(s => s.clone)
   const removeWorkflow = useWorkflowStore(s => s.remove)
   const saveWorkflow = useWorkflowStore(s => s.save)
-  const reloadWorkflows = useWorkflowStore(s => s.reload)
+  const importWorkflows = useWorkflowStore(s => s.importWorkflows)
   const initWorkflows = useWorkflowStore(s => s.init)
 
   const [runningId, setRunningId] = useState<number | null>(null)
@@ -71,14 +70,7 @@ export default function PromptWorkflowsPanel({ project }: Props = {}) {
     if (!file) return
     try {
       const text = await file.text()
-      const data = JSON.parse(text)
-      const now = Date.now()
-      let count = 0
-      for (const imported of parseImportedWorkflows(data, now)) {
-        await saveWorkflow(imported)
-        count++
-      }
-      await reloadWorkflows()
+      const count = await importWorkflows(text)
       toast.success(`成功导入 ${count} 个工作流`)
     } catch (err) {
       toast.error(`导入失败：${err instanceof Error ? err.message : String(err)}`)
