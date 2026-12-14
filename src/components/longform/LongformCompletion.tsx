@@ -1,3 +1,4 @@
+import { projectCopyTranslator } from '../../i18n/project-copy'
 import { useTranslation } from '../../i18n'
 import { formatNumber } from '../../i18n/format'
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -35,7 +36,7 @@ export default function LongformCompletion({ project }: { project: Project }) {
       if (fresh.contentHash !== report.contentHash || !fresh.ready) throw new SfProjectCopyError("/source_98e5354ff94b7fbac232fa2a", '作品或运行状态已变化，请重新检查并确认。')
       // Registered export validates the complete lifecycle before the author marks the work complete.
       const backup = await exportProjectJSON(project.id!)
-      await downloadJSON(backup, `${fresh.work.title}-完稿备份.json`)
+      await downloadJSON(backup, projectCopyTranslator(lang).text('/source_5c253d8972a60bf244ed4107', {p0: fresh.work.title}))
       await commitLongformCompletionV1(scope, report.contentHash)
       await useProjectStore.getState().loadProjects()
       setMessage(new SfProjectCopyText("/source_08ff3bff339714341cb00af2", '已记录作品完成，并生成完稿前的完整备份。下方仍可导出正文及最新状态。'))

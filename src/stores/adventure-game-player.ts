@@ -48,6 +48,7 @@ export interface AdventureLibraryItem {
   release: ProductRelease
   manifest: AdventureProductRuntimePackageV1 | null
   error: string
+  errorCause?: unknown
 }
 
 interface AdventurePlayerState {
@@ -73,6 +74,7 @@ interface AdventurePlayerState {
   loading: boolean
   busy: boolean
   error: string
+  errorCause?: unknown
   load(scope: WorkspaceScope, worldGroupId: number | null, openLibrary?: boolean): Promise<void>
   cancelPendingLoad(): void
   select(sessionId: number | null): Promise<void>
@@ -109,7 +111,7 @@ async function readLibrary(scope: WorkspaceScope): Promise<AdventureLibraryItem[
       await assertProductReleaseUnchanged(release.id!)
       return { release, manifest: parseAdventureProductReleaseManifest(release.manifestJson), error: '' }
     } catch (error) {
-      return { release, manifest: null, error: error instanceof Error ? error.message : String(error) }
+      return { release, manifest: null, error: error instanceof Error ? error.message : String(error), errorCause: error }
     }
   }))
 }
@@ -283,9 +285,9 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
   const run = async <T>(operation: () => Promise<T>): Promise<T> => {
     const operationId = ++operationRevision
     const current = () => operationId === operationRevision
-    set({ busy: true, error: '' })
+    set({ busy: true, error: '', errorCause: undefined })
     try { return await operation() }
-    catch (error) { if (current()) set({ error: error instanceof Error ? error.message : String(error) }); throw error }
+    catch (error) { if (current()) set({ error: error instanceof Error ? error.message : String(error), errorCause: error }); throw error }
     finally { if (current()) set({ busy: false }) }
   }
   return {
@@ -300,7 +302,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
       const changed = get().scope?.projectId !== scope.projectId || get().scope?.worldId !== scope.worldId
         || get().scope?.workId !== scope.workId || get().worldGroupId !== worldGroupId
       if (changed || openLibrary) get().selectedMediaResolver?.dispose()
-      set({ scope, worldGroupId, loading: true, error: '', ...((changed || openLibrary) ? {
+      set({ scope, worldGroupId, loading: true, error: '', errorCause: undefined, ...((changed || openLibrary) ? {
         events: [], checkpoints: [], recoverableRunIds: [], runtimeState: structuredClone(EMPTY_PRODUCT_RUNTIME_STATE),
         selectedManifest: null, releases: [], previews: [], sessions: [],
         selectedSessionId: null, selectedMediaResolver: null, selectedSourceSessionId: null, selectedBuildNumber: null,
@@ -308,14 +310,14 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
         pendingIntent: null, generatedNarrative: null,
       } : {}) })
       try { await reload(openLibrary ? null : undefined, revision) }
-      catch (error) { if (revision === readRevision) set({ error: error instanceof Error ? error.message : String(error) }) }
+      catch (error) { if (revision === readRevision) set({ error: error instanceof Error ? error.message : String(error), errorCause: error }) }
       finally { if (revision === readRevision) set({ loading: false }) }
     },
     cancelPendingLoad: () => { readRevision += 1; detachPlayerRequests(); set({ loading: false }) },
     select: async sessionId => {
       const revision = ++readRevision
       detachPlayerRequests()
-      set({ loading: true, error: '', pendingIntent: null, generatedNarrative: null })
+      set({ loading: true, error: '', errorCause: undefined, pendingIntent: null, generatedNarrative: null })
       try {
         if (sessionId == null) {
           get().selectedMediaResolver?.dispose()
@@ -336,7 +338,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
           publishResolver(resolved)
           set({ selectedSessionId: sessionId, ...resolved })
         }
-      } catch (error) { if (revision === readRevision) set({ error: error instanceof Error ? error.message : String(error) }) }
+      } catch (error) { if (revision === readRevision) set({ error: error instanceof Error ? error.message : String(error), errorCause: error }) }
       finally { if (revision === readRevision) set({ loading: false }) }
     },
     startPreview: buildId => run(async () => {

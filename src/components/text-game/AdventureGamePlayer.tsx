@@ -1,3 +1,4 @@
+import { preserveProjectUiMessage, useProjectLoadError, useProjectMessageState } from '../../i18n/project-message-state'
 import { ProjectCopyText as SfPlayerText, captureProjectCopyParameter as sfPlayerParameter, type ProjectCopyFragment as PlayerCopyFragment, projectCopyParts as playerCopyParts, joinProjectCopyMessages as joinPlayerCopyMessages } from "../../i18n/project-copy-value"
 import { useProjectCopy as useSfDisplayCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
@@ -257,7 +258,8 @@ const ACTION_KIND = {
   const [historyCursor, setHistoryCursor] = useState(-1)
   const [checkpointName, setCheckpointName] = useState('')
   const [branchTitle, setBranchTitle] = useState('')
-  const [localError, setLocalError] = useState('')
+  const [localError, setLocalError] = useProjectMessageState('')
+  const storeError = useProjectLoadError(store.error, store.errorCause)
   const [mediaUrls, setMediaUrls] = useState<Record<string, string>>({})
   const [mediaFailures, setMediaFailures] = useState<Array<{ assetKey: string; reason: string }>>([])
   const [accessibility, setAccessibility] = useState<AdventureAccessibilityPreferences>(initialAccessibilityPreferences)
@@ -287,7 +289,7 @@ const ACTION_KIND = {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.scope.projectId, props.scope.worldId, props.scope.workId, props.worldGroupId, props.initialSessionId])
 
-  useEffect(() => { playerOperation.current += 1; setLocalError('') }, [store.selectedSessionId])
+  useEffect(() => { playerOperation.current += 1; setLocalError('') }, [store.selectedSessionId, setLocalError])
 
   const selected = store.sessions.find(item => item.id === store.selectedSessionId) ?? null
   const selectedRelease = selected?.productReleaseId != null
@@ -353,7 +355,7 @@ const ACTION_KIND = {
   const resolved = resolveRequestConfig(config, { category: 'runtime.prose.adventure-intent-parser' })
   const aiReady = isAIConfigReady(resolved.config)
   const generating = store.generatingRunId != null
-  const error = localError || store.error
+  const error = localError || storeError || ''
   const lastAction = adventure?.actionHistory[adventure.actionHistory.length - 1] ?? null
   const generatedNarrativeCommandId = lastAction && store.generatedNarrative
     && store.generatedNarrative.productRuntimeSessionId === store.selectedSessionId
@@ -586,7 +588,7 @@ const ACTION_KIND = {
     }
     setLocalError('')
     try { await action(); return current() }
-    catch (reason) { if (current()) setLocalError(reason instanceof Error ? reason.message : String(reason)); return false }
+    catch (reason) { if (current()) setLocalError(preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason))); return false }
     finally { unsubscribe() }
   }
 

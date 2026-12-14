@@ -1,3 +1,5 @@
+import LongformCompletion from '../../src/components/longform/LongformCompletion'
+import type { Chapter, OutlineNode } from '../../src/lib/types'
 import { readFileSync } from 'node:fs'
 import ts from 'typescript'
 import { act } from 'react'
@@ -217,6 +219,26 @@ it.each(SUPPORTED_LOCALES)('%s: actual world deletion retains author names, canc
   expect(await db.worldGroups.get(id)).toBeUndefined(); expect(await db.worldviews.get(childId)).toBeUndefined()
   expect(await db.worldviews.get(f.worldviewId)).toMatchObject({ worldOrigin: '作者的起源 {origin} 😀' }); expect(await db.works.get(f.scope.workId)).toMatchObject({ title: '作者原文 {title} 😀' }); expect(saveFile).not.toHaveBeenCalled()
 })
+it('uses the selected language for the completion backup suffix and leaves the work title literal', async () => {
+  window.history.replaceState(null, '', '/')
+  await language('en')
+  const title = '作者原名 {p0} 😀'
+  const fixture = await seedCurrentWorkspace(title)
+  const outlineNodeId = await db.outlineNodes.add(stampNewRecord(fixture.scope, 'outlineNodes', { type: 'chapter', parentId: null, order: 0, title: '终章', summary: '返回故乡', createdAt: 1, updatedAt: 1 }, { owner: 'work' }) as OutlineNode)
+  await db.chapters.add(stampNewRecord(fixture.scope, 'chapters', { outlineNodeId, title: '终章', content: '<p>他终于回到故乡。</p>', wordCount: 8, status: 'final', order: 0, notes: '', createdAt: 1, updatedAt: 1 }, { owner: 'work' }) as Chapter)
+  const project = (await db.projects.get(fixture.scope.projectId))!
+  const { host } = await mount(<LongformCompletion project={project} />)
+  const ready = () => host.querySelector<HTMLInputElement>('input[type="checkbox"]')
+  await vi.waitFor(async () => { await act(async () => { await new Promise(resolve => setTimeout(resolve, 5)) }); expect(ready(), host.innerHTML).toBeTruthy() }, {timeout: 2500})
+  expect(ready()!.disabled, host.textContent ?? '').toBe(false)
+  await act(async () => ready()!.click())
+  await act(async () => host.querySelector<HTMLButtonElement>('button.lf-action-primary')!.click())
+  await vi.waitFor(async () => { await act(async () => { await new Promise(resolve => setTimeout(resolve, 5)) }); expect(host.querySelector('[role=status]')).toBeTruthy() }, {timeout: 4000})
+  expect(saveFile, host.textContent ?? '').toHaveBeenCalledTimes(1)
+  expect(saveFile.mock.calls[0][1]).toBe(title + '-final-manuscript-backup.json')
+  expect((await db.works.get(fixture.scope.workId))?.title).toBe(title)
+}, 20000)
+
 it('keeps explicit caller operation/detail/button text raw instead of inferring owned keys from Chinese', async () => {
   await language('de'); const ui = await mount(); let result!: Promise<boolean>
   await act(async () => { result = requireBackupBefore({ operation: '删除项目', details: '主世界', confirmLabel: '继续', cancelLabel: '取消' }) })

@@ -1,5 +1,6 @@
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
-import {getLang as getSfDisplayLocale} from "../../i18n"
+import { useTranslation } from '../../i18n'
+import { preserveProjectUiMessage, projectUiMessageText, useProjectMessageState } from '../../i18n/project-message-state'
 import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -74,7 +75,8 @@ export default function AdventureLibrary(props: {
   const store = useAdventureGamePlayerStore()
   const [detailKey, setDetailKey] = useState<string | null>(null)
   const [search, setSearch] = useState('')
-  const [localError, setLocalError] = useState('')
+  const { lang } = useTranslation()
+  const [localError, setLocalError] = useProjectMessageState('')
   const mounted = useRef(true)
   useEffect(() => {
     mounted.current = true
@@ -84,14 +86,16 @@ export default function AdventureLibrary(props: {
     ...store.previews.map(item => ({
       key: `build:${item.buildId}`, title: clean(item.manifest?.definition.title) || item.title,
       manifest: item.manifest, source: { kind: 'build' as const, productBuildId: item.buildId, expectedPreviewHash: item.previewHash },
-      edition: `创作试玩 #${item.buildNumber} · 尚未发布`, error: item.error,
+      edition: getSfHelperCopy(lang).text('/source_8948bf31000a171700802356', {p0: item.buildNumber}),
+      error: projectUiMessageText(preserveProjectUiMessage(item.errorCause, item.error), lang),
     })),
     ...currentPlayerReleases(store.releases).map(item => ({
       key: `release:${item.release.id}`, title: clean(item.manifest?.definition.title) || item.release.label,
       manifest: item.manifest, source: { kind: 'release' as const, productReleaseId: item.release.id! },
-      edition: `正式版本 · ${item.release.version}`, error: item.error,
+      edition: getSfHelperCopy(lang).text('/source_812a3693f84e48c6bbc4b135', {p0: item.release.version}),
+      error: projectUiMessageText(preserveProjectUiMessage(item.errorCause, item.error), lang),
     })),
-  ], [store.previews, store.releases])
+  ], [store.previews, store.releases, lang])
   const allItems = editions.filter((item, index) => editions.findIndex(candidate => candidate.title === item.title) === index)
   const items = allItems.filter(item => item.title.includes(search))
   const detail = editions.find(item => item.key === detailKey)
@@ -107,7 +111,7 @@ export default function AdventureLibrary(props: {
         ? await store.startPreview(item.source.productBuildId)
         : await store.start(item.source.productReleaseId)
       props.onOpenSession(id)
-    } catch (cause) { if (mounted.current) setLocalError(cause instanceof Error ? cause.message : String(cause)) }
+    } catch (cause) { if (mounted.current) setLocalError(preserveProjectUiMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
   }
   const open = async (id: number) => {
     await store.select(id)
@@ -161,7 +165,7 @@ export default function AdventureLibrary(props: {
         {!items.length && <div className="adventure-library-empty" role="status"><Compass /><h3>{allItems.length ? <SfProjectMessage2 id="/source_aff39ae122ed7a3a072a68e2" /> : <SfProjectMessage2 id="/source_2da1bf6caacdbe699c5a6160" />}</h3><p>{allItems.length ? <SfProjectMessage2 id="/source_ed3385f9110dab29d6f52f3e" /> : <SfProjectMessage2 id="/source_e993682c1e34a31aee8ce700" />}</p></div>}
       </section>
       {!!store.sessions.length && <details className="adventure-saved-journeys"><summary><SfProjectMessage id="/source_946cd23be465d278ef707d1f" params={{p0: (<Save />), p1: (<span><SfProjectMessage id="/source_4fa9f1652da36a7c05666159" params={{p0: (store.sessions.length)}} /></span>)}} /></summary>
-        <div>{store.sessions.map(session => <article key={session.id}><button disabled={store.loading || store.busy} onClick={() => void open(session.id!)}><strong>{session.title}</strong><small>{new Date(session.updatedAt).toLocaleString(getSfDisplayLocale())} · {store.completedSessionEndingKeys[session.id!] ? <SfProjectMessage2 id="/source_4fa9ac4eca39ac9c2f8c33dc" /> : <SfProjectMessage3 id="/source_b03a8d7e677964d3c0e28dcf" />}</small></button><button aria-label={sfProjectCopy.text("/source_e7a081ad2d9a1a73cb3426aa")} onClick={() => void props.onRemoveSession(session.id!, session.title)}><Trash2 /></button></article>)}</div>
+        <div>{store.sessions.map(session => <article key={session.id}><button disabled={store.loading || store.busy} onClick={() => void open(session.id!)}><strong>{session.title}</strong><small>{new Date(session.updatedAt).toLocaleString(lang)} · {store.completedSessionEndingKeys[session.id!] ? <SfProjectMessage2 id="/source_4fa9ac4eca39ac9c2f8c33dc" /> : <SfProjectMessage3 id="/source_b03a8d7e677964d3c0e28dcf" />}</small></button><button aria-label={sfProjectCopy.text("/source_e7a081ad2d9a1a73cb3426aa")} onClick={() => void props.onRemoveSession(session.id!, session.title)}><Trash2 /></button></article>)}</div>
       </details>}
     </>}
     <footer className="adventure-shelf-footer"><span><SfProjectMessage id="/source_8dcaadad197cad34d353c699" /></span><p><SfProjectMessage id="/source_dbc9806eee5fb2e7ac3ad86d" /></p><Compass /></footer>
