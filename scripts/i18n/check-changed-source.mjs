@@ -89,10 +89,28 @@ export function sourceArea(file) {
  * @returns {Literal[]} */
 export function codeLiterals(file, text, ts) {
   const ast = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)
+  const checkDisplay = /^src\/(?:pages|components)\/.+\.[jt]sx$/.test(file) && sourceArea(file) === 'product-source'
   /** @type {Literal[]} */
   const found = []
   /** @param {import('typescript').Node} node */
   function visit(node) {
+    // Only displayed values. A formatter in an event handler or a data
+    // attribute is not evidence of text a reader can see.
+    if (checkDisplay && ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)
+      && /^toLocale(?:Date|Time)?String$/.test(node.expression.name.text)
+      && (!node.arguments.length || ts.isIdentifier(node.arguments[0]) && node.arguments[0].text === 'undefined')) {
+      const container = ts.findAncestor(node, parent => ts.isJsxExpression(parent) || ts.isFunctionLike(parent))
+      if (container && ts.isJsxExpression(container)) {
+        const owner = container.parent
+        const shown = ts.isJsxElement(owner) || ts.isJsxFragment(owner)
+          || ts.isJsxAttribute(owner) && (visibleNames.test(owner.name.getText(ast)) || /^(?:value|params)$/.test(owner.name.getText(ast)))
+        if (shown) found.push({
+          kind: 'implicit-display-locale',
+          hash: sha('implicit-display-locale:' + node.getText(ast)),
+          line: ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1,
+        })
+      }
+    }
     if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node) || ts.isJsxText(node)) {
       if (isExampleWorkValue(file, node, ts)) return
       const value = node.text.trim(), parent = node.parent
@@ -247,7 +265,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const [base, option] = process.argv.slice(2)
   if (!base || base.startsWith('-') || option && option !== '--worktree' || process.argv.length > 4) throw new Error('Usage: check-changed-source.mjs BASE [--worktree]')
   const result = await checkChangedSource(defaultRoot, base, { worktree: option === '--worktree' })
-  for (const issue of result.issues) console.error(`${issue.file}:${issue.line} ${issue.kind} ${issue.hash}; use locale resources or add an exact evidence-bound source review`)
+  for (const issue of result.issues) {
+    if (issue.kind === 'implicit-display-locale') console.error(`${issue.file}:${issue.line} pass the selected application locale to the displayed date, time or number`)
+    else console.error(`${issue.file}:${issue.line} ${issue.kind} ${issue.hash}; use locale resources or add an exact evidence-bound source review`)
+  }
   console.log(`i18n changed-source: ${result.files.length} paths inspected, ${result.issues.length} unreviewed additions; existing-source and full-product acceptance remain separate.`)
   if (result.issues.length) process.exitCode = 1
 }

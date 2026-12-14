@@ -39,6 +39,22 @@ test('comments, imports, machine keys, style helpers and translated lookups do n
   assert.deepEqual(literals('// 保存\nimport x from "./a long path"; const load = () => import("./locales/en.md?raw"); const a = { "machine key": 1, name: "outline.plan" }; const namespace="domain:node-catalog"; const b = <div className="flex gap-2">{t("common.save")}</div>; const c=cn("flex gap-2", "text-red-500"); const d=<input type="text" className={`flex gap-2 ${color}`} />; throw new Error("E_MISSING");'), [])
 })
 
+test('checks the language of new displayed dates and counts without touching identifiers or original games', () => {
+  const code = `const row = <div title={when.toLocaleDateString()}>
+    {count.toLocaleString()}<Message params={{ p0: when.toLocaleTimeString(undefined, options) }}/>
+  </div>`
+  const inspect = /** @param {string} text */ text => codeLiterals('src/components/home/Results.tsx', text, ts)
+  const found = inspect(code)
+  assert.deepEqual(found.map(item => item.kind), Array(3).fill('implicit-display-locale'))
+  assert.deepEqual(addedLiterals(found, inspect(code)), [])
+  assert.deepEqual(inspect(`<span data-id={id.toLocaleString()} onClick={() => update(n.toLocaleString())}>
+    {count.toLocaleString(lang)}<time>{when.toLocaleTimeString(getLang(), options)}</time>
+  </span>`), [])
+  for (const file of ['src/pages/AphelionPage.tsx', 'src/components/text-game/BuiltinGameShelf.tsx', 'tests/fixture.tsx']) {
+    assert.deepEqual(codeLiterals(file, code, ts), [])
+  }
+})
+
 test('retains per-file multiplicity and decoded value identity, while detecting edits and duplication', () => {
   const old = literals('const a="保存",b="原文"'), same = literals('const c="\\u4fdd\\u5b58",b="原文"')
   assert.deepEqual(addedLiterals(old, same), [])

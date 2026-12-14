@@ -92,11 +92,12 @@ test('outline parsing and retained locale changes run the shared English path wi
 })
 
 test('native bridge and launcher changes retain native resources and exact source binding checks', () => {
-  for (const file of ['scripts/distribution/arch/storyforge.desktop', 'scripts/desktop/main.mjs', 'scripts/desktop/updater.mjs', 'android/app/src/main/java/com/storyforge/client/ClientUpdatePlugin.java']) {
+  for (const file of ['scripts/distribution/arch/storyforge.desktop', 'scripts/desktop/main.mjs', 'scripts/desktop/application-menu.mjs', 'scripts/desktop/updater.mjs', 'android/app/src/main/java/com/storyforge/client/ClientUpdatePlugin.java']) {
     const result = plan([file], present)
     assert.ok(result.nodeTests.includes('scripts/i18n/translation-table.test.mjs'), file)
     assert.ok(result.nodeTests.includes('scripts/i18n/project-copy-bindings.test.mjs'), file)
     assert.ok(result.nodeTests.includes('scripts/i18n/collect-native-text.test.mjs'), file)
+    assert.ok(result.nodeTests.includes('scripts/desktop/language.test.mjs'), file)
     assert.ok(result.scripts.includes('check:i18n:native'), file)
   }
 })

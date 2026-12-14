@@ -111,7 +111,7 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-crafted-prompt-origins.test.mjs')
     nodeTests.add('scripts/i18n/project-builtin-assembled-origins.test.mjs')
   }
-  const nativeLanguage = paths.some(path => path === 'scripts/distribution/arch/storyforge.desktop' || /^scripts\/desktop\/(?:language|locales|updater|file-system-permissions|http-transport|main|preload)\./.test(path)
+  const nativeLanguage = paths.some(path => path === 'scripts/distribution/arch/storyforge.desktop' || /^scripts\/desktop\/(?:language|application-menu|locales|updater|file-system-permissions|http-transport|main|preload)\./.test(path)
     || /^android\/app\/src\/main\/(?:java\/com\/storyforge\/client\/(?:ClientLanguage|ClientUpdatePlugin|StoryForgeFilesPlugin|StoryForgeHttpPlugin)\.java|assets\/storyforge-native-locales\.json)$/.test(path)
     || /^src\/(?:i18n\/(?:native-client\.|domains\/native-client\/)|lib\/platform\/client-(?:updates|language)\.|components\/settings\/ClientUpdatePanel\.)/.test(path)
     || ['src/i18n/index.ts', 'src/i18n/state.ts', 'src/i18n/catalog.json', 'src/main.tsx'].includes(path))
