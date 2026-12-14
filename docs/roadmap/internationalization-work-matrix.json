@@ -16058,7 +16058,25 @@
     },
     "applicationVerification": {
       "date": "2026-12-14",
-      "code": "67a4dcf74",
+      "code": "49ffe52ae",
+      "authorTools": {
+        "downloadAndLibrary": "6e6b65273",
+        "contextInspection": "0f59a21db",
+        "chatReviewNotices": "49ffe52ae",
+        "verification": [
+          "tests/regression/R-I18N-backup-safety.test.tsx",
+          "tests/regression/R-BUG029-adventure-layout.test.tsx",
+          "tests/regression/R-TTRPGOPEN7-context-inspection.test.ts",
+          "tests/regression/R-I18N-chat-page-resources.test.ts"
+        ],
+        "unchanged": [
+          "work title",
+          "previous file contents",
+          "original source trace",
+          "review issue and raw diagnostic"
+        ],
+        "installedClientVerification": false
+      },
       "importsAndFormatting": {
         "reportCommit": "62df45a65",
         "displayCommit": "2b8e520b9",
