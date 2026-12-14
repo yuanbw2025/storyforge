@@ -5,7 +5,7 @@ import {localizeReferenceManifest} from './reference-copy'
 import { db } from '../db/schema'
 import { AUTHORING_NODE_BY_ID, defaultConfigForTemplate } from '../node-authoring/catalog'
 import { emptyAuthoringGraph, type AuthoringNodeGraph } from '../node-authoring/contracts'
-import { validateAuthoringGraph } from '../node-authoring/graph'
+import { describeAuthoringGraphIssues, authoringGraphFailure } from '../node-authoring/graph'
 import { assertOfficialAuthoringGraphUsesFormalActionsV1 } from '../node-authoring/domain-action-registry'
 import { useNodeFlowStore } from '../../stores/node-flow'
 import { checkActiveProfile } from './store'
@@ -31,8 +31,8 @@ export function compileExtensionFlow(flow: ExtensionFlow): AuthoringNodeGraph {
   })
   graph.edges = flow.edges.map((edge, index) => ({ id: `plugin-edge-${index}`, sourceNodeId: edge.source, targetNodeId: edge.target, sourcePortId: edge.sourcePort, targetPortId: edge.targetPort, mapping: { mode: 'full', missingPolicy: 'block', refreshPolicy: 'live' } }))
   assertOfficialAuthoringGraphUsesFormalActionsV1({ templateId: flow.id, nodes: graph.nodes, catalog: AUTHORING_NODE_BY_ID })
-  const issues = validateAuthoringGraph(graph)
-  if (issues.length) throw new Error(issues.map(issue => issue.message).join('；'))
+  const issues = describeAuthoringGraphIssues(graph)
+  if (issues.length) throw authoringGraphFailure(issues)
   return graph
 }
 /** A host confirmation creates an editable copy; model execution still requires the node workbench's Start action. */

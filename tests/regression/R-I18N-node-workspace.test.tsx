@@ -1,3 +1,7 @@
+import { authoringGraphFailure, describeAuthoringGraphIssues, validateAuthoringGraph } from '../../src/lib/node-authoring/graph'
+import { withNewCatalogNodeTitleV1 } from '../../src/i18n/node-defaults'
+import { authoringPortPresentationLabel } from '../../src/i18n/node-catalog'
+import { nodeWorkspaceFailureText } from '../../src/i18n/node-workspace'
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter } from 'react-router'
@@ -64,6 +68,33 @@ afterEach(async () => {
   await act(async () => { root?.unmount(); root = undefined; setLang('zh-CN') })
   host.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals(); await db.delete(); localStorage.clear()
   history.replaceState(null, '', previousUrl)
+})
+
+it('localizes validation failures including built-in node and port captions, leaving custom names and graphs intact', async () => {
+  const template = [...AUTHORING_NODE_BY_ID.values()].find(row => row.inputs.some(port => port.required))!
+  const graph = emptyAuthoringGraph()
+  const node = withNewCatalogNodeTitleV1({ ...makeNode(template.id), title: template.label }, 'zh-CN')
+  graph.nodes = [node]
+  const input = node.inputs.find(port => port.required)!
+  const before = structuredClone(graph)
+  const report = validateAuthoringGraph(graph)
+  expect(report.some(issue => issue.code === 'required-port')).toBe(true)
+  const failure = authoringGraphFailure(describeAuthoringGraphIssues(graph))
+  expect(failure.message).toBe(report.map(item => item.message).join('；'))
+  for (const locale of SUPPORTED_LOCALES) {
+    await prepareProjectCopyLocale(locale)
+    const text = nodeWorkspaceFailureText(locale, failure, 'errorGraph')
+    expect(text).toContain(authoringPortPresentationLabel(locale, template.id, 'inputs', input))
+    if (locale !== 'zh-CN') expect(text).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+  }
+  expect(graph).toEqual(before)
+  const custom = structuredClone(graph)
+  custom.nodes[0].title = author
+  custom.nodes[0].inputs.find(port => port.required)!.label = '原输入 {p1}'
+  const displayed = authoringGraphFailure(describeAuthoringGraphIssues(custom)).formatNative('en')
+  expect(displayed).toContain(author)
+  expect(displayed).toContain('原输入 {p1}')
+  expect(validateAuthoringGraph(graph)).toEqual(report)
 })
 
 it('projects all current source labels and official template labels without executing or changing registry/template entries', async () => {

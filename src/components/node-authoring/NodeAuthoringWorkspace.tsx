@@ -54,7 +54,7 @@ import {
 } from '../../lib/node-authoring/contracts'
 import { parseAuthoringGraph } from '../../lib/node-authoring/graph-codec'
 import { suggestAuthoringConnections } from '../../lib/node-authoring/compatibility'
-import { authoringExecutionSubgraph, topologicalAuthoringOrder, validateAuthoringGraph } from '../../lib/node-authoring/graph'
+import { authoringExecutionSubgraph, topologicalAuthoringOrder, describeAuthoringGraphIssues, authoringGraphFailure } from '../../lib/node-authoring/graph'
 import {
   adoptAuthoringCandidate,
   buildAuthoringExecutionPlan,
@@ -846,8 +846,8 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
       const source = direction === 'input' ? connection : { nodeId, portId }
       const target = direction === 'input' ? { nodeId, portId } : connection
       const next = addEdge(graph, source.nodeId, source.portId, target.nodeId, target.portId)
-      const issue = validateAuthoringGraph(next).find(item => item.code === 'cycle' || item.code === 'type-mismatch' || item.code === 'duplicate-edge' || item.code === 'single-port')
-      if (issue) toast.error(nodeWorkspaceFailure(issue.message, 'errorGraph'))
+      const issue = describeAuthoringGraphIssues(next).find(item => item.code === 'cycle' || item.code === 'type-mismatch' || item.code === 'duplicate-edge' || item.code === 'single-port')
+      if (issue) toast.error(nodeWorkspaceFailure(authoringGraphFailure([issue]), 'errorGraph'))
       else changeGraph(next)
       setConnection(null); setMenu(null)
       return
@@ -866,8 +866,8 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     const newPort = (connection.direction === 'output' ? template.inputs : template.outputs).find(port => port.id === portId)
     if (!anchorPort || !newPort) { toast.error(nodeWorkspaceNotice('chooseCompatiblePort')); return }
     const next = addEdge({ ...graph, nodes: [...graph.nodes, node] }, connection.direction === 'output' ? anchorNode.id : node.id, connection.direction === 'output' ? anchorPort.id : newPort.id, connection.direction === 'output' ? node.id : anchorNode.id, connection.direction === 'output' ? newPort.id : anchorPort.id)
-    const issue = validateAuthoringGraph(next).find(item => item.code === 'cycle' || item.code === 'type-mismatch' || item.code === 'duplicate-edge' || item.code === 'single-port')
-    if (issue) { toast.error(nodeWorkspaceFailure(issue.message, 'errorGraph')); return }
+    const issue = describeAuthoringGraphIssues(next).find(item => item.code === 'cycle' || item.code === 'type-mismatch' || item.code === 'duplicate-edge' || item.code === 'single-port')
+    if (issue) { toast.error(nodeWorkspaceFailure(authoringGraphFailure([issue]), 'errorGraph')); return }
     changeGraph(next); setSelectedNodeId(node.id); setSelectedNodeIds([node.id]); setConnection(null); setMenu(null)
   }
   const staleNodeIds = useMemo(() => new Set(Object.values(freshness).filter(item => candidates[item.nodeId]?.status !== 'rejected' && (item.status === 'stale' || item.status === 'never-run' || item.status === 'blocked')).map(item => item.nodeId)), [freshness, candidates])
@@ -876,8 +876,8 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     if (!canAuthor) { toast.error(nodeWorkspaceNotice('readOnlyNotice')); return }
     if (!draft || abortRef.current || adoptingRef.current) return
     if (mode === 'resume') targetNodeId = parseAuthoringExecutionPlan(run?.executionPlanJson)?.targetNodeId ?? undefined
-    const issues = validateAuthoringGraph(authoringExecutionSubgraph(graph, targetNodeId))
-    if (issues.length) { toast.error(nodeWorkspaceFailure(issues[0].message, 'errorGraph')); return }
+    const issues = describeAuthoringGraphIssues(authoringExecutionSubgraph(graph, targetNodeId))
+    if (issues.length) { toast.error(nodeWorkspaceFailure(authoringGraphFailure([issues[0]]), 'errorGraph')); return }
     const controller = new AbortController()
     abortRef.current = controller
     setIsRunning(true)

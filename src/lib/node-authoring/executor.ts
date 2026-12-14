@@ -42,7 +42,7 @@ import {
   assertAuthoringCanonReceipt,
   type AuthoringSourceEvidenceV1,
 } from './bindings'
-import { authoringExecutionSubgraph, validateAuthoringGraph, topologicalAuthoringOrder } from './graph'
+import { authoringExecutionSubgraph, describeAuthoringGraphIssues, authoringGraphFailure, topologicalAuthoringOrder } from './graph'
 import { parseAuthoringGraph } from './graph-codec'
 import type {
   AuthoringCandidate,
@@ -1298,8 +1298,8 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
   const graph = parseAuthoringGraph(input.flow.graphJson)
   const restoring = input.resumeRunId == null ? null : await db.nodeRuns.get(input.resumeRunId)
   const targetNodeId = input.targetNodeId ?? parseAuthoringExecutionPlan(restoring?.executionPlanJson)?.targetNodeId
-  const issues = validateAuthoringGraph(authoringExecutionSubgraph(graph, targetNodeId))
-  if (issues.length) throw new Error(issues.map(issue => issue.message).join('；'))
+  const issues = describeAuthoringGraphIssues(authoringExecutionSubgraph(graph, targetNodeId))
+  if (issues.length) throw authoringGraphFailure(issues)
   let ordered = topologicalAuthoringOrder(graph, targetNodeId)
   if (input.runNodeIds) ordered = ordered.filter(node => input.runNodeIds?.has(node.id))
   if (!ordered.length) throw new SfProjectCopyError("/source_fbc3ecc2afbd1d25b60baa99", '本次执行计划没有需要运行的节点。')
