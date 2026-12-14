@@ -1,3 +1,4 @@
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { readInstanceAgentRunV1 } from '../../src/lib/agent/run/event-store'
 import { readContextGatewayManifestV3ForAttemptV1 } from '../../src/lib/context-gateway/attempt-evidence'
@@ -63,8 +64,10 @@ describe('R-OPEN-WORLD6 · vNext NPC受治理对白', () => {
   it('只向所选场景角色交付人格、当前态度与可说知识，并以只读V3证据闭环', async () => {
     const created = await fixture('角色对白')
     const beforeEvents = await db.productRuntimeEvents.where('sessionId').equals(created.session.id!).count()
+    await prepareProjectCopyLocale('en')
     let prompt = ''
     const result = await generateTextOpenWorldRuntimeDialogueV1({
+      locale: 'en',
       scope: created.scope,
       productRuntimeSessionId: created.session.id!,
       selectedSceneKey: 'scene.actor.caretaker',
@@ -79,6 +82,11 @@ describe('R-OPEN-WORLD6 · vNext NPC受治理对白', () => {
       },
     })
 
+    expect(prompt).toContain('You are the NPC dialogue generator')
+    expect(prompt).toContain('Player’s exact words this turn')
+    expect(prompt).toContain('昨夜的异响是怎么回事？')
+    expect(prompt).toContain('The short-lived context window')
+    expect(prompt).not.toMatch(/当前对话输入边界|临时短窗口|所选场景·|当前受治理上下文|运行时事实边界|不得补全或暗示|\/source_/u)
     expect(prompt).toContain('说话简短，重视可验证的行动')
     expect(prompt).toContain('knowledge.caretaker')
     expect(prompt).toContain('scene.actor.caretaker')

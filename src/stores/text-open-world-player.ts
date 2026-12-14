@@ -101,6 +101,7 @@ export interface TextOpenWorldExecuteActionOptions {
   quantity?: number
   itemKey?: string
   runtimeIntentAuthorization?: TextOpenWorldRuntimeIntentAuthorizationV1
+  runtimeDirectionLocale?: import('../i18n/catalog').LangCode
   runtimeDirectionAIConfig?: AIConfig
   runtimeDirectionRunAI?: TextOpenWorldRuntimeDirectionRunAIV1
 }
@@ -772,6 +773,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
             quantity: options?.quantity,
             itemKey: options?.itemKey,
             runtimeIntentAuthorization: options?.runtimeIntentAuthorization,
+            runtimeDirectionLocale: options?.runtimeDirectionLocale,
             runtimeDirectionAIConfig: options?.runtimeDirectionAIConfig,
             runtimeDirectionRunAI: options?.runtimeDirectionRunAI,
             onRuntimeDirectionOutcome: outcome => { directionOutcome = outcome },

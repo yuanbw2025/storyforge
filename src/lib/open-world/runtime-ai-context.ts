@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { estimateTokens } from '../ai/context-budget'
@@ -29,6 +31,7 @@ import {
 import type { TextOpenWorldDirectorTriggerV1 } from '../types'
 
 export interface TextOpenWorldRuntimeAIContextRequestV1 {
+  locale?: LangCode
   scope: WorkspaceScope
   contractScope: AgentRunScopeV1
   skillId: TextOpenWorldRuntimeAISkillIdV1
@@ -209,7 +212,7 @@ export async function prepareTextOpenWorldRuntimeAIContextV1(
     worldGroupId: input.contractScope.worldGroupId,
     productRuntimeSessionId: runtime.productRuntimeSessionId,
   }
-  const catalog = await loadTextOpenWorldRuntimeContextCatalogV1(resourceScope)
+  const catalog = await loadTextOpenWorldRuntimeContextCatalogV1(resourceScope, input.locale)
   assertExactRuntimeBoundary({
     contractScope: input.contractScope,
     productRuntimeSessionId: catalog.session.id,
@@ -259,6 +262,7 @@ export async function prepareTextOpenWorldRuntimeAIContextV1(
     ...terminalCommandIds,
   ].filter((value): value is string => !!value).map(textOpenWorldRuntimeContextEntityAnchorV1)
   const execution = await executeContextGatewayV1({
+    locale: input.locale,
     skill,
     scope: input.scope,
     worldGroupId: input.contractScope.worldGroupId,
@@ -320,7 +324,7 @@ export async function createTextOpenWorldRuntimeAIContextBaseManifestV2(input: {
   const assembled: AssembleContextResult = {
     text: packet.content,
     segments: [{
-      label: '文字开放世界按需运行时上下文',
+      label: readPreparedProjectCopy(input.preparation.execution.session.locale ?? 'zh-CN').text('/source_463cca767cffabaef192386c'),
       layer: 'L0',
       content: packet.content,
       tokens: packet.tokenCount,

@@ -1,3 +1,4 @@
+import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
@@ -84,6 +85,7 @@ function directorTriggerFrom(envelope: TextOpenWorldCommandEnvelopeV1): TextOpen
 }
 
 interface RuntimeDirectionSettlementOptionsV1 {
+  locale?: LangCode
   aiConfig?: AIConfig
   runAI?: TextOpenWorldRuntimeDirectionRunAIV1
   onOutcome?: (outcome: TextOpenWorldRuntimeDirectionOutcomeV1) => void | Promise<void>
@@ -228,6 +230,7 @@ async function settleAcceptedCommand(
           fail(new SfProjectCopyText("/source_700fe5076ed52928d70eec5e",'Director AI建议Session缺少完整作用域'))
         }
         const resolution = await generateTextOpenWorldRuntimeDirectionV1({
+          locale: runtimeDirection.locale,
           scope: { projectId: session.projectId, worldId: session.worldId, workId: session.workId },
           productRuntimeSessionId: envelope.sessionId,
           trigger: directorInput!.trigger,
@@ -361,6 +364,7 @@ type ExecuteTextOpenWorldActionInputV1 = {
   /** Ephemeral local Run handle; only its portable evidence projection enters the command. */
   runtimeIntentAuthorization?: TextOpenWorldRuntimeIntentAuthorizationV1
   /** Optional BYOK adviser for the automatic Director follow-up; never enters the command payload. */
+  runtimeDirectionLocale?: LangCode
   runtimeDirectionAIConfig?: AIConfig
   /** Test/host injection for one model request; never enters durable runtime state. */
   runtimeDirectionRunAI?: TextOpenWorldRuntimeDirectionRunAIV1
@@ -1144,6 +1148,7 @@ export async function executeTextOpenWorldActionV1(input: ExecuteTextOpenWorldAc
     await settleActorSchedulesForCurrentPeriodV1(input.sessionId)
     await settleReadyQuestSystemActionsV1(input.sessionId, feedback.commandId)
     await settleDirectorAfterActionV1(input.sessionId, feedback.commandId, input.actionKey, {
+      locale: input.runtimeDirectionLocale,
       aiConfig: input.runtimeDirectionAIConfig,
       runAI: input.runtimeDirectionRunAI,
       onOutcome: input.onRuntimeDirectionOutcome,

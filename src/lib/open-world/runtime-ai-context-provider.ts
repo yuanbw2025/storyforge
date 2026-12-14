@@ -1,3 +1,9 @@
+import type { LangCode } from '../../i18n/catalog'
+import { projectCopyParts } from '../../i18n/project-copy-value'
+import { manifest as copyManifest } from '#project-copy-host'
+import {
+  createResourcePresentationMetadataV1, createResourcePresentationReadV1, type ResourcePresentationBodiesV1,
+} from '../context-gateway/resource-presentation'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { estimateTokens } from '../ai/context-budget'
@@ -74,6 +80,7 @@ export interface TextOpenWorldRuntimeContextResourceV1 {
   descriptor: ContextResourceDescriptorV1
   fullContent: string
   focusedContent: string
+  presentationBodies?: ResourcePresentationBodiesV1
   logicalSlices: RuntimeSlice[]
   targetKeys: string[]
 }
@@ -239,7 +246,7 @@ function eventGroups(events: readonly ProductRuntimeEvent[]): Array<{
   })
 }
 
-async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldRuntimeContextCatalogV1> {
+async function loadCatalog(scope: FrozenResourceScopeV1, locale: LangCode = 'zh-CN'): Promise<TextOpenWorldRuntimeContextCatalogV1> {
   const { projectId, worldId, workId, worldGroupId, productRuntimeSessionId: sessionId } = scope
   if (sessionId == null || !Number.isSafeInteger(sessionId) || sessionId < 1) {
     fail('scope', new SfProjectCopyText("/source_74203cf85d3113393a4ca508",'冻结资源scope缺少productRuntimeSessionId'))
@@ -260,6 +267,7 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
   if (!matchesScope(session)) fail('scope', new SfProjectCopyText("/source_aeab096357e4d6e99dd09b5d",'运行实例绑定在读取期间发生变化'))
   const beforeVersion = await readVerifiedProductRuntimeHeadV1(session)
   const cacheKey = canonicalStringify({
+    locale,
     projectId: session.projectId,
     worldId: session.worldId,
     workId: session.workId,
@@ -360,6 +368,7 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
     .map(item => ({ key: item.status.key, title: item.status.title, polarity: item.status.polarity, description: item.status.description }))
 
   type Draft = Omit<TextOpenWorldRuntimeContextResourceV1, 'descriptor'> & {
+    presentedTitle?: string
     kind: ContextResourceKind
     key: string
     title: string
@@ -368,15 +377,44 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
     priority?: ContextResourceDescriptorV1['priority']
   }
   const drafts: Draft[] = []
-  const add = (draft: Omit<Draft, 'fullContent' | 'focusedContent'> & { content: unknown; focused?: unknown }) => {
-    const fullContent = canonicalStringify(draft.content)
+  // Language-specific labels are evidence for the rendered request. The canonical
+  // descriptors, state hashes and references continue to use the same source data.
+  const catalogVersion = locale === 'zh-CN' ? undefined : await hashCanonicalValue(
+    Object.values(copyManifest.buckets).map(bucket => bucket.resourceHashes[locale]),
+  )
+  const render = (value: string | SfProjectCopyFragment) => typeof value === 'string' ? value : value.formatNative(locale)
+  const encode = (content: unknown, translated: boolean) => {
+    if (content && typeof content === 'object' && 'rule' in content && content.rule instanceof SfProjectCopyText) {
+      return canonicalStringify({ ...content, rule: translated ? content.rule.formatNative(locale) : content.rule.original })
+    }
+    return canonicalStringify(content)
+  }
+  const add = (draft: Omit<Draft, 'fullContent' | 'focusedContent' | 'title' | 'summary' | 'presentationBodies' | 'presentedTitle'> & {
+    title: string | SfProjectCopyFragment
+    summary: string | SfProjectCopyFragment
+    summaryLimit?: number
+    content: unknown
+    focused?: unknown
+  }) => {
+    const fullContent = encode(draft.content, false)
+    const presentedTitle = catalogVersion ? render(draft.title) : undefined
+    let presentationBodies: ResourcePresentationBodiesV1 | undefined
+    if (presentedTitle !== undefined) {
+      const summary = concise(render(draft.summary), draft.summaryLimit)
+      const full = encode(draft.content, true)
+      presentationBodies = {
+        index: presentedTitle + '\n' + summary,
+        summary, full, focused: draft.focused == null ? full : encode(draft.focused, true),
+      }
+    }
     drafts.push({
       kind: draft.kind,
       key: draft.key,
-      title: draft.title,
-      summary: concise(draft.summary),
+      title: String(draft.title),
+      summary: concise(String(draft.summary), draft.summaryLimit),
       fullContent,
-      focusedContent: canonicalStringify(draft.focused ?? draft.content),
+      focusedContent: draft.focused == null ? fullContent : encode(draft.focused, false),
+      presentedTitle, presentationBodies,
       logicalSlices: [...new Set(draft.logicalSlices)].sort(),
       targetKeys: [...new Set(draft.targetKeys)].sort(),
       sourceRefs: draft.sourceRefs,
@@ -385,8 +423,8 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
   }
 
   add({
-    kind: 'fact', key: resourceKey(session.id, 'boundary'), title: '运行时事实边界',
-    summary: `冻结来源、事件序号 ${head.sequence} 与只读叙事权限。`,
+    kind: 'fact', key: resourceKey(session.id, 'boundary'), title: new SfProjectCopyText('/source_bdfe58e22ee0e9fc83e5809c', '运行时事实边界'),
+    summary: new SfProjectCopyText('/source_485eb5eb308549f78a2740b8', `冻结来源、事件序号 ${head.sequence} 与只读叙事权限。`, { p0: head.sequence }),
     logicalSlices: ['runtime.boundary'], targetKeys: [], priority: 'must-read',
     content: {
       productType: 'text-open-world', sessionTitle: session.title,
@@ -402,8 +440,8 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
     },
   })
   add({
-    kind: 'location', key: typedResourceKey('location', session.id, 'scene-current'), title: '当前场景',
-    summary: `${region.title}／${location.title}及当前已满足条件的场景。`,
+    kind: 'location', key: typedResourceKey('location', session.id, 'scene-current'), title: new SfProjectCopyText('/source_60912cb15e307c53f6908a44', '当前场景'),
+    summary: new SfProjectCopyText('/source_9bff27a5421fd457d59d8365', `${region.title}／${location.title}及当前已满足条件的场景。`, { p0: region.title, p1: location.title }),
     logicalSlices: ['scene.current'],
     targetKeys: [region.key, location.key, ...currentScenes.flatMap(scene => scene.participantKeys)],
     content: {
@@ -423,8 +461,8 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
     },
   })
   add({
-    kind: 'fact', key: resourceKey(session.id, 'actions-available'), title: '当前可执行Action闭集',
-    summary: `${availableActions.length}项经代码校验可执行的Action及合法目标。`,
+    kind: 'fact', key: resourceKey(session.id, 'actions-available'), title: new SfProjectCopyText('/source_ca703ff7606ff234f8d227b3', '当前可执行Action闭集'),
+    summary: new SfProjectCopyText('/source_41cbacb81b7778cad3396320', `${availableActions.length}项经代码校验可执行的Action及合法目标。`, { p0: availableActions.length }),
     logicalSlices: ['actions.available'], targetKeys: availableActions.flatMap(item => [item.action.key, ...item.validTargetKeys]),
     content: availableActions.map(item => ({
       key: item.action.key, category: item.action.category, label: item.action.label,
@@ -433,8 +471,8 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
     })),
   })
   add({
-    kind: 'storyline-progress', key: typedResourceKey('storyline-progress', session.id, 'choices-available'), title: '当前固定选择闭集',
-    summary: `${currentScenes.reduce((sum, scene) => sum + scene.fixedChoices.length, 0)}项当前场景固定选择。`,
+    kind: 'storyline-progress', key: typedResourceKey('storyline-progress', session.id, 'choices-available'), title: new SfProjectCopyText('/source_d83815487832df965dc12b37', '当前固定选择闭集'),
+    summary: new SfProjectCopyText('/source_62df043ba5715bf06799e8ff', `${currentScenes.reduce((sum, scene) => sum + scene.fixedChoices.length, 0)}项当前场景固定选择。`, { p0: currentScenes.reduce((sum, scene) => sum + scene.fixedChoices.length, 0) }),
     logicalSlices: ['choices.available'], targetKeys: currentScenes.flatMap(scene => scene.fixedChoices.flatMap(choice => [choice.key, choice.actionKey])),
     content: currentScenes.flatMap(scene => scene.fixedChoices.map(choice => ({ sceneKey: scene.key, ...choice }))),
   })
@@ -443,8 +481,8 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
       .flatMap(actionKey => availableActionByKey.get(actionKey) ?? [])
       .filter((item, index, all) => all.findIndex(candidate => candidate.action.key === item.action.key) === index)
     add({
-      kind: 'location', key: typedResourceKey('location', session.id, `scene:${safeKey(scene.key)}`), title: `所选场景·${scene.title}`,
-      summary: `${region.title}／${location.title}中场景${scene.title}的精确玩家视图。`,
+      kind: 'location', key: typedResourceKey('location', session.id, `scene:${safeKey(scene.key)}`), title: new SfProjectCopyText('/source_d51dcb4ce3dbbc9c708f3d27', `所选场景·${scene.title}`, { p0: scene.title }),
+      summary: new SfProjectCopyText('/source_4f57949065472eb1f92658a1', `${region.title}／${location.title}中场景${scene.title}的精确玩家视图。`, { p0: region.title, p1: location.title, p2: scene.title }),
       logicalSlices: ['scene.current'],
       targetKeys: [scene.key, region.key, location.key, ...scene.participantKeys],
       content: {
@@ -462,8 +500,8 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
       },
     })
     add({
-      kind: 'fact', key: resourceKey(session.id, `scene-actions:${safeKey(scene.key)}`), title: `${scene.title}可执行Action闭集`,
-      summary: `${sceneActions.length}项在所选场景表面可执行的Action及合法目标。`,
+      kind: 'fact', key: resourceKey(session.id, `scene-actions:${safeKey(scene.key)}`), title: new SfProjectCopyText('/source_6fcc6979639d1e5e9cfeb3de', `${scene.title}可执行Action闭集`, { p0: scene.title }),
+      summary: new SfProjectCopyText('/source_024f110c23630e12071e3894', `${sceneActions.length}项在所选场景表面可执行的Action及合法目标。`, { p0: sceneActions.length }),
       logicalSlices: ['actions.available'],
       targetKeys: [scene.key, ...sceneActions.flatMap(item => [item.action.key, ...item.validTargetKeys])],
       content: sceneActions.map(item => ({
@@ -473,16 +511,16 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
       })),
     })
     add({
-      kind: 'storyline-progress', key: typedResourceKey('storyline-progress', session.id, `scene-choices:${safeKey(scene.key)}`), title: `${scene.title}固定选择闭集`,
-      summary: `${scene.fixedChoices.length}项属于所选场景的固定选择。`,
+      kind: 'storyline-progress', key: typedResourceKey('storyline-progress', session.id, `scene-choices:${safeKey(scene.key)}`), title: new SfProjectCopyText('/source_89a2dbafe4009ea8071688e2', `${scene.title}固定选择闭集`, { p0: scene.title }),
+      summary: new SfProjectCopyText('/source_84ef2efb756f6293597e59a0', `${scene.fixedChoices.length}项属于所选场景的固定选择。`, { p0: scene.fixedChoices.length }),
       logicalSlices: ['choices.available'],
       targetKeys: [scene.key, ...scene.fixedChoices.flatMap(choice => [choice.key, choice.actionKey])],
       content: scene.fixedChoices.map(choice => ({ sceneKey: scene.key, ...choice })),
     })
   }
   add({
-    kind: 'fact', key: resourceKey(session.id, 'player-known-facts'), title: '玩家已知事实',
-    summary: `${knownFacts.length}项已知事实或已读传闻；隐藏知识不在资源中。`,
+    kind: 'fact', key: resourceKey(session.id, 'player-known-facts'), title: new SfProjectCopyText('/source_1a3f733b101f13c54e3514ae', '玩家已知事实'),
+    summary: new SfProjectCopyText('/source_9c1800ae6397920a611340c2', `${knownFacts.length}项已知事实或已读传闻；隐藏知识不在资源中。`, { p0: knownFacts.length }),
     logicalSlices: ['player.known-facts'], targetKeys: knownFacts.flatMap(item => [item.key, item.knowledgeKey]),
     content: knownFacts.map(item => ({
       key: item.key,
@@ -495,35 +533,38 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
   for (const fact of knownFacts) {
     add({
       kind: 'fact', key: resourceKey(session.id, `known-fact:${safeKey(fact.key)}`), title: fact.title,
-      summary: concise(`${fact.visibility === 'known' ? '已知事实' : '已读传闻'}：${fact.content}`, 600),
+      summary: projectCopyParts([fact.visibility === 'known'
+        ? new SfProjectCopyText('/source_772f00210118895c523e2e33', '已知事实')
+        : new SfProjectCopyText('/source_37004a314e39a4a8221ba1ae', '已读传闻'), '：', fact.content]),
+      summaryLimit: 600,
       logicalSlices: ['player.known-facts'], targetKeys: [fact.key, fact.knowledgeKey],
       content: fact,
     })
   }
   add({
-    kind: 'reference', key: typedResourceKey('reference', session.id, 'conversation-boundary'), title: '当前对话输入边界',
-    summary: '本轮原文与同场景短窗口由rendered request逐字留证；已确认的长期摘要由独立记忆资源提供。',
+    kind: 'reference', key: typedResourceKey('reference', session.id, 'conversation-boundary'), title: new SfProjectCopyText('/source_341c854e569f0866aeae9207', '当前对话输入边界'),
+    summary: new SfProjectCopyText('/source_61571bbed063801e4f38a848', '本轮原文与同场景短窗口由rendered request逐字留证；已确认的长期摘要由独立记忆资源提供。'),
     logicalSlices: ['conversation.recent', 'conversation.closed-window'], targetKeys: [],
     content: {
       persistedConversationWindow: null,
       currentInputSource: 'rendered-request-exact-artifact',
       ephemeralSameSceneWindowSource: 'rendered-request-exact-artifact',
-      rule: '临时短窗口仍不是事实来源；只有text-open-world.memory.committed事件中的最小摘要和知识键可以跨场景读取。',
+      rule: new SfProjectCopyText('/source_855fd11c0f837639efa7f6e3', '临时短窗口仍不是事实来源；只有text-open-world.memory.committed事件中的最小摘要和知识键可以跨场景读取。'),
     },
   })
   add({
-    kind: 'reference', key: typedResourceKey('reference', session.id, 'terminal-window-boundary'), title: '终态事件窗口边界',
-    summary: '调用方未指定终态命令时窗口为空；不得用相邻或最近事件自行补齐。',
+    kind: 'reference', key: typedResourceKey('reference', session.id, 'terminal-window-boundary'), title: new SfProjectCopyText('/source_6ad6a3c75580971a57d763f7', '终态事件窗口边界'),
+    summary: new SfProjectCopyText('/source_2263ce75ec637d046afee4a1', '调用方未指定终态命令时窗口为空；不得用相邻或最近事件自行补齐。'),
     logicalSlices: ['events.terminal-receipts'], targetKeys: [],
     content: {
       selection: 'explicit-terminal-command-ids-only',
       emptyWindowAllowed: true,
-      rule: '只压缩调用方精确授权的终态Receipt；空窗口不得猜测发生过的行动。',
+      rule: new SfProjectCopyText('/source_d92ee01e7b9502a45f844e8a', '只压缩调用方精确授权的终态Receipt；空窗口不得猜测发生过的行动。'),
     },
   })
   add({
-    kind: 'storyline-progress', key: typedResourceKey('storyline-progress', session.id, 'player-memory'), title: '玩家长期最小记忆',
-    summary: `${projection.memory.records.length}项已确认摘要；事件和数值仍以正式投影为准。`,
+    kind: 'storyline-progress', key: typedResourceKey('storyline-progress', session.id, 'player-memory'), title: new SfProjectCopyText('/source_d3cc6cc90df8a28120862ab3', '玩家长期最小记忆'),
+    summary: new SfProjectCopyText('/source_e5d1c243a3d97d9bcf5bf48e', `${projection.memory.records.length}项已确认摘要；事件和数值仍以正式投影为准。`, { p0: projection.memory.records.length }),
     logicalSlices: ['memory.player-long-term'],
     targetKeys: projection.memory.records.flatMap(record => [record.subjectKey, ...record.openThreadKeys]),
     content: projection.memory.records.map(record => ({
@@ -538,8 +579,8 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
     })),
   })
   add({
-    kind: 'fact', key: resourceKey(session.id, 'player-visible-state'), title: '玩家可见角色与资源状态',
-    summary: `等级${state.player.level}、生命${state.player.health}、背包装备、技能和当前状态。`,
+    kind: 'fact', key: resourceKey(session.id, 'player-visible-state'), title: new SfProjectCopyText('/source_9aa452ac65d2e0c558ed8de5', '玩家可见角色与资源状态'),
+    summary: new SfProjectCopyText('/source_c27a13b1c8d71b16fe68e502', `等级${state.player.level}、生命${state.player.health}、背包装备、技能和当前状态。`, { p0: state.player.level, p1: state.player.health }),
     logicalSlices: ['player.visible-state', 'player.growth-summary'], targetKeys: ['player'],
     content: {
       identity: modules.actors.player.identity,
@@ -557,14 +598,14 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
     },
   })
   add({
-    kind: 'fact', key: resourceKey(session.id, 'time-weather-current'), title: '当前时间与天气',
-    summary: `第${clockWeather.day}天，${clockWeather.timePeriodLabel}，${clockWeather.weatherLabel}。`,
+    kind: 'fact', key: resourceKey(session.id, 'time-weather-current'), title: new SfProjectCopyText('/source_0b17e6d21802a50013bd19e4', '当前时间与天气'),
+    summary: new SfProjectCopyText('/source_2c6a04200ea6de8b5ec310d7', `第${clockWeather.day}天，${clockWeather.timePeriodLabel}，${clockWeather.weatherLabel}。`, { p0: clockWeather.day, p1: clockWeather.timePeriodLabel, p2: clockWeather.weatherLabel }),
     logicalSlices: ['time-weather.current'], targetKeys: [clockWeather.timePeriodKey, clockWeather.weatherKey],
     content: clockWeather,
   })
   add({
-    kind: 'location', key: typedResourceKey('location', session.id, 'region-current-visible'), title: '当前地区玩家视图',
-    summary: `${region.title}当前状态、已发现地点及玩家可见地图布局。`,
+    kind: 'location', key: typedResourceKey('location', session.id, 'region-current-visible'), title: new SfProjectCopyText('/source_45aaf46ea5d4fedda22d9c1c', '当前地区玩家视图'),
+    summary: new SfProjectCopyText('/source_739c96e7357cdcb574bbc99a', `${region.title}当前状态、已发现地点及玩家可见地图布局。`, { p0: region.title }),
     logicalSlices: ['region.current-visible', 'region.current-state'], targetKeys: [region.key, location.key],
     content: {
       region: { key: region.key, title: region.title, description: region.description, theme: region.theme },
@@ -575,8 +616,8 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
     },
   })
   add({
-    kind: 'character', key: typedResourceKey('character', session.id, 'actors-present'), title: '当前位置公开人物',
-    summary: `${actors.length}名当前在场、存活且可被玩家观察的人物。`,
+    kind: 'character', key: typedResourceKey('character', session.id, 'actors-present'), title: new SfProjectCopyText('/source_bbc47aee6503b62f3ce68f86', '当前位置公开人物'),
+    summary: new SfProjectCopyText('/source_75aa9eb207001cc1819945c6', `${actors.length}名当前在场、存活且可被玩家观察的人物。`, { p0: actors.length }),
     logicalSlices: ['actors.present-public'], targetKeys: actors.map(actor => actor.key),
     content: actors,
   })
@@ -595,8 +636,8 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
         && allowedClaimKeys.includes(entry.key))
       .map(entry => ({ key: entry.key, kind: entry.kind, title: entry.title, content: entry.content }))
     add({
-      kind: 'character', key: typedResourceKey('character', session.id, `actor:${safeKey(actor.key)}`), title: `${actor.name}公开档案`,
-      summary: `${actor.name}当前在场；层级${actor.tier}，态度${actor.attitude}。`,
+      kind: 'character', key: typedResourceKey('character', session.id, `actor:${safeKey(actor.key)}`), title: new SfProjectCopyText('/source_1a50ac2b7c66f6f25762255c', `${actor.name}公开档案`, { p0: actor.name }),
+      summary: new SfProjectCopyText('/source_3abde388b810b50e5d61c8df', `${actor.name}当前在场；层级${actor.tier}，态度${actor.attitude}。`, { p0: actor.name, p1: actor.tier, p2: actor.attitude }),
       logicalSlices: ['actor.present-public-dossier'], targetKeys: [actor.key, ...(actor.factionKey ? [actor.factionKey] : [])],
       content: {
         ...actor,
@@ -606,8 +647,8 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
     })
     const actorMemories = projection.memory.records.filter(record => record.actorKey === actor.key)
     add({
-      kind: 'character-relation', key: typedResourceKey('character-relation', session.id, `actor-memory:${safeKey(actor.key)}`), title: `${actor.name}长期最小记忆`,
-      summary: `${actorMemories.length}项已确认摘要，${acquiredKnowledge.size}项运行期获得知识。`,
+      kind: 'character-relation', key: typedResourceKey('character-relation', session.id, `actor-memory:${safeKey(actor.key)}`), title: new SfProjectCopyText('/source_ea93a45232c2977d000d55e7', `${actor.name}长期最小记忆`, { p0: actor.name }),
+      summary: new SfProjectCopyText('/source_a679d79b40a09160bd0f1bf2', `${actorMemories.length}项已确认摘要，${acquiredKnowledge.size}项运行期获得知识。`, { p0: actorMemories.length, p1: acquiredKnowledge.size }),
       logicalSlices: ['memory.actor-long-term'], targetKeys: [actor.key, ...acquiredKnowledge],
       content: {
         actorKey: actor.key,
@@ -619,12 +660,12 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
           inherited: record.inherited,
         })),
         acquiredKnowledgeKeys: [...acquiredKnowledge].sort(),
-        rule: '摘要用于保持人物连续性，不覆盖世界真相、当前任务状态或确定性数值。',
+        rule: new SfProjectCopyText('/source_5a0a0ffb0a08d1ac90a5b0e3', '摘要用于保持人物连续性，不覆盖世界真相、当前任务状态或确定性数值。'),
       },
     })
     add({
-      kind: 'character-relation', key: typedResourceKey('character-relation', session.id, `attitude:${safeKey(actor.key)}`), title: `${actor.name}当前态度`,
-      summary: `${actor.name}对玩家的三档态度为${actor.attitude}。`,
+      kind: 'character-relation', key: typedResourceKey('character-relation', session.id, `attitude:${safeKey(actor.key)}`), title: new SfProjectCopyText('/source_7ef39efd5d23f101334bd488', `${actor.name}当前态度`, { p0: actor.name }),
+      summary: new SfProjectCopyText('/source_59ef5acbcef5cbf6cbf00128', `${actor.name}对玩家的三档态度为${actor.attitude}。`, { p0: actor.name, p1: actor.attitude }),
       logicalSlices: ['relationship.attitude'], targetKeys: [actor.key],
       content: {
         actorKey: actor.key, attitude: actor.attitude, greetingTone: actor.greetingTone,
@@ -633,14 +674,14 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
       },
     })
     add({
-      kind: 'fact', key: resourceKey(session.id, `actor-knowledge:${safeKey(actor.key)}`), title: `${actor.name}当前可说知识`,
-      summary: `${scopedKnowledge.length}项同时满足角色知情与当前场景允许声明的事实。`,
+      kind: 'fact', key: resourceKey(session.id, `actor-knowledge:${safeKey(actor.key)}`), title: new SfProjectCopyText('/source_c8d2d96e183aafc17c12472f', `${actor.name}当前可说知识`, { p0: actor.name }),
+      summary: new SfProjectCopyText('/source_8ba48b52dbc3cd1e8aeb93aa', `${scopedKnowledge.length}项同时满足角色知情与当前场景允许声明的事实。`, { p0: scopedKnowledge.length }),
       logicalSlices: ['actor.knowledge', 'actor.scoped-knowledge'], targetKeys: [actor.key, ...scopedKnowledge.map(item => item.key)],
       content: {
         actorKey: actor.key,
         allowedKnowledgeClaimKeys: allowedClaimKeys,
         knowledge: scopedKnowledge,
-        rule: '不在本资源中的角色私密知识、未来目标和隐藏世界事实不得补全或暗示。',
+        rule: new SfProjectCopyText('/source_6529dfb783840e99ebf3f1c3', '不在本资源中的角色私密知识、未来目标和隐藏世界事实不得补全或暗示。'),
       },
     })
     for (const actorScene of currentActorScenes) {
@@ -654,8 +695,8 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
       add({
         kind: 'fact',
         key: resourceKey(session.id, `actor-knowledge-scene:${safeKey(actor.key)}:${safeKey(actorScene.key)}`),
-        title: `${actor.name}在${actorScene.title}的可说知识`,
-        summary: `${sceneKnowledge.length}项同时满足角色知情与所选场景允许声明的事实。`,
+        title: new SfProjectCopyText('/source_326864c84151920d274e342d', `${actor.name}在${actorScene.title}的可说知识`, { p0: actor.name, p1: actorScene.title }),
+        summary: new SfProjectCopyText('/source_07557b10dde12ab5bdac6086', `${sceneKnowledge.length}项同时满足角色知情与所选场景允许声明的事实。`, { p0: sceneKnowledge.length }),
         logicalSlices: ['actor.knowledge', 'actor.scoped-knowledge'],
         targetKeys: [actor.key, actorScene.key, ...sceneKnowledge.map(item => item.key)],
         content: {
@@ -663,7 +704,7 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
           sceneKey: actorScene.key,
           allowedKnowledgeClaimKeys: sceneAllowedClaimKeys,
           knowledge: sceneKnowledge,
-          rule: '只能声明本资源列出的事实；其他角色知识、未来目标和隐藏世界事实均不得补全或暗示。',
+          rule: new SfProjectCopyText('/source_91c5a011e13ba9fa5b248f46', '只能声明本资源列出的事实；其他角色知识、未来目标和隐藏世界事实均不得补全或暗示。'),
         },
       })
     }
@@ -693,8 +734,8 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
     }
   })
   add({
-    kind: 'storyline-progress', key: typedResourceKey('storyline-progress', session.id, 'quests-active-summary'), title: '当前地区可见任务摘要',
-    summary: `${questView.length}项当前地区已公开任务；锁定与仅可发放任务不在资源中。`,
+    kind: 'storyline-progress', key: typedResourceKey('storyline-progress', session.id, 'quests-active-summary'), title: new SfProjectCopyText('/source_6cc6bc1c574179940b76cc3d', '当前地区可见任务摘要'),
+    summary: new SfProjectCopyText('/source_90d2d02d8c07cbf5e602175f', `${questView.length}项当前地区已公开任务；锁定与仅可发放任务不在资源中。`, { p0: questView.length }),
     logicalSlices: ['quests.related-visible', 'quests.active-summary'],
     targetKeys: questView.flatMap(quest => [quest.instanceKey, quest.definitionKey, quest.owner.key].filter((key): key is string => !!key)),
     content: questView.map(quest => ({
@@ -712,15 +753,15 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
   for (const quest of questView) {
     add({
       kind: 'story-arc', key: typedResourceKey('story-arc', session.id, `quest:${safeKey(quest.instanceKey)}`), title: quest.title,
-      summary: `${quest.type}任务，当前状态${quest.status}。`,
+      summary: new SfProjectCopyText('/source_7e87920b7d829a4f3d7f16cf', `${quest.type}任务，当前状态${quest.status}。`, { p0: quest.type, p1: quest.status }),
       logicalSlices: ['quests.related-visible', 'story.open-visible-threads'],
       targetKeys: [quest.instanceKey, quest.definitionKey, quest.owner.key].filter((key): key is string => !!key),
       content: quest,
     })
   }
   add({
-    kind: 'storyline-progress', key: typedResourceKey('storyline-progress', session.id, 'story-open-visible-threads'), title: '仍开放的可见故事线',
-    summary: '只列出已经由任务状态公开的故事线和当前任务，不读取未来阶段内容。',
+    kind: 'storyline-progress', key: typedResourceKey('storyline-progress', session.id, 'story-open-visible-threads'), title: new SfProjectCopyText('/source_a98e4a36d920124917469bb3', '仍开放的可见故事线'),
+    summary: new SfProjectCopyText('/source_cccf46a64b34e476043ec4ca', '只列出已经由任务状态公开的故事线和当前任务，不读取未来阶段内容。'),
     logicalSlices: ['story.open-visible-threads'], targetKeys: questView.flatMap(quest => [quest.instanceKey, quest.definitionKey]),
     content: modules.narrative.storylines.flatMap(storyline => {
       const visible = questView.filter(quest => storyline.stageKeys.some(stageKey => (
@@ -741,8 +782,8 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
       commandId: event.commandId ?? null, payload: parseEventPayload(event),
     }))
     add({
-      kind: 'fact', key: resourceKey(session.id, `terminal-receipt:${safeKey(group.commandId)}`), title: `正式结果 ${group.commandId}`,
-      summary: `命令${group.commandId}的${group.events.length}条已提交事件证据。`,
+      kind: 'fact', key: resourceKey(session.id, `terminal-receipt:${safeKey(group.commandId)}`), title: new SfProjectCopyText('/source_ab5f7325209af66419507f29', `正式结果 ${group.commandId}`, { p0: group.commandId }),
+      summary: new SfProjectCopyText('/source_2700e6488e3d941db3bfb21b', `命令${group.commandId}的${group.events.length}条已提交事件证据。`, { p0: group.commandId, p1: group.events.length }),
       logicalSlices: ['events.terminal-receipts'],
       targetKeys: [group.commandId, ...group.events.flatMap(event => [event.actorKey, event.targetKey].filter((key): key is string => !!key))],
       sourceRefs: await eventSourceRefs(group.events),
@@ -755,8 +796,8 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
       ?? fail('director-template', ((sfDetailP03)=>new SfProjectCopyText("/source_31978d1755bd3c9536e1581f",`模板${sfDetailP03}缺少任务定义`,{p0:sfDetailP03}))(sfCopyParameter(template.key)))
     const variants = modules.presentation.taskTextVariants.filter(item => template.variantTextKeys.includes(item.key))
     add({
-      kind: 'narrative-blueprint', key: typedResourceKey('narrative-blueprint', session.id, `template:${safeKey(template.key)}`), title: `已选任务模板槽 ${template.key}`,
-      summary: `${quest.title}模板槽；仅在调用方精确选择${template.key}时授权。`,
+      kind: 'narrative-blueprint', key: typedResourceKey('narrative-blueprint', session.id, `template:${safeKey(template.key)}`), title: new SfProjectCopyText('/source_b18700e9190be3f64a7a792e', `已选任务模板槽 ${template.key}`, { p0: template.key }),
+      summary: new SfProjectCopyText('/source_18bea3cba47753dfbc6f3935', `${quest.title}模板槽；仅在调用方精确选择${template.key}时授权。`, { p0: quest.title, p1: template.key }),
       logicalSlices: ['director.selected-template-slot'], targetKeys: [template.key, quest.key, ...template.regionKeys],
       content: {
         template: {
@@ -773,8 +814,8 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
     })
   }
   add({
-    kind: 'reference', key: typedResourceKey('reference', session.id, 'quest-packaging-fingerprints'), title: '地区任务包装去重指纹',
-    summary: `${state.director.recentFingerprints.length}项由确定性Director保留的冷却指纹。`,
+    kind: 'reference', key: typedResourceKey('reference', session.id, 'quest-packaging-fingerprints'), title: new SfProjectCopyText('/source_c01df51ff0a638165d0a50a6', '地区任务包装去重指纹'),
+    summary: new SfProjectCopyText('/source_539c45bb89e46a9405f00232', `${state.director.recentFingerprints.length}项由确定性Director保留的冷却指纹。`, { p0: state.director.recentFingerprints.length }),
     logicalSlices: ['quest-packaging.recent-fingerprints'], targetKeys: [],
     content: state.director.recentFingerprints,
   })
@@ -786,15 +827,15 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
       parsedModules: modules,
     })
     add({
-      kind: 'narrative-blueprint', key: typedResourceKey('narrative-blueprint', session.id, `director-candidates:${trigger}`), title: `Director合法候选 ${trigger}`,
-      summary: `${trigger}触发下${candidates.candidates.length}项代码已筛选候选，另含Blank权重。`,
+      kind: 'narrative-blueprint', key: typedResourceKey('narrative-blueprint', session.id, `director-candidates:${trigger}`), title: new SfProjectCopyText('/source_96f8d12ae6a2414fe0ff2f7e', `Director合法候选 ${trigger}`, { p0: trigger }),
+      summary: new SfProjectCopyText('/source_006610c1ba6fc86b9ccd503e', `${trigger}触发下${candidates.candidates.length}项代码已筛选候选，另含Blank权重。`, { p0: trigger, p1: candidates.candidates.length }),
       logicalSlices: ['director.legal-candidates'], targetKeys: [trigger, region.key, ...candidates.candidates.map(item => item.sourceKey)],
       content: { trigger, ...candidates },
     })
   }
   add({
-    kind: 'storyline-progress', key: typedResourceKey('storyline-progress', session.id, 'director-pacing'), title: 'Director节奏摘要',
-    summary: `已抽取${state.director.drawCount}次，当前揭示${state.director.revealedQuestInstanceKeys.length}项、活跃${state.director.activeQuestInstanceKeys.length}项。`,
+    kind: 'storyline-progress', key: typedResourceKey('storyline-progress', session.id, 'director-pacing'), title: new SfProjectCopyText('/source_b9de4800f55c06aa7d816e1f', 'Director节奏摘要'),
+    summary: new SfProjectCopyText('/source_faf4bd4268c9604ac8bfda1c', `已抽取${state.director.drawCount}次，当前揭示${state.director.revealedQuestInstanceKeys.length}项、活跃${state.director.activeQuestInstanceKeys.length}项。`, { p0: state.director.drawCount, p1: state.director.revealedQuestInstanceKeys.length, p2: state.director.activeQuestInstanceKeys.length }),
     logicalSlices: ['director.pacing-summary'], targetKeys: [region.key],
     content: {
       worldMinute: state.time.worldMinute,
@@ -807,8 +848,8 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
     },
   })
   add({
-    kind: 'narrative-blueprint', key: typedResourceKey('narrative-blueprint', session.id, 'mainline-protection'), title: '主线保护等待窗口',
-    summary: '只投影当前已经公开的主线任务及其安全等待性质，不暴露未来剧情。',
+    kind: 'narrative-blueprint', key: typedResourceKey('narrative-blueprint', session.id, 'mainline-protection'), title: new SfProjectCopyText('/source_e331d834556279afd5366646', '主线保护等待窗口'),
+    summary: new SfProjectCopyText('/source_611ef4e00e64e2cb3a2f6934', '只投影当前已经公开的主线任务及其安全等待性质，不暴露未来剧情。'),
     logicalSlices: ['mainline.protection-window'], targetKeys: questView.filter(quest => quest.type === 'mainline').map(quest => quest.instanceKey),
     content: questView.filter(quest => quest.type === 'mainline').map(quest => {
       const narrativeStage = modules.narrative.stages.find(stage => stage.questKeys.includes(quest.definitionKey))
@@ -820,8 +861,8 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
     }),
   })
   add({
-    kind: 'fact', key: resourceKey(session.id, 'director-cooldowns-conflicts'), title: 'Director冷却与冲突输入',
-    summary: '确定性冷却、牌组容量、战斗阻断和当前任务占用。',
+    kind: 'fact', key: resourceKey(session.id, 'director-cooldowns-conflicts'), title: new SfProjectCopyText('/source_2a5689b724172902bff409ed', 'Director冷却与冲突输入'),
+    summary: new SfProjectCopyText('/source_ba50f0ca2435ab0ad7e73550', '确定性冷却、牌组容量、战斗阻断和当前任务占用。'),
     logicalSlices: ['director.cooldowns-conflicts'], targetKeys: [region.key],
     content: {
       combatActive: state.combat?.status === 'active',
@@ -877,8 +918,16 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
       availableDepths: ['index', 'summary', 'focused', 'full'],
       priority: draft.priority ?? 'normal',
     }
+    if (catalogVersion && draft.presentationBodies && draft.presentedTitle !== undefined) {
+      const bodies = draft.presentationBodies
+      descriptor.presentation = await createResourcePresentationMetadataV1(descriptor, {
+        locale, catalogVersion, title: draft.presentedTitle,
+        shortSummary: bodies.summary, bodies,
+      })
+    }
     return {
       descriptor,
+      ...(draft.presentationBodies ? { presentationBodies: draft.presentationBodies } : {}),
       fullContent: draft.fullContent,
       focusedContent: draft.focusedContent,
       logicalSlices: draft.logicalSlices,
@@ -985,7 +1034,7 @@ function capped(content: string, maxTokens: number, _depth: ResourceReadInputV1[
 }
 
 async function listMetadata(input: ResourceListInputV1): Promise<ResourcePageV1> {
-  const catalog = await loadCatalog(input.scope)
+  const catalog = await loadCatalog(input.scope, input.locale)
   return page({
     catalog,
     resources: filterKinds(catalog.resources, input.kinds),
@@ -995,13 +1044,13 @@ async function listMetadata(input: ResourceListInputV1): Promise<ResourcePageV1>
 }
 
 async function searchMetadata(input: ResourceSearchInputV1): Promise<ResourcePageV1> {
-  const catalog = await loadCatalog(input.scope)
+  const catalog = await loadCatalog(input.scope, input.locale)
   const resources = filterKinds(catalog.resources, input.kinds).filter(resource => matchesQuery(resource, input))
   return page({ catalog, resources, cursor: input.cursor, limit: input.limit })
 }
 
 async function read(input: ResourceReadInputV1): Promise<ContextResourceReadV1> {
-  const catalog = await loadCatalog(input.scope)
+  const catalog = await loadCatalog(input.scope, input.locale)
   const resource = catalog.resources.find(item => item.descriptor.resourceKey === input.resourceKey)
     ?? fail('not-found', ((sfDetailP04)=>new SfProjectCopyText("/source_59bd7fabcd141559f13ab413",`资源不存在或已不再可见:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(input.resourceKey)))
   const source = input.depth === 'index'
@@ -1012,7 +1061,7 @@ async function read(input: ResourceReadInputV1): Promise<ContextResourceReadV1> 
         ? resource.focusedContent
         : resource.fullContent
   const content = capped(source, input.maxTokens, input.depth)
-  return {
+  const result: ContextResourceReadV1 = {
     version: 1,
     descriptor: resource.descriptor,
     depth: input.depth,
@@ -1021,6 +1070,10 @@ async function read(input: ResourceReadInputV1): Promise<ContextResourceReadV1> 
     tokenCount: estimateTokens(content),
     sourceRefs: resource.descriptor.sourceRefs,
   }
+  if (resource.presentationBodies) {
+    result.presentation = await createResourcePresentationReadV1(result, resource.presentationBodies, '', input.maxTokens)
+  }
+  return result
 }
 
 async function readOriginal(_input: OriginalEvidenceReadInputV1): Promise<OriginalEvidenceReadV1> {
@@ -1029,8 +1082,9 @@ async function readOriginal(_input: OriginalEvidenceReadInputV1): Promise<Origin
 
 export async function loadTextOpenWorldRuntimeContextCatalogV1(
   scope: FrozenResourceScopeV1,
+  locale?: LangCode,
 ): Promise<TextOpenWorldRuntimeContextCatalogV1> {
-  return loadCatalog(scope)
+  return loadCatalog(scope, locale)
 }
 
 export const TEXT_OPEN_WORLD_RUNTIME_CONTEXT_PROVIDER_V1: ContextResourceProviderV1 = {

@@ -629,6 +629,7 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
     setResultExpressionIssue(null)
     setResultExpressionBusy(true)
     void generateTextOpenWorldRuntimeExpressionV1({
+      locale: notificationLocale,
       scope: liveStore.scope,
       productRuntimeSessionId: liveSessionId,
       receipt,
@@ -682,6 +683,7 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
     setQuestPackagingBusyInstanceKey(questInstanceKey)
     setQuestPackagingIssue(null)
     void generateTextOpenWorldRuntimeQuestPackagingV1({
+      locale: notificationLocale,
       scope: liveStore.scope,
       productRuntimeSessionId: liveSessionId,
       questInstanceKey,
@@ -762,7 +764,7 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
           source,
           ...(runtimeIntentAuthorization ? { runtimeIntentAuthorization } : {}),
           ...(expectedBaseSequence == null ? {} : { expectedBaseSequence }),
-          ...(runtimeDirectionAIConfig ? { runtimeDirectionAIConfig } : {}),
+          ...(runtimeDirectionAIConfig ? { runtimeDirectionAIConfig, runtimeDirectionLocale: notificationLocale } : {}),
         }))
   }
 
@@ -785,6 +787,7 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
     intentAbortController.current = controller
     try {
       const intent = await generateTextOpenWorldRuntimeIntentV1({
+        locale: notificationLocale,
         scope: liveStore.scope,
         productRuntimeSessionId: liveSessionId,
         selectedSceneKey: request.selectedSceneKey,
@@ -800,6 +803,7 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
       if (!selectedScene?.actor || selectedScene.sourceKind !== 'actor-dialogue') return intent
       try {
         const dialogue = await generateTextOpenWorldRuntimeDialogueV1({
+          locale: notificationLocale,
           scope: liveStore.scope,
           productRuntimeSessionId: liveSessionId,
           selectedSceneKey: request.selectedSceneKey,
@@ -815,7 +819,7 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
           ?? await resolveRuntimeAIFailure(error)
         return {
           ...intent,
-          dialogue: createTextOpenWorldRuntimeDialogueFallbackV1(selectedScene),
+          dialogue: createTextOpenWorldRuntimeDialogueFallbackV1(selectedScene, notificationLocale),
           runtimeAIFailure,
         }
       }
@@ -861,6 +865,7 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
       const { generateAndCommitTextOpenWorldRuntimeMemoryV1 } = await import('../../lib/open-world/runtime-memory')
       if (!isCurrentMemoryRequest()) throw new SfProjectCopyError("/source_0b0cadf290e1bfc9d88f8c75", '记忆请求的存档已切换，未发起新的模型调用。')
       const result = await generateAndCommitTextOpenWorldRuntimeMemoryV1({
+        locale: notificationLocale,
         scope: requestScope,
         productRuntimeSessionId: liveSessionId,
         selectedSceneKey: request.selectedSceneKey,
@@ -982,7 +987,7 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
         expectedBaseSequence: request.expectedBaseSequence,
         quantity: request.quantity,
         confirmed: true,
-        ...(runtimeDirectionAIConfig ? { runtimeDirectionAIConfig } : {}),
+        ...(runtimeDirectionAIConfig ? { runtimeDirectionAIConfig, runtimeDirectionLocale: notificationLocale } : {}),
         ...(request.kind === 'craft' ? {} : { itemKey: request.itemKey }),
       },
     )
@@ -1264,7 +1269,7 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
               ...(request.runtimeIntentAuthorization
                 ? { runtimeIntentAuthorization: request.runtimeIntentAuthorization }
                 : {}),
-              ...(runtimeDirectionAIConfig ? { runtimeDirectionAIConfig } : {}),
+              ...(runtimeDirectionAIConfig ? { runtimeDirectionAIConfig, runtimeDirectionLocale: notificationLocale } : {}),
               expectedBaseSequence: request.baseSequence,
             },
           ))
@@ -1334,7 +1339,7 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
               request.destinationLocationKey,
               {
                 expectedBaseSequence: request.expectedBaseSequence,
-                ...(runtimeDirectionAIConfig ? { runtimeDirectionAIConfig } : {}),
+                ...(runtimeDirectionAIConfig ? { runtimeDirectionAIConfig, runtimeDirectionLocale: notificationLocale } : {}),
               },
             )
           }}
