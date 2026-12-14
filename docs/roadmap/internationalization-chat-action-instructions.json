@@ -773,7 +773,7 @@
     },
     {
       "path": "src/lib/character-interaction/action-output-contract.ts",
-      "sha256": "6a38cda7ff2d8e47528771b8033f83ac643fa7bf382ba66b761c54d054263388"
+      "sha256": "0b54fe7d51f50bb15cdb81144bca3ae2681612e099fde3d27cab236e14e07717"
     },
     {
       "path": "src/lib/character-interaction/action-wire.ts",
@@ -1049,7 +1049,7 @@
     },
     {
       "path": "src/lib/character-interaction/action-output-contract.ts",
-      "sha256": "6a38cda7ff2d8e47528771b8033f83ac643fa7bf382ba66b761c54d054263388"
+      "sha256": "0b54fe7d51f50bb15cdb81144bca3ae2681612e099fde3d27cab236e14e07717"
     },
     {
       "path": "src/lib/character-interaction/bounded-observation-prompt.ts",
@@ -1942,8 +1942,8 @@
       ],
       "policyHash": "0a7a22a9c3356bb9ebc657237717fbab65e7b567a03bdba6767680aa4ee09cd0",
       "origin": {
-        "start": 7082,
-        "end": 7369,
+        "start": 7670,
+        "end": 7957,
         "textHash": "1b9929a4b68eb2f70f7418eef0a7841f940c9214ff83da3b6b4697aa2c710f7b"
       }
     },
@@ -1956,8 +1956,8 @@
       ],
       "policyHash": "0ee3dae1404c455e5ad7f5cb90c40f49786109944ef38338a71a5245da2ea214",
       "origin": {
-        "start": 17618,
-        "end": 17983,
+        "start": 18522,
+        "end": 18887,
         "textHash": "cdc204c9aecb8bc30b235078775c55568de1f091c306200d2e375d04f6898e4d"
       }
     },

@@ -26,7 +26,7 @@ const reviewedConsumers={
   {path:'src/i18n/chat-action-instructions.ts',sha256:'017c75b11e4a7aec4beb52252d5cff201ed309a5d8e3cdcdf41bd9defd8b8510'},
   {path:'src/i18n/runtime-instructions.ts',sha256:'d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea'},
   {path:'src/i18n/chat-review-instructions.ts',sha256:'7208db2bd9af6762cfe7058e0814d5d7e0ef89fc42b47df9626ade0de2c1b4a5'},
-  {path:'src/lib/character-interaction/harness.ts',sha256:'e7d5cba15ed3d1a59987b9bc80581502372466ebaece845b55aa9897fc2397d1'},
+  {path:'src/lib/character-interaction/harness.ts',sha256:'1c261a30a9fd99db6346b58163c070e9dc06f52b110c41412247db380ddf6380'},
   {path:'src/lib/character-interaction/action-choice-contract.ts',sha256:'2bddf14a3048ea76f7d53be4678c24e416ad63eafe2a1703239160c1689040a6'},
   {path:'src/lib/character-interaction/situation-harness.ts',sha256:'46c731c462a43e03222fd1b17ca97166a34c4d2b53a001ab07f1bf6ee76a37f4'},
   {path:'src/lib/character-interaction/action-choice-harness.ts',sha256:'912c200a152a098d8990d260593c144839858f04676aa605403832f8a069e3ca'},

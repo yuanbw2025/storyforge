@@ -1,3 +1,5 @@
+import { chatInstructionLocaleV1 } from '../../i18n/chat-instruction-copy'
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { runtimeInstructionTextV1 } from '../../i18n/runtime-instructions'
 import { getLang } from '../../i18n'
 import type { LangCode } from '../../i18n/catalog'
@@ -648,6 +650,8 @@ export async function resumeChatNarrativeActionV1(input: Pick<InteractionRuntime
     const packets = snapshot.events.filter(event => event.type === 'evidence.artifact.recorded' && event.payload.stepId === CHAT_ACTION_CHOICE_STEP_V1 && event.payload.artifactKind === 'context-packet')
     if (packets.length !== 1 || packets[0].type !== 'evidence.artifact.recorded') fail(new SfProjectCopyText("/source_98c9d97954661598d6892107",'缺少原选择输入'))
     const packet = JSON.parse(await readAgentRunArtifactExactV1({projectId: input.scope.projectId, artifactKind: 'context-packet', contentHash: packets[0].payload.contentHash}))
+    const originalLocale = chatInstructionLocaleV1(packet.instructionLocale)
+    if (originalLocale) await prepareProjectCopyLocale(originalLocale)
     const participantKey = stringValue(packet.participantKey, 'participantKey', 160)
     await assertRuntimeHarnessFreshV1({scope: input.scope, contractScope: snapshot.contract.scope, participantKey})
     const generation: InteractionRuntimeGenerationInputV1 = {...input, productRuntimeSessionId: sessionId, participantKey,
@@ -656,11 +660,11 @@ export async function resumeChatNarrativeActionV1(input: Pick<InteractionRuntime
       // Reread current source bytes, but reproduce the original manifest's
       // accounting metadata. A changed model allocation must not rewrite paid
       // evidence or cause the saved choice to be generated again.
-      const assembled = {...await assembleContext({projectId: input.scope.projectId, scope: input.scope, worldGroupId: snapshot.run.worldGroupId ?? null,
+      const assembled = {...await assembleContext({locale: originalLocale, projectId: input.scope.projectId, scope: input.scope, worldGroupId: snapshot.run.worldGroupId ?? null,
         productRuntimeSessionId: sessionId, interactionParticipantKey: participantKey, sourceKeys: ['interactionRuntime'],
         ...(usesChatActionBoundContextV1(binding) ? {chatActionContextRunId: snapshot.run.id} : {})}),
         inputBudget: parseContextManifestV1(packet.manifest).inputBudget}
-      snapshot = (await chooseRuntimeChatActionV1({scope: input.scope, snapshot, participantKey, assembled, actorMessages: packet.actorMessages,
+      snapshot = (await chooseRuntimeChatActionV1({scope: input.scope, snapshot, participantKey, assembled, actorMessages: packet.actorMessages, instructionLocale: originalLocale,
         aiConfig: input.aiConfig, runAI: input.runAI, signal: input.signal})).snapshot
       const proof = await readChatActionChoiceEvidenceV1({scope: input.scope, snapshot, participantKey})
       const expressed = await executeRuntimeExpressionV1({input: generation, snapshot, messages: proof.messages,
@@ -870,7 +874,11 @@ async function executeRuntimeExpressionV1(args: {
   if (!input.runAI && !input.aiConfig) fail(new SfProjectCopyText("/source_be8015a162c0faa824212aa2",'缺少表达模型配置'))
   if (input.signal?.aborted) fail(new SfProjectCopyText("/source_76978e903fb2720fc9ba41f7",'运行已取消'))
   const choice = args.choice ?? resumeProof?.choice
-  const requestOptions = input.runAI ? undefined : chatActionRequestOptionsV1(promptVersion, input.aiConfig?.provider, chatChoiceWaitsSilentlyV1(choice, promptVersion))
+  const requestLocale = resumeProof ? resumeProof.instructionLocale : input.instructionLocale
+  const requestOptions = input.runAI ? undefined : chatActionRequestOptionsV1(
+    promptVersion, input.aiConfig?.provider, chatChoiceWaitsSilentlyV1(choice, promptVersion),
+    requestLocale === 'zh-CN' ? undefined : requestLocale,
+  )
   const deliveredRequest = requestOptions ? {version: 1, messages, requestOptions} : messages
   const priorRequests = snapshot.events.filter(event => event.type === 'evidence.artifact.recorded' && event.payload.stepId === stepId && event.payload.artifactKind === 'rendered-request')
   if (priorRequests.length) {

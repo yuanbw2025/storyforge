@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText, readPreparedProjectCopy } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {ChatRequestOptions} from '../ai/client'
 import type {AIProvider} from '../types/ai'
@@ -63,22 +65,22 @@ function usesChangeDescriptions(version: string | undefined): boolean {
 
 /** Explain change fields at the output boundary, where providers read them.
  * The domain preview still rejects no-op or unsupported transitions. */
-function chatActionOutputSchemaV2(): Schema {
+function chatActionOutputSchemaV2(locale?: LangCode): Schema {
   const schema = chatActionOutputSchemaV1(), properties = schema.properties as Record<string, Schema>
-  properties.goalStatus.description = '本轮对 goalKey 原目标实际执行的状态变更，不是当前状态摘要。目标原本 active 且继续保持 active 时必须填 null；原状态没有改变时一律 null。不能为了填写字段重复原状态。'
-  properties.goalUpdates.description = '只登记其他自身原目标的实际状态变更；保持原状态的目标不列入。没有其他目标变化时填 []。'
-  properties.threadUpdates.description = '只登记本轮实际改变的原事项状态。原事项 open 且仍在调查时不重复填写 open；没有变化时填 []。暂停自己的目标不自动暂停共同事项，共同暂停仍须按真实范围登记。'
-  properties.kind.description = '按正文已经发生的行为选择：speak 只说话；attempt 是当前行动需要玩家选择、许可或参与；complete 是自己已完成有依据的动作；pause 是停止或暂缓自身行动。打算或准备不是完成，自己的实际动作不能因结果未明就写成等待玩家的 attempt。'
-  properties.waitingForPlayer.description = '当前下一步是否确实需要玩家决定。角色自己已经选择且不需玩家参与的办法为 false，不把等待环境结果当作玩家决定；接受或维持玩家暂停时，按 pauseGoal/playerPause 合同保留 true，只有真实恢复授权才能解除。'
+  properties.goalStatus.description = formatProjectCopyText(locale, '/source_3a4a6174956f5a95cb28e642', '本轮对 goalKey 原目标实际执行的状态变更，不是当前状态摘要。目标原本 active 且继续保持 active 时必须填 null；原状态没有改变时一律 null。不能为了填写字段重复原状态。')
+  properties.goalUpdates.description = formatProjectCopyText(locale, '/source_94818ffce90384e31ac3a31e', '只登记其他自身原目标的实际状态变更；保持原状态的目标不列入。没有其他目标变化时填 []。')
+  properties.threadUpdates.description = formatProjectCopyText(locale, '/source_6ac96cad5005c44aa3c230ed', '只登记本轮实际改变的原事项状态。原事项 open 且仍在调查时不重复填写 open；没有变化时填 []。暂停自己的目标不自动暂停共同事项，共同暂停仍须按真实范围登记。')
+  properties.kind.description = formatProjectCopyText(locale, '/source_aa1e9c9ce026955e4ccb03ab', '按正文已经发生的行为选择：speak 只说话；attempt 是当前行动需要玩家选择、许可或参与；complete 是自己已完成有依据的动作；pause 是停止或暂缓自身行动。打算或准备不是完成，自己的实际动作不能因结果未明就写成等待玩家的 attempt。')
+  properties.waitingForPlayer.description = formatProjectCopyText(locale, '/source_21157fd6e6a5eef04e4681d3', '当前下一步是否确实需要玩家决定。角色自己已经选择且不需玩家参与的办法为 false，不把等待环境结果当作玩家决定；接受或维持玩家暂停时，按 pauseGoal/playerPause 合同保留 true，只有真实恢复授权才能解除。')
   return schema
 }
 
-function chatActionOutputSchemaV3(): Schema {
-  const schema = chatActionOutputSchemaV2(), properties = schema.properties as Record<string, Schema>
+function chatActionOutputSchemaV3(locale?: LangCode): Schema {
+  const schema = chatActionOutputSchemaV2(locale), properties = schema.properties as Record<string, Schema>
   const allowBinding = (node: Schema) => {
     if (Array.isArray(node.anyOf)) node.anyOf.forEach(branch => allowBinding(branch as Schema))
     const fields = node.properties as Record<string, Schema> | undefined
-    if (fields?.evidenceExcerpt) fields.evidenceExcerpt = {...nullable(string), description: '引用本次完整 text 时填 null，由系统逐字绑定；正文超过该摘录字段上限时填连续逐字片段，不可省略或改写。仅绑定当前表达，不证明后果成立。'}
+    if (fields?.evidenceExcerpt) fields.evidenceExcerpt = {...nullable(string), description: formatProjectCopyText(locale, '/source_9df21b7e499bc4cd98f4afd9', '引用本次完整 text 时填 null，由系统逐字绑定；正文超过该摘录字段上限时填连续逐字片段，不可省略或改写。仅绑定当前表达，不证明后果成立。')}
   }
   for (const key of CHAT_OWN_EVIDENCE_ARRAYS_V1) allowBinding(properties[key].items as Schema)
   for (const key of CHAT_OWN_EVIDENCE_OBJECTS_V1) allowBinding(properties[key])
@@ -112,9 +114,9 @@ function chatCompletionActionSchemaV1(action: Schema): {action: Schema; definiti
 /** V60 factors identical explicit current-expression evidence instructions.
  * Only exact schema equality permits a reference: historical/player/source
  * quotations retain their different schemas, and no request text is trimmed. */
-function compactChatCompletionSchemaV1(schema: Schema): Schema {
+function compactChatCompletionSchemaV1(schema: Schema, locale?: LangCode): Schema {
   const compact = structuredClone(schema)
-  const original = (chatActionOutputSchemaV3().properties as Record<string, Schema>).newFacts.items as Schema
+  const original = (chatActionOutputSchemaV3(locale).properties as Record<string, Schema>).newFacts.items as Schema
   const excerpt = (original.properties as Record<string, Schema>).evidenceExcerpt
   const exact = JSON.stringify(excerpt)
   const visit = (node: Schema) => {
@@ -169,17 +171,19 @@ function compactChatRepeatedSchemasV2(schema: Schema): Schema {
 
 /** Both transports have verified schema support. Other providers retain their
  * existing request contract; a rejected schema request is never auto-retried. */
-export function chatActionRequestOptionsV1(version: string | undefined, provider: AIProvider | undefined, silentWait = false): ChatRequestOptions | undefined {
+export function chatActionRequestOptionsV1(version: string | undefined, provider: AIProvider | undefined, silentWait = false, locale?: LangCode): ChatRequestOptions | undefined {
   if (silentWait && supportsChatChoiceContinuationV1(version) && ['codex', 'agnes'].includes(provider ?? '')) {
     return {jsonSchema: {name: 'chat_wait_outcome_v1', strict: true, schema: chatNarrativeOutcomeSchemaV1({}, version, true)}}
   }
   if (!supportsChatActionOutputContractV1(version) || !['codex', 'agnes'].includes(provider ?? '')) return undefined
   const ownEvidence = supportsChatOwnEvidenceBindingV1(version)
-  const action = ownEvidence ? chatActionOutputSchemaV3() : usesChangeDescriptions(version) ? chatActionOutputSchemaV2() : chatActionOutputSchemaV1()
+  const action = ownEvidence ? chatActionOutputSchemaV3(locale) : usesChangeDescriptions(version) ? chatActionOutputSchemaV2(locale) : chatActionOutputSchemaV1()
   if (supportsChatTurnCompletionV1(version)) {
     const properties = action.properties as Record<string, Schema>
     properties.turnCompletion = nullable(object({version: {type: 'integer', enum: [1]}, purpose: string, evidenceExcerpt: string}))
-    properties.turnCompletion.description = CHAT_TURN_COMPLETION_ACTION_RULE_V1
+    properties.turnCompletion.description = locale && locale !== 'zh-CN'
+      ? readPreparedProjectCopy(locale).text('/source_7e10f2f1d6353756a855346e')
+      : CHAT_TURN_COMPLETION_ACTION_RULE_V1
     action.required = Object.keys(properties)
   }
   if (supportsChatInquirySettlementV1(version)) {
@@ -198,8 +202,8 @@ export function chatActionRequestOptionsV1(version: string | undefined, provider
   if (wire) {
     const properties = action.properties as Record<string, Schema>
     delete properties.kind; delete properties.waitingForPlayer
-    properties.expressionMode = {...enumeration(...Object.keys(CHAT_ACTION_EXPRESSION_MODES_V1)), description: '一次选择表达方式及是否依赖玩家决定，系统映射为 kind/waitingForPlayer。self-action-performed 是本次已做的自身动作，不代表所有调查已成功；结果仍须有依据。player-dependent-attempt 只用于真正需要玩家许可或参与的下一步。'}
-    properties.audienceKeys = {...nullable({...array(string), minItems: 2, maxItems: 33}), description: 'null 表示使用提示中冻结的本轮对话听众；有意缩小时显式列出玩家、行动者及实际听众。不能填空数组，不能加对话之外的人。'}
+    properties.expressionMode = {...enumeration(...Object.keys(CHAT_ACTION_EXPRESSION_MODES_V1)), description: formatProjectCopyText(locale, '/source_dd7d382bf0374a68ac12f699', '一次选择表达方式及是否依赖玩家决定，系统映射为 kind/waitingForPlayer。self-action-performed 是本次已做的自身动作，不代表所有调查已成功；结果仍须有依据。player-dependent-attempt 只用于真正需要玩家许可或参与的下一步。')}
+    properties.audienceKeys = {...nullable({...array(string), minItems: 2, maxItems: 33}), description: formatProjectCopyText(locale, '/source_74a5125031d184dd81af18aa', 'null 表示使用提示中冻结的本轮对话听众；有意缩小时显式列出玩家、行动者及实际听众。不能填空数组，不能加对话之外的人。')}
     action.required = Object.keys(properties)
   }
   const completionVersions = ['chat-narrative-action-v59', 'chat-narrative-action-v60', 'chat-narrative-action-v61',
@@ -209,7 +213,7 @@ export function chatActionRequestOptionsV1(version: string | undefined, provider
     const constrained = chatCompletionActionSchemaV1(action)
     const schema = {...chatNarrativeOutcomeSchemaV1(constrained.action, version), $defs: constrained.definitions}
     const compact = version !== 'chat-narrative-action-v59'
-    const result = compact ? compactChatCompletionSchemaV1(schema) : schema
+    const result = compact ? compactChatCompletionSchemaV1(schema, locale) : schema
     return {jsonSchema: {name: ['chat-narrative-action-v67', 'chat-narrative-action-v68', 'chat-narrative-action-v69', 'chat-narrative-action-v70', 'chat-narrative-action-v71', 'chat-narrative-action-v72'].includes(version ?? '') ? 'chat_narrative_outcome_v4'
       : compact ? 'chat_narrative_outcome_v3' : 'chat_narrative_outcome_v2', strict: true,
     schema: ['chat-narrative-action-v67', 'chat-narrative-action-v68', 'chat-narrative-action-v69', 'chat-narrative-action-v70', 'chat-narrative-action-v71', 'chat-narrative-action-v72'].includes(version ?? '') ? compactChatRepeatedSchemasV2(result) : result}}
