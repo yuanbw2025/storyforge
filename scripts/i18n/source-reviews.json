@@ -9885,7 +9885,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -9899,7 +9899,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -11723,7 +11723,7 @@
     },
     {
       "file": "src/pages/AiTownPage.tsx",
-      "contentHash": "a12a9a1e0ce21f349eef58a24cbf3246bf408ea0df0d40a4802df43083cef839",
+      "contentHash": "2dd3f79b14137392d2fb3e6feeee21d7aa5cb90d2349aa954218577f778fa451",
       "literalHash": "10bf1d597abf90a92686f4df4ae2d296adccb7fcf19af9f46eb5b7ff7e7d92e0",
       "count": 2,
       "category": "machine-contract",
@@ -12021,7 +12021,7 @@
     },
     {
       "file": "src/pages/LongformLibraryPage.tsx",
-      "contentHash": "35eced484aa70f8b64aa05ada134f98fe19b093d6a242f3fe20057753878c58c",
+      "contentHash": "4c084b13f1e2272d2f42c0ba10bb19e3f21968ae52de73e82fe06db641d88504",
       "literalHash": "c3a8ea3c4220284ecae97f6de93dc16d0292c930033b578191f80c89465ff791",
       "count": 2,
       "category": "machine-contract",
@@ -12085,7 +12085,7 @@
     },
     {
       "file": "src/pages/TtrpgCommunityPage.tsx",
-      "contentHash": "2d1dc83b028d3de9fd00d5bdea14825da597f0d7d23d7692c6ea23b743215e76",
+      "contentHash": "27efc41b288957579d96c1a3d7aecb2a9938a4e01b3d9c9a94d1303fc86b4c18",
       "literalHash": "1a66565f63a5e742ca22db7d2b77630c30d4e0c1fa69f2b04341dd1ef545cd79",
       "count": 1,
       "category": "machine-contract",
@@ -12119,7 +12119,7 @@
     },
     {
       "file": "src/pages/TtrpgPage.tsx",
-      "contentHash": "b49fecdb070e111d812a92a00ddb02d072cb4ba4d655ba100fafaa01cf02dd53",
+      "contentHash": "c075189ffcd32f808d7fa20824adec10f3dc224f208ef52b5dcbeedc1ba43b31",
       "literalHash": "b59b8c4ce3cd7d29699cd4a2be32911db218893417f66252e3e095233fbecf47",
       "count": 1,
       "category": "machine-contract",
@@ -12177,7 +12177,7 @@
     },
     {
       "file": "src/pages/TtrpgPage.tsx",
-      "contentHash": "b49fecdb070e111d812a92a00ddb02d072cb4ba4d655ba100fafaa01cf02dd53",
+      "contentHash": "c075189ffcd32f808d7fa20824adec10f3dc224f208ef52b5dcbeedc1ba43b31",
       "literalHash": "89cbf08fdefb8bf282ede15731791e59d4503a6622284479286b2f8a8d8b3a76",
       "count": 1,
       "category": "machine-contract",
@@ -12235,7 +12235,7 @@
     },
     {
       "file": "src/pages/TtrpgSessionPage.tsx",
-      "contentHash": "d33296f678fc2a44994242a4f25582637b46107f8c3bf8a02e408f47335eb610",
+      "contentHash": "165b043f0267ae6adeae4a5915e0da5c31b9db6f378200e80d98fcf39a43703f",
       "literalHash": "1a66565f63a5e742ca22db7d2b77630c30d4e0c1fa69f2b04341dd1ef545cd79",
       "count": 1,
       "category": "machine-contract",
@@ -12487,7 +12487,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "bddbca24b89d5a541bde9d87d8e871f3213d7d9976f3e31e2f15ee69b69e59a4",
+      "contentHash": "7a79c7e08b439d6b93f03cc39a076e08809b9da8694d498161d38b334af1eb2a",
       "literalHash": "018fa96a44715c90bf93be148069cb28dd45d398f2cc75aa1565311f6e55d174",
       "count": 1,
       "category": "machine-contract",
@@ -13637,7 +13637,7 @@
     },
     {
       "file": "src/components/system/ImportDocPanel.tsx",
-      "contentHash": "3e83648dc2fc6ea8d1baa895f7872aaa282164ee7ecd6b6499a69950c6f2cbbb",
+      "contentHash": "9ac97717a1bf3c83ab8e77cedded255e63371b27412609a36ef9c6255c038f3c",
       "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
       "count": 9,
       "category": "machine-contract",
@@ -14167,7 +14167,7 @@
       "evidence": [
         {
           "path": "src/i18n/project-copy-value.ts",
-          "sha256": "a5f36cef8e0c404c5cedf5508d4d2ceedc01fb94e4e65f87096d7487cf08dea5"
+          "sha256": "749e6b18f424c6c900813368dad66216b4745b1ce61567b404c3123c1c76c4db"
         },
         {
           "path": "tests/regression/R-I18N-diagnostic-transfer.test.tsx",
@@ -16051,7 +16051,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16065,7 +16065,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16079,7 +16079,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16093,7 +16093,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16107,7 +16107,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16121,7 +16121,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16135,7 +16135,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16149,7 +16149,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16163,7 +16163,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16177,7 +16177,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16191,7 +16191,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16205,7 +16205,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16219,7 +16219,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16233,7 +16233,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16247,7 +16247,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16261,7 +16261,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16275,7 +16275,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16289,7 +16289,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16303,7 +16303,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16317,7 +16317,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16331,7 +16331,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16345,7 +16345,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16359,7 +16359,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16373,7 +16373,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16387,7 +16387,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16401,7 +16401,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16415,7 +16415,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16429,7 +16429,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16443,7 +16443,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16457,7 +16457,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16471,7 +16471,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16485,7 +16485,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16499,7 +16499,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -16513,7 +16513,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+          "sha256": "295b2c743367331d44e3a1d7179e117f2c094cda396d177a5810cbd43cb98b7e"
         }
       ]
     },
@@ -22214,6 +22214,34 @@
         {
           "path": "src/i18n/project-copy-value.ts",
           "sha256": "749e6b18f424c6c900813368dad66216b4745b1ce61567b404c3123c1c76c4db"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/language.mjs",
+      "contentHash": "e3faecbf80e31bccb79490bd3f42958dcfe15562b21a852774f636222d174cc3",
+      "literalHash": "6b89b67c5d3f8eaef732a9d263382a43a34d7ae7b83574ba3f2dbb9b6e85ddc3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact Electron IPC channel for reading the saved application language. The handler and preload must share the same name in all locales.",
+      "evidence": [
+        {
+          "path": "scripts/desktop/language.test.mjs",
+          "sha256": "51a0125b17cc7c6e79095d538ccff04829e3ae5c3a701c677923e68ce208948a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/preload.cjs",
+      "contentHash": "22121c07551cd9e521c3a9fb0c4c5ba3d523c07a722e9083eab05e953896b07e",
+      "literalHash": "6b89b67c5d3f8eaef732a9d263382a43a34d7ae7b83574ba3f2dbb9b6e85ddc3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact Electron IPC channel for reading the saved application language. The handler and preload must share the same name in all locales.",
+      "evidence": [
+        {
+          "path": "scripts/desktop/language.test.mjs",
+          "sha256": "51a0125b17cc7c6e79095d538ccff04829e3ae5c3a701c677923e68ce208948a"
         }
       ]
     }
