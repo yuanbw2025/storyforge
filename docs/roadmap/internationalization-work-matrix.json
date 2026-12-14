@@ -422,12 +422,12 @@
       "acceptance": "第 9.1 节全部公共表面/状态覆盖，后台及懒加载弹窗无漏译",
       "status": "in-progress",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "evidence": [
         {
@@ -449,7 +449,9 @@
           "commit": "9fbb22a861f568388d4cccdb0147a3300a13e7fc",
           "batch": "main-convergence-110",
           "result": "25theme UI/13exact assets integrated and scoped engineering checks passed; whole branch source review, font notice packaging and remaining surfaces pending."
-        }
+        },
+        "tests/regression/R-I18N-language-ui.test.tsx",
+        "tests/regression/R-I18N-workflow-localization-ui.test.tsx"
       ],
       "openIssues": [
         "The checked source changes do not establish coverage of the entire shared interface on all clients."
@@ -467,12 +469,12 @@
       "acceptance": "第 9 节长篇全链及隐藏操作、下游、导出六语言通过",
       "status": "in-progress",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "evidence": [
         {
@@ -514,7 +516,12 @@
           "batch": "request-defaults-integration-20261211",
           "proof": "tests/fixtures/i18n/request-defaults-integration-20261211.json",
           "result": "14fixed readers andcapturedlanguagepaths integrated;existing author content/requests retained;fullproductacceptancepending."
-        }
+        },
+        "tests/regression/R-LONGFORM-one-click-draft.test.ts",
+        "tests/regression/R-LONGFORM-million-word-book.test.ts",
+        "tests/regression/R-LONGFORM-organization-ui.test.tsx",
+        "tests/regression/R-I18N-master-details.test.tsx",
+        "tests/regression/R-HARNESS1-master-durable-orchestrator.test.ts"
       ],
       "openIssues": []
     },
@@ -528,12 +535,12 @@
       "acceptance": "节点与分步骤同一能力；节点全部菜单、错误、中间产物与图往返覆盖",
       "status": "in-progress",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "evidence": [
         {
@@ -585,7 +592,9 @@
           "commit": "b4893ef9ebd0f53660c62999a02ca5728b1e6aa0",
           "batch": "node-context-115",
           "result": "14six-language RAG messages;captured Node source locale/resource bytes,actual native read fingerprints and parent-linked field witnesses.47new cases,461files/7803passed assertions,140Node;strict types/lint,726pins,426preserved receipts and unchanged outcomes. Full UI/enum/other-product/model/native acceptance pending."
-        }
+        },
+        "tests/regression/R-I18N-node-default-requests.test.ts",
+        "tests/regression/R-I18N-node-workspace.test.tsx"
       ],
       "openIssues": [
         "Check the fixed text in node requests, recovery and the corresponding controls in the application.",
@@ -604,14 +613,16 @@
       "acceptance": "意图到导出/派生及审校重写全链覆盖",
       "status": "in-progress",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
-      "evidence": [],
+      "evidence": [
+        "tests/regression/R-I18N-short-novel.test.tsx"
+      ],
       "openIssues": [
         "Check remaining shortform controls, generated request instructions and export messages. Original stories stay unchanged."
       ]
@@ -684,16 +695,20 @@
       ],
       "prerequisiteRule": "05、06、07",
       "acceptance": "全部步骤、参考帧/Prompt IR 和各 provider 包覆盖",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
-      "evidence": [],
+      "evidence": [
+        "tests/regression/R-MOTIONDRAMA1-preproduction.test.ts",
+        "tests/regression/R-I18N-motion-contracts.test.ts",
+        "tests/regression/R-I18N-motion-ui.test.tsx"
+      ],
       "openIssues": []
     },
     {
@@ -706,21 +721,23 @@
       ],
       "prerequisiteRule": "05、06、07",
       "acceptance": "所有模块、封存/出口/导入全覆盖；版本/hash/权限原样可核对",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "evidence": [
         {
           "commit": "a65f59dbed4fec1d33eabd1518ec48c5fd1f2897",
           "batch": "shared-candidate-review-56",
           "result": "Actual outer click/template capture and3shared candidate components/native errors integrated.208files3137pass9existingcalibrationSkip+68Node;6languages24sourceviews;10originalhistory+1source/1productionreview flows.WholeHistory product and project remain pending."
-        }
+        },
+        "tests/regression/R-I18N-world-shell.test.tsx",
+        "tests/regression/R-I18N-world-group-requests.test.ts"
       ],
       "openIssues": []
     },
@@ -735,16 +752,20 @@
       ],
       "prerequisiteRule": "05、06、07、14",
       "acceptance": "全制作/运行、房间/会话、失败与恢复覆盖；原预算与授权有效",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
-      "evidence": [],
+      "evidence": [
+        "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+        "tests/regression/R-I18N-product-executor.test.ts",
+        "tests/regression/R-I18N-ttrpg-default-copy.test.tsx"
+      ],
       "openIssues": []
     },
     {
@@ -758,14 +779,14 @@
       ],
       "prerequisiteRule": "05、06、07、14",
       "acceptance": "全链和群聊覆盖，人物知识边界及来源证据不变",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "evidence": [
         {
@@ -777,7 +798,10 @@
           "batch": "media-failure-presentation-20261211",
           "proof": "tests/fixtures/i18n/media-failure-presentation-20261211.json",
           "result": "Native fixedfailure/provider wrapping integrated witholdraw evidence,unknown author text andretryauthority retained;fullproject acceptancepending."
-        }
+        },
+        "tests/regression/R-I18N-chat-production-prompts.test.ts",
+        "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+        "tests/regression/R-CHAT-03-run-progress.test.ts"
       ],
       "openIssues": []
     },
@@ -792,16 +816,18 @@
       ],
       "prerequisiteRule": "05、06、07、14",
       "acceptance": "制作、日程/事件、关系、存档和失败恢复覆盖",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
-      "evidence": [],
+      "evidence": [
+        "tests/regression/R-I18N-ai-town-instructions.test.tsx"
+      ],
       "openIssues": []
     },
     {
@@ -817,12 +843,12 @@
       "acceptance": "英文误报消除，专业步骤/行动/结局/存档和出口六语言通过",
       "status": "in-progress",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "evidence": [
         {
@@ -830,7 +856,9 @@
           "batch": "open-world-tutorial-copy-media-20261212",
           "proof": "tests/fixtures/i18n/tutorial-integration-20261212.json",
           "result": "Scoped native copy and five screenshot families checked; task and whole-product acceptance remain incomplete."
-        }
+        },
+        "tests/regression/R-TEXTADV2-foundation.test.ts",
+        "tests/regression/R-TEXTADV-player-transcript.test.ts"
       ],
       "openIssues": []
     },
@@ -845,16 +873,19 @@
       ],
       "prerequisiteRule": "05、06、07、14",
       "acceptance": "视听/变量/字幕/选项/存档/回看及缺资源反馈覆盖",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
-      "evidence": [],
+      "evidence": [
+        "tests/regression/R-I18N-avg-planning-wire.test.ts",
+        "tests/regression/R-I18N-product-executor.test.ts"
+      ],
       "openIssues": []
     },
     {
@@ -870,12 +901,12 @@
       "acceptance": "全部玩法、运行反馈与设置返回覆盖，保持世界来源闸门",
       "status": "in-progress",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "evidence": [
         {
@@ -883,7 +914,9 @@
           "batch": "open-world-tutorial-copy-media-20261212",
           "proof": "tests/fixtures/i18n/tutorial-integration-20261212.json",
           "result": "Scoped native copy and five screenshot families checked; task and whole-product acceptance remain incomplete."
-        }
+        },
+        "tests/regression/R-BUG030-open-world-layout.test.tsx",
+        "tests/regression/R-I18N-open-world-production-wire.test.ts"
       ],
       "openIssues": []
     },
@@ -900,16 +933,20 @@
       ],
       "prerequisiteRule": "15～20 的对应产品",
       "acceptance": "共用控件和错误提示使用所选语言，排除内置游戏和作品内容",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
-      "evidence": [],
+      "evidence": [
+        "tests/regression/R-I18N-player-bootstrap.test.ts",
+        "tests/regression/R-I18N-player-boundary-labels.test.tsx",
+        "tests/regression/R-I18N-player-library-copy.test.tsx"
+      ],
       "openIssues": []
     },
     {
@@ -922,21 +959,24 @@
       ],
       "prerequisiteRule": "02、03、07",
       "acceptance": "各平台原生和应用表面、首启/升级/文件/权限失败均有验收记录",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "evidence": [
         {
           "batch": "native-network-20261211",
           "proof": "tests/fixtures/i18n/native-network-integration-20261211.json",
           "result": "28desktop/Android network failure readers use19existing master keys;114six-locale reads/95controls,63distinct Node tests(44native+19source review),lints/types/source gate pass.Master/Web/Player/core native cells unchanged;228native availability cells added.Readiness/permissions/body/hash/cancel/no-replay preserved;5technical UI identities classified without component changes.Android source/resource checks only;device andwhole-project acceptance remain pending."
-        }
+        },
+        "scripts/desktop/language.test.mjs",
+        "tests/regression/R-I18N-client-ui.test.tsx",
+        "tests/regression/R-I18N-language-ui.test.tsx"
       ],
       "openIssues": []
     },
@@ -950,21 +990,26 @@
       ],
       "prerequisiteRule": "03、05、07",
       "acceptance": "稳定错误语义到终端显示闭环；内置包/开发指令与离线错误覆盖",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "evidence": [
         {
           "batch": "extension-language-foundation-20261211",
           "proof": "tests/fixtures/i18n/extension-language-foundation-20261211.json",
           "result": "Sharedread-onlylanguageAPIand3hosthandoffs accepted;referenceviews/packages/fullproductremainpending."
-        }
+        },
+        "tests/regression/R-I18N-community-catalog-ui.test.tsx",
+        "tests/regression/R-I18N-community-sharing-ui.test.tsx",
+        "tests/regression/R-I18N-client-account-ui.test.tsx",
+        "tests/regression/R-I18N-client-feedback-ui.test.tsx",
+        "tests/extensions/language.test.tsx"
       ],
       "openIssues": []
     },
@@ -979,12 +1024,12 @@
       "acceptance": "分类、操作、加载、失败和无障碍说明随设置变化，作品标题、原文、图片和原始下载内容保持不变",
       "status": "in-progress",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "evidence": [
         {
@@ -992,7 +1037,11 @@
           "batch": "open-world-tutorial-copy-media-20261212",
           "proof": "tests/fixtures/i18n/tutorial-integration-20261212.json",
           "result": "Scoped native copy and five screenshot families checked; task and whole-product acceptance remain incomplete."
-        }
+        },
+        "tests/regression/R-I18N-short-novel-reader.test.tsx",
+        "tests/regression/R-I18N-screenplay-reader.test.tsx",
+        "tests/regression/R-I18N-comic-reader.test.tsx",
+        "tests/regression/R-I18N-motion-reader.test.tsx"
       ],
       "openIssues": []
     },
@@ -1006,12 +1055,12 @@
       "acceptance": "本体内的帮助、导航、同意及反馈操作均随设置变化，切换语言不更改同意记录",
       "status": "in-progress",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "evidence": [
         {
@@ -1024,7 +1073,9 @@
           "batch": "open-world-tutorial-copy-media-20261212",
           "proof": "tests/fixtures/i18n/tutorial-integration-20261212.json",
           "result": "Scoped native copy and five screenshot families checked; task and whole-product acceptance remain incomplete."
-        }
+        },
+        "tests/regression/R-I18N-help.test.tsx",
+        "tests/regression/R-I18N-client-feedback-ui.test.tsx"
       ],
       "openIssues": []
     },
@@ -1039,12 +1090,12 @@
       "acceptance": "只核对应用提供的固定文字、图注和替代文本。排除内置游戏、示例和用户媒资",
       "status": "in-progress",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "evidence": [
         {
@@ -1067,7 +1118,9 @@
           "batch": "open-world-tutorial-copy-media-20261212",
           "proof": "tests/fixtures/i18n/tutorial-integration-20261212.json",
           "result": "Scoped native copy and five screenshot families checked; task and whole-product acceptance remain incomplete."
-        }
+        },
+        "tests/regression/R-PRODUCTPROD1A2-media-blob-store.test.ts",
+        "tests/regression/R-I18N-creation-worker-errors.test.ts"
       ],
       "openIssues": [
         "node-context-115: Check the visible titles, source labels, enum captions, fixed diagnostics and software defaults in the library, overview, prose, relationship, chapter and fact tools. Preserve historical content."
@@ -1252,12 +1305,12 @@
       "acceptance": "检查本体各端重启保留、显示和导出说明。已存内容与历史记录保持原样",
       "status": "in-progress",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "evidence": [
         {
@@ -1274,7 +1327,10 @@
           "commit": "b4893ef9ebd0f53660c62999a02ca5728b1e6aa0",
           "batch": "node-context-115",
           "result": "14six-language RAG messages;captured Node source locale/resource bytes,actual native read fingerprints and parent-linked field witnesses.47new cases,461files/7803passed assertions,140Node;strict types/lint,726pins,426preserved receipts and unchanged outcomes. Full UI/enum/other-product/model/native acceptance pending."
-        }
+        },
+        "tests/regression/R-I18N-data-feedback.test.tsx",
+        "tests/regression/R-AUDIT6-import-views.test.tsx",
+        "tests/regression/R-I18N-usage-and-backup-ui.test.tsx"
       ],
       "openIssues": [
         "node-context-115: Check the visible titles, source labels, enum captions, fixed diagnostics and software defaults in the library, overview, prose, relationship, chapter and fact tools. Preserve historical content."
@@ -1315,12 +1371,12 @@
       ],
       "scopeExpansion": "pending",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "scenarioIds": [
         "LANG-01",
@@ -1340,7 +1396,10 @@
         "LANG-15",
         "LANG-16"
       ],
-      "evidence": [],
+      "evidence": [
+        "tests/regression/R-I18N-world-shell.test.tsx",
+        "tests/regression/R-I18N-world-group-requests.test.ts"
+      ],
       "openIssues": []
     },
     {
@@ -1354,12 +1413,12 @@
       ],
       "scopeExpansion": "pending",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "scenarioIds": [
         "LANG-01",
@@ -1379,7 +1438,13 @@
         "LANG-15",
         "LANG-16"
       ],
-      "evidence": [],
+      "evidence": [
+        "tests/regression/R-LONGFORM-one-click-draft.test.ts",
+        "tests/regression/R-LONGFORM-million-word-book.test.ts",
+        "tests/regression/R-LONGFORM-organization-ui.test.tsx",
+        "tests/regression/R-I18N-master-details.test.tsx",
+        "tests/regression/R-HARNESS1-master-durable-orchestrator.test.ts"
+      ],
       "openIssues": []
     },
     {
@@ -1392,12 +1457,12 @@
       ],
       "scopeExpansion": "pending",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "scenarioIds": [
         "LANG-01",
@@ -1417,7 +1482,9 @@
         "LANG-15",
         "LANG-16"
       ],
-      "evidence": [],
+      "evidence": [
+        "tests/regression/R-I18N-short-novel.test.tsx"
+      ],
       "openIssues": []
     },
     {
@@ -1531,12 +1598,12 @@
       ],
       "scopeExpansion": "pending",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "scenarioIds": [
         "LANG-01",
@@ -1556,7 +1623,11 @@
         "LANG-15",
         "LANG-16"
       ],
-      "evidence": [],
+      "evidence": [
+        "tests/regression/R-MOTIONDRAMA1-preproduction.test.ts",
+        "tests/regression/R-I18N-motion-contracts.test.ts",
+        "tests/regression/R-I18N-motion-ui.test.tsx"
+      ],
       "openIssues": []
     },
     {
@@ -1569,12 +1640,12 @@
       ],
       "scopeExpansion": "pending",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "scenarioIds": [
         "LANG-01",
@@ -1594,7 +1665,10 @@
         "LANG-15",
         "LANG-16"
       ],
-      "evidence": [],
+      "evidence": [
+        "tests/regression/R-I18N-node-default-requests.test.ts",
+        "tests/regression/R-I18N-node-workspace.test.tsx"
+      ],
       "openIssues": []
     },
     {
@@ -1610,12 +1684,12 @@
       ],
       "scopeExpansion": "pending",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "scenarioIds": [
         "LANG-01",
@@ -1635,7 +1709,11 @@
         "LANG-15",
         "LANG-16"
       ],
-      "evidence": [],
+      "evidence": [
+        "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+        "tests/regression/R-I18N-product-executor.test.ts",
+        "tests/regression/R-I18N-ttrpg-default-copy.test.tsx"
+      ],
       "openIssues": []
     },
     {
@@ -1649,12 +1727,12 @@
       ],
       "scopeExpansion": "pending",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "scenarioIds": [
         "LANG-01",
@@ -1674,7 +1752,11 @@
         "LANG-15",
         "LANG-16"
       ],
-      "evidence": [],
+      "evidence": [
+        "tests/regression/R-I18N-chat-production-prompts.test.ts",
+        "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+        "tests/regression/R-CHAT-03-run-progress.test.ts"
+      ],
       "openIssues": []
     },
     {
@@ -1688,12 +1770,12 @@
       ],
       "scopeExpansion": "pending",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "scenarioIds": [
         "LANG-01",
@@ -1713,7 +1795,9 @@
         "LANG-15",
         "LANG-16"
       ],
-      "evidence": [],
+      "evidence": [
+        "tests/regression/R-I18N-ai-town-instructions.test.tsx"
+      ],
       "openIssues": []
     },
     {
@@ -1727,12 +1811,12 @@
       ],
       "scopeExpansion": "pending",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "scenarioIds": [
         "LANG-01",
@@ -1758,7 +1842,9 @@
           "batch": "open-world-tutorial-copy-media-20261212",
           "proof": "tests/fixtures/i18n/tutorial-integration-20261212.json",
           "result": "Shared page/navigation and maturity copy only; remaining product paths pending."
-        }
+        },
+        "tests/regression/R-TEXTADV2-foundation.test.ts",
+        "tests/regression/R-TEXTADV-player-transcript.test.ts"
       ],
       "openIssues": []
     },
@@ -1773,12 +1859,12 @@
       ],
       "scopeExpansion": "pending",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "scenarioIds": [
         "LANG-01",
@@ -1798,7 +1884,10 @@
         "LANG-15",
         "LANG-16"
       ],
-      "evidence": [],
+      "evidence": [
+        "tests/regression/R-I18N-avg-planning-wire.test.ts",
+        "tests/regression/R-I18N-product-executor.test.ts"
+      ],
       "openIssues": []
     },
     {
@@ -1811,12 +1900,12 @@
       ],
       "scopeExpansion": "pending",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "scenarioIds": [
         "LANG-01",
@@ -1842,7 +1931,9 @@
           "batch": "open-world-tutorial-copy-media-20261212",
           "proof": "tests/fixtures/i18n/tutorial-integration-20261212.json",
           "result": "New defaults, source/recovery/price display and five tutorial image families checked; remaining product paths pending."
-        }
+        },
+        "tests/regression/R-BUG030-open-world-layout.test.tsx",
+        "tests/regression/R-I18N-open-world-production-wire.test.ts"
       ],
       "openIssues": []
     },
@@ -1858,12 +1949,12 @@
       ],
       "scopeExpansion": "pending",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "scenarioIds": [
         "LANG-01",
@@ -1883,7 +1974,10 @@
         "LANG-15",
         "LANG-16"
       ],
-      "evidence": [],
+      "evidence": [
+        "tests/regression/R-I18N-community-catalog-ui.test.tsx",
+        "tests/regression/R-I18N-community-sharing-ui.test.tsx"
+      ],
       "openIssues": []
     }
   ],
@@ -1901,14 +1995,17 @@
       ],
       "scopeExpansion": "pending",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
-      "evidence": [],
+      "evidence": [
+        "tests/regression/R-I18N-language-ui.test.tsx",
+        "tests/regression/R-I18N-workflow-localization-ui.test.tsx"
+      ],
       "openIssues": []
     },
     {
@@ -1922,14 +2019,18 @@
       ],
       "scopeExpansion": "pending",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
-      "evidence": [],
+      "evidence": [
+        "tests/regression/R-I18N-player-bootstrap.test.ts",
+        "tests/regression/R-I18N-player-boundary-labels.test.tsx",
+        "tests/regression/R-I18N-player-library-copy.test.tsx"
+      ],
       "openIssues": []
     },
     {
@@ -1946,14 +2047,18 @@
       ],
       "scopeExpansion": "pending",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
-      "evidence": [],
+      "evidence": [
+        "scripts/desktop/language.test.mjs",
+        "tests/regression/R-I18N-client-ui.test.tsx",
+        "tests/regression/R-I18N-language-ui.test.tsx"
+      ],
       "openIssues": []
     },
     {
@@ -1969,14 +2074,18 @@
       ],
       "scopeExpansion": "pending",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
-      "evidence": [],
+      "evidence": [
+        "tests/regression/R-I18N-client-account-ui.test.tsx",
+        "tests/regression/R-I18N-client-feedback-ui.test.tsx",
+        "tests/extensions/language.test.tsx"
+      ],
       "openIssues": []
     },
     {
@@ -1991,14 +2100,19 @@
       ],
       "scopeExpansion": "pending",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
-      "evidence": [],
+      "evidence": [
+        "tests/regression/R-I18N-short-novel-reader.test.tsx",
+        "tests/regression/R-I18N-screenplay-reader.test.tsx",
+        "tests/regression/R-I18N-comic-reader.test.tsx",
+        "tests/regression/R-I18N-motion-reader.test.tsx"
+      ],
       "openIssues": [],
       "applicationScope": "分类、操作、加载、失败和无障碍说明随设置变化，作品标题、原文、图片和原始下载内容保持不变"
     },
@@ -2014,12 +2128,12 @@
       ],
       "scopeExpansion": "pending",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "evidence": [
         {
@@ -2027,7 +2141,9 @@
           "batch": "open-world-tutorial-copy-media-20261212",
           "proof": "tests/fixtures/i18n/tutorial-integration-20261212.json",
           "result": "Five new native screenshot families share the existing media resolver and manifest. Other media and whole-surface acceptance remain pending."
-        }
+        },
+        "tests/regression/R-I18N-help.test.tsx",
+        "tests/regression/R-I18N-client-feedback-ui.test.tsx"
       ],
       "openIssues": [],
       "applicationScope": "本体内的帮助、导航、同意及反馈操作均随设置变化，切换语言不更改同意记录"
@@ -2043,12 +2159,12 @@
       ],
       "scopeExpansion": "pending",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "evidence": [
         {
@@ -2056,7 +2172,9 @@
           "batch": "open-world-tutorial-copy-media-20261212",
           "proof": "tests/fixtures/i18n/tutorial-integration-20261212.json",
           "result": "Five new native screenshot families share the existing media resolver and manifest. Other media and whole-surface acceptance remain pending."
-        }
+        },
+        "tests/regression/R-PRODUCTPROD1A2-media-blob-store.test.ts",
+        "tests/regression/R-I18N-creation-worker-errors.test.ts"
       ],
       "openIssues": [],
       "applicationScope": "只核对应用提供的固定文字、图注和替代文本。排除内置游戏、示例和用户媒资"
@@ -2072,14 +2190,18 @@
       ],
       "scopeExpansion": "pending",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
-      "evidence": [],
+      "evidence": [
+        "tests/regression/R-I18N-data-feedback.test.tsx",
+        "tests/regression/R-AUDIT6-import-views.test.tsx",
+        "tests/regression/R-I18N-usage-and-backup-ui.test.tsx"
+      ],
       "openIssues": []
     }
   ],
@@ -15997,8 +16119,54 @@
     },
     "applicationVerification": {
       "date": "2026-12-14",
-      "code": "096377fd1",
+      "code": "731d29cc1",
+      "sharedChecks": [
+        {"id":"shared","code":"731d29cc1","scope":"普通设置、内置工作流步骤、暂停与恢复","checks":["tests/regression/R-I18N-language-ui.test.tsx","tests/regression/R-I18N-workflow-localization-ui.test.tsx"]},
+        {"id":"shared-players","code":"731d29cc1","scope":"通用读取器启动、资源加载失败、重试按钮和库页面的固定说明","checks":["tests/regression/R-I18N-player-bootstrap.test.ts","tests/regression/R-I18N-player-boundary-labels.test.tsx","tests/regression/R-I18N-player-library-copy.test.tsx"]},
+        {"id":"native-and-web","code":"731d29cc1","scope":"网页设置、桌面菜单和桥接、移动端模拟桥接与语言恢复，未做真机安装","checks":["scripts/desktop/language.test.mjs","tests/regression/R-I18N-client-ui.test.tsx","tests/regression/R-I18N-language-ui.test.tsx"]},
+        {"id":"services-tools-plugins","code":"731d29cc1","scope":"登录和反馈控件、插件设置、校验失败与自定义字段名","checks":["tests/regression/R-I18N-client-account-ui.test.tsx","tests/regression/R-I18N-client-feedback-ui.test.tsx","tests/extensions/language.test.tsx"]},
+        {"id":"website-preview","code":"4e9537816","scope":"仅检查应用内的展示和阅读控件，示例作品及其名称保留原文","checks":["tests/regression/R-I18N-short-novel-reader.test.tsx","tests/regression/R-I18N-screenplay-reader.test.tsx","tests/regression/R-I18N-comic-reader.test.tsx","tests/regression/R-I18N-motion-reader.test.tsx"]},
+        {"id":"public-docs-legal","code":"731d29cc1","scope":"应用内帮助、复制、反馈入口和离线协议显示","checks":["tests/regression/R-I18N-help.test.tsx","tests/regression/R-I18N-client-feedback-ui.test.tsx"]},
+        {"id":"media-archives-engineering","code":"0b723bec2","scope":"只检查软件的媒资错误和显示控件，保留原始资源","checks":["tests/regression/R-PRODUCTPROD1A2-media-blob-store.test.ts","tests/regression/R-I18N-creation-worker-errors.test.ts"]},
+        {"id":"data-and-outputs","code":"731d29cc1","scope":"导入确认与报告、导出失败和恢复确认提示，原内容与备份不变","checks":["tests/regression/R-I18N-data-feedback.test.tsx","tests/regression/R-AUDIT6-import-views.test.tsx","tests/regression/R-I18N-usage-and-backup-ui.test.tsx"]}
+      ],
+      "productChecks": [
+        {"id":"world-engine","code":"9391ee627","scope":"世界导航、创建与切换、确认和失败恢复、世界分组请求","checks":["tests/regression/R-I18N-world-shell.test.tsx","tests/regression/R-I18N-world-group-requests.test.ts"]},
+        {"id":"independent.longform","code":"9bf549c04","scope":"一键长篇计划与章节请求、候选校验、章节整理恢复和创作助手报错","checks":["tests/regression/R-LONGFORM-one-click-draft.test.ts","tests/regression/R-LONGFORM-million-word-book.test.ts","tests/regression/R-LONGFORM-organization-ui.test.tsx","tests/regression/R-I18N-master-details.test.tsx","tests/regression/R-HARNESS1-master-durable-orchestrator.test.ts"]},
+        {"id":"independent.shortform","code":"9391ee627","scope":"短篇六阶段请求、编辑控件与故障提示、导出时保留作者内容","checks":["tests/regression/R-I18N-short-novel.test.tsx"]},
+        {"id":"independent.screenplay","code":"9391ee627","scope":"剧本十阶段请求、块类型、输入字段、生成与导出","checks":["tests/regression/R-I18N-screenplay.test.tsx"]},
+        {"id":"independent.comic","code":"9391ee627","scope":"漫画十二阶段请求、排字与图像指令、修复和导出","checks":["tests/regression/R-I18N-comic.test.tsx","tests/regression/R-I18N-comic-lifecycle.test.ts"]},
+        {"id":"independent.motion-drama","code":"9391ee627","scope":"漫剧八阶段英文请求、修复和交付，检查表单与提示词切换","checks":["tests/regression/R-MOTIONDRAMA1-preproduction.test.ts","tests/regression/R-I18N-motion-contracts.test.ts","tests/regression/R-I18N-motion-ui.test.tsx"]},
+        {"id":"authoring.nodes","code":"9391ee627","scope":"来源选择器、节点图编辑、质量评审和修订、已授权任务恢复、节点实际请求","checks":["tests/regression/R-I18N-node-default-requests.test.ts","tests/regression/R-I18N-node-workspace.test.tsx"]},
+        {"id":"upper.ttrpg","code":"70ae6d809","scope":"通用跑团创作、模板指令、方案上下文、本地及联机界面的行动提示","checks":["tests/regression/R-I18N-ttrpg-prompts.test.ts","tests/regression/R-I18N-product-executor.test.ts","tests/regression/R-I18N-ttrpg-default-copy.test.tsx"]},
+        {"id":"upper.character-interaction","code":"8ba4812b6","scope":"角色聊天生成、行动、审查和记忆请求，进行中切换进度显示","checks":["tests/regression/R-I18N-chat-production-prompts.test.ts","tests/regression/R-I18N-chat-runtime-instructions.test.ts","tests/regression/R-CHAT-03-run-progress.test.ts"]},
+        {"id":"upper.ai-town","code":"9391ee627","scope":"小镇事件状态、主持指令及作者请求的设置读取","checks":["tests/regression/R-I18N-ai-town-instructions.test.tsx"]},
+        {"id":"upper.text-adventure","code":"708021942","scope":"通用创作工具的校验、行动条件与预览记录，未读取内置游戏","checks":["tests/regression/R-TEXTADV2-foundation.test.ts","tests/regression/R-TEXTADV-player-transcript.test.ts"]},
+        {"id":"upper.avg","code":"9391ee627","scope":"可视小说图像和声音方案生成、通用制作请求及作者参数","checks":["tests/regression/R-I18N-avg-planning-wire.test.ts","tests/regression/R-I18N-product-executor.test.ts"]},
+        {"id":"upper.text-open-world","code":"9391ee627","scope":"开放世界创作页入口、发送的生成和修复指令、原始引用保持不变","checks":["tests/regression/R-BUG030-open-world-layout.test.tsx","tests/regression/R-I18N-open-world-production-wire.test.ts"]},
+        {"id":"platform.marketplace","code":"9391ee627","scope":"社区目录故障、恢复、作品分享控件与账号确认提示","checks":["tests/regression/R-I18N-community-catalog-ui.test.tsx","tests/regression/R-I18N-community-sharing-ui.test.tsx"]}
+      ],
+      "bindingReview": {
+        "source": "70ae6d809",
+        "applicationReaders": 2008,
+        "applicationReferences": 54746,
+        "invalidReferences": 0,
+        "updatedConsumer": "b5fac6bcc",
+        "recheckedPaths": 21732,
+        "scopeErrors": 0,
+        "unresolvedOccurrencesAcrossRepository": 11344,
+        "localeRulesPendingAcrossRepository": 839,
+        "mediaPendingAcrossRepository": 23,
+        "completeProductAcceptance": false
+      },
       "integratedApplicationCases": [
+        {"code":"a0193d7c4","scope":"长篇任务校验、阶段和恢复说明保留编号与输入","checks":["tests/regression/R-HARNESS1-master-durable-orchestrator.test.ts","tests/regression/R-I18N-master-error-cause.test.tsx"]},
+        {"code":"0b723bec2","scope":"插件字段校验、媒资完整性、参考分析与来源权限","checks":["tests/extensions/language.test.tsx","tests/regression/R-PRODUCTPROD1A2-media-blob-store.test.ts","tests/regression/R-SFQA044-reference-attempt-recovery.test.ts","tests/regression/R-SFQA021-product-purpose-admission.test.ts"]},
+        {"code":"708021942","scope":"通用工具按当前语言显示多项校验错误，保留原报告","checks":["tests/regression/R-TEXTADV2-foundation.test.ts"]},
+        {"code":"9391ee627","scope":"节点选择器显示全部登记来源，切换不再次读取质量和修订信息","checks":["tests/regression/R-I18N-node-workspace.test.tsx","tests/regression/R-I18N-node-default-requests.test.ts"]},
+        {"code":"8ba4812b6","scope":"正在进行的聊天进度与详情即时切换，不重发请求","checks":["tests/regression/R-CHAT-03-run-progress.test.ts"]},
+        {"code":"9bf549c04","scope":"创作助手的已知校验提示与未知原文分别显示","checks":["tests/regression/R-I18N-master-details.test.tsx","tests/regression/R-I18N-master-shell-source-contract.test.ts"]},
+        {"code":"70ae6d809","scope":"本地及联机界面按当前设置显示通用跑团工具的回执说明","checks":["tests/regression/R-I18N-ttrpg-default-copy.test.tsx"]},
         {"code":"1b36714a9","scope":"条件报错中的权限、额度、生成、审校和采用说明","checks":["tests/regression/R-WORK-COVER-dispatch.test.ts","tests/regression/R-HARNESS30-story-arc-agent.test.ts"]},
         {"code":"01e46ded8","scope":"通用创作预览里的行动条件、默认原因与校验详情","checks":["tests/regression/R-TEXTADV2-foundation.test.ts","tests/regression/R-SFQA109-adventure-dice-admission.test.ts"]},
         {"code":"e7d4b576f","scope":"从普通设置启动英文长篇计划和章节生成，切换至德语后继续原任务","checks":["tests/regression/R-LONGFORM-one-click-draft.test.ts","tests/regression/R-LONGFORM-million-word-book.test.ts"]},
