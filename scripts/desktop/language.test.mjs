@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { desktopMenuTemplate } from './application-menu.mjs'
 import { CLIENT_LOCALES, createDesktopLanguage, installLanguageBridge, nativeClientText, readDesktopLocale } from './language.mjs'
 
 test('native locale persists separately without changing the author profile or rewriting user text', () => {
@@ -72,6 +73,60 @@ test('only the trusted main document can change a packaged native preference', (
     handler(event, { locale: 'fr' })
     assert.equal(language.text('exitTitle'), CLIENT_LOCALES.messages.fr.exitTitle)
   } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('the installed desktop menus follow ordinary language changes and restart with the saved choice', () => {
+  const root = mkdtempSync(join(tmpdir(), 'storyforge-menu-'))
+  try {
+    const app = { isPackaged: true, getPath: () => root, getLocale: () => 'de-AT' }
+    /** @type {string[]} */
+    const rendered = []
+    /** @param {string} locale */
+    const onLocaleChange = locale => {
+      const menu = desktopMenuTemplate(locale, 'darwin')
+      rendered.push(menu.find(group => group.role === 'fileMenu')?.label ?? '')
+    }
+    const language = createDesktopLanguage({ app, onLocaleChange })
+    const origin = 'http://localhost:17831'
+    const frame = { url: origin + '/storyforge/' }
+    const window = { isDestroyed: () => false, webContents: { mainFrame: frame } }
+    /** @type {(event:{sender:unknown,senderFrame:unknown}, value:unknown)=>void} */
+    let apply = () => assert.fail('No desktop language handler')
+    installLanguageBridge({ app, origin, window, language, ipcMain: { handle: (_key, fn) => { apply = fn } } })
+    const event = { sender: window.webContents, senderFrame: frame }
+    assert.throws(() => apply({ ...event, sender: {} }, { locale: 'fr' }), /UNTRUSTED/)
+    for (const locale of ['de', 'en', 'en', 'fr', 'zh-CN', 'it', 'es']) apply(event, { locale })
+    createDesktopLanguage({ app, onLocaleChange })
+    assert.deepEqual(rendered, ['Datei', 'File', 'Fichier', '文件', 'File', 'Archivo', 'Archivo'])
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('all platform menu commands retain their roles across all six languages', () => {
+  /** @param {Electron.MenuItemConstructorOptions[]} entries
+   * @returns {Electron.MenuItemConstructorOptions[]} */
+  const flat = entries => entries.flatMap(entry => [entry, ...flat(Array.isArray(entry.submenu) ? entry.submenu : [])])
+  /** @type {NodeJS.Platform[]} */
+  const platforms = ['darwin', 'win32', 'linux']
+  for (const platform of platforms) {
+    const shape = flat(desktopMenuTemplate('en', platform)).map(item => item.role ?? item.type)
+    assert.equal(shape.includes('pasteAndMatchStyle'), platform === 'darwin')
+    assert.equal(shape.includes('front'), platform === 'darwin')
+    assert.equal(shape.filter(role => role === 'quit').length, 1)
+    for (const [locale, messages] of Object.entries(CLIENT_LOCALES.messages)) {
+      const items = flat(desktopMenuTemplate(locale, platform))
+      assert.deepEqual(items.map(item => item.role ?? item.type), shape)
+      for (const entry of items) {
+        assert.equal(entry.click, undefined)
+        assert.equal(entry.accelerator, undefined)
+        if (entry.type === 'separator' || entry.role === 'appMenu') continue
+        assert.ok(entry.label && entry.label.trim())
+        assert.ok(Object.values(messages).includes(entry.label))
+        if (locale !== 'zh-CN') assert.doesNotMatch(entry.label, /\p{Script=Han}|\/source_|\{\w+\}/u)
+      }
+      assert.equal(items.find(item => item.role === 'undo')?.label, messages.menuUndo)
+      assert.equal(items.find(item => item.role === 'togglefullscreen')?.label, messages.menuFullScreen)
+    }
+  }
 })
 
 test('desktop and Android receive the same generated native corpus and strict parameters', () => {

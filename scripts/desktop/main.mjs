@@ -1,8 +1,9 @@
-import { app, BrowserWindow, dialog, ipcMain, shell, session, net } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, shell, session, net } from 'electron'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createPortableServer } from '../distribution/server.mjs'
 import { installUpdater } from './updater.mjs'
+import { desktopMenuTemplate } from './application-menu.mjs'
 import updater from 'electron-updater'
 import { desktopDiagnostics } from './diagnostics.mjs'
 import { createMacUpdater, createArchUpdater } from './mac-updater.mjs'
@@ -35,7 +36,10 @@ else {
   })
   app.on('second-instance', () => { window?.restore(); window?.focus() })
   app.whenReady().then(async () => {
-    language = createDesktopLanguage({ app })
+    language = createDesktopLanguage({
+      app,
+      onLocaleChange: locale => Menu.setApplicationMenu(Menu.buildFromTemplate(desktopMenuTemplate(locale, process.platform))),
+    })
     const text = language.text
     server = createPortableServer({ webRoot: join(root, '../../dist'),
       ...(app.isPackaged ? { localTtsRoot: join(process.resourcesPath, 'local-tts') } : {}) })

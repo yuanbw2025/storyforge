@@ -34,15 +34,17 @@ export function readDesktopLocale(app) {
   return 'en'
 }
 
-/** @param {{app:LanguageApp}} options */
-export function createDesktopLanguage({ app }) {
+/** @param {{app:LanguageApp,onLocaleChange?:(locale:string)=>void}} options */
+export function createDesktopLanguage({ app, onLocaleChange }) {
   const directory = app.getPath('userData'), file = join(directory, 'client-language.json')
   let locale = readDesktopLocale(app)
+  onLocaleChange?.(locale)
   return {
     getLocale: () => locale,
     /** @param {string} next @param {boolean} [preview] */
     setLocale(next, preview = false) {
       if (!allowed(next, preview && !app.isPackaged)) throw new Error('SF_NATIVE_LOCALE_UNSUPPORTED')
+      if (next !== locale) onLocaleChange?.(next)
       locale = next
       try {
         mkdirSync(directory, { recursive: true })

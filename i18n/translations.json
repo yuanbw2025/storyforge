@@ -70679,6 +70679,396 @@
       "Flujo nativo interrumpido"
     ],
     [
+      "domain:native-client",
+      "/menuFile",
+      "文件",
+      "File",
+      "Fichier",
+      "Datei",
+      "File",
+      "Archivo"
+    ],
+    [
+      "domain:native-client",
+      "/menuEdit",
+      "编辑",
+      "Edit",
+      "Édition",
+      "Bearbeiten",
+      "Modifica",
+      "Edición"
+    ],
+    [
+      "domain:native-client",
+      "/menuView",
+      "视图",
+      "View",
+      "Affichage",
+      "Ansicht",
+      "Vista",
+      "Ver"
+    ],
+    [
+      "domain:native-client",
+      "/menuWindow",
+      "窗口",
+      "Window",
+      "Fenêtre",
+      "Fenster",
+      "Finestra",
+      "Ventana"
+    ],
+    [
+      "domain:native-client",
+      "/menuAbout",
+      "关于 StoryForge",
+      "About StoryForge",
+      "À propos de StoryForge",
+      "Über StoryForge",
+      "Informazioni su StoryForge",
+      "Acerca de StoryForge"
+    ],
+    [
+      "domain:native-client",
+      "/menuServices",
+      "服务",
+      "Services",
+      "Services",
+      "Dienste",
+      "Servizi",
+      "Servicios"
+    ],
+    [
+      "domain:native-client",
+      "/menuHide",
+      "隐藏 StoryForge",
+      "Hide StoryForge",
+      "Masquer StoryForge",
+      "StoryForge ausblenden",
+      "Nascondi StoryForge",
+      "Ocultar StoryForge"
+    ],
+    [
+      "domain:native-client",
+      "/menuHideOthers",
+      "隐藏其他应用",
+      "Hide Others",
+      "Masquer les autres",
+      "Andere ausblenden",
+      "Nascondi altre",
+      "Ocultar otras"
+    ],
+    [
+      "domain:native-client",
+      "/menuShowAll",
+      "全部显示",
+      "Show All",
+      "Tout afficher",
+      "Alle einblenden",
+      "Mostra tutte",
+      "Mostrar todas"
+    ],
+    [
+      "domain:native-client",
+      "/menuQuitApp",
+      "退出 StoryForge",
+      "Quit StoryForge",
+      "Quitter StoryForge",
+      "StoryForge beenden",
+      "Esci da StoryForge",
+      "Salir de StoryForge"
+    ],
+    [
+      "domain:native-client",
+      "/menuExit",
+      "退出",
+      "Exit",
+      "Quitter",
+      "Beenden",
+      "Esci",
+      "Salir"
+    ],
+    [
+      "domain:native-client",
+      "/menuCloseWindow",
+      "关闭窗口",
+      "Close Window",
+      "Fermer la fenêtre",
+      "Fenster schließen",
+      "Chiudi finestra",
+      "Cerrar ventana"
+    ],
+    [
+      "domain:native-client",
+      "/menuClose",
+      "关闭",
+      "Close",
+      "Fermer",
+      "Schließen",
+      "Chiudi",
+      "Cerrar"
+    ],
+    [
+      "domain:native-client",
+      "/menuUndo",
+      "撤销",
+      "Undo",
+      "Annuler",
+      "Rückgängig",
+      "Annulla",
+      "Deshacer"
+    ],
+    [
+      "domain:native-client",
+      "/menuRedo",
+      "重做",
+      "Redo",
+      "Rétablir",
+      "Wiederholen",
+      "Ripristina",
+      "Rehacer"
+    ],
+    [
+      "domain:native-client",
+      "/menuCut",
+      "剪切",
+      "Cut",
+      "Couper",
+      "Ausschneiden",
+      "Taglia",
+      "Cortar"
+    ],
+    [
+      "domain:native-client",
+      "/menuCopy",
+      "复制",
+      "Copy",
+      "Copier",
+      "Kopieren",
+      "Copia",
+      "Copiar"
+    ],
+    [
+      "domain:native-client",
+      "/menuPaste",
+      "粘贴",
+      "Paste",
+      "Coller",
+      "Einfügen",
+      "Incolla",
+      "Pegar"
+    ],
+    [
+      "domain:native-client",
+      "/menuPasteAndMatchStyle",
+      "粘贴并匹配样式",
+      "Paste and Match Style",
+      "Coller et adapter le style",
+      "Einsetzen und Stil anpassen",
+      "Incolla e adegua stile",
+      "Pegar con el mismo estilo"
+    ],
+    [
+      "domain:native-client",
+      "/menuDelete",
+      "删除",
+      "Delete",
+      "Supprimer",
+      "Löschen",
+      "Elimina",
+      "Eliminar"
+    ],
+    [
+      "domain:native-client",
+      "/menuSelectAll",
+      "全选",
+      "Select All",
+      "Tout sélectionner",
+      "Alles auswählen",
+      "Seleziona tutto",
+      "Seleccionar todo"
+    ],
+    [
+      "domain:native-client",
+      "/menuSubstitutions",
+      "替换",
+      "Substitutions",
+      "Substitutions",
+      "Ersetzungen",
+      "Sostituzioni",
+      "Sustituciones"
+    ],
+    [
+      "domain:native-client",
+      "/menuShowSubstitutions",
+      "显示替换选项",
+      "Show Substitutions",
+      "Afficher les substitutions",
+      "Ersetzungen einblenden",
+      "Mostra sostituzioni",
+      "Mostrar sustituciones"
+    ],
+    [
+      "domain:native-client",
+      "/menuToggleSmartQuotes",
+      "智能引号",
+      "Smart Quotes",
+      "Guillemets intelligents",
+      "Intelligente Anführungszeichen",
+      "Virgolette smart",
+      "Comillas inteligentes"
+    ],
+    [
+      "domain:native-client",
+      "/menuToggleSmartDashes",
+      "智能破折号",
+      "Smart Dashes",
+      "Tirets intelligents",
+      "Intelligente Gedankenstriche",
+      "Trattini smart",
+      "Guiones inteligentes"
+    ],
+    [
+      "domain:native-client",
+      "/menuToggleTextReplacement",
+      "文本替换",
+      "Text Replacement",
+      "Remplacement de texte",
+      "Textersetzung",
+      "Sostituzione testo",
+      "Sustitución de texto"
+    ],
+    [
+      "domain:native-client",
+      "/menuSpeech",
+      "语音",
+      "Speech",
+      "Parole",
+      "Sprachausgabe",
+      "Voce",
+      "Voz"
+    ],
+    [
+      "domain:native-client",
+      "/menuStartSpeaking",
+      "开始朗读",
+      "Start Speaking",
+      "Commencer la lecture",
+      "Sprachausgabe starten",
+      "Inizia a leggere",
+      "Iniciar locución"
+    ],
+    [
+      "domain:native-client",
+      "/menuStopSpeaking",
+      "停止朗读",
+      "Stop Speaking",
+      "Arrêter la lecture",
+      "Sprachausgabe stoppen",
+      "Interrompi lettura",
+      "Detener locución"
+    ],
+    [
+      "domain:native-client",
+      "/menuReload",
+      "重新加载",
+      "Reload",
+      "Recharger",
+      "Neu laden",
+      "Ricarica",
+      "Recargar"
+    ],
+    [
+      "domain:native-client",
+      "/menuForceReload",
+      "强制重新加载",
+      "Force Reload",
+      "Forcer le rechargement",
+      "Neuladen erzwingen",
+      "Forza ricaricamento",
+      "Forzar recarga"
+    ],
+    [
+      "domain:native-client",
+      "/menuToggleDevTools",
+      "切换开发者工具",
+      "Toggle Developer Tools",
+      "Afficher ou masquer les outils de développement",
+      "Entwicklertools ein- oder ausblenden",
+      "Mostra o nascondi gli strumenti per sviluppatori",
+      "Mostrar u ocultar las herramientas de desarrollo"
+    ],
+    [
+      "domain:native-client",
+      "/menuResetZoom",
+      "实际大小",
+      "Actual Size",
+      "Taille réelle",
+      "Originalgröße",
+      "Dimensioni reali",
+      "Tamaño real"
+    ],
+    [
+      "domain:native-client",
+      "/menuZoomIn",
+      "放大",
+      "Zoom In",
+      "Zoom avant",
+      "Vergrößern",
+      "Ingrandisci",
+      "Acercar"
+    ],
+    [
+      "domain:native-client",
+      "/menuZoomOut",
+      "缩小",
+      "Zoom Out",
+      "Zoom arrière",
+      "Verkleinern",
+      "Riduci",
+      "Alejar"
+    ],
+    [
+      "domain:native-client",
+      "/menuFullScreen",
+      "切换全屏",
+      "Toggle Full Screen",
+      "Activer ou quitter le plein écran",
+      "Vollbild ein- oder ausschalten",
+      "Attiva o disattiva lo schermo intero",
+      "Activar o desactivar la pantalla completa"
+    ],
+    [
+      "domain:native-client",
+      "/menuMinimize",
+      "最小化",
+      "Minimize",
+      "Réduire",
+      "Minimieren",
+      "Contrai",
+      "Minimizar"
+    ],
+    [
+      "domain:native-client",
+      "/menuZoom",
+      "缩放",
+      "Zoom",
+      "Zoom",
+      "Zoomen",
+      "Ridimensiona",
+      "Zoom"
+    ],
+    [
+      "domain:native-client",
+      "/menuFront",
+      "全部移到前面",
+      "Bring All to Front",
+      "Tout ramener au premier plan",
+      "Alle nach vorne bringen",
+      "Porta tutto in primo piano",
+      "Traer todo al frente"
+    ],
+    [
       "domain:node-catalog",
       "/node_world_origin_label",
       "世界来源",
