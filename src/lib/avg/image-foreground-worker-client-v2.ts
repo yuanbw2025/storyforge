@@ -1,3 +1,4 @@
+import { avgWorkerErrorV1 } from './worker-diagnostics'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseAvgForegroundPolicy, type AvgForegroundPolicyV2, type AvgForegroundPolicyV3 } from './image-foreground-contract'
 import { assertAvgForegroundRasterV1 } from './image-foreground-worker-protocol'
@@ -57,7 +58,7 @@ export async function runAvgForegroundWorkerV2(input: {
         assertActive()
         const reply = parseAvgForegroundWorkerReplyV2(value)
         if (reply.jobId !== `${jobId}:${phase}` || reply.phase !== phase) throw new SfProjectCopyError("/source_a178958811209fc32d0adf5b", '[avg-foreground] Worker结果不属于准确计算或核验阶段')
-        if (!reply.ok) throw new Error(reply.message)
+        if (!reply.ok) throw avgWorkerErrorV1(reply)
         if (reply.width !== width || reply.height !== height) throw new SfProjectCopyError("/source_9500afc0d51e96a1dd29c63f", '[avg-foreground] Worker边缘尺寸变化')
         if (reply.phase === 'compute') {
           pixels = new Uint8ClampedArray(reply.rgba.slice(0)); observation = reply.observation

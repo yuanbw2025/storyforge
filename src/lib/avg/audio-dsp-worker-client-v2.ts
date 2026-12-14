@@ -1,3 +1,4 @@
+import { avgWorkerErrorV1 } from './worker-diagnostics'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { sha256MediaData } from '../product-production/media-blob-store'
 import { hashProductProductionValueV2 } from '../product-production/hash'
@@ -79,7 +80,7 @@ async function sequence(input: AvgAudioDspInputV2, signal: AbortSignal, provided
     channelCount: layout.channelCount, sampleCount: layout.sampleCount, sourceSampleRateHz: layout.sourceSampleRateHz, recipe, sourcePcmHash, recipeHash }
   const check = (reply: ReturnType<typeof parseAvgAudioDspWorkerReplyV2>, jobId: string, mode: 'compute' | 'verify') => {
     if (reply.jobId !== jobId) throw new SfProjectCopyError("/source_c66c938ea64e07e4292d5caa", '[avg-audio-process] DSP Worker返回不属于本次任务')
-    if (!reply.ok) throw new Error(reply.message)
+    if (!reply.ok) throw avgWorkerErrorV1(reply)
     if (reply.mode !== mode || reply.sourcePcmHash !== sourcePcmHash || reply.recipeHash !== recipeHash
       || reply.channelCount !== layout.channelCount || reply.sampleCount !== layout.outputSampleCount || reply.sampleRateHz !== layout.outputSampleRateHz) {
       throw new SfProjectCopyError("/source_84c6de639503f8ed7b4abd0e", '[avg-audio-process] DSP Worker改变了冻结来源、配方或真实输出布局')

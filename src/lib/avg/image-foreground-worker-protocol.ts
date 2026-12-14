@@ -1,3 +1,4 @@
+import { avgWorkerFailureV1, avgWorkerFailureKeys, parseAvgWorkerFailureV1, type AvgWorkerFailureV1 } from './worker-diagnostics'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { DECLARED_MAGENTA_ALPHA_MATTING_ID_V1, DECLARED_MAGENTA_PIXEL_LIMIT_V1,
@@ -31,7 +32,7 @@ export interface AvgForegroundPixelObservationV1 {
 export type AvgForegroundWorkerReplyV1 = {
   schema: 'storyforge.avg.foreground-worker-reply'; version: 1; jobId: string; ok: true
   width: number; height: number; rgba: ArrayBuffer; observation: AvgForegroundPixelObservationV1
-} | { schema: 'storyforge.avg.foreground-worker-reply'; version: 1; jobId: string; ok: false; message: string }
+} | { schema: 'storyforge.avg.foreground-worker-reply'; version: 1; jobId: string; ok: false } & AvgWorkerFailureV1
 
 export function assertAvgForegroundRasterV1(width: number, height: number, byteLength: number) {
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 2 || height < 2
@@ -47,13 +48,16 @@ export function parseAvgForegroundWorkerRequestV1(value: unknown): AvgForeground
     rgba: r.rgba, policy: parseAvgForegroundPolicyV1(r.policy) }
 }
 export function parseAvgForegroundWorkerReplyV1(value: unknown): AvgForegroundWorkerReplyV1 {
+  const invalidReply = () => new SfProjectCopyError("/source_ee8ac0402708531cdf040185", '[avg-foreground] Worker 返回版本无效')
   const record = value && typeof value === 'object' && 'ok' in value ? value : null
   const ok = record?.ok
   const r = avgRecord(value, ok === true ? ['schema', 'version', 'jobId', 'ok', 'width', 'height', 'rgba', 'observation']
-    : ['schema', 'version', 'jobId', 'ok', 'message'], new SfForwardedCopy("/source_cf77ad5c393be1ca1ffe485a",'foreground Worker reply'))
-  if (r.schema !== 'storyforge.avg.foreground-worker-reply' || r.version !== 1 || typeof ok !== 'boolean') throw new SfProjectCopyError("/source_ee8ac0402708531cdf040185", '[avg-foreground] Worker 返回版本无效')
+    : ['schema', 'version', 'jobId', 'ok', ...avgWorkerFailureKeys(value)], new SfForwardedCopy("/source_cf77ad5c393be1ca1ffe485a",'foreground Worker reply'))
+  if (r.schema !== 'storyforge.avg.foreground-worker-reply' || r.version !== 1 || typeof ok !== 'boolean') throw invalidReply()
   const jobId = avgText(r.jobId, 'worker.jobId', 100)
-  if (!ok) return { schema: r.schema, version: 1, jobId, ok: false, message: avgText(r.message, 'worker.message', 1000) }
+  if (!ok) return { schema: r.schema, version: 1, jobId, ok: false,
+      ...parseAvgWorkerFailureV1(r, avgText(r.message, 'worker.message', 1000),
+        invalidReply) }
   if (!(r.rgba instanceof ArrayBuffer)) throw new SfProjectCopyError("/source_0206619e66ec2804ba673c1f", '[avg-foreground] Worker 未返回真实像素字节')
   const width = avgNumber(r.width, 'worker.width', 2, 10_000), height = avgNumber(r.height, 'worker.height', 2, 10_000)
   assertAvgForegroundRasterV1(width, height, r.rgba.byteLength)
@@ -92,6 +96,6 @@ export function executeAvgForegroundWorkerRequestV1(value: unknown): AvgForegrou
         translucentPixelCount: result.translucentPixelCount, opaquePixelCount: result.opaquePixelCount } }
   } catch (cause) {
     return { schema: 'storyforge.avg.foreground-worker-reply', version: 1, jobId, ok: false,
-      message: (cause instanceof Error ? cause.message : '前景计算失败').slice(0, 1000) }
+      ...avgWorkerFailureV1(cause, new SfForwardedCopy('/source_387ecf8e3db0168be6d804df', '前景计算失败')) }
   }
 }

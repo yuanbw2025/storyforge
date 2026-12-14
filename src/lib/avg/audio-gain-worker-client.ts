@@ -1,3 +1,4 @@
+import { avgWorkerErrorV1 } from './worker-diagnostics'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { sha256MediaData } from '../product-production/media-blob-store'
@@ -37,7 +38,7 @@ export async function runAvgAudioGainWorkerV1(input: { pcm: ArrayBuffer; channel
       try {
         const result = parseAvgAudioGainWorkerReplyV1(value)
         if (result.jobId !== jobId) throw new SfProjectCopyError("/source_aeb38beac8bf44967f479016", '[avg-audio-process] Worker 返回不属于本次任务')
-        if (!result.ok) throw new Error(result.message)
+        if (!result.ok) throw avgWorkerErrorV1(result)
         if (result.channelCount !== channelCount || result.sampleCount !== sampleCount || result.gainMilliDb !== gainMilliDb
           || result.sourcePcmHash !== sourcePcmHash || result.recipeHash !== recipeHash) throw new SfProjectCopyError("/source_4ca4ced36aef41156e158935", '[avg-audio-process] Worker 返回改变了冻结来源、配方或声道时间轴')
         const pcm = result.pcm.slice(0), raw = new DataView(source), output = new DataView(pcm)

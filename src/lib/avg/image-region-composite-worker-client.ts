@@ -1,3 +1,4 @@
+import { avgWorkerErrorV1 } from './worker-diagnostics'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertAvgRegionCompositeByteInputV1, parseAvgRegionCompositeWorkerReplyV1, AVG_REGION_COMPOSITE_WORKER_TIMEOUT_MS_V1,
   type AvgRegionCompositeWorkerRequestV1 } from './image-region-composite-worker-protocol'
@@ -35,7 +36,7 @@ function runWorker(request: AvgRegionCompositeWorkerRequestV1, transfer: ArrayBu
       try {
         const reply = parseAvgRegionCompositeWorkerReplyV1(value)
         if (reply.jobId !== request.jobId) throw new SfProjectCopyError("/source_d47d5e0e2f74cfe45b93cf58", '[avg-composite] Worker 回应不属于本次计算')
-        if (!reply.ok) throw new Error(reply.message)
+        if (!reply.ok) throw avgWorkerErrorV1(reply)
         if (reply.operation !== request.operation) throw new SfProjectCopyError("/source_1347e04e2485184f680feb80", '[avg-composite] Worker 回应操作不符')
         const receipt = await assertAvgImageRegionCompositeReceiptV3(request.input.recipe, reply.receipt)
         if (signal?.aborted) throw aborted()

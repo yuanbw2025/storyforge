@@ -1,3 +1,4 @@
+import { avgWorkerFailureV1, avgWorkerFailureKeys, parseAvgWorkerFailureV1, type AvgWorkerFailureV1 } from './worker-diagnostics'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { DECLARED_MAGENTA_ALPHA_MATTING_ID_V1 } from '../product-production/character-alpha-matting'
@@ -54,7 +55,7 @@ export type AvgForegroundWorkerRequestV2 = RequestFields & ({ phase: 'compute' }
 interface ReplyFields {
   schema: 'storyforge.avg.foreground-worker-reply'; version: 2; jobId: string
 }
-export type AvgForegroundWorkerReplyV2 = ReplyFields & ({ ok: false; phase: 'compute' | 'verify'; message: string }
+export type AvgForegroundWorkerReplyV2 = ReplyFields & ({ ok: false; phase: 'compute' | 'verify' } & AvgWorkerFailureV1
   | { ok: true; phase: 'compute'; width: number; height: number; rgba: ArrayBuffer; observation: AvgForegroundPixelObservation }
   | { ok: true; phase: 'verify'; width: number; height: number; sourcePixelHash: string; verifiedCandidatePixelHash: string; observation: AvgForegroundPixelObservation })
 
@@ -129,14 +130,17 @@ export function parseAvgForegroundWorkerRequestV2(value: unknown): AvgForeground
     expectedObservation: parseAvgForegroundPixelObservation(r.expectedObservation, width, height) }
 }
 export function parseAvgForegroundWorkerReplyV2(value: unknown): AvgForegroundWorkerReplyV2 {
+  const invalidReply = () => new SfProjectCopyError("/source_044205cc501c86987b5ec94e", '[avg-foreground] 边缘还原 Worker 返回版本无效')
   const fields = value && typeof value === 'object' ? value : null
   const ok = fields && 'ok' in fields ? fields.ok : null, phase = fields && 'phase' in fields ? fields.phase : null
-  const r = avgRecord(value, ['schema', 'version', 'jobId', 'phase', 'ok', ...(ok !== true ? ['message']
+  const r = avgRecord(value, ['schema', 'version', 'jobId', 'phase', 'ok', ...(ok !== true ? avgWorkerFailureKeys(value)
     : ['width', 'height', 'observation', ...(phase === 'compute' ? ['rgba'] : ['sourcePixelHash', 'verifiedCandidatePixelHash'])])], new SfForwardedCopy("/source_943fc6f28d8a09d4972137c5",'foreground boundary Worker reply'))
   if (r.schema !== 'storyforge.avg.foreground-worker-reply' || r.version !== 2 || typeof ok !== 'boolean'
-    || phase !== 'compute' && phase !== 'verify') throw new SfProjectCopyError("/source_044205cc501c86987b5ec94e", '[avg-foreground] 边缘还原 Worker 返回版本无效')
+    || phase !== 'compute' && phase !== 'verify') throw invalidReply()
   const base: ReplyFields = { schema: r.schema, version: 2, jobId: avgText(r.jobId, 'worker.jobId', 100) }
-  if (!ok) return { ...base, phase, ok: false, message: avgText(r.message, 'worker.message', 1000) }
+  if (!ok) return { ...base, phase, ok: false,
+      ...parseAvgWorkerFailureV1(r, avgText(r.message, 'worker.message', 1000),
+        invalidReply) }
   const width = avgNumber(r.width, 'worker.width', 2, 10_000), height = avgNumber(r.height, 'worker.height', 2, 10_000)
   const observation = parseAvgForegroundPixelObservation(r.observation, width, height)
   if (phase === 'compute') {
@@ -195,6 +199,6 @@ export async function executeAvgForegroundWorkerRequestV2(value: unknown): Promi
     return { ...base, phase: 'verify', ok: true, sourcePixelHash, verifiedCandidatePixelHash }
   } catch (cause) {
     return { schema: 'storyforge.avg.foreground-worker-reply', version: 2, jobId, phase, ok: false,
-      message: (cause instanceof Error ? cause.message : '边缘还原计算失败').slice(0, 1000) }
+      ...avgWorkerFailureV1(cause, new SfForwardedCopy('/source_06132dd400c7641d70d737f9', '边缘还原计算失败')) }
   }
 }

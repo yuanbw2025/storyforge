@@ -1,3 +1,4 @@
+import { avgWorkerErrorV1 } from './worker-diagnostics'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { sha256MediaData } from '../product-production/media-blob-store'
 import { parseAvgForegroundPolicyV1, parseAvgForegroundPolicy, type AvgForegroundPolicyV1, type AvgForegroundPolicy } from './image-foreground-contract'
@@ -51,7 +52,7 @@ export async function runAvgForegroundWorkerV1(input: {
       try {
         const result = parseAvgForegroundWorkerReplyV1(value)
         if (result.jobId !== jobId) throw new SfProjectCopyError("/source_d3695bee369f7822a2e2d7df", '[avg-foreground] Worker 返回不属于本次计算')
-        if (!result.ok) throw new Error(result.message)
+        if (!result.ok) throw avgWorkerErrorV1(result)
         if (result.width !== width || result.height !== height) throw new SfProjectCopyError("/source_6aefa8921212d171a598c3dd", '[avg-foreground] Worker 返回尺寸已变化')
         const pixels = new Uint8ClampedArray(result.rgba), alpha = new Uint8Array(width * height)
         let cleared = 0, translucent = 0, opaque = 0

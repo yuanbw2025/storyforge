@@ -1,3 +1,4 @@
+import { avgWorkerFailureV1, avgWorkerFailureKeys, parseAvgWorkerFailureV1, type AvgWorkerFailureV1 } from './worker-diagnostics'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgEnum, avgHash, avgNumber, avgRecord, avgText } from './protocol-validation'
@@ -13,7 +14,7 @@ export type AvgAudioDspWorkerRequestV2 = Base & ({ mode: 'compute' } | { mode: '
 interface Success { schema: 'storyforge.avg.audio-dsp-worker-reply'; version: 2; jobId: string; ok: true
   sourcePcmHash: string; recipeHash: string; channelCount: number; sampleCount: number; sampleRateHz: number; dynamicsObservation: AvgAudioDynamicsObservationV2 }
 export type AvgAudioDspWorkerReplyV2 = Success & ({ mode: 'compute'; pcm: ArrayBuffer } | { mode: 'verify'; verified: true; outputPcmHash: string })
-  | { schema: 'storyforge.avg.audio-dsp-worker-reply'; version: 2; jobId: string; ok: false; message: string }
+  | { schema: 'storyforge.avg.audio-dsp-worker-reply'; version: 2; jobId: string; ok: false } & AvgWorkerFailureV1
 const baseKeys = ['schema', 'version', 'jobId', 'mode', 'pcm', 'channelCount', 'sampleCount', 'sourceSampleRateHz', 'recipe', 'sourcePcmHash', 'recipeHash']
 export function parseAvgAudioDspWorkerRequestV2(value: unknown): AvgAudioDspWorkerRequestV2 {
   const mode = avgEnum((value as { mode?: unknown } | null)?.mode, ['compute', 'verify'] as const, new SfForwardedCopy("/source_093b1d49c4a4cd57c5982a89",'DSP Worker mode'))
@@ -40,12 +41,15 @@ function parseOutput(value: unknown): AvgAudioDspOutputV2 {
     dynamicsObservation: parseAvgAudioDynamicsObservationV2(r.dynamicsObservation, sampleCount) }
 }
 export function parseAvgAudioDspWorkerReplyV2(value: unknown): AvgAudioDspWorkerReplyV2 {
+  const invalidReply = () => new SfProjectCopyError("/source_d2b195b7b66caf7a316c7ee5", '[avg-audio-process] DSP Worker失败版本无效')
   const ok = (value as { ok?: unknown } | null)?.ok
   if (typeof ok !== 'boolean') throw new SfProjectCopyError("/source_9d09bd2c41eefec1cc3c188d", '[avg-audio-process] DSP Worker返回状态无效')
   if (!ok) {
-    const r = avgRecord(value, ['schema', 'version', 'jobId', 'ok', 'message'], new SfForwardedCopy("/source_df9668165c0e835d4af632a9",'DSP Worker failure'))
-    if (r.schema !== 'storyforge.avg.audio-dsp-worker-reply' || r.version !== 2) throw new SfProjectCopyError("/source_d2b195b7b66caf7a316c7ee5", '[avg-audio-process] DSP Worker失败版本无效')
-    return { schema: r.schema, version: 2, jobId: avgText(r.jobId, new SfForwardedCopy("/source_87562a475413c87587e21ae4",'DSP job'), 100), ok: false, message: avgText(r.message, new SfForwardedCopy("/source_b00a5be36aa570d8cfcfd260",'DSP error'), 1000) }
+    const r = avgRecord(value, ['schema', 'version', 'jobId', 'ok', ...avgWorkerFailureKeys(value)], new SfForwardedCopy("/source_df9668165c0e835d4af632a9",'DSP Worker failure'))
+    if (r.schema !== 'storyforge.avg.audio-dsp-worker-reply' || r.version !== 2) throw invalidReply()
+    return { schema: r.schema, version: 2, jobId: avgText(r.jobId, new SfForwardedCopy("/source_87562a475413c87587e21ae4",'DSP job'), 100), ok: false,
+      ...parseAvgWorkerFailureV1(r, avgText(r.message, new SfForwardedCopy("/source_b00a5be36aa570d8cfcfd260",'DSP error'), 1000),
+        invalidReply) }
   }
   const mode = avgEnum((value as { mode?: unknown })?.mode, ['compute', 'verify'] as const, new SfForwardedCopy("/source_0293faab7af715dd39ea8e16",'DSP reply mode'))
   const r = avgRecord(value, ['schema', 'version', 'jobId', 'ok', 'mode', 'sourcePcmHash', 'recipeHash', 'channelCount',
@@ -79,6 +83,6 @@ export function executeAvgAudioDspWorkerRequestV2(value: unknown): AvgAudioDspWo
     return { ...common, mode: 'verify', verified: true, outputPcmHash: request.outputPcmHash }
   } catch (error) {
     return { schema: 'storyforge.avg.audio-dsp-worker-reply', version: 2, jobId, ok: false,
-      message: (error instanceof Error ? error.message : 'DSP Worker处理失败').slice(0, 1000) }
+      ...avgWorkerFailureV1(error, new SfForwardedCopy('/source_fb814f3c6eb3980c42ab5356', 'DSP Worker处理失败')) }
   }
 }

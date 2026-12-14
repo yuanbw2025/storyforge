@@ -1,3 +1,4 @@
+import { avgWorkerFailureV1, avgWorkerFailureKeys, parseAvgWorkerFailureV1, type AvgWorkerFailureV1 } from './worker-diagnostics'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertAvgAudioGainPcmLayoutV1, executeAvgAudioGainPcmV1, AVG_AUDIO_GAIN_MIN_MILLI_DB_V1,
@@ -13,7 +14,7 @@ export type AvgAudioGainWorkerReplyV1 = {
   schema: 'storyforge.avg.audio-gain-worker-reply'; version: 1; jobId: string; ok: true
   pcm: ArrayBuffer; channelCount: number; sampleCount: number; gainMilliDb: number
   sourcePcmHash: string; recipeHash: string
-} | { schema: 'storyforge.avg.audio-gain-worker-reply'; version: 1; jobId: string; ok: false; message: string }
+} | { schema: 'storyforge.avg.audio-gain-worker-reply'; version: 1; jobId: string; ok: false } & AvgWorkerFailureV1
 
 function fields(r: Record<string, unknown>) {
   const pcm = r.pcm as ArrayBuffer, channelCount = avgNumber(r.channelCount, new SfForwardedCopy("/source_57380aa1b3d618e6a75e7858",'audio channels'), 1, 2)
@@ -29,12 +30,15 @@ export function parseAvgAudioGainWorkerRequestV1(value: unknown): AvgAudioGainWo
   return { schema: r.schema, version: 1, jobId: avgText(r.jobId, new SfForwardedCopy("/source_c0efbac9e83bb4f23f3857e0",'audio job'), 100), ...fields(r) }
 }
 export function parseAvgAudioGainWorkerReplyV1(value: unknown): AvgAudioGainWorkerReplyV1 {
+  const invalidReply = () => new SfProjectCopyError("/source_60bcbd586ea1e797dbd5b474", '[avg-audio-process] Worker 返回版本无效')
   const ok = value && typeof value === 'object' && 'ok' in value ? value.ok : null
-  const r = avgRecord(value, ['schema', 'version', 'jobId', 'ok', ...(ok === true ? frameKeys : ['message'])], new SfForwardedCopy("/source_046ae21a18bf7201cc3382eb",'audio Worker reply'))
-  if (r.schema !== 'storyforge.avg.audio-gain-worker-reply' || r.version !== 1 || typeof ok !== 'boolean') throw new SfProjectCopyError("/source_60bcbd586ea1e797dbd5b474", '[avg-audio-process] Worker 返回版本无效')
+  const r = avgRecord(value, ['schema', 'version', 'jobId', 'ok', ...(ok === true ? frameKeys : avgWorkerFailureKeys(value))], new SfForwardedCopy("/source_046ae21a18bf7201cc3382eb",'audio Worker reply'))
+  if (r.schema !== 'storyforge.avg.audio-gain-worker-reply' || r.version !== 1 || typeof ok !== 'boolean') throw invalidReply()
   const jobId = avgText(r.jobId, new SfForwardedCopy("/source_c0efbac9e83bb4f23f3857e0",'audio job'), 100)
   return ok ? { schema: r.schema, version: 1, jobId, ok: true, ...fields(r) }
-    : { schema: r.schema, version: 1, jobId, ok: false, message: avgText(r.message, new SfForwardedCopy("/source_6bc2a3a5994ee14657a62dbe",'audio Worker failure'), 1000) }
+    : { schema: r.schema, version: 1, jobId, ok: false,
+      ...parseAvgWorkerFailureV1(r, avgText(r.message, new SfForwardedCopy("/source_6bc2a3a5994ee14657a62dbe",'audio Worker failure'), 1000),
+        invalidReply) }
 }
 
 export function executeAvgAudioGainWorkerRequestV1(value: unknown): AvgAudioGainWorkerReplyV1 {
@@ -45,6 +49,6 @@ export function executeAvgAudioGainWorkerRequestV1(value: unknown): AvgAudioGain
     return { schema: 'storyforge.avg.audio-gain-worker-reply', version: 1, ...fields, ok: true, pcm: executeAvgAudioGainPcmV1(request) }
   } catch (error) {
     return { schema: 'storyforge.avg.audio-gain-worker-reply', version: 1, jobId, ok: false,
-      message: (error instanceof Error ? error.message : '音频增益计算失败').slice(0, 1000) }
+      ...avgWorkerFailureV1(error, new SfForwardedCopy('/source_e9c7e3caea0875eaf9fade44', '音频增益计算失败')) }
   }
 }
