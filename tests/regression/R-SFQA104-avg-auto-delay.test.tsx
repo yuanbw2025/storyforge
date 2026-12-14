@@ -1,3 +1,5 @@
+import { changeLanguage } from '../../src/i18n'
+import { ProjectCopyError } from '../../src/i18n/project-copy-value'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -71,6 +73,23 @@ afterEach(async () => {
   await act(async () => root.unmount())
   useAvgGamePlayerStore.setState(useAvgGamePlayerStore.getInitialState(), true)
   host.remove(); localStorage.clear(); vi.useRealTimers(); vi.restoreAllMocks()
+})
+
+it('switches visible reader failures without changing dialogue or advancing the reader', async () => {
+  const pkg = nativePackage()
+  await mount(4000, pkg)
+  const error = new ProjectCopyError('/source_0af1440a7919f0e09a955f2d', '[avg] 正式 AVG 存档缺少 Build/Release 可玩来源')
+  await act(async () => useAvgGamePlayerStore.setState({ error }))
+  try {
+    for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+      await act(async () => { expect(await changeLanguage(locale)).toBe(true) })
+      expect(host.querySelector('.avg-alert')?.textContent).toBe(error.formatNative(locale))
+      expect(host.querySelector('.avg-dialogue p')?.textContent).toBe(pkg.narrative.beats![0].text)
+    }
+    await act(async () => useAvgGamePlayerStore.setState({ error: 'external · 原始' }))
+    expect(host.querySelector('.avg-alert')?.textContent).toBe('external · 原始')
+    expect(reach).not.toHaveBeenCalled()
+  } finally { await act(async () => { await changeLanguage('zh-CN') }) }
 })
 
 describe('SFQA-104 actual AVG player auto-reading timer', () => {

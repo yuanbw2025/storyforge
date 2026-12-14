@@ -1,3 +1,4 @@
+import { projectUiFailure, type ProjectUiMessage } from '../i18n/project-message-state'
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { commitAvgVoiceCommandV1 } from '../lib/avg/runtime-api'
 import { commitAvgOnceAudioCommandV1 } from '../lib/avg/runtime-api'
@@ -16,12 +17,12 @@ import { resolveProductRuntimeSource } from '../lib/product-production/preview-s
 import type { AvgPlayableRuntimePackage, ProductMediaResolverV1, ProductRelease, AnyProductRuntimePackage, ProductRuntimeCheckpoint, ProductRuntimeEvent, ProductRuntimeState, ProductRuntimeSession, WorkspaceScope } from '../lib/types'
 import { EMPTY_PRODUCT_RUNTIME_STATE } from '../lib/types'
 
-export interface AvgLibraryItem { release: ProductRelease; manifest: AvgPlayableRuntimePackage | null; error: string }
+export interface AvgLibraryItem { release: ProductRelease; manifest: AvgPlayableRuntimePackage | null; error: ProjectUiMessage }
 interface AvgGamePlayerState {
   scope: WorkspaceScope | null; worldGroupId: number | null; releases: AvgLibraryItem[]; sessions: ProductRuntimeSession[]
   selectedSessionId: number | null; events: ProductRuntimeEvent[]; checkpoints: ProductRuntimeCheckpoint[]; runtimeState: ProductRuntimeState
   selectedManifest: AvgPlayableRuntimePackage | null; selectedMediaResolver: ProductMediaResolverV1 | null
-  selectedSourceSessionId: number | null; speakerNames: Record<string, string>; loading: boolean; busy: boolean; error: string
+  selectedSourceSessionId: number | null; speakerNames: Record<string, string>; loading: boolean; busy: boolean; error: ProjectUiMessage
   load(scope: WorkspaceScope, worldGroupId: number | null, openLibrary?: boolean): Promise<void>; select(id: number | null): Promise<void>
   start(releaseId: number, title?: string): Promise<number>; reachBeat(beatKey: string): Promise<void>; choose(choiceKey: string): Promise<void>
   voiceCommand(input: { lineKey: string; visit: number; expectedSessionId?:number } & ({ type: 'start' } | { type: 'observe'; generation: string; outcome: typeof AVG_VOICE_OUTCOMES_V1[number]; reason: string; playedMs: number })): Promise<string>
@@ -45,7 +46,7 @@ async function library(scope: WorkspaceScope): Promise<AvgLibraryItem[]> {
   })
   return Promise.all(rows.map(async release => {
     try { await assertProductReleaseUnchanged(release.id!); return { release, manifest: parseAvgProductReleaseManifest(release.manifestJson), error: '' } }
-    catch (error) { return { release, manifest: null, error: error instanceof Error ? error.message : String(error) } }
+    catch (error) { return { release, manifest: null, error: projectUiFailure(error) } }
   }))
 }
 
@@ -134,7 +135,7 @@ export const useAvgGamePlayerStore = create<AvgGamePlayerState>((set, get) => {
     if(get().loading)throw new SfProjectCopyError("/source_c8092c7dd95b8721bfc2b98b", '[avg] 当前存档正在读取，请等待完成')
     const context=owner(),request=++actionRequest
     set({busy:true,error:''})
-    try{await fn(context)}catch(error){if(isCurrentOwner(context))set({error:error instanceof Error?error.message:String(error)});throw error}
+    try{await fn(context)}catch(error){if(isCurrentOwner(context))set({error:projectUiFailure(error)});throw error}
     finally{if(request===actionRequest&&isCurrentOwner(context))set({busy:false})}
   }
   // Simultaneously due channels share one CAS state. Serialize their original
@@ -157,7 +158,7 @@ export const useAvgGamePlayerStore = create<AvgGamePlayerState>((set, get) => {
       if(changed||openLibrary){clearSource();set({sessions:[],releases:[],selectedSessionId:null,busy:false})}
       set({scope:{...scope},worldGroupId,loading:true,busy:false,error:''})
       const context=owner()
-      try{await reload(openLibrary?null:undefined,context)}catch(error){if(isCurrentOwner(context))set({error:error instanceof Error?error.message:String(error)})}
+      try{await reload(openLibrary?null:undefined,context)}catch(error){if(isCurrentOwner(context))set({error:projectUiFailure(error)})}
       finally{if(request===viewRequest&&isCurrentOwner(context))set({loading:false})}
     },
     select: async id => {
@@ -165,7 +166,7 @@ export const useAvgGamePlayerStore = create<AvgGamePlayerState>((set, get) => {
       const request=++viewRequest,context=owner()
       clearSource();set({selectedSessionId:id,loading:true,busy:false,error:''})
       try{if(id!=null)await details(id,context)}
-      catch(error){if(request===viewRequest&&isCurrentOwner(context))set({selectedSessionId:null,error:error instanceof Error?error.message:String(error)});throw error}
+      catch(error){if(request===viewRequest&&isCurrentOwner(context))set({selectedSessionId:null,error:projectUiFailure(error)});throw error}
       finally{if(request===viewRequest&&isCurrentOwner(context))set({loading:false})}
     },
     start: async (releaseId, title) => { let id = 0; await act(async context => { const item = get().releases.find(row => row.release.id === releaseId); if (!item?.manifest) throw new SfProjectCopyError("/source_142c8b404cbee9100065e479", '[avg] 请选择有效发布'); const session = await createAvgGameInstance({ scope: context.scope, productReleaseId: releaseId, title: title || `${item.manifest.definition.title} · 新游戏`, worldGroupId: context.worldGroupId }); id = session.id!; await ensureAutomaticCheckpoint(id); await reload(id,context) }); return id },

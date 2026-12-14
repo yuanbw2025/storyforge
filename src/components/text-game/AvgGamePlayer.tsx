@@ -1,5 +1,6 @@
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
-import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
+import { useTranslation } from '../../i18n'
+import { projectUiMessageText, renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfProjectCopy5 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4, useProjectCopy as useSfProjectCopy4 } from "../../i18n/project-copy-react"
@@ -93,6 +94,7 @@ export default function AvgGamePlayer(props: { project: Project; scope: Workspac
 
   const {onSessionChanged}=props
   const store = useAvgGamePlayerStore()
+  const { lang } = useTranslation()
   const dialog = useDialog()
   const [prefs, setPrefs] = useState(loadAvgReaderPreferencesV1)
   useEffect(() => saveAvgReaderPreferencesV1(prefs), [prefs])
@@ -369,7 +371,7 @@ export default function AvgGamePlayer(props: { project: Project; scope: Workspac
       <h2>{catalogRelease ? <SfProjectMessage2 id="/source_2674c80642ac88d35235e1dc" /> : <SfProjectMessage2 id="/source_f4de57609b8532a2cd6e9192" />}</h2>
       <p>{catalogRelease ? <SfProjectMessage2 id="/source_5067d772ab0b1322cb5777f5" /> : <SfProjectMessage2 id="/source_1566518e51fb16cfbfe618c7" />}</p>
       {store.loading&&<p role="status"><SfProjectMessage id="/source_e400c4f624fbd88d487f7c58" /></p>}
-      {store.error && <div role="alert" className="avg-alert">{store.error}</div>}
+      {store.error && <div role="alert" className="avg-alert">{projectUiMessageText(store.error, lang)}</div>}
       {catalogRelease ? <section className="textgame-title-page avg-game-title-page" aria-label={sfProjectCopy.text("/source_e1704859d3b32c03fdee1ba0")}>
         <button type="button" className="textgame-catalog-back" onClick={() => setCatalogReleaseId(null)}><SfProjectMessage id="/source_b228ca6de25aa1b1ed12d736" params={{p0: (<ArrowLeft />)}} /></button>
         <div className="textgame-title-art" aria-hidden="true"><BookOpen /><span><SfProjectMessage id="/source_7b35c631447d6e34f142141e" params={{p0: (<br />)}} /></span></div>
@@ -378,7 +380,7 @@ export default function AvgGamePlayer(props: { project: Project; scope: Workspac
           <h3>{catalogRelease.manifest?.definition.title ?? catalogRelease.release.label}</h3>
           <p>{catalogRelease.manifest?.definition.description || <SfProjectMessage2 id="/source_62607cc0868a3b560ce12cd5" />}</p>
           {catalogRelease.manifest && <div className="textgame-title-stats"><span><SfProjectMessage id="/source_e09255d7737cdc4fd9c18385" params={{p0: (catalogRelease.manifest.narrative.nodes.length)}} /></span><span><SfProjectMessage id="/source_df05ce6b32ef9b2a961fc980" params={{p0: (catalogRelease.manifest.narrative.beats.length)}} /></span><span><SfProjectMessage id="/source_5178f821003b2b0e43a3bc82" params={{p0: (avgRuntimeStage(catalogRelease.manifest)!.assets.length)}} /></span><span><SfProjectMessage id="/source_91ffe570d38db9a9e8cc7972" params={{p0: (avgRuntimeStage(catalogRelease.manifest)!.cues.length)}} /></span></div>}
-          {catalogRelease.error ? <small>{catalogRelease.error}</small> : <div className="textgame-title-actions"><button type="button" className="textgame-start" disabled={!catalogRelease.manifest || store.busy} onClick={() => void run(() => store.start(catalogRelease.release.id!))}><SfProjectMessage id="/source_cb7335ebeff8054e6143c012" params={{p0: (<Plus />)}} /></button>{store.sessions.find(session => session.productReleaseId === catalogRelease.release.id) && <button type="button" onClick={() => void store.select(store.sessions.find(session => session.productReleaseId === catalogRelease.release.id)!.id!)}><SfProjectMessage id="/source_18570be4462a0b9158bc5e51" params={{p0: (<Save />)}} /></button>}</div>}
+          {catalogRelease.error ? <small>{projectUiMessageText(catalogRelease.error, lang)}</small> : <div className="textgame-title-actions"><button type="button" className="textgame-start" disabled={!catalogRelease.manifest || store.busy} onClick={() => void run(() => store.start(catalogRelease.release.id!))}><SfProjectMessage id="/source_cb7335ebeff8054e6143c012" params={{p0: (<Plus />)}} /></button>{store.sessions.find(session => session.productReleaseId === catalogRelease.release.id) && <button type="button" onClick={() => void store.select(store.sessions.find(session => session.productReleaseId === catalogRelease.release.id)!.id!)}><SfProjectMessage id="/source_18570be4462a0b9158bc5e51" params={{p0: (<Save />)}} /></button>}</div>}
         </div>
       </section> : <>
         <div className="textgame-catalog-heading"><span><SfProjectMessage id="/source_b8eb5f068cafa8dbc2d17751" /></span><small><SfProjectMessage id="/source_f7bafb3fceda18657865a598" params={{p0: (catalog.length)}} /></small></div>
@@ -421,7 +423,7 @@ export default function AvgGamePlayer(props: { project: Project; scope: Workspac
           </details>
         </nav>
       </header>
-      {store.error && <div role="alert" className="avg-alert">{store.error}</div>}
+      {store.error && <div role="alert" className="avg-alert">{projectUiMessageText(store.error, lang)}</div>}
       <div className="avg-audio-transports" role="group" aria-label={sfProjectCopy.text("/source_9709e1a83221f1f70a76481c")} onClick={event => event.stopPropagation()}>
         {visualStage?.activeAudio.filter(audio => !nativeReading || audio.channel !== 'voice').map(audio => {
           const src = mediaUrls[audio.assetKey]
