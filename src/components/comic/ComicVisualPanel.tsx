@@ -3,6 +3,8 @@ import { comicDialogNoticeV1 } from '../../i18n/comic-ui'
 import { getLang, useTranslation } from '../../i18n'
 
 import { comicUiTextV1 } from '../../i18n/comic-ui'
+import { comicChoiceLabelsV1 } from '../../i18n/comic-choice-labels'
+import ComicGalleryItem from './ComicGalleryItem'
 import { nanoid } from 'nanoid'
 import { Check, ImagePlus, Plus, Save, Sparkles, Trash2 } from 'lucide-react'
 import type {
@@ -74,7 +76,8 @@ export default function ComicVisualPanel({
   removeAsset,
   act,
 }: Props) {
-  useTranslation()
+  const { lang } = useTranslation()
+  const kindLabels = comicChoiceLabelsV1(lang)
 
   const dialog = useDialog()
   const selectedReference = selectedSubject?.selectedMediaAssetKey
@@ -112,7 +115,7 @@ export default function ComicVisualPanel({
             className={subject.id === selectedSubjectId ? 'active' : ''}
             onClick={() => setSelectedSubjectId(subject.id!)}
           >
-            <span><strong>{subject.label}</strong><small>{subject.kind}</small></span>
+            <span><strong>{subject.label}</strong><small>{kindLabels[subject.kind]}</small></span>
             <em>{subject.status === 'locked' ? comicUiTextV1(getLang(), 'msg_56cee90958') : subject.status === 'reviewed' ? comicUiTextV1(getLang(), 'msg_28b7978380') : comicUiTextV1(getLang(), 'msg_2a2fd29bd2')}</em>
             {subject.selectedMediaAssetKey && <Check />}
           </button>
@@ -148,7 +151,7 @@ export default function ComicVisualPanel({
                 locationRefKey: null,
               })}
             >
-              {['character', 'location', 'prop', 'style'].map((value) => <option key={value}>{value}</option>)}
+              {['character', 'location', 'prop', 'style'].map((value) => <option key={value} value={value}>{kindLabels[value]}</option>)}
             </select>
           </label>
           <label>
@@ -238,16 +241,13 @@ export default function ComicVisualPanel({
         {selectedSubject && (
           <div className="comic-gallery subject">
             {subjectAssets.map((asset) => (
-              <article key={asset.stableKey} className={selectedSubject.selectedMediaAssetKey === asset.stableKey ? 'selected' : ''}>
-                {assetUrls[asset.stableKey]
-                  ? <img src={assetUrls[asset.stableKey]} alt={comicUiTextV1(getLang(), 'msg_91a91fec83', { p0: String(selectedSubject.label) })} />
-                  : <div>{comicUiTextV1(getLang(), 'msg_30883c0103')}</div>}
-                <small>{asset.origin} · {asset.quality.width}×{asset.quality.height}</small>
-                <footer>
-                  <button onClick={() => selectAsset(asset, true)}><Check />{comicUiTextV1(getLang(), 'msg_ecf4837014')}</button>
-                  <button onClick={() => void removeAsset(asset)}><Trash2 /></button>
-                </footer>
-              </article>
+              <ComicGalleryItem key={asset.stableKey} asset={asset} selectedKey={selectedSubject.selectedMediaAssetKey}
+                preview={assetUrls[asset.stableKey]
+                  ? <img src={assetUrls[asset.stableKey]} alt={comicUiTextV1(lang, 'msg_91a91fec83', { p0: String(selectedSubject.label) })} />
+                  : <div>{comicUiTextV1(lang, 'msg_30883c0103')}</div>}>
+                <button onClick={() => selectAsset(asset, true)}><Check />{comicUiTextV1(lang, 'msg_ecf4837014')}</button>
+                <button aria-label={comicUiTextV1(lang, 'msg_2f9daa8289')} onClick={() => void removeAsset(asset)}><Trash2 /></button>
+              </ComicGalleryItem>
             ))}
           </div>
         )}

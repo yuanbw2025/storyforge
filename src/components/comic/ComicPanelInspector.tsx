@@ -2,6 +2,7 @@ import { getLang, useTranslation } from '../../i18n'
 import type { LangCode } from '../../i18n/catalog'
 import { comicUiTextV1 } from '../../i18n/comic-ui'
 import ComicFields from './ComicFields'
+import ComicGalleryItem from './ComicGalleryItem'
 import { nanoid } from 'nanoid'
 import { Check, ImagePlus, Merge, Plus, RefreshCw, Save, Scissors, Sparkles, Trash2, X } from 'lucide-react'
 import type {
@@ -94,7 +95,8 @@ export default function ComicPanelInspector({
   removeAsset,
   act,
 }: Props) {
-  useTranslation()
+  const { lang } = useTranslation()
+  const frameLabels = { x: 'X', y: 'Y', width: comicUiTextV1(lang, 'msg_3b730da0ad'), height: comicUiTextV1(lang, 'msg_968dd036cb') }
 
   if (!editingPanel) return <aside className="comic-inspector"><p>{comicUiTextV1(getLang(), 'msg_3e237e3688')}</p></aside>
 
@@ -120,7 +122,7 @@ export default function ComicPanelInspector({
         <p className="comic-section-hint">{comicUiTextV1(getLang(), 'msg_b7df0212a4')}</p>
         <div className="comic-number-grid">
           {(['x', 'y', 'width', 'height'] as const).map((key) => (
-            <label key={key}>{key}<input type="number" min={0} max={1} step={0.01} value={editingPanel.frame[key]} onChange={(event) => patchPanel({ frame: { ...editingPanel.frame, [key]: Number(event.target.value) } })} /></label>
+            <label key={key}>{frameLabels[key]}<input type="number" min={0} max={1} step={0.01} value={editingPanel.frame[key]} onChange={(event) => patchPanel({ frame: { ...editingPanel.frame, [key]: Number(event.target.value) } })} /></label>
           ))}
         </div>
         <div className="comic-select-grid">
@@ -213,7 +215,7 @@ export default function ComicPanelInspector({
             </div>
             <div className="comic-number-grid">
               {(['x', 'y', 'width', 'height'] as const).map((key) => (
-                <label key={key}>{key}<input type="number" min={0} max={1} step={0.01} value={item.frame[key]} onChange={(event) => patchLettering(index, { frame: { ...item.frame, [key]: Number(event.target.value) } })} /></label>
+                <label key={key}>{frameLabels[key]}<input type="number" min={0} max={1} step={0.01} value={item.frame[key]} onChange={(event) => patchLettering(index, { frame: { ...item.frame, [key]: Number(event.target.value) } })} /></label>
               ))}
             </div>
           </article>
@@ -270,11 +272,11 @@ export default function ComicPanelInspector({
         </div>
         <div className="comic-gallery">
           {panelAssets.map((asset) => (
-            <article key={asset.stableKey} className={editingPanel.selectedMediaAssetKey === asset.stableKey ? 'selected' : ''}>
-              {assetUrls[asset.stableKey] ? <img src={assetUrls[asset.stableKey]} alt={comicUiTextV1(getLang(), 'msg_e866871fe5')} /> : <div>{comicUiTextV1(getLang(), 'msg_30883c0103')}</div>}
-              <small>{asset.origin} · {asset.quality.width}×{asset.quality.height}</small>
-              <footer><button onClick={() => selectAsset(asset)}><Check />{comicUiTextV1(getLang(), 'msg_ecf4837014')}</button><button onClick={() => void removeAsset(asset)}><Trash2 /></button></footer>
-            </article>
+            <ComicGalleryItem key={asset.stableKey} asset={asset} selectedKey={editingPanel.selectedMediaAssetKey}
+              preview={assetUrls[asset.stableKey] ? <img src={assetUrls[asset.stableKey]} alt={comicUiTextV1(lang, 'msg_e866871fe5')} /> : <div>{comicUiTextV1(lang, 'msg_30883c0103')}</div>}>
+              <button onClick={() => selectAsset(asset)}><Check />{comicUiTextV1(lang, 'msg_ecf4837014')}</button>
+              <button aria-label={comicUiTextV1(lang, 'msg_2f9daa8289')} onClick={() => void removeAsset(asset)}><Trash2 /></button>
+            </ComicGalleryItem>
           ))}
         </div>
       </section>

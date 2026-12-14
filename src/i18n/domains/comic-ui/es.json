@@ -811,5 +811,7 @@
   "enumLettering": "Rotulación",
   "enumContinuity": "Continuidad",
   "enumRights": "Derechos de uso",
-  "enumMediaIntegrity": "Integridad de los medios"
+  "enumMediaIntegrity": "Integridad de los medios",
+  "assetGenerated": "Generada por IA",
+  "assetUploaded": "Subida por el autor"
 }

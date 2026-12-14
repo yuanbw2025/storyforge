@@ -222,7 +222,7 @@
 .comic-gallery.subject { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 20px; }
 .comic-gallery article { position: relative; overflow: hidden; border: 1px solid var(--comic-line); border-radius: 8px; background: var(--comic-paper); box-shadow: 0 4px 12px rgba(22,25,29,.05); }
 .comic-gallery article.selected { border: 2px solid #2e8874; box-shadow: 0 0 0 3px rgba(46,136,116,.12); }
-.comic-gallery article.selected::after { position: absolute; top: 7px; right: 7px; padding: 4px 7px; border-radius: 99px; background: #2e8874; color: #fff; content: '当前选用'; font-size: 8px; font-weight: 700; }
+.comic-gallery .comic-selected { position: absolute; top: 7px; right: 7px; max-width: calc(100% - 14px); overflow-wrap: anywhere; padding: 4px 7px; border-radius: 99px; background: #2e8874; color: #fff; font-size: 8px; font-weight: 700; }
 .comic-gallery img,
 .comic-gallery article > div { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; background: #e8e4dc; }
 .comic-gallery img { background: #292e34; }

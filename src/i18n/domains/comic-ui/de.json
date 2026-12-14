@@ -811,5 +811,7 @@
   "enumLettering": "Beschriftung",
   "enumContinuity": "Kontinuität",
   "enumRights": "Nutzungsrechte",
-  "enumMediaIntegrity": "Medienintegrität"
+  "enumMediaIntegrity": "Medienintegrität",
+  "assetGenerated": "KI-generiert",
+  "assetUploaded": "Vom Autor hochgeladen"
 }

@@ -30309,6 +30309,26 @@
       "Integridad de los medios"
     ],
     [
+      "domain:comic-ui",
+      "/assetGenerated",
+      "AI 生成",
+      "AI-generated",
+      "Générée par IA",
+      "KI-generiert",
+      "Generata con IA",
+      "Generada por IA"
+    ],
+    [
+      "domain:comic-ui",
+      "/assetUploaded",
+      "作者上传",
+      "Uploaded by author",
+      "Importée par l’auteur",
+      "Vom Autor hochgeladen",
+      "Caricata dall’autore",
+      "Subida por el autor"
+    ],
+    [
       "domain:community-sharing",
       "/errorReceipt",
       "投稿回执格式无效",

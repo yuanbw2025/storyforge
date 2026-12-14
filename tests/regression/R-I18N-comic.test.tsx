@@ -4,12 +4,14 @@ import { compileComicPanelImagePromptV2, compileComicSubjectReferencePromptV2 } 
 import { act } from 'react'
 import { createRoot,type Root } from 'react-dom/client'
 import { afterEach,beforeEach,expect,it,vi } from 'vitest'
-import { setLang } from '../../src/i18n'
+import { changeLanguage, setLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { prepareComicGenerationLocaleV1 } from '../../src/i18n/comic-generation'
 import { comicProfessionalInstructionV1,generateComicProfessionalCandidateV1,adoptComicProfessionalCandidateV1,readPendingComicProfessionalCandidateV1,type ComicProfessionalStageV1 } from '../../src/lib/comic/durable-production'
 import { defaultComicTargetSpec } from '../../src/lib/comic/authoring'
 import ComicFields from '../../src/components/comic/ComicFields'
+import ComicGalleryItem from '../../src/components/comic/ComicGalleryItem'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import { COMIC_UI_MESSAGES } from '../../src/i18n/comic-ui'
 import { COMIC_DIAGNOSTICS } from '../../src/i18n/comic-diagnostics'
 import { validateMessageCatalogs } from '../../src/i18n/core'
@@ -21,8 +23,33 @@ import legacy from '../fixtures/i18n/comic-legacy-instructions-v1.json'
 Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true})
 let host:HTMLDivElement,root:Root
 const oldUrl=location.href
-beforeEach(async()=>{vi.stubEnv('DEV',true);history.replaceState(null,'','/?i18nPreview=1');setLang('zh-CN');await db.delete();await db.open();host=document.createElement('div');document.body.append(host);root=createRoot(host);vi.stubGlobal('fetch',vi.fn(async()=>{throw Error('UNEXPECTED_COMIC_NETWORK')}))})
+beforeEach(async()=>{vi.stubEnv('DEV',true);history.replaceState(null,'','/');setLang('zh-CN');await db.delete();await db.open();host=document.createElement('div');document.body.append(host);root=createRoot(host);vi.stubGlobal('fetch',vi.fn(async()=>{throw Error('UNEXPECTED_COMIC_NETWORK')}))})
 afterEach(async()=>{await act(async()=>root.unmount());host.remove();db.close();expect(fetch).not.toHaveBeenCalled();setLang('zh-CN');history.replaceState(null,'',oldUrl);vi.unstubAllEnvs();vi.unstubAllGlobals();vi.restoreAllMocks()})
+it('switches selected and unselected gallery captions in place without changing their assets', async () => {
+  const quality = { width: 800, height: 600 }
+  const first = { stableKey: 'asset-1', origin: 'generated', quality } as const
+  const second = { stableKey: 'asset-2', origin: 'uploaded', quality } as const
+  const alt = '原图 {name} / photo'
+  await act(async () => root.render(<div className="comic-gallery">
+    <ComicGalleryItem asset={first} selectedKey={first.stableKey} preview={<img alt={alt} />}>{null}</ComicGalleryItem>
+    <ComicGalleryItem asset={second} selectedKey={first.stableKey} preview={null}>{null}</ComicGalleryItem>
+  </div>))
+  const preview = host.querySelector('img')
+  for (const locale of SUPPORTED_LOCALES) {
+    await act(async () => { await changeLanguage(locale) })
+    expect(host.querySelectorAll('.comic-selected')).toHaveLength(1)
+    expect(host.querySelector('article.selected .comic-selected')?.textContent).toBe(
+      projectCopyTranslator(locale).text('/source_207bcdeeecf9afa63e37a280'))
+    expect(Array.from(host.querySelectorAll('small'), item => item.textContent)).toEqual([
+      COMIC_UI_MESSAGES[locale].assetGenerated + ' · 800×600',
+      COMIC_UI_MESSAGES[locale].assetUploaded + ' · 800×600',
+    ])
+    if (locale !== 'zh-CN') expect(host.textContent).not.toMatch(/\p{Script=Han}|\/source_/u)
+    expect(host.querySelector('img')).toBe(preview)
+    expect(preview?.alt).toBe(alt)
+  }
+}, 25_000)
+
 it('retains every byte of all twelve independently captured legacy instructions',()=>{
   for(const[stage,text]of Object.entries(legacy.instructions))expect(comicProfessionalInstructionV1(stage as ComicProfessionalStageV1)).toBe(text)
 })
@@ -42,7 +69,7 @@ it.each(SUPPORTED_LOCALES)('%s: every complete native stage retains protocol con
 })
 it.each(SUPPORTED_LOCALES)('%s: editable fields translate while preserving exact author leaves and stored enums',async locale=>{
   const value={narrativeFunction:'develop',visualAction:'作者原文 {literal}',sourceUnitKeys:['source.original'],label:'Author label'},changed=vi.fn()
-  await act(async()=>{setLang(locale);root.render(<ComicFields value={value} onChange={changed} options={{sourceUnitKeys:[{value:'source.original',label:'Original source'}]}}/>)})
+  await act(async()=>{await changeLanguage(locale);root.render(<ComicFields value={value} onChange={changed} options={{sourceUnitKeys:[{value:'source.original',label:'Original source'}]}}/>)})
   if(locale!=='zh-CN')expect(host.textContent!.split(value.visualAction).join('')).not.toMatch(/\p{Script=Han}/u)
   expect(host.querySelector<HTMLTextAreaElement>('textarea')?.value).toBe(value.visualAction)
   expect(host.querySelector<HTMLSelectElement>('select')?.value).toBe('develop');expect(changed).not.toHaveBeenCalled()
@@ -61,7 +88,7 @@ it.each(SUPPORTED_LOCALES)('%s: actual source analysis, bounded repair and cold 
   }})
   expect(requests).toHaveLength(2)
   const frozen=JSON.stringify(generated.candidate)
-  setLang(locale==='fr'?'de':'fr');db.close();await db.open()
+  await changeLanguage(locale==='fr'?'de':'fr');db.close();await db.open()
   expect((await readPendingComicProfessionalCandidateV1(created.scope))?.candidate).toEqual(JSON.parse(frozen))
   await adoptComicProfessionalCandidateV1({scope:created.scope,runId:generated.snapshot.run.id})
   expect((await db.adaptationSourceFacts.where('adaptationProjectId').equals(created.adaptation.id!).toArray())[0].statement).toBe('A courier waits.')

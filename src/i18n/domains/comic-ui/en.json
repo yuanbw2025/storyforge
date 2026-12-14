@@ -811,5 +811,7 @@
   "enumLettering": "Lettering",
   "enumContinuity": "Continuity",
   "enumRights": "Usage rights",
-  "enumMediaIntegrity": "Media integrity"
+  "enumMediaIntegrity": "Media integrity",
+  "assetGenerated": "AI-generated",
+  "assetUploaded": "Uploaded by author"
 }
