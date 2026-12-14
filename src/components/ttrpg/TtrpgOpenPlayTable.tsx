@@ -4,7 +4,9 @@ import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captur
 import {projectUiMessageParameter as nativeSfFeedbackParameter} from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
-import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
+import { displayTtrpgOpenContextInspectionV1 } from '../../lib/ttrpg/open-context-inspection'
+import { productProductionText } from '../../i18n/product-production'
+import { useTranslation } from '../../i18n'
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -56,7 +58,7 @@ export default function TtrpgOpenPlayTable(props: TtrpgPlayTablePropsV1) {
  const sfDisplayCopy2=useSfDisplayCopy2()
 const labels: Record<string, string> = { rule: sfDisplayCopy2.text("/source_3fa090cfa7a3d014a6f81e23"), time: sfDisplayCopy2.text("/source_0b4a4274c354d8b61cb1fea4"), mechanics: sfDisplayCopy2.text("/source_551b38b016712aa4ec0d195f"), effect: sfDisplayCopy2.text('/source_6612384e8d72d02cfc541920'), knowledge: sfDisplayCopy2.text("/source_93c99bf321a7594351eb9816"), pressure: sfDisplayCopy2.text("/source_4b2f82ec19fa8db0d05e0da6"), situations: sfDisplayCopy2.text("/source_698a7dcb2ccb075749eaffe0"), terminal: sfDisplayCopy2.text("/source_8dad88612d1e7d9748438e41"), gates: sfDisplayCopy2.text("/source_bff9778eb05318bdd2f63e85"), narration: sfDisplayCopy2.text("/source_089f3552014f5a8d8becb39b"), handoff: sfDisplayCopy2.text("/source_ffff432dd0cad504e609714f") }
 
- const sfDisplayCopy=useSfDisplayCopy()
+  const { lang } = useTranslation()
 
 
   const sfProjectCopy2 = useSfProjectCopy2()
@@ -70,6 +72,7 @@ const labels: Record<string, string> = { rule: sfDisplayCopy2.text("/source_3fa0
   const [draft, setDraft] = useState(''), [costLimit, setCostLimit] = useState('0.10'), [busy, setBusy] = useState(false), [error, setError] = useSfProjectMessageState(''), [notice, setNotice] = useSfProjectMessageState('')
   const [hostingAccepted, setHostingAccepted] = useState(false), [hostingStopping, setHostingStopping] = useState(false)
   const [contextTrace, setContextTrace] = useState<TtrpgOpenTableContextTraceV1>(null)
+  const inspection = contextTrace?.generation === 'p7' ? displayTtrpgOpenContextInspectionV1(contextTrace.inspection, sfProjectCopy) : null
   useEffect(() => { setContextTrace(null) }, [viewerKey, props.session.id, props.state.lastSequence])
   const hostingSignal = useRef<AbortSignal | null>(null)
   const activeViewer = useRef(''), revision = useRef(0), controller = useRef<AbortController | null>(null), live = useRef(true)
@@ -237,12 +240,12 @@ const labels: Record<string, string> = { rule: sfDisplayCopy2.text("/source_3fa0
       <section className="sf-open-table-card"><h2><SfProjectMessage id="/source_f2e7438d2cc2e974ac4b3c7d" /></h2>
         <button disabled={busy} onClick={() => void perform(async () => { const trace = await readTtrpgOpenTableContextTraceV1(input());setContextTrace(trace);if (!trace) setNotice(new SfProjectCopyText("/source_9fd1f9ed601855a389babdaf", '当前身份还没有模型请求记录。')) })}><SfProjectMessage id="/source_090bac33b0e8c306f01704e1" /></button>
         {contextTrace?.generation === 'legacy' && <p><SfProjectMessage id="/source_b9b52cb7e88f1dcadf758122" /></p>}
-        {contextTrace?.generation === 'p7' && <div aria-label={sfProjectCopy.text("/source_30b9035b5b0ec48d9e0f2093")}>{contextTrace.historical && <p><SfProjectMessage id="/source_d60f10de3f903e45933df73c" /></p>}<p><SfProjectMessage id="/source_491e00a3526932bac7caa8f5" params={{p0: (contextTrace.worldTurn), p1: (contextTrace.resourceCount), p2: (contextTrace.contextTokens), p3: (contextTrace.budgetTokens), p4: (contextTrace.triggerCount)}} /></p>
-          <ul>{contextTrace.tiers.filter(tier => tier.tokens > 0 || tier.omitted).map(tier => <li key={tier.tierKey}>{{ rules: getSfHelperCopy().text("/source_9d37250106d50dbceb6051c5"), 'authority-state': sfDisplayCopy.text("/source_dde3bf1877f7c7fa195499ce"), 'active-situations': sfDisplayCopy.text("/source_907e7d52642e1c2222d8f835"), 'known-facts': sfDisplayCopy.text("/source_a33cde8313edcf4c06059797"), 'recent-events': sfDisplayCopy.text("/source_86b62c09e7532777fdb8938b"), 'memory-summary': sfDisplayCopy.text("/source_b967309734beff8881030164"), 'dynamic-injection': sfDisplayCopy.text("/source_4b59d91ece60ff5158c86d12"), flavor: sfDisplayCopy.text("/source_12c33691139790e22d3805dd") }[tier.tierKey]}：{tier.omitted ? <SfProjectMessage2 id="/source_8f9df8aa8d7c0996d6825289" /> : <SfProjectMessage2 id="/source_90f4b548799ffe7d2f81b609" params={{p0: (`${(tier.tokens)}`)}} />}</li>)}</ul>
+        {contextTrace?.generation === 'p7' && inspection && <div aria-label={sfProjectCopy.text("/source_30b9035b5b0ec48d9e0f2093")}>{contextTrace.historical && <p><SfProjectMessage id="/source_d60f10de3f903e45933df73c" /></p>}<p><SfProjectMessage id="/source_491e00a3526932bac7caa8f5" params={{p0: (contextTrace.worldTurn), p1: (contextTrace.resourceCount), p2: (contextTrace.contextTokens), p3: (contextTrace.budgetTokens), p4: (contextTrace.triggerCount)}} /></p>
+          <ul>{contextTrace.tiers.filter(tier => tier.tokens > 0 || tier.omitted).map(tier => <li key={tier.tierKey}>{inspection.tiers[tier.tierKey]}{productProductionText(lang, 'labelSeparator')}{tier.omitted ? <SfProjectMessage2 id="/source_8f9df8aa8d7c0996d6825289" /> : <SfProjectMessage2 id="/source_90f4b548799ffe7d2f81b609" params={{p0: (`${(tier.tokens)}`)}} />}</li>)}</ul>
           <details><summary><SfProjectMessage id="/source_aad49dbc67146b7f8921f96e" /></summary>
-            <ul aria-label={sfProjectCopy.text("/source_17a34f4d84745b1eb42b9bcd")}>{contextTrace.inspection.resources.map(row => <li key={row.label}><SfProjectMessage id="/source_7ebbf9682e2ecad25014cd36" params={{p0: (row.label), p1: (row.category), p2: (row.source), p3: (row.origin), p4: (row.tokens)}} /></li>)}</ul>
-            {contextTrace.inspection.injections.length > 0 && <ul aria-label={sfProjectCopy.text("/source_97c19f11d15ac3aae8bae25d")}>{contextTrace.inspection.injections.map(row => <li key={row.label}>{row.label}：{row.reason}</li>)}</ul>}
-            {contextTrace.inspection.omissions.length > 0 && <ul aria-label={sfProjectCopy.text("/source_74e04df2ad896f46b96c55c6")}>{contextTrace.inspection.omissions.map(row => <li key={row.category}><SfProjectMessage id="/source_244899f4b5e984dba47ab624" params={{p0: (row.category), p1: (row.reason)}} /></li>)}</ul>}
+            <ul aria-label={sfProjectCopy.text("/source_17a34f4d84745b1eb42b9bcd")}>{inspection.resources.map(row => <li key={row.label}><SfProjectMessage id="/source_7ebbf9682e2ecad25014cd36" params={{p0: (row.label), p1: (row.category), p2: (row.source), p3: (row.origin), p4: (row.tokens)}} /></li>)}</ul>
+            {inspection.injections.length > 0 && <ul aria-label={sfProjectCopy.text("/source_97c19f11d15ac3aae8bae25d")}>{inspection.injections.map(row => <li key={row.label}>{row.label}{productProductionText(lang, 'labelSeparator')}{row.reason}</li>)}</ul>}
+            {inspection.omissions.length > 0 && <ul aria-label={sfProjectCopy.text("/source_74e04df2ad896f46b96c55c6")}>{inspection.omissions.map(row => <li key={row.category}><SfProjectMessage id="/source_244899f4b5e984dba47ab624" params={{p0: (row.category), p1: (row.reason)}} /></li>)}</ul>}
           </details>
           <p><SfProjectMessage id="/source_46b818eebf35d86ffdd99118" /></p></div>}
       </section>
