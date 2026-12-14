@@ -1,3 +1,5 @@
+import { getLang, type LangCode } from '../../i18n'
+import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
@@ -228,7 +230,9 @@ export async function readCultivationProgressExtractionBaselineV1(input: {
 
 export function formatCultivationProgressExtractionBaselineV1(
   baseline: CultivationProgressExtractionBaselineV1,
+  locale: LangCode = 'zh-CN',
 ): string {
+  const copy = readPreparedProjectCopy(locale)
   const systems = new Map(baseline.systems.map(system => [system.id, system]))
   const registry = baseline.characters.map(character => {
     const system = systems.get(character.cultivationSystemId)!
@@ -259,50 +263,54 @@ export function formatCultivationProgressExtractionBaselineV1(
     }
   })
   return [
-    '【修炼进度提取登记闭集】',
-    `目标章节：#${baseline.chapter.id} ${baseline.chapter.title}`,
-    `目标世界组：${baseline.chapter.worldGroupId ?? '默认世界'}`,
-    `规范章序 ID：${JSON.stringify(baseline.chapterSequence)}`,
-    `角色、体系、DAG 与既有确认进度：${JSON.stringify(registry)}`,
+    copy.text('/source_302d2e4904ff6de300357ceb'),
+    copy.text('/source_3cc63aeda86df451bbd23b4b', { p0: baseline.chapter.id, p1: baseline.chapter.title }),
+    copy.text('/source_96c7236c1004d61b5142c35e', { p0: baseline.chapter.worldGroupId ?? copy.text('/source_81abc248b5603dda24f19d72') }),
+    copy.text('/source_8d1d53a6d779eff2e224e1c1', { p0: JSON.stringify(baseline.chapterSequence) }),
+    copy.text('/source_5797d328194112a0ee422bab', { p0: JSON.stringify(registry) }),
   ].join('\n')
 }
 
 export async function readCultivationProgressExtractionBaselineContextV1(input: {
+  locale?: LangCode
   scope: WorkspaceScope
   chapterId: number
   worldGroupId: number | null
 }): Promise<string> {
   return formatCultivationProgressExtractionBaselineV1(
-    await readCultivationProgressExtractionBaselineV1(input),
+    await readCultivationProgressExtractionBaselineV1(input), input.locale,
   )
 }
 
 export function buildCultivationProgressExtractionMessagesV1(input: {
   chapterContent: string
   baselineContext: string
+  locale?: LangCode
 }): ChatMessage[] {
+  const copy = readPreparedProjectCopy(input.locale ?? getLang())
   return [
     {
       role: 'system',
-      content: '你是小说修炼进度证据抽取器。只能把目标章节中已经明确发生的真实境界变化映射到登记闭集，不得推测、改写正文或创造 ID。变化类型由系统按 DAG 与规范章序确定，你不得输出 transition。',
+      content: copy.text('/source_44d01aed1b068efe31417d3d'),
     },
     {
       role: 'user',
       content: [
         input.baselineContext,
-        `【目标章节正文】\n${input.chapterContent}`,
-        '只输出严格 JSON 对象：{"events":[...]}。',
-        '每项只允许 characterId,cultivationSystemId,stageId,trigger,quote 五字段；三个 ID 必须取登记闭集中的同一组合。',
-        'quote 必须是目标章节正文中唯一出现、至少 4 字的逐字连续引文，并直接证明角色真实到达该境界。',
-        '临时压制、封印、伪装、跨世界规则削弱、借力、爆发、接近突破、回忆、传闻、计划或仅提境界名都不得输出。',
-        '按正文发生顺序输出；没有可靠变化时输出 {"events":[]}；不得输出 Markdown、解释或额外字段。',
+        copy.text('/source_866de86260d225b089aeb94d', { p0: input.chapterContent }),
+        copy.text('/source_803c580b4a3fdd8e670d27b4'),
+        copy.text('/source_307cdf7bebd905593e011f3d'),
+        copy.text('/source_53ee0fb973b9c5b5caebdffe'),
+        copy.text('/source_ad7780647eab846f37ee3b20'),
+        copy.text('/source_f7858744ec2f0ada5e1301de'),
       ].join('\n\n'),
     },
   ]
 }
 
-export function readCultivationProgressExtractionPromptTemplateSnapshotV1(): ChatMessage[] {
+export function readCultivationProgressExtractionPromptTemplateSnapshotV1(locale: LangCode = getLang()): ChatMessage[] {
   return buildCultivationProgressExtractionMessagesV1({
+    locale,
     chapterContent: '{{CHAPTER_CONTENT}}',
     baselineContext: '{{REGISTERED_BASELINE}}',
   })
@@ -506,11 +514,13 @@ export async function adoptCultivationProgressExtractionAtomicV1(input: {
 }
 
 export function buildCultivationProgressPrompt(args: {
+  locale?: LangCode
   chapterTitle: string
   chapterContent: string
   characters: CharacterBoundary[]
   systems: SystemBoundary[]
 }): ChatMessage[] {
+  const copy = readPreparedProjectCopy(args.locale ?? getLang())
   const systems = new Map(args.systems
     .filter(system => system.id != null)
     .map(system => [system.id!, system]))
@@ -535,22 +545,11 @@ export function buildCultivationProgressPrompt(args: {
   return [
     {
       role: 'system',
-      content: `你是小说修炼进度映射器。只能把正文中已经明确发生的真实境界变化映射到登记闭集，不得推测。
-
-输出严格 JSON，不要 Markdown：
-{"events":[{"characterId":1,"cultivationSystemId":2,"stageId":"stage-id","transition":"enter|advance|regress|switch","trigger":"变化触发或原因","quote":"正文逐字引文"}]}
-
-硬规则：
-1. 三个 ID 只能取登记闭集中的组合，禁止输出名称代替 ID；
-2. quote 必须逐字连续出现在正文，且直接证明角色真实到达该境界；
-3. enter=正文首次可确认的境界；advance=沿 DAG 前进；regress=真实境界倒退；switch=明确改走另一分支；
-4. 临时压制、封印、伪装、跨世界规则削弱、借力、爆发和“接近突破”都不是境界变化；
-5. 同一角色只输出正文明确发生的变化；仅提到境界名、回忆、传闻或计划不得输出；
-6. 没有可靠变化时返回 {"events":[]}，宁缺毋滥。`,
+      content: copy.text('/source_79f2a692b6f54f5c5c39c100'),
     },
     {
       role: 'user',
-      content: `【角色与修炼体系闭集】\n${JSON.stringify(registry)}\n\n【章节】${args.chapterTitle}\n\n【正文】\n${args.chapterContent}\n\n请输出 JSON：`,
+      content: copy.text('/source_2dc18baddc044f915ef11853', { p0: JSON.stringify(registry), p1: args.chapterTitle, p2: args.chapterContent }),
     },
   ]
 }

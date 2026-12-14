@@ -1,3 +1,6 @@
+import type { LangCode } from '../../i18n/catalog'
+import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
+import { referenceDimensionLabel } from '../../i18n/reference-dimensions'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   AnalysisDimension,
@@ -190,46 +193,49 @@ export async function readReferenceDerivedBaselineV1(input: {
   }
 }
 
-function sourceStatement(baseline: ReferenceDerivedBaselineV1): string[] {
+function sourceStatement(baseline: ReferenceDerivedBaselineV1, locale: LangCode): string[] {
+  const copy = readPreparedProjectCopy(locale)
   const run = baseline.run
   return [
-    `作品：${baseline.reference.title}`,
-    `作者：${baseline.reference.author || '未知'}`,
-    `资料类型：${baseline.reference.type}`,
-    `分析版本：v${run.version} / ${run.status} / ${run.depth}`,
-    `来源文件：${run.sourceFilename}`,
-    `来源哈希：${run.fileHash}`,
-    `来源声明：${run.sourceKind} / ${run.usageScope} / ${run.rightsConfirmed ? '已确认' : '未确认'}`,
-    `声明备注：${run.rightsNote || '无'}`,
+    copy.text('/source_b795ec29e6c14f02f76e998f', { p0: baseline.reference.title }),
+    copy.text('/source_3bd2c9fdc49b880fb4f7d7ad', { p0: baseline.reference.author || copy.text('/source_f1632d9b47563ba85c183880') }),
+    copy.text('/source_a88fabb2174f189b8c632263', { p0: baseline.reference.type }),
+    copy.text('/source_fa5d38a1eea6f4b2b365624c', { p0: run.version, p1: run.status, p2: run.depth }),
+    copy.text('/source_7e7f875cc0cffcaf825bdba3', { p0: run.sourceFilename }),
+    copy.text('/source_7347ea9cd39ff7b7a38cf31e', { p0: run.fileHash }),
+    copy.text('/source_32fd1e40e83274119ca0777a', { p0: run.sourceKind, p1: run.usageScope, p2: copy.text(run.rightsConfirmed ? '/source_d91004e5dddcc3c956e39b25' : '/source_aa33a9fb2a56b1b4027c939a') }),
+    copy.text('/source_2da5a87041a46d3a4ec43eb9', { p0: run.rightsNote || copy.text('/source_0193b9e6f777d7fa3d073be9') }),
   ]
 }
 
 /** Exact registered model input. Existing AI-derived outputs are deliberately excluded. */
-export function formatReferenceDerivedBaselineV1(baseline: ReferenceDerivedBaselineV1): string {
+export function formatReferenceDerivedBaselineV1(baseline: ReferenceDerivedBaselineV1, locale: LangCode = 'zh-CN'): string {
+  const copy = readPreparedProjectCopy(locale)
   const body = baseline.input.kind === 'summary'
     ? baseline.input.dimensions.flatMap(dimension => [
-        `【${dimension.label} / ${dimension.dimension}】`,
-        ...dimension.samples.map((sample, index) => `样本 ${index + 1}：${sample}`),
+        `【${referenceDimensionLabel(locale, dimension.dimension)} / ${dimension.dimension}】`,
+        ...dimension.samples.map((sample, index) => copy.text('/source_25370ec945681c8b7b9c31d0', { p0: index + 1, p1: sample })),
         '',
       ])
     : baseline.input.craftTexts.flatMap((craft, index) => [
-        `【人物塑造分析 ${index + 1}】`,
+        copy.text('/source_b3ac20a638a56850f529f32c', { p0: index + 1 }),
         craft,
         '',
       ])
   return [
-    '【参考分析派生 Agent 正式输入基线】',
-    `任务：${baseline.mode === 'summary' ? '生成已读范围综合' : '聚合去重角色卡'}`,
-    ...sourceStatement(baseline),
+    copy.text('/source_3f3ef5f3aadd624689bb5b31'),
+    copy.text('/source_02d902c880cd1a9b3d312f1b', { p0: copy.text(baseline.mode === 'summary' ? '/source_a5b9db40e2bde0d478772be8' : '/source_74e40ea6ce134b664441e1b0') }),
+    ...sourceStatement(baseline, locale),
     '',
     ...body,
   ].join('\n').trimEnd()
 }
 
 export async function readReferenceDerivedBaselineContextV1(input: {
+  locale?: LangCode
   scope: WorkspaceScope
   runId: number
   mode: ReferenceDerivedModeV1
 }): Promise<string> {
-  return formatReferenceDerivedBaselineV1(await readReferenceDerivedBaselineV1(input))
+  return formatReferenceDerivedBaselineV1(await readReferenceDerivedBaselineV1(input), input.locale)
 }

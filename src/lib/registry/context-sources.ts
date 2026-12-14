@@ -3468,6 +3468,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
       const loading = import('../reference-analysis/derived-agent-baseline')
       const { readReferenceDerivedBaselineContextV1 } = await (Dexie.currentTransaction ? Dexie.waitFor(loading) : loading)
       return readReferenceDerivedBaselineContextV1({
+        locale: input.locale,
         scope: input.scope!,
         mode: input.referenceDerivedMode!,
         runId: input.referenceAnalysisRunId!,
@@ -3525,6 +3526,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     requiresChapterId: true,
     requiresWorldGroupId: true,
     read: input => readCultivationProgressExtractionBaselineContextV1({
+      locale: input.locale,
       scope: input.scope!,
       chapterId: input.chapterId!,
       worldGroupId: input.worldGroupId ?? null,
@@ -4090,7 +4092,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     layer: 'L3',
     budgetTokens: null,
     enabled: input => !!input.citedReferenceIds?.length,
-    read: input => buildRefAnalysisContext(input.citedReferenceIds ?? []),
+    read: input => buildRefAnalysisContext(input.citedReferenceIds ?? [], input.locale),
   },
   {
     // FB-5 自适应文风学习:作者文风画像(enabled=true 才注入)。

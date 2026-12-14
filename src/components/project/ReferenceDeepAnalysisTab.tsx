@@ -1,3 +1,5 @@
+import { referenceDimensionLabel } from '../../i18n/reference-dimensions'
+import { useTranslation } from '../../i18n'
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {projectUiMessageParameter as nativeSfFeedbackParameter} from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -28,7 +30,6 @@ import type {
   ReferenceSourceKind,
   ReferenceUsageScope,
 } from '../../lib/types'
-import { DIMENSION_LABELS } from '../../lib/types/reference'
 import {
   cancelRefAnalysisPipeline,
   getActiveRefAnalysisRunId,
@@ -56,6 +57,7 @@ interface Props {
 
 
 export default function ReferenceDeepAnalysisTab({ reference }: Props) {
+  const { lang } = useTranslation()
  const sfDisplayCopy=useSfDisplayCopy()
 const STATUS_LABEL: Record<ReferenceAnalysisRun['status'], string> = {
   analyzing: sfDisplayCopy.text("/source_2a42a666ee64d9729ab26367"),
@@ -372,7 +374,7 @@ const STATUS_LABEL: Record<ReferenceAnalysisRun['status'], string> = {
           <p className="text-text-muted"><SfProjectMessage id="/source_0ee56d54f2e73ec71f1a91f8" params={{p0: (diff.added.length), p1: (diff.changed.length), p2: (diff.removed.length), p3: (diff.unchanged.length)}} /></p>
           {(diff.added.length + diff.changed.length + diff.removed.length) > 0 && (
             <p className="mt-1 text-text-primary">
-              {[...diff.added, ...diff.changed, ...diff.removed].map(dim => DIMENSION_LABELS[dim]).join('、')}
+              {[...diff.added, ...diff.changed, ...diff.removed].map(dim => referenceDimensionLabel(lang, dim)).join(lang === 'zh-CN' ? '、' : ', ')}
             </p>
           )}
         </div>

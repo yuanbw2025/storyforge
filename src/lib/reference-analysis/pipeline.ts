@@ -1,3 +1,6 @@
+import { getLang, type LangCode } from '../../i18n'
+import { isLangCode } from '../../i18n/catalog'
+import { projectCopyTranslator } from '../../i18n/project-copy'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { storeReferenceProgressV1, restoreReferenceProgressV1, type StoredReferenceProgressV1 } from './progress-evidence'
 import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1, type VerifiedAgentRunCheckpointV1 } from '../agent/run/checkpoint'
@@ -532,6 +535,7 @@ async function analyzeChunkDurably(input: ReferenceChunkInput): Promise<RawAnaly
 class PartialReferenceReportError extends Error {}
 
 interface PrivateReferenceProgressV1 {
+  instructionLocale?: LangCode
   kind: 'reference-private-progress-v2'
   rootSourceHash: string
   promptPlanHash: string
@@ -539,6 +543,10 @@ interface PrivateReferenceProgressV1 {
 }
 
 async function dispatchReferenceAttempt(input: ReferenceChunkInput, source: BoundSource, resume?: VerifiedAgentRunCheckpointV1) {
+  const progress = resume?.resumePayload as PrivateReferenceProgressV1 | undefined
+  const locale = resume ? progress?.instructionLocale ?? 'zh-CN' : input.locale ?? getLang()
+  const changed = () => new SfProjectCopyError('/source_928f6da591d573652e9a4f48', '拆书原文或内置指令已变化；旧进度完整保留，未发送后续请求。')
+  if (!isLangCode(locale)) throw changed()
   const scope = source.scope
   const config = { ...useAIConfigStore.getState().config, maxTokens: 0 }
   const metadata = { category: 'reference.analysis', projectId: scope.projectId, contextOverflowPolicy: 'reject' as const,
@@ -548,18 +556,18 @@ async function dispatchReferenceAttempt(input: ReferenceChunkInput, source: Boun
   if (!isAIConfigReady(resolved.config)) throw getAIConfigRequiredError(resolved.config)
   const skill = getAgentSkillV1(PRIVATE_SKILL, 'inspiration')
   const formalEntry = await freezeFormalAIEntryBindingV1(PRIVATE_ENTRY)
-  const assembled = await assembleContext({ scope, projectId: scope.projectId, sourceKeys: [SOURCE],
+  const assembled = await assembleContext({ scope, locale, projectId: scope.projectId, sourceKeys: [SOURCE],
     referenceAnalysisRunId: input.runId, referenceAnalysisChunkIndex: source.chunk.index,
     modelConfig: resolved.config, provider: resolved.config.provider, model: resolved.config.model })
   if (assembled.segments[assembled.included.indexOf(SOURCE)]?.content !== source.chunk.text)
     throw new SfProjectCopyError("/source_ad03b08ec6b62dfe69209a85", '正式来源必须是完整的已确认参考原文。')
   const rootSourceHash = await hashCanonicalValue(source.chunk.text)
-  const promptPlanHash = await hashCanonicalValue({ messages: referenceChunkMessages({ ...input, ref: source.ref, chunk: source.chunk }),
-    global: readReferenceDerivedPromptTemplateSnapshotV1('summary') })
-  const progress = resume?.resumePayload as PrivateReferenceProgressV1 | undefined
+  const copy = projectCopyTranslator(locale)
+  const promptPlanHash = await hashCanonicalValue({ messages: referenceChunkMessages({ ...input, locale, ref: source.ref, chunk: source.chunk }),
+    global: readReferenceDerivedPromptTemplateSnapshotV1('summary', undefined, locale) })
   if (resume && (progress?.kind !== 'reference-private-progress-v2' || progress.rootSourceHash !== rootSourceHash
     || progress.promptPlanHash !== promptPlanHash || progress.state?.version !== 1)) {
-    throw new SfProjectCopyError("/source_928f6da591d573652e9a4f48", '拆书原文或内置指令已变化；旧进度完整保留，未发送后续请求。')
+    throw changed()
   }
   const link = resume ? source.latest! : { chunkIndex: source.chunk.index, ordinal: (source.latest?.ordinal ?? 0) + 1,
     claimKey: crypto.randomUUID(), agentRunId: null }
@@ -567,7 +575,7 @@ async function dispatchReferenceAttempt(input: ReferenceChunkInput, source: Boun
   if (!resume) await writeReferenceChunkRunLinkV1(scope, input.runId, source.chunk, source.latest, link)
   const runtimeBindingHash = await privateBinding(source, link)
   let snapshot = resume?.snapshot ?? await createAgentRunV1({ scope, contract: {
-    version: 1, objective: '已确认本机原文的参考分析', workflowKind: 'read-only-audit',
+    version: 1, objective: copy.text('/source_956909ce8abe72e16f91ff16'), workflowKind: 'read-only-audit',
     scope: { projectId: scope.projectId, worldGroupId: null }, runtimeBindingHash,
     permissions: { contextSourceKeys: [SOURCE], writeTargets: [] },
     executionBindings: [{ stepId: STEP, ...createAgentSkillExecutionBindingV1(skill), formalEntry }],
@@ -599,9 +607,9 @@ async function dispatchReferenceAttempt(input: ReferenceChunkInput, source: Boun
     const stored = await storeReferenceProgressV1({ scope, snapshot, stepId: STEP, completed, globalProgress })
     snapshot = stored.snapshot
     const saved = await createAgentRunCheckpointV1({ scope, runId: snapshot.run.id,
-      resumePayload: { kind: 'reference-private-progress-v2', rootSourceHash, promptPlanHash, state: stored.state } satisfies PrivateReferenceProgressV1 })
+      resumePayload: { kind: 'reference-private-progress-v2', instructionLocale: locale, rootSourceHash, promptPlanHash, state: stored.state } satisfies PrivateReferenceProgressV1 })
     snapshot = saved.snapshot
-    listener.onActivity?.('success', `已保存 ${completed.length} 个原文分批进度${globalProgress ? '及跨范围综合进度' : ''}`)
+    listener.onActivity?.('success', copy.text('/source_696ea91fa6cfade75d117649', { p0: completed.length, p1: globalProgress ? copy.text('/source_f9bcc43159f2b3445a45933d') : '' }))
   }
   if (!resume) await saveProgress()
   try {
@@ -618,7 +626,7 @@ async function dispatchReferenceAttempt(input: ReferenceChunkInput, source: Boun
         currentRequest = request.request
         snapshot = await appendReferenceEvent(scope, snapshot, 'model.requested', { stepId: STEP, attempt: 1,
           bindingHash: await hashCanonicalValue(selectedMessages) })
-        listener.onActivity?.('info', reviewing ? '正在关联跨范围分析；原分批结果完整保留' : `正在细读原文字符 ${selection.start}—${selection.end}/${selection.sourceLength}`)
+        listener.onActivity?.('info', reviewing ? copy.text('/source_72a9823c635f7d96e03d3ff5') : copy.text('/source_faa38e9de3aa3ff30ae875be', { p0: selection.start, p1: selection.end, p2: selection.sourceLength }))
         result = { beforeModelDispatch: result.beforeModelDispatch, onCodexRequestPrepared: async binding => {
           snapshot = await recordCreationNativeRequestV1({ snapshot, request: request.request, binding })
         } }
@@ -637,8 +645,8 @@ async function dispatchReferenceAttempt(input: ReferenceChunkInput, source: Boun
       completed,
       onCheckpoint: async answers => { completed = answers; await saveProgress() },
       inputLimit: referenceServiceInputLimit(resolved.config),
-      messages: selection => referenceChunkMessages({ ...input, ref: source.ref,
-        chunk: { ...source.chunk, text: referenceSelectionContextV1(selection) } }),
+      messages: selection => referenceChunkMessages({ ...input, locale, ref: source.ref,
+        chunk: { ...source.chunk, text: referenceSelectionContextV1(selection, locale) } }),
       invoke,
     })
     if (answers.length === 1) raw = answers[0].raw
@@ -649,7 +657,7 @@ async function dispatchReferenceAttempt(input: ReferenceChunkInput, source: Boun
         for (const [key, value] of Object.entries(report)) {
           if (key === 'rawExcerpt') continue
           if (typeof value !== 'string') throw new SfProjectCopyError("/source_a36193d48809f731263b1850", '分批结果字段必须为字符串。')
-          combined[key] = (combined[key] ?? '') + `【原文范围 ${answer.selection.start}—${answer.selection.end}】\n${value}\n`
+          combined[key] = copy.text('/source_4f1ac5c309adab2f38d3761f', { p0: combined[key] ?? '', p1: answer.selection.start, p2: answer.selection.end, p3: value })
         }
       }
       reviewing = true
@@ -659,18 +667,18 @@ async function dispatchReferenceAttempt(input: ReferenceChunkInput, source: Boun
         const quote = verifiedRawExcerpt(report.rawExcerpt, answer.selection.part)
         return quote ? [quote] : []
       })
-      const globalRaw = await reviewReferenceAcrossBatchesV1({ answers, invoke,
+      const globalRaw = await reviewReferenceAcrossBatchesV1({ answers, invoke, locale,
         resume: restored.globalProgress,
         checkpoint: saveProgress,
         inputLimit: referenceServiceInputLimit(resolved.config),
-        messages: selection => buildReferenceCrossRangeMessagesV1(selection, keys),
+        messages: selection => buildReferenceCrossRangeMessagesV1(selection, keys, locale),
       })
       input.signal?.throwIfAborted()
       const global = JSON.parse(globalRaw) as Record<string, unknown>
       if (Object.keys(global).sort().join('|') !== [...keys].sort().join('|') || !Object.values(global).every(value => typeof value === 'string' && value.trim()))
         throw new SfProjectCopyError("/source_e4025b9ba30ee28da62c0871", '分批分析的跨范围综合协议无效；所有原回答已保留。')
-      for (const key of keys) combined[key] = `【跨范围综合，基于二手分析】\n${global[key]}\n【完整分批分析】\n${combined[key]}`
-      if (excerpts.length) combined.rawExcerpt = `【多处逐字引用；各段分别核实，非连续原文】\n\n${excerpts.join('\n\n')}`
+      for (const key of keys) combined[key] = copy.text('/source_b40b4facf7cb3ea3d34b1d0d', { p0: String(global[key]), p1: combined[key] })
+      if (excerpts.length) combined.rawExcerpt = copy.text('/source_a566b05f455b81d453349712', { p0: excerpts.join('\n\n') })
       raw = JSON.stringify(combined)
       delete result.finishReason
       const parts = answers.map(answer => ({ start: answer.selection.start, end: answer.selection.end,

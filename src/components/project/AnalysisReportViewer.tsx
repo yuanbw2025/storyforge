@@ -1,3 +1,4 @@
+import { referenceDimensionLabel } from '../../i18n/reference-dimensions'
 import { renderProjectUiMessage } from '../../i18n/project-message-state'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {useTranslation as useSfHelperLocale} from "../../i18n"
@@ -272,7 +273,7 @@ function ReferenceDerivedCandidatePanel({
   onRetry: () => void
   onAbandon: () => void
 }) {
-  useSfHelperLocale()
+  const { lang } = useSfHelperLocale()
 
   if (!lane.candidate && lane.unsafeRunId == null && !lane.message) return null
   const label = mode === 'summary' ? getSfHelperCopy().text("/source_6dc3f863ceff95f51ea09dab") : getSfHelperCopy().text("/source_614bec60246ddf93314a2c7b")
@@ -300,7 +301,7 @@ function ReferenceDerivedCandidatePanel({
         <div className="space-y-2 max-h-72 overflow-y-auto">
           {Object.entries(preview as Record<string, unknown>).map(([key, value]) => (
             <div key={key} className="rounded-lg border border-border/40 bg-bg-surface p-2">
-              <div className="text-[10px] text-amber-400 mb-1">{DIMENSION_LABELS[key as AnalysisDimension] ?? key}</div>
+              <div className="text-[10px] text-amber-400 mb-1">{Object.prototype.hasOwnProperty.call(DIMENSION_LABELS, key) ? referenceDimensionLabel(lang, key as AnalysisDimension) : key}</div>
               <p className="text-xs text-text-primary whitespace-pre-wrap">{String(value)}</p>
             </div>
           ))}
@@ -433,6 +434,7 @@ function MergedView({
 }
 
 function DimensionSection({ dim }: { dim: MergedDimension }) {
+  const { lang } = useSfHelperLocale()
   const [expanded, setExpanded] = useState(true)
   const [showAll, setShowAll] = useState(false)
   const displayItems = showAll ? dim.items : dim.items.slice(0, 5)
@@ -446,7 +448,7 @@ function DimensionSection({ dim }: { dim: MergedDimension }) {
       >
         {expanded ? <ChevronDown className="w-4 h-4 text-text-muted" /> : <ChevronRight className="w-4 h-4 text-text-muted" />}
         <span className={`text-sm font-semibold ${DIM_COLORS[dim.dimension] || 'text-text-primary'}`}>
-          {dim.label}
+          {referenceDimensionLabel(lang, dim.dimension)}
         </span>
         <span className="text-xs text-text-muted ml-auto"><SfProjectMessage id="/source_9c36867c2b56304c7c69aa03" params={{p0: (dim.items.length)}} /></span>
       </button>
@@ -515,6 +517,7 @@ function AICharacterCard({ card }: { card: AIMergedCharacter }) {
 // ── 分块视图 ─────────────────────────────────────────────────
 
 function ChunkListView({ chunks, isHistorical }: { chunks: ReferenceChunkAnalysis[]; isHistorical: boolean }) {
+  const { lang } = useSfHelperLocale()
   const sorted = useMemo(() => [...chunks].sort((a, b) => a.chunkIndex - b.chunkIndex), [chunks])
   const [selectedChunk, setSelectedChunk] = useState(0)
 
@@ -560,7 +563,7 @@ function ChunkListView({ chunks, isHistorical }: { chunks: ReferenceChunkAnalysi
             <div key={dim} className="border border-border/40 rounded-lg overflow-hidden">
               <div className="px-3 py-2">
                 <span className={`text-xs font-medium ${DIM_COLORS[dim] || 'text-text-muted'}`}>
-                  {DIMENSION_LABELS[dim]}
+                  {referenceDimensionLabel(lang, dim)}
                 </span>
               </div>
               <div className="px-3 pb-3 text-sm text-text-primary leading-relaxed whitespace-pre-wrap">

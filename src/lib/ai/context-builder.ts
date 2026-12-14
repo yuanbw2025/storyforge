@@ -1,3 +1,5 @@
+import { referenceDimensionLabel } from '../../i18n/reference-dimensions'
+import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
 import { translateRegisteredContextSource, type RegisteredContextTranslator, type RegisteredContextKey } from '../../i18n/registered-context-source'
 import { formatWorldviewBlock, formatStoryCoreBlock } from './world-foundation-context-text'
 import { selectReferenceMethods } from '../reference-analysis/context-selection'
@@ -7,7 +9,7 @@ import type { LangCode } from '../../i18n/catalog'
 import { outlineRulesGenerationTranslator, outlineRulesPovLabel, outlineRulesCharacterDimensionLabel, outlineRulesCharacterAxes } from '../../i18n/outline-rules-generation-source'
 import type { HistoricalKeyword, HistoricalKeywordCategory } from '../types/history'
 import { KEYWORD_CATEGORY_LABELS } from '../types/history'
-import { DIMENSION_LABELS, ANALYSIS_DIMENSIONS } from '../types/reference'
+import { ANALYSIS_DIMENSIONS } from '../types/reference'
 import {
   getActiveReferenceAnalysisRun,
   getReferenceAnalysisRunChunks,
@@ -199,7 +201,8 @@ export function filterActiveCharacters(characters: Character[], currentChapterId
  * 构建"引用手法"上下文 —— 从已分析的参考作品中提取方法论注入 AI prompt。
  * 将每个维度的分析结论合并、去重、精简，形成可操作的创作指导。
  */
-export async function buildRefAnalysisContext(refIds: number[]): Promise<string> {
+export async function buildRefAnalysisContext(refIds: number[], locale: LangCode = 'zh-CN'): Promise<string> {
+  const copy = readPreparedProjectCopy(locale)
   if (!refIds.length) return ''
 
   const parts: string[] = []
@@ -227,13 +230,13 @@ export async function buildRefAnalysisContext(refIds: number[]): Promise<string>
     } catch { /* Historical invalid summary: fall back to this run's chunks. */ }
     const byDimension = ANALYSIS_DIMENSIONS.map(dim => {
       const adopted = summary[dim]
-      const header = `【${ref.title} · v${activeRun.version} · ${DIMENSION_LABELS[dim]}】`
-      if (typeof adopted === 'string' && adopted.trim()) return [`${header}\n已采纳综合（分析解释，非原文）：${adopted.trim()}`]
+      const header = `【${ref.title} · v${activeRun.version} · ${referenceDimensionLabel(locale, dim)}】`
+      if (typeof adopted === 'string' && adopted.trim()) return [copy.text('/source_2919eb3fb058cf96d0d8b087', { p0: header, p1: adopted.trim() })]
       return [...chunks].sort((a, b) => a.chunkIndex - b.chunkIndex)
         .flatMap(chunk => {
           const value = chunk[dim]?.trim()
           return value && value !== '本块未涉及'
-            ? [`${header} 块 ${chunk.chunkIndex + 1}${chunk.label ? ` · ${chunk.label}` : ''}\n${value}`]
+            ? [copy.text('/source_538d62718a82341c99276c2c', { p0: header, p1: chunk.chunkIndex + 1, p2: chunk.label ? ` · ${chunk.label}` : '', p3: value })]
             : []
         })
     })
@@ -243,7 +246,7 @@ export async function buildRefAnalysisContext(refIds: number[]): Promise<string>
     }
   }
 
-  return selectReferenceMethods(parts)
+  return selectReferenceMethods(parts, locale)
 }
 
 /** 构建世界观各维度已有内容（用于 AI 生成时做参考） */

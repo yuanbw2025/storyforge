@@ -1,3 +1,6 @@
+import { getLang, type LangCode } from '../../../i18n'
+import { isLangCode } from '../../../i18n/catalog'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../../i18n/project-copy'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { storeReferenceProgressV1, restoreReferenceProgressV1, type StoredReferenceProgressV1 } from '../../reference-analysis/progress-evidence'
@@ -46,6 +49,7 @@ export const REFERENCE_DERIVED_CONTEXT_SOURCE_KEYS_V1 = ['referenceDerivedBaseli
 type RunAI = (messages: ChatMessage[]) => Promise<string>
 
 export interface ReferenceDerivedRequestV1 {
+  instructionLocale?: LangCode
   mode: ReferenceDerivedModeV1
   runId: number
 }
@@ -186,7 +190,7 @@ function contextInput(assembled: Awaited<ReturnType<typeof assembleContext>>) {
 
 function registeredBaselineSegment(assembled: Awaited<ReturnType<typeof assembleContext>>): string {
   const evidence = assembled.sourceEvidence?.find(item => item.key === 'referenceDerivedBaseline')
-  const segment = assembled.segments.find(item => item.label === '参考分析派生 Agent 正式输入基线')
+  const segment = assembled.segments[assembled.included.indexOf('referenceDerivedBaseline')]
   if (!segment || evidence?.status !== 'included' || evidence.delivery !== 'full') {
     throw new SfProjectCopyError("/source_a2fe1e1242c4496990024340", '参考派生 Agent 正式 baseline 未无损进入 Context Gateway。')
   }
@@ -198,9 +202,11 @@ async function prepareInput(
   request: ReferenceDerivedRequestV1,
   modelConfig?: AIConfig,
 ): Promise<PreparedReferenceDerivedInputV1> {
+  const locale = request.instructionLocale ?? 'zh-CN'
   const [baseline, assembled] = await Promise.all([
     readReferenceDerivedBaselineV1({ scope, runId: request.runId, mode: request.mode }),
     assembleContext({
+      locale,
       projectId: scope.projectId,
       scope,
       referenceDerivedMode: request.mode,
@@ -209,11 +215,12 @@ async function prepareInput(
       modelConfig,
     }),
   ])
-  if (registeredBaselineSegment(assembled) !== formatReferenceDerivedBaselineV1(baseline)) {
+  if (registeredBaselineSegment(assembled) !== formatReferenceDerivedBaselineV1(baseline, locale)) {
     throw new SfProjectCopyError("/source_4a17ad1fcab5d0cdc99ac677", '参考派生 Agent 登记 baseline 在读取期间变化；未调用模型，请重试。')
   }
-  const template = readReferenceDerivedPromptTemplateV1(request.mode)
+  const template = readReferenceDerivedPromptTemplateV1(request.mode, locale)
   const messages = buildReferenceDerivedMessagesV1({
+    locale,
     mode: request.mode,
     registeredContext: assembled.text,
     summaryKeys: baseline.input.kind === 'summary' ? baseline.input.dimensions.map(d => d.dimension) : undefined,
@@ -230,7 +237,7 @@ async function prepareInput(
     originalReferenceOutputHash: await hashAdoptFieldValueV1(referenceOutputValue(baseline)),
     assembled,
     contextInputHash: await hashCanonicalValue(contextInput(assembled)),
-    promptTemplateHash: await hashCanonicalValue(readReferenceDerivedPromptTemplateSnapshotV1(request.mode, template)),
+    promptTemplateHash: await hashCanonicalValue(readReferenceDerivedPromptTemplateSnapshotV1(request.mode, template, locale)),
     promptHash: await hashCanonicalValue(messages),
     messages,
   }
@@ -252,11 +259,12 @@ async function append(
 }
 
 function contract(scope: WorkspaceScope, request: ReferenceDerivedRequestV1) {
+  const copy = projectCopyTranslator(request.instructionLocale ?? 'zh-CN')
   const skill = getAgentSkillV1(skillId(request.mode), 'inspiration')
   const field = outputField(request.mode)
   return {
     version: 1 as const,
-    objective: `为参考分析版本 ${request.runId} 生成可确认的${request.mode === 'summary' ? '已读范围综合' : '角色聚合卡'}`,
+    objective: copy.text('/source_5cc380961749b158adfc2a21', { p0: request.runId, p1: copy.text(request.mode === 'summary' ? '/source_6dc3f863ceff95f51ea09dab' : '/source_1e13b8f4021aafcf64cbb50a') }),
     workflowKind: 'generate-verify-revise' as const,
     scope: { projectId: scope.projectId, worldGroupId: null },
     permissions: {
@@ -305,7 +313,7 @@ function isReferenceDerivedRun(contractJson: unknown, mode?: ReferenceDerivedMod
 function assertRequest(value: unknown): asserts value is ReferenceDerivedRequestV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_e9f52c135a33d8ee280be0ae", '参考派生 Agent 请求无效。')
   const row = value as Record<string, unknown>
-  exactKeys(row, ['mode', 'runId'], new SfProjectCopyText("/source_f78389052c90c6e5dd1ed8bc",'参考派生 Agent 请求 '))
+  exactKeys(row, ['mode', 'runId', ...(isLangCode(row.instructionLocale) ? ['instructionLocale'] : [])], new SfProjectCopyText("/source_f78389052c90c6e5dd1ed8bc",'参考派生 Agent 请求 '))
   if ((row.mode !== 'summary' && row.mode !== 'characters')
     || !Number.isInteger(row.runId) || (row.runId as number) <= 0) {
     throw new SfProjectCopyError("/source_b1a3d0a18e85f39ae12697df", '参考派生 Agent 请求不完整。')
@@ -372,7 +380,9 @@ async function parseCandidate(value: unknown): Promise<ReferenceDerivedCandidate
       if (range.start !== offset || !Number.isSafeInteger(range.end) || range.end <= offset) throw new SfProjectCopyError("/source_e5c2525fa73343c3c8882c43", '拆书执行范围不连续。')
       offset = range.end
     }
-    if (offset !== formatReferenceDerivedBaselineV1(row.baseline).length) throw new SfProjectCopyError("/source_dd2bebbaea274d275aa6ee40", '拆书执行未覆盖完整登记范围。')
+    const locale = row.request.instructionLocale ?? 'zh-CN'
+    await prepareProjectCopyLocale(locale)
+    if (offset !== formatReferenceDerivedBaselineV1(row.baseline, locale).length) throw new SfProjectCopyError("/source_dd2bebbaea274d275aa6ee40", '拆书执行未覆盖完整登记范围。')
   }
   const { candidateHash, ...body } = row
   if (await hashCanonicalValue(body) !== candidateHash) throw new SfProjectCopyError("/source_1ab3b48b9d69b34e39627093", '参考派生 Agent 候选 hash 不匹配。')
@@ -510,6 +520,7 @@ export async function generateReferenceDerivedCandidateV1(input: {
     snapshot: AgentRunSnapshotV1,
   ) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ReferenceDerivedCandidateV1 }> {
+  const selectedLocale = getLang()
   if (!input.runAI && !input.aiConfig) throw new SfProjectCopyError("/source_de0a95b3da3730398fde69cb", '参考派生 Agent 缺少 AI 配置。')
   const category = input.mode === 'summary' ? 'reference.summary' : 'reference.characters'
   const requestMeta = {
@@ -521,15 +532,19 @@ export async function generateReferenceDerivedCandidateV1(input: {
   const resolution = input.aiConfig ? resolveRequestConfig(input.aiConfig, requestMeta) : undefined
   const effective = resolution ? await prepareModelCapacityV1(resolution.config) : undefined
   if (!input.runAI && !isAIConfigReady(effective!)) throw getAIConfigRequiredError(effective!)
-  const request: ReferenceDerivedRequestV1 = { mode: input.mode, runId: input.runId }
+  const checkpoint = input.resumeRunId == null ? null : await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.resumeRunId)
+  const state = checkpoint?.resumePayload as { kind?: string; baselineHash?: string; promptHash?: string; promptTemplateHash?: string; request?: ReferenceDerivedRequestV1; state?: StoredReferenceProgressV1 } | null
+  const instructionLocale = input.resumeRunId == null ? selectedLocale : state?.request?.instructionLocale
+  const request: ReferenceDerivedRequestV1 = { mode: input.mode, runId: input.runId,
+    ...(instructionLocale === undefined ? {} : { instructionLocale }) }
   assertRequest(request)
+  const locale = instructionLocale ?? 'zh-CN'
   const prepared = await prepareInput(input.scope, request, effective)
+  const copy = projectCopyTranslator(locale)
   let completed: ReferenceCompletedAnswerV1[] = []
   let globalProgress: ReferenceGlobalProgressV1 | undefined
   let snapshot: AgentRunSnapshotV1
   if (input.resumeRunId != null) {
-    const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.resumeRunId)
-    const state = checkpoint?.resumePayload as { kind?: string; baselineHash?: string; promptHash?: string; promptTemplateHash?: string; request?: ReferenceDerivedRequestV1; state?: StoredReferenceProgressV1 } | null
     if (!checkpoint || state?.kind !== 'reference-adaptive-progress-v2' || state.baselineHash !== prepared.baselineHash || state.promptHash !== prepared.promptHash || state.promptTemplateHash !== prepared.promptTemplateHash
       || !sameValue(state.request, request) || state.state?.version !== 1
       || checkpoint.snapshot.events.some(event => event.sequence > checkpoint.checkpoint.throughSequence + 1 && event.type === 'model.requested')
@@ -627,10 +642,12 @@ export async function generateReferenceDerivedCandidateV1(input: {
     inputLimit: effective ? referenceServiceInputLimit(effective) : null,
     messages: selection => selection.start === 0 && selection.end === selection.sourceLength
       ? prepared.messages
-      : buildReferenceDerivedMessagesV1({ mode: input.mode,
+      : buildReferenceDerivedMessagesV1({ mode: input.mode, locale,
           summaryKeys: prepared.baseline.input.kind === 'summary' ? prepared.baseline.input.dimensions.map(d => d.dimension) : undefined,
-          registeredContext: referenceSelectionContextV1(selection) + '\n登记维度：' +
-            (prepared.baseline.input.kind === 'summary' ? prepared.baseline.input.dimensions.map(d => d.dimension).join('、') : 'characters'),
+          registeredContext: copy.text('/source_ee09026e64f2c52a91d79517', {
+            p0: referenceSelectionContextV1(selection, locale),
+            p1: prepared.baseline.input.kind === 'summary' ? prepared.baseline.input.dimensions.map(d => d.dimension).join(locale === 'zh-CN' ? '、' : ', ') : 'characters',
+          }),
         }),
     invoke,
   })
@@ -639,9 +656,9 @@ export async function generateReferenceDerivedCandidateV1(input: {
     reviewing = true
     const keys = prepared.baseline.input.kind === 'summary'
       ? prepared.baseline.input.dimensions.map(d => d.dimension) : ['characterCraft']
-    const reviewed = await reviewReferenceAcrossBatchesV1({ answers, resume: globalProgress,
+    const reviewed = await reviewReferenceAcrossBatchesV1({ answers, resume: globalProgress, locale,
       inputLimit: effective ? referenceServiceInputLimit(effective) : null, invoke,
-      messages: selection => buildReferenceCrossRangeMessagesV1(selection, keys),
+      messages: selection => buildReferenceCrossRangeMessagesV1(selection, keys, locale),
       checkpoint: async progress => {
         const stored = await storeReferenceProgressV1({ scope: input.scope, snapshot, stepId: currentStepId, completed: answers, globalProgress: progress })
         snapshot = stored.snapshot
@@ -661,12 +678,12 @@ export async function generateReferenceDerivedCandidateV1(input: {
   if (answers.length === 1) raw = answers[0].raw
   else if (input.mode === 'summary' && prepared.baseline.input.kind === 'summary') {
     const complete: Record<string, string> = {}
-    for (const dimension of prepared.baseline.input.dimensions) complete[dimension.dimension] = `【跨范围关系综合（原分批证据完整附后）】\n${globalReview?.[dimension.dimension] ?? ''}\n`
+    for (const dimension of prepared.baseline.input.dimensions) complete[dimension.dimension] = copy.text('/source_b511a79671be0cfc69d77238', { p0: globalReview?.[dimension.dimension] ?? '' })
     for (const answer of answers) {
       const parsed = parseReferenceDerivedResultStrictV1('summary', answer.raw, prepared.baseline)
       if (parsed.mode !== 'summary') throw new SfProjectCopyError("/source_7d248f0d79ab9220704c5b3f", '综合模式错误')
       for (const [key, value] of Object.entries(parsed.value)) {
-        complete[key] += `【完整分批综合：来源字符 ${answer.selection.start}—${answer.selection.end}；跨批解释参见关系综合；原始分批观察完整保留】\n${value}\n`
+        complete[key] += copy.text('/source_daa1e156f1a1a88ad1637e22', { p0: answer.selection.start, p1: answer.selection.end, p2: value })
       }
     }
     raw = JSON.stringify(complete)
@@ -677,13 +694,13 @@ export async function generateReferenceDerivedCandidateV1(input: {
       if (parsed.mode !== 'characters') throw new SfProjectCopyError("/source_99d016b778debd1496a876ac", '人物模式错误')
       for (const card of parsed.value) cards.push({ ...card,
         name: card.name,
-        analysis: `【登记分析范围 ${answer.selection.start}—${answer.selection.end}】原始称谓：${card.name}。跨批身份须按证据确认，不据同名强行合并。\n${card.analysis}\n【全局人物关系参考；不自动确认本卡身份】\n${globalReview?.characterCraft ?? ''}`,
+        analysis: copy.text('/source_8b4a70f9b7c61a98b85c910a', { p0: answer.selection.start, p1: answer.selection.end, p2: card.name, p3: card.analysis, p4: globalReview?.characterCraft ?? '' }),
       })
     }
     const identities = new Map<string, number>()
     const identityKey = (name: string) => name.replace(/[\s·・\-—_]+/g, '').toLocaleLowerCase()
     for (const card of cards) identities.set(identityKey(card.name), (identities.get(identityKey(card.name)) ?? 0) + 1)
-    cards.forEach((card, index) => { if ((identities.get(identityKey(card.name)) ?? 0) > 1) card.name += `【身份待核实·分组${index + 1}】` })
+    cards.forEach((card, index) => { if ((identities.get(identityKey(card.name)) ?? 0) > 1) card.name += copy.text('/source_a4b68eecafe56ba4698b6f0c', { p0: index + 1 }) })
     raw = JSON.stringify({ characters: cards })
   }
   let resultJson: string

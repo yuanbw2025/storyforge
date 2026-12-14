@@ -1,3 +1,6 @@
+import { getLang, type LangCode } from '../../../i18n'
+import { isLangCode } from '../../../i18n/catalog'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../../i18n/project-copy'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../finite-budget'
@@ -42,6 +45,7 @@ export const CULTIVATION_PROGRESS_EXTRACTION_CONTEXT_SOURCE_KEYS_V1 = [
 type RunAI = (messages: ChatMessage[]) => Promise<string>
 
 export interface CultivationProgressExtractionCandidateV1 {
+  instructionLocale?: LangCode
   version: 1
   kind: 'cultivation-progress-extraction-candidate'
   portable: false
@@ -143,10 +147,9 @@ function contextInput(assembled: Awaited<ReturnType<typeof assembleContext>>) {
 function registeredSegment(
   assembled: Awaited<ReturnType<typeof assembleContext>>,
   key: string,
-  label: string,
 ): string {
   const evidence = assembled.sourceEvidence?.find(item => item.key === key)
-  const segment = assembled.segments.find(item => item.label === label)
+  const segment = assembled.segments[assembled.included.findIndex(id => id === key)]
   if (!segment || evidence?.status !== 'included' || evidence.delivery !== 'full') {
     throw ((sfErrorP0) => new SfProjectCopyError("/source_cc6c4acf58e1e69a24ba05b1", `修炼进度登记来源 ${sfErrorP0} 未无损进入 Context Gateway。`, {p0: sfErrorP0}))(`${(key)}`)
   }
@@ -157,10 +160,12 @@ async function prepareInput(
   scope: WorkspaceScope,
   chapterId: number,
   worldGroupId: number | null,
+  locale: LangCode,
 ): Promise<PreparedInputV1> {
   const [baseline, assembled] = await Promise.all([
     readCultivationProgressExtractionBaselineV1({ scope, chapterId, worldGroupId }),
     assembleContext({
+      locale,
       projectId: scope.projectId,
       scope,
       chapterId,
@@ -172,36 +177,35 @@ async function prepareInput(
   if (!baseline.characters.length) {
     throw new SfProjectCopyError("/source_8e30a9530a8122fd57bb5cd3", '本章世界没有已关联有效修炼体系的角色，请先在角色卡设置主修体系。')
   }
-  const chapterContent = registeredSegment(assembled, 'chapterContent', '章节正文')
+  const chapterContent = registeredSegment(assembled, 'chapterContent')
   const baselineContext = registeredSegment(
     assembled,
     'cultivationProgressExtractionBaseline',
-    '修炼进度角色、体系 DAG 与既有事件闭集',
   )
   if (chapterContent !== baseline.chapter.content
-    || baselineContext !== formatCultivationProgressExtractionBaselineV1(baseline)) {
+    || baselineContext !== formatCultivationProgressExtractionBaselineV1(baseline, locale)) {
     throw new SfProjectCopyError("/source_80f88b86f3e16125b294944c", '修炼进度登记来源在读取期间变化；未调用模型，请重试。')
   }
   if (chapterContent.trim().length < 20) throw new SfProjectCopyError("/source_c3111027569872a97b50fa5c", '目标章节正文不足 20 字，无法可靠提取修炼进度。')
-  const messages = buildCultivationProgressExtractionMessagesV1({ chapterContent, baselineContext })
+  const messages = buildCultivationProgressExtractionMessagesV1({ chapterContent, baselineContext, locale })
   return {
     baseline,
     baselineHash: await hashCanonicalValue(baseline),
     assembled,
     contextInputHash: await hashCanonicalValue(contextInput(assembled)),
     messages,
-    promptTemplateHash: await hashCanonicalValue(readCultivationProgressExtractionPromptTemplateSnapshotV1()),
+    promptTemplateHash: await hashCanonicalValue(readCultivationProgressExtractionPromptTemplateSnapshotV1(locale)),
     promptHash: await hashCanonicalValue(messages),
   }
 }
 
-function contract(scope: WorkspaceScope, chapterId: number, worldGroupId: number | null) {
+function contract(scope: WorkspaceScope, chapterId: number, worldGroupId: number | null, locale: LangCode) {
   const skill = getAgentSkillV1('prose.cultivation-progress-extraction', 'prose')
   return {
     version: 1 as const,
-    objective: `从已写章节 #${chapterId} 抽取作者可确认的修炼进度候选`,
+    objective: projectCopyTranslator(locale).text('/source_536d3f364892879c615ff708', { p0: chapterId }),
     workflowKind: 'plan-execute' as const,
-    scope: { projectId: scope.projectId, worldGroupId },
+    scope: { projectId: scope.projectId, worldGroupId, chapterIds: [chapterId] },
     permissions: {
       contextSourceKeys: [...CULTIVATION_PROGRESS_EXTRACTION_CONTEXT_SOURCE_KEYS_V1],
       writeTargets: skill.writeTargets.map(target => ({
@@ -247,9 +251,14 @@ function contract(scope: WorkspaceScope, chapterId: number, worldGroupId: number
 }
 
 function isCultivationRun(contractJson: unknown, chapterId?: number): boolean {
-  return typeof contractJson === 'string'
-    && contractJson.includes('prose.cultivation-progress-extraction')
-    && (chapterId == null || contractJson.includes(`从已写章节 #${chapterId} `))
+  if (typeof contractJson !== 'string' || !contractJson.includes('prose.cultivation-progress-extraction')) return false
+  if (chapterId == null) return true
+  try {
+    const { scope, objective } = JSON.parse(contractJson)
+    if (scope?.chapterIds !== undefined) return Array.isArray(scope.chapterIds) && scope.chapterIds.length === 1 && scope.chapterIds[0] === chapterId
+    // Older runs predate chapterIds and used an untranslated objective.
+    return typeof objective === 'string' && objective.includes(`从已写章节 #${chapterId} `)
+  } catch { return false }
 }
 
 function assertBaselineShape(value: unknown): asserts value is CultivationProgressExtractionBaselineV1 {
@@ -306,6 +315,7 @@ async function parseCandidate(value: unknown): Promise<CultivationProgressExtrac
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_ec4571c4769f3cdf0ec5f9ec", '修炼进度候选检查点无效。')
   const row = value as Record<string, any>
   assertExactKeys(row, [
+    ...(isLangCode(row.instructionLocale) ? ['instructionLocale'] : []),
     'version', 'kind', 'portable', 'projectId', 'worldId', 'workId', 'chapterId',
     'worldGroupId', 'baseline', 'baselineHash', 'contextManifestHash', 'contextInputHash',
     'promptTemplateHash', 'promptHash', 'modelOutputHash', 'events', 'eventsHash', 'candidateHash',
@@ -477,7 +487,9 @@ async function currentEvidence(
       worldGroupId: candidate.worldGroupId,
     })
   } catch { /* stale */ }
-  const templateFresh = await hashCanonicalValue(readCultivationProgressExtractionPromptTemplateSnapshotV1())
+  const locale = candidate.instructionLocale ?? 'zh-CN'
+  await prepareProjectCopyLocale(locale)
+  const templateFresh = await hashCanonicalValue(readCultivationProgressExtractionPromptTemplateSnapshotV1(locale))
     === candidate.promptTemplateHash
   const baselineFresh = current != null && sameValue(current, candidate.baseline)
   const postMatches = !!current && !!intent && expectedPostMatches(current, candidate, intent)
@@ -498,7 +510,7 @@ async function staleBeforeWrite(
 ): Promise<AgentRunSnapshotV1> {
   let prepared: PreparedInputV1 | null = null
   try {
-    prepared = await prepareInput(scope, candidate.chapterId, candidate.worldGroupId)
+    prepared = await prepareInput(scope, candidate.chapterId, candidate.worldGroupId, candidate.instructionLocale ?? 'zh-CN')
   } catch { /* stale */ }
   if (prepared
     && prepared.baselineHash === candidate.baselineHash
@@ -525,11 +537,12 @@ export async function generateCultivationProgressExtractionCandidateV1(input: {
   ) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: CultivationProgressExtractionCandidateV1 }> {
   if (!input.runAI && !input.aiConfig) throw new SfProjectCopyError("/source_1909daceff70917bc2bbc0ab", '修炼进度提取缺少 AI 配置。')
-  const prepared = await prepareInput(input.scope, input.chapterId, input.worldGroupId)
+  const locale = getLang()
+  const prepared = await prepareInput(input.scope, input.chapterId, input.worldGroupId, locale)
   let snapshot = await createAgentRunV1({
     scope: input.scope,
     worldGroupId: input.worldGroupId,
-    contract: contract(input.scope, input.chapterId, input.worldGroupId),
+    contract: contract(input.scope, input.chapterId, input.worldGroupId, locale),
   })
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: CULTIVATION_PROGRESS_EXTRACTION_STEP_ID_V1 })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: CULTIVATION_PROGRESS_EXTRACTION_STEP_ID_V1, attempt: 1 })
@@ -597,6 +610,7 @@ export async function generateCultivationProgressExtractionCandidateV1(input: {
   const body = {
     version: 1 as const,
     kind: 'cultivation-progress-extraction-candidate' as const,
+    instructionLocale: locale,
     portable: false as const,
     projectId: input.scope.projectId,
     worldId: input.scope.worldId,
