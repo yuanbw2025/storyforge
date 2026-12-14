@@ -1,4 +1,3 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import manifest from '../../content/mist-harbor/media.json'
 import { putMediaBlobObject } from '../product-production/media-blob-store'
 import type {
@@ -16,7 +15,7 @@ export async function loadMistHarborMedia(
     const response = await fetch(`${import.meta.env.BASE_URL}demo-assets/mist-harbor/${asset.file}`, {
       signal: task.signal,
     })
-    if (!response.ok) throw ((sfErrorP02, sfErrorP1) => new SfProjectCopyError("/source_cab57f9f413f9235da7bb43c", `雾港美术读取失败：${sfErrorP02} (${sfErrorP1})`, {p0: sfErrorP02, p1: sfErrorP1}))(`${(asset.name)}`, `${(response.status)}`)
+    if (!response.ok) throw new Error(`雾港美术读取失败：${asset.name} (${response.status})`)
     const blob = await putMediaBlobObject({
       scope: task.scope,
       data: await response.arrayBuffer(),
@@ -57,7 +56,7 @@ export function frozenMistMedia(
   return manifest.assets.map((asset) => {
     const artifact = artifacts.find((item) => item.artifactKey === asset.assetKey)
     if (!artifact || artifact.contentHash !== asset.contentHash)
-      throw ((sfErrorP0) => new SfProjectCopyError("/source_d21397228f4608aa83eeaa18", `雾港美术证据不匹配：${sfErrorP0}`, {p0: sfErrorP0}))(`${(asset.assetKey)}`)
+      throw new Error(`雾港美术证据不匹配：${asset.assetKey}`)
     return {
       assetKey: asset.assetKey,
       version: 1,

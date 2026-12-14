@@ -1,4 +1,3 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseTextOpenWorldModulesV1 } from '../../lib/open-world/modules'
 import {
   freezeTextOpenWorldRuntimeModuleV1,
@@ -104,7 +103,7 @@ function upgradeQuestLifecycleToV18(actions: any): void {
   const stagedAbandon = actions.actions.find((action: MutableAction) => (
     action.key === 'action.abandon-supplies'
   )) as MutableAction | undefined
-  if (!stagedAbandon) throw new SfProjectCopyError("/source_fc7ad73bedf37516867b5931", '盐脊展示包缺少普通任务放弃 Action')
+  if (!stagedAbandon) throw new Error('盐脊展示包缺少普通任务放弃 Action')
 
   const unstartedEffectKey = 'effect.abandon-supplies-unstarted-player-journey'
   actions.effects.push({
@@ -129,7 +128,7 @@ function upgradeStructuredCombatTriplet(runtimePackage: TextOpenWorldRuntimePack
   progression.version = 2
   progression.skills = progression.skills.map((skill: any) => {
     const { activation: _activation, kind, ...rest } = skill
-    if (kind !== 'attack') throw ((sfErrorP04) => new SfProjectCopyError("/source_83d02f0b71ff02e31a3531fb", `盐脊展示包遇到未定义技能机制:${sfErrorP04}`, {p0: sfErrorP04}))(`${(String(kind))}`)
+    if (kind !== 'attack') throw new Error(`盐脊展示包遇到未定义技能机制:${String(kind)}`)
     return { ...rest, mechanic: { kind: 'attack' } }
   })
   progression.statuses = progression.statuses.map((status: any) => ({
@@ -145,7 +144,7 @@ function upgradeStructuredCombatTriplet(runtimePackage: TextOpenWorldRuntimePack
   const enemy = combat.enemies.find((candidate: any) => (
     candidate.key === TEXT_OPEN_WORLD_PLAYER_JOURNEY_KEYS_V1.enemyKey
   ))
-  if (!enemy) throw new SfProjectCopyError("/source_ccb514f6ce2af166112a54f4", '盐脊展示包缺少指定敌人')
+  if (!enemy) throw new Error('盐脊展示包缺少指定敌人')
   enemy.maximumHealth = 1
 }
 
@@ -157,7 +156,7 @@ function upgradeDirectorToV3(runtimePackage: TextOpenWorldRuntimePackageV1): voi
     const scene = narrative.scenes.find((candidate: any) => (
       candidate.sourceKind === 'random-event' && candidate.randomEventKey === event.key
     ))
-    if (!scene) throw ((sfErrorP03) => new SfProjectCopyError("/source_016e5c125216a165aba78604", `盐脊展示包缺少随机事件场景:${sfErrorP03}`, {p0: sfErrorP03}))(`${(String(event.key))}`)
+    if (!scene) throw new Error(`盐脊展示包缺少随机事件场景:${String(event.key)}`)
     return { ...event, locationKeys: [scene.locationKey] }
   })
 }
@@ -170,18 +169,18 @@ function bindMainObjectiveCompletion(runtimePackage: TextOpenWorldRuntimePackage
     candidate.key === keys.finalObjectiveSceneKey
   ))
   if (!scene || scene.sourceKind !== 'quest-objective' || scene.questKey !== keys.finalQuestKey) {
-    throw new SfProjectCopyError("/source_55f196dfad33cbad3a239d90", '盐脊展示包缺少最终主线目标场景')
+    throw new Error('盐脊展示包缺少最终主线目标场景')
   }
   const action = actions.actions.find((candidate: MutableAction) => (
     candidate.key === keys.completeMainObjectiveActionKey
   )) as MutableAction | undefined
   if (!action || action.category !== 'objective-action' || action.targetScope !== 'quest') {
-    throw new SfProjectCopyError("/source_30d0fe33b48bb7f6b40d582e", '盐脊展示包缺少主线目标完成 Action')
+    throw new Error('盐脊展示包缺少主线目标完成 Action')
   }
   const binding = actions.inputBindings.actions.find((candidate: any) => (
     candidate.actionKey === action.key
   ))
-  if (!binding) throw new SfProjectCopyError("/source_4b97bdfda6119aa430259d1d", '盐脊展示包缺少主线目标完成 InputBinding')
+  if (!binding) throw new Error('盐脊展示包缺少主线目标完成 InputBinding')
 
   scene.actionKeys = [...new Set([...scene.actionKeys, action.key])]
   scene.fixedChoiceKeys = [...new Set([
@@ -237,7 +236,7 @@ function addTwoEndingRoutes(runtimePackage: TextOpenWorldRuntimePackageV1): void
       && scene.sourceKind === 'quest-resolution'
       && scene.questKey === TEXT_OPEN_WORLD_PLAYER_JOURNEY_KEYS_V1.finalQuestKey
   ))
-  if (!resolutionScene) throw new SfProjectCopyError("/source_975f457b0219a94ab5a2be3f", '盐脊展示包缺少唯一最终主线收束场景')
+  if (!resolutionScene) throw new Error('盐脊展示包缺少唯一最终主线收束场景')
 
   for (const spec of routeSpecs) {
     const conditionKey = `condition.ending.${spec.endingKey}`
@@ -295,7 +294,7 @@ function addTwoEndingRoutes(runtimePackage: TextOpenWorldRuntimePackageV1): void
     resolutionScene.actionKeys.push(actionKey)
     resolutionScene.fixedChoiceKeys.push(choiceKey)
     const ending = narrative.endings.find((candidate: any) => candidate.key === spec.endingKey)
-    if (!ending) throw ((sfErrorP02) => new SfProjectCopyError("/source_b7a01edb931ba302ccb8cae6", `盐脊展示包缺少结局定义:${sfErrorP02}`, {p0: sfErrorP02}))(`${(spec.endingKey)}`)
+    if (!ending) throw new Error(`盐脊展示包缺少结局定义:${spec.endingKey}`)
     ending.conditionKeys = [conditionKey]
   }
 }
@@ -306,7 +305,7 @@ async function sealInputBindings(actions: any): Promise<void> {
   )))
   for (const binding of actions.inputBindings.actions) {
     const action = actionByKey.get(binding.actionKey)
-    if (!action) throw ((sfErrorP0) => new SfProjectCopyError("/source_5719e5ac940fcbbb0408602c", `盐脊展示包 InputBinding 引用未知 Action:${sfErrorP0}`, {p0: sfErrorP0}))(`${(String(binding.actionKey))}`)
+    if (!action) throw new Error(`盐脊展示包 InputBinding 引用未知 Action:${String(binding.actionKey)}`)
     const actionDefinitionHash = await hashProductProductionValueV2(action)
     binding.actionDefinitionHash = actionDefinitionHash
     binding.resultAuthority.actionDefinitionHash = actionDefinitionHash

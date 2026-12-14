@@ -1,4 +1,3 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { createSaltRidgeShowcaseJourneyV1 } from '../../content/salt-ridge/showcase-journey'
 import { db } from '../db/schema'
 import { parseTextOpenWorldModulesV1 } from '../open-world/modules'
@@ -54,7 +53,7 @@ async function frozenShowcaseSource(
   const reference = catalog.description.worldReference
   if (reference.releaseHash !== source.worldContentHash
     || reference.referenceHash !== source.selection.worldReferenceHash) {
-    throw new SfProjectCopyError("/source_a7cc89d8262608c8c926cc79", '盐脊展示的冻结世界或选择来源不匹配')
+    throw new Error('盐脊展示的冻结世界或选择来源不匹配')
   }
   const resources = new Map(catalog.resources.map(row => [row.resourceKey, row]))
   return {
@@ -65,7 +64,7 @@ async function frozenShowcaseSource(
     selectionHash: await hashProductProductionValueV2(source.selection),
     resourceHashes: source.selection.resourceKeys.map(resourceId => {
       const resource = resources.get(resourceId)
-      if (!resource?.worldSemantic) throw ((sfErrorP02) => new SfProjectCopyError("/source_e3a31d4d759a19123c633659", `盐脊展示的冻结资源不存在：${sfErrorP02}`, {p0: sfErrorP02}))(`${(resourceId)}`)
+      if (!resource?.worldSemantic) throw new Error(`盐脊展示的冻结资源不存在：${resourceId}`)
       return { resourceId, contentHash: resource.contentHash }
     }),
   }
@@ -278,15 +277,15 @@ export function saltRidgeShowcaseExecutorV1(
         usage: usage(JSON.stringify(runtimePackage).length),
       }
     }
-    if (task.task.kind !== 'quality-report') throw new SfProjectCopyError("/source_606ab45dca9ccfea3b5cb5b3", '不支持的盐脊展示生产任务')
+    if (task.task.kind !== 'quality-report') throw new Error('不支持的盐脊展示生产任务')
     const artifact = task.inputArtifacts.find(item => item.artifactKey === 'text-open-world.runtime-package')
-    if (!artifact) throw new SfProjectCopyError("/source_2fd418286871d6521f0904ee", '盐脊展示运行包缺失')
+    if (!artifact) throw new Error('盐脊展示运行包缺失')
     const runtimePackage = parseProductRuntimePackageV1(artifact.payloadJson)
-    if (!runtimePackage.textOpenWorldVNext) throw new SfProjectCopyError("/source_1ba0371f320080e79ef7ecf5", '盐脊展示缺少文字开放世界运行模块')
+    if (!runtimePackage.textOpenWorldVNext) throw new Error('盐脊展示缺少文字开放世界运行模块')
     const source = await frozenShowcaseSource(task.scope, brief.source)
     if (await hashProductProductionValueV2(runtimePackage.textOpenWorldVNext.sourceManifest)
       !== await hashProductProductionValueV2(source)) {
-      throw new SfProjectCopyError("/source_40e91947eb524aa262edb9b3", '盐脊展示运行包与冻结资源证据不匹配')
+      throw new Error('盐脊展示运行包与冻结资源证据不匹配')
     }
     const modules = parseTextOpenWorldModulesV1(runtimePackage.textOpenWorldVNext)
     const packageHash = await hashProductProductionValueV2(runtimePackage)
@@ -297,7 +296,7 @@ export function saltRidgeShowcaseExecutorV1(
       && modules.crafting.recipes.length >= 1
       && modules.economy.vendors.length >= 1
       && modules.narrative.endings.length === 2
-    if (!complete) throw new SfProjectCopyError("/source_6e35f3d7011280d769796128", '盐脊展示系统闭环不完整')
+    if (!complete) throw new Error('盐脊展示系统闭环不完整')
     const report: ProductBuildQualityReportV1 = {
       schema: 'storyforge.product-build-quality-report', version: 1, buildNumber: task.buildNumber, packageHash,
       hardGateResults: brief.completionContract.requiredGateIds.map(gateId => ({
@@ -349,7 +348,7 @@ async function readInstalledRelease(releaseId: number) {
   const scope = await resolveScope({ scope: { projectId: row.projectId, worldId: row.worldId, workId: row.workId } })
   const runtime = parseAnyProductReleaseManifest(row.manifestJson)
   if (runtime.productType !== 'text-open-world' || runtime.definition.productKey !== SALT_RIDGE_SHOWCASE_PRODUCT_KEY) {
-    throw new SfProjectCopyError("/source_8f031a3cd57fb6a9a94933d8", '发行不是盐脊文字开放世界展示版本')
+    throw new Error('发行不是盐脊文字开放世界展示版本')
   }
   return { row, scope, runtime }
 }
@@ -358,7 +357,7 @@ async function readInstalledRelease(releaseId: number) {
  * immutable ProductRelease and can play without the source world. */
 async function hasCurrentReleaseSource(releaseId: number): Promise<boolean> {
   const { row, scope, runtime } = await readInstalledRelease(releaseId)
-  if (row.worldReleaseId == null) throw new SfProjectCopyError("/source_feb92c5ffa77f35b4ac4a657", '盐脊展示缺少可核验的冻结世界来源')
+  if (row.worldReleaseId == null) throw new Error('盐脊展示缺少可核验的冻结世界来源')
   const observed = runtime.textOpenWorldVNext?.sourceManifest
   const source = {
     worldReleaseId: row.worldReleaseId,
@@ -375,7 +374,7 @@ async function hasCurrentReleaseSource(releaseId: number): Promise<boolean> {
       resourceHashes: expected.resourceHashes.map(({ resourceId }) => ({ resourceId, contentHash: expected.contentHash })),
     }
     if (observedHash !== await hashProductProductionValueV2(original)) {
-      throw new SfProjectCopyError("/source_b8d4a36589d4011b17343743", '盐脊展示发行与已知的冻结来源证据不匹配')
+      throw new Error('盐脊展示发行与已知的冻结来源证据不匹配')
     }
   }
   return current
@@ -415,21 +414,21 @@ export const saltRidgeShowcase = {
 export async function materializeSaltRidgeShowcase(
   scope: WorkspaceScope, worldReleaseId: number, saltRidgeInstall: SaltRidgeInstallPermit, onProgress: (message: string) => void,
 ) {
-  if (!admitsSaltRidgeInstall(saltRidgeInstall, 'text-open-world', scope, worldReleaseId)) throw new SfProjectCopyError("/source_780d600109259a446909b471", '缺少本次内置展示安装凭据')
+  if (!admitsSaltRidgeInstall(saltRidgeInstall, 'text-open-world', scope, worldReleaseId)) throw new Error('缺少本次内置展示安装凭据')
   const previous = (await installedReleaseRows()).find(row => row.projectId === scope.projectId
     && row.worldId === scope.worldId && row.workId === scope.workId && row.worldReleaseId === worldReleaseId)
   if (previous && await hasCurrentReleaseSource(previous.id!)) return { scope, releaseId: previous.id! }
   const expectedBrief = await createSaltRidgeShowcaseBriefV1(scope, worldReleaseId)
   if (!admitsSaltRidgeInstall(saltRidgeInstall, 'text-open-world', scope, worldReleaseId, {
     contentHash: expectedBrief.source.worldContentHash, referenceHash: expectedBrief.source.selection.worldReferenceHash,
-  })) throw new SfProjectCopyError("/source_ddd8688226ce86a280a555ee", '盐脊展示冻结来源已变化')
+  })) throw new Error('盐脊展示冻结来源已变化')
   onProgress('正在锁定任务、规则与来源…')
   const workspace = await listProductProductionWorkspaceV1(scope, ['text-open-world'])
   let productionId = workspace.productions.find(item => (
     item.title === SALT_RIDGE_SHOWCASE_TITLE && item.status !== 'archived'
     && (!previous || item.productionKey === previous.productionKey)
   ))?.id
-  if (productionId == null && previous) throw new SfProjectCopyError("/source_7e0a77e756b2ce603ec42180", '盐脊旧版制作记录缺失，无法安全建立新版')
+  if (productionId == null && previous) throw new Error('盐脊旧版制作记录缺失，无法安全建立新版')
   if (productionId == null) {
     productionId = await createProductProductionWithBriefV1({
       scope, saltRidgeInstall, worldReleaseId, title: SALT_RIDGE_SHOWCASE_TITLE,
@@ -437,11 +436,11 @@ export async function materializeSaltRidgeShowcase(
     })
   }
   let details = await readProductProductionDetailsV1(scope, productionId)
-  if (!details?.brief) throw new SfProjectCopyError("/source_df321257580389c804afac56", '盐脊展示 Brief 缺失')
+  if (!details?.brief) throw new Error('盐脊展示 Brief 缺失')
   const priorBrief = parseProductProductionBriefV3(details.brief.briefJson)
   if (priorBrief.source.worldReleaseId !== worldReleaseId
     || !priorBrief.completionContract.requiredGateIds.includes('salt-ridge.showcase-journey')) {
-    throw new SfProjectCopyError("/source_04158abb0b12233dd8226ef6", '现有制作不属于此冻结盐脊展示，未修改该制作')
+    throw new Error('现有制作不属于此冻结盐脊展示，未修改该制作')
   }
   const hasResourceGate = priorBrief.completionContract.requiredGateIds.includes(FROZEN_RESOURCE_GATE)
   const expectedPriorBrief = hasResourceGate ? expectedBrief : {
@@ -453,13 +452,13 @@ export async function materializeSaltRidgeShowcase(
   }
   if (await hashProductProductionValueV2(expectedPriorBrief) !== details.brief.briefHash
     || await hashProductProductionValueV2(priorBrief) !== details.brief.briefHash) {
-    throw new SfProjectCopyError("/source_0ecece83c6ec59ae6a4650cc", '已有制作与内置盐脊 Brief 不一致')
+    throw new Error('已有制作与内置盐脊 Brief 不一致')
   }
   if (hasResourceGate && details.build?.briefHash === details.brief.briefHash && details.build.planJson && details.build.planHash) {
     const priorPlan = parseProductProductionPlanV3(details.build.planJson, expectedBrief, details.brief.briefHash)
     const expectedPlan = createSaltRidgeShowcasePlanV1(expectedBrief, details.brief.briefHash, details.build.buildNumber, priorPlan.controlEpoch)
     if (await hashProductProductionValueV2(expectedPlan) !== details.build.planHash
-      || await hashProductProductionValueV2(priorPlan) !== details.build.planHash) throw new SfProjectCopyError("/source_069472f47af58014febf16c8", '已有制作与内置盐脊计划不一致')
+      || await hashProductProductionValueV2(priorPlan) !== details.build.planHash) throw new Error('已有制作与内置盐脊计划不一致')
   }
   const failedBuild = details.production.status !== 'brief-ready'
     && details.build && ['failed', 'cancelled'].includes(details.build.status)
@@ -501,7 +500,7 @@ export async function materializeSaltRidgeShowcase(
     if (!resumed.ok) throw new Error(String(resumed.result.message ?? resumed.errorCode))
     details = await readProductProductionDetailsV1(scope, productionId)
   }
-  if (!details?.brief) throw new SfProjectCopyError("/source_df321257580389c804afac56", '盐脊展示 Brief 缺失')
+  if (!details?.brief) throw new Error('盐脊展示 Brief 缺失')
   if (!details.build || details.production.status === 'brief-ready') {
     const authorized = await executeProductProductionCommand({
       scope, productionId, saltRidgeInstall,
@@ -515,7 +514,7 @@ export async function materializeSaltRidgeShowcase(
     if (!authorized.ok) throw new Error(String(authorized.errorCode ?? '盐脊展示开始授权失败'))
     details = await readProductProductionDetailsV1(scope, productionId)
   }
-  if (!details?.build || !details.brief) throw new SfProjectCopyError("/source_760b76eabb45269c4cd4a138", '盐脊展示构建未就绪')
+  if (!details?.build || !details.brief) throw new Error('盐脊展示构建未就绪')
   const brief = parseProductProductionBriefV3(details.brief.briefJson)
   if (!['release-ready', 'released'].includes(details.build.status)) {
     onProgress('正在编译任务、战斗、制作与双结局…')
@@ -532,7 +531,7 @@ export async function materializeSaltRidgeShowcase(
       ),
     })
     if (result.buildStatus !== 'release-ready') {
-      throw ((sfErrorP0) => new SfProjectCopyError("/source_839c9769420ff90e22243b7f", `盐脊展示准备中断：${sfErrorP0}。已有进度已保留。`, {p0: sfErrorP0}))(`${(result.buildStatus)}`)
+      throw new Error(`盐脊展示准备中断：${result.buildStatus}。已有进度已保留。`)
     }
   }
   onProgress('正在发布不可变游戏版本…')
@@ -540,9 +539,9 @@ export async function materializeSaltRidgeShowcase(
   await publishProductProductionV1({ scope, productionId, expectedPackageHash })
   const completed = await readProductProductionDetailsV1(scope, productionId)
   const releaseId = completed?.production.currentProductReleaseId
-  if (releaseId == null) throw new SfProjectCopyError("/source_b384abb6f357621bb17a18b0", '盐脊展示发布尚未完成')
+  if (releaseId == null) throw new Error('盐脊展示发布尚未完成')
   if (!await hasCurrentReleaseSource(releaseId)) {
-    throw new SfProjectCopyError("/source_4f604d925bca87d7243ad3e5", '盐脊新版没有通过冻结资源核验')
+    throw new Error('盐脊新版没有通过冻结资源核验')
   }
   return { scope, releaseId }
 }

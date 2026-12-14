@@ -1,4 +1,3 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { WorkspaceScope } from '../types'
 
 /** Only the built-in installer receives a live permit. Stored objects and
@@ -28,7 +27,7 @@ export async function installFrozenSaltRidge(onProgress: (message: string) => vo
     localReleaseRecordId: worldReleaseId, expectedProjectId: scope.projectId, expectedWorldId: scope.worldId,
   })
   const reference = description.worldReference
-  if (reference.releaseHash !== contentHash) throw new SfProjectCopyError("/source_ddd8688226ce86a280a555ee", '盐脊展示冻结来源已变化')
+  if (reference.releaseHash !== contentHash) throw new Error('盐脊展示冻结来源已变化')
   const permit: SaltRidgeInstallPermit = Object.freeze({ installation: 'salt-ridge' })
   active.set(permit, { scope: { ...scope }, worldReleaseId, contentHash, referenceHash: reference.referenceHash })
   try {

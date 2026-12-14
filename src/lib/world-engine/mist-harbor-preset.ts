@@ -1,4 +1,3 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { adopt as governedAdopt } from '../registry/adopt'
 import { db } from '../db/schema'
 import { PROJECT_TABLES } from '../registry/project-tables'
@@ -304,7 +303,7 @@ async function ensureCharacters(scope: WorkspaceScope): Promise<Map<string, numb
   const ids = new Map<string, number>()
   for (const row of CHARACTER_ROWS) {
     const existing = current.find((item) => item.name === row.name)
-    if (!existing?.id) throw ((sfErrorP03) => new SfProjectCopyError("/source_2a2511e56910fb49e3de0472", `[mist-harbor] 角色采纳失败:${sfErrorP03}`, {p0: sfErrorP03}))(`${(row.name)}`)
+    if (!existing?.id) throw new Error(`[mist-harbor] 角色采纳失败:${row.name}`)
     ids.set(row.name, existing.id)
   }
   return ids
@@ -340,7 +339,7 @@ async function ensureWorldAssets(scope: WorkspaceScope, characters: Map<string, 
     },
   })
   const loreCategoryId = loreCategory.written[0]?.id
-  if (loreCategory.written.length !== 1 || !loreCategoryId) throw new SfProjectCopyError("/source_eb30c08c85861f2b4c9a73fb", '[mist-harbor] 世界知识分类采纳失败')
+  if (loreCategory.written.length !== 1 || !loreCategoryId) throw new Error('[mist-harbor] 世界知识分类采纳失败')
   await adopt({
     projectId: scope.projectId,
     scope,
@@ -381,7 +380,7 @@ async function ensureWorldAssets(scope: WorkspaceScope, characters: Map<string, 
       (item) => item.builtInKey === 'artifact',
     )
   }
-  if (!category?.id) throw new SfProjectCopyError("/source_e15732b7c0fdf7e593fdf96c", '[mist-harbor] artifact 分类采纳失败')
+  if (!category?.id) throw new Error('[mist-harbor] artifact 分类采纳失败')
   await adopt({
     projectId: scope.projectId,
     scope,
@@ -973,7 +972,7 @@ async function ensureOutlineNode(
         (item.parentId ?? null) === data.parentId && item.type === data.type && item.title === data.title,
     )
   }
-  if (!current?.id) throw ((sfErrorP02) => new SfProjectCopyError("/source_da28b9232853f912c21706b7", `[mist-harbor] 大纲节点写入失败:${sfErrorP02}`, {p0: sfErrorP02}))(`${(data.title)}`)
+  if (!current?.id) throw new Error(`[mist-harbor] 大纲节点写入失败:${data.title}`)
   return current as OutlineNode & { id: number }
 }
 
@@ -1050,7 +1049,7 @@ async function ensureAuthoringStructure(
   const chapters = await readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' })
   const chapterByOrder = CHAPTER_CONFIGS.map((config) => {
     const chapter = chapters.find((item) => item.title === config.title)
-    if (!chapter?.id) throw ((sfErrorP0) => new SfProjectCopyError("/source_439dc847e2093be4160dc641", `[mist-harbor] 章节写入失败:${sfErrorP0}`, {p0: sfErrorP0}))(`${(config.title)}`)
+    if (!chapter?.id) throw new Error(`[mist-harbor] 章节写入失败:${config.title}`)
     return chapter as Chapter & { id: number }
   })
   const foreshadowRows = [

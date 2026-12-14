@@ -1,4 +1,3 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { resolveScope } from '../workspace/scope'
 import type { AdventureProductRuntimePackageV1, ProductBuildQualityReportV1, ProductProductionBriefV3, ProductProductionPlanV3, WorkspaceScope } from '../types'
@@ -62,7 +61,7 @@ export async function createBuiltinAdventureBrief(scope: WorkspaceScope, worldRe
 export function createBuiltinAdventureProduction(config: BuiltinAdventureProductionConfig) {
   const minimum = config.contentMinimum ?? { mainHan: 30000, uniqueDialogueLines: 500 }
   if (![minimum.mainHan, minimum.uniqueDialogueLines].every(value => Number.isSafeInteger(value) && value > 0)) {
-    throw new SfProjectCopyError("/source_cdc4485018967dda7a19dc91", '内置游戏内容下限必须是正整数')
+    throw new Error('内置游戏内容下限必须是正整数')
   }
   function createPlan(brief: ProductProductionBriefV3, briefHash: string, buildNumber: number, controlEpoch: number): ProductProductionPlanV3 {
     return parseProductProductionPlanV3({ schema: 'storyforge.product-production-plan', version: 3,
@@ -85,22 +84,22 @@ export function createBuiltinAdventureProduction(config: BuiltinAdventureProduct
       const started = performance.now()
       const usage = () => ({ modelCalls: 0, inputTokens: 0, outputTokens: 0, mediaCalls: 0, costUsd: 0, durationMs: Math.ceil(performance.now() - started), storageBytes: 0 })
       if (task.task.kind === 'runtime-package') {
-        if (!task.contextText.trim()) throw new SfProjectCopyError("/source_e4b32b23ad13d5d690ad600b", '内置游戏缺少真实世界读取证据')
+        if (!task.contextText.trim()) throw new Error('内置游戏缺少真实世界读取证据')
         const pkg = config.compile(brief)
         return { artifacts: [{ artifactKey: 'runtime.package', kind: 'presentation', payload: pkg,
           quality: { sourceContextHash: await hashProductProductionValueV2(task.contextText), compiler: config.id },
           rights: { origin: 'original-authored-builtin', containsThirdPartyText: false, proceduralSceneOwner: config.id },
         }], passedGateIds: task.task.acceptanceGateIds, usage: usage() }
       }
-      if (task.task.kind !== 'quality-report') throw new SfProjectCopyError("/source_ceec8fa469b46571d806234e", '不支持的内置游戏生产任务')
+      if (task.task.kind !== 'quality-report') throw new Error('不支持的内置游戏生产任务')
       const artifact = task.inputArtifacts.find(item => item.artifactKey === 'runtime.package')
-      if (!artifact) throw new SfProjectCopyError("/source_9acdcf14f8fbb3a7f6158251", '内置游戏运行包缺失')
+      if (!artifact) throw new Error('内置游戏运行包缺失')
       const pkg = parseProductRuntimePackageV1(artifact.payloadJson)
       const product = evaluateProductRuntimeProductQualityV1({ runtimePackage: pkg, brief })
-      if (pkg.productType !== 'text-adventure') throw new SfProjectCopyError("/source_1199388b927eb4b8a96d29a5", '内置游戏运行包产品身份错误')
+      if (pkg.productType !== 'text-adventure') throw new Error('内置游戏运行包产品身份错误')
       const stats = config.measure(pkg)
       const scalePassed = stats.mainHan >= minimum.mainHan && stats.uniqueDialogueLines >= minimum.uniqueDialogueLines
-      if (!scalePassed || !product.passed) throw ((sfErrorP02) => new SfProjectCopyError("/source_bbbbbf62ea7a51d755d5f905", `内置游戏质量门未通过：${sfErrorP02}`, {p0: sfErrorP02}))(`${(JSON.stringify({ stats, gates: product.gates.filter(gate => !gate.passed) }))}`)
+      if (!scalePassed || !product.passed) throw new Error(`内置游戏质量门未通过：${JSON.stringify({ stats, gates: product.gates.filter(gate => !gate.passed) })}`)
       const packageHash = await hashProductProductionValueV2(pkg)
       const report: ProductBuildQualityReportV1 = { schema: 'storyforge.product-build-quality-report', version: 1, buildNumber: task.buildNumber, packageHash,
         hardGateResults: brief.completionContract.requiredGateIds.map(gateId => ({ gateId, passed: true, evidence: [packageHash, JSON.stringify({ stats, minimum })] })),
@@ -139,7 +138,7 @@ export function createBuiltinAdventureProduction(config: BuiltinAdventureProduct
       let productionId = workspace.productions.find(item => item.title === config.title && item.status !== 'archived')?.id
       if (productionId == null) productionId = await createProductProductionWithBriefV1({ scope, worldReleaseId: world.worldReleaseId, title: config.title, brief: await config.createBrief(scope, world.worldReleaseId) })
       let details = await readProductProductionDetailsV1(scope, productionId)
-      if (!details?.brief) throw new SfProjectCopyError("/source_cec67eb27cb7ef2c2f84563b", '内置游戏 Brief 缺失')
+      if (!details?.brief) throw new Error('内置游戏 Brief 缺失')
       if (details.build && ['failed', 'cancelled'].includes(details.build.status)) {
         onProgress('保留上次准备记录，重新核验内置内容…')
         await archiveProductProductionV1({ scope, production: details.production })
@@ -157,7 +156,7 @@ export function createBuiltinAdventureProduction(config: BuiltinAdventureProduct
         if (!resumed.ok) throw new Error(String(resumed.result.message ?? resumed.errorCode))
         details = await readProductProductionDetailsV1(scope, productionId)
       }
-      if (!details.brief) throw new SfProjectCopyError("/source_cec67eb27cb7ef2c2f84563b", '内置游戏 Brief 缺失')
+      if (!details.brief) throw new Error('内置游戏 Brief 缺失')
       if (!details.build || details.production.status === 'brief-ready') {
         const authorized = await executeProductProductionCommand({ scope, productionId, command: {
           type: 'authorize-start', commandId: `${config.slug}.authorize.${productionId}.${details.brief.revision}`, expectedStateRevision: details.production.stateRevision,
@@ -166,7 +165,7 @@ export function createBuiltinAdventureProduction(config: BuiltinAdventureProduct
         if (!authorized.ok) throw new Error(String(authorized.errorCode ?? '内置游戏开始授权失败'))
         details = await readProductProductionDetailsV1(scope, productionId)
       }
-      if (!details?.build || !details.brief) throw new SfProjectCopyError("/source_02a0c37f48a4b41d8fb6f9ba", '内置游戏构建未就绪')
+      if (!details?.build || !details.brief) throw new Error('内置游戏构建未就绪')
       const brief = parseProductProductionBriefV3(details.brief.briefJson)
       if (!['release-ready', 'released'].includes(details.build.status)) {
         onProgress('编译剧情、任务与分支，核验内容完整性…')
@@ -176,13 +175,13 @@ export function createBuiltinAdventureProduction(config: BuiltinAdventureProduct
             onProgress(boundary === 'root.completed' ? '剧情核验完成，正在保存版本…' : quality ? '核验全部章节与分支结局…' : boundary === 'candidate.checkpoint' || boundary === 'artifact.accepted' ? '保存完整剧本与任务…' : `读取${config.worldTitle}的世界设定…`)
           },
         })
-        if (result.buildStatus !== 'release-ready') throw ((sfErrorP0) => new SfProjectCopyError("/source_eae5fc004774bfdd453d7718", `内置内容准备中断：${sfErrorP0}。已有进度已保留。`, {p0: sfErrorP0}))(`${(result.buildStatus)}`)
+        if (result.buildStatus !== 'release-ready') throw new Error(`内置内容准备中断：${result.buildStatus}。已有进度已保留。`)
       }
       onProgress('保存不可变游戏版本…')
       await publishProductProductionV1({ scope, productionId })
       const completed = await readProductProductionDetailsV1(scope, productionId)
       const releaseId = completed?.production.currentProductReleaseId
-      if (releaseId == null) throw new SfProjectCopyError("/source_3aee85d3e748591deebd3fa6", '内置游戏发布尚未完成')
+      if (releaseId == null) throw new Error('内置游戏发布尚未完成')
       await assertProductReleaseUnchanged(releaseId)
       return { scope, releaseId }
     }
