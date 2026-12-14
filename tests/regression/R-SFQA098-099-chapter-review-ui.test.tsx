@@ -1,3 +1,4 @@
+import { changeLanguage } from '../../src/i18n'
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -62,6 +63,20 @@ beforeEach(async () => {
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); db.close() })
 
 describe('SFQA-098/099 · actual review dialog and governed persistence', () => {
+  it('switches severity labels on an existing report without translating its findings or rerunning review', async () => {
+    complete.mockResolvedValueOnce(report)
+    await click('开始诊断')
+    expect(host.textContent).toContain('严重')
+    try {
+      await act(async () => { await changeLanguage('en') })
+      expect(host.textContent).toContain('Critical')
+      expect(host.textContent).not.toContain('严重')
+      expect(host.textContent).toContain(issue.description)
+      expect(complete).toHaveBeenCalledOnce()
+      expect(apply).not.toHaveBeenCalled()
+    } finally { await act(async () => { await changeLanguage('zh-CN') }) }
+  })
+
   it('does not turn model praise in an empty report into a product quality certification', async () => {
     const raw = '{"summary":"章纲逻辑与设定完全匹配，质量通过","issues":[]}'
     complete.mockResolvedValue(raw)

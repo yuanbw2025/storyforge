@@ -18,9 +18,9 @@ interface Props {
 }
 
 const SEVERITY_CONFIG = {
-  high: { icon: AlertTriangle, color: 'text-error', bg: 'bg-error/10', border: 'border-error/30', label: '严重' },
-  medium: { icon: AlertCircle, color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/30', label: '中等' },
-  low: { icon: Info, color: 'text-accent', bg: 'bg-accent/10', border: 'border-accent/30', label: '轻微' },
+  high: { icon: AlertTriangle, color: 'text-error', bg: 'bg-error/10', border: 'border-error/30' },
+  medium: { icon: AlertCircle, color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/30' },
+  low: { icon: Info, color: 'text-accent', bg: 'bg-accent/10', border: 'border-accent/30' },
 }
 
 
@@ -44,7 +44,12 @@ export default function ChapterReviewDialog({
   onReview,
   onRewrite,
 }: Props) {
- const sfDisplayCopy=useSfDisplayCopy()
+  const sfDisplayCopy = useSfDisplayCopy()
+  const severityLabels = {
+    high: sfDisplayCopy.text('/source_9d09222ccbcf9ad9f8e5e14d'),
+    medium: sfDisplayCopy.text('/source_c7092c51fdcf2f654e49336d'),
+    low: sfDisplayCopy.text('/source_178ec201602f7dbf3789a9d4'),
+  }
 const ISSUE_TYPE_LABELS: Record<string, string> = {
   logic: sfDisplayCopy.text("/source_0bb550784b89ee3e190fb41a"),
   consistency: sfDisplayCopy.text("/source_4cc3e4e05af75c16787458a2"),
@@ -211,7 +216,7 @@ const ISSUE_TYPE_LABELS: Record<string, string> = {
   }
 
   const getChapterTitle = (index: number) => {
-    return chapters.find(c => c.index === index)?.title || `第${index + 1}章`
+    return chapters.find(c => c.index === index)?.title || sfDisplayCopy.text('/source_8cc27bd2d9692135470e00b2', { p0: index + 1 })
   }
 
   const getAcceptedCount = (issueId: string) => acceptedChanges[issueId]?.size || 0
@@ -364,7 +369,7 @@ const ISSUE_TYPE_LABELS: Record<string, string> = {
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
                               <span className={`text-[10px] px-1.5 py-0.5 rounded ${config.bg} ${config.color}`}>
-                                {config.label}
+                                {severityLabels[issue.severity]}
                               </span>
                               <span className="text-[10px] text-text-muted">
                                 {ISSUE_TYPE_LABELS[issue.issueType] || issue.issueType}

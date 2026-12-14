@@ -61,7 +61,7 @@ export default function SourceUnitConfirmation(props: {scope: WorkspaceScope; dr
   })
   const matched = view?.status === 'ready' && !stale && canonicalStringify(view.context?.candidate) === canonicalStringify(props.candidate)
     && canonicalStringify(view.context?.permissions) === canonicalStringify(permissions)
-  const actors = props.projection.characters.map(row => ({key: row.resourceKey, label: row.label})), audiences = [{key: 'player', label: '玩家'}, ...actors]
+  const actors = props.projection.characters.map(row => ({key: row.resourceKey, label: row.label})), audiences = [{key: 'player', label: sfProjectCopy.text('/source_991e63fe292063b64ae00e6a')}, ...actors]
   const resources = chatProjectionResourcesV1(props.projection)
   const update = (target: ChatSourceUnitPermissionV1, patch: Partial<ChatSourceUnitPermissionV1>) => setPermissions(rows => rows.map(row => {
     if (row.fragmentKey !== target.fragmentKey || row.unitKey !== target.unitKey) return row

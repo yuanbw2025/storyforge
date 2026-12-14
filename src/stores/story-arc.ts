@@ -1,3 +1,4 @@
+import { preserveProjectUiMessage, type ProjectUiMessage } from '../i18n/project-message-state'
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 /** Scoped manual story-arc authoring; AI adoption keeps its registered path. */
 import { create } from 'zustand'
@@ -34,7 +35,7 @@ interface StoryArcStore {
   activeArcId: number | null
   loading: boolean
   loadedScope: WorkspaceScope | null
-  loadError: string | null
+  loadError: ProjectUiMessage | null
   loadAll: (scope: WorkspaceScopeLike) => Promise<void>
   setActiveArc: (id: number | null) => void
   addArc: (arc: Omit<StoryArc, 'id' | 'createdAt' | 'updatedAt'>, scope?: WorkspaceScopeLike) => Promise<number>
@@ -116,7 +117,7 @@ export const useStoryArcStore = create<StoryArcStore>((set, get) => {
           activeArcId: arcs.some(arc => arc.id === current) ? current : (arcs.find(arc => arc.type === 'main')?.id ?? arcs[0]?.id ?? null),
           intentAlignmentByArcId: Object.fromEntries(arcs.flatMap(arc => arc.id == null ? [] : [[arc.id, storyArcIntentAlignmentV1(arc, intent)]])) })
       } catch (error) {
-        if (request === loadSequence) set({ loading: false, loadError: error instanceof Error ? error.message : '故事线读取失败。' })
+        if (request === loadSequence) set({ loading: false, loadError: preserveProjectUiMessage(error, error instanceof Error ? error.message : new SfProjectCopyError('/source_d2ae30a72c1421cde423ea1e', '故事线读取失败。')) })
       }
     },
     setActiveArc: id => {

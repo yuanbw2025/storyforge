@@ -13,7 +13,7 @@ export default function PrivateCharacters({value, worldCharacterCount, mode, dis
 }) {
  const sfDisplayCopy=useSfDisplayCopy()
 const FIELDS = [
-  ['name', sfDisplayCopy.text("/source_3292fa81d190dd156b337b86"), 200], ['identity', '身份', 2000], ['background', sfDisplayCopy.text("/source_1c109b764517d581ff560052"), 16000],
+  ['name', sfDisplayCopy.text("/source_3292fa81d190dd156b337b86"), 200], ['identity', sfDisplayCopy.text('/source_51126a9c196e1ced015f3f9f'), 2000], ['background', sfDisplayCopy.text("/source_1c109b764517d581ff560052"), 16000],
   ['personality', sfDisplayCopy.text("/source_164febf0ce847b838174d15b"), 8000], ['voice', sfDisplayCopy.text("/source_9dd3e4312cd2e90c51200416"), 8000],
 ] as const
 

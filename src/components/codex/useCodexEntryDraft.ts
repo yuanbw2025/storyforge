@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { useProjectMessageState, preserveProjectUiMessage } from '../../i18n/project-message-state'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CodexEntry } from '../../lib/types/codex'
@@ -12,7 +14,7 @@ export function useCodexEntryDraft(record: CodexEntry, save: SaveCodexDraft, loc
   const witness = localSave?.witness, witnessScope = localSave?.scope
   const [draft, setDraft] = useState(record)
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useProjectMessageState('')
   const [composing, setComposing] = useState(false)
   const [confirmed, setConfirmed] = useState<{ value: CodexEntry; witness: CodexLocalSaveWitnessV1 } | null>(null)
   const value = useRef(record), baseline = useRef(record)
@@ -36,15 +38,16 @@ export function useCodexEntryDraft(record: CodexEntry, save: SaveCodexDraft, loc
           if (!Object.keys(pending.current).length) { value.current = baseline.current; setDraft(value.current) }
         } catch (cause) {
           pending.current = { ...patch, ...pending.current }
-          errorRef.current = cause instanceof Error ? cause.message : '词条保存失败，请重试。'
-          setError(errorRef.current)
+          const message = cause instanceof Error ? cause.message : new ProjectCopyText('/source_4246823dfa4e0f3e2816488b', '词条保存失败，请重试。')
+          errorRef.current = String(message)
+          setError(preserveProjectUiMessage(cause, message))
           throw cause
         }
       }
     }).finally(() => { inFlight.current = null; setSaving(false) })
     inFlight.current = operation
     return operation
-  }, [])
+  }, [setError])
   const change = (patch: Partial<CodexEntry> | ((latest: CodexEntry) => Partial<CodexEntry>)) => {
     if (!inFlight.current && !Object.keys(pending.current).length) activeSave.current = saveRef.current
     const next = typeof patch === 'function' ? patch(value.current) : patch

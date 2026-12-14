@@ -145,7 +145,7 @@ export default function OutlineVolumeDetail({
           <AcknowledgedTextField label={sfProjectCopy.text("/source_c641d406eb342f759648cadd")}
             value={volume.worldGroupId === undefined ? undefined : volume.worldGroupId == null ? '' : String(volume.worldGroupId)}
             onCommit={(value, expected) => onUpdateNode(volume.id!, { worldGroupId: value ? Number(value) : null }, { expected: { worldGroupId: expected === undefined ? undefined : expected === '' ? null : Number(expected) } })}
-            choices={[{ value: '', label: '未指定' }, ...worldGroups.map(group => ({ value: String(group.id), label: `${group.icon || '🌐'} ${group.name}` }))]}
+            choices={[{ value: '', label: sfProjectCopy.text('/source_495b4dd308f47400ccee0333') }, ...worldGroups.map(group => ({ value: String(group.id), label: `${group.icon || '🌐'} ${group.name}` }))]}
             className="px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent cursor-pointer"
           />
         </div>

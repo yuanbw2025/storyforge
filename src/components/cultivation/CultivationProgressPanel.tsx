@@ -1,3 +1,5 @@
+import { useTranslation } from '../../i18n'
+import { projectUiMessageText, type ProjectUiMessage } from '../../i18n/project-message-state'
 import { ProjectCopyText as SfFeedbackText2 } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
@@ -49,6 +51,7 @@ const TRANSITION_LABELS = {
 
   const sfProjectCopy2 = useSfProjectCopy2()
 
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const dialog = useDialog()
@@ -82,14 +85,14 @@ const TRANSITION_LABELS = {
   const systemsScope = useCultivationStore(state => state.loadedScope)
   const [readRetry, setReadRetry] = useState(0)
   const readIdentity = `${project.id}:${project.activeWorldId}:${project.activeWorkId}`
-  const [read, setRead] = useState<{ identity: string; ready: boolean; error: string | null } | null>(null)
+  const [read, setRead] = useState<{ identity: string; ready: boolean; error: ProjectUiMessage | null } | null>(null)
   const scopeMatches = (scope: typeof chapterScope, work: boolean) => scope != null && scope.projectId === project.id
     && (project.activeWorldId == null || scope.worldId === project.activeWorldId)
     && (!work || project.activeWorkId == null || scope.workId === project.activeWorkId)
   const readReady = read?.identity === readIdentity && read.ready
     && scopeMatches(chapterScope, true) && scopeMatches(outlineScope, true)
     && scopeMatches(characterScope, false) && scopeMatches(systemsScope, false)
-  const readError = read?.error || (read?.ready && !readReady ? '读取来源已切换，请重新读取。' : null)
+  const readError = read?.error ? projectUiMessageText(read.error, lang) : (read?.ready && !readReady ? sfProjectCopy.text('/source_c126e4b3beff0e204a0dccdd') : null)
   useEffect(() => {
     if (!project.id) return
     let active = true
@@ -99,7 +102,7 @@ const TRANSITION_LABELS = {
       if (error) throw new Error(error)
       if (active) setRead({ identity: readIdentity, ready: true, error: null })
     }).catch(error => {
-      if (active) setRead({ identity: readIdentity, ready: false, error: error instanceof Error ? error.message : String(error) })
+      if (active) setRead({ identity: readIdentity, ready: false, error: preserveSfProjectMessage(error, error instanceof Error ? error.message : String(error)) })
     })
     return () => { active = false }
   }, [loadChapters, loadCharacters, loadEvents, loadOutline, loadSystems, project.id, readIdentity, readRetry])

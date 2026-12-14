@@ -89,8 +89,8 @@ export default function SourceUnits(props: {scope: WorkspaceScope; revision: num
     </div>
     {!isAIConfigReady(config) && <p><SfProjectMessage id="/source_8d3bbb2a04265364faf933d2" /></p>}
     {error && <p role="alert" className="text-danger">{error}</p>}
-    {([{view: generation, label: '事实整理', recover: recoverChatSourceUnitsRunV1, cancel: cancelChatSourceUnitsRunV1},
-      {view: review, label: '独立复核', recover: recoverChatSourceUnitsReviewRunV1, cancel: cancelChatSourceUnitsReviewRunV1}] as const).map(({view, label, recover, cancel}) => view && <div key={label}>
+    {([{view: generation, label: sfProjectCopy.text('/source_0d6ecb79dd90e00104b32303'), recover: recoverChatSourceUnitsRunV1, cancel: cancelChatSourceUnitsRunV1},
+      {view: review, label: sfProjectCopy.text('/source_eafc7b23689dd40e87be59c0'), recover: recoverChatSourceUnitsReviewRunV1, cancel: cancelChatSourceUnitsReviewRunV1}] as const).map(({view, label, recover, cancel}) => view && <div key={label}>
       {pending(view) && <>
         <p><SfProjectMessage id="/source_6c18dc9bf4577e8c689d6e69" params={{p0: (label)}} /></p>
         <button type="button" className="lf-action" disabled={disabled} onClick={() => void act(async ticket => {

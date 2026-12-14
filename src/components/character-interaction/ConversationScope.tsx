@@ -1,11 +1,12 @@
+import { getLang } from '../../i18n'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import type {CharacterInteractionRuntimeState} from '../../lib/types'
 
 export function chatAudienceLabel(keys: string[] | null | undefined, interaction: CharacterInteractionRuntimeState): string {
-  return keys == null ? '所有在场角色' : keys.filter(key => key !== interaction.playerKey)
-    .map(key => interaction.profiles.find(p => p.participantKey === key)?.name ?? key).join('、')
+  return keys == null ? getSfHelperCopy().text('/source_9f1b210fba9fb9d7af0a8773') : keys.filter(key => key !== interaction.playerKey)
+    .map(key => interaction.profiles.find(p => p.participantKey === key)?.name ?? key).join(getLang() === 'zh-CN' ? '、' : ', ')
 }
 
 export default function ConversationScope(props: {

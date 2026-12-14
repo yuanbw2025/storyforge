@@ -61,11 +61,11 @@ export default function ReferenceDeepAnalysisTab({ reference }: Props) {
  const sfDisplayCopy=useSfDisplayCopy()
 const STATUS_LABEL: Record<ReferenceAnalysisRun['status'], string> = {
   analyzing: sfDisplayCopy.text("/source_2a42a666ee64d9729ab26367"),
-  ready: '待确认',
+  ready: sfDisplayCopy.text('/source_0bf3a4f69b03769a8f0fd885'),
   active: sfDisplayCopy.text("/source_5ddff4afab2765c3f9e69e60"),
   superseded: sfDisplayCopy.text("/source_c3a44f922d805e435a538b11"),
-  failed: '失败',
-  cancelled: '已取消',
+  failed: sfDisplayCopy.text('/source_f6d42bb982b81577676a7092'),
+  cancelled: sfDisplayCopy.text('/source_1f09917d209d3af7bbcd9e65'),
 }
 
   const sfProjectCopy = useSfProjectCopy()

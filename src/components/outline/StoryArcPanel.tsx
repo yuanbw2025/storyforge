@@ -1,3 +1,5 @@
+import { useTranslation } from '../../i18n'
+import { projectUiMessageText } from '../../i18n/project-message-state'
 import { ProjectCopyDiagnosticError } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
@@ -54,6 +56,7 @@ interface Props {
 }
 
 export default function StoryArcPanel({ project, worldGroupId, initialRecordTarget }: Props) {
+  const { lang } = useTranslation()
   const sfProjectCopy5 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -261,7 +264,7 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
         <button disabled={authorBusy} onClick={() => { void resolveCommand(false) }}><SfProjectMessage id="/source_93345dca7749e9c4bed9fa2d" /></button>
       </div>}
       {loading && <p role="status"><SfProjectMessage id="/source_718d8c42ffc68bb28d29a470" /></p>}
-      {loadError && <div role="alert" className="mb-3 text-xs text-error">{loadError} <button onClick={() => void runAuthorAction(() => loadAll({ projectId: project.id!, worldId: project.activeWorldId!, workId: project.activeWorkId! }))}><SfProjectMessage4 id="/source_a6b84755c94917ad232aae7b" /></button></div>}
+      {loadError && <div role="alert" className="mb-3 text-xs text-error">{projectUiMessageText(loadError, lang)} <button onClick={() => void runAuthorAction(() => loadAll({ projectId: project.id!, worldId: project.activeWorldId!, workId: project.activeWorkId! }))}><SfProjectMessage4 id="/source_a6b84755c94917ad232aae7b" /></button></div>}
       <fieldset className="contents" disabled={authorBusy || loading || Boolean(loadError) || commandRecovery !== null}>
 
       {/* 故事线 Tab 切换 */}

@@ -88,7 +88,7 @@ export default function NarrativeContextInspector(props: {scope: WorkspaceScope;
             <div className="mt-2">{list(correction.sources.map(source => `${source.speaker}：${source.text}`))}</div>
           </details>)}
         </div>}
-        {!!inspection.commitments.length && <div data-testid="chat-context-commitments"><h3 className="mb-1 font-semibold"><SfProjectMessage id="/source_22548aae74becf87b9d19a9b" /></h3>{list(inspection.commitments.map(c => `${c.actorName}：${c.terms}（${c.resolution === null ? '当时待履行' : c.resolution.kind === 'fulfilled' ? '当时已履行' : '当时已撤回'}）`))}</div>}
+        {!!inspection.commitments.length && <div data-testid="chat-context-commitments"><h3 className="mb-1 font-semibold"><SfProjectMessage id="/source_22548aae74becf87b9d19a9b" /></h3>{list(inspection.commitments.map(c => `${c.actorName}：${c.terms}（${c.resolution === null ? sfProjectCopy.text('/source_229db36e6b987064f9bf8641') : c.resolution.kind === 'fulfilled' ? sfProjectCopy.text('/source_f41500e6c93159325544fed5') : sfProjectCopy.text('/source_952ea5a1d75dd6ff78238301')}）`))}</div>}
         {inspection.selection && <div className="space-y-2" data-testid="chat-context-selection">
           <p className="text-text-muted"><SfProjectMessage id="/source_9d9b816ecf7e6c79f46f3454" /></p>
           <SelectionDetails key={`${inspection.runId}:knowledge`} title={sfProjectCopy.text("/source_5f44e0cdfce91a30a0ea3e85")} items={inspection.selection.knowledge} />
