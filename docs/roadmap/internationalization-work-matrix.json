@@ -552,7 +552,8 @@
         "tests/regression/R-I18N-longform-navigation.test.tsx",
         "tests/regression/R-I18N-longform-start-plan.test.ts",
         "tests/regression/R-I18N-chapter-request-v2.test.ts",
-        "tests/regression/R-I18N-chapter-organization-run.test.ts"
+        "tests/regression/R-I18N-chapter-organization-run.test.ts",
+        "tests/regression/R-AGENT1-chat-copilot-character.test.ts"
       ],
       "openIssues": []
     },
@@ -1108,7 +1109,8 @@
         "tests/regression/R-AI-log-redaction.test.ts",
         "tests/regression/R-AI-completion-response.test.ts",
         "tests/extensions/reference-manifests-language.test.tsx",
-        "tests/extensions/reference-rules-language.test.tsx"
+        "tests/extensions/reference-rules-language.test.tsx",
+        "tests/regression/R-I18N-gateway-language.test.ts"
       ],
       "openIssues": []
     },
@@ -1442,7 +1444,8 @@
         "tests/regression/R-I18N-bootstrap.test.ts",
         "scripts/desktop/language.test.mjs",
         "android/app/src/test/java/com/storyforge/client/ClientLanguageTest.java",
-        "tests/regression/R-SFQA143-auto-backup-status.test.tsx"
+        "tests/regression/R-SFQA143-auto-backup-status.test.tsx",
+        "tests/regression/R-AGENT1-chat-copilot-character.test.ts"
       ],
       "openIssues": []
     },
@@ -1510,7 +1513,8 @@
         "tests/regression/R-I18N-world-field-runtime.test.ts",
         "tests/regression/R-I18N-world-history-integration.test.ts",
         "tests/regression/R-I18N-text-adventure-prompts.test.ts",
-        "tests/regression/R-I18N-product-executor.test.ts"
+        "tests/regression/R-I18N-product-executor.test.ts",
+        "tests/regression/R-I18N-gateway-language.test.ts"
       ],
       "openIssues": []
     },
@@ -1684,7 +1688,8 @@
         "tests/regression/R-I18N-longform-navigation.test.tsx",
         "tests/regression/R-I18N-longform-start-plan.test.ts",
         "tests/regression/R-I18N-chapter-request-v2.test.ts",
-        "tests/regression/R-I18N-chapter-organization-run.test.ts"
+        "tests/regression/R-I18N-chapter-organization-run.test.ts",
+        "tests/regression/R-AGENT1-chat-copilot-character.test.ts"
       ],
       "openIssues": []
     },
@@ -2408,7 +2413,8 @@
         "tests/extensions/reference-rules-language.test.tsx",
         "tests/regression/R-PLATFORM1F-community-http.test.ts",
         "tests/regression/R-PLATFORM1K-commercial-fetch-streaming.test.ts",
-        "tests/regression/R-I18N-community-catalog-ui.test.tsx"
+        "tests/regression/R-I18N-community-catalog-ui.test.tsx",
+        "tests/regression/R-I18N-gateway-language.test.ts"
       ],
       "openIssues": []
     },
@@ -16460,12 +16466,12 @@
     },
     "applicationVerification": {
       "date": "2026-12-15",
-      "code": "65a6eff0a",
+      "code": "ace513d9f",
       "sharedChecks": [
         {"id":"shared","code":"3e33d8955","scope":"普通设置、内置工作流步骤、暂停与恢复、用量清空弹窗的标题与操作按钮、数值参数占位和读屏名称、普通首页、搜索、设置、提示词库、初始化、注册字段和重启恢复","checks":["tests/regression/R-I18N-language-ui.test.tsx","tests/regression/R-I18N-workflow-localization-ui.test.tsx","tests/regression/R-I18N-usage-and-backup-ui.test.tsx","tests/regression/R-I18N-prompt-parameter-ui.test.tsx","tests/regression/R-I18N-home-language-switch.test.tsx","tests/regression/R-I18N-home-search.test.tsx","tests/regression/R-I18N-settings-resource-captions.test.tsx","tests/regression/R-I18N-prompt-library-ui.test.tsx","tests/regression/R-I18N-prompt-initialization-ui.test.tsx","tests/regression/R-I18N-registry-caption-surfaces.test.tsx","tests/regression/R-I18N-bootstrap.test.ts","scripts/desktop/language.test.mjs","android/app/src/test/java/com/storyforge/client/ClientLanguageTest.java"]},
         {"id":"shared-players","code":"302eff12f","scope":"通用播放器、启动和重试、读取失败、资源加载及恢复选项","checks":["tests/regression/R-I18N-player-bootstrap.test.ts","tests/regression/R-I18N-player-boundary-labels.test.tsx","tests/regression/R-I18N-player-library-copy.test.tsx","tests/regression/R-I18N-open-world-player-surfaces.test.tsx","tests/regression/R-I18N-ai-town-instructions.test.tsx","tests/regression/R-I18N-open-world-player-errors.test.tsx"]},
         {"id":"native-and-web","code":"732e11b7c","scope":"普通设置、网页重载、PWA 清单、离线资源、桌面端启动和菜单、目录权限、升级及 Android 语言桥接","checks":["scripts/desktop/language.test.mjs","tests/regression/R-I18N-client-ui.test.tsx","tests/regression/R-I18N-language-ui.test.tsx","tests/regression/R-I18N-bootstrap.test.ts","scripts/desktop/file-system-permissions.test.mjs","android/app/src/test/java/com/storyforge/client/ClientLanguageTest.java"]},
-        {"id":"services-tools-plugins","code":"848c776a5","scope":"账号、连接、反馈、工坊、插件界面、内置指令和本体服务的错误显示","checks":["tests/regression/R-I18N-client-account-ui.test.tsx","tests/regression/R-I18N-client-feedback-ui.test.tsx","tests/extensions/language.test.tsx","tests/regression/R-AUDIT6-ai-config-sections.test.tsx","tests/regression/R-CODEX-provider.test.ts","tests/regression/R-AI-log-redaction.test.ts","tests/regression/R-AI-completion-response.test.ts","tests/extensions/reference-manifests-language.test.tsx","tests/extensions/reference-views-language.test.tsx","tests/extensions/reference-rules-language.test.tsx","tests/regression/R-PLATFORM1F-community-http.test.ts","tests/regression/R-PLATFORM1K-commercial-fetch-streaming.test.ts","tests/regression/R-I18N-community-catalog-ui.test.tsx"]},
+        {"id":"services-tools-plugins","code":"ace513d9f","scope":"账号、连接、反馈、工坊、插件界面、内置指令和本体服务的错误显示、只读工具报错和追加读取请求","checks":["tests/regression/R-I18N-client-account-ui.test.tsx","tests/regression/R-I18N-client-feedback-ui.test.tsx","tests/extensions/language.test.tsx","tests/regression/R-AUDIT6-ai-config-sections.test.tsx","tests/regression/R-CODEX-provider.test.ts","tests/regression/R-AI-log-redaction.test.ts","tests/regression/R-AI-completion-response.test.ts","tests/extensions/reference-manifests-language.test.tsx","tests/extensions/reference-views-language.test.tsx","tests/extensions/reference-rules-language.test.tsx","tests/regression/R-PLATFORM1F-community-http.test.ts","tests/regression/R-PLATFORM1K-commercial-fetch-streaming.test.ts","tests/regression/R-I18N-community-catalog-ui.test.tsx","tests/regression/R-I18N-gateway-language.test.ts"]},
         {"id":"website-preview","code":"23567d0a4","scope":"应用内目录八个分类的控件、阅读和关闭、下载、复制进度与错误。示例原作、标题和资源保持原样","checks":["tests/regression/R-I18N-short-novel-reader.test.tsx","tests/regression/R-I18N-screenplay-reader.test.tsx","tests/regression/R-I18N-comic-reader.test.tsx","tests/regression/R-I18N-motion-reader.test.tsx"]},
         {"id":"public-docs-legal","code":"23567d0a4","scope":"应用内帮助、历史说明、工作流引导、反馈入口、离线协议与同意记录","checks":["tests/regression/R-I18N-help.test.tsx","tests/regression/R-I18N-client-feedback-ui.test.tsx","tests/regression/R-I18N-history-ui.test.tsx","tests/regression/R-I18N-chat-page-resources.test.ts","tests/regression/R-I18N-ttrpg-default-copy.test.tsx"]},
         {"id":"media-archives-engineering","code":"732e11b7c","scope":"通用图像和语音面板、媒资类型、载入和恢复提示、试听说明、图片审查请求","checks":["tests/regression/R-PRODUCTPROD1A2-media-blob-store.test.ts","tests/regression/R-I18N-creation-worker-errors.test.ts","tests/regression/R-PRODUCTPROD1I-in-app-performance-lab.test.ts","tests/regression/R-TTRPGOPEN10-narration-listening.test.tsx","tests/regression/R-AVG-04A5-historical-image-panel.test.tsx","tests/regression/R-AVG-04B-voice-recovery-pending-scope.test.tsx","tests/regression/R-I18N-production-vision.test.ts","tests/regression/R-I18N-media-request-language.test.ts","tests/regression/R-I18N-chat-runtime-media.test.ts","tests/regression/R-SFQA050-provider-dispatch-binding.test.ts"]},
@@ -16473,7 +16479,7 @@
       ],
       "productChecks": [
         {"id":"world-engine","code":"3e33d8955","scope":"世界导航、创建与切换、确认和失败恢复、世界分组请求、世界观编辑提示和原始诊断、世界字段、八组历史模块和地图图层、样式、比例尺与导出","checks":["tests/regression/R-I18N-world-shell.test.tsx","tests/regression/R-I18N-world-group-requests.test.ts","tests/regression/R-SFQA118-worldview-visible-candidate.test.tsx","tests/regression/R-I18N-master-details.test.tsx","tests/regression/R-I18N-world-field-ui-cold.test.ts","tests/regression/R-I18N-world-field-runtime.test.ts","tests/regression/R-I18N-world-history-integration.test.ts","tests/regression/R-I18N-map-paint-copy.test.ts"]},
-        {"id":"independent.longform","code":"3e33d8955","scope":"一键长篇计划与章节请求、候选校验、章节整理恢复和创作助手报错、正文 Markdown 显示、撤销历史和标注默认指令、百科关联读取失败、协调视图冲突详情、上下文快照的请求说明和清空确认、普通入口导航、十二项章节操作、续写和插入正文、整理中断与恢复","checks":["tests/regression/R-LONGFORM-one-click-draft.test.ts","tests/regression/R-LONGFORM-million-word-book.test.ts","tests/regression/R-LONGFORM-organization-ui.test.tsx","tests/regression/R-I18N-master-details.test.tsx","tests/regression/R-HARNESS1-master-durable-orchestrator.test.ts","tests/regression/R-EDITOR9-longform-markdown-mount.test.ts","tests/regression/R-I18N-rag-feedback.test.tsx","tests/regression/R-I18N-codex-fields-ui.test.tsx","tests/regression/R-I18N-codex-fields-source-contract.test.ts","scripts/i18n/project-shared-captions.test.mjs","tests/regression/R-I18N-editor-ui.test.tsx","tests/regression/R-EDITOR7-save-and-history.test.tsx","tests/regression/R-I18N-registered-source-labels.test.ts","tests/regression/R-I18N-longform-navigation.test.tsx","tests/regression/R-I18N-longform-start-plan.test.ts","tests/regression/R-I18N-chapter-request-v2.test.ts","tests/regression/R-I18N-chapter-organization-run.test.ts"]},
+        {"id":"independent.longform","code":"ace513d9f","scope":"一键长篇计划与章节请求、候选校验、章节整理恢复和创作助手报错、正文 Markdown 显示、撤销历史和标注默认指令、百科关联读取失败、协调视图冲突详情、上下文快照的请求说明和清空确认、普通入口导航、十二项章节操作、续写和插入正文、整理中断与恢复、角色候选的结构和重名提示","checks":["tests/regression/R-LONGFORM-one-click-draft.test.ts","tests/regression/R-LONGFORM-million-word-book.test.ts","tests/regression/R-LONGFORM-organization-ui.test.tsx","tests/regression/R-I18N-master-details.test.tsx","tests/regression/R-HARNESS1-master-durable-orchestrator.test.ts","tests/regression/R-EDITOR9-longform-markdown-mount.test.ts","tests/regression/R-I18N-rag-feedback.test.tsx","tests/regression/R-I18N-codex-fields-ui.test.tsx","tests/regression/R-I18N-codex-fields-source-contract.test.ts","scripts/i18n/project-shared-captions.test.mjs","tests/regression/R-I18N-editor-ui.test.tsx","tests/regression/R-EDITOR7-save-and-history.test.tsx","tests/regression/R-I18N-registered-source-labels.test.ts","tests/regression/R-I18N-longform-navigation.test.tsx","tests/regression/R-I18N-longform-start-plan.test.ts","tests/regression/R-I18N-chapter-request-v2.test.ts","tests/regression/R-I18N-chapter-organization-run.test.ts","tests/regression/R-AGENT1-chat-copilot-character.test.ts"]},
         {"id":"independent.shortform","code":"1c47e7160","scope":"短篇六阶段请求、审校与重写、编辑和故障提示、导出、重命名弹窗与两种世界派生确认。取消后不创建新世界","checks":["tests/regression/R-I18N-short-novel.test.tsx","tests/regression/R-I18N-short-novel-reader.test.tsx"]},
         {"id":"independent.screenplay","code":"c9d188851","scope":"剧本十阶段请求、场景和块校验、审查类型与计数、修复指令、Fountain 分集标记、FDX 与打印输出","checks":["tests/regression/R-I18N-screenplay.test.tsx","tests/regression/R-I18N-adaptation-details.test.tsx","tests/regression/R-SFQA029-fountain-export.test.ts","tests/regression/R-SCREEN1A-screenplay-scenes.test.ts"]},
         {"id":"independent.comic","code":"f53e96cd9","scope":"漫画十二阶段请求、审查与修复、来源变化、镜头和主体状态、排字与图像指令、导出与恢复","checks":["tests/regression/R-I18N-comic.test.tsx","tests/regression/R-I18N-comic-lifecycle.test.ts","tests/regression/R-I18N-adaptation-details.test.tsx"]},
@@ -16488,16 +16494,16 @@
         {"id":"platform.marketplace","code":"848c776a5","scope":"社区浏览和分享、工坊入口、招募、状态、举报、客服和运营故障","checks":["tests/regression/R-I18N-community-catalog-ui.test.tsx","tests/regression/R-I18N-community-sharing-ui.test.tsx","tests/regression/R-I18N-typed-diagnostics.test.ts","tests/regression/R-PLATFORM1F-community-http.test.ts","tests/regression/R-PLATFORM1K-commercial-fetch-streaming.test.ts","tests/extensions/language.test.tsx","tests/extensions/reference-views-language.test.tsx"]}
       ],
       "bindingReview": {
-        "source": "65a6eff0a",
+        "source": "ace513d9f",
         "snapshot": "aaeb223b0",
-        "rescannedFiles": 17,
+        "rescannedFiles": 27,
         "applicationReaders": 2023,
-        "applicationReferences": 55106,
+        "applicationReferences": 55109,
         "invalidReferences": 0,
-        "updatedConsumer": "65a6eff0a",
+        "updatedConsumer": "ace513d9f",
         "recheckedPaths": 21739,
         "scopeErrors": 0,
-        "unresolvedOccurrencesAcrossRepository": 11016,
+        "unresolvedOccurrencesAcrossRepository": 11013,
         "localeRulesPendingAcrossRepository": 845,
         "mediaPendingAcrossRepository": 23,
         "completeProductAcceptance": false
@@ -16893,7 +16899,8 @@
         "tests/regression/R-I18N-world-field-runtime.test.ts",
         "tests/regression/R-I18N-world-history-integration.test.ts",
         "tests/regression/R-I18N-text-adventure-prompts.test.ts",
-        "tests/regression/R-I18N-product-executor.test.ts"
+        "tests/regression/R-I18N-product-executor.test.ts",
+        "tests/regression/R-I18N-gateway-language.test.ts"
       ],
       "verificationLimits": "Intercepted model requests and simulated responses. No new commercial model runs or release acceptance.",
       "oldRecords": "Earlier inventory rows, source counts and pending roles are historical. They never reintroduce the exclusions above.",
@@ -16922,7 +16929,7 @@
       },
       "scopedAcceptance": {
         "date": "2026-12-15",
-        "code": "65a6eff0a",
+        "code": "ace513d9f",
         "locales": [
           "zh-CN",
           "en",
@@ -17014,10 +17021,10 @@
           },
           {
             "id": "services-tools-plugins",
-            "checkedAt": "848c776a5",
+            "checkedAt": "ace513d9f",
             "sourcesReviewed": 31,
             "domainRows": 32,
-            "review": "项目提供的错误保留可翻译信息。确认账号、离线提示、插件选项和九个内置视图随设置切换，原始参数和第三方文字留存。工程用脚本和开发包内部说明不属于用户界面。"
+            "review": "项目提供的错误保留可翻译信息。确认账号、离线提示、插件选项和九个内置视图随设置切换，原始参数和第三方文字留存。工程用脚本和开发包内部说明不属于用户界面。英文下截获只读工具错误后的下一轮请求，原始目标保留，拒绝的读取未执行。核对正常路径不追加调用，独立模拟可选资料缺失，检查规划请求的固定说明。"
           },
           {
             "id": "media-archives-engineering",
@@ -17042,10 +17049,10 @@
           },
           {
             "id": "independent.longform",
-            "checkedAt": "3e33d8955",
+            "checkedAt": "ace513d9f",
             "sourcesReviewed": 448,
             "domainRows": 5405,
-            "review": "核对英文计划、章节、上下文和候选恢复。重新进入时按启动时的请求语言继续，保留原文与作者的修改。世界历史的共用显示词条已在公用资源中计数。"
+            "review": "核对英文计划、章节、上下文和候选恢复。重新进入时按启动时的请求语言继续，保留原文与作者的修改。世界历史的共用显示词条已在公用资源中计数。英文下发现重名仍阻止保存，原姓名按参数呈现。"
           },
           {
             "id": "upper.ttrpg",
