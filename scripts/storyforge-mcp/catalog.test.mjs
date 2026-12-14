@@ -108,6 +108,25 @@ test('each discoverable fixed tool has an argument type and an application comma
   assert.deepEqual([...names].filter(name => !handled.has(name)), [], 'Fixed tools lack a command route')
 })
 
+test('chat history edits require the author grant and disallow replacement text on a continuation', () => {
+  const read = ['message_plan', 'edit_run_get', 'edit_run_read']
+  const write = ['message_change', 'edit_apply', 'edit_run_decide']
+  for (const product of ['upper.character-interaction', 'world-engine', 'upper.ai-town', 'independent.longform']) {
+    const supported = product === 'upper.character-interaction' || product === 'world-engine'
+    for (const grant of ['workspace-author', 'workspace-read']) {
+      const names = new Set(listMcpTools(grant, product).map(t => t.name))
+      for (const key of [...read, ...write]) {
+        assert.equal(names.has('storyforge_chat_player_' + key), supported && (read.includes(key) || grant === 'workspace-author'))
+      }
+    }
+  }
+  const parse = action => parseMcpTool('workspace-author', 'storyforge_chat_player_message_change', { requestKey: 'protected-continuation',
+    sessionId: 1, baseSequence: 2, baseStateHash: 'a'.repeat(64), planHash: 'b'.repeat(64), action }, 'upper.character-interaction')
+  const action = { kind: 'continue', messageId: 'message:original' }
+  assert.equal(parse(action).ok, true)
+  assert.equal(parse({ ...action, text: 'override' }).state, 'invalid_input')
+})
+
 test('native visual revision, evidence and chat inspection keep their exact grants', () => {
   const reads = ['avg_revision_read', 'avg_revision_get', 'avg_authoring_reference_read', 'avg_authoring_reference_list', 'avg_authoring_visual_history_read',
     'chat_player_run_progress', 'chat_player_narrative_context_read', 'chat_player_narrative_context_list', 'open_world_creator_tracks', 'open_world_creator_tracks_read']

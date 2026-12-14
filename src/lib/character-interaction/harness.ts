@@ -1096,7 +1096,7 @@ async function applyCandidate(candidate: InteractionRuntimeCandidateV1, runSeque
   if (candidate.kind === 'chat-narrative-action-candidate') {
     if (!candidate.review) fail('行动尚未审查，不能采用')
     return commitChatNarrativeAction({...envelope, actorKey: candidate.participantKey, triggerSequence: candidate.triggerSequence,
-      messageId: `message:harness:${candidate.runId}`, action: candidate.action, review: candidate.review, ...evidenceVersions, harnessRun: {id: candidate.runId, lastSequence: runSequence}})
+      messageId: `message:harness:${candidate.runId}`, action: candidate.action, review: candidate.review, ...evidenceVersions, harnessRun: {id: candidate.runId, lastSequence: runSequence}}, assertCommitAuthority)
   }
   if (candidate.kind === 'chat-control-handoff-candidate') {
     if (!candidate.review) fail('交还控制尚未审查，不能采用')
@@ -1140,6 +1140,7 @@ export async function adoptInteractionRuntimeCandidateV1(input: {
   optionKey?: string
   expectedLastSequence?: number
   assertReplyCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>
+  assertEditCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>
   assertOptionCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>
   assertMemoryCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>
   /** Test/host crash-injection boundary; the durable event is already committed. */
@@ -1151,6 +1152,11 @@ export async function adoptInteractionRuntimeCandidateV1(input: {
   if (input.expectedLastSequence !== undefined && snapshot.projection.lastSequence !== input.expectedLastSequence) fail('角色候选运行已推进，请刷新后重新确认。')
   const { candidate } = loaded
   if (input.assertReplyCommitAuthority && candidate.kind !== 'character-reply-candidate') fail('该授权只适用于角色回复候选。')
+  if (input.assertEditCommitAuthority) {
+    if (candidate.kind !== 'chat-narrative-action-candidate') fail('该授权只适用于改写行动候选。')
+    const draft = (await readChatRuntimeStateAtSequenceV1(candidate.productRuntimeSessionId, candidate.baseSequence)).interaction?.chatNarrative?.pendingEdit
+    if (!draft || draft.role !== 'character' || draft.actorKey !== candidate.participantKey || draft.requestedSequence !== candidate.baseSequence) fail('行动不属于这条改写草稿。')
+  }
   const options = candidate.kind === 'chat-narrative-options-candidate'
   const assertOptionAuthority = input.assertOptionCommitAuthority
   if (assertOptionAuthority && !options) fail('该授权只适用于可比较的角色行动候选。')
@@ -1270,7 +1276,7 @@ export async function adoptInteractionRuntimeCandidateV1(input: {
   const event = adopted
     ? priorCommand
     : await applyCandidate(candidate, snapshot.projection.lastSequence, optionKey, evidenceVersions,
-      input.assertReplyCommitAuthority ?? assertOptionAuthority ?? input.assertMemoryCommitAuthority)
+      input.assertReplyCommitAuthority ?? input.assertEditCommitAuthority ?? assertOptionAuthority ?? input.assertMemoryCommitAuthority)
   let version = await readProductRuntimeStateVersion(candidate.productRuntimeSessionId)
   if (adopted?.type === 'runtime.candidate.adopted') {
     if (

@@ -827,6 +827,12 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_town_player_director_response_read: '向作者客户端披露小镇导演模型原答',
   storyforge_town_player_director_decide: '确认采用或丢弃小镇导演提议',
   storyforge_town_player_director_end: '结束原小镇导演运行并保留凭据',
+  storyforge_chat_player_message_plan: '读取角色聊天历史消息的影响或分支草稿',
+  storyforge_chat_player_message_change: '更改消息检索或创建独立改写分支',
+  storyforge_chat_player_edit_apply: '处理当前改写分支的草稿',
+  storyforge_chat_player_edit_run_get: '核对改写运行状态',
+  storyforge_chat_player_edit_run_read: '披露已审查的角色改写候选',
+  storyforge_chat_player_edit_run_decide: '确认、取消或恢复本次改写审查',
   storyforge_chat_player_history: '披露角色聊天中玩家可见的消息',
   storyforge_chat_player_send: '核对并发送角色聊天的玩家消息',
   storyforge_chat_player_draft_read: '确认披露存档中尚未发送的草稿',
@@ -2724,6 +2730,24 @@ function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpApproval;
     </div>}
     {approval.chatPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.chatPlayer.scene} · #{approval.chatPlayer.baseSequence}</p>
+      {approval.chatPlayer.historyEdit && <>
+        <p>{zh ? ({ retrieval: '对话检索', edit: '历史改写', continue: '保留原文续写', option: '历史候选改选', pending: '读取改写草稿',
+          cancel: '取消', player: '写入分支中的玩家消息', generate: '生成角色改写候选并独立审查，采纳前不写入对话', adopt: '采纳这条候选及其后果',
+          read: '读取候选', 'resume-review': '恢复原审查' })[approval.chatPlayer.historyEdit.kind] : approval.chatPlayer.historyEdit.kind}
+          {' · '}{approval.chatPlayer.historyEdit.messageId} {approval.chatPlayer.historyEdit.optionKey}</p>
+        {approval.chatPlayer.historyEdit.excluded !== undefined && <p>{approval.chatPlayer.historyEdit.excluded
+          ? (zh ? '排除这条对话' : 'Exclude from retrieval') : (zh ? '保留在对话检索中' : 'Include in retrieval')}</p>}
+        {approval.chatPlayer.historyEdit.retained && <p>{zh ? '保留事实、线索、记忆和关系' : 'Facts, threads, memories and relationships retained'}
+          {' · '}{approval.chatPlayer.historyEdit.retained.join(' / ')}</p>}
+        {approval.chatPlayer.historyEdit.removed !== undefined && <p>{zh ? '原存档保留，分支从这条消息之前开始。分支不继承的消息数' :
+          'The original is preserved. Messages omitted from the new branch'} · {approval.chatPlayer.historyEdit.removed}</p>}
+        {approval.chatPlayer.historyEdit.previous && <pre className="whitespace-pre-wrap break-words">{approval.chatPlayer.historyEdit.previous}</pre>}
+        {approval.chatPlayer.text && <pre className="whitespace-pre-wrap break-words">{approval.chatPlayer.text}</pre>}
+        {approval.chatPlayer.audience && <p>{zh ? '听众' : 'Audience'} · {approval.chatPlayer.audience.join('、')}</p>}
+        {approval.chatPlayer.maxOutputTokens && <p>{zh ? '生成上限' : 'Generation limit'} · {approval.chatPlayer.maxOutputTokens} tokens</p>}
+        {approval.chatPlayer.narrativeReviewer && <p>{zh ? '独立审查模型' : 'Independent review model'} · {approval.chatPlayer.narrativeReviewer.model}
+          {' · '}{approval.chatPlayer.narrativeReviewer.destination} · {approval.chatPlayer.narrativeReviewer.maxOutputTokens} tokens</p>}
+      </>}
       {approval.chatPlayer.action === 'history' && <p>{zh ? '玩家可见消息' : 'Player-visible messages'} · {approval.chatPlayer.messageCount}</p>}
       {approval.chatPlayer.action === 'checkpoint' && <p>{zh ? '检查点名称' : 'Checkpoint name'} · {approval.chatPlayer.saveName}</p>}
       {approval.chatPlayer.action === 'fork' && <p>{zh ? '新存档名称' : 'New save title'} · {approval.chatPlayer.saveName}</p>}

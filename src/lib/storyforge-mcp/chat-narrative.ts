@@ -36,7 +36,7 @@ const optionsCategory = `runtime.${optionsSkill}`
 const reviewCategory = `runtime.${reviewerSkill}`
 const conflict = (message: string) => new McpActionError('conflict', message)
 
-function reviewProgress(snapshot: AgentRunSnapshotV1) {
+export function reviewProgress(snapshot: AgentRunSnapshotV1) {
   if (snapshot.events.some(event => event.type === 'evidence.artifact.recorded' &&
     event.payload.stepId === CHAT_ACTION_REVIEW_STEP_V1 && event.payload.artifactKind === 'raw-response')) return 'retained'
   if (snapshot.events.some(event => event.type === 'model.requested' && event.payload.stepId === CHAT_ACTION_REVIEW_STEP_V1)) return 'unknown'
@@ -174,7 +174,7 @@ export function captureMcpChatNarrativeReviewer(owner: Owner) {
   return captureMcpModel(reviewCategory, owner.scope.projectId)
 }
 
-function assertSaveAuthority(auth: McpAuthorization, approved: ProductRuntimeSession) {
+export function assertSaveAuthority(auth: McpAuthorization, approved: ProductRuntimeSession) {
   return async (current: ProductRuntimeSession) => {
     await assertWorkspaceCommitAuthority(auth)
     assertSameChatSave(current, approved)
@@ -183,14 +183,14 @@ function assertSaveAuthority(auth: McpAuthorization, approved: ProductRuntimeSes
 
 type DispatchAuthority = NonNullable<InteractionRuntimeGenerationInputV1['assertModelDispatchAuthority']>
 
-function assertDispatchAuthority(auth: McpAuthorization, models: Array<Model | undefined>, sessionId: number, readRunId: () => number | undefined): DispatchAuthority {
+export function assertDispatchAuthority(auth: McpAuthorization, models: Array<Model | undefined>, sessionId: number, readRunId: () => number | undefined, verifyRun = readRun): DispatchAuthority {
   return async (actual, category) => {
     await assertMcpActualModel(models, actual, category)
     const owner = await readAuthorizedWorkspace(auth)
     const runId = readRunId()
     if (runId === undefined) throw mcpUnavailable()
-    const { snapshot } = await readRun(owner, sessionId, runId)
-    if (snapshot.projection.state !== 'running') throw conflict('The narrative comparison is no longer running.')
+    const { snapshot } = await verifyRun(owner, sessionId, runId)
+    if (snapshot.projection.state !== 'running') throw conflict('The narrative run is no longer active.')
     const head = snapshot.contract.scope.runtime!
     await checkMcpChatSaveHead(owner, { sessionId, baseSequence: head.baseSequence, baseStateHash: head.stateHash })
   }

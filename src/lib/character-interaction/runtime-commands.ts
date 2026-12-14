@@ -273,12 +273,14 @@ async function appendInteractionCommand(
   );
 }
 
-export async function setChatMessageRetrieval(input: ProductRuntimeCommandEnvelopeV1 & {messageId: string; excluded: boolean}): Promise<ProductRuntimeEvent> {
-  return appendInteractionCommand({...input, type: 'interaction.narrative.message-retrieval.changed', actorKey: 'player', payload: {messageId: input.messageId, excluded: input.excluded}});
+export async function setChatMessageRetrieval(input: ProductRuntimeCommandEnvelopeV1 & {messageId: string; excluded: boolean},
+  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeEvent> {
+  return appendInteractionCommand({...input, type: 'interaction.narrative.message-retrieval.changed', actorKey: 'player', payload: {messageId: input.messageId, excluded: input.excluded}}, assertCommitAuthority);
 }
 
-export async function updateChatMessageEditDraft(input: ProductRuntimeCommandEnvelopeV1 & {text: string; cancel?: boolean}): Promise<ProductRuntimeEvent> {
-  return appendInteractionCommand({...input, type: input.cancel ? 'interaction.narrative.edit.cancelled' : 'interaction.narrative.edit.requested', actorKey: 'player', payload: {text: input.cancel ? null : input.text.trim()}});
+export async function updateChatMessageEditDraft(input: ProductRuntimeCommandEnvelopeV1 & {text: string; cancel?: boolean},
+  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeEvent> {
+  return appendInteractionCommand({...input, type: input.cancel ? 'interaction.narrative.edit.cancelled' : 'interaction.narrative.edit.requested', actorKey: 'player', payload: {text: input.cancel ? null : input.text.trim()}}, assertCommitAuthority);
 }
 
 export async function requestChatNarrativeTrigger(input: ProductRuntimeCommandEnvelopeV1 & {

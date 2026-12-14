@@ -46223,3 +46223,173 @@ test('MCP discloses only the recorded event prefix of an archived author novel s
     })).toEqual([sample.rows.productRuntimeSessions.length, sample.rows.productRuntimeEvents.length, sample.rows.agentRuns.length])
   } finally { await client.close() }
 })
+
+test('MCP edits a self-authored chat message on its own branch and changes retrieval without erasing history', async ({ page }) => {
+  test.setTimeout(60_000)
+  await openHome(page)
+  const { sessionId, projectId, messageId } = await page.evaluate(async () => {
+    const seedPath = '/storyforge/tests/helpers/chat-narrative-fixture.ts'
+    const apiPath = '/storyforge/src/lib/character-interaction/runtime-api.ts'
+    const { seedChatNarrativeRuntimeFixture } = await import(seedPath) as typeof import('../helpers/chat-narrative-fixture')
+    const api = await import(apiPath) as typeof import('../../src/lib/character-interaction/runtime-api')
+    const { scope, sessionId } = await seedChatNarrativeRuntimeFixture()
+    const version = await api.readProductRuntimeStateVersion(sessionId)
+    const messageId = 'original:player:message'
+    await api.commitInteractionPlayerMessage({ sessionId, commandId: 'player-source', messageId,
+      text: '请帮我找一下铜印。', audienceKeys: null, baseSequence: version.sequence, baseStateHash: version.stateHash })
+    return { sessionId, projectId: scope.projectId, messageId }
+  })
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const head = async (id: number) => {
+    const { result } = await invoke(client, 'chat_player_view', { sessionId: id })
+    return { sessionId: id, baseSequence: result?.baseSequence, baseStateHash: result?.baseStateHash }
+  }
+  const checked = async (name: string, args: Record<string, unknown>, state = 'committed') => {
+    const request = await invoke(client, 'chat_player_' + name, args)
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return (await waitForOperation(client, request.operationId!, state, 10_000)).result!
+  }
+  const plan = async (id: number, kind: string) => {
+    const save = await head(id)
+    const target = kind === 'pending' ? { kind } : { kind, messageId }
+    const read = await checked('message_plan', { ...save, target, requestKey: 'player-plan-' + kind }, 'completed')
+    const body = JSON.parse((await readMcpAttachment(client, read.attachment as McpTestAttachment)).toString('utf8'))
+    expect(body.kind).toBe(kind)
+    return { save: { ...save, planHash: read.planHash }, body }
+  }
+  try {
+    const original = await plan(sessionId, 'retrieval')
+    expect(original.body.retrieval).toMatchObject({ messageId, excluded: false, text: '请帮我找一下铜印。' })
+    const change = { ...original.save, action: { kind: 'retrieval', messageId, excluded: true } }
+    expect(await checked('message_change', { ...change, requestKey: 'exclude-message-from-retrieval' })).toMatchObject({ messageId, excluded: true })
+    expect((await invoke(client, 'chat_player_message_change', { ...change, requestKey: 'reject-stale-edit' })).state).toBe('conflict')
+    const edit = await plan(sessionId, 'edit')
+    const text = '铜印在什么地方？'
+    const fork = await checked('message_change', { ...edit.save, requestKey: 'edit-player-message', action: { kind: 'edit', messageId, text } })
+    expect(fork).toMatchObject({ parentSessionId: sessionId, parentThroughSequence: edit.body.edit.sourceSequence - 1 })
+    const child = await plan(fork.sessionId as number, 'pending')
+    expect(child.body.draft).toMatchObject({ text, role: 'player', sourceMessageId: messageId })
+    expect((await invoke(client, 'chat_player_edit_apply', { ...child.save, requestKey: 'reject-wrong-role', action: { kind: 'generate' } })).state).toBe('conflict')
+    expect(await checked('edit_apply', { ...child.save, requestKey: 'commit-player-edit', action: { kind: 'player' } })).toMatchObject({ message: { text } })
+    const originalState = await page.evaluate(async id => {
+      const path = '/storyforge/src/lib/character-interaction/runtime-api.ts'
+      const api = await import(path) as typeof import('../../src/lib/character-interaction/runtime-api')
+      const state = (await api.readProductRuntimeState(id)).interaction!
+      return { texts: state.messages.map(message => message.text), excluded: state.chatNarrative?.excludedMessageIds }
+    }, sessionId)
+    expect(originalState).toEqual({ texts: ['请帮我找一下铜印。'], excluded: [messageId] })
+  } finally { await client.close() }
+})
+
+test('MCP protects original choices and requires an author decision for a revised character message', async ({ page }) => {
+  test.setTimeout(75_000)
+  const model = 'edit-branch-fixture'
+  const baseUrl = 'https://storyforge-edit.invalid/v1'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'isolated-edit-fixture',
+      model, baseUrl, maxTokens: 8192, temperature: 0 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  await openHome(page)
+  const f = await page.evaluate(async () => {
+    const seed = '/storyforge/tests/helpers/chat-narrative-fixture.ts'
+    const apiPath = '/storyforge/src/lib/character-interaction/runtime-api.ts'
+    const harnessPath = '/storyforge/src/lib/character-interaction/harness.ts'
+    const [fixture, api, harness] = await Promise.all([
+      import(seed) as Promise<typeof import('../helpers/chat-narrative-fixture')>,
+      import(apiPath) as Promise<typeof import('../../src/lib/character-interaction/runtime-api')>,
+      import(harnessPath) as Promise<typeof import('../../src/lib/character-interaction/harness')>,
+    ])
+    const { scope, sessionId, sceneSequence } = await fixture.seedChatNarrativeRuntimeFixture()
+    const version = await api.readProductRuntimeStateVersion(sessionId)
+    await api.requestChatNarrativeTrigger({ sessionId, commandId: 'edit-branch-trigger', kind: 'scene-start',
+      sourceEventSequence: sceneSequence, baseSequence: version.sequence, baseStateHash: version.stateHash })
+    const common = { kind: 'complete', goalKey: 'find-seal', evidenceFactKeys: ['lost'], waitingForPlayer: false,
+      disclosures: [], threadUpdates: [], goalStatus: null }
+    const options = [
+      { ...common, text: '我把灯移到门边，门边亮了起来。', audienceKeys: ['guard', 'player'], newFacts: [{ factKey: 'light', kind: 'observation',
+        text: '门边亮了起来。', evidenceFactKeys: ['lost'], evidenceExcerpt: '门边亮了起来。' }] },
+      { ...common, text: '我轻轻关上窗，窗户关上了。', audienceKeys: ['guard', 'player', 'artisan'], newFacts: [{ factKey: 'closed', kind: 'observation',
+        text: '窗户关上了。', evidenceFactKeys: ['lost'], evidenceExcerpt: '窗户关上了。' }] },
+    ]
+    const generated = await harness.generateInteractionRuntimeCandidateV1({ scope, productRuntimeSessionId: sessionId, participantKey: 'guard',
+      skillId: 'character.chat-narrative-options', objective: '工程验证历史选择', runAI: fixture.withChatActionChoiceFixture(async () => JSON.stringify({ options })),
+      runReviewAI: async () => JSON.stringify({ options: ['option-1', 'option-2'].map(optionKey => ({ optionKey, ...fixture.chatActionReviewOutputFixture() })) }) })
+    await harness.adoptInteractionRuntimeCandidateV1({ scope, runId: generated.snapshot.run.id, optionKey: 'option-1' })
+    const message = (await api.readProductRuntimeState(sessionId)).interaction!.messages[0]
+    return { projectId: scope.projectId, sessionId, messageId: message.messageId, options, review: fixture.chatActionReviewOutputFixture() }
+  })
+  let calls = 0
+  const alternative = f.options[1]
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const prompt = JSON.stringify(route.request().postDataJSON().messages)
+    const action = prompt.includes('最终输出使用互斥结果外层：') ? { outcome: 'action', action: alternative, handoff: null } : alternative
+    const output = ++calls === 1 ? action : f.review
+    await route.fulfill({ json: { choices: [{ message: { content: JSON.stringify(output) }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 100, completion_tokens: 200, total_tokens: 300 } } })
+  })
+  await page.goto('./home/settings?project=' + f.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const view = async (sessionId: number) => (await invoke(client, 'chat_player_view', { sessionId })).result!
+  let sequence = 0
+  const submit = async (name: string, args: Record<string, unknown>, state: string, preview?: string) => {
+    const request = await invoke(client, 'chat_player_' + name, { ...args, requestKey: 'edit-character-branch-' + ++sequence })
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    if (preview) await expect(dialog).toContainText(preview)
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return (await waitForOperation(client, request.operationId!, state, 10_000)).result!
+  }
+  const inspect = async (sessionId: number, kind: string) => {
+    const { baseSequence, baseStateHash } = await view(sessionId)
+    const head = { sessionId, baseSequence, baseStateHash }
+    const target = kind === 'pending' ? { kind } : { kind, messageId: f.messageId }
+    const read = await submit('message_plan', { ...head, target }, 'completed')
+    const bytes = (await readMcpAttachment(client, read.attachment as McpTestAttachment)).toString('utf8')
+    expect(bytes).not.toMatch(/柜台下|工程审查夹具|reviewedActionJson/)
+    return { args: { ...head, planHash: read.planHash }, body: JSON.parse(bytes) }
+  }
+  try {
+    const original = await view(f.sessionId)
+    const continuation = await inspect(f.sessionId, 'continue')
+    const branch = await submit('message_change', { ...continuation.args, action: { kind: 'continue', messageId: f.messageId } }, 'committed')
+    const keep = await inspect(branch.sessionId as number, 'pending')
+    expect(keep.body.draft).toMatchObject({ mode: 'continue', text: f.options[0].text })
+    expect((await invoke(client, 'chat_player_edit_apply', { ...keep.args, action: { kind: 'generate', text: '替换开头' },
+      requestKey: 'reject-changing-continuation' })).state).toBe('conflict')
+    expect(await submit('edit_apply', { ...keep.args, action: { kind: 'cancel' } }, 'committed')).toMatchObject({ draftCancelled: true })
+    const option = await inspect(f.sessionId, 'option')
+    expect(option.body.choice.selectedOptionKey).toBe('option-1')
+    const change = { ...option.args, action: { kind: 'option', messageId: f.messageId, optionKey: 'option-2' } }
+    const child = await submit('message_change', change, 'committed', alternative.text)
+    const sessionId = child.sessionId as number
+    const draft = await inspect(sessionId, 'pending')
+    expect(draft.body.draft).toMatchObject({ mode: 'option', text: alternative.text, audienceKeys: alternative.audienceKeys })
+    expect(calls).toBe(0)
+    const run = await submit('edit_apply', { ...draft.args, action: { kind: 'generate' } }, 'candidate_ready', '独立审查模型')
+    expect(calls).toBe(2)
+    const ref = { sessionId, runId: run.runId }
+    expect((await invoke(client, 'chat_player_edit_run_get', ref)).result).toEqual(run)
+    expect((await view(sessionId)).messageCount).toBe(0)
+    const rev = { ...ref, expectedLastSequence: run.lastSequence }
+    const read = await submit('edit_run_read', { ...rev, candidateHash: run.candidateHash }, 'completed')
+    expect((await readMcpAttachment(client, read.attachment as McpTestAttachment)).toString('utf8')).toBe(alternative.text)
+    const adopted = await submit('edit_run_decide', { ...rev, action: { kind: 'adopt', candidateHash: run.candidateHash } }, 'committed', alternative.text)
+    expect(adopted).toMatchObject({ status: 'completed', receiptHash: expect.any(String) })
+    expect(await view(f.sessionId)).toEqual(original)
+    const result = await page.evaluate(async id => {
+      const runtime = '/storyforge/src/lib/character-interaction/runtime-api.ts'
+      const api = await import(runtime) as typeof import('../../src/lib/character-interaction/runtime-api')
+      const state = (await api.readProductRuntimeState(id)).interaction!
+      return { texts: state.messages.map(m => m.text), facts: state.chatNarrative!.situation.facts.map(fact => fact.factKey) }
+    }, sessionId)
+    expect(result.texts).toEqual([alternative.text])
+    expect(result.facts).toContain('closed')
+    expect(result.facts).not.toContain('light')
+    expect(calls).toBe(2)
+  } finally { await client.close() }
+})

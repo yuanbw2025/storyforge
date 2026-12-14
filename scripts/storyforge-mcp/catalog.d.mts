@@ -1785,6 +1785,17 @@ export interface McpToolArguments {
   storyforge_chat_player_view: { sessionId: number }
   storyforge_chat_player_open: RequestKey & RuntimeSaveHead & { sessionId: number }
   storyforge_chat_player_history: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; beforeSequence?: number }
+  storyforge_chat_player_message_plan: RequestKey & RuntimeSaveHead & { sessionId: number; target:
+    { kind: 'retrieval' | 'edit' | 'continue' | 'option'; messageId: string } | { kind: 'pending' } }
+  storyforge_chat_player_message_change: RequestKey & RuntimeSaveHead & { sessionId: number; planHash: string; action:
+    { kind: 'retrieval'; messageId: string; excluded: boolean } | { kind: 'edit'; messageId: string; text: string } |
+    { kind: 'continue'; messageId: string } | { kind: 'option'; messageId: string; optionKey: 'option-1' | 'option-2' } }
+  storyforge_chat_player_edit_apply: RequestKey & RuntimeSaveHead & { sessionId: number; planHash: string; action:
+    { kind: 'cancel' } | { kind: 'player' | 'generate'; text?: string } }
+  storyforge_chat_player_edit_run_get: { sessionId: number; runId: number }
+  storyforge_chat_player_edit_run_read: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number; candidateHash: string }
+  storyforge_chat_player_edit_run_decide: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number; action:
+    { kind: 'adopt'; candidateHash: string } | { kind: 'cancel' | 'resume-review' } }
   storyforge_chat_player_send: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     text: string; audienceKeys: string[] | null }
   storyforge_chat_player_draft_get: { sessionId: number }

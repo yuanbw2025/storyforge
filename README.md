@@ -254,6 +254,8 @@ MCP 作品库可以查找作者自己的长篇、短篇、改编、漫剧、独�
 
 **核对角色对话记录**时，先用 `storyforge_chat_player_narrative_context_list` 列出该存档的历史调用。用 `storyforge_chat_player_run_progress` 读阶段，或用 `storyforge_chat_player_narrative_context_read` 申请读取当时玩家可见的内容。无法验证的历史记录不会用当前局面代替。
 
+**改写自建角色项目的历史消息**时，从 `storyforge_chat_player_history` 取得可见消息编号。用 `storyforge_chat_player_message_plan` 核对影响，再把原存档版本和 `planHash` 交给 `storyforge_chat_player_message_change`。检索排除只改变对话引用。改写、续写和历史候选改选各自新建分支。对新分支读取 `pending` 后，用 `storyforge_chat_player_edit_apply` 处理草稿。角色改写会生成和审查候选，用 `storyforge_chat_player_edit_run_get` 查原运行，`storyforge_chat_player_edit_run_read` 读取可见表达，`storyforge_chat_player_edit_run_decide` 确认采用、取消或恢复原审查。原分支的消息保留。
+
 **查看文字开放世界制作进度**时，把 `productionId` 和 `buildId` 传给 `storyforge_open_world_creator_tracks`，查看三条制作线的任务、产物、阻塞和用量。需要明细时加上返回的 `reportHash` 和新的 `requestKey` 调用 `storyforge_open_world_creator_tracks_read`。状态变化后应重新读取摘要。
 
 **找回文字开放世界编辑记录**时，`storyforge_open_world_creator_edit_target` 返回 `relatedRuns`。用 `exactTarget` 区分当前条目与同一组里的其他目标，再按运行 ID 查看候选或中断状态。查询本身不修复或重发请求。早期以小说为来源的项目可以读取原制作计划、任务证据和制作记录。用 `storyforge_product_runtime_list` 取得历史存档 ID，再通过 `storyforge_open_world_player_archive_read` 申请原事件和检查点。开始新制作仍须先封存世界。

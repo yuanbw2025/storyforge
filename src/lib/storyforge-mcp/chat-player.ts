@@ -28,7 +28,9 @@ export type ChatPlayerReview = {
     'narrative-compare' | 'narrative-context' | 'narrative-read' | 'narrative-select' | 'narrative-resume-review' | 'narrative-cancel' | 'record-read' | 'memory-change' |
     'change-scene' | 'remove-save' | 'media-read' | 'voice-change' | 'media-generate' | 'media-auto' |
     'memory-generate' | 'memory-candidate-read' | 'memory-candidate-record' | 'memory-resume-review' | 'memory-run-cancel' |
-    'draft-read' | 'draft-save' | 'draft-send'
+    'draft-read' | 'draft-save' | 'draft-send' | 'message-plan' | 'message-change' | 'edit-apply' | 'edit-run'
+  historyEdit?: { kind: 'retrieval' | 'edit' | 'continue' | 'option' | 'pending' | 'cancel' | 'player' | 'generate' | 'adopt' | 'read' | 'resume-review'
+    hash: string; messageId: string; sourceSessionId?: number; previous?: string; excluded?: boolean; removed?: number; optionKey?: string; retained?: number[] }
   scene?: string
   baseSequence: number
   text?: string
@@ -201,7 +203,7 @@ export async function checkMcpChatFork(owner: Owner, input: Fork) {
   return { session, view, review, throughSequence: checkpoint.throughSequence, checkpoint: native }
 }
 
-const branchSeed = (operationId: string) => 'mcp-chat-branch:' + operationId
+export const branchSeed = (operationId: string) => 'mcp-chat-branch:' + operationId
 
 export async function recoverMcpChatFork(owner: Owner, parentSessionId: number, operationId: string) {
   const { session: parent } = await readChat(owner, parentSessionId)
