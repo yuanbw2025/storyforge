@@ -1398,7 +1398,9 @@
       ],
       "evidence": [
         "tests/regression/R-I18N-world-shell.test.tsx",
-        "tests/regression/R-I18N-world-group-requests.test.ts"
+        "tests/regression/R-I18N-world-group-requests.test.ts",
+        "tests/regression/R-SFQA118-worldview-visible-candidate.test.tsx",
+        "tests/regression/R-I18N-master-details.test.tsx"
       ],
       "openIssues": []
     },
@@ -1445,7 +1447,10 @@
         "tests/regression/R-I18N-master-details.test.tsx",
         "tests/regression/R-HARNESS1-master-durable-orchestrator.test.ts",
         "tests/regression/R-EDITOR9-longform-markdown-mount.test.ts",
-        "tests/regression/R-I18N-rag-feedback.test.tsx"
+        "tests/regression/R-I18N-rag-feedback.test.tsx",
+        "tests/regression/R-I18N-codex-fields-ui.test.tsx",
+        "tests/regression/R-I18N-codex-fields-source-contract.test.ts",
+        "scripts/i18n/project-shared-captions.test.mjs"
       ],
       "openIssues": []
     },
@@ -16134,7 +16139,7 @@
     },
     "applicationVerification": {
       "date": "2026-12-15",
-      "code": "e0c5b270c",
+      "code": "171242fc1",
       "sharedChecks": [
         {"id":"shared","code":"731d29cc1","scope":"普通设置、内置工作流步骤、暂停与恢复","checks":["tests/regression/R-I18N-language-ui.test.tsx","tests/regression/R-I18N-workflow-localization-ui.test.tsx"]},
         {"id":"shared-players","code":"731d29cc1","scope":"通用读取器启动、资源加载失败、重试按钮和库页面的固定说明","checks":["tests/regression/R-I18N-player-bootstrap.test.ts","tests/regression/R-I18N-player-boundary-labels.test.tsx","tests/regression/R-I18N-player-library-copy.test.tsx"]},
@@ -16146,8 +16151,8 @@
         {"id":"data-and-outputs","code":"731d29cc1","scope":"导入确认与报告、导出失败和恢复确认提示，原内容与备份不变","checks":["tests/regression/R-I18N-data-feedback.test.tsx","tests/regression/R-AUDIT6-import-views.test.tsx","tests/regression/R-I18N-usage-and-backup-ui.test.tsx"]}
       ],
       "productChecks": [
-        {"id":"world-engine","code":"9391ee627","scope":"世界导航、创建与切换、确认和失败恢复、世界分组请求","checks":["tests/regression/R-I18N-world-shell.test.tsx","tests/regression/R-I18N-world-group-requests.test.ts"]},
-        {"id":"independent.longform","code":"e0c5b270c","scope":"一键长篇计划与章节请求、候选校验、章节整理恢复和创作助手报错、正文 Markdown 显示、撤销历史和标注默认指令","checks":["tests/regression/R-LONGFORM-one-click-draft.test.ts","tests/regression/R-LONGFORM-million-word-book.test.ts","tests/regression/R-LONGFORM-organization-ui.test.tsx","tests/regression/R-I18N-master-details.test.tsx","tests/regression/R-HARNESS1-master-durable-orchestrator.test.ts","tests/regression/R-EDITOR9-longform-markdown-mount.test.ts","tests/regression/R-I18N-rag-feedback.test.tsx"]},
+        {"id":"world-engine","code":"a9192e3ca","scope":"世界导航、创建与切换、确认和失败恢复、世界分组请求、世界观编辑提示和原始诊断","checks":["tests/regression/R-I18N-world-shell.test.tsx","tests/regression/R-I18N-world-group-requests.test.ts","tests/regression/R-SFQA118-worldview-visible-candidate.test.tsx","tests/regression/R-I18N-master-details.test.tsx"]},
+        {"id":"independent.longform","code":"171242fc1","scope":"一键长篇计划与章节请求、候选校验、章节整理恢复和创作助手报错、正文 Markdown 显示、撤销历史和标注默认指令、百科关联读取失败","checks":["tests/regression/R-LONGFORM-one-click-draft.test.ts","tests/regression/R-LONGFORM-million-word-book.test.ts","tests/regression/R-LONGFORM-organization-ui.test.tsx","tests/regression/R-I18N-master-details.test.tsx","tests/regression/R-HARNESS1-master-durable-orchestrator.test.ts","tests/regression/R-EDITOR9-longform-markdown-mount.test.ts","tests/regression/R-I18N-rag-feedback.test.tsx","tests/regression/R-I18N-codex-fields-ui.test.tsx","tests/regression/R-I18N-codex-fields-source-contract.test.ts","scripts/i18n/project-shared-captions.test.mjs"]},
         {"id":"independent.shortform","code":"9391ee627","scope":"短篇六阶段请求、编辑控件与故障提示、导出时保留作者内容","checks":["tests/regression/R-I18N-short-novel.test.tsx"]},
         {"id":"independent.screenplay","code":"9391ee627","scope":"剧本十阶段请求、块类型、输入字段、生成与导出","checks":["tests/regression/R-I18N-screenplay.test.tsx"]},
         {"id":"independent.comic","code":"9391ee627","scope":"漫画十二阶段请求、排字与图像指令、修复和导出","checks":["tests/regression/R-I18N-comic.test.tsx","tests/regression/R-I18N-comic-lifecycle.test.ts"]},
@@ -16162,21 +16167,23 @@
         {"id":"platform.marketplace","code":"9391ee627","scope":"社区目录故障、恢复、作品分享控件与账号确认提示","checks":["tests/regression/R-I18N-community-catalog-ui.test.tsx","tests/regression/R-I18N-community-sharing-ui.test.tsx"]}
       ],
       "bindingReview": {
-        "source": "e0c5b270c",
+        "source": "171242fc1",
         "snapshot": "b69c42808",
-        "rescannedFiles": 14,
-        "applicationReaders": 2009,
-        "applicationReferences": 54852,
+        "rescannedFiles": 29,
+        "applicationReaders": 2011,
+        "applicationReferences": 54855,
         "invalidReferences": 0,
-        "updatedConsumer": "e0c5b270c",
+        "updatedConsumer": "171242fc1",
         "recheckedPaths": 21733,
         "scopeErrors": 0,
-        "unresolvedOccurrencesAcrossRepository": 11274,
+        "unresolvedOccurrencesAcrossRepository": 11267,
         "localeRulesPendingAcrossRepository": 845,
         "mediaPendingAcrossRepository": 23,
         "completeProductAcceptance": false
       },
       "integratedApplicationCases": [
+        {"code":"a9192e3ca","scope":"世界观输入法和 JSON 校验提示，区分软件说明和未识别的外部诊断","checks":["tests/regression/R-SFQA118-worldview-visible-candidate.test.tsx","tests/regression/R-I18N-master-details.test.tsx"]},
+        {"code":"171242fc1","scope":"百科修炼来源切换和主动重读，原条目保持不变","checks":["tests/regression/R-I18N-codex-fields-ui.test.tsx","tests/regression/R-I18N-codex-fields-source-contract.test.ts","scripts/i18n/project-shared-captions.test.mjs"]},
         {"code":"f1890c7f6","scope":"正文 Markdown 占位符、无障碍名称、旧格式控件与联机房间格式错误。切换保留内容和撤销历史，不重连","checks":["tests/regression/R-EDITOR9-longform-markdown-mount.test.ts","tests/regression/R-ONLINE1-room-ui.test.tsx"]},
         {"code":"aa2dbe0bc","scope":"通用制作工具的性能检查面板，切换仅更新软件名称和缓存标签，不改变当前场景","checks":["tests/regression/R-PRODUCTPROD1I-in-app-performance-lab.test.ts"]},
         {"code":"481e74d84","scope":"连接面板的失败原因、日志和时间格式，保留脱敏结果，切换不重发请求","checks":["tests/regression/R-AUDIT6-ai-config-sections.test.tsx","tests/regression/R-CODEX-provider.test.ts","tests/regression/R-AI-log-redaction.test.ts","tests/regression/R-AI-completion-response.test.ts"]},
