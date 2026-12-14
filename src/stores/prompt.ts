@@ -29,7 +29,7 @@ interface PromptStore {
 
   /** Import a fully validated batch as new, inactive user templates. */
   importTemplates(json: string, authority?: PromptTemplateWriteAuthority): Promise<number>
-  activateGenre(genreId: string, authority?: PromptTemplateWriteAuthority): Promise<void>
+  activateGenre(genreId: string, review: { expectedSnapshot: string } | PromptTemplateWriteAuthority): Promise<void>
 
   /** 从已有模板克隆一份给用户编辑（scope='user'，isActive=false）。 */
   cloneTemplate(id: number, newName?: string, authority?: PromptTemplateWriteAuthority): Promise<number>
@@ -46,6 +46,10 @@ interface PromptStore {
 
 export function selectedPromptGenre() {
   try { return localStorage.getItem('sf-genre-pack') || 'general' } catch { return 'general' }
+}
+
+export function promptGenreSnapshot(rows: PromptTemplate[], current = selectedPromptGenre()) {
+  return JSON.stringify([current, rows])
 }
 
 export function genreActivationTargets(rows: PromptTemplate[], genreId: string) {
@@ -175,7 +179,7 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
     }
 
     const reloaded = await db.promptTemplates.toArray()
-    set({ templates: reloaded, loaded: true })
+    set({ templates: reloaded, genrePack: selectedPromptGenre(), loaded: true })
   },
 
   getActive: (key: PromptModuleKey): PromptTemplate => {
@@ -272,10 +276,16 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
     await get().reload()
   },
 
-  activateGenre: async (genreId, authority) => {
+  activateGenre: async (genreId, review) => {
+    const authority = 'expectedSnapshot' in review ? undefined : review
     await writeLocalAuthorAsset(db.promptTemplates, authority, async () => {
       const rows = await db.promptTemplates.toArray()
-      authority?.assertCurrent(undefined, rows)
+      // Compare the list the author saw before picking any current targets.
+      if ('expectedSnapshot' in review) {
+        if (promptGenreSnapshot(rows) !== review.expectedSnapshot) throw new Error('提示词库或当前题材包已变化，请刷新后重新核对。')
+      } else {
+        review.assertCurrent(undefined, rows)
+      }
       for (const row of genreActivationTargets(rows, genreId)) {
         await activateTemplate(row.id!, { expectedModuleKey: row.moduleKey }, authority?.operationId)
       }
@@ -298,6 +308,6 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
 
   reload: async () => {
     const all = await db.promptTemplates.toArray()
-    set({ templates: all })
+    set({ templates: all, genrePack: selectedPromptGenre() })
   },
 }))

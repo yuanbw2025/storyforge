@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react'
 import { Plus, Upload, Download, Layers, FileText, Workflow } from 'lucide-react'
-import { usePromptStore } from '../../../stores/prompt'
+import { promptGenreSnapshot, usePromptStore } from '../../../stores/prompt'
 import type { PromptTemplate } from '../../../lib/types/prompt'
 import { isRetiredPromptModuleKey } from '../../../lib/types/prompt'
 import type { Project } from '../../../lib/types'
@@ -37,8 +37,10 @@ export default function PromptManagerPanel({ project }: Props = {}) {
 
   const handleGenrePackChange = async (genreId: string) => {
     try {
-      await activateGenre(genreId)
-    } catch (cause) { toast.error(cause instanceof Error ? cause.message : '题材包切换失败。') }
+      await activateGenre(genreId, { expectedSnapshot: promptGenreSnapshot(templates, genrePack) })
+    } catch (cause) {
+      toast.error(`题材包切换未完成。${cause instanceof Error ? cause.message : '请核对模板列表。'}`)
+    }
   }
 
   // 过滤后的模板

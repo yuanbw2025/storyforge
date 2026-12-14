@@ -1,11 +1,10 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
-import { genreActivationTargets, selectedPromptGenre, usePromptStore } from '../../stores/prompt'
+import { genreActivationTargets, promptGenreSnapshot, selectedPromptGenre, usePromptStore } from '../../stores/prompt'
 import { useWorkflowStore } from '../../stores/workflow'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { GENRE_PACKS } from '../ai/prompt-seeds-genre-packs'
 import { decodePromptTemplateExchange } from '../ai/prompt-template-exchange'
 import { db } from '../db/schema'
-import type { PromptTemplate } from '../types/prompt'
 import { parseImportedWorkflows } from '../workflow/import-export'
 import type { McpAttachments } from './attachments'
 import { McpActionError, type McpAuthorization } from './authorization'
@@ -14,13 +13,12 @@ import { assertPromptAuthority } from './prompt-assets'
 type Input = McpToolArguments['storyforge_device_prompt_library_change']
 const stale = () => new McpActionError('conflict', 'Inspect the current prompt library and active genre again.')
 const invalid = () => new McpActionError('invalid_input', 'Choose a listed genre or provide a valid native prompt library JSON file.')
-const snapshot = (rows: PromptTemplate[]) => JSON.stringify([selectedPromptGenre(), rows])
 
 export async function inspectMcpPromptGenres(auth: McpAuthorization) {
   assertPromptAuthority(auth)
   const rows = await db.promptTemplates.toArray()
   const current = selectedPromptGenre()
-  const expectedRevision = await sha256Text(snapshot(rows))
+  const expectedRevision = await sha256Text(promptGenreSnapshot(rows, current))
   assertPromptAuthority(auth)
   return { current, expectedRevision, genres: GENRE_PACKS.map(({ id, label, description }) => ({ id, label, description })) }
 }
@@ -31,11 +29,12 @@ export async function prepareMcpPromptLibraryChange(auth: McpAuthorization, { ch
     const pack = GENRE_PACKS.find(item => item.id === change.genreId)
     if (!pack) throw invalid()
     const rows = await db.promptTemplates.toArray()
-    const bytes = snapshot(rows)
+    const current = selectedPromptGenre()
+    const bytes = promptGenreSnapshot(rows, current)
     if (await sha256Text(bytes) !== change.expectedRevision) throw stale()
     const targets = genreActivationTargets(rows, pack.id).map(({ name, moduleKey, id }) => ({ name, moduleKey, templateId: id! }))
     assertPromptAuthority(auth)
-    return { bytes, review: { kind: change.kind, current: selectedPromptGenre(), genre: pack.label, targets } }
+    return { bytes, review: { kind: change.kind, current, genre: pack.label, targets } }
   }
   const { source } = change
   const json = 'attachmentId' in source ? await files.source(source.attachmentId).text() : source.json
@@ -68,7 +67,7 @@ export async function changeMcpPromptLibrary(auth: McpAuthorization, input: Inpu
   if (input.change.kind === 'genre') {
     if (review.kind !== 'genre' || !plan.bytes) throw stale()
     await usePromptStore.getState().activateGenre(input.change.genreId, {
-      ...authority, assertCurrent: (_, rows) => { if (!rows || snapshot(rows) !== plan.bytes) throw stale() },
+      ...authority, assertCurrent: (_, rows) => { if (!rows || promptGenreSnapshot(rows) !== plan.bytes) throw stale() },
     })
     const active = await inspectMcpPromptGenres(auth)
     const latest = new Map(review.targets.map(row => [row.moduleKey, row.templateId]))
