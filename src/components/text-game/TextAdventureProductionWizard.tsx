@@ -7,12 +7,14 @@ import {
   type TextAdventureProductionBriefDraftV1,
 } from '../../lib/adventure/production-brief'
 
-export type TextAdventureProductionWizardValueV1 = Required<TextAdventureProductionBriefDraftV1>
+export type TextAdventureProductionWizardValueV1 = Omit<Required<TextAdventureProductionBriefDraftV1>, 'emotionalTarget'>
+  & Pick<TextAdventureProductionBriefDraftV1, 'emotionalTarget'>
 
 export function createDefaultTextAdventureProductionWizardValueV1(
   scope: ProductProductionScaleV1['scope'] = 'short-arc',
 ): TextAdventureProductionWizardValueV1 {
-  return createDefaultTextAdventureProductionBriefDraftV1(scope) as TextAdventureProductionWizardValueV1
+  // The displayed default follows the setting until the author edits this field.
+  return { ...createDefaultTextAdventureProductionBriefDraftV1(scope), emotionalTarget: undefined } as TextAdventureProductionWizardValueV1
 }
 
 export function toTextAdventureProductionBriefDraftV1(
@@ -103,7 +105,7 @@ export default function TextAdventureProductionWizard(props: {
         </select>)}} /></label>
     </div>}
 
-    <label className="mt-4 grid gap-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_6279a3626b1a6e910abf2618" params={{p0: (<textarea rows={3} maxLength={1000} value={props.value.emotionalTarget} onChange={event => update('emotionalTarget', event.target.value)} className="rounded border border-border bg-bg-base p-3 text-xs text-text-primary" />)}} /></label>
+    <label className="mt-4 grid gap-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_6279a3626b1a6e910abf2618" params={{p0: (<textarea rows={3} maxLength={1000} value={props.value.emotionalTarget ?? sfProjectCopy.text('/source_cdd5d3fa915eca4f4d7e8665')} onChange={event => update('emotionalTarget', event.target.value)} className="rounded border border-border bg-bg-base p-3 text-xs text-text-primary" />)}} /></label>
     <div className="mt-4 rounded border border-border bg-bg-base p-3 text-[10px] leading-5 text-text-muted"><SfProjectMessage id="/source_1e62911bdbbc9f43b3ba1956" params={{p0: (<strong className="block text-xs text-text-primary"><SfProjectMessage id="/source_eef9e617601c9ec096cfaada" /></strong>)}} /></div>
     <label className="mt-4 flex items-start gap-2 rounded border border-accent/30 bg-accent/5 p-3 text-[10px] leading-5 text-text-muted">
       <input type="checkbox" checked={props.value.confirmAll} onChange={event => update('confirmAll', event.target.checked)} className="mt-1" />

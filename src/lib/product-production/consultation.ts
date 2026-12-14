@@ -490,7 +490,7 @@ async function draftProductProductionBriefValueV3(
     if (characterChatSourceUnits) validateChatSourceUnitSetForProjectionV1(characterChatSourceUnits, catalog.chatSourceProjection, characterChat.sourceReview)
   }
   const scriptedTabletop = input.productType === 'ttrpg' && !openMode
-  if (scriptedTabletop && locale !== 'zh-CN') {
+  if ((scriptedTabletop || input.productType === 'text-adventure') && locale !== 'zh-CN') {
     await (await import('../../i18n/project-copy')).prepareProjectCopyLocale(locale)
   }
   const ttrpg = scriptedTabletop ? await compileTtrpgProductionBriefV2({
@@ -531,7 +531,7 @@ async function draftProductProductionBriefValueV3(
     }
   })() : null
   const textAdventure = input.productType === 'text-adventure'
-    ? compileTextAdventureProductionBriefV1({ scale, media, draft: input.textAdventure })
+    ? compileTextAdventureProductionBriefV1({ scale, media, draft: input.textAdventure, locale: locale === 'zh-CN' ? undefined : locale })
     : null
   const requirements = [await capabilityRequirement({
     // The built-in deterministic compiler provides a no-provider vertical

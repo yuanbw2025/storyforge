@@ -57,15 +57,45 @@ function compareProtocol(original: unknown, translated: unknown) {
   } else expect(translated).toBe(original)
 }
 
-it('preserves thirteen original complete Chinese task prompts and checks the other columns without rerunning production', () => {
+// The frozen fixtures predate removal of the output language mandate.
+// Reconstruct the old bytes only for comparison with their original hashes.
+function checkRetiredInstruction(task: string, current: string, hash: string) {
+  const prefix = productProductionText('zh-CN', 'executor444')
+  const retired = productProductionText('zh-CN', 'executor445')
+  expect(current, task).not.toContain(retired)
+  expect(current.split(prefix), task).toHaveLength(2)
+  let historical = current.replace(prefix, () => prefix + retired)
+  if (task === 'content.main-quest-plan') {
+    const currentRule = productProductionText('zh-CN', 'executor527')
+    expect(current).toContain(currentRule)
+    historical = historical.replace(currentRule, () => retryLegacy.historicalSource['527'])
+  }
+  if (task.startsWith('content.scene-script.')) {
+    const [left, right] = productProductionText('zh-CN', 'executor313', { p0: '{p0}' }).split('{p0}')
+    const count = current.split(left)[1]?.split(right)[0]
+    expect(count).toMatch(/^\d+$/)
+    historical = historical.replace(left + count + right, () => retryLegacy.historicalSource['313'].replace('{p0}', count))
+  }
+  expect(createHash('sha256').update(historical).digest('hex'), task).toBe(hash)
+}
+
+it('pins the revised count, value and consequence constraints to the change that removed language restrictions', () => {
+  for (const id of ['313', '335', '527'] as const) {
+    const source = PRODUCT_PRODUCTION_MESSAGES['zh-CN'][`executor${id}`]
+    expect(createHash('sha256').update(String(source)).digest('hex')).toBe(retryLegacy.languageNeutralHashes[id])
+  }
+})
+
+it('checks thirteen historical task prompts without the retired language rules and verifies all translations', () => {
   const originals = originalStrings(brief)
   for (const [task, hash] of Object.entries(legacy.hashes)) {
     const chinese = prompt(task)
-    expect(createHash('sha256').update(chinese).digest('hex'), task).toBe(hash)
+    checkRetiredInstruction(task, chinese, hash)
     const protocol = schemas(chinese)
     expect(protocol.length, task).toBeGreaterThan(0)
     for (const locale of ['en', 'fr', 'de', 'it', 'es'] as const) {
       const translated = prompt(task, locale)
+      expect(translated, task).not.toContain(productProductionText(locale, 'executor445'))
       // Historical Brief values remain original even in a translated view.
       const ownedText = originals.reduce((text, value) => text.split(value).join('[original]'), translated)
       expect(ownedText, locale + ':' + task).not.toMatch(/\p{Script=Han}/u)
@@ -101,11 +131,12 @@ it('preserves remaining execution prompts and checks native scene, script, revie
     'Ari', legacy.setups, legacy.scenes, identity, executionLegacy.scripts, [], ['ability.observe'], executionLegacy.endingContracts)
   for (const [task, expected] of Object.entries(executionLegacy.hashes)) {
     const chinese = render(task)
-    expect(createHash('sha256').update(chinese).digest('hex'), task).toBe(expected)
+    checkRetiredInstruction(task, chinese, expected)
     const protocol = schemas(chinese)
     expect(protocol.length, task).toBeGreaterThan(0)
     for (const locale of ['en', 'fr', 'de', 'it', 'es'] as const) {
       const native = render(task, locale)
+      expect(native, task).not.toContain(productProductionText(locale, 'executor445'))
       expect(original.reduce((text, value) => text.split(value).join('[original]'), native), locale + ':' + task).not.toMatch(/\p{Script=Han}/u)
       const translated = schemas(native)
       expect(translated.length).toBe(protocol.length)
@@ -120,7 +151,7 @@ it('preserves remaining execution prompts and checks native scene, script, revie
   }
 })
 
-it('keeps the exact legacy language repair but never applies its Latin-word rule to English prose', () => {
+it('never applies the retired Latin-word repair, even to an old failure in the selected task', () => {
   const task = 'content.scene-script.act-1.part-1'
   const feedback = { schema: 'storyforge.text-adventure-repair-feedback', version: 1, targetTaskKey: task,
     blockingIssues: [], lastTaskFailures: [{ taskKey: task,
@@ -131,7 +162,8 @@ it('keeps the exact legacy language repair but never applies its Latin-word rule
   const render = (locale?: 'en', targetTaskKey = task) => productProductionTaskSystemV1(task,
     { ...brief, ...(locale ? { instructionLocale: locale } : {}) }, 2, legacy.locations, legacy.cast,
     'Ari', legacy.setups, legacy.scenes, undefined, undefined, [], [], [], [], JSON.stringify({ ...feedback, targetTaskKey }))
-  expect(render()).toContain(expected)
+  expect(render()).not.toContain(expected)
+  expect(render()).not.toContain('把所列拉丁词改写')
   expect(render('en')).not.toContain(expected)
   expect(render('en')).not.toContain('把所列拉丁词改写')
   expect(render(undefined, 'content.scene-script.act-2.part-1')).not.toContain(expected)
@@ -145,7 +177,8 @@ it('preserves the original repair instructions and routes English through the sa
     if (typeof source !== 'string') throw new Error('A complete repair instruction must be a string')
     const params = Object.fromEntries([...source.matchAll(/\{p\d+\}/g)].map(([token]) => [token.slice(1, -1), token]))
     const original = productProductionText('zh-CN', key, params)
-    expect(createHash('sha256').update(original).digest('hex'), key).toBe(hash)
+    const historical = key === 'executor335' ? retryLegacy.historicalSource['335'] : original
+    expect(createHash('sha256').update(historical).digest('hex'), key).toBe(hash)
     const native = productProductionText('en', key, params)
     expect(native, key).not.toMatch(/\p{Script=Han}/u)
     schemas(original).forEach((protocol, index) => compareProtocol(protocol, schemas(native)[index]))

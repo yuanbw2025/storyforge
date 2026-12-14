@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../src/i18n/project-copy-browser'
 import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
@@ -140,6 +141,28 @@ it('uses one English source-selection and brief compilation path without startin
   expect(await db.worldReleases.get(release.id!)).toEqual(sourcesBefore)
   expect(await db.productBuilds.where('workId').equals(owned.scope.workId).count()).toBe(0)
   expect(runAuthorizedProductProductionV1).not.toHaveBeenCalled()
+})
+
+it('updates the adventure instruction in place until it is edited, including an explicit clear', async () => {
+  await mount()
+  const types = control(messages.en.productType369)
+  await act(async () => { types.value = 'text-adventure'; types.dispatchEvent(new Event('change', {bubbles: true})) })
+  const target = () => host!.querySelector<HTMLTextAreaElement>('[data-testid="text-adventure-production-wizard"] textarea')!
+  const field = target()
+  const reads = vi.mocked(listProductProductionWorkspaceV1).mock.calls.length
+  for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+    await act(async () => { expect(await changeLanguage(locale)).toBe(true) })
+    expect(target()).toBe(field)
+    expect(field.value).toBe(getProjectCopy(locale).text('/source_cdd5d3fa915eca4f4d7e8665'))
+  }
+  await fill(field, 'A note · 作者原文 {p0}')
+  await act(async () => { await changeLanguage('en') })
+  expect(field.value).toBe('A note · 作者原文 {p0}')
+  await fill(field, '')
+  await act(async () => { await changeLanguage('de') })
+  expect(field.value).toBe('')
+  expect(listProductProductionWorkspaceV1).toHaveBeenCalledTimes(reads)
+  expect(compileProductProductionBriefV3).not.toHaveBeenCalled()
 })
 
 it('switches untouched software defaults and keeps authored or empty input without rereading or writing', async () => {

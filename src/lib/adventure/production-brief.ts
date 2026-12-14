@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
@@ -216,6 +218,7 @@ export function compileTextAdventureProductionBriefV1(input: {
   scale: ProductProductionScaleV1
   media: ProductProductionMediaProfileV1
   draft?: TextAdventureProductionBriefDraftV1
+  locale?: LangCode
 }): TextAdventureProductionBriefV1 {
   if (input.scale.targetPlayMinutes > 120 || ['multi-chapter', 'campaign'].includes(input.scale.scope)) {
     fail(new SfProjectCopyText("/source_046359d7e8343f19088a1b56",'当前文字冒险正式生产只接受 15–120 分钟的有限篇幅'))
@@ -244,17 +247,34 @@ export function compileTextAdventureProductionBriefV1(input: {
     },
     character: {
       preset: 'general-adventure-rpg',
-      statLabels: ['生命上限', '法力上限', '攻击', '防御', '敏捷', '感知'],
-      skillLabels: ['探索', '交涉', '技艺', '意志'],
+      statLabels: [
+        formatProjectCopyText(input.locale, '/source_f50b6574e8b750b14003d97d', '生命上限'),
+        formatProjectCopyText(input.locale, '/source_cccacd4d1f66905798682de1', '法力上限'),
+        formatProjectCopyText(input.locale, '/source_8226ca02ff365b0793dc16f8', '攻击'),
+        formatProjectCopyText(input.locale, '/source_75ba7a572706c98eaf57aab1', '防御'),
+        formatProjectCopyText(input.locale, '/source_2409e883cbc1a3df9b127191', '敏捷'),
+        formatProjectCopyText(input.locale, '/source_f389c007c430285e1ad4413d', '感知'),
+      ],
+      skillLabels: [
+        formatProjectCopyText(input.locale, '/source_98ceb57fd8c4192a9a808808', '探索'),
+        formatProjectCopyText(input.locale, '/source_985b61f771ba16f1b5a9c4ff', '交涉'),
+        formatProjectCopyText(input.locale, '/source_28a93a4252932555727924b7', '技艺'),
+        formatProjectCopyText(input.locale, '/source_497da8a40b63248877795b60', '意志'),
+      ],
       resourceRoles: REQUIRED_RESOURCE_ROLES,
-      equipmentSlotLabels: ['武器', '身体', '饰品'],
+      equipmentSlotLabels: [
+        formatProjectCopyText(input.locale, '/source_f6086c96bce2f0ca326abb9a', '武器'),
+        formatProjectCopyText(input.locale, '/source_4729deedde2a0710ca52c0e7', '身体'),
+        formatProjectCopyText(input.locale, '/source_e24fd22da5147203e74c6273', '饰品'),
+      ],
       progressionEnabled: true,
     },
     experience: {
       perspective: input.draft?.perspective ?? 'second-person',
       consequenceVisibility: input.draft?.consequenceVisibility ?? 'explicit',
       contentExpansion: input.draft?.sourceTreatment === 'adapt-rich' ? 'preserve-source-depth' : 'required',
-      emotionalTarget: input.draft?.emotionalTarget?.trim() || '在完整起承转合中形成至少一次明确的情绪转折，并让结局回应玩家行动。',
+      emotionalTarget: input.draft?.emotionalTarget?.trim() || formatProjectCopyText(input.locale,
+        '/source_cdd5d3fa915eca4f4d7e8665', '在完整起承转合中形成至少一次明确的情绪转折，并让结局回应玩家行动。'),
       endingCauseRecap: true,
     },
     media: {

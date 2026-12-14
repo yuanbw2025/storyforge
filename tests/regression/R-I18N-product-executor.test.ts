@@ -21,6 +21,28 @@ import {productProductionText} from '../../src/i18n/product-production'
 beforeEach(async () => { await db.delete(); await db.open() })
 afterEach(() => { vi.restoreAllMocks(); db.close() })
 
+it('uses native adventure defaults in the compiled brief and both outgoing authoring instructions', async () => {
+  const {scope, release} = await seedCurrentProductWorld('Harbor')
+  const playerRole = 'Keeper 港口 {p0}'
+  const brief = await draftProductProductionBriefV3({
+    scope, worldReleaseId: release.id!, productType: 'text-adventure', locale: 'en', scale: 'short-arc',
+    playerRole, suggestionKey: 'custom:option', visualLevel: 'none', audioLevel: 'none',
+    openingSituation: 'A signal arrives.', textAdventure: {confirmAll: true},
+  })
+  const contextText = JSON.stringify(brief.textAdventure)
+  expect(contextText).toContain('Maximum health')
+  expect(contextText).not.toMatch(/\p{Script=Han}|\/source_/u)
+  for (const task of ['content.adventure-architecture', 'content.product-module']) {
+    const request = productProductionModelMessagesV1({system: productProductionTaskSystemV1(task, brief),
+      contextText, instructionLocale: brief.instructionLocale})
+    expect(request[1].content).toContain(contextText)
+    expect(request[0].content).toContain(task === 'content.product-module'
+      ? brief.textAdventure!.character.statLabels[0] : brief.textAdventure!.experience.emotionalTarget)
+    expect(JSON.stringify(request).split(playerRole).join('')).not.toMatch(/\p{Script=Han}|\/source_/u)
+  }
+  expect(brief.intent.playerRole).toBe(playerRole)
+})
+
 it('keeps author text and the verified rule identity in the English tabletop production request', async () => {
   const { scope, release } = await seedCurrentProductWorld('Tabletop world', { minimumCharacters: 4 })
   const authored = 'Harbor 港口 {p0}'
