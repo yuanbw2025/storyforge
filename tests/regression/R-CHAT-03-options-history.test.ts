@@ -1,5 +1,7 @@
 import {afterEach, beforeEach, expect, it, vi} from 'vitest'
 import {db} from '../../src/lib/db/schema'
+import {prepareProjectCopyLocale} from '../../src/i18n/project-copy'
+import {preserveProjectUiMessage, projectUiMessageText} from '../../src/i18n/project-message-state'
 import * as harness from '../../src/lib/character-interaction/harness'
 import {forkChatHistoricalOptionV1, readChatHistoricalOptionMessageIdsV1, readChatHistoricalOptionsPlanV1} from '../../src/lib/character-interaction/narrative-options-history'
 import {applyChatMessageEditV1} from '../../src/lib/character-interaction/narrative-edit'
@@ -131,7 +133,18 @@ it('rejects stale previews, another scope and changed preview text without chang
 it('does not expose an incompletely adopted or corrupt candidate, but keeps the committed dialogue readable', async () => {
   const f = await selected(true)
   expect(await readChatHistoricalOptionMessageIdsV1(f.scope, f.sessionId)).toEqual([])
-  await expect(readChatHistoricalOptionsPlanV1(f.scope, f.sessionId, f.message.messageId)).rejects.toThrow('尚未完成')
+  const reason: unknown = await readChatHistoricalOptionsPlanV1(f.scope, f.sessionId, f.message.messageId).catch(error => error)
+  if (!(reason instanceof Error)) throw new Error('Expected incomplete adoption to reject the selection')
+  expect(reason.message).toContain('尚未完成')
+  const notice = preserveProjectUiMessage(reason, reason.message)
+  for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+    await prepareProjectCopyLocale(locale)
+    const displayed = projectUiMessageText(notice, locale)
+    expect(displayed.trim().length).toBeGreaterThan(0)
+    if (locale === 'zh-CN') expect(displayed).toBe(reason.message)
+    else expect(displayed).not.toMatch(/\p{Script=Han}|\/source_/u)
+    if (locale === 'en') expect(displayed).toContain('Resume the original run first.')
+  }
   await harness.adoptInteractionRuntimeCandidateV1({scope: f.scope, runId: f.runId})
   const checkpoint = (await db.agentRunCheckpoints.where('runId').equals(f.runId).toArray()).at(-1)!
   await db.agentRunCheckpoints.update(checkpoint.id!, {resumePayloadJson: '{}'})
