@@ -1,3 +1,5 @@
+import { tableRow, tableValue } from '../../i18n/ttrpg-table-view'
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Current original-candidate routing and jointly visible human clarification options. */
 import type { ProductRuntimeSession, ProductRuntimeState, WorkspaceScope } from '../types'
@@ -81,22 +83,22 @@ async function inspectIntentRouting(input: IntentRoutingInspectionInput,reviewVe
   const actorRefs = knownRefs(actor.view,candidate.actorKey), reviewerRefs = knownRefs(reviewer.view,human.actorKey)
   const sharedCurrentScene = currentLocationRef !== null && reviewerRefs.has(currentLocationRef)
   const shared = (key: string | null) => key === null || key === candidate.actorKey || actorRefs.has(key) && reviewerRefs.has(key)
-  const label = (key: string | null, index: number) => key === null ? '当前地点' : key === candidate.actorKey ? '行动者自身'
-    : reviewer.view.actorsHere.find(a => a.actorKey === key)?.name ?? `共同可识别的对象 ${index + 1}`
+  const label = (key: string | null, index: number) => key === null ? new ProjectCopyText('/source_2cd436fedbe69b4f09869d11', '当前地点') : key === candidate.actorKey ? new ProjectCopyText('/source_bfa6d57e6274c35a5f722c76', '行动者自身')
+    : reviewer.view.actorsHere.find(a => a.actorKey === key)?.name ?? new ProjectCopyText('/source_e7616fd57713136dc1f32354', `共同可识别的对象 ${index + 1}`, { p0: index + 1 })
   const parameters = (rows: typeof actorCatalog.rules[number]['parameters']) => rows.map(p => ({ ...p,
-    options: p.options.filter(o => shared(o.key)).map((o,i) => ({ key: o.key,name: label(o.key,i) })) }))
+    options: p.options.filter(o => shared(o.key)).map((o,i) => tableRow({ key: o.key,name: label(o.key,i) })) }))
   const rules = actorCatalog.rules.flatMap(rule => {
     const common = reviewerCatalog.rules.find(r => r.route === rule.route && r.ruleKey === rule.ruleKey && r.interactionKey === rule.interactionKey)
     if (!common || rule.parameters.some(p => !common.parameters.some(q => q.key === p.key))) return []
-    return [{ ...rule,targets: rule.targets.filter(t => shared(t.key)).map((t,i) => ({ key: t.key,name: label(t.key,i) })),parameters: parameters(rule.parameters) }]
+    return [{ ...rule,targets: rule.targets.filter(t => shared(t.key)).map((t,i) => tableRow({ key: t.key,name: label(t.key,i) })),parameters: parameters(rule.parameters) }]
   })
   const discoveries = actorCatalog.discoveries.flatMap(d => {
     const common = reviewerCatalog.discoveries.find(r => r.key === d.key)
     if (!common) return []
     const available = d.available && common.available
     // The reviewer sees their own numbering, never gaps/counts from an AI's private directions.
-    return [{ ...d,label: common.label,directionNumber: common.directionNumber,available,
-      unavailableReason: available ? null : '这条方向需要作者修订。',parameters: parameters(d.parameters) }]
+    return [tableRow({ ...d,label: tableValue(common, 'label', common.label),directionNumber: common.directionNumber,available,
+      unavailableReason: available ? null : new ProjectCopyText('/source_c5b193b9ef53eb1d5efd4174', '这条方向需要作者修订。'),parameters: parameters(d.parameters) })]
   })
   const executable = (preview.route === 'existing-action' || preview.route === 'generic-check' || preview.route === 'no-roll' && !!preview.routeDetail.interactionKey)
     && (!latest || !!latest.request) && !currentScene.invalid
@@ -107,18 +109,18 @@ async function inspectIntentRouting(input: IntentRoutingInspectionInput,reviewVe
   const discoveryAvailable = !savedDiscovery || discoveries.some(d => d.available && d.situationKey === savedDiscovery.situationKey
     && d.evidenceRef === savedDiscovery.evidenceRef && d.interventionPointKey === savedDiscovery.interventionPointKey
     && d.route === latest!.request!.route && d.ruleKey === latest!.request!.ruleKey)
-  const review = { route: currentScene.invalid ? 'needs-clarification' as const : preview.route,
+  const review = tableRow({ route: currentScene.invalid ? 'needs-clarification' as const : preview.route,
     missingFields: currentScene.invalid ? [...new Set([...preview.missingFields,'targetRefs'])] : preview.missingFields,canConfirm: executable && !needsBindings && discoveryAvailable,
-    message: currentScene.invalid ? '场景行动的目标不是行动者的当前场景，请明确补充目标。'
-      : !discoveryAvailable ? '这条发现方向需要作者修订，请选择可用方向或明确取消本次线索发现。'
-      : needsBindings ? '请先补充并核对本次规则后果的对象，再确认行动意图。'
-      : preview.route === 'needs-clarification' ? '请补充行动方式和可识别的对象，再核对规则。'
-      : preview.route === 'rejected' ? '这份行动目前不能执行，请核对规则或明确放弃。'
-        : !executable ? '这份意图需要对应的裁定入口，不能直接作为规则行动执行。'
-          : currentScene.sceneScope ? '该地点已核对为行动者的当前场景；确认后仍需核对风险与代价。' : null,
+    message: currentScene.invalid ? new ProjectCopyText('/source_bb2f4cd76caac651edbb8759', '场景行动的目标不是行动者的当前场景，请明确补充目标。')
+      : !discoveryAvailable ? new ProjectCopyText('/source_1d4de8ba560c41ad7e624618', '这条发现方向需要作者修订，请选择可用方向或明确取消本次线索发现。')
+      : needsBindings ? new ProjectCopyText('/source_87178fd5832c1e8555ca8c1e', '请先补充并核对本次规则后果的对象，再确认行动意图。')
+      : preview.route === 'needs-clarification' ? new ProjectCopyText('/source_da27b9db15ef647dd9911902', '请补充行动方式和可识别的对象，再核对规则。')
+      : preview.route === 'rejected' ? new ProjectCopyText('/source_d8b5a1bacd550c7bf6351db0', '这份行动目前不能执行，请核对规则或明确放弃。')
+        : !executable ? new ProjectCopyText('/source_3bad1c4c5153c5235d0c3406', '这份意图需要对应的裁定入口，不能直接作为规则行动执行。')
+          : currentScene.sceneScope ? new ProjectCopyText('/source_52b56075703c58a11e9ffdbf', '该地点已核对为行动者的当前场景；确认后仍需核对风险与代价。') : null,
     canClarify: (reviewVersion === 2 || originalRequiresClarification) && records.length < 3,attempts: records.length,
     clarificationHash: latest?.clarificationHash ?? null,selection: latest?.selection ?? null,
-    request: latest?.request ?? null,catalog: { actorKey: candidate.actorKey,rules,discoveries } }
+    request: latest?.request ?? null,catalog: { actorKey: candidate.actorKey,rules,discoveries } })
   return { review,intent,preview,originalPreview,originalRequiresClarification,snapshot,call,runtime,epoch,human,currentLocationRef,sharedCurrentScene,routingVersion }
 }
 type ClarifiedRuleInput = {

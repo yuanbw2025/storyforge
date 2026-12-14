@@ -1,3 +1,5 @@
+import { tableRow, tableValue } from '../../i18n/ttrpg-table-view'
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
@@ -47,7 +49,7 @@ import { ttrpgOpenSituationEffectWorkV1 } from './open-situation-cycle'
 import { rejectTtrpgOpenIntentCandidateV1 } from './open-intent-disposition'
 import { db } from '../db/schema'
 import type { WorkspaceScope, AIConfig } from '../types'
-import { listTtrpgOpenHumanDirectionsV1 } from './open-human-directions'
+import { listTtrpgOpenHumanDirectionsV1, ttrpgDirectionLabel } from './open-human-directions'
 import { TtrpgOpenReadConflictV1 } from './open-read-conflict'
 import { assertInstanceBinding } from '../product/runtime-instances'
 import { verifyProductRuntimeSessionSourceV1 } from '../product-production/preview-source'
@@ -122,7 +124,7 @@ function locateTableConsequenceV1(f: TableSource) {
 function tableConsequenceLinesV1(f: TableSource, effects: import('../types').TtrpgEffectPrimitiveV2[], host: boolean) {
   const results = effects.map(effect => describeTtrpgOpenHumanEffectV1({ state: f.state, rules: f.runtime.openRun!.operations.find(o => o.status === 'executing')!.plan.rulePack, actorKey: f.seat.actorKey!, effect, bindings: {}, host,
     name: ref => ref && (host || ref === f.seat.actorKey || ref === f.state.entities[f.seat.actorKey!]?.locationKey || f.content.campaign.entityBindings.some(b => b.bindingKey === ref && (b.audience === 'public' || b.audience === 'party' || b.audience === 'private' && b.knownByActorKeys.includes(f.seat.actorKey!)))) ? f.state.entities[ref]?.name ?? null : null }))
-  return { lines: results.map(r => r.text), reviewable: results.every(r => r.reviewable) }
+  return { lines: tableRow(results.map(r => tableValue(r, 'text', r.text))), reviewable: results.every(r => r.reviewable) }
 }
 async function tableConsequence(input: TtrpgOpenTableConsequenceInputV1, host = false) {
   const f = host ? await humanHostTable(input) : await humanTable(input), actual = locateTableConsequenceV1(f)
@@ -137,7 +139,7 @@ export async function readTtrpgOpenTableHostConsequenceV1(input: TtrpgOpenTableC
   const review = currentTtrpgOpenPressureEffectReviewV1(work)
   const epochKey = f.runtime.openRun!.coordination.activeEpochKey!
   return { ...input, title: template.reason, sequence: f.state.lastSequence,
-    parameters: template.parameters.map((p, i) => ({ key: p.parameterKey, label: `后果对象 ${i + 1}`, required: p.required,
+    parameters: template.parameters.map((p, i) => tableRow({ key: p.parameterKey, label: new ProjectCopyText('/source_f1f8d260d24877722b72df45', `后果对象 ${i + 1}`, { p0: i + 1 }), required: p.required,
       options: Object.values(f.state.entities).filter(e => e.lifecycleStatus === 'active' && p.entityKinds.includes(e.kind === 'location' ? 'location' : e.kind === 'item' ? 'item' : 'actor') && (e.kind !== 'player' || f.runtime.authorization!.selectedActorKeys.includes(e.entityKey)) && (p.allowedRefs.includes(e.entityKey) || ttrpgOpenEntityParameterAllowedV1(f.runtime.openRun, e.entityKey, p.allowDynamicFromTemplateKeys))).map(e => ({ key: e.entityKey, name: e.name })) })),
     alternatives: template.alternatives.map(a => ({ key: a.alternativeKey, title: a.title })),
     history: (work.effectReviews ?? []).map(r => ({ revision: r.revision, status: r.status })),
@@ -152,7 +154,7 @@ export async function prepareTtrpgOpenTableConsequenceV1(input: TtrpgOpenTableCo
   if ((await readProductRuntimeStateVersion(input.sessionId)).sequence !== f.state.lastSequence || !ttrpgOpenPressureEffectReviewCurrentV1(f.state, f.runtime, f.runtime.openRun!.coordination.activeEpochKey!, review)) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_3240eef927bb932e8aab2e28",'检查后果期间状态已变化，请重新检查'))
   const { effects, requiredApprovals } = ttrpgOpenPressureEffectDefinitionV1({ state: f.state, runtime: f.runtime, cycle, work, request: review.request })
   return { reviewKey: review.reviewKey, riskHash: review.riskHash, revision: review.revision, request: structuredClone(review.request), ...tableConsequenceLinesV1(f, effects, true),
-    affectedNames: requiredApprovals.filter(a => a.actorKey !== 'gm').map(a => f.state.entities[a.actorKey]?.name ?? '受影响角色') }
+    affectedNames: tableRow(requiredApprovals.filter(a => a.actorKey !== 'gm').map(a => f.state.entities[a.actorKey]?.name ?? new ProjectCopyText('/source_c5dd20c010cec5a04c719425', '受影响角色'))) }
 }
 export async function proposeTtrpgOpenTableConsequenceV1(input: TtrpgOpenTableConsequenceInputV1 & { request: TtrpgOpenPressureEffectRequestV1; reviewKey: string; riskHash: string }) {
   // The core command owns idempotent retries after a proposal has been committed.
@@ -244,8 +246,12 @@ async function operationCommand(input: TtrpgOpenTableInputV1 & { operationKey: s
 }
 export async function readTtrpgOpenTableV1(input: Pick<TtrpgOpenTableInputV1, 'scope' | 'sessionId'> & { viewerKey?: string }) {
   const f = await sourceForTable(input), run = f.runtime.openRun, auth = f.runtime.authorization
-  const seats = f.seats.filter(s => s.role === 'player').map(s => ({ seatKey: s.seatKey, viewerKey: s.viewerKey, actorKey: s.actorKey!, controller: s.controller,
-    name: f.content.campaign.characterTemplates.find(t => t.characterKey === s.actorKey)?.name ?? '冒险者', claimed: s.assignmentState === 'claimed' }))
+  const seats = f.seats.filter(s => s.role === 'player').map(s => tableRow({ seatKey: s.seatKey, viewerKey: s.viewerKey, actorKey: s.actorKey!, controller: s.controller,
+    name: f.content.campaign.characterTemplates.find(t => t.characterKey === s.actorKey)?.name ?? new ProjectCopyText('/source_dcf996e8d04f96852451e412', '冒险者'), claimed: s.assignmentState === 'claimed' }))
+  const seatLabel = (actorKey: string) => {
+    const seat = seats.find(s => s.actorKey === actorKey)
+    return seat && tableValue(seat, 'name', seat.name)
+  }
   const hostSeats = f.seats.filter(s => s.role === 'gm' && ['human','hybrid'].includes(s.controller)).map(s => ({ seatKey: s.seatKey,viewerKey: s.viewerKey,claimed: s.assignmentState === 'claimed' }))
   const continuation = run?.releaseContinuation
   const continuationOpening = continuation?.plan.childSessionKey === f.runtime.sessionKey && !continuation?.confirmedRef ? { worldTurn: continuation.plan.worldTurn, interruptedCount: continuation.plan.interrupted.length, unknownCount: continuation.plan.unknownCalls.length } : null
@@ -266,20 +272,20 @@ export async function readTtrpgOpenTableV1(input: Pick<TtrpgOpenTableInputV1, 's
     for (const a of applicable ? review.requiredApprovals.filter(a => a.actorKey !== 'gm' && a.allowedSeatKeys.includes(current.seat.seatKey) && !review.decisions.some(d => d.actorKey === a.actorKey)) : []) {
       const scoped = await readTtrpgOpenPressureEffectApprovalViewV1({ sessionId: input.sessionId, viewerKey: input.viewerKey, operationKey: consequence.operation.operationKey, frozenPlanHash: consequence.operation.planHash, cycleKey: consequence.cycle.cycleKey, workKey: consequence.work.workKey, actorKey: a.actorKey }, consequence.owner)
       const display = tableConsequenceLinesV1(current, scoped.effects, false)
-      consequenceApprovals.push({ actorKey: a.actorKey, actorName: seats.find(s => s.actorKey === a.actorKey)?.name ?? '受影响角色', reviewKey: scoped.reviewKey, riskHash: scoped.riskHash, revision: scoped.revision, canApprove: scoped.canApprove, ...display })
+      consequenceApprovals.push(tableRow({ actorKey: a.actorKey, actorName: seatLabel(a.actorKey) ?? new ProjectCopyText('/source_c5dd20c010cec5a04c719425', '受影响角色'), reviewKey: scoped.reviewKey, riskHash: scoped.riskHash, revision: scoped.revision, canApprove: scoped.canApprove, ...display }))
     }
   }
   const risk = pending ? projectTtrpgOpenTableRiskV1({ state: f.state, content: f.content, operation: pending, actorKey: current.seat.actorKey!, seatKey: current.seat.seatKey }) : null
-  const operation = pending ? { operationKey: pending.operationKey, frozenPlanHash: pending.planHash, riskHash: pending.riskHash, status: pending.status, narrationRecorded: pending.businessRefs.some(r => r.stepKey === 'narration'),
-    actorKey: pending.plan.request.actorKey, actorName: seats.find(s => s.actorKey === pending.plan.request.actorKey)?.name ?? '行动者',
-    targetName: pending.plan.request.targetKey === null ? '无特定对象' : pending.plan.request.targetKey === current.seat.actorKey ? own.view.self.name : own.view.actorsHere.find(a => a.actorKey === pending.plan.request.targetKey)?.name ?? (pending.plan.request.targetKey === own.view.self.locationKey ? f.state.entities[pending.plan.request.targetKey!]?.name : null),
+  const operation = pending ? tableRow({ operationKey: pending.operationKey, frozenPlanHash: pending.planHash, riskHash: pending.riskHash, status: pending.status, narrationRecorded: pending.businessRefs.some(r => r.stepKey === 'narration'),
+    actorKey: pending.plan.request.actorKey, actorName: seatLabel(pending.plan.request.actorKey) ?? new ProjectCopyText('/source_0e2bd07faebd6cc3f1997663', '行动者'),
+    targetName: pending.plan.request.targetKey === null ? new ProjectCopyText('/source_23b729fc8dbbda90c40dde1f', '无特定对象') : pending.plan.request.targetKey === current.seat.actorKey ? own.view.self.name : own.view.actorsHere.find(a => a.actorKey === pending.plan.request.targetKey)?.name ?? (pending.plan.request.targetKey === own.view.self.locationKey ? f.state.entities[pending.plan.request.targetKey!]?.name : null),
     nextStepKey: nextTtrpgOpenOperationStepV1(pending)?.stepKey ?? null,
     isStarter: epoch?.viewerKey === input.viewerKey,
-    approvals: pending.plan.requiredApprovals.filter(a => a.allowedSeatKeys.includes(current.seat.seatKey) && !pending.approvals.some(r => r.actorKey === a.actorKey)).map(a => ({ actorKey: a.actorKey,
-      name: seats.find(s => s.actorKey === a.actorKey)?.name ?? '受影响角色' })),
-    ruleLabel: pending.plan.interaction?.title ?? (pending.plan.request.route === 'existing-action' ? pending.plan.rulePack.actions.find(a => a.key === pending.plan.request.ruleKey)?.name ?? '当前行动' : pending.plan.genericCheck && ['public', 'party', `actor:${current.seat.actorKey}`].includes(pending.plan.genericCheck.audience) ? pending.plan.genericCheck.title : '未公开的行动'),
+    approvals: pending.plan.requiredApprovals.filter(a => a.allowedSeatKeys.includes(current.seat.seatKey) && !pending.approvals.some(r => r.actorKey === a.actorKey)).map(a => tableRow({ actorKey: a.actorKey,
+      name: seatLabel(a.actorKey) ?? new ProjectCopyText('/source_c5dd20c010cec5a04c719425', '受影响角色') })),
+    ruleLabel: pending.plan.interaction?.title ?? (pending.plan.request.route === 'existing-action' ? pending.plan.rulePack.actions.find(a => a.key === pending.plan.request.ruleKey)?.name ?? new ProjectCopyText('/source_ef26096871c7cc29adb767d1', '当前行动') : pending.plan.genericCheck && ['public', 'party', `actor:${current.seat.actorKey}`].includes(pending.plan.genericCheck.audience) ? pending.plan.genericCheck.title : new ProjectCopyText('/source_72d71dd7238feae59dd20adf', '未公开的行动')),
     timeCostWorldTurns: pending.plan.timeCostWorldTurns,
-    risk: risk!, requiresDetailedReview: !risk!.reviewable } : null
+    risk: risk!, requiresDetailedReview: !risk!.reviewable }) : null
   const runs = await readTtrpgOpenModelCallRunsV1({ ...input, calls: f.runtime.openRun!.coordination.calls })
   const pendingRejections = run.coordination.calls.filter(c => c.intentRejection && run.coordination.epochs.find(e => e.epochKey === c.authorizationEpochKey)?.viewerKey === input.viewerKey).flatMap(c => {
     const owner = runs.find(r => r.contractHash === c.runContractHash)
@@ -304,8 +310,8 @@ export async function readTtrpgOpenTableV1(input: Pick<TtrpgOpenTableInputV1, 's
       || run.coordination.epochs.find(e => e.epochKey === call.authorizationEpochKey)?.viewerKey !== input.viewerKey) return []
     const owner = runs.find(r => r.contractHash === evidence.runContractHash)
     return owner?.id && !owner.portableRuntimeOriginJson && ['running','awaiting_confirmation','verifying'].includes(owner.status)
-      ? [{ runId: owner.id,requestKey: call.requestKey,candidateHash: evidence.candidateHash,
-        actorName: seats.find(s => s.actorKey === operation.plan.request.actorKey)?.name ?? '行动者' }] : []
+      ? [tableRow({ runId: owner.id,requestKey: call.requestKey,candidateHash: evidence.candidateHash,
+        actorName: seatLabel(operation.plan.request.actorKey) ?? new ProjectCopyText('/source_0e2bd07faebd6cc3f1997663', '行动者') })] : []
   })
   const candidateRecoveries: Array<{ runId: number; requestKey: string; purpose: string }> = []
   const historicalResponses = await listTtrpgOpenHistoricalResponsesV1({ ...input, viewerKey: input.viewerKey! })
@@ -317,7 +323,7 @@ export async function readTtrpgOpenTableV1(input: Pick<TtrpgOpenTableInputV1, 's
     const read = { ...input, viewerKey: input.viewerKey, runId: owner.id, requestKey: call.requestKey }
     const candidate = call.skillId === 'prose.ttrpg-open-kp' ? await readTtrpgOpenKpCandidateV1(read) : await readTtrpgOpenIntentCandidateV1(read)
     if (candidate) candidates.push(candidate)
-    else candidateRecoveries.push({ runId: owner.id, requestKey: call.requestKey, purpose: call.skillId === 'prose.ttrpg-open-kp' ? 'KP 叙述' : call.skillId === 'prose.ttrpg-open-companion' ? '队友行动' : '行动建议' })
+    else candidateRecoveries.push(tableRow({ runId: owner.id, requestKey: call.requestKey, purpose: call.skillId === 'prose.ttrpg-open-kp' ? new ProjectCopyText('/source_089f3552014f5a8d8becb39b', 'KP 叙述') : call.skillId === 'prose.ttrpg-open-companion' ? new ProjectCopyText('/source_fc13898e129721cacd000445', '队友行动') : new ProjectCopyText('/source_95982c8cf479212a66da03f1', '行动建议') }))
   }
   let preauthorizationAvailable = false
   if (pending?.status === 'awaiting-approval' && pending.intentEvidence) {
@@ -345,15 +351,15 @@ export async function readTtrpgOpenTableV1(input: Pick<TtrpgOpenTableInputV1, 's
   try { assertTtrpgOpenModelActorV1(auth, 'prose.ttrpg-open-kp', 'gm', input.viewerKey);canRequestKp = true } catch { /* The real GM has a separate identity. */ }
   const availableActions = new Set(own.view.rules.core.actionCatalog.filter(a => a.available).map(a => a.actionKey))
   const affordances = listTtrpgOpenHumanDirectionsV1({ state: f.state,content: f.content,runtime: f.runtime,actorKey: current.seat.actorKey! })
-    .map(({ key,label,point }) => ({ key,label,hint: point.affordanceHint,
+    .map(({ key,number,point }) => tableRow({ key,label: ttrpgDirectionLabel(number),hint: point.affordanceHint,
       actions: point.suggestedActionKeys.filter(key => availableActions.has(key)).map(key => own.view.rules.actions.find(a => a.actionKey === key)?.name ?? '').filter(Boolean) }))
   const budget = epoch ? ttrpgOpenCallBudgetV1(epoch, run.coordination.calls) : null
   const handoff = run.operations[run.operations.length - 1]?.handoff?.decision ?? null
   const liveCharacter = {
     resources: own.view.rules.core.resources.map(r => ({ key: r.key, name: r.name, value: own.view.self.attributes[`resource.${r.key}`] ?? null })),
-    conditions: own.view.self.conditions.map(c => ({ name: f.content.rulePack.content.conditions.find(d => d.key === c.conditionKey)?.name ?? '未命名状态', stacks: c.stacks, remainingRounds: c.duration })),
-    abilities: own.view.self.abilityStates.map(a => ({ key: a.abilityKey, name: own.view.rules.actions.find(d => d.actionKey === a.abilityKey)?.name ?? '能力', remainingUses: a.remainingUses, cooldownUntilRound: a.cooldownUntilRound })),
-    inventory: own.view.self.inventory.filter(i => i.quantity > 0).map(i => ({ key: i.itemInstanceId, name: i.identification === 'identified' ? f.content.rulePack.content.items.find(d => d.key === i.definitionRef)?.name ?? '已辨识物品' : i.identification === 'partly-known' ? '部分辨识物品' : '尚未辨识的物品', quantity: i.quantity, charges: i.charges, durability: i.durability })),
+    conditions: own.view.self.conditions.map(c => tableRow({ name: f.content.rulePack.content.conditions.find(d => d.key === c.conditionKey)?.name ?? new ProjectCopyText('/source_28088dfcc535bc613af15780', '未命名状态'), stacks: c.stacks, remainingRounds: c.duration })),
+    abilities: own.view.self.abilityStates.map(a => tableRow({ key: a.abilityKey, name: own.view.rules.actions.find(d => d.actionKey === a.abilityKey)?.name ?? new ProjectCopyText('/source_ecf27d1f4873e1a2b4727e19', '能力'), remainingUses: a.remainingUses, cooldownUntilRound: a.cooldownUntilRound })),
+    inventory: own.view.self.inventory.filter(i => i.quantity > 0).map(i => tableRow({ key: i.itemInstanceId, name: i.identification === 'identified' ? f.content.rulePack.content.items.find(d => d.key === i.definitionRef)?.name ?? new ProjectCopyText('/source_29eabb62977ab2c3abfd2a89', '已辨识物品') : i.identification === 'partly-known' ? new ProjectCopyText('/source_9e5879e90dc42e7ba6a728b8', '部分辨识物品') : new ProjectCopyText('/source_dd84140d1119c35cfa60a170', '尚未辨识的物品'), quantity: i.quantity, charges: i.charges, durability: i.durability })),
   }
   const head = await readProductRuntimeStateVersion(input.sessionId)
   if (head.sequence !== f.state.lastSequence || head.sequence !== own.readEvidence.sequence || head.stateHash !== own.readEvidence.stateHash) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_fd33024fa21b92b989f4f2e0",'读取期间进度已改变，请重新读取冒险'))
@@ -366,7 +372,7 @@ export async function readTtrpgOpenTableV1(input: Pick<TtrpgOpenTableInputV1, 's
     consequence: consequence ? { owner: consequence.owner, cycleKey: consequence.cycle.cycleKey, workKey: consequence.work.workKey, operationKey: consequence.operation.operationKey } : null, consequenceApprovals,
     situationStopRepairs, situationRequestStatus: run.coordination.calls.find(c => c.skillId === 'prose.ttrpg-open-situation-propose' && c.authorizationEpochKey === epoch?.epochKey)?.status ?? null,
     gateRecovery, stageStatus: run.stage.status, liveCharacter, hosting, canHumanHost, humanNarrationRepairs, modelNarrationRepairs, semanticIntentRepairs, pendingCancellations, hasPendingModelRequest: Boolean(budget?.pending), hasUnknownModelResult: Boolean(budget?.blockedByUnknown), preauthorizationAvailable, blockedByModel: Boolean(budget?.pending || budget?.blockedByUnknown || budget?.blockedByDenial || candidateRecoveries.length), operation, candidates, candidateRecoveries, historicalResponses, pendingRejections, canRequestKp, hostingAllowed: f.content.campaign.runtimePolicy.enabled, handoff,
-    affordances, requests: epoch ? run.coordination.calls.filter(c => !['prose.ttrpg-open-entity-propose', 'prose.ttrpg-open-brief', 'prose.ttrpg-open-situation-propose', 'prose.ttrpg-open-public-situation-propose'].includes(c.skillId) && c.authorizationEpochKey === epoch.epochKey && (c.narrationBinding?.viewerKey ?? epoch.viewerKey) === input.viewerKey && c.status !== 'succeeded').map(c => ({ requestKey: c.requestKey, status: c.status, purpose: c.skillId === 'prose.ttrpg-open-kp' ? 'KP 叙述' : c.skillId === 'prose.ttrpg-open-companion' ? '队友行动' : '行动建议' })) : [],
+    affordances, requests: epoch ? run.coordination.calls.filter(c => !['prose.ttrpg-open-entity-propose', 'prose.ttrpg-open-brief', 'prose.ttrpg-open-situation-propose', 'prose.ttrpg-open-public-situation-propose'].includes(c.skillId) && c.authorizationEpochKey === epoch.epochKey && (c.narrationBinding?.viewerKey ?? epoch.viewerKey) === input.viewerKey && c.status !== 'succeeded').map(c => tableRow({ requestKey: c.requestKey, status: c.status, purpose: c.skillId === 'prose.ttrpg-open-kp' ? new ProjectCopyText('/source_089f3552014f5a8d8becb39b', 'KP 叙述') : c.skillId === 'prose.ttrpg-open-companion' ? new ProjectCopyText('/source_fc13898e129721cacd000445', '队友行动') : new ProjectCopyText('/source_95982c8cf479212a66da03f1', '行动建议') })) : [],
     narrations: (run.narrations ?? []).filter(r => r.recipientActorKeys.includes(current.seat.actorKey!)).map(r => ({ key: `${r.sourceRef.sessionKey}:${r.sourceRef.sequence}`, paragraphs: r.narration.paragraphs.map(p => p.text), sourceKind: isTtrpgOpenModelNarrationReceiptV1(r) ? 'model' : 'human', unresolvedModelResult: !isTtrpgOpenModelNarrationReceiptV1(r) && r.basis.previousRequests.some(c => c.status === 'unknown') })) } }
 }
 export type TtrpgOpenTableViewV1 = Awaited<ReturnType<typeof readTtrpgOpenTableV1>>
@@ -477,11 +483,11 @@ export async function readTtrpgOpenHostTableV1(input: TtrpgOpenTableInputV1) {
     epochKey: epoch?.epochKey ?? null, isEpochStarter: epoch?.viewerKey === input.viewerKey,
     consequence: consequence ? { owner: consequence.owner,cycleKey: consequence.cycle.cycleKey,workKey: consequence.work.workKey,operationKey: consequence.operation.operationKey } : null,
     consequenceApprovals: [], privateChoiceReviews: tablePrivateChoiceReviewsV1(f),gateRecovery: tableGateRecoveryV1(f),humanNarrationRepairs,
-    situations: run.situations.active.map(s => ({ key: s.situationKey,title: ttrpgOpenSituationCatalogV1(f.content.campaign, f.runtime.openRun).templates.find(t => t.templateKey === s.templateKey)?.title ?? '当前局势' })),
-    operation: operation ? {
+    situations: run.situations.active.map(s => tableRow({ key: s.situationKey,title: ttrpgOpenSituationCatalogV1(f.content.campaign, f.runtime.openRun).templates.find(t => t.templateKey === s.templateKey)?.title ?? new ProjectCopyText('/source_b6017511b7c2dcc4f3b27191', '当前局势') })),
+    operation: operation ? tableRow({
       operationKey: operation.operationKey,nextStepKey: nextTtrpgOpenOperationStepV1(operation)?.kind ?? null,
-      status: operation.status,riskHash: operation.riskHash,actorName: f.state.entities[operation.plan.request.actorKey]?.name ?? '行动者',
-      ruleLabel: operation.plan.interaction?.title ?? (operation.plan.request.route === 'existing-action' ? operation.plan.rulePack.actions.find(a => a.key === operation.plan.request.ruleKey)?.name ?? '行动' : operation.plan.genericCheck?.title ?? '通用检定'),
+      status: operation.status,riskHash: operation.riskHash,actorName: f.state.entities[operation.plan.request.actorKey]?.name ?? new ProjectCopyText('/source_0e2bd07faebd6cc3f1997663', '行动者'),
+      ruleLabel: operation.plan.interaction?.title ?? (operation.plan.request.route === 'existing-action' ? operation.plan.rulePack.actions.find(a => a.key === operation.plan.request.ruleKey)?.name ?? new ProjectCopyText('/source_253fb75906c692ba3b0a4ab7', '行动') : operation.plan.genericCheck?.title ?? new ProjectCopyText('/source_e2f2c9b344d377d942ce1cbd', '通用检定')),
       timeCostWorldTurns: operation.plan.timeCostWorldTurns,
       ruleResult: ruleResult ? { outcome: ruleResult.outcome,check: ruleResult.check ? {
         dice: [...ruleResult.check.dice],expression: ruleResult.check.expression,modifier: ruleResult.check.modifier,
@@ -489,8 +495,8 @@ export async function readTtrpgOpenHostTableV1(input: TtrpgOpenTableInputV1) {
       } : null } : null,
       isStarter: epoch?.viewerKey === input.viewerKey,narrationRecorded: operation.businessRefs.some(r => r.stepKey === 'narration'),
       risk: projectTtrpgOpenTableRiskV1({ state: f.state,content: f.content,operation,actorKey: operation.plan.request.actorKey,seatKey: f.seat.seatKey,host: true }),
-      approvals: operation.plan.requiredApprovals.filter(a => a.allowedSeatKeys.includes(f.seat.seatKey) && !operation.approvals.some(done => done.actorKey === a.actorKey)).map(a => ({ actorKey: a.actorKey,name: f.state.entities[a.actorKey]?.name ?? '角色' })),
-    } : null,
+      approvals: operation.plan.requiredApprovals.filter(a => a.allowedSeatKeys.includes(f.seat.seatKey) && !operation.approvals.some(done => done.actorKey === a.actorKey)).map(a => tableRow({ actorKey: a.actorKey,name: f.state.entities[a.actorKey]?.name ?? new ProjectCopyText('/source_1a6eb13e76bc426c09ab25e9', '角色') })),
+    }) : null,
     narrations: (run.narrations ?? []).filter(r => f.runtime.authorization!.selectedActorKeys.every(a => r.recipientActorKeys.includes(a))).map(r => ({ key: `${r.sourceRef.sessionKey}:${r.sourceRef.sequence}`,paragraphs: r.narration.paragraphs.map(p => p.text) })),
   } }
 }
@@ -503,8 +509,8 @@ export async function prepareTtrpgOpenTablePrivateChoiceV1(input: TtrpgOpenTable
   const f = await humanHostTable(input),op = f.runtime.openRun?.operations.find(o => o.operationKey === input.operationKey)
   if (!op) throw new SfProjectCopyError("/source_6d3c0fe0c2ea39f758e32ccf", '当前行动已变化')
   const prepared = await prepareTtrpgOpenPrivateChoiceDisclosureV1({ ...input,frozenPlanHash: op.planHash })
-  return { kind: prepared.body.kind,templateKey: prepared.body.templateKey,reviewHash: prepared.reviewHash,
-    actorName: f.state.entities[prepared.body.actorKey]?.name ?? '行动者',alternatives: prepared.body.alternatives }
+  return tableRow({ kind: prepared.body.kind,templateKey: prepared.body.templateKey,reviewHash: prepared.reviewHash,
+    actorName: f.state.entities[prepared.body.actorKey]?.name ?? new ProjectCopyText('/source_0e2bd07faebd6cc3f1997663', '行动者'),alternatives: prepared.body.alternatives })
 }
 export async function discloseTtrpgOpenTablePrivateChoiceV1(input: TtrpgOpenTableInputV1 & { operationKey: string; kind: 'effect' | 'knowledge'; templateKey: string; reviewHash: string }) {
   const f = await humanHostTable(input)
@@ -717,9 +723,9 @@ export async function readTtrpgOpenTableConversationV1(input: TtrpgOpenTableInpu
   const start = Math.max(0,end - 20),page = visible.slice(start,end);
   let host = false;try { assertTtrpgOpenHumanHostV1(f.runtime.authorization,input.viewerKey);host = true } catch { /* A player reads only their intended messages. */ }
   if ((await readProductRuntimeStateVersion(input.sessionId)).sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_273dcc6332ae86433f8e0bd0",'讨论读取期间状态已变化，请重新读取'));
-  return { sequence: f.state.lastSequence,canAnswer: host,messages: page.map(m => ({
+  return { sequence: f.state.lastSequence,canAnswer: host,messages: page.map(m => tableRow({
     key: m.messageKey,kind: m.kind,text: m.text,audience: m.audience,questionKey: m.questionKey,
-    authorName: m.authorActorKey ? f.state.entities[m.authorActorKey]?.name ?? '原玩家' : '主持',canReply: host && m.kind === 'rules-question',
+    authorName: m.authorActorKey ? f.state.entities[m.authorActorKey]?.name ?? new ProjectCopyText('/source_342da5e7f6d74d89156dd9bc', '原玩家') : new ProjectCopyText('/source_1561e3b8c8fd136785b0c1a3', '主持'),canReply: host && m.kind === 'rules-question',
   })),earlierCursor: start > 0 ? page[0].messageKey : null };
 }
 export async function sendTtrpgOpenTableMessageV1(input: TtrpgOpenTableInputV1 & { submissionKey: string; request: TtrpgOpenTableMessageRequestV1 }) {

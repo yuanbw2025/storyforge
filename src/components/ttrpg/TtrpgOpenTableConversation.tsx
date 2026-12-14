@@ -1,3 +1,5 @@
+import { tableDisplay } from '../../i18n/ttrpg-table-view'
+import { useTranslation } from '../../i18n'
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -7,6 +9,7 @@ type Page = Awaited<ReturnType<typeof readTtrpgOpenTableConversationV1>>
 export default function TtrpgOpenTableConversation(props: {
   input: TtrpgOpenTableInputV1; sequence: number; busy: boolean; perform: (job: () => Promise<void>) => Promise<void>;
 }) {
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const [page,setPage] = useState<Page | null>(null),[error,setError] = useSfProjectMessageState(''),[text,setText] = useState(''),[reply,setReply] = useState<string | null>(null)
@@ -28,7 +31,7 @@ export default function TtrpgOpenTableConversation(props: {
     <button disabled={props.busy} onClick={() => void load()}><SfProjectMessage id="/source_923ee5a8a42469bdd6e6975b" /></button>
     {page?.earlierCursor && <button disabled={props.busy} onClick={() => void load(page.earlierCursor!)}><SfProjectMessage id="/source_e16fb476ebf56c8cd7dbfec9" /></button>}
     <section aria-label={sfProjectCopy.text("/source_294c3175d65dc22c47d10d48")}>{page?.messages.map(m => <article key={m.key}>
-      <p><strong>{m.authorName}</strong> · {m.kind === 'rules-question' ? <SfProjectMessage2 id="/source_27cced27ca5a43249000dc62" /> : m.kind === 'rules-answer' ? <SfProjectMessage2 id="/source_1fa351137ef81e51882a4434" /> : <SfProjectMessage2 id="/source_df9130ac7d8537c251855305" />} · {m.audience === 'party' ? <SfProjectMessage2 id="/source_bf2a3a827a295fce11c9c870" /> : <SfProjectMessage2 id="/source_6cb0ccd35cbaec0e809baa3f" />}</p>
+      <p><strong>{tableDisplay(m, lang).authorName}</strong> · {m.kind === 'rules-question' ? <SfProjectMessage2 id="/source_27cced27ca5a43249000dc62" /> : m.kind === 'rules-answer' ? <SfProjectMessage2 id="/source_1fa351137ef81e51882a4434" /> : <SfProjectMessage2 id="/source_df9130ac7d8537c251855305" />} · {m.audience === 'party' ? <SfProjectMessage2 id="/source_bf2a3a827a295fce11c9c870" /> : <SfProjectMessage2 id="/source_6cb0ccd35cbaec0e809baa3f" />}</p>
       <p style={{ whiteSpace: 'pre-wrap' }}>{m.text}</p>
       {m.canReply && <button disabled={props.busy} onClick={() => { reset();setReply(m.key) }}><SfProjectMessage id="/source_dfc432f14676f8a68b17922d" /></button>}
     </article>)}</section>

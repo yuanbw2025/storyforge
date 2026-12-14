@@ -1,3 +1,5 @@
+import {changeLanguage} from '../../src/i18n'
+import {projectCopyTranslator} from '../../src/i18n/project-copy'
 import { configureManualDiscoveryDirectionsV1 } from '../helpers/open-ttrpg-manual'
 import { act,createElement } from 'react'
 import { createRoot,type Root } from 'react-dom/client'
@@ -10,7 +12,7 @@ import { readProductRuntimeState } from '../../src/lib/product/runtime-core'
 import * as table from '../../src/lib/ttrpg/open-table-service'
 import TtrpgOpenIntentReview from '../../src/components/ttrpg/TtrpgOpenIntentReview'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 describe('R-TTRPGOPEN3 original intent review and explicit human clarification', { timeout: 60000 },() => {
   let host: HTMLDivElement,root: Root
   beforeEach(async () => { await db.delete();await db.open();host = document.createElement('div');document.body.append(host);root = createRoot(host) })
@@ -61,6 +63,26 @@ describe('R-TTRPGOPEN3 original intent review and explicit human clarification',
     })
     return { f,g,input,runAI,render,perform,errors }
   }
+  it('switches the clarification prompt without an extra model call, read or confirmation', async () => {
+    const x = await setup()
+    const read = vi.spyOn(table, 'readTtrpgOpenTableIntentReviewV2')
+    await act(x.render)
+    await until(() => !!host.querySelector('fieldset[aria-label="补充行动意图"]'))
+    const field = host.querySelector('textarea')!
+    const original = field.value
+    expect(original).toBeTruthy()
+    try {
+      for (const lang of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+        await act(async () => { expect(await changeLanguage(lang)).toBe(true) })
+        expect(host.querySelector('[role="status"]')?.textContent).toBe(projectCopyTranslator(lang).text('/source_da27b9db15ef647dd9911902'))
+        expect(host.querySelector('textarea')).toBe(field)
+        expect(field.value).toBe(original)
+      }
+      expect(read).toHaveBeenCalledTimes(1)
+      expect(x.runAI).toHaveBeenCalledTimes(1)
+      expect(x.perform).not.toHaveBeenCalled()
+    } finally { await act(async () => { await changeLanguage('zh-CN') }) }
+  })
   it('requires a saved clarification before confirmation, shows the reviewed rule and admits exactly that version once',async () => {
     const x = await setup(),before = await readProductRuntimeState(x.f.sessionId)
     const save = vi.spyOn(table,'clarifyTtrpgOpenTableCandidateV2'),accept = vi.spyOn(table,'acceptTtrpgOpenTableCandidateV1')

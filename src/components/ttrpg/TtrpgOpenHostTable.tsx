@@ -1,3 +1,5 @@
+import { tableDisplay } from '../../i18n/ttrpg-table-view'
+import { useTranslation } from '../../i18n'
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {projectUiMessageParameter as nativeSfFeedbackParameter} from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -41,6 +43,7 @@ const steps: Record<string,string> = { rule: sfDisplayCopy2.text("/source_3fa090
  const sfDisplayCopy=useSfDisplayCopy()
 
 
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const [view,setView] = useState<TtrpgOpenHostTableViewV1 | null>(null),[error,setError] = useSfProjectMessageState(''),[notice,setNotice] = useSfProjectMessageState(''),[busy,setBusy] = useState(false)
@@ -68,7 +71,7 @@ const steps: Record<string,string> = { rule: sfDisplayCopy2.text("/source_3fa090
       }
     }
   }
-  const host = view?.host,op = host?.operation
+  const host = view?.host, op = host?.operation && tableDisplay(host.operation, lang)
   return <section className="sf-open-table" data-testid="ttrpg-open-host-table">
     <header><p className="sf-open-table-preview"><SfProjectMessage id="/source_d7eb2e89bcfaee93be220bcc" /></p><h1><SfProjectMessage id="/source_d7448feab06fb79aef7aa84d" /></h1><p>{view?.title ?? props.session.title}</p>
       <p><SfProjectMessage id="/source_d2396967af3849159893d3d3" /></p>
@@ -106,21 +109,21 @@ const steps: Record<string,string> = { rule: sfDisplayCopy2.text("/source_3fa090
       {host.stageStatus === 'closed' && <TtrpgOpenStageOpeningPanel input={input()} sequence={view.sequence} busy={busy} perform={perform} />}
       {view.safetyStatus === 'paused' && <p role="status"><SfProjectMessage id="/source_8ccdbf78dbd5e96f09d357b7" /></p>}
       <section className="sf-open-table-card" aria-label={sfProjectCopy.text("/source_42b89a009b30193b4bee781f")}><h2><SfProjectMessage id="/source_23e1f7f6be967b7ffaaa5489" /></h2>{host.narrations.map(n => <article key={n.key}>{n.paragraphs.map((text,i) => <p key={i}>{text}</p>)}</article>)}</section>
-      <section className="sf-open-table-card" aria-label={sfProjectCopy.text("/source_b0f3d6c3c59b14fa9ac6c870")}><h2><SfProjectMessage id="/source_b6017511b7c2dcc4f3b27191" /></h2>{host.situations.map(s => <p key={s.key}>{s.title}</p>)}</section>
+      <section className="sf-open-table-card" aria-label={sfProjectCopy.text("/source_b0f3d6c3c59b14fa9ac6c870")}><h2><SfProjectMessage id="/source_b6017511b7c2dcc4f3b27191" /></h2>{host.situations.map(s => <p key={s.key}>{tableDisplay(s, lang).title}</p>)}</section>
       {host.humanNarrationRepairs.map(operationKey => <aside className="sf-open-table-card" key={operationKey}><p><SfProjectMessage id="/source_7e4b33bc14401541c28e7c0f" /></p><button disabled={busy} onClick={() => void perform(async () => { await repairTtrpgOpenTableHumanNarrationV1({ ...input(),operationKey }) })}><SfProjectMessage id="/source_55858704d86b7a930e4ca846" /></button></aside>)}
       {op && <section className="sf-open-table-card" aria-label={sfProjectCopy.text("/source_2632ec1de100f45e55779204")}><h2>{op.ruleLabel}</h2><p><SfProjectMessage id="/source_c2e785690a32189f41100038" params={{p0: (op.actorName), p1: (op.timeCostWorldTurns)}} /></p><p><SfProjectMessage id="/source_297d3e65ba2b96e679c3949f" params={{p0: (steps[op.nextStepKey ?? ''] ?? getSfHelperCopy().text("/source_8ff78e2a1a89a439c713892a"))}} /></p>
         {op.risk.privateRoll && <p><SfProjectMessage id="/source_329ef40dd6dc9ad9d9ac1507" /></p>}
         {op.ruleResult && <div aria-label={sfProjectCopy.text("/source_f4374970a6ca46cd65ae4e93")}><h3><SfProjectMessage id="/source_23532f04e1bd79b8ac518bc0" /></h3><p>{({ automatic: sfDisplayCopy.text("/source_bc17c4740c2bff2a14665433"),'critical-success': sfDisplayCopy.text("/source_e77baa59efdd48548a77a018"),'extreme-success': sfDisplayCopy.text("/source_a64be1a090d67b5365fbe8b9"),'hard-success': sfDisplayCopy.text("/source_3839f4e647558410772bfde9"),success: sfDisplayCopy.text("/source_053461ce86d265729d98285c"),'partial-success': sfDisplayCopy.text("/source_553dc98d899f39dd3c1c6153"),failure: getSfHelperCopy().text("/source_f6d42bb982b81577676a7092"),'critical-failure': sfDisplayCopy.text("/source_9b3bc71c7bc4ce89d7d36d09") } as Record<string,string>)[op.ruleResult.outcome] ?? op.ruleResult.outcome}</p>{op.ruleResult.check && <p><SfProjectMessage id="/source_af8631ec2ac557340bfa398b" params={{p0: (op.ruleResult.check.expression), p1: (op.ruleResult.check.dice.join('、')), p2: (op.ruleResult.check.modifier), p3: (op.ruleResult.check.total), p4: (op.ruleResult.check.dc)}} /></p>}</div>}
-        {op.risk.lines.map((line,i) => <p key={i}>{line}</p>)}{op.risk.templates.map((t,i) => <div key={`${t.templateKey}:${i}`}><p><SfProjectMessage id="/source_558bc0969d0d42e3f6bcde6c" params={{p0: (t.when)}} /></p>{t.lines.map((text,n) => <p key={n}>{text}</p>)}{t.alternatives.map(a => <p key={a.alternativeKey}><SfProjectMessage id="/source_6860724f9856f33a91ab8e78" params={{p0: (a.title), p1: (a.lines.join('；') || getSfHelperCopy().text("/source_45a23cbc5111fa9d942e8516"))}} /></p>)}</div>)}
-        {op.risk.blockers.map(s => <p key={s}>{s}</p>)}
-        {op.status === 'awaiting-approval' && op.approvals.map(a => <div key={a.actorKey}><p><SfProjectMessage id="/source_98c2283dfafc0c2017f27f29" params={{p0: (a.name)}} /></p>
+        {tableDisplay(op.risk.lines, lang).map((line,i) => <p key={i}>{line}</p>)}{op.risk.templates.map((t,i) => <div key={`${t.templateKey}:${i}`}><p><SfProjectMessage id="/source_558bc0969d0d42e3f6bcde6c" params={{p0: (tableDisplay(t, lang).when)}} /></p>{tableDisplay(t.lines, lang).map((text,n) => <p key={n}>{text}</p>)}{t.alternatives.map(a => <p key={a.alternativeKey}><SfProjectMessage id="/source_6860724f9856f33a91ab8e78" params={{p0: (a.title), p1: (tableDisplay(a.lines, lang).join(lang === 'zh-CN' ? '；' : ' · ') || getSfHelperCopy().text("/source_45a23cbc5111fa9d942e8516"))}} /></p>)}</div>)}
+        {tableDisplay(op.risk.blockers, lang).map(s => <p key={s}>{s}</p>)}
+        {op.status === 'awaiting-approval' && op.approvals.map(a => <div key={a.actorKey}><p><SfProjectMessage id="/source_98c2283dfafc0c2017f27f29" params={{p0: (tableDisplay(a, lang).name)}} /></p>
           <button disabled={busy || !op.risk.reviewable} onClick={() => void perform(async () => { await confirmTtrpgOpenHostRiskV1({ ...input(),operationKey: op.operationKey,actorKey: a.actorKey,riskHash: op.riskHash,decision: 'approve' }) })}><SfProjectMessage id="/source_774302e1bb82cafaba71b4da" /></button>
           <button disabled={busy} onClick={() => void perform(async () => { await confirmTtrpgOpenHostRiskV1({ ...input(),operationKey: op.operationKey,actorKey: a.actorKey,riskHash: op.riskHash,decision: 'reject' }) })}><SfProjectMessage id="/source_8f803ff84a45f3ca8a7fce8b" /></button></div>)}
         {host.privateChoiceReviews.some(r => r.disclosed) && <p role="status"><SfProjectMessage id="/source_405f8014233bff0fbc8cc4b1" /></p>}
         {op.risk.privateRoll && ['effect','knowledge'].includes(op.nextStepKey ?? '') && <TtrpgOpenPrivateChoicePanel input={input()} operationKey={op.operationKey} sequence={view.sequence} busy={busy} perform={perform} />}
         <TtrpgOpenConsequencePanel input={input()} player={host} sequence={view.sequence} busy={busy} perform={perform} />
         {op.risk.choices.map(c => <fieldset key={`${c.kind}:${c.templateKey}`} disabled={busy || !c.canChoose}><legend><SfProjectMessage id="/source_b0ae9473ea2a585102a6699d" /></legend>
-          {!c.canChoose && <p><SfProjectMessage id="/source_17d836ccb1000192ddbbbeae" /></p>}{c.alternatives.map(a => <div key={a.alternativeKey}><p>{a.title}：{a.lines.join('；') || <SfProjectMessage2 id="/source_45a23cbc5111fa9d942e8516" />}</p><button onClick={() => void perform(async () => { await chooseTtrpgOpenTableConsequenceV1({ ...input(),operationKey: op.operationKey,kind: c.kind,templateKey: c.templateKey,alternativeKey: a.alternativeKey,riskHash: op.riskHash,...(c.disclosureHash ? { disclosureHash: c.disclosureHash } : {}) }) })}><SfProjectMessage id="/source_6dbb9760b950f10995f007de" params={{p0: (a.title)}} /></button></div>)}</fieldset>)}
+          {!c.canChoose && <p><SfProjectMessage id="/source_17d836ccb1000192ddbbbeae" /></p>}{c.alternatives.map(a => <div key={a.alternativeKey}><p>{a.title}：{tableDisplay(a.lines, lang).join(lang === 'zh-CN' ? '；' : ' · ') || <SfProjectMessage2 id="/source_45a23cbc5111fa9d942e8516" />}</p><button onClick={() => void perform(async () => { await chooseTtrpgOpenTableConsequenceV1({ ...input(),operationKey: op.operationKey,kind: c.kind,templateKey: c.templateKey,alternativeKey: a.alternativeKey,riskHash: op.riskHash,...(c.disclosureHash ? { disclosureHash: c.disclosureHash } : {}) }) })}><SfProjectMessage id="/source_6dbb9760b950f10995f007de" params={{p0: (a.title)}} /></button></div>)}</fieldset>)}
         {op.isStarter && op.status === 'executing' && <button disabled={busy} onClick={() => void perform(async () => { await resumeTtrpgOpenTableV1({ ...input(),operationKey: op.operationKey }) })}><SfProjectMessage id="/source_87a075c22f38a655d65f0602" /></button>}
         {!op.isStarter && <p><SfProjectMessage id="/source_0fc798e03a78ed98557df61a" /></p>}
         {host.gateRecovery?.canAttempt && host.gateRecovery.proof && <button disabled={busy} onClick={() => void perform(async () => { await recoverTtrpgOpenTableGatesV1({ ...input(),operationKey: op.operationKey,proof: host.gateRecovery!.proof }) })}><SfProjectMessage id="/source_63b562e19998aa4e5e9a760a" /></button>}
