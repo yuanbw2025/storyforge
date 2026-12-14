@@ -9689,7 +9689,7 @@
     },
     {
       "file": "src/lib/screenplay/renderers.ts",
-      "contentHash": "7505800f6a18468f91f642e90becfebced70222f842649feebd0dce95a6470af",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
       "literalHash": "2848eec2cf344920948761b3ebbc7b735a45911ca16010e23fbc3bb01349efa4",
       "count": 1,
       "category": "machine-contract",
@@ -9697,17 +9697,17 @@
       "evidence": [
         {
           "path": "tests/regression/R-I18N-screenplay.test.tsx",
-          "sha256": "756dba327e747bdf1440b201b8ac39054301ca70fde308fd14fd72f5ead49d2c"
+          "sha256": "755008d897d30ce37f7c55ffe2800c02de9a4073b2043b4a1f7079b30fc9c387"
         },
         {
           "path": "tests/regression/R-I18N-screenplay-reader.test.tsx",
-          "sha256": "cd764aef137d8984ddb714d6ff20142a8133e4bcb64accf54983bb5333d0ca87"
+          "sha256": "2de4b184624a913ca256c56e7cc6c41681b5e33d67b5256790013a6736f22445"
         }
       ]
     },
     {
       "file": "src/lib/screenplay/renderers.ts",
-      "contentHash": "7505800f6a18468f91f642e90becfebced70222f842649feebd0dce95a6470af",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
       "literalHash": "acd266039248e7942b3dc29006865a88ac961b2799349d596d2aa634244dd7f3",
       "count": 1,
       "category": "machine-contract",
@@ -9715,11 +9715,11 @@
       "evidence": [
         {
           "path": "tests/regression/R-I18N-screenplay.test.tsx",
-          "sha256": "756dba327e747bdf1440b201b8ac39054301ca70fde308fd14fd72f5ead49d2c"
+          "sha256": "755008d897d30ce37f7c55ffe2800c02de9a4073b2043b4a1f7079b30fc9c387"
         },
         {
           "path": "tests/regression/R-I18N-screenplay-reader.test.tsx",
-          "sha256": "cd764aef137d8984ddb714d6ff20142a8133e4bcb64accf54983bb5333d0ca87"
+          "sha256": "2de4b184624a913ca256c56e7cc6c41681b5e33d67b5256790013a6736f22445"
         }
       ]
     },
@@ -11051,7 +11051,7 @@
     },
     {
       "file": "src/components/screenplay/ScreenplayStudio.tsx",
-      "contentHash": "9913387d025c1437d01fb3f3a6c4d56462f93c4407c22abe3ae53f1d4e691cd7",
+      "contentHash": "5c81fe38203644b4a5b8e44eaa6f334b61a727828b64b0f36f38f56ea4123a6a",
       "literalHash": "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85",
       "count": 1,
       "category": "machine-contract",
@@ -12851,7 +12851,7 @@
     },
     {
       "file": "src/lib/screenplay/renderers.ts",
-      "contentHash": "7505800f6a18468f91f642e90becfebced70222f842649feebd0dce95a6470af",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
       "literalHash": "1e63f2cc11446b761ee33ac52b237710460ce7f41da54d7456a41700e5da320e",
       "count": 1,
       "category": "machine-contract",

@@ -184,7 +184,7 @@ export default function ScreenplayStudio({ scope, page }: Props) {
     try {
       const manifest = await readScreenplayReleaseManifestV1(scope, selectedReleaseId)
       const document = screenplayRenderDocumentFromReleaseV1(manifest)
-      if (format === 'fountain') download(`${work.title}-v${releases.find(row => row.id === selectedReleaseId)?.version}.fountain`, renderScreenplayFountainV1(document), 'text/plain;charset=utf-8')
+      if (format === 'fountain') download(`${work.title}-v${releases.find(row => row.id === selectedReleaseId)?.version}.fountain`, renderScreenplayFountainV1(document, getLang()), 'text/plain;charset=utf-8')
       else if (format === 'fdx') download(`${work.title}-v${releases.find(row => row.id === selectedReleaseId)?.version}.fdx`, renderScreenplayFdxV1(document), 'application/xml;charset=utf-8')
       else { const popup = window.open('', '_blank'); if (popup) { popup.document.write(renderScreenplayPrintHtmlV1(document)); popup.document.close(); popup.focus(); setTimeout(() => popup.print(), 250) } }
     } catch (cause) { setError(cause instanceof Error ? cause : screenplayUiNoticeV1('msg_2ebea32806')) }

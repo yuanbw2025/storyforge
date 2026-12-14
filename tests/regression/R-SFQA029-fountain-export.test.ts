@@ -35,6 +35,29 @@ function paragraphs(input: ScreenplayRenderDocumentV1) {
 }
 
 describe('SFQA-029 · Fountain interoperability', () => {
+  it('uses the selected language only for the episode dividers in a series export', () => {
+    const input = document([{ id: 'scene', type: 'action', text: '原文 {p0} · Nuit' }])
+    input.targetSpec.format = 'series'
+    input.targetSpec.episodeCount = 2
+    input.scenes.push(
+      { ...input.scenes[0], stableKey: 'same', order: 1, sceneNumber: 2 },
+      { ...input.scenes[0], stableKey: 'next', order: 2, episodeNumber: 2 },
+    )
+    const before = structuredClone(input)
+    const legacy = renderScreenplayFountainV1(input)
+    const labels = { 'zh-CN': '第 1 集', en: 'Episode 1', fr: 'Épisode 1', de: 'Episode 1', it: 'Episodio 1', es: 'Episodio 1' }
+    for (const locale of Object.keys(labels) as (keyof typeof labels)[]) {
+      const output = renderScreenplayFountainV1(input, locale)
+      const first = labels[locale], second = first.replace('1', '2')
+      expect(output.split('\n').filter(line => line.startsWith('!==='))).toEqual([`!=== ${first} ===`, `!=== ${second} ===`])
+      expect(output).toBe(legacy.replace('第 1 集', first).replace('第 2 集', second))
+    }
+    const parsed = new Fountain().parse(renderScreenplayFountainV1(input, 'en'), true)
+    expect(parsed.tokens.filter(token => token.type === 'scene_heading')).toHaveLength(3)
+    expect(parsed.tokens.filter(token => token.text === '原文 {p0} · Nuit')).toHaveLength(3)
+    expect(input).toEqual(before)
+  })
+
   it.each(['AVA', '林岚', 'McClane'])('keeps %s and dialogue in one independently parsed group', name => {
     const output = parse(document([
       { id: 'cue', type: 'character', name },

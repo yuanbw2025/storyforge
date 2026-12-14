@@ -1,4 +1,5 @@
-import { ScreenplayMessageErrorV1, screenplayDiagnosticLabelV1 } from '../../i18n/screenplay-diagnostics'
+import type { LangCode } from '../../i18n/catalog'
+import { ScreenplayMessageErrorV1, screenplayDiagnosticLabelV1, screenplayDiagnosticTextV1 } from '../../i18n/screenplay-diagnostics'
 import type { ScreenplayBlock, ScreenplayReleaseManifestV1, ScreenplayScene, ScreenplayTargetSpecV1 } from '../types'
 
 export type ScreenplayRenderableSceneV1 = Pick<ScreenplayScene,
@@ -60,13 +61,13 @@ function titlePageLines(document: ScreenplayRenderDocumentV1): string[] {
   ]
 }
 
-export function renderScreenplayFountainV1(document: ScreenplayRenderDocumentV1): string {
+export function renderScreenplayFountainV1(document: ScreenplayRenderDocumentV1, locale: LangCode = 'zh-CN'): string {
   const lines = [...titlePageLines(document), '']
   let episode = 0
   for (const scene of orderedScenes(document)) {
     if (document.targetSpec.format !== 'film' && scene.episodeNumber !== episode) {
       episode = scene.episodeNumber
-      lines.push(`!=== 第 ${episode} 集 ===`, '')
+      lines.push(screenplayDiagnosticTextV1(locale, 'msg_3170ef144a', { p0: episode }), '')
     }
     const sceneHeading = heading(scene)
     if (/#[-\w.]+#\s*$/.test(sceneHeading)) throw new ScreenplayMessageErrorV1('msg_6adf3d4516')
