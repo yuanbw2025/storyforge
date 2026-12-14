@@ -497,7 +497,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     const ok = await dialog.confirm({
       title: renderSfFeedback(((sfFeedbackP06,sfFeedbackP1)=>new SfFeedbackText("/source_7f329260eb3f6fb6e29f9ca6",`清空「${sfFeedbackP06}」的所有 ${sfFeedbackP1} 章？`,{p0:sfFeedbackP06,p1:sfFeedbackP1}))(`${(selectedVol.title)}`,`${(chaptersToDelete.length)}`)),
       message: renderSfFeedback(new SfFeedbackText("/source_d9e82d5b529a83d077dc417a",'将删除本卷和故事块下的全部章节、细纲和正文，保留卷及故事块结构。此操作不可恢复。')),
-      confirmText: getSfDialogCopy().text('/source_90ab1d50464dd61089765332'), tone: 'danger',
+      confirmText: () => getSfDialogCopy().text('/source_90ab1d50464dd61089765332'), tone: 'danger',
     })
     if (!ok) return
     await deleteNodes(chaptersToDelete.map(chapter => chapter.id!), authorScope)

@@ -137,7 +137,7 @@ export default function TextOpenWorldLauncher(props: {
       title: renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_ed313ab2c9240896db16fc17",`删除存档“${sfFeedbackP0}”？`,{p0:sfFeedbackP0}))(`${(title)}`)),
       message: renderSfFeedback(new SfFeedbackText("/source_772b40e2f349fd81d47c035a",'该时间线及其私有事件、检查点会被删除；不可变游戏发布和其它存档不会受影响。')),
       confirmText: renderSfFeedback(new SfFeedbackText("/source_9e6d9acc0f25eaaf0c07d07e",'删除存档')),
-      cancelText: getSfDialogCopy().text('/source_7bc9a1cfca9100cb8ca36374'),
+      cancelText: () => getSfDialogCopy().text('/source_7bc9a1cfca9100cb8ca36374'),
       tone: 'danger',
     })
     if (confirmed) await store.remove(sessionId)

@@ -1,7 +1,7 @@
 import { getProjectCopy as getSfPanelCopy } from "../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage } from "../i18n/project-copy-react"
 import { useTranslation } from '../i18n'
-import { shortNovelTranslatorV1, shortNovelFailureTextV1, ShortNovelMessageErrorV1 } from '../i18n/short-novel'
+import { type ShortNovelMessageKey, shortNovelTranslatorV1, shortNovelFailureTextV1, ShortNovelMessageErrorV1 } from '../i18n/short-novel'
 import { getLang } from '../i18n'
 import { displayBackupSafety } from '../i18n/backup-safety'
 import BrandIcon from '../components/shared/BrandIcon'
@@ -33,6 +33,8 @@ const Studio = lazy(() => import('../components/short-novel/ShortNovelStudio'))
 const Worlds = lazy(() => import('../components/longform/LongformWorlds'))
 const DataManagement = lazy(() => import('../components/data/DataManagementPanel'))
 const Settings = lazy(() => import('../components/settings/SettingsPage'))
+
+const dialogLabel = (key: ShortNovelMessageKey) => () => shortNovelTranslatorV1(getLang())(key)
 
 const stages: Record<string,Stage> = {intent:'brief',story:'design',chapters:'plan',editor:'draft',review:'review',versions:'release'}
 const PAGE_DESCRIPTIONS: Record<string,string> = {
@@ -118,11 +120,11 @@ const PAGE_LABELS = [['library',getSfPanelCopy().text("/source_2c365332399254610
     if(production.phase==='complete')await reopenShortNovelProductionV1({scope:targetScope,expectedRevision:production.revision})
   }
   const rename = async(project:Project,work:Work)=>{
-    const value=await dialog.prompt({title:t("renameShort"),defaultValue:work.title,confirmText:t("saveName")})
+    const value=await dialog.prompt({title:dialogLabel('renameShort'),defaultValue:work.title,confirmText:dialogLabel('saveName')})
     if(value?.trim())try{await flushPendingEditsV1();await openDraft(project,work);await useProjectStore.getState().updateActiveWork(project.id!,{title:value.trim()});setMetadataRevision(value=>value+1)}catch(cause){setError(cause)}
   }
   const describe = async(project:Project,work:Work)=>{
-    const value=await dialog.prompt({title:t("editDescription"),message:t("descriptionHelp"),defaultValue:work.description,confirmText:t("saveDescription")})
+    const value=await dialog.prompt({title:dialogLabel('editDescription'),message:dialogLabel('descriptionHelp'),defaultValue:work.description,confirmText:dialogLabel('saveDescription')})
     if(value!==null)try{await flushPendingEditsV1();await openDraft(project,work);await useProjectStore.getState().updateActiveWork(project.id!,{description:value.trim()});setMetadataRevision(value=>value+1)}catch(cause){setError(cause)}
   }
   const remove = async(project:Project,work:Work)=>{try{
@@ -131,7 +133,7 @@ const PAGE_LABELS = [['library',getSfPanelCopy().text("/source_2c365332399254610
   }catch(cause){setError(cause)}}
   const expand = async()=>{
     if(!row||busy)return
-    if(!await dialog.confirm({title:t("expandConfirmTitle"),message:t("expandConfirmBody"),confirmText:t("backupAndExpand")}))return
+    if(!await dialog.confirm({title:dialogLabel('expandConfirmTitle'),message:dialogLabel('expandConfirmBody'),confirmText:dialogLabel('backupAndExpand')}))return
     setBusy(true);setError('')
     try{
       await flushPendingEditsV1()

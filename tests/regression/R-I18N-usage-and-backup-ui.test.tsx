@@ -41,10 +41,16 @@ it('changes all usage category captions and monetary formats without reloading o
     inputTokens: 1234, outputTokens: 2345, costUsd: 1.2345,
   }))
   const before = JSON.stringify(entries)
-  useAIUsageStore.setState({ entries, loadAll, loading: false })
+  const clearAll = vi.fn()
+  useAIUsageStore.setState({ entries, loadAll, clearAll, loading: false })
   await act(async () => root.render(<DialogProvider><UsageStatsPage /></DialogProvider>))
+  const clear = getProjectCopy().text('/source_209f7587cbc285a9e6a8176c', { p0: '' }).trim()
+  await act(async () => [...host.querySelectorAll('button')].find(button => button.textContent?.trim() === clear)!.click())
+  const dialog = host.querySelector('[role="dialog"]')!
   for (const locale of languages) {
     await act(async () => { await changeLanguage(locale) })
+    expect(dialog.textContent).toContain(getProjectCopy(locale).text('/source_a88f21eb57ae4aa91a6d3e70'))
+    expect([...dialog.querySelectorAll('button')].map(button => button.textContent)).toContain(getProjectCopy(locale).text('/source_90ab1d50464dd61089765332'))
     const rows = [...host.querySelectorAll('tbody tr')]
     expect(rows).toHaveLength(categories.length)
     const labels = rows.map(row => row.children[1].textContent)
@@ -55,6 +61,8 @@ it('changes all usage category captions and monetary formats without reloading o
     expect(rows[0].textContent).toContain(price.format(1.2345))
     expect(rows[0].textContent).toContain((1234).toLocaleString(locale))
   }
+  await act(async () => dialog.querySelector<HTMLButtonElement>('button[aria-label]')!.click())
+  expect(clearAll).not.toHaveBeenCalled()
   expect(loadAll).toHaveBeenCalledTimes(1)
   expect(request).not.toHaveBeenCalled()
   expect(JSON.stringify(entries)).toBe(before)

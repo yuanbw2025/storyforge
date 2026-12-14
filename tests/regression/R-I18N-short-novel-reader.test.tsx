@@ -1,5 +1,7 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
+import ShortformPage from '../../src/pages/ShortformPage'
+import { DialogProvider } from '../../src/components/shared/Dialog'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import ShortNovelShowcase, { SHORT_NOVEL_SHOWCASES, type ShowcaseStory } from '../../src/components/short-novel/ShortNovelShowcase'
@@ -92,6 +94,37 @@ it('translates controls but reads and copies the original story with its metadat
   await act(async () => copy.click())
   expect(copies).toEqual([original])
 })
+
+it('updates an open short-form dialog without applying its input or changing the work', async () => {
+  const name = 'Original {author}'
+  const item = await createWorkspace({ name, genres: [], description: '', targetWordCount: 5000, status: 'drafting' },
+    { kind: 'novel', novelProfile: 'short', locale: 'en' })
+  await act(async () => {
+    await changeLanguage('en')
+    root.render(<MemoryRouter><DialogProvider><ShortformPage /></DialogProvider></MemoryRouter>)
+  })
+  await until(() => expect(host.querySelector('.short-row-actions button')).toBeTruthy())
+  await act(async () => host.querySelector<HTMLButtonElement>('.short-row-actions button')!.click())
+  const dialog = host.querySelector('[role="dialog"]')!
+  const input = dialog.querySelector('input')!
+  expect(input.value).toBe(name)
+  const entered = 'Mon texte · 标题 {p0}'
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, entered)
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  for (const locale of SUPPORTED_LOCALES) {
+    await act(async () => { await changeLanguage(locale) })
+    const t = shortNovelTranslatorV1(locale)
+    expect(dialog.textContent).toContain(t('renameShort'))
+    expect(dialog.textContent).toContain(t('saveName'))
+    expect(dialog.querySelector('input')).toBe(input)
+    expect(input.value).toBe(entered)
+  }
+  await act(async () => dialog.querySelector<HTMLButtonElement>('button[aria-label]')!.click())
+  expect(host.querySelector('[role="dialog"]')).toBeNull()
+  expect((await db.works.get(item.scope.workId))?.title).toBe(name)
+}, 30000)
 
 it('a new English form keeps initialized defaults and preserves authored or cleared input through a display switch and cold restore', async () => {
   const created = await createWorkspace({ name: 'Author work', genres: [], description: '', targetWordCount: 5000, status: 'drafting' }, { kind: 'novel', novelProfile: 'short', locale: 'en' })

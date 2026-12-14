@@ -12055,7 +12055,7 @@
     },
     {
       "file": "src/pages/ShortformPage.tsx",
-      "contentHash": "fa4e241ef3ae9846900ed2bd507798bc4167648a52c8f00c256a051930e7d267",
+      "contentHash": "1f6975e13e96e010a4e8415e95305d20215e9a1c3260bae28b6590bef1ac345b",
       "literalHash": "a87118d0c7bf47a98fa03ae1a3ac5ce794682efbc6ad72107a5bdc5105ba35e8",
       "count": 1,
       "category": "machine-contract",
@@ -18533,7 +18533,7 @@
     },
     {
       "file": "src/components/outline/OutlinePanel.tsx",
-      "contentHash": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184",
+      "contentHash": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141",
       "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
       "count": 1,
       "category": "machine-contract",
@@ -19547,7 +19547,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -19597,7 +19597,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -19647,7 +19647,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -19697,7 +19697,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -19747,7 +19747,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -19797,7 +19797,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -19847,7 +19847,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -19897,7 +19897,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -19947,7 +19947,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -19997,7 +19997,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20047,7 +20047,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20097,7 +20097,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20147,7 +20147,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20197,7 +20197,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20247,7 +20247,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20297,7 +20297,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20347,7 +20347,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20397,7 +20397,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20447,7 +20447,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20497,7 +20497,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20547,7 +20547,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20597,7 +20597,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20647,7 +20647,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20697,7 +20697,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20747,7 +20747,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20797,7 +20797,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20847,7 +20847,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20897,7 +20897,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20947,7 +20947,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20997,7 +20997,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21047,7 +21047,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21097,7 +21097,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21147,7 +21147,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21197,7 +21197,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21247,7 +21247,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21297,7 +21297,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21347,7 +21347,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21397,7 +21397,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21447,7 +21447,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21497,7 +21497,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21547,7 +21547,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21597,7 +21597,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21647,7 +21647,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21697,7 +21697,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21747,7 +21747,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21797,7 +21797,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21847,7 +21847,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
+          "sha256": "2985b44109aca720bb5af27ffab2e77ef5c25bfc09b9c0ff81d1d771c1008141"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",

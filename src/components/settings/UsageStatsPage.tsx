@@ -84,7 +84,7 @@ export default function UsageStatsPage({ project }: Props) {
     const ok = await dialog.confirm({
       title: renderSfFeedback(new SfFeedbackText("/source_a88f21eb57ae4aa91a6d3e70",'清空消耗记录？')),
       message: renderSfFeedback(new SfFeedbackText("/source_438b9267f6b2b69c00650bf1",'此操作不可撤销。')),
-      confirmText: getSfDialogCopy().text('/source_90ab1d50464dd61089765332'),
+      confirmText: () => getSfDialogCopy().text('/source_90ab1d50464dd61089765332'),
       tone: 'danger',
     })
     if (ok) clearAll(scopeProject ? (project?.id ?? null) : null)
