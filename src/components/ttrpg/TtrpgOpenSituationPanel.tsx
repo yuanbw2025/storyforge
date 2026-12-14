@@ -73,7 +73,7 @@ const audiences = { 'gm-only': sfDisplayCopy2.text("/source_9ab8b5dd3c9df866756d
   useEffect(() => { void load(); return () => { revision.current += 1 } }, [load, props.sequence])
   useEffect(() => { setDisclosedHash('') }, [page?.candidate?.candidateHash, page?.templateHash, input])
   useEffect(() => { setIncludeRuntimeEntities(false) }, [input])
-  const act = (job: () => Promise<string | void>, success?: SfOpenMessageValue) => props.perform(async () => {
+  const act = (job: () => Promise<SfOpenMessageValue | void>, success?: SfOpenMessageValue) => props.perform(async () => {
     setError(''); setNotice('')
     try { const result = await job(); if (live.current) setNotice(result ?? success ?? new SfFeedbackText("/source_d79c115284fb0dc061668511", '进度已更新。')) }
     catch (cause) { if (live.current) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
@@ -90,7 +90,9 @@ const audiences = { 'gm-only': sfDisplayCopy2.text("/source_9ab8b5dd3c9df866756d
       try { if (stopRequested.current) await finishTtrpgOpenSituationDeskV1(input()) }
       finally { controller.current = null; if (live.current) setSending(false) }
     }
-    return stopRequested.current ? '本次拟定已明确结束，原请求及费用记录保留。' : '回复已保留，请读取并审阅当前进度。'
+    return stopRequested.current
+      ? new SfOpenMessageText('/source_1d8c6e618b871c06786a8ede', '本次拟定已明确结束，原请求及费用记录保留。')
+      : new SfOpenMessageText('/source_3b3a61e41ea0183adb19fb46', '回复已保留，请读取并审阅当前进度。')
   })
   if (!page && !error && !readError) return null
   const candidate = page?.candidate, template = candidate?.review?.proposal.template
@@ -152,7 +154,12 @@ const audiences = { 'gm-only': sfDisplayCopy2.text("/source_9ab8b5dd3c9df866756d
       <button disabled={props.busy || !page!.canEnable || r.status !== 'saved'} onClick={() => void act(async () => {
         const event = await enableTtrpgOpenSituationDeskV1({ ...input(), templateKey: r.templateKey, submissionKey: crypto.randomUUID() })
         const result = JSON.parse(event.payloadJson).result as { transition: 'activated' | 'queued' | 'existing' | 'rejected' }
-        return { activated: '该局势已启用。', queued: '局势已进入等待队列。', existing: '该局势已在运行或等待。', rejected: '未满足启用条件，已采用定义仍保留。' }[result.transition]
+        return {
+          activated: new SfOpenMessageText('/source_41638ba08cb274525f4dc78c', '该局势已启用。'),
+          queued: new SfOpenMessageText('/source_583cd3f4a8245a4f140b3106', '局势已进入等待队列。'),
+          existing: new SfOpenMessageText('/source_0f072a0d86d54712190c06a8', '该局势已在运行或等待。'),
+          rejected: new SfOpenMessageText('/source_e2502a2fc58e08758f2a463e', '未满足启用条件，已采用定义仍保留。'),
+        }[result.transition]
       })}><SfProjectMessage id="/source_2b01d227895b3bd4c005fc9a" params={{p0: (r.title)}} /></button></article>)}</section>}
   </details>
 }

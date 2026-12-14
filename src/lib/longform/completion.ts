@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { scopeTransactionTables } from '../workspace/scope'
 import { recordLongformWorkCompletionV1 } from '../workspace/works'
@@ -49,14 +49,15 @@ export async function readLongformCompletionV1(scope: WorkspaceScope) {
     unfinishedRuns++
   }
   const words = canonical.chapters.reduce((sum, row) => sum + countWords(htmlToPlainText(chapterByOutline.get(row.outlineNode.id!)?.content ?? '')), 0)
-  const problems = [
-    ...(!canonical.chapters.length ? ['还没有正式章纲。'] : []),
-    ...missing.map(title => `《${title}》还没有正文。`),
-    ...canonical.anomalies.map(row => `大纲结构需要检查：${row.detail}`),
-    ...(unfinishedRuns ? [`还有 ${unfinishedRuns} 个创作或章后运行等待处理。`] : []),
+  const notices = [
+    ...(!canonical.chapters.length ? [new ProjectCopyText('/source_d86ce82baf758fbf21d44d9d', '还没有正式章纲。')] : []),
+    ...missing.map(title => new ProjectCopyText('/source_5fbbd306d4c33e81e59585ad', `《${title}》还没有正文。`, { p0: title })),
+    ...canonical.anomalies.map(row => new ProjectCopyText('/source_7cd533a98a1adb6fa5dab832', `大纲结构需要检查：${row.detail}`, { p0: row.detail })),
+    ...(unfinishedRuns ? [new ProjectCopyText('/source_2be44a4cd6847bf7a644fcba', `还有 ${unfinishedRuns} 个创作或章后运行等待处理。`, { p0: unfinishedRuns })] : []),
   ]
+  const problems = notices.map(notice => notice.original)
   const contentHash = await Dexie.waitFor(hashCanonicalValue({ work, nodes, chapters }))
-  return { work, chapterCount: canonical.chapters.length, words, missing, unfinishedRuns, problems, contentHash, ready: problems.length === 0 }
+  return { work, chapterCount: canonical.chapters.length, words, missing, unfinishedRuns, problems, notices, contentHash, ready: problems.length === 0 }
 }
 
 export async function commitLongformCompletionV1(scope: WorkspaceScope, expectedContentHash: string): Promise<void> {

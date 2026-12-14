@@ -1,3 +1,4 @@
+import { useProjectCopy } from '../../i18n/project-copy-react'
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback, preserveProjectUiMessage, useProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -30,6 +31,7 @@ interface Props {
 // ── 主面板 ─────────────────────────────────────────────────────────
 
 export default function ReferencePanel({ project, initialReferenceId }: Props) {
+  const copy = useProjectCopy()
   const dialog = useDialog()
   const { references, loadAll, updateReference, deleteReference, loadError } = useReferenceStore()
   const [navigationError, setNavigationError] = useProjectMessageState('')
@@ -87,7 +89,12 @@ export default function ReferencePanel({ project, initialReferenceId }: Props) {
 
         {/* 筛选 tabs */}
         <div className="flex gap-1 bg-bg-elevated rounded-lg p-1">
-          {([['all', '全部', references.length], ['story', '故事', storyCount], ['style', '风格', styleCount], ['historical', '历史', references.filter(r => r.type === 'historical').length]] as const).map(
+          {([
+            ['all', copy.text('/source_d1be592b3d51d16781c3dee9'), references.length],
+            ['story', copy.text('/source_2a031ca1f3c959c9daecb639'), storyCount],
+            ['style', copy.text('/source_9fcdf28640899c0190541eb7'), styleCount],
+            ['historical', copy.text('/source_ed765ef62edc158375a13c2d'), references.filter(r => r.type === 'historical').length],
+          ] as const).map(
             ([v, l, c]) => (
               <button
                 key={v}

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
@@ -44,10 +45,10 @@ export function NativeOnceAudio(props: { sessionId: number; cueKey: string; visi
         .catch(cause => { if (active) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) })
     }
     const ended = () => report('ended', '')
-    const failed = () => report('failed', `音频解码/加载失败:${element.error?.code ?? 'unknown'}`)
+    const failed = () => report('failed', getProjectCopy().text('/source_dc8bd4b62eaabdc6f9fe9274', { p0: element.error?.code ?? 'unknown' }))
     element.addEventListener('ended', ended); element.addEventListener('error', failed)
-    const timeout = window.setTimeout(() => report('failed', '音频播放等待超时'), budget.current.remaining)
-    void element.play().catch(cause => { if (active) report('failed', `音频播放失败：${cause instanceof Error ? cause.message : String(cause)}`) })
+    const timeout = window.setTimeout(() => report('failed', getProjectCopy().text('/source_be5eeddec62f05484f3092f2')), budget.current.remaining)
+    void element.play().catch(cause => { if (active) report('failed', getProjectCopy().text('/source_01e6419327daa314a87f89ad', { p0: cause instanceof Error ? cause.message : String(cause) })) })
     return () => {
       active = false; window.clearTimeout(timeout); element.removeEventListener('ended', ended); element.removeEventListener('error', failed); element.pause()
       budget.current.remaining = Math.max(0, budget.current.remaining - (performance.now() - started))
@@ -55,7 +56,12 @@ export function NativeOnceAudio(props: { sessionId: number; cueKey: string; visi
   }, [generation, props.receipt?.generation, status, props.src, props.paused, setError]) // eslint-disable-line react-hooks/exhaustive-deps
   const unknown = status === 'requested' && generation === null && starts.current.size === 0
   const recover = unknown || status === 'failed' || !!error
-  const channelLabel = { bgm: '音乐', ambience: '环境音', sfx: '音效', voice: '配音' }[props.channel]
+  const channelLabel = sfProjectCopy.text(({
+    bgm: '/source_50561faf3f5f0fbab3d0b9da',
+    ambience: '/source_52e81210f24c0a3533b1754a',
+    sfx: '/source_5e9d80d0e3c3953a8a5bc76a',
+    voice: '/source_41318cd30bbc3cc22ed43940',
+  } as const)[props.channel])
   return <div className="avg-once-audio-transport" data-cue={props.cueKey} data-status={status ?? 'loading'}>
     <audio ref={audio} src={props.src} preload="auto" data-channel={props.channel} data-generation={generation ?? ''} />
     {recover && <div className="avg-voice-recovery" role="status" aria-label={sfProjectCopy.text("/source_2a8bd20f368f321db6224135", {p0: (`${(channelLabel)}`)})}><strong>{channelLabel}</strong><span>{error || (unknown ? <SfProjectMessage2 id="/source_3feb0f85e95112766ea5d66c" /> : props.receipt?.reason)}</span>

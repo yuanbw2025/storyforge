@@ -42,7 +42,7 @@ export default function TtrpgOpenPublicSituationPanel(props: { input: TtrpgOpenS
   useEffect(() => { void load(); return () => { revision.current += 1 } }, [load, props.sequence])
   useEffect(() => { setShared(false); setDelegated(false) }, [input, draft, cost, config, includeRuntimeEntities])
   useEffect(() => { setIncludeRuntimeEntities(false) }, [input])
-  const act = (job: () => Promise<string | void>, success?: SfOpenMessageValue) => props.perform(async () => {
+  const act = (job: () => Promise<SfOpenMessageValue | void>, success?: SfOpenMessageValue) => props.perform(async () => {
     setError(''); setNotice('')
     try { const result = await job(); if (live.current) setNotice(result ?? success ?? new SfFeedbackText("/source_d79c115284fb0dc061668511", '进度已更新。')) }
     catch (cause) { if (live.current) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_f58560e4c9c3dd077ba3a718", '本次操作尚未完成，请保留原记录。'))) }
@@ -63,7 +63,9 @@ export default function TtrpgOpenPublicSituationPanel(props: { input: TtrpgOpenS
       try { if (stopRequested.current) await finishTtrpgOpenPublicSituationDeskV1(input()) }
       finally { controller.current = null; if (live.current) { setSending(false); setShared(false); setDelegated(false) } }
     }
-    return stopRequested.current ? '本次共同请求已结束，原回答及费用记录保留。' : '本次请求已处理，请查看保存状态；局势需要单独启用。'
+    return stopRequested.current
+      ? new SfOpenMessageText('/source_1a0b9530e12e5432399edd6e', '本次共同请求已结束，原回答及费用记录保留。')
+      : new SfOpenMessageText('/source_f4efd4fe87774c4af2b900ab', '本次请求已处理，请查看保存状态；局势需要单独启用。')
   })
   if (!page && !readError) return null
   return <details className="sf-open-table-card" data-testid="ttrpg-open-public-situation-desk" open={expanded} onToggle={e => setExpanded(e.currentTarget.open)}>
@@ -101,7 +103,12 @@ export default function TtrpgOpenPublicSituationPanel(props: { input: TtrpgOpenS
       <button disabled={props.busy || !page!.canEnable || r.status !== 'saved'} onClick={() => void act(async () => {
         const event = await enableTtrpgOpenPublicSituationDeskV1({ ...input(), templateKey: r.templateKey, submissionKey: crypto.randomUUID() })
         const result = JSON.parse(event.payloadJson).result as { transition: 'activated' | 'queued' | 'existing' | 'rejected' }
-        return { activated: '该局势已启用。', queued: '局势已进入等待队列。', existing: '该局势已在运行或等待。', rejected: '未满足启用条件，已保存定义仍保留。' }[result.transition]
+        return {
+          activated: new SfOpenMessageText('/source_41638ba08cb274525f4dc78c', '该局势已启用。'),
+          queued: new SfOpenMessageText('/source_583cd3f4a8245a4f140b3106', '局势已进入等待队列。'),
+          existing: new SfOpenMessageText('/source_0f072a0d86d54712190c06a8', '该局势已在运行或等待。'),
+          rejected: new SfOpenMessageText('/source_489a7cc766afdd865e9e7a75', '未满足启用条件，已保存定义仍保留。'),
+        }[result.transition]
       })}><SfProjectMessage id="/source_2b01d227895b3bd4c005fc9a" params={{p0: (r.title)}} /></button></article>)}</section>}
   </details>
 }
