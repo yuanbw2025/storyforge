@@ -913,6 +913,28 @@ const motionPromptChange = z.discriminatedUnion('kind', [
 const motionProvider = z.enum(['seedance', 'runway', 'ltx', 'generic'])
 const motionRelease = { productionRevision: id, episodeNumbers: z.array(motionEpisode).min(1).max(200),
   providers: z.array(motionProvider).min(1).max(4), tier: z.enum(['prompt-only', 'reference-ready']), label: z.string().trim().min(1).max(200).optional() }
+const revisionText = z.string()
+const revisionCueText = revisionText.nullish()
+const revisionCueNumber = z.number().finite().nullish()
+const avgRevisionChange = z.strictObject({
+  nodes: z.array(z.strictObject({ key: revisionText, kind: z.enum(['entry', 'scene', 'choice', 'ending']), title: revisionText,
+    summary: revisionText, conditionJson: revisionText, effectsJson: revisionText, successorKeys: z.array(revisionText) })).optional(),
+  beats: z.array(z.strictObject({ beatKey: revisionText, nodeKey: revisionText, kind: z.enum(['narration', 'dialogue', 'action', 'system']),
+    speakerKey: revisionText.nullable(), text: revisionText, order: z.number().int() })).optional(),
+  choices: z.array(z.strictObject({ choiceKey: revisionText, sourceNodeKey: revisionText, text: revisionText, description: revisionText,
+    unavailableReason: revisionText, targetNodeKey: revisionText, displayConditionJson: revisionText, availableConditionJson: revisionText,
+    effectsJson: revisionText, tags: z.array(revisionText), order: z.number().int() })).optional(),
+  initialVariables: z.record(z.string(), z.json()).optional(),
+  cues: z.array(z.strictObject({ cueKey: revisionText, beatKey: revisionText, phase: z.enum(['before', 'during', 'after']),
+    type: z.enum(['set-background', 'clear-background', 'set-overlay', 'clear-overlay', 'show-actor', 'hide-actor', 'show-cg', 'clear-cg',
+      'move-actor', 'set-tone', 'play-audio', 'stop-audio', 'transition', 'wait', 'camera', 'shake', 'flash', 'mask', 'restore-snapshot']),
+    assetKey: revisionCueText, actorKey: revisionCueText, slot: revisionCueText,
+    layer: z.enum(['background', 'environment', 'actor-back', 'actor-front', 'effect', 'dialogue', 'overlay']).nullish(),
+    x: revisionCueNumber, y: revisionCueNumber, scale: revisionCueNumber, opacity: revisionCueNumber, tone: revisionCueText,
+    durationMs: z.number().int(), easing: z.enum(['linear', 'ease', 'ease-in', 'ease-out', 'ease-in-out']), volume: revisionCueNumber,
+    loop: z.boolean().optional(), snapshotKey: revisionCueText, order: z.number().int() })).optional(),
+  assets: z.array(z.strictObject({ assetKey: revisionText.min(1), assetHash: hash, altText: revisionText, characterTag: revisionText })).optional(),
+}).refine(change => Object.keys(change).length > 0)
 const offset = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional()
 const avgMediaCandidate = z.strictObject({ artifactKey: z.string().min(1).max(240), version: id, contentHash: hash })
 const avgVoiceKey = z.string().max(200).regex(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/)
@@ -3918,6 +3940,18 @@ const registry = Object.freeze({
   storyforge_avg_authoring_world_select: tool(author, 'Choose an exact frozen world for the native AVG draft',
     'Ask the author to select one exact immutable world and purpose declaration from the native picker.',
     { requestKey, expectedRevision: hash, releaseId: id, releaseHash: hash, sourceDeclarationHash: hash.optional() }),
+  storyforge_avg_revision_get: tool(workspace, 'Check a native AVG version editor',
+    'Identify this Work’s original preview and matching editor draft. Returns the revision token and native structural check. Reading never creates an editor draft.',
+    { productionId: id }, { readOnlyHint: true }),
+  storyforge_avg_revision_read: tool(workspace, 'Read an AVG version’s editable sections',
+    'Ask the author to disclose the exact original editor fields and native validation result as JSON. Use the matching preview and expectedRevision when editing.',
+    { requestKey, productionId: id, expectedRevision: hash }, { readOnlyHint: true }),
+  storyforge_avg_revision_save: tool(author, 'Save an AVG version editor draft',
+    'Confirm and save only supplied sections of the native version editor. Each supplied array replaces that section. Use exact asset keys and hashes for original or Work-uploaded media. An unfinished draft stays editable. Use avg_revision_get to check it before preparing a revision.',
+    { requestKey, productionId: id, expectedRevision: hash, change: avgRevisionChange }, { destructiveHint: true }),
+  storyforge_avg_revision_prepare: tool(author, 'Prepare the saved AVG version for a new Build',
+    'After author review, validate the saved editor draft, media and original preview and prepare the native revision Brief. Authorize and run the new Build separately. Previous versions and saves are preserved.',
+    { requestKey, productionId: id, expectedRevision: hash }, { destructiveHint: true }),
   storyforge_avg_authoring_editor_read: tool(workspace, 'Disclose the native AVG workbench configuration',
     'Ask the author to disclose the exact saved configuration or the workbench’s initial calibration configuration if the draft is empty.',
     { requestKey, expectedRevision: hash }, { readOnlyHint: true }),
@@ -4006,6 +4040,23 @@ const registry = Object.freeze({
       z.strictObject({ kind: z.literal('family'), plan: z.record(z.string(), z.json()),
         imageProcessing: z.record(z.string(), z.json()).nullable().optional() }),
     ]) }, { destructiveHint: true }),
+  storyforge_avg_authoring_reference_list: tool(workspace, 'List generated reference images adopted in this AVG Work',
+    'Use nextCursor as beforeId. A choice is only a candidate for reference use. The original approval, Work and image bytes must still be verified.',
+    { beforeId: id.optional() }, { readOnlyHint: true }),
+  storyforge_avg_authoring_reference_read: tool(workspace, 'Inspect an adopted AVG image for reference use',
+    'Choose format 1 for the original reference picker or 2 for the versioned picker. The author previews the exact image before disclosure. This grants no permission to send or reuse an image.',
+    { requestKey, choiceId: id, contentHash: hash, format: z.union([z.literal(1), z.literal(2)]) }, { readOnlyHint: true }),
+  storyforge_avg_authoring_visual_history_read: tool(workspace, 'Inspect an original AVG visual source Build',
+    'After confirmation, return verified proposal selections with their original and author versions, or historical raw image choices and reuse descriptors. Open individual images with storyforge_avg_authoring_media_candidate_read.',
+    { requestKey, productionId: id, buildId: id, buildRevision: offset.unwrap(), planHash: hash, kind: z.enum(['proposals', 'images']) }, { readOnlyHint: true }),
+  storyforge_avg_authoring_visual_plan_change: tool(author, 'Revise an unstarted AVG visual Brief',
+    'Confirm the image model or replace the complete proposal or raw image reuse selection. Pass selection or reuseSource objects from the visual history. An empty array clears that choice. This only prepares a Brief, with separate start and adoption decisions.',
+    { requestKey, productionId: id, expectedRevision: hash, briefHash: hash, parentBuild: z.strictObject({ id, revision: offset.unwrap() }).nullable(),
+      change: z.discriminatedUnion('kind', [
+        z.strictObject({ kind: z.literal('image-model'), adapterId: z.enum(['agnes.image-2.1-flash.v1', 'agnes.image-2.5-flash.v1']) }),
+        z.strictObject({ kind: z.literal('proposals'), selections: z.array(z.strictObject({ buildNumber: id, buildRevision: offset.unwrap(), artifact: avgMediaCandidate })).max(9) }),
+        z.strictObject({ kind: z.literal('images'), sources: z.array(z.record(z.string(), z.json())).max(8) }),
+      ]) }, { destructiveHint: false }),
   storyforge_avg_authoring_visual_processing_save: tool(author, 'Save image processing for the current native AVG visual Brief',
     'Confirm the exact unstarted Brief, saved draft and parent Build. Save or clear its native local processing recipes and read back the resulting Brief and budget.',
     { requestKey, productionId: id, expectedRevision: hash, briefHash: hash,
@@ -4118,6 +4169,9 @@ const registry = Object.freeze({
   storyforge_avg_player_save_delete: tool(author, 'Delete an AVG save after native backup',
     'Ask the author to delete the exact previewed save. The native backup and registered lifecycle preserve independent branches.',
     { requestKey, sessionId: id, expectedRevision: hash }),
+  storyforge_open_world_player_archive_read: tool(workspace, 'Disclose an archived novel-source save’s original event prefix',
+    'Choose the historical text open world session from storyforge_product_runtime_list. After author confirmation, return its original event prefix and checkpoints from the read-only archive. Never resumes a turn, calls a model or creates a branch.',
+    { requestKey, sessionId: id }, { readOnlyHint: true }),
   storyforge_open_world_player_view: tool(workspace, 'Read a native text open world player screen',
     'Read the StoryForge player’s scene, map, quests, character, inventory, economy, combat, world record, notifications or compatible versions for one authorized save.',
     { sessionId: id, view: z.enum(['scene', 'map', 'quests', 'character', 'inventory', 'economy', 'combat', 'world-record', 'notifications', 'versions']).optional() },
@@ -4295,6 +4349,12 @@ const registry = Object.freeze({
     'Ask the author to disclose the exact selected native response or source evidence by its task, index and hash.',
     { requestKey, productionId: id, buildId: id, taskKey: openWorldActionKey, index: z.number().int().nonnegative(), evidenceHash: hash },
     { readOnlyHint: true }),
+  storyforge_open_world_creator_tracks: tool(workspace, 'Inspect an open world Creator Build by responsibility',
+    'Read the three native production tracks, completion counts, known usage, blocker counts and readiness for assembly. Use reportHash to request details for this exact report.',
+    { productionId: id, buildId: id }, { readOnlyHint: true }),
+  storyforge_open_world_creator_tracks_read: tool(workspace, 'Disclose the native open world Creator progress report',
+    'Ask the author to share the exact native report with tasks, input and downstream links, artifact owners, usage, blockers, recovery guidance and assembly progress. This never runs or retries a task.',
+    { requestKey, productionId: id, buildId: id, reportHash: hash }, { readOnlyHint: true }),
   storyforge_open_world_creator_quality: tool(workspace, 'Inspect the native open world Creator quality gates',
     'Read the assembly-bound gate status, task progression blockers and evidence hashes for the selected Build.',
     { productionId: id, buildId: id }, { readOnlyHint: true }),
@@ -4622,6 +4682,9 @@ const registry = Object.freeze({
     { requestKey, expectedRevision: hash, beforeTurnId: z.string().min(1).max(200).optional() }, { readOnlyHint: true }),
   storyforge_chat_author_build_get: tool(workspace, 'Read current character chat production and Build identities',
     'Read the active Build, exact revision and open author decision for this work.', { productionId: id }, { readOnlyHint: true }),
+  storyforge_chat_author_consultation_evidence_read: tool(workspace, 'Disclose adopted chat planning evidence for a saved production',
+    'Use the revision and Brief hashes from chat_author_build_get. Ask the author to share only the adopted fields and citations matched to the frozen source plan. Missing historical text stays missing. No model is called.',
+    { requestKey, productionId: id, expectedStateRevision: z.number().int().nonnegative(), briefRevision: id, briefHash: hash, sourcePlanHash: hash }, { readOnlyHint: true }),
   storyforge_chat_author_build_read: tool(workspace, 'Disclose the original character chat Build inspection',
     'Ask the author to disclose characters, scenes and rules, or exact presentation materials from the current verified preview.',
     { requestKey, productionId: id, buildId: id, previewHash: hash, page: z.enum(['characters', 'scenes', 'media']) }, { readOnlyHint: true }),
@@ -4895,6 +4958,15 @@ const registry = Object.freeze({
         z.strictObject({ kind: z.literal('player-response'), replyToSequence: z.number().int().min(Number.MIN_SAFE_INTEGER).max(Number.MAX_SAFE_INTEGER) }),
         z.strictObject({ kind: z.literal('resume'), triggerSequence: id })]),
       audienceKeys: z.array(z.string().min(1).max(160)).min(1).max(160).refine(keys => keys.length === new Set(keys).size).nullable().optional() }, { destructiveHint: false }),
+  storyforge_chat_player_run_progress: tool(workspace, 'Read the verified progress of a character chat run',
+    'Get the native phase, display text and timestamp for a run in this chat save. A historical phase does not indicate a live request or permission to retry.',
+    { sessionId: id, runId: id }, { readOnlyHint: true }),
+  storyforge_chat_player_narrative_context_list: tool(workspace, 'List historical context records in a narrative chat save',
+    'List native action and option run identifiers and creation times, newest first. Follow nextOffset for another page. Older runs may have incomplete evidence.',
+    { sessionId: id, offset }, { readOnlyHint: true }),
+  storyforge_chat_player_narrative_context_read: tool(workspace, 'Read the historical player view of a chat context',
+    'After confirmation, disclose the original verified player-visible inspection as JSON. Missing evidence stays unavailable. Prompts, private character evidence and raw model responses stay in StoryForge.',
+    { requestKey, sessionId: id, runId: id }, { readOnlyHint: true }),
   storyforge_chat_player_narrative_get: tool(workspace, 'Read a narrative chat comparison run',
     'Check the native run, saved candidate revision, recoverable review or verified result in this chat save.',
     { sessionId: id, runId: id }, { readOnlyHint: true }),
@@ -5642,6 +5714,10 @@ const productTools = /** @type {const} */ ([
   ['storyforge_screenplay_', ['independent.screenplay']],
   ['storyforge_comic_', ['independent.comic']],
   ['storyforge_motion_', ['independent.motion-drama']],
+  ['storyforge_avg_revision_', ['upper.avg', 'world-engine', 'independent.longform', 'independent.shortform']],
+  ['storyforge_avg_authoring_media_list', ['upper.avg', 'world-engine', 'independent.longform', 'independent.shortform']],
+  ['storyforge_avg_authoring_media_read', ['upper.avg', 'world-engine', 'independent.longform', 'independent.shortform']],
+  ['storyforge_avg_authoring_media_import', ['upper.avg', 'world-engine', 'independent.longform', 'independent.shortform']],
   ['storyforge_avg_authoring_', ['upper.avg']],
   ['storyforge_avg_player_', ['upper.avg', 'world-engine']],
   ['storyforge_product_permissions_', ['world-engine', 'upper.ttrpg', 'upper.character-interaction', 'upper.ai-town', 'upper.avg', 'independent.longform', 'independent.shortform']],
@@ -5654,8 +5730,6 @@ const productTools = /** @type {const} */ ([
   ['storyforge_adventure_player_', ['world-engine', 'upper.text-adventure']],
   ['storyforge_adventure_author_', ['world-engine', 'upper.text-adventure']],
   ['storyforge_open_world_player_', ['world-engine', 'upper.text-open-world']],
-  ['storyforge_open_world_creator_consultation_list', ['world-engine', 'independent.longform', 'independent.shortform']],
-  ['storyforge_open_world_creator_consultation_read', ['world-engine', 'independent.longform', 'independent.shortform']],
   ['storyforge_open_world_creator_', ['world-engine']],
   ['storyforge_adventure_package_', ['world-engine']],
   ['storyforge_story_core_', mapProducts],
@@ -5764,9 +5838,24 @@ const productTools = /** @type {const} */ ([
   ['storyforge_world_source_', ['world-engine']],
 ])
 
+// Exact names only. A historical novel remains inspectable, with no
+// authorization to make a new Build or advance a frozen save.
+const novelCreatorEvidence = new Set([
+  'storyforge_open_world_creator_consultation_list', 'storyforge_open_world_creator_consultation_read',
+  'storyforge_open_world_creator_build_evidence', 'storyforge_open_world_creator_artifacts', 'storyforge_open_world_creator_artifact_read',
+  'storyforge_open_world_creator_task_evidence', 'storyforge_open_world_creator_task_evidence_read',
+  'storyforge_open_world_creator_tracks', 'storyforge_open_world_creator_tracks_read',
+  'storyforge_open_world_creator_quality', 'storyforge_open_world_creator_quality_read', 'storyforge_open_world_creator_issue_export',
+  'storyforge_open_world_creator_visual_review', 'storyforge_open_world_creator_visual_read',
+  'storyforge_open_world_creator_edit_state', 'storyforge_open_world_creator_edit_evidence',
+  'storyforge_open_world_creator_edit_target', 'storyforge_open_world_creator_edit_basis_read',
+  'storyforge_open_world_player_archive_read',
+])
+
 /** @param {string} name @param {string | undefined} product */
 function toolAppliesToProduct(name, product) {
   if (product === undefined) return true
+  if ((product === 'independent.longform' || product === 'independent.shortform') && novelCreatorEvidence.has(name)) return true
   const required = productTools.find(([prefix]) => name.startsWith(prefix))?.[1]
   return required === undefined || /** @type {readonly string[]} */ (required).includes(product)
 }

@@ -250,6 +250,18 @@ MCP 作品库可以查找作者自己的长篇、短篇、改编、漫剧、独�
 
 **卷内章纲审校**从 `storyforge_work_outline_list` 取得卷 ID 和版本。用 `storyforge_work_outline_review` 的 `diagnose` 取得报告，再用 `rewrite` 指定报告附件和问题 ID。作者可以在 `apply` 中只采纳选定的修改。每一步都要单独确认。请在原连接中保留上一步的附件直到下一步完成。离开授权窗口或释放附件后，原候选无法继续使用。章后整理若只需保存勾选，用 `storyforge_work_chapter_organization_selection_save`，可清空勾选，正式采纳另行确认。
 
+**核对角色互动的会谈依据**时，使用 `storyforge_chat_author_build_get` 取得制作修订号和已保存的 `brief` 标识。将 `productionId`、`expectedStateRevision`、`brief` 内三个字段和新的 `requestKey` 传给 `storyforge_chat_author_consultation_evidence_read`。作者确认后，附件提供这份方案中已采纳的字段、理由及引文。`total` 是冻结记录数，`available` 是能还原的记录数。缺失的原文不会重新生成。
+
+**核对角色对话记录**时，先用 `storyforge_chat_player_narrative_context_list` 列出该存档的历史调用。用 `storyforge_chat_player_run_progress` 读阶段，或用 `storyforge_chat_player_narrative_context_read` 申请读取当时玩家可见的内容。无法验证的历史记录不会用当前局面代替。
+
+**查看文字开放世界制作进度**时，把 `productionId` 和 `buildId` 传给 `storyforge_open_world_creator_tracks`，查看三条制作线的任务、产物、阻塞和用量。需要明细时加上返回的 `reportHash` 和新的 `requestKey` 调用 `storyforge_open_world_creator_tracks_read`。状态变化后应重新读取摘要。
+
+**找回文字开放世界编辑记录**时，`storyforge_open_world_creator_edit_target` 返回 `relatedRuns`。用 `exactTarget` 区分当前条目与同一组里的其他目标，再按运行 ID 查看候选或中断状态。查询本身不修复或重发请求。早期以小说为来源的项目可以读取原制作计划、任务证据和制作记录。用 `storyforge_product_runtime_list` 取得历史存档 ID，再通过 `storyforge_open_world_player_archive_read` 申请原事件和检查点。开始新制作仍须先封存世界。
+
+**修订自建 AVG 的原版编辑草稿**时，用制作 ID 调用 `storyforge_avg_revision_get`，再用返回的 `expectedRevision` 申请 `storyforge_avg_revision_read`。把附件 `fields` 中要改的条目放入 `storyforge_avg_revision_save` 的 `change`，每个传入的数组都会整体替换。保存后重新调用 `get` 核对版本和结构，`draftRevision` 可用于导入本作品媒资。用最新的编辑版本调用 `storyforge_avg_revision_prepare` 提交方案。作者另行确认 `storyforge_product_production_authorize` 和 `storyforge_product_production_run` 后，新版本通过原生任务生成，不调用模型或媒资供应商。旧版本和存档继续保留。
+
+**核对 AVG 视觉来源**时，启用图片工作台的版本可用 `storyforge_avg_authoring_reference_list` 查询本作品采用的图片。作者查看并确认后，`storyforge_avg_authoring_reference_read` 返回原图和来源。专业视觉工作台可用 `storyforge_avg_authoring_visual_history_read` 查看原方案或原图记录，`storyforge_avg_authoring_visual_plan_change` 调整未开始方案的图片模型，或用完整的 `selection` 或 `reuseSource` 清单指定沿用项。历史评审不会自动变成当前授权。
+
 **AVG 方案会谈**用 `storyforge_avg_authoring_consult_get` 查看记录及当前版本。提问、分享会谈原文或原答、保存候选和归档分别调用同前缀的 `generate`、`read`、`adopt`、`archive`。回执丢失时先按原操作 ID 查询。已启用图片制作的工作台可通过 `storyforge_avg_authoring_image_draft` 保存需求、加工草稿或人物家族方案。人物基准图外发与变体使用的权限和声明由作者在窗口内填写。保存草稿不会发送图片请求。
 
 **开放跑团的作者诊断**用 `storyforge_ttrpg_production_diagnostics` 和制作 ID 列出自建团局的试玩记录，再传入存档 ID 获取诊断版本。用 `storyforge_ttrpg_production_diagnostics_read` 申请导出诊断 JSON 或修订要求草稿。仅凭主持人席位或安装副本无法读取作者诊断，导出也不会推进团局。

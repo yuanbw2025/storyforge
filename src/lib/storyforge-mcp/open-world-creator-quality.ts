@@ -63,6 +63,7 @@ export async function readMcpCreatorCalibrationPreview(owner: Owner, input: { pr
 }
 
 export async function checkMcpCreatorQualityChange(owner: Owner, input: Input, signal: AbortSignal) {
+  await requireOwnedCreatorBuild(owner, input)
   const { change } = input
   if (change.kind === 'calibrate') {
     const summary = await readMcpCreatorCalibrationPreview(owner, input)

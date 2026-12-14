@@ -550,13 +550,23 @@ export async function inspectProductProductionTaskEvidenceV1(input: ProductProdu
       throw new Error('任务证据不属于当前失败 Run')
     }
   }
+  // Older novel runs recorded one step per source batch as well. Verify
+  // that the frozen source really is a novel before disclosing these events.
+  let sourceBatchPrefix = 'p1.source-curation.world.source-curation.batch.'
+  const novelPrefix = 'p1.source-curation.novel.source-curation.batch.'
+  if (input.taskKey === 'p1.source-curation' && Object.keys(snapshot.projection.steps).some(key => key.startsWith(novelPrefix))) {
+    const authority = await readTextOpenWorldCreatorDerivedBuildAuthorityV1({ scope, buildId: progress.buildId })
+    if (authority.production.id !== input.productionId || authority.contracts.sourcePlan.sourceKind !== 'novel'
+      || authority.build.planHash !== progress.planHash) throw new Error('历史任务证据与冻结小说来源不一致')
+    sourceBatchPrefix = novelPrefix
+  }
   const isCurrentGovernedAttempt = (stepId: string | undefined, attempt: number | undefined) => {
     if (stepId == null || attempt == null) return false
     const step = snapshot.projection.steps[stepId]
     if (!step || step.attempt !== attempt) return false
     if (stepId === input.taskKey) return true
     return input.taskKey === 'p1.source-curation'
-      && stepId.startsWith(`${input.taskKey}.world.source-curation.batch.`)
+      && stepId.startsWith(sourceBatchPrefix)
       && ['succeeded', 'failed'].includes(step.status)
   }
   for (const event of snapshot.events) {

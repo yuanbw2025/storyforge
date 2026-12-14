@@ -48,6 +48,17 @@ function saveReview(save: NativeSave, label: string, baseSequence = save.runtime
   return { location, label, description: '', baseSequence }
 }
 
+export async function readMcpOpenWorldNovelArchive(owner: Owner, sessionId: number, signal: AbortSignal) {
+  const { readTextOpenWorldNovelArchiveV1 } = await import('../../stores/text-open-world-player')
+  const { hashMcpFile } = await import('./attachments')
+  const archive = await readTextOpenWorldNovelArchiveV1(owner.scope, sessionId).catch(() => { throw mcpUnavailable() })
+  const blob = new Blob([JSON.stringify(archive)], { type: 'application/json' })
+  const hash = await hashMcpFile(blob, signal)
+  const summary = { sessionId, runtimeSourceHash: archive.runtimeSourceHash, baseSequence: archive.baseSequence,
+    eventCount: archive.events.length, checkpointCount: archive.checkpoints.length, hash }
+  return { title: archive.title, blob, summary }
+}
+
 export async function listMcpOpenWorldSaves(owner: Owner, sessionId: number) {
   const { session } = await readOpenWorldSession(owner, sessionId)
   return projectTextOpenWorldPlayerSavesV1({ owner: { scope: owner.scope, worldGroupId: session.worldGroupId ?? null }, currentSessionId: sessionId })

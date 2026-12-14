@@ -7,6 +7,8 @@ import {
   adoptInteractionRuntimeCandidateV1, cancelInteractionRuntimeRunV1, readInteractionRuntimeCandidateV1,
   resumeChatNarrativeReviewV1, type InteractionRuntimeGenerationInputV1,
 } from '../character-interaction/harness'
+import { listChatContextInspectionsV1, readChatContextInspectionV1 } from '../character-interaction/context-inspector'
+import { readChatRunProgressV1 } from '../character-interaction/run-progress'
 import { readChatNarrativeOptionsPreviewV1 } from '../character-interaction/narrative-options-preview'
 import {
   advanceChatNarrativeTurnV1, prepareChatNarrativeTurnResumeV1, prepareChatNarrativeTurnV1, resumeChatNarrativeTurnV1,
@@ -15,6 +17,7 @@ import { CHAT_ACTION_REVIEW_STEP_V1 } from '../character-interaction/situation-h
 import { db } from '../db/schema'
 import type { ProductRuntimeSession } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { hashMcpFile } from './attachments'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertSameChatSave, checkMcpChatSaveHead, readMcpChatPlayer, type ChatPlayerReview } from './chat-player'
 import { assertMcpActualModel, captureMcpModel, readMcpConfirmedModelConfig, type McpCapturedModel } from './model'
@@ -42,6 +45,34 @@ function reviewProgress(snapshot: AgentRunSnapshotV1) {
 
 function selectionEvent(snapshot: AgentRunSnapshotV1) {
   return snapshot.events.find(event => event.type === 'confirmation.recorded' && event.payload.decision === 'adopt')
+}
+
+export async function getMcpChatProgress(owner: Owner, { sessionId, runId }: McpToolArguments['storyforge_chat_player_run_progress']) {
+  await readMcpChatPlayer(owner, sessionId)
+  const progress = await readChatRunProgressV1(owner.scope, sessionId, runId).catch(() => { throw mcpUnavailable() })
+  return { sessionId, runId, ...progress }
+}
+
+export async function listMcpChatContexts(owner: Owner, { sessionId, offset = 0 }: McpToolArguments['storyforge_chat_player_narrative_context_list']) {
+  if (!(await readMcpChatPlayer(owner, sessionId)).narrative) throw mcpUnavailable()
+  const rows = await listChatContextInspectionsV1(owner.scope, sessionId)
+  const entries = rows.slice(offset, offset + 30)
+  return { sessionId, entries, total: rows.length, nextOffset: offset + entries.length < rows.length ? offset + entries.length : null }
+}
+
+export async function readMcpChatContext(owner: Owner, { sessionId, runId }: McpToolArguments['storyforge_chat_player_narrative_context_read'],
+  signal: AbortSignal) {
+  const view = await readMcpChatPlayer(owner, sessionId)
+  if (!view.narrative) throw mcpUnavailable()
+  const projection = await readChatContextInspectionV1(owner.scope, sessionId, runId).catch(() => { throw mcpUnavailable() })
+  if (!projection.available) throw new McpActionError('not_available', projection.reason)
+  if (projection.runId !== runId || projection.sourceReleaseHash !== view.runtimeSourceHash) throw mcpUnavailable()
+  const preview = JSON.stringify(projection)
+  const blob = new Blob([preview], { type: 'application/json' })
+  const hash = await hashMcpFile(blob, signal)
+  const review: ChatPlayerReview = { action: 'narrative-context', baseSequence: projection.baseSequence, narrativeActor: projection.actorName,
+    narrativeRunId: runId, context: { hash, inputTokens: projection.inputTokens, preview } }
+  return { title: view.title, blob, review, hash }
 }
 
 async function readRun(owner: Owner, sessionId: number, runId: number) {

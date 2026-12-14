@@ -257,7 +257,7 @@ export async function authorizeMcpProductionStart(
   model: Awaited<ReturnType<typeof captureMcpModel>> | undefined,
 ) {
   const { details } = await checkMcpProductionStart(owner, input)
-  await assertMcpModelUnchanged(model)
+  if (!details.executionBrief?.avgRevision) await assertMcpModelUnchanged(model)
   const { authorizeProductProductionStartV1 } = await import('../product-production/service')
   await authorizeProductProductionStartV1({ scope: owner.scope, details, authority: {
     commandId: operationId,
@@ -289,6 +289,10 @@ export async function readMcpProductionProgress(
 }
 
 async function readMcpProductionRoutes(projectId: number, avgBrief?: ProductProductionBriefV3) {
+  if (avgBrief?.avgRevision) {
+    const publicProviders = { image: null, relay: null }
+    return { publicProviders, hash: await hashProductProductionValueV2({ revision: avgBrief.avgRevision }) }
+  }
   if (!avgBrief) {
     const { inspectProductProductionCapabilityReadinessV1 } = await import('../product-production/service')
     const { image, mediaRelayOrigin, mediaRelayReady, authoredImagePackReady, authoredImagePackManifestPath } =
@@ -316,22 +320,33 @@ export async function checkMcpProductionRun(owner: WorkspaceOwnershipResolution,
   const row = await requireMcpProduction(owner, args.productionId)
   if (row.productType === 'text-open-world') throw mcpUnavailable()
   const { production, brief, build, executionBrief } = await readProductProductionDetailsV1(owner.scope, args.productionId, [row.productType])
-  const avgBrief = executionBrief && (executionBrief.avgAssembly || executionBrief.avgVisualPlanning || executionBrief.avgSoundPlanning) ? executionBrief : undefined
+  const revision = executionBrief?.avgRevision
+  const avgBrief = executionBrief && !revision && (executionBrief.avgAssembly || executionBrief.avgVisualPlanning || executionBrief.avgSoundPlanning) ? executionBrief : undefined
   if ((!avgBrief && !owner.project.productPlatformOptIns?.productProductionV3) || production.status !== 'producing'
     || production.stateRevision !== args.expectedStateRevision || brief?.status !== 'authorized'
-    || !brief?.confirmedBriefHash || brief.briefHash !== args.briefHash || build?.id !== args.buildId || !executionBrief || executionBrief.avgRevision) {
+    || !brief?.confirmedBriefHash || brief.briefHash !== args.briefHash || build?.id !== args.buildId || !executionBrief) {
     throw new McpActionError('conflict', 'Choose the current author-authorized Build and its exact revision in StoryForge.')
   }
   if (avgBrief && (!build.planHash || !['authorized', 'building', 'integrating'].includes(build.status) || build.briefRevision !== brief.revision ||
       build.briefHash !== brief.briefHash || (await readAvgDraftV1(owner.scope)).productionId !== args.productionId)) {
     throw new McpActionError('conflict', 'Open the authorized AVG workbench Build with its current frozen production plan.')
   }
-  const routes = await readMcpProductionRoutes(owner.scope.projectId, avgBrief)
+  if (revision && (row.productType !== 'avg' || !['authorized', 'building', 'integrating'].includes(build.status) ||
+    build.briefRevision !== brief.revision || build.briefHash !== brief.briefHash ||
+    executionBrief.productionBudget.maximumModelCalls !== 0 || executionBrief.productionBudget.maximumMediaCalls !== 0 ||
+    executionBrief.capabilityRequirements.length || executionBrief.avgAssembly || executionBrief.avgVisualPlanning || executionBrief.avgSoundPlanning)) {
+    throw new McpActionError('conflict', 'The selected Build is not a deterministic AVG author revision.')
+  }
+  const revisionBuild = revision && { buildId: args.buildId, buildNumber: build.buildNumber, controlEpoch: build.controlEpoch,
+    stateRevision: build.stateRevision, basePackageHash: revision.basePackageHash }
+  const routes = await readMcpProductionRoutes(owner.scope.projectId, revision ? executionBrief : avgBrief)
   const avgBuild = avgBrief ? { buildId: args.buildId, expectedBuildRevision: build.stateRevision, planHash: build.planHash } : undefined
   return {
     title: production.title, briefHash: brief.briefHash, sourcePlanHash: brief.sourcePlanHash,
     budget: executionBrief.productionBudget, publicProviders: routes.publicProviders, avgBrief, avgBuild, routeHash: routes.hash,
-    providerHash: avgBuild ? await hashProductProductionValueV2({ routes: routes.hash, avgBuild }) : routes.hash,
+    revisionBuild,
+    providerHash: revisionBuild ? await hashProductProductionValueV2({ routes: routes.hash, revisionBuild })
+      : avgBuild ? await hashProductProductionValueV2({ routes: routes.hash, avgBuild }) : routes.hash,
   }
 }
 
@@ -344,6 +359,14 @@ export async function runMcpProduction(
   const assertMayRunTask = async () => {
     const authorized = await readAuthorizedWorkspace(auth)
     if (!prior.avgBuild && !authorized.project.productPlatformOptIns?.productProductionV3) throw mcpUnavailable()
+    if (prior.revisionBuild) {
+      const production = await requireMcpProduction(authorized, args.productionId)
+      const build = await db.productBuilds.get(prior.revisionBuild.buildId)
+      if (production.currentBuildNumber !== prior.revisionBuild.buildNumber || build?.productionId !== args.productionId ||
+        build.buildNumber !== production.currentBuildNumber || build.controlEpoch !== prior.revisionBuild.controlEpoch ||
+        build.briefHash !== args.briefHash || !await assertRecordInScope(authorized.scope, 'productBuilds', build, { owner: 'work' })) throw mcpUnavailable()
+      return
+    }
     if (prior.avgBuild && (await readAvgDraftV1(authorized.scope)).productionId !== args.productionId) throw mcpUnavailable()
     await assertMcpModelUnchanged(model)
     if ((await readMcpProductionRoutes(authorized.scope.projectId, prior.avgBrief)).hash !== prior.routeHash) {
@@ -352,7 +375,13 @@ export async function runMcpProduction(
   }
   await assertMayRunTask()
   const execution = { scope: owner.scope, productionId: args.productionId, signal: auth.signal }
-  if (prior.avgBuild) {
+  if (prior.revisionBuild) {
+    const details = await readProductProductionDetailsV1(owner.scope, args.productionId, ['avg'])
+    if (!details.executionBrief?.avgRevision || details.brief?.briefHash !== args.briefHash || details.build?.id !== args.buildId ||
+      details.build.stateRevision !== prior.revisionBuild.stateRevision || details.production.stateRevision !== args.expectedStateRevision) throw mcpUnavailable()
+    const { runAvgRevisionV1 } = await import('../avg/revision-production')
+    await runAvgRevisionV1({ ...execution, assertMayRunTask, details, brief: details.executionBrief })
+  } else if (prior.avgBuild) {
     const { runAvgAssemblyV1 } = await import('../avg/assembly-service')
     await runAvgAssemblyV1(execution, { ...prior.avgBuild, assertMayExecute: assertMayRunTask })
   } else {

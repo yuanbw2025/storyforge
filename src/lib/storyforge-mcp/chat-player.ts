@@ -25,7 +25,7 @@ type Fork = McpToolArguments['storyforge_chat_player_fork']
 
 export type ChatPlayerReview = {
   action: 'history' | 'send' | 'checkpoint' | 'fork' | 'generate-reply' | 'review-reply' |
-    'narrative-compare' | 'narrative-read' | 'narrative-select' | 'narrative-resume-review' | 'narrative-cancel' | 'record-read' | 'memory-change' |
+    'narrative-compare' | 'narrative-context' | 'narrative-read' | 'narrative-select' | 'narrative-resume-review' | 'narrative-cancel' | 'record-read' | 'memory-change' |
     'change-scene' | 'remove-save' | 'media-read' | 'voice-change' | 'media-generate' | 'media-auto' |
     'memory-generate' | 'memory-candidate-read' | 'memory-candidate-record' | 'memory-resume-review' | 'memory-run-cancel' |
     'draft-read' | 'draft-save' | 'draft-send'
@@ -40,6 +40,7 @@ export type ChatPlayerReview = {
   decision?: 'adopt' | 'discard'
   narrativeSource?: 'scene-start' | 'player-response' | 'continue' | 'return' | 'resume'
   narrativeActor?: string
+  context?: { hash: string; inputTokens: number; preview: string }
   narrativeRunId?: number
   memoryRunId?: number
   draftRevision?: number

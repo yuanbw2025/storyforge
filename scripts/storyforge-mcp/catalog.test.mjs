@@ -108,6 +108,47 @@ test('each discoverable fixed tool has an argument type and an application comma
   assert.deepEqual([...names].filter(name => !handled.has(name)), [], 'Fixed tools lack a command route')
 })
 
+test('native visual revision, evidence and chat inspection keep their exact grants', () => {
+  const reads = ['avg_revision_read', 'avg_revision_get', 'avg_authoring_reference_read', 'avg_authoring_reference_list', 'avg_authoring_visual_history_read',
+    'chat_player_run_progress', 'chat_player_narrative_context_read', 'chat_player_narrative_context_list', 'open_world_creator_tracks', 'open_world_creator_tracks_read']
+  for (const product of ['upper.avg', 'world-engine', 'independent.longform', 'independent.shortform', 'upper.character-interaction', 'upper.ai-town']) {
+    const reader = new Set(listMcpTools('workspace-read', product).map(t => t.name))
+    const author = new Set(listMcpTools('workspace-author', product).map(t => t.name))
+    const legacy = ['upper.avg', 'world-engine', 'independent.longform', 'independent.shortform'].includes(product)
+    for (const name of reads) {
+      const present = name.startsWith('avg_revision_') ? legacy : name.startsWith('avg_') ? product === 'upper.avg'
+        : name.startsWith('chat_') ? ['world-engine', 'upper.character-interaction'].includes(product) : reader.has('storyforge_open_world_creator_build_evidence')
+      assert.equal(reader.has('storyforge_' + name), present, product + ' ' + name)
+      assert.equal(author.has('storyforge_' + name), present)
+    }
+    for (const name of ['avg_revision_save', 'avg_revision_prepare', 'avg_authoring_visual_plan_change']) {
+      assert.equal(reader.has('storyforge_' + name), false)
+      assert.equal(author.has('storyforge_' + name), name.startsWith('avg_revision') ? legacy : product === 'upper.avg')
+    }
+  }
+  const save = change => parseMcpTool('workspace-author', 'storyforge_avg_revision_save',
+    { requestKey: 'check-avg-untrusted-editor', expectedRevision: 'a'.repeat(64), productionId: 1, change }, 'upper.avg')
+  assert.equal(save({ beats: [] }).ok, true)
+  assert.equal(save({ sourceWorld: {}, beats: [] }).ok, false)
+  assert.equal(save({ assets: [{ assetKey: 'abc', assetHash: 'b'.repeat(64), altText: '', characterTag: '', license: 'forged' }] }).ok, false)
+})
+
+test('a historical novel can inspect its own open world records without a production or gameplay grant', () => {
+  for (const product of ['independent.longform', 'independent.shortform']) {
+    const author = listMcpTools('workspace-author', product).filter(t => t.name.startsWith('storyforge_open_world_'))
+    const viewer = listMcpTools('workspace-read', product).filter(t => t.name.startsWith('storyforge_open_world_'))
+    assert.deepEqual(author, viewer)
+    assert.ok(author.every(t => t.annotations.readOnlyHint))
+    for (const suffix of ['creator_build_evidence', 'creator_task_evidence_read', 'creator_tracks', 'creator_edit_state', 'player_archive_read']) {
+      assert.ok(author.some(t => t.name === 'storyforge_open_world_' + suffix), suffix)
+    }
+    for (const suffix of ['creator_start', 'creator_run', 'creator_edit_control', 'creator_edit_generate', 'creator_quality_change',
+      'creator_publish', 'creator_visual_confirm', 'player_fork', 'player_action', 'player_model_start']) {
+      assert.equal(parseMcpTool('workspace-author', 'storyforge_open_world_' + suffix, {}, product).state, 'not_available')
+    }
+  }
+})
+
 test('review, planning and diagnostics keep the native author and project boundaries', () => {
   const chapterTools = ['work_outline_review', 'work_chapter_organization_selection_save']
   const avgRead = ['avg_authoring_consult_get', 'avg_authoring_consult_read']
@@ -129,6 +170,22 @@ test('review, planning and diagnostics keep the native author and project bounda
   assert.equal(parseMcpTool('workspace-author', 'storyforge_avg_authoring_image_draft', request, 'upper.avg').ok, true)
   const forged = { ...request, change: { ...request.change, approval: { providerInputAllowed: true, derivativeUseAllowed: true } } }
   assert.equal(parseMcpTool('workspace-author', 'storyforge_avg_authoring_image_draft', forged, 'upper.avg').ok, false)
+})
+
+test('saved chat evidence requires exact production and plan identities in the author Work', () => {
+  const name = 'storyforge_chat_author_consultation_evidence_read'
+  const args = { requestKey: 'chat-evidence', productionId: 7, expectedStateRevision: 0, briefRevision: 1,
+    briefHash: 'a'.repeat(64), sourcePlanHash: 'b'.repeat(64) }
+  for (const grant of MCP_GRANT_SCOPES) {
+    const allowed = ['workspace-read', 'workspace-author'].includes(grant)
+    assert.equal(parseMcpTool(grant, name, args, 'upper.character-interaction').ok, allowed)
+    assert.equal(parseMcpTool(grant, name, args, 'world-engine').ok, false)
+    assert.equal(parseMcpTool(grant, name, args, 'upper.ai-town').ok, false)
+  }
+  for (const key of Object.keys(args)) {
+    assert.equal(parseMcpTool('workspace-read', name, { ...args, [key]: undefined }, 'upper.character-interaction').ok, false)
+  }
+  assert.equal(parseMcpTool('workspace-author', name, { ...args, runId: 123 }, 'upper.character-interaction').ok, false)
 })
 
 test('version actions are offered only in their native project types', () => {

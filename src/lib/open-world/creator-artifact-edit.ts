@@ -4715,17 +4715,45 @@ async function recoverTextOpenWorldCreatorArtifactEditKnownModelResultV1(input: 
   )
 }
 
+async function creatorEditGroupRows(
+  selection: TextOpenWorldCreatorArtifactEditSelectionV1,
+  context: TextOpenWorldCreatorEditTargetContextV1,
+) {
+  return (await readOwnedRows<AgentRunRecord>(selection.scope, 'agentRuns', { owner: 'work' }))
+    .filter(row => row.id && row.productBuildId === selection.buildId
+      && row.parentRunId === context.producerEvidence.runId
+      && row.parentArtifactHash === context.ownerSiblingGroup.baseGroupHash
+      && row.parentRelation?.startsWith(RUN_RELATION_PREFIX))
+    .sort((left, right) => (right.id ?? 0) - (left.id ?? 0))
+}
+
+/** Scope the lookup exactly like editor restore. Unlike restore, discovery
+ * cannot repair a checkpoint, finish an intent or dispatch a model call. */
+export async function describeTextOpenWorldCreatorEditTargetV1(selection: TextOpenWorldCreatorArtifactEditSelectionV1) {
+  selection = structuredClone(selection)
+  const context = await prepareTextOpenWorldCreatorArtifactEditV1(selection)
+  const rows = await creatorEditGroupRows(selection, context)
+  const relatedRuns = []
+  for (const row of rows) {
+    const evidence = await readTextOpenWorldCreatorArtifactEditRunV1(selection.scope, row.id!)
+    if (!evidence) continue
+    const { snapshot, state, intake, modelRequested, modelResultRecorded } = evidence
+    if (['cancelled', 'failed'].includes(snapshot.projection.state)) continue
+    const exactTarget = state ? candidateMatchesSelectionV1(selection, state.candidate)
+      : sameJson(intake!.checkpoint.intake.selection, selection)
+    relatedRuns.push({ runId: snapshot.run.id, sequence: snapshot.projection.lastSequence, exactTarget,
+      runState: snapshot.projection.state, candidateHash: state?.candidate.candidateHash ?? null,
+      intentHash: state?.intent?.intentHash ?? null, modelRequested, modelResultRecorded })
+  }
+  return { context, relatedRuns }
+}
+
 export async function readLatestTextOpenWorldCreatorArtifactEditStateV1(
   selection: TextOpenWorldCreatorArtifactEditSelectionV1,
 ): Promise<TextOpenWorldCreatorArtifactEditStateV1 | TextOpenWorldCreatorArtifactEditBlockerV1 | null> {
   assertSelection(selection)
   const workspace = await resolveTextOpenWorldCreatorEditWorkspaceV1(assembleInput(selection))
-  const rows = (await readOwnedRows<AgentRunRecord>(selection.scope, 'agentRuns', { owner: 'work' }))
-    .filter(row => row.id && row.productBuildId === selection.buildId
-      && row.parentRunId === workspace.targetContext.producerEvidence.runId
-      && row.parentArtifactHash === workspace.targetContext.ownerSiblingGroup.baseGroupHash
-      && row.parentRelation?.startsWith(RUN_RELATION_PREFIX))
-    .sort((left, right) => (right.id ?? 0) - (left.id ?? 0))
+  const rows = await creatorEditGroupRows(selection, workspace.targetContext)
   let selected: TextOpenWorldCreatorArtifactEditStateV1
     | TextOpenWorldCreatorArtifactEditIntakeBlockerV1
     | null = null

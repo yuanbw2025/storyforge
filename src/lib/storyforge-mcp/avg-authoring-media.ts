@@ -8,7 +8,7 @@ import { db } from '../db/schema'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, scopeTransactionTables } from '../workspace/scope'
 import { hashMcpFile, productMediaFilename } from './attachments'
-import { readMcpAvgDraft } from './avg-authoring'
+import { readMcpAvgMediaDraft } from './avg-authoring'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 
 type Owner = WorkspaceOwnershipResolution
@@ -35,7 +35,7 @@ async function assertImportEditable(owner: Owner, draft: AvgAuthoringDraftV1) {
 }
 
 export async function previewMcpAvgAuthorMediaImport(owner: Owner, input: Import) {
-  const current = await readMcpAvgDraft(owner, input)
+  const current = await readMcpAvgMediaDraft(owner, input)
   await assertImportEditable(owner, current.draft)
   if (input.kind.startsWith('character-') && !input.characterTag) {
     throw new McpActionError('invalid_input', 'Choose the character coordinate for this AVG artwork.')
@@ -59,12 +59,12 @@ export async function prepareMcpAvgAuthorMedia(owner: Owner, input: Import, file
 }
 
 export async function listMcpAvgAuthorMedia(owner: Owner, beforeId?: number) {
-  await readMcpAvgDraft(owner)
+  await readMcpAvgMediaDraft(owner)
   return listAvgDraftMediaV1(owner.scope, beforeId)
 }
 
 export async function previewMcpAvgAuthorMediaRead(owner: Owner, input: Read) {
-  const { review } = await readMcpAvgDraft(owner)
+  const { review } = await readMcpAvgMediaDraft(owner)
   const asset = await readAvgDraftMediaAssetByKeyV1(owner.scope, input.assetKey).catch(() => { throw mcpUnavailable() })
   if (asset.blobContentHash !== input.assetHash) throw changed()
   const { name, kind, license, altText, characterTag } = asset

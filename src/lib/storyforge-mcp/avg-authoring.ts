@@ -49,6 +49,7 @@ export interface AvgAuthoringConsent {
   imageDraft?: { kind: ImageDraft['change']['kind']; json: string; proposalHash?: string }
   settings?: AvgAuthoringSettingsV1
   editor?: { json?: string; hash: string; persisted: boolean }
+  revisionSource?: { productionId: number; buildId: number; previewHash: string; valid: boolean; replacesPrior: boolean; preparing: boolean }
   assembly?: { scenes: string[]; sourceHash: string; editorHash?: string; productionId: number | null;
     briefHash?: string; sourcePlanHash?: string; visualPlanning?: object }
   artifact?: { artifactKey: string; buildId: number; hash: string; declaration: string; json?: string; version?: number;
@@ -64,6 +65,8 @@ export interface AvgAuthoringConsent {
     requirements?: AvgVoiceProductionDeclarationV1; processing?: AvgAudioProductionProcessingPlan | null;
     retained?: { buildNumber: number; assets: Array<{ assetKey: string; text: string; audioHash: string }> } }
   mediaRecovery?: import('./avg-media-recovery').AvgMediaRecoveryReview
+  visualSource?: { buildNumber: number; version: number; hash: string; json: string }
+  referenceImage?: import('./avg-visual-sources').ReferenceImageReview
   visualPreparation?: import('./avg-visual-preparation').AvgVisualPreparationReview
   retainedStageImages?: { buildNumber: number; preparesBrief: boolean; images: Array<{ assetKey: string; label: string; bytesHash: string; artifactHash: string }> }
   prototype?: { buildNumber: number; previewHash: string; route?: { sessionId: number; endingKey: string; choiceCount: number }; assetCount?: number }
@@ -113,8 +116,19 @@ async function summarizeDraft(draft: AvgAuthoringDraftV1, title: string, transac
 }
 
 export async function readMcpAvgDraft(owner: Owner, input?: Pick<Read, 'expectedRevision'>) {
-  if (owner.work.kind !== 'avg' || !evaluateCurrentProductEntryV1('upper.avg').enterable) throw mcpUnavailable()
+  if (owner.work.kind !== 'avg') throw mcpUnavailable()
+  return readMcpAvgMediaDraft(owner, input)
+}
+
+// Older AVG productions can be owned by the original World Work. Only the
+// editor and its media operations may use that explicit native binding.
+export async function readMcpAvgMediaDraft(owner: Owner, input?: Pick<Read, 'expectedRevision'>) {
+  if (!evaluateCurrentProductEntryV1('upper.avg').enterable) throw mcpUnavailable()
   const draft = await readAvgDraftV1(owner.scope).catch(() => { throw mcpUnavailable() })
+  if (owner.work.kind !== 'avg') {
+    const { requireMcpProduction } = await import('./production')
+    if (draft.productionId == null || (await requireMcpProduction(owner, draft.productionId)).productType !== 'avg') throw mcpUnavailable()
+  }
   const summary = await summarizeDraft(draft, owner.work.title)
   if (input && summary.expectedRevision !== input.expectedRevision) throw changed()
   const review: AvgAuthoringConsent = { title: summary.title, revision: summary.revision }
@@ -528,7 +542,7 @@ export async function recoverMcpAvgDraftChange(owner: Owner, operationId: string
   if (proof && actual && proof.receipt.postStateHash === actual.expectedRevision) return { ...actual, snapshotId: proof.snapshotId }
 }
 
-async function prepareDraftCommit(owner: Owner, auth: McpAuthorization, baseline: Summary, operationId: string, changedRecords: number) {
+export async function prepareDraftCommit(owner: Owner, auth: McpAuthorization, baseline: Summary | null, operationId: string, changedRecords: number) {
   const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '保存 AVG 方案前', 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const authority: AvgDraftCommitAuthorityV1 = {
@@ -536,8 +550,14 @@ async function prepareDraftCommit(owner: Owner, auth: McpAuthorization, baseline
     verify: async transaction => {
       await assertWorkspaceCommitAuthority(auth, transaction)
       const work = await transaction.table<Work, number>(db.works.name).get(owner.scope.workId)
+      if (!work) throw changed()
+      if (baseline === null) {
+        const present = await transaction.table<AvgAuthoringDraftV1, number>(db.avgAuthoringDrafts.name).where('workId').equals(owner.scope.workId).count()
+        if (present || work.title !== owner.work.title) throw changed()
+        return
+      }
       const draft = await readAvgDraftV1(owner.scope, transaction)
-      if (!work || (await summarizeDraft(draft, work.title, transaction)).expectedRevision !== baseline.expectedRevision) throw changed()
+      if ((await summarizeDraft(draft, work.title, transaction)).expectedRevision !== baseline.expectedRevision) throw changed()
     },
     record: async (draft, title, transaction) => {
       const actual = await summarizeDraft(draft, title, transaction)
@@ -548,7 +568,7 @@ async function prepareDraftCommit(owner: Owner, auth: McpAuthorization, baseline
   return { authority, snapshotId }
 }
 
-async function readCommittedDraft(auth: McpAuthorization, operationId: string, snapshotId: number) {
+export async function readCommittedDraft(auth: McpAuthorization, operationId: string, snapshotId: number) {
   const actual = await recoverMcpAvgDraftChange(await readAuthorizedWorkspace(auth), operationId)
   if (!actual || actual.snapshotId !== snapshotId) throw new Error('The original AVG authoring receipt could not be verified.')
   return actual

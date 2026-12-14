@@ -698,12 +698,19 @@ describe.sequential('R-OPEN-WORLD5 · Creator Artifact edit durable Harness', ()
     const target = { productionId: fixture.selection.productionId, buildId: fixture.selection.buildId,
       snapshotHash: fixture.selection.expectedSnapshotHash, artifactKey: fixture.selection.artifactKey, entityIdentity: fixture.selection.entityIdentity }
     const source = await readMcpCreatorEditTarget(owner, target)
+    expect(source.relatedRuns).toEqual([])
     expect(source.editableFields[0]).toMatchObject({ fieldId: operation(fixture).fieldId, baseValueHash: operation(fixture).baseValueHash })
     const draft = await readMcpCreatorEditBasis(owner, { ...target, baseDraftHash: source.baseDraftHash, requestKey: 'read-edit-basis' })
     expect(draft.basis.fields[0]?.fieldId).toBe(operation(fixture).fieldId)
     const recordRun = vi.fn(async (_runId: number) => {})
     const state = await generateMcpCreatorEdit(owner, auth, { ...target, baseDraftHash: source.baseDraftHash, requestKey: 'generate-direct',
       edit: { mode: 'direct', operations: [operation(fixture)] } }, recordRun)
+    const persisted = await readAgentRunV1(fixture.scope, state.runId)
+    const rebound = await readMcpCreatorEditTarget(owner, target)
+    expect(rebound.relatedRuns).toEqual([{ runId: state.runId, sequence: state.sequence, runState: 'awaiting_confirmation',
+      candidateHash: state.candidateHash, exactTarget: true, intentHash: null, modelRequested: false, modelResultRecorded: false }])
+    expect((await readAgentRunV1(fixture.scope, state.runId)).events).toEqual(persisted.events)
+    expect(JSON.stringify(rebound.relatedRuns)).not.toContain(DIRECT_SUMMARY)
     expect(recordRun).toHaveBeenCalledWith(state.runId)
     expect(formalAIRuntime.execute).not.toHaveBeenCalled()
     expect(state.runState).toBe('awaiting_confirmation')

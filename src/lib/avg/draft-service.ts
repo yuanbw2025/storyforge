@@ -218,20 +218,28 @@ export async function saveAvgConversationV1(
   );
 }
 
-/** Add an AVG authoring draft to a pre-existing AVG production without moving its Work. */
-export async function ensureAvgProductionDraftV1(scope:WorkspaceScope,productionId:number){
+/** Read the source before entering the transaction. Only the returned function can create a draft. */
+export async function prepareAvgProductionDraftV1(scope: WorkspaceScope, productionId: number) {
  const {readProductProductionDetailsV1}=await import('../product-production/service')
  const {parseProductProductionBriefV3}=await import('../product-production/contracts')
  const details=await readProductProductionDetailsV1(scope,productionId,['avg'])
  const brief=details.brief?parseProductProductionBriefV3(details.brief.briefJson):null
- return db.transaction('rw',scopeTransactionTables(db.avgAuthoringDrafts),async()=>{
-  const existing=await db.avgAuthoringDrafts.where('workId').equals(scope.workId).first()
-  if(existing)return readAvgDraftV1(scope)
+ return async (transaction: Transaction) => {
+  const drafts = transaction.table<AvgAuthoringDraftV1, number>(db.avgAuthoringDrafts.name)
+  const existing = await drafts.where('workId').equals(scope.workId).first()
+  if (existing) return readAvgDraftV1(scope, transaction)
   const now=Date.now();const settings=brief?.avg??{...DEFAULT_AVG_SETTINGS,playerRole:brief?.intent.playerRole??'',openingSituation:brief?.intent.openingSituation??'',experience:brief?.intent.coreExperience.join('\n')??'',qualityProfile:brief?.qualityProfile??'prototype',targetPlayMinutes:Math.min(900,brief?.scale.targetPlayMinutes??30),targetEndingCount:Math.min(8,brief?.scale.targetEndingCount??2)}
   const row=stampNewRecord(scope,'avgAuthoringDrafts',{...scope,revision:0,settingsJson:JSON.stringify(parseAvgAuthoringSettingsV1(settings)),worldReleaseId:brief?.source.worldReleaseId??null,productionId,conversationJson:'[]',createdAt:now,updatedAt:now},{owner:'work'})
   assertCurrentProductEntryV1('upper.avg')
-  await db.avgAuthoringDrafts.add(row);return readAvgDraftV1(scope)
- })
+  await drafts.add(row)
+  return readAvgDraftV1(scope, transaction)
+ }
+}
+
+/** Add an AVG authoring draft to a pre-existing AVG production without moving its Work. */
+export async function ensureAvgProductionDraftV1(scope: WorkspaceScope, productionId: number) {
+  const ensure = await prepareAvgProductionDraftV1(scope, productionId)
+  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts), ensure)
 }
 
 export async function archiveAvgConversationV1(scope: WorkspaceScope, revision: number, authority?: AvgDraftCommitAuthorityV1) {

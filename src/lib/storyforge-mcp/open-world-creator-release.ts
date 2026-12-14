@@ -8,7 +8,7 @@ import {
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { hashMcpFile } from './attachments'
 import { assertWorkspaceCommitAuthority, McpActionError, type McpAuthorization } from './authorization'
-import { requireOwnedCreatorBuild } from './open-world-creator-build'
+import { requireOwnedCreatorBuild, requireReadableCreatorBuild } from './open-world-creator-build'
 import { recoverMcpProductPublication } from './production'
 
 type Owner = WorkspaceOwnershipResolution
@@ -16,7 +16,7 @@ type Build = McpToolArguments['storyforge_open_world_creator_quality']
 type Publish = McpToolArguments['storyforge_open_world_creator_publish']
 
 export async function readMcpOpenWorldCreatorQuality(owner: Owner, input: Build & { snapshotHash?: string }, signal: AbortSignal) {
-  await requireOwnedCreatorBuild(owner, input)
+  await requireReadableCreatorBuild(owner, input)
   const workspace = await readTextOpenWorldCreatorQualityWorkspaceV1({ scope: owner.scope,
     productionId: input.productionId, expectedBuildId: input.buildId })
     .catch(() => { throw new McpActionError('conflict', 'The current Creator Build has no verified assembly for quality review.') })

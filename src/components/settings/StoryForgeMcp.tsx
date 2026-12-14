@@ -44,6 +44,7 @@ import { IS_MODEL_DISABLED_BUILD } from '../../lib/showcase/policy'
 import { ensureFolderPermission, isFSASupported, pickFolder } from '../../lib/storage/folder-backup'
 import { CsvPreviewCardV1, DocxPreviewCardV1 } from '../system/import/ImportDocOverview'
 
+const AvgReferencePreview = lazy(() => import('../avg/MediaAssetPreview'))
 const AvgVoiceAudition = lazy(() => import('../avg/VoiceAuditionPlayer'))
 const AvgSoundAudition = lazy(() => import('../avg/SoundAuditionPlayer'))
 
@@ -630,6 +631,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_product_runtime_create: '从精确的产品发布版本创建存档',
   storyforge_avg_player_action: '执行此 AVG 玩家操作',
   storyforge_avg_player_open: '在当前窗口打开此 AVG 存档',
+  storyforge_open_world_player_archive_read: '披露历史小说存档的已核验事件和检查点',
   storyforge_open_world_player_open: '在当前窗口打开此文字开放世界存档',
   storyforge_open_world_player_action: '执行此文字开放世界玩家操作',
   storyforge_open_world_player_media_read: '披露文字开放世界玩家画面的原始图片',
@@ -657,6 +659,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_open_world_creator_consultation_change: '核对并恢复或应用 Creator 会谈候选',
   storyforge_open_world_creator_preflight_confirm: '确认此文字开放世界的模型与制作预算',
   storyforge_open_world_creator_start: '授权开始此文字开放世界制作',
+  storyforge_open_world_creator_tracks_read: '分享文字开放世界三线制作进度和阻塞明细',
   storyforge_open_world_creator_build_evidence: '披露文字开放世界制作计划原件',
   storyforge_open_world_creator_run: '执行已授权的文字开放世界制作',
   storyforge_open_world_creator_artifact_read: '披露此文字开放世界原生工件原件',
@@ -687,6 +690,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_avg_authoring_save: '保存此 AVG 方案和作品名称',
   storyforge_avg_authoring_world_choices: '披露 AVG 可选择的本机世界版本',
   storyforge_avg_authoring_world_select: '在此 AVG 方案选用指定世界版本',
+  storyforge_avg_revision_read: '披露 AVG 当前版本的编辑内容',
+  storyforge_avg_revision_save: '备份并保存 AVG 版本编辑草稿',
+  storyforge_avg_revision_prepare: '将 AVG 版本编辑草稿提交为待授权的修订方案',
   storyforge_avg_authoring_editor_read: '披露 AVG 工作台的原始配置',
   storyforge_avg_authoring_editor_save: '保存此 AVG 规则、对白和演出草稿',
   storyforge_avg_authoring_sound_change: '核对此 AVG 声音需求和加工设置',
@@ -701,6 +707,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_avg_authoring_voice_recovery_prepare: '核对原图与原配音后准备恢复方案',
   storyforge_avg_authoring_image_recovery_prepare: '查看选定原图后准备恢复方案',
   storyforge_avg_authoring_image_draft: '修改 AVG 图片需求、加工草稿或人物家族方案',
+  storyforge_avg_authoring_reference_read: '核对并披露本作品已采用的生成参考图',
+  storyforge_avg_authoring_visual_history_read: '披露原视觉方案或历史图像的来源与可选记录',
+  storyforge_avg_authoring_visual_plan_change: '保存待开始方案的图片模型或沿用选择',
   storyforge_avg_authoring_visual_processing_save: '核对并保存专业视觉的本地加工方案',
   storyforge_avg_authoring_visual_restart_prepare: '核对并准备专业视觉续作方案',
   storyforge_avg_authoring_image_retain: '保留已采用演出图并结束图片批次',
@@ -778,6 +787,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_chat_authoring_consult_recover: '恢复已留存的角色聊天会谈结果',
   storyforge_chat_authoring_consult_end: '结束这次角色聊天会谈',
   storyforge_chat_authoring_consult_legacy_read: '披露角色聊天旧版会谈记录',
+  storyforge_chat_author_consultation_evidence_read: '分享已保存角色互动方案的会谈依据',
   storyforge_chat_author_build_read: '披露当前角色聊天制作成果',
   storyforge_chat_author_build_asset_read: '披露制作版本中的冻结图片原件',
   storyforge_chat_author_situation_read: '披露原生开场候选和独立审查',
@@ -828,6 +838,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_chat_player_reply_read: '披露玩家可见的角色回复候选',
   storyforge_chat_player_reply_decide: '核对并决定是否采用角色回复',
   storyforge_chat_player_narrative_compare: '生成并审查角色的两个行动方向',
+  storyforge_chat_player_narrative_context_read: '披露本次运行时玩家可见的历史上下文',
   storyforge_chat_player_narrative_read: '披露玩家可见的两个行动候选',
   storyforge_chat_player_narrative_select: '确认玩家选择的行动',
   storyforge_chat_player_narrative_resume_review: '续接原行动候选审查',
@@ -2765,6 +2776,12 @@ function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpApproval;
       </>}
       {approval.chatPlayer.narrativeActor && approval.chatPlayer.narrativeOptions && <p>{approval.chatPlayer.narrativeActor}</p>}
       {approval.chatPlayer.narrativeOptions?.map(option => <p key={option.key}>{option.key} · {option.text}</p>)}
+      {approval.chatPlayer.context && <>
+        <p>{approval.chatPlayer.narrativeActor} · {approval.chatPlayer.context.inputTokens} tokens · {approval.chatPlayer.context.hash}</p>
+        <details><summary>{zh ? '核对玩家可见的历史上下文' : 'Review the historical player-visible context'}</summary>
+          <pre className="whitespace-pre-wrap break-words">{approval.chatPlayer.context.preview}</pre>
+        </details>
+      </>}
       {approval.chatPlayer.narrativeRunId !== undefined && <p>{zh ? '原运行' : 'Original run'} #{approval.chatPlayer.narrativeRunId}</p>}
       {approval.chatPlayer.memoryRunId !== undefined && <p>{zh ? '原运行' : 'Original run'} #{approval.chatPlayer.memoryRunId}</p>}
       {approval.chatPlayer.action === 'memory-generate' && <>
@@ -3081,6 +3098,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   }
   const [avgRights, setAvgRights] = useState({ declaration: '', providerInputAllowed: false, derivativeUseAllowed: false })
   const avgFamily = approval.avgAuthoring?.imageDraft?.kind === 'family'
+  const avgReference = approval.avgAuthoring?.referenceImage
+  const [avgReferenceHash, setAvgReferenceHash] = useState<string>()
   const [avgAuditionReady, setAvgAuditionReady] = useState(false)
   const [avgRecoveryViewed, setAvgRecoveryViewed] = useState<ReadonlySet<string>>(() => new Set())
   const avgRecovery = approval.avgAuthoring?.mediaRecovery
@@ -3728,6 +3747,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           : 'Confirmation creates the production Build and permits the stated production budget. Model and media services may incur charges.')}</p>
       <p className="break-all">Brief · <code>{approval.productStart.briefHash}</code></p>
       <p className="break-all">{zh ? '来源计划' : 'Source plan'} · <code>{approval.productStart.sourcePlanHash}</code></p>
+      {approval.productStart.revisionBaseHash && <p>{zh ? 'AVG 作者修订 · 无模型或媒资调用 · 原版本' : 'AVG author revision · No model or media requests · Original package'}
+        {' · '}<code>{approval.productStart.revisionBaseHash}</code></p>}
       {approval.productStart.avgBuild && <p>Build #{approval.productStart.avgBuild.buildId} · {zh ? '修订' : 'Revision'} {approval.productStart.avgBuild.expectedBuildRevision}
         {' · '}<code>{approval.productStart.avgBuild.planHash}</code></p>}
       {approval.productStart.publicProviders?.image && <p>{approval.productStart.publicProviders.image.model} · {approval.productStart.publicProviders.image.destination}</p>}
@@ -3916,6 +3937,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </fieldset>}
     {approval.openWorldPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.openWorldPlayer.location} · #{approval.openWorldPlayer.baseSequence}</p>
+      {approval.openWorldPlayer.archiveCounts && <p>{zh ? '已核验的事件' : 'Verified events'} · {approval.openWorldPlayer.archiveCounts.events}
+        {' · '}{zh ? '检查点' : 'Checkpoints'} · {approval.openWorldPlayer.archiveCounts.checkpoints}</p>}
       <p>{approval.openWorldPlayer.label}{approval.openWorldPlayer.subject && ` · ${approval.openWorldPlayer.subject}`}{approval.openWorldPlayer.quantity != null && ` × ${approval.openWorldPlayer.quantity}`}</p>
       {approval.openWorldPlayer.price && <p>{approval.openWorldPlayer.price.amount} {approval.openWorldPlayer.price.currency}</p>}
       {approval.openWorldPlayer.branchCount != null && <p>{zh ? '保留的独立分支数' : 'Independent branches preserved'} {approval.openWorldPlayer.branchCount}</p>}
@@ -3953,6 +3976,13 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         </fieldset>}
       </>}
       {approval.avgAuthoring.settings && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.avgAuthoring.settings, null, 2)}</pre>}
+      {approval.avgAuthoring.revisionSource && <div>
+        <p>{zh ? '制作' : 'Production'} #{approval.avgAuthoring.revisionSource.productionId} · Build #{approval.avgAuthoring.revisionSource.buildId}</p>
+        <p>{zh ? '原预览' : 'Original preview'} · <code>{approval.avgAuthoring.revisionSource.previewHash}</code></p>
+        {approval.avgAuthoring.revisionSource.replacesPrior && <p>{zh ? '保存后，前一版本的编辑草稿将保留在备份中。' : 'The previous version’s draft will remain in the backup.'}</p>}
+        {!approval.avgAuthoring.revisionSource.valid && <p>{zh ? '结构校验未通过，仅能保留草稿。' : 'Structural validation failed. Only a draft can be saved.'}</p>}
+        {approval.avgAuthoring.revisionSource.preparing && <p>{zh ? '提交后仍须单独授权制作。旧版本和存档保留。' : 'A new Build needs separate authorization. Existing versions and saves are preserved.'}</p>}
+      </div>}
       {approval.avgAuthoring.editor && <div>
         <p>{approval.avgAuthoring.editor.persisted ? (zh ? '已有工作台草稿' : 'Existing workbench draft') : (zh ? '工作台尚无已保存的草稿' : 'No saved workbench draft yet')}</p>
         <code className="text-xs">{approval.avgAuthoring.editor.hash}</code>
@@ -4046,6 +4076,21 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           </li>)}
         </ul>
       </div>}
+      {approval.avgAuthoring.visualSource && <div className="space-y-2 break-words">
+        <p>V{approval.avgAuthoring.visualSource.version}
+          {approval.avgAuthoring.visualSource.buildNumber > 0 && ' · Build #' + approval.avgAuthoring.visualSource.buildNumber}</p>
+        <p>{zh ? '只核对或准备方案。开始制作和采用作品均需单独确认。' : 'Review or prepare only. Starting production and adopting results require separate confirmation.'}</p>
+        <code>{approval.avgAuthoring.visualSource.hash}</code>
+        <pre className="max-h-56 overflow-auto whitespace-pre-wrap">{approval.avgAuthoring.visualSource.json}</pre>
+      </div>}
+      {avgReference && <>
+        <p>{avgReference.asset.name} · {avgReference.asset.license}</p>
+        <p>{zh ? '仅向本次连接披露原图和来源。外发或衍生使用需要另行确认。' : 'Disclose the original image and source to this connection. Sending or adapting it needs separate permission.'}</p>
+        <Suspense fallback={<p>{zh ? '核对原图…' : 'Verifying image…'}</p>}>
+          <AvgReferencePreview key={avgReference.hash} scope={avgReference.scope} asset={avgReference.asset} generatedSource={avgReference.source}
+            onObserved={() => { if (app.observeAvgReference(approval.operationId, avgReference.hash)) setAvgReferenceHash(avgReference.hash) }} />
+        </Suspense>
+      </>}
       {approval.avgAuthoring.visualPreparation && <div className="space-y-2 break-words">
         <p>{zh ? '原视觉方案' : 'Original visual Brief'} V{approval.avgAuthoring.visualPreparation.version}
           {approval.avgAuthoring.visualPreparation.sourceBuildId != null && ` · Build #${approval.avgAuthoring.visualPreparation.sourceBuildId}`}</p>
@@ -4213,6 +4258,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.chatConsultation.answer && <p>{approval.chatConsultation.answer}</p>}
       {approval.chatConsultation.changes && <pre>{JSON.stringify(approval.chatConsultation.changes, null, 2)}</pre>}
       {approval.chatConsultation.responseHash && <code className="text-xs">{approval.chatConsultation.responseHash}</code>}
+      {approval.chatConsultation.frozen && <>
+        <p>{zh ? '制作记录' : 'Production'} #{approval.chatConsultation.frozen.productionId}</p>
+        <p>{zh ? '可核对的会谈记录 / 已冻结的记录' : 'Available / frozen consultations'} {approval.chatConsultation.frozen.rows.length} / {approval.chatConsultation.frozen.total}</p>
+        {approval.chatConsultation.frozen.rows.length < approval.chatConsultation.frozen.total &&
+          <p>{zh ? '部分历史正文缺失，保留原有读取记录。' : 'Some historical text is missing. Frozen references are preserved.'}</p>}
+        <p>{zh ? '仅分享以下已采纳的内容及其引文。角色知情范围不变。' : 'Share only the adopted changes and citations shown below. Character knowledge stays unchanged.'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.chatConsultation.frozen.rows, null, 2)}</pre>
+      </>}
       {approval.chatConsultation.legacyTurns !== undefined && <p>{zh ? '此次披露轮数' : 'Turns in this disclosure'} {approval.chatConsultation.legacyTurns}</p>}
     </div>}
     {approval.chatBuild && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
@@ -5080,6 +5133,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         (productPlaytest && !isMcpProductPlaytestConfirmed(productPlaytest.review, playtestAttestation)) ||
         (approval.openWorldExperienceFeedback && !isTextOpenWorldExperienceFeedbackConfirmedV1(openWorldFeedbackDraft)) ||
         (avgFamily && (!avgRights.providerInputAllowed || !avgRights.derivativeUseAllowed || !avgRights.declaration.trim())) ||
+        (!!avgReference && avgReferenceHash !== avgReference.hash) ||
         (approval.avgAuthoring?.artifact?.requiresAudition === true && !avgAuditionReady) || avgRecoveryPending ||
         (creatorMedia && !Object.values(creatorMediaReview).every(Boolean)) ||
         (creatorRebuild?.kind === 'artifact-repair' && !creatorRepairAcknowledged) ||

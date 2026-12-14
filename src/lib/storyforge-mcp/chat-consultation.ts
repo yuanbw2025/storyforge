@@ -7,6 +7,8 @@ import { readChatConsultationContextV2, type ChatConsultationContextV2, type Cha
 import { adoptChatConsultationV2, cancelChatConsultationV2, CHAT_CONSULTATION_MODEL_CATEGORY_V2, CHAT_CONSULTATION_SKILL_V2,
   CHAT_CONSULTATION_STEP_V2, generateChatConsultationV2, readChatConsultationAdoptionV2, readChatConsultationV2,
   readLatestChatConsultationV2, recoverChatConsultationV2 } from '../character-interaction/consultation-harness'
+import { readSavedChatConsultationEvidenceV1 } from '../character-interaction/consultation-evidence'
+import type { ChatConsultationProductionEvidenceV1 } from '../character-interaction/consultation-harness'
 import type { ChatPlanChangeV1 } from '../character-interaction/consultation-plan'
 import type { ChatConversationTurnV1 } from '../character-interaction/draft-service'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
@@ -39,7 +41,22 @@ export interface ChatConsultationConsent {
   answer?: string
   changes?: Array<ChatPlanChangeV1 & { before: string | number | undefined }>
   responseHash?: string
+  frozen?: { productionId: number; total: number; rows: ChatConsultationProductionEvidenceV1[]; evidenceHash: string }
   legacyTurns?: number
+}
+
+export async function readMcpChatConsultationEvidence(owner: Owner, input: McpToolArguments['storyforge_chat_author_consultation_evidence_read']) {
+  if (owner.work.kind !== 'character-interaction') throw mcpUnavailable()
+  const data = await readSavedChatConsultationEvidenceV1(owner.scope, input.productionId).catch(() => { throw mcpUnavailable() })
+  if (!data) throw mcpUnavailable()
+  if (data.stateRevision !== input.expectedStateRevision || data.briefRevision !== input.briefRevision ||
+    data.briefHash !== input.briefHash || data.sourcePlanHash !== input.sourcePlanHash) {
+    throw new McpActionError('conflict', 'Read the current saved chat production and frozen source plan again.')
+  }
+  const { productionId, total, rows, title, briefRevision } = data
+  const evidenceHash = await hashCanonicalValue(data)
+  const consent: ChatConsultationConsent = { title, revision: briefRevision, frozen: { productionId, total, rows, evidenceHash } }
+  return { data, consent, evidenceHash }
 }
 
 export async function previewMcpChatConsultation(owner: Owner, input: Generate) {

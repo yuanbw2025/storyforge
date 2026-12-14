@@ -27,7 +27,7 @@ const retainedImageStates = ['cancelled', 'failed', 'recovery-required']
 const historicalStates = [...retainedImageStates, 'paused', 'preview-ready', 'release-ready', 'released']
 const changed = () => new McpActionError('conflict', 'Read the exact current AVG media candidate and its Build revision before disclosure.')
 
-async function readBuild(owner: Owner, input: Pick<List, 'productionId' | 'buildId'>) {
+export async function readMcpAvgMediaBuild(owner: Owner, input: Pick<List, 'productionId' | 'buildId'>) {
   const { review } = await readMcpAvgDraft(owner)
   const build = await requireOwnedAvgBuild(owner, input.productionId, input.buildId)
   const details = await readProductProductionDetailsV1(owner.scope, input.productionId, ['avg'])
@@ -48,7 +48,7 @@ async function readBuild(owner: Owner, input: Pick<List, 'productionId' | 'build
   return { build, production: details.production, plan, review, visualVersion, current, historical, outputs }
 }
 
-type Build = Awaited<ReturnType<typeof readBuild>>
+type Build = Awaited<ReturnType<typeof readMcpAvgMediaBuild>>
 
 function reference(row: Reference): Reference {
   return { artifactKey: row.artifactKey, version: row.version, contentHash: row.contentHash }
@@ -60,7 +60,7 @@ function belongsToBuild(current: Build, row: ProductBuildArtifactRecordV1) {
 }
 
 export async function listMcpAvgMediaCandidates(owner: Owner, input: List) {
-  const current = await readBuild(owner, input)
+  const current = await readMcpAvgMediaBuild(owner, input)
   const rows = await db.productBuildArtifacts.where('buildId').equals(input.buildId).filter(row => belongsToBuild(current, row)).toArray()
   const offset = input.offset ?? 0
   const page = rows.sort((left, right) => left.artifactKey.localeCompare(right.artifactKey) || left.version - right.version).slice(offset, offset + 32)
@@ -70,7 +70,7 @@ export async function listMcpAvgMediaCandidates(owner: Owner, input: List) {
 }
 
 export async function previewMcpAvgMediaCandidate(owner: Owner, input: Read) {
-  const current = await readBuild(owner, input)
+  const current = await readMcpAvgMediaBuild(owner, input)
   if (current.build.stateRevision !== input.expectedBuildRevision || current.build.planHash !== input.planHash) throw changed()
   if (!current.outputs.has(input.artifactKey)) throw mcpUnavailable()
   const row = await db.productBuildArtifacts.where('[buildId+artifactKey+version]').equals([input.buildId, input.artifactKey, input.version]).first()

@@ -52,6 +52,8 @@ export async function getMcpChatAuthorBuild(owner: Owner, productionId: number) 
   const { production, build } = details
   const gate = isChatSituationDecisionBlockerV1(details) ? 'opening' : isChatMediaDecisionBlockerV1(details) ? 'media' : null
   return { productionId, title: production.title, productionState: production.status, expectedStateRevision: production.stateRevision,
+    brief: details.brief ? { briefRevision: details.brief.revision, briefHash: details.brief.briefHash,
+      sourcePlanHash: details.brief.sourcePlanHash || null } : null,
     build: build ? { buildId: build.id, buildNumber: build.buildNumber, status: build.status, controlEpoch: build.controlEpoch,
       previewHash: build.previewHash || null, qualityReportHash: build.qualityReportHash || null, gate } : null }
 }

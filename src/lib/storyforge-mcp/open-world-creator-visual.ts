@@ -8,7 +8,7 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
 import { productMediaFilename } from './attachments'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
-import { requireOwnedCreatorBuild } from './open-world-creator-build'
+import { requireOwnedCreatorBuild, requireReadableCreatorBuild } from './open-world-creator-build'
 
 type Owner = WorkspaceOwnershipResolution
 type Inspect = McpToolArguments['storyforge_open_world_creator_visual_review']
@@ -18,7 +18,7 @@ type Confirm = McpToolArguments['storyforge_open_world_creator_visual_confirm']
 const changed = () => new McpActionError('conflict', 'Review the exact current Creator images and all recorded decisions.')
 
 async function visualWorkspace(owner: Owner, input: Inspect & { assetsHash?: string }) {
-  await requireOwnedCreatorBuild(owner, input)
+  await requireReadableCreatorBuild(owner, input)
   const current = await readTextOpenWorldVisualReviewWorkspaceV1({ scope: owner.scope,
     productionId: input.productionId, buildId: input.buildId }).catch(() => { throw changed() })
   if (input.assetsHash !== undefined && input.assetsHash !== current.consistency.assetsHash) throw changed()
@@ -52,6 +52,7 @@ export async function readMcpCreatorVisualImageBytes(owner: Owner, asset: Awaite
 }
 
 export async function checkMcpCreatorVisualConfirmation(owner: Owner, input: Confirm) {
+  await requireOwnedCreatorBuild(owner, input)
   const current = await visualWorkspace(owner, input)
   const decisions = new Map(input.decisions.map(item => [item.artifactKey, item]))
   if (current.immutableRelease || current.consistency.issues.length > 0 || current.assets.length === 0

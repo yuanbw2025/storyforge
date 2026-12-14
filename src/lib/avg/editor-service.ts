@@ -18,7 +18,7 @@ import { parseProductRuntimePackageV1 } from "../product-production/runtime-pack
 import { putMediaBlobObject, sha256MediaData, readVerifiedMediaBlobObjectData } from "../product-production/media-blob-store";
 import { PRODUCT_MEDIA_KINDS } from '../types';
 import { assertAvgMediaBytesV1 } from './media-import-contract';
-import { readAvgDraftV1, type AvgDraftCommitAuthorityV1 } from "./draft-service";
+import { prepareAvgProductionDraftV1, readAvgDraftV1, type AvgDraftCommitAuthorityV1 } from "./draft-service";
 import type { AvgAuthoringDraftV1, AvgDraftMediaV1 } from './authoring-contract';
 import { parseAvgAuthorWorkspaceV1 } from './author-workspace-contract';
 import { canonicalProductProductionJsonV2 } from '../product-production/hash';
@@ -35,6 +35,7 @@ export async function saveAvgEditorV1(
   revision: number,
   previewHash: string,
   pkg: ProductRuntimePackageV1,
+  authority?: AvgDraftCommitAuthorityV1 & { productionId: number },
 ) {
   scope = structuredClone(scope);
   if (pkg.productType !== "avg" || !/^[a-f0-9]{64}$/.test(previewHash))
@@ -42,11 +43,14 @@ export async function saveAvgEditorV1(
   const editorJson = JSON.stringify(pkg);
   if (editorJson.length > 2_000_000)
     throw new Error("编辑草稿过大，请拆分制作规模");
+  const ensure = authority && await prepareAvgProductionDraftV1(scope, authority.productionId);
   return db.transaction(
     "rw",
-    scopeTransactionTables(db.avgAuthoringDrafts),
-    async () => {
-      const row = await readAvgDraftV1(scope);
+    scopeTransactionTables(db.avgAuthoringDrafts, ...(authority?.tables ?? [])),
+    async transaction => {
+      if (authority) await Dexie.waitFor(authority.verify(transaction));
+      const row = ensure ? await ensure(transaction) : await readAvgDraftV1(scope, transaction);
+      if (authority && row.productionId !== authority.productionId) throw new Error('编辑草稿所属制作已变化');
       if (row.editorJson && JSON.parse(row.editorJson).schema === 'storyforge.avg.author-workspace')
         throw new Error('请使用原生系统与效果工作区编辑，避免覆盖作者草稿');
       if (row.revision !== revision)
@@ -59,7 +63,12 @@ export async function saveAvgEditorV1(
         updatedAt: Date.now(),
       };
       assertCurrentProductEntryV1('upper.avg');
-      await db.avgAuthoringDrafts.put(next);
+      await transaction.table<AvgAuthoringDraftV1, number>(db.avgAuthoringDrafts.name).put(next);
+      if (authority) {
+        const work = await transaction.table<Work, number>(db.works.name).get(scope.workId);
+        if (!work) throw new Error('AVG 编辑草稿所属作品不存在');
+        await Dexie.waitFor(authority.record(await readAvgDraftV1(scope, transaction), work.title, transaction));
+      }
       return next;
     },
   );

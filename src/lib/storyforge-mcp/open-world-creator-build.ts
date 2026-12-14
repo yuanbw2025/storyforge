@@ -3,12 +3,15 @@ import { useAIConfigStore } from '../../stores/ai-config'
 import { db } from '../db/schema'
 import { readTextOpenWorldCreatorDerivedBuildAuthorityV1 } from '../open-world/creator-derived-authority'
 import { verifyTextOpenWorldCreatorProductionPreflightConfirmationV1 } from '../open-world/creator-production-preflight'
+import { readTextOpenWorldResponsibilityWorkspaceV1 } from '../open-world/responsibility-workspace'
 import { evaluateCurrentProductEntryV1 } from '../product/product-catalog'
 import { runAuthorizedProductProductionV1 } from '../product-production/service'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { effectiveWorkKind } from '../workspace/work-kind'
 import { assertRecordInScope } from '../workspace/scope'
 import { McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
-import { readMcpProductionProgress } from './production'
+import { hashMcpFile } from './attachments'
+import { readMcpProductionProgress, requireMcpProduction } from './production'
 
 type Owner = WorkspaceOwnershipResolution
 type Evidence = McpToolArguments['storyforge_open_world_creator_build_evidence']
@@ -28,13 +31,57 @@ export async function readOwnedCreatorBuild(owner: Owner, ids: Pick<Run, 'produc
   return readTextOpenWorldCreatorDerivedBuildAuthorityV1({ scope: owner.scope, buildId: ids.buildId })
 }
 
+// Legacy novel Builds remain readable. Keep new work on the WorldRelease path.
+export async function readCreatorEvidenceAuthority(owner: Owner, ids: Pick<Run, 'productionId' | 'buildId'>) {
+  if (owner.project.workspacePurpose === 'world-engine') return readOwnedCreatorBuild(owner, ids)
+  if (owner.project.workspacePurpose !== 'independent-work' || effectiveWorkKind(owner.work) !== 'novel' ||
+    !evaluateCurrentProductEntryV1('upper.text-open-world').enterable) throw mcpUnavailable()
+  const production = await requireMcpProduction(owner, ids.productionId)
+  if (production.productType !== 'text-open-world' || production.creatorSourceKind !== 'novel') throw mcpUnavailable()
+  const native = await readTextOpenWorldCreatorDerivedBuildAuthorityV1({ scope: owner.scope, buildId: ids.buildId })
+    .catch(() => { throw mcpUnavailable() })
+  if (native.production.id !== ids.productionId || native.build.productionId !== ids.productionId ||
+    native.contracts.sourcePlan.sourceKind !== 'novel') throw mcpUnavailable()
+  return native
+}
+
+export async function requireReadableCreatorBuild(owner: Owner, ids: Pick<Run, 'productionId' | 'buildId'>) {
+  return owner.project.workspacePurpose === 'world-engine' ? requireOwnedCreatorBuild(owner, ids)
+    : (await readCreatorEvidenceAuthority(owner, ids)).build
+}
+
 export async function readMcpOpenWorldCreatorBuildEvidence(owner: Owner, input: Evidence) {
-  const native = await readOwnedCreatorBuild(owner, input)
+  const native = await readCreatorEvidenceAuthority(owner, input)
   const source = input.kind === 'source-plan'
   const actualHash = source ? native.contracts.sourcePlan.planHash : native.build.planHash
   if (actualHash !== input.evidenceHash) throw changed()
   return { title: native.production.title, buildNumber: native.build.buildNumber, content: source ? native.briefRow.sourcePlanJson : native.build.planJson,
     evidenceHash: actualHash, kind: input.kind }
+}
+
+export async function readMcpCreatorTracks(owner: Owner,
+  input: McpToolArguments['storyforge_open_world_creator_tracks'] & { reportHash?: string }, signal: AbortSignal) {
+  const { productionId, buildId } = input
+  const build = await requireReadableCreatorBuild(owner, input)
+  const production = await requireMcpProduction(owner, productionId)
+  if (production.productType !== 'text-open-world') throw mcpUnavailable()
+  if (production.currentBuildNumber !== build.buildNumber) throw changed()
+  const report = await readTextOpenWorldResponsibilityWorkspaceV1({ scope: owner.scope, productionId, buildId })
+    .catch(() => { throw changed() })
+  if (report.build.id !== buildId || report.build.planHash !== build.planHash || report.build.controlEpoch !== build.controlEpoch) throw changed()
+  const blob = new Blob([JSON.stringify(report)], { type: 'application/json' })
+  const reportHash = await hashMcpFile(blob, signal)
+  if (input.reportHash !== undefined && input.reportHash !== reportHash) throw changed()
+  const tracks = report.tracks.map(track => ({
+    responsibilityTrack: track.responsibilityTrack, label: track.label, state: track.state, readyForAssembly: track.readyForAssembly,
+    completedTasks: track.completedTasks, totalTasks: track.totalTasks, completedArtifacts: track.completedArtifacts,
+    requiredArtifacts: track.requiredArtifacts, usage: track.usage, blockerCount: track.blockers.length,
+    failureCount: track.failures.length, staleCount: track.staleReasons.length,
+  }))
+  return { blob, title: production.title, summary: {
+    productionId, buildId, buildNumber: report.build.buildNumber, controlEpoch: report.build.controlEpoch, planHash: report.build.planHash,
+    snapshotHash: report.snapshotHash, reportHash, readyForAssembly: report.readyForAssembly, tracks,
+  } }
 }
 
 async function verifyFrozenModel(native: Awaited<ReturnType<typeof readOwnedCreatorBuild>>, projectId: number) {

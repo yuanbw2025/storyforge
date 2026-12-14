@@ -1394,6 +1394,14 @@ export interface McpToolArguments {
   storyforge_avg_authoring_save: RequestKey & { expectedRevision: string; title: string; settings: import('../../src/lib/avg/authoring-contract').AvgAuthoringSettingsV1 }
   storyforge_avg_authoring_world_choices: RequestKey & { expectedRevision: string; beforeChoiceKey?: string }
   storyforge_avg_authoring_world_select: RequestKey & { expectedRevision: string; releaseId: number; releaseHash: string; sourceDeclarationHash?: string }
+  storyforge_avg_revision_get: { productionId: number }
+  storyforge_avg_revision_read: RequestKey & { productionId: number; expectedRevision: string }
+  storyforge_avg_revision_save: McpToolArguments['storyforge_avg_revision_read'] & { change: Partial<
+    Pick<import('../../src/lib/types').FrozenProductNarrativeV1, 'nodes' | 'beats' | 'choices'> & {
+      initialVariables: Record<string, unknown>; cues: import('../../src/lib/types/avg').AvgPresentationCue[]
+      assets: { assetKey: string; assetHash: string; altText: string; characterTag: string }[]
+    }> }
+  storyforge_avg_revision_prepare: McpToolArguments['storyforge_avg_revision_read']
   storyforge_avg_authoring_editor_read: RequestKey & { expectedRevision: string }
   storyforge_avg_authoring_editor_save: RequestKey & { expectedRevision: string; source:
     { kind: 'preset'; preset: 'evidence' | 'linear' } | { kind: 'configuration'; configuration: Record<string, unknown> }
@@ -1430,6 +1438,14 @@ export interface McpToolArguments {
     { kind: 'requirements'; requirements: Record<string, unknown>[] } | { kind: 'clear' }
     | { kind: 'processing'; plan: Record<string, unknown> | null }
     | { kind: 'family'; plan: Record<string, unknown>; imageProcessing?: Record<string, unknown> | null } }
+  storyforge_avg_authoring_reference_list: { beforeId?: number }
+  storyforge_avg_authoring_reference_read: RequestKey & { choiceId: number; contentHash: string; format: 1 | 2 }
+  storyforge_avg_authoring_visual_history_read: RequestKey & { productionId: number; buildId: number; buildRevision: number; planHash: string; kind: 'proposals' | 'images' }
+  storyforge_avg_authoring_visual_plan_change: RequestKey & { productionId: number; expectedRevision: string; briefHash: string;
+    parentBuild: { id: number; revision: number } | null; change:
+      | { kind: 'image-model'; adapterId: 'agnes.image-2.1-flash.v1' | 'agnes.image-2.5-flash.v1' }
+      | { kind: 'proposals'; selections: Array<{ buildNumber: number; buildRevision: number; artifact: { artifactKey: string; version: number; contentHash: string } }> }
+      | { kind: 'images'; sources: Record<string, unknown>[] } }
   storyforge_avg_authoring_visual_processing_save: RequestKey & { productionId: number; expectedRevision: string; briefHash: string;
     parentBuild: { id: number; revision: number } | null; plan: Record<string, unknown> | null }
   storyforge_avg_authoring_visual_restart_prepare: RequestKey & McpToolArguments['storyforge_avg_authoring_image_recovery_options'] & {
@@ -1475,6 +1491,7 @@ export interface McpToolArguments {
   storyforge_avg_player_fork: RequestKey & { sessionId: number; checkpointId: number; checkpointHash: string; title: string }
   storyforge_avg_player_save_delete_preview: { sessionId: number }
   storyforge_avg_player_save_delete: RequestKey & { sessionId: number; expectedRevision: string }
+  storyforge_open_world_player_archive_read: RequestKey & { sessionId: number }
   storyforge_open_world_player_view: { sessionId: number; view?: 'scene' | 'map' | 'quests' | 'character' | 'inventory' | 'economy' | 'combat' | 'world-record' | 'notifications' | 'versions' }
   storyforge_open_world_player_open: RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string }
   storyforge_open_world_player_media_list: { sessionId: number }
@@ -1551,6 +1568,8 @@ export interface McpToolArguments {
     contentHash: string; file?: 'json' | 'media' }
   storyforge_open_world_creator_task_evidence: { productionId: number; buildId: number; taskKey: string; offset?: number }
   storyforge_open_world_creator_task_evidence_read: RequestKey & { productionId: number; buildId: number; taskKey: string; index: number; evidenceHash: string }
+  storyforge_open_world_creator_tracks: { productionId: number; buildId: number }
+  storyforge_open_world_creator_tracks_read: RequestKey & McpToolArguments['storyforge_open_world_creator_tracks'] & { reportHash: string }
   storyforge_open_world_creator_quality: { productionId: number; buildId: number }
   storyforge_open_world_creator_quality_read: RequestKey & { productionId: number; buildId: number; snapshotHash: string }
   storyforge_open_world_creator_issue_export: McpToolArguments['storyforge_open_world_creator_quality_read'] & { issueReceiptHash: string }
@@ -1682,6 +1701,7 @@ export interface McpToolArguments {
     fields: import('../../src/lib/character-interaction/consultation-plan').ChatPlanFieldV1[] }
   storyforge_chat_authoring_consult_legacy_read: McpToolArguments['storyforge_chat_authoring_read'] & { beforeTurnId?: string }
   storyforge_chat_author_build_get: { productionId: number }
+  storyforge_chat_author_consultation_evidence_read: RequestKey & { productionId: number; expectedStateRevision: number; briefRevision: number; briefHash: string; sourcePlanHash: string }
   storyforge_chat_author_build_read: RequestKey & { productionId: number; buildId: number; previewHash: string; page: 'characters' | 'scenes' | 'media' }
   storyforge_chat_author_build_asset_read: Omit<McpToolArguments['storyforge_chat_author_build_read'], 'page'> & { assetKey: string; assetHash: string }
   storyforge_chat_author_situation_read: RequestKey & { productionId: number; buildId: number; expectedStateRevision: number }
@@ -1782,6 +1802,9 @@ export interface McpToolArguments {
   storyforge_chat_player_narrative_compare: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     participantKey: string; source: { kind: 'scene-start' | 'continue' | 'return' } |
       { kind: 'player-response'; replyToSequence: number } | { kind: 'resume'; triggerSequence: number }; audienceKeys?: string[] | null }
+  storyforge_chat_player_run_progress: { sessionId: number; runId: number }
+  storyforge_chat_player_narrative_context_list: { sessionId: number; offset?: number }
+  storyforge_chat_player_narrative_context_read: RequestKey & { sessionId: number; runId: number }
   storyforge_chat_player_narrative_get: { sessionId: number; runId: number }
   storyforge_chat_player_narrative_resume_review: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number }
   storyforge_chat_player_narrative_read: McpToolArguments['storyforge_chat_player_narrative_resume_review'] & { candidateHash: string }

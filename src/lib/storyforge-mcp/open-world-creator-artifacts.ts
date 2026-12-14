@@ -7,7 +7,7 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
 import { McpActionError, mcpUnavailable } from './authorization'
 import { productMediaFilename } from './attachments'
-import { readOwnedCreatorBuild } from './open-world-creator-build'
+import { readCreatorEvidenceAuthority } from './open-world-creator-build'
 import { listMcpProductionTaskEvidence, readMcpProductionTaskEvidence } from './production-evidence'
 
 type Owner = WorkspaceOwnershipResolution
@@ -17,7 +17,7 @@ type Task = McpToolArguments['storyforge_open_world_creator_task_evidence']
 type TaskRead = McpToolArguments['storyforge_open_world_creator_task_evidence_read']
 
 async function readGovernance(owner: Owner, input: Pick<Browse, 'productionId' | 'buildId' | 'snapshotHash'>) {
-  const native = await readOwnedCreatorBuild(owner, input)
+  const native = await readCreatorEvidenceAuthority(owner, input)
   if (native.production.currentBuildNumber !== native.build.buildNumber) throw mcpUnavailable()
   const projection = await readTextOpenWorldArtifactGovernanceV1({ scope: owner.scope, productionId: input.productionId })
   if (projection.build.id !== input.buildId) throw mcpUnavailable()
@@ -62,7 +62,7 @@ export async function readMcpOpenWorldCreatorArtifact(owner: Owner, input: Artif
 }
 
 async function requireCreatorTask(owner: Owner, input: Task) {
-  const native = await readOwnedCreatorBuild(owner, input)
+  const native = await readCreatorEvidenceAuthority(owner, input)
   if (native.production.currentBuildNumber !== native.build.buildNumber || !native.productionPlan.tasks.some(task => task.taskKey === input.taskKey)) throw mcpUnavailable()
 }
 

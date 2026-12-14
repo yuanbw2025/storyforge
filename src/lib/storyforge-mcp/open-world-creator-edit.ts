@@ -2,6 +2,7 @@ import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.m
 import type { Transaction } from 'dexie'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import {
+  describeTextOpenWorldCreatorEditTargetV1,
   readTextOpenWorldCreatorArtifactEditRunV1, readTextOpenWorldCreatorIntakeClosureV1, type TextOpenWorldCreatorArtifactEditGenerationInputV1,
 } from '../open-world/creator-artifact-edit'
 import type { TextOpenWorldCreatorEditFieldV1, TextOpenWorldCreatorEditPatchOperationV1 } from '../open-world/creator-artifact-edit-contract'
@@ -14,7 +15,7 @@ import {
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
-import { requireOwnedCreatorBuild } from './open-world-creator-build'
+import { requireOwnedCreatorBuild, requireReadableCreatorBuild } from './open-world-creator-build'
 
 type Owner = WorkspaceOwnershipResolution
 type Target = McpToolArguments['storyforge_open_world_creator_edit_target']
@@ -32,22 +33,32 @@ export interface McpCreatorEditIntakeClosure {
 
 const changed = () => new McpActionError('conflict', 'Select the verified Creator edit target and its exact current hashes.')
 
-async function prepareTarget(owner: Owner, input: Target & { baseDraftHash?: string }) {
-  await requireOwnedCreatorBuild(owner, input)
+async function selectTarget(owner: Owner, input: Target & { baseDraftHash?: string }) {
+  await requireReadableCreatorBuild(owner, input)
   const selection = { scope: owner.scope, productionId: input.productionId, buildId: input.buildId,
     expectedSnapshotHash: input.snapshotHash, artifactKey: input.artifactKey, entityIdentity: input.entityIdentity }
-  const context = await prepareTextOpenWorldCreatorArtifactEditV1(selection).catch(() => { throw changed() })
+  return selection
+}
+
+function summarizeTarget(input: Target & { baseDraftHash?: string }, context: Awaited<ReturnType<typeof prepareTextOpenWorldCreatorArtifactEditV1>>) {
   if (input.baseDraftHash !== undefined && context.baseDraftHash !== input.baseDraftHash) throw changed()
-  const summary = { productionId: input.productionId, buildId: input.buildId, buildNumber: context.build.buildNumber,
+  return { productionId: input.productionId, buildId: input.buildId, buildNumber: context.build.buildNumber,
     snapshotHash: context.governanceSnapshotHash, target: context.target, baseDraftHash: context.baseDraftHash,
     baseGroupHash: context.ownerSiblingGroup.baseGroupHash, semanticDraftHash: context.semanticDraftHash,
     editableFields: context.editableFields.map(({ fieldId, label, valueKind, baseValueHash, maximumUtf8Bytes }) =>
       ({ fieldId, label, valueKind, baseValueHash, maximumUtf8Bytes })) }
-  return { selection, context, summary }
+}
+
+async function prepareTarget(owner: Owner, input: Target & { baseDraftHash?: string }) {
+  const selection = await selectTarget(owner, input)
+  const context = await prepareTextOpenWorldCreatorArtifactEditV1(selection).catch(() => { throw changed() })
+  return { selection, context, summary: summarizeTarget(input, context) }
 }
 
 export async function readMcpCreatorEditTarget(owner: Owner, input: Target) {
-  return (await prepareTarget(owner, input)).summary
+  const selection = await selectTarget(owner, input)
+  const { context, relatedRuns } = await describeTextOpenWorldCreatorEditTargetV1(selection).catch(() => { throw changed() })
+  return { ...summarizeTarget(input, context), relatedRuns }
 }
 
 export async function readMcpCreatorEditBasis(owner: Owner, input: McpToolArguments['storyforge_open_world_creator_edit_basis_read']) {
@@ -56,6 +67,7 @@ export async function readMcpCreatorEditBasis(owner: Owner, input: McpToolArgume
 }
 
 export async function checkMcpCreatorEditGeneration(owner: Owner, input: Generate) {
+  await requireOwnedCreatorBuild(owner, input)
   const target = await prepareTarget(owner, input)
   if (input.edit.mode === 'direct') assertEditFields(target.summary.editableFields, input.edit.operations)
   return { ...target, review: { target: target.summary.target, baseDraftHash: target.summary.baseDraftHash, edit: input.edit } }
@@ -68,7 +80,7 @@ function assertEditFields(known: Array<Pick<TextOpenWorldCreatorEditFieldV1, 'fi
 }
 
 async function readEditRun(owner: Owner, input: Run) {
-  await requireOwnedCreatorBuild(owner, input)
+  await requireReadableCreatorBuild(owner, input)
   const native = await readTextOpenWorldCreatorArtifactEditRunV1(owner.scope, input.runId).catch(() => { throw changed() })
   if (!native || native.snapshot.run.productBuildId !== input.buildId || native.snapshot.run.id !== input.runId) throw changed()
   const candidate = native.state?.candidate
@@ -122,6 +134,7 @@ export async function generateMcpCreatorEdit(owner: Owner, auth: McpAuthorizatio
 }
 
 export async function checkMcpCreatorEditControl(owner: Owner, input: Control) {
+  await requireOwnedCreatorBuild(owner, input)
   const { native, summary } = await readEditRun(owner, input)
   if (summary.sequence !== input.expectedSequence) throw changed()
   const { decision } = input
