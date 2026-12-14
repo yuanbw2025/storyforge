@@ -1,3 +1,5 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import {assertCurrentProductEntryV1} from '../product/product-catalog'
@@ -20,7 +22,8 @@ const CONFIRMATION = ['plan.confirmed', 'plan.adopted', 'plan.post-state'] as co
 const hash = (value: unknown) => Dexie.currentTransaction ? Dexie.waitFor(hashCanonicalValue(value)) : hashCanonicalValue(value)
 const harness = createChatSourceRunHarnessV1<ReturnType<typeof createChatPlanArtifactV2>, ChatConsultationRequestV2, ChatConsultationContextV2>({
   step: STEP, skill: 'chat.consult.v2', entry: 'chat.consultation', category: 'authoring.chat-consultation', kind: 'storyforge.chat-consultation-run',
-  verifier: VERIFIER, lockKey: 'chat-consultation', prompt: CHAT_CONSULTATION_PROMPT_V2, objective: '根据作者问题与本次选中资料，起草可逐项确认的角色聊天方案；不开始制作、不改世界或知情权限',
+  verifier: VERIFIER, lockKey: 'chat-consultation', prompt: (_version, locale) => locale === 'zh-CN' ? CHAT_CONSULTATION_PROMPT_V2 : getProjectCopy(locale).text('/source_81349e3de71c38a9e6566e3e'),
+  objective: new ProjectCopyText('/source_5af081154dd477ad98f99282', '根据作者问题与本次选中资料，起草可逐项确认的角色聊天方案；不开始制作、不改世界或知情权限'),
   criterion: CRITERION, confirmationCriteria: CONFIRMATION, writeTargets: [{table: 'chatAuthoringDrafts', fields: ['settingsJson'], mode: 'author-confirmed'}],
   source: {key: 'chat.consultation', options: request => ({chatConsultationRequest: request}), read: readChatConsultationContextV2, validateRequest: validateChatConsultationRequestV2},
   requiresWorldSource: request => request.source !== null,

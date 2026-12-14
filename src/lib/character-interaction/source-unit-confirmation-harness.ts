@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import {db} from '../db/schema'
@@ -20,7 +21,8 @@ const hash = (value: unknown) => Dexie.currentTransaction ? Dexie.waitFor(hashCa
 const harness = createChatSourceRunHarnessV1({
   step: STEP, skill: 'chat.source-unit-confirmation.v1', entry: 'chat.source-unit-confirmation', category: 'authoring.chat-source-unit-confirmation',
   kind: 'storyforge.chat-source-unit-confirmation-run', verifier: VERIFIER, lockKey: 'chat-source-unit-confirmation',
-  prompt: chatSourceUnitConfirmationPromptV1, objective: '独立复核事实、初知和发现条件；只有精确候选获得作者确认后才保存产品私域整理', criterion: CRITERION,
+  prompt: chatSourceUnitConfirmationPromptV1,
+  objective: new ProjectCopyText('/source_98c51180f2b3d592c7191bff', '独立复核事实、初知和发现条件；只有精确候选获得作者确认后才保存产品私域整理'), criterion: CRITERION,
   confirmationCriteria: CRITERIA, writeTargets: [{table: 'chatAuthoringDrafts', fields: ['sourceUnitsJson'], mode: 'author-confirmed'}],
   source: {key: 'chat.source-unit-confirmation', options: (request: ChatSourceUnitConfirmationRequestV1) => ({chatSourceUnitConfirmationRequest: request}),
     read: readChatSourceUnitConfirmationContextV1, validateRequest: validateChatSourceUnitConfirmationRequestV1},

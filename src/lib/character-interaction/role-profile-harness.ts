@@ -1,3 +1,5 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import {db} from '../db/schema'
@@ -17,7 +19,8 @@ const hash = (value: unknown) => Dexie.currentTransaction ? Dexie.waitFor(hashCa
 const harness = createChatSourceRunHarnessV1({
   step: STEP, skill: 'chat.role-profile.v1', entry: 'chat.role-profile', category: 'authoring.chat-role-profile',
   kind: 'storyforge.chat-role-profile-run', verifier: VERIFIER, lockKey: 'chat-role-profile',
-  prompt: CHAT_ROLE_PROFILE_PROMPT_V1, objective: '基于指定角色已知原文生成带引用的人物理解，作者审定后用于新制作；不修改世界或知情范围', criterion: CRITERION,
+  prompt: (_version, locale) => locale === 'zh-CN' ? CHAT_ROLE_PROFILE_PROMPT_V1 : getProjectCopy(locale).text('/source_0a98828d075fc2aa0cdeed84'),
+  objective: new ProjectCopyText('/source_b32c30d7c2dbd1224f99c0f5', '基于指定角色已知原文生成带引用的人物理解，作者审定后用于新制作；不修改世界或知情范围'), criterion: CRITERION,
   writeTargets: [{table: 'chatAuthoringDrafts', fields: ['roleProfilesJson'], mode: 'author-confirmed'}],
   createArtifact: createChatRoleProfileArtifactV1, hasCandidate: result => !!result.candidate,
   validateContext: context => {

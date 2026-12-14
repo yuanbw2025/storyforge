@@ -1,3 +1,5 @@
+import { getLang, type LangCode } from '../../i18n'
+import type { ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { revalidateWorldSourcePurposeV1 } from '../world-engine/source-purpose-actions'
 import { readChatDraftV1 } from './draft-service'
@@ -51,7 +53,9 @@ export interface ChatSourceRunViewV1<R, C = ChatSourceReviewContextV1> {
 export type ChatSourceRunBoundaryV1 = 'prepared' | 'model.requested' | 'response.saved' | 'model.responded' | 'candidate.persisted' | 'failure.saved' | 'failure.recorded'
 export interface ChatSourceRunProtocolV1<R, Q = ChatSourceReviewRequestV1, C = ChatSourceReviewContextV1> {
   step: string; skill: string; entry: string; category: string; kind: string; verifier: string; lockKey: string
-  prompt: string | ((promptVersion: string) => string); objective: string; criterion: string; writeTargets: AgentRunWriteTargetV1[]
+  prompt: (promptVersion: string, locale: LangCode) => string
+  objective: ProjectCopyText
+  criterion: string; writeTargets: AgentRunWriteTargetV1[]
   source?: {key: string; options: (request: Q) => Partial<AssembleContextInput>; read: (scope: WorkspaceScope, request: Q) => Promise<C>; validateRequest: (request: Q) => void}
   confirmationCriteria?: readonly [string, string, string]
   requiresWorldSource?: (request: Q) => boolean
@@ -229,6 +233,7 @@ async function generate(input: {
   onBoundary?: (boundary: ChatSourceRunBoundaryV1, runId: number) => void | Promise<void>
 }) {
   assertCurrentProductEntryV1('upper.character-interaction')
+  const locale = getLang()
   const scope = structuredClone(input.scope), request = structuredClone(input.request)
   return withLock(scope, !!input.runAI, async () => {
     if (protocol.source) protocol.source.validateRequest(request)
@@ -256,20 +261,21 @@ async function generate(input: {
     const skill = getAgentSkillV1(SKILL), binding = createAgentSkillExecutionBindingV1(skill), formalEntry = await freezeFormalAIEntryBindingV1(ENTRY)
     const resolved = input.config ? resolveRequestConfig(structuredClone(input.config), {category: CATEGORY, projectId: scope.projectId, contextOverflowPolicy: 'reject'}) : null
     if (!input.runAI && !resolved) throw new SfProjectCopyError("/source_cf6f0f8e0f44686f17c8d565", '请先配置全局 AI')
-    const assembled = await assembleContext({...(protocol.source ? protocol.source.options(request) : {chatSourceReviewRequest: request as ChatSourceReviewRequestV1}), projectId: scope.projectId, scope, sourceKeys: [SOURCE],
+    const assembled = await assembleContext({locale, ...(protocol.source ? protocol.source.options(request) : {chatSourceReviewRequest: request as ChatSourceReviewRequestV1}), projectId: scope.projectId, scope, sourceKeys: [SOURCE],
       ...(!input.runAI && resolved ? {modelConfig: resolved.config, provider: resolved.config.provider, model: resolved.config.model} : {}), inputBudgetMaxTokens: 20_000})
     if (assembled.included.join(',') !== SOURCE || assembled.trimmed.length || assembled.overBudgetAfterTrim
       || assembled.sourceEvidence?.some(row => row.delivery !== 'full')) throw new SfProjectCopyError("/source_45ee89c6a95b9fa1e0a3ac82", '本次原文不能完整交付，请减少选中资料')
     const context = JSON.parse(assembled.segments[0].content) as C
     protocol.validateContext?.(context)
     const model = {provider: resolved?.config.provider ?? 'test', model: resolved?.config.model ?? 'test'}
-    const prompt = typeof protocol.prompt === 'string' ? protocol.prompt : protocol.prompt(binding.promptVersion)
+    const prompt = protocol.prompt(binding.promptVersion, locale)
+    const objective = locale === 'zh-CN' ? protocol.objective.original : protocol.objective.formatNative(locale)
     const messages: ChatMessage[] = [{role: 'system', content: prompt}, {role: 'user', content: assembled.text}]
     const inputTokens = messages.reduce((sum, row) => sum + estimateTokens(row.content), 0)
     const payload: ChatSourceRunPayloadV1<R, Q, C> = {kind: KIND, version: 1, request, context, model, messages, manifestHash: '', response: null, result: null}
     await verifySourcePurpose(sourcePurposeHash)
     let snapshot = await createAgentRunV1({scope, worldGroupId: null, contract: {
-      version: 1, objective: protocol.objective, workflowKind: 'direct-generation',
+      version: 1, objective, workflowKind: 'direct-generation',
       scope: {projectId: scope.projectId, worldGroupId: null}, permissions: {contextSourceKeys: [SOURCE], writeTargets: protocol.writeTargets},
       runtimeBindingHash: await bindingHash(payload), executionBindings: [{stepId: STEP, ...binding, formalEntry}],
       budget: {maxModelCalls: 1, maxToolCalls: 0, maxInputTokens: 24_000, maxOutputTokens: 6000, maxAttemptsPerStep: 1},
