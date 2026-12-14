@@ -11123,7 +11123,7 @@
     },
     {
       "file": "src/lib/commercial/operations-fetch-service.ts",
-      "contentHash": "409a53eba7fa2fba70cde3bf975df0ab6b5055157603d55c5443cb5128111117",
+      "contentHash": "cabb2654f0816a1ec0c78b643f9d3a835dc90a4bb24646068ea18ea80edec8dd",
       "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
       "count": 1,
       "category": "machine-contract",

@@ -1,3 +1,4 @@
+import { createCommercialOperationsFetchHandlerV1 } from '../../src/lib/commercial/operations-fetch-service'
 import CommercialOperationsPanel from '../../src/components/community/CommercialOperationsPanel'
 import { CommercialOperationsHttpClientV1 } from '../../src/lib/commercial/operations-http-client'
 import { communityStateLabel, CommunityStateCaption } from '../../src/i18n/community-status'
@@ -42,6 +43,29 @@ it('switches incident, listing, application and support captions without another
   } finally {
     await act(async () => root.unmount())
     request.mockRestore()
+    vi.unstubAllGlobals()
+    await changeLanguage(original)
+  }
+})
+
+it('keeps a local operations service outage translated while the same notice is open', async () => {
+  const original = getLang(), host = document.createElement('div'), root = createRoot(host)
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const gateway = vi.fn(async () => { throw Error('DISCONNECTED') })
+  const handler = createCommercialOperationsFetchHandlerV1({ allowedOrigins: ['https://app.fixture.invalid'], gateway })
+  const client = new CommercialOperationsHttpClientV1({ baseUrl: 'https://service.fixture.invalid',
+    fetch: (url, init) => handler(new Request(url, init)) })
+  try {
+    await changeLanguage('en')
+    await act(async () => root.render(<CommercialOperationsPanel client={client} accessToken="" />))
+    for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+      if (locale !== 'en') await act(async () => { await changeLanguage(locale) })
+      expect(host.textContent).toContain(projectCopyTranslator(locale).text('/source_32817129e9db97963a58c36e'))
+      expect(host.textContent).not.toContain('DISCONNECTED')
+    }
+    expect(gateway).toHaveBeenCalledOnce()
+  } finally {
+    await act(async () => root.unmount())
     vi.unstubAllGlobals()
     await changeLanguage(original)
   }
