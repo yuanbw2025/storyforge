@@ -13422,7 +13422,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "普通设置已开放六语。总表共 76,831 行，缺译为零。应用固定文案包有 53,736 个键，通用播放器有 30,147 个键。两个包共检查 419,415 个外语值，未发现汉字、空白或裸键。实际调用处的完整覆盖仍在验收。",
+    "translationStatus": "普通设置已开放六语。总表共 76,834 行，缺译为零。应用固定文案包有 53,736 个键，通用播放器有 30,147 个键。两个包共检查 419,415 个外语值，未发现汉字、空白或裸键。实际调用处的完整覆盖仍在验收。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Visible product text or an actual assembled instruction. A search hit alone cannot add work. An unreviewed count is neither a translation count nor a measure of progress.",
     "remainingInventory": [
@@ -16058,7 +16058,50 @@
     },
     "applicationVerification": {
       "date": "2026-12-14",
-      "code": "02fb4ec83",
+      "code": "67a4dcf74",
+      "importsAndFormatting": {
+        "reportCommit": "62df45a65",
+        "displayCommit": "2b8e520b9",
+        "guardCommit": "482fee745",
+        "displayFiles": 29,
+        "displayCalls": 61,
+        "proof": [
+          "tests/regression/R-AUDIT6-import-views.test.tsx",
+          "tests/regression/R-SFQA022-legacy-import-admission.test.ts",
+          "tests/regression/R-I18N-home-language-switch.test.tsx",
+          "scripts/i18n/check-changed-source.test.mjs",
+          "scripts/quality/check-merge-scope.test.mjs"
+        ]
+      },
+      "canonicalChecks": {
+        "commit": "7e1a507c2",
+        "sourceSites": 5050,
+        "masterRefresh": "140316a56",
+        "consumers": 125,
+        "promptTemplates": 251,
+        "worldRuleResourceChecks": 2064,
+        "completeProductAcceptance": false
+      },
+      "applicationHelpAndLabels": {
+        "help": "085c3fcf3",
+        "consultation": "9ae86a3e6",
+        "labels": "f6a2f8e2f",
+        "newTimelineLabels": 3,
+        "checks": [
+          "tests/regression/R-OPEN-WORLD4-player-tutorials-ui.test.tsx",
+          "tests/regression/R-I18N-chat-page-resources.test.ts",
+          "tests/regression/R-I18N-registry-caption-surfaces.test.tsx",
+          "tests/regression/R-AVG-04A22-workbench-progress-read.test.tsx"
+        ]
+      },
+      "requestLanguage": {
+        "contextCaptions": "555104197",
+        "instructionBodies": "8a9de2d6a",
+        "chatVoiceInstructions": "67a4dcf74",
+        "englishBodyWithOriginalInput": true,
+        "recoveredEnglishAfterGermanSwitch": true,
+        "wholeProjectAccepted": false
+      },
       "desktopMenus": {
         "commit": "02fb4ec83",
         "proof": "scripts/desktop/language.test.mjs",
@@ -16102,7 +16145,7 @@
         "containsHan": 0,
         "blank": 0,
         "rawSourceKey": 0,
-        "masterRows": 76831,
+        "masterRows": 76834,
         "missingTranslations": 0,
         "catalogDifferences": 0
       },
@@ -16147,7 +16190,11 @@
         "tests/regression/R-AI-completion-response.test.ts",
         "tests/regression/R-I18N-chat-source-instructions.test.ts",
         "tests/regression/R-CHAT-07-contextual-visuals.test.ts",
-        "tests/regression/R-PRODUCTPROD1F-production-executor.test.ts"
+        "tests/regression/R-PRODUCTPROD1F-production-executor.test.ts",
+        "tests/regression/R-I18N-open-ttrpg-instructions.test.ts",
+        "tests/regression/R-TTRPGOPEN10-public-situation-harness.test.ts",
+        "tests/regression/R-TTRPGOPEN10-situation-generation-harness.test.ts",
+        "tests/regression/R-CHAT-01-role-profile.test.ts"
       ],
       "verificationLimits": "Intercepted model requests and simulated responses. No new commercial model runs or release acceptance.",
       "oldRecords": "Earlier inventory rows, source counts and pending roles are historical. They never reintroduce the exclusions above.",
