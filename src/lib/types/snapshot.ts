@@ -47,6 +47,15 @@ export interface SnapshotAuthorEditReceiptV1 {
     worldReleaseId: number | null; worldReleaseHash: string | null; sourcePurposeHash: string | null; editorHash?: string }
   adventurePackageRemoval?: { releaseId: number; releaseHash: string; title: string; sessionIds: number[];
     deletedMediaAssetCount: number; deletedMediaBindingCount: number; blobObjectIds: number[] }
+  productPermissionChange?: { setting: 'production' | 'experimental-gm'; productionEnabled: boolean; experimentalGmEnabled: boolean; expectedRevision: string }
+  ttrpgRuleImport?: {
+    id: number; title: string; ruleSystemId: string; ruleSystemVersion: string; contentHash: string; changed: boolean
+  }
+  ttrpgDraftChange?: {
+    draftId: number; title: string; revision: number; expectedRevision: string; runFormat: 'scripted' | 'open'
+    worldReleaseId: number | null; worldReleaseHash: string | null; sourcePurposeHash: string | null
+    suggestionKey: string | null; productionId: number | null; preparedRevision: number | null; briefHash?: string
+  }
   townDraftChange?: { draftId: number; title: string; revision: number; expectedRevision: string;
     worldReleaseId: number | null; worldReleaseHash: string | null; sourcePurposeHash: string | null; suggestionKey: string | null;
     productionId: number | null; preparedRevision: number | null }

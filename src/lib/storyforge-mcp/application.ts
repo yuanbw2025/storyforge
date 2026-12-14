@@ -8,9 +8,15 @@ import type { PreparedMcpLiveChapterEditor } from './live-chapter-editor'
 import type { McpVoiceTranscript } from './longform-voice'
 import type { observeMcpVoice } from './native-voice'
 import { allowsMcpWorkshopTools, isMcpWorkshopToolName, parseMcpWorkshopToolArgs, workshopToolInputSchema } from '../../../scripts/storyforge-mcp/workshop-tools.mjs'
-import { hashCanonicalValue } from '../agent/run/hash'
+import { canonicalStringify, hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { createPortableResourceUidV1 } from '../context-gateway/resource-uid'
 import { generateWorkCode, generateWorkspaceUid } from '../memory/identity'
+import type { TextOpenWorldCreatorBriefAcknowledgementsV1 } from '../open-world/creator-brief'
+import type { TextOpenWorldCreatorPreflightAcknowledgementV1 } from '../open-world/creator-production-preflight'
+import type { TextOpenWorldCreatorPublicationAcknowledgementV1 } from '../open-world/creator-release'
+import { isTextOpenWorldExperienceFeedbackConfirmedV1, type TextOpenWorldExperienceFeedbackDraftV1 } from '../open-world/experience-feedback-form'
+import { creatorQualityChecksComplete, type McpCreatorQualityChecks } from './open-world-creator-quality-checks'
+import { isMcpProductPlaytestConfirmed, type McpProductPlaytestAttestation } from './production-playtest-attestation'
 import type { WorldPackageManifest } from '../types/world-sharing'
 import { indicateMapChanged } from '../world-map/update-events'
 import { trackDesktopMcpApproval, type McpAuthorWindow } from './author-window'
@@ -19,6 +25,10 @@ import type { previewMcpAppearance } from './appearance'
 import type { McpModelConnectionDraft, McpModelSettingsReview } from './model-settings'
 import type { McpUsageClearReview } from './usage-clear'
 import type { McpGitHubConnectionDraft, PreparedMcpDeviceCloudBackupControl } from './device-cloud-backup'
+import type { CommunityGalleryReader } from './community-gallery'
+import type { PreparedMcpCommunitySubmission, PreparedMcpCommunityAction } from './community-works'
+import type { McpLfgChangeReview, McpLfgRoomReview } from './community-recruitment'
+import type { McpOnlineSetupReview, McpOnlineCommandReview, McpOnlineConnectionReview, McpOnlineManagementReview, McpOnlineRoomOperation } from './online-room'
 import type { McpFeedbackActionReview, McpFeedbackReportReview, McpFeedbackReceipt } from './feedback'
 import type { FeedbackImage } from '../feedback/attachments'
 import { beginNativeClipboardTextWrite } from '../clipboard'
@@ -48,7 +58,7 @@ import type { PreparedMcpWorkspacePackage } from './workspace-package'
 import type { prepareMcpWorldviewGeneration } from './worldview'
 import {
   getOrStartMcpReceipt, mcpPendingSchemaIssue, mcpReceiptResult, readMcpReceipt, readMcpReceiptByRequest,
-  readMcpReceiptForStatus, supportsMcpReceipt, updateMcpReceipt, type McpBackupFolderReceipt, type McpReceipt, type McpResult,
+  readMcpOnlineRoomSetupReceipt, readMcpReceiptForStatus, supportsMcpReceipt, updateMcpReceipt, type McpBackupFolderReceipt, type McpReceipt, type McpResult,
 } from './receipts'
 import {
   ensureMapRevision, nativeMapRun, readMcpMap, readMcpMapNode, readNativeMapCandidate, worldMapMcpPath,
@@ -60,6 +70,24 @@ import type { PreparedMcpMotionMedia } from './motion-media'
 import type { PreparedMcpMotionNovel } from './motion-create'
 import type { CultivationProgressConsent } from './cultivation-progress'
 import type { ImpactHandoffConsent } from './impact-handoff'
+import type { TownPlayerConsent } from './town-player'
+import type { AdventurePlayerConsent } from './adventure-player'
+import type { AdventureAuthorReviewConsent, PreparedMcpAdventureMediaReplacement } from './adventure-author-review'
+import type { AdventureContentRevisionConsent, PreparedMcpAdventureContentRevision } from './adventure-content-revision'
+import type { AdventureVisualConsent } from './adventure-visual-review'
+import type { McpAvgAudioObservation } from './avg-media-stage'
+import type { PreparedMcpAdventurePackage, prepareMcpAdventurePackageExport, previewMcpAdventurePackageRemoval } from './adventure-package'
+import type { TownAuthoringConsent } from './town-authoring'
+import type { ChatAuthoringConsent, PreparedMcpChatCard } from './chat-authoring'
+import type { ChatConsultationConsent } from './chat-consultation'
+import type { ChatBuildConsent } from './chat-author-build'
+import type { ChatExperienceExportConsent, PreparedMcpChatExperience } from './chat-experience'
+import type { ChatUpgradeConsent } from './chat-upgrade'
+import type { AvgAuthoringConsent } from './avg-authoring'
+import type { PreparedMcpAvgAuthorMedia } from './avg-authoring-media'
+import type { TownBuildConsent } from './town-author-build'
+import type { McpOpenWorldCreatorPreflight } from './open-world-creator-plan'
+import type { McpCreatorMediaAcknowledgement, PreparedMcpCreatorMedia } from './open-world-creator-media'
 import type { PreparedMcpWorkCover } from './work-cover'
 import type { McpCoverImageReview } from './work-cover-image'
 import type { McpShortNovelExpansionReview } from './short-novel-expansion'
@@ -170,6 +198,15 @@ type PreparedImport = PreparedMcpBackup
     | PreparedMcpWorkshopPackage
     | PreparedMcpMotionMedia
     | PreparedMcpMotionNovel
+    | PreparedMcpAdventurePackage
+    | PreparedMcpAvgAuthorMedia
+    | PreparedMcpCreatorMedia
+    | PreparedMcpChatCard
+    | PreparedMcpChatExperience
+    | PreparedMcpAdventureContentRevision
+    | PreparedMcpAdventureMediaReplacement
+type AdventurePackageConsent = Awaited<ReturnType<typeof prepareMcpAdventurePackageExport>>['review']
+  | Awaited<ReturnType<typeof previewMcpAdventurePackageRemoval>>
 type PackageConsent = Pick<WorldPackageManifest, 'authorName' | 'attribution' | 'license' | 'allowedUses' | 'contentWarnings' | 'releaseHash'>
 type AtlasConsent = Pick<McpToolArguments['storyforge_world_map_atlas_png'], 'style' | 'symbols' | 'geometry' | 'layers' | 'textScale' | 'artHash'>
   & Pick<McpToolArguments['storyforge_world_map_basemap_export'], 'artworkState'>
@@ -270,6 +307,67 @@ type AtlasPaintConsent = McpToolArguments['storyforge_world_map_paint_state'] & 
   cacheDamage?: 'invalid-entry' | 'unreadable-image'
   modeChange?: { from: 'procedural' | 'artwork'; to: McpToolArguments['storyforge_world_map_paint_mode_change']['mode'] }
 }
+type ProductBriefConsent = {
+  productType: string
+  source: string
+  releaseHash: string
+  license?: string
+  authorName?: string
+  attribution?: string
+  contentWarnings?: string[]
+  brief?: object
+  previewHash?: string
+}
+type ProductStartConsent = {
+  briefHash: string
+  sourcePlanHash: string
+  budget?: object
+  avgBuild?: { buildId: number; expectedBuildRevision: number; planHash: string }
+  publicProviders?: { image: { model: string; destination: string | null } | null; relay: string | null;
+    voice?: { model: string; destination: string } | null; music?: { model: string; destination: string } | null }
+}
+type ProductPublishConsent = { buildNumber: number; releaseVersion: number; packageHash: string; adoptionIntentHash: string; label?: string }
+type ProductRuntimeConsent = { kind: 'release' | 'preview'; productType: string; label: string; sourceHash: string;
+  runtimeSourceHash: string; worldGroupId?: number | null }
+type ProductBlockerConsent = Awaited<ReturnType<typeof import('./production-blocker').previewMcpProductionBlocker>>['review']
+type ProductResumeConsent = Awaited<ReturnType<typeof import('./production-pause').checkMcpProductionResume>>['review']
+type ProductTaskEvidenceConsent = Awaited<ReturnType<typeof import('./production-evidence').readMcpProductionTaskEvidence>>['review']
+type ProductQualityConsent = Awaited<ReturnType<typeof import('./production-quality').readMcpProductionQualityReceipt>>['review']
+type ProductPlaytestConsent = import('./production-quality').McpProductPlaytestReview
+type ProductPerformanceConsent = import('./production-quality').McpProductionPerformanceReview
+type ProductMediaConsent = import('./production-quality').McpProductionMediaReview
+type OpenWorldExperienceFeedbackConsent = import('./open-world-experience-feedback').McpOpenWorldExperienceFeedbackReview
+type TtrpgProductionOriginalConsent = import('./ttrpg-production-original').McpTtrpgOriginalReview
+type TtrpgProductionRevisionConsent = Awaited<ReturnType<typeof import('./ttrpg-production-revision').reviewMcpTtrpgRevision>>
+  | ({ kind: 'source' } & Awaited<ReturnType<typeof import('./ttrpg-production-revision').readMcpTtrpgRevisionSource>>['summary'])
+type OpenWorldPlayerConsent = { location: string; label: string; description: string; baseSequence: number; quantity?: number;
+  subject?: string; price?: { amount: number; currency: string }; branchCount?: number;
+  media?: { mimeType: string; byteSize: number; assetHash: string } }
+type OpenWorldCreatorConsent = { label: string; worldName?: string; releaseHash?: string; license?: string; warnings?: string[];
+  draftHash?: string; sequence?: number; changes?: string[]; draft?: object; briefHash?: string;
+  briefRevision?: number; productBoundary?: object; confirmBrief?: boolean; confirmPreflight?: boolean;
+  preflight?: object; plan?: { rightsBasis: string; rightsNote: string; planHash: string; sourcePlanHash: string; taskCount: number };
+  buildNumber?: number; evidence?: { kind: string; hash: string }; run?: object;
+  quality?: import('./open-world-creator-quality').McpCreatorQualityReview;
+  visual?: Awaited<ReturnType<typeof import('./open-world-creator-visual').checkMcpCreatorVisualConfirmation>>['review'];
+  media?: Awaited<ReturnType<typeof import('./open-world-creator-media').previewMcpCreatorMediaPlan>>;
+  rebuild?: Awaited<ReturnType<typeof import('./open-world-creator-recovery').previewMcpCreatorRebuild>>;
+  pausedResume?: Awaited<ReturnType<typeof import('./open-world-creator-pause').checkMcpCreatorResume>>['review'];
+  editControl?: Awaited<ReturnType<typeof import('./open-world-creator-edit').checkMcpCreatorEditControl>>['review'];
+  publication?: Awaited<ReturnType<typeof import('./open-world-creator-release').previewMcpCreatorPublication>> & { label: string } }
+type OpenWorldCreatorAcknowledgements = { brief?: TextOpenWorldCreatorBriefAcknowledgementsV1; preflight?: TextOpenWorldCreatorPreflightAcknowledgementV1;
+  quality?: McpCreatorQualityChecks;
+  media?: McpCreatorMediaAcknowledgement;
+  repair?: boolean;
+  edit?: import('./open-world-creator-edit').McpCreatorEditAcknowledgement;
+  publication?: TextOpenWorldCreatorPublicationAcknowledgementV1 }
+type AvgActionConsent = { scene?: string; text?: string; baseSequence: number;
+  action: 'reach-beat' | 'choose' | 'item' | 'history' | 'media' | 'checkpoint' | 'fork' | 'save-delete'; entryCount?: number; branchCount?: number }
+type ChatPlayerConsent = import('./chat-player').ChatPlayerReview
+type TtrpgOpenConsent = import('./ttrpg-open').TtrpgOpenReview
+type TtrpgScriptedConsent = import('./ttrpg-scripted').ScriptedTableReview
+type TtrpgCampaignProposalConsent = import('./ttrpg-campaign-proposals').TtrpgCampaignProposalReview
+type TtrpgSaveConsent = import('./ttrpg-saves').TtrpgSaveReview
 type FactConsent = {
   subject: string; predicate: string; value: string; quote?: string;
   decision?: McpToolArguments['storyforge_fact_decide']['decision']; conflicts?: { factId?: number; value: string; locked: boolean }[]
@@ -332,10 +430,15 @@ function requiresAuthorFile(command: RequestedCommand) {
     || name === 'storyforge_document_import_prepare' || name === 'storyforge_document_import_original_restore'
     || name === 'storyforge_project_import_workspace_package'
     || name === 'storyforge_world_map_paint_import' || name === 'storyforge_comic_media_upload' || name === 'storyforge_motion_media_upload'
+    || name === 'storyforge_adventure_package_import' || name === 'storyforge_avg_authoring_media_import' || name === 'storyforge_open_world_creator_media_stage'
     || name === 'storyforge_work_cover_upload'
+    || name === 'storyforge_chat_authoring_card_import'
+    || name === 'storyforge_chat_experience_import'
     || name === 'storyforge_workshop_install_file'
     || name === 'storyforge_document_reference_analysis_prepare'
     || name === 'storyforge_workspace_create_motion_drama_from_file'
+    || (name === 'storyforge_adventure_author_content_revise' && !command.args.revisions)
+    || (name === 'storyforge_adventure_author_media_revise' && command.args.change.kind === 'upload-replacement')
     || (name === 'storyforge_workspace_create_adaptation_from_original' && command.args.creation.source === 'file')
 }
 
@@ -356,6 +459,8 @@ interface PendingRequest {
   mapPath?: string
   mapAdoptionOrigin?: string
   model?: Awaited<ReturnType<typeof captureMcpModel>>
+  chatVisualModel?: Awaited<ReturnType<typeof import('./chat-visuals').prepareMcpChatVisualGeneration>>['model']
+  chatReviewer?: Awaited<ReturnType<typeof captureMcpModel>>
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   account?: McpAccountReview
   clientUpdate?: McpClientUpdateReview
@@ -528,6 +633,58 @@ interface PendingRequest {
   comicImageReview?: Awaited<ReturnType<typeof import('./comic-media').previewMcpComicImageGeneration>>
   snapshot?: SnapshotConsent
   atlasPaint?: AtlasPaintConsent
+  productBrief?: ProductBriefConsent
+  productStart?: ProductStartConsent
+  productPublish?: ProductPublishConsent
+  productRuntime?: ProductRuntimeConsent
+  productBlocker?: ProductBlockerConsent
+  productResume?: ProductResumeConsent
+  productTaskEvidence?: ProductTaskEvidenceConsent
+  productQuality?: ProductQualityConsent
+  productPlaytest?: ProductPlaytestConsent
+  productPlaytestAttestation?: McpProductPlaytestAttestation
+  productPerformance?: ProductPerformanceConsent
+  productMedia?: ProductMediaConsent
+  ttrpgProductionOriginal?: TtrpgProductionOriginalConsent
+  ttrpgProductionRevision?: TtrpgProductionRevisionConsent
+  openWorldPlayer?: OpenWorldPlayerConsent
+  openWorldExperienceFeedback?: OpenWorldExperienceFeedbackConsent
+  openWorldExperienceFeedbackDraft?: TextOpenWorldExperienceFeedbackDraftV1
+  openWorldCreator?: OpenWorldCreatorConsent
+  openWorldCreatorConsultationHash?: string
+  openWorldCreatorStart?: { productionId: number; commandId: string }
+  openWorldCreatorImages?: Awaited<ReturnType<typeof import('./open-world-creator-visual').checkMcpCreatorVisualConfirmation>>['originals']
+  avgAction?: AvgActionConsent
+  avgAuthoring?: AvgAuthoringConsent
+  avgAudition?: { validate: (observation: McpAvgAudioObservation) => void; observation?: McpAvgAudioObservation }
+  avgMediaRecovery?: { expectedRecoveryHash: string; openedImages: Set<string>; viewed: Set<string> }
+  avgVisualPreparationHash?: string
+  avgImageRetentionHash?: string
+  townPlayer?: TownPlayerConsent
+  adventurePlayer?: AdventurePlayerConsent
+  adventureAuthorReview?: AdventureAuthorReviewConsent
+  adventureAuthorReviewRevision?: string
+  adventureContentRevision?: AdventureContentRevisionConsent
+  adventureVisual?: AdventureVisualConsent
+  adventureImagesRead?: Set<string>
+  adventurePackage?: AdventurePackageConsent
+  ttrpgDraftReviewHash?: string
+  townAuthoring?: TownAuthoringConsent
+  townBuild?: TownBuildConsent
+  chatAuthoring?: ChatAuthoringConsent
+  chatSourceContextHash?: string
+  chatConsultation?: ChatConsultationConsent
+  chatBuild?: ChatBuildConsent
+  chatExperience?: ChatExperienceExportConsent
+  chatUpgrade?: ChatUpgradeConsent
+  chatPlayer?: ChatPlayerConsent
+  ttrpgOpen?: TtrpgOpenConsent
+  ttrpgScripted?: TtrpgScriptedConsent
+  ttrpgCampaignProposal?: TtrpgCampaignProposalConsent
+  ttrpgScriptedWitness?: import('./ttrpg-scripted').ScriptedTableWitness
+  ttrpgSave?: TtrpgSaveConsent
+  ttrpgHostingModels?: import('./ttrpg-open').McpTtrpgHostingModels
+  productProviderHash?: string
   sharing?: PackageConsent
   file?: PreparedImport
   fileSelection?: symbol
@@ -547,6 +704,14 @@ interface PendingRequest {
   cloudBackupUpload?: import('./cloud-backup-upload').PreparedMcpCloudBackupUpload
   cloudBackupControl?: PreparedMcpDeviceCloudBackupControl
   cloudBackupEndWaiting?: ReturnType<typeof import('./cloud-backup-upload').reviewMcpCloudBackupEndWaiting>
+  communitySubmission?: PreparedMcpCommunitySubmission
+  communityAction?: PreparedMcpCommunityAction
+  communityLfgChange?: McpLfgChangeReview
+  communityLfgRoom?: McpLfgRoomReview
+  onlineSetup?: McpOnlineSetupReview
+  onlineCommand?: McpOnlineCommandReview
+  onlineConnection?: McpOnlineConnectionReview
+  onlineManagement?: McpOnlineManagementReview
   feedbackReport?: McpFeedbackReportReview
   feedbackDiagnostics?: string
   feedbackAction?: McpFeedbackActionReview
@@ -565,12 +730,22 @@ export interface McpApproval {
   mapMode?: 'voronoi' | 'atlas'
   candidate?: { runId: number; hash: string }
   candidateDraftSave?: McpCandidateDraftSaveReview
-  creation?: { product: string; description?: string; targetWordCount?: number }
+  creation?: { product: string; description?: string; targetWordCount?: number; chatMode?: 'classic' | 'story-preview' }
   worldRevision?: { hash: string; sections?: string[] }
   format?: string
   view?: string
   search?: { query: string; kind?: string }
   metadata?: { title?: string; description?: string }
+  production?: { action: string; expectedStateRevision: number }
+  productBlocker?: ProductBlockerConsent
+  productResume?: ProductResumeConsent
+  productTaskEvidence?: ProductTaskEvidenceConsent
+  productQuality?: ProductQualityConsent
+  productPlaytest?: ProductPlaytestConsent
+  productPerformance?: ProductPerformanceConsent
+  productMedia?: ProductMediaConsent
+  ttrpgProductionOriginal?: TtrpgProductionOriginalConsent
+  ttrpgProductionRevision?: TtrpgProductionRevisionConsent
   derivation?: { worldName: string; publish: boolean; sourcePreviewHash: string }
   atlas?: AtlasConsent
   shortNovel?: ShortNovelConsent
@@ -654,6 +829,34 @@ export interface McpApproval {
   motion?: AdaptationActionConsent
   snapshot?: SnapshotConsent
   atlasPaint?: AtlasPaintConsent
+  productBrief?: ProductBriefConsent
+  productStart?: ProductStartConsent
+  productPublish?: ProductPublishConsent
+  productRuntime?: ProductRuntimeConsent
+  openWorldPlayer?: OpenWorldPlayerConsent
+  openWorldExperienceFeedback?: OpenWorldExperienceFeedbackConsent
+  openWorldCreator?: OpenWorldCreatorConsent
+  avgAction?: AvgActionConsent
+  avgAuthoring?: AvgAuthoringConsent
+  townPlayer?: TownPlayerConsent
+  adventurePlayer?: AdventurePlayerConsent
+  adventureAuthorReview?: AdventureAuthorReviewConsent
+  adventureContentRevision?: AdventureContentRevisionConsent
+  selectAdventureContentRevisionFile?: boolean
+  adventureVisual?: AdventureVisualConsent['review']
+  adventurePackage?: AdventurePackageConsent
+  townAuthoring?: TownAuthoringConsent
+  townBuild?: TownBuildConsent
+  chatAuthoring?: ChatAuthoringConsent
+  chatConsultation?: ChatConsultationConsent
+  chatBuild?: ChatBuildConsent
+  chatExperience?: ChatExperienceExportConsent
+  chatUpgrade?: ChatUpgradeConsent
+  chatPlayer?: ChatPlayerConsent
+  ttrpgOpen?: TtrpgOpenConsent
+  ttrpgScripted?: TtrpgScriptedConsent
+  ttrpgCampaignProposal?: TtrpgCampaignProposalConsent
+  ttrpgSave?: TtrpgSaveConsent
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   account?: McpAccountReview
   clientUpdate?: McpClientUpdateReview
@@ -681,6 +884,14 @@ export interface McpApproval {
   cloudBackupUpload?: import('./cloud-backup-upload').PreparedMcpCloudBackupUpload['review']
   cloudBackupControl?: PreparedMcpDeviceCloudBackupControl['review']
   cloudBackupEndWaiting?: ReturnType<typeof import('./cloud-backup-upload').reviewMcpCloudBackupEndWaiting>
+  communitySubmission?: PreparedMcpCommunitySubmission['review']
+  communityAction?: PreparedMcpCommunityAction['review']
+  communityLfgChange?: McpLfgChangeReview
+  communityLfgRoom?: McpLfgRoomReview
+  onlineSetup?: McpOnlineSetupReview
+  onlineCommand?: McpOnlineCommandReview
+  onlineConnection?: McpOnlineConnectionReview
+  onlineManagement?: McpOnlineManagementReview
   feedbackReport?: McpFeedbackReportReview
   feedbackDiagnostics?: string
   feedbackAction?: McpFeedbackActionReview
@@ -693,13 +904,13 @@ export interface McpApproval {
     | Omit<PreparedMcpDocument, 'file' | 'extracted' | 'fileHash'>
     | Omit<PreparedMcpDocumentOriginalRestore, 'file' | 'session' | 'archiveRevision'>
     | (Omit<PreparedMcpAtlasPaint, 'art' | 'oldArtHash'> & { image: string })
-    | Omit<PreparedMcpWorkspacePackage, 'pkg'>
-    | (Omit<PreparedMcpComicMedia, 'data'> & { image: Blob })
+    | Omit<PreparedMcpWorkspacePackage, 'pkg'> | (Omit<PreparedMcpComicMedia, 'data'> & { image: Blob }) | Omit<PreparedMcpAdventurePackage, 'candidate'>
+    | Omit<PreparedMcpAvgAuthorMedia, 'data'> | Omit<PreparedMcpCreatorMedia, 'data'>
     | (Omit<PreparedMcpMotionMedia, 'data'> & { media: Blob })
     | Omit<PreparedMcpMotionNovel, 'source'>
-    | PreparedMcpWorkCover
-    | Omit<PreparedMcpReferenceSource, 'plan'>
-    | Omit<PreparedMcpWorkshopPackage, 'bytes'>
+    | Omit<PreparedMcpAdventureContentRevision, 'revisions' | 'reviewed'>
+    | (Omit<PreparedMcpAdventureMediaReplacement, 'file' | 'revision'> & { image: Blob })
+    | PreparedMcpWorkCover | Omit<PreparedMcpReferenceSource, 'plan'> | Omit<PreparedMcpWorkshopPackage, 'bytes'> | PreparedMcpChatCard | PreparedMcpChatExperience
 }
 
 function modelPreview(model: McpApproval['model']): McpApproval['model'] {
@@ -707,7 +918,15 @@ function modelPreview(model: McpApproval['model']): McpApproval['model'] {
 }
 
 function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
-  if (file.kind === 'work-cover') return file
+  if (file.kind === 'work-cover' || file.kind === 'chat-card' || file.kind === 'chat-experience') return file
+  if (file.kind === 'adventure-content-revision') {
+    const { revisions: _revisions, reviewed: _reviewed, ...preview } = file
+    return preview
+  }
+  if (file.kind === 'adventure-media-replacement') {
+    const { file: image, revision: _revision, ...preview } = file
+    return { ...preview, image }
+  }
   if (file.kind === 'workshop-package') {
     const { bytes: _bytes, ...preview } = file
     return preview
@@ -760,6 +979,14 @@ function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
     const { source: _source, ...preview } = file
     return preview
   }
+  if (file.kind === 'adventure-package') {
+    const { candidate: _candidate, ...preview } = file
+    return preview
+  }
+  if (file.kind === 'avg-author-media' || file.kind === 'creator-media') {
+    const { data: _data, ...preview } = file
+    return preview
+  }
   const { original: _original, ...preview } = file
   return preview
 }
@@ -770,12 +997,27 @@ function issue(error: unknown): McpResult {
     : { state: 'failed', message: 'The native StoryForge action failed. Review the application for details.' }
 }
 
+export interface McpPerformanceLabActivity {
+  operationId: string
+  title: string
+  buildNumber: number
+  durationMs: number
+  progress: import('../product-production/in-app-browser-performance-lab').InAppBrowserPerformanceLabProgressV1 | null
+  stopping: boolean
+}
+
 export class McpApplication {
   private readonly pending = new Map<string, PendingRequest>()
+  private readonly creatorPreflights = new Map<string, McpOpenWorldCreatorPreflight>()
+  private readonly creatorCalibrationFailures = new Map<string, { productionId: number; buildId: number;
+    diagnostic: import('../open-world/creator-quality-calibration').TextOpenWorldCreatorCalibrationOutputFailureV1 }>()
   private readonly executing = new Set<string>()
   private readonly extensionToolWaits = new Map<string, { controller: AbortController; done: Promise<McpResult> }>()
   private readonly voiceActivities = new Map<string, Pick<ReturnType<typeof observeMcpVoice>, 'read' | 'stop'> & { done: Promise<void> }>()
   private longformVoiceCapture?: { transcript?: McpVoiceTranscript }
+  private performanceLab?: { activity: McpPerformanceLabActivity; controller: AbortController; done: Promise<McpResult> }
+  private readonly productMediaScans = new Map<string, { controller: AbortController; done: Promise<McpResult>;
+    progress: { completed: number; total: number } }>()
   private readonly attachments = new McpAttachments()
   private readonly cancellableRequests = new Map<string, { controller: AbortController; settled: Promise<void> }>()
   private readonly coverImageRequests = new Map<number, { controller: AbortController; settled: Promise<void> }>()
@@ -803,6 +1045,24 @@ export class McpApplication {
     try { await done } finally { this.voiceActivities.delete(id) }
   }
 
+  private approvedCreatorPreflight(operationId: string) {
+    const reviewed = this.creatorPreflights.get(operationId)
+    if (!reviewed) throw new McpActionError('conflict', 'Confirm the native model and budget in this authorized window before previewing a Build.')
+    return reviewed
+  }
+
+  private async readCreatorCalibrationFailure(owner: Awaited<ReturnType<typeof readAuthorizedWorkspace>>,
+    input: McpToolArguments['storyforge_open_world_creator_calibration_failure_read']) {
+    const retained = this.creatorCalibrationFailures.get(input.calibrationOperationId)
+    if (!retained || retained.productionId !== input.productionId || retained.buildId !== input.buildId
+      || retained.diagnostic.outputHash !== input.outputHash) throw mcpUnavailable()
+    const { requireOwnedCreatorBuild } = await import('./open-world-creator-build')
+    const build = await requireOwnedCreatorBuild(owner, input)
+    if (build.packageHash !== retained.diagnostic.buildPackageHash) throw mcpUnavailable()
+    const { serializeTextOpenWorldCreatorCalibrationFailuresV1 } = await import('../open-world/creator-quality-calibration')
+    const blob = new Blob([serializeTextOpenWorldCreatorCalibrationFailuresV1([retained.diagnostic])], { type: 'application/json;charset=utf-8' })
+    return { blob, buildNumber: build.buildNumber, contentHash: await hashMcpFile(blob, this.auth.signal) }
+  }
 
   private async withProseStream(action: (stream: Pick<UseAIStreamReturn, 'start'>) => Promise<McpResult>) {
     if (this.proseStreamActive) throw new McpActionError('conflict', 'This authorized window already has an active chapter task.')
@@ -811,6 +1071,68 @@ export class McpApplication {
     finally { this.proseStreamActive = false }
   }
 
+  private async withProductPerformanceLab(owner: Awaited<ReturnType<typeof readAuthorizedWorkspace>>,
+    input: McpToolArguments['storyforge_product_production_performance_start'], reviewed: ProductPerformanceConsent, operationId: string) {
+    if (this.performanceLab) throw new McpActionError('conflict', 'This window already has an active browser performance lab.')
+    const host = this.performanceSurface?.getHost()
+    if (!host?.isConnected) throw mcpUnavailable()
+    if (Date.now() + reviewed.durationMs >= this.auth.expiresAt) {
+      throw new McpActionError('conflict', 'Authorize the StoryForge window again to give the full browser measurement time to finish.')
+    }
+    const controller = new AbortController()
+    const revoke = () => controller.abort()
+    this.auth.signal.addEventListener('abort', revoke, { once: true })
+    if (this.auth.signal.aborted) revoke()
+    const activity: McpPerformanceLabActivity = { operationId, title: reviewed.title, buildNumber: reviewed.buildNumber,
+      durationMs: reviewed.durationMs, progress: null, stopping: false }
+    const done: Promise<McpResult> = Promise.resolve().then(async () => {
+      const { runMcpProductionPerformance, recoverMcpProductionPerformance } = await import('./production-quality')
+      try {
+        return await runMcpProductionPerformance(owner, { ...this.auth, signal: controller.signal }, input, reviewed, operationId, host, progress => {
+          active.activity = { ...active.activity, progress }
+          this.performanceSurface?.onActivity(active.activity)
+        })
+      } catch (error) {
+        if (!controller.signal.aborted || this.auth.signal.aborted) throw error
+        const actual = await recoverMcpProductionPerformance(await readAuthorizedWorkspace(this.auth), input, operationId)
+        return actual ? { state: 'committed', result: actual } : { state: 'cancelled' }
+      }
+    })
+    const active = { activity, controller, done }
+    this.performanceLab = active
+    this.performanceSurface?.onActivity(active.activity)
+    try { return await done }
+    finally {
+      this.auth.signal.removeEventListener('abort', revoke)
+      if (this.performanceLab === active) {
+        this.performanceLab = undefined
+        this.performanceSurface?.onActivity(null)
+      }
+    }
+  }
+
+  private async withProductMediaScan(owner: Awaited<ReturnType<typeof readAuthorizedWorkspace>>,
+    input: McpToolArguments['storyforge_product_production_media_verify'], reviewed: ProductMediaConsent, operationId: string) {
+    const controller = new AbortController()
+    const signal = AbortSignal.any([controller.signal, this.auth.signal])
+    const progress = { completed: 0, total: reviewed.assetCount }
+    const done = (async (): Promise<McpResult> => {
+      const { verifyMcpProductionMedia, recoverMcpProductionMedia } = await import('./production-quality')
+      try {
+        const result = await verifyMcpProductionMedia(owner, { ...this.auth, signal }, input, reviewed, operationId, completed => {
+          progress.completed = completed
+        })
+        return { state: 'committed', result }
+      } catch (error) {
+        if (!controller.signal.aborted || this.auth.signal.aborted) throw error
+        const actual = await recoverMcpProductionMedia(await readAuthorizedWorkspace(this.auth), input, operationId)
+        return actual ? { state: 'committed', result: actual } : { state: 'cancelled' }
+      }
+    })()
+    this.productMediaScans.set(operationId, { controller, done, progress })
+    try { return await done }
+    finally { this.productMediaScans.delete(operationId) }
+  }
 
   private atlasPaintCandidates?: McpAtlasPaintCandidates
   private styleCalibrationDrafts?: McpStyleCalibrationDrafts
@@ -832,14 +1154,22 @@ export class McpApplication {
     private readonly onFailure: (message: string) => void,
     private readonly navigate: (path: string, options?: { state: { onlineHandoffKey: string } }) => void | Promise<void>,
     private readonly proseStream: Pick<UseAIStreamReturn, 'start'>,
+    private readonly communityGallery?: CommunityGalleryReader,
     private readonly accountWindow?: ClientAccountWindow | null,
     private readonly updateBrowserToken?: string,
+    private readonly performanceSurface?: {
+      getHost: () => HTMLElement | null
+      onActivity: (activity: McpPerformanceLabActivity | null) => void
+    },
   ) {}
 
   dispose() {
+    this.performanceLab?.controller.abort()
     this.longformVoiceCapture = undefined
     for (const voice of this.voiceActivities.values()) voice.stop()
+    for (const scan of this.productMediaScans.values()) scan.controller.abort()
     this.pending.clear()
+    this.creatorCalibrationFailures.clear()
     this.attachments.clear()
     for (const request of this.cancellableRequests.values()) request.controller.abort()
     this.atlasPaintCandidates?.clear()
@@ -847,10 +1177,67 @@ export class McpApplication {
     this.publishApprovals()
   }
 
+  async readVisualApprovalImage(id: string, key: string) {
+    const pending = this.pending.get(id)
+    if (!pending || pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now()) throw mcpUnavailable()
+    const creatorAsset = pending.openWorldCreatorImages?.find(item => item.artifactKey === key)
+    const adventureAsset = pending.adventureVisual?.originals.find(item => item.assetKey === key)
+    if (!creatorAsset && !adventureAsset) throw mcpUnavailable()
+    const owner = await readAuthorizedWorkspace(this.auth)
+    const blob = adventureAsset
+      ? await (await import('./adventure-visual-review')).readMcpAdventureVisualImageBytes(owner, adventureAsset)
+      : await (await import('./open-world-creator-visual')).readMcpCreatorVisualImageBytes(owner, creatorAsset!)
+    assertMcpAuthorization(this.auth)
+    if (this.pending.get(id) !== pending) throw mcpUnavailable()
+    if (adventureAsset) pending.adventureImagesRead?.add(key)
+    return blob
+  }
 
+  async readAvgApprovalAudio(id: string) {
+    const pending = this.pending.get(id)
+    if (pending?.command.name !== 'storyforge_avg_authoring_media_candidate_stage'
+      || pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now() || this.executing.has(id)) throw mcpUnavailable()
+    const { previewMcpAvgMediaStage } = await import('./avg-media-stage')
+    const { action, review } = await previewMcpAvgMediaStage(await readAuthorizedWorkspace(this.auth), pending.command.args)
+    if (!action.prepareAudition || review.artifact.hash !== pending.avgAuthoring?.artifact?.hash) throw mcpUnavailable()
+    const { source, validate } = await action.prepareAudition()
+    assertMcpAuthorization(this.auth)
+    if (this.pending.get(id) !== pending || pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now()) throw mcpUnavailable()
+    pending.avgAudition = { validate }
+    return source
+  }
 
+  observeAvgApprovalAudio(id: string, proof: McpAvgAudioObservation | null) {
+    const audition = this.pending.get(id)?.avgAudition
+    if (!audition || this.executing.has(id) || this.auth.signal.aborted) return false
+    audition.observation = undefined
+    if (!proof) return false
+    try { audition.validate(proof) } catch { return false }
+    audition.observation = proof
+    return true
+  }
 
+  async readAvgMediaRecoveryApprovalOriginal(id: string, kind: 'voice' | 'image', requirementKey: string) {
+    const pending = this.pending.get(id)
+    if (!pending || (pending.command.name !== 'storyforge_avg_authoring_voice_recovery_prepare' && pending.command.name !== 'storyforge_avg_authoring_image_recovery_prepare')
+      || !pending.avgMediaRecovery
+      || pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now() || this.executing.has(id)) throw mcpUnavailable()
+    const { readMcpAvgMediaRecoveryOriginal } = await import('./avg-media-recovery')
+    const media = await readMcpAvgMediaRecoveryOriginal(await readAuthorizedWorkspace(this.auth), pending.command.args, kind, requirementKey)
+    await readAuthorizedWorkspace(this.auth)
+    if (this.pending.get(id) !== pending || pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now() || this.executing.has(id)) throw mcpUnavailable()
+    if (kind === 'image') pending.avgMediaRecovery.openedImages.add(requirementKey)
+    else pending.avgMediaRecovery.viewed.add(`voice:${requirementKey}`)
+    return media
+  }
 
+  observeAvgMediaRecoveryApprovalImage(id: string, requirementKey: string) {
+    const pending = this.pending.get(id)
+    if (!pending?.avgMediaRecovery?.openedImages.has(requirementKey) || pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now()
+      || this.executing.has(id) || this.auth.signal.aborted) return false
+    pending.avgMediaRecovery.viewed.add(`image:${requirementKey}`)
+    return true
+  }
 
   async addFeedbackImages(id: string, files: readonly File[]) {
     assertMcpAuthorization(this.auth)
@@ -878,17 +1265,25 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, libraryOpen, mapPath, model, appearance, account, clientUpdate, liveEditor, comparisonClipboard, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, workCoverImage, coverImageReview, candidateDraftSave, shortNovel, shortNovelAuthoring, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, importedAdaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, worldMapManual, worldMapRecovery, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, sharing, folderBinding, folderReviewPaths, folderProposedText, folderChapterDeletion, folderRestore, backupFolder, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, ttrpgCampaignProposal, libraryOpen, mapPath, model, appearance, account, clientUpdate, liveEditor, comparisonClipboard, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, workCoverImage, coverImageReview, candidateDraftSave, shortNovel, shortNovelAuthoring, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, importedAdaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, worldMapManual, worldMapRecovery, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, sharing, folderBinding, folderReviewPaths, folderProposedText, folderChapterDeletion, folderRestore, backupFolder, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages,
+      chatVisualModel, productBrief, productStart, productPublish, productRuntime, productBlocker,
+      productResume, productTaskEvidence, productQuality, productPlaytest, productPerformance, productMedia,
+      ttrpgProductionOriginal, ttrpgProductionRevision, openWorldPlayer, openWorldExperienceFeedback, openWorldCreator, avgAction,
+      avgAuthoring, adventurePlayer, adventureAuthorReview, adventureContentRevision, adventureVisual, adventurePackage,
+      townPlayer, townAuthoring, townBuild, chatAuthoring, chatConsultation, chatBuild,
+      chatExperience, chatUpgrade, chatPlayer, ttrpgOpen, ttrpgScripted, ttrpgSave,
+      communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       pastedImport: usesAuthorPastedText(command) || undefined,
       libraryOpen: libraryOpen && { destination: libraryOpen.destination,
         activeWorkTitle: libraryOpen.item.itemType === 'world' ? libraryOpen.row.work.title : undefined },
-      model: modelPreview(model ?? comicImageReview?.model),
+      model: modelPreview(model ?? chatVisualModel ?? comicImageReview?.model),
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
       candidate: 'candidateHash' in command.args && 'runId' in command.args ? { runId: command.args.runId, hash: command.args.candidateHash } : undefined,
       candidateDraftSave: candidateDraftSave?.review,
       creation: command.name === 'storyforge_workspace_create' ? {
         product: command.args.product, description: command.args.description, targetWordCount: command.args.targetWordCount,
+        chatMode: command.args.product === 'character-interaction' ? command.args.chatMode ?? 'classic' : undefined,
       } : undefined,
       worldRevision: 'revisionHash' in command.args ? {
         hash: command.args.revisionHash, sections: 'sections' in command.args ? command.args.sections : undefined,
@@ -898,6 +1293,18 @@ export class McpApplication {
       search: command.name === 'storyforge_workspace_search' ? { query: command.args.query, kind: command.args.kind } : undefined,
       metadata: command.name === 'storyforge_workspace_update_metadata'
         ? { title: command.args.title, description: command.args.description } : undefined,
+      production: command.name === 'storyforge_product_production_control'
+        ? { action: command.args.action, expectedStateRevision: command.args.expectedStateRevision } : undefined,
+      productBlocker,
+      productResume,
+      productTaskEvidence,
+      productQuality,
+      productPlaytest,
+      productPerformance,
+      productMedia,
+      openWorldExperienceFeedback,
+      ttrpgProductionOriginal,
+      ttrpgProductionRevision,
       derivation: command.name === 'storyforge_work_world_derive' ? {
         worldName: command.args.targetName ?? (target ? target + ' · 世界' : ''), publish: command.args.publish === true,
         sourcePreviewHash: command.args.sourcePreviewHash,
@@ -912,6 +1319,33 @@ export class McpApplication {
       authorText,
       snapshot,
       atlasPaint,
+      productBrief,
+      productStart,
+      productPublish,
+      productRuntime,
+      openWorldPlayer,
+      openWorldCreator,
+      avgAction,
+      avgAuthoring,
+      adventurePlayer,
+      adventureAuthorReview,
+      adventureContentRevision,
+      selectAdventureContentRevisionFile: command.name === 'storyforge_adventure_author_content_revise' && !command.args.revisions,
+      adventureVisual: adventureVisual?.review,
+      adventurePackage,
+      townPlayer,
+      townAuthoring,
+      townBuild,
+      chatAuthoring,
+      chatConsultation,
+      chatBuild,
+      chatExperience,
+      chatUpgrade,
+      chatPlayer,
+      ttrpgOpen,
+      ttrpgScripted,
+      ttrpgCampaignProposal,
+      ttrpgSave,
       outline,
       outlineGeneration,
       outlineBatch,
@@ -1011,6 +1445,14 @@ export class McpApplication {
       cloudBackupUpload: cloudBackupUpload?.review,
       cloudBackupControl: cloudBackupControl?.review,
       cloudBackupEndWaiting,
+      communitySubmission: communitySubmission?.review,
+      communityAction: communityAction?.review,
+      communityLfgChange,
+      communityLfgRoom,
+      onlineSetup,
+      onlineCommand,
+      onlineConnection,
+      onlineManagement,
       feedbackReport,
       feedbackDiagnostics,
       feedbackAction,
@@ -1033,11 +1475,21 @@ export class McpApplication {
         else assertMcpAuthorization(this.auth)
         return result
       }
-      const parsed = parseMcpTool(this.auth.capability, name, args, this.auth.product, this.auth.narrativePreview)
-      if (!parsed.ok) return { state: parsed.state, message: parsed.message }
-      const command = parsed.name === 'storyforge_operation_find'
-        ? { ok: true, name: 'storyforge_operation_get', args: { operationId: await this.findOperationIdByRequest(parsed.args) } } as const
-        : parsed
+      const command = parseMcpTool(this.auth.capability, name, args, this.auth.product, this.auth.narrativePreview)
+      if (!command.ok) return { state: command.state, message: command.message }
+      if (command.name === 'storyforge_operation_find') {
+        const operationId = await this.findOperationIdByRequest(command.args)
+        return this.dispatch('storyforge_operation_get', { operationId })
+      }
+      const managesOperation = command.name === 'storyforge_operation_get' || command.name === 'storyforge_operation_cancel'
+      if (this.auth.communityRecruitment && managesOperation) {
+        const { assertMcpCommunityRecruitmentAccess } = await import('./community-recruitment')
+        assertMcpCommunityRecruitmentAccess(this.auth)
+      }
+      if (this.auth.capability === 'device-community-works' && managesOperation) {
+        const { assertMcpCommunityDeviceAccount } = await import('./community-works')
+        await assertMcpCommunityDeviceAccount(this.auth)
+      }
       if (this.auth.product === 'independent.shortform' && (command.name === 'storyforge_operation_get' || command.name === 'storyforge_short_novel_expand')) {
         const receipt = await this.readTransitionReceipt(command)
         if (receipt) return receipt
@@ -2085,6 +2537,59 @@ export class McpApplication {
           result = { state: 'available', result: readMcpFeedback(this.auth, command.args.feedbackId) }
           break
         }
+        case 'storyforge_ttrpg_online_room_status': {
+          const { readMcpOnlineRoom } = await import('./online-room')
+          result = { state: 'available', result: await readMcpOnlineRoom(this.auth, command.args) }
+          break
+        }
+        case 'storyforge_ttrpg_online_room_events': {
+          const { readMcpOnlineRoomEvents } = await import('./online-room')
+          result = { state: 'available', result: await readMcpOnlineRoomEvents(this.auth, command.args) }
+          break
+        }
+        case 'storyforge_ttrpg_online_room_members': {
+          const { readMcpOnlineMembers } = await import('./online-room')
+          result = { state: 'available', result: await readMcpOnlineMembers(this.auth, command.args) }
+          break
+        }
+        case 'storyforge_community_lfg_discover': {
+          const { discoverMcpCommunityLfg } = await import('./community-recruitment')
+          result = { state: 'available', result: await discoverMcpCommunityLfg(this.auth, command.args) }
+          break
+        }
+        case 'storyforge_community_lfg_my_activity': {
+          const { readMcpCommunityLfgActivity } = await import('./community-recruitment')
+          result = { state: 'available', result: await readMcpCommunityLfgActivity(this.auth) }
+          break
+        }
+        case 'storyforge_community_lfg_host_status': {
+          const { readMcpCommunityLfgHost } = await import('./community-recruitment')
+          result = { state: 'available', result: await readMcpCommunityLfgHost(this.auth, command.args.postId) }
+          break
+        }
+        case 'storyforge_community_publications_list':
+        case 'storyforge_community_publication_get':
+        case 'storyforge_community_publication_contents':
+        case 'storyforge_community_publication_read': {
+          const { readMcpCommunityGallery } = await import('./community-gallery')
+          result = await readMcpCommunityGallery(this.auth, this.communityGallery, command)
+          break
+        }
+        case 'storyforge_community_work_preview': {
+          const { previewMcpCommunityWork } = await import('./community-works')
+          result = { state: 'available', result: await previewMcpCommunityWork(this.auth, command.args.selection) }
+          break
+        }
+        case 'storyforge_device_community_works_list': {
+          const { listMcpCommunitySubmissions } = await import('./community-works')
+          result = { state: 'available', result: await listMcpCommunitySubmissions(this.auth) }
+          break
+        }
+        case 'storyforge_device_community_works_get': {
+          const { getMcpCommunitySubmission } = await import('./community-works')
+          result = { state: 'available', result: await getMcpCommunitySubmission(this.auth, command.args.submissionId) }
+          break
+        }
         case 'storyforge_device_cloud_backup_status': {
           const { readMcpDeviceCloudBackupSettings } = await import('./device-cloud-backup')
           result = { state: 'available', result: await readMcpDeviceCloudBackupSettings(this.auth) }
@@ -2170,6 +2675,578 @@ export class McpApplication {
           result = { state: 'available', result: (await previewMcpNovelWorld(owner!, this.auth)).publicPreview }
           break
         }
+        case 'storyforge_product_permissions_get': {
+          const { readMcpProductPermissions } = await import('./product-permissions')
+          result = { state: 'available', result: readMcpProductPermissions(owner!) }
+          break
+        }
+        case 'storyforge_product_catalog_list': {
+          const { listMcpProductCatalog } = await import('./production')
+          result = { state: 'available', result: listMcpProductCatalog() }
+          break
+        }
+        case 'storyforge_product_production_source_list': {
+          const { listMcpProductSources } = await import('./production')
+          result = { state: 'available', result: await listMcpProductSources(owner!, this.auth, command.args) }
+          break
+        }
+        case 'storyforge_product_production_start_preview': {
+          const { readMcpProductionStart } = await import('./production')
+          result = { state: 'available', result: await readMcpProductionStart(owner!, command.args.productionId) }
+          break
+        }
+        case 'storyforge_product_production_progress': {
+          const { readMcpProductionProgress } = await import('./production')
+          result = { state: 'available', result: await readMcpProductionProgress(owner!, command.args) }
+          break
+        }
+        case 'storyforge_product_production_release_preview': {
+          const { previewMcpProductPublication } = await import('./production')
+          result = { state: 'available', result: await previewMcpProductPublication(owner!, command.args) }
+          break
+        }
+        case 'storyforge_product_runtime_list': {
+          const { listMcpRuntimes } = await import('./runtime')
+          result = { state: 'available', result: await listMcpRuntimes(owner!, command.args.beforeSessionId) }
+          break
+        }
+        case 'storyforge_product_runtime_get': {
+          const { readMcpRuntime } = await import('./runtime')
+          result = { state: 'available', result: await readMcpRuntime(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_avg_authoring_get': {
+          const { readMcpAvgDraft } = await import('./avg-authoring')
+          result = { state: 'available', result: (await readMcpAvgDraft(owner!)).summary }
+          break
+        }
+        case 'storyforge_avg_authoring_sound_get': {
+          const { readMcpAvgSoundDraft } = await import('./avg-authoring')
+          result = { state: 'available', result: await readMcpAvgSoundDraft(owner!) }
+          break
+        }
+        case 'storyforge_avg_authoring_voice_get': {
+          const { readMcpAvgVoiceDraft } = await import('./avg-authoring')
+          result = { state: 'available', result: await readMcpAvgVoiceDraft(owner!) }
+          break
+        }
+        case 'storyforge_avg_authoring_voice_recovery_options': {
+          const { readMcpAvgVoiceRecoveryOptions } = await import('./avg-media-recovery')
+          result = { state: 'available', result: await readMcpAvgVoiceRecoveryOptions(owner!, command.args) }
+          break
+        }
+        case 'storyforge_avg_authoring_image_recovery_options': {
+          const { readMcpAvgImageRecoveryOptions } = await import('./avg-media-recovery')
+          result = { state: 'available', result: await readMcpAvgImageRecoveryOptions(owner!, command.args) }
+          break
+        }
+        case 'storyforge_avg_authoring_media_list': {
+          const { listMcpAvgAuthorMedia } = await import('./avg-authoring-media')
+          result = { state: 'available', result: await listMcpAvgAuthorMedia(owner!, command.args.beforeId) }
+          break
+        }
+        case 'storyforge_avg_authoring_media_candidate_list': {
+          const { listMcpAvgMediaCandidates } = await import('./avg-media-candidates')
+          result = { state: 'available', result: await listMcpAvgMediaCandidates(owner!, command.args) }
+          break
+        }
+        case 'storyforge_avg_authoring_prototype_evidence': {
+          const { readMcpAvgPrototypeEvidence } = await import('./avg-prototype')
+          result = { state: 'available', result: await readMcpAvgPrototypeEvidence(owner!, command.args) }
+          break
+        }
+        case 'storyforge_avg_authoring_assembly_inputs': {
+          const { listMcpAvgAssemblyInputs } = await import('./avg-assembly-input')
+          result = { state: 'available', result: await listMcpAvgAssemblyInputs(owner!, command.args) }
+          break
+        }
+        case 'storyforge_avg_player_view': {
+          const { readMcpAvgPlayback } = await import('./avg-player')
+          result = { state: 'available', result: await readMcpAvgPlayback(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_avg_player_media_list': {
+          const { listMcpAvgMedia } = await import('./avg-media')
+          result = { state: 'available', result: await listMcpAvgMedia(owner!, command.args) }
+          break
+        }
+        case 'storyforge_avg_player_checkpoint_list': {
+          const { listMcpAvgCheckpoints } = await import('./avg-save-data')
+          result = { state: 'available', result: await listMcpAvgCheckpoints(owner!, command.args) }
+          break
+        }
+        case 'storyforge_avg_player_save_delete_preview': {
+          const { getMcpAvgSaveRemoval } = await import('./avg-save-data')
+          result = { state: 'available', result: (await getMcpAvgSaveRemoval(owner!, command.args.sessionId)).summary }
+          break
+        }
+        case 'storyforge_open_world_player_view': {
+          const { readMcpOpenWorldPlayer } = await import('./open-world-player')
+          result = { state: 'available', result: await readMcpOpenWorldPlayer(owner!, command.args) }
+          break
+        }
+        case 'storyforge_open_world_player_media_list': {
+          const { listMcpOpenWorldPlayerMedia } = await import('./open-world-player-media')
+          result = { state: 'available', result: await listMcpOpenWorldPlayerMedia(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_open_world_player_experience': {
+          const { readMcpOpenWorldExperience } = await import('./open-world-experience-feedback')
+          result = { state: 'available', result: await readMcpOpenWorldExperience(owner!, command.args) }
+          break
+        }
+        case 'storyforge_open_world_player_tutorial_get': {
+          const { readMcpOpenWorldTutorial } = await import('./open-world-tutorial')
+          result = { state: 'available', result: await readMcpOpenWorldTutorial(this.auth, command.args) }
+          break
+        }
+        case 'storyforge_open_world_player_pending': {
+          const { readMcpOpenWorldPending } = await import('./open-world-player')
+          result = { state: 'available', result: await readMcpOpenWorldPending(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_open_world_player_model_status': {
+          const { readMcpOpenWorldPlayerModelStatus } = await import('./open-world-player-model')
+          result = { state: 'available', result: await readMcpOpenWorldPlayerModelStatus(owner!, command.args) }
+          break
+        }
+        case 'storyforge_open_world_player_director_get': {
+          const { readMcpOpenWorldDirectorPreference } = await import('./open-world-director')
+          result = { state: 'available', result: await readMcpOpenWorldDirectorPreference(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_open_world_player_saves': {
+          const { listMcpOpenWorldSaves } = await import('./open-world-saves')
+          result = { state: 'available', result: await listMcpOpenWorldSaves(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_open_world_player_head_inspect': {
+          const { inspectMcpOpenWorldRuntimeHead } = await import('./open-world-saves')
+          result = { state: 'available', result: await inspectMcpOpenWorldRuntimeHead(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_open_world_player_checkpoint_list': {
+          const { listMcpOpenWorldCheckpoints } = await import('./open-world-saves')
+          result = { state: 'available', result: await listMcpOpenWorldCheckpoints(owner!, command.args) }
+          break
+        }
+        case 'storyforge_open_world_player_checkpoint_inspect': {
+          const { inspectMcpOpenWorldCheckpoint } = await import('./open-world-saves')
+          result = { state: 'available', result: await inspectMcpOpenWorldCheckpoint(owner!, command.args.sessionId, command.args.checkpointId) }
+          break
+        }
+        case 'storyforge_open_world_player_save_delete_preview': {
+          const { getMcpOpenWorldSaveDeletion } = await import('./open-world-saves')
+          result = { state: 'available', result: (await getMcpOpenWorldSaveDeletion(owner!, command.args.sessionId)).summary }
+          break
+        }
+        case 'storyforge_open_world_player_migration_preview': {
+          const { getMcpOpenWorldMigration } = await import('./open-world-migration')
+          result = { state: 'available', result: (await getMcpOpenWorldMigration(owner!, command.args)).preview }
+          break
+        }
+        case 'storyforge_open_world_creator_source_list': {
+          const { listMcpOpenWorldCreatorSources } = await import('./open-world-creator')
+          result = { state: 'available', result: await listMcpOpenWorldCreatorSources(owner!) }
+          break
+        }
+        case 'storyforge_open_world_creator_source_inspect': {
+          const { getMcpOpenWorldCreatorSource } = await import('./open-world-creator')
+          result = { state: 'available', result: await getMcpOpenWorldCreatorSource(owner!, command.args) }
+          break
+        }
+        case 'storyforge_open_world_creator_get': {
+          const { readLatestMcpOpenWorldCreator, readMcpOpenWorldCreator } = await import('./open-world-creator')
+          result = { state: 'available', result: command.args.conversationId === undefined ? await readLatestMcpOpenWorldCreator(owner!)
+            : (await readMcpOpenWorldCreator(owner!, command.args.conversationId)).summary }
+          break
+        }
+        case 'storyforge_open_world_creator_consultation_list': {
+          const { listMcpCreatorConsultations } = await import('./open-world-creator-consultation')
+          result = { state: 'available', result: await listMcpCreatorConsultations(owner!, command.args) }
+          break
+        }
+        case 'storyforge_open_world_creator_protagonists': {
+          const { listMcpOpenWorldCreatorProtagonists } = await import('./open-world-creator')
+          result = { state: 'available', result: await listMcpOpenWorldCreatorProtagonists(owner!, command.args.conversationId) }
+          break
+        }
+        case 'storyforge_open_world_creator_preflight': {
+          const { readMcpOpenWorldCreatorPreflight } = await import('./open-world-creator-plan')
+          result = { state: 'available', result: (await readMcpOpenWorldCreatorPreflight(owner!, command.args)).summary }
+          break
+        }
+        case 'storyforge_open_world_creator_plan_preview': {
+          const { previewMcpOpenWorldCreatorPlan } = await import('./open-world-creator-plan')
+          const plan = await previewMcpOpenWorldCreatorPlan(owner!, command.args, this.approvedCreatorPreflight(command.args.preflightOperationId))
+          result = { state: 'available', result: plan.result }
+          break
+        }
+        case 'storyforge_open_world_creator_artifacts': {
+          const { listMcpOpenWorldCreatorArtifacts } = await import('./open-world-creator-artifacts')
+          result = { state: 'available', result: await listMcpOpenWorldCreatorArtifacts(owner!, command.args) }
+          break
+        }
+        case 'storyforge_open_world_creator_task_evidence': {
+          const { listMcpOpenWorldCreatorTaskEvidence } = await import('./open-world-creator-artifacts')
+          result = { state: 'available', result: await listMcpOpenWorldCreatorTaskEvidence(owner!, command.args, this.auth.signal) }
+          break
+        }
+        case 'storyforge_open_world_creator_quality': {
+          const { readMcpOpenWorldCreatorQuality } = await import('./open-world-creator-release')
+          result = { state: 'available', result: (await readMcpOpenWorldCreatorQuality(owner!, command.args, this.auth.signal)).summary }
+          break
+        }
+        case 'storyforge_open_world_creator_calibration_preview': {
+          const { readMcpCreatorCalibrationPreview } = await import('./open-world-creator-quality')
+          result = { state: 'available', result: await readMcpCreatorCalibrationPreview(owner!, command.args) }
+          break
+        }
+        case 'storyforge_open_world_creator_release_preview': {
+          const { previewMcpCreatorPublication } = await import('./open-world-creator-release')
+          result = { state: 'available', result: await previewMcpCreatorPublication(owner!, command.args) }
+          break
+        }
+        case 'storyforge_open_world_creator_play_preview': {
+          const { readMcpCreatorPlayPreview } = await import('./open-world-creator-preview')
+          result = { state: 'available', result: await readMcpCreatorPlayPreview(owner!, command.args) }
+          break
+        }
+        case 'storyforge_open_world_creator_visual_review': {
+          const { readMcpCreatorVisualReview } = await import('./open-world-creator-visual')
+          result = { state: 'available', result: await readMcpCreatorVisualReview(owner!, command.args) }
+          break
+        }
+        case 'storyforge_open_world_creator_media_workspace': {
+          const { readMcpCreatorMediaWorkspace } = await import('./open-world-creator-media')
+          result = { state: 'available', result: await readMcpCreatorMediaWorkspace(owner!, command.args) }
+          break
+        }
+        case 'storyforge_open_world_creator_media_plan': {
+          const { previewMcpCreatorMediaPlan } = await import('./open-world-creator-media')
+          result = { state: 'available', result: await previewMcpCreatorMediaPlan(owner!, this.auth, command.args) }
+          break
+        }
+        case 'storyforge_open_world_creator_rebuild_preview': {
+          const { previewMcpCreatorRebuild } = await import('./open-world-creator-recovery')
+          result = { state: 'available', result: await previewMcpCreatorRebuild(owner!, command.args) }
+          break
+        }
+        case 'storyforge_open_world_creator_paused_options': {
+          const { readMcpCreatorPausedOptions } = await import('./open-world-creator-pause')
+          result = { state: 'available', result: await readMcpCreatorPausedOptions(owner!, command.args) }
+          break
+        }
+        case 'storyforge_open_world_creator_edit_target': {
+          const { readMcpCreatorEditTarget } = await import('./open-world-creator-edit')
+          result = { state: 'available', result: await readMcpCreatorEditTarget(owner!, command.args) }
+          break
+        }
+        case 'storyforge_open_world_creator_edit_state': {
+          const { readMcpCreatorEditState } = await import('./open-world-creator-edit')
+          result = { state: 'available', result: await readMcpCreatorEditState(owner!, command.args) }
+          break
+        }
+        case 'storyforge_adventure_author_review_list': {
+          const { listMcpAdventureAuthorReview } = await import('./adventure-author-review')
+          result = { state: 'available', result: await listMcpAdventureAuthorReview(owner!, command.args) }
+          break
+        }
+        case 'storyforge_adventure_author_visual_review': {
+          const { readMcpAdventureVisualReview } = await import('./adventure-visual-review')
+          result = { state: 'available', result: await readMcpAdventureVisualReview(owner!, command.args) }
+          break
+        }
+        case 'storyforge_adventure_player_view': {
+          const { getMcpAdventurePlayer } = await import('./adventure-player')
+          result = { state: 'available', result: await getMcpAdventurePlayer(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_adventure_player_map': {
+          const { getMcpAdventureMap } = await import('./adventure-save-data')
+          result = { state: 'available', result: await getMcpAdventureMap(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_adventure_player_media_list': {
+          const { listMcpAdventureMedia } = await import('./adventure-save-data')
+          result = { state: 'available', result: await listMcpAdventureMedia(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_adventure_player_checkpoint_list': {
+          const { listMcpAdventureCheckpoints } = await import('./adventure-save-data')
+          result = { state: 'available', result: await listMcpAdventureCheckpoints(owner!, command.args) }
+          break
+        }
+        case 'storyforge_adventure_player_checkpoint_inspect': {
+          const { inspectMcpAdventureCheckpoint } = await import('./adventure-save-data')
+          result = { state: 'available', result: (await inspectMcpAdventureCheckpoint(owner!, command.args)).summary }
+          break
+        }
+        case 'storyforge_adventure_player_save_delete_preview': {
+          const { getMcpAdventureSaveRemoval } = await import('./adventure-save-data')
+          result = { state: 'available', result: (await getMcpAdventureSaveRemoval(owner!, command.args.sessionId)).summary }
+          break
+        }
+        case 'storyforge_adventure_player_model_list': {
+          const { listMcpAdventureModels } = await import('./adventure-model')
+          result = { state: 'available', result: await listMcpAdventureModels(owner!, command.args) }
+          break
+        }
+        case 'storyforge_adventure_player_model_get': {
+          const { getMcpAdventureModel } = await import('./adventure-model')
+          result = await getMcpAdventureModel(owner!, command.args)
+          break
+        }
+        case 'storyforge_adventure_package_list': {
+          const { listMcpAdventurePackages } = await import('./adventure-package')
+          result = { state: 'available', result: await listMcpAdventurePackages(owner!, command.args) }
+          break
+        }
+        case 'storyforge_adventure_package_delete_preview': {
+          const { getMcpAdventurePackageRemoval } = await import('./adventure-package')
+          result = { state: 'available', result: await getMcpAdventurePackageRemoval(owner!, command.args.releaseId) }
+          break
+        }
+        case 'storyforge_ttrpg_design_list': {
+          const { listMcpTtrpgDesigns } = await import('./ttrpg-design')
+          result = { state: 'available', result: await listMcpTtrpgDesigns(owner!, command.args.runId) }
+          break
+        }
+        case 'storyforge_ttrpg_authoring_get': {
+          const { readMcpTtrpgDraft } = await import('./ttrpg-authoring')
+          result = { state: 'available', result: (await readMcpTtrpgDraft(owner!)).current }
+          break
+        }
+        case 'storyforge_town_authoring_get': {
+          const { readMcpTownDraft } = await import('./town-authoring')
+          result = { state: 'available', result: (await readMcpTownDraft(owner!)).summary }
+          break
+        }
+        case 'storyforge_chat_authoring_get': {
+          const { readMcpChatAuthoring } = await import('./chat-authoring')
+          result = { state: 'available', result: (await readMcpChatAuthoring(owner!)).summary }
+          break
+        }
+        case 'storyforge_chat_authoring_source_run_get': {
+          const { getMcpChatSourceRun } = await import('./chat-source-authoring')
+          result = await getMcpChatSourceRun(owner!, command.args.task, command.args.runId)
+          break
+        }
+        case 'storyforge_chat_authoring_consult_get': {
+          const { getMcpChatConsultation } = await import('./chat-consultation')
+          result = await getMcpChatConsultation(owner!, command.args.runId)
+          break
+        }
+        case 'storyforge_chat_author_build_get': {
+          const { getMcpChatAuthorBuild } = await import('./chat-author-build')
+          result = { state: 'available', result: await getMcpChatAuthorBuild(owner!, command.args.productionId) }
+          break
+        }
+        case 'storyforge_town_authoring_consult_get': {
+          const { getMcpTownConsult } = await import('./town-consultation')
+          result = { state: 'available', result: (await getMcpTownConsult(owner!, command.args.runId)).result }
+          break
+        }
+        case 'storyforge_town_author_build_get': {
+          const { getMcpTownAuthorBuild } = await import('./town-author-build')
+          result = { state: 'available', result: await getMcpTownAuthorBuild(owner!, command.args.productionId) }
+          break
+        }
+        case 'storyforge_town_player_view': {
+          const { readMcpTownView } = await import('./town-player')
+          result = { state: 'available', result: await readMcpTownView(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_town_player_checkpoint_list': {
+          const { listMcpTownCheckpoints } = await import('./town-player')
+          result = { state: 'available', result: await listMcpTownCheckpoints(owner!, command.args) }
+          break
+        }
+        case 'storyforge_town_player_save_delete_preview': {
+          const { getMcpTownSaveRemoval } = await import('./town-save-data')
+          result = { state: 'available', result: (await getMcpTownSaveRemoval(owner!, command.args.sessionId)).summary }
+          break
+        }
+        case 'storyforge_town_player_media_list': {
+          const { listMcpTownMedia } = await import('./town-save-data')
+          result = { state: 'available', result: await listMcpTownMedia(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_town_player_reply_get': {
+          const { getMcpTownReply } = await import('./town-conversation')
+          result = await getMcpTownReply(owner!, command.args.sessionId, command.args.runId)
+          break
+        }
+        case 'storyforge_town_player_director_get': {
+          const { getMcpTownDirector } = await import('./town-director')
+          result = await getMcpTownDirector(owner!, command.args.sessionId, command.args.runId)
+          break
+        }
+        case 'storyforge_chat_player_view': {
+          const { readMcpChatPlayer } = await import('./chat-player')
+          result = { state: 'available', result: await readMcpChatPlayer(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_chat_player_upgrade_preview': {
+          const { getMcpChatUpgrade } = await import('./chat-upgrade')
+          result = { state: 'available', result: await getMcpChatUpgrade(owner!, command.args) }
+          break
+        }
+        case 'storyforge_chat_player_draft_get': {
+          const { getMcpChatDraft } = await import('./chat-draft')
+          result = { state: 'available', result: await getMcpChatDraft(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_chat_player_checkpoint_list': {
+          const { listMcpChatCheckpoints } = await import('./chat-player')
+          result = { state: 'available', result: await listMcpChatCheckpoints(owner!, command.args) }
+          break
+        }
+        case 'storyforge_chat_player_reply_get': {
+          const { getMcpChatReply } = await import('./chat-reply')
+          result = await getMcpChatReply(owner!, command.args.sessionId, command.args.runId)
+          break
+        }
+        case 'storyforge_chat_player_narrative_get': {
+          const { getMcpChatNarrative } = await import('./chat-narrative')
+          result = await getMcpChatNarrative(owner!, command.args.sessionId, command.args.runId)
+          break
+        }
+        case 'storyforge_chat_player_records_list': {
+          const { listMcpChatRecords } = await import('./chat-records')
+          result = { state: 'available', result: await listMcpChatRecords(owner!, command.args) }
+          break
+        }
+        case 'storyforge_chat_player_memory_run_get': {
+          const { getMcpChatMemoryRun } = await import('./chat-memory-model')
+          result = await getMcpChatMemoryRun(owner!, command.args.sessionId, command.args.runId)
+          break
+        }
+        case 'storyforge_chat_player_scene_get': {
+          const { getMcpChatScene } = await import('./chat-scenes')
+          result = { state: 'available', result: await getMcpChatScene(owner!, command.args) }
+          break
+        }
+        case 'storyforge_chat_player_save_delete_preview': {
+          const { getMcpChatSaveRemoval } = await import('./chat-saves')
+          result = { state: 'available', result: (await getMcpChatSaveRemoval(owner!, command.args.sessionId)).summary }
+          break
+        }
+        case 'storyforge_chat_player_media_list': {
+          const { listMcpChatMedia } = await import('./chat-media')
+          result = { state: 'available', result: await listMcpChatMedia(owner!, command.args) }
+          break
+        }
+        case 'storyforge_chat_player_media_preview': {
+          const { previewMcpChatVisuals } = await import('./chat-visuals')
+          result = { state: 'available', result: await previewMcpChatVisuals(owner!, command.args) }
+          break
+        }
+        case 'storyforge_chat_player_voice_get': {
+          const { getMcpChatVoice } = await import('./chat-voice')
+          result = { state: 'available', result: await getMcpChatVoice(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_chat_player_voice_session_get': {
+          const { getMcpChatVoiceSession } = await import('./chat-live-voice')
+          result = { state: 'available', result: await getMcpChatVoiceSession(this.auth, owner!, command.args) }
+          break
+        }
+        case 'storyforge_ttrpg_scripted_table_catalog': {
+          const { readMcpScriptedTableCatalog } = await import('./ttrpg-scripted')
+          result = { state: 'available', result: await readMcpScriptedTableCatalog(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_ttrpg_scripted_kp_get': {
+          const { getMcpScriptedKp } = await import('./ttrpg-scripted-kp')
+          result = await getMcpScriptedKp(owner!, command.args)
+          break
+        }
+        case 'storyforge_ttrpg_scripted_decision_get': {
+          const { getMcpScriptedDecision } = await import('./ttrpg-scripted-decision')
+          result = await getMcpScriptedDecision(owner!, this.auth, command.args)
+          break
+        }
+        case 'storyforge_ttrpg_scripted_continuation_options': {
+          const { listMcpScriptedContinuationReleases } = await import('./ttrpg-scripted-continuation')
+          result = { state: 'available', result: await listMcpScriptedContinuationReleases(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_ttrpg_open_table_catalog': {
+          const { listMcpTtrpgOpenSeats } = await import('./ttrpg-open')
+          result = { state: 'available', result: await listMcpTtrpgOpenSeats(owner!, command.args.sessionId) }
+          break
+        }
+        case 'storyforge_ttrpg_open_checkpoint_list': {
+          const { listMcpTtrpgCheckpoints } = await import('./ttrpg-saves')
+          result = { state: 'available', result: await listMcpTtrpgCheckpoints(owner!, command.args) }
+          break
+        }
+        case 'storyforge_product_production_list': {
+          const { listMcpProductions } = await import('./production')
+          result = { state: 'available', result: await listMcpProductions(owner!, command.args) }
+          break
+        }
+        case 'storyforge_product_production_get': {
+          const { readMcpProduction } = await import('./production')
+          result = { state: 'available', result: await readMcpProduction(owner!, command.args.productionId) }
+          break
+        }
+        case 'storyforge_product_production_blocker_options': {
+          const { readMcpProductionBlocker } = await import('./production-blocker')
+          result = { state: 'available', result: await readMcpProductionBlocker(owner!, command.args) }
+          break
+        }
+        case 'storyforge_product_production_paused_get': {
+          const { readMcpProductionPausedOptions } = await import('./production-pause')
+          result = { state: 'available', result: await readMcpProductionPausedOptions(owner!, command.args) }
+          break
+        }
+        case 'storyforge_product_production_task_evidence': {
+          const { listMcpProductionTaskEvidence } = await import('./production-evidence')
+          result = { state: 'available', result: await listMcpProductionTaskEvidence(owner!, command.args, this.auth.signal) }
+          break
+        }
+        case 'storyforge_product_production_quality': {
+          const { listMcpProductionQuality } = await import('./production-quality')
+          result = { state: 'available', result: await listMcpProductionQuality(owner!, command.args) }
+          break
+        }
+        case 'storyforge_product_production_repair_candidates': {
+          const { readMcpProductionRepairCandidates } = await import('./production-blocker')
+          result = { state: 'available', result: await readMcpProductionRepairCandidates(owner!, command.args) }
+          break
+        }
+        case 'storyforge_ttrpg_campaign_proposals_options': {
+          const { readMcpTtrpgCampaignProposalOptions } = await import('./ttrpg-campaign-proposals')
+          result = { state: 'available', result: await readMcpTtrpgCampaignProposalOptions(owner!, command.args.productionId) }
+          break
+        }
+        case 'storyforge_ttrpg_campaign_proposals_get': {
+          const { getMcpTtrpgCampaignProposalRun } = await import('./ttrpg-campaign-proposals')
+          result = await getMcpTtrpgCampaignProposalRun(owner!, this.auth, command.args)
+          break
+        }
+        case 'storyforge_ttrpg_production_original_options': {
+          const { readMcpTtrpgOriginalOptions } = await import('./ttrpg-production-original')
+          result = { state: 'available', result: await readMcpTtrpgOriginalOptions(owner!, command.args) }
+          break
+        }
+        case 'storyforge_ttrpg_production_revision_options': {
+          const { readMcpTtrpgRevisionOptions } = await import('./ttrpg-production-revision')
+          result = { state: 'available', result: await readMcpTtrpgRevisionOptions(owner!, command.args) }
+          break
+        }
+        case 'storyforge_ttrpg_production_revision_preview': {
+          const { previewMcpTtrpgRevision } = await import('./ttrpg-production-revision')
+          result = { state: 'available', result: await previewMcpTtrpgRevision(owner!, command.args) }
+          break
+        }
+        case 'storyforge_product_release_list': {
+          const { listMcpProductReleases } = await import('./production')
+          result = { state: 'available', result: await listMcpProductReleases(owner!, command.args) }
+          break
+        }
         case 'storyforge_world_release_list': {
           const { listMcpWorldReleases } = await import('./world-release')
           result = { state: 'available', result: await listMcpWorldReleases(owner!, this.auth, command.args.beforeVersion) }
@@ -2240,7 +3317,16 @@ export class McpApplication {
       const native = await findMcpUsageClear(this.auth, id)
       if (native) return { state: 'committed', operationId: id, result: native }
     }
-    throw mcpUnavailable()
+    if (!this.auth.onlineRoom?.memberId) throw mcpUnavailable()
+    const { readMcpOnlineRoomSetupScope, recoverMcpOnlineOperation } = await import('./online-room')
+    const owner = await readMcpOnlineRoomSetupScope(this.auth)
+    const setup = owner && await readMcpOnlineRoomSetupReceipt(id, owner)
+    if (!setup || setup.nativeOnlineRoom?.kind !== 'setup') throw mcpUnavailable()
+    const actual = await recoverMcpOnlineOperation(this.auth, setup.nativeOnlineRoom).catch(() => undefined)
+    if (!actual) throw mcpUnavailable()
+    if (setup.state !== 'committed') await updateMcpReceipt({ id, scopeKey: setup.scopeKey, expectedState: setup.state,
+      patch: { state: 'committed', result: actual, message: undefined } })
+    return { state: 'committed', operationId: id, result: actual }
   }
 
   private async findOperationIdByRequest({ toolName, originalRequestKey }: McpToolArguments['storyforge_operation_find']) {
@@ -2253,7 +3339,12 @@ export class McpApplication {
     }
 
     const name = isWorkshop ? workshopCopy : toolName
-    const row = await readMcpReceiptByRequest(this.auth.scopeKey, name, originalRequestKey)
+    let scopeKey = this.auth.scopeKey
+    if (this.auth.onlineRoom && (name === 'storyforge_ttrpg_online_room_command' || name === 'storyforge_ttrpg_online_room_manage')) {
+      const { readMcpOnlineRoomJournalScope } = await import('./online-room')
+      scopeKey = await readMcpOnlineRoomJournalScope(this.auth, undefined, true) ?? scopeKey
+    }
+    const row = await readMcpReceiptByRequest(scopeKey, name, originalRequestKey)
     if (!row || (isWorkshop && row.inputHash !== await hashCanonicalValue({ requestKey: originalRequestKey, toolName }))) {
       throw mcpUnavailable()
     }
@@ -2261,14 +3352,15 @@ export class McpApplication {
   }
 
   private async findOperation(id: string) {
-    const row = await readMcpReceiptForStatus(this.auth.scopeKey, id)
-    if (!row || row.nativeCommunityReceipt || !isProjectMcpTool(row.name)) return undefined
-    if (row.name === 'storyforge_extension_publication_apply' && row.nativeExtensionOwner === 'work') return undefined
-    if (row.name === 'storyforge_workspace_section_open') {
-      const { COMMUNITY_SECTION_ID } = await import('./project-sections')
-      const retiredInput = { requestKey: row.requestKey, sectionId: COMMUNITY_SECTION_ID }
-      if (row.inputHash === await hashCanonicalValue(retiredInput)) return undefined
-    }
+    const inWindow = await readMcpReceiptForStatus(this.auth.scopeKey, id)
+    if (inWindow && !isProjectMcpTool(inWindow.name)) return undefined
+    if (!this.auth.onlineRoom || (inWindow?.name === 'storyforge_ttrpg_online_room_connection' &&
+      inWindow.state === 'completed' && (inWindow.result as { state?: string } | undefined)?.state === 'left')) return inWindow
+    const { isMcpRoomAcceptance, readMcpOnlineRoomJournalScope } = await import('./online-room')
+    const seatKey = inWindow ? undefined : await readMcpOnlineRoomJournalScope(this.auth, undefined, true)
+    const row = inWindow ?? (seatKey ? await readMcpReceiptForStatus(seatKey, id) : undefined)
+    if (row && !isProjectMcpTool(row.name)) return undefined
+    if (row) await readMcpOnlineRoomJournalScope(this.auth, undefined, isMcpRoomAcceptance(row.nativeOnlineRoom))
     return row
   }
 
@@ -2326,6 +3418,12 @@ export class McpApplication {
     if (row.state === 'running' && voice) {
       return { ...result, result: voice.read() }
     }
+    const performance = this.performanceLab?.activity
+    if (row.name === 'storyforge_product_production_performance_start' && row.state === 'running' && performance?.operationId === row.id) {
+      return { ...result, result: performance }
+    }
+    const mediaScan = this.productMediaScans.get(row.id)
+    if (row.state === 'running' && mediaScan) return { ...result, result: { progress: mediaScan.progress } }
     const editsNotes = row.name === 'storyforge_work_note_change'
     const changesChapterStatus = row.name === 'storyforge_work_chapter_status_change'
     const changesChapterPerspective = row.name === 'storyforge_work_chapter_perspective_change'
@@ -2414,10 +3512,35 @@ export class McpApplication {
       }
       return result
     }
+    if (row.nativeOnlineRoom && (row.state === 'running' || row.state === 'needs_verification')) {
+      if (this.executing.has(row.id)) return result
+      const { recoverMcpOnlineOperation } = await import('./online-room')
+      const actual = await recoverMcpOnlineOperation(this.auth, row.nativeOnlineRoom).catch(() => undefined)
+      assertMcpAuthorization(this.auth)
+      if (!actual) return { ...result, state: 'needs_verification' }
+      const confirmed = await updateMcpReceipt({ scopeKey: row.scopeKey, id: row.id, expectedState: row.state,
+        patch: { state: 'committed', result: actual, message: undefined } })
+      return confirmed ? mcpReceiptResult(confirmed) : result
+    }
+    if (row.nativeLfgRoom && row.state === 'completed' && row.result) {
+      const { readMcpLfgPreparedRoomResult } = await import('./community-recruitment')
+      return { ...result, result: readMcpLfgPreparedRoomResult(this.auth, row.result) }
+    }
     if (row.nativeFeedback) {
       if (this.executing.has(row.id)) return result
       const { inspectMcpFeedbackReceipt } = await import('./feedback')
       return inspectMcpFeedbackReceipt(this.auth, row.id)
+    }
+    if (row.nativeCommunityReceipt) {
+      const { assertMcpCommunityReceiptAccount, recoverMcpCommunityReceipt } = await import('./community-works')
+      await assertMcpCommunityReceiptAccount(this.auth, row.nativeCommunityReceipt)
+      if (this.executing.has(row.id) || !['running', 'needs_verification'].includes(row.state)) return result
+      const actual = await recoverMcpCommunityReceipt(this.auth, row.nativeCommunityReceipt).catch(() => undefined)
+      await assertMcpCommunityReceiptAccount(this.auth, row.nativeCommunityReceipt)
+      if (!actual) return { state: 'needs_verification', operationId: row.id, message: 'Check the original community result in StoryForge.' }
+      const recovered = await updateMcpReceipt({ scopeKey: this.auth.scopeKey, id: row.id, expectedState: row.state,
+        patch: { state: 'committed', result: actual, message: undefined } })
+      return recovered ? mcpReceiptResult(recovered) : result
     }
     if ((row.name === 'storyforge_work_outline_chunked_start' || row.name === 'storyforge_work_outline_chunked_change')
       && ['running', 'needs_verification'].includes(row.state)) {
@@ -2517,9 +3640,9 @@ export class McpApplication {
       if (row.state === 'running') return { state: 'needs_verification', operationId: row.id, message: 'No verified Workshop tool run was found.' }
       return result
     }
-    if (row.name === 'storyforge_extension_publication_apply' && row.nativeExtensionOwner === 'world' && row.state !== 'awaiting_author') {
+    if (row.name === 'storyforge_extension_publication_apply' && row.nativeExtensionOwner && row.state !== 'awaiting_author') {
       const { readMcpExtensionPublicationReceipt } = await import('./workshop-publication')
-      const actual = await readMcpExtensionPublicationReceipt(this.auth, row.id)
+      const actual = await readMcpExtensionPublicationReceipt(this.auth, row.nativeExtensionOwner, row.id)
       if (actual) return { state: actual.changed ? 'committed' : 'completed', operationId: row.id, result: actual }
       if (row.state === 'running' && !this.executing.has(row.id)) {
         return { state: 'needs_verification', operationId: row.id, message: 'No committed Workshop contribution was found.' }
@@ -3335,6 +4458,17 @@ export class McpApplication {
       const result = await recoverMcpMotionGeneration(await readAuthorizedWorkspace(this.auth), row.nativeRunId)
       return { ...result, operationId: row.id }
     }
+    if (row.nativeProductionId && row.nativeBuildId && (row.name === 'storyforge_product_production_run' || row.name === 'storyforge_open_world_creator_run')
+      && ['running', 'needs_verification'].includes(row.state)) {
+      const { readMcpProductionProgress } = await import('./production')
+      const native = await readMcpProductionProgress(await readAuthorizedWorkspace(this.auth), {
+        productionId: row.nativeProductionId, buildId: row.nativeBuildId,
+      }).catch(() => undefined)
+      if (native) return this.executing.has(row.id) ? { ...result, result: native } : {
+        state: 'needs_verification', operationId: row.id, result: native,
+        message: 'Read the native Build projection before requesting any continuation.',
+      }
+    }
     const verifyTemporaryPaint = row.nativeAtlasPaintTemporary && row.state === 'committed'
     if ((!verifyTemporaryPaint && !['running', 'needs_verification'].includes(row.state)) || this.executing.has(row.id)) return result
     if (row.name === 'storyforge_world_map_paint_cache_clear' && row.nativeAtlasPaintTarget) {
@@ -3694,6 +4828,751 @@ export class McpApplication {
       const native = await recoverMcpWorldviewEnd(await readAuthorizedWorkspace(this.auth), row.nativeRunId, row.id)
       if (native) return { ...native, operationId: row.id }
     }
+    if (row.name === 'storyforge_product_production_brief_save') {
+      const { recoverMcpProductionBrief } = await import('./production')
+      const native = await recoverMcpProductionBrief(await readAuthorizedWorkspace(this.auth), row.id, row.nativeProductionId)
+      if (native) return { ...native, operationId: row.id }
+    }
+    if (row.name === 'storyforge_product_permissions_set' && !this.executing.has(row.id)) {
+      const { recoverMcpProductPermission } = await import('./product-permissions')
+      const result = await recoverMcpProductPermission(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', operationId: row.id, result }
+    }
+    if (row.nativeProductionId && row.name === 'storyforge_product_production_authorize') {
+      const { recoverMcpProductionStart } = await import('./production')
+      const native = await recoverMcpProductionStart(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.id)
+      if (native) return { ...native, operationId: row.id }
+    }
+    if (row.nativeProductionId && row.name === 'storyforge_product_production_publish') {
+      const { recoverMcpProductPublication } = await import('./production')
+      const native = await recoverMcpProductPublication(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.id)
+      if (native) return { ...native, operationId: row.id }
+    }
+    if (row.nativeProductionId && row.nativeBuildId && row.name === 'storyforge_open_world_creator_publish') {
+      const { recoverMcpProductPublication } = await import('./production')
+      const native = await recoverMcpProductPublication(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.id, row.nativeBuildId)
+      if (native) return { ...native, operationId: row.id }
+    }
+    if (row.nativeProductionId && row.nativeBuildId && row.name === 'storyforge_open_world_creator_quality_change') {
+      const { recoverMcpCreatorQualityChange } = await import('./open-world-creator-quality')
+      const native = await recoverMcpCreatorQualityChange(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.nativeBuildId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeProductionId && row.nativeBuildId && row.name === 'storyforge_open_world_creator_play') {
+      const { recoverMcpCreatorPreviewPlay } = await import('./open-world-creator-preview')
+      const native = await recoverMcpCreatorPreviewPlay(await readAuthorizedWorkspace(this.auth), {
+        productionId: row.nativeProductionId, buildId: row.nativeBuildId,
+      }, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeProductionId && row.nativeBuildId && row.name === 'storyforge_open_world_creator_visual_confirm') {
+      const { recoverMcpCreatorVisualConfirmation } = await import('./open-world-creator-visual')
+      const native = await recoverMcpCreatorVisualConfirmation(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.nativeBuildId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_open_world_creator_media_stage' && !this.executing.has(row.id)) {
+      const { recoverMcpCreatorMediaStage } = await import('./open-world-creator-media')
+      const native = await recoverMcpCreatorMediaStage(await readAuthorizedWorkspace(this.auth), row)
+      if (native) {
+        const { blobObjectId: _blobId, ...result } = native
+        return { state: 'committed', operationId: row.id, result }
+      }
+    }
+    if (row.nativeProductionId && row.nativeBuildId && row.name === 'storyforge_open_world_creator_media_start') {
+      const { recoverMcpCreatorMediaStart } = await import('./open-world-creator-media')
+      const native = await recoverMcpCreatorMediaStart(await readAuthorizedWorkspace(this.auth), {
+        productionId: row.nativeProductionId, buildId: row.nativeBuildId,
+      }, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeProductionId && row.nativeBuildId && row.name === 'storyforge_open_world_creator_rebuild') {
+      const { recoverMcpCreatorRebuild } = await import('./open-world-creator-recovery')
+      const native = await recoverMcpCreatorRebuild(await readAuthorizedWorkspace(this.auth), {
+        productionId: row.nativeProductionId, buildId: row.nativeBuildId,
+      }, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeProductionId && row.nativeBuildId && row.name === 'storyforge_open_world_creator_resume') {
+      const { recoverMcpCreatorResume } = await import('./open-world-creator-pause')
+      const native = await recoverMcpCreatorResume(await readAuthorizedWorkspace(this.auth), {
+        productionId: row.nativeProductionId, buildId: row.nativeBuildId,
+      }, row.id)
+      if (native) return native
+    }
+    if (row.nativeProductionId && row.nativeBuildId && row.nativeRunId
+      && (row.name === 'storyforge_open_world_creator_edit_generate' || row.name === 'storyforge_open_world_creator_edit_control')
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { readMcpCreatorEditState, recoverMcpCreatorEditIntakeClosure } = await import('./open-world-creator-edit')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const exact = {
+        productionId: row.nativeProductionId, buildId: row.nativeBuildId, runId: row.nativeRunId,
+      }
+      if (row.nativeCreatorEditIntakeClosure && row.name === 'storyforge_open_world_creator_edit_control') {
+        const terminal = await recoverMcpCreatorEditIntakeClosure(owner, exact, row.nativeCreatorEditIntakeClosure)
+        if (terminal) return { ...terminal, operationId: row.id }
+      }
+      const result = await readMcpCreatorEditState(owner, exact)
+      return { state: row.name === 'storyforge_open_world_creator_edit_generate' && result.candidateHash ? 'candidate_ready' : 'needs_verification',
+        operationId: row.id, result }
+    }
+    if (row.name === 'storyforge_product_runtime_create') {
+      const { recoverMcpRuntimeCreation } = await import('./runtime')
+      const native = await recoverMcpRuntimeCreation(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_product_production_preview_open' && row.nativeProductionId && row.nativeBuildId) {
+      const { recoverMcpProductPreview } = await import('./runtime')
+      const native = await recoverMcpProductPreview(await readAuthorizedWorkspace(this.auth),
+        { productionId: row.nativeProductionId, buildId: row.nativeBuildId }, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if ((row.name === 'storyforge_avg_authoring_save' || row.name === 'storyforge_avg_authoring_world_select'
+      || row.name === 'storyforge_avg_authoring_editor_save' || row.name === 'storyforge_avg_authoring_sound_change'
+      || row.name === 'storyforge_avg_authoring_voice_change' || row.name === 'storyforge_avg_authoring_image_retain') &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpAvgDraftChange } = await import('./avg-authoring')
+      const native = await recoverMcpAvgDraftChange(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_avg_authoring_media_import' && row.nativeSourceSha256 &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpAvgAuthorMedia } = await import('./avg-authoring-media')
+      const actual = await recoverMcpAvgAuthorMedia(await readAuthorizedWorkspace(this.auth), row.id, row.nativeSourceSha256)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
+    if (row.name === 'storyforge_avg_authoring_assembly_prepare' && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpAvgAssemblyPreparation } = await import('./avg-assembly')
+      const native = await recoverMcpAvgAssemblyPreparation(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if ((row.name === 'storyforge_avg_authoring_voice_recovery_prepare' || row.name === 'storyforge_avg_authoring_image_recovery_prepare')
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpAvgVoiceRecovery, recoverMcpAvgImageRecovery } = await import('./avg-media-recovery')
+      const recover = row.name === 'storyforge_avg_authoring_image_recovery_prepare' ? recoverMcpAvgImageRecovery : recoverMcpAvgVoiceRecovery
+      const native = await recover(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if ((row.name === 'storyforge_avg_authoring_visual_processing_save' || row.name === 'storyforge_avg_authoring_visual_restart_prepare')
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpAvgVisualPreparation } = await import('./avg-visual-preparation')
+      const native = await recoverMcpAvgVisualPreparation(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_avg_authoring_visual_retain' && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpAvgVisualRetention } = await import('./avg-visual-preparation')
+      const native = await recoverMcpAvgVisualRetention(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_avg_authoring_assembly_start' && row.nativeProductionId &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpAvgAssemblyStart } = await import('./avg-assembly')
+      const native = await recoverMcpAvgAssemblyStart(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.id)
+      if (native) return { ...native, operationId: row.id }
+    }
+    if ((row.name === 'storyforge_avg_authoring_assembly_input_stage' || row.name === 'storyforge_avg_authoring_media_candidate_stage' ||
+      row.name === 'storyforge_avg_authoring_design_proposal_stage' ||
+      row.name === 'storyforge_avg_authoring_assembly_candidate_adopt') &&
+      row.nativeProductionId && row.nativeBuildId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const native = await import('./avg-assembly-input')
+      const adopt = row.name === 'storyforge_avg_authoring_assembly_candidate_adopt'
+      const recover = adopt ? native.recoverMcpAvgAssemblyAdoption : native.recoverMcpAvgAssemblyStage
+      const actual = await recover(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.nativeBuildId, row.id)
+      if (actual) return { state: adopt ? 'committed' : 'candidate_ready', operationId: row.id, result: actual }
+    }
+    if (row.name === 'storyforge_avg_authoring_design_proposal_refuse' && row.nativeProductionId && row.nativeBuildId && !this.executing.has(row.id)) {
+      const { recoverMcpAvgDesignRefusal } = await import('./avg-design-proposals')
+      const actual = await recoverMcpAvgDesignRefusal(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.nativeBuildId, row.id)
+      if (actual) return { ...actual, operationId: row.id }
+    }
+    if (row.name === 'storyforge_adventure_author_media_revise' && row.nativeProductionId
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpAdventureMediaRevision } = await import('./adventure-author-review')
+      const actual = await recoverMcpAdventureMediaRevision(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.id, row.nativeSourceSha256)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
+    if (row.name === 'storyforge_adventure_author_content_revise' && row.nativeProductionId
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpAdventureContentRevision } = await import('./adventure-content-revision')
+      const actual = await recoverMcpAdventureContentRevision(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.id)
+      if (actual) return { state: 'committed', operationId: row.id,
+        result: { ...actual, ...(row.nativeSourceSha256 ? { sourceSha256: row.nativeSourceSha256 } : {}) } }
+    }
+    if (row.name === 'storyforge_adventure_author_visual_confirm' && row.nativeProductionId && row.nativeBuildId
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpAdventureVisualConfirmation } = await import('./adventure-visual-review')
+      const actual = await recoverMcpAdventureVisualConfirmation(await readAuthorizedWorkspace(this.auth),
+        { productionId: row.nativeProductionId, buildId: row.nativeBuildId }, row.id)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
+    if (row.name === 'storyforge_product_production_playtest_confirm' && row.nativeProductionId && row.nativeBuildId
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpProductionPlaytest } = await import('./production-quality')
+      const actual = await recoverMcpProductionPlaytest(await readAuthorizedWorkspace(this.auth),
+        { productionId: row.nativeProductionId, buildId: row.nativeBuildId }, row.id)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
+    if (row.name === 'storyforge_product_production_performance_start' && row.nativeProductionId && row.nativeBuildId) {
+      const { recoverMcpProductionPerformance } = await import('./production-quality')
+      const actual = await recoverMcpProductionPerformance(await readAuthorizedWorkspace(this.auth),
+        { productionId: row.nativeProductionId, buildId: row.nativeBuildId }, row.id)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
+    if (row.name === 'storyforge_product_production_media_verify' && row.nativeProductionId && row.nativeBuildId &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpProductionMedia } = await import('./production-quality')
+      const actual = await recoverMcpProductionMedia(await readAuthorizedWorkspace(this.auth),
+        { productionId: row.nativeProductionId, buildId: row.nativeBuildId }, row.id)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
+    if ((row.name === 'storyforge_avg_authoring_assembly_compile' || row.name === 'storyforge_avg_authoring_assembly_preview_play') &&
+      row.nativeProductionId && row.nativeBuildId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const native = await import('./avg-assembly-preview')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const build = { productionId: row.nativeProductionId, buildId: row.nativeBuildId }
+      const actual = row.name === 'storyforge_avg_authoring_assembly_preview_play' ? await native.recoverMcpAvgAssemblyPreviewPlay(owner, build, row.id)
+        : row.nativeAvgAssemblyPlanHash && await native.recoverMcpAvgAssemblyCompile(owner, { ...build, planHash: row.nativeAvgAssemblyPlanHash })
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
+    if ((row.name === 'storyforge_avg_authoring_prototype_route_confirm' || row.name === 'storyforge_avg_authoring_prototype_media_verify') &&
+      row.nativeProductionId && row.nativeBuildId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const native = await import('./avg-prototype')
+      const recover = row.name === 'storyforge_avg_authoring_prototype_route_confirm' ? native.recoverMcpAvgPrototypeRoute : native.recoverMcpAvgPrototypeMedia
+      const actual = await recover(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.nativeBuildId, row.id)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeRunId && row.name === 'storyforge_open_world_player_model_start' &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpOpenWorldPlayerModel } = await import('./open-world-player-model')
+      return { ...await recoverMcpOpenWorldPlayerModel(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeRunId), operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && (row.name === 'storyforge_open_world_player_action' || row.name === 'storyforge_open_world_player_model_apply') &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpOpenWorldAction } = await import('./open-world-player')
+      const native = await recoverMcpOpenWorldAction(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id,
+        row.nativeOpenWorldDirector && { runId: row.nativeRunId })
+      if (native) return { state: native.phase === 'terminal' ? 'committed' : 'needs_verification', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.name === 'storyforge_open_world_player_resume' && row.nativeOpenWorldPendingCommand &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpOpenWorldResume } = await import('./open-world-player')
+      const native = await recoverMcpOpenWorldResume(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeOpenWorldPendingCommand)
+      if (native) return { state: native.phase === 'terminal' ? 'committed' : 'needs_verification', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.name === 'storyforge_open_world_player_head_repair' &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpOpenWorldRuntimeHeadRepair } = await import('./open-world-saves')
+      const native = await recoverMcpOpenWorldRuntimeHeadRepair(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && (row.name === 'storyforge_open_world_player_checkpoint_save' || row.name === 'storyforge_open_world_player_fork') &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const native = await import('./open-world-saves')
+      const recover = row.name === 'storyforge_open_world_player_fork' ? native.recoverMcpOpenWorldFork : native.recoverMcpOpenWorldCheckpoint
+      const actual = await recover(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
+    if (row.nativeRuntimeSessionId && row.name === 'storyforge_open_world_player_migrate' &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpOpenWorldMigration } = await import('./open-world-migration')
+      const actual = await recoverMcpOpenWorldMigration(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
+    if ((row.name === 'storyforge_open_world_creator_open' || row.name === 'storyforge_open_world_creator_draft_save' ||
+      row.name === 'storyforge_open_world_creator_brief_confirm') &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpOpenWorldCreatorEdit } = await import('./open-world-creator')
+      const actual = await recoverMcpOpenWorldCreatorEdit(await readAuthorizedWorkspace(this.auth), row.id)
+      const expected = { storyforge_open_world_creator_open: 'opened', storyforge_open_world_creator_draft_save: 'draft-saved',
+        storyforge_open_world_creator_brief_confirm: 'brief-confirmed' }[row.name]
+      if (actual && actual.kind === expected) {
+        return { state: 'committed', operationId: row.id, result: actual }
+      }
+    }
+    if (row.nativeCreatorConversationId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
+      (row.name === 'storyforge_open_world_creator_consultation_generate' || row.name === 'storyforge_open_world_creator_consultation_change')) {
+      const native = await import('./open-world-creator-consultation')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const actual = await native.recoverMcpCreatorConsultation(owner, row.nativeCreatorConversationId, row.id)
+      if (actual) return { ...actual, operationId: row.id }
+      if (row.name === 'storyforge_open_world_creator_consultation_generate' && row.nativeRunId) {
+        return { ...await native.readMcpCreatorConsultationOutcome(owner, row.nativeCreatorConversationId, row.nativeRunId), operationId: row.id }
+      }
+    }
+    if (row.name === 'storyforge_open_world_creator_start' && row.nativeProductionId && row.nativeOpenWorldCreatorStartCommandId &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpOpenWorldCreatorStart } = await import('./open-world-creator-plan')
+      const result = await recoverMcpOpenWorldCreatorStart(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.nativeOpenWorldCreatorStartCommandId)
+      if (result) return { state: 'committed', operationId: row.id, result }
+    }
+    if (['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      if (row.nativeRuntimeSessionId && row.name === 'storyforge_open_world_player_checkpoint_repair') {
+        const { recoverMcpOpenWorldCheckpointRepair } = await import('./open-world-saves')
+        const actual = await recoverMcpOpenWorldCheckpointRepair(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+        if (actual) return { state: 'committed', operationId: row.id, result: actual }
+      }
+      if (row.name === 'storyforge_open_world_player_checkpoint_delete' || row.name === 'storyforge_open_world_player_save_delete') {
+        const { recoverMcpOpenWorldSaveDeletion } = await import('./open-world-saves')
+        const actual = await recoverMcpOpenWorldSaveDeletion(await readAuthorizedWorkspace(this.auth), row.id)
+        if (actual) return { state: 'committed', operationId: row.id, result: actual }
+      }
+    }
+    if (row.nativeRuntimeSessionId && row.name === 'storyforge_avg_player_action') {
+      const { recoverMcpAvgAction } = await import('./avg-player')
+      const native = await recoverMcpAvgAction(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && (row.name === 'storyforge_avg_player_checkpoint_save' || row.name === 'storyforge_avg_player_fork') &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpAvgCheckpoint, recoverMcpAvgFork } = await import('./avg-save-data')
+      const recover = row.name === 'storyforge_avg_player_fork' ? recoverMcpAvgFork : recoverMcpAvgCheckpoint
+      const native = await recover(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_avg_player_save_delete' && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpAvgSaveRemoval } = await import('./avg-save-data')
+      const native = await recoverMcpAvgSaveRemoval(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.name === 'storyforge_adventure_player_action') {
+      const { recoverMcpAdventureAction } = await import('./adventure-player')
+      const native = await recoverMcpAdventureAction(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && (row.name === 'storyforge_adventure_player_checkpoint_save' ||
+      row.name === 'storyforge_adventure_player_checkpoint_repair' || row.name === 'storyforge_adventure_player_fork')) {
+      const { recoverMcpAdventureCheckpoint, recoverMcpAdventureFork } = await import('./adventure-save-data')
+      const recover = row.name === 'storyforge_adventure_player_fork' ? recoverMcpAdventureFork : recoverMcpAdventureCheckpoint
+      const native = await recover(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_adventure_player_save_delete') {
+      const { recoverMcpAdventureSaveRemoval } = await import('./adventure-save-data')
+      const native = await recoverMcpAdventureSaveRemoval(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_adventure_package_import' && row.nativeAdventurePackage && !this.executing.has(row.id)) {
+      const { recoverMcpAdventurePackageImport } = await import('./adventure-package')
+      const native = await recoverMcpAdventurePackageImport(await readAuthorizedWorkspace(this.auth), row.nativeAdventurePackage, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_adventure_package_delete' && !this.executing.has(row.id)) {
+      const { recoverMcpAdventurePackageRemoval } = await import('./adventure-package')
+      const native = await recoverMcpAdventurePackageRemoval(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
+      (row.name === 'storyforge_adventure_player_model_start' || row.name === 'storyforge_adventure_player_model_decide' ||
+        row.name === 'storyforge_adventure_player_model_cancel')) {
+      const { getMcpAdventureModel } = await import('./adventure-model')
+      const native = await getMcpAdventureModel(await readAuthorizedWorkspace(this.auth), { sessionId: row.nativeRuntimeSessionId, runId: row.nativeRunId })
+      if (row.name === 'storyforge_adventure_player_model_start') return { ...native, operationId: row.id }
+      const expected = row.nativeAdventureDecision === 'adopt' ? 'committed' : 'cancelled'
+      return { ...native, state: native.state === expected ? expected : 'needs_verification', operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && row.name === 'storyforge_town_player_action') {
+      const { recoverMcpTownAction } = await import('./town-player')
+      const native = await recoverMcpTownAction(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && (row.name === 'storyforge_town_player_checkpoint_save' || row.name === 'storyforge_town_player_fork')) {
+      const { recoverMcpTownCheckpoint, recoverMcpTownFork } = await import('./town-player')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = row.name === 'storyforge_town_player_checkpoint_save'
+        ? await recoverMcpTownCheckpoint(owner, row.nativeRuntimeSessionId, row.id) : await recoverMcpTownFork(owner, row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeTtrpgDesign && row.name.startsWith('storyforge_ttrpg_design_')
+      && !this.executing.has(row.id) && ['running', 'needs_verification'].includes(row.state)) {
+      const { recoverMcpTtrpgDesign } = await import('./ttrpg-design')
+      return { ...await recoverMcpTtrpgDesign(await readAuthorizedWorkspace(this.auth), row.nativeTtrpgDesign), operationId: row.id }
+    }
+    if (row.name.startsWith('storyforge_ttrpg_authoring_')) {
+      const { recoverMcpTtrpgDraft } = await import('./ttrpg-authoring')
+      const native = await recoverMcpTtrpgDraft(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_town_authoring_brief_prepare') {
+      const { recoverMcpTownBrief } = await import('./town-authoring')
+      const native = await recoverMcpTownBrief(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeProductionId && row.name === 'storyforge_town_author_build_revise') {
+      const { recoverMcpTownBuildRevision } = await import('./town-author-build')
+      const native = await recoverMcpTownBuildRevision(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_town_authoring_save' || row.name === 'storyforge_town_authoring_world_select' ||
+      row.name === 'storyforge_town_authoring_source_save' || row.name === 'storyforge_town_authoring_consult_adopt' ||
+      row.name === 'storyforge_town_authoring_consult_archive') {
+      const { recoverMcpTownDraftChange } = await import('./town-authoring')
+      const native = await recoverMcpTownDraftChange(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_chat_authoring_save' || row.name === 'storyforge_chat_authoring_world_select' ||
+      row.name === 'storyforge_chat_authoring_source_review_confirm' || row.name === 'storyforge_chat_authoring_card_import' ||
+      (row.name === 'storyforge_chat_authoring_source_edit' && row.nativeRunId === undefined)) {
+      const { recoverMcpChatAuthoring } = await import('./chat-authoring')
+      const native = await recoverMcpChatAuthoring(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native && (row.name !== 'storyforge_chat_authoring_card_import' ||
+        (row.nativeSourceSha256 && native.importedCard?.origin.contentHash === row.nativeSourceSha256))) {
+        return { state: 'committed', operationId: row.id, result: native }
+      }
+    }
+    if (row.nativeChatSourceTask && row.nativeRunId && (row.name === 'storyforge_chat_authoring_source_run_start' ||
+      row.name === 'storyforge_chat_authoring_source_run_control' || row.name === 'storyforge_chat_authoring_source_edit')) {
+      const native = await import('./chat-source-authoring')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (row.name === 'storyforge_chat_authoring_source_edit') {
+        const proof = await native.recoverMcpChatSourceAdoption(owner, row.nativeChatSourceTask, row.nativeRunId, row.id)
+        if (proof) return { state: 'committed', operationId: row.id, result: proof }
+      } else if (row.name === 'storyforge_chat_authoring_source_run_control') {
+        const ended = await native.recoverMcpChatSourceEnd(owner, row.nativeChatSourceTask, row.nativeRunId, row.id)
+        if (ended) return { ...ended, operationId: row.id }
+      } else return { ...await native.getMcpChatSourceRun(owner, row.nativeChatSourceTask, row.nativeRunId), operationId: row.id }
+    }
+    if (row.nativeRunId && !this.executing.has(row.id) && (row.name === 'storyforge_chat_authoring_consult_adopt' ||
+      row.name === 'storyforge_chat_authoring_consult_end' || row.name === 'storyforge_chat_authoring_consult_generate')) {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./chat-consultation')
+      if (row.name === 'storyforge_chat_authoring_consult_adopt') {
+        const result = await native.recoverMcpChatConsultationAdoption(owner, row.nativeRunId, row.id)
+        if (result) return { state: 'committed', operationId: row.id, result }
+      } else if (row.name === 'storyforge_chat_authoring_consult_end') {
+        const result = await native.recoverMcpChatConsultationEnd(owner, row.nativeRunId, row.id)
+        if (result) return { ...result, operationId: row.id }
+      } else if (['running', 'needs_verification'].includes(row.state)) {
+        const result = await native.getMcpChatConsultation(owner, row.nativeRunId)
+        return { ...result, operationId: row.id }
+      }
+    }
+    if (row.nativeProductionId && !this.executing.has(row.id) &&
+      (row.name === 'storyforge_chat_author_situation_confirm' || row.name === 'storyforge_chat_author_media_confirm')) {
+      const { recoverMcpChatBuildDecision } = await import('./chat-author-build')
+      const native = await recoverMcpChatBuildDecision(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.id,
+        row.name === 'storyforge_chat_author_situation_confirm' ? 'confirm-chat-situation' : 'confirm-chat-media')
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_chat_experience_import' && row.nativeSourceSha256 &&
+      (row.state === 'running' || row.state === 'needs_verification') && !this.executing.has(row.id)) {
+      const { recoverMcpChatExperienceInstall } = await import('./chat-experience')
+      const native = await recoverMcpChatExperienceInstall(await readAuthorizedWorkspace(this.auth), row.id, row.nativeSourceSha256)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_chat_player_upgrade_copy' && row.nativeChatReleaseUpgrade &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpChatUpgrade } = await import('./chat-upgrade')
+      const native = await recoverMcpChatUpgrade(await readAuthorizedWorkspace(this.auth), row.nativeChatReleaseUpgrade, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRunId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
+      (row.name === 'storyforge_town_authoring_consult_generate' || row.name === 'storyforge_town_authoring_consult_end')) {
+      const { getMcpTownConsult } = await import('./town-consultation')
+      const native = await getMcpTownConsult(await readAuthorizedWorkspace(this.auth), row.nativeRunId)
+      const state = row.name === 'storyforge_town_authoring_consult_end' && native.state !== 'cancelled' ? 'needs_verification' : native.state
+      return { ...native, state, operationId: row.id }
+    }
+    if (row.name === 'storyforge_town_player_save_delete') {
+      const { recoverMcpTownSaveRemoval } = await import('./town-save-data')
+      const native = await recoverMcpTownSaveRemoval(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && (row.name === 'storyforge_town_player_send' || row.name === 'storyforge_town_player_conversation_integrate')) {
+      const { recoverMcpTownSend, recoverMcpTownIntegration } = await import('./town-conversation')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = row.name === 'storyforge_town_player_send' ? await recoverMcpTownSend(owner, row.nativeRuntimeSessionId, row.id)
+        : await recoverMcpTownIntegration(owner, row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRunId && row.nativeRuntimeSessionId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
+      (row.name === 'storyforge_town_player_reply_generate' || row.name === 'storyforge_town_player_reply_decide' || row.name === 'storyforge_town_player_reply_end')) {
+      const { getMcpTownReply } = await import('./town-conversation')
+      const native = await getMcpTownReply(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeRunId)
+      const expected = row.nativeChatReplyDecision === 'adopt' ? 'committed' : 'cancelled'
+      return { ...native, ...(row.name !== 'storyforge_town_player_reply_generate' && native.state !== expected ? { state: 'needs_verification' as const } : {}), operationId: row.id }
+    }
+    if (row.nativeRunId && row.nativeRuntimeSessionId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
+      (row.name === 'storyforge_town_player_director_generate' || row.name === 'storyforge_town_player_director_decide' || row.name === 'storyforge_town_player_director_end')) {
+      const { getMcpTownDirector } = await import('./town-director')
+      const native = await getMcpTownDirector(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeRunId)
+      const expected = row.nativeChatReplyDecision === 'adopt' ? 'committed' : 'cancelled'
+      return { ...native, ...(row.name !== 'storyforge_town_player_director_generate' && native.state !== expected ? { state: 'needs_verification' as const } : {}), operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && (row.name === 'storyforge_chat_player_send' ||
+      row.name === 'storyforge_chat_player_draft_send' && ['running', 'needs_verification'].includes(row.state))) {
+      const { recoverMcpChatSend } = await import('./chat-player')
+      const native = await recoverMcpChatSend(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && ['running', 'needs_verification'].includes(row.state)
+      && (row.name === 'storyforge_chat_player_draft_save' || row.name === 'storyforge_chat_player_voice_session_control')) {
+      const { recoverMcpChatDraftSave } = await import('./chat-draft')
+      const native = await recoverMcpChatDraftSave(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && (row.name === 'storyforge_chat_player_checkpoint_save' || row.name === 'storyforge_chat_player_fork')) {
+      const { recoverMcpChatCheckpoint, recoverMcpChatFork } = await import('./chat-player')
+      const recover = row.name === 'storyforge_chat_player_fork' ? recoverMcpChatFork : recoverMcpChatCheckpoint
+      const native = await recover(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeRunId && row.name === 'storyforge_chat_player_reply_generate'
+      && ['running', 'needs_verification', 'candidate_ready'].includes(row.state) && !this.executing.has(row.id)) {
+      const { getMcpChatReply } = await import('./chat-reply')
+      const native = await getMcpChatReply(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeRunId)
+      return { ...native, operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeRunId && row.nativeChatReplyDecision && row.name === 'storyforge_chat_player_reply_decide'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { getMcpChatReply } = await import('./chat-reply')
+      const native = await getMcpChatReply(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeRunId)
+      if (native.state === (row.nativeChatReplyDecision === 'adopt' ? 'committed' : 'cancelled')) return { ...native, operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && ['running', 'needs_verification', 'candidate_ready'].includes(row.state) && !this.executing.has(row.id) &&
+      (row.name === 'storyforge_chat_player_narrative_compare' || row.name === 'storyforge_chat_player_narrative_resume_review' ||
+        row.name === 'storyforge_chat_player_narrative_select' || row.name === 'storyforge_chat_player_narrative_cancel')) {
+      const { getMcpChatNarrative, recoverMcpChatNarrativeTrigger } = await import('./chat-narrative')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (row.nativeRunId) {
+        const native = await getMcpChatNarrative(owner, row.nativeRuntimeSessionId, row.nativeRunId)
+        if (row.name === 'storyforge_chat_player_narrative_compare' || row.name === 'storyforge_chat_player_narrative_resume_review' ||
+          (row.name === 'storyforge_chat_player_narrative_cancel' && native.state === 'cancelled') ||
+          (row.name === 'storyforge_chat_player_narrative_select' && native.state === 'committed' && native.result &&
+            'optionKey' in native.result && native.result.optionKey === row.nativeChatNarrativeOption)) return { ...native, operationId: row.id }
+      } else if (row.name === 'storyforge_chat_player_narrative_compare') {
+        const native = await recoverMcpChatNarrativeTrigger(owner, row.nativeRuntimeSessionId, row.id)
+        if (native) return { state: 'needs_verification', result: native, operationId: row.id }
+      }
+    }
+    if (row.nativeRuntimeSessionId && row.name === 'storyforge_chat_player_memory_change' && ['running', 'needs_verification'].includes(row.state)) {
+      const { recoverMcpChatMemoryChange } = await import('./chat-records')
+      const native = await recoverMcpChatMemoryChange(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', result: native, operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeRunId && ['running', 'needs_verification', 'candidate_ready'].includes(row.state) && !this.executing.has(row.id) &&
+      (row.name === 'storyforge_chat_player_memory_generate' || row.name === 'storyforge_chat_player_memory_review_resume' ||
+        row.name === 'storyforge_chat_player_memory_candidate_record' || row.name === 'storyforge_chat_player_memory_run_cancel')) {
+      const { getMcpChatMemoryRun } = await import('./chat-memory-model')
+      const native = await getMcpChatMemoryRun(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeRunId)
+      if (row.name === 'storyforge_chat_player_memory_generate' || row.name === 'storyforge_chat_player_memory_review_resume' ||
+        row.name === 'storyforge_chat_player_memory_candidate_record' && native.state === 'committed' ||
+        row.name === 'storyforge_chat_player_memory_run_cancel' && native.state === 'cancelled') return { ...native, operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && row.name === 'storyforge_chat_player_scene_change' && ['running', 'needs_verification'].includes(row.state)) {
+      const { recoverMcpChatSceneChange } = await import('./chat-scenes')
+      const native = await recoverMcpChatSceneChange(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', result: native, operationId: row.id }
+    }
+    if (row.name === 'storyforge_chat_player_save_delete') {
+      const { recoverMcpChatSaveRemoval } = await import('./chat-saves')
+      const native = await recoverMcpChatSaveRemoval(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', result: native, operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgScripted && row.name === 'storyforge_ttrpg_scripted_table_change'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpScriptedTableChange } = await import('./ttrpg-scripted')
+      const native = await recoverMcpScriptedTableChange(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id, row.nativeTtrpgScripted)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeRunId && row.nativeScriptedKp
+      && (row.name === 'storyforge_ttrpg_scripted_kp_generate' || row.name === 'storyforge_ttrpg_scripted_kp_decide')
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpScriptedKp } = await import('./ttrpg-scripted-kp')
+      const native = await recoverMcpScriptedKp(await readAuthorizedWorkspace(this.auth), this.auth, row.nativeRuntimeSessionId, row.nativeRunId, row.nativeScriptedKp)
+      if (native) return { ...native, operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeRunId && row.nativeScriptedDecision
+      && (row.name === 'storyforge_ttrpg_scripted_decision_generate' || row.name === 'storyforge_ttrpg_scripted_decision_decide')
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpScriptedDecision } = await import('./ttrpg-scripted-decision')
+      const native = await recoverMcpScriptedDecision(await readAuthorizedWorkspace(this.auth), this.auth, row.nativeRunId, row.nativeScriptedDecision)
+      if (native) return { ...native, operationId: row.id }
+    }
+    if (row.nativeScriptedMedia && row.name === 'storyforge_ttrpg_scripted_media_change'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpScriptedMediaChange } = await import('./ttrpg-scripted-media')
+      const result = await recoverMcpScriptedMediaChange(await readAuthorizedWorkspace(this.auth), row.id, row.nativeScriptedMedia)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.nativeProductionId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      if (row.name === 'storyforge_ttrpg_campaign_proposals_generate' && row.nativeRunId && row.nativeTtrpgCampaignProposal) {
+        const { getMcpTtrpgCampaignProposalRun } = await import('./ttrpg-campaign-proposals')
+        const native = await getMcpTtrpgCampaignProposalRun(await readAuthorizedWorkspace(this.auth), this.auth,
+          { productionId: row.nativeProductionId, startOperationId: row.id })
+        return { ...native, operationId: row.id }
+      }
+      if (row.name === 'storyforge_ttrpg_campaign_proposals_change' && row.nativeTtrpgCampaignDesignHash) {
+        const { recoverMcpTtrpgCampaignProposalChange } = await import('./ttrpg-campaign-proposals')
+        const native = await recoverMcpTtrpgCampaignProposalChange(await readAuthorizedWorkspace(this.auth), row.nativeProductionId,
+          row.id, row.nativeTtrpgCampaignDesignHash)
+        if (native) return { ...native, operationId: row.id }
+      }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeScriptedContinuation && row.name === 'storyforge_ttrpg_scripted_continuation_create'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpScriptedContinuation } = await import('./ttrpg-scripted-continuation')
+      const native = await recoverMcpScriptedContinuation(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeScriptedContinuation)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.name === 'storyforge_ttrpg_open_discussion_send'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgOpenMessage } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgOpenMessage(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeTtrpgViewer, row.id)
+      if (native) return { state: 'committed', result: native, operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.name === 'storyforge_ttrpg_open_manual_propose'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgManualAction } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgManualAction(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeTtrpgViewer.viewerKey, row.id)
+      if (native) return { state: native.operationKey ? 'committed' : 'needs_verification', result: native, operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgManualResume && row.name === 'storyforge_ttrpg_open_manual_resume'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgManualResume } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgManualResume(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
+        row.nativeTtrpgViewer.viewerKey, row.nativeTtrpgManualResume.epochKey)
+      if (native && native.proposalSequence > row.nativeTtrpgManualResume.baseSequence) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgRisk && row.name === 'storyforge_ttrpg_open_risk_decide'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgRiskDecision } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgRiskDecision(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
+        row.nativeTtrpgViewer, row.nativeTtrpgRisk)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgChoice
+      && (row.name === 'storyforge_ttrpg_open_private_choice_disclose' || row.name === 'storyforge_ttrpg_open_consequence_choose')
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgChoice } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgChoice(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
+        row.nativeTtrpgViewer, row.nativeTtrpgChoice)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgEffect
+      && (row.name === 'storyforge_ttrpg_open_effect_propose' || row.name === 'storyforge_ttrpg_open_effect_decide')
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgEffect } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgEffect(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
+        row.nativeTtrpgViewer, row.nativeTtrpgEffect)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.name === 'storyforge_chat_player_media_generate' && row.nativeRuntimeSessionId && row.nativeChatVisualOperation &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpChatVisualOperation } = await import('./chat-visuals')
+      const native = await recoverMcpChatVisualOperation(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeChatVisualOperation)
+      return { ...native, operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgSettlement && row.name === 'storyforge_ttrpg_open_settle'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgOpenSettlement } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgOpenSettlement(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
+        { ...row.nativeTtrpgViewer, ...row.nativeTtrpgSettlement })
+      const settled = native.status === 'completed' || native.nextStepKind === 'narration'
+      if (native.advanced) return { state: settled ? 'committed' : 'needs_verification', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgSettlement && row.name === 'storyforge_ttrpg_open_host_narrate'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgHostNarration } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgHostNarration(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
+        row.nativeTtrpgViewer.viewerKey, row.nativeTtrpgSettlement.operationKey, row.nativeTtrpgSettlement.frozenPlanHash)
+      if (native && native.eventSequence > row.nativeTtrpgSettlement.baseSequence) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgKp
+      && (row.name === 'storyforge_ttrpg_open_kp_generate' || row.name === 'storyforge_ttrpg_open_kp_adopt')
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgKp } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgKp(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
+        row.nativeTtrpgViewer.viewerKey, row.nativeTtrpgKp)
+      if (native) return { ...native, operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgHosting && row.name === 'storyforge_ttrpg_open_hosting_change'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgHosting } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgHosting(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
+        row.nativeTtrpgViewer.viewerKey, row.id, row.nativeTtrpgHosting)
+      if (native) return { ...native, operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgContinuation && row.name === 'storyforge_ttrpg_open_continuation_start'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgContinuation } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgContinuation(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
+        row.nativeTtrpgViewer, row.nativeTtrpgContinuation)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgStage && row.name === 'storyforge_ttrpg_open_stage_change'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgStageChange } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgStageChange(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
+        row.nativeTtrpgViewer, row.nativeTtrpgStage)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgIntentOrigin && row.name === 'storyforge_ttrpg_open_intent_generate'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgIntentGeneration } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgIntentGeneration(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
+        row.nativeTtrpgViewer.viewerKey, row.nativeTtrpgIntentOrigin)
+      if (native) return { ...native, operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgIntentAdoption && row.name === 'storyforge_ttrpg_open_intent_adopt'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgIntentAdoption } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgIntentAdoption(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
+        row.nativeTtrpgViewer.viewerKey, row.nativeTtrpgIntentAdoption)
+      if (native) return { ...native, operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgIntentRejection && row.name === 'storyforge_ttrpg_open_intent_reject'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgIntentRejection } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgIntentRejection(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
+        row.nativeTtrpgViewer.viewerKey, row.nativeTtrpgIntentRejection)
+      if (native) return { state: native.reconciled ? 'committed' : 'needs_verification', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgModelCancellation && row.name === 'storyforge_ttrpg_open_model_cancel'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgModelCancellation } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgModelCancellation(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
+        row.nativeTtrpgViewer.viewerKey, row.nativeTtrpgModelCancellation)
+      if (native) return { state: native.reconciled ? 'committed' : 'needs_verification', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgIntentClarification && row.name === 'storyforge_ttrpg_open_intent_clarify'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgIntentClarification } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgIntentClarification(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
+        row.nativeTtrpgViewer.viewerKey, row.nativeTtrpgIntentClarification)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgEpochKey && row.name === 'storyforge_ttrpg_open_finish_turn'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgFinishTurn } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgFinishTurn(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
+        row.nativeTtrpgViewer, row.nativeTtrpgEpochKey, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.name === 'storyforge_ttrpg_open_safety_change'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgSafety } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgSafety(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeTtrpgViewer, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.name === 'storyforge_ttrpg_open_seat_claim'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgSeatClaim } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgSeatClaim(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeTtrpgViewer, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgStartBaseSequence !== undefined && row.name === 'storyforge_ttrpg_open_start'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgTableStart } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgTableStart(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeTtrpgViewer,
+        { submissionKey: row.id, baseSequence: row.nativeTtrpgStartBaseSequence })
+      if (native) return { ...native, operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && (row.name === 'storyforge_ttrpg_open_checkpoint_save' || row.name === 'storyforge_ttrpg_open_fork')
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgCheckpoint, recoverMcpTtrpgFork } = await import('./ttrpg-saves')
+      const recover = row.name === 'storyforge_ttrpg_open_checkpoint_save' ? recoverMcpTtrpgCheckpoint : recoverMcpTtrpgFork
+      const native = await recover(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
     if (row.name === 'storyforge_project_import_folder') {
       if (this.executing.has(row.id) || row.state === 'committed' && !row.nativeFolderRestore) return result
       const { mcpFolderRestoreOrigin, readMcpFolderRestoreCheckpoint } = await import('./folder-restore')
@@ -3710,6 +5589,17 @@ export class McpApplication {
         const staged = await readMcpPendingWorkspacePackage(row.nativeWorkspaceUid, row.nativeWorkspacePackageHash,
           row.nativeSourceSha256, row.id).catch(() => undefined)
         if (staged) return { state: 'needs_verification', operationId: row.id, result: staged }
+      }
+    } else if (row.nativeWorkspaceUid && row.name === 'storyforge_workspace_create') {
+      const generic = await readMcpWorkspaceByUid(row.nativeWorkspaceUid).catch(() => undefined)
+      if (generic) {
+        const actual = generic.work.kind === 'ttrpg'
+          ? await (await import('./ttrpg-authoring')).recoverMcpTtrpgCreation(row.nativeWorkspaceUid).catch(() => undefined)
+          : generic.work.kind === 'avg' ? await (await import('./avg-authoring')).recoverMcpAvgCreation(row.nativeWorkspaceUid).catch(() => undefined)
+          : generic.work.kind === 'ai-town' ? await (await import('./town-authoring')).recoverMcpTownCreation(row.nativeWorkspaceUid).catch(() => undefined)
+            : generic.work.kind === 'character-interaction' ? await (await import('./chat-authoring')).recoverMcpChatCreation(row.nativeWorkspaceUid).catch(() => undefined)
+              : await (await import('./workspace')).recoverMcpWorkspaceCreation(row.nativeWorkspaceUid)
+        if (actual) return { state: 'committed', operationId: row.id, result: actual }
       }
     } else if (row.nativeWorkspaceUid && row.name === 'storyforge_work_world_derive') {
       const { readMcpDerivedWorld } = await import('./derivation')
@@ -3772,6 +5662,48 @@ export class McpApplication {
       const owner = await readAuthorizedWorkspace(this.auth)
       const actual = await readMcpAtlasReference(owner, row.nativeNodeId, row.nativeLayoutHash).catch(() => undefined)
       if (actual) return { state: 'committed', operationId: row.id, result: { ...actual, sourceSha256: row.nativeSourceSha256 } }
+    }
+    if (row.nativeProductionId && row.nativeBuildId && row.name === 'storyforge_product_production_resolve_blocker') {
+      const { recoverMcpProductionBlocker } = await import('./production-blocker')
+      const actual = await recoverMcpProductionBlocker(await readAuthorizedWorkspace(this.auth), {
+        productionId: row.nativeProductionId, buildId: row.nativeBuildId,
+      }, row.id)
+      if (actual) return actual
+    }
+    if (row.nativeProductionId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      if (row.name === 'storyforge_product_production_resume' && row.nativeBuildId) {
+        const { recoverMcpProductionResume } = await import('./production-pause')
+        const actual = await recoverMcpProductionResume(await readAuthorizedWorkspace(this.auth), {
+          productionId: row.nativeProductionId, buildId: row.nativeBuildId,
+        }, row.id)
+        if (actual) return actual
+      }
+      if (row.name === 'storyforge_ttrpg_production_original_retain' && row.nativeBuildId && row.nativeTtrpgOriginalCapture) {
+        const { recoverMcpTtrpgOriginalCapture } = await import('./ttrpg-production-original')
+        const actual = await recoverMcpTtrpgOriginalCapture(await readAuthorizedWorkspace(this.auth), {
+          productionId: row.nativeProductionId, buildId: row.nativeBuildId,
+        }, row.nativeTtrpgOriginalCapture, row.id).catch(() => undefined)
+        if (actual) return actual
+      }
+      if (row.name === 'storyforge_ttrpg_production_original_book') {
+        const { recoverMcpTtrpgOriginalBook } = await import('./ttrpg-production-original')
+        const actual = await recoverMcpTtrpgOriginalBook(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.id)
+        if (actual) return actual
+      }
+      if (row.name === 'storyforge_ttrpg_production_revision_apply' && row.nativeBuildId && row.nativeTtrpgProductionRevisionKind) {
+        const { recoverMcpTtrpgRevision } = await import('./ttrpg-production-revision')
+        const actual = await recoverMcpTtrpgRevision(await readAuthorizedWorkspace(this.auth), {
+          productionId: row.nativeProductionId, buildId: row.nativeBuildId,
+        }, row.nativeTtrpgProductionRevisionKind, row.id)
+        if (actual) return actual
+      }
+    }
+    if (row.nativeProductionId && !['storyforge_open_world_creator_resume', 'storyforge_product_production_resolve_blocker',
+      'storyforge_ttrpg_production_original_book', 'storyforge_ttrpg_production_revision_apply', 'storyforge_product_production_resume'].includes(row.name)) {
+      const { readMcpProductionControl } = await import('./production')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const actual = await readMcpProductionControl(owner, row.nativeProductionId, row.id)
+      if (actual) return actual
     }
     if (row.nativeVolumeUid && row.nativeOriginalChapterCount && row.nativeSourceSha256) {
       const { readMcpOriginalAppend } = await import('./original-import')
@@ -3842,14 +5774,14 @@ export class McpApplication {
   private async queue(command: RequestedCommand): Promise<McpResult> {
     const definition = this.receiptActionDefinition(command.name)
     if (!definition) throw mcpUnavailable()
-    if (command.name === 'storyforge_workspace_section_open') {
-      const { COMMUNITY_SECTION_ID } = await import('./project-sections')
-      if (command.args.sectionId === COMMUNITY_SECTION_ID) throw mcpUnavailable()
-    }
     const [inputHash, actionSchemaHash] = await Promise.all([
       hashCanonicalValue(command.args), hashCanonicalValue(definition.inputSchema),
     ])
-    const scopeKey = this.auth.scopeKey
+    let scopeKey = this.auth.scopeKey
+    if (command.name === 'storyforge_ttrpg_online_room_command' || command.name === 'storyforge_ttrpg_online_room_manage') {
+      const { readMcpOnlineRoomJournalScope } = await import('./online-room')
+      scopeKey = await readMcpOnlineRoomJournalScope(this.auth, command.args) ?? scopeKey
+    }
     const prior = await readMcpReceiptByRequest(scopeKey, command.name, command.args.requestKey)
     const requestIssue = (row: McpReceipt): McpResult | undefined => {
       if (!supportsMcpReceipt(row)) return mcpReceiptResult(row)
@@ -3989,6 +5921,26 @@ export class McpApplication {
       const transcript = await readMcpVoiceTranscript(this.auth, owner, command.args, this.longformVoiceCapture?.transcript)
       pending.target = owner.work.title
       pending.authorText = { field: { label: '本次麦克风识别文字', value: await transcript.blob.text(),
+        proposed: '将这份识别文字交给当前 MCP 连接。' } }
+    }
+    if (command.name === 'storyforge_chat_player_voice_session_control') {
+      const { prepareMcpChatVoiceSession } = await import('./chat-live-voice')
+      const { native, speech, voice } = await prepareMcpChatVoiceSession(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
+      const { kind } = command.args.action
+      const actions = { listen: '使用当前设备的麦克风和浏览器识别。识别文字须单独确认才会进入输入框。',
+        finish: '结束当前录音并在应用内核对识别文字。', speak: '在此设备上朗读这条当前玩家可见的角色对白。',
+        stop: '停止当前朗读或放弃当前录音。', pause: '暂停当前角色朗读。', resume: '继续当前角色朗读。',
+        'discard-transcript': '放弃以下尚未填写的识别文字。',
+        'confirm-transcript': '将以下文字追加到此存档、此听众的未发送草稿。' }
+      pending.target = native.view.title
+      pending.authorText = { field: { label: '角色聊天语音', proposed: actions[kind],
+        value: speech?.spoken ?? (kind === 'confirm-transcript' || kind === 'discard-transcript' ? voice.transcript : undefined) } }
+    }
+    if (command.name === 'storyforge_chat_player_voice_transcript_read') {
+      const { readMcpChatVoiceTranscript } = await import('./chat-live-voice')
+      const transcript = await readMcpChatVoiceTranscript(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = transcript.title
+      pending.authorText = { field: { label: '本次麦克风识别文字', value: transcript.text,
         proposed: '将这份识别文字交给当前 MCP 连接。' } }
     }
     if (command.name === 'storyforge_longform_candidate_change') {
@@ -4313,6 +6265,13 @@ export class McpApplication {
         : { field: { label: '作品简介', value: readMcpWorkInfoDescription(owner, command.args.expectedUpdatedAt) } }
     }
     if (command.name === 'storyforge_workspace_create') {
+      if (command.args.chatMode !== undefined && command.args.product !== 'character-interaction') {
+        throw new McpActionError('invalid_input', 'Character chat mode applies only to a character chat workspace.')
+      }
+      if (command.args.product === 'character-interaction') (await import('./chat-authoring')).checkMcpChatCreation(command.args)
+      if (command.args.product === 'ai-town') (await import('./town-authoring')).checkMcpTownCreation(command.args)
+      if (command.args.product === 'avg') (await import('./avg-authoring')).checkMcpAvgCreation(command.args)
+      if (command.args.product === 'ttrpg') (await import('./ttrpg-authoring')).checkMcpTtrpgCreation(command.args)
       pending.target = command.args.title
     }
     if (command.name === 'storyforge_workspace_create_adaptation_from_original') {
@@ -4418,6 +6377,38 @@ export class McpApplication {
       const { prepareMcpFeedbackAction } = await import('./feedback')
       pending.feedbackAction = prepareMcpFeedbackAction(this.auth, command.args.action)
     }
+    if (command.name === 'storyforge_ttrpg_online_room_connect') {
+      const { prepareMcpOnlineSetup } = await import('./online-room')
+      pending.onlineSetup = await prepareMcpOnlineSetup(this.auth, command.args)
+    }
+    if (command.name === 'storyforge_ttrpg_online_room_command') {
+      const { prepareMcpOnlineCommand } = await import('./online-room')
+      pending.onlineCommand = await prepareMcpOnlineCommand(this.auth, command.args)
+    }
+    if (command.name === 'storyforge_ttrpg_online_room_connection') {
+      const { prepareMcpOnlineConnection } = await import('./online-room')
+      pending.onlineConnection = await prepareMcpOnlineConnection(this.auth, command.args)
+    }
+    if (command.name === 'storyforge_ttrpg_online_room_manage') {
+      const { prepareMcpOnlineManagement } = await import('./online-room')
+      pending.onlineManagement = await prepareMcpOnlineManagement(this.auth, command.args)
+    }
+    if (command.name === 'storyforge_community_lfg_change') {
+      const { prepareMcpLfgChange } = await import('./community-recruitment')
+      pending.communityLfgChange = await prepareMcpLfgChange(this.auth, command.args)
+    }
+    if (command.name === 'storyforge_community_lfg_prepare_room') {
+      const { prepareMcpLfgRoom } = await import('./community-recruitment')
+      pending.communityLfgRoom = await prepareMcpLfgRoom(this.auth, command.args)
+    }
+    if (command.name === 'storyforge_community_work_submit') {
+      const { prepareMcpCommunitySubmission } = await import('./community-works')
+      pending.communitySubmission = await prepareMcpCommunitySubmission(this.auth, command.args)
+    }
+    if (command.name === 'storyforge_device_community_works_action') {
+      const { prepareMcpCommunityAction } = await import('./community-works')
+      pending.communityAction = await prepareMcpCommunityAction(this.auth, command.args)
+    }
     if (command.name === 'storyforge_project_cloud_backup_upload') {
       const { prepareMcpCloudBackupUpload } = await import('./cloud-backup-upload')
       pending.cloudBackupUpload = await prepareMcpCloudBackupUpload(await readAuthorizedWorkspace(this.auth), this.auth)
@@ -4455,6 +6446,8 @@ export class McpApplication {
     await this.prepareManuscriptAndNodeReview(command, pending)
     await this.prepareWorldAndContinuityReview(command, pending)
     await this.prepareProductionReview(command, pending)
+    await this.prepareGameReview(command, pending)
+    await this.prepareRuntimeAndReleaseReview(command, pending)
     await this.prepareWorldReleaseReview(command, pending)
     assertMcpAuthorization(this.auth)
     this.pending.set(row.id, pending)
@@ -6340,6 +8333,1246 @@ export class McpApplication {
         ...(authorPayload !== undefined && { proposed: JSON.stringify(authorPayload, null, 2) }) }
       pending.shortNovelReviewHash = reviewHash
     }
+    if (command.name === 'storyforge_product_release_export') {
+      const { checkMcpProductRelease } = await import('./production')
+      const release = await checkMcpProductRelease(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = [pending.target, release.label + ' (v' + release.version + ')'].filter(Boolean).join(' / ')
+    }
+    if (command.name === 'storyforge_adventure_package_export') {
+      const { prepareMcpAdventurePackageExport } = await import('./adventure-package')
+      pending.adventurePackage = (await prepareMcpAdventurePackageExport(await readAuthorizedWorkspace(this.auth), command.args)).review
+    }
+    if (command.name === 'storyforge_adventure_author_review_read') {
+      const { previewMcpAdventureAuthorReview } = await import('./adventure-author-review')
+      const { review, revision } = await previewMcpAdventureAuthorReview(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.adventureAuthorReview = review
+      pending.adventureAuthorReviewRevision = revision
+    }
+    if (command.name === 'storyforge_adventure_author_media_revise') {
+      const { previewMcpAdventureMediaRevision } = await import('./adventure-author-review')
+      const { review, revision } = await previewMcpAdventureMediaRevision(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.adventureAuthorReview = review
+      pending.adventureAuthorReviewRevision = revision
+    }
+    if (command.name === 'storyforge_adventure_author_content_revise') {
+      const { checkMcpAdventureContentRevisionBase, previewMcpAdventureContentRevision } = await import('./adventure-content-revision')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (command.args.revisions) {
+        const { review, reviewed } = await previewMcpAdventureContentRevision(owner, command.args)
+        pending.adventureContentRevision = review
+        pending.adventureAuthorReviewRevision = reviewed
+      } else {
+        const { production, build } = await checkMcpAdventureContentRevisionBase(owner, command.args)
+        pending.target = [production.title, `Build ${build.buildNumber}`].join(' · ')
+      }
+    }
+    if (command.name === 'storyforge_adventure_author_visual_confirm') {
+      const { checkMcpAdventureVisualConfirmation } = await import('./adventure-visual-review')
+      pending.adventureVisual = await checkMcpAdventureVisualConfirmation(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.adventureImagesRead = new Set()
+    }
+    if (command.name === 'storyforge_adventure_package_delete') {
+      const { previewMcpAdventurePackageRemoval } = await import('./adventure-package')
+      pending.adventurePackage = await previewMcpAdventurePackageRemoval(await readAuthorizedWorkspace(this.auth), command.args)
+    }
+    if (command.name === 'storyforge_product_production_consult' || command.name === 'storyforge_product_production_brief_preview'
+      || command.name === 'storyforge_product_production_brief_save') {
+      const api = await import('./production')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const draft = command.name === 'storyforge_product_production_brief_save'
+        ? (await api.checkMcpProductionBriefSave(owner, this.auth, command.args)).draft
+        : command.name === 'storyforge_product_production_brief_preview'
+          ? await api.previewMcpProductionBrief(owner, this.auth, command.args) : undefined
+      const selected = draft?.selected ?? (await api.checkMcpProductSource(owner, this.auth, command.args)).selected
+      pending.productBrief = {
+        productType: command.args.productType, source: selected.label, releaseHash: selected.hash, license: selected.license,
+        authorName: selected.authorName, attribution: selected.attribution, contentWarnings: selected.contentWarnings,
+        brief: draft?.brief, previewHash: draft?.previewHash,
+      }
+      if ('title' in command.args) pending.target = command.args.title
+    }
+    if (command.name === 'storyforge_product_permissions_set') {
+      const { reviewMcpProductPermission } = await import('./product-permissions')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      pending.target = owner.work.title
+      pending.authorText = { field: reviewMcpProductPermission(owner, command.args) }
+    }
+    if (command.name === 'storyforge_product_production_authorize') {
+      const { checkMcpProductionStart } = await import('./production')
+      const { details, start } = await checkMcpProductionStart(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = details.production.title
+      pending.model = await captureMcpModel('product-production')
+      pending.productStart = {
+        briefHash: command.args.briefHash, sourcePlanHash: command.args.sourcePlanHash,
+        budget: 'productionBudget' in start ? start.productionBudget : undefined,
+      }
+    }
+    if (command.name === 'storyforge_product_production_run') {
+      const { checkMcpProductionRun } = await import('./production')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const proposal = await checkMcpProductionRun(owner, command.args)
+      pending.target = proposal.title
+      pending.model = await captureMcpModel('product-production', proposal.avgBuild ? owner.scope.projectId : undefined)
+      pending.productProviderHash = proposal.providerHash
+      const { briefHash, sourcePlanHash, budget, publicProviders, avgBuild } = proposal
+      pending.productStart = { briefHash, sourcePlanHash, budget, publicProviders, avgBuild }
+    }
+    if (command.name === 'storyforge_product_production_publish') {
+      const { checkMcpProductPublication } = await import('./production')
+      const preview = await checkMcpProductPublication(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = preview.title
+      const { buildNumber, releaseVersion, packageHash, adoptionIntentHash } = preview
+      pending.productPublish = { buildNumber, releaseVersion, packageHash, adoptionIntentHash, label: command.args.label }
+    }
+    if (command.name === 'storyforge_product_runtime_create') {
+      const { checkMcpRuntimeCreation } = await import('./runtime')
+      const { release, runtimeSourceHash } = await checkMcpRuntimeCreation(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = command.args.title
+      pending.productRuntime = { kind: 'release', productType: release.productType, label: release.label, sourceHash: release.contentHash,
+        runtimeSourceHash, worldGroupId: command.args.worldGroupId }
+    }
+    if (command.name === 'storyforge_product_production_preview_open') {
+      const { checkMcpProductPreview } = await import('./runtime')
+      const preview = await checkMcpProductPreview(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = preview.title
+      pending.productRuntime = { kind: 'preview', productType: preview.productType, label: `Build #${preview.buildNumber}`,
+        sourceHash: preview.previewHash, runtimeSourceHash: preview.packageHash, worldGroupId: preview.worldGroupId }
+    }
+    if (command.name === 'storyforge_avg_authoring_read' || command.name === 'storyforge_avg_authoring_save' ||
+      command.name === 'storyforge_avg_authoring_world_choices' || command.name === 'storyforge_avg_authoring_world_select' ||
+      command.name === 'storyforge_avg_authoring_editor_read' || command.name === 'storyforge_avg_authoring_editor_save') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./avg-authoring')
+      switch (command.name) {
+        case 'storyforge_avg_authoring_read': pending.avgAuthoring = (await native.readMcpAvgDraft(owner, command.args)).review; break
+        case 'storyforge_avg_authoring_save': pending.avgAuthoring = (await native.previewMcpAvgDraftSave(owner, command.args)).review; break
+        case 'storyforge_avg_authoring_world_choices': pending.avgAuthoring = (await native.readMcpAvgWorldChoices(owner, command.args)).review; break
+        case 'storyforge_avg_authoring_world_select': pending.avgAuthoring = (await native.previewMcpAvgWorldSelection(owner, command.args)).review; break
+        case 'storyforge_avg_authoring_editor_read': pending.avgAuthoring = (await native.readMcpAvgEditor(owner, command.args)).review; break
+        case 'storyforge_avg_authoring_editor_save': pending.avgAuthoring = (await native.previewMcpAvgEditorSave(owner, command.args)).review; break
+      }
+    }
+    if (command.name === 'storyforge_avg_authoring_sound_change') {
+      const { previewMcpAvgSoundDraft } = await import('./avg-authoring')
+      pending.avgAuthoring = (await previewMcpAvgSoundDraft(await readAuthorizedWorkspace(this.auth), command.args)).review
+    }
+    if (command.name === 'storyforge_avg_authoring_voice_change') {
+      const { previewMcpAvgVoiceDraft } = await import('./avg-authoring')
+      pending.avgAuthoring = (await previewMcpAvgVoiceDraft(await readAuthorizedWorkspace(this.auth), command.args)).review
+    }
+    if (command.name === 'storyforge_avg_authoring_voice_recovery_prepare' || command.name === 'storyforge_avg_authoring_image_recovery_prepare') {
+      const { previewMcpAvgVoiceRecovery, previewMcpAvgImageRecovery } = await import('./avg-media-recovery')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { review, expectedRecoveryHash } = command.name === 'storyforge_avg_authoring_image_recovery_prepare'
+        ? await previewMcpAvgImageRecovery(owner, command.args) : await previewMcpAvgVoiceRecovery(owner, command.args)
+      pending.avgAuthoring = review
+      pending.avgMediaRecovery = { expectedRecoveryHash, openedImages: new Set(), viewed: new Set() }
+    }
+    if (command.name === 'storyforge_avg_authoring_visual_processing_save' || command.name === 'storyforge_avg_authoring_visual_restart_prepare') {
+      const { previewMcpAvgVisualProcessing, previewMcpAvgVisualRestart } = await import('./avg-visual-preparation')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { review, expectedHash } = command.name === 'storyforge_avg_authoring_visual_processing_save'
+        ? await previewMcpAvgVisualProcessing(owner, command.args) : await previewMcpAvgVisualRestart(owner, command.args)
+      pending.avgAuthoring = review
+      pending.avgVisualPreparationHash = expectedHash
+    }
+    if (command.name === 'storyforge_avg_authoring_image_retain' || command.name === 'storyforge_avg_authoring_visual_retain') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { review, expectedHash } = command.name === 'storyforge_avg_authoring_image_retain'
+        ? await (await import('./avg-authoring')).previewMcpAvgImageRetention(owner, command.args)
+        : await (await import('./avg-visual-preparation')).previewMcpAvgVisualRetention(owner, command.args)
+      pending.avgAuthoring = review
+      pending.avgImageRetentionHash = expectedHash
+    }
+    if (command.name === 'storyforge_avg_authoring_assembly_prepare') {
+      const { previewMcpAvgAssemblyPreparation } = await import('./avg-assembly')
+      pending.avgAuthoring = (await previewMcpAvgAssemblyPreparation(await readAuthorizedWorkspace(this.auth), command.args)).review
+    }
+    if (command.name === 'storyforge_avg_authoring_media_import' || command.name === 'storyforge_avg_authoring_media_read') {
+      const native = await import('./avg-authoring-media')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      pending.avgAuthoring = command.name === 'storyforge_avg_authoring_media_import'
+        ? (await native.previewMcpAvgAuthorMediaImport(owner, command.args)).review : (await native.previewMcpAvgAuthorMediaRead(owner, command.args)).review
+    }
+    if (command.name === 'storyforge_avg_authoring_media_candidate_read') {
+      const { previewMcpAvgMediaCandidate } = await import('./avg-media-candidates')
+      pending.avgAuthoring = (await previewMcpAvgMediaCandidate(await readAuthorizedWorkspace(this.auth), command.args)).review
+    }
+    if (command.name === 'storyforge_avg_authoring_media_candidate_stage') {
+      const { previewMcpAvgMediaStage } = await import('./avg-media-stage')
+      pending.avgAuthoring = (await previewMcpAvgMediaStage(await readAuthorizedWorkspace(this.auth), command.args)).review
+    }
+    if (command.name === 'storyforge_avg_authoring_design_proposal_read' || command.name === 'storyforge_avg_authoring_design_proposal_stage') {
+      const native = await import('./avg-design-proposals')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      pending.avgAuthoring = command.name === 'storyforge_avg_authoring_design_proposal_read'
+        ? (await native.previewMcpAvgDesignProposal(owner, command.args)).review : (await native.previewMcpAvgDesignStage(owner, command.args)).review
+    }
+    if (command.name === 'storyforge_avg_authoring_design_proposal_refuse') {
+      const { previewMcpAvgDesignRefusal } = await import('./avg-design-proposals')
+      pending.avgAuthoring = (await previewMcpAvgDesignRefusal(await readAuthorizedWorkspace(this.auth), command.args)).review
+    }
+    if (command.name === 'storyforge_avg_authoring_prototype_route_confirm' || command.name === 'storyforge_avg_authoring_prototype_media_verify') {
+      const native = await import('./avg-prototype')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      pending.avgAuthoring = command.name === 'storyforge_avg_authoring_prototype_route_confirm'
+        ? (await native.previewMcpAvgPrototypeRoute(owner, command.args)).review : (await native.previewMcpAvgPrototypeMedia(owner, command.args)).review
+    }
+    if (command.name === 'storyforge_avg_authoring_assembly_brief_read' || command.name === 'storyforge_avg_authoring_assembly_start') {
+      const native = await import('./avg-assembly')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      pending.avgAuthoring = command.name === 'storyforge_avg_authoring_assembly_brief_read'
+        ? (await native.readMcpAvgAssemblyBrief(owner, command.args)).review : (await native.previewMcpAvgAssemblyStart(owner, command.args)).review
+    }
+    if (command.name === 'storyforge_avg_authoring_assembly_input_stage' || command.name === 'storyforge_avg_authoring_assembly_candidate_read' ||
+      command.name === 'storyforge_avg_authoring_assembly_candidate_adopt') {
+      const native = await import('./avg-assembly-input')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      pending.avgAuthoring = command.name === 'storyforge_avg_authoring_assembly_input_stage'
+        ? (await native.previewMcpAvgAssemblyInput(owner, command.args)).review : (await native.readMcpAvgAssemblyCandidate(owner, command.args)).review
+    }
+    if (command.name === 'storyforge_avg_authoring_assembly_compile' || command.name === 'storyforge_avg_authoring_assembly_preview_read' ||
+      command.name === 'storyforge_avg_authoring_assembly_preview_play') {
+      const native = await import('./avg-assembly-preview')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      pending.avgAuthoring = command.name === 'storyforge_avg_authoring_assembly_compile'
+        ? (await native.previewMcpAvgAssemblyCompile(owner, command.args)).review : (await native.readMcpAvgAssemblyPreview(owner, command.args)).review
+    }
+    if (command.name === 'storyforge_adventure_player_open' || command.name === 'storyforge_avg_player_open' || command.name === 'storyforge_town_player_open') {
+      const { prepareMcpProductPlayerOpen } = await import('./product-player-open')
+      const { runtime } = await prepareMcpProductPlayerOpen(await readAuthorizedWorkspace(this.auth), command.name, command.args)
+      pending.target = runtime.title
+    }
+    if (command.name === 'storyforge_ttrpg_player_open') {
+      const { prepareMcpTtrpgPlayerOpen } = await import('./ttrpg-player-open')
+      const { runtime } = await prepareMcpTtrpgPlayerOpen(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = runtime.title
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_table_read' || command.name === 'storyforge_ttrpg_scripted_table_change') {
+      const native = await import('./ttrpg-scripted')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (command.name === 'storyforge_ttrpg_scripted_table_read') {
+        pending.ttrpgScripted = (await native.prepareMcpScriptedTableRead(owner, command.args)).review
+      } else {
+        const { review, witness } = await native.prepareMcpScriptedTableChange(owner, command.args)
+        pending.ttrpgScripted = review
+        pending.ttrpgScriptedWitness = witness
+      }
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_character_options') {
+      const { prepareMcpScriptedCharacterOptions } = await import('./ttrpg-scripted')
+      pending.ttrpgScripted = (await prepareMcpScriptedCharacterOptions(await readAuthorizedWorkspace(this.auth), command.args)).review
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_media_list' || command.name === 'storyforge_ttrpg_scripted_media_read') {
+      const native = await import('./ttrpg-scripted-media')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      pending.ttrpgScripted = (command.name === 'storyforge_ttrpg_scripted_media_list'
+        ? await native.prepareMcpScriptedMediaList(owner, command.args) : await native.prepareMcpScriptedMediaRead(owner, command.args)).review
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_media_change') {
+      const { prepareMcpScriptedMediaChange } = await import('./ttrpg-scripted-media')
+      pending.ttrpgScripted = (await prepareMcpScriptedMediaChange(await readAuthorizedWorkspace(this.auth), command.args)).review
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_kp_generate' || command.name === 'storyforge_ttrpg_scripted_kp_read'
+      || command.name === 'storyforge_ttrpg_scripted_kp_decide') {
+      const native = await import('./ttrpg-scripted-kp')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (command.name === 'storyforge_ttrpg_scripted_kp_generate') {
+        const { review, model } = await native.previewMcpScriptedKpStart(owner, command.args)
+        pending.ttrpgScripted = review
+        pending.model = model
+      } else {
+        pending.ttrpgScripted = (command.name === 'storyforge_ttrpg_scripted_kp_read'
+          ? await native.prepareMcpScriptedKpRead(owner, command.args) : await native.prepareMcpScriptedKpDecision(owner, command.args)).review
+      }
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_decision_generate' || command.name === 'storyforge_ttrpg_scripted_decision_read'
+      || command.name === 'storyforge_ttrpg_scripted_decision_decide') {
+      const native = await import('./ttrpg-scripted-decision')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (command.name === 'storyforge_ttrpg_scripted_decision_generate') {
+        const { review, model } = await native.previewMcpScriptedDecisionStart(owner, command.args)
+        pending.ttrpgScripted = review
+        pending.model = model
+      } else {
+        pending.ttrpgScripted = (command.name === 'storyforge_ttrpg_scripted_decision_read'
+          ? await native.prepareMcpScriptedDecisionRead(owner, this.auth, command.args)
+          : await native.prepareMcpScriptedDecisionChoice(owner, this.auth, command.args)).review
+      }
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_continuation_preview' || command.name === 'storyforge_ttrpg_scripted_continuation_create') {
+      const { prepareMcpScriptedContinuation } = await import('./ttrpg-scripted-continuation')
+      pending.ttrpgScripted = (await prepareMcpScriptedContinuation(await readAuthorizedWorkspace(this.auth), command.args)).review
+    }
+    if (command.name === 'storyforge_open_world_player_open') {
+      const { prepareMcpOpenWorldPlayerOpen } = await import('./open-world-player')
+      const { runtime } = await prepareMcpOpenWorldPlayerOpen(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = runtime.title
+    }
+    if (command.name === 'storyforge_open_world_player_action') {
+      const { checkMcpOpenWorldAction } = await import('./open-world-player')
+      const { runtime, review } = await checkMcpOpenWorldAction(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = runtime.title
+      pending.openWorldPlayer = review
+    }
+    if (command.name === 'storyforge_open_world_player_media_read') {
+      const { previewMcpOpenWorldPlayerMedia } = await import('./open-world-player-media')
+      const { runtime, review } = await previewMcpOpenWorldPlayerMedia(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = runtime.title
+      pending.openWorldPlayer = review
+    }
+    if (command.name === 'storyforge_open_world_player_resume') {
+      const { checkMcpOpenWorldResume } = await import('./open-world-player')
+      const { current, review } = await checkMcpOpenWorldResume(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = current.title
+      pending.openWorldPlayer = review
+    }
+    if (command.name === 'storyforge_open_world_player_model_start') {
+      const native = await import('./open-world-player-model')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const review = await native.previewMcpOpenWorldPlayerModel(owner, command.args)
+      pending.target = review.runtime.title
+      pending.model = await captureMcpModel(native.openWorldPlayerModelCategory(command.args.target.kind), owner.scope.projectId)
+      pending.authorText = { field: { label: review.kind === 'memory' ? `保存长期记忆 · ${review.label}` : review.label,
+        value: review.kind === 'dialogue' && review.recentDialogue.length ? JSON.stringify(review.recentDialogue, null, 2) : review.digest,
+        proposed: review.kind === 'memory' ? JSON.stringify({ dialogue: review.dialogue, terminalCommandIds: review.terminalCommandIds }, null, 2)
+          : 'utterance' in review ? review.utterance : undefined } }
+    }
+    if (command.name === 'storyforge_open_world_player_model_read') {
+      const { previewMcpOpenWorldPlayerModelRead } = await import('./open-world-player-model')
+      const { runtime, run, digest, presentation } = await previewMcpOpenWorldPlayerModelRead(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = runtime.title
+      const label = command.args.artifact.kind === 'presentation' ? '读取原生表现' : '读取模型原答'
+      pending.authorText = { field: { label: `${label} · #${run.runId}`, value: digest, proposed: presentation && JSON.stringify(presentation, null, 2) } }
+    }
+    if (command.name === 'storyforge_open_world_player_experience_feedback_export') {
+      const { previewMcpOpenWorldExperienceFeedback } = await import('./open-world-experience-feedback')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const review = await previewMcpOpenWorldExperienceFeedback(owner, command.args)
+      pending.openWorldExperienceFeedback = review
+      pending.target = review.title
+    }
+    if (command.name === 'storyforge_open_world_player_tutorial_change') {
+      const { previewMcpOpenWorldTutorial } = await import('./open-world-tutorial')
+      const review = await previewMcpOpenWorldTutorial(this.auth, command.args)
+      const actions = { pause: '暂停全部自动提示', resume: '恢复自动提示', reset: '清除已完成与跳过记录并恢复自动提示' }
+      const { action } = command.args
+      const channel = review.runtimeChannel === 'release' ? '已发布产品的本机教程' : 'Build 预览的本机教程'
+      pending.target = review.title
+      if (typeof action !== 'string' && review.step) {
+        pending.authorText = { field: { label: `${channel} · ${review.step.title}`, value: review.step.body,
+          proposed: action.kind === 'complete' ? '确认已了解这项教程' : '跳过这项教程' } }
+      } else if (typeof action === 'string') {
+        pending.authorText = { field: { label: channel,
+          value: `已完成 ${review.completedCount} 项，已跳过 ${review.skippedCount} 项，自动提示${review.suppressAutomatic ? '已暂停' : '已开启'}。`,
+          proposed: actions[action] } }
+      }
+    }
+    if (command.name === 'storyforge_open_world_player_model_apply') {
+      const { previewMcpOpenWorldPlayerIntentAction } = await import('./open-world-player-model')
+      const { runtime, review } = await previewMcpOpenWorldPlayerIntentAction(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = runtime.title
+      pending.openWorldPlayer = review
+    }
+    if ((command.name === 'storyforge_open_world_player_action' || command.name === 'storyforge_open_world_player_model_apply') && command.args.consultDirector) {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./open-world-director')
+      await native.requireMcpOpenWorldDirectorPreference(owner, command.args.sessionId, command.args.runtimeSourceHash)
+      pending.model = await captureMcpModel(native.openWorldDirectorModelCategory, owner.scope.projectId)
+      pending.authorText = { field: { label: '叙事导演', value: '游戏规则判定至少有两个合法的非主线候选时，导演可能调用一次所列模型。' } }
+    }
+    if (command.name === 'storyforge_open_world_player_director_change') {
+      const { previewMcpOpenWorldDirectorPreference } = await import('./open-world-director')
+      const preference = await previewMcpOpenWorldDirectorPreference(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = preference.title
+      pending.authorText = { field: { label: '此作品在本机的叙事导演', value: preference.enabled ? '开启' : '关闭', proposed: command.args.enabled ? '开启' : '关闭' } }
+    }
+    if (command.name === 'storyforge_open_world_player_head_repair') {
+      const { previewMcpOpenWorldRuntimeHeadRepair } = await import('./open-world-saves')
+      const { summary, review } = await previewMcpOpenWorldRuntimeHeadRepair(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = summary.title
+      pending.openWorldPlayer = review
+    }
+    if (command.name === 'storyforge_open_world_player_checkpoint_save' || command.name === 'storyforge_open_world_player_fork') {
+      const native = await import('./open-world-saves')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { save, review } = command.name === 'storyforge_open_world_player_checkpoint_save'
+        ? await native.previewMcpOpenWorldSave(owner, command.args) : await native.previewMcpOpenWorldFork(owner, command.args)
+      pending.target = save.session.title
+      pending.openWorldPlayer = review
+    }
+    if (command.name === 'storyforge_open_world_player_migrate') {
+      const { previewMcpOpenWorldMigration } = await import('./open-world-migration')
+      const { title, review } = await previewMcpOpenWorldMigration(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = title
+      pending.openWorldPlayer = review
+    }
+  }
+
+  private async prepareGameReview(command: RequestedCommand, pending: PendingRequest): Promise<void> {
+    if (command.name === 'storyforge_open_world_player_checkpoint_delete' || command.name === 'storyforge_open_world_player_checkpoint_repair' ||
+      command.name === 'storyforge_open_world_player_save_delete') {
+      const native = await import('./open-world-saves')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { save, review } = command.name === 'storyforge_open_world_player_save_delete'
+        ? await native.previewMcpOpenWorldSaveDeletion(owner, command.args)
+        : await native.previewMcpOpenWorldCheckpointChange(owner, command.args,
+          command.name === 'storyforge_open_world_player_checkpoint_repair' ? 'repair' : 'remove')
+      pending.target = save.session.title
+      pending.openWorldPlayer = review
+    }
+    if (command.name === 'storyforge_open_world_creator_open') {
+      const { previewMcpOpenWorldCreatorStart } = await import('./open-world-creator')
+      pending.openWorldCreator = await previewMcpOpenWorldCreatorStart(await readAuthorizedWorkspace(this.auth), command.args)
+    }
+    if (command.name === 'storyforge_open_world_creator_draft_read' || command.name === 'storyforge_open_world_creator_draft_save') {
+      const native = await import('./open-world-creator')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (command.name === 'storyforge_open_world_creator_draft_read') {
+        const { summary } = await native.readMcpOpenWorldCreatorDraft(owner, command.args)
+        pending.openWorldCreator = { label: summary.title, draftHash: summary.draftHash, sequence: summary.sequence }
+      } else {
+        const { summary, draft, changes, proposedHash } = await native.previewMcpOpenWorldCreatorDraftEdit(owner, command.args)
+        pending.openWorldCreator = { label: summary.title, draftHash: proposedHash, sequence: summary.sequence, changes, draft }
+      }
+    }
+    if (command.name === 'storyforge_open_world_creator_brief_confirm') {
+      const { previewMcpOpenWorldCreatorConfirmation } = await import('./open-world-creator')
+      const { session, summary, productBoundary } = await previewMcpOpenWorldCreatorConfirmation(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: summary.title, worldName: session.sourceSummary.label,
+        releaseHash: session.selection?.sourceKind === 'world-release' ? session.selection.expectedReleaseHash : undefined,
+        draftHash: summary.draftHash, sequence: summary.sequence, draft: session.draft, productBoundary, confirmBrief: true }
+    }
+    if (command.name === 'storyforge_open_world_creator_brief_read') {
+      const { readMcpOpenWorldCreatorOriginalBrief } = await import('./open-world-creator')
+      const { brief } = await readMcpOpenWorldCreatorOriginalBrief(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: brief.draft.gameTitle, briefRevision: brief.revision, briefHash: brief.briefHash }
+    }
+    if (command.name === 'storyforge_open_world_creator_consultation_generate' || command.name === 'storyforge_open_world_creator_consultation_read' ||
+      command.name === 'storyforge_open_world_creator_consultation_change') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./open-world-creator-consultation')
+      if (command.name === 'storyforge_open_world_creator_consultation_generate') {
+        const { review, reviewHash, summary } = await native.previewMcpCreatorConsultationGeneration(owner, command.args)
+        pending.target = summary.title
+        pending.openWorldCreatorConsultationHash = reviewHash
+        pending.model = await captureMcpModel(native.MCP_CREATOR_CONSULTATION_CATEGORY, owner.scope.projectId)
+        pending.authorText = { field: { label: '本次会谈的世界来源、草稿与补充', value: JSON.stringify(review, null, 2) } }
+      } else if (command.name === 'storyforge_open_world_creator_consultation_read') {
+        const original = await native.readMcpCreatorConsultation(owner, command.args)
+        pending.target = original.title
+        pending.authorText = { field: { label: '本次披露的原会谈证据', value: original.value } }
+      } else {
+        const prepared = await native.previewMcpCreatorConsultationChange(owner, command.args)
+        pending.target = prepared.summary.title
+        pending.authorText = { field: { label: 'Creator 会谈候选', value: JSON.stringify(prepared.candidate, null, 2),
+          proposed: prepared.action === 'apply' ? JSON.stringify(prepared.proposedDraft, null, 2) : '在原会谈中恢复已留存候选。' } }
+      }
+    }
+    if (command.name === 'storyforge_open_world_creator_preflight_confirm') {
+      const { previewMcpOpenWorldCreatorPreflightConfirmation } = await import('./open-world-creator-plan')
+      const { brief, summary } = await previewMcpOpenWorldCreatorPreflightConfirmation(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: brief.draft.gameTitle, briefRevision: brief.revision, briefHash: brief.briefHash,
+        preflight: summary, confirmPreflight: true }
+    }
+    if (command.name === 'storyforge_open_world_creator_start') {
+      const { previewMcpOpenWorldCreatorPlan } = await import('./open-world-creator-plan')
+      const { commandId, result } = await previewMcpOpenWorldCreatorPlan(await readAuthorizedWorkspace(this.auth), command.args,
+        this.approvedCreatorPreflight(command.args.preflightOperationId))
+      pending.openWorldCreatorStart = { productionId: result.productionId, commandId }
+      pending.openWorldCreator = { label: result.title, releaseHash: result.sourceReleaseHash, preflight: result.preflight,
+        plan: { planHash: result.planHash, sourcePlanHash: result.sourcePlanHash, rightsBasis: result.rightsBasis,
+          rightsNote: result.rightsNote, taskCount: result.tasks.length } }
+    }
+    if (command.name === 'storyforge_open_world_creator_build_evidence') {
+      const { readMcpOpenWorldCreatorBuildEvidence } = await import('./open-world-creator-build')
+      const result = await readMcpOpenWorldCreatorBuildEvidence(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: result.title, buildNumber: result.buildNumber, evidence: { kind: result.kind, hash: result.evidenceHash } }
+    }
+    if (command.name === 'storyforge_open_world_creator_run') {
+      const { checkMcpOpenWorldCreatorRun } = await import('./open-world-creator-build')
+      const { review } = await checkMcpOpenWorldCreatorRun(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: review.title, buildNumber: review.buildNumber, run: review }
+    }
+    if (command.name === 'storyforge_open_world_creator_artifact_read') {
+      const { previewMcpOpenWorldCreatorArtifact } = await import('./open-world-creator-artifacts')
+      const { title, buildNumber, artifact } = await previewMcpOpenWorldCreatorArtifact(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: title, buildNumber, evidence: { kind: `${artifact.label} · v${artifact.version}`, hash: artifact.contentHash } }
+    }
+    if (command.name === 'storyforge_open_world_creator_task_evidence_read') {
+      const { readMcpOpenWorldCreatorTaskEvidence } = await import('./open-world-creator-artifacts')
+      const { blob: _blob, filename: _filename, ...review } = await readMcpOpenWorldCreatorTaskEvidence(await readAuthorizedWorkspace(this.auth), command.args, this.auth.signal)
+      pending.productTaskEvidence = review
+      pending.target = review.title
+    }
+    if (command.name === 'storyforge_product_production_task_evidence_read') {
+      const { readMcpProductionTaskEvidence } = await import('./production-evidence')
+      const { review } = await readMcpProductionTaskEvidence(await readAuthorizedWorkspace(this.auth), command.args, this.auth.signal)
+      pending.productTaskEvidence = review
+      pending.target = review.title
+    }
+    if (command.name === 'storyforge_product_production_quality_read') {
+      const { readMcpProductionQualityReceipt } = await import('./production-quality')
+      const { review } = await readMcpProductionQualityReceipt(await readAuthorizedWorkspace(this.auth), command.args, this.auth.signal)
+      pending.productQuality = review
+      pending.target = review.title
+    }
+    if (command.name === 'storyforge_product_production_playtest_confirm') {
+      const { previewMcpProductionPlaytest } = await import('./production-quality')
+      const review = await previewMcpProductionPlaytest(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.productPlaytest = review
+      pending.target = review.title
+    }
+    if (command.name === 'storyforge_product_production_performance_start') {
+      const { previewMcpProductionPerformance } = await import('./production-quality')
+      const review = await previewMcpProductionPerformance(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.productPerformance = review
+      pending.target = review.title
+    }
+    if (command.name === 'storyforge_product_production_media_verify') {
+      const { previewMcpProductionMedia } = await import('./production-quality')
+      const review = await previewMcpProductionMedia(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.productMedia = review
+      pending.target = review.title
+    }
+    if (command.name === 'storyforge_open_world_creator_quality_read') {
+      const { readMcpOpenWorldCreatorQuality } = await import('./open-world-creator-release')
+      const { summary } = await readMcpOpenWorldCreatorQuality(await readAuthorizedWorkspace(this.auth), command.args, this.auth.signal)
+      pending.openWorldCreator = { label: 'Creator quality workbench', buildNumber: summary.buildNumber,
+        evidence: { kind: 'Creator quality', hash: summary.snapshotHash } }
+    }
+    if (command.name === 'storyforge_open_world_creator_issue_export') {
+      const { readMcpCreatorIssueExport } = await import('./open-world-creator-quality')
+      const { filename, label, buildNumber, contentHash } = await readMcpCreatorIssueExport(await readAuthorizedWorkspace(this.auth), command.args, this.auth.signal)
+      pending.openWorldCreator = { label, buildNumber, evidence: { kind: filename, hash: contentHash } }
+    }
+    if (command.name === 'storyforge_open_world_creator_calibration_failure_read') {
+      const { buildNumber, contentHash } = await this.readCreatorCalibrationFailure(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: 'Creator calibration', buildNumber,
+        evidence: { kind: 'Calibration failure response', hash: contentHash } }
+    }
+    if (command.name === 'storyforge_open_world_creator_quality_change') {
+      const { checkMcpCreatorQualityChange } = await import('./open-world-creator-quality')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { review, summary } = await checkMcpCreatorQualityChange(owner, command.args, this.auth.signal)
+      pending.openWorldCreator = { label: 'Creator quality', buildNumber: summary.buildNumber, quality: review,
+        evidence: { kind: 'Quality snapshot', hash: summary.snapshotHash } }
+      if (review.kind === 'calibrate' && !review.reuseReceiptHash) {
+        const { TEXT_OPEN_WORLD_CREATOR_CALIBRATION_CATEGORY_V1 } = await import('../open-world/creator-quality-calibration')
+        pending.model = await captureMcpModel(TEXT_OPEN_WORLD_CREATOR_CALIBRATION_CATEGORY_V1, owner.scope.projectId)
+      }
+    }
+    if (command.name === 'storyforge_open_world_creator_publish') {
+      const { checkMcpCreatorPublication } = await import('./open-world-creator-release')
+      const { preview } = await checkMcpCreatorPublication(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: preview.title, buildNumber: preview.buildNumber,
+        publication: { ...preview, label: command.args.label } }
+    }
+    if (command.name === 'storyforge_open_world_creator_play') {
+      const { checkMcpCreatorPlay } = await import('./open-world-creator-preview')
+      const preview = await checkMcpCreatorPlay(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: preview.title, buildNumber: preview.buildNumber, run: preview }
+    }
+    if (command.name === 'storyforge_open_world_creator_visual_read') {
+      const { checkMcpCreatorVisualImage } = await import('./open-world-creator-visual')
+      const { asset, buildNumber } = await checkMcpCreatorVisualImage(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: asset.alt, buildNumber, evidence: { kind: asset.artifactKey, hash: asset.contentHash } }
+    }
+    if (command.name === 'storyforge_open_world_creator_visual_confirm') {
+      const { checkMcpCreatorVisualConfirmation } = await import('./open-world-creator-visual')
+      const { review, originals } = await checkMcpCreatorVisualConfirmation(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: 'Creator visual review', buildNumber: review.buildNumber, visual: review }
+      pending.openWorldCreatorImages = originals
+    }
+    if (command.name === 'storyforge_open_world_creator_media_stage') {
+      const { checkMcpCreatorMediaStage } = await import('./open-world-creator-media')
+      const { workspace, slot } = await checkMcpCreatorMediaStage(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: slot.altText, buildNumber: workspace.buildNumber,
+        evidence: { kind: slot.artifactKey, hash: workspace.mediaRequirementsHash } }
+    }
+    if (command.name === 'storyforge_open_world_creator_media_start') {
+      const { checkMcpCreatorMediaStart } = await import('./open-world-creator-media')
+      const { summary } = await checkMcpCreatorMediaStart(await readAuthorizedWorkspace(this.auth), this.auth, command.args)
+      pending.openWorldCreator = { label: 'Creator media', buildNumber: summary.buildNumber, media: summary }
+    }
+    if (command.name === 'storyforge_open_world_creator_rebuild') {
+      const { checkMcpCreatorRebuild } = await import('./open-world-creator-recovery')
+      const { summary } = await checkMcpCreatorRebuild(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: 'Creator', buildNumber: summary.baseBuildNumber, rebuild: summary }
+    }
+    if (command.name === 'storyforge_open_world_creator_resume') {
+      const { checkMcpCreatorResume } = await import('./open-world-creator-pause')
+      const { review } = await checkMcpCreatorResume(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: review.title, buildNumber: review.buildNumber, pausedResume: review }
+    }
+    if (command.name === 'storyforge_open_world_creator_edit_basis_read') {
+      const { readMcpCreatorEditBasis } = await import('./open-world-creator-edit')
+      const { summary } = await readMcpCreatorEditBasis(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: summary.target.artifactKey, buildNumber: summary.buildNumber,
+        evidence: { kind: 'Editable field values', hash: summary.baseDraftHash } }
+    }
+    if (command.name === 'storyforge_open_world_creator_edit_evidence') {
+      const { checkMcpCreatorEditEvidence } = await import('./open-world-creator-edit')
+      const { summary } = await checkMcpCreatorEditEvidence(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: summary.target?.artifactKey ?? 'Creator edit',
+        evidence: { kind: command.args.kind, hash: command.args.evidenceHash } }
+    }
+    if (command.name === 'storyforge_open_world_creator_edit_generate') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { checkMcpCreatorEditGeneration } = await import('./open-world-creator-edit')
+      const { review, summary } = await checkMcpCreatorEditGeneration(owner, command.args)
+      pending.openWorldCreator = { label: summary.target.artifactKey, buildNumber: summary.buildNumber, run: review }
+      if (command.args.edit.mode === 'agent') {
+        const { TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_CATEGORY_V1 } = await import('../open-world/creator-artifact-edit')
+        pending.model = await captureMcpModel(TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_CATEGORY_V1, owner.scope.projectId)
+      }
+    }
+    if (command.name === 'storyforge_open_world_creator_edit_control') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { checkMcpCreatorEditControl } = await import('./open-world-creator-edit')
+      const { review } = await checkMcpCreatorEditControl(owner, command.args)
+      pending.openWorldCreator = { label: review.target?.artifactKey ?? 'Creator edit', editControl: review }
+      if (review.sendsModel) {
+        const { TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_CATEGORY_V1 } = await import('../open-world/creator-artifact-edit')
+        pending.model = await captureMcpModel(TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_CATEGORY_V1, owner.scope.projectId)
+      }
+    }
+    if (command.name === 'storyforge_avg_player_action') {
+      const { checkMcpAvgAction } = await import('./avg-player')
+      const { view, text } = await checkMcpAvgAction(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = view.title
+      pending.avgAction = { text, scene: view.scene?.title, baseSequence: view.baseSequence, action: command.args.action.type }
+    }
+    if (command.name === 'storyforge_avg_player_history') {
+      const { readMcpAvgHistory } = await import('./avg-player')
+      const { entries, throughSequence, view } = await readMcpAvgHistory(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = view.title
+      pending.avgAction = { scene: view.scene?.title, baseSequence: throughSequence, action: 'history', entryCount: entries.length }
+    }
+    if (command.name === 'storyforge_avg_player_media_read') {
+      const { previewMcpAvgMedia } = await import('./avg-media')
+      const { review, title } = await previewMcpAvgMedia(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = title
+      pending.avgAction = { ...review, action: 'media' }
+    }
+    if (command.name === 'storyforge_avg_player_checkpoint_save' || command.name === 'storyforge_avg_player_fork' || command.name === 'storyforge_avg_player_save_delete') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./avg-save-data')
+      switch (command.name) {
+        case 'storyforge_avg_player_checkpoint_save': pending.avgAction = (await native.previewMcpAvgCheckpoint(owner, command.args)).review; break
+        case 'storyforge_avg_player_fork': pending.avgAction = (await native.previewMcpAvgFork(owner, command.args)).review; break
+        case 'storyforge_avg_player_save_delete': pending.avgAction = (await native.previewMcpAvgSaveRemoval(owner, command.args)).review; break
+      }
+    }
+    if (command.name === 'storyforge_town_player_action' || command.name === 'storyforge_town_player_history') {
+      const { checkMcpTownAction, readMcpTownHistory } = await import('./town-player')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      pending.townPlayer = command.name === 'storyforge_town_player_action'
+        ? (await checkMcpTownAction(owner, command.args)).review : (await readMcpTownHistory(owner, command.args)).review
+    }
+    if (command.name === 'storyforge_town_player_checkpoint_save' || command.name === 'storyforge_town_player_fork') {
+      const { checkMcpTownCheckpoint, checkMcpTownFork } = await import('./town-player')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      pending.townPlayer = command.name === 'storyforge_town_player_checkpoint_save'
+        ? (await checkMcpTownCheckpoint(owner, command.args)).review : (await checkMcpTownFork(owner, command.args)).review
+    }
+    if (command.name === 'storyforge_adventure_player_action' || command.name === 'storyforge_adventure_player_history') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { previewMcpAdventureAction, readMcpAdventureHistory } = await import('./adventure-player')
+      pending.adventurePlayer = command.name === 'storyforge_adventure_player_action'
+        ? (await previewMcpAdventureAction(owner, command.args)).review : (await readMcpAdventureHistory(owner, command.args)).review
+    }
+    if (command.name === 'storyforge_adventure_player_checkpoint_save' || command.name === 'storyforge_adventure_player_checkpoint_repair' ||
+      command.name === 'storyforge_adventure_player_fork' || command.name === 'storyforge_adventure_player_save_delete' ||
+      command.name === 'storyforge_adventure_player_media_read') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./adventure-save-data')
+      switch (command.name) {
+        case 'storyforge_adventure_player_checkpoint_save': pending.adventurePlayer = (await native.previewMcpAdventureCheckpoint(owner, command.args)).review; break
+        case 'storyforge_adventure_player_checkpoint_repair': pending.adventurePlayer = (await native.previewMcpAdventureRepair(owner, command.args)).review; break
+        case 'storyforge_adventure_player_fork': pending.adventurePlayer = (await native.previewMcpAdventureFork(owner, command.args)).review; break
+        case 'storyforge_adventure_player_save_delete': pending.adventurePlayer = (await native.previewMcpAdventureSaveRemoval(owner, command.args)).review; break
+        case 'storyforge_adventure_player_media_read': pending.adventurePlayer = (await native.previewMcpAdventureMedia(owner, command.args)).review; break
+      }
+    }
+    if (command.name === 'storyforge_adventure_player_model_start' || command.name === 'storyforge_adventure_player_model_candidate_read' ||
+      command.name === 'storyforge_adventure_player_model_response_read' || command.name === 'storyforge_adventure_player_model_decide' ||
+      command.name === 'storyforge_adventure_player_model_cancel') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./adventure-model')
+      if (command.name === 'storyforge_adventure_player_model_start') {
+        const { review, category } = await native.previewMcpAdventureModelStart(owner, command.args)
+        pending.adventurePlayer = review
+        pending.model = await captureMcpModel(category, owner.scope.projectId)
+      } else if (command.name === 'storyforge_adventure_player_model_response_read') {
+        pending.adventurePlayer = (await native.readMcpAdventureModelResponse(owner, command.args)).review
+      } else if (command.name === 'storyforge_adventure_player_model_cancel') {
+        pending.adventurePlayer = await native.previewMcpAdventureModelCancel(owner, command.args)
+      } else {
+        pending.adventurePlayer = (await native.readMcpAdventureModelCandidate(owner, command.args)).review
+      }
+    }
+    if (command.name === 'storyforge_chat_authoring_read' || command.name === 'storyforge_chat_authoring_save' ||
+      command.name === 'storyforge_chat_authoring_world_select' || command.name === 'storyforge_chat_authoring_source_review_confirm' ||
+      command.name === 'storyforge_chat_authoring_world_choices' || command.name === 'storyforge_chat_authoring_source_options' ||
+      command.name === 'storyforge_chat_authoring_source_review_read') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./chat-authoring')
+      if (command.name === 'storyforge_chat_authoring_read') pending.chatAuthoring = (await native.readMcpChatAuthoring(owner, command.args)).consent
+      else if (command.name === 'storyforge_chat_authoring_save') pending.chatAuthoring = (await native.previewMcpChatAuthoringSave(owner, command.args)).consent
+      else if (command.name === 'storyforge_chat_authoring_world_select') pending.chatAuthoring = (await native.previewMcpChatWorldSelection(owner, command.args)).consent
+      else if (command.name === 'storyforge_chat_authoring_source_review_confirm') pending.chatAuthoring = (await native.previewMcpChatSourceReview(owner, command.args)).consent
+      else {
+        const kind = command.name === 'storyforge_chat_authoring_world_choices' ? 'world-choices' :
+          command.name === 'storyforge_chat_authoring_source_options' ? 'source-options' : 'source-review'
+        pending.chatAuthoring = (await native.readMcpChatAuthoringDisclosure(owner, command.args, kind)).consent
+      }
+    }
+    if (command.name === 'storyforge_chat_authoring_card_import') {
+      const { previewMcpChatCardImport } = await import('./chat-authoring')
+      pending.chatAuthoring = (await previewMcpChatCardImport(await readAuthorizedWorkspace(this.auth), command.args)).consent
+    }
+    if (command.name === 'storyforge_chat_authoring_source_run_start' || command.name === 'storyforge_chat_authoring_source_run_read' ||
+      command.name === 'storyforge_chat_authoring_source_run_control' || command.name === 'storyforge_chat_authoring_source_edit' ||
+      command.name === 'storyforge_chat_authoring_source_state_read') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./chat-source-authoring')
+      if (command.name === 'storyforge_chat_authoring_source_run_start') {
+        const { title, label, review, contextHash } = await native.previewMcpChatSourceStart(owner, command.args)
+        pending.target = title
+        pending.chatSourceContextHash = contextHash
+        pending.model = await captureMcpModel(native.mcpChatSourceModelCategory(command.args.action.task), owner.scope.projectId)
+        pending.authorText = { field: { label, value: JSON.stringify(review, null, 2) } }
+      } else if (command.name === 'storyforge_chat_authoring_source_run_read') {
+        const read = await native.readMcpChatSourceOutput(owner, command.args)
+        pending.target = read.title
+        pending.authorText = { field: { label: `${read.label} · #${read.summary.runId}`, value: read.value } }
+      } else if (command.name === 'storyforge_chat_authoring_source_state_read') {
+        const read = await native.readMcpChatSourceState(owner, command.args)
+        pending.target = read.title
+        pending.authorText = { field: { label: read.kind === 'role-profiles' ? '已保存的人物整理' : '已确认的事实与知情范围', value: read.value } }
+      } else {
+        const { title, label, review } = command.name === 'storyforge_chat_authoring_source_edit' ? await native.previewMcpChatSourceEdit(owner, command.args)
+          : await native.previewMcpChatSourceControl(owner, command.args)
+        pending.target = title
+        pending.authorText = { field: { label, value: JSON.stringify(review, null, 2),
+          ...(command.name === 'storyforge_chat_authoring_source_run_control' && { proposed: command.args.action === 'end' ? '结束本次资料整理。' : '恢复已经留存的原结果。' }) } }
+      }
+    }
+    if (command.name === 'storyforge_chat_experience_import' || command.name === 'storyforge_chat_experience_export') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { assertMcpChatExperienceOwner, previewMcpChatExperienceExport } = await import('./chat-experience')
+      assertMcpChatExperienceOwner(owner)
+      pending.target = owner.work.title
+      if (command.name === 'storyforge_chat_experience_export') pending.chatExperience = await previewMcpChatExperienceExport(owner, command.args)
+    }
+    if (command.name === 'storyforge_chat_player_upgrade_copy') {
+      const { previewMcpChatUpgrade } = await import('./chat-upgrade')
+      pending.chatUpgrade = await previewMcpChatUpgrade(await readAuthorizedWorkspace(this.auth), command.args)
+    }
+    if (command.name === 'storyforge_chat_player_open') {
+      const { prepareMcpChatPlayerPath } = await import('./chat-player')
+      const { view } = await prepareMcpChatPlayerPath(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = view.title
+    }
+    if (command.name === 'storyforge_chat_authoring_consult_generate' || command.name === 'storyforge_chat_authoring_consult_candidate_read' ||
+      command.name === 'storyforge_chat_authoring_consult_response_read' || command.name === 'storyforge_chat_authoring_consult_adopt' ||
+      command.name === 'storyforge_chat_authoring_consult_recover' || command.name === 'storyforge_chat_authoring_consult_end' ||
+      command.name === 'storyforge_chat_authoring_consult_legacy_read') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./chat-consultation')
+      if (command.name === 'storyforge_chat_authoring_consult_generate') {
+        pending.chatConsultation = (await native.previewMcpChatConsultation(owner, command.args)).consent
+        pending.model = await captureMcpModel(native.MCP_CHAT_CONSULT_CATEGORY, owner.scope.projectId)
+      } else if (command.name === 'storyforge_chat_authoring_consult_response_read') {
+        pending.chatConsultation = (await native.readMcpChatConsultationResponse(owner, command.args)).consent
+      } else if (command.name === 'storyforge_chat_authoring_consult_legacy_read') {
+        pending.chatConsultation = (await native.readMcpChatConsultationLegacy(owner, command.args)).consent
+      } else if (command.name === 'storyforge_chat_authoring_consult_recover' || command.name === 'storyforge_chat_authoring_consult_end') {
+        pending.chatConsultation = await native.readMcpChatConsultationRecovery(owner, command.args, command.name === 'storyforge_chat_authoring_consult_end')
+      } else pending.chatConsultation = (await native.readMcpChatConsultationCandidate(owner, command.args)).consent
+    }
+    if (command.name === 'storyforge_chat_author_build_read' || command.name === 'storyforge_chat_author_build_asset_read' ||
+      command.name === 'storyforge_chat_author_situation_read' || command.name === 'storyforge_chat_author_situation_confirm' ||
+      command.name === 'storyforge_chat_author_media_review' || command.name === 'storyforge_chat_author_media_review_asset' ||
+      command.name === 'storyforge_chat_author_media_confirm') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./chat-author-build')
+      switch (command.name) {
+        case 'storyforge_chat_author_build_read': pending.chatBuild = (await native.readMcpChatAuthorBuild(owner, command.args)).consent; break
+        case 'storyforge_chat_author_build_asset_read': pending.chatBuild = (await native.previewMcpChatAuthorBuildAsset(owner, command.args)).consent; break
+        case 'storyforge_chat_author_situation_read': pending.chatBuild = (await native.readMcpChatOpeningGate(owner, command.args)).consent; break
+        case 'storyforge_chat_author_situation_confirm': pending.chatBuild = (await native.previewMcpChatOpeningConfirmation(owner, command.args)).consent; break
+        case 'storyforge_chat_author_media_review': pending.chatBuild = (await native.readMcpChatMediaGate(owner, command.args)).consent; break
+        case 'storyforge_chat_author_media_review_asset': pending.chatBuild = (await native.readMcpChatMediaGateAsset(owner, command.args)).consent; break
+        case 'storyforge_chat_author_media_confirm': pending.chatBuild = (await native.previewMcpChatMediaConfirmation(owner, command.args)).consent; break
+      }
+    }
+    if (command.name === 'storyforge_ttrpg_design_generate' || command.name === 'storyforge_ttrpg_design_read'
+      || command.name === 'storyforge_ttrpg_design_resolve') {
+      const { prepareMcpTtrpgDesign } = await import('./ttrpg-design')
+      const planned = await prepareMcpTtrpgDesign(await readAuthorizedWorkspace(this.auth), command)
+      pending.ttrpgDraftReviewHash = planned.hash
+      pending.target = planned.review.title
+      pending.model = planned.model
+      pending.authorText = { field: { label: '开放跑团设计 / Open campaign design', value: JSON.stringify(planned.review, null, 2) } }
+    }
+    if (command.name === 'storyforge_ttrpg_authoring_read' || command.name === 'storyforge_ttrpg_authoring_save'
+      || command.name === 'storyforge_ttrpg_authoring_rules' || command.name === 'storyforge_ttrpg_authoring_rule_import'
+      || command.name === 'storyforge_ttrpg_authoring_world_choices' || command.name === 'storyforge_ttrpg_authoring_world_select'
+      || command.name === 'storyforge_ttrpg_authoring_sources' || command.name === 'storyforge_ttrpg_authoring_source_save'
+      || command.name === 'storyforge_ttrpg_authoring_brief_preview' || command.name === 'storyforge_ttrpg_authoring_brief_prepare') {
+      const { reviewMcpTtrpgDraft } = await import('./ttrpg-authoring')
+      const review = await reviewMcpTtrpgDraft(await readAuthorizedWorkspace(this.auth), command)
+      pending.target = review.title
+      pending.ttrpgDraftReviewHash = hashCanonicalValueInTransactionV1(review)
+      pending.authorText = { field: { label: '跑团方案 / Campaign draft', value: JSON.stringify(review, null, 2) } }
+    }
+    if (command.name === 'storyforge_town_authoring_read' || command.name === 'storyforge_town_authoring_save') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { previewMcpTownDraftSave, readMcpTownDraft } = await import('./town-authoring')
+      pending.townAuthoring = command.name === 'storyforge_town_authoring_save'
+        ? (await previewMcpTownDraftSave(owner, command.args)).review : (await readMcpTownDraft(owner, command.args)).review
+    }
+    if (command.name === 'storyforge_town_authoring_world_select' || command.name === 'storyforge_town_authoring_sources' ||
+      command.name === 'storyforge_town_authoring_source_save') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./town-authoring')
+      if (command.name === 'storyforge_town_authoring_world_select') {
+        pending.townAuthoring = (await native.previewMcpTownWorldSelection(owner, command.args)).review
+      } else if (command.name === 'storyforge_town_authoring_source_save') {
+        pending.townAuthoring = (await native.previewMcpTownSourceSelection(owner, command.args)).review
+      } else {
+        pending.townAuthoring = (await native.readMcpTownSourceChoices(owner, command.args)).current.review
+      }
+    }
+    if (command.name === 'storyforge_town_authoring_brief_preview' || command.name === 'storyforge_town_authoring_brief_prepare') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { previewMcpTownBrief } = await import('./town-authoring')
+      const native = await previewMcpTownBrief(owner, command.args)
+      pending.target = native.current.summary.title
+      pending.productBrief = native.review
+    }
+    if (command.name === 'storyforge_town_authoring_consult_generate' || command.name === 'storyforge_town_authoring_consult_candidate_read' ||
+      command.name === 'storyforge_town_authoring_consult_response_read' || command.name === 'storyforge_town_authoring_consult_adopt' ||
+      command.name === 'storyforge_town_authoring_consult_end' || command.name === 'storyforge_town_authoring_consult_history' ||
+      command.name === 'storyforge_town_authoring_consult_archive') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./town-consultation')
+      if (command.name === 'storyforge_town_authoring_consult_generate') {
+        pending.townAuthoring = (await native.previewMcpTownConsult(owner, command.args)).review
+        const { AI_TOWN_CONSULT_MODEL_CATEGORY_V1 } = await import('../ai-town/consultation')
+        pending.model = await captureMcpModel(AI_TOWN_CONSULT_MODEL_CATEGORY_V1, owner.scope.projectId)
+      } else if (command.name === 'storyforge_town_authoring_consult_response_read') {
+        pending.townAuthoring = (await native.readMcpTownConsultResponse(owner, command.args)).review
+      } else if (command.name === 'storyforge_town_authoring_consult_end') {
+        pending.townAuthoring = await native.previewMcpTownConsultEnd(owner, command.args)
+      } else if (command.name === 'storyforge_town_authoring_consult_history') {
+        pending.townAuthoring = (await native.readMcpTownConsultHistory(owner, command.args)).review
+      } else if (command.name === 'storyforge_town_authoring_consult_archive') {
+        pending.townAuthoring = (await native.previewMcpTownConsultArchive(owner, command.args)).review
+      } else pending.townAuthoring = (await native.readMcpTownConsultCandidate(owner, command.args)).review
+    }
+    if (command.name === 'storyforge_town_author_build_read' || command.name === 'storyforge_town_author_build_asset' ||
+      command.name === 'storyforge_town_author_build_revise') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./town-author-build')
+      if (command.name === 'storyforge_town_author_build_read') pending.townBuild = (await native.readMcpTownBuildPanel(owner, command.args)).review
+      else if (command.name === 'storyforge_town_author_build_asset') pending.townBuild = (await native.previewMcpTownBuildAsset(owner, command.args)).review
+      else pending.townBuild = (await native.previewMcpTownBuildRevision(owner, command.args)).review
+    }
+    if (command.name === 'storyforge_town_player_save_delete' || command.name === 'storyforge_town_player_media_read') {
+      const { previewMcpTownSaveRemoval, previewMcpTownMedia } = await import('./town-save-data')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      pending.townPlayer = command.name === 'storyforge_town_player_save_delete'
+        ? (await previewMcpTownSaveRemoval(owner, command.args)).review : (await previewMcpTownMedia(owner, command.args)).review
+    }
+    if (command.name === 'storyforge_town_player_send' || command.name === 'storyforge_town_player_conversation_integrate' ||
+      command.name === 'storyforge_town_player_reply_generate' || command.name === 'storyforge_town_player_reply_read' ||
+      command.name === 'storyforge_town_player_reply_decide' || command.name === 'storyforge_town_player_reply_end') {
+      const native = await import('./town-conversation')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (command.name === 'storyforge_town_player_send') pending.townPlayer = (await native.previewMcpTownSend(owner, command.args)).review
+      else if (command.name === 'storyforge_town_player_conversation_integrate') pending.townPlayer = (await native.previewMcpTownIntegrate(owner, command.args)).review
+      else if (command.name === 'storyforge_town_player_reply_generate') {
+        pending.townPlayer = (await native.previewMcpTownReply(owner, command.args)).review
+        pending.model = await captureMcpModel(native.TOWN_REPLY_MODEL_CATEGORY, owner.scope.projectId)
+      } else if (command.name === 'storyforge_town_player_reply_end') pending.townPlayer = await native.previewMcpTownReplyEnd(owner, command.args)
+      else pending.townPlayer = (await native.readMcpTownReplyCandidate(owner, command.args)).review
+    }
+    if (command.name === 'storyforge_town_player_director_generate' || command.name === 'storyforge_town_player_director_candidate_read' ||
+      command.name === 'storyforge_town_player_director_response_read' || command.name === 'storyforge_town_player_director_decide' ||
+      command.name === 'storyforge_town_player_director_end') {
+      const native = await import('./town-director')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (command.name === 'storyforge_town_player_director_generate') {
+        pending.townPlayer = (await native.previewMcpTownDirector(owner, command.args)).review
+        pending.model = await captureMcpModel(native.TOWN_DIRECTOR_MODEL_CATEGORY, owner.scope.projectId)
+      } else if (command.name === 'storyforge_town_player_director_response_read') pending.townPlayer = (await native.readMcpTownDirectorResponse(owner, command.args)).review
+      else if (command.name === 'storyforge_town_player_director_end') pending.townPlayer = await native.previewMcpTownDirectorEnd(owner, command.args)
+      else pending.townPlayer = (await native.readMcpTownDirectorCandidate(owner, command.args)).review
+    }
+    if (command.name === 'storyforge_chat_player_history' || command.name === 'storyforge_chat_player_send') {
+      const { readMcpChatHistory, checkMcpChatSend } = await import('./chat-player')
+      const { view, review } = command.name === 'storyforge_chat_player_history'
+        ? await readMcpChatHistory(await readAuthorizedWorkspace(this.auth), command.args)
+        : await checkMcpChatSend(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = view.title
+      pending.chatPlayer = review
+    }
+    if (command.name === 'storyforge_chat_player_draft_read' || command.name === 'storyforge_chat_player_draft_save' || command.name === 'storyforge_chat_player_draft_send') {
+      const { prepareMcpChatDraftRead, prepareMcpChatDraftSave, prepareMcpChatDraftSend } = await import('./chat-draft')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { view, review } = command.name === 'storyforge_chat_player_draft_read' ? await prepareMcpChatDraftRead(owner, command.args)
+        : command.name === 'storyforge_chat_player_draft_save' ? await prepareMcpChatDraftSave(owner, command.args) : await prepareMcpChatDraftSend(owner, command.args)
+      pending.target = view.title
+      pending.chatPlayer = review
+    }
+    if (command.name === 'storyforge_chat_player_checkpoint_save' || command.name === 'storyforge_chat_player_fork') {
+      const { checkMcpChatCheckpoint, checkMcpChatFork } = await import('./chat-player')
+      const { view, review } = command.name === 'storyforge_chat_player_fork'
+        ? await checkMcpChatFork(await readAuthorizedWorkspace(this.auth), command.args)
+        : await checkMcpChatCheckpoint(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = view.title
+      pending.chatPlayer = review
+    }
+    if (command.name === 'storyforge_chat_player_reply_generate') {
+      const { previewMcpChatReply, CHAT_REPLY_MODEL_CATEGORY } = await import('./chat-reply')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { view, participant, playerMessage, maxOutputTokens } = await previewMcpChatReply(owner, command.args)
+      pending.model = await captureMcpModel(CHAT_REPLY_MODEL_CATEGORY, owner.scope.projectId)
+      pending.target = view.title
+      pending.chatPlayer = { action: 'generate-reply', scene: view.scene?.title, baseSequence: view.baseSequence,
+        text: playerMessage.text, audience: [participant.name], maxOutputTokens }
+    }
+    if (command.name === 'storyforge_chat_player_reply_read' || command.name === 'storyforge_chat_player_reply_decide') {
+      const { readMcpChatReplyCandidate } = await import('./chat-reply')
+      const { view, review } = await readMcpChatReplyCandidate(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = view.title
+      pending.chatPlayer = review
+    }
+    if (command.name === 'storyforge_chat_player_narrative_compare') {
+      const { prepareMcpChatNarrativeCompare } = await import('./chat-narrative')
+      const { view, review, model, reviewer } = await prepareMcpChatNarrativeCompare(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = view.title
+      pending.chatPlayer = review
+      pending.model = model
+      pending.chatReviewer = reviewer
+    }
+    if (command.name === 'storyforge_chat_player_narrative_read' || command.name === 'storyforge_chat_player_narrative_select') {
+      const { readMcpChatNarrativeOptions } = await import('./chat-narrative')
+      const { view, review } = await readMcpChatNarrativeOptions(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = view.title
+      pending.chatPlayer = review
+    }
+    if (command.name === 'storyforge_chat_player_narrative_resume_review' || command.name === 'storyforge_chat_player_narrative_cancel') {
+      const { prepareMcpChatNarrativeResume, prepareMcpChatNarrativeCancel, captureMcpChatNarrativeReviewer } = await import('./chat-narrative')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const prepared = command.name === 'storyforge_chat_player_narrative_resume_review'
+        ? await prepareMcpChatNarrativeResume(owner, command.args) : await prepareMcpChatNarrativeCancel(owner, command.args)
+      pending.target = prepared.view.title
+      pending.chatPlayer = prepared.review
+      if ('dispatch' in prepared && prepared.dispatch) pending.model = await captureMcpChatNarrativeReviewer(owner)
+    }
+  }
+
+  private async prepareRuntimeAndReleaseReview(command: RequestedCommand, pending: PendingRequest): Promise<void> {
+    if (command.name === 'storyforge_chat_player_records_read' || command.name === 'storyforge_chat_player_memory_change') {
+      const { readMcpChatRecord, prepareMcpChatMemoryChange } = await import('./chat-records')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { view, review } = command.name === 'storyforge_chat_player_records_read'
+        ? await readMcpChatRecord(owner, command.args) : await prepareMcpChatMemoryChange(owner, command.args)
+      pending.target = view.title
+      pending.chatPlayer = review
+    }
+    if (command.name === 'storyforge_chat_player_memory_generate') {
+      const { prepareMcpChatMemoryGeneration } = await import('./chat-memory-model')
+      const { view, review, model, reviewer } = await prepareMcpChatMemoryGeneration(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = view.title
+      pending.chatPlayer = review
+      pending.model = model
+      pending.chatReviewer = reviewer
+    }
+    if (command.name === 'storyforge_chat_player_memory_candidate_read' || command.name === 'storyforge_chat_player_memory_candidate_record') {
+      const { prepareMcpChatMemoryCandidate } = await import('./chat-memory-model')
+      const { native, review } = await prepareMcpChatMemoryCandidate(await readAuthorizedWorkspace(this.auth), command.args,
+        command.name === 'storyforge_chat_player_memory_candidate_record')
+      pending.target = native.view.title
+      pending.chatPlayer = review
+    }
+    if (command.name === 'storyforge_chat_player_memory_review_resume' || command.name === 'storyforge_chat_player_memory_run_cancel') {
+      const { prepareMcpChatMemoryReviewResume, prepareMcpChatMemoryRunCancel, captureMcpChatMemoryReviewer } = await import('./chat-memory-model')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const prepared = command.name === 'storyforge_chat_player_memory_review_resume'
+        ? await prepareMcpChatMemoryReviewResume(owner, command.args) : await prepareMcpChatMemoryRunCancel(owner, command.args)
+      pending.target = prepared.view.title
+      pending.chatPlayer = prepared.review
+      if ('dispatch' in prepared && prepared.dispatch) pending.model = await captureMcpChatMemoryReviewer(owner)
+    }
+    if (command.name === 'storyforge_chat_player_scene_change') {
+      const { prepareMcpChatSceneChange } = await import('./chat-scenes')
+      const { native, review } = await prepareMcpChatSceneChange(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = native.view.title
+      pending.chatPlayer = review
+    }
+    if (command.name === 'storyforge_chat_player_save_delete') {
+      const { prepareMcpChatSaveRemoval } = await import('./chat-saves')
+      const { native, review } = await prepareMcpChatSaveRemoval(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = native.view.title
+      pending.chatPlayer = review
+    }
+    if (command.name === 'storyforge_chat_player_media_read' || command.name === 'storyforge_chat_player_voice_change') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { view, review } = command.name === 'storyforge_chat_player_media_read'
+        ? await (await import('./chat-media')).prepareMcpChatMediaRead(owner, command.args)
+        : await (await import('./chat-voice')).prepareMcpChatVoiceChange(owner, command.args)
+      pending.target = view.title
+      pending.chatPlayer = review
+    }
+    if (command.name === 'storyforge_chat_player_media_generate') {
+      const { prepareMcpChatVisualGeneration } = await import('./chat-visuals')
+      const { view, review, model } = await prepareMcpChatVisualGeneration(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = view.title
+      pending.chatPlayer = review
+      pending.chatVisualModel = model
+    }
+    if (command.name === 'storyforge_chat_player_media_auto') {
+      const { prepareMcpChatVisualAuto } = await import('./chat-visuals')
+      const { view, review } = await prepareMcpChatVisualAuto(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = view.title
+      pending.chatPlayer = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_seat_claim') {
+      const { previewMcpTtrpgSeatClaim } = await import('./ttrpg-open')
+      const { review } = await previewMcpTtrpgSeatClaim(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_start') {
+      const { previewMcpTtrpgTableStart } = await import('./ttrpg-open')
+      const { review } = await previewMcpTtrpgTableStart(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_continuation_options' || command.name === 'storyforge_ttrpg_open_continuation_start') {
+      const { readMcpTtrpgContinuationOptions, previewMcpTtrpgContinuation } = await import('./ttrpg-open')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { review } = command.name === 'storyforge_ttrpg_open_continuation_options'
+        ? await readMcpTtrpgContinuationOptions(owner, command.args)
+        : await previewMcpTtrpgContinuation(owner, command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_stage_options' || command.name === 'storyforge_ttrpg_open_stage_change') {
+      const { readMcpTtrpgStageOptions, previewMcpTtrpgStageChange } = await import('./ttrpg-open')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { review } = command.name === 'storyforge_ttrpg_open_stage_options'
+        ? await readMcpTtrpgStageOptions(owner, command.args)
+        : await previewMcpTtrpgStageChange(owner, command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_intent_generate') {
+      const { previewMcpTtrpgIntentGenerate } = await import('./ttrpg-open')
+      const { review, model } = await previewMcpTtrpgIntentGenerate(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+      pending.model = model
+    }
+    if (command.name === 'storyforge_ttrpg_open_intent_review' || command.name === 'storyforge_ttrpg_open_intent_adopt') {
+      const { readMcpTtrpgIntentReview, previewMcpTtrpgIntentAdoption } = await import('./ttrpg-open')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { review } = command.name === 'storyforge_ttrpg_open_intent_review'
+        ? await readMcpTtrpgIntentReview(owner, command.args) : await previewMcpTtrpgIntentAdoption(owner, command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_intent_clarify') {
+      const { previewMcpTtrpgIntentClarification } = await import('./ttrpg-open')
+      const { review } = await previewMcpTtrpgIntentClarification(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_intent_reject') {
+      const { previewMcpTtrpgIntentRejection } = await import('./ttrpg-open')
+      const { review } = await previewMcpTtrpgIntentRejection(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_model_cancel') {
+      const { previewMcpTtrpgModelCancellation } = await import('./ttrpg-open')
+      const { review } = await previewMcpTtrpgModelCancellation(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_checkpoint_save' || command.name === 'storyforge_ttrpg_open_fork') {
+      const { previewMcpTtrpgCheckpoint, previewMcpTtrpgFork } = await import('./ttrpg-saves')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { review } = command.name === 'storyforge_ttrpg_open_checkpoint_save'
+        ? await previewMcpTtrpgCheckpoint(owner, command.args) : await previewMcpTtrpgFork(owner, command.args)
+      pending.target = review.title
+      pending.ttrpgSave = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_table_read' || command.name === 'storyforge_ttrpg_open_discussion_read') {
+      const { readMcpTtrpgOpenTable, readMcpTtrpgOpenDiscussion } = await import('./ttrpg-open')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { review } = command.name === 'storyforge_ttrpg_open_table_read'
+        ? await readMcpTtrpgOpenTable(owner, command.args)
+        : await readMcpTtrpgOpenDiscussion(owner, command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_discussion_send') {
+      const { previewMcpTtrpgOpenMessage } = await import('./ttrpg-open')
+      const { review } = await previewMcpTtrpgOpenMessage(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_manual_catalog' || command.name === 'storyforge_ttrpg_open_manual_propose') {
+      const { readMcpTtrpgManualCatalog, previewMcpTtrpgManualAction } = await import('./ttrpg-open')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { review } = command.name === 'storyforge_ttrpg_open_manual_catalog'
+        ? await readMcpTtrpgManualCatalog(owner, command.args)
+        : await previewMcpTtrpgManualAction(owner, command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_manual_resume') {
+      const { previewMcpTtrpgManualResume } = await import('./ttrpg-open')
+      const { review } = await previewMcpTtrpgManualResume(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_risk_decide') {
+      const { previewMcpTtrpgRiskDecision } = await import('./ttrpg-open')
+      const review = await previewMcpTtrpgRiskDecision(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_private_choice_preview' || command.name === 'storyforge_ttrpg_open_private_choice_disclose'
+      || command.name === 'storyforge_ttrpg_open_consequence_choose') {
+      const { previewMcpTtrpgPrivateChoice, previewMcpTtrpgConsequenceChoice } = await import('./ttrpg-open')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { review } = command.name === 'storyforge_ttrpg_open_consequence_choose'
+        ? await previewMcpTtrpgConsequenceChoice(owner, command.args) : await previewMcpTtrpgPrivateChoice(owner, command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_effect_review' || command.name === 'storyforge_ttrpg_open_effect_propose'
+      || command.name === 'storyforge_ttrpg_open_effect_decide') {
+      const { previewMcpTtrpgEffect, previewMcpTtrpgEffectDecision } = await import('./ttrpg-open')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { review } = command.name === 'storyforge_ttrpg_open_effect_decide'
+        ? await previewMcpTtrpgEffectDecision(owner, command.args) : await previewMcpTtrpgEffect(owner, command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_settle') {
+      const { previewMcpTtrpgOpenSettlement } = await import('./ttrpg-open')
+      const { review } = await previewMcpTtrpgOpenSettlement(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_host_narrate') {
+      const { previewMcpTtrpgHostNarration } = await import('./ttrpg-open')
+      const { review } = await previewMcpTtrpgHostNarration(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_kp_generate') {
+      const { previewMcpTtrpgKpGenerate } = await import('./ttrpg-open')
+      const { review, model } = await previewMcpTtrpgKpGenerate(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+      pending.model = model
+    }
+    if (command.name === 'storyforge_ttrpg_open_kp_adopt') {
+      const { previewMcpTtrpgKpAdopt } = await import('./ttrpg-open')
+      const { review } = await previewMcpTtrpgKpAdopt(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_kp_response_read') {
+      const { readMcpTtrpgKpOriginal } = await import('./ttrpg-open')
+      const { review } = await readMcpTtrpgKpOriginal(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_hosting_change') {
+      const { previewMcpTtrpgHosting } = await import('./ttrpg-open')
+      const { review, models } = await previewMcpTtrpgHosting(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+      pending.ttrpgHostingModels = models
+    }
+    if (command.name === 'storyforge_ttrpg_open_finish_turn') {
+      const { previewMcpTtrpgFinishTurn } = await import('./ttrpg-open')
+      const { review } = await previewMcpTtrpgFinishTurn(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
+    if (command.name === 'storyforge_ttrpg_open_safety_change') {
+      const { previewMcpTtrpgSafety } = await import('./ttrpg-open')
+      const { review } = await previewMcpTtrpgSafety(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
+    if (command.name === 'storyforge_product_production_control') {
+      const { checkMcpProductionRevision } = await import('./production')
+      const production = await checkMcpProductionRevision(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = [pending.target, production.title].filter(Boolean).join(' / ')
+    }
+    if (command.name === 'storyforge_product_production_resolve_blocker') {
+      const { previewMcpProductionBlocker } = await import('./production-blocker')
+      const { review } = await previewMcpProductionBlocker(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.productBlocker = review
+      pending.target = review.title
+    }
+    if (command.name === 'storyforge_product_production_resume') {
+      const { checkMcpProductionResume } = await import('./production-pause')
+      const { review } = await checkMcpProductionResume(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.productResume = review
+      pending.target = review.title
+    }
+    if (command.name === 'storyforge_ttrpg_production_original_retain' || command.name === 'storyforge_ttrpg_production_original_book'
+      || command.name === 'storyforge_ttrpg_production_original_read') {
+      const original = await import('./ttrpg-production-original')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { review } = command.name === 'storyforge_ttrpg_production_original_retain' ? await original.prepareMcpTtrpgOriginalRetain(owner, command.args)
+        : command.name === 'storyforge_ttrpg_production_original_book' ? await original.prepareMcpTtrpgOriginalBook(owner, command.args)
+          : await original.readMcpTtrpgOriginal(owner, command.args)
+      pending.ttrpgProductionOriginal = review
+      pending.target = review.title
+    }
+    if (command.name === 'storyforge_ttrpg_campaign_proposals_generate' || command.name === 'storyforge_ttrpg_campaign_proposals_read'
+      || command.name === 'storyforge_ttrpg_campaign_proposals_change') {
+      const native = await import('./ttrpg-campaign-proposals')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (command.name === 'storyforge_ttrpg_campaign_proposals_generate') {
+        const planned = await native.previewMcpTtrpgCampaignProposalStart(owner, command.args)
+        pending.model = planned.model
+        pending.ttrpgCampaignProposal = planned.review
+      } else {
+        pending.ttrpgCampaignProposal = (command.name === 'storyforge_ttrpg_campaign_proposals_read'
+          ? await native.prepareMcpTtrpgCampaignProposalRead(owner, this.auth, command.args)
+          : await native.prepareMcpTtrpgCampaignProposalChange(owner, this.auth, command.args)).review
+      }
+    }
+    if (command.name === 'storyforge_ttrpg_production_original_query') {
+      const { prepareMcpTtrpgOriginalQuery } = await import('./ttrpg-production-original')
+      const { review } = await prepareMcpTtrpgOriginalQuery(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.ttrpgProductionOriginal = review
+      pending.target = review.title
+    }
+    if (command.name === 'storyforge_ttrpg_production_revision_source' || command.name === 'storyforge_ttrpg_production_revision_apply') {
+      const revision = await import('./ttrpg-production-revision')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const review = command.name === 'storyforge_ttrpg_production_revision_source'
+        ? { kind: 'source' as const, ...(await revision.readMcpTtrpgRevisionSource(owner, command.args)).summary }
+        : await revision.reviewMcpTtrpgRevision(owner, command.args)
+      pending.ttrpgProductionRevision = review
+      pending.target = review.title
+    }
   }
 
   private async prepareWorldReleaseReview(command: RequestedCommand, pending: PendingRequest): Promise<void> {
@@ -6423,6 +9656,12 @@ export class McpApplication {
       const revision = await checkMcpWorldRevision(await readAuthorizedWorkspace(this.auth), this.auth, command.args)
       pending.target = [pending.target, command.args.label ?? revision.label].filter(Boolean).join(' / ')
     }
+    if (command.name === 'storyforge_world_release_open_product') {
+      const { prepareMcpWorldProductHandoff } = await import('./world-release')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { productLabel, releaseLabel, releaseVersion, handoff } = await prepareMcpWorldProductHandoff(owner, this.auth, command.args)
+      pending.target = `${owner.world.name} · v${releaseVersion} ${releaseLabel} · ${productLabel} · ${handoff.worldContentHash.slice(0, 12)}`
+    }
     if (command.name === 'storyforge_world_release_export_package') {
       const { checkMcpWorldPackageRelease } = await import('./world-sharing')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -6500,6 +9739,24 @@ export class McpApplication {
         prepared = await prepareMcpWorkCover(await readAuthorizedWorkspace(this.auth), this.auth, pending.command.args.expectedUpdatedAt, file)
         break
       }
+      case 'storyforge_adventure_package_import': {
+        if (pending.command.name !== 'storyforge_adventure_package_import') throw mcpUnavailable()
+        const { prepareMcpAdventurePackageFile } = await import('./adventure-package')
+        prepared = await prepareMcpAdventurePackageFile(await readAuthorizedWorkspace(this.auth), this.auth, pending.command.args, file)
+        break
+      }
+      case 'storyforge_adventure_author_content_revise': {
+        if (pending.command.name !== 'storyforge_adventure_author_content_revise') throw mcpUnavailable()
+        const { prepareMcpAdventureContentRevisionFile } = await import('./adventure-content-revision')
+        prepared = await prepareMcpAdventureContentRevisionFile(await readAuthorizedWorkspace(this.auth), pending.command.args, file, this.auth.signal)
+        break
+      }
+      case 'storyforge_adventure_author_media_revise': {
+        if (pending.command.name !== 'storyforge_adventure_author_media_revise') throw mcpUnavailable()
+        const { prepareMcpAdventureMediaReplacement } = await import('./adventure-author-review')
+        prepared = await prepareMcpAdventureMediaReplacement(await readAuthorizedWorkspace(this.auth), pending.command.args, file)
+        break
+      }
       case 'storyforge_comic_media_upload': {
         if (pending.command.name !== 'storyforge_comic_media_upload') throw mcpUnavailable()
         const { prepareMcpComicMediaFile } = await import('./comic-media')
@@ -6516,6 +9773,30 @@ export class McpApplication {
         if (pending.command.name !== 'storyforge_workspace_create_motion_drama_from_file') throw mcpUnavailable()
         const { prepareMcpMotionCreationFile } = await import('./motion-create')
         prepared = await prepareMcpMotionCreationFile(this.auth, file)
+        break
+      }
+      case 'storyforge_avg_authoring_media_import': {
+        if (pending.command.name !== 'storyforge_avg_authoring_media_import') throw mcpUnavailable()
+        const { prepareMcpAvgAuthorMedia } = await import('./avg-authoring-media')
+        prepared = await prepareMcpAvgAuthorMedia(await readAuthorizedWorkspace(this.auth), pending.command.args, file, this.auth.signal)
+        break
+      }
+      case 'storyforge_chat_authoring_card_import': {
+        if (pending.command.name !== 'storyforge_chat_authoring_card_import') throw mcpUnavailable()
+        const { prepareMcpChatCardImport } = await import('./chat-authoring')
+        prepared = await prepareMcpChatCardImport(await readAuthorizedWorkspace(this.auth), pending.command.args, file)
+        break
+      }
+      case 'storyforge_chat_experience_import': {
+        if (pending.command.name !== 'storyforge_chat_experience_import') throw mcpUnavailable()
+        const { prepareMcpChatExperience } = await import('./chat-experience')
+        prepared = await prepareMcpChatExperience(await readAuthorizedWorkspace(this.auth), this.auth, pending.command.args, file)
+        break
+      }
+      case 'storyforge_open_world_creator_media_stage': {
+        if (pending.command.name !== 'storyforge_open_world_creator_media_stage') throw mcpUnavailable()
+        const { prepareMcpCreatorMedia } = await import('./open-world-creator-media')
+        prepared = await prepareMcpCreatorMedia(await readAuthorizedWorkspace(this.auth), pending.command.args, file, this.auth.signal)
         break
       }
       case 'storyforge_workspace_create_adaptation_from_original': {
@@ -6619,6 +9900,24 @@ export class McpApplication {
       await voice.done.catch(() => undefined)
       return this.getOperation(id)
     }
+    const lab = this.performanceLab
+    if (target.name === 'storyforge_product_production_performance_start' && lab?.activity.operationId === id) {
+      await readAuthorizedWorkspace(this.auth)
+      lab.activity = { ...lab.activity, stopping: true }
+      this.performanceSurface?.onActivity(lab.activity)
+      lab.controller.abort()
+      const result = await lab.done.catch(() => undefined)
+      await readAuthorizedWorkspace(this.auth)
+      return result ? { ...result, operationId: id } : this.getOperation(id)
+    }
+    const mediaScan = this.productMediaScans.get(id)
+    if (mediaScan) {
+      await readAuthorizedWorkspace(this.auth)
+      mediaScan.controller.abort()
+      const result = await mediaScan.done.catch(() => undefined)
+      await readAuthorizedWorkspace(this.auth)
+      return result ? { ...result, operationId: id } : this.getOperation(id)
+    }
     const row = await updateMcpReceipt({
       id, scopeKey: target.scopeKey, expectedState: 'awaiting_author', patch: { state: 'cancelled' },
     })
@@ -6651,9 +9950,13 @@ export class McpApplication {
 
   async approve(id: string, {
     visualInspectionConfirmed = false, modelConnectionDraft, referenceRightsConfirmed = false,
-    extensionToolToken, githubConnectionDraft, feedbackFollowupConfirmed = false,
+    extensionToolToken, githubConnectionDraft, communityRightsConfirmed = false, feedbackFollowupConfirmed = false,
     characterReferencesConfirmed = false, backupFolderSelection,
+    creatorAcknowledgements, productPlaytestAttestation, openWorldExperienceFeedbackDraft,
   }: {
+    creatorAcknowledgements?: OpenWorldCreatorAcknowledgements
+    productPlaytestAttestation?: McpProductPlaytestAttestation
+    openWorldExperienceFeedbackDraft?: TextOpenWorldExperienceFeedbackDraftV1
     visualInspectionConfirmed?: boolean
     characterReferencesConfirmed?: boolean
     backupFolderSelection?: { reviewId: string; files: string[] }
@@ -6661,6 +9964,7 @@ export class McpApplication {
     referenceRightsConfirmed?: boolean
     extensionToolToken?: string
     githubConnectionDraft?: McpGitHubConnectionDraft
+    communityRightsConfirmed?: boolean
     feedbackFollowupConfirmed?: boolean
   } = {}): Promise<void> {
     assertMcpAuthorization(this.auth)
@@ -6670,7 +9974,9 @@ export class McpApplication {
     const { scopeKey } = pending.receipt
     if (pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now()) { await this.cancel(id); return }
     if (requiresAuthorFile(command) && !file) return
+    if (file?.kind === 'chat-experience' && file.preview.blocked) return
     if (command.name === 'storyforge_document_reference_analysis_prepare' && !referenceRightsConfirmed) return
+    if (command.name === 'storyforge_community_work_submit' && !communityRightsConfirmed) return
     if (pending.feedbackReport && ((pending.feedbackImages?.length ?? 0) !== pending.feedbackReport.screenshotCount
       || pending.feedbackReport.followup && !feedbackFollowupConfirmed)) return
     if (command.name === 'storyforge_project_folder_bind' && !pending.folderBinding?.selected) return
@@ -6678,7 +9984,32 @@ export class McpApplication {
       (!pending.folderRestore || pending.folderRestore.preview.alreadyExists && !pending.folderRestore.preview.resumePhase)) return
     if (command.name === 'storyforge_device_model_connection_edit' && !modelConnectionDraft) return
     if (command.name === 'storyforge_device_cloud_backup_control' && command.args.change.kind === 'connect' && !githubConnectionDraft?.token.trim()) return
-    if (pending.comic?.visualInspection && !visualInspectionConfirmed) return
+    if ((pending.comic?.visualInspection || pending.openWorldCreator?.visual || pending.chatBuild?.pictures) && !visualInspectionConfirmed) return
+    if (pending.adventureVisual && (!visualInspectionConfirmed
+      || pending.adventureVisual.originals.some(asset => !pending.adventureImagesRead?.has(asset.assetKey)))) return
+    if (pending.productPlaytest && !isMcpProductPlaytestConfirmed(pending.productPlaytest.review, productPlaytestAttestation)) return
+    if (pending.openWorldExperienceFeedback && !isTextOpenWorldExperienceFeedbackConfirmedV1(openWorldExperienceFeedbackDraft)) return
+    if (pending.avgAuthoring?.artifact?.requiresAudition && !pending.avgAudition?.observation) return
+    if (pending.avgAuthoring?.mediaRecovery?.items.some(item => item.retained
+      && !pending.avgMediaRecovery?.viewed.has(`${item.kind}:${item.requirementKey}`))) return
+    const briefReview = creatorAcknowledgements?.brief
+    const budgetReview = creatorAcknowledgements?.preflight
+    const publicationReview = creatorAcknowledgements?.publication
+    if (pending.openWorldCreator?.confirmBrief && !(briefReview?.sourceIdentityReviewed &&
+      briefReview.productBoundaryReviewed && briefReview.unresolvedItemsClosed && briefReview.directPublishWorkflowReviewed)) return
+    if (pending.openWorldCreator?.confirmPreflight && !(budgetReview?.credentialPolicyReviewed && budgetReview.providerAndModelReviewed &&
+      budgetReview.priceAndBudgetReviewed && budgetReview.mediaCostBoundaryReviewed)) return
+    if (pending.openWorldCreator?.publication && !(publicationReview?.sourceAndRightsReviewed && publicationReview.buildAndQualityReviewed &&
+      publicationReview.immutableReleaseReviewed && publicationReview.publishNow)) return
+    if (pending.openWorldCreator?.quality && !creatorQualityChecksComplete(pending.openWorldCreator.quality.kind, creatorAcknowledgements?.quality ?? {})) return
+    const mediaReview = creatorAcknowledgements?.media
+    if (pending.openWorldCreator?.media && !(mediaReview?.completeBundle && mediaReview.rightsAndProvenance && mediaReview.costAndProvider && mediaReview.oldBuildImmutable)) return
+    if (pending.openWorldCreator?.rebuild?.kind === 'artifact-repair' && creatorAcknowledgements?.repair !== true) return
+    const editReview = pending.openWorldCreator?.editControl
+    if (editReview && (editReview.warnings.some(warning => !creatorAcknowledgements?.edit?.warningCodes?.includes(warning.code))
+      || (editReview.decision.kind === 'abandon-unknown' && creatorAcknowledgements?.edit?.possibleCharge !== true))) return
+    if (pending.productPlaytest) pending.productPlaytestAttestation = productPlaytestAttestation
+    if (pending.openWorldExperienceFeedback) pending.openWorldExperienceFeedbackDraft = openWorldExperienceFeedbackDraft
     if (pending.character?.otherWorkReferences?.length && !characterReferencesConfirmed) return
     let backupFolder: McpBackupFolderReceipt | undefined
     if (command.name === 'storyforge_project_import_backup_folder') {
@@ -6702,13 +10033,16 @@ export class McpApplication {
         || command.name === 'storyforge_extension_ai_change' || command.name === 'storyforge_extension_tool_start'
         ? { nativeExtensionOwner: command.args.owner } : {}),
       ...(command.name === 'storyforge_extension_publication_apply' ? {
-        nativeExtensionOwner: 'world' as const,
+        nativeExtensionOwner: command.args.selection.kind === 'world-semantics' ? 'world' as const : 'work' as const,
       } : {}),
       ...(pending.workshopWorkflow ? { nativeExtensionWorkflow: true as const } : {}),
       ...(file?.kind === 'workshop-package' ? { nativeWorkshopInstall: [{
         pluginId: file.preview.pluginId, version: file.preview.version, digest: file.digest,
       }] } : {}),
       ...(pending.workshop?.kind === 'uninstall' ? { nativeWorkshopRemoval: pending.workshop.package } : {}),
+      ...(command.name === 'storyforge_adventure_package_import' && file?.kind === 'adventure-package' ? {
+        nativeAdventurePackage: { releaseHash: file.preview.releaseHash, candidateHash: file.preview.candidateHash },
+      } : {}),
       ...(command.name === 'storyforge_project_import_backup' || command.name === 'storyforge_project_import_original' || command.name === 'storyforge_project_import_world_package'
         || command.name === 'storyforge_workspace_create' || command.name === 'storyforge_work_world_derive'
         || command.name === 'storyforge_workspace_create_motion_drama' || command.name === 'storyforge_workspace_create_motion_drama_from_file'
@@ -6727,6 +10061,8 @@ export class McpApplication {
       ...(command.name === 'storyforge_work_cover_image_adopt'
         ? { nativeCoverAdoption: { draftId: command.args.draftId, operationKey: crypto.randomUUID() } } : {}),
       ...(command.name === 'storyforge_work_cover_image_recover' ? { nativeRunId: command.args.runId } : {}),
+      ...(file?.kind === 'creator-media' ? { nativeCreatorMediaStage: { artifactKey: file.preview.artifactKey, slotKey: file.preview.slotKey,
+        mediaRequirementsHash: file.preview.mediaRequirementsHash, fileName: file.fileName } } : {}),
       ...(file?.kind === 'workspace-package' ? {
         nativeWorkspaceUid: file.preview.workspaceUid, nativeWorkspacePackageHash: file.preview.packageHash,
       } : {}),
@@ -6741,6 +10077,9 @@ export class McpApplication {
       ...(pending.cloudBackupRestore ? { nativeCloudBackupRevision: pending.cloudBackupRestore.review.revision,
         nativeSourceSha256: pending.cloudBackupRestore.review.sourceSha256 } : {}),
       ...(pending.cloudBackupUpload ? { nativeSourceSha256: pending.cloudBackupUpload.review.sourceSha256 } : {}),
+      ...((pending.communitySubmission || pending.communityAction) ? {
+        nativeCommunityReceipt: pending.communitySubmission?.receipt ?? pending.communityAction?.receipt,
+      } : {}),
       ...(command.name === 'storyforge_geography_concept_generate' ? { nativeGeographyConcept: {
         worldGroupId: command.args.worldGroupId ?? null, sourceRevision: command.args.expectedRevision,
       } } : {}),
@@ -6773,10 +10112,101 @@ export class McpApplication {
         ? { nativeDocumentSourceTextHash: command.args.sourceTextHash, nativeDocumentParseBound: true as const } : {}),
       ...(command.name === 'storyforge_document_import_candidate_adopt' ? { nativeDocumentCandidateHash: command.args.candidateHash,
         nativeDocumentReviewedResultHash: pending.documentReviewedResultHash } : {}),
+      ...('productionId' in command.args ? { nativeProductionId: command.args.productionId } : {}),
+      ...(pending.openWorldCreatorStart ? { nativeProductionId: pending.openWorldCreatorStart.productionId,
+        nativeOpenWorldCreatorStartCommandId: pending.openWorldCreatorStart.commandId } : {}),
+      ...(command.name === 'storyforge_open_world_creator_consultation_generate' || command.name === 'storyforge_open_world_creator_consultation_change'
+        ? { nativeCreatorConversationId: command.args.conversationId } : {}),
+      ...(command.name === 'storyforge_ttrpg_production_original_retain' && pending.ttrpgProductionOriginal ? {
+        nativeBuildId: command.args.buildId, nativeTtrpgOriginalCapture: { taskKey: pending.ttrpgProductionOriginal.taskKey,
+          runId: pending.ttrpgProductionOriginal.runId, attempt: pending.ttrpgProductionOriginal.attempt },
+      } : {}),
+      ...(command.name === 'storyforge_ttrpg_production_revision_apply' ? { nativeBuildId: command.args.buildId,
+        nativeTtrpgProductionRevisionKind: command.args.change.kind } : {}),
+      ...(command.name === 'storyforge_open_world_creator_edit_control' &&
+        (command.args.decision.kind === 'cancel-intake' || command.args.decision.kind === 'abandon-unknown') ? {
+          nativeCreatorEditIntakeClosure: { kind: command.args.decision.kind, intakeHash: command.args.decision.intakeHash,
+            expectedSequence: command.args.expectedSequence },
+        } : {}),
+      ...(command.name === 'storyforge_product_production_run' || command.name === 'storyforge_product_production_resolve_blocker' ||
+        command.name === 'storyforge_product_production_resume' || command.name === 'storyforge_product_production_playtest_confirm' ||
+        command.name === 'storyforge_product_production_performance_start' || command.name === 'storyforge_product_production_preview_open' ||
+        command.name === 'storyforge_product_production_media_verify' ||
+        command.name === 'storyforge_open_world_creator_run' ||
+        command.name === 'storyforge_open_world_creator_publish' || command.name === 'storyforge_open_world_creator_quality_change' ||
+        command.name === 'storyforge_open_world_creator_play' ||
+        command.name === 'storyforge_open_world_creator_visual_confirm' ||
+        command.name === 'storyforge_adventure_author_visual_confirm' ||
+        command.name === 'storyforge_open_world_creator_media_stage' || command.name === 'storyforge_open_world_creator_media_start' ||
+        command.name === 'storyforge_open_world_creator_rebuild' || command.name === 'storyforge_open_world_creator_resume' ||
+        command.name === 'storyforge_open_world_creator_edit_generate' || command.name === 'storyforge_open_world_creator_edit_control' ||
+        command.name === 'storyforge_avg_authoring_assembly_input_stage' || command.name === 'storyforge_avg_authoring_media_candidate_stage' ||
+        command.name === 'storyforge_avg_authoring_design_proposal_stage' || command.name === 'storyforge_avg_authoring_design_proposal_refuse' ||
+        command.name === 'storyforge_avg_authoring_assembly_candidate_adopt' || command.name === 'storyforge_avg_authoring_assembly_compile' ||
+        command.name === 'storyforge_avg_authoring_assembly_preview_play' || command.name === 'storyforge_avg_authoring_prototype_route_confirm' ||
+        command.name === 'storyforge_avg_authoring_prototype_media_verify' ? { nativeBuildId: command.args.buildId } : {}),
+      ...(command.name === 'storyforge_avg_authoring_assembly_compile' ? { nativeAvgAssemblyPlanHash: command.args.planHash } : {}),
+      ...(command.name === 'storyforge_open_world_player_action' || command.name === 'storyforge_open_world_player_resume'
+        || command.name === 'storyforge_open_world_player_model_start' || command.name === 'storyforge_open_world_player_model_apply'
+        || command.name === 'storyforge_avg_player_action' || command.name === 'storyforge_adventure_player_action' || command.name === 'storyforge_town_player_action' || command.name === 'storyforge_chat_player_send'
+        || command.name === 'storyforge_open_world_player_checkpoint_save' || command.name === 'storyforge_open_world_player_fork'
+        || command.name === 'storyforge_open_world_player_migrate'
+        || command.name === 'storyforge_open_world_player_checkpoint_repair' || command.name === 'storyforge_open_world_player_checkpoint_delete'
+        || command.name === 'storyforge_open_world_player_save_delete' || command.name === 'storyforge_open_world_player_head_repair'
+        || command.name === 'storyforge_avg_player_checkpoint_save' || command.name === 'storyforge_avg_player_fork'
+        || command.name === 'storyforge_adventure_player_checkpoint_save' || command.name === 'storyforge_adventure_player_checkpoint_repair'
+        || command.name === 'storyforge_adventure_player_fork'
+        || command.name === 'storyforge_adventure_player_model_start' || command.name === 'storyforge_adventure_player_model_decide'
+        || command.name === 'storyforge_adventure_player_model_cancel'
+        || command.name === 'storyforge_town_player_checkpoint_save' || command.name === 'storyforge_town_player_fork'
+        || command.name === 'storyforge_town_player_send' || command.name === 'storyforge_town_player_conversation_integrate'
+        || command.name === 'storyforge_town_player_reply_generate' || command.name === 'storyforge_town_player_reply_decide' || command.name === 'storyforge_town_player_reply_end'
+        || command.name === 'storyforge_town_player_director_generate' || command.name === 'storyforge_town_player_director_decide' || command.name === 'storyforge_town_player_director_end'
+        || command.name === 'storyforge_chat_player_checkpoint_save' || command.name === 'storyforge_chat_player_fork' || command.name === 'storyforge_chat_player_reply_generate'
+        || command.name === 'storyforge_chat_player_reply_decide' || command.name === 'storyforge_ttrpg_open_discussion_send'
+        || command.name === 'storyforge_ttrpg_open_manual_propose' || command.name === 'storyforge_ttrpg_open_manual_resume' || command.name === 'storyforge_ttrpg_open_risk_decide'
+        || command.name === 'storyforge_ttrpg_open_private_choice_disclose' || command.name === 'storyforge_ttrpg_open_consequence_choose'
+        || command.name === 'storyforge_ttrpg_open_effect_propose' || command.name === 'storyforge_ttrpg_open_effect_decide'
+        || command.name === 'storyforge_ttrpg_open_settle' || command.name === 'storyforge_ttrpg_open_host_narrate' || command.name === 'storyforge_ttrpg_open_finish_turn'
+        || command.name === 'storyforge_ttrpg_open_kp_generate' || command.name === 'storyforge_ttrpg_open_kp_adopt' || command.name === 'storyforge_ttrpg_open_hosting_change'
+        || command.name === 'storyforge_ttrpg_open_safety_change' || command.name === 'storyforge_ttrpg_open_seat_claim' || command.name === 'storyforge_ttrpg_open_start'
+        || command.name === 'storyforge_ttrpg_open_continuation_start' || command.name === 'storyforge_ttrpg_open_stage_change'
+        || command.name === 'storyforge_ttrpg_open_intent_generate' || command.name === 'storyforge_ttrpg_open_intent_adopt'
+        || command.name === 'storyforge_ttrpg_open_intent_clarify' || command.name === 'storyforge_ttrpg_open_intent_reject'
+        || command.name === 'storyforge_ttrpg_open_model_cancel'
+        || command.name === 'storyforge_ttrpg_open_checkpoint_save' || command.name === 'storyforge_ttrpg_open_fork'
+        ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
+      ...(command.name === 'storyforge_open_world_player_resume' ? { nativeOpenWorldPendingCommand: {
+        commandId: command.args.commandId, requestFingerprint: command.args.requestFingerprint } } : {}),
+      ...(command.name === 'storyforge_chat_player_narrative_compare' || command.name === 'storyforge_chat_player_memory_change' || command.name === 'storyforge_chat_player_scene_change' ||
+        command.name === 'storyforge_chat_player_media_generate' || command.name === 'storyforge_chat_player_memory_generate' ||
+        command.name === 'storyforge_chat_player_draft_save' || command.name === 'storyforge_chat_player_draft_send' ||
+        (command.name === 'storyforge_chat_player_voice_session_control' && command.args.action.kind === 'confirm-transcript')
+        ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
+      ...(command.name === 'storyforge_chat_player_memory_review_resume' || command.name === 'storyforge_chat_player_memory_candidate_record' ||
+        command.name === 'storyforge_chat_player_memory_run_cancel' ? { nativeRuntimeSessionId: command.args.sessionId, nativeRunId: command.args.runId } : {}),
+      ...(command.name === 'storyforge_chat_player_narrative_resume_review' || command.name === 'storyforge_chat_player_narrative_select' ||
+        command.name === 'storyforge_chat_player_narrative_cancel' ? {
+          nativeRuntimeSessionId: command.args.sessionId, nativeRunId: command.args.runId,
+          ...(command.name === 'storyforge_chat_player_narrative_select' && { nativeChatNarrativeOption: command.args.optionKey }),
+        } : {}),
+      ...(command.name === 'storyforge_chat_authoring_source_run_start' ? { nativeChatSourceTask: command.args.action.task } : {}),
+      ...(command.name === 'storyforge_chat_authoring_source_run_control' ? { nativeChatSourceTask: command.args.task } : {}),
+      ...(command.name === 'storyforge_chat_authoring_source_edit' && 'runId' in command.args.action ? {
+        nativeRunId: command.args.action.runId, nativeChatSourceTask: command.args.action.kind === 'adopt-role-profile' ? 'role-profile' as const : 'source-unit-confirmation' as const,
+      } : {}),
+      ...(command.name === 'storyforge_adventure_player_model_decide' ? { nativeAdventureDecision: command.args.decision } : {}),
+      ...(command.name === 'storyforge_town_player_reply_decide' || command.name === 'storyforge_town_player_reply_end'
+        ? { nativeRunId: command.args.runId, nativeChatReplyDecision: command.name === 'storyforge_town_player_reply_end' ? 'discard' as const : command.args.decision } : {}),
+      ...(command.name === 'storyforge_town_player_director_decide' || command.name === 'storyforge_town_player_director_end'
+        ? { nativeRunId: command.args.runId, nativeChatReplyDecision: command.name === 'storyforge_town_player_director_end' ? 'discard' as const : command.args.decision } : {}),
+      ...(command.name === 'storyforge_town_authoring_consult_end' ? { nativeRunId: command.args.runId } : {}),
       ...(command.name === 'storyforge_screenplay_candidate_decide' ? { nativeScreenplayRecoveryOperationId: command.args.recoverOperationId } : {}),
       ...(pending.comicImageReview ? { nativeComicImageRequest: { hash: pending.comicImageReview.requestHash, count: pending.comicImageReview.count } } : {}),
       ...(command.name === 'storyforge_comic_candidate_decide' ? { nativeComicRecoveryOperationId: command.args.recoverOperationId } : {}),
       ...(command.name === 'storyforge_motion_candidate_decide' ? { nativeMotionRecoveryOperationId: command.args.recoverOperationId } : {}),
+      ...(command.name === 'storyforge_product_production_brief_save' && command.args.existing
+        ? { nativeProductionId: command.args.existing.productionId } : {}),
       ...((command.name === 'storyforge_work_prose_generate' || command.name === 'storyforge_work_prose_task_resume'
         || command.name === 'storyforge_work_prose_task_end') ? { nativeProseChapterId: command.args.chapterId } : {}),
       ...(command.name === 'storyforge_work_prose_selection_start' || command.name === 'storyforge_work_prose_selection_change'
@@ -6791,6 +10221,8 @@ export class McpApplication {
       ...(command.name === 'storyforge_work_story_timeline_adopt' ? { nativeTimelineSelection: {
         candidateHash: command.args.candidateHash, selectedIndexes: command.args.selectedIndexes,
       } } : {}),
+      ...((command.name === 'storyforge_open_world_player_action' || command.name === 'storyforge_open_world_player_model_apply') && command.args.consultDirector
+        ? { nativeOpenWorldDirector: true as const } : {}),
       ...(command.name === 'storyforge_work_inventory_adopt' ? { nativeInventorySelection: {
         candidateHash: command.args.candidateHash, selectedIndexes: command.args.selectedIndexes,
       } } : {}),
@@ -6870,6 +10302,7 @@ export class McpApplication {
     let localViewChanged = false
     let voiceStarted = false
     const controller = command.name === 'storyforge_world_map_paint_generate' || command.name === 'storyforge_work_chapter_organization_start'
+      || command.name === 'storyforge_ttrpg_design_generate'
       || command.name === 'storyforge_world_structure_generation_start'
       || command.name === 'storyforge_work_scene_outline_workshop_generate'
       || command.name === 'storyforge_screenplay_generate'
@@ -7083,6 +10516,69 @@ export class McpApplication {
         await update({ state: 'completed', result: { attachment, operationId: transcript.operationId, conversationId: transcript.conversationId } })
         return
       }
+      if (command.name === 'storyforge_chat_player_voice_session_control') {
+        const operations = await import('./chat-live-voice')
+        const prepared = await operations.prepareMcpChatVoiceSession(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
+        const { kind } = command.args.action
+        if (kind !== 'listen' && kind !== 'speak') {
+          await update(await operations.controlMcpChatVoiceSession(this.auth, prepared, kind, id))
+          return
+        }
+        const active = operations.startMcpChatVoiceSession(this.auth, prepared, kind)
+        voiceStarted = true
+        await this.recordLiveVoice(id, active, update, async text => {
+          const transcript = operations.readMcpChatVoiceOutcome(prepared, text)
+          return transcript && { awaitingConfirmation: true, ...transcript }
+        }, prepared.speech?.ref)
+        return
+      }
+      if (command.name === 'storyforge_chat_player_voice_transcript_read') {
+        const { readMcpChatVoiceTranscript } = await import('./chat-live-voice')
+        const transcript = await readMcpChatVoiceTranscript(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
+        const attachment = await this.attachments.add(transcript.blob, transcript.filename, this.auth.signal, transcript.sha256)
+        await update({ state: 'completed', result: { sessionId: command.args.sessionId, attachment } })
+        return
+      }
+      if (command.name === 'storyforge_ttrpg_online_room_connect' || command.name === 'storyforge_ttrpg_online_room_command'
+        || command.name === 'storyforge_ttrpg_online_room_connection' || command.name === 'storyforge_ttrpg_online_room_manage') {
+        const operations = await import('./online-room')
+        const record = async (nativeOnlineRoom: McpOnlineRoomOperation) => {
+          assertMcpAuthorization(this.auth)
+          if (!await update({ nativeOnlineRoom })) throw mcpUnavailable()
+        }
+        let outcome: McpResult
+        if (command.name === 'storyforge_ttrpg_online_room_connect' && pending.onlineSetup) {
+          outcome = await operations.connectMcpOnlineRoom(this.auth, command.args, pending.onlineSetup, record)
+        } else if (command.name === 'storyforge_ttrpg_online_room_command' && pending.onlineCommand) {
+          outcome = await operations.sendMcpOnlineCommand(this.auth, command.args, pending.onlineCommand, 'mcp.' + id.slice(3), record)
+        } else if (command.name === 'storyforge_ttrpg_online_room_connection' && pending.onlineConnection) {
+          outcome = await operations.changeMcpOnlineConnection(this.auth, command.args, pending.onlineConnection)
+        } else if (command.name === 'storyforge_ttrpg_online_room_manage' && pending.onlineManagement) {
+          outcome = await operations.manageMcpOnlineRoom(this.auth, command.args, pending.onlineManagement, 'mcp.' + id.slice(3), record)
+        } else throw mcpUnavailable()
+        await update({ state: outcome.state, result: outcome.result, message: outcome.message })
+        return
+      }
+      if (command.name === 'storyforge_community_lfg_change') {
+        if (!pending.communityLfgChange) throw mcpUnavailable()
+        const { sendMcpLfgChange } = await import('./community-recruitment')
+        const result = await sendMcpLfgChange(this.auth, command.args, pending.communityLfgChange, started, async nativeLfgChange => {
+          assertMcpAuthorization(this.auth)
+          if (!await update({ nativeLfgChange })) throw mcpUnavailable()
+        })
+        await update({ state: 'committed', result })
+        return
+      }
+      if (command.name === 'storyforge_community_lfg_prepare_room') {
+        if (!pending.communityLfgRoom) throw mcpUnavailable()
+        const { prepareMcpLfgRoomEntry } = await import('./community-recruitment')
+        await this.window.withSavedAuthorState(async () => { assertMcpAuthorization(this.auth) })
+        if (!await update({ nativeLfgRoom: { applicationId: command.args.applicationId, releaseHash: command.args.releaseHash } })) throw mcpUnavailable()
+        const entry = await prepareMcpLfgRoomEntry(this.auth, command.args, pending.communityLfgRoom)
+        await this.navigateToNativeView(entry.opened.path, { state: entry.state })
+        await update({ state: 'completed', result: entry.opened })
+        return
+      }
       if (command.name === 'storyforge_device_feedback_submit' || command.name === 'storyforge_device_feedback_action') {
         const record = async (nativeFeedback: McpFeedbackReceipt) => {
           assertMcpAuthorization(this.auth)
@@ -7102,8 +10598,28 @@ export class McpApplication {
         }
         return
       }
+      if (command.name === 'storyforge_community_work_submit') {
+        const prepared = pending.communitySubmission
+        if (!prepared || prepared.receipt.kind !== 'submission') throw mcpUnavailable()
+        const source = prepared.receipt
+        const { sendMcpCommunitySubmission } = await import('./community-works')
+        // Flush the actual author workspace before re-reading the approved bytes. Upload does not block the editor.
+        await this.window.withSavedAuthorState(async () => { await assertWorkspaceCommitAuthority(this.auth) })
+        const result = await sendMcpCommunitySubmission(this.auth, command.args, prepared, communityRightsConfirmed, async uploadSessionId => {
+          if (!await update({ nativeCommunityReceipt: { ...source, uploadSessionId } })) throw mcpUnavailable()
+        })
+        await update({ state: 'committed', result })
+        return
+      }
+      if (command.name === 'storyforge_device_community_works_action') {
+        if (!pending.communityAction) throw mcpUnavailable()
+        const { executeMcpCommunityAction } = await import('./community-works')
+        const result = await executeMcpCommunityAction(this.auth, command.args, pending.communityAction)
+        await update({ state: 'committed', result })
+        return
+      }
       if (command.name === 'storyforge_device_cloud_backup_control') {
-        const { state, result, message } = await this.execute(pending, started, false, undefined, undefined, githubConnectionDraft)
+        const { state, result, message } = await this.execute(pending, started, false, undefined, undefined, undefined, githubConnectionDraft)
         await update({ state, result, message })
         return
       }
@@ -7126,18 +10642,25 @@ export class McpApplication {
         await update({ state, result, message })
         return
       }
-      const { state, result, message } = command.name === 'storyforge_motion_generate' || command.name === 'storyforge_comic_generate' || command.name === 'storyforge_comic_media_generate' || command.name === 'storyforge_work_prose_generate'
+      const { state, result, message } = command.name === 'storyforge_product_production_run' || command.name === 'storyforge_open_world_creator_run' || command.name === 'storyforge_motion_generate' || command.name === 'storyforge_comic_generate' || command.name === 'storyforge_comic_media_generate' || command.name === 'storyforge_work_prose_generate'
+        || command.name === 'storyforge_product_production_performance_start' || command.name === 'storyforge_product_production_media_verify'
         || command.name === 'storyforge_work_prose_task_resume' || command.name === 'storyforge_work_chapter_after_run'
         || (command.name === 'storyforge_work_prose_candidate_decide' && pending.prose?.downstream?.policy === 'auto-with-budget'
           && !pending.prose.downstream.reason)
         || command.name === 'storyforge_work_foreshadow_generate'
         || command.name === 'storyforge_work_cultivation_progress_generate'
+        || command.name === 'storyforge_town_player_reply_generate'
+        || command.name === 'storyforge_town_player_director_generate'
+        || command.name === 'storyforge_adventure_player_model_start'
         || command.name === 'storyforge_work_story_timeline_generate' || command.name === 'storyforge_work_story_timeline_resume'
         || command.name === 'storyforge_work_inventory_generate' || command.name === 'storyforge_work_inventory_resume'
         || command.name === 'storyforge_work_emotion_generate'
         || command.name === 'storyforge_scene_verify_generate'
         || command.name === 'storyforge_device_model_connection_test' || command.name === 'storyforge_device_model_metadata_refresh'
         || command.name === 'storyforge_device_codex_control'
+        || (command.name === 'storyforge_open_world_creator_edit_generate' && command.args.edit.mode === 'agent')
+        || (command.name === 'storyforge_open_world_creator_edit_control' && pending.openWorldCreator?.editControl?.sendsModel === true)
+        || (command.name === 'storyforge_open_world_creator_quality_change' && command.args.change.kind === 'calibrate' && !command.args.change.reuseReceiptHash)
         || command.name === 'storyforge_work_memory_generate' || command.name === 'storyforge_work_style_start'
         || command.name === 'storyforge_work_style_calibration_start'
         || command.name === 'storyforge_document_reference_analysis_resume'
@@ -7145,6 +10668,7 @@ export class McpApplication {
         || command.name === 'storyforge_document_import_reference_analysis_start' && pending.document?.depth === 'deep'
         || command.name === 'storyforge_document_import_apply_to_reference' && pending.document?.depth === 'deep'
         || command.name === 'storyforge_document_reference_derived_start'
+        || command.name === 'storyforge_open_world_player_model_start'
         || command.name === 'storyforge_work_cover_image_generate' || command.name === 'storyforge_world_map_paint_generate'
         || command.name === 'storyforge_longform_draft_start' || command.name === 'storyforge_longform_draft_continue'
         || command.name === 'storyforge_longform_book_start' || command.name === 'storyforge_longform_book_continue'
@@ -7177,6 +10701,9 @@ export class McpApplication {
         || command.name === 'storyforge_work_quality_start' || command.name === 'storyforge_work_quality_revise'
         || command.name === 'storyforge_work_inspiration_start'
         || command.name === 'storyforge_work_creative_rules_run_start'
+        || (command.name === 'storyforge_ttrpg_scripted_media_change' && command.args.change.kind !== 'cancel')
+        || command.name === 'storyforge_ttrpg_design_generate'
+        || command.name === 'storyforge_ttrpg_campaign_proposals_generate'
         || isWorldOriginRunCommand(command, 'start')
         || (isWorldOriginRunCommand(command, 'change') && command.args.change.kind === 'resume')
         || ((command.name === 'storyforge_codex_production_start' || command.name === 'storyforge_codex_production_control')
@@ -7185,20 +10712,20 @@ export class McpApplication {
         // Flush author edits before execution and release the window lock so
         // authors can still use the native pause or stop-waiting controls.
         ? await this.window.withSavedAuthorState(async () => { assertMcpAuthorization(this.auth) }).then(() =>
-          this.execute(pending, started, visualInspectionConfirmed, undefined, extensionToolToken))
-        : await this.window.withSavedAuthorState(() => this.execute(pending, started, visualInspectionConfirmed, modelConnectionDraft))
+          this.execute(pending, started, visualInspectionConfirmed, creatorAcknowledgements, undefined, extensionToolToken))
+        : await this.window.withSavedAuthorState(() => this.execute(pending, started, visualInspectionConfirmed, creatorAcknowledgements, modelConnectionDraft))
       await update({ state, result, message })
     } catch (error) {
       const row = await readMcpReceipt(scopeKey, id)
       const direct = issue(error)
-      const interruptedFeedback = Boolean(row?.nativeFeedback
+      const interruptedOnlineRequest = Boolean((row?.nativeFeedback || row?.nativeLfgChange || row?.nativeLfgRoom || row?.nativeOnlineRoom)
         && (this.auth.signal.aborted || this.auth.expiresAt <= Date.now()))
-      const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeBackupFolder || row?.nativeVolumeUid || row?.nativeLongformDraftIntent || row?.nativeOutlineBatch || row?.nativeChapterOpening
+      const needVerification = Boolean(row?.nativeProductionId || row?.nativeRuntimeSessionId || row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeBackupFolder || row?.nativeVolumeUid || row?.nativeLongformDraftIntent || row?.nativeOutlineBatch || row?.nativeChapterOpening
         || row?.nativeLibraryOpen
         || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash || row?.nativeAdaptationWorkCode || row?.nativeDocumentSessionId || row?.nativeComicImageRequest
         || command.name === 'storyforge_work_outline_generation_start' || command.name === 'storyforge_work_scene_outline_batch_start'
         || command.name === 'storyforge_work_outline_chunked_start' || command.name === 'storyforge_work_outline_chunked_change'
-        || row?.nativeWorkshopInstall || row?.nativeWorkshopRemoval
+        || row?.nativeAdventurePackage || row?.nativeWorkshopInstall || row?.nativeWorkshopRemoval
         || command.name === 'storyforge_device_prompt_asset_change' || command.name === 'storyforge_device_workflow_change'
         || command.name === 'storyforge_work_style_start' || command.name === 'storyforge_work_style_control'
         || command.name === 'storyforge_work_style_profile_change'
@@ -7206,8 +10733,12 @@ export class McpApplication {
         || command.name === 'storyforge_document_reference_edit' || command.name === 'storyforge_document_reference_remove'
         || command.name === 'storyforge_document_reference_analysis_discard'
         || command.name === 'storyforge_document_reference_derived_start' || command.name === 'storyforge_document_reference_derived_decide'
+        || command.name === 'storyforge_open_world_player_model_start' || command.name === 'storyforge_open_world_player_model_apply'
         || command.name === 'storyforge_document_reference_analysis_prepare' || command.name === 'storyforge_document_reference_analysis_resume'
         || command.name === 'storyforge_work_style_calibration_start' || command.name === 'storyforge_work_style_calibration_save'
+        || command.name === 'storyforge_open_world_creator_open' || command.name === 'storyforge_open_world_creator_draft_save'
+        || command.name === 'storyforge_open_world_creator_brief_confirm'
+        || command.name === 'storyforge_open_world_creator_consultation_generate' || command.name === 'storyforge_open_world_creator_consultation_change'
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_document_import_apply_to_project'
         || command.name === 'storyforge_document_import_apply_to_reference' || command.name === 'storyforge_document_import_clear'
         || command.name === 'storyforge_document_import_original_restore'
@@ -7286,7 +10817,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_entity_rename_apply' || command.name === 'storyforge_work_entity_rename_undo'
         || command.name === 'storyforge_project_snapshot_create'
         || command.name === 'storyforge_project_auto_snapshot_retry' || command.name === 'storyforge_project_cloud_backup_upload'
-        || row?.nativeFeedback
+        || row?.nativeCommunityReceipt || row?.nativeFeedback || row?.nativeLfgChange || row?.nativeLfgRoom || row?.nativeOnlineRoom
         || command.name === 'storyforge_work_cover_upload' || command.name === 'storyforge_work_cover_remove'
         || command.name === 'storyforge_work_cover_image_adopt' || command.name === 'storyforge_work_cover_image_recover'
         || command.name === 'storyforge_project_folder_snapshot_save' || command.name === 'storyforge_project_folder_reauthorize'
@@ -7300,12 +10831,62 @@ export class McpApplication {
         || command.name === 'storyforge_longform_completion_commit'
         || command.name === 'storyforge_work_info_update' || command.name === 'storyforge_workspace_update_metadata'
         || command.name === 'storyforge_short_novel_authoring_write'
+        || command.name === 'storyforge_product_production_brief_save'
         || command.name === 'storyforge_short_novel_expand'
         || command.name === 'storyforge_workspace_delete' || command.name === 'storyforge_world_work_select' || command.name === 'storyforge_device_usage_clear'
         || command.name === 'storyforge_device_account_control'
-        || command.name === 'storyforge_device_update_control')
+        || command.name === 'storyforge_device_update_control'
+        || command.name === 'storyforge_product_runtime_create' || command.name === 'storyforge_product_production_preview_open'
+        || command.name === 'storyforge_town_player_action'
+        || command.name === 'storyforge_avg_authoring_save' || command.name === 'storyforge_avg_authoring_world_select'
+        || command.name === 'storyforge_avg_authoring_editor_save' || command.name === 'storyforge_avg_authoring_sound_change'
+        || command.name === 'storyforge_avg_authoring_voice_change' || command.name === 'storyforge_avg_authoring_voice_recovery_prepare'
+        || command.name === 'storyforge_avg_authoring_image_recovery_prepare'
+        || command.name === 'storyforge_avg_authoring_visual_processing_save' || command.name === 'storyforge_avg_authoring_visual_restart_prepare'
+        || command.name === 'storyforge_avg_authoring_image_retain' || command.name === 'storyforge_avg_authoring_visual_retain'
+        || command.name === 'storyforge_avg_authoring_assembly_prepare'
+        || command.name === 'storyforge_avg_authoring_assembly_start'
+        || command.name === 'storyforge_avg_authoring_assembly_input_stage' || command.name === 'storyforge_avg_authoring_media_candidate_stage'
+        || command.name === 'storyforge_avg_authoring_design_proposal_stage' || command.name === 'storyforge_avg_authoring_design_proposal_refuse'
+        || command.name === 'storyforge_avg_authoring_assembly_candidate_adopt'
+        || command.name === 'storyforge_avg_authoring_assembly_compile' || command.name === 'storyforge_avg_authoring_assembly_preview_play'
+        || command.name === 'storyforge_avg_authoring_prototype_route_confirm' || command.name === 'storyforge_avg_authoring_prototype_media_verify'
+        || command.name === 'storyforge_avg_player_checkpoint_save' || command.name === 'storyforge_avg_player_fork' || command.name === 'storyforge_avg_player_save_delete'
+        || command.name === 'storyforge_adventure_player_checkpoint_save' || command.name === 'storyforge_adventure_player_checkpoint_repair'
+        || command.name === 'storyforge_adventure_player_fork' || command.name === 'storyforge_adventure_player_save_delete'
+        || command.name === 'storyforge_adventure_package_delete'
+        || command.name === 'storyforge_town_player_send' || command.name === 'storyforge_town_player_conversation_integrate'
+        || command.name === 'storyforge_town_player_reply_generate' || command.name === 'storyforge_town_player_reply_decide' || command.name === 'storyforge_town_player_reply_end'
+        || command.name === 'storyforge_town_player_director_generate' || command.name === 'storyforge_town_player_director_decide' || command.name === 'storyforge_town_player_director_end'
+        || command.name === 'storyforge_town_player_checkpoint_save' || command.name === 'storyforge_town_player_fork'
+        || command.name === 'storyforge_ttrpg_design_generate' || command.name === 'storyforge_ttrpg_design_resolve'
+        || command.name === 'storyforge_product_permissions_set'
+        || command.name === 'storyforge_ttrpg_authoring_rule_import'
+        || command.name === 'storyforge_ttrpg_authoring_save' || command.name === 'storyforge_ttrpg_authoring_world_select'
+        || command.name === 'storyforge_ttrpg_authoring_source_save' || command.name === 'storyforge_ttrpg_authoring_brief_prepare'
+        || command.name === 'storyforge_town_player_save_delete' || command.name === 'storyforge_town_authoring_save'
+        || command.name === 'storyforge_chat_player_save_delete' || command.name === 'storyforge_chat_player_scene_change'
+        || command.name === 'storyforge_chat_player_draft_save' || command.name === 'storyforge_chat_player_draft_send'
+        || command.name === 'storyforge_chat_authoring_save' || command.name === 'storyforge_chat_authoring_world_select'
+        || command.name === 'storyforge_chat_authoring_source_review_confirm'
+        || command.name === 'storyforge_chat_authoring_source_run_start' || command.name === 'storyforge_chat_authoring_source_run_control'
+        || command.name === 'storyforge_chat_authoring_source_edit'
+        || command.name === 'storyforge_chat_authoring_card_import'
+        || command.name === 'storyforge_chat_experience_import'
+        || command.name === 'storyforge_chat_player_upgrade_copy'
+        || command.name === 'storyforge_chat_authoring_consult_generate' || command.name === 'storyforge_chat_authoring_consult_adopt'
+        || command.name === 'storyforge_chat_authoring_consult_recover' || command.name === 'storyforge_chat_authoring_consult_end'
+        || command.name === 'storyforge_chat_author_situation_confirm' || command.name === 'storyforge_chat_author_media_confirm'
+        || command.name === 'storyforge_chat_player_voice_change' || command.name === 'storyforge_chat_player_media_generate'
+        || command.name === 'storyforge_chat_player_memory_change' || command.name === 'storyforge_chat_player_narrative_compare'
+        || command.name === 'storyforge_chat_player_memory_generate' || command.name === 'storyforge_chat_player_memory_review_resume'
+        || command.name === 'storyforge_chat_player_memory_candidate_record' || command.name === 'storyforge_chat_player_memory_run_cancel'
+        || command.name === 'storyforge_chat_player_narrative_select' || command.name === 'storyforge_chat_player_narrative_resume_review'
+        || command.name === 'storyforge_town_authoring_world_select' || command.name === 'storyforge_town_authoring_source_save'
+        || command.name === 'storyforge_town_authoring_brief_prepare' || command.name === 'storyforge_town_authoring_consult_adopt'
+        || command.name === 'storyforge_town_authoring_consult_archive' || command.name === 'storyforge_town_authoring_consult_generate')
         && !(error instanceof McpActionError)
-      await update(clipboardWritten || localViewChanged || voiceStarted || needVerification || interruptedFeedback ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
+      await update(clipboardWritten || localViewChanged || voiceStarted || needVerification || interruptedOnlineRequest ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
         state: direct.state, message: direct.message,
       })
       if (!this.auth.signal.aborted) this.onFailure(error instanceof Error ? error.message : String(error))
@@ -7334,7 +10915,7 @@ export class McpApplication {
   }
 
   private async execute(pending: PendingRequest, row: McpReceipt, visualInspectionConfirmed: boolean,
-    modelConnectionDraft?: McpModelConnectionDraft,
+    creatorAcknowledgements?: OpenWorldCreatorAcknowledgements, modelConnectionDraft?: McpModelConnectionDraft,
     extensionToolToken?: string, githubConnectionDraft?: McpGitHubConnectionDraft): Promise<McpResult> {
     assertMcpAuthorization(this.auth)
     const { command, file } = pending
@@ -7398,6 +10979,22 @@ export class McpApplication {
       return { state: 'committed', result: await createMcpMotionWorkspace(this.auth, command.args, source, row.nativeWorkspaceUid, row.nativeAdaptationWorkCode) }
     }
     if (command.name === 'storyforge_workspace_create') {
+      if (command.args.product === 'character-interaction') {
+        const { createMcpChatWorkspace } = await import('./chat-authoring')
+        return { state: 'committed', result: await createMcpChatWorkspace(command.args, this.auth, row.nativeWorkspaceUid!) }
+      }
+      if (command.args.product === 'ai-town') {
+        const { createMcpTownWorkspace } = await import('./town-authoring')
+        return { state: 'committed', result: await createMcpTownWorkspace(command.args, this.auth, row.nativeWorkspaceUid!) }
+      }
+      if (command.args.product === 'avg') {
+        const { createMcpAvgWorkspace } = await import('./avg-authoring')
+        return { state: 'committed', result: await createMcpAvgWorkspace(command.args, this.auth, row.nativeWorkspaceUid!) }
+      }
+      if (command.args.product === 'ttrpg') {
+        const { createMcpTtrpgWorkspace } = await import('./ttrpg-authoring')
+        return { state: 'committed', result: await createMcpTtrpgWorkspace(command.args, this.auth, row.nativeWorkspaceUid!) }
+      }
       const { createMcpWorkspace } = await import('./workspace')
       return { state: 'committed', result: await createMcpWorkspace(this.auth, row.nativeWorkspaceUid!, command.args) }
     }
@@ -7540,6 +11137,20 @@ export class McpApplication {
       if (!pending.clientUpdate) throw mcpUnavailable()
       const { executeMcpClientUpdate } = await import('./client-update')
       return executeMcpClientUpdate(this.auth, this.updateBrowserToken, command.args, row.id)
+    }
+    if (command.name === 'storyforge_open_world_player_experience_feedback_export') {
+      const { exportMcpOpenWorldExperienceFeedback } = await import('./open-world-experience-feedback')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { blob, filename, feedbackHash, throughSequence } = await exportMcpOpenWorldExperienceFeedback(owner, command.args, pending.openWorldExperienceFeedbackDraft)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal)
+      return { state: 'completed', result: { sessionId: command.args.sessionId, feedbackHash, throughSequence,
+        summaryHash: command.args.summaryHash, attachment } }
+    }
+    if (command.name === 'storyforge_open_world_player_tutorial_change') {
+      const { changeMcpOpenWorldTutorial } = await import('./open-world-tutorial')
+      const result = await changeMcpOpenWorldTutorial(this.auth, command.args)
+      return { state: result.changed ? 'committed' : 'completed', result }
     }
     if (command.name === 'storyforge_device_model_config_change') {
       const { changeMcpModelSettings } = await import('./model-settings')
@@ -10192,6 +13803,15 @@ export class McpApplication {
       const { publishMcpWorldRevision } = await import('./world-release')
       return { state: 'committed', result: await publishMcpWorldRevision(owner, this.auth, command.args) }
     }
+    if (command.name === 'storyforge_world_release_open_product') {
+      const { flushPendingEditsV1 } = await import('../authoring/pending-edit-coordinator')
+      const { prepareMcpWorldProductHandoff } = await import('./world-release')
+      await flushPendingEditsV1()
+      const { handoff, path } = await prepareMcpWorldProductHandoff(owner, this.auth, command.args)
+      await assertWorkspaceCommitAuthority(this.auth)
+      await this.navigateToNativeView(path)
+      return { state: 'completed', result: { handoff, path } }
+    }
     if (command.name === 'storyforge_world_narrative_query_options' || command.name === 'storyforge_world_narrative_query'
       || command.name === 'storyforge_world_narrative_query_read') {
       const api = await import('./world-narrative-query')
@@ -10222,6 +13842,1723 @@ export class McpApplication {
       return { state: 'completed', result: {
         ...source, attachment: await this.attachments.add(blob, filename, this.auth.signal),
       } }
+    }
+    if (command.name === 'storyforge_product_release_export') {
+      const { exportMcpProductRelease } = await import('./production')
+      const { blob, filename, ...release } = await exportMcpProductRelease(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: {
+        ...release, attachment: await this.attachments.add(blob, filename, this.auth.signal),
+      } }
+    }
+    if (command.name === 'storyforge_adventure_author_review_read') {
+      const { readMcpAdventureAuthorReview } = await import('./adventure-author-review')
+      if (!pending.adventureAuthorReviewRevision) throw mcpUnavailable()
+      const { blob, filename } = await readMcpAdventureAuthorReview(owner, command.args, pending.adventureAuthorReviewRevision)
+      await readAuthorizedWorkspace(this.auth)
+      const { buildId, artifactKey, version, contentHash, panel } = command.args
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal, panel === 'media' ? contentHash : undefined)
+      return { state: 'completed', result: { buildId, artifactKey, version, contentHash, attachment } }
+    }
+    if (command.name === 'storyforge_adventure_author_media_revise') {
+      const { applyMcpAdventureMediaRevision } = await import('./adventure-author-review')
+      if (!pending.adventureAuthorReviewRevision) throw mcpUnavailable()
+      const selected = file?.kind === 'adventure-media-replacement' ? file : undefined
+      if (selected && selected.digest !== row.nativeSourceSha256) throw mcpUnavailable()
+      const result = await applyMcpAdventureMediaRevision(owner, this.auth, command.args, row.id, pending.adventureAuthorReviewRevision, selected)
+      return { state: 'committed', result }
+    }
+    if (command.name === 'storyforge_adventure_author_content_revise') {
+      const { applyMcpAdventureContentRevision } = await import('./adventure-content-revision')
+      const selected = file?.kind === 'adventure-content-revision' ? file : undefined
+      const reviewed = selected?.reviewed ?? pending.adventureAuthorReviewRevision
+      if (!reviewed || (selected && selected.digest !== row.nativeSourceSha256)) throw mcpUnavailable()
+      const result = await applyMcpAdventureContentRevision(owner, this.auth, command.args, row.id, reviewed, selected)
+      return { state: 'committed', result: { ...result, ...(selected ? { sourceSha256: selected.digest } : {}) } }
+    }
+    if (command.name === 'storyforge_adventure_author_visual_confirm') {
+      const { recordMcpAdventureVisualConfirmation } = await import('./adventure-visual-review')
+      if (!pending.adventureVisual || !visualInspectionConfirmed) throw mcpUnavailable()
+      const result = await recordMcpAdventureVisualConfirmation(owner, this.auth, command.args, row.id)
+      return { state: 'committed', result }
+    }
+    if (command.name === 'storyforge_adventure_package_export') {
+      const { exportMcpAdventurePackage } = await import('./adventure-package')
+      const { blob, filename, ...release } = await exportMcpAdventurePackage(owner, this.auth, command.args, pending.adventurePackage?.candidateHash ?? undefined)
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { ...release, attachment: await this.attachments.add(blob, filename, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_adventure_package_import') {
+      if (file?.kind !== 'adventure-package') throw mcpUnavailable()
+      const { importMcpAdventurePackage } = await import('./adventure-package')
+      return { state: 'committed', result: await importMcpAdventurePackage(owner, this.auth, file, row.id) }
+    }
+    if (command.name === 'storyforge_adventure_package_delete') {
+      const { removeMcpAdventurePackage } = await import('./adventure-package')
+      return { state: 'committed', result: await removeMcpAdventurePackage(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_product_production_consult') {
+      const { consultMcpProduction } = await import('./production')
+      const { suggestionSetHash, worldContentHash, sourcePurposeHash, ...selection } = await consultMcpProduction(owner, this.auth, command.args)
+      const published = { ...selection, suggestionSetHash, worldContentHash, sourcePurposeHash }
+      const blob = new Blob([JSON.stringify(published, null, 2)], { type: 'application/json' })
+      return { state: 'completed', result: { suggestionSetHash, worldContentHash, sourcePurposeHash,
+        attachment: await this.attachments.add(blob, 'storyforge-product-source-options.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_product_production_brief_preview') {
+      const { previewMcpProductionBrief } = await import('./production')
+      const { brief, briefHash, previewHash } = await previewMcpProductionBrief(owner, this.auth, command.args)
+      if (previewHash !== pending.productBrief?.previewHash) throw new McpActionError('conflict', 'The native Brief changed after review.')
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(brief, null, 2)], { type: 'application/json' })
+      return { state: 'completed', result: { briefHash, previewHash,
+        attachment: await this.attachments.add(blob, 'storyforge-product-brief.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_product_production_brief_save') {
+      const { saveMcpProductionBrief } = await import('./production')
+      return saveMcpProductionBrief(owner, this.auth, command.args, row.id)
+    }
+    if (command.name === 'storyforge_product_permissions_set') {
+      const { changeMcpProductPermission } = await import('./product-permissions')
+      return { state: 'committed', result: await changeMcpProductPermission(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_product_production_authorize') {
+      const { authorizeMcpProductionStart } = await import('./production')
+      return authorizeMcpProductionStart(owner, this.auth, command.args, row.id, pending.model)
+    }
+    if (command.name === 'storyforge_product_production_run') {
+      const { runMcpProduction } = await import('./production')
+      const result = await runMcpProduction(owner, this.auth, command.args, pending.model, pending.productProviderHash)
+      return { state: 'completed', result }
+    }
+    if (command.name === 'storyforge_product_production_publish') {
+      const { publishMcpProduct } = await import('./production')
+      return publishMcpProduct(owner, this.auth, command.args, row.id)
+    }
+    if (command.name === 'storyforge_product_runtime_create') {
+      const { createMcpRuntime } = await import('./runtime')
+      return { state: 'committed', result: await createMcpRuntime(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_product_production_preview_open') {
+      const { openMcpProductPreview } = await import('./runtime')
+      return { state: 'committed', result: await openMcpProductPreview(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_avg_authoring_read' || command.name === 'storyforge_avg_authoring_save' ||
+      command.name === 'storyforge_avg_authoring_world_choices' || command.name === 'storyforge_avg_authoring_world_select' ||
+      command.name === 'storyforge_avg_authoring_editor_read' || command.name === 'storyforge_avg_authoring_editor_save') {
+      const native = await import('./avg-authoring')
+      switch (command.name) {
+        case 'storyforge_avg_authoring_save': return { state: 'committed', result: await native.saveMcpAvgDraft(owner, this.auth, command.args, row.id) }
+        case 'storyforge_avg_authoring_world_select': {
+          const source = pending.avgAuthoring?.source
+          if (!source) throw mcpUnavailable()
+          return { state: 'committed', result: await native.selectMcpAvgWorld(owner, this.auth, command.args, row.id, source.purposeHash) }
+        }
+        case 'storyforge_avg_authoring_read': {
+          const { settings, ...summary } = await native.discloseMcpAvgDraft(owner, command.args)
+          await readAuthorizedWorkspace(this.auth)
+          const attachment = await this.attachments.add(new Blob([JSON.stringify(settings)], { type: 'application/json' }),
+            'storyforge-avg-authoring-settings.json', this.auth.signal)
+          return { state: 'completed', result: { ...summary, attachment } }
+        }
+        case 'storyforge_avg_authoring_world_choices': {
+          const { page, review } = await native.readMcpAvgWorldChoices(owner, command.args)
+          if (review.choices.hash !== pending.avgAuthoring?.choices?.hash) throw new McpActionError('conflict', 'The native world choices changed after review.')
+          await readAuthorizedWorkspace(this.auth)
+          const attachment = await this.attachments.add(new Blob([JSON.stringify(page.choices)], { type: 'application/json' }),
+            'storyforge-avg-worlds.json', this.auth.signal)
+          return { state: 'completed', result: { nextBeforeChoiceKey: page.nextBeforeChoiceKey, attachment } }
+        }
+        case 'storyforge_avg_authoring_editor_read': {
+          const { json, editor } = await native.readMcpAvgEditor(owner, command.args)
+          await readAuthorizedWorkspace(this.auth)
+          const attachment = await this.attachments.add(new Blob([json], { type: 'application/json' }),
+            'storyforge-avg-workbench.json', this.auth.signal, editor.hash)
+          return { state: 'completed', result: { ...editor, attachment } }
+        }
+        case 'storyforge_avg_authoring_editor_save': {
+          const editor = pending.avgAuthoring?.editor
+          if (!editor) throw mcpUnavailable()
+          return { state: 'committed', result: await native.saveMcpAvgEditor(owner, this.auth, command.args, row.id, editor.hash) }
+        }
+      }
+    }
+    if (command.name === 'storyforge_avg_authoring_assembly_prepare') {
+      const { prepareMcpAvgAssembly } = await import('./avg-assembly')
+      return { state: 'committed', result: await prepareMcpAvgAssembly(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_avg_authoring_sound_change') {
+      const { saveMcpAvgSoundDraft } = await import('./avg-authoring')
+      const hash = pending.avgAuthoring?.soundDraft?.confirmationHash
+      if (!hash) throw mcpUnavailable()
+      return { state: 'committed', result: await saveMcpAvgSoundDraft(owner, this.auth, command.args, row.id, hash) }
+    }
+    if (command.name === 'storyforge_avg_authoring_voice_change') {
+      const { saveMcpAvgVoiceDraft } = await import('./avg-authoring')
+      const hash = pending.avgAuthoring?.voiceDraft?.confirmationHash
+      if (!hash) throw mcpUnavailable()
+      return { state: 'committed', result: await saveMcpAvgVoiceDraft(owner, this.auth, command.args, row.id, hash) }
+    }
+    if (command.name === 'storyforge_avg_authoring_voice_recovery_prepare') {
+      if (!pending.avgMediaRecovery) throw mcpUnavailable()
+      const { prepareMcpAvgVoiceRecovery } = await import('./avg-media-recovery')
+      return { state: 'committed', result: await prepareMcpAvgVoiceRecovery(owner, this.auth, command.args, row.id,
+        pending.avgMediaRecovery.expectedRecoveryHash) }
+    }
+    if (command.name === 'storyforge_avg_authoring_image_recovery_prepare') {
+      if (!pending.avgMediaRecovery) throw mcpUnavailable()
+      const { prepareMcpAvgImageRecovery } = await import('./avg-media-recovery')
+      return { state: 'committed', result: await prepareMcpAvgImageRecovery(owner, this.auth, command.args, row.id,
+        pending.avgMediaRecovery.expectedRecoveryHash) }
+    }
+    if (command.name === 'storyforge_avg_authoring_visual_processing_save' || command.name === 'storyforge_avg_authoring_visual_restart_prepare') {
+      if (!pending.avgVisualPreparationHash) throw mcpUnavailable()
+      const { saveMcpAvgVisualPreparation } = await import('./avg-visual-preparation')
+      return saveMcpAvgVisualPreparation(owner, this.auth, command.args, row.id, pending.avgVisualPreparationHash)
+    }
+    if (command.name === 'storyforge_avg_authoring_image_retain' || command.name === 'storyforge_avg_authoring_visual_retain') {
+      if (!pending.avgImageRetentionHash) throw mcpUnavailable()
+      const retain = command.name === 'storyforge_avg_authoring_image_retain'
+        ? (await import('./avg-authoring')).retainMcpAvgImageStage : (await import('./avg-visual-preparation')).retainMcpAvgVisualStage
+      return { state: 'committed', result: await retain(owner, this.auth, command.args, row.id, pending.avgImageRetentionHash) }
+    }
+    if (command.name === 'storyforge_avg_authoring_media_import') {
+      if (file?.kind !== 'avg-author-media') throw mcpUnavailable()
+      const { importMcpAvgAuthorMedia } = await import('./avg-authoring-media')
+      return { state: 'committed', result: await importMcpAvgAuthorMedia(owner, this.auth, command.args, file, row.id) }
+    }
+    if (command.name === 'storyforge_avg_authoring_media_read') {
+      const { readMcpAvgAuthorMedia } = await import('./avg-authoring-media')
+      const { asset, blob, filename } = await readMcpAvgAuthorMedia(owner, this.auth, command.args)
+      return { state: 'completed', result: { asset, attachment: await this.attachments.add(blob, filename, this.auth.signal, asset.blobContentHash) } }
+    }
+    if (command.name === 'storyforge_avg_authoring_media_candidate_read') {
+      const { discloseMcpAvgMediaCandidate } = await import('./avg-media-candidates')
+      const { asset, candidate, audioReview, blob, filename } = await discloseMcpAvgMediaCandidate(owner, this.auth, command.args)
+      return { state: 'completed', result: { asset, candidate, ...(audioReview ? { audioReview } : {}),
+        attachment: await this.attachments.add(blob, filename, this.auth.signal, asset.blobContentHash) } }
+    }
+    if (command.name === 'storyforge_avg_authoring_media_candidate_stage') {
+      const { stageMcpAvgMediaCandidate } = await import('./avg-media-stage')
+      const artifact = pending.avgAuthoring?.artifact
+      if (!artifact) throw mcpUnavailable()
+      return stageMcpAvgMediaCandidate(owner, this.auth, command.args, row.id, artifact.hash, pending.avgAudition?.observation)
+    }
+    if (command.name === 'storyforge_avg_authoring_design_proposal_read') {
+      const { readMcpAvgDesignProposal } = await import('./avg-design-proposals')
+      const { blob, filename, expectedSha256, ...original } = await readMcpAvgDesignProposal(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { ...original, attachment: await this.attachments.add(blob, filename, this.auth.signal, expectedSha256) } }
+    }
+    if (command.name === 'storyforge_avg_authoring_design_proposal_stage') {
+      const { stageMcpAvgDesignProposal } = await import('./avg-design-proposals')
+      const artifact = pending.avgAuthoring?.artifact
+      if (!artifact) throw mcpUnavailable()
+      return stageMcpAvgDesignProposal(owner, this.auth, command.args, row.id, artifact.hash)
+    }
+    if (command.name === 'storyforge_avg_authoring_design_proposal_refuse') {
+      const { refuseMcpAvgDesignProposal } = await import('./avg-design-proposals')
+      return refuseMcpAvgDesignProposal(owner, this.auth, command.args, row.id)
+    }
+    if (command.name === 'storyforge_avg_authoring_prototype_route_confirm') {
+      const { confirmMcpAvgPrototypeRoute } = await import('./avg-prototype')
+      return { state: 'committed', result: await confirmMcpAvgPrototypeRoute(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_avg_authoring_prototype_media_verify') {
+      const { verifyMcpAvgPrototypeMedia } = await import('./avg-prototype')
+      return verifyMcpAvgPrototypeMedia(owner, this.auth, command.args, row.id)
+    }
+    if (command.name === 'storyforge_adventure_player_open' || command.name === 'storyforge_avg_player_open' || command.name === 'storyforge_town_player_open') {
+      const { flushPendingEditsV1 } = await import('../authoring/pending-edit-coordinator')
+      const { hasActiveBeforeUnloadWarning } = await import('../../hooks/useBeforeUnload')
+      const { prepareMcpProductPlayerOpen, readMcpOpenedProductPlayer } = await import('./product-player-open')
+      await flushPendingEditsV1()
+      const reviewedOwner = await readAuthorizedWorkspace(this.auth)
+      const approved = await prepareMcpProductPlayerOpen(reviewedOwner, command.name, command.args)
+      if (hasActiveBeforeUnloadWarning()) throw new McpActionError('conflict', 'Save the pending edits in this StoryForge window before opening the player.')
+      await this.navigateToNativeView(approved.path)
+      const result = await readMcpOpenedProductPlayer(reviewedOwner, approved,
+        () => !this.auth.signal.aborted && this.isNativeViewOpen(approved.path))
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result }
+    }
+    if (command.name === 'storyforge_ttrpg_player_open') {
+      const { flushPendingEditsV1 } = await import('../authoring/pending-edit-coordinator')
+      const { hasActiveBeforeUnloadWarning } = await import('../../hooks/useBeforeUnload')
+      const { prepareMcpTtrpgPlayerOpen, readMcpOpenedTtrpgPlayer } = await import('./ttrpg-player-open')
+      await flushPendingEditsV1()
+      const reviewedOwner = await readAuthorizedWorkspace(this.auth)
+      const approved = await prepareMcpTtrpgPlayerOpen(reviewedOwner, command.args)
+      if (hasActiveBeforeUnloadWarning()) throw new McpActionError('conflict', 'Save the pending edits in this StoryForge window before opening the tabletop.')
+      await this.navigateToNativeView(approved.path)
+      const result = await readMcpOpenedTtrpgPlayer(reviewedOwner, approved,
+        () => !this.auth.signal.aborted && this.isNativeViewOpen(approved.path))
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result }
+    }
+    if (command.name === 'storyforge_open_world_player_open') {
+      const { flushPendingEditsV1 } = await import('../authoring/pending-edit-coordinator')
+      const { prepareMcpOpenWorldPlayerOpen, readMcpOpenedOpenWorldPlayer } = await import('./open-world-player')
+      await flushPendingEditsV1()
+      const reviewedOwner = await readAuthorizedWorkspace(this.auth)
+      const approved = await prepareMcpOpenWorldPlayerOpen(reviewedOwner, command.args)
+      await this.navigateToNativeView(approved.path)
+      const result = await readMcpOpenedOpenWorldPlayer(reviewedOwner, approved,
+        () => !this.auth.signal.aborted && this.isNativeViewOpen(approved.path))
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result }
+    }
+    if (command.name === 'storyforge_open_world_player_action' || command.name === 'storyforge_open_world_player_model_apply') {
+      const director = command.args.consultDirector ? { model: pending.model, onRunCreated: async (nativeRunId: number) => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      } } : undefined
+      if (command.name === 'storyforge_open_world_player_action') {
+        const { executeMcpOpenWorldAction } = await import('./open-world-player')
+        return executeMcpOpenWorldAction(owner, this.auth, command.args, row.id, director)
+      }
+      const { applyMcpOpenWorldPlayerIntent } = await import('./open-world-player-model')
+      return applyMcpOpenWorldPlayerIntent(owner, this.auth, command.args, row.id, director)
+    }
+    if (command.name === 'storyforge_open_world_player_director_change') {
+      const { saveMcpOpenWorldDirectorPreference } = await import('./open-world-director')
+      const result = await saveMcpOpenWorldDirectorPreference(owner, this.auth, command.args)
+      return { state: result.changed ? 'committed' : 'completed', result }
+    }
+    if (command.name === 'storyforge_open_world_player_resume') {
+      const { resumeMcpOpenWorldCommand } = await import('./open-world-player')
+      return { state: 'committed', result: await resumeMcpOpenWorldCommand(owner, this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_open_world_player_model_start') {
+      const { startMcpOpenWorldPlayerModel } = await import('./open-world-player-model')
+      return startMcpOpenWorldPlayerModel(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_open_world_player_model_read') {
+      const { discloseMcpOpenWorldPlayerModel } = await import('./open-world-player-model')
+      const { digest, blob, filename } = await discloseMcpOpenWorldPlayerModel(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal)
+      return { state: 'completed', result: { runId: command.args.runId, digest, attachment } }
+    }
+    if (command.name === 'storyforge_open_world_player_media_read') {
+      const { readMcpOpenWorldPlayerMedia } = await import('./open-world-player-media')
+      const { runtime, asset, blob, filename } = await readMcpOpenWorldPlayerMedia(owner, this.auth, command.args)
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal, asset.assetHash)
+      return { state: 'completed', result: { ...runtime, slotKey: command.args.slotKey, asset, attachment } }
+    }
+    if (command.name === 'storyforge_open_world_player_head_repair') {
+      const { repairMcpOpenWorldRuntimeHead } = await import('./open-world-saves')
+      return { state: 'committed', result: await repairMcpOpenWorldRuntimeHead(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_open_world_player_checkpoint_save') {
+      const { saveMcpOpenWorldCheckpoint } = await import('./open-world-saves')
+      return { state: 'committed', result: await saveMcpOpenWorldCheckpoint(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_open_world_player_fork') {
+      const { forkMcpOpenWorldSave } = await import('./open-world-saves')
+      return { state: 'committed', result: await forkMcpOpenWorldSave(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_open_world_player_migrate') {
+      const { migrateMcpOpenWorldSave } = await import('./open-world-migration')
+      return { state: 'committed', result: await migrateMcpOpenWorldSave(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_open_world_player_checkpoint_repair') {
+      const { repairMcpOpenWorldCheckpoint } = await import('./open-world-saves')
+      return { state: 'committed', result: await repairMcpOpenWorldCheckpoint(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_open_world_player_checkpoint_delete') {
+      const { deleteMcpOpenWorldCheckpoint } = await import('./open-world-saves')
+      return { state: 'committed', result: await deleteMcpOpenWorldCheckpoint(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_open_world_player_save_delete') {
+      const { deleteMcpOpenWorldSave } = await import('./open-world-saves')
+      return { state: 'committed', result: await deleteMcpOpenWorldSave(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_open_world_creator_open') {
+      const { startMcpOpenWorldCreator } = await import('./open-world-creator')
+      return startMcpOpenWorldCreator(owner, this.auth, command.args, row.id)
+    }
+    if (command.name === 'storyforge_open_world_creator_draft_read') {
+      const { readMcpOpenWorldCreatorDraft } = await import('./open-world-creator')
+      const { summary, session } = await readMcpOpenWorldCreatorDraft(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(session.draft)], { type: 'application/json' }),
+        'storyforge-open-world-creator-draft.json', this.auth.signal)
+      return { state: 'completed', result: { ...summary, attachment } }
+    }
+    if (command.name === 'storyforge_open_world_creator_draft_save') {
+      const { saveMcpOpenWorldCreatorDraft } = await import('./open-world-creator')
+      return { state: 'committed', result: await saveMcpOpenWorldCreatorDraft(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_open_world_creator_brief_confirm') {
+      if (!creatorAcknowledgements?.brief) throw mcpUnavailable()
+      const { confirmMcpOpenWorldCreatorBrief } = await import('./open-world-creator')
+      return { state: 'committed', result: await confirmMcpOpenWorldCreatorBrief(owner, this.auth, command.args, row.id, creatorAcknowledgements.brief) }
+    }
+    if (command.name === 'storyforge_open_world_creator_brief_read') {
+      const { readMcpOpenWorldCreatorOriginalBrief } = await import('./open-world-creator')
+      const { brief, row: original } = await readMcpOpenWorldCreatorOriginalBrief(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([original.briefJson], { type: 'application/json' }),
+        'storyforge-open-world-creator-brief.json', this.auth.signal)
+      return { state: 'completed', result: { revision: brief.revision, briefHash: brief.briefHash,
+        sourceBindingHash: brief.sourceBindingHash, candidateRunId: original.candidateRunId, attachment } }
+    }
+    if (command.name === 'storyforge_open_world_creator_consultation_generate' || command.name === 'storyforge_open_world_creator_consultation_read' ||
+      command.name === 'storyforge_open_world_creator_consultation_change') {
+      const native = await import('./open-world-creator-consultation')
+      if (command.name === 'storyforge_open_world_creator_consultation_generate') {
+        const approved = pending.openWorldCreatorConsultationHash
+        if (!approved) throw mcpUnavailable()
+        return native.generateMcpCreatorConsultation(owner, this.auth, command.args, row.id, approved, pending.model, async nativeRunId => {
+          await assertWorkspaceCommitAuthority(this.auth)
+          if (!await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })) throw mcpUnavailable()
+        })
+      }
+      if (command.name === 'storyforge_open_world_creator_consultation_change') return native.applyMcpCreatorConsultationChange(owner, this.auth, command.args, row.id)
+      const original = await native.readMcpCreatorConsultation(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([original.value], { type: 'application/json' }), original.filename, this.auth.signal, original.exactHash)
+      return { state: 'completed', result: { conversationId: command.args.conversationId, ...original.summary, attachment } }
+    }
+    if (command.name === 'storyforge_open_world_creator_preflight_confirm') {
+      if (!creatorAcknowledgements?.preflight) throw mcpUnavailable()
+      const { confirmMcpOpenWorldCreatorPreflight } = await import('./open-world-creator-plan')
+      const { approval, result } = await confirmMcpOpenWorldCreatorPreflight(owner, this.auth, command.args, creatorAcknowledgements.preflight)
+      this.creatorPreflights.set(row.id, approval)
+      return { state: 'completed', result }
+    }
+    if (command.name === 'storyforge_open_world_creator_start') {
+      const { startMcpOpenWorldCreatorBuild } = await import('./open-world-creator-plan')
+      const result = await startMcpOpenWorldCreatorBuild(owner, this.auth, command.args, this.approvedCreatorPreflight(command.args.preflightOperationId))
+      this.creatorPreflights.delete(command.args.preflightOperationId)
+      return { state: 'committed', result }
+    }
+    if (command.name === 'storyforge_open_world_creator_build_evidence') {
+      const { readMcpOpenWorldCreatorBuildEvidence } = await import('./open-world-creator-build')
+      const { content, kind, evidenceHash, buildNumber } = await readMcpOpenWorldCreatorBuildEvidence(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([content], { type: 'application/json' }),
+        `storyforge-open-world-${kind}.json`, this.auth.signal)
+      return { state: 'completed', result: { evidenceHash, kind, buildNumber, attachment } }
+    }
+    if (command.name === 'storyforge_open_world_creator_run') {
+      const { runMcpOpenWorldCreatorBuild } = await import('./open-world-creator-build')
+      return { state: 'completed', result: await runMcpOpenWorldCreatorBuild(owner, this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_open_world_creator_artifact_read') {
+      const { readMcpOpenWorldCreatorArtifact } = await import('./open-world-creator-artifacts')
+      const { artifact, buildNumber, blob, filename, blobHash } = await readMcpOpenWorldCreatorArtifact(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { buildNumber, artifactKey: artifact.artifactKey, version: artifact.version, contentHash: artifact.contentHash,
+        attachment: await this.attachments.add(blob, filename, this.auth.signal, blobHash) } }
+    }
+    if (command.name === 'storyforge_open_world_creator_task_evidence_read') {
+      const { readMcpOpenWorldCreatorTaskEvidence } = await import('./open-world-creator-artifacts')
+      const { blob, filename, ...review } = await readMcpOpenWorldCreatorTaskEvidence(owner, command.args, this.auth.signal)
+      if (!pending.productTaskEvidence || canonicalStringify(review) !== canonicalStringify(pending.productTaskEvidence))
+        throw new McpActionError('conflict', 'The native task evidence changed after author review.')
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { ...review,
+        attachment: await this.attachments.add(blob, filename, this.auth.signal, review.contentHash) } }
+    }
+    if (command.name === 'storyforge_open_world_creator_quality_read') {
+      const { readMcpOpenWorldCreatorQuality } = await import('./open-world-creator-release')
+      const { blob, summary } = await readMcpOpenWorldCreatorQuality(owner, command.args, this.auth.signal)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(blob, 'storyforge-open-world-creator-quality.json', this.auth.signal, summary.snapshotHash)
+      return { state: 'completed', result: { ...summary, attachment } }
+    }
+    if (command.name === 'storyforge_open_world_creator_issue_export') {
+      const { readMcpCreatorIssueExport } = await import('./open-world-creator-quality')
+      const { blob, filename, issueReceiptHash, waiverReceiptHash, contentHash } = await readMcpCreatorIssueExport(owner, command.args, this.auth.signal)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal, contentHash)
+      return { state: 'completed', result: { issueReceiptHash, waiverReceiptHash, attachment } }
+    }
+    if (command.name === 'storyforge_open_world_creator_calibration_failure_read') {
+      const { blob, contentHash } = await this.readCreatorCalibrationFailure(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(blob, 'text-open-world-calibration-failures.json', this.auth.signal, contentHash)
+      return { state: 'completed', result: { calibrationOperationId: command.args.calibrationOperationId, outputHash: command.args.outputHash, attachment } }
+    }
+    if (command.name === 'storyforge_open_world_creator_quality_change') {
+      if (!creatorAcknowledgements?.quality) throw mcpUnavailable()
+      const { applyMcpCreatorQualityChange } = await import('./open-world-creator-quality')
+      try {
+        const result = await applyMcpCreatorQualityChange(owner, this.auth, command.args, row.id, creatorAcknowledgements.quality, pending.model)
+        return { state: 'committed', result }
+      } catch (error) {
+        if (command.args.change.kind !== 'calibrate' || command.args.change.reuseReceiptHash) throw error
+        const { TextOpenWorldCreatorCalibrationOutputErrorV1 } = await import('../open-world/creator-quality-calibration')
+        if (!(error instanceof TextOpenWorldCreatorCalibrationOutputErrorV1)) throw error
+        await readAuthorizedWorkspace(this.auth)
+        if (this.creatorCalibrationFailures.size >= 8) this.creatorCalibrationFailures.delete(this.creatorCalibrationFailures.keys().next().value!)
+        const { productionId, buildId } = command.args
+        this.creatorCalibrationFailures.set(row.id, { productionId, buildId, diagnostic: error.diagnostic })
+        return { state: 'failed', message: 'The calibration response could not be parsed. Request its original diagnostic in this connection.',
+          result: { productionId, buildId, outputHash: error.diagnostic.outputHash } }
+      }
+    }
+    if (command.name === 'storyforge_open_world_creator_publish') {
+      if (!creatorAcknowledgements?.publication) throw mcpUnavailable()
+      const { publishMcpCreatorRelease } = await import('./open-world-creator-release')
+      return publishMcpCreatorRelease(owner, this.auth, command.args, row.id, creatorAcknowledgements.publication)
+    }
+    if (command.name === 'storyforge_open_world_creator_play') {
+      const { startMcpCreatorPreview } = await import('./open-world-creator-preview')
+      return { state: 'committed', result: await startMcpCreatorPreview(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_open_world_creator_visual_read') {
+      const { readMcpCreatorVisualImage } = await import('./open-world-creator-visual')
+      const { blob, asset, filename } = await readMcpCreatorVisualImage(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal, asset.contentHash)
+      return { state: 'completed', result: { artifactKey: asset.artifactKey, contentHash: asset.contentHash, attachment } }
+    }
+    if (command.name === 'storyforge_open_world_creator_visual_confirm') {
+      const { recordMcpCreatorVisualConfirmation } = await import('./open-world-creator-visual')
+      const result = await recordMcpCreatorVisualConfirmation(owner, this.auth, command.args, row.id, visualInspectionConfirmed)
+      return { state: 'committed', result }
+    }
+    if (command.name === 'storyforge_open_world_creator_media_stage') {
+      if (file?.kind !== 'creator-media') throw mcpUnavailable()
+      const { stageMcpCreatorMedia } = await import('./open-world-creator-media')
+      return { state: 'committed', result: await stageMcpCreatorMedia(owner, this.auth, command.args, file, row) }
+    }
+    if (command.name === 'storyforge_open_world_creator_media_start') {
+      if (!creatorAcknowledgements?.media) throw mcpUnavailable()
+      const { startMcpCreatorMedia } = await import('./open-world-creator-media')
+      return { state: 'committed', result: await startMcpCreatorMedia(owner, this.auth, command.args, row.id, creatorAcknowledgements.media) }
+    }
+    if (command.name === 'storyforge_open_world_creator_rebuild') {
+      const { authorizeMcpCreatorRebuild } = await import('./open-world-creator-recovery')
+      return { state: 'committed', result: await authorizeMcpCreatorRebuild(owner, this.auth, command.args, row.id, creatorAcknowledgements?.repair) }
+    }
+    if (command.name === 'storyforge_open_world_creator_resume') {
+      const { resumeMcpCreator } = await import('./open-world-creator-pause')
+      return resumeMcpCreator(owner, this.auth, command.args, row.id)
+    }
+    if (command.name === 'storyforge_open_world_creator_edit_basis_read') {
+      const { readMcpCreatorEditBasis } = await import('./open-world-creator-edit')
+      const { summary, basis } = await readMcpCreatorEditBasis(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(basis)], { type: 'application/json' }),
+        'storyforge-open-world-editable-fields.json', this.auth.signal)
+      return { state: 'completed', result: { ...summary, attachment } }
+    }
+    if (command.name === 'storyforge_open_world_creator_edit_evidence') {
+      const { readMcpCreatorEditEvidence } = await import('./open-world-creator-edit')
+      const { content, mimeType, filename, summary } = await readMcpCreatorEditEvidence(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([content], { type: mimeType }), filename, this.auth.signal)
+      return { state: 'completed', result: { ...summary, evidenceHash: command.args.evidenceHash, kind: command.args.kind, attachment } }
+    }
+    if (command.name === 'storyforge_open_world_creator_edit_generate') {
+      const { generateMcpCreatorEdit } = await import('./open-world-creator-edit')
+      let recordedRun: number | undefined
+      const result = await generateMcpCreatorEdit(owner, this.auth, command.args, async nativeRunId => {
+        if (recordedRun === nativeRunId) return
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+        recordedRun = nativeRunId
+      }, pending.model)
+      return { state: 'candidate_ready', result }
+    }
+    if (command.name === 'storyforge_open_world_creator_edit_control') {
+      const { applyMcpCreatorEditControl } = await import('./open-world-creator-edit')
+      return applyMcpCreatorEditControl(owner, this.auth, command.args, creatorAcknowledgements?.edit, pending.model)
+    }
+    if (command.name === 'storyforge_avg_authoring_assembly_brief_read') {
+      const { readMcpAvgAssemblyBrief } = await import('./avg-assembly')
+      const { brief } = await readMcpAvgAssemblyBrief(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob(['{"brief":', brief.briefJson, ',"sourcePlan":', brief.sourcePlanJson, '}'],
+        { type: 'application/json' }), 'storyforge-avg-workbench-brief.json', this.auth.signal)
+      return { state: 'completed', result: { productionId: brief.productionId, briefRevision: brief.revision,
+        briefHash: brief.briefHash, sourcePlanHash: brief.sourcePlanHash, attachment } }
+    }
+    if (command.name === 'storyforge_avg_authoring_assembly_start') {
+      const { startMcpAvgAssembly } = await import('./avg-assembly')
+      return startMcpAvgAssembly(owner, this.auth, command.args, row.id)
+    }
+    if (command.name === 'storyforge_avg_authoring_assembly_input_stage' || command.name === 'storyforge_avg_authoring_assembly_candidate_read' ||
+      command.name === 'storyforge_avg_authoring_assembly_candidate_adopt') {
+      const native = await import('./avg-assembly-input')
+      switch (command.name) {
+        case 'storyforge_avg_authoring_assembly_input_stage': {
+          const artifact = pending.avgAuthoring?.artifact
+          if (!artifact) throw mcpUnavailable()
+          return { state: 'candidate_ready', result: await native.stageMcpAvgAssemblyInput(owner, this.auth, command.args, row.id, artifact.hash) }
+        }
+        case 'storyforge_avg_authoring_assembly_candidate_adopt':
+          return { state: 'committed', result: await native.adoptMcpAvgAssemblyCandidate(owner, this.auth, command.args, row.id) }
+        case 'storyforge_avg_authoring_assembly_candidate_read': {
+          const { row, review } = await native.readMcpAvgAssemblyCandidate(owner, command.args)
+          await readAuthorizedWorkspace(this.auth)
+          const attachment = await this.attachments.add(new Blob([row.payloadJson], { type: 'application/json' }),
+            `storyforge-${row.artifactKey}-v${row.version}.json`, this.auth.signal, row.contentHash)
+          return { state: 'completed', result: { buildId: row.buildId, artifactKey: row.artifactKey, version: row.version,
+            candidateHash: review.artifact.hash, declaration: review.artifact.declaration, attachment } }
+        }
+      }
+    }
+    if (command.name === 'storyforge_avg_authoring_assembly_compile' || command.name === 'storyforge_avg_authoring_assembly_preview_read' ||
+      command.name === 'storyforge_avg_authoring_assembly_preview_play') {
+      const native = await import('./avg-assembly-preview')
+      switch (command.name) {
+        case 'storyforge_avg_authoring_assembly_compile': return native.compileMcpAvgAssembly(owner, this.auth, command.args)
+        case 'storyforge_avg_authoring_assembly_preview_play':
+          return { state: 'committed', result: await native.playMcpAvgAssemblyPreview(owner, this.auth, command.args, row.id) }
+        case 'storyforge_avg_authoring_assembly_preview_read': {
+          const { build } = await native.readMcpAvgAssemblyPreview(owner, command.args)
+          await readAuthorizedWorkspace(this.auth)
+          const attachment = await this.attachments.add(new Blob([build.previewManifestJson], { type: 'application/json' }),
+            'storyforge-avg-workbench-preview.json', this.auth.signal)
+          return { state: 'completed', result: { buildId: build.id, previewHash: build.previewHash, packageHash: build.packageHash, attachment } }
+        }
+      }
+    }
+    if (command.name === 'storyforge_avg_player_action') {
+      const { applyMcpAvgAction } = await import('./avg-player')
+      return { state: 'committed', result: await applyMcpAvgAction(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_avg_player_history') {
+      const { readMcpAvgHistory } = await import('./avg-player')
+      const { entries, throughSequence, nextBeforeIndex } = await readMcpAvgHistory(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(entries)], { type: 'application/json' }),
+        `storyforge-avg-history-${command.args.sessionId}.json`, this.auth.signal)
+      return { state: 'completed', result: { throughSequence, nextBeforeIndex, attachment } }
+    }
+    if (command.name === 'storyforge_avg_player_media_read') {
+      const { readMcpAvgMedia } = await import('./avg-media')
+      const { blob, asset, filename } = await readMcpAvgMedia(owner, this.auth, command.args)
+      return { state: 'completed', result: { sessionId: command.args.sessionId, assetKey: asset.assetKey, assetHash: asset.assetHash,
+        attachment: await this.attachments.add(blob, filename, this.auth.signal, asset.assetHash) } }
+    }
+    if (command.name === 'storyforge_avg_player_checkpoint_save' || command.name === 'storyforge_avg_player_fork' || command.name === 'storyforge_avg_player_save_delete') {
+      const native = await import('./avg-save-data')
+      switch (command.name) {
+        case 'storyforge_avg_player_checkpoint_save': return { state: 'committed', result: await native.saveMcpAvgCheckpoint(owner, this.auth, command.args, row.id) }
+        case 'storyforge_avg_player_fork': return { state: 'committed', result: await native.forkMcpAvgSave(owner, this.auth, command.args, row.id) }
+        case 'storyforge_avg_player_save_delete': return { state: 'committed', result: await native.removeMcpAvgSave(owner, this.auth, command.args, row.id) }
+      }
+    }
+    if (command.name === 'storyforge_chat_authoring_save') {
+      const { saveMcpChatAuthoring } = await import('./chat-authoring')
+      return { state: 'committed', result: await saveMcpChatAuthoring(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_authoring_world_select') {
+      const { selectMcpChatWorld } = await import('./chat-authoring')
+      const approvedPurpose = pending.chatAuthoring?.source?.purposeHash
+      if (!approvedPurpose) throw mcpUnavailable()
+      return { state: 'committed', result: await selectMcpChatWorld(owner, this.auth, command.args, row.id, approvedPurpose) }
+    }
+    if (command.name === 'storyforge_chat_authoring_source_review_confirm') {
+      const { confirmMcpChatSourceReview } = await import('./chat-authoring')
+      return { state: 'committed', result: await confirmMcpChatSourceReview(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_authoring_card_import') {
+      const { importMcpChatCard } = await import('./chat-authoring')
+      if (file?.kind !== 'chat-card') throw mcpUnavailable()
+      return { state: 'committed', result: await importMcpChatCard(owner, this.auth, command.args, file, row.id) }
+    }
+    if (command.name === 'storyforge_chat_experience_import') {
+      const { importMcpChatExperience } = await import('./chat-experience')
+      if (file?.kind !== 'chat-experience' || file.digest !== row.nativeSourceSha256) throw mcpUnavailable()
+      return { state: 'committed', result: await importMcpChatExperience(owner, this.auth, file, row.id) }
+    }
+    if (command.name === 'storyforge_chat_experience_export') {
+      const { exportMcpChatExperience } = await import('./chat-experience')
+      const { filename, blob, ...result } = await exportMcpChatExperience(owner, this.auth, command.args)
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal)
+      return { state: 'completed', result: { ...result, attachment } }
+    }
+    if (command.name === 'storyforge_chat_player_upgrade_copy') {
+      const { copyMcpChatUpgrade } = await import('./chat-upgrade')
+      const { sessionId, targetReleaseId, targetReleaseHash, planHash } = command.args
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeChatReleaseUpgrade: { sessionId, targetReleaseId, targetReleaseHash, planHash } } })
+      if (!saved) throw mcpUnavailable()
+      return { state: 'committed', result: await copyMcpChatUpgrade(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_player_open') {
+      const { flushPendingEditsV1 } = await import('../authoring/pending-edit-coordinator')
+      const { prepareMcpChatPlayerPath } = await import('./chat-player')
+      await flushPendingEditsV1()
+      const opened = await prepareMcpChatPlayerPath(await readAuthorizedWorkspace(this.auth), command.args)
+      await this.navigateToNativeView(opened.path)
+      return { state: 'completed', result: opened }
+    }
+    if (command.name === 'storyforge_chat_authoring_read' || command.name === 'storyforge_chat_authoring_world_choices' ||
+      command.name === 'storyforge_chat_authoring_source_options' || command.name === 'storyforge_chat_authoring_source_review_read') {
+      const native = await import('./chat-authoring')
+      const disclosure = pending.chatAuthoring?.disclosure
+      const result = command.name === 'storyforge_chat_authoring_read'
+        ? { data: await native.discloseMcpChatAuthoring(owner, command.args), suffix: 'settings' }
+        : disclosure ? { data: (await native.readMcpChatAuthoringDisclosure(owner, command.args, disclosure.kind, disclosure.hash)).data, suffix: disclosure.kind }
+          : undefined
+      if (!result) throw mcpUnavailable()
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(result.data)], { type: 'application/json' }),
+        `storyforge-chat-authoring-${result.suffix}.json`, this.auth.signal)
+      return { state: 'completed', result: { expectedRevision: command.args.expectedRevision, attachment } }
+    }
+    if (command.name === 'storyforge_chat_authoring_consult_generate' || command.name === 'storyforge_chat_authoring_consult_adopt' ||
+      command.name === 'storyforge_chat_authoring_consult_end' || command.name === 'storyforge_chat_authoring_consult_recover') {
+      const native = await import('./chat-consultation')
+      const bindRun = async (nativeRunId: number) => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      }
+      if (command.name === 'storyforge_chat_authoring_consult_generate') {
+        const approvedContext = pending.chatConsultation?.contextHash
+        if (!approvedContext) throw mcpUnavailable()
+        return native.generateMcpChatConsultation(owner, this.auth, command.args, approvedContext, pending.model, bindRun)
+      }
+      if (command.name === 'storyforge_chat_authoring_consult_recover') return native.recoverMcpChatConsultation(owner, this.auth, command.args)
+      await bindRun(command.args.runId)
+      if (command.name === 'storyforge_chat_authoring_consult_end') return native.endMcpChatConsultation(owner, this.auth, command.args, row.id)
+      return { state: 'committed', result: await native.adoptMcpChatConsultation(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_authoring_source_run_start' || command.name === 'storyforge_chat_authoring_source_run_read' ||
+      command.name === 'storyforge_chat_authoring_source_run_control' || command.name === 'storyforge_chat_authoring_source_edit' ||
+      command.name === 'storyforge_chat_authoring_source_state_read') {
+      const native = await import('./chat-source-authoring')
+      if (command.name === 'storyforge_chat_authoring_source_run_start') {
+        const contextHash = pending.chatSourceContextHash
+        if (!contextHash) throw mcpUnavailable()
+        return native.startMcpChatSourceRun(owner, this.auth, command.args, contextHash, pending.model, async nativeRunId => {
+          await assertWorkspaceCommitAuthority(this.auth)
+          if (!await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })) throw mcpUnavailable()
+        })
+      }
+      if (command.name === 'storyforge_chat_authoring_source_run_control') return native.controlMcpChatSourceRun(owner, this.auth, command.args, row.id)
+      if (command.name === 'storyforge_chat_authoring_source_edit') return { state: 'committed', result: await native.editMcpChatSource(owner, this.auth, command.args, row.id) }
+      if (command.name === 'storyforge_chat_authoring_source_state_read') {
+        const read = await native.readMcpChatSourceState(owner, command.args)
+        await readAuthorizedWorkspace(this.auth)
+        const attachment = await this.attachments.add(new Blob([read.value], { type: 'application/json' }),
+          `storyforge-chat-${read.kind}.json`, this.auth.signal, read.hash)
+        return { state: 'completed', result: { kind: read.kind, revision: read.revision, attachment } }
+      }
+      const read = await native.readMcpChatSourceOutput(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([read.value], { type: read.mime }), read.filename, this.auth.signal,
+        command.args.output === 'candidate' ? undefined : command.args.expectedHash)
+      return { state: 'completed', result: { ...read.summary, output: command.args.output, attachment } }
+    }
+    if (command.name === 'storyforge_chat_authoring_consult_candidate_read' || command.name === 'storyforge_chat_authoring_consult_response_read' ||
+      command.name === 'storyforge_chat_authoring_consult_legacy_read') {
+      const native = await import('./chat-consultation')
+      if (command.name === 'storyforge_chat_authoring_consult_response_read') {
+        const { original } = await native.readMcpChatConsultationResponse(owner, command.args)
+        await readAuthorizedWorkspace(this.auth)
+        const { runId, responseHash } = command.args
+        const attachment = await this.attachments.add(new Blob([original], { type: 'text/plain' }),
+          `storyforge-chat-consultation-${runId}.txt`, this.auth.signal, responseHash)
+        return { state: 'completed', result: { runId, responseHash, attachment } }
+      }
+      const { data, summary, filename } = command.name === 'storyforge_chat_authoring_consult_candidate_read'
+        ? { data: (await native.readMcpChatConsultationCandidate(owner, command.args)).candidate,
+          summary: { runId: command.args.runId, candidateHash: command.args.candidateHash }, filename: `storyforge-chat-consultation-${command.args.runId}.json` }
+        : await native.readMcpChatConsultationLegacy(owner, command.args).then(history => ({
+          data: history.turns, summary: { nextBeforeTurnId: history.nextBeforeTurnId }, filename: 'storyforge-chat-older-consultations.json',
+        }))
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(data)], { type: 'application/json' }), filename, this.auth.signal)
+      return { state: 'completed', result: { ...summary, attachment } }
+    }
+    if (command.name === 'storyforge_chat_author_situation_confirm' || command.name === 'storyforge_chat_author_media_confirm') {
+      if (command.name === 'storyforge_chat_author_media_confirm' && !visualInspectionConfirmed) throw mcpUnavailable()
+      const { confirmMcpChatBuildDecision } = await import('./chat-author-build')
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeProductionId: command.args.productionId } })
+      if (!saved) throw mcpUnavailable()
+      return { state: 'committed', result: await confirmMcpChatBuildDecision(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_author_build_asset_read' || command.name === 'storyforge_chat_author_media_review_asset') {
+      const native = await import('./chat-author-build')
+      const { original, asset, filename } = command.name === 'storyforge_chat_author_build_asset_read'
+        ? await native.readMcpChatAuthorBuildAsset(owner, command.args) : await native.readMcpChatMediaGateAsset(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(original, filename, this.auth.signal, asset.blobContentHash)
+      return { state: 'completed', result: { buildId: command.args.buildId, asset, attachment } }
+    }
+    if (command.name === 'storyforge_chat_author_build_read' || command.name === 'storyforge_chat_author_situation_read' || command.name === 'storyforge_chat_author_media_review') {
+      const native = await import('./chat-author-build')
+      const { data } = command.name === 'storyforge_chat_author_build_read' ? await native.readMcpChatAuthorBuild(owner, command.args)
+        : command.name === 'storyforge_chat_author_situation_read' ? await native.readMcpChatOpeningGate(owner, command.args)
+          : await native.readMcpChatMediaGate(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(data)], { type: 'application/json' }),
+        `storyforge-chat-build-${command.args.buildId}-${command.name.slice('storyforge_chat_author_'.length)}.json`, this.auth.signal)
+      return { state: 'completed', result: { buildId: command.args.buildId, attachment } }
+    }
+    if (command.name === 'storyforge_ttrpg_design_generate' || command.name === 'storyforge_ttrpg_design_read'
+      || command.name === 'storyforge_ttrpg_design_resolve') {
+      if (!pending.ttrpgDraftReviewHash) throw mcpUnavailable()
+      const { executeMcpTtrpgDesign } = await import('./ttrpg-design')
+      const result = await executeMcpTtrpgDesign(owner, this.auth, command, pending.ttrpgDraftReviewHash, pending.model,
+        this.cancellableRequests.get(row.id)?.controller.signal ?? this.auth.signal, async nativeTtrpgDesign => {
+          const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+            patch: { nativeRunId: nativeTtrpgDesign.runId, nativeTtrpgDesign } })
+          if (!saved) throw mcpUnavailable()
+        })
+      if ('state' in result) return result
+      if (command.name !== 'storyforge_ttrpg_design_read') throw mcpUnavailable()
+      const { artifact, contentHash, runId } = command.args
+      const original = artifact === 'original'
+      const attachment = await this.attachments.add(new Blob([result.content], { type: original ? 'text/plain' : 'application/json' }),
+        'tabletop-design-' + runId + (original ? '.txt' : '.json'), this.auth.signal, original ? contentHash : undefined,
+        () => assertWorkspaceCommitAuthority(this.auth))
+      return { state: 'completed', result: { runId, artifact, contentHash, attachment } }
+    }
+    if (command.name === 'storyforge_ttrpg_authoring_read' || command.name === 'storyforge_ttrpg_authoring_save'
+      || command.name === 'storyforge_ttrpg_authoring_rules' || command.name === 'storyforge_ttrpg_authoring_rule_import'
+      || command.name === 'storyforge_ttrpg_authoring_world_choices' || command.name === 'storyforge_ttrpg_authoring_world_select'
+      || command.name === 'storyforge_ttrpg_authoring_sources' || command.name === 'storyforge_ttrpg_authoring_source_save'
+      || command.name === 'storyforge_ttrpg_authoring_brief_preview' || command.name === 'storyforge_ttrpg_authoring_brief_prepare') {
+      if (!pending.ttrpgDraftReviewHash) throw mcpUnavailable()
+      const { executeMcpTtrpgDraft } = await import('./ttrpg-authoring')
+      const outcome = await executeMcpTtrpgDraft(owner, this.auth, command, row.id, pending.ttrpgDraftReviewHash)
+      if (outcome.kind === 'committed') return { state: 'committed', result: outcome.result }
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(outcome.data)], { type: 'application/json' }),
+        command.name + '.json', this.auth.signal, undefined, () => assertWorkspaceCommitAuthority(this.auth))
+      return { state: 'completed', result: { ...outcome.summary, attachment } }
+    }
+    if (command.name === 'storyforge_town_authoring_read') {
+      const { discloseMcpTownDraft } = await import('./town-authoring')
+      const data = await discloseMcpTownDraft(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(data)], { type: 'application/json' }),
+        `storyforge-town-authoring-${data.draftId}.json`, this.auth.signal)
+      return { state: 'completed', result: { draftId: data.draftId, expectedRevision: data.expectedRevision, attachment } }
+    }
+    if (command.name === 'storyforge_town_authoring_save') {
+      const { saveMcpTownDraft } = await import('./town-authoring')
+      return { state: 'committed', result: await saveMcpTownDraft(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_town_authoring_world_select') {
+      const { selectMcpTownWorld } = await import('./town-authoring')
+      const purposeHash = pending.townAuthoring?.source?.purposeHash
+      if (!purposeHash) throw mcpUnavailable()
+      return { state: 'committed', result: await selectMcpTownWorld(owner, this.auth, command.args, row.id, purposeHash) }
+    }
+    if (command.name === 'storyforge_town_authoring_sources') {
+      const { readMcpTownSourceChoices } = await import('./town-authoring')
+      const { current, catalog } = await readMcpTownSourceChoices(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(catalog)], { type: 'application/json' }),
+        `storyforge-town-world-sources-${current.worldReleaseId}.json`, this.auth.signal)
+      return { state: 'completed', result: { worldReleaseId: current.worldReleaseId, worldReleaseHash: current.worldReleaseHash, attachment } }
+    }
+    if (command.name === 'storyforge_town_authoring_source_save') {
+      const { saveMcpTownSourceSelection } = await import('./town-authoring')
+      return { state: 'committed', result: await saveMcpTownSourceSelection(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_town_authoring_brief_preview') {
+      const { previewMcpTownBrief } = await import('./town-authoring')
+      const approvedBriefHash = pending.productBrief?.previewHash
+      if (!approvedBriefHash) throw mcpUnavailable()
+      const { current, brief, briefHash } = await previewMcpTownBrief(owner, { ...command.args, briefHash: approvedBriefHash })
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(brief)], { type: 'application/json' }),
+        `storyforge-town-brief-${current.summary.draftId}.json`, this.auth.signal)
+      return { state: 'completed', result: { briefHash, sourceWorldHash: current.worldReleaseHash, attachment } }
+    }
+    if (command.name === 'storyforge_town_authoring_brief_prepare') {
+      const { prepareMcpTownBrief } = await import('./town-authoring')
+      return { state: 'committed', result: await prepareMcpTownBrief(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_town_authoring_consult_generate') {
+      const { generateMcpTownConsult } = await import('./town-consultation')
+      return generateMcpTownConsult(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_town_authoring_consult_candidate_read') {
+      const { readMcpTownConsultCandidate } = await import('./town-consultation')
+      const { candidate } = await readMcpTownConsultCandidate(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(candidate)], { type: 'application/json' }),
+        `storyforge-town-consult-candidate-${command.args.runId}.json`, this.auth.signal)
+      return { state: 'completed', result: { runId: command.args.runId, candidateHash: command.args.candidateHash, attachment } }
+    }
+    if (command.name === 'storyforge_town_authoring_consult_response_read') {
+      const { readMcpTownConsultResponse } = await import('./town-consultation')
+      const { original } = await readMcpTownConsultResponse(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([original], { type: 'text/plain' }),
+        `storyforge-town-consult-response-${command.args.runId}.txt`, this.auth.signal, command.args.responseHash)
+      return { state: 'completed', result: { runId: command.args.runId, responseHash: command.args.responseHash, attachment } }
+    }
+    if (command.name === 'storyforge_town_authoring_consult_adopt') {
+      const { adoptMcpTownConsult } = await import('./town-consultation')
+      return { state: 'committed', result: await adoptMcpTownConsult(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_town_authoring_consult_end') {
+      const { endMcpTownConsult } = await import('./town-consultation')
+      return endMcpTownConsult(owner, this.auth, command.args)
+    }
+    if (command.name === 'storyforge_town_authoring_consult_history') {
+      const { readMcpTownConsultHistory } = await import('./town-consultation')
+      const { turns, nextBeforeTurnId } = await readMcpTownConsultHistory(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(turns)], { type: 'application/json' }),
+        'storyforge-town-authoring-history.json', this.auth.signal)
+      return { state: 'completed', result: { nextBeforeTurnId, attachment } }
+    }
+    if (command.name === 'storyforge_town_authoring_consult_archive') {
+      const { archiveMcpTownConsult } = await import('./town-consultation')
+      return { state: 'committed', result: await archiveMcpTownConsult(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_town_author_build_read') {
+      const { readMcpTownBuildPanel } = await import('./town-author-build')
+      const { original } = await readMcpTownBuildPanel(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(original)], { type: 'application/json' }),
+        `storyforge-town-build-${command.args.buildId}-${command.args.page}.json`, this.auth.signal)
+      return { state: 'completed', result: { productionId: command.args.productionId, buildId: command.args.buildId, attachment } }
+    }
+    if (command.name === 'storyforge_town_author_build_asset') {
+      const { readMcpTownBuildAsset } = await import('./town-author-build')
+      const { original, filename } = await readMcpTownBuildAsset(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(original, filename, this.auth.signal, command.args.assetHash)
+      return { state: 'completed', result: { buildId: command.args.buildId, assetKey: command.args.assetKey, assetHash: command.args.assetHash, attachment } }
+    }
+    if (command.name === 'storyforge_town_author_build_revise') {
+      const { reviseMcpTownBuild } = await import('./town-author-build')
+      return { state: 'committed', result: await reviseMcpTownBuild(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_town_player_action') {
+      const { applyMcpTownAction } = await import('./town-player')
+      return { state: 'committed', result: await applyMcpTownAction(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_adventure_player_action') {
+      const { applyMcpAdventureAction } = await import('./adventure-player')
+      return { state: 'committed', result: await applyMcpAdventureAction(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_adventure_player_history') {
+      const { readMcpAdventureHistory } = await import('./adventure-player')
+      const { entries, throughSequence, nextBeforeCommandId } = await readMcpAdventureHistory(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(entries)], { type: 'application/json' }),
+        `storyforge-adventure-journal-${command.args.sessionId}.json`, this.auth.signal)
+      return { state: 'completed', result: { throughSequence, nextBeforeCommandId, attachment } }
+    }
+    if (command.name === 'storyforge_adventure_player_model_start' || command.name === 'storyforge_adventure_player_model_candidate_read' ||
+      command.name === 'storyforge_adventure_player_model_response_read' || command.name === 'storyforge_adventure_player_model_decide' ||
+      command.name === 'storyforge_adventure_player_model_cancel') {
+      const native = await import('./adventure-model')
+      switch (command.name) {
+        case 'storyforge_adventure_player_model_start': return native.startMcpAdventureModel(owner, this.auth, command.args, pending.model, async nativeRunId => {
+          const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+          if (!saved) throw mcpUnavailable()
+        })
+        case 'storyforge_adventure_player_model_decide': return native.decideMcpAdventureModel(owner, this.auth, command.args)
+        case 'storyforge_adventure_player_model_cancel': return native.cancelMcpAdventureModel(owner, this.auth, command.args)
+        case 'storyforge_adventure_player_model_candidate_read': {
+          const { candidate } = await native.readMcpAdventureModelCandidate(owner, command.args)
+          await readAuthorizedWorkspace(this.auth)
+          return { state: 'completed', result: candidate }
+        }
+        case 'storyforge_adventure_player_model_response_read': {
+          const { text } = await native.readMcpAdventureModelResponse(owner, command.args)
+          await readAuthorizedWorkspace(this.auth)
+          const attachment = await this.attachments.add(new Blob([text], { type: 'text/plain;charset=utf-8' }),
+            `storyforge-adventure-model-${command.args.runId}.txt`, this.auth.signal)
+          return { state: 'completed', result: { runId: command.args.runId, responseHash: command.args.responseHash, attachment } }
+        }
+      }
+    }
+    if (command.name === 'storyforge_adventure_player_checkpoint_save' || command.name === 'storyforge_adventure_player_checkpoint_repair' ||
+      command.name === 'storyforge_adventure_player_fork' || command.name === 'storyforge_adventure_player_save_delete' ||
+      command.name === 'storyforge_adventure_player_media_read') {
+      const native = await import('./adventure-save-data')
+      switch (command.name) {
+        case 'storyforge_adventure_player_checkpoint_save': return { state: 'committed', result: await native.saveMcpAdventureCheckpoint(owner, this.auth, command.args, row.id) }
+        case 'storyforge_adventure_player_checkpoint_repair': return { state: 'committed', result: await native.repairMcpAdventureCheckpoint(owner, this.auth, command.args, row.id) }
+        case 'storyforge_adventure_player_fork': return { state: 'committed', result: await native.forkMcpAdventureSave(owner, this.auth, command.args, row.id) }
+        case 'storyforge_adventure_player_save_delete': return { state: 'committed', result: await native.removeMcpAdventureSave(owner, this.auth, command.args, row.id) }
+        case 'storyforge_adventure_player_media_read': {
+          const { blob, asset, filename } = await native.readMcpAdventureMedia(owner, this.auth, command.args)
+          return { state: 'completed', result: { sessionId: command.args.sessionId, assetKey: asset.assetKey, assetHash: asset.assetHash,
+            attachment: await this.attachments.add(blob, filename, this.auth.signal, asset.assetHash) } }
+        }
+      }
+    }
+    if (command.name === 'storyforge_town_player_history') {
+      const { summary, entry } = await (await import('./town-player')).readMcpTownHistory(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(entry)], { type: 'application/json' })
+      return { state: 'completed', result: { sessionId: summary.sessionId, nextBeforeDay: entry.nextBeforeDay,
+        attachment: await this.attachments.add(blob, `storyforge-town-records-${summary.sessionId}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_town_player_checkpoint_save') {
+      const { saveMcpTownCheckpoint } = await import('./town-player')
+      return { state: 'committed', result: await saveMcpTownCheckpoint(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_town_player_fork') {
+      const { forkMcpTownSave } = await import('./town-player')
+      return { state: 'committed', result: await forkMcpTownSave(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_town_player_save_delete') {
+      const { removeMcpTownSave } = await import('./town-save-data')
+      return { state: 'committed', result: await removeMcpTownSave(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_town_player_media_read') {
+      const { blob, asset, filename } = await (await import('./town-save-data')).readMcpTownMedia(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: { sessionId: command.args.sessionId, assetKey: asset.assetKey, assetHash: asset.assetHash,
+        attachment: await this.attachments.add(blob, filename, this.auth.signal, asset.assetHash) } }
+    }
+    if (command.name === 'storyforge_town_player_send') {
+      const { sendMcpTownMessage } = await import('./town-conversation')
+      return { state: 'committed', result: await sendMcpTownMessage(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_town_player_conversation_integrate') {
+      const { integrateMcpTownMessage } = await import('./town-conversation')
+      return { state: 'committed', result: await integrateMcpTownMessage(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_town_player_reply_generate') {
+      const { generateMcpTownReply } = await import('./town-conversation')
+      return generateMcpTownReply(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_town_player_reply_read') {
+      const { artifact } = await (await import('./town-conversation')).readMcpTownReplyCandidate(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: artifact }
+    }
+    if (command.name === 'storyforge_town_player_reply_decide') {
+      return (await import('./town-conversation')).decideMcpTownReply(owner, this.auth, command.args)
+    }
+    if (command.name === 'storyforge_town_player_reply_end') {
+      return (await import('./town-conversation')).endMcpTownReply(owner, this.auth, command.args)
+    }
+    if (command.name === 'storyforge_town_player_director_generate') {
+      const { generateMcpTownDirector } = await import('./town-director')
+      return generateMcpTownDirector(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_town_player_director_candidate_read' || command.name === 'storyforge_town_player_director_response_read') {
+      const native = await import('./town-director')
+      const original = command.name === 'storyforge_town_player_director_response_read'
+      const content = command.name === 'storyforge_town_player_director_response_read' ? (await native.readMcpTownDirectorResponse(owner, command.args)).original
+        : JSON.stringify((await native.readMcpTownDirectorCandidate(owner, command.args)).candidate)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([content], { type: original ? 'text/plain;charset=utf-8' : 'application/json' })
+      return { state: 'completed', result: { sessionId: command.args.sessionId, runId: command.args.runId,
+        attachment: await this.attachments.add(blob, original ? 'storyforge-town-director-response.txt' : 'storyforge-town-director-candidate.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_town_player_director_decide') {
+      return (await import('./town-director')).decideMcpTownDirector(owner, this.auth, command.args)
+    }
+    if (command.name === 'storyforge_town_player_director_end') {
+      return (await import('./town-director')).endMcpTownDirector(owner, this.auth, command.args)
+    }
+    if (command.name === 'storyforge_chat_player_history') {
+      const { view, messages, nextBeforeSequence } = await (await import('./chat-player')).readMcpChatHistory(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(messages)], { type: 'application/json' })
+      return { state: 'completed', result: { ...view, nextBeforeSequence, count: messages.length,
+        attachment: await this.attachments.add(blob, `storyforge-chat-history-${view.sessionId}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_chat_player_send') {
+      const { applyMcpChatSend } = await import('./chat-player')
+      return { state: 'committed', result: await applyMcpChatSend(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_player_draft_read') {
+      const { prepareMcpChatDraftRead } = await import('./chat-draft')
+      const { projection } = await prepareMcpChatDraftRead(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(projection)], { type: 'application/json' })
+      return { state: 'completed', result: { sessionId: projection.sessionId, revision: projection.revision,
+        attachment: await this.attachments.add(blob, `storyforge-chat-draft-${projection.sessionId}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_chat_player_draft_save') {
+      const { saveMcpChatDraft } = await import('./chat-draft')
+      return { state: 'committed', result: await saveMcpChatDraft(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_player_draft_send') {
+      const { sendMcpChatDraft } = await import('./chat-draft')
+      return { state: 'committed', result: await sendMcpChatDraft(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_player_checkpoint_save') {
+      const { saveMcpChatCheckpoint } = await import('./chat-player')
+      return { state: 'committed', result: await saveMcpChatCheckpoint(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_player_fork') {
+      const { forkMcpChatSave } = await import('./chat-player')
+      return { state: 'committed', result: await forkMcpChatSave(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_player_reply_generate') {
+      const { generateMcpChatReply } = await import('./chat-reply')
+      return generateMcpChatReply(owner, this.auth, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_chat_player_reply_read') {
+      const { candidate } = await (await import('./chat-reply')).readMcpChatReplyCandidate(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([candidate.text], { type: 'text/plain;charset=utf-8' })
+      return { state: 'completed', result: { runId: candidate.runId, candidateHash: candidate.candidateHash,
+        participantKey: candidate.participantKey, audienceKeys: candidate.audienceKeys, replyToSequence: candidate.replyToSequence,
+        attachment: await this.attachments.add(blob, `storyforge-chat-reply-${candidate.runId}.txt`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_chat_player_reply_decide') {
+      const { applyMcpChatReplyDecision } = await import('./chat-reply')
+      return applyMcpChatReplyDecision(owner, this.auth, command.args, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+          patch: { nativeRunId, nativeChatReplyDecision: command.args.decision } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_chat_player_narrative_compare') {
+      const { generateMcpChatNarrativeCompare } = await import('./chat-narrative')
+      return generateMcpChatNarrativeCompare(owner, this.auth, command.args, row.id, pending.model, pending.chatReviewer, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_chat_player_narrative_read') {
+      const { readMcpChatNarrativeOptions } = await import('./chat-narrative')
+      const { candidate, projection } = await readMcpChatNarrativeOptions(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(projection.options)], { type: 'application/json' })
+      return { state: 'completed', result: { runId: candidate.runId, candidateHash: candidate.candidateHash,
+        attachment: await this.attachments.add(blob, `storyforge-chat-options-${candidate.runId}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_chat_player_narrative_select') {
+      const { chooseMcpChatNarrativeOption } = await import('./chat-narrative')
+      return chooseMcpChatNarrativeOption(owner, this.auth, command.args)
+    }
+    if (command.name === 'storyforge_chat_player_narrative_resume_review') {
+      const { resumeMcpChatNarrativeReview } = await import('./chat-narrative')
+      return resumeMcpChatNarrativeReview(owner, this.auth, command.args, pending.model)
+    }
+    if (command.name === 'storyforge_chat_player_narrative_cancel') {
+      const { cancelMcpChatNarrative } = await import('./chat-narrative')
+      return cancelMcpChatNarrative(owner, this.auth, command.args)
+    }
+    if (command.name === 'storyforge_chat_player_records_read') {
+      const { readMcpChatRecord } = await import('./chat-records')
+      const { projection, view } = await readMcpChatRecord(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const kind = command.args.record.kind
+      const blob = new Blob([JSON.stringify(projection)], { type: 'application/json' })
+      return { state: 'completed', result: { kind, sessionId: view.sessionId, baseSequence: view.baseSequence,
+        attachment: await this.attachments.add(blob, `storyforge-chat-${kind}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_chat_player_memory_change') {
+      const { changeMcpChatMemory } = await import('./chat-records')
+      return { state: 'committed', result: await changeMcpChatMemory(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_player_memory_generate') {
+      const { generateMcpChatMemory } = await import('./chat-memory-model')
+      return generateMcpChatMemory(owner, this.auth, command.args, pending.model, pending.chatReviewer, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_chat_player_memory_candidate_read') {
+      const { prepareMcpChatMemoryCandidate } = await import('./chat-memory-model')
+      const { projection } = await prepareMcpChatMemoryCandidate(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(projection)], { type: 'application/json' })
+      return { state: 'completed', result: { runId: command.args.runId, candidateHash: command.args.candidateHash,
+        attachment: await this.attachments.add(blob, `storyforge-chat-memory-${command.args.runId}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_chat_player_memory_candidate_record') {
+      const { recordMcpChatMemoryCandidate } = await import('./chat-memory-model')
+      return recordMcpChatMemoryCandidate(owner, this.auth, command.args)
+    }
+    if (command.name === 'storyforge_chat_player_memory_review_resume') {
+      const { resumeMcpChatMemoryReview } = await import('./chat-memory-model')
+      return resumeMcpChatMemoryReview(owner, this.auth, command.args, pending.model)
+    }
+    if (command.name === 'storyforge_chat_player_memory_run_cancel') {
+      const { cancelMcpChatMemoryRun } = await import('./chat-memory-model')
+      return cancelMcpChatMemoryRun(owner, this.auth, command.args)
+    }
+    if (command.name === 'storyforge_chat_player_scene_change') {
+      const { changeMcpChatScene } = await import('./chat-scenes')
+      return { state: 'committed', result: await changeMcpChatScene(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_player_save_delete') {
+      const { removeMcpChatSave } = await import('./chat-saves')
+      return { state: 'committed', result: await removeMcpChatSave(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_player_media_read') {
+      const { readMcpChatMedia } = await import('./chat-media')
+      const { blob, filename, ...result } = await readMcpChatMedia(owner, this.auth, command.args)
+      return { state: 'completed', result: { ...result,
+        attachment: await this.attachments.add(blob, filename, this.auth.signal, result.assetHash) } }
+    }
+    if (command.name === 'storyforge_chat_player_media_generate') {
+      const { generateMcpChatVisuals } = await import('./chat-visuals')
+      const visuals = pending.chatPlayer?.visuals
+      if (!visuals) throw mcpUnavailable()
+      return generateMcpChatVisuals(owner, this.auth, command.args,
+        { model: pending.chatVisualModel, expectedCount: (visuals.slots?.length ?? 0) + (visuals.recoverable ?? 0) }, async nativeChatVisualOperation => {
+          const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeChatVisualOperation } })
+          if (!saved) throw mcpUnavailable()
+        })
+    }
+    if (command.name === 'storyforge_chat_player_media_auto') {
+      const { changeMcpChatVisualAuto } = await import('./chat-visuals')
+      return { state: 'committed', result: await changeMcpChatVisualAuto(owner, this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_chat_player_voice_change') {
+      const { changeMcpChatVoice } = await import('./chat-voice')
+      return { state: 'committed', result: await changeMcpChatVoice(this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_ttrpg_open_table_read' || command.name === 'storyforge_ttrpg_open_discussion_read') {
+      const { readMcpTtrpgOpenTable, readMcpTtrpgOpenDiscussion } = await import('./ttrpg-open')
+      const { review, projection } = command.name === 'storyforge_ttrpg_open_table_read'
+        ? await readMcpTtrpgOpenTable(owner, command.args)
+        : await readMcpTtrpgOpenDiscussion(owner, command.args)
+      const approved = pending.ttrpgOpen
+      if (!approved || review.name !== approved.name || review.title !== approved.title || review.count !== approved.count)
+        throw new McpActionError('conflict', 'The selected tabletop seat or result changed after author review.')
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(projection)], { type: 'application/json' })
+      return { state: 'completed', result: { sessionId: command.args.sessionId, role: review.role, part: review.part,
+        baseSequence: review.baseSequence, ...(review.part === 'discussion' && 'earlierCursor' in projection
+          && { count: review.count, earlierCursor: projection.earlierCursor }),
+        attachment: await this.attachments.add(blob, `storyforge-ttrpg-${review.part}-${review.role}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_table_read') {
+      const { prepareMcpScriptedTableRead } = await import('./ttrpg-scripted')
+      const checked = await prepareMcpScriptedTableRead(owner, command.args)
+      if (!pending.ttrpgScripted || canonicalStringify(pending.ttrpgScripted) !== canonicalStringify(checked.review)) {
+        throw new McpActionError('conflict', 'The selected scripted tabletop view changed after author review.')
+      }
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(checked.view)], { type: 'application/json' }),
+        'storyforge-ttrpg-scripted-table.json', this.auth.signal)
+      return { state: 'completed', result: { sessionId: command.args.sessionId, role: checked.review.role, baseSequence: checked.review.sequence, attachment } }
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_table_change') {
+      const { executeMcpScriptedTableChange } = await import('./ttrpg-scripted')
+      const { ttrpgScripted: review, ttrpgScriptedWitness: witness } = pending
+      if (!review || !witness) throw mcpUnavailable()
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeRuntimeSessionId: command.args.sessionId, nativeTtrpgScripted: witness } })
+      if (!saved) throw mcpUnavailable()
+      return { state: 'committed', result: await executeMcpScriptedTableChange(owner, this.auth, command.args, row.id, review, witness) }
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_character_options') {
+      const { prepareMcpScriptedCharacterOptions } = await import('./ttrpg-scripted')
+      const { review, build } = await prepareMcpScriptedCharacterOptions(owner, command.args)
+      if (!pending.ttrpgScripted || canonicalStringify(pending.ttrpgScripted) !== canonicalStringify(review))
+        throw new McpActionError('conflict', 'The selected scripted character changed after author review.')
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(build)], { type: 'application/json' }),
+        'storyforge-scripted-character-builder.json', this.auth.signal)
+      return { state: 'completed', result: { sessionId: command.args.sessionId, actorKey: build.actorKey, attachment } }
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_media_list' || command.name === 'storyforge_ttrpg_scripted_media_read') {
+      const native = await import('./ttrpg-scripted-media')
+      const approved = pending.ttrpgScripted
+      if (!approved) throw mcpUnavailable()
+      if (command.name === 'storyforge_ttrpg_scripted_media_list') {
+        const checked = await native.prepareMcpScriptedMediaList(owner, command.args)
+        if (canonicalStringify(checked.review) !== canonicalStringify(approved))
+          throw new McpActionError('conflict', 'The selected tabletop media listing changed after author review.')
+        await readAuthorizedWorkspace(this.auth)
+        const attachment = await this.attachments.add(new Blob([JSON.stringify(checked.listing)], { type: 'application/json' }),
+          'storyforge-scripted-tabletop-media.json', this.auth.signal)
+        return { state: 'completed', result: { sessionId: command.args.sessionId, baseSequence: command.args.baseSequence, attachment } }
+      }
+      const { blob, filename, asset } = await native.readMcpScriptedMedia(owner, this.auth, command.args, approved)
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal)
+      if (attachment.sha256 !== asset.contentHash) {
+        this.attachments.release(attachment.id)
+        throw new McpActionError('conflict', 'The original tabletop image content hash changed.')
+      }
+      return { state: 'completed', result: { sessionId: command.args.sessionId, asset, attachment } }
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_media_change') {
+      const { executeMcpScriptedMediaChange } = await import('./ttrpg-scripted-media')
+      const approved = pending.ttrpgScripted
+      if (!approved) throw mcpUnavailable()
+      return executeMcpScriptedMediaChange(owner, this.auth, command.args, row.id, approved, async nativeScriptedMedia => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+          patch: { nativeRuntimeSessionId: command.args.sessionId, nativeScriptedMedia } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_kp_generate' || command.name === 'storyforge_ttrpg_scripted_kp_decide') {
+      const { executeMcpScriptedKpStart, executeMcpScriptedKpDecision } = await import('./ttrpg-scripted-kp')
+      const review = pending.ttrpgScripted
+      if (!review) throw mcpUnavailable()
+      const { sessionId, seat } = command.args
+      const nativeScriptedKp = command.name === 'storyforge_ttrpg_scripted_kp_decide'
+        ? { seat, decision: command.args.decision, candidateHash: command.args.candidateHash } : { seat }
+      const bind = async (nativeRunId: number) => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+          patch: { nativeRuntimeSessionId: sessionId, nativeRunId, nativeScriptedKp } })
+        if (!saved) throw mcpUnavailable()
+      }
+      if (command.name === 'storyforge_ttrpg_scripted_kp_generate') {
+        return executeMcpScriptedKpStart(owner, this.auth, command.args, review, pending.model, bind)
+      }
+      await bind(command.args.runId)
+      return executeMcpScriptedKpDecision(owner, this.auth, command.args, review)
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_kp_read') {
+      const { prepareMcpScriptedKpRead } = await import('./ttrpg-scripted-kp')
+      const checked = await prepareMcpScriptedKpRead(owner, command.args)
+      if (!pending.ttrpgScripted || canonicalStringify(pending.ttrpgScripted) !== canonicalStringify(checked.review))
+        throw new McpActionError('conflict', 'The selected scripted narration evidence changed after author review.')
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([checked.content], { type: checked.mime }), checked.file, this.auth.signal)
+      return { state: 'completed', result: { sessionId: command.args.sessionId, runId: command.args.runId, artifact: command.args.artifact, attachment } }
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_decision_generate' || command.name === 'storyforge_ttrpg_scripted_decision_decide') {
+      const native = await import('./ttrpg-scripted-decision')
+      const review = pending.ttrpgScripted
+      if (!review) throw mcpUnavailable()
+      const bind = async (nativeRunId: number, nativeScriptedDecision: import('./ttrpg-scripted-decision').ScriptedDecisionWitness) => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+          patch: { nativeRuntimeSessionId: nativeScriptedDecision.sessionId, nativeRunId, nativeScriptedDecision } })
+        if (!saved) throw mcpUnavailable()
+      }
+      return command.name === 'storyforge_ttrpg_scripted_decision_generate'
+        ? native.executeMcpScriptedDecisionStart(owner, this.auth, command.args, row.id, review, pending.model, bind)
+        : native.executeMcpScriptedDecisionChoice(owner, this.auth, command.args, review, bind)
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_decision_read') {
+      const { prepareMcpScriptedDecisionRead } = await import('./ttrpg-scripted-decision')
+      const checked = await prepareMcpScriptedDecisionRead(owner, this.auth, command.args)
+      if (!pending.ttrpgScripted || canonicalStringify(pending.ttrpgScripted) !== canonicalStringify(checked.review))
+        throw new McpActionError('conflict', 'The selected scripted decision evidence changed after author review.')
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([checked.content], { type: checked.mime }), checked.file, this.auth.signal)
+      return { state: 'completed', result: { sessionId: command.args.sessionId, startOperationId: command.args.startOperationId,
+        artifact: command.args.artifact, attachment } }
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_continuation_preview') {
+      const { prepareMcpScriptedContinuation } = await import('./ttrpg-scripted-continuation')
+      const { review, plan, target } = await prepareMcpScriptedContinuation(owner, command.args)
+      if (!pending.ttrpgScripted || canonicalStringify(pending.ttrpgScripted) !== canonicalStringify(review))
+        throw new McpActionError('conflict', 'The scripted continuation plan changed after author review.')
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(plan)], { type: 'application/json' }),
+        'storyforge-scripted-continuation-plan.json', this.auth.signal)
+      return { state: 'completed', result: { sessionId: command.args.sessionId, target, planHash: plan.planHash, attachment } }
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_continuation_create') {
+      const { executeMcpScriptedContinuation } = await import('./ttrpg-scripted-continuation')
+      if (!pending.ttrpgScripted) throw mcpUnavailable()
+      const result = await executeMcpScriptedContinuation(owner, this.auth, command.args, pending.ttrpgScripted, async nativeScriptedContinuation => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+          patch: { nativeRuntimeSessionId: command.args.sessionId, nativeScriptedContinuation } })
+        if (!saved) throw mcpUnavailable()
+      })
+      return { state: 'committed', result }
+    }
+    if (command.name === 'storyforge_ttrpg_open_discussion_send') {
+      const { sendMcpTtrpgOpenMessage } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { role, viewerKey } = command.args
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeTtrpgViewer: { role, viewerKey } } })
+      if (!saved) throw mcpUnavailable()
+      return { state: 'committed', result: await sendMcpTtrpgOpenMessage(owner, this.auth, command.args, row.id, pending.ttrpgOpen) }
+    }
+    if (command.name === 'storyforge_ttrpg_open_manual_catalog') {
+      const { review, catalog } = await (await import('./ttrpg-open')).readMcpTtrpgManualCatalog(owner, command.args)
+      const approved = pending.ttrpgOpen
+      if (!approved || review.name !== approved.name || review.count !== approved.count)
+        throw new McpActionError('conflict', 'The selected player’s native action catalog changed.')
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(catalog)], { type: 'application/json' })
+      return { state: 'completed', result: { sessionId: command.args.sessionId, actorKey: catalog.actorKey, basisHash: catalog.basisHash,
+        canPropose: catalog.canPropose, attachment: await this.attachments.add(blob, 'storyforge-ttrpg-manual-actions.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_ttrpg_open_manual_propose') {
+      const { proposeMcpTtrpgManualAction } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeTtrpgViewer: { role: 'player', viewerKey: command.args.viewerKey } } })
+      if (!saved) throw mcpUnavailable()
+      return { state: 'committed', result: await proposeMcpTtrpgManualAction(owner, this.auth, command.args, row.id, pending.ttrpgOpen) }
+    }
+    if (command.name === 'storyforge_ttrpg_open_manual_resume') {
+      const { resumeMcpTtrpgManualAction } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { viewerKey, epochKey, baseSequence } = command.args
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeTtrpgViewer: { role: 'player', viewerKey }, nativeTtrpgManualResume: { epochKey, baseSequence } } })
+      if (!saved) throw mcpUnavailable()
+      return { state: 'committed', result: await resumeMcpTtrpgManualAction(owner, this.auth, command.args, pending.ttrpgOpen) }
+    }
+    if (command.name === 'storyforge_ttrpg_open_risk_decide') {
+      const { decideMcpTtrpgRisk } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { role, viewerKey, operationKey, actorKey, riskHash, decision } = command.args
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeTtrpgViewer: { role, viewerKey }, nativeTtrpgRisk: { operationKey, actorKey, riskHash, decision } } })
+      if (!saved) throw mcpUnavailable()
+      return { state: 'committed', result: await decideMcpTtrpgRisk(owner, this.auth, command.args, pending.ttrpgOpen) }
+    }
+    if (command.name === 'storyforge_ttrpg_open_private_choice_preview') {
+      const { previewMcpTtrpgPrivateChoice } = await import('./ttrpg-open')
+      const { review, projection } = await previewMcpTtrpgPrivateChoice(owner, command.args)
+      if (!pending.ttrpgOpen || canonicalStringify(review) !== canonicalStringify(pending.ttrpgOpen))
+        throw new McpActionError('conflict', 'The reviewed tabletop disclosure changed.')
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result: projection }
+    }
+    if (command.name === 'storyforge_ttrpg_open_private_choice_disclose' || command.name === 'storyforge_ttrpg_open_consequence_choose') {
+      const { mcpTtrpgChoiceProof, saveMcpTtrpgChoice } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { role, viewerKey } = command.args
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeTtrpgViewer: { role, viewerKey }, nativeTtrpgChoice: mcpTtrpgChoiceProof(command.args) } })
+      if (!saved) throw mcpUnavailable()
+      return { state: 'committed', result: await saveMcpTtrpgChoice(owner, this.auth, command.args, pending.ttrpgOpen) }
+    }
+    if (command.name === 'storyforge_ttrpg_open_effect_review') {
+      const { previewMcpTtrpgEffect } = await import('./ttrpg-open')
+      const { review, result } = await previewMcpTtrpgEffect(owner, command.args)
+      if (!pending.ttrpgOpen || canonicalStringify(review) !== canonicalStringify(pending.ttrpgOpen))
+        throw new McpActionError('conflict', 'The reviewed tabletop effect changed.')
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result }
+    }
+    if (command.name === 'storyforge_ttrpg_open_effect_propose' || command.name === 'storyforge_ttrpg_open_effect_decide') {
+      const { mcpTtrpgEffectProof, saveMcpTtrpgEffect } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { viewerKey } = command.args
+      const role = command.name === 'storyforge_ttrpg_open_effect_propose' ? command.args.role : 'player'
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeTtrpgViewer: { role, viewerKey }, nativeTtrpgEffect: mcpTtrpgEffectProof(command.args) } })
+      if (!saved) throw mcpUnavailable()
+      return { state: 'committed', result: await saveMcpTtrpgEffect(owner, this.auth, command.args, pending.ttrpgOpen) }
+    }
+    if (command.name === 'storyforge_ttrpg_open_settle') {
+      const { settleMcpTtrpgOpenAction } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { role, viewerKey, operationKey, frozenPlanHash, baseSequence } = command.args
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeTtrpgViewer: { role, viewerKey }, nativeTtrpgSettlement: { operationKey, frozenPlanHash, baseSequence } } })
+      if (!saved) throw mcpUnavailable()
+      const result = await settleMcpTtrpgOpenAction(owner, this.auth, command.args, pending.ttrpgOpen)
+      return { state: result.advanced ? 'committed' : 'completed', result }
+    }
+    if (command.name === 'storyforge_ttrpg_open_host_narrate') {
+      const { narrateMcpTtrpgOpenAction } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { viewerKey, operationKey, frozenPlanHash, baseSequence } = command.args
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeTtrpgViewer: { role: 'host', viewerKey }, nativeTtrpgSettlement: { operationKey, frozenPlanHash, baseSequence } } })
+      if (!saved) throw mcpUnavailable()
+      return { state: 'committed', result: await narrateMcpTtrpgOpenAction(owner, this.auth, command.args, pending.ttrpgOpen) }
+    }
+    if (command.name === 'storyforge_ttrpg_open_kp_generate' || command.name === 'storyforge_ttrpg_open_kp_adopt') {
+      const { generateMcpTtrpgKp, adoptMcpTtrpgKp } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { viewerKey } = command.args
+      const bind = async (nativeTtrpgKp: import('./ttrpg-open').McpTtrpgKpOperation) => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+          patch: { nativeTtrpgViewer: { role: 'player', viewerKey }, nativeTtrpgKp } })
+        if (!saved) throw mcpUnavailable()
+      }
+      return command.name === 'storyforge_ttrpg_open_kp_generate'
+        ? generateMcpTtrpgKp(owner, this.auth, command.args, pending.ttrpgOpen, pending.model, bind)
+        : adoptMcpTtrpgKp(owner, this.auth, command.args, pending.ttrpgOpen, bind)
+    }
+    if (command.name === 'storyforge_ttrpg_open_kp_response_read') {
+      const { readMcpTtrpgKpOriginal } = await import('./ttrpg-open')
+      const { report, review, text } = await readMcpTtrpgKpOriginal(owner, command.args)
+      if (!pending.ttrpgOpen || canonicalStringify(review) !== canonicalStringify(pending.ttrpgOpen))
+        throw new McpActionError('conflict', 'The selected tabletop response changed after author review.')
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([text], { type: 'text/plain' })
+      return { state: 'completed', result: { ...report,
+        attachment: await this.attachments.add(blob, `storyforge-tabletop-kp-${report.runId}.txt`, this.auth.signal, report.rawResponseHash) } }
+    }
+    if (command.name === 'storyforge_ttrpg_open_hosting_change') {
+      const { changeMcpTtrpgHosting } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { viewerKey, epochKey, baseSequence, change } = command.args
+      const nativeTtrpgHosting = { kind: change.kind, epochKey, baseSequence,
+        ...(change.kind !== 'delegate' && { delegationSequence: change.delegationSequence }) }
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeTtrpgViewer: { role: 'player', viewerKey }, nativeTtrpgHosting } })
+      if (!saved) throw mcpUnavailable()
+      return changeMcpTtrpgHosting(owner, this.auth, command.args, pending.ttrpgOpen, pending.ttrpgHostingModels, row.id)
+    }
+    if (command.name === 'storyforge_ttrpg_open_continuation_options') {
+      const { readMcpTtrpgContinuationOptions } = await import('./ttrpg-open')
+      const { result, review } = await readMcpTtrpgContinuationOptions(owner, command.args)
+      if (!pending.ttrpgOpen || canonicalStringify(review) !== canonicalStringify(pending.ttrpgOpen))
+        throw new McpActionError('conflict', 'The native tabletop continuation options changed after author review.')
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result }
+    }
+    if (command.name === 'storyforge_ttrpg_open_continuation_start') {
+      const { startMcpTtrpgContinuation } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { role, viewerKey } = command.args
+      const result = await startMcpTtrpgContinuation(owner, this.auth, command.args, pending.ttrpgOpen, async nativeTtrpgContinuation => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+          patch: { nativeTtrpgViewer: { role, viewerKey }, nativeTtrpgContinuation } })
+        if (!saved) throw mcpUnavailable()
+      })
+      return { state: 'committed', result }
+    }
+    if (command.name === 'storyforge_ttrpg_open_stage_options') {
+      const { readMcpTtrpgStageOptions } = await import('./ttrpg-open')
+      const { result, review } = await readMcpTtrpgStageOptions(owner, command.args)
+      if (!pending.ttrpgOpen || canonicalStringify(review) !== canonicalStringify(pending.ttrpgOpen))
+        throw new McpActionError('conflict', 'The native tabletop stage changed after author review.')
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result }
+    }
+    if (command.name === 'storyforge_ttrpg_open_stage_change') {
+      const { changeMcpTtrpgStage } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { role, viewerKey } = command.args
+      const result = await changeMcpTtrpgStage(owner, this.auth, command.args, pending.ttrpgOpen, async nativeTtrpgStage => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+          patch: { nativeTtrpgViewer: { role, viewerKey }, nativeTtrpgStage } })
+        if (!saved) throw mcpUnavailable()
+      })
+      return { state: 'committed', result }
+    }
+    if (command.name === 'storyforge_ttrpg_open_intent_generate') {
+      const { generateMcpTtrpgIntent } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { viewerKey } = command.args
+      return generateMcpTtrpgIntent(owner, this.auth, command.args, pending.ttrpgOpen, pending.model, row.id, async nativeTtrpgIntentOrigin => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+          patch: { nativeTtrpgViewer: { role: 'player', viewerKey }, nativeTtrpgIntentOrigin } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_ttrpg_open_intent_review') {
+      const { readMcpTtrpgIntentReview } = await import('./ttrpg-open')
+      const { result, review } = await readMcpTtrpgIntentReview(owner, command.args)
+      if (!pending.ttrpgOpen || canonicalStringify(review) !== canonicalStringify(pending.ttrpgOpen))
+        throw new McpActionError('conflict', 'The original tabletop action routing changed after author review.')
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result }
+    }
+    if (command.name === 'storyforge_ttrpg_open_intent_adopt') {
+      const { adoptMcpTtrpgIntent } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { viewerKey } = command.args
+      return adoptMcpTtrpgIntent(owner, this.auth, command.args, pending.ttrpgOpen, async nativeTtrpgIntentAdoption => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+          patch: { nativeTtrpgViewer: { role: 'player', viewerKey }, nativeTtrpgIntentAdoption } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_ttrpg_open_intent_reject') {
+      const { rejectMcpTtrpgIntent } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { viewerKey } = command.args
+      return rejectMcpTtrpgIntent(owner, this.auth, command.args, pending.ttrpgOpen, async nativeTtrpgIntentRejection => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+          patch: { nativeTtrpgViewer: { role: 'player', viewerKey }, nativeTtrpgIntentRejection } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_ttrpg_open_model_cancel') {
+      const { cancelMcpTtrpgModelRequest } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { viewerKey } = command.args
+      return cancelMcpTtrpgModelRequest(owner, this.auth, command.args, pending.ttrpgOpen, async nativeTtrpgModelCancellation => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+          patch: { nativeTtrpgViewer: { role: 'player', viewerKey }, nativeTtrpgModelCancellation } })
+        if (!saved) throw mcpUnavailable()
+      })
+    }
+    if (command.name === 'storyforge_ttrpg_open_intent_clarify') {
+      const { clarifyMcpTtrpgIntent } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { viewerKey } = command.args
+      const result = await clarifyMcpTtrpgIntent(owner, this.auth, command.args, pending.ttrpgOpen, async nativeTtrpgIntentClarification => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+          patch: { nativeTtrpgViewer: { role: 'player', viewerKey }, nativeTtrpgIntentClarification } })
+        if (!saved) throw mcpUnavailable()
+      })
+      return { state: 'committed', result }
+    }
+    if (command.name === 'storyforge_ttrpg_open_finish_turn') {
+      const { finishMcpTtrpgTurn } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { role, viewerKey, epochKey } = command.args
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeTtrpgViewer: { role, viewerKey }, nativeTtrpgEpochKey: epochKey } })
+      if (!saved) throw mcpUnavailable()
+      return { state: 'committed', result: await finishMcpTtrpgTurn(owner, this.auth, command.args, row.id, pending.ttrpgOpen) }
+    }
+    if (command.name === 'storyforge_ttrpg_open_safety_change') {
+      const { changeMcpTtrpgSafety } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { role, viewerKey } = command.args
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeTtrpgViewer: { role, viewerKey } } })
+      if (!saved) throw mcpUnavailable()
+      return { state: 'committed', result: await changeMcpTtrpgSafety(owner, this.auth, command.args, row.id, pending.ttrpgOpen) }
+    }
+    if (command.name === 'storyforge_ttrpg_open_seat_claim') {
+      const { claimMcpTtrpgSeat } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { role, viewerKey } = command.args
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeTtrpgViewer: { role, viewerKey } } })
+      if (!saved) throw mcpUnavailable()
+      return { state: 'committed', result: await claimMcpTtrpgSeat(owner, this.auth, command.args, row.id, pending.ttrpgOpen) }
+    }
+    if (command.name === 'storyforge_ttrpg_open_start') {
+      const { startMcpTtrpgTable } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { role, viewerKey, baseSequence } = command.args
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeTtrpgViewer: { role, viewerKey }, nativeTtrpgStartBaseSequence: baseSequence } })
+      if (!saved) throw mcpUnavailable()
+      return startMcpTtrpgTable(owner, this.auth, command.args, row.id, pending.ttrpgOpen)
+    }
+    if (command.name === 'storyforge_ttrpg_open_checkpoint_save' || command.name === 'storyforge_ttrpg_open_fork') {
+      const { saveMcpTtrpgCheckpoint, forkMcpTtrpgSave } = await import('./ttrpg-saves')
+      if (!pending.ttrpgSave) throw mcpUnavailable()
+      const result = command.name === 'storyforge_ttrpg_open_checkpoint_save'
+        ? await saveMcpTtrpgCheckpoint(owner, this.auth, command.args, row.id, pending.ttrpgSave)
+        : await forkMcpTtrpgSave(owner, this.auth, command.args, row.id, pending.ttrpgSave)
+      return { state: 'committed', result }
+    }
+    if (command.name === 'storyforge_product_production_control') {
+      const { controlMcpProduction } = await import('./production')
+      return controlMcpProduction(this.auth, owner, row.id, command.args)
+    }
+    if (command.name === 'storyforge_product_production_resolve_blocker') {
+      const { resolveMcpProductionBlocker } = await import('./production-blocker')
+      if (!pending.productBlocker) throw mcpUnavailable()
+      return resolveMcpProductionBlocker(owner, this.auth, command.args, row.id)
+    }
+    if (command.name === 'storyforge_product_production_resume') {
+      if (!pending.productResume) throw mcpUnavailable()
+      const { resumeMcpProduction } = await import('./production-pause')
+      return resumeMcpProduction(owner, this.auth, command.args, row.id)
+    }
+    if (command.name === 'storyforge_product_production_task_evidence_read') {
+      const { readMcpProductionTaskEvidence } = await import('./production-evidence')
+      const { blob, filename, review } = await readMcpProductionTaskEvidence(owner, command.args, this.auth.signal)
+      if (!pending.productTaskEvidence || canonicalStringify(review) !== canonicalStringify(pending.productTaskEvidence))
+        throw new McpActionError('conflict', 'The native task evidence changed after author review.')
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal, review.contentHash)
+      return { state: 'completed', result: { ...review, attachment } }
+    }
+    if (command.name === 'storyforge_product_production_quality_read') {
+      const { readMcpProductionQualityReceipt } = await import('./production-quality')
+      const { blob, filename, review } = await readMcpProductionQualityReceipt(owner, command.args, this.auth.signal)
+      if (!pending.productQuality || canonicalStringify(review) !== canonicalStringify(pending.productQuality)) {
+        throw new McpActionError('conflict', 'The native quality receipt changed after author review.')
+      }
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal, review.contentHash)
+      return { state: 'completed', result: { ...review, attachment } }
+    }
+    if (command.name === 'storyforge_product_production_playtest_confirm') {
+      if (!pending.productPlaytest || !pending.productPlaytestAttestation) throw mcpUnavailable()
+      const { confirmMcpProductionPlaytest } = await import('./production-quality')
+      const result = await confirmMcpProductionPlaytest(owner, this.auth, command.args,
+        pending.productPlaytest, pending.productPlaytestAttestation, row.id)
+      return { state: 'committed', result }
+    }
+    if (command.name === 'storyforge_product_production_performance_start') {
+      if (!pending.productPerformance) throw mcpUnavailable()
+      return this.withProductPerformanceLab(owner, command.args, pending.productPerformance, row.id)
+    }
+    if (command.name === 'storyforge_product_production_media_verify') {
+      if (!pending.productMedia) throw mcpUnavailable()
+      return this.withProductMediaScan(owner, command.args, pending.productMedia, row.id)
+    }
+    if (command.name === 'storyforge_ttrpg_production_original_retain' || command.name === 'storyforge_ttrpg_production_original_book'
+      || command.name === 'storyforge_ttrpg_production_original_read') {
+      if (!pending.ttrpgProductionOriginal) throw mcpUnavailable()
+      const original = await import('./ttrpg-production-original')
+      if (command.name === 'storyforge_ttrpg_production_original_retain') return original.retainMcpTtrpgOriginal(owner, this.auth, command.args, row.id)
+      if (command.name === 'storyforge_ttrpg_production_original_book')
+        return original.bookMcpTtrpgOriginal(owner, this.auth, command.args, row.id, pending.ttrpgProductionOriginal)
+      const content = await original.readMcpTtrpgOriginal(owner, command.args)
+      if (canonicalStringify(content.review) !== canonicalStringify(pending.ttrpgProductionOriginal))
+        throw new McpActionError('conflict', 'The selected tabletop response changed after author review.')
+      await readAuthorizedWorkspace(this.auth)
+      const draft = command.args.view === 'author-draft'
+      const blob = new Blob([content.text], { type: draft ? 'application/json' : 'text/plain;charset=utf-8' })
+      const attachment = await this.attachments.add(blob, 'storyforge-tabletop-original-' + content.summary.originalRunId + (draft ? '.json' : '.txt'),
+        this.auth.signal, draft ? undefined : content.summary.rawResponseHash)
+      return { state: 'completed', result: { ...content.summary, view: command.args.view, attachment } }
+    }
+    if (command.name === 'storyforge_ttrpg_campaign_proposals_generate' || command.name === 'storyforge_ttrpg_campaign_proposals_read'
+      || command.name === 'storyforge_ttrpg_campaign_proposals_change') {
+      const native = await import('./ttrpg-campaign-proposals')
+      const approved = pending.ttrpgCampaignProposal
+      if (!approved) throw mcpUnavailable()
+      const productionId = command.args.productionId
+      if (command.name === 'storyforge_ttrpg_campaign_proposals_generate') {
+        return native.executeMcpTtrpgCampaignProposalStart(owner, this.auth, command.args, row.id, approved, pending.model,
+          async (nativeRunId, nativeTtrpgCampaignProposal) => {
+            const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+              patch: { nativeProductionId: productionId, nativeRunId, nativeTtrpgCampaignProposal } })
+            if (!saved) throw mcpUnavailable()
+          })
+      }
+      if (command.name === 'storyforge_ttrpg_campaign_proposals_change') {
+        return native.executeMcpTtrpgCampaignProposalChange(owner, this.auth, command.args, row.id, approved, async nativeTtrpgCampaignDesignHash => {
+          const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+            patch: { nativeProductionId: productionId, nativeTtrpgCampaignDesignHash } })
+          if (!saved) throw mcpUnavailable()
+        })
+      }
+      const evidence = await native.prepareMcpTtrpgCampaignProposalRead(owner, this.auth, command.args)
+      if (canonicalStringify(evidence.review) !== canonicalStringify(approved))
+        throw new McpActionError('conflict', 'The selected scripted campaign evidence changed after author review.')
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([evidence.content], { type: evidence.mime }), evidence.filename,
+        this.auth.signal, command.args.artifact.kind === 'original' ? command.args.artifact.responseHash : undefined)
+      return { state: 'completed', result: { productionId, artifact: command.args.artifact, attachment } }
+    }
+    if (command.name === 'storyforge_ttrpg_production_original_query') {
+      if (!pending.ttrpgProductionOriginal) throw mcpUnavailable()
+      const { queryMcpTtrpgOriginal } = await import('./ttrpg-production-original')
+      const original = await queryMcpTtrpgOriginal(owner, this.auth, command.args, pending.ttrpgProductionOriginal)
+      if (original.status === 'unbound') return { state: 'completed', result: original }
+      const { text, ...summary } = original
+      const attachment = text ? await this.attachments.add(new Blob([text], { type: 'text/plain;charset=utf-8' }),
+        `storyforge-tabletop-local-${command.args.runId}.txt`, this.auth.signal) : null
+      return { state: 'completed', result: { ...summary, attachment } }
+    }
+    if (command.name === 'storyforge_ttrpg_production_revision_source' || command.name === 'storyforge_ttrpg_production_revision_apply') {
+      if (!pending.ttrpgProductionRevision) throw mcpUnavailable()
+      const revision = await import('./ttrpg-production-revision')
+      if (command.name === 'storyforge_ttrpg_production_revision_apply') return revision.applyMcpTtrpgRevision(owner, this.auth, command.args, row.id)
+      const source = await revision.readMcpTtrpgRevisionSource(owner, command.args)
+      if (canonicalStringify({ kind: 'source', ...source.summary }) !== canonicalStringify(pending.ttrpgProductionRevision))
+        throw new McpActionError('conflict', 'The selected tabletop source changed after author review.')
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([source.authorDraftJson], { type: 'application/json' }),
+        `storyforge-${source.summary.artifactKey}-${source.summary.version}.json`, this.auth.signal)
+      return { state: 'completed', result: { ...source.summary, attachment } }
     }
     if (command.name === 'storyforge_world_release_read') {
       const { readMcpWorldRelease } = await import('./world-release')

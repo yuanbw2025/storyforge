@@ -7,6 +7,7 @@ import { localAccountPlugin } from './scripts/local-account/bridge.mjs'
 import { execSync } from 'node:child_process'
 import { providerProxies } from './scripts/distribution/proxies.mjs'
 import { storyForgeMcpPlugin } from './scripts/storyforge-mcp/vite-plugin.mjs'
+import { adventurePlayerTemplateDevPlugin } from './scripts/adventure-player-template-dev.mjs'
 
 function resolveBuildSha(): string {
   const envSha = process.env.STORYFORGE_ANDROID_SOURCE_SHA || process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA
@@ -193,7 +194,7 @@ export default defineConfig(({ mode }) => {
     ...(!showcase ? [localCodexPlugin()] : []),
     ...(!showcase ? [localTtsPlugin()] : []),
     ...(!showcase ? [localAccountPlugin()] : []),
-    ...(!showcase ? [storyForgeMcpPlugin()] : []),
+    ...(!showcase ? [storyForgeMcpPlugin(), adventurePlayerTemplateDevPlugin()] : []),
     ...(showcase ? [{
       name: 'storyforge-showcase-html',
       transformIndexHtml: {

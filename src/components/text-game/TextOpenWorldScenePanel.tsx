@@ -10,7 +10,7 @@ import type {
   TextOpenWorldProjectedSceneV1,
   TextOpenWorldSceneProjectionV1,
 } from '../../lib/open-world/scene-projection'
-import { isTextOpenWorldSceneSurfaceActionV1 } from '../../lib/open-world/scene-projection'
+import { selectTextOpenWorldSceneActionsV1 } from '../../lib/open-world/scene-projection'
 import type {
   TextOpenWorldRuntimeIntentAuthorizationV1,
   TextOpenWorldRuntimeIntentResolutionV1,
@@ -259,20 +259,7 @@ export default function TextOpenWorldScenePanel({
     ?? scenes.find(item => item.key === projection.recommendedSceneKey)
     ?? scenes[0]
     ?? null
-  const compatibilityActions = availableActions.filter(isTextOpenWorldSceneSurfaceActionV1)
-  const ambientActions = projection.status === 'ready'
-    ? projection.ambientActionKeys
-      .flatMap(actionKey => actionByKey.get(actionKey) ?? [])
-      .filter(isTextOpenWorldSceneSurfaceActionV1)
-    : []
-  const selectedSceneActions = scene
-    ? scene.actionKeys.flatMap(actionKey => actionByKey.get(actionKey) ?? [])
-    : []
-  const sceneAndAmbientActions = [...selectedSceneActions, ...ambientActions]
-    .filter((action, index, all) => all.findIndex(candidate => candidate.action.key === action.action.key) === index)
-  const sceneActions = projection.status === 'ready'
-    ? sceneAndAmbientActions
-    : compatibilityActions
+  const sceneActions = selectTextOpenWorldSceneActionsV1(projection, availableActions, scene ? [scene] : [])
   const tutorialActionKeys = sceneActions.map(action => action.action.key).sort()
   const tutorialActionSignature = tutorialActionKeys.join('\u0000')
   const naturalCandidates = scene?.naturalLanguageExamples.flatMap(entry => (

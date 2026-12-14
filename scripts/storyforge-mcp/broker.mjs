@@ -96,7 +96,12 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
       const selected = MCP_GRANT_SCOPES.find(candidate => candidate === scope)
       if (!selected) throw new McpHostError(400, 'Invalid authorization scope.')
       const workspaceScope = selected === 'workspace-author' || selected === 'workspace-read' || selected === 'workspace-lifecycle'
-      if (workspaceScope ? !isMcpProjectProduct(product) : product !== undefined) {
+      const recruitment = selected === 'community-lfg-discovery' || selected === 'community-lfg-account'
+      const tabletop = selected === 'workspace-ttrpg-online' || selected === 'community-lfg-account'
+      const validProduct = workspaceScope ? isMcpProjectProduct(product)
+        : recruitment && product === 'platform.marketplace' || tabletop && product === 'upper.ttrpg'
+          || !recruitment && !tabletop && product === undefined
+      if (!validProduct) {
         throw new McpHostError(400, 'Invalid authorization product scope.')
       }
       if (narrativePreview !== undefined && (typeof narrativePreview !== 'boolean'

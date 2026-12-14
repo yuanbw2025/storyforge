@@ -172,9 +172,10 @@ try {
   }
   await page.goto(settings())
   const mcpSettings = page.getByRole('region', { name: 'StoryForge MCP' })
-  await expect(mcpSettings.getByRole('button')).toHaveText([
-    '授权浏览本机作品列表', '授权导入新工作区', '授权创建新工作区',
-  ], { timeout: 30_000 })
+  for (const name of ['授权浏览本机作品列表', '授权导入新工作区', '授权创建新工作区']) {
+    await expect(mcpSettings.getByRole('button', { name, exact: true })).toBeVisible({ timeout: 30_000 })
+  }
+  await expect(mcpSettings.getByRole('button', { name: '授权游玩内置作品' })).toHaveCount(0)
   await chooseGrant('授权创建新工作区', undefined, false)
   assert.equal((await invoke('device_account_status')).state, 'not_available')
   assert.equal((await invoke('community_publications_list')).state, 'not_available')
@@ -195,7 +196,7 @@ try {
     await chooseGrant('授权操作当前工作区', workspace.projectId)
     const { tools } = await activeClient().listTools()
     assert.ok(tools.some(tool => tool.name === 'storyforge_attachment_read'))
-    assert.equal((await invoke('community_work_preview')).state, 'not_available')
+    assert.equal((await invoke('device_example_state')).state, 'not_available')
     const navigation = await invoke('workspace_open', { requestKey: 'desktop-open-map-' + product, page: 'map' })
     await approve()
     await settled(navigation.operationId, 'completed')
@@ -631,7 +632,7 @@ try {
       refusedWithoutAttachment: true, matchesNativePreview: true, releasedAfterRead: true, modelCalls: 0 },
     directAdaptations: { created: originals.map(item => item.target.medium), originalFilePrivateBeforeApproval: true,
       exactFrozenSources: made.length, receiptsAfterReload: made.length },
-    projectScope: { globalGrantCount: 3, blockedDeviceAndPublishedCommunity: true, blockedWorkspaceSubmission: cases.length },
+    projectScope: { verifiedEntryGrants: 3, creationGrantIsolated: true, blockedBuiltinCalls: cases.length },
     authorBoundaries: { verifiedWrongWorkspaceReads: 2, verifiedStaleMapApprovals: cases.length,
       verifiedSameKeyConflicts: cases.length, verifiedWithdrawalsBeforeModelDispatch: cases.length,
       verifiedMapRevocationsBeforeCommit: cases.length, verifiedMapRevocationsAfterCommit: cases.length,

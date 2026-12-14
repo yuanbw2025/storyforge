@@ -5,7 +5,7 @@ import { browserOperation, clientOperation, MCP_HOST_MESSAGE_LIMIT_BYTES } from 
 import { requireHttpsUrl } from './remote-http.mjs'
 
 const SECRET = /^[A-Za-z0-9_-]{43}$/
-const browserOperations = new Set(['open', 'receive', 'reply', 'revoke', 'workshop-catalog'])
+const browserOperations = new Set(['open', 'receive', 'reply', 'revoke', 'workshop-catalog', 'public-community-read'])
 const unavailable = () => ({ state: 'application_unavailable', message: 'The authorized StoryForge data window is unavailable.' })
 const PAIRING_TTL_MS = 15 * 60 * 1000
 
@@ -31,8 +31,8 @@ async function readDeviceMessage(request) {
 
 /** The relay serves a single author window for the lifetime of this exact MCP audience.
  * @param {{resource: URL, browserOrigin: string, pairingCode: string,
- * consumePairing: (id: string) => Promise<boolean>, now?: () => number}} options */
-export function createStoryForgeRemoteBrowserRelay({ resource, browserOrigin, pairingCode, consumePairing, now = Date.now }) {
+ * consumePairing: (id: string) => Promise<boolean>, galleryOrigin?: string | null, now?: () => number}} options */
+export function createStoryForgeRemoteBrowserRelay({ resource, browserOrigin, pairingCode, consumePairing, galleryOrigin, now = Date.now }) {
   const origin = requireHttpsUrl(browserOrigin).origin
   const pairingId = storyForgeBrowserPairingId(pairingCode)
   if (origin !== browserOrigin || !resource.pathname.endsWith('/' + pairingId) || resource.search || resource.hash) {
@@ -84,6 +84,7 @@ export function createStoryForgeRemoteBrowserRelay({ resource, browserOrigin, pa
             || !usable || now() >= pairingExpiresAt) {
             throw new McpHostError(403, 'StoryForge pairing is unavailable.')
           }
+          if (input.scope === 'community-works-discovery' && !galleryOrigin) throw new McpHostError(503, 'The community works collection is disabled.')
           const session = broker.open(owner, input.scope, input.product, input.narrativePreview)
           usable = false
           try {
@@ -97,7 +98,7 @@ export function createStoryForgeRemoteBrowserRelay({ resource, browserOrigin, pa
         }
         const browserToken = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(request.headers.get('authorization') ?? '')?.[1]
         if (!browserToken) throw new McpHostError(403, 'StoryForge window authorization is unavailable.')
-        const value = await browserOperation({ broker, owner, operation, browserToken, input, signal: request.signal })
+        const value = await browserOperation({ broker, owner, operation, browserToken, input, signal: request.signal, galleryOrigin })
         if (operation === 'revoke') accessToken = undefined
         return Response.json(value, { headers: sharedHeaders })
       } catch (error) {

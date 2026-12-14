@@ -1,3 +1,4 @@
+import { isBuiltinWorkspace } from '../workspace/builtin-identity'
 import { isMcpProjectProduct, MCP_GRANT_SCOPES, type McpGrantScope } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { Transaction } from 'dexie'
 import type { Project, Work } from '../types'
@@ -25,6 +26,9 @@ export interface McpAuthorization {
   expiresAt: number
   workspace?: AuthorizedWorkspace
   product?: StoryForgeProductIdV1
+  communityAccountId?: string
+  communityRecruitment?: import('./community-recruitment').McpCommunityRecruitment
+  onlineRoom?: import('./online-room').McpOnlineRoomGrant
   narrativePreview?: boolean
   signal: AbortSignal
 }
@@ -79,13 +83,19 @@ export function workspaceProduct(owner: WorkspaceOwnershipResolution): StoryForg
 export async function prepareMcpGrant(capability: McpGrantScope, projectId?: number) {
   if (!MCP_GRANT_SCOPES.includes(capability)) throw mcpUnavailable()
   const account = readMcpAccount()
+  if (capability === 'device-community-works') {
+    const { readMcpCommunitySession } = await import('./community-works')
+    const { user } = await readMcpCommunitySession()
+    return { capability, scopeKey: [capability, account.id, user.id].join(':'),
+      accountSession: account.session, communityAccountId: user.id }
+  }
   if (capability !== 'workspace-read' && capability !== 'workspace-author' && capability !== 'workspace-lifecycle') {
     return { capability, scopeKey: capability + ':' + account.id, accountSession: account.session }
   }
   if (!projectId) throw mcpUnavailable()
   const owner = await resolveWorkspaceOwnership(projectId)
   const product = workspaceProduct(owner)
-  if (!isMcpProjectProduct(product)) throw mcpUnavailable()
+  if (isBuiltinWorkspace(owner.project.workspaceUid) || !isMcpProjectProduct(product)) throw mcpUnavailable()
   const workspace: AuthorizedWorkspace = {
     ...owner.scope,
     workspaceUid: owner.project.workspaceUid,
@@ -105,7 +115,7 @@ export async function prepareMcpGrant(capability: McpGrantScope, projectId?: num
 
 export async function readAuthorizedWorkspace(auth: McpAuthorization, access?: 'short-novel-expansion-receipt'): Promise<WorkspaceOwnershipResolution> {
   assertMcpAuthorization(auth)
-  if (!auth.workspace) throw mcpUnavailable()
+  if (!auth.workspace || isBuiltinWorkspace(auth.workspace.workspaceUid)) throw mcpUnavailable()
   const owner = await resolveWorkspaceOwnership(auth.workspace.projectId).catch(() => { throw mcpUnavailable() })
   assertMcpAuthorization(auth)
   const product = workspaceProduct(owner)
@@ -120,7 +130,7 @@ export async function readAuthorizedWorkspace(auth: McpAuthorization, access?: '
  * cached or out-of-transaction ownership lookup. */
 export async function assertWorkspaceCommitAuthority(auth: McpAuthorization, transaction?: Transaction): Promise<void> {
   assertMcpAuthorization(auth)
-  if (!auth.workspace) throw mcpUnavailable()
+  if (!auth.workspace || isBuiltinWorkspace(auth.workspace.workspaceUid)) throw mcpUnavailable()
   const projects = transaction ? transaction.table<Project, number>(db.projects.name) : db.projects
   const project = await projects.get(auth.workspace.projectId)
   if (project?.workspaceUid !== auth.workspace.workspaceUid

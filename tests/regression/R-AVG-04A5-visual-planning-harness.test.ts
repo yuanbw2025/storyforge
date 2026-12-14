@@ -1071,8 +1071,22 @@ describe('AVG V4 actual visual planning Harness and explicit author boundary', (
       expect(s.runText).toHaveBeenCalledTimes(2);expect(s.imageFetcher).toHaveBeenCalledTimes(1)
     },60_000)
     it.each([false,true])('explicitly prepares, starts and adopts a new offline image-preserving Preview after frozen=%s',async frozen=>{
-      const {s,raw}=generated,input=await continuation(frozen),old=await current(s),oldRaw=await db.productBuildArtifacts.get(raw.id!)
-      const beforeRuns=await db.agentRuns.where('productBuildId').equals(s.buildId).count(),details=await prepareAvgAssemblyBriefV1(input)
+      const {s,raw}=generated
+      await continuation(frozen)
+      const old=await current(s),oldRaw=await db.productBuildArtifacts.get(raw.id!)
+      const beforeRuns=await db.agentRuns.where('productBuildId').equals(s.buildId).count()
+      const owner = await resolveWorkspaceOwnership(s.scope.projectId)
+      const auth = { ...await prepareMcpGrant('workspace-author', s.scope.projectId), signal: new AbortController().signal, expiresAt: Date.now() + 25_000 }
+      const retain = { productionId: s.productionId, buildId: s.buildId, buildRevision: old.stateRevision,
+        expectedRevision: (await readMcpAvgDraft(owner)).summary.expectedRevision, previewHash: old.previewHash ?? null, requestKey: 'retain-verified-professional-stage' }
+      await expect(previewMcpAvgVisualRetention(owner, { ...retain, previewHash: 'f'.repeat(64) })).rejects.toThrow()
+      const review = await previewMcpAvgVisualRetention(owner, retain)
+      expect(review.review.retainedStageImages).toMatchObject({ buildNumber: old.buildNumber, preparesBrief: true, images: [expect.any(Object)] })
+      const receipt = await retainMcpAvgVisualStage(owner, auth, retain, retain.requestKey, review.expectedHash)
+      expect(await recoverMcpAvgVisualRetention(owner, retain.requestKey)).toEqual(receipt)
+      expect(receipt.budget).toMatchObject({ maximumMediaCalls: 0, maximumModelCalls: 0 })
+      const details = await readProductProductionDetailsV1(s.scope, s.productionId, ['avg'])
+      expect(details.brief!.briefHash).toBe(receipt.briefHash)
       expect(details.production.status).toBe('brief-ready');expect(details.build!.id).toBe(s.buildId)
       expect(details.brief!.status).toBe('draft')
       const brief=parseProductProductionBriefV3(details.brief!.briefJson)
@@ -2763,3 +2777,7 @@ describe('AVG V4 actual visual planning Harness and explicit author boundary', (
     },60_000)
   })
 })
+import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
+import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
+import { readMcpAvgDraft } from '../../src/lib/storyforge-mcp/avg-authoring'
+import { previewMcpAvgVisualRetention, recoverMcpAvgVisualRetention, retainMcpAvgVisualStage } from '../../src/lib/storyforge-mcp/avg-visual-preparation'

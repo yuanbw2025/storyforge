@@ -1,12 +1,15 @@
-import Dexie from 'dexie'
+import Dexie, {type Table, type Transaction} from 'dexie'
 import {assertCurrentProductEntryV1} from '../product/product-catalog'
 import {db} from '../db/schema'
 import {scopeTransactionTables} from '../workspace/scope'
-import type {WorkspaceScope, ProductProductionBriefV3, ContextManifestPointerV1} from '../types'
+import type {WorkspaceScope, ProductProductionBriefV3, ContextManifestPointerV1, AgentRunEventTypeV1, AgentRunEventRecord} from '../types'
 import {executeFrozenFormalAIEntryV1} from '../agent/formal-ai-entry'
-import {hashCanonicalValue, canonicalStringify} from '../agent/run/hash'
+import {hashCanonicalValue, canonicalStringify, hashCanonicalValueInTransactionV1} from '../agent/run/hash'
 import {createVerificationReceiptV1} from '../agent/run/verification-receipt'
-import {readAgentRunV1, type AgentRunSnapshotV1} from '../agent/run/event-store'
+import {appendAgentRunEventWithSettlementInTransactionV1, readAgentRunV1, readVerifiedAgentRunInTransactionV1,
+  withAgentRunMutationLockV1, type AgentRunSnapshotV1} from '../agent/run/event-store'
+import {createAgentRunCheckpointInTransactionV1} from '../agent/run/checkpoint'
+import {parseAgentRunEventV1} from '../agent/run/event-schema'
 import {createChatSourceRunHarnessV1, type ChatSourceRunPayloadV1} from './source-run-harness'
 import {CHAT_CONSULTATION_PROMPT_V2, createChatPlanArtifactV2, parseChatPlanCandidateV2} from './consultation-candidate'
 import {readChatConsultationContextV2, validateChatConsultationRequestV2, type ChatConsultationContextV2, type ChatConsultationRequestV2} from './consultation-context'
@@ -14,11 +17,14 @@ import {prepareChatPlanWriteV2, commitChatPlanWriteV2} from './consultation-stor
 import {parseChatAuthoringSettings, type ChatAuthoringSettings} from './authoring-contract'
 import {chatPlanValuesV1, type ChatPlanFieldV1, type ChatPlanChangeV1} from './consultation-plan'
 
-const STEP = 'chat:consult-v2', VERIFIER = 'chat-consult-v2', CRITERION = 'plan.grounded-fields'
+export const CHAT_CONSULTATION_STEP_V2 = 'chat:consult-v2'
+export const CHAT_CONSULTATION_SKILL_V2 = 'chat.consult.v2'
+export const CHAT_CONSULTATION_MODEL_CATEGORY_V2 = 'authoring.chat-consultation'
+const STEP = CHAT_CONSULTATION_STEP_V2, VERIFIER = 'chat-consult-v2', CRITERION = 'plan.grounded-fields'
 const CONFIRMATION = ['plan.confirmed', 'plan.adopted', 'plan.post-state'] as const
 const hash = (value: unknown) => Dexie.currentTransaction ? Dexie.waitFor(hashCanonicalValue(value)) : hashCanonicalValue(value)
 const harness = createChatSourceRunHarnessV1<ReturnType<typeof createChatPlanArtifactV2>, ChatConsultationRequestV2, ChatConsultationContextV2>({
-  step: STEP, skill: 'chat.consult.v2', entry: 'chat.consultation', category: 'authoring.chat-consultation', kind: 'storyforge.chat-consultation-run',
+  step: STEP, skill: CHAT_CONSULTATION_SKILL_V2, entry: 'chat.consultation', category: CHAT_CONSULTATION_MODEL_CATEGORY_V2, kind: 'storyforge.chat-consultation-run',
   verifier: VERIFIER, lockKey: 'chat-consultation', prompt: CHAT_CONSULTATION_PROMPT_V2, objective: '根据作者问题与本次选中资料，起草可逐项确认的角色聊天方案；不开始制作、不改世界或知情权限',
   criterion: CRITERION, confirmationCriteria: CONFIRMATION, writeTargets: [{table: 'chatAuthoringDrafts', fields: ['settingsJson'], mode: 'author-confirmed'}],
   source: {key: 'chat.consultation', options: request => ({chatConsultationRequest: request}), read: readChatConsultationContextV2, validateRequest: validateChatConsultationRequestV2},
@@ -26,10 +32,10 @@ const harness = createChatSourceRunHarnessV1<ReturnType<typeof createChatPlanArt
   createArtifact: createChatPlanArtifactV2, hasCandidate: result => !!result.candidate,
   runModel: ({formalEntry, skill, messages, resolved, scope, signal, result}) => executeFrozenFormalAIEntryV1('chat.consultation', formalEntry, skill,
     'src/lib/character-interaction/consultation-harness.ts', messages, resolved.config,
-    {category: 'authoring.chat-consultation', projectId: scope.projectId, contextOverflowPolicy: 'reject'}, signal, result, undefined, resolved),
+    {category: CHAT_CONSULTATION_MODEL_CATEGORY_V2, projectId: scope.projectId, contextOverflowPolicy: 'reject'}, signal, result, undefined, resolved),
 })
 type Payload = ChatSourceRunPayloadV1<ReturnType<typeof createChatPlanArtifactV2>, ChatConsultationRequestV2, ChatConsultationContextV2> & {adoption?: {
-  fields: ChatPlanFieldV1[]; originalCandidateHash: string; candidateHash: string; settings: ChatAuthoringSettings; revision: number; postStateHash: string; adoptionHash: string
+  fields: ChatPlanFieldV1[]; originalCandidateHash: string; candidateHash: string; settings: ChatAuthoringSettings; revision: number; postStateHash: string; adoptionHash: string; operationId?: string
 }}
 async function checked(scope: WorkspaceScope, runId: number) {
   const loaded = await harness.load(scope, runId), payload = loaded.payload as Payload, saved = payload.adoption
@@ -42,7 +48,8 @@ async function checked(scope: WorkspaceScope, runId: number) {
     const values = chatPlanValuesV1(saved.settings)
     if (saved.revision !== payload.context.draftRevision + 1 || saved.fields.some(field => values[field] !== candidate.changes.find(change => change.field === field)!.value)) throw new Error('方案采纳值与作者选择的候选不一致')
     const originalCandidateHash = await hash(payload.result), candidateHash = await hash({originalCandidateHash, fields: saved.fields})
-    const postStateHash = await hash({settings: saved.settings, revision: saved.revision}), adoptionHash = await hash({candidateHash, postStateHash})
+    const postStateHash = await hash({settings: saved.settings, revision: saved.revision})
+    const adoptionHash = await hash({candidateHash, postStateHash, operationId: saved.operationId})
     if (saved.originalCandidateHash !== originalCandidateHash || saved.candidateHash !== candidateHash || saved.postStateHash !== postStateHash || saved.adoptionHash !== adoptionHash
       || events.length !== 1 || events[0].type !== 'adoption.committed' || events[0].payload.candidateHash !== candidateHash || events[0].payload.adoptionHash !== adoptionHash
       || !loaded.snapshot.events.some(event => event.type === 'candidate.revised' && event.payload.previousCandidateHash === originalCandidateHash && event.payload.candidateHash === candidateHash)
@@ -92,18 +99,27 @@ export async function readChatConsultationProductionEvidenceV1(scope: WorkspaceS
   }
   return evidence.sort((a, b) => a.pointer.manifestHash.localeCompare(b.pointer.manifestHash))
 }
-async function verify(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, payload: Payload) {
+function appendInTransaction(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type: AgentRunEventTypeV1, payload: unknown) {
+  const event = parseAgentRunEventV1({version: 1, runId: snapshot.run.id, sequence: snapshot.projection.lastSequence + 1,
+    generation: snapshot.projection.generation, projectId: scope.projectId, worldGroupId: snapshot.run.worldGroupId ?? null,
+    contractHash: snapshot.run.contractHash, createdAt: Date.now(), type, payload})
+  return Dexie.Promise.resolve(appendAgentRunEventWithSettlementInTransactionV1({scope, snapshot, event}))
+}
+
+async function verify(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, payload: Payload, transaction?: Transaction) {
   if (snapshot.projection.state === 'completed') return
   const saved = payload.adoption
   if (!saved) throw new Error('方案尚未采纳')
   const committed = snapshot.events.find(event => event.type === 'adoption.committed')!
-  const event = (await db.agentRunEvents.where('runId').equals(snapshot.run.id).toArray()).find(event => event.sequence === committed.sequence && event.type === 'adoption.committed')
+  const events = transaction ? transaction.table<AgentRunEventRecord, number>(db.agentRunEvents.name) : db.agentRunEvents
+  const event = (await events.where('runId').equals(snapshot.run.id).toArray()).find(event => event.sequence === committed.sequence && event.type === 'adoption.committed')
   if (!event?.id) throw new Error('缺少方案采纳事件身份')
-  if (snapshot.projection.state !== 'verifying') snapshot = await harness.append(scope, snapshot, 'verification.started', {verifierSetVersion: VERIFIER})
+  const append = transaction ? appendInTransaction : harness.append
+  if (snapshot.projection.state !== 'verifying') snapshot = await append(scope, snapshot, 'verification.started', {verifierSetVersion: VERIFIER})
   const receipt = await Dexie.waitFor(createVerificationReceiptV1({version: 1, runId: snapshot.run.id, generation: snapshot.projection.generation, contractHash: snapshot.run.contractHash,
     contextManifestHashes: [payload.manifestHash], candidateHashes: [saved.candidateHash], adoptionEventIds: [event.id], postStateHash: saved.postStateHash, verifierSetVersion: VERIFIER, acceptedAt: Date.now(),
     criteria: [CRITERION, ...CONFIRMATION].map(id => ({id, status: 'passed', evidenceRefs: [`event:${event.id}`, `post-state:${saved.postStateHash}`]}))}))
-  await harness.append(scope, snapshot, 'verification.accepted', {receiptHash: receipt.receiptHash})
+  await append(scope, snapshot, 'verification.accepted', {receiptHash: receipt.receiptHash})
 }
 export async function generateChatConsultationV2(input: Parameters<typeof harness.generate>[0]) {
   const scope = structuredClone(input.scope), view = await harness.generate({...input, scope})
@@ -119,52 +135,68 @@ export async function readLatestChatConsultationV2(scope: WorkspaceScope) {
   return view ? readChatConsultationV2(scope, view.runId) : null
 }
 export type ChatConsultationViewV2 = Awaited<ReturnType<typeof readChatConsultationV2>>
-export async function recoverChatConsultationV2(scope: WorkspaceScope, runId: number) {
+export async function readChatConsultationAdoptionV2(scope: WorkspaceScope, runId: number) {
+  const {snapshot, payload} = await checked(scope, runId)
+  if (snapshot.projection.state !== 'completed' || !snapshot.projection.terminalReceiptHash || !payload.adoption) return undefined
+  const {operationId, originalCandidateHash, fields, revision, postStateHash} = payload.adoption
+  return {operationId, originalCandidateHash, fields, revision, postStateHash, receiptHash: snapshot.projection.terminalReceiptHash}
+}
+export async function recoverChatConsultationV2(scope: WorkspaceScope, runId: number,
+  options?: {expectedLastSequence: number; assertCurrent: () => Promise<void>}) {
   return harness.withLock(scope, true, async () => {
     const {snapshot, payload} = await checked(scope, runId)
+    if (options && snapshot.projection.lastSequence !== options.expectedLastSequence) throw new Error('原会谈已变化，请重新检查')
+    await options?.assertCurrent()
     if (payload.adoption) await verify(scope, snapshot, payload)
     else if (!['completed', 'failed', 'cancelled'].includes(snapshot.projection.state)) await harness.finish(scope, snapshot, payload)
     return readChatConsultationV2(scope, runId)
   })
 }
-export async function cancelChatConsultationV2(scope: WorkspaceScope, runId: number) {
-  if ((await readAgentRunV1(scope, runId)).events.some(event => event.type === 'adoption.committed')) throw new Error('方案已采纳，请恢复回执，不能取消已保存修改')
-  return harness.cancel(scope, runId)
+export async function cancelChatConsultationV2(scope: WorkspaceScope, runId: number, options?: Parameters<typeof harness.cancel>[2]) {
+  return harness.cancel(scope, runId, options)
 }
 export async function adoptChatConsultationV2(input: {scope: WorkspaceScope; runId: number; expectedCandidateHash: string; fields: readonly ChatPlanFieldV1[];
-  onBoundary?: (boundary: 'before-commit' | 'written-in-transaction' | 'committed') => void | Promise<void>}) {
+  onBoundary?: (boundary: 'before-commit' | 'written-in-transaction' | 'committed') => void | Promise<void>;
+  authority?: {expectedLastSequence: number; operationId: string; tables: readonly Table[]; assertCommit: (transaction: Transaction) => Promise<void>}}) {
   const scope = structuredClone(input.scope), fields = [...input.fields].sort(), {runId, expectedCandidateHash} = input
+  const operationId = input.authority?.operationId
   return harness.withLock(scope, true, async () => {
     const loaded = await checked(scope, runId), payload = loaded.payload
     if (await hash(payload.result) !== expectedCandidateHash || !payload.result?.candidate) throw new Error('本次方案候选已变化或不能采纳')
     if (payload.adoption) {
       if (canonicalStringify(fields) !== canonicalStringify(payload.adoption.fields)) throw new Error('本次运行已经采纳其他字段，请在已保存方案中编辑')
+      if (operationId && operationId !== payload.adoption.operationId) throw new Error('这条候选已被另一项操作采用')
       await verify(scope, loaded.snapshot, payload)
       return readChatConsultationV2(scope, runId)
     }
     assertCurrentProductEntryV1('upper.character-interaction')
-    if (loaded.snapshot.projection.state !== 'awaiting_confirmation') throw new Error('本次方案不在等待作者确认状态')
+    if (loaded.snapshot.projection.state !== 'awaiting_confirmation' ||
+      (input.authority && loaded.snapshot.projection.lastSequence !== input.authority.expectedLastSequence)) throw new Error('本次方案不在等待作者确认状态或已变化')
     const prepared = await prepareChatPlanWriteV2(scope, payload.request, payload.result.candidate, fields)
     if (await hash(prepared.context) !== await hash(payload.context)) throw new Error('方案或来源已变化，请重新讨论')
     const candidateHash = await hash({originalCandidateHash: expectedCandidateHash, fields})
-    const postStateHash = await hash({settings: prepared.settings, revision: prepared.expected.revision + 1}), adoptionHash = await hash({candidateHash, postStateHash})
-    payload.adoption = {fields, originalCandidateHash: expectedCandidateHash, candidateHash, settings: prepared.settings, revision: prepared.expected.revision + 1, postStateHash, adoptionHash}
+    const postStateHash = await hash({settings: prepared.settings, revision: prepared.expected.revision + 1}), adoptionHash = await hash({candidateHash, postStateHash, operationId})
+    payload.adoption = {fields, originalCandidateHash: expectedCandidateHash, candidateHash, settings: prepared.settings, revision: prepared.expected.revision + 1,
+      postStateHash, adoptionHash, ...(operationId && {operationId})}
     await input.onBoundary?.('before-commit')
-    await db.transaction('rw', scopeTransactionTables(db.chatAuthoringDrafts, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints), async () => {
-      let snapshot = await readAgentRunV1(scope, runId)
+    const tables = scopeTransactionTables(db.chatAuthoringDrafts, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...(input.authority?.tables ?? []))
+    await withAgentRunMutationLockV1(runId, () => db.transaction('rw', tables, async transaction => {
+      let snapshot = await Dexie.Promise.resolve(readVerifiedAgentRunInTransactionV1(scope, runId))
       if (snapshot.projection.lastSequence !== loaded.snapshot.projection.lastSequence || snapshot.projection.state !== 'awaiting_confirmation') throw new Error('方案任务已变化，本次没有写入')
       assertCurrentProductEntryV1('upper.character-interaction')
-      snapshot = await harness.append(scope, snapshot, 'candidate.revised', {stepId: STEP, attempt: 1, previousCandidateHash: expectedCandidateHash, candidateHash})
-      snapshot = await harness.append(scope, snapshot, 'confirmation.recorded', {stepId: STEP, candidateHash, decision: 'adopt'})
-      snapshot = await harness.append(scope, snapshot, 'adoption.started', {stepId: STEP, candidateHash, intentHash: adoptionHash})
-      const saved = await commitChatPlanWriteV2(prepared)
-      if (await hash({settings: JSON.parse(saved.settingsJson), revision: saved.revision}) !== postStateHash) throw new Error('方案写入结果不一致')
-      await input.onBoundary?.('written-in-transaction')
-      snapshot = await harness.append(scope, snapshot, 'adoption.committed', {stepId: STEP, candidateHash, adoptionHash})
-      snapshot = await harness.checkpoint(scope, snapshot, payload)
-      snapshot = await harness.append(scope, snapshot, 'step.succeeded', {stepId: STEP, attempt: 1, outputHash: candidateHash})
-      await verify(scope, snapshot, payload)
-    })
+      if (input.authority) await Dexie.Promise.resolve(input.authority.assertCommit(transaction))
+      snapshot = await appendInTransaction(scope, snapshot, 'candidate.revised', {stepId: STEP, attempt: 1, previousCandidateHash: expectedCandidateHash, candidateHash})
+      snapshot = await appendInTransaction(scope, snapshot, 'confirmation.recorded', {stepId: STEP, candidateHash, decision: 'adopt'})
+      snapshot = await appendInTransaction(scope, snapshot, 'adoption.started', {stepId: STEP, candidateHash, intentHash: adoptionHash})
+      const saved = await Dexie.Promise.resolve(commitChatPlanWriteV2(prepared, transaction))
+      if (hashCanonicalValueInTransactionV1({settings: JSON.parse(saved.settingsJson), revision: saved.revision}) !== postStateHash) throw new Error('方案写入结果不一致')
+      if (input.onBoundary) await Dexie.waitFor(input.onBoundary('written-in-transaction'))
+      snapshot = await appendInTransaction(scope, snapshot, 'adoption.committed', {stepId: STEP, candidateHash, adoptionHash})
+      snapshot = (await Dexie.Promise.resolve(createAgentRunCheckpointInTransactionV1({snapshot, resumePayload: payload}))).snapshot
+      snapshot = await appendInTransaction(scope, snapshot, 'step.succeeded', {stepId: STEP, attempt: 1, outputHash: candidateHash})
+      await Dexie.Promise.resolve(verify(scope, snapshot, payload, transaction))
+      if (input.authority) await Dexie.Promise.resolve(input.authority.assertCommit(transaction))
+    }))
     await input.onBoundary?.('committed')
     return readChatConsultationV2(scope, runId)
   })

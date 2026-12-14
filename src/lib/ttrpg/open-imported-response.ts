@@ -12,7 +12,8 @@ import { assertTtrpgOpenAuthorizationCurrentV1, assertTtrpgOpenHumanHostV1, type
 import { ttrpgOpenModelPurposeForSkillV1 } from './open-model-purpose'
 import { readTtrpgOpenImportedCallOwnerV1, parseTtrpgOpenRunOriginV1 } from './open-run-portability'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
-import { assertTtrpgOpenAgentEvidenceUnchangedV1 } from './open-model-call-evidence'
+import { assertTtrpgOpenAgentEvidenceUnchangedV1, verifyTtrpgOpenModelCallEvidenceV1 } from './open-model-call-evidence'
+import { TtrpgOpenReadConflictV1 } from './open-read-conflict'
 
 /** Current human read authority is independent of permission to send another model request. */
 function assertHistoricalReader(authorization: TtrpgOpenAuthorizationV1, call: TtrpgOpenModelCallV1, viewerKey: string) {
@@ -61,7 +62,8 @@ export async function listTtrpgOpenHistoricalResponsesV1(input: HistoricalInput)
 }
 
 /** No AI/configuration access, new Run, candidate materialization, adoption or budget write. */
-export async function readTtrpgOpenHistoricalResponseV1(input: HistoricalInput & { runId: number; requestKey: string }) {
+export async function readTtrpgOpenHistoricalResponseV1(input: HistoricalInput & { runId: number; requestKey: string;
+  expectedNarration?: { operationKey: string; frozenPlanHash: string; rawResponseHash: string } }) {
   const session = await assertInstanceBinding(input.sessionId, input.scope)
   await verifyProductRuntimeSessionSourceV1({ scope: input.scope, session, ttrpgProtocol: 2 })
   const before = await readProductRuntimeStateVersion(input.sessionId)
@@ -77,23 +79,32 @@ export async function readTtrpgOpenHistoricalResponseV1(input: HistoricalInput &
     assertHistoricalReader(runtime.authorization!, call, input.viewerKey)
   }
   await authorize()
-  const owner = await readTtrpgOpenImportedCallOwnerV1(input)
-  if (!owner) throw new Error('[ttrpg-imported-response] 缺少可回读的原始运行证明')
+  const narration = input.expectedNarration
+  if (narration && (call.skillId !== 'prose.ttrpg-open-kp' || call.narrationBinding?.operationKey !== narration.operationKey
+    || call.narrationBinding.frozenPlanHash !== narration.frozenPlanHash || call.responseArtifactHash !== narration.rawResponseHash)) {
+    throw new TtrpgOpenReadConflictV1('原 KP 叙述回答与指定行动、结算方案或字节摘要不一致')
+  }
+  const imported = await readTtrpgOpenImportedCallOwnerV1(input)
+  const local = !imported && narration ? await verifyTtrpgOpenModelCallEvidenceV1({ ...input, call, mode: 'finish' }) : undefined
+  const evidence = imported?.evidence ?? local
+  if (!evidence || local?.run.portableRuntimeOriginJson) throw new Error('[ttrpg-imported-response] 缺少可回读的原始运行证明')
   const terminal = await db.productRuntimeEvents.where('[sessionId+sequence]').equals([input.sessionId, call.terminalRef.sequence]).first()
   const originalTerminal = terminal?.type === 'ttrpg.open.call.finished' ? JSON.parse(terminal.payloadJson) : null
   // A later explicit rejection does not rewrite the original successful transport receipt.
   const transportIdentity = (value: TtrpgOpenModelCallV1) => { const copy = { ...value };delete copy.intentRejection;return copy }
   if (call.terminalRef.sessionKey !== runtime.sessionKey || originalTerminal?.viewerKey !== input.viewerKey
     || stable(transportIdentity(parseTtrpgOpenModelCallV1(originalTerminal.call))) !== stable(transportIdentity(call))) throw new Error('[ttrpg-imported-response] 成功状态与实际原始事件不一致')
-  const responded = owner.origin.events.filter(event => event.type === 'model.responded' && event.payload.stepId === call.stepId
+  const events = imported?.origin.events ?? evidence.events.map(event => ({ type: event.type, payload: JSON.parse(event.payloadJson) as Record<string, unknown> }))
+  const responded = events.filter(event => event.type === 'model.responded' && event.payload.stepId === call.stepId
     && event.payload.attempt === call.attempt && event.payload.outputHash === call.responseArtifactHash)
-  const receipts = owner.origin.events.filter(event => event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === 'raw-response'
+  const receipts = events.filter(event => event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === 'raw-response'
     && event.payload.stepId === call.stepId && event.payload.attempt === call.attempt && event.payload.contentHash === call.responseArtifactHash)
   if (responded.length !== 1 || receipts.length !== 1) throw new Error('[ttrpg-imported-response] 缺少同一次实际响应与工件回执')
   const text = await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: 'raw-response', contentHash: call.responseArtifactHash })
-  await assertTtrpgOpenAgentEvidenceUnchangedV1(owner.evidence)
+  await assertTtrpgOpenAgentEvidenceUnchangedV1(evidence)
   await authorize()
   if (stable(before) !== stable(await readProductRuntimeStateVersion(input.sessionId))) throw new Error('[ttrpg-imported-response] 读取期间团局已变化，请重新打开')
-  return { requestKey: call.requestKey, rawResponseHash: call.responseArtifactHash, originHash: owner.origin.originHash,
+  return { requestKey: call.requestKey, rawResponseHash: call.responseArtifactHash, originHash: imported?.origin.originHash ?? null,
+    ...(local && { runContractHash: local.run.contractHash }),
     text, usage: structuredClone(call.usage), executable: false as const }
 }

@@ -3,6 +3,9 @@ import { createConfiguredProductProductionExecutorV1, type ProductionTextRunnerV
  * The transport is simulated; no real provider or author data is touched. */
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
+import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
+import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
+import { previewMcpProductionBlocker, readMcpProductionBlocker, recoverMcpProductionBlocker, resolveMcpProductionBlocker } from '../../src/lib/storyforge-mcp/production-blocker'
 import { openProductionFixtureV1 } from '../helpers/open-ttrpg-production'
 import { executeProductProductionCommand } from '../../src/lib/product-production/commands'
 import { createProductProductionPlanV3 } from '../../src/lib/product-production/plan'
@@ -110,8 +113,26 @@ it.each((['deadline', 'legacy-retry', 'abandoned'] as const).flatMap(mode => (['
     expect(forged.ok).toBe(false)
   }
   expect((await db.productBuilds.get(before.id!))!.budgetLedgerJson).toBe(originalLedger)
-  const accounting = await retryProductProductionBlockerV1({ scope: data.scope, details,
-    unknownResultDisposition: 'charge-reservation-upper-bound', ...(action === 'author-edit' ? { authorDraftJson } : {}) })
+  let accounting: unknown
+  if (mode === 'deadline') {
+    const owner = await resolveWorkspaceOwnership(data.scope.projectId)
+    const auth = { ...await prepareMcpGrant('workspace-author', data.scope.projectId), signal: new AbortController().signal, expiresAt: Date.now() + 25_000 }
+    const exact = { productionId: data.productionId, buildId: before.id! }
+    const options = await readMcpProductionBlocker(owner, exact)
+    expect(options).toMatchObject({ taskKey, accounting: { runId: provenance.runId, attempt: provenance.attempt,
+      controlEpoch: provenance.controlEpoch, upperBoundUsage: attempts[0].usage } })
+    const change = action === 'author-edit' ? { kind: action, authorDraftJson } : { kind: action }
+    const request = { ...exact, blockerHash: options.blockerHash, change, requestKey: `confirm-original-timeout-${action}` }
+    await expect(previewMcpProductionBlocker(owner, request)).rejects.toThrow(/accounting/)
+    await expect(previewMcpProductionBlocker(owner, { ...request, blockerHash: 'f'.repeat(64) })).rejects.toThrow()
+    const receipt = await resolveMcpProductionBlocker(owner, auth, { ...request, accounting: 'charge-reservation-upper-bound' }, request.requestKey)
+    expect(receipt).toMatchObject({ state: 'committed', result: { ...exact, taskKey, action } })
+    expect(await recoverMcpProductionBlocker(owner, exact, request.requestKey)).toEqual(receipt)
+    accounting = (receipt?.result?.accounting as { effectiveDisposition?: string })?.effectiveDisposition
+  } else {
+    accounting = await retryProductProductionBlockerV1({ scope: data.scope, details,
+      unknownResultDisposition: 'charge-reservation-upper-bound', ...(action === 'author-edit' ? { authorDraftJson } : {}) })
+  }
   expect(accounting).toBe('author-charged-reservation-upper-bound')
   const booked = (await db.productBuilds.get(before.id!))!
   const bookedAttempt = JSON.parse(booked.budgetLedgerJson).attempts.find((a: {runId: number}) => a.runId === provenance.runId)

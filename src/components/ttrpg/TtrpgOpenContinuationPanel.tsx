@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { localTtrpgTablePath } from '../../lib/ttrpg/local-table-navigation'
 import { readTtrpgOpenTableContinuationTargetsV1, readTtrpgOpenTableContinuationChoicesV1,
   prepareTtrpgOpenTableContinuationV1, confirmTtrpgOpenTableContinuationV1,
   type TtrpgOpenTableInputV1 } from '../../lib/ttrpg/open-table-service'
@@ -68,6 +69,6 @@ export default function TtrpgOpenContinuationPanel(props: {
         })}>确认创建续团存档</button>
       </>}
     </fieldset>
-    {created !== null && <p role="status">续团存档已保存。<Link to={`/play/session/${created}`}>进入续团，确认席位与开局</Link></p>}
+    {created !== null && <p role="status">续团存档已保存。<Link to={localTtrpgTablePath(created)}>进入续团，确认席位与开局</Link></p>}
   </details>
 }

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { parseProductProductionHandoffV1 } from '../../src/lib/product-production/handoff'
+import { parseProductProductionHandoffV1, worldProductionHandoffPathV1 } from '../../src/lib/product-production/handoff'
 
 describe('TTRPG-3B · WorldRelease to TTRPG production handoff', () => {
   it('交接冻结产品类型、release ID 与 hash，拒绝字段注入和损坏 hash', () => {
@@ -30,7 +30,7 @@ describe('TTRPG-3B · WorldRelease to TTRPG production handoff', () => {
     expect(currentPage).toContain('parseProductProductionHandoffV1')
     expect(currentPage).toContain('worldContentHash')
     expect(currentPage).toContain('worldReleaseId')
-    expect(source('src/pages/WorldEnginePage.tsx')).toContain('encodeURIComponent(JSON.stringify(value))')
+    expect(source('src/pages/WorldEnginePage.tsx')).toContain('worldProductionHandoffPathV1(value)')
   })
 
   it('文字开放世界交接继续使用同一冻结 release ID 与 hash 契约', () => {
@@ -39,5 +39,8 @@ describe('TTRPG-3B · WorldRelease to TTRPG production handoff', () => {
       productType: 'text-open-world', worldReleaseId: 31, worldContentHash: 'b'.repeat(64),
     } as const
     expect(parseProductProductionHandoffV1(handoff)).toEqual(handoff)
+    const url = new URL(worldProductionHandoffPathV1(handoff), 'http://localhost')
+    expect(url.pathname).toBe('/openworld/runtime')
+    expect(parseProductProductionHandoffV1(JSON.parse(url.searchParams.get('worldHandoff')!))).toEqual(handoff)
   })
 })

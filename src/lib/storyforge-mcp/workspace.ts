@@ -8,7 +8,7 @@ import {
   assertMcpAuthorization, assertWorkspaceCommitAuthority, describeMcpWorkspace, guardMcpTransaction,
   isMcpProjectWork, McpActionError, mcpUnavailable, workspaceProduct, type McpAuthorization,
 } from './authorization'
-import { readMcpWorkspaceByUid } from './backup'
+import { isBuiltinWorkspace } from '../workspace/builtin-identity'
 import { applyMcpWorkEditWithReceipt, recordMcpWorkEdit, recoverMcpWorkEdit } from './work-edit-receipts'
 import { worldMapMcpPath } from './world-map'
 
@@ -103,6 +103,14 @@ export async function updateMcpWorkspaceMetadata(
   })
 }
 
+export async function recoverMcpWorkspaceCreation(workspaceUid: string) {
+  const project = await db.projects.where('workspaceUid').equals(workspaceUid).first()
+  if (!project?.id || isBuiltinWorkspace(workspaceUid)) return
+  const owner = await resolveWorkspaceOwnership(project.id)
+  if (owner.project.workspaceUid !== workspaceUid || owner.work.kind !== 'novel' || !isMcpProjectWork(owner.work)) return
+  return { workspace: describeMcpWorkspace(owner), path: workPath(owner) }
+}
+
 export async function createMcpWorkspace(
   auth: McpAuthorization,
   workspaceUid: string,
@@ -121,7 +129,8 @@ export async function createMcpWorkspace(
     kind: 'novel',
     novelProfile: short ? 'short' : 'long',
   }, () => assertMcpAuthorization(auth))
-  const workspace = await readMcpWorkspaceByUid(workspaceUid)
-  if (workspace?.projectId !== created.scope.projectId) throw Error('Created workspace readback could not be verified.')
-  return { workspace, path: workPath(created) }
+  const result = await recoverMcpWorkspaceCreation(workspaceUid)
+  assertMcpAuthorization(auth)
+  if (result?.workspace.projectId !== created.scope.projectId) throw Error('Created workspace readback could not be verified.')
+  return result
 }

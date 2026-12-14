@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
-import type { Chapter, OutlineNode } from '../../lib/types/outline'
+import type { Chapter } from '../../lib/types/outline'
 import type { WorkspaceScope } from '../../lib/types/world-ownership'
-import { readOwnedRows } from '../../lib/workspace/scope'
-import { loadSelectedNovelPreview } from '../../lib/community-works/local-preview'
+import { listShareableNovelChapters, loadSelectedNovelPreview } from '../../lib/community-works/local-preview'
 import CommunityShareFlow from './CommunityShareFlow'
 
 export default function NovelSharePanel({ scope, onClose }: { scope: WorkspaceScope; onClose: () => void }) {
@@ -16,14 +15,9 @@ export default function NovelSharePanel({ scope, onClose }: { scope: WorkspaceSc
     let active = true
     const currentScope = { projectId, worldId, workId }
     setState('loading'); setSelected([]); setIncludeDescription(false); setIncludeGenres(false)
-    void Promise.all([
-      readOwnedRows<Chapter>(currentScope, 'chapters', { owner: 'work' }),
-      readOwnedRows<OutlineNode>(currentScope, 'outlineNodes', { owner: 'work' }),
-    ]).then(([rows, nodes]) => {
+    void listShareableNovelChapters(currentScope).then(rows => {
       if (!active) return
-      const owned = new Set(nodes.flatMap(node => node.id == null ? [] : [node.id]))
-      setChapters(rows.filter(row => row.id != null && owned.has(row.outlineNodeId) && row.content.trim())
-        .sort((a, b) => a.order - b.order || (a.id ?? 0) - (b.id ?? 0)))
+      setChapters(rows)
       setState('ready')
     }).catch(() => { if (active) setState('error') })
     return () => { active = false }

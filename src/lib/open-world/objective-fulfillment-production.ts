@@ -3,6 +3,7 @@ import type {
   TextOpenWorldConditionExpressionV1,
   TextOpenWorldConditionDefinitionV1,
   TextOpenWorldEffectDefinitionV1,
+  TextOpenWorldProgressionCatalogsV1,
   TextOpenWorldQuestDesignDocumentsV1,
   TextOpenWorldQuestFulfillmentSelectionsV1,
 } from '../types'
@@ -65,6 +66,43 @@ function sorted(values: number[], label: string): number[] {
 }
 function proofFlag(kind: Candidate['kind'], key: string): string {
   return `flag.fulfillment.${kind}.${key}`
+}
+
+export function findTextOpenWorldQuestRewardSkillCyclesV1(
+  quests: Pick<TextOpenWorldQuestDesignDocumentsV1, 'quests' | 'objectives' | 'conditions' | 'effects' | 'fulfillmentSelections'>,
+  progression: Pick<TextOpenWorldProgressionCatalogsV1, 'levels'>,
+) {
+  if (quests.fulfillmentSelections?.version !== 2) return []
+  const independentSkills = new Set(progression.levels.flatMap(level => level.unlockedSkillKeys))
+  const conditions = new Map(quests.conditions.map(row => [row.key, row.expression]))
+  const rewardEffects = new Map(quests.quests.map(quest => [quest.key, new Set(quest.rewardEffectKeys)]))
+  const grants = quests.effects.flatMap(effect => effect.operation === 'learn-skill'
+    ? [{ key: effect.key, skillKey: effect.payload.skillKey }] : [])
+  const cycles: Array<{ questKey: string; objectiveKey: string; skillKeys: string[] }> = []
+  for (const objective of quests.objectives) {
+    const reward = rewardEffects.get(objective.questKey)
+    if (objective.optional || !reward) continue
+    const selfRewardSkills = new Set(grants.filter(grant => reward.has(grant.key)).map(grant => grant.skillKey))
+    for (const grant of grants) {
+      if (!reward.has(grant.key) || independentSkills.has(grant.skillKey)) selfRewardSkills.delete(grant.skillKey)
+    }
+    if (!selfRewardSkills.size) continue
+    const blocked = (expression: TextOpenWorldConditionExpressionV1): string[] => {
+      if (expression.op === 'player-skill' && expression.known && selfRewardSkills.has(expression.skillKey)) return [expression.skillKey]
+      if (expression.op === 'all') return expression.conditions.flatMap(blocked)
+      if (expression.op === 'any') {
+        const alternatives = expression.conditions.map(blocked)
+        return alternatives.every(skills => skills.length > 0) ? alternatives.flat() : []
+      }
+      return []
+    }
+    const skillKeys = [...new Set(objective.completionConditionKeys.flatMap(key => {
+      const expression = conditions.get(key)
+      return expression ? blocked(expression) : []
+    }))].sort()
+    if (skillKeys.length) cycles.push({ questKey: objective.questKey, objectiveKey: objective.key, skillKeys })
+  }
+  return cycles
 }
 
 /** Selection candidates come only from the frozen content requirements. */

@@ -1,4 +1,5 @@
 import type {
+  ProductProductionBriefV3,
   TtrpgCampaignContentV1,
   TtrpgCampaignDesignV2,
   TtrpgCampaignProposalSectionV2,
@@ -109,6 +110,49 @@ export function parseTtrpgCampaignDesignV2(value: unknown): TtrpgCampaignDesignV
     },
     candidateEvidence,
   }
+}
+
+export type TtrpgCampaignSelectionChangeV2 =
+  | { kind: 'base'; proposalKey: string }
+  | { kind: 'section'; section: TtrpgCampaignProposalSectionV2; proposalKey: string }
+  | { kind: 'lock'; section: TtrpgCampaignProposalSectionV2; locked: boolean }
+  | { kind: 'notes'; notes: string }
+  | { kind: 'confirm'; confirmed: boolean }
+
+export function changeTtrpgCampaignSelectionV2(design: TtrpgCampaignDesignV2, change: TtrpgCampaignSelectionChangeV2) {
+  const next = structuredClone(design)
+  const { selection } = next
+  selection.confirmed = change.kind === 'confirm' ? change.confirmed : false
+  switch (change.kind) {
+    case 'base':
+      selection.baseProposalKey = change.proposalKey
+      for (const section of TTRPG_CAMPAIGN_PROPOSAL_SECTIONS_V2) {
+        if (!selection.lockedSections.includes(section)) selection.sectionSources[section] = change.proposalKey
+      }
+      break
+    case 'section':
+      if (selection.lockedSections.includes(change.section)) fail('锁定分区必须先解锁才能更改来源')
+      selection.sectionSources[change.section] = change.proposalKey
+      break
+    case 'lock':
+      selection.lockedSections = change.locked ? [...new Set([...selection.lockedSections, change.section])]
+        : selection.lockedSections.filter(section => section !== change.section)
+      break
+    case 'notes':
+      selection.authorNotes = change.notes
+      break
+    case 'confirm':
+      break
+  }
+  return parseTtrpgCampaignDesignV2(next)
+}
+
+export function applyTtrpgCampaignDesignToBriefV2(brief: ProductProductionBriefV3, design: TtrpgCampaignDesignV2): ProductProductionBriefV3 {
+  if (!brief.ttrpg || brief.ttrpgOpen) fail('缺少剧本跑团方案')
+  const next = parseTtrpgCampaignDesignV2(design)
+  const selectionKey = 'ttrpg-campaign-proposal-selection'
+  return { ...brief, ttrpg: { ...brief.ttrpg, campaignDesign: next }, unresolvedDecisionKeys: next.selection.confirmed
+    ? brief.unresolvedDecisionKeys.filter(key => key !== selectionKey) : [...new Set([...brief.unresolvedDecisionKeys, selectionKey])] }
 }
 
 export interface ResolvedTtrpgCampaignDesignV2 {

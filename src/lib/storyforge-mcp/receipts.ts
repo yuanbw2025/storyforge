@@ -17,11 +17,6 @@ export interface McpResult {
   result?: object
 }
 
-type HistoricalCommunityReceipt = { accountId: string; destination: string; sha256: string } & (
-  { kind: 'submission'; uploadSessionId?: string }
-  | { kind: 'withdraw' | 'appeal'; submissionId: string }
-)
-
 export interface McpBackupFolderEntry {
   fileName: string
   byteSize: number
@@ -58,7 +53,10 @@ export interface McpReceipt {
   nativeBackupFolder?: McpBackupFolderReceipt
   nativeFolderPermission?: import('./folder-snapshot').McpFolderPermissionOrigin
   nativeFolderChapterDeletion?: import('./folder-chapter-deletion').McpFolderChapterDeletionOrigin
-  nativeCommunityReceipt?: HistoricalCommunityReceipt
+  nativeCommunityReceipt?: import('./community-works').McpCommunityReceipt
+  nativeLfgChange?: import('./community-recruitment').McpCommunityRecruitmentReceipt
+  nativeLfgRoom?: { applicationId: string; releaseHash: string }
+  nativeOnlineRoom?: import('./online-room').McpOnlineRoomOperation
   nativeFeedback?: import('./feedback').McpFeedbackReceipt
   nativeCloudBackupRevision?: string
   nativeReferenceId?: number
@@ -82,10 +80,50 @@ export interface McpReceipt {
   nativeOriginalChapterCount?: number
   nativeVolumeUid?: string
   nativeDerivedRelease?: boolean
+  nativeProductionId?: number
+  nativeBuildId?: number
+  nativeAvgAssemblyPlanHash?: string
+  nativeOpenWorldCreatorStartCommandId?: string
+  nativeCreatorConversationId?: number
+  nativeCreatorMediaStage?: { artifactKey: string; slotKey: string; mediaRequirementsHash: string; fileName: string }
+  nativeCreatorEditIntakeClosure?: import('./open-world-creator-edit').McpCreatorEditIntakeClosure
+  nativeRuntimeSessionId?: number
+  nativeOpenWorldPendingCommand?: { commandId: string; requestFingerprint: string }
+  nativeOpenWorldDirector?: true
   nativeStyleDecision?: McpToolArguments['storyforge_work_style_control']['decision']
   nativeReferenceDerivedOperation?: import('./reference-derived').McpReferenceDerivedOperation
   nativeCharacterLifecycleDecision?: McpToolArguments['storyforge_character_lifecycle_decide']['decision']
   nativeCharacterRelationResumeOperationId?: string
+  nativeAdventureDecision?: 'adopt' | 'discard'
+  nativeAdventurePackage?: { releaseHash: string; candidateHash: string }
+  nativeChatReplyDecision?: 'adopt' | 'discard'
+  nativeChatSourceTask?: McpToolArguments['storyforge_chat_authoring_source_run_get']['task']
+  nativeChatNarrativeOption?: McpToolArguments['storyforge_chat_player_narrative_select']['optionKey']
+  nativeChatVisualOperation?: import('./chat-visuals').McpChatVisualOperation
+  nativeChatReleaseUpgrade?: import('./chat-upgrade').McpChatUpgradeWitness
+  nativeTtrpgViewer?: { role: 'player' | 'host'; viewerKey: string }
+  nativeTtrpgScripted?: import('./ttrpg-scripted').ScriptedTableWitness
+  nativeScriptedKp?: import('./ttrpg-scripted-kp').ScriptedKpWitness
+  nativeScriptedDecision?: import('./ttrpg-scripted-decision').ScriptedDecisionWitness
+  nativeScriptedMedia?: import('./ttrpg-scripted-media').ScriptedMediaWitness
+  nativeTtrpgDesign?: import('./ttrpg-design').DesignWitness
+  nativeTtrpgCampaignProposal?: import('./ttrpg-campaign-proposals').TtrpgCampaignProposalWitness
+  nativeTtrpgCampaignDesignHash?: string
+  nativeScriptedContinuation?: import('./ttrpg-scripted-continuation').ScriptedContinuationWitness
+  nativeTtrpgKp?: import('./ttrpg-open').McpTtrpgKpOperation
+  nativeTtrpgHosting?: import('./ttrpg-open').McpTtrpgHostingOperation
+  nativeTtrpgContinuation?: import('./ttrpg-open').McpTtrpgContinuation
+  nativeTtrpgStage?: import('../ttrpg/open-table-service').TtrpgOpenTableStageProofV1
+  nativeTtrpgIntentOrigin?: import('../ttrpg/open-table-service').TtrpgOpenTableIntentOriginV1
+  nativeTtrpgIntentAdoption?: import('./ttrpg-open').McpTtrpgIntentAdoption
+  nativeTtrpgIntentRejection?: import('./ttrpg-open').McpTtrpgIntentRejection
+  nativeTtrpgModelCancellation?: import('./ttrpg-open').McpTtrpgModelCancellation
+  nativeTtrpgOriginalCapture?: import('./ttrpg-production-original').McpTtrpgOriginalCapture
+  nativeTtrpgProductionRevisionKind?: McpToolArguments['storyforge_ttrpg_production_revision_apply']['change']['kind']
+  nativeTtrpgIntentClarification?: import('../ttrpg/open-table-service').TtrpgOpenTableClarificationProofV1
+  nativeTtrpgEpochKey?: string
+  nativeTtrpgManualResume?: { epochKey: string; baseSequence: number }
+  nativeTtrpgStartBaseSequence?: number
   nativeForeshadowDecision?: 'adopt' | 'reject' | 'abandon'
   nativeCultivationProgressDecision?: 'adopt' | 'reject' | 'abandon'
   nativeTimelineSelection?: { candidateHash: string; selectedIndexes: number[] }
@@ -98,6 +136,10 @@ export interface McpReceipt {
   nativeImpactPatchDecision?: { candidateHash: string; decision: 'adopt' | 'reject' }
   nativeImpactRegenerationDecision?: McpToolArguments['storyforge_work_impact_regeneration_decide']['decision']
   nativeChapterMemoryDecision?: 'adopt' | 'reject' | 'abandon'
+  nativeTtrpgRisk?: { operationKey: string; actorKey: string; riskHash: string; decision: 'approve' | 'reject' }
+  nativeTtrpgChoice?: import('./ttrpg-open').McpTtrpgChoiceProof
+  nativeTtrpgEffect?: import('./ttrpg-open').McpTtrpgEffectProof
+  nativeTtrpgSettlement?: { operationKey: string; frozenPlanHash: string; baseSequence: number }
   nativeScreenplayRecoveryOperationId?: string
   nativeMotionRecoveryOperationId?: string
   nativeComicRecoveryOperationId?: string
@@ -180,6 +222,15 @@ export async function readMcpReceipt(scopeKey: string, id: string): Promise<McpR
   return row && supportsMcpReceipt(row) ? row : undefined
 }
 
+/** Lookup for the original setup request. Callers must prove the hosted seat before using the row. */
+export async function readMcpOnlineRoomSetupReceipt(id: string, ownerKey: string): Promise<McpReceipt | undefined> {
+  const row = await receipts.get(id)
+  const operation = row?.nativeOnlineRoom
+  return row && supportsMcpReceipt(row) && row.expiresAt > Date.now() && row.name === 'storyforge_ttrpg_online_room_connect' &&
+    operation?.kind === 'setup' && operation.setup?.scopeKey === ownerKey &&
+    (row.state === 'running' || row.state === 'needs_verification' || row.state === 'committed') ? row : undefined
+}
+
 export async function readMcpReceiptByRequest(scopeKey: string, name: string, requestKey: string, now = Date.now()): Promise<McpReceipt | undefined> {
   const row = await receipts.where('[scopeKey+name+requestKey]').equals([scopeKey, name, requestKey]).first()
   return row && row.expiresAt > now ? row : undefined
@@ -188,7 +239,7 @@ export async function readMcpReceiptByRequest(scopeKey: string, name: string, re
 type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | 'nativeWorkspaceUid' |
   'nativeLibraryOpen' | 'nativeWorkspacePackageHash' | 'nativeStyleDecision' | 'nativeSourceSha256' | 'nativeFolderRestore' |
   'nativeBackupFolder' |
-  'nativeFolderPermission' | 'nativeFolderChapterDeletion' | 'nativeFeedback' |
+  'nativeFolderPermission' | 'nativeFolderChapterDeletion' | 'nativeCommunityReceipt' | 'nativeFeedback' |
   'nativeCloudBackupRevision' | 'nativeSnapshotId' | 'nativeReferenceId' | 'nativeReferenceAnalysisResult' | 'nativeCoverAdoption' |
   'nativeLongformDraftIntent' | 'nativeSourceDeclarationHash' | 'nativeOriginalChapterCount' | 'nativeVolumeUid' |
   'nativeDerivedRelease' | 'nativeForeshadowDecision' | 'nativeCultivationProgressDecision' | 'nativeTimelineSelection' |
@@ -202,7 +253,17 @@ type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | '
   'nativeDocumentSessionId' | 'nativeDocumentChunkIndex' | 'nativeDocumentCandidateHash' | 'nativeDocumentReviewedResultHash' |
   'nativeDocumentSourceTextHash' | 'nativeDocumentParseBound' |
   'nativeAtlasPaintTarget' | 'nativeAtlasPaintTemporary' | 'nativeMapAdoptionOrigin' | 'nativeMapRecovery' | 'nativeCharacterRelationResumeOperationId' |
-  'nativeWorkshopInstall'>>
+  'nativeAdventurePackage' | 'nativeTtrpgScripted' | 'nativeScriptedKp' | 'nativeScriptedDecision' |
+  'nativeScriptedMedia' | 'nativeScriptedContinuation' | 'nativeTtrpgChoice' | 'nativeTtrpgEffect' |
+  'nativeTtrpgIntentRejection' | 'nativeTtrpgModelCancellation' | 'nativeAvgAssemblyPlanHash' | 'nativeOpenWorldCreatorStartCommandId' |
+  'nativeCreatorConversationId' | 'nativeCreatorMediaStage' | 'nativeOpenWorldPendingCommand' | 'nativeLfgChange' |
+  'nativeLfgRoom' | 'nativeOnlineRoom' | 'nativeProductionId' | 'nativeBuildId' |
+  'nativeRuntimeSessionId' | 'nativeAdventureDecision' | 'nativeChatReplyDecision' | 'nativeChatNarrativeOption' |
+  'nativeChatVisualOperation' | 'nativeChatReleaseUpgrade' | 'nativeTtrpgViewer' | 'nativeTtrpgKp' |
+  'nativeTtrpgHosting' | 'nativeTtrpgContinuation' | 'nativeTtrpgStage' | 'nativeTtrpgIntentOrigin' |
+  'nativeTtrpgIntentAdoption' | 'nativeTtrpgIntentClarification' | 'nativeTtrpgEpochKey' | 'nativeTtrpgManualResume' |
+  'nativeTtrpgStartBaseSequence' | 'nativeTtrpgRisk' | 'nativeTtrpgSettlement' | 'nativeChatSourceTask' |
+  'nativeTtrpgDesign' | 'nativeTtrpgCampaignProposal' | 'nativeTtrpgCampaignDesignHash' | 'nativeWorkshopInstall'>>
 
 export async function updateMcpReceipt(input: {
   id: string

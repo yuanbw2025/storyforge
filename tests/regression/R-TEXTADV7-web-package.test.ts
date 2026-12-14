@@ -46,6 +46,18 @@ describe('standalone adventure web package', () => {
     expect(await db.agentRuns.count()).toBe(0)
   }, 30_000)
 
+  it('accepts the Vite PDF worker in author exports and rejects unrelated modules', async () => {
+    const candidate = await createTextAdventureCommunityPackageFixtureV1()
+    const archive = await JSZip.loadAsync(await template())
+    archive.file('assets/pdf.worker-BgryrOlp.mjs', '/* module worker */')
+    const exportArchive = async () => createAdventureWebZipV1({
+      candidate, template: await archive.generateAsync({ type: 'arraybuffer' }),
+    })
+    await expect(exportArchive()).resolves.toBeDefined()
+    archive.file('assets/unrelated.mjs', '/* not the bundled worker */')
+    await expect(exportArchive()).rejects.toThrow('非播放器文件')
+  })
+
   it('fails before writes on tampered evidence, package identity, or unsafe media paths', async () => {
     const candidate = await createTextAdventureCommunityPackageFixtureV1()
     const envelope: AdventureWebPackageV1 = { schema: 'storyforge.adventure-web-package', version: 1, candidate, media: [] }
@@ -65,7 +77,7 @@ describe('standalone adventure web package', () => {
     const page = 'https://games.example/games/one/index.html'
     expect(adventureWebPlayerStorageName('a'.repeat(64))).not.toBe(adventureWebPlayerStorageName('b'.repeat(64)))
     expect(() => adventureWebPlayerStorageName('../author-db')).toThrow()
-    for (const path of ['./game.json', './assets/player-1.js', `./media/${'a'.repeat(64)}-0.bin`]) {
+    for (const path of ['./game.json', './assets/player-1.js', './assets/pdf.worker-BgryrOlp.mjs', `./media/${'a'.repeat(64)}-0.bin`]) {
       expect(isAdventureWebPlayerAssetRequest(path, 'GET', page)).toBe(true)
     }
     for (const path of ['../game.json', 'https://other.test/game.json', '/v1/chat/completions', './media/../../game.json']) {

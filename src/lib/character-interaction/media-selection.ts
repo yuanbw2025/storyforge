@@ -43,6 +43,25 @@ export function parseChatMediaProductionDecisionV1(value: unknown): ChatMediaPro
     ...parseChatMediaSelectionRequestV1({sourceHash: row.sourceHash, bindings: row.bindings})}
 }
 
+/** The native review proposes uses for the exact production images. The author still confirms the bindings. */
+export function suggestChatMediaBindingsV1(source: ChatMediaReviewSourceV1) {
+  return parseChatMediaBindingsV1({schema: 'storyforge.chat-media', version: 1,
+    participants: source.interaction.profiles.flatMap(profile => {
+      const assets = source.assets.filter(asset => ['character-pose', 'character-expression'].includes(asset.kind)
+        && [profile.characterKey, profile.participantKey].includes(asset.characterTag))
+      if (!assets.length) return []
+      if (assets.length !== 1) throw new Error('同一角色有多张图片，需要重新检查当前制作')
+      return [{participantKey: profile.participantKey, avatarAssetKey: assets[0].assetKey, portraitAssetKey: assets[0].assetKey}]
+    }),
+    scenes: source.interaction.sceneTemplates.flatMap(scene => {
+      const assets = source.assets.filter(asset => asset.kind === 'background' && asset.sceneTag === scene.sceneKey)
+      if (!assets.length) return []
+      if (assets.length !== 1) throw new Error('同一场景有多张背景，需要重新检查当前制作')
+      return [{sceneKey: scene.sceneKey, location: scene.location, backgroundAssetKey: assets[0].assetKey}]
+    }),
+  }, source.interaction, source.assets)
+}
+
 /** Build/epoch, artifact acceptance, original bytes and permission are checked
  * by the existing production command boundary; a hash is not authorization. */
 export function createChatMediaReviewSourceV1(interaction: FrozenInteractionRuntimeV2, assets: readonly FrozenRuntimeMediaAssetV2[]): ChatMediaReviewSourceV1 {

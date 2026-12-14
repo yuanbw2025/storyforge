@@ -2,8 +2,8 @@ import { createServer } from 'node:http'
 import { createStoryForgeMcpBroker } from '../storyforge-mcp/broker.mjs'
 import { browserOperation, createStoryForgeMcpHttpHandler, DESKTOP_MCP_PATH } from '../storyforge-mcp/http.mjs'
 
-/** @param {{window: import('electron').BrowserWindow, ipcMain: import('electron').IpcMain, origin: string, stdio: string}} config */
-export function installDesktopStoryForgeMcp({ window, ipcMain, origin, stdio }) {
+/** @param {{window: import('electron').BrowserWindow, ipcMain: import('electron').IpcMain, origin: string, stdio: string, galleryOrigin?: string | null}} config */
+export function installDesktopStoryForgeMcp({ window, ipcMain, origin, stdio, galleryOrigin }) {
   const broker = createStoryForgeMcpBroker()
   const owner = window.webContents
   const launch = { command: process.execPath, args: [stdio], env: { ELECTRON_RUN_AS_NODE: '1' } }
@@ -52,7 +52,7 @@ export function installDesktopStoryForgeMcp({ window, ipcMain, origin, stdio }) 
     return browserOperation({
       broker, owner, operation: message.operation,
       browserToken: 'browserToken' in message && typeof message.browserToken === 'string' ? message.browserToken : undefined,
-      input: /** @type {Record<string, unknown>} */ (message.input), endpoint: clientEndpoint, launch,
+      input: /** @type {Record<string, unknown>} */ (message.input), endpoint: clientEndpoint, launch, galleryOrigin,
     })
   })
   owner.on('did-start-navigation', (_event, _url, inPlace, mainFrame) => {

@@ -29,14 +29,12 @@ import {
   type WorkspaceScope,
 } from '../../lib/types'
 import type { OnlineRoomJoinHandoffV1 } from '../../lib/online/http-transport'
+import { communityCatalogDecision } from '../../lib/community/catalog-access'
+import { StoryForgeMcpRecruitment } from '../settings/StoryForgeMcp'
 import LfgCenterPanel from './LfgCenterPanel'
 import CommunityReviewPanel from './CommunityReviewPanel'
 import CommunitySafetyPanel from './CommunitySafetyPanel'
 import CommercialOperationsPanel from './CommercialOperationsPanel'
-import {
-  currentProductPlatformEnvironmentV1,
-  evaluateProductPlatformCapabilityV1,
-} from '../../lib/product-platform/capability-status'
 
 type MarketplaceClientV1 = Pick<CommercialHttpClientV1,
   'discover' | 'acquire' | 'downloadRelease' | 'createListing' | 'registerRelease' | 'submitListing'
@@ -98,6 +96,7 @@ export default function MarketplacePanel(props: {
   initialServiceUrl?: string
   onImported?: (release: ProductRelease) => void | Promise<void>
   onRoomHandoff?: (handoff: OnlineRoomJoinHandoffV1) => void | Promise<void>
+  recruitmentWorldGroupId?: number | null
   exportBundle?: (input: { scope: WorkspaceScope; productReleaseId: number }) => Promise<ProductDistributionBundleV2>
   exportTextAdventureCandidate?: (input: {
     scope: WorkspaceScope
@@ -446,10 +445,7 @@ export default function MarketplacePanel(props: {
     setMessage(`《${listing.title}》已撤回；已合法导出的本地副本不会被远程删除。`)
   })
 
-  const catalogDecision = evaluateProductPlatformCapabilityV1('release-catalog', {
-    environment: currentProductPlatformEnvironmentV1(), experimentalProject: false, authorOptIn: false,
-    onlineServiceConfigured: client != null, aiGmBetaGatePassed: false,
-  })
+  const catalogDecision = communityCatalogDecision(client != null)
   const selectedLocalRelease = localReleases.find(item => item.row.id === selectedReleaseId) ?? null
   const textAdventureCandidateReady = selectedLocalRelease?.productType !== 'text-adventure'
     || textAdventureCandidate?.releaseContentHash === selectedLocalRelease.row.contentHash
@@ -502,12 +498,16 @@ export default function MarketplacePanel(props: {
         <button disabled={busy != null} onClick={() => void discover(true)} className="rounded border border-accent/50 px-4 py-2 text-xs text-accent disabled:opacity-40">{busy === 'discover-more' ? '正在加载…' : '加载更多'}</button>
       </div>}
       {reviewListingId && (() => { const listing = listings.find(item => item.listingId === reviewListingId); return listing ? <div className="mt-5"><CommunityReviewPanel client={communityClient} accessToken={accessToken} subjectType="release" releaseHash={listing.releaseHash} heading={`《${listing.title}》评价`} /></div> : null })()}
-    </section> : mode === 'groups' ? <LfgCenterPanel
+    </section> : mode === 'groups' ? <>
+      {canCreate && catalogDecision.enabled && communityClient && <StoryForgeMcpRecruitment baseUrl={communityClient.baseUrl}
+        accessToken={accessToken} scope={props.scope} worldGroupId={props.recruitmentWorldGroupId ?? null} />}
+      <LfgCenterPanel
       client={communityClient}
       accessToken={accessToken}
       releases={localReleases.map(item => ({ releaseHash: item.row.contentHash, title: item.title }))}
       onRoomHandoff={props.onRoomHandoff}
-    /> : mode === 'review' ? <section className="rounded-lg border border-border bg-bg-elevated p-5" data-testid="commercial-review-queue">
+      />
+    </> : mode === 'review' ? <section className="rounded-lg border border-border bg-bg-elevated p-5" data-testid="commercial-review-queue">
       <div className="flex flex-wrap items-center gap-2"><PackageCheck className="h-4 w-4 text-accent" /><h3 className="text-sm font-semibold text-text-primary">发行物审核队列</h3><button disabled={busy != null || !client || !accessToken.trim()} onClick={() => void loadReviewQueue()} className="ml-auto flex items-center gap-1 rounded border border-border px-3 py-2 text-xs text-text-primary disabled:opacity-40"><RefreshCw className="h-3.5 w-3.5" />加载待审</button></div>
       <p className="mt-2 text-xs text-text-muted">只有 catalog:publish 权限账号可以读取队列和发布；完整发行包已在提交时通过服务端验证。</p>
       <label className="mt-4 grid max-w-md gap-1 text-[10px] text-text-muted">修改理由码<input aria-label="发行审核理由码" value={reviewReasonCode} onChange={event => setReviewReasonCode(event.target.value)} className="rounded border border-border bg-bg-base p-2 font-mono text-[10px] text-text-primary" /></label>

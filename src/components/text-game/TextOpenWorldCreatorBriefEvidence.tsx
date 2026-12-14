@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { listTextOpenWorldCreatorBriefRunsV1, type TextOpenWorldCreatorBriefSessionV1 } from '../../lib/open-world/creator-brief'
-import { readAgentRunV1 } from '../../lib/agent/run/event-store'
-import { readLatestVerifiedAgentRunCheckpointV1 } from '../../lib/agent/run/checkpoint'
-import { readAgentRunArtifactExactV1 } from '../../lib/memory/artifact-store'
+import { listTextOpenWorldCreatorBriefRunsV1, readTextOpenWorldCreatorBriefRunEvidenceV1,
+  type TextOpenWorldCreatorBriefSessionV1 } from '../../lib/open-world/creator-brief'
 
 /** Existing Run/checkpoint/exact-artifact readers only. Opening an archived
  * consultation must never become a new request or a reconstructed adoption. */
@@ -26,20 +24,8 @@ export default function TextOpenWorldCreatorBriefEvidence({ session }: { session
     const current = ++generation.current
     setEvidence(''); setError('')
     try {
-      const snapshot = await readAgentRunV1(session.scope, runId)
-      if (snapshot.run.conversationId !== session.conversation.id) throw new Error('调用证据不属于此原会谈。')
-      const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(session.scope, runId)
-        .then(value => ({ state: 'verified', resumePayload: value?.resumePayload ?? null }))
-        .catch(cause => ({ state: 'invalid', diagnostic: cause instanceof Error ? cause.message : String(cause) }))
-      const exact = await Promise.all(snapshot.events.flatMap(event => {
-        if (event.type !== 'evidence.artifact.recorded' || event.payload.artifactKind !== 'raw-response') return []
-        const proof = event.payload
-        return [readAgentRunArtifactExactV1({ projectId: session.scope.projectId,
-          artifactKind: proof.artifactKind, contentHash: proof.contentHash })
-          .then(content => ({ contentHash: proof.contentHash, content }))
-          .catch(cause => ({ contentHash: proof.contentHash, diagnostic: cause instanceof Error ? cause.message : String(cause) }))]
-      }))
-      if (current === generation.current) setEvidence(JSON.stringify({ snapshot, checkpoint, exactResponses: exact }, null, 2))
+      const detail = await readTextOpenWorldCreatorBriefRunEvidenceV1(session, runId)
+      if (current === generation.current) setEvidence(JSON.stringify(detail, null, 2))
     } catch (cause) {
       if (current === generation.current) setError(cause instanceof Error ? cause.message : String(cause))
     }

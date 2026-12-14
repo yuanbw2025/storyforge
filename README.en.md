@@ -182,12 +182,16 @@ On the home page, open the top-right model/settings button (`模型与本地设�
 
 StoryForge MCP gives clients access to authoring projects. Open **Settings → StoryForge MCP** in the local development, desktop or portable app. Use general settings to authorize library access, workspace creation or import. For a specific project, open its settings and authorize that workspace. Copy the configuration for Codex, VS Code or another stdio MCP client into the client's user settings. In VS Code, use **MCP: Open User Configuration**.
 
-The MCP library lists novel, screenplay, comic, and motion-drama projects along with independent world drafts. General workspace creation supports long novels, short novels, and independent worlds. Use the StoryForge interface to develop or play interactive products.
+The library includes your novels, adaptations, motion-drama projects, independent worlds, tabletop campaigns, character interactions, AI towns and AVG projects. Use `storyforge_workspace_create` for long or short fiction, independent worlds, tabletop campaigns, character interactions, AI towns and AVG projects. Text adventures and text open worlds use their native production flows and sources. Bundled works and their dedicated actions are excluded.
+
+**Connect to the current project.** Keep the authorized browser tab or desktop window open. Check the project, world and work with `storyforge_workspace_get` and list its available sections with `storyforge_workspace_section_list`. Authorize again after switching works. Appearance, models, prompts and workflows, Workshop, cloud backup and accounts have separate grants. Complete sign-in, credential entry, file selection and author approvals inside StoryForge.
+
+**Create an interactive work.** Review the saved setup and the selected world version and usage rights. For a tabletop campaign, get the current revision with `storyforge_ttrpg_authoring_get`, request the form or save an edit, select the frozen world, review starting points and resources, then preview and save the Brief. Scripted proposals and open campaign designs have separate candidate reviews. Enabling workspace automation, authorizing a Build, running it and publishing are separate decisions. Enabling the setting does not send a model request.
 
 For a long novel or independent world, use `storyforge_work_storyline_progress_source` to select a saved chapter for native storyline mapping. The author can review the original model reply, revise the draft, and adopt or reject it in StoryForge. Use `storyforge_story_arc_read` to read back accepted progress, crossings and saved chapter evidence.
 Search local projects by title or description, or use the world code shown in **My Worlds**. Set `destination: "versions"` in `storyforge_library_open` to open the native versions page after author approval.
 
-MCP checks the active Work in a backup to determine whether it can restore the authoring project. An eligible full backup retains the other works and data in its workspace.
+StoryForge checks the workspace identity and active work before restoring a backup. A full author backup preserves the other works and data in its workspace. Import cannot grant access to a bundled workspace.
 
 To import several full JSON backups from one folder, call `storyforge_project_import_backup_folder` with an import grant. In StoryForge, choose the folder and check the files to import. Each approved file becomes an independent workspace. If the import is interrupted, pass the returned `recoverOperationId` in a new request to select and approve the remaining unchanged files.
 

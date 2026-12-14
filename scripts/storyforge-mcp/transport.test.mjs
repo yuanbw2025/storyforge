@@ -7,47 +7,114 @@ import { Client, SUBSCRIPTION_ID_META_KEY } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { createStoryForgeMcpBroker } from './broker.mjs'
 import { listMcpTools, MCP_GRANT_SCOPES, parseMcpTool } from './catalog.mjs'
-import { browserOperation, createStoryForgeMcpHttpHandler, SOURCE_MCP_PATH } from './http.mjs'
+import { createStoryForgeMcpHttpHandler, SOURCE_MCP_PATH } from './http.mjs'
 import { WORKSHOP_TOOL_CHUNK_SIZE } from './workshop-tools.mjs'
 
-test('the broker only grants MCP access to authoring projects', t => {
+test('community and mounted tabletop grants expose only their exact authorized scopes', t => {
   const broker = createStoryForgeMcpBroker()
   t.after(() => broker.close())
-  assert.deepEqual(MCP_GRANT_SCOPES, ['library', 'project-create', 'project-import',
-    'workspace-read', 'workspace-author', 'workspace-lifecycle'])
-  for (const [scope, product] of [
-    ['community-lfg-discovery', 'platform.marketplace'],
-    ['community-lfg-account', 'upper.ttrpg'],
-    ['workspace-ttrpg-online', 'upper.ttrpg'],
-    ['device-example-play', undefined],
-    ...['device-appearance', 'device-account', 'device-client-update', 'device-model-config', 'device-usage-maintenance',
-      'device-cloud-backup', 'device-community-works', 'community-works-discovery', 'device-feedback',
-      'device-prompt-assets', 'device-workshop'].map(scope => [scope, undefined]),
-  ]) {
-    assert.throws(() => broker.open('project-window', scope, product))
-    assert.deepEqual(listMcpTools(scope, product), [])
-  }
-  for (const scope of ['workspace-read', 'workspace-author', 'workspace-lifecycle']) {
-    assert.throws(() => broker.open('project-window', scope))
-    for (const product of ['upper.ttrpg', 'upper.avg', 'upper.character-interaction', 'upper.ai-town', 'upper.text-adventure', 'upper.text-open-world']) {
-      assert.throws(() => broker.open('project-window', scope, product))
-      assert.deepEqual(listMcpTools(scope, product), [])
-    }
-    assert.ok(broker.open('project-window', scope, 'independent.longform').accessToken)
-  }
+  const owner = 'community-test-window'
+  assert.throws(() => broker.open(owner, 'community-lfg-discovery', 'upper.ttrpg'))
+  assert.throws(() => broker.open(owner, 'community-lfg-account', 'upper.avg'))
+  assert.throws(() => broker.open(owner, 'community-lfg-account'))
+  const publicGrant = broker.open(owner, 'community-lfg-discovery', 'platform.marketplace')
+  assert.ok(publicGrant.accessToken)
+  const account = broker.open(owner, 'community-lfg-account', 'platform.marketplace')
+  const selected = broker.open(owner, 'community-lfg-account', 'upper.ttrpg')
+  assert.ok(account.accessToken && selected.accessToken)
+  const names = (scope, product) => listMcpTools(scope, product).filter(tool => tool.name.startsWith('storyforge_community_lfg_')).map(tool => tool.name)
+  assert.deepEqual(names('community-lfg-discovery', 'platform.marketplace'), ['storyforge_community_lfg_discover'])
+  assert.ok(!names('community-lfg-account', 'platform.marketplace').includes('storyforge_community_lfg_prepare_room'))
+  assert.ok(names('community-lfg-account', 'upper.ttrpg').includes('storyforge_community_lfg_prepare_room'))
+  assert.deepEqual(names('workspace-author', 'upper.ttrpg'), [])
+  assert.throws(() => broker.open(owner, 'workspace-ttrpg-online', 'platform.marketplace'))
+  assert.throws(() => broker.open(owner, 'workspace-ttrpg-online'))
+  assert.ok(broker.open(owner, 'workspace-ttrpg-online', 'upper.ttrpg').accessToken)
+  const mounted = listMcpTools('workspace-ttrpg-online', 'upper.ttrpg').map(tool => tool.name)
+  assert.equal(mounted.filter(name => name.startsWith('storyforge_ttrpg_online_room_')).length, 7)
+  assert.ok(!mounted.includes('storyforge_community_lfg_change'))
 })
 
-test('a project browser has no public community MCP route', t => {
+test('public community relay uses its native catalog without account credentials and gates both sides of the request', { timeout: 10_000 }, async t => {
+  const broker = createStoryForgeMcpBroker()
+  const galleryOrigin = 'https://public-community.example.invalid'
+  const browserLaunch = { command: process.execPath, args: [], env: {} }
+  const handler = createStoryForgeMcpHttpHandler({ broker, path: SOURCE_MCP_PATH, browserLaunch, galleryOrigin })
+  const server = createServer((req, res) => handler(req, res, () => res.writeHead(404).end()))
+  t.after(() => { broker.close(); server.closeAllConnections(); server.close() })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const address = server.address()
+  assert.ok(address && typeof address !== 'string')
+  const localOrigin = 'http://127.0.0.1:' + address.port
+  const entered = Promise.withResolvers()
+  const finish = Promise.withResolvers()
+  const localFetch = fetch
+  const upstream = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url.origin, galleryOrigin)
+    assert.equal(options.method, 'GET')
+    assert.equal(options.credentials, 'omit')
+    assert.equal(options.redirect, 'error')
+    assert.deepEqual(options.headers, { Accept: 'application/json' })
+    if (url.pathname.endsWith('/unpublished')) return Response.json({ private: 'not public' }, { status: 404 })
+    if (url.pathname.endsWith('/login-required')) return Response.json({ private: 'account required' }, { status: 401 })
+    assert.equal(url.pathname, '/api/community/v1/publications')
+    assert.deepEqual([...url.searchParams], [['kind', 'novel'], ['q', '海 雾?'], ['offset', '1']])
+    entered.resolve()
+    await finish.promise
+    return Response.json({ items: [], nextOffset: null })
+  })
+  /** @param {string} operation @param {object} body @param {string} [credential] @param {string} [sender] */
+  const post = (operation, body, credential, sender = localOrigin) => localFetch(localOrigin + SOURCE_MCP_PATH + '/browser/' + operation, {
+    method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json', Origin: sender,
+      'Sec-Fetch-Site': 'same-origin', ...(credential ? { Authorization: 'Bearer ' + credential } : {}) },
+  })
+  const grant = await (await post('open', { scope: 'community-works-discovery' })).json()
+  const submissions = await (await post('open', { scope: 'device-community-works' })).json()
+  const list = { operation: 'list', kind: 'novel', q: '海 雾?', offset: 1 }
+  assert.equal((await post('public-community-read', list, grant.accessToken)).status, 403)
+  assert.equal((await post('public-community-read', list, submissions.browserToken)).status, 403)
+  assert.equal((await post('public-community-read', list, grant.browserToken, 'https://foreign.example')).status, 403)
+  assert.equal((await post('public-community-read', { ...list, url: 'https://other.example' }, grant.browserToken)).status, 400)
+  assert.equal(upstream.mock.callCount(), 0)
+  for (const slug of ['unpublished', 'login-required']) {
+    const result = await (await post('public-community-read', { operation: 'detail', slug }, grant.browserToken)).json()
+    assert.equal(result.state, 'not_available')
+    assert.equal(result.body, undefined)
+  }
+  const inFlight = post('public-community-read', list, grant.browserToken)
+  await entered.promise
+  try { assert.equal((await post('revoke', {}, grant.browserToken)).status, 200) }
+  finally { finish.resolve() }
+  assert.equal((await inFlight).status, 403)
+  assert.equal(upstream.mock.callCount(), 3)
+  const galleryTools = listMcpTools('community-works-discovery').filter(tool => tool.name.startsWith('storyforge_community_'))
+  assert.equal(galleryTools.length, 4)
+  assert.ok(galleryTools.every(tool => tool.annotations?.readOnlyHint === true && tool.annotations.openWorldHint === true))
+  assert.ok(!listMcpTools('device-community-works').some(tool => galleryTools.some(publicTool => publicTool.name === tool.name)))
+})
+
+test('native settings, authoring and project grants stay separate from built-in games', t => {
   const broker = createStoryForgeMcpBroker()
   t.after(() => broker.close())
-  const request = { broker, owner: 'project-window' }
-  assert.throws(() => browserOperation({ ...request, operation: 'open', input: { scope: 'community-works-discovery' } }),
-    { status: 400 })
-  const project = broker.open(request.owner, 'workspace-read', 'independent.longform')
-  const upstream = t.mock.method(globalThis, 'fetch', async () => Response.json({ items: [] }))
-  assert.throws(() => browserOperation({ ...request, operation: 'public-community-read', browserToken: project.browserToken,
-    input: { operation: 'list' } }), { status: 404 })
-  assert.equal(upstream.mock.callCount(), 0)
+  const owner = 'author-window'
+  for (const scope of ['workspace-author', 'workspace-read', 'workspace-lifecycle']) {
+    assert.throws(() => broker.open(owner, scope))
+    assert.throws(() => broker.open(owner, scope, 'platform.marketplace'))
+    for (const product of ['upper.avg', 'upper.ttrpg', 'upper.character-interaction', 'upper.ai-town']) {
+      assert.ok(broker.open(owner, scope, product).accessToken)
+    }
+  }
+  assert.throws(() => broker.open(owner, 'device-example-play'))
+  assert.throws(() => broker.open(owner, 'device-model-config', 'independent.longform'))
+  assert.deepEqual(listMcpTools('device-example-play'), [])
+  for (const scope of MCP_GRANT_SCOPES) {
+    assert.ok(!listMcpTools(scope).some(tool => tool.name.startsWith('storyforge_device_example')))
+    assert.equal(parseMcpTool(scope, 'storyforge_device_example_start', {}).state, 'not_available')
+  }
+  assert.ok(listMcpTools('device-model-config').some(tool => tool.name === 'storyforge_device_model_config_get'))
+  assert.ok(listMcpTools('device-workshop').some(tool => tool.name === 'storyforge_workshop_catalog'))
+  assert.ok(listMcpTools('device-prompt-assets').some(tool => tool.name === 'storyforge_device_prompt_asset_list'))
 })
 
 test('SDK stdio discovery and delivery use separate, scope-bound window and agent tokens', async t => {
@@ -158,39 +225,33 @@ test('SDK stdio discovery and delivery use separate, scope-bound window and agen
   assert.equal(structured.state, 'application_unavailable')
 })
 
-test('project scopes keep project import and maps and reject direct product calls', () => {
-  assert.ok(listMcpTools('project-import').some(tool => tool.name === 'storyforge_project_import_backup'))
-  const create = listMcpTools('project-create').find(tool => tool.name === 'storyforge_workspace_create')
-  const library = listMcpTools('library').find(tool => tool.name === 'storyforge_library_list')
-  assert.deepEqual(create.inputSchema.properties.product.enum, ['longform', 'short-novel', 'world-engine'])
-  assert.deepEqual(library.inputSchema.properties.kind.enum, ['world', 'longform', 'short-novel', 'screenplay', 'comic', 'motion-drama'])
-  const creation = { requestKey: 'create-fixture-project', title: 'Example project' }
-  for (const kind of ['ttrpg', 'character-interaction', 'ai-town', 'avg']) {
-    assert.equal(parseMcpTool('project-create', create.name, { ...creation, product: kind }).state, 'invalid_input')
-    assert.equal(parseMcpTool('library', library.name, { kind }).state, 'invalid_input')
+test('native creation and authoring tools follow the selected project and permission', () => {
+  const create = 'storyforge_workspace_create'
+  for (const product of ['longform', 'short-novel', 'world-engine', 'character-interaction', 'ai-town', 'avg', 'ttrpg']) {
+    const args = { requestKey: 'create-fixture-project', title: 'Example project', product }
+    assert.equal(parseMcpTool('project-create', create, args).ok, true, product)
+    assert.equal(parseMcpTool('library', create, args).state, 'not_available')
+    const kind = product === 'world-engine' ? 'world' : product
+    assert.equal(parseMcpTool('library', 'storyforge_library_list', { kind }).ok, true, kind)
   }
-  for (const product of create.inputSchema.properties.product.enum) {
-    assert.equal(parseMcpTool('project-create', create.name, { ...creation, product }).ok, true)
+  assert.equal(parseMcpTool('library', 'storyforge_library_list', { kind: 'ttrpg' }).ok, true)
+  const authoring = [
+    ['upper.avg', 'storyforge_avg_authoring_save'],
+    ['upper.character-interaction', 'storyforge_chat_authoring_save'],
+    ['upper.ai-town', 'storyforge_town_authoring_save'],
+    ['upper.ttrpg', 'storyforge_ttrpg_production_revision_apply'],
+    ['world-engine', 'storyforge_open_world_creator_brief_confirm'],
+  ]
+  for (const [product, name] of authoring) {
+    assert.ok(listMcpTools('workspace-author', product).some(tool => tool.name === name), name)
+    assert.equal(parseMcpTool('workspace-read', name, {}, product).state, 'not_available', name)
+    assert.equal(parseMcpTool('workspace-author', name, {}, 'independent.longform').state, 'not_available', name)
   }
   for (const product of ['world-engine', 'independent.longform']) {
-    assert.ok(listMcpTools('workspace-author', product).some(tool => tool.name === 'storyforge_world_map_generate'))
-  }
-  for (const [product, name] of [
-    ['independent.longform', 'storyforge_community_work_preview'],
-    ['independent.longform', 'storyforge_community_work_submit'],
-    ['independent.longform', 'storyforge_community_publication_read'],
-    ['independent.longform', 'storyforge_device_community_works_action'],
-    ['world-engine', 'storyforge_product_runtime_create'],
-    ['world-engine', 'storyforge_world_release_open_product'],
-    ['world-engine', 'storyforge_adventure_package_export'],
-    ['upper.ttrpg', 'storyforge_ttrpg_scripted_table_change'],
-    ['upper.avg', 'storyforge_avg_player_view'],
-    ['upper.character-interaction', 'storyforge_chat_player_send'],
-    ['upper.ai-town', 'storyforge_town_player_view'],
-    ['upper.text-open-world', 'storyforge_open_world_player_action'],
-  ]) {
-    assert.ok(!listMcpTools('workspace-author', product).some(tool => tool.name === name))
-    assert.equal(parseMcpTool('workspace-author', name, {}, product).state, 'not_available')
+    const tools = new Set(listMcpTools('workspace-author', product).map(tool => tool.name))
+    assert.ok(tools.has('storyforge_world_map_generate'))
+    assert.ok(tools.has('storyforge_community_work_preview'))
+    assert.ok(!tools.has('storyforge_device_model_config_change'))
   }
 })
 

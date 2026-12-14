@@ -10,6 +10,8 @@ import { hashProductProductionValueV2 } from '../../src/lib/product-production/h
 import { createTextOpenWorldInstance } from '../../src/lib/product/runtime-instances'
 import { EMPTY_PRODUCT_RUNTIME_STATE, type ProductRelease, type ProductRuntimePackageV1 } from '../../src/lib/types'
 import { createWorkspace } from '../../src/lib/workspace/create-workspace'
+import { prepareMcpGrant, readAuthorizedWorkspace } from '../../src/lib/storyforge-mcp/authorization'
+import { inspectMcpOpenWorldRuntimeHead, recoverMcpOpenWorldRuntimeHeadRepair, repairMcpOpenWorldRuntimeHead } from '../../src/lib/storyforge-mcp/open-world-saves'
 import { useTextOpenWorldPlayerStore } from '../../src/stores/text-open-world-player'
 import { createFixtureProductReleaseManifestV1 } from '../helpers/product-release-v1'
 import {
@@ -341,6 +343,32 @@ describe('Text Open World G4-12F · Store与玩家存档领域集成', () => {
       relationship: 'child',
       checkpoints: [expect.objectContaining({ name: '子分支独有档' })],
     })
+  }, 30_000)
+
+  it('MCP只修复精确核对的运行缓存并回读原生回执', async () => {
+    const owned = await fixture('MCP 缓存修复')
+    const foreign = await fixture('外部缓存')
+    const sessionId = owned.session.id!
+    const grant = await prepareMcpGrant('workspace-author', owned.scope.projectId)
+    const auth = { ...grant, signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
+    const owner = await readAuthorizedWorkspace(auth)
+    const events = await db.productRuntimeEvents.where('sessionId').equals(sessionId).toArray()
+    await expect(inspectMcpOpenWorldRuntimeHead(owner, foreign.session.id!)).rejects.toMatchObject({ state: 'not_available' })
+    await db.productRuntimeSessions.update(sessionId, { runtimeHeadStateHash: 'f'.repeat(64) })
+    const preview = await inspectMcpOpenWorldRuntimeHead(owner, sessionId)
+    expect(preview.inspection).toMatchObject({ cachedStateHash: 'f'.repeat(64), repairable: true })
+    const input = { sessionId, requestKey: 'head-repair', expectedRevision: preview.expectedRevision }
+    await db.productRuntimeSessions.update(sessionId, { runtimeHeadStateHash: 'e'.repeat(64) })
+    await expect(repairMcpOpenWorldRuntimeHead(owner, auth, input, 'head-failed')).rejects.toMatchObject({ state: 'conflict' })
+    expect((await db.productRuntimeSessions.get(sessionId))?.lastRuntimeHeadRepair).toBeUndefined()
+
+    const current = await inspectMcpOpenWorldRuntimeHead(owner, sessionId)
+    const repaired = await repairMcpOpenWorldRuntimeHead(owner, auth, { ...input, expectedRevision: current.expectedRevision }, 'head-completed')
+    expect(repaired).toEqual({ sessionId, operationId: 'head-completed', health: 'available',
+      sequence: current.inspection.latestSequence, stateHash: current.inspection.canonicalStateHash })
+    expect(await recoverMcpOpenWorldRuntimeHeadRepair(owner, sessionId, 'head-completed')).toEqual(repaired)
+    expect((await inspectMcpOpenWorldRuntimeHead(owner, sessionId)).inspection).toMatchObject({ code: 'valid', repairable: false })
+    expect(await db.productRuntimeEvents.where('sessionId').equals(sessionId).toArray()).toEqual(events)
   }, 30_000)
 
   it('删除与两类修复均执行owner守卫，成功后刷新保存中心健康状态', async () => {

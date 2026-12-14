@@ -7,7 +7,7 @@ module.exports = {
   toolsets: { nsis: '1.2.1' },
   directories: { output: 'release/windows', buildResources: 'public' },
   extraMetadata: { main: 'scripts/desktop/main.mjs' },
-  files: ['dist/**', '!dist/storyforge-mcp-runtime/**', 'scripts/desktop/**', 'scripts/distribution/server.mjs', 'scripts/distribution/proxies.mjs', 'scripts/distribution/diagnostics.mjs', 'scripts/local-codex/**', 'scripts/local-account/**', 'scripts/storyforge-mcp/{broker,catalog,http,local-client,remote-http,serve-remote,server,stdio,workshop-tools}.mjs', 'package.json', 'LICENSE'],
+  files: ['dist/**', '!dist/storyforge-mcp-runtime/**', 'scripts/desktop/**', 'scripts/distribution/server.mjs', 'scripts/distribution/proxies.mjs', 'scripts/distribution/diagnostics.mjs', 'scripts/local-codex/**', 'scripts/local-account/**', 'scripts/storyforge-mcp/{broker,catalog,community-gallery,http,local-client,remote-http,serve-remote,server,stdio,workshop-tools}.mjs', 'package.json', 'LICENSE'],
   extraResources: localTtsResourceFiles().map(file => ({ from: file, to: `local-tts/${file}` })),
   asar: true,
   beforeBuild: prepareNativeNsis,

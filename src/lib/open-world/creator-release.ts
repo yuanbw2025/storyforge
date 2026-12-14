@@ -52,15 +52,20 @@ export async function publishTextOpenWorldCreatorReleaseV1(input: {
   acknowledgement: TextOpenWorldCreatorPublicationAcknowledgementV1
   authorizationNonce: string
   authorizedAt?: number
+  commandId?: string
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<{
   authorization: TextOpenWorldCreatorReleaseAuthorizationV1
   receipt: ProductProductionPublishReceiptV1
 }> {
-  input = structuredClone(input)
+  const { assertCommitAuthority, ...data } = input
+  input = structuredClone(data)
   assertTextOpenWorldNewSourceV1(input.prepared.creatorRelease.sourceKind, '确认发布新产品版本')
   const releaseLabel = input.releaseLabel.trim().normalize('NFC')
   if (!releaseLabel) fail('发布名称不能为空')
-  if (Object.values(input.acknowledgement).some(value => value !== true)) {
+  const review = input.acknowledgement
+  if (!(review.sourceAndRightsReviewed === true && review.buildAndQualityReviewed === true
+    && review.immutableReleaseReviewed === true && review.publishNow === true)) {
     fail('发布前四项作者确认必须全部完成')
   }
   const authorization = await createTextOpenWorldCreatorReleaseAuthorizationV1({
@@ -85,9 +90,10 @@ export async function publishTextOpenWorldCreatorReleaseV1(input: {
     productionId: input.productionId,
     label: releaseLabel,
     creatorReleaseAuthorization: authorization,
+    assertCommitAuthority,
     command: {
       type: 'publish',
-      commandId: `text-open-world.publish.${authorization.authorizationHash.slice(0, 24)}`,
+      commandId: input.commandId ?? `text-open-world.publish.${authorization.authorizationHash.slice(0, 24)}`,
       expectedStateRevision: input.prepared.intent.expectedStateRevision,
       buildNumber: input.prepared.intent.buildNumber,
       expectedManifestHash: input.prepared.intent.manifestHash,

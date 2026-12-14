@@ -1,3 +1,4 @@
+import { isBuiltinWorkspace } from '../workspace/builtin-identity'
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import { inspectProjectBackup } from '../export/backup-trust'
@@ -20,7 +21,7 @@ export function assertMcpBackupProject(input: unknown) {
   const activeWorkId = backup?.project?._activeWorkExportId
   const work = Number.isSafeInteger(activeWorkId) && Array.isArray(backup?.works)
     ? backup.works.find(row => row?._exportId === activeWorkId) : undefined
-  if (!work || !isMcpProjectWork(work)) throw outsideProjectRestoreScope()
+  if (isBuiltinWorkspace(backup?.project?.workspaceUid) || !work || !isMcpProjectWork(work)) throw outsideProjectRestoreScope()
 }
 
 const backupRestoreTools = new Set([
@@ -30,7 +31,9 @@ const backupRestoreTools = new Set([
 
 export function legacyBackupRestoreOutsideScope(name: string, result: object | undefined) {
   if (!backupRestoreTools.has(name)) return false
-  const kind = (result as { workspace?: { work?: { kind?: Work['kind'] } } } | undefined)?.workspace?.work?.kind
+  const workspace = (result as { workspace?: { workspaceUid?: string; work?: { kind?: Work['kind'] } } } | undefined)?.workspace
+  if (isBuiltinWorkspace(workspace?.workspaceUid)) return true
+  const kind = workspace?.work?.kind
   return kind != null && kind !== 'novel' && !isMcpProjectWork({ kind, novelProfile: null })
 }
 
@@ -53,10 +56,11 @@ export async function prepareMcpBackup(file: File) {
 export type PreparedMcpBackup = Awaited<ReturnType<typeof prepareMcpBackup>>
 
 export async function readMcpWorkspaceByUid(workspaceUid: string) {
+  if (isBuiltinWorkspace(workspaceUid)) throw outsideProjectRestoreScope()
   const stored = await db.projects.where('workspaceUid').equals(workspaceUid).first()
   if (!stored?.id) return undefined
   const owner = await resolveWorkspaceOwnership(stored.id)
-  if (!isMcpProjectWork(owner.work)) throw outsideProjectRestoreScope()
+  if (isBuiltinWorkspace(owner.project.workspaceUid) || !isMcpProjectWork(owner.work)) throw outsideProjectRestoreScope()
   return describeMcpWorkspace(owner)
 }
 
@@ -73,7 +77,7 @@ export async function importMcpBackup(auth: McpAuthorization, backup: PreparedMc
       guardMcpTransaction(auth, transaction)
       await assertAuthorApprovedSource?.()
       const owner = await resolveWorkspaceOwnership(id, transaction)
-      if (!isMcpProjectWork(owner.work)) throw outsideProjectRestoreScope()
+      if (isBuiltinWorkspace(owner.project.workspaceUid) || !isMcpProjectWork(owner.work)) throw outsideProjectRestoreScope()
       assertMcpAuthorization(auth)
     },
   })

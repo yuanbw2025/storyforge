@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { readInstanceAgentRunV1 } from '../../src/lib/agent/run/event-store'
+import { readInstanceAgentRunV1, verifyRecordedMemorySettlementV1 } from '../../src/lib/agent/run/event-store'
 import { db } from '../../src/lib/db/schema'
 import { executeTextOpenWorldActionV1 } from '../../src/lib/open-world/action-executor'
 import { replayTextOpenWorldEventProtocolV1 } from '../../src/lib/open-world/event-contract'
@@ -142,6 +142,39 @@ describe('R-OPEN-WORLD6 · vNext长期记忆与角色运行知识', () => {
     const run = await readInstanceAgentRunV1(created.scope, committed.runId)
     expect(run.projection.state).toBe('completed')
     expect(run.projection.terminalReceiptHash).toMatch(/^[a-f0-9]{64}$/)
+    expect((await verifyRecordedMemorySettlementV1({ snapshot: run, scope: created.scope })).receipt.terminalReceiptHash)
+      .toBe(run.projection.terminalReceiptHash)
+  }, 90_000)
+
+  it('终态回执写入失败时，长期记忆事件和运行头一起回滚，原模型证据保留', async () => {
+    const created = await fixture('长期记忆回执中断')
+    const { dialogue } = await verifiedDialogue(created)
+    const sessionId = created.session.id!
+    const before = await readProductRuntimeState(sessionId)
+    let runId: number | undefined
+    let modelCalls = 0
+    const interrupt = (_id: unknown, row: { type: string }) => {
+      if (row.type === 'verification.accepted') throw new Error('test memory terminal receipt interrupted')
+    }
+    db.agentRunEvents.hook('creating').subscribe(interrupt)
+    try {
+      await expect(generateAndCommitTextOpenWorldRuntimeMemoryV1({
+        scope: created.scope, productRuntimeSessionId: sessionId,
+        selectedSceneKey: 'scene.actor.caretaker', actorKey: 'actor.caretaker', dialogue,
+        onRunCreated: id => { runId = id },
+        runAI: async () => { modelCalls++; return memoryOutput() },
+      })).rejects.toThrow()
+    } finally {
+      db.agentRunEvents.hook('creating').unsubscribe(interrupt)
+    }
+    expect(modelCalls).toBe(1)
+    expect(await readProductRuntimeState(sessionId)).toEqual(before)
+    expect(await db.productRuntimeEvents.where('sessionId').equals(sessionId)
+      .filter(row => row.type === 'text-open-world.memory.committed').count()).toBe(0)
+    const run = await readInstanceAgentRunV1(created.scope, runId!)
+    expect(run.projection.state).toBe('failed')
+    expect(run.events.map(event => event.type)).toEqual(expect.arrayContaining(['model.responded', 'candidate.persisted', 'run.failed']))
+    expect(run.events.some(event => event.type === 'runtime.candidate.adopted')).toBe(false)
   }, 90_000)
 
   it('拒绝伪造的对白Run、越界知识与未公开线程，且不写运行事件', async () => {

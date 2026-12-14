@@ -2,6 +2,7 @@ import { createContext } from 'react'
 import type { McpGrantScope } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { McpApplication } from './application'
 import type { McpRemotePairing, McpWindowConnection } from './channel'
+import type { CommunityRecruitmentDraft } from './community-recruitment'
 
 export interface McpConnection {
   app: McpApplication
@@ -14,6 +15,8 @@ export interface McpConnection {
 export type McpAuthorizationRequest = [
   scope: McpGrantScope,
   projectId?: number,
+  recruitment?: CommunityRecruitmentDraft,
+  onlineBindingKey?: string,
   pairing?: McpRemotePairing,
 ]
 

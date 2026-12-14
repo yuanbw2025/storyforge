@@ -6,13 +6,14 @@ import { McpContext, type McpAuthorizationRequest, type McpSettingsContext } fro
 const Controller = lazy(() => import('./StoryForgeMcp'))
 const idleDisconnect = () => {}
 
-export default function StoryForgeRemoteMcpHost({ children }: { children: ReactNode }) {
+export default function StoryForgeRemoteMcpHost({ children, accountOnly = false }: { children: ReactNode; accountOnly?: boolean }) {
   const { lang } = useTranslation()
   const [started, setStarted] = useState(false)
   const [authorWindow, setAuthorWindow] = useState<McpAuthorWindow | null>(null)
   const [context, setContext] = useState<McpSettingsContext | null>(null)
   const pending = useRef<McpAuthorizationRequest>(undefined)
   useEffect(() => {
+    if (accountOnly) return
     const actor = new McpAuthorWindow()
     let mounted = true
     void actor.start().then(() => { if (mounted) setAuthorWindow(actor) })
@@ -20,9 +21,9 @@ export default function StoryForgeRemoteMcpHost({ children }: { children: ReactN
       mounted = false
       actor.close()
     }
-  }, [])
+  }, [accountOnly])
   const open = useCallback(async (...request: McpAuthorizationRequest) => {
-    const [, , pairing] = request
+    const [, , , , pairing] = request
     if (pending.current || !pairing) return
     pending.current = request
     setStarted(true)
@@ -36,11 +37,11 @@ export default function StoryForgeRemoteMcpHost({ children }: { children: ReactN
     connection: null, notice: '', busy: started, remote: true, open, disconnect: idleDisconnect,
   }), [started, open])
   return <McpContext.Provider value={context ?? awaitingController}>
-    {authorWindow ? children : <p role="status" className="p-5 text-sm">
+    {accountOnly || authorWindow ? children : <p role="status" className="p-5 text-sm">
       {lang === 'zh-CN' ? '正在等待创作工作区可用…' : 'Waiting for the authoring workspace…'}
     </p>}
-    {started && authorWindow && <Suspense fallback={null}>
-      <Controller mountedAuthorWindow={authorWindow} publishRemoteContext={setContext} takeRemoteRequest={takeRemoteRequest} />
+    {started && (accountOnly || authorWindow) && <Suspense fallback={null}>
+      <Controller accountOnly={accountOnly} mountedAuthorWindow={authorWindow ?? undefined} publishRemoteContext={setContext} takeRemoteRequest={takeRemoteRequest} />
     </Suspense>}
   </McpContext.Provider>
 }

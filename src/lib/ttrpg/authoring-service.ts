@@ -1,3 +1,7 @@
+import Dexie, { type Table, type Transaction } from 'dexie'
+import type { ProductBriefCommitV1 } from '../product-production/commands'
+import type { ProductProductionBriefV3 } from '../types/product-production'
+import type { WorldSourcePurposeProofV1 } from '../world-engine/source-purpose-contract'
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
 import { db } from "../db/schema";
 import {
@@ -34,12 +38,29 @@ import {
   isTtrpgAuthoringSettingsV2,
   parseTtrpgSettings,
   type TtrpgAuthoringSettings,
+  type TtrpgAuthoringDraftV1,
 } from "./authoring-contract";
 import { assertTtrpgScriptedAuthoringSettings } from "./authoring-settings";
 import { verifyTtrpgOpenAuthoringSourceProvenanceV1 } from "./open-source-provenance";
+
+export interface TtrpgDraftCommit {
+  tables: readonly Table[]
+  assertCurrent(transaction: Transaction): Promise<void>
+  record(draft: TtrpgAuthoringDraftV1, transaction: Transaction): Promise<void>
+}
+
+export interface TtrpgBriefCommit {
+  commandId: string
+  previewKey: string
+  draft: TtrpgDraftCommit
+  assertMayPrepare(): Promise<void>
+  assertBrief(brief: ProductProductionBriefV3): Promise<void>
+}
+
 export async function createTtrpgDraft(
   title: string,
   settings: TtrpgAuthoringSettings = defaultTtrpgSettings(),
+  authority?: { workspaceUid: string; assertCurrent: (transaction: Transaction) => void },
 ) {
   if (!title.trim() || title.length > 200)
     throw new Error("请填写 1～200 字的战役名称");
@@ -48,10 +69,12 @@ export async function createTtrpgDraft(
   return db.transaction(
     "rw",
     [...workspaceCreationTransactionTablesV1(), db.ttrpgAuthoringDrafts],
-    async () => {
+    async transaction => {
+      authority?.assertCurrent(transaction);
       const created = await createWorkspace(
         {
           name: title.trim(),
+          workspaceUid: authority?.workspaceUid,
           description: "",
           genres: [],
           status: "drafting",
@@ -83,9 +106,10 @@ export async function createTtrpgDraft(
     },
   );
 }
-export async function readTtrpgDraft(input: WorkspaceScope) {
-  const scope = await resolveScope({ scope: input });
-  const row = await db.ttrpgAuthoringDrafts
+export async function readTtrpgDraft(input: WorkspaceScope, transaction?: Transaction) {
+  const scope = await resolveScope({ scope: input }, transaction);
+  const drafts = transaction ? transaction.table<TtrpgAuthoringDraftV1, number>(db.ttrpgAuthoringDrafts.name) : db.ttrpgAuthoringDrafts;
+  const row = await drafts
     .where("workId")
     .equals(scope.workId)
     .first();
@@ -104,6 +128,7 @@ export async function saveTtrpgDraft(
   revision: number,
   settings: TtrpgAuthoringSettings,
   title: string,
+  authority?: TtrpgDraftCommit,
 ) {
   assertCurrentProductEntryV1('upper.ttrpg')
   if (!title.trim() || title.length > 200)
@@ -114,8 +139,8 @@ export async function saveTtrpgDraft(
   const data = serializeTtrpgSettings(snapshot);
   return db.transaction(
     "rw",
-    scopeTransactionTables(db.ttrpgAuthoringDrafts, db.ttrpgRulePacks),
-    async () => {
+    scopeTransactionTables(db.ttrpgAuthoringDrafts, db.ttrpgRulePacks, ...(authority?.tables ?? [])),
+    async transaction => {
       const row = await readTtrpgDraft(scope);
       if (row.revision !== revision)
         throw new Error("方案已在其他页面修改，请刷新后再保存");
@@ -140,8 +165,10 @@ export async function saveTtrpgDraft(
         updatedAt: Date.now(),
       };
       assertCurrentProductEntryV1('upper.ttrpg')
+      if (authority) await Dexie.waitFor(authority.assertCurrent(transaction));
       await db.ttrpgAuthoringDrafts.put(next);
-      await updateWorkTitle(scope, title);
+      await updateWorkTitle(scope, title, transaction);
+      if (authority) await Dexie.waitFor(authority.record(next, transaction));
       return next;
     },
   );
@@ -151,18 +178,18 @@ export async function selectTtrpgWorld(
   revision: number,
   releaseId: number,
   sourceDeclarationHash?: string,
+  authority?: { assertSource(proof: WorldSourcePurposeProofV1): void; draft: TtrpgDraftCommit },
 ) {
   assertCurrentProductEntryV1('upper.ttrpg')
   const row = await readTtrpgDraft(scope);
   if (row.revision !== revision) throw new Error("方案已变化，请重新选择");
-  const { localId, sourcePurpose } = await selectWorldReferenceForProductPurposeV1(scope, releaseId, 'ttrpg', { sourceDeclarationHash });
-  return db.transaction(
-    "rw",
-    scopeTransactionTables(db.ttrpgAuthoringDrafts),
-    async () => {
-      const latest = await readTtrpgDraft(scope);
-      if (latest.revision !== revision)
-        throw new Error("方案已变化，请重新选择");
+  let saved: TtrpgAuthoringDraftV1 | undefined;
+  await selectWorldReferenceForProductPurposeV1(scope, releaseId, 'ttrpg', { sourceDeclarationHash }, {
+    tables: [db.ttrpgAuthoringDrafts, ...(authority?.draft.tables ?? [])],
+    assertSource: proof => authority?.assertSource(proof),
+    finalize: async (localId, sourcePurpose, transaction) => {
+      const latest = await readTtrpgDraft(scope, transaction);
+      if (latest.revision !== revision) throw new Error("方案已变化，请重新选择");
       const next = {
         ...latest,
         worldReleaseId: localId,
@@ -174,13 +201,17 @@ export async function selectTtrpgWorld(
         updatedAt: Date.now(),
       };
       assertCurrentProductEntryV1('upper.ttrpg')
-      await db.ttrpgAuthoringDrafts.put(next);
-      return next;
+      if (authority) await authority.draft.assertCurrent(transaction);
+      await transaction.table(db.ttrpgAuthoringDrafts.name).put(next);
+      if (authority) await authority.draft.record(next, transaction);
+      saved = next;
     },
-  );
+  });
+  if (!saved) throw new Error("跑团方案未保存所选世界");
+  return saved;
 }
 
-export async function saveTtrpgSourceSelection(
+export async function checkTtrpgSourceSelection(
   scope: WorkspaceScope,
   revision: number,
   suggestionKey: string,
@@ -188,6 +219,7 @@ export async function saveTtrpgSourceSelection(
 ) {
   assertCurrentProductEntryV1('upper.ttrpg')
   const row = await readTtrpgDraft(scope);
+  if (row.revision !== revision) throw new Error("方案已变化，请重新选择");
   if (!row.worldReleaseId) throw new Error("请选择世界版本");
   const { consultProductProductionStartV1 } = await import(
     "../product-production/service"
@@ -196,7 +228,8 @@ export async function saveTtrpgSourceSelection(
     scope,
     worldReleaseId: row.worldReleaseId,
   });
-  if (!catalog.suggestions.some((s) => s.suggestionKey === suggestionKey))
+  const suggestion = catalog.suggestions.find(s => s.suggestionKey === suggestionKey);
+  if (!suggestion)
     throw new Error("起点不属于此世界");
   const pairs = [
     ["storyResourceKeys", "storySources"],
@@ -206,6 +239,7 @@ export async function saveTtrpgSourceSelection(
     ["codexEntryResourceKeys", "codexEntries"],
     ["storyArcResourceKeys", "storyArcs"],
   ] as const;
+  const selectedLabels: string[] = [];
   for (const [key, field] of pairs) {
     if (
       !Array.isArray(selection[key]) ||
@@ -214,11 +248,25 @@ export async function saveTtrpgSourceSelection(
       )
     )
       throw new Error("选择了世界出口之外的资源");
+    for (const item of catalog.sourceOptions[field]) {
+      if (selection[key].includes(item.resourceKey)) selectedLabels.push(item.label);
+    }
   }
+  return { suggestion, selectedLabels };
+}
+
+export async function saveTtrpgSourceSelection(
+  scope: WorkspaceScope,
+  revision: number,
+  suggestionKey: string,
+  selection: import("../types").ProductProductionSourceSelectionV1,
+  authority?: TtrpgDraftCommit,
+) {
+  await checkTtrpgSourceSelection(scope, revision, suggestionKey, selection);
   return db.transaction(
     "rw",
-    scopeTransactionTables(db.ttrpgAuthoringDrafts),
-    async () => {
+    scopeTransactionTables(db.ttrpgAuthoringDrafts, ...(authority?.tables ?? [])),
+    async transaction => {
       const current = await readTtrpgDraft(scope);
       if (current.revision !== revision)
         throw new Error("方案已变化，请重新选择");
@@ -231,33 +279,31 @@ export async function saveTtrpgSourceSelection(
         updatedAt: Date.now(),
       };
       assertCurrentProductEntryV1('upper.ttrpg')
+      if (authority) await Dexie.waitFor(authority.assertCurrent(transaction));
       await db.ttrpgAuthoringDrafts.put(next);
+      if (authority) await Dexie.waitFor(authority.record(next, transaction));
       return next;
     },
   );
 }
 
-export async function prepareTtrpgBrief(
+export async function previewTtrpgBrief(
   scope: WorkspaceScope,
   revision: number,
+  commandId?: string,
 ) {
   const row = await readTtrpgDraft(scope);
   if (row.revision !== revision) throw new Error("方案已变化，请刷新");
   const settings = settingsFromTtrpgDraft(row);
   if (isTtrpgAuthoringSettingsV2(settings) && settings.runFormat === 'open') {
-    return prepareTtrpgOpenProductionBriefV3({ scope, revision })
+    return previewTtrpgOpenProductionBriefV3({ scope, revision, commandId })
   }
   assertTtrpgScriptedAuthoringSettings(settings);
   if (!row.worldReleaseId) throw new Error("开始制作，需要一个世界引擎");
   const {
     consultProductProductionStartV1,
     compileProductProductionBriefV3,
-    createProductProductionWithBriefV1,
-    readProductProductionDetailsV1,
   } = await import("../product-production/service");
-  const { executeProductProductionCommand } = await import(
-    "../product-production/commands"
-  );
   const { toTtrpgProductionBriefDraftInputV2 } = await import(
     "./authoring-settings"
   );
@@ -301,6 +347,31 @@ export async function prepareTtrpgBrief(
   const brief = row.sourcePurpose ? { ...compiled, source: { ...compiled.source, sourcePurpose: row.sourcePurpose } } : compiled
   if ((await readTtrpgDraft(scope)).revision !== revision)
     throw new Error("编译期间方案已变化，请重新生成");
+  return { format: 'scripted' as const, row, title: work.title, brief, worldReleaseId: row.worldReleaseId };
+}
+
+function linkPreparedBrief(scope: WorkspaceScope, revision: number, authority: TtrpgBriefCommit): ProductBriefCommitV1 {
+  return {
+    tables: [db.ttrpgAuthoringDrafts, ...authority.draft.tables],
+    async finalize(productionId, transaction) {
+      await authority.draft.assertCurrent(transaction)
+      const latest = await readTtrpgDraft(scope, transaction)
+      if (latest.revision !== revision) throw new Error('跑团定向方案已变化，请重新核对')
+      const next = { ...latest, productionId, preparedRevision: revision + 1, revision: revision + 1, updatedAt: Date.now() }
+      await transaction.table(db.ttrpgAuthoringDrafts.name).put(next)
+      await authority.draft.record(next, transaction)
+    },
+  }
+}
+
+export async function prepareTtrpgBrief(scope: WorkspaceScope, revision: number, authority?: TtrpgBriefCommit) {
+  const preview = await previewTtrpgBrief(scope, revision, authority?.previewKey)
+  if (authority) await authority.assertBrief(preview.brief)
+  if (preview.format === 'open') return commitTtrpgOpenBrief(preview, authority)
+  const { row, worldReleaseId, title, brief } = preview
+  const { executeProductProductionCommand } = await import('../product-production/commands')
+  const { createProductProductionWithBriefV1, readProductProductionDetailsV1 } = await import('../product-production/service')
+  const briefCommit = authority && linkPreparedBrief(scope, revision, authority)
   let id = row.productionId;
   const prior = id
     ? await readProductProductionDetailsV1(scope, id, ["ttrpg"])
@@ -308,14 +379,16 @@ export async function prepareTtrpgBrief(
   if (
     prior &&
     !prior.build &&
-    prior.brief?.sourceWorldReleaseId === row.worldReleaseId
+    prior.brief?.sourceWorldReleaseId === worldReleaseId
   ) {
     const receipt = await executeProductProductionCommand({
       scope,
       productionId: id!,
+      assertCommitAuthority: authority?.assertMayPrepare,
+      briefCommit,
       command: {
         type: "save-brief-revision",
-        commandId: crypto.randomUUID(),
+        commandId: authority?.commandId ?? crypto.randomUUID(),
         expectedStateRevision: prior.production.stateRevision,
         parentRevision: prior.production.currentBriefRevision,
         brief,
@@ -326,12 +399,14 @@ export async function prepareTtrpgBrief(
   } else {
     id = await createProductProductionWithBriefV1({
       scope,
-      worldReleaseId: row.worldReleaseId,
-      title: work.title,
-      brief,
+      worldReleaseId, title, brief,
+      authoringCommit: authority && briefCommit ? {
+        productionKey: 'productprod.ttrpg.draft.' + row.id + '.' + revision,
+        commandId: authority.commandId, assertCommitAuthority: authority.assertMayPrepare, briefCommit,
+      } : undefined,
     });
   }
-  await db.transaction(
+  if (!authority) await db.transaction(
     "rw",
     scopeTransactionTables(db.ttrpgAuthoringDrafts),
     async () => {
@@ -351,12 +426,18 @@ export async function prepareTtrpgBrief(
 }
 
 /** Normal open S2 preparation: creates its own intent and SourcePlan without a scripted Brief. */
-export async function prepareTtrpgOpenProductionBriefV3(input: {
+type OpenDraftRequest = {
   scope: WorkspaceScope; revision: number; commandId?: string
   stagePolicyRevision?: 'revise-pending-stage-policy'
   openingRevision?: 'revise-pending-compatible-opening'
   authoringRevision?: 'revise-pending-authoring'
-}): Promise<number> {
+}
+
+export async function prepareTtrpgOpenProductionBriefV3(input: OpenDraftRequest): Promise<number> {
+  return commitTtrpgOpenBrief(await previewTtrpgOpenProductionBriefV3(input))
+}
+
+async function previewTtrpgOpenProductionBriefV3(input: OpenDraftRequest) {
   if (input.authoringRevision !== undefined && input.authoringRevision !== 'revise-pending-authoring' || input.authoringRevision && (input.openingRevision || input.stagePolicyRevision)) throw new Error('完整方案修订需要独立的明确选择')
   if (input.openingRevision !== undefined && input.openingRevision !== 'revise-pending-compatible-opening' || input.openingRevision && input.stagePolicyRevision) throw new Error('兼容开局修订需要独立的明确选择')
   if (input.stagePolicyRevision !== undefined && input.stagePolicyRevision !== 'revise-pending-stage-policy') throw new Error('阶段条件修订需要本次明确选择')
@@ -397,7 +478,6 @@ export async function prepareTtrpgOpenProductionBriefV3(input: {
   const { createTtrpgProductSourcePlanV1 } = await import('./production-source-plan')
   const { createTtrpgOpenProductionBriefV3 } = await import('./open-production-brief')
   const { hashProductProductionValueV2 } = await import('../product-production/hash')
-  const { executeProductProductionCommand } = await import('../product-production/commands')
   const worldReference = await createWorldReferenceV1(draft.worldReleaseId)
   const suggestions = await suggestProductStartingPoints({ scope, worldReleaseId: draft.worldReleaseId })
   const suggestion = suggestions.suggestions.find(item => item.suggestionKey === draft.suggestionKey)
@@ -442,23 +522,33 @@ export async function prepareTtrpgOpenProductionBriefV3(input: {
   }
   await assertWorldSemanticReleaseCurrentV1({ localReleaseRecordId: draft.worldReleaseId,
     expectedProjectId: scope.projectId, expectedWorldId: scope.worldId, expectedReleaseHash: worldReference.releaseHash })
-  let productionId = reuse ? prior.id! : null
+  return { format: 'open' as const, scope, row: draft, worldReleaseId: draft.worldReleaseId, title: work.title,
+    productionKey, prior: reuse ? prior : null, commandId, brief }
+}
+
+async function commitTtrpgOpenBrief(preview: Awaited<ReturnType<typeof previewTtrpgOpenProductionBriefV3>>, authority?: TtrpgBriefCommit) {
+  const { scope, row: draft, title, commandId, worldReleaseId, prior, productionKey, brief } = preview
+  const { executeProductProductionCommand } = await import('../product-production/commands')
+  let productionId = prior?.id ?? null
   if (productionId === null) {
-    const created = await executeProductProductionCommand({ scope, command: { type: 'create-intent', commandId: `${commandId}.intent`,
-      productionKey, productType: 'ttrpg', worldReleaseId: draft.worldReleaseId, userText: work.title } })
+    const created = await executeProductProductionCommand({ scope, assertCommitAuthority: authority?.assertMayPrepare, command: { type: 'create-intent', commandId: (authority?.commandId ?? commandId) + '.intent',
+      productionKey, productType: 'ttrpg', worldReleaseId, userText: title } })
     if (!created.ok) throw new Error(String(created.result.message ?? 'open 制作意图创建失败'))
     productionId = created.productionId
   }
-  const production = reuse ? prior! : (await db.productProductions.get(productionId))!
-  const saved = await executeProductProductionCommand({ scope, productionId, command: { type: 'save-brief-revision',
-    commandId: `${commandId}.brief`, expectedStateRevision: production.stateRevision,
+  const production = prior ?? (await db.productProductions.get(productionId))!
+  const saved = await executeProductProductionCommand({ scope, productionId,
+    assertCommitAuthority: authority?.assertMayPrepare,
+    briefCommit: authority && linkPreparedBrief(scope, draft.revision, authority),
+    command: { type: 'save-brief-revision',
+    commandId: authority?.commandId ?? commandId + '.brief', expectedStateRevision: production.stateRevision,
     parentRevision: production.currentBriefRevision, brief } })
   if (!saved.ok) throw new Error(String(saved.result.message ?? 'open 制作方案保存失败'))
-  await db.transaction('rw', scopeTransactionTables(db.ttrpgAuthoringDrafts), async () => {
+  if (!authority) await db.transaction('rw', scopeTransactionTables(db.ttrpgAuthoringDrafts), async () => {
     const latest = await readTtrpgDraft(scope)
     if (JSON.stringify(latest) !== JSON.stringify(draft)) throw new Error('open 方案已变化，已保存版本保留在制作记录中，请重新核对')
-    await db.ttrpgAuthoringDrafts.put({ ...latest, productionId, preparedRevision: input.revision + 1,
-      revision: input.revision + 1, updatedAt: Date.now() })
+    await db.ttrpgAuthoringDrafts.put({ ...latest, productionId, preparedRevision: draft.revision + 1,
+      revision: draft.revision + 1, updatedAt: Date.now() })
   })
   return productionId
 }

@@ -434,15 +434,15 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ## 四、AI 调用点（消耗统计 category · 在哪触发)
 
-共 28 个 category。
-未分类调用: 1 个。动态 category 调用: 50 个。
+共 26 个 category。
+未分类调用: 1 个。动态 category 调用: 52 个。
 
 | category | 触发文件 |
 |---|---|
 | `agent.orchestrator` | `src/lib/agent/orchestrator.ts:950` |
 | `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1066` |
 | `agent.readonly` | `src/lib/agent/client-adapter.ts:118` |
-| `authoring.ttrpg-campaign` | `src/lib/ttrpg/campaign-proposal-harness.ts:438` |
+| `authoring.ttrpg-campaign` | `src/lib/ttrpg/campaign-proposal-harness.ts:442` |
 | `canon.narrative.extract` | `src/lib/agent/run/narrative-annotation-durable.ts:218` |
 | `canon.setting.extract` | `src/lib/agent/run/constitution-extraction-durable.ts:509` |
 | `chapter.content` | `src/lib/generation/chapter-generation-node.ts:44`<br/>`src/lib/generation/chapter-generation-node.ts:47` |
@@ -462,15 +462,13 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 | `prompt.examples` | `src/components/settings/prompt/PromptExamplesEditor.tsx:128` |
 | `review.outline-workshop` | `src/lib/outline/workshop.ts:460` |
 | `runtime.character.chat-narrative-action` | `src/lib/character-interaction/action-choice-harness.ts:131` |
-| `runtime.prose.ai-town-director` | `src/lib/ai-town/director-harness.ts:302` |
-| `runtime.ttrpg-gm` | `src/lib/ttrpg/decision-harness.ts:135` |
-| `runtime.ttrpg-player` | `src/lib/ttrpg/player-harness.ts:311` |
+| `runtime.ttrpg-player` | `src/lib/ttrpg/player-harness.ts:321` |
 | `story.timeline` | `src/lib/agent/run/impact-story-timeline-regeneration-durable.ts:711` |
 | `style.learn` | `src/lib/agent/run/style-learning-durable.ts:517` |
 
 ### 动态 category 调用
 
-- `src/lib/adventure/harness.ts:427 · chat`
+- `src/lib/adventure/harness.ts:476 · chat`
 - `src/lib/agent/character-copilot.ts:516 · chat`
 - `src/lib/agent/character-copilot.ts:518 · chat`
 - `src/lib/agent/character-driven-copilot.ts:509 · chat`
@@ -491,16 +489,17 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 - `src/lib/agent/run/history-agent-durable.ts:651 · chat`
 - `src/lib/agent/run/inventory-extraction-durable.ts:1008 · chat`
 - `src/lib/agent/run/reference-derived-durable.ts:668 · chat`
-- `src/lib/agent/run/short-novel-durable.ts:286 · chat`
+- `src/lib/agent/run/short-novel-durable.ts:296 · chat`
 - `src/lib/agent/run/story-timeline-extraction-durable.ts:819 · chat`
 - `src/lib/agent/run/world-group-authority.ts:42 · chat`
 - `src/lib/agent/run/world-map-config-durable.ts:518 · chat`
 - `src/lib/agent/story-arc-copilot.ts:1732 · chat`
 - `src/lib/agent/story-core-copilot.ts:616 · chat`
 - `src/lib/agent/worldview-field-copilot.ts:1043 · chat`
-- `src/lib/character-interaction/harness.ts:933 · chat`
-- `src/lib/character-interaction/memory-review-harness.ts:74 · chat`
-- `src/lib/character-interaction/situation-harness.ts:190 · chat`
+- `src/lib/ai-town/director-harness.ts:315 · chat`
+- `src/lib/character-interaction/harness.ts:948 · chat`
+- `src/lib/character-interaction/memory-review-harness.ts:82 · chat`
+- `src/lib/character-interaction/situation-harness.ts:198 · chat`
 - `src/lib/comic/durable-production.ts:568 · chat`
 - `src/lib/evals/agent-harness/story-arc-main-path-browser.ts:99 · chat`
 - `src/lib/evals/creative-reliability/browser.ts:89 · chat`
@@ -517,9 +516,10 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 - `src/lib/open-world/harness.ts:180 · chat`
 - `src/lib/product-production/authoring-consultation.ts:173 · chat`
 - `src/lib/product-production/capabilities.ts:329 · chat`
-- `src/lib/screenplay/durable-production.ts:534 · chat`
-- `src/lib/ttrpg/gm-actor-harness.ts:482 · chat`
-- `src/lib/ttrpg/gm-harness.ts:550 · chat`
+- `src/lib/screenplay/durable-production.ts:536 · chat`
+- `src/lib/ttrpg/decision-harness.ts:156 · chat`
+- `src/lib/ttrpg/gm-actor-harness.ts:491 · chat`
+- `src/lib/ttrpg/gm-harness.ts:557 · chat`
 
 ### 未分类调用（必须修复）
 
@@ -637,4 +637,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `545381903`
+生成时间基准:commit `bf4c972b7`

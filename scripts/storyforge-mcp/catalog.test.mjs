@@ -70,7 +70,21 @@ function executableToolNames() {
 }
 
 test('each discoverable fixed tool has an argument type and an application command route', () => {
-  const names = new Set(MCP_GRANT_SCOPES.flatMap(scope => [...listMcpTools(scope), ...listMcpTools(scope, 'world-engine', true)].map(tool => tool.name)))
+  // A tool offered only without a product on a mandatory workspace grant is unreachable.
+  const projects = ['independent.longform', 'independent.shortform', 'independent.screenplay', 'independent.comic',
+    'independent.motion-drama', 'world-engine', 'upper.ttrpg', 'upper.character-interaction', 'upper.ai-town', 'upper.avg']
+  const names = new Set(MCP_GRANT_SCOPES.flatMap(scope => {
+    const products = scope === 'workspace-ttrpg-online' ? ['upper.ttrpg'] : scope.startsWith('workspace-') ? projects
+      : scope === 'community-lfg-account' ? ['platform.marketplace', 'upper.ttrpg']
+        : scope === 'community-lfg-discovery' ? ['platform.marketplace'] : [undefined]
+    return products.flatMap(product => {
+      const preview = product === 'world-engine' && (scope === 'workspace-read' || scope === 'workspace-author')
+      const visible = listMcpTools(scope, product, preview).map(tool => tool.name)
+      assert.ok(!visible.some(name => name.startsWith('storyforge_device_example_')))
+      assert.equal(new Set(visible.map(name => ('storyforge__' + name).slice(0, 64))).size, visible.length)
+      return visible
+    })
+  }))
   const declaration = parseSource('./catalog.mjs').statements.filter(ts.isVariableStatement)
     .flatMap(statement => [...statement.declarationList.declarations])
     .find(({ name }) => ts.isIdentifier(name) && name.text === 'registry')
@@ -79,8 +93,8 @@ test('each discoverable fixed tool has an argument type and an application comma
   assert.ok(ts.isObjectLiteralExpression(registry))
   const registered = registry.properties.filter(ts.isPropertyAssignment)
     .map(({ name }) => ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : '')
-  const entries = new Set(registered)
-  assert.deepEqual([...names].filter(name => !entries.has(name)), [], 'Discovered tools lack a registry entry')
+  assert.deepEqual([...names].sort(), registered.slice().sort(), 'Registered tools and discovery differ')
+  assert.ok(registered.every(isProjectMcpTool))
 
   const types = parseSource('./catalog.d.mts').statements.filter(ts.isInterfaceDeclaration)
     .find(node => node.name.text === 'McpToolArguments')

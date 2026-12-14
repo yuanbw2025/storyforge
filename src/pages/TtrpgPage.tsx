@@ -1,3 +1,4 @@
+import { useMountedProjectSection } from "../lib/workspace/mounted-project-section";
 import { assertCurrentProductEntryV1, evaluateCurrentProductEntryV1 } from '../lib/product/product-catalog'
 import { saveTtrpgOpenPreviewEnabledV1, useTtrpgOpenPreviewEnabledV1 } from '../lib/ttrpg/open-preview-preferences'
 import BrandIcon from '../components/shared/BrandIcon'
@@ -47,6 +48,7 @@ import {
 } from "../components/ttrpg/author-navigation";
 import Wizard from "../components/ttrpg/TtrpgProductionWizard";
 import { parseProductProductionHandoffV1 } from "../lib/product-production/handoff";
+import { useBeforeUnload } from "../hooks/useBeforeUnload";
 import "../components/longform/longform.css";
 import "../components/avg/avg.css";
 import "../components/ttrpg/author.css";
@@ -137,6 +139,7 @@ export default function TtrpgPage() {
       : null,
     [rowProjectId, rowWorldId, rowWorkId],
   );
+  useMountedProjectSection(scope, page[0] === "library" ? null : page[0]);
   const currentScope = useRef(scope); currentScope.current = scope;
   const currentDirty = useRef(dirty); currentDirty.current = dirty;
   const designPreparing = useRef(false);
@@ -260,16 +263,7 @@ export default function TtrpgPage() {
     row?.draft?.selectionJson,
     row?.draft?.suggestionKey,
   ]);
-  useEffect(() => {
-    const handler = (e: BeforeUnloadEvent) => {
-      if (dirty) {
-        e.preventDefault();
-        e.returnValue = "";
-      }
-    };
-    window.addEventListener("beforeunload", handler);
-    return () => window.removeEventListener("beforeunload", handler);
-  }, [dirty]);
+  useBeforeUnload(dirty);
   const path = (id: string, target = row, extra = "") => {
     const production = productionId && !extra.includes('production=') ? `&production=${productionId}` : '';
     if (target) return `/ttrpg/${id}?project=${target.project.id}&work=${target.work.id}${target === row ? production : ''}${extra}`;

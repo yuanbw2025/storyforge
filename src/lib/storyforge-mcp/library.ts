@@ -1,3 +1,4 @@
+import { isBuiltinWorkspace } from '../workspace/builtin-identity'
 import { mcpProjectLibraryKind, type McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { worldModulePath, worldPagePath } from '../../components/world-engine/navigation'
 import { canonicalStringify, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
@@ -20,7 +21,7 @@ interface LibraryItem extends LibraryOpenItemV1 {
 
 function workItem(row: HomeWork, destination: LibraryDestination = 'workbench'): LibraryItem | null {
   const { work, project } = row
-  if (project.workspacePurpose !== 'independent-work' || !project.id || !work.id || !isWorkspaceUid(project.workspaceUid)) return null
+  if (project.workspacePurpose !== 'independent-work' || !project.id || !work.id || !isWorkspaceUid(project.workspaceUid) || isBuiltinWorkspace(project.workspaceUid)) return null
   const product = productCatalogIdForWorkV1(work)
   const kind = mcpProjectLibraryKind(product)
   if (!kind || !evaluateCurrentProductEntryV1(product).enterable) return null
@@ -33,7 +34,7 @@ function workItem(row: HomeWork, destination: LibraryDestination = 'workbench'):
 }
 
 function worldItem({ project, world, work }: HomeWork, destination: LibraryDestination = 'workbench'): LibraryItem | null {
-  if (!project.id || !world.id || !work.id || !isWorkspaceUid(project.workspaceUid) || !isShareableWorld(world)
+  if (!project.id || !world.id || !work.id || !isWorkspaceUid(project.workspaceUid) || isBuiltinWorkspace(project.workspaceUid) || !isShareableWorld(world)
     || project.activeWorldId !== world.id || project.activeWorkId !== work.id || world.projectId !== project.id
     || work.projectId !== project.id || work.worldId !== world.id || !isMcpProjectWork(work)
     || !evaluateCurrentProductEntryV1('world-engine').enterable) return null
@@ -123,7 +124,7 @@ async function readLibraryOpenReceipt(auth: McpAuthorization, operationId: strin
   const { item, workId, worldId } = receipt
   const [project, work, world] = await Promise.all([db.projects.get(item.projectId), db.works.get(workId), db.worlds.get(worldId)])
   assertMcpAuthorization(auth)
-  if (project?.workspaceUid !== item.workspaceUid || world?.projectId !== item.projectId || world.code !== receipt.worldCode
+  if (isBuiltinWorkspace(item.workspaceUid) || project?.workspaceUid !== item.workspaceUid || world?.projectId !== item.projectId || world.code !== receipt.worldCode
     || work?.projectId !== item.projectId || work.worldId !== worldId || work.code !== receipt.workCode || !isMcpProjectWork(work)
     || (item.itemType === 'world' && !isShareableWorld(world))) return undefined
   return { receipt, project }
@@ -151,7 +152,7 @@ export async function selectMcpLibraryItem(
     assertReviewedLibrarySelection(review, current)
     const { world, work } = current
     const project = await db.projects.get(item.projectId)
-    if (project?.workspaceUid !== item.workspaceUid || project.activeWorldId !== world.id || project.activeWorkId !== work.id) {
+    if (isBuiltinWorkspace(item.workspaceUid) || project?.workspaceUid !== item.workspaceUid || project.activeWorldId !== world.id || project.activeWorkId !== work.id) {
       throw staleLibrarySelection()
     }
     const committedAt = Date.now()

@@ -6,7 +6,7 @@ import {executeFrozenFormalAIEntryV1} from '../agent/formal-ai-entry'
 import {hashCanonicalValue, canonicalStringify} from '../agent/run/hash'
 import {createVerificationReceiptV1} from '../agent/run/verification-receipt'
 import {readAgentRunV1, type AgentRunSnapshotV1} from '../agent/run/event-store'
-import {createChatSourceRunHarnessV1, type ChatSourceRunPayloadV1} from './source-run-harness'
+import {createChatSourceRunHarnessV1, type ChatSourceAdoptionAuthorityV1, type ChatSourceRunPayloadV1, type ChatSourceRunRecoveryV1} from './source-run-harness'
 import {readChatSourceUnitConfirmationContextV1, validateChatSourceUnitConfirmationRequestV1, type ChatSourceUnitConfirmationRequestV1, type ChatSourceUnitConfirmationContextV1} from './source-unit-confirmation-context'
 import {createChatSourceUnitConfirmationArtifactV1} from './source-unit-confirmation-candidate'
 import {chatSourceUnitConfirmationPromptV1} from './source-unit-discovery-policy'
@@ -29,7 +29,7 @@ const harness = createChatSourceRunHarnessV1({
     {category: 'authoring.chat-source-unit-confirmation', projectId: scope.projectId, contextOverflowPolicy: 'reject'}, signal, result, undefined, resolved),
 })
 type Payload = ChatSourceRunPayloadV1<ReturnType<typeof createChatSourceUnitConfirmationArtifactV1>, ChatSourceUnitConfirmationRequestV1, ChatSourceUnitConfirmationContextV1> & {
-  adoption?: {originalCandidateHash: string; candidateHash: string; unitSet: ChatSourceUnitSetV1; revision: number; postStateHash: string; adoptionHash: string}
+  adoption?: {originalCandidateHash: string; candidateHash: string; unitSet: ChatSourceUnitSetV1; revision: number; postStateHash: string; adoptionHash: string; operationId?: string}
 }
 async function checked(scope: WorkspaceScope, runId: number) {
   const loaded = await harness.load(scope, runId), payload = loaded.payload as Payload, saved = payload.adoption
@@ -39,7 +39,7 @@ async function checked(scope: WorkspaceScope, runId: number) {
     const set = parseChatSourceUnitSetV1(saved.unitSet)
     const expected = {...payload.context, review: payload.result?.report}
     const originalCandidateHash = await hash(payload.result), candidateHash = await hash({originalCandidateHash, candidate: payload.context.candidate, permissions: payload.context.permissions})
-    const postStateHash = await hash({units: set, revision: saved.revision}), adoptionHash = await hash({candidateHash, postStateHash})
+    const postStateHash = await hash({units: set, revision: saved.revision}), adoptionHash = await hash({candidateHash, postStateHash, operationId: saved.operationId})
     if (!payload.result?.passed || !set.bundles.some(bundle => canonicalStringify(bundle) === canonicalStringify(expected))
       || saved.originalCandidateHash !== originalCandidateHash || saved.candidateHash !== candidateHash || saved.postStateHash !== postStateHash || saved.adoptionHash !== adoptionHash
       || events.length !== 1 || events[0].type !== 'adoption.committed' || events[0].payload.candidateHash !== candidateHash || events[0].payload.adoptionHash !== adoptionHash
@@ -75,48 +75,66 @@ export async function reviewChatSourceUnitConfirmationV1(input: Parameters<typeo
   const view = await harness.generate(input)
   return readChatSourceUnitConfirmationRunV1(input.scope, view.runId)
 }
-export async function recoverChatSourceUnitConfirmationV1(scope: WorkspaceScope, runId: number) {
+export async function readChatSourceUnitAdoptionV1(scope: WorkspaceScope, runId: number) {
+  const {snapshot, payload} = await checked(scope, runId)
+  const receiptHash = snapshot.projection.terminalReceiptHash
+  if (!payload.adoption || !receiptHash || snapshot.projection.state !== 'completed') return undefined
+  const {operationId, revision, candidateHash, postStateHash} = payload.adoption
+  return {operationId, revision, candidateHash, postStateHash, receiptHash, fragmentKeys: payload.context.source.fragments.map(row => row.fragmentKey)}
+}
+export async function recoverChatSourceUnitConfirmationV1(scope: WorkspaceScope, runId: number, options?: ChatSourceRunRecoveryV1) {
   return harness.withLock(scope, true, async () => {
     const {snapshot, payload} = await checked(scope, runId)
+    if (options && snapshot.projection.lastSequence !== options.expectedLastSequence) throw new Error('原事实确认已变化')
+    await options?.assertCurrent()
     if (payload.adoption) await verify(scope, snapshot, payload)
     else if (!['completed', 'failed', 'cancelled'].includes(snapshot.projection.state)) await harness.finish(scope, snapshot, payload)
     return readChatSourceUnitConfirmationRunV1(scope, runId)
   })
 }
-export async function cancelChatSourceUnitConfirmationV1(scope: WorkspaceScope, runId: number) {
+export async function cancelChatSourceUnitConfirmationV1(scope: WorkspaceScope, runId: number, options?: Parameters<typeof harness.cancel>[2]) {
   if ((await readAgentRunV1(scope, runId)).events.some(row => row.type === 'adoption.committed')) throw new Error('事实已保存，请恢复回执；不能取消已提交内容')
-  return harness.cancel(scope, runId)
+  return harness.cancel(scope, runId, options)
 }
 export async function adoptChatSourceUnitConfirmationV1(input: {scope: WorkspaceScope; runId: number; expectedCandidateHash: string; candidate: unknown; permissions: unknown;
-  onBoundary?: (boundary: 'before-commit' | 'written-in-transaction' | 'committed') => void | Promise<void>}) {
-  const {scope, runId, expectedCandidateHash, candidate, permissions} = structuredClone({...input, onBoundary: undefined})
+  onBoundary?: (boundary: 'before-commit' | 'written-in-transaction' | 'committed') => void | Promise<void>; authority?: ChatSourceAdoptionAuthorityV1}) {
+  const {authority, onBoundary, ...draft} = input
+  const {scope, runId, expectedCandidateHash, candidate, permissions} = structuredClone(draft)
   return harness.withLock(scope, true, async () => {
     const loaded = await checked(scope, runId), payload = loaded.payload
     if (!payload.result?.passed || !payload.result.report || await hash(payload.result) !== expectedCandidateHash
       || canonicalStringify(candidate) !== canonicalStringify(payload.context.candidate) || canonicalStringify(permissions) !== canonicalStringify(payload.context.permissions)) throw new Error('当前事实或权限与复核结果不符，请重新复核')
-    if (payload.adoption) {await verify(scope, loaded.snapshot, payload); return readChatSourceUnitConfirmationRunV1(scope, runId)}
-    if (loaded.snapshot.projection.state !== 'awaiting_confirmation') throw new Error('本次复核不在等待作者确认状态')
+    if (payload.adoption) {
+      if (authority && payload.adoption.operationId !== authority.operationId) throw new Error('本次候选已由另一项操作采纳')
+      await verify(scope, loaded.snapshot, payload)
+      return readChatSourceUnitConfirmationRunV1(scope, runId)
+    }
+    if (loaded.snapshot.projection.state !== 'awaiting_confirmation'
+      || authority && loaded.snapshot.projection.lastSequence !== authority.expectedLastSequence) throw new Error('本次复核不在等待作者确认状态或已变化')
     const prepared = await prepareChatSourceUnitWriteV1(scope, payload.request, payload.result.report)
     if (canonicalStringify(prepared.context) !== canonicalStringify(payload.context)) throw new Error('复核后原文、分类或前提已经变化')
     const candidateHash = await hash({originalCandidateHash: expectedCandidateHash, candidate, permissions}), postStateHash = await hash({units: prepared.set, revision: prepared.expected.revision + 1})
-    const adoptionHash = await hash({candidateHash, postStateHash})
-    payload.adoption = {originalCandidateHash: expectedCandidateHash, candidateHash, unitSet: prepared.set, revision: prepared.expected.revision + 1, postStateHash, adoptionHash}
-    await input.onBoundary?.('before-commit')
-    await db.transaction('rw', scopeTransactionTables(db.chatAuthoringDrafts, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints), async () => {
+    const operationId = authority?.operationId
+    const adoptionHash = await hash({candidateHash, postStateHash, operationId})
+    payload.adoption = {originalCandidateHash: expectedCandidateHash, candidateHash, unitSet: prepared.set, revision: prepared.expected.revision + 1, postStateHash, adoptionHash, operationId}
+    await onBoundary?.('before-commit')
+    await db.transaction('rw', scopeTransactionTables(db.chatAuthoringDrafts, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...(authority?.tables ?? [])), async transaction => {
       let snapshot = await readAgentRunV1(scope, runId)
       if (snapshot.projection.lastSequence !== loaded.snapshot.projection.lastSequence || snapshot.projection.state !== 'awaiting_confirmation') throw new Error('确认任务已变化，本次没有写入')
+      await authority?.assertCommit(transaction)
       snapshot = await harness.append(scope, snapshot, 'candidate.revised', {stepId: STEP, attempt: 1, previousCandidateHash: expectedCandidateHash, candidateHash})
       snapshot = await harness.append(scope, snapshot, 'confirmation.recorded', {stepId: STEP, candidateHash, decision: 'adopt'})
       snapshot = await harness.append(scope, snapshot, 'adoption.started', {stepId: STEP, candidateHash, intentHash: adoptionHash})
       const saved = await commitChatSourceUnitWriteV1(prepared)
       if (await hash({units: JSON.parse(saved.sourceUnitsJson!), revision: saved.revision}) !== postStateHash) throw new Error('事实写入结果不一致')
-      await input.onBoundary?.('written-in-transaction')
+      await onBoundary?.('written-in-transaction')
       snapshot = await harness.append(scope, snapshot, 'adoption.committed', {stepId: STEP, candidateHash, adoptionHash})
       snapshot = await harness.checkpoint(scope, snapshot, payload)
       snapshot = await harness.append(scope, snapshot, 'step.succeeded', {stepId: STEP, attempt: 1, outputHash: candidateHash})
       await verify(scope, snapshot, payload)
+      await authority?.assertCommit(transaction)
     })
-    await input.onBoundary?.('committed')
+    await onBoundary?.('committed')
     return readChatSourceUnitConfirmationRunV1(scope, runId)
   })
 }

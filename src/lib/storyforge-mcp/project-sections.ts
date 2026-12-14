@@ -1,3 +1,8 @@
+import { TOWN_PAGES } from '../../components/ai-town/author-navigation'
+import { AVG_PAGES } from '../../components/avg/navigation'
+import { CHAT_PAGES } from '../../components/character-interaction/navigation'
+import { TTRPG_PAGES } from '../../components/ttrpg/author-navigation'
+import { characterChatPath } from '../character-interaction/navigation'
 import { COMIC_PAGES, comicPagePath } from '../../components/comic/navigation'
 import {
   LONGFORM_MODES, LONGFORM_SECTIONS, LONGFORM_SETTINGS, LONGFORM_STEPS,
@@ -14,11 +19,9 @@ import { mcpUnavailable, readAuthorizedWorkspace, workspaceProduct, type McpAuth
 
 type Owner = WorkspaceOwnershipResolution
 type ProjectSection = { id: string; label: string; path: string }
-export const COMMUNITY_SECTION_ID = 'community'
 
-function fromPages(pages: readonly (readonly [string, string])[], pathFor: (page: string) => string): ProjectSection[] {
-  return pages.filter(([id]) => id !== 'library' && id !== COMMUNITY_SECTION_ID)
-    .map(([id, label]) => ({ id, label, path: pathFor(id) }))
+function fromPages(pages: readonly (readonly [string, string, ...string[]])[], pathFor: (page: string) => string): ProjectSection[] {
+  return pages.filter(([id]) => id !== 'library').map(([id, label]) => ({ id, label, path: pathFor(id) }))
 }
 
 function longformSections(owner: Owner): ProjectSection[] {
@@ -28,7 +31,7 @@ function longformSections(owner: Owner): ProjectSection[] {
   const panels = [...steps, ...LONGFORM_VERSIONS, ...LONGFORM_SETTINGS, ['import-doc', '文档导入'] as const]
     .map(([id, label]) => ({ id, label, path: longformWorkspacePath(projectId, id) }))
   const worldSections = LONGFORM_SECTIONS
-    .filter(([id]) => id === 'derive')
+    .filter(([id]) => id === 'derive' || id === 'community')
     .map(([id, label]) => ({ id, label, path: longformWorkspacePath(projectId, 'info', { section: id }) }))
   const modes = LONGFORM_MODES
     .filter(([id]) => id === 'agent' || id === 'nodes' && evaluateCurrentProductEntryV1('authoring.nodes').visible)
@@ -42,13 +45,18 @@ function longformSections(owner: Owner): ProjectSection[] {
 
 function projectSections(owner: Owner): ProjectSection[] {
   const { projectId, workId } = owner.scope
+  const authorPath = (base: string, page: string) => `/${base}/${page}?project=${projectId}&work=${workId}`
   switch (workspaceProduct(owner)) {
+    case 'upper.avg': return fromPages(AVG_PAGES, page => authorPath('avg', page))
+    case 'upper.ai-town': return fromPages(TOWN_PAGES, page => authorPath('town', page))
+    case 'upper.ttrpg': return fromPages(TTRPG_PAGES, page => authorPath('ttrpg', page))
+    case 'upper.character-interaction': return fromPages(CHAT_PAGES, page => characterChatPath(page, owner.scope))
     case 'independent.longform': return longformSections(owner)
     case 'independent.shortform': return fromPages(SHORTFORM_PAGES, page => shortformPagePath(page, projectId, workId))
     case 'independent.screenplay': return fromPages(SCREENPLAY_PAGES, page => screenplayPagePath(page, workId))
     case 'independent.comic': return fromPages(COMIC_PAGES, page => comicPagePath(page, workId))
     case 'independent.motion-drama': return fromPages(MOTION_PAGES, page => motionPagePath(page, workId))
-    case 'world-engine': return WORLD_PAGES.filter(page => page.id !== 'worlds' && page.id !== COMMUNITY_SECTION_ID).flatMap(page =>
+    case 'world-engine': return WORLD_PAGES.filter(page => page.id !== 'worlds').flatMap(page =>
       page.modules?.map(([id, label]) => ({ id, label, path: worldModulePath(projectId, id) }))
         ?? { id: page.id, label: page.label, path: worldPagePath(page.id, projectId) })
     default: throw mcpUnavailable()

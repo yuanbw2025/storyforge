@@ -206,6 +206,7 @@ export async function importProductRuntimeMediaAssetV1(input: {
   sceneTag?: string
   forceLatest?: boolean
   exactArtifactRefs?: readonly ExactRunArtifactIdentityV1[]
+  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>
 }): Promise<ProductMediaAsset> {
   input = { ...input,scope: structuredClone(input.scope),
     ...(input.exactArtifactRefs === undefined ? {} : { exactArtifactRefs: structuredClone(input.exactArtifactRefs) }) }
@@ -241,6 +242,7 @@ async function readExactRuntimeMediaDuplicateV1(input: {
   scope: WorkspaceScope; session: ProductRuntimeSession; asset: ProductMediaAsset; data: ArrayBuffer
   evidence: ReturnType<typeof mediaEvidence>; readExact: ExactArtifactReader | undefined
   forceLatest?: boolean
+  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>
 }): Promise<ProductMediaAsset> {
   const { scope, session, asset, data, evidence, readExact } = input
   const bindings = await db.productMediaBlobs.where('mediaAssetId').equals(asset.id!).toArray()
@@ -274,6 +276,7 @@ async function readExactRuntimeMediaDuplicateV1(input: {
     }
     if (evidence) assertDuplicateEvidence(current, evidence)
     await assertEvidenceAvailable(scope.projectId, evidence, readExact)
+    if (input.assertCommitAuthority) await input.assertCommitAuthority(owner)
     return current
   })
 }
@@ -309,7 +312,7 @@ async function importCapturedRuntimeMedia(input: Parameters<typeof importProduct
   if (session.kind === 'text-open-world' && duplicate
     && sameRuntimeMediaRequestMetadataV1(duplicate, input, contentHash, data.byteLength)) {
     return readExactRuntimeMediaDuplicateV1({ scope, session, asset: duplicate, data, evidence, readExact,
-      forceLatest: input.forceLatest })
+      forceLatest: input.forceLatest, assertCommitAuthority: input.assertCommitAuthority })
   }
   // A missing source may be tolerated only by the exact read above. Every
   // genuinely new import/version/metadata choice still verifies real authority.
@@ -324,6 +327,7 @@ async function importCapturedRuntimeMedia(input: Parameters<typeof importProduct
     if (frozen && runtimeAuthority) {
       await runtimeAuthority.assertFormalRuntimeSourceUnchangedV1({ previewSession: session, session: current, frozen })
     }
+    if (input.assertCommitAuthority) await input.assertCommitAuthority(current)
   }
   const bindingTables = scopeTransactionTables(db.productRuntimeSessions, db.productMediaAssets,
     db.productMediaBlobs, db.mediaBlobObjects, ...sourceTables, ...(evidence ? [db.agentRunArtifacts] : []))
@@ -345,6 +349,7 @@ async function importCapturedRuntimeMedia(input: Parameters<typeof importProduct
       throw new Error('[product-runtime-media] 运行实例在媒资绑定前失效')
     }
     if (frozen) await assertCurrentSource()
+    else if (input.assertCommitAuthority) await input.assertCommitAuthority(currentSession)
     if (expectedDuplicate) {
       const current = await db.productMediaAssets.get(expectedDuplicate.id!)
       if (!current || stable(current) !== stable(expectedDuplicate)) {
@@ -380,8 +385,8 @@ async function importCapturedRuntimeMedia(input: Parameters<typeof importProduct
     mimeType: input.blob.type.toLowerCase() || 'application/octet-stream',
     expectedContentHash: contentHash,
     sanitizedSvg: isSvg,
-    ...(frozen ? { commitGuard: {
-      transactionTables: [db.productRuntimeSessions, ...sourceTables],
+    ...(frozen || input.assertCommitAuthority ? { commitGuard: {
+      transactionTables: input.assertCommitAuthority ? scopeTransactionTables(db.productRuntimeSessions, ...sourceTables) : [db.productRuntimeSessions, ...sourceTables],
       assertCurrentInTransaction: assertCurrentSource,
     } } : {}),
   })
@@ -434,6 +439,7 @@ async function importCapturedRuntimeMedia(input: Parameters<typeof importProduct
       data: null,
       createdAt: now,
     } satisfies ProductMediaBlob, { owner: 'work' }))
+    if (input.assertCommitAuthority) await input.assertCommitAuthority(currentSession)
     return { ...row, id }
   })
 }
