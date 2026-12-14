@@ -108,6 +108,16 @@ test('each discoverable fixed tool has an argument type and an application comma
   assert.deepEqual([...names].filter(name => !handled.has(name)), [], 'Fixed tools lack a command route')
 })
 
+test('project MCP scenarios use authored data and keep bundled packages out of the acceptance path', () => {
+  const scenarios = readFileSync(new URL('../../tests/e2e/storyforge-mcp.spec.ts', import.meta.url), 'utf8')
+  // A fresh project ID alone does not make an installed showcase an author fixture.
+  assert.doesNotMatch(scenarios, /(?:src\/content\/|helpers\/(?:text-open-world-vnext-fixture|text-open-world-creator-release|sfqa105-creator-source-refs)\b)/)
+  const names = listMcpTools('workspace-author', 'world-engine').map(tool => tool.name)
+  for (const suffix of ['creator_quality', 'creator_media_stage', 'creator_publish', 'creator_edit_target', 'player_saves', 'player_migration_preview']) {
+    assert.ok(names.includes('storyforge_open_world_' + suffix), suffix)
+  }
+})
+
 test('chat history edits require the author grant and disallow replacement text on a continuation', () => {
   const read = ['message_plan', 'edit_run_get', 'edit_run_read']
   const write = ['message_change', 'edit_apply', 'edit_run_decide']

@@ -4356,7 +4356,7 @@ const registry = Object.freeze({
     'Ask the author to share the exact native report with tasks, input and downstream links, artifact owners, usage, blockers, recovery guidance and assembly progress. This never runs or retries a task.',
     { requestKey, productionId: id, buildId: id, reportHash: hash }, { readOnlyHint: true }),
   storyforge_open_world_creator_quality: tool(workspace, 'Inspect the native open world Creator quality gates',
-    'Read the assembly-bound gate status, task progression blockers and evidence hashes for the selected Build.',
+    'Read the assembly-bound gate status and evidence hashes for the selected Build.',
     { productionId: id, buildId: id }, { readOnlyHint: true }),
   storyforge_open_world_creator_quality_read: tool(workspace, 'Disclose the current open world Creator quality workbench',
     'Ask the author to disclose the verified quality workbench snapshot, including its native assessments and receipts.',
