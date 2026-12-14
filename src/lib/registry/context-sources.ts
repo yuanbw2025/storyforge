@@ -1285,7 +1285,7 @@ async function readTextOpenWorldEvolutionRuntimeContext(input: AssembleContextIn
   const state = await readProductRuntimeStateForContext(session)
   if (!state.openWorldEvolution) return ''
   const openWorldEvolution = state.openWorldEvolution
-  const actions = runtimeModule.availableOpenWorldEvolutionActions(runtimePackage.openWorldEvolution, openWorldEvolution)
+  const actions = runtimeModule.availableOpenWorldEvolutionActions(runtimePackage.openWorldEvolution, openWorldEvolution, sfRuntimeContextLocale)
   const reports = runtimeModule.visibleOpenWorldEvolutionReports(openWorldEvolution, 'player')
   const issueByKey = new Map(runtimePackage.openWorldEvolution.issues.map(issue => [issue.key, issue]))
   return [

@@ -1,11 +1,14 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { changeLanguage, setLang } from '../../src/i18n'
 import { db } from '../../src/lib/db/schema'
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
+import { availableOpenWorldEvolutionActions, createInitialOpenWorldEvolutionState } from '../../src/lib/open-world/evolution-runtime'
 import { assembleContext } from '../../src/lib/registry/assemble-context'
 import { CONTEXT_SOURCE_BY_KEY } from '../../src/lib/registry/context-sources'
 import { readProductRuntimeStateVersion } from '../../src/lib/product/runtime-api'
 import { seedAiTownRuntimeFixture } from '../helpers/ai-town-runtime'
-import { createGovernedTextOpenWorldSessionFixtureV1 } from '../helpers/text-open-world-product-session'
+import { createGovernedTextOpenWorldSessionFixtureV1, createLegacyTextOpenWorldProductRuntimePackageFixtureV1 } from '../helpers/text-open-world-product-session'
 import { createTextOpenWorldVNextP9Fixture } from '../helpers/text-open-world-vnext-fixture'
 
 const originalUrl = location.href, author = 'Author 原文 {keep} 😀'
@@ -17,6 +20,27 @@ afterEach(() => {
   expect(fetch).not.toHaveBeenCalled(); vi.restoreAllMocks(); vi.unstubAllGlobals(); db.close()
   setLang('zh-CN'); history.replaceState(null, '', originalUrl)
 })
+
+it('localizes software action restrictions for requests while keeping original state and replay evidence unchanged', async () => {
+  const content = createLegacyTextOpenWorldProductRuntimePackageFixtureV1().openWorldEvolution!
+  const state = createInitialOpenWorldEvolutionState(content, 'a'.repeat(64))
+  const key = content.actions[0].key
+  state.cooldowns[key] = 7
+  const before = structuredClone({ content, state })
+  const replay = availableOpenWorldEvolutionActions(content, state)
+  expect(replay[0]).toMatchObject({ available: false, reason: '冷却至第 7 回合' })
+  for (const locale of SUPPORTED_LOCALES) {
+    await prepareProjectCopyLocale(locale)
+    const copy = projectCopyTranslator(locale)
+    const choices = availableOpenWorldEvolutionActions(content, state, locale)
+    expect(choices[0]).toEqual({ ...replay[0], reason: copy.text('/source_2e4d871c6e7448bd68a619dd', { p0: 7 }) })
+    const inactive = availableOpenWorldEvolutionActions(content, { ...state, phase: 'resolving' }, locale)
+    expect(inactive[0].reason).toBe(copy.text('/source_396f6cfb22c47dc3227fa917'))
+    if (locale !== 'zh-CN') expect(choices[0].reason + inactive[0].reason).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+  }
+  expect({ content, state }).toEqual(before)
+  expect(availableOpenWorldEvolutionActions(content, state)).toEqual(replay)
+}, 15_000)
 
 it('retains the empty-source boundary for all ten registered readers without reading any runtime payload', async () => {
   const release = vi.spyOn(db.productReleases, 'get'), build = vi.spyOn(db.productBuilds, 'get'), events = vi.spyOn(db.productRuntimeEvents, 'where')

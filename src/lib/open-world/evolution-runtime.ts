@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
@@ -531,13 +533,26 @@ export function evaluateOpenWorldEvolutionCondition(condition: OpenWorldEvolutio
   return compare(state.actorStances[condition.key] ?? Number.NaN, condition.operator, condition.value)
 }
 
-export function availableOpenWorldEvolutionActions(contentInput: OpenWorldEvolutionContentV1 | string, stateInput: OpenWorldEvolutionState) {
+export function availableOpenWorldEvolutionActions(
+  contentInput: OpenWorldEvolutionContentV1 | string,
+  stateInput: OpenWorldEvolutionState,
+  locale?: LangCode,
+) {
   const content = parseOpenWorldEvolutionContent(contentInput); const state = requireState(stateInput)
   return content.actions.map(action => {
     const failed = action.requirements.find(condition => !evaluateOpenWorldEvolutionCondition(condition, state))
     const cooling = (state.cooldowns[action.key] ?? 1) > state.turn
     const unaffordable = action.costs.find(cost => (state.resources[cost.key] ?? Number.NaN) + cost.delta < (content.resources.find(item => item.key === cost.key)?.minimum ?? 0))
-    return { action, available: state.phase === 'planning' && !state.qualifiedEndingKey && !failed && !cooling && !unaffordable, reason: state.phase !== 'planning' ? '当前不在决策阶段' : state.qualifiedEndingKey ? '本局已进入结局' : failed ? '前置条件未满足' : cooling ? `冷却至第 ${state.cooldowns[action.key]} 回合` : unaffordable ? '资源不足' : '' }
+    // Only the request reader supplies a locale. Replay and visibility hashes use the original diagnostics.
+    const reason = state.phase !== 'planning'
+      ? formatProjectCopyText(locale, '/source_396f6cfb22c47dc3227fa917', '当前不在决策阶段')
+      : state.qualifiedEndingKey ? formatProjectCopyText(locale, '/source_cf4bdb0473646ac200a81ebc', '本局已进入结局')
+      : failed ? formatProjectCopyText(locale, '/source_5141efda7b2c8850d13e035d', '前置条件未满足')
+      : cooling ? formatProjectCopyText(locale, '/source_2e4d871c6e7448bd68a619dd',
+          `冷却至第 ${state.cooldowns[action.key]} 回合`, { p0: state.cooldowns[action.key] })
+      : unaffordable ? formatProjectCopyText(locale, '/source_cb4ab0e9d68a9091aec2c49c', '资源不足')
+      : ''
+    return { action, available: state.phase === 'planning' && !state.qualifiedEndingKey && !failed && !cooling && !unaffordable, reason }
   })
 }
 
