@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -24,6 +25,8 @@ import {
 import {
   createTextOpenWorldPlayerTutorialStoreV1,
   projectTextOpenWorldPlayerTutorialsV1,
+  textOpenWorldSystemTutorialStepsV1,
+  type TextOpenWorldTutorialStepV1,
   type TextOpenWorldAuthoredTutorialV1 as DomainAuthoredTutorialV1,
   type TextOpenWorldPlayerTutorialRuntimeChannelV1,
   type TextOpenWorldTutorialFeatureV1,
@@ -181,6 +184,13 @@ const VIEW_LABELS: Readonly<Record<TextOpenWorldTutorialViewV1, string>> = {
 }
 
   const sfProjectCopy = useSfProjectCopy()
+  const { lang } = useTranslation()
+  // Changing display language must not restart the active hint or mark it as seen.
+  const systemHelp = useMemo(() => new Map(textOpenWorldSystemTutorialStepsV1(lang)
+    .map(step => [step.key, step] as const)), [lang])
+  const displayed = (step: TextOpenWorldTutorialStepV1) => step.source === 'authored'
+    ? step
+    : systemHelp.get(step.key)!
 
   const scope = useMemo(() => ({
     productionKey: props.productionKey,
@@ -376,14 +386,14 @@ const VIEW_LABELS: Readonly<Record<TextOpenWorldTutorialViewV1, string>> = {
             {activeHint.replay ? <SfProjectMessage2 id="/source_ca0903b2866aefd285726d2f" /> : <SfProjectMessage2 id="/source_fcac87a1a70435c35a138834" />} · {VIEW_LABELS[activeHint.step.targetView]}
           </small>
           <h2 id="text-open-world-tutorial-hint-title" className="mt-1 font-serif text-lg">
-            {activeHint.step.title}
+            {displayed(activeHint.step).title}
           </h2>
         </div>
         <button ref={hintCloseRef} type="button" aria-label={sfProjectCopy.text("/source_8929dc91fbabaa584964ffca")} onClick={() => closeHint(true)}>
           <X aria-hidden="true" className="h-4 w-4" />
         </button>
       </header>
-      <p className="mt-2 text-xs leading-5 text-text-muted">{activeHint.step.body}</p>
+      <p className="mt-2 text-xs leading-5 text-text-muted">{displayed(activeHint.step).body}</p>
       {activeHint.targetUiKey !== activeHint.step.targetUiKey && <button
         type="button"
         className="mt-3 inline-flex items-center gap-1 rounded border border-border px-2 py-1 text-[9px]"
@@ -477,8 +487,8 @@ const VIEW_LABELS: Readonly<Record<TextOpenWorldTutorialViewV1, string>> = {
           {projection.steps.map(step => <li key={step.key} className="rounded border border-border bg-bg-base/45 p-3">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <strong className="text-xs">{step.title}</strong>
-                <p className="mt-1 text-[10px] leading-4 text-text-muted">{step.body}</p>
+                <strong className="text-xs">{displayed(step).title}</strong>
+                <p className="mt-1 text-[10px] leading-4 text-text-muted">{displayed(step).body}</p>
                 <small className="mt-1 block text-[8px] text-text-muted">{VIEW_LABELS[step.targetView]}</small>
               </div>
               <span className="rounded-full border border-border px-2 py-1 text-[8px]" data-tutorial-status={step.status}>

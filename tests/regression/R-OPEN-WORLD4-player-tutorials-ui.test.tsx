@@ -1,3 +1,5 @@
+import { changeLanguage } from '../../src/i18n'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { act, StrictMode, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -7,10 +9,11 @@ import TextOpenWorldTutorialCoach, {
 } from '../../src/components/text-game/TextOpenWorldTutorialCoach'
 import {
   createTextOpenWorldPlayerTutorialStoreV1,
+  TEXT_OPEN_WORLD_SYSTEM_TUTORIAL_STEPS_V1,
   type TextOpenWorldTutorialFeatureV1,
 } from '../../src/lib/open-world/player-tutorials'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 type HiddenMode = 'visible' | 'hidden' | 'aria-hidden' | 'inert'
 
@@ -161,6 +164,49 @@ describe('Text Open World G4-13B · 渐进教程Coach', () => {
     await act(async () => root.unmount())
     host.remove()
   })
+
+  it('switches the open system hint and shared help while retaining authored instructions and progress', async () => {
+    const locales = ['en', 'fr', 'de', 'it', 'es'] as const
+    await Promise.all(locales.map(locale => prepareProjectCopyLocale(locale)))
+    const productionKey = 'tutorial-language-fixture'
+    const onGameAction = vi.fn()
+    const features = Object.fromEntries(TEXT_OPEN_WORLD_SYSTEM_TUTORIAL_STEPS_V1.map(step => [step.feature, true]))
+    const original = { key: 'custom', triggerActionKey: 'action.inspect', targetUiKey: 'ui.action-panel',
+      title: '作者说明 {p0}', body: '原文 · Leave this exactly as written.' }
+    const progress = createTextOpenWorldPlayerTutorialStoreV1({ productionKey, runtimeChannel: 'release' })
+    const before = progress.getSnapshot()
+    await act(async () => root.render(<TutorialHarness productionKey={productionKey} sessionKey="session-language"
+      cycleKey={1} featureSupport={features} featureAvailability={features}
+      authoredTutorials={[original]} availableActionKeys={[original.triggerActionKey]} onGameAction={onGameAction} />))
+    try {
+      const hintId = 'text-open-world-tutorial-hint'
+      await waitFor(() => expect(byTestId(host, hintId)).not.toBeNull())
+      const hint = byTestId(host, hintId)!
+      expect(hint.textContent).toContain(TEXT_OPEN_WORLD_SYSTEM_TUTORIAL_STEPS_V1[0].title)
+      await act(async () => { await changeLanguage('en') })
+      expect(byTestId(host, hintId)).toBe(hint)
+      expect(hint.textContent).toContain('Start from the current scene')
+      expect(hint.textContent).not.toMatch(/\p{Script=Han}|\/source_/u)
+      await click(byTestId(host, 'text-open-world-tutorial-trigger') as HTMLButtonElement)
+      const help = byTestId(host, 'text-open-world-tutorial-help')!
+      const captions = new Set<string>()
+      for (const locale of locales) {
+        if (locale !== 'en') await act(async () => { await changeLanguage(locale) })
+        expect(byTestId(host, 'text-open-world-tutorial-help')).toBe(help)
+        expect(help.querySelectorAll('li')).toHaveLength(TEXT_OPEN_WORLD_SYSTEM_TUTORIAL_STEPS_V1.length + 1)
+        expect(help.textContent).toContain(original.title)
+        expect(help.textContent).toContain(original.body)
+        const system = help.textContent!.replace(original.title, '').replace(original.body, '')
+        expect(system).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+        captions.add(help.querySelector('li strong')!.textContent!)
+      }
+      expect(captions.size).toBe(locales.length)
+      expect(progress.getSnapshot()).toEqual(before)
+      expect(onGameAction).not.toHaveBeenCalled()
+    } finally {
+      await act(async () => { await changeLanguage('zh-CN') })
+    }
+  }, 20_000)
 
   it('StrictMode重放挂载effect时不会把首个cycle误记为已展示后清空', async () => {
     await act(async () => root.render(<StrictMode><TutorialHarness
