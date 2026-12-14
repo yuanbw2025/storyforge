@@ -599,5 +599,17 @@
   "showcaseQuotedTitle": "„{title}“",
   "showcasePackHeading": "Produktionsausführungspaket für „{title}“",
   "showcaseScaleSample": "{scale} · Eigenes Abnahmebeispiel",
-  "showcaseLoadFailure": "Das vollständige Ausführungspaket konnte nicht geladen werden. Versuche es erneut."
+  "showcaseLoadFailure": "Das vollständige Ausführungspaket konnte nicht geladen werden. Versuche es erneut.",
+  "enum_independent_start": "Eröffnungseinstellung",
+  "enum_independent_cut": "Eigenständige Einstellung",
+  "enum_match_cut": "Match Cut",
+  "enum_tail_frame_chain": "Am letzten Bild anknüpfen",
+  "enum_multimodal_reference": "Multimodale Referenz",
+  "enum_image_to_video": "Bild zu Video",
+  "enum_text_to_video": "Text zu Video",
+  "reviewCategory": "Prüfart",
+  "reviewSeverity": "Schweregrad",
+  "reviewEvidence": "Beleg",
+  "reviewProblem": "Problem",
+  "reviewSuggestion": "Vorschlag"
 }

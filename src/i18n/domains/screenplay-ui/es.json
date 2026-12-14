@@ -388,5 +388,10 @@
   "failure": "La operación falló. Revisa la tarea o los datos guardados antes de volver a intentarlo.",
   "characterResourceKey": "ID del recurso del personaje",
   "copySummary": "{p0} (copia)",
-  "continuedSummary": "{p0} (continuación)"
+  "continuedSummary": "{p0} (continuación)",
+  "reviewGrounding": "Fidelidad a la obra original",
+  "reviewContinuity": "Continuidad",
+  "reviewDramaturgy": "Estructura dramática",
+  "reviewFormat": "Formato",
+  "reviewBlock": "Bloque {p0}"
 }

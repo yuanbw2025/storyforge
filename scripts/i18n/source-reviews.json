@@ -9761,11 +9761,11 @@
       "evidence": [
         {
           "path": "tests/regression/R-I18N-comic-lifecycle.test.ts",
-          "sha256": "2601cfa07c3092863f9f099a6c4d164dbe0706262abc870344cfae86db041343"
+          "sha256": "1045c572e16618450078fe1265e46d3b121f73e3ed90c833a9e8618e697f72fa"
         },
         {
           "path": "tests/regression/R-I18N-comic.test.tsx",
-          "sha256": "b7e082ead53f324b266b7879a2df5126db015aa2473f91467606e9672aeeb323"
+          "sha256": "438bf13392df0a6881a7dd2bd62cf9f515f9aed4967b04fbb6ab093a4ba8a410"
         }
       ]
     },
@@ -9779,11 +9779,11 @@
       "evidence": [
         {
           "path": "tests/regression/R-I18N-comic-lifecycle.test.ts",
-          "sha256": "2601cfa07c3092863f9f099a6c4d164dbe0706262abc870344cfae86db041343"
+          "sha256": "1045c572e16618450078fe1265e46d3b121f73e3ed90c833a9e8618e697f72fa"
         },
         {
           "path": "tests/regression/R-I18N-comic.test.tsx",
-          "sha256": "b7e082ead53f324b266b7879a2df5126db015aa2473f91467606e9672aeeb323"
+          "sha256": "438bf13392df0a6881a7dd2bd62cf9f515f9aed4967b04fbb6ab093a4ba8a410"
         }
       ]
     },
@@ -10977,7 +10977,7 @@
     },
     {
       "file": "src/components/comic/ComicStudio.tsx",
-      "contentHash": "f2be58ee56870a7daad19e514aa3b878c608ed3f6440fab8622db4b54caf50e5",
+      "contentHash": "b11224574d190b1c739717b1a795f2fbfca7148c06f2e7b67cdfb3e901c837ae",
       "literalHash": "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85",
       "count": 1,
       "category": "machine-contract",
@@ -10999,7 +10999,7 @@
     },
     {
       "file": "src/components/motion-drama/MotionDramaStudio.tsx",
-      "contentHash": "a93e352e061e7a525c28141d1383cab009ba6887d99af30abacf74cc8ab7e627",
+      "contentHash": "bed1cae59774f38757ffc5d83d7813b28c72c3cb4b6a3cb4bf2953711126edd7",
       "literalHash": "7159c12469cfff5f5196e61fa12d57ae947980d459b69340fce71896bf21bf71",
       "count": 1,
       "category": "machine-contract",
@@ -11025,7 +11025,7 @@
     },
     {
       "file": "src/components/motion-drama/MotionDramaStudio.tsx",
-      "contentHash": "a93e352e061e7a525c28141d1383cab009ba6887d99af30abacf74cc8ab7e627",
+      "contentHash": "bed1cae59774f38757ffc5d83d7813b28c72c3cb4b6a3cb4bf2953711126edd7",
       "literalHash": "6d944866e954be5fbc10ab2c20139d3260fc1cee569c50e00c8e7eb11fa9b232",
       "count": 1,
       "category": "machine-contract",
@@ -11539,7 +11539,7 @@
     },
     {
       "file": "src/components/motion-drama/MotionDramaStudio.tsx",
-      "contentHash": "a93e352e061e7a525c28141d1383cab009ba6887d99af30abacf74cc8ab7e627",
+      "contentHash": "bed1cae59774f38757ffc5d83d7813b28c72c3cb4b6a3cb4bf2953711126edd7",
       "literalHash": "a2641b9a8fed9bd271ef7207b7a60b26eeeb50debac382e055ed3d8c0082bda1",
       "count": 1,
       "category": "machine-contract",
@@ -11565,7 +11565,7 @@
     },
     {
       "file": "src/components/motion-drama/MotionDramaStudio.tsx",
-      "contentHash": "a93e352e061e7a525c28141d1383cab009ba6887d99af30abacf74cc8ab7e627",
+      "contentHash": "bed1cae59774f38757ffc5d83d7813b28c72c3cb4b6a3cb4bf2953711126edd7",
       "literalHash": "2516d15eebdf803a10e86de174228b5293da4bad0a88c9e4eeb630c683ab16b7",
       "count": 1,
       "category": "machine-contract",

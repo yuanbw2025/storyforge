@@ -792,5 +792,13 @@
   "enumRights": "Usage rights",
   "enumMediaIntegrity": "Media integrity",
   "assetGenerated": "AI-generated",
-  "assetUploaded": "Uploaded by author"
+  "assetUploaded": "Uploaded by author",
+  "sourceAdded": "Added",
+  "sourceRemoved": "Removed",
+  "sourceChanged": "Modified",
+  "sourceReordered": "Order changed",
+  "sourceMissing": "Missing",
+  "reviewPageKey": "Page ID",
+  "reviewPanelKey": "Panel ID",
+  "reviewAssetKey": "Asset ID"
 }

@@ -466,5 +466,6 @@
   "msg_0d23e84af2": "[comic] 页面包含锁定格，必须先解锁",
   "validationFailure": "校验失败，请查看保存的任务详情。",
   "storyboardPrompt": "绘图指令：{p0}",
-  "storyboardNegative": "排除指令：{p0}"
+  "storyboardNegative": "排除指令：{p0}",
+  "importedPanel": "导入格 {p0}"
 }

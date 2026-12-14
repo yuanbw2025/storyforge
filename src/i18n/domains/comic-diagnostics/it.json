@@ -466,5 +466,6 @@
   "msg_0d23e84af2": "[comic] La pagina contiene comic page bloccate, è necessario sbloccarle prima",
   "validationFailure": "Validazione non riuscita. Controlla i dettagli dell’attività salvata.",
   "storyboardPrompt": "Istruzioni per l’immagine: {p0}",
-  "storyboardNegative": "Istruzioni negative: {p0}"
+  "storyboardNegative": "Istruzioni negative: {p0}",
+  "importedPanel": "Vignetta importata {p0}"
 }

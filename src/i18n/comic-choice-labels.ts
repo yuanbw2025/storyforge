@@ -1,5 +1,21 @@
+import type { AdaptationFreshnessReport } from '../lib/adaptation/source-manifest'
+import { screenplayOwnedDiagnosticTextV1 } from './screenplay-diagnostics'
 import type { LangCode } from './catalog'
-import { comicUiTextV1 } from './comic-ui-text'
+import { comicUiTextV1, type ComicUiKeyV1 } from './comic-ui-text'
+
+type SourceChange = AdaptationFreshnessReport['changes'][number]
+const changeLabels = {
+  added: 'sourceAdded', removed: 'sourceRemoved', changed: 'sourceChanged',
+  reordered: 'sourceReordered', missing: 'sourceMissing',
+} as const satisfies Record<SourceChange['kind'], ComicUiKeyV1>
+
+export function comicSourceChangeTextV1(locale: LangCode, change: SourceChange): string {
+  // Only the two synthetic rows carry diagnostics. Unit labels belong to authors.
+  if (change.kind === 'missing' && (change.sourceUnitKey === 'work' || change.sourceUnitKey === 'selection')) {
+    return screenplayOwnedDiagnosticTextV1(locale, change.label)
+  }
+  return `${change.label} · ${comicUiTextV1(locale, changeLabels[change.kind])}`
+}
 
 const labels = (ownedLocale: LangCode): Record<string,string> => ({establish:comicUiTextV1(ownedLocale, 'msg_da34023b4b'),develop:comicUiTextV1(ownedLocale, 'msg_e0ff6ac57a'),reveal:comicUiTextV1(ownedLocale, 'msg_8fc24fdd45'),reaction:comicUiTextV1(ownedLocale, 'msg_ccc8f43267'),turn:comicUiTextV1(ownedLocale, 'msg_1545435365'),climax:comicUiTextV1(ownedLocale, 'msg_24d894eab1'),resolution:comicUiTextV1(ownedLocale, 'msg_16c15f5a54'),transition:comicUiTextV1(ownedLocale, 'msg_b5d8ead366'),none:comicUiTextV1(ownedLocale, 'msg_484d556139'),setup:comicUiTextV1(ownedLocale, 'msg_cfd0d58699'),'reveal-after-turn':comicUiTextV1(ownedLocale, 'msg_83e722c525'),question:comicUiTextV1(ownedLocale, 'msg_63dc59cbe6'),cliffhanger:comicUiTextV1(ownedLocale, 'msg_685f4eae72'),breath:comicUiTextV1(ownedLocale, 'msg_db55995d74'),location:comicUiTextV1(ownedLocale, 'msg_253ac66fb8'),object:comicUiTextV1(ownedLocale, 'msg_bf7991eeee'),motif:comicUiTextV1(ownedLocale, 'msg_eb637cda6e'),film:comicUiTextV1(ownedLocale, 'msg_03a3a327af'),series:comicUiTextV1(ownedLocale, 'msg_cb9a207762'),'short-drama':comicUiTextV1(ownedLocale, 'msg_fc43d4bf61'),act:comicUiTextV1(ownedLocale, 'msg_3d0768967f'),sequence:comicUiTextV1(ownedLocale, 'msg_7679497cde'),episode:comicUiTextV1(ownedLocale, 'msg_5bbadd8f8c'),low:comicUiTextV1(ownedLocale, 'msg_75fc0214e4'),balanced:comicUiTextV1(ownedLocale, 'msg_2588b5b9ba'),high:comicUiTextV1(ownedLocale, 'msg_638668bac9'),contained:comicUiTextV1(ownedLocale, 'msg_14cd13f897'),standard:comicUiTextV1(ownedLocale, 'msg_6bea77acef'),large:comicUiTextV1(ownedLocale, 'msg_8df887998f'),keep:comicUiTextV1(ownedLocale, 'msg_670ec25af8'),cut:comicUiTextV1(ownedLocale, 'msg_baadc69e4d'),merge:comicUiTextV1(ownedLocale, 'msg_b07ece2701'),reorder:comicUiTextV1(ownedLocale, 'msg_7db94c4227'),externalize:comicUiTextV1(ownedLocale, 'msg_e43e403a54'),add:comicUiTextV1(ownedLocale, 'msg_0006d696d8'),cause:comicUiTextV1(ownedLocale, 'msg_f76d864742'),enables:comicUiTextV1(ownedLocale, 'msg_f3d8ba55cf'),prevents:comicUiTextV1(ownedLocale, 'msg_2a366d097b'),motivates:comicUiTextV1(ownedLocale, 'msg_8d72392eda'),reveals:comicUiTextV1(ownedLocale, 'msg_8fc24fdd45'),event:comicUiTextV1(ownedLocale, 'msg_c560201b33'),'character-state':comicUiTextV1(ownedLocale, 'msg_fedb3a0663'),relationship:comicUiTextV1(ownedLocale, 'msg_253aaff19a'),setting:comicUiTextV1(ownedLocale, 'msg_904dd029c7'),constraint:comicUiTextV1(ownedLocale, 'msg_ba0934c977'),theme:comicUiTextV1(ownedLocale, 'msg_788db1cfec'),critical:comicUiTextV1(ownedLocale, 'msg_9059acb498'),major:comicUiTextV1(ownedLocale, 'msg_a8cd9642aa'),minor:comicUiTextV1(ownedLocale, 'msg_91e25f4ddc')})
 const cache: Partial<Record<LangCode,Readonly<Record<string,string>>>> = {}

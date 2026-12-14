@@ -1,5 +1,5 @@
 import { aiProviderAllowsEmptyKey } from '../lib/ai/config-readiness'
-import type { AIConfig } from '../lib/types'
+import type { AIConfig, ScreenplayReviewCategoryV1, ScreenplayReviewSeverityV1 } from '../lib/types'
 import { codexUiTranslator, type CodexUiKey } from './codex-ui'
 import type { LangCode } from './catalog'
 import type { MessageParams } from './types'
@@ -10,6 +10,18 @@ import { translate } from './core'
 import { SCREENPLAY_UI_MESSAGES, screenplayUiTextV1, type ScreenplayUiKeyV1 } from './screenplay-ui-text'
 export { SCREENPLAY_UI_MESSAGES, screenplayUiTextV1 } from './screenplay-ui-text'
 export type { ScreenplayUiKeyV1 } from './screenplay-ui-text'
+
+type ReviewLabel = ScreenplayReviewCategoryV1 | ScreenplayReviewSeverityV1
+const reviewLabels = {
+  grounding: 'reviewGrounding', continuity: 'reviewContinuity',
+  dramaturgy: 'reviewDramaturgy', format: 'reviewFormat',
+  critical: 'msg_9059acb498', major: 'msg_a8cd9642aa', minor: 'msg_91e25f4ddc',
+} as const satisfies Record<ReviewLabel, ScreenplayUiKeyV1>
+
+export function screenplayReviewLabelV1(locale: LangCode, value: ReviewLabel): string {
+  return screenplayUiTextV1(locale, reviewLabels[value])
+}
+
 export interface ScreenplayUiNoticeV1 { readonly kind: 'screenplay-ui-notice'; readonly key: ScreenplayUiKeyV1; readonly params?: MessageParams }
 export const screenplayUiNoticeV1 = (key: ScreenplayUiKeyV1, params?: MessageParams): ScreenplayUiNoticeV1 => ({ kind: 'screenplay-ui-notice', key, params })
 export class ScreenplayUiErrorV1 extends LocalizedDomainError {

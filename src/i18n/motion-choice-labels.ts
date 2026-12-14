@@ -1,6 +1,13 @@
 import type { LangCode } from './catalog'
 import { motionUiTextV1 } from './motion-ui-text'
 const keys={
+  "independent-start": "enum_independent_start",
+  "independent-cut": "enum_independent_cut",
+  "match-cut": "enum_match_cut",
+  "tail-frame-chain": "enum_tail_frame_chain",
+  "multimodal-reference": "enum_multimodal_reference",
+  "image-to-video": "enum_image_to_video",
+  "text-to-video": "enum_text_to_video",
   "animated-comic":"enum_animated_comic",
   "illustrated-motion":"enum_illustrated_motion",
   "hybrid":"enum_hybrid",

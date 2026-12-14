@@ -388,5 +388,10 @@
   "failure": "Der Vorgang ist fehlgeschlagen. Prüfe vor einem neuen Versuch die Aufgabe oder die gespeicherten Daten.",
   "characterResourceKey": "ID der Figurenressource",
   "copySummary": "{p0} (Kopie)",
-  "continuedSummary": "{p0} (Fortsetzung)"
+  "continuedSummary": "{p0} (Fortsetzung)",
+  "reviewGrounding": "Werktreue",
+  "reviewContinuity": "Kontinuität",
+  "reviewDramaturgy": "Dramaturgie",
+  "reviewFormat": "Formatierung",
+  "reviewBlock": "Block {p0}"
 }

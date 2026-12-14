@@ -792,5 +792,13 @@
   "enumRights": "Nutzungsrechte",
   "enumMediaIntegrity": "Medienintegrität",
   "assetGenerated": "KI-generiert",
-  "assetUploaded": "Vom Autor hochgeladen"
+  "assetUploaded": "Vom Autor hochgeladen",
+  "sourceAdded": "Hinzugefügt",
+  "sourceRemoved": "Entfernt",
+  "sourceChanged": "Geändert",
+  "sourceReordered": "Reihenfolge geändert",
+  "sourceMissing": "Fehlt",
+  "reviewPageKey": "Seiten-ID",
+  "reviewPanelKey": "Panel-ID",
+  "reviewAssetKey": "Medien-ID"
 }

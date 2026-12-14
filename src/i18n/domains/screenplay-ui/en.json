@@ -388,5 +388,10 @@
   "failure": "The operation failed. Review the task or saved data before trying again.",
   "characterResourceKey": "Character resource ID",
   "copySummary": "{p0} (copy)",
-  "continuedSummary": "{p0} (continued)"
+  "continuedSummary": "{p0} (continued)",
+  "reviewGrounding": "Source fidelity",
+  "reviewContinuity": "Continuity",
+  "reviewDramaturgy": "Dramatic structure",
+  "reviewFormat": "Formatting",
+  "reviewBlock": "Block {p0}"
 }

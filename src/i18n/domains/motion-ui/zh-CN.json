@@ -599,5 +599,17 @@
   "showcaseQuotedTitle": "《{title}》",
   "showcasePackHeading": "《{title}》生产执行包",
   "showcaseScaleSample": "{scale} · 原创验收样例",
-  "showcaseLoadFailure": "完整执行包加载失败，请重试。"
+  "showcaseLoadFailure": "完整执行包加载失败，请重试。",
+  "enum_independent_start": "独立起镜",
+  "enum_independent_cut": "独立切镜",
+  "enum_match_cut": "匹配剪辑",
+  "enum_tail_frame_chain": "衔接上一镜尾帧",
+  "enum_multimodal_reference": "多模态参考",
+  "enum_image_to_video": "图生视频",
+  "enum_text_to_video": "文生视频",
+  "reviewCategory": "审查类型",
+  "reviewSeverity": "严重程度",
+  "reviewEvidence": "依据",
+  "reviewProblem": "问题",
+  "reviewSuggestion": "建议"
 }

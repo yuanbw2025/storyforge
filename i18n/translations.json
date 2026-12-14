@@ -20189,6 +20189,16 @@
       "Instrucción negativa: {p0}"
     ],
     [
+      "domain:comic-diagnostics",
+      "/importedPanel",
+      "导入格 {p0}",
+      "Imported panel {p0}",
+      "Case importée {p0}",
+      "Importiertes Panel {p0}",
+      "Vignetta importata {p0}",
+      "Viñeta importada {p0}"
+    ],
+    [
       "domain:comic-generation",
       "/msg_da09c2a8f7",
       "逐项提取冻结来源事实，输出非空 JSON 数组。每项字段严格且仅为 {p0}。stableKey 是本候选新建且全数组唯一；kind 只能是 event/character-state/relationship/location/object/motif；statement 是非空字符串；subjectKeys 是不重复的稳定语义 key 数组，可为空，每个 key 必须匹配 ^[A-Za-z0-9][A-Za-z0-9._-]{{0,95}}$，中文人物名要转换为如 linxi 的 ASCII key；sourceUnitKeys 是不重复且非空的数组，只能逐字复制本次“唯一来源单元”，不得引用其它章节、标题或摘要 key；confidence 是 0 到 1 的 JSON 数字。不要输出 certainty、timeAnchor、database id 或其它字段。",
@@ -29397,6 +29407,86 @@
       "Vom Autor hochgeladen",
       "Caricata dall’autore",
       "Subida por el autor"
+    ],
+    [
+      "domain:comic-ui",
+      "/sourceAdded",
+      "已新增",
+      "Added",
+      "Ajouté",
+      "Hinzugefügt",
+      "Aggiunto",
+      "Añadido"
+    ],
+    [
+      "domain:comic-ui",
+      "/sourceRemoved",
+      "已移除",
+      "Removed",
+      "Retiré",
+      "Entfernt",
+      "Rimosso",
+      "Eliminado"
+    ],
+    [
+      "domain:comic-ui",
+      "/sourceChanged",
+      "已修改",
+      "Modified",
+      "Modifié",
+      "Geändert",
+      "Modificato",
+      "Modificado"
+    ],
+    [
+      "domain:comic-ui",
+      "/sourceReordered",
+      "顺序已调整",
+      "Order changed",
+      "Ordre modifié",
+      "Reihenfolge geändert",
+      "Ordine modificato",
+      "Orden modificado"
+    ],
+    [
+      "domain:comic-ui",
+      "/sourceMissing",
+      "缺失",
+      "Missing",
+      "Manquant",
+      "Fehlt",
+      "Mancante",
+      "Falta"
+    ],
+    [
+      "domain:comic-ui",
+      "/reviewPageKey",
+      "页面标识",
+      "Page ID",
+      "Identifiant de page",
+      "Seiten-ID",
+      "ID pagina",
+      "ID de página"
+    ],
+    [
+      "domain:comic-ui",
+      "/reviewPanelKey",
+      "漫画格标识",
+      "Panel ID",
+      "Identifiant de case",
+      "Panel-ID",
+      "ID vignetta",
+      "ID de viñeta"
+    ],
+    [
+      "domain:comic-ui",
+      "/reviewAssetKey",
+      "媒资标识",
+      "Asset ID",
+      "Identifiant de ressource",
+      "Medien-ID",
+      "ID risorsa",
+      "ID de recurso"
     ],
     [
       "domain:community-sharing",
@@ -69767,6 +69857,126 @@
       "Das vollständige Ausführungspaket konnte nicht geladen werden. Versuche es erneut.",
       "Impossibile caricare il pacchetto di esecuzione completo. Riprova.",
       "No se pudo cargar el paquete de ejecución completo. Vuelve a intentarlo."
+    ],
+    [
+      "domain:motion-ui",
+      "/enum_independent_start",
+      "独立起镜",
+      "Opening shot",
+      "Plan d’ouverture",
+      "Eröffnungseinstellung",
+      "Inquadratura iniziale",
+      "Plano inicial"
+    ],
+    [
+      "domain:motion-ui",
+      "/enum_independent_cut",
+      "独立切镜",
+      "Separate shot",
+      "Plan indépendant",
+      "Eigenständige Einstellung",
+      "Inquadratura indipendente",
+      "Plano independiente"
+    ],
+    [
+      "domain:motion-ui",
+      "/enum_match_cut",
+      "匹配剪辑",
+      "Match cut",
+      "Raccord par analogie",
+      "Match Cut",
+      "Raccordo per analogia",
+      "Corte por similitud"
+    ],
+    [
+      "domain:motion-ui",
+      "/enum_tail_frame_chain",
+      "衔接上一镜尾帧",
+      "Continue from the last frame",
+      "Reprendre à la dernière image",
+      "Am letzten Bild anknüpfen",
+      "Riprendi dall’ultimo fotogramma",
+      "Continuar desde el último fotograma"
+    ],
+    [
+      "domain:motion-ui",
+      "/enum_multimodal_reference",
+      "多模态参考",
+      "Multimodal reference",
+      "Référence multimodale",
+      "Multimodale Referenz",
+      "Riferimento multimodale",
+      "Referencia multimodal"
+    ],
+    [
+      "domain:motion-ui",
+      "/enum_image_to_video",
+      "图生视频",
+      "Image to video",
+      "Image vers vidéo",
+      "Bild zu Video",
+      "Da immagine a video",
+      "De imagen a vídeo"
+    ],
+    [
+      "domain:motion-ui",
+      "/enum_text_to_video",
+      "文生视频",
+      "Text to video",
+      "Texte vers vidéo",
+      "Text zu Video",
+      "Da testo a video",
+      "De texto a vídeo"
+    ],
+    [
+      "domain:motion-ui",
+      "/reviewCategory",
+      "审查类型",
+      "Review type",
+      "Type de révision",
+      "Prüfart",
+      "Tipo di revisione",
+      "Tipo de revisión"
+    ],
+    [
+      "domain:motion-ui",
+      "/reviewSeverity",
+      "严重程度",
+      "Severity",
+      "Gravité",
+      "Schweregrad",
+      "Gravità",
+      "Gravedad"
+    ],
+    [
+      "domain:motion-ui",
+      "/reviewEvidence",
+      "依据",
+      "Evidence",
+      "Éléments à l’appui",
+      "Beleg",
+      "Riscontri",
+      "Evidencia"
+    ],
+    [
+      "domain:motion-ui",
+      "/reviewProblem",
+      "问题",
+      "Issue",
+      "Problème",
+      "Problem",
+      "Problema",
+      "Problema"
+    ],
+    [
+      "domain:motion-ui",
+      "/reviewSuggestion",
+      "建议",
+      "Suggestion",
+      "Suggestion",
+      "Vorschlag",
+      "Suggerimento",
+      "Sugerencia"
     ],
     [
       "domain:narrative-brief",
@@ -125011,6 +125221,56 @@
       "{p0} (Fortsetzung)",
       "{p0} (seguito)",
       "{p0} (continuación)"
+    ],
+    [
+      "domain:screenplay-ui",
+      "/reviewGrounding",
+      "原作依据",
+      "Source fidelity",
+      "Fidélité à l’œuvre originale",
+      "Werktreue",
+      "Fedeltà all’opera originale",
+      "Fidelidad a la obra original"
+    ],
+    [
+      "domain:screenplay-ui",
+      "/reviewContinuity",
+      "连续性",
+      "Continuity",
+      "Continuité",
+      "Kontinuität",
+      "Continuità",
+      "Continuidad"
+    ],
+    [
+      "domain:screenplay-ui",
+      "/reviewDramaturgy",
+      "戏剧结构",
+      "Dramatic structure",
+      "Structure dramatique",
+      "Dramaturgie",
+      "Struttura drammatica",
+      "Estructura dramática"
+    ],
+    [
+      "domain:screenplay-ui",
+      "/reviewFormat",
+      "格式",
+      "Formatting",
+      "Mise en forme",
+      "Formatierung",
+      "Formattazione",
+      "Formato"
+    ],
+    [
+      "domain:screenplay-ui",
+      "/reviewBlock",
+      "剧本块 {p0}",
+      "Block {p0}",
+      "Bloc {p0}",
+      "Block {p0}",
+      "Blocco {p0}",
+      "Bloque {p0}"
     ],
     [
       "domain:selection-edit",

@@ -388,5 +388,10 @@
   "failure": "操作未完成，请核对任务或已保存数据后再试。",
   "characterResourceKey": "角色资源标识",
   "copySummary": "{p0}（副本）",
-  "continuedSummary": "{p0}（续）"
+  "continuedSummary": "{p0}（续）",
+  "reviewGrounding": "原作依据",
+  "reviewContinuity": "连续性",
+  "reviewDramaturgy": "戏剧结构",
+  "reviewFormat": "格式",
+  "reviewBlock": "剧本块 {p0}"
 }

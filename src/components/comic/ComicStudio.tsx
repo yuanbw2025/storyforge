@@ -1,6 +1,7 @@
 import { useEditableDefault } from '../../i18n/project-copy-react'
 import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
+import { comicChoiceTextV1, comicSourceChangeTextV1 } from '../../i18n/comic-choice-labels'
 import { comicConfigNoticeV1 } from '../../i18n/comic-ui'
 import { comicOptionTextV1, type ComicUiNoticeV1 } from '../../i18n/comic-ui'
 import { comicDialogNoticeV1 } from '../../i18n/comic-ui'
@@ -405,7 +406,7 @@ export default function ComicStudio({ scope, page }: Props) {
       </div>
     );
 
-  const sourceStatus = <section className="cp-source-status"><div><strong>{adaptation.status==='complete'?comicUiTextV1(getLang(), 'msg_bbf77debdd'):freshness?.status==='changed'?comicUiTextV1(getLang(), 'msg_9bbd8fcfee'):freshness?.status==='missing'?comicUiTextV1(getLang(), 'msg_be5e21cb6b'):comicUiTextV1(getLang(), 'msg_c8e7f92663')}</strong><span>{comicUiTextV1(getLang(), 'msg_2fee58ba8e', { p0: String(adaptation.activeSourceManifestVersion), p1: String(units.length) })}</span></div>{freshness?.changes.length? <details><summary>{comicUiTextV1(getLang(), 'msg_ccb46074b3')}</summary>{freshness.changes.map((c,i)=><p key={i}>{c.label} · {c.kind}</p>)}</details>:null}{adaptation.status==='complete'?<button onClick={()=>void act(()=>reopenAdaptationProductionV1({scope,expectedRevision:adaptation.revision}))}>{comicUiTextV1(getLang(), 'msg_09b03e8aeb')}</button>:freshness?.status==='changed'?<button onClick={()=>void(async()=>{
+  const sourceStatus = <section className="cp-source-status"><div><strong>{adaptation.status==='complete'?comicUiTextV1(getLang(), 'msg_bbf77debdd'):freshness?.status==='changed'?comicUiTextV1(getLang(), 'msg_9bbd8fcfee'):freshness?.status==='missing'?comicUiTextV1(getLang(), 'msg_be5e21cb6b'):comicUiTextV1(getLang(), 'msg_c8e7f92663')}</strong><span>{comicUiTextV1(getLang(), 'msg_2fee58ba8e', { p0: String(adaptation.activeSourceManifestVersion), p1: String(units.length) })}</span></div>{freshness?.changes.length? <details><summary>{comicUiTextV1(getLang(), 'msg_ccb46074b3')}</summary>{freshness.changes.map((c,i)=><p key={i}>{comicSourceChangeTextV1(getLang(), c)}</p>)}</details>:null}{adaptation.status==='complete'?<button onClick={()=>void act(()=>reopenAdaptationProductionV1({scope,expectedRevision:adaptation.revision}))}>{comicUiTextV1(getLang(), 'msg_09b03e8aeb')}</button>:freshness?.status==='changed'?<button onClick={()=>void(async()=>{
 
 await flushPendingEditsV1();if(await dialog.confirm({title:comicDialogNoticeV1('msg_a534edc426'),message:comicDialogNoticeV1('msg_83901e8d0b'),confirmText:comicDialogNoticeV1('msg_8e26a7b7a9')}))await act(()=>resyncAdaptationSource({adaptationProjectId:adaptation.id!,expectedRevision:adaptation.revision}))})()}>{comicUiTextV1(getLang(), 'msg_8e26a7b7a9')}</button>:null}</section>;
   const stageMap:Record<string,ComicProfessionalStageV1[]>={facts:['source-analysis'],causal:['causal-graph'],brief:['adaptation-brief'],decisions:['decision-pass'],script:['script-adaptation'],rhythm:['page-rhythm'],layout:['panel-plan'],lettering:['page-review'],visual:['visual-bible'],references:[],media:['image-request','targeted-repair'],review:['visual-continuity-review','page-review','targeted-repair'],versions:[],preview:[],source:[]};
@@ -1057,7 +1058,7 @@ const ownedRequestLocale=getLang()
                       onClick={() => setSelectedPanelId(panel.id!)}
                     >
                       <span>{index + 1}</span>
-                      <small>{panel.shot.size} · {panel.status === 'locked' ? comicUiTextV1(getLang(), 'msg_ff9872a023') : panel.status === 'reviewed' ? comicUiTextV1(getLang(), 'msg_392b88a4a6') : comicUiTextV1(getLang(), 'msg_2a2fd29bd2')}</small>
+                      <small>{comicChoiceTextV1(getLang(), panel.shot.size)} · {panel.status === 'locked' ? comicUiTextV1(getLang(), 'msg_ff9872a023') : panel.status === 'reviewed' ? comicUiTextV1(getLang(), 'msg_392b88a4a6') : comicUiTextV1(getLang(), 'msg_2a2fd29bd2')}</small>
                       {panel.selectedMediaAssetKey ? <Check /> : <Images />}
                     </button>
                   ))}

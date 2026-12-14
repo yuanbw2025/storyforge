@@ -466,5 +466,6 @@
   "msg_0d23e84af2": "[comic] La página contiene paneles bloqueados, deben desbloquearse primero",
   "validationFailure": "La validación falló. Revisa los detalles de la tarea guardada.",
   "storyboardPrompt": "Instrucción de imagen: {p0}",
-  "storyboardNegative": "Instrucción negativa: {p0}"
+  "storyboardNegative": "Instrucción negativa: {p0}",
+  "importedPanel": "Viñeta importada {p0}"
 }

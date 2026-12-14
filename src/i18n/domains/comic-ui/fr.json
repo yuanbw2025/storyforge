@@ -792,5 +792,13 @@
   "enumRights": "Droits d’utilisation",
   "enumMediaIntegrity": "Intégrité des médias",
   "assetGenerated": "Générée par IA",
-  "assetUploaded": "Importée par l’auteur"
+  "assetUploaded": "Importée par l’auteur",
+  "sourceAdded": "Ajouté",
+  "sourceRemoved": "Retiré",
+  "sourceChanged": "Modifié",
+  "sourceReordered": "Ordre modifié",
+  "sourceMissing": "Manquant",
+  "reviewPageKey": "Identifiant de page",
+  "reviewPanelKey": "Identifiant de case",
+  "reviewAssetKey": "Identifiant de ressource"
 }

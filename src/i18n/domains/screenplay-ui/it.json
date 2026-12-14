@@ -388,5 +388,10 @@
   "failure": "L’operazione non è riuscita. Controlla l’attività o i dati salvati prima di riprovare.",
   "characterResourceKey": "ID della risorsa del personaggio",
   "copySummary": "{p0} (copia)",
-  "continuedSummary": "{p0} (seguito)"
+  "continuedSummary": "{p0} (seguito)",
+  "reviewGrounding": "Fedeltà all’opera originale",
+  "reviewContinuity": "Continuità",
+  "reviewDramaturgy": "Struttura drammatica",
+  "reviewFormat": "Formattazione",
+  "reviewBlock": "Blocco {p0}"
 }

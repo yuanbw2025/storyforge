@@ -466,5 +466,6 @@
   "msg_0d23e84af2": "[comic] La page contient des comic pages verrouillés, il faut d'abord les déverrouiller",
   "validationFailure": "La validation a échoué. Consultez les détails de la tâche enregistrée.",
   "storyboardPrompt": "Consigne d’image : {p0}",
-  "storyboardNegative": "Consigne négative : {p0}"
+  "storyboardNegative": "Consigne négative : {p0}",
+  "importedPanel": "Case importée {p0}"
 }

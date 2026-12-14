@@ -466,5 +466,6 @@
   "msg_0d23e84af2": "[comic] Seite enthält gesperrte Panels und muss zuerst entsperrt werden",
   "validationFailure": "Die Prüfung ist fehlgeschlagen. Prüfe die gespeicherten Aufgabendetails.",
   "storyboardPrompt": "Bildanweisung: {p0}",
-  "storyboardNegative": "Negativanweisung: {p0}"
+  "storyboardNegative": "Negativanweisung: {p0}",
+  "importedPanel": "Importiertes Panel {p0}"
 }

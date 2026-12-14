@@ -466,5 +466,6 @@
   "msg_0d23e84af2": "[comic] Page contains locked panels, must unlock first",
   "validationFailure": "Validation failed. Review the saved task details.",
   "storyboardPrompt": "Image prompt: {p0}",
-  "storyboardNegative": "Negative prompt: {p0}"
+  "storyboardNegative": "Negative prompt: {p0}",
+  "importedPanel": "Imported panel {p0}"
 }

@@ -20,7 +20,13 @@ export const screenplayDiagnosticTextV1 = (locale: LangCode, key: ScreenplayDiag
 /** This channel accepts compiled validator labels, never manuscript fields. */
 export const screenplayDiagnosticLabelV1 = (source: string) => (locale: LangCode): string => {
   const key = sourceKeys.get(source)
-  return key ? screenplayDiagnosticTextV1(locale, key) : source
+  if (key) return screenplayDiagnosticTextV1(locale, key)
+  for (const row of fieldLabels) {
+    const parts = source.match(row.match)
+    if (parts) return screenplayDiagnosticTextV1(locale, row.key,
+      Object.fromEntries(row.params.map((param, index) => [param, parts[index + 1]])))
+  }
+  return source
 }
 export class ScreenplayMessageErrorV1 extends LocalizedDomainError {
   declare readonly key: ScreenplayDiagnosticKeyV1
@@ -45,16 +51,25 @@ const patterns = diagnosticSources.map(([key, source]) => {
   }).join('')
   return { key: key as ScreenplayDiagnosticKeyV1, params, match: new RegExp('^' + escaped + '$') }
 })
+// Only known validator fields may contain a second software label. Other parameters are verbatim.
+const fieldKeys = new Set<ScreenplayDiagnosticKeyV1>(['msg_6bda5c106b', 'msg_447b85fbda'])
+const fieldLabels = patterns.filter(row => fieldKeys.has(row.key))
+const labeledErrors = new Set<ScreenplayDiagnosticKeyV1>(['msg_c57af41d6c'])
+
 export function screenplayOwnedDiagnosticTextV1(locale: LangCode, source: string): string {
   if (locale === 'zh-CN') return source
   const block = source.match(/^(\[[A-Za-z0-9._-]+\] )(.*)$/s)
-  if (block) return block[1] + screenplayOwnedDiagnosticTextV1(locale, block[2])
   const exact = sourceKeys.get(source)
   if (exact) return screenplayDiagnosticTextV1(locale, exact)
   for (const row of patterns) {
+    if (block && !zh[row.key].startsWith(block[1])) continue
     const match = source.match(row.match)
-    if (match) return screenplayDiagnosticTextV1(locale, row.key, Object.fromEntries(row.params.map((key, index) => [key, match[index + 1]])))
+    if (!match) continue
+    const params = Object.fromEntries(row.params.map((key, index) => [key, match[index + 1]]))
+    if (labeledErrors.has(row.key)) params.p0 = screenplayDiagnosticLabelV1(params.p0)(locale)
+    return screenplayDiagnosticTextV1(locale, row.key, params)
   }
+  if (block) return block[1] + screenplayOwnedDiagnosticTextV1(locale, block[2])
   // Unknown original diagnostics stay in the task evidence, not in system UI.
   return screenplayDiagnosticTextV1(locale,'validationFailure')
 }

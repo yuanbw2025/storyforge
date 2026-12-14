@@ -599,5 +599,17 @@
   "showcaseQuotedTitle": "«{title}»",
   "showcasePackHeading": "Paquete de ejecución de «{title}»",
   "showcaseScaleSample": "{scale} · Ejemplo original de validación",
-  "showcaseLoadFailure": "No se pudo cargar el paquete de ejecución completo. Vuelve a intentarlo."
+  "showcaseLoadFailure": "No se pudo cargar el paquete de ejecución completo. Vuelve a intentarlo.",
+  "enum_independent_start": "Plano inicial",
+  "enum_independent_cut": "Plano independiente",
+  "enum_match_cut": "Corte por similitud",
+  "enum_tail_frame_chain": "Continuar desde el último fotograma",
+  "enum_multimodal_reference": "Referencia multimodal",
+  "enum_image_to_video": "De imagen a vídeo",
+  "enum_text_to_video": "De texto a vídeo",
+  "reviewCategory": "Tipo de revisión",
+  "reviewSeverity": "Gravedad",
+  "reviewEvidence": "Evidencia",
+  "reviewProblem": "Problema",
+  "reviewSuggestion": "Sugerencia"
 }

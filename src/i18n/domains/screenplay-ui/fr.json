@@ -388,5 +388,10 @@
   "failure": "L’opération a échoué. Vérifiez la tâche ou les données enregistrées avant de réessayer.",
   "characterResourceKey": "Identifiant de ressource du personnage",
   "copySummary": "{p0} (copie)",
-  "continuedSummary": "{p0} (suite)"
+  "continuedSummary": "{p0} (suite)",
+  "reviewGrounding": "Fidélité à l’œuvre originale",
+  "reviewContinuity": "Continuité",
+  "reviewDramaturgy": "Structure dramatique",
+  "reviewFormat": "Mise en forme",
+  "reviewBlock": "Bloc {p0}"
 }

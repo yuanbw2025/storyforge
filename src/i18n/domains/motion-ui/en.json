@@ -599,5 +599,17 @@
   "showcaseQuotedTitle": "“{title}”",
   "showcasePackHeading": "“{title}” production execution pack",
   "showcaseScaleSample": "{scale} · Original acceptance example",
-  "showcaseLoadFailure": "The complete execution pack could not be loaded. Try again."
+  "showcaseLoadFailure": "The complete execution pack could not be loaded. Try again.",
+  "enum_independent_start": "Opening shot",
+  "enum_independent_cut": "Separate shot",
+  "enum_match_cut": "Match cut",
+  "enum_tail_frame_chain": "Continue from the last frame",
+  "enum_multimodal_reference": "Multimodal reference",
+  "enum_image_to_video": "Image to video",
+  "enum_text_to_video": "Text to video",
+  "reviewCategory": "Review type",
+  "reviewSeverity": "Severity",
+  "reviewEvidence": "Evidence",
+  "reviewProblem": "Issue",
+  "reviewSuggestion": "Suggestion"
 }

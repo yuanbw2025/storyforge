@@ -599,5 +599,17 @@
   "showcaseQuotedTitle": "«{title}»",
   "showcasePackHeading": "Pacchetto di esecuzione di «{title}»",
   "showcaseScaleSample": "{scale} · Esempio originale di validazione",
-  "showcaseLoadFailure": "Impossibile caricare il pacchetto di esecuzione completo. Riprova."
+  "showcaseLoadFailure": "Impossibile caricare il pacchetto di esecuzione completo. Riprova.",
+  "enum_independent_start": "Inquadratura iniziale",
+  "enum_independent_cut": "Inquadratura indipendente",
+  "enum_match_cut": "Raccordo per analogia",
+  "enum_tail_frame_chain": "Riprendi dall’ultimo fotogramma",
+  "enum_multimodal_reference": "Riferimento multimodale",
+  "enum_image_to_video": "Da immagine a video",
+  "enum_text_to_video": "Da testo a video",
+  "reviewCategory": "Tipo di revisione",
+  "reviewSeverity": "Gravità",
+  "reviewEvidence": "Riscontri",
+  "reviewProblem": "Problema",
+  "reviewSuggestion": "Suggerimento"
 }

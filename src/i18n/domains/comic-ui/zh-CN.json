@@ -792,5 +792,13 @@
   "enumRights": "使用权利",
   "enumMediaIntegrity": "媒资完整性",
   "assetGenerated": "AI 生成",
-  "assetUploaded": "作者上传"
+  "assetUploaded": "作者上传",
+  "sourceAdded": "已新增",
+  "sourceRemoved": "已移除",
+  "sourceChanged": "已修改",
+  "sourceReordered": "顺序已调整",
+  "sourceMissing": "缺失",
+  "reviewPageKey": "页面标识",
+  "reviewPanelKey": "漫画格标识",
+  "reviewAssetKey": "媒资标识"
 }

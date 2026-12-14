@@ -20,7 +20,13 @@ export const comicDiagnosticTextV1 = (locale: LangCode, key: ComicDiagnosticKeyV
 /** This channel accepts compiled validator labels, never manuscript fields. */
 export const comicDiagnosticLabelV1 = (source: string) => (locale: LangCode): string => {
   const key = sourceKeys.get(source)
-  return key ? comicDiagnosticTextV1(locale, key) : source
+  if (key) return comicDiagnosticTextV1(locale, key)
+  for (const row of fieldLabels) {
+    const parts = source.match(row.match)
+    if (parts) return comicDiagnosticTextV1(locale, row.key,
+      Object.fromEntries(row.params.map((param, index) => [param, parts[index + 1]])))
+  }
+  return source
 }
 export class ComicMessageErrorV1 extends LocalizedDomainError {
   declare readonly key: ComicDiagnosticKeyV1
@@ -45,16 +51,25 @@ const patterns = diagnosticSources.map(([key, source]) => {
   }).join('')
   return { key: key as ComicDiagnosticKeyV1, params, match: new RegExp('^' + escaped + '$') }
 })
+// Only known validator fields may contain a second software label. Other parameters are verbatim.
+const fieldKeys = new Set<ComicDiagnosticKeyV1>(['msg_cde4fc19a9', 'msg_0f35c5592c', 'msg_3300a0acf9', 'msg_df288c4bbd', 'msg_f39a4df609', 'msg_f7af05c755', 'importedPanel'])
+const fieldLabels = patterns.filter(row => fieldKeys.has(row.key))
+const labeledErrors = new Set<ComicDiagnosticKeyV1>(['msg_3a33cf7fa1', 'msg_2ebcb5c710', 'msg_b9828e2993'])
+
 export function comicOwnedDiagnosticTextV1(locale: LangCode, source: string): string {
   if (locale === 'zh-CN') return source
   const block = source.match(/^(\[[A-Za-z0-9._-]+\] )(.*)$/s)
-  if (block) return block[1] + comicOwnedDiagnosticTextV1(locale, block[2])
   const exact = sourceKeys.get(source)
   if (exact) return comicDiagnosticTextV1(locale, exact)
   for (const row of patterns) {
+    if (block && !zh[row.key].startsWith(block[1])) continue
     const match = source.match(row.match)
-    if (match) return comicDiagnosticTextV1(locale, row.key, Object.fromEntries(row.params.map((key, index) => [key, match[index + 1]])))
+    if (!match) continue
+    const params = Object.fromEntries(row.params.map((key, index) => [key, match[index + 1]]))
+    if (labeledErrors.has(row.key)) params.p0 = comicDiagnosticLabelV1(params.p0)(locale)
+    return comicDiagnosticTextV1(locale, row.key, params)
   }
+  if (block) return block[1] + comicOwnedDiagnosticTextV1(locale, block[2])
   // Unknown original diagnostics stay in the task evidence, not in system UI.
   return comicDiagnosticTextV1(locale,'validationFailure')
 }

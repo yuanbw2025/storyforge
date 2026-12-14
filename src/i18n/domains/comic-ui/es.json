@@ -792,5 +792,13 @@
   "enumRights": "Derechos de uso",
   "enumMediaIntegrity": "Integridad de los medios",
   "assetGenerated": "Generada por IA",
-  "assetUploaded": "Subida por el autor"
+  "assetUploaded": "Subida por el autor",
+  "sourceAdded": "Añadido",
+  "sourceRemoved": "Eliminado",
+  "sourceChanged": "Modificado",
+  "sourceReordered": "Orden modificado",
+  "sourceMissing": "Falta",
+  "reviewPageKey": "ID de página",
+  "reviewPanelKey": "ID de viñeta",
+  "reviewAssetKey": "ID de recurso"
 }
