@@ -1,3 +1,4 @@
+import { readOnlyCandidateMessageV1 } from '../../i18n/master-message-presentation'
 import type { AgentEvent } from '../types'
 import { assertAgentSkillExecutionBindingV1 } from './execution-binding'
 import { getAgentSkillV1 } from './skill-registry'
@@ -21,6 +22,6 @@ export function legacyCandidateVersionWarningV1(event: AgentEvent): string | nul
 export function projectLegacyCandidateVersionHistoryV1(events: AgentEvent[]): AgentEvent[] {
   return events.map(event => {
     const warning = legacyCandidateVersionWarningV1(event)
-    return warning ? { ...event, kind: 'message', role: 'assistant', content: `【${warning}】\n${event.content}` } : event
+    return warning ? readOnlyCandidateMessageV1(event, 'version') : event
   })
 }

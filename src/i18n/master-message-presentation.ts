@@ -29,6 +29,7 @@ export interface MasterSystemMessagePartV1 { key: MasterSystemMessageKeyV1; para
 // Only software-owned result templates can be projected. The original receipt,
 // author values and unsourced messages are never searched for matching words.
 const RESULT_SCHEMAS = {
+  '/source_ecf9dd5dd3c49f81898a3f75': {},
   '/source_b5faa4096752d13d86f31e08': {},
   '/source_3f70c48b92af379492bb9a30': {},
   '/source_ad0172013f0275934b04aa6e': {},
@@ -103,6 +104,7 @@ function parts(value: unknown): OwnedPart[] | undefined {
 function renderResult(locale: LangCode, key: ResultKey, values: MessageParams): string {
   const copy = readPreparedProjectCopy(locale)
   switch (key) {
+    case '/source_ecf9dd5dd3c49f81898a3f75': return copy.text('/source_ecf9dd5dd3c49f81898a3f75')
     case '/source_b5faa4096752d13d86f31e08': return copy.text('/source_b5faa4096752d13d86f31e08')
     case '/source_3f70c48b92af379492bb9a30': return copy.text('/source_3f70c48b92af379492bb9a30')
     case '/source_ad0172013f0275934b04aa6e': return copy.text('/source_ad0172013f0275934b04aa6e')
@@ -201,7 +203,29 @@ export function projectOwnedMasterMessageV1(event: Pick<AgentEvent, 'kind' | 'ro
   return render(locale, envelope.parts)
 }
 
+// Only the existing history checks may mark a display copy. Nothing is added to
+// the original event, its serialized payload or the text sent to a model.
+export const CANDIDATE_BODY_PARAMETER = 'candidateBody'
+const historyNotices = new WeakMap<object, { reason: 'version' | 'imported'; id?: number }>()
+
+export function readOnlyCandidateMessageV1(event: AgentEvent, reason: 'version' | 'imported'): AgentEvent {
+  const view: AgentEvent = { ...event, kind: 'message', role: 'assistant' }
+  historyNotices.set(view, { reason, id: event.id })
+  return view
+}
+
 export function masterMessageViewV1(locale: LangCode, event: Pick<AgentEvent, 'kind' | 'role' | 'content' | 'payload'>): { body: string; original: boolean; diagnostic?: string; chunks?: MessagePart[][] } {
+  const notice = historyNotices.get(event)
+  if (notice && event.kind === 'message' && event.role === 'assistant') {
+    const copy = readPreparedProjectCopy(locale)
+    const heading = notice.reason === 'version'
+      ? '【' + copy.text('/source_c8c4087858ebf2124b5deb04', { p0: notice.id ?? displayMasterUI(locale, 'unknownValue') }) + '】\n'
+      : copy.text('/source_b6a21c55b0d3ed2bfc843709', { p0: '' })
+    return { body: heading + event.content, original: false, chunks: [[
+      { kind: 'literal', text: heading },
+      { kind: 'parameter', name: CANDIDATE_BODY_PARAMETER, text: event.content },
+    ]] }
+  }
   let owned = false
   if (event.kind === 'message' && event.role !== 'user') {
     try { const payload: unknown = JSON.parse(event.payload); owned = record(payload) && Object.prototype.hasOwnProperty.call(payload, 'ownedText') } catch { /* Unrecognized original history. */ }

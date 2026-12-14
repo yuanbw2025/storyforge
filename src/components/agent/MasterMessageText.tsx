@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import { useTranslation } from '../../i18n'
 import { masterUITranslator } from '../../i18n/master-ui'
-import type { masterMessageViewV1 } from '../../i18n/master-message-presentation'
+import { CANDIDATE_BODY_PARAMETER, type masterMessageViewV1 } from '../../i18n/master-message-presentation'
 import MasterFailure from './MasterFailure'
 
 /** Only a validated owned-message projection supplies parameter chunks.
@@ -14,6 +14,7 @@ export default function MasterMessageText({ view }: { view: ReturnType<typeof ma
   return <div className="whitespace-pre-wrap break-words">{view.chunks.map((chunk, index) => <Fragment key={index}>
     {index > 0 ? ' ' : ''}{chunk.map((part, at) => part.kind === 'parameter' && part.name === 'diagnostic'
       ? <details key={at}><summary>{t('systemOriginalDiagnostic')}</summary><pre className="whitespace-pre-wrap break-words" data-i18n-original-diagnostic="master-event">{part.text}</pre></details>
+      : part.kind === 'parameter' && part.name === CANDIDATE_BODY_PARAMETER ? <span key={at} data-i18n-original-content="candidate-body">{part.text}</span>
       : part.kind === 'parameter' && part.name === 'summary' ? <span key={at} data-i18n-original-content="model-plan-summary">{part.text}</span> : part.text)}
   </Fragment>)}</div>
 }

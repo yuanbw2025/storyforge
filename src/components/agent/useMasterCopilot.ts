@@ -1155,7 +1155,7 @@ export function useMasterCopilot(input: {
     if(!scopeOwner)return
     setBusy(true);setError(null)
     try {
-      await endWorldviewMasterRunV2({scope:workspaceScope,conversationId,worldGroupId,...expected})
+      await endWorldviewMasterRunV2({scope:workspaceScope,conversationId,worldGroupId,...expected,locale:getLang()})
       if(activeCandidateScope.current===scopeKey){setRecoveryAvailable(false);setEndableWorldviewRun(null)}
     } catch(cause) {
       if(activeCandidateScope.current===scopeKey)setError({ message: errorMessage(cause), cause })

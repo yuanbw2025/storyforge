@@ -1,3 +1,5 @@
+import type { LangCode } from '../../../i18n/catalog'
+import { ownedMasterMessageV1, readOnlyCandidateMessageV1 } from '../../../i18n/master-message-presentation'
 import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie from 'dexie'
@@ -911,7 +913,7 @@ export async function findEndableWorldviewRunV2(input:{scope:WorkspaceScope;conv
 /** An explicit author end is metadata-only. The same ifAvailable target lock
  * proves no other page is still dispatching; CAS prevents cancelling changed work.
  * Full sources/raw/drafts/receipts stay untouched, including unknown requests. */
-export async function endWorldviewMasterRunV2(input:{scope:WorkspaceScope;runId:number;conversationId:number;
+export async function endWorldviewMasterRunV2(input:{scope:WorkspaceScope;runId:number;conversationId:number;locale:LangCode;
   worldGroupId:number|null;expectedLastSequence:number}):Promise<AgentRunSnapshotV1> {
   const before=await readAgentRunV1(input.scope,input.runId)
   if(isWorldviewImportedHistoryV2(before))throw new SfProjectCopyError("/source_a86cea274b98871ccd4f6d6f", '导入的冻结世界基座历史只读；不能结束或重新授权旧运行。')
@@ -933,7 +935,10 @@ export async function endWorldviewMasterRunV2(input:{scope:WorkspaceScope;runId:
         ||Object.values(snapshot.projection.steps).some(step=>step.adoptionHash))throw new SfProjectCopyError("/source_1a09aa5c0eca1f706e291f45", '原任务已推进或停止，未结束新的工作；请刷新后重新确认。')
       snapshot=await appendPrivilegedAgentRunEventInTransactionV1(snapshot,localEvent(snapshot,'run.cancelled',{reason:'author-ended-worldview-field-v2'}))
       await appendAgentEvent({scope:input.scope,projectId:input.scope.projectId,conversationId:input.conversationId,durableRunId:input.runId,
-        kind:'message',role:'assistant',content:'作者已明确结束此未完成任务；原答和记录保留，未知请求未重发。',payload:{type:'worldview-field-author-ended-v2',runId:input.runId}})
+        kind: 'message', role: 'assistant',
+        ...ownedMasterMessageV1(input.locale, [{ key: '/source_ecf9dd5dd3c49f81898a3f75', params: {} }],
+          { type: 'worldview-field-author-ended-v2', runId: input.runId }),
+      })
       return snapshot
     })))
 }
@@ -968,7 +973,7 @@ export async function projectWorldviewImportedHistoryV2(scope:WorkspaceScope|und
       try {const snapshot=await readAgentRunV1(scope,event.durableRunId);imported.set(event.durableRunId,isWorldviewImportedHistoryV2(snapshot))}
       catch {imported.set(event.durableRunId,true)}
     }
-    result.push(imported.get(event.durableRunId)?{...event,kind:'message',role:'assistant',content:`【冻结历史候选，仅可查看；需要执行时请明确开始新任务】\n${event.content}`}:event)
+    result.push(imported.get(event.durableRunId) ? readOnlyCandidateMessageV1(event, 'imported') : event)
   }
   return result
 }

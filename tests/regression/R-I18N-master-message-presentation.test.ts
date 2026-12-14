@@ -1,10 +1,30 @@
 import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { expect, it } from 'vitest'
-import { ownedMasterMessageV1, projectOwnedMasterMessageV1, masterMessageViewV1, MASTER_SYSTEM_MESSAGE_KEYS_V1 } from '../../src/i18n/master-message-presentation'
+import { readOnlyCandidateMessageV1, ownedMasterMessageV1, projectOwnedMasterMessageV1, masterMessageViewV1, MASTER_SYSTEM_MESSAGE_KEYS_V1 } from '../../src/i18n/master-message-presentation'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { displayMasterUI } from '../../src/i18n/master-ui'
 import type { AgentEvent } from '../../src/lib/types/agent-session'
 import legacy from '../fixtures/i18n/master-system-messages-legacy-v1.json'
+
+it('localizes only the temporary history notice and preserves candidate bytes and payload', async () => {
+  const record = { id: 42, kind: 'candidate', role: 'assistant', content: '  原稿\n{p0} & résultat  ', payload: '{"version":1}' } as AgentEvent
+  const before = JSON.stringify(record)
+  const history = (['version', 'imported'] as const).map(reason => readOnlyCandidateMessageV1(record, reason))
+  for (const locale of SUPPORTED_LOCALES) {
+    await prepareProjectCopyLocale(locale)
+    for (const item of history) {
+      const view = masterMessageViewV1(locale, item)
+      expect(view.body.endsWith(record.content)).toBe(true)
+      expect(view.chunks?.[0][1]?.text).toBe(record.content)
+      expect(item.payload).toBe(record.payload)
+      const heading = view.body.slice(0, -record.content.length)
+      expect(heading.trim()).not.toBe('')
+      if (locale !== 'zh-CN') expect(heading).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+      expect(masterMessageViewV1(locale, { ...item }).body).toBe(record.content)
+    }
+  }
+  expect(JSON.stringify(record)).toBe(before)
+}, 15_000)
 
 it('re-renders only verified software feedback and leaves names and receipt data exact', async () => {
   await prepareProjectCopyLocale('zh-CN')

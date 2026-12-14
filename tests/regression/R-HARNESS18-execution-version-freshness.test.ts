@@ -1,3 +1,4 @@
+import { masterMessageViewV1 } from '../../src/i18n/master-message-presentation'
 import type { MasterAgentDurableDependenciesV1 } from '../../src/lib/agent/run/master-durable'
 import type { ExecutedMasterCandidate } from '../../src/lib/agent/orchestrator'
 import { legacyAgentToolsV22 } from '../helpers/legacy-agent-tools-v22'
@@ -208,8 +209,8 @@ describe.sequential('R-HARNESS18 · Skill、Prompt 与 Tool 执行版本绑定',
     await expect(recoverLongformPhaseHandoffV1(scope, conversationId)).resolves.toBeUndefined()
     const [history] = await projectWorldviewImportedHistoryV2(scope, [before])
     expect(history.kind).toBe('message')
-    expect(history.content).toContain('仅供查看和复制')
-    expect(history.content).toContain(before.content)
+    expect(masterMessageViewV1('zh-CN', history).body).toContain('仅供查看和复制')
+    expect(history.content).toBe(before.content)
     expect(history.payload).toBe(before.payload)
     expect(await db.agentEvents.get(before.id!)).toEqual(before)
     expect(await db.agentRunEvents.count()).toBe(eventCount)

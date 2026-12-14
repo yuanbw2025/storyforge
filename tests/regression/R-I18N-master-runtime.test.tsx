@@ -7,7 +7,7 @@ import { useTranslation, changeLanguage, setLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { displayMasterUI } from '../../src/i18n/master-ui'
 import { MasterUIErrorV1, MASTER_RUNTIME_GUARD_LEGACY_V1 } from '../../src/i18n/master-ui-errors'
-import { ownedMasterMessageV1, masterMessageViewV1, projectOwnedMasterMessageV1, MASTER_SYSTEM_MESSAGE_KEYS_V1 } from '../../src/i18n/master-message-presentation'
+import { readOnlyCandidateMessageV1, ownedMasterMessageV1, masterMessageViewV1, projectOwnedMasterMessageV1, MASTER_SYSTEM_MESSAGE_KEYS_V1 } from '../../src/i18n/master-message-presentation'
 import { masterBudgetMessagePartsV1 } from '../../src/i18n/master-budget-messages'
 import { MASTER_MESSAGE_FIXTURE_PARAMS } from '../helpers/master-message-cases'
 import MasterMessageText from '../../src/components/agent/MasterMessageText'
@@ -111,13 +111,18 @@ it.each(SUPPORTED_LOCALES)('%s preserves real budget counters and distinguishes 
 
 it.each(SUPPORTED_LOCALES)('%s keeps open diagnostic details, exact original leaves and the same stored event across live switching', async locale => {
   const original = 'Model 原文\r\n{summary}<script>not executed</script>', diagnostic = 'Exact 原始诊断\r\n{value}  '
-  const events = [stored(ownedMasterMessageV1('zh-CN', [{ key: 'systemPlanExecuting', params: { summary: original, count: 2 } }])), stored(ownedMasterMessageV1('zh-CN', [{ key: 'systemRunIncomplete', params: { diagnostic } }]))], before = JSON.stringify(events)
+  const events = [
+    stored(ownedMasterMessageV1('zh-CN', [{ key: 'systemPlanExecuting', params: { summary: original, count: 2 } }])),
+    stored(ownedMasterMessageV1('zh-CN', [{ key: 'systemRunIncomplete', params: { diagnostic } }])),
+    readOnlyCandidateMessageV1({ kind: 'candidate', content: original, payload: '{}' } as AgentEvent, 'imported'),
+  ], before = JSON.stringify(events)
   function Harness() { const { lang } = useTranslation(); return <>{events.map((event, index) => <MasterMessageText key={index} view={masterMessageViewV1(lang, event)} />)}</> }
   await act(async () => root.render(<Harness />))
   const details = host.querySelector('details')!; expect(details.open).toBe(false); details.open = true
   await act(async () => { await changeLanguage(locale) })
   expect(host.querySelector('details')).toBe(details); expect(details.open).toBe(true)
   expect(host.querySelector('[data-i18n-original-content=model-plan-summary]')?.textContent).toBe(original)
+  expect(host.querySelector('[data-i18n-original-content=candidate-body]')?.textContent).toBe(original)
   expect(host.querySelector('[data-i18n-original-diagnostic=master-event]')?.textContent).toBe(diagnostic)
   expect(host.querySelector('script')).toBeNull()
   expect(masterMessageViewV1(locale, events[1]).body).not.toContain(diagnostic)
