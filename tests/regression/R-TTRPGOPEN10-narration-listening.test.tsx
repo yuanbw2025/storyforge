@@ -1,3 +1,4 @@
+import { productProductionText } from '../../src/i18n/product-production'
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -6,7 +7,7 @@ import Player from '../../src/components/ttrpg/TtrpgOpenAudioPlayer'
 import { readTtrpgNarrationRateV1, saveTtrpgNarrationRateV1, readTtrpgNarratorVoiceV1, saveTtrpgNarratorVoiceV1 } from '../../src/lib/ttrpg/narration-listening-preferences'
 import { changeLanguage } from '../../src/i18n'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
 let root: Root, host: HTMLDivElement
 beforeEach(() => {
   localStorage.clear(); host = document.createElement('div'); document.body.append(host); root = createRoot(host)
@@ -92,7 +93,7 @@ it('invalid stored values fall back safely and a safety pause or unmount stops t
 
 it('changes fixed voice captions with the setting while retaining native sample, identity, rate and saved preference', async () => {
   const originalUrl = location.href
-  history.replaceState(null, '', '/?i18nPreview=1')
+  history.replaceState(null, '', '/')
   try {
     await changeLanguage('en')
     saveTtrpgNarratorVoiceV1('qwen.serena'); saveTtrpgNarrationRateV1(0.8)
@@ -103,7 +104,12 @@ it('changes fixed voice captions with the setting while retaining native sample,
     expect(options()).toEqual(['Calm, steady male voice · Uncle_Fu', 'Soft female voice · Serena', 'Basic Chinese narration · Melo'])
     await act(async () => { await changeLanguage('fr') })
     expect(options()).toEqual(['Voix masculine calme et posée · Uncle_Fu', 'Voix féminine douce · Serena', 'Voix de narration chinoise de base · Melo'])
-    expect(voice.value).toBe('qwen.serena'); expect(host.querySelector('audio')).toBe(audio)
+    for (const locale of ['fr', 'de', 'it', 'es', 'zh-CN', 'en'] as const) {
+      if (locale !== 'fr') await act(async () => { await changeLanguage(locale) })
+      expect(host.textContent).toContain(productProductionText(locale, 'narrationSampleLanguage'))
+      expect(voice.value).toBe('qwen.serena')
+      expect(host.querySelector('audio')).toBe(audio)
+    }
     expect(audio.src).toBe(src); expect(audio.playbackRate).toBe(0.8)
     expect(localStorage.getItem('storyforge:ttrpg:narration-listening:v1')).toBe(saved)
   } finally {

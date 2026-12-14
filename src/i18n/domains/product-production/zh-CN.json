@@ -1724,5 +1724,6 @@
   "mediaMusicTrack": "背景音乐",
   "mediaAmbientTrack": "环境音",
   "mediaEffectTrack": "音效",
-  "mediaVoiceTrack": "配音"
+  "mediaVoiceTrack": "配音",
+  "narrationSampleLanguage": "试听录音使用普通话。"
 }

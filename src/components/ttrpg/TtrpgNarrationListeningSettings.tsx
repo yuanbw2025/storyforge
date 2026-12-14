@@ -1,3 +1,4 @@
+import { productProductionText } from '../../i18n/product-production'
 import { ProjectCopyText as SfProjectCopyText2 } from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
@@ -35,7 +36,7 @@ export default function TtrpgNarrationListeningSettings({ paused = false }: { pa
   }, [])
   return <section className="sf-open-table-card" data-testid="ttrpg-narration-listening-settings">
     <h3><SfProjectMessage id="/source_c87515ca6eaf866334fb8452" /></h3>
-    <p><SfProjectMessage id="/source_575fab55f10f9f5f7939ea39" /></p>
+    <p>{productProductionText(lang, 'narrationSampleLanguage')} <SfProjectMessage id="/source_575fab55f10f9f5f7939ea39" /></p>
     <label><SfProjectMessage id="/source_ec689dfcba05f7af1d77f0b5" params={{p0: (<select aria-label={sfProjectCopy.text("/source_4b210c484e7145339d80fa00")} value={rate} onChange={event => {
       setError(saveTtrpgNarrationRateV1(Number(event.target.value)) ? '' : new SfProjectCopyText2("/source_e2a785e9c8d0a971812108d6", '浏览器暂不能保存设置，请检查存储权限。'))
     }}>{TTRPG_NARRATION_RATES_V1.map(value => <option key={value} value={value}><SfProjectMessage id="/source_d96971883872e0cfc78e9c94" params={{p0: (value.toFixed(2)), p1: (value === 0.9 ? getSfHelperCopy().text("/source_8ffd6a25b8ac23fd7d72b1f8") : value === 1 ? getSfHelperCopy().text("/source_aa8a7fc9d54771b917997210") : '')}} /></option>)}</select>)}} /></label>

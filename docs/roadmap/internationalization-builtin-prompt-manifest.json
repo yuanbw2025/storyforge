@@ -30292,7 +30292,7 @@
     },
     {
       "path": "src/i18n/domains/prompt-library/zh-CN.json",
-      "sha256": "6dcb9b1bc37c68818a60999cb336580338e12f7944870ab868a216e745a29754"
+      "sha256": "53d9bdafc80ab7ee8ae5fcde1553b3c6f2071aaacc1c61ddb47aee833d5b2eb7"
     },
     {
       "path": "src/i18n/domains/prompt-library/en.json",
@@ -30396,7 +30396,7 @@
     },
     {
       "path": "i18n/translations.json",
-      "sha256": "35efbaf5a959dfaea582401ab3ef296ab618b22a5a46cf5dddee869ff1e9dde6"
+      "sha256": "d8fa53ec031dba5f2ca749a265076502536253fc7d90c7dffbeeb479f24600f0"
     }
   ],
   "generatorHash": "b1284c40f3e02a431ccc4b6bde521584be957ce7e812cb54a9d068383279badc"

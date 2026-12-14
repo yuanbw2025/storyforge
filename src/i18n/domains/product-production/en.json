@@ -1725,5 +1725,6 @@
   "mediaMusicTrack": "Background music",
   "mediaAmbientTrack": "Ambient sound",
   "mediaEffectTrack": "Sound effect",
-  "mediaVoiceTrack": "Voice-over"
+  "mediaVoiceTrack": "Voice-over",
+  "narrationSampleLanguage": "The voice samples are in Mandarin Chinese."
 }

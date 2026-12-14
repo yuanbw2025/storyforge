@@ -175,6 +175,7 @@ export default function PromptParametersEditor({ parameters, onChange, readOnly 
                     value={p.min ?? ''}
                     onChange={e => updateParam(idx, { min: e.target.value ? Number(e.target.value) : undefined })}
                     readOnly={readOnly}
+                    aria-label={pt('min')}
                     placeholder={pt('min')}
                     className="min-w-0 px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
                   />
@@ -183,6 +184,7 @@ export default function PromptParametersEditor({ parameters, onChange, readOnly 
                     value={p.max ?? ''}
                     onChange={e => updateParam(idx, { max: e.target.value ? Number(e.target.value) : undefined })}
                     readOnly={readOnly}
+                    aria-label={pt('max')}
                     placeholder={pt('max')}
                     className="min-w-0 px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
                   />
@@ -191,6 +193,7 @@ export default function PromptParametersEditor({ parameters, onChange, readOnly 
                     value={p.step ?? ''}
                     onChange={e => updateParam(idx, { step: e.target.value ? Number(e.target.value) : undefined })}
                     readOnly={readOnly}
+                    aria-label={pt('step')}
                     placeholder={pt('step')}
                     className="min-w-0 px-2 py-1 bg-bg-surface border border-border rounded text-xs text-text-primary focus:outline-none focus:border-accent"
                   />

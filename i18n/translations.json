@@ -104287,6 +104287,16 @@
       "Doblaje"
     ],
     [
+      "domain:product-production",
+      "/narrationSampleLanguage",
+      "试听录音使用普通话。",
+      "The voice samples are in Mandarin Chinese.",
+      "Les extraits audio sont en chinois mandarin.",
+      "Die Hörproben sind auf Mandarin.",
+      "I campioni vocali sono in cinese mandarino.",
+      "Las muestras de voz están en chino mandarín."
+    ],
+    [
       "domain:prompt-execution",
       "/authorRequest",
       "【作者本轮明确要求】\n{instruction}",
@@ -104749,7 +104759,7 @@
     [
       "domain:prompt-library",
       "/systemPrompt",
-      "System Prompt",
+      "系统提示词",
       "System prompt",
       "Instruction système",
       "Systemanweisung",
@@ -105029,7 +105039,7 @@
     [
       "domain:prompt-library",
       "/min",
-      "min",
+      "最小值",
       "minimum",
       "minimum",
       "Minimum",
@@ -105039,7 +105049,7 @@
     [
       "domain:prompt-library",
       "/max",
-      "max",
+      "最大值",
       "maximum",
       "maximum",
       "Maximum",
@@ -105049,7 +105059,7 @@
     [
       "domain:prompt-library",
       "/step",
-      "step",
+      "步长",
       "step",
       "pas",
       "Schrittweite",
@@ -105469,7 +105479,7 @@
     [
       "domain:prompt-library",
       "/previewSystem",
-      "🛠 SYSTEM",
+      "🛠 系统",
       "🛠 System",
       "🛠 Système",
       "🛠 System",
@@ -105479,7 +105489,7 @@
     [
       "domain:prompt-library",
       "/previewUser",
-      "💬 USER",
+      "💬 用户",
       "💬 User",
       "💬 Utilisateur",
       "💬 Nutzer",

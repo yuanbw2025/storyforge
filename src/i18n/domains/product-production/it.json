@@ -1725,5 +1725,6 @@
   "mediaMusicTrack": "Musica di sottofondo",
   "mediaAmbientTrack": "Suono ambientale",
   "mediaEffectTrack": "Effetto sonoro",
-  "mediaVoiceTrack": "Doppiaggio"
+  "mediaVoiceTrack": "Doppiaggio",
+  "narrationSampleLanguage": "I campioni vocali sono in cinese mandarino."
 }

@@ -32,13 +32,13 @@
       }
     },
     "domain:prompt-library": {
-      "sourceHash": "79206d085a705cb89bd989e2e6895523ca546bc59b1427f5a1ec3b7509a258f2",
+      "sourceHash": "48d986f75e79180fb93c1c79d152e2a4cbffd3905d22c67bd327bef1b9d13662",
       "translationSourceHashes": {
-        "en": "79206d085a705cb89bd989e2e6895523ca546bc59b1427f5a1ec3b7509a258f2",
-        "fr": "79206d085a705cb89bd989e2e6895523ca546bc59b1427f5a1ec3b7509a258f2",
-        "de": "79206d085a705cb89bd989e2e6895523ca546bc59b1427f5a1ec3b7509a258f2",
-        "it": "79206d085a705cb89bd989e2e6895523ca546bc59b1427f5a1ec3b7509a258f2",
-        "es": "79206d085a705cb89bd989e2e6895523ca546bc59b1427f5a1ec3b7509a258f2"
+        "en": "48d986f75e79180fb93c1c79d152e2a4cbffd3905d22c67bd327bef1b9d13662",
+        "fr": "48d986f75e79180fb93c1c79d152e2a4cbffd3905d22c67bd327bef1b9d13662",
+        "de": "48d986f75e79180fb93c1c79d152e2a4cbffd3905d22c67bd327bef1b9d13662",
+        "it": "48d986f75e79180fb93c1c79d152e2a4cbffd3905d22c67bd327bef1b9d13662",
+        "es": "48d986f75e79180fb93c1c79d152e2a4cbffd3905d22c67bd327bef1b9d13662"
       }
     },
     "domain:selection-edit": {
@@ -882,13 +882,13 @@
       }
     },
     "domain:product-production": {
-      "sourceHash": "76bf40ef3d088ba30fcb3d1a66c693267db869ab48f5e03bea103fadfa1c46af",
+      "sourceHash": "4f7ee7136c9e0834a48de036bb4a00ca77daa3ab07799f8c6509383af853ecfe",
       "translationSourceHashes": {
-        "en": "76bf40ef3d088ba30fcb3d1a66c693267db869ab48f5e03bea103fadfa1c46af",
-        "fr": "76bf40ef3d088ba30fcb3d1a66c693267db869ab48f5e03bea103fadfa1c46af",
-        "de": "76bf40ef3d088ba30fcb3d1a66c693267db869ab48f5e03bea103fadfa1c46af",
-        "it": "76bf40ef3d088ba30fcb3d1a66c693267db869ab48f5e03bea103fadfa1c46af",
-        "es": "76bf40ef3d088ba30fcb3d1a66c693267db869ab48f5e03bea103fadfa1c46af"
+        "en": "4f7ee7136c9e0834a48de036bb4a00ca77daa3ab07799f8c6509383af853ecfe",
+        "fr": "4f7ee7136c9e0834a48de036bb4a00ca77daa3ab07799f8c6509383af853ecfe",
+        "de": "4f7ee7136c9e0834a48de036bb4a00ca77daa3ab07799f8c6509383af853ecfe",
+        "it": "4f7ee7136c9e0834a48de036bb4a00ca77daa3ab07799f8c6509383af853ecfe",
+        "es": "4f7ee7136c9e0834a48de036bb4a00ca77daa3ab07799f8c6509383af853ecfe"
       }
     },
     "domain:character-interaction": {

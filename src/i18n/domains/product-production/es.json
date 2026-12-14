@@ -1725,5 +1725,6 @@
   "mediaMusicTrack": "Música de fondo",
   "mediaAmbientTrack": "Sonido ambiental",
   "mediaEffectTrack": "Efecto de sonido",
-  "mediaVoiceTrack": "Doblaje"
+  "mediaVoiceTrack": "Doblaje",
+  "narrationSampleLanguage": "Las muestras de voz están en chino mandarín."
 }

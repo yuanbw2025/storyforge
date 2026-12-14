@@ -1725,5 +1725,6 @@
   "mediaMusicTrack": "Hintergrundmusik",
   "mediaAmbientTrack": "Umgebungsgeräusch",
   "mediaEffectTrack": "Soundeffekt",
-  "mediaVoiceTrack": "Sprachaufnahme"
+  "mediaVoiceTrack": "Sprachaufnahme",
+  "narrationSampleLanguage": "Die Hörproben sind auf Mandarin."
 }

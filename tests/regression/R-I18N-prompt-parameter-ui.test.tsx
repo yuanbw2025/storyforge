@@ -115,6 +115,24 @@ it.each(SUPPORTED_LOCALES)('runs %s select controls with literal labels and cano
   expect(await db.promptTemplates.get(source.id!)).toEqual(original)
 })
 
+it('relabels numeric prompt ranges in place without changing their keys or values', async () => {
+  const parameters: PromptParameter[] = [{ key: 'pace', label: 'Author 原文', type: 'number', default: 6, min: 2, max: 8, step: 2 }]
+  const onChange = vi.fn()
+  await mount(<PromptParametersEditor parameters={parameters} onChange={onChange} />)
+  const fields = [...host.querySelectorAll<HTMLInputElement>('input[type="number"][placeholder][aria-label]')]
+  expect(fields).toHaveLength(3)
+  for (const locale of SUPPORTED_LOCALES) {
+    await act(async () => { await changeLanguage(locale) })
+    const expected = (['min', 'max', 'step'] as const).map(key => translatePromptUi(locale, key))
+    if (locale === 'zh-CN') expect(expected).toEqual(['最小值', '最大值', '步长'])
+    expect(fields.map(i => i.placeholder)).toEqual(expected)
+    expect(fields.map(i => i.getAttribute('aria-label'))).toEqual(expected)
+    expect(fields.every(i => i.isConnected)).toBe(true)
+    expect(fields.map(i => i.value)).toEqual(['2', '8', '2'])
+  }
+  expect(onChange).not.toHaveBeenCalled()
+})
+
 it.each(SUPPORTED_LOCALES)('edits %s option text without changing stored codes, defaults or unrelated parameter controls', async locale => {
   await changeLanguage(locale)
   let parameters: PromptParameter[] = [parameter(locale)]
