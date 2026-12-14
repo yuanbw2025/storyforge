@@ -509,7 +509,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
   }, [nodes, selectedVol])
 
   const reviewSnapshot = useRef<typeof volumeChapters>([])
-  const reviewContext = useRef<string | null>(null)
+  const reviewContext = useRef<{ text: string; locale: LangCode; volumeId: number; worldGroupId: number | null } | null>(null)
   const handleReviewChapters = async (userQuestion?: string): Promise<ChapterReviewResult> => {
     if (!selectedVol || volumeChapters.length === 0) {
       return { issues: [], summary: getSfDialogCopy().text("/source_2bbe5931fbb166b58a6e3a08") }
@@ -517,25 +517,31 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     await flushPendingEditsV1()
     await loadAll(project.id!)
     reviewSnapshot.current = useOutlineStore.getState().nodes.filter(node => node.parentId === selectedVol.id && node.type === 'chapter').sort((a, b) => a.order - b.order).map(node => ({ ...node }))
-    const reviewChapters = toReviewChapters(reviewSnapshot.current)
+    const locale = getLang()
+    const reviewChapters = toReviewChapters(reviewSnapshot.current, locale)
 
     // 获取设定上下文用于检查设定一致性
     const contextResult = await buildOutlineAssembledContext(
       { kind: 'chapters', volumeId: selectedVol.id! },
       selectedVol.worldGroupId ?? null,
-      selectedVol.id,
+      selectedVol.id, undefined, locale,
     )
-    reviewContext.current = contextResult.text
-    return reviewChapterOutlines(reviewChapters, userQuestion, contextResult.text)
+    reviewContext.current = { text: contextResult.text, locale, volumeId: selectedVol.id!, worldGroupId: selectedVol.worldGroupId ?? null }
+    return reviewChapterOutlines(reviewChapters, userQuestion, contextResult.text, locale)
   }
 
   const handleRewriteIssue = async (issue: ChapterReviewIssue, customSuggestion?: string): Promise<RewriteResult> => {
     const target = reviewSnapshot.current[issue.affectedChapters[0]]
     if (!target) throw new SfProjectCopyError("/source_1e12f6d06a18f9b23fe6006e", '审校目标已失效，请重新诊断。')
     const frozenTarget = await freezeOutlineReviewTarget(target)
-    const reviewChapters = toReviewChapters(reviewSnapshot.current)
+    const locale = getLang()
+    const reviewChapters = toReviewChapters(reviewSnapshot.current, locale)
     if (reviewContext.current == null) throw new SfProjectCopyError("/source_87b18041b757c69ffefdc824", '审校上下文已失效，请重新诊断。')
-    const result = await rewriteChapterOutline(reviewChapters, issue, reviewContext.current, customSuggestion)
+    const context = reviewContext.current
+    const text = context.locale === locale ? context.text : (await buildOutlineAssembledContext(
+      { kind: 'chapters', volumeId: context.volumeId }, context.worldGroupId, context.volumeId, undefined, locale,
+    )).text
+    const result = await rewriteChapterOutline(reviewChapters, issue, text, customSuggestion, locale)
     return { ...result, target: frozenTarget }
   }
 

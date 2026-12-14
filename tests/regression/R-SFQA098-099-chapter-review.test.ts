@@ -1,3 +1,4 @@
+import { changeLanguage, setLang } from '../../src/i18n'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const complete = vi.hoisted(() => vi.fn())
@@ -46,6 +47,28 @@ describe('SFQA-099 · 模型复述不能替换系统原稿', () => {
     return JSON.stringify({ originalSummary, revisedSummary: '模型漏写的完整摘要不参与采纳', changes, summary: '仅替换选中文字' })
   }
   const patch = { id: 'change-1', chapterIndex: 0, before: '带走旧信。', after: '留下旧信。\n交给林。', reason: '保留线索' }
+
+  it('localizes both complete requests, preserving author instructions, titles and patch text', async () => {
+    await changeLanguage('en')
+    try {
+      const question = '¿Quién? 原问 {p0}'
+      const context = 'Soleil 背景 {p1}'
+      complete.mockResolvedValueOnce('{"summary":"Clear","issues":[]}')
+      await reviewChapterOutlines(chapters, question, context)
+      complete.mockResolvedValueOnce(response([patch]))
+      const candidate = await rewriteChapterOutline(chapters, issue, context, question)
+      expect(candidate.changes[0].chapterName).toBe('Chapter 1')
+      expect(complete).toHaveBeenCalledTimes(2)
+      for (const [, messages] of complete.mock.calls) {
+        expect(messages[0].content).not.toMatch(/\p{Script=Han}/u)
+        const request = messages[1].content as string
+        const supplied = [question, context, chapters[0].summary, chapters[0].title]
+        for (const source of supplied) expect(request).toContain(source)
+        const fixed = [...supplied, issue.description].reduce((text, source) => text.split(source).join(''), request)
+        expect(fixed).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+      }
+    } finally { setLang('zh-CN') }
+  })
 
   it('keeps all unselected bytes and handles multiline patches by source position', async () => {
     complete.mockResolvedValue(response([{ ...patch, id: 'change-2', before: '保留结尾。', after: '新的结尾。' }, patch]))
