@@ -1,3 +1,5 @@
+import StateDiffModal from '../../src/components/state/StateDiffModal'
+import { stateCardCategoryLabel } from '../../src/i18n/state-card'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
@@ -44,6 +46,30 @@ async function settle(check: () => boolean) {
 const byCaption = (key: Parameters<typeof editorUiTextV1>[1]) =>
   [...host.querySelectorAll('button')].find(node => node.textContent?.trim() === editorUiTextV1('en', key))!
 const dismiss = () => act(async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) })
+
+it('keeps the open state review selection and authored values while its categories and timeline priorities follow settings', async () => {
+  const diffs = (['character','location','item','faction','event'] as const).map(category => ({
+    category, entityName: '作者原名', field: '自定义字段', oldValue: 'Before', newValue: '作者的值',
+  }))
+  const original = JSON.stringify(diffs)
+  await act(async () => root.render(<StateDiffModal diffs={diffs} chapterTitle="作者章节" onConfirm={vi.fn()} onCancel={vi.fn()} />))
+  const checkbox = host.querySelector<HTMLInputElement>('input[type=checkbox]')!
+  await act(async () => checkbox.click())
+  expect(checkbox.checked).toBe(false)
+  for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+    await act(async () => { await changeLanguage(locale) })
+    expect(host.contains(checkbox)).toBe(true)
+    expect(checkbox.checked).toBe(false)
+    expect(host.textContent).toContain('作者的值')
+    for (const {category} of diffs) expect(host.textContent).toContain(stateCardCategoryLabel(locale, category))
+    const priorities = (['storyImportanceMinor','storyImportanceImportant','storyImportanceKey'] as const)
+      .map(key => editorUiTextV1(locale, key))
+    expect(new Set(priorities).size).toBe(3)
+    if (locale === 'de') expect(priorities).toEqual(['Nebenrangig', 'Wichtig', 'Entscheidend'])
+    if (locale !== 'zh-CN') expect(priorities.join(' ')).not.toMatch(/\p{Script=Han}|\/source_/u)
+  }
+  expect(JSON.stringify(diffs)).toBe(original)
+}, 30000)
 
 it('changes rename details, warnings, conflicts and an open confirmation without rerunning the preview', async () => {
   const { scope } = await seedCurrentWorkspace('Studio')

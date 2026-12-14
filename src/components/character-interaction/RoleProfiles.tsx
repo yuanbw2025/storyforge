@@ -1,3 +1,6 @@
+import { useTranslation } from '../../i18n'
+import { productProductionText } from '../../i18n/product-production'
+import { chatRoleTraitLabels } from '../../i18n/chat-creation-labels'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -14,7 +17,7 @@ import type {WorkspaceScope} from '../../lib/types'
 import type {ChatAuthoringDraftV1, ChatAuthoringSettings} from '../../lib/character-interaction/authoring-contract'
 import type {ChatSourceProjectionDraftV1} from '../../lib/character-interaction/source-projection'
 import {readChatSourceReviewContextV1, type ChatSourceReviewContextV1} from '../../lib/character-interaction/source-review-context'
-import {CHAT_ROLE_TRAIT_LABELS, parseChatRoleProfileSetV1, validateChatRoleProfilesForSourceV1, type ChatRoleProfileCandidateV1} from '../../lib/character-interaction/role-profile'
+import {parseChatRoleProfileSetV1, validateChatRoleProfilesForSourceV1, type ChatRoleProfileCandidateV1} from '../../lib/character-interaction/role-profile'
 import {confirmChatRoleProfileV1, removeChatRoleProfileV1} from '../../lib/character-interaction/role-profile-store'
 
 type Trait = ChatRoleProfileCandidateV1['traits'][number]
@@ -23,6 +26,8 @@ export default function RoleProfiles(props: {
   scope: WorkspaceScope; draft: ChatAuthoringDraftV1; settings: ChatAuthoringSettings
   projection: ChatSourceProjectionDraftV1; selectedKeys: string[]; disabled: boolean; onConfirmed: () => void
 }) {
+  const { lang } = useTranslation()
+  const traitLabels = chatRoleTraitLabels(lang)
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -78,7 +83,7 @@ export default function RoleProfiles(props: {
       return <article key={profile.actorKey} data-testid="chat-role-profile" className="space-y-2 rounded bg-bg-base p-3">
         <strong><SfProjectMessage id="/source_58f8da6893f22e7d40d3235b" params={{p0: (label)}} /></strong>
         {issue && <p role="status" className="text-danger"><SfProjectMessage id="/source_0e176d3ba8b69d45dbfda216" params={{p0: (issue)}} /></p>}
-        {profile.candidate.traits.map((trait, index) => <div key={index}><p>{CHAT_ROLE_TRAIT_LABELS[trait.kind]}：{trait.text}</p>{trait.evidence.map((evidence, i) => <blockquote className="border-l-2 border-border pl-3 text-xs" key={i}>{evidence.quote}</blockquote>)}</div>)}
+        {profile.candidate.traits.map((trait, index) => <div key={index}><p>{traitLabels[trait.kind]}{productProductionText(lang, 'labelSeparator')}{trait.text}</p>{trait.evidence.map((evidence, i) => <blockquote className="border-l-2 border-border pl-3 text-xs" key={i}>{evidence.quote}</blockquote>)}</div>)}
         <button type="button" className="lf-action" disabled={(disabled) || !catalogAllowsAuthoring} onClick={() => void prepare(profile.actorKey, profile.sourceFragments.map(row => row.fragmentKey), profile.candidate)}><SfProjectMessage id="/source_d1498e88aff7101f9da9e1f8" params={{p0: (label)}} /></button>
         <button type="button" className="lf-action" disabled={(disabled) || !catalogAllowsAuthoring} onClick={() => void act(async () => {await removeChatRoleProfileV1(props.scope, props.draft.revision, profile.actorKey); props.onConfirmed()})}><SfProjectMessage id="/source_a2cec6811dbd2feca40029ce" params={{p0: (label)}} /></button>
       </article>
@@ -115,7 +120,7 @@ export default function RoleProfiles(props: {
       <p><SfProjectMessage id="/source_f09c5b3670577b7cfbede265" params={{p0: (props.projection.characters.find(row => row.resourceKey === context.perspective?.actorKey)?.label)}} /></p>
       {traits.map((trait, index) => <fieldset key={index} className="space-y-2 rounded border border-border p-3" data-testid="chat-role-trait-editor">
         <legend><SfProjectMessage id="/source_769df047a84d29dd701f9bdb" params={{p0: (index + 1)}} /></legend>
-        <label><SfProjectMessage id="/source_e43ab760692c4f93c8588610" params={{p0: (<select aria-label={sfProjectCopy2.text("/source_76772df535de1eb2b8c908b3", {p0: (`${(index + 1)}`)})} disabled={(disabled) || !catalogAllowsAuthoring} value={trait.kind} onChange={event => change(index, {kind: event.target.value as Trait['kind']})}>{Object.entries(CHAT_ROLE_TRAIT_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>)}} /></label>
+        <label><SfProjectMessage id="/source_e43ab760692c4f93c8588610" params={{p0: (<select aria-label={sfProjectCopy2.text("/source_76772df535de1eb2b8c908b3", {p0: (`${(index + 1)}`)})} disabled={(disabled) || !catalogAllowsAuthoring} value={trait.kind} onChange={event => change(index, {kind: event.target.value as Trait['kind']})}>{Object.entries(traitLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>)}} /></label>
         <label className="block"><SfProjectMessage id="/source_6a8c092d5d22c0df56f385cc" params={{p0: (<textarea className="w-full" aria-label={sfProjectCopy2.text("/source_8874f3fbbc609984d7687c1f", {p0: (`${(index + 1)}`)})} maxLength={600} disabled={(disabled) || !catalogAllowsAuthoring} value={trait.text} onChange={event => change(index, {text: event.target.value})}/>)}} /></label>
         {trait.evidence.map((evidence, evidenceIndex) => {
           const source = context.fragments.find(row => row.fragmentKey === evidence.fragmentKey)

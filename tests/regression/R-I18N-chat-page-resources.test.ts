@@ -1,3 +1,7 @@
+import { chatOpeningCheckLabels, chatRoleTraitLabels, chatUpgradeBlockerLabels } from '../../src/i18n/chat-creation-labels'
+import { CHAT_ROLE_TRAIT_LABELS } from '../../src/lib/character-interaction/role-profile'
+import { CHAT_OPENING_CHECK_LABELS } from '../../src/lib/character-interaction/situation-production-review'
+import { CHAT_UPGRADE_BLOCKER_LABELS_V1 } from '../../src/lib/character-interaction/release-upgrade-contract'
 import { chatConsultationLabels } from '../../src/i18n/chat-consultation'
 import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { CHAT_PLAN_FIELDS, chatPlanMissingInputsV1 } from '../../src/lib/character-interaction/consultation-plan'
@@ -31,6 +35,23 @@ it('renders chat consultation fields, history and missing steps in six languages
   expect(distinct.size).toBe(languages.length)
   expect(JSON.stringify(settings)).toBe(originalSettings)
   expect(chatPlanMissingInputsV1({ ...settings, playerRole: '任意', openingSituation: 'Bonjour' }, true)).toEqual(['characters', 'sourceReview'])
+}, 20000)
+
+it('localizes all registered trait, opening review and compatibility labels with unchanged identifiers', async () => {
+  const languages = ['zh-CN','en','fr','de','it','es'] as const
+  await Promise.all(languages.map(prepareProjectCopyLocale))
+  const originals = [CHAT_ROLE_TRAIT_LABELS, CHAT_OPENING_CHECK_LABELS, CHAT_UPGRADE_BLOCKER_LABELS_V1]
+  for (const locale of languages) {
+    const labels = [chatRoleTraitLabels(locale), chatOpeningCheckLabels(locale), chatUpgradeBlockerLabels(locale)]
+    labels.forEach((group, i) => {
+      expect(Object.keys(group)).toEqual(Object.keys(originals[i]))
+      if (locale === 'zh-CN') expect(group).toEqual(originals[i])
+      else for (const value of Object.values(group)) {
+        expect(value.trim()).not.toBe('')
+        expect(value).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+      }
+    })
+  }
 }, 20000)
 
 it('preserves original Chinese messages, navigation identities and default contracts across the native resource columns', () => {

@@ -1,7 +1,6 @@
 import { getProjectCopy as getSfPanelCopy } from "../../i18n/project-copy-browser"
 import { ProjectCopyText as SfPanelText } from "../../i18n/project-copy-value"
 import { preserveProjectUiMessage as preserveSfPanelMessage, useProjectMessageState as useSfPanelMessageState } from "../../i18n/project-message-state"
-import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -19,7 +18,8 @@ import { useAIConfigStore } from '../../stores/ai-config'
 import { resolveRequestConfig } from '../../lib/ai/client'
 import { getAIConfigRequiredCopy, isAIConfigReady } from '../../lib/ai/config-readiness'
 import { htmlToPlainText } from '../../lib/utils/html'
-import { STORY_IMPORTANCE_LABELS } from '../../lib/types/story-timeline'
+import { useTranslation } from '../../i18n'
+import { editorUiTextV1 } from '../../i18n/editor-ui'
 import type { Project } from '../../lib/types'
 import { resolveScopeLike } from '../../lib/workspace/scope'
 import ExtractionReviewPanel from '../shared/ExtractionReviewPanel'
@@ -53,6 +53,12 @@ const IMPORTANCE_STYLE: Record<number, string> = {
 
 export default function StoryTimelinePanel({ project, onOpenChapter, initialEventId }: Props) {
   const sfProjectCopy = useSfProjectCopy()
+  const { lang } = useTranslation()
+  const importanceLabels: Record<number, string> = {
+    1: editorUiTextV1(lang, 'storyImportanceMinor'),
+    2: editorUiTextV1(lang, 'storyImportanceImportant'),
+    3: editorUiTextV1(lang, 'storyImportanceKey'),
+  }
 
   const { events, loading, loadAll, addEvent, updateEvent, deleteEvent } = useStoryTimelineStore()
   const { chapters, loadAll: loadChapters } = useChapterStore()
@@ -333,7 +339,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
               <div className="flex items-center gap-2 text-xs">
                 <span className="font-medium text-text-primary">{item.title}</span>
                 <span className={`rounded px-1.5 py-0.5 text-[10px] ${IMPORTANCE_STYLE[item.importance]}`}>
-                  {STORY_IMPORTANCE_LABELS[item.importance]}
+                  {importanceLabels[item.importance]}
                 </span>
               </div>
               <div className="text-[11px] text-text-muted">
@@ -370,7 +376,7 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
                 <div className="flex items-center gap-2 flex-wrap mb-0.5">
                   {e.storyTime && <span className="text-xs font-mono text-text-secondary">{e.storyTime}</span>}
                   <span className={`text-[10px] px-1.5 py-0.5 rounded ${IMPORTANCE_STYLE[e.importance]}`}>
-                    {STORY_IMPORTANCE_LABELS[e.importance]}
+                    {importanceLabels[e.importance]}
                   </span>
                   {e.chapterTitle && (
                     <button
@@ -388,9 +394,9 @@ export default function StoryTimelinePanel({ project, onOpenChapter, initialEven
                       onChange={ev => updateEvent(e.id!, { importance: Number(ev.target.value) })}
                       className="bg-bg-base border border-border rounded text-[10px] px-1 py-0.5 text-text-secondary"
                     >
-                      <option value={1}><SfProjectMessage4 id="/source_1855fa49b540923b16b5eb3e" /></option>
-                      <option value={2}><SfProjectMessage4 id="/source_9c994664988c0ff19649bad2" /></option>
-                      <option value={3}><SfProjectMessage id="/source_6dbda89fdbd123b26aad4c07" /></option>
+                      <option value={1}>{importanceLabels[1]}</option>
+                      <option value={2}>{importanceLabels[2]}</option>
+                      <option value={3}>{importanceLabels[3]}</option>
                     </select>
                     <button onClick={() => deleteEvent(e.id!)} className="p-0.5 text-text-muted hover:text-red-400">
                       <Trash2 className="w-3 h-3" />

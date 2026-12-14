@@ -858,5 +858,8 @@
       "one": "{count} character",
       "other": "{count} characters"
     }
-  }
+  },
+  "storyImportanceMinor": "Minor",
+  "storyImportanceImportant": "Important",
+  "storyImportanceKey": "Key"
 }

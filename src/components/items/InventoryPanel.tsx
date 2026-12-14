@@ -3,7 +3,6 @@ import { ProjectCopyText as SfFixedText } from "../../i18n/project-copy-value"
 import { useProjectMessageState as useSfFixedMessageState, preserveProjectUiMessage as preserveSfFixedMessage } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
-import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -22,7 +21,7 @@ import { useOutlineStore } from '../../stores/outline'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { resolveRequestConfig } from '../../lib/ai/client'
 import { getAIConfigRequiredCopy, isAIConfigReady } from '../../lib/ai/config-readiness'
-import { aggregateInventory, ITEM_LEDGER_ACTION_LABELS } from '../../lib/types/item-ledger'
+import { aggregateInventory } from '../../lib/types/item-ledger'
 import type { CharacterRoleWeight } from '../../lib/types/character'
 import type { Project, ItemLedgerAction } from '../../lib/types'
 import {
@@ -65,6 +64,10 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
+  const actionLabels: Record<ItemLedgerAction, string> = {
+    gain: sfProjectCopy.text('/source_fd227893257a278bc14e7a06'),
+    consume: sfProjectCopy.text('/source_e6a17358a88d9607a415af64'),
+  }
 
   const { entries, loading, loadAll, addEntry, updateEntry, deleteEntry } = useItemLedgerStore()
   const { chapters, loadAll: loadChapters } = useChapterStore()
@@ -505,7 +508,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
                 <span className="font-medium">{item.itemName}</span>
                 <span className="text-[10px] text-text-muted">{item.heldByName}</span>
                 <span className={item.action === 'gain' ? 'text-green-400' : 'text-red-400'}>
-                  {ITEM_LEDGER_ACTION_LABELS[item.action]} ×{item.quantity}
+                  {actionLabels[item.action]} ×{item.quantity}
                 </span>
               </div>
               <p className="mt-0.5 text-xs text-text-muted">{item.chapterTitle}{item.note ? ` · ${item.note}` : ''}</p>
@@ -595,7 +598,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
                           ? <ArrowUpCircle className="w-3.5 h-3.5 text-green-400 shrink-0" />
                           : <ArrowDownCircle className="w-3.5 h-3.5 text-red-400 shrink-0" />}
                         <span className={`shrink-0 ${e.action === 'gain' ? 'text-green-400' : 'text-red-400'}`}>
-                          {ITEM_LEDGER_ACTION_LABELS[e.action]} ×{e.quantity}
+                          {actionLabels[e.action]} ×{e.quantity}
                         </span>
                         {e.chapterTitle && <span className="text-text-muted min-w-0 truncate">· {e.chapterTitle}</span>}
                         <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5 shrink-0">
@@ -640,8 +643,8 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
                             onChange={ev => updateEntry(e.id!, { action: ev.target.value as ItemLedgerAction })}
                             className="bg-bg-base border border-border rounded text-[10px] px-1 py-0.5 text-text-secondary"
                           >
-                            <option value="gain"><SfProjectMessage4 id="/source_fd227893257a278bc14e7a06" /></option>
-                            <option value="consume"><SfProjectMessage4 id="/source_e6a17358a88d9607a415af64" /></option>
+                            <option value="gain">{actionLabels.gain}</option>
+                            <option value="consume">{actionLabels.consume}</option>
                           </select>
                           <button
                             onClick={() => deleteEntry(e.id!)}

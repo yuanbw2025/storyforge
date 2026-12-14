@@ -42229,6 +42229,36 @@
       }
     ],
     [
+      "domain:editor-ui",
+      "/storyImportanceMinor",
+      "次要",
+      "Minor",
+      "Secondaire",
+      "Nebenrangig",
+      "Secondario",
+      "Secundario"
+    ],
+    [
+      "domain:editor-ui",
+      "/storyImportanceImportant",
+      "重要",
+      "Important",
+      "Important",
+      "Wichtig",
+      "Importante",
+      "Importante"
+    ],
+    [
+      "domain:editor-ui",
+      "/storyImportanceKey",
+      "关键",
+      "Key",
+      "Décisif",
+      "Entscheidend",
+      "Decisivo",
+      "Decisivo"
+    ],
+    [
       "domain:examples",
       "/works",
       "示例作品",

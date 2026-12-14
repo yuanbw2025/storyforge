@@ -1,3 +1,4 @@
+import { productProductionText } from '../../i18n/product-production'
 import { useProjectMessageState as useSfProjectMessageState2 } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText2, captureProjectCopyParameter as captureSfFeedbackParameter } from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
@@ -37,7 +38,7 @@ import { avgVoiceChoiceArtifactKeyV1 } from '../../lib/avg/voice-assembly-contra
 import { avgSoundPreparationEnabledV1, avgSoundProductionExecutionReadyV1, avgSoundProductionTemplates } from '../../lib/avg/sound-production-brief'
 import { classifyAvgAuthorPrototypeBriefV1 } from '../../lib/avg/prototype-contract'
 import { avgMediaChoiceArtifactKeyV1, avgRawMediaArtifactKeyV1 } from '../../lib/avg/media-production-contract'
-import { AVG_MODULE_CONTRACTS_V1, avgNativeModuleSwitchesV1 } from '../../lib/avg/module-capabilities'
+import { type AvgModuleNameV1, avgNativeModuleSwitchesV1 } from '../../lib/avg/module-capabilities'
 
 type View = Awaited<ReturnType<typeof readAvgAssemblyWorkspaceV1>>
 type Section = 'dialogue' | 'system' | 'stage' | 'media' | 'production'
@@ -63,6 +64,22 @@ const SECTIONS: Array<[Section,string]> = [['dialogue',sfDisplayCopy.text("/sour
   const sfProjectCopy = useSfProjectCopy()
 
   const { lang } = useTranslation()
+  const presetLabels: Record<typeof AVG_AUTHORING_PRESETS_V1[number]['key'], string> = {
+    evidence: sfProjectCopy.text('/source_589e166531383972a0477d24'),
+    linear: sfProjectCopy.text('/source_c2112377f26c08feb41ae1bf'),
+  }
+  const moduleLabels: Record<AvgModuleNameV1, string> = {
+    narrative: sfProjectCopy.text('/source_a578dbe5e67fdc9587931112'),
+    inventory: productProductionText(lang, 'production592'),
+    evidence: sfProjectCopy.text('/source_6cd0d4f37f7efbdf1ee24781'),
+    hotspots: sfProjectCopy.text('/source_284357d98ed34e87bd1f1561'),
+    topics: sfProjectCopy.text('/source_33ee4fbd0bbed8446e7e251e'),
+    messages: sfProjectCopy.text('/source_5bf9dda3c5a8528d13316420'),
+    archive: sfProjectCopy.text('/source_b03d2fbde90316fb6a6a2c18'),
+    gallery: sfProjectCopy.text('/source_aa8a1598e9705a874c98ca80'),
+    progress: sfProjectCopy.text('/source_f6be7ccde2eb55da7e5f1ae7'),
+    assist: sfProjectCopy.text('/source_1e3c19b8f3026bc6e40f288d'),
+  }
   const [view,setView]=useState<View|null>(null),[model,setModel]=useState<AvgAuthorWorkspaceV1>(()=>createAvgAuthoringPresetV1())
   const [section,setSection]=useState<Section>(sectionForPage(page)),[dirty,setDirty]=useState(false),[busy,setBusy]=useState(false)
   const [error,setError]=useSfProjectMessageState(''),[notice,setNotice]=useSfProjectMessageState2(''),[sceneKey,setSceneKey]=useState('')
@@ -273,12 +290,12 @@ const SECTIONS: Array<[Section,string]> = [['dialogue',sfDisplayCopy.text("/sour
       <label><SfProjectMessage id="/source_e3d6f3acb03263b47fa642ff" params={{p0: (<select disabled={busy||activeBuild||jsonPending||mediaPending} value={model.systemPlan.key==='avg.author.envelope'?'evidence':model.systemPlan.key==='avg.author.lights'?'linear':'custom'} onChange={event=>{
         const next=createAvgAuthoringPresetV1(event.target.value as 'evidence'|'linear');next.basePreviewHash=build?.previewHash||model.basePreviewHash
         setModel(next);setAdvanced(JSON.stringify(next,null,2));setDirty(true);setSceneKey(next.systemPlan.entrySceneKey)
-      }}><option value="custom" disabled><SfProjectMessage id="/source_cb1e0e22c7dec823ac33b624" /></option>{AVG_AUTHORING_PRESETS_V1.map(preset=><option key={preset.key} value={preset.key}>{preset.label}</option>)}</select>)}} /></label>
+      }}><option value="custom" disabled><SfProjectMessage id="/source_cb1e0e22c7dec823ac33b624" /></option>{AVG_AUTHORING_PRESETS_V1.map(preset=><option key={preset.key} value={preset.key}>{presetLabels[preset.key]}</option>)}</select>)}} /></label>
       <nav className="avg-actions" aria-label={sfProjectCopy.text("/source_b0e8fe4e3cc58eb4824d24e3")}>{SECTIONS.map(([key,label])=><button className="lf-action" key={key} aria-current={section===key?'page':undefined} disabled={mediaPending||mediaRunning} onClick={()=>setSection(key)}>{label}</button>)}</nav></>}
     </section>
     {view&&<section className="lf-paper" aria-label={sfProjectCopy.text("/source_25c6412c9bd29c4f795c47e2")}><details><summary><SfProjectMessage id="/source_deba3289ecc6dfeb3f152940" /></summary>
       <p><SfProjectMessage id="/source_f423c06656daef399968e2ac" /></p>
-      <ul>{moduleSwitches.map(module=><li key={module.name}><label><input type="checkbox" checked={module.enabled} disabled/>{AVG_MODULE_CONTRACTS_V1[module.name].label} · {module.reason==='not-implemented'?<SfProjectMessage2 id="/source_a65577895ec83227312c601a" />:module.enabled?<SfProjectMessage2 id="/source_de8184da1ef88d03d171fd54" />:<SfProjectMessage2 id="/source_80a57e03f0717f9106a3154e" />}</label></li>)}</ul>
+      <ul>{moduleSwitches.map(module=><li key={module.name}><label><input type="checkbox" checked={module.enabled} disabled/>{moduleLabels[module.name]} · {module.reason==='not-implemented'?<SfProjectMessage2 id="/source_a65577895ec83227312c601a" />:module.enabled?<SfProjectMessage2 id="/source_de8184da1ef88d03d171fd54" />:<SfProjectMessage2 id="/source_80a57e03f0717f9106a3154e" />}</label></li>)}</ul>
       <p><SfProjectMessage id="/source_00a50428c9cc0840bb338e1a" /></p>
     </details></section>}
     {view&&<>

@@ -858,5 +858,8 @@
       "one": "{count} 字",
       "other": "{count} 字"
     }
-  }
+  },
+  "storyImportanceMinor": "次要",
+  "storyImportanceImportant": "重要",
+  "storyImportanceKey": "关键"
 }

@@ -7,7 +7,8 @@ import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-
 import { useState } from 'react'
 import { Check, X, AlertCircle } from 'lucide-react'
 import type { StateDiffItem } from '../../lib/types'
-import { STATE_CATEGORY_LABELS } from '../../lib/types/state-card'
+import { useTranslation } from '../../i18n'
+import { stateCardCategoryLabel } from '../../i18n/state-card'
 
 interface Props {
   diffs: StateDiffItem[]
@@ -19,6 +20,7 @@ interface Props {
 }
 
 export default function StateDiffModal({ diffs, chapterTitle, onConfirm, onCancel, showSkip }: Props) {
+  const { lang } = useTranslation()
   const [selected, setSelected] = useState<Set<number>>(() => new Set(diffs.map((_, i) => i)))
 
   const toggle = (idx: number) => {
@@ -81,7 +83,7 @@ export default function StateDiffModal({ diffs, chapterTitle, onConfirm, onCance
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 text-sm">
                   <span className="px-1.5 py-0.5 rounded text-xs bg-bg-elevated text-text-muted">
-                    {STATE_CATEGORY_LABELS[diff.category] || diff.category}
+                    {stateCardCategoryLabel(lang, diff.category)}
                   </span>
                   <span className="font-medium text-text-primary">{diff.entityName}</span>
                   <span className="text-text-muted">·</span>

@@ -1,3 +1,4 @@
+import { useProjectCopy } from '../../i18n/project-copy-react'
 import { editorNoticeV1, editorFailureNoticeV1 } from '../../i18n/editor-ui'
 import { editorUiStateTextV1, type EditorUiStateV1 } from '../../i18n/editor-ui'
 import { editorUiTextV1 } from '../../i18n/editor-ui'
@@ -135,6 +136,15 @@ function NoteCard({ note, scope, onUpdate, onDelete, onTogglePin }: {
   useTranslation()
 
   const localSave = useAuthorRecordSavesV1('notes', note)
+  const copy = useProjectCopy()
+  const colorLabels: Record<NoteColor, string> = {
+    yellow: copy.text('/source_d451c07d739b33060e74dd87'),
+    blue: copy.text('/source_67035e6b7f82acdb9ab43bb4'),
+    green: copy.text('/source_30c83dc25b12c32c466f0e53'),
+    pink: copy.text('/source_dbd379b39f0d3537b35b86b8'),
+    purple: copy.text('/source_2ed9c6fabac2013a5f225790'),
+    orange: copy.text('/source_aa1e899dd35771b09b529c0c'),
+  }
   const colorStyle = NOTE_COLORS[note.color] || NOTE_COLORS.yellow
   const [errorNotice, setError] = useState<EditorUiStateV1>('')
   const error = editorUiStateTextV1(getLang(), errorNotice)
@@ -166,7 +176,7 @@ function NoteCard({ note, scope, onUpdate, onDelete, onTogglePin }: {
         {(Object.keys(NOTE_COLORS) as NoteColor[]).map(color => (
           <button
             key={color}
-            aria-label={editorUiTextV1(getLang(), 'NotePanel_6d49d315', { p0: String(NOTE_COLORS[color].label) })}
+            aria-label={editorUiTextV1(getLang(), 'NotePanel_6d49d315', { p0: colorLabels[color] })}
             onClick={() => { void onUpdate({ color }).then(() => setError('')).catch(cause => setError(cause instanceof Error ? editorFailureNoticeV1(cause) : editorNoticeV1('NotePanel_089c14db'))) }}
             className={`w-4 h-4 rounded-full border-2 transition-all ${
               note.color === color ? 'border-current scale-110' : 'border-transparent opacity-50 hover:opacity-100'

@@ -1,3 +1,6 @@
+import { useTranslation } from '../../i18n'
+import { productProductionText } from '../../i18n/product-production'
+import { chatUpgradeBlockerLabels } from '../../i18n/chat-creation-labels'
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -5,7 +8,6 @@ import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {useEffect, useRef, useState} from 'react'
 import type {WorkspaceScope} from '../../lib/types'
-import {CHAT_UPGRADE_BLOCKER_LABELS_V1} from '../../lib/character-interaction/release-upgrade-contract'
 import {readChatReleaseUpgradePlanV1, type ChatReleaseUpgradePlanV1} from '../../lib/character-interaction/release-upgrade-plan'
 import {copyChatSaveToReleaseV1} from '../../lib/character-interaction/release-upgrade'
 import ExperienceInfo from './ExperienceInfo'
@@ -20,7 +22,9 @@ export default function ReleaseUpgrade({scope, sessionId, disabled, releases, ro
   onCopied: (sessionId: number) => Promise<void>
   onRollback: (sessionId: number) => Promise<void>
 }) {
- const sfDisplayCopy2=useSfDisplayCopy2()
+  const { lang } = useTranslation()
+  const compatibilityLabels = chatUpgradeBlockerLabels(lang)
+  const sfDisplayCopy2=useSfDisplayCopy2()
 const changes = {title: sfDisplayCopy2.text('/source_03b2675193cf688cbf3ca4c1'), description: sfDisplayCopy2.text("/source_b66187bd2219397228023ae1"), pictures: sfDisplayCopy2.text("/source_a1d81c26fbe314ea724c9dd9"), 'release-metadata': sfDisplayCopy2.text("/source_a596c619e4b803472668dcba")}
 
  const sfDisplayCopy=useSfDisplayCopy()
@@ -67,7 +71,7 @@ const blockers: Record<ChatReleaseUpgradePlanV1['blockers'][number], string> = {
         <section aria-label={sfProjectCopy.text("/source_5d025308db35faee45b14a68")}><p><SfProjectMessage id="/source_5d025308db35faee45b14a68" /></p><ExperienceInfo value={preview.plan.compatibility.sourceExperienceInfo}/></section>
         <section aria-label={sfProjectCopy.text("/source_45541d4fc4c592dd17ea68bc")}><p><SfProjectMessage id="/source_45541d4fc4c592dd17ea68bc" /></p><ExperienceInfo value={preview.plan.compatibility.targetExperienceInfo}/></section>
       </div>}
-      {preview.plan.compatibility.changes.length > 0 && <p><SfProjectMessage id="/source_d1063c2f98b11f9b2ecb0a92" params={{p0: (preview.plan.compatibility.changes.map(change => changes[change]).join('、'))}} /></p>}
+      {preview.plan.compatibility.changes.length > 0 && <p><SfProjectMessage id="/source_d1063c2f98b11f9b2ecb0a92" params={{p0: (preview.plan.compatibility.changes.map(change => changes[change]).join(productProductionText(lang, 'listSeparator')))}} /></p>}
       {preview.plan.canCopy ? <>
         <p><SfProjectMessage id="/source_223689c22b4f468ae019fec8" /></p>
         <p><SfProjectMessage id="/source_65ea70c52d71923e6e207b08" /></p>
@@ -78,7 +82,7 @@ const blockers: Record<ChatReleaseUpgradePlanV1['blockers'][number], string> = {
         })}><SfProjectMessage id="/source_2eb31f3f152675216f1627f0" /></button>
       </> : <>
         <p>{preview.plan.compatibility.disposition === 'same-version' ? <SfProjectMessage2 id="/source_4923ee2589e050a664b2f845" /> : <SfProjectMessage2 id="/source_77c53ee1cccf92e0961fa9c7" />}</p>
-        <ul>{preview.plan.compatibility.blockers.map(reason => <li key={reason}>{CHAT_UPGRADE_BLOCKER_LABELS_V1[reason]}</li>)}
+        <ul>{preview.plan.compatibility.blockers.map(reason => <li key={reason}>{compatibilityLabels[reason]}</li>)}
           {preview.plan.blockers.map(reason => <li key={reason}>{blockers[reason]}</li>)}</ul>
       </>}
       <button type="button" className="lf-action" disabled={busy} onClick={() => {generation.current++; setPreview(null); setError('')}}><SfProjectMessage id="/source_d6feded758aed3eb5413d979" /></button>

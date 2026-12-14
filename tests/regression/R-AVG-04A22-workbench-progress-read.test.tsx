@@ -44,11 +44,17 @@ async function setup(){
 const progress=(container:HTMLElement)=>container.querySelector('[aria-label="制作进度读取状态"]')
 describe('AVG workbench background progress read ownership',()=>{
   it('renders completed fixed feedback in the selected language and switches it without repeating production or reads',async()=>{
-    const oldUrl=location.href;history.replaceState(null,'','/?i18nPreview=1')
+    const oldUrl=location.href;history.replaceState(null,'','/')
     try{
       await changeLanguage('zh-CN')
       const f=await setup(),original=JSON.stringify(f.view)
       await act(async()=>{await changeLanguage('en')})
+      const preset = f.container.querySelector<HTMLOptionElement>('option[value="evidence"]')!
+      expect(preset.textContent).toBe('Choices, knowledge, and items')
+      expect(preset.value).toBe('evidence')
+      const modules = f.container.querySelector('section[aria-label="' + getProjectCopy().text('/source_25c6412c9bd29c4f795c47e2') + '"]')!
+      expect(modules.textContent).toContain('Dialogue and choices')
+      expect(modules.textContent).not.toMatch(/对话与选择|物品|消息与手机|\/source_/u)
       expect(f.read).toHaveBeenCalledTimes(1);expect(f.generate).toHaveBeenCalledTimes(1)
       // This scheduler result is UI timing input only, as in the original
       // progress test; it creates no Build, candidate or producer evidence.

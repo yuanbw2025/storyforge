@@ -858,5 +858,8 @@
       "one": "{count} carácter",
       "other": "{count} caracteres"
     }
-  }
+  },
+  "storyImportanceMinor": "Secundario",
+  "storyImportanceImportant": "Importante",
+  "storyImportanceKey": "Decisivo"
 }
