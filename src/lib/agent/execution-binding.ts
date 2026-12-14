@@ -360,7 +360,7 @@ export function createAgentSkillExecutionBindingV1(
 export function assertAgentSkillExecutionBindingV1(
   binding: AgentSkillExecutionBindingV1,
   skill: AgentSkillDefinitionV1,
-  label = 'Agent execution binding',
+  label: string | SfProjectCopyFragment = 'Agent execution binding',
 ): void {
   const exactKeys = [
     'version',
@@ -383,7 +383,7 @@ export function assertAgentSkillExecutionBindingV1(
     || !AGENT_TOOL_SCHEMA_BINDING_HISTORY_V1.some(pair => (
       pair.version === binding.toolSchemaVersion && pair.hash === binding.toolSchemaHash
     ))
-  ) throw ((sfErrorP0) => new SfProjectCopyError("/source_fc393015c4091b7ba20f9098", `${sfErrorP0} 与当前 Skill/Prompt/Tool 版本不一致`, {p0: sfErrorP0}))(`${(label)}`)
+  ) throw new SfProjectCopyError('/source_fc393015c4091b7ba20f9098', `${label} 与当前 Skill/Prompt/Tool 版本不一致`, { p0: label })
 }
 
 export async function verifyAgentToolSchemaBindingV1(): Promise<boolean> {

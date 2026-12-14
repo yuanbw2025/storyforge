@@ -1,7 +1,7 @@
 import { getLang } from '../../../i18n'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
-import { ProjectCopyDiagnosticError } from '../../../i18n/project-copy-value'
+import { ProjectCopyDiagnosticError, projectCopyParts } from '../../../i18n/project-copy-value'
 import { parseStorylineInstructionLanguageV1 } from '../../../i18n/storyline-generation'
 import { assertCurrentProseInstructionLanguageV1 } from '../../../i18n/prose-authoring'
 import { parseProseInstructionLanguageV1, ProseInstructionErrorV1 } from '../../../i18n/prose-authoring-source'
@@ -261,7 +261,7 @@ function readHash(value: unknown, label: string | SfProjectCopyFragment): string
 
 function dependencyBindings(
   value: unknown,
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): MasterCandidateDependencyBindingV1[] {
   if (!Array.isArray(value)) fail(((sfDetailP04)=>new SfProjectCopyText("/source_7ddd06a0498c2c116eab5d92",`${sfDetailP04} 必须是数组`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return value.map((item, index) => {
@@ -270,7 +270,7 @@ function dependencyBindings(
       item,
       ['taskId', 'outputHash', 'candidateHash', 'generation'],
       ['verificationReceiptHash'],
-      `${label}[${index}]`,
+      sfCopyPath(['', '[', ']'], [label, String(index)]),
     )
     const candidateHash = readHash(item.candidateHash, sfCopyPath(["","[","].candidateHash"],[sfCopyParameter(label),sfCopyParameter(index)]))
     const generation = readInteger(item.generation, sfCopyPath(["","[","].generation"],[sfCopyParameter(label),sfCopyParameter(index)]))
@@ -305,7 +305,7 @@ function assertKeysWithOptional(
   value: Record<string, unknown>,
   required: readonly string[],
   optional: readonly string[],
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): void {
   const allowed = new Set([...required, ...optional])
   const actual = Object.keys(value)
@@ -313,18 +313,18 @@ function assertKeysWithOptional(
     required.some(key => !Object.prototype.hasOwnProperty.call(value, key))
     || actual.some(key => !allowed.has(key))
   ) {
-    fail(label + ' 字段不符合严格契约')
+    fail(new SfProjectCopyText('/source_e7dfc267dc43e926ed580037', `${label} 字段不符合严格契约`, { p0: label }))
   }
 }
 
 function readOptionalPerspectiveCharacterId(
   value: Record<string, unknown>,
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): number | null | undefined {
   if (!Object.prototype.hasOwnProperty.call(value, 'perspectiveCharacterId')) return undefined
   if (value.perspectiveCharacterId === null) return null
   if (!Number.isInteger(value.perspectiveCharacterId) || Number(value.perspectiveCharacterId) < 1) {
-    fail(label + '.perspectiveCharacterId 无效')
+    fail(new SfProjectCopyText('/source_3117842fedeeccbab88eeaab', `${label}.perspectiveCharacterId 无效`, { p0: label }))
   }
   return Number(value.perspectiveCharacterId)
 }
@@ -332,18 +332,18 @@ function readOptionalPerspectiveCharacterId(
 function readOptionalInspirationFragmentIds(
   value: Record<string, unknown>,
   agentId: DomainAgentId,
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): string[] | undefined {
   if (!Object.prototype.hasOwnProperty.call(value, 'inspirationFragmentIds')) return undefined
   if (agentId !== 'inspiration' || !Array.isArray(value.inspirationFragmentIds)) {
-    fail(label + '.inspirationFragmentIds 无效')
+    fail(new SfProjectCopyText('/source_60095e4fb157b8a1436cc482', `${label}.inspirationFragmentIds 无效`, { p0: label }))
   }
   const ids = [...new Set(value.inspirationFragmentIds)]
   if (
     ids.length < 1
     || ids.some(id => typeof id !== 'string' || !id.trim() || id.length > 120)
   ) {
-    fail(label + '.inspirationFragmentIds 无效')
+    fail(new SfProjectCopyText('/source_60095e4fb157b8a1436cc482', `${label}.inspirationFragmentIds 无效`, { p0: label }))
   }
   return ids as string[]
 }
@@ -352,12 +352,12 @@ function readOptionalCharacterDrivenPlanId(
   value: Record<string, unknown>,
   agentId: DomainAgentId,
   skillId: AgentSkillId | undefined,
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): number | undefined {
   const present = Object.prototype.hasOwnProperty.call(value, 'characterDrivenPlanId')
   if (!present) {
     if (skillId === 'outline.character-driven') {
-      fail(label + '.characterDrivenPlanId 缺失')
+      fail(new SfProjectCopyText('/source_41dfc3ef2cb79ef76209fac7', `${label}.characterDrivenPlanId 缺失`, { p0: label }))
     }
     return undefined
   }
@@ -366,7 +366,7 @@ function readOptionalCharacterDrivenPlanId(
     || skillId !== 'outline.character-driven'
     || !Number.isInteger(value.characterDrivenPlanId)
     || Number(value.characterDrivenPlanId) < 1
-  ) fail(label + '.characterDrivenPlanId 无效')
+  ) fail(new SfProjectCopyText('/source_e2e88e591221e8a12d1cfda3', `${label}.characterDrivenPlanId 无效`, { p0: label }))
   return Number(value.characterDrivenPlanId)
 }
 
@@ -374,17 +374,17 @@ function readOptionalCharacterRevisionRequest(
   value: Record<string, unknown>,
   agentId: DomainAgentId,
   skillId: AgentSkillId | undefined,
-  label: string,
+  label: string | SfProjectCopyFragment,
 ) {
   const present = Object.prototype.hasOwnProperty.call(value, 'characterRevisionRequest')
   if (!present) {
     if (skillId === 'outline.character-revision') {
-      fail(label + '.characterRevisionRequest 缺失')
+      fail(new SfProjectCopyText('/source_e2dcb2ba7c507230b72d6ca2', `${label}.characterRevisionRequest 缺失`, { p0: label }))
     }
     return undefined
   }
   if (agentId !== 'outline' || skillId !== 'outline.character-revision') {
-    fail(label + '.characterRevisionRequest 无效')
+    fail(new SfProjectCopyText('/source_c38bb3a5c9403b06fe980f1f', `${label}.characterRevisionRequest 无效`, { p0: label }))
   }
   try {
     return parseCharacterRevisionTaskInputV1(value.characterRevisionRequest)
@@ -393,38 +393,38 @@ function readOptionalCharacterRevisionRequest(
   }
 }
 
-function readOptionalHistoryTextRequest(value: Record<string, unknown>, agentId: string, skillId: string, label: string) {
+function readOptionalHistoryTextRequest(value: Record<string, unknown>, agentId: string, skillId: string, label: string | SfProjectCopyFragment) {
   const present = Object.prototype.hasOwnProperty.call(value, 'historyTextRequest')
-  if (!present) { if (skillId === 'world-origin.history-text') fail(label + '.historyTextRequest 缺失'); return undefined }
-  if (agentId !== 'world-origin' || skillId !== 'world-origin.history-text') fail(label + '.historyTextRequest 无效')
+  if (!present) { if (skillId === 'world-origin.history-text') fail(new SfProjectCopyText('/source_7d4c8d4afd88b31277b21a86', `${label}.historyTextRequest 缺失`, { p0: label })); return undefined }
+  if (agentId !== 'world-origin' || skillId !== 'world-origin.history-text') fail(new SfProjectCopyText('/source_5898b6a34b943b275494736c', `${label}.historyTextRequest 无效`, { p0: label }))
   return parseHistoryTextRequestV1(value.historyTextRequest)
 }
 
-function readOptionalHistoryEventRequest(value: Record<string, unknown>, agentId: string, skillId: string, label: string) {
+function readOptionalHistoryEventRequest(value: Record<string, unknown>, agentId: string, skillId: string, label: string | SfProjectCopyFragment) {
   const present = Object.prototype.hasOwnProperty.call(value, 'historyEventRequest')
-  if (!present) { if (['world-origin.history-events', 'world-origin.history-event-refine'].includes(skillId)) fail(label + '.historyEventRequest 缺失'); return undefined }
-  if (agentId !== 'world-origin' || !['world-origin.history-events', 'world-origin.history-event-refine'].includes(skillId)) fail(label + '.historyEventRequest 无效')
+  if (!present) { if (['world-origin.history-events', 'world-origin.history-event-refine'].includes(skillId)) fail(new SfProjectCopyText('/source_45db187823b6a0587ed20975', `${label}.historyEventRequest 缺失`, { p0: label })); return undefined }
+  if (agentId !== 'world-origin' || !['world-origin.history-events', 'world-origin.history-event-refine'].includes(skillId)) fail(new SfProjectCopyText('/source_536b598c2127357d42c3f8e7', `${label}.historyEventRequest 无效`, { p0: label }))
   const request = parseHistoryEventCreationRequestV1(value.historyEventRequest)
-  if ((skillId === 'world-origin.history-event-refine') !== (request.mode === 'refine')) fail(label + '事件创建与原记录完善Skill不匹配')
+  if ((skillId === 'world-origin.history-event-refine') !== (request.mode === 'refine')) fail(new SfProjectCopyText('/source_c06c3062b5d6dce1f8189f30', `${label}事件创建与原记录完善Skill不匹配`, { p0: label }))
   return request
 }
 
-function readOptionalHistoryKeywordContentRequest(value: Record<string, unknown>, agentId: string, skillId: string, label: string) {
+function readOptionalHistoryKeywordContentRequest(value: Record<string, unknown>, agentId: string, skillId: string, label: string | SfProjectCopyFragment) {
   const present = Object.prototype.hasOwnProperty.call(value, 'historyKeywordContentRequest')
-  if (!present) { if (skillId === 'world-origin.history-keyword-content') fail(label + '.historyKeywordContentRequest 缺失'); return undefined }
-  if (agentId !== 'world-origin' || skillId !== 'world-origin.history-keyword-content') fail(label + '.historyKeywordContentRequest 无效')
+  if (!present) { if (skillId === 'world-origin.history-keyword-content') fail(new SfProjectCopyText('/source_372fe2c364cbec08cffd8b2a', `${label}.historyKeywordContentRequest 缺失`, { p0: label })); return undefined }
+  if (agentId !== 'world-origin' || skillId !== 'world-origin.history-keyword-content') fail(new SfProjectCopyText('/source_464e3829636cd7107211758c', `${label}.historyKeywordContentRequest 无效`, { p0: label }))
   return parseHistoryKeywordContentRequestV1(value.historyKeywordContentRequest)
 }
-function readOptionalHistoryKeywordRefineRequest(value: Record<string, unknown>, agentId: string, skillId: string, label: string) {
+function readOptionalHistoryKeywordRefineRequest(value: Record<string, unknown>, agentId: string, skillId: string, label: string | SfProjectCopyFragment) {
   const present = Object.prototype.hasOwnProperty.call(value, 'historyKeywordRefineRequest')
-  if (!present) { if (skillId === 'world-origin.history-keyword-refine') fail(label + '.historyKeywordRefineRequest 缺失'); return undefined }
-  if (agentId !== 'world-origin' || skillId !== 'world-origin.history-keyword-refine') fail(label + '.historyKeywordRefineRequest 无效')
+  if (!present) { if (skillId === 'world-origin.history-keyword-refine') fail(new SfProjectCopyText('/source_09110b59aacb80c437c00331', `${label}.historyKeywordRefineRequest 缺失`, { p0: label })); return undefined }
+  if (agentId !== 'world-origin' || skillId !== 'world-origin.history-keyword-refine') fail(new SfProjectCopyText('/source_b4b0021c146648db9d55f423', `${label}.historyKeywordRefineRequest 无效`, { p0: label }))
   return parseHistoryKeywordRefineRequestV1(value.historyKeywordRefineRequest)
 }
-function readOptionalHistoryKeywordSuggestionRequest(value: Record<string, unknown>, agentId: string, skillId: string, label: string) {
+function readOptionalHistoryKeywordSuggestionRequest(value: Record<string, unknown>, agentId: string, skillId: string, label: string | SfProjectCopyFragment) {
   const present = Object.prototype.hasOwnProperty.call(value, 'historyKeywordSuggestionRequest')
-  if (!present) { if (skillId === 'world-origin.history-keyword-suggestions') fail(label + '.historyKeywordSuggestionRequest 缺失'); return undefined }
-  if (agentId !== 'world-origin' || skillId !== 'world-origin.history-keyword-suggestions') fail(label + '.historyKeywordSuggestionRequest 无效')
+  if (!present) { if (skillId === 'world-origin.history-keyword-suggestions') fail(new SfProjectCopyText('/source_3457dc411d7375c69ccee2f3', `${label}.historyKeywordSuggestionRequest 缺失`, { p0: label })); return undefined }
+  if (agentId !== 'world-origin' || skillId !== 'world-origin.history-keyword-suggestions') fail(new SfProjectCopyText('/source_25c090df44ecb98cbac423f6', `${label}.historyKeywordSuggestionRequest 无效`, { p0: label }))
   return parseHistoryKeywordSuggestionRequestV1(value.historyKeywordSuggestionRequest)
 }
 
@@ -432,15 +432,15 @@ function readOptionalPowerAuthoringRequest(
   value: Record<string, unknown>,
   agentId: DomainAgentId,
   skillId: AgentSkillId | undefined,
-  label: string,
+  label: string | SfProjectCopyFragment,
 ) {
   const present = Object.prototype.hasOwnProperty.call(value, 'powerAuthoringRequest')
   if (!present) {
-    if (skillId === 'world-origin.power-authoring') fail(label + '.powerAuthoringRequest 缺失')
+    if (skillId === 'world-origin.power-authoring') fail(new SfProjectCopyText('/source_30311ae9282b5751bcbb94df', `${label}.powerAuthoringRequest 缺失`, { p0: label }))
     return undefined
   }
   if (agentId !== 'world-origin' || skillId !== 'world-origin.power-authoring') {
-    fail(label + '.powerAuthoringRequest 无效')
+    fail(new SfProjectCopyText('/source_7d56ee626619897e6fd04f43', `${label}.powerAuthoringRequest 无效`, { p0: label }))
   }
   try {
     return parsePowerAuthoringRequestV1(value.powerAuthoringRequest)
@@ -453,15 +453,15 @@ function readOptionalCharacterSupplementRequest(
   value: Record<string, unknown>,
   agentId: DomainAgentId,
   skillId: AgentSkillId | undefined,
-  label: string,
+  label: string | SfProjectCopyFragment,
 ) {
   const present = Object.prototype.hasOwnProperty.call(value, 'characterSupplementRequest')
   if (!present) {
-    if (skillId === 'character.supplement') fail(label + '.characterSupplementRequest 缺失')
+    if (skillId === 'character.supplement') fail(new SfProjectCopyText('/source_1039614c235cf62beab8e38c', `${label}.characterSupplementRequest 缺失`, { p0: label }))
     return undefined
   }
   if (agentId !== 'character' || skillId !== 'character.supplement') {
-    fail(label + '.characterSupplementRequest 无效')
+    fail(new SfProjectCopyText('/source_888230509308ba26b2bd1c62', `${label}.characterSupplementRequest 无效`, { p0: label }))
   }
   try {
     return parseCharacterSupplementTaskInputV1(value.characterSupplementRequest)
@@ -474,15 +474,15 @@ function readOptionalCharacterLifecycleRequest(
   value: Record<string, unknown>,
   agentId: DomainAgentId,
   skillId: AgentSkillId | undefined,
-  label: string,
+  label: string | SfProjectCopyFragment,
 ) {
   const present = Object.prototype.hasOwnProperty.call(value, 'characterLifecycleRequest')
   if (!present) {
-    if (skillId === 'character.lifecycle') fail(label + '.characterLifecycleRequest 缺失')
+    if (skillId === 'character.lifecycle') fail(new SfProjectCopyText('/source_1921ed77304d9d42836697eb', `${label}.characterLifecycleRequest 缺失`, { p0: label }))
     return undefined
   }
   if (agentId !== 'character' || skillId !== 'character.lifecycle') {
-    fail(label + '.characterLifecycleRequest 无效')
+    fail(new SfProjectCopyText('/source_96054d8de72cf4ef1814e168', `${label}.characterLifecycleRequest 无效`, { p0: label }))
   }
   try {
     return parseCharacterLifecycleTaskInputV1(value.characterLifecycleRequest)
@@ -495,18 +495,18 @@ function readOptionalStorylineProgressChapterId(
   value: Record<string, unknown>,
   agentId: DomainAgentId,
   skillId: AgentSkillId | undefined,
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): number | undefined {
   const present = Object.prototype.hasOwnProperty.call(value, 'storylineProgressChapterId')
   if (!present) {
-    if (skillId === 'outline.storyline-progress') fail(label + '.storylineProgressChapterId 缺失')
+    if (skillId === 'outline.storyline-progress') fail(new SfProjectCopyText('/source_df4dc01aabc73d690b2d5724', `${label}.storylineProgressChapterId 缺失`, { p0: label }))
     return undefined
   }
   if (agentId !== 'outline' || skillId !== 'outline.storyline-progress') {
-    fail(label + '.storylineProgressChapterId 无效')
+    fail(new SfProjectCopyText('/source_1ac9cc8eca2e28f57312d0b8', `${label}.storylineProgressChapterId 无效`, { p0: label }))
   }
-  const chapterId = readInteger(value.storylineProgressChapterId, label + '.storylineProgressChapterId')
-  if (chapterId < 1) fail(label + '.storylineProgressChapterId 无效')
+  const chapterId = readInteger(value.storylineProgressChapterId, sfCopyPath(['', '.storylineProgressChapterId'], [label]))
+  if (chapterId < 1) fail(new SfProjectCopyText('/source_1ac9cc8eca2e28f57312d0b8', `${label}.storylineProgressChapterId 无效`, { p0: label }))
   return chapterId
 }
 
@@ -514,11 +514,11 @@ function readOptionalStoryArcMutationRequest(
   value: Record<string, unknown>,
   agentId: DomainAgentId,
   skillId: AgentSkillId | undefined,
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): StoryArcMutationRequestV1 | undefined {
   if (!Object.prototype.hasOwnProperty.call(value, 'storyArcMutationRequest')) return undefined
   if (agentId !== 'outline' || skillId !== 'outline.story-arcs') {
-    fail(label + '.storyArcMutationRequest 无效')
+    fail(new SfProjectCopyText('/source_00768af4757e05b09474f3f8', `${label}.storyArcMutationRequest 无效`, { p0: label }))
   }
   try {
     return parseStoryArcMutationRequestV1(value.storyArcMutationRequest)
@@ -530,10 +530,10 @@ function readOptionalStoryArcMutationRequest(
 function readRequiredSkillId(
   value: Record<string, unknown>,
   agentId: DomainAgentId,
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): AgentSkillId {
-  if (!Object.prototype.hasOwnProperty.call(value, 'skillId')) fail(label + '.skillId 缺失')
-  if (typeof value.skillId !== 'string') fail(label + '.skillId 无效')
+  if (!Object.prototype.hasOwnProperty.call(value, 'skillId')) fail(new SfProjectCopyText('/source_adf00d2db9bfa473561b80b8', `${label}.skillId 缺失`, { p0: label }))
+  if (typeof value.skillId !== 'string') fail(new SfProjectCopyText('/source_bb710740d8689af9aa791482', `${label}.skillId 无效`, { p0: label }))
   const skill = getAgentSkillV1(value.skillId, agentId)
   const allowedModes: Record<DomainAgentId, ReadonlySet<string>> = {
     'world-origin': new Set(['worldview-field', 'story-core', 'creative-rules', 'power-authoring', 'history-text', 'history-events', 'history-keyword-suggestions', 'history-keyword-content', 'history-keyword-refine']),
@@ -605,10 +605,14 @@ function assertAcyclic(plan: MasterAgentPlan): void {
   if (visited !== plan.tasks.length) fail(new SfProjectCopyText("/source_d6b42d926a2eb2ed8d18a279",'主 Agent 计划包含循环依赖'))
 }
 
+function plannedTaskLabel(id: string): SfProjectCopyText {
+  return new SfProjectCopyText('/source_0674367eb8b55e9705c9c8e5', `主 Agent 计划任务 ${id}`, { p0: id })
+}
+
 /** Strictly validates the persisted plan instead of trusting a UI plan object. */
 export function parseMasterAgentPlanV1(value: unknown): MasterAgentPlan {
   if (!isRecord(value)) fail(new SfProjectCopyText("/source_92cc9e9277adbaeeb7e35a46",'主 Agent 计划必须是对象'))
-  assertKeysWithOptional(value, ['summary', 'tasks', 'workflow'], [], '主 Agent 计划')
+  assertKeysWithOptional(value, ['summary', 'tasks', 'workflow'], [], new SfProjectCopyText('/source_192efb3ce5dbaf03d4771a14', '主 Agent 计划'))
   const summary = readTaskContentText(value.summary, new SfProjectCopyText("/source_485c48327be40456f40f1123",'主 Agent 计划 summary'))
   if (!Array.isArray(value.tasks) || value.tasks.length < 1) {
     fail(new SfProjectCopyText("/source_b86f562dcbd296a49230f394",'主 Agent 计划必须包含非空任务数组'))
@@ -620,7 +624,7 @@ export function parseMasterAgentPlanV1(value: unknown): MasterAgentPlan {
       item,
       ['id', 'agentId', 'skillId', 'instruction', 'dependsOn'],
       ['perspectiveCharacterId', 'inspirationFragmentIds', 'characterDrivenPlanId', 'characterRevisionRequest', 'characterSupplementRequest', 'powerAuthoringRequest', 'historyTextRequest', 'historyEventRequest', 'historyKeywordSuggestionRequest', 'historyKeywordContentRequest', 'historyKeywordRefineRequest', 'characterLifecycleRequest', 'storylineProgressChapterId', 'storyArcMutationRequest', 'promptExecution', 'requestContext', 'detailInstructionLanguage', 'proseInstructionLanguage', 'storylineInstructionLanguage'],
-      '主 Agent 计划任务 ' + (index + 1),
+      plannedTaskLabel(String(index + 1)),
     )
     const id = readString(item.id, ((sfDetailP017)=>new SfProjectCopyText("/source_6bfc86537589b84f694312ac",`主 Agent 计划任务 ${sfDetailP017}.id`,{p0:sfDetailP017}))(sfCopyParameter(index + 1)), MAX_TASK_ID_CHARS)
     if (ids.has(id)) fail(((sfDetailP018)=>new SfProjectCopyText("/source_8aa898c442d3187d0c2a0795",`主 Agent 计划包含重复任务 ID ${sfDetailP018}`,{p0:sfDetailP018}))(sfCopyParameter(id)))
@@ -644,8 +648,9 @@ export function parseMasterAgentPlanV1(value: unknown): MasterAgentPlan {
       }
     }
     if (dependsOn.includes(id)) fail(((sfDetailP022)=>new SfProjectCopyText("/source_b9e49a4ed778fcd50beb9ce8",`主 Agent 计划任务 ${sfDetailP022} 不得依赖自身`,{p0:sfDetailP022}))(sfCopyParameter(id)))
-    const perspectiveCharacterId = readOptionalPerspectiveCharacterId(item, '主 Agent 计划任务 ' + id)
-    const skillId = readRequiredSkillId(item, agentId, '主 Agent 计划任务 ' + id)
+    const taskLabel = plannedTaskLabel(id)
+    const perspectiveCharacterId = readOptionalPerspectiveCharacterId(item, taskLabel)
+    const skillId = readRequiredSkillId(item, agentId, taskLabel)
     if (item.detailInstructionLanguage !== undefined && (agentId !== 'outline' || skillId !== 'outline.details')) throw new DetailGenerationChangedErrorV1()
     const detailInstructionLanguage = item.detailInstructionLanguage === undefined ? undefined : parseDetailInstructionLanguageV1(item.detailInstructionLanguage)
     if (item.storylineInstructionLanguage !== undefined && (agentId !== 'outline' || skillId !== 'outline.storyline-progress')) throw new Error('I18N_STORYLINE_SKILL_MISMATCH')
@@ -655,49 +660,49 @@ export function parseMasterAgentPlanV1(value: unknown): MasterAgentPlan {
     const inspirationFragmentIds = readOptionalInspirationFragmentIds(
       item,
       agentId,
-      '主 Agent 计划任务 ' + id,
+      taskLabel,
     )
     const characterDrivenPlanId = readOptionalCharacterDrivenPlanId(
       item,
       agentId,
       skillId,
-      '主 Agent 计划任务 ' + id,
+      taskLabel,
     )
     const characterRevisionRequest = readOptionalCharacterRevisionRequest(
       item,
       agentId,
       skillId,
-      '主 Agent 计划任务 ' + id,
+      taskLabel,
     )
-    const historyKeywordRefineRequest = readOptionalHistoryKeywordRefineRequest(item, agentId, skillId, '主 Agent 计划任务 ' + id)
-    const historyKeywordContentRequest = readOptionalHistoryKeywordContentRequest(item, agentId, skillId, '主 Agent 计划任务 ' + id)
-    const historyKeywordSuggestionRequest = readOptionalHistoryKeywordSuggestionRequest(item, agentId, skillId, '主 Agent 计划任务 ' + id)
-    const historyEventRequest = readOptionalHistoryEventRequest(item, agentId, skillId, '主 Agent 计划任务 ' + id)
-    const historyTextRequest = readOptionalHistoryTextRequest(item, agentId, skillId, '主 Agent 计划任务 ' + id)
-    const powerAuthoringRequest = readOptionalPowerAuthoringRequest(item, agentId, skillId, '主 Agent 计划任务 ' + id)
+    const historyKeywordRefineRequest = readOptionalHistoryKeywordRefineRequest(item, agentId, skillId, taskLabel)
+    const historyKeywordContentRequest = readOptionalHistoryKeywordContentRequest(item, agentId, skillId, taskLabel)
+    const historyKeywordSuggestionRequest = readOptionalHistoryKeywordSuggestionRequest(item, agentId, skillId, taskLabel)
+    const historyEventRequest = readOptionalHistoryEventRequest(item, agentId, skillId, taskLabel)
+    const historyTextRequest = readOptionalHistoryTextRequest(item, agentId, skillId, taskLabel)
+    const powerAuthoringRequest = readOptionalPowerAuthoringRequest(item, agentId, skillId, taskLabel)
     const characterSupplementRequest = readOptionalCharacterSupplementRequest(
       item,
       agentId,
       skillId,
-      '主 Agent 计划任务 ' + id,
+      taskLabel,
     )
     const characterLifecycleRequest = readOptionalCharacterLifecycleRequest(
       item,
       agentId,
       skillId,
-      '主 Agent 计划任务 ' + id,
+      taskLabel,
     )
     const storylineProgressChapterId = readOptionalStorylineProgressChapterId(
       item,
       agentId,
       skillId,
-      '主 Agent 计划任务 ' + id,
+      taskLabel,
     )
     const storyArcMutationRequest = readOptionalStoryArcMutationRequest(
       item,
       agentId,
       skillId,
-      '主 Agent 计划任务 ' + id,
+      taskLabel,
     )
     const expectedPromptModule = promptModuleForPlanTaskV1(agentId, skillId, instruction, historyTextRequest, item.promptExecution)
     const promptExecution = item.promptExecution === undefined
@@ -1022,7 +1027,7 @@ function budgetEvidence(value: unknown, label: string | SfProjectCopyFragment): 
 
 function parsePlanCheckpoint(value: unknown): MasterAgentPlanCheckpointV1 {
   if (!isRecord(value)) fail(new SfProjectCopyText("/source_48f0cae8a14c4e8cc03a3ce5",'主 Agent 计划检查点必须是对象'))
-  assertKeysWithOptional(value, ['version', 'kind', 'plan', 'planHash', 'budgetEvidence'], ['portable'], '主 Agent 计划检查点')
+  assertKeysWithOptional(value, ['version', 'kind', 'plan', 'planHash', 'budgetEvidence'], ['portable'], new SfProjectCopyText('/source_31de03284d2d551ac7a3a0c2', '主 Agent 计划检查点'))
   if (value.portable !== undefined && value.portable !== false) fail(new SfProjectCopyText("/source_39a96b5c6c06592f1b6a5793",'主 Agent 计划检查点 portable 无效'))
   if (value.version !== MASTER_AGENT_PLAN_CHECKPOINT_VERSION_V1 || value.kind !== MASTER_AGENT_PLAN_CHECKPOINT_KIND_V1) {
     fail(new SfProjectCopyText("/source_d0779a5f08e5ec941b292276",'主 Agent 计划检查点版本或类型不匹配'))
@@ -1362,7 +1367,7 @@ async function computeCandidateHash(payload: MasterCandidatePayload, draft: stri
   return computeMasterCandidateHashV1(payload, draft)
 }
 
-function parseCandidatePayload(value: unknown, label: string): MasterCandidatePayload {
+function parseCandidatePayload(value: unknown, label: string | SfProjectCopyFragment): MasterCandidatePayload {
   if (!isRecord(value)) fail(((sfDetailP031)=>new SfProjectCopyText("/source_eef40e3ed01241f166b247f0",`${sfDetailP031} payload 无效`,{p0:sfDetailP031}))(sfCopyParameter(label)))
   const payload = value as unknown as MasterCandidatePayload
   if (payload.version !== 1) fail(((sfDetailP032)=>new SfProjectCopyText("/source_e7e2756b762dc4a534e53791",`${sfDetailP032} payload 版本不支持`,{p0:sfDetailP032}))(sfCopyParameter(label)))
@@ -1374,7 +1379,7 @@ function parseCandidatePayload(value: unknown, label: string): MasterCandidatePa
   assertAgentSkillExecutionBindingV1(
     payload.executionBinding,
     resolveAgentSkillV1(payload.agentId, payload.skillId),
-    `${label} executionBinding`,
+    projectCopyParts([label, ' executionBinding']),
   )
   if (!Number.isInteger(payload.runGeneration) || payload.runGeneration! < 1) {
     fail(((sfDetailP037)=>new SfProjectCopyText("/source_87605ae4fbcce8ae1b335709",`${sfDetailP037} runGeneration 无效`,{p0:sfDetailP037}))(sfCopyParameter(label)))
@@ -1479,7 +1484,7 @@ function parseCandidatePayload(value: unknown, label: string): MasterCandidatePa
   if (payload.dependencyBindings !== undefined) {
     payload.dependencyBindings = dependencyBindings(
       payload.dependencyBindings,
-      `${label} payload dependencyBindings`,
+      new SfProjectCopyText('/source_cbbe3e4f52dcafb87cbab65a', `${label} payload dependencyBindings`, { p0: label }),
     )
   }
   if ((payload.runGeneration === undefined) !== (payload.dependencyBindings === undefined)) {
@@ -1490,24 +1495,24 @@ function parseCandidatePayload(value: unknown, label: string): MasterCandidatePa
     && payload.perspectiveCharacterId !== null
     && (!Number.isInteger(payload.perspectiveCharacterId) || payload.perspectiveCharacterId < 1)
   ) {
-    fail(label + ' perspectiveCharacterId 无效')
+    fail(new SfProjectCopyText('/source_1bf8e9e45286e3bce0ccd9f1', `${label} perspectiveCharacterId 无效`, { p0: label }))
   }
   if (
     payload.storyCoreField !== undefined
     && !STORY_CORE_FIELDS.includes(payload.storyCoreField)
-  ) fail(label + ' storyCoreField 无效')
+  ) fail(new SfProjectCopyText('/source_69bc57dfb43d89b41531eb71', `${label} storyCoreField 无效`, { p0: label }))
   if (
     payload.creativeRulesField !== undefined
     && !CREATIVE_RULES_FIELDS.includes(payload.creativeRulesField)
-  ) fail(label + ' creativeRulesField 无效')
+  ) fail(new SfProjectCopyText('/source_0f74318b0f6cab7d6da2776d', `${label} creativeRulesField 无效`, { p0: label }))
   if (
     payload.worldviewField !== undefined
     && !WORLDVIEW_AGENT_FIELDS.includes(payload.worldviewField)
-  ) fail(label + ' worldviewField 无效')
+  ) fail(new SfProjectCopyText('/source_9bd71552933969e99c08562a', `${label} worldviewField 无效`, { p0: label }))
   if (
     payload.worldviewFieldOperation !== undefined
     && !['create', 'expand', 'rewrite', 'polish'].includes(payload.worldviewFieldOperation)
-  ) fail(label + ' worldviewFieldOperation 无效')
+  ) fail(new SfProjectCopyText('/source_45427cbd4b93e3403deb8240', `${label} worldviewFieldOperation 无效`, { p0: label }))
   if (payload.worldviewFieldOutputBudget !== undefined) {
     try {
       payload.worldviewFieldOutputBudget = parseWorldviewFieldOutputBudgetV1(
@@ -1518,12 +1523,12 @@ function parseCandidatePayload(value: unknown, label: string): MasterCandidatePa
     }
   }
   if ((payload.worldviewFieldOperation === undefined) !== (payload.worldviewFieldOutputBudget === undefined)) {
-    fail(label + ' worldviewFieldOperation 与 worldviewFieldOutputBudget 必须同时存在')
+    fail(new SfProjectCopyText('/source_6cc30d8103beedef972c63ff', `${label} worldviewFieldOperation 与 worldviewFieldOutputBudget 必须同时存在`, { p0: label }))
   }
   if (
     payload.storylineProgressChapterId !== undefined
     && (!Number.isInteger(payload.storylineProgressChapterId) || payload.storylineProgressChapterId < 1)
-  ) fail(label + ' storylineProgressChapterId 无效')
+  ) fail(new SfProjectCopyText('/source_fb43d8e3f9775dbd7a5ace50', `${label} storylineProgressChapterId 无效`, { p0: label }))
   if (payload.storyArcMutationRequest !== undefined) {
     try {
       payload.storyArcMutationRequest = parseStoryArcMutationRequestV1(payload.storyArcMutationRequest)
@@ -1534,7 +1539,7 @@ function parseCandidatePayload(value: unknown, label: string): MasterCandidatePa
   if (
     payload.characterDrivenPlanId !== undefined
     && (!Number.isInteger(payload.characterDrivenPlanId) || payload.characterDrivenPlanId < 1)
-  ) fail(label + ' characterDrivenPlanId 无效')
+  ) fail(new SfProjectCopyText('/source_022e113eefd56a0aaa48422c', `${label} characterDrivenPlanId 无效`, { p0: label }))
   if (payload.characterRevisionRequest !== undefined) {
     try {
       payload.characterRevisionRequest = parseCharacterRevisionTaskInputV1(payload.characterRevisionRequest)
@@ -1593,7 +1598,7 @@ function parseCandidatePayload(value: unknown, label: string): MasterCandidatePa
 function assertCandidateMatchesTaskSkill(
   task: MasterAgentTask,
   payload: MasterCandidatePayload,
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): void {
   if (typeof payload.skillId !== 'string') fail(((sfDetailP066)=>new SfProjectCopyText("/source_68cdc27b1dbcc5b022296fe0",`${sfDetailP066} 缺少当前 skillId`,{p0:sfDetailP066}))(sfCopyParameter(label)))
   const taskSkill = resolveAgentSkillV1(task.agentId, task.skillId)
@@ -1604,7 +1609,7 @@ function assertCandidateMatchesTaskSkill(
     if (JSON.stringify(stored) !== JSON.stringify(task.proseInstructionLanguage)) throw new ProseInstructionErrorV1('errorInvalid')
   }
   if (payload.executionBinding !== undefined) {
-    assertAgentSkillExecutionBindingV1(payload.executionBinding, taskSkill, `${label} executionBinding`)
+    assertAgentSkillExecutionBindingV1(payload.executionBinding, taskSkill, projectCopyParts([label, ' executionBinding']))
   }
   if (task.promptExecution !== undefined) {
     if (!payload.promptExecutionEvidence) fail(((sfDetailP068)=>new SfProjectCopyText("/source_2578d8a820dcb9ee23271a6f",`${sfDetailP068} 缺少冻结 Prompt 的实际运行证据`,{p0:sfDetailP068}))(sfCopyParameter(label)))
@@ -1706,7 +1711,7 @@ function assertCandidateMatchesTaskSkill(
     const expected = [...new Set(task.inspirationFragmentIds)]
     const actual = payload.selectedFragmentIds ?? []
     if (JSON.stringify(actual) !== JSON.stringify(expected)) {
-      fail(label + ' 的灵感碎片选择与计划不一致')
+      fail(new SfProjectCopyText('/source_f5f9965ed054ce489dd742ff', `${label} 的灵感碎片选择与计划不一致`, { p0: label }))
     }
   }
 }
@@ -1758,7 +1763,7 @@ export function assertMasterAgentRunContractExecutionBindingsV1(
     assertAgentSkillExecutionBindingV1(
       skillBinding,
       skill,
-      `主 Agent RunContract ${stepId}`,
+      new SfProjectCopyText('/source_e81410b091b9f253632e4478', `主 Agent RunContract ${stepId}`, { p0: stepId }),
     )
     if (task?.promptExecution) {
       const expectedPrompt = {
@@ -1854,7 +1859,8 @@ async function readPersistedCandidates(input: {
         ? event.durableRunId !== input.snapshot.run.id
         : raw.runId !== input.snapshot.run.id
     ) continue
-    const payload = parseCandidatePayload(raw, `候选事件 ${event.id}`)
+    const eventLabel = new SfProjectCopyText('/source_653a397131631b8955b69720', `候选事件 ${event.id}`, { p0: String(event.id) })
+    const payload = parseCandidatePayload(raw, eventLabel)
     const task = taskById.get(payload.taskId)
     if (!task || payload.agentId !== task.agentId) fail(((sfDetailP0102)=>new SfProjectCopyText("/source_a75e3496af15665188dbce85",`候选事件 ${sfDetailP0102} 不属于当前计划任务`,{p0:sfDetailP0102}))(sfCopyParameter(event.id)))
     if (
@@ -1913,7 +1919,7 @@ async function readPersistedCandidates(input: {
     // selected by the current generation projection is executable.
     if (!step || step.candidateHash !== payload.candidateHash) continue
     if (seen.has(payload.taskId)) fail(((sfDetailP0110)=>new SfProjectCopyText("/source_129c350698e5fcbf2cc1b548",`当前 durable run 存在重复活动候选任务 ${sfDetailP0110}`,{p0:sfDetailP0110}))(sfCopyParameter(payload.taskId)))
-    assertCandidateMatchesTaskSkill(task, payload, `候选事件 ${event.id}`)
+    assertCandidateMatchesTaskSkill(task, payload, eventLabel)
     if (
       !Array.isArray(payload.dependsOnTaskIds)
       || payload.dependsOnTaskIds.length !== task.dependsOn.length
@@ -2048,7 +2054,9 @@ async function assertConversationScope(input: RunDurableMasterAgentInputV1): Pro
   if ((conversation.worldGroupId ?? null) !== input.worldGroupId) fail(new SfProjectCopyText("/source_d9048e4958119df37827ae70",'主 Agent durable run 对话世界组不一致'))
 }
 
-const MASTER_SOURCE_REAUTHORIZATION_MESSAGE = '创作来源已变化，原执行等待作者核对来源并重新授权。'
+const MASTER_SOURCE_REAUTHORIZATION_MESSAGE = new SfProjectCopyText(
+  '/source_1f22f03f89bdf9e06590d84a', '创作来源已变化，原执行等待作者核对来源并重新授权。',
+)
 
 function masterRunAwaitsSourceAuthorizationV1(snapshot: AgentRunSnapshotV1): boolean {
   if (snapshot.contract.failurePolicy.onStaleInput !== 'pause-for-author') return false
@@ -2381,7 +2389,9 @@ export async function runDurableMasterAgentPlanV1(
       ) {
         fail(((sfDetailP0130,sfDetailP124)=>new SfProjectCopyText("/source_d4c5f783844ad863fb2bd825",`主 Agent durable run 步骤 ${sfDetailP0130} 的失败策略要求${
           sfDetailP124
-        }，不得原样重试`,{p0:sfDetailP0130,p1:sfDetailP124}))(sfCopyParameter(stepId),sfCopyParameter(lastFailure.payload.action === 'replan' ? '有限重规划' : '作者处理')))
+        }，不得原样重试`,{p0:sfDetailP0130,p1:sfDetailP124}))(sfCopyParameter(stepId),lastFailure.payload.action === 'replan'
+          ? new SfProjectCopyText('/source_a06620a5c69f92f923cdae40', '有限重规划')
+          : new SfProjectCopyText('/source_8791ef62dabdd296dc24b591', '作者处理')))
       }
       if (step.status === 'running') {
         snapshot = await appendAgentRunEventV1({
@@ -2596,7 +2606,7 @@ export async function runDurableMasterAgentPlanV1(
       if (candidate.payload.taskId !== task.id || candidate.payload.agentId !== task.agentId) {
         fail(((sfDetailP0139)=>new SfProjectCopyText("/source_4c460e05c9fe5a41674c6e37",`主 Agent durable trace 候选身份与当前任务 ${sfDetailP0139} 不一致`,{p0:sfDetailP0139}))(sfCopyParameter(task.id)))
       }
-      assertCandidateMatchesTaskSkill(task, candidate.payload, `主 Agent durable trace 候选 ${task.id}`)
+      assertCandidateMatchesTaskSkill(task, candidate.payload, new SfProjectCopyText('/source_c34514cf89a362c81d901e20', `主 Agent durable trace 候选 ${task.id}`, { p0: task.id }))
       const skill = resolveAgentSkillV1(task.agentId, task.skillId)
       if (candidate.payload.contextEvidence) {
         validateAgentSkillContextEvidenceV1(skill, candidate.payload.contextEvidence)
