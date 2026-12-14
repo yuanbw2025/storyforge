@@ -15985,7 +15985,37 @@
     },
     "applicationVerification": {
       "date": "2026-12-14",
-      "code": "e308e5d1d",
+      "code": "24bff03ac",
+      "applicationRoutes": {
+        "scopeCheck": "772e3dd68",
+        "total": 21,
+        "otherEntryCases": {
+          "/": "home with original work titles retained",
+          "/settings": "redirect to home/settings",
+          "/workspace/:projectId": "missing workspace returns home",
+          "/play": "catalog unavailable",
+          "/play/session/:sessionId": "session not found",
+          "/play/:gameKey": "catalog unavailable for a synthetic key"
+        },
+        "entryLanguages": ["en", "fr", "de", "it", "es"],
+        "additionalEnglishViews": ["home/products","home/library","home/detail","home/cover","home/search","home/tasks","home/data","home/results","short/intent","short/review","short/versions","short/derive","script/source","script/editor","script/review","script/versions","comic/source","comic/lettering","comic/media","comic/preview","motion/source","motion/series","motion/frames","motion/pack","motion/prompts","ttrpg/source","ttrpg/vision","ttrpg/room","chat/source","chat/vision","chat/memory-review","town/source","town/vision","town/schedule","avg/source","avg/vision","avg/review","adventure/vision","adventure/review","adventure/release","world/worldbuilding","world/characters","world/history"],
+        "limits": "Entry, empty and error states only. No authored work, bundled title or game resource was used to test the catalog failure.",
+        "feedbackCommit": "16d752a2a",
+        "newTownAndInstructionCommit": "24bff03ac",
+        "townProductionViews": ["town/vision", "town/residents", "town/confirm"],
+        "townProductionLocales": ["zh-CN", "en", "fr", "de", "it", "es"],
+        "localProductionBuild": { "nodeHeapLimitMiB": 6144, "assetsChecked": 974, "budgetViolations": 0 },
+        "proof": [
+          "scripts/i18n/check-changed-source.test.mjs",
+          "scripts/quality/check-merge-scope.test.mjs",
+          "tests/regression/R-I18N-community-catalog-ui.test.tsx",
+          "tests/regression/R-TTRPG4H-session-route-recovery.test.tsx",
+          "tests/regression/R-SFQA098-099-chapter-review-ui.test.tsx",
+          "tests/regression/R-I18N-product-production-ui.test.tsx",
+          "tests/regression/R-I18N-upper-product-navigation.test.tsx",
+          "tests/regression/R-I18N-product-direction.test.ts"
+        ]
+      },
       "runtimeActionReasons": {
         "commit": "e308e5d1d",
         "proof": "tests/regression/R-I18N-runtime-context.test.ts",
