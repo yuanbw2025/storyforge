@@ -1,3 +1,5 @@
+import { getLang, type LangCode } from '../../../i18n'
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 /**
  * 物品栏提取适配器 — Phase 25.5.2-b
@@ -21,14 +23,16 @@ export function buildInventoryExtractPrompt(
   chapterText: string,
   knownItemNames: string[] = [],
   characterNames: string[] = [],
+  locale: LangCode = getLang(),
 ): ChatMessage[] {
-  const tpl = usePromptStore.getState().getActive('inventory.extract')
+  const copy = getProjectCopy(locale)
+  const tpl = usePromptStore.getState().getActive('inventory.extract', locale)
   const { messages } = renderPrompt(tpl, {
     chapterTitle,
     chapterText,
-    knownItemNames: knownItemNames.join('、') || '无',
-    characterNames: characterNames.join('、') || '未提供',
-  })
+    knownItemNames: knownItemNames.join(locale === 'zh-CN' ? '、' : ', ') || copy.text('/source_0193b9e6f777d7fa3d073be9'),
+    characterNames: characterNames.join(locale === 'zh-CN' ? '、' : ', ') || copy.text('/source_756762e293f2aaffb9590f45'),
+  }, { locale })
   return messages
 }
 
@@ -41,21 +45,23 @@ export function buildInventoryExtractPromptFromContext(
   itemLedgerContext: string,
   characterContext: string,
   discoveredItemNames: string[] = [],
+  locale: LangCode = getLang(),
 ): ChatMessage[] {
-  const tpl = usePromptStore.getState().getActive('inventory.extract')
+  const copy = getProjectCopy(locale)
+  const tpl = usePromptStore.getState().getActive('inventory.extract', locale)
   return renderPrompt(tpl, {
     chapterTitle,
     chapterText,
     knownItemNames: [
-      itemLedgerContext || '【物品流水证据】\n无',
-      discoveredItemNames.length ? `【本轮前置分块已发现】\n${discoveredItemNames.join('、')}` : '',
+      itemLedgerContext || copy.text('/source_ed558a00edc75aa7f27853bc'),
+      discoveredItemNames.length ? copy.text('/source_6c646b66060e99c4059203c1', { p0: discoveredItemNames.join(locale === 'zh-CN' ? '、' : ', ') }) : '',
     ].filter(Boolean).join('\n\n'),
-    characterNames: characterContext || '【角色档案】\n未提供',
-  }).messages
+    characterNames: characterContext || copy.text('/source_6fb27e0f3ca9768ce6c6a597'),
+  }, { locale }).messages
 }
 
-export function readInventoryExtractPromptTemplateSnapshotV1() {
-  const template = usePromptStore.getState().getActive('inventory.extract')
+export function readInventoryExtractPromptTemplateSnapshotV1(locale: LangCode = getLang()) {
+  const template = usePromptStore.getState().getActive('inventory.extract', locale)
   return {
     moduleKey: template.moduleKey,
     systemPrompt: template.systemPrompt,

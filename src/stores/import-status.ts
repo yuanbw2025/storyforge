@@ -8,6 +8,7 @@
  */
 
 import { create } from 'zustand'
+import type { ProjectCopyFragment } from '../i18n/project-copy-value'
 import type { ImportLogLevel } from '../lib/types/import-session'
 
 /** 主状态机 */
@@ -25,6 +26,7 @@ export interface ActivityEntry {
   time: number
   level: ImportLogLevel
   message: string
+  copy?: ProjectCopyFragment
   chunkIndex?: number
 }
 
@@ -44,6 +46,7 @@ export interface ImportStatusState {
   activity: ActivityEntry[]
   /** 跑到最后的全局错误（仅 phase=failed 时非空） */
   fatalError: string | null
+  fatalCopy?: ProjectCopyFragment
 
   // ── 动作 ──────────────────────────────────────────────────────
   reset: () => void
@@ -58,8 +61,8 @@ export interface ImportStatusState {
   setPhase: (phase: PipelinePhase) => void
   setActiveChunk: (index: number | null, attempts?: number) => void
   markChunkFinished: (args: { success: boolean }) => void
-  pushActivity: (level: ImportLogLevel, message: string, chunkIndex?: number) => void
-  setFatalError: (msg: string | null) => void
+  pushActivity: (level: ImportLogLevel, message: string | ProjectCopyFragment, chunkIndex?: number) => void
+  setFatalError: (msg: string | ProjectCopyFragment | null) => void
   /** 批量覆盖计数（从 DB 恢复时用） */
   syncCounts: (p: { finishedChunks: number; failedChunks: number; totalChunks: number }) => void
 }
@@ -77,6 +80,7 @@ const INITIAL: Omit<ImportStatusState,
   activeAttempts: 0,
   activity: [],
   fatalError: null,
+  fatalCopy: undefined,
 }
 
 const MAX_ACTIVITY = 200
@@ -96,6 +100,7 @@ export const useImportStatusStore = create<ImportStatusState>((set) => ({
     activeChunkIndex: null,
     activeAttempts: 0,
     fatalError: null,
+    fatalCopy: undefined,
   }),
 
   setPhase: (phase) => set({ phase }),
@@ -118,14 +123,18 @@ export const useImportStatusStore = create<ImportStatusState>((set) => ({
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         time: Date.now(),
         level,
-        message,
+        message: String(message),
+        ...(typeof message === 'string' ? {} : { copy: message }),
         chunkIndex,
       },
       ...s.activity,
     ].slice(0, MAX_ACTIVITY),
   })),
 
-  setFatalError: (msg) => set({ fatalError: msg }),
+  setFatalError: msg => set({
+    fatalError: msg === null ? null : String(msg),
+    fatalCopy: msg === null || typeof msg === 'string' ? undefined : msg,
+  }),
 
   syncCounts: (p) => set({
     finishedChunks: p.finishedChunks,

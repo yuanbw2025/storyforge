@@ -6,6 +6,7 @@ import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-
 import { CONTEXT_SOURCE_BY_KEY } from '../../src/lib/registry/context-sources'
 import { PROJECT_TABLES } from '../../src/lib/registry/project-tables'
 import { getAgentSkillV1 } from '../../src/lib/agent/skill-registry'
+import { changeLanguage, setLang } from '../../src/i18n'
 import { parseForeshadowSuggestionsStrictV1 } from '../../src/lib/ai/adapters/foreshadow-adapter'
 import {
   abandonForeshadowSuggestionRunV1,
@@ -68,6 +69,32 @@ function response(...items: ReturnType<typeof suggestion>[]) {
 
 describe.sequential('R-HARNESS72 · 伏笔建议 durable 候选与原子采纳', () => {
   beforeEach(async () => { await db.delete(); await db.open() })
+  it('keeps the selected instruction language across a switch and validates an English candidate on adoption', async () => {
+    const fixture = await seed('locale')
+    try {
+      await changeLanguage('en')
+      const generated = await generateForeshadowSuggestionCandidateV1({
+        scope: fixture.scope, worldGroupId: fixture.worldGroupId,
+        runAI: async messages => {
+          const request = messages.map(message => message.content).join('\n')
+          expect(request).toContain('Strict Output Protocol')
+          expect(request).toContain('Formal baseline for foreshadowing suggestions')
+          expect(request).not.toMatch(/严格输出协议|已有伏笔：|伏笔建议正式基线|目标世界组：/)
+          expect(request).toContain('沈砚')
+          expect(request).toContain('无主盐晶')
+          expect(request).toContain('镜海退潮时')
+          setLang('zh-CN')
+          return response(suggestion('Glass bell'))
+        },
+      })
+      expect(generated.candidate.request.instructionLocale).toBe('en')
+      const adopted = await adoptForeshadowSuggestionCandidateV1({
+        scope: fixture.scope, runId: generated.snapshot.run.id, selectedIndexes: [0],
+      })
+      expect(adopted.snapshot.projection.state).toBe('completed')
+      expect(adopted.written).toBe(1)
+    } finally { setLang('zh-CN') }
+  }, 15_000)
   afterEach(() => { vi.restoreAllMocks(); db.close() })
 
   it('三注册表闭合，登记 Canon、角色和正式 baseline 实际进入一次模型调用，确认前零写入', async () => {

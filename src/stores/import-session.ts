@@ -51,9 +51,9 @@ interface ImportSessionStore {
 
 /** A deleted Session/Project is a terminal interruption, not a retryable
  * Blob-storage failure. Consumers must stop without recreating its records. */
-export class ImportSessionUnavailableError extends Error {
+export class ImportSessionUnavailableError extends SfNativeDiagnosticError {
   constructor() {
-    super('导入会话或所属项目已删除，无法继续本次导入。')
+    super(new SfForwardedCopy('/source_7f4f395f047a1481bbb6e510', '导入会话或所属项目已删除，无法继续本次导入。'))
     this.name = 'ImportSessionUnavailableError'
   }
 }

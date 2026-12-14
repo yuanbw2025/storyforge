@@ -3,7 +3,9 @@ import { projectUiMessageParameter as sfTaggedFailureParameter } from "../../i18
 import { ProjectCopyText as SfNestedFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfNestedFeedback, projectUiMessageParameter as sfNestedErrorParameter } from "../../i18n/project-message-state"
 import { renderProjectUiMessage as renderSfNativeFailure, preserveProjectUiMessage as preserveSfNativeFailure } from "../../i18n/project-message-state"
-import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfFeedbackText, projectCopyParts } from "../../i18n/project-copy-value"
+import { useTranslation } from '../../i18n'
+import { useProjectCopy } from '../../i18n/project-copy-react'
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -71,6 +73,8 @@ interface Props {
  *   · 调 navigator.storage.persist() 防止浏览器 GC 掉 Blob
  */
 export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, allowCurrentOriginalImport = false }: Props) {
+  const { lang } = useTranslation()
+  const copy = useProjectCopy()
   const dialog = useDialog()
   const toast = useToast()
   const source = useImportDocumentPreparation()
@@ -152,16 +156,17 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
     showReport()
   }, [phase, project.activeWorkId, project.activeWorldId, project.id, status.sessionId])
 
-  const reportImportFailure = (action: string, error: unknown, sessionId?: number) => {
-    const message = error instanceof Error ? error.message : String(error)
+  const reportImportFailure = (action: SfFeedbackText, error: unknown, sessionId?: number) => {
+    const message = sfTaggedFailureParameter(error, error instanceof Error ? error.message : String(error))
+    const feedback = projectCopyParts([action, lang === 'zh-CN' ? '：' : ': ', message])
     if (error instanceof ImportSessionUnavailableError && sessionId != null) clearChunkTexts(sessionId)
     const current = useImportStatusStore.getState()
     if (sessionId == null || current.sessionId == null || current.sessionId === sessionId) {
       current.setPhase('failed')
       current.setFatalError(message)
-      current.pushActivity('error', `${action}：${message}`)
+      current.pushActivity('error', feedback)
     }
-    toast.error(`${action}：${message}`)
+    toast.error({ render: renderSfFeedback(feedback) })
   }
 
   const importOriginalNovel = async (target: 'new' | 'current' = 'new') => {
@@ -184,7 +189,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
         onNavigate?.('chapters-list')
         return
       }
-      const created = await createWorkspace({ name: original.title, description: '作者从原文导入的独立长篇',
+      const created = await createWorkspace({ name: original.title, description: copy.text('/source_431aa55aca6d2aa67cb3360f'),
         genres: [], status: 'drafting', targetWordCount: Math.max(10000, original.text.length) }, {
         purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
         importedNovelText: original.text, importedNovelFilename: original.filename,
@@ -218,7 +223,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       // 同名清单只是提示：读取失败不能阻断作者已经开始的确认流程，清掉即可。
       setSameNameConflicts([])
       setReferenceDuplicates([])
-      reportImportFailure('无法确认导入目标', error)
+      reportImportFailure(new SfFeedbackText('/source_3ee42158a15568181304f6f7', '无法确认导入目标'), error)
     }
   }
 
@@ -233,7 +238,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       const references = await readOwnedRows<Reference>(scope, 'references', { owner: 'work' })
       return detectReferenceDuplicatesV1({
         existingReferences: references.map(reference => ({ id: reference.id, title: reference.title, fileHash: reference.fileHash })),
-        incomingTitle: (filename || '未命名文档').replace(/\.[^.]+$/, ''),
+        incomingTitle: (filename || copy.text('/source_17f12081cd8b16d33cb4a017')).replace(/\.[^.]+$/, ''),
         incomingFileHash: blobTextSource?.fileHash ?? (rawText ? quickHash(rawText) : undefined),
       })
     } catch {
@@ -308,7 +313,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
           const percent = Math.floor(chars / total * 20) * 5
           if (percent !== lastPlanPercent) {
             lastPlanPercent = percent
-            useImportStatusStore.getState().pushActivity('info', `正在核对完整原文 ${percent}%`)
+            useImportStatusStore.getState().pushActivity('info', new SfFeedbackText('/source_d102c9779c66e745c25caf26', `正在核对完整原文 ${percent}%`, { p0: percent }))
           }
         },
       }) : automaticChunking ? await planNewDocumentImportV1({ ...target, text: rawText }) : plans
@@ -317,7 +322,10 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       if (currentPreviewIdentity.current !== identity || previewTargetScope.current !== targetScope)
         throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_32da7162b0d328645aa4fb8f",'原文、分块设置或目标已经变化；请重新预览并确认导入。'))
       if (!admittedPlans.length) throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_2ef406357124379c74870439",'没有可供解析的原文。'))
-      useImportStatusStore.getState().pushActivity('info', `本次${automaticChunking ? '自动' : '手动'}分为 ${admittedPlans.length} 块${automaticChunking ? '，原文已完整保留' : ''}。`)
+      const method = automaticChunking ? new SfFeedbackText('/source_7eb336e42cb5076b0eac0305', '自动') : new SfFeedbackText('/source_65b96c4fe53d25e2ba6ac9b2', '手动')
+      const preserved = automaticChunking ? new SfFeedbackText('/source_1cb2b83951de30543d1cf610', '，原文已完整保留') : ''
+      useImportStatusStore.getState().pushActivity('info', new SfFeedbackText('/source_183622035af3bbf92b36586d',
+        `本次${method}分为 ${admittedPlans.length} 块${preserved}。`, { p0: method, p1: admittedPlans.length, p2: preserved }))
       const chunks: ChunkState[] = []
       for (const plan of admittedPlans) {
         chunks.push({ index: plan.index, startChar: plan.startChar, endChar: plan.endChar,
@@ -330,7 +338,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       const sessionData: Omit<ImportSession, 'id' | 'createdAt' | 'updatedAt'> = {
         projectId: project.id!,
         targetScope,
-        filename: filename || '未命名文档',
+        filename: filename || copy.text('/source_17f12081cd8b16d33cb4a017'),
         fileHash,
         totalChars,
         totalChunks: admittedPlans.length,
@@ -374,7 +382,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       if (controller.signal.aborted) {
         if (createdSessionId != null) await cancelPausedDocumentImportV1({ sessionId: createdSessionId, projectId: project.id! })
         useImportStatusStore.getState().reset()
-      } else reportImportFailure('无法开始导入', error, createdSessionId)
+      } else reportImportFailure(new SfFeedbackText('/source_39d4218b0630e2c53ec31923', '无法开始导入'), error, createdSessionId)
     } finally {
       if (admissionController.current === controller) admissionController.current = null
       admittingSession.current = false
@@ -388,7 +396,8 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
     const statusStore = useImportStatusStore.getState()
     statusStore.reset()
     statusStore.setPhase('preparing')
-    statusStore.pushActivity('info', `♻️ 复用已解析《${reusable.filename}》→ 当前项目设定库（不重新解析）`)
+    statusStore.pushActivity('info', new SfFeedbackText('/source_ce2f7666cb4d941b215fb03e',
+      `♻️ 复用已解析《${reusable.filename}》→ 当前项目设定库（不重新解析）`, { p0: reusable.filename }))
     try {
       const targetGroup = reusable.importTarget === 'reference' && project.enableMultiWorld ? targetWorldGroupId : null
       await applyProjectFromSession(project.id!, reusable, targetGroup, statusStore, reusable.importTarget === 'reference')
@@ -411,7 +420,9 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
     const statusStore = useImportStatusStore.getState()
     statusStore.reset()
     statusStore.setPhase('preparing')
-    statusStore.pushActivity('info', `♻️ 复用已解析《${reusable.filename}》→ 项目参考·${depth === 'deep' ? '深层' : '浅层'}（不重新解析）`)
+    const level = depth === 'deep' ? new SfFeedbackText('/source_d94c1ab9bb5845d0906fa358', '深层') : new SfFeedbackText('/source_ee59c2bb4b341e728added36', '浅层')
+    statusStore.pushActivity('info', new SfFeedbackText('/source_38acbb86f366f3ddee400d4c',
+      `♻️ 复用已解析《${reusable.filename}》→ 项目参考·${level}（不重新解析）`, { p0: reusable.filename, p1: level }))
     try {
       await applyReferenceFromSession(project.id!, reusable, reusable.id!, statusStore, depth)
       statusStore.setPhase('done')
@@ -489,7 +500,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
     try {
       await runAndReview(unfinished.id)
     } catch (error) {
-      reportImportFailure('无法续跑', error, unfinished.id)
+      reportImportFailure(new SfFeedbackText('/source_65a3decb8cdbb890d1fbf15b', '无法续跑'), error, unfinished.id)
     }
   }
 
@@ -527,7 +538,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       if (session.status === 'done') await showImportRecord(id)
       else await runAndReview(id)
     } catch (error) {
-      reportImportFailure('无法恢复原文件', error, id)
+      reportImportFailure(new SfFeedbackText('/source_d538326c18000810cdc2e210', '无法恢复原文件'), error, id)
     }
   }
   const handleResumeWithUploaded = () => {
@@ -546,7 +557,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
     try {
       await runAndReview(reportSession.id)
     } catch (error) {
-      reportImportFailure('无法重试', error, reportSession.id)
+      reportImportFailure(new SfFeedbackText('/source_ccdcc20f5718f1ecbd8039ff', '无法重试'), error, reportSession.id)
     }
   }
   const handleCloseReport = () => {
@@ -606,13 +617,13 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
 
   const handleResumeCurrent = () => {
     if (!status.sessionId) return
-    runAndReview(status.sessionId).catch(err => reportImportFailure('无法续跑', err, status.sessionId!))
+    runAndReview(status.sessionId).catch(err => reportImportFailure(new SfFeedbackText('/source_65a3decb8cdbb890d1fbf15b', '无法续跑'), err, status.sessionId!))
   }
 
   const handleShowCurrentReport = async () => {
     if (status.sessionId != null) {
       try { await showImportRecord(status.sessionId) }
-      catch (error) { reportImportFailure('无法读取原记录', error, status.sessionId) }
+      catch (error) { reportImportFailure(new SfFeedbackText('/source_5956cfe1a348241aa60c012d', '无法读取原记录'), error, status.sessionId) }
     }
   }
 
@@ -709,7 +720,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
           onResumeWithUploaded={handleResumeWithUploaded}
           onShowDetail={() => {
             if (unfinished.id != null) showImportRecord(unfinished.id).catch(error =>
-              reportImportFailure('无法读取原记录', error, unfinished.id))
+              reportImportFailure(new SfFeedbackText('/source_5956cfe1a348241aa60c012d', '无法读取原记录'), error, unfinished.id))
           }}
           onDiscard={async () => {
             const ok = await dialog.confirm({
@@ -743,7 +754,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
             !hasChunkTexts(reusable.id!) && hasSourceText ? () => { void restoreOriginalFromUpload(reusable) } : undefined}
           onShowReport={() => {
             if (reusable.id != null) showImportRecord(reusable.id).catch(error =>
-              reportImportFailure('无法读取原记录', error, reusable.id))
+              reportImportFailure(new SfFeedbackText('/source_5956cfe1a348241aa60c012d', '无法读取原记录'), error, reusable.id))
           }}
           onIgnore={clearReusable}
         />
@@ -781,7 +792,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       {phase !== 'idle' && (
         <ImportRuntimeView
           phase={phase}
-          fatalError={status.fatalError}
+          fatalError={status.fatalCopy ? status.fatalCopy.formatNative(lang) : status.fatalError}
           failedChunks={status.failedChunks}
           onRetryFailed={handleRetryFailed}
           onShowReport={handleShowCurrentReport}
@@ -792,7 +803,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       {/* Confirm Modal */}
       {showConfirm && plans && (
         <ImportConfirmModal
-          filename={filename || '未命名文档'}
+          filename={filename || copy.text('/source_17f12081cd8b16d33cb4a017')}
           totalChars={totalChars}
           chunks={plans}
           chunkSize={chunkSize}

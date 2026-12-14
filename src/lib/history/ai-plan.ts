@@ -85,7 +85,7 @@ export function buildHistoryAIMessages(input: {
       ? { consultPrompt: (target.item.consultPrompt || '').trim() }
       : { stormPrompt: (target.item.stormPrompt || '').trim() }),
     worldContext,
-  }).messages
+  }, { locale }).messages
   return rendered
 }
 
@@ -134,7 +134,7 @@ export function buildHistoryAgentMessagesV1(input: {
     consultPrompt: '',
     stormPrompt: '',
     worldContext: input.registeredContext,
-  }).messages
+  }, { locale }).messages
   const systemIndex = rendered.findIndex(message => message.role === 'system')
   if (systemIndex >= 0) {
     rendered[systemIndex] = {

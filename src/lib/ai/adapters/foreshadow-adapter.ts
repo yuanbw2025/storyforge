@@ -1,9 +1,12 @@
+import { getLang, type LangCode } from '../../../i18n'
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { ChatMessage, ForeshadowType } from '../../types'
 import { usePromptStore } from '../../../stores/prompt'
 import { renderPrompt } from '../prompt-engine'
 
 export interface RunOptions {
+  locale?: LangCode
   parameterValues?: Record<string, unknown>
   overrides?: { systemPrompt?: string; userPromptTemplate?: string }
 }
@@ -16,7 +19,8 @@ export function buildForeshadowSuggestPrompt(
   existingForeshadows: string,
   options?: RunOptions,
 ): ChatMessage[] {
-  const tpl = usePromptStore.getState().getActive('foreshadow.generate')
+  const locale = options?.locale ?? getLang()
+  const tpl = usePromptStore.getState().getActive('foreshadow.generate', locale)
   const { messages } = renderPrompt(tpl, {
     projectName,
     genres: genre,
@@ -24,7 +28,7 @@ export function buildForeshadowSuggestPrompt(
     characters: characterContext,
     existingForeshadows,
     hasNoForeshadows: existingForeshadows ? '' : '1',
-  }, options)
+  }, { ...options, locale })
   return messages
 }
 
@@ -41,13 +45,9 @@ export interface StructuredForeshadow {
   description: string
 }
 
-const FORESHADOW_STRICT_PROTOCOL_V1 = `
-
-【HARNESS-72 严格输出协议】
-只输出一个 JSON 对象，不得输出 Markdown 围栏、解释或其它文字：
-{"foreshadows":[{"name":"伏笔名称","type":"chekhov|prophecy|symbol|character|dialogue|environment|timeline|red-herring|parallel|callback","description":"完整描述，包含埋设思路与回收承诺"}]}
-
-foreshadows 可以为空数组，最多 12 项。每项只能有 name、type、description 三个字段；名称不得与登记的已有伏笔重复。不要输出状态、章节 ID、owner ID 或数据库字段；所有候选都由系统固定为 planned，章节关联由作者之后设置。`
+function foreshadowProtocol(locale: LangCode) {
+  return getProjectCopy(locale).text('/source_45062e0dfcc0a8d985a57305')
+}
 
 export function buildForeshadowSuggestionMessagesV1(input: {
   projectName: string
@@ -57,28 +57,30 @@ export function buildForeshadowSuggestionMessagesV1(input: {
   existingForeshadows: string
   options?: RunOptions
 }): ChatMessage[] {
+  const locale = input.options?.locale ?? getLang()
+  const protocol = foreshadowProtocol(locale)
   const messages = buildForeshadowSuggestPrompt(
     input.projectName,
     input.genre,
     input.worldContext,
     input.characterContext,
     input.existingForeshadows,
-    input.options,
+    { ...input.options, locale },
   )
   const firstSystem = messages.findIndex(message => message.role === 'system')
   if (firstSystem >= 0) {
     messages[firstSystem] = {
       ...messages[firstSystem],
-      content: `${messages[firstSystem].content}${FORESHADOW_STRICT_PROTOCOL_V1}`,
+      content: `${messages[firstSystem].content}${protocol}`,
     }
   } else {
-    messages.unshift({ role: 'system', content: FORESHADOW_STRICT_PROTOCOL_V1.trim() })
+    messages.unshift({ role: 'system', content: protocol.trim() })
   }
   return messages
 }
 
-export function readForeshadowSuggestionPromptTemplateSnapshotV1() {
-  const template = usePromptStore.getState().getActive('foreshadow.generate')
+export function readForeshadowSuggestionPromptTemplateSnapshotV1(locale: LangCode = getLang()) {
+  const template = usePromptStore.getState().getActive('foreshadow.generate', locale)
   return {
     moduleKey: template.moduleKey,
     systemPrompt: template.systemPrompt,
@@ -87,7 +89,7 @@ export function readForeshadowSuggestionPromptTemplateSnapshotV1() {
     modelOverride: template.modelOverride ?? null,
     examples: template.examples ?? null,
     parameters: template.parameters ?? null,
-    strictProtocol: FORESHADOW_STRICT_PROTOCOL_V1,
+    strictProtocol: foreshadowProtocol(locale),
   }
 }
 
@@ -135,15 +137,8 @@ export function parseForeshadowSuggestionsStrictV1(
 }
 
 /** 构建"把伏笔建议文本拆成结构化 JSON"的二次解析 prompt */
-export function buildForeshadowStructurePrompt(text: string): ChatMessage[] {
-  const system = `你是一个文本结构化助手。用户提供了一段 AI 生成的伏笔建议文本，请把其中每一个伏笔拆分为结构化条目，输出纯 JSON 数组（不要 markdown 代码块，不要解释）：
-[{ "name": "伏笔名称", "type": "类型代码", "description": "伏笔描述（含埋设方式与回收建议，尽量完整保留原文要点）" }]
-
-type 只能是以下之一（按伏笔性质选最贴切的）：
-chekhov(契诃夫之枪/早埋后用的关键物品或信息) / prophecy(预言暗示) / symbol(象征意象) / character(角色伏笔) / dialogue(对话伏笔) / environment(环境伏笔) / timeline(时间线伏笔) / red-herring(红鲱鱼误导) / parallel(平行伏笔) / callback(回调呼应)
-无法判断时用 chekhov。
-
-请完整提取文本中的每一个伏笔，不要遗漏，不要合并。`
+export function buildForeshadowStructurePrompt(text: string, locale: LangCode = getLang()): ChatMessage[] {
+  const system = getProjectCopy(locale).text('/source_5d88a20b3615c7c9a3a37210')
   return [
     { role: 'system', content: system },
     { role: 'user', content: text },

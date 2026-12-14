@@ -1,4 +1,6 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import type { LangCode } from '../../i18n/catalog'
+import { projectCopyTranslator } from '../../i18n/project-copy'
 import { db } from '../db/schema'
 import { canonicalStringify } from '../agent/run/hash'
 import { adopt } from '../registry/adopt'
@@ -117,14 +119,16 @@ export async function readForeshadowSuggestionBaselineV1(input: {
   }
 }
 
-export function formatForeshadowSuggestionBaselineV1(baseline: ForeshadowSuggestionBaselineV1): string {
+export function formatForeshadowSuggestionBaselineV1(baseline: ForeshadowSuggestionBaselineV1, locale: LangCode = 'zh-CN'): string {
+  const copy = projectCopyTranslator(locale)
+  const genres = baseline.work.genres.join(locale === 'zh-CN' ? '、' : ', ')
   return [
-    '【伏笔建议正式基线】',
-    `作品：${baseline.work.title}`,
-    `题材：${baseline.work.genres.join('、') || '未设置'}`,
-    baseline.work.description ? `作品说明：${baseline.work.description}` : '',
-    `目标世界组：${baseline.worldGroupId ?? '主世界/未分组'}`,
-    baseline.foreshadows.length ? '已有伏笔（名称不得重复）：' : '已有伏笔：无',
+    copy.text('/source_078716683260a3df71acdd92'),
+    copy.text('/source_b795ec29e6c14f02f76e998f', { p0: baseline.work.title }),
+    copy.text('/source_ed21d401158002c0559b0770', { p0: genres || copy.text('/source_dec7afbcda4627440b354739') }),
+    baseline.work.description ? copy.text('/source_8cdd0e0d490b10118aeacaee', { p0: baseline.work.description }) : '',
+    copy.text('/source_96c7236c1004d61b5142c35e', { p0: baseline.worldGroupId ?? copy.text('/source_ef2147677b82f051d3ba06af') }),
+    baseline.foreshadows.length ? copy.text('/source_37af0ba88be76d9ad637db2b') : copy.text('/source_c8781af5c63ede16ca6cf152'),
     ...baseline.foreshadows.map(row => (
       `- #${row.id} ${row.name}｜${row.type}｜${row.status}｜${row.description.slice(0, 600)}`
     )),
@@ -134,6 +138,7 @@ export function formatForeshadowSuggestionBaselineV1(baseline: ForeshadowSuggest
 export async function readForeshadowSuggestionBaselineContextV1(input: {
   scope: WorkspaceScope
   worldGroupId?: number | null
+  locale?: LangCode
 }): Promise<string> {
   // Context Gateway can enumerate every registered source before a concrete
   // project exists (for example while calculating a model budget). In that
@@ -144,7 +149,7 @@ export async function readForeshadowSuggestionBaselineContextV1(input: {
   return formatForeshadowSuggestionBaselineV1(await readForeshadowSuggestionBaselineV1({
     scope: input.scope,
     worldGroupId: input.worldGroupId ?? null,
-  }))
+  }), input.locale)
 }
 
 export function buildForeshadowSuggestionFormalItemsV1(

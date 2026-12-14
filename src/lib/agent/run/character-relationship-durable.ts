@@ -1,4 +1,6 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
+import { getLang } from '../../../i18n'
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../../ai/codex-transport'
 import { db } from '../../db/schema'
 import type { AIConfig, Character, CharacterRelation, ChatMessage, WorkspaceScope } from '../../types'
@@ -256,6 +258,7 @@ export async function generateCharacterRelationshipCandidateV1(input: {
   assertBeforeDispatch?: () => Promise<void>
   signal?: AbortSignal
 }): Promise<CharacterRelationshipCandidateRunV1> {
+  const locale = getLang()
   const before = await baseline(input.scope, input.worldGroupId)
   if (before.characters.length < 2) throw new SfProjectCopyError("/source_42597d5385e7c2417596b9ee", '至少需要两个当前 World 的角色。')
   let snapshot = await createAgentRunV1({
@@ -264,6 +267,7 @@ export async function generateCharacterRelationshipCandidateV1(input: {
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: CHARACTER_RELATIONSHIP_STEP_ID_V1 })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: CHARACTER_RELATIONSHIP_STEP_ID_V1, attempt: 1 })
   const assembled = await assembleContext({
+    locale,
     projectId: input.scope.projectId, scope: input.scope, worldGroupId: input.worldGroupId,
     sourceKeys: [...SOURCE_KEYS], inputBudgetMaxTokens: 24_000,
   })
@@ -275,13 +279,14 @@ export async function generateCharacterRelationshipCandidateV1(input: {
   snapshot = await append(input.scope, snapshot, 'context.assembled', {
     stepId: CHARACTER_RELATIONSHIP_STEP_ID_V1, attempt: 1, manifestHash: manifest.manifestHash,
   })
-  const tpl = usePromptStore.getState().getActive('relation.extract')
+  const tpl = usePromptStore.getState().getActive('relation.extract', locale)
+  const read = (key: typeof SOURCE_KEYS[number]) => assembled.segments[assembled.included.indexOf(key)]?.content ?? ''
   const { messages } = renderPrompt(tpl, {
-    projectName: (await db.projects.get(input.scope.projectId))?.name ?? '未命名项目',
-    characterList: assembled.segments.find(segment => segment.label === '角色档案')?.content ?? '',
-    outlineSummary: assembled.segments.find(segment => segment.label === '大纲标题与摘要（分析）')?.content ?? '',
-    chapterContent: assembled.segments.find(segment => segment.label === '已写章节正文（分析摘录）')?.content ?? '',
-  })
+    projectName: (await db.projects.get(input.scope.projectId))?.name ?? getProjectCopy(locale).text('/source_d55e16c0a7d0ce8c60887424'),
+    characterList: read('characters'),
+    outlineSummary: read('outlineSummaries'),
+    chapterContent: read('writtenChapters'),
+  }, { locale })
   if (input.authorRequest?.trim()) messages.push({ role: 'user', content: input.authorRequest.trim() })
   const binding = snapshot.contract.executionBindings?.[0]
   snapshot = await append(input.scope, snapshot, 'model.requested', {

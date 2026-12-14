@@ -265,7 +265,7 @@ export function buildStyleLearningAgentMessagesV1(input: {
     revisionPairs: '',
     calibrationFeedback: '',
     userHint: '',
-  }).messages
+  }, { locale }).messages
   const systemIndex = rendered.findIndex(message => message.role === 'system')
   if (systemIndex >= 0) {
     rendered[systemIndex] = {

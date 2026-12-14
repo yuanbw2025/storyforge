@@ -19,7 +19,7 @@ const COLORS: Record<ImportLogLevel, string> = {
 
 /** 滚动活动日志，仅展示内存里的最近 200 条（DB 里有完整归档） */
 export default function ImportActivityLog() {
-  useSfFormatLocale()
+  const { lang } = useSfFormatLocale()
 
   const activity = useImportStatusStore(s => s.activity)
   if (activity.length === 0) return null
@@ -39,7 +39,7 @@ export default function ImportActivityLog() {
             <div key={entry.id} className={`flex items-start gap-2 text-xs ${color}`}>
               <Icon className="w-3 h-3 mt-0.5 flex-shrink-0" />
               <span className="text-text-muted font-mono text-[10px] mt-0.5">{time}</span>
-              <span className="flex-1 leading-relaxed break-all">{entry.message}</span>
+              <span className="flex-1 leading-relaxed break-all">{entry.copy ? entry.copy.formatNative(lang) : entry.message}</span>
             </div>
           )
         })}

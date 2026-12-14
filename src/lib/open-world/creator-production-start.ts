@@ -1,4 +1,4 @@
-import { formatProjectCopyText as sfProductionInstructionText } from '../../i18n/project-copy-value'
+import { formatProjectCopyText as sfProductionInstructionText, ProjectCopyText, type ProjectCopyFragment, ProjectCopyDiagnosticError } from '../../i18n/project-copy-value'
 import { db } from '../db/schema'
 import { assertWorldSourcePurposeCasV1, prepareWorldSourcePurposeCasV1, worldSourcePurposeTransactionTablesV1, type WorldSourcePurposeCasWitnessV1 } from '../world-engine/source-purpose-cas'
 import { assertTextOpenWorldNewSourceV1, assertTextOpenWorldProductionNewWorkV1 } from './source-admission'
@@ -36,7 +36,7 @@ import {
   parseTextOpenWorldCreatorSourceBindingV1,
   verifyTextOpenWorldCreatorBriefV1,
 } from './creator-brief-persistence'
-import { TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1, isTextOpenWorldCreatorEndingCountV1 } from './creator-ending-count'
+import { TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_V1, TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1, isTextOpenWorldCreatorEndingCountV1 } from './creator-ending-count'
 import { verifyTextOpenWorldCreatorProductionPreflightConfirmationV1 } from './creator-production-preflight'
 import { createTextOpenWorldProductionPlanV1 } from './production-contract'
 import { TEXT_OPEN_WORLD_SOURCE_PIN_LIMITS_V1 } from './source-pin-contract'
@@ -56,12 +56,16 @@ const STABLE_KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 // imports Creator parsers transitively and may still be initializing here.
 const MAX_SOURCE_TOTAL_CHARS = TEXT_OPEN_WORLD_SOURCE_PIN_LIMITS_V1.maximumTotalChars
 
-function fail(message: string): never {
-  throw new Error('[text-open-world-creator-start] ' + message)
+const endingCountError = new ProjectCopyText('/source_02c725f7e4ef7152cff234ea', TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1, {
+  p0: TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_V1.minimum, p1: TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_V1.maximum,
+})
+
+function fail(message: string | ProjectCopyFragment): never {
+  throw new ProjectCopyDiagnosticError(message, '[text-open-world-creator-start] ')
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(label + ' 必须是对象')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(new ProjectCopyText('/source_e6d38577daace9ae48188f55', label + ' 必须是对象', { p0: label }))
   return value as Record<string, unknown>
 }
 
@@ -69,34 +73,34 @@ function exactKeys(value: Record<string, unknown>, keys: readonly string[], labe
   const actual = Object.keys(value).sort()
   const expected = [...keys].sort()
   if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) {
-    fail(label + ' 字段不精确')
+    fail(new ProjectCopyText('/source_af199aad8ee00832bda97497', label + ' 字段不精确', { p0: label }))
   }
 }
 
 function stableKey(value: unknown, label: string): string {
-  if (typeof value !== 'string' || !STABLE_KEY.test(value)) fail(label + ' 不是稳定 key')
+  if (typeof value !== 'string' || !STABLE_KEY.test(value)) fail(new ProjectCopyText('/source_0efe6b06abd8fcb0c703451f', label + ' 不是稳定 key', { p0: label }))
   return value
 }
 
 function hash(value: unknown, label: string): string {
-  if (typeof value !== 'string' || !isSha256Hash(value)) fail(label + ' 不是 SHA-256')
+  if (typeof value !== 'string' || !isSha256Hash(value)) fail(new ProjectCopyText('/source_3bee7b32593de19731b470a2', label + ' 不是 SHA-256', { p0: label }))
   return value
 }
 
 function positiveInteger(value: unknown, label: string): number {
-  if (!Number.isSafeInteger(value) || Number(value) < 1) fail(label + ' 必须是正整数')
+  if (!Number.isSafeInteger(value) || Number(value) < 1) fail(new ProjectCopyText('/source_297411e126a7e0d1e12ac064', label + ' 必须是正整数', { p0: label }))
   return Number(value)
 }
 
 function nonNegativeInteger(value: unknown, label: string): number {
-  if (!Number.isSafeInteger(value) || Number(value) < 0) fail(label + ' 必须是非负整数')
+  if (!Number.isSafeInteger(value) || Number(value) < 0) fail(new ProjectCopyText('/source_43288debe6f94314498df54f', label + ' 必须是非负整数', { p0: label }))
   return Number(value)
 }
 
 function normalizedText(value: unknown, label: string, maximum: number, allowEmpty = false): string {
-  if (typeof value !== 'string') fail(label + ' 必须是字符串')
+  if (typeof value !== 'string') fail(new ProjectCopyText('/source_105f4c9e14088064ffa0f788', label + ' 必须是字符串', { p0: label }))
   const result = value.trim().normalize('NFC')
-  if ((!allowEmpty && !result) || result.length > maximum) fail(label + ' 为空或过长')
+  if ((!allowEmpty && !result) || result.length > maximum) fail(new ProjectCopyText('/source_cf7a17e1a1147277c73b3e4b', label + ' 为空或过长', { p0: label }))
   return result
 }
 
@@ -114,7 +118,7 @@ export async function assertTextOpenWorldCreatorProductionSourceCurrentV1(input:
     const witness = input.worldSourcePurposeCasWitness
     if (!witness || witness.input.worldReleaseId !== input.sourceLocator.localReleaseRecordId
       || witness.input.expectedProjectId !== scope.projectId || witness.input.expectedWorldId !== scope.worldId
-      || witness.input.proof?.evidenceHash !== input.sourceLocator.sourcePurpose?.evidenceHash) fail('世界用途缺少对应的事务外见证')
+      || witness.input.proof?.evidenceHash !== input.sourceLocator.sourcePurpose?.evidenceHash) fail(new ProjectCopyText('/source_546118f4a403015c1b877ed0', '世界用途缺少对应的事务外见证'))
     await assertWorldSourcePurposeCasV1(witness)
     await assertWorldSemanticReleaseCurrentV1({
       localReleaseRecordId: input.sourceLocator.localReleaseRecordId,
@@ -128,7 +132,7 @@ export async function assertTextOpenWorldCreatorProductionSourceCurrentV1(input:
   if (!witness
     || witness.sourceVersionHash !== input.sourceLocator.expectedSourceVersionHash
     || witness.sourceBoundaryHash !== input.sourceLocator.expectedSourceBoundaryHash) {
-    fail('小说来源缺少事务外冻结见证')
+    fail(new ProjectCopyText('/source_263b0ac7f3e3fb4efe34d8b4', '小说来源缺少事务外冻结见证'))
   }
   await assertTextOpenWorldNovelSourceCasWitnessCurrentV1({
     scope,
@@ -149,7 +153,7 @@ export function textOpenWorldCreatorProductionSourceTransactionTablesV1(
 
 function sourceUnitArtifactKeys(count: number): string[] {
   if (!Number.isSafeInteger(count) || count < 1) {
-    fail('来源单元数量必须为正整数')
+    fail(new ProjectCopyText('/source_ad8d554c893b93056e9dfbc7', '来源单元数量必须为正整数'))
   }
   return Array.from({ length: count }, (_, index) => index === 0
     ? 'text-open-world.source-pin-unit'
@@ -212,7 +216,7 @@ export async function createTextOpenWorldCreatorProductionSourcePlanV1(input: {
     || inspected.bindingHash !== brief.sourceBindingHash
     || !sameJson(inspected.binding, brief.sourceBinding)
     || !sameJson(inspected.summary, brief.sourceSummary)) {
-    fail('Creator Brief 与当前来源 CAS 不一致')
+    fail(new ProjectCopyText('/source_59bd6ea34372d0218f9aa199', 'Creator Brief 与当前来源 CAS 不一致'))
   }
   await assertTextOpenWorldCreatorProtagonistSelectionV1({ selection: inspected.selection,
     mode: brief.draft.protagonistMode, resourceKey: brief.draft.protagonistSourceResourceKey })
@@ -239,7 +243,7 @@ export async function createTextOpenWorldCreatorProductionSourcePlanV1(input: {
     })
     if (preview.sourceVersionHash !== input.sourceLocator.expectedSourceVersionHash
       || preview.sourceBoundaryHash !== input.sourceLocator.expectedSourceBoundaryHash) {
-      fail('小说来源在计划生成前已变化')
+      fail(new ProjectCopyText('/source_6c84bc3424dacc60a788643a', '小说来源在计划生成前已变化'))
     }
     selection = {
       kind: 'novel',
@@ -277,7 +281,7 @@ export async function parseTextOpenWorldCreatorProductionSourcePlanV1(
 ): Promise<TextOpenWorldCreatorProductionSourcePlanV1> {
   let candidate: unknown = value
   if (typeof candidate === 'string') {
-    try { candidate = JSON.parse(candidate) } catch { fail('SourcePlan 不是合法 JSON') }
+    try { candidate = JSON.parse(candidate) } catch { fail(new ProjectCopyText('/source_14fd4736e933faa7c76bd7cf', 'SourcePlan 不是合法 JSON')) }
   }
   const row = record(candidate, 'sourcePlan')
   exactKeys(row, [
@@ -287,22 +291,22 @@ export async function parseTextOpenWorldCreatorProductionSourcePlanV1(
   ], 'sourcePlan')
   if (row.schema !== 'storyforge.text-open-world-creator-production-source-plan'
     || row.version !== 1 || row.productType !== 'text-open-world'
-    || !['world-release', 'novel'].includes(String(row.sourceKind))) fail('SourcePlan schema/version/kind 无效')
+    || !['world-release', 'novel'].includes(String(row.sourceKind))) fail(new ProjectCopyText('/source_fb917eb95dea2119a98fde0d', 'SourcePlan schema/version/kind 无效'))
   const selection = record(row.selection, 'sourcePlan.selection')
   let parsedSelection: TextOpenWorldCreatorProductionSourcePlanV1['selection']
   if (selection.kind === 'world-release') {
     exactKeys(selection, ['kind', 'mode', 'resourceKeys'], 'sourcePlan.selection')
     if (selection.mode !== 'entire-release' || !Array.isArray(selection.resourceKeys)
       || selection.resourceKeys.length < 1) {
-      fail('WorldRelease selection 无效')
+      fail(new ProjectCopyText('/source_f54f5b4f2e6dfe1b3b12f200', 'WorldRelease selection 无效'))
     }
     const resourceKeys = selection.resourceKeys.map((item, index) => stableKey(item, 'resourceKeys[' + index + ']'))
-    if (new Set(resourceKeys).size !== resourceKeys.length) fail('WorldRelease resourceKeys 重复')
+    if (new Set(resourceKeys).size !== resourceKeys.length) fail(new ProjectCopyText('/source_830722522280fbe66d444038', 'WorldRelease resourceKeys 重复'))
     parsedSelection = { kind: 'world-release', mode: 'entire-release', resourceKeys }
   } else if (selection.kind === 'novel') {
     exactKeys(selection, ['kind', 'mode', 'sourceUnitCount', 'selectedChapterCount', 'selectedOutlineCount'], 'sourcePlan.selection')
     if (!['entire-work', 'outline-subtree', 'chapter-range', 'chapters'].includes(String(selection.mode))) {
-      fail('小说 selection.mode 无效')
+      fail(new ProjectCopyText('/source_ea933a23ebc8e7764d846631', '小说 selection.mode 无效'))
     }
     parsedSelection = {
       kind: 'novel',
@@ -311,16 +315,16 @@ export async function parseTextOpenWorldCreatorProductionSourcePlanV1(
       selectedChapterCount: nonNegativeInteger(selection.selectedChapterCount, 'selectedChapterCount'),
       selectedOutlineCount: nonNegativeInteger(selection.selectedOutlineCount, 'selectedOutlineCount'),
     }
-  } else fail('SourcePlan selection.kind 无效')
+  } else fail(new ProjectCopyText('/source_89a4fae6cd48b24c5beba451', 'SourcePlan selection.kind 无效'))
   const count = parsedSelection.kind === 'world-release'
     ? parsedSelection.resourceKeys.length
     : parsedSelection.sourceUnitCount
   if (!Array.isArray(row.sourceUnitArtifactKeys)
     || !sameJson(row.sourceUnitArtifactKeys, sourceUnitArtifactKeys(count))) {
-    fail('SourcePlan 来源 Artifact keys 与选择数量不闭合')
+    fail(new ProjectCopyText('/source_130bda985779e62549dc4849', 'SourcePlan 来源 Artifact keys 与选择数量不闭合'))
   }
   if (!isSha256Hash(row.expectedSourceBoundaryHash)) {
-    fail('expectedSourceBoundaryHash 无效')
+    fail(new ProjectCopyText('/source_0ef17bb258ebae5130390761', 'expectedSourceBoundaryHash 无效'))
   }
   const parsed: TextOpenWorldCreatorProductionSourcePlanV1 = {
     schema: 'storyforge.text-open-world-creator-production-source-plan',
@@ -338,9 +342,9 @@ export async function parseTextOpenWorldCreatorProductionSourcePlanV1(
     planHash: hash(row.planHash, 'planHash'),
   }
   const { planHash, ...body } = parsed
-  if (await hashProductProductionValueV2(body) !== planHash) fail('SourcePlan Hash 不匹配')
+  if (await hashProductProductionValueV2(body) !== planHash) fail(new ProjectCopyText('/source_0f6004f2363f534d75e35bf9', 'SourcePlan Hash 不匹配'))
   if (parsed.sourceKind !== parsed.selection.kind) {
-    fail('SourcePlan 来源种类与选择不闭合')
+    fail(new ProjectCopyText('/source_604e6edf41a1ef33f24c7987', 'SourcePlan 来源种类与选择不闭合'))
   }
   if (expectedBrief) {
     const brief = await verifyTextOpenWorldCreatorBriefV1(expectedBrief)
@@ -350,7 +354,7 @@ export async function parseTextOpenWorldCreatorProductionSourcePlanV1(
       || parsed.sourceKind !== brief.sourceBinding.kind
       || parsed.sourceBindingHash !== brief.sourceBindingHash
       || parsed.sourceVersionHash !== versionHash
-      || !sameJson(parsed.sourceBinding, brief.sourceBinding)) fail('SourcePlan 与 Creator Brief 不一致')
+      || !sameJson(parsed.sourceBinding, brief.sourceBinding)) fail(new ProjectCopyText('/source_9513680f3c76aa1b49db506f', 'SourcePlan 与 Creator Brief 不一致'))
   }
   return parsed
 }
@@ -365,13 +369,13 @@ export async function createTextOpenWorldCreatorExecutionBriefV1(input: {
   input = structuredClone(input)
   const brief = await verifyTextOpenWorldCreatorBriefV1(input.brief)
   if (!isTextOpenWorldCreatorEndingCountV1(brief.draft.scale.endings)) {
-    fail(TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1)
+    fail(endingCountError)
   }
   const sourcePlan = await parseTextOpenWorldCreatorProductionSourcePlanV1(input.sourcePlan, brief)
   const actorKey = brief.draft.protagonistSourceResourceKey
   if (brief.draft.protagonistMode === 'source-character' &&
     (!actorKey || sourcePlan.selection.kind !== 'world-release' || !sourcePlan.selection.resourceKeys.includes(actorKey))) {
-    fail('请在当前封存 SourcePlan 中明确选择来源主角')
+    fail(new ProjectCopyText('/source_7c961eadd609a9902f233ef1', '请在当前封存 SourcePlan 中明确选择来源主角'))
   }
   const protagonistRefs = actorKey ? [actorKey] : []
   const selectionKey = planSelectionKey(sourcePlan.sourceBindingHash)
@@ -509,7 +513,7 @@ export async function parseTextOpenWorldCreatorProductionStartV1(input: {
 }): Promise<TextOpenWorldCreatorProductionStartV1> {
   let candidate: unknown = input.value
   if (typeof candidate === 'string') {
-    try { candidate = JSON.parse(candidate) } catch { fail('Start 不是合法 JSON') }
+    try { candidate = JSON.parse(candidate) } catch { fail(new ProjectCopyText('/source_4d3f62e02e4c7322c067f7f4', 'Start 不是合法 JSON')) }
   }
   const row = record(candidate, 'start')
   exactKeys(row, [
@@ -520,11 +524,11 @@ export async function parseTextOpenWorldCreatorProductionStartV1(input: {
     'rightsBasis', 'rightsNote', 'authorizedAt', 'startHash',
   ], 'start')
   if (row.schema !== 'storyforge.text-open-world-creator-production-start'
-    || row.version !== 1 || row.productType !== 'text-open-world') fail('Start schema/version/product 无效')
+    || row.version !== 1 || row.productType !== 'text-open-world') fail(new ProjectCopyText('/source_e76907d196c8346eeb150ed9', 'Start schema/version/product 无效'))
   const executionBrief = parseProductProductionBriefV3(row.executionBrief)
   const executionBriefHash = hash(row.executionBriefHash, 'executionBriefHash')
   if (await hashProductProductionValueV2(executionBrief) !== executionBriefHash) {
-    fail('executionBriefHash 不匹配')
+    fail(new ProjectCopyText('/source_b4e66055f0d9026c8c11a13b', 'executionBriefHash 不匹配'))
   }
   const preflight = structuredClone(row.preflight) as TextOpenWorldCreatorProductionPreflightV1
   const confirmation = structuredClone(row.confirmation) as TextOpenWorldCreatorProductionPreflightConfirmationV1
@@ -533,15 +537,15 @@ export async function parseTextOpenWorldCreatorProductionStartV1(input: {
     || !await nestedHashValid(preflight.priceQuote, 'quoteHash', 'storyforge.text-open-world-creator-price-quote')
     || !await nestedHashValid(preflight.estimate, 'estimateHash', 'storyforge.text-open-world-creator-production-estimate', [1, 2])
     || !await nestedHashValid(confirmation, 'confirmationHash', 'storyforge.text-open-world-creator-production-preflight-confirmation')) {
-    fail('Start 内的生产准备快照 Hash 无效')
+    fail(new ProjectCopyText('/source_a9720138c8f656471bedffec', 'Start 内的生产准备快照 Hash 无效'))
   }
   if (preflight.ready !== true || !Array.isArray(preflight.blockers) || preflight.blockers.length !== 0
     || !preflight.priceQuote || !confirmation.acknowledgement
     || Object.values(confirmation.acknowledgement).some(value => value !== true)) {
-    fail('Start 内的生产准备快照没有完成授权')
+    fail(new ProjectCopyText('/source_a41a11b7bc62551c15f944e4', 'Start 内的生产准备快照没有完成授权'))
   }
   const rightsBasis = row.rightsBasis as TextOpenWorldSourceRightsBasisV1
-  if (!['author-owned', 'licensed', 'public-domain'].includes(rightsBasis)) fail('rightsBasis 无效')
+  if (!['author-owned', 'licensed', 'public-domain'].includes(rightsBasis)) fail(new ProjectCopyText('/source_f639c1a3a2b84c7ef78d45a4', 'rightsBasis 无效'))
   const parsed: TextOpenWorldCreatorProductionStartV1 = {
     schema: 'storyforge.text-open-world-creator-production-start',
     version: 1,
@@ -568,7 +572,7 @@ export async function parseTextOpenWorldCreatorProductionStartV1(input: {
     startHash: hash(row.startHash, 'startHash'),
   }
   const { startHash, ...body } = parsed
-  if (await hashProductProductionValueV2(body) !== startHash) fail('Start Hash 不匹配')
+  if (await hashProductProductionValueV2(body) !== startHash) fail(new ProjectCopyText('/source_c9d77c8e609514a8ea67d016', 'Start Hash 不匹配'))
   if (preflight.productInstanceKey !== parsed.productInstanceKey
     || preflight.briefHash !== parsed.briefHash
     || preflight.sourceBindingHash !== parsed.sourceBindingHash
@@ -577,31 +581,31 @@ export async function parseTextOpenWorldCreatorProductionStartV1(input: {
     || confirmation.providerBindingHash !== preflight.providerBinding.bindingHash
     || confirmation.priceQuoteHash !== preflight.priceQuote.quoteHash
     || confirmation.estimateHash !== preflight.estimate.estimateHash) {
-    fail('Start 的 Brief、来源、模型、报价或预算链不闭合')
+    fail(new ProjectCopyText('/source_1e7fe159f07fb851cf9052aa', 'Start 的 Brief、来源、模型、报价或预算链不闭合'))
   }
   const verifiedBrief = input.brief ? await verifyTextOpenWorldCreatorBriefV1(input.brief) : undefined
   if (verifiedBrief && (parsed.productInstanceKey !== verifiedBrief.productInstanceKey
     || parsed.briefRevision !== verifiedBrief.revision || parsed.briefHash !== verifiedBrief.briefHash
-    || parsed.sourceBindingHash !== verifiedBrief.sourceBindingHash)) fail('Start 与 Creator Brief 不一致')
+    || parsed.sourceBindingHash !== verifiedBrief.sourceBindingHash)) fail(new ProjectCopyText('/source_c9d431c919d893170705f684', 'Start 与 Creator Brief 不一致'))
   const actorKey = verifiedBrief?.draft.protagonistSourceResourceKey
   if (actorKey && (!sameJson(executionBrief.intent.protagonistRefs, [actorKey]) ||
     !sameJson(executionBrief.source.startingPoint.protagonistRefs, [actorKey]) ||
     !executionBrief.source.selection.resourceKeys.includes(actorKey) ||
     !executionBrief.intent.coreExperience.includes(verifiedBrief!.draft.protagonistDirective) ||
     !executionBrief.intent.coreExperience.includes(verifiedBrief!.draft.primaryConflict))) {
-    fail('Start 执行简报没有保留准确的封存主角及作者约束')
+    fail(new ProjectCopyText('/source_8651726ca311b037e9c2d787', 'Start 执行简报没有保留准确的封存主角及作者约束'))
   }
   if (input.sourcePlan) {
     const sourcePlan = await parseTextOpenWorldCreatorProductionSourcePlanV1(input.sourcePlan, verifiedBrief)
     if (actorKey && (sourcePlan.selection.kind !== 'world-release' || !sourcePlan.selection.resourceKeys.includes(actorKey)))
-      fail('Start 主角不在冻结 SourcePlan 中')
-    if (parsed.sourcePlanHash !== sourcePlan.planHash) fail('Start 与 SourcePlan 不一致')
+      fail(new ProjectCopyText('/source_a2c94eacb27c4a8ae9eac891', 'Start 主角不在冻结 SourcePlan 中'))
+    if (parsed.sourcePlanHash !== sourcePlan.planHash) fail(new ProjectCopyText('/source_6d642548a3568a2100888a89', 'Start 与 SourcePlan 不一致'))
   }
   if (input.productionPlan) {
     const plan = parseProductProductionPlanV3(input.productionPlan, executionBrief, parsed.briefHash)
     if (plan.controlEpoch !== parsed.productionPlanControlEpoch
       || await hashProductProductionValueV2(plan) !== parsed.productionPlanHash) {
-      fail('Start 与生产 Plan 不一致')
+      fail(new ProjectCopyText('/source_d9abc7193272c2fe931afff3', 'Start 与生产 Plan 不一致'))
     }
   }
   return parsed
@@ -643,10 +647,10 @@ export async function createTextOpenWorldCreatorStartPreparationV1(input: {
   const production = await db.productProductions.get(input.productionId)
   if (!production?.id
     || !await assertRecordInScope(scope, 'productProductions', production, { owner: 'work' })
-    || production.productType !== 'text-open-world') fail('Production 不存在、跨 Work 或产品类型错误')
+    || production.productType !== 'text-open-world') fail(new ProjectCopyText('/source_d246cf957361aba1a59127b2', 'Production 不存在、跨 Work 或产品类型错误'))
   if (production.status !== 'brief-ready' || production.stateRevision !== input.expectedStateRevision
     || production.currentBriefRevision !== input.briefRevision) {
-    fail('Production 已变化或不在可授权状态')
+    fail(new ProjectCopyText('/source_0a2f08b91fd7998500388bb6', 'Production 已变化或不在可授权状态'))
   }
   await assertTextOpenWorldCreatorBriefLifecycleV1({ scope, production, phase: 'start' })
   const briefRow = await db.productProductionBriefs
@@ -654,16 +658,16 @@ export async function createTextOpenWorldCreatorStartPreparationV1(input: {
   if (!briefRow?.id || !await assertRecordInScope(scope, 'productProductionBriefs', briefRow, { owner: 'work' })
     || briefRow.briefKind !== 'text-open-world-creator-v1' || briefRow.status !== 'draft'
     || briefRow.briefHash !== input.briefHash || briefRow.sourceBindingHash !== production.creatorSourceBindingHash) {
-    fail('当前 Creator Brief 已变化或不可授权')
+    fail(new ProjectCopyText('/source_04a7325177f1cdbc8de62861', '当前 Creator Brief 已变化或不可授权'))
   }
   const brief = await verifyTextOpenWorldCreatorBriefV1(briefRow.briefJson)
   if (!isTextOpenWorldCreatorEndingCountV1(brief.draft.scale.endings)) {
-    fail(TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1)
+    fail(endingCountError)
   }
   assertTextOpenWorldProductionNewWorkV1(production, briefRow, '准备正式制作')
   assertTextOpenWorldNewSourceV1(brief.sourceBinding.kind, '准备正式制作')
   if (brief.revision !== briefRow.revision || brief.briefHash !== briefRow.briefHash
-    || brief.productInstanceKey !== production.productionKey) fail('Creator Brief 行与内容不一致')
+    || brief.productInstanceKey !== production.productionKey) fail(new ProjectCopyText('/source_c263072258378062a72774eb', 'Creator Brief 行与内容不一致'))
   const verifiedConfirmation = await verifyTextOpenWorldCreatorProductionPreflightConfirmationV1({
     brief,
     preflight: input.preflight,
@@ -674,9 +678,9 @@ export async function createTextOpenWorldCreatorStartPreparationV1(input: {
   })
   const authorizedAt = input.authorizedAt ?? Date.now()
   if (!Number.isSafeInteger(authorizedAt) || authorizedAt < verifiedConfirmation.confirmedAt
-    || authorizedAt > Date.now() + 60_000) fail('authorizedAt 无效')
+    || authorizedAt > Date.now() + 60_000) fail(new ProjectCopyText('/source_5ab48d18b602d96c8ff36e7e', 'authorizedAt 无效'))
   const rightsNote = normalizedText(input.rightsNote, 'rightsNote', 2_000)
-  if (!['author-owned', 'licensed', 'public-domain'].includes(input.rightsBasis)) fail('rightsBasis 无效')
+  if (!['author-owned', 'licensed', 'public-domain'].includes(input.rightsBasis)) fail(new ProjectCopyText('/source_f639c1a3a2b84c7ef78d45a4', 'rightsBasis 无效'))
   const authorizationNonce = normalizedText(input.authorizationNonce, 'authorizationNonce', 500)
   const sourcePlan = await createTextOpenWorldCreatorProductionSourcePlanV1({
     scope,
@@ -783,20 +787,20 @@ export async function readTextOpenWorldCreatorExecutionBriefV1(input: {
   executionBrief: ProductProductionBriefV3
 }> {
   if (input.briefRow.briefKind !== 'text-open-world-creator-v1'
-    || input.briefRow.status !== 'authorized') fail('Brief 不是已授权 Creator Brief')
+    || input.briefRow.status !== 'authorized') fail(new ProjectCopyText('/source_8dab8f0d299310e83c5204b9', 'Brief 不是已授权 Creator Brief'))
   const creatorBrief = await verifyTextOpenWorldCreatorBriefV1(input.briefRow.briefJson)
-  if (creatorBrief.briefHash !== input.briefRow.briefHash) fail('Creator Brief 行 Hash 不匹配')
+  if (creatorBrief.briefHash !== input.briefRow.briefHash) fail(new ProjectCopyText('/source_3ebece0c03ec08ee350c464d', 'Creator Brief 行 Hash 不匹配'))
   const sourcePlan = await parseTextOpenWorldCreatorProductionSourcePlanV1(
     input.briefRow.sourcePlanJson,
     creatorBrief,
   )
-  if (sourcePlan.planHash !== input.briefRow.sourcePlanHash) fail('SourcePlan 行 Hash 不匹配')
+  if (sourcePlan.planHash !== input.briefRow.sourcePlanHash) fail(new ProjectCopyText('/source_4ea0f2dc2990a9ca1463f4f8', 'SourcePlan 行 Hash 不匹配'))
   const start = await parseTextOpenWorldCreatorProductionStartV1({
     value: input.briefRow.confirmedBriefJson,
     brief: creatorBrief,
     sourcePlan,
   })
-  if (start.startHash !== input.briefRow.confirmedBriefHash) fail('Start 行 Hash 不匹配')
+  if (start.startHash !== input.briefRow.confirmedBriefHash) fail(new ProjectCopyText('/source_6d8e6d48c693bf5942b7b173', 'Start 行 Hash 不匹配'))
   if (input.planJson) {
     const currentPlan = parseProductProductionPlanV3(
       input.planJson,
@@ -804,14 +808,14 @@ export async function readTextOpenWorldCreatorExecutionBriefV1(input: {
       creatorBrief.briefHash,
     )
     if (currentPlan.controlEpoch < start.productionPlanControlEpoch) {
-      fail('当前生产 Plan epoch 早于作者授权 Plan')
+      fail(new ProjectCopyText('/source_7e2332ee4a9ad2298822ea3d', '当前生产 Plan epoch 早于作者授权 Plan'))
     }
     const authorAuthorizedPlan = {
       ...currentPlan,
       controlEpoch: start.productionPlanControlEpoch,
     }
     if (await hashProductProductionValueV2(authorAuthorizedPlan) !== start.productionPlanHash) {
-      fail('当前生产 Plan 改动了作者授权 DAG 或预算')
+      fail(new ProjectCopyText('/source_6dc8e53f408b34ee020c57e6', '当前生产 Plan 改动了作者授权 DAG 或预算'))
     }
   }
   return { creatorBrief, sourcePlan, start, executionBrief: start.executionBrief }

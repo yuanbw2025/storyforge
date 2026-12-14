@@ -1,3 +1,4 @@
+import { getLang, type LangCode } from '../../../i18n'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 /**
  * 故事进程年表提取适配器 — Phase 25.5.2-a
@@ -14,14 +15,14 @@ export interface ExtractedStoryEvent {
   description: string
 }
 
-export function buildStoryTimelinePrompt(chapterTitle: string, chapterText: string): ChatMessage[] {
-  const tpl = usePromptStore.getState().getActive('story-timeline.extract')
-  const { messages } = renderPrompt(tpl, { chapterTitle, chapterText })
+export function buildStoryTimelinePrompt(chapterTitle: string, chapterText: string, locale: LangCode = getLang()): ChatMessage[] {
+  const tpl = usePromptStore.getState().getActive('story-timeline.extract', locale)
+  const { messages } = renderPrompt(tpl, { chapterTitle, chapterText }, { locale })
   return messages
 }
 
-export function readStoryTimelinePromptTemplateSnapshotV1() {
-  const template = usePromptStore.getState().getActive('story-timeline.extract')
+export function readStoryTimelinePromptTemplateSnapshotV1(locale: LangCode = getLang()) {
+  const template = usePromptStore.getState().getActive('story-timeline.extract', locale)
   return {
     moduleKey: template.moduleKey,
     systemPrompt: template.systemPrompt,

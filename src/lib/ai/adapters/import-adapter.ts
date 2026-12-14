@@ -1,3 +1,4 @@
+import { getLang, type LangCode } from '../../../i18n'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { AIConfig, ChatMessage } from '../../types'
 import JSON5 from 'json5'
@@ -25,9 +26,10 @@ const KEY_MAP: Record<ImportParseType,
 export function buildImportParsePrompt(
   type: ImportParseType,
   rawDocument: string,
+  locale: LangCode = getLang(),
 ): ChatMessage[] {
-  const tpl = usePromptStore.getState().getActive(KEY_MAP[type])
-  const { messages } = renderPrompt(tpl, { rawDocument })
+  const tpl = usePromptStore.getState().getActive(KEY_MAP[type], locale)
+  const { messages } = renderPrompt(tpl, { rawDocument }, { locale })
   return messages
 }
 

@@ -1,4 +1,4 @@
-import { ProjectCopyDiagnosticError } from '../../i18n/project-copy-value'
+import { ProjectCopyDiagnosticError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { hashDocumentImportChunkBindingV1 } from './document-parse-binding'
 /** Document parsing persists a candidate; only explicit author confirmation writes formal content. */
@@ -15,7 +15,9 @@ import { getAIConfigRequiredCopy, isAIConfigReady } from '../ai/config-readiness
 import { resolveRequestConfig, type ChatResult } from '../ai/client'
 import { modelDispatchWasCancelledV1 } from '../ai/codex-transport'
 import { prepareModelCapacityV1, freezeModelCapacityV1 } from '../ai/model-capacity'
-import { buildDocumentParseFrameV1, assessDocumentParseRequestV1, DOCUMENT_PARSE_KNOWN_CONTEXT_V1 } from './document-parse-request'
+import { buildDocumentParseFrameV1, assessDocumentParseRequestV1 } from './document-parse-request'
+import { getLang, type LangCode } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { createAgentSkillExecutionBindingV1 } from '../agent/execution-binding'
 import { executeFrozenFormalAIEntryV1, freezeFormalAIEntryBindingV1 } from '../agent/formal-ai-entry'
 import { getAgentSkillV1 } from '../agent/skill-registry'
@@ -80,15 +82,17 @@ export interface DocumentImportChunkCandidateV1 {
   candidateHash: string
 }
 
-function fail(message: string): never { throw new Error('[document-import-parse] ' + message) }
+function fail(message: string | ProjectCopyFragment): never {
+  throw new ProjectCopyDiagnosticError(message, '[document-import-parse] ')
+}
 
 function plainObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
 function parseCandidateOutput(raw: string, finishReason: ChatResult['finishReason'],
-  text: string, chunkIndex: number, categories: readonly Pick<CodexImportCategoryOption, 'ref' | 'fields'>[]): UnifiedParseResult {
-  if (finishReason === 'length' || finishReason === 'content_filter') fail('原回复未完整结束；已保存原证据，不能生成候选。')
+  text: string, chunkIndex: number, categories: readonly Pick<CodexImportCategoryOption, 'ref' | 'fields'>[], locale: LangCode): UnifiedParseResult {
+  if (finishReason === 'length' || finishReason === 'content_filter') fail(new ProjectCopyText('/source_98fe772640b0cf577adef9b2', '原回复未完整结束；已保存原证据，不能生成候选。'))
   const trimmed = raw.trim()
   // The active prompt permits a complete JSON fence. Do not repair an
   // unclosed/partial object or parse a JSON excerpt out of narrative text.
@@ -100,8 +104,8 @@ function parseCandidateOutput(raw: string, finishReason: ChatResult['finishReaso
     if (objectFields.includes(key)) return !plainObject(value[key])
     if (arrayFields.includes(key)) return !Array.isArray(value[key]) || value[key].some(item => !plainObject(item))
     return true
-  })) fail('原回复不是预期的完整导入对象。')
-  return normalizeUnified(value, { sourceText: text, chunkIndex, options: categories })
+  })) fail(new ProjectCopyText('/source_d8eb808b64d1884b5775154c', '原回复不是预期的完整导入对象。'))
+  return normalizeUnified(value, { sourceText: text, chunkIndex, options: categories, locale })
 }
 
 function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type: Parameters<typeof appendAgentRunEventV1>[0]['type'], payload: unknown) {
@@ -120,10 +124,10 @@ function evidenceHash(snapshot: AgentRunSnapshotV1, kind: ExactRunArtifactKindV1
 }
 
 async function sessionFor(input: ChunkInput): Promise<Session> {
-  if (!Number.isSafeInteger(input.chunkIndex) || input.chunkIndex < 0) fail('分块编号无效。')
+  if (!Number.isSafeInteger(input.chunkIndex) || input.chunkIndex < 0) fail(new ProjectCopyText('/source_668ba7dca81e5d164439aa4f', '分块编号无效。'))
   const row = await readImportSessionAuthorityV1(input.sessionId, input.projectId)
   if (row.id !== input.sessionId || row.chunks[input.chunkIndex]?.index !== input.chunkIndex)
-    fail('未找到原分块。')
+    fail(new ProjectCopyText('/source_9318b01bbf0650f86cb00831', '未找到原分块。'))
   return { ...row, id: input.sessionId }
 }
 
@@ -134,7 +138,7 @@ function bindingHash(session: Session, index: number, claimKey: string) {
 function expectedParseEntryId(session: { importTarget: string }) {
   if (session.importTarget === 'reference') return 'import.reference-chunk.parse.private' as const
   if (session.importTarget === 'project') return 'import.document-chunk.parse' as const
-  fail('原导入目标无效，不能猜测解析权限。')
+  fail(new ProjectCopyText('/source_281de39520dcbde81d77cfbe', '原导入目标无效，不能猜测解析权限。'))
 }
 
 async function markFailed(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, code: string,
@@ -145,28 +149,29 @@ async function markFailed(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, c
 }
 
 export async function createDocumentImportChunkCandidateV1(input: ChunkInput & { signal?: AbortSignal; sourceText?: string }): Promise<DocumentImportChunkCandidateV1> {
+  const locale = getLang()
   input = { ...input }
   input.signal?.throwIfAborted()
   const session = await sessionFor(input), scope = session.targetScope
   const chunk = session.chunks[input.chunkIndex]
-  if (chunk.durableParse) fail('原分块已有候选或尝试记录；请读取原证据，不能再次发送。')
+  if (chunk.durableParse) fail(new ProjectCopyText('/source_2488dd2257dbc02cf3a4a4ac', '原分块已有候选或尝试记录；请读取原证据，不能再次发送。'))
   const text = input.sourceText ?? await readChunkTextV1(session.id, input.chunkIndex)
   if (!text || !chunk.sourceTextHash || await hashImportChunkTextV1(text) !== chunk.sourceTextHash)
-    fail('当前分块不是已确认原文件。')
+    fail(new ProjectCopyText('/source_808e7d29e2c1966efa244141', '当前分块不是已确认原文件。'))
   const { config, skill, metadata, resolved, inputBudgetTokens } = await prepareDocumentParseRequestConfigV1(input.projectId)
   // A fresh World may reach document import before opening Codex. Initialize its
   // built-in definitions through the store before the registered read-only source.
   if (session.importTarget === 'project') await useCodexStore.getState().ensureBuiltIns(scope)
   const worldGroupId = session.targetWorldGroupId ?? null
   const sourceKeys = session.importTarget === 'project' ? ['manualText', CATEGORIES] : ['manualText']
-  const assembled = await assembleContext({ scope, projectId: input.projectId, worldGroupId, sourceKeys,
+  const assembled = await assembleContext({ scope, locale, projectId: input.projectId, worldGroupId, sourceKeys,
     documentImportSessionId: session.id, manualSourceText: text, inputBudgetMaxTokens: inputBudgetTokens,
     modelConfig: resolved.config, provider: resolved.config.provider, model: resolved.config.model })
   const originalSegment = assembled.segments[assembled.included.indexOf('manualText')]
   if (originalSegment?.content !== text)
-    fail('正式来源必须完整交付本块原文，不能以截断材料发送。')
+    fail(new ProjectCopyText('/source_36d49ebe26b881dbcfde8226', '正式来源必须完整交付本块原文，不能以截断材料发送。'))
   const categoryText = assembled.segments[assembled.included.indexOf(CATEGORIES)]?.content
-  if (session.importTarget === 'project' && !categoryText) fail('本次导入未能核对已登记词条类别。')
+  if (session.importTarget === 'project' && !categoryText) fail(new ProjectCopyText('/source_d169d42f45280c092bfc0802', '本次导入未能核对已登记词条类别。'))
   const categories: Pick<CodexImportCategoryOption, 'ref' | 'fields' | 'label'>[] = categoryText ? JSON.parse(categoryText) : []
   const entryId = expectedParseEntryId(session)
   const formalEntry = entryId === 'import.reference-chunk.parse.private'
@@ -175,14 +180,14 @@ export async function createDocumentImportChunkCandidateV1(input: ChunkInput & {
   // Freeze the complete current frame, not a source-only/planner estimate. Any
   // catalog/template/prior-context overhead is accounted before reserving an attempt.
   const { messages, options: providerOptions } = buildDocumentParseFrameV1({
-    template: usePromptStore.getState().getActive('import.parse-chunk'), provider: resolved.config.provider,
+    template: usePromptStore.getState().getActive('import.parse-chunk', locale), provider: resolved.config.provider,
     chunkIndex: input.chunkIndex, totalChunks: session.totalChunks, sourceText: text, categories,
-    knownContext: DOCUMENT_PARSE_KNOWN_CONTEXT_V1,
+    locale,
   })
-  if (!messages.some(message => message.content.includes(text))) fail('原分块没有逐字进入请求。')
+  if (!messages.some(message => message.content.includes(text))) fail(new ProjectCopyText('/source_44690323d4b150588014d836', '原分块没有逐字进入请求。'))
   const admission = assessDocumentParseRequestV1({ config: resolved.config, messages, options: providerOptions,
     maxInputTokens: inputBudgetTokens, maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens) })
-  if (!admission.fits) fail('完整请求超出当前模型或文档解析任务预算；未创建付费尝试，原文分块保持不变。')
+  if (!admission.fits) fail(new ProjectCopyText('/source_29ee2c661e44f32c9033f30e', '完整请求超出当前模型或文档解析任务预算；未创建付费尝试，原文分块保持不变。'))
   const frozenResolution = { ...resolved, config: admission.config }
   input.signal?.throwIfAborted()
   const claimKey = await reserveImportChunkParseV1(session, input.chunkIndex)
@@ -190,7 +195,7 @@ export async function createDocumentImportChunkCandidateV1(input: ChunkInput & {
   let snapshot = await createAgentRunV1({
     scope, worldGroupId,
     contract: {
-      version: 1, objective: '从已确认的原文分块提取候选', workflowKind: 'direct-generation',
+      version: 1, objective: getProjectCopy(locale).text('/source_567d296724e059bbaa3d8c3e'), workflowKind: 'direct-generation',
       scope: { projectId: input.projectId, worldGroupId },
       permissions: { contextSourceKeys: sourceKeys, writeTargets: [] },
       runtimeBindingHash,
@@ -220,7 +225,7 @@ export async function createDocumentImportChunkCandidateV1(input: ChunkInput & {
     const current = await readAuthority(session.id, input.projectId, session)
     const link = current.chunks[input.chunkIndex]?.durableParse
     if (current.status === 'cancelled' || current.status === 'done' || link?.claimKey !== claimKey || link.runId !== snapshot.run.id ||
-      getChunkText(session.id, input.chunkIndex) !== text) fail('原分块或落点已变化。')
+      getChunkText(session.id, input.chunkIndex) !== text) fail(new ProjectCopyText('/source_8889364499a21ad07f163604', '原分块或落点已变化。'))
     input.signal?.throwIfAborted()
   }
   // The frozen entry validates its digest asynchronously. The shared transport
@@ -254,16 +259,16 @@ export async function createDocumentImportChunkCandidateV1(input: ChunkInput & {
   }
   snapshot = await recordCreationModelResponseV1({ snapshot, request: prepared.request, raw, result })
   const rawArtifactHash = evidenceHash(snapshot, 'raw-response')
-  if (!rawArtifactHash) fail('原响应证据缺失，不能生成候选。')
+  if (!rawArtifactHash) fail(new ProjectCopyText('/source_b28ad43e7483aa74e8f5145e', '原响应证据缺失，不能生成候选。'))
   snapshot = await append(scope, snapshot, 'model.responded', { stepId: STEP, attempt: ATTEMPT, outputHash: rawArtifactHash })
   try { await guard() } catch (error) {
     await append(scope, snapshot, 'run.paused', { reason: 'document-import-source-changed-after-response', recoverable: false })
     throw error
   }
   let parsed: UnifiedParseResult
-  try { parsed = parseCandidateOutput(raw, result.finishReason, text, input.chunkIndex, categories) } catch {
+  try { parsed = parseCandidateOutput(raw, result.finishReason, text, input.chunkIndex, categories, locale) } catch {
     await markFailed(scope, snapshot, 'document-import-protocol-rejected', 'protocol')
-    fail('文档模型未返回可采纳的完整 JSON；原答和实际用量已保留，不会自动重发。')
+    fail(new ProjectCopyText('/source_66ac40217d702bd5272dad7e', '文档模型未返回可采纳的完整 JSON；原答和实际用量已保留，不会自动重发。'))
   }
   const body = { version: 1 as const, kind: 'document-import-chunk-candidate' as const, portable: false as const,
     sessionId: session.id, chunkIndex: input.chunkIndex, sourceTextHash: chunk.sourceTextHash,
@@ -277,7 +282,7 @@ export async function createDocumentImportChunkCandidateV1(input: ChunkInput & {
       // one transaction. A stopped write leaves only the paid evidence above.
       await Dexie.waitFor(guard(readImportSessionAuthorityInTransactionV1))
       const live = await Dexie.Promise.resolve(readVerifiedAgentRunInTransactionV1(scope, runId))
-      if (live.projection.lastSequence !== snapshot.projection.lastSequence) fail('候选运行已变化。')
+      if (live.projection.lastSequence !== snapshot.projection.lastSequence) fail(new ProjectCopyText('/source_b3e776912e35455eb7df539e', '候选运行已变化。'))
       const saved = await Dexie.Promise.resolve(createAgentRunCheckpointInTransactionV1({ snapshot: live, resumePayload: candidate }))
       await Dexie.Promise.resolve(appendPrivilegedAgentRunEventInTransactionV1(saved.snapshot, parseAgentRunEventV1({
         version: 1, type: 'candidate.persisted', runId, sequence: saved.snapshot.projection.lastSequence + 1,
@@ -306,7 +311,7 @@ export async function readDocumentImportChunkEvidenceV1(input: ChunkInput) {
   const legacyReference = expectedEntry === 'import.reference-chunk.parse.private' && entryId === 'import.document-chunk.parse'
   if (snapshot.contract.runtimeBindingHash !== await bindingHash(session, input.chunkIndex, link.claimKey) ||
     (entryId !== expectedEntry && !legacyReference))
-    fail('原候选运行不属于这份分块或原导入目标。')
+    fail(new ProjectCopyText('/source_0310ab1d951fc46f9ddd0cb7', '原候选运行不属于这份分块或原导入目标。'))
   const renderedHash = evidenceHash(snapshot, 'rendered-request')
   const assembled = snapshot.events.find(event => event.type === 'context.assembled' &&
     event.payload.stepId === STEP && event.payload.attempt === ATTEMPT)
@@ -318,14 +323,14 @@ export async function readDocumentImportChunkEvidenceV1(input: ChunkInput) {
     const version = kind === 'raw-response' ? 'creation-model-response-v1' : 'creation-model-observation-v1'
     if (!plainObject(payload) || payload.version !== version || !renderedHash || !manifestHash ||
       payload.requestArtifactHash !== renderedHash || payload.contextManifestHash !== manifestHash)
-      fail('原尝试证据与已记录请求或上下文不匹配。')
+      fail(new ProjectCopyText('/source_a8f9b82973b99acfbe785b4b', '原尝试证据与已记录请求或上下文不匹配。'))
     return payload
   }
   const rawEvidence = await readExact('raw-response')
   const metering = await readExact('tool-result')
   const projectedHash = snapshot.projection.steps[STEP]?.candidateHash
   const checkpoint = projectedHash && await readLatestVerifiedAgentRunCheckpointV1(scope, link.runId)
-  if (projectedHash && !checkpoint) fail('原运行声明的候选没有可验证的恢复点。')
+  if (projectedHash && !checkpoint) fail(new ProjectCopyText('/source_4b9b68c93346b348cd4f6503', '原运行声明的候选没有可验证的恢复点。'))
   let candidate: DocumentImportChunkCandidateV1 | null = null
   if (checkpoint) {
     const payload: unknown = checkpoint.resumePayload
@@ -334,10 +339,10 @@ export async function readDocumentImportChunkEvidenceV1(input: ChunkInput) {
       payload.sourceTextHash !== chunk.sourceTextHash || payload.runId !== link.runId ||
       typeof payload.rawArtifactHash !== 'string' || payload.rawArtifactHash !== evidenceHash(snapshot, 'raw-response') ||
       typeof payload.candidateHash !== 'string' || !SHA.test(payload.candidateHash) || !plainObject(payload.result))
-      fail('原候选与当前分块或逐字证据不匹配。')
+      fail(new ProjectCopyText('/source_5ffaea3a960814353cc4635d', '原候选与当前分块或逐字证据不匹配。'))
     const { candidateHash, ...body } = payload
     if (await hashCanonicalValue(body) !== candidateHash || projectedHash !== candidateHash)
-      fail('原候选证据 hash 不匹配。')
+      fail(new ProjectCopyText('/source_d57b26f8b838510429e7103d', '原候选证据 hash 不匹配。'))
     candidate = payload as unknown as DocumentImportChunkCandidateV1
   }
   return { state: snapshot.projection.state, candidate,

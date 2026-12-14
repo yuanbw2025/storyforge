@@ -1,3 +1,5 @@
+import { getLang } from '../../../i18n'
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { LangCode } from '../../../i18n/catalog'
 import { CODEX_ENTRY_LIMITS_V1 as CODEX_LIMITS, codexGenerationTranslator } from '../../../i18n/codex-generation'
@@ -58,7 +60,7 @@ export function buildCodexExtractPrompt(input: {
     existingEntries: input.existingNames.join(locale === 'zh-CN' ? '、' : ', ') || t('none'),
     supplementTags: input.supplementTags ? t('yes') : t('no'),
     sourceText: input.sourceText,
-  }).messages
+  }, { locale }).messages
   return rendered
 }
 
@@ -236,7 +238,7 @@ export function buildCodexExtractPromptFromRegisteredContextV1(input: {
     existingEntries: input.discoveredNames.join(locale === 'zh-CN' ? '、' : ', ') || t('emptyDiscovered'),
     supplementTags: input.supplementTags ? t('yes') : t('no'),
     sourceText: input.sourceText,
-  }).messages
+  }, { locale }).messages
   return [{
     role: 'system',
     content: t('hardExtract') + t('limits', CODEX_LIMIT_MESSAGE_VALUES),
@@ -272,7 +274,7 @@ export function buildCodexEnrichPromptFromRegisteredContextV1(input: {
     worldContext: input.worldContext,
     authorRequest: input.authorRequest,
     supplementTags: input.supplementTags ? t('yes') : t('no'),
-  }).messages
+  }, { locale }).messages
   return [{
     role: 'system',
     content: t('hardEnrich') + t('limits', CODEX_LIMIT_MESSAGE_VALUES),
@@ -297,24 +299,26 @@ export function buildLocationExtractPromptFromContext(
   chapterText: string,
   existingLocationContext: string,
   discoveredNames: string[],
+  locale: LangCode = getLang(),
 ): ChatMessage[] {
-  const template = usePromptStore.getState().getActive('location.extract')
+  const copy = getProjectCopy(locale)
+  const template = usePromptStore.getState().getActive('location.extract', locale)
   return renderPrompt(template, {
     sourceText: chapterText,
     existingEntries: [
-      existingLocationContext || '【已有重要地点】\n无',
-      discoveredNames.length ? `【本轮前置分块已发现】\n${discoveredNames.join('、')}` : '',
+      existingLocationContext || copy.text('/source_0d410f24528052f2021de382'),
+      discoveredNames.length ? copy.text('/source_6c646b66060e99c4059203c1', { p0: discoveredNames.join(locale === 'zh-CN' ? '、' : ', ') }) : '',
     ].filter(Boolean).join('\n\n'),
-    allowedTags: ALL_LOCATION_TAGS.join('、'),
-  }).messages
+    allowedTags: ALL_LOCATION_TAGS.join(locale === 'zh-CN' ? '、' : ', '),
+  }, { locale }).messages
 }
 
 export function buildLocationExtractPromptTemplateProbeV1(): ChatMessage[] {
   return buildLocationExtractPromptFromContext('__CHAPTER_SOURCE__', '__LOCATION_CONTEXT__', ['__DISCOVERED__'])
 }
 
-export function readLocationExtractPromptTemplateSnapshotV1() {
-  const template = usePromptStore.getState().getActive('location.extract')
+export function readLocationExtractPromptTemplateSnapshotV1(locale: LangCode = getLang()) {
+  const template = usePromptStore.getState().getActive('location.extract', locale)
   return {
     moduleKey: template.moduleKey,
     systemPrompt: template.systemPrompt,
@@ -533,7 +537,7 @@ export function buildCodexExtractPromptFromRegisteredContextV2(input: {
     fieldSchema: t('schemaV2'),
     existingEntries: input.progressContext ?? t('defaultNames'),
     supplementTags: input.supplementTags ? t('yes') : t('no'), sourceText: input.sourceText,
-  }).messages
+  }, { locale }).messages
   if (input.productionPolicy) {
     const system = messages.filter(message => message.role === 'system').map(message => message.content)
     if (input.progressContext) system.push(t('progressLead') + input.progressContext)

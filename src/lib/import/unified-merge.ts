@@ -1,3 +1,4 @@
+import type { LangCode } from '../../i18n/catalog'
 /**
  * 分块解析结果的合并 / 规范化 / 报告生成工具。
  *
@@ -245,6 +246,7 @@ export function buildRollingContext(merged: UnifiedParseResult): string {
 export function normalizeUnified(raw: unknown, codex?: {
   sourceText: string
   chunkIndex: number
+  locale?: LangCode
   options: readonly Pick<CodexImportCategoryOption, 'ref' | 'fields'>[]
 }): UnifiedParseResult {
   const r = (raw as UnifiedParseResult) || {}
@@ -260,6 +262,7 @@ export function normalizeUnified(raw: unknown, codex?: {
           codex.sourceText,
           codex.chunkIndex,
           codex.options,
+          codex.locale,
         )
       : (Array.isArray(r.codexCandidates) ? r.codexCandidates : []),
     writingTechniques: r.writingTechniques && typeof r.writingTechniques === 'object'

@@ -1,4 +1,4 @@
-import { formatProjectCopyText as formatAuthoringText } from '../../../i18n/project-copy-value'
+import { formatProjectCopyText as formatAuthoringText, ProjectCopyText, type ProjectCopyFragment, ProjectCopyDiagnosticError } from '../../../i18n/project-copy-value'
 import { isLangCode, type LangCode } from '../../../i18n/catalog'
 import { getLang } from '../../../i18n'
 import { prepareProjectCopyLocale } from '../../../i18n/project-copy'
@@ -65,7 +65,9 @@ interface NarrativeRunStateV1 {
 }
 export type NarrativeAnnotationBoundaryV1 = 'model.requested' | 'model.responded' | 'candidate.persisted' | 'formal.written' | 'verification.accepted'
 
-function fail(message: string): never { throw new Error('[narrative-annotation] ' + message) }
+function fail(message: string | ProjectCopyFragment): never {
+  throw new ProjectCopyDiagnosticError(message, '[narrative-annotation] ')
+}
 function stateHash(value: unknown): Promise<string> {
   const pending = hashNarrativeValueV1(value)
   return Dexie.currentTransaction ? Dexie.waitFor(pending) : pending
@@ -134,21 +136,21 @@ async function stateFromCheckpoint(scope: WorkspaceScope, runId: number): Promis
   const saved = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
   const state = saved?.resumePayload as NarrativeRunStateV1 | undefined
   if (!state || state.version !== 1 || state.kind !== 'narrative-annotation-run' || state.portable !== true
-    || !READABLE_PROMPT_VERSIONS.includes(state.promptVersion) || await stateHash(state.baseline) !== state.baselineHash) fail('候选检查点无效')
+    || !READABLE_PROMPT_VERSIONS.includes(state.promptVersion) || await stateHash(state.baseline) !== state.baselineHash) fail(new ProjectCopyText('/source_06bd94081a701e08563a7ae3', '候选检查点无效'))
   if (state.candidate) {
     const { candidateHash, ...body } = state.candidate
-    if (await stateHash(body) !== candidateHash || body.baselineHash !== state.baselineHash) fail('候选指纹不匹配')
+    if (await stateHash(body) !== candidateHash || body.baselineHash !== state.baselineHash) fail(new ProjectCopyText('/source_30110c0ade41bd826af1397e', '候选指纹不匹配'))
     parseCreativeArtifactV1(body.artifact)
   }
   if (state.intent) {
     const { intentHash, ...body } = state.intent
-    if (await stateHash(body) !== intentHash || body.candidateHash !== state.candidate?.candidateHash) fail('作者确认意图无效')
+    if (await stateHash(body) !== intentHash || body.candidateHash !== state.candidate?.candidateHash) fail(new ProjectCopyText('/source_ad8a9d2e881b9d1ca7acd334', '作者确认意图无效'))
   }
   return state
 }
 function assertRun(snapshot: AgentRunSnapshotV1, state: NarrativeRunStateV1) {
   if (snapshot.run.productRuntimeSessionId != null || !snapshot.contract.executionBindings?.some(binding => binding.skillId === NARRATIVE_ANNOTATION_SKILL_V1)
-    || !snapshot.contract.permissions.writeTargets.some(target => target.table === state.selection.table)) fail('运行不属于叙事注释候选')
+    || !snapshot.contract.permissions.writeTargets.some(target => target.table === state.selection.table)) fail(new ProjectCopyText('/source_b95f5cba6eef4c4afe8a6de4', '运行不属于叙事注释候选'))
 }
 function isSourceStale(error: unknown): error is Error {
   return error instanceof Error && /candidate-(?:stale|scope|owner|policy|projection)/.test(error.message)
@@ -157,7 +159,7 @@ async function assertCurrentBaseline(capture: NarrativeDomainCaptureV1, state: N
   if (!state.intent) return assertNarrativeCandidateBaselineV1(capture, state.baseline)
   const row = findNarrativeCandidateSourceV1(capture, state.selection.table, state.selection.sourceUid)
   if (!row.narrativeAuthorityV1 || canonicalNarrativeJsonV1(row.narrativeAuthorityV1) !== canonicalNarrativeJsonV1(state.intent.authority)) {
-    fail('[candidate-stale] 已采纳内容的确认凭据变化，旧回执不能继续宣称有效')
+    fail(new ProjectCopyText('/source_e7caedf9271b43261a04cd23', '[candidate-stale] 已采纳内容的确认凭据变化，旧回执不能继续宣称有效'))
   }
   await assertNarrativeCandidateBaselineV1(capture, { ...state.baseline, sources: state.baseline.sources.map(source =>
     source.table === state.selection.table && source.sourceUid === state.selection.sourceUid
@@ -182,12 +184,12 @@ export async function generateNarrativeAnnotationCandidateV1(input: {
   const locale = input.locale ?? getLang()
   input = { ...input, scope: { ...input.scope }, selection: JSON.parse(canonicalNarrativeJsonV1(input.selection)),
     ...(input.aiConfig ? { aiConfig: { ...input.aiConfig } } : {}) }
-  if (!input.runAI && !input.aiConfig) fail('缺少模型通道')
-  if (!input.instruction.trim()) fail('请提供不超过 4000 字的抽取要求')
+  if (!input.runAI && !input.aiConfig) fail(new ProjectCopyText('/source_ad4ca0f0a4d352590de31b17', '缺少模型通道'))
+  if (!input.instruction.trim()) fail(new ProjectCopyText('/source_4ca9785928b46c0d71730019', '请提供不超过 4000 字的抽取要求'))
   await prepareProjectCopyLocale(locale)
   const prepared = await prepareNarrativeCandidateV1({ ...input, locale })
   const config = input.aiConfig ? resolveRequestConfig(input.aiConfig, { category: 'canon.narrative.extract' }).config : null
-  if (input.aiConfig?.provider === 'codex' && config?.provider !== 'codex') fail('本次已选择 Codex 订阅通道，任务路由不能改用其他提供商')
+  if (input.aiConfig?.provider === 'codex' && config?.provider !== 'codex') fail(new ProjectCopyText('/source_17f7a900b0adfd23a448b077', '本次已选择 Codex 订阅通道，任务路由不能改用其他提供商'))
   const model = config ? { provider: config.provider, model: config.model } : input.modelIdentity ?? { provider: 'fixture', model: 'injected-test' }
   let snapshot = await createAgentRunV1({ scope: input.scope, contract: contract(input.scope, prepared.selection.table, locale) })
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: NARRATIVE_ANNOTATION_STEP_V1 })
@@ -211,10 +213,10 @@ export async function generateNarrativeAnnotationCandidateV1(input: {
     modelIdentity: model, budget: new AgentTeamBudgetTracker('economy'), callLabel: formatAuthoringText(locale, "/source_eafdb52e906ff6a8e72074c6", '叙事注释候选'), maxOutputTokens: 6000,
     canonEvidenceRefs: prepared.baseline.originalFields.map(field => field.key + '@' + field.contentHash),
     runRaw: async callMessages => {
-      if (state.calls.length >= 2) fail('已达到一次生成加一次修复的上限')
+      if (state.calls.length >= 2) fail(new ProjectCopyText('/source_b90af242eb152625f761ea70', '已达到一次生成加一次修复的上限'))
       if (config) {
         const resolved = resolveRequestConfig(config, { category: 'canon.narrative.extract' }).config
-        if (resolved.provider !== model.provider || resolved.model !== model.model) fail('模型路由已变化，请重新创建运行')
+        if (resolved.provider !== model.provider || resolved.model !== model.model) fail(new ProjectCopyText('/source_06a2a7e32648d2c6805994ea', '模型路由已变化，请重新创建运行'))
       }
       const call = { index: state.calls.length + 1, promptHash: await hashCanonicalValue(callMessages), output: null as string | null,
         durationMs: null as number | null, usage: undefined as CreativeRawModelResultV1['usage'] }
@@ -260,7 +262,7 @@ export async function generateNarrativeAnnotationCandidateV1(input: {
   })
   // The shared helper preserves first output on repair failure. A dispatched
   // unknown call still stops this run; saving an artifact never grants adoption.
-  if (snapshot.projection.state === 'paused') { await checkpoint(); fail('模型调用结果未知；已保留原响应，禁止自动重发或采纳') }
+  if (snapshot.projection.state === 'paused') { await checkpoint(); fail(new ProjectCopyText('/source_c9075305cb51b7c2be237c51', '模型调用结果未知；已保留原响应，禁止自动重发或采纳')) }
   const final = compiled as Awaited<ReturnType<typeof compileNarrativeAnnotationProposalV1>> | null
   const artifact = parseCreativeArtifactV1({ ...execution.artifact,
     editableText: final ? canonicalNarrativeJsonV1(final.proposal) : execution.artifact.editableText })
@@ -300,12 +302,12 @@ export async function reviseNarrativeAnnotationCandidateV1(input: { scope: Works
     await markNarrativeAnnotationStaleV1({ ...input, candidateHash: input.expectedCandidateHash })
     fail(loaded.staleReason)
   }
-  if (!loaded.candidate || loaded.candidate.candidateHash !== input.expectedCandidateHash || loaded.snapshot.projection.state !== 'awaiting_confirmation' || loaded.state.intent) fail('候选已改变或不再可编辑')
+  if (!loaded.candidate || loaded.candidate.candidateHash !== input.expectedCandidateHash || loaded.snapshot.projection.state !== 'awaiting_confirmation' || loaded.state.intent) fail(new ProjectCopyText('/source_7646b07be5cc452b98b6e65c', '候选已改变或不再可编辑'))
   const locale = loaded.snapshot.contract.executionBindings?.find(binding => binding.stepId === NARRATIVE_ANNOTATION_STEP_V1)?.instructionLocale ?? 'zh-CN'
   if (!isLangCode(locale)) throw new Error('I18N_NARRATIVE_RUN_LOCALE_INVALID')
   const prepared = await prepareNarrativeCandidateV1({ scope: input.scope, selection: loaded.state.selection, locale,
     includeTargetState: loaded.state.promptVersion === PROMPT_VERSION })
-  if (!await matchesSavedNarrativeBaselineV1(prepared, loaded.state.baselineHash)) fail('候选来源已变化，不能沿用旧审核')
+  if (!await matchesSavedNarrativeBaselineV1(prepared, loaded.state.baselineHash)) fail(new ProjectCopyText('/source_5fa787e09f18ec3027707e8a', '候选来源已变化，不能沿用旧审核'))
   const compiled = await compileNarrativeAnnotationProposalV1({ ...prepared, raw: input.draft, allowedSubKeys: loaded.candidate.subKeys })
   const { candidateHash: _previousHash, ...previous } = loaded.candidate
   const candidate = await candidateWithHash({ ...previous, revision: loaded.candidate.revision + 1,
@@ -314,7 +316,7 @@ export async function reviseNarrativeAnnotationCandidateV1(input: { scope: Works
     subKeys: compiled.subKeys })
   return withAgentRunMutationLockV1(input.runId, () => db.transaction('rw', [...narrativeDomainCaptureTablesV1(), db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints], async () => {
     let snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
-    if (snapshot.projection.steps[NARRATIVE_ANNOTATION_STEP_V1]?.candidateHash !== input.expectedCandidateHash || snapshot.projection.state !== 'awaiting_confirmation') fail('候选已被另一窗口修改')
+    if (snapshot.projection.steps[NARRATIVE_ANNOTATION_STEP_V1]?.candidateHash !== input.expectedCandidateHash || snapshot.projection.state !== 'awaiting_confirmation') fail(new ProjectCopyText('/source_b4e9d0c7acf8479659a6de5b', '候选已被另一窗口修改'))
     const capture = await captureNarrativeDomainInTransactionV1({ scope: input.scope, owner: loaded.state.selection.owner })
     await Dexie.waitFor(assertNarrativeCandidateBaselineV1(capture, loaded.state.baseline))
     loaded.state.candidate = candidate
@@ -329,14 +331,14 @@ export async function reviseNarrativeAnnotationCandidateV1(input: { scope: Works
  * post-state verification and terminal receipt share one IndexedDB transaction. */
 export async function commitNarrativeAnnotationFromAdoptV1(input: AdoptInput): Promise<AdoptResult> {
   const proof = input.narrativeCandidate
-  if (!proof || !input.scope || Array.isArray(input.data) || Object.keys(input.data).length || input.mode !== 'replace') fail('采纳入口只接受持久候选标识')
+  if (!proof || !input.scope || Array.isArray(input.data) || Object.keys(input.data).length || input.mode !== 'replace') fail(new ProjectCopyText('/source_6fd174652ce3d70c3d3165e2', '采纳入口只接受持久候选标识'))
   const scope = input.scope
   return withAgentRunMutationLockV1(proof.runId, () => db.transaction('rw', [...narrativeDomainCaptureTablesV1(), db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints], async () => {
     const transaction = Dexie.currentTransaction!
     const assertAtomic = (phase: string) => {
       if (!transaction.active || Dexie.currentTransaction !== transaction) {
         if (transaction.active) transaction.abort()
-        fail('采纳事务边界丢失，已停止写入：' + phase)
+        fail(new ProjectCopyText('/source_6703adfb4a84435fab74676d', '采纳事务边界丢失，已停止写入：' + phase, { p0: phase }))
       }
     }
     let snapshot = await readVerifiedAgentRunInTransactionV1(scope, proof.runId)
@@ -345,7 +347,7 @@ export async function commitNarrativeAnnotationFromAdoptV1(input: AdoptInput): P
     assertAtomic('read-checkpoint')
     assertRun(snapshot, state)
     const candidate = state.candidate
-    if (!candidate || candidate.candidateHash !== proof.candidateHash || state.selection.table !== input.target || !creativeArtifactCanAdoptV1(candidate.artifact) || !candidate.proposal) fail('候选不可采纳或审核版本已变化')
+    if (!candidate || candidate.candidateHash !== proof.candidateHash || state.selection.table !== input.target || !creativeArtifactCanAdoptV1(candidate.artifact) || !candidate.proposal) fail(new ProjectCopyText('/source_7bf278848ec48b59bb16044e', '候选不可采纳或审核版本已变化'))
     const capture = await captureNarrativeDomainInTransactionV1({ scope, owner: state.selection.owner })
     assertAtomic('capture')
     const row = findNarrativeCandidateSourceV1(capture, state.selection.table, state.selection.sourceUid)
@@ -353,18 +355,18 @@ export async function commitNarrativeAnnotationFromAdoptV1(input: AdoptInput): P
     const result: AdoptResult = { written: [{ id: row.id as number, fields: [...Object.keys(candidate.proposal.annotations), ...candidate.proposal.clearFields] }], unknown: [], typeErrors: [], fkErrors: [], skipped: [] }
     if (state.intent && (snapshot.projection.state === 'completed' || isImportedCompletion(snapshot))) {
       const step = snapshot.projection.steps[NARRATIVE_ANNOTATION_STEP_V1]
-      if (step?.candidateHash !== candidate.candidateHash || step.confirmation !== 'adopt' || !step.adoptionHash || step.status !== 'succeeded') fail('已采纳记录缺少匹配的作者确认或写入证据')
+      if (step?.candidateHash !== candidate.candidateHash || step.confirmation !== 'adopt' || !step.adoptionHash || step.status !== 'succeeded') fail(new ProjectCopyText('/source_bd654bd41d2e22fb7d03b0e8', '已采纳记录缺少匹配的作者确认或写入证据'))
       await Dexie.waitFor(assertCurrentBaseline(capture, state))
       if (isImportedCompletion(snapshot)) await Dexie.Promise.resolve(finishInTransaction(scope, snapshot, state))
       assertAtomic('existing-adoption')
       return result
     }
-    if (snapshot.projection.state !== 'awaiting_confirmation' || snapshot.projection.steps[NARRATIVE_ANNOTATION_STEP_V1]?.candidateHash !== candidate.candidateHash || state.intent) fail('候选不在等待作者确认状态')
+    if (snapshot.projection.state !== 'awaiting_confirmation' || snapshot.projection.steps[NARRATIVE_ANNOTATION_STEP_V1]?.candidateHash !== candidate.candidateHash || state.intent) fail(new ProjectCopyText('/source_e55bf9b3736aad4619dce535', '候选不在等待作者确认状态'))
     await Dexie.waitFor(assertNarrativeCandidateBaselineV1(capture, state.baseline))
     const compiled = await Dexie.waitFor(compileNarrativeAnnotationProposalV1({ raw: canonicalNarrativeJsonV1(candidate.proposal),
       selection: state.selection, baseline: state.baseline, capture, allowedSubKeys: candidate.subKeys }))
     assertAtomic('validate-projection')
-    if (canonicalNarrativeJsonV1(compiled.portableAnnotations) !== canonicalNarrativeJsonV1(candidate.portableAnnotations)) fail('候选注释与保存的审核内容不一致')
+    if (canonicalNarrativeJsonV1(compiled.portableAnnotations) !== canonicalNarrativeJsonV1(candidate.portableAnnotations)) fail(new ProjectCopyText('/source_a8a51bfe85b5dd5d36935beb', '候选注释与保存的审核内容不一致'))
     const next = { ...row, ...compiled.annotations }
     for (const field of compiled.proposal.clearFields) delete next[field]
     const authority: NarrativeDomainAuthorityV1 = { version: 1, confirmationUid: 'confirmation:v1:' + crypto.randomUUID(),
@@ -382,7 +384,7 @@ export async function commitNarrativeAnnotationFromAdoptV1(input: AdoptInput): P
     await spec.table.put({ ...next, narrativeAuthorityV1: authority, updatedAt: authority.confirmedAt })
     assertAtomic('formal-written')
     const post = await spec.table.get(row.id as number) as typeof next
-    if (await Dexie.waitFor(hashNarrativeDomainSourceV1(capture, spec.name, post)) !== authority.contentHash) fail('采纳后回读与审核内容不一致')
+    if (await Dexie.waitFor(hashNarrativeDomainSourceV1(capture, spec.name, post)) !== authority.contentHash) fail(new ProjectCopyText('/source_646f48f4b0d9689744310b4f', '采纳后回读与审核内容不一致'))
     const adoptionHash = await Dexie.waitFor(hashNarrativeValueV1({ intentHash: state.intent.intentHash, postStateHash: authority.contentHash }))
     assertAtomic('commit-event')
     snapshot = await appendInTransaction(scope, snapshot, 'adoption.committed', { stepId: NARRATIVE_ANNOTATION_STEP_V1, candidateHash: candidate.candidateHash, adoptionHash })
@@ -397,7 +399,7 @@ async function finishInTransaction(scope: WorkspaceScope, snapshot: AgentRunSnap
   const candidate = state.candidate!, intent = state.intent!
   const committed = await db.agentRunEvents.where('runId').equals(snapshot.run.id).filter(event => event.type === 'adoption.committed').toArray()
   const adoptionEventIds = committed.filter(event => JSON.parse(event.payloadJson).candidateHash === candidate.candidateHash).map(event => event.id!)
-  if (adoptionEventIds.length !== 1) fail('采纳回执需要唯一的正式写入事件')
+  if (adoptionEventIds.length !== 1) fail(new ProjectCopyText('/source_e073e31ad929fa9bb6537417', '采纳回执需要唯一的正式写入事件'))
   snapshot = await appendInTransaction(scope, snapshot, 'verification.started', { verifierSetVersion: VERIFIER })
   const receipt = await Dexie.waitFor(createVerificationReceiptV1({ version: 1, runId: snapshot.run.id, generation: snapshot.projection.generation,
     contractHash: snapshot.projection.contractHash, contextManifestHashes: [state.context.manifestHash], candidateHashes: [candidate.candidateHash],
@@ -422,7 +424,7 @@ export async function adoptNarrativeAnnotationCandidateV1(input: { scope: Worksp
     }
     throw error
   }
-  if (result.written.length !== 1) fail('候选未能采纳')
+  if (result.written.length !== 1) fail(new ProjectCopyText('/source_b367db8a7869a02ed0671c33', '候选未能采纳'))
   return { result, snapshot: await readAgentRunV1(input.scope, input.runId) }
 }
 export async function rejectNarrativeAnnotationCandidateV1(input: { scope: WorkspaceScope; runId: number; candidateHash: string }) {
@@ -431,7 +433,7 @@ export async function rejectNarrativeAnnotationCandidateV1(input: { scope: Works
     const state = await stateFromCheckpoint(input.scope, input.runId)
     assertRun(snapshot, state)
     if (state.candidate?.candidateHash !== input.candidateHash || snapshot.projection.steps[NARRATIVE_ANNOTATION_STEP_V1]?.candidateHash !== input.candidateHash
-      || snapshot.projection.state !== 'awaiting_confirmation') fail('候选审核版本已变化')
+      || snapshot.projection.state !== 'awaiting_confirmation') fail(new ProjectCopyText('/source_04ca3e57532dc197932a4219', '候选审核版本已变化'))
     const rejected = await appendInTransaction(input.scope, snapshot, 'confirmation.recorded', { stepId: NARRATIVE_ANNOTATION_STEP_V1, candidateHash: input.candidateHash, decision: 'reject' })
     return appendInTransaction(input.scope, rejected, 'run.cancelled', { reason: 'author-rejected-narrative-annotation' })
   }))
@@ -449,6 +451,6 @@ async function markNarrativeAnnotationStaleV1(input: { scope: WorkspaceScope; ru
 
 export async function abandonNarrativeAnnotationRunV1(input: { scope: WorkspaceScope; runId: number }) {
   const { snapshot } = await readNarrativeAnnotationRunV1(input.scope, input.runId)
-  if (!['running', 'paused', 'awaiting_confirmation'].includes(snapshot.projection.state)) fail('运行已经结束')
+  if (!['running', 'paused', 'awaiting_confirmation'].includes(snapshot.projection.state)) fail(new ProjectCopyText('/source_eeeb53f4daccffba271f56b6', '运行已经结束'))
   return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-narrative-annotation' })
 }

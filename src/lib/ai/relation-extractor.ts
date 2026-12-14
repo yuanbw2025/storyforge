@@ -9,7 +9,8 @@ import { db } from '../db/schema'
 import type { Character, ChatMessage, RelationType } from '../types'
 import { usePromptStore } from '../../stores/prompt'
 import { renderPrompt } from './prompt-engine'
-import { characterAxesLabel } from '../character/character-axes'
+import { getLang } from '../../i18n'
+import { characterAxesSummary } from '../../i18n/character-ui'
 import { readOwnedRows, resolveReadScopeLike } from '../workspace/scope'
 
 /** AI 返回的原始关系条目 */
@@ -37,13 +38,14 @@ export async function buildRelationExtractPrompt(
   projectId: number,
   characters: Character[],
 ): Promise<ChatMessage[]> {
+  const locale = getLang()
   const scope = await resolveReadScopeLike(projectId)
   const ownedCharacters = await readOwnedRows<Character>(scope, 'characters', { owner: 'world' })
   const ownedCharacterIds = new Set(ownedCharacters.flatMap(character => character.id == null ? [] : [character.id]))
   // 1. 角色列表
   const characterList = characters
     .filter(character => character.id != null && ownedCharacterIds.has(character.id))
-    .map(c => `- ${c.name}（${characterAxesLabel(c)}）${c.shortDescription ? '：' + c.shortDescription : ''}`)
+    .map(c => `- ${c.name}（${characterAxesSummary(locale, c)}）${c.shortDescription ? '：' + c.shortDescription : ''}`)
     .join('\n')
 
   // 2. 大纲摘要
@@ -71,13 +73,13 @@ export async function buildRelationExtractPrompt(
   }
 
   // 5. 渲染 prompt
-  const tpl = usePromptStore.getState().getActive('relation.extract')
+  const tpl = usePromptStore.getState().getActive('relation.extract', locale)
   const { messages } = renderPrompt(tpl, {
     projectName: work.title,
     characterList,
     outlineSummary: outlineSummary || '',
     chapterContent: chapterContent || '',
-  })
+  }, { locale })
   return messages
 }
 

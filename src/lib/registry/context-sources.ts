@@ -3377,7 +3377,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
         input.scope?.projectId !== original.projectId || input.scope?.worldId !== original.worldId ||
         input.scope?.workId !== original.workId || (input.worldGroupId ?? null) !== (session.targetWorldGroupId ?? null))
         throw new SfProjectCopyError("/source_6b3287e6611986aa4356d851", '词条类别目录不属于原导入目标。')
-      const categories = await loadCodexImportCategoryOptions(original, { initialize: false })
+      const categories = await loadCodexImportCategoryOptions(original, { initialize: false, locale: input.locale })
       await readImportSessionAuthorityV1(input.documentImportSessionId!, input.projectId, session)
       // No local ID, existing Codex entries or other Work material enters the prompt.
       return JSON.stringify(categories.map(({ ref, label, domain, fields }) => ({ ref, label, domain, fields })))
@@ -3962,6 +3962,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     protectedFromTrim: true,
     ownerFrom: 'work',
     read: input => readForeshadowSuggestionBaselineContextV1({
+      locale: input.locale,
       scope: input.scope!,
       worldGroupId: input.worldGroupId,
     }),

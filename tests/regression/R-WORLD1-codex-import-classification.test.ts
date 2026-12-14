@@ -69,6 +69,9 @@ describe('WORLD-1 Phase 35-c: Codex 外部导入分类', () => {
       parentId: row.parentId == null ? null : row.parentId + 1000,
     })))
     expect(first.map(option => option.ref)).toEqual(second.map(option => option.ref))
+    const translated = buildCodexImportCategoryOptions(categories, 'en')
+    expect(translated.map(option => option.ref)).toEqual(first.map(option => option.ref))
+    expect(translated[1].label).toBe('Cities and major settlements / 港城')
     expect(first[0].ref).toBe('builtin:city')
     expect(first[1].ref).toMatch(/^custom:humanity:/)
     const promptCatalog = formatCodexImportCatalog(first)

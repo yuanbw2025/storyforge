@@ -1,10 +1,11 @@
-import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy, projectCopyErrorMessage } from "../../i18n/project-copy-value"
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 /** File admission and explicit progress for the author-confirmed import. */
 import {
   cancelImportSessionInScopeV1, claimImportedReferenceAnalysisInTransactionV1, importedReferenceAnalysisStartTablesV1, hashImportChunkTextV1, ImportSessionAuthorityError, ImportSessionUnavailableError,
   readImportSessionAuthorityV1, verifyImportProjectTargetGroupV1, useImportSessionStore,
 } from '../../stores/import-session'
-import { useImportStatusStore } from '../../stores/import-status'
+import { useImportStatusStore, type ImportStatusState } from '../../stores/import-status'
 import type { ImportSession } from '../types'
 import {
   registerChunkTexts as _registerChunkTexts,
@@ -36,7 +37,7 @@ export function pausePipeline() {
   activePauseFlag.paused = true
   activeController?.abort()
   useImportStatusStore.getState().setPhase('paused')
-  useImportStatusStore.getState().pushActivity('warn', '⏸ 用户暂停')
+  useImportStatusStore.getState().pushActivity('warn', new SfForwardedCopy('/source_2d8445bebbfcf5d30742ff8a', '⏸ 用户暂停'))
 }
 
 export function cancelPipeline() {
@@ -44,7 +45,7 @@ export function cancelPipeline() {
   activePauseFlag.cancelled = true
   activeController?.abort()
   useImportStatusStore.getState().setPhase('idle')
-  useImportStatusStore.getState().pushActivity('warn', '✕ 用户取消任务')
+  useImportStatusStore.getState().pushActivity('warn', new SfForwardedCopy('/source_37139e3b124793a52c182e2b', '✕ 用户取消任务'))
 }
 
 export function isPipelineRunning() {
@@ -108,7 +109,7 @@ export async function runSession(args: { sessionId: number; projectId: number; s
     if (first.durableParse) {
       const evidence = await readPendingDocumentImportV1(args)
       attach(evidence?.candidate ? 'paused' : 'failed')
-      if (!evidence?.candidate) status.setFatalError('已有尝试记录。可查看原证据，继续操作不会再次发送本块。')
+      if (!evidence?.candidate) status.setFatalError(new SfForwardedCopy('/source_6c54b4cf9d25d0df367b8609', '已有尝试记录。可查看原证据，继续操作不会再次发送本块。'))
       return
     }
     if (session.importTarget === 'reference' && session.chunks.some(chunk => chunk.status === 'done' && !chunk.durableParse?.confirmation))
@@ -124,14 +125,15 @@ export async function runSession(args: { sessionId: number; projectId: number; s
       signal: controller.signal, sourceText: await source.read(first.index) })
     status.setActiveChunk(null)
     status.setPhase('paused')
-    status.pushActivity('success', `第 ${first.index + 1} 块解析完成，等待你审查并确认。`, first.index)
+    status.pushActivity('success', new SfForwardedCopy('/source_ec0c9632e1168df529b795a0',
+      `第 ${first.index + 1} 块解析完成，等待你审查并确认。`, { p0: first.index + 1 }), first.index)
     await sessionStore.load(sessionId)
   } catch (error) {
     if (controller.signal.aborted) {
       if (control.cancelled) await cancelImportSessionInScopeV1(args)
       return
     }
-    const message = error instanceof Error ? error.message : String(error)
+    const message = projectCopyErrorMessage(error) ?? (error instanceof Error ? error.message : String(error))
     attach('failed')
     status.setFatalError(message)
     status.pushActivity('error', message)
@@ -153,7 +155,7 @@ export async function applyReferenceFromSession(
   projectId: number,
   session: ImportSession,
   sessionId: number,
-  statusStore?: { pushActivity: (level: 'info' | 'success' | 'warn' | 'error', msg: string) => void },
+  statusStore?: Pick<ImportStatusState, 'pushActivity'>,
   depthOverride?: import('../types').ReferenceAnalysisDepth,
 ): Promise<number> {
   const original = await readImportSessionAuthorityV1(sessionId, projectId, session)
@@ -181,7 +183,7 @@ const analyzingReferences = new Set<number>()
 
 export async function runPublishedReferenceAnalysisV1(
   input: { projectId: number; sessionId: number },
-  statusStore?: { pushActivity: (level: 'info' | 'success' | 'warn' | 'error', msg: string) => void },
+  statusStore?: Pick<ImportStatusState, 'pushActivity'>,
 ): Promise<void> {
   const original = await readImportSessionAuthorityV1(input.sessionId, input.projectId)
   requireConfirmedImport(original)
@@ -207,7 +209,7 @@ export async function runPublishedReferenceAnalysisV1(
 async function analyzeConfirmedReference(
   refId: number, session: ImportSession & { id: number }, depth: 'quick' | 'deep',
   captured: Awaited<ReturnType<typeof captureImportSource>> | null,
-  statusStore?: { pushActivity: (level: 'info' | 'success' | 'warn' | 'error', msg: string) => void },
+  statusStore?: Pick<ImportStatusState, 'pushActivity'>,
   firstStart?: ReferenceAnalysisFirstStartGuardV1,
 ): Promise<void> {
   const verify = () => readImportSessionAuthorityV1(session.id, session.projectId, session)
@@ -225,17 +227,17 @@ async function analyzeConfirmedReference(
       referenceId: refId, depth, sourceFilename: session.filename, fileHash: session.fileHash,
       totalChars: session.totalChars, expectedChunks: plan.length,
       sourceKind: 'unknown', usageScope: 'analysis-only',
-      rightsNote: '由项目导入流程建立；尚未在版本面板补充来源声明', rightsConfirmed: false,
+      rightsNote: getProjectCopy().text('/source_94ba1fc9562773665e8635fe'), rightsConfirmed: false,
       ...(captured.lazy ? { sourceReader: { chunks: plan, read: captured.read } } : { sourceChunks }),
     }, firstStart)
     if (!captured.lazy) registerRefChunks(run.id!, sourceChunks)
-    statusStore?.pushActivity('info', `开始深层分析（${plan.length} 块）`)
+    statusStore?.pushActivity('info', new SfForwardedCopy('/source_e842cb140e3198f6a83d79bb', `开始深层分析（${plan.length} 块）`, { p0: plan.length }))
     await verify()
     await runRefAnalysis(refId, run.id)
   } else {
     await writeShallowAnalysisFromTechniques(refId, session.merged.writingTechniques,
       { filename: session.filename, fileHash: session.fileHash, totalChars: session.totalChars }, firstStart)
-    statusStore?.pushActivity('success', '浅层作品分析已完成')
+    statusStore?.pushActivity('success', new SfForwardedCopy('/source_0aef97da740e752f43b93fea', '浅层作品分析已完成'))
   }
 }
 
@@ -248,7 +250,7 @@ export async function applyProjectFromSession(
   projectId: number,
   session: ImportSession,
   worldGroupId: number | null = null,
-  statusStore?: { pushActivity: (level: 'info' | 'success' | 'warn' | 'error', msg: string) => void },
+  statusStore?: Pick<ImportStatusState, 'pushActivity'>,
   explicitReferenceReuse = false,
 ): Promise<ApplyChunkCounts> {
   if (session.id == null) throw new ImportSessionUnavailableError()
@@ -265,7 +267,9 @@ export async function applyProjectFromSession(
     await verifyImportProjectTargetGroupV1(original.targetScope, group)
   })
   await runCharacterMerge({ projectId, sessionId: original.id!, isFinal: true })
-  statusStore?.pushActivity('success', `📥 已灌入设定库：世界观 +${counts.worldviewFields} 字段 · 角色 +${counts.characters} · 大纲 +${counts.outlineNodes}`)
+  statusStore?.pushActivity('success', new SfForwardedCopy('/source_b8a2d0e129b869a8ed96de04',
+    `📥 已灌入设定库：世界观 +${counts.worldviewFields} 字段 · 角色 +${counts.characters} · 大纲 +${counts.outlineNodes}`,
+    { p0: counts.worldviewFields, p1: counts.characters, p2: counts.outlineNodes }))
   return counts
 }
 

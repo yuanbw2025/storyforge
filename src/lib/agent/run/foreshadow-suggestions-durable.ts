@@ -1,6 +1,10 @@
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../finite-budget'
+import { getLang, type LangCode } from '../../../i18n'
+import { isLangCode } from '../../../i18n/catalog'
+import { prepareBuiltinPromptLocale } from '../../../i18n/builtin-prompts'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../../i18n/project-copy'
 import Dexie from 'dexie'
 import { chat } from '../../ai/client'
 import {
@@ -46,6 +50,8 @@ export const FORESHADOW_SUGGESTION_CONTEXT_SOURCE_KEYS_V1 = [
 type RunAI = (messages: ChatMessage[]) => Promise<string>
 
 export interface ForeshadowSuggestionRequestV1 {
+  /** Existing V1 checkpoints used the original Chinese context. */
+  instructionLocale?: LangCode
   worldGroupId: number | null
   parameterValues: Record<string, unknown>
   systemOverride: string | null
@@ -133,6 +139,7 @@ function normalizedRequest(input: {
   options?: RunOptions
 }): ForeshadowSuggestionRequestV1 {
   return {
+    instructionLocale: input.options?.locale ?? getLang(),
     worldGroupId: input.worldGroupId,
     parameterValues: { ...(input.options?.parameterValues ?? {}) },
     systemOverride: input.options?.overrides?.systemPrompt ?? null,
@@ -140,7 +147,7 @@ function normalizedRequest(input: {
   }
 }
 
-function promptOptions(request: ForeshadowSuggestionRequestV1): RunOptions | undefined {
+function promptOptions(request: ForeshadowSuggestionRequestV1): RunOptions {
   const parameterValues = Object.keys(request.parameterValues).length ? request.parameterValues : undefined
   const overrides = request.systemOverride != null || request.userOverride != null
     ? {
@@ -148,7 +155,7 @@ function promptOptions(request: ForeshadowSuggestionRequestV1): RunOptions | und
         userPromptTemplate: request.userOverride ?? undefined,
       }
     : undefined
-  return parameterValues || overrides ? { parameterValues, overrides } : undefined
+  return { locale: request.instructionLocale ?? 'zh-CN', parameterValues, overrides }
 }
 
 async function append(
@@ -179,13 +186,12 @@ function contextInput(assembled: Awaited<ReturnType<typeof assembleContext>>) {
 function upstreamContextInput(assembled: Awaited<ReturnType<typeof assembleContext>>) {
   const excluded = new Set(['foreshadowSuggestionBaseline'])
   const evidence = (assembled.sourceEvidence ?? []).filter(item => !excluded.has(item.key))
-  const excludedLabels = new Set(['伏笔建议正式基线'])
   return {
     included: assembled.included.filter(key => !excluded.has(key)),
     omitted: assembled.omitted.filter(key => !excluded.has(key)),
     trimmed: assembled.trimmed.filter(key => !excluded.has(key)),
     segments: assembled.segments
-      .filter(segment => !excludedLabels.has(segment.label))
+      .filter((_, index) => !excluded.has(assembled.included[index]))
       .map(segment => ({ label: segment.label, content: segment.content })),
     sourceEvidence: evidence,
   }
@@ -194,21 +200,21 @@ function upstreamContextInput(assembled: Awaited<ReturnType<typeof assembleConte
 function registeredSegment(
   assembled: Awaited<ReturnType<typeof assembleContext>>,
   key: string,
-  label: string,
 ): string {
   const evidence = assembled.sourceEvidence?.find(item => item.key === key)
-  const segment = assembled.segments.find(item => item.label === label)
+  const segment = assembled.segments[assembled.included.indexOf(key)]
   if (!segment || evidence?.status !== 'included' || evidence.delivery !== 'full') {
     throw ((sfErrorP02) => new SfProjectCopyError("/source_8ff1b1677fe867f3b54df3e7", `伏笔建议登记来源 ${sfErrorP02} 未无损进入 Context Gateway。`, {p0: sfErrorP02}))(`${(key)}`)
   }
   return segment.content
 }
 
-function assembleForeshadowSuggestionContext(scope: WorkspaceScope, worldGroupId: number | null) {
+function assembleForeshadowSuggestionContext(scope: WorkspaceScope, request: ForeshadowSuggestionRequestV1) {
   return assembleContext({
     projectId: scope.projectId,
     scope,
-    worldGroupId,
+    locale: request.instructionLocale ?? 'zh-CN',
+    worldGroupId: request.worldGroupId,
     sourceKeys: [...FORESHADOW_SUGGESTION_CONTEXT_SOURCE_KEYS_V1],
     inputBudgetMaxTokens: 130_000,
   })
@@ -218,26 +224,24 @@ async function prepareInput(
   scope: WorkspaceScope,
   request: ForeshadowSuggestionRequestV1,
 ): Promise<PreparedInputV1> {
+  const locale = request.instructionLocale ?? 'zh-CN'
   const [baseline, assembled] = await Promise.all([
     readForeshadowSuggestionBaselineV1({ scope, worldGroupId: request.worldGroupId }),
-    assembleForeshadowSuggestionContext(scope, request.worldGroupId),
+    assembleForeshadowSuggestionContext(scope, request),
+    prepareBuiltinPromptLocale(locale),
   ])
-  const baselineContext = registeredSegment(
-    assembled,
-    'foreshadowSuggestionBaseline',
-    '伏笔建议正式基线',
-  )
-  if (baselineContext !== formatForeshadowSuggestionBaselineV1(baseline)) {
+  const baselineContext = registeredSegment(assembled, 'foreshadowSuggestionBaseline')
+  if (baselineContext !== formatForeshadowSuggestionBaselineV1(baseline, locale)) {
     throw new SfProjectCopyError("/source_ab9f7fbcfb99443ddae929b7", '伏笔建议登记 baseline 在读取期间变化；未调用模型，请重试。')
   }
-  const characterContext = assembled.segments.find(segment => segment.label === '角色档案')?.content ?? ''
+  const characterContext = assembled.segments[assembled.included.indexOf('characters')]?.content ?? ''
   const worldContext = assembled.segments
-    .filter(segment => segment.label !== '角色档案' && segment.label !== '伏笔建议正式基线')
+    .filter((_, i) => assembled.included[i] !== 'characters' && assembled.included[i] !== 'foreshadowSuggestionBaseline')
     .map(segment => segment.content)
     .join('\n\n')
   const messages = buildForeshadowSuggestionMessagesV1({
     projectName: baseline.work.title,
-    genre: baseline.work.genres.join('、'),
+    genre: baseline.work.genres.join(locale === 'zh-CN' ? '、' : ', '),
     worldContext,
     characterContext,
     existingForeshadows: baselineContext,
@@ -255,7 +259,7 @@ async function prepareInput(
     contextInputHash: await hashCanonicalValue(contextInput(assembled)),
     upstreamContextHash: await hashCanonicalValue(upstreamContextInput(assembled)),
     messages,
-    promptTemplateHash: await hashCanonicalValue(readForeshadowSuggestionPromptTemplateSnapshotV1()),
+    promptTemplateHash: await hashCanonicalValue(readForeshadowSuggestionPromptTemplateSnapshotV1(locale)),
     promptHash: await hashCanonicalValue(messages),
   }
 }
@@ -264,7 +268,7 @@ function contract(scope: WorkspaceScope, request: ForeshadowSuggestionRequestV1)
   const skill = getAgentSkillV1('outline.foreshadow-suggestions', 'outline')
   return {
     version: 1 as const,
-    objective: '根据当前 Work 的登记设定生成可选择的新伏笔规划候选',
+    objective: projectCopyTranslator(request.instructionLocale ?? 'zh-CN').text('/source_c63df8dda40674e53c97fdef'),
     workflowKind: 'plan-execute' as const,
     scope: { projectId: scope.projectId, worldGroupId: request.worldGroupId },
     permissions: {
@@ -317,7 +321,9 @@ function isForeshadowSuggestionRun(contractJson: unknown): boolean {
 function assertRequest(value: unknown): asserts value is ForeshadowSuggestionRequestV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_c265f1c95c547e1ce98e44bd", '伏笔建议请求无效。')
   const row = value as Record<string, unknown>
-  exactKeys(row, ['worldGroupId', 'parameterValues', 'systemOverride', 'userOverride'], new SfProjectCopyText("/source_826ba8ed094a014ab74fd05d",'伏笔建议请求 '))
+  const keys = ['worldGroupId', 'parameterValues', 'systemOverride', 'userOverride']
+  if (isLangCode(row.instructionLocale)) keys.push('instructionLocale')
+  exactKeys(row, keys, new SfProjectCopyText("/source_826ba8ed094a014ab74fd05d",'伏笔建议请求 '))
   if ((row.worldGroupId !== null && (!Number.isInteger(row.worldGroupId) || (row.worldGroupId as number) <= 0))
     || !row.parameterValues || typeof row.parameterValues !== 'object' || Array.isArray(row.parameterValues)
     || (row.systemOverride !== null && typeof row.systemOverride !== 'string')
@@ -488,7 +494,9 @@ async function currentEvidence(
       worldGroupId: candidate.request.worldGroupId,
     })
   } catch { /* stale */ }
-  const templateFresh = await hashCanonicalValue(readForeshadowSuggestionPromptTemplateSnapshotV1())
+  const locale = candidate.request.instructionLocale ?? 'zh-CN'
+  await Promise.all([prepareBuiltinPromptLocale(locale), prepareProjectCopyLocale(locale)])
+  const templateFresh = await hashCanonicalValue(readForeshadowSuggestionPromptTemplateSnapshotV1(locale))
     === candidate.promptTemplateHash
   let upstreamFresh = false
   try {
@@ -825,9 +833,9 @@ export async function adoptForeshadowSuggestionCandidateV1(input: {
           baseline: candidate.baseline,
           formalItems: intent.formalItems,
           assertFrozenUpstream: async () => {
-            const assembled = await assembleForeshadowSuggestionContext(input.scope, candidate.request.worldGroupId)
+            const assembled = await assembleForeshadowSuggestionContext(input.scope, candidate.request)
             const [template, upstream] = await Dexie.waitFor(Promise.all([
-              hashCanonicalValue(readForeshadowSuggestionPromptTemplateSnapshotV1()),
+              hashCanonicalValue(readForeshadowSuggestionPromptTemplateSnapshotV1(candidate.request.instructionLocale ?? 'zh-CN')),
               hashCanonicalValue(upstreamContextInput(assembled)),
             ]))
             if (template !== candidate.promptTemplateHash || upstream !== candidate.upstreamContextHash) {

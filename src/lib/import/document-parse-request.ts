@@ -1,4 +1,6 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import type { LangCode } from '../../i18n/catalog'
+import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
 import type { AIConfig, ChatMessage, PromptTemplate } from '../types'
 import { renderPrompt } from '../ai/prompt-engine'
 import { estimateChatRequestOptionsTokens, type ChatRequestOptions } from '../ai/client'
@@ -15,14 +17,18 @@ export function buildDocumentParseFrameV1(input: {
   sourceText: string
   chunkIndex: number
   totalChunks: number
-  knownContext: string
+  locale?: LangCode
+  knownContext?: string
   categories: readonly Pick<CodexImportCategoryOption, 'ref' | 'fields' | 'label'>[]
 }): { messages: ChatMessage[]; options: ChatRequestOptions | undefined } {
+  const locale = input.locale ?? 'zh-CN'
+  const copy = readPreparedProjectCopy(locale)
   const { messages } = renderPrompt(input.template, {
-    chunkIndex: input.chunkIndex + 1, totalChunks: input.totalChunks, knownContext: input.knownContext,
-    codexCategoryCatalog: formatCodexImportCatalog(input.categories) || '不提供目录；请返回空的 codexCandidates。',
+    chunkIndex: input.chunkIndex + 1, totalChunks: input.totalChunks,
+    knownContext: input.knownContext ?? copy.text('/source_adb780ad4c92500dfb564345'),
+    codexCategoryCatalog: formatCodexImportCatalog(input.categories, locale) || copy.text('/source_7fd5cc6bad987b914e1e88cd'),
     rawDocument: input.sourceText,
-  })
+  }, { locale })
   const options: ChatRequestOptions | undefined = input.provider === 'deepseek'
     ? { responseFormat: 'json_object', thinkingMode: 'disabled' }
     : input.provider === 'custom' ? { responseFormat: 'json_object' } : undefined

@@ -13,7 +13,7 @@ import { useWorldGroupStore } from '../../stores/world-group'
 import WorldGroupSwitcher from '../world-group/WorldGroupSwitcher'
 import { useAIStream } from '../../hooks/useAIStream'
 import { createAISessionKey } from '../../stores/ai-generation-session'
-import { buildConceptMapPrompt, buildImageMapPrompt } from '../../lib/ai/adapters/geography-adapter'
+import { buildConceptMapPrompt, buildImageMapPrompt, locationTypeLabels } from '../../lib/ai/adapters/geography-adapter'
 import type { Project, Location, LocationType } from '../../lib/types'
 import { nanoid } from '../../lib/utils/id'
 import { sanitizeSvg } from '../../lib/utils/sanitize-svg'
@@ -27,18 +27,6 @@ import { AuthorRecordSaveScopeV1 } from '../shared/AuthorRecordSaveScope'
 import { LocalSaveStatus } from '../shared/InlineEdit'
 import { readGeographyFormV1, type GeographyFormRecordV1 } from '../../lib/authoring/geography-local-save-evidence'
 
-const LOCATION_TYPES: { value: LocationType; label: string }[] = [
-  { value: 'continent', get label() { return getSfFixedCopy().text("/source_3010a09a9c634b7733edb4e4") } },
-  { value: 'country', get label() { return getSfFixedCopy().text("/source_0cc659a9f57c24934d08e517") } },
-  { value: 'city', get label() { return getSfFixedCopy().text("/source_ed84a1665f79b6ca43e821a4") } },
-  { value: 'sect', get label() { return getSfFixedCopy().text("/source_b3152bb47ac05b0087d066a7") } },
-  { value: 'secret', get label() { return getSfFixedCopy().text("/source_61cc0e09dfda1a19d382dab0") } },
-  { value: 'ruin', get label() { return getSfFixedCopy().text("/source_2b12c4022b2dc316bdfa025d") } },
-  { value: 'battlefield', get label() { return getSfFixedCopy().text("/source_0d99042570b3f3ac41fe685d") } },
-  { value: 'nature', get label() { return getSfFixedCopy().text("/source_b504be0d6f99ab29769bda9c") } },
-  { value: 'building', get label() { return getSfFixedCopy().text("/source_1b2299f1f97fa6200160a53b") } },
-  { value: 'other', get label() { return getSfFixedCopy().text("/source_a49c2b845353beef18d2328c") } },
-]
 
 export function removeLocationSubtree(locations: Location[], id: string): Location[] {
   const toDelete = new Set<string>()
@@ -65,6 +53,7 @@ export default function GeographyPanel({ project }: Props) {
 
 function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupId: number | null }) {
   const sfProjectCopy = useSfProjectCopy()
+  const locationTypes = (Object.keys(locationTypeLabels) as LocationType[]).map(value => ({ value, label: sfProjectCopy.text(locationTypeLabels[value]) }))
 
   const confirmedMode = useContext(AuthorRecordSaveScopeV1) !== null
   const activeWork = useActiveWork(project)
@@ -410,7 +399,7 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
                   <MapPin className="w-4 h-4 text-accent" />
                   <span className="text-sm font-medium text-text-primary flex-1 text-left">{loc.name}</span>
                   <span className="text-xs text-text-muted bg-bg-elevated px-2 py-0.5 rounded">
-                    {LOCATION_TYPES.find(t => t.value === loc.type)?.label || loc.type}
+                    {locationTypes.find(t => t.value === loc.type)?.label || loc.type}
                   </span>
                 </button>
 
@@ -434,7 +423,7 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
                           onChange={e => handleUpdateLocation(loc.id, { type: e.target.value as LocationType })}
                           className="w-full px-2 py-1.5 bg-bg-base border border-border rounded text-sm text-text-primary focus:outline-none focus:border-accent"
                         >
-                          {LOCATION_TYPES.map(t => (
+                          {locationTypes.map(t => (
                             <option key={t.value} value={t.value}>{t.label}</option>
                           ))}
                         </select>
