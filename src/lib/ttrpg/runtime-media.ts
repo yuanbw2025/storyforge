@@ -1,3 +1,5 @@
+import { getLang } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { projectCapabilityIssueCopyV1 } from '../../i18n/capability-readiness-copy'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -315,6 +317,8 @@ export async function enqueueTtrpgRuntimeAssetRequestV1(input: {
   environment?: ProductMediaRequestV1["environment"];
   adapter?: ProductMediaProviderAdapterV1;
 }): Promise<TtrpgRuntimeAssetRequestRecordV1> {
+  const locale = getLang();
+  const copy = getProjectCopy(locale);
   const context = await loadContext(input.sessionId);
   const viewerKey = key(input.viewerKey, "viewerKey");
   const requestKey = requestKeyValue(input.requestKey);
@@ -352,16 +356,16 @@ export async function enqueueTtrpgRuntimeAssetRequestV1(input: {
     slot.promptTemplate,
     JSON.stringify(visualAnchor(context.visualBible, slot)),
     promptAddition,
-    "保持冻结视觉身份、世界时代、空间锚点和已确认角色特征；不要添加文字水印。",
+    copy.text('/source_c5bc90b6ba5efc987540ca42'),
   ]
     .filter(Boolean)
     .join("\n");
   const negativePrompt = [
     ...context.visualBible.style.prohibitedElements,
-    "文字水印",
-    "身份漂移",
-    "不一致服装",
-  ].join("；");
+    copy.text('/source_ddd76b7f1c10b500dd89b334'),
+    copy.text('/source_779c0d1b067be44da0120cb4'),
+    copy.text('/source_b23525172a4794856d910a6b'),
+  ].join(locale === 'zh-CN' ? '；' : ', ');
   const inputHash = await hashProductProductionValueV2({
     runtimeSourceHash: context.runtimeSourceHash,
     slot,
@@ -589,7 +593,7 @@ async function configuredRuntimeImageCapability(input: {
     });
   if (configuredMediaRelayUrlV1())
     return resolveTrustedRelayMediaCapabilityV1({ requirement });
-  fail(projectCapabilityIssueCopyV1(agnes.issue || "未配置可用的图片生成能力或可信媒资 Relay"));
+  fail(agnes.issue ? projectCapabilityIssueCopyV1(agnes.issue) : new SfProjectCopyText('/source_5dac95503561aa9739c1aa40', "未配置可用的图片生成能力或可信媒资 Relay"));
 }
 
 /**
@@ -943,7 +947,7 @@ export async function processTtrpgRuntimeAssetRequestV1(input: {
       productRuntimeSessionId: context.session.id!,
       assetKey,
       kind: candidate.mediaKind,
-      name: `运行时媒资 · ${claimed.slotKey}`,
+      name: getProjectCopy().text('/source_de2f5790a8fe70ef26ac9d8a', { p0: claimed.slotKey }),
       blob: new Blob([candidate.data], { type: candidate.mimeType }),
       altText: claimed.altText,
       source: candidate.adapterId,

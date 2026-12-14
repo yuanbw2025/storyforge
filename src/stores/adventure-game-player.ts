@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { create } from 'zustand'
 import { readAdventurePlayerPreviews, type AdventurePreviewItem } from '../lib/adventure/player-previews'
@@ -441,7 +442,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
       try {
         const generated = await generateAdventureRuntimeCandidateV1({
           scope, productRuntimeSessionId: sessionId, skillId: 'prose.adventure-result-narrator',
-          objective: `润色行动 ${last.actionKey} 的已发生结果，不改变规则事实。`,
+          objective: getProjectCopy().text('/source_2778faf7901d7951d2a3717d', { p0: last.actionKey }),
           aiConfig, signal: controller.signal,
           onRunCreated: runId => { if (current()) set({ generatingRunId: runId }) },
         })
@@ -494,7 +495,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
       const resolver = get().selectedMediaResolver
       const assets = get().selectedManifest?.presentation?.assets ?? []
       if (!resolver) return {
-        urls: {}, failures: assets.map(asset => ({ assetKey: asset.assetKey, reason: '可玩媒资解析器未就绪' })),
+        urls: {}, failures: assets.map(asset => ({ assetKey: asset.assetKey, reason: getProjectCopy().text('/source_aec82cb94e8dc047a48192c5') })),
       }
       // Full-catalog browser verification must be able to resolve every frozen
       // object. A fixed 64 MiB default can silently omit a late asset even when
@@ -508,7 +509,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
       const assets = get().selectedManifest?.presentation?.assets ?? []
       const requested = [...new Set(assetKeys)]
       if (!resolver) return {
-        urls: {}, failures: requested.map(assetKey => ({ assetKey, reason: '可玩媒资解析器未就绪' })),
+        urls: {}, failures: requested.map(assetKey => ({ assetKey, reason: getProjectCopy().text('/source_aec82cb94e8dc047a48192c5') })),
       }
       const requestedSet = new Set(requested)
       const budget = maximumBytes ?? assets

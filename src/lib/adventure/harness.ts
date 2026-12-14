@@ -1,3 +1,5 @@
+import { getLang } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
@@ -196,20 +198,20 @@ function parseJson(output: string): Record<string, unknown> {
   fail(new SfProjectCopyText("/source_0da4757c3fa05b53ee75a53d",'模型输出不是有效 JSON'))
 }
 
-function messages(skillId: AdventureRuntimeSkillIdV1, objective: string, context: string): ChatMessage[] {
+function messages(copy: ReturnType<typeof getProjectCopy>, skillId: AdventureRuntimeSkillIdV1, objective: string, context: string): ChatMessage[] {
   const schema = skillId === 'prose.adventure-intent-parser'
     ? '{"kind":"adventure-intent","actionKey":"...","rationale":"...","requiresConfirmation":true}'
     : '{"kind":"adventure-result","narrative":"...","evidenceEventSequences":[1]}'
   return [{
     role: 'system',
     content: [
-      '你是 StoryForge 受治理的文字冒险运行时候选生成器。',
+      copy.text('/source_2c25eae1c7f8eed967cbd6cb'),
       skillId === 'prose.adventure-intent-parser'
-        ? '只能从上下文的【允许输出的 actionKey JSON】数组中逐字复制一个 actionKey；数组外的 Narrative choice、地点、物品或推测 key 均不得输出。不得创造行动或结果。'
-        : '只能润色最近已发生行动的结果；evidenceEventSequences 只能从上下文的【允许引用的冒险事件序号 JSON】数组中逐字复制至少一个整数；不得改变判定、物品、资源、任务、地点或 Narrative 状态。',
-      `只输出严格 JSON，不要 Markdown、解释或额外字段：${schema}`,
+        ? copy.text('/source_91905cb1064094ea729f0d82')
+        : copy.text('/source_b21950419a31c35de535cc2f'),
+      copy.text('/source_228ac61a1b49456e9c15c8e9', { p0: schema }),
     ].join('\n'),
-  }, { role: 'user', content: `【目标】${objective}\n\n${context}` }]
+  }, { role: 'user', content: copy.text('/source_d536125c21b5c827c0473e16', { p0: objective, p1: context }) }]
 }
 
 async function resolveIntentRuntimeBindingV1(candidate: AdventureIntentCandidateV1): Promise<{
@@ -365,9 +367,11 @@ export async function generateAdventureRuntimeCandidateV1(input: {
   onRunCreated?: (runId: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: AdventureRuntimeCandidateV1 }> {
   input = { ...input, scope: structuredClone(input.scope), ...(input.aiConfig === undefined ? {} : { aiConfig: structuredClone(input.aiConfig) }) }
+  const locale = getLang()
+  const copy = getProjectCopy(locale)
   if ((await db.productRuntimeSessions.get(input.productRuntimeSessionId))?.kind === 'text-open-world') {
     await assertTextOpenWorldSessionNewWorkV1({ scope: input.scope, sessionId: input.productRuntimeSessionId,
-      operation: '新冒险兼容模型运行' })
+      operation: copy.text('/source_20a850415c00cb731fbdf560') })
   }
   const objective = text(input.objective, 'objective', 4_000)
   const skill = getAgentSkillV1(input.skillId)
@@ -396,6 +400,7 @@ export async function generateAdventureRuntimeCandidateV1(input: {
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: ADVENTURE_RUNTIME_STEP_ID_V1, attempt: 1 })
   try {
     const assembled = await assembleContext({
+      locale,
       projectId: input.scope.projectId, scope: input.scope,
       worldGroupId: boundary.scope.worldGroupId,
       productRuntimeSessionId: input.productRuntimeSessionId,
@@ -413,7 +418,7 @@ export async function generateAdventureRuntimeCandidateV1(input: {
     snapshot = await append(input.scope, snapshot, 'context.assembled', {
       stepId: ADVENTURE_RUNTIME_STEP_ID_V1, attempt: 1, manifestHash: manifest.manifestHash,
     })
-    const prompt = messages(input.skillId, objective, assembled.text)
+    const prompt = messages(copy, input.skillId, objective, assembled.text)
     const prepared = await recordCreationModelRequestV1({ scope: input.scope, snapshot,
       stepId: ADVENTURE_RUNTIME_STEP_ID_V1, attempt: 1, contextManifestHash: manifest.manifestHash, messages: prompt })
     snapshot = prepared.snapshot

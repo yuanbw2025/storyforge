@@ -1,3 +1,5 @@
+import { getLang } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { chat, resolveRequestConfig } from '../ai/client'
@@ -86,16 +88,16 @@ const KIND_BY_SKILL: Record<OpenWorldEvolutionRuntimeSkillIdV1, OpenWorldEvoluti
   'prose.open-world-actor-action-suggestion': 'actor-action-suggestion',
 }
 
-function messages(skillId: OpenWorldEvolutionRuntimeSkillIdV1, objective: string, context: string): ChatMessage[] {
+function messages(copy: ReturnType<typeof getProjectCopy>, skillId: OpenWorldEvolutionRuntimeSkillIdV1, objective: string, context: string): ChatMessage[] {
   return [{
     role: 'system',
     content: [
-      '你是 StoryForge 文字开放世界产品内部的开放世界状态演化表现候选生成器。该模拟能力不是独立产品。',
-      '只能依据玩家可见状态和正式产品运行事件证据写报告、建议或表演；不得改变确定性结算，不得声称看到私有或调试报告。',
-      `kind 必须为 ${KIND_BY_SKILL[skillId]}。`,
-      '只输出严格 JSON，不要 Markdown、解释或额外字段：{"kind":"...","text":"...","evidenceEventSequences":[1],"assertedFacts":[{"source":"resource","key":"funds","value":120}]}',
+      copy.text('/source_6f057b230fe6a222b5139133'),
+      copy.text('/source_4ea362d819ea547ee09ccc1b'),
+      copy.text('/source_9056f104bd769152eedfe13d', { p0: KIND_BY_SKILL[skillId] }),
+      copy.text('/source_bc20ca5d592d4f1dea1b0eb8'),
     ].join('\n'),
-  }, { role: 'user', content: `【目标】${objective.trim()}\n\n${context}` }]
+  }, { role: 'user', content: copy.text('/source_d536125c21b5c827c0473e16', { p0: objective.trim(), p1: context }) }]
 }
 
 function parseDraft(
@@ -215,8 +217,10 @@ export async function generateOpenWorldEvolutionRuntimeCandidateV1(input: {
   onRunCreated?: (runId: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: OpenWorldEvolutionRuntimeCandidateV1 }> {
   input = { ...input, scope: structuredClone(input.scope), ...(input.aiConfig === undefined ? {} : { aiConfig: structuredClone(input.aiConfig) }) }
+  const locale = getLang()
+  const copy = getProjectCopy(locale)
   await assertTextOpenWorldSessionNewWorkV1({ scope: input.scope, sessionId: input.productRuntimeSessionId,
-    operation: '生成新的私域演化候选' })
+    operation: copy.text('/source_c19347a987fd97106fc21cd3') })
   const objective = input.objective.trim()
   if (!objective || objective.length > 4_000) fail(new SfProjectCopyText("/source_19cf3e68a4e47ff93fdd8abf",'objective 无效'))
   const skill = getAgentSkillV1(input.skillId)
@@ -247,6 +251,7 @@ export async function generateOpenWorldEvolutionRuntimeCandidateV1(input: {
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: OPEN_WORLD_EVOLUTION_RUNTIME_STEP_ID_V1, attempt: 1 })
   try {
     const assembled = await assembleContext({
+      locale,
       projectId: input.scope.projectId,
       scope: input.scope,
       worldGroupId: boundary.scope.worldGroupId,
@@ -273,7 +278,7 @@ export async function generateOpenWorldEvolutionRuntimeCandidateV1(input: {
       attempt: 1,
       manifestHash: manifest.manifestHash,
     })
-    const prompt = messages(input.skillId, objective, assembled.text)
+    const prompt = messages(copy, input.skillId, objective, assembled.text)
     snapshot = await append(input.scope, snapshot, 'model.requested', {
       stepId: OPEN_WORLD_EVOLUTION_RUNTIME_STEP_ID_V1,
       attempt: 1,
@@ -387,7 +392,7 @@ export async function adoptOpenWorldEvolutionRuntimeCandidateV1(input: {
     return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash ?? fail(new SfProjectCopyText("/source_f49bf860ce9983c518553087",'已采用运行缺少终验回执')) }
   }
   if (!adopted) await assertTextOpenWorldSessionNewWorkV1({ scope: input.scope, sessionId: candidate.productRuntimeSessionId,
-    operation: '采纳新的开放世界演化表现候选' })
+    operation: getProjectCopy().text('/source_84db1878ba20981e0055d48b') })
   try {
     await assertOpenWorldEvolutionRuntimeHarnessFreshV1({ scope: input.scope, contractScope: snapshot.contract.scope })
   } catch (error) {

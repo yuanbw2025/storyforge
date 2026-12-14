@@ -1,3 +1,4 @@
+import { changeLanguage, setLang } from '../../src/i18n'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import type { TtrpgProductionSeatV2 } from '../../src/lib/types'
@@ -89,7 +90,12 @@ describe('SFQA091 public runtime-media disclosure follows the real viewer projec
   })
 
   it('hides an already generated future-scene queue and its bytes until that real scene opens', async () => {
-    const f = await ready(), row = await f.request('scene.future', GM)
+    const f = await ready()
+    await changeLanguage('en')
+    const row = await f.request('scene.future', GM).finally(() => setLang('zh-CN'))
+    expect(row.prompt).toContain('合成测试插图')
+    expect(row.prompt).toContain('Preserve the locked visual identity')
+    expect(row.negativePrompt).toContain('Text watermark, Identity drift, Inconsistent clothing')
     if (!row.id) throw new Error('Expected the real GM queue row')
     const hash = await sha256MediaData(PNG)
     const transport: MediaProviderTransportV1 = { executionLocation: 'browser-direct', request: vi.fn(async request => ({

@@ -637116,21 +637116,21 @@
       "domain:project-source",
       "/source_b1a93a83d3670ce35bc6444c",
       "【允许输出的 actionKey JSON】{p0}",
-      "【actionKey JSON allowed in the output】{p0}",
-      "【JSON actionKey autorisé en sortie】{p0}",
-      "【Für die Ausgabe zulässiges actionKey-JSON】{p0}",
-      "【JSON di actionKey consentito in uscita】{p0}",
-      "【JSON de actionKey permitido en la salida】{p0}"
+      "【Allowed actionKey JSON】{p0}",
+      "【JSON des actionKey autorisés en sortie】{p0}",
+      "【JSON der zur Ausgabe zugelassenen actionKey-Werte】{p0}",
+      "【JSON degli actionKey consentiti in uscita】{p0}",
+      "【JSON de actionKey permitidos en la salida】{p0}"
     ],
     [
       "domain:project-source",
       "/source_f452f82fa207e83fd0a76d52",
       "【允许引用的冒险事件序号 JSON】{p0}",
-      "【Adventure event numbers allowed for reference (JSON)】{p0}",
-      "【Numéros des événements d’aventure pouvant être référencés (JSON)】{p0}",
-      "【Nummern der Abenteuerereignisse, auf die verwiesen werden darf (JSON)】{p0}",
-      "【Numeri degli eventi dell’avventura a cui è consentito fare riferimento (JSON)】{p0}",
-      "【Números de los eventos de aventura que se pueden referenciar (JSON)】{p0}"
+      "[JSON array of adventure event sequence numbers permitted for citation]{p0}",
+      "[tableau JSON des numéros de séquence des événements d’aventure pouvant être cités]{p0}",
+      "[JSON-Array der zur Bezugnahme zugelassenen Abenteuerereignis-Sequenznummern]{p0}",
+      "[array JSON dei numeri di sequenza degli eventi di avventura che si possono citare]{p0}",
+      "[matriz JSON de números de secuencia de eventos de aventura que se pueden citar]{p0}"
     ],
     [
       "domain:project-source",

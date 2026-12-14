@@ -145,7 +145,7 @@ export default function TextOpenWorldLegacyCompatibilityPlayer() {
           disabled={store.presentationBusy || deterministicLocked}
           onClick={() => void runPresentation(() => store.generatePresentation(
             'prose.open-world-scene-narration',
-            '依据当前区域和最近正式事件写一段简短场景叙述',
+            sfProjectCopy.text('/source_882f046203d5d29367b7a2e6'),
             resolvedAI.config,
           ))}
           className="rounded border border-border px-2 py-1 text-[10px]"
@@ -244,7 +244,7 @@ export default function TextOpenWorldLegacyCompatibilityPlayer() {
               disabled={store.presentationBusy || deterministicLocked}
               onClick={() => void runPresentation(() => store.generatePresentation(
                 'prose.open-world-quest-expression',
-                `为已公开任务 ${instance.instanceKey} 写玩家可见表达`,
+                sfProjectCopy.text('/source_69988b9a7243cb63aa4e3153', { p0: instance.instanceKey }),
                 resolvedAI.config,
               ))}
               className="rounded border border-border px-2 py-1"

@@ -1,3 +1,4 @@
+import { changeLanguage, setLang } from '../../src/i18n'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   adoptAdventureRuntimeCandidateV1,
@@ -95,7 +96,7 @@ async function legacyOpenWorldReleaseFixture(title: string): Promise<RuntimeFixt
 
 describe('R-HARNESS-RUNTIME2 · current Product Build runtime Skills', () => {
   beforeEach(async () => { await db.delete(); await db.open() })
-  afterEach(() => db.close())
+  afterEach(() => { setLang('zh-CN'); db.close() })
 
   it('文字冒险意图与结果叙述 Skill 只消费正式 Build，候选分别写动作和只读表现', async () => {
     const seeded = await runtimeFixture('text-adventure', '现行文字冒险 Harness')
@@ -170,12 +171,18 @@ describe('R-HARNESS-RUNTIME2 · current Product Build runtime Skills', () => {
         baseSequence: base.sequence, baseStateHash: base.stateHash,
       })
     }
+    await changeLanguage('en')
     const generated = await generateAdventureRuntimeCandidateV1({
       scope: world.scope, productRuntimeSessionId: sessionId,
       skillId: 'prose.adventure-intent-parser', objective: '带着透镜进入灯塔核心',
       runAI: async messages => {
         const context = messages.map(message => message.content).join('\n')
-        expect(context).toContain('【允许输出的 actionKey JSON】')
+        setLang('zh-CN')
+        expect(messages[0].content).not.toMatch(/\p{Script=Han}|\/source_/u)
+        expect(messages[0].content).toContain('【Allowed actionKey JSON】')
+        expect(messages[1].content).toContain('【Allowed actionKey JSON】')
+        expect(messages[1].content).toContain('带着透镜进入灯塔核心')
+        expect(messages[1].content).not.toContain('允许引用的冒险事件序号')
         expect(context).toContain('action.move.core')
         return JSON.stringify({
           kind: 'adventure-intent', actionKey: 'action.move.core',
@@ -203,7 +210,7 @@ describe('R-HARNESS-RUNTIME2 · current Product Build runtime Skills', () => {
       baseStateHash: base.stateHash,
     })
     const evidence = (await db.productRuntimeEvents.where('sessionId').equals(seeded.session.id).toArray())
-      .filter(event => event.type.startsWith('open-world-evolution.')).at(-1)
+      .filter(event => event.type.startsWith('open-world-evolution.')).pop()
     if (!evidence) throw new Error('开放世界模拟缺少正式事件证据')
     const frozen = await readProductRuntimeStateVersion(seeded.session.id)
     const cases: Array<[OpenWorldEvolutionRuntimeSkillIdV1, string]> = [
@@ -256,7 +263,7 @@ describe('R-HARNESS-RUNTIME2 · current Product Build runtime Skills', () => {
       events: runtimeEvents.map(event => event.type),
     })}`)
     const evidence = runtimeEvents
-      .filter(event => event.type === 'world.quest.revealed').at(-1)
+      .filter(event => event.type === 'world.quest.revealed').pop()
     if (!evidence) throw new Error('开放世界缺少任务公开事件')
     const frozen = await readProductRuntimeStateVersion(seeded.session.id)
     const cases: Array<[OpenWorldRuntimeSkillIdV1, 'quest-expression' | 'scene-narration']> = [

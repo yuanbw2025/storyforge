@@ -1,3 +1,5 @@
+import { getLang } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertTextOpenWorldSessionNewWorkV1 } from './source-admission'
@@ -66,13 +68,13 @@ const KIND_BY_SKILL: Record<OpenWorldRuntimeSkillIdV1, OpenWorldExpressionCandid
   'prose.open-world-scene-narration': 'scene-narration',
 }
 
-function messages(skillId: OpenWorldRuntimeSkillIdV1, objective: string, context: string): ChatMessage[] {
+function messages(copy: ReturnType<typeof getProjectCopy>, skillId: OpenWorldRuntimeSkillIdV1, objective: string, context: string): ChatMessage[] {
   return [{ role: 'system', content: [
-    '你是 StoryForge 统一 Harness 下的文字开放世界表现候选生成器。',
-    '只能润色已公开任务或叙述正式事件证据；不得改变区域、人物、组织、旅行、任务、资源、问题或结局事实。',
-    `kind 必须为 ${KIND_BY_SKILL[skillId]}。quest-expression 必须引用已公开 instanceKey；scene-narration 可以为 null。`,
-    '只输出严格 JSON，不要 Markdown 或额外字段：{"kind":"...","instanceKey":null,"title":"...","text":"...","dialogue":"","evidenceEventSequences":[1],"assertedReferences":[{"kind":"region","key":"region.1"}]}',
-  ].join('\n') }, { role: 'user', content: `【目标】${objective.trim()}\n\n${context}` }]
+    copy.text('/source_bebad36c313577f41d01ac64'),
+    copy.text('/source_b09d63fb4265d57455bd2033'),
+    copy.text('/source_a8a22f89c0b979b9bf536ee0', { p0: KIND_BY_SKILL[skillId] }),
+    copy.text('/source_67d0d1451a290632951ea91f'),
+  ].join('\n') }, { role: 'user', content: copy.text('/source_d536125c21b5c827c0473e16', { p0: objective.trim(), p1: context }) }]
 }
 
 function parseDraft(skillId: OpenWorldRuntimeSkillIdV1, output: string): OpenWorldExpressionCandidateV1 {
@@ -149,7 +151,9 @@ export async function generateOpenWorldRuntimeCandidateV1(input: {
   onRunCreated?: (runId: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: OpenWorldRuntimeCandidateV1 }> {
   input = { ...input, scope: structuredClone(input.scope), ...(input.aiConfig === undefined ? {} : { aiConfig: structuredClone(input.aiConfig) }) }
-  await assertTextOpenWorldSessionNewWorkV1({ scope: input.scope, sessionId: input.productRuntimeSessionId, operation: '新运行模型请求' })
+  const locale = getLang()
+  const copy = getProjectCopy(locale)
+  await assertTextOpenWorldSessionNewWorkV1({ scope: input.scope, sessionId: input.productRuntimeSessionId, operation: copy.text('/source_696f953eeee2bf351003431c') })
   const objective = input.objective.trim()
   if (!objective || objective.length > 4_000) fail(new SfProjectCopyText("/source_19cf3e68a4e47ff93fdd8abf",'objective 无效'))
   const skill = getAgentSkillV1(input.skillId)
@@ -166,12 +170,12 @@ export async function generateOpenWorldRuntimeCandidateV1(input: {
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: OPEN_WORLD_RUNTIME_STEP_ID_V1 })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: OPEN_WORLD_RUNTIME_STEP_ID_V1, attempt: 1 })
   try {
-    const assembled = await assembleContext({ projectId: input.scope.projectId, scope: input.scope, worldGroupId: boundary.scope.worldGroupId, productRuntimeSessionId: input.productRuntimeSessionId, sourceKeys: ['openWorldRuntime'], modelConfig: input.aiConfig, provider: input.aiConfig?.provider, model: input.aiConfig?.model, inputBudgetMaxTokens: runtimeInputBudget })
+    const assembled = await assembleContext({ locale, projectId: input.scope.projectId, scope: input.scope, worldGroupId: boundary.scope.worldGroupId, productRuntimeSessionId: input.productRuntimeSessionId, sourceKeys: ['openWorldRuntime'], modelConfig: input.aiConfig, provider: input.aiConfig?.provider, model: input.aiConfig?.model, inputBudgetMaxTokens: runtimeInputBudget })
     if (!assembled.included.includes('openWorldRuntime')) fail(new SfProjectCopyText("/source_14b91e7710607a32b00b2346",'开放世界运行时上下文为空'))
     await assertOpenWorldRuntimeHarnessFreshV1({ scope: input.scope, contractScope: snapshot.contract.scope })
     const contextManifest = await createContextManifestFromAssemblyV1({ runId: snapshot.run.id, stepId: OPEN_WORLD_RUNTIME_STEP_ID_V1, attempt: 1, projectId: input.scope.projectId, worldGroupId: boundary.scope.worldGroupId, declaredSourceKeys: ['openWorldRuntime'], assembled, readerVersion: 'text-open-world-player-view-v1' })
     snapshot = await append(input.scope, snapshot, 'context.assembled', { stepId: OPEN_WORLD_RUNTIME_STEP_ID_V1, attempt: 1, manifestHash: contextManifest.manifestHash })
-    const prompt = messages(input.skillId, objective, assembled.text)
+    const prompt = messages(copy, input.skillId, objective, assembled.text)
     const prepared = await recordCreationModelRequestV1({ scope: input.scope, snapshot,
       stepId: OPEN_WORLD_RUNTIME_STEP_ID_V1, attempt: 1, contextManifestHash: contextManifest.manifestHash, messages: prompt })
     snapshot = prepared.snapshot
@@ -238,7 +242,7 @@ export async function adoptOpenWorldRuntimeCandidateV1(input: { scope: Workspace
   const adopted = adoptions[0]
   if (adopted?.type === 'runtime.candidate.adopted' && snapshot.projection.state === 'completed') return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash ?? fail(new SfProjectCopyText("/source_f49bf860ce9983c518553087",'已采用运行缺少终验回执')) }
   if (!adopted) await assertTextOpenWorldSessionNewWorkV1({ scope: input.scope, sessionId: candidate.productRuntimeSessionId,
-    operation: '采纳新的开放世界表现候选' })
+    operation: getProjectCopy().text('/source_1d15661c9a9d2d7054e027e3') })
   try { await assertOpenWorldRuntimeHarnessFreshV1({ scope: input.scope, contractScope: snapshot.contract.scope }) }
   catch (error) {
     if (adopted) throw error
