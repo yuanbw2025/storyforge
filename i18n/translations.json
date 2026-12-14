@@ -747706,11 +747706,11 @@
       "domain:project-source",
       "/source_cd9482fece7de1058c9482d8",
       "✅ {p0}最小连接成功；仅证明当前模型可完成短请求，不代表长输出或批量评测额度",
-      "✅ Minimal connection test for {p0} succeeded. This only confirms that the current model can complete a short request; it does not establish any quota for long outputs or batch evaluations.",
-      "✅ Le test de connexion minimal pour {p0} a réussi. Cela confirme seulement que le modèle actuel peut traiter une requête courte et ne renseigne pas sur les quotas de sorties longues ou d’évaluations par lots.",
-      "✅ Der minimale Verbindungstest für {p0} war erfolgreich. Das bestätigt nur, dass das aktuelle Modell eine kurze Anfrage bearbeiten kann, und sagt nichts über das Kontingent für lange Ausgaben oder Batch-Auswertungen aus.",
-      "✅ Il test di connessione minimo per {p0} è riuscito. Ciò conferma soltanto che il modello attuale può completare una richiesta breve e non dà indicazioni sulle quote per risposte lunghe o valutazioni in batch.",
-      "✅ La prueba mínima de conexión de {p0} se ha completado correctamente. Esto solo confirma que el modelo actual puede responder a una solicitud breve; no indica la cuota disponible para respuestas largas ni para evaluaciones por lotes."
+      "✅ {p0}Connection test passed. The model answered a short request. Long responses and batch evaluations may require more quota.",
+      "✅ {p0}Test de connexion réussi. Le modèle a répondu à une courte requête. Les réponses longues et les évaluations par lots peuvent nécessiter un quota supplémentaire.",
+      "✅ {p0}Verbindungstest erfolgreich. Das Modell hat eine kurze Anfrage beantwortet. Für lange Antworten und Stapelauswertungen ist möglicherweise mehr Kontingent nötig.",
+      "✅ {p0}Test di connessione riuscito. Il modello ha risposto a una breve richiesta. Le risposte lunghe e le valutazioni in batch potrebbero richiedere una quota maggiore.",
+      "✅ {p0}Prueba de conexión correcta. El modelo respondió a una solicitud breve. Las respuestas largas y las evaluaciones por lotes pueden requerir más cuota."
     ],
     [
       "domain:project-source",

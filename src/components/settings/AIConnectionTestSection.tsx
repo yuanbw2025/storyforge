@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { CheckCircle, Wifi, WifiOff } from 'lucide-react'
@@ -22,6 +23,7 @@ export default function AIConnectionTestSection({
   isDevelopment,
   onTest,
 }: Props) {
+  const { lang } = useTranslation()
   const showCorsHint = result && !result.ok
     && (result.message.includes('CORS') || result.message.includes('网络错误'))
 
@@ -44,7 +46,7 @@ export default function AIConnectionTestSection({
       </div>
       {result && (
         <div className={`text-sm px-3 py-2 rounded-lg ${result.ok ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'}`}>
-          <p>{result.message}</p>
+          <p>{result.detail?.formatNative(lang) ?? result.message}</p>
           {result.duration && <p className="text-xs mt-0.5 opacity-70"><SfProjectMessage id="/source_b3c33e21d47c9fe04fdda3ae" params={{p0: (result.duration)}} /></p>}
         </div>
       )}

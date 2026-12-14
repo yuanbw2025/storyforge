@@ -1,5 +1,8 @@
+import { getLang } from '../i18n'
+import { getProjectCopy } from '../i18n/project-copy-browser'
+import { ProjectCopyText, joinProjectCopyMessages, projectCopyErrorMessage, projectCopyParts, type ProjectCopyFragment } from '../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
-import { IS_MODEL_DISABLED_BUILD, MODEL_DISABLED_NOTICE } from '../lib/showcase/policy'
+import { IS_MODEL_DISABLED_BUILD, IS_SHOWCASE, MODEL_DISABLED_NOTICE } from '../lib/showcase/policy'
 import { streamCodex } from '../lib/ai/codex-transport'
 import { create } from 'zustand'
 import type { AIConfig, AIProvider, AIConfigPreset, EmbeddingConfig } from '../lib/types'
@@ -215,65 +218,65 @@ function saveCreativeQualityMode(mode: CreativeQualityModeV1): void {
   localStorage.setItem(CREATIVE_QUALITY_MODE_KEY, mode)
 }
 
-/** 根据 HTTP 状态码和英文错误信息，返回中文解释 */
-function getChineseExplanation(status: number, msg: string): string {
+/** Keep the provider's original message separate from StoryForge's explanation. */
+function connectionExplanation(status: number, msg: string): ProjectCopyText | '' {
   const lower = msg.toLowerCase()
 
   if (lower.includes('user location is not supported'))
-    return '当前请求所在地不在该平台 API 支持范围内；更换模型或 Key 不会解决，需要从受支持地区访问'
+    return new ProjectCopyText('/source_85227ec264603668ecbdb036', '当前请求所在地不在该平台 API 支持范围内；更换模型或 Key 不会解决，需要从受支持地区访问')
   if (lower.includes('无可用渠道') || lower.includes('distributor'))
-    return '该模型当前无可用上游渠道，请切换其他模型或稍后重试'
+    return new ProjectCopyText('/source_e2918626cd6bfc752b241471', '该模型当前无可用上游渠道，请切换其他模型或稍后重试')
   if (lower.includes('api key format is incorrect'))
-    return 'API Key 类型或格式不正确；豆包请使用火山方舟 API Key，不要使用 IAM Access Key、API Key ID 或 Secret'
+    return new ProjectCopyText('/source_3e3ee6be75e0e0f3e02bbeaa', 'API Key 类型或格式不正确；豆包请使用火山方舟 API Key，不要使用 IAM Access Key、API Key ID 或 Secret')
   if (lower.includes('has not activated the model'))
-    return '账号尚未开通该模型，请在火山方舟「开通管理」启用对应模型'
+    return new ProjectCopyText('/source_b04a2eb58c618339d2d0f660', '账号尚未开通该模型，请在火山方舟「开通管理」启用对应模型')
   if (
     lower.includes('overdue balance')
     || lower.includes('account overdue')
     || lower.includes('accountoverdueerror')
-  ) return '账户存在逾期欠费，本次请求已在账户校验层被阻断；结清欠费后再重试'
+  ) return new ProjectCopyText('/source_24fb6b6d35391730aae26aaa', '账户存在逾期欠费，本次请求已在账户校验层被阻断；结清欠费后再重试')
   if (isProviderQuotaRejectionV1({ status, message: msg }))
-    return '账户余额不足或配额已用完，本次请求未获 Provider 执行；补足额度后再重试'
+    return new ProjectCopyText('/source_5fc1c2979ba6859a351e7b76', '账户余额不足或配额已用完，本次请求未获 Provider 执行；补足额度后再重试')
 
   // 按 HTTP 状态码
-  if (status === 401) return 'API Key 无效或已过期'
-  if (status === 402) return '账户余额不足，请充值后使用'
-  if (status === 403) return 'API Key 权限不足，无权访问该模型'
-  if (status === 404) return 'API 地址或模型名称错误，请检查 Base URL 和模型名'
-  if (status === 429) return '请求频率超限，请稍后再试'
-  if (status === 500) return '服务器内部错误，请稍后重试'
-  if (status === 502) return '网关错误，服务暂时不可用'
-  if (status === 503) return '服务暂时不可用，可能正在维护'
+  if (status === 401) return new ProjectCopyText('/source_bc839e3b8d2387485f9bf141', 'API Key 无效或已过期')
+  if (status === 402) return new ProjectCopyText('/source_99aaa379e04dbed9b95c1d65', '账户余额不足，请充值后使用')
+  if (status === 403) return new ProjectCopyText('/source_38f0db8ca13f9f23ac6c85b6', 'API Key 权限不足，无权访问该模型')
+  if (status === 404) return new ProjectCopyText('/source_db93137c3bb99603b13345cc', 'API 地址或模型名称错误，请检查 Base URL 和模型名')
+  if (status === 429) return new ProjectCopyText('/source_d8901ed1bb8faf2fb0c7daed', '请求频率超限，请稍后再试')
+  if (status === 500) return new ProjectCopyText('/source_4f0dd7e9f9ce960ab2f23bbb', '服务器内部错误，请稍后重试')
+  if (status === 502) return new ProjectCopyText('/source_2fc7abf44983be89f6b6013b', '网关错误，服务暂时不可用')
+  if (status === 503) return new ProjectCopyText('/source_f549e6852944b4f75c44cb05', '服务暂时不可用，可能正在维护')
 
   // 按错误信息关键词匹配
   if (lower.includes('invalid api key') || lower.includes('invalid_api_key'))
-    return 'API Key 无效，请检查是否填写正确'
+    return new ProjectCopyText('/source_0f2e5d7299e07d130ac29cba', 'API Key 无效，请检查是否填写正确')
   if (lower.includes('authentication') || lower.includes('unauthorized'))
-    return '认证失败，API Key 无效或已过期'
+    return new ProjectCopyText('/source_3327576740b52f5a24a17030', '认证失败，API Key 无效或已过期')
   if (lower.includes('rate limit') || lower.includes('rate_limit'))
-    return '请求频率超限，请稍后再试'
+    return new ProjectCopyText('/source_d8901ed1bb8faf2fb0c7daed', '请求频率超限，请稍后再试')
   if (lower.includes('model not found') || lower.includes('model_not_found'))
-    return '模型不存在，请检查模型名称是否正确'
+    return new ProjectCopyText('/source_c2e370cb4b2afea416c7a85b', '模型不存在，请检查模型名称是否正确')
   if (lower.includes('context length') || lower.includes('context_length'))
-    return '输入内容超过模型最大上下文长度'
+    return new ProjectCopyText('/source_42dba6ee6cdffae45a9e50b6', '输入内容超过模型最大上下文长度')
   if (lower.includes('quota exceeded') || lower.includes('quota_exceeded'))
-    return '配额已用完'
+    return new ProjectCopyText('/source_864023208efef619cab05d3b', '配额已用完')
   if (lower.includes('server error') || lower.includes('internal error'))
-    return '服务器内部错误'
+    return new ProjectCopyText('/source_036549074827c7c91138646c', '服务器内部错误')
   if (lower.includes('timeout'))
-    return '请求超时'
+    return new ProjectCopyText('/source_8b7f52f0dbb6ed9fc7ade64c', '请求超时')
   if (lower.includes('bad request'))
-    return '请求格式错误，请检查参数'
+    return new ProjectCopyText('/source_42dc9326b9d34f087dfc05c0', '请求格式错误，请检查参数')
   if (lower.includes('not found'))
-    return '接口不存在，请检查 Base URL'
+    return new ProjectCopyText('/source_f527830d13aaae3b5ebb99b0', '接口不存在，请检查 Base URL')
   if (lower.includes('permission denied'))
-    return '权限不足'
+    return new ProjectCopyText('/source_5e3c8a262b617b452a730087', '权限不足')
   if (lower.includes('billing') || lower.includes('payment'))
-    return '账单/付款问题，请检查账户'
+    return new ProjectCopyText('/source_37af6f3cecef9857151ba31f', '账单/付款问题，请检查账户')
   if (lower.includes('overloaded') || lower.includes('capacity'))
-    return '服务过载，请稍后重试'
+    return new ProjectCopyText('/source_4fb6f7e5529b717f9e4e9054', '服务过载，请稍后重试')
   if (lower.includes('thinking') && lower.includes('budget'))
-    return '思考模式参数冲突，请不要手动传 thinking 相关参数'
+    return new ProjectCopyText('/source_9589ff9e982463b4763db21f', '思考模式参数冲突，请不要手动传 thinking 相关参数')
 
   return ''
 }
@@ -344,9 +347,16 @@ function presetConfig(config: AIConfig, rememberApiKey: boolean): AIConfig {
   return rememberApiKey ? { ...config } : { ...config, apiKey: '' }
 }
 
+function connectionMessage(detail: string | ProjectCopyFragment) {
+  if (typeof detail === 'string') return { message: detail }
+  const locale = getLang()
+  return { message: locale === 'zh-CN' ? detail.original : detail.formatNative(locale), detail }
+}
+
 export interface TestResult {
   ok: boolean
   message: string
+  detail?: ProjectCopyFragment
   statusCode?: number
   duration?: number
 }
@@ -441,7 +451,7 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
     const id = nanoid()
     const preset: AIConfigPreset = {
       id,
-      name: name.trim() || '未命名配置',
+      name: name.trim() || getProjectCopy().text('/source_3f3bd1799ec1f342c51c9bec'),
       config: presetConfig(config, remember),
       sessionCredentialId: nanoid(),
     }
@@ -546,22 +556,27 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
   },
 
   testConnection: async (): Promise<TestResult> => {
-    if (IS_MODEL_DISABLED_BUILD) return { ok: false, message: MODEL_DISABLED_NOTICE }
+    const copy = getProjectCopy()
+    if (IS_MODEL_DISABLED_BUILD) return { ok: false, ...connectionMessage(IS_SHOWCASE
+      ? new ProjectCopyText('/source_221a8c66ded0b968e26fe030', MODEL_DISABLED_NOTICE)
+      : new ProjectCopyText('/source_3f1604cc64491799e3ad5de3', MODEL_DISABLED_NOTICE)) }
     const { config } = get()
     if (config.provider === 'codex') {
       const startedAt = Date.now()
       const log = createLog({ type: 'test', provider: 'codex', model: config.model, url: config.baseUrl, status: 'pending' })
       try {
         let text = ''
-        for await (const delta of streamCodex([{ role: 'user', content: '仅回复：连接成功' }], config.model, AbortSignal.timeout(120_000))) text += delta
+        for await (const delta of streamCodex([{ role: 'user', content: copy.text('/source_b0f5e7a42331a40120b7c263') }], config.model, AbortSignal.timeout(120_000))) text += delta
         updateLog(log.id, { status: 'success', duration: Date.now() - startedAt })
-        return { ok: Boolean(text.trim()), message: 'Codex 最小生成成功，使用本机 ChatGPT 登录；消耗套餐额度，不代表长文或剩余额度充足。', duration: Date.now() - startedAt }
+        return { ok: Boolean(text.trim()), ...connectionMessage(new ProjectCopyText('/source_699f59acc8fbe01c9af84cef', 'Codex 最小生成成功，使用本机 ChatGPT 登录；消耗套餐额度，不代表长文或剩余额度充足。')), duration: Date.now() - startedAt }
       } catch (error) {
-        updateLog(log.id, { status: 'error', duration: Date.now() - startedAt, errorMessage: error instanceof Error ? error.message : 'Codex 连接失败' })
-        return { ok: false, message: error instanceof Error ? error.message : 'Codex 连接失败', duration: Date.now() - startedAt }
+        const result = connectionMessage(projectCopyErrorMessage(error) ?? (error instanceof Error ? error.message : new ProjectCopyText('/source_854e186e3ebdc926bdee48a7', 'Codex 连接失败')))
+        updateLog(log.id, { status: 'error', duration: Date.now() - startedAt, errorMessage: result.message })
+        return { ok: false, ...result, duration: Date.now() - startedAt }
       }
     }
-    const normalized = normalizeOpenAIBaseUrl(config.baseUrl)
+    const warnings: ProjectCopyText[] = []
+    const normalized = normalizeOpenAIBaseUrl(config.baseUrl, warning => warnings.push(warning))
     if (normalized.changed) {
       const newConfig = { ...config, baseUrl: normalized.baseUrl }
       persistConfig(newConfig, get().rememberApiKey)
@@ -597,7 +612,7 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
         },
         body: JSON.stringify({
           model: config.model,
-          messages: [{ role: 'user', content: '请回复"连接成功"' }],
+          messages: [{ role: 'user', content: copy.text('/source_873d10fe901ecd4853b2259d') }],
           // Agnes may emit reasoning before its answer. A 32-token cap can
           // produce HTTP 200 + empty content + finish_reason=length.
           max_tokens: config.provider === 'agnes' ? 1024 : 32,
@@ -610,16 +625,16 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
       if (response.ok) {
         let completion
         try { completion = JSON.parse(bodyText) } catch {
-          throw new AICompletionResponseErrorV1('invalid-json', '连接测试收到 HTTP 200，但响应不是 JSON。')
+          throw new AICompletionResponseErrorV1('invalid-json', new ProjectCopyText('/source_bebd8dcb1fce3682126627e9', '连接测试收到 HTTP 200，但响应不是 JSON。'))
         }
         const responseSummary = inspectCompletionResponseV1(completion).summary
         updateLog(log.id, { statusCode: response.status, responseSummary })
         requireCompletionTextV1(completion)
         updateLog(log.id, { status: 'success', statusCode: response.status, duration })
-        const prefix = normalized.warnings.length ? `${normalized.warnings.join(' ')} ` : ''
+        const prefix = warnings.length ? projectCopyParts([joinProjectCopyMessages(warnings, ' '), ' ']) : ''
         return {
           ok: true,
-          message: `✅ ${prefix}最小连接成功；仅证明当前模型可完成短请求，不代表长输出或批量评测额度`,
+          ...connectionMessage(new ProjectCopyText('/source_cd9482fece7de1058c9482d8', `✅ ${prefix}最小连接成功；仅证明当前模型可完成短请求，不代表长输出或批量评测额度`, { p0: prefix })),
           statusCode: response.status,
           duration,
         }
@@ -640,35 +655,33 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
         if (bodyText.trim()) rawErrorMsg += ': ' + bodyText.slice(0, 500)
       }
 
-      // 常见英文错误 → 中文翻译映射
-      const cnExplanation = getChineseExplanation(response.status, rawErrorMsg)
-
-      const urlHint = normalized.warnings.length
-        ? `；${normalized.warnings.join(' ')}`
-        : ''
+      const explanation = connectionExplanation(response.status, rawErrorMsg)
+      const urlHint = warnings.length ? projectCopyParts([' ', joinProjectCopyMessages(warnings, ' ')]) : ''
       const localHint = ['custom', 'ollama'].includes(config.provider)
-        ? '；本地 OpenAI 兼容服务的 Base URL 通常应填到 /v1，例如 LM Studio: http://主机:1234/v1，Ollama: http://localhost:11434/v1'
+        ? new ProjectCopyText('/source_e2b36b73b1f0b0ee247e9f62', '；本地 OpenAI 兼容服务的 Base URL 通常应填到 /v1，例如 LM Studio: http://主机:1234/v1，Ollama: http://localhost:11434/v1')
         : ''
-      const errorMsg = `${cnExplanation ? `${rawErrorMsg}（${cnExplanation}）` : rawErrorMsg}${urlHint}${localHint}`
+      const detail = projectCopyParts([rawErrorMsg, ...(explanation ? [' (', explanation, ')'] : []), urlHint, localHint])
+      const errorMsg = connectionMessage(detail).message
 
       updateLog(log.id, { status: 'error', statusCode: response.status, duration, errorMessage: errorMsg, responseBody: bodyText.slice(0, 500) })
-      return { ok: false, message: `❌ ${errorMsg}`, statusCode: response.status, duration }
+      return { ok: false, ...connectionMessage(projectCopyParts(['❌ ', detail])), statusCode: response.status, duration }
 
     } catch (err: unknown) {
       const duration = Date.now() - startTime
       const error = err as Error
-      let errorMsg: string
+      let detail: string | ProjectCopyFragment
 
       if (error.name === 'TypeError' && /Failed to fetch|Load failed|NetworkError|network request failed/i.test(error.message)) {
-        errorMsg = '网络错误 — 浏览器未提供可读的 HTTP 响应，无法据此判断 Key 是否正确。请核对 Base URL 和网络；若控制台显示 CORS/预检失败，需要服务方放行当前网页来源。'
+        detail = new ProjectCopyText('/source_392980eddb56e699d6669c5b', '网络错误 — 浏览器未提供可读的 HTTP 响应，无法据此判断 Key 是否正确。请核对 Base URL 和网络；若控制台显示 CORS/预检失败，需要服务方放行当前网页来源。')
       } else if (error.name === 'AbortError') {
-        errorMsg = '请求超时'
+        detail = new ProjectCopyText('/source_8b7f52f0dbb6ed9fc7ade64c', '请求超时')
       } else {
-        errorMsg = error.message || '未知错误'
+        detail = error instanceof AICompletionResponseErrorV1 ? error.detail
+          : projectCopyErrorMessage(error) ?? (error.message || new ProjectCopyText('/source_13a46616e16fe5e684349b20', '未知错误'))
       }
 
-      updateLog(log.id, { status: 'error', duration, errorMessage: errorMsg })
-      return { ok: false, message: `❌ ${errorMsg}`, duration }
+      updateLog(log.id, { status: 'error', duration, errorMessage: connectionMessage(detail).message })
+      return { ok: false, ...connectionMessage(projectCopyParts(['❌ ', detail])), duration }
     } finally {
       window.clearTimeout(timeoutId)
     }

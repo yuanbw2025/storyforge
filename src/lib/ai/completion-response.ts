@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import { AIError } from '../types'
 
 function record(value: unknown): Record<string, unknown> | null {
@@ -25,12 +27,18 @@ export function inspectCompletionResponseV1(payload: unknown) {
 
 export class AICompletionResponseErrorV1 extends AIError {
   readonly retryable = false
-  constructor(readonly problem: 'invalid-json' | 'empty' | 'refusal', readonly responseSummary: string) {
-    const label = problem === 'invalid-json' ? '响应不是有效 JSON'
-      : problem === 'refusal' ? '模型拒绝了本次请求' : '响应中没有可用的回答文本'
-    super(200, `服务返回 HTTP 200，但${label}；已停止本次调用。${responseSummary}`)
+  readonly detail: ProjectCopyText
+  readonly responseSummary: string
+  constructor(readonly problem: 'invalid-json' | 'empty' | 'refusal', responseSummary: string | ProjectCopyFragment) {
+    const label = problem === 'invalid-json' ? new ProjectCopyText('/source_f5373d7fbc4e2276f6040784', '响应不是有效 JSON')
+      : problem === 'refusal' ? new ProjectCopyText('/source_e9f8468f66cf7f86fd6c55fa', '模型拒绝了本次请求') : new ProjectCopyText('/source_c1ea3284db36bcee7da10a8a', '响应中没有可用的回答文本')
+    const detail = new ProjectCopyText('/source_508db74117d18596974daf2d', `服务返回 HTTP 200，但${label}；已停止本次调用。${responseSummary}`, { p0: label, p1: responseSummary })
+    super(200, detail.original)
+    this.detail = detail
+    this.responseSummary = String(responseSummary)
     this.name = 'AICompletionResponseErrorV1'
   }
+  formatNative(locale: LangCode): string { return this.detail.formatNative(locale) }
 }
 
 export function requireCompletionTextV1(payload: unknown, allowToolCalls = false): string {
