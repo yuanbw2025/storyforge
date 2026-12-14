@@ -1443,7 +1443,9 @@
         "tests/regression/R-LONGFORM-million-word-book.test.ts",
         "tests/regression/R-LONGFORM-organization-ui.test.tsx",
         "tests/regression/R-I18N-master-details.test.tsx",
-        "tests/regression/R-HARNESS1-master-durable-orchestrator.test.ts"
+        "tests/regression/R-HARNESS1-master-durable-orchestrator.test.ts",
+        "tests/regression/R-EDITOR9-longform-markdown-mount.test.ts",
+        "tests/regression/R-I18N-rag-feedback.test.tsx"
       ],
       "openIssues": []
     },
@@ -1712,7 +1714,9 @@
       "evidence": [
         "tests/regression/R-I18N-ttrpg-prompts.test.ts",
         "tests/regression/R-I18N-product-executor.test.ts",
-        "tests/regression/R-I18N-ttrpg-default-copy.test.tsx"
+        "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+        "tests/regression/R-ONLINE1-room-ui.test.tsx",
+        "tests/regression/R-SFQA101-brief-finish.test.tsx"
       ],
       "openIssues": []
     },
@@ -1933,7 +1937,13 @@
           "result": "New defaults, source/recovery/price display and five tutorial image families checked; remaining product paths pending."
         },
         "tests/regression/R-BUG030-open-world-layout.test.tsx",
-        "tests/regression/R-I18N-open-world-production-wire.test.ts"
+        "tests/regression/R-I18N-open-world-production-wire.test.ts",
+        "tests/regression/R-OPEN-WORLD5-creator-artifact-edit-harness.test.ts",
+        "tests/regression/R-OPEN-WORLD7-release-calibration.test.ts",
+        "tests/regression/R-OPEN-WORLD5-creator-quality.test.ts",
+        "tests/regression/R-OPEN-WORLD5-creator-quality-ui.test.tsx",
+        "tests/regression/R-OPEN-WORLD7-calibration-lineage.test.ts",
+        "tests/regression/R-OPEN-WORLD5-creator-media-ui.test.tsx"
       ],
       "openIssues": []
     },
@@ -2084,7 +2094,11 @@
       "evidence": [
         "tests/regression/R-I18N-client-account-ui.test.tsx",
         "tests/regression/R-I18N-client-feedback-ui.test.tsx",
-        "tests/extensions/language.test.tsx"
+        "tests/extensions/language.test.tsx",
+        "tests/regression/R-AUDIT6-ai-config-sections.test.tsx",
+        "tests/regression/R-CODEX-provider.test.ts",
+        "tests/regression/R-AI-log-redaction.test.ts",
+        "tests/regression/R-AI-completion-response.test.ts"
       ],
       "openIssues": []
     },
@@ -2174,7 +2188,8 @@
           "result": "Five new native screenshot families share the existing media resolver and manifest. Other media and whole-surface acceptance remain pending."
         },
         "tests/regression/R-PRODUCTPROD1A2-media-blob-store.test.ts",
-        "tests/regression/R-I18N-creation-worker-errors.test.ts"
+        "tests/regression/R-I18N-creation-worker-errors.test.ts",
+        "tests/regression/R-PRODUCTPROD1I-in-app-performance-lab.test.ts"
       ],
       "openIssues": [],
       "applicationScope": "只核对应用提供的固定文字、图注和替代文本。排除内置游戏、示例和用户媒资"
@@ -13470,7 +13485,7 @@
     "scope": "Base inventory refreshed by collector with added/modified source bytes; follow-up engineering docs recorded after snapshot."
   },
   "currentExecution": {
-    "date": "2026-12-14",
+    "date": "2026-12-15",
     "phase": "application-integration-and-verification",
     "sequence": [
       "confirm-user-facing-or-instruction-text",
@@ -13483,7 +13498,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "普通设置已开放六语。总表共 76,839 行，缺译为零。应用固定文案包有 53,744 个键，通用播放器有 30,161 个键。两个包共检查 419,525 个外语值，未发现汉字、空白或裸键。实际调用处的完整覆盖仍在验收。",
+    "translationStatus": "普通设置已开放六语。总表共 76,839 行，缺译为零。应用固定文案包有 53,744 个键，通用播放器有 30,162 个键。两个包共检查 419,530 个外语值，未发现汉字、空白或裸键。实际调用处的完整覆盖仍在验收。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Visible product text or an actual assembled instruction. A search hit alone cannot add work. An unreviewed count is neither a translation count nor a measure of progress.",
     "remainingInventory": [
@@ -16118,50 +16133,56 @@
       "wholeProjectAccepted": false
     },
     "applicationVerification": {
-      "date": "2026-12-14",
-      "code": "52573679d",
+      "date": "2026-12-15",
+      "code": "e0c5b270c",
       "sharedChecks": [
         {"id":"shared","code":"731d29cc1","scope":"普通设置、内置工作流步骤、暂停与恢复","checks":["tests/regression/R-I18N-language-ui.test.tsx","tests/regression/R-I18N-workflow-localization-ui.test.tsx"]},
         {"id":"shared-players","code":"731d29cc1","scope":"通用读取器启动、资源加载失败、重试按钮和库页面的固定说明","checks":["tests/regression/R-I18N-player-bootstrap.test.ts","tests/regression/R-I18N-player-boundary-labels.test.tsx","tests/regression/R-I18N-player-library-copy.test.tsx"]},
         {"id":"native-and-web","code":"731d29cc1","scope":"网页设置、桌面菜单和桥接、移动端模拟桥接与语言恢复，未做真机安装","checks":["scripts/desktop/language.test.mjs","tests/regression/R-I18N-client-ui.test.tsx","tests/regression/R-I18N-language-ui.test.tsx"]},
-        {"id":"services-tools-plugins","code":"731d29cc1","scope":"登录和反馈控件、插件设置、校验失败与自定义字段名","checks":["tests/regression/R-I18N-client-account-ui.test.tsx","tests/regression/R-I18N-client-feedback-ui.test.tsx","tests/extensions/language.test.tsx"]},
+        {"id":"services-tools-plugins","code":"e0c5b270c","scope":"登录和反馈控件、插件设置、校验失败与自定义字段名、连接日志和报错","checks":["tests/regression/R-I18N-client-account-ui.test.tsx","tests/regression/R-I18N-client-feedback-ui.test.tsx","tests/extensions/language.test.tsx","tests/regression/R-AUDIT6-ai-config-sections.test.tsx","tests/regression/R-CODEX-provider.test.ts","tests/regression/R-AI-log-redaction.test.ts","tests/regression/R-AI-completion-response.test.ts"]},
         {"id":"website-preview","code":"4e9537816","scope":"仅检查应用内的展示和阅读控件，示例作品及其名称保留原文","checks":["tests/regression/R-I18N-short-novel-reader.test.tsx","tests/regression/R-I18N-screenplay-reader.test.tsx","tests/regression/R-I18N-comic-reader.test.tsx","tests/regression/R-I18N-motion-reader.test.tsx"]},
         {"id":"public-docs-legal","code":"731d29cc1","scope":"应用内帮助、复制、反馈入口和离线协议显示","checks":["tests/regression/R-I18N-help.test.tsx","tests/regression/R-I18N-client-feedback-ui.test.tsx"]},
-        {"id":"media-archives-engineering","code":"0b723bec2","scope":"只检查软件的媒资错误和显示控件，保留原始资源","checks":["tests/regression/R-PRODUCTPROD1A2-media-blob-store.test.ts","tests/regression/R-I18N-creation-worker-errors.test.ts"]},
+        {"id":"media-archives-engineering","code":"e0c5b270c","scope":"只检查软件的媒资错误和显示控件，保留原始资源、通用制作工具的性能检查控件","checks":["tests/regression/R-PRODUCTPROD1A2-media-blob-store.test.ts","tests/regression/R-I18N-creation-worker-errors.test.ts","tests/regression/R-PRODUCTPROD1I-in-app-performance-lab.test.ts"]},
         {"id":"data-and-outputs","code":"731d29cc1","scope":"导入确认与报告、导出失败和恢复确认提示，原内容与备份不变","checks":["tests/regression/R-I18N-data-feedback.test.tsx","tests/regression/R-AUDIT6-import-views.test.tsx","tests/regression/R-I18N-usage-and-backup-ui.test.tsx"]}
       ],
       "productChecks": [
         {"id":"world-engine","code":"9391ee627","scope":"世界导航、创建与切换、确认和失败恢复、世界分组请求","checks":["tests/regression/R-I18N-world-shell.test.tsx","tests/regression/R-I18N-world-group-requests.test.ts"]},
-        {"id":"independent.longform","code":"9bf549c04","scope":"一键长篇计划与章节请求、候选校验、章节整理恢复和创作助手报错","checks":["tests/regression/R-LONGFORM-one-click-draft.test.ts","tests/regression/R-LONGFORM-million-word-book.test.ts","tests/regression/R-LONGFORM-organization-ui.test.tsx","tests/regression/R-I18N-master-details.test.tsx","tests/regression/R-HARNESS1-master-durable-orchestrator.test.ts"]},
+        {"id":"independent.longform","code":"e0c5b270c","scope":"一键长篇计划与章节请求、候选校验、章节整理恢复和创作助手报错、正文 Markdown 显示、撤销历史和标注默认指令","checks":["tests/regression/R-LONGFORM-one-click-draft.test.ts","tests/regression/R-LONGFORM-million-word-book.test.ts","tests/regression/R-LONGFORM-organization-ui.test.tsx","tests/regression/R-I18N-master-details.test.tsx","tests/regression/R-HARNESS1-master-durable-orchestrator.test.ts","tests/regression/R-EDITOR9-longform-markdown-mount.test.ts","tests/regression/R-I18N-rag-feedback.test.tsx"]},
         {"id":"independent.shortform","code":"9391ee627","scope":"短篇六阶段请求、编辑控件与故障提示、导出时保留作者内容","checks":["tests/regression/R-I18N-short-novel.test.tsx"]},
         {"id":"independent.screenplay","code":"9391ee627","scope":"剧本十阶段请求、块类型、输入字段、生成与导出","checks":["tests/regression/R-I18N-screenplay.test.tsx"]},
         {"id":"independent.comic","code":"9391ee627","scope":"漫画十二阶段请求、排字与图像指令、修复和导出","checks":["tests/regression/R-I18N-comic.test.tsx","tests/regression/R-I18N-comic-lifecycle.test.ts"]},
         {"id":"independent.motion-drama","code":"9391ee627","scope":"漫剧八阶段英文请求、修复和交付，检查表单与提示词切换","checks":["tests/regression/R-MOTIONDRAMA1-preproduction.test.ts","tests/regression/R-I18N-motion-contracts.test.ts","tests/regression/R-I18N-motion-ui.test.tsx"]},
         {"id":"authoring.nodes","code":"9391ee627","scope":"来源选择器、节点图编辑、质量评审和修订、已授权任务恢复、节点实际请求","checks":["tests/regression/R-I18N-node-default-requests.test.ts","tests/regression/R-I18N-node-workspace.test.tsx"]},
-        {"id":"upper.ttrpg","code":"70ae6d809","scope":"通用跑团创作、模板指令、方案上下文、本地及联机界面的行动提示","checks":["tests/regression/R-I18N-ttrpg-prompts.test.ts","tests/regression/R-I18N-product-executor.test.ts","tests/regression/R-I18N-ttrpg-default-copy.test.tsx"]},
+        {"id":"upper.ttrpg","code":"e0c5b270c","scope":"通用跑团创作、模板指令、方案上下文、本地及联机界面的行动提示、联机输入错误、默认提示与请求次数","checks":["tests/regression/R-I18N-ttrpg-prompts.test.ts","tests/regression/R-I18N-product-executor.test.ts","tests/regression/R-I18N-ttrpg-default-copy.test.tsx","tests/regression/R-ONLINE1-room-ui.test.tsx","tests/regression/R-SFQA101-brief-finish.test.tsx"]},
         {"id":"upper.character-interaction","code":"8ba4812b6","scope":"角色聊天生成、行动、审查和记忆请求，进行中切换进度显示","checks":["tests/regression/R-I18N-chat-production-prompts.test.ts","tests/regression/R-I18N-chat-runtime-instructions.test.ts","tests/regression/R-CHAT-03-run-progress.test.ts"]},
         {"id":"upper.ai-town","code":"9391ee627","scope":"小镇事件状态、主持指令及作者请求的设置读取","checks":["tests/regression/R-I18N-ai-town-instructions.test.tsx"]},
         {"id":"upper.text-adventure","code":"708021942","scope":"通用创作工具的校验、行动条件与预览记录，未读取内置游戏","checks":["tests/regression/R-TEXTADV2-foundation.test.ts","tests/regression/R-TEXTADV-player-transcript.test.ts"]},
         {"id":"upper.avg","code":"9391ee627","scope":"可视小说图像和声音方案生成、通用制作请求及作者参数","checks":["tests/regression/R-I18N-avg-planning-wire.test.ts","tests/regression/R-I18N-product-executor.test.ts"]},
-        {"id":"upper.text-open-world","code":"9391ee627","scope":"开放世界创作页入口、发送的生成和修复指令、原始引用保持不变","checks":["tests/regression/R-BUG030-open-world-layout.test.tsx","tests/regression/R-I18N-open-world-production-wire.test.ts"]},
+        {"id":"upper.text-open-world","code":"e0c5b270c","scope":"开放世界创作页入口、发送的生成和修复指令、原始引用保持不变、内容修改及评审说明、旧请求复核和结果显示","checks":["tests/regression/R-BUG030-open-world-layout.test.tsx","tests/regression/R-I18N-open-world-production-wire.test.ts","tests/regression/R-OPEN-WORLD5-creator-artifact-edit-harness.test.ts","tests/regression/R-OPEN-WORLD7-release-calibration.test.ts","tests/regression/R-OPEN-WORLD5-creator-quality.test.ts","tests/regression/R-OPEN-WORLD5-creator-quality-ui.test.tsx","tests/regression/R-OPEN-WORLD7-calibration-lineage.test.ts","tests/regression/R-OPEN-WORLD5-creator-media-ui.test.tsx"]},
         {"id":"platform.marketplace","code":"9391ee627","scope":"社区目录故障、恢复、作品分享控件与账号确认提示","checks":["tests/regression/R-I18N-community-catalog-ui.test.tsx","tests/regression/R-I18N-community-sharing-ui.test.tsx"]}
       ],
       "bindingReview": {
-        "source": "52573679d",
-        "snapshot": "70ae6d809",
-        "rescannedFiles": 27,
-        "applicationReaders": 2008,
-        "applicationReferences": 54806,
+        "source": "e0c5b270c",
+        "snapshot": "b69c42808",
+        "rescannedFiles": 14,
+        "applicationReaders": 2009,
+        "applicationReferences": 54852,
         "invalidReferences": 0,
-        "updatedConsumer": "b5fac6bcc",
-        "recheckedPaths": 21732,
+        "updatedConsumer": "e0c5b270c",
+        "recheckedPaths": 21733,
         "scopeErrors": 0,
-        "unresolvedOccurrencesAcrossRepository": 11321,
+        "unresolvedOccurrencesAcrossRepository": 11274,
         "localeRulesPendingAcrossRepository": 845,
         "mediaPendingAcrossRepository": 23,
         "completeProductAcceptance": false
       },
       "integratedApplicationCases": [
+        {"code":"f1890c7f6","scope":"正文 Markdown 占位符、无障碍名称、旧格式控件与联机房间格式错误。切换保留内容和撤销历史，不重连","checks":["tests/regression/R-EDITOR9-longform-markdown-mount.test.ts","tests/regression/R-ONLINE1-room-ui.test.tsx"]},
+        {"code":"aa2dbe0bc","scope":"通用制作工具的性能检查面板，切换仅更新软件名称和缓存标签，不改变当前场景","checks":["tests/regression/R-PRODUCTPROD1I-in-app-performance-lab.test.ts"]},
+        {"code":"481e74d84","scope":"连接面板的失败原因、日志和时间格式，保留脱敏结果，切换不重发请求","checks":["tests/regression/R-AUDIT6-ai-config-sections.test.tsx","tests/regression/R-CODEX-provider.test.ts","tests/regression/R-AI-log-redaction.test.ts","tests/regression/R-AI-completion-response.test.ts"]},
+        {"code":"7342fd5fb","scope":"通用开放世界创作工具的内容修改及独立评审，实际发送的固定说明、参数和历史请求复核","checks":["tests/regression/R-OPEN-WORLD5-creator-artifact-edit-harness.test.ts","tests/regression/R-OPEN-WORLD7-release-calibration.test.ts","tests/regression/R-OPEN-WORLD5-creator-quality.test.ts"]},
+        {"code":"b39003a78","scope":"通用制作评审页七项校验结果及更新前提，只翻译与已核实数据吻合的固定摘要。","checks":["tests/regression/R-OPEN-WORLD5-creator-quality-ui.test.tsx","tests/regression/R-OPEN-WORLD7-calibration-lineage.test.ts"]},
+        {"code":"e0c5b270c","scope":"19 处未编辑的默认提示及说明、漫画主体数量标签。用户填写或主动清空后保留原输入。","checks":["tests/regression/R-I18N-rag-feedback.test.tsx","tests/regression/R-ONLINE1-room-ui.test.tsx","tests/regression/R-OPEN-WORLD5-creator-media-ui.test.tsx","tests/regression/R-SFQA101-brief-finish.test.tsx"]},
         {"code":"20f25cbee","scope":"通用跑团候选、复盘和配音校验的固定说明，未知诊断保留原文","checks":["tests/regression/R-I18N-ttrpg-default-copy.test.tsx","tests/regression/R-SFQA101-brief-finish.test.tsx","tests/regression/R-TTRPGOPEN10-voice-studio.test.tsx"]},
         {"code":"76757c263","scope":"节点连线校验、内置端口名、用户自定义名称与原始报告","checks":["tests/regression/R-I18N-node-workspace.test.tsx","tests/regression/R-FLOW3A-domain-node-contract.test.ts"]},
         {"code":"52573679d","scope":"跑团准备提示及结算说明只使用当前角色可见的信息","checks":["tests/regression/R-I18N-ttrpg-default-copy.test.tsx","tests/regression/R-TTRPG4B-private-guidance.test.ts"]},
@@ -16358,8 +16379,8 @@
       "resources": {
         "master": "i18n/translations.json",
         "applicationKeys": 53744,
-        "sharedPlayerKeys": 30161,
-        "foreignValuesChecked": 419525,
+        "sharedPlayerKeys": 30162,
+        "foreignValuesChecked": 419530,
         "containsHan": 0,
         "blank": 0,
         "rawSourceKey": 0,
@@ -16412,7 +16433,10 @@
         "tests/regression/R-I18N-open-ttrpg-instructions.test.ts",
         "tests/regression/R-TTRPGOPEN10-public-situation-harness.test.ts",
         "tests/regression/R-TTRPGOPEN10-situation-generation-harness.test.ts",
-        "tests/regression/R-CHAT-01-role-profile.test.ts"
+        "tests/regression/R-CHAT-01-role-profile.test.ts",
+        "tests/regression/R-OPEN-WORLD5-creator-artifact-edit-harness.test.ts",
+        "tests/regression/R-OPEN-WORLD7-release-calibration.test.ts",
+        "tests/regression/R-AUDIT6-ai-config-sections.test.tsx"
       ],
       "verificationLimits": "Intercepted model requests and simulated responses. No new commercial model runs or release acceptance.",
       "oldRecords": "Earlier inventory rows, source counts and pending roles are historical. They never reintroduce the exclusions above.",
