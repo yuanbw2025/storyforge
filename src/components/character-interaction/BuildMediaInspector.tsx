@@ -1,3 +1,4 @@
+import { mediaFailureReason } from '../../i18n/product-media-failure'
 import { useTranslation } from '../../i18n'
 import { useProjectCopy } from '../../i18n/project-copy-react'
 import { preserveProjectUiMessage, projectUiMessageText, type ProjectUiMessage } from '../../i18n/project-message-state'
@@ -17,7 +18,7 @@ export default function BuildMediaInspector({scope, buildId, previewHash, pkg}: 
 }) {
   const copy = useProjectCopy(), { lang } = useTranslation()
   const identity = JSON.stringify({scope, buildId, previewHash})
-  const [loaded, setLoaded] = useState<{identity: string; urls: Record<string, string>; failures: Record<string, string>; error: ProjectUiMessage} | null>(null)
+  const [loaded, setLoaded] = useState<{identity: string; urls: Record<string, string>; failures: Record<string, ProjectUiMessage>; error: ProjectUiMessage} | null>(null)
   const current = loaded?.identity === identity ? loaded : null
   const assets = pkg.presentation?.assets ?? [], bindings = pkg.interaction?.chatMedia
   const metadataIssue = useMemo(() => {
@@ -33,7 +34,7 @@ export default function BuildMediaInspector({scope, buildId, previewHash, pkg}: 
       resolver = resolved.mediaResolver
       if (!active) return
       const catalog = await resolver.preload({assetKeys: resolved.runtimePackage.presentation?.assets.map(asset => asset.assetKey) ?? [], maximumBytes: 32 * 1024 * 1024})
-      if (active) setLoaded({identity, urls: catalog.urls, failures: Object.fromEntries(catalog.failures.map(f => [f.assetKey, f.reason])), error: ''})
+      if (active) setLoaded({identity, urls: catalog.urls, failures: Object.fromEntries(catalog.failures.map(f => [f.assetKey, mediaFailureReason(f)])), error: ''})
     })().catch(cause => {if (active) setLoaded({identity, urls: {}, failures: {}, error: preserveProjectUiMessage(cause, String(cause), 'string')})}).finally(() => {if (!active) resolver?.dispose()})
     return () => {active = false; resolver?.dispose()}
   }, [identity]) // eslint-disable-line react-hooks/exhaustive-deps -- immutable Build preview hash binds the package
@@ -54,7 +55,7 @@ export default function BuildMediaInspector({scope, buildId, previewHash, pkg}: 
         <h4>{asset.name}</h4><p>{uses.join(lang === 'zh-CN' ? '；' : '; ')}</p>
         <ChatImage image={current?.urls[asset.assetKey] ? {url: current.urls[asset.assetKey], alt: asset.altText} : null}
           className="max-h-72 w-full object-contain" fallback={<p>{!current ? <SfProjectMessage3 id="/source_79d8f147a7f30794ea76fda7" /> : <SfProjectMessage2 id="/source_5ddbc5845ce0b429142ee3fc" />}</p>}/>
-        {current?.failures[asset.assetKey] && <p role="status">{current.failures[asset.assetKey]}</p>}
+        {current?.failures[asset.assetKey] && <p role="status">{projectUiMessageText(current.failures[asset.assetKey], lang)}</p>}
         <details><summary><SfProjectMessage id="/source_558fa81a3ae6abca8a91757d" /></summary><p><SfProjectMessage3 id="/source_4adccd598c048015c0275a23" params={{p0: (asset.source)}} /></p><p><SfProjectMessage id="/source_87f5be205537c262d5060e8c" params={{p0: (asset.license)}} /></p><p><SfProjectMessage id="/source_93bc664c32336e23c6a407c7" params={{p0: (asset.width), p1: (asset.height), p2: (asset.mimeType), p3: (asset.byteSize)}} /></p><p className="break-all">{asset.contentHash}</p></details>
       </article>
     })}</div>

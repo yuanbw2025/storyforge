@@ -1,3 +1,4 @@
+import { captureMediaFailure, mediaFailureReason } from '../../i18n/product-media-failure'
 import { preserveProjectUiMessage, projectUiMessageText, useProjectMessageState } from '../../i18n/project-message-state'
 import { useTranslation } from '../../i18n'
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
@@ -151,7 +152,7 @@ const ACTIONS: Array<{ kind: AiTownPlayerActionKindV1; label: string; icon: type
       if (cancelled) { resolver.dispose(); return }
       setMediaAssets(assets); setMediaUrls(catalog.urls); setMediaFailures(catalog.failures)
     })().catch(reason => {
-      if (!cancelled) setMediaFailures([{ assetKey: 'town.presentation', reason: reason instanceof Error ? reason.message : String(reason) }])
+      if (!cancelled) setMediaFailures([captureMediaFailure('town.presentation', reason)])
     })
     return () => { cancelled = true; resolver?.dispose() }
   }, [mediaProjectId, mediaSessionId, mediaWorkId, mediaWorldId])
@@ -201,7 +202,7 @@ const ACTIONS: Array<{ kind: AiTownPlayerActionKindV1; label: string; icon: type
 
     <main className="min-w-0 flex-1 p-4 sm:p-6">
       {error && <div className="mb-4 rounded border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">{error}</div>}
-      {mediaFailures.length > 0 && <div className="mb-4 rounded border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-warning"><SfProjectMessage id="/source_8f528b63a85ee1193200390e" params={{p0: (mediaFailures.map(item => `${item.assetKey}(${item.reason})`).join('、'))}} /></div>}
+      {mediaFailures.length > 0 && <div className="mb-4 rounded border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-warning"><SfProjectMessage id="/source_8f528b63a85ee1193200390e" params={{p0: (mediaFailures.map(item => `${item.assetKey}(${projectUiMessageText(mediaFailureReason(item), lang)})`).join(lang === 'zh-CN' ? '、' : ', '))}} /></div>}
       {!selectedSession && <div className="product-runtime-empty"><Home className="h-8 w-8" /><h2><SfProjectMessage id="/source_180046a16cda372773841944" /></h2><p><SfProjectMessage id="/source_1d9025a348e727a68881fec1" /></p></div>}
       {selectedSession && town && <div className="mx-auto max-w-7xl space-y-4">
         <header className="flex flex-wrap items-start justify-between gap-3"><div><span className="text-[10px] text-accent"><SfProjectMessage id="/source_55decdab9a34fb143839619c" /></span><h1 className="mt-1 text-xl font-semibold">{town.content.title}</h1><p className="mt-1 text-xs text-text-muted"><SfProjectMessage id="/source_2e388f198045b4eced973655" params={{p0: (town.day), p1: (SLOT_LABELS[town.slot]), p2: (WEATHER_LABELS[town.weatherKey]), p3: (town.content.premise)}} /></p>{ambientAsset && mediaUrls[ambientAsset.assetKey] && <audio className="mt-2 h-7 max-w-xs" controls loop preload="metadata" src={mediaUrls[ambientAsset.assetKey]} aria-label={ambientAsset.altText || sfProjectCopy4.text("/source_1047a2d146a3029a27ed098e")} />}</div><div className="flex flex-wrap gap-2 text-[10px]"><span className="rounded border border-border px-2 py-1"><SfProjectMessage id="/source_e3b36debd0abf83736893fb4" params={{p0: (<Clock3 className="mr-1 inline h-3 w-3" />), p1: (town.actionsRemaining)}} /></span><span className="rounded border border-border px-2 py-1"><SfProjectMessage id="/source_deaf3675e00c6df46142b109" params={{p0: (town.player.energy), p1: (town.player.maximumEnergy)}} /></span><span className="rounded border border-border px-2 py-1"><Coins className="mr-1 inline h-3 w-3" />{town.player.money}</span></div></header>

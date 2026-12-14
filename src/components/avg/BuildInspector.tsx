@@ -1,3 +1,4 @@
+import { MediaFailureList } from '../../i18n/product-media-failure'
 import { getProjectCopy as getSfPanelCopy } from "../../i18n/project-copy-browser"
 import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
@@ -183,9 +184,7 @@ const CUES: Record<string, string> = {
         for(const asset of restored.presentation?.assets??[]){if(media.urls[asset.assetKey])continue;try{const bytes=await readAvgDraftMediaV1(scope,asset);const url=URL.createObjectURL(new Blob([bytes],{type:asset.mimeType}));draftUrls.current.push(url);extra[asset.assetKey]=url}catch{/* The following missing-resource notice keeps this visible. */}}
         setUrls({...media.urls,...extra});
         if (media.failures.length)
-          setError(
-            media.failures.map((f) => `${f.assetKey}：${f.reason}`).join("；"),
-          );
+          setError(new MediaFailureList(media.failures));
       }
     })()
       .catch((e) => active && setError(preserveSfProjectMessage(e, String(e), "string")))

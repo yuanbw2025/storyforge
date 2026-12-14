@@ -1,4 +1,5 @@
-import { preserveProjectUiMessage, useProjectLoadError, useProjectMessageState } from '../../i18n/project-message-state'
+import { captureMediaFailure, MediaFailureList } from '../../i18n/product-media-failure'
+import { projectUiMessageText, preserveProjectUiMessage, useProjectLoadError, useProjectMessageState } from '../../i18n/project-message-state'
 import { ProjectCopyText as SfPlayerText, captureProjectCopyParameter as sfPlayerParameter, type ProjectCopyFragment as PlayerCopyFragment, projectCopyParts as playerCopyParts, joinProjectCopyMessages as joinPlayerCopyMessages } from "../../i18n/project-copy-value"
 import { useProjectCopy as useSfDisplayCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
@@ -459,10 +460,7 @@ const ACTION_KIND = {
       ])
     }).catch(reason => {
       if (!progressiveMedia.settle(request, request.assetKeys) || !playerMounted.current) return
-      setMediaFailures(current => [...current, {
-        assetKey: request.assetKeys.join(','),
-        reason: reason instanceof Error ? reason.message : String(reason),
-      }])
+      setMediaFailures(current => [...current, captureMediaFailure(request.assetKeys.join(','), reason)])
     })
   // Scene/panel changes request only media that the player can render now.
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -736,7 +734,7 @@ const ACTION_KIND = {
           <img src={mediaUrls[currentIllustrationAsset.assetKey]} alt={currentIllustrationAsset.altText} />
           <figcaption>{locationTitle}</figcaption>
         </figure>}
-        {!!mediaFailures.length && <details className="adventure-media-fallback"><summary><SfProjectMessage id="/source_e33a38fb150670ff000b9ce9" /></summary><p>{mediaFailures.map(item => `${item.assetKey}：${item.reason}`).join('；')}</p></details>}
+        {!!mediaFailures.length && <details className="adventure-media-fallback"><summary><SfProjectMessage id="/source_e33a38fb150670ff000b9ce9" /></summary><p>{projectUiMessageText(new MediaFailureList(mediaFailures), lang)}</p></details>}
         <section className="adventure-console-prologue">
           <small><SfProjectMessage id="/source_fb8eba25b10c8a72b227c0ef" params={{p0: (playerIdentity ? getSfHelperCopy2().text("/source_cc1eb16a7d2aca839b9467ac",{p0:(`${(playerIdentity.name)}`)}) : getSfHelperCopy2().text("/source_11aab696b4b6998a4e1657f7"))}} /></small>
           <h1>{locationTitle}</h1>

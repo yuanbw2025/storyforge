@@ -1,4 +1,5 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { captureMediaFailure } from '../../i18n/product-media-failure'
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { avgRuntimeStage } from '../avg/executable-module'
 import type {
@@ -76,11 +77,11 @@ function createResolver(input: {
       for (const assetKey of keys) {
         const asset = assets.get(assetKey)
         if (!asset) {
-          result.failures.push({ assetKey, reason: 'RuntimePackage 未声明此媒资' })
+          result.failures.push(captureMediaFailure(assetKey, new ProjectCopyText('/source_fa52959066980ad6ccadb96b', 'RuntimePackage 未声明此媒资')))
           continue
         }
         if (retainOnlyRequested ? !allowed.has(assetKey) : result.usedBytes + asset.byteSize > maximumBytes) {
-          result.failures.push({ assetKey, reason: '预加载容量预算已满' })
+          result.failures.push(captureMediaFailure(assetKey, new ProjectCopyText('/source_9b2b45a01bf9f3e0de71b89c', '预加载容量预算已满')))
           continue
         }
         try {
@@ -98,7 +99,7 @@ function createResolver(input: {
           result.urls[assetKey] = url
           result.usedBytes += asset.byteSize
         } catch (cause) {
-          result.failures.push({ assetKey, reason: cause instanceof Error ? cause.message : String(cause) })
+          result.failures.push(captureMediaFailure(assetKey, cause))
         }
       }
       return result

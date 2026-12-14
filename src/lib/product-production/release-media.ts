@@ -1,4 +1,5 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { captureMediaFailure } from '../../i18n/product-media-failure'
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { FrozenProductMediaAsset, WorkspaceScope } from '../types'
 import { assertRecordInScope, resolveScope } from '../workspace/scope'
@@ -78,7 +79,7 @@ export async function preloadProductReleaseMedia(input: {
   let usedBytes = 0
   for (const asset of input.assets) {
     if (usedBytes + asset.byteSize > maximumBytes) {
-      failures.push({ assetKey: asset.assetKey, reason: '预加载容量预算已满' })
+      failures.push(captureMediaFailure(asset.assetKey, new ProjectCopyText('/source_9b2b45a01bf9f3e0de71b89c', '预加载容量预算已满')))
       continue
     }
     try {
@@ -89,10 +90,7 @@ export async function preloadProductReleaseMedia(input: {
       })
       usedBytes += asset.byteSize
     } catch (cause) {
-      failures.push({
-        assetKey: asset.assetKey,
-        reason: cause instanceof Error ? cause.message : String(cause),
-      })
+      failures.push(captureMediaFailure(asset.assetKey, cause))
     }
   }
   return { urls, failures }

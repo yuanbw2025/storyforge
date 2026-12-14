@@ -1,3 +1,5 @@
+import { captureMediaFailure, MediaFailureList } from '../../src/i18n/product-media-failure'
+import * as runtimeSource from '../../src/lib/product-production/preview-source'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -82,6 +84,18 @@ it('keeps one English director request and native context after the interface ch
 it('updates live event reasons on a language switch while retaining the event buttons, input and runtime state without reloading', async () => {
   const seeded = await seedAiTownRuntimeFixture()
   await useAiTownPlayerStore.getState().load(seeded.scope, null, seeded.session.id!)
+  const source = await runtimeSource.productRuntimeSourceForSessionV1(seeded.session)
+  const resolved = await runtimeSource.resolveProductRuntimeSource({ scope: seeded.scope, source })
+  const catalog = await resolved.mediaResolver.preload({ assetKeys: ['fixture.missing'], maximumBytes: 0 })
+  const failure = catalog.failures[0]
+  expect(failure).toEqual({ assetKey: 'fixture.missing', reason: 'RuntimePackage 未声明此媒资' })
+  const readError = await resolved.mediaResolver.read(author).catch((cause: unknown) => cause)
+  catalog.failures.push(captureMediaFailure('fixture.read', readError))
+  const original = JSON.stringify(catalog.failures)
+  const list = new MediaFailureList(catalog.failures)
+  const preload = vi.spyOn(resolved.mediaResolver, 'preload').mockResolvedValue(catalog)
+  vi.spyOn(runtimeSource, 'productRuntimeSourceForSessionV1').mockResolvedValue(source)
+  vi.spyOn(runtimeSource, 'resolveProductRuntimeSource').mockResolvedValue(resolved)
   const displayed = structuredClone(useAiTownPlayerStore.getState().runtimeState)
   displayed.town!.content.eventSeeds[0].minimumDay = 9
   useAiTownPlayerStore.setState({ runtimeState: displayed })
@@ -105,6 +119,19 @@ it('updates live event reasons on a language switch while retaining the event bu
     expect(host.textContent).toContain(projectCopyTranslator('fr').text('/source_b642cabaae3778421ade1bc6'))
     const native = availableAiTownEventSeedsV1(town.content, town, 'fr').find(e => e.seed.key === unavailable.seed.key)!
     expect(button.title).toBe(native.reason); expect(button.isConnected).toBe(true); expect(button.disabled).toBe(true)
+    for (const locale of ['fr', 'de', 'it', 'es', 'zh-CN', 'en'] as const) {
+      if (locale !== 'fr') await act(async () => { await changeLanguage(locale) })
+      const copy = projectCopyTranslator(locale)
+      const message = copy.text('/source_fa52959066980ad6ccadb96b')
+      const nested = copy.text('/source_2f97ef414839bf2d40af555f', { p0: author })
+      expect(host.textContent).toContain('fixture.missing(' + message + ')')
+      expect(host.textContent).toContain(nested)
+      expect(list.formatNative(locale)).toContain(message)
+      expect(list.formatNative(locale)).toContain(nested)
+      expect(new MediaFailureList([structuredClone(failure)]).formatNative(locale)).toContain(failure.reason)
+    }
+    expect(JSON.stringify(catalog.failures)).toBe(original)
+    expect(preload).toHaveBeenCalledOnce()
     expect(input.value).toBe(author); expect(load).not.toHaveBeenCalled()
     expect(useAiTownPlayerStore.getState().runtimeState).toBe(state); expect(await readProductRuntimeStateVersion(seeded.session.id!)).toEqual(before)
   } finally { await act(async () => root.unmount()); host.remove() }

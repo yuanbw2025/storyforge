@@ -1,5 +1,7 @@
+import { captureMediaFailure } from '../i18n/product-media-failure'
 import { getProjectCopy } from '../i18n/project-copy-browser'
-import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
+import type { LangCode } from '../i18n/catalog'
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyFragment } from "../i18n/project-copy-value"
 import { create } from 'zustand'
 import { readAdventurePlayerPreviews, type AdventurePreviewItem } from '../lib/adventure/player-previews'
 import { db } from '../lib/db/schema'
@@ -43,6 +45,19 @@ import type {
   WorkspaceScope,
 } from '../lib/types'
 import { EMPTY_PRODUCT_RUNTIME_STATE } from '../lib/types'
+
+function mediaNotReadyText(locale?: LangCode) {
+  return getProjectCopy(locale).text('/source_aec82cb94e8dc047a48192c5')
+}
+
+class MediaNotReady extends ProjectCopyFragment {
+  constructor() { super(mediaNotReadyText()) }
+  formatNative(locale: LangCode) { return mediaNotReadyText(locale) }
+}
+
+function mediaNotReady(assetKey: string) {
+  return captureMediaFailure(assetKey, new MediaNotReady())
+}
 
 export interface AdventureLibraryItem {
   release: ProductRelease
@@ -497,7 +512,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
       const resolver = get().selectedMediaResolver
       const assets = get().selectedManifest?.presentation?.assets ?? []
       if (!resolver) return {
-        urls: {}, failures: assets.map(asset => ({ assetKey: asset.assetKey, reason: getProjectCopy().text('/source_aec82cb94e8dc047a48192c5') })),
+        urls: {}, failures: assets.map(asset => mediaNotReady(asset.assetKey)),
       }
       // Full-catalog browser verification must be able to resolve every frozen
       // object. A fixed 64 MiB default can silently omit a late asset even when
@@ -511,7 +526,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
       const assets = get().selectedManifest?.presentation?.assets ?? []
       const requested = [...new Set(assetKeys)]
       if (!resolver) return {
-        urls: {}, failures: requested.map(assetKey => ({ assetKey, reason: getProjectCopy().text('/source_aec82cb94e8dc047a48192c5') })),
+        urls: {}, failures: requested.map(mediaNotReady),
       }
       const requestedSet = new Set(requested)
       const budget = maximumBytes ?? assets
