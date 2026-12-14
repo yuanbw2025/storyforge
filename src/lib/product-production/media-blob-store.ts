@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyDiagnosticError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Table } from 'dexie'
 import { db } from '../db/schema'
 import { PROJECT_TABLES } from '../registry/project-tables'
@@ -82,15 +82,15 @@ async function assertStorageBudget(byteSize: number): Promise<void> {
   }
 }
 
-class MediaBlobIntegrityError extends Error {}
+class MediaBlobIntegrityError extends ProjectCopyDiagnosticError {}
 
 async function readPhysicalMediaBlobObjectData(row: MediaBlobObjectRecordV1): Promise<ArrayBuffer> {
   const data = row.backend === 'indexeddb'
     ? row.data
     : row.opfsPath ? await readOpfsData(row.opfsPath) : null
   if (!data) throw new SfProjectCopyError("/source_798d1a9a6f9e087189b9e1c8", '[product-production] 共享媒资物理数据缺失')
-  if (data.byteLength !== row.byteSize) throw new MediaBlobIntegrityError('[product-production] 共享媒资大小不匹配')
-  if (await sha256MediaData(data) !== row.contentHash) throw new MediaBlobIntegrityError('[product-production] 共享媒资哈希不匹配')
+  if (data.byteLength !== row.byteSize) throw new MediaBlobIntegrityError(new ProjectCopyText('/source_d637741101ec098c728e43fc', '[product-production] 共享媒资大小不匹配'))
+  if (await sha256MediaData(data) !== row.contentHash) throw new MediaBlobIntegrityError(new ProjectCopyText('/source_9ad4e0ad9135a93c6087aef1', '[product-production] 共享媒资哈希不匹配'))
   return data
 }
 

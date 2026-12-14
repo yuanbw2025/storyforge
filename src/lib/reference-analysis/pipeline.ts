@@ -1,7 +1,7 @@
 import { getLang, type LangCode } from '../../i18n'
 import { isLangCode } from '../../i18n/catalog'
 import { projectCopyTranslator } from '../../i18n/project-copy'
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyDiagnosticError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { storeReferenceProgressV1, restoreReferenceProgressV1, type StoredReferenceProgressV1 } from './progress-evidence'
 import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1, type VerifiedAgentRunCheckpointV1 } from '../agent/run/checkpoint'
 import { buildReferenceCrossRangeMessagesV1, readReferenceDerivedPromptTemplateSnapshotV1 } from './derived-agent-plan'
@@ -437,7 +437,7 @@ async function readReferenceReport(scope: WorkspaceScope, snapshot: AgentRunSnap
     const selection = request.referenceSelection
     if (selection && (selection.phase !== 'source' || selection.start !== 0 || selection.end !== source.chunk.text.length
       || selection.sourceLength !== source.chunk.text.length || selection.rootSourceHash !== await hashCanonicalValue(source.chunk.text))) {
-      throw new PartialReferenceReportError('分批请求尚未形成覆盖全部原文的派生报告；原文和每次回答仍保留，不把局部结果当作完成。')
+      throw new PartialReferenceReportError(new ProjectCopyText('/source_dfd7a8198a17aafd5cc731c4', '分批请求尚未形成覆盖全部原文的派生报告；原文和每次回答仍保留，不把局部结果当作完成。'))
     }
   }
   if (typeof raw.raw !== 'string') throw new SfProjectCopyError("/source_85aa64ad6286aaac4b740238", '原参考分析回答格式损坏。')
@@ -532,7 +532,7 @@ async function analyzeChunkDurably(input: ReferenceChunkInput): Promise<RawAnaly
   }
 }
 
-class PartialReferenceReportError extends Error {}
+class PartialReferenceReportError extends ProjectCopyDiagnosticError {}
 
 interface PrivateReferenceProgressV1 {
   instructionLocale?: LangCode

@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { DataSchema, Json } from './types'
 
@@ -42,27 +43,27 @@ export function checkSchema(schema: unknown, depth = 0): asserts schema is DataS
 export function validateData(schema: DataSchema, value: unknown, path = '$'): asserts value is Json {
   assertJson(value)
   if (JSON.stringify(value).length > 1_000_000) throw new SfProjectCopyError("/source_21cd670a59fd1f633b1779cd", '单条插件数据超过 1 MB')
-  const fail = (message: string): never => { throw new Error(`${path}：${message}`) }
-  if (schema.enum && !schema.enum.some(item => JSON.stringify(item) === JSON.stringify(value))) fail('值不在 enum 内')
+  const fail = (message: ProjectCopyText): never => { throw new ProjectCopyDiagnosticError(message, `${path}：`) }
+  if (schema.enum && !schema.enum.some(item => JSON.stringify(item) === JSON.stringify(value))) fail(new ProjectCopyText('/source_aa917f9db8f4dbb7f33ed593', '值不在 enum 内'))
   if (schema.type === 'object') {
-    if (!isObject(value)) fail('需要对象')
+    if (!isObject(value)) fail(new ProjectCopyText('/source_51c3240600c008a8c25baa78', '需要对象'))
     const row = value as Record<string, unknown>
-    for (const key of schema.required ?? []) if (!Object.prototype.hasOwnProperty.call(row, key)) fail(`缺少 ${key}`)
+    for (const key of schema.required ?? []) if (!Object.prototype.hasOwnProperty.call(row, key)) fail(new ProjectCopyText('/source_a1d4ffd0d018d779e11123d1', `缺少 ${key}`, { p0: key }))
     for (const [key, item] of Object.entries(row)) {
       const child = schema.properties && Object.prototype.hasOwnProperty.call(schema.properties, key) ? schema.properties[key] : undefined
       if (child) validateData(child, item, `${path}.${key}`)
-      else if (schema.additionalProperties !== true) fail(`未知字段 ${key}`)
+      else if (schema.additionalProperties !== true) fail(new ProjectCopyText('/source_bb0e7695aaf2ddca9d7ec6b0', `未知字段 ${key}`, { p0: key }))
     }
   } else if (schema.type === 'array') {
-    if (!Array.isArray(value)) fail('需要数组')
+    if (!Array.isArray(value)) fail(new ProjectCopyText('/source_a6b9f4562ed9e6f9b67a80ad', '需要数组'))
     const items = value as unknown[]
-    if (items.length > (schema.maxItems ?? 10000)) fail('数组过长')
+    if (items.length > (schema.maxItems ?? 10000)) fail(new ProjectCopyText('/source_4cf8badb0a8ef9c892cd75cb', '数组过长'))
     items.forEach((item, i) => validateData(schema.items!, item, `${path}[${i}]`))
   } else if (schema.type === 'string') {
-    if (typeof value !== 'string') fail('需要字符串')
-    if ((value as string).length < (schema.minLength ?? 0) || (value as string).length > (schema.maxLength ?? 1_000_000)) fail('字符串长度越界')
+    if (typeof value !== 'string') fail(new ProjectCopyText('/source_2200886d2e1f753446379239', '需要字符串'))
+    if ((value as string).length < (schema.minLength ?? 0) || (value as string).length > (schema.maxLength ?? 1_000_000)) fail(new ProjectCopyText('/source_67cdebeba8bf329c1f67f99c', '字符串长度越界'))
   } else if (schema.type === 'number' || schema.type === 'integer') {
-    if (typeof value !== 'number' || !Number.isFinite(value) || (schema.type === 'integer' && !Number.isInteger(value))) fail('需要有效数值')
-    if ((value as number) < (schema.minimum ?? -Infinity) || (value as number) > (schema.maximum ?? Infinity)) fail('数值越界')
-  } else if (schema.type === 'null' ? value !== null : typeof value !== 'boolean') fail(`需要 ${schema.type}`)
+    if (typeof value !== 'number' || !Number.isFinite(value) || (schema.type === 'integer' && !Number.isInteger(value))) fail(new ProjectCopyText('/source_bd8020a5eb4eba7a5cea879a', '需要有效数值'))
+    if ((value as number) < (schema.minimum ?? -Infinity) || (value as number) > (schema.maximum ?? Infinity)) fail(new ProjectCopyText('/source_cf14ecc2dbaf7400e6e97634', '数值越界'))
+  } else if (schema.type === 'null' ? value !== null : typeof value !== 'boolean') fail(new ProjectCopyText('/source_0da8e4108727b5e12a915955', `需要 ${schema.type}`, { p0: schema.type }))
 }

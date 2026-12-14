@@ -1,3 +1,7 @@
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { ProjectCopyDiagnosticError } from '../../src/i18n/project-copy-value'
+import { validateData } from '../../src/lib/extensions/schema'
 import {afterEach, expect, it, vi} from 'vitest'
 import {act, createElement, useState, useSyncExternalStore} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -5,6 +9,23 @@ import {createExtensionLanguageBridgeV1} from '../../src/lib/extensions/language
 import type {ExtensionContext} from '../../src/lib/extensions/types'
 
 type Locale = ReturnType<ExtensionContext['i18n']['getLocale']>
+it('reports schema errors in the selected language and preserves arbitrary field names', async () => {
+  const field = '字段-{p0}'
+  const schema = { type: 'object' as const, required: [field] }
+  let error: unknown
+  try { validateData(schema, {}) } catch (cause) { error = cause }
+  if (!(error instanceof ProjectCopyDiagnosticError)) throw new Error('Missing schema diagnostic')
+  expect(error.message).toBe(`$：缺少 ${field}`)
+  for (const locale of SUPPORTED_LOCALES) {
+    await prepareProjectCopyLocale(locale)
+    const text = error.formatNative(locale)
+    expect(text).toContain(field)
+    if (locale !== 'zh-CN') expect(text.replace(field, '')).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+  }
+  expect(error.formatNative('en')).toContain(`Missing: ${field}`)
+  expect(error.message).toBe(`$：缺少 ${field}`)
+})
+
 function fixture() {
   let locale: Locale = 'en', live = true
   const listeners = new Set<() => void>(), cleanups: Array<() => void> = [], reads = vi.fn()
