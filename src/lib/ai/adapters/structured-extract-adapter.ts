@@ -1,3 +1,4 @@
+import { locationTagLabel } from '../../../i18n/location-tags'
 import { getLang } from '../../../i18n'
 import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
@@ -7,7 +8,7 @@ import { codexContentTemplateVariablesV1 } from '../../creation/world-entry-cont
 import type { AIConfig, ChatMessage, LocationTag } from '../../types'
 import type { ChatRequestOptions } from '../client'
 import type { CodexFieldDef } from '../../types/codex'
-import { ALL_LOCATION_TAGS, parseLocationTagsV1 } from '../../types/location'
+import { ALL_LOCATION_TAGS, LocationTagsParseError, parseLocationTagsV1 } from '../../types/location'
 import { usePromptStore } from '../../../stores/prompt'
 import { renderPrompt } from '../prompt-engine'
 import { parseJsonArray, splitExtractionText } from '../structured-extraction'
@@ -309,7 +310,7 @@ export function buildLocationExtractPromptFromContext(
       existingLocationContext || copy.text('/source_0d410f24528052f2021de382'),
       discoveredNames.length ? copy.text('/source_6c646b66060e99c4059203c1', { p0: discoveredNames.join(locale === 'zh-CN' ? '、' : ', ') }) : '',
     ].filter(Boolean).join('\n\n'),
-    allowedTags: ALL_LOCATION_TAGS.join(locale === 'zh-CN' ? '、' : ', '),
+    allowedTags: ALL_LOCATION_TAGS.map(tag => locationTagLabel(locale, tag)).join(locale === 'zh-CN' ? '、' : ', '),
   }, { locale }).messages
 }
 
@@ -330,7 +331,7 @@ export function readLocationExtractPromptTemplateSnapshotV1(locale: LangCode = g
   }
 }
 
-export function parseLocations(raw: string): ExtractedLocation[] {
+export function parseLocations(raw: string, locale?: LangCode): ExtractedLocation[] {
   let source = raw.trim()
   const fenced = source.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/)
   if (fenced) source = fenced[1]
@@ -341,6 +342,10 @@ export function parseLocations(raw: string): ExtractedLocation[] {
     throw new SfProjectCopyError("/source_cf56107c4572b34c0483d7ea", '地点提取输出不是有效 JSON。')
   }
   if (!Array.isArray(parsed)) throw new SfProjectCopyError("/source_39132a7126e8030d43828722", '地点提取输出必须是 JSON 数组。')
+  // Decode only newly generated choices. Checkpoints use the canonical parser.
+  const choices = locale && locale !== 'zh-CN'
+    ? new Map(ALL_LOCATION_TAGS.map(tag => [locationTagLabel(locale, tag), tag]))
+    : undefined
   const tagOrder = new Map<string, number>(ALL_LOCATION_TAGS.map((tag, index) => [tag, index]))
   return parsed.map((value, index) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -359,8 +364,12 @@ export function parseLocations(raw: string): ExtractedLocation[] {
       || !Array.isArray(row.tags)
     ) throw ((sfErrorP017) => new SfProjectCopyError("/source_1f6fb857e1d85afd9e7b7d55", `地点候选 ${sfErrorP017} 字段类型、长度或必需内容无效。`, {p0: sfErrorP017}))(`${(index + 1)}`)
     let tags: LocationTag[]
-    try { tags = parseLocationTagsV1(row.tags) }
-    catch (error) { throw ((sfErrorP016, sfErrorP17) => new SfProjectCopyError("/source_1b9d14b6fccfa9bb6217bbbc", `地点候选 ${sfErrorP016} ${sfErrorP17}`, {p0: sfErrorP016, p1: sfErrorP17}))(`${(index + 1)}`, `${(error instanceof Error ? error.message : String(error))}`) }
+    try { tags = parseLocationTagsV1(choices ? row.tags.map(tag => choices.get(tag) ?? tag) : row.tags) }
+    catch (error) {
+      if (!(error instanceof LocationTagsParseError)) throw error
+      throw new SfProjectCopyError('/source_1b9d14b6fccfa9bb6217bbbc', `地点候选 ${index + 1} ${error.message}`,
+        { p0: index + 1, p1: error.reason })
+    }
     return {
       name: row.name.trim(),
       tags: [...tags].sort((left, right) => tagOrder.get(left)! - tagOrder.get(right)!),

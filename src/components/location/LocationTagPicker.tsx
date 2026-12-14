@@ -1,3 +1,5 @@
+import { locationTagLabel } from '../../i18n/location-tags'
+import { useTranslation } from '../../i18n'
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 /**
@@ -8,6 +10,7 @@ import { useState } from 'react'
 import { X, ChevronDown, ChevronUp } from 'lucide-react'
 import {
   TAG_CATEGORIES,
+  TERRAIN_TAGS,
   TAG_EMOJI,
   type LocationTag,
 } from '../../lib/types/location'
@@ -18,6 +21,7 @@ interface Props {
 }
 
 export default function LocationTagPicker({ selected, onChange }: Props) {
+  const { lang } = useTranslation()
   const [expanded, setExpanded] = useState(false)
 
   const toggle = (tag: LocationTag) => {
@@ -40,7 +44,7 @@ export default function LocationTagPicker({ selected, onChange }: Props) {
             key={tag}
             className="inline-flex items-center gap-1 px-2 py-0.5 bg-accent/15 text-accent text-xs rounded-full"
           >
-            {TAG_EMOJI[tag] || '📍'} {tag}
+            {TAG_EMOJI[tag] || '📍'} {locationTagLabel(lang, tag)}
             <button
               onClick={() => toggle(tag)}
               className="hover:text-red-400 transition-colors"
@@ -66,7 +70,9 @@ export default function LocationTagPicker({ selected, onChange }: Props) {
           {TAG_CATEGORIES.map(cat => (
             <div key={cat.label}>
               <div className="text-xs font-medium mb-1.5" style={{ color: cat.color }}>
-                {cat.label}
+                {cat.tags === TERRAIN_TAGS
+                  ? <SfProjectMessage id="/source_d3b734600c495647c01ced55" />
+                  : <SfProjectMessage id="/source_83bde3833d3375f0e88d2287" />}
               </div>
               <div className="flex flex-wrap gap-1">
                 {cat.tags.map(tag => {
@@ -81,7 +87,7 @@ export default function LocationTagPicker({ selected, onChange }: Props) {
                           : 'bg-bg-surface border-border text-text-muted hover:text-text-primary hover:border-text-muted'
                       }`}
                     >
-                      {TAG_EMOJI[tag as LocationTag] || '📍'} {tag}
+                      {TAG_EMOJI[tag as LocationTag] || '📍'} {locationTagLabel(lang, tag)}
                     </button>
                   )
                 })}

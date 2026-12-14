@@ -1,3 +1,7 @@
+import { changeLanguage, setLang } from '../../src/i18n'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { locationTagLabel } from '../../src/i18n/location-tags'
+import { ALL_LOCATION_TAGS } from '../../src/lib/types/location'
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { db } from '../../src/lib/db/schema'
@@ -22,7 +26,7 @@ async function seed(options: { long?: boolean } = {}) {
   const created = await seedCurrentWorkspace('地点提取')
   const { projectId, worldId, workId } = created.scope
   const worldGroupId = await db.worldGroups.add({
-    projectId, worldId, name: '主世界', order: 0, createdAt: now, updatedAt: now,
+    projectId, worldId, name: '主世界', description: '', type: 'primary', order: 0, createdAt: now, updatedAt: now,
   }) as number
   const outlineNodeId = await db.outlineNodes.add({
     projectId, workId, worldGroupId, parentId: null, type: 'chapter', title: '第一章·钟楼夜行',
@@ -46,6 +50,16 @@ async function seed(options: { long?: boolean } = {}) {
   }
 }
 
+it('renders every registered tag distinctly in all six languages and preserves its stored identity', async () => {
+  for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+    await prepareProjectCopyLocale(locale)
+    const labels = ALL_LOCATION_TAGS.map(tag => locationTagLabel(locale, tag))
+    expect(new Set(labels).size).toBe(ALL_LOCATION_TAGS.length)
+    if (locale !== 'zh-CN') expect(labels.join(' ')).not.toMatch(/\p{Script=Han}|\/source_/u)
+    expect(parseLocations(JSON.stringify([{ ...location('港口'), tags: labels }]), locale)[0].tags).toEqual(ALL_LOCATION_TAGS)
+  }
+}, 15_000)
+
 function location(name: string, tag: 'city' | 'garden' | 'port' = 'city') {
   const registeredTag = tag === 'city' ? '城市' : tag === 'garden' ? '秘境' : '港口'
   return {
@@ -63,6 +77,25 @@ function response(...rows: ReturnType<typeof location>[]) {
 describe.sequential('R-HARNESS62 · 重要地点 durable 分块提取与采纳', () => {
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => db.close())
+
+  it('sends English tag labels, preserving the author location across a language change', async () => {
+    const fixture = await seed()
+    try {
+      await changeLanguage('en')
+      const generated = await generateLocationExtractionCandidateV1({
+        scope: fixture.scope,
+        runAI: async messages => {
+          const wire = messages.map(message => message.content).join('\n')
+          expect(wire).toContain('旧港')
+          expect(wire).toContain('Peninsula')
+          expect(wire).not.toContain('半岛')
+          setLang('zh-CN')
+          return response({ ...location('潮门钟楼'), tags: ['City'] })
+        },
+      })
+      expect(generated.candidate.locations[0]).toMatchObject({ name: '潮门钟楼', tags: ['城市'] })
+    } finally { setLang('zh-CN') }
+  })
 
   it('Skill 登记两个 Context Gateway 来源，全部分块完成后才产生零正式写入候选', async () => {
     const fixture = await seed({ long: true })
@@ -92,7 +125,7 @@ describe.sequential('R-HARNESS62 · 重要地点 durable 分块提取与采纳',
     expect(generated.snapshot.projection.state).toBe('awaiting_confirmation')
     expect(generated.snapshot.events.filter(event => event.type === 'model.responded')).toHaveLength(prompts.length)
     expect(generated.snapshot.events.findIndex(event => event.type === 'candidate.persisted'))
-      .toBeGreaterThan(generated.snapshot.events.findLastIndex(event => event.type === 'model.responded'))
+      .toBeGreaterThan(generated.snapshot.events.map(event => event.type).lastIndexOf('model.responded'))
     expect(await db.importantLocations.count()).toBe(1)
   })
 
@@ -316,7 +349,7 @@ describe.sequential('R-HARNESS62 · 重要地点 durable 分块提取与采纳',
       status: 'draft', order: 0, notes: '', createdAt: now, updatedAt: now,
     } as any)
     const foreignWorldId = await db.worlds.add({
-      projectId: fixture.projectId, code: `foreign-${now}`, name: '其他世界', description: '',
+      projectId: fixture.projectId, identityKind: 'world-draft', code: `foreign-${now}`, name: '其他世界', description: '',
       currentVersion: 1, createdAt: now, updatedAt: now,
     }) as number
     await db.importantLocations.add({

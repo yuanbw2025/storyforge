@@ -1,3 +1,5 @@
+import { locationTagLabel } from '../../i18n/location-tags'
+import { useTranslation } from '../../i18n'
 import { getProjectCopy as getReadinessUiCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as ReadinessUiText } from '../../i18n/project-copy-value'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -52,14 +54,15 @@ function rawTagText(value: unknown): string {
 
 function LocationTagRepair({ location, issue, onRepair, onReload }: {
   location: ImportantLocation
-  issue: string
+  issue: LocationTagsParseError
   onRepair: (tags: string, expectedTags: unknown) => Promise<void>
   onReload: () => Promise<ImportantLocation>
 }) {
+  const { lang } = useTranslation()
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const [original, setOriginal] = useState<unknown>(() => structuredClone(location.tags))
-  const [loadedIssue, setLoadedIssue] = useState(issue)
+  const [loadedIssue, setLoadedIssue] = useState<LocationTagsParseError | null>(issue)
   const [draft, setDraft] = useState(() => rawTagText(location.tags))
   const [error, setError] = useSfProjectMessageState('')
   const [busy, setBusy] = useState(false)
@@ -82,16 +85,16 @@ function LocationTagRepair({ location, issue, onRepair, onReload }: {
     try {
       const current = await onReload()
       setOriginal(structuredClone(current.tags)); setDraft(rawTagText(current.tags))
-      try { readLocationRecordTagsV1(current); setLoadedIssue('') }
+      try { readLocationRecordTagsV1(current); setLoadedIssue(null) }
       catch (cause) {
         if (!(cause instanceof LocationTagsParseError)) throw cause
-        setLoadedIssue(cause.message)
+        setLoadedIssue(cause)
       }
     } catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_ec1352c7b42dd1156eabd00d", '原值重读失败，修复输入已保留。'))) }
     finally { setBusy(false) }
   }
   return <div role="alert" className="mb-3 space-y-2 rounded border border-warning/50 bg-bg-surface p-3 text-sm">
-    <p><SfProjectMessage id="/source_acb7572dbfccddaf4980feba" params={{p0: (location.name), p1: (location.id), p2: (loadedIssue ? getSfHelperCopy().text("/source_ffa9d02a74a650b6021780ea",{p0:(`${(loadedIssue)}`)}) : getSfHelperCopy().text("/source_41c95c095e60e638c48b65d2"))}} /></p>
+    <p><SfProjectMessage id="/source_acb7572dbfccddaf4980feba" params={{p0: (location.name), p1: (location.id), p2: (loadedIssue ? getSfHelperCopy().text("/source_ffa9d02a74a650b6021780ea",{p0: loadedIssue.formatNative(lang)}) : getSfHelperCopy().text("/source_41c95c095e60e638c48b65d2"))}} /></p>
     <label className="block text-xs"><SfProjectMessage id="/source_7528d4bd71ce9d79ff59267a" params={{p0: (<textarea aria-label={sfProjectCopy2.text("/source_7d937e464f90c3443ba2b1c0", {p0: (`${(location.name)}`)})} readOnly value={rawTagText(original)} className="mt-1 w-full rounded border border-border bg-bg-base p-2" />)}} /></label>
     <label className="block text-xs"><SfProjectMessage id="/source_abb6380a693c4c1a0a3226ab" params={{p0: (<textarea aria-label={sfProjectCopy2.text("/source_a6f936aebfbfc898bca7cdaf", {p0: (`${(location.name)}`)})} value={draft} disabled={busy}
         onChange={event => setDraft(event.target.value)} className="mt-1 w-full rounded border border-border bg-bg-base p-2" />)}} /></label>
@@ -105,6 +108,7 @@ function LocationTagRepair({ location, issue, onRepair, onReload }: {
 }
 
 export default function LocationPanel({ project }: Props) {
+  const { lang } = useTranslation()
   const sfProjectCopy3 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -188,7 +192,7 @@ export default function LocationPanel({ project }: Props) {
     try { readLocationRecordTagsV1(location); return [] }
     catch (error) {
       if (!(error instanceof LocationTagsParseError)) throw error
-      return [{ location, issue: error.message }]
+      return [{ location, issue: error }]
     }
   }), [locations])
 
@@ -390,9 +394,9 @@ export default function LocationPanel({ project }: Props) {
                 <span
                   key={tag}
                   className="text-[10px] px-1.5 py-0.5 bg-bg-elevated text-text-muted rounded"
-                  title={tag}
+                  title={locationTagLabel(lang, tag)}
                 >
-                  {TAG_EMOJI[tag] || '📍'} {tag}
+                  {TAG_EMOJI[tag] || '📍'} {locationTagLabel(lang, tag)}
                 </span>
               ))}
               {tags.length > 3 && (
@@ -621,7 +625,7 @@ export default function LocationPanel({ project }: Props) {
               <div className="font-medium text-sm text-text-primary">{item.name}</div>
               <p className="text-xs text-text-muted mt-0.5">{item.significance || item.description}</p>
               <div className="mt-1 flex flex-wrap gap-1">
-                {item.tags.map(tag => <span key={tag} className="px-1.5 py-0.5 rounded bg-bg-elevated text-[10px] text-text-muted">{TAG_EMOJI[tag]} {tag}</span>)}
+                {item.tags.map(tag => <span key={tag} className="px-1.5 py-0.5 rounded bg-bg-elevated text-[10px] text-text-muted">{TAG_EMOJI[tag]} {locationTagLabel(lang, tag)}</span>)}
               </div>
             </div>
           )}

@@ -1,3 +1,7 @@
+import { getLang, type LangCode } from '../../../i18n'
+import { isLangCode } from '../../../i18n/catalog'
+import { prepareBuiltinPromptLocale } from '../../../i18n/builtin-prompts'
+import { projectCopyTranslator } from '../../../i18n/project-copy'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../finite-budget'
@@ -62,6 +66,7 @@ interface LocationExtractionPlanV1 {
   portable: false
   projectId: number
   workId: number
+  instructionLocale?: LangCode
   promptTemplateHash: string
   existingContextManifestHash: string
   existingContextHash: string
@@ -136,6 +141,7 @@ export type LocationExtractionAdoptionBoundaryV1 =
   | 'verification.accepted'
 
 interface PreparedSourcesV1 {
+  locale: LangCode
   promptTemplateHash: string
   existingContext: Awaited<ReturnType<typeof assembleContext>>
   existingContextHash: string
@@ -206,12 +212,13 @@ async function append(
   } as any)
 }
 
-async function prepareSources(scope: WorkspaceScope): Promise<PreparedSourcesV1> {
+async function prepareSources(scope: WorkspaceScope, locale: LangCode): Promise<PreparedSourcesV1> {
+  await prepareBuiltinPromptLocale(locale)
   const [locationRows, chapterRows, existingContext] = await Promise.all([
     readOwnedRows<any>(scope, 'importantLocations', { owner: 'world' }),
     readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' }),
     assembleContext({
-      projectId: scope.projectId, scope,
+      projectId: scope.projectId, scope, locale,
       sourceKeys: ['locations'], inputBudgetMaxTokens: 8_000,
     }),
   ])
@@ -222,7 +229,7 @@ async function prepareSources(scope: WorkspaceScope): Promise<PreparedSourcesV1>
   const preparedChapters = [] as PreparedSourcesV1['chapters']
   for (const chapter of chapters) {
     const assembled = await assembleContext({
-      projectId: scope.projectId, scope, chapterId: chapter.id,
+      projectId: scope.projectId, scope, locale, chapterId: chapter.id,
       sourceKeys: ['chapterContent'], inputBudgetMaxTokens: 100_000,
     })
     if (!assembled.included.includes('chapterContent')) continue
@@ -235,7 +242,7 @@ async function prepareSources(scope: WorkspaceScope): Promise<PreparedSourcesV1>
     throw ((sfErrorP06, sfErrorP1) => new SfProjectCopyError("/source_85c260d629bc56d396e63751", `当前正文需要 ${sfErrorP06} 个地点提取分块，超过单次上限 ${sfErrorP1}。`, {p0: sfErrorP06, p1: sfErrorP1}))(`${(callCount)}`, `${(MAX_MODEL_CALLS)}`)
   }
   const originalLocations = stableLocations(locationRows)
-  const promptTemplateHash = await hashCanonicalValue(readLocationExtractPromptTemplateSnapshotV1())
+  const promptTemplateHash = await hashCanonicalValue(readLocationExtractPromptTemplateSnapshotV1(locale))
   const existingContextHash = await hashCanonicalValue({
     included: existingContext.included,
     omitted: existingContext.omitted,
@@ -250,6 +257,7 @@ async function prepareSources(scope: WorkspaceScope): Promise<PreparedSourcesV1>
     chunkHashes: await Promise.all(entry.chunks.map(chunk => hashCanonicalValue(chunk))),
   }))))
   return {
+    locale,
     promptTemplateHash,
     existingContext,
     existingContextHash,
@@ -301,6 +309,7 @@ async function createPlan(input: {
   const body = {
     version: 1 as const, kind: 'location-extraction-plan' as const, portable: false as const,
     projectId: input.scope.projectId, workId: input.scope.workId,
+    instructionLocale: input.prepared.locale,
     promptTemplateHash: input.prepared.promptTemplateHash,
     existingContextManifestHash: existingManifest.manifestHash,
     existingContextHash: input.prepared.existingContextHash,
@@ -312,11 +321,11 @@ async function createPlan(input: {
   return { snapshot, plan: { ...body, planHash: await hashCanonicalValue(body) } }
 }
 
-function contract(scope: WorkspaceScope, maxModelCalls: number) {
+function contract(scope: WorkspaceScope, maxModelCalls: number, locale: LangCode) {
   const skill = getAgentSkillV1('world-origin.locations', 'world-origin')
   return {
     version: 1 as const,
-    objective: '从当前作品已写正文提取可由作者确认的重要地点',
+    objective: projectCopyTranslator(locale).text('/source_29f151f7729a2b6854423654'),
     workflowKind: 'long-running-resumable' as const,
     scope: { projectId: scope.projectId, worldGroupId: null },
     permissions: {
@@ -354,6 +363,7 @@ async function parsePlan(value: unknown): Promise<LocationExtractionPlanV1> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_c5908e426cc6cc724e0d188e", '地点提取计划检查点无效。')
   const row = value as Record<string, any>
   const keys = [
+    ...(isLangCode(row.instructionLocale) ? ['instructionLocale'] : []),
     'version', 'kind', 'portable', 'projectId', 'workId', 'promptTemplateHash',
     'existingContextManifestHash', 'existingContextHash', 'originalLocations',
     'originalLocationsHash', 'chapterSourceHash', 'chunks', 'planHash',
@@ -557,7 +567,7 @@ async function verifyCurrentPlan(scope: WorkspaceScope, plan: LocationExtraction
   if (plan.projectId !== scope.projectId || plan.workId !== scope.workId) throw new SfProjectCopyError("/source_c9042aa3b9efa56c3371e7c3", '地点提取计划与当前 Work 不匹配。')
   let current: PreparedSourcesV1
   try {
-    current = await prepareSources(scope)
+    current = await prepareSources(scope, plan.instructionLocale ?? 'zh-CN')
   } catch {
     throw new SfProjectCopyError("/source_5a905857f95e74a5ac13eeab", '已写正文、已有地点或提示词模板已变化，请重新提取。')
   }
@@ -600,7 +610,7 @@ async function continueExtraction(input: {
     }
     const discoveredNames = progress.found.map(location => location.name)
     const messages = buildLocationExtractPromptFromContext(
-      chunkText, input.prepared.existingContext.text, discoveredNames,
+      chunkText, input.prepared.existingContext.text, discoveredNames, input.prepared.locale,
     )
     const promptInputHash = await hashCanonicalValue({
       promptTemplateHash: progress.plan.promptTemplateHash,
@@ -629,7 +639,7 @@ async function continueExtraction(input: {
     })
     let parsed: ExtractedLocation[]
     try {
-      parsed = parseLocations(raw)
+      parsed = parseLocations(raw, input.prepared.locale)
     } catch (error) {
       snapshot = await append(input.scope, snapshot, 'step.failed', {
         stepId: LOCATION_EXTRACTION_STEP_ID_V1, attempt: 1,
@@ -688,10 +698,10 @@ export async function generateLocationExtractionCandidateV1(input: {
   runAI?: RunAI
   onDurableBoundary?: (boundary: LocationExtractionBoundaryV1, snapshot: AgentRunSnapshotV1, callIndex: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: LocationExtractionCandidateV1 }> {
-  const prepared = await prepareSources(input.scope)
+  const prepared = await prepareSources(input.scope, getLang())
   let snapshot = await createAgentRunV1({
     scope: input.scope, worldGroupId: null,
-    contract: contract(input.scope, prepared.callCount),
+    contract: contract(input.scope, prepared.callCount, prepared.locale),
   })
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: LOCATION_EXTRACTION_STEP_ID_V1 })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: LOCATION_EXTRACTION_STEP_ID_V1, attempt: 1 })
@@ -844,7 +854,7 @@ async function adoptionFreshness(input: {
 }> {
   let upstreamFresh = false
   try {
-    const current = await prepareSources(input.scope)
+    const current = await prepareSources(input.scope, input.candidate.plan.instructionLocale ?? 'zh-CN')
     upstreamFresh = current.promptTemplateHash === input.candidate.plan.promptTemplateHash
       && current.chapterSourceHash === input.candidate.plan.chapterSourceHash
   } catch {

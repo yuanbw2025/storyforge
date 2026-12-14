@@ -1,3 +1,7 @@
+import { getLang, type LangCode } from '../../../i18n'
+import { isLangCode } from '../../../i18n/catalog'
+import { prepareBuiltinPromptLocale } from '../../../i18n/builtin-prompts'
+import { projectCopyTranslator } from '../../../i18n/project-copy'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../finite-budget'
@@ -67,6 +71,7 @@ interface StoryTimelineExtractionPlanV1 {
   portable: false
   projectId: number
   workId: number
+  instructionLocale?: LangCode
   promptTemplateHash: string
   originalTimeline: StableTimelineRowV1[]
   originalTimelineHash: string
@@ -155,6 +160,7 @@ export type StoryTimelineExtractionAdoptionBoundaryV1 =
   | 'verification.accepted'
 
 interface PreparedStoryTimelineSourcesV1 {
+  locale: LangCode
   promptTemplateHash: string
   originalTimeline: StableTimelineRowV1[]
   originalTimelineHash: string
@@ -265,7 +271,8 @@ async function hashAssembly(assembled: Awaited<ReturnType<typeof assembleContext
   })
 }
 
-async function prepareSources(scope: WorkspaceScope): Promise<PreparedStoryTimelineSourcesV1> {
+async function prepareSources(scope: WorkspaceScope, locale: LangCode): Promise<PreparedStoryTimelineSourcesV1> {
+  await prepareBuiltinPromptLocale(locale)
   const [chapterRows, timelineRows] = await Promise.all([
     readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' }),
     readOwnedRows<any>(scope, 'storyTimelineEvents', { owner: 'work' }),
@@ -274,7 +281,7 @@ async function prepareSources(scope: WorkspaceScope): Promise<PreparedStoryTimel
   for (const chapter of [...chapterRows].sort((left, right) => left.order - right.order)) {
     if (chapter.id == null) continue
     const assembled = await assembleContext({
-      projectId: scope.projectId, scope, chapterId: chapter.id,
+      projectId: scope.projectId, scope, locale, chapterId: chapter.id,
       sourceKeys: ['chapterContent'], inputBudgetMaxTokens: 100_000,
     })
     if (!assembled.included.includes('chapterContent') || assembled.text.trim().length <= 50) continue
@@ -282,9 +289,9 @@ async function prepareSources(scope: WorkspaceScope): Promise<PreparedStoryTimel
     if (chunks.length) chapters.push({ chapter: chapter as Chapter & { id: number }, assembled, chunks })
   }
   const callCount = chapters.reduce((sum, entry) => sum + entry.chunks.length, 0)
-  if (!callCount) throw new ExtractionEvidenceStaleError('还没有可提取的已写正文。')
+  if (!callCount) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_ef985897bb3a6e3844e39d13', '还没有可提取的已写正文。'))
   if (callCount > MAX_MODEL_CALLS) {
-    throw new ExtractionEvidenceStaleError(`当前正文需要 ${callCount} 个年表提取分块，超过单次上限 ${MAX_MODEL_CALLS}。`)
+    throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_b99951d8246e530574e563db', `当前正文需要 ${callCount} 个年表提取分块，超过单次上限 ${MAX_MODEL_CALLS}。`, { p0: callCount, p1: MAX_MODEL_CALLS }))
   }
   const originalTimeline = stableTimeline(timelineRows)
   const targetChapterIds = chapters.map(entry => entry.chapter.id)
@@ -296,7 +303,8 @@ async function prepareSources(scope: WorkspaceScope): Promise<PreparedStoryTimel
     chunkHashes: await Promise.all(entry.chunks.map(chunk => hashCanonicalValue(chunk))),
   }))))
   return {
-    promptTemplateHash: await hashCanonicalValue(readStoryTimelinePromptTemplateSnapshotV1()),
+    locale,
+    promptTemplateHash: await hashCanonicalValue(readStoryTimelinePromptTemplateSnapshotV1(locale)),
     originalTimeline,
     originalTimelineHash: await hashCanonicalValue(originalTimeline),
     chapterSourceHash,
@@ -344,6 +352,7 @@ async function createPlan(input: {
     portable: false as const,
     projectId: input.scope.projectId,
     workId: input.scope.workId,
+    instructionLocale: input.prepared.locale,
     promptTemplateHash: input.prepared.promptTemplateHash,
     originalTimeline: input.prepared.originalTimeline,
     originalTimelineHash: input.prepared.originalTimelineHash,
@@ -354,11 +363,11 @@ async function createPlan(input: {
   return { snapshot, plan: { ...body, planHash: await hashCanonicalValue(body) } }
 }
 
-function contract(scope: WorkspaceScope, maxModelCalls: number) {
+function contract(scope: WorkspaceScope, maxModelCalls: number, locale: LangCode) {
   const skill = getAgentSkillV1('prose.story-timeline-extraction', 'prose')
   return {
     version: 1 as const,
-    objective: '从当前 Work 的已写正文提取可确认的故事进程年表',
+    objective: projectCopyTranslator(locale).text('/source_7f80b1112e53438e9534b17c'),
     workflowKind: 'long-running-resumable' as const,
     scope: { projectId: scope.projectId, worldGroupId: null },
     permissions: {
@@ -421,6 +430,7 @@ async function parsePlan(value: unknown): Promise<StoryTimelineExtractionPlanV1>
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_f1e2ee7e8e79686325677ba3", '故事年表提取计划无效。')
   const row = value as Record<string, any>
   assertExactKeys(row, [
+    ...(isLangCode(row.instructionLocale) ? ['instructionLocale'] : []),
     'version', 'kind', 'portable', 'projectId', 'workId', 'promptTemplateHash',
     'originalTimeline', 'originalTimelineHash', 'chapterSourceHash',
     'targetChapterIds', 'chunks', 'planHash',
@@ -701,9 +711,9 @@ async function verifyCurrentPlan(
   plan: StoryTimelineExtractionPlanV1,
   options: { requireTimelineBaseline: boolean } = { requireTimelineBaseline: true },
 ): Promise<PreparedStoryTimelineSourcesV1> {
-  if (plan.projectId !== scope.projectId || plan.workId !== scope.workId) throw new ExtractionEvidenceStaleError('故事年表提取计划与当前 Work 不匹配。')
-  const current = await prepareSources(scope).catch(error => {
-    if (error instanceof ExtractionEvidenceStaleError) throw new ExtractionEvidenceStaleError('正文、故事年表基线或提示词模板已变化，请重新提取。')
+  if (plan.projectId !== scope.projectId || plan.workId !== scope.workId) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_dae5b4d587dbc4d53a3181a6', '故事年表提取计划与当前 Work 不匹配。'))
+  const current = await prepareSources(scope, plan.instructionLocale ?? 'zh-CN').catch(error => {
+    if (error instanceof ExtractionEvidenceStaleError) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_8c1effb98846331b5866a552', '正文、故事年表基线或提示词模板已变化，请重新提取。'))
     throw error
   })
   if (
@@ -712,7 +722,7 @@ async function verifyCurrentPlan(
     || current.callCount !== plan.chunks.length
     || !sameValue(current.targetChapterIds, plan.targetChapterIds)
     || (options.requireTimelineBaseline && current.originalTimelineHash !== plan.originalTimelineHash)
-  ) throw new ExtractionEvidenceStaleError('正文、故事年表基线或提示词模板已变化，请重新提取。')
+  ) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_8c1effb98846331b5866a552', '正文、故事年表基线或提示词模板已变化，请重新提取。'))
   return current
 }
 
@@ -745,7 +755,7 @@ async function continueExtraction(input: {
       throw new SfProjectCopyError("/source_743b970bc27698492bb4c848", '故事年表提取分块无法重绑，Run 已暂停。')
     }
     const previousForChapter = chapterFound.get(chunk.chapterId) ?? []
-    const messages = buildStoryTimelinePrompt(chunk.chapterTitle, chunkText)
+    const messages = buildStoryTimelinePrompt(chunk.chapterTitle, chunkText, input.prepared.locale)
     const promptInputHash = await hashCanonicalValue({
       promptTemplateHash: progress.plan.promptTemplateHash,
       chunkHash: chunk.chunkHash,
@@ -840,11 +850,11 @@ export async function generateStoryTimelineExtractionCandidateV1(input: {
   runAI?: RunAI
   onDurableBoundary?: (boundary: StoryTimelineExtractionBoundaryV1, snapshot: AgentRunSnapshotV1, callIndex: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: StoryTimelineExtractionCandidateV1 }> {
-  const prepared = await prepareSources(input.scope)
+  const prepared = await prepareSources(input.scope, getLang())
   let snapshot = await createAgentRunV1({
     scope: input.scope,
     worldGroupId: null,
-    contract: contract(input.scope, prepared.callCount),
+    contract: contract(input.scope, prepared.callCount, prepared.locale),
   })
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: STORY_TIMELINE_EXTRACTION_STEP_ID_V1 })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: STORY_TIMELINE_EXTRACTION_STEP_ID_V1, attempt: 1 })
@@ -1136,7 +1146,7 @@ export async function adoptStoryTimelineExtractionCandidateV1(input: {
       await withExtractionSourceTransactionV1(tables, verifySources, async () => {
         const inspected = await inspectAdoptionState({ scope: input.scope, progress })
         if (!inspected.fresh) {
-          throw new ExtractionEvidenceStaleError(`故事年表正式状态与冻结进度不一致：${inspected.reason ?? 'unknown'}。`)
+          throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_9380ae9d723dfcafc71bfa81', `故事年表正式状态与冻结进度不一致：${inspected.reason ?? 'unknown'}。`, { p0: inspected.reason ?? 'unknown' }))
         }
         if (!inspected.nextAlreadyApplied) {
           const result = await replaceAdoptedCollection({
@@ -1150,7 +1160,7 @@ export async function adoptStoryTimelineExtractionCandidateV1(input: {
         }
         const current = stableTimeline(await readOwnedRows<any>(input.scope, 'storyTimelineEvents', { owner: 'work' }))
         if (!sameValue(formalRowsFromStable(current, formal.chapterId), formal.rows)) {
-          throw new ExtractionEvidenceStaleError('故事年表章节替换后与冻结意图不一致。')
+          throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_4d9ca8d3ec68e8e0c78b4c66', '故事年表章节替换后与冻结意图不一致。'))
         }
       })
     } catch (error) {
@@ -1177,7 +1187,7 @@ export async function adoptStoryTimelineExtractionCandidateV1(input: {
   try {
     terminal = await withExtractionSourceTransactionV1(tables, verifySources, async () => {
       const formal = await allFormalState({ scope: input.scope, progress: finalProgress })
-      if (!formal.fresh) throw new ExtractionEvidenceStaleError('故事年表正式状态在终验前已变化。')
+      if (!formal.fresh) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_f43b6725e7271b62ff0de82c', '故事年表正式状态在终验前已变化。'))
       return formal
     })
   } catch (error) {
@@ -1187,7 +1197,7 @@ export async function adoptStoryTimelineExtractionCandidateV1(input: {
   const adoptionHash = await hashCanonicalValue({ intentHash: adoption.intentHash, formalState: terminal.rows })
   if (committedHash && committedHash !== adoptionHash) {
     return stopStaleAdoption(input.scope, snapshot, candidate, finalProgress,
-      new ExtractionEvidenceStaleError('故事年表正式记录与已提交的采纳证据不同。'))
+      new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_fb7364bafc4f68b3192554f5', '故事年表正式记录与已提交的采纳证据不同。')))
   }
   if (!committedHash) {
     snapshot = await append(input.scope, snapshot, 'adoption.committed', {
@@ -1232,7 +1242,7 @@ export async function adoptStoryTimelineExtractionCandidateV1(input: {
       scope: input.scope, snapshot, tables, verifySources, receiptHash: receipt.receiptHash,
       verifyPostState: async () => {
         const formal = await allFormalState({ scope: input.scope, progress: finalProgress })
-        if (!formal.fresh || !sameValue(formal.rows, terminal.rows)) throw new ExtractionEvidenceStaleError('故事年表正式状态在签发回执前已变化。')
+        if (!formal.fresh || !sameValue(formal.rows, terminal.rows)) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_bd2803cb81ebd9eb8eba4fba', '故事年表正式状态在签发回执前已变化。'))
       },
     })
   } catch (error) {

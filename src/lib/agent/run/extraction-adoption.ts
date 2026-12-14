@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError, ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../../db/schema'
 import type { WorkspaceScope } from '../../types'
@@ -9,7 +9,7 @@ import {
 } from './event-store'
 import { hashCanonicalValue } from './hash'
 
-export class ExtractionEvidenceStaleError extends Error {}
+export class ExtractionEvidenceStaleError extends ProjectCopyDiagnosticError {}
 
 const transactionHashTails = new WeakMap<Transaction, Promise<string>>()
 

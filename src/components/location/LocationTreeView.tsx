@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import { useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 /**
@@ -48,6 +49,7 @@ interface Props {
 }
 
 export default function LocationTreeView({ tree: treeData, onSelect }: Props) {
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const { containerRef, svgSize } = useLocationTreeSize()
@@ -66,7 +68,7 @@ export default function LocationTreeView({ tree: treeData, onSelect }: Props) {
       try { tags = readLocationRecordTagsV1(node) }
       catch (error) {
         if (!(error instanceof LocationTagsParseError)) throw error
-        tagIssue = error.message
+        tagIssue = error.formatNative(lang)
       }
       // The forest cuts only display edges. Preserve the stored parent field
       // for explicit repair; chart edges follow the actual acyclic traversal.
@@ -76,7 +78,7 @@ export default function LocationTreeView({ tree: treeData, onSelect }: Props) {
       }
     }
     return result
-  }, [treeData])
+  }, [treeData, lang])
 
   const treeLayout = useMemo(() => {
     if (flatNodes.length === 0) return null

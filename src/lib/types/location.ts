@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { NarrativeDomainMetadataV1, NarrativeDomainFieldsV1 } from './narrative-domain'
 import type { RagDocumentMetadata } from './rag-library'
 
@@ -30,30 +31,30 @@ export type LocationTag = TerrainTag | PlaceTag
 export const ALL_LOCATION_TAGS: readonly LocationTag[] = [...TERRAIN_TAGS, ...PLACE_TAGS]
 
 /** A bad persisted value remains available for explicit author repair. */
-export class LocationTagsParseError extends Error {
-  constructor(message: string) {
-    super(`tags：${message}`)
+export class LocationTagsParseError extends ProjectCopyDiagnosticError {
+  constructor(readonly reason: ProjectCopyText) {
+    super(reason, 'tags：')
     this.name = 'LocationTagsParseError'
   }
 }
 
 /** Shared domain shape for model arrays and decoded storage; never rewrites it. */
 export function parseLocationTagsV1(value: unknown): LocationTag[] {
-  if (!Array.isArray(value)) throw new LocationTagsParseError('必须是地点标签数组。')
+  if (!Array.isArray(value)) throw new LocationTagsParseError(new ProjectCopyText('/source_c33eeb8aa91c4906a49b5003', '必须是地点标签数组。'))
   const allowed = new Set<string>(ALL_LOCATION_TAGS)
   for (const tag of value) if (typeof tag !== 'string' || !allowed.has(tag)) {
-    throw new LocationTagsParseError('包含非字符串或未登记标签。')
+    throw new LocationTagsParseError(new ProjectCopyText('/source_6f8ba2f16038fce3272d71b2', '包含非字符串或未登记标签。'))
   }
-  if (new Set(value).size !== value.length) throw new LocationTagsParseError('标签重复。')
+  if (new Set(value).size !== value.length) throw new LocationTagsParseError(new ProjectCopyText('/source_852e2d1ff49e2b60cae04d8d', '标签重复。'))
   return [...value] as LocationTag[]
 }
 
 /** Stored/portable tags are an exact JSON string, including the valid empty []. */
 export function readLocationTagsV1(value: unknown): LocationTag[] {
-  if (typeof value !== 'string') throw new LocationTagsParseError('存储值必须是 JSON 字符串。')
+  if (typeof value !== 'string') throw new LocationTagsParseError(new ProjectCopyText('/source_a199b752465809df6bf898b4', '存储值必须是 JSON 字符串。'))
   let decoded: unknown
   try { decoded = JSON.parse(value) }
-  catch { throw new LocationTagsParseError('不是有效 JSON，原值已保留。') }
+  catch { throw new LocationTagsParseError(new ProjectCopyText('/source_400d1e16ce2c76b2357b6987', '不是有效 JSON，原值已保留。')) }
   return parseLocationTagsV1(decoded)
 }
 
