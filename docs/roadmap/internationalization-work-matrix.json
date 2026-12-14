@@ -15997,8 +15997,14 @@
     },
     "applicationVerification": {
       "date": "2026-12-14",
-      "code": "90de40dad",
+      "code": "096377fd1",
       "integratedApplicationCases": [
+        {"code":"1b36714a9","scope":"条件报错中的权限、额度、生成、审校和采用说明","checks":["tests/regression/R-WORK-COVER-dispatch.test.ts","tests/regression/R-HARNESS30-story-arc-agent.test.ts"]},
+        {"code":"01e46ded8","scope":"通用创作预览里的行动条件、默认原因与校验详情","checks":["tests/regression/R-TEXTADV2-foundation.test.ts","tests/regression/R-SFQA109-adventure-dice-admission.test.ts"]},
+        {"code":"e7d4b576f","scope":"从普通设置启动英文长篇计划和章节生成，切换至德语后继续原任务","checks":["tests/regression/R-LONGFORM-one-click-draft.test.ts","tests/regression/R-LONGFORM-million-word-book.test.ts"]},
+        {"code":"1f47e3443","scope":"章纲审校未保存时分别保留返回原因、显示软件默认说明","checks":["tests/regression/R-LONGFORM-ui-integration-safety.test.ts"]},
+        {"code":"1307c460a","scope":"创作入口的按钮动作随语言切换，原名取自首页同一个字段","checks":["tests/regression/R-BUG030-open-world-layout.test.tsx"]},
+        {"code":"096377fd1","scope":"章节整理恢复提醒保留具体原因，切换语言不改变选择或写回","checks":["tests/regression/R-LONGFORM-organization-ui.test.tsx"]},
         {"code":"f888b89ec","scope":"文风校准请求中的改稿对照与作者反馈","checks":["tests/regression/R-FB5-style-calibration-ui.test.tsx","tests/regression/R-I18N-style-learning.test.ts","tests/regression/R-I18N-shared-authoring-context.test.ts"]},
         {"code":"1c6c108f1","scope":"导入确认中的同名说明、内置分类路径和字段名称","checks":["tests/regression/R-AUDIT6-import-views.test.tsx","tests/regression/R-WORLD1-codex-import-classification.test.ts"]},
         {"code":"4d8a37ebd","scope":"通用跑团方案的固定说明、向导默认值及模型请求中的规则名称","checks":["tests/regression/R-I18N-product-executor.test.ts","tests/regression/R-I18N-ttrpg-default-copy.test.tsx","tests/regression/R-I18N-builtin-ttrpg-rules.test.tsx"]},
@@ -16113,7 +16119,7 @@
         ]
       },
       "canonicalChecks": {
-        "commit": "7e1a507c2",
+        "commit": "e77a80f3a",
         "sourceSites": 5050,
         "masterRefresh": "140316a56",
         "consumers": 125,
