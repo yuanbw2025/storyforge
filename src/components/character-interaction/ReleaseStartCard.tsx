@@ -1,3 +1,5 @@
+import { useTranslation } from '../../i18n'
+import { projectUiMessageText } from '../../i18n/project-message-state'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -12,6 +14,7 @@ export default function ReleaseStartCard({item, disabled, onStart}: {
   item: CharacterInteractionLibraryItem; disabled: boolean
   onStart: (sceneKey: string, participantKey?: string) => void
 }) {
+  const { lang } = useTranslation()
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -23,7 +26,7 @@ export default function ReleaseStartCard({item, disabled, onStart}: {
   return <article className="rounded border border-border bg-bg-base p-3" aria-label={sfProjectCopy2.text("/source_394986b350fd66c7e1b4826f", {p0: (`${(preview?.title ?? item.release.label)}`), p1: (`${(item.release.version)}`)})}>
     <strong className="block text-sm">{preview?.title ?? item.release.label}</strong>
     <span className="mt-1 block text-xs text-text-muted"><SfProjectMessage id="/source_0b7784629f4d4572461be023" params={{p0: (item.release.version)}} /></span>
-    {item.error && <p className="mt-2 text-xs text-danger">{item.error}</p>}
+    {item.error && <p className="mt-2 text-xs text-danger">{projectUiMessageText(item.error, lang)}</p>}
     {preview && <div className="mt-3 space-y-3 text-sm">
       <p className="whitespace-pre-wrap break-words">{preview.description}</p>
       <ExperienceInfo value={item.manifest?.interaction.chatExperienceInfo}/>

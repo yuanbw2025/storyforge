@@ -9,7 +9,7 @@ import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectC
 import {useEffect, useRef, useState} from 'react'
 import type {WorkspaceScope} from '../../lib/types'
 import {CHAT_EXPERIENCE_FILE_LIMIT, previewChatExperiencePackageV1, installChatExperiencePackageV1,
-  exportChatExperiencePackageV1, type ChatExperiencePackagePreviewV1} from '../../lib/character-interaction/experience-package'
+  exportChatExperiencePackageV1, chatPackageKindCopy, packageIntegrityIssue, type ChatExperiencePackagePreviewV1} from '../../lib/character-interaction/experience-package'
 import {downloadTextFile} from '../../lib/export/text-export'
 import ExperienceInfo from './ExperienceInfo'
 
@@ -18,11 +18,11 @@ function Summary({value}: {value: ChatExperiencePackagePreviewV1['summary']}) {
  const sfDisplayCopy=useSfDisplayCopy()
 const triggerNames: Record<string, string> = {'scene-start': sfDisplayCopy.text("/source_9b2631033e6eae6af658ebc9"), 'player-response': sfDisplayCopy.text("/source_e540078a7fb997ede0de4e3c"), continue: sfDisplayCopy.text("/source_0ac630d4047f61eb2317b03c"), return: sfDisplayCopy.text("/source_6e6032680b03ce50819b5bb8"), 'player-seed': sfDisplayCopy.text("/source_b4a03f195510e3999c34b369")}
 
-  useSfHelperLocale()
+  const { lang } = useSfHelperLocale()
 
   return <div className="space-y-2">
     <ExperienceInfo value={value.experienceInfo}/>
-    <p><SfProjectMessage id="/source_7e696b3680e3999aded309b1" params={{p0: (value.kind), p1: (value.actors.map(actor => actor.name).join('、'))}} /></p>
+    <p><SfProjectMessage id="/source_7e696b3680e3999aded309b1" params={{p0: (chatPackageKindCopy(value)?.formatNative(lang) ?? value.kind), p1: (value.actors.map(actor => actor.name).join('、'))}} /></p>
     <p><SfProjectMessage id="/source_e93c4975cee62eb30850c504" params={{p0: (value.opening.scenes.map(scene => scene.title).join('、'))}} /></p>
     {value.opening.persona && <p><SfProjectMessage id="/source_d2fdf813027a2f0c2b96dcd4" params={{p0: (value.opening.persona.name), p1: (value.opening.persona.description)}} /></p>}
     {value.maxActions > 0 && <p><SfProjectMessage id="/source_6399b565035ae4ae4923ee40" params={{p0: (value.triggers.map(trigger => triggerNames[trigger]).join('、') || getSfHelperCopy().text("/source_3cffa9757b693b528a5eccc0")), p1: (value.maxActions), p2: (value.newSituations ? getSfHelperCopy().text("/source_226af394a450ffce7a49a4ec") : getSfHelperCopy().text("/source_22a8c81a312f86ef491f5ec7"))}} /></p>}
@@ -38,6 +38,7 @@ export default function ExperiencePackages({scope, disabled, releases, onInstall
   onInstalled: () => Promise<void>
 }) {
   const sfProjectCopy = useSfProjectCopy()
+  const { lang } = useSfHelperLocale()
 
   const [preview, setPreview] = useState<ChatExperiencePackagePreviewV1 | null>(null)
   const [busy, setBusy] = useState(false), [error, setError] = useSfProjectMessageState(''), [notice, setNotice] = useSfProjectMessageState('')
@@ -84,7 +85,7 @@ export default function ExperiencePackages({scope, disabled, releases, onInstall
         <p><SfProjectMessage id="/source_cca3ede9a97f0bcd9d0a18ed" /></p>
         {preview.existing.map(item => <section key={item.releaseId} className="my-3 rounded border border-border p-2">
           <h4><SfProjectMessage id="/source_4a7eed4c1dccd06389cf0ef4" params={{p0: (item.localVersion), p1: (item.error ? getSfHelperCopy().text("/source_eb36c86a6059ae16072b802b") : item.sameContent ? getSfHelperCopy().text("/source_f7cf4b1ccbe9c9ad52573c4e") : item.localVersion === preview.releaseVersion ? getSfHelperCopy().text("/source_2329d2fb64de6852f25fc257") : getSfHelperCopy().text("/source_e1d416930f6ab5caee54a1dd"))}} /></h4>
-          {item.error && <p>{item.error}</p>}{item.summary && <Summary value={item.summary}/>}<p className="break-all text-xs"><SfProjectMessage id="/source_1cdc898cb4be30deab5154b4" params={{p0: (item.releaseHash)}} /></p>
+          {item.error && <p>{item.error === packageIntegrityIssue.original ? packageIntegrityIssue.formatNative(lang) : item.error}</p>}{item.summary && <Summary value={item.summary}/>}<p className="break-all text-xs"><SfProjectMessage id="/source_1cdc898cb4be30deab5154b4" params={{p0: (item.releaseHash)}} /></p>
         </section>)}
       </details>}
       <p className="break-all text-xs"><SfProjectMessage id="/source_b49c54456197e68c7e7ef568" params={{p0: (preview.bundleHash)}} /></p>

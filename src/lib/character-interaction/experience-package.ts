@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import {db} from '../db/schema'
 import {resolveScope, assertRecordInScope} from '../workspace/scope'
 import {assertProductReleaseUnchanged, parseInteractionProductReleaseManifest} from '../product/releases'
@@ -19,12 +19,22 @@ export interface ChatExperiencePackagePreviewV1 {
 }
 const previews = new WeakMap<ChatExperiencePackagePreviewV1, {scope: WorkspaceScope; bundle: ProductDistributionBundleV2; fingerprint: string}>()
 
+// The preview fingerprint includes these original strings. Format them only at display time.
+const story = new ProjectCopyText('/source_f9745f42fab109b41af500a5', '剧情互动')
+const casual = new ProjectCopyText('/source_a47810ff83aaa3199fc949b0', '轻松伴聊')
+const standard = new ProjectCopyText('/source_e4bf7df95192432d33b5a2c1', '普通互动')
+export const packageIntegrityIssue = new ProjectCopyText('/source_d24369edbf9c3fe4c59ab889', '这个本地版本未通过完整性检查；安装不会覆盖它或它的存档')
+
+export function chatPackageKindCopy(summary: Summary) {
+  return [story, casual, standard].find(kind => kind.original === summary.kind)
+}
+
 function describe(pkg: CharacterInteractionProductRuntimePackageV1) {
   const narrative = pkg.interaction.chatNarrative, permissions = narrative?.permissions
   return {
     opening: chatReleasePreviewV1(pkg),
     experienceInfo: pkg.interaction.chatExperienceInfo ?? null,
-    kind: narrative ? permissions!.mode === 'story' ? '剧情互动' : '轻松伴聊' : '普通互动',
+    kind: narrative ? permissions!.mode === 'story' ? story.original : casual.original : standard.original,
     actors: pkg.interaction.profiles.map(profile => ({key: profile.characterKey, name: profile.name})),
     media: (pkg.presentation?.assets ?? []).map(asset => ({name: asset.name, kind: asset.kind, license: asset.license, bytes: asset.byteSize})),
     credits: pkg.interaction.chatCardCredits?.characters.map(credit => ({
@@ -69,7 +79,7 @@ export async function previewChatExperiencePackageV1(input: {scope: WorkspaceSco
       }
       summary = describe(parseInteractionProductReleaseManifest(verified.manifestJson))
     }
-    catch {error = '这个本地版本未通过完整性检查；安装不会覆盖它或它的存档'}
+    catch {error = packageIntegrityIssue.original}
     existing.push({releaseId: row.id!, localVersion: row.version, releaseHash: row.contentHash, sameContent: row.contentHash === bundle.productRelease.contentHash, summary, error})
   }
   const preview = {title: pkg.definition.title, description: pkg.definition.description, bundleHash: bundle.bundleHash,

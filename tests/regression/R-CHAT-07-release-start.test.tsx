@@ -1,3 +1,5 @@
+import {changeLanguage} from '../../src/i18n'
+import {ProjectCopyError} from '../../src/i18n/project-copy-value'
 import {afterEach, beforeEach, expect, it, vi} from 'vitest'
 import {createElement, act} from 'react'
 import {createRoot, type Root} from 'react-dom/client'
@@ -21,6 +23,22 @@ async function library() {
   await store.getState().load(f.scope, null)
   return {f, item: store.getState().releases[0]}
 }
+
+it('displays the current language for a failed release without retrying or hiding its label', async () => {
+  const {item} = await library()
+  const error = new ProjectCopyError('/source_8c085be5dabe10c3338af9bd', '体验包为空或超过 384 MiB')
+  const onStart = vi.fn()
+  await act(async () => root.render(createElement(ReleaseStartCard, {item: {...item, error}, disabled: false, onStart})))
+  try {
+    for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+      await act(async () => { await changeLanguage(locale) })
+      expect(host.textContent).toContain(error.formatNative(locale))
+      expect(host.textContent).toContain(item.release.label)
+      expect(host.querySelector('button')?.disabled).toBe(true)
+    }
+    expect(onStart).not.toHaveBeenCalled()
+  } finally { await act(async () => { await changeLanguage('zh-CN') }) }
+})
 
 it('displays external card attribution as release information without replacing the player opening', async () => {
   const {item} = await library(), manifest = structuredClone(item.manifest!), profile = manifest.interaction.profiles[0]
