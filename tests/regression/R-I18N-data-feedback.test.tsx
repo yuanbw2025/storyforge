@@ -20,7 +20,7 @@ vi.mock('../../src/lib/export/json-export',async original=>({...await original<t
 const oldUrl=location.href,priorActEnvironment=Reflect.get(globalThis,'IS_REACT_ACT_ENVIRONMENT')
 let host:HTMLDivElement,root:ReturnType<typeof createRoot>,backup:ReturnType<typeof useBackupStore.getState>
 beforeAll(()=>{
-  Reflect.set(globalThis,'IS_REACT_ACT_ENVIRONMENT',true);history.replaceState(null,'','/?i18nPreview=1')
+  Reflect.set(globalThis,'IS_REACT_ACT_ENVIRONMENT',true);history.replaceState(null,'','/')
   vi.stubGlobal('fetch',vi.fn(()=>{throw Error('NO_NETWORK_OR_MODEL')}))
 })
 beforeEach(async()=>{

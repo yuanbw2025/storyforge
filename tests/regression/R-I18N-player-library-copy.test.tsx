@@ -30,7 +30,7 @@ const oldUrl = location.href, priorAct = Reflect.get(globalThis, 'IS_REACT_ACT_E
 const originalStore = useTextOpenWorldPlayerStore.getState()
 beforeAll(() => {
   Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
-  history.replaceState(null, '', '/?i18nPreview=1')
+  history.replaceState(null, '', '/')
   vi.stubGlobal('fetch', vi.fn(() => { throw Error('NO_NETWORK_OR_MODEL') }))
 })
 afterEach(async () => { useTextOpenWorldPlayerStore.setState(originalStore); await changeLanguage('zh-CN') })

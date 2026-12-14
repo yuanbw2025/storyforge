@@ -39,8 +39,7 @@ function userTemplates(): PromptTemplate[] {
   }))
 }
 beforeEach(async () => {
-  vi.stubEnv('DEV', true)
-  window.history.replaceState(null, '', '/?i18nPreview=1')
+  window.history.replaceState(null, '', '/')
   setLang('zh-CN')
   await db.delete(); await db.open()
   useWorkflowStore.setState({ workflows: [], loaded: false, initializationIssue: null })

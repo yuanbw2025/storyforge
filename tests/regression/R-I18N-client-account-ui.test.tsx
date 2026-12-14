@@ -13,10 +13,9 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 let host: HTMLDivElement, root: Root
 const session = { token: 'a'.repeat(43), userId: '36c67826-fcbb-43c7-9ad1-3b52ab709aa3', email: 'reader@example.test' }
 beforeEach(async () => {
-  vi.stubEnv('DEV', true)
   vi.stubEnv('VITE_STORYFORGE_ACCOUNT_TEST_BYPASS', '0')
   vi.stubEnv('VITE_STORYFORGE_ACCOUNTS_URL', 'https://accounts.example.test')
-  history.replaceState(null, '', '/?i18nPreview=1')
+  history.replaceState(null, '', '/')
   localStorage.clear(); sessionStorage.clear()
   await changeLanguage('en')
   await db.delete(); await db.open()
