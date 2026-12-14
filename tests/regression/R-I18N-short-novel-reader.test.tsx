@@ -5,6 +5,10 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import ShortNovelShowcase, { SHORT_NOVEL_SHOWCASES, type ShowcaseStory } from '../../src/components/short-novel/ShortNovelShowcase'
 import ShortNovelStudio from '../../src/components/short-novel/ShortNovelStudio'
 import { db } from '../../src/lib/db/schema'
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { exampleTranslatorV1 } from '../../src/i18n/examples'
+import ExampleLibrary, { ExampleShelf } from '../../src/components/examples/ExampleLibrary'
+import * as workspace from '../../src/lib/workspace/create-workspace'
 import { createWorkspace } from '../../src/lib/workspace/create-workspace'
 import { flushPendingEditsV1 } from '../../src/lib/authoring/pending-edit-coordinator'
 import { readShortAuthorDraft } from '../../src/lib/short-novel/author-drafts'
@@ -31,6 +35,46 @@ async function until(check: () => void) {
   } while (Date.now() <= deadline)
   check()
 }
+it('localizes the catalog, pending copy and failure in place without creating any workspace', async () => {
+  let reject!: (error: Error) => void
+  const create = vi.spyOn(workspace, 'createWorkspace').mockImplementation(() => new Promise<never>((_, fail) => { reject = fail }))
+  await act(async () => {
+    await changeLanguage('en')
+    root.render(<MemoryRouter><ExampleShelf /><ExampleLibrary kind="short" showNavigation /></MemoryRouter>)
+  })
+  await until(() => expect(host.querySelector('.short-showcase-card button')).toBeTruthy())
+  const tabs = host.querySelector('.example-tabs')!
+  const links = [...tabs.querySelectorAll('a')].map(link => link.href)
+  const names = () => [...host.querySelectorAll('.example-shelf h4')].map(node => node.textContent!.split(' · ').pop())
+  const originals = names()
+  expect(links).toHaveLength(8)
+  await act(async () => host.querySelector<HTMLButtonElement>('.short-showcase-card button')!.click())
+  const copy = host.querySelector<HTMLButtonElement>('.short-copy-button')!
+  await act(async () => copy.click())
+  await until(() => expect(create).toHaveBeenCalledTimes(1))
+  for (const locale of SUPPORTED_LOCALES) {
+    await act(async () => { await changeLanguage(locale) })
+    const t = exampleTranslatorV1(locale), action = shortNovelTranslatorV1(locale)
+    expect(tabs.getAttribute('aria-label')).toBe(t('categories'))
+    expect(host.querySelector('.example-shelf')?.getAttribute('aria-label')).toBe(t('shelfAria'))
+    expect(host.querySelector('.example-library')?.getAttribute('aria-label')).toBe(t('aria'))
+    expect(tabs.querySelector('[aria-current="page"]')?.textContent).toBe(t('shortTitle').split(' · ')[0])
+    expect([...tabs.querySelectorAll('a')].map(link => link.href)).toEqual(links)
+    expect(names().slice(0, -1)).toEqual(originals.slice(0, -1))
+    expect(copy.textContent).toBe(action('creating'))
+    expect(copy.disabled).toBe(true)
+    expect(host.querySelector('.short-showcase-modal button.icon')?.getAttribute('aria-label')).toBe(action('closeReader'))
+    if (locale !== 'zh-CN') expect(tabs.textContent).not.toMatch(/\p{Script=Han}/u)
+  }
+  await act(async () => reject(new Error('TEST_ONLY')))
+  expect(copy.disabled).toBe(false)
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe(exampleTranslatorV1('es')('failure'))
+  await act(async () => { await changeLanguage('fr') })
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe(exampleTranslatorV1('fr')('failure'))
+  expect(create).toHaveBeenCalledTimes(1)
+  expect(await db.works.count()).toBe(0)
+}, 30000)
+
 it('translates controls but reads and copies the original story with its metadata', async () => {
   const copies: ShowcaseStory[] = []
   await act(async () => { await changeLanguage('en'); root.render(<ShortNovelShowcase onCopy={story => copies.push(story)} />) })

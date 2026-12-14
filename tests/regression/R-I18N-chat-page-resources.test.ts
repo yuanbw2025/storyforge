@@ -1,6 +1,8 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { changeLanguage, getLang } from '../../src/i18n'
+import WorkflowGuide from '../../src/components/character-interaction/WorkflowGuide'
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import ChatReviewIssue from '../../src/components/character-interaction/ChatReviewIssue'
 import { chatOpeningCheckLabels, chatRoleTraitLabels, chatUpgradeBlockerLabels } from '../../src/i18n/chat-creation-labels'
 import { CHAT_ROLE_TRAIT_LABELS } from '../../src/lib/character-interaction/role-profile'
@@ -81,6 +83,42 @@ it('renders review notices in the active language while leaving original diagnos
     expect(original.split('<details')[1]).toContain('原始证据 {p0}')
     expect(renderToStaticMarkup(createElement(ChatReviewIssue, {issue:{...issue,code:'extension'}}))).toContain('原始证据 {p0}')
     expect(issue.message).toBe(message)
+  } finally { await changeLanguage(previous) }
+}, 30000)
+
+it('localizes all six next-step explanations without starting a chat task', async () => {
+  const previous = getLang()
+  const settings = createDefaultChatSettingsV3()
+  const configured = { ...settings, playerRole: 'Auteur', openingSituation: 'The station' }
+  const ready = {
+    ...configured,
+    characters: [{ sourceKey: 'one', voiceRules: '', privateKnowledge: '', initialTrust: 0 }],
+    sourceReview: { projectionHash: 'a'.repeat(64), classifications: [] },
+  }
+  const steps = [
+    [settings, false, false, false, 'chatPage99', 'chatPage100'],
+    [configured, false, false, false, 'chatPage101', 'chatPage102'],
+    [configured, true, false, false, 'chatPage103', 'chatPage104'],
+    [ready, true, false, false, 'chatPage105', 'chatPage106'],
+    [configured, true, true, false, 'chatPage97', 'chatPage98'],
+    [configured, true, true, true, 'chatPage92', 'chatPage96'],
+  ] as const
+  try {
+    for (const locale of SUPPORTED_LOCALES) {
+      await changeLanguage(locale)
+      for (const [plan, worldSelected, hasProduction, hasRelease, label, detail] of steps) {
+        const markup = renderToStaticMarkup(createElement(WorkflowGuide, {
+          page: 'overview', settings: plan, worldSelected, hasProduction, hasRelease, busy: false,
+          onNavigate: () => { throw new Error('Unexpected navigation') },
+        }))
+        const ui = document.createElement('div')
+        ui.innerHTML = markup
+        expect(ui.querySelector('button')?.textContent).toBe(text(locale, label))
+        expect(ui.textContent).toContain(text(locale, detail))
+        expect(ui.querySelector('section')?.getAttribute('aria-label')).toBe(text(locale, 'chatPage107'))
+        if (locale !== 'zh-CN') expect(ui.textContent).not.toMatch(/\p{Script=Han}/u)
+      }
+    }
   } finally { await changeLanguage(previous) }
 }, 30000)
 
