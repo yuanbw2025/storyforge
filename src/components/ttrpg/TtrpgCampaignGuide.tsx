@@ -1,3 +1,4 @@
+import { intentReasonText, intentStatusText } from '../../i18n/ttrpg-intent-receipt'
 import { getLang, useTranslation } from '../../i18n'
 import { formatProjectCopyText, ProjectCopyText as SfCampaignCopyText } from '../../i18n/project-copy-value'
 import { useProjectCopy as useSfDisplayCopy3 } from "../../i18n/project-copy-react"
@@ -226,13 +227,6 @@ const OUTCOME_LABELS: Record<string, string> = {
   "hard-success": sfDisplayCopy2.text("/source_3839f4e647558410772bfde9"),
   "extreme-success": sfDisplayCopy2.text("/source_a64be1a090d67b5365fbe8b9"),
   "critical-success": sfDisplayCopy2.text("/source_1552122217c6ebcce2a17c4b"),
-}
-const INTENT_TERMINAL_LABELS: Record<string, string> = {
-  "needs-clarification": sfDisplayCopy2.text("/source_5d471b10a67ab749fd3b690c"),
-  "rejected-illegal": sfDisplayCopy2.text("/source_07f5f4818efd785cdd5ef76a"),
-  interrupted: sfDisplayCopy2.text("/source_c75ac3987cae265a7fe3c132"),
-  "queued/deferred": sfDisplayCopy2.text("/source_183c24c79b3c5a457101e7fe"),
-  cancelled: sfDisplayCopy2.text("/source_7bb7be960491445b6fa033b1"),
 }
 
  const sfDisplayCopy=useSfDisplayCopy()
@@ -3390,9 +3384,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                     aria-live="polite"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <strong className="text-text-primary"><SfProjectMessage id="/source_88534a2017a505cda7898d74" params={{p0: (INTENT_TERMINAL_LABELS[
-                          latestProjectedIntentReceipt.terminalStatus
-                        ] ?? latestProjectedIntentReceipt.terminalStatus)}} /></strong>
+                      <strong className="text-text-primary"><SfProjectMessage id="/source_88534a2017a505cda7898d74" params={{p0: intentStatusText(lang, latestProjectedIntentReceipt.terminalStatus)}} /></strong>
                       <span className="font-mono text-[9px] text-text-muted">
                         {latestProjectedIntentReceipt.receiptKey}
                       </span>
@@ -3401,7 +3393,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                       “{latestProjectedIntentReceipt.rawInput}”
                     </p>
                     <p className="mt-2 leading-5 text-warning">
-                      {latestProjectedIntentReceipt.reason}
+                      {intentReasonText(lang, latestProjectedIntentReceipt)}
                     </p>
                     {latestProjectedIntentReceipt.suggestedActionKeys.length >
                       0 && (

@@ -1,3 +1,4 @@
+import { intentReasonText, intentStatusText } from '../../i18n/ttrpg-intent-receipt'
 import { useTranslation } from '../../i18n'
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
@@ -1057,8 +1058,8 @@ export default function TtrpgOnlineRoomPanel(props: {
                       key={receipt.receiptKey}
                       className="mt-2 rounded border border-warning/30 bg-warning/5 p-2 text-[10px]"
                     >
-                      <strong className="text-text-primary">{receipt.terminalStatus}</strong>
-                      <p className="mt-1 text-text-muted">{receipt.reason}</p>
+                      <strong className="text-text-primary">{intentStatusText(lang, receipt.terminalStatus)}</strong>
+                      <p className="mt-1 text-text-muted">{intentReasonText(lang, receipt)}</p>
                       {receipt.suggestedActionKeys.length > 0 && (
                         <p className="mt-1 text-text-muted"><SfProjectMessage id="/source_961dc5cd783a3351bccdd575" params={{p0: (receipt.suggestedActionKeys.join("、"))}} /></p>
                       )}

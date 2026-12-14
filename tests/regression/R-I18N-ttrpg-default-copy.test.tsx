@@ -1,3 +1,4 @@
+import { intentReasonText, intentStatusText } from '../../src/i18n/ttrpg-intent-receipt'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterAll, beforeAll, expect, it, vi } from 'vitest'
@@ -9,8 +10,34 @@ import { createDefaultTtrpgProductionWizardValueV2, toTtrpgProductionBriefDraftI
 import TtrpgProductionWizard from '../../src/components/ttrpg/TtrpgProductionWizard'
 
 const oldUrl = location.href, priorAct = Reflect.get(globalThis, 'IS_REACT_ACT_ENVIRONMENT')
-beforeAll(() => { history.replaceState(null, '', '/?i18nPreview=1'); Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true); vi.stubGlobal('fetch', vi.fn(() => { throw Error('NO_NETWORK_OR_MODEL') })) })
+beforeAll(() => { history.replaceState(null, '', '/'); Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true); vi.stubGlobal('fetch', vi.fn(() => { throw Error('NO_NETWORK_OR_MODEL') })) })
 afterAll(async () => { await changeLanguage('zh-CN'); history.replaceState(null, '', oldUrl); expect(fetch).not.toHaveBeenCalled(); vi.unstubAllGlobals(); if (priorAct === undefined) Reflect.deleteProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT'); else Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', priorAct) })
+
+it('localizes the same action receipt in local and online tables, keeping names, instructions and original reasons', async () => {
+  const custom = '资源 {p0} / Night'
+  const receipt = { terminalStatus: 'rejected-illegal' as const,
+    reason: `行动前置条件未满足：${custom} 必须至少为 5，当前为 2。`, rawInput: '作者提交 / user text' }
+  const original = structuredClone(receipt)
+  const exhausted = { ...receipt, reason: '次数已耗尽；下一轮或短休恢复。本次没有掷骰、消耗或重复奖励。' }
+  const clarification = { terminalStatus: 'needs-clarification' as const, reason: '请指定当前场景中的另一名合法目标。' }
+  const results = new Set<string>()
+  for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+    await changeLanguage(locale)
+    const status = intentStatusText(locale, receipt.terminalStatus)
+    const text = intentReasonText(locale, receipt)
+    expect(text).toContain(custom)
+    expect(text).toContain('5')
+    expect(text).toContain('2')
+    expect(status).not.toBe(receipt.terminalStatus)
+    const details = status + text.replace(custom, '') + intentReasonText(locale, exhausted) + intentReasonText(locale, clarification)
+    if (locale !== 'zh-CN') expect(details).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+    results.add(details)
+    expect(intentReasonText(locale, { ...receipt, reason: custom })).toBe(custom)
+    expect(intentReasonText(locale, { ...receipt, terminalStatus: 'cancelled' })).toBe(receipt.reason)
+  }
+  expect(results.size).toBe(6)
+  expect(receipt).toEqual(original)
+})
 
 it('reads all six default and brief resource columns while retaining compiler identities and legacy defaults', async () => {
   const legacy = defaultTtrpgSettings()
