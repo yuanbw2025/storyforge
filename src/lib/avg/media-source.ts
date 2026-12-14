@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
@@ -132,6 +134,25 @@ export async function freezeAvgVisualPlanningScopeV1(value: Omit<AvgVisualPlanni
   return scope
 }
 
+/** The immutable compiler uses the original representation. The image request
+ * uses these same verified fields and the language captured at Start. */
+export function avgPlannedImagePromptV1(style: AvgVisualBibleV1['style'], subject: AvgVisualBibleV1['subjects'][number],
+  brief: AvgMediaBriefV1, output: AvgMediaBriefV1['outputs'][number], locale?: LangCode) {
+  const separator = !locale || locale === 'zh-CN' ? '；' : '; '
+  const palette = style.palette.join(separator)
+  const allowed = subject.allowedChanges.join(separator)
+  return [
+    formatProjectCopyText(locale, '/source_8272ccffd1e635e36bf8a1ef', `媒介：${style.medium}`, {p0:style.medium}),
+    formatProjectCopyText(locale, '/source_4fb7ae983f692a1cf10d50bc', `绘制：${style.rendering}`, {p0:style.rendering}),
+    formatProjectCopyText(locale, '/source_6b6e7eaa71aeca63a506bc24', `配色：${palette}`, {p0:palette}),
+    formatProjectCopyText(locale, '/source_3d102d11409ba8b525f3a588', `光照：${style.lighting}`, {p0:style.lighting}),
+    formatProjectCopyText(locale, '/source_dfb99b6c6e2210e9e5bce0e2', `构图：${style.composition}`, {p0:style.composition}),
+    formatProjectCopyText(locale, '/source_706e333b469f31e1152bc606', `本主体制作意图：${brief.designIntent}`, {p0:brief.designIntent}),
+    formatProjectCopyText(locale, '/source_91e54a7f91a445a8368b6f45', `基准允许变化：${allowed}`, {p0:allowed}),
+    output.prompt,
+  ].join('\n')
+}
+
 /** Same semantic composer for each exact reference contract; no grants or source facts are invented. */
 export function composeAvgVisualPlanningRequirementsV1<R>(scope:Pick<AvgVisualPlanningScopeV1,'templates'>&{referenceCatalog:Array<{referenceKey:string;reference:R}>},bible:AvgVisualBibleV1,briefs:AvgMediaBriefV1[],sourcePlan:AvgSystemPlan){
   const subjects = new Map(scope.templates.map(t => [t.parameters.family.subjectKey, t.subjectKind]))
@@ -161,9 +182,7 @@ export function composeAvgVisualPlanningRequirementsV1<R>(scope:Pick<AvgVisualPl
     }
     const references = output.referenceKeys.map(key => scope.referenceCatalog.find(entry => entry.referenceKey === key)!.reference)
     const style = bible.style
-    return { ...t.parameters, prompt: [`媒介：${style.medium}`, `绘制：${style.rendering}`, `配色：${style.palette.join('；')}`,
-      `光照：${style.lighting}`, `构图：${style.composition}`, `本主体制作意图：${brief.designIntent}`,
-      `基准允许变化：${subject.allowedChanges.join('；')}`, output.prompt].join('\n'), negativePrompt: output.negativePrompt,
+    return { ...t.parameters, prompt: avgPlannedImagePromptV1(style, subject, brief, output), negativePrompt: output.negativePrompt,
       invariants: [...new Set([...t.requiredDetails, ...subject.identityInvariants, ...output.invariants])],
       forbiddenDepictions: [...new Set([...t.forbiddenDepictions, ...subject.forbiddenDepictions, ...output.forbiddenDepictions])], references }
   })
@@ -209,7 +228,11 @@ export async function assertAvgVisualPlanningProposalV1(value: unknown, input: P
   const row = avgRecord(avgProtocolBody(value), ['schema', 'version', 'batch', 'inputHashes', 'batchHash'], new SfForwardedCopy("/source_c21b14712e9ca2b548d82f41",'visual planning proposal'))
   const expected = await compileAvgVisualPlanningProposalV1(input)
   if (canonicalProductProductionJsonV2(row) !== canonicalProductProductionJsonV2(expected)) {
-    throw new SfProjectCopyError("/source_8222eef82d13d53f03e4f6d1", '[avg-visual-plan] 策划提案、语义输入或冻结范围已变化')
+    rejectChangedAvgVisualSourceV1()
   }
   return expected
+}
+
+export function rejectChangedAvgVisualSourceV1(): never {
+  throw new SfProjectCopyError("/source_8222eef82d13d53f03e4f6d1", '[avg-visual-plan] 策划提案、语义输入或冻结范围已变化')
 }

@@ -1,3 +1,4 @@
+import { avgCompiledImageInstructionsV1 } from './media-instructions'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { readAvgCompiledImageAuthority } from './visual-image-authority'
@@ -50,6 +51,7 @@ export async function readAvgCompiledImageDefinitionV4(input: {
     || !same(await db.productBuildArtifacts.get(compilation.id!), compilation)) throw new SfProjectCopyError("/source_76cd5079972cc08668592ba9", '[avg-visual-image] 编译来源在读取期间变化')
   return { brief, planning, build:build as ProductBuildRecordV1, production, plan, compiler, compilation, proposal, source, visual, capability,
     definition: { schema: 'storyforge.avg.compiled-image-definition' as const, version: 4 as const,
+      ...avgCompiledImageInstructionsV1(brief.instructionLocale, visualBible, mediaBriefs),
       assembly: planning.assembly, mediaBatch: proposal.batch, imageBinding: planning.imageBinding,
       ...(planning.imageProcessing?{imageProcessing:planning.imageProcessing}:{}),
       compilation: { artifactKey: compilation.artifactKey, version: compilation.version, contentHash: compilation.contentHash } } }
@@ -61,6 +63,7 @@ export async function prepareAvgCompiledImageRequestV4(input: Parameters<typeof 
   if(input.purpose)throw new SfProjectCopyError("/source_a6b0db82776c593609f432fe", '[avg-visual-image] 组装或冻结只读证明不能授予图片请求权')
   const resolved = await readAvgCompiledImageDefinitionV4(input)
   const frozen = await prepareAvgRawImageRequestFromBatchV1({ batch: resolved.definition.mediaBatch, capability: resolved.capability,
+    instructions: resolved.definition.instructions,
     qualityProfile: resolved.brief.qualityProfile, requirementKey: input.requirementKey, idempotencyKey: input.idempotencyKey,adapterId:resolved.definition.imageBinding.adapterId })
   return { resolved, frozen }
 }

@@ -28,12 +28,12 @@ beforeEach(async()=>{
   vi.stubGlobal('fetch',vi.fn(()=>{throw new Error('Unconfigured engineering network forbidden')}))
 })
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();vi.unstubAllEnvs();db.close()})
-async function compileImages(mode:'normal'|'unknown'|'unauthorized'|'malformed'|'changed-license'='normal',image25=false){
+async function compileImages(mode:'normal'|'unknown'|'unauthorized'|'malformed'|'changed-license'='normal',image25=false,locale?:'en'){
   vi.spyOn(readiness,'avgVisualPlanningExecutionReadyV5').mockReturnValue(true)
   // Happy DOM cannot decode images. Only this physical browser observation is
   // controlled; original PNG/HTTP, Run, adoption, compiler and Blob are real.
   vi.spyOn(decoder,'inspectAvgImageBytesV1').mockResolvedValue({width:32,height:32,hasAlpha:false})
-  const s:AvgV5RegisteredFixture=await avgV5RegisteredProposalsFixture({imageAdapterId:image25?'agnes.image-2.5-flash.v1':'agnes.image-2.1-flash.v1',imageResponse:async(body,index)=>{
+  const s:AvgV5RegisteredFixture=await avgV5RegisteredProposalsFixture({locale,imageAdapterId:image25?'agnes.image-2.5-flash.v1':'agnes.image-2.1-flash.v1',imageResponse:async(body,index)=>{
     if(mode==='unknown')return new Response(JSON.stringify({operation_id:'controlled.new.image.pending'}),{status:202,headers:{'content-type':'application/json'}})
     if(mode==='unauthorized')return new Response(JSON.stringify({error:{message:'controlled authorization failure'}}),{status:401,headers:{'content-type':'application/json'}})
     const r=s.brief.avgVisualPlanning!.scope.templates.find(t=>String(body.prompt).includes(t.parameters.requirementKey))!.parameters
@@ -155,7 +155,7 @@ describe('AVG V5 original images from actual registered compiler and producer',(
     expect(await db.productBuildArtifacts.where('buildId').equals(s.buildId).filter(r=>r.artifactKey.startsWith('avg.media.raw.')).count()).toBe(0)
   },60_000)
   it('keeps an explicitly frozen image-2.5 route and V2 reference request through the actual configured producer',async()=>{
-    const s=await compileImages('normal',true),r=s.brief.avgVisualPlanning!.scope.templates[0].parameters
+    const s=await compileImages('normal',true,'en'),r=s.brief.avgVisualPlanning!.scope.templates[0].parameters
     await cycleAvgV5Until(s,`avg.media.raw.${r.requirementKey}`)
     const rows=await db.productBuildArtifacts.where('buildId').equals(s.buildId).filter(r=>r.status==='accepted'&&r.kind==='image').toArray()
     expect(rows.length).toBeGreaterThan(0)
@@ -163,7 +163,20 @@ describe('AVG V5 original images from actual registered compiler and producer',(
     const d=await currentDefinition(s)
     for(const row of rows){
       const raw=await assertAvgRawImageArtifactFromDefinitionV2({...d.definition,capability:d.capability,qualityProfile:s.brief.qualityProfile},row)
-      expect(raw.payload.request.request.adapterId).toBe('agnes.image-2.5-flash.v1')
+      const image = raw.payload.request.request
+      expect(image.adapterId).toBe('agnes.image-2.5-flash.v1')
+      expect(image.instructionLocale).toBe('en')
+      const wire = String(s.imageCalls.find(c=>String(c.prompt).includes(raw.payload.requirement.requirementKey))!.prompt)
+      expect(wire).toContain(image.prompt)
+      for (const label of ['Medium:', 'Lighting:', 'Production intent for this subject:', 'Must preserve:', 'Reference inputs in exact order:', 'Do not copy excludedFeatures']) {
+        expect(wire).toContain(label)
+      }
+      expect(wire).not.toMatch(/媒介：|必须保持：|本主体制作意图：|基准允许变化：|\/source_/u)
+      expect(image.prompt).toContain(s.author.visualBible.style.medium)
+      expect(image.prompt).toContain('工程目标 ' + raw.payload.requirement.requirementKey)
+      expect(raw.payload.requirement.prompt).toContain('媒介：')
+      await expect(assertAvgRawImageArtifactFromDefinitionV2({ ...d.definition, instructions: { locale: 'fr' },
+        capability: d.capability, qualityProfile: s.brief.qualityProfile }, row)).rejects.toThrow()
       expect(JSON.parse(row.qualityJson).referenceTransmission.version).toBe(2)
     }
     expect(s.calls).toHaveLength(4)

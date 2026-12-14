@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AvgVisualProductionRequirementV1 } from './media-production-contract'
@@ -85,23 +87,26 @@ export async function hashAvgCharacterFamilyProposalV1(value:Omit<AvgCharacterFa
 
 /** Deterministic author-input composition only. The existing media Skill owns
  * every provider attempt; this creates no candidate image or adoption. */
-export function composeAvgCharacterFamilyRequirementsV1(value:AvgCharacterFamilyPlanV1):AvgVisualProductionRequirementV1[]{
+export function composeAvgCharacterFamilyRequirementsV1(value:AvgCharacterFamilyPlanV1, locale?:LangCode):AvgVisualProductionRequirementV1[]{
   const plan=parseAvgCharacterFamilyPlanV1(value)
   return composeAvgCharacterFamilyRequirementsWithReferences(plan,v=>[{...plan.baseline,purpose:'identity',
-    allowedChange:`${plan.allowedChange}\n本变体允许：${v.changeDescription}`,dataClass:'avg-authorized-reference',
-    providerInputAllowed:true,derivativeUseAllowed:true,crop:null,mask:null}])
+    allowedChange:formatProjectCopyText(locale, '/source_6997a22fd0655d19497ca5a3',
+      `${plan.allowedChange}\n本变体允许：${v.changeDescription}`, {p0:plan.allowedChange,p1:v.changeDescription}),dataClass:'avg-authorized-reference',
+    providerInputAllowed:true,derivativeUseAllowed:true,crop:null,mask:null}], locale)
 }
 
 /** Pure composition of the same family targets; references keep their own codec. */
 export function composeAvgCharacterFamilyRequirementsWithReferences<R>(plan:Omit<AvgCharacterFamilyPlanV1,'version'|'baseline'>,
-  references:(variant:AvgCharacterFamilyPlanV1['variants'][number])=>R[]):Array<Omit<AvgVisualProductionRequirementV1,'references'>&{references:R[]}>{
+  references:(variant:AvgCharacterFamilyPlanV1['variants'][number])=>R[], locale?:LangCode):Array<Omit<AvgVisualProductionRequirementV1,'references'>&{references:R[]}>{
   return plan.variants.map<Omit<AvgVisualProductionRequirementV1,'references'>&{references:R[]}>(v=>{
     const requirementKey=`cf.${plan.familyKey}.r${plan.revision}.${v.variantKey}`
     return {requirementKey,revision:1,assetKey:`avg.generated.${requirementKey}`,name:`${plan.name} · ${v.name}`,altText:`${plan.name}：${v.name}`,
       family:{subjectKey:plan.subjectKey,familyKey:plan.familyKey,variantKey:v.variantKey,revision:plan.revision},
       consumer:{consumerKey:requirementKey,domain:'stage',slot:'actor',subjectKey:plan.subjectKey,sceneKey:v.sceneKey,lineKey:null,required:true,fallback:'none'},
       triggerBeatKey:v.lineKey,itemVariantKey:null,mediaKind:v.mediaKind,
-      prompt:`${plan.stylePrompt}\n本变体：${v.changeDescription}\n同一家族保持画布、人物比例与站位锚点一致。`,negativePrompt:plan.negativePrompt,
+      prompt:formatProjectCopyText(locale, '/source_683f3ca01781a94980f2fe09',
+        `${plan.stylePrompt}\n本变体：${v.changeDescription}\n同一家族保持画布、人物比例与站位锚点一致。`,
+        {p0:plan.stylePrompt,p1:v.changeDescription}),negativePrompt:plan.negativePrompt,
       invariants:[...plan.identityInvariants],forbiddenDepictions:[...plan.forbiddenDepictions],width:plan.width,height:plan.height,
       resolutionTier:plan.resolutionTier,alpha:plan.alpha,references:references(v)}
   })

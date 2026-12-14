@@ -1,3 +1,4 @@
+import { isLangCode } from '../../i18n/catalog'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashProductProductionValueV2 } from '../product-production/hash'
@@ -98,8 +99,9 @@ export async function freezeAvgImageRequestV1(input: {
   const capability=avgImageReferenceCapabilityV2(request.adapterId)
   avgRecord(request, ['schema', 'version', 'requestId', 'adapterId', 'mediaClass', 'mediaKind', 'requirementKey', 'artifactKey',
     'prompt', 'negativePrompt', 'count', 'width', 'height', 'durationMs', 'inputHash', 'qualityProfile', 'environment',
-    'allowedDataClasses', 'rightsPolicyVersion'], new SfForwardedCopy("/source_101332e69e6af5fa90d27899",'image request'))
-  if (request.adapterId !== capability.adapterId || request.mediaClass !== 'image'
+    'allowedDataClasses', 'rightsPolicyVersion', ...(request?.instructionLocale !== undefined ? ['instructionLocale'] : [])], new SfForwardedCopy("/source_101332e69e6af5fa90d27899",'image request'))
+  if (request.instructionLocale !== undefined && !isLangCode(request.instructionLocale)
+    || request.adapterId !== capability.adapterId || request.mediaClass !== 'image'
     || request.count !== 1 || request.schema !== 'storyforge.product-media-request' || request.version !== 1) {
     throw new SfProjectCopyError("/source_6957b593da91f564592e0247", '[avg-media] 图片请求不在冻结 AVG 单图能力中')
   }

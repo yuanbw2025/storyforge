@@ -1,3 +1,4 @@
+import { avgImageRequestRequirementV1, avgRecordedImageInstructionsV1, type AvgImageInstructionsV1 } from './media-instructions'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionBriefV3,ProviderCapabilityRequirementV1 } from '../types'
@@ -24,11 +25,15 @@ export async function parseAvgRawImagePayloadV2(value:unknown):Promise<AvgRawIma
     capabilityBindingHash:avgHash(r.capabilityBindingHash,'capabilityBindingHash')}
 }
 export async function assertAvgRawImageArtifactFromDefinitionV2(definition:{
+  instructions?: AvgImageInstructionsV1
   mediaBatch:AvgVisualProductionBatchV2;imageBinding:{bindingHash:string;adapterId:AvgImageAdapterIdV4}
   capability:ProviderCapabilityRequirementV1;qualityProfile:ProductProductionBriefV3['qualityProfile']
 },row:Parameters<typeof assertAvgRawImageArtifactV1>[1]){
   const payload=await parseAvgRawImagePayloadV2(row.payloadJson),batch=definition.mediaBatch,capability=definition.capability
-  const r=batch.requirements.find(r=>row.artifactKey===avgRawMediaArtifactKeyV1(r.requirementKey)),request=payload.request.request,text=r&&avgVisualRequestTextV1(r)
+  const r=batch.requirements.find(r=>row.artifactKey===avgRawMediaArtifactKeyV1(r.requirementKey)),request=payload.request.request
+  const source = avgRecordedImageInstructionsV1(request.instructionLocale, definition.instructions)
+  const projected = r && await avgImageRequestRequirementV1(r, batch.characterFamily?.proposal.plan, source)
+  const text = projected && avgVisualRequestTextV1(projected, source?.locale)
   const same=(a:unknown,b:unknown)=>canonicalProductProductionJsonV2(a)===canonicalProductProductionJsonV2(b)
   if(capability.capabilityHash!==await hashProductProductionValueV2(avgImageReferenceCapabilityV2(definition.imageBinding.adapterId))
     ||request.adapterId!==definition.imageBinding.adapterId)throw new SfProjectCopyError("/source_9a336843057017c02519ac91", '[avg-media] 新原图能力与冻结图片模型不一致')
@@ -38,7 +43,7 @@ export async function assertAvgRawImageArtifactFromDefinitionV2(definition:{
     ||request.prompt!==text!.prompt||request.negativePrompt!==text!.negativePrompt||request.width!==r.width||request.height!==r.height
     ||request.qualityProfile!==definition.qualityProfile||request.rightsPolicyVersion!==capability.rightsPolicyVersion
     ||!same([...request.allowedDataClasses].sort(),[...capability.allowedDataClasses].sort())
-    ||payload.request.resolutionTier!==r.resolutionTier||!same(payload.request.references,r.references)||!same(payload.request.targetFamily,r.family))throw new SfProjectCopyError("/source_0dfdc041300427c750e08445", '[avg-media] 新原图与准确编译需求或参考策略不一致')
+    ||payload.request.resolutionTier!==r.resolutionTier||!same(payload.request.references,projected!.references)||!same(payload.request.targetFamily,r.family))throw new SfProjectCopyError("/source_0dfdc041300427c750e08445", '[avg-media] 新原图与准确编译需求或参考策略不一致')
   return {payload,asset:assertAvgRawImageAssetMetadataV1({requirement:r,request,rights:payload.rights,capability},row)}
 }
 

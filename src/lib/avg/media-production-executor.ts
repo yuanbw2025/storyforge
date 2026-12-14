@@ -125,7 +125,7 @@ export async function executeAvgMediaImageTaskV2(input: ProductProductionTaskExe
         requirementKey: binding.requirementKey, adapterId: binding.adapterId, baseCapabilityHash: resolved.binding.bindingHash, endpointRouteHash: options.imageEndpointRouteHash })) {
       throw new SfProjectCopyError("/source_36935a452d70fd958a15728f", '[avg-media] 图片配置路由已变化，请重新准备并确认制作方案')
     }
-    const fields={capability,qualityProfile:brief.qualityProfile,requirementKey:r.requirementKey,idempotencyKey:input.idempotencyKey}
+    const fields={capability,instructions:compiled?.definition.instructions,qualityProfile:brief.qualityProfile,requirementKey:r.requirementKey,idempotencyKey:input.idempotencyKey}
     const frozen = compiled ? compiled.definition.version===5
       ?await prepareAvgRawImageRequestFromBatchV2({...fields,batch:compiled.definition.mediaBatch,adapterId:compiled.definition.imageBinding.adapterId})
       :await prepareAvgRawImageRequestFromBatchV1({...fields,batch:compiled.definition.mediaBatch,adapterId:compiled.definition.imageBinding.adapterId})

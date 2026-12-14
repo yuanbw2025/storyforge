@@ -1,3 +1,7 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import { avgImageRequestRequirementV1, avgRecordedImageInstructionsV1, type AvgImageInstructionsV1 } from './media-instructions'
+import type { AvgVisualProductionBatchV2, AvgVisualProductionRequirementV2 } from './media-production-contract-v2'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { FrozenRuntimeMediaAssetV2, ProductProductionBriefV3, ProductBuildArtifactRecordV1, ProviderCapabilityRequirementV1 } from '../types'
@@ -24,14 +28,15 @@ export interface AvgRawImagePayloadV1 {
   capabilityBindingHash: string
 }
 
-export function avgVisualRequestTextV1(r: Pick<AvgVisualProductionRequirementV1,'prompt'|'invariants'|'negativePrompt'|'forbiddenDepictions'>) {
-  return { prompt: [r.prompt, ...r.invariants.map(text => `必须保持：${text}`)].join('\n'),
+export function avgVisualRequestTextV1(r: Pick<AvgVisualProductionRequirementV1,'prompt'|'invariants'|'negativePrompt'|'forbiddenDepictions'>, locale?: LangCode) {
+  return { prompt: [r.prompt, ...r.invariants.map(text => formatProjectCopyText(locale, '/source_34d30db42c201e629a843c98', `必须保持：${text}`, {p0:text}))].join('\n'),
     negativePrompt: [r.negativePrompt, ...r.forbiddenDepictions].filter(Boolean).join('\n') }
 }
 
 export async function prepareAvgRawImageRequestV1(input: { brief: ProductProductionBriefV3; requirementKey: string; idempotencyKey: string }) {
   const { assembly, capability } = await assertAvgImageProductionDefinitionV3(input.brief)
   return prepareAvgRawImageRequestFromBatchV1({ batch: assembly.mediaBatch, capability,
+    instructions: input.brief.instructionLocale ? { locale: input.brief.instructionLocale } : undefined,
     qualityProfile: input.brief.qualityProfile, requirementKey: input.requirementKey, idempotencyKey: input.idempotencyKey })
 }
 
@@ -41,27 +46,33 @@ export async function prepareAvgRawImageRequestFromBatchV1(input: {
   batch: AvgVisualProductionBatchV1; capability: ProviderCapabilityRequirementV1
   qualityProfile: ProductProductionBriefV3['qualityProfile']; requirementKey: string; idempotencyKey: string
   adapterId?:AvgImageAdapterIdV4
+  instructions?: AvgImageInstructionsV1
 }) {
   const fields=await prepareAvgRawImageRequestFieldsV1(input)
   return freezeAvgImageRequestV1({request:fields.request,resolutionTier:fields.resolutionTier,references:fields.requirement.references})
 }
 
 /** Pure shared request fields. The enclosing reference/request version is never rewritten. */
-export async function prepareAvgRawImageRequestFieldsV1<R extends Omit<AvgVisualProductionRequirementV1,'references'>>(input:{
-  batch:Pick<AvgVisualProductionBatchV1,'batchKey'|'revision'|'sourceInputHash'>&{requirements:R[]};capability:ProviderCapabilityRequirementV1
+export async function prepareAvgRawImageRequestFieldsV1<R extends AvgVisualProductionRequirementV1 | AvgVisualProductionRequirementV2>(input:{
+  batch:Pick<AvgVisualProductionBatchV1,'batchKey'|'revision'|'sourceInputHash'>&{
+    requirements:R[];characterFamily?:AvgVisualProductionBatchV1['characterFamily'] | AvgVisualProductionBatchV2['characterFamily']
+  };capability:ProviderCapabilityRequirementV1
+  instructions?: AvgImageInstructionsV1
   qualityProfile:ProductProductionBriefV3['qualityProfile'];requirementKey:string;idempotencyKey:string;adapterId?:AvgImageAdapterIdV4
 }){
   const { batch, capability } = input, r = batch.requirements.find(r => r.requirementKey === input.requirementKey)
   if (!r) throw new SfProjectCopyError("/source_16bad359693fed91ec81168b", '[avg-media] 请求不在冻结图片批次中')
+  const locale = input.instructions?.locale
+  const projected = await avgImageRequestRequirementV1(r, batch.characterFamily?.proposal.plan, input.instructions)
   const request: ProductMediaRequestV1 = { schema: 'storyforge.product-media-request', version: 1,
     requestId: `avg.media.${input.idempotencyKey.slice(0, 64)}`, adapterId: input.adapterId??'agnes.image-2.1-flash.v1', mediaClass: 'image', mediaKind: r.mediaKind,
     requirementKey: AVG_IMAGE_CAPABILITY_REQUIREMENT_KEY_V1, artifactKey: avgRawMediaArtifactKeyV1(r.requirementKey),
-    ...avgVisualRequestTextV1(r), count: 1, width: r.width, height: r.height, durationMs: null,
+    ...avgVisualRequestTextV1(projected, locale), ...(locale ? { instructionLocale: locale } : {}), count: 1, width: r.width, height: r.height, durationMs: null,
     inputHash: await hashProductProductionValueV2({ idempotencyKey: input.idempotencyKey, batchKey: batch.batchKey,
       batchRevision: batch.revision, sourceInputHash: batch.sourceInputHash, requirement: r }),
     qualityProfile: input.qualityProfile, environment: import.meta.env.MODE === 'test' ? 'test' : import.meta.env.PROD ? 'production' : 'development',
     allowedDataClasses: [...capability.allowedDataClasses], rightsPolicyVersion: capability.rightsPolicyVersion }
-  return {request,requirement:r,resolutionTier:r.resolutionTier}
+  return {request,requirement:projected,resolutionTier:r.resolutionTier}
 }
 
 /** Only portable metadata lives in payload. The exact original bytes are owned
@@ -92,19 +103,24 @@ export async function assertAvgRawImageArtifactV1(brief: ProductProductionBriefV
   'artifactKey' | 'kind' | 'mediaKind' | 'payloadJson' | 'metadataJson' | 'rightsJson' | 'contentHash' | 'mimeType' | 'byteSize'>): Promise<{ payload: AvgRawImagePayloadV1; asset: FrozenRuntimeMediaAssetV2 }> {
   const { assembly, capability } = await assertAvgImageProductionDefinitionV3(brief)
   return assertAvgRawImageArtifactFromDefinitionV1({ mediaBatch: assembly.mediaBatch, imageBinding: assembly.imageBinding,
+    instructions: brief.instructionLocale ? { locale: brief.instructionLocale } : undefined,
     capability, qualityProfile: brief.qualityProfile }, row)
 }
 
 /** Same raw-request/asset checks for a proven definition. The V4 caller must
  * first read the actual adopted compiler artifact under its original Brief. */
 export async function assertAvgRawImageArtifactFromDefinitionV1(definition: {
+  instructions?: AvgImageInstructionsV1
   mediaBatch: AvgVisualProductionBatchV1; imageBinding: { bindingHash: string;adapterId?:AvgImageAdapterIdV4 }
   capability: ProviderCapabilityRequirementV1; qualityProfile: ProductProductionBriefV3['qualityProfile']
 }, row: Parameters<typeof assertAvgRawImageArtifactV1>[1]): Promise<{ payload: AvgRawImagePayloadV1; asset: FrozenRuntimeMediaAssetV2 }> {
   const { capability } = definition
   const payload = await parseAvgRawImagePayloadV1(row.payloadJson), batch = definition.mediaBatch
   const r = batch.requirements.find(r => row.artifactKey === avgRawMediaArtifactKeyV1(r.requirementKey))
-  const request = payload.request.request, text = r && avgVisualRequestTextV1(r)
+  const request = payload.request.request
+  const source = avgRecordedImageInstructionsV1(request.instructionLocale, definition.instructions)
+  const projected = r && await avgImageRequestRequirementV1(r, batch.characterFamily?.proposal.plan, source)
+  const text = projected && avgVisualRequestTextV1(projected, source?.locale)
   const adapterId=definition.imageBinding.adapterId??'agnes.image-2.1-flash.v1'
   if (capability.capabilityHash !== await hashProductProductionValueV2(avgImageReferenceCapabilityV2(adapterId))
     ||request.adapterId!==adapterId) throw new SfProjectCopyError("/source_4f3216e9fb8e60bee1c1ae71", '[avg-media] 原图能力快照与准确冻结的图片模型协议不一致')
@@ -115,7 +131,7 @@ export async function assertAvgRawImageArtifactFromDefinitionV1(definition: {
     || request.mediaKind !== r.mediaKind || request.prompt !== text!.prompt || request.negativePrompt !== text!.negativePrompt
     || request.width !== r.width || request.height !== r.height || request.qualityProfile !== definition.qualityProfile
     || request.rightsPolicyVersion !== capability.rightsPolicyVersion || !same([...request.allowedDataClasses].sort(), [...capability.allowedDataClasses].sort())
-    || payload.request.resolutionTier !== r.resolutionTier || !same(payload.request.references, r.references)) throw new SfProjectCopyError("/source_f0d542f0ddeaa3c4fb062539", '[avg-media] 原图与准确冻结需求不一致')
+    || payload.request.resolutionTier !== r.resolutionTier || !same(payload.request.references, projected!.references)) throw new SfProjectCopyError("/source_f0d542f0ddeaa3c4fb062539", '[avg-media] 原图与准确冻结需求不一致')
   return {payload,asset:assertAvgRawImageAssetMetadataV1({requirement:r,request,rights:payload.rights,capability},row)}
 }
 

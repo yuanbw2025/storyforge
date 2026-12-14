@@ -1,3 +1,4 @@
+import { avgCompiledImageInstructionsV1 } from './media-instructions'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { ProductBuildArtifactRecordV1 } from '../types'
@@ -30,6 +31,7 @@ export async function readAvgHistoricalCompiledImageDefinitionV5(input:AvgHistor
   await assertAvgHistoricalVisualSourcesFresh(original)
   return {...original,proposal,definition:{schema:'storyforge.avg.compiled-image-definition' as const,version:5 as const,
     assembly:planning.assembly,mediaBatch:proposal.batch,imageBinding:planning.imageBinding,
+    ...avgCompiledImageInstructionsV1(original.brief.instructionLocale,visualBible,mediaBriefs),
     ...(planning.imageProcessing?{imageProcessing:planning.imageProcessing}:{}),compilation:ref(compilation)}}
 }
 

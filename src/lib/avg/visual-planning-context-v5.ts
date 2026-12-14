@@ -1,3 +1,6 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import { avgImageRequestRequirementV1, prepareAvgImageInstructionsV1 } from './media-instructions'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { verifyAcceptedProductBuildArtifactV1 } from '../product-production/artifact-store'
@@ -17,7 +20,7 @@ import { AVG_COMPILED_IMAGE_SKILL_V5 } from './visual-planning-plan-v5'
 
 /** Explicit projection, never a spread of a reference or its portable proof.
  * Raw story text, hidden facts, bytes, license packets and Run ids stay local. */
-export function projectAvgVisualPlanningTaskV5(input:{planning:AvgVisualPlanningBriefV5;task:ProductProductionPlanTaskV3;source:AvgMediaSourceInputV1;visualBible?:AvgVisualBibleV1}){
+export function projectAvgVisualPlanningTaskV5(input: { locale?: LangCode; planning: AvgVisualPlanningBriefV5;task:ProductProductionPlanTaskV3;source:AvgMediaSourceInputV1;visualBible?:AvgVisualBibleV1}){
   const planning=parseAvgVisualPlanningBriefV5(input.planning),scope=planning.scope,target=avgVisualRoleTargetV5(input.task,scope),direction=target==='avg.media.visual-bible',reuse=isAvgVisualReuseTaskV5(input.task)
   const reuseSource=reuse?planning.proposalReuse?.find(r=>r.artifact.artifactKey===target):undefined
   if(reuse&&!reuseSource)throw new SfProjectCopyError("/source_61398ff23af379d1859dabcb", '[avg-visual-reuse] V5 准确岗位没有冻结来源')
@@ -38,7 +41,7 @@ export function projectAvgVisualPlanningTaskV5(input:{planning:AvgVisualPlanning
       allowedReferenceKeys:t.allowedReferenceKeys,requiredReferenceKeys:t.requiredReferenceKeys})),
     references:scope.referenceCatalog.filter(r=>usedReferences.has(r.referenceKey)).map(({referenceKey,reference:r})=>({referenceKey,
       purpose:r.purpose,allowedChange:r.allowedChange,permittedFeatures:r.contentPolicy.permittedFeatures,excludedFeatures:r.contentPolicy.excludedFeatures,
-      observation:'metadata-only; original image not delivered'})),
+      observation:formatProjectCopyText(input.locale, '/source_88f883601d3621749ffc3aec', 'metadata-only; original image not delivered')})),
     visualDirection:bible&&!direction?{style:bible.style,subjects:bible.subjects.filter(s=>selected.some(([key])=>s.subjectKey===key))}:null}
 }
 
@@ -60,7 +63,11 @@ export async function readAvgVisualPlanningContextV5(input:AssembleContextInput)
   const keys=task.inputArtifactKeys.filter(k=>k==='avg.media.visual-bible'||/^avg\.media\.(character|environment|prop)-brief\./.test(k))
   const adopted=keys.length?await readAvgConfirmedVisualArtifactsV5({scope,buildId:build.id!,expectedBuildRevision:build.stateRevision,controlEpoch:build.controlEpoch,artifactKeys:keys}):[]
   const bible=adopted.find(r=>r.payload.schema==='storyforge.avg.visual-bible')?.payload
-  const requirement=image?.definition.mediaBatch.requirements.find(r=>task.taskKey===`${processing?'avg.media.process':'avg.media.generate'}.${r.requirementKey}`)
+  const recorded = image?.definition.mediaBatch.requirements.find(r=>task.taskKey===`${processing?'avg.media.process':'avg.media.generate'}.${r.requirementKey}`)
+  if (!image && !compile) await prepareAvgImageInstructionsV1(brief.instructionLocale)
+  const requirement = imageTask && image && recorded
+    ? await avgImageRequestRequirementV1(recorded, undefined, image.definition.instructions)
+    : recorded
   if(image&&!requirement)throw new SfProjectCopyError("/source_7f1378d906e7521baefa398f", '[avg-visual-image] 新图片任务没有准确编译需求')
   const processEntry=processing?planning.imageProcessing?.entries.find(e=>e.requirementKey===requirement!.requirementKey):undefined
   const rawRows=processing?await db.productBuildArtifacts.where('[buildId+artifactKey]').equals([build.id!,`avg.media.raw.${requirement!.requirementKey}`])
@@ -79,10 +86,11 @@ export async function readAvgVisualPlanningContextV5(input:AssembleContextInput)
       prompt:requirement!.prompt,negativePrompt:requirement!.negativePrompt,invariants:requirement!.invariants,forbiddenDepictions:requirement!.forbiddenDepictions,
       references:requirement!.references.map(r=>({assetKey:r.assetKey,assetVersion:r.assetVersion,contentHash:r.contentHash,purpose:r.purpose,
         allowedChange:r.allowedChange,permittedFeatures:r.contentPolicy.permittedFeatures,excludedFeatures:r.contentPolicy.excludedFeatures,
-        observation:'exact original bytes delivered separately to image provider; purpose compliance requires review'}))},
+        observation:formatProjectCopyText(imageTask ? brief.instructionLocale : undefined, '/source_0a66b9a8fd1611ff5bf7f502',
+          'exact original bytes delivered separately to image provider; purpose compliance requires review')}))},
     imageBinding:image.definition.imageBinding,compilation:image.definition.compilation}
     :compile?{schema:'storyforge.avg.visual-planning-inputs',version:5,sourceInputHash:checked.sourceInputHash,aspectRatio:checked.aspectRatio,operation:'compile-adopted-visual-requirements'}
-    :projectAvgVisualPlanningTaskV5({planning,task,source:canonicalSource,visualBible:bible?.schema==='storyforge.avg.visual-bible'?bible:undefined})
+    :projectAvgVisualPlanningTaskV5({ locale: brief.instructionLocale, planning, task,source:canonicalSource,visualBible:bible?.schema==='storyforge.avg.visual-bible'?bible:undefined})
   const references=compile?checked.referenceCatalog:image?[]:checked.referenceCatalog.filter(ref=>'references' in packet&&packet.references.some(r=>r.referenceKey===ref.referenceKey))
   for(const {referenceKey,reference} of references){
     const targets=checked.templates.filter(t=>t.allowedReferenceKeys.includes(referenceKey))

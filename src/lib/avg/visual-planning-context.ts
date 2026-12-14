@@ -1,3 +1,6 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import { avgImageRequestRequirementV1, prepareAvgImageInstructionsV1 } from './media-instructions'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { readAvgVisualContextAuthority,assertAvgVisualContextFresh } from './visual-planning-context-authority'
@@ -21,7 +24,7 @@ import { avgVisualRoleTargetV4, isAvgVisualReuseTaskV4 } from './visual-role-pro
 /** Only author-declared visible details are delivered. Full rules, secrets,
  * item descriptions, script text and reference-image bytes are not a default
  * visual-model input. The full source still participates in stale checking. */
-export function projectAvgVisualPlanningTaskV4(input: { planning: AvgVisualPlanningBriefV4; task: ProductProductionPlanTaskV3;
+export function projectAvgVisualPlanningTaskV4(input: { locale?: LangCode; planning: AvgVisualPlanningBriefV4; task: ProductProductionPlanTaskV3;
   source: AvgMediaSourceInputV1; visualBible?: AvgVisualBibleV1 }) {
   const planning = parseAvgVisualPlanningBriefV4(input.planning), target=avgVisualRoleTargetV4(input.task,planning.scope)
   const reuse=isAvgVisualReuseTaskV4(input.task), selectedKind=target==='avg.media.visual-bible'?null:planning.scope.templates.find(t=>
@@ -54,7 +57,7 @@ export function projectAvgVisualPlanningTaskV4(input: { planning: AvgVisualPlann
       purpose: { domain: t.parameters.consumer.domain, slot: t.parameters.consumer.slot }, requiredDetails: t.requiredDetails,
       forbiddenDepictions: t.forbiddenDepictions, allowedReferenceKeys: t.allowedReferenceKeys, requiredReferenceKeys: t.requiredReferenceKeys })),
     references: scope.referenceCatalog.filter(r => usedReferences.has(r.referenceKey)).map(r => ({ referenceKey: r.referenceKey,
-      purpose: r.reference.purpose, allowedChange: r.reference.allowedChange, observation: 'metadata-only; original image not delivered' })),
+      purpose: r.reference.purpose, allowedChange: r.reference.allowedChange, observation: formatProjectCopyText(input.locale, '/source_88f883601d3621749ffc3aec', 'metadata-only; original image not delivered') })),
     visualDirection: bible && !isDirection ? { style: bible.style, subjects: bible.subjects.filter(s => selected.some(([key]) => key === s.subjectKey)) } : null }
 }
 
@@ -78,7 +81,11 @@ export async function readAvgVisualPlanningContextV4(input: AssembleContextInput
     controlEpoch: build.controlEpoch, artifactKeys: keys }) : []
   const bible = adopted.find(row => row.payload.schema === 'storyforge.avg.visual-bible')?.payload
   const compilation = task.kind === 'avg-v4-visual-requirements-compile' && task.executionMode === 'deterministic' && task.contextProfile === 'avg-visual-planning-v4'
-  const requirement = image?.definition.mediaBatch.requirements.find(r => task.taskKey === `${processing?'avg.media.process':'avg.media.generate'}.${r.requirementKey}`)
+  const recorded = image?.definition.mediaBatch.requirements.find(r => task.taskKey === `${processing?'avg.media.process':'avg.media.generate'}.${r.requirementKey}`)
+  if (!image && !compilation) await prepareAvgImageInstructionsV1(brief.instructionLocale)
+  const requirement = imageTask && image && recorded
+    ? await avgImageRequestRequirementV1(recorded, undefined, image.definition.instructions)
+    : recorded
   if (image && !requirement) throw new SfProjectCopyError("/source_0e6426baf437ef0a2c7b3f3d", '[avg-visual-image] 当前图片任务不属于准确编译需求')
   const processEntry=processing?planning.imageProcessing?.entries.find(e=>e.requirementKey===requirement!.requirementKey):undefined
   const rawRows=processing?await db.productBuildArtifacts.where('[buildId+artifactKey]').equals([build.id!,`avg.media.raw.${requirement!.requirementKey}`])
@@ -95,7 +102,7 @@ export async function readAvgVisualPlanningContextV4(input: AssembleContextInput
     compilation: image.definition.compilation }
     : compilation ? { schema: 'storyforge.avg.visual-planning-inputs', version: 4, sourceInputHash: checked.sourceInputHash,
     aspectRatio: checked.aspectRatio, operation: 'compile-adopted-visual-requirements' }
-    : projectAvgVisualPlanningTaskV4({ planning: planning, task, source: canonicalSource,
+    : projectAvgVisualPlanningTaskV4({ locale: brief.instructionLocale, planning, task, source: canonicalSource,
       visualBible: bible?.schema === 'storyforge.avg.visual-bible' ? bible : undefined })
   const references = compilation ? checked.referenceCatalog : checked.referenceCatalog.filter(ref => 'references' in packet
     && packet.references.some(selected => selected.referenceKey === ref.referenceKey))
