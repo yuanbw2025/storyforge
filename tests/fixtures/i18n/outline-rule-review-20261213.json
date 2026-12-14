@@ -26,7 +26,7 @@
     },
     {
       "path": "src/lib/outline/candidate-lifecycle.ts",
-      "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+      "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
     },
     {
       "path": "src/lib/outline/generation-node.ts",
@@ -38,7 +38,7 @@
     },
     {
       "path": "src/components/outline/OutlinePanel.tsx",
-      "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+      "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
     },
     {
       "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -448,5 +448,15 @@
     "browserWindows": 0
   },
   "compatibility": "All parser calls pass the captured producer/candidate locale. The one no-locale chunked adoption call reads the canonical JSON aggregate created immediately beforehand, which bypasses heading grammar; original historical no-locale interpretation remains.",
-  "wholeProjectAccepted": false
+  "wholeProjectAccepted": false,
+  "consumerReview": {
+    "commit": "1307c460ae73b6ec90e6544b834338c379c10487",
+    "date": "2026-12-14",
+    "changes": [
+      "Outline review and load-error display use the selected language.",
+      "The adoption fallback retains the supplied reason."
+    ],
+    "unchanged": "All 49 parser expressions, offsets, identities, and counts are identical.",
+    "checks": "R-I18N-outline-output-parser.test.ts passed all three checks."
+  }
 }

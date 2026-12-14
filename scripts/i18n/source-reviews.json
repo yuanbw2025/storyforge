@@ -19515,7 +19515,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -19535,7 +19535,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -19547,7 +19547,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -19565,7 +19565,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -19585,7 +19585,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -19597,7 +19597,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -19615,7 +19615,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -19635,7 +19635,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -19647,7 +19647,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -19665,7 +19665,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -19685,7 +19685,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -19697,7 +19697,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -19715,7 +19715,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -19735,7 +19735,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -19747,7 +19747,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -19765,7 +19765,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -19785,7 +19785,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -19797,7 +19797,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -19815,7 +19815,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -19835,7 +19835,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -19847,7 +19847,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -19865,7 +19865,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -19885,7 +19885,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -19897,7 +19897,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -19915,7 +19915,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -19935,7 +19935,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -19947,7 +19947,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -19965,7 +19965,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -19985,7 +19985,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -19997,7 +19997,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20015,7 +20015,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -20035,7 +20035,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -20047,7 +20047,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20065,7 +20065,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -20085,7 +20085,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -20097,7 +20097,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20115,7 +20115,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -20135,7 +20135,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -20147,7 +20147,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20165,7 +20165,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -20185,7 +20185,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -20197,7 +20197,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20215,7 +20215,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -20235,7 +20235,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -20247,7 +20247,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20265,7 +20265,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -20285,7 +20285,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -20297,7 +20297,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20315,7 +20315,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -20335,7 +20335,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -20347,7 +20347,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20365,7 +20365,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -20385,7 +20385,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -20397,7 +20397,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20415,7 +20415,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -20435,7 +20435,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -20447,7 +20447,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20465,7 +20465,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -20485,7 +20485,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -20497,7 +20497,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20515,7 +20515,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -20535,7 +20535,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -20547,7 +20547,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20565,7 +20565,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -20585,7 +20585,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -20597,7 +20597,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20615,7 +20615,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -20635,7 +20635,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -20647,7 +20647,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20665,7 +20665,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -20685,7 +20685,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -20697,7 +20697,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20715,7 +20715,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -20735,7 +20735,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -20747,7 +20747,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20765,7 +20765,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -20785,7 +20785,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -20797,7 +20797,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20815,7 +20815,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -20835,7 +20835,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -20847,7 +20847,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20865,7 +20865,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -20885,7 +20885,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -20897,7 +20897,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20915,7 +20915,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -20935,7 +20935,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -20947,7 +20947,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20965,7 +20965,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -20985,7 +20985,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -20997,7 +20997,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21015,7 +21015,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -21035,7 +21035,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -21047,7 +21047,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21065,7 +21065,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -21085,7 +21085,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -21097,7 +21097,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21115,7 +21115,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -21135,7 +21135,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -21147,7 +21147,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21165,7 +21165,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -21185,7 +21185,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -21197,7 +21197,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21215,7 +21215,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -21235,7 +21235,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -21247,7 +21247,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21265,7 +21265,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -21285,7 +21285,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -21297,7 +21297,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21315,7 +21315,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -21335,7 +21335,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -21347,7 +21347,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21365,7 +21365,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -21385,7 +21385,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -21397,7 +21397,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21415,7 +21415,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -21435,7 +21435,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -21447,7 +21447,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21465,7 +21465,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -21485,7 +21485,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -21497,7 +21497,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21515,7 +21515,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -21535,7 +21535,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -21547,7 +21547,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21565,7 +21565,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -21585,7 +21585,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -21597,7 +21597,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21615,7 +21615,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -21635,7 +21635,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -21647,7 +21647,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21665,7 +21665,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -21685,7 +21685,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -21697,7 +21697,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21715,7 +21715,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -21735,7 +21735,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -21747,7 +21747,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21765,7 +21765,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -21785,7 +21785,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -21797,7 +21797,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21815,7 +21815,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd"
+          "sha256": "193637f091428c6275ecd0ef2f7bf71f8408da4b997515ce4e25fd8b6f6941ec"
         },
         {
           "path": "src/i18n/outline-output-parser.ts",
@@ -21835,7 +21835,7 @@
         },
         {
           "path": "src/lib/outline/candidate-lifecycle.ts",
-          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad"
+          "sha256": "9be8688da8e2651daa0ba998a99f277aba6d0f76150b3cd391937af2ddf0c6f3"
         },
         {
           "path": "src/lib/outline/generation-node.ts",
@@ -21847,7 +21847,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "7b504f7d86afdac753ed7640f4f868b291f256efe999cb9e422962f20ee955dc"
+          "sha256": "09634a54e8c0dfd2ba5b68a3d23dbd03ce555da295f96584924114196bf99184"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
