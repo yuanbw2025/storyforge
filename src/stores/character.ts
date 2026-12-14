@@ -138,9 +138,11 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
         const scope = await scopePromise
         const tables = scopeTransactionTables(db.characters, db.temporalFacts, ...(authority ? [db.snapshots, ...authority.referenceTables] : []))
         let next = await db.transaction('rw', tables, async () => {
-          await resolveScopeLike(scope)
-          await authority?.assertCurrent()
           const transaction = Dexie.currentTransaction!
+          await resolveScopeLike(scope)
+          // The native authority keeps its own digest waits alive inside this
+          // transaction. Nesting another waitFor around it can block the inner wait.
+          if (authority) await authority.assertCurrent()
           const table = transaction.table<Character, number>('characters')
           const update = db.characters.update.bind(table)
           const current = await table.get(id)

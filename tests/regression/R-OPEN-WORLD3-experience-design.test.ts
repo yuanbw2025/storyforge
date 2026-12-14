@@ -3037,10 +3037,11 @@ function sceneScriptsRunner(options: {
       bodyText: `玩家在${demand.locationKey}推进${demand.sourceKey}，叙事严格服从已冻结任务与行动结果。`,
       successText: `行动完成后，场景按照既定结果继续。`,
       failureText: demand.sourceKind === 'quest-objective' ? '这次尝试没有成功，玩家可以按任务合同继续尝试。' : null,
-      choiceLabels: demand.actionKeys.map((actionKey, actionIndex) => (
+      // The key is an opaque binding and can exceed the native 100-character display limit.
+      choiceLabels: demand.actionKeys.map((_, actionIndex) => (
         options.missingChoiceLabel && index === 0 && actionIndex === demand.actionKeys.length - 1
           ? ''
-          : `执行选项${index + 1}-${actionIndex + 1}:${actionKey}`
+          : `执行选项${index + 1}-${actionIndex + 1}`
       )),
       attitudeOpenings: demand.sourceKind === 'actor-dialogue' && !(options.missingAttitude && index === context.sceneDemands.findIndex(item => item.sourceKind === 'actor-dialogue'))
         ? {
