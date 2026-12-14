@@ -5,7 +5,8 @@ import { expect, it, vi } from 'vitest'
 import { changeLanguage, setLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { comicSourceChangeTextV1, comicChoiceTextV1 } from '../../src/i18n/comic-choice-labels'
-import { ComicMessageErrorV1, comicOwnedDiagnosticTextV1, comicDiagnosticTextV1 } from '../../src/i18n/comic-diagnostics'
+import { comicUiTextV1 } from '../../src/i18n/comic-ui-text'
+import { comicDiagnosticLabelV1, ComicMessageErrorV1, comicOwnedDiagnosticTextV1, comicDiagnosticTextV1 } from '../../src/i18n/comic-diagnostics'
 import { validateScreenplayBlocksV1 } from '../../src/lib/screenplay/contracts'
 import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import { ScreenplayValidationErrorV1, screenplayOwnedDiagnosticParamV1, ScreenplayMessageErrorV1, screenplayDiagnosticLabelV1, screenplayOwnedDiagnosticTextV1 } from '../../src/i18n/screenplay-diagnostics'
@@ -168,6 +169,13 @@ it('keeps the field identifier when localizing both live and recorded validation
   expect(panel).toBeInstanceOf(ComicMessageErrorV1)
   const failure = panel as ComicMessageErrorV1
   for (const locale of SUPPORTED_LOCALES) {
+    for (const [field, key] of [
+      ['costume', 'msg_be24524d45'], ['condition', 'msg_82b7cf40b5'], ['position', 'msg_1fb4d574da'],
+    ] as const) {
+      const error = new ComicMessageErrorV1('msg_3a33cf7fa1', { p0: comicDiagnosticLabelV1(`subject ${field}`) })
+      expect(error.formatNative(locale)).toContain(comicUiTextV1(locale, key))
+      expect(comicOwnedDiagnosticTextV1(locale, error.message)).toBe(error.formatNative(locale))
+    }
     const sourceText = source.formatNative(locale)
     const panelText = failure.formatNative(locale)
     expect(screenplayOwnedDiagnosticTextV1(locale, source.message)).toBe(sourceText)

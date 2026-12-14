@@ -1,3 +1,4 @@
+import { comicUiTextV1, type ComicUiKeyV1 } from './comic-ui-text'
 import type { LangCode } from './catalog'
 import type { MessageParams } from './types'
 import { LocalizedDomainError } from './domain-error'
@@ -17,8 +18,19 @@ const diagnosticSources = Object.entries(zh).map(([key, text]) => [key as ComicD
 const sourceKeys = new Map(diagnosticSources.map(([key, text]) => [text, key]))
 export const comicDiagnosticTextV1 = (locale: LangCode, key: ComicDiagnosticKeyV1, params?: MessageParams) =>
   resolveCatalogMessage(COMIC_DIAGNOSTICS, locale, key, params)
+// The panel validator uses stable field identifiers. Reuse the corresponding form captions.
+const subjectFields = new Map<string, ComicUiKeyV1>()
+for (const [field, key] of [
+  ['costume', 'msg_be24524d45'], ['condition', 'msg_82b7cf40b5'], ['position', 'msg_1fb4d574da'],
+] as const) {
+  subjectFields.set(`subject ${field}`, key)
+  subjectFields.set(comicUiTextV1('zh-CN', key), key)
+}
+
 /** This channel accepts compiled validator labels, never manuscript fields. */
 export const comicDiagnosticLabelV1 = (source: string) => (locale: LangCode): string => {
+  const field = subjectFields.get(source)
+  if (field) return comicUiTextV1(locale, field)
   const key = sourceKeys.get(source)
   if (key) return comicDiagnosticTextV1(locale, key)
   for (const row of fieldLabels) {
