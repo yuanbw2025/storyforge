@@ -1830,7 +1830,7 @@ export interface McpToolArguments {
   storyforge_ttrpg_scripted_continuation_create: RequestKey & ScriptedContinuation & { planHash: string }
   storyforge_ttrpg_open_table_catalog: { sessionId: number }
   storyforge_ttrpg_open_desk_read: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
-    panel: 'memories' | 'brief' | 'situation' | 'public-situation' | 'consultation' | 'common-oracle' | 'entity' | 'facts'
+    panel: 'context-trace' | 'memories' | 'brief' | 'situation' | 'public-situation' | 'consultation' | 'common-oracle' | 'entity' | 'facts'
       | 'identities' | 'world-patch' | 'sound' | 'voice' | 'oracle-model' | 'entity-model' | 'normalization-model'
     nativeRequestKey?: string; includePrivate?: boolean; includeGmOnly?: boolean }
   storyforge_ttrpg_open_audio: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
@@ -1895,6 +1895,11 @@ export interface McpToolArguments {
       | { kind: 'consult' | 'consult-facts' | 'consult-entities'; oracleKey: string; question: string; likelihoodTierKey: string | null }
       | { kind: 'share-clue'; actorKey: string; sourceKnowledgeKey: string; audience: 'party' | 'private' | 'public'; recipientActorKeys: string[] }
       | { kind: 'record-memory'; draft: Omit<import('../../src/lib/ttrpg/open-memory-contract').TtrpgOpenMemoryDraftV1, 'revisionKey'> } }
+  storyforge_ttrpg_open_table_recover: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
+    repair: { kind: 'gates' | 'human-narration'; operationKey: string }
+      | { kind: 'response'; runId: number; nativeRequestKey: string }
+      | { kind: 'intent' | 'model-narration'; runId: number; nativeRequestKey: string; candidateHash: string }
+  }
   storyforge_ttrpg_open_table_read: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     viewerKey: string; role: 'player' | 'host' }
   storyforge_ttrpg_open_seat_claim: McpToolArguments['storyforge_ttrpg_open_table_read'] & { seatRevision: number; aiAdviceAllowed: boolean }

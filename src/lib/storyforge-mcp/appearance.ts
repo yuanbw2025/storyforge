@@ -144,7 +144,8 @@ export async function setMcpAppearance(auth: McpAuthorization, input: Appearance
   const actual = readDeviceAppearance()
   const value = change.setting === 'editorTypography' ? actual.editorTypography[change.property]
     : change.setting === 'avgReader' ? actual.avgReader[change.property]
-      : change.setting === 'inputArea' ? actual.inputArea.boxes[change.key] ?? null : actual[change.setting]
+      : change.setting === 'inputArea' ? (isInputAreaLayoutKeyV1(change.key) ? actual.inputArea.boxes[change.key] ?? null : undefined)
+        : actual[change.setting]
   if ((change.setting !== 'workspaceOpacity' || change.value !== null) && (canonicalStringify(value) !== canonicalStringify(change.value) || (change.setting === 'inputArea' && !actual.inputArea.persistable))) {
     throw Error('The selected appearance preference could not be read back.')
   }

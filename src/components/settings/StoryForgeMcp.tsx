@@ -855,6 +855,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_scripted_kp_decide: '确认原生剧本跑团主持候选的采用决定',
   storyforge_ttrpg_scripted_continuation_preview: '披露剧本跑团续团计划',
   storyforge_ttrpg_scripted_continuation_create: '确认冻结发布并创建独立剧本续团',
+  storyforge_ttrpg_open_table_recover: '核对本人席位的原回答或修复待处理回执',
   storyforge_ttrpg_open_desk_read: '核对本人席位后披露指定跑团面板',
   storyforge_ttrpg_open_patch_export: '导出所选事实的待审世界补丁文件',
   storyforge_ttrpg_open_desk_change: '以本人席位核对事实、实体、身份、咨询和记忆',

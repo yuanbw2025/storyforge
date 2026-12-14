@@ -73,7 +73,7 @@ import { completeTtrpgOpenSessionZeroV1, startTtrpgOpenRunV1, changeTtrpgSituati
   ttrpgOpenOperationCommandIdV1, acceptTtrpgOpenKpNarrationV1, selectTtrpgOpenOperationEffectV1, selectTtrpgOpenDiscoveryEffectV1,
   prepareTtrpgOpenPressureEffectV1, readTtrpgOpenPressureEffectApprovalViewV1, proposeTtrpgOpenPressureEffectV1, confirmTtrpgOpenPressureEffectV1, closeTtrpgOpenStageV1, recoverTtrpgOpenOperationGatesV1 } from './runtime-commands'
 import { resumeTtrpgOpenPlayV1 } from './open-play-coordinator'
-export type TtrpgOpenTableInputV1 = { scope: WorkspaceScope; sessionId: number; viewerKey: string }
+export type TtrpgOpenTableInputV1 = import('./open-request-cancellation').TtrpgOpenDeskAuthorityV1 & { scope: WorkspaceScope; sessionId: number; viewerKey: string }
 type TableSource = Awaited<ReturnType<typeof humanTable>>
 function tablePrivateChoiceReviewsV1(f: TableSource) {
   const op = f.runtime.openRun?.operations.find(o => o.status === 'executing'),run = f.runtime.openRun
@@ -1116,9 +1116,10 @@ export async function readTtrpgOpenTableSettlementV1(input: TtrpgOpenTableInputV
     baseSequence: head.sequence, baseStateHash: head.stateHash, latestSettlementSequence: references.reduce((last, row) => Math.max(last, row.sequence), 0),
     safetyStatus: f.runtime.product.safety.status }
 }
-export async function recoverTtrpgOpenTableGatesV1(input: TtrpgOpenTableInputV1 & { operationKey: string; proof: NonNullable<ReturnType<typeof tableGateRecoveryV1>>['proof'] }) {
+export async function recoverTtrpgOpenTableGatesV1(input: TtrpgOpenTableInputV1 & { operationKey: string; proof: NonNullable<ReturnType<typeof tableGateRecoveryV1>>['proof'] }, authority?: TableHeadAuthority) {
   const f = await humanDesk(input), view = tableGateRecoveryV1(f)
-  const command = await hostOperationCommand(input,f,'gates.recovery')
+  const command = { ...await hostOperationCommand(input,f,'gates.recovery'), assertCurrentCommit: authority?.assertCurrent }
+  verifyTableCommandHead(command, authority)
   const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId,command.commandId]).first()
   if (!input.proof || !prior && (!view?.canAttempt || !view.proof || stableProductRuntimeJsonV1(view.proof) !== stableProductRuntimeJsonV1(input.proof))) throw new Error('可修复的实际评估已改变，请重新读取进度')
   await recoverTtrpgOpenOperationGatesV1({ ...input.proof,...command })

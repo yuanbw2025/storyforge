@@ -585,7 +585,7 @@ async function materializeSucceededCandidateOnce(input: TtrpgOpenCandidateReadV1
     && event.payload.stepId === call.stepId && event.payload.attempt === call.attempt)
   if (persisted.length > 1 || persisted.some(event => event.type === 'candidate.persisted'
     && event.payload.candidateHash !== candidate.candidateHash)) throw new Error('[ttrpg-open-recovery] 候选回执冲突')
-  if (!persisted.length) snapshot = await appendAgentRunEventV1({ scope: input.scope, runId: input.runId, productRuntimeSessionId: input.sessionId,
+  if (!persisted.length) snapshot = await appendAgentRunEventV1({ scope: input.scope, assertCommitAuthority: input.assertRunCommit, runId: input.runId, productRuntimeSessionId: input.sessionId,
     type: 'candidate.persisted', payload: { stepId: call.stepId, attempt: call.attempt,
       candidateHash: candidate.candidateHash, requiresConfirmation: true }, expectedLastSequence: snapshot.projection.lastSequence })
   const verified = await readTtrpgOpenRuntimeCandidateV1(input, purpose)

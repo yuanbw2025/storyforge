@@ -33,6 +33,10 @@ export async function panel(address: Address, request: Read): Promise<unknown> {
   if (request.nativeRequestKey && !['common-oracle', 'entity-model', 'oracle-model', 'normalization-model'].includes(request.panel)) throw mcpUnavailable()
   const selected = request.nativeRequestKey ? { ...address, requestKey: request.nativeRequestKey } : address
   switch (request.panel) {
+    case 'context-trace': {
+      if (request.role !== 'player') throw mcpUnavailable()
+      return (await import('../ttrpg/open-table-service')).readTtrpgOpenTableContextTraceV1(address)
+    }
     case 'memories': return readTtrpgOpenNarrativeMemoriesV1(address)
     case 'brief': return (await import('../ttrpg/open-brief-service')).readTtrpgOpenBriefDeskV1(address)
     case 'situation': return (await import('../ttrpg/open-situation-desk-service')).readTtrpgOpenSituationDeskV1(address)

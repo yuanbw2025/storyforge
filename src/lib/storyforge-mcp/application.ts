@@ -9477,6 +9477,12 @@ export class McpApplication {
       pending.target = review.title
       pending.ttrpgSave = review
     }
+    if (command.name === 'storyforge_ttrpg_open_table_recover') {
+      const { prepareMcpTableRepair } = await import('./ttrpg-table-recovery')
+      const { review } = await prepareMcpTableRepair(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
     if (command.name === 'storyforge_ttrpg_open_audio') {
       const { prepareMcpAudio } = await import('./ttrpg-audio')
       const { review } = await prepareMcpAudio(await readAuthorizedWorkspace(this.auth), this.auth, command.args)
@@ -10271,6 +10277,7 @@ export class McpApplication {
         || command.name === 'storyforge_ttrpg_open_continuation_start' || command.name === 'storyforge_ttrpg_open_stage_change'
         || command.name === 'storyforge_ttrpg_open_intent_generate' || command.name === 'storyforge_ttrpg_open_intent_adopt'
         || command.name === 'storyforge_ttrpg_open_intent_clarify' || command.name === 'storyforge_ttrpg_open_intent_reject'
+        || command.name === 'storyforge_ttrpg_open_table_recover'
         || command.name === 'storyforge_ttrpg_open_audio'
         || command.name === 'storyforge_ttrpg_open_model_desk'
         || command.name === 'storyforge_ttrpg_open_model_cancel'
@@ -15164,6 +15171,12 @@ export class McpApplication {
     if (command.name === 'storyforge_chat_player_voice_change') {
       const { changeMcpChatVoice } = await import('./chat-voice')
       return { state: 'committed', result: await changeMcpChatVoice(this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_ttrpg_open_table_recover') {
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { applyMcpTableRepair } = await import('./ttrpg-table-recovery')
+      const result = await applyMcpTableRepair(owner, this.auth, command.args, pending.ttrpgOpen)
+      return { state: result.candidateHash ? 'candidate_ready' : 'committed', result }
     }
     if (command.name === 'storyforge_ttrpg_open_audio') {
       if (!pending.ttrpgOpen) throw mcpUnavailable()
