@@ -7,18 +7,44 @@ import ChapterEditorHeader from '../../src/components/editor/ChapterEditorHeader
 import ReconciliationTable from '../../src/components/editor/ReconciliationTable'
 import { ToastProvider, useToast } from '../../src/components/shared/Toast'
 import { DialogProvider, useDialog } from '../../src/components/shared/Dialog'
-import { getLang, setLang } from '../../src/i18n'
+import CoordinationView from '../../src/components/editor/CoordinationView'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
+import { changeLanguage, getLang, setLang } from '../../src/i18n'
 import type { LangCode } from '../../src/i18n/catalog'
 import { validateMessageCatalogs } from '../../src/i18n/core'
 import { EDITOR_UI_MESSAGES, editorUiTextV1, editorNoticeV1, editorFailureNoticeV1, editorToastNoticeV1, editorDialogNoticeV1, EditorUiNoticeErrorV1 } from '../../src/i18n/editor-ui'
 import { contextPreviewOriginalDiagnostic } from '../../src/i18n/context-preview'
-import type { ChapterPlanReconciliation } from '../../src/lib/types'
+import type { ChapterPlanReconciliation, DetailedOutline, EmotionBeatCard } from '../../src/lib/types'
 
 const locales: LangCode[] = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
 const oldUrl = location.href
+
+it('updates conflict details on the open chapter without translating quotations or applying edits', async () => {
+  const outline = { scenes: [{ title: '作者 {p0}', summary: '平静', conflict: '', location: 'Berlin', pace: 'slow' }] } as DetailedOutline
+  const card = { beats: Array.from({ length: 3 }, () => ({
+    label: 'Mon texte', sceneGoal: '在 Paris', emotionTone: '紧张', readerFeeling: '', characterGrowth: '',
+  })) } as EmotionBeatCard
+  const apply = vi.fn()
+  const before = JSON.stringify([outline, card])
+  await act(async () => root.render(<CoordinationView chapterTitle="Titre" chapterIndex={1} totalChapters={3}
+    detailedOutline={outline} emotionBeatCard={card} onApplyOutline={apply} onApplyBeats={apply} />))
+  for (const locale of locales) {
+    await act(async () => { await changeLanguage(locale) })
+    const copy = projectCopyTranslator(locale)
+    expect(host.textContent).toContain(copy.text('/source_cdd0d991f6b483c545df24d4', { p0: '平静', p1: '紧张' }))
+    expect(host.textContent).toContain(copy.text('/source_c1b0c6283c2f3ce37f1e2ac6', { p0: 1, p1: 3 }))
+    expect(host.textContent).toContain(copy.text('/source_a5045b3b812b75105a343536'))
+    expect(host.textContent).toContain(copy.text('/source_a3b24e6a8dcf6bf0077311db'))
+    expect(host.textContent).toContain('作者 {p0}')
+    if (locale !== 'zh-CN') expect(host.textContent).not.toMatch(/情感基调冲突|结构不匹配|建议调整|地点信息不一致|\/source_/)
+  }
+  expect(apply).not.toHaveBeenCalled()
+  expect(JSON.stringify([outline, card])).toBe(before)
+}, 30000)
+
 let host: HTMLDivElement, root: Root
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
-beforeEach(() => { vi.stubEnv('DEV', true); history.replaceState(null, '', '/?i18nPreview=1'); setLang('zh-CN'); host = document.createElement('div'); document.body.append(host); root = createRoot(host) })
+beforeEach(() => { history.replaceState(null, '', '/'); setLang('zh-CN'); host = document.createElement('div'); document.body.append(host); root = createRoot(host) })
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); setLang('zh-CN'); history.replaceState(null, '', oldUrl); vi.unstubAllEnvs(); vi.restoreAllMocks() })
 const button = (text: string) => [...host.querySelectorAll<HTMLButtonElement>('button')].find(node => node.textContent?.trim() === text.trim())!
 

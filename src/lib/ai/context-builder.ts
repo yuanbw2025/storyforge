@@ -27,10 +27,10 @@ import {
 import { CHARACTER_DIMENSIONS } from '../character/character-dimensions'
 
 /** 获取已缓存的上下文快照（如果有） */
-export function getContextMemo(projectId: number): string {
+export function getContextMemo(projectId: number, locale: LangCode = 'zh-CN'): string {
   const memo = loadContextMemo(projectId)
   if (!memo) return ''
-  return `【上下文快照 — 此前故事状态】\n${memo}\n【快照结束】`
+  return readPreparedProjectCopy(locale).text('/source_7f88fd8fe78c2d917ee05380', { p0: memo })
 }
 
 const POV_LABELS: Record<string, string> = {

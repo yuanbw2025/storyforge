@@ -3539,7 +3539,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     ownerFrom: 'work',
     layer: 'L3',
     budgetTokens: 1500,
-    read: async input => getContextMemo(input.projectId),
+    read: async input => getContextMemo(input.projectId, input.locale),
   },
   {
     key: 'chapterOutline',

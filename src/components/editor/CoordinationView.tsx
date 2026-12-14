@@ -76,7 +76,7 @@ export function CoordinationView({
   onApplyOutline,
   onApplyBeats,
 }: Props) {
-  useTranslation()
+  const { lang } = useTranslation()
 
   const [expanded, setExpanded] = useState(true)
   const [adaptMode, setAdaptMode] = useState<'outline' | 'beat' | null>(null)
@@ -103,10 +103,10 @@ export function CoordinationView({
   }, [chapterIndex, totalChapters, narrativeEngine])
 
   // 检测冲突
-  const conflicts: ConflictWarning[] = useMemo(() => {
-    if (!detailedOutline || !emotionBeatCard) return []
-    return detectOutlineBeatConflicts(detailedOutline, emotionBeatCard)
-  }, [detailedOutline, emotionBeatCard])
+  const conflicts: ConflictWarning[] = useMemo(
+    () => detectOutlineBeatConflicts(detailedOutline, emotionBeatCard, lang),
+    [detailedOutline, emotionBeatCard, lang],
+  )
 
   // 区分可自动修复和不可修复的问题
   const fixableConflicts = conflicts.filter(c => c.type !== 'location')

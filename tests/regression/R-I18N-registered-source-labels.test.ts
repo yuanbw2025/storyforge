@@ -8,6 +8,7 @@ import { prepareOutlineRulesGenerationLocale } from '../../src/i18n/outline-rule
 import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import { CONTEXT_SOURCES, CONTEXT_SOURCE_BY_KEY } from '../../src/lib/registry/context-sources'
 import { assembleContext } from '../../src/lib/registry/assemble-context'
+import { saveContextMemo, loadContextMemo, clearContextMemo } from '../../src/lib/export/context-snapshot'
 import { db } from '../../src/lib/db/schema'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 import proof from '../../docs/roadmap/internationalization-source-label-manifest.json'
@@ -37,7 +38,7 @@ it('reads all 181 registered labels in six locales while keeping registry metada
 }, 20000)
 
 it('assembles an English label and verbatim author body without writes or network when settings change mid-read', async () => {
-  vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1')
+  window.history.replaceState(null, '', '/')
   vi.stubGlobal('fetch', vi.fn(() => { throw Error('NO_NETWORK_OR_MODEL') }))
   await changeLanguage('en')
   await db.delete(); await db.open()
@@ -53,6 +54,26 @@ it('assembles an English label and verbatim author body without writes or networ
   expect(result.segments[0].content).toBe(body)
   expect(JSON.stringify(await db.works.toArray())).toBe(before)
   expect(fetch).not.toHaveBeenCalled()
+})
+
+it('assembles the selected request language around the original memo even after a settings change', async () => {
+  await db.delete()
+  await db.open()
+  const { scope } = await seedCurrentWorkspace('Author')
+  const { projectId } = scope
+  const body = '原文 {p0}\nLe texte de l’auteur'
+  const input = { locale: 'en' as const, projectId, scope, sourceKeys: ['contextMemo'] }
+  await changeLanguage('en')
+  await changeLanguage('de')
+  try {
+    saveContextMemo(projectId, body)
+    const result = await assembleContext(input)
+    expect(result.text).toBe(`【Context Snapshot — Previous Story State】\n${body}\n【End of Snapshot】`)
+    expect(loadContextMemo(projectId)).toBe(body)
+  } finally {
+    clearContextMemo(projectId)
+  }
+  expect((await assembleContext(input)).text).toBe('')
 })
 
 it('rejects a changed known registry label instead of silently showing its Chinese fallback', async () => {
