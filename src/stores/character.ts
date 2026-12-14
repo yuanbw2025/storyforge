@@ -10,7 +10,7 @@ import { assertRecordInScope, readOwnedRows, resolveReadScopeLike, resolveScopeL
 import { coordinatePendingEditV1 } from '../lib/authoring/pending-edit-coordinator'
 import { FIELD_BY_TARGET } from '../lib/registry/field-registry'
 
-import { assertRecordTextSaveExpectedV1, recordTextSaveRequestV1, recordTextSaveAckV1 } from '../lib/authoring/record-text-save-evidence'
+import { prepareRecordTextChecksV1, recordTextSaveRequestV1, recordTextSaveAckV1 } from '../lib/authoring/record-text-save-evidence'
 import type { LocalSaveIntentV1, LocalSaveAckV1 } from '../lib/authoring/local-save-evidence'
 export interface CharacterWriteAuthority {
   scope: WorkspaceScope
@@ -136,6 +136,7 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
       persist: async () => {
         assertCharacterAuthorFieldsV1(data)
         const scope = await scopePromise
+        const checks = confirmation && proof ? await prepareRecordTextChecksV1(confirmation, proof.raw) : undefined
         const tables = scopeTransactionTables(db.characters, db.temporalFacts, ...(authority ? [db.snapshots, ...authority.referenceTables] : []))
         let next = await db.transaction('rw', tables, async () => {
           const transaction = Dexie.currentTransaction!
@@ -148,7 +149,7 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
           const current = await table.get(id)
           if (!current || !await assertRecordInScope(scope, 'characters', current, { owner: 'world' })) throw new Error('角色已删除或不属于原来的 World；输入尚未保存。')
           if (expected && Object.keys(data).some(key => JSON.stringify(current[key as keyof Character]) !== JSON.stringify(expected[key as keyof Character]))) throw new Error('角色已被其他页面修改，输入已保留，请核对后保存。')
-          if (confirmation) await Dexie.waitFor(assertRecordTextSaveExpectedV1(current, confirmation, transaction))
+          if (checks) await checks.before(current, transaction)
           const patch = normalizeCharacterAxes(data as Record<string, unknown>, current as unknown as Record<string, unknown>) as Partial<Character>
           const updatedAt = Math.max(now(), (Number.isFinite(current.updatedAt) ? current.updatedAt : 0) + 1)
           if (await update(id, { ...patch, updatedAt }) !== 1) throw new Error('角色已删除，输入尚未保存。')
@@ -158,9 +159,9 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
             if (!actual) throw Error('原生角色变更未能回读。')
             await Dexie.Promise.resolve(authority.record({ ...actual, id }))
           }
-          if (confirmation && proof) {
+          if (checks) {
             const actual = await table.get(id)
-            await Dexie.waitFor(recordTextSaveAckV1(actual, confirmation, proof.raw))
+            checks.after(actual)
             return actual!
           }
           return { ...current, ...patch, updatedAt }

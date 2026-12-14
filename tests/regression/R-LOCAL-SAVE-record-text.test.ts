@@ -1,4 +1,5 @@
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
+import Dexie from 'dexie'
 import { db } from '../../src/lib/db/schema'
 import { useCharacterStore } from '../../src/stores/character'
 import { useOutlineStore } from '../../src/stores/outline'
@@ -41,6 +42,26 @@ it.each(['characters', 'outlineNodes'] as const)('%s confirms the exact native r
   expect((await f.read()).ragDocumentId).toBe(before.ragDocumentId)
   expect((await f.read())[table === 'characters' ? 'name' : 'title']).toBe(before[table === 'characters' ? 'name' : 'title'])
 })
+it('keeps character text verification inside the rollback window without calling WebCrypto under the write lock', async () => {
+  const f = await fixture('characters')
+  const intent = await f.intent()
+  const digest = crypto.subtle.digest.bind(crypto.subtle)
+  const phases: string[] = []
+  vi.spyOn(crypto.subtle, 'digest').mockImplementation(async (algorithm, data) => {
+    if (Dexie.currentTransaction?.mode === 'readwrite') throw Error('Digest called while locked')
+    phases.push('digest')
+    return digest(algorithm, data)
+  })
+  const writing = () => { phases.push('write') }
+  db.characters.hook('updating', writing)
+  try {
+    const ack = await f.save(raw, intent)
+    expect(ack.witness.value).toBe(raw)
+    expect(phases.indexOf('write')).toBeGreaterThan(0)
+    expect(phases.lastIndexOf('digest')).toBeGreaterThan(phases.indexOf('write'))
+  } finally { db.characters.hook('updating').unsubscribe(writing) }
+})
+
 it.each(['characters', 'outlineNodes'] as const)('%s rolls back actual quota and corrupt poststates, then retries the retained preimage', async table => {
   const f = await fixture(table), proof = await f.intent(), physical = db.table(table)
   const fault = () => { throw new DOMException('native record quota failure', 'QuotaExceededError') }
