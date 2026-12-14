@@ -192,7 +192,7 @@ async function publicCatalog(scope: FrozenResourceScopeV1) {
       const authority: ContextResourceDescriptorV1['authority'] = reliability === 'release-time' ? 'author-canon'
         : reliability === 'hearsay' || reliability === 'belief' ? 'derived-summary' : 'confirmed-evidence'
       const searchText = 'entry' in item.value ? canonicalStringify(item.value.entry.value) : item.title
-      return { content, tokenCount, searchText, descriptor: { version: 1, resourceKey: `fact:ttrpg-open:${runtime.sessionKey}:gm:${item.suffix}`,
+      return { captionSlot: item.suffix, content, tokenCount, searchText, descriptor: { version: 1, resourceKey: `fact:ttrpg-open:${runtime.sessionKey}:gm:${item.suffix}`,
         sourceKey: TTRPG_OPEN_PUBLIC_SITUATION_SOURCE_V1, kind: item.mandatory ? 'fact' : 'reference', title: item.title,
         shortSummary: searchText.slice(0, 240), authority, contentRevision: state.lastSequence, contentHash: await sha256Text(content),
         policyRevision: context.runtimeEntityReferencePolicy ? 2 : 1, policyHash, scope: { projectId: workspace.projectId, worldId: workspace.worldId, workId: workspace.workId,

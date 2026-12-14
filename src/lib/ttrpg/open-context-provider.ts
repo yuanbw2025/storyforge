@@ -88,7 +88,8 @@ async function catalog(scope: FrozenResourceScopeV1, sourceKey: SourceKey) {
       sourceRefs: [{ table: 'productRuntimeSessions', recordId: scope.productRuntimeSessionId!, field: 'runtimeHeadStateJson',
         revision: context.readEvidence.sequence, contentHash: context.readEvidence.stateHash }],
       tokenEstimate: { full: tokenCount }, availableDepths: ['full'], priority: row.mandatory ? 'must-read' : 'normal' }
-    return { descriptor, content, tokenCount }
+    const captionSlot = normalizationPolicy && row.suffix.startsWith('review.') ? 'normalization-review' : row.suffix
+    return { descriptor, content, tokenCount, captionSlot }
   }))
   const resources = await materialize(rows), legacyResources = rows === legacyRows ? [] : await materialize(legacyRows)
   const result = { fingerprint, resources, legacyResources }

@@ -95,7 +95,7 @@ async function catalog(scope: FrozenResourceScopeV1) {
     const authority: ContextResourceDescriptorV1['authority'] = reliability === 'release-time' ? 'author-canon'
       : reliability && ['hearsay', 'belief', 'narrated'].includes(reliability) ? 'derived-summary' : 'confirmed-evidence'
     const searchText = 'entry' in item.value ? canonicalStringify(item.value.entry.value) : item.title
-    return { content, tokenCount, searchText, descriptor: { version: 1, resourceKey: `fact:ttrpg-open:${runtime.sessionKey}:gm:${item.suffix}`,
+    return { captionSlot: item.suffix, content, tokenCount, searchText, descriptor: { version: 1, resourceKey: `fact:ttrpg-open:${runtime.sessionKey}:gm:${item.suffix}`,
       sourceKey: TTRPG_OPEN_BRIEF_INPUT_SOURCE_V1, kind: item.mandatory ? 'fact' : 'reference', title: item.title, shortSummary: searchText.slice(0, 240),
       authority,
       contentRevision: state.lastSequence, contentHash, policyRevision: 1, policyHash,

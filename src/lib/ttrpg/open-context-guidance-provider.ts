@@ -91,7 +91,7 @@ async function catalog(scope: FrozenResourceScopeV1, consumer: TtrpgOpenContextC
       scope: { projectId: workspace.projectId, worldId: workspace.worldId, workId: workspace.workId, productRuntimeSessionId: input.sessionId, runtimeActorKey: input.actorKey },
       relations: [], sourceRefs: [frozenSourceRef, { table: 'productRuntimeSessions', recordId: input.sessionId, field: 'runtimeHeadStateJson',
         revision: context.readEvidence.sequence, contentHash: context.readEvidence.stateHash }], tokenEstimate: { full: tokenCount }, availableDepths: ['full'], priority: row.mandatory ? 'must-read' : 'normal' }
-    return { descriptor, content: text, tokenCount }
+    return { captionSlot: row.suffix, descriptor, content: text, tokenCount }
   }))
   const head = await readProductRuntimeStateVersion(input.sessionId)
   if (head.sequence !== context.readEvidence.sequence || head.stateHash !== context.readEvidence.stateHash) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_da479ce75acdafb54264b26d",'读取情境来源期间状态已变化'))

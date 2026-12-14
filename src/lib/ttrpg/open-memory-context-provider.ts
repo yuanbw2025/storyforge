@@ -58,7 +58,7 @@ async function catalog(scope: FrozenResourceScopeV1, consumer: TtrpgOpenMemoryCo
     { table: 'productRuntimeSessions', recordId: scope.productRuntimeSessionId, field: 'runtimeHeadStateJson', revision: state.lastSequence, contentHash: stateHash }]
   const resources: TtrpgOpenResourceRowV1[] = await Promise.all(values.map(async item => {
     const text = canonicalStringify(item.value), contentHash = await sha256Text(text), tokenCount = estimateTokens(text)
-    return { content: text, tokenCount, ...(item.searchText ? { searchText: item.searchText } : {}), descriptor: {
+    return { captionSlot: item.suffix, content: text, tokenCount, ...(item.searchText ? { searchText: item.searchText } : {}), descriptor: {
       version: 1, resourceKey: `fact:ttrpg-open:${runtime.sessionKey}:${scope.runtimeActorKey}:${item.suffix}`, sourceKey,
       kind: item.mandatory ? 'fact' : 'reference', title: item.title, shortSummary: item.summary,
       authority: item.mandatory ? 'confirmed-evidence' : 'derived-summary', contentRevision: item.revision ?? state.lastSequence, contentHash,

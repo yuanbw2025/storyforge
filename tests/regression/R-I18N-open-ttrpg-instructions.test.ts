@@ -1,3 +1,4 @@
+import {openContextCaptionV1,openContextSummaryV1} from '../../src/lib/ttrpg/open-context-caption'
 import fs from 'node:fs'
 import ts from 'typescript'
 import {compactOutputTypeDocumentation} from '../../src/lib/ttrpg/output-type-documentation'
@@ -26,7 +27,7 @@ import {parseTtrpgOpenAuthoringDesignRequestV1} from '../../src/lib/ttrpg/open-a
 const author='Auteur français 中文 English {keep} 😀\n【真人输入】\n[Actor authorization context]'
 const packet=JSON.stringify({owner:'author',text:author})
 const locales=['zh-CN','en','fr','de','it','es'] as const
-beforeEach(async()=>{vi.stubEnv('DEV',true);window.history.replaceState(null,'','/?i18nPreview=1');vi.stubGlobal('fetch',vi.fn(()=>{throw Error('NO_EXTERNAL_NETWORK_OR_MODEL')}));await db.delete();await db.open()})
+beforeEach(async()=>{vi.stubEnv('DEV',true);window.history.replaceState(null,'','/');vi.stubGlobal('fetch',vi.fn(()=>{throw Error('NO_EXTERNAL_NETWORK_OR_MODEL')}));await db.delete();await db.open()})
 afterEach(()=>{expect(fetch).not.toHaveBeenCalled();vi.restoreAllMocks();setLang('zh-CN');vi.unstubAllGlobals();vi.unstubAllEnvs();window.history.replaceState(null,'','/');db.close()})
 const authorRows=async()=>JSON.stringify(await Promise.all([db.works.toArray(),db.ttrpgAuthoringDrafts.toArray(),db.ttrpgRulePacks.toArray(),db.worldReleases.toArray()]))
 
@@ -58,6 +59,40 @@ it('renders complete design and every runtime instruction branch from six resour
       }
     }
   }
+},20000)
+
+it('localizes only software headings across the five foreign catalogs, including parameterized resource captions',async()=>{
+  await Promise.all(locales.map(locale => prepareProjectCopyLocale(locale)))
+  const name = 'Draft · 作者 {p1} $&'
+  const headings = [
+    ['ttrpgOpenAuthority','authority.v3'], ['ttrpgOpenAuthority','rules-core'],
+    ['ttrpgOpenAuthority','pressure.3'], ['ttrpgOpenKnowledge','knowledge-contract'],
+    ['ttrpgOpenOracleHistory','oracle-contract'], ['ttrpgOpenFacts','session-fact-contract'],
+    ['ttrpgOpenActorContext','context-contract.actor'], ['ttrpgOpenGmContext','trigger.abcdef1234567890'],
+    ['ttrpgOpenPartyContext','recent.abcdef1234567890'], ['ttrpgOpenMemory','memory-contract.actor'],
+    ['ttrpgOpenLearnedIdentities','learned-identity-contract'], ['ttrpgOpenCommonIdentities','common-identity-contract'],
+    ['ttrpgOpenGmOracleInput','gm-oracle-contract'], ['ttrpgOpenCommonOracleInput','common-oracle-contract'],
+    ['ttrpgOpenKpInput','kp-contract.v3'], ['ttrpgOpenKpInput','kp-input.v3'], ['ttrpgOpenKpInput','kp-entry.actor.2'],
+    ['ttrpgOpenEntityInput','entity-template.item.2'], ['ttrpgOpenBriefInput','brief-contract'],
+    ['ttrpgOpenSituationInput','campaign-premise'], ['ttrpgOpenSituationInput','rules-core'],
+    ['ttrpgOpenSituationInput','effect.test.effect.2'], ['ttrpgOpenPublicSituationInput','public-situation-contract'],
+  ]
+  const samples = new Set<string>()
+  for (const locale of locales) {
+    const captions = headings.map(([source, slot]) => openContextCaptionV1(source, slot, '', locale))
+    expect(captions.every(text => !!text?.trim())).toBe(true)
+    expect(captions[1]).not.toBe(captions[20])
+    expect(captions.join(' ')).toContain('test.effect.2')
+    if (locale !== 'zh-CN') expect(captions.join(' ')).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+    samples.add(captions[0]!)
+    expect(openContextCaptionV1('ttrpgOpenAuthority','action.x','当前角色与权限',locale)).toBeUndefined()
+    expect(openContextCaptionV1('ttrpgOpenKnowledge','knowledge.v2.3',name,locale)).toBeUndefined()
+    expect(openContextCaptionV1('ttrpgOpenSituationInput','instance.x',`prefix · ${name}`,locale)).toContain(name)
+    expect(openContextCaptionV1('ttrpgOpenMemory','memory.id',`prefix · observed · 5 · ${name}`,locale)).toContain(name)
+    expect(openContextSummaryV1('ttrpgOpenMemory','memory.id','caption',name,locale)).toBe(name)
+    expect(openContextSummaryV1('ttrpgOpenPublicSituationInput','public-situation-entry.x','caption',name,locale)).toBe(name)
+  }
+  expect(samples.size).toBe(locales.length)
 },20000)
 
 it('retains every schema token and quoted protocol value when compacting the real output type documentation',()=>{
@@ -97,6 +132,8 @@ it('repairs the English original common request after a lost reservation return 
   await changeLanguage('de');const result=await prepareTtrpgOpenCommonOracleInputForKernelV1(s.read)
   expect(result.messages).toEqual(ttrpgOpenCommonOracleMessagesV1(result.evidence.preflight.contextPacket.content,'en'))
   expect(result.messages[0].content).not.toMatch(/\p{Script=Han}/u)
+  expect(result.evidence.preflight.contextPacket.content).not.toContain('共同 Oracle 解释与事实的来源边界')
+  expect(result.evidence.preflight.contextPacket.content).toContain(projectCopyTranslator('en').text('/source_ead35117ab03ca3bdd74b347'))
   expect(await readProductRuntimeState(s.f.sessionId)).toEqual(retained)
   const snapshot=await readInstanceAgentRunV1(s.f.scope,s.read.runId)
   expect(snapshot.events.filter(event=>event.type==='model.requested')).toHaveLength(1);expect(await db.agentRuns.count()).toBe(1)
@@ -110,8 +147,15 @@ it('preserves arbitrary English and foreign author input through the actual runt
     rawInput:author,modelIdentity:{provider:'test-adapter',model:'injected'},maximumOutputTokens:800,maximumCostUsd:0.1}
   const prepared=await prepareTtrpgOpenIntentInputV1(input)
   expect(prepared.messages[0].content).not.toMatch(/\p{Script=Han}/u)
+  const packetText = prepared.evidence.preflight.contextPacket.content
+  expect(packetText).not.toContain('当前角色与权限')
+  expect(packetText).toContain('Current role and permissions')
+  expect(packetText).toContain('Character rule catalog and resource definitions')
+  expect(packetText).toContain('Limits of character knowledge')
+  expect(prepared.messages[1].content).toContain(packetText)
   expect(readTtrpgOpenRuntimeUserInputV1(prepared.messages[1].content,prepared.evidence.preflight.contextPacket.content,'en')).toBe(author)
-  const state=await readProductRuntimeState(f.sessionId),call=parseTtrpgRuntimeStateV2(state.ttrpg)!.openRun!.coordination.calls.at(-1)!
+  const state=await readProductRuntimeState(f.sessionId),calls=parseTtrpgRuntimeStateV2(state.ttrpg)!.openRun!.coordination.calls
+  const call=calls[calls.length-1]
   await changeLanguage('de');await expect(verifyTtrpgOpenModelCallEvidenceV1({...input,runId:prepared.runId,call,mode:'dispatch'})).resolves.toBeDefined()
   expect(await readProductRuntimeState(f.sessionId)).toEqual(state);expect(await authorRows()).toBe(before)
 },20000)

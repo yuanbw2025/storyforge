@@ -167,7 +167,7 @@ async function entityCatalog(scope: FrozenResourceScopeV1) {
       { table: 'productRuntimeSessions', recordId: scope.productRuntimeSessionId, field: 'runtimeHeadStateJson', revision: loaded.state.lastSequence, contentHash: loaded.stateHash }]
     const resources: TtrpgOpenResourceRowV1[] = await Promise.all(context.resources.map(async item => {
       const content = canonicalStringify(item.value), tokenCount = estimateTokens(content)
-      return { content, tokenCount, searchText: item.title, descriptor: { version: 1, resourceKey: `fact:ttrpg-open:${loaded.runtime.sessionKey}:gm:${item.suffix}`,
+      return { captionSlot: item.suffix, content, tokenCount, searchText: item.title, descriptor: { version: 1, resourceKey: `fact:ttrpg-open:${loaded.runtime.sessionKey}:gm:${item.suffix}`,
         sourceKey: TTRPG_OPEN_ENTITY_SOURCE_V1, kind: item.mandatory ? 'fact' : 'reference', title: item.title,
         shortSummary: item.title, authority: item.suffix.startsWith('entity-template.') ? 'author-canon' : 'confirmed-evidence',
         contentRevision: loaded.state.lastSequence, contentHash: await sha256Text(content),

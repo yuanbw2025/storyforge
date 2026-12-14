@@ -55,7 +55,7 @@ async function catalog(scope: FrozenResourceScopeV1) {
       scope: { projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId, productRuntimeSessionId: scope.productRuntimeSessionId, runtimeActorKey: scope.runtimeActorKey },
       sourceRefs: [{ table: 'productRuntimeSessions', recordId: scope.productRuntimeSessionId!, field: 'runtimeHeadStateJson', revision: context.readEvidence.sequence, contentHash: context.readEvidence.stateHash }],
       relations: [], tokenEstimate: { full: tokenCount }, availableDepths: ['full'], priority: row.mandatory ? 'must-read' : 'normal' }
-    return { descriptor, content, tokenCount }
+    return { captionSlot: row.suffix, descriptor, content, tokenCount }
   }))
   await loaded.assertCurrent()
   return { fingerprint, resources, assertCurrent: async () => {

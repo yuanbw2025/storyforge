@@ -110,7 +110,7 @@ async function commonCatalog(scope: FrozenResourceScopeV1) {
       { table: 'productRuntimeSessions', recordId: scope.productRuntimeSessionId, field: 'runtimeHeadStateJson', revision: state.lastSequence, contentHash: stateHash }]
     const resources: TtrpgOpenResourceRowV1[] = await Promise.all(context.resources.map(async item => {
       const content = stable(item.value), tokenCount = estimateTokens(content)
-      return { content, tokenCount, descriptor: { version: 1, resourceKey: `fact:ttrpg-open:${runtime.sessionKey}:gm:${item.suffix}`,
+      return { captionSlot: item.suffix, content, tokenCount, descriptor: { version: 1, resourceKey: `fact:ttrpg-open:${runtime.sessionKey}:gm:${item.suffix}`,
         sourceKey: TTRPG_OPEN_COMMON_ORACLE_SOURCE_V1, kind: item.mandatory ? 'fact' : 'reference', title: item.title, shortSummary: item.title,
         authority: 'confirmed-evidence', contentRevision: state.lastSequence, contentHash: await sha256Text(content), policyRevision: 1, policyHash,
         scope: { ...workspace, productRuntimeSessionId: scope.productRuntimeSessionId, runtimeActorKey: 'gm' }, relations: [], sourceRefs,

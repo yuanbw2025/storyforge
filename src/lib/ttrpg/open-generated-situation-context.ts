@@ -198,7 +198,7 @@ export function createTtrpgOpenSituationContextProviderV1() {
     kinds: ['fact', 'reference'], catalog, assertAccess: async scope => { await authorizedRead(await scopeInput(scope)) } })
 }
 async function catalog(scope: FrozenResourceScopeV1) {
-  const input = await scopeInput(scope), { loaded, context } = await readModel(input)
+  const input = await scopeInput(scope), { loaded, context, basis } = await readModel(input)
   const { immutable, source, state, stateHash, runtime } = loaded, workspace = input.scope
   const fingerprint = await hashCanonicalValue({ scope, runtimeSourceHash: source.runtimeSourceHash, stateHash, visibilityHash: context.visibilityHash })
   const policyHash = await hashCanonicalValue({ sourceKey: TTRPG_OPEN_SITUATION_INPUT_SOURCE_V1, consumer: 'gm-situation-drafter', fullIsAtomic: true, originalRead: false,
@@ -206,9 +206,13 @@ async function catalog(scope: FrozenResourceScopeV1) {
   const refs: ContextResourceDescriptorV1['sourceRefs'] = [
     { table: immutable.table, recordId: immutable.recordId, field: immutable.field, revision: source.packageHash, contentHash: await sha256Text(immutable.raw!) },
     { table: 'productRuntimeSessions', recordId: input.sessionId, field: 'runtimeHeadStateJson', revision: state.lastSequence, contentHash: stateHash }]
+  const adopted = new Set(basis.sessionTemplates.map(template => 'situation-definition.' + template.templateKey))
   const resources: TtrpgOpenResourceRowV1[] = await Promise.all(context.resources.map(async item => {
     const content = canonicalStringify(item.value), contentHash = await sha256Text(content), tokenCount = estimateTokens(content)
-    return { content, tokenCount, searchText: content, descriptor: { version: 1,
+    const captionSlot = adopted.has(item.suffix) ? item.suffix.replace('situation-definition.', 'adopted-situation.')
+      : item.suffix.startsWith('entity.') && (item.value as { schema?: unknown }).schema === 'storyforge.ttrpg-open-current-instance-reference'
+        ? item.suffix.replace('entity.', 'instance.') : item.suffix
+    return { captionSlot, content, tokenCount, searchText: content, descriptor: { version: 1,
       resourceKey: 'fact:ttrpg-open:' + runtime.sessionKey + ':gm:' + item.suffix, sourceKey: TTRPG_OPEN_SITUATION_INPUT_SOURCE_V1,
       kind: item.mandatory ? 'fact' : 'reference', title: item.title, shortSummary: item.title,
       authority: ['session-fact.', 'situation-history.', 'personalization.choice.', 'entity.', 'front.', 'clock.', 'world-fact.', 'situation-frame'].some(prefix => item.suffix.startsWith(prefix)) ? 'confirmed-evidence' : 'author-canon',
