@@ -1,3 +1,5 @@
+import { codexCategoryDisplayName } from '../../../i18n/codex-ui'
+import { codexFieldPresentation } from '../../../i18n/codex-fields'
 import {getProjectCopy as getSfHelperCopy} from "../../../i18n/project-copy-browser"
 import {useTranslation as useSfHelperLocale} from "../../../i18n"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../../i18n/project-copy-react"
@@ -14,7 +16,6 @@ import { useProjectStore } from '../../../stores/project'
 import { verifyImportProjectTargetGroupV1 } from '../../../stores/import-session'
 import {
   detectCodexSameNameConflictsV1,
-  CODEX_SAME_NAME_RULE_V1,
   type CodexSameNameConflictItemV1,
 } from '../../../lib/import/dedup'
 
@@ -39,8 +40,12 @@ export default function CodexImportReviewModal({
   targetScope,
   targetWorldGroupId = null,
 }: Props) {
-  useSfHelperLocale()
+  const { lang } = useSfHelperLocale()
 
+  const labels = useMemo(() => categories.map(option => option.displayPath
+    ? option.displayPath.map(part => codexCategoryDisplayName(lang, part).trim()).filter(Boolean).join(' / ')
+    : option.label), [categories, lang])
+  const separator = lang === 'zh-CN' ? '、' : ', '
   const [drafts, setDrafts] = useState(() => candidates.map(candidate => ({
     ...candidate,
     fields: { ...candidate.fields },
@@ -178,12 +183,18 @@ export default function CodexImportReviewModal({
                   </li>
                 ))}
               </ul>
-              <p className="text-text-muted">{CODEX_SAME_NAME_RULE_V1}</p>
+              <p className="text-text-muted"><SfProjectMessage id="/source_b0d5618124a43740a57a53d1" /></p>
             </div>
           )}
           {drafts.map((candidate, index) => {
             const category = categoryByRef.get(candidate.categoryRef)
             const checked = selected.has(index)
+            const path = category?.displayPath
+            const fieldLabels = Object.keys(candidate.fields).map(key => {
+              const field = category?.fields.find(item => item.key === key)
+              if (!field || !path?.length) return key
+              return codexFieldPresentation(lang, path[path.length - 1], field).label
+            })
             return (
               <div
                 key={index}
@@ -213,10 +224,10 @@ export default function CodexImportReviewModal({
                         className="mt-1 w-full px-2.5 py-2 bg-bg-base border border-border rounded text-sm text-text-primary"
                       >
                         {!category && <option value=""><SfProjectMessage id="/source_eebc85f8830aa7798f18d9bc" /></option>}
-                        {categories.map(option => (
+                        {categories.map((option, optionIndex) => (
                           <option key={option.ref} value={option.ref}>
                             {option.domain === 'natural' ? <SfProjectMessage2 id="/source_4f12408398369b19b2617b36" /> : option.domain === 'humanity' ? <SfProjectMessage2 id="/source_d6631c3402cbd33e9e1418e8" /> : <SfProjectMessage2 id="/source_b508faadf67b427fdb358ccd" />}
-                            {' · '}{option.label}
+                            {' · '}{labels[optionIndex]}
                           </option>
                         ))}
                       </select>)}} /></label>
@@ -244,13 +255,13 @@ export default function CodexImportReviewModal({
                 </div>
 
                 <div className="pl-7 text-[11px] text-text-muted space-y-1">
-                  <div><SfProjectMessage id="/source_26087c5a6d8424ecdc480333" params={{p0: (candidate.tags.join('、') || getSfHelperCopy().text("/source_4b7eb3d026a81912b5951286")), p1: (Object.keys(candidate.fields).length > 0
-                      ? getSfHelperCopy().text("/source_32d4acf329963a01e1310fb3",{p0:(`${(Object.keys(candidate.fields).join('、'))}`)})
+                  <div><SfProjectMessage id="/source_26087c5a6d8424ecdc480333" params={{p0: (candidate.tags.join(separator) || getSfHelperCopy().text("/source_4b7eb3d026a81912b5951286")), p1: (fieldLabels.length > 0
+                      ? getSfHelperCopy().text("/source_32d4acf329963a01e1310fb3",{ p0: fieldLabels.join(separator) })
                       : '')}} /></div>
                   <div className="bg-bg-base border border-border rounded p-2 text-text-secondary">
                     <span className="text-text-muted"><SfProjectMessage id="/source_09b8f40ac60aa87f727190aa" /></span>
                     {candidate.evidence.map((evidence, evidenceIndex) => (
-                      <span key={`${evidence.chunkIndex}:${evidenceIndex}`}><SfProjectMessage id="/source_8ad5401521542e77e17ce1bd" params={{p0: (evidenceIndex > 0 && '；'), p1: (evidence.chunkIndex + 1), p2: (evidence.quote)}} /></span>
+                      <span key={`${evidence.chunkIndex}:${evidenceIndex}`}><SfProjectMessage id="/source_8ad5401521542e77e17ce1bd" params={{p0: (evidenceIndex > 0 && (lang === 'zh-CN' ? '；' : '; ')), p1: (evidence.chunkIndex + 1), p2: (evidence.quote)}} /></span>
                     ))}
                   </div>
                 </div>

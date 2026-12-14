@@ -1,3 +1,6 @@
+import { buildCodexImportCategoryOptions } from '../../src/lib/import/codex-classification'
+import { codexCategoryDisplayName } from '../../src/i18n/codex-ui'
+import { codexFieldPresentation } from '../../src/i18n/codex-fields'
 import { buildFinalReport } from '../../src/lib/import/unified-merge'
 import { importedReferenceDataV1 } from '../../src/stores/reference'
 import { changeLanguage } from '../../src/i18n'
@@ -153,6 +156,36 @@ describe('AUDIT-6 · 文档导入视图', () => {
     expect(onApplyReference).toHaveBeenCalledOnce()
     expect(onApplyReference).toHaveBeenCalledWith('deep')
   })
+
+  it('switches built-in import captions without reassigning categories or editing custom names and evidence', async () => {
+    const scale = { key: 'scale', label: '规模人口', type: 'text' as const }
+    const city = { id: 1, projectId: 1, domain: 'humanity' as const, name: '城池重镇', builtInKey: 'city' as const,
+      parentId: null, fieldSchema: JSON.stringify([scale]), order: 1, createdAt: 1, updatedAt: 1 }
+    const custom = { ...city, id: 2, name: '港城 / Port', parentId: 1, builtInKey: undefined, fieldSchema: '[]' }
+    const input = [city, custom]
+    const categories = buildCodexImportCategoryOptions(input, undefined, true)
+    const fixed = buildCodexImportCategoryOptions(input)
+    expect(categories.map(({ displayPath: _path, ...rest }) => rest)).toEqual(fixed)
+    const candidate = { categoryRef: 'builtin:city', name: '城池重镇', summary: '中文 {p1}', description: '', fields: { scale: 'City' },
+      tags: [], confidence: 0.8, evidence: [{ chunkIndex: 0, quote: '引用原文' }] }
+    const onConfirm = vi.fn().mockResolvedValue(undefined)
+    const host = await mount(createElement(CodexImportReviewModal, { filename: 'User.md', categories, candidates: [candidate], onConfirm, onCancel: vi.fn() }))
+    const select = host.querySelector('select')!
+    try {
+      for (const locale of ['en', 'fr', 'de', 'it', 'es'] as const) {
+        await act(async () => { await changeLanguage(locale) })
+        const parent = codexCategoryDisplayName(locale, city)
+        expect(select.textContent).toContain(parent + ' / ' + custom.name)
+        expect(select.textContent).not.toContain(city.name)
+        expect(host.textContent).toContain(codexFieldPresentation(locale, city, scale).label)
+        expect(host.querySelector('select')).toBe(select)
+        expect(select.value).toBe(candidate.categoryRef)
+        expect(host.querySelector('input')?.value).toBe(candidate.name)
+        expect(host.textContent).toContain('引用原文')
+      }
+      expect(onConfirm).not.toHaveBeenCalled()
+    } finally { await act(async () => { await changeLanguage('zh-CN') }) }
+  }, 15000)
 
   it('词条候选审查允许取消、改名和改分类，确认时只交回选中项', async () => {
     const onConfirm = vi.fn().mockResolvedValue(undefined)

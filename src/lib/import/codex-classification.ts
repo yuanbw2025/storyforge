@@ -23,6 +23,8 @@ export interface CodexImportCategoryOption {
   categoryId: number
   domain: CodexDomain
   label: string
+  /** Only the live review dialog needs the hierarchy. Never added to a model or adoption catalog. */
+  displayPath?: readonly Pick<CodexCategory, 'name' | 'builtInKey'>[]
   fields: CodexFieldDef[]
 }
 
@@ -53,24 +55,24 @@ function stableToken(value: string): string {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36)
 }
 
-function categoryPath(category: CodexCategory, byId: ReadonlyMap<number, CodexCategory>, locale?: LangCode): string {
-  const label = (item: CodexCategory) => (locale ? codexCategoryDisplayName(locale, item) : item.name).trim()
-  const parts = [label(category)]
+function categoryPath(category: CodexCategory, byId: ReadonlyMap<number, CodexCategory>) {
+  const parts = [category]
   const visited = new Set<number>()
   let parentId = category.parentId
   while (parentId != null && !visited.has(parentId)) {
     visited.add(parentId)
     const parent = byId.get(parentId)
     if (!parent) break
-    parts.unshift(label(parent))
+    parts.unshift(parent)
     parentId = parent.parentId
   }
-  return parts.filter(Boolean).join(' / ')
+  return parts
 }
 
 export function buildCodexImportCategoryOptions(
   categories: readonly CodexCategory[],
   locale?: LangCode,
+  includeDisplayPath = false,
 ): CodexImportCategoryOption[] {
   const byId = new Map(
     categories
@@ -81,7 +83,8 @@ export function buildCodexImportCategoryOptions(
     .filter((category): category is CodexCategory & { id: number } => category.id != null)
     .filter(category => !category.hidden)
     .map(category => {
-      const path = categoryPath(category, byId)
+      const parts = categoryPath(category, byId)
+      const path = parts.map(part => part.name.trim()).filter(Boolean).join(' / ')
       const ref = category.builtInKey
         ? `builtin:${category.builtInKey}`
         : `custom:${category.domain}:${stableToken(`${category.domain}:${path}`)}`
@@ -90,6 +93,7 @@ export function buildCodexImportCategoryOptions(
         categoryId: category.id,
         domain: category.domain,
         label: path,
+        ...(includeDisplayPath ? { displayPath: parts.map(({ name, builtInKey }) => ({ name, builtInKey })) } : {}),
         fields: parseFieldSchema(category.fieldSchema),
       }
     })
@@ -98,7 +102,8 @@ export function buildCodexImportCategoryOptions(
   // Custom references and catalog order are derived from the original path.
   // Only the label in a model-facing catalog uses translated built-in names.
   if (!locale || locale === 'zh-CN') return options
-  return options.map(option => ({ ...option, label: categoryPath(byId.get(option.categoryId)!, byId, locale) }))
+  return options.map(option => ({ ...option, label: categoryPath(byId.get(option.categoryId)!, byId)
+    .map(part => codexCategoryDisplayName(locale, part).trim()).filter(Boolean).join(' / ') }))
 }
 
 /** Translate only built-in choices on the wire. Custom labels have priority
@@ -403,9 +408,9 @@ export async function applyCodexImportCandidates(args: {
 
 export async function loadCodexImportCategoryOptions(
   scopeInput: WorkspaceScopeLike,
-  options: { initialize?: boolean; locale?: LangCode } = {},
+  options: { initialize?: boolean; locale?: LangCode; includeDisplayPath?: boolean } = {},
 ): Promise<CodexImportCategoryOption[]> {
   const scope = await resolveScopeLike(scopeInput)
   if (options.initialize !== false) await useCodexStore.getState().ensureBuiltIns(scope)
-  return buildCodexImportCategoryOptions(await readOwnedRows<CodexCategory>(scope, 'codexCategories', { owner: 'world' }), options.locale)
+  return buildCodexImportCategoryOptions(await readOwnedRows<CodexCategory>(scope, 'codexCategories', { owner: 'world' }), options.locale, options.includeDisplayPath)
 }

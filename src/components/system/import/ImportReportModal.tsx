@@ -14,7 +14,7 @@ import type { Character, OutlineNode, WorkspaceScope } from '../../../lib/types'
 import type { DocumentImportChunkCandidateV1, readDocumentImportChunkEvidenceV1 } from '../../../lib/import/document-parse-durable'
 import type { ImportSession } from '../../../lib/types/import-session'
 import { readOwnedRows } from '../../../lib/workspace/scope'
-import { detectSameNameConflictsV1, SAME_NAME_CONFLICT_RULES_V1, type SameNameConflictItemV1 } from '../../../lib/import/dedup'
+import { detectSameNameConflictsV1, type SameNameConflictItemV1 } from '../../../lib/import/dedup'
 
 interface Props {
   session: ImportSession
@@ -353,7 +353,7 @@ function ImportChunkReview({ filename, review, onClose, attemptNote, targetScope
                 </li>
               ))}
             </ul>
-            <p className="text-text-muted"><SfProjectMessage id="/source_eb0a3bac6973a214697a4e5d" params={{p0: (SAME_NAME_CONFLICT_RULES_V1.characterAppend), p1: (SAME_NAME_CONFLICT_RULES_V1.outlineMerge)}} /></p>
+            <p className="text-text-muted"><SfProjectMessage id="/source_eb0a3bac6973a214697a4e5d" params={{p0: sfProjectCopy2.text('/source_f2c05b386b39c8819527cd06') + ' ', p1: sfProjectCopy2.text('/source_22ea92b5b7c421ab2fd9fe23') + ' '}} /></p>
           </div>
         )}
 

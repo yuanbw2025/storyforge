@@ -1,3 +1,5 @@
+import { changeLanguage } from '../../src/i18n'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -135,6 +137,12 @@ describe('032-L1-d-CODEX CodexImportReviewModal wiring', () => {
     expect(host.textContent).toContain('候选词条「盐约港」')
     expect(host.textContent).toContain('已有同名词条「盐约港」')
     expect(host.textContent).toContain(CODEX_SAME_NAME_RULE_V1)
+    try {
+      await act(async () => { await changeLanguage('en') })
+      expect(host.textContent).toContain(projectCopyTranslator('en').text('/source_b0d5618124a43740a57a53d1'))
+      expect(host.textContent).not.toContain(CODEX_SAME_NAME_RULE_V1)
+      expect(host.querySelector('input')?.value).toBe('盐约港')
+    } finally { await act(async () => { await changeLanguage('zh-CN') }) }
   })
 
   it('does not render the block when names differ, and keeps both actions usable', async () => {

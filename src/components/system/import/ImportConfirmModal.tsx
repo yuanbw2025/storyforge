@@ -10,7 +10,6 @@ import type { ChunkPlan } from '../../../lib/import/chunker'
 import type { VolumeDetectResult } from '../../../lib/import/volume-detector'
 import type { WorldGroup, ReferenceAnalysisDepth } from '../../../lib/types'
 import type { SameNameConflictItemV1, ReferenceDuplicateItemV1 } from '../../../lib/import/dedup'
-import { REFERENCE_DUPLICATE_RULE_V1 } from '../../../lib/import/dedup'
 
 interface Props {
   filename: string
@@ -297,7 +296,7 @@ export default function ImportConfirmModal({
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-1 text-text-muted">{REFERENCE_DUPLICATE_RULE_V1}</p>
+                  <p className="mt-1 text-text-muted"><SfProjectMessage id="/source_8f590234780eb52c382a67b5" /></p>
                 </div>
               )}
               <div className="text-text-muted leading-relaxed mb-2"><SfProjectMessage id="/source_6b89231350e73aff57ea5536" params={{p0: (<span className="text-text-secondary"><SfProjectMessage id="/source_e7bd3a612cd90da82a91eee7" /></span>)}} /></div>

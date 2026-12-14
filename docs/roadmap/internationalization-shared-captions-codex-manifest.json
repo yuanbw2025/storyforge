@@ -32,8 +32,8 @@
   "consumers": [
     {
       "path": "src/lib/import/codex-classification.ts",
-      "sha256": "68135993ec1307d698cc105f1470c15ecc676ea303ae193befc5092cf413db9d",
-      "role": "Import prompts use localized built-in option labels. Replies resolve against the same choices and retain canonical option values and custom categories."
+      "sha256": "74614020a2b1be81f4bc90f0f94bd63f69b7f0801250f134ea99d9aa156c0925",
+      "role": "Import prompts localize built-in choices and preserve stored values and references. Only the review UI requests the original category path to update labels on a language change."
     },
     {
       "path": "src/stores/codex.ts",

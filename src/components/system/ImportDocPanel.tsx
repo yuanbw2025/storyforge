@@ -633,7 +633,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
     try {
       if (session.id == null) throw new ImportSessionUnavailableError()
       const original = await readImportSessionAuthorityV1(session.id, project.id!, session)
-      const categories = await loadCodexImportCategoryOptions(original.targetScope)
+      const categories = await loadCodexImportCategoryOptions(original.targetScope, { includeDisplayPath: true })
       await readImportSessionAuthorityV1(session.id, project.id!, original)
       setCodexReview({ session, categories })
     } catch (error) {
