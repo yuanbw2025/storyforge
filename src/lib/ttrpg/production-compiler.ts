@@ -584,9 +584,10 @@ export function compileProductionTtrpgCampaignV2(input: {
   }
   const authored = input.authoredScenario ? applyTtrpgAuthoredScenarioV1(campaign, input.authoredScenario, rulePack, brief, input.locale) : campaign
   const parsed = parseTtrpgCampaignContentV1(authored, rulePack)
-  const report = validateTtrpgCampaignForPublicationV1(parsed, rulePack)
-  if (!report.valid) fail(((sfDetailP04)=>new SfProjectCopyText("/source_db210fb9e774d7edd821a876",`CampaignPack 发布预检失败:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(report.errors.join('；'))))
-  const lockErrors = validateTtrpgCampaignDesignLocksV2({ design: brief.campaignDesign, campaign: parsed })
-  if (lockErrors.length) fail(((sfDetailP05)=>new SfProjectCopyText("/source_fdd259d48ee341145bc79d56",`战役提案锁定内容未保持:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(lockErrors.join('；'))))
+  const separator = input.locale && input.locale !== 'zh-CN' ? '\n' : '；'
+  const report = validateTtrpgCampaignForPublicationV1(parsed, rulePack, input.locale)
+  if (!report.valid) fail(((sfDetailP04)=>new SfProjectCopyText("/source_db210fb9e774d7edd821a876",`CampaignPack 发布预检失败:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(report.errors.join(separator))))
+  const lockErrors = validateTtrpgCampaignDesignLocksV2({ design: brief.campaignDesign, campaign: parsed, locale: input.locale })
+  if (lockErrors.length) fail(((sfDetailP05)=>new SfProjectCopyText("/source_fdd259d48ee341145bc79d56",`战役提案锁定内容未保持:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(lockErrors.join(separator))))
   return parsed
 }

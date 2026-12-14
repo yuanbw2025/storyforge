@@ -1,5 +1,6 @@
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText, projectCopyErrorMessage, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   ProductWorldSourceBundleV1,
   RulePackV1,
@@ -575,6 +576,7 @@ export function parseTtrpgCampaignContentV1(
 export function validateTtrpgCampaignForPublicationV1(
   value: TtrpgCampaignContentV1 | unknown,
   rulePackValue: RulePackV1 | unknown,
+  locale?: LangCode,
 ): TtrpgCampaignValidationReportV1 {
   const emptyStructural: TtrpgCampaignValidationReportV1['structural'] = {
     reachableSceneKeys: [], unreachableSceneKeys: [], deadEndSceneKeys: [], unreachableEndingKeys: [], counterexamples: [],
@@ -583,8 +585,9 @@ export function validateTtrpgCampaignForPublicationV1(
   try {
     campaign = parseTtrpgCampaignContentV1(value, rulePackValue)
   } catch (error) {
+    const diagnostic = locale && projectCopyErrorMessage(error)?.formatNative(locale)
     return {
-      valid: false, errors: [error instanceof Error ? error.message : String(error)], warnings: [],
+      valid: false, errors: [diagnostic ?? (error instanceof Error ? error.message : String(error))], warnings: [],
       unconfirmedAttributeMappings: [], structural: emptyStructural,
     }
   }
@@ -594,7 +597,7 @@ export function validateTtrpgCampaignForPublicationV1(
     ))
   ))
   const warnings = campaign.handouts.filter(handout => !handout.assetKey).map(handout => (
-    `讲义 ${handout.handoutKey} 使用文本 fallback`
+    formatProjectCopyText(locale, '/source_892d2afacd2c6353dc33264a', `讲义 ${handout.handoutKey} 使用文本 fallback`, { p0: handout.handoutKey })
   ))
   const sceneByKey = new Map(campaign.scenes.map(scene => [scene.sceneKey, scene]))
   const reachable = new Set<string>()
@@ -649,12 +652,12 @@ export function validateTtrpgCampaignForPublicationV1(
     ],
   }
   const errors: string[] = []
-  if (unconfirmedAttributeMappings.length) errors.push(`存在 ${unconfirmedAttributeMappings.length} 个尚未由作者确认的角色数值映射`)
-  if (unreachableSceneKeys.length) errors.push(`存在入口不可达场景:${unreachableSceneKeys.join(',')}`)
-  if (unreachableEndingKeys.length) errors.push(`存在入口不可达结局:${unreachableEndingKeys.join(',')}`)
-  if (deadEndSceneKeys.length) errors.push(`存在未绑定结局的终止场景:${deadEndSceneKeys.join(',')}`)
+  if (unconfirmedAttributeMappings.length) errors.push(formatProjectCopyText(locale, '/source_5d0857307383410f43b04020', `存在 ${unconfirmedAttributeMappings.length} 个尚未由作者确认的角色数值映射`, { p0: unconfirmedAttributeMappings.length }))
+  if (unreachableSceneKeys.length) errors.push(formatProjectCopyText(locale, '/source_00a38b9b50b1c029e623a4cb', `存在入口不可达场景:${unreachableSceneKeys.join(',')}`, { p0: unreachableSceneKeys.join(',') }))
+  if (unreachableEndingKeys.length) errors.push(formatProjectCopyText(locale, '/source_fe52407e8bd737cded46a0ef', `存在入口不可达结局:${unreachableEndingKeys.join(',')}`, { p0: unreachableEndingKeys.join(',') }))
+  if (deadEndSceneKeys.length) errors.push(formatProjectCopyText(locale, '/source_d48030374ca0f298feba5083', `存在未绑定结局的终止场景:${deadEndSceneKeys.join(',')}`, { p0: deadEndSceneKeys.join(',') }))
   for (const counterexample of structural.counterexamples) {
-    if (!counterexample.passed) errors.push(`战役反例未通过:${counterexample.caseKey}`)
+    if (!counterexample.passed) errors.push(formatProjectCopyText(locale, '/source_727f8f9aa52d0b31cef45535', `战役反例未通过:${counterexample.caseKey}`, { p0: counterexample.caseKey }))
   }
   return { valid: errors.length === 0, errors, warnings, unconfirmedAttributeMappings, structural }
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import type { ProductProductionBriefV3, ProductRuntimePackageV1, ProductionProductKindV1 } from '../../src/lib/types'
 import { buildUpperProductModulesV1 } from '../../src/lib/product-production/product-adapters'
 import { evaluateProductRuntimeProductQualityV1 } from '../../src/lib/product-production/product-quality'
@@ -114,13 +115,20 @@ describe('PRODUCT-PROD-1G · product-specific quality gates', () => {
     })).toThrow('必须使用专属V1/V2/QA质量链')
   })
 
-  it('删除文字冒险的资源/能力后，产品质量门会失败，即使 Narrative 仍然有效', () => {
+  it('删除文字冒险的资源/能力后，产品质量门会失败，即使 Narrative 仍然有效', async () => {
     const currentBrief = brief('text-adventure')
     const broken = runtime('text-adventure')
     broken.adventure = { ...broken.adventure!, abilities: [], resources: [] }
     const report = evaluateProductRuntimeProductQualityV1({ runtimePackage: broken, brief: currentBrief })
     expect(report.passed).toBe(false)
     expect(report.gates).toContainEqual(expect.objectContaining({ gateId: 'product.adventure.progression', passed: false }))
+    await prepareProjectCopyLocale('en')
+    const english = evaluateProductRuntimeProductQualityV1({
+      runtimePackage: broken, brief: { ...currentBrief, instructionLocale: 'en' },
+    })
+    expect(english.gates).toEqual(report.gates)
+    expect(english.warnings).toContainEqual(expect.stringMatching(/^product\.adventure\.progression failed: /))
+    expect(english.warnings.join('')).not.toMatch(/\p{Script=Han}/u)
   })
 
   it('公开文案拒绝内部演化指令，即使指令只有中文也不能混入运行包', () => {

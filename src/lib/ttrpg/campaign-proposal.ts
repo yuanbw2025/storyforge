@@ -198,6 +198,7 @@ export function createAuthorGuidedTtrpgCampaignDesignV2(input: {
 
 /** Proves that later compilation did not silently rewrite any author-locked proposal section. */
 export function validateTtrpgCampaignDesignLocksV2(input: {
+  locale?: LangCode
   design: TtrpgCampaignDesignV2 | unknown
   campaign: TtrpgCampaignContentV1
 }): string[] {
@@ -205,21 +206,21 @@ export function validateTtrpgCampaignDesignLocksV2(input: {
   const resolved = resolveTtrpgCampaignDesignV2(design)
   const locked = new Set(design.selection.lockedSections)
   const errors: string[] = []
-  if (locked.has('background') && input.campaign.bible?.background !== resolved.background) errors.push('锁定 background 被改写')
-  if (locked.has('coreConflict') && input.campaign.bible?.coreConflict !== resolved.coreConflict) errors.push('锁定 coreConflict 被改写')
+  if (locked.has('background') && input.campaign.bible?.background !== resolved.background) errors.push(formatProjectCopyText(input.locale, '/source_362308176755dd7d5fdc3585', '锁定 background 被改写'))
+  if (locked.has('coreConflict') && input.campaign.bible?.coreConflict !== resolved.coreConflict) errors.push(formatProjectCopyText(input.locale, '/source_a5fad63f95bc08dbbb32b891', '锁定 coreConflict 被改写'))
   const opening = input.campaign.scenes.find(scene => scene.sceneKey === input.campaign.openingSceneKey)
-  if (locked.has('opening') && !opening?.description.includes(resolved.opening)) errors.push('锁定 opening 被改写')
+  if (locked.has('opening') && !opening?.description.includes(resolved.opening)) errors.push(formatProjectCopyText(input.locale, '/source_b6693cd23974eb5c5885bced', '锁定 opening 被改写'))
   const frontText = (input.campaign.fronts ?? []).flatMap(front => [front.goal, ...front.escalation, ...front.defeatConditions])
   if (locked.has('fronts')) {
-    for (const concept of resolved.frontConcepts) if (!frontText.some(value => value.includes(concept))) errors.push(`锁定 Front 未落地:${concept}`)
+    for (const concept of resolved.frontConcepts) if (!frontText.some(value => value.includes(concept))) errors.push(formatProjectCopyText(input.locale, '/source_1ce9316fff41964cbf9feb12', `锁定 Front 未落地:${concept}`, { p0: concept }))
   }
   const secretText = (input.campaign.secrets ?? []).flatMap(secret => [secret.truth, secret.revealRule])
   if (locked.has('secrets')) {
-    for (const concept of resolved.secretConcepts) if (!secretText.some(value => value.includes(concept))) errors.push(`锁定 Secret 未落地:${concept}`)
+    for (const concept of resolved.secretConcepts) if (!secretText.some(value => value.includes(concept))) errors.push(formatProjectCopyText(input.locale, '/source_8e3e719c10ab26730de37c6c', `锁定 Secret 未落地:${concept}`, { p0: concept }))
   }
   const endingText = input.campaign.endings.flatMap(ending => [ending.title, ending.epilogue])
   if (locked.has('endings')) {
-    for (const concept of resolved.endingConcepts) if (!endingText.some(value => value.includes(concept))) errors.push(`锁定 Ending 未落地:${concept}`)
+    for (const concept of resolved.endingConcepts) if (!endingText.some(value => value.includes(concept))) errors.push(formatProjectCopyText(input.locale, '/source_91b4e65ea65722793b45d810', `锁定 Ending 未落地:${concept}`, { p0: concept }))
   }
   return errors
 }

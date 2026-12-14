@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { formatProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionBriefV3, ProductRuntimePackageV1 } from '../types'
 import { analyzeTextAdventureRouteQualityV1 } from '../adventure/quality-analysis'
 import { TEXT_ADVENTURE_COMMERCIAL_VISUAL_BASELINE_V1 } from '../adventure/media-composition'
@@ -433,6 +433,10 @@ export function evaluateProductRuntimeProductQualityV1(input: {
     productType: runtimePackage.productType,
     passed: failed.length === 0,
     gates,
-    warnings: failed.map(item => `${item.gateId} 未通过：${item.evidence.join('；')}`),
+    warnings: failed.map(item => {
+      const evidence = item.evidence.join(brief.instructionLocale && brief.instructionLocale !== 'zh-CN' ? '\n' : '；')
+      return formatProjectCopyText(brief.instructionLocale, '/source_11f9d4a41baa7c2b49ba86b1',
+        `${item.gateId} 未通过：${evidence}`, { p0: item.gateId, p1: evidence })
+    }),
   }
 }
