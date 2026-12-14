@@ -1,9 +1,8 @@
 import { intentReasonText, intentStatusText } from '../../i18n/ttrpg-intent-receipt'
 import { useTranslation } from '../../i18n'
-import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
-import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { projectUiFailure, projectUiMessageParameter, projectUiMessageText, useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -206,14 +205,15 @@ export default function TtrpgOnlineRoomPanel(props: {
     useState(() => getSfInitialCopy().text("/source_9837fc4764ad6a3ad21c0647"));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useSfProjectMessageState('');
-  const diceValidationError = useMemo(() => {
+  const diceValidation = useMemo(() => {
     try {
       parseTtrpgDiceExpressionV2(diceExpression);
       return "";
     } catch (cause) {
-      return displayError(cause);
+      return projectUiFailure(cause);
     }
   }, [diceExpression]);
+  const diceValidationError = projectUiMessageText(diceValidation, lang);
 
   useEffect(() => {
     const handoff = props.initialHandoff;
@@ -272,7 +272,8 @@ export default function TtrpgOnlineRoomPanel(props: {
           }
         } catch (cause) {
           if (stopped || controller.signal.aborted) return;
-          setError(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_c24d0e4e75ff0cfb215a23d7", `实时同步暂时中断：${sfFeedbackP0}；正在重试。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(displayError(cause))));
+          const reason = projectUiMessageParameter(cause, displayError(cause));
+          setError(new SfProjectCopyText("/source_c24d0e4e75ff0cfb215a23d7", `实时同步暂时中断：${reason}；正在重试。`, {p0: reason}));
           const code =
             cause && typeof cause === "object" && "code" in cause
               ? String(cause.code)
@@ -295,7 +296,7 @@ export default function TtrpgOnlineRoomPanel(props: {
     try {
       await operation();
     } catch (cause) {
-      setError(displayError(cause));
+      setError(projectUiFailure(cause));
     } finally {
       setBusy(false);
     }
@@ -394,7 +395,7 @@ export default function TtrpgOnlineRoomPanel(props: {
     try {
       roomProjection = parseOnlineTtrpgRoomProjectionV1(snapshot.projection);
     } catch (cause) {
-      projectionError = displayError(cause);
+      projectionError = projectUiMessageText(projectUiFailure(cause), lang);
     }
   }
   const campaignView = roomProjection?.campaign ?? null;
@@ -2366,7 +2367,7 @@ export default function TtrpgOnlineRoomPanel(props: {
               onSubmit={(event) => {
                 event.preventDefault();
                 if (diceValidationError) {
-                  setError(diceValidationError);
+                  setError(diceValidation);
                   return;
                 }
                 void run(() =>

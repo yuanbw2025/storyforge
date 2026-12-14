@@ -1,3 +1,6 @@
+import { changeLanguage, getLang } from '../../src/i18n'
+import { getProjectCopy } from '../../src/i18n/project-copy-browser'
+import { editorUiTextV1 } from '../../src/i18n/editor-ui'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { currentWorkFixtureRecordV1, seedCurrentWorkspace } from '../helpers/current-workspace'
@@ -117,14 +120,32 @@ describe('EDITOR9 · 长篇 Markdown 生产挂载门控与会话基线', () => {
       onError: () => {},
       onRichText: () => {},
     })
+    const original = getLang()
     try {
-      expect(session.getHtml()).toBe(html)
-      expect(session.getPlainText()).toBe('旧稿😀\n\n正文')
+      const view = session.view.view
+      const state = view.state
+      const block = host.querySelector('.sf-authoring-protected')!
+      const button = block.querySelector('button')!
+      const labels = new Set<string>()
+      for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+        await changeLanguage(locale)
+        const copy = getProjectCopy(locale)
+        expect(view.state).toBe(state)
+        expect(view.contentDOM.getAttribute('aria-label')).toBe(copy.text('/source_d5deec7b78c8bd7fa8a9e4e5'))
+        expect(view.contentDOM.dataset.placeholder).toBe(editorUiTextV1(locale, 'ChapterEditor_f99a3186'))
+        expect(block.getAttribute('aria-label')).toBe(copy.text('/source_035c212fa6d40f5aaa1a182b'))
+        expect(button.textContent).toBe(copy.text('/source_2f4610c36b8691e1332292a6'))
+        labels.add(button.textContent!)
+        expect(session.getHtml()).toBe(html)
+        expect(session.getPlainText()).toBe('旧稿😀\n\n正文')
+      }
+      expect(labels.size).toBe(6)
     } finally {
       session.destroy()
       host.remove()
+      await changeLanguage(original)
     }
-  })
+  }, 30000)
 
   it('草稿失败保留：会话抛错不落库，章节内容不变', async () => {
     const f = await fixture('short')
@@ -208,6 +229,14 @@ describe('EDITOR9 · 长篇 Markdown 生产挂载门控与会话基线', () => {
       expect(edited).toContain('甲')
       // 源码 → 预览 → 源码 → 预览：同一份会话/state/history，只切显示
       const beforeSwitch = await db.chapters.get(f.chapterId)
+      const original = getLang()
+      try {
+        await changeLanguage('en')
+        expect(view.contentDOM.dataset.placeholder).toBe('Start writing…')
+        expect(session.getHtml()).toBe(edited)
+      } finally {
+        await changeLanguage(original)
+      }
       for (const mode of ['source', 'preview', 'source', 'preview'] as const) {
         session.setDisplayMode(mode)
         expect(session.getDisplayMode()).toBe(mode)

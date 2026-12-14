@@ -1,3 +1,6 @@
+import { getLang, subscribeLanguage } from '../../i18n'
+import { editorUiTextV1 } from '../../i18n/editor-ui'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { EditorState, StateEffect, StateField, type Range } from '@codemirror/state'
 import { defaultKeymap, historyKeymap } from '@codemirror/commands'
@@ -16,19 +19,30 @@ export interface ToolbarReplacementTargetV1 { from: number; to: number; text: st
 
 interface ProtectedViewV1 { from: number; to: number; key: number; hash: string; widget: ProtectedBlockWidgetV1 }
 class ProtectedBlockWidgetV1 extends WidgetType {
+  private readonly captions = new WeakMap<HTMLElement, () => void>()
   constructor(readonly key: number, readonly hash: string, private readonly content: HTMLElement, private readonly onRichText: () => void) { super() }
   eq(other: ProtectedBlockWidgetV1) { return this.key === other.key && this.hash === other.hash }
   toDOM() {
     const wrapper = document.createElement('section')
     wrapper.className = 'sf-authoring-protected'
-    wrapper.setAttribute('aria-label', '旧格式块，使用富文本编辑')
     const body = document.createElement('div')
     for (const child of [...this.content.childNodes]) body.append(child.cloneNode(true))
     const button = document.createElement('button')
-    button.type = 'button'; button.textContent = '用富文本编辑'
+    button.type = 'button'
+    const refresh = () => {
+      const copy = getProjectCopy()
+      wrapper.setAttribute('aria-label', copy.text('/source_035c212fa6d40f5aaa1a182b'))
+      button.textContent = copy.text('/source_2f4610c36b8691e1332292a6')
+    }
+    refresh()
+    this.captions.set(wrapper, subscribeLanguage(refresh))
     button.addEventListener('click', this.onRichText)
     wrapper.append(body, button)
     return wrapper
+  }
+  destroy(dom: HTMLElement) {
+    this.captions.get(dom)?.()
+    this.captions.delete(dom)
   }
   ignoreEvent() { return true }
 }
@@ -55,6 +69,7 @@ function validBoundary(source: string, pos: number): boolean {
  * line decorations are viewport-derived; neither replaces a newline. */
 export class AuthoringMarkdownViewV1 {
   readonly view: EditorView
+  private readonly unsubscribeLanguage: () => void
   private listeners = new Set<() => void>()
   private widgets = new Map<number, ProtectedBlockWidgetV1>()
   private compositionEventStarted = false
@@ -207,7 +222,7 @@ export class AuthoringMarkdownViewV1 {
     adapter.attachViewExtensions([
       this.protectedField, inlinePreview, entityPlugin, keymap.of([...defaultKeymap, ...historyKeymap]),
       EditorView.lineWrapping,
-      EditorView.contentAttributes.of({ 'aria-label': '正文 Markdown', 'data-placeholder': input.placeholder ?? '开始写作…', spellcheck: 'false' }),
+      EditorView.contentAttributes.of({ spellcheck: 'false' }),
       EditorState.transactionFilter.of(transaction => {
         if (transaction.docChanged) return transaction
         const source = transaction.newDoc.toString(), rows = transaction.startState.field(this.protectedField).rows
@@ -367,6 +382,14 @@ export class AuthoringMarkdownViewV1 {
         try { this.refreshProtected(readProtected()) } catch (error) { report(error) }
       }
     } })
+    // Only update the UI owned by the view. Do not dispatch a document transaction during composition.
+    const refreshLabels = () => {
+      const content = this.view.contentDOM
+      content.setAttribute('aria-label', getProjectCopy().text('/source_d5deec7b78c8bd7fa8a9e4e5'))
+      content.setAttribute('data-placeholder', input.placeholder ?? editorUiTextV1(getLang(), 'ChapterEditor_f99a3186'))
+    }
+    refreshLabels()
+    this.unsubscribeLanguage = subscribeLanguage(refreshLabels)
   }
 
   private refreshProtected(rows: readonly ProtectedViewV1[]) {
@@ -420,7 +443,7 @@ export class AuthoringMarkdownViewV1 {
   getToolbarSelectionV1(): ToolbarSelectionProjectionV1 {
     this.assertLive()
     const selection = this.view.state.selection
-    if (selection.ranges.length !== 1 || selection.main.empty) return { snapshot: null, reason: '请先选择可编辑的正文范围。' }
+    if (selection.ranges.length !== 1 || selection.main.empty) return { snapshot: null, reason: getProjectCopy().text('/source_039714ab33b02b15d2724258') }
     const mapped = this.adapter.mapSelection(selection.main.from, selection.main.to)
     if (!mapped.ok) return { snapshot: null, reason: mapped.reason }
     const { from, to, text, sourceHtml } = mapped.snapshot
@@ -440,6 +463,7 @@ export class AuthoringMarkdownViewV1 {
   }
 
   destroy() {
+    this.unsubscribeLanguage()
     this.destroyed = true; cancelAnimationFrame(this.compositionFrame); this.pasteAbort?.abort()
     this.listeners.clear(); this.widgets.clear(); this.toolbarSelections.clear(); this.view.destroy(); this.adapter.detachViewExtensions()
     this.popupEl?.remove(); this.popupEl = null

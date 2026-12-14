@@ -1037,7 +1037,6 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         onError: error => setMarkdownError(editorFailureNoticeV1(error)),
         onRichText: () => { setMarkdownSwitching(false) },
         onLargePaste: pending => { pendingPasteRef.current = pending; setPendingPaste(pending) },
-        placeholder: editorUiTextV1(getLang(), 'ChapterEditor_f99a3186'),
         entityReferences: entityReferencesRef.current,
       })
       session.setDisplayMode(markdownModeRef.current === 'source' ? 'source' : 'preview')
