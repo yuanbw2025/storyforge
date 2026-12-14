@@ -20,7 +20,8 @@ const mocks = vi.hoisted(() => ({
   download: vi.fn(),
 }))
 
-vi.mock('../../src/lib/open-world/creator-quality', () => ({
+vi.mock('../../src/lib/open-world/creator-quality', async importOriginal => ({
+  ...await importOriginal<typeof import('../../src/lib/open-world/creator-quality')>(),
   readTextOpenWorldCreatorQualityWorkspaceV1: mocks.read,
   recordTextOpenWorldCreatorGrayboxV1: mocks.recordGraybox,
   recordTextOpenWorldCreatorFullPlaytestV1: mocks.recordFullPlaytest,
@@ -172,7 +173,7 @@ describe('Text Open World G5-09 · Creator quality studio UI', () => {
     const data = { ...base, calibrationReadiness: { ...base.calibrationReadiness, credentialReady: false, ready: false, issue: String(getAIConfigRequiredCopy({ provider: 'codex' })) } }
     const oldUrl = location.href, original = JSON.stringify(data)
     const network = vi.spyOn(globalThis, 'fetch').mockImplementation(() => { throw Error('NO_NETWORK_OR_MODEL') })
-    history.replaceState(null, '', '/?i18nPreview=1')
+    history.replaceState(null, '', '/')
     mocks.read.mockResolvedValue(data)
     try {
       await act(async () => {
@@ -302,6 +303,62 @@ describe('Text Open World G5-09 · Creator quality studio UI', () => {
     expect(host.textContent).toContain('P95 2400ms')
     expect(host.textContent).toContain('冻结价格估算 $2.5000')
   })
+
+  it('shows verified calibration checks and update prerequisites without changing the receipt', async () => {
+    const value = workspace({ calibration: true })
+    const receipt = value.calibrationReceipt!
+    const pending = '修复Build尚未完成通过线的真人双结局完整试玩'
+    value.updateVerificationReadiness = { ...value.updateVerificationReadiness, required: true, issue: pending }
+    const evidence = {
+      ...receipt.evidence, version: 2,
+      generator: { provider: 'writer', model: 'base' },
+      independentReview: { ...receipt.evidence.independentReview, provider: 'critic', model: 'review' },
+      productionSemanticReview: { scores: [{ score: 79 }, { score: 82 }] },
+      templateDifferentiation: { ...receipt.evidence.templateDifferentiation, minimumVariantsPerTemplate: 3, maximumPairSimilarityBasisPoints: 4560 },
+      contentDuration: { ...receipt.evidence.contentDuration, totalAuthoredMinutes: 325 },
+      productionLineage: [{
+        buildNumber: 4, observedModelCalls: 187, observedInputTokens: 300, observedOutputTokens: 100,
+        unknownAttemptCount: 0, chargedUpperBoundAttemptCount: 0,
+        usage: { modelCalls: 187, budgetMaximumCalls: 200, totalDurationMs: 50, budgetMaximumDurationMs: 60,
+          estimatedTextCostUsd: 2.5, budgetMaximumCostUsd: 5 },
+      }],
+    }
+    const zh = getProjectCopy('zh-CN')
+    const entries: Array<[string, string]> = [
+      ['real-independent-provider-identities', zh.text('/source_22198ff41828b418df96da1f', { p0: 'writer', p1: 'base', p2: 'critic', p3: 'review' })],
+      ['production-semantic-release-line', zh.text('/source_d155abfcd7222dcda71a67ab', { p0: 79 })],
+      ['independent-narrative-release-line', zh.text('/source_99ca1787aa715bbe088be55e', { p0: 86 })],
+      ['three-distinct-variants-per-template', zh.text('/source_12b641b65b3e268523d96f81', { p0: 5, p1: 15, p2: 3, p3: '45.6' })],
+      ['authored-duration-inventory', zh.text('/source_8aef283fd9d2bfecc04c3d2f', { p0: 105, p1: 220, p2: 325 })],
+      ['production-call-usage-observed', zh.text('/source_2a6353ad5f0e1155dec1afe8', { p0: 1, p1: 187, p2: 300, p3: 100, p4: 187, p5: 0, p6: 0 })],
+      ['production-budget-and-cost', zh.text('/source_123cec8ab3c6e6f6e2b251ac', { p0: '通过', p1: '2.5000' })],
+    ]
+    evidence.checks = entries.map(([key, summary]) => ({ key, summary, passed: true }))
+    evidence.checks.push({ key: 'unknown', passed: false, summary: '保留 {p0} / café' })
+    receipt.evidence = evidence
+    const original = JSON.stringify(value)
+    mocks.read.mockResolvedValue(value)
+    try {
+      await act(async () => root.render(createElement(TextOpenWorldCreatorQualityStudio, {
+        scope: SCOPE, productionId: 71, buildId: 81, refreshToken: '1', onPreview: vi.fn(), onChanged: vi.fn(),
+      })))
+      for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+        await act(async () => { await changeLanguage(locale) })
+        const copy = getProjectCopy(locale)
+        const lines = Array.from(host.querySelectorAll('[data-testid="text-open-world-creator-calibration-result"] ul:last-of-type li'), el => el.textContent)
+        expect(lines).toHaveLength(8)
+        if (locale !== 'zh-CN') expect(lines.slice(0, 7).join('')).not.toMatch(/\p{Script=Han}|\/source_|\{p\d+\}/u)
+        expect(lines[0]).toContain('critic/review')
+        expect(lines[2]).toContain(copy.text('/source_99ca1787aa715bbe088be55e', { p0: 86 }))
+        expect(lines[6]).toContain('2.5000')
+        expect(lines[7]).toContain('保留 {p0} / café')
+        expect(host.textContent).toContain(copy.text('/source_f8238a0b6b6b3b783f7b66a0'))
+      }
+      expect(JSON.stringify(value)).toBe(original)
+      expect(mocks.read).toHaveBeenCalledTimes(1)
+      expect(mocks.recordCalibration).not.toHaveBeenCalled()
+    } finally { await act(async () => { await changeLanguage('zh-CN') }) }
+  }, 30000)
 
   it('评分通过但用量门失败时显示真实阻断，保留失败回执且不重新请求评分', async () => {
     const value = workspace({ calibration: true })

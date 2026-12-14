@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText, readPreparedProjectCopy } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
@@ -98,7 +100,7 @@ export async function projectTextOpenWorldCalibrationUsageV1(input: {
 }
 
 export function textOpenWorldCalibrationLineageChecksV1(
-  sources: TextOpenWorldCreatorCalibrationUsageSourceV1[],
+  sources: TextOpenWorldCreatorCalibrationUsageSourceV1[], locale?: LangCode,
 ): TextOpenWorldCreatorCalibrationEvidenceV1['checks'] {
   const calls = sources.reduce((sum, source) => sum + source.observedModelCalls, 0)
   const inputTokens = sources.reduce((sum, source) => sum + source.observedInputTokens, 0)
@@ -110,16 +112,23 @@ export function textOpenWorldCalibrationLineageChecksV1(
       && usage.totalDurationMs <= usage.budgetMaximumDurationMs
       && usage.estimatedTextCostUsd <= usage.budgetMaximumCostUsd
   ))
+  const estimatedCost = sources.reduce((sum, source) => sum + source.usage.estimatedTextCostUsd, 0).toFixed(4)
   return [
     {
       key: 'production-call-usage-observed',
       passed: sources.length > 0 && calls > 0 && inputTokens > 0 && outputTokens > 0
         && unknown === 0 && upperBounds === 0,
-      summary: `${sources.length}个已验真制作版本合计实测${calls}次调用、输入${inputTokens}、输出${outputTokens} tokens；当前版本新增${sources[sources.length - 1]?.observedModelCalls ?? 0}次。未知尝试${unknown}项，上限计费${upperBounds}项，均不冒充实测。`,
+      summary: formatProjectCopyText(locale, '/source_2a6353ad5f0e1155dec1afe8',
+        `${sources.length}个已验真制作版本合计实测${calls}次调用、输入${inputTokens}、输出${outputTokens} tokens；当前版本新增${sources[sources.length - 1]?.observedModelCalls ?? 0}次。未知尝试${unknown}项，上限计费${upperBounds}项，均不冒充实测。`,
+        { p0: sources.length, p1: calls, p2: inputTokens, p3: outputTokens, p4: sources[sources.length - 1]?.observedModelCalls ?? 0, p5: unknown, p6: upperBounds }),
     },
     {
       key: 'production-budget-and-cost', passed: sources.length > 0 && withinBudget,
-      summary: `逐版本核对原冻结预算${withinBudget ? '通过' : '未通过'}；按各自冻结报价估算文本费用合计$${sources.reduce((sum, source) => sum + source.usage.estimatedTextCostUsd, 0).toFixed(4)}，不是供应商账单，预算不跨版本互相抵扣。`,
+      summary: formatProjectCopyText(locale, '/source_123cec8ab3c6e6f6e2b251ac',
+        `逐版本核对原冻结预算${withinBudget ? '通过' : '未通过'}；按各自冻结报价估算文本费用合计$${estimatedCost}，不是供应商账单，预算不跨版本互相抵扣。`,
+        { p0: locale === undefined ? '' : withinBudget
+          ? readPreparedProjectCopy(locale).text('/source_636e01e0493f5a9244c19d01')
+          : readPreparedProjectCopy(locale).text('/source_18c9e97fd010fbaf74c504c2'), p1: estimatedCost }),
     },
   ]
 }

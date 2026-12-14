@@ -6,7 +6,7 @@ import type {ProjectUiMessage as SfFeedbackMessage} from "../../i18n/project-mes
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
-import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
+import { projectUiMessageText, useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -16,6 +16,8 @@ import { createLatestSnapshotReadQueue } from './latest-snapshot-read'
 import { AlertTriangle, CheckCircle2, Download, Play, RefreshCw, ShieldCheck } from 'lucide-react'
 import type { WorkspaceScope } from '../../lib/types'
 import {
+  calibrationDisplayChecks,
+  updateReadinessCopy,
   finalizeTextOpenWorldCreatorQualityV1,
   portableTextOpenWorldCreatorIssueJsonV1,
   readTextOpenWorldCreatorQualityWorkspaceV1,
@@ -148,6 +150,7 @@ const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterio
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
+  const locale = getCapabilityLocale()
 
   const [workspace, setWorkspace] = useState<TextOpenWorldCreatorQualityWorkspaceV1 | null>(null)
   const [loading, setLoading] = useState(true)
@@ -493,7 +496,7 @@ const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterio
           {workspace.calibrationReceipt.evidence.version === 2 && <ul aria-label={sfProjectCopy.text("/source_048a3bcdb4eac79655a4a6ac")} className="mt-2 grid gap-1">
             {workspace.calibrationReceipt.evidence.productionLineage.map(source => <li key={source.buildNumber}><SfProjectMessage id="/source_1400186f2593aa45715371fb" params={{p0: (source.buildNumber), p1: (source.observedModelCalls), p2: (source.observedInputTokens), p3: (source.observedOutputTokens), p4: (source.unknownAttemptCount), p5: (source.chargedUpperBoundAttemptCount)}} /></li>)}
           </ul>}
-          <ul aria-label={sfProjectCopy.text("/source_4f6613cbc4f799570580b679")} className="mt-2 grid gap-1">{workspace.calibrationReceipt.evidence.checks.map(check => <li key={check.key} className={check.passed ? 'text-success' : 'text-error'}>
+          <ul aria-label={sfProjectCopy.text("/source_4f6613cbc4f799570580b679")} className="mt-2 grid gap-1">{calibrationDisplayChecks(workspace.calibrationReceipt.evidence, locale).map(check => <li key={check.key} className={check.passed ? 'text-success' : 'text-error'}>
             {check.passed ? <SfProjectMessage3 id="/source_636e01e0493f5a9244c19d01" /> : <SfProjectMessage3 id="/source_18c9e97fd010fbaf74c504c2" />} · {check.summary}
           </li>)}</ul>
           {workspace.calibrationReceipt.evidence.version === 1
@@ -611,7 +614,7 @@ const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterio
           <span className="rounded border border-border p-2"><SfProjectMessage id="/source_cc84eca303493e45d7c539b2" params={{p0: (workspace.updateVerificationReadiness.targetReleaseVersion ?? getSfHelperCopy().text("/source_98277bcf9c7660e86ab995d5"))}} /></span>
           <span className="rounded border border-border p-2"><SfProjectMessage id="/source_67b81f65c87a5e1066f784ab" params={{p0: (workspace.updateVerificationReadiness.compatibility ? `${workspace.updateVerificationReadiness.compatibility.level} / ${workspace.updateVerificationReadiness.compatibility.migrationPolicy}` : '—')}} /></span>
         </div>
-        {workspace.updateVerificationReadiness.issue && !workspace.updateVerificationReceipt && <p className="mt-3 rounded border border-warning/30 bg-warning/5 p-3 text-[10px] text-warning">{workspace.updateVerificationReadiness.issue}</p>}
+        {workspace.updateVerificationReadiness.issue && !workspace.updateVerificationReceipt && <p className="mt-3 rounded border border-warning/30 bg-warning/5 p-3 text-[10px] text-warning">{projectUiMessageText(updateReadinessCopy(workspace.updateVerificationReadiness.issue), locale)}</p>}
         {!workspace.updateVerificationReceipt && <>
           <div className="mt-3 grid gap-3">{workspace.updateVerificationReadiness.sourceIssues.map(issue => <label key={issue.sourceIssueReceiptHash} className="rounded border border-border p-3 text-[10px] text-text-muted">
             <strong className="block text-text-main"><SfProjectMessage id="/source_e1496b1494525bbcc069849c" params={{p0: (issue.severity === 'blocking' ? getSfHelperCopy().text("/source_6d363f5a1d8c52262ae57fdd") : getSfHelperCopy().text("/source_3c48e67f2c02cde053075de1")), p1: (CATEGORY_LABELS[issue.category])}} /></strong>

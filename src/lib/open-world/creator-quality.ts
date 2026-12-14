@@ -1,4 +1,4 @@
-import { getLang } from '../../i18n'
+import { getLang, type LangCode } from '../../i18n'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -242,6 +242,16 @@ export interface TextOpenWorldCreatorQualityWorkspaceV1 {
   releaseQualityReceipt: TextOpenWorldCreatorQualityReceiptV1<TextOpenWorldCreatorReleaseQualityEvidenceV1> | null
   releaseQualityReady: boolean
   blockers: string[]
+}
+
+const updatePending = {
+  playtest: new SfProjectCopyText('/source_f8238a0b6b6b3b783f7b66a0', '修复Build尚未完成通过线的真人双结局完整试玩'),
+  release: new SfProjectCopyText('/source_60fb525a3fbd4671b2095b47', '修复Build尚未正式发布为新的不可变Release'),
+  session: new SfProjectCopyText('/source_72287e6e355a9fae74b716ae', '源Release没有可用于验证旧档继续或显式迁移的正式存档'),
+}
+
+export function updateReadinessCopy(original: string) {
+  return Object.values(updatePending).find(message => message.original === original) ?? original
 }
 
 function fail(message: string | SfProjectCopyFragment): never {
@@ -1331,11 +1341,11 @@ async function updateVerificationContextV1(input: {
       && row.kind === 'text-open-world') as Array<ProductRuntimeSession & { id: number }>
   const issue = !input.targetFullPlaytest || input.targetFullPlaytest.status !== 'passed'
     || input.targetFullPlaytest.evidence.outcome !== 'accepted'
-    ? '修复Build尚未完成通过线的真人双结局完整试玩'
+    ? updatePending.playtest.original
     : !targetRelease
-      ? '修复Build尚未正式发布为新的不可变Release'
+      ? updatePending.release.original
       : sourceSessions.length < 1
-        ? '源Release没有可用于验证旧档继续或显式迁移的正式存档'
+        ? updatePending.session.original
         : null
   const sourceLowScoreReadiness = sourceLowScores.map(row => {
     const targetRating = input.targetFullPlaytest?.evidence.assessments
@@ -1782,6 +1792,52 @@ export async function readTextOpenWorldCreatorQualityWorkspaceV1(input: {
   return (await readQualityWorkspaceWithAuthority(authority)).workspace
 }
 
+type CalibrationFacts = Pick<TextOpenWorldCreatorCalibrationEvidence, 'generator' | 'independentReview' |
+  'productionSemanticReview' | 'templateDifferentiation' | 'contentDuration'>
+
+function calibrationDescriptions(
+  generator: Pick<CalibrationFacts['generator'], 'model' | 'provider'>,
+  independentReview: CalibrationFacts['independentReview'],
+  productionSemanticScores: CalibrationFacts['productionSemanticReview']['scores'],
+  templateDifferentiation: CalibrationFacts['templateDifferentiation'],
+  contentDuration: CalibrationFacts['contentDuration'],
+) {
+  return {
+    'real-independent-provider-identities': new SfProjectCopyText('/source_22198ff41828b418df96da1f',
+      `生成器 ${generator.provider}/${generator.model}；独立评审 ${independentReview.provider}/${independentReview.model}。`,
+      { p0: generator.provider, p1: generator.model, p2: independentReview.provider, p3: independentReview.model }),
+    'production-semantic-release-line': new SfProjectCopyText('/source_d155abfcd7222dcda71a67ab',
+      `正式语义评审四项最低 ${Math.min(...productionSemanticScores.map(score => score.score))} 分。`,
+      { p0: Math.min(...productionSemanticScores.map(score => score.score)) }),
+    'independent-narrative-release-line': new SfProjectCopyText('/source_99ca1787aa715bbe088be55e',
+      `独立复评三项最低 ${Math.min(...independentReview.scores.map(score => score.score))} 分。`,
+      { p0: Math.min(...independentReview.scores.map(score => score.score)) }),
+    'three-distinct-variants-per-template': new SfProjectCopyText('/source_12b641b65b3e268523d96f81',
+      `${templateDifferentiation.templateCount}个模板/${templateDifferentiation.variantCount}个变体；最少${templateDifferentiation.minimumVariantsPerTemplate}份，最大文本相似度${(templateDifferentiation.maximumPairSimilarityBasisPoints / 100).toFixed(1)}%。`,
+      { p0: templateDifferentiation.templateCount, p1: templateDifferentiation.variantCount, p2: templateDifferentiation.minimumVariantsPerTemplate, p3: (templateDifferentiation.maximumPairSimilarityBasisPoints / 100).toFixed(1) }),
+    'authored-duration-inventory': new SfProjectCopyText('/source_8aef283fd9d2bfecc04c3d2f',
+      `主线${contentDuration.mainlineMinutes}分钟、可选库存${contentDuration.optionalInventoryMinutes}分钟、总创作库存${contentDuration.totalAuthoredMinutes}分钟；均为结构估算，不冒充真人时长。`,
+      { p0: contentDuration.mainlineMinutes, p1: contentDuration.optionalInventoryMinutes, p2: contentDuration.totalAuthoredMinutes }),
+  }
+}
+
+// Verified summaries can be reconstructed without changing the original receipt.
+// A historical or unknown description must remain as recorded.
+export function calibrationDisplayChecks(evidence: TextOpenWorldCreatorCalibrationEvidence, locale: LangCode) {
+  if (locale === 'zh-CN') return evidence.checks
+  const descriptions: Record<string, SfProjectCopyText> = evidence.generator && evidence.productionSemanticReview
+    ? calibrationDescriptions(evidence.generator, evidence.independentReview, evidence.productionSemanticReview.scores,
+      evidence.templateDifferentiation, evidence.contentDuration) : {}
+  const lineage = evidence.version === 2 ? textOpenWorldCalibrationLineageChecksV1(evidence.productionLineage) : []
+  const displayed = evidence.version === 2 ? textOpenWorldCalibrationLineageChecksV1(evidence.productionLineage, locale) : []
+  return evidence.checks.map(check => {
+    const copy = Object.prototype.hasOwnProperty.call(descriptions, check.key) && descriptions[check.key]
+    if (copy && copy.original === check.summary) return { ...check, summary: copy.formatNative(locale) }
+    const index = lineage.findIndex(row => row.key === check.key && row.summary === check.summary && row.passed === check.passed)
+    return index < 0 ? check : { ...check, summary: displayed[index].summary }
+  })
+}
+
 export async function recordTextOpenWorldCreatorCalibrationV1(input: {
   scope: WorkspaceScope
   productionId: number
@@ -1829,23 +1885,25 @@ export async function recordTextOpenWorldCreatorCalibrationV1(input: {
   })
   if (!previous && (independentReview.provider !== state.readiness.grader.provider
     || independentReview.model !== state.readiness.grader.model)) fail(new SfProjectCopyText("/source_2a03aa3c3a21dd163b64ad9f",'独立grader返回身份与冻结路由不一致'))
+  const descriptions = calibrationDescriptions(state.readiness.generator, independentReview,
+    productionSemanticScores, templateDifferentiation, contentDuration)
   const checks: TextOpenWorldCreatorCalibrationEvidence['checks'] = [
     {
       key: 'real-independent-provider-identities',
       passed: plausibleRealProviderIdentity(state.generator.provider, state.generator.model)
         && plausibleRealProviderIdentity(independentReview.provider, independentReview.model)
         && (independentReview.provider !== state.generator.provider || independentReview.model !== state.generator.model),
-      summary: `生成器 ${state.readiness.generator.provider}/${state.readiness.generator.model}；独立评审 ${independentReview.provider}/${independentReview.model}。`,
+      summary: descriptions['real-independent-provider-identities'].original,
     },
     {
       key: 'production-semantic-release-line',
       passed: productionSemanticScores.every(score => score.score >= 70),
-      summary: `正式语义评审四项最低 ${Math.min(...productionSemanticScores.map(score => score.score))} 分。`,
+      summary: descriptions['production-semantic-release-line'].original,
     },
     {
       key: 'independent-narrative-release-line',
       passed: independentReview.scores.every(score => score.score >= 70),
-      summary: `独立复评三项最低 ${Math.min(...independentReview.scores.map(score => score.score))} 分。`,
+      summary: descriptions['independent-narrative-release-line'].original,
     },
     {
       key: 'three-distinct-variants-per-template',
@@ -1854,7 +1912,7 @@ export async function recordTextOpenWorldCreatorCalibrationV1(input: {
         && templateDifferentiation.exactDuplicateTitleCount === 0
         && templateDifferentiation.exactDuplicateDescriptionCount === 0
         && templateDifferentiation.maximumPairSimilarityBasisPoints <= 8_500,
-      summary: `${templateDifferentiation.templateCount}个模板/${templateDifferentiation.variantCount}个变体；最少${templateDifferentiation.minimumVariantsPerTemplate}份，最大文本相似度${(templateDifferentiation.maximumPairSimilarityBasisPoints / 100).toFixed(1)}%。`,
+      summary: descriptions['three-distinct-variants-per-template'].original,
     },
     {
       key: 'authored-duration-inventory',
@@ -1863,7 +1921,7 @@ export async function recordTextOpenWorldCreatorCalibrationV1(input: {
         && contentDuration.optionalInventoryMinutes >= contentDuration.requestedOptionalMinimum
         && contentDuration.optionalInventoryMinutes <= contentDuration.requestedOptionalMaximum
         && contentDuration.totalAuthoredMinutes >= contentDuration.typicalPlaythroughMinutes,
-      summary: `主线${contentDuration.mainlineMinutes}分钟、可选库存${contentDuration.optionalInventoryMinutes}分钟、总创作库存${contentDuration.totalAuthoredMinutes}分钟；均为结构估算，不冒充真人时长。`,
+      summary: descriptions['authored-duration-inventory'].original,
     },
     ...textOpenWorldCalibrationLineageChecksV1(lineage.sources),
   ]
@@ -2171,7 +2229,9 @@ export async function recordTextOpenWorldCreatorUpdateVerificationV1(input: {
   const context = quality.internal.updateContext
   if (!context?.targetRelease || !context.targetFullPlaytest
     || !quality.workspace.updateVerificationReadiness.ready) {
-    fail(((sfDetailP027)=>new SfProjectCopyText("/source_bae8764f2b7052965267bf17",`修复版更新验证尚未就绪:${sfDetailP027}`,{p0:sfDetailP027}))(sfCopyParameter(quality.workspace.updateVerificationReadiness.issue ?? '证据不完整')))
+    const issue = quality.workspace.updateVerificationReadiness.issue
+    const reason = issue ? updateReadinessCopy(issue) : new SfProjectCopyText('/source_ce462fd710a36bb07a576411', '证据不完整')
+    fail(new SfProjectCopyText('/source_bae8764f2b7052965267bf17', `修复版更新验证尚未就绪:${reason}`, { p0: reason }))
   }
   const targetRouteKeys = context.targetFullPlaytest.evidence.routes
     .map(row => row.session.sessionWitnessKey).sort()
