@@ -1,3 +1,6 @@
+import { getLang, type LangCode } from '../../../i18n'
+import { isLangCode } from '../../../i18n/catalog'
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { db } from '../../db/schema'
@@ -31,6 +34,7 @@ const SOURCE_KEYS = [
 const BEAT_KEYS = ['label', 'sceneGoal', 'emotionTone', 'readerFeeling', 'characterGrowth'] as const
 
 export interface EmotionBeatCandidateV1 {
+  instructionLocale?: LangCode
   version: 1
   kind: 'emotion-beat-candidate'
   portable: false
@@ -171,6 +175,7 @@ async function parseCandidate(value: unknown): Promise<EmotionBeatCandidateV1> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_461ef84f26eb030db680662a", '情感节拍候选检查点无效。')
   const row = value as Record<string, any>
   const keys = [
+    ...(isLangCode(row.instructionLocale) ? ['instructionLocale'] : []),
     'version', 'kind', 'portable', 'projectId', 'chapterId', 'outlineNodeId', 'worldGroupId',
     'chapterTitle', 'contextManifestHash', 'contextInputHash', 'sourceBaselineHash',
     'baselineHash', 'overallArc', 'beats', 'candidateHash',
@@ -209,11 +214,11 @@ async function latestState(scope: WorkspaceScope, runId: number): Promise<{
   return { candidate: await parseCandidate(value), intent: null }
 }
 
-function contract(input: { scope: WorkspaceScope; worldGroupId: number | null; chapter: Chapter }) {
+function contract(input: { scope: WorkspaceScope; worldGroupId: number | null; chapter: Chapter; locale: LangCode }) {
   const skill = getAgentSkillV1('prose.emotion-beats', 'prose')
   return {
     version: 1 as const,
-    objective: `为章节 ${input.chapter.id} 生成可确认情感节拍卡`,
+    objective: getProjectCopy(input.locale).text('/source_4e37e0f8026c3ef678fbc298', { p0: input.chapter.id! }),
     workflowKind: 'generate-verify-revise' as const,
     scope: {
       projectId: input.scope.projectId, worldGroupId: input.worldGroupId,
@@ -265,6 +270,7 @@ function assertCandidateRunTarget(
 }
 
 async function assembleEmotionBeatContext(input: {
+  locale: LangCode
   scope: WorkspaceScope
   chapterId: number
   outlineNodeId: number
@@ -276,6 +282,7 @@ async function assembleEmotionBeatContext(input: {
     scope: input.scope,
   })
   return assembleContext({
+    locale: input.locale,
     projectId: input.scope.projectId, scope: input.scope, worldGroupId: input.worldGroupId,
     chapterId: input.chapterId, outlineNodeId: input.outlineNodeId,
     sourceKeys: [...SOURCE_KEYS], inputBudgetMaxTokens: 18_000,
@@ -313,6 +320,7 @@ async function assertCandidateFreshBeforeWrite(input: {
 }): Promise<AgentRunSnapshotV1> {
   const current = await baseline(input.scope, input.candidate.chapterId, input.candidate.worldGroupId)
   const currentContext = await assembleEmotionBeatContext({
+    locale: input.candidate.instructionLocale ?? 'zh-CN',
     scope: input.scope,
     chapterId: input.candidate.chapterId,
     outlineNodeId: input.candidate.outlineNodeId,
@@ -336,6 +344,7 @@ async function candidateSourceIsFresh(input: {
 }): Promise<boolean> {
   const current = await baseline(input.scope, input.candidate.chapterId, input.candidate.worldGroupId)
   const currentContext = await assembleEmotionBeatContext({
+    locale: input.candidate.instructionLocale ?? 'zh-CN',
     scope: input.scope,
     chapterId: input.candidate.chapterId,
     outlineNodeId: input.candidate.outlineNodeId,
@@ -366,15 +375,17 @@ export async function generateEmotionBeatCandidateV1(input: {
   aiConfig?: AIConfig
   runAI?: RunAI
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: EmotionBeatCandidateV1 }> {
+  const locale = getLang()
   const before = await baseline(input.scope, input.chapterId, input.worldGroupId)
   let snapshot = await createAgentRunV1({
     scope: input.scope, worldGroupId: input.worldGroupId,
-    contract: contract({ scope: input.scope, worldGroupId: input.worldGroupId, chapter: before.chapter }),
+    contract: contract({ locale, scope: input.scope, worldGroupId: input.worldGroupId, chapter: before.chapter }),
   })
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: EMOTION_BEAT_STEP_ID_V1 })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: EMOTION_BEAT_STEP_ID_V1, attempt: 1 })
   try {
     const assembled = await assembleEmotionBeatContext({
+      locale,
       scope: input.scope, worldGroupId: input.worldGroupId,
       chapterId: input.chapterId, outlineNodeId: before.chapter.outlineNodeId,
     })
@@ -394,8 +405,8 @@ export async function generateEmotionBeatCandidateV1(input: {
       bindingHash: await hashCanonicalValue(snapshot.contract.executionBindings?.[0]),
     })
     const raw = await (input.runAI
-      ? input.runAI(buildEmotionBeatPromptFromContext(assembled.text))
-      : chat(buildEmotionBeatPromptFromContext(assembled.text), input.aiConfig!, {
+      ? input.runAI(buildEmotionBeatPromptFromContext(assembled.text, locale))
+      : chat(buildEmotionBeatPromptFromContext(assembled.text, locale), input.aiConfig!, {
           category: 'emotion.beat', projectId: input.scope.projectId, contextOverflowPolicy: 'reject',
         }))
     snapshot = await append(input.scope, snapshot, 'model.responded', {
@@ -404,6 +415,7 @@ export async function generateEmotionBeatCandidateV1(input: {
     const draft = parseEmotionBeatCandidateDraftV1(raw)
     const body = {
       version: 1 as const, kind: 'emotion-beat-candidate' as const, portable: false as const,
+      instructionLocale: locale,
       projectId: input.scope.projectId, chapterId: input.chapterId,
       outlineNodeId: before.chapter.outlineNodeId, worldGroupId: input.worldGroupId,
       chapterTitle: before.outline.title || before.chapter.title, contextManifestHash: manifest.manifestHash,

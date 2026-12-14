@@ -404446,11 +404446,11 @@
       "domain:project-source",
       "/source_953e7e9c0c2aae1de2a4e5c8",
       "为世界节点 #{p0} “{p1}”生成可确认地图配置{p2}",
-      "Generate a map configuration ready for confirmation{p2} for world node #{p0} “{p1}”",
-      "Générer une configuration de carte prête à être confirmée{p2} pour le nœud du monde nº {p0} « {p1} »",
-      "Eine Kartenkonfiguration zur Bestätigung{p2} für den Weltknoten #{p0} „{p1}“ erstellen",
-      "Genera una configurazione della mappa pronta per la conferma{p2} per il nodo del mondo n. {p0} «{p1}»",
-      "Generar una configuración de mapa lista para confirmar{p2} para el nodo del mundo n.º {p0} «{p1}»"
+      "Generate a map configuration for world node #{p0} “{p1}” for review {p2}",
+      "Générer une configuration de carte à valider pour le nœud de monde #{p0} « {p1} » {p2}",
+      "Eine Kartenkonfiguration für den Weltknoten #{p0} „{p1}“ zur Prüfung erstellen {p2}",
+      "Genera una configurazione della mappa da confermare per il nodo del mondo #{p0} «{p1}» {p2}",
+      "Generar una configuración de mapa para revisar el nodo del mundo #{p0} «{p1}» {p2}"
     ],
     [
       "domain:project-source",

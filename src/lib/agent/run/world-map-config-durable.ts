@@ -1,3 +1,6 @@
+import { getLang, type LangCode } from '../../../i18n'
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
+import { isLangCode } from '../../../i18n/catalog'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../finite-budget'
@@ -49,6 +52,7 @@ export const WORLD_MAP_CONTEXT_SOURCE_KEYS_V1 = ['worldview', 'geography', 'code
 type RunAI = (messages: ChatMessage[]) => Promise<string>
 
 export interface WorldMapConfigCandidateV1 {
+  instructionLocale?: LangCode
   version: 1
   kind: 'world-map-config-candidate'
   portable: false
@@ -126,7 +130,8 @@ function contractTargetsWorldNode(contractJson: unknown, worldNodeId: number): b
   if (typeof contractJson !== 'string') return false
   try {
     const objective = (JSON.parse(contractJson) as Record<string, unknown>).objective
-    return typeof objective === 'string' && objective.startsWith(`为世界节点 #${worldNodeId} `)
+    // The first #<id> token precedes the author-provided name in all six templates.
+    return typeof objective === 'string' && /^[^#]*#([1-9]\d*)\s/u.exec(objective)?.[1] === String(worldNodeId)
   } catch {
     return false
   }
@@ -146,11 +151,12 @@ async function readTargetNode(
   return node as WorldNode & { id: number }
 }
 
-function contract(scope: WorkspaceScope, worldGroupId: number | null, node: WorldNode & { id: number }, atlas = false, inputBudgetTokens: number = WORLD_MAP_DEFAULT_INPUT_TOKENS_V1) {
+function contract(scope: WorkspaceScope, worldGroupId: number | null, node: WorldNode & { id: number }, locale: LangCode, atlas = false, inputBudgetTokens: number = WORLD_MAP_DEFAULT_INPUT_TOKENS_V1) {
+  const copy = getProjectCopy(locale)
   const skill = getAgentSkillV1('world-origin.map-config', 'world-origin')
   return {
     version: 1 as const,
-    objective: `为世界节点 #${node.id} “${node.name}”生成可确认地图配置${atlas ? '（实验绘本草图）' : ''}`,
+    objective: copy.text('/source_953e7e9c0c2aae1de2a4e5c8', { p0: node.id, p1: node.name, p2: atlas ? copy.text('/source_6498154366a3d4d57eb4bada') : '' }).trimEnd(),
     workflowKind: 'plan-execute' as const,
     scope: { projectId: scope.projectId, worldGroupId },
     permissions: {
@@ -243,10 +249,12 @@ export function frozenWorldMapInputBudgetV1(snapshot: AgentRunSnapshotV1): numbe
 
 async function assembleWorldMapContext(
   scope: WorkspaceScope,
+  locale: LangCode,
   worldGroupId: number | null,
   inputBudgetTokens: number = WORLD_MAP_DEFAULT_INPUT_TOKENS_V1,
 ) {
   const assembled = await assembleContext({
+    locale,
     projectId: scope.projectId,
     scope,
     worldGroupId,
@@ -257,20 +265,20 @@ async function assembleWorldMapContext(
   return assembled
 }
 
-async function promptEvidence(contextText: string, nodeName: string, atlas = false) {
+async function promptEvidence(contextText: string, nodeName: string, locale: LangCode, atlas = false) {
   if (atlas) {
-    const messages = atlasDraftPrompt(contextText, nodeName)
-    const template = atlasDraftPrompt('{{REGISTERED_CONTEXT}}', '{{TARGET_WORLD_NODE}}')
+    const messages = atlasDraftPrompt(contextText, nodeName, locale)
+    const template = atlasDraftPrompt('{{REGISTERED_CONTEXT}}', '{{TARGET_WORLD_NODE}}', locale)
     return {
       messages,
       promptTemplateHash: await hashCanonicalValue(template),
       promptHash: await hashCanonicalValue(messages),
     }
   }
-  const messages = buildVoronoiMapPromptFromRegisteredContextV1(contextText, nodeName)
+  const messages = buildVoronoiMapPromptFromRegisteredContextV1(contextText, nodeName, locale)
   return {
     messages,
-    promptTemplateHash: await hashCanonicalValue(readVoronoiMapPromptTemplateSnapshotV1()),
+    promptTemplateHash: await hashCanonicalValue(readVoronoiMapPromptTemplateSnapshotV1(locale)),
     promptHash: await hashCanonicalValue(messages),
   }
 }
@@ -283,6 +291,7 @@ async function parseCandidate(value: unknown): Promise<WorldMapConfigCandidateV1
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_d5241b28f944d7deb2409431", '世界地图候选检查点无效。')
   const row = value as Record<string, any>
   const keys = [
+    ...(isLangCode(row.instructionLocale) ? ['instructionLocale'] : []),
     'version', 'kind', 'portable', 'projectId', 'worldId', 'workId', 'worldGroupId',
     'worldNodeId', 'worldNodeName', 'worldNodeNameHash', 'originalConfigHash',
     'contextManifestHash', 'contextInputHash', 'promptTemplateHash', 'promptHash',
@@ -361,8 +370,9 @@ async function currentEvidence(
   inputBudgetTokens: number = WORLD_MAP_DEFAULT_INPUT_TOKENS_V1,
 ) {
   const node = await readTargetNode(scope, candidate.worldGroupId, candidate.worldNodeId)
-  const assembled = await assembleWorldMapContext(scope, candidate.worldGroupId, inputBudgetTokens)
-  const prompt = await promptEvidence(assembled.text, node.name, !!candidate.mapConfig.atlasDraft)
+  const locale = candidate.instructionLocale ?? 'zh-CN'
+  const assembled = await assembleWorldMapContext(scope, locale, candidate.worldGroupId, inputBudgetTokens)
+  const prompt = await promptEvidence(assembled.text, node.name, locale, !!candidate.mapConfig.atlasDraft)
   const currentConfigHash = await hashAdoptFieldValueV1(node.mapConfigJSON)
   return {
     node,
@@ -413,6 +423,7 @@ export async function generateWorldMapConfigCandidateV1(input: {
   onDurableBoundary?: (boundary: WorldMapConfigBoundaryV1, snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: WorldMapConfigCandidateV1 }> {
   if (!input.runAI && !input.aiConfig) throw new SfProjectCopyError("/source_12576bce81429a1c7a9dccde", '世界地图生成缺少 AI 配置。')
+  const locale = getLang()
   const node = await readTargetNode(input.scope, input.worldGroupId, input.worldNodeId)
   const inputBudgetTokens = await worldMapInputBudgetV1({
     aiConfig: input.aiConfig,
@@ -422,12 +433,12 @@ export async function generateWorldMapConfigCandidateV1(input: {
   let snapshot = await createAgentRunV1({
     scope: input.scope,
     worldGroupId: input.worldGroupId,
-    contract: contract(input.scope, input.worldGroupId, node, input.atlasDraft, inputBudgetTokens),
+    contract: contract(input.scope, input.worldGroupId, node, locale, input.atlasDraft, inputBudgetTokens),
   })
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: WORLD_MAP_CONFIG_STEP_ID_V1 })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: WORLD_MAP_CONFIG_STEP_ID_V1, attempt: 1 })
 
-  const assembled = await assembleWorldMapContext(input.scope, input.worldGroupId, inputBudgetTokens)
+  const assembled = await assembleWorldMapContext(input.scope, locale, input.worldGroupId, inputBudgetTokens)
   const manifest = await createContextManifestFromAssemblyV1({
     runId: snapshot.run.id,
     stepId: WORLD_MAP_CONFIG_STEP_ID_V1,
@@ -443,7 +454,7 @@ export async function generateWorldMapConfigCandidateV1(input: {
     attempt: 1,
     manifestHash: manifest.manifestHash,
   })
-  const prompt = await promptEvidence(assembled.text, node.name, input.atlasDraft)
+  const prompt = await promptEvidence(assembled.text, node.name, locale, input.atlasDraft)
   snapshot = await append(input.scope, snapshot, 'model.requested', {
     stepId: WORLD_MAP_CONFIG_STEP_ID_V1,
     attempt: 1,
@@ -500,6 +511,7 @@ export async function generateWorldMapConfigCandidateV1(input: {
   const body = {
     version: 1 as const,
     kind: 'world-map-config-candidate' as const,
+    instructionLocale: locale,
     portable: false as const,
     projectId: input.scope.projectId,
     worldId: input.scope.worldId,

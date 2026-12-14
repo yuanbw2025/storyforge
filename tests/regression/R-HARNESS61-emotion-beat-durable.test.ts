@@ -1,3 +1,4 @@
+import { changeLanguage, setLang } from '../../src/i18n'
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { db } from '../../src/lib/db/schema'
@@ -20,7 +21,7 @@ async function seed() {
   const created = await seedCurrentWorkspace('情绪节拍')
   const { projectId, worldId, workId } = created.scope
   const worldGroupId = await db.worldGroups.add({
-    projectId, worldId, name: '主世界', order: 0, createdAt: now, updatedAt: now,
+    projectId, worldId, name: '主世界', description: '', type: 'primary', order: 0, createdAt: now, updatedAt: now,
   }) as number
   const previousOutlineNodeId = await db.outlineNodes.add({
     projectId, workId, worldGroupId, parentId: null, type: 'chapter', title: '前章·旧港交钥',
@@ -134,6 +135,26 @@ describe.sequential('R-HARNESS61 · 情感节拍 durable 候选与采纳', () =>
     expect(generated.snapshot.events.some(event => event.type === 'model.requested')).toBe(true)
     expect(generated.snapshot.events.some(event => event.type === 'adoption.committed')).toBe(false)
   })
+
+  it('keeps the author’s text and revalidates English beat instructions after switching', async () => {
+    const fixture = await seed()
+    try {
+      await changeLanguage('en')
+      const generated = await generateEmotionBeatCandidateV1({
+        scope: fixture.scope, chapterId: fixture.chapterId, worldGroupId: fixture.worldGroupId,
+        runAI: async messages => {
+          expect(messages[0].content).toContain('emotional beat card')
+          expect(messages[0].content).not.toMatch(/\p{Script=Han}/u)
+          expect(messages[1].content).toContain('阿澜在钟楼公开钥匙')
+          expect(messages[1].content).toContain('Generate an emotional beat card')
+          setLang('zh-CN')
+          return response()
+        },
+      })
+      const adopted = await adoptEmotionBeatCandidateV1({ scope: fixture.scope, runId: generated.snapshot.run.id })
+      expect(adopted.snapshot.projection.state).toBe('completed')
+    } finally { setLang('zh-CN') }
+  }, 15_000)
 
   it('刷新恢复同一候选，作者确认后只经 adopt() 写入并签发 terminal receipt', async () => {
     const fixture = await seed()

@@ -50,13 +50,13 @@ export default function WorldTreeSidebar({ projectId }: Props) {
       await createNode({
         projectId,
         parentId,
-        name: parentId ? '子位面' : '新世界',
+        name: sfProjectCopy.text(parentId ? '/source_2189367afdca48f67d088904' : '/source_f98a0d9ceb51322b025fb376'),
         description: '',
         sortOrder: siblingCount,
         icon: parentId ? '🌀' : '🌍',
       })
     },
-    [projectId, nodes, createNode],
+    [projectId, nodes, createNode, sfProjectCopy],
   )
 
   // 折叠态：只显示图标列

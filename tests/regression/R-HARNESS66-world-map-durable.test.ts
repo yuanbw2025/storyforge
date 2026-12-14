@@ -1,3 +1,6 @@
+import { changeLanguage, setLang } from '../../src/i18n'
+import { getProjectCopy } from '../../src/i18n/project-copy-browser'
+import { atlasDraftPrompt } from '../../src/lib/world-map/atlas/draft'
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
@@ -28,7 +31,7 @@ async function seed(suffix = '') {
   const created = await seedCurrentWorkspace(`地图治理${suffix}`)
   const { projectId, worldId, workId } = created.scope
   const worldGroupId = await db.worldGroups.add({
-    projectId, worldId, name: '主世界', order: 0, createdAt: now, updatedAt: now,
+    projectId, worldId, name: '主世界', description: '', type: 'primary', order: 0, createdAt: now, updatedAt: now,
   }) as number
   await db.worldviews.add({
     projectId, worldId, worldGroupId,
@@ -158,6 +161,36 @@ describe.sequential('R-HARNESS66 · 世界地图 durable 配置候选与定点�
     expect(adopted.candidate.mapConfig.burgNames).toEqual(['旧潮港'])
     expect(adopted.candidate.mapConfig.atlasReference).toBeUndefined()
   })
+
+  it('uses translated map instructions and restores the same node after switching languages', async () => {
+    const fixture = await seed()
+    try {
+      await changeLanguage('en')
+      const atlas = atlasDraftPrompt('Known land', '潮钟界', 'en')
+      expect(atlas[0].content).not.toMatch(/\p{Script=Han}/u)
+      expect(atlas[1].content).toContain('潮钟界')
+      const generated = await generateWorldMapConfigCandidateV1({
+        scope: fixture.scope, worldGroupId: fixture.worldGroupId, worldNodeId: fixture.worldNodeId,
+        runAI: async messages => {
+          expect(messages[0].content).toContain('Voronoi')
+          expect(messages[0].content).not.toMatch(/\p{Script=Han}/u)
+          expect(messages[1].content).toContain('潮钟界')
+          expect(messages[1].content).toContain('蓝盐商会')
+          setLang('zh-CN')
+          return response()
+        },
+      })
+      const pending = await readPendingWorldMapConfigCandidateV1({
+        scope: fixture.scope, worldGroupId: fixture.worldGroupId, worldNodeId: fixture.worldNodeId,
+      })
+      expect(pending?.candidate.candidateHash).toBe(generated.candidate.candidateHash)
+      for (const locale of ['en', 'fr', 'de', 'it', 'es'] as const) {
+        await changeLanguage(locale)
+        const objective = getProjectCopy(locale).text('/source_953e7e9c0c2aae1de2a4e5c8', { p0: 82, p1: 'City #125', p2: '' })
+        expect(objective).toMatch(/^[^#]*#82\s.*City #125/u)
+      }
+    } finally { setLang('zh-CN') }
+  }, 15_000)
 
   it('刷新恢复同一候选，作者确认后 exact-field CAS 写回并签发 terminal receipt', async () => {
     const fixture = await seed()
