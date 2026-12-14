@@ -1,7 +1,7 @@
 {
   "schema": "storyforge-internationalization-work-matrix.v1",
   "taskId": "BASE-I18N-01",
-  "date": "2026-12-14",
+  "date": "2026-12-15",
   "plan": "docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md",
   "implementationStatus": "not-complete",
   "locales": [
@@ -451,7 +451,8 @@
           "result": "25theme UI/13exact assets integrated and scoped engineering checks passed; whole branch source review, font notice packaging and remaining surfaces pending."
         },
         "tests/regression/R-I18N-language-ui.test.tsx",
-        "tests/regression/R-I18N-workflow-localization-ui.test.tsx"
+        "tests/regression/R-I18N-workflow-localization-ui.test.tsx",
+        "tests/regression/R-I18N-usage-and-backup-ui.test.tsx"
       ],
       "openIssues": [
         "The checked source changes do not establish coverage of the entire shared interface on all clients."
@@ -521,7 +522,15 @@
         "tests/regression/R-LONGFORM-million-word-book.test.ts",
         "tests/regression/R-LONGFORM-organization-ui.test.tsx",
         "tests/regression/R-I18N-master-details.test.tsx",
-        "tests/regression/R-HARNESS1-master-durable-orchestrator.test.ts"
+        "tests/regression/R-HARNESS1-master-durable-orchestrator.test.ts",
+        "tests/regression/R-EDITOR9-longform-markdown-mount.test.ts",
+        "tests/regression/R-I18N-rag-feedback.test.tsx",
+        "tests/regression/R-I18N-codex-fields-ui.test.tsx",
+        "tests/regression/R-I18N-codex-fields-source-contract.test.ts",
+        "scripts/i18n/project-shared-captions.test.mjs",
+        "tests/regression/R-I18N-editor-ui.test.tsx",
+        "tests/regression/R-EDITOR7-save-and-history.test.tsx",
+        "tests/regression/R-I18N-registered-source-labels.test.ts"
       ],
       "openIssues": []
     },
@@ -611,21 +620,20 @@
       ],
       "prerequisiteRule": "05、06、07",
       "acceptance": "意图到导出/派生及审校重写全链覆盖",
-      "status": "in-progress",
+      "status": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "evidence": [
-        "tests/regression/R-I18N-short-novel.test.tsx"
+        "tests/regression/R-I18N-short-novel.test.tsx",
+        "tests/regression/R-I18N-short-novel-reader.test.tsx"
       ],
-      "openIssues": [
-        "Check remaining shortform controls, generated request instructions and export messages. Original stories stay unchanged."
-      ]
+      "openIssues": []
     },
     {
       "id": "I18N-11",
@@ -637,23 +645,24 @@
       ],
       "prerequisiteRule": "05、06、07",
       "acceptance": "来源到发布/三类出口覆盖，target/标题页/场景校验不固定中文",
-      "status": "in-progress",
+      "status": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "evidence": [
         "tests/regression/R-I18N-screenplay.test.tsx",
         "tests/regression/R-I18N-screenplay-reader.test.tsx",
-        "tests/regression/R-SCREEN2-professional-pipeline.test.ts"
+        "tests/regression/R-SCREEN2-professional-pipeline.test.ts",
+        "tests/regression/R-I18N-adaptation-details.test.tsx",
+        "tests/regression/R-SFQA029-fountain-export.test.ts",
+        "tests/regression/R-SCREEN1A-screenplay-scenes.test.ts"
       ],
-      "openIssues": [
-        "Check the shared diagnostics, screenplay controls and fixed instructions in the assembled requests."
-      ]
+      "openIssues": []
     },
     {
       "id": "I18N-12",
@@ -665,25 +674,24 @@
       ],
       "prerequisiteRule": "05、06、07",
       "acceptance": "全部专业步骤、排字/字体/媒资和图像/包导出覆盖",
-      "status": "in-progress",
+      "status": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "evidence": [
         "tests/regression/R-I18N-comic.test.tsx",
         "tests/regression/R-I18N-comic-lifecycle.test.ts",
         "tests/regression/R-I18N-comic-reader.test.tsx",
         "tests/e2e/comic-native-motion.spec.ts",
-        "tests/e2e/comic-motion-showcase.spec.ts"
+        "tests/e2e/comic-motion-showcase.spec.ts",
+        "tests/regression/R-I18N-adaptation-details.test.tsx"
       ],
-      "openIssues": [
-        "Check comic production controls, text in the generated image instructions, and software export messages."
-      ]
+      "openIssues": []
     },
     {
       "id": "I18N-13",
@@ -695,19 +703,20 @@
       ],
       "prerequisiteRule": "05、06、07",
       "acceptance": "全部步骤、参考帧/Prompt IR 和各 provider 包覆盖",
-      "status": "in-progress",
+      "status": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "evidence": [
         "tests/regression/R-MOTIONDRAMA1-preproduction.test.ts",
         "tests/regression/R-I18N-motion-contracts.test.ts",
-        "tests/regression/R-I18N-motion-ui.test.tsx"
+        "tests/regression/R-I18N-motion-ui.test.tsx",
+        "tests/regression/R-I18N-adaptation-details.test.tsx"
       ],
       "openIssues": []
     },
@@ -1022,14 +1031,14 @@
       ],
       "prerequisiteRule": "01、03",
       "acceptance": "分类、操作、加载、失败和无障碍说明随设置变化，作品标题、原文、图片和原始下载内容保持不变",
-      "status": "in-progress",
+      "status": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "evidence": [
         {
@@ -1053,14 +1062,14 @@
       ],
       "prerequisiteRule": "01、对应产品",
       "acceptance": "本体内的帮助、导航、同意及反馈操作均随设置变化，切换语言不更改同意记录",
-      "status": "in-progress",
+      "status": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "evidence": [
         {
@@ -1075,7 +1084,10 @@
           "result": "Scoped native copy and five screenshot families checked; task and whole-product acceptance remain incomplete."
         },
         "tests/regression/R-I18N-help.test.tsx",
-        "tests/regression/R-I18N-client-feedback-ui.test.tsx"
+        "tests/regression/R-I18N-client-feedback-ui.test.tsx",
+        "tests/regression/R-I18N-history-ui.test.tsx",
+        "tests/regression/R-I18N-chat-page-resources.test.ts",
+        "tests/regression/R-I18N-ttrpg-default-copy.test.tsx"
       ],
       "openIssues": []
     },
@@ -1251,21 +1263,35 @@
       ],
       "prerequisiteRule": "08～27",
       "acceptance": "英语核对共用操作与失败恢复，其余语言核对译文、参数、加载和显示，按具体问题补查",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "evidence": [
         {
           "commit": "a65f59dbed4fec1d33eabd1518ec48c5fd1f2897",
           "batch": "shared-candidate-review-56",
           "result": "Actual outer click/template capture and3shared candidate components/native errors integrated.208files3137pass9existingcalibrationSkip+68Node;6languages24sourceviews;10originalhistory+1source/1productionreview flows.WholeHistory product and project remain pending."
-        }
+        },
+        "tests/regression/R-I18N-editor-ui.test.tsx",
+        "tests/regression/R-EDITOR7-save-and-history.test.tsx",
+        "tests/regression/R-I18N-registered-source-labels.test.ts",
+        "tests/regression/R-SFQA029-fountain-export.test.ts",
+        "tests/regression/R-I18N-screenplay.test.tsx",
+        "tests/regression/R-I18N-adaptation-details.test.tsx",
+        "tests/regression/R-I18N-comic-lifecycle.test.ts",
+        "tests/regression/R-I18N-motion-ui.test.tsx",
+        "tests/regression/R-I18N-short-novel-reader.test.tsx",
+        "tests/regression/R-I18N-history-ui.test.tsx",
+        "tests/regression/R-I18N-chat-page-resources.test.ts",
+        "tests/regression/R-I18N-motion-contracts.test.ts",
+        "tests/regression/R-I18N-usage-and-backup-ui.test.tsx",
+        "tests/regression/R-SCREEN1A-screenplay-scenes.test.ts"
       ],
       "openIssues": []
     },
@@ -1277,21 +1303,48 @@
       ],
       "prerequisiteRule": "05、各产品工程验证",
       "acceptance": "用英语核对组装完成的请求，检查其余语言的固定说明与参数。保留作者输入和原有机器协议",
-      "status": "planned",
+      "status": "in-progress",
       "localeStatus": {
-        "zh-CN": "pending",
-        "en": "pending",
-        "fr": "pending",
-        "de": "pending",
-        "it": "pending",
-        "es": "pending"
+        "zh-CN": "integrated",
+        "en": "integrated",
+        "fr": "integrated",
+        "de": "integrated",
+        "it": "integrated",
+        "es": "integrated"
       },
       "evidence": [
         {
           "batch": "media-failure-presentation-20261211",
           "proof": "tests/fixtures/i18n/media-failure-presentation-20261211.json",
           "result": "Native fixedfailure/provider wrapping integrated witholdraw evidence,unknown author text andretryauthority retained;fullproject acceptancepending."
-        }
+        },
+        "tests/regression/R-I18N-prompt-localization.test.ts",
+        "tests/regression/R-SFQA098-099-chapter-review.test.ts",
+        "tests/regression/R-HARNESS19-prose-semantic-review.test.ts",
+        "tests/regression/R-HARNESS27-master-candidate-semantic-review.test.ts",
+        "tests/regression/R-HARNESS61-emotion-beat-durable.test.ts",
+        "tests/regression/R-HARNESS66-world-map-durable.test.ts",
+        "tests/regression/R-HARNESS77-impact-outline-regeneration.test.ts",
+        "tests/regression/R-HARNESS79-impact-story-timeline-regeneration.test.ts",
+        "tests/regression/R-TTRPG3M-campaign-proposal-harness.test.ts",
+        "tests/regression/R-WORK-COVER-dispatch.test.ts",
+        "tests/regression/R-OPEN-WORLD6-runtime-dialogue.test.ts",
+        "tests/regression/R-AI-completion-response.test.ts",
+        "tests/regression/R-I18N-chat-source-instructions.test.ts",
+        "tests/regression/R-CHAT-07-contextual-visuals.test.ts",
+        "tests/regression/R-PRODUCTPROD1F-production-executor.test.ts",
+        "tests/regression/R-I18N-open-ttrpg-instructions.test.ts",
+        "tests/regression/R-TTRPGOPEN10-public-situation-harness.test.ts",
+        "tests/regression/R-TTRPGOPEN10-situation-generation-harness.test.ts",
+        "tests/regression/R-CHAT-01-role-profile.test.ts",
+        "tests/regression/R-OPEN-WORLD5-creator-artifact-edit-harness.test.ts",
+        "tests/regression/R-OPEN-WORLD7-release-calibration.test.ts",
+        "tests/regression/R-AUDIT6-ai-config-sections.test.tsx",
+        "tests/regression/R-I18N-registered-source-labels.test.ts",
+        "tests/regression/R-I18N-comic-lifecycle.test.ts",
+        "tests/regression/R-MOTIONDRAMA1-preproduction.test.ts",
+        "tests/regression/R-I18N-screenplay.test.tsx",
+        "tests/regression/R-I18N-short-novel.test.tsx"
       ],
       "openIssues": []
     },
@@ -1450,7 +1503,10 @@
         "tests/regression/R-I18N-rag-feedback.test.tsx",
         "tests/regression/R-I18N-codex-fields-ui.test.tsx",
         "tests/regression/R-I18N-codex-fields-source-contract.test.ts",
-        "scripts/i18n/project-shared-captions.test.mjs"
+        "scripts/i18n/project-shared-captions.test.mjs",
+        "tests/regression/R-I18N-editor-ui.test.tsx",
+        "tests/regression/R-EDITOR7-save-and-history.test.tsx",
+        "tests/regression/R-I18N-registered-source-labels.test.ts"
       ],
       "openIssues": []
     },
@@ -1462,14 +1518,14 @@
         "src/pages/ShortformPage.tsx",
         "src/lib/short-novel"
       ],
-      "scopeExpansion": "pending",
+      "scopeExpansion": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "scenarioIds": [
         "LANG-01",
@@ -1490,7 +1546,8 @@
         "LANG-16"
       ],
       "evidence": [
-        "tests/regression/R-I18N-short-novel.test.tsx"
+        "tests/regression/R-I18N-short-novel.test.tsx",
+        "tests/regression/R-I18N-short-novel-reader.test.tsx"
       ],
       "openIssues": []
     },
@@ -1506,14 +1563,14 @@
         "src/lib/registry/context-sources.ts",
         "src/components/examples/SourceExamples.tsx"
       ],
-      "scopeExpansion": "expanded",
+      "scopeExpansion": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "scenarioIds": [
         "LANG-01",
@@ -1536,11 +1593,12 @@
       "evidence": [
         "tests/regression/R-I18N-screenplay.test.tsx",
         "tests/regression/R-I18N-screenplay-reader.test.tsx",
-        "tests/regression/R-SCREEN2-professional-pipeline.test.ts"
+        "tests/regression/R-SCREEN2-professional-pipeline.test.ts",
+        "tests/regression/R-I18N-adaptation-details.test.tsx",
+        "tests/regression/R-SFQA029-fountain-export.test.ts",
+        "tests/regression/R-SCREEN1A-screenplay-scenes.test.ts"
       ],
-      "openIssues": [
-        "Check the shared diagnostics, screenplay controls and fixed instructions in the assembled requests."
-      ]
+      "openIssues": []
     },
     {
       "productId": "independent.comic",
@@ -1556,14 +1614,14 @@
         "src/i18n/domains/comic-image",
         "src/i18n/domains/comic-showcase"
       ],
-      "scopeExpansion": "expanded",
+      "scopeExpansion": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "scenarioIds": [
         "LANG-01",
@@ -1588,11 +1646,10 @@
         "tests/regression/R-I18N-comic-lifecycle.test.ts",
         "tests/regression/R-I18N-comic-reader.test.tsx",
         "tests/e2e/comic-native-motion.spec.ts",
-        "tests/e2e/comic-motion-showcase.spec.ts"
+        "tests/e2e/comic-motion-showcase.spec.ts",
+        "tests/regression/R-I18N-adaptation-details.test.tsx"
       ],
-      "openIssues": [
-        "Check comic production controls, text in the generated image instructions, and software export messages."
-      ]
+      "openIssues": []
     },
     {
       "productId": "independent.motion-drama",
@@ -1603,14 +1660,14 @@
         "src/components/motion-drama/navigation.ts",
         "src/lib/motion-drama"
       ],
-      "scopeExpansion": "pending",
+      "scopeExpansion": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "scenarioIds": [
         "LANG-01",
@@ -1633,7 +1690,8 @@
       "evidence": [
         "tests/regression/R-MOTIONDRAMA1-preproduction.test.ts",
         "tests/regression/R-I18N-motion-contracts.test.ts",
-        "tests/regression/R-I18N-motion-ui.test.tsx"
+        "tests/regression/R-I18N-motion-ui.test.tsx",
+        "tests/regression/R-I18N-adaptation-details.test.tsx"
       ],
       "openIssues": []
     },
@@ -2019,7 +2077,8 @@
       },
       "evidence": [
         "tests/regression/R-I18N-language-ui.test.tsx",
-        "tests/regression/R-I18N-workflow-localization-ui.test.tsx"
+        "tests/regression/R-I18N-workflow-localization-ui.test.tsx",
+        "tests/regression/R-I18N-usage-and-backup-ui.test.tsx"
       ],
       "openIssues": []
     },
@@ -2117,14 +2176,14 @@
         "src/components/comic/ComicShowcase.tsx",
         "src/components/motion-drama/MotionDramaShowcase.tsx"
       ],
-      "scopeExpansion": "pending",
+      "scopeExpansion": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "evidence": [
         "tests/regression/R-I18N-short-novel-reader.test.tsx",
@@ -2145,14 +2204,14 @@
         "src/components/ttrpg/TtrpgCampaignGuide.tsx",
         "src/components/character-interaction/WorkflowGuide.tsx"
       ],
-      "scopeExpansion": "pending",
+      "scopeExpansion": "verified",
       "localeStatus": {
-        "zh-CN": "integrated",
-        "en": "integrated",
-        "fr": "integrated",
-        "de": "integrated",
-        "it": "integrated",
-        "es": "integrated"
+        "zh-CN": "verified",
+        "en": "verified",
+        "fr": "verified",
+        "de": "verified",
+        "it": "verified",
+        "es": "verified"
       },
       "evidence": [
         {
@@ -2162,7 +2221,10 @@
           "result": "Five new native screenshot families share the existing media resolver and manifest. Other media and whole-surface acceptance remain pending."
         },
         "tests/regression/R-I18N-help.test.tsx",
-        "tests/regression/R-I18N-client-feedback-ui.test.tsx"
+        "tests/regression/R-I18N-client-feedback-ui.test.tsx",
+        "tests/regression/R-I18N-history-ui.test.tsx",
+        "tests/regression/R-I18N-chat-page-resources.test.ts",
+        "tests/regression/R-I18N-ttrpg-default-copy.test.tsx"
       ],
       "openIssues": [],
       "applicationScope": "本体内的帮助、导航、同意及反馈操作均随设置变化，切换语言不更改同意记录"
@@ -16139,24 +16201,24 @@
     },
     "applicationVerification": {
       "date": "2026-12-15",
-      "code": "171242fc1",
+      "code": "1c47e7160",
       "sharedChecks": [
-        {"id":"shared","code":"731d29cc1","scope":"普通设置、内置工作流步骤、暂停与恢复","checks":["tests/regression/R-I18N-language-ui.test.tsx","tests/regression/R-I18N-workflow-localization-ui.test.tsx"]},
-        {"id":"shared-players","code":"731d29cc1","scope":"通用读取器启动、资源加载失败、重试按钮和库页面的固定说明","checks":["tests/regression/R-I18N-player-bootstrap.test.ts","tests/regression/R-I18N-player-boundary-labels.test.tsx","tests/regression/R-I18N-player-library-copy.test.tsx"]},
+        {"id":"shared","code":"b2401772e","scope":"普通设置、内置工作流步骤、暂停与恢复、用量清空弹窗的标题与操作按钮","checks":["tests/regression/R-I18N-language-ui.test.tsx","tests/regression/R-I18N-workflow-localization-ui.test.tsx","tests/regression/R-I18N-usage-and-backup-ui.test.tsx"]},
+        {"id":"shared-players","code":"b2401772e","scope":"通用读取器启动、资源加载失败、重试按钮和库页面的固定说明、通用开放世界启动器确认框的保留按钮","checks":["tests/regression/R-I18N-player-bootstrap.test.ts","tests/regression/R-I18N-player-boundary-labels.test.tsx","tests/regression/R-I18N-player-library-copy.test.tsx"]},
         {"id":"native-and-web","code":"731d29cc1","scope":"网页设置、桌面菜单和桥接、移动端模拟桥接与语言恢复，未做真机安装","checks":["scripts/desktop/language.test.mjs","tests/regression/R-I18N-client-ui.test.tsx","tests/regression/R-I18N-language-ui.test.tsx"]},
         {"id":"services-tools-plugins","code":"e0c5b270c","scope":"登录和反馈控件、插件设置、校验失败与自定义字段名、连接日志和报错","checks":["tests/regression/R-I18N-client-account-ui.test.tsx","tests/regression/R-I18N-client-feedback-ui.test.tsx","tests/extensions/language.test.tsx","tests/regression/R-AUDIT6-ai-config-sections.test.tsx","tests/regression/R-CODEX-provider.test.ts","tests/regression/R-AI-log-redaction.test.ts","tests/regression/R-AI-completion-response.test.ts"]},
-        {"id":"website-preview","code":"4e9537816","scope":"仅检查应用内的展示和阅读控件，示例作品及其名称保留原文","checks":["tests/regression/R-I18N-short-novel-reader.test.tsx","tests/regression/R-I18N-screenplay-reader.test.tsx","tests/regression/R-I18N-comic-reader.test.tsx","tests/regression/R-I18N-motion-reader.test.tsx"]},
-        {"id":"public-docs-legal","code":"731d29cc1","scope":"应用内帮助、复制、反馈入口和离线协议显示","checks":["tests/regression/R-I18N-help.test.tsx","tests/regression/R-I18N-client-feedback-ui.test.tsx"]},
+        {"id":"website-preview","code":"23567d0a4","scope":"应用内目录八个分类的控件、阅读和关闭、下载、复制进度与错误。示例原作、标题和资源保持原样","checks":["tests/regression/R-I18N-short-novel-reader.test.tsx","tests/regression/R-I18N-screenplay-reader.test.tsx","tests/regression/R-I18N-comic-reader.test.tsx","tests/regression/R-I18N-motion-reader.test.tsx"]},
+        {"id":"public-docs-legal","code":"23567d0a4","scope":"应用内帮助、历史说明、工作流引导、反馈入口、离线协议与同意记录","checks":["tests/regression/R-I18N-help.test.tsx","tests/regression/R-I18N-client-feedback-ui.test.tsx","tests/regression/R-I18N-history-ui.test.tsx","tests/regression/R-I18N-chat-page-resources.test.ts","tests/regression/R-I18N-ttrpg-default-copy.test.tsx"]},
         {"id":"media-archives-engineering","code":"e0c5b270c","scope":"只检查软件的媒资错误和显示控件，保留原始资源、通用制作工具的性能检查控件","checks":["tests/regression/R-PRODUCTPROD1A2-media-blob-store.test.ts","tests/regression/R-I18N-creation-worker-errors.test.ts","tests/regression/R-PRODUCTPROD1I-in-app-performance-lab.test.ts"]},
         {"id":"data-and-outputs","code":"731d29cc1","scope":"导入确认与报告、导出失败和恢复确认提示，原内容与备份不变","checks":["tests/regression/R-I18N-data-feedback.test.tsx","tests/regression/R-AUDIT6-import-views.test.tsx","tests/regression/R-I18N-usage-and-backup-ui.test.tsx"]}
       ],
       "productChecks": [
         {"id":"world-engine","code":"a9192e3ca","scope":"世界导航、创建与切换、确认和失败恢复、世界分组请求、世界观编辑提示和原始诊断","checks":["tests/regression/R-I18N-world-shell.test.tsx","tests/regression/R-I18N-world-group-requests.test.ts","tests/regression/R-SFQA118-worldview-visible-candidate.test.tsx","tests/regression/R-I18N-master-details.test.tsx"]},
-        {"id":"independent.longform","code":"171242fc1","scope":"一键长篇计划与章节请求、候选校验、章节整理恢复和创作助手报错、正文 Markdown 显示、撤销历史和标注默认指令、百科关联读取失败","checks":["tests/regression/R-LONGFORM-one-click-draft.test.ts","tests/regression/R-LONGFORM-million-word-book.test.ts","tests/regression/R-LONGFORM-organization-ui.test.tsx","tests/regression/R-I18N-master-details.test.tsx","tests/regression/R-HARNESS1-master-durable-orchestrator.test.ts","tests/regression/R-EDITOR9-longform-markdown-mount.test.ts","tests/regression/R-I18N-rag-feedback.test.tsx","tests/regression/R-I18N-codex-fields-ui.test.tsx","tests/regression/R-I18N-codex-fields-source-contract.test.ts","scripts/i18n/project-shared-captions.test.mjs"]},
-        {"id":"independent.shortform","code":"9391ee627","scope":"短篇六阶段请求、编辑控件与故障提示、导出时保留作者内容","checks":["tests/regression/R-I18N-short-novel.test.tsx"]},
-        {"id":"independent.screenplay","code":"9391ee627","scope":"剧本十阶段请求、块类型、输入字段、生成与导出","checks":["tests/regression/R-I18N-screenplay.test.tsx"]},
-        {"id":"independent.comic","code":"9391ee627","scope":"漫画十二阶段请求、排字与图像指令、修复和导出","checks":["tests/regression/R-I18N-comic.test.tsx","tests/regression/R-I18N-comic-lifecycle.test.ts"]},
-        {"id":"independent.motion-drama","code":"9391ee627","scope":"漫剧八阶段英文请求、修复和交付，检查表单与提示词切换","checks":["tests/regression/R-MOTIONDRAMA1-preproduction.test.ts","tests/regression/R-I18N-motion-contracts.test.ts","tests/regression/R-I18N-motion-ui.test.tsx"]},
+        {"id":"independent.longform","code":"b2401772e","scope":"一键长篇计划与章节请求、候选校验、章节整理恢复和创作助手报错、正文 Markdown 显示、撤销历史和标注默认指令、百科关联读取失败、协调视图冲突详情、上下文快照的请求说明和清空确认","checks":["tests/regression/R-LONGFORM-one-click-draft.test.ts","tests/regression/R-LONGFORM-million-word-book.test.ts","tests/regression/R-LONGFORM-organization-ui.test.tsx","tests/regression/R-I18N-master-details.test.tsx","tests/regression/R-HARNESS1-master-durable-orchestrator.test.ts","tests/regression/R-EDITOR9-longform-markdown-mount.test.ts","tests/regression/R-I18N-rag-feedback.test.tsx","tests/regression/R-I18N-codex-fields-ui.test.tsx","tests/regression/R-I18N-codex-fields-source-contract.test.ts","scripts/i18n/project-shared-captions.test.mjs","tests/regression/R-I18N-editor-ui.test.tsx","tests/regression/R-EDITOR7-save-and-history.test.tsx","tests/regression/R-I18N-registered-source-labels.test.ts"]},
+        {"id":"independent.shortform","code":"1c47e7160","scope":"短篇六阶段请求、审校与重写、编辑和故障提示、导出、重命名弹窗与两种世界派生确认。取消后不创建新世界","checks":["tests/regression/R-I18N-short-novel.test.tsx","tests/regression/R-I18N-short-novel-reader.test.tsx"]},
+        {"id":"independent.screenplay","code":"c9d188851","scope":"剧本十阶段请求、场景和块校验、审查类型与计数、修复指令、Fountain 分集标记、FDX 与打印输出","checks":["tests/regression/R-I18N-screenplay.test.tsx","tests/regression/R-I18N-adaptation-details.test.tsx","tests/regression/R-SFQA029-fountain-export.test.ts","tests/regression/R-SCREEN1A-screenplay-scenes.test.ts"]},
+        {"id":"independent.comic","code":"f53e96cd9","scope":"漫画十二阶段请求、审查与修复、来源变化、镜头和主体状态、排字与图像指令、导出与恢复","checks":["tests/regression/R-I18N-comic.test.tsx","tests/regression/R-I18N-comic-lifecycle.test.ts","tests/regression/R-I18N-adaptation-details.test.tsx"]},
+        {"id":"independent.motion-drama","code":"a3e95cb3a","scope":"漫剧八阶段请求、修复、审查字段、镜头衔接和生成类型、各服务商提示词包与交付","checks":["tests/regression/R-MOTIONDRAMA1-preproduction.test.ts","tests/regression/R-I18N-motion-contracts.test.ts","tests/regression/R-I18N-motion-ui.test.tsx","tests/regression/R-I18N-adaptation-details.test.tsx"]},
         {"id":"authoring.nodes","code":"9391ee627","scope":"来源选择器、节点图编辑、质量评审和修订、已授权任务恢复、节点实际请求","checks":["tests/regression/R-I18N-node-default-requests.test.ts","tests/regression/R-I18N-node-workspace.test.tsx"]},
         {"id":"upper.ttrpg","code":"e0c5b270c","scope":"通用跑团创作、模板指令、方案上下文、本地及联机界面的行动提示、联机输入错误、默认提示与请求次数","checks":["tests/regression/R-I18N-ttrpg-prompts.test.ts","tests/regression/R-I18N-product-executor.test.ts","tests/regression/R-I18N-ttrpg-default-copy.test.tsx","tests/regression/R-ONLINE1-room-ui.test.tsx","tests/regression/R-SFQA101-brief-finish.test.tsx"]},
         {"id":"upper.character-interaction","code":"8ba4812b6","scope":"角色聊天生成、行动、审查和记忆请求，进行中切换进度显示","checks":["tests/regression/R-I18N-chat-production-prompts.test.ts","tests/regression/R-I18N-chat-runtime-instructions.test.ts","tests/regression/R-CHAT-03-run-progress.test.ts"]},
@@ -16167,21 +16229,30 @@
         {"id":"platform.marketplace","code":"9391ee627","scope":"社区目录故障、恢复、作品分享控件与账号确认提示","checks":["tests/regression/R-I18N-community-catalog-ui.test.tsx","tests/regression/R-I18N-community-sharing-ui.test.tsx"]}
       ],
       "bindingReview": {
-        "source": "171242fc1",
-        "snapshot": "b69c42808",
-        "rescannedFiles": 29,
-        "applicationReaders": 2011,
-        "applicationReferences": 54855,
+        "source": "1c47e7160",
+        "snapshot": "a3e95cb3a",
+        "rescannedFiles": 35,
+        "applicationReaders": 2013,
+        "applicationReferences": 54861,
         "invalidReferences": 0,
-        "updatedConsumer": "171242fc1",
-        "recheckedPaths": 21733,
+        "updatedConsumer": "f53e96cd9",
+        "recheckedPaths": 21734,
         "scopeErrors": 0,
-        "unresolvedOccurrencesAcrossRepository": 11267,
+        "unresolvedOccurrencesAcrossRepository": 11257,
         "localeRulesPendingAcrossRepository": 845,
         "mediaPendingAcrossRepository": 23,
         "completeProductAcceptance": false
       },
       "integratedApplicationCases": [
+        {"code":"2980e191b","scope":"章节编辑器冲突说明和上下文快照起止说明。角色引文与快照原文保持不变","checks":["tests/regression/R-I18N-editor-ui.test.tsx","tests/regression/R-EDITOR7-save-and-history.test.tsx","tests/regression/R-I18N-registered-source-labels.test.ts"]},
+        {"code":"759daf538","scope":"分集剧本的 Fountain 标题使用当前语言，核对两个分集、三个场景和原始段落","checks":["tests/regression/R-SFQA029-fountain-export.test.ts","tests/regression/R-I18N-screenplay.test.tsx"]},
+        {"code":"2d0b7c6b9","scope":"三个审查表单、来源变化、镜头衔接和生成方式。切换不改变选择值、作者内容或标识","checks":["tests/regression/R-I18N-adaptation-details.test.tsx","tests/regression/R-I18N-comic-lifecycle.test.ts","tests/regression/R-I18N-motion-ui.test.tsx"]},
+        {"code":"23567d0a4","scope":"目录分类、复制错误、历史帮助和聊天引导，保留原件和打开的窗口状态","checks":["tests/regression/R-I18N-short-novel-reader.test.tsx","tests/regression/R-I18N-history-ui.test.tsx","tests/regression/R-I18N-chat-page-resources.test.ts"]},
+        {"code":"a3e95cb3a","scope":"节拍和场次卡计数、空列表与必填列表提示。bc6aaac28 同步应用和通用播放器中的两个共用词条","checks":["tests/regression/R-I18N-adaptation-details.test.tsx","tests/regression/R-I18N-motion-contracts.test.ts"]},
+        {"code":"b2401772e","scope":"短篇和用量确认框就地切换。确认前不保存、不清空，也不重复执行","checks":["tests/regression/R-I18N-short-novel-reader.test.tsx","tests/regression/R-I18N-usage-and-backup-ui.test.tsx"]},
+        {"code":"c9d188851","scope":"修复和改写请求按问题逐条传递诊断，保留带分号的姓名和块编号","checks":["tests/regression/R-I18N-adaptation-details.test.tsx","tests/regression/R-I18N-screenplay.test.tsx","tests/regression/R-SCREEN1A-screenplay-scenes.test.ts"]},
+        {"code":"f53e96cd9","scope":"漫画主体服装、状态和位置的错误说明使用表单显示名称","checks":["tests/regression/R-I18N-adaptation-details.test.tsx"]},
+        {"code":"1c47e7160","scope":"核对短篇的两种世界派生确认说明，在确认前取消。未创建、封存或改写内容","checks":["tests/regression/R-I18N-short-novel-reader.test.tsx"]},
         {"code":"a9192e3ca","scope":"世界观输入法和 JSON 校验提示，区分软件说明和未识别的外部诊断","checks":["tests/regression/R-SFQA118-worldview-visible-candidate.test.tsx","tests/regression/R-I18N-master-details.test.tsx"]},
         {"code":"171242fc1","scope":"百科修炼来源切换和主动重读，原条目保持不变","checks":["tests/regression/R-I18N-codex-fields-ui.test.tsx","tests/regression/R-I18N-codex-fields-source-contract.test.ts","scripts/i18n/project-shared-captions.test.mjs"]},
         {"code":"f1890c7f6","scope":"正文 Markdown 占位符、无障碍名称、旧格式控件与联机房间格式错误。切换保留内容和撤销历史，不重连","checks":["tests/regression/R-EDITOR9-longform-markdown-mount.test.ts","tests/regression/R-ONLINE1-room-ui.test.tsx"]},
@@ -16224,14 +16295,79 @@
           "/play/session/:sessionId": "session not found",
           "/play/:gameKey": "catalog unavailable for a synthetic key"
         },
-        "entryLanguages": ["en", "fr", "de", "it", "es"],
-        "additionalEnglishViews": ["home/products","home/library","home/detail","home/cover","home/search","home/tasks","home/data","home/results","short/intent","short/review","short/versions","short/derive","script/source","script/editor","script/review","script/versions","comic/source","comic/lettering","comic/media","comic/preview","motion/source","motion/series","motion/frames","motion/pack","motion/prompts","ttrpg/source","ttrpg/vision","ttrpg/room","chat/source","chat/vision","chat/memory-review","town/source","town/vision","town/schedule","avg/source","avg/vision","avg/review","adventure/vision","adventure/review","adventure/release","world/worldbuilding","world/characters","world/history"],
+        "entryLanguages": [
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "additionalEnglishViews": [
+          "home/products",
+          "home/library",
+          "home/detail",
+          "home/cover",
+          "home/search",
+          "home/tasks",
+          "home/data",
+          "home/results",
+          "short/intent",
+          "short/review",
+          "short/versions",
+          "short/derive",
+          "script/source",
+          "script/editor",
+          "script/review",
+          "script/versions",
+          "comic/source",
+          "comic/lettering",
+          "comic/media",
+          "comic/preview",
+          "motion/source",
+          "motion/series",
+          "motion/frames",
+          "motion/pack",
+          "motion/prompts",
+          "ttrpg/source",
+          "ttrpg/vision",
+          "ttrpg/room",
+          "chat/source",
+          "chat/vision",
+          "chat/memory-review",
+          "town/source",
+          "town/vision",
+          "town/schedule",
+          "avg/source",
+          "avg/vision",
+          "avg/review",
+          "adventure/vision",
+          "adventure/review",
+          "adventure/release",
+          "world/worldbuilding",
+          "world/characters",
+          "world/history"
+        ],
         "limits": "Entry, empty and error states only. No authored work, bundled title or game resource was used to test the catalog failure.",
         "feedbackCommit": "16d752a2a",
         "newTownAndInstructionCommit": "24bff03ac",
-        "townProductionViews": ["town/vision", "town/residents", "town/confirm"],
-        "townProductionLocales": ["zh-CN", "en", "fr", "de", "it", "es"],
-        "localProductionBuild": { "nodeHeapLimitMiB": 6144, "assetsChecked": 974, "budgetViolations": 0 },
+        "townProductionViews": [
+          "town/vision",
+          "town/residents",
+          "town/confirm"
+        ],
+        "townProductionLocales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "localProductionBuild": {
+          "nodeHeapLimitMiB": 6144,
+          "assetsChecked": 974,
+          "budgetViolations": 0
+        },
         "proof": [
           "scripts/i18n/check-changed-source.test.mjs",
           "scripts/quality/check-merge-scope.test.mjs",
@@ -16258,8 +16394,30 @@
         "productionAvailability": "fad34268b",
         "web": {
           "settings": "six languages, isolated mock account",
-          "foreignLanguages": ["en", "fr", "de", "it", "es"],
-          "entryViews": ["long", "world", "short", "script", "comic", "motion", "ttrpg", "chat", "town", "adventure", "avg", "openworld", "community", "workshop", "home"],
+          "foreignLanguages": [
+            "en",
+            "fr",
+            "de",
+            "it",
+            "es"
+          ],
+          "entryViews": [
+            "long",
+            "world",
+            "short",
+            "script",
+            "comic",
+            "motion",
+            "ttrpg",
+            "chat",
+            "town",
+            "adventure",
+            "avg",
+            "openworld",
+            "community",
+            "workshop",
+            "home"
+          ],
           "coverage": "Visible labels on entry views. Game cards and example titles retain their originals."
         },
         "electron": {
@@ -16352,7 +16510,11 @@
         "commit": "02fb4ec83",
         "proof": "scripts/desktop/language.test.mjs",
         "masterRowsAdded": 39,
-        "templates": ["darwin", "win32", "linux"],
+        "templates": [
+          "darwin",
+          "win32",
+          "linux"
+        ],
         "ordinarySwitchAndSavedLocale": true,
         "installedClientVerified": false
       },
@@ -16391,7 +16553,7 @@
         "containsHan": 0,
         "blank": 0,
         "rawSourceKey": 0,
-        "masterRows": 76839,
+        "masterRows": 76867,
         "missingTranslations": 0,
         "catalogDifferences": 0
       },
@@ -16443,7 +16605,12 @@
         "tests/regression/R-CHAT-01-role-profile.test.ts",
         "tests/regression/R-OPEN-WORLD5-creator-artifact-edit-harness.test.ts",
         "tests/regression/R-OPEN-WORLD7-release-calibration.test.ts",
-        "tests/regression/R-AUDIT6-ai-config-sections.test.tsx"
+        "tests/regression/R-AUDIT6-ai-config-sections.test.tsx",
+        "tests/regression/R-I18N-registered-source-labels.test.ts",
+        "tests/regression/R-I18N-comic-lifecycle.test.ts",
+        "tests/regression/R-MOTIONDRAMA1-preproduction.test.ts",
+        "tests/regression/R-I18N-screenplay.test.tsx",
+        "tests/regression/R-I18N-short-novel.test.tsx"
       ],
       "verificationLimits": "Intercepted model requests and simulated responses. No new commercial model runs or release acceptance.",
       "oldRecords": "Earlier inventory rows, source counts and pending roles are historical. They never reintroduce the exclusions above.",
@@ -16469,6 +16636,66 @@
         ],
         "sourceCoverageComplete": false,
         "completeProductAcceptance": false
+      },
+      "scopedAcceptance": {
+        "date": "2026-12-15",
+        "code": "1c47e7160",
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "sharedPath": "在英语下核对共用业务与组装的模型请求，保留中文协议检查。各语言核对资源、参数、加载与显示。",
+        "resourceRows": 4485,
+        "resourceValues": 26910,
+        "areas": [
+          {
+            "id": "independent.shortform",
+            "checkedAt": "1c47e7160",
+            "sourcesReviewed": 11,
+            "domainRows": 403,
+            "review": "七个章节字段按原有结构读取，界面使用本地化字段名，外语请求以协议字段携带原始值。派生只检查软件提示和取消操作。"
+          },
+          {
+            "id": "independent.screenplay",
+            "checkedAt": "c9d188851",
+            "sourcesReviewed": 22,
+            "domainRows": 904,
+            "review": "逐项核对场景与发布提示、角色称谓及校验参数。空白块使用总表中的专用说明。保留作者引文、原有字段、FDX 类型和 Fountain 语法。"
+          },
+          {
+            "id": "independent.comic",
+            "checkedAt": "f53e96cd9",
+            "sourcesReviewed": 30,
+            "domainRows": 1398,
+            "review": "校验、质检与媒资告警分别核对字段名称和显示位置。仅软件生成的来源故障使用诊断翻译。来源标题和图像不变。"
+          },
+          {
+            "id": "independent.motion-drama",
+            "checkedAt": "a3e95cb3a",
+            "sourcesReviewed": 16,
+            "domainRows": 1068,
+            "review": "保留服务商规定的媒体引用名、配置标识和作者输入，展示衔接策略与生成方式时读取所选语言。"
+          },
+          {
+            "id": "website-preview",
+            "checkedAt": "23567d0a4",
+            "sourcesReviewed": 7,
+            "domainRows": 37,
+            "review": "在普通入口切换六语并核对链接、无障碍标签、加载提示、复制失败与恢复。核对阅读器的原始下载和标题，未进入内置游戏。"
+          },
+          {
+            "id": "public-docs-legal",
+            "checkedAt": "23567d0a4",
+            "sourcesReviewed": 5,
+            "domainRows": 675,
+            "review": "核对应用内帮助调用、导航地址、复制和报错，六个角色聊天引导状态和历史说明切换六语。离线协议切换不触发同意或发送反馈。"
+          }
+        ],
+        "wholeProjectAccepted": false
       }
     }
   }
