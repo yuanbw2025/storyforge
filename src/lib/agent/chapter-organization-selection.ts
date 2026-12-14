@@ -24,13 +24,15 @@ function parseSelection(value: unknown, candidate: ChapterOrganizationCandidate)
   return result
 }
 
-export function readChapterOrganizationSelectionV1(candidate: ChapterOrganizationCandidate): { selection: ChapterOrganizationSelection; error: string | null } {
+export function readChapterOrganizationSelectionV1(candidate: ChapterOrganizationCandidate): { selection: ChapterOrganizationSelection; error: string | null; cause?: SfProjectCopyError } {
   const all = selectAllChapterOrganizationCandidates(candidate)
   if (candidate.authorSelection === undefined) return { selection: all, error: null }
   try { return { selection: parseSelection(candidate.authorSelection, candidate), error: null } }
   catch {
     // A damaged author draft must never silently turn into "select all".
-    return { selection: Object.fromEntries(Object.keys(all).map(key => [key, []])) as unknown as ChapterOrganizationSelection, error: '保存的勾选格式异常，原始记录已保留；请清空无效勾选后重新选择。' }
+    const cause = new SfProjectCopyError('/source_4c1d08dc85f0053f38808236', '保存的勾选格式异常，原始记录已保留；请清空无效勾选后重新选择。')
+    const selection = Object.fromEntries(Object.keys(all).map(key => [key, []])) as unknown as ChapterOrganizationSelection
+    return { selection, error: cause.message, cause }
   }
 }
 

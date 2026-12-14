@@ -57,12 +57,12 @@ export default function ChapterOrganizationModal({
   const { candidate } = run
   const initial = readChapterOrganizationSelectionV1(candidate)
   const [selection, setSelection] = useState(initial.selection)
-  const [selectionErrorNotice, setSelectionError] = useState<EditorUiStateV1>(initial.error ?? '')
+  const [selectionErrorNotice, setSelectionError] = useState<EditorUiStateV1>(() => initial.cause ? editorFailureNoticeV1(initial.cause) : '')
   const selectionError = editorUiStateTextV1(getLang(), selectionErrorNotice)
   const [savingSelection, setSavingSelection] = useState(false)
   const selectionRef = useRef(selection)
   const dirtyRef = useRef(false)
-  const errorRef = useRef<unknown>(initial.error ? new Error(initial.error) : null)
+  const errorRef = useRef<unknown>(initial.cause ?? null)
   const failureRef = useRef<PendingEditFailureTokenV1 | undefined>(undefined)
   const inFlightRef = useRef<Promise<void> | null>(null)
   useBeforeUnload(savingSelection || !!selectionError)
@@ -75,7 +75,8 @@ export default function ChapterOrganizationModal({
     if (dirtyRef.current || inFlightRef.current) return
     const read = readChapterOrganizationSelectionV1(candidate)
     selectionRef.current = read.selection; setSelection(read.selection)
-    errorRef.current = read.error ? new Error(read.error) : null; setSelectionError(read.error ?? '')
+    errorRef.current = read.cause ?? null
+    setSelectionError(read.cause ? editorFailureNoticeV1(read.cause) : '')
   }, [candidate])
 
   const total = useMemo(() => Object.values(selection).reduce((sum, indexes) => sum + (indexes?.length ?? 0), 0), [selection])
