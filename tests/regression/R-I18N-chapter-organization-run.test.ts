@@ -16,7 +16,7 @@ import type { ChatMessage, WorkspaceScope } from '../../src/lib/types'
 const scope = gold.scope as WorkspaceScope, chapterId = gold.chapters[0], initialConfig = useAIConfigStore.getState(), oldUrl = location.href
 const output = JSON.stringify({ stateDiffs: [], facts: [], inventoryEvents: [], storyEvents: [], relations: [], foreshadowUpdates: [], storyline: { progress: [], crossings: [], newArcs: [] } })
 beforeEach(async () => {
-  history.replaceState(null, '', '/?i18nPreview=1'); vi.stubGlobal('fetch', vi.fn(() => { throw Error('REAL_MODEL_FORBIDDEN') }))
+  history.replaceState(null, '', '/'); vi.stubGlobal('fetch', vi.fn(() => { throw Error('REAL_MODEL_FORBIDDEN') }))
   installProjectCopyReader(projectCopyTranslator); await changeLanguage('en'); await db.delete(); await db.open()
   for (const [name, rows] of Object.entries(gold.tables)) await db.table(name).bulkAdd(structuredClone(rows))
   const detail = (await db.detailedOutlines.toArray())[0]

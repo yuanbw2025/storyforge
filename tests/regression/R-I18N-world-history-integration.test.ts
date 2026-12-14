@@ -20,7 +20,7 @@ import { assembleContext } from '../../src/lib/registry/assemble-context'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { prepareBuiltinPromptLocale } from '../../src/i18n/builtin-prompts'
 import { prepareRegisteredContextLocale, registeredContextTranslator } from '../../src/i18n/registered-context'
-import { setLang } from '../../src/i18n'
+import { changeLanguage, setLang } from '../../src/i18n'
 
 const configOverride = { provider: 'openai' as const, apiKey: 'fixture-key', baseUrl: 'https://example.invalid/v1', model: 'gpt-4o', temperature: 0.35, maxTokens: 8000 }
 const authorRequest = 'Author original requirement 原文 {instruction} $& $$ é 😀\r\nFull original input.'
@@ -55,7 +55,7 @@ function withoutOriginals(text: string, original: unknown): string {
   return text
 }
 beforeEach(async () => {
-  vi.stubEnv('DEV', true);window.history.replaceState(null,'','/?i18nPreview=1');setLang('zh-CN')
+  vi.stubEnv('DEV', true);window.history.replaceState(null,'','/');setLang('zh-CN')
   vi.stubGlobal('fetch', vi.fn(() => { throw Error('NO_NETWORK_OR_MODEL_IN_WORLD_HISTORY_TEST') }))
   await db.delete();await db.open();usePromptStore.setState({ templates: [], loaded: false })
 })
@@ -104,9 +104,14 @@ it.each(SUPPORTED_LOCALES)('%s retains World-only registered source admission an
 })
 it.each(SUPPORTED_LOCALES)('%s snapshots World identity, selected sources and language before any resource preparation await', async locale => {
   const f = await fixture();await prepareRegisteredContextLocale(locale)
+  // Load the switch target first, so the actual switch below stays synchronous
+  // while the original request is still pending.
+  const target = SUPPORTED_LOCALES[(SUPPORTED_LOCALES.indexOf(locale)+2)%6]
+  expect(await changeLanguage(target)).toBe(true)
+  expect(await changeLanguage(locale)).toBe(true)
   const input = { projectId: f.scope.projectId, worldHistoryScope: { ...f.scope }, locale, sourceKeys: ['worldview'], worldGroupId: null }, expected = await assembleContext(structuredClone(input)), pending = assembleContext(input)
   input.worldHistoryScope.worldId=f.foreign.worldId;input.sourceKeys[0]='storyCore';input.locale=SUPPORTED_LOCALES[(SUPPORTED_LOCALES.indexOf(locale)+1)%6]
-  setLang(SUPPORTED_LOCALES[(SUPPORTED_LOCALES.indexOf(locale)+2)%6])
+  setLang(target)
   const result = await pending
   expect(result).toEqual(expected)
   expect(result.text).not.toContain('FOREIGN_WORLD_SECRET');expect(result.text).not.toContain('FOREIGN_WORK_SECRET')

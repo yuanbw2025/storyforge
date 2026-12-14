@@ -17,7 +17,7 @@ const authorName = 'Custom 原作 {keep}'
 const authorValue = 'WORLD_MATCH 原文 / texte français / Deutsch / español 😀'
 const savedRows = () => Promise.all([db.works.toArray(), db.worlds.toArray(), db.worldviews.toArray(), db.chapters.toArray()])
 beforeEach(async () => {
-  history.replaceState(null, '', '/?i18nPreview=1')
+  history.replaceState(null, '', '/')
   await changeLanguage('en')
   await db.delete(); await db.open()
   host = document.createElement('div'); document.body.append(host); root = createRoot(host)

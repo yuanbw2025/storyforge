@@ -13,7 +13,7 @@ const originalUrl=location.href,priorActEnvironment=Reflect.get(globalThis,'IS_R
 let host:HTMLDivElement,root:ReturnType<typeof createRoot>
 beforeAll(()=>{
   Reflect.set(globalThis,'IS_REACT_ACT_ENVIRONMENT',true)
-  history.replaceState(null,'','/?i18nPreview=1')
+  history.replaceState(null,'','/')
   vi.stubGlobal('fetch',vi.fn(()=>{throw Error('NO_NETWORK_OR_MODEL')}))
 })
 beforeEach(async()=>{await changeLanguage('en');host=document.createElement('div');document.body.append(host);root=createRoot(host)})

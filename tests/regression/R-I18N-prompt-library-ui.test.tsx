@@ -65,7 +65,7 @@ it('keeps migrated template surfaces free of runtime Han literals, including enc
 })
 beforeEach(async () => {
   vi.stubEnv('DEV', true)
-  window.history.replaceState(null, '', '/?i18nPreview=1')
+  window.history.replaceState(null, '', '/')
   setLang('zh-CN')
   await db.delete(); await db.open()
   template = { scope: 'user', moduleKey: 'chapter.content', promptType: 'generate', name: 'AUTHOR_NAME', description: 'AUTHOR_DESCRIPTION', systemPrompt: 'AUTHOR_SYSTEM {literal}', userPromptTemplate: 'AUTHOR_USER {{text}}', variables: ['text'], isActive: false, createdAt: 1, updatedAt: 1 }
@@ -214,9 +214,9 @@ it('retranslates typed failures and keeps unknown original diagnostics collapsed
   expect(host.textContent).not.toMatch(/\p{Script=Han}/u)
 })
 
-it.each(SUPPORTED_LOCALES)('localizes %s exchange reasons by code without repeating generated source-language diagnostics', locale => {
+it.each(SUPPORTED_LOCALES)('localizes %s exchange reasons by code without repeating generated source-language diagnostics', async locale => {
   const error = new PromptTemplateExchangeError('模板文件.templates[0].parameters[0].default', 'primitive')
-  setLang(locale)
+  expect(await changeLanguage(locale)).toBe(true)
   const notice = promptUiFailure('importFailed', error)
   expect(typeof notice).toBe('object')
   if (typeof notice === 'string') throw new Error('expected structured notice')
@@ -226,10 +226,10 @@ it.each(SUPPORTED_LOCALES)('localizes %s exchange reasons by code without repeat
   expect(notice.diagnostic).toBeUndefined()
 })
 
-it('retains an invalid authored field name in a diagnostic leaf without duplicating the generated error sentence', () => {
+it('retains an invalid authored field name in a diagnostic leaf without duplicating the generated error sentence', async () => {
   const notice = promptUiFailure('importFailed', new PromptTemplateExchangeError('模板文件.templates[0].作者字段', 'unknownField'))
   if (typeof notice === 'string') throw new Error('expected structured notice')
-  setLang('es')
+  expect(await changeLanguage('es')).toBe(true)
   expect(notice.render()).toContain(translatePromptUi('es', 'exchange_unknownField'))
   expect(notice.render()).not.toMatch(/\p{Script=Han}/u)
   expect(notice.diagnostic).toBe('.templates[0].作者字段')

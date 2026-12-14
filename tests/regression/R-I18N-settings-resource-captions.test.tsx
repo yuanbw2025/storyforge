@@ -26,7 +26,7 @@ vi.mock('../../src/lib/context-gateway/world-release-client', async original => 
 const oldUrl = location.href, priorAct = Reflect.get(globalThis, 'IS_REACT_ACT_ENVIRONMENT'), originalConfig = useAIConfigStore.getState()
 const author = '作者原文 {keep} e\u0301 😀', preset: AIConfigPreset = { id: 'local.synthetic', name: author, config: { provider: 'custom', model: 'author-model', apiKey: '', baseUrl: 'https://i18n.invalid/v1', maxTokens: 1000, temperature: 0.4 } }
 let host: HTMLDivElement, root: ReturnType<typeof createRoot>
-beforeAll(() => { Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true); history.replaceState(null, '', '/?i18nPreview=1'); vi.stubGlobal('fetch', vi.fn(() => { throw Error('NO_NETWORK_OR_MODEL') })) })
+beforeAll(() => { Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true); history.replaceState(null, '', '/'); vi.stubGlobal('fetch', vi.fn(() => { throw Error('NO_NETWORK_OR_MODEL') })) })
 beforeEach(async () => {
   await db.delete(); await db.open(); await changeLanguage('en')
   for (const mock of [models, releases, scope, open, list, search, read, evidence]) mock.mockReset()

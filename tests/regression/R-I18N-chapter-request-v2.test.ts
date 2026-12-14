@@ -33,7 +33,7 @@ function prepareCase(sample:typeof baseline.cases[number],legacy=false){
  return {input,template}
 }
 beforeEach(()=>{
- vi.stubEnv('DEV',true);window.history.replaceState(null,'','/?i18nPreview=1');setLang('zh-CN')
+ vi.stubEnv('DEV',true);window.history.replaceState(null,'','/');setLang('zh-CN')
  vi.stubGlobal('fetch',vi.fn(()=>{throw new Error('NO_MODEL_OR_EXTERNAL_CALLS')}))
 })
 afterEach(()=>{expect(fetch).not.toHaveBeenCalled();usePromptStore.setState(original,true);setLang('zh-CN');window.history.replaceState(null,'','/');vi.unstubAllGlobals();vi.unstubAllEnvs();vi.restoreAllMocks()})

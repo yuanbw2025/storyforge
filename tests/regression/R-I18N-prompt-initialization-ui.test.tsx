@@ -2,7 +2,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import PromptInitializationNotice from '../../src/components/settings/prompt/PromptInitializationNotice'
-import { setLang, translate } from '../../src/i18n'
+import { changeLanguage, setLang, translate } from '../../src/i18n'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { usePromptStore } from '../../src/stores/prompt'
 
@@ -12,7 +12,7 @@ let root: Root
 let host: HTMLDivElement
 beforeEach(() => {
   vi.stubEnv('DEV', true)
-  window.history.replaceState(null, '', '/?i18nPreview=1')
+  window.history.replaceState(null, '', '/')
   setLang('zh-CN')
   usePromptStore.setState({ ...original, initializationIssue: null }, true)
   host = document.createElement('div')
@@ -29,7 +29,7 @@ afterEach(async () => {
 })
 
 it.each(SUPPORTED_LOCALES)('shows %s initialization recovery without exposing raw errors', async locale => {
-  setLang(locale)
+  expect(await changeLanguage(locale)).toBe(true)
   const retry = vi.fn(async () => { throw new Error('原始私有诊断，不应泄漏到系统文案') })
   usePromptStore.setState({ loaded: false, initializationIssue: 'identityConflict', init: retry })
   await act(async () => root.render(<PromptInitializationNotice />))

@@ -32,7 +32,7 @@ const config: AIConfig = { provider: 'custom', model: 'world-i18n-inert-fixture'
 const oldPrompt = usePromptStore.getState(), oldConfig = useAIConfigStore.getState()
 let restoreLocks: () => void
 beforeEach(async () => {
-  vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1'); setLang('zh-CN')
+  vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/'); setLang('zh-CN')
   restoreLocks = installEvalWebLocksFixtureV1(); await db.delete(); await db.open(); resetModelCapacityForTestsV1()
   useAIConfigStore.setState({ config, taskRoutes: {}, presets: [] })
   const seed = SYSTEM_PROMPT_SEEDS.find(row => row.assetId === 'SF-CORE-worldview.dimension')!
@@ -82,7 +82,7 @@ it.each(SUPPORTED_LOCALES)('%s prepares and runs actual V1 frozen and non-Prompt
       authorRequest, instructionLocale: locale, configOverride: config, promptExecution: options }, {
       runAI: async messages => { sent = structuredClone(messages); return JSON.stringify(candidate(field)) },
     })
-    setLang(locale === 'fr' ? 'de' : 'fr')
+    expect(await changeLanguage(locale === 'fr' ? 'de' : 'fr')).toBe(true)
     const result = await runGenerationNode(prepared.node, prepared.prepared)
     expect(result.output).toMatchObject({ field })
     expect(sent.length).toBeGreaterThan(0); expect(sent.map(row => row.content).join('\n')).toContain(raw.hint)
