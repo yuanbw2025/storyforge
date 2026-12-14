@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261204-verified-skill-dates-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261214-project-mcp-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261204-verified-skill-dates-v1.json",
+        "sha256": "1d8828c1c9b6a025d57077a44822a798e5cbe1b8929f3c70e6bcb43434e28e24",
+        "note": "Preserve the prior comparator before connecting project MCP readers and author operations. Keep all corpus, expected behavior and acceptance criteria unchanged."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261204-retired-import-quota-v1.json",
         "sha256": "5a80263a815463afba5e3e0de80cbd0b7559b3aa9a572d6a1d94c16d08e19caa",
