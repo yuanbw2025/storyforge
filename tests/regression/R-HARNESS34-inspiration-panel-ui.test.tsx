@@ -143,7 +143,11 @@ function createFusionState() {
 }
 
 beforeEach(() => {
-  usePromptStore.setState({ templates: INSPIRATION_PREPARATION_PROMPT_SEEDS.map((seed, i) => ({ ...seed, id: i + 700, createdAt: 1, updatedAt: 1 })) })
+  usePromptStore.setState({
+    loaded: true,
+    initializationIssue: null,
+    templates: INSPIRATION_PREPARATION_PROMPT_SEEDS.map((seed, i) => ({ ...seed, id: i + 700, createdAt: 1, updatedAt: 1 })),
+  })
   mocks.fusion = createFusionState()
 })
 
