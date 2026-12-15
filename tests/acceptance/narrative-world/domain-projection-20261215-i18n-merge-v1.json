@@ -382,7 +382,7 @@
     }
   ],
   "inputHashes": {
-    "src/i18n/domains/history-errors/zh-CN.json": "b9830b1b0528224bae5532121fce6fa0b5a64f0046a82daa58eebaf67a6eb752",
+    "src/i18n/domains/history-errors/zh-CN.json": "ae58b400669c2cec864ea12cfe7273486f90250ca52674f8f9bf7f7745d40b38",
     "src/i18n/message-contract.mjs": "7a408b68cca42d91dac8dab01db411bd11ca0e07366601821e9a637ce9e0d58c",
     "src/lib/agent/history-authoring-context.ts": "ad3a771944f020f1d9d32f951d9a18d0f25edc893d8e14308ba0742f8cc0587d",
     "src/lib/agent/history-events-copilot.ts": "eb9e76ba5af5aedffce4db121b9d7d5e315be6a956a318f60e00b6362b282344",

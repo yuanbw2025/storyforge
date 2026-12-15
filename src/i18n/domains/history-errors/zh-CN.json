@@ -259,5 +259,6 @@
   "runtimeDispatchLockUnavailable": "当前窗口无法核对历史模型任务占用。",
   "runtimeRunAdvanced": "原历史运行已推进。",
   "runtimeWriteTransactionMissing": "历史字段写入缺少原生事务。",
-  "runtimeSourceChangedAfterConfirmation": "确认后历史资料已变化。"
+  "runtimeSourceChangedAfterConfirmation": "确认后历史资料已变化。",
+  "keywordDeleteChanged": "历史关键词已变化。"
 }

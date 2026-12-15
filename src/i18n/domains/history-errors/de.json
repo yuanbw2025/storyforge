@@ -259,5 +259,6 @@
   "runtimeDispatchLockUnavailable": "In diesem Fenster lässt sich nicht prüfen, ob eine andere Modellaufgabe diesen Geschichtsbereich belegt.",
   "runtimeRunAdvanced": "Der ursprüngliche Durchlauf der historischen Analyse ist fortgeschritten.",
   "runtimeWriteTransactionMissing": "Die zum Schreiben der Geschichtsfelder erforderliche native Transaktion fehlt.",
-  "runtimeSourceChangedAfterConfirmation": "Das historische Material hat sich seit der Bestätigung geändert."
+  "runtimeSourceChangedAfterConfirmation": "Das historische Material hat sich seit der Bestätigung geändert.",
+  "keywordDeleteChanged": "Das historische Stichwort hat sich geändert."
 }

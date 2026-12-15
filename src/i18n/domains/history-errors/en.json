@@ -259,5 +259,6 @@
   "runtimeDispatchLockUnavailable": "This window cannot check whether another model task is using this history section.",
   "runtimeRunAdvanced": "The original history run has advanced.",
   "runtimeWriteTransactionMissing": "The native transaction required to write history fields is missing.",
-  "runtimeSourceChangedAfterConfirmation": "The historical material has changed since confirmation."
+  "runtimeSourceChangedAfterConfirmation": "The historical material has changed since confirmation.",
+  "keywordDeleteChanged": "The historical keyword has changed."
 }

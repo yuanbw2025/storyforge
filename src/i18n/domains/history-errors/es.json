@@ -259,5 +259,6 @@
   "runtimeDispatchLockUnavailable": "Esta ventana no puede comprobar si otra tarea del modelo está usando esta sección de historia.",
   "runtimeRunAdvanced": "La ejecución original del análisis histórico ha avanzado.",
   "runtimeWriteTransactionMissing": "Falta la transacción nativa necesaria para guardar los campos de historia.",
-  "runtimeSourceChangedAfterConfirmation": "El material histórico ha cambiado desde la confirmación."
+  "runtimeSourceChangedAfterConfirmation": "El material histórico ha cambiado desde la confirmación.",
+  "keywordDeleteChanged": "La palabra clave histórica ha cambiado."
 }

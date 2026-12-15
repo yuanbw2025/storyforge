@@ -129245,12 +129245,12 @@
     [
       "domain:short-novel",
       "/prompt_buildShortNovelPromptV1_7c2af1",
-      "生成章节计划 JSON 数组，数量必须等于 Brief.chapterCount。每项字段严格且仅为：{p0}。数组元素没有 version 字段，绝对不要添加 version、characters、scenes 或其他键。每项必须精确采用这个 JSON 形状：{{\"stableKey\":\"chapter-1\",\"order\":0,\"title\":\"非空标题\",\"purpose\":\"非空文本\",\"viewpoint\":\"非空文本\",\"openingPressure\":\"非空文本\",\"conflict\":\"非空文本\",\"turn\":\"非空文本\",\"exitState\":\"非空文本\",\"targetWordCount\":1667}}。stableKey/order 从 chapter-1/order=0 连续递增；targetWordCount 使用 JSON 数字且总和接近 Work 目标字数；每章包含目标、冲突、转折、离场状态，开头尽快施压，高潮前不给出最终答案。",
-      "Generate a JSON array of chapter plans, the count must equal Brief.chapterCount. Item fields must strictly be: {p0}. Array elements have no version field, absolutely do not add version, characters, scenes or other keys. Each item must precisely adopt this JSON shape: {{\"stableKey\":\"chapter-1\",\"order\":0,\"title\":\"non-empty title\",\"purpose\":\"non-empty text\",\"viewpoint\":\"non-empty text\",\"openingPressure\":\"non-empty text\",\"conflict\":\"non-empty text\",\"turn\":\"non-empty text\",\"exitState\":\"non-empty text\",\"targetWordCount\":1667}}. stableKey/order increment continuously from chapter-1/order=0; targetWordCount uses a JSON number and the total should approach the Work target character count; each chapter includes objective, conflict, turn, exit state, applying pressure quickly at the beginning, and not providing the final answer before the climax.",
-      "Générer un tableau JSON de plans de chapitres, le nombre doit égaler Brief.chapterCount. Les champs de chaque élément doivent strictement être : {p0}. Les éléments du tableau n'ont pas de champ version, n'ajoutez absolument pas version, characters, scenes ou d'autres clés. Chaque élément doit adopter précisément cette forme JSON : {{\"stableKey\":\"chapter-1\",\"order\":0,\"title\":\"titre non vide\",\"purpose\":\"texte non vide\",\"viewpoint\":\"texte non vide\",\"openingPressure\":\"texte non vide\",\"conflict\":\"texte non vide\",\"turn\":\"texte non vide\",\"exitState\":\"texte non vide\",\"targetWordCount\":1667}}. stableKey/order incrémentent continuellement à partir de chapter-1/order=0 ; targetWordCount utilise un nombre JSON et la somme doit approcher le nombre de caractères cible de l'œuvre ; chaque chapitre inclut objectif, conflit, tournant, état de sortie, appliquer une pression rapide au début, ne pas donner la réponse finale avant le climax.",
-      "Ein JSON-Array von Kapitelplänen generieren, die Anzahl muss Brief.chapterCount entsprechen. Die Felder jedes Elements müssen strikt nur sein: {p0}. Arrayelemente haben kein version-Feld, füge niemals version, characters, scenes oder andere Schlüssel hinzu. Jedes Element muss exakt diese JSON-Form haben: {{\"stableKey\":\"chapter-1\",\"order\":0,\"title\":\"Nicht-leerer Titel\",\"purpose\":\"Nicht-leerer Text\",\"viewpoint\":\"Nicht-leerer Text\",\"openingPressure\":\"Nicht-leerer Text\",\"conflict\":\"Nicht-leerer Text\",\"turn\":\"Nicht-leerer Text\",\"exitState\":\"Nicht-leerer Text\",\"targetWordCount\":1667}}. stableKey/order steigt kontinuierlich von chapter-1/order=0 an; targetWordCount verwendet eine JSON-Zahl und die Summe sollte nahe am Zielwortbestand der Arbeit liegen; jedes Kapitel enthält Ziel, Konflikt, Wendung, Abgangszustand, früh Druck ausüben, keine endgültige Antwort vor dem Höhepunkt geben.",
-      "Genera un array JSON di piani dei capitoli, il numero deve corrispondere a Brief.chapterCount. I campi di ogni elemento devono essere strettamente: {p0}. Gli elementi dell'array non hanno campo version, non aggiungere mai version, characters, scenes o altre chiavi. Ogni elemento deve adottare precisamente questa forma JSON: {{\"stableKey\":\"chapter-1\",\"order\":0,\"title\":\"titolo non vuoto\",\"purpose\":\"testo non vuoto\",\"viewpoint\":\"testo non vuoto\",\"openingPressure\":\"testo non vuoto\",\"conflict\":\"testo non vuoto\",\"turn\":\"testo non vuoto\",\"exitState\":\"testo non vuoto\",\"targetWordCount\":1667}}. stableKey/order incrementano continuamente da chapter-1/order=0; targetWordCount usa un numero JSON e la somma deve avvicinarsi all'obiettivo di caratteri dell'opera; ogni capitolo include obiettivo, conflitto, svolta, stato di uscita, applicare presto pressione, non dare la risposta finale prima del climax.",
-      "Generar una matriz JSON de planes de capítulos, la cantidad debe coincidir con Brief.chapterCount. Los campos de cada elemento deben ser estrictamente: {p0}. Los elementos de la matriz no tienen campo version, no añadir nunca version, characters, scenes u otras claves. Cada elemento debe adoptar precisamente esta forma JSON: {{\"stableKey\":\"chapter-1\",\"order\":0,\"title\":\"título no vacío\",\"purpose\":\"texto no vacío\",\"viewpoint\":\"texto no vacío\",\"openingPressure\":\"texto no vacío\",\"conflict\":\"texto no vacío\",\"turn\":\"texto no vacío\",\"exitState\":\"texto no vacío\",\"targetWordCount\":1667}}. stableKey/order incrementan continuamente desde chapter-1/order=0; targetWordCount usa un número JSON y la suma debe acercarse al objetivo de caracteres de la Obra; cada capítulo incluye objetivo, conflicto, giro, estado de salida, aplicar presión rápidamente al inicio, no dar la respuesta final antes del clímax."
+      "生成章节计划 JSON 数组，数量必须等于 Brief.chapterCount。每项字段严格且仅为：{p0}。数组元素没有 version 字段，绝对不要添加 version、characters、scenes 或其他键。每项必须精确采用这个 JSON 形状：{{\"stableKey\":\"chapter-1\",\"order\":0,\"title\":\"非空标题\",\"purpose\":\"非空文本\",\"viewpoint\":\"非空文本\",\"openingPressure\":\"非空文本\",\"conflict\":\"非空文本\",\"turn\":\"非空文本\",\"exitState\":\"非空文本\",\"targetWordCount\":{p1}}}。stableKey/order 从 chapter-1/order=0 连续递增；targetWordCount 使用 JSON 数字，每章至少 500 字。按情节分配 {p2} 章的预算，输出前逐章相加并调整至合计 {p3} 字，不能丢掉整除余数；每章包含目标、冲突、转折、离场状态，开头尽快施压，高潮前不给出最终答案。",
+      "Generate a JSON array of chapter plans, the count must equal Brief.chapterCount. Item fields must strictly be: {p0}. Array elements have no version field, absolutely do not add version, characters, scenes or other keys. Each item must precisely adopt this JSON shape: {{\"stableKey\":\"chapter-1\",\"order\":0,\"title\":\"non-empty title\",\"purpose\":\"non-empty text\",\"viewpoint\":\"non-empty text\",\"openingPressure\":\"non-empty text\",\"conflict\":\"non-empty text\",\"turn\":\"non-empty text\",\"exitState\":\"non-empty text\",\"targetWordCount\":{p1}}}. Increment stableKey/order consecutively from chapter-1/order=0. Set targetWordCount to a JSON number of at least 500 characters per chapter. Allocate the character budget across {p2} chapters according to the plot. Before returning the result, add up the chapter budgets and adjust them to total exactly {p3} characters, including any remainder from integer division. Give each chapter a goal, a conflict, a turning point and an exit state. Introduce pressure early and withhold the final answer until the climax.",
+      "Générer un tableau JSON de plans de chapitres, le nombre doit égaler Brief.chapterCount. Les champs de chaque élément doivent strictement être : {p0}. Les éléments du tableau n'ont pas de champ version, n'ajoutez absolument pas version, characters, scenes ou d'autres clés. Chaque élément doit adopter précisément cette forme JSON : {{\"stableKey\":\"chapter-1\",\"order\":0,\"title\":\"titre non vide\",\"purpose\":\"texte non vide\",\"viewpoint\":\"texte non vide\",\"openingPressure\":\"texte non vide\",\"conflict\":\"texte non vide\",\"turn\":\"texte non vide\",\"exitState\":\"texte non vide\",\"targetWordCount\":{p1}}}. Incrémentez stableKey/order sans interruption à partir de chapter-1/order=0. Utilisez un nombre JSON pour targetWordCount et prévoyez au moins 500 caractères par chapitre. Répartissez le budget entre les {p2} chapitres en fonction de l’intrigue. Avant de répondre, additionnez les budgets de tous les chapitres et ajustez-les pour atteindre exactement {p3} caractères, sans perdre le reste de la division entière. Donnez à chaque chapitre un objectif, un conflit, un tournant et un état final. Installez rapidement la tension et réservez la réponse définitive pour le point culminant.",
+      "Ein JSON-Array von Kapitelplänen generieren, die Anzahl muss Brief.chapterCount entsprechen. Die Felder jedes Elements müssen strikt nur sein: {p0}. Arrayelemente haben kein version-Feld, füge niemals version, characters, scenes oder andere Schlüssel hinzu. Jedes Element muss exakt diese JSON-Form haben: {{\"stableKey\":\"chapter-1\",\"order\":0,\"title\":\"Nicht-leerer Titel\",\"purpose\":\"Nicht-leerer Text\",\"viewpoint\":\"Nicht-leerer Text\",\"openingPressure\":\"Nicht-leerer Text\",\"conflict\":\"Nicht-leerer Text\",\"turn\":\"Nicht-leerer Text\",\"exitState\":\"Nicht-leerer Text\",\"targetWordCount\":{p1}}}. Erhöhe stableKey/order lückenlos ab chapter-1/order=0. Gib targetWordCount als JSON-Zahl mit mindestens 500 Zeichen pro Kapitel an. Verteile das Zeichenbudget entsprechend der Handlung auf {p2} Kapitel. Addiere vor der Ausgabe die Kapitelbudgets und passe sie auf insgesamt genau {p3} Zeichen an. Verteile dabei auch den Rest der ganzzahligen Division. Jedes Kapitel braucht ein Ziel, einen Konflikt, einen Wendepunkt und einen Endzustand. Baue früh Druck auf und verrate die endgültige Antwort erst beim Höhepunkt.",
+      "Genera un array JSON di piani dei capitoli, il numero deve corrispondere a Brief.chapterCount. I campi di ogni elemento devono essere strettamente: {p0}. Gli elementi dell'array non hanno campo version, non aggiungere mai version, characters, scenes o altre chiavi. Ogni elemento deve adottare precisamente questa forma JSON: {{\"stableKey\":\"chapter-1\",\"order\":0,\"title\":\"titolo non vuoto\",\"purpose\":\"testo non vuoto\",\"viewpoint\":\"testo non vuoto\",\"openingPressure\":\"testo non vuoto\",\"conflict\":\"testo non vuoto\",\"turn\":\"testo non vuoto\",\"exitState\":\"testo non vuoto\",\"targetWordCount\":{p1}}}. Incrementa stableKey/order senza salti a partire da chapter-1/order=0. Usa un numero JSON per targetWordCount e assegna almeno 500 caratteri a ogni capitolo. Distribuisci il numero di caratteri tra i {p2} capitoli in base alla trama. Prima di rispondere, somma le quote dei singoli capitoli e correggile per ottenere esattamente {p3} caratteri, includendo il resto della divisione intera. Ogni capitolo deve avere un obiettivo, un conflitto, una svolta e uno stato finale. Crea tensione fin dall’inizio e riserva la risposta definitiva per il culmine della storia.",
+      "Generar una matriz JSON de planes de capítulos, la cantidad debe coincidir con Brief.chapterCount. Los campos de cada elemento deben ser estrictamente: {p0}. Los elementos de la matriz no tienen campo version, no añadir nunca version, characters, scenes u otras claves. Cada elemento debe adoptar precisamente esta forma JSON: {{\"stableKey\":\"chapter-1\",\"order\":0,\"title\":\"título no vacío\",\"purpose\":\"texto no vacío\",\"viewpoint\":\"texto no vacío\",\"openingPressure\":\"texto no vacío\",\"conflict\":\"texto no vacío\",\"turn\":\"texto no vacío\",\"exitState\":\"texto no vacío\",\"targetWordCount\":{p1}}}. Incrementa stableKey/order de forma consecutiva a partir de chapter-1/order=0. Usa un número JSON para targetWordCount y asigna al menos 500 caracteres a cada capítulo. Distribuye el presupuesto de caracteres entre los {p2} capítulos según la trama. Antes de responder, suma las asignaciones de cada capítulo y ajústalas hasta obtener exactamente {p3} caracteres, sin perder el resto de la división entera. Cada capítulo debe incluir un objetivo, un conflicto, un giro y un estado final. Introduce presión desde el principio y reserva la respuesta definitiva para el clímax."
     ],
     [
       "domain:short-novel",
@@ -129755,12 +129755,12 @@
     [
       "domain:short-novel",
       "/service_adoptShortNovelChapterPlanV1_690d97",
-      "[short-novel] 章节预算总和必须接近作品目标字数",
-      "[short-novel] The total chapter budgets must be close to the work's target character count.",
-      "[short-novel] La somme des budgets de chapitres doit être proche du nombre de caractères cible de l'œuvre.",
-      "[short-novel] Die Summe der Kapitelbudgets muss nahe an der Zielwortzahl des Werks liegen.",
-      "[short-novel] La somma dei budget dei capitoli deve essere vicina al numero di caratteri target dell'opera.",
-      "[short-novel] La suma de los presupuestos de capítulos debe estar cerca del número de caracteres objetivo de la obra."
+      "[short-novel] 章节预算总和必须接近作品目标字数。当前合计 {p0} 字，目标 {p1} 字，请将各章合计调整到 {p2}～{p3} 字。",
+      "[short-novel] The combined chapter budget must be close to the target length. The current total is {p0} characters and the target is {p1}. Adjust the chapter budgets to total {p2}–{p3} characters.",
+      "[short-novel] Le total des budgets des chapitres doit rester proche de la longueur cible. Le total actuel est de {p0} caractères pour un objectif de {p1}. Ajustez les budgets pour obtenir un total compris entre {p2} et {p3} caractères.",
+      "[short-novel] Die Summe der Kapitelbudgets muss nahe an der Zielzeichenzahl liegen. Aktuell sind es {p0} Zeichen, das Ziel ist {p1}. Passe die Budgets auf insgesamt {p2} bis {p3} Zeichen an.",
+      "[short-novel] La somma delle quote dei capitoli deve avvicinarsi alla lunghezza prevista. Il totale attuale è di {p0} caratteri e l’obiettivo è di {p1}. Modifica le quote per ottenere un totale compreso tra {p2} e {p3} caratteri.",
+      "[short-novel] La suma de los presupuestos de los capítulos debe acercarse a la extensión prevista. El total actual es de {p0} caracteres y el objetivo es de {p1}. Ajusta los presupuestos para que sumen entre {p2} y {p3} caracteres."
     ],
     [
       "domain:short-novel",
@@ -841391,6 +841391,186 @@
       "Die offizielle MCP-Anbindung und die neuen Formatangaben stehen jetzt in den Anleitungen und Versionshinweisen. Die folgenden historischen Texte bleiben erhalten. Frühere Angaben wie „noch nicht zusammengeführt“ geben den damaligen Stand wieder.",
       "Le guide e le pagine delle versioni riportano ora l’integrazione ufficiale di MCP e i nuovi dettagli sui formati. I testi storici seguenti sono conservati. Le vecchie indicazioni «non integrato» descrivono la situazione dell’epoca.",
       "Las guías y las páginas de versiones ya recogen la integración oficial de MCP y los nuevos datos sobre formatos. Se conservan los textos históricos que siguen. Las menciones anteriores de «sin integrar» describen el estado de aquel momento."
+    ],
+    [
+      "domain:history-errors",
+      "/keywordDeleteChanged",
+      "历史关键词已变化。",
+      "The historical keyword has changed.",
+      "Le mot-clé historique a changé.",
+      "Das historische Stichwort hat sich geändert.",
+      "La parola chiave storica è cambiata.",
+      "La palabra clave histórica ha cambiado."
+    ],
+    [
+      "domain:short-novel",
+      "/planTaskChanged",
+      "章节卡任务已变化，请重新查看。",
+      "The chapter card task has changed. Review it again.",
+      "La tâche des fiches de chapitre a changé. Vérifiez-la à nouveau.",
+      "Die Aufgabe für die Kapitelkarten hat sich geändert. Prüfe sie erneut.",
+      "L’attività relativa alle schede dei capitoli è cambiata. Controllala di nuovo.",
+      "La tarea de las fichas de capítulo ha cambiado. Revísala de nuevo."
+    ],
+    [
+      "domain:short-novel",
+      "/planBudget",
+      "章节预算合计 {p0} 字，目标 {p1} 字，允许范围 {p2}～{p3} 字。",
+      "The chapter budgets total {p0} characters. The target is {p1} characters and the allowed range is {p2}–{p3} characters.",
+      "Les budgets des chapitres totalisent {p0} caractères. L’objectif est de {p1} caractères et la plage autorisée va de {p2} à {p3} caractères.",
+      "Die Kapitelbudgets ergeben insgesamt {p0} Zeichen. Das Ziel liegt bei {p1} Zeichen, zulässig sind {p2} bis {p3} Zeichen.",
+      "Il budget complessivo dei capitoli è di {p0} caratteri. L’obiettivo è di {p1} caratteri e l’intervallo consentito va da {p2} a {p3} caratteri.",
+      "Los presupuestos de los capítulos suman {p0} caracteres. El objetivo es de {p1} caracteres y el intervalo permitido va de {p2} a {p3} caracteres."
+    ],
+    [
+      "domain:short-novel",
+      "/blockedPlan",
+      "请先在下方将任务 #{p0} 退回修改或结束，再确认章节卡，以免旧计划失效。",
+      "To keep the previous plan valid, return task #{p0} below for revision or close it before confirming the chapter cards.",
+      "Pour que le plan précédent reste valide, renvoyez la tâche #{p0} ci-dessous pour révision ou clôturez-la avant de confirmer les fiches de chapitre.",
+      "Damit der bisherige Plan gültig bleibt, gib unten Aufgabe #{p0} zur Überarbeitung zurück oder beende sie, bevor du die Kapitelkarten bestätigst.",
+      "Per mantenere valido il piano precedente, rimanda in revisione l’attività #{p0} qui sotto o chiudila prima di confermare le schede dei capitoli.",
+      "Para que el plan anterior siga siendo válido, devuelve la tarea #{p0} de abajo para su revisión o ciérrala antes de confirmar las fichas de capítulo."
+    ],
+    [
+      "domain:short-novel",
+      "/invalidBudget",
+      "章节预算合计 {p0} 字，需调整到 {p1}～{p2} 字。尚未写入作品。",
+      "The chapter budgets total {p0} characters. Adjust the total to {p1}–{p2} characters. Nothing has been written to the work yet.",
+      "Les budgets des chapitres totalisent {p0} caractères. Ajustez le total entre {p1} et {p2} caractères. Rien n’a encore été enregistré dans l’œuvre.",
+      "Die Kapitelbudgets ergeben insgesamt {p0} Zeichen. Passe die Summe auf {p1} bis {p2} Zeichen an. Im Werk wurde noch nichts gespeichert.",
+      "Il budget complessivo dei capitoli è di {p0} caratteri. Regola il totale tra {p1} e {p2} caratteri. Non è ancora stato salvato nulla nell’opera.",
+      "Los presupuestos de los capítulos suman {p0} caracteres. Ajusta el total para que esté entre {p1} y {p2} caracteres. Aún no se ha guardado nada en la obra."
+    ],
+    [
+      "domain:short-novel",
+      "/returnBudget",
+      "退回修改预算",
+      "Return to edit budget",
+      "Revenir au réglage du budget",
+      "Zurück zur Budgetbearbeitung",
+      "Torna a modificare il budget",
+      "Volver a modificar el presupuesto"
+    ],
+    [
+      "domain:short-novel",
+      "/viewCards",
+      "查看这份章节卡",
+      "View these chapter cards",
+      "Voir ces fiches de chapitre",
+      "Diese Kapitelkarten ansehen",
+      "Visualizza queste schede dei capitoli",
+      "Ver estas fichas de capítulo"
+    ],
+    [
+      "domain:short-novel",
+      "/enum_verifying",
+      "核验中",
+      "Verifying",
+      "Vérification en cours",
+      "Wird geprüft",
+      "Verifica in corso",
+      "En verificación"
+    ],
+    [
+      "domain:short-novel",
+      "/promptPlanTargetMissing",
+      "[short-novel] 章节计划缺少当前作品的目标字数与章数",
+      "[short-novel] The chapter plan is missing the target character count and chapter count for this work.",
+      "[short-novel] Il manque le nombre cible de caractères et le nombre de chapitres de cette œuvre dans le plan.",
+      "[short-novel] Im Kapitelplan fehlen die Zielzeichenzahl und die Kapitelanzahl für dieses Werk.",
+      "[short-novel] Nel piano dei capitoli mancano il numero di caratteri previsto e il numero di capitoli per quest’opera.",
+      "[short-novel] Faltan la extensión prevista en caracteres y el número de capítulos de la obra actual en el plan."
+    ],
+    [
+      "domain:short-novel",
+      "/runPlanBudgetCannotReturn",
+      "当前任务不能退回修改预算",
+      "This task cannot be returned for budget changes.",
+      "Cette tâche ne peut pas être renvoyée en révision pour modifier le budget.",
+      "Diese Aufgabe kann nicht zur Änderung des Zeichenbudgets zurückgegeben werden.",
+      "Non è possibile riportare questa attività in modifica per rivedere le quote di caratteri.",
+      "No se puede devolver esta tarea para modificar el presupuesto de caracteres."
+    ],
+    [
+      "domain:short-novel",
+      "/runPlanSourceChanged",
+      "章卡来源已变化，请重新查看",
+      "The chapter card sources have changed. Review them again.",
+      "Les sources des fiches de chapitre ont changé. Vérifiez-les de nouveau.",
+      "Die Quellen der Kapitelkarten haben sich geändert. Prüfe sie erneut.",
+      "Le fonti delle schede dei capitoli sono cambiate. Verificale di nuovo.",
+      "Las fuentes de las fichas de capítulo han cambiado. Revísalas de nuevo."
+    ],
+    [
+      "domain:short-novel",
+      "/runPlanBudgetRequiresEdit",
+      "原章节预算总和不符合目标，请退回修改或结束此任务",
+      "The original chapter budgets do not add up to a total within the target range. Return to editing or close this task.",
+      "Le total initial des budgets des chapitres est hors de la plage cible. Revenez à la modification ou terminez cette tâche.",
+      "Die ursprüngliche Summe der Kapitelbudgets liegt außerhalb des Zielbereichs. Kehre zur Bearbeitung zurück oder beende die Aufgabe.",
+      "Il totale originale delle quote dei capitoli è fuori dall’intervallo previsto. Torna alla modifica o termina l’attività.",
+      "La suma original de los presupuestos de los capítulos está fuera del intervalo previsto. Vuelve a editar o finaliza la tarea."
+    ],
+    [
+      "domain:short-novel",
+      "/runSourceChanged",
+      "[short-novel-run] 当前创作状态或手稿已经变化，请重新预览和确认",
+      "[short-novel-run] The production state or manuscript has changed. Preview and confirm again.",
+      "[short-novel-run] L’état de la création ou le manuscrit a changé. Vérifiez de nouveau l’aperçu et confirmez.",
+      "[short-novel-run] Der Bearbeitungsstand oder das Manuskript hat sich geändert. Prüfe die Vorschau und bestätige erneut.",
+      "[short-novel-run] Lo stato di lavorazione o il manoscritto è cambiato. Rivedi l’anteprima e conferma di nuovo.",
+      "[short-novel-run] Ha cambiado el estado de creación o el manuscrito. Revisa la vista previa y vuelve a confirmar."
+    ],
+    [
+      "domain:short-novel",
+      "/runSequenceAdvanced",
+      "[short-novel-run] 原任务已经推进，请重新查看",
+      "[short-novel-run] The original task has progressed. Review its latest state.",
+      "[short-novel-run] La tâche initiale a progressé. Vérifiez son état actuel.",
+      "[short-novel-run] Die ursprüngliche Aufgabe ist inzwischen weiter fortgeschritten. Prüfe den aktuellen Stand.",
+      "[short-novel-run] L’attività originale è avanzata. Controlla lo stato attuale.",
+      "[short-novel-run] La tarea original ha avanzado. Revisa su estado actual."
+    ],
+    [
+      "domain:short-novel",
+      "/runCandidateChanged",
+      "[short-novel-run] 选定候选已变化",
+      "[short-novel-run] The selected candidate has changed.",
+      "[short-novel-run] La proposition sélectionnée a changé.",
+      "[short-novel-run] Der ausgewählte Vorschlag hat sich geändert.",
+      "[short-novel-run] La proposta selezionata è cambiata.",
+      "[short-novel-run] La propuesta seleccionada ha cambiado."
+    ],
+    [
+      "domain:short-novel",
+      "/runCheckpointUnverified",
+      "已有短篇检查点无法核实，请核对原任务",
+      "The existing short story checkpoint could not be verified. Check the original task.",
+      "Impossible de vérifier le point de reprise de la fiction courte. Vérifiez la tâche initiale.",
+      "Der vorhandene Prüfpunkt der kurzen Erzählung konnte nicht verifiziert werden. Prüfe die ursprüngliche Aufgabe.",
+      "Impossibile verificare il punto di ripristino della narrativa breve. Controlla l’attività originale.",
+      "No se ha podido verificar el punto de control de la obra breve. Revisa la tarea original."
+    ],
+    [
+      "domain:short-novel",
+      "/runCannotResumeAdoption",
+      "原任务当前无法继续采纳",
+      "Adoption cannot currently resume for the original task.",
+      "L’adoption ne peut pas reprendre pour le moment dans la tâche initiale.",
+      "Die Übernahme für die ursprüngliche Aufgabe kann derzeit nicht fortgesetzt werden.",
+      "Al momento non è possibile riprendere l’adozione per l’attività originale.",
+      "Por ahora no se puede reanudar la adopción en la tarea original."
+    ],
+    [
+      "domain:short-novel",
+      "/runCandidateOutOfScope",
+      "短篇任务候选越界",
+      "The candidate is outside the scope of this short story task.",
+      "La proposition ne relève pas de cette tâche de fiction courte.",
+      "Der Vorschlag liegt außerhalb des Geltungsbereichs dieser Aufgabe für eine kurze Erzählung.",
+      "La proposta è al di fuori dell’ambito di questa attività di narrativa breve.",
+      "La propuesta queda fuera del alcance de esta tarea de narrativa breve."
     ]
   ]
 }

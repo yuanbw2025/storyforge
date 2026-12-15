@@ -1,4 +1,4 @@
-import { shortNovelTranslatorV1 } from '../../i18n/short-novel'
+import { ShortNovelMessageErrorV1, shortNovelTranslatorV1 } from '../../i18n/short-novel'
 import type { LangCode } from '../../i18n/catalog'
 import type { ChatMessage, ShortNovelReviewIssueV1 } from '../types'
 import { SHORT_NOVEL_CONTRACT_KEYS } from './contracts'
@@ -36,6 +36,7 @@ export function buildShortNovelPromptV1(input: {
   locale?: LangCode
   context: string
   authorInstruction: string
+  planTarget?: { words: number; chapters: number }
   chapterKey?: string
   issue?: ShortNovelReviewIssueV1
 }): ChatMessage[] {
@@ -47,7 +48,13 @@ export function buildShortNovelPromptV1(input: {
   } else if (input.kind === 'story-design') {
     objective = t('prompt_buildShortNovelPromptV1_08b95a', { p0: SHORT_NOVEL_CONTRACT_KEYS.DESIGN_KEYS.join(', ') })
   } else if (input.kind === 'scene-plan') {
-    objective = t('prompt_buildShortNovelPromptV1_7c2af1', { p0: SHORT_NOVEL_CONTRACT_KEYS.PLAN_KEYS.join(', ') })
+    if (!input.planTarget) throw new ShortNovelMessageErrorV1('promptPlanTargetMissing')
+    const { words, chapters } = input.planTarget
+    const average = Math.floor(words / chapters)
+    objective = t('prompt_buildShortNovelPromptV1_7c2af1', {
+      p0: SHORT_NOVEL_CONTRACT_KEYS.PLAN_KEYS.join(', '),
+      p1: String(average), p2: String(chapters), p3: String(words),
+    })
   } else if (input.kind === 'chapter-draft') {
     objective = t('prompt_buildShortNovelPromptV1_795b83', { p0: String(input.chapterKey), p1: SHORT_NOVEL_CONTRACT_KEYS.DRAFT_KEYS.join(', '), p2: String(input.chapterKey) })
   } else if (input.kind === 'continuity-review') {

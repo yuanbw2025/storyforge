@@ -3011,7 +3011,7 @@ export const AGENT_SKILLS = [
     defaultForAgent: false,
     label: '短篇章节与场景卡',
     owner: 'short-novel-production-agent',
-    promptVersion: 'short-scene-plan-v2',
+    promptVersion: 'short-scene-plan-v3',
     executionMode: 'short-scene-plan',
     contextTaskKind: 'agent-outline',
     readToolNames: [],
@@ -3024,7 +3024,7 @@ export const AGENT_SKILLS = [
       { table: 'outlineNodes', fields: ['title', 'summary', 'order'], adoptionExtension: 'short-novel-outline-skeleton-lifecycle' },
       { table: 'chapters', fields: ['title', 'order'], adoptionExtension: 'chapter-delete-lifecycle' },
     ],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-SHORT2-professional-production'],
   },
   {

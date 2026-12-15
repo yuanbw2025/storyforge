@@ -239,8 +239,8 @@ export async function confirmShortNovelBriefV1(input: {
 }
 
 export function assertShortNovelBriefTargetsV1(brief: ShortNovelBriefV1, manuscript: ShortNovelManuscriptSnapshotV1) {
-  if (brief.targetWordCount !== manuscript.work.targetWordCount) throw new Error('[short-novel] Brief 目标字数必须与当前 Work 一致')
-  if (brief.chapterCount !== manuscript.chapters.length) throw new Error('[short-novel] Brief 章节数必须与当前骨架一致')
+  if (brief.targetWordCount !== manuscript.work.targetWordCount) throw new ShortNovelMessageErrorV1('service_confirmShortNovelBriefV1_66c5db')
+  if (brief.chapterCount !== manuscript.chapters.length) throw new ShortNovelMessageErrorV1('service_confirmShortNovelBriefV1_edcb7b')
 }
 
 export async function confirmShortNovelStoryDesignV1(input: {
@@ -289,12 +289,21 @@ export async function adoptShortNovelChapterPlanV1(input: {
   })
 }
 
+export function shortNovelPlanBudgetV1(plan: ShortNovelChapterPlanV1[], target: number) {
+  const total = plan.reduce((sum, item) => sum + item.targetWordCount, 0)
+  const tolerance = Math.max(500, target * 0.1)
+  const minimum = Math.ceil(target - tolerance)
+  const maximum = Math.floor(target + tolerance)
+  return { total, target, minimum, maximum, valid: total >= minimum && total <= maximum }
+}
+
 export function assertShortNovelPlanTargetsV1(plan: ShortNovelChapterPlanV1[], manuscript: ShortNovelManuscriptSnapshotV1) {
-  const totalBudget = plan.reduce((sum, item) => sum + item.targetWordCount, 0)
-  const targetWords = manuscript.work.targetWordCount
-  if (Math.abs(totalBudget - targetWords) > Math.max(500, targetWords * 0.1)) throw new Error('[short-novel] 章节预算总和必须接近作品目标字数')
-  if (plan.length !== manuscript.chapters.length) throw new Error('[short-novel] 章节计划数量必须与当前短篇骨架一致')
-  if (manuscript.anomalies.length) throw new Error('[short-novel] 当前大纲结构已变化或存在异常')
+  const { total, target, minimum, maximum, valid } = shortNovelPlanBudgetV1(plan, manuscript.work.targetWordCount)
+  if (!valid) throw new ShortNovelMessageErrorV1('service_adoptShortNovelChapterPlanV1_690d97', {
+    p0: String(total), p1: String(target), p2: String(minimum), p3: String(maximum),
+  })
+  if (plan.length !== manuscript.chapters.length) throw new ShortNovelMessageErrorV1('service_adoptShortNovelChapterPlanV1_07438b')
+  if (manuscript.anomalies.length) throw new ShortNovelMessageErrorV1('service_adoptShortNovelChapterPlanV1_974c98')
 }
 
 export function formatShortNovelChapterCardV1(item: ShortNovelChapterPlanV1) {

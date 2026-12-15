@@ -12,9 +12,12 @@ import type {
   ShortNovelProductionV1,
   WorkspaceScope,
 } from '../../lib/types'
+import { parseShortNovelChapterPlanV1 } from '../../lib/short-novel/contracts'
 import type { ShortNovelArtifactKindV1 } from '../../lib/short-novel/prompts'
 import {
   adoptShortNovelChapterPlanV1,
+  assertShortNovelPlanTargetsV1,
+  shortNovelPlanBudgetV1,
   adoptShortNovelReviewV1,
   buildShortNovelManuscriptSnapshotV1,
   confirmShortNovelBriefV1,
@@ -36,6 +39,8 @@ import {
   adoptShortNovelCandidateV1,
   generateShortNovelCandidateV1,
   readPendingShortNovelCandidateV1,
+  readShortNovelCandidateByRunV1,
+  returnShortNovelPlanToEditingV1,
   rejectShortNovelCandidateV1,
 } from '../../lib/agent/run/short-novel-durable'
 import { isAIConfigReady } from '../../lib/ai/config-readiness'
@@ -198,6 +203,19 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
     })
   }
 
+  const editPlanTask = (runId: number, lastSequence?: number) => {
+    void act(async () => {
+      const plan = lastSequence === undefined
+        ? await readShortNovelCandidateByRunV1(scope, runId)
+        : await returnShortNovelPlanToEditingV1(scope, runId, lastSequence)
+      if (!plan || plan.candidate.artifactKind !== 'scene-plan') throw new ShortNovelMessageErrorV1('planTaskChanged')
+      const key = shortNovelCandidateDraftKeyV1(plan.candidate)
+      const saved = await readShortAuthorDraft(scope, key, true, lang)
+      const initial = 'authorPayload' in plan ? plan.authorPayload : plan.candidate.payload
+      setCandidate({ runId, kind: 'scene-plan', draftKey: key, text: saved ?? JSON.stringify(initial, null, 2) })
+    }, false)
+  }
+
   const rejectCandidate = () => {
     if (!candidate) return
     void act(async () => { await rejectShortNovelCandidateV1({ scope, runId: candidate.runId }); setCandidate(null) }, false)
@@ -236,10 +254,21 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
   const availableStageIndex = production ? stages.findIndex(item => item.id === PHASE_STAGE[production.phase]) : 0
   const wordCount = snapshot?.chapters.reduce((sum, chapter) => sum + chapter.wordCount, 0) ?? 0
   const percentage = snapshot ? Math.min(100, Math.round(wordCount / snapshot.work.targetWordCount * 100)) : 0
+  // A different plan's successful write would stale the blocked legacy intent.
+  const blockedPlan = structured && candidate?.kind === 'scene-plan' && tasks.find(task => task.invalidPlanBudget)
   const candidateInspection = useMemo(() => {
     if (!candidate || !snapshot) return null
     try {
       const payload = JSON.parse(candidate.text) as { chapterKey?: unknown; content?: unknown }
+      if (candidate.kind === 'scene-plan') {
+        const plan = parseShortNovelChapterPlanV1(payload)
+        assertShortNovelPlanTargetsV1(plan, snapshot)
+        const { total, target, minimum, maximum } = shortNovelPlanBudgetV1(plan, snapshot.work.targetWordCount)
+        const planMessage = shortNovelTranslatorV1(lang)('planBudget', {
+          p0: String(total), p1: String(target), p2: String(minimum), p3: String(maximum),
+        })
+        return { valid: true, chapter: null, planMessage }
+      }
       if (!['chapter-draft', 'targeted-rewrite'].includes(candidate.kind)) return { valid: true, chapter: null }
       if (typeof payload.chapterKey !== 'string' || typeof payload.content !== 'string') return { valid: false, chapter: null }
       const chapter = snapshot.chapters.find(item => item.stableKey === payload.chapterKey)
@@ -249,10 +278,12 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
       const minimum = Number.isFinite(target) ? Math.ceil(target * .9) : null
       const maximum = Number.isFinite(target) ? Math.floor(target * 1.1) : null
       return { valid: true, chapter: { characters, target: Number.isFinite(target) ? target : null, minimum, maximum, projectedTotal } }
-    } catch {
-      return { valid: false, chapter: null }
+    } catch (cause) {
+      const planMessage = candidate.kind === 'scene-plan' && cause instanceof ShortNovelMessageErrorV1
+        ? shortNovelFailureTextV1(lang, cause).replace(/^\[short-novel\] /, '') : undefined
+      return { valid: false, chapter: null, planMessage }
     }
-  }, [candidate, snapshot, wordCount])
+  }, [candidate, snapshot, wordCount, lang])
   const selectedOutlineNodeId = outlineChapters.find(chapter => `chapter-${chapter.ordinal}` === selectedChapterKey)?.outlineNode.id
 
   if (!production || !snapshot || !completion || !loadedOwner) return <div className="short-studio-loading">{errorText || t('openingStudio')}</div>
@@ -268,7 +299,12 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
         {production.phase==='complete' && stage!=='release' && <section className="short-stage-heading"><p>{t('completedDraftNotice')}</p><button onClick={()=>void act(()=>reopenShortNovelProductionV1({scope,expectedRevision:production.revision}),false)}>{t('continueEditingDraft')}</button></section>}
         <section className={`short-stage-heading ${structured ? 'short-stage-tools' : ''}`}>{!structured&&<div><span>{t('stepNumber', { p0: currentIndex + 1 })}</span><h3>{stages[currentIndex].label}</h3><p>{stages[currentIndex].note}</p></div>}{stage !== 'release' && (structured ? <details className="short-instruction"><summary>{t('additionalRequirements')}{instruction ? t('requirementsFilled') : t('optional')}</summary><label>{t('additionalRequirements')}<textarea value={instruction} onChange={event => editInstruction(event.target.value)} placeholder={t('requirementsPlaceholder')} /></label></details> : <label>{t('additionalRequirements')}<textarea value={instruction} onChange={event => editInstruction(event.target.value)} placeholder={t('requirementsPlaceholder')} /></label>)}{generating && <button className="short-cancel-generation" onClick={() => activeGeneration.current?.abort()}><X />{t('cancelGeneration')}</button>}</section>
 
-        {candidate && <section className="short-candidate"><header><div><Sparkles /><strong>{t('creativeCandidate')}</strong></div><span>{t('notYetAdopted')}</span></header>{structured ? <ShortNovelFields kind={candidate.kind} text={candidate.text} onChange={editCandidate}/> : <textarea value={candidate.text} onChange={event => editCandidate(event.target.value)} spellCheck={false} />}{candidateInspection && <div className={`short-candidate-check ${candidateInspection.valid && (!candidateInspection.chapter || (candidateInspection.chapter.minimum != null && candidateInspection.chapter.maximum != null && candidateInspection.chapter.characters >= candidateInspection.chapter.minimum && candidateInspection.chapter.characters <= candidateInspection.chapter.maximum)) ? 'ready' : 'warning'}`}>{!candidateInspection.valid ? <><AlertTriangle /><span>{t('candidateIncomplete')}</span></> : candidateInspection.chapter ? <><AlertTriangle /><span>{t('chapterLabel')}{candidateInspection.chapter.characters.toLocaleString(lang)} {t('unitCharacters')}{candidateInspection.chapter.target ? t('chapterBudgetText', { p0: candidateInspection.chapter.target.toLocaleString(lang), p1: candidateInspection.chapter.minimum?.toLocaleString(lang) ?? '', p2: candidateInspection.chapter.maximum?.toLocaleString(lang) ?? '' }) : ''} {t('projectedTotalLabel')}{candidateInspection.chapter.projectedTotal.toLocaleString(lang)} / {snapshot.work.targetWordCount.toLocaleString(lang)} {t('unitCharacters')}</span></> : <><Check /><span>{t('reviewBeforeAdopt')}</span></>}</div>}<footer><button onClick={rejectCandidate} disabled={busy || editingCompleted}><X />{t('discardCandidate')}</button><button className="primary" onClick={acceptCandidate} disabled={busy || candidateInspection?.valid === false}><Check />{t('confirmAdopt')}</button></footer></section>}
+        {candidate && <section className="short-candidate"><header><div><Sparkles /><strong>{t('creativeCandidate')}</strong></div><span>{t('notYetAdopted')}</span></header>{structured ? <ShortNovelFields kind={candidate.kind} text={candidate.text} onChange={editCandidate}/> : <textarea value={candidate.text} onChange={event => editCandidate(event.target.value)} spellCheck={false} />}{candidateInspection && <div className={`short-candidate-check ${candidateInspection.valid && (!candidateInspection.chapter || (candidateInspection.chapter.minimum != null && candidateInspection.chapter.maximum != null && candidateInspection.chapter.characters >= candidateInspection.chapter.minimum && candidateInspection.chapter.characters <= candidateInspection.chapter.maximum)) ? 'ready' : 'warning'}`} aria-live="polite">
+          {candidateInspection.planMessage
+            ? <>{candidateInspection.valid ? <Check /> : <AlertTriangle />}<span>{candidateInspection.planMessage}</span></>
+            : !candidateInspection.valid ? <><AlertTriangle /><span>{t('candidateIncomplete')}</span></> : candidateInspection.chapter ? <><AlertTriangle /><span>{t('chapterLabel')}{candidateInspection.chapter.characters.toLocaleString(lang)} {t('unitCharacters')}{candidateInspection.chapter.target ? t('chapterBudgetText', { p0: candidateInspection.chapter.target.toLocaleString(lang), p1: candidateInspection.chapter.minimum?.toLocaleString(lang) ?? '', p2: candidateInspection.chapter.maximum?.toLocaleString(lang) ?? '' }) : ''} {t('projectedTotalLabel')}{candidateInspection.chapter.projectedTotal.toLocaleString(lang)} / {snapshot.work.targetWordCount.toLocaleString(lang)} {t('unitCharacters')}</span></> : <><Check /><span>{t('reviewBeforeAdopt')}</span></>}</div>}
+        {blockedPlan && <p role="alert">{t('blockedPlan', { p0: String(blockedPlan.id) })}</p>}
+        <footer><button onClick={rejectCandidate} disabled={busy || editingCompleted}><X />{t('discardCandidate')}</button><button className="primary" onClick={acceptCandidate} disabled={busy || !!blockedPlan || candidateInspection?.valid === false}><Check />{t('confirmAdopt')}</button></footer></section>}
 
         {!candidate && (stage === 'brief' || stage === 'design' || stage === 'plan') && <section className="short-json-editor"><header><div><FileJson /><strong>{stage === 'brief' ? t('intent') : stage === 'design' ? t('storyDesign') : t('chapterCardPlan')}</strong></div><button onClick={() => void generate(stage === 'brief' ? 'brief' : stage === 'design' ? 'story-design' : 'scene-plan')} disabled={busy || editingCompleted}><Sparkles />{t('generateCandidate')}</button></header>{!structured&&<p>{t('stageHelp')}</p>}{structured ? <ShortNovelFields kind={stage === 'brief' ? 'brief' : stage === 'design' ? 'story-design' : stage === 'plan' ? 'scene-plan' : 'continuity-review'} text={editorText} onChange={editText}/> : <textarea value={editorText} onChange={event => editText(event.target.value)} spellCheck={false} />}<footer><button className="primary" onClick={saveManual} disabled={busy || editingCompleted}><Check />{t('validateConfirmStep')}</button></footer></section>}
 
@@ -283,7 +319,29 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
     </div>
     {selectedIssueKey && <span className="sr-only">{t('currentIssueLabel')}{selectedIssueKey}</span>}
     {errorText && <div className="short-error" role="alert">{errorText}</div>}
-    {structured && tasks.length > 0 && <section className="short-task-list"><h3>{t('pendingTasks')}</h3><p>{t('taskRecoveryHelp')}</p>{tasks.map(task=><article key={task.id}><span>{t('taskPrefix')}{task.id} · {shortNovelEnumLabelV1(lang, task.status)}</span><button disabled={busy || !task.canResumeAdoption} onClick={()=>void act(async()=>{await resumeShortNovelAdoptionV1(scope,task.id);setCandidate(null)})}>{t('resumeAdoption')}</button><button disabled={busy || editingCompleted} onClick={()=>void act(async()=>{await closeShortNovelTaskV1(scope,task.id);if(candidate?.runId===task.id)setCandidate(null)},false)}>{t('closeTask')}</button></article>)}</section>}
+    {structured && tasks.length > 0 && <section className="short-task-list">
+      <h3>{t('pendingTasks')}</h3>
+      <p>{t('taskRecoveryHelp')}</p>
+      {tasks.map(task => <article key={task.id}>
+        <span>{t('taskPrefix')}{task.id} · {task.invalidPlanBudget
+          ? t('invalidBudget', {
+            p0: String(task.invalidPlanBudget.total), p1: String(task.invalidPlanBudget.minimum), p2: String(task.invalidPlanBudget.maximum),
+          })
+          : shortNovelEnumLabelV1(lang, task.status)}</span>
+        {task.invalidPlanBudget
+          ? <button disabled={busy || editingCompleted} onClick={() => editPlanTask(task.id, task.lastSequence)}>{t('returnBudget')}</button>
+          : task.editablePlan && candidate?.runId !== task.id
+          ? <button disabled={busy || editingCompleted} onClick={() => editPlanTask(task.id)}>{t('viewCards')}</button>
+          : <button disabled={busy || !task.canResumeAdoption} onClick={() => void act(async () => {
+            await resumeShortNovelAdoptionV1(scope, task.id)
+            setCandidate(null)
+          })}>{t('resumeAdoption')}</button>}
+        <button disabled={busy || editingCompleted} onClick={() => void act(async () => {
+          await closeShortNovelTaskV1(scope, task.id, { expectedLastSequence: task.lastSequence })
+          if (candidate?.runId === task.id) setCandidate(null)
+        }, false)}>{t('closeTask')}</button>
+      </article>)}
+    </section>}
     {!structured && <ShortNovelShowcase />}
   </div>
 }

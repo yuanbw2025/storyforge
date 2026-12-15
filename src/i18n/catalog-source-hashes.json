@@ -332,13 +332,13 @@
       }
     },
     "domain:history-errors": {
-      "sourceHash": "90f2ce2d5aa48a84a18a10c8eecf11076d67634300b73a7848aff655ea9532da",
+      "sourceHash": "4a2ed123b25f834ce09666097de516c5641d0d79833a0d1c8221046baafc1241",
       "translationSourceHashes": {
-        "en": "90f2ce2d5aa48a84a18a10c8eecf11076d67634300b73a7848aff655ea9532da",
-        "fr": "90f2ce2d5aa48a84a18a10c8eecf11076d67634300b73a7848aff655ea9532da",
-        "de": "90f2ce2d5aa48a84a18a10c8eecf11076d67634300b73a7848aff655ea9532da",
-        "it": "90f2ce2d5aa48a84a18a10c8eecf11076d67634300b73a7848aff655ea9532da",
-        "es": "90f2ce2d5aa48a84a18a10c8eecf11076d67634300b73a7848aff655ea9532da"
+        "en": "4a2ed123b25f834ce09666097de516c5641d0d79833a0d1c8221046baafc1241",
+        "fr": "4a2ed123b25f834ce09666097de516c5641d0d79833a0d1c8221046baafc1241",
+        "de": "4a2ed123b25f834ce09666097de516c5641d0d79833a0d1c8221046baafc1241",
+        "it": "4a2ed123b25f834ce09666097de516c5641d0d79833a0d1c8221046baafc1241",
+        "es": "4a2ed123b25f834ce09666097de516c5641d0d79833a0d1c8221046baafc1241"
       }
     },
     "domain:master-ui": {
@@ -702,13 +702,13 @@
       }
     },
     "domain:short-novel": {
-      "sourceHash": "d21df0b504460c2f47ba267cd4be5f080c16dce074b9b82fdbb61be893e4da85",
+      "sourceHash": "48a3bccf5960e6c67b9f0e1c8242b974dd9b011043cbda1623f5a52084be6a03",
       "translationSourceHashes": {
-        "en": "d21df0b504460c2f47ba267cd4be5f080c16dce074b9b82fdbb61be893e4da85",
-        "fr": "d21df0b504460c2f47ba267cd4be5f080c16dce074b9b82fdbb61be893e4da85",
-        "de": "d21df0b504460c2f47ba267cd4be5f080c16dce074b9b82fdbb61be893e4da85",
-        "it": "d21df0b504460c2f47ba267cd4be5f080c16dce074b9b82fdbb61be893e4da85",
-        "es": "d21df0b504460c2f47ba267cd4be5f080c16dce074b9b82fdbb61be893e4da85"
+        "en": "48a3bccf5960e6c67b9f0e1c8242b974dd9b011043cbda1623f5a52084be6a03",
+        "fr": "48a3bccf5960e6c67b9f0e1c8242b974dd9b011043cbda1623f5a52084be6a03",
+        "de": "48a3bccf5960e6c67b9f0e1c8242b974dd9b011043cbda1623f5a52084be6a03",
+        "it": "48a3bccf5960e6c67b9f0e1c8242b974dd9b011043cbda1623f5a52084be6a03",
+        "es": "48a3bccf5960e6c67b9f0e1c8242b974dd9b011043cbda1623f5a52084be6a03"
       }
     },
     "domain:examples": {

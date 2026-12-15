@@ -29,8 +29,21 @@ beforeEach(async () => {
 })
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); db.close(); setLang('zh-CN'); history.replaceState(null, '', oldUrl); vi.unstubAllEnvs(); vi.restoreAllMocks() })
 
-it('six complete pre-migration requests retain their Chinese bytes when locale is omitted', () => {
-  for (const sample of legacy.cases) expect(buildShortNovelPromptV1({ ...sample.input, kind: sample.input.kind as ShortNovelArtifactKindV1, issue: sample.input.issue as ShortNovelReviewIssueV1 })).toEqual(sample.messages)
+it('preserves the Chinese request snapshots, with the v3 scene plan bound to the current work budget', () => {
+  expect(legacy.cases.map(sample => sample.input.kind)).toEqual(['brief', 'story-design', 'scene-plan', 'chapter-draft', 'continuity-review', 'targeted-rewrite'])
+  for (const sample of legacy.cases) {
+    const input = { ...sample.input, kind: sample.input.kind as ShortNovelArtifactKindV1, issue: sample.input.issue as ShortNovelReviewIssueV1 }
+    if (input.kind !== 'scene-plan') {
+      expect(buildShortNovelPromptV1(input)).toEqual(sample.messages)
+      continue
+    }
+    expect(() => buildShortNovelPromptV1(input)).toThrow('章节计划缺少当前作品的目标字数与章数')
+    const messages = buildShortNovelPromptV1({ ...input, planTarget: { words: 5000, chapters: 3 } })
+    expect(messages).toEqual([sample.messages[0], {
+      role: 'user',
+      content: '生成章节计划 JSON 数组，数量必须等于 Brief.chapterCount。每项字段严格且仅为：stableKey, order, title, purpose, viewpoint, openingPressure, conflict, turn, exitState, targetWordCount。数组元素没有 version 字段，绝对不要添加 version、characters、scenes 或其他键。每项必须精确采用这个 JSON 形状：{"stableKey":"chapter-1","order":0,"title":"非空标题","purpose":"非空文本","viewpoint":"非空文本","openingPressure":"非空文本","conflict":"非空文本","turn":"非空文本","exitState":"非空文本","targetWordCount":1666}。stableKey/order 从 chapter-1/order=0 连续递增；targetWordCount 使用 JSON 数字，每章至少 500 字。按情节分配 3 章的预算，输出前逐章相加并调整至合计 5000 字，不能丢掉整除余数；每章包含目标、冲突、转折、离场状态，开头尽快施压，高潮前不给出最终答案。',
+    }])
+  }
 })
 it('six dictionaries have the same complete message and placeholder contract', () => {
   expect(validateMessageCatalogs(SHORT_NOVEL_MESSAGES, locales)).toEqual([])
@@ -79,6 +92,11 @@ for (const locale of locales) describe(locale, () => {
     await produce('story-design', design)
     const plan = Array.from({ length: 3 }, (_, i) => ({ stableKey: `chapter-${i + 1}`, order: i, title: t('chapterNumber', { number: i + 1 }), purpose: t('purpose') + ' ' + (i + 1), viewpoint: t('chapterViewpoint'), openingPressure: t('openingPressure'), conflict: t('conflict'), turn: t('turn'), exitState: t('exitState'), targetWordCount: i === 2 ? 1666 : 1667 }))
     await produce('scene-plan', plan)
+    const planRequest = requests.at(-1)!.find(message => message.role === 'user')!.content
+    expect(planRequest).toMatch(/"targetWordCount"\s*:\s*1666\b/)
+    expect(planRequest).toContain('5000')
+    expect(planRequest).toMatch(/\b3\b/)
+    expect(planRequest).not.toContain('1667')
     const snapshot = await buildShortNovelManuscriptSnapshotV1(scope)
     const hash = snapshot.manuscriptHash
     const registered = await readShortNovelManuscriptContextV1({ projectId: scope.projectId, scope, locale })

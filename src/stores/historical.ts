@@ -352,7 +352,7 @@ export const useHistoricalStore = create<HistoricalStore>((set, get) => ({
       const scope = await db.transaction('rw', scopeTransactionTables(db.historicalKeywords, ...historyAuthorityTables), async () => {
         const scope = await resolveWorldOwnerScopeLike(authority.scope)
         const keyword = await db.historicalKeywords.get(id)
-        if (!keyword || !await assertRecordInScope(scope, 'historicalKeywords', keyword, { owner: 'world' })) throw new Error('历史关键词已变化。')
+        if (!keyword || !await assertRecordInScope(scope, 'historicalKeywords', keyword, { owner: 'world' })) throw new HistoryGuardErrorV1('keywordDeleteChanged')
         await authority.assertCurrent()
         await db.historicalKeywords.delete(id)
         await Dexie.Promise.resolve(authority.record(keyword))
