@@ -116,6 +116,24 @@ function manualChunkFor(moduleId: string): string | undefined {
   const id = moduleId.replaceAll('\\', '/')
   const promptResourceChunk = promptResourceChunkName(id)
   if (promptResourceChunk) return promptResourceChunk
+
+  // Preserve the synchronous editor text contract while keeping the six
+  // dictionaries outside the Skill registry's shared chunk budget.
+  const editorLocale = /\/src\/i18n\/domains\/editor-ui\/([^/]+)\.json$/.exec(id)
+  if (editorLocale) return `i18n-editor-ui-${editorLocale[1]}`
+
+  // This schema catalog is shared by browser and desktop MCP; isolate it from
+  // the lazy application entry without changing tool discovery or validation.
+  if (id.endsWith('/scripts/storyforge-mcp/catalog.mjs')) return 'mcp-tool-catalog'
+  // Routing, confirmation presentation and recovery are independent static
+  // consumers. Keep their imports synchronous within the existing MCP load.
+  const mcpReviewModule = /\/src\/lib\/storyforge-mcp\/application\/(review|recovery)\//.exec(id)
+  if (mcpReviewModule) return `mcp-${mcpReviewModule[1]}`
+  const mcpRouteModule = /\/src\/lib\/storyforge-mcp\/application\/routes\/([^/]+)\.ts$/.exec(id)
+  if (mcpRouteModule) {
+    const isInteractive = /^(?:adventure|avg|chat(?:-authoring)?|open-world(?:-creator)?|tabletop(?:-authoring)?|town)$/.test(mcpRouteModule[1])
+    return isInteractive ? 'mcp-interactive-routes' : 'mcp-authoring-routes'
+  }
   // pnpm resolves a package through `.pnpm/.../node_modules/<package>` and
   // therefore produces more than one `node_modules` segment. The actual
   // package identity is always after the final segment; using the first one
