@@ -675,9 +675,15 @@ test('prompt resources and lazy loader changes verify actual source-bound langua
 })
 
 test('checks fixed MCP discovery when the catalog, its argument types or application routes change', () => {
-  for (const path of ['scripts/storyforge-mcp/catalog.mjs', 'scripts/storyforge-mcp/catalog.d.mts', 'src/lib/storyforge-mcp/application.ts']) {
-    assert.ok(plan([path], present).nodeTests.includes('scripts/storyforge-mcp/catalog.test.mjs'), path)
+  for (const path of ['scripts/storyforge-mcp/catalog.mjs', 'scripts/storyforge-mcp/catalog.d.mts', 'src/lib/storyforge-mcp/application.ts',
+    'src/lib/storyforge-mcp/application/registry.ts', 'src/lib/storyforge-mcp/application/routes/maps.ts',
+    'src/lib/storyforge-mcp/application/review/world.ts', 'src/lib/storyforge-mcp/application/recovery/project-import.ts']) {
+    const checks = plan([path], present)
+    assert.ok(checks.nodeTests.includes('scripts/storyforge-mcp/catalog.test.mjs'), path)
+    assert.ok(checks.units.includes('tests/regression/R-MCP-command-routes.test.ts'), path)
   }
+  assert.ok(plan(['src/components/settings/mcp-approval/HeaderSection.tsx'], present)
+    .units.includes('tests/regression/R-MCP-command-routes.test.ts'))
 })
 
 test('runs governed edit admission without a competing file and preserves every selected suite', () => {

@@ -159,7 +159,8 @@ export function plan(paths, exists = existsSync) {
     const sibling = path.replace(/(\.[cm]?js)$/, '.test$1')
     if (exists(sibling)) nodeTests.add(sibling)
   }
-  if (paths.some(path => path === 'src/lib/storyforge-mcp/application.ts' || path === 'scripts/storyforge-mcp/catalog.d.mts')) {
+  const mcpRoutes = paths.some(path => /^(?:src\/lib\/storyforge-mcp\/application(?:\.ts|\/.*\.ts)|scripts\/storyforge-mcp\/catalog\.(?:mjs|d\.mts))$/.test(path))
+  if (mcpRoutes) {
     nodeTests.add('scripts/storyforge-mcp/catalog.test.mjs')
   }
   if (paths.some(path => workflow.test(path) || path === scopeChecker || path === mediaList)) nodeTests.add(routingTest)
@@ -264,6 +265,10 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-document-source-bindings.test.mjs')
   }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (mcpRoutes || paths.some(path => path === 'src/components/settings/StoryForgeMcp.tsx' ||
+    path.startsWith('src/components/settings/mcp-approval/'))) {
+    units.push('tests/regression/R-MCP-command-routes.test.ts')
+  }
   if (paths.some(path => ['i18n/translations.json', 'src/lib/registry/fact-predicate-registry.ts',
     'src/i18n/fact-predicate-copy.ts', 'src/lib/ai/adapters/fact-extract-adapter.ts',
     'src/lib/node-authoring/chapter-source.ts', 'src/lib/fact-ledger/human-readable-io.ts',

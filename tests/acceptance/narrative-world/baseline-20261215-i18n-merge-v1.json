@@ -7270,8 +7270,8 @@
       "scripts/narrative-reader-storage.mjs": "75a55aed5d9a295a7d2ab3aa9eaa67ec7da0281c82bcee6804a52cef21569141",
       "scripts/narrative-reader-storage.test.mjs": "29858a24b7a9d010ca26f0764bfbb401d275c10b144aa7739034e4969fff8014",
       "scripts/narrative-world-baseline-contract.mjs": "0701289aefb90c2145915615f769482702f51f76b6b64a0f78331e66b730eed6",
-      "scripts/quality/check-merge-scope.mjs": "ff3f63edf6888080d8b3b80365ff82867f74e18339372dd3cdbacf544760963b",
-      "scripts/quality/check-merge-scope.test.mjs": "a89cf663d01576bb03c004417989d9bd1e5a399be10840936eee34de567306e8",
+      "scripts/quality/check-merge-scope.mjs": "dd932277b7de3414c180fccf5a60896f9f4cd1645bc5b7194c232e81f13ad3fb",
+      "scripts/quality/check-merge-scope.test.mjs": "dbe41a98bf2e987a0f8faafd151cc824ab1384ee776693ff3a1412c1807e965f",
       "scripts/quality/critical-coverage-scopes.json": "02cee59f5d176e42c04f2bc7570b0ec160fefbc919ea6349b4f316cc750e318c",
       "scripts/report-narrative-reader.mjs": "a9064ce78709dd3c2fa27615f473c835bd8f207b77e39aef505634dbc31e1479",
       "scripts/run-narrative-world-baseline.mjs": "dd83d1e6ea3922c5c588c96f5c55af9b3e2e82ad2c066793314a03064a953dd4",
@@ -8001,11 +8001,11 @@
       "vite.config.ts": "34e799d6be4390d63dfc507cabe280497ec027f731dfcf90078ec6b164a8e2b5",
       "vitest.config.ts": "d95877f7130bf751d07761303dde21b8d82625a6e6bc4d418a85e9f7edf7ecd5"
     },
-    "sha256": "60e5c98cf7c54c1505fffd50e2757a24dd22b57715b62a0d7a26d5be799ae97c"
+    "sha256": "58a95d2b6da710b456eef21981dde5c9bf1564b187ccadb68a8fdc00141d6850"
   },
   "run": {
-    "evaluatedCommit": "58cbfd7939637417078ae7e1cee239401b4cf1ad",
-    "generatedAt": "2026-12-15T10:07:53.772Z",
+    "evaluatedCommit": "8a716a3daa9dfbdc649304c3e1ced9016ea3a19d",
+    "generatedAt": "2026-12-15T10:39:58.411Z",
     "node": "v24.16.0",
     "platform": "darwin",
     "architecture": "arm64",
