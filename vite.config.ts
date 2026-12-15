@@ -68,8 +68,8 @@ function resolveBuildSha(): string {
 const TTRPG_REPLAY_CHUNK_MODULES = {
   // Both the table registry and runtime replay import this dependency-free parser.
   accounting: ['runtime-media-attempt-accounting'],
-  // Shared parser helpers depend on copy/codec leaves, not on runtime state.
-  parsing: ['open-contract-parse'],
+  // These model contracts only consume localized errors from outside the replay graph.
+  'model-contracts': ['director-model', 'open-model-purpose-contract'],
   mechanics: [
     'ability-ledger', 'action-economy', 'action-feedback', 'action-requirement',
     'advancement', 'dice', 'world-time', 'open-narrative-envelope', 'resolution', 'rule-pack',
@@ -77,11 +77,11 @@ const TTRPG_REPLAY_CHUNK_MODULES = {
   ],
   state: [
     'campaign', 'campaign-v2',
-    'content-version', 'director-model',
+    'content-version',
     'effect-runtime', 'frozen-facts', 'frozen-content-cache', 'media-contract',
     'open-authorization', 'open-chaos', 'open-content-authoring', 'open-content-common',
     'open-content-predicates', 'open-content-references', 'open-content-situations', 'open-content-templates',
-    'open-contract', 'context-trigger-contract', 'open-context-policy', 'open-model-purpose-contract', 'open-memory-contract', 'open-memory-receipt', 'open-model-memory-contract', 'open-brief-contract', 'open-memory-event-digest', 'open-memory-prefix-proof', 'open-private-choice-contract', 'open-coordination',
+    'open-contract', 'open-contract-parse', 'context-trigger-contract', 'open-context-policy', 'open-memory-contract', 'open-memory-receipt', 'open-model-memory-contract', 'open-brief-contract', 'open-memory-event-digest', 'open-memory-prefix-proof', 'open-private-choice-contract', 'open-coordination',
     'open-fact-authority', 'open-fact-ledger', 'open-fact-runtime-references', 'open-gates', 'open-intent', 'open-intent-method', 'open-intent-clarification-contract', 'open-rule-request-contract',
     'open-knowledge', 'open-knowledge-share', 'open-identity-knowledge-contract', 'open-kp-binding', 'open-kp-narration',
     'open-kp-receipt', 'open-model-calls', 'open-model-purpose', 'open-oracle-contract',
