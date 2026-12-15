@@ -1,6 +1,38 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-de-desarrollo-pendiente-de-fusion-y-verificacion-de-ramas" class="project-doc-anchor" aria-hidden="true"></span>Registro de desarrollo pendiente de fusión y verificación de ramas {#待合并开发记录与分支核对}
 
+## <span id="_13-de-diciembre-·-se-acota-el-mcp-del-proyecto-y-la-internacionalizacion-sigue-en-desarrollo-local" class="project-doc-anchor" aria-hidden="true"></span>13 de diciembre · Se acota el MCP del proyecto y la internacionalización sigue en desarrollo local {#_12月13日-项目mcp继续收口-国际化仍为本地开发}
+
+Entre la última comprobación satisfactoria `128faf66` y la revisión `6925edd5` de la rama principal revisamos las 372 ramas locales y los 38 árboles de trabajo, dos con HEAD separado. En 14 había cambios sin confirmar. Las nuevas fusiones en la rama principal solo archivan tráfico. El catálogo de productos, los accesos y la última versión estable v4.0.12 no cambiaron. Revisamos los antecedentes, los parches equivalentes, las diferencias netas, las referencias remotas y las solicitudes de incorporación abiertas. El número de commits no mide las funciones ni su validación.
+
+### <span id="mcp-del-proyecto-enviado-al-repositorio-remoto-pendiente-de-integracion" class="project-doc-anchor" aria-hidden="true"></span>MCP del proyecto enviado al repositorio remoto, pendiente de integración {#项目mcp-已推送-尚未合入}
+
+La rama `feat/storyforge-project-mcp-20261211` se envió hasta `bf4c972b` y el árbol de trabajo está limpio. La revisión no figura en el historial de la rama principal y no se encontró ninguna solicitud abierta. Desde la revisión anterior `5843a821` se suman 187 commits pendientes de integración, sin contar las fusiones. La rama hereda el historial del antiguo MCP externo. El trabajo compartido se cuenta una sola vez.
+
+El catálogo, los filtros de permisos y el código muestran los siguientes cambios.
+
+- **Alcance** — Los permisos se limitan a la biblioteca, la creación, las importaciones, el espacio de trabajo y el ciclo de vida de las obras. El acceso depende de las obras creativas del proyecto. Quedan fuera la producción y el uso de productos interactivos y el antiguo enlace con la comunidad. Los accesos nativos y las herramientas MCP se revisan por separado. El alcance más amplio del prototipo anterior no se aplica a esta rama.
+- **Mundos y mapas** — Integraciones del árbol de mundos nativo, la edición de mapas procedimentales, el zoom y los resúmenes de la vista del mapa. La vista previa narrativa también depende del tipo de producto y del permiso de previsualización.
+- **Originales y copias de seguridad** — Pegado de texto o selección de archivos, vista previa nativa, división en capítulos, detección de duplicados, revisión y adopción de fichas propuestas y creación de adaptaciones a partir de originales. El autor puede elegir una carpeta, confirmar la restauración independiente de varias copias JSON completas y reanudar la operación interrumpida. El propietario de la obra activa determina el alcance de la restauración.
+- **Conexión y recuperación** — Permisos locales, configuración del cliente, consulta de operaciones y recuperación tras elegir una carpeta con el selector nativo. Estos cambios observados en la rama no acreditan la validación de todos los clientes y plataformas ni justifican publicar ya las guías de uso del MCP.
+
+La antigua rama `feat/storyforge-external-mcp-20261202` permanece en `f19479c5`, con cambios sin confirmar en 14 rutas correspondientes a propuestas y permisos de rol de mesa, el actualizador de escritorio y otras tareas. Se registra por separado de la rama del proyecto. Ninguna de las dos se fusiona ni se limpia automáticamente.
+
+### <span id="internacionalizacion-con-nuevas-conexiones-aun-locales" class="project-doc-anchor" aria-hidden="true"></span>Internacionalización con nuevas conexiones aún locales {#国际化-新增语言接线-仍未推送}
+
+Revisamos `feat/i18n-implementation-20261127` en `8c25cad2`. Desde la revisión anterior se suman 85 parches sin equivalentes en la rama principal, hasta un total de 655 sin contar fusiones. Los últimos cambios siguen en local y no se encontró ninguna solicitud de incorporación abierta.
+
+Las diferencias abarcan textos fijos de paneles y reproductores compartidos, explicaciones sobre modelos, representaciones vectoriales y evaluaciones, validaciones y diagnósticos parametrizados, el idioma de las tareas y propuestas ya fijadas, catálogos de nodos y complementos, textos de aventuras integradas, metadatos, opciones y mensajes durante el juego. Hay otras 247 rutas sin confirmar, incluidas las preparadas para el commit. Afectan sobre todo a recursos de idioma, generadores, manifiestos de fuentes, funciones que los usan y datos de prueba. Los borradores y los commits no acreditan la traducción completa ni el lanzamiento público.
+
+La guía de idiomas de la rama sigue indicando que la internacionalización está incompleta y que los idiomas extranjeros aún no están listos. Este mantenimiento no activa idiomas nuevos en la base de conocimientos. Las estadísticas de las ramas, las celdas traducidas y los nombres de las pruebas no bastan para acreditar la validación del producto completo.
+
+### <span id="otros-trabajos-conservados" class="project-doc-anchor" aria-hidden="true"></span>Otros trabajos conservados {#其余保留状态}
+
+- `feat/ai-town-development-20261204` conserva seis commits de implementación sin enviar y un cambio sin confirmar en `docs/products/AI-TOWN.md` sobre las fases, el prototipo del mapa y los puntos de validación. El plan no acredita la ejecución de esas fases.
+- La solicitud del mapa [#915](https://github.com/yuanbw2025/storyforge/pull/915) sigue abierta como borrador. #574 se ha contado una sola vez con las funciones de rol de mesa ya integradas. #675 solo archiva tráfico. Los demás trabajos registrados sobre el diseño de AVG, la importación de originales, los comentarios, los recursos privados del acompañante sentado y los restos históricos mantienen su alcance y no tienen nuevos commits.
+
+Los demás árboles de trabajo se consultaron en modo de solo lectura. Este mantenimiento no confirma, envía, fusiona ni elimina cambios en ellos. Las guías de uso siguen la rama principal. A continuación se recogen las revisiones anteriores.
+
 ## <span id="_11-de-diciembre-implementacion-de-la-ciudad-enrutamiento-mcp-y-seguimientos-locales" class="project-doc-anchor" aria-hidden="true"></span>11 de diciembre: Implementación de la ciudad, enrutamiento MCP y seguimientos locales {#_12月11日-小镇实现、mcp分流及本地后续}
 
 Verificado desde la línea base `7622444d` correctamente mantenida hasta el trunk `b21280a5`, enumerando completamente 371 ramas locales, 38 espacios de trabajo (incluidos 2 separados) y 14 con estado no commitado. Deduplicación por ancestro, parche estable, delta neto de archivos, alcanzabilidad remota y PR abiertas. Consulte el [registro de cambios](/es/updates/changelog) para los nuevos recordatorios de modelo y correcciones de dependencias de compilación en el trunk; el último paquete estable sigue siendo v4.0.12. A continuación se presentan instantáneas de desarrollo fuera del trunk; el número de commits no representa la cantidad de funciones o aceptación.

@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-delle-modifiche" class="project-doc-anchor" aria-hidden="true"></span>Registro delle modifiche {#更新日志}
 
+## <span id="_2026-12-13-·-aggiornamenti-sul-mcp-del-progetto-e-sull-internazionalizzazione" class="project-doc-anchor" aria-hidden="true"></span>2026-12-13 · Aggiornamenti sul MCP del progetto e sull’internazionalizzazione {#_2026-12-13-·-更新项目mcp与国际化开发记录}
+
+Il [registro di sviluppo](/it/updates/development-status) descrive il nuovo ambito creativo del MCP del progetto, le integrazioni per mondi, mappe, testi originali e ripristino dei backup. Distingue le modifiche inviate al repository remoto da quelle locali del vecchio ramo e dalla cronologia condivisa. Registra anche gli interventi locali su pannelli, verifiche, lingua delle attività ed esempi integrati, oltre a una bozza del piano per la città IA. Questi lavori restano fuori dal ramo principale e non costituiscono istruzioni d’uso. Il ramo principale aggiunge solo archivi del traffico. Guide e informazioni sulle versioni restano valide.
+
 ## <span id="_2026-12-11-·-avviso-di-dismissione-di-qwen-e-ambiente-di-codice-sorgente" class="project-doc-anchor" aria-hidden="true"></span>2026-12-11 · Avviso di dismissione di Qwen e ambiente di codice sorgente {#_2026-12-11-·-qwen下线提醒与源码环境}
 
 - **Impostazioni modello**: Integrare con le effettive catture dello screenshot dell’interfaccia del piano ufficiale di dismissione di `qwen-max`, passo dopo passo: verificare la data ufficiale, mantenere il preset originale, validare i modelli alternativi e cambiare il routing delle attività. Ricordare che le configurazioni dell’autore non vengono sostituite automaticamente. Vedi [Passi operativi](/it/getting-started/model-config#qwen-retirement-plan), implementazione principale [#978](https://github.com/yuanbw2025/storyforge/pull/978).

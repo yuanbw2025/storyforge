@@ -1,6 +1,38 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="entwicklungsprotokoll-zur-ausstehenden-zusammenfuhrung-und-branch-abgleich" class="project-doc-anchor" aria-hidden="true"></span>Entwicklungsprotokoll zur ausstehenden Zusammenführung und Branch-Abgleich {#待合并开发记录与分支核对}
 
+## <span id="_13-dezember-·-engerer-umfang-fur-das-projekt-mcp-internationalisierung-weiterhin-lokal" class="project-doc-anchor" aria-hidden="true"></span>13. Dezember · Engerer Umfang für das Projekt-MCP, Internationalisierung weiterhin lokal {#_12月13日-项目mcp继续收口-国际化仍为本地开发}
+
+Vom letzten erfolgreichen Prüfstand `128faf66` bis zum Hauptzweig bei `6925edd5` wurden alle 372 lokalen Zweige und 38 Arbeitsverzeichnisse erfasst. Zwei hatten einen losgelösten HEAD, 14 enthielten noch nicht eingecheckte Änderungen. Im Hauptzweig wurden nur Verkehrsstatistiken archiviert. Produktkatalog, Zugänge und die aktuelle stabile Version v4.0.12 blieben unverändert. Geprüft wurden Abstammung, gleichwertige Patches, Nettodifferenzen, entfernte Referenzen und offene Pull Requests. Die Zahl der Commits gibt weder den Funktionsumfang noch den Abnahmestand an.
+
+### <span id="projekt-mcp-ubertragen-zusammenfuhrung-steht-aus" class="project-doc-anchor" aria-hidden="true"></span>Projekt-MCP übertragen, Zusammenführung steht aus {#项目mcp-已推送-尚未合入}
+
+Der Zweig `feat/storyforge-project-mcp-20261211` wurde bis `bf4c972b` übertragen. Das Arbeitsverzeichnis ist sauber. Der Stand ist kein Vorfahr des Hauptzweigs und es wurde kein offener Pull Request gefunden. Seit `5843a821` sind 187 weitere eigenständige Commits ohne Merge-Commits hinzugekommen. Der Zweig übernimmt die Historie des externen MCP. Gemeinsame Arbeiten werden nur einmal gezählt.
+
+Katalog, Berechtigungsfilter und Quellcode zeigen folgende Änderungen.
+
+- **Umfang** — Freigaben beschränken sich auf die Bibliothek, die Neuanlage, den Import, den Arbeitsbereich und den Lebenszyklus von Werken. Maßgeblich sind die kreativen Werke des Projekts. Produktion und Nutzung interaktiver Produkte sowie die frühere Community-Anbindung sind ausgenommen. Native Zugänge und MCP-Werkzeuge werden getrennt geprüft. Die umfangreichere Anbindung des alten Prototyps gilt hier nicht.
+- **Welten und Karten** — Anbindungen für den nativen Weltenbaum, die Bearbeitung prozeduraler Karten, den Zoom und Zusammenfassungen der Kartenansicht. Die Vorschau der Erzählwelt hängt auch vom Produkttyp und der Vorschaufreigabe ab.
+- **Originale und Sicherungen** — Originaltexte einfügen oder aus Dateien laden, native Vorschau, Kapitelaufteilung, Dublettenprüfung, Prüfung und Übernahme vorgeschlagener Lexikoneinträge sowie Übergabe zur Adaption. Autoren können einen Ordner wählen, mehrere vollständige JSON-Sicherungen einzeln wiederherstellen und unterbrochene Vorgänge fortsetzen. Der Eigentümer des aktiven Werks begrenzt den Wiederherstellungsumfang.
+- **Verbindung und Wiederaufnahme** — Lokale Freigaben, Client-Konfiguration, Vorgangssuche und Wiederaufnahme nach der nativen Ordnerauswahl. Diese Befunde betreffen den Zweig. Sie belegen keine Abnahme aller Clients und Plattformen und rechtfertigen noch keine offizielle MCP-Anleitung.
+
+Der alte Quellzweig `feat/storyforge-external-mcp-20261202` steht weiter bei `f19479c5`. Für 14 Pfade stehen Commits aus, unter anderem für Rollenspielvorschläge, Berechtigungen und den Desktop-Updater. Sein Zustand wird getrennt vom Projektzweig erfasst. Es erfolgt keine automatische Zusammenführung oder Bereinigung.
+
+### <span id="internationalisierung-mit-weiteren-lokalen-anbindungen" class="project-doc-anchor" aria-hidden="true"></span>Internationalisierung mit weiteren lokalen Anbindungen {#国际化-新增语言接线-仍未推送}
+
+Der geprüfte Stand von `feat/i18n-implementation-20261127` ist `8c25cad2`. Seit der vorigen Prüfung sind 85 weitere Patches ohne Entsprechung im Hauptzweig hinzugekommen, insgesamt 655 ohne Merge-Commits. Die neuesten Änderungen sind noch lokal. Es wurde kein offener Pull Request gefunden.
+
+Die Änderungen umfassen feste Texte in gemeinsamen Bedienfeldern und Playern, Erläuterungen zu Modellen, Embeddings und Auswertungen, parametrisierte Prüfungen und Fehler, die Sprachübergabe bei festgeschriebenen Aufgaben und Vorschlägen, Knoten- und Erweiterungskataloge sowie integrierte Abenteuertexte, Spielmetadaten, Auswahlmöglichkeiten und Laufzeitmeldungen. Weitere 247 Pfade einschließlich vorgemerkter Änderungen betreffen vor allem Sprachressourcen, Generatoren, Quellverzeichnisse, Aufrufer und Testdaten. Entwürfe und Commits belegen weder vollständige Übersetzungen noch eine Veröffentlichung.
+
+Der Sprachleitfaden des Zweigs führt die Internationalisierung weiterhin als unvollständig und die Fremdsprachen als noch nicht einsatzbereit. Diese Wartung aktiviert keine weiteren Sprachen der Wissensdatenbank. Aus Zweigstatistiken, übersetzten Tabellenzellen oder Testnamen lässt sich keine Gesamtabnahme ableiten.
+
+### <span id="weitere-unveranderte-arbeiten" class="project-doc-anchor" aria-hidden="true"></span>Weitere unveränderte Arbeiten {#其余保留状态}
+
+- In `feat/ai-town-development-20261204` verbleiben sechs lokale Implementierungscommits und eine noch nicht eingecheckte Änderung an `docs/products/AI-TOWN.md` zu Entwicklungsstufen, Kartenentwurf und Abnahmepunkten. Der Plan belegt keine Umsetzung.
+- Der Kartenentwurf [#915](https://github.com/yuanbw2025/storyforge/pull/915) ist weiterhin offen. #574 wurde mit den bereits integrierten Rollenspielfunktionen abgeglichen und nur einmal gezählt. #675 archiviert ausschließlich Verkehrsstatistiken. Die übrigen Arbeiten zu AVG-Layout, Originalimport, Feedback, privaten Ressourcen der sitzenden Begleitfigur und historischen Restbeständen haben keine neuen Commits und behalten ihren Umfang.
+
+Andere Arbeitsverzeichnisse wurden nur gelesen. Dort wurden keine Änderungen eingecheckt, übertragen, zusammengeführt oder bereinigt. Die Bedienungsanleitungen richten sich weiter nach dem Hauptzweig. Es folgen frühere Bestandsaufnahmen.
+
 ## <span id="_11-dezember-stadt-implementierung-mcp-routing-und-lokale-nachbearbeitungen" class="project-doc-anchor" aria-hidden="true"></span>11. Dezember: Stadt-Implementierung, MCP-Routing und lokale Nachbearbeitungen {#_12月11日-小镇实现、mcp分流及本地后续}
 
 Von der erfolgreich gepflegten Baseline `7622444d` bis zum Hauptzweig `b21280a5` geprüft, mit vollständiger Auflistung von 371 lokalen Zweigen, 38 Arbeitsbereichen (einschließlich 2 gelöster) und 14 mit nicht commitetem Status. Deduplizierung nach Ahnen, stabilem Patch, Netto-Datei-Differenz, Remote-Erreichbarkeit und offenen PRs. Neue Modell-Erinnerungen und Build-Abhängigkeitsbehebungen auf dem Hauptzweig finden Sie im [Änderungsprotokoll](/de/updates/changelog); das neueste stabile Paket ist weiterhin v4.0.12. Im Folgenden sind Entwicklungs-Snapshots außerhalb des Hauptzweigs; die Commit-Anzahl repräsentiert keine Funktions- oder Akzeptanzanzahl.

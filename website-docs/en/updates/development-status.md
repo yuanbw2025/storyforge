@@ -1,6 +1,38 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="development-log-pending-merge-and-branch-verification" class="project-doc-anchor" aria-hidden="true"></span>Development log pending merge and branch verification {#待合并开发记录与分支核对}
 
+## <span id="december-13-project-mcp-narrows-further-i18n-remains-local-development" class="project-doc-anchor" aria-hidden="true"></span>December 13: project MCP narrows further; i18n remains local development {#_12月13日-项目mcp继续收口-国际化仍为本地开发}
+
+From successful baseline `128faf66` to mainline `6925edd5`, the audit enumerated all 372 local branches and 38 worktrees, including two detached checkouts; 14 had uncommitted state. New mainline merges only archive traffic. The product catalog, operating entries and latest stable v4.0.12 are unchanged. Ancestry, stable patches, net files, remote references and open PRs were checked; commit counts are not feature or acceptance counts.
+
+### <span id="project-mcp-pushed-still-unmerged" class="project-doc-anchor" aria-hidden="true"></span>Project MCP: pushed, still unmerged {#项目mcp-已推送-尚未合入}
+
+`feat/storyforge-project-mcp-20261211` is pushed at `bf4c972b` with a clean worktree. It is not a mainline ancestor, and no open PR was found. Since the previous closing snapshot `5843a821`, it adds 187 unmerged non-merge commits. This split inherits the external-MCP history; shared work is not counted as a second product.
+
+The actual catalog, grant filters and source show:
+
+- **Narrower scope**: grants are limited to library, creation, imports, workspace and lifecycle, with project eligibility based on creative works. Runtime-product production/play and the former community bridge are outside this split’s exposed MCP scope. Native runtime entries and MCP tool listings are checked separately; the old prototype’s broader adapter list does not describe this split.
+- **World and maps**: adapters for the native world tree, procedural map edits, zoom and rendered map summaries. Narrative-world preview also requires the appropriate product and preview grant.
+- **Originals and backups**: pasted/file-selected originals, native previews, chapter splitting/duplicate checks, Codex candidate review/adoption and adaptation creation from original works; independent restoration of author-selected full JSON backups from a folder, continuation using the original operation, and restoration eligibility based on the active work owner.
+- **Connection and recovery**: local grants, client configuration, operation lookup and native folder-selection recovery. These are observed branch implementations, not proof that every client/platform passed acceptance or a reason to open formal MCP operating guides.
+
+The old source branch `feat/storyforge-external-mcp-20261202` remains at `f19479c5` with 14 uncommitted paths concerning its tabletop proposals/grants, desktop updater and related work. Its state is distinct from the project split; neither is automatically merged or cleaned.
+
+### <span id="internationalization-additional-bindings-still-unpushed" class="project-doc-anchor" aria-hidden="true"></span>Internationalization: additional bindings, still unpushed {#国际化-新增语言接线-仍未推送}
+
+`feat/i18n-implementation-20261127` was checked at `8c25cad2`. It adds 85 mainline-unique non-merge patches since the previous head, totaling 655. Local follow-ups remain unpushed, with no open PR found.
+
+Source changes include fixed text in shared panels/players, model/embedding/evaluation explanations, parameterized validation and diagnostics, language handoff in frozen tasks/candidates, node/plugin catalogs, built-in adventure prose, game metadata/choices and runtime feedback. Another 247 uncommitted paths, including staged work, mostly concern language resources, with generators, source manifests, callers and fixtures as well. Drafts and committed work do not establish completed translations or a public launch.
+
+The branch’s language guide still marks full internationalization incomplete and foreign languages unready. This maintenance does not enable new knowledge-base languages or infer whole-product acceptance from branch statistics, translation cells or test titles.
+
+### <span id="other-retained-state" class="project-doc-anchor" aria-hidden="true"></span>Other retained state {#其余保留状态}
+
+- `feat/ai-town-development-20261204` retains six unpushed implementation commits and now has one uncommitted `docs/products/AI-TOWN.md` refinement covering staged work, map greyboxing and acceptance stops. The plan does not prove those steps are implemented.
+- Map [#915](https://github.com/yuanbw2025/storyforge/pull/915) remains an open draft; #574 is deduplicated against merged tabletop consumers, and #675 only archives traffic. Other recorded AVG layout, original-source import, feedback, private seated-companion assets and historical remnants have no new commit heads and retain their existing scope.
+
+Other worktrees were inspected read-only; this maintenance does not commit, push, merge or clean their development. Operating guides continue to follow mainline. Historical snapshots follow.
+
 ## <span id="december-11-town-implementation-mcp-routing-and-local-follow-ups" class="project-doc-anchor" aria-hidden="true"></span>December 11: Town implementation, MCP routing, and local follow-ups {#_12月11日-小镇实现、mcp分流及本地后续}
 
 Verified from the successfully maintained baseline `7622444d` to the trunk `b21280a5`, fully enumerating 371 local branches, 38 workspaces (including 2 detached), and 14 with uncommitted state. Deduplicated by ancestor, stable patch, net file delta, remote reachability, and open PRs. See the [changelog](/en/updates/changelog) for new model reminders and build dependency fixes on trunk; the latest stable package is still v4.0.12. Below are development snapshots outside trunk; commit count does not represent feature or acceptance quantity.

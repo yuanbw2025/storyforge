@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="anderungsprotokoll" class="project-doc-anchor" aria-hidden="true"></span>Änderungsprotokoll {#更新日志}
 
+## <span id="_2026-12-13-·-entwicklungsstand-von-projekt-mcp-und-internationalisierung" class="project-doc-anchor" aria-hidden="true"></span>2026-12-13 · Entwicklungsstand von Projekt-MCP und Internationalisierung {#_2026-12-13-·-更新项目mcp与国际化开发记录}
+
+Der [Entwicklungsbericht](/de/updates/development-status) beschreibt den engeren Funktionsumfang des Projekt-MCP für kreative Arbeiten sowie die Anbindung von Welten, Karten, Originaltexten und der Wiederherstellung aus Sicherungen. Er unterscheidet die übertragenen Änderungen, lokale Änderungen im alten Quellzweig und die gemeinsame Historie. Er verzeichnet auch lokale Arbeiten an Bedienfeldern, Prüfungen, Aufgabensprachen und integrierten Beispielen sowie einen Entwurf für die KI-Stadt. Diese Arbeiten sind noch nicht im Hauptzweig und dienen nicht als Bedienungsanleitung. Dort kamen nur Verkehrsstatistiken hinzu. Die Anleitungen und Versionsangaben bleiben gültig.
+
 ## <span id="_2026-12-11-·-mitteilungsunterbrechung-von-qwen-und-quellcode-umgebung" class="project-doc-anchor" aria-hidden="true"></span>2026-12-11 · Mitteilungsunterbrechung von Qwen und Quellcode-Umgebung {#_2026-12-11-·-qwen下线提醒与源码环境}
 
 - **Modell-Einstellungen**: Ergänzen Sie mit tatsächlichen UI-Screenshots des offiziellen `qwen-max`-Rückzugsplans, Schritt für Schritt: offizielles Datum überprüfen, ursprüngliche Voreinstellung beibehalten, alternative Modelle validieren und Aufgaben-Routing umstellen. Erinnern Sie daran, dass Autor-Konfigurationen nicht automatisch ersetzt werden. Siehe [Schritt-für-Schritt-Anleitung](/de/getting-started/model-config#qwen-retirement-plan), Hauptzweig-Implementierung [#978](https://github.com/yuanbw2025/storyforge/pull/978).

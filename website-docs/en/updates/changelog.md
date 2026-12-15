@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span>Changelog {#更新日志}
 
+## <span id="_2026-12-13-·-project-mcp-and-i18n-development-records" class="project-doc-anchor" aria-hidden="true"></span>2026-12-13 · Project MCP and i18n development records {#_2026-12-13-·-更新项目mcp与国际化开发记录}
+
+The [development record](/en/updates/development-status) now covers project MCP’s narrower creative scope, world/map and original/backup-restoration adapters, distinguishing its pushed state, the old branch’s dirty work and shared history. It also records local i18n follow-ups for panels, validation, task languages and built-in examples, plus a town-plan draft. These remain outside mainline and are not formal operating instructions. Mainline only adds traffic archives this round; existing guides and release facts are retained.
+
 ## <span id="_2026-12-11-·-qwen-discontinuation-notice-and-source-code-environment" class="project-doc-anchor" aria-hidden="true"></span>2026-12-11 · Qwen Discontinuation Notice and Source Code Environment {#_2026-12-11-·-qwen下线提醒与源码环境}
 
 - **Model Settings**: Supplement with actual UI screenshots of the official `qwen-max` retirement plan, step by step: check the official date, retain the original preset, validate alternative models, and switch task routing. Remind that author configurations are not automatically replaced. See [Operation Steps](/en/getting-started/model-config#qwen-retirement-plan), main branch implementation [#978](https://github.com/yuanbw2025/storyforge/pull/978).

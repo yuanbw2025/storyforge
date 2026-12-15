@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-de-cambios" class="project-doc-anchor" aria-hidden="true"></span>Registro de cambios {#更新日志}
 
+## <span id="_2026-12-13-·-avances-del-mcp-del-proyecto-y-de-la-internacionalizacion" class="project-doc-anchor" aria-hidden="true"></span>2026-12-13 · Avances del MCP del proyecto y de la internacionalización {#_2026-12-13-·-更新项目mcp与国际化开发记录}
+
+El [registro de desarrollo](/es/updates/development-status) detalla el nuevo alcance creativo del MCP del proyecto y la integración de mundos, mapas, originales y restauración de copias de seguridad. Distingue los cambios enviados, las modificaciones locales de la rama anterior y el historial común. También recoge los avances locales en paneles, validaciones, idioma de las tareas y ejemplos integrados, junto con un borrador para la ciudad de IA. Estos trabajos siguen fuera de la rama principal y no constituyen instrucciones de uso. La rama principal solo añade archivos de tráfico. Las guías y los datos de publicación siguen vigentes.
+
 ## <span id="_2026-12-11-·-aviso-de-descontinuacion-de-qwen-y-entorno-de-codigo-fuente" class="project-doc-anchor" aria-hidden="true"></span>2026-12-11 · Aviso de descontinuación de Qwen y entorno de código fuente {#_2026-12-11-·-qwen下线提醒与源码环境}
 
 - **Configuración de modelo**: Completar con capturas reales de la interfaz del plan oficial de retiro de `qwen-max`, paso a paso: verificar la fecha oficial, conservar el preset original, validar modelos alternativos y cambiar el enrutamiento de tareas. Recordar que las configuraciones del autor no se reemplazan automáticamente. Ver [Pasos de operación](/es/getting-started/model-config#qwen-retirement-plan), implementación principal [#978](https://github.com/yuanbw2025/storyforge/pull/978).

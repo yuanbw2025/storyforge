@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="journal-des-modifications" class="project-doc-anchor" aria-hidden="true"></span>Journal des modifications {#更新日志}
 
+## <span id="_2026-12-13-·-point-sur-le-mcp-du-projet-et-l-internationalisation" class="project-doc-anchor" aria-hidden="true"></span>2026-12-13 · Point sur le MCP du projet et l’internationalisation {#_2026-12-13-·-更新项目mcp与国际化开发记录}
+
+Le [journal de développement](/fr/updates/development-status) précise le périmètre créatif du MCP du projet, ses interfaces pour les mondes, les cartes, les originaux et la restauration des sauvegardes. Il distingue les changements publiés sur la branche distante, les modifications locales de l’ancienne branche et l’historique commun. Il recense aussi les travaux locaux sur les panneaux, les validations, la langue des tâches et les exemples intégrés, ainsi qu’une ébauche pour la ville IA. Ces travaux restent hors de la branche principale et ne constituent pas un mode d’emploi. Seules les archives du trafic ont rejoint la branche principale. Les guides et les informations de version restent valables.
+
 ## <span id="_2026-12-11-·-avis-de-discontinuation-de-qwen-et-environnement-de-code-source" class="project-doc-anchor" aria-hidden="true"></span>2026-12-11 · Avis de discontinuation de Qwen et environnement de code source {#_2026-12-11-·-qwen下线提醒与源码环境}
 
 - **Paramètres du modèle** : Compléter avec des captures d’écran réelles de l’interface du plan officiel de retrait de `qwen-max`, étape par étape : consulter la date officielle, conserver le préconfiguré d’origine, valider les modèles de substitution et basculer le routage des tâches. Rappeler que les configurations de l’auteur ne sont pas remplacées automatiquement. Voir [Étapes d’opération](/fr/getting-started/model-config#qwen-retirement-plan), implémentation principale [#978](https://github.com/yuanbw2025/storyforge/pull/978).

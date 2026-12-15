@@ -838381,6 +838381,166 @@
       "Auftrag fehlgeschlagen: {p0}",
       "Missione fallita: {p0}",
       "Misión fallida: {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_ba8e36e92e3d9d8d708fa4be",
+      "## 2026-12-13 · 更新项目MCP与国际化开发记录",
+      "## 2026-12-13 · Project MCP and i18n development records",
+      "## 2026-12-13 · Point sur le MCP du projet et l’internationalisation",
+      "## 2026-12-13 · Entwicklungsstand von Projekt-MCP und Internationalisierung",
+      "## 2026-12-13 · Aggiornamenti sul MCP del progetto e sull’internazionalizzazione",
+      "## 2026-12-13 · Avances del MCP del proyecto y de la internacionalización"
+    ],
+    [
+      "domain:project-source",
+      "/source_ce7840006d786866dbf5bc43",
+      "[开发记录](/updates/development-status)补充项目MCP的创作范围收口、世界/地图及原文/备份恢复适配，区分其已推送状态、旧源分支的未提交内容和共享历史；另登记本地国际化的面板、校验、任务语言与内置示例后续，以及小镇方案草稿。各项尚未合入主干，未作为正式功能操作说明。本轮主干仅新增流量归档，现有指南和正式版本事实保持。",
+      "The [development record](/updates/development-status) now covers project MCP’s narrower creative scope, world/map and original/backup-restoration adapters, distinguishing its pushed state, the old branch’s dirty work and shared history. It also records local i18n follow-ups for panels, validation, task languages and built-in examples, plus a town-plan draft. These remain outside mainline and are not formal operating instructions. Mainline only adds traffic archives this round; existing guides and release facts are retained.",
+      "Le [journal de développement](/updates/development-status) précise le périmètre créatif du MCP du projet, ses interfaces pour les mondes, les cartes, les originaux et la restauration des sauvegardes. Il distingue les changements publiés sur la branche distante, les modifications locales de l’ancienne branche et l’historique commun. Il recense aussi les travaux locaux sur les panneaux, les validations, la langue des tâches et les exemples intégrés, ainsi qu’une ébauche pour la ville IA. Ces travaux restent hors de la branche principale et ne constituent pas un mode d’emploi. Seules les archives du trafic ont rejoint la branche principale. Les guides et les informations de version restent valables.",
+      "Der [Entwicklungsbericht](/updates/development-status) beschreibt den engeren Funktionsumfang des Projekt-MCP für kreative Arbeiten sowie die Anbindung von Welten, Karten, Originaltexten und der Wiederherstellung aus Sicherungen. Er unterscheidet die übertragenen Änderungen, lokale Änderungen im alten Quellzweig und die gemeinsame Historie. Er verzeichnet auch lokale Arbeiten an Bedienfeldern, Prüfungen, Aufgabensprachen und integrierten Beispielen sowie einen Entwurf für die KI-Stadt. Diese Arbeiten sind noch nicht im Hauptzweig und dienen nicht als Bedienungsanleitung. Dort kamen nur Verkehrsstatistiken hinzu. Die Anleitungen und Versionsangaben bleiben gültig.",
+      "Il [registro di sviluppo](/updates/development-status) descrive il nuovo ambito creativo del MCP del progetto, le integrazioni per mondi, mappe, testi originali e ripristino dei backup. Distingue le modifiche inviate al repository remoto da quelle locali del vecchio ramo e dalla cronologia condivisa. Registra anche gli interventi locali su pannelli, verifiche, lingua delle attività ed esempi integrati, oltre a una bozza del piano per la città IA. Questi lavori restano fuori dal ramo principale e non costituiscono istruzioni d’uso. Il ramo principale aggiunge solo archivi del traffico. Guide e informazioni sulle versioni restano valide.",
+      "El [registro de desarrollo](/updates/development-status) detalla el nuevo alcance creativo del MCP del proyecto y la integración de mundos, mapas, originales y restauración de copias de seguridad. Distingue los cambios enviados, las modificaciones locales de la rama anterior y el historial común. También recoge los avances locales en paneles, validaciones, idioma de las tareas y ejemplos integrados, junto con un borrador para la ciudad de IA. Estos trabajos siguen fuera de la rama principal y no constituyen instrucciones de uso. La rama principal solo añade archivos de tráfico. Las guías y los datos de publicación siguen vigentes."
+    ],
+    [
+      "domain:project-source",
+      "/source_741a3fdf4f5695f3f20c923b",
+      "## 12月13日：项目MCP继续收口，国际化仍为本地开发",
+      "## December 13: project MCP narrows further; i18n remains local development",
+      "## 13 décembre · Le périmètre du MCP du projet se précise, l’internationalisation reste en développement local",
+      "## 13. Dezember · Engerer Umfang für das Projekt-MCP, Internationalisierung weiterhin lokal",
+      "## 13 dicembre · Il MCP del progetto restringe il proprio ambito, l’internazionalizzazione resta in sviluppo locale",
+      "## 13 de diciembre · Se acota el MCP del proyecto y la internacionalización sigue en desarrollo local"
+    ],
+    [
+      "domain:project-source",
+      "/source_49f3b3217c958b48903f88c0",
+      "从成功维护基线 `128faf66` 核对至主干 `6925edd5`，完整枚举372个本地分支、38个工作区（含2处detached），14处有未提交状态。新增主干合并仅为流量归档；产品目录、现有操作入口和最新稳定版v4.0.12未变。以下按祖先、稳定补丁、净文件差、远程引用及开放PR核对，提交数不代表功能或验收数量。",
+      "From successful baseline `128faf66` to mainline `6925edd5`, the audit enumerated all 372 local branches and 38 worktrees, including two detached checkouts; 14 had uncommitted state. New mainline merges only archive traffic. The product catalog, operating entries and latest stable v4.0.12 are unchanged. Ancestry, stable patches, net files, remote references and open PRs were checked; commit counts are not feature or acceptance counts.",
+      "Entre le dernier contrôle réussi `128faf66` et la révision `6925edd5` de la branche principale, nous avons recensé 372 branches locales et 38 répertoires de travail, dont deux en mode détaché. Quatorze contenaient des modifications non validées. Seules les archives du trafic ont rejoint la branche principale. Le catalogue, les points d’entrée et la dernière version stable v4.0.12 restent inchangés. La vérification a porté sur l’ascendance, les correctifs équivalents, les différences nettes, les références distantes et les demandes de fusion ouvertes. Le nombre de commits ne mesure ni les fonctionnalités ni leur validation.",
+      "Vom letzten erfolgreichen Prüfstand `128faf66` bis zum Hauptzweig bei `6925edd5` wurden alle 372 lokalen Zweige und 38 Arbeitsverzeichnisse erfasst. Zwei hatten einen losgelösten HEAD, 14 enthielten noch nicht eingecheckte Änderungen. Im Hauptzweig wurden nur Verkehrsstatistiken archiviert. Produktkatalog, Zugänge und die aktuelle stabile Version v4.0.12 blieben unverändert. Geprüft wurden Abstammung, gleichwertige Patches, Nettodifferenzen, entfernte Referenzen und offene Pull Requests. Die Zahl der Commits gibt weder den Funktionsumfang noch den Abnahmestand an.",
+      "Dall’ultima verifica riuscita `128faf66` alla revisione `6925edd5` del ramo principale abbiamo censito 372 rami locali e 38 alberi di lavoro, due dei quali con HEAD scollegato. In 14 c’erano modifiche senza commit. Sul ramo principale sono confluiti solo archivi del traffico. Catalogo, accessi alle funzioni e ultima versione stabile v4.0.12 restano invariati. Abbiamo controllato ascendenza, patch equivalenti, differenze nette, riferimenti remoti e pull request aperte. Il numero dei commit non misura le funzionalità o le verifiche completate.",
+      "Entre la última comprobación satisfactoria `128faf66` y la revisión `6925edd5` de la rama principal revisamos las 372 ramas locales y los 38 árboles de trabajo, dos con HEAD separado. En 14 había cambios sin confirmar. Las nuevas fusiones en la rama principal solo archivan tráfico. El catálogo de productos, los accesos y la última versión estable v4.0.12 no cambiaron. Revisamos los antecedentes, los parches equivalentes, las diferencias netas, las referencias remotas y las solicitudes de incorporación abiertas. El número de commits no mide las funciones ni su validación."
+    ],
+    [
+      "domain:project-source",
+      "/source_d52b23d28825314157311e20",
+      "### 项目MCP：已推送，尚未合入",
+      "### Project MCP: pushed, still unmerged",
+      "### Le MCP du projet est sur le dépôt distant et attend sa fusion",
+      "### Projekt-MCP übertragen, Zusammenführung steht aus",
+      "### MCP del progetto inviato al repository remoto, in attesa di integrazione",
+      "### MCP del proyecto enviado al repositorio remoto, pendiente de integración"
+    ],
+    [
+      "domain:project-source",
+      "/source_18b4945201b122dd42d4a5f3",
+      "`feat/storyforge-project-mcp-20261211` 已推送至 `bf4c972b`，工作区干净，尚非main祖先，未找到开放PR。相对上轮末次记录的 `5843a821`，新增187个未合入的非合并提交；该分流继承旧外部MCP历史，共享部分不重复计成第二套产品。",
+      "`feat/storyforge-project-mcp-20261211` is pushed at `bf4c972b` with a clean worktree. It is not a mainline ancestor, and no open PR was found. Since the previous closing snapshot `5843a821`, it adds 187 unmerged non-merge commits. This split inherits the external-MCP history; shared work is not counted as a second product.",
+      "La branche `feat/storyforge-project-mcp-20261211` est publiée jusqu’à `bf4c972b`. Son répertoire de travail est propre. Cette révision ne figure pas dans l’historique de la branche principale et aucune demande de fusion ouverte n’a été trouvée. Depuis le relevé `5843a821`, elle compte 187 nouveaux commits hors fusions encore à intégrer. Elle reprend l’historique du MCP externe. Les travaux communs ne sont comptés qu’une fois.",
+      "Der Zweig `feat/storyforge-project-mcp-20261211` wurde bis `bf4c972b` übertragen. Das Arbeitsverzeichnis ist sauber. Der Stand ist kein Vorfahr des Hauptzweigs und es wurde kein offener Pull Request gefunden. Seit `5843a821` sind 187 weitere eigenständige Commits ohne Merge-Commits hinzugekommen. Der Zweig übernimmt die Historie des externen MCP. Gemeinsame Arbeiten werden nur einmal gezählt.",
+      "Il ramo `feat/storyforge-project-mcp-20261211` è stato inviato fino a `bf4c972b`. L’albero di lavoro è pulito. La revisione non figura nella cronologia del ramo principale e non risultano pull request aperte. Dall’ultimo rilevamento `5843a821` si contano altri 187 commit non integrati, escluse le fusioni. Il ramo eredita la cronologia del vecchio MCP esterno. Il lavoro comune viene contato una sola volta.",
+      "La rama `feat/storyforge-project-mcp-20261211` se envió hasta `bf4c972b` y el árbol de trabajo está limpio. La revisión no figura en el historial de la rama principal y no se encontró ninguna solicitud abierta. Desde la revisión anterior `5843a821` se suman 187 commits pendientes de integración, sin contar las fusiones. La rama hereda el historial del antiguo MCP externo. El trabajo compartido se cuenta una sola vez."
+    ],
+    [
+      "domain:project-source",
+      "/source_a385c3476f1c0a0cf03be358",
+      "实际目录、授权筛选及源码中观察到：",
+      "The actual catalog, grant filters and source show:",
+      "Le catalogue, les filtres d’autorisation et le code montrent les changements suivants.",
+      "Katalog, Berechtigungsfilter und Quellcode zeigen folgende Änderungen.",
+      "Il catalogo, i filtri delle autorizzazioni e il codice mostrano i seguenti cambiamenti.",
+      "El catálogo, los filtros de permisos y el código muestran los siguientes cambios."
+    ],
+    [
+      "domain:project-source",
+      "/source_721136925cacc35ec573c770",
+      "- **范围收口**：授权清单限作品库、新建、导入、工作区与生命周期；作品范围按创作项目判断。运行型产品的制作/游玩及原社区桥不作为该分流的MCP开放范围。原生运行入口与MCP工具清单分开核对，不能把旧原型的广泛适配清单套用到新分流。\n- **世界与地图**：原生世界树、程序地图编辑、缩放与地图显示摘要的适配；世界叙事预览还受项目类别和预览授权条件约束。\n- **原文与备份**：原文粘贴/选文件、原生预览、分章与重复检查、词条候选审阅采纳，以及从原作创建改编的交接；增加作者选目录并确认多份完整JSON备份的独立恢复、按原操作恢复中断，以及按活动作品owner限制恢复范围。\n- **连接与恢复**：本机连接授权、客户端配置、操作查找及原生目录选择的恢复接线。这里只登记分支实现，不将脚本或测试文件的存在写成所有客户端/平台已经验收，也不据此开启正式MCP操作教程。",
+      "- **Narrower scope**: grants are limited to library, creation, imports, workspace and lifecycle, with project eligibility based on creative works. Runtime-product production/play and the former community bridge are outside this split’s exposed MCP scope. Native runtime entries and MCP tool listings are checked separately; the old prototype’s broader adapter list does not describe this split.\n- **World and maps**: adapters for the native world tree, procedural map edits, zoom and rendered map summaries. Narrative-world preview also requires the appropriate product and preview grant.\n- **Originals and backups**: pasted/file-selected originals, native previews, chapter splitting/duplicate checks, Codex candidate review/adoption and adaptation creation from original works; independent restoration of author-selected full JSON backups from a folder, continuation using the original operation, and restoration eligibility based on the active work owner.\n- **Connection and recovery**: local grants, client configuration, operation lookup and native folder-selection recovery. These are observed branch implementations, not proof that every client/platform passed acceptance or a reason to open formal MCP operating guides.",
+      "- **Périmètre** — Les autorisations couvrent la bibliothèque, la création, les imports, l’espace de travail et le cycle de vie des œuvres. L’accès dépend des œuvres du projet. La production et l’utilisation des produits interactifs ainsi que l’ancienne passerelle communautaire restent hors périmètre. Les accès natifs et les outils MCP sont vérifiés séparément. Le catalogue plus étendu de l’ancien prototype ne s’applique pas ici.\n- **Mondes et cartes** — Les interfaces couvrent l’arbre des mondes, la modification des cartes procédurales, le zoom et les résumés de l’affichage. L’aperçu narratif dépend aussi du type de produit et de l’autorisation de prévisualisation.\n- **Originaux et sauvegardes** — Collage ou sélection d’un fichier, aperçu natif, découpage en chapitres, détection des doublons, examen et adoption des propositions de fiches, puis création d’adaptations à partir de l’original. L’auteur peut choisir un dossier, confirmer la restauration indépendante de plusieurs sauvegardes JSON complètes et reprendre l’opération interrompue. Le propriétaire de l’œuvre active détermine la portée de la restauration.\n- **Connexion et reprise** — Autorisation locale, configuration du client, recherche d’opérations et reprise après sélection d’un dossier natif. Il s’agit de constats sur la branche. La validation de tous les clients et plateformes reste distincte et les guides officiels du MCP ne sont pas ouverts.",
+      "- **Umfang** — Freigaben beschränken sich auf die Bibliothek, die Neuanlage, den Import, den Arbeitsbereich und den Lebenszyklus von Werken. Maßgeblich sind die kreativen Werke des Projekts. Produktion und Nutzung interaktiver Produkte sowie die frühere Community-Anbindung sind ausgenommen. Native Zugänge und MCP-Werkzeuge werden getrennt geprüft. Die umfangreichere Anbindung des alten Prototyps gilt hier nicht.\n- **Welten und Karten** — Anbindungen für den nativen Weltenbaum, die Bearbeitung prozeduraler Karten, den Zoom und Zusammenfassungen der Kartenansicht. Die Vorschau der Erzählwelt hängt auch vom Produkttyp und der Vorschaufreigabe ab.\n- **Originale und Sicherungen** — Originaltexte einfügen oder aus Dateien laden, native Vorschau, Kapitelaufteilung, Dublettenprüfung, Prüfung und Übernahme vorgeschlagener Lexikoneinträge sowie Übergabe zur Adaption. Autoren können einen Ordner wählen, mehrere vollständige JSON-Sicherungen einzeln wiederherstellen und unterbrochene Vorgänge fortsetzen. Der Eigentümer des aktiven Werks begrenzt den Wiederherstellungsumfang.\n- **Verbindung und Wiederaufnahme** — Lokale Freigaben, Client-Konfiguration, Vorgangssuche und Wiederaufnahme nach der nativen Ordnerauswahl. Diese Befunde betreffen den Zweig. Sie belegen keine Abnahme aller Clients und Plattformen und rechtfertigen noch keine offizielle MCP-Anleitung.",
+      "- **Ambito** — Le autorizzazioni riguardano solo la raccolta, la creazione, le importazioni, l’area di lavoro e il ciclo di vita delle opere. L’accesso dipende dalle opere creative del progetto. Sono esclusi la produzione e l’uso di prodotti interattivi e il precedente collegamento alla comunità. Gli accessi nativi e gli strumenti MCP sono verificati separatamente. La copertura più ampia del vecchio prototipo non si applica a questo ramo.\n- **Mondi e mappe** — Integrazioni per l’albero nativo dei mondi, la modifica delle mappe procedurali, lo zoom e le sintesi della vista della mappa. L’anteprima del mondo narrativo dipende anche dal tipo di prodotto e dall’autorizzazione all’anteprima.\n- **Originali e backup** — Inserimento del testo o scelta del file, anteprima nativa, suddivisione in capitoli, verifica dei duplicati, esame e adozione delle voci proposte e passaggio alla creazione di adattamenti. L’autore può scegliere una cartella, confermare il ripristino indipendente di più backup JSON completi e riprendere l’operazione interrotta. Il titolare dell’opera attiva determina l’ambito del ripristino.\n- **Connessione e ripresa** — Autorizzazioni locali, configurazione del client, ricerca delle operazioni e ripresa dopo la selezione nativa della cartella. Quanto osservato sul ramo non certifica tutti i client e le piattaforme e non giustifica ancora la pubblicazione delle guide operative del MCP.",
+      "- **Alcance** — Los permisos se limitan a la biblioteca, la creación, las importaciones, el espacio de trabajo y el ciclo de vida de las obras. El acceso depende de las obras creativas del proyecto. Quedan fuera la producción y el uso de productos interactivos y el antiguo enlace con la comunidad. Los accesos nativos y las herramientas MCP se revisan por separado. El alcance más amplio del prototipo anterior no se aplica a esta rama.\n- **Mundos y mapas** — Integraciones del árbol de mundos nativo, la edición de mapas procedimentales, el zoom y los resúmenes de la vista del mapa. La vista previa narrativa también depende del tipo de producto y del permiso de previsualización.\n- **Originales y copias de seguridad** — Pegado de texto o selección de archivos, vista previa nativa, división en capítulos, detección de duplicados, revisión y adopción de fichas propuestas y creación de adaptaciones a partir de originales. El autor puede elegir una carpeta, confirmar la restauración independiente de varias copias JSON completas y reanudar la operación interrumpida. El propietario de la obra activa determina el alcance de la restauración.\n- **Conexión y recuperación** — Permisos locales, configuración del cliente, consulta de operaciones y recuperación tras elegir una carpeta con el selector nativo. Estos cambios observados en la rama no acreditan la validación de todos los clientes y plataformas ni justifican publicar ya las guías de uso del MCP."
+    ],
+    [
+      "domain:project-source",
+      "/source_1a73487bf4c8bfd46686766b",
+      "旧源分支 `feat/storyforge-external-mcp-20261202` 的提交头仍为 `f19479c5`，另14项未提交涉及原跑团提案/授权接线及桌面更新器等；它与项目分流是不同的工作状态，不自动合并或清理。",
+      "The old source branch `feat/storyforge-external-mcp-20261202` remains at `f19479c5` with 14 uncommitted paths concerning its tabletop proposals/grants, desktop updater and related work. Its state is distinct from the project split; neither is automatically merged or cleaned.",
+      "L’ancienne branche `feat/storyforge-external-mcp-20261202` reste à `f19479c5` avec 14 chemins modifiés sans commit, notamment les propositions et autorisations de jeu de rôle et le programme de mise à jour du client de bureau. Son état est suivi séparément. Aucune des deux branches n’est fusionnée ou nettoyée automatiquement.",
+      "Der alte Quellzweig `feat/storyforge-external-mcp-20261202` steht weiter bei `f19479c5`. Für 14 Pfade stehen Commits aus, unter anderem für Rollenspielvorschläge, Berechtigungen und den Desktop-Updater. Sein Zustand wird getrennt vom Projektzweig erfasst. Es erfolgt keine automatische Zusammenführung oder Bereinigung.",
+      "Il vecchio ramo `feat/storyforge-external-mcp-20261202` resta a `f19479c5`, con 14 percorsi modificati senza commit relativi a proposte e autorizzazioni per il gioco di ruolo, agli aggiornamenti del client desktop e ad altri interventi. Il suo stato è distinto da quello del ramo del progetto. Nessuno dei due viene integrato o ripulito automaticamente.",
+      "La antigua rama `feat/storyforge-external-mcp-20261202` permanece en `f19479c5`, con cambios sin confirmar en 14 rutas correspondientes a propuestas y permisos de rol de mesa, el actualizador de escritorio y otras tareas. Se registra por separado de la rama del proyecto. Ninguna de las dos se fusiona ni se limpia automáticamente."
+    ],
+    [
+      "domain:project-source",
+      "/source_fc4cd1a3a7939653767da99d",
+      "### 国际化：新增语言接线，仍未推送",
+      "### Internationalization: additional bindings, still unpushed",
+      "### Internationalisation en cours de raccordement local",
+      "### Internationalisierung mit weiteren lokalen Anbindungen",
+      "### Internazionalizzazione con nuove integrazioni ancora locali",
+      "### Internacionalización con nuevas conexiones aún locales"
+    ],
+    [
+      "domain:project-source",
+      "/source_7835cfebc4ec05d9b98127d1",
+      "`feat/i18n-implementation-20261127` 核对到 `8c25cad2`；相对上轮提交头新增85个主干不等价非合并补丁，当前共655个。该分支本地后续仍未推送，未找到开放PR。",
+      "`feat/i18n-implementation-20261127` was checked at `8c25cad2`. It adds 85 mainline-unique non-merge patches since the previous head, totaling 655. Local follow-ups remain unpushed, with no open PR found.",
+      "Nous avons examiné `feat/i18n-implementation-20261127` à la révision `8c25cad2`. Depuis le précédent relevé, elle compte 85 correctifs hors fusions de plus que la branche principale, soit 655 au total. Les derniers changements restent locaux et aucune demande de fusion ouverte n’a été trouvée.",
+      "Der geprüfte Stand von `feat/i18n-implementation-20261127` ist `8c25cad2`. Seit der vorigen Prüfung sind 85 weitere Patches ohne Entsprechung im Hauptzweig hinzugekommen, insgesamt 655 ohne Merge-Commits. Die neuesten Änderungen sind noch lokal. Es wurde kein offener Pull Request gefunden.",
+      "Abbiamo verificato `feat/i18n-implementation-20261127` alla revisione `8c25cad2`. Rispetto al rilevamento precedente si aggiungono 85 patch senza equivalenti nel ramo principale, per un totale di 655, escluse le fusioni. Gli ultimi interventi restano locali e non risultano pull request aperte.",
+      "Revisamos `feat/i18n-implementation-20261127` en `8c25cad2`. Desde la revisión anterior se suman 85 parches sin equivalentes en la rama principal, hasta un total de 655 sin contar fusiones. Los últimos cambios siguen en local y no se encontró ninguna solicitud de incorporación abierta."
+    ],
+    [
+      "domain:project-source",
+      "/source_b825c2a885740f3d4b886d58",
+      "源码差异包含共享面板与播放器固定文字、模型/嵌入/评测说明、参数化校验与错误诊断、冻结任务/候选中的语言传递、节点与插件目录、内置文字冒险原文、游戏元信息/选项及运行反馈。另观察到247项未提交（含已暂存）路径，以语言资源为主，也涉及生成器、来源清单、调用方和夹具；不得把这些草稿与已提交范围混为已完成翻译或正式上线。",
+      "Source changes include fixed text in shared panels/players, model/embedding/evaluation explanations, parameterized validation and diagnostics, language handoff in frozen tasks/candidates, node/plugin catalogs, built-in adventure prose, game metadata/choices and runtime feedback. Another 247 uncommitted paths, including staged work, mostly concern language resources, with generators, source manifests, callers and fixtures as well. Drafts and committed work do not establish completed translations or a public launch.",
+      "Les changements portent sur les textes des panneaux et lecteurs communs, les explications sur les modèles, les plongements et l’évaluation, les validations et diagnostics paramétrés, la langue des tâches et propositions figées, les catalogues de nœuds et d’extensions, les récits d’aventure intégrés, les métadonnées, les choix et les retours en cours de jeu. Les 247 autres chemins modifiés sans commit, y compris les fichiers indexés, concernent surtout les ressources linguistiques, les générateurs, les manifestes de sources, les appelants et les données de test. Ces travaux ne prouvent ni l’achèvement des traductions ni leur diffusion publique.",
+      "Die Änderungen umfassen feste Texte in gemeinsamen Bedienfeldern und Playern, Erläuterungen zu Modellen, Embeddings und Auswertungen, parametrisierte Prüfungen und Fehler, die Sprachübergabe bei festgeschriebenen Aufgaben und Vorschlägen, Knoten- und Erweiterungskataloge sowie integrierte Abenteuertexte, Spielmetadaten, Auswahlmöglichkeiten und Laufzeitmeldungen. Weitere 247 Pfade einschließlich vorgemerkter Änderungen betreffen vor allem Sprachressourcen, Generatoren, Quellverzeichnisse, Aufrufer und Testdaten. Entwürfe und Commits belegen weder vollständige Übersetzungen noch eine Veröffentlichung.",
+      "Il codice modifica testi fissi di pannelli e lettori condivisi, spiegazioni su modelli, embedding e valutazioni, verifiche e diagnostica parametrizzate, passaggio della lingua per attività e proposte già fissate, cataloghi di nodi ed estensioni, testi delle avventure integrate, metadati, opzioni e messaggi di gioco. Altri 247 percorsi modificati senza commit, inclusi quelli già nell’indice, riguardano soprattutto risorse linguistiche, generatori, manifesti delle fonti, chiamanti e dati di prova. Bozze e commit non dimostrano il completamento delle traduzioni o la pubblicazione.",
+      "Las diferencias abarcan textos fijos de paneles y reproductores compartidos, explicaciones sobre modelos, representaciones vectoriales y evaluaciones, validaciones y diagnósticos parametrizados, el idioma de las tareas y propuestas ya fijadas, catálogos de nodos y complementos, textos de aventuras integradas, metadatos, opciones y mensajes durante el juego. Hay otras 247 rutas sin confirmar, incluidas las preparadas para el commit. Afectan sobre todo a recursos de idioma, generadores, manifiestos de fuentes, funciones que los usan y datos de prueba. Los borradores y los commits no acreditan la traducción completa ni el lanzamiento público."
+    ],
+    [
+      "domain:project-source",
+      "/source_5e8a20e21fea684efcefa4ef",
+      "现行语言说明仍把完整国际化标为未完成、外语保持未就绪。本次不启用知识库新语言，不以分支统计、翻译格数或已有测试标题宣布全产品多语言验收。",
+      "The branch’s language guide still marks full internationalization incomplete and foreign languages unready. This maintenance does not enable new knowledge-base languages or infer whole-product acceptance from branch statistics, translation cells or test titles.",
+      "Le guide linguistique de la branche indique encore que l’internationalisation est inachevée et que les langues étrangères ne sont pas prêtes. Cette maintenance n’active aucune nouvelle langue de la base de connaissances. Les statistiques des branches, les cellules traduites et les noms des tests ne suffisent pas à valider le produit.",
+      "Der Sprachleitfaden des Zweigs führt die Internationalisierung weiterhin als unvollständig und die Fremdsprachen als noch nicht einsatzbereit. Diese Wartung aktiviert keine weiteren Sprachen der Wissensdatenbank. Aus Zweigstatistiken, übersetzten Tabellenzellen oder Testnamen lässt sich keine Gesamtabnahme ableiten.",
+      "La guida linguistica del ramo indica ancora l’internazionalizzazione come incompleta e le lingue straniere come non pronte. Questa manutenzione non attiva nuove lingue della base di conoscenza. Le statistiche dei rami, le celle tradotte e i nomi dei test non bastano per attestare la validazione dell’intero prodotto.",
+      "La guía de idiomas de la rama sigue indicando que la internacionalización está incompleta y que los idiomas extranjeros aún no están listos. Este mantenimiento no activa idiomas nuevos en la base de conocimientos. Las estadísticas de las ramas, las celdas traducidas y los nombres de las pruebas no bastan para acreditar la validación del producto completo."
+    ],
+    [
+      "domain:project-source",
+      "/source_a9fcef59ebd6a3e4b674bdd6",
+      "### 其余保留状态",
+      "### Other retained state",
+      "### Autres travaux conservés",
+      "### Weitere unveränderte Arbeiten",
+      "### Altri lavori conservati",
+      "### Otros trabajos conservados"
+    ],
+    [
+      "domain:project-source",
+      "/source_a2bb74e1b3fafe371d60bc83",
+      "- `feat/ai-town-development-20261204` 仍为6项未推送实现提交，新增1项 `docs/products/AI-TOWN.md` 未提交方案细化，涉及分步施工、地图白模及验收停点；方案不是这些步骤已实现的证明。\n- 地图[#915](https://github.com/yuanbw2025/storyforge/pull/915)仍是开放草稿；#574仍与已合入跑团消费者去重，#675仅流量归档。其余已记录的AVG布局、原文导入、反馈、私有坐姿素材和旧残留没有新增提交头，本轮按各自范围保留。",
+      "- `feat/ai-town-development-20261204` retains six unpushed implementation commits and now has one uncommitted `docs/products/AI-TOWN.md` refinement covering staged work, map greyboxing and acceptance stops. The plan does not prove those steps are implemented.\n- Map [#915](https://github.com/yuanbw2025/storyforge/pull/915) remains an open draft; #574 is deduplicated against merged tabletop consumers, and #675 only archives traffic. Other recorded AVG layout, original-source import, feedback, private seated-companion assets and historical remnants have no new commit heads and retain their existing scope.",
+      "- `feat/ai-town-development-20261204` conserve six commits locaux et une modification non validée de `docs/products/AI-TOWN.md` sur les étapes, la maquette de carte et les points de validation. Le plan ne prouve pas leur réalisation.\n- La demande [#915](https://github.com/yuanbw2025/storyforge/pull/915) sur la carte reste en brouillon. Les changements de #574 sont déjà comptés avec les fonctions de jeu de rôle intégrées. #675 archive uniquement le trafic. Les autres travaux recensés sur la mise en page AVG, l’import des originaux, les retours, les ressources privées du compagnon assis et les anciens éléments conservent leur dernière révision et leur périmètre.",
+      "- In `feat/ai-town-development-20261204` verbleiben sechs lokale Implementierungscommits und eine noch nicht eingecheckte Änderung an `docs/products/AI-TOWN.md` zu Entwicklungsstufen, Kartenentwurf und Abnahmepunkten. Der Plan belegt keine Umsetzung.\n- Der Kartenentwurf [#915](https://github.com/yuanbw2025/storyforge/pull/915) ist weiterhin offen. #574 wurde mit den bereits integrierten Rollenspielfunktionen abgeglichen und nur einmal gezählt. #675 archiviert ausschließlich Verkehrsstatistiken. Die übrigen Arbeiten zu AVG-Layout, Originalimport, Feedback, privaten Ressourcen der sitzenden Begleitfigur und historischen Restbeständen haben keine neuen Commits und behalten ihren Umfang.",
+      "- `feat/ai-town-development-20261204` conserva sei commit di implementazione non inviati e una modifica senza commit a `docs/products/AI-TOWN.md` sulle fasi di sviluppo, il prototipo della mappa e i punti di verifica. Il piano non attesta che le fasi siano state realizzate.\n- La proposta sulla mappa [#915](https://github.com/yuanbw2025/storyforge/pull/915) resta una bozza aperta. #574 è stata conteggiata una sola volta con le funzioni di gioco di ruolo già integrate. #675 archivia solo il traffico. Gli altri interventi registrati su layout AVG, importazione degli originali, feedback, risorse private del personaggio seduto e residui storici conservano il proprio ambito e non presentano nuovi commit.",
+      "- `feat/ai-town-development-20261204` conserva seis commits de implementación sin enviar y un cambio sin confirmar en `docs/products/AI-TOWN.md` sobre las fases, el prototipo del mapa y los puntos de validación. El plan no acredita la ejecución de esas fases.\n- La solicitud del mapa [#915](https://github.com/yuanbw2025/storyforge/pull/915) sigue abierta como borrador. #574 se ha contado una sola vez con las funciones de rol de mesa ya integradas. #675 solo archiva tráfico. Los demás trabajos registrados sobre el diseño de AVG, la importación de originales, los comentarios, los recursos privados del acompañante sentado y los restos históricos mantienen su alcance y no tienen nuevos commits."
+    ],
+    [
+      "domain:project-source",
+      "/source_56f41a8d0f9a1d191a39d4c4",
+      "本任务只读核对其他工作树，不提交、推送、合并或清理上述开发。正式操作指南继续依据主干；下方保留历史快照。",
+      "Other worktrees were inspected read-only; this maintenance does not commit, push, merge or clean their development. Operating guides continue to follow mainline. Historical snapshots follow.",
+      "Les autres répertoires de travail ont été examinés en lecture seule. Cette maintenance n’y crée aucun commit, n’envoie aucun changement et ne procède à aucune fusion ni suppression. Les guides suivent toujours la branche principale. Les relevés antérieurs figurent ci-dessous.",
+      "Andere Arbeitsverzeichnisse wurden nur gelesen. Dort wurden keine Änderungen eingecheckt, übertragen, zusammengeführt oder bereinigt. Die Bedienungsanleitungen richten sich weiter nach dem Hauptzweig. Es folgen frühere Bestandsaufnahmen.",
+      "Gli altri alberi di lavoro sono stati consultati in sola lettura. Questa manutenzione non vi esegue commit, invii, fusioni o pulizie. Le guide operative continuano a seguire il ramo principale. Seguono le rilevazioni precedenti.",
+      "Los demás árboles de trabajo se consultaron en modo de solo lectura. Este mantenimiento no confirma, envía, fusiona ni elimina cambios en ellos. Las guías de uso siguen la rama principal. A continuación se recogen las revisiones anteriores."
     ]
   ]
 }

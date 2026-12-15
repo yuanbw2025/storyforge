@@ -1,6 +1,38 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="notes-de-developpement-en-attente-de-fusion-et-verification-des-branches" class="project-doc-anchor" aria-hidden="true"></span>Notes de développement en attente de fusion et vérification des branches {#待合并开发记录与分支核对}
 
+## <span id="_13-decembre-·-le-perimetre-du-mcp-du-projet-se-precise-l-internationalisation-reste-en-developpement-local" class="project-doc-anchor" aria-hidden="true"></span>13 décembre · Le périmètre du MCP du projet se précise, l’internationalisation reste en développement local {#_12月13日-项目mcp继续收口-国际化仍为本地开发}
+
+Entre le dernier contrôle réussi `128faf66` et la révision `6925edd5` de la branche principale, nous avons recensé 372 branches locales et 38 répertoires de travail, dont deux en mode détaché. Quatorze contenaient des modifications non validées. Seules les archives du trafic ont rejoint la branche principale. Le catalogue, les points d’entrée et la dernière version stable v4.0.12 restent inchangés. La vérification a porté sur l’ascendance, les correctifs équivalents, les différences nettes, les références distantes et les demandes de fusion ouvertes. Le nombre de commits ne mesure ni les fonctionnalités ni leur validation.
+
+### <span id="le-mcp-du-projet-est-sur-le-depot-distant-et-attend-sa-fusion" class="project-doc-anchor" aria-hidden="true"></span>Le MCP du projet est sur le dépôt distant et attend sa fusion {#项目mcp-已推送-尚未合入}
+
+La branche `feat/storyforge-project-mcp-20261211` est publiée jusqu’à `bf4c972b`. Son répertoire de travail est propre. Cette révision ne figure pas dans l’historique de la branche principale et aucune demande de fusion ouverte n’a été trouvée. Depuis le relevé `5843a821`, elle compte 187 nouveaux commits hors fusions encore à intégrer. Elle reprend l’historique du MCP externe. Les travaux communs ne sont comptés qu’une fois.
+
+Le catalogue, les filtres d’autorisation et le code montrent les changements suivants.
+
+- **Périmètre** — Les autorisations couvrent la bibliothèque, la création, les imports, l’espace de travail et le cycle de vie des œuvres. L’accès dépend des œuvres du projet. La production et l’utilisation des produits interactifs ainsi que l’ancienne passerelle communautaire restent hors périmètre. Les accès natifs et les outils MCP sont vérifiés séparément. Le catalogue plus étendu de l’ancien prototype ne s’applique pas ici.
+- **Mondes et cartes** — Les interfaces couvrent l’arbre des mondes, la modification des cartes procédurales, le zoom et les résumés de l’affichage. L’aperçu narratif dépend aussi du type de produit et de l’autorisation de prévisualisation.
+- **Originaux et sauvegardes** — Collage ou sélection d’un fichier, aperçu natif, découpage en chapitres, détection des doublons, examen et adoption des propositions de fiches, puis création d’adaptations à partir de l’original. L’auteur peut choisir un dossier, confirmer la restauration indépendante de plusieurs sauvegardes JSON complètes et reprendre l’opération interrompue. Le propriétaire de l’œuvre active détermine la portée de la restauration.
+- **Connexion et reprise** — Autorisation locale, configuration du client, recherche d’opérations et reprise après sélection d’un dossier natif. Il s’agit de constats sur la branche. La validation de tous les clients et plateformes reste distincte et les guides officiels du MCP ne sont pas ouverts.
+
+L’ancienne branche `feat/storyforge-external-mcp-20261202` reste à `f19479c5` avec 14 chemins modifiés sans commit, notamment les propositions et autorisations de jeu de rôle et le programme de mise à jour du client de bureau. Son état est suivi séparément. Aucune des deux branches n’est fusionnée ou nettoyée automatiquement.
+
+### <span id="internationalisation-en-cours-de-raccordement-local" class="project-doc-anchor" aria-hidden="true"></span>Internationalisation en cours de raccordement local {#国际化-新增语言接线-仍未推送}
+
+Nous avons examiné `feat/i18n-implementation-20261127` à la révision `8c25cad2`. Depuis le précédent relevé, elle compte 85 correctifs hors fusions de plus que la branche principale, soit 655 au total. Les derniers changements restent locaux et aucune demande de fusion ouverte n’a été trouvée.
+
+Les changements portent sur les textes des panneaux et lecteurs communs, les explications sur les modèles, les plongements et l’évaluation, les validations et diagnostics paramétrés, la langue des tâches et propositions figées, les catalogues de nœuds et d’extensions, les récits d’aventure intégrés, les métadonnées, les choix et les retours en cours de jeu. Les 247 autres chemins modifiés sans commit, y compris les fichiers indexés, concernent surtout les ressources linguistiques, les générateurs, les manifestes de sources, les appelants et les données de test. Ces travaux ne prouvent ni l’achèvement des traductions ni leur diffusion publique.
+
+Le guide linguistique de la branche indique encore que l’internationalisation est inachevée et que les langues étrangères ne sont pas prêtes. Cette maintenance n’active aucune nouvelle langue de la base de connaissances. Les statistiques des branches, les cellules traduites et les noms des tests ne suffisent pas à valider le produit.
+
+### <span id="autres-travaux-conserves" class="project-doc-anchor" aria-hidden="true"></span>Autres travaux conservés {#其余保留状态}
+
+- `feat/ai-town-development-20261204` conserve six commits locaux et une modification non validée de `docs/products/AI-TOWN.md` sur les étapes, la maquette de carte et les points de validation. Le plan ne prouve pas leur réalisation.
+- La demande [#915](https://github.com/yuanbw2025/storyforge/pull/915) sur la carte reste en brouillon. Les changements de #574 sont déjà comptés avec les fonctions de jeu de rôle intégrées. #675 archive uniquement le trafic. Les autres travaux recensés sur la mise en page AVG, l’import des originaux, les retours, les ressources privées du compagnon assis et les anciens éléments conservent leur dernière révision et leur périmètre.
+
+Les autres répertoires de travail ont été examinés en lecture seule. Cette maintenance n’y crée aucun commit, n’envoie aucun changement et ne procède à aucune fusion ni suppression. Les guides suivent toujours la branche principale. Les relevés antérieurs figurent ci-dessous.
+
 ## <span id="_11-decembre-implementation-de-la-ville-routage-mcp-et-suites-locales" class="project-doc-anchor" aria-hidden="true"></span>11 décembre : Implémentation de la ville, routage MCP et suites locales {#_12月11日-小镇实现、mcp分流及本地后续}
 
 Vérifié depuis la ligne de base `7622444d` correctement maintenue jusqu'au tronc `b21280a5`, en énumérant complètement 371 branches locales, 38 espaces de travail (dont 2 détachés) et 14 avec un état non validé. Dédoublonnage effectué par ascendance, patch stable, diff net de fichiers, accessibilité distante et PR ouvertes. Consultez le [journal des mises à jour](/fr/updates/changelog) pour les nouveaux rappels de modèle et correctifs de dépendances de compilation sur le tronc ; le dernier paquet stable reste v4.0.12. Voici des instantanés de développement hors tronc ; le nombre d'engagements ne représente pas le nombre de fonctionnalités ou d'acceptations.
