@@ -28,7 +28,8 @@ function retain(auth: McpAuthorization, identity: string, grant: Review) {
   }
   for (const [key, saved] of local) if (saved.until <= Date.now() || (saved.identity === identity && saved.grant.kind === grant.kind)) local.delete(key)
   const ticket = crypto.randomUUID()
-  const until = Math.min(Date.now() + 10 * 60_000, auth.expiresAt)
+  const reviewDeadline = Date.now() + 10 * 60_000
+  const until = auth.expiresAt === null ? reviewDeadline : Math.min(reviewDeadline, auth.expiresAt)
   local.set(ticket, { identity, until, grant })
   return { ticket, until }
 }

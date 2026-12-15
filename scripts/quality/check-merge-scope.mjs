@@ -23,9 +23,13 @@ function run(command, args) {
 }
 
 /** @param {string[]} args */
-function names(args) {
+function gitText(args) {
   return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
-    .split('\0').filter(Boolean)
+}
+
+/** @param {string[]} args */
+function names(args) {
+  return gitText(args).split('\0').filter(Boolean)
 }
 
 /** @param {string} path */
@@ -206,7 +210,7 @@ async function main() {
     /** @type {Map<string, Set<string>>} */
     const stable = new Map()
     for (const file of checks.related.filter(f => app.test(f) && priorPaths.has(f) && existsSync(f))) {
-      const before = execFileSync('git', ['show', sha + ':' + file], { encoding: 'utf8' })
+      const before = gitText(['show', sha + ':' + file])
       const after = readFileSync(file, 'utf8')
       if (file === databaseSchema) additiveSchema = additiveStoreChange(before, after)
       stable.set(file, unchangedFunctions(file, before, after,

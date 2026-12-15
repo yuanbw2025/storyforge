@@ -305,7 +305,7 @@ MCP 作品库可以查找作者自己的长篇、短篇、改编、漫剧、独�
 - **VS Code 中的 Copilot Global** 使用 **复制 Copilot Global 配置**，将 `mcpServers.storyforge` 合并到 Copilot 的个人 `mcp-config.json`。默认目录是 `~/.copilot/`。 [VS Code 配置说明](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)
 - **其他 MCP 客户端** 使用 **复制 MCP JSON**，按该客户端的用户配置格式登记 stdio 命令。
 
-配置含一小时有效的本机访问凭证。请放在客户端的用户设置中。关闭授权窗口、撤销连接或更换账户后，需要重新授权。GitHub 的 Source code ZIP 和 Git clone 使用相同的 `npm ci` 与 `npm run dev` 入口。
+配置含本机访问凭证，请只放在客户端的用户设置中。保持授权窗口打开并在线，连接没有固定时限。关闭授权窗口、撤销连接或更换账户后，需要重新授权。GitHub 的 Source code ZIP 和 Git clone 使用相同的 `npm ci` 与 `npm run dev` 入口。
 
 如果提交后没有收到操作 ID，用 `storyforge_operation_find` 传入原调用的完整工具名（`toolName`）和原请求键（`originalRequestKey`），即可在原授权范围内读取现有操作。工坊换版后，可用原工具名找回旧回执。
 

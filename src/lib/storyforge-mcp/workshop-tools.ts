@@ -178,13 +178,19 @@ export async function recoverMcpExtensionToolOperation(auth: McpAuthorization, o
   return stateFromRun(run, owner)
 }
 
+function workshopWaitSignal(auth: McpAuthorization, waitSignal?: AbortSignal) {
+  const signals = [auth.signal]
+  if (waitSignal) signals.push(waitSignal)
+  if (auth.expiresAt !== null) signals.push(AbortSignal.timeout(Math.max(1, auth.expiresAt - Date.now())))
+  return signals.length === 1 ? auth.signal : AbortSignal.any(signals)
+}
+
 export async function startMcpExtensionTool(auth: McpAuthorization, input: Start, approved: StartReview, operation: Operation,
   token?: string, waitSignal?: AbortSignal): Promise<McpResult> {
   const current = await currentTool(auth, input)
   if (current.preview.hash !== approved.callHash) throw changedTool()
   const actorKey = await extensionActorKey()
-  const expiry = AbortSignal.timeout(Math.max(1, auth.expiresAt - Date.now()))
-  const signal = AbortSignal.any(waitSignal ? [auth.signal, expiry, waitSignal] : [auth.signal, expiry])
+  const signal = workshopWaitSignal(auth, waitSignal)
   try {
     signal.throwIfAborted()
     await runReviewedExtensionTool(current.request, approved.callHash, { token, signal }, {
@@ -231,8 +237,7 @@ export async function changeMcpExtensionToolTask(auth: McpAuthorization, input: 
   token?: string, waitSignal?: AbortSignal): Promise<McpResult> {
   const run = await reviewedRun(auth, input, approved)
   const connector = await currentRemoteTask(auth, input, run)
-  const expiry = AbortSignal.timeout(Math.max(1, auth.expiresAt - Date.now()))
-  const signal = AbortSignal.any(waitSignal ? [auth.signal, expiry, waitSignal] : [auth.signal, expiry])
+  const signal = workshopWaitSignal(auth, waitSignal)
   try {
     signal.throwIfAborted()
     const connection = await connectExtensionMcp(connector, { token, signal })

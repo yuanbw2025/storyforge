@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { McpApplication } from '../../src/lib/storyforge-mcp/application'
 import { McpAuthorWindow } from '../../src/lib/storyforge-mcp/author-window'
-import { assertMcpAuthorization, prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
+import { assertMcpAuthorization, onMcpAuthorizationEnd, prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
 import { readMcpReceipt, updateMcpReceipt } from '../../src/lib/storyforge-mcp/receipts'
 import { workspaceReceiptOutsideScope } from '../../src/lib/storyforge-mcp/workspace-receipt-scope'
 import { BUILTIN_WORKSPACE_UIDS } from '../../src/lib/workspace/builtin-identity'
@@ -23,6 +23,27 @@ describe('MCP project receipt ownership', () => {
     expect(workspaceReceiptOutsideScope({ ...folder, nativeBackupFolder: {
       originalOperationId: 'original', entries: [], committedWorkspaceUids: [reserved],
     } })).toBe(true)
+  })
+
+  it('keeps an active window authorized until revocation, while honoring legacy deadlines and account changes', async () => {
+    const controller = new AbortController()
+    const auth = { ...await prepareMcpGrant('library'), expiresAt: null, signal: controller.signal }
+    const stop = vi.fn()
+    vi.useFakeTimers()
+    const release = onMcpAuthorizationEnd(auth, stop)
+    try {
+      vi.advanceTimersByTime(24 * 60 * 60_000)
+      expect(stop).not.toHaveBeenCalled()
+      expect(() => assertMcpAuthorization(auth)).not.toThrow()
+      expect(() => assertMcpAuthorization({ ...auth, accountSession: 'different-account' })).toThrow()
+      expect(() => assertMcpAuthorization({ ...auth, expiresAt: Date.now() })).toThrow()
+      controller.abort()
+      expect(stop).toHaveBeenCalledTimes(1)
+      expect(() => assertMcpAuthorization(auth)).toThrow()
+    } finally {
+      release()
+      vi.useRealTimers()
+    }
   })
 
   it('checks the workspace identity of old grants before using a lifecycle or author action', async () => {

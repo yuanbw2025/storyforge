@@ -11,14 +11,14 @@ interface StdioLaunch {
 interface LocalMcpWindowConnection {
   browserToken: string
   accessToken: string
-  expiresAt: number
+  expiresAt: number | null
   endpoint: string
   launch: StdioLaunch
 }
 
 interface RemoteMcpWindowConnection {
   browserToken: string
-  expiresAt: number
+  expiresAt: number | null
   remoteUrl: string
 }
 
@@ -76,6 +76,12 @@ async function hostRequest(message: McpWindowMessage, signal?: AbortSignal, conn
   return value
 }
 
+// New hosts explicitly bind the grant to the live window. Older hosts can
+// still return a finite deadline. A missing field is never an unbounded grant.
+function validGrantExpiry(value: unknown): value is number | null {
+  return value === null || (typeof value === 'number' && Number.isSafeInteger(value) && value > Date.now())
+}
+
 export async function openMcpWindow(scope: McpGrantScope, product?: string, pairing?: McpRemotePairing, narrativePreview = false): Promise<McpWindowConnection> {
   const grant = { scope, product, ...(narrativePreview && { narrativePreview }) }
   if (pairing) {
@@ -90,13 +96,15 @@ export async function openMcpWindow(scope: McpGrantScope, product?: string, pair
     const result = await requestRemoteWindow(resource.href, { operation: 'open', input: { ...grant, pairingCode: pairing.code } })
     const window = result as Partial<RemoteMcpWindowConnection> | null
     if (window?.remoteUrl !== resource.href || typeof window.browserToken !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(window.browserToken)
-      || typeof window.expiresAt !== 'number' || !Number.isSafeInteger(window.expiresAt) || window.expiresAt <= Date.now()) {
+      || !validGrantExpiry(window.expiresAt)) {
       throw Error('Invalid StoryForge MCP pairing response.')
     }
     return { remoteUrl: resource.href, browserToken: window.browserToken, expiresAt: window.expiresAt }
   }
   if (!canConnectStoryForgeMcp()) throw Error('StoryForge MCP connection is unavailable.')
-  return await hostRequest({ operation: 'open', input: grant }) as LocalMcpWindowConnection
+  const connection = await hostRequest({ operation: 'open', input: grant }) as LocalMcpWindowConnection
+  if (!validGrantExpiry(connection?.expiresAt)) throw Error('Invalid StoryForge MCP window authorization.')
+  return connection
 }
 
 export async function receiveMcpDelivery(connection: McpWindowConnection, signal: AbortSignal): Promise<McpDelivery | null> {

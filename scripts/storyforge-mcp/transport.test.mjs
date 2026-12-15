@@ -328,7 +328,38 @@ test('modern and legacy stdio clients receive the authorized Workshop tool chang
   assert.throws(() => broker.watchWorkshop(grant.accessToken, 2), { status: 403 })
 })
 
-test('expired sessions and unrelated window owners cannot receive a pending operation', async () => {
+test('the same live window grant carries a map request across one hour and remains revocable', async t => {
+  let now = 0
+  const broker = createStoryForgeMcpBroker({ now: () => now })
+  t.after(() => broker.close())
+  const owner = 'author-window'
+  const grant = broker.open(owner, 'workspace-author', 'independent.longform')
+  assert.equal(grant.expiresAt, null)
+  const hour = 60 * 60_000
+  // Advance the broker clock while only the window reports its presence.
+  function keepWindowAlive(/** @type {number} */ through) {
+    while (now < through) {
+      now = Math.min(now + 30_000, through)
+      broker.assertBrowserScope(grant.browserToken, owner, 'workspace-author')
+    }
+  }
+  keepWindowAlive(hour - 1_000)
+  const call = broker.invoke(grant.accessToken, 'storyforge_world_map_get', {})
+  const delivery = await broker.receive(grant.browserToken, owner)
+  assert.ok(delivery)
+  now += 2_000
+  const result = { state: 'available', result: { nodes: [] } }
+  assert.equal(broker.reply(grant.browserToken, owner, { deliveryId: delivery.deliveryId, result }), true)
+  assert.deepEqual(await call, result)
+  keepWindowAlive(24 * hour)
+  assert.equal(broker.discover(grant.accessToken).scope, 'workspace-author')
+  const waiting = broker.watchWorkshop(grant.accessToken, 0)
+  broker.revoke(grant.browserToken, owner)
+  assert.deepEqual(await waiting, { state: 'not_available' })
+  assert.throws(() => broker.getScope(grant.accessToken), { status: 403 })
+})
+
+test('client traffic cannot keep a lost window alive or move its operation to another owner', async () => {
   let now = 1234
   const broker = createStoryForgeMcpBroker({ now: () => now })
   const grant = broker.open('author-origin', 'project-import')
@@ -337,7 +368,9 @@ test('expired sessions and unrelated window owners cannot receive a pending oper
   const owned = await broker.receive(grant.browserToken, 'author-origin')
   assert.ok(owned)
   assert.equal(owned.name, 'storyforge_project_import_backup')
-  now = grant.expiresAt
+  now += 30_000
+  assert.equal(broker.getScope(grant.accessToken), 'project-import')
+  now += 16_000
   assert.throws(() => broker.getScope(grant.accessToken), { status: 403 })
   const revoked = await call
   assert.ok('state' in revoked)
