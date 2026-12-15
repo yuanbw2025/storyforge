@@ -5,6 +5,20 @@ import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { isProjectMcpTool, listMcpTools, MCP_GRANT_SCOPES, parseMcpTool } from './catalog.mjs'
 
+const workspaceGrants = /** @type {const} */ (['workspace-read', 'workspace-author'])
+const workspaceAndLifecycle = /** @type {const} */ ([...workspaceGrants, 'workspace-lifecycle'])
+
+// Negative cases probe constructed names which may not exist in the fixed registry.
+/**
+ * @param {import('./catalog.mjs').McpGrantScope} grant
+ * @param {string | undefined} product
+ * @param {boolean} [preview]
+ * @returns {string[]}
+ */
+function toolNames(grant, product, preview) {
+  return listMcpTools(grant, product, preview).map(tool => tool.name)
+}
+
 /** @param {string} relativePath */
 function parseSource(relativePath) {
   const path = fileURLToPath(new URL(relativePath, import.meta.url))
@@ -51,7 +65,7 @@ test('project MCP scenarios use authored data and keep bundled packages out of t
   const scenarios = readFileSync(new URL('../../tests/e2e/storyforge-mcp.spec.ts', import.meta.url), 'utf8')
   // A fresh project ID alone does not make an installed showcase an author fixture.
   assert.doesNotMatch(scenarios, /(?:src\/content\/|helpers\/(?:text-open-world-vnext-fixture|text-open-world-creator-release|sfqa105-creator-source-refs)\b)/)
-  const names = listMcpTools('workspace-author', 'world-engine').map(tool => tool.name)
+  const names = toolNames('workspace-author', 'world-engine')
   for (const suffix of ['creator_quality', 'creator_media_stage', 'creator_publish', 'creator_edit_target', 'player_saves', 'player_migration_preview']) {
     assert.ok(names.includes('storyforge_open_world_' + suffix), suffix)
   }
@@ -62,26 +76,29 @@ test('chat history edits require the author grant and disallow replacement text 
   const write = ['message_change', 'edit_apply', 'edit_run_decide']
   for (const product of ['upper.character-interaction', 'world-engine', 'upper.ai-town', 'independent.longform']) {
     const supported = product === 'upper.character-interaction' || product === 'world-engine'
-    for (const grant of ['workspace-author', 'workspace-read']) {
-      const names = new Set(listMcpTools(grant, product).map(t => t.name))
+    for (const grant of workspaceGrants) {
+      const names = new Set(toolNames(grant, product))
       for (const key of [...read, ...write]) {
         assert.equal(names.has('storyforge_chat_player_' + key), supported && (read.includes(key) || grant === 'workspace-author'))
       }
     }
   }
+  /** @param {unknown} action */
   const parse = action => parseMcpTool('workspace-author', 'storyforge_chat_player_message_change', { requestKey: 'protected-continuation',
     sessionId: 1, baseSequence: 2, baseStateHash: 'a'.repeat(64), planHash: 'b'.repeat(64), action }, 'upper.character-interaction')
   const action = { kind: 'continue', messageId: 'message:original' }
   assert.equal(parse(action).ok, true)
-  assert.equal(parse({ ...action, text: 'override' }).state, 'invalid_input')
+  const rejected = parse({ ...action, text: 'override' })
+  assert.equal(rejected.ok, false)
+  assert.equal(rejected.state, 'invalid_input')
 })
 
 test('native visual revision, evidence and chat inspection keep their exact grants', () => {
   const reads = ['avg_revision_read', 'avg_revision_get', 'avg_authoring_reference_read', 'avg_authoring_reference_list', 'avg_authoring_visual_history_read',
     'chat_player_run_progress', 'chat_player_narrative_context_read', 'chat_player_narrative_context_list', 'open_world_creator_tracks', 'open_world_creator_tracks_read']
   for (const product of ['upper.avg', 'world-engine', 'independent.longform', 'independent.shortform', 'upper.character-interaction', 'upper.ai-town']) {
-    const reader = new Set(listMcpTools('workspace-read', product).map(t => t.name))
-    const author = new Set(listMcpTools('workspace-author', product).map(t => t.name))
+    const reader = new Set(toolNames('workspace-read', product))
+    const author = new Set(toolNames('workspace-author', product))
     const legacy = ['upper.avg', 'world-engine', 'independent.longform', 'independent.shortform'].includes(product)
     for (const name of reads) {
       const present = name.startsWith('avg_revision_') ? legacy : name.startsWith('avg_') ? product === 'upper.avg'
@@ -94,6 +111,7 @@ test('native visual revision, evidence and chat inspection keep their exact gran
       assert.equal(author.has('storyforge_' + name), name.startsWith('avg_revision') ? legacy : product === 'upper.avg')
     }
   }
+  /** @param {unknown} change */
   const save = change => parseMcpTool('workspace-author', 'storyforge_avg_revision_save',
     { requestKey: 'check-avg-untrusted-editor', expectedRevision: 'a'.repeat(64), productionId: 1, change }, 'upper.avg')
   assert.equal(save({ beats: [] }).ok, true)
@@ -112,7 +130,9 @@ test('a historical novel can inspect its own open world records without a produc
     }
     for (const suffix of ['creator_start', 'creator_run', 'creator_edit_control', 'creator_edit_generate', 'creator_quality_change',
       'creator_publish', 'creator_visual_confirm', 'player_fork', 'player_action', 'player_model_start']) {
-      assert.equal(parseMcpTool('workspace-author', 'storyforge_open_world_' + suffix, {}, product).state, 'not_available')
+      const rejected = parseMcpTool('workspace-author', 'storyforge_open_world_' + suffix, {}, product)
+      assert.equal(rejected.ok, false)
+      assert.equal(rejected.state, 'not_available')
     }
   }
 })
@@ -121,8 +141,8 @@ test('existing tabletop productions can recover originals and edit drafts in the
   const reads = ['original_options', 'original_query', 'original_read', 'revision_options', 'revision_source', 'revision_preview']
   const writes = ['original_retain', 'original_book', 'revision_apply']
   for (const product of ['world-engine', 'upper.ttrpg', 'independent.longform', 'upper.avg', 'upper.character-interaction']) {
-    for (const grant of ['workspace-read', 'workspace-author', 'workspace-lifecycle']) {
-      const names = new Set(listMcpTools(grant, product).map(tool => tool.name))
+    for (const grant of workspaceAndLifecycle) {
+      const names = new Set(toolNames(grant, product))
       for (const action of [...reads, ...writes]) {
         const allowed = ['world-engine', 'upper.ttrpg'].includes(product)
           && (grant === 'workspace-author' || (grant === 'workspace-read' && reads.includes(action)))
@@ -138,8 +158,8 @@ test('review, planning and diagnostics keep the native author and project bounda
   const avgRead = ['avg_authoring_consult_get', 'avg_authoring_consult_read']
   const avgWrite = ['avg_authoring_consult_generate', 'avg_authoring_consult_adopt', 'avg_authoring_consult_archive', 'avg_authoring_image_draft']
   for (const product of ['independent.longform', 'world-engine', 'independent.shortform', 'upper.avg', 'upper.ttrpg', 'upper.ai-town']) {
-    for (const grant of ['workspace-read', 'workspace-author', 'workspace-lifecycle']) {
-      const names = new Set(listMcpTools(grant, product).map(tool => tool.name))
+    for (const grant of workspaceAndLifecycle) {
+      const names = new Set(toolNames(grant, product))
       const canWrite = grant === 'workspace-author'
       const canRead = canWrite || grant === 'workspace-read'
       for (const name of chapterTools) assert.equal(names.has('storyforge_' + name), canWrite && ['independent.longform', 'world-engine'].includes(product))
@@ -179,7 +199,7 @@ test('version actions are offered only in their native project types', () => {
   const worldVersion = name => name.startsWith('storyforge_world_release_') || name.startsWith('storyforge_world_source_')
   /** @param {string} name */
   const workVersion = name => name.startsWith('storyforge_work_release_')
-  for (const scope of ['workspace-read', 'workspace-author']) {
+  for (const scope of workspaceGrants) {
     const full = listMcpTools(scope).map(tool => tool.name)
     const world = listMcpTools(scope, 'world-engine').map(tool => tool.name)
     assert.deepEqual(world.filter(worldVersion), full.filter(worldVersion))
@@ -221,7 +241,7 @@ test('narrative compilation requires an independent World preview grant', () => 
   for (const product of ['world-engine', 'independent.longform', 'independent.shortform', undefined]) {
     for (const scope of MCP_GRANT_SCOPES) {
       for (const preview of [false, true]) {
-        const names = listMcpTools(scope, product, preview).map(item => item.name)
+        const names = toolNames(scope, product, preview)
         for (const [name, args] of Object.entries(actions)) {
           const allowed = preview && product === 'world-engine' && (scope === 'workspace-author'
             || scope === 'workspace-read' && ['preview', 'list', 'get', 'read'].includes(name))
@@ -243,7 +263,7 @@ test('narrative World projection tools are only available with an independent Wo
   for (const product of ['world-engine', 'independent.longform', 'independent.shortform', 'upper.character-interaction', undefined]) {
     for (const scope of MCP_GRANT_SCOPES) {
       for (const preview of [false, true]) {
-        const names = listMcpTools(scope, product, preview).map(item => item.name)
+        const names = toolNames(scope, product, preview)
         const allowed = preview && product === 'world-engine' && (scope === 'workspace-author' || scope === 'workspace-read')
         for (const [name, args] of Object.entries(tools)) {
           assert.equal(names.includes(name), allowed)
@@ -398,7 +418,7 @@ test('world group suggestions and expansion follow the native project author sco
     for (const grant of MCP_GRANT_SCOPES) {
       const readAllowed = nativeProjects.includes(product) && ['workspace-read', 'workspace-author'].includes(grant)
       const writeAllowed = nativeProjects.includes(product) && grant === 'workspace-author'
-      const names = new Set(listMcpTools(grant, product).map(tool => tool.name))
+      const names = new Set(toolNames(grant, product))
       for (const name of readTools) assert.equal(names.has(name), readAllowed, name)
       for (const name of writeTools) assert.equal(names.has(name), writeAllowed, name)
       assert.equal(parseMcpTool(grant, readTools[1], { target: { kind: 'expand', worldGroupId: 2 } }, product).ok, readAllowed)
