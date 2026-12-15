@@ -124,9 +124,9 @@ export function nativeMcpReadmeSections(zh, en) {
     return {start, end, body, digest}
   }
   const original = section(zh, '### 从 Codex 或 IDE 连接 StoryForge\n', '### 第一次接入 AI\n',
-    '9a23a3ec1587902e2dd9900208bebdac58283dfe3c141c5ac4e3c367c50b5156')
+    '0c8d6dee7552c8c763b594676edfa200f1e9fbb00f9375c1f0c09d2976482ef8')
   const english = section(en, '### Connect Codex or an IDE to StoryForge\n', anchor,
-    '4903c28d2d25e088b4a34cac4b3d6092e29d20b062903825e124d150ff86a4cd')
+    'dee665e2fa3098124c18ab47c32b0e1354fac429f3c18055461edf69a3e0396a')
   return {original, english, anchor}
 }
 

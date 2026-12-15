@@ -2,7 +2,6 @@ import { randomBytes } from 'node:crypto'
 import { isMcpProjectProduct, MCP_GRANT_SCOPES } from './catalog.mjs'
 import { allowsMcpWorkshopTools, parseMcpWorkshopToolChunk, WORKSHOP_TOOL_CHUNK_SIZE } from './workshop-tools.mjs'
 
-export const MCP_GRANT_DURATION_MS = 60 * 60 * 1000
 const POLL_WAIT_MS = 15_000
 const PRESENCE_MS = 45_000
 const MAX_SESSIONS = 16
@@ -19,7 +18,7 @@ const unavailable = () => ({ state: 'application_unavailable', message: 'The aut
 /** @typedef {{sequence: number, tools: WorkshopTool[]}} CatalogDraft */
 /** @typedef {{workshopRevision: number} | {state: 'not_available'}} WorkshopUpdate */
 /** @typedef {{owner: WindowOwner, scope: McpGrantScope, product?: string, narrativePreview?: true, browserToken: string, accessToken: string,
- * expiresAt: number, lastSeen: number, calls: Map<string, Call>, poll: ((request: Delivery | null) => void) | null,
+ * lastSeen: number, calls: Map<string, Call>, poll: ((request: Delivery | null) => void) | null,
  * workshopTools: WorkshopTool[], workshopRevision: number, catalogSequence: number, catalogDraft?: CatalogDraft,
  * workshopWatchers: Set<(value: WorkshopUpdate) => void>}} Session */
 
@@ -53,7 +52,7 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
 
   function prune() {
     for (const session of sessions.values()) {
-      if (session.expiresAt <= now() || session.lastSeen + PRESENCE_MS < now()) end(session)
+      if (session.lastSeen + PRESENCE_MS < now()) end(session)
     }
   }
 
@@ -117,7 +116,6 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
         ...(narrativePreview === true && { narrativePreview: /** @type {const} */ (true) }),
         browserToken: newToken(),
         accessToken: newToken(),
-        expiresAt: now() + MCP_GRANT_DURATION_MS,
         lastSeen: now(),
         calls: new Map(),
         poll: null,
@@ -128,8 +126,9 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
       }
       sessions.set(session.browserToken, session)
       access.set(session.accessToken, session)
-      const { browserToken, accessToken, expiresAt } = session
-      return { browserToken, accessToken, expiresAt }
+      // Only the author window can renew presence. Client calls cannot keep a closed window alive.
+      const { browserToken, accessToken } = session
+      return { browserToken, accessToken, expiresAt: null }
     },
     /** @param {string | undefined} token @param {WindowOwner} owner @param {AbortSignal} [signal] */
     receive(token, owner, signal) {
@@ -242,7 +241,7 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
           resolve(value)
         }
         const abort = () => finish({ state: 'not_available' })
-        const timeout = Math.max(0, Math.min(POLL_WAIT_MS, session.expiresAt - now(), session.lastSeen + PRESENCE_MS + 1 - now()))
+        const timeout = Math.max(0, Math.min(POLL_WAIT_MS, session.lastSeen + PRESENCE_MS + 1 - now()))
         const timer = setTimeout(() => {
           prune()
           if (session.workshopWatchers.has(finish)) finish({ workshopRevision: session.workshopRevision })

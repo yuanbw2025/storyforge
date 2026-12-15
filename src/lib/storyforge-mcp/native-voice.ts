@@ -1,5 +1,5 @@
 import type { VoiceObserver, VoiceOutcome, VoiceSession } from '../longform-voice/session'
-import { assertMcpAuthorization, McpActionError, type McpAuthorization } from './authorization'
+import { assertMcpAuthorization, McpActionError, onMcpAuthorizationEnd, type McpAuthorization } from './authorization'
 
 const instances = new WeakMap<object, string>()
 
@@ -24,12 +24,8 @@ export function observeMcpVoice<T extends Record<string, unknown>>(auth: McpAuth
   let settle!: VoiceObserver
   const settled = new Promise<VoiceOutcome>(resolve => { settle = resolve })
   const stop = () => session.cancelObserved(settle)
-  const expiry = setTimeout(stop, Math.max(0, auth.expiresAt - Date.now()))
-  auth.signal.addEventListener('abort', stop, { once: true })
-  const done = settled.finally(() => {
-    clearTimeout(expiry)
-    auth.signal.removeEventListener('abort', stop)
-  })
+  const release = onMcpAuthorizationEnd(auth, stop)
+  const done = settled.finally(release)
   const fail = () => { settle({ kind: 'failed' }); stop() }
   try {
     const beginning = start(settle)

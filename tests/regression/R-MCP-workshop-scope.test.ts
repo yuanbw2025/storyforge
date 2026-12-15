@@ -31,8 +31,7 @@ it('rolls back the profile, contract, initial data and native event if authority
   zip.file('manifest.json', JSON.stringify(manifest))
   const pkg = await installPackage(await zip.generateAsync({ type: 'arraybuffer' }))
   const controller = new AbortController()
-  const expiresAt = Date.now() + 60_000
-  const auth = { ...await prepareMcpGrant('workspace-author', scope.projectId), signal: controller.signal, expiresAt }
+  const auth = { ...await prepareMcpGrant('workspace-author', scope.projectId), signal: controller.signal, expiresAt: null }
   const scopeRead = listMcpExtensionScope(auth, { owner: 'work' })
   await expect(scopeRead).resolves.toMatchObject({ profiles: [] })
   const { revision } = await scopeRead
@@ -41,7 +40,7 @@ it('rolls back the profile, contract, initial data and native event if authority
   const preparation = prepareMcpExtensionChange(auth, request)
   await expect(preparation).resolves.toMatchObject({ review: { kind: 'enable' } })
   const approved = await preparation
-  const operation = { id: 'op_' + crypto.randomUUID(), expiresAt }
+  const operation = { id: 'op_' + crypto.randomUUID(), expiresAt: Date.now() + 60_000 }
   const revoke = () => { controller.abort() }
   db.extensionScopeActionReceipts.hook('creating', revoke)
   try {
@@ -64,6 +63,6 @@ it('rolls back the profile, contract, initial data and native event if authority
   expect(actual.effects).toMatchObject([{ kind: 'enable', pluginId: pkg.pluginId, enabled: true, generation: 1 }])
   expect(await readMcpExtensionChangeReceipt(allowed, 'work', operation.id)).toEqual(actual)
   saveClientAccount({ userId: crypto.randomUUID(), token: 'a'.repeat(43), email: 'author@example.test', verifiedAt: Date.now() })
-  const another = { ...await prepareMcpGrant('workspace-author', scope.projectId), signal: new AbortController().signal, expiresAt }
+  const another = { ...await prepareMcpGrant('workspace-author', scope.projectId), signal: new AbortController().signal, expiresAt: null }
   expect(await readMcpExtensionChangeReceipt(another, 'work', operation.id)).toBeUndefined()
 })

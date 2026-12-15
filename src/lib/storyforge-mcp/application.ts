@@ -1096,7 +1096,7 @@ export class McpApplication {
     if (this.performanceLab) throw new McpActionError('conflict', 'This window already has an active browser performance lab.')
     const host = this.performanceSurface?.getHost()
     if (!host?.isConnected) throw mcpUnavailable()
-    if (Date.now() + reviewed.durationMs >= this.auth.expiresAt) {
+    if (this.auth.expiresAt !== null && Date.now() + reviewed.durationMs >= this.auth.expiresAt) {
       throw new McpActionError('conflict', 'Authorize the StoryForge window again to give the full browser measurement time to finish.')
     }
     const controller = new AbortController()
@@ -11148,7 +11148,7 @@ export class McpApplication {
       const row = await readMcpReceipt(scopeKey, id)
       const direct = issue(error)
       const interruptedOnlineRequest = Boolean((row?.nativeFeedback || row?.nativeCreatorChange || row?.nativeLfgChange || row?.nativeLfgRoom || row?.nativeOnlineRoom)
-        && (this.auth.signal.aborted || this.auth.expiresAt <= Date.now()))
+        && (this.auth.signal.aborted || (this.auth.expiresAt !== null && this.auth.expiresAt <= Date.now())))
       const needVerification = Boolean(row?.nativeProductionId || row?.nativeRuntimeSessionId || row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeBackupFolder || row?.nativeVolumeUid || row?.nativeLongformDraftIntent || row?.nativeOutlineBatch || row?.nativeChapterOpening
         || row?.nativeLibraryOpen
         || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash || row?.nativeAdaptationWorkCode || row?.nativeDocumentSessionId || row?.nativeComicImageRequest
