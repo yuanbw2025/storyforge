@@ -264,6 +264,16 @@ export function projectNativeClientResources(root, messages, catalog, write = fa
   return differences
 }
 
+// Catalog checks run alongside the base-to-HEAD source check and the two
+// packaged resource projections. Discovery candidates stay visible in the
+// report. They never become accepted keys, including when a PR passes.
+export function tableCheckFailed(mode, { missing, differences, unbound, coverage }) {
+  if (mode !== '--check' && mode !== '--check-catalogs') throw Error('Unknown table check')
+  if (missing.length || differences.length || coverage.errors.length || coverage.summary.missingTranslations) return true
+  if (mode === '--check') return !coverage.complete || unbound.length !== 0
+  return unbound.length !== coverage.summary.unresolvedSourceRows
+}
+
 async function main() {
   const mode = process.argv[2] ?? '--check', file = path.join(defaultRoot, 'i18n/translations.json')
   const groups = await discoverCatalogs(defaultRoot)
@@ -275,10 +285,11 @@ async function main() {
     console.log(`Translation table: ${table.rows.length} rows, six language columns`)
     return
   }
-  if (!['--check', '--write', '--write-native', '--check-native'].includes(mode)) throw Error('Use --extract, --refresh, --write, --write-native, --check-native or --check')
+  const checking = mode === '--check' || mode === '--check-catalogs'
+  if (!checking && !['--write', '--write-native', '--check-native'].includes(mode)) throw Error('Use --extract, --refresh, --write, --write-native, --check-native, --check-catalogs or --check')
   const table=read(file)
   let coverage
-  if(mode==='--check'||mode==='--write'){
+  if (checking || mode === '--write') {
     const {projectResourceRows}=await import('./registered-project-copy.mjs')
     const at=process.argv.indexOf('--source-snapshot'),snapshotOutput=at<0?undefined:process.argv[at+1]
     if(at>=0&&!snapshotOutput)throw Error('Missing --source-snapshot output path')
@@ -317,7 +328,7 @@ async function main() {
     if(fs.readFileSync(file,'utf8')!==next)fs.writeFileSync(file,next)
   }
   console.log(JSON.stringify({ rows: table.rows.length, missingTranslations: missing.length, unboundSourceRows: unbound.length, catalogDifferences: differences.length,sourceCoverage:coverage?.summary }))
-  if (mode === '--check' && (missing.length || differences.length || unbound.length || !coverage.complete)) {
+  if (checking && tableCheckFailed(mode, { missing, differences, unbound, coverage })) {
     if (differences.length) console.error('Regenerate runtime catalogs: ' + differences.join(', '))
     if(coverage.errors.length)console.error('Source coverage errors: '+coverage.errors.slice(0,8).join(', '))
     process.exitCode = 1

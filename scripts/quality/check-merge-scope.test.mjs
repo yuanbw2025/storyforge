@@ -482,6 +482,8 @@ test('changed-source regression gate runs on every merge tree and its own contra
   assert.equal(plan(['docs/guides/I18N.md'], present).npm, false)
   const main = readFileSync(new URL('./check-merge-scope.mjs', import.meta.url), 'utf8')
   assert.ok(main.includes("run('node', ['scripts/i18n/check-changed-source.mjs', sha])"))
+  assert.ok(main.includes("run('node', ['scripts/i18n/translation-table.mjs', '--check-catalogs'])"))
+  assert.ok(main.includes("run('node', ['scripts/i18n/project-source-projection.mjs', '--check'])"))
   assert.ok(main.indexOf("run('node', ['scripts/i18n/check-changed-source.mjs', sha])") < main.indexOf('for (const file of checks.js)'))
 })
 

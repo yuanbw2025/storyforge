@@ -3,7 +3,7 @@ import test from 'node:test'
 import {createHash} from 'node:crypto'
 import {inspectSourceCoverage,validateSnapshotScope} from './source-coverage.mjs'
 import {projectResourceRows} from './registered-project-copy.mjs'
-import {LOCALES,catalogsFromTable} from './translation-table.mjs'
+import {LOCALES,catalogsFromTable,tableCheckFailed} from './translation-table.mjs'
 
 const hash='a'.repeat(64),source='项目提示 {p0}',key='/source_'+createHash('sha256').update(source).digest('hex').slice(0,24)
 const table=()=>({version:1,columns:['catalog','key',...LOCALES],rows:[['domain:project-source',key,source,...LOCALES.slice(1).map(l=>'Message '+l+' {p0}')]]})
@@ -28,6 +28,27 @@ test('unused historical table rows survive, while unresolved registered copy sti
   const result=inspectSourceCoverage(input)
   assert.equal(result.summary.unresolvedSourceRows,0);assert.equal(result.summary.unresolvedOccurrences,1)
   assert.ok(result.acceptedSourceKeys.has(key));assert.ok(!result.complete)
+})
+
+test('catalog integrity and full discovery use the same live evidence without accepting pending keys',()=>{
+  const input = fixture()
+  input.files[0].occurrences.push({binding:'requires-review', references:[['domain:project-source', key]]})
+  const check = () => {
+    const coverage = inspectSourceCoverage(input)
+    return { ...catalogsFromTable(input.table, [], coverage.acceptedSourceKeys), differences: [], coverage }
+  }
+  const pending = check()
+  assert.equal(tableCheckFailed('--check-catalogs', pending), false)
+  assert.equal(tableCheckFailed('--check', pending), true)
+  assert.equal(pending.coverage.acceptedSourceKeys.size, 0)
+  assert.equal(pending.coverage.summary.wholeProjectAccepted, false)
+  assert.ok(tableCheckFailed('--check-catalogs', { ...pending, differences: ['core:fr'] }))
+  assert.ok(tableCheckFailed('--check-catalogs', { ...pending, unbound: [] }))
+  input.files[0].occurrences[0].parameterNames = []
+  assert.ok(tableCheckFailed('--check-catalogs', check()))
+  input.files[0].occurrences[0].parameterNames = ['p0']
+  input.table.rows[0][3] = null
+  assert.ok(tableCheckFailed('--check-catalogs', check()))
 })
 
 test('images without text records and language-sensitive rules independently block source completion',()=>{
