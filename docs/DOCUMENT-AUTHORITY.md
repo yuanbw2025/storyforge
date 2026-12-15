@@ -113,6 +113,17 @@
 - `docs/roadmap/internationalization-reference-plugin-manifest.json`
 - `docs/roadmap/internationalization-source-label-manifest.json`
 - `docs/roadmap/internationalization-world-rule-source-manifest.json`
+- `docs/roadmap/internationalization-chat-action-instructions.json`
+- `docs/roadmap/internationalization-fact-predicate-copy-manifest.json`
+- `docs/roadmap/internationalization-native-navigation-manifest.json`
+- `docs/roadmap/internationalization-node-catalog-copy-manifest.json`
+- `docs/roadmap/internationalization-preset-copy-manifest.json`
+- `docs/roadmap/internationalization-provider-model-copy-manifest.json`
+- `docs/roadmap/internationalization-public-media-manifest.json`
+- `docs/roadmap/internationalization-registry-field-captions-manifest.json`
+- `docs/roadmap/internationalization-shared-captions-codex-manifest.json`
+- `docs/roadmap/internationalization-shared-captions-work-manifest.json`
+- `docs/roadmap/internationalization-skill-copy-manifest.json`
 
 - `docs/AI-FUNCTIONS-MANUAL.semantic.md`：生成清单的人工语义注解。
 - `docs/CONSISTENCY-COVERAGE-MAP.md`：Canon 一致性反例状态。
