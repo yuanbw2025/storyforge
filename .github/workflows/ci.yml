@@ -32,6 +32,8 @@ jobs:
           node-version: 24
       - name: Check the PR changes on the merge result
         id: check
+        env:
+          NODE_OPTIONS: --max-old-space-size=6500
         run: node scripts/quality/check-merge-scope.mjs HEAD^1 --ci
       - uses: actions/upload-artifact@v4
         if: steps.check.outputs.shards != '[]'
