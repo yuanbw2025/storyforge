@@ -2667,7 +2667,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(SCREENPLAY_SOURCE_ANALYSIS_CONTEXT_KEYS),
     maxOutputTokens: 12_000,
     writeTargets: [{ table: 'adaptationSourceFacts', fields: ['kind', 'statement', 'subjectKeys', 'sourceUnitKeys', 'confidence'], adoptionExtension: 'adaptation-source-fact-lifecycle' }],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-SCREEN2-professional-pipeline', 'R-COMIC2-professional-pipeline'],
   },
   {
@@ -2687,7 +2687,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(SCREENPLAY_CAUSAL_CONTEXT_KEYS),
     maxOutputTokens: 10_000,
     writeTargets: [{ table: 'adaptationCausalEdges', fields: ['fromFactKey', 'toFactKey', 'relation', 'rationale', 'sourceUnitKeys'], adoptionExtension: 'adaptation-causal-edge-lifecycle' }],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-SCREEN2-professional-pipeline', 'R-COMIC2-professional-pipeline'],
   },
   {
@@ -2707,7 +2707,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(SCREENPLAY_BRIEF_CONTEXT_KEYS),
     maxOutputTokens: 6_000,
     writeTargets: [{ table: 'adaptationProjects', fields: ['brief'] }],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-SCREEN2-professional-pipeline'],
   },
   {
@@ -2727,7 +2727,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(SCREENPLAY_DECISION_CONTEXT_KEYS),
     maxOutputTokens: 10_000,
     writeTargets: [{ table: 'adaptationDecisions', fields: ['action', 'sourceFactKeys', 'targetKeys', 'rationale'], adoptionExtension: 'adaptation-decision-lifecycle' }],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-SCREEN2-professional-pipeline'],
   },
   {
@@ -2747,7 +2747,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(SCREENPLAY_BEAT_CONTEXT_KEYS),
     maxOutputTokens: 12_000,
     writeTargets: [{ table: 'screenplayBeats', fields: ['sectionKey', 'sectionTitle', 'scope', 'episodeNumber', 'order', 'objective', 'conflict', 'turn', 'outcome', 'causalFactKeys', 'decisionKeys', 'sourceUnitKeys', 'estimatedSeconds'], adoptionExtension: 'screenplay-beat-lifecycle' }],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-SCREEN2-professional-pipeline'],
   },
   {
@@ -2767,7 +2767,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(SCREENPLAY_CARD_CONTEXT_KEYS),
     maxOutputTokens: 14_000,
     writeTargets: [{ table: 'screenplaySceneCards', fields: ['beatKey', 'episodeNumber', 'sceneNumber', 'order', 'purpose', 'conflict', 'entryState', 'exitState', 'visibleAction', 'informationReveal', 'sourceUnitKeys', 'estimatedSeconds'], adoptionExtension: 'screenplay-scene-card-lifecycle' }],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-SCREEN2-professional-pipeline'],
   },
   {
@@ -2787,7 +2787,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(SCREENPLAY_DRAFT_CONTEXT_KEYS),
     maxOutputTokens: 14_000,
     writeTargets: [{ table: 'screenplayScenes', fields: ['planSectionKey', 'intExt', 'location', 'timeOfDay', 'summary', 'estimatedSeconds', 'sourceUnitIds', 'blocks'], adoptionExtension: 'screenplay-scene-lifecycle' }],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-SCREEN2-professional-pipeline'],
   },
   {
@@ -2807,7 +2807,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(SCREENPLAY_REVIEW_CONTEXT_KEYS),
     maxOutputTokens: 8_000,
     writeTargets: [{ table: 'screenplayReviewIssues', fields: ['category', 'severity', 'sceneKey', 'blockId', 'evidence', 'problem', 'suggestion', 'sourceUnitKeys'], adoptionExtension: 'screenplay-review-issue-lifecycle' }],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-SCREEN2-professional-pipeline'],
   },
   {
@@ -2827,7 +2827,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(SCREENPLAY_REVIEW_CONTEXT_KEYS),
     maxOutputTokens: 8_000,
     writeTargets: [{ table: 'screenplayReviewIssues', fields: ['category', 'severity', 'sceneKey', 'blockId', 'evidence', 'problem', 'suggestion', 'sourceUnitKeys'], adoptionExtension: 'screenplay-review-issue-lifecycle' }],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-SCREEN2-professional-pipeline'],
   },
   {
@@ -2847,32 +2847,32 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(SCREENPLAY_REWRITE_CONTEXT_KEYS),
     maxOutputTokens: 14_000,
     writeTargets: [{ table: 'screenplayScenes', fields: ['summary', 'blocks'], adoptionExtension: 'screenplay-scene-lifecycle' }],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-SCREEN2-professional-pipeline'],
   },
   {
     version: 1, id: 'comic.adaptation-brief', agentId: 'outline', defaultForAgent: false,
     label: '专业漫画改编 Brief', owner: 'comic-product', promptVersion: 'comic-adaptation-brief-v1', executionMode: 'comic-adaptation-brief', contextTaskKind: 'agent-outline', readToolNames: [],
     contextSourceKeys: COMIC_BRIEF_CONTEXT_KEYS, optionalContextSourceKeys: [], inputPolicy: ADAPTATION_INPUT_POLICY, contextCompression: compressionPolicy(COMIC_BRIEF_CONTEXT_KEYS), maxOutputTokens: 6_000,
-    writeTargets: [{ table: 'adaptationProjects', fields: ['brief'] }], lastVerifiedAt: '2026-10-22', regressionTests: ['R-COMIC2-professional-pipeline'],
+    writeTargets: [{ table: 'adaptationProjects', fields: ['brief'] }], lastVerifiedAt: '2026-12-15', regressionTests: ['R-COMIC2-professional-pipeline'],
   },
   {
     version: 1, id: 'comic.decision-pass', agentId: 'outline', defaultForAgent: false,
     label: '漫画逐项改编决定', owner: 'comic-product', promptVersion: 'comic-decision-pass-v1', executionMode: 'comic-decision-pass', contextTaskKind: 'agent-outline', readToolNames: [],
     contextSourceKeys: COMIC_DECISION_CONTEXT_KEYS, optionalContextSourceKeys: [], inputPolicy: ADAPTATION_INPUT_POLICY, contextCompression: compressionPolicy(COMIC_DECISION_CONTEXT_KEYS), maxOutputTokens: 10_000,
-    writeTargets: [{ table: 'adaptationDecisions', fields: ['action', 'sourceFactKeys', 'targetKeys', 'rationale'], adoptionExtension: 'adaptation-decision-lifecycle' }], lastVerifiedAt: '2026-10-22', regressionTests: ['R-COMIC2-professional-pipeline'],
+    writeTargets: [{ table: 'adaptationDecisions', fields: ['action', 'sourceFactKeys', 'targetKeys', 'rationale'], adoptionExtension: 'adaptation-decision-lifecycle' }], lastVerifiedAt: '2026-12-15', regressionTests: ['R-COMIC2-professional-pipeline'],
   },
   {
     version: 1, id: 'comic.script-adaptation', agentId: 'outline', defaultForAgent: false,
     label: '漫画脚本视觉节拍', owner: 'comic-product', promptVersion: 'comic-script-adaptation-v1', executionMode: 'comic-script-adaptation', contextTaskKind: 'agent-outline', readToolNames: [],
     contextSourceKeys: COMIC_SCRIPT_CONTEXT_KEYS, optionalContextSourceKeys: [], inputPolicy: ADAPTATION_INPUT_POLICY, contextCompression: compressionPolicy(COMIC_SCRIPT_CONTEXT_KEYS), maxOutputTokens: 14_000,
-    writeTargets: [{ table: 'comicScriptBeats', fields: ['sectionKey', 'narrativeFunction', 'visualAction', 'dialogueIntent', 'emotion', 'causalFactKeys', 'decisionKeys', 'sourceUnitKeys'], adoptionExtension: 'comic-script-beat-lifecycle' }], lastVerifiedAt: '2026-10-22', regressionTests: ['R-COMIC2-professional-pipeline'],
+    writeTargets: [{ table: 'comicScriptBeats', fields: ['sectionKey', 'narrativeFunction', 'visualAction', 'dialogueIntent', 'emotion', 'causalFactKeys', 'decisionKeys', 'sourceUnitKeys'], adoptionExtension: 'comic-script-beat-lifecycle' }], lastVerifiedAt: '2026-12-15', regressionTests: ['R-COMIC2-professional-pipeline'],
   },
   {
     version: 1, id: 'comic.page-rhythm', agentId: 'outline', defaultForAgent: false,
     label: '漫画分页与翻页节奏', owner: 'comic-product', promptVersion: 'comic-page-rhythm-v1', executionMode: 'comic-page-rhythm', contextTaskKind: 'agent-outline', readToolNames: [],
     contextSourceKeys: COMIC_PAGE_RHYTHM_CONTEXT_KEYS, optionalContextSourceKeys: [], inputPolicy: ADAPTATION_INPUT_POLICY, contextCompression: compressionPolicy(COMIC_PAGE_RHYTHM_CONTEXT_KEYS), maxOutputTokens: 16_000,
-    writeTargets: [{ table: 'comicPagePlans', fields: ['goal', 'beatKeys', 'endReveal', 'pageTurn'], adoptionExtension: 'comic-page-plan-lifecycle' }], lastVerifiedAt: '2026-10-22', regressionTests: ['R-COMIC2-professional-pipeline'],
+    writeTargets: [{ table: 'comicPagePlans', fields: ['goal', 'beatKeys', 'endReveal', 'pageTurn'], adoptionExtension: 'comic-page-plan-lifecycle' }], lastVerifiedAt: '2026-12-15', regressionTests: ['R-COMIC2-professional-pipeline'],
   },
   {
     version: 1, id: 'comic.panel-plan', agentId: 'outline', defaultForAgent: false,
@@ -2881,7 +2881,7 @@ export const AGENT_SKILLS = [
     writeTargets: [
       { table: 'comicPages', fields: ['pagePlanKey', 'summary'], adoptionExtension: 'comic-page-panel-lifecycle' },
       { table: 'comicPanels', fields: ['frame', 'nextPanelKey', 'shot', 'narrativeFunction', 'moment', 'continuityRefs', 'subjectStates', 'protectedAreas', 'lettering', 'sourceUnitIds'], adoptionExtension: 'comic-panel-lifecycle' },
-    ], lastVerifiedAt: '2026-10-22', regressionTests: ['R-COMIC2-professional-pipeline'],
+    ], lastVerifiedAt: '2026-12-15', regressionTests: ['R-COMIC2-professional-pipeline'],
   },
   {
     version: 1, id: 'comic.visual-bible', agentId: 'outline', defaultForAgent: false,
@@ -2890,79 +2890,79 @@ export const AGENT_SKILLS = [
     writeTargets: [
       { table: 'adaptationProjects', fields: ['visualBible'] },
       { table: 'comicVisualSubjects', fields: ['label', 'design', 'sourceUnitIds'], adoptionExtension: 'comic-visual-subject-lifecycle' },
-    ], lastVerifiedAt: '2026-10-22', regressionTests: ['R-COMIC2-professional-pipeline'],
+    ], lastVerifiedAt: '2026-12-15', regressionTests: ['R-COMIC2-professional-pipeline'],
   },
   {
     version: 1, id: 'comic.image-request', agentId: 'outline', defaultForAgent: false,
     label: '漫画单格图像请求编译', owner: 'comic-product', promptVersion: 'comic-image-request-v1', executionMode: 'comic-image-request', contextTaskKind: 'agent-outline', readToolNames: [],
     contextSourceKeys: COMIC_IMAGE_REQUEST_CONTEXT_KEYS, optionalContextSourceKeys: [], inputPolicy: ADAPTATION_INPUT_POLICY, contextCompression: compressionPolicy(COMIC_IMAGE_REQUEST_CONTEXT_KEYS), maxOutputTokens: 5_000,
-    writeTargets: [{ table: 'comicPanels', fields: ['visualPrompt', 'negativePrompt', 'continuityRefs', 'protectedAreas'], adoptionExtension: 'comic-panel-lifecycle' }], lastVerifiedAt: '2026-10-22', regressionTests: ['R-COMIC2-professional-pipeline'],
+    writeTargets: [{ table: 'comicPanels', fields: ['visualPrompt', 'negativePrompt', 'continuityRefs', 'protectedAreas'], adoptionExtension: 'comic-panel-lifecycle' }], lastVerifiedAt: '2026-12-15', regressionTests: ['R-COMIC2-professional-pipeline'],
   },
   {
     version: 1, id: 'comic.visual-continuity-review', agentId: 'outline', defaultForAgent: false,
     label: '漫画媒资证据与视觉连续性监修', owner: 'comic-product', promptVersion: 'comic-visual-continuity-review-v1', executionMode: 'comic-visual-continuity-review', contextTaskKind: 'agent-outline', readToolNames: [],
     contextSourceKeys: COMIC_REVIEW_CONTEXT_KEYS, optionalContextSourceKeys: [], inputPolicy: ADAPTATION_INPUT_POLICY, contextCompression: compressionPolicy(COMIC_REVIEW_CONTEXT_KEYS), maxOutputTokens: 8_000,
-    writeTargets: [{ table: 'comicReviewIssues', fields: ['category', 'severity', 'pageKey', 'panelKey', 'subjectKey', 'assetKey', 'evidence', 'problem', 'suggestion', 'sourceUnitKeys'], adoptionExtension: 'comic-review-issue-lifecycle' }], lastVerifiedAt: '2026-10-22', regressionTests: ['R-COMIC2-professional-pipeline'],
+    writeTargets: [{ table: 'comicReviewIssues', fields: ['category', 'severity', 'pageKey', 'panelKey', 'subjectKey', 'assetKey', 'evidence', 'problem', 'suggestion', 'sourceUnitKeys'], adoptionExtension: 'comic-review-issue-lifecycle' }], lastVerifiedAt: '2026-12-15', regressionTests: ['R-COMIC2-professional-pipeline'],
   },
   {
     version: 1, id: 'comic.targeted-repair', agentId: 'outline', defaultForAgent: false,
     label: '漫画指定格局部修复编排', owner: 'comic-product', promptVersion: 'comic-targeted-repair-v1', executionMode: 'comic-targeted-repair', contextTaskKind: 'agent-outline', readToolNames: [],
     contextSourceKeys: COMIC_REPAIR_CONTEXT_KEYS, optionalContextSourceKeys: [], inputPolicy: ADAPTATION_INPUT_POLICY, contextCompression: compressionPolicy(COMIC_REPAIR_CONTEXT_KEYS), maxOutputTokens: 6_000,
-    writeTargets: [{ table: 'comicPanels', fields: ['visualPrompt', 'negativePrompt', 'continuityRefs', 'protectedAreas'], adoptionExtension: 'comic-panel-lifecycle' }], lastVerifiedAt: '2026-10-22', regressionTests: ['R-COMIC2-professional-pipeline'],
+    writeTargets: [{ table: 'comicPanels', fields: ['visualPrompt', 'negativePrompt', 'continuityRefs', 'protectedAreas'], adoptionExtension: 'comic-panel-lifecycle' }], lastVerifiedAt: '2026-12-15', regressionTests: ['R-COMIC2-professional-pipeline'],
   },
   {
     version: 1, id: 'comic.page-review', agentId: 'outline', defaultForAgent: false,
     label: '漫画页级叙事与排字审校', owner: 'comic-product', promptVersion: 'comic-page-review-v1', executionMode: 'comic-page-review', contextTaskKind: 'agent-outline', readToolNames: [],
     contextSourceKeys: COMIC_REVIEW_CONTEXT_KEYS, optionalContextSourceKeys: [], inputPolicy: ADAPTATION_INPUT_POLICY, contextCompression: compressionPolicy(COMIC_REVIEW_CONTEXT_KEYS), maxOutputTokens: 8_000,
-    writeTargets: [{ table: 'comicReviewIssues', fields: ['category', 'severity', 'pageKey', 'panelKey', 'subjectKey', 'assetKey', 'evidence', 'problem', 'suggestion', 'sourceUnitKeys'], adoptionExtension: 'comic-review-issue-lifecycle' }], lastVerifiedAt: '2026-10-22', regressionTests: ['R-COMIC2-professional-pipeline'],
+    writeTargets: [{ table: 'comicReviewIssues', fields: ['category', 'severity', 'pageKey', 'panelKey', 'subjectKey', 'assetKey', 'evidence', 'problem', 'suggestion', 'sourceUnitKeys'], adoptionExtension: 'comic-review-issue-lifecycle' }], lastVerifiedAt: '2026-12-15', regressionTests: ['R-COMIC2-professional-pipeline'],
   },
   {
     version: 1, id: 'motion-drama.series-bible', agentId: 'outline', defaultForAgent: false,
     label: '漫剧系列定位与系列圣经', owner: 'motion-drama-product', promptVersion: 'motion-drama-series-bible-v1', executionMode: 'motion-drama-series-bible', contextTaskKind: 'agent-outline', readToolNames: [],
     contextSourceKeys: MOTION_DRAMA_SERIES_CONTEXT_KEYS, optionalContextSourceKeys: [], inputPolicy: ADAPTATION_INPUT_POLICY, contextCompression: compressionPolicy(MOTION_DRAMA_SERIES_CONTEXT_KEYS), maxOutputTokens: 10_000,
-    writeTargets: [{ table: 'motionDramaSeriesBibles', fields: ['bible'], adoptionExtension: 'motion-drama-series-bible-lifecycle' }], lastVerifiedAt: '2026-10-25', regressionTests: ['R-MOTIONDRAMA1-preproduction'],
+    writeTargets: [{ table: 'motionDramaSeriesBibles', fields: ['bible'], adoptionExtension: 'motion-drama-series-bible-lifecycle' }], lastVerifiedAt: '2026-12-15', regressionTests: ['R-MOTIONDRAMA1-preproduction'],
   },
   {
     version: 1, id: 'motion-drama.asset-bible', agentId: 'outline', defaultForAgent: false,
     label: '漫剧角色服装场景道具与声音物料', owner: 'motion-drama-product', promptVersion: 'motion-drama-asset-bible-v1', executionMode: 'motion-drama-asset-bible', contextTaskKind: 'agent-outline', readToolNames: [],
     contextSourceKeys: MOTION_DRAMA_EPISODE_CONTEXT_KEYS, optionalContextSourceKeys: [], inputPolicy: ADAPTATION_INPUT_POLICY, contextCompression: compressionPolicy(MOTION_DRAMA_EPISODE_CONTEXT_KEYS), maxOutputTokens: 16_000,
-    writeTargets: [{ table: 'motionDramaAssetSubjects', fields: ['kind', 'label', 'identity', 'appearance', 'palette', 'materials', 'continuityLocks', 'prohibitedChanges', 'basePrompt', 'negativePrompt', 'referenceBrief', 'sourceUnitKeys'], adoptionExtension: 'motion-drama-asset-subject-lifecycle' }], lastVerifiedAt: '2026-10-25', regressionTests: ['R-MOTIONDRAMA1-preproduction'],
+    writeTargets: [{ table: 'motionDramaAssetSubjects', fields: ['kind', 'label', 'identity', 'appearance', 'palette', 'materials', 'continuityLocks', 'prohibitedChanges', 'basePrompt', 'negativePrompt', 'referenceBrief', 'sourceUnitKeys'], adoptionExtension: 'motion-drama-asset-subject-lifecycle' }], lastVerifiedAt: '2026-12-15', regressionTests: ['R-MOTIONDRAMA1-preproduction'],
   },
   {
     version: 1, id: 'motion-drama.episode-outline', agentId: 'outline', defaultForAgent: false,
     label: '漫剧逐集集纲与节拍', owner: 'motion-drama-product', promptVersion: 'motion-drama-episode-outline-v1', executionMode: 'motion-drama-episode-outline', contextTaskKind: 'agent-outline', readToolNames: [],
     contextSourceKeys: MOTION_DRAMA_EPISODE_CONTEXT_KEYS, optionalContextSourceKeys: [], inputPolicy: ADAPTATION_INPUT_POLICY, contextCompression: compressionPolicy(MOTION_DRAMA_EPISODE_CONTEXT_KEYS), maxOutputTokens: 10_000,
-    writeTargets: [{ table: 'motionDramaEpisodes', fields: ['title', 'logline', 'synopsis', 'openingHook', 'beats', 'endHook', 'continuityIn', 'continuityOut', 'sourceUnitKeys'], adoptionExtension: 'motion-drama-episode-lifecycle' }], lastVerifiedAt: '2026-10-25', regressionTests: ['R-MOTIONDRAMA1-preproduction'],
+    writeTargets: [{ table: 'motionDramaEpisodes', fields: ['title', 'logline', 'synopsis', 'openingHook', 'beats', 'endHook', 'continuityIn', 'continuityOut', 'sourceUnitKeys'], adoptionExtension: 'motion-drama-episode-lifecycle' }], lastVerifiedAt: '2026-12-15', regressionTests: ['R-MOTIONDRAMA1-preproduction'],
   },
   {
     version: 1, id: 'motion-drama.episode-script', agentId: 'prose', defaultForAgent: false,
     label: '漫剧逐集可拍场景稿', owner: 'motion-drama-product', promptVersion: 'motion-drama-episode-script-v1', executionMode: 'motion-drama-episode-script', contextTaskKind: 'agent-prose', readToolNames: [],
     contextSourceKeys: MOTION_DRAMA_EPISODE_CONTEXT_KEYS, optionalContextSourceKeys: [], inputPolicy: ADAPTATION_INPUT_POLICY, contextCompression: compressionPolicy(MOTION_DRAMA_EPISODE_CONTEXT_KEYS), maxOutputTokens: 18_000,
-    writeTargets: [{ table: 'motionDramaScriptScenes', fields: ['heading', 'location', 'timeOfDay', 'dramaticPurpose', 'entryState', 'exitState', 'visibleAction', 'dialogue', 'narration', 'soundCues', 'emotionalTurn', 'estimatedSeconds', 'characterKeys', 'sourceUnitKeys'], adoptionExtension: 'motion-drama-script-scene-lifecycle' }], lastVerifiedAt: '2026-10-25', regressionTests: ['R-MOTIONDRAMA1-preproduction'],
+    writeTargets: [{ table: 'motionDramaScriptScenes', fields: ['heading', 'location', 'timeOfDay', 'dramaticPurpose', 'entryState', 'exitState', 'visibleAction', 'dialogue', 'narration', 'soundCues', 'emotionalTurn', 'estimatedSeconds', 'characterKeys', 'sourceUnitKeys'], adoptionExtension: 'motion-drama-script-scene-lifecycle' }], lastVerifiedAt: '2026-12-15', regressionTests: ['R-MOTIONDRAMA1-preproduction'],
   },
   {
     version: 1, id: 'motion-drama.shot-design', agentId: 'outline', defaultForAgent: false,
     label: '漫剧逐镜头分镜设计', owner: 'motion-drama-product', promptVersion: 'motion-drama-shot-design-v1', executionMode: 'motion-drama-shot-design', contextTaskKind: 'agent-outline', readToolNames: [],
     contextSourceKeys: MOTION_DRAMA_EPISODE_CONTEXT_KEYS, optionalContextSourceKeys: [], inputPolicy: ADAPTATION_INPUT_POLICY, contextCompression: compressionPolicy(MOTION_DRAMA_EPISODE_CONTEXT_KEYS), maxOutputTokens: 20_000,
-    writeTargets: [{ table: 'motionDramaShots', fields: ['narrativeFunction', 'targetSeconds', 'shotSize', 'cameraAngle', 'cameraMovement', 'composition', 'visibleAction', 'performance', 'lighting', 'transitionIn', 'transitionOut', 'dialogue', 'narration', 'soundPlan', 'subjectKeys', 'sourceUnitKeys'], adoptionExtension: 'motion-drama-shot-lifecycle' }], lastVerifiedAt: '2026-10-25', regressionTests: ['R-MOTIONDRAMA1-preproduction'],
+    writeTargets: [{ table: 'motionDramaShots', fields: ['narrativeFunction', 'targetSeconds', 'shotSize', 'cameraAngle', 'cameraMovement', 'composition', 'visibleAction', 'performance', 'lighting', 'transitionIn', 'transitionOut', 'dialogue', 'narration', 'soundPlan', 'subjectKeys', 'sourceUnitKeys'], adoptionExtension: 'motion-drama-shot-lifecycle' }], lastVerifiedAt: '2026-12-15', regressionTests: ['R-MOTIONDRAMA1-preproduction'],
   },
   {
     version: 1, id: 'motion-drama.image-prompts', agentId: 'outline', defaultForAgent: false,
     label: '漫剧静帧与关键帧 Prompt IR', owner: 'motion-drama-product', promptVersion: 'motion-drama-image-prompts-v1', executionMode: 'motion-drama-image-prompts', contextTaskKind: 'agent-outline', readToolNames: [],
     contextSourceKeys: MOTION_DRAMA_EPISODE_CONTEXT_KEYS, optionalContextSourceKeys: [], inputPolicy: ADAPTATION_INPUT_POLICY, contextCompression: compressionPolicy(MOTION_DRAMA_EPISODE_CONTEXT_KEYS), maxOutputTokens: 18_000,
-    writeTargets: [{ table: 'motionDramaShots', fields: ['imagePrompt', 'negativeImagePrompt', 'firstFramePrompt', 'keyFramePrompt', 'lastFramePrompt'], adoptionExtension: 'motion-drama-shot-lifecycle' }], lastVerifiedAt: '2026-10-25', regressionTests: ['R-MOTIONDRAMA1-preproduction'],
+    writeTargets: [{ table: 'motionDramaShots', fields: ['imagePrompt', 'negativeImagePrompt', 'firstFramePrompt', 'keyFramePrompt', 'lastFramePrompt'], adoptionExtension: 'motion-drama-shot-lifecycle' }], lastVerifiedAt: '2026-12-15', regressionTests: ['R-MOTIONDRAMA1-preproduction'],
   },
   {
     version: 1, id: 'motion-drama.video-prompts', agentId: 'outline', defaultForAgent: false,
     label: '漫剧视频运动 Prompt IR', owner: 'motion-drama-product', promptVersion: 'motion-drama-video-prompts-v1', executionMode: 'motion-drama-video-prompts', contextTaskKind: 'agent-outline', readToolNames: [],
     contextSourceKeys: MOTION_DRAMA_EPISODE_CONTEXT_KEYS, optionalContextSourceKeys: [], inputPolicy: ADAPTATION_INPUT_POLICY, contextCompression: compressionPolicy(MOTION_DRAMA_EPISODE_CONTEXT_KEYS), maxOutputTokens: 18_000,
-    writeTargets: [{ table: 'motionDramaShots', fields: ['videoPrompt', 'negativeVideoPrompt'], adoptionExtension: 'motion-drama-shot-lifecycle' }], lastVerifiedAt: '2026-10-25', regressionTests: ['R-MOTIONDRAMA1-preproduction'],
+    writeTargets: [{ table: 'motionDramaShots', fields: ['videoPrompt', 'negativeVideoPrompt'], adoptionExtension: 'motion-drama-shot-lifecycle' }], lastVerifiedAt: '2026-12-15', regressionTests: ['R-MOTIONDRAMA1-preproduction'],
   },
   {
     version: 1, id: 'motion-drama.quality-review', agentId: 'outline', defaultForAgent: false,
     label: '漫剧前期包质量审查', owner: 'motion-drama-product', promptVersion: 'motion-drama-quality-review-v1', executionMode: 'motion-drama-quality-review', contextTaskKind: 'agent-outline', readToolNames: [],
     contextSourceKeys: MOTION_DRAMA_EPISODE_CONTEXT_KEYS, optionalContextSourceKeys: [], inputPolicy: ADAPTATION_INPUT_POLICY, contextCompression: compressionPolicy(MOTION_DRAMA_EPISODE_CONTEXT_KEYS), maxOutputTokens: 12_000,
-    writeTargets: [{ table: 'motionDramaReviewIssues', fields: ['category', 'severity', 'sceneKey', 'shotKey', 'subjectKey', 'evidence', 'problem', 'suggestion'], adoptionExtension: 'motion-drama-review-issue-lifecycle' }], lastVerifiedAt: '2026-10-25', regressionTests: ['R-MOTIONDRAMA1-preproduction'],
+    writeTargets: [{ table: 'motionDramaReviewIssues', fields: ['category', 'severity', 'sceneKey', 'shotKey', 'subjectKey', 'evidence', 'problem', 'suggestion'], adoptionExtension: 'motion-drama-review-issue-lifecycle' }], lastVerifiedAt: '2026-12-15', regressionTests: ['R-MOTIONDRAMA1-preproduction'],
   },
   {
     version: 1,
@@ -2981,7 +2981,7 @@ export const AGENT_SKILLS = [
     contextCompression: SHORT_NOVEL_DESIGN_COMPRESSION_POLICY,
     maxOutputTokens: 4_000,
     writeTargets: [{ table: 'shortNovelProductions', fields: ['brief'], adoptionExtension: 'short-novel-production-lifecycle' }],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-SHORT2-professional-production'],
   },
   {
@@ -3001,7 +3001,7 @@ export const AGENT_SKILLS = [
     contextCompression: SHORT_NOVEL_DESIGN_COMPRESSION_POLICY,
     maxOutputTokens: 5_000,
     writeTargets: [{ table: 'shortNovelProductions', fields: ['storyDesign'], adoptionExtension: 'short-novel-production-lifecycle' }],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-SHORT2-professional-production'],
   },
   {
@@ -3047,7 +3047,7 @@ export const AGENT_SKILLS = [
       { table: 'outlineNodes', fields: ['title'], adoptionExtension: 'short-novel-outline-skeleton-lifecycle' },
       { table: 'chapters', fields: ['title', 'content', 'wordCount', 'status'], adoptionExtension: 'chapter-delete-lifecycle' },
     ],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-SHORT2-professional-production'],
   },
   {
@@ -3067,7 +3067,7 @@ export const AGENT_SKILLS = [
     contextCompression: SHORT_NOVEL_MANUSCRIPT_COMPRESSION_POLICY,
     maxOutputTokens: 8_000,
     writeTargets: [{ table: 'shortNovelProductions', fields: ['latestReview'], adoptionExtension: 'short-novel-production-lifecycle' }],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-SHORT2-professional-production'],
   },
   {
@@ -3090,7 +3090,7 @@ export const AGENT_SKILLS = [
       { table: 'outlineNodes', fields: ['title'], adoptionExtension: 'short-novel-outline-skeleton-lifecycle' },
       { table: 'chapters', fields: ['title', 'content', 'wordCount', 'status'], adoptionExtension: 'chapter-delete-lifecycle' },
     ],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-SHORT2-professional-production'],
   },
   {
@@ -3760,7 +3760,7 @@ export const AGENT_SKILLS = [
     contextCompression: INTERACTION_RUNTIME_COMPRESSION_POLICY,
     maxOutputTokens: 4_000,
     writeTargets: [],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-CHAT-02-player-acknowledgement', 'R-CHAT-02-choice-continuation', 'R-CHAT-02-inquiry-settlement', 'R-CHAT-02-inquiry-settlement-harness', 'R-CHAT-02-natural-disclosure-output', 'R-CHAT-03-completed-goal-continuation', 'R-CHAT-02-action-instructions', 'R-CHAT-03-maintained-pause', 'R-CHAT-03-maintained-pause-harness', 'R-CHAT-03-turn-end-choice-review', 'R-CHAT-02-autonomous-pause-review', 'R-CHAT-02-ordinary-action', 'R-CHAT-03-recent-dialogue', 'R-CHAT-03-recent-dialogue-bindings', 'R-CHAT-03-recent-dialogue-harness', 'R-CHAT-02-completion-output', 'R-CHAT-02-bounded-observation', 'R-CHAT-03-turn-end-control', 'R-CHAT-03-turn-end-harness', 'R-CHAT-04-history-followup-evidence','R-CHAT-02-turn-completion', 'R-CHAT-02-choice-message-evidence', 'R-CHAT-02-scene-person-boundary', 'R-CHAT-02-action-choice-dependency', 'R-CHAT-02-control-handoff', 'R-CHAT-02-control-handoff-harness', 'R-CHAT-02-player-decision', 'R-CHAT-02-output-contract', 'R-CHAT-02-replanning', 'R-CHAT-02-existing-goal-pause', 'R-CHAT-04-promise-request', 'R-CHAT-04-commitment-generation', 'R-CHAT-02-conversation-evidence', 'R-CHAT-02-player-pause', 'R-CHAT-02-thread-followup', 'R-CHAT-04-memory-reconciliation-harness', 'R-CHAT-04-memory-correction-context', 'R-CHAT-04-commitment-harness', 'R-CHAT-02-natural-disclosure', 'R-CHAT-02-prompt-selection', 'R-CHAT-02-followup-action', 'R-CHAT-02-player-followup', 'R-CHAT-02-observation-results', 'R-CHAT-02-post-closure', 'R-CHAT-02-fact-discovery', 'R-CHAT-03-scheduling', 'R-CHAT-03-context-retrieval', 'R-CHAT-02-narrative-actions', 'R-CHAT-02-narrative-harness', 'R-CHAT-02-narrative-player', 'R-CHAT-02-relationship-consequences', 'R-CHAT-02-actor-reflection', 'R-CHAT-02-actor-progression', 'R-CHAT-03-history-edit', 'R-CHAT-03-reply-continuation', 'R-CHAT-03-turn-resume', 'R-CHAT-03-options-history', 'R-CHAT-03-context-inspector', 'R-CHAT-03-turn-direction'],
   },
   {
@@ -3770,7 +3770,7 @@ export const AGENT_SKILLS = [
     contextSourceKeys: ['interactionRuntime', 'chatActionRevision'], optionalContextSourceKeys: [],
     inputPolicy: {...INTERACTION_RUNTIME_INPUT_POLICY, sourceKeys: ['interactionRuntime', 'chatActionRevision']},
     contextCompression: INTERACTION_RUNTIME_COMPRESSION_POLICY, maxOutputTokens: 4000, writeTargets: [],
-    lastVerifiedAt: '2026-10-23', regressionTests: ['R-CHAT-02-inquiry-settlement', 'R-CHAT-02-inquiry-settlement-harness', 'R-CHAT-02-natural-disclosure-output', 'R-CHAT-03-recent-dialogue', 'R-CHAT-03-recent-dialogue-bindings', 'R-CHAT-03-recent-dialogue-harness', 'R-CHAT-02-bounded-observation', 'R-CHAT-04-history-followup-evidence','R-CHAT-02-output-contract', 'R-CHAT-02-existing-goal-pause', 'R-CHAT-04-promise-request', 'R-CHAT-04-commitment-generation', 'R-CHAT-02-conversation-evidence', 'R-CHAT-02-player-pause', 'R-CHAT-02-thread-followup', 'R-CHAT-04-memory-reconciliation-harness', 'R-CHAT-04-memory-correction-context', 'R-CHAT-04-commitment-harness', 'R-CHAT-02-natural-disclosure', 'R-CHAT-02-prompt-selection', 'R-CHAT-02-followup-action', 'R-CHAT-02-player-followup', 'R-CHAT-02-action-revision'],
+    lastVerifiedAt: '2026-12-15', regressionTests: ['R-CHAT-02-inquiry-settlement', 'R-CHAT-02-inquiry-settlement-harness', 'R-CHAT-02-natural-disclosure-output', 'R-CHAT-03-recent-dialogue', 'R-CHAT-03-recent-dialogue-bindings', 'R-CHAT-03-recent-dialogue-harness', 'R-CHAT-02-bounded-observation', 'R-CHAT-04-history-followup-evidence','R-CHAT-02-output-contract', 'R-CHAT-02-existing-goal-pause', 'R-CHAT-04-promise-request', 'R-CHAT-04-commitment-generation', 'R-CHAT-02-conversation-evidence', 'R-CHAT-02-player-pause', 'R-CHAT-02-thread-followup', 'R-CHAT-04-memory-reconciliation-harness', 'R-CHAT-04-memory-correction-context', 'R-CHAT-04-commitment-harness', 'R-CHAT-02-natural-disclosure', 'R-CHAT-02-prompt-selection', 'R-CHAT-02-followup-action', 'R-CHAT-02-player-followup', 'R-CHAT-02-action-revision'],
   },
   {
     version: 1, id: 'character.chat-narrative-action-review', agentId: 'character', defaultForAgent: false,
@@ -3779,7 +3779,7 @@ export const AGENT_SKILLS = [
     contextSourceKeys: ['chatSituationRuntime', 'chatActionCandidate'], optionalContextSourceKeys: [],
     inputPolicy: CHAT_ACTION_REVIEW_INPUT_POLICY,
     contextCompression: compressionPolicy(['chatSituationRuntime', 'chatActionCandidate']), maxOutputTokens: 8000, writeTargets: [],
-    lastVerifiedAt: '2026-10-24', regressionTests: ['R-CHAT-02-player-acknowledgement', 'R-CHAT-02-inquiry-settlement', 'R-CHAT-02-inquiry-settlement-harness', 'R-CHAT-03-completed-goal-continuation', 'R-CHAT-02-action-instructions', 'R-CHAT-03-maintained-pause', 'R-CHAT-03-maintained-pause-harness', 'R-CHAT-03-turn-end-choice-review', 'R-CHAT-02-autonomous-pause-review', 'R-CHAT-02-bounded-observation', 'R-CHAT-03-turn-end-control', 'R-CHAT-03-turn-end-harness', 'R-CHAT-04-history-followup-evidence','R-CHAT-02-action-choice-dependency', 'R-CHAT-02-control-handoff', 'R-CHAT-02-control-handoff-harness', 'R-CHAT-02-player-decision', 'R-CHAT-02-output-contract', 'R-CHAT-02-spoken-inquiry-review', 'R-CHAT-02-replanning', 'R-CHAT-02-existing-goal-pause', 'R-CHAT-04-promise-request', 'R-CHAT-02-review-normalization', 'R-CHAT-02-conversation-evidence', 'R-CHAT-02-player-pause', 'R-CHAT-02-thread-followup', 'R-CHAT-04-memory-reconciliation-harness', 'R-CHAT-04-memory-correction-context', 'R-CHAT-04-commitment-harness', 'R-CHAT-02-natural-disclosure', 'R-CHAT-02-prompt-selection', 'R-CHAT-02-followup-action', 'R-CHAT-02-player-followup', 'R-CHAT-02-observation-results', 'R-CHAT-02-post-closure', 'R-CHAT-02-fact-discovery', 'R-CHAT-03-context-retrieval', 'R-CHAT-02-action-review', 'R-CHAT-02-relationship-consequences', 'R-CHAT-02-actor-reflection', 'R-CHAT-02-actor-progression', 'R-CHAT-03-history-edit', 'R-CHAT-03-reply-continuation', 'R-CHAT-03-options-history'],
+    lastVerifiedAt: '2026-12-15', regressionTests: ['R-CHAT-02-player-acknowledgement', 'R-CHAT-02-inquiry-settlement', 'R-CHAT-02-inquiry-settlement-harness', 'R-CHAT-03-completed-goal-continuation', 'R-CHAT-02-action-instructions', 'R-CHAT-03-maintained-pause', 'R-CHAT-03-maintained-pause-harness', 'R-CHAT-03-turn-end-choice-review', 'R-CHAT-02-autonomous-pause-review', 'R-CHAT-02-bounded-observation', 'R-CHAT-03-turn-end-control', 'R-CHAT-03-turn-end-harness', 'R-CHAT-04-history-followup-evidence','R-CHAT-02-action-choice-dependency', 'R-CHAT-02-control-handoff', 'R-CHAT-02-control-handoff-harness', 'R-CHAT-02-player-decision', 'R-CHAT-02-output-contract', 'R-CHAT-02-spoken-inquiry-review', 'R-CHAT-02-replanning', 'R-CHAT-02-existing-goal-pause', 'R-CHAT-04-promise-request', 'R-CHAT-02-review-normalization', 'R-CHAT-02-conversation-evidence', 'R-CHAT-02-player-pause', 'R-CHAT-02-thread-followup', 'R-CHAT-04-memory-reconciliation-harness', 'R-CHAT-04-memory-correction-context', 'R-CHAT-04-commitment-harness', 'R-CHAT-02-natural-disclosure', 'R-CHAT-02-prompt-selection', 'R-CHAT-02-followup-action', 'R-CHAT-02-player-followup', 'R-CHAT-02-observation-results', 'R-CHAT-02-post-closure', 'R-CHAT-02-fact-discovery', 'R-CHAT-03-context-retrieval', 'R-CHAT-02-action-review', 'R-CHAT-02-relationship-consequences', 'R-CHAT-02-actor-reflection', 'R-CHAT-02-actor-progression', 'R-CHAT-03-history-edit', 'R-CHAT-03-reply-continuation', 'R-CHAT-03-options-history'],
   },
   {
     version: 1, id: 'character.chat-narrative-options', agentId: 'character', defaultForAgent: false,
@@ -3787,7 +3787,7 @@ export const AGENT_SKILLS = [
     executionMode: 'character-reply', contextTaskKind: 'agent-character', readToolNames: [],
     contextSourceKeys: ['interactionRuntime'], optionalContextSourceKeys: [], inputPolicy: INTERACTION_RUNTIME_INPUT_POLICY,
     contextCompression: INTERACTION_RUNTIME_COMPRESSION_POLICY, maxOutputTokens: 8000, writeTargets: [],
-    lastVerifiedAt: '2026-10-23', regressionTests: ['R-CHAT-02-inquiry-settlement', 'R-CHAT-02-inquiry-settlement-harness', 'R-CHAT-02-natural-disclosure-output', 'R-CHAT-02-autonomous-pause-review', 'R-CHAT-02-ordinary-action', 'R-CHAT-03-recent-dialogue', 'R-CHAT-03-recent-dialogue-bindings', 'R-CHAT-03-recent-dialogue-harness', 'R-CHAT-02-bounded-observation', 'R-CHAT-04-history-followup-evidence','R-CHAT-02-player-decision', 'R-CHAT-02-output-contract', 'R-CHAT-02-replanning', 'R-CHAT-02-existing-goal-pause', 'R-CHAT-04-promise-request', 'R-CHAT-04-commitment-generation', 'R-CHAT-02-conversation-evidence', 'R-CHAT-02-player-pause', 'R-CHAT-02-thread-followup', 'R-CHAT-04-memory-reconciliation-harness', 'R-CHAT-04-memory-correction-context', 'R-CHAT-04-commitment-harness', 'R-CHAT-02-natural-disclosure', 'R-CHAT-02-prompt-selection', 'R-CHAT-02-followup-action', 'R-CHAT-02-player-followup', 'R-CHAT-02-observation-results', 'R-CHAT-02-post-closure', 'R-CHAT-02-fact-discovery', 'R-CHAT-03-scheduling', 'R-CHAT-03-context-retrieval', 'R-CHAT-03-action-options', 'R-CHAT-03-options-history', 'R-CHAT-03-context-inspector', 'R-CHAT-03-turn-direction'],
+    lastVerifiedAt: '2026-12-15', regressionTests: ['R-CHAT-02-inquiry-settlement', 'R-CHAT-02-inquiry-settlement-harness', 'R-CHAT-02-natural-disclosure-output', 'R-CHAT-02-autonomous-pause-review', 'R-CHAT-02-ordinary-action', 'R-CHAT-03-recent-dialogue', 'R-CHAT-03-recent-dialogue-bindings', 'R-CHAT-03-recent-dialogue-harness', 'R-CHAT-02-bounded-observation', 'R-CHAT-04-history-followup-evidence','R-CHAT-02-player-decision', 'R-CHAT-02-output-contract', 'R-CHAT-02-replanning', 'R-CHAT-02-existing-goal-pause', 'R-CHAT-04-promise-request', 'R-CHAT-04-commitment-generation', 'R-CHAT-02-conversation-evidence', 'R-CHAT-02-player-pause', 'R-CHAT-02-thread-followup', 'R-CHAT-04-memory-reconciliation-harness', 'R-CHAT-04-memory-correction-context', 'R-CHAT-04-commitment-harness', 'R-CHAT-02-natural-disclosure', 'R-CHAT-02-prompt-selection', 'R-CHAT-02-followup-action', 'R-CHAT-02-player-followup', 'R-CHAT-02-observation-results', 'R-CHAT-02-post-closure', 'R-CHAT-02-fact-discovery', 'R-CHAT-03-scheduling', 'R-CHAT-03-context-retrieval', 'R-CHAT-03-action-options', 'R-CHAT-03-options-history', 'R-CHAT-03-context-inspector', 'R-CHAT-03-turn-direction'],
   },
   {
     version: 1, id: 'character.chat-narrative-options-review', agentId: 'character', defaultForAgent: false,
@@ -3795,7 +3795,7 @@ export const AGENT_SKILLS = [
     executionMode: 'character-reply', contextTaskKind: 'agent-character', readToolNames: [],
     contextSourceKeys: ['chatSituationRuntime', 'chatActionCandidate'], optionalContextSourceKeys: [], inputPolicy: CHAT_ACTION_REVIEW_INPUT_POLICY,
     contextCompression: compressionPolicy(['chatSituationRuntime', 'chatActionCandidate']), maxOutputTokens: 16000, writeTargets: [],
-    lastVerifiedAt: '2026-10-23', regressionTests: ['R-CHAT-02-inquiry-settlement', 'R-CHAT-02-inquiry-settlement-harness', 'R-CHAT-02-autonomous-pause-review', 'R-CHAT-02-bounded-observation', 'R-CHAT-04-history-followup-evidence','R-CHAT-02-player-decision', 'R-CHAT-02-output-contract', 'R-CHAT-02-spoken-inquiry-review', 'R-CHAT-02-replanning', 'R-CHAT-02-existing-goal-pause', 'R-CHAT-04-promise-request', 'R-CHAT-02-review-normalization', 'R-CHAT-02-conversation-evidence', 'R-CHAT-02-player-pause', 'R-CHAT-02-thread-followup', 'R-CHAT-04-memory-reconciliation-harness', 'R-CHAT-04-memory-correction-context', 'R-CHAT-04-commitment-harness', 'R-CHAT-02-natural-disclosure', 'R-CHAT-02-prompt-selection', 'R-CHAT-02-followup-action', 'R-CHAT-02-player-followup', 'R-CHAT-02-observation-results', 'R-CHAT-02-post-closure', 'R-CHAT-03-context-retrieval', 'R-CHAT-03-action-options', 'R-CHAT-03-options-history'],
+    lastVerifiedAt: '2026-12-15', regressionTests: ['R-CHAT-02-inquiry-settlement', 'R-CHAT-02-inquiry-settlement-harness', 'R-CHAT-02-autonomous-pause-review', 'R-CHAT-02-bounded-observation', 'R-CHAT-04-history-followup-evidence','R-CHAT-02-player-decision', 'R-CHAT-02-output-contract', 'R-CHAT-02-spoken-inquiry-review', 'R-CHAT-02-replanning', 'R-CHAT-02-existing-goal-pause', 'R-CHAT-04-promise-request', 'R-CHAT-02-review-normalization', 'R-CHAT-02-conversation-evidence', 'R-CHAT-02-player-pause', 'R-CHAT-02-thread-followup', 'R-CHAT-04-memory-reconciliation-harness', 'R-CHAT-04-memory-correction-context', 'R-CHAT-04-commitment-harness', 'R-CHAT-02-natural-disclosure', 'R-CHAT-02-prompt-selection', 'R-CHAT-02-followup-action', 'R-CHAT-02-player-followup', 'R-CHAT-02-observation-results', 'R-CHAT-02-post-closure', 'R-CHAT-03-context-retrieval', 'R-CHAT-03-action-options', 'R-CHAT-03-options-history'],
   },
   {
     version: 1, id: 'character.chat-situation-construction', agentId: 'character', defaultForAgent: false,
@@ -3803,7 +3803,7 @@ export const AGENT_SKILLS = [
     executionMode: 'character-reply', contextTaskKind: 'agent-character', readToolNames: [],
     contextSourceKeys: ['chatSituationRuntime'], optionalContextSourceKeys: [], inputPolicy: CHAT_SITUATION_INPUT_POLICY,
     contextCompression: compressionPolicy(['chatSituationRuntime']), maxOutputTokens: 6000, writeTargets: [],
-    lastVerifiedAt: '2026-10-23', regressionTests: ['R-CHAT-02-inquiry-answer-scope', 'R-CHAT-02-inquiry-settlement', 'R-CHAT-02-inquiry-settlement-harness', 'R-CHAT-02-situation-development', 'R-CHAT-02-bounded-observation', 'R-CHAT-02-observation-visibility', 'R-CHAT-02-discovery-evidence-context', 'R-CHAT-02-observation-scope', 'R-CHAT-02-situation-character-permissions', 'R-CHAT-02-inquiry-result', 'R-CHAT-02-inquiry-question-anchor', 'R-CHAT-02-inquiry-continuity', 'R-CHAT-02-inquiry-response-generation', 'R-CHAT-02-player-followup', 'R-CHAT-02-observation-results', 'R-CHAT-02-fact-discovery', 'R-CHAT-03-context-retrieval', 'R-CHAT-02-runtime-situation', 'R-CHAT-02-situation-harness', 'R-CHAT-02-actor-progression', 'R-CHAT-03-turn-resume'],
+    lastVerifiedAt: '2026-12-15', regressionTests: ['R-CHAT-02-inquiry-answer-scope', 'R-CHAT-02-inquiry-settlement', 'R-CHAT-02-inquiry-settlement-harness', 'R-CHAT-02-situation-development', 'R-CHAT-02-bounded-observation', 'R-CHAT-02-observation-visibility', 'R-CHAT-02-discovery-evidence-context', 'R-CHAT-02-observation-scope', 'R-CHAT-02-situation-character-permissions', 'R-CHAT-02-inquiry-result', 'R-CHAT-02-inquiry-question-anchor', 'R-CHAT-02-inquiry-continuity', 'R-CHAT-02-inquiry-response-generation', 'R-CHAT-02-player-followup', 'R-CHAT-02-observation-results', 'R-CHAT-02-fact-discovery', 'R-CHAT-03-context-retrieval', 'R-CHAT-02-runtime-situation', 'R-CHAT-02-situation-harness', 'R-CHAT-02-actor-progression', 'R-CHAT-03-turn-resume'],
   },
   {
     version: 1, id: 'character.chat-situation-review', agentId: 'character', defaultForAgent: false,
@@ -3811,7 +3811,7 @@ export const AGENT_SKILLS = [
     executionMode: 'character-reply', contextTaskKind: 'agent-character', readToolNames: [],
     contextSourceKeys: ['chatSituationRuntime', 'chatSituationCandidate'], optionalContextSourceKeys: [], inputPolicy: CHAT_SITUATION_REVIEW_INPUT_POLICY,
     contextCompression: compressionPolicy(['chatSituationRuntime', 'chatSituationCandidate']), maxOutputTokens: 3000, writeTargets: [],
-    lastVerifiedAt: '2026-10-23', regressionTests: ['R-CHAT-02-inquiry-settlement', 'R-CHAT-02-inquiry-settlement-harness', 'R-CHAT-02-situation-development', 'R-CHAT-02-bounded-observation', 'R-CHAT-02-observation-visibility', 'R-CHAT-02-discovery-evidence-context', 'R-CHAT-02-observation-scope', 'R-CHAT-02-situation-character-permissions', 'R-CHAT-02-inquiry-result', 'R-CHAT-02-inquiry-question-anchor', 'R-CHAT-02-inquiry-continuity', 'R-CHAT-02-player-followup', 'R-CHAT-02-observation-results', 'R-CHAT-02-fact-discovery', 'R-CHAT-03-context-retrieval', 'R-CHAT-02-runtime-situation', 'R-CHAT-02-situation-harness', 'R-CHAT-02-actor-progression'],
+    lastVerifiedAt: '2026-12-15', regressionTests: ['R-CHAT-02-inquiry-settlement', 'R-CHAT-02-inquiry-settlement-harness', 'R-CHAT-02-situation-development', 'R-CHAT-02-bounded-observation', 'R-CHAT-02-observation-visibility', 'R-CHAT-02-discovery-evidence-context', 'R-CHAT-02-observation-scope', 'R-CHAT-02-situation-character-permissions', 'R-CHAT-02-inquiry-result', 'R-CHAT-02-inquiry-question-anchor', 'R-CHAT-02-inquiry-continuity', 'R-CHAT-02-player-followup', 'R-CHAT-02-observation-results', 'R-CHAT-02-fact-discovery', 'R-CHAT-03-context-retrieval', 'R-CHAT-02-runtime-situation', 'R-CHAT-02-situation-harness', 'R-CHAT-02-actor-progression'],
   },
   {
     version: 1,
@@ -3870,7 +3870,7 @@ export const AGENT_SKILLS = [
     contextCompression: AI_TOWN_DIRECTOR_RUNTIME_COMPRESSION_POLICY,
     maxOutputTokens: 2_000,
     writeTargets: [],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-AITOWN2-director'],
   },
   {
@@ -4198,7 +4198,7 @@ export const AGENT_SKILLS = [
     contextTaskKind: 'agent-prose', readToolNames: [], contextSourceKeys: ['ttrpgPrivateGuidance'], optionalContextSourceKeys: [],
     inputPolicy: { ...TTRPG_PLAYER_RUNTIME_INPUT_POLICY, sourceKeys: ['ttrpgPrivateGuidance'] },
     contextCompression: compressionPolicy(['ttrpgPrivateGuidance']), maxOutputTokens: 1500, writeTargets: [],
-    lastVerifiedAt: '2026-10-22', regressionTests: ['R-TTRPG4-ai-kp-director'],
+    lastVerifiedAt: '2026-12-15', regressionTests: ['R-TTRPG4-ai-kp-director'],
   },
   {
     version: 1, id: 'prose.ttrpg-director', agentId: 'prose', defaultForAgent: false,
@@ -4207,7 +4207,7 @@ export const AGENT_SKILLS = [
     contextSourceKeys: ['ttrpgDirector'], optionalContextSourceKeys: [],
     inputPolicy: { ...TTRPG_GM_RUNTIME_INPUT_POLICY, sourceKeys: ['ttrpgDirector'] },
     contextCompression: compressionPolicy(['ttrpgDirector']), maxOutputTokens: 1000, writeTargets: [],
-    lastVerifiedAt: '2026-10-22', regressionTests: ['R-TTRPG4-ai-kp-director'],
+    lastVerifiedAt: '2026-12-15', regressionTests: ['R-TTRPG4-ai-kp-director'],
   },
   {
     version: 1,
@@ -4248,7 +4248,7 @@ export const AGENT_SKILLS = [
       providerSourceKeys: ['ttrpgOpenAuthority', 'ttrpgOpenKnowledge', 'ttrpgOpenActorContext', 'ttrpgOpenMemory', 'ttrpgOpenLearnedIdentities'], allowedResourceKinds: ['fact', 'reference'], allowedDepths: ['full'] },
     maxOutputTokens: 1_200,
     writeTargets: [],
-    lastVerifiedAt: '2026-10-21',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-TTRPGOPEN16-method-routing', 'R-TTRPGOPEN16-routing-evidence', 'R-TTRPGOPEN9-identity-context', 'R-TTRPGOPEN8-memory-recall', 'R-TTRPGOPEN1-model-call-journal', 'R-TTRPGOPEN1-context-provider', 'R-TTRPGOPEN1-intent-input', 'R-TTRPGOPEN1-intent-harness', 'R-TTRPGOPEN1-intent-admission'],
   },
   {
@@ -4270,7 +4270,7 @@ export const AGENT_SKILLS = [
       providerSourceKeys: ['ttrpgOpenAuthority', 'ttrpgOpenKnowledge', 'ttrpgOpenActorContext', 'ttrpgOpenMemory', 'ttrpgOpenLearnedIdentities'], allowedResourceKinds: ['fact', 'reference'], allowedDepths: ['full'] },
     maxOutputTokens: 1_200,
     writeTargets: [],
-    lastVerifiedAt: '2026-10-21',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-TTRPGOPEN16-method-routing', 'R-TTRPGOPEN16-routing-evidence', 'R-TTRPGOPEN9-identity-context', 'R-TTRPGOPEN8-memory-recall', 'R-TTRPGOPEN3-companion-runtime'],
   },
   {
@@ -4292,7 +4292,7 @@ export const AGENT_SKILLS = [
       providerSourceKeys: ['ttrpgOpenKpInput', 'ttrpgOpenPartyContext', 'ttrpgOpenPartyMemory', 'ttrpgOpenCommonIdentities'], allowedResourceKinds: ['fact', 'reference'], allowedDepths: ['full'] },
     maxOutputTokens: 2_000,
     writeTargets: [],
-    lastVerifiedAt: '2026-10-21',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-TTRPGOPEN3-kp-public-action-context', 'R-TTRPGOPEN9-common-identity-context', 'R-TTRPGOPEN8-memory-recall', 'R-TTRPGOPEN3-kp-runtime'],
   },
   {
@@ -4508,7 +4508,7 @@ export const AGENT_SKILLS = [
       partial: {handling: 'require-upstream', instruction: '全部原文、候选和前提必须完整交付；不截断证据。'},
       complete: {handling: 'grounded-transform', instruction: '独立复核忠实性、原子性、覆盖及初知/发现授权；任何否决都阻止采纳。只有精确候选获作者确认后才可写产品私域事实整理，不改世界。'},
     }}, contextCompression: compressionPolicy(['chat.source-unit-confirmation']), maxOutputTokens: 6000,
-    writeTargets: [{table: 'chatAuthoringDrafts', fields: ['sourceUnitsJson']}], lastVerifiedAt: '2026-10-20', regressionTests: ['R-CHAT-02-source-unit-confirmation', 'R-CHAT-02-source-discovery-policy'],
+    writeTargets: [{table: 'chatAuthoringDrafts', fields: ['sourceUnitsJson']}], lastVerifiedAt: '2026-12-15', regressionTests: ['R-CHAT-02-source-unit-confirmation', 'R-CHAT-02-source-discovery-policy'],
   },
   {
     version: 1,
@@ -4521,7 +4521,7 @@ export const AGENT_SKILLS = [
       partial: {handling: 'require-upstream', instruction: '不截断原文，缩小选择后再生成。'},
       complete: {handling: 'grounded-transform', instruction: '逐段整理事实与限制，保留主体、时态、否定和全部实质含义；只形成候选，独立复核与作者确认前不用于生产。'},
     }}, contextCompression: compressionPolicy(['chat.source-units']),
-    maxOutputTokens: 6000, writeTargets: [], lastVerifiedAt: '2026-10-20', regressionTests: ['R-CHAT-02-source-units', 'R-CHAT-02-observable-source-units'],
+    maxOutputTokens: 6000, writeTargets: [], lastVerifiedAt: '2026-12-15', regressionTests: ['R-CHAT-02-source-units', 'R-CHAT-02-observable-source-units'],
   },
   {
     version: 1,
@@ -4599,7 +4599,7 @@ export const AGENT_SKILLS = [
       fields: ['payloadJson'],
       adoptionExtension: 'product-production-artifacts',
     }],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD3-source-curation'],
   },
   {
@@ -4630,7 +4630,7 @@ export const AGENT_SKILLS = [
       fields: ['payloadJson'],
       adoptionExtension: 'product-production-artifacts',
     }],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD3-experience-design'],
   },
   {
@@ -4661,7 +4661,7 @@ export const AGENT_SKILLS = [
       fields: ['payloadJson'],
       adoptionExtension: 'product-production-artifacts',
     }],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD3-gameplay-ruleset'],
   },
   {
@@ -4692,7 +4692,7 @@ export const AGENT_SKILLS = [
       fields: ['payloadJson'],
       adoptionExtension: 'product-production-artifacts',
     }],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD3-player-build'],
   },
   {
@@ -4723,7 +4723,7 @@ export const AGENT_SKILLS = [
       fields: ['payloadJson'],
       adoptionExtension: 'product-production-artifacts',
     }],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD3-story-architecture'],
   },
   {
@@ -4754,7 +4754,7 @@ export const AGENT_SKILLS = [
       fields: ['payloadJson'],
       adoptionExtension: 'product-production-artifacts',
     }],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD3-region-skeleton'],
   },
   {
@@ -4785,7 +4785,7 @@ export const AGENT_SKILLS = [
       fields: ['payloadJson'],
       adoptionExtension: 'product-production-artifacts',
     }],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD3-mainline'],
   },
   {
@@ -4816,7 +4816,7 @@ export const AGENT_SKILLS = [
       fields: ['payloadJson'],
       adoptionExtension: 'product-production-artifacts',
     }],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD3-significant-threads'],
   },
   {
@@ -4847,7 +4847,7 @@ export const AGENT_SKILLS = [
       fields: ['payloadJson'],
       adoptionExtension: 'product-production-artifacts',
     }],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD3-region-narrative-packs'],
   },
   {
@@ -4878,7 +4878,7 @@ export const AGENT_SKILLS = [
       fields: ['payloadJson'],
       adoptionExtension: 'product-production-artifacts',
     }],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD3-quest-skeletons'],
   },
   {
@@ -4909,7 +4909,7 @@ export const AGENT_SKILLS = [
       fields: ['payloadJson'],
       adoptionExtension: 'product-production-artifacts',
     }],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD3-progression-catalogs'],
   },
   {
@@ -4940,7 +4940,7 @@ export const AGENT_SKILLS = [
       fields: ['payloadJson'],
       adoptionExtension: 'product-production-artifacts',
     }],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD3-encounter-catalog'],
   },
   {
@@ -4971,7 +4971,7 @@ export const AGENT_SKILLS = [
       fields: ['payloadJson'],
       adoptionExtension: 'product-production-artifacts',
     }],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD3-item-reward-catalog'],
   },
   {
@@ -5002,7 +5002,7 @@ export const AGENT_SKILLS = [
       fields: ['payloadJson'],
       adoptionExtension: 'product-production-artifacts',
     }],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD3-crafting-economy'],
   },
   {
@@ -5033,7 +5033,7 @@ export const AGENT_SKILLS = [
       fields: ['payloadJson'],
       adoptionExtension: 'product-production-artifacts',
     }],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD3-npc-runtime'],
   },
   {
@@ -5064,7 +5064,7 @@ export const AGENT_SKILLS = [
       fields: ['payloadJson'],
       adoptionExtension: 'product-production-artifacts',
     }],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD3-map-interaction'],
   },
   {
@@ -5095,7 +5095,7 @@ export const AGENT_SKILLS = [
       fields: ['payloadJson'],
       adoptionExtension: 'product-production-artifacts',
     }],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD3-quest-finalize'],
   },
   {
@@ -5126,7 +5126,7 @@ export const AGENT_SKILLS = [
       fields: ['payloadJson'],
       adoptionExtension: 'product-production-artifacts',
     }],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD3-scene-scripts'],
   },
   {
@@ -5157,7 +5157,7 @@ export const AGENT_SKILLS = [
       fields: ['payloadJson'],
       adoptionExtension: 'product-production-artifacts',
     }],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD3-system-finalize'],
   },
   {
@@ -5188,7 +5188,7 @@ export const AGENT_SKILLS = [
       fields: ['payloadJson'],
       adoptionExtension: 'product-production-artifacts',
     }],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD3-system-finalize'],
   },
   {
@@ -5219,7 +5219,7 @@ export const AGENT_SKILLS = [
       fields: ['payloadJson', 'qualityJson'],
       adoptionExtension: 'product-production-artifacts',
     }],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD3-quality-review'],
   },
   {
@@ -5250,7 +5250,7 @@ export const AGENT_SKILLS = [
       fields: ['payloadJson', 'qualityJson'],
       adoptionExtension: 'product-production-artifacts',
     }],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD3-quality-review'],
   },
   {
@@ -5277,7 +5277,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(['manualText']),
     maxOutputTokens: 10_000,
     writeTargets: [],
-    lastVerifiedAt: '2026-10-25',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD5-creator-brief'],
   },
   {
@@ -5306,7 +5306,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(['manualText']),
     maxOutputTokens: 16_000,
     writeTargets: [],
-    lastVerifiedAt: '2026-10-27',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-OPEN-WORLD5-creator-artifact-edit-context-agent'],
   },
   {
@@ -5426,7 +5426,7 @@ export const AGENT_SKILLS = [
     contextSourceKeys: ['chat.runtime-visuals'], optionalContextSourceKeys: [],
     inputPolicy: productProductionInputPolicy(['chat.runtime-visuals']),
     contextCompression: compressionPolicy(['chat.runtime-visuals']), maxOutputTokens: 1, writeTargets: [],
-    lastVerifiedAt: '2026-10-26', regressionTests: ['R-CHAT-07-runtime-visuals'],
+    lastVerifiedAt: '2026-12-15', regressionTests: ['R-CHAT-07-runtime-visuals'],
   },
   {
     version: 1, id: 'character.chat-visual-design', agentId: 'outline', defaultForAgent: false,
@@ -5436,7 +5436,7 @@ export const AGENT_SKILLS = [
     inputPolicy: productProductionInputPolicy(['product-production.artifact-inputs']),
     contextCompression: compressionPolicy(['product-production.artifact-inputs']), maxOutputTokens: 8000,
     writeTargets: [{table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts'}],
-    lastVerifiedAt: '2026-10-26', regressionTests: ['R-CHAT-07-contextual-visuals'],
+    lastVerifiedAt: '2026-12-15', regressionTests: ['R-CHAT-07-contextual-visuals'],
   },
   {
     version: 1,
@@ -5455,7 +5455,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(['product-production.artifact-inputs', 'product-production.repair-feedback']),
     maxOutputTokens: 16_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-CHAT-02-opening-perspectives', 'R-CHAT-02-opening-development', 'R-CHAT-02-opening-continuation', 'R-CHAT-02-opening-source-completeness', 'R-CHAT-02-opening-option-repair', 'R-CHAT-02-opening-source-references', 'R-CHAT-02-opening-repair', 'R-CHAT-02-production-repair', 'R-CHAT-02-opening-agency', 'R-CHAT-01-world-discovery', 'R-CHAT-02-fact-discovery', 'R-CHAT-02-narrative-production', 'R-CHAT-02-source-unit-production'],
   },
   {
@@ -5467,7 +5467,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(['product-production.chat-opening-review-inputs']),
     maxOutputTokens: 15_000,
     writeTargets: [{table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts'}],
-    lastVerifiedAt: '2026-10-24', regressionTests: ['R-CHAT-02-opening-perspectives', 'R-CHAT-02-opening-review-relations', 'R-CHAT-02-opening-proof-citations', 'R-CHAT-02-opening-review-keyed', 'R-CHAT-02-opening-review-references', 'R-CHAT-02-opening-development', 'R-CHAT-02-opening-review-output', 'R-CHAT-02-opening-continuation', 'R-CHAT-02-opening-agency', 'R-CHAT-02-opening-review', 'R-CHAT-02-narrative-production'],
+    lastVerifiedAt: '2026-12-15', regressionTests: ['R-CHAT-02-opening-perspectives', 'R-CHAT-02-opening-review-relations', 'R-CHAT-02-opening-proof-citations', 'R-CHAT-02-opening-review-keyed', 'R-CHAT-02-opening-review-references', 'R-CHAT-02-opening-development', 'R-CHAT-02-opening-review-output', 'R-CHAT-02-opening-continuation', 'R-CHAT-02-opening-agency', 'R-CHAT-02-opening-review', 'R-CHAT-02-narrative-production'],
   },
   {
     version: 1,
@@ -5509,7 +5509,7 @@ export const AGENT_SKILLS = [
     ]),
     maxOutputTokens: 6_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-TEXTADV3-agent-team'],
   },
   {
@@ -5552,7 +5552,7 @@ export const AGENT_SKILLS = [
     ]),
     maxOutputTokens: 6_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-TEXTADV3-agent-team'],
   },
   {
@@ -5690,7 +5690,7 @@ export const AGENT_SKILLS = [
     ]),
     maxOutputTokens: 24_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-27',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-TEXTADV3-agent-team'],
   },
   {
@@ -5720,7 +5720,7 @@ export const AGENT_SKILLS = [
     ]),
     maxOutputTokens: 40_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-26',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-TEXTADV3-agent-team', 'R-TEXTADV3-production-artifacts'],
   },
   {
@@ -5740,7 +5740,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(['product-production.brief', 'product-production.adventure-visual-direction-inputs']),
     maxOutputTokens: 12_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-TEXTADV3-agent-team'],
   },
   {
@@ -5762,7 +5762,7 @@ export const AGENT_SKILLS = [
     ]),
     maxOutputTokens: 4_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-24',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-TEXTADV3-agent-team', 'R-PRODUCTPROD1F-production-executor'],
   },
   {
@@ -5786,7 +5786,7 @@ export const AGENT_SKILLS = [
     ]),
     maxOutputTokens: 8_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-TEXTADV3-agent-team'],
   },
   {
@@ -5858,7 +5858,7 @@ export const AGENT_SKILLS = [
     contextGateway: PRODUCT_PRODUCTION_WORLD_GATEWAY_POLICY,
     maxOutputTokens: 12_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-TEXTADV2-production'],
   },
   {
@@ -5882,7 +5882,7 @@ export const AGENT_SKILLS = [
     contextGateway: PRODUCT_PRODUCTION_WORLD_GATEWAY_POLICY,
     maxOutputTokens: 16_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-TEXTADV2-production'],
   },
   {
@@ -5906,7 +5906,7 @@ export const AGENT_SKILLS = [
     contextGateway: PRODUCT_PRODUCTION_WORLD_GATEWAY_POLICY,
     maxOutputTokens: 12_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-22',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-TEXTADV2-production'],
   },
   {
@@ -5931,7 +5931,7 @@ export const AGENT_SKILLS = [
     ]),
     maxOutputTokens: 12_000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-26',
+    lastVerifiedAt: '2026-12-15',
     regressionTests: ['R-TEXTADV2-production'],
   },
   {
@@ -6069,7 +6069,7 @@ export const AGENT_SKILLS = [
     contextGateway: PRODUCT_PRODUCTION_WORLD_GATEWAY_POLICY,
     maxOutputTokens: 16000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-20', regressionTests: ['R-TTRPGOPEN2-production-task-input-contract'],
+    lastVerifiedAt: '2026-12-15', regressionTests: ['R-TTRPGOPEN2-production-task-input-contract'],
   },
   {
     version: 1, id: 'product-production.ttrpg-open-rule-system.v3', promptVersion: 'ttrpg-open-rule-system-v3',
@@ -6080,7 +6080,7 @@ export const AGENT_SKILLS = [
     contextGateway: PRODUCT_PRODUCTION_WORLD_GATEWAY_POLICY,
     maxOutputTokens: 24000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-20', regressionTests: ['R-TTRPGOPEN2-production-task-input-contract'],
+    lastVerifiedAt: '2026-12-15', regressionTests: ['R-TTRPGOPEN2-production-task-input-contract'],
   },
   {
     version: 1, id: 'product-production.ttrpg-open-situation-layer.v3', promptVersion: 'ttrpg-open-situation-layer-v4',
@@ -6091,7 +6091,7 @@ export const AGENT_SKILLS = [
     contextGateway: PRODUCT_PRODUCTION_WORLD_GATEWAY_POLICY,
     maxOutputTokens: 24000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['payloadJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-20', regressionTests: ['R-TTRPGOPEN2-production-task-input-contract'],
+    lastVerifiedAt: '2026-12-15', regressionTests: ['R-TTRPGOPEN2-production-task-input-contract'],
   },
   {
     version: 1, id: 'product-production.ttrpg-open-media-plan.v1', promptVersion: 'ttrpg-open-media-plan-v1',
@@ -6101,7 +6101,7 @@ export const AGENT_SKILLS = [
     inputPolicy: productProductionInputPolicy(['product-production.ttrpg-open-task-brief', 'product-production.ttrpg-open-media-inputs']), contextCompression: compressionPolicy(['product-production.ttrpg-open-task-brief', 'product-production.ttrpg-open-media-inputs', 'product-production.repair-feedback']),
     maxOutputTokens: 8000,
     writeTargets: [{ table: 'productBuildArtifacts', fields: ['metadataJson'], adoptionExtension: 'product-production-artifacts' }],
-    lastVerifiedAt: '2026-10-20', regressionTests: ['R-TTRPGOPEN2-production-task-input-contract'],
+    lastVerifiedAt: '2026-12-15', regressionTests: ['R-TTRPGOPEN2-production-task-input-contract'],
   },
   {
     version: 1,
