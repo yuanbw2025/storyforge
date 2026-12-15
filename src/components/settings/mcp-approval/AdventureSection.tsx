@@ -1,0 +1,154 @@
+import { TableAudioApproval, VisualApprovalImage, ChatBuildOriginalImage } from './Media'
+import { InteractiveWorkReviewDetails } from './Interactive'
+import type { ApprovalView } from './use-approval'
+
+export function AdventureSection({
+  approval, zh, adventureReplacement, adventureRevision, adventureVisual, reviewImagesViewed, app,
+  setReviewImagesViewed, adventureImagesComplete, visualInspectionConfirmed, setVisualInspectionConfirmed,
+  chatPictures, setChatImagesViewed, chatPicturesComplete, setTableAudio,
+}: ApprovalView['adventure']) {
+  return <>
+    {approval.adventureAuthorReview && <div className="mt-2 space-y-1 break-words text-sm">
+      <p className="font-medium">{approval.adventureAuthorReview.title}</p>
+      <p>{zh ? '制作版本' : 'Build'} {approval.adventureAuthorReview.buildNumber} · {approval.adventureAuthorReview.artifactKey} v{approval.adventureAuthorReview.version}</p>
+      {approval.adventureAuthorReview.label && <p>{approval.adventureAuthorReview.label}</p>}
+      {approval.adventureAuthorReview.license && <p>{zh ? '许可' : 'License'} · {approval.adventureAuthorReview.license}</p>}
+      <p className="break-all"><code>{approval.adventureAuthorReview.contentHash}</code></p>
+      {approval.adventureAuthorReview.action && <>
+        <p>{zh ? ({ lock: '锁定图片', unlock: '解锁图片', regenerate: '按原评审意见准备重生成', 'upload-replacement': '上传作者原图替换' })[approval.adventureAuthorReview.action]
+          : ({ lock: 'Lock image', unlock: 'Unlock image', regenerate: 'Prepare regeneration from the author review', 'upload-replacement': 'Replace with an original author image' })[approval.adventureAuthorReview.action]}</p>
+        {approval.adventureAuthorReview.reason && <p>{approval.adventureAuthorReview.reason}</p>}
+        <p>{zh ? '此操作会创建新的制作版本。' : 'This action creates a child Build.'}</p>
+      </>}
+      {adventureReplacement && <div className="mt-2 space-y-1">
+        <p>{zh ? '新图片许可' : 'Replacement license'} · {adventureReplacement.license}</p>
+        <p>{zh ? '权利声明' : 'Rights declaration'} · {adventureReplacement.declaration}</p>
+        {adventureReplacement.attribution && <p>{zh ? '署名' : 'Attribution'} · {adventureReplacement.attribution}</p>}
+        {adventureReplacement.altText && <p>{zh ? '替代文本' : 'Alternative text'} · {adventureReplacement.altText}</p>}
+        <p>{zh ? '允许商用' : 'Commercial use'} · {adventureReplacement.commercialUse ? (zh ? '是' : 'Yes') : (zh ? '否' : 'No')}</p>
+        <p>{zh ? '允许再分发' : 'Redistribution'} · {adventureReplacement.redistribution ? (zh ? '是' : 'Yes') : (zh ? '否' : 'No')}</p>
+      </div>}
+    </div>}
+    {adventureRevision && <div className="mt-2 max-h-64 space-y-2 overflow-auto break-words text-sm">
+      {!approval.selectAdventureContentRevisionFile && <p>{adventureRevision.title} · {zh ? '原制作版本' : 'Original Build'} {adventureRevision.buildNumber}</p>}
+      <p>{zh ? '保留原有插图，新版本须重新审图和试玩。' : 'Keep these illustrations and require a separate visual review and playtest for the new Build.'}</p>
+      <ul>{adventureRevision.images.map(image => <li key={image.artifactKey}>
+        {image.artifactKey} · <code>{image.contentHash}</code>
+      </li>)}</ul>
+      {adventureRevision.changes.map(({ revision, proposedHash }) => <details key={revision.artifactKey}>
+        <summary>{revision.artifactKey} · {revision.note}</summary>
+        <p>{zh ? '原稿校验值' : 'Original hash'} · <code>{revision.expectedArtifactHash}</code></p>
+        <p>{zh ? '修订校验值' : 'Revision hash'} · <code>{proposedHash}</code></p>
+        <pre className="whitespace-pre-wrap">{revision.authorDraftJson}</pre>
+      </details>)}
+    </div>}
+    {adventureVisual && <fieldset className="mt-2 space-y-2 text-sm">
+      <legend>{zh ? '逐图确认' : 'Review each image'} · {reviewImagesViewed.size}/{adventureVisual.assets.length}</legend>
+      <p>{adventureVisual.title} · {zh ? '制作版本' : 'Build'} {adventureVisual.buildNumber}</p>
+      <div className="max-h-80 space-y-2 overflow-auto">
+        {adventureVisual.assets.map(asset => <VisualApprovalImage key={asset.assetKey} imageKey={asset.assetKey}
+          asset={asset} app={app} operationId={approval.operationId} zh={zh}
+          onViewed={key => setReviewImagesViewed(current => current.has(key) ? current : new Set([...current, key]))} />)}
+      </div>
+      <label className="flex items-start gap-2">
+        <input type="checkbox" disabled={!adventureImagesComplete} checked={visualInspectionConfirmed}
+          onChange={event => setVisualInspectionConfirmed(event.currentTarget.checked)} />
+        {zh ? '我已查看每张原图，确认所列接受和退回决定。' : 'I inspected every original and confirm the listed decisions.'}
+      </label>
+    </fieldset>}
+    {approval.adventurePlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p className="font-medium">{approval.adventurePlayer.title}</p>
+      <p>{approval.adventurePlayer.location} · #{approval.adventurePlayer.baseSequence}</p>
+      {approval.adventurePlayer.target && <p>{approval.adventurePlayer.target}</p>}
+      {approval.adventurePlayer.continuingChoice && <p>{zh ? '继续已结算行动对应的叙事选择' : 'Continue the narrative choice for the settled action'}</p>}
+      {approval.adventurePlayer.entryCount != null && <p>{zh ? '日志条数' : 'Journal entries'} {approval.adventurePlayer.entryCount}</p>}
+      {approval.adventurePlayer.detail && <p>{approval.adventurePlayer.detail}</p>}
+      {approval.adventurePlayer.branchCount != null && <p>{zh ? '保留独立分支' : 'Independent branches kept'} {approval.adventurePlayer.branchCount}</p>}
+      {approval.adventurePlayer.modelTask === 'intent' && <p>{zh ? '根据玩家的输入解释行动' : 'Interpret the player’s input as an action'}</p>}
+      {approval.adventurePlayer.modelTask === 'narration' && <p>{zh ? '叙述最近一次已完成的原生行动' : 'Narrate the last settled native action'}</p>}
+      {approval.adventurePlayer.modelDecision === 'adopt' && <p>{zh ? '采纳候选' : 'Adopt candidate'}</p>}
+      {approval.adventurePlayer.modelDecision === 'discard' && <p>{zh ? '放弃候选' : 'Discard candidate'}</p>}
+    </div>}
+    {approval.adventurePackage && <div className="mt-2 space-y-1 text-sm">
+      <p className="font-medium">{approval.adventurePackage.title} · v{approval.adventurePackage.releaseVersion}</p>
+      {'format' in approval.adventurePackage ? <>
+        <p>{approval.adventurePackage.format === 'web-zip'
+          ? (zh ? '独立网页游戏 ZIP' : 'Standalone web game ZIP')
+          : (zh ? '文字冒险社区包 JSON' : 'Text adventure community JSON')}</p>
+        <p className="break-all">{zh ? '候选包校验' : 'Community package hash'} <code>{approval.adventurePackage.candidateHash}</code></p>
+      </> : <>
+        <p>{zh ? '将删除的本地存档' : 'Local saves to remove'} {approval.adventurePackage.saveCount}</p>
+        <p>{zh ? '受影响的媒资引用' : 'Affected media assets'} {approval.adventurePackage.mediaCount}</p>
+      </>}
+    </div>}
+    {approval.chatAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p className="font-medium">{approval.chatAuthoring.title}</p>
+      <p>{zh ? '方案版本' : 'Draft revision'} {approval.chatAuthoring.revision}</p>
+      {approval.chatAuthoring.cardIdentity && <><p>{zh ? '本体验中的人物身份' : 'Character identity in this experience'}</p>
+        <p>{approval.chatAuthoring.cardIdentity}</p></>}
+      {approval.chatAuthoring.settings && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.chatAuthoring.settings, null, 2)}</pre>}
+      {approval.chatAuthoring.source && <div>
+        <p>{approval.chatAuthoring.source.label}</p>
+        <code className="text-xs">{approval.chatAuthoring.source.hash}</code>
+        <p>{[approval.chatAuthoring.source.authorName, approval.chatAuthoring.source.license].filter(Boolean).join(' · ')}</p>
+        {approval.chatAuthoring.source.attribution && <p>{approval.chatAuthoring.source.attribution}</p>}
+        {approval.chatAuthoring.source.warnings?.map((warning, index) => <p key={index}>{warning}</p>)}
+      </div>}
+      {approval.chatAuthoring.disclosure && <p>{zh ? '此次披露项目数' : 'Items in this disclosure'} {approval.chatAuthoring.disclosure.count}</p>}
+      {approval.chatAuthoring.review && <>
+        <code className="text-xs">{approval.chatAuthoring.review.projectionHash}</code>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.chatAuthoring.review.decisions, null, 2)}</pre>
+      </>}
+    </div>}
+    {approval.chatConsultation && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p className="font-medium">{approval.chatConsultation.title}</p>
+      <p>{zh ? '方案版本' : 'Draft revision'} {approval.chatConsultation.revision}
+        {approval.chatConsultation.runId && ` · #${approval.chatConsultation.runId}`}</p>
+      {approval.chatConsultation.question && <p>{approval.chatConsultation.question}</p>}
+      {approval.chatConsultation.priorRunId && <p>{zh ? '承接会谈' : 'Continue consultation'} #{approval.chatConsultation.priorRunId}</p>}
+      {approval.chatConsultation.fragments?.map(fragment => <blockquote key={fragment.key} className="border-l-2 pl-2">{fragment.value}</blockquote>)}
+      {!!approval.chatConsultation.history?.length && <pre>{JSON.stringify(approval.chatConsultation.history, null, 2)}</pre>}
+      {approval.chatConsultation.answer && <p>{approval.chatConsultation.answer}</p>}
+      {approval.chatConsultation.changes && <pre>{JSON.stringify(approval.chatConsultation.changes, null, 2)}</pre>}
+      {approval.chatConsultation.responseHash && <code className="text-xs">{approval.chatConsultation.responseHash}</code>}
+      {approval.chatConsultation.frozen && <>
+        <p>{zh ? '制作记录' : 'Production'} #{approval.chatConsultation.frozen.productionId}</p>
+        <p>{zh ? '可核对的会谈记录 / 已冻结的记录' : 'Available / frozen consultations'} {approval.chatConsultation.frozen.rows.length} / {approval.chatConsultation.frozen.total}</p>
+        {approval.chatConsultation.frozen.rows.length < approval.chatConsultation.frozen.total &&
+          <p>{zh ? '部分历史正文缺失，保留原有读取记录。' : 'Some historical text is missing. Frozen references are preserved.'}</p>}
+        <p>{zh ? '仅分享以下已采纳的内容及其引文。角色知情范围不变。' : 'Share only the adopted changes and citations shown below. Character knowledge stays unchanged.'}</p>
+        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.chatConsultation.frozen.rows, null, 2)}</pre>
+      </>}
+      {approval.chatConsultation.legacyTurns !== undefined && <p>{zh ? '此次披露轮数' : 'Turns in this disclosure'} {approval.chatConsultation.legacyTurns}</p>}
+    </div>}
+    {approval.chatBuild && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p className="font-medium">{approval.chatBuild.title} · #{approval.chatBuild.buildNumber}</p>
+      {approval.chatBuild.previewHash && <code className="text-xs">{approval.chatBuild.previewHash}</code>}
+      {approval.chatBuild.page && <p>{({ characters: zh ? '人物快照' : 'Character snapshots', scenes: zh ? '场景与规则' : 'Scenes and rules',
+        media: zh ? '人物与场景素材' : 'Character and scene media' })[approval.chatBuild.page]}</p>}
+      {approval.chatBuild.asset && <p>{approval.chatBuild.asset.name} · {approval.chatBuild.asset.source} · {approval.chatBuild.asset.license}</p>}
+      {approval.chatBuild.opening && <>
+        <p className="font-medium">{approval.chatBuild.opening.title}</p><p>{approval.chatBuild.opening.pitch}</p>
+        <details><summary>{zh ? '查看开场局面和知情范围' : 'Inspect the opening and who knows each fact'}</summary>
+          <pre className="whitespace-pre-wrap">{JSON.stringify(approval.chatBuild.opening.situation, null, 2)}</pre>
+        </details>
+      </>}
+      {chatPictures?.map(({ asset, original, uses }) => <article key={asset.assetKey} className="space-y-1 rounded border border-border p-2">
+        <p className="font-medium">{asset.name}</p>
+        <p>{uses.map(use => `${use.subject} · ${({ avatar: zh ? '头像' : 'Avatar', portrait: zh ? '在场立绘' : 'Portrait',
+          background: zh ? '场景背景' : 'Scene background' })[use.kind]}`).join(' / ')}</p>
+        <ChatBuildOriginalImage original={original} alt={asset.altText} onLoad={() => setChatImagesViewed(previous => new Set([...previous, asset.assetKey]))}
+          onError={() => setChatImagesViewed(previous => new Set([...previous].filter(key => key !== asset.assetKey)))} />
+        <p>{asset.source} · {asset.license}</p>
+      </article>)}
+    </div>}
+    {chatPictures && <label className="mt-3 flex items-start gap-2 text-sm">
+      <input type="checkbox" className="mt-1" disabled={!chatPicturesComplete} checked={visualInspectionConfirmed}
+        onChange={event => setVisualInspectionConfirmed(event.currentTarget.checked)} />
+      {zh ? '我已查看每张原图，并确认来源、许可和对应角色或场景用途。' : 'I inspected each original image and confirmed its source, license, and role or scene use.'}
+    </label>}
+    <InteractiveWorkReviewDetails approval={approval} zh={zh} />
+    {approval.ttrpgOpen?.audio && <TableAudioApproval app={app} id={approval.operationId} mode={approval.ttrpgOpen.audio}
+      zh={zh} onChange={setTableAudio} />}
+  </>
+}
