@@ -169,11 +169,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -191,11 +191,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -213,11 +213,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -235,11 +235,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -257,11 +257,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -279,11 +279,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -301,11 +301,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -323,11 +323,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -345,11 +345,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -367,11 +367,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -389,11 +389,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -411,11 +411,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -433,11 +433,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -455,11 +455,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -477,11 +477,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -499,11 +499,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -521,11 +521,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -543,11 +543,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -565,11 +565,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -587,11 +587,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -609,11 +609,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -631,11 +631,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -653,11 +653,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -675,11 +675,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -697,11 +697,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -719,11 +719,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -741,11 +741,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -763,11 +763,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -785,11 +785,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -807,11 +807,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -829,11 +829,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -851,11 +851,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -873,11 +873,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -895,11 +895,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -917,11 +917,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -939,11 +939,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -961,11 +961,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -983,11 +983,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1005,11 +1005,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1027,11 +1027,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1049,11 +1049,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1071,11 +1071,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1093,11 +1093,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1115,11 +1115,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1137,11 +1137,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1159,11 +1159,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1181,11 +1181,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1203,11 +1203,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1225,11 +1225,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1247,11 +1247,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1269,11 +1269,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1291,11 +1291,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1313,11 +1313,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1335,11 +1335,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1357,11 +1357,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1379,11 +1379,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1401,11 +1401,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1423,11 +1423,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1445,11 +1445,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1467,11 +1467,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1489,11 +1489,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1511,11 +1511,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1533,11 +1533,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1555,11 +1555,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1577,11 +1577,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1599,11 +1599,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1621,11 +1621,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1643,11 +1643,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1665,11 +1665,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1687,11 +1687,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1709,11 +1709,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1731,11 +1731,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1753,11 +1753,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1775,11 +1775,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1797,11 +1797,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1819,11 +1819,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1841,11 +1841,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1863,11 +1863,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1885,11 +1885,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1907,11 +1907,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1929,11 +1929,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1951,11 +1951,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1973,11 +1973,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -1995,11 +1995,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2017,11 +2017,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2039,11 +2039,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2061,11 +2061,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2083,11 +2083,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2105,11 +2105,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2127,11 +2127,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2149,11 +2149,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2171,11 +2171,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2193,11 +2193,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2215,11 +2215,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2237,11 +2237,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2259,11 +2259,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2281,11 +2281,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2303,11 +2303,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2325,11 +2325,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2347,11 +2347,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2369,11 +2369,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2391,11 +2391,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2413,11 +2413,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2435,11 +2435,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2457,11 +2457,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2479,11 +2479,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2501,11 +2501,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2523,11 +2523,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2545,11 +2545,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2567,11 +2567,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2589,11 +2589,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2611,11 +2611,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2633,11 +2633,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2655,11 +2655,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2677,11 +2677,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2699,11 +2699,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2721,11 +2721,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2743,11 +2743,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2765,11 +2765,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2787,11 +2787,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2809,11 +2809,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2831,11 +2831,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2853,11 +2853,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2875,11 +2875,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2897,11 +2897,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2919,11 +2919,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2941,11 +2941,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2963,11 +2963,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -2985,11 +2985,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3007,11 +3007,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3029,11 +3029,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3051,11 +3051,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3073,11 +3073,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3095,11 +3095,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3117,11 +3117,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3139,11 +3139,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3161,11 +3161,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3183,11 +3183,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3205,11 +3205,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3227,11 +3227,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3249,11 +3249,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3271,11 +3271,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3293,11 +3293,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3315,11 +3315,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3337,11 +3337,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3359,11 +3359,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3381,11 +3381,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3403,11 +3403,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3425,11 +3425,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3447,11 +3447,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3469,11 +3469,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3491,11 +3491,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3513,11 +3513,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3535,11 +3535,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3557,11 +3557,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3579,11 +3579,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3601,11 +3601,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3623,11 +3623,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3645,11 +3645,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3667,11 +3667,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3689,11 +3689,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3711,11 +3711,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3733,11 +3733,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3755,11 +3755,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3777,11 +3777,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3799,11 +3799,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3821,11 +3821,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3843,11 +3843,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3865,11 +3865,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3887,11 +3887,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3909,11 +3909,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3931,11 +3931,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3953,11 +3953,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3975,11 +3975,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -3997,11 +3997,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4019,11 +4019,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4041,11 +4041,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4063,11 +4063,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4085,11 +4085,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4107,11 +4107,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4129,11 +4129,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4151,11 +4151,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4173,11 +4173,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4195,11 +4195,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4217,11 +4217,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4239,11 +4239,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4261,11 +4261,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4283,11 +4283,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4305,11 +4305,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4327,11 +4327,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4349,11 +4349,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4371,11 +4371,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4393,11 +4393,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4415,11 +4415,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4437,11 +4437,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4459,11 +4459,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4481,11 +4481,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4503,11 +4503,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4525,11 +4525,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4547,11 +4547,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4569,11 +4569,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4591,11 +4591,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4613,11 +4613,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4635,11 +4635,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4657,11 +4657,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4679,11 +4679,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4701,11 +4701,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4723,11 +4723,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4745,11 +4745,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4767,11 +4767,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4789,11 +4789,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4811,11 +4811,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4833,11 +4833,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4855,11 +4855,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4877,11 +4877,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4899,11 +4899,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4921,11 +4921,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4943,11 +4943,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4965,11 +4965,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -4987,11 +4987,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5009,11 +5009,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5031,11 +5031,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5053,11 +5053,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5075,11 +5075,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5097,11 +5097,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5119,11 +5119,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5141,11 +5141,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5163,11 +5163,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5185,11 +5185,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5207,11 +5207,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5229,11 +5229,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5251,11 +5251,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5273,11 +5273,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5295,11 +5295,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5317,11 +5317,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5339,11 +5339,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5361,11 +5361,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5383,11 +5383,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5405,11 +5405,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5427,11 +5427,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5449,11 +5449,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5471,11 +5471,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5493,11 +5493,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5515,11 +5515,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5537,11 +5537,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5559,11 +5559,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5581,11 +5581,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5603,11 +5603,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5625,11 +5625,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -5647,11 +5647,11 @@
         },
         {
           "path": "tests/regression/R-I18N-prompt-identities.test.ts",
-          "sha256": "d74129f0866108f9164bc0dd40d2c3b6d40670fcff23bb6f9a8b8a2db2430caa"
+          "sha256": "5ff96fe4dfbf8c8e9b3a4b9807a304f55a833eead3ac7ee22308e1452513d354"
         },
         {
           "path": "tests/regression/R-I18N-prompt-localization.test.ts",
-          "sha256": "04f0b65dbf61ba0dad5cc9715c3607291f6ca2a8a9076a8b0a07ef17c048a44f"
+          "sha256": "8e8919e8641da80e14223dc2d072c88d3c7fdc9d066c672a478a55b9b615e1f4"
         }
       ]
     },
@@ -8913,7 +8913,7 @@
         },
         {
           "path": "tests/regression/R-I18N-history-analysis-instructions.test.ts",
-          "sha256": "981c75966640e7f71cef05c32db7ac8160a3d99ffccd9df1b9af8e4a11a04b8a"
+          "sha256": "9ea679c1955aa411ea47475fe6973cbc393bffdbda622a0f5e10b7f68256e8c4"
         },
         {
           "path": "tests/regression/R-I18N-history-ui.test.tsx",
@@ -8935,7 +8935,7 @@
         },
         {
           "path": "tests/regression/R-I18N-history-analysis-instructions.test.ts",
-          "sha256": "981c75966640e7f71cef05c32db7ac8160a3d99ffccd9df1b9af8e4a11a04b8a"
+          "sha256": "9ea679c1955aa411ea47475fe6973cbc393bffdbda622a0f5e10b7f68256e8c4"
         },
         {
           "path": "tests/regression/R-I18N-history-ui.test.tsx",
@@ -8957,7 +8957,7 @@
         },
         {
           "path": "tests/regression/R-I18N-history-analysis-instructions.test.ts",
-          "sha256": "981c75966640e7f71cef05c32db7ac8160a3d99ffccd9df1b9af8e4a11a04b8a"
+          "sha256": "9ea679c1955aa411ea47475fe6973cbc393bffdbda622a0f5e10b7f68256e8c4"
         },
         {
           "path": "tests/regression/R-I18N-history-ui.test.tsx",
@@ -8979,7 +8979,7 @@
         },
         {
           "path": "tests/regression/R-I18N-history-analysis-instructions.test.ts",
-          "sha256": "981c75966640e7f71cef05c32db7ac8160a3d99ffccd9df1b9af8e4a11a04b8a"
+          "sha256": "9ea679c1955aa411ea47475fe6973cbc393bffdbda622a0f5e10b7f68256e8c4"
         },
         {
           "path": "tests/regression/R-I18N-history-ui.test.tsx",
@@ -9001,7 +9001,7 @@
         },
         {
           "path": "tests/regression/R-I18N-history-analysis-instructions.test.ts",
-          "sha256": "981c75966640e7f71cef05c32db7ac8160a3d99ffccd9df1b9af8e4a11a04b8a"
+          "sha256": "9ea679c1955aa411ea47475fe6973cbc393bffdbda622a0f5e10b7f68256e8c4"
         },
         {
           "path": "tests/regression/R-I18N-history-ui.test.tsx",
@@ -9239,7 +9239,7 @@
         },
         {
           "path": "tests/registry/i18n.test.ts",
-          "sha256": "b3bda40f9c79d0570f9443e43271c50bebb4a7e6fb575ab81c35851975dea9e1"
+          "sha256": "a46c5453a280ee6ac71b758071338d8a8c1919779b53a89a42c1bb767a25ca28"
         },
         {
           "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
@@ -9261,7 +9261,7 @@
         },
         {
           "path": "tests/registry/i18n.test.ts",
-          "sha256": "b3bda40f9c79d0570f9443e43271c50bebb4a7e6fb575ab81c35851975dea9e1"
+          "sha256": "a46c5453a280ee6ac71b758071338d8a8c1919779b53a89a42c1bb767a25ca28"
         },
         {
           "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
@@ -9283,7 +9283,7 @@
         },
         {
           "path": "tests/registry/i18n.test.ts",
-          "sha256": "b3bda40f9c79d0570f9443e43271c50bebb4a7e6fb575ab81c35851975dea9e1"
+          "sha256": "a46c5453a280ee6ac71b758071338d8a8c1919779b53a89a42c1bb767a25ca28"
         },
         {
           "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
@@ -9305,7 +9305,7 @@
         },
         {
           "path": "tests/regression/R-I18N-outline-rules-runtime.test.ts",
-          "sha256": "dcf5dbf5b8588ce71eb1d844f26f968b197bc3e82e794c70951e2004afeed74f"
+          "sha256": "90e06b4ff2af2bb71f4f7437902272424f0d1423ecf60f2c544d5aef48ef7a13"
         },
         {
           "path": "tests/regression/R-I18N-prompt-parameter-labels.test.ts",
@@ -9339,7 +9339,7 @@
         },
         {
           "path": "tests/regression/R-I18N-outline-rules-runtime.test.ts",
-          "sha256": "dcf5dbf5b8588ce71eb1d844f26f968b197bc3e82e794c70951e2004afeed74f"
+          "sha256": "90e06b4ff2af2bb71f4f7437902272424f0d1423ecf60f2c544d5aef48ef7a13"
         },
         {
           "path": "tests/regression/R-I18N-prompt-parameter-labels.test.ts",
@@ -9373,7 +9373,7 @@
         },
         {
           "path": "tests/regression/R-I18N-outline-rules-runtime.test.ts",
-          "sha256": "dcf5dbf5b8588ce71eb1d844f26f968b197bc3e82e794c70951e2004afeed74f"
+          "sha256": "90e06b4ff2af2bb71f4f7437902272424f0d1423ecf60f2c544d5aef48ef7a13"
         },
         {
           "path": "tests/regression/R-I18N-prompt-parameter-labels.test.ts",
@@ -9443,7 +9443,7 @@
         },
         {
           "path": "tests/regression/R-I18N-stream-ui.test.tsx",
-          "sha256": "7e9246ac611809a5f1fbcad0d113a4c3b777a49d6b5ba357acb3db20bea7f0ed"
+          "sha256": "88c33d9ce89073fb9cfb58b6d0c5b4e969f3f8547763200b18b36b9c66518543"
         }
       ]
     },
@@ -9461,7 +9461,7 @@
         },
         {
           "path": "tests/regression/R-I18N-stream-ui.test.tsx",
-          "sha256": "7e9246ac611809a5f1fbcad0d113a4c3b777a49d6b5ba357acb3db20bea7f0ed"
+          "sha256": "88c33d9ce89073fb9cfb58b6d0c5b4e969f3f8547763200b18b36b9c66518543"
         }
       ]
     },
@@ -9523,11 +9523,11 @@
         },
         {
           "path": "tests/regression/R-I18N-written-progress.test.ts",
-          "sha256": "843ae105ebdff94d2c6faa85cf54e43bd96d039d2777e05d1397ab7d82dbea30"
+          "sha256": "2c4f8936023419a5e0453832090106198093f3ec6fedcceb6b28e89cabedf31d"
         },
         {
           "path": "tests/regression/R-I18N-outline-copilot.test.ts",
-          "sha256": "587221c8c0f93917a98a166c101bea0d2f06a61262b75d5fd858d1c2dd86896c"
+          "sha256": "fa613addaeb84fcd81f52d94ec85bfcb696a34ec410690f7e9e895432258d851"
         }
       ]
     },
@@ -9563,7 +9563,7 @@
         },
         {
           "path": "tests/registry/i18n.test.ts",
-          "sha256": "b3bda40f9c79d0570f9443e43271c50bebb4a7e6fb575ab81c35851975dea9e1"
+          "sha256": "a46c5453a280ee6ac71b758071338d8a8c1919779b53a89a42c1bb767a25ca28"
         },
         {
           "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
@@ -9585,7 +9585,7 @@
         },
         {
           "path": "tests/regression/R-I18N-outline-copilot.test.ts",
-          "sha256": "587221c8c0f93917a98a166c101bea0d2f06a61262b75d5fd858d1c2dd86896c"
+          "sha256": "fa613addaeb84fcd81f52d94ec85bfcb696a34ec410690f7e9e895432258d851"
         }
       ]
     },
@@ -9603,7 +9603,7 @@
         },
         {
           "path": "tests/regression/R-I18N-power-ui.test.tsx",
-          "sha256": "2938e8b392a7d3856ac4616c14a6c7966b3188e415c76599ead36681bbbd90be"
+          "sha256": "1a0fb384a89209a856ded8aa34ce37440b36f5a58b3506231f93ef01d213ab8e"
         }
       ]
     },
@@ -9639,7 +9639,7 @@
         },
         {
           "path": "tests/regression/R-I18N-world-field-instructions.test.ts",
-          "sha256": "c1cfb5bd7eaf1f7ab642d40b6e087d39f252f8ca843a4dc4c2b851f584ac4c9d"
+          "sha256": "3b66d52e610eed27ca4384a8e870cdc751cc95c68e46230c2b819fdf5e1befab"
         },
         {
           "path": "tests/regression/R-I18N-world-field-runtime.test.ts",
@@ -9665,7 +9665,7 @@
         },
         {
           "path": "tests/regression/R-I18N-outline-workshop.test.tsx",
-          "sha256": "4ae496bd162044e996550a192cccfed40252096318de484b10d31c50fde59711"
+          "sha256": "b9f0f8edc2b7f2503b6922b380eea4816198165a6228d81a603c738f8c046c1a"
         }
       ]
     },
@@ -16041,7 +16041,7 @@
         },
         {
           "path": "scripts/i18n/translation-table.mjs",
-          "sha256": "0b62b50af2e767c386fc378271efdab459d9eb5f4278d20d9b22a9ada8e6a36c"
+          "sha256": "09b42de2a6acd0e94943abf9fa0a9c4701c7e27e5678f4de46055d082c2f80cb"
         },
         {
           "path": "scripts/i18n/translation-table.test.mjs",
