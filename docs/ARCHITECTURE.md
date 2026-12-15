@@ -109,11 +109,11 @@ flowchart TB
 |---|---:|---|
 | 应用语义版本 | `4.0.12` | `package.json` |
 | TypeScript 生产源码 | 运行 `npm run gen:project-metrics -- --source-size` 查看当前文件数和行数 | `tsconfig.json` |
-| IndexedDB schema | v16 / 135 张 required tables | `schema.ts` / `REQUIRED_TABLES` |
-| PROJECT_TABLES | 135 张表 | `project-tables.ts` |
+| IndexedDB schema | v22 / 141 张 required tables | `schema.ts` / `REQUIRED_TABLES` |
+| PROJECT_TABLES | 141 张表 | `project-tables.ts` |
 | Prompt 主线 | 82 个 moduleKey / 246 条内置模板 | `PromptModuleKey` / `prompt-seeds*.ts` |
 | CONTEXT_SOURCES | 182 个上下文源 | `context-sources.ts` |
-| 写回治理 | 59 个通用 adopt target / 71 个领域扩展 | `adoption-schema.ts` |
+| 写回治理 | 59 个通用 adopt target / 72 个领域扩展 | `adoption-schema.ts` |
 <!-- project-metrics:end -->
 
 ## 4. 分层架构
