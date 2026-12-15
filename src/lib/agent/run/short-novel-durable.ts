@@ -1,4 +1,6 @@
 import Dexie, { type Transaction } from 'dexie'
+import { db } from '../../db/schema'
+import { parseAgentRunEventV1 } from './event-schema'
 import { parseLegacyModelJsonV1 } from '../../ai/legacy-model-json'
 import { recordCreationModelRequestV1, recordCreationModelResponseV1, recordUnavailableCreationResponseV1 } from './creation-response-evidence'
 import { chat, type ChatResult } from '../../ai/client'
@@ -6,7 +8,7 @@ import { ModelDispatchGuardRejectedV1 } from '../../ai/codex-transport'
 import { assembleContext } from '../../registry/assemble-context'
 import { readOwnedRows } from '../../workspace/scope'
 import type {
-  AIConfig,
+  AIConfig, AgentRunRecord,
   ChatMessage,
   ShortNovelBriefV1,
   ShortNovelChapterDraftV1,
@@ -31,6 +33,7 @@ import {
   formatShortNovelChapterCardV1,
   readShortNovelProductionV1,
   shortNovelPlanHashV1,
+  shortNovelPlanBudgetV1,
   type ShortNovelCandidateCommitV1,
   type ShortNovelManuscriptSnapshotV1,
 } from '../../short-novel/service'
@@ -44,9 +47,13 @@ import {
 import { buildShortNovelPromptV1, type ShortNovelArtifactKindV1 } from '../../short-novel/prompts'
 import { createAgentSkillExecutionBindingV1 } from '../execution-binding'
 import { getAgentSkillV1 } from '../skill-registry'
-import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from './checkpoint'
+import { createAgentRunCheckpointInTransactionV1, createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from './checkpoint'
 import { createContextManifestFromAssemblyV1 } from './context-manifest'
-import { appendAgentRunEventV1, createAgentRunV1, readAgentRunV1, type AgentRunSnapshotV1 } from './event-store'
+import {
+  appendAgentRunEventV1, createAgentRunV1, readAgentRunV1, type AgentRunSnapshotV1,
+  agentRunScopeTransactionTablesV1, appendPrivilegedAgentRunEventInTransactionV1,
+  readVerifiedAgentRunInTransactionV1, withAgentRunMutationLockV1,
+} from './event-store'
 import { canonicalStringify, hashCanonicalValue } from './hash'
 import { createVerificationReceiptV1 } from './verification-receipt'
 import { plainTextToHtml } from '../../utils/html'
@@ -275,7 +282,8 @@ export async function generateShortNovelCandidateV1<K extends ShortNovelArtifact
     })
     const manifest = await createContextManifestFromAssemblyV1({ runId: snapshot.run.id, stepId: config.stepId, attempt: 1, projectId: input.scope.projectId, worldGroupId: null, declaredSourceKeys: [...skill.contextSourceKeys], assembled, readerVersion: `${config.skillId}-context-v1` })
     snapshot = await append(input.scope, snapshot, 'context.assembled', { stepId: config.stepId, attempt: 1, manifestHash: manifest.manifestHash })
-    const messages = buildShortNovelPromptV1({ kind: input.artifactKind, context: assembled.text, authorInstruction: input.authorInstruction ?? '', chapterKey: input.chapterKey, issue })
+    const messages = buildShortNovelPromptV1({ kind: input.artifactKind, context: assembled.text, authorInstruction: input.authorInstruction ?? '', chapterKey: input.chapterKey, issue,
+      planTarget: { words: manuscript.work.targetWordCount, chapters: manuscript.chapters.length } })
     const prepared = await recordCreationModelRequestV1({ scope: input.scope, snapshot, stepId: config.stepId, attempt: 1,
       contextManifestHash: manifest.manifestHash, messages })
     snapshot = prepared.snapshot
@@ -591,17 +599,46 @@ export async function rejectShortNovelCandidateV1(input: ShortNovelTaskAuthority
   return append(input.scope, snapshot, 'run.cancelled', { reason: `author-rejected-${candidate.artifactKind}`, operationFingerprint: input.operationFingerprint }, input.assertCommitAuthority)
 }
 
+// v4.0.12 could freeze a structurally valid plan that could never pass the
+// pre-transaction total check. Only the frozen author edit proves this case.
+async function invalidFrozenPlanBudget(scope: WorkspaceScope, candidate: ShortNovelStructuredCandidateV1, plan: ShortNovelChapterPlanV1[]) {
+  const [production, manuscript] = await Promise.all([readShortNovelProductionV1(scope), buildShortNovelManuscriptSnapshotV1(scope)])
+  if (!production?.designConfirmedAt || production.revision !== candidate.productionRevision
+    || manuscript.manuscriptHash !== candidate.manuscriptHash || manuscript.anomalies.length
+    || plan.length !== manuscript.chapters.length) return null
+  const budget = shortNovelPlanBudgetV1(plan, manuscript.work.targetWordCount)
+  return budget.valid ? null : budget
+}
+
+async function recoverablePlanBudget(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, intent: ShortNovelAdoptionIntentV1) {
+  const { candidate } = intent
+  const { stepId, skillId } = ARTIFACT_CONFIG['scene-plan']
+  const step = snapshot.projection.steps[stepId]
+  if (candidate.artifactKind !== 'scene-plan' || intent.version !== 1 || intent.portable !== false || intent.operationFingerprint
+    || snapshot.contract.executionBindings?.length !== 1 || snapshot.contract.executionBindings[0].skillId !== skillId
+    || step?.candidateHash !== candidate.candidateHash || step.adoptionHash || step.attempt !== 1
+    || !((snapshot.projection.state === 'running' && step.status === 'running' && step.confirmation === 'adopt')
+      || (snapshot.projection.state === 'awaiting_confirmation' && step.status === 'awaiting_confirmation' && !step.confirmation))) return null
+  const events = snapshot.events.filter(event => event.generation === snapshot.projection.generation)
+  if (!events.some(event => event.type === 'model.responded' && event.payload.stepId === stepId
+    && event.payload.attempt === step.attempt && event.payload.outputHash === candidate.modelOutputHash)
+    || events.some(event => event.type === 'adoption.committed'
+      || (event.type === 'adoption.started' && event.payload.intentHash !== intent.intentHash))) return null
+  return invalidFrozenPlanBudget(scope, candidate, parseShortNovelChapterPlanV1(intent.authorPayload))
+}
+
 /** Explicit author cleanup, never repeats the provider request. */
 export async function listShortNovelTasksV1(scope: WorkspaceScope) {
-  const rows = (await readOwnedRows<any>(scope, 'agentRuns', { owner: 'work' }))
-    .filter(row => ['awaiting_confirmation', 'running', 'paused', 'verifying'].includes(row.status) && row.contractJson?.includes('short:'))
+  const rows = (await readOwnedRows<AgentRunRecord>(scope, 'agentRuns', { owner: 'work' }))
+    .filter((row): row is AgentRunRecord & { id: number } => row.id != null
+      && ['awaiting_confirmation', 'running', 'paused', 'verifying'].includes(row.status) && row.contractJson.includes('short:'))
   return Promise.all(rows.sort((a, b) => b.id - a.id).map(async row => {
-    let canResumeAdoption = false
     try {
-      const saved = await latestState(scope, row.id)
-      canResumeAdoption = !!saved.intent && targets(scope, saved.candidate) && canResumeShortNovelAdoption(row.status)
-    } catch { /* An unverified checkpoint is not resumable. */ }
-    return {...row, canResumeAdoption}
+      const task = await readShortNovelTaskV1(scope, row.id)
+      const editablePlan = task.stage === 'scene-plan' && task.snapshot.projection.state === 'awaiting_confirmation'
+        && !!task.candidate && !task.intent
+      return { ...task.snapshot.run, canResumeAdoption: task.canResumeAdoption, invalidPlanBudget: task.invalidPlanBudget, editablePlan }
+    } catch { return { ...row, canResumeAdoption: false, invalidPlanBudget: null, editablePlan: false } }
   }))
 }
 function canResumeShortNovelAdoption(state: string) {
@@ -623,28 +660,76 @@ export async function readShortNovelTaskV1(scope: WorkspaceScope, runId: number)
     && !snapshot.events.some(response => response.type === 'model.responded' && response.generation === event.generation
       && response.payload.stepId === event.payload.stepId && response.payload.attempt === event.payload.attempt)
   ))
+  const invalidPlanBudget = !inFlight && state?.intent ? await recoverablePlanBudget(scope, snapshot, state.intent) : null
   let closeBlocker: string | null = null
   if (!['running', 'paused', 'awaiting_confirmation'].includes(snapshot.projection.state)) closeBlocker = '任务已结束'
   else if (checkpointUnverified) closeBlocker = '已有短篇检查点无法核实，请核对原任务'
-  else if (state?.intent) closeBlocker = '此任务已记录采纳意图，请先继续完成采纳'
+  else if (state?.intent && !invalidPlanBudget) closeBlocker = '此任务已记录采纳意图，请先继续完成采纳'
   else if (inFlight) closeBlocker = '模型请求仍在途，不能提前结束本运行；取消或停止等待不代表供应商已取消，请保留原运行等待结果。'
-  const canResumeAdoption = !!state?.intent && canResumeShortNovelAdoption(snapshot.projection.state)
-  return { snapshot, stage, candidate: state?.candidate, intent: state?.intent, closeBlocker, canResumeAdoption }
+  const canResumeAdoption = !invalidPlanBudget && !!state?.intent && canResumeShortNovelAdoption(snapshot.projection.state)
+  return { snapshot, stage, candidate: state?.candidate, intent: state?.intent, closeBlocker, canResumeAdoption, invalidPlanBudget }
+}
+
+const planSourceTables = () => [db.shortNovelProductions, db.outlineNodes, db.chapters]
+
+/** Author-only. Carry the original candidate into a new confirmation round
+ * under the identical contract. Preserve the old intent and all model evidence. */
+export async function returnShortNovelPlanToEditingV1(scope: WorkspaceScope, runId: number, expectedLastSequence: number) {
+  const task = await readShortNovelTaskV1(scope, runId)
+  assertShortNovelRunSequence(task.snapshot, expectedLastSequence)
+  const { intent } = task
+  if (!intent || !task.invalidPlanBudget) throw new ShortNovelRunConflictError('当前任务不能退回修改预算')
+  const { candidate, authorPayload } = intent
+  const { stepId } = ARTIFACT_CONFIG['scene-plan']
+  return withAgentRunMutationLockV1(runId, () => db.transaction('rw',
+    agentRunScopeTransactionTablesV1(runId, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...planSourceTables()),
+    async () => {
+      let snapshot = await readVerifiedAgentRunInTransactionV1(scope, runId)
+      assertShortNovelRunSequence(snapshot, expectedLastSequence)
+      if (snapshot.projection.lastCheckpointHash !== task.snapshot.projection.lastCheckpointHash
+        || !await recoverablePlanBudget(scope, snapshot, intent)) throw new ShortNovelRunConflictError('章卡来源已变化，请重新查看')
+      const { generation: sourceGeneration, contractHash } = snapshot.projection
+      const base = { version: 1, runId, projectId: scope.projectId, worldGroupId: null, contractHash,
+        generation: sourceGeneration + 1, createdAt: Date.now() }
+      for (const event of [
+        { type: 'contract.revised', payload: { previousContractHash: contractHash, contractJson: snapshot.run.contractJson } },
+        { type: 'step.scheduled', payload: { stepId } },
+        { type: 'candidate.carried-forward', payload: { stepId, sourceGeneration, sourceAttempt: 1, candidateHash: candidate.candidateHash } },
+      ]) {
+        snapshot = await appendPrivilegedAgentRunEventInTransactionV1(snapshot, parseAgentRunEventV1({
+          ...base, ...event, sequence: snapshot.projection.lastSequence + 1,
+        }))
+      }
+      await createAgentRunCheckpointInTransactionV1({ snapshot, resumePayload: candidate })
+      return { candidate, authorPayload }
+    }))
 }
 
 export async function closeShortNovelTaskV1(scope: WorkspaceScope, runId: number, authority?: ShortNovelTaskAuthorityV1) {
   const task = await readShortNovelTaskV1(scope, runId)
   assertShortNovelRunSequence(task.snapshot, authority?.expectedLastSequence)
   if (task.closeBlocker) throw new ShortNovelRunConflictError(task.closeBlocker)
-  return append(scope, task.snapshot, 'run.cancelled', {
-    reason: 'author-closed-short-task', operationFingerprint: authority?.operationFingerprint,
-  }, authority?.assertCommitAuthority)
+  const intent = task.intent
+  return appendAgentRunEventV1({
+    scope, runId, type: 'run.cancelled', expectedLastSequence: task.snapshot.projection.lastSequence,
+    payload: { reason: intent ? 'author-closed-invalid-short-plan-budget' : 'author-closed-short-task', operationFingerprint: authority?.operationFingerprint },
+    assertCommitAuthority: authority?.assertCommitAuthority,
+    commitRecord: intent ? {
+      tables: planSourceTables(),
+      async write() {
+        if (!await invalidFrozenPlanBudget(scope, intent.candidate, parseShortNovelChapterPlanV1(intent.authorPayload))) {
+          throw new ShortNovelRunConflictError('章卡来源已变化，请重新查看')
+        }
+      },
+    } : undefined,
+  })
 }
 
 export async function resumeShortNovelAdoptionV1(scope: WorkspaceScope, runId: number, authority?: ShortNovelTaskAuthorityV1) {
   const task = await readShortNovelTaskV1(scope, runId)
   assertShortNovelRunSequence(task.snapshot, authority?.expectedLastSequence)
   if (!task.intent) throw new ShortNovelRunConflictError('尚未记录作者采纳意图，请先检查候选并确认')
+  if (task.invalidPlanBudget) throw new ShortNovelRunConflictError('原章节预算总和不符合目标，请退回修改或结束此任务')
   if (!task.canResumeAdoption && task.snapshot.projection.state !== 'completed') throw new ShortNovelRunConflictError('原任务当前无法继续采纳')
   return adoptShortNovelCandidateV1({ scope, runId, ...authority, expectedLastSequence: task.snapshot.projection.lastSequence })
 }

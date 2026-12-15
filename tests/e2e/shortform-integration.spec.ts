@@ -45,3 +45,54 @@ test('shortform drafts and edited AI candidates survive navigation and refresh b
   await page.screenshot({path:'/tmp/storyforge-short-live-mobile.png'})
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 })
+
+test('短篇章卡合计超出范围时提示差额，作者改正后能直接确认', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('storyforge_guide_completed', 'e2e'))
+  await page.goto('./short/chapters')
+  const fixture = await page.evaluate(async () => {
+    const base = '/storyforge/src/lib/'
+    const { createWorkspace } = await import(base + 'workspace/create-workspace.ts')
+    const { generateShortNovelCandidateV1, adoptShortNovelCandidateV1 } = await import(base + 'agent/run/short-novel-durable.ts')
+    const { scope } = await createWorkspace({ name: '潮汐预算', description: '', genres: [], targetWordCount: 8000, status: 'drafting' },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'short', preferredChapterCount: 4 })
+    const brief = { version: 1, premise: '信使必须在涨潮前捡回信。', coreChange: '信使学会求助', dominantEmotion: '笃定', pointOfView: 'third-limited',
+      tense: 'past', audience: '冒险读者', storyPromise: '信物归原主。', mustKeep: ['潮汐'], forbidden: [], targetWordCount: 8000, chapterCount: 4 }
+    const design = { version: 1, protagonist: '信使', desire: '找回信', pressure: '潮水', escalation: ['信沉入水中'],
+      irreversibleTurn: '交出船桨', climaxChoice: '求救', endingImage: '捞到信', aftertaste: '释然', thematicQuestion: '相信谁？' }
+    for (const [artifactKind, payload] of [['brief', brief], ['story-design', design]]) {
+      const { snapshot } = await generateShortNovelCandidateV1({ scope, artifactKind, runAI: async () => JSON.stringify(payload) })
+      await adoptShortNovelCandidateV1({ scope, runId: snapshot.run.id })
+    }
+    const plan = Array.from({ length: 4 }, (_, order) => ({
+      stableKey: 'chapter-' + (order + 1), order, title: '潮汐' + order, purpose: '寻找信件', viewpoint: '信使',
+      openingPressure: '海浪', conflict: '落水', turn: '伸出手', exitState: '登岸', targetWordCount: 1667,
+    }))
+    const { snapshot } = await generateShortNovelCandidateV1({ scope, artifactKind: 'scene-plan', runAI: async () => JSON.stringify(plan) })
+    return { scope, runId: snapshot.run.id }
+  })
+  await page.goto('./short/chapters?project=' + fixture.scope.projectId)
+  const notice = page.locator('.short-candidate-check')
+  const accept = page.getByRole('button', { name: '作者确认并采纳', exact: true })
+  await expect(notice).toContainText('合计 6668 字')
+  await expect(notice).toContainText('7200～8800 字')
+  await expect(accept).toBeDisabled()
+  for (let index = 1; index <= 4; index++) {
+    await page.getByLabel('第' + index + '章 字数预算', { exact: true }).fill('2000')
+  }
+  await expect(notice).toContainText('合计 8000 字')
+  await expect(accept).toBeEnabled()
+  await accept.click()
+  await expect(page).toHaveURL(/short\/editor\?project=/)
+  await page.reload()
+  await expect(page.getByTestId('short-novel-studio')).toBeVisible()
+  const saved = await page.evaluate(async ({ scope, runId }) => {
+    const base = '/storyforge/src/lib/'
+    const { readAgentRunV1 } = await import(base + 'agent/run/event-store.ts')
+    const { buildShortNovelManuscriptSnapshotV1 } = await import(base + 'short-novel/service.ts')
+    const task = await readAgentRunV1(scope, runId)
+    const manuscript = await buildShortNovelManuscriptSnapshotV1(scope)
+    return { state: task.projection.state, calls: task.events.filter((e: { type: string }) => e.type === 'model.requested').length,
+      cards: manuscript.chapters.filter((c: { summary: string }) => c.summary.includes('字数预算：2000')).length }
+  }, fixture)
+  expect(saved).toEqual({ state: 'completed', calls: 1, cards: 4 })
+})
