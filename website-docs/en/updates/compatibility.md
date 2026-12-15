@@ -1,5 +1,13 @@
 # Versions, upgrades, and data compatibility
 
+## 2026-12-15 · MCP mainline and database v22
+
+The latest stable package remains [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12), pinned to `b1fec661` with the publication time recorded below. Project MCP ([#991](https://github.com/yuanbw2025/storyforge/pull/991)) and online-window authorization ([#994](https://github.com/yuanbw2025/storyforge/pull/994)) landed afterward and are outside that fixed package. No new release date is announced.
+
+At checked mainline `a22a49ef`, the **database is v22 and full backup v20**. New migrations store local operation receipts; database and backup formats have separate numbering. Save edits, retain a pre-upgrade full backup and keep the original environment. Do not open an upgraded database with an older app or clear data/edit version numbers to roll back. Follow [backup instructions](/en/guides/backup-restore) for readback; an unchanged backup format number alone does not establish every cross-version behavior.
+
+The [MCP guide](/en/guides/local-agent-mcp) follows current source entries. Source, desktop/portable bridges and client-configuration fixes are merged; earlier per-commit platform checks do not replace a future formal package release. Online-window grants have no fixed one-hour cutoff; explicit expiry returned by older services still applies, and pairing codes/remote OAuth expire independently.
+
 ## 2026-12-11 · Model notices and source-build requirements
 
 The latest stable package remains **v4.0.12** below, with the same pinned source and publication time. The official `qwen-max` retirement advisory ([#978](https://github.com/yuanbw2025/storyforge/pull/978)) and build-dependency fix ([#982](https://github.com/yuanbw2025/storyforge/pull/982)) landed later in mainline and are outside that fixed release.

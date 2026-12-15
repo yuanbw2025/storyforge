@@ -1,5 +1,7 @@
 # 操作教程：按任务开始
 
+- [用本地Agent通过MCP操作项目](/guides/local-agent-mcp)：连接、选择授权、确认候选与故障恢复。
+
 - [让炉娘从一句构思生成全书初稿](/guides/assistant#one-click-book)：篇幅设置、预计调用、暂停恢复、导出与整书采纳。
 
 - [制作并跑完第一次跑团](/guides/ttrpg-first-campaign)

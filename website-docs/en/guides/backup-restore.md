@@ -1,5 +1,9 @@
 # Saving, backup, and recovery
 
+## Restore through MCP
+
+Authorize a new workspace import and have the Agent request the native full-JSON folder restore. Select the folder and exact files in StoryForge, review the preview, then restore independent copies. Preserve the returned recovery operation after interruption and reselect identical remaining files. Native workspace packages and bound folders use their own recovery entries; read back workspace identity and folder binding. Follow the [MCP steps](/en/guides/local-agent-mcp).
+
 ## Walkthrough: restore a complete backup as a checkable copy
 
 1. Save current edits in the original environment. Open **Home → Data and backups**, verify the workspace and export complete project JSON. Confirm download completion and retain an untouched copy.
@@ -9,7 +13,7 @@
 5. Plugin data can be restored, but executable plugin packages must be retained separately and reinstalled at matching versions. Check original attachments separately as described below.
 6. Move regular work only after readback. **An import-success message does not replace inspecting prose and media.** Keep the original environment and backup rather than uninstalling or clearing data to test recovery.
 
-Current main uses **database v16 / complete backup v20**. These are different version identifiers. Older numbers retained under dated history describe their historical versions.
+Current main uses **database v22 / complete backup v20**. These are different version identifiers. Older numbers retained under dated history describe their historical versions.
 
 
 ## Deletion blocked by historical references
@@ -66,7 +70,7 @@ Keep the original backup and folder; do not delete the old environment before ve
 
 Workspace import rebinds identities of local objects. Some historical run receipts may consequently become “Needs review.” This explicitly signals changed references; it does not mean historical evidence was deleted. Do not treat an old success status as current-project verification.
 
-Current complete export uses **v20** with database **v16**. Import validates registered v14–v19 and current v20 formats before conversion. It only adds empty collections for newly introduced tables, not invented memories or author decisions. Arbitrary old JSON is unsupported. Preserve rejected originals and errors; see [compatibility](/en/updates/compatibility). Do not change versions, add tables or remove fields to force import.
+Current complete export uses **v20** with database **v22**. Import validates registered v14–v19 and current v20 formats before conversion. It only adds empty collections for newly introduced tables, not invented memories or author decisions. Arbitrary old JSON is unsupported. Preserve rejected originals and errors; see [compatibility](/en/updates/compatibility). Do not change versions, add tables or remove fields to force import.
 
 ## Changing browser, device, or address
 

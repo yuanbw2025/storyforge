@@ -1,5 +1,6 @@
 // Keep navigation structure in config.mts; this dictionary only translates labels.
 export const enLabels: Record<string, string> = {
+  '本地Agent与MCP操作': 'Local Agent and MCP operations',
   '首页、任务与封面': 'Home, tasks and covers',
   '炉娘、讨论与语音': 'Companion, discussion and voice',
   '章后工具逐步操作': 'Post-chapter tools walkthrough',

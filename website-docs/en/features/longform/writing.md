@@ -1,5 +1,9 @@
 # Longform: outlines, scene beats, and prose
 
+## Chapter sources and Agent-assisted editing
+
+Mainline #991 corrects prose source selection by canonical chapter order: future chapter plans/details and nested future material are excluded, while required, pinned and relevant sources retain their rules. Legacy retrieval distinguishes adjacent chapters from earlier prose. Check the selected chapter and source evidence before generation. Native selection sharing, replacement previews, candidate revision/adoption and editor history are available through the [MCP workflow](/en/guides/local-agent-mcp) with the appropriate workspace grant; verify saved prose afterward.
+
 ## Write the first chapter in this order
 
 1. Create/select a volume and chapter in the outline, then state the change achieved by its end. A title is not an outline; specify goal, obstacle and turn.

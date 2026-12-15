@@ -1,5 +1,9 @@
 # Install and launch
 
+## Connect a local Agent after source startup
+
+Current mainline includes StoryForge MCP. After starting the app, open General settings → StoryForge MCP, choose a scope and copy client configuration. Keep that authorization window online. Connection does not itself start a model task. Follow [the MCP walkthrough](/en/guides/local-agent-mcp); fixed-package availability remains in [compatibility](/en/updates/compatibility).
+
 ## Choose a run method before downloading
 
 - **Use it directly:** choose an installer or portable ZIP for your device. Extract the complete portable folder and run its launcher; do not run source-install commands.

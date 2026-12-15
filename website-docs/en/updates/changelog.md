@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-15 · Local Agents operate projects through MCP
+
+- **Connection and authorization**: a new [MCP walkthrough](/en/guides/local-agent-mcp), with actual Chinese/English screenshots, explains Codex/IDE configuration, separate library/workspace/settings/deletion grants, revocation and receipt recovery. An online authorization window has no fixed one-hour expiry; closing, revoking or switching accounts ends access (#991/#994).
+- **Creation and import**: novels, nodes, worlds, adaptations and author-created interactive works follow native generation, review, adoption and readback. Original-to-adaptation creation, multi-JSON folder restoration and interruption recovery are documented. Bundled finished works are excluded by workspace identity.
+- **Prose and saving**: chapter-order selection excludes future sources, and legacy retrieval distinguishes adjacent chapters. Character-save transaction and receipt wiring are fixed. See [writing/revision](/en/features/longform/writing), [imports](/en/guides/import) and [AI workflow](/en/guides/ai-workflow).
+- **Upgrades and development**: mainline database v22/full-backup v20 boundaries are in [compatibility](/en/updates/compatibility). MCP fixes are merged; i18n is awaiting PR merge, while seated-companion/local follow-ups remain in [development records](/en/updates/development-status).
+
 ## 2026-12-13 · Project MCP and i18n development records
 
 The [development record](/en/updates/development-status) now covers project MCP’s narrower creative scope, world/map and original/backup-restoration adapters, distinguishing its pushed state, the old branch’s dirty work and shared history. It also records local i18n follow-ups for panels, validation, task languages and built-in examples, plus a town-plan draft. These remain outside mainline and are not formal operating instructions. Mainline only adds traffic archives this round; existing guides and release facts are retained.

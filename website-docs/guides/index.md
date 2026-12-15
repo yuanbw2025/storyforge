@@ -1,5 +1,7 @@
 # 使用指南
 
+- [用本地Agent通过MCP操作项目](/guides/local-agent-mcp)：连接、选择授权、确认候选与故障恢复。
+
 - [制作并跑完第一次跑团](/guides/ttrpg-first-campaign)
 - [制作第一款文字冒险](/guides/text-adventure-first-game)
 - [制作第一个文字开放世界](/guides/open-world-first-game)

@@ -1,5 +1,9 @@
 # Local memory workspace
 
+## Let an Agent use native project operations
+
+For chapter reading, native editing, candidates or folder recovery, use the [MCP walkthrough](/en/guides/local-agent-mcp) and grant the target workspace. MCP operates through the open StoryForge window. Directly editing synchronized Markdown remains the file workflow below; avoid having both paths overwrite the same chapter simultaneously, and verify the saved result.
+
 ## A safe external-edit example
 
 To ask a local Agent to revise a chapter, first export a complete backup, run “Check memory and local files” and confirm that project content has been written to the chosen folder. Ask the Agent to edit **only the relevant work’s chapter Markdown**. Preserve filenames, workspace identity, manifests and recovery evidence; do not bulk-edit `.storyforge`, run ledgers or hashes.

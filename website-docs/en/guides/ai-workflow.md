@@ -1,5 +1,9 @@
 # AI generation, candidate confirmation, and recovery
 
+## When a local MCP Agent initiates the task
+
+The client asks for an operation; StoryForge checks work identity, source/revision and authorization. Generation, sharing a raw response, revision, adoption and publication retain native review. Inspect and approve in the window, then query the same operation and reopen saved content. After an unknown outcome, preserve the ID and check the original receipt instead of automatically generating again. See [the walkthrough](/en/guides/local-agent-mcp).
+
 ## Track one concrete operation through its states
 
 For “Revise only chapter-one dialogue; preserve events,” save the manuscript, select the correct chapter and specify the dialogue range, characters and facts to preserve. Generate, inspect the candidate, edit incorrect lines and wait for “Candidate saved locally · not adopted.” Explicitly adopt, then return to chapter one to verify the formal text and retain a backup.
