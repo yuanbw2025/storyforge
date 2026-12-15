@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="install-and-launch" class="project-doc-anchor" aria-hidden="true"></span><span id="installazione-e-avvio" class="project-doc-anchor" aria-hidden="true"></span>Installazione e avvio {#安装与启动}
 
+## <span id="collegare-un-agente-locale-dopo-l-avvio-dal-codice-sorgente" class="project-doc-anchor" aria-hidden="true"></span>Collegare un agente locale dopo l’avvio dal codice sorgente {#源码启动后连接本地agent}
+
+Il ramo principale integra ora StoryForge MCP. Dopo l’avvio, apri «Impostazioni generali → StoryForge MCP», scegli l’ambito e copia la configurazione del client. Mantieni online la finestra di autorizzazione. La sola connessione non avvia attività del modello. Segui la [guida pratica a MCP](/it/guides/local-agent-mcp) e consulta le [note sulla compatibilità](/it/updates/compatibility) per sapere quali funzioni include il pacchetto della versione pubblicata.
+
 ## <span id="choose-a-run-method-before-downloading" class="project-doc-anchor" aria-hidden="true"></span><span id="scegli-una-modalita-di-esecuzione-prima-di-scaricare" class="project-doc-anchor" aria-hidden="true"></span>Scegli una modalità di esecuzione prima di scaricare {#下载前先选一种运行方式}
 
 - **Vuoi solo usare l’applicazione:** Scegli il programma di installazione o lo ZIP portatile adatto al tuo dispositivo. Estrai completamente il pacchetto portatile, poi esegui il file di avvio al suo interno. Non eseguire i comandi di installazione da sorgente.

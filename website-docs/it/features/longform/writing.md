@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="longform-outlines-scene-beats-and-prose" class="project-doc-anchor" aria-hidden="true"></span><span id="narrativa-lunga-scaletta-scaletta-dettagliata-e-testo-principale" class="project-doc-anchor" aria-hidden="true"></span>Narrativa lunga: scaletta, scaletta dettagliata e testo principale {#长篇-大纲、细纲与正文}
 
+## <span id="materiali-del-capitolo-e-revisione-con-un-agente" class="project-doc-anchor" aria-hidden="true"></span>Materiali del capitolo e revisione con un agente {#章节资料与agent协作编辑}
+
+Nel ramo principale, #991 corregge la scelta delle fonti del testo in base all’ordine canonico dei capitoli. Sono esclusi le scalette e i piani dettagliati dei capitoli successivi, oltre ai materiali futuri annidati. Restano valide le regole per le fonti obbligatorie, fissate e collegate. La ricerca precedente distingue i capitoli adiacenti dagli altri brani già scritti. Prima di generare, verifica sempre il capitolo selezionato e i riscontri sulle fonti. Con l’autorizzazione per l’area di lavoro interessata, un agente locale può seguire la [procedura MCP](/it/guides/local-agent-mcp) per richiedere la condivisione della selezione, un’anteprima della sostituzione, la revisione o l’adozione di una proposta e l’accesso alla cronologia dell’editor. Al termine, verifica il testo salvato.
+
 ## <span id="write-the-first-chapter-in-this-order" class="project-doc-anchor" aria-hidden="true"></span><span id="scrivere-un-capitolo-per-la-prima-volta-verifica-ogni-punto-in-quest-ordine" class="project-doc-anchor" aria-hidden="true"></span>Scrivere un capitolo per la prima volta: verifica ogni punto in quest’ordine {#第一次写章-按这条顺序逐项检查}
 
 1. In «Scaletta generale e scalette dei capitoli → Scaletta del volume e del capitolo», crea o seleziona il volume e il capitolo corrente. Inizia con una frase che descriva cosa cambia alla fine del capitolo. Il titolo non è una scaletta: chiarisci almeno l’obiettivo, l’ostacolo e la svolta.

@@ -7238,7 +7238,7 @@
       "scripts/i18n/prompt-resource-chunks.d.mts": "76b4d2cd2c4a552f358bb73aac83c27457c57ad718c266ae489566e17faaa068",
       "scripts/i18n/prompt-resource-chunks.mjs": "0863e70ab9b132604e61f7e693de7e5497b297bad3103ee7766916414c3cbf65",
       "scripts/i18n/prompt-resource-chunks.test.mjs": "0a1e615a22387e2aede9d9c013fe3104af1532017709d4482ed1a31ba5937ec6",
-      "scripts/i18n/source-reviews.json": "e6435290fd1b15cb0f7c8a7ff8826f368ad72edea8199d9af56dd31c717292d2",
+      "scripts/i18n/source-reviews.json": "daf6aa8310e069db4539d0ee50b3f3c5117f0d97e6eab106b68e5186440bcffa",
       "scripts/local-codex/runtime.mjs": "e259c928d04e8745c9427ce2531a63e0e43444b15ac954d155c1fa938ec9e515",
       "scripts/local-codex/runtime.test.mjs": "73992eb06fa2d425965eb68532b3d28668dee0731057cda59335f8b1da402ec5",
       "scripts/narrative-author-quality-contract.mjs": "ae411175c3254e5467f458531dad1fd46501d0038a347550d6fa7c524c29f419",
@@ -8001,11 +8001,11 @@
       "vite.config.ts": "34e799d6be4390d63dfc507cabe280497ec027f731dfcf90078ec6b164a8e2b5",
       "vitest.config.ts": "d95877f7130bf751d07761303dde21b8d82625a6e6bc4d418a85e9f7edf7ecd5"
     },
-    "sha256": "9c53cc675a795091a37fdeb0eae194d876ab001f0c4de6df76e2ed04a2aa3951"
+    "sha256": "e606446a1dfa55be6866325c4eef9b887b28184bef616ffab328d694e0f1cc71"
   },
   "run": {
-    "evaluatedCommit": "f301d970f763f43ad75bd25a5dcd9de4ba9175ae",
-    "generatedAt": "2026-12-15T08:14:13.438Z",
+    "evaluatedCommit": "33c0783a5ec3c517de9e54bf4be7fed7f5af7fea",
+    "generatedAt": "2026-12-15T08:20:34.170Z",
     "node": "v24.16.0",
     "platform": "darwin",
     "architecture": "arm64",

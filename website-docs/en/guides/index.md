@@ -1,6 +1,8 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="usage-guides" class="project-doc-anchor" aria-hidden="true"></span><span id="user-guide" class="project-doc-anchor" aria-hidden="true"></span>User Guide {#使用指南}
 
+- [Connect a local Agent through MCP](/en/guides/local-agent-mcp): connection, scope selection, author approval and recovery.
+
 - [Create and run your first tabletop RPG campaign to completion](/en/guides/ttrpg-first-campaign)
 - [Create your first text adventure](/en/guides/text-adventure-first-game)
 - [Create your first text-based open world](/en/guides/open-world-first-game)

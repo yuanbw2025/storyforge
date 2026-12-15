@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="import-existing-fiction-and-references" class="project-doc-anchor" aria-hidden="true"></span><span id="import-existing-novels-and-reference-materials" class="project-doc-anchor" aria-hidden="true"></span>Import existing novels and reference materials {#导入已有小说与参考资料}
 
+## <span id="import-with-a-local-agent" class="project-doc-anchor" aria-hidden="true"></span>Import with a local Agent {#让本地agent协助导入}
+
+The [MCP walkthrough](/en/guides/local-agent-mcp) explains authorization, native file selection, chapter/duplicate review and candidate adoption. Original-to-novel, adaptation creation and full-backup restoration use their own entries. After an interruption, query the original operation before retrying; inspect the restored work’s first/last chapters. The unmerged whole-source import proposals mentioned in dated records remain separate development.
+
 ## <span id="processing-of-the-current-main-trunk-s-large-text" class="project-doc-anchor" aria-hidden="true"></span>Processing of the current main trunk's large text {#当前主干的大文本处理}
 
 Plain text imports are no longer preemptively blocked by legacy 5 MiB, 512 MiB, or 5,000,000-character software quotas, nor are unknown model capacities defaulted to a 4k window. Full source is retained through bounded file reads. Automatic planning no longer forces splitting solely based on capacity metadata, though manual chunking can still be explicitly selected. Real limits from device memory, storage, and model services may still cause failures.

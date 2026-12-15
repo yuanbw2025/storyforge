@@ -93,6 +93,7 @@ const zhSidebar: DefaultTheme.SidebarItem[] = [
     items: [
       { text: "/source_8ad7c92aaf921be307ba9558", link: '/guides/' },
       { text: "/source_65eb0278d4dda8d79bc34430", link: '/guides/tutorials' },
+      { text: "/source_ccead46dcd339a632fb46d98", link: '/guides/local-agent-mcp' },
       { text: "/source_ec3e482ff4944565d69d6baf", link: '/guides/workspace' },
       { text: "/source_5560a4d42989c584d77e71a5", link: '/guides/assistant' },
       { text: "/source_ba76c3dc147e45e6eaa4205d", link: '/guides/longform-tools' },

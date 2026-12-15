@@ -1,6 +1,8 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="usage-guides" class="project-doc-anchor" aria-hidden="true"></span><span id="benutzerhandbuch" class="project-doc-anchor" aria-hidden="true"></span>Benutzerhandbuch {#使用指南}
 
+- [Ein Projekt über MCP mit einem lokalen Agenten bearbeiten](/de/guides/local-agent-mcp) – Verbindung, Auswahl der Berechtigungen, Bestätigung von Vorschlägen und Wiederherstellung nach Fehlern.
+
 - [Erstelle und leite deine erste Pen-and-Paper-Kampagne bis zum Abschluss](/de/guides/ttrpg-first-campaign)
 - [Erstelle dein erstes Textabenteuer](/de/guides/text-adventure-first-game)
 - [Erstelle deine erste textbasierte offene Welt](/de/guides/open-world-first-game)

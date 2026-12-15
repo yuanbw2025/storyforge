@@ -3,6 +3,17 @@ import test from 'node:test'
 import fs from 'node:fs'
 import {PUBLIC_MEDIA_MANIFEST,PUBLIC_MEDIA_LOCALES,PUBLIC_MEDIA_NAMES,PUBLIC_TUTORIAL_MEDIA_NAMES,localizePublicDocumentMedia,checkPublicDocumentMedia} from './public-document-media.mjs'
 
+test('the MCP guide follows the two shipped authorization screens without changing other assets',()=>{
+  const href='/images/tutorials/mcp/authorization.png?v=1#screen'
+  for(const locale of ['zh-CN',...PUBLIC_MEDIA_LOCALES]){
+    const expected=locale==='zh-CN'?href:'/images/tutorials/mcp/authorization-en.png?v=1#screen'
+    assert.equal(localizePublicDocumentMedia(href,locale),expected)
+    assert.ok(fs.existsSync('website-docs/public'+expected.split('?')[0]))
+  }
+  assert.equal(localizePublicDocumentMedia('/images/tutorials/mcp/other.png','fr'),'/images/tutorials/mcp/other.png')
+  assert.throws(()=>localizePublicDocumentMedia(href,'unknown'),/LOCALE_INVALID/)
+})
+
 test('only the five reviewed screenshots select complete locale editions and retain suffixes',()=>{
   for(const locale of ['zh-CN',...PUBLIC_MEDIA_LOCALES])for(const name of PUBLIC_MEDIA_NAMES){
     for(const prefix of ['./docs/assets/readme/','/assets/current/']){

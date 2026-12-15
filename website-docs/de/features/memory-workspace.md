@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="local-memory-workspace" class="project-doc-anchor" aria-hidden="true"></span><span id="arbeitsbereich-fur-das-lokale-gedachtnis" class="project-doc-anchor" aria-hidden="true"></span>Arbeitsbereich für das lokale Gedächtnis {#本地记忆工作区}
 
+## <span id="dem-agenten-native-projektaktionen-erlauben" class="project-doc-anchor" aria-hidden="true"></span>Dem Agenten native Projektaktionen erlauben {#让agent使用原生项目操作}
+
+Erteilen Sie für das Lesen von Kapiteln, die native Bearbeitung, die Verarbeitung von Vorschlägen oder die Wiederherstellung aus einem Ordner die entsprechenden Rechte für den aktuellen Arbeitsbereich gemäß der [MCP-Anleitung](/de/guides/local-agent-mcp). Das geöffnete StoryForge-Fenster führt die Aktionen aus. Um synchronisierte Markdown-Dateien direkt zu ändern, folgen Sie dem unten beschriebenen Dateiablauf. Lassen Sie die beiden Verfahren nicht gleichzeitig dasselbe Kapitel überschreiben und prüfen Sie anschließend das gespeicherte Ergebnis.
+
 ## <span id="a-safe-external-edit-example" class="project-doc-anchor" aria-hidden="true"></span><span id="beispiel-fur-eine-sichere-externe-anderung" class="project-doc-anchor" aria-hidden="true"></span>Beispiel für eine sichere externe Änderung {#一次安全的外部修改示例}
 
 Bevor du einen lokalen Agenten bittest, dir bei der Überarbeitung eines Kapitels zu helfen, exportiere eine vollständige Sicherung, führe „Gedächtnis und lokale Dateien prüfen“ einmal aus und vergewissere dich, dass die Projektinhalte in das ausgewählte Verzeichnis geschrieben wurden. Lass den Agenten **nur die Markdown-Dateien der Kapitel dieses Werks bearbeiten**. Dateinamen, Arbeitsbereichsidentität, Manifest und Wiederherstellungsnachweise müssen erhalten bleiben. Lass ihn keine Massenänderungen an `.storyforge`, am Ausführungsprotokoll oder an Hashwerten vornehmen.

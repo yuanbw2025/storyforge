@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="saving-backup-and-recovery" class="project-doc-anchor" aria-hidden="true"></span><span id="saving-backups-and-restoration" class="project-doc-anchor" aria-hidden="true"></span>Saving, backups, and restoration {#保存、备份与恢复}
 
+## <span id="restore-through-mcp" class="project-doc-anchor" aria-hidden="true"></span>Restore through MCP {#通过mcp恢复备份}
+
+Authorize a new workspace import and have the Agent request the native full-JSON folder restore. Select the folder and exact files in StoryForge, review the preview, then restore independent copies. Preserve the returned recovery operation after interruption and reselect identical remaining files. Native workspace packages and bound folders use their own recovery entries; read back workspace identity and folder binding. Follow the [MCP steps](/en/guides/local-agent-mcp).
+
 ## <span id="walkthrough-restore-a-complete-backup-as-a-checkable-copy" class="project-doc-anchor" aria-hidden="true"></span><span id="walkthrough-restore-a-full-backup-as-a-copy-you-can-verify" class="project-doc-anchor" aria-hidden="true"></span>Walkthrough: restore a full backup as a copy you can verify {#跟着做-把完整备份恢复成可核对的副本}
 
 1. In the original environment, save what you’re editing, open “Home → Data and Backups,” check the selected workspace, and export the full project JSON. Make sure the download has finished and keep a separate copy of the original file.
@@ -10,7 +14,7 @@
 5. Plugin data can be restored from the backup, but executable plugin packages must be kept separately and reinstalled in matching versions. Check whether each type of original attachment is included in the package, as described below.
 6. Resume day-to-day writing in the new environment only after confirming that the restored copy is usable. **The import success message only confirms that the import finished. It does not replace opening and checking the restored text and assets.** Keep the old environment and backup for now. Do not uninstall the app or clear the database to test the restore.
 
-The current main branch uses **database v16 and full backup v20**. The backup format number and the database version number are separate. The older numbers retained below by date describe only the versions in use at the time.
+Current main uses **database v22 / complete backup v20**. These are different version identifiers. Older numbers retained under dated history describe their historical versions.
 
 
 ## <span id="deletion-blocked-by-historical-references" class="project-doc-anchor" aria-hidden="true"></span><span id="deletion-notice-the-history-still-references-this-content" class="project-doc-anchor" aria-hidden="true"></span>Deletion notice: the history still references this content {#删除提示历史仍在引用内容}
@@ -67,7 +71,7 @@ Keep the original backup and directory for now. Do not delete the old environmen
 
 Importing a workspace rebinds identities for local objects. As a result, some past run receipts may be marked “Pending review.” This explicitly flags a change in references; it does not mean historical evidence was deleted. Do not treat a past success status as proof that the current project has been verified.
 
-Full project backups are currently exported as **v20**, and the database is at **v16**. On import, the registered formats for v14–v19 and the current v20 are checked. Older backups are converted to the current backup format only after passing validation. The conversion only adds empty collections for newly introduced tables; it does not fabricate memories or author confirmations. Not every old JSON file can be upgraded. If an import is rejected, keep the original file and the error message and see [Versions and compatibility](/en/updates/compatibility). Do not force the import by manually changing the version number, adding empty tables, or deleting fields.
+Current complete export uses **v20** with database **v22**. Import validates registered v14–v19 and current v20 formats before conversion. It only adds empty collections for newly introduced tables, not invented memories or author decisions. Arbitrary old JSON is unsupported. Preserve rejected originals and errors; see [compatibility](/en/updates/compatibility). Do not change versions, add tables or remove fields to force import.
 
 ## <span id="changing-browser-device-or-address" class="project-doc-anchor" aria-hidden="true"></span><span id="switching-browsers-devices-or-the-address-where-the-app-runs" class="project-doc-anchor" aria-hidden="true"></span>Switching browsers, devices, or the address where the app runs {#换浏览器、设备或运行地址}
 

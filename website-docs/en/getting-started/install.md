@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="install-and-launch" class="project-doc-anchor" aria-hidden="true"></span><span id="installation-and-launch" class="project-doc-anchor" aria-hidden="true"></span>Installation and launch {#安装与启动}
 
+## <span id="connect-a-local-agent-after-source-startup" class="project-doc-anchor" aria-hidden="true"></span>Connect a local Agent after source startup {#源码启动后连接本地agent}
+
+Current mainline includes StoryForge MCP. After starting the app, open General settings → StoryForge MCP, choose a scope and copy client configuration. Keep that authorization window online. Connection does not itself start a model task. Follow [the MCP walkthrough](/en/guides/local-agent-mcp); fixed-package availability remains in [compatibility](/en/updates/compatibility).
+
 ## <span id="choose-a-run-method-before-downloading" class="project-doc-anchor" aria-hidden="true"></span><span id="choose-how-to-run-it-before-downloading" class="project-doc-anchor" aria-hidden="true"></span>Choose how to run it before downloading {#下载前先选一种运行方式}
 
 - **Just want to use it:** Choose the installer or portable ZIP for your device. Fully extract the portable package, then run the launcher inside it. Don’t run the source installation commands.

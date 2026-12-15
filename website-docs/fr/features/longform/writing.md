@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="longform-outlines-scene-beats-and-prose" class="project-doc-anchor" aria-hidden="true"></span><span id="fiction-longue-plan-plan-detaille-et-texte-principal" class="project-doc-anchor" aria-hidden="true"></span>Fiction longue : plan, plan détaillé et texte principal {#长篇-大纲、细纲与正文}
 
+## <span id="sources-du-chapitre-et-revision-avec-un-agent" class="project-doc-anchor" aria-hidden="true"></span>Sources du chapitre et révision avec un agent {#章节资料与agent协作编辑}
+
+Sur la branche principale, #991 corrige la sélection des sources du texte selon l’ordre canonique des chapitres. Les plans et les plans détaillés des chapitres à venir, ainsi que les éléments futurs imbriqués, sont exclus. Les règles des sources obligatoires, épinglées et liées restent en vigueur. L’ancien système de recherche distingue les chapitres adjacents des autres passages antérieurs. Avant la génération, vérifiez toujours le chapitre choisi et les éléments qui attestent la provenance des sources. Avec les autorisations de l’espace de travail concerné, un agent local peut suivre la [procédure MCP](/fr/guides/local-agent-mcp) pour demander le partage d’une sélection, un aperçu du remplacement, la révision ou l’adoption d’une proposition et l’accès à l’historique de l’éditeur. Vérifiez ensuite le texte enregistré.
+
 ## <span id="write-the-first-chapter-in-this-order" class="project-doc-anchor" aria-hidden="true"></span><span id="ecrire-un-chapitre-pour-la-premiere-fois-verifiez-chaque-point-dans-cet-ordre" class="project-doc-anchor" aria-hidden="true"></span>Écrire un chapitre pour la première fois : vérifiez chaque point dans cet ordre {#第一次写章-按这条顺序逐项检查}
 
 1. Dans « Plan général et plans de chapitre → Plans de tome et de chapitre », créez ou sélectionnez le tome et le chapitre en cours. Commencez par une phrase qui dit ce qui aura changé à la fin du chapitre. Un titre ne tient pas lieu de plan : précisez au moins l’objectif, l’obstacle et le tournant.

@@ -1,6 +1,8 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="operating-tutorials-start-with-your-task" class="project-doc-anchor" aria-hidden="true"></span><span id="guide-pratiche-inizia-da-un-attivita" class="project-doc-anchor" aria-hidden="true"></span>Guide pratiche: inizia da un’attività {#操作教程-按任务开始}
 
+- [Gestire un progetto tramite MCP con un agente locale](/it/guides/local-agent-mcp) – connessione, scelta delle autorizzazioni, conferma delle proposte e ripristino dopo un errore.
+
 - [Fai generare a Furnace Girl una bozza completa del libro da una singola idea](/it/guides/assistant#one-click-book): impostazioni di lunghezza, chiamate previste, pausa e ripresa, esportazione e adozione dell’intero libro.
 
 - [Crea e porta a termine la tua prima campagna di gioco di ruolo da tavolo](/it/guides/ttrpg-first-campaign)

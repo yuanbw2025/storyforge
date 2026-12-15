@@ -1,6 +1,8 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="operating-tutorials-start-with-your-task" class="project-doc-anchor" aria-hidden="true"></span><span id="tutoriales-practicos-empieza-por-una-tarea" class="project-doc-anchor" aria-hidden="true"></span>Tutoriales prácticos: empieza por una tarea {#操作教程-按任务开始}
 
+- [Gestionar un proyecto mediante MCP con un agente local](/es/guides/local-agent-mcp) – conexión, selección de permisos, confirmación de propuestas y recuperación ante fallos.
+
 - [Hacer que Furnace Girl genere un borrador completo del libro a partir de una sola idea](/es/guides/assistant#one-click-book): ajustes de longitud, llamadas esperadas, pausa y reanudación, exportación y adopción del libro completo.
 
 - [Crea y dirige hasta el final tu primera campaña de rol de mesa](/es/guides/ttrpg-first-campaign)

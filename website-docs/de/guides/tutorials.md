@@ -1,6 +1,8 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="operating-tutorials-start-with-your-task" class="project-doc-anchor" aria-hidden="true"></span><span id="anleitungen-mit-einer-aufgabe-beginnen" class="project-doc-anchor" aria-hidden="true"></span>Anleitungen: Mit einer Aufgabe beginnen {#操作教程-按任务开始}
 
+- [Ein Projekt über MCP mit einem lokalen Agenten bearbeiten](/de/guides/local-agent-mcp) – Verbindung, Auswahl der Berechtigungen, Bestätigung von Vorschlägen und Wiederherstellung nach Fehlern.
+
 - [Lass Furnace Girl aus einer einzigen Idee einen vollständigen Buchentwurf generieren](/de/guides/assistant#one-click-book): Längeeinstellungen, erwartete Aufrufe, Pause und Wiederaufnahme, Export und Annahme des ganzen Buches.
 
 - [Erstelle und leite deine erste Pen-and-Paper-Kampagne bis zum Abschluss](/de/guides/ttrpg-first-campaign)

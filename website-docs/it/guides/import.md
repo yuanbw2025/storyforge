@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="import-existing-fiction-and-references" class="project-doc-anchor" aria-hidden="true"></span><span id="importare-romanzi-esistenti-e-materiali-di-riferimento" class="project-doc-anchor" aria-hidden="true"></span>Importare romanzi esistenti e materiali di riferimento {#导入已有小说与参考资料}
 
+## <span id="importare-con-l-aiuto-di-un-agente-locale" class="project-doc-anchor" aria-hidden="true"></span>Importare con l’aiuto di un agente locale {#让本地agent协助导入}
+
+Scegli l’autorizzazione seguendo la [guida a MCP](/it/guides/local-agent-mcp). In StoryForge seleziona il file, verifica la suddivisione in capitoli e gli eventuali duplicati, quindi esamina le proposte. Per trasformare il testo originale in un’opera lunga, creare un adattamento o ripristinare un backup completo, usa la funzione specifica per ogni operazione. In caso di interruzione, controlla l’operazione originale prima di decidere se proseguire. Al termine, verifica il primo e l’ultimo capitolo dell’opera. Gli sviluppi successivi per l’importazione integrale del testo originale, citati nella cronologia seguente, sono ancora separati e non sono stati integrati.
+
 ## <span id="elaborazione-del-testo-di-grandi-dimensioni-della-trama-principale-corrente" class="project-doc-anchor" aria-hidden="true"></span>Elaborazione del testo di grandi dimensioni della trama principale corrente {#当前主干的大文本处理}
 
 Le importazioni di testo normale non vengono più bloccate preventivamente da quote software obsolete di 5 MiB, 512 MiB o 5.000.000 caratteri, né le capacità del modello sconosciute vengono impostate per default su una finestra 4k. La fonte completa viene conservata tramite letture di file con limiti. La pianificazione automatica non forza più la suddivisione solo in base ai metadati di capacità, sebbene si possa ancora scegliere esplicitamente la suddivisione manuale. I limiti reali di memoria del dispositivo, archiviazione e servizi del modello possono ancora causare fallimenti.

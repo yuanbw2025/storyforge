@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="import-existing-fiction-and-references" class="project-doc-anchor" aria-hidden="true"></span><span id="vorhandene-romane-und-referenzmaterialien-importieren" class="project-doc-anchor" aria-hidden="true"></span>Vorhandene Romane und Referenzmaterialien importieren {#导入已有小说与参考资料}
 
+## <span id="mit-unterstutzung-eines-lokalen-agenten-importieren" class="project-doc-anchor" aria-hidden="true"></span>Mit Unterstützung eines lokalen Agenten importieren {#让本地agent协助导入}
+
+Wählen Sie gemäß der [MCP-Anleitung](/de/guides/local-agent-mcp) die Berechtigung aus. Wählen Sie dann in StoryForge die Datei aus, prüfen Sie die Kapitelaufteilung und mögliche Duplikate und begutachten Sie die Vorschläge. Für die Erstellung eines Langwerks aus einem Originaltext, das Anlegen einer Adaption und das Wiederherstellen einer vollständigen Sicherung gibt es jeweils eigene Funktionen. Fragen Sie nach einer Unterbrechung zuerst den ursprünglichen Vorgang ab, bevor Sie über die Fortsetzung entscheiden. Prüfen Sie zum Abschluss das erste und das letzte Kapitel des Werks. Die unten im Verlauf erwähnte Weiterentwicklung des vollständigen Originaltextimports erfolgt separat und wurde noch nicht zusammengeführt.
+
 ## <span id="verarbeitung-des-großen-textes-des-aktuellen-hauptstamms" class="project-doc-anchor" aria-hidden="true"></span>Verarbeitung des großen Textes des aktuellen Hauptstamms {#当前主干的大文本处理}
 
 Einfache Textimporte werden nicht mehr durch überholte Software-Quoten von 5 MiB, 512 MiB oder 5.000.000 Zeichen vorzeitig blockiert, und unbekannte Modellkapazitäten werden nicht mehr standardmäßig auf ein 4k-Fenster gesetzt. Der vollständige Ursprung wird über begrenzte Dateilesuren beibehalten. Automatisches Planen erzwingt nicht mehr allein anhand von Kapazitätsmetadaten das Aufteilen, wobei manuelles Chunking weiterhin explizit ausgewählt werden kann. Tatsächliche Grenzen von Gerätespeicher, Speicherung und Modellendiensten können weiterhin zu Fehlern führen.

@@ -1,6 +1,8 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="operating-tutorials-start-with-your-task" class="project-doc-anchor" aria-hidden="true"></span><span id="how-to-guides-start-with-a-task" class="project-doc-anchor" aria-hidden="true"></span>How-to guides: start with a task {#操作教程-按任务开始}
 
+- [Connect a local Agent through MCP](/en/guides/local-agent-mcp): connection, scope selection, author approval and recovery.
+
 - [Have Furnace Girl generate a full book draft from a single idea](/en/guides/assistant#one-click-book): length settings, expected calls, pause and resume, export, and whole-book adoption.
 
 - [Create and run your first tabletop RPG campaign to completion](/en/guides/ttrpg-first-campaign)

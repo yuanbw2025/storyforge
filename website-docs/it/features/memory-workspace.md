@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="local-memory-workspace" class="project-doc-anchor" aria-hidden="true"></span><span id="area-di-lavoro-della-memoria-locale" class="project-doc-anchor" aria-hidden="true"></span>Area di lavoro della memoria locale {#本地记忆工作区}
 
+## <span id="consentire-all-agente-di-usare-le-operazioni-native-del-progetto" class="project-doc-anchor" aria-hidden="true"></span>Consentire all’agente di usare le operazioni native del progetto {#让agent使用原生项目操作}
+
+Per leggere capitoli, effettuare modifiche native, gestire proposte o ripristinare dati da una cartella, autorizza l’accesso all’area di lavoro corrente seguendo la [guida a MCP](/it/guides/local-agent-mcp). Le operazioni vengono eseguite nella finestra di StoryForge già aperta. Per modificare direttamente il file Markdown sincronizzato, segui la procedura sui file riportata sotto. Evita di sovrascrivere lo stesso capitolo con i due metodi in contemporanea e controlla il risultato salvato.
+
 ## <span id="a-safe-external-edit-example" class="project-doc-anchor" aria-hidden="true"></span><span id="esempio-di-modifica-esterna-sicura" class="project-doc-anchor" aria-hidden="true"></span>Esempio di modifica esterna sicura {#一次安全的外部修改示例}
 
 Prima di chiedere a un agente locale di aiutarti a modificare un capitolo, esporta un backup completo, esegui una volta «Controlla la memoria e i file locali» e verifica che i contenuti del progetto siano stati scritti nella cartella selezionata. Chiedi all’agente di **modificare solo i file Markdown dei capitoli di quell’opera**, preservando i nomi dei file, l’identità dello spazio di lavoro, il manifesto e le prove di ripristino. Non consentirgli di apportare modifiche in blocco a `.storyforge`, al registro delle esecuzioni o agli hash.

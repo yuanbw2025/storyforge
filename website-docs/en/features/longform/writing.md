@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="longform-outlines-scene-beats-and-prose" class="project-doc-anchor" aria-hidden="true"></span><span id="long-fiction-outline-detailed-outline-and-main-text" class="project-doc-anchor" aria-hidden="true"></span>Long fiction: Outline, detailed outline, and main text {#长篇-大纲、细纲与正文}
 
+## <span id="chapter-sources-and-agent-assisted-editing" class="project-doc-anchor" aria-hidden="true"></span>Chapter sources and Agent-assisted editing {#章节资料与agent协作编辑}
+
+Mainline #991 corrects prose source selection by canonical chapter order: future chapter plans/details and nested future material are excluded, while required, pinned and relevant sources retain their rules. Legacy retrieval distinguishes adjacent chapters from earlier prose. Check the selected chapter and source evidence before generation. Native selection sharing, replacement previews, candidate revision/adoption and editor history are available through the [MCP workflow](/en/guides/local-agent-mcp) with the appropriate workspace grant; verify saved prose afterward.
+
 ## <span id="write-the-first-chapter-in-this-order" class="project-doc-anchor" aria-hidden="true"></span><span id="writing-a-chapter-for-the-first-time-check-each-item-in-this-order" class="project-doc-anchor" aria-hidden="true"></span>Writing a chapter for the first time: check each item in this order {#第一次写章-按这条顺序逐项检查}
 
 1. In “Outline and Chapter Outlines → Volume and Chapter Outlines,” create or select the current volume and chapter. Start with one sentence about what changes by the end of the chapter. A chapter title is not an outline: make at least the goal, obstacle, and turning point clear.

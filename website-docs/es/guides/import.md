@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="import-existing-fiction-and-references" class="project-doc-anchor" aria-hidden="true"></span><span id="importar-novelas-existentes-y-materiales-de-referencia" class="project-doc-anchor" aria-hidden="true"></span>Importar novelas existentes y materiales de referencia {#导入已有小说与参考资料}
 
+## <span id="importar-con-la-ayuda-de-un-agente-local" class="project-doc-anchor" aria-hidden="true"></span>Importar con la ayuda de un agente local {#让本地agent协助导入}
+
+Elige la autorización según el [tutorial de MCP](/es/guides/local-agent-mcp). En StoryForge, selecciona el archivo, comprueba la división en capítulos y los posibles duplicados y revisa las propuestas. Para convertir el texto original en una obra larga, crear una adaptación o restaurar una copia de seguridad completa, usa la función específica de cada operación. Tras una interrupción, consulta primero la operación original y decide si quieres continuar. Al terminar, revisa el primer y el último capítulo de la obra. La ampliación de la importación de textos originales completos que figura en el historial siguiente sigue en desarrollo por separado y aún no se ha integrado.
+
 ## <span id="procesamiento-del-texto-voluminoso-de-la-rama-principal-actual" class="project-doc-anchor" aria-hidden="true"></span>Procesamiento del texto voluminoso de la rama principal actual {#当前主干的大文本处理}
 
 Las importaciones de texto plano ya no se bloquean preventivamente por cuotas de software obsoletas de 5 MiB, 512 MiB o 5.000.000 caracteres, ni se establecen capacidades de modelo desconocidas en una ventana de 4k por defecto. La fuente completa se conserva mediante lecturas de archivos acotadas. La planificación automática ya no fuerza la división solo en función de los metadatos de capacidad, aunque aún se puede seleccionar explícitamente la división manual. Las limitaciones reales de la memoria del dispositivo, el almacenamiento y los servicios de modelo aún pueden causar fallos.

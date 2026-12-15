@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="local-memory-workspace" class="project-doc-anchor" aria-hidden="true"></span><span id="espace-de-travail-de-la-memoire-locale" class="project-doc-anchor" aria-hidden="true"></span>Espace de travail de la mémoire locale {#本地记忆工作区}
 
+## <span id="autoriser-l-agent-a-utiliser-les-operations-natives-du-projet" class="project-doc-anchor" aria-hidden="true"></span>Autoriser l’agent à utiliser les opérations natives du projet {#让agent使用原生项目操作}
+
+Pour lire des chapitres, utiliser l’éditeur natif, traiter des propositions ou restaurer des données depuis un dossier, autorisez l’accès à l’espace de travail actuel en suivant le [guide MCP](/fr/guides/local-agent-mcp). La fenêtre StoryForge déjà ouverte exécute les opérations. Pour modifier directement le fichier Markdown synchronisé, suivez la procédure ci-dessous. Évitez que les deux méthodes écrasent le même chapitre en même temps et vérifiez le résultat enregistré.
+
 ## <span id="a-safe-external-edit-example" class="project-doc-anchor" aria-hidden="true"></span><span id="exemple-de-modification-externe-sure" class="project-doc-anchor" aria-hidden="true"></span>Exemple de modification externe sûre {#一次安全的外部修改示例}
 
 Avant de demander à un agent local de vous aider à modifier un chapitre, exportez une sauvegarde complète, lancez une fois « Vérifier la mémoire et les fichiers locaux » et confirmez que le contenu du projet a bien été écrit dans le dossier sélectionné. Demandez à l’agent de **modifier uniquement les fichiers Markdown des chapitres de cette œuvre**, en conservant les noms de fichiers, l’identité de l’espace de travail, le manifeste et les preuves de récupération. Ne le laissez pas modifier en masse `.storyforge`, le registre d’exécution ou les empreintes de hachage.

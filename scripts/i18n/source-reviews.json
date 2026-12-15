@@ -9885,7 +9885,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -9899,7 +9899,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -10307,7 +10307,7 @@
     },
     {
       "file": "website-docs/getting-started/install.md",
-      "contentHash": "85969255aa60975312a0e9ca8d4388ba915a99a96d06418cb44d19c9dc6af7fe",
+      "contentHash": "b9a9054a2c9987e66afe624edf556cbad3e9e03cb17f80423d0b96a953564cca",
       "literalHash": "35c2176bce37d6022d2407f066eb241704be8f22dad360198bd2bccbcb8e48ea",
       "count": 1,
       "category": "machine-contract",
@@ -10675,7 +10675,7 @@
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "81a426a293d1ea09efeb06721e6d185f4a10010ad8f988828e0726f73a6e38e0",
+      "contentHash": "5cb875dbea029e982ac698e18b510fde3e0c3891c25c457f2a4a8e8ba1f5131a",
       "literalHash": "0df9e0d031398725c1811de3ee032603cb6687d6b206c51f0dd1828aa4240713",
       "count": 1,
       "category": "machine-contract",
@@ -16315,7 +16315,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16329,7 +16329,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16343,7 +16343,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16357,7 +16357,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16371,7 +16371,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16385,7 +16385,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16399,7 +16399,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16413,7 +16413,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16427,7 +16427,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16441,7 +16441,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16455,7 +16455,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16469,7 +16469,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16483,7 +16483,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16497,7 +16497,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16511,7 +16511,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16525,7 +16525,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16539,7 +16539,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16553,7 +16553,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16567,7 +16567,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16581,7 +16581,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16595,7 +16595,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16609,7 +16609,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16623,7 +16623,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16637,7 +16637,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16651,7 +16651,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16665,7 +16665,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16679,7 +16679,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16693,7 +16693,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16707,7 +16707,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16721,7 +16721,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16735,7 +16735,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16749,7 +16749,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16763,7 +16763,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -16777,7 +16777,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "b892815ea71c70e566782d11710432b9b78b70552add48a97a0a589895b458b9"
+          "sha256": "deb84e262964375312bf0fc4a735524e2899727492c6eb0fa72d39ce4174582d"
         }
       ]
     },
@@ -22551,7 +22551,7 @@
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "81a426a293d1ea09efeb06721e6d185f4a10010ad8f988828e0726f73a6e38e0",
+      "contentHash": "5cb875dbea029e982ac698e18b510fde3e0c3891c25c457f2a4a8e8ba1f5131a",
       "literalHash": "f032046b5233b487504a6a0b07d77ce355e6b03f69c157aa41111aadbef2da6d",
       "count": 1,
       "category": "localized-public-content",
@@ -22563,29 +22563,29 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "4acf6c63a8e95e8ef425e858a5d353e1e38141355e1895da353993c903d13da6"
+          "sha256": "ae264bb629aa71a762867d129d30da89162e7c6aa3ca3b11f198eb8cb8c538e2"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "d4625f2e84929043fdd2bcd5ee0780a34698104bad30397f38307922119f3e29"
+          "sha256": "afa873cccce160c170685a4e10e6d5a7bab496d2036fcca2f7297145ee9e6bc5"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "6333683361dfb7342693cd62216567dd6eae414086c52bb9a3e7fd5aaca24dbb"
+          "sha256": "ad4110584dab8837648c9e92f8604b8d16d31b756ca0cabefd1e28fd69e57d2e"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "50f7b1d1d4f63a3d1526369265516eda389e87059d5db9453e1dea93773d938c"
+          "sha256": "8328f7d1470288582cd449e5dad031a16aea2d5e232e9cddd5ea3f61a64cac42"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "6976c0aaebb9862481cb482117638faa0a6d8c3c678e178104594dbb56c26316"
+          "sha256": "6e8677a5049fb577c356d8526d6ca79ee1db686666fffd59d620ef6fdcf1a257"
         }
       ]
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "81a426a293d1ea09efeb06721e6d185f4a10010ad8f988828e0726f73a6e38e0",
+      "contentHash": "5cb875dbea029e982ac698e18b510fde3e0c3891c25c457f2a4a8e8ba1f5131a",
       "literalHash": "8dc5d35496009c68fa8befdb3dff9076f50eb21e2235ff51b930b6d17b30e4ee",
       "count": 1,
       "category": "localized-public-content",
@@ -22597,29 +22597,29 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "4acf6c63a8e95e8ef425e858a5d353e1e38141355e1895da353993c903d13da6"
+          "sha256": "ae264bb629aa71a762867d129d30da89162e7c6aa3ca3b11f198eb8cb8c538e2"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "d4625f2e84929043fdd2bcd5ee0780a34698104bad30397f38307922119f3e29"
+          "sha256": "afa873cccce160c170685a4e10e6d5a7bab496d2036fcca2f7297145ee9e6bc5"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "6333683361dfb7342693cd62216567dd6eae414086c52bb9a3e7fd5aaca24dbb"
+          "sha256": "ad4110584dab8837648c9e92f8604b8d16d31b756ca0cabefd1e28fd69e57d2e"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "50f7b1d1d4f63a3d1526369265516eda389e87059d5db9453e1dea93773d938c"
+          "sha256": "8328f7d1470288582cd449e5dad031a16aea2d5e232e9cddd5ea3f61a64cac42"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "6976c0aaebb9862481cb482117638faa0a6d8c3c678e178104594dbb56c26316"
+          "sha256": "6e8677a5049fb577c356d8526d6ca79ee1db686666fffd59d620ef6fdcf1a257"
         }
       ]
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "81a426a293d1ea09efeb06721e6d185f4a10010ad8f988828e0726f73a6e38e0",
+      "contentHash": "5cb875dbea029e982ac698e18b510fde3e0c3891c25c457f2a4a8e8ba1f5131a",
       "literalHash": "b0fd7e3863d9c19b0a7db7cc63206201026ad5d90c6ee0dc9899efc56dd9597d",
       "count": 1,
       "category": "localized-public-content",
@@ -22631,29 +22631,29 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "4acf6c63a8e95e8ef425e858a5d353e1e38141355e1895da353993c903d13da6"
+          "sha256": "ae264bb629aa71a762867d129d30da89162e7c6aa3ca3b11f198eb8cb8c538e2"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "d4625f2e84929043fdd2bcd5ee0780a34698104bad30397f38307922119f3e29"
+          "sha256": "afa873cccce160c170685a4e10e6d5a7bab496d2036fcca2f7297145ee9e6bc5"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "6333683361dfb7342693cd62216567dd6eae414086c52bb9a3e7fd5aaca24dbb"
+          "sha256": "ad4110584dab8837648c9e92f8604b8d16d31b756ca0cabefd1e28fd69e57d2e"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "50f7b1d1d4f63a3d1526369265516eda389e87059d5db9453e1dea93773d938c"
+          "sha256": "8328f7d1470288582cd449e5dad031a16aea2d5e232e9cddd5ea3f61a64cac42"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "6976c0aaebb9862481cb482117638faa0a6d8c3c678e178104594dbb56c26316"
+          "sha256": "6e8677a5049fb577c356d8526d6ca79ee1db686666fffd59d620ef6fdcf1a257"
         }
       ]
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "81a426a293d1ea09efeb06721e6d185f4a10010ad8f988828e0726f73a6e38e0",
+      "contentHash": "5cb875dbea029e982ac698e18b510fde3e0c3891c25c457f2a4a8e8ba1f5131a",
       "literalHash": "34730b6524a54ebba9a175670084dfc9202eba8232142eef451e3063d98ec699",
       "count": 1,
       "category": "localized-public-content",
@@ -22665,29 +22665,29 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "4acf6c63a8e95e8ef425e858a5d353e1e38141355e1895da353993c903d13da6"
+          "sha256": "ae264bb629aa71a762867d129d30da89162e7c6aa3ca3b11f198eb8cb8c538e2"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "d4625f2e84929043fdd2bcd5ee0780a34698104bad30397f38307922119f3e29"
+          "sha256": "afa873cccce160c170685a4e10e6d5a7bab496d2036fcca2f7297145ee9e6bc5"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "6333683361dfb7342693cd62216567dd6eae414086c52bb9a3e7fd5aaca24dbb"
+          "sha256": "ad4110584dab8837648c9e92f8604b8d16d31b756ca0cabefd1e28fd69e57d2e"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "50f7b1d1d4f63a3d1526369265516eda389e87059d5db9453e1dea93773d938c"
+          "sha256": "8328f7d1470288582cd449e5dad031a16aea2d5e232e9cddd5ea3f61a64cac42"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "6976c0aaebb9862481cb482117638faa0a6d8c3c678e178104594dbb56c26316"
+          "sha256": "6e8677a5049fb577c356d8526d6ca79ee1db686666fffd59d620ef6fdcf1a257"
         }
       ]
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "81a426a293d1ea09efeb06721e6d185f4a10010ad8f988828e0726f73a6e38e0",
+      "contentHash": "5cb875dbea029e982ac698e18b510fde3e0c3891c25c457f2a4a8e8ba1f5131a",
       "literalHash": "381a9a0fbe9ab6bdeea299349900de94c279339f7558ec0fd22478a0b6f4922c",
       "count": 1,
       "category": "localized-public-content",
@@ -22699,29 +22699,29 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "4acf6c63a8e95e8ef425e858a5d353e1e38141355e1895da353993c903d13da6"
+          "sha256": "ae264bb629aa71a762867d129d30da89162e7c6aa3ca3b11f198eb8cb8c538e2"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "d4625f2e84929043fdd2bcd5ee0780a34698104bad30397f38307922119f3e29"
+          "sha256": "afa873cccce160c170685a4e10e6d5a7bab496d2036fcca2f7297145ee9e6bc5"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "6333683361dfb7342693cd62216567dd6eae414086c52bb9a3e7fd5aaca24dbb"
+          "sha256": "ad4110584dab8837648c9e92f8604b8d16d31b756ca0cabefd1e28fd69e57d2e"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "50f7b1d1d4f63a3d1526369265516eda389e87059d5db9453e1dea93773d938c"
+          "sha256": "8328f7d1470288582cd449e5dad031a16aea2d5e232e9cddd5ea3f61a64cac42"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "6976c0aaebb9862481cb482117638faa0a6d8c3c678e178104594dbb56c26316"
+          "sha256": "6e8677a5049fb577c356d8526d6ca79ee1db686666fffd59d620ef6fdcf1a257"
         }
       ]
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "81a426a293d1ea09efeb06721e6d185f4a10010ad8f988828e0726f73a6e38e0",
+      "contentHash": "5cb875dbea029e982ac698e18b510fde3e0c3891c25c457f2a4a8e8ba1f5131a",
       "literalHash": "873ab275eb7ec4c97914088dd5cac9083443d5e89b7a5a60816b09a133fbf671",
       "count": 1,
       "category": "localized-public-content",
@@ -22733,23 +22733,23 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "4acf6c63a8e95e8ef425e858a5d353e1e38141355e1895da353993c903d13da6"
+          "sha256": "ae264bb629aa71a762867d129d30da89162e7c6aa3ca3b11f198eb8cb8c538e2"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "d4625f2e84929043fdd2bcd5ee0780a34698104bad30397f38307922119f3e29"
+          "sha256": "afa873cccce160c170685a4e10e6d5a7bab496d2036fcca2f7297145ee9e6bc5"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "6333683361dfb7342693cd62216567dd6eae414086c52bb9a3e7fd5aaca24dbb"
+          "sha256": "ad4110584dab8837648c9e92f8604b8d16d31b756ca0cabefd1e28fd69e57d2e"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "50f7b1d1d4f63a3d1526369265516eda389e87059d5db9453e1dea93773d938c"
+          "sha256": "8328f7d1470288582cd449e5dad031a16aea2d5e232e9cddd5ea3f61a64cac42"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "6976c0aaebb9862481cb482117638faa0a6d8c3c678e178104594dbb56c26316"
+          "sha256": "6e8677a5049fb577c356d8526d6ca79ee1db686666fffd59d620ef6fdcf1a257"
         }
       ]
     },

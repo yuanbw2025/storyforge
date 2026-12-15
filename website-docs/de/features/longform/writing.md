@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="longform-outlines-scene-beats-and-prose" class="project-doc-anchor" aria-hidden="true"></span><span id="lange-erzahlung-grobgliederung-feingliederung-und-haupttext" class="project-doc-anchor" aria-hidden="true"></span>Lange Erzählung: Grobgliederung, Feingliederung und Haupttext {#长篇-大纲、细纲与正文}
 
+## <span id="kapitelmaterial-und-gemeinsame-bearbeitung-mit-einem-agenten" class="project-doc-anchor" aria-hidden="true"></span>Kapitelmaterial und gemeinsame Bearbeitung mit einem Agenten {#章节资料与agent协作编辑}
+
+Im Hauptzweig korrigiert #991 die Auswahl der Quellen für den Kapiteltext anhand der verbindlichen Kapitelreihenfolge. Gliederungen und Feingliederungen späterer Kapitel sowie verschachtelte Informationen zu künftigen Ereignissen bleiben außen vor. Die Regeln für Pflichtquellen, angeheftete und verknüpfte Quellen gelten weiterhin. Die bisherige Suche unterscheidet benachbarte Kapitel von anderen früheren Textstellen. Prüfen Sie vor der Generierung weiterhin das gewählte Kapitel und die Quellenbelege. Mit der Berechtigung für den jeweiligen Arbeitsbereich kann ein lokaler Agent gemäß dem [MCP-Ablauf](/de/guides/local-agent-mcp) die Freigabe einer Auswahl, eine Ersetzungsvorschau, die Überarbeitung oder Übernahme eines Vorschlags und den Zugriff auf den Editorverlauf anfordern. Prüfen Sie anschließend den gespeicherten Text.
+
 ## <span id="write-the-first-chapter-in-this-order" class="project-doc-anchor" aria-hidden="true"></span><span id="zum-ersten-mal-ein-kapitel-schreiben-prufe-die-punkte-in-dieser-reihenfolge" class="project-doc-anchor" aria-hidden="true"></span>Zum ersten Mal ein Kapitel schreiben: Prüfe die Punkte in dieser Reihenfolge {#第一次写章-按这条顺序逐项检查}
 
 1. Lege unter „Gliederung und Kapitelpläne → Band- und Kapitelpläne“ den aktuellen Band und das aktuelle Kapitel an oder wähle sie aus. Beschreibe zuerst in einem Satz, was sich bis zum Ende des Kapitels ändert. Ein Kapiteltitel ist noch kein Kapitelplan: Benenne mindestens Ziel, Hindernis und Wendepunkt.

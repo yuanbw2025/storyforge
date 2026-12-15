@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="import-existing-fiction-and-references" class="project-doc-anchor" aria-hidden="true"></span><span id="importer-des-romans-existants-et-des-documents-de-reference" class="project-doc-anchor" aria-hidden="true"></span>Importer des romans existants et des documents de référence {#导入已有小说与参考资料}
 
+## <span id="importer-avec-l-aide-d-un-agent-local" class="project-doc-anchor" aria-hidden="true"></span>Importer avec l’aide d’un agent local {#让本地agent协助导入}
+
+Choisissez les autorisations en suivant le [guide MCP](/fr/guides/local-agent-mcp). Dans StoryForge, sélectionnez le fichier, vérifiez le découpage en chapitres et les éventuels doublons, puis examinez les propositions. La création d’un récit long à partir du texte original, la création d’une adaptation et la restauration d’une sauvegarde complète disposent chacune de leur propre commande. En cas d’interruption, vérifiez d’abord l’état de l’opération initiale avant de décider de la reprendre. À la fin, contrôlez le premier et le dernier chapitre de l’œuvre. Les travaux sur l’importation intégrale du texte original mentionnés dans l’historique ci-dessous se poursuivent séparément et restent à fusionner.
+
 ## <span id="traitement-du-texte-volumineux-de-la-branche-principale-actuelle" class="project-doc-anchor" aria-hidden="true"></span>Traitement du texte volumineux de la branche principale actuelle {#当前主干的大文本处理}
 
 Les importations de texte brut ne sont plus bloquées à l'avance par les quotas logiciels obsolètes de 5 Mo, 512 Mo ou 5 000 000 de caractères, et les capacités de modèle inconnues ne sont plus par défaut à une fenêtre de 4k. La source complète est conservée par des lectures de fichiers bornées. La planification automatique ne force plus le fractionnement uniquement sur la base de métadonnées de capacité, bien que le fractionnement manuel puisse toujours être sélectionné explicitement. Les limites réelles de la mémoire de l'appareil, du stockage et des services de modèle peuvent toujours entraîner des échecs.

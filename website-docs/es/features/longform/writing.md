@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="longform-outlines-scene-beats-and-prose" class="project-doc-anchor" aria-hidden="true"></span><span id="narrativa-larga-esquema-esquema-detallado-y-texto-principal" class="project-doc-anchor" aria-hidden="true"></span>Narrativa larga: esquema, esquema detallado y texto principal {#长篇-大纲、细纲与正文}
 
+## <span id="material-del-capitulo-y-edicion-con-un-agente" class="project-doc-anchor" aria-hidden="true"></span>Material del capítulo y edición con un agente {#章节资料与agent协作编辑}
+
+En la rama principal, #991 corrige la selección de fuentes para el texto según el orden canónico de los capítulos. Se excluyen los esquemas y los planes detallados de capítulos posteriores, así como los materiales futuros anidados. Se mantienen las reglas de las fuentes de lectura obligatoria, fijadas y vinculadas. La búsqueda anterior distingue los capítulos adyacentes de otros pasajes previos. Antes de generar, comprueba siempre el capítulo seleccionado y las pruebas de procedencia de las fuentes. Con la autorización del espacio de trabajo correspondiente, un agente local puede seguir el [procedimiento de MCP](/es/guides/local-agent-mcp) para solicitar que se comparta la selección, previsualizar una sustitución, revisar o aceptar propuestas y consultar el historial del editor. Al terminar, comprueba el texto guardado.
+
 ## <span id="write-the-first-chapter-in-this-order" class="project-doc-anchor" aria-hidden="true"></span><span id="escribir-un-capitulo-por-primera-vez-comprueba-cada-punto-en-este-orden" class="project-doc-anchor" aria-hidden="true"></span>Escribir un capítulo por primera vez: comprueba cada punto en este orden {#第一次写章-按这条顺序逐项检查}
 
 1. En «Esquema general y esquemas de capítulo → Esquemas de volumen y de capítulo», crea o selecciona el volumen y el capítulo actuales. Empieza con una frase que describa qué cambia al final del capítulo. El título no es un esquema: aclara al menos el objetivo, el obstáculo y el giro.

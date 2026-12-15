@@ -11,6 +11,12 @@ export const PUBLIC_TUTORIAL_MEDIA_NAMES = ['openworld-source','openworld-brief'
 /** Only reviewed project screenshots have locale editions. Work artwork,
  * external media, unknown assets and executable examples retain their URLs. */
 export function localizePublicDocumentMedia(href, locale) {
+  // The MCP window currently has two editions. Match its English fallback until the other locales land.
+  const mcp = typeof href === 'string' && href.match(/^\/images\/tutorials\/mcp\/authorization\.png([?#].*)?$/)
+  if (mcp && locale !== 'zh-CN') {
+    if (!PUBLIC_MEDIA_LOCALES.includes(locale)) throw Error('I18N_PUBLIC_MEDIA_LOCALE_INVALID')
+    return '/images/tutorials/mcp/authorization-en.png' + (mcp[1] ?? '')
+  }
   const tutorial = typeof href === 'string' && href.match(/^\/images\/tutorials\/interactive\/([a-z-]+)\.webp([?#].*)?$/)
   if (tutorial && PUBLIC_TUTORIAL_MEDIA_NAMES.includes(tutorial[1]) && locale !== 'zh-CN') {
     if (!PUBLIC_MEDIA_LOCALES.includes(locale)) throw Error('I18N_PUBLIC_MEDIA_LOCALE_INVALID')

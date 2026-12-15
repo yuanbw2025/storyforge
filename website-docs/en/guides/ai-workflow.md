@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="ai-generation-candidate-confirmation-and-recovery" class="project-doc-anchor" aria-hidden="true"></span><span id="ai-generation-candidate-confirmation-and-failure-recovery" class="project-doc-anchor" aria-hidden="true"></span>AI generation, candidate confirmation and failure recovery {#ai-生成、候选确认与失败恢复}
 
+## <span id="when-a-local-mcp-agent-initiates-the-task" class="project-doc-anchor" aria-hidden="true"></span>When a local MCP Agent initiates the task {#本地mcp-agent发起任务时}
+
+The client asks for an operation; StoryForge checks work identity, source/revision and authorization. Generation, sharing a raw response, revision, adoption and publication retain native review. Inspect and approve in the window, then query the same operation and reopen saved content. After an unknown outcome, preserve the ID and check the original receipt instead of automatically generating again. See [the walkthrough](/en/guides/local-agent-mcp).
+
 ## <span id="track-one-concrete-operation-through-its-states" class="project-doc-anchor" aria-hidden="true"></span><span id="walk-through-a-real-operation-to-see-which-step-you-ve-reached" class="project-doc-anchor" aria-hidden="true"></span>Walk through a real operation to see which step you’ve reached {#对照一次真实操作检查自己走到了哪一步}
 
 For example, to “revise only the dialogue in chapter 1 without changing the events,” first save the original draft and select the correct chapter. Specify the characters, the dialogue in scope, and the facts that must not change, then start generation. The output is initially a candidate. In the candidate panel, check the scope, revise any problematic sentences, and wait for “Candidate saved locally · Not yet accepted.” Then explicitly accept the candidate. Finally, return to the manuscript to confirm that chapter 1 is indeed the chapter that changed, and keep any backups you need.

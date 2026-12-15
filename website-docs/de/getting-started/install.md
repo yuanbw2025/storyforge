@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="install-and-launch" class="project-doc-anchor" aria-hidden="true"></span><span id="installation-und-start" class="project-doc-anchor" aria-hidden="true"></span>Installation und Start {#安装与启动}
 
+## <span id="nach-dem-start-aus-dem-quellcode-einen-lokalen-agenten-verbinden" class="project-doc-anchor" aria-hidden="true"></span>Nach dem Start aus dem Quellcode einen lokalen Agenten verbinden {#源码启动后连接本地agent}
+
+Der aktuelle Hauptzweig enthält StoryForge MCP. Öffnen Sie nach dem Start „Allgemeine Einstellungen → StoryForge MCP“, wählen Sie den Berechtigungsumfang und kopieren Sie die Clientkonfiguration. Lassen Sie das Autorisierungsfenster online. Die Verbindung allein startet keine Modellaufgabe. Folgen Sie der [MCP-Praxisanleitung](/de/guides/local-agent-mcp). Den Funktionsumfang des festgelegten Versionspakets finden Sie in den [Kompatibilitätshinweisen](/de/updates/compatibility).
+
 ## <span id="choose-a-run-method-before-downloading" class="project-doc-anchor" aria-hidden="true"></span><span id="wahle-vor-dem-download-eine-ausfuhrungsart" class="project-doc-anchor" aria-hidden="true"></span>Wähle vor dem Download eine Ausführungsart {#下载前先选一种运行方式}
 
 - **Du möchtest die Anwendung einfach nutzen:** Wähle das Installationsprogramm oder die portable ZIP-Datei für dein Gerät. Entpacke das portable Paket vollständig und führe dann die darin enthaltene Startdatei aus. Führe keine Installationsbefehle für den Quellcode aus.

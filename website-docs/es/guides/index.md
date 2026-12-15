@@ -1,6 +1,8 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="usage-guides" class="project-doc-anchor" aria-hidden="true"></span><span id="guia-de-uso" class="project-doc-anchor" aria-hidden="true"></span>Guía de uso {#使用指南}
 
+- [Gestionar un proyecto mediante MCP con un agente local](/es/guides/local-agent-mcp) – conexión, selección de permisos, confirmación de propuestas y recuperación ante fallos.
+
 - [Crea y dirige hasta el final tu primera campaña de rol de mesa](/es/guides/ttrpg-first-campaign)
 - [Crea tu primera aventura de texto](/es/guides/text-adventure-first-game)
 - [Crea tu primer mundo abierto basado en texto](/es/guides/open-world-first-game)
