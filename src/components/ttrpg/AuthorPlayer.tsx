@@ -49,7 +49,7 @@ export default function AuthorPlayer({
       setError(String(cause));
     });
     return () => { active = false; };
-  }, [roomKey, sessionId, projectId, worldId, workId]);
+  }, [roomKey, sessionId, projectId, worldId, workId, setError]);
   useEffect(() => {
     let active = true;
     setReleases([]);

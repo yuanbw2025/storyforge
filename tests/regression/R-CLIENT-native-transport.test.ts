@@ -1,7 +1,7 @@
 import { changeLanguage, getLang } from '../../src/i18n'
 import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import { describe, expect, it, vi } from 'vitest'
-import { createAndroidFetch, type NativeHttp } from '../../src/lib/platform/android-fetch'
+import { createAndroidFetch } from '../../src/lib/platform/android-fetch'
 
 function fixture() {
   const native = {

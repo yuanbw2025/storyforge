@@ -24,7 +24,13 @@ export default tseslint.config(
     languageOptions: { globals: { TextEncoder: 'readonly' } },
   },
   {
-    files: ['services/feedback/*.mjs', 'website-docs/.vitepress/check-feedback-followup.mjs'],
+    files: [
+      'services/feedback/*.mjs',
+      'tools/plugin-sdk/kit-localization.mjs',
+      'website-docs/.vitepress/check-feedback.mjs',
+      'website-docs/.vitepress/check-feedback-followup.mjs',
+      'website-docs/.vitepress/check-preview.mjs',
+    ],
     languageOptions: { globals: globals.nodeBuiltin },
   },
   {
