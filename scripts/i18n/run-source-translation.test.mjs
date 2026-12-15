@@ -332,11 +332,15 @@ test('a self-declared unsubmitted review cannot admit an unaudited Runtime or mo
   } finally { f.cleanup() }
 })
 
-test('the audited current Runtime can prove a bounded unsubmitted batch but any dispatch prevents review', () => {
+test('the archived audited Runtime can prove a bounded unsubmitted batch but any dispatch prevents review', () => {
   const f = fixture()
   try {
     const id = 'attempt_' + randomUUID(), directory = path.join(f.directory, id), runtimeFile = path.join(f.directory, 'frozen-runtime.mjs')
-    fs.mkdirSync(directory); fs.copyFileSync(new URL('../local-codex/runtime.mjs', import.meta.url), runtimeFile)
+    // The receipt authenticates the exact bytes of the original runtime.
+    // Read the historical source as data and never execute it.
+    fs.mkdirSync(directory)
+    fs.copyFileSync(new URL('../../tests/fixtures/i18n/codex-not-submitted-17591cb73.txt', import.meta.url), runtimeFile)
+    assert.equal(sha(fs.readFileSync(runtimeFile, 'utf8')), '3d8839a7dabe0a1718988d1a9088ce9e64b6dc95350d8dcca5ab55a561f4d3a0')
     const pending = { schema: 'storyforge.i18n.source-translation-attempt.v1', entryId: 'development.i18n.source-translation',
       provider: 'codex', transport: 'local-codex-subscription', status: 'pending', attemptId: id,
       runtimeHash: sha(fs.readFileSync(runtimeFile, 'utf8')), aliases: Array.from({ length: 400 }, (_, index) => ({ sourceLocale: 'en',

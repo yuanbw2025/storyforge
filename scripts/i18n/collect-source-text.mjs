@@ -785,6 +785,10 @@ function plainText(file, source, { includeEnglish = false } = {}) {
     const records = [], retained = [], blocks = file.endsWith('.md') ? markdownBlocks(source) : paragraphBlocks(source)
     for (const { start, end } of blocks) {
       const block = source.slice(start, end)
+      if (file === 'docs/AI-FUNCTIONS-MANUAL.generated.md' && /^生成时间基准:commit `[0-9a-f]{7,40}`$/.test(block.trim())) {
+        retained.push({ start, end, kind: 'generated-registry-commit' })
+        continue
+      }
       const registryCells = generatedRegistryTableCells(file, source, start, end)
       if (registryCells) { records.push(...registryCells.records); retained.push(...registryCells.retained); continue }
       const anchor = file.endsWith('.md') && block.trim().match(/^<(span|a)\s+(id|name)\s*=\s*(["'])[^"'\r\n]*\3\s*>\s*<\/\1\s*>$/i)

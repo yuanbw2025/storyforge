@@ -16051,8 +16051,8 @@
     },
     {
       "file": "docs/AI-FUNCTIONS-MANUAL.generated.md",
-      "contentHash": "426b60cfdc189bcfcceaa3ae7b6075393cac340d5f982fcca3e178869a865072",
-      "literalHash": "d652ec411d3b8cc49b02dc820c34f12154d2057fb3e7032d183687a649d9c8c3",
+      "contentHash": "5c4be81b85c31dded3943a0fc01db4d2f0103e372c811994fd2522e0b995146e",
+      "literalHash": "646d081695f14e8cc38afa532c64cb347ba44dbc8d086cde02e850fdc2282782",
       "count": 1,
       "category": "machine-contract",
       "reason": "Only this exact generated all-ASCII category/callsite table body quotes registered identifiers and source paths. The complete visible header and every other caption or paragraph stay translatable.",

@@ -59,7 +59,17 @@ test('new reference packages retain exact metadata/data authority and bind their
   const sha = bytes => createHash('sha256').update(bytes).digest('hex')
   const proof = JSON.parse(read('tests/fixtures/i18n/reference-plugin-views-20261211.json'))
   assert.equal(proof.wholeProjectAccepted,false)
-  assert.equal(sha(read('i18n/translations.json')),proof.resources.masterSha256)
+  // The archived 1.0.1 receipt covers the table at 6633ec0e0. Compare its
+  // exact six-language rows in receipt order as the rest of the table grows.
+  assert.equal(proof.resources.masterSha256, '5016157e2cdcce10022c07073cb05507dcbb4a7b3107be20cf37ef1c94f1fb91')
+  const rows = new Map(projectResourceRows(JSON.parse(read('i18n/translations.json'))).map(entry => [entry.key, entry.row]))
+  const archived = proof.resources.keys.map(key => {
+    const row = rows.get(key)
+    assert.ok(row, key)
+    return row
+  })
+  assert.equal(archived.length, 65)
+  assert.equal(sha(JSON.stringify(archived)), 'deb2b6c4f7906f49a38eabc1be6dcc4ad4ffd2bbbc29e5aac1e9cefc81c9762a')
   // These are immutable 1.0.1 archive receipts. Current editable examples can
   // advance; the tests above check their actual SDK calls/resources separately.
   const catalog = JSON.parse(read(proof.catalog.path))

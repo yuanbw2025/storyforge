@@ -146,7 +146,8 @@ async function main() {
     resources = Object.fromEntries(locales.slice(1).map(locale => [locale, JSON.parse(read(`src/i18n/prompts/${locale}.json`))]))
   const sources = new Map(NOVEL_PROMPT_SOURCE_FILES.map(file => [file, read(file)]))
   const result = novelPromptProjection({ sources, templates, table, catalog, resources })
-  const codeFiles = execFileSync('rg', ['--files', 'src', '--glob', '*.ts', '--glob', '*.tsx'], { cwd: root, encoding: 'utf8' }).trim().split('\n')
+  const codeFiles = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '--', 'src/*.ts', 'src/*.tsx'],
+    { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }).split('\0').filter(Boolean)
   result.literalImporters = novelPromptLiteralImporters(new Map(codeFiles.map(file => [file, read(file)])))
   const evidence = [...new Set([...NOVEL_PROMPT_SOURCE_FILES, ...Object.values(result.literalImporters).flat(),
     'src/lib/ai/builtin-prompt-content.ts', 'src/lib/ai/builtin-prompt-signature.ts', 'src/i18n/content-signature.mjs', 'src/i18n/prompt-contract.mjs',
