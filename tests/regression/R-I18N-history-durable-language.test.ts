@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
@@ -15,6 +16,8 @@ import { AgentTeamBudgetTracker } from '../../src/lib/agent/team-budget'
 import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
 import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
 import type { HistoryAuthorScopeV1 } from '../../src/lib/types/history'
+
+prepareLanguageSwitches()
 
 const authorRequest = 'Author original request 原文 {instruction} $& $$ é 😀\r\nKeep this line intact  \nEnd.'
 const plannerInstruction = 'Original planner interpretation 原文 {example} $& $$'

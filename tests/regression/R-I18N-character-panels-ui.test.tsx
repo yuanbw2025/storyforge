@@ -73,7 +73,7 @@ function native(locale: LangCode) {
 }
 const pages = SUPPORTED_LOCALES.flatMap(locale => ['main', 'secondary', 'npc', 'extra'].map(page => ({ locale, page })))
 it.each(pages)('$locale $page preserves the actual field node, IME draft, owner and receipt while changing language', async ({ locale, page }) => {
-  setLang(locale); const f = await seedCharacterLanguageFixture()
+  await changeLanguage(locale); const f = await seedCharacterLanguageFixture()
   await db.characters.update(f.characterId, { roleWeight: page as 'main' | 'secondary' | 'npc' | 'extra' })
   const load = vi.spyOn(useCharacterStore.getState(), 'loadAll')
   const surface = page === 'main' ? <CharacterPanel project={f.project} view="main" initialCharacterId={f.characterId}/>
@@ -118,7 +118,7 @@ it.each(pages)('$locale $page preserves the actual field node, IME draft, owner 
   }
 })
 it.each(SUPPORTED_LOCALES)('%s submits native default/roster/partial requests from the real generator controls, preserving the original Chinese request byte for byte', async locale => {
-  setLang(locale); const f = await seedCharacterLanguageFixture()
+  await changeLanguage(locale); const f = await seedCharacterLanguageFixture()
   await db.characters.delete(f.characterId)
   await act(async () => root.render(<DialogProvider><ToastProvider><CharacterPanel project={f.project}/></ToastProvider></DialogProvider>))
   await settled(() => expect(useCharacterStore.getState().loading).toBe(false))
@@ -159,7 +159,7 @@ it.each(SUPPORTED_LOCALES)('%s submits native default/roster/partial requests fr
   native(locale)
 })
 it.each(SUPPORTED_LOCALES)('%s renders readonly state and corrupt-data recovery without translating or rewriting author fields', async locale => {
-  setLang(locale); const f = await seedCharacterLanguageFixture(), now = Date.now(), t = characterUiTranslator(locale)
+  await changeLanguage(locale); const f = await seedCharacterLanguageFixture(), now = Date.now(), t = characterUiTranslator(locale)
   const fields = JSON.stringify([{ key: 'Location', value: 'Original harbour e\u0301' }])
   const id = await db.stateCards.add(stampNewRecord<StateCard>(f.scope, 'stateCards', { projectId: f.scope.projectId, category: 'character', entityName: 'Keeper', fields, lastChapterId: f.chapterId, createdAt: now, updatedAt: now }, { owner: 'work' }))
   await act(async () => root.render(<CharacterStatusPanel scope={f.scope} characterId={f.characterId} characterName="Keeper"/>))
@@ -189,7 +189,7 @@ it.each(legacy.cases)('preserves the independently captured original Chinese gen
   expect(mocks.submit.mock.calls[0][2]).toBe('zh-CN')
 })
 it.each(SUPPORTED_LOCALES)('%s retains affiliation selections and errors across language switches; only explicit retry reads sources again', async locale => {
-  setLang(locale); const f = await seedCharacterLanguageFixture(), character = (await db.characters.get(f.characterId))!
+  await changeLanguage(locale); const f = await seedCharacterLanguageFixture(), character = (await db.characters.get(f.characterId))!
   const failure = new Error('Original diagnostic 原始诊断'), load = vi.spyOn(useCultivationStore.getState(), 'loadAll').mockRejectedValueOnce(failure)
   const codex = vi.spyOn(useCodexStore.getState(), 'loadExisting'), onChange = vi.fn()
   await act(async () => root.render(<CharacterWorldAffiliations character={character} projectId={f.scope.projectId} worldGroups={[]} onChange={onChange}/>))

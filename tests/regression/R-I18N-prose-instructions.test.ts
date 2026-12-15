@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { setLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
@@ -7,6 +8,8 @@ import { captureProseInstructionLanguageV1, restoreProseInstructionsV1, assertCu
 import { PROSE_AUTHORING_MESSAGES, parseProseInstructionLanguageV1, ProseInstructionErrorV1 } from '../../src/i18n/prose-authoring-source'
 import { translateProseGeneration } from '../../src/i18n/prose-generation'
 import { contextPreviewFailureText, contextPreviewOriginalDiagnostic } from '../../src/i18n/context-preview'
+
+prepareLanguageSwitches(['de', 'fr'])
 
 const prior = usePromptStore.getState(), originalUrl = location.href
 beforeEach(() => {

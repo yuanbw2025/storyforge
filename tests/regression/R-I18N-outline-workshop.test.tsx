@@ -1,8 +1,11 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { WorkshopUiErrorV1, workshopUiTranslatorV1, type WorkshopUiKeyV1 } from '../../src/i18n/outline-workshop-ui-source'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AssembleContextResult } from '../../src/lib/registry/types'
+
+prepareLanguageSwitches()
 
 const mocks = vi.hoisted(() => {
   const outputs: Record<string, string> = {

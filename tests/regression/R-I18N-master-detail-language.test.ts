@@ -1,4 +1,4 @@
-import fs from 'node:fs'
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { setLang } from '../../src/i18n'
@@ -19,6 +19,8 @@ import { resetModelCapacityForTestsV1 } from '../../src/lib/ai/model-capacity'
 import * as usageLog from '../../src/lib/ai/usage-log'
 import legacy from '../fixtures/i18n/master-detail-authoring-legacy-v1.json'
 import type { AIConfig, ChatMessage, WorkspaceScope } from '../../src/lib/types'
+
+prepareLanguageSwitches()
 
 const config = legacy.config as AIConfig, args = legacy.input as typeof legacy.input & { scope: WorkspaceScope }
 const output = JSON.stringify({ scenePlanMode: 'replace', openingHook: 'The tide returns.', endingCliffhanger: 'A bell answers.', sceneLocation: 'The pier', emotionArc: 'rising', appearingCharacterIds: [], foreshadowIds: [], prohibitions: [], scenes: [{ action: 'add', title: 'The tide scene', summary: 'A keeper opens the gate.', location: 'The pier', conflict: '', pace: 'medium', characterIds: [], estimatedWords: 900 }] })
@@ -65,7 +67,6 @@ it.each(SUPPORTED_LOCALES)('%s freezes the actual Master task before waits, send
   const conversation = await getOrCreateAgentConversation({ projectId: args.projectId, scope: args.scope, worldGroupId: null, purpose: 'master-authoring' })
   const result = await runDurableMasterAgentPlanV1({ scope: args.scope, worldGroupId: null, plan, conversationId: conversation.id! })
   expect(fetch).toHaveBeenCalledTimes(1); expect(requests).toHaveLength(1)
-  fs.writeFileSync('/tmp/storyforge-i18n-20261127/master-detail102/http-native-' + locale + '.json', JSON.stringify(requests[0], null, 2) + '\n')
   expect(requests[0].some(m => m.content === detailGenerationTranslatorV1(locale)('enhancedSystem'))).toBe(true)
   if (locale !== 'zh-CN') expect(requests[0].map(m => m.content).join('\n')).not.toMatch(/\p{Script=Han}/u)
   expect(await db.detailedOutlines.count()).toBe(0)

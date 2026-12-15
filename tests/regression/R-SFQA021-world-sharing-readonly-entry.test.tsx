@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { getLang, setLang } from '../../src/i18n'
 import { productProductionText, type ProductProductionKey } from '../../src/i18n/product-production'
 import { act } from 'react'
@@ -14,7 +15,9 @@ import { PROJECT_TABLES } from '../../src/lib/registry/project-tables'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 import { createSfqa021WorldSharingCarrierV1 as fixture } from '../helpers/sfqa021-world-sharing-carrier'
 
-(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+prepareLanguageSwitches()
+
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 let root: Root, host: HTMLDivElement
 const releasePending: (() => void)[] = []
 const imported = vi.fn()

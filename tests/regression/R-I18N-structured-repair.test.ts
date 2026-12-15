@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import legacy from '../fixtures/i18n/structured-repair-legacy-v1.json'
 import gold from '../fixtures/i18n/outline-rules-runtime-legacy-v1.json'
@@ -24,6 +25,8 @@ import type { AIConfig, ChatMessage } from '../../src/lib/types'
 import { validateDomainCandidateCanon } from '../../src/lib/agent/canon-validator'
 import * as held from '../../src/lib/consistency/held-items'
 import { prepareCreativeRulesCopilotV1 } from '../../src/lib/agent/creative-rules-copilot'
+
+prepareLanguageSwitches()
 
 beforeEach(() => {
   vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1')

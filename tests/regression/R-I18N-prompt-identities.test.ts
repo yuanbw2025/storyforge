@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { createHash } from 'node:crypto'
 import historyExtension from '../fixtures/i18n/builtin-history-identity-extension-v1.json'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -12,6 +13,8 @@ import { usePromptStore } from '../../src/stores/prompt'
 import { setLang, translate } from '../../src/i18n'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import type { PromptTemplate } from '../../src/lib/types/prompt'
+
+prepareLanguageSwitches()
 
 const seeds = [...SYSTEM_PROMPT_SEEDS, ...NOVEL_CONTENT_PROMPT_SEEDS, ...CRAFT_PROMPT_SEEDS]
 const asRow = (index = 0): PromptTemplate => ({ ...structuredClone(seeds[index]!), createdAt: 1, updatedAt: 2 })

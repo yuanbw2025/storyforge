@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -18,6 +19,8 @@ import { useInspirationWorkspaceStore } from '../../src/stores/inspiration-works
 import { resetPendingEditCoordinatorForTestsV1 } from '../../src/lib/authoring/pending-edit-coordinator'
 import type { Project } from '../../src/lib/types'
 import type { useIncrementalInspiration } from '../../src/hooks/useIncrementalInspiration'
+
+prepareLanguageSwitches()
 
 const model = vi.hoisted(() => ({ fusion: {} as ReturnType<typeof useIncrementalInspiration>, enable: vi.fn(async () => false) }))
 vi.mock('../../src/hooks/useIncrementalInspiration', () => ({ useIncrementalInspiration: () => model.fusion }))

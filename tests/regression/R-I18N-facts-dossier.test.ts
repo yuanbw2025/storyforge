@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { db } from '../../src/lib/db/schema'
@@ -20,6 +21,8 @@ import { seedFactsDossierFixture } from '../fixtures/i18n/facts-dossier-fixture'
 import legacy from '../fixtures/i18n/facts-dossier-deterministic-legacy-v1.json'
 import originalOpaque from '../fixtures/i18n/facts-dossier-legacy-v1.json'
 import type { LongTermConsistencyDossierV1 } from '../../src/lib/types/memory-engineering'
+
+prepareLanguageSwitches(['de', 'fr'])
 
 const KEYS = ['currentFacts', 'characterFacts', 'consistencyDossier']
 const MODES = ['full', 'capped', 'empty'] as const

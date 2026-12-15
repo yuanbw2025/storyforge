@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -9,6 +10,8 @@ import { setLang } from '../../src/i18n'
 import type { AdaptationProject, AdaptationSourceUnit } from '../../src/lib/types'
 import { listAdaptationAnalysisV1 } from '../../src/lib/adaptation/analysis'
 import { saveAdaptationBriefDraft } from '../../src/lib/adaptation/source-manifest'
+
+prepareLanguageSwitches(['en', 'fr'])
 
 vi.mock('../../src/lib/adaptation/analysis', () => ({
   listAdaptationAnalysisV1: vi.fn(async () => ({ facts: [], edges: [], decisions: [] })),

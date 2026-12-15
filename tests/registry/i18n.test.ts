@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { changeLanguage, getLang, initializeLanguage, setLang, t } from '../../src/i18n'
 import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
 import { createTranslator, translate, translateForDisplay, validateMessageCatalogs } from '../../src/i18n/core'
@@ -6,39 +6,37 @@ import { CORE_CATALOGS } from '../../src/i18n/resources'
 import type { MessageCatalog, MessageKey } from '../../src/i18n/types'
 import { formatMessage, messageParameters } from '../../src/i18n/message-contract.mjs'
 
-beforeEach(() => window.history.replaceState(null, '', '/?i18nPreview=1'))
-afterEach(() => { setLang('zh-CN'); window.history.replaceState(null, '', '/') })
+afterEach(() => { vi.restoreAllMocks(); setLang('zh-CN') })
 
 describe('six-language message contract', () => {
-  it('rejects programmatic switching to an unfinished public language', async () => {
-    window.history.replaceState(null, '', '/')
-    expect(() => setLang('fr')).toThrow('[I18N_LOCALE_NOT_AVAILABLE]')
-    await expect(changeLanguage('en')).rejects.toThrow('[I18N_LOCALE_NOT_AVAILABLE]')
+  it('rejects programmatic switching to an unsupported language', async () => {
+    expect(() => setLang('xx' as LangCode)).toThrow('[I18N_UNSUPPORTED_LOCALE]')
+    await expect(changeLanguage('xx' as LangCode)).rejects.toThrow('[I18N_UNSUPPORTED_LOCALE]')
     expect(getLang()).toBe('zh-CN')
   })
   it('has matching message shapes, named parameters and explicit plural leaves', () => {
     expect(validateMessageCatalogs(CORE_CATALOGS, SUPPORTED_LOCALES)).toEqual([])
   })
 
-  it('synchronizes another tab without writing the preference back or admitting an unfinished public locale', async () => {
+  it('synchronizes public languages across tabs without writing back or admitting an unknown locale', async () => {
     initializeLanguage()
     const persist = vi.spyOn(Storage.prototype, 'setItem')
     window.dispatchEvent(new StorageEvent('storage', { key: 'sf_lang', newValue: 'fr', storageArea: localStorage }))
     await vi.waitFor(() => expect(getLang()).toBe('fr'))
     expect(persist).not.toHaveBeenCalled()
-    window.history.replaceState(null, '', '/')
-    setLang('zh-CN')
     window.dispatchEvent(new StorageEvent('storage', { key: 'sf_lang', newValue: 'en', storageArea: localStorage }))
+    await vi.waitFor(() => expect(getLang()).toBe('en'))
+    window.dispatchEvent(new StorageEvent('storage', { key: 'sf_lang', newValue: 'xx', storageArea: localStorage }))
     await Promise.resolve()
-    expect(getLang()).toBe('zh-CN')
-    persist.mockRestore()
+    expect(getLang()).toBe('en')
+    expect(persist).not.toHaveBeenCalled()
   })
 
   it.each([
     ['zh-CN', '保存'], ['en', 'Save'], ['fr', 'Enregistrer'],
     ['de', 'Speichern'], ['it', 'Salva'], ['es', 'Guardar'],
-  ] as const)('selects %s without a second language setting', (locale, expected) => {
-    setLang(locale)
+  ] as const)('selects %s without a second language setting', async (locale, expected) => {
+    expect(await changeLanguage(locale)).toBe(true)
     expect(getLang()).toBe(locale)
     expect(t('common.save')).toBe(expected)
     expect(document.documentElement.lang).toBe(locale)

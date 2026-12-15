@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
@@ -17,6 +18,8 @@ import { parsePowerAuthoringSnapshotV1, adoptRestoredPowerAuthoringCandidateV1 }
 import { readFileSync } from 'node:fs'
 import ts from 'typescript'
 import gold from '../fixtures/i18n/power-request-legacy-v1.json'
+
+prepareLanguageSwitches()
 
 beforeEach(async () => {
   vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1')

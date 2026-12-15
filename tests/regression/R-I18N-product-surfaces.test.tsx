@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -9,6 +10,8 @@ import { DialogProvider } from '../../src/components/shared/Dialog'
 import { downloadTextFile } from '../../src/lib/export/text-export'
 import { deleteTextAdventureDraftV1 } from '../../src/lib/product-production/delete-draft'
 import type { ProductProductionRecordV1 } from '../../src/lib/types'
+
+prepareLanguageSwitches()
 
 vi.mock('../../src/lib/export/text-export', async original => ({
   ...await original<typeof import('../../src/lib/export/text-export')>(), downloadTextFile: vi.fn(async () => {}),

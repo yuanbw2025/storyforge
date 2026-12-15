@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import fs from 'node:fs'
 import path from 'node:path'
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
@@ -24,6 +25,8 @@ import * as usageLog from '../../src/lib/ai/usage-log'
 import master from '../fixtures/i18n/master-detail-authoring-legacy-v1.json'
 import gold from '../fixtures/i18n/node-detail-legacy-v1.json'
 import type { AIConfig, ChatMessage, WorkspaceScope, OutlineNode, NodeFlow } from '../../src/lib/types'
+
+prepareLanguageSwitches()
 
 const scope = master.input.scope as WorkspaceScope, config = master.config as AIConfig
 const requests: ChatMessage[][] = [], usage: Promise<unknown>[] = []

@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter } from 'react-router'
@@ -12,6 +13,8 @@ import { flushPendingEditsV1, registerPendingDraftFlusherV1 } from '../../src/li
 import { setLang } from '../../src/i18n'
 import { legacyOverviewFlowText } from '../helpers/node-flow-legacy-text'
 import { nodeWorkspaceTranslator } from '../../src/i18n/node-workspace-source'
+
+prepareLanguageSwitches(['en', 'fr'])
 
 let host: HTMLDivElement, root: Root | undefined, compositionActive = false
 const previousUrl = location.href

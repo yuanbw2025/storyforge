@@ -1,5 +1,7 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import gold from '../fixtures/i18n/outline-copilot-legacy-v1.json'
+import { mainMessages } from '../fixtures/i18n/main-context'
 import durableGold from '../fixtures/i18n/outline-durable-legacy-v1.json'
 import { db } from '../../src/lib/db/schema'
 import { usePromptStore } from '../../src/stores/prompt'
@@ -24,6 +26,8 @@ import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
 import { verifyPromptExecutionOptionsV1 } from '../../src/lib/agent/prompt-execution'
 import type { ChatMessage } from '../../src/lib/types'
 import { formatWorkIntentGenres } from '../../src/i18n/work-intent'
+
+prepareLanguageSwitches()
 
 async function restoreFixture(tables: Record<string, unknown[]> = gold.tables) {
   await db.delete(); await db.open()
@@ -217,7 +221,7 @@ it('retains the three original full requests, snapshots, labels and three origin
   }
   for (const row of gold.captures) {
     const p = await prepareOutlineCopilot(row.input as Parameters<typeof prepareOutlineCopilot>[0], { runAI: async () => '[]' })
-    expect(p.prepared.messages).toEqual(row.messages); expect(p.snapshot).toEqual(row.snapshot)
+    expect(p.prepared.messages).toEqual(mainMessages(row.input.skillId, row.messages)); expect(p.snapshot).toEqual(row.snapshot)
     expect(p.input.narrativeBrief).toEqual(row.narrativeBrief); expect(p.label).toBe(row.label)
     expect(p.promptExecutionEvidence).toBeUndefined()
   }

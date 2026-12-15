@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createAgentSkillExecutionBindingV1, assertAgentSkillExecutionBindingV1 } from '../../src/lib/agent/execution-binding'
 import { getAgentSkillV1 } from '../../src/lib/agent/skill-registry'
@@ -16,6 +17,8 @@ import { SYSTEM_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds'
 import { usePromptStore } from '../../src/stores/prompt'
 import type { PromptTemplate } from '../../src/lib/types/prompt'
 import type { PromptExecutionRequestV1 } from '../../src/lib/agent/prompt-execution'
+
+prepareLanguageSwitches(['de', 'fr'])
 
 const previous = usePromptStore.getState()
 beforeEach(() => {

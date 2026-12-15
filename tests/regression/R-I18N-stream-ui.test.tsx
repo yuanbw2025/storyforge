@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -11,6 +12,8 @@ import { db } from '../../src/lib/db/schema'
 import { SYSTEM_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds'
 import { usePromptStore } from '../../src/stores/prompt'
 import { resetPendingEditCoordinatorForTestsV1 } from '../../src/lib/authoring/pending-edit-coordinator'
+
+prepareLanguageSwitches()
 
 let root: Root, host: HTMLDivElement
 beforeEach(async () => {

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import { changeLanguage, setLang } from '../../src/i18n'
 import { powerTranslator, powerTargetLabel } from '../../src/i18n/power-authoring'
 import { displayLocalSave } from '../../src/i18n/local-save'
@@ -75,7 +76,7 @@ function native(locale: LangCode) {
   for (const node of copy.querySelectorAll('[aria-label],[title],[placeholder]')) for (const key of ['aria-label', 'title', 'placeholder']) expect(node.getAttribute(key) ?? '').not.toMatch(/\p{Script=Han}/u)
 }
 it.each(SUPPORTED_LOCALES)('%s preserves an actual name draft, IME, selection and original writer while language switches, then adds a stage with stable IDs', async locale => {
-  await act(async () => setLang(locale)); const f = await mount(); native(locale)
+  await act(async () => { await changeLanguage(locale) }); const f = await mount(); native(locale)
   const name = [...host.querySelectorAll<HTMLDivElement>('div.cursor-text')].find(node => node.textContent === 'Tidal force')!
   expect(name).toBeTruthy(); await act(async () => name.click())
   const input = host.querySelector<HTMLInputElement>('input[value="Tidal force"]') ?? host.querySelector<HTMLInputElement>('input')!
@@ -97,8 +98,10 @@ it.each(SUPPORTED_LOCALES)('%s preserves an actual name draft, IME, selection an
   expect(stages[4].id).toMatch(/^stage-/); expect(posts).toHaveLength(0); native(next)
 })
 it.each(SUPPORTED_LOCALES)('%s uses the actual power AI button, preserves an editable candidate during switching, and writes only after author confirmation', async locale => {
-  await act(async () => setLang(locale)); const f = await mount()
-  const button = host.querySelector<HTMLButtonElement>('[aria-label="AI ' + powerTargetLabel(locale, { table: 'powerSystems', recordId: f.powerId, field: 'name' }) + '"]')!
+  await act(async () => { await changeLanguage(locale) }); const f = await mount()
+  const name = powerTargetLabel(locale, { table: 'powerSystems', recordId: f.powerId, field: 'name' })
+  const label = projectCopyTranslator(locale).text('/source_bf732ed73de2e6cc5b10e365', { p0: name })
+  const button = host.querySelector<HTMLButtonElement>('[aria-label="' + label + '"]')!
   expect(button).toBeTruthy(); await act(async () => button.click())
   const t = powerTranslator(locale)
   await settled(() => expect([...host.querySelectorAll('button')].find(node => node.textContent === t('generate'))?.disabled).toBe(false))
@@ -125,7 +128,7 @@ it.each(SUPPORTED_LOCALES)('%s uses the actual power AI button, preserves an edi
 })
 
 it.each(SUPPORTED_LOCALES)('%s retains a failed proof-backed power save, switches the failure display, and explicitly retries the original writer', async locale => {
-  await act(async () => setLang(locale)); const f = await mount()
+  await act(async () => { await changeLanguage(locale) }); const f = await mount()
   const name = [...host.querySelectorAll<HTMLDivElement>('div.cursor-text')].find(node => node.textContent === 'Tidal force')!
   await act(async () => name.click())
   const input = host.querySelector<HTMLInputElement>('input')!

@@ -695,7 +695,7 @@ async function executeDetail(input: DomainExecutionInput): Promise<DomainExecuti
     segmentText(assembled, 'characters'),
     segmentText(assembled, 'foreshadows'),
     undefined,
-    instructions,
+    instructions ?? { locale },
   )
   const messages = [{ role: 'system' as const, content: formatNarrativeBriefForPromptV1(narrativeBrief, instructions?.locale, instructions?.brief) }, ...baseMessages]
   const variants: string[] = []

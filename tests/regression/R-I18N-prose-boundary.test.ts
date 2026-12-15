@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
-import { setLang } from '../../src/i18n'
+import { changeLanguage, setLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
 import { PROSE_AUTHORING_MESSAGES, ProseBoundaryProtocolErrorV1 } from '../../src/i18n/prose-authoring-source'
 import {
@@ -72,7 +72,7 @@ it('keeps native source claims and their hash independent of the current UI, wit
   const before = await Promise.all(db.tables.map(async table => [table.name, await table.toArray()]))
   let first: InformationBoundaryManifestV1 | undefined
   for (const locale of SUPPORTED_LOCALES) {
-    setLang(locale)
+    await changeLanguage(locale)
     const manifest = await buildChapterInformationBoundaryV1({ scope: gold.scope, chapterId: 1, outlineNodeId: 1, worldGroupId: null, analysisProtocol: MULTILINGUAL_PROSE_BOUNDARY_V1 })
     expect(await verifyInformationBoundaryManifestV1(manifest)).toBe(true)
     expect(parseInformationBoundaryManifestV1(manifest)).toEqual(manifest)

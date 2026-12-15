@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { OutlineRulesCopilotErrorV1 } from '../../src/lib/agent/outline-rules-errors'
 import { authorSaveFailureText } from '../../src/i18n/author-save'
 import { act, createElement } from 'react'
@@ -13,6 +14,8 @@ import { OutlineRulesGuardErrorV1 } from '../../src/lib/authoring/outline-rules-
 import { outlineRulesGuardFailureTextV1 } from '../../src/i18n/outline-rules-errors'
 import * as outlineAdoption from '../../src/lib/story-planning/character-driven-adoption'
 import { OutlineRulesVolumeAdoptionErrorV1 } from '../../src/i18n/outline-rules-content-source'
+
+prepareLanguageSwitches()
 
 const mocks = vi.hoisted(() => ({
   planStore: {} as any,

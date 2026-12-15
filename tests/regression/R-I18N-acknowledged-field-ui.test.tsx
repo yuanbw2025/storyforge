@@ -27,7 +27,7 @@ async function edit(input: HTMLTextAreaElement | HTMLInputElement, value: string
   })
 }
 it.each(SUPPORTED_LOCALES)('%s retains IME, an exact failure diagnostic and the original writer through a language switch and explicit retry', async locale => {
-  setLang(locale)
+  await changeLanguage(locale)
   const diagnostic = new Error('原始保存诊断 e\u0301 😀'), writer = vi.fn(async (_value: string, _expected: unknown) => undefined)
     .mockRejectedValueOnce(diagnostic), replacement = vi.fn(async () => undefined)
   const Surface = ({ commit = writer }: { commit?: (value: string, expected: unknown) => Promise<void> }) => {
@@ -68,13 +68,13 @@ it.each(SUPPORTED_LOCALES)('%s retains IME, an exact failure diagnostic and the 
   expect(writer.mock.calls[1]).toEqual(['Exact author draft e\u0301 😀', 'Original value'])
 })
 it.each(SUPPORTED_LOCALES)('%s gives a native blocking error for a corrupt source without coercing or committing it', async locale => {
-  setLang(locale); const commit = vi.fn()
+  await changeLanguage(locale); const commit = vi.fn()
   await act(async () => root.render(<AcknowledgedTextField label={characterUiTranslator(locale)('name')} value={{ original: '原始数据' }} onCommit={commit}/>))
   expect(host.querySelector('[role="alert"]')?.textContent).toBe(displayLocalSave(locale, 'ackInvalidFormat', { label: characterUiTranslator(locale)('name') }))
   expect(host.querySelector('textarea,input')).toBeNull(); expect(commit).not.toHaveBeenCalled()
 })
 it.each([new Error(''), null, undefined, false, 0])('retains an explicit retry when the original writer rejects with an empty or falsy cause (%s)', async cause => {
-  setLang('en'); const writer = vi.fn(async () => undefined).mockRejectedValueOnce(cause)
+  await changeLanguage('en'); const writer = vi.fn(async () => undefined).mockRejectedValueOnce(cause)
   await act(async () => root.render(<AcknowledgedTextField label="Name" value="" onCommit={writer}/>))
   await edit(host.querySelector('textarea')!, 'Original author text')
   await act(async () => { try { await flushPendingEditsV1() } catch { /* original rejection is intentionally retained */ } })

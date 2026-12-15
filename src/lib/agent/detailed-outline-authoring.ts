@@ -40,7 +40,8 @@ export function buildDetailedOutlineAuthoringPromptV1(input: {
   const skill = getAgentSkillV1('outline.details', 'outline')
   const inputState = projectContextGatewayInputStateV1(skill, input.assembled.contextGatewayExecution, input.assembled)
   const instructions = input.instructions
-  const t = detailGenerationTranslatorV1(instructions?.locale ?? 'zh-CN', instructions?.messages)
+  const locale = instructions?.locale ?? 'zh-CN'
+  const t = detailGenerationTranslatorV1(locale, instructions?.messages)
   const guidance = [instructions ? detailSceneInputGuidanceV1(instructions, inputState) : buildAgentSkillInputGuidanceV1(skill, inputState), buildDetailedOutlineSceneMergeGuidanceV1(input.currentDetailed?.scenes ?? [], instructions)].filter(Boolean).join('\n\n')
   const authorRequest = input.authorRequest ?? t(input.operation === 'scenes' ? 'requestScenes' : 'requestEnhanced', { title: input.chapterTitle })
   const narrativeBrief = buildNarrativeBriefV1({ authorRequest, assembled: input.assembled,
@@ -49,7 +50,7 @@ export function buildDetailedOutlineAuthoringPromptV1(input: {
   if (input.operation === 'scenes' && instructions && !('template' in instructions)) throw new DetailGenerationChangedErrorV1()
   const base = input.operation === 'scenes'
     ? buildDetailSceneGeneratePrompt(input.chapterTitle, input.chapterSummary, input.assembled.text, '', '', guidance, instructions && 'template' in instructions ? instructions : undefined)
-    : buildEnhancedDetailPrompt(input.chapterTitle, input.chapterSummary, '', '', input.assembled.text, '', '', guidance, instructions)
+    : buildEnhancedDetailPrompt(input.chapterTitle, input.chapterSummary, '', '', input.assembled.text, '', '', guidance, instructions ?? { locale })
   const messages: ChatMessage[] = [{ role: 'system', content: formatNarrativeBriefForPromptV1(narrativeBrief, instructions?.locale, instructions?.brief) }, ...base]
   return { messages, narrativeBrief, inputState }
 }

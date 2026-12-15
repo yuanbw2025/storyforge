@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { assertRecordInScope } from '../../src/lib/workspace/scope'
@@ -21,6 +22,8 @@ import { seedModelAllocationFixtureV1 } from '../helpers/model-capacity-fixture'
 import * as usageLog from '../../src/lib/ai/usage-log'
 import gold from '../fixtures/i18n/prose-copilot-legacy-v1.json'
 import type { AIConfig, ChatMessage } from '../../src/lib/types'
+
+prepareLanguageSwitches(['de', 'fr'])
 
 const prior = useAIConfigStore.getState(), promptPrior = usePromptStore.getState(), oldUrl = location.href
 const config: AIConfig = { ...gold.config as AIConfig, model: 'prose-native-runs' }

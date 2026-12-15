@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
 import gold from '../fixtures/i18n/frozen-envelope-legacy-v1.json'
 import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
@@ -6,6 +7,8 @@ import { createPromptExecutionRequestV1, freezePromptExecutionOptionsV1, parsePr
 import { parseMasterAgentPlanV1 } from '../../src/lib/agent/run/master-durable'
 import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
 import type { PromptTemplate } from '../../src/lib/types/prompt'
+
+prepareLanguageSwitches()
 
 type Row = typeof gold.rows[number]
 function factoryInput(row: Row, instructionLocale?: LangCode) {

@@ -1,5 +1,7 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import gold from '../fixtures/i18n/history-generation-legacy-v1.json'
+import { mainMessages, mainPromptEvidence } from '../fixtures/i18n/main-context'
 import legacyReplan from '../fixtures/i18n/history-replan-source-legacy-v1.json'
 import { db } from '../../src/lib/db/schema'
 import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
@@ -21,6 +23,8 @@ import { AgentTeamBudgetTracker } from '../../src/lib/agent/team-budget'
 import { buildMasterAgentRunContractV1, assertMasterAgentRunContractExecutionBindingsV1, parseMasterAgentPlanV1 } from '../../src/lib/agent/run/master-durable'
 import { parseAgentRunContractV1 } from '../../src/lib/agent/run/contract'
 import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
+
+prepareLanguageSwitches()
 
 type Row = typeof gold.rows[number]
 const rows = [...new Map(gold.rows.filter(row => row.selected).map(row => [row.moduleKey, row])).values()]
@@ -142,8 +146,8 @@ it.each(SUPPORTED_LOCALES.filter(locale => locale !== 'zh-CN'))('%s rejects expl
     setLang(locale)
     if (!('promptExecution' in row.input)) throw Error('SELECTED_FIXTURE_REQUIRED')
     const legacy = await prepareRow(row, parsePromptExecutionOptionsV1(row.input.promptExecution))
-    expect(legacy.prepared.messages).toEqual(row.messages)
-    expect(legacy.promptExecutionEvidence).toEqual('promptExecutionEvidence' in row ? row.promptExecutionEvidence : undefined)
+    expect(legacy.prepared.messages).toEqual(mainMessages('history.' + row.kind, row.messages))
+    expect(legacy.promptExecutionEvidence).toEqual(mainPromptEvidence('promptExecutionEvidence' in row ? row.promptExecutionEvidence : undefined))
     expect(legacy.contextGatewayExecution.session.locale).toBe('zh-CN')
   }
 })

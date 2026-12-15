@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter } from 'react-router'
@@ -23,6 +24,8 @@ import { detailGenerationTranslatorV1 } from '../../src/i18n/detail-generation-s
 import master from '../fixtures/i18n/master-detail-authoring-legacy-v1.json'
 import gold from '../fixtures/i18n/node-detail-legacy-v1.json'
 import type { AIConfig, ChatMessage, NodeFlow, OutlineNode, WorkspaceScope } from '../../src/lib/types'
+
+prepareLanguageSwitches(['en', 'fr'])
 
 const scope = master.input.scope as WorkspaceScope, config = master.config as AIConfig, oldAI = useAIConfigStore.getState()
 let root: Root | undefined, host: HTMLDivElement, release = () => {}, unregister = () => {}

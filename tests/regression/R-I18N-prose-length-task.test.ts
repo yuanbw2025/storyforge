@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -25,6 +26,8 @@ import { PROSE_AUTHORING_MESSAGES } from '../../src/i18n/prose-authoring-source'
 import { setLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
 import type { AIConfig } from '../../src/lib/types'
+
+prepareLanguageSwitches(['de', 'fr'])
 
 const config: AIConfig = { provider: 'custom', model: 'prose-native-task', baseUrl: 'https://allocation.invalid/v1', apiKey: 'SYNTHETIC_ONLY', temperature: 0, maxTokens: 12 }
 const priorConfig = useAIConfigStore.getState(), priorPrompts = usePromptStore.getState(), oldUrl = location.href

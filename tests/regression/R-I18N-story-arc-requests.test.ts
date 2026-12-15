@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { useAIConfigStore } from '../../src/stores/ai-config'
@@ -19,6 +20,8 @@ import gold from '../fixtures/i18n/story-arc-legacy-v1.json'
 import type { AIConfig, ChatMessage, StoryCore } from '../../src/lib/types'
 import { stampNewRecord } from '../../src/lib/workspace/scope'
 import { nodeDefaultsTranslator } from '../../src/i18n/node-defaults'
+
+prepareLanguageSwitches(['de', 'fr'])
 
 const previous = useAIConfigStore.getState(), previousUrl = location.href
 const config: AIConfig = { ...gold.config, provider: 'custom', baseUrl: 'https://allocation.invalid/v1', model: 'story-arc-wire-native', apiKey: 'SYNTHETIC_ONLY' }
@@ -57,7 +60,11 @@ it.each(gold.captures)('retains independently captured original $kind full reque
   const captured: ChatMessage[][] = [], before = await business()
   const prepared = await prepareStoryArcCopilot(originalInput(row), { runAI: async messages => { captured.push(structuredClone(messages)); return captured.length === 1 ? '{}' : JSON.stringify(row.output) } })
   const result = await runStoryArcCreativeReliabilityV1({ prepared, budget: new AgentTeamBudgetTracker('balanced'), qualityMode: 'balanced' })
-  expect(captured).toEqual(row.messages); expect(prepared.input).toEqual(row.preparedInput); expect(prepared.label).toBe(row.label)
+  expect(captured).toEqual(row.messages)
+  // Current main records the actual delivered size instead of a fixed quota.
+  const { assembled } = row.preparedInput
+  expect(prepared.input).toEqual({ ...row.preparedInput, assembled: { ...assembled, inputBudget: assembled.totalInputTokens } })
+  expect(prepared.label).toBe(row.label)
   expect(prepared.mutation.instructionLanguage).toBeUndefined(); expect(result.artifact).toEqual(row.artifact)
   expect(await business()).toEqual(before); expect(fetch).not.toHaveBeenCalled()
 })

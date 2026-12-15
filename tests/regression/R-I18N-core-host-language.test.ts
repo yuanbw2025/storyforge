@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import gold from '../fixtures/i18n/core-runtime-legacy-v1.json'
 import { db } from '../../src/lib/db/schema'
@@ -19,6 +20,8 @@ import { usePromptStore } from '../../src/stores/prompt'
 import { useAIConfigStore } from '../../src/stores/ai-config'
 import type { AIConfig, PromptTemplate } from '../../src/lib/types'
 import type { AgentContextInputStateEvidenceV1 } from '../../src/lib/agent/context-policy'
+
+prepareLanguageSwitches(['es', 'de', 'fr'])
 
 type Row = typeof gold.cases[number]
 const templates = gold.templates as PromptTemplate[]

@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
@@ -8,6 +9,8 @@ import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { masterGenerationTranslator } from '../../src/i18n/master-generation'
 import { usePromptStore } from '../../src/stores/prompt'
 import type { ChatMessage } from '../../src/lib/types'
+
+prepareLanguageSwitches(['de', 'fr'])
 
 beforeEach(async () => {
   vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1'); setLang('zh-CN')

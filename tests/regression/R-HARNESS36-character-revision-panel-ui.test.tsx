@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { OutlineRulesCopilotErrorV1 } from '../../src/lib/agent/outline-rules-errors'
 import { authorSaveFailureText } from '../../src/i18n/author-save'
 import { buildCharacterRevisionSnapshot } from '../../src/lib/story-planning/character-revision'
@@ -9,6 +10,8 @@ import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CharacterDrivenPlan, Project } from '../../src/lib/types'
+
+prepareLanguageSwitches()
 
 const mocks = vi.hoisted(() => ({
   submitTargetedRequest: vi.fn(async () => undefined),

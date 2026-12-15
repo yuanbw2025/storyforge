@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import ts from 'typescript'
@@ -9,6 +10,8 @@ import { formatCognitionCatalog } from '../../src/lib/knowledge-ledger/knowledge
 import { formatLifecycleCatalog } from '../../src/lib/consistency/lifecycle-boundary'
 import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
 import legacy from '../fixtures/i18n/consistency-request-legacy-v1.json'
+
+prepareLanguageSwitches(['es', 'fr'])
 
 beforeEach(() => { vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1') })
 afterEach(() => { setLang('zh-CN'); window.history.replaceState(null, '', '/'); vi.unstubAllEnvs() })

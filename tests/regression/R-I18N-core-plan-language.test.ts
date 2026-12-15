@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import gold from '../fixtures/i18n/core-plan-legacy-v1.json'
 import { db } from '../../src/lib/db/schema'
@@ -6,11 +7,14 @@ import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { createMasterAgentPlan, type PinnedMasterAgentTaskV1 } from '../../src/lib/agent/orchestrator'
 import { buildMasterAgentRunContractV1, assertMasterAgentRunContractExecutionBindingsV1, parseMasterAgentPlanV1 } from '../../src/lib/agent/run/master-durable'
 import { parseAgentRunContractV1 } from '../../src/lib/agent/run/contract'
+import { AGENT_TOOL_SCHEMA_VERSION_V1, AGENT_TOOL_SCHEMA_HASH_V1 } from '../../src/lib/agent/execution-binding'
 import { verifyPromptExecutionOptionsV1 } from '../../src/lib/agent/prompt-execution'
 import { AgentTeamBudgetTracker } from '../../src/lib/agent/team-budget'
 import { usePromptStore } from '../../src/stores/prompt'
 import { useAIConfigStore } from '../../src/stores/ai-config'
 import type { AIConfig, PromptTemplate } from '../../src/lib/types'
+
+prepareLanguageSwitches()
 
 beforeEach(() => {
   vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1')
@@ -43,7 +47,13 @@ it.each(SUPPORTED_LOCALES)('%s freezes all four core module languages while pres
     if (locale === 'zh-CN') {
       expect(plan).toEqual(row.plan)
       const expected = structuredClone(row.contract)
-      for (const binding of expected.executionBindings ?? []) if (binding.skillId === 'inspiration.reverse') binding.promptVersion = 'inspiration-copilot-v4'
+      for (const binding of expected.executionBindings ?? []) {
+        if (binding.skillId === 'inspiration.reverse') binding.promptVersion = 'inspiration-copilot-v4'
+        if (binding.toolSchemaVersion === 'agent-read-tools-v24-task-policy-read-budget-v1') {
+          binding.toolSchemaVersion = AGENT_TOOL_SCHEMA_VERSION_V1
+          binding.toolSchemaHash = AGENT_TOOL_SCHEMA_HASH_V1
+        }
+      }
       expect(contract).toEqual(expected)
       if (row.kind.startsWith('inspiration')) expect(() => assertMasterAgentRunContractExecutionBindingsV1(parseAgentRunContractV1(row.contract), plan)).toThrow('版本不一致')
     }

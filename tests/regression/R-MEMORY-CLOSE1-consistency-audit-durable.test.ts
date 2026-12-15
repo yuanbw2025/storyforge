@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import * as proseGenerationLocale from '../../src/i18n/prose-generation'
 import { REGISTERED_CONTEXT_SOURCE_HASH, registeredContextTranslator } from '../../src/i18n/registered-context'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -25,6 +26,8 @@ import { resolveScopeLike, stampNewRecord } from '../../src/lib/workspace/scope'
 import type { Project } from '../../src/lib/types'
 import { putCurrentWorkspaceFixtureV1 } from '../helpers/current-workspace'
 import { finalizeCurrentFixtureV1 } from '../helpers/current-resource-identity'
+
+prepareLanguageSwitches()
 
 const now = 1_700_000_000_000
 const targetText = '林舟再次获得潮汐钥匙。'

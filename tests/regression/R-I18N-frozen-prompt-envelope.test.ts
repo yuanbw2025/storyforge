@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import gold from '../fixtures/i18n/frozen-envelope-legacy-v1.json'
 import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
@@ -8,6 +9,8 @@ import { renderPrompt } from '../../src/lib/ai/prompt-engine'
 import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
 import type { ChatMessage } from '../../src/lib/types'
 import type { PromptTemplate } from '../../src/lib/types/prompt'
+
+prepareLanguageSwitches()
 
 const inputFor = (row: typeof gold.rows[number], locale?: LangCode) => ({ ...structuredClone(row.input), options: parsePromptExecutionOptionsV1(structuredClone(row.input.options)), ...(locale === undefined ? {} : { locale }) })
 const expectedMessages = (row: typeof gold.rows[number], locale: LangCode): ChatMessage[] => {

@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import fs from 'node:fs'
 import ts from 'typescript'
 import { act, createElement } from 'react'
@@ -14,6 +15,8 @@ import { workshopQualityFixture } from '../fixtures/i18n/workshop-quality-fixtur
 import legacy from '../fixtures/i18n/workshop-quality-legacy-v1.json'
 import WorkshopQualityFeedback from '../../src/components/outline/WorkshopQualityFeedback'
 import PromptPreviewGate from '../../src/components/shared/PromptPreviewGate'
+
+prepareLanguageSwitches()
 
 const adoption = vi.hoisted(() => ({ result: { written: [] as unknown[], typeErrors: [] as { field: string }[], fkErrors: [] as { field: string }[], skipped: [] as { reason: string }[] } }))
 vi.mock('../../src/lib/registry/adopt', () => ({ adopt: vi.fn(async () => adoption.result) }))

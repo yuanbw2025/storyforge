@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -13,6 +14,9 @@ import type { CharacterRevisionPlan } from '../../src/lib/story-planning/charact
 import { db } from '../../src/lib/db/schema'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 import { useCharacterDrivenPlanStore } from '../../src/stores/character-driven-plan'
+
+prepareLanguageSwitches()
+
 Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true})
 let root:ReturnType<typeof createRoot>|undefined,host:HTMLDivElement|undefined
 beforeEach(()=>{vi.stubEnv('DEV',true);window.history.replaceState(null,'','/?i18nPreview=1');vi.stubGlobal('fetch',vi.fn(()=>{throw Error('NO_NETWORK_ALLOWED')}))})

@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { AUTHORING_NODE_BY_ID, defaultConfigForTemplate } from '../../src/lib/node-authoring/catalog'
@@ -19,6 +20,8 @@ import { stampNewRecord } from '../../src/lib/workspace/scope'
 import { captureNodeSystemTextLanguageV1 } from '../../src/i18n/node-defaults'
 import { translateProseGeneration } from '../../src/i18n/prose-generation'
 import { buildRagLibrary } from '../../src/lib/retrieval/rag-library'
+
+prepareLanguageSwitches(['de', 'fr'])
 
 const config = master.config as AIConfig, oldAI = useAIConfigStore.getState(), previousUrl = location.href
 const requests: ChatMessage[][] = [], usage: Promise<unknown>[] = []

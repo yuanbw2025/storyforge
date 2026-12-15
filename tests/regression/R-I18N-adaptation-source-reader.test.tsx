@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { expect,it,vi } from 'vitest'
@@ -5,6 +6,9 @@ import { setLang } from '../../src/i18n'
 import type { AdaptationProject,WorkspaceScope } from '../../src/lib/types'
 import * as source from '../../src/lib/adaptation/source-manifest'
 import { useAdaptationSourceContent } from '../../src/hooks/useAdaptationSourceContent'
+
+prepareLanguageSwitches(['en', 'de', 'fr'])
+
 Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true})
 it('a language switch discards stale wrappers and a simultaneous owner change cannot carry a previous selection into another work',async()=>{
   vi.stubEnv('DEV',true);history.replaceState(null,'','/?i18nPreview=1');setLang('zh-CN')

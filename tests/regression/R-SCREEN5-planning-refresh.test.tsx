@@ -1,8 +1,11 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { act, createElement } from 'react'
 import { setLang } from '../../src/i18n'
 import { createRoot } from 'react-dom/client'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { AdaptationProject, WorkspaceScope } from '../../src/lib/types'
+
+prepareLanguageSwitches(['en', 'fr', 'de', 'es'])
 
 const mocks = vi.hoisted(() => ({ read: vi.fn(async (): Promise<string | null> => null), queue: vi.fn() }))
 vi.mock('../../src/lib/adaptation/analysis', () => ({ listAdaptationAnalysisV1: async () => ({ facts: [], edges: [], decisions: [] }), adoptAdaptationSourceFactsV1: vi.fn(), adoptAdaptationCausalEdgesV1: vi.fn(), adoptAdaptationDecisionsV1: vi.fn() }))
@@ -36,19 +39,21 @@ it('a same-revision background refresh keeps the form editable and never replace
   expect(mocks.queue).toHaveBeenCalledWith(expect.objectContaining({ draft: expect.stringContaining('作者刚输入的新内容') }))
 })
 
-it('switches untouched brief defaults but preserves edited and restored author fields', async()=>{
+it('initializes a new brief in the selected language and leaves form values and saved text intact on later switches', async()=>{
   vi.stubEnv('DEV',true);history.replaceState(null,'','/?i18nPreview=1');setLang('en')
   document.body.append(host);mounted=createRoot(host)
   await act(async()=>mounted!.render(draw({...adaptation,brief:null})))
   expect(host.querySelector('button')?.getAttribute('data-audience')).toBe('General audience')
   await act(async()=>{setLang('fr')})
+  expect(host.querySelector('button')?.getAttribute('data-audience')).toBe('General audience')
+  await act(async()=>mounted!.render(draw({...adaptation,revision:2,brief:null})))
   expect(host.querySelector('button')?.getAttribute('data-audience')).toBe('Tout public')
   await act(async()=>host.querySelector('button')!.click())
   await act(async()=>{setLang('de')})
   expect(host.querySelector('button')?.textContent).toBe('作者刚输入的新内容')
-  expect(host.querySelector('button')?.getAttribute('data-audience')).toBe('Allgemeines Publikum')
+  expect(host.querySelector('button')?.getAttribute('data-audience')).toBe('Tout public')
   mocks.read.mockResolvedValueOnce(JSON.stringify({...emptyScreenplayBrief(),audience:'中文观众',coreTheme:'作者保存的原文'}))
-  await act(async()=>mounted!.render(draw({...adaptation,revision:2,brief:null})))
+  await act(async()=>mounted!.render(draw({...adaptation,revision:3,brief:null})))
   await act(async()=>{setLang('es')})
   expect(host.querySelector('button')?.getAttribute('data-audience')).toBe('中文观众')
   expect(host.querySelector('button')?.textContent).toBe('作者保存的原文')

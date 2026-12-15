@@ -4,7 +4,7 @@ import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import ThemeSelector from '../../src/components/settings/ThemeSelector'
-import { setLang } from '../../src/i18n'
+import { changeLanguage, setLang } from '../../src/i18n'
 import { LANGUAGE_STORAGE_KEY, SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { THEME_UI_MESSAGES, themeTranslator } from '../../src/i18n/theme-ui'
 import { applyStoryForgeTheme, getStoryForgeTheme, getThemeWorkspaceOpacity, setThemeWorkspaceOpacity, THEME_OPTIONS } from '../../src/lib/theme'
@@ -63,7 +63,7 @@ it('switches all actual theme content and aria text in six languages without alt
   for (const locale of SUPPORTED_LOCALES) {
     slider.focus()
     writes.mockClear()
-    await act(async () => setLang(locale))
+    await act(async () => { await changeLanguage(locale) })
     const t = themeTranslator(locale)
     expect(host.querySelector('h3')!.textContent).toBe(t('heading'))
     expect(host.querySelector('[role=status]')!.textContent).toBe(t('current', { name: t('theme_ember_name') }))
@@ -106,7 +106,7 @@ it('keeps filter machine values across language changes and applies opacity/rese
   await act(async () => {
     select.value = THEME_UI_MESSAGES['zh-CN'].group_light
     select.dispatchEvent(new Event('change', { bubbles: true }))
-    setLang('fr')
+    await changeLanguage('fr')
   })
   expect(select.value).toBe(THEME_UI_MESSAGES['zh-CN'].group_light)
   expect(select.selectedOptions[0].textContent).toBe(THEME_UI_MESSAGES.fr.group_light)

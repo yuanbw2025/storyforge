@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { setLang } from '../../src/i18n'
@@ -12,6 +13,8 @@ import { resetModelCapacityForTestsV1 } from '../../src/lib/ai/model-capacity'
 import { seedModelAllocationFixtureV1 } from '../helpers/model-capacity-fixture'
 import gold from '../fixtures/i18n/prose-copilot-legacy-v1.json'
 import type { AIConfig, ChatMessage } from '../../src/lib/types'
+
+prepareLanguageSwitches(['de', 'fr'])
 
 const prior = useAIConfigStore.getState(), promptPrior = usePromptStore.getState(), originalUrl = location.href
 const config = gold.config as AIConfig

@@ -108,7 +108,7 @@ function nativeRequest(raw: string, baseline: string, locale: LangCode) {
 
 const manualCases = SUPPORTED_LOCALES.flatMap(locale => [false, true].map(compact => ({ locale, compact })))
 it.each(manualCases)('$locale / compact=$compact keeps an open category dialog native, then creates and deletes through the real owner store', async ({ locale, compact }) => {
-  await act(async () => setLang(locale))
+  await act(async () => { await changeLanguage(locale) })
   const f = await fixture(); await mount(f.project, { compact }); native(locale)
   await click(codexUiTranslator(locale)('panelAddCategory'))
   const dialog = host.querySelector<HTMLElement>('[role="dialog"]')!, input = dialog.querySelector('input')!
@@ -141,7 +141,7 @@ it.each(manualCases)('$locale / compact=$compact keeps an open category dialog n
   expect(await db.codexCategories.get(cat.id!)).toBeUndefined(); expect(posts).toEqual([])
 })
 it.each(SUPPORTED_LOCALES)('%s preserves actual V2 candidate evidence and IME across switching, then saves canonical values and adopts only on confirmation', async locale => {
-  await act(async () => setLang(locale))
+  await act(async () => { await changeLanguage(locale) })
   const f = await fixture(); await mount(f.project, { locked: true, compact: true })
   await click(codexUiTranslator(locale)('panelExtract'))
   await settled(() => expect([...host.querySelectorAll('button')].find(button => button.textContent?.trim() === codexUiTranslator(locale)('extractStart'))!.disabled).toBe(false))
@@ -185,7 +185,7 @@ it.each(SUPPORTED_LOCALES)('%s preserves actual V2 candidate evidence and IME ac
   expect(posts).toHaveLength(1); expect(await db.codexEntries.get(adopted.id!)).toEqual(adopted); native('it')
 })
 it.each(SUPPORTED_LOCALES)('%s renders an actual incomplete evidence run read-only without resending or changing it when language switches', async locale => {
-  await act(async () => setLang(locale))
+  await act(async () => { await changeLanguage(locale) })
   const f = await fixture(), record = artifacts.recordAgentRunArtifactV1
   const fail = vi.spyOn(artifacts, 'recordAgentRunArtifactV1').mockImplementation(async input => {
     if (JSON.parse(input.content).version === 'codex-extraction-plan-v2') throw Error('SYNTHETIC_PLAN_SAVE_FAILURE')
@@ -209,7 +209,7 @@ it.each(SUPPORTED_LOCALES)('%s renders an actual incomplete evidence run read-on
 })
 
 it.each(SUPPORTED_LOCALES)('%s creates an actual V1 enrichment candidate and adopts with the original language after a preference switch', async locale => {
-  await act(async () => setLang(locale))
+  await act(async () => { await changeLanguage(locale) })
   const modelCapacity = await seedModelAllocationFixtureV1(config, 32768)
   useAIConfigStore.setState({ config: { ...config, modelCapacity } })
   const f = await fixture(); await mount(f.project, { locked: true, compact: true })
@@ -226,7 +226,7 @@ it.each(SUPPORTED_LOCALES)('%s creates an actual V1 enrichment candidate and ado
   nativeRequest(posts[0], formatCodexExtractionBaselineV1(pending!.candidate.plan.baseline, locale), locale)
   const before = { runs: await db.agentRuns.toArray(), events: await db.agentRunEvents.toArray(), artifacts: await db.agentRunArtifacts.toArray() }
   const next = locale === 'fr' ? 'de' : 'fr'
-  await act(async () => setLang(next))
+  await act(async () => { await changeLanguage(next) })
   expect({ runs: await db.agentRuns.toArray(), events: await db.agentRunEvents.toArray(), artifacts: await db.agentRunArtifacts.toArray() }).toEqual(before)
   expect(posts).toHaveLength(1); native(next)
   await click(codexUiTranslator(next)('candidateWriteSelected', { count: 1 }))
@@ -238,12 +238,12 @@ it.each(SUPPORTED_LOCALES)('%s creates an actual V1 enrichment candidate and ado
 })
 
 it.each(SUPPORTED_LOCALES)('%s keeps the original V2 instruction language when display preference changes before the model response returns', async locale => {
-  await act(async () => setLang(locale))
+  await act(async () => { await changeLanguage(locale) })
   const f = await fixture(), next = locale === 'fr' ? 'de' : 'fr'
   const respond = vi.mocked(fetch).getMockImplementation()!
   vi.mocked(fetch).mockImplementation(async (...args) => {
     const response = await respond(...args)
-    await act(async () => setLang(next))
+    await act(async () => { await changeLanguage(next) })
     return response
   })
   const generated = await generateCodexExtractionCandidateV2({ scope: f.scope, aiConfig: config,

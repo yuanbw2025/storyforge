@@ -1,0 +1,208 @@
+{
+  "commit": "2a7b9228ca880788ac1e6360d73ea11b286bea2b",
+  "messages": {
+    "history.text": [
+      {
+        "before": "【fact｜历史关键词 · res:v1:historical-keyword:3a463633-73dc-470a-95de-9b54f3bf2a44 · keyword｜summary】",
+        "blocks": [
+          "【fact｜历史关键词 · res:v1:historical-keyword:3a463633-73dc-470a-95de-9b54f3bf2a44 · era｜summary】\ncustom"
+        ]
+      }
+    ],
+    "history.events": [
+      {
+        "before": "【fact｜历史关键词 · res:v1:historical-keyword:3a463633-73dc-470a-95de-9b54f3bf2a44 · keyword｜summary】",
+        "blocks": [
+          "【fact｜历史关键词 · res:v1:historical-keyword:3a463633-73dc-470a-95de-9b54f3bf2a44 · era｜summary】\ncustom"
+        ]
+      }
+    ],
+    "history.suggestions": [],
+    "history.content": [],
+    "history.refine": [],
+    "outline.volumes": [
+      {
+        "before": "【chapter｜章节 · The promise｜summary】",
+        "blocks": [
+          "【chapter｜The arrival · wordCount｜summary】\n0"
+        ]
+      },
+      {
+        "before": "【chapter｜The promise · 已写正文保护边界｜full】",
+        "blocks": [
+          "【chapter｜The promise · order｜summary】\n0",
+          "【chapter｜The promise · status｜summary】\nfinal",
+          "【chapter｜The promise · title｜summary】\nThe promise",
+          "【chapter｜The promise · wordCount｜summary】\n8"
+        ]
+      },
+      {
+        "before": "【outline-node｜An echo · summary｜summary】",
+        "blocks": [
+          "【outline-node｜An echo · order｜summary】\n1"
+        ]
+      },
+      {
+        "before": "【outline-node｜大纲节点 · Original harbour volume｜summary】",
+        "blocks": [
+          "【outline-node｜An echo · title｜summary】\nAn echo",
+          "【outline-node｜An echo · type｜summary】\nchapter"
+        ]
+      },
+      {
+        "before": "【story-core-field｜故事核心 · 故事核心 · res:v1:story-core:523f2e19-1415-48ea-8c76-456eb1ae7a21｜summary】",
+        "blocks": [
+          "【reference｜创作规则 · 创作规则 · res:v1:creative-rules:02bd5cd6-ae35-43b2-8e68-2f5eef6bb9be｜summary】\nHope under pressure",
+          "【reference｜创作规则 · res:v1:creative-rules:02bd5cd6-ae35-43b2-8e68-2f5eef6bb9be · atmosphere｜summary】\nHope under pressure",
+          "【reference｜创作规则 · res:v1:creative-rules:02bd5cd6-ae35-43b2-8e68-2f5eef6bb9be · consistencyRules｜summary】\n[\"The gate opens only at low tide\"]",
+          "【reference｜创作规则 · res:v1:creative-rules:02bd5cd6-ae35-43b2-8e68-2f5eef6bb9be · narrativePOV｜summary】\nthird-limited",
+          "【reference｜创作规则 · res:v1:creative-rules:02bd5cd6-ae35-43b2-8e68-2f5eef6bb9be · prohibitions｜summary】\n[\"No modern slang\"]",
+          "【reference｜创作规则 · res:v1:creative-rules:02bd5cd6-ae35-43b2-8e68-2f5eef6bb9be · specialRequirements｜summary】\nRelease secrets through visible evidence",
+          "【reference｜创作规则 · res:v1:creative-rules:02bd5cd6-ae35-43b2-8e68-2f5eef6bb9be · writingStyle｜summary】\nConcrete observable action"
+        ]
+      }
+    ],
+    "outline.chapters": [
+      {
+        "before": "【chapter｜章节 · The promise｜summary】",
+        "blocks": [
+          "【chapter｜The arrival · wordCount｜summary】\n0"
+        ]
+      },
+      {
+        "before": "【chapter｜The promise · 已写正文保护边界｜full】",
+        "blocks": [
+          "【chapter｜The promise · order｜summary】\n0",
+          "【chapter｜The promise · status｜summary】\nfinal",
+          "【chapter｜The promise · title｜summary】\nThe promise",
+          "【chapter｜The promise · wordCount｜summary】\n8"
+        ]
+      },
+      {
+        "before": "【outline-node｜大纲节点 · The arrival｜summary】",
+        "blocks": [
+          "【outline-node｜The promise · title｜summary】\nThe promise",
+          "【outline-node｜The promise · type｜summary】\nchapter"
+        ]
+      },
+      {
+        "before": "【outline-node｜The arrival · summary｜summary】",
+        "blocks": [
+          "【outline-node｜The arrival · order｜summary】\n2"
+        ]
+      },
+      {
+        "before": "【outline-node｜大纲节点 · An echo｜summary】",
+        "blocks": [
+          "【outline-node｜The arrival · title｜summary】\nThe arrival",
+          "【outline-node｜The arrival · type｜summary】\nchapter"
+        ]
+      },
+      {
+        "before": "【outline-node｜An echo · summary｜summary】",
+        "blocks": [
+          "【outline-node｜An echo · order｜summary】\n1"
+        ]
+      },
+      {
+        "before": "【outline-node｜大纲节点 · Original harbour volume｜full】",
+        "blocks": [
+          "【outline-node｜An echo · title｜summary】\nAn echo",
+          "【outline-node｜An echo · type｜summary】\nchapter"
+        ]
+      }
+    ],
+    "outline.compose": [
+      {
+        "before": "【chapter｜章节 · The promise｜summary】",
+        "blocks": [
+          "【chapter｜The arrival · wordCount｜summary】\n0"
+        ]
+      },
+      {
+        "before": "【chapter｜The promise · 已写正文保护边界｜full】",
+        "blocks": [
+          "【chapter｜The promise · order｜summary】\n0",
+          "【chapter｜The promise · status｜summary】\nfinal",
+          "【chapter｜The promise · title｜summary】\nThe promise",
+          "【chapter｜The promise · wordCount｜summary】\n8"
+        ]
+      },
+      {
+        "before": "【outline-node｜大纲节点 · The arrival｜summary】",
+        "blocks": [
+          "【outline-node｜The promise · title｜summary】\nThe promise",
+          "【outline-node｜The promise · type｜summary】\nchapter"
+        ]
+      },
+      {
+        "before": "【outline-node｜The arrival · summary｜summary】",
+        "blocks": [
+          "【outline-node｜The arrival · order｜summary】\n2"
+        ]
+      },
+      {
+        "before": "【outline-node｜大纲节点 · An echo｜summary】",
+        "blocks": [
+          "【outline-node｜The arrival · title｜summary】\nThe arrival",
+          "【outline-node｜The arrival · type｜summary】\nchapter"
+        ]
+      },
+      {
+        "before": "【outline-node｜An echo · summary｜summary】",
+        "blocks": [
+          "【outline-node｜An echo · order｜summary】\n1"
+        ]
+      },
+      {
+        "before": "【outline-node｜大纲节点 · Original harbour volume｜full】",
+        "blocks": [
+          "【outline-node｜An echo · title｜summary】\nAn echo",
+          "【outline-node｜An echo · type｜summary】\nchapter"
+        ]
+      }
+    ],
+    "character.supplement": [],
+    "character.supplement.evidence": [
+      {
+        "before": "【chapter｜The gate falls silent · 已写正文保护边界｜summary】",
+        "blocks": [
+          "【chapter｜The gate falls silent · status｜summary】\nfinal",
+          "【chapter｜The gate falls silent · title｜summary】\nThe gate falls silent"
+        ]
+      }
+    ],
+    "character.lifecycle": [
+      {
+        "before": "【character｜角色 · Keeper｜full】",
+        "blocks": [
+          "【chapter｜The gate falls silent · 已写正文保护边界｜summary】\n已有正文 9 字；outlineNodeId=1"
+        ]
+      }
+    ]
+  },
+  "renderedPromptHashes": {
+    "c976731d7ed27f860b0d3700a5cf83bb0b9866c230bde64b2e89d7378cfa1457": "6b86cf9e5dfbc0f1e120fe23559fb5c9b50a664fb3b6539c37811c2044828ddf",
+    "c09bd6fb65c75a055713134f738a9704a08d3691a705ce3f64d4d069d4ec7986": "6481480ed30a292963b0f2aa6f1c1fb1c02c7ab3d90f0de388d334bdb7635c04",
+    "be6bb1bae40e718d16b253f21a12da3982d1533035295c7ff464a47f3c43b131": "9b082439af8fedb6a358798944096f06703e79a2ead998278a831c5760be5bc9",
+    "7ea9244f3f783f899b04838682b9f19f67da7bc33f71b28ef46e47f4ca9aabec": "b0c9a2bf72bf934018119125167894cc6a422690c5de2e329814e966a86d7b30",
+    "b96d33d0337edd62755ad23e419116f7790984a8568b4185528df5cff182836f": "8ee0e47c3c621bb3576d7be507f93776dfd72491fa72d4f677225e4c2629c337",
+    "6f546b6eb0476ef2953c3bcfdedf77a7a4e86b2ee49daaadd03a96cc3e8f8de1": "72c26735b866fca075c58bb7583ffc47be329ba9db2573ee4902c3464bc54802",
+    "bc6e43912f9a05afe2f5c4279162a6910efd50462d04bbdfe222b4c6865741eb": "c0549d64ccda3c448d50bec51ed55e1e2d0af1fbb41d9fcd7210dcfc1537e991",
+    "1dd363ae9cbf7eaece6be2f3f2a64d5013b212f93eee169efc8940c868723a46": "6faf6f2b03ade85f534c03a1e18f3643a8b063c9a837d8ed404e18ae3ba77312",
+    "20860a7d1916cef79dc727193610c58400de9eab3a42c0501987dcbdbc25a9f5": "cffd457eed98bfd1f2a6a5cdf0cb74f49bd389e09269c3ba132edba42130fb12",
+    "7fdb22efaefbae7a9bd9eb68b82cea3691884566477c67606ae2ca47f9f0b7b6": "e1abf5507c989101ff0c041227dad81aab3e6c02aa1961b6fdfc596330dda0d5",
+    "3c7baa5b871f638dc9d6155d249aeddb0118360ece1e3c2d33b223eacbb01f58": "82a032c13536f122df47ad524758bec5132caed70ff13de7534c1eb352852624",
+    "048a4c6962ffd9882b1925f39407d084d6efdfaec692ff9912c5f87d9ba71da4": "7b18a9a05ef042f16dddded372f9d844f73d6739eefb674c68b0c2577b127d19"
+  },
+  "chapterFields": [
+    {
+      "key": "chapter:res:v1:chapter:e68e2775-5684-4a68-b5f8-abd2316b3721:field:status",
+      "sourceHash": "b8afcda540f2105339c7842074d7e95416f0ef482aa3dfbaa3cf7e73beb9c3ee"
+    },
+    {
+      "key": "chapter:res:v1:chapter:e68e2775-5684-4a68-b5f8-abd2316b3721:field:title",
+      "sourceHash": "aa867ab07929dfac882a71b55fe0ad31f8fd82b02c6480da63b72045af5243a0"
+    }
+  ]
+}

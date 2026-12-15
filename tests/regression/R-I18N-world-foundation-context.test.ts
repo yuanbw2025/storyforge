@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { readFileSync } from 'node:fs'
 import ts from 'typescript'
 import { beforeAll, beforeEach, afterEach, expect, it, vi } from 'vitest'
@@ -15,6 +16,8 @@ import { stampNewRecord } from '../../src/lib/workspace/scope'
 import { exportProjectJSON } from '../../src/lib/export/json-export'
 import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
 import type { Worldview, StoryCore, WorldGroup } from '../../src/lib/types'
+
+prepareLanguageSwitches()
 
 beforeAll(async () => {
   await Promise.all(SUPPORTED_LOCALES.map(prepareRegisteredContextLocale))

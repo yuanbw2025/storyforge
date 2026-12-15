@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { useAIConfigStore } from '../../src/stores/ai-config'
@@ -25,6 +26,8 @@ import * as usageLog from '../../src/lib/ai/usage-log'
 import gold from '../fixtures/i18n/story-arc-legacy-v1.json'
 import type { AIConfig, ChatMessage, StoryArc } from '../../src/lib/types'
 import { assertRecordInScope, readOwnedRows, resolveScope } from '../../src/lib/workspace/scope'
+
+prepareLanguageSwitches(['de', 'fr'])
 
 const previous = useAIConfigStore.getState(), previousUrl = location.href
 const config: AIConfig = { ...gold.config, provider: 'custom', baseUrl: 'https://allocation.invalid/v1', model: 'story-arc-run-native', apiKey: 'SYNTHETIC_ONLY' }

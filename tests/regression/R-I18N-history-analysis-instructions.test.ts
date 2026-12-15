@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import ts from 'typescript'
@@ -27,6 +28,8 @@ import { formatHistoricalYear } from '../../src/lib/history/year'
 import { HISTORY_ANALYSIS_CATALOGS } from '../../src/i18n/history-analysis-catalogs'
 import { HISTORICAL_ERA_LABELS, KEYWORD_CATEGORY_LABELS } from '../../src/lib/types/history'
 import { historyAnalysisEra, historyAnalysisCategory } from '../../src/i18n/history-analysis-source'
+
+prepareLanguageSwitches(['fr'])
 
 const resources = { en, fr, de, it: itLocale, es }
 function ownedInstructionLiterals(text: string) {

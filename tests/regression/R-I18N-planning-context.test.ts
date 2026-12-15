@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { AgentTeamBudgetTracker } from '../../src/lib/agent/team-budget'
 import { runDurableConsistencyAuditV1 } from '../../src/lib/agent/run/consistency-audit-durable'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -17,6 +18,8 @@ import { sha256Text } from '../../src/lib/ai/chapter-memory/text-normalization'
 import { exportProjectJSON } from '../../src/lib/export/json-export'
 import { seedPlanningContinuityFixture, PLANNING_CONTINUITY_SOURCES } from '../fixtures/i18n/planning-continuity-fixture'
 import legacy from '../fixtures/i18n/planning-context-legacy-v1.json'
+
+prepareLanguageSwitches()
 
 const MODES = ['cross', 'same', 'default'] as const
 const CONTINUITY_KEYS = ['previousChapterEnding', 'chapterContinuityHandoff', 'previousPlanReconciliation', 'recentChapterSummaries']

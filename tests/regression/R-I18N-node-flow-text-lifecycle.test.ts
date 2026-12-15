@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { setLang } from '../../src/i18n'
@@ -11,6 +12,8 @@ import * as scopeApi from '../../src/lib/workspace/scope'
 import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
 import { legacyOverviewFlowText } from '../helpers/node-flow-legacy-text'
 import { emptyAuthoringGraph } from '../../src/lib/node-authoring/contracts'
+
+prepareLanguageSwitches(['en', 'fr'])
 
 beforeEach(async () => {
   await db.delete(); await db.open()

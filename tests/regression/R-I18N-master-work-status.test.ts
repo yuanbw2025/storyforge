@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import gold from '../fixtures/i18n/master-work-status-legacy-v1.json'
 import { db } from '../../src/lib/db/schema'
@@ -6,6 +7,8 @@ import { executeAgentTool } from '../../src/lib/agent/tool-registry'
 import { prepareRegisteredContextLocale, registeredContextTranslator } from '../../src/i18n/registered-context'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { setLang } from '../../src/i18n'
+
+prepareLanguageSwitches(['de', 'fr'])
 
 beforeEach(() => {
   vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1')

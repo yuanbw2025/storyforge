@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import ts from 'typescript'
@@ -20,6 +21,8 @@ import { assembleContext } from '../../src/lib/registry/assemble-context'
 import { CONTEXT_SOURCES } from '../../src/lib/registry/context-sources'
 import { exportProjectJSON } from '../../src/lib/export/json-export'
 import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
+
+prepareLanguageSwitches()
 
 beforeAll(async () => {
   await Promise.all(SUPPORTED_LOCALES.map(prepareRegisteredContextLocale))

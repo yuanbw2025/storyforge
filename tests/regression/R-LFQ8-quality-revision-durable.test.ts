@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { getLang, setLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { translateProseGeneration } from '../../src/i18n/prose-generation'
@@ -15,6 +16,8 @@ import { isProseGenerationCandidateCurrentV1 } from '../../src/lib/agent/run/pro
 import { createAgentRunV1, appendAgentRunEventV1, readAgentRunV1 } from '../../src/lib/agent/run/event-store'
 import * as protection from '../../src/lib/prose/quality-revision'
 import { verifyQualityRevisionEvidenceV1 } from '../../src/lib/prose/quality-revision-evidence'
+
+prepareLanguageSwitches()
 
 const old = useAIConfigStore.getState()
 // These cases verify multi-transaction durability, not latency. Keep a bounded

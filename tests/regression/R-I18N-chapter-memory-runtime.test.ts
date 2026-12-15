@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import gold from '../fixtures/i18n/chapter-memory-runtime-legacy-v1.json'
 import { db } from '../../src/lib/db/schema'
@@ -18,6 +19,8 @@ import type { ChatMessage, PromptTemplate, WorkspaceScope } from '../../src/lib/
 import { authorSaveFailureText } from '../../src/i18n/author-save'
 import * as failurePolicy from '../../src/lib/agent/run/failure-policy'
 import { AGENT_TOOL_SCHEMA_BINDING_HISTORY_V1 } from '../../src/lib/agent/execution-binding'
+
+prepareLanguageSwitches()
 
 const scope = gold.scope as WorkspaceScope, chapterId = gold.chapters[0], nodeId = gold.nodes[0]
 const content = gold.cases[0].input.content

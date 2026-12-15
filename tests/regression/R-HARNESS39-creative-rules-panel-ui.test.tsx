@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { OutlineRulesCopilotErrorV1 } from '../../src/lib/agent/outline-rules-errors'
 import { authorSaveFailureText } from '../../src/i18n/author-save'
 import { formatCreativeRulesGenerationRequestV1 } from '../../src/lib/agent/creative-rules-copilot'
@@ -12,6 +13,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Project } from '../../src/lib/types'
 import { OutlineRulesGuardErrorV1 } from '../../src/lib/authoring/outline-rules-errors'
 import { outlineRulesGuardFailureTextV1 } from '../../src/i18n/outline-rules-errors'
+
+prepareLanguageSwitches()
 
 const mocks = vi.hoisted(() => ({
   copilot: {

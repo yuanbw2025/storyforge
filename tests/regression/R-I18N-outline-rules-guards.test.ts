@@ -8,7 +8,7 @@ import { OUTLINE_RULES_ERROR_CATALOGS, outlineRulesGuardFailureTextV1 } from '..
 import { authorSaveFailureText, authorSaveOriginalDiagnostic, isKnownAuthorSaveFailure } from '../../src/i18n/author-save'
 import { PendingEditFlushErrorV1 } from '../../src/lib/authoring/save-errors'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
-import { setLang } from '../../src/i18n'
+import { changeLanguage, setLang } from '../../src/i18n'
 import { db } from '../../src/lib/db/schema'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 import { useCharacterDrivenPlanStore } from '../../src/stores/character-driven-plan'
@@ -35,7 +35,14 @@ async function failure(run: () => unknown): Promise<OutlineRulesGuardErrorV1> {
   throw Error('Expected an owned guard failure')
 }
 
-it.each(outlineRulesGuardCasesV1())('$id retains the independently captured old decision, diagnostic, Error name and portable shape', async ({ id, run }) => {
+const textCases = new Set(['system.total', ...SYSTEM_FICTION_ELEMENT_FIELDS.map(({ key }) => 'system.' + key + '.length')])
+const guardCases = outlineRulesGuardCasesV1().filter(row => !textCases.has(row.id))
+it.each(outlineRulesGuardCasesV1().filter(row => textCases.has(row.id)))('$id accepts the full field after removal of character caps', ({ id, run }) => {
+  const row = run() as Record<string, unknown>
+  const keys = id === 'system.total' ? SYSTEM_FICTION_ELEMENT_FIELDS.map(field => field.key) : [id.split('.')[1]]
+  for (const key of keys) expect(row[key]).toBe('x'.repeat(id === 'system.total' ? 8_000 : 8_001))
+})
+it.each(guardCases)('$id retains the independently captured old decision, diagnostic, Error name and portable shape', async ({ id, run }) => {
   const error = await failure(run), old = legacy.errors[id as keyof typeof legacy.errors]
   expect(old, id).toBeDefined()
   expect({ message: error.message, name: error.name, keys: Object.keys(error), json: JSON.stringify(error) }).toEqual(old)
@@ -45,8 +52,8 @@ it.each(outlineRulesGuardCasesV1())('$id retains the independently captured old 
 })
 
 it.each(SUPPORTED_LOCALES)('%s renders every concrete parser/guard reason and nested save barrier without changing author input or error evidence', async locale => {
-  setLang(locale)
-  for (const { run } of outlineRulesGuardCasesV1()) {
+  await changeLanguage(locale)
+  for (const { run } of guardCases) {
     const error = await failure(run), original = error.message
     const native = authorSaveFailureText(locale, error)
     expect(native).toBe(outlineRulesGuardFailureTextV1(locale, error))
@@ -67,7 +74,7 @@ it.each(SUPPORTED_LOCALES)('%s renders every concrete parser/guard reason and ne
 })
 
 it.each(SUPPORTED_LOCALES)('%s keeps the actual database unchanged on plan/rule validation failures and permits an explicit valid retry', async locale => {
-  setLang(locale)
+  await changeLanguage(locale)
   const { scope } = await seedCurrentWorkspace('Guard identity fixture'), plans = useCharacterDrivenPlanStore.getState()
   await plans.loadAll(scope); const id = await plans.createPlan(scope.projectId, 'Original plan')
   await db.characterDrivenPlans.update(id, { userHint: 123 as unknown as string })

@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { db } from '../../src/lib/db/schema'
@@ -14,6 +15,8 @@ import { stampNewRecord } from '../../src/lib/workspace/scope'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 import { seedWrittenProgressFixture, WRITTEN_PROGRESS_SOURCES } from '../fixtures/i18n/written-progress-fixture'
 import legacy from '../fixtures/i18n/written-progress-legacy-v1.json'
+
+prepareLanguageSwitches(['de', 'fr'])
 
 beforeEach(async () => {
   vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1')

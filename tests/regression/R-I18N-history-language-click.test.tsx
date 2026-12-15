@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -14,6 +15,8 @@ import { usePromptStore } from '../../src/stores/prompt'
 import { parsePromptExecutionOptionsV1 } from '../../src/lib/agent/prompt-execution'
 import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
 import historyGold from '../fixtures/i18n/history-generation-legacy-v1.json'
+
+prepareLanguageSwitches()
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 let project: Project, controller: MasterCopilotController | null = null

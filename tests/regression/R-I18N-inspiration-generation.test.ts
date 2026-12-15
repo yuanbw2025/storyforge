@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import legacy from '../fixtures/i18n/inspiration-preparation-runtime-legacy-v1.json'
 import fusionGold from '../fixtures/i18n/inspiration-fusion-legacy-v1.json'
@@ -21,6 +22,8 @@ import { useAIConfigStore } from '../../src/stores/ai-config'
 import type { AIConfig, PromptTemplate } from '../../src/lib/types'
 import type { AgentContextInputStateEvidenceV1 } from '../../src/lib/agent/context-policy'
 import { INSPIRATION_I18N_MODES, inspirationFixtureResultV1, restoreInspirationI18NFixtureV1, inspirationTablesSnapshotV1 } from '../helpers/inspiration-i18n-fixture'
+
+prepareLanguageSwitches(['es', 'de', 'fr'])
 
 beforeEach(() => {
   vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1'); setLang('zh-CN')

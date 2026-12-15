@@ -10,7 +10,7 @@ import type { HistoricalTimelineEvent, HistoricalKeyword } from '../../src/lib/t
 import { DialogProvider } from '../../src/components/shared/Dialog'
 import { AuthorRecordSaveScopeV1 } from '../../src/components/shared/AuthorRecordSaveScope'
 import WorldRulesPanel from '../../src/components/worldview/WorldRulesPanel'
-import { setLang } from '../../src/i18n'
+import { changeLanguage, setLang } from '../../src/i18n'
 import { worldRulesUiTranslator } from '../../src/i18n/world-rules-ui'
 import { worldRuleTreePresentation, worldRulePrioritiesPresentation, worldRulesDisplayContextTranslator } from '../../src/i18n/world-rules-ui'
 import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
@@ -68,7 +68,7 @@ function native(locale: LangCode) {
 }
 const layouts = SUPPORTED_LOCALES.flatMap(locale => [false, true].map(compact => ({ locale, compact })))
 it.each(layouts)('$locale compact=$compact edits both rule fields, preserves an IME draft/focus/selection across a language switch and updates the native preview without changing persisted data', async ({ locale, compact }) => {
-  setLang(locale); const f = await fixture(), store = useWorldRulesStore.getState()
+  await changeLanguage(locale); const f = await fixture(), store = useWorldRulesStore.getState()
   await store.updateEntry('era.period', 'historicalAnchors', 'Original reference')
   await store.updateEntry('era.period', 'fictionalAdaptations', 'Original adaptation')
   const load = vi.spyOn(useWorldRulesStore.getState(), 'loadProfile')
@@ -102,7 +102,7 @@ it.each(layouts)('$locale compact=$compact edits both rule fields, preserves an 
   expect(host.querySelector('pre')!.textContent).toContain('Exact uncommitted reference e\u0301')
 })
 it.each(SUPPORTED_LOCALES)('%s blocks custom category IME confirmation, retains author labels/hints and translates an already-open destructive dialog', async locale => {
-  setLang(locale); const f = await fixture(); await mount(f)
+  await changeLanguage(locale); const f = await fixture(); await mount(f)
   const t = worldRulesUiTranslator(locale), before = await db.worldRulesProfiles.toArray()
   await click(t('addCategory'))
   const input = host.querySelector<HTMLInputElement>('input[placeholder="' + t('newCategoryPlaceholder') + '"]')!
@@ -135,7 +135,7 @@ it.each(SUPPORTED_LOCALES)('%s blocks custom category IME confirmation, retains 
   expect((await db.worldRulesProfiles.toArray())[0].customNodes).toHaveLength(1)
 })
 it.each(SUPPORTED_LOCALES)('%s retains a native failed save and exact diagnostic, exports the original draft and retries its original writer after switching', async locale => {
-  setLang(locale); const f = await fixture(); await mount(f)
+  await changeLanguage(locale); const f = await fixture(); await mount(f)
   const t = worldRulesUiTranslator(locale), note = host.querySelector<HTMLTextAreaElement>('textarea[placeholder="' + t('notePlaceholder') + '"]')!
   const before = await db.worldRulesProfiles.toArray()
   const fault = vi.spyOn(db.worldRulesProfiles, 'update').mockRejectedValueOnce(Error('合成原始磁盘错误'))
@@ -166,7 +166,7 @@ async function click(text: string) {
   expect(button, text).toBeTruthy(); await settled(() => expect(button.disabled).toBe(false)); await act(async () => button.click())
 }
 it('excludes history owned by another World and shares the registered reader’s order for unplaced dates without inventing chronology', async () => {
-  setLang('en'); const f = await fixture(), other = await addCurrentWorldFixtureV1({ projectId: f.scope.projectId, name: 'Other World' })
+  await changeLanguage('en'); const f = await fixture(), other = await addCurrentWorldFixtureV1({ projectId: f.scope.projectId, name: 'Other World' })
   await db.historicalTimelineEvents.add(stampNewRecord<HistoricalTimelineEvent>({ ...f.scope, worldId: other.id! }, 'historicalTimelineEvents', {
     projectId: f.scope.projectId, era: 'custom', worldGroupId: null, date: 'FOREIGN_DATE', title: 'FOREIGN_HISTORY_TITLE', year: 1, description: 'FOREIGN_HISTORY_DESCRIPTION', isHistorical: true, createdAt: 1, updatedAt: 1,
   }, { owner: 'world' }))

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
-import { setLang } from '../../src/i18n'
+import { changeLanguage, setLang } from '../../src/i18n'
 import { authorSaveFailureText } from '../../src/i18n/author-save'
 import { OutlineRulesCopilotErrorV1, OutlineRulesCopilotGateErrorV1 } from '../../src/lib/agent/outline-rules-errors'
 import { seedOutlineRulesLanguageFixture, outlineRulesSyntheticOutput } from '../fixtures/i18n/outline-rules-language-fixture'
@@ -28,7 +28,6 @@ it.each(SUPPORTED_LOCALES)('%s exposes concrete preparation failures while prese
   const driven = { ...base, planId: f.planId }, rules = { ...base, authorRequest: formatCreativeRulesGenerationRequestV1({ field: 'writingStyle' }, locale) }, revision = { ...base, request: f.revisionRequest }
   const checks: Array<[string, () => unknown]> = [
     ['drivenRequestMin', () => prepareCharacterDrivenCopilotV1({ ...driven, authorRequest: '' })],
-    ['drivenRequestMax', () => prepareCharacterDrivenCopilotV1({ ...driven, authorRequest: 'x'.repeat(2_001) })],
     ['rulesRequestMin', () => prepareCreativeRulesCopilotV1({ ...rules, authorRequest: '' })],
     ['drivenSkill', () => prepareCharacterDrivenCopilotV1({ ...driven, skillId: 'outline.character-revision' })],
     ['rulesSkill', () => prepareCreativeRulesCopilotV1({ ...rules, skillId: 'world-origin.review' })],
@@ -44,6 +43,10 @@ it.each(SUPPORTED_LOCALES)('%s exposes concrete preparation failures while prese
     ['revisionAnchorScope', () => prepareCharacterRevisionCopilotV1({ ...revision, request: { ...f.revisionRequest, anchorNodeIds: [f.nodeIds[0]] } })],
   ]
   const before = await Promise.all([db.works.toArray(), db.characters.toArray(), db.characterDrivenPlans.toArray(), db.creativeRules.toArray(), db.outlineNodes.toArray(), db.chapters.toArray()])
+  const longRequest = 'x'.repeat(2_001)
+  const prepared = await prepareCharacterDrivenCopilotV1({ ...driven, authorRequest: longRequest })
+  expect(prepared.input.authorRequest).toBe(longRequest)
+  expect(prepared.prepared.messages.some(message => message.content.includes(longRequest))).toBe(true)
   for (const [key, run] of checks) {
     const error = await failed(run); expect(error, key).toBeInstanceOf(OutlineRulesCopilotErrorV1); expect((error as OutlineRulesCopilotErrorV1).key).toBe(key)
     if (locale !== 'zh-CN') expect(authorSaveFailureText(locale, error)).not.toMatch(/\p{Script=Han}/u)
@@ -56,7 +59,7 @@ it.each(SUPPORTED_LOCALES)('%s exposes concrete preparation failures while prese
   expect(await db.agentRuns.count()).toBe(0)
 })
 it.each(SUPPORTED_LOCALES)('%s preserves author edits, translates adoption guards and resumes the original partial revision without duplicate outline writes', async locale => {
-  setLang(locale)
+  await changeLanguage(locale)
   const f = await seedOutlineRulesLanguageFixture(), base = { locale, projectId: f.scope.projectId, scope: f.scope, worldGroupId: null, authorRequest: 'Preserve the original work', configOverride: f.config }
   const runDriven = vi.fn(async () => JSON.stringify(outlineRulesSyntheticOutput('driven')))
   const driven = await prepareCharacterDrivenCopilotV1({ ...base, planId: f.planId }, { runAI: runDriven })

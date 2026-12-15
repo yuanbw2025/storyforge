@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -11,6 +12,8 @@ import { worldFieldUiTranslator } from '../../src/i18n/world-field-ui'
 import { formatNumber } from '../../src/i18n/format'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { changeLanguage, setLang } from '../../src/i18n'
+
+prepareLanguageSwitches(['de', 'fr'])
 
 // UI contract tests only. Durable ownership/actual-wire/adoption are exercised
 // independently by R-WORLDVIEW-FIELD-V2; this read stub does not prove them.

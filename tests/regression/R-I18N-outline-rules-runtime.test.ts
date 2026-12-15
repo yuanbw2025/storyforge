@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import gold from '../fixtures/i18n/outline-rules-runtime-legacy-v1.json'
 import { db } from '../../src/lib/db/schema'
@@ -19,6 +20,8 @@ import { commitMasterAgentCandidateAdoptionV1 } from '../../src/lib/agent/run/ma
 import { AgentTeamBudgetTracker } from '../../src/lib/agent/team-budget'
 import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
 import { freezePromptExecutionOptionsV1, parsePromptExecutionOptionsV1, verifyPromptExecutionOptionsV1, type PromptExecutionOptionsV1 } from '../../src/lib/agent/prompt-execution'
+
+prepareLanguageSwitches()
 
 type Capture = typeof gold.captures[number]
 type Case = Capture['cases'][number]

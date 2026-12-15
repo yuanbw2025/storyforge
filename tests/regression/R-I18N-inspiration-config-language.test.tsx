@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -18,6 +19,8 @@ import { resetPendingEditCoordinatorForTestsV1, flushPendingEditsV1 } from '../.
 import { parseInspirationPromptConfigV1, type InspirationPromptConfigModuleV1 } from '../../src/lib/inspiration/prompt-config'
 import { SYSTEM_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds'
 import type { Project } from '../../src/lib/types'
+
+prepareLanguageSwitches(['es'])
 
 let root: Root, host: HTMLDivElement, controller: ReturnType<typeof useInspirationPromptConfig>
 let project: Project, moduleKey: InspirationPromptConfigModuleV1

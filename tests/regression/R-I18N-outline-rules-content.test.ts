@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { db } from '../../src/lib/db/schema'
@@ -22,6 +23,8 @@ import { updateAgentEventCandidate } from '../../src/lib/agent/conversations'
 import { commitMasterAgentCandidateAdoptionV1 } from '../../src/lib/agent/run/master-adoption'
 import { buildCreativeRulesContext } from '../../src/lib/ai/context-builder'
 import type { AIConfig, CreativeRules, WorkspaceScope } from '../../src/lib/types'
+
+prepareLanguageSwitches()
 
 type Restored = Awaited<ReturnType<typeof restoreMasterAgentCandidatesV1>>['candidates'][number]
 interface NativeRun {

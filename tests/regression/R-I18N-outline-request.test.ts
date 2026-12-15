@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import gold from '../fixtures/i18n/outline-request-legacy-v1.json'
 import memoryFixture from '../fixtures/i18n/chapter-memory-runtime-legacy-v1.json'
@@ -25,6 +26,8 @@ import { stampCurrentFixtureResourceUidsV1 } from '../helpers/current-resource-i
 import { prepareOutlineGatewayAssemblyV1 } from '../../src/lib/outline/gateway-context'
 import { createOutlineGenerationTraceV1, restoreLatestOutlineGenerationCandidateV1, adoptOutlineGenerationCandidateV1 } from '../../src/lib/outline/harness'
 import { readAgentRunV1 } from '../../src/lib/agent/run/event-store'
+
+prepareLanguageSwitches(['de', 'fr'])
 
 type Capture = typeof gold.captures[number]
 function build(row: Capture, instructions?: OutlineRequestInstructionsV1) {

@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -26,7 +27,9 @@ import { parseAgentRunContractV3 } from '../../src/lib/agent/run/contract'
 import * as pendingEdits from '../../src/lib/authoring/pending-edit-coordinator'
 import type { AIConfig, ChatMessage, DetailedScene, WorkspaceScope } from '../../src/lib/types'
 
-(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+prepareLanguageSwitches()
+
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 const config = configGold.fixture.config as AIConfig
 const emptyIds = new Set<number>()
 const reload = async () => {}

@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter } from 'react-router'
@@ -14,6 +15,8 @@ import { assertRecordInScope } from '../../src/lib/workspace/scope'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { changeLanguage, setLang } from '../../src/i18n'
 import { authoringTemplatePresentation, nodeCatalogTranslator } from '../../src/i18n/node-catalog'
+
+prepareLanguageSwitches(['es', 'en'])
 
 let host: HTMLDivElement, root: Root | undefined
 const previousUrl = location.href

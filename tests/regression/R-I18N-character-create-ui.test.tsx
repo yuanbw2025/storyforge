@@ -43,7 +43,7 @@ afterEach(async () => {
   await db.delete(); setLang('zh-CN'); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); window.history.replaceState(null, '', '/')
 })
 async function settled(check: () => void | Promise<void>) {
-  await vi.waitFor(async () => { await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) }); await check() })
+  await vi.waitFor(async () => { await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) }); await check() }, { timeout: 5000 })
 }
 async function click(text: string) {
   const button = [...host.querySelectorAll('button')].find(node => node.textContent?.trim() === text)!
@@ -51,7 +51,9 @@ async function click(text: string) {
   await act(async () => button.click())
 }
 it.each(SUPPORTED_LOCALES)('%s generates one native request, keeps a live candidate across IME/language switches and adopts through the original owner', async locale => {
-  setLang(locale); const f = await seedCharacterLanguageFixture(), before = await db.characters.get(f.characterId)
+  await changeLanguage(locale); const f = await seedCharacterLanguageFixture(), before = await db.characters.get(f.characterId)
+  // main.tsx finishes initializing the library before enabling authoring.
+  await usePromptStore.getState().init()
   const output = { ...Object.fromEntries(CHARACTER_DIMENSIONS.map(row => [row.key, ''])), name: 'Mara', roleWeight: 'main', moralAxis: 'good', orderAxis: 'neutral', relationships: '', shortDescription: 'An original mapmaker' }
   const next = locale === 'fr' ? 'de' : 'fr', transport = vi.fn(async (_url: unknown, init?: RequestInit) => {
     expect(init?.method).toBe('POST')

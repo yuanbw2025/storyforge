@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { useAIConfigStore } from '../../src/stores/ai-config'
@@ -19,6 +20,8 @@ import * as usageLog from '../../src/lib/ai/usage-log'
 import type { AIConfig, ChatMessage, StoryArc } from '../../src/lib/types'
 import gold from '../fixtures/i18n/story-arc-legacy-v1.json'
 import { parseAuthoringGraph } from '../../src/lib/node-authoring/graph-codec'
+
+prepareLanguageSwitches(['de', 'es', 'fr'])
 
 const previous = useAIConfigStore.getState(), oldUrl = location.href
 const config: AIConfig = { ...gold.config, provider: 'custom', baseUrl: 'https://allocation.invalid/v1', model: 'node-context-native', apiKey: 'SYNTHETIC_ONLY' }
@@ -129,7 +132,7 @@ it('restores the real native field producer in a fresh module graph and adopts t
   const fresh = await import('../../src/lib/node-authoring/executor'), storage = await import('../../src/lib/db/schema')
   const freshLanguage = await import('../../src/i18n')
   try {
-    freshLanguage.setLang('fr')
+    await freshLanguage.changeLanguage('fr')
     const candidate = generated.candidates['multiline-concept']
     const result = await fresh.adoptAuthoringCandidate({ flow, scope: gold.scope, runId: generated.run.id, nodeId: candidate.nodeId, output: candidate.output })
     expect(result.typeErrors).toEqual([]); expect(result.written.length).toBeGreaterThan(0)

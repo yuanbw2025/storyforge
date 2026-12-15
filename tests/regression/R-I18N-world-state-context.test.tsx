@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import fs from 'node:fs'
 import ts from 'typescript'
 import { act, createElement } from 'react'
@@ -22,6 +23,8 @@ import { seedWorldStateContextFixture, WORKSHOP_ACTUAL_SOURCE_KEYS } from '../fi
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 import legacy from '../fixtures/i18n/world-state-context-legacy-v1.json'
 import ChapterOutlineWorkshop from '../../src/components/outline/ChapterOutlineWorkshop'
+
+prepareLanguageSwitches()
 
 const stream = vi.hoisted(() => ({ start: vi.fn(async (_messages: unknown) => 'ORIGINAL_SCAN_RESULT'), reset: vi.fn(), stop: vi.fn(), setOperation: vi.fn() }))
 vi.mock('../../src/hooks/useAIStream', () => ({ useAIStream: () => ({ output: '', isStreaming: false, error: null, tokenUsage: null, operation: null, ...stream }) }))
@@ -118,7 +121,7 @@ it.each(SUPPORTED_LOCALES)('%s keeps world/work ownership and prior-chapter boun
   expect(await snapshot()).toBe(before)
 })
 
-it('requires native resource use in every migrated projection and retains numerical budgets and source-only defaults', () => {
+it('requires native resource use without reintroducing character cuts in registered context', () => {
   const targets: Record<string, string[]> = { 'src/lib/ai/context-builder.ts': ['formatPowerSystemBlock', 'buildHistoricalContext', 'buildLocationContext'], 'src/lib/ai/cultivation-context.ts': ['formatSystem', 'buildCultivationContext'], 'src/lib/cultivation/progress.ts': ['readCultivationProgressContext'], 'src/lib/registry/context-sources.ts': ['readActiveNarrativeBlueprint'] }
   for (const [file, names] of Object.entries(targets)) {
     const text = fs.readFileSync(file, 'utf8'), source = ts.createSourceFile(file, text, ts.ScriptTarget.ES2020, true)
@@ -127,8 +130,7 @@ it('requires native resource use in every migrated projection and retains numeri
       expect(declaration, name).toBeDefined()
       const fragments: string[] = []; function visit(node: ts.Node) { if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) if (/\p{Script=Han}/u.test(node.text)) fragments.push(node.text); ts.forEachChild(node, visit) }
       visit(declaration); expect(fragments, name).toEqual([]); expect(declaration.getText(source)).not.toContain('getLang')
+      if (file.endsWith('/context-builder.ts')) expect(declaration.getText(source)).not.toMatch(/MAX_CHARS|\.slice\(0,\s*[\d_]+\)/)
     }
   }
-  expect(fs.readFileSync('src/lib/ai/context-builder.ts', 'utf8')).toContain('const MAX_CHARS = 2000')
-  expect(fs.readFileSync('src/lib/ai/context-builder.ts', 'utf8')).toContain('.slice(0, 1200)')
 })

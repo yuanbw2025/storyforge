@@ -5,6 +5,7 @@ import { db } from '../../src/lib/db/schema'
 import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
 import { setLang, changeLanguage } from '../../src/i18n'
 import { characterAuthoringTranslator, characterDimensionLabel } from '../../src/i18n/character-authoring'
+import { captureStructuredOutputRepairV1, structuredOutputRepairTextV1 } from '../../src/i18n/structured-output-repair-source'
 import { CHARACTER_DIMENSIONS, type CharacterDimensionKey } from '../../src/lib/character/character-dimensions'
 import CharacterSupplementAction from '../../src/components/character/CharacterSupplementAction'
 import CharacterLifecycleAction from '../../src/components/character/CharacterLifecycleAction'
@@ -60,7 +61,7 @@ function native(locale: LangCode) {
 }
 const cases = SUPPORTED_LOCALES.flatMap(locale => ['supplement', 'lifecycle'].map(kind => ({ locale, kind })))
 it.each(SUPPORTED_LOCALES)('%s opens a fully populated character without unexpected count parameters and preserves its default all-field selection', async locale => {
-  setLang(locale); const f = await seedCharacterLanguageFixture()
+  await changeLanguage(locale); const f = await seedCharacterLanguageFixture()
   await db.characters.update(f.characterId, Object.fromEntries(CHARACTER_DIMENSIONS.map(row => [row.key, 'Original ' + row.key])) as Partial<Record<CharacterDimensionKey, string>>)
   const character = (await db.characters.get(f.characterId))!
   vi.stubGlobal('fetch', vi.fn(() => { throw Error('UNEXPECTED_COMPLETE_CHARACTER_NETWORK') }))
@@ -71,7 +72,7 @@ it.each(SUPPORTED_LOCALES)('%s opens a fully populated character without unexpec
   native(locale); expect(fetch).not.toHaveBeenCalled()
 })
 it.each(cases)('$locale $kind uses the actual compact/normal entry, retains an invalid draft and exact diagnostic, switches during IME and confirms only through the original writer', async ({ locale, kind }) => {
-  setLang(locale); const f = await seedCharacterLanguageFixture(), onDone = vi.fn()
+  await changeLanguage(locale); const f = await seedCharacterLanguageFixture(), onDone = vi.fn()
   await db.characters.update(f.characterId, Object.fromEntries(CHARACTER_DIMENSIONS.filter(row => !['personality', 'goals'].includes(row.key)).map(row => [row.key, 'Original ' + row.key])) as Partial<Record<CharacterDimensionKey, string>>)
   const character = (await db.characters.get(f.characterId))!, t = characterAuthoringTranslator(locale)
   const content = kind === 'supplement' ? { version: 1, patch: { personality: 'Careful and loyal', goals: 'Protect the harbour' } }
@@ -105,15 +106,17 @@ it.each(cases)('$locale $kind uses the actual compact/normal entry, retains an i
   expect(posts).toHaveLength(1); expect((await db.characters.get(f.characterId))!.personality).toBe('')
   await edit(area, '')
   await settled(() => expect(host.querySelector('[role="alert"]')).not.toBeNull())
-  expect(host.textContent).toContain(t('errorCandidateSave'))
-  expect(host.querySelector('details')?.open).toBe(false)
-  expect(host.querySelector('[data-i18n-original-diagnostic]')?.textContent).toBeTruthy()
+  const missingField = (lang: LangCode) => lang === 'zh-CN'
+    ? kind === 'supplement' ? '角色补全候选 patch.personality 不能为空。' : 'reason 不能为空。'
+    : structuredOutputRepairTextV1(captureStructuredOutputRepairV1(lang), 'missingField', { path: '$' })
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe(missingField(locale))
+  expect(host.querySelector('[data-i18n-original-diagnostic]')).toBeNull()
   const before = { events: await db.agentRunEvents.toArray(), artifacts: await db.agentRunArtifacts.toArray(), character: await db.characters.get(f.characterId) }
-  const next = locale === 'fr' ? 'de' : 'fr', nt = characterAuthoringTranslator(next)
+  const next = locale === 'fr' ? 'de' : 'fr'
   area.focus(); expect(document.activeElement).toBe(area)
   await act(async () => changeLanguage(next)); native(next)
   expect(host.contains(area)).toBe(true); expect(area.value).toBe(''); expect(document.activeElement).toBe(area)
-  expect(host.textContent).toContain(nt('errorCandidateSave'))
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe(missingField(next))
   expect({ events: await db.agentRunEvents.toArray(), artifacts: await db.agentRunArtifacts.toArray(), character: await db.characters.get(f.characterId) }).toEqual(before)
   await act(async () => area.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true })))
   await edit(area, 'Exact author revision e\u0301'); area.focus(); area.setSelectionRange(2, 8)

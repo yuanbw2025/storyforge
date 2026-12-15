@@ -56,7 +56,7 @@ it('the whole editor dictionary has complete six-language keys, plurals and plac
 for (const locale of locales) {
   it(`${locale}: header status labels and counts change without changing stored status IDs`, async () => {
     const onStatusChange = vi.fn()
-    await act(async () => { setLang(locale); root.render(<ChapterEditorHeader title="Author title" wordCount={1} status="draft" showContext={false} canCompare={false} saveDisabled={false} saving={false} saveError="" isSaved onStatusChange={onStatusChange} onToggleContext={() => {}} onOpenCompare={() => {}} onSave={() => {}} />) })
+    await act(async () => { await changeLanguage(locale); root.render(<ChapterEditorHeader title="Author title" wordCount={1} status="draft" showContext={false} canCompare={false} saveDisabled={false} saving={false} saveError="" isSaved onStatusChange={onStatusChange} onToggleContext={() => {}} onOpenCompare={() => {}} onSave={() => {}} />) })
     expect(host.textContent).toContain(editorUiTextV1(locale, 'editorCharacterCount', { count: 1 }))
     expect([...host.querySelectorAll('option')].map(option => option.value)).toEqual(['outline', 'draft', 'revised', 'polished', 'final'])
     const select = host.querySelector('select')!
@@ -73,10 +73,10 @@ it('a visible toast and pending prompt switch language while retaining original 
     const toast = useToast(), dialog = useDialog()
     return <><button onClick={() => toast.error(editorToastNoticeV1(notice, getLang))}>toast</button><button onClick={() => { void dialog.prompt({ title: editorDialogNoticeV1(notice, getLang), defaultValue: author }) }}>dialog</button></>
   }
-  await act(async () => { setLang('en'); root.render(<ToastProvider><DialogProvider><Controls /></DialogProvider></ToastProvider>) })
+  await act(async () => { await changeLanguage('en'); root.render(<ToastProvider><DialogProvider><Controls /></DialogProvider></ToastProvider>) })
   await act(async () => { button('toast').click(); button('dialog').click() })
   expect(host.querySelector<HTMLInputElement>('[role="dialog"] input')?.value).toBe(author)
-  await act(async () => setLang('fr'))
+  await act(async () => { await changeLanguage('fr') })
   expect(host.querySelector('[role="dialog"] h2')?.textContent).toBe(editorUiTextV1('fr', 'ChapterEditorHeader_6ba723c9', { p0: author }))
   expect(host.querySelector<HTMLInputElement>('[role="dialog"] input')?.value).toBe(author)
   expect(host.textContent?.split(editorUiTextV1('fr', 'ChapterEditorHeader_6ba723c9', { p0: author })).length).toBeGreaterThan(2)
@@ -85,10 +85,10 @@ it('a visible toast and pending prompt switch language while retaining original 
 
 it('an existing rich editor updates its placeholder without recreating the editor or editing the document', async () => {
   const ref = createRef<RichEditorHandle>(), changed = vi.fn()
-  await act(async () => { setLang('en'); root.render(<RichEditor ref={ref} value="" onChange={changed} />) })
+  await act(async () => { await changeLanguage('en'); root.render(<RichEditor ref={ref} value="" onChange={changed} />) })
   const editor = ref.current!.getEditor()!, doc = editor.state.doc.toJSON(), selection = editor.state.selection.toJSON(), historySize = undoDepth(editor.state)
   expect(host.querySelector('[data-placeholder]')?.getAttribute('data-placeholder')).toBe(editorUiTextV1('en', 'ChapterEditor_1a746989'))
-  await act(async () => setLang('de'))
+  await act(async () => { await changeLanguage('de') })
   expect(ref.current!.getEditor()).toBe(editor)
   expect(host.querySelector('[data-placeholder]')?.getAttribute('data-placeholder')).toBe(editorUiTextV1('de', 'ChapterEditor_1a746989'))
   expect(editor.state.doc.toJSON()).toEqual(doc); expect(editor.state.selection.toJSON()).toEqual(selection); expect(undoDepth(editor.state)).toBe(historySize)
@@ -104,7 +104,7 @@ it('a rich-text language switch preserves authored HTML, selection and a real un
   await act(async () => { editor.commands.setTextSelection({ from: 2, to: 5 }) })
   const html = ref.current!.getHTML(), selection = editor.state.selection.toJSON(), historySize = undoDepth(editor.state)
   expect(historySize).toBeGreaterThan(0); changed.mockClear()
-  await act(async () => setLang('es'))
+  await act(async () => { await changeLanguage('es') })
   expect(ref.current!.getHTML()).toBe(html); expect(editor.state.selection.toJSON()).toEqual(selection); expect(undoDepth(editor.state)).toBe(historySize); expect(changed).not.toHaveBeenCalled()
   await act(async () => { editor.commands.undo() })
   expect(ref.current!.getPlainText()).toBe('Author 原文 e\u0301')
@@ -113,11 +113,11 @@ it('a rich-text language switch preserves authored HTML, selection and a real un
 it('changing reconciliation headings preserves unsaved author decisions and their stable writeback keys', async () => {
   const onSave = vi.fn(async () => {})
   const reconciliation: ChapterPlanReconciliation = { chapterId: 1, sourceTextHash: 'source', planSourceHash: 'plan', schemaVersion: 1, extractorVersion: 'i18n-test', textNormalizationVersion: 'v1', completedGoals: [], unfinishedGoals: [{ text: 'Preserve this author fact', evidenceQuotes: [] }], deviations: [], newConstraints: [], nextChapterImpacts: [], reviewStatus: 'pending', generatedAt: 1 }
-  await act(async () => { setLang('en'); root.render(<ReconciliationTable reconciliation={reconciliation} chapterTitle="Author chapter" onSave={onSave} onForeshadow={async () => {}} />) })
+  await act(async () => { await changeLanguage('en'); root.render(<ReconciliationTable reconciliation={reconciliation} chapterTitle="Author chapter" onSave={onSave} onForeshadow={async () => {}} />) })
   const apply = host.querySelector<HTMLButtonElement>(`button[title="${editorUiTextV1('en', 'ReconciliationTable_2ac19b9f')}"]`)!
   expect(apply).not.toBeNull()
   await act(async () => apply.click())
-  await act(async () => setLang('it'))
+  await act(async () => { await changeLanguage('it') })
   expect(host.textContent).toContain(editorUiTextV1('it', 'ReconciliationTable_46611c8a'))
   expect(host.textContent).toContain('Preserve this author fact')
   const save = [...host.querySelectorAll<HTMLButtonElement>('button')].find(node => node.textContent?.includes(editorUiTextV1('it', 'ReconciliationTable_ecf0ea01')))

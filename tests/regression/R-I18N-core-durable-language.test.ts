@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import gold from '../fixtures/i18n/core-plan-legacy-v1.json'
 import { db } from '../../src/lib/db/schema'
@@ -13,6 +14,8 @@ import { CHARACTER_DIMENSIONS } from '../../src/lib/character/character-dimensio
 import { usePromptStore } from '../../src/stores/prompt'
 import { useAIConfigStore } from '../../src/stores/ai-config'
 import type { AIConfig, ChatMessage, PromptTemplate } from '../../src/lib/types'
+
+prepareLanguageSwitches(['de', 'fr', 'it'])
 
 beforeEach(() => {
   vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1')

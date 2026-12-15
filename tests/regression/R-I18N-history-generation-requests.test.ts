@@ -1,6 +1,8 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import * as gateway from '../../src/lib/context-gateway/execution'
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
 import gold from '../fixtures/i18n/history-generation-legacy-v1.json'
+import { mainMessages, mainPromptEvidence } from '../fixtures/i18n/main-context'
 import { db } from '../../src/lib/db/schema'
 import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
 import { setLang } from '../../src/i18n'
@@ -23,6 +25,8 @@ import { parseHistoryKeywordRefineRequestV1 } from '../../src/lib/history/keywor
 import { freezePromptExecutionOptionsV1, parsePromptExecutionOptionsV1 } from '../../src/lib/agent/prompt-execution'
 import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
 import type { PromptTemplate } from '../../src/lib/types/prompt'
+
+prepareLanguageSwitches()
 
 type Row = typeof gold.rows[number]
 async function resetDB() {
@@ -79,9 +83,9 @@ beforeEach(async () => {
 afterEach(() => { expect(fetch).not.toHaveBeenCalled(); setLang('zh-CN'); vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); db.close() })
 it.each(gold.rows)('retains the entire legacy $kind/$moduleKey selected=$selected request, snapshot, controls and evidence', async row => {
   const result = await prepareRow(row)
-  expect(result.prepared.messages).toEqual(row.messages)
+  expect(result.prepared.messages).toEqual(mainMessages('history.' + row.kind, row.messages))
   expect(result.snapshot).toEqual(row.snapshot)
-  expect(result.promptExecutionEvidence).toEqual('promptExecutionEvidence' in row ? row.promptExecutionEvidence : undefined)
+  expect(result.promptExecutionEvidence).toEqual(mainPromptEvidence('promptExecutionEvidence' in row ? row.promptExecutionEvidence : undefined))
   expect(result.label).toBe(row.label)
 })
 it.each(SUPPORTED_LOCALES)('%s builds every complete history mode with native owned text, exact originals and actual final hashes', async locale => {
@@ -125,7 +129,7 @@ it.each(SUPPORTED_LOCALES)('%s freezes explicit language and selected template b
     const result = await pending
     expect(result.prepared.messages).toEqual(expected.prepared.messages)
     expect(result.promptExecutionEvidence).toEqual(expected.promptExecutionEvidence)
-    expect((await prepareRow(row)).prepared.messages).toEqual(row.messages)
+    expect((await prepareRow(row)).prepared.messages).toEqual(mainMessages('history.' + row.kind, row.messages))
   }
 })
 it.each(SUPPORTED_LOCALES)('%s preserves all 18 canonical Skill policies, source IDs and handling checks including degraded input', async locale => {

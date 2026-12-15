@@ -16,7 +16,7 @@ import { getPromptPreviewVars, PREVIEW_VARS } from '../../src/lib/ai/prompt-prev
 import { assembleBoundPrompt } from '../../src/lib/ai/prompt-variable-bindings'
 import { decodePromptTemplateExchange, encodePromptTemplateExchange } from '../../src/lib/ai/prompt-template-exchange'
 import { usePromptStore } from '../../src/stores/prompt'
-import { prepareLocale, getLang, setLang, translate, changeLanguage } from '../../src/i18n'
+import { getLang, setLang, translate, changeLanguage } from '../../src/i18n'
 import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
 import { assertPromptTranslation, parsePromptResource } from '../../src/i18n/prompt-contract.mjs'
 import { createBuiltinPromptLocalizer, prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../src/i18n/builtin-prompts'
@@ -330,8 +330,7 @@ describe('the active library, clones and exports use the same language view', ()
     const [exported] = decodePromptTemplateExchange(encodePromptTemplateExchange([active]))
     expect(exported!.systemPrompt).toBe(clone.systemPrompt)
     expect((await db.promptTemplates.get(original.id!))!.systemPrompt).toBe(source.systemPrompt)
-    await prepareLocale('es')
-    setLang('es')
+    await changeLanguage('es')
     expect(resolveBuiltinPrompt(clone, getLang())).toBe(clone)
   })
 })

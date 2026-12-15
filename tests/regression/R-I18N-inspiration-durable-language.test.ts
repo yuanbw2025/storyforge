@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { setLang } from '../../src/i18n'
@@ -13,6 +14,8 @@ import { usePromptStore } from '../../src/stores/prompt'
 import { db } from '../../src/lib/db/schema'
 import type { ChatMessage } from '../../src/lib/types'
 import { INSPIRATION_I18N_MODES, inspirationFixtureResultV1, restoreInspirationI18NFixtureV1 } from '../helpers/inspiration-i18n-fixture'
+
+prepareLanguageSwitches(['de', 'fr', 'it', 'es'])
 
 beforeEach(() => { vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1'); vi.spyOn(Date, 'now').mockReturnValue(1900000000000) })
 afterEach(() => { db.close(); setLang('zh-CN'); window.history.replaceState(null, '', '/'); usePromptStore.setState({ templates: [], loaded: false }); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs() })

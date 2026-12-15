@@ -1,9 +1,11 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import ts from 'typescript'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import gold from '../fixtures/i18n/character-request-legacy-v1.json'
+import { mainCharacterEvidence, mainMessages } from '../fixtures/i18n/main-context'
 import { seedCharacterLanguageFixture, restoreCharacterTestDatabase } from '../fixtures/i18n/character-language-fixture'
 import { prepareCharacterSupplementCopilotV1, parseCharacterSupplementTaskInputV1, CharacterSupplementCopilotStaleError } from '../../src/lib/agent/character-supplement-copilot'
 import { prepareCharacterLifecycleCopilotV1, parseCharacterLifecycleTaskInputV1, CharacterLifecycleStaleError } from '../../src/lib/agent/character-lifecycle-copilot'
@@ -22,6 +24,8 @@ import { AgentTeamBudgetTracker } from '../../src/lib/agent/team-budget'
 import { masterCandidateLabelV1 } from '../../src/i18n/master-candidate-label'
 import { readAgentRunV1 } from '../../src/lib/agent/run/event-store'
 import { getAgentSkillV1 } from '../../src/lib/agent/skill-registry'
+
+prepareLanguageSwitches()
 
 let allowedPosts = 0
 beforeEach(async () => {
@@ -115,11 +119,13 @@ it.each(gold.cases)('$kind keeps the complete original Chinese requests, labels 
   const prepared = item.kind === 'supplement'
     ? await prepareCharacterSupplementCopilotV1({ ...common, request: parseCharacterSupplementTaskInputV1(item.request) })
     : await prepareCharacterLifecycleCopilotV1({ ...common, request: parseCharacterLifecycleTaskInputV1(item.request) })
-  expect(prepared.prepared.messages).toEqual(item.messages); expect(prepared.snapshot).toEqual(item.snapshot); expect(prepared.label).toBe(item.label)
+  expect(prepared.prepared.messages).toEqual(mainMessages('character.' + item.kind, item.messages))
+  expect(prepared.snapshot).toEqual(item.snapshot); expect(prepared.label).toBe(item.label)
   expect(Object.prototype.hasOwnProperty.call(prepared.snapshot.request, 'instructionLanguage')).toBe(false)
   if (item.kind === 'supplement') {
     const withEvidence = await prepareCharacterSupplementCopilotV1({ ...common, request: { characterId: f.characterId, dimensions: CHARACTER_DIMENSIONS.map(row => row.key), useEvidence: true } })
-    expect(withEvidence.prepared.messages).toEqual(item.evidenceMessages); expect(withEvidence.snapshot).toEqual(item.evidenceSnapshot)
+    expect(withEvidence.prepared.messages).toEqual(mainMessages('character.supplement.evidence', item.evidenceMessages!))
+    expect(withEvidence.snapshot).toEqual(mainCharacterEvidence(item.evidenceSnapshot!))
   }
 })
 const preparations = SUPPORTED_LOCALES.flatMap(locale => ['supplement', 'supplement-evidence', 'lifecycle'].map(kind => ({ locale, kind })))

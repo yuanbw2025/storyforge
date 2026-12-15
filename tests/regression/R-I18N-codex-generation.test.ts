@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import ts from 'typescript'
@@ -17,6 +18,8 @@ import { stampNewRecord } from '../../src/lib/workspace/scope'
 import type { ChatMessage, CodexCategory } from '../../src/lib/types'
 import requestGold from '../fixtures/i18n/codex-request-legacy-v1.json'
 import runGold from '../fixtures/i18n/codex-run-legacy-v1.json'
+
+prepareLanguageSwitches()
 
 beforeEach(async () => {
   vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1')

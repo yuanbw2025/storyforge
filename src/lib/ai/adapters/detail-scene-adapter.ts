@@ -45,7 +45,7 @@ export function buildEnhancedDetailPrompt(
   characterList: string,
   foreshadowList: string,
   userHint?: string,
-  instructions?: Pick<DetailSceneInstructionsV1, 'locale' | 'messages'>,
+  instructions?: { locale: LangCode; messages?: DetailSceneInstructionsV1['messages'] },
 ): ChatMessage[] {
   const t = detailGenerationTranslatorV1(instructions?.locale ?? getLang(), instructions?.messages)
   const parts = [t('chapter', { title: chapterTitle }), t('chapterOutline', { text: chapterSummary || t('none') })]

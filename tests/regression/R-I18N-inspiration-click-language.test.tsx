@@ -1,3 +1,4 @@
+import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -14,6 +15,8 @@ import { usePromptStore } from '../../src/stores/prompt'
 import { useInspirationWorkspaceStore as workspace } from '../../src/stores/inspiration-workspace'
 import { INSPIRATION_I18N_MODES, restoreInspirationI18NFixtureV1 } from '../helpers/inspiration-i18n-fixture'
 import type { Project } from '../../src/lib/types'
+
+prepareLanguageSwitches()
 
 const model = vi.hoisted(() => ({ submit: vi.fn(), stop: vi.fn() }))
 vi.mock('../../src/components/agent/useMasterCopilot', () => ({ useMasterCopilot: () => ({
