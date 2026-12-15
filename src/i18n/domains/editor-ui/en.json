@@ -861,5 +861,12 @@
   },
   "storyImportanceMinor": "Minor",
   "storyImportanceImportant": "Important",
-  "storyImportanceKey": "Key"
+  "storyImportanceKey": "Key",
+  "editorLengthAdoptionNotice": "You can accept a complete draft even if its length differs from the target.",
+  "editorAllowLengthRevision": "Allow automatic length adjustments or continuation of truncated text for this run (up to {p0} extra requests, additional charges may apply)",
+  "editorLengthReview": "The text was generated using your length instructions. The original response has been kept. Check the content and facts before accepting.",
+  "editorMeasuredCount": "Actual character count is {p0}.",
+  "editorLengthShort": "The draft is {p0} characters shorter than requested.",
+  "editorLengthLong": "The draft is {p0} characters longer than requested.",
+  "editorLengthChoices": "You can accept the draft as is, edit it before accepting, or accept it and continue writing. Retrying calls the model again."
 }

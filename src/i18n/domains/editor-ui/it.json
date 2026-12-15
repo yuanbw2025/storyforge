@@ -861,5 +861,12 @@
   },
   "storyImportanceMinor": "Secondario",
   "storyImportanceImportant": "Importante",
-  "storyImportanceKey": "Decisivo"
+  "storyImportanceKey": "Decisivo",
+  "editorLengthAdoptionNotice": "Puoi accettare una bozza completa anche se la lunghezza si discosta dall’obiettivo.",
+  "editorAllowLengthRevision": "Consenti di regolare automaticamente la lunghezza o di continuare il testo troncato per questa generazione (fino a {p0} richieste extra, con possibili costi aggiuntivi)",
+  "editorLengthReview": "Il testo è stato generato seguendo le tue indicazioni sulla lunghezza. La risposta originale è conservata. Verifica il contenuto e i fatti prima di accettare.",
+  "editorMeasuredCount": "Il conteggio effettivo è di {p0} caratteri.",
+  "editorLengthShort": "La bozza ha {p0} caratteri in meno del richiesto.",
+  "editorLengthLong": "La bozza ha {p0} caratteri in più del richiesto.",
+  "editorLengthChoices": "Puoi accettare la bozza così com’è, modificarla prima di accettarla o accettarla e continuare a scrivere. Un nuovo tentativo invia un’altra richiesta al modello."
 }

@@ -18,7 +18,7 @@ import { parseProseCandidateDraft } from '../prose-copilot'
 import { beginAgentRunRecoveryV1, completeAgentRunRecoveryV1, createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from './checkpoint'
 import { readAgentRunV1, type AgentRunSnapshotV1 } from './event-store'
 import {
-  BOOK_FOUNDATION_STEP, BOOK_OUTLINE_STEP, BOOK_REVIEW_STEP, BOOK_VOLUMES_STEP, bookMemoryStep, bookProseStep, bookProseIsCompleteV1, keepBookProseV1,
+  BOOK_FOUNDATION_STEP, BOOK_OUTLINE_STEP, BOOK_REVIEW_STEP, BOOK_VOLUMES_STEP, bookMemoryStep, bookProseStep, bookProseReadyForHandoffV1, keepBookProseV1,
   assertBookFreshV1, certifyBookContentV1, createBookVolumeRunV1, ensureBookVolumeCheckpointV1, inspectLongformBookV1,
   readBookContentV1, readBookDesignV1, readBookProseV1, readBookRootV1, verifyBookSectionV1,
   type BookCommitAuthority, type BookOperationProof, type BookSetup, type BookWrittenChapter,
@@ -274,9 +274,10 @@ ${sfMainP1}`,{p0:sfMainP0,p1:sfMainP1}))(`${(bookContext)}`,`${(JSON.stringify(v
             sfMainText(locale,"/source_159b0fad74bd48764633daa3",'【当前章场景细纲】'), JSON.stringify(plan.scenes),
             bookContinuityContext(prior.map(row => ({ ...row, text: row.prose.text })), relevant, locale),
           ].join('\n\n')
-          let { best, nextExpansion } = await readBookProseV1(run.snapshot(), chapter)
+          let { best, nextExpansion } = await readBookProseV1(run.snapshot(), chapter, authorization.lengthPolicy)
+          const readyForHandoff = () => bookProseReadyForHandoffV1(best, chapter.minWords, nextExpansion, authorization.lengthPolicy)
           report('逐章写作', volumeNumber)
-          while (!bookProseIsCompleteV1(best, chapter.minWords) && nextExpansion <= BOOK_PROSE_EXPANSIONS) {
+          while (!readyForHandoff() && nextExpansion <= BOOK_PROSE_EXPANSIONS) {
             const expansion = nextExpansion++
             const previous = best
             const insertion = previous && !previous.step.truncated && previous.words >= 80
@@ -316,9 +317,11 @@ ${sfMainP0}`,{p0:sfMainP0}))(`${(previous.step.text)}`) : ''
                 return previous?.step.truncated ? previous.step.text + '\n\n' + next : next
               },
             })
-            best = keepBookProseV1(best, prose!, chapter.minWords)
+            best = keepBookProseV1(best, prose!, chapter.minWords, authorization.lengthPolicy)
           }
-          if (!best || !bookProseIsCompleteV1(best, chapter.minWords)) {
+          if (!best || !readyForHandoff()) {
+            if (best?.step.truncated) throw new Error(sfMainText(locale, '/source_6eef3be412280f706da25775',
+              `第 ${chapter.number} 章仍被截断，未完成章尾。可导出已写内容。`, { p0: String(chapter.number) }))
             throw new Error(((sfMainP0,sfMainP1,sfMainP2,sfMainP3)=>sfMainText(locale,"/source_b31c43ca6e7224b94edf8307",`第 ${sfMainP0} 章已扩写 ${sfMainP1} 次，实际正文 ${sfMainP2} 字，需达到 ${sfMainP3} 字并写完章尾。可导出已写内容。`,{p0:sfMainP0,p1:sfMainP1,p2:sfMainP2,p3:sfMainP3}))(`${(chapter.number)}`,`${(BOOK_PROSE_EXPANSIONS)}`,`${((best?.words ?? 0))}`,`${(chapter.minWords)}`))
           }
           const { step: prose, words } = best
@@ -328,14 +331,16 @@ ${sfMainP0}`,{p0:sfMainP0}))(`${(previous.step.text)}`) : ''
           report('章节交接记忆', volumeNumber)
           const memoryStep = await run.call({
             stepId: bookMemoryStep(chapter.number), stage: 'memory',
-            predecessors: ((sfMainP0,sfMainP1,sfMainP2)=>sfMainText(locale,"/source_8b64fdf05d8d0acfb9d51876",`【本章计划】
-${sfMainP0}
+            predecessors: sfMainText(locale, '/source_ea385ff187f0558006cdf4f2',
+              `【本章计划】
+${JSON.stringify(plan)}
 
 【下一章或卷计划】
-${sfMainP1}
+${nextPlan}
 
-【已经写完并通过字数校验的本章正文】
-${sfMainP2}`,{p0:sfMainP0,p1:sfMainP1,p2:sfMainP2}))(`${(JSON.stringify(plan))}`,`${(nextPlan)}`,`${(prose.text)}`),
+【本章实际正文】
+${prose.text}`,
+              { p0: JSON.stringify(plan), p1: nextPlan, p2: prose.text }),
             render: async assembled => {
               const request = await prepareChapterMemoryRequest(plan.title, html, JSON.stringify(plan), nextPlan, locale)
               request.messages.push({ role: 'user', content: ((sfMainP0)=>sfMainText(locale,"/source_b4b81abefaa1f05a3ab9f0c5",`${sfMainP0}

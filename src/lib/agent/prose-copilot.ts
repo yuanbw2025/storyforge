@@ -169,8 +169,6 @@ interface ProseCopilotDependencies {
   save?: (draft: string) => Promise<{ chapterId: number }>
 }
 
-const MIN_PROSE_CHARS = 80
-
 export class ProseCopilotStaleError extends ProjectCopyDiagnosticError {
   constructor(message: string | ProjectCopyText = new ProjectCopyText('/source_eeb0ac153f2c0c7cf198b44b',
     '目标章节或正文已在候选生成后发生变化。为保护作者手稿，请重新生成候选。')) {
@@ -203,7 +201,7 @@ function fingerprintContent(value: string): string {
   return `${value.length}:${(first >>> 0).toString(16)}:${(second >>> 0).toString(16)}`
 }
 
-export function parseProseCandidateDraft(draft: string, locale?: LangCode, minimumChars = MIN_PROSE_CHARS): string {
+export function parseProseCandidateDraft(draft: string, locale?: LangCode, minimumChars = 1): string {
   const frame = observeDuplicatedProseFrameV1(draft)
   if (frame) throw new Error(locale === undefined ? frame.message : proseAuthoringTranslatorV1(locale)('frameDuplicate'))
   const value = draft.replace(/^```(?:markdown|text)?\s*/i, '').replace(/\s*```$/, '').trim()
@@ -906,7 +904,10 @@ function parseProseCreativeOutcomeV1(
       code: `prose-length-${length.status}`, path: '$', message: locale === undefined ? length.message
         : t(length.status === 'short' ? 'lengthShort' : length.status === 'long' ? 'lengthLong' : 'lengthTruncated',
           { count: length.wordCount, min: length.expectation?.min ?? 0, max: length.expectation?.max ?? '∞' }),
-      severity: 'warning', disposition: 'advisory', action: 'none', deterministic: true,
+      ...(length.status === 'truncated'
+        ? { severity: 'error' as const, disposition: 'blocking' as const, action: 'edit' as const }
+        : { severity: 'warning' as const, disposition: 'advisory' as const, action: 'none' as const }),
+      deterministic: true,
     }))
     const frame = observeSeparatedProseFrameV1(output)
     if (frame?.kind === 'separated-answer-frame') issues.push(createCreativeIssueV1({

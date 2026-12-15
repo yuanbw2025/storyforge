@@ -861,5 +861,12 @@
   },
   "storyImportanceMinor": "Nebenrangig",
   "storyImportanceImportant": "Wichtig",
-  "storyImportanceKey": "Entscheidend"
+  "storyImportanceKey": "Entscheidend",
+  "editorLengthAdoptionNotice": "Du kannst einen vollständigen Entwurf auch bei abweichender Zeichenzahl übernehmen.",
+  "editorAllowLengthRevision": "Für diesen Durchlauf die Länge automatisch anpassen oder abgeschnittenen Text fortsetzen lassen (bis zu {p0} zusätzliche Anfragen, zusätzliche Kosten möglich)",
+  "editorLengthReview": "Der Text wurde nach deinen Längenvorgaben erstellt. Die ursprüngliche Antwort bleibt erhalten. Prüfe Inhalt und Fakten vor der Übernahme.",
+  "editorMeasuredCount": "Die tatsächliche Zeichenzahl beträgt {p0}.",
+  "editorLengthShort": "Der Entwurf ist {p0} Zeichen kürzer als gewünscht.",
+  "editorLengthLong": "Der Entwurf ist {p0} Zeichen länger als gewünscht.",
+  "editorLengthChoices": "Du kannst den Entwurf direkt übernehmen, ihn vorher bearbeiten oder nach der Übernahme weiterschreiben. Bei einem erneuten Versuch wird das Modell wieder aufgerufen."
 }

@@ -89,12 +89,16 @@ export function parseShortNovelStoryDesignV1(value: unknown): ShortNovelStoryDes
   }
 }
 
+export function isShortNovelChapterBudgetV1(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
+}
+
 export function parseShortNovelChapterPlanV1(value: unknown): ShortNovelChapterPlanV1[] {
   if (!Array.isArray(value) || value.length < 3 || value.length > 8) throw new ShortNovelMessageErrorV1('contract_parseShortNovelChapterPlanV1_508ff8')
   const result = value.map((item, index) => {
     const row = record(item, `ChapterPlan[${index}]`); exact(row, PLAN_KEYS, `ChapterPlan[${index}]`)
     if (row.stableKey !== `chapter-${index + 1}` || row.order !== index) throw new ShortNovelMessageErrorV1('contract_parseShortNovelChapterPlanV1_3dc2f8')
-    if (!Number.isInteger(row.targetWordCount) || Number(row.targetWordCount) < 500) throw new ShortNovelMessageErrorV1('contract_parseShortNovelChapterPlanV1_3e2dc5')
+    if (!isShortNovelChapterBudgetV1(row.targetWordCount)) throw new ShortNovelMessageErrorV1('contract_parseShortNovelChapterPlanV1_3e2dc5', { p0: String(index + 1) })
     return {
       stableKey: row.stableKey,
       order: index,
@@ -108,6 +112,7 @@ export function parseShortNovelChapterPlanV1(value: unknown): ShortNovelChapterP
       targetWordCount: Number(row.targetWordCount),
     }
   })
+  if (!Number.isSafeInteger(result.reduce((sum, card) => sum + card.targetWordCount, 0))) throw new ShortNovelMessageErrorV1('contractPlanBudgetPrecision')
   return result
 }
 

@@ -120,6 +120,7 @@ const STATUS: Record<LongformDraftView['state'], string> = {
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState<DraftProgress | null>(null)
   const [pauseMode, setPauseMode] = useState<'next' | 'now' | null>(null)
+  const [expandShortChapters, setExpandShortChapters] = useState(false)
   const [targetWords, setTargetWords] = useState(String(DEFAULT_BOOK_WORDS))
   const [wordsPerChapter, setWordsPerChapter] = useState(String(DEFAULT_BOOK_CHAPTER_WORDS))
   const [previewIndex, setPreviewIndex] = useState(0)
@@ -273,13 +274,20 @@ const STATUS: Record<LongformDraftView['state'], string> = {
                 onStart()
                 setPreviewIndex(0)
                 void perform(async () => {
-                  const runId = await createLongformBookV1(target, { instruction, targetWords: goal, chapterWords: words })
+                  const runId = await createLongformBookV1(target, { instruction, targetWords: goal, chapterWords: words,
+                    lengthPolicy: expandShortChapters ? 'expand-then-review' : 'advisory' })
+                  setExpandShortChapters(false)
                   return write(runId, 'book')
                 })
               }}><SfProjectMessage id="/source_f95a100d10650c5809568d26" params={{p0: (<BookOpen size={14} aria-hidden />)}} /></button>
             <button type="button" className={BUTTON} aria-expanded={showSettings} onClick={() => setShowSettings(!showSettings)}><SfProjectMessage id="/source_531695663fa8cb0870e46f2b" /></button>
           </div>
-          <p className="text-text-muted"><SfProjectMessage id="/source_896a53ade3eaa40cf2f701d6" params={{p0: (size ? sfProjectCopy.text("/source_f8b7f218e210f70a482dca92", { p0: goal.toLocaleString(lang), p1: size.volumes.length, p2: size.chapterCount, p3: size.expectedCalls }) : <SfProjectMessage id="/source_2420e7b89f42f7d9b8249cef" />), p1: (' ')}} /></p>
+          <p className="text-text-muted"><SfProjectMessage id="/source_896a53ade3eaa40cf2f701d6" params={{p0: (size ? sfProjectCopy.text("/source_7f48e7b2436223ec2d172027", { p0: goal.toLocaleString(lang), p1: size.volumes.length, p2: size.chapterCount, p3: size.expectedCalls }) : <SfProjectMessage id="/source_2420e7b89f42f7d9b8249cef" />), p1: (' ')}} /></p>
+          <label className="flex items-center gap-2 text-text-secondary">
+            <input type="checkbox" checked={expandShortChapters} disabled={busy || loading || discussionBusy}
+              onChange={event => setExpandShortChapters(event.target.checked)} />
+            <SfProjectMessage id="/source_a6af98ce2cde40c5788fb33d" />
+          </label>
           {showSettings && (
             <div className="flex flex-wrap gap-3">
               <label><SfProjectMessage id="/source_bafd47da94b40a86c0bb1ee6" params={{p0: (<input type="number" min={1} value={targetWords}

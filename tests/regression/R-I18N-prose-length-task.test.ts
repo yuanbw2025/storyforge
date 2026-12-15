@@ -117,12 +117,32 @@ it.each(cases)('$locale $operation carries the click language through actual V2 
   })
 }, 30000)
 
+it.each(SUPPORTED_LOCALES)('%s keeps the complete short draft and its advisory in the request language without a second call', async locale => {
+  const text = 'a'.repeat(40)
+  const f = await fixture(locale), posts = http([text])
+  setLang(locale === 'fr' ? 'de' : 'fr')
+  await withHook(async read => {
+    let saved!: Awaited<ReturnType<typeof runProseLengthTaskV2>>
+    await act(async () => { saved = await runProseLengthTaskV2({ scope: f.scope, task: f.task, ai: read() }) })
+    expect(saved.disposition).toBe('length-advisory')
+    expect(saved.text).toBe(text)
+    expect(saved.observation).toMatchObject({ status: 'short', measuredWords: 40 })
+    expect(saved.root.instructionLanguage).toEqual(f.task.instructionLanguage)
+    expect(saved.reason.trim()).not.toBe('')
+    if (locale !== 'zh-CN') expect(JSON.stringify([posts, saved.reason])).not.toMatch(/\p{Script=Han}/u)
+    const { candidate } = await publishProseLengthTaskCandidateV2({ scope: f.scope, result: saved })
+    expect(candidate.taskLengthV2?.disposition).toBe('length-advisory')
+    expect((await db.chapters.get(f.chapterId))?.content).toBe(f.original)
+    expect(posts).toHaveLength(1)
+  })
+}, 30000)
+
 it.each(SUPPORTED_LOCALES)('%s localizes the actual paid length correction without changing UTF16 counts or request limits', async locale => {
   const f = await fixture(locale), posts = http(['a'.repeat(40), 'b'.repeat(100)])
   setLang(locale === 'fr' ? 'de' : 'fr')
   await withHook(async read => {
     let saved!: Awaited<ReturnType<typeof runProseLengthTaskV2>>
-    await act(async () => { saved = await runProseLengthTaskV2({ scope: f.scope, task: f.task, ai: read() }) })
+    await act(async () => { saved = await runProseLengthTaskV2({ scope: f.scope, task: { ...f.task, autoReviseLength: true }, ai: read() }) })
     expect(saved.disposition, saved.reason).toBe('ready'); expect(posts).toHaveLength(2)
     expect(saved.roundRefs).toHaveLength(2); expect(saved.observation?.measuredWords).toBe(100)
     expect(posts[1].messages[posts[1].messages.length - 1].content).toContain('a'.repeat(40))

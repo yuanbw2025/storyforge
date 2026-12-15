@@ -861,5 +861,12 @@
   },
   "storyImportanceMinor": "Secundario",
   "storyImportanceImportant": "Importante",
-  "storyImportanceKey": "Decisivo"
+  "storyImportanceKey": "Decisivo",
+  "editorLengthAdoptionNotice": "Puedes aceptar un borrador completo aunque su extensión difiera del objetivo.",
+  "editorAllowLengthRevision": "Permitir el ajuste automático de la extensión o la continuación del texto truncado en esta generación (hasta {p0} solicitudes adicionales, pueden aplicarse cargos extra)",
+  "editorLengthReview": "El texto se ha generado según tus indicaciones de extensión. Se conserva la respuesta original. Comprueba el contenido y los hechos antes de aceptar.",
+  "editorMeasuredCount": "El recuento real es de {p0} caracteres.",
+  "editorLengthShort": "El borrador tiene {p0} caracteres menos de lo solicitado.",
+  "editorLengthLong": "El borrador tiene {p0} caracteres más de lo solicitado.",
+  "editorLengthChoices": "Puedes aceptar el borrador tal cual, editarlo antes de aceptarlo o aceptarlo y seguir escribiendo. Volver a intentarlo enviará otra solicitud al modelo."
 }

@@ -861,5 +861,12 @@
   },
   "storyImportanceMinor": "Secondaire",
   "storyImportanceImportant": "Important",
-  "storyImportanceKey": "Décisif"
+  "storyImportanceKey": "Décisif",
+  "editorLengthAdoptionNotice": "Vous pouvez accepter un brouillon complet même si sa longueur diffère de l’objectif.",
+  "editorAllowLengthRevision": "Autoriser l’ajustement automatique de la longueur ou la poursuite du texte tronqué pour cette génération (jusqu’à {p0} requêtes supplémentaires, des frais peuvent s’appliquer)",
+  "editorLengthReview": "Le texte a été généré selon vos consignes de longueur. La réponse d’origine est conservée. Vérifiez le contenu et les faits avant d’accepter.",
+  "editorMeasuredCount": "Le nombre réel de caractères comptabilisés est de {p0}.",
+  "editorLengthShort": "Le texte compte {p0} caractères de moins que demandé.",
+  "editorLengthLong": "Le texte compte {p0} caractères de plus que demandé.",
+  "editorLengthChoices": "Vous pouvez accepter le texte tel quel, le modifier avant de l’accepter ou l’accepter puis poursuivre la rédaction. Réessayer envoie une nouvelle requête au modèle."
 }

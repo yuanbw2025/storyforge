@@ -294,14 +294,10 @@ export function shortNovelPlanBudgetV1(plan: ShortNovelChapterPlanV1[], target: 
   const tolerance = Math.max(500, target * 0.1)
   const minimum = Math.ceil(target - tolerance)
   const maximum = Math.floor(target + tolerance)
-  return { total, target, minimum, maximum, valid: total >= minimum && total <= maximum }
+  return { total, target, minimum, maximum, withinRecommendation: total >= minimum && total <= maximum }
 }
 
 export function assertShortNovelPlanTargetsV1(plan: ShortNovelChapterPlanV1[], manuscript: ShortNovelManuscriptSnapshotV1) {
-  const { total, target, minimum, maximum, valid } = shortNovelPlanBudgetV1(plan, manuscript.work.targetWordCount)
-  if (!valid) throw new ShortNovelMessageErrorV1('service_adoptShortNovelChapterPlanV1_690d97', {
-    p0: String(total), p1: String(target), p2: String(minimum), p3: String(maximum),
-  })
   if (plan.length !== manuscript.chapters.length) throw new ShortNovelMessageErrorV1('service_adoptShortNovelChapterPlanV1_07438b')
   if (manuscript.anomalies.length) throw new ShortNovelMessageErrorV1('service_adoptShortNovelChapterPlanV1_974c98')
 }
@@ -405,7 +401,7 @@ export async function inspectShortNovelCompletionV1(
     buildShortNovelManuscriptSnapshotV1(scope),
     readOwnedRows<any>(scope, 'agentRuns', { owner: 'work' }),
   ])
-  if (!production) throw new Error('[short-novel] 当前作品缺少短篇生产记录')
+  if (!production) throw new ShortNovelMessageErrorV1('productionRecordMissing')
   const blockers: ShortNovelNoticeV1[] = []
   const warnings: ShortNovelNoticeV1[] = []
   const wordCount = snapshot.chapters.reduce((sum, chapter) => sum + chapter.wordCount, 0)

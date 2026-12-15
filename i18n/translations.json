@@ -129005,12 +129005,12 @@
     [
       "domain:short-novel",
       "/contract_parseShortNovelChapterPlanV1_3e2dc5",
-      "[short-novel] 章节计划字数预算无效",
-      "[short-novel] Chapter plan character budget is invalid",
-      "[short-novel] Le budget de caractères du plan de chapitres est invalide",
-      "[short-novel] Zeichenbudget des Kapitelplans ist ungültig",
-      "[short-novel] Il budget di caratteri del piano dei capitoli non è valido",
-      "[short-novel] El presupuesto de caracteres del plan de capítulos es inválido"
+      "[short-novel] 第 {p0} 章的字数预算须为正整数。",
+      "[short-novel] The length budget for chapter {p0} must be a positive integer.",
+      "[short-novel] Le nombre de caractères prévu pour le chapitre {p0} doit être un entier positif non nul.",
+      "[short-novel] Die geplante Zeichenzahl für Kapitel {p0} muss eine positive ganze Zahl sein.",
+      "[short-novel] Il numero di caratteri previsto per il capitolo {p0} deve essere un intero positivo.",
+      "[short-novel] El número de caracteres previsto para el capítulo {p0} debe ser un entero positivo."
     ],
     [
       "domain:short-novel",
@@ -841415,42 +841415,42 @@
     [
       "domain:short-novel",
       "/planBudget",
-      "章节预算合计 {p0} 字，目标 {p1} 字，允许范围 {p2}～{p3} 字。",
-      "The chapter budgets total {p0} characters. The target is {p1} characters and the allowed range is {p2}–{p3} characters.",
-      "Les budgets des chapitres totalisent {p0} caractères. L’objectif est de {p1} caractères et la plage autorisée va de {p2} à {p3} caractères.",
-      "Die Kapitelbudgets ergeben insgesamt {p0} Zeichen. Das Ziel liegt bei {p1} Zeichen, zulässig sind {p2} bis {p3} Zeichen.",
-      "Il budget complessivo dei capitoli è di {p0} caratteri. L’obiettivo è di {p1} caratteri e l’intervallo consentito va da {p2} a {p3} caratteri.",
-      "Los presupuestos de los capítulos suman {p0} caracteres. El objetivo es de {p1} caracteres y el intervalo permitido va de {p2} a {p3} caracteres."
+      "章节预算合计 {p0} 字，目标 {p1} 字。",
+      "The chapter budgets total {p0} characters. The target is {p1}.",
+      "Les budgets des chapitres totalisent {p0} caractères pour un objectif de {p1}.",
+      "Die Kapitelbudgets ergeben insgesamt {p0} Zeichen. Das Ziel liegt bei {p1} Zeichen.",
+      "Il totale previsto per i capitoli è di {p0} caratteri. L’obiettivo è di {p1}.",
+      "Los presupuestos de los capítulos suman {p0} caracteres. El objetivo es de {p1}."
     ],
     [
       "domain:short-novel",
       "/blockedPlan",
-      "请先在下方将任务 #{p0} 退回修改或结束，再确认章节卡，以免旧计划失效。",
-      "To keep the previous plan valid, return task #{p0} below for revision or close it before confirming the chapter cards.",
-      "Pour que le plan précédent reste valide, renvoyez la tâche #{p0} ci-dessous pour révision ou clôturez-la avant de confirmer les fiches de chapitre.",
-      "Damit der bisherige Plan gültig bleibt, gib unten Aufgabe #{p0} zur Überarbeitung zurück oder beende sie, bevor du die Kapitelkarten bestätigst.",
-      "Per mantenere valido il piano precedente, rimanda in revisione l’attività #{p0} qui sotto o chiudila prima di confermare le schede dei capitoli.",
-      "Para que el plan anterior siga siendo válido, devuelve la tarea #{p0} de abajo para su revisión o ciérrala antes de confirmar las fichas de capítulo."
+      "请先在下方将任务 #{p0} 退回查看或结束，再确认章节卡，以免旧计划失效。",
+      "To keep the previous plan valid, reopen task #{p0} below for review or close it before confirming the chapter cards.",
+      "Pour que le plan précédent reste valide, rouvrez la tâche #{p0} ci-dessous pour la vérifier ou clôturez-la avant de confirmer les fiches de chapitre.",
+      "Damit der bisherige Plan gültig bleibt, öffne Aufgabe #{p0} unten erneut zur Prüfung oder beende sie, bevor du die Kapitelkarten bestätigst.",
+      "Per mantenere valido il piano precedente, riapri l’attività #{p0} qui sotto per esaminarla o chiudila prima di confermare le schede dei capitoli.",
+      "Para que el plan anterior siga siendo válido, vuelve a abrir la tarea #{p0} de abajo para revisarla o ciérrala antes de confirmar las fichas de capítulo."
     ],
     [
       "domain:short-novel",
       "/invalidBudget",
-      "章节预算合计 {p0} 字，需调整到 {p1}～{p2} 字。尚未写入作品。",
-      "The chapter budgets total {p0} characters. Adjust the total to {p1}–{p2} characters. Nothing has been written to the work yet.",
-      "Les budgets des chapitres totalisent {p0} caractères. Ajustez le total entre {p1} et {p2} caractères. Rien n’a encore été enregistré dans l’œuvre.",
-      "Die Kapitelbudgets ergeben insgesamt {p0} Zeichen. Passe die Summe auf {p1} bis {p2} Zeichen an. Im Werk wurde noch nichts gespeichert.",
-      "Il budget complessivo dei capitoli è di {p0} caratteri. Regola il totale tra {p1} e {p2} caratteri. Non è ancora stato salvato nulla nell’opera.",
-      "Los presupuestos de los capítulos suman {p0} caracteres. Ajusta el total para que esté entre {p1} y {p2} caracteres. Aún no se ha guardado nada en la obra."
+      "旧版未采纳这份 {p0} 字的计划。退回查看后可原样采纳或修改。",
+      "The previous version did not adopt this {p0}-character plan. Reopen it to review, then adopt it as is or edit it.",
+      "La version précédente n’a pas adopté ce plan de {p0} caractères. Rouvrez-le pour le vérifier, puis adoptez-le tel quel ou modifiez-le.",
+      "Die frühere Version hat diesen Plan mit {p0} Zeichen nicht übernommen. Öffne ihn erneut zur Prüfung und übernimm ihn unverändert oder bearbeite ihn.",
+      "La versione precedente non ha adottato questo piano di {p0} caratteri. Riaprilo per esaminarlo, poi adottalo così com’è o modificalo.",
+      "La versión anterior no adoptó este plan de {p0} caracteres. Vuelve a abrirlo para revisarlo y luego adóptalo tal como está o modifícalo."
     ],
     [
       "domain:short-novel",
       "/returnBudget",
-      "退回修改预算",
-      "Return to edit budget",
-      "Revenir au réglage du budget",
-      "Zurück zur Budgetbearbeitung",
-      "Torna a modificare il budget",
-      "Volver a modificar el presupuesto"
+      "退回查看计划",
+      "Reopen plan for review",
+      "Rouvrir le plan pour vérification",
+      "Plan erneut prüfen",
+      "Riapri il piano per la verifica",
+      "Reabrir el plan para revisarlo"
     ],
     [
       "domain:short-novel",
@@ -841505,12 +841505,12 @@
     [
       "domain:short-novel",
       "/runPlanBudgetRequiresEdit",
-      "原章节预算总和不符合目标，请退回修改或结束此任务",
-      "The original chapter budgets do not add up to a total within the target range. Return to editing or close this task.",
-      "Le total initial des budgets des chapitres est hors de la plage cible. Revenez à la modification ou terminez cette tâche.",
-      "Die ursprüngliche Summe der Kapitelbudgets liegt außerhalb des Zielbereichs. Kehre zur Bearbeitung zurück oder beende die Aufgabe.",
-      "Il totale originale delle quote dei capitoli è fuori dall’intervallo previsto. Torna alla modifica o termina l’attività.",
-      "La suma original de los presupuestos de los capítulos está fuera del intervalo previsto. Vuelve a editar o finaliza la tarea."
+      "旧版未采纳这份预算，请先退回查看，再确认是否采用原计划。",
+      "The previous version did not adopt this budget. Reopen it for review before deciding whether to adopt the original plan.",
+      "La version précédente n’a pas adopté ce budget. Rouvrez-le pour le vérifier avant de décider si vous souhaitez adopter le plan initial.",
+      "Die frühere Version hat dieses Budget nicht übernommen. Öffne es erneut zur Prüfung und entscheide dann, ob du den ursprünglichen Plan übernehmen möchtest.",
+      "La versione precedente non ha adottato questo budget. Riaprilo per esaminarlo prima di decidere se adottare il piano originale.",
+      "La versión anterior no adoptó este presupuesto. Vuelve a abrirlo para revisarlo antes de decidir si adoptas el plan original."
     ],
     [
       "domain:short-novel",
@@ -841571,6 +841571,396 @@
       "Der Vorschlag liegt außerhalb des Geltungsbereichs dieser Aufgabe für eine kurze Erzählung.",
       "La proposta è al di fuori dell’ambito di questa attività di narrativa breve.",
       "La propuesta queda fuera del alcance de esta tarea de narrativa breve."
+    ],
+    [
+      "domain:project-source",
+      "/source_7f48e7b2436223ec2d172027",
+      "{p0} 字 · {p1} 卷 · {p2} 章 · 预计 {p3} 次模型调用。格式校正或续接截断内容可能增加调用次数。",
+      "{p0} characters · {p1} volumes · {p2} chapters · About {p3} model calls. Correcting formatting or continuing a truncated response may require additional calls.",
+      "{p0} caractères · {p1} volumes · {p2} chapitres · Environ {p3} appels au modèle. Corriger la mise en forme ou poursuivre une réponse tronquée peut nécessiter des appels supplémentaires.",
+      "{p0} Zeichen · {p1} Bände · {p2} Kapitel · Etwa {p3} Modellaufrufe. Formatkorrekturen oder das Fortsetzen einer abgeschnittenen Antwort können zusätzliche Aufrufe erfordern.",
+      "{p0} caratteri · {p1} volumi · {p2} capitoli · Circa {p3} chiamate al modello. Correggere la formattazione o continuare una risposta troncata può richiedere altre chiamate.",
+      "{p0} caracteres · {p1} volúmenes · {p2} capítulos · Unas {p3} llamadas al modelo. Corregir el formato o continuar una respuesta truncada puede requerir llamadas adicionales."
+    ],
+    [
+      "domain:project-source",
+      "/source_a6af98ce2cde40c5788fb33d",
+      "本次自动补写偏短章节（每章最多两次，可能额外计费）",
+      "Automatically expand short chapters for this run (up to twice per chapter, extra charges may apply)",
+      "Développer automatiquement les chapitres trop courts pour cette génération (jusqu’à deux fois par chapitre, des frais supplémentaires peuvent s’appliquer)",
+      "Zu kurze Kapitel bei diesem Durchlauf automatisch erweitern (bis zu zweimal pro Kapitel, zusätzliche Kosten möglich)",
+      "Amplia automaticamente i capitoli troppo brevi per questa generazione (fino a due volte per capitolo, con possibili costi aggiuntivi)",
+      "Ampliar automáticamente los capítulos demasiado breves en esta generación (hasta dos veces por capítulo, pueden aplicarse cargos adicionales)"
+    ],
+    [
+      "domain:editor-ui",
+      "/editorLengthAdoptionNotice",
+      "字数偏差不影响完整稿采纳。",
+      "You can accept a complete draft even if its length differs from the target.",
+      "Vous pouvez accepter un brouillon complet même si sa longueur diffère de l’objectif.",
+      "Du kannst einen vollständigen Entwurf auch bei abweichender Zeichenzahl übernehmen.",
+      "Puoi accettare una bozza completa anche se la lunghezza si discosta dall’obiettivo.",
+      "Puedes aceptar un borrador completo aunque su extensión difiera del objetivo."
+    ],
+    [
+      "domain:editor-ui",
+      "/editorAllowLengthRevision",
+      "本次允许自动调整篇幅或续接截断内容（最多追加 {p0} 次请求，可能额外计费）",
+      "Allow automatic length adjustments or continuation of truncated text for this run (up to {p0} extra requests, additional charges may apply)",
+      "Autoriser l’ajustement automatique de la longueur ou la poursuite du texte tronqué pour cette génération (jusqu’à {p0} requêtes supplémentaires, des frais peuvent s’appliquer)",
+      "Für diesen Durchlauf die Länge automatisch anpassen oder abgeschnittenen Text fortsetzen lassen (bis zu {p0} zusätzliche Anfragen, zusätzliche Kosten möglich)",
+      "Consenti di regolare automaticamente la lunghezza o di continuare il testo troncato per questa generazione (fino a {p0} richieste extra, con possibili costi aggiuntivi)",
+      "Permitir el ajuste automático de la extensión o la continuación del texto truncado en esta generación (hasta {p0} solicitudes adicionales, pueden aplicarse cargos extra)"
+    ],
+    [
+      "domain:editor-ui",
+      "/editorLengthReview",
+      "正文按本次篇幅要求生成，原答保留。请核对内容和事实后再采纳。",
+      "The text was generated using your length instructions. The original response has been kept. Check the content and facts before accepting.",
+      "Le texte a été généré selon vos consignes de longueur. La réponse d’origine est conservée. Vérifiez le contenu et les faits avant d’accepter.",
+      "Der Text wurde nach deinen Längenvorgaben erstellt. Die ursprüngliche Antwort bleibt erhalten. Prüfe Inhalt und Fakten vor der Übernahme.",
+      "Il testo è stato generato seguendo le tue indicazioni sulla lunghezza. La risposta originale è conservata. Verifica il contenuto e i fatti prima di accettare.",
+      "El texto se ha generado según tus indicaciones de extensión. Se conserva la respuesta original. Comprueba el contenido y los hechos antes de aceptar."
+    ],
+    [
+      "domain:editor-ui",
+      "/editorMeasuredCount",
+      "实测计入 {p0} 字。",
+      "Actual character count is {p0}.",
+      "Le nombre réel de caractères comptabilisés est de {p0}.",
+      "Die tatsächliche Zeichenzahl beträgt {p0}.",
+      "Il conteggio effettivo è di {p0} caratteri.",
+      "El recuento real es de {p0} caracteres."
+    ],
+    [
+      "domain:editor-ui",
+      "/editorLengthShort",
+      "比要求少{p0} 字。",
+      "The draft is {p0} characters shorter than requested.",
+      "Le texte compte {p0} caractères de moins que demandé.",
+      "Der Entwurf ist {p0} Zeichen kürzer als gewünscht.",
+      "La bozza ha {p0} caratteri in meno del richiesto.",
+      "El borrador tiene {p0} caracteres menos de lo solicitado."
+    ],
+    [
+      "domain:editor-ui",
+      "/editorLengthLong",
+      "比要求多{p0} 字。",
+      "The draft is {p0} characters longer than requested.",
+      "Le texte compte {p0} caractères de plus que demandé.",
+      "Der Entwurf ist {p0} Zeichen länger als gewünscht.",
+      "La bozza ha {p0} caratteri in più del richiesto.",
+      "El borrador tiene {p0} caracteres más de lo solicitado."
+    ],
+    [
+      "domain:editor-ui",
+      "/editorLengthChoices",
+      "可直接采纳、编辑后采纳，或采纳后继续写。重试会重新调用模型。",
+      "You can accept the draft as is, edit it before accepting, or accept it and continue writing. Retrying calls the model again.",
+      "Vous pouvez accepter le texte tel quel, le modifier avant de l’accepter ou l’accepter puis poursuivre la rédaction. Réessayer envoie une nouvelle requête au modèle.",
+      "Du kannst den Entwurf direkt übernehmen, ihn vorher bearbeiten oder nach der Übernahme weiterschreiben. Bei einem erneuten Versuch wird das Modell wieder aufgerufen.",
+      "Puoi accettare la bozza così com’è, modificarla prima di accettarla o accettarla e continuare a scrivere. Un nuovo tentativo invia un’altra richiesta al modello.",
+      "Puedes aceptar el borrador tal cual, editarlo antes de aceptarlo o aceptarlo y seguir escribiendo. Volver a intentarlo enviará otra solicitud al modelo."
+    ],
+    [
+      "domain:short-novel",
+      "/planBudgetBelow",
+      "章节预算合计 {p0} 字，目标 {p1} 字，少 {p2} 字。",
+      "The chapter budgets total {p0} characters, {p2} below the target of {p1}.",
+      "Les budgets des chapitres totalisent {p0} caractères, soit {p2} de moins que l’objectif de {p1}.",
+      "Die Kapitelbudgets ergeben insgesamt {p0} Zeichen. Damit fehlen {p2} Zeichen zum Ziel von {p1}.",
+      "Il totale previsto per i capitoli è di {p0} caratteri, {p2} in meno rispetto all’obiettivo di {p1}.",
+      "Los presupuestos de los capítulos suman {p0} caracteres, {p2} menos que el objetivo de {p1}."
+    ],
+    [
+      "domain:short-novel",
+      "/planBudgetAbove",
+      "章节预算合计 {p0} 字，目标 {p1} 字，多 {p2} 字。",
+      "The chapter budgets total {p0} characters, {p2} above the target of {p1}.",
+      "Les budgets des chapitres totalisent {p0} caractères, soit {p2} de plus que l’objectif de {p1}.",
+      "Die Kapitelbudgets ergeben insgesamt {p0} Zeichen. Das sind {p2} Zeichen mehr als das Ziel von {p1}.",
+      "Il totale previsto per i capitoli è di {p0} caratteri, {p2} in più rispetto all’obiettivo di {p1}.",
+      "Los presupuestos de los capítulos suman {p0} caracteres, {p2} más que el objetivo de {p1}."
+    ],
+    [
+      "domain:short-novel",
+      "/planBudgetConfirmHelp",
+      "建议合计 {p0}～{p1} 字。可直接确认，也可调整各章预算。作品目标不变。",
+      "We recommend a total of {p0}–{p1} characters. You can confirm the plan as is or adjust the chapter budgets. The work’s target stays the same.",
+      "Le total recommandé est de {p0} à {p1} caractères. Vous pouvez confirmer le plan tel quel ou ajuster les budgets des chapitres. L’objectif de l’œuvre reste inchangé.",
+      "Empfohlen sind insgesamt {p0} bis {p1} Zeichen. Du kannst den Plan so bestätigen oder die Kapitelbudgets anpassen. Das Ziel für das Werk bleibt gleich.",
+      "Si consiglia un totale di {p0}–{p1} caratteri. Puoi confermare il piano così com’è o modificare il budget dei singoli capitoli. L’obiettivo dell’opera resta invariato.",
+      "Se recomienda un total de {p0} a {p1} caracteres. Puedes confirmar el plan tal como está o ajustar el presupuesto de cada capítulo. El objetivo de la obra no cambia."
+    ],
+    [
+      "domain:short-novel",
+      "/planBudgetAdoptHelp",
+      "建议合计 {p0}～{p1} 字。可直接采纳，也可调整各章预算。作品目标不变。",
+      "We recommend a total of {p0}–{p1} characters. You can adopt the plan as is or adjust the chapter budgets. The work’s target stays the same.",
+      "Le total recommandé est de {p0} à {p1} caractères. Vous pouvez adopter le plan tel quel ou ajuster les budgets des chapitres. L’objectif de l’œuvre reste inchangé.",
+      "Empfohlen sind insgesamt {p0} bis {p1} Zeichen. Du kannst den Plan so übernehmen oder die Kapitelbudgets anpassen. Das Ziel für das Werk bleibt gleich.",
+      "Si consiglia un totale di {p0}–{p1} caratteri. Puoi adottare il piano così com’è o modificare il budget dei singoli capitoli. L’obiettivo dell’opera resta invariato.",
+      "Se recomienda un total de {p0} a {p1} caracteres. Puedes adoptar el plan tal como está o ajustar el presupuesto de cada capítulo. El objetivo de la obra no cambia."
+    ],
+    [
+      "domain:short-novel",
+      "/chapterOffTargetHelp",
+      "可先采纳，之后在正文中继续编辑。",
+      "You can adopt this draft now and continue editing it in the manuscript.",
+      "Vous pouvez adopter ce brouillon maintenant et poursuivre la rédaction dans le manuscrit.",
+      "Du kannst den Entwurf jetzt übernehmen und später im Manuskript weiterbearbeiten.",
+      "Puoi adottare la bozza ora e continuare a modificarla nel manoscritto.",
+      "Puedes adoptar el borrador ahora y seguir editándolo en el manuscrito."
+    ],
+    [
+      "domain:short-novel",
+      "/runNotAdoptable",
+      "任务不在可采纳状态",
+      "The task cannot be adopted in its current state.",
+      "L’état actuel de la tâche ne permet pas l’adoption.",
+      "Die Aufgabe lässt sich im aktuellen Zustand nicht übernehmen.",
+      "Lo stato attuale dell’attività non consente l’adozione.",
+      "El estado actual de la tarea no permite adoptarla."
+    ],
+    [
+      "domain:short-novel",
+      "/runReplyLengthLimit",
+      "[short-novel] 输出达到上限，已保留原答。请核对并补全内容。",
+      "[short-novel] The output reached the limit. The original response has been retained. Review it and complete the missing content.",
+      "[short-novel] La limite de sortie a été atteinte. La réponse d’origine a été conservée. Vérifiez-la et complétez le contenu manquant.",
+      "[short-novel] Die Ausgabe hat das Limit erreicht. Die ursprüngliche Antwort wurde aufbewahrt. Prüfe sie und ergänze die fehlenden Inhalte.",
+      "[short-novel] È stato raggiunto il limite di output. La risposta originale è stata conservata. Controllala e completa il contenuto mancante.",
+      "[short-novel] Se alcanzó el límite de salida. Se ha conservado la respuesta original. Revísala y completa el contenido que falta."
+    ],
+    [
+      "domain:short-novel",
+      "/invalidReplyTitle",
+      "查看未通过校验的原答",
+      "View the original response that failed validation",
+      "Afficher la réponse d’origine qui a échoué à la validation",
+      "Ursprüngliche Antwort mit Validierungsfehler anzeigen",
+      "Visualizza la risposta originale che non ha superato la verifica",
+      "Ver la respuesta original que no superó la validación"
+    ],
+    [
+      "domain:short-novel",
+      "/invalidReplyHelp",
+      "可复制有效内容后手动补全。此原答未写入作品，也没有重新调用模型。",
+      "You can copy the usable parts and fill in the rest manually. This response was not saved to the work. The model was not called again.",
+      "Vous pouvez copier les passages utilisables et compléter le reste à la main. Cette réponse n’a pas été enregistrée dans l’œuvre. Le modèle n’a pas été sollicité à nouveau.",
+      "Du kannst die verwendbaren Teile kopieren und den Rest von Hand ergänzen. Die Antwort wurde nicht im Werk gespeichert. Das Modell wurde nicht erneut aufgerufen.",
+      "Puoi copiare le parti utilizzabili e completare il resto a mano. La risposta non è stata salvata nell’opera. Il modello non è stato richiamato.",
+      "Puedes copiar las partes útiles y completar el resto a mano. Esta respuesta no se guardó en la obra. No se volvió a invocar el modelo."
+    ],
+    [
+      "domain:short-novel",
+      "/invalidReplyLabel",
+      "未通过校验的短篇原答",
+      "Original short story response that failed validation",
+      "Réponse d’origine pour le récit court ayant échoué à la validation",
+      "Ursprüngliche Antwort zur Kurzgeschichte mit Validierungsfehler",
+      "Risposta originale per il racconto che non ha superato la verifica",
+      "Respuesta original del relato corto que no superó la validación"
+    ],
+    [
+      "domain:short-novel",
+      "/contractPlanBudgetPrecision",
+      "[short-novel] 章节字数预算合计超出数字精度。",
+      "[short-novel] The sum of chapter budgets exceeds the range of integers that can be represented exactly.",
+      "[short-novel] La somme des budgets des chapitres dépasse la plage des entiers représentables avec exactitude.",
+      "[short-novel] Die Summe der Kapitelbudgets überschreitet den Bereich exakt darstellbarer ganzer Zahlen.",
+      "[short-novel] La somma dei budget dei capitoli supera l’intervallo degli interi rappresentabili esattamente.",
+      "[short-novel] La suma de los presupuestos de los capítulos supera el intervalo de enteros que se pueden representar con exactitud."
+    ],
+    [
+      "domain:project-source",
+      "/source_978c6c3102410ce576ae8b7c",
+      "全书篇幅选项与本次授权不符。",
+      "The book length setting does not match the authorization for this run.",
+      "Le réglage de la longueur du livre ne correspond pas à l’autorisation de cette exécution.",
+      "Die Einstellung für die Buchlänge stimmt nicht mit der Freigabe für diesen Lauf überein.",
+      "L’impostazione della lunghezza del libro non corrisponde all’autorizzazione per questa esecuzione.",
+      "La opción de extensión del libro no coincide con la autorización de esta ejecución."
+    ],
+    [
+      "domain:project-source",
+      "/source_c3f3ea10a85fd40d9b97c2ea",
+      "本轮请尽量达到总正文目标 {p0} 字，共 {p1} 卷、{p2} 章。",
+      "For this run, aim for a total of {p0} characters of prose across {p1} volumes and {p2} chapters.",
+      "Pour cette rédaction, visez un total de {p0} caractères de texte répartis sur {p1} tomes et {p2} chapitres.",
+      "Strebe in diesem Durchgang für den gesamten Erzähltext {p0} Zeichen an, verteilt auf {p1} Bände und {p2} Kapitel.",
+      "Per questa stesura punta a un totale di {p0} caratteri di testo narrativo, distribuiti in {p1} volumi e {p2} capitoli.",
+      "En esta ocasión, intenta alcanzar un total de {p0} caracteres de texto narrativo, repartidos en {p1} volúmenes y {p2} capítulos."
+    ],
+    [
+      "domain:project-source",
+      "/source_e82a5d2a7f4fec7756fc3342",
+      "{p0} 章未达到各章目标。",
+      "Chapters below the target length · {p0}.",
+      "Chapitres en dessous de la longueur cible · {p0}.",
+      "Kapitel unter der Ziellänge · {p0}.",
+      "Capitoli più brevi del previsto · {p0}.",
+      "Capítulos por debajo de la extensión prevista · {p0}."
+    ],
+    [
+      "domain:project-source",
+      "/source_c0acffb9b759a98722c01333",
+      "全书比目标少 {p0} 字。",
+      "The manuscript is {p0} characters short of the overall target.",
+      "Il manque {p0} caractères au manuscrit pour atteindre la longueur totale prévue.",
+      "Bis zur Ziellänge des gesamten Buches fehlen {p0} Zeichen.",
+      "Al manoscritto mancano {p0} caratteri per raggiungere la lunghezza complessiva prevista.",
+      "Al manuscrito le faltan {p0} caracteres para alcanzar la extensión total prevista."
+    ],
+    [
+      "domain:project-source",
+      "/source_9e584b88c746e085ced183b8",
+      "可按当前篇幅采纳，之后逐章补写。",
+      "You can accept the draft at its current length and expand it chapter by chapter later.",
+      "Vous pouvez adopter le brouillon à sa longueur actuelle et le compléter chapitre par chapitre par la suite.",
+      "Du kannst den Entwurf in seiner jetzigen Länge übernehmen und die Kapitel später einzeln ergänzen.",
+      "Puoi adottare la bozza alla lunghezza attuale e ampliarla in seguito, capitolo per capitolo.",
+      "Puedes adoptar el borrador con su extensión actual y ampliarlo más adelante capítulo por capítulo."
+    ],
+    [
+      "domain:project-source",
+      "/source_fb1a39258881522f3df8d0c3",
+      "已按实际字数保存。",
+      "Saved with the actual character count.",
+      "Le texte a été enregistré avec son nombre réel de caractères.",
+      "Mit der tatsächlichen Zeichenzahl gespeichert.",
+      "Salvataggio completato con il conteggio effettivo dei caratteri.",
+      "Se ha guardado con el recuento real de caracteres."
+    ],
+    [
+      "domain:project-source",
+      "/source_6eef3be412280f706da25775",
+      "第 {p0} 章仍被截断，未完成章尾。可导出已写内容。",
+      "Chapter {p0} is still cut off before its ending. You can export the text written so far.",
+      "La fin du chapitre {p0} est toujours tronquée. Vous pouvez exporter le texte déjà rédigé.",
+      "Kapitel {p0} ist noch vor dem Ende abgeschnitten. Du kannst den bisherigen Text exportieren.",
+      "Il capitolo {p0} è ancora troncato prima della conclusione. Puoi esportare il testo scritto finora.",
+      "El capítulo {p0} sigue cortado antes del final. Puedes exportar el texto escrito hasta ahora."
+    ],
+    [
+      "domain:project-source",
+      "/source_ea385ff187f0558006cdf4f2",
+      "【本章计划】\n{p0}\n\n【下一章或卷计划】\n{p1}\n\n【本章实际正文】\n{p2}",
+      "[Plan for this chapter]\n{p0}\n\n[Plan for the next chapter or volume]\n{p1}\n\n[Actual text of this chapter]\n{p2}",
+      "[Plan du chapitre]\n{p0}\n\n[Plan du chapitre ou du tome suivant]\n{p1}\n\n[Texte rédigé pour ce chapitre]\n{p2}",
+      "[Plan für dieses Kapitel]\n{p0}\n\n[Plan für das nächste Kapitel oder den nächsten Band]\n{p1}\n\n[Tatsächlicher Text dieses Kapitels]\n{p2}",
+      "[Piano del capitolo]\n{p0}\n\n[Piano del capitolo o del volume successivo]\n{p1}\n\n[Testo effettivo del capitolo]\n{p2}",
+      "[Plan de este capítulo]\n{p0}\n\n[Plan del capítulo o volumen siguiente]\n{p1}\n\n[Texto real de este capítulo]\n{p2}"
+    ],
+    [
+      "domain:project-source",
+      "/source_cfc6908098a5dbbfc57d49de",
+      "该 AI 正文仍需核对。可保留、拒绝，或由作者编辑后明确采用，不会自动重发。",
+      "This AI draft still needs review. You can keep it, reject it, or edit it and explicitly accept the revision. The request will not be resent automatically.",
+      "Ce texte généré par IA reste à vérifier. Vous pouvez le conserver, le refuser ou le modifier avant de l’adopter explicitement. La requête ne sera pas renvoyée automatiquement.",
+      "Dieser KI-Text muss noch geprüft werden. Du kannst ihn behalten, ablehnen oder bearbeiten und die Überarbeitung ausdrücklich übernehmen. Die Anfrage wird nicht automatisch erneut gesendet.",
+      "Il testo generato dall’IA richiede ancora una verifica. Puoi conservarlo, rifiutarlo o modificarlo e adottare esplicitamente la revisione. La richiesta non verrà reinviata automaticamente.",
+      "Este texto generado por IA aún requiere revisión. Puedes conservarlo, rechazarlo o editarlo y adoptar expresamente la revisión. La solicitud no se reenviará automáticamente."
+    ],
+    [
+      "domain:project-source",
+      "/source_c612d53d6ebaf0c40a49fbb9",
+      "最后一次输出被截断，已保留先前完整稿，请核对后编辑。",
+      "The latest response was cut off. The previous complete draft was kept for you to review and edit.",
+      "La dernière réponse a été tronquée. Le brouillon complet précédent a été conservé pour que vous puissiez le vérifier et le modifier.",
+      "Die letzte Antwort wurde abgeschnitten. Der vorherige vollständige Entwurf ist erhalten geblieben. Prüfe und bearbeite ihn.",
+      "L’ultima risposta è stata troncata. La bozza completa precedente è stata conservata per consentirti di verificarla e modificarla.",
+      "La última respuesta quedó incompleta. Se ha conservado el borrador completo anterior para que lo revises y edites."
+    ],
+    [
+      "domain:project-source",
+      "/source_9536427fa63741938c9ee585",
+      "输出达到上限，正文未写完。可复制原文，结束任务后手动补写或明确发起续写。",
+      "The output limit was reached before the text was complete. You can copy the original text, end the task, then finish it yourself or explicitly request a continuation.",
+      "La limite de sortie a été atteinte avant la fin du texte. Vous pouvez copier le texte original, terminer la tâche, puis compléter le texte vous-même ou demander explicitement une suite.",
+      "Das Ausgabelimit wurde erreicht, bevor der Text fertig war. Du kannst den Originaltext kopieren, die Aufgabe beenden und dann selbst weiterschreiben oder ausdrücklich eine Fortsetzung anfordern.",
+      "È stato raggiunto il limite di risposta prima che il testo fosse completo. Puoi copiare il testo originale, terminare l’attività e poi completarlo a mano o richiedere esplicitamente una continuazione.",
+      "Se alcanzó el límite de salida antes de terminar el texto. Puedes copiar el original, finalizar la tarea y después completar el texto a mano o solicitar expresamente una continuación."
+    ],
+    [
+      "domain:project-source",
+      "/source_4628e558cfabb45d879cb0f8",
+      "已保留完整稿，未自动追加请求。",
+      "The complete draft was kept. No follow-up request was sent automatically.",
+      "Le brouillon complet a été conservé. Aucune requête supplémentaire n’a été envoyée automatiquement.",
+      "Der vollständige Entwurf ist erhalten geblieben. Es wurde keine weitere Anfrage automatisch gesendet.",
+      "La bozza completa è stata conservata. Non sono state inviate altre richieste in automatico.",
+      "Se ha conservado el borrador completo. No se han enviado solicitudes adicionales automáticamente."
+    ],
+    [
+      "domain:project-source",
+      "/source_c9418476d756dba80fb5f503",
+      "已用完本次自动修订次数，已保留偏差最小的完整稿。",
+      "This run has reached its automatic revision limit. The complete draft closest to the target length was kept.",
+      "Le nombre de révisions automatiques autorisées pour cette exécution a été atteint. Le brouillon complet le plus proche de la longueur cible a été conservé.",
+      "Das Limit für automatische Überarbeitungen in diesem Lauf ist erreicht. Der vollständige Entwurf, der der Ziellänge am nächsten kommt, wurde beibehalten.",
+      "È stato raggiunto il limite di revisioni automatiche per questa esecuzione. È stata conservata la bozza completa più vicina alla lunghezza prevista.",
+      "Se ha alcanzado el límite de revisiones automáticas de esta ejecución. Se ha conservado el borrador completo más cercano a la extensión prevista."
+    ],
+    [
+      "domain:project-source",
+      "/source_7e9d2774fcd7feeced9235fa",
+      "修订未再接近目标，已保留偏差最小的完整稿。",
+      "The revision did not get closer to the target length. The closest complete draft was kept.",
+      "La révision n’a pas permis de se rapprocher davantage de la longueur cible. Le brouillon complet le plus proche de l’objectif a été conservé.",
+      "Die Überarbeitung kam der Ziellänge nicht näher. Der vollständige Entwurf mit der geringsten Abweichung wurde beibehalten.",
+      "La revisione non si è avvicinata ulteriormente alla lunghezza prevista. È stata conservata la bozza completa con lo scarto minore.",
+      "La revisión no se acercó más a la extensión prevista. Se ha conservado el borrador completo con la menor desviación."
+    ],
+    [
+      "domain:project-source",
+      "/source_6121e59b40e99d4ca1cd6fa1",
+      "仅允许完整正文的实际字数偏差作为篇幅提示。",
+      "Only an actual difference between the measured length of a complete draft and the target can be treated as a length advisory.",
+      "Seul l’écart mesuré entre la longueur d’un brouillon complet et l’objectif peut donner lieu à un simple avis sur la longueur.",
+      "Nur eine gemessene Abweichung eines vollständigen Entwurfs von der Ziellänge darf als Längenhinweis behandelt werden.",
+      "Solo lo scarto effettivo tra la lunghezza di una bozza completa e l’obiettivo può essere trattato come semplice avviso sulla lunghezza.",
+      "Solo una diferencia real entre la extensión medida de un borrador completo y el objetivo puede tratarse como un aviso de extensión."
+    ],
+    [
+      "domain:short-novel",
+      "/runEditTargetRequired",
+      "[short-novel-run] 作者编辑必须保留候选的目标章节",
+      "[short-novel-run] Your edits must keep the chapter targeted by the candidate.",
+      "[short-novel-run] Vos modifications doivent conserver le chapitre visé par la proposition.",
+      "[short-novel-run] Beim Bearbeiten muss das Zielkapitel des Vorschlags erhalten bleiben.",
+      "[short-novel-run] Le modifiche devono mantenere il capitolo di destinazione della proposta.",
+      "[short-novel-run] Los cambios deben conservar el capítulo de destino de la propuesta."
+    ],
+    [
+      "domain:short-novel",
+      "/runProductionMissing",
+      "[short-novel-run] 缺少短篇生产状态",
+      "[short-novel-run] The short story’s production status is missing.",
+      "[short-novel-run] Le statut de production de la nouvelle est manquant.",
+      "[short-novel-run] Der Produktionsstatus der Kurzgeschichte fehlt.",
+      "[short-novel-run] Manca lo stato di produzione del racconto.",
+      "[short-novel-run] Falta el estado de producción del relato."
+    ],
+    [
+      "domain:short-novel",
+      "/runConfirmationMismatch",
+      "[short-novel-run] 正式创作状态与作者确认不匹配",
+      "[short-novel-run] The saved work no longer matches what you confirmed.",
+      "[short-novel-run] L’œuvre enregistrée ne correspond plus à ce que vous avez confirmé.",
+      "[short-novel-run] Der gespeicherte Stand stimmt nicht mehr mit deiner Bestätigung überein.",
+      "[short-novel-run] Il lavoro salvato non corrisponde più a quanto hai confermato.",
+      "[short-novel-run] La obra guardada ya no coincide con lo que confirmaste."
+    ],
+    [
+      "domain:short-novel",
+      "/productionRecordMissing",
+      "[short-novel] 当前作品缺少短篇生产记录",
+      "[short-novel] This work has no short story production record.",
+      "[short-novel] Cette œuvre ne contient aucun enregistrement de production de nouvelle.",
+      "[short-novel] Für dieses Werk fehlt der Produktionseintrag für die Kurzgeschichte.",
+      "[short-novel] Quest’opera è priva del record di produzione del racconto.",
+      "[short-novel] Esta obra no tiene un registro de producción del relato."
     ]
   ]
 }

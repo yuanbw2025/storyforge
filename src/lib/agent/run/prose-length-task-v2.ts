@@ -1,3 +1,5 @@
+import { prepareProjectCopyLocale } from '../../../i18n/project-copy'
+import { formatProjectCopyText as sfMainText } from '../../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { db } from '../../db/schema'
@@ -41,6 +43,8 @@ import { buildProseGenerationRunContractV4, isProseGenerationRunV4, beginProseGe
   finalizeProseGenerationGatewayStepV2, PROSE_GENERATION_STEP_ID_V1, persistProseGenerationCandidateV1, readLatestProseGenerationCandidateV1,
   type ProseGenerationCandidateV1, type ProseGatewayAttemptV1, type ProseTaskRawResponseV2 } from './prose-generation-durable'
 
+// Limits paid follow-ups for one explicit editor request, never the manuscript size.
+export const PROSE_MAX_EXTRA_CALLS_V2 = 3
 export interface ProseTaskRefV2 { artifactKind: 'source-snapshot' | 'rendered-request' | 'tool-result' | 'raw-response'; contentHash: string; byteLength: number; stepId?: string; attempt?: number }
 type FrozenContext = { assembly: Omit<ProseGatewayAssemblyV1, 'contextGatewayExecution'>; execution: Omit<ContextGatewayExecutionV1, 'session'> }
 interface Root {
@@ -49,6 +53,7 @@ interface Root {
   chapterId: number; outlineNodeId: number; operation: 'generate' | 'continue'; chapterTitle: string
   lengthPlan: TaskLengthPlanV1; contentRevision: WorkspaceContentRevisionVectorV1; informationBoundary: InformationBoundaryManifestV1
   perspectiveFromChapter: boolean; sourceTextHash: string; baselineRef: ProseTaskRefV2; contextRef: ProseTaskRefV2; messagesRef: ProseTaskRefV2
+  autoReviseLength?: boolean
   templateHash: string; material: ContextMaterialAllocationV2; temperature: number | null; rootHash: string
 }
 interface Plan {
@@ -68,7 +73,7 @@ interface State {
 export interface ProseLengthTaskResultV2 {
   runId: number; snapshot: AgentRunSnapshotV1; root: Root; rootRef: ProseTaskRefV2; roundRefs: ProseTaskRefV2[]
   selectedRoundRef: ProseTaskRefV2 | null; draftRef: ProseTaskRefV2 | null; text: string; observation: AuthorLengthObservationV1 | null
-  manifestHash: string | null; disposition: 'ready' | 'needs-attention' | 'raw-only'; reason: string
+  manifestHash: string | null; disposition: 'ready' | 'length-advisory' | 'needs-attention' | 'raw-only'; reason: string
 }
 export interface ProseTaskCandidateEvidenceV2 {
   version: 'prose-task-candidate-v2'
@@ -78,7 +83,7 @@ export interface ProseTaskCandidateEvidenceV2 {
   draftRef: ProseTaskRefV2
   lengthPlan: TaskLengthPlanV1
   observation: AuthorLengthObservationV1
-  disposition: 'ready' | 'needs-attention' | 'author-edited'
+  disposition: Exclude<ProseLengthTaskResultV2['disposition'], 'raw-only'> | 'author-edited'
   reason: string
 }
 export interface StartProseLengthTaskV2 {
@@ -86,7 +91,7 @@ export interface StartProseLengthTaskV2 {
   chapterId: number; chapterTitle: string; operation: 'generate' | 'continue'; worldGroupId: number | null
   messages: ChatMessage[]; assembled: ProseGatewayAssemblyV1; lengthPlan: TaskLengthPlanV1
   contentRevision: WorkspaceContentRevisionVectorV1; informationBoundary: InformationBoundaryManifestV1
-  temperature?: number; perspectiveFromChapter?: boolean
+  temperature?: number; perspectiveFromChapter?: boolean; autoReviseLength?: boolean
 }
 export interface RunProseLengthTaskV2 {
   scope: WorkspaceScope; task?: StartProseLengthTaskV2; runId?: number; ai: Pick<UseAIStreamReturn, 'start'>; signal?: AbortSignal
@@ -310,6 +315,8 @@ async function retainBest(cursor: ProseCursor, root: Root, state: State, reason:
 }
 async function execute(input: RunProseLengthTaskV2, cursor: ProseCursor, root: Root, context: FrozenContext, baseMessages: ChatMessage[], state: State,
   prepared?: Awaited<ReturnType<typeof prepareRound>>, recovered?: { raw: ProseTaskRawResponseV2; attempt: ProseGatewayAttemptV1 }) {
+  const locale = root.instructionLanguage?.locale
+  if (locale !== undefined) await prepareProjectCopyLocale(locale)
   while (true) {
     const allHistory = await roundHistory(cursor.snapshot, root, state)
     const compiled = allHistory.find(item => item.round.planRef.contentHash === state.planRef.contentHash)
@@ -394,7 +401,11 @@ async function execute(input: RunProseLengthTaskV2, cursor: ProseCursor, root: R
       if (!compiled) { state.roundRefs.push(roundRef); await cursor.checkpoint(state) }
       input.onProgress?.({ runId: cursor.snapshot.run.id, rounds: state.roundRefs.length, words: observation.measuredWords, status: raw.response.completion })
       if (duplicateFrame) return result(cursor, root, state, roundRef, 'needs-attention', root.instructionLanguage === undefined ? duplicateFrame.message : proseAuthoringTranslatorV1(root.instructionLanguage.locale)('frameDuplicate'))
+      const mayRequestMore = root.autoReviseLength === true && state.roundRefs.length <= PROSE_MAX_EXTRA_CALLS_V2
       if (raw.response.completion === 'incomplete') {
+        if (!mayRequestMore) return result(cursor, root, state, best?.ref ?? roundRef, best ? 'needs-attention' : 'raw-only',
+          best ? sfMainText(locale, '/source_c612d53d6ebaf0c40a49fbb9', '最后一次输出被截断，已保留先前完整稿，请核对后编辑。')
+            : sfMainText(locale, '/source_9536427fa63741938c9ee585', '输出达到上限，正文未写完。可复制原文，结束任务后手动补写或明确发起续写。'))
         if (history.some(item => item.round.resultHash === round.resultHash) || !raw.response.text.trim()
           || plan.mode === 'continue-incomplete' && priorText.includes(raw.response.text.trim())) return result(cursor, root, state, best?.ref ?? roundRef, best ? 'needs-attention' : 'raw-only', proseAuthoringTranslatorV1(root.instructionLanguage?.locale ?? 'zh-CN')('taskContinuationNoProgress'))
         prepared = await prepareRound(root, context, baseMessages, plan, 'continue-incomplete', { ref: draftRef, text, observation })
@@ -403,6 +414,15 @@ async function execute(input: RunProseLengthTaskV2, cursor: ProseCursor, root: R
           priorValidRounds: valid.map(item => ({ resultHash: item.round.resultHash, observation: item.round.observation })),
           completion: 'complete', structuralValid: true, semanticComplete: true, semanticProgress: 'unknown' })
         const selected = best && root.lengthPlan.mode === 'explicit' && best.round.observation.distance! < observation.distance! ? best.ref : roundRef
+        // Only a fully verified, complete response can take this path. Provider
+        // errors, duplicate frames and incomplete replies stay on their own paths.
+        if (root.lengthPlan.mode === 'explicit' && observation.distance
+          && (!mayRequestMore || decision.action !== 'revise-length')) {
+          const reason = !root.autoReviseLength ? sfMainText(locale, '/source_4628e558cfabb45d879cb0f8', '已保留完整稿，未自动追加请求。')
+            : !mayRequestMore ? sfMainText(locale, '/source_c9418476d756dba80fb5f503', '已用完本次自动修订次数，已保留偏差最小的完整稿。')
+              : sfMainText(locale, '/source_7e9d2774fcd7feeced9235fa', '修订未再接近目标，已保留偏差最小的完整稿。')
+          return result(cursor, root, state, selected, 'length-advisory', reason)
+        }
         if (decision.action !== 'revise-length') return result(cursor, root, state, selected, decision.action === 'ready' ? 'ready' : 'needs-attention',
           decision.action === 'ready' ? proseAuthoringTranslatorV1(root.instructionLanguage?.locale ?? 'zh-CN')('taskReady') : root.instructionLanguage === undefined ? decision.reason
             : proseAuthoringTranslatorV1(root.instructionLanguage.locale)(valid.some(item => item.round.resultHash === round.resultHash) ? 'taskRepeat' : 'taskNoCloser'))
@@ -524,7 +544,7 @@ async function runProseLengthTaskCoreV2(input: RunProseLengthTaskV2): Promise<Pr
         lengthPlan: parseTaskLengthPlanV1(task.lengthPlan), contentRevision: structuredClone(task.contentRevision), informationBoundary: structuredClone(task.informationBoundary),
         perspectiveFromChapter: task.perspectiveFromChapter ?? true, sourceTextHash: await hashChapterText(chapter.content ?? ''), baselineRef, contextRef, messagesRef,
         templateHash: await templateContentHashV2(usePromptStore.getState().getActive(task.operation === 'continue' ? 'chapter.continue' : 'chapter.content', task.instructionLanguage?.locale)),
-        material, temperature: task.temperature ?? null }
+        material, temperature: task.temperature ?? null, autoReviseLength: task.autoReviseLength === true }
       const root: Root = { ...body, rootHash: await hashCanonicalValue(body) }
       await assertFresh(root, context); input.signal?.throwIfAborted()
       const prepared = await prepareRound(root, context, task.messages, null, 'initial', null)
@@ -643,6 +663,10 @@ export async function assertProseTaskCandidateEvidenceV2(input: {
   const draft = await readExact(read.snapshot, evidence.draftRef)
   const observation = await observeDraft(read.snapshot, read.root, input.text)
   if (draft !== input.text || !same(observation, evidence.observation)) throw new SfProjectCopyError("/source_1425a3fa19202f078965576c", '正文候选正文与实际计数不一致。')
+  if (evidence.disposition === 'length-advisory' && (read.root.lengthPlan.mode !== 'explicit'
+    || !observation.distance || observeDuplicatedProseFrameV1(input.text))) {
+    throw new SfProjectCopyError('/source_6121e59b40e99d4ca1cd6fa1', '仅允许完整正文的实际字数偏差作为篇幅提示。')
+  }
   if (evidence.disposition === 'author-edited') {
     if (evidence.reason !== '作者已编辑；显示实测字数，是否采用由作者决定。') throw new SfProjectCopyError("/source_3fc61503765714a3af34e18d", '正文作者编辑标记无效。')
   } else if (evidence.disposition !== saved.disposition || evidence.reason !== saved.reason

@@ -35,7 +35,7 @@ export const REGISTRY_FIELD_CAPTION_CONSUMERS = [
   },
   {
     "path": "src/components/agent/LongformDraftPanel.tsx",
-    "sha256": "1e61da005230caa42f7816d5b3df98d630399d2bd90ec05da684e2c214315ff9"
+    "sha256": "d62ccf6cff991cda60355ea5c22d2d995ffeb17f64d386ddfc1cef4ace714d46"
   },
   {
     "path": "src/lib/home/search.ts",

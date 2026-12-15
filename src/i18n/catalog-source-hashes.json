@@ -702,13 +702,13 @@
       }
     },
     "domain:short-novel": {
-      "sourceHash": "48a3bccf5960e6c67b9f0e1c8242b974dd9b011043cbda1623f5a52084be6a03",
+      "sourceHash": "6dde7ad8ed04151eb403d7e3b432e8169ffee743290cca2e2f15c332c75ae3f1",
       "translationSourceHashes": {
-        "en": "48a3bccf5960e6c67b9f0e1c8242b974dd9b011043cbda1623f5a52084be6a03",
-        "fr": "48a3bccf5960e6c67b9f0e1c8242b974dd9b011043cbda1623f5a52084be6a03",
-        "de": "48a3bccf5960e6c67b9f0e1c8242b974dd9b011043cbda1623f5a52084be6a03",
-        "it": "48a3bccf5960e6c67b9f0e1c8242b974dd9b011043cbda1623f5a52084be6a03",
-        "es": "48a3bccf5960e6c67b9f0e1c8242b974dd9b011043cbda1623f5a52084be6a03"
+        "en": "6dde7ad8ed04151eb403d7e3b432e8169ffee743290cca2e2f15c332c75ae3f1",
+        "fr": "6dde7ad8ed04151eb403d7e3b432e8169ffee743290cca2e2f15c332c75ae3f1",
+        "de": "6dde7ad8ed04151eb403d7e3b432e8169ffee743290cca2e2f15c332c75ae3f1",
+        "it": "6dde7ad8ed04151eb403d7e3b432e8169ffee743290cca2e2f15c332c75ae3f1",
+        "es": "6dde7ad8ed04151eb403d7e3b432e8169ffee743290cca2e2f15c332c75ae3f1"
       }
     },
     "domain:examples": {
@@ -722,13 +722,13 @@
       }
     },
     "domain:editor-ui": {
-      "sourceHash": "3b58820c466ae0e1b4e5004057bebda77fbe0c5b67eb0db154d025f41b223710",
+      "sourceHash": "15dd87e110a0d9a156e506e4c69acc55a14eb0e48c4bf989150d2d81c4bf199c",
       "translationSourceHashes": {
-        "en": "3b58820c466ae0e1b4e5004057bebda77fbe0c5b67eb0db154d025f41b223710",
-        "fr": "3b58820c466ae0e1b4e5004057bebda77fbe0c5b67eb0db154d025f41b223710",
-        "de": "3b58820c466ae0e1b4e5004057bebda77fbe0c5b67eb0db154d025f41b223710",
-        "it": "3b58820c466ae0e1b4e5004057bebda77fbe0c5b67eb0db154d025f41b223710",
-        "es": "3b58820c466ae0e1b4e5004057bebda77fbe0c5b67eb0db154d025f41b223710"
+        "en": "15dd87e110a0d9a156e506e4c69acc55a14eb0e48c4bf989150d2d81c4bf199c",
+        "fr": "15dd87e110a0d9a156e506e4c69acc55a14eb0e48c4bf989150d2d81c4bf199c",
+        "de": "15dd87e110a0d9a156e506e4c69acc55a14eb0e48c4bf989150d2d81c4bf199c",
+        "it": "15dd87e110a0d9a156e506e4c69acc55a14eb0e48c4bf989150d2d81c4bf199c",
+        "es": "15dd87e110a0d9a156e506e4c69acc55a14eb0e48c4bf989150d2d81c4bf199c"
       }
     },
     "domain:screenplay-ui": {

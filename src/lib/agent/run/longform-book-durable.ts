@@ -1,7 +1,7 @@
 import { prepareMasterGenerationLocale } from "../../../i18n/master-generation"
 import { prepareLocale } from "../../../i18n"
 import { getLang } from "../../../i18n"
-import { formatProjectCopyText as sfMainText } from "../../../i18n/project-copy-value"
+import { formatProjectCopyText as sfMainText, readPreparedProjectCopy } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie, { type Transaction } from 'dexie'
 import { captureWorkspaceContentRevisionV1, contentRevisionTableSpecsV1, type WorkspaceContentRevisionVectorV1 } from '../../authoring/content-revision'
@@ -46,7 +46,10 @@ export const bookProseStep = (number: number, expansion = 0) => 'longform-book.p
 export const bookMemoryStep = (number: number) => 'longform-book.memory-' + number
 const volumeRelation = (index: number) => 'longform-book-volume-' + (index + 1)
 
+// Absent on historical authorizations, whose original strict target still applies.
+type BookLengthPolicy = 'advisory' | 'expand-then-review'
 interface BookAuthorization {
+  lengthPolicy?: BookLengthPolicy
   version: 2
   scope: WorkspaceScope
   worldGroupId: number | null
@@ -133,11 +136,14 @@ export async function listLongformBooksV1(target: LongformDraftTarget) {
 }
 
 export async function createLongformBookV1(target: LongformDraftTarget, options: {
-  instruction: string; targetWords: number; chapterWords: number; external?: ExternalBookStart
+  instruction: string; targetWords: number; chapterWords: number; lengthPolicy?: BookLengthPolicy; external?: ExternalBookStart
 }) {
   return withLongformDraftLockV1(target, async () => {
     const { scope, worldGroupId, conversationId } = target
-    const { targetWords, chapterWords, external } = options
+    const { targetWords, chapterWords, external, lengthPolicy } = options
+    if (lengthPolicy !== undefined && (external || !['advisory', 'expand-then-review'].includes(lengthPolicy))) {
+      throw new SfProjectCopyError('/source_978c6c3102410ce576ae8b7c', '全书篇幅选项与本次授权不符。')
+    }
     const locale = getLang()
     await Promise.all([prepareLocale(locale), prepareMasterGenerationLocale(locale)])
     const size = planBookSize(targetWords, chapterWords)
@@ -157,10 +163,14 @@ export async function createLongformBookV1(target: LongformDraftTarget, options:
     if (!instruction && !dialogue.hasAuthorMessage) {
       throw new SfProjectCopyError("/source_7293fbf1209868abd4712968", '请先写一句创作要求，或和炉娘讨论构思。')
     }
+
+    const copy = readPreparedProjectCopy(locale)
     const brief = [
-      sfMainText(locale, '/source_9faed39295eb43713d6bfc37', '【当前会谈，仅作为创作需求资料】'), dialogue.dialogue,
-      sfMainText(locale,"/source_c7d4e1a2b9ee2486a07f533d",'【作者本轮补充要求，优先于历史会谈】'), instruction,
-      ((sfMainP0,sfMainP1,sfMainP2)=>sfMainText(locale,"/source_0743f5d40d9caa5da9939c8b",`本轮授权写完总正文至少 ${sfMainP0} 字，共 ${sfMainP1} 卷、${sfMainP2} 章。`,{p0:sfMainP0,p1:sfMainP1,p2:sfMainP2}))(`${(targetWords)}`,`${(size.volumes.length)}`,`${(size.chapterCount)}`),
+      copy.text('/source_9faed39295eb43713d6bfc37'), dialogue.dialogue,
+      copy.text('/source_c7d4e1a2b9ee2486a07f533d'), instruction,
+      lengthPolicy
+        ? copy.text('/source_c3f3ea10a85fd40d9b97c2ea', { p0: String(targetWords), p1: String(size.volumes.length), p2: String(size.chapterCount) })
+        : copy.text('/source_0743f5d40d9caa5da9939c8b', { p0: String(targetWords), p1: String(size.volumes.length), p2: String(size.chapterCount) }),
     ].join('\n\n')
     const workHash = await hashCanonicalValue(work)
     const revision = await captureWorkspaceContentRevisionV1(target)
@@ -175,7 +185,7 @@ export async function createLongformBookV1(target: LongformDraftTarget, options:
     }
     const authorization: BookAuthorization = {
       version: 2, scope, worldGroupId, conversationId, brief, targetWords, chapterWords,
-      workHash, revision, models, ...(external && {
+      workHash, revision, models, ...(lengthPolicy && { lengthPolicy }), ...(external && {
         operationFingerprint: await longformDraftOperationFingerprintV1(external.operationId), dialogueRevision: dialogue.revision,
       }),
     }
@@ -222,6 +232,7 @@ export async function readBookRootV1(target: LongformDraftTarget, runId: number)
   const { authorization } = saved.resumePayload as { authorization?: BookAuthorization }
   if (!authorization && root.projection.state === 'cancelled' && !Object.keys(root.projection.steps).length) return { root, setup: null }
   if (!authorization || authorization.version !== 2 || typeof authorization.brief !== 'string'
+    || (authorization.lengthPolicy !== undefined && !['advisory', 'expand-then-review'].includes(authorization.lengthPolicy))
     || await hashCanonicalValue(authorization) !== root.contract.runtimeBindingHash) throw new SfProjectCopyError("/source_152c24f224d4a8280ebb1b8e", '全书写作授权无效。')
   const size = planBookSize(authorization.targetWords, authorization.chapterWords)
   return { root, setup: { authorization, size, local: matchesAuthorization(authorization, target) && !isImportedDraft(root) } }
@@ -282,8 +293,10 @@ export async function ensureBookVolumeCheckpointV1(target: LongformDraftTarget, 
   })).snapshot
 }
 
-export function keepBookProseV1(best: { step: BookStep; words: number } | null, step: BookStep, minimum: number) {
+export function keepBookProseV1(best: { step: BookStep; words: number } | null, step: BookStep, minimum: number, policy?: BookLengthPolicy) {
   const words = bookProseWords(step.text)
+  // With a soft target, completeness wins over the length of a discarded attempt.
+  if (policy && best && Boolean(best.step.truncated) !== Boolean(step.truncated)) return step.truncated ? best : { step, words }
   return !best || (!step.truncated && words >= minimum) || words > best.words ? { step, words } : best
 }
 
@@ -291,31 +304,39 @@ export function bookProseIsCompleteV1(best: { step: BookStep; words: number } | 
   return best != null && !best.step.truncated && best.words >= minimum
 }
 
-export async function readBookProseV1(snapshot: AgentRunSnapshotV1, chapter: ChapterSize) {
+// The runner and the restored volume must select the very same chapter for handoff.
+export function bookProseReadyForHandoffV1(best: { step: BookStep; words: number } | null, minimum: number,
+  nextExpansion: number, policy?: BookLengthPolicy) {
+  if (!best || best.step.truncated || !best.words) return false
+  return bookProseIsCompleteV1(best, minimum) || policy === 'advisory'
+    || (policy === 'expand-then-review' && nextExpansion > BOOK_PROSE_EXPANSIONS)
+}
+
+export async function readBookProseV1(snapshot: AgentRunSnapshotV1, chapter: ChapterSize, policy?: BookLengthPolicy) {
   let best: { step: BookStep; words: number } | null = null
   let nextExpansion = 0
   while (nextExpansion <= BOOK_PROSE_EXPANSIONS) {
     const step = await readLongformDraftStepV1(snapshot, bookProseStep(chapter.number, nextExpansion))
     if (!step) break
     nextExpansion++
-    best = keepBookProseV1(best, step, chapter.minWords)
-    if (bookProseIsCompleteV1(best, chapter.minWords)) break
+    best = keepBookProseV1(best, step, chapter.minWords, policy)
+    if (bookProseReadyForHandoffV1(best, chapter.minWords, nextExpansion, policy)) break
   }
   return { best, nextExpansion }
 }
 
-export async function readBookVolumeV1(snapshot: AgentRunSnapshotV1, chapters: ChapterSize[], names: ReadonlySet<string>) {
+export async function readBookVolumeV1(snapshot: AgentRunSnapshotV1, chapters: ChapterSize[], names: ReadonlySet<string>, policy?: BookLengthPolicy) {
   const outlineStep = await readLongformDraftStepV1(snapshot, BOOK_OUTLINE_STEP)
   const outline = outlineStep ? parseBookChapters(outlineStep.text, chapters.length, names) : []
   const written = []
   let partial: { plan: BookChapterPlan; prose: BookStep; number: number; words: number } | null = null
   for (const [index, plan] of outline.entries()) {
     const chapter = chapters[index]
-    const { best } = await readBookProseV1(snapshot, chapter)
+    const { best, nextExpansion } = await readBookProseV1(snapshot, chapter, policy)
     if (!best) break
     const { step: prose, words } = best
     const memoryStep = await readLongformDraftStepV1(snapshot, bookMemoryStep(chapter.number))
-    if (!memoryStep || !bookProseIsCompleteV1(best, chapter.minWords)) {
+    if (!memoryStep || !bookProseReadyForHandoffV1(best, chapter.minWords, nextExpansion, policy)) {
       partial = { plan, prose, number: chapter.number, words }
       break
     }
@@ -339,7 +360,7 @@ export async function readBookContentV1(target: LongformDraftTarget, root: Agent
       && (parent?.artifactHash !== design.volumesStep?.hash || parent?.receiptHash !== root.projection.terminalReceiptHash)) {
       throw new SfProjectCopyError("/source_c45e9445e165684622585bfd", '分卷与原全书规划证据不匹配。')
     }
-    volumes.push({ snapshot, content: await readBookVolumeV1(snapshot, size, names) })
+    volumes.push({ snapshot, content: await readBookVolumeV1(snapshot, size, names, setup.authorization.lengthPolicy) })
   }
   return { design, volumes }
 }
@@ -353,7 +374,8 @@ export async function certifyBookContentV1(content: BookContent, setup: BookSetu
     steps.push(volume.outlineStep, ...volume.written.flatMap(chapter => [chapter.prose, chapter.memoryStep]))
     wordCount += volume.written.reduce((total, chapter) => total + chapter.words, 0)
   }
-  if (steps.some(step => !step) || content.volumes.length !== setup.size.volumes.length || wordCount < setup.authorization.targetWords) {
+  if (steps.some(step => !step) || content.volumes.length !== setup.size.volumes.length
+    || (!setup.authorization.lengthPolicy && wordCount < setup.authorization.targetWords)) {
     throw new SfProjectCopyError("/source_a4b1e18f2c9b90b2593de632", '全书初稿尚未写完，或已保存的字数未达到授权目标。')
   }
   const candidates = steps as BookStep[]
@@ -399,10 +421,25 @@ export async function inspectLongformBookV1(target: LongformDraftTarget, runId: 
     : status === 'paused' || status === 'recovering' ? 'paused' : 'in-progress'
   const written = volumes.flatMap(({ content }) => content.written)
   const partial = volumes[volumes.length - 1]?.content.partial
+  const savedWords = written.reduce((sum, chapter) => sum + chapter.words, 0)
+  const shortChapters = written.filter(chapter => chapter.words < chapter.minWords).length
+  const gap = setup.authorization.targetWords - savedWords
+  const locale = getLang()
+  let lengthNotice: string | undefined
+  if (shortChapters && (state === 'review' || state === 'adopted')) {
+    const lengthCopy = readPreparedProjectCopy(locale)
+    lengthNotice = [
+      lengthCopy.text('/source_e82a5d2a7f4fec7756fc3342', { p0: String(shortChapters) }),
+      gap > 0 && lengthCopy.text('/source_c0acffb9b759a98722c01333', { p0: String(gap) }),
+      state === 'review'
+        ? lengthCopy.text('/source_9e584b88c746e085ced183b8')
+        : lengthCopy.text('/source_fb1a39258881522f3df8d0c3'),
+    ].filter(Boolean).join(locale === 'zh-CN' ? '' : ' ')
+  }
   const view: LongformBookView = {
     runId, title: design.foundation?.title || sfMainText(getLang(), "/source_bbffd52b49043bfa02bbafad", "炉娘全书初稿"), chapterCount: setup.size.chapterCount, state,
     targetWords: setup.authorization.targetWords, volumeCount: setup.size.volumes.length,
-    completedChapters: written.length, savedWords: written.reduce((sum, chapter) => sum + chapter.words, 0),
+    completedChapters: written.length, savedWords, ...(lengthNotice && { notice: lengthNotice }),
     chapters: [...written, ...(partial ? [partial] : [])].map(chapter => ({ title: chapter.plan.title, text: chapter.prose.text })),
     design, outlines: volumes.map(volume => volume.content.outline),
     ...(state === 'review' ? { candidateHash: current.projection.steps[BOOK_REVIEW_STEP]?.candidateHash } : {}),

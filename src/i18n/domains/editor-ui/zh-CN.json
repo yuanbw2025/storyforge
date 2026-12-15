@@ -861,5 +861,12 @@
   },
   "storyImportanceMinor": "次要",
   "storyImportanceImportant": "重要",
-  "storyImportanceKey": "关键"
+  "storyImportanceKey": "关键",
+  "editorLengthAdoptionNotice": "字数偏差不影响完整稿采纳。",
+  "editorAllowLengthRevision": "本次允许自动调整篇幅或续接截断内容（最多追加 {p0} 次请求，可能额外计费）",
+  "editorLengthReview": "正文按本次篇幅要求生成，原答保留。请核对内容和事实后再采纳。",
+  "editorMeasuredCount": "实测计入 {p0} 字。",
+  "editorLengthShort": "比要求少{p0} 字。",
+  "editorLengthLong": "比要求多{p0} 字。",
+  "editorLengthChoices": "可直接采纳、编辑后采纳，或采纳后继续写。重试会重新调用模型。"
 }

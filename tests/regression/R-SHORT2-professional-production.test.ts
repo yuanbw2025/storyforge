@@ -3,7 +3,7 @@ import { createAgentRunCheckpointV1 } from '../../src/lib/agent/run/checkpoint'
 import { appendAgentRunEventV1 } from '../../src/lib/agent/run/event-store'
 import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
 import { switchNovelProfile } from '../../src/lib/workspace/works'
-import { readShortAuthorDraft, saveShortAuthorDraft } from '../../src/lib/short-novel/author-drafts'
+import { readShortNovelChapterPlanFormV1, readShortAuthorDraft, saveShortAuthorDraft } from '../../src/lib/short-novel/author-drafts'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { getAgentSkillV1 } from '../../src/lib/agent/skill-registry'
@@ -14,7 +14,7 @@ import {
   listShortNovelTasksV1, closeShortNovelTaskV1, resumeShortNovelAdoptionV1,
 } from '../../src/lib/agent/run/short-novel-durable'
 import {
-  buildShortNovelManuscriptSnapshotV1, assertShortNovelPlanTargetsV1,
+  buildShortNovelManuscriptSnapshotV1, assertShortNovelPlanTargetsV1, shortNovelPlanBudgetV1,
   assertShortNovelReviewEvidenceV1,
   ensureShortNovelProductionV1,
   inspectShortNovelCompletionV1,
@@ -25,7 +25,7 @@ import {
   confirmShortNovelBriefV1, confirmShortNovelStoryDesignV1, assertShortNovelPlanV1,
 } from '../../src/lib/short-novel/service'
 import {
-  parseShortNovelBriefV1,
+  parseShortNovelBriefV1, parseShortNovelChapterDraftV1,
   parseShortNovelReviewV1,
 } from '../../src/lib/short-novel/contracts'
 import { buildShortNovelPromptV1 } from '../../src/lib/short-novel/prompts'
@@ -142,24 +142,75 @@ describe('R-SHORT2 · 专业短篇独立生产闭环', () => {
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => db.close())
 
-  it('章节卡预算不合格时保留候选，边界有效，修改后只采纳一次', async () => {
-    const { scope, runId, invalid, corrected } = await fourChapterCandidate()
+  it('章节预算偏离目标只提示，保留原计划和目标字数，较短的正文也能单独采纳', async () => {
+    const { scope, runId, invalid: belowTarget, corrected } = await fourChapterCandidate()
     const manuscript = await buildShortNovelManuscriptSnapshotV1(scope)
-    for (const total of [7200, 8800]) {
-      expect(() => assertShortNovelPlanTargetsV1(corrected.map(row => ({ ...row, targetWordCount: total / 4 })), manuscript)).not.toThrow()
+    for (const total of [6668, 7199, 7200, 8800, 8801]) {
+      const payload = corrected.map((row, i) => i ? row : { ...row, targetWordCount: total - 6000 })
+      expect(() => assertShortNovelPlanTargetsV1(payload, manuscript)).not.toThrow()
+      expect(shortNovelPlanBudgetV1(payload, 8000)).toMatchObject({
+        total, minimum: 7200, maximum: 8800, withinRecommendation: total >= 7200 && total <= 8800,
+      })
     }
-    for (const total of [6668, 7199, 8801]) {
-      const payload = invalid.map((row, i) => i ? row : { ...row, targetWordCount: total - 5001 })
-      await expect(adoptShortNovelCandidateV1({ scope, runId, authorPayload: payload })).rejects.toThrow(`合计 ${total} 字`)
-      const task = await readShortNovelTaskV1(scope, runId)
-      expect(task.intent).toBeNull()
-      expect(task.snapshot.projection.state).toBe('awaiting_confirmation')
-      expect(task.snapshot.events.some(e => e.type === 'confirmation.recorded')).toBe(false)
-    }
-    const { snapshot } = await adoptShortNovelCandidateV1({ scope, runId, authorPayload: corrected })
+    const { snapshot } = await adoptShortNovelCandidateV1({ scope, runId })
     expect(snapshot.projection.state).toBe('completed')
     expect(snapshot.events.filter(e => e.type === 'model.requested')).toHaveLength(1)
     expect(snapshot.events.filter(e => e.type === 'adoption.committed')).toHaveLength(1)
+    const planned = await buildShortNovelManuscriptSnapshotV1(scope)
+    expect(planned.work.targetWordCount).toBe(8000)
+    expect(readShortNovelChapterPlanFormV1(planned)).toEqual(belowTarget)
+    const draft = { version: 1, title: belowTarget[0].title, chapterKey: 'chapter-1', content: '灯没有熄。' }
+    const adopted = await candidateAndAdopt(scope, 'chapter-draft', draft, { chapterKey: draft.chapterKey })
+    expect(adopted.snapshot.projection.state).toBe('completed')
+    const written = await buildShortNovelManuscriptSnapshotV1(scope)
+    expect(written.chapters[0].contentHtml).toContain(draft.content)
+    expect(written.work.targetWordCount).toBe(8000)
+    expect((await inspectShortNovelCompletionV1(scope)).ready).toBe(false)
+  })
+
+  it('允许短章和超目标预算，仍拒绝无效数字、错误骨架和空正文', async () => {
+    const { scope, runId, corrected } = await fourChapterCandidate()
+    const plan = corrected.map((row, i) => ({ ...row, targetWordCount: [200, 3000, 3100, 3200][i] }))
+    for (const value of [0, -1, 0.1, Number.MAX_SAFE_INTEGER + 1]) {
+      await expect(adoptShortNovelCandidateV1({ scope, runId, authorPayload: [{ ...plan[0], targetWordCount: value }, ...plan.slice(1)] }))
+        .rejects.toThrow('字数预算')
+    }
+    await expect(adoptShortNovelCandidateV1({ scope, runId, authorPayload: plan.slice(0, 3) })).rejects.toThrow('骨架')
+    const pending = await readShortNovelTaskV1(scope, runId)
+    expect(pending.intent).toBeNull()
+    expect(pending.snapshot.projection.state).toBe('awaiting_confirmation')
+    expect(pending.snapshot.events.some(e => e.type === 'confirmation.recorded')).toBe(false)
+    await adoptShortNovelCandidateV1({ scope, runId, authorPayload: plan })
+    expect(readShortNovelChapterPlanFormV1(await buildShortNovelManuscriptSnapshotV1(scope))).toEqual(plan)
+    expect(() => parseShortNovelChapterDraftV1({ version: 1, title: '未完成', chapterKey: 'chapter-1', content: '  ' })).toThrow('非空文本')
+  })
+
+  it('新确认的偏短计划在写入中断后按原意图恢复，不能当旧版错误退回或结束', async () => {
+    const { scope, runId } = await fourChapterCandidate()
+    const interrupt = () => { throw Error('模拟写入中断') }
+    db.shortNovelProductions.hook('updating').subscribe(interrupt)
+    try {
+      await expect(adoptShortNovelCandidateV1({ scope, runId })).rejects.toThrow('模拟写入中断')
+    } finally {
+      db.shortNovelProductions.hook('updating').unsubscribe(interrupt)
+    }
+    const task = await readShortNovelTaskV1(scope, runId)
+    expect(task.canResumeAdoption).toBe(true)
+    expect(task.invalidPlanBudget).toBeNull()
+    await expect(closeShortNovelTaskV1(scope, runId)).rejects.toThrow('采纳意图')
+    await expect(returnShortNovelPlanToEditingV1(scope, runId, task.snapshot.projection.lastSequence)).rejects.toThrow()
+    const { snapshot } = await resumeShortNovelAdoptionV1(scope, runId)
+    expect(snapshot.projection.state).toBe('completed')
+    expect(snapshot.events.filter(e => e.type === 'model.requested')).toHaveLength(1)
+    expect(snapshot.events.filter(e => e.type === 'adoption.committed')).toHaveLength(1)
+  })
+
+  it('旧版冻结的计划须经作者重新查看，允许原样确认', async () => {
+    const { scope, runId, sequence, invalid: original } = await frozenPlan()
+    await expect(adoptShortNovelCandidateV1({ scope, runId })).rejects.toThrow('预算')
+    await returnShortNovelPlanToEditingV1(scope, runId, sequence)
+    await adoptShortNovelCandidateV1({ scope, runId, authorPayload: original })
+    expect(readShortNovelChapterPlanFormV1(await buildShortNovelManuscriptSnapshotV1(scope))).toEqual(original)
   })
 
   it('旧版跑到采纳才拒绝的错误预算可退回修改，保留旧证据并要求再次显式确认', async () => {
@@ -178,7 +229,6 @@ describe('R-SHORT2 · 专业短篇独立生产闭环', () => {
     expect((await buildShortNovelManuscriptSnapshotV1(scope)).manuscriptHash).toBe(before.manuscriptHash)
     await expect(resumeShortNovelAdoptionV1(scope, runId)).rejects.toThrow('尚未记录')
     await expect(returnShortNovelPlanToEditingV1(scope, runId, sequence)).rejects.toThrow('已经推进')
-    await expect(adoptShortNovelCandidateV1({ scope, runId })).rejects.toThrow('章节预算总和')
     const { snapshot } = await adoptShortNovelCandidateV1({ scope, runId, authorPayload: corrected })
     expect(snapshot.projection.state).toBe('completed')
     expect(snapshot.events.filter(e => e.type === 'model.requested')).toHaveLength(1)
@@ -214,6 +264,7 @@ describe('R-SHORT2 · 专业短篇独立生产闭环', () => {
     await expect(closeShortNovelTaskV1(scope, runId, { expectedLastSequence: sequence - 1 })).rejects.toThrow('已经推进')
     const closed = await closeShortNovelTaskV1(scope, runId, { expectedLastSequence: sequence })
     expect(closed.projection.state).toBe('cancelled')
+    await expect(adoptShortNovelCandidateV1({ scope, runId })).rejects.toThrow()
     expect((await readShortNovelTaskV1(scope, runId)).intent).toBeTruthy()
     expect((await buildShortNovelManuscriptSnapshotV1(scope)).manuscriptHash).toBe(before.manuscriptHash)
     expect(await listShortNovelTasksV1(scope)).toEqual([])

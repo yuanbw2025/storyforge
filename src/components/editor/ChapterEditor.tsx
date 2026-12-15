@@ -29,9 +29,10 @@ import { assertChapterEditorSavedV1, buildChapterStatusPatchV1, createChapterEdi
 import { useBeforeUnload } from '../../hooks/useBeforeUnload'
 import { buildChapterTaskRequestV2, buildPolishPrompt, buildExpandPrompt, buildDeAIPrompt } from '../../lib/ai/adapters/chapter-adapter'
 import AuthorLengthControl from '../shared/AuthorLengthControl'
+import { describeProseLengthPlan } from '../../i18n/prose-generation'
 import { AUTOMATIC_AUTHOR_LENGTH_V1, resolveTaskLengthPlanV1, type AuthorLengthControlValueV1 } from '../../lib/ai/author-length-intent'
 import type { TaskLengthPlanV1 } from '../../lib/types/agent-run'
-import { runProseLengthTaskV2, publishProseLengthTaskCandidateV2, readProseLengthTaskV2,
+import { PROSE_MAX_EXTRA_CALLS_V2, runProseLengthTaskV2, publishProseLengthTaskCandidateV2, readProseLengthTaskV2,
   findLatestProseLengthTaskV2, isProseLengthTaskExecutingV2, stopProseLengthTaskV2, endProseLengthTaskV2,
   type ProseLengthTaskResultV2 } from '../../lib/agent/run/prose-length-task-v2'
 import { propagateChapterEditStale, type EditImpactGraphV1 } from '../../lib/consistency/impact-analysis'
@@ -276,6 +277,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const [customInstruction, setCustomInstruction] = useState('')
   const [authorLength, setAuthorLength] = useState<AuthorLengthControlValueV1>(AUTOMATIC_AUTHOR_LENGTH_V1)
   const [activeLengthPlan, setActiveLengthPlan] = useState<TaskLengthPlanV1 | null>(null)
+  const [autoReviseLength, setAutoReviseLength] = useState(false)
+  useEffect(() => { setAutoReviseLength(false) }, [project.activeWorkId, currentChapter?.id])
   const [proseTaskBusy, setProseTaskBusy] = useState(false)
   const [proseTaskRecord, setProseTaskRecord] = useState<ProseLengthTaskResultV2 | null>(null)
   const [proseTaskProgress, setProseTaskProgress] = useState<{ scope: WorkspaceScope; runId: number; rounds: number; words: number; status: string } | null>(null)
@@ -1694,6 +1697,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     const own = { controller: new AbortController(), chapterId }
     proseTaskRef.current = own
     setProseTaskBusy(true); setProseTaskRecord(null); setProseTaskProgress(null)
+    setAutoReviseLength(false)
     ai.setOperation('prose-task.' + input.operation)
     try {
       const previous = proseCandidateRef.current
@@ -1705,7 +1709,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         task: { chapterId, chapterTitle: outlineNode?.title || currentChapter.title || editorUiTextV1(ownedRequestLocale, 'ChapterEditor_789acc71'),
           worldGroupId: chapterWorldGroupId ?? null, operation: input.operation,
           messages: input.messages ?? input.prepared.messages, assembled: input.assembled as ProseGatewayAssemblyV1,
-          lengthPlan: input.lengthPlan, contentRevision: input.contentRevision, informationBoundary: input.informationBoundary,
+          lengthPlan: input.lengthPlan, autoReviseLength, contentRevision: input.contentRevision, informationBoundary: input.informationBoundary,
           temperature: input.generationOverrides?.temperature, perspectiveFromChapter: true, instructionLanguage: input.instructionLanguage },
         onProgress: progress => { if (matchesProseView(scope, chapterId) && proseTaskRef.current === own) setProseTaskProgress({ ...progress, scope }) },
       })
@@ -3336,6 +3340,12 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       {compareSourceHtml == null && currentChapter?.id && <div className="rounded-lg border border-border bg-bg-surface p-3">
         <AuthorLengthControl value={authorLength} onChange={setAuthorLength} disabled={ai.isStreaming || proseTaskBusy || Boolean(pendingGeneration)}
           basis={activeLengthPlan?.basis ?? 'final-text'} plan={activeLengthPlan} chapterCounting />
+        <p className="mt-1 text-xs text-text-muted">{editorUiTextV1(lang, 'editorLengthAdoptionNotice')}</p>
+        <label className="mt-2 flex items-center gap-2 text-xs text-text-secondary">
+          <input type="checkbox" checked={autoReviseLength} onChange={event => setAutoReviseLength(event.target.checked)}
+            disabled={ai.isStreaming || proseTaskBusy || Boolean(pendingGeneration)} />
+          {editorUiTextV1(lang, 'editorAllowLengthRevision', { p0: PROSE_MAX_EXTRA_CALLS_V2 })}
+        </label>
       </div>}
       {/* AI 工具栏 */}
       {compareSourceHtml == null && (
@@ -3662,7 +3672,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       {proseCandidate && (
         <div data-testid="prose-explicit-review-notice" className="mb-3 border-l-2 border-l-accent bg-accent/5 px-3 py-2 text-xs text-text-secondary">
           {proseCandidate.taskLengthV2
-            ? editorUiTextV1(getLang(), 'ChapterEditor_ad382d4a')
+            ? editorUiTextV1(lang, 'editorLengthReview')
             : editorUiTextV1(getLang(), 'ChapterEditor_0eaa628c')}
         </div>
       )}
@@ -3674,7 +3684,14 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
             <button type="button" className="mt-2 rounded border border-border px-2 py-1" onClick={() => { void handleKeepSeparatedProse() }}>{editorUiTextV1(getLang(), 'ChapterEditor_e7d553c0')}</button>
           </div>}
           {proseCandidate?.taskLengthV2 && <p role="status" className="mb-2 rounded border border-warning/30 bg-warning/5 p-3 text-xs">
-            {editorUiTextV1(getLang(), 'ChapterEditor_9fb130f7')}{proseCandidate.taskLengthV2.observation.measuredWords} {editorUiTextV1(getLang(), 'ChapterEditor_2fc99a6f')}{proseCandidate.taskLengthV2.reason}
+            {describeProseLengthPlan(lang, proseCandidate.taskLengthV2.lengthPlan)}{' '}
+            {editorUiTextV1(lang, 'editorMeasuredCount', { p0: String(proseCandidate.taskLengthV2.observation.measuredWords) })}{' '}
+            {proseCandidate.taskLengthV2.reason}
+            {proseCandidate.taskLengthV2.disposition === 'length-advisory' && <>
+              {' '}{editorUiTextV1(lang, proseCandidate.taskLengthV2.observation.status === 'short' ? 'editorLengthShort' : 'editorLengthLong',
+                { p0: String(proseCandidate.taskLengthV2.observation.distance) })}{' '}
+              {editorUiTextV1(lang, 'editorLengthChoices')}
+            </>}
           </p>}
           {proseCandidate?.lengthObservation?.message && <p role="status" className="mb-2 rounded border border-warning/30 bg-warning/5 p-3 text-xs text-text-secondary">{editorUiTextV1(getLang(), 'ChapterEditor_d81107fd')}{proseCandidate.lengthObservation.message}</p>}
           <AIStreamOutput key={proseCandidate?.durable.runId ?? 'active-prose-output'} output={ai.output} isStreaming={ai.isStreaming} error={ai.error} tokenUsage={ai.tokenUsage}

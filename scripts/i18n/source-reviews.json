@@ -16051,8 +16051,8 @@
     },
     {
       "file": "docs/AI-FUNCTIONS-MANUAL.generated.md",
-      "contentHash": "bef39bafd246c6627ff395b7a1927add93256917d8c7be4553f96400caef2672",
-      "literalHash": "e1510b03dd47387a0478c3dbabd8d6d3c3202993bd33388d58a77b7bef3f343e",
+      "contentHash": "dbf0f6152fa196f1748167490fd147d692659ed90e4e2a8294f4261fe6d78f23",
+      "literalHash": "5c9cbbf47f14fe40f225f1381756b3c3d8be96500bd7109064336fe48554e4a0",
       "count": 1,
       "category": "machine-contract",
       "reason": "Only this exact generated all-ASCII category/callsite table body quotes registered identifiers and source paths. The complete visible header and every other caption or paragraph stay translatable.",
@@ -22497,7 +22497,7 @@
     },
     {
       "file": "src/lib/agent/run/longform-book-runner.ts",
-      "contentHash": "80cb70313bbdfb1e296cb18c1c654bd9d09f495b5288973f5c6ba4adc262a6b9",
+      "contentHash": "63ce88f25b9037edfb44b5c77855598238783c77903df9fac887517bb15f8be9",
       "literalHash": "2bda621054b3db45cf093884ba7901fca82f7b9e3a4d6dafc5e7309615d63d4d",
       "count": 1,
       "category": "canonical-source",
@@ -22509,7 +22509,7 @@
         },
         {
           "path": "tests/regression/R-LONGFORM-million-word-book.test.ts",
-          "sha256": "58698689a2035e4e691cf7184aef0617b92bebbf4d04b3fe41d1300c3a6d43fa"
+          "sha256": "9578f258ee290238bc45214fedb150709a51ebbbc4f27b844163545e632011c2"
         }
       ]
     },
