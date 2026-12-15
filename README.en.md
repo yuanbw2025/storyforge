@@ -243,7 +243,7 @@ To create a screenplay or comic directly from original material, use `storyforge
 
 For **Copilot Global** in VS Code, use **Copy Copilot Global config** and merge `mcpServers.storyforge` into your Copilot user `mcp-config.json`. The default directory is `~/.copilot/`. [VS Code configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)
 
-Keep the authorizing window open. The copied local credential expires after one hour. The client can discover actions for the granted scope and use operation IDs to check progress. Confirm files, model requests, disclosure and changes in StoryForge. Read the returned attachments to obtain the original bytes and verify their checksums.
+Keep the copied local credential in your client’s user settings. Access has no fixed time limit while the authorizing window remains open and connected. Authorize again if you close the window, revoke access or switch accounts. The client can discover actions for the granted scope and use operation IDs to check progress. Confirm files, model requests, disclosure and changes in StoryForge. Read the returned attachments to obtain the original bytes and verify their checksums.
 
 If a response is lost before you receive an operation ID, call `storyforge_operation_find` with the full original `toolName` and its request key as `originalRequestKey`. This looks up the existing operation under the same authorization. After a Workshop upgrade, use the old tool name to find its receipt.
 

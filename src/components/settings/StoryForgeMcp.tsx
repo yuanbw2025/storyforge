@@ -5926,7 +5926,9 @@ export function StoryForgeMcpSettings({ project, accountOnly = false }: { projec
       <p className="my-2 text-sm text-text-secondary">
         {connection.app.auth.workspace?.title ?? LOCAL_GRANT_TITLES[connection.app.auth.capability]?.[zh ? 'zh' : 'en']}
         {connection.app.auth.capability === 'workspace-lifecycle' && (zh ? ' · 项目与作品删除' : ' · Project and work deletion')}
-        {' · '}{zh ? '授权至 ' : 'Authorized until '}{new Date(connection.window.expiresAt).toLocaleTimeString()}
+        {' · '}{connection.window.expiresAt === null
+          ? (zh ? '当前窗口已授权，可随时撤销' : 'This window is authorized. Revoke at any time.')
+          : (zh ? '授权至 ' : 'Authorized until ') + new Date(connection.window.expiresAt).toLocaleTimeString()}
       </p>
       {'remoteUrl' in connection.window && <p className="my-2 break-all text-sm"><code>{connection.window.remoteUrl}</code></p>}
       <div className="flex flex-wrap gap-2 text-sm">
@@ -5943,8 +5945,8 @@ export function StoryForgeMcpSettings({ project, accountOnly = false }: { projec
       {copied && <p role="status" className="mt-2 text-sm">{copied}</p>}
     </> : <>
       <p className="my-2 text-sm text-text-secondary">{context.remote
-        ? (zh ? '填写配对信息并选择授权范围。授权有效期为一小时。' : 'Enter the pairing details and choose a scope. Access lasts one hour.')
-        : (zh ? '选择本机客户端的授权范围。授权有效期为一小时。' : 'Choose the local client’s scope. Access lasts one hour.')}</p>
+        ? (zh ? '填写配对信息并选择授权范围。请保持此窗口打开。' : 'Enter the pairing details and choose a scope. Keep this window open.')
+        : (zh ? '选择本机客户端的授权范围。请保持此窗口打开。' : 'Choose the local client’s scope. Keep this window open.')}</p>
       {context.remote && <McpRemotePairingFields pairing={pairing} disabled={busy} zh={zh} />}
       <div className="flex flex-wrap gap-2 text-sm">
         {accountWindow?.read().required && <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-account') }}>

@@ -23,7 +23,7 @@ export interface McpAuthorization {
   capability: McpGrantScope
   scopeKey: string
   accountSession: string
-  expiresAt: number
+  expiresAt: number | null
   workspace?: AuthorizedWorkspace
   product?: StoryForgeProductIdV1
   communityAccountId?: string
@@ -44,21 +44,24 @@ export function mcpUnavailable(): McpActionError {
 }
 
 export function assertMcpAuthorization(auth: McpAuthorization): void {
-  if (auth.signal.aborted || auth.expiresAt <= Date.now() || isBuiltinWorkspace(auth.workspace?.workspaceUid)
+  if (auth.signal.aborted || (auth.expiresAt !== null && auth.expiresAt <= Date.now()) || isBuiltinWorkspace(auth.workspace?.workspaceUid)
     || auth.accountSession !== readMcpAccount().session) {
     throw mcpUnavailable()
   }
 }
 
-export function guardMcpTransaction(auth: McpAuthorization, transaction: Transaction): void {
-  assertMcpAuthorization(auth)
-  const abort = () => { if (transaction.active) transaction.abort() }
-  const expiry = setTimeout(abort, auth.expiresAt - Date.now())
-  const release = () => {
-    auth.signal.removeEventListener('abort', abort)
+export function onMcpAuthorizationEnd(auth: McpAuthorization, stop: () => void): () => void {
+  const expiry = auth.expiresAt === null ? undefined : setTimeout(stop, Math.max(0, auth.expiresAt - Date.now()))
+  auth.signal.addEventListener('abort', stop, { once: true })
+  return () => {
+    auth.signal.removeEventListener('abort', stop)
     clearTimeout(expiry)
   }
-  auth.signal.addEventListener('abort', abort, { once: true })
+}
+
+export function guardMcpTransaction(auth: McpAuthorization, transaction: Transaction): void {
+  assertMcpAuthorization(auth)
+  const release = onMcpAuthorizationEnd(auth, () => { if (transaction.active) transaction.abort() })
   transaction.on('complete', release)
   transaction.on('abort', release)
   transaction.on('error', release)

@@ -49,6 +49,7 @@ test('one HTTPS audience serves only its explicit StoryForge browser window', { 
   const connection = await paired.json()
   assert.deepEqual(Object.keys(connection).sort(), ['browserToken', 'expiresAt', 'remoteUrl'])
   assert.equal(connection.remoteUrl, resource.href)
+  assert.equal(connection.expiresAt, null)
   assert.equal((await route('receive', {}, { token: pairingCode })).status, 403)
   assert.equal((await relay.gateway('scope', {})).product, 'independent.longform')
   const invoke = relay.gateway('invoke', { name: 'storyforge_workspace_get', args: {} })
