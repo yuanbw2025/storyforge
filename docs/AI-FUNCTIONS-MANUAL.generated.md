@@ -489,7 +489,7 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 - `src/lib/agent/run/history-agent-durable.ts:651 · chat`
 - `src/lib/agent/run/inventory-extraction-durable.ts:1008 · chat`
 - `src/lib/agent/run/reference-derived-durable.ts:668 · chat`
-- `src/lib/agent/run/short-novel-durable.ts:296 · chat`
+- `src/lib/agent/run/short-novel-durable.ts:304 · chat`
 - `src/lib/agent/run/story-timeline-extraction-durable.ts:819 · chat`
 - `src/lib/agent/run/world-group-authority.ts:42 · chat`
 - `src/lib/agent/run/world-map-config-durable.ts:518 · chat`
@@ -637,4 +637,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `7123f8b5c`
+生成时间基准:commit `bae7c4505`

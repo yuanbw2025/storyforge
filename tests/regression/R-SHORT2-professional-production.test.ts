@@ -1,16 +1,20 @@
+import { createWorkspace } from '../../src/lib/workspace/create-workspace'
+import { createAgentRunCheckpointV1 } from '../../src/lib/agent/run/checkpoint'
+import { appendAgentRunEventV1 } from '../../src/lib/agent/run/event-store'
+import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
 import { switchNovelProfile } from '../../src/lib/workspace/works'
 import { readShortAuthorDraft, saveShortAuthorDraft } from '../../src/lib/short-novel/author-drafts'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { getAgentSkillV1 } from '../../src/lib/agent/skill-registry'
 import {
-  adoptShortNovelCandidateV1,
+  adoptShortNovelCandidateV1, readShortNovelTaskV1, readPendingShortNovelCandidateV1, returnShortNovelPlanToEditingV1,
   generateShortNovelCandidateV1,
   parseShortNovelModelJsonV1,
   listShortNovelTasksV1, closeShortNovelTaskV1, resumeShortNovelAdoptionV1,
 } from '../../src/lib/agent/run/short-novel-durable'
 import {
-  buildShortNovelManuscriptSnapshotV1,
+  buildShortNovelManuscriptSnapshotV1, assertShortNovelPlanTargetsV1,
   assertShortNovelReviewEvidenceV1,
   ensureShortNovelProductionV1,
   inspectShortNovelCompletionV1,
@@ -107,9 +111,125 @@ async function candidateAndAdopt(scope: WorkspaceScope, artifactKind: Parameters
   return adoptShortNovelCandidateV1({ scope, runId: generated.snapshot.run.id, authorPayload: payload as never })
 }
 
+async function fourChapterCandidate() {
+  const { scope } = await createWorkspace({ name: '短篇预算', description: '', genres: [], targetWordCount: 8000, status: 'drafting' },
+    { purpose: 'independent-work', kind: 'novel', novelProfile: 'short', preferredChapterCount: 4 })
+  await ensureShortNovelProductionV1(scope)
+  await candidateAndAdopt(scope, 'brief', { ...brief, targetWordCount: 8000, chapterCount: 4 })
+  await candidateAndAdopt(scope, 'story-design', design)
+  const invalid = [...plan, { ...plan[2], stableKey: 'chapter-4', title: '归港', order: 3 }].map(item => ({ ...item, targetWordCount: 1667 }))
+  const corrected = invalid.map(item => ({ ...item, targetWordCount: 2000 }))
+  const generated = await generateShortNovelCandidateV1({ scope, artifactKind: 'scene-plan', runAI: async () => JSON.stringify(invalid) })
+  return { scope, runId: generated.snapshot.run.id, invalid, corrected, generated }
+}
+
+async function frozenPlan(invalidBudget = true) {
+  const fixture = await fourChapterCandidate()
+  const { scope, runId, invalid, corrected, generated: { candidate } } = fixture
+  // v4.0.12 froze the author edit before the service checked the budget.
+  const authorPayload = invalidBudget ? invalid : corrected
+  const body = { version: 1, kind: 'short-novel-adoption-intent', portable: false, candidate,
+    authorPayload, authorPayloadHash: await hashCanonicalValue(authorPayload) }
+  const intentHash = await hashCanonicalValue(body)
+  await createAgentRunCheckpointV1({ scope, runId, resumePayload: { ...body, intentHash } })
+  const step = { stepId: 'short:scene-plan', candidateHash: candidate.candidateHash }
+  await appendAgentRunEventV1({ scope, runId, type: 'confirmation.recorded', payload: { ...step, decision: 'adopt' } })
+  const frozen = await appendAgentRunEventV1({ scope, runId, type: 'adoption.started', payload: { ...step, intentHash } })
+  return { ...fixture, frozen, sequence: frozen.projection.lastSequence }
+}
+
 describe('R-SHORT2 · 专业短篇独立生产闭环', () => {
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => db.close())
+
+  it('章节卡预算不合格时保留候选，边界有效，修改后只采纳一次', async () => {
+    const { scope, runId, invalid, corrected } = await fourChapterCandidate()
+    const manuscript = await buildShortNovelManuscriptSnapshotV1(scope)
+    for (const total of [7200, 8800]) {
+      expect(() => assertShortNovelPlanTargetsV1(corrected.map(row => ({ ...row, targetWordCount: total / 4 })), manuscript)).not.toThrow()
+    }
+    for (const total of [6668, 7199, 8801]) {
+      const payload = invalid.map((row, i) => i ? row : { ...row, targetWordCount: total - 5001 })
+      await expect(adoptShortNovelCandidateV1({ scope, runId, authorPayload: payload })).rejects.toThrow(`合计 ${total} 字`)
+      const task = await readShortNovelTaskV1(scope, runId)
+      expect(task.intent).toBeNull()
+      expect(task.snapshot.projection.state).toBe('awaiting_confirmation')
+      expect(task.snapshot.events.some(e => e.type === 'confirmation.recorded')).toBe(false)
+    }
+    const { snapshot } = await adoptShortNovelCandidateV1({ scope, runId, authorPayload: corrected })
+    expect(snapshot.projection.state).toBe('completed')
+    expect(snapshot.events.filter(e => e.type === 'model.requested')).toHaveLength(1)
+    expect(snapshot.events.filter(e => e.type === 'adoption.committed')).toHaveLength(1)
+  })
+
+  it('旧版跑到采纳才拒绝的错误预算可退回修改，保留旧证据并要求再次显式确认', async () => {
+    const { scope, runId, corrected, frozen, sequence, generated } = await frozenPlan()
+    const before = await buildShortNovelManuscriptSnapshotV1(scope)
+    const original = await db.agentRunCheckpoints.where('runId').equals(runId).toArray()
+    expect(await listShortNovelTasksV1(scope)).toMatchObject([{ id: runId, canResumeAdoption: false, invalidPlanBudget: { total: 6668 } }])
+    await expect(resumeShortNovelAdoptionV1(scope, runId)).rejects.toThrow('预算')
+    await expect(returnShortNovelPlanToEditingV1(scope, runId, sequence - 1)).rejects.toThrow('已经推进')
+    await returnShortNovelPlanToEditingV1(scope, runId, sequence)
+    const pending = await readPendingShortNovelCandidateV1({ scope })
+    expect(pending?.candidate).toEqual(generated.candidate)
+    expect(pending?.snapshot.events.slice(0, sequence)).toEqual(frozen.events)
+    expect(pending?.snapshot.projection.steps['short:scene-plan'].confirmation).toBeUndefined()
+    expect((await db.agentRunCheckpoints.where('runId').equals(runId).toArray()).slice(0, original.length)).toEqual(original)
+    expect((await buildShortNovelManuscriptSnapshotV1(scope)).manuscriptHash).toBe(before.manuscriptHash)
+    await expect(resumeShortNovelAdoptionV1(scope, runId)).rejects.toThrow('尚未记录')
+    await expect(returnShortNovelPlanToEditingV1(scope, runId, sequence)).rejects.toThrow('已经推进')
+    await expect(adoptShortNovelCandidateV1({ scope, runId })).rejects.toThrow('章节预算总和')
+    const { snapshot } = await adoptShortNovelCandidateV1({ scope, runId, authorPayload: corrected })
+    expect(snapshot.projection.state).toBe('completed')
+    expect(snapshot.events.filter(e => e.type === 'model.requested')).toHaveLength(1)
+    expect(snapshot.events.filter(e => e.type === 'adoption.committed')).toHaveLength(1)
+    expect((await buildShortNovelManuscriptSnapshotV1(scope)).chapters.every(ch => ch.summary.includes('字数预算：2000'))).toBe(true)
+    await expect(closeShortNovelTaskV1(scope, runId)).rejects.toThrow()
+    const projectId = await importProjectJSON(await exportProjectJSON(scope.projectId))
+    const restored = await db.works.where('projectId').equals(projectId).first()
+    const restoredScope = { projectId, workId: restored!.id!, worldId: restored!.worldId }
+    expect((await buildShortNovelManuscriptSnapshotV1(restoredScope)).chapters.map(c => c.summary))
+      .toEqual((await buildShortNovelManuscriptSnapshotV1(scope)).chapters.map(c => c.summary))
+  })
+
+  it('退回预算时新检查点保存失败，整笔回滚至原确认记录', async () => {
+    const { scope, runId, frozen, sequence } = await frozenPlan()
+    const fail = () => { throw new Error('测试写入中断') }
+    db.agentRunCheckpoints.hook('creating').subscribe(fail)
+    try {
+      await expect(returnShortNovelPlanToEditingV1(scope, runId, sequence)).rejects.toThrow('测试写入中断')
+    } finally {
+      db.agentRunCheckpoints.hook('creating').unsubscribe(fail)
+    }
+    const task = await readShortNovelTaskV1(scope, runId)
+    expect(task.snapshot.events).toEqual(frozen.events)
+    expect(task.invalidPlanBudget?.total).toBe(6668)
+  })
+
+  it('旧版无效预算允许显式结束，拒绝越权或并发关闭，不改作品', async () => {
+    const { scope, runId, sequence } = await frozenPlan()
+    const before = await buildShortNovelManuscriptSnapshotV1(scope)
+    const other = await seedCurrentWorkspace('另一短篇', { targetWordCount: 8000, novelProfile: 'short' })
+    await expect(returnShortNovelPlanToEditingV1(other.scope, runId, sequence)).rejects.toThrow()
+    await expect(closeShortNovelTaskV1(scope, runId, { expectedLastSequence: sequence - 1 })).rejects.toThrow('已经推进')
+    const closed = await closeShortNovelTaskV1(scope, runId, { expectedLastSequence: sequence })
+    expect(closed.projection.state).toBe('cancelled')
+    expect((await readShortNovelTaskV1(scope, runId)).intent).toBeTruthy()
+    expect((await buildShortNovelManuscriptSnapshotV1(scope)).manuscriptHash).toBe(before.manuscriptHash)
+    expect(await listShortNovelTasksV1(scope)).toEqual([])
+  })
+
+  it('合法作者预算即使原模型预算无效也只能继续采纳，过期任务不能退回或结束', async () => {
+    const valid = await frozenPlan(false)
+    await expect(returnShortNovelPlanToEditingV1(valid.scope, valid.runId, valid.sequence)).rejects.toThrow()
+    await expect(closeShortNovelTaskV1(valid.scope, valid.runId)).rejects.toThrow('采纳意图')
+    expect((await resumeShortNovelAdoptionV1(valid.scope, valid.runId)).snapshot.projection.state).toBe('completed')
+    const { scope, runId, sequence } = await frozenPlan()
+    await db.works.update(scope.workId, { description: '已修改' })
+    await expect(returnShortNovelPlanToEditingV1(scope, runId, sequence)).rejects.toThrow()
+    await expect(closeShortNovelTaskV1(scope, runId)).rejects.toThrow('采纳意图')
+    expect((await readShortNovelTaskV1(scope, runId)).snapshot.projection.lastSequence).toBe(sequence)
+  })
 
   // This integration journey produces six stages, publishes twice and round-trips
   // three backups. Keep its bound separate from the 5s unit-test default so
@@ -120,7 +240,7 @@ describe('R-SHORT2 · 专业短篇独立生产闭环', () => {
       'short-intent-brief', 'short-story-design', 'short-scene-plan', 'short-chapter-draft', 'short-continuity-review', 'short-targeted-rewrite',
     ])
     expect(ids.map(id => getAgentSkillV1(id).promptVersion)).toEqual([
-      'short-intent-brief-v2', 'short-story-design-v2', 'short-scene-plan-v2', 'short-chapter-draft-v4', 'short-continuity-review-v3', 'short-targeted-rewrite-v2',
+      'short-intent-brief-v2', 'short-story-design-v2', 'short-scene-plan-v3', 'short-chapter-draft-v4', 'short-continuity-review-v3', 'short-targeted-rewrite-v2',
     ])
     expect(() => parseShortNovelBriefV1({ ...brief, hiddenInstruction: '越权' })).toThrow('字段不在允许闭集')
     expect(() => parseShortNovelReviewV1({ ...review, issues: [{ stableKey: 'issue-1', severity: 'critical', category: 'causality', chapterKeys: ['chapter-1'], evidence: '无证据', problem: '问题', suggestion: '建议', status: 'resolved' }] })).toThrow('只能以 open 状态')
@@ -240,9 +360,12 @@ describe('R-SHORT2 · 专业短篇独立生产闭环', () => {
 
     const [, planObjective] = buildShortNovelPromptV1({
       kind: 'scene-plan',
-      context: '目标字数：5000\n章节数：3',
+      context: '目标字数：8000\n章节数：4',
+      planTarget: { words: 8000, chapters: 4 },
       authorInstruction: '',
     })
+    expect(planObjective.content).toContain('"targetWordCount":2000')
+    expect(planObjective.content).not.toContain('1667')
     expect(planObjective.content).toContain('数组元素没有 version 字段')
     expect(planObjective.content).toContain('{"stableKey":"chapter-1","order":0')
     expect(planObjective.content).toContain('targetWordCount 使用 JSON 数字')
