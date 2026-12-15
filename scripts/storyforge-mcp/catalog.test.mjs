@@ -11,65 +11,8 @@ function parseSource(relativePath) {
   return ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest)
 }
 
-function executableToolNames() {
-  const source = parseSource('../../src/lib/storyforge-mcp/application.ts')
-  const app = source.statements.filter(ts.isClassDeclaration).find(node => node.name?.text === 'McpApplication')
-  assert.ok(app)
-  /** @type {Map<string, ts.Node>} */
-  const helpers = new Map()
-  for (const node of source.statements) {
-    if (ts.isFunctionDeclaration(node) && node.name && node.body) helpers.set(node.name.text, node.body)
-    if (!ts.isVariableStatement(node)) continue
-    for (const declaration of node.declarationList.declarations) {
-      if (ts.isIdentifier(declaration.name) && declaration.initializer) {
-        helpers.set(declaration.name.text, declaration.initializer)
-      }
-    }
-  }
-
-  /** @type {Set<string>} */
-  const names = new Set()
-  /** @type {Set<ts.Node>} */
-  const visited = new Set()
-  /** @type {Set<string>} */
-  const runActions = new Set()
-  /** @type {Map<string, string>} */
-  const runTemplates = new Map()
-
-  /** @param {ts.Node} node */
-  function visit(node) {
-    if (visited.has(node) || ts.isTypeNode(node)) return
-    visited.add(node)
-    if (ts.isStringLiteral(node) && node.text.startsWith('storyforge_')) names.add(node.text)
-    if (ts.isIdentifier(node)) {
-      const helper = helpers.get(node.text)
-      if (helper) visit(helper)
-    }
-    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'isWorldOriginRunCommand') {
-      const action = node.arguments[1]
-      if (action && ts.isStringLiteral(action)) runActions.add(action.text)
-    }
-    if (ts.isTemplateExpression(node) && node.head.text.startsWith('storyforge_') && node.templateSpans.length === 1) {
-      const span = node.templateSpans[0]
-      if (ts.isIdentifier(span.expression) && span.expression.text === 'action') runTemplates.set(node.head.text, span.literal.text)
-    }
-    node.forEachChild(visit)
-  }
-
-  const routes = app.members.filter(ts.isMethodDeclaration)
-  for (const entry of ['dispatch', 'approve', 'execute']) {
-    const method = routes.find(({ name }) => ts.isIdentifier(name) && name.text === entry)
-    assert.ok(method?.body, `Missing MCP application entry: ${entry}`)
-    visit(method.body)
-  }
-  // History and power share native handlers with exact, templated tool names.
-  for (const [prefix, suffix] of runTemplates) {
-    for (const action of runActions) names.add(prefix + action + suffix)
-  }
-  return names
-}
-
-test('each discoverable fixed tool has an argument type and an application command route', () => {
+// R-MCP-command-routes loads the real handler index alongside this declaration check.
+test('each discoverable fixed tool has an argument type and an authorized product', () => {
   // A tool offered only without a product on a mandatory workspace grant is unreachable.
   const projects = ['independent.longform', 'independent.shortform', 'independent.screenplay', 'independent.comic',
     'independent.motion-drama', 'world-engine', 'upper.ttrpg', 'upper.character-interaction', 'upper.ai-town', 'upper.avg']
@@ -102,10 +45,6 @@ test('each discoverable fixed tool has an argument type and an application comma
   const typed = types.members.filter(ts.isPropertySignature)
     .map(({ name }) => ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : '')
   assert.deepEqual(registered.sort(), typed.sort(), 'Fixed registry and McpToolArguments differ')
-
-  // A command reference does not certify native behavior or every permission and lifecycle branch.
-  const handled = executableToolNames()
-  assert.deepEqual([...names].filter(name => !handled.has(name)), [], 'Fixed tools lack a command route')
 })
 
 test('project MCP scenarios use authored data and keep bundled packages out of the acceptance path', () => {
