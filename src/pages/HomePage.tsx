@@ -10,8 +10,9 @@ import { safeSettingsReturn } from '../components/navigation/retired-routes'
 import ExampleLibrary, { ExampleShelf, type ExampleKind } from '../components/examples/ExampleLibrary'
 import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
-import { ArrowRight, BookOpen, Clock, Compass, FolderOpen, Globe2, Library, Menu, Search, Settings, X } from 'lucide-react'
+import { ArrowRight, BookOpen, ChevronDown, Clock, Compass, FolderOpen, Globe2, Languages, Library, Menu, Search, Settings, X } from 'lucide-react'
 import { useProductNavigation } from '../components/navigation/product-navigation'
+import LanguageSelector from '../components/settings/LanguageSelector'
 import { useHomeData } from '../components/home/useHomeData'
 import { HomeBackup, HomeCover, HomeSearch, HomeTasks } from '../components/home/HomeTools'
 import { HomeResults } from '../components/home/HomeResults'
@@ -49,7 +50,18 @@ export default function HomePage(){
  return <div className={`longform-app home-app ${pageId==='today'?'home-today':''} ${menu?'home-menu-open':''}`} data-testid="home-page">
  <header className="lf-top"><button className="lf-brand" aria-label={navigationText('nav.returnHome')} onClick={()=>void open('/')}><BrandIcon/><span><strong>StoryForge</strong><small>{navigationText('nav.brandTagline')}</small></span></button><nav aria-label={navigationText('nav.productNavigation')}>{productNavigation.map(p=><Link key={p.id} to={p.path} aria-current={p.id==='home'?'page':undefined} onClick={e=>{e.preventDefault();void open(p.path)}}>{p.label}</Link>)}</nav><div className="home-top-actions"><button aria-label={sfProjectCopy3.text("/source_b441e4478e34f038682f3267")} onClick={()=>void open('/home/search')}><Search size={19}/></button><button aria-label={sfProjectCopy.text("/source_00b514c36a6c6b1ac8f6d79e")} onClick={()=>void open('/home/tasks')}><Clock size={19}/></button><button className="home-menu-button" aria-label={navigationText('nav.pageMenu')} aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button></div></header>
  {menu&&<button className="home-menu-scrim" aria-label={navigationText('nav.closePageMenu')} onClick={()=>setMenu(false)}/>}
- <aside className="lf-sidebar"><small><SfProjectMessage id="/source_8e9699a9eb12b5662bab8912" /></small><h1><SfProjectMessage3 id="/source_b29aeda4746c23f3232707d8" /></h1><p><SfProjectMessage id="/source_00cb9aa332d10e1ce4b7d65f" /></p><nav aria-label={sfProjectCopy.text("/source_7ed35d05a8e5bdaa3a2bcce0")}>{NAV.map(([id,label,Icon])=><Fragment key={id}>{id==='data'&&selected&&<><button aria-current={pageId==='detail'?'page':undefined} onClick={()=>void open(`/home/detail?work=${selected.work.id}`)}><SfProjectMessage id="/source_2674c80642ac88d35235e1dc" /></button><button aria-current={pageId==='cover'?'page':undefined} onClick={()=>void open(`/home/cover?work=${selected.work.id}`)}><SfProjectMessage id="/source_6633db7fd83cd14f2cef48ab" /></button></>}<button aria-current={pageId===id?'page':undefined} onClick={()=>void open(id==='worlds'?'/world/worlds':id==='today'?'/':`/home/${id}`)}><Icon size={18}/><span>{label}</span></button></Fragment>)}</nav><footer>{localStorage.getItem('storyforge.plugins.preview') === '1' && <button onClick={()=>void open('/workshop')}><span><SfProjectMessage3 id="/source_7e3cbdf5cd3e5879d54aad36" /></span><ArrowRight size={15}/></button>}<button onClick={()=>void open('/home/products')}><span><SfProjectMessage id="/source_0913be596ceb6625e4e8be0f" /></span><ArrowRight size={15}/></button><p><SfProjectMessage id="/source_26d6c7ace7800c7733316484" /></p></footer></aside>
+ <aside className="lf-sidebar"><small><SfProjectMessage id="/source_8e9699a9eb12b5662bab8912" /></small><h1><SfProjectMessage3 id="/source_b29aeda4746c23f3232707d8" /></h1><p><SfProjectMessage id="/source_00cb9aa332d10e1ce4b7d65f" /></p><nav aria-label={sfProjectCopy.text("/source_7ed35d05a8e5bdaa3a2bcce0")}>{NAV.map(([id,label,Icon])=><Fragment key={id}>{id==='data'&&selected&&<><button aria-current={pageId==='detail'?'page':undefined} onClick={()=>void open(`/home/detail?work=${selected.work.id}`)}><SfProjectMessage id="/source_2674c80642ac88d35235e1dc" /></button><button aria-current={pageId==='cover'?'page':undefined} onClick={()=>void open(`/home/cover?work=${selected.work.id}`)}><SfProjectMessage id="/source_6633db7fd83cd14f2cef48ab" /></button></>}<button aria-current={pageId===id?'page':undefined} onClick={()=>void open(id==='worlds'?'/world/worlds':id==='today'?'/':`/home/${id}`)}><Icon size={18}/><span>{label}</span></button></Fragment>)}</nav>
+ <footer>
+  {localStorage.getItem('storyforge.plugins.preview') === '1' && <button onClick={()=>void open('/workshop')}><span><SfProjectMessage3 id="/source_7e3cbdf5cd3e5879d54aad36" /></span><ArrowRight size={15}/></button>}
+  <button onClick={()=>void open('/home/products')}><span><SfProjectMessage id="/source_0913be596ceb6625e4e8be0f" /></span><ArrowRight size={15}/></button>
+  <p><SfProjectMessage id="/source_26d6c7ace7800c7733316484" /></p>
+  <div className="home-language">
+   <Languages size={16} aria-hidden="true" />
+   <LanguageSelector compact />
+   <ChevronDown size={14} aria-hidden="true" />
+  </div>
+ </footer>
+ </aside>
  <main className="lf-main home-main" ref={content}>{pageId!=='today'&&<div className="home-breadcrumb"><SfProjectMessage id="/source_e6e722d505c2cd2240987a79" params={{p0: (TITLES[pageId]||sfProjectCopy.text("/source_452c7b10d57a86a7b4960c44")), p1: (<span className="home-desktop-hint"><SfProjectMessage id="/source_ca5805bd3906e885756e4b60" /></span>), p2: (<span className="home-mobile-hint"><SfProjectMessage id="/source_ff22ded0bf14d06f12493761" /></span>)}} /></div>}{(error||loadError)&&<p className="home-error" role="alert">{error||loadError}</p>}
  {!data?<div className="lf-paper" role="status"><SfProjectMessage id="/source_9891e35412fab03da0366aae" /></div>:<>
  {pageId==='today'?<>
