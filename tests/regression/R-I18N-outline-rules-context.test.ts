@@ -22,7 +22,11 @@ function leaves(value: unknown): string[] {
 afterEach(() => db.close())
 it('matches seven independently executed original context formatters including every character dimension, all roles and system-fiction fields', async () => {
   await loadPlan()
-  expect(buildCharacterContext(characters)).toBe(gold.formatted.characters)
+  // The reference originally kept only the first 80 characters of the relationship.
+  const relationship = characters[1].relationships!
+  expect(relationship).toHaveLength(90)
+  expect(gold.formatted.characters).toContain(relationship.slice(0, 80))
+  expect(buildCharacterContext(characters)).toBe(gold.formatted.characters.replace(relationship.slice(0, 80), () => relationship))
   expect(buildTargetCharacterContext(characters[0])).toBe(gold.formatted.target)
   expect(buildCreativeRulesContext(rules)).toBe(gold.formatted.rules)
   expect(formatSystemFictionElementsV1(rules.systemFictionElements)).toBe(gold.formatted.elements)

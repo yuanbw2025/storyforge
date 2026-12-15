@@ -1,5 +1,4 @@
-import { ProjectCopyText } from '../../i18n/project-copy-value'
-import { preserveProjectUiMessage, renderProjectUiMessage } from '../../i18n/project-message-state'
+import { isKnownAuthorSaveFailure } from '../../i18n/author-save'
 import { getLang, useTranslation } from '../../i18n'
 import { detailUiTranslator, DetailUiErrorV1 } from '../../i18n/detail-ui-source'
 import { detailEmotionLabel, detailUiFailureText, detailUiToastFailure, detailUiText, type DetailUiFailure } from '../../i18n/detail-ui'
@@ -7,7 +6,7 @@ import MasterFailure from '../agent/MasterFailure'
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Plus, Sparkles, Wand2, AlertTriangle } from 'lucide-react'
 import { useOutlineStore } from '../../stores/outline'
-import { useDetailedOutlineStore } from '../../stores/detailed-outline'
+import { DetailedOutlineReviewError, useDetailedOutlineStore } from '../../stores/detailed-outline'
 import { useCharacterStore } from '../../stores/character'
 import { useForeshadowStore } from '../../stores/foreshadow'
 import { normalizeParsedScenes, parseEnhancedDetailResult } from '../../lib/ai/adapters/detail-scene-adapter'
@@ -368,7 +367,8 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
         previousSummary: currentDetailed.lastUsedSummary, summary: currentChapter.summary || '',
       })
     } catch (error) {
-      toast.error({ render: renderProjectUiMessage(preserveProjectUiMessage(error, error instanceof Error ? error.message : new ProjectCopyText('/source_8de8e6bf35170723cdc6a09c', '细纲复核未保存，请重新核对。'))) })
+      toast.error(detailUiToastFailure(isKnownAuthorSaveFailure(error)
+        ? error : new DetailedOutlineReviewError('reviewFailed', error)))
     }
   }, [currentDetailed, currentChapter, acknowledgeSummary, scope, toast])
 

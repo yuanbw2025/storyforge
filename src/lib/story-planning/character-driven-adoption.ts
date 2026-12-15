@@ -48,8 +48,8 @@ async function readSelectedVolumes(scope: WorkspaceScope, transaction: Transacti
  * 不绕过统一写回层，也不触碰 storyCore 或既有正文。
  */
 export async function adoptCharacterDrivenVolumes(input: AdoptionInput): Promise<CharacterDrivenAdoptionResult> {
-  const scope = await resolveScopeLike(input.scope ?? input.projectId)
   const content = captureOutlineRulesContentV1(input.locale ?? 'zh-CN')
+  const scope = await resolveScopeLike(input.scope ?? input.projectId)
   const selection = input.selection ? structuredClone(input.selection) : undefined
   const provided = input.volumes && parseCharacterDrivenPlotVolumes(input.volumes)
   const { authority } = input

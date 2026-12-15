@@ -8,5 +8,17 @@
   "errorWorkWorkspace": "L’œuvre n’appartient pas à cet espace de travail.",
   "errorWorkWorldRoot": "La racine du monde de l’œuvre n’est pas valide.",
   "errorProjectionProject": "Une projection du monde nécessite un identifiant de projet valide.",
-  "errorConfirmedWorld": "Cet espace de travail ne possède aucune identité de monde confirmée par l’auteur."
+  "errorConfirmedWorld": "Cet espace de travail ne possède aucune identité de monde confirmée par l’auteur.",
+  "errorSelectMetadata": "Sélectionnez les informations du monde à modifier",
+  "errorMetadataNotSaved": "Les informations du monde d’origine n’ont pas été enregistrées",
+  "errorActiveWorkChanged": "[works] L’œuvre active de ce monde a changé",
+  "errorWorkOutsideWorld": "[works] Cette œuvre n’appartient pas au monde actuel",
+  "errorShortProductionWrongWork": "[works] Le dossier de production de la nouvelle appartient à une autre œuvre",
+  "errorShortConversionNotSaved": "[works] La source de la conversion de la nouvelle n’a pas été enregistrée",
+  "errorWorkModeNotSaved": "[works] Le mode d’écriture de cette œuvre n’a pas été enregistré",
+  "errorWorkSettingsNotSaved": "[works] Les paramètres de l’œuvre d’origine n’ont pas été enregistrés",
+  "errorWorkSettingsReadback": "[works] Impossible de relire les paramètres de l’œuvre d’origine",
+  "errorPolicyWorkMissing": "La stratégie de fin de chapitre ne trouve pas l’œuvre actuelle.",
+  "errorPolicySave": "Impossible d’enregistrer la stratégie de fin de chapitre.",
+  "errorPolicyVerification": "Impossible de vérifier la stratégie de fin de chapitre après l’enregistrement."
 }

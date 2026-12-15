@@ -38,5 +38,10 @@
   "errorLinkZeroRows": "La mise à jour du lien n’a modifié aucune ligne. Votre saisie est conservée.",
   "errorLinkExactReadback": "La vérification exacte de l’enregistrement du lien a échoué. Votre saisie est conservée.",
   "errorLinkContentsChanged": "Le contenu du lien a changé après validation.",
-  "errorLinkUpdateReadUnconfirmed": "Le lien a été validé, mais sa relecture n’est pas confirmée. Réessayez de le lire."
+  "errorLinkUpdateReadUnconfirmed": "Le lien a été validé, mais sa relecture n’est pas confirmée. Réessayez de le lire.",
+  "errorWorkspaceChanged": "L’espace de travail du mode multi-monde a changé.",
+  "errorUnresolvedOwnership": "Impossible de vérifier à qui appartiennent certaines entrées de {table}. Aucune affectation n’a été modifiée.",
+  "errorGroupRemovalMissing": "Le groupe de mondes d’origine n’existe plus ou ne peut pas être supprimé.",
+  "errorGroupRemovalScope": "Le groupe de mondes d’origine ne fait plus partie du monde autorisé.",
+  "errorDisableUnconfirmed": "Impossible de confirmer que le mode multi-monde est désactivé dans cet espace de travail."
 }

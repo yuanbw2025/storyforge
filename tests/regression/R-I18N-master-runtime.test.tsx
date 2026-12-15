@@ -37,7 +37,7 @@ function ownText() {
   return copy.textContent ?? ''
 }
 
-it('retains the six independently captured legacy messages, Error shape and exact original guard conditions', () => {
+it('retains the six legacy messages and Error shape, and checks the exact conditions after draft access moved to the shared session', () => {
   const source = ts.createSourceFile(legacy.source, fs.readFileSync(legacy.source, 'utf8'), ts.ScriptTarget.Latest, true)
   expect(Object.isFrozen(MASTER_RUNTIME_GUARD_LEGACY_V1)).toBe(true)
   for (const guard of legacy.guards) {
@@ -53,7 +53,14 @@ it('retains the six independently captured legacy messages, Error shape and exac
       }
       ts.forEachChild(node, visit)
     }
-    visit(source); expect(conditions, kind).toEqual([guard.condition])
+    visit(source)
+    if (kind === 'candidateEditsUnconfirmed') {
+      expect(guard.condition).toBe('!visible && visibleCandidateDrafts.has(key)')
+      expect(conditions).toEqual(['!visible && readVisibleCandidateDraft(key)'])
+      expect(fs.readFileSync('src/lib/agent/master-copilot-session.ts', 'utf8')).toContain(
+        'export const readVisibleCandidateDraft = (key: string) => visibleCandidateDrafts.get(key)',
+      )
+    } else expect(conditions, kind).toEqual([guard.condition])
   }
 })
 

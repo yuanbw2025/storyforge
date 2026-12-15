@@ -42,7 +42,7 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
     setRunning(true)
     setError('')
     try {
-      const messages = prepareStyleCalibrationPreviewV1(profile, sourceText)
+      const messages = prepareStyleCalibrationPreviewV1(profile, sourceText, lang)
       const output = await runStyleCalibrationPreviewV1({ messages, projectId, config: aiConfig })
       setResultText(output.draft)
     } catch (generateError) {

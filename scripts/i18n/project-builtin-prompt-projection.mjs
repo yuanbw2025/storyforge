@@ -53,7 +53,7 @@ export const REVIEWED_BUILTIN_PROMPT_CONSUMERS={
   "src/lib/agent/world-field-template.ts": "472985ab90a1c3c3d47766384d635da07491c1273c54ed7ebb4e7b17194a2b0a",
   "src/lib/ai/prompt-engine.ts": "02d3502716857b56bc6ac0c799205e4c2be29c3e3a59516ff1840124bfe80c95",
   "src/lib/ai/prompt-parameter-labels.ts": "275d855d42b86126e7173022deafdfa854d729bfc651c250324a1dab87dbc6a0",
-  "src/components/settings/prompt/PromptManagerPanel.tsx": "ca3d69c8c9443b96e2cd4107a3cc86cd60a5277a4685c0483aa4e20cbd42d9d3"
+  "src/components/settings/prompt/PromptManagerPanel.tsx": "8240e9f33efa0fd6dbb4d5b6e032cbb3fc6befc559728bba3643fae0cb61d05a"
 }
 
 export function assertReviewedBuiltinPromptConsumers(sources){

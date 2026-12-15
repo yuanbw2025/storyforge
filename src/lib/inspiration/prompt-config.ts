@@ -75,7 +75,7 @@ export async function verifyInspirationPromptConfigV1(config: InspirationPromptC
 }
 
 export async function selectInspirationPromptTemplateV1(template: PromptTemplate): Promise<PromptTemplateSelectionV1> {
-  if (template.moduleKey !== 'inspiration.reverse' && template.moduleKey !== 'inspiration.reverse.multiworld') throw new Error('请选择当前灵感模块的模板')
+  if (template.moduleKey !== 'inspiration.reverse' && template.moduleKey !== 'inspiration.reverse.multiworld') throw new PromptUiError('selectCurrentModule')
   const frozen = await freezePromptExecutionOptionsV1({ request: createPromptExecutionRequestV1({ moduleKey: template.moduleKey }), template })
   return { template: frozen.template, templateHash: frozen.templateHash }
 }
@@ -90,7 +90,7 @@ export async function resolveInspirationPromptSelectionV1(module: InspirationPro
   const template = activeUser || defaultTemplate
   const selection = stored?.kind === 'bound' ? { template: stored.template, templateHash: stored.templateHash }
     : template ? await selectInspirationPromptTemplateV1(template) : null
-  if (!selection) throw new Error('当前模块的默认模板尚未加载，请重新读取')
+  if (!selection) throw new PromptUiError('defaultTemplateUnavailable')
   const choice: InspirationPromptChoiceV1 = stored ?? (activeUser ? { kind: 'bound', ...selection } : { kind: 'follow-default' })
   return { config, selection, choice, parameters: choice.kind === 'bound' ? choice.parameterValues ?? {} : {} }
 }

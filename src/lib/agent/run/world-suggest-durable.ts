@@ -601,21 +601,22 @@ async function assertFreshBeforeWrite(
   throw Object.assign(new WorldGenerationError(locale, 'errorSuggestStale'), { snapshot: next })
 }
 
-export async function readWorldSuggestSourceV1(scope: WorkspaceScope) {
-  const baseline = await readBaseline(scope, getLang())
+export async function readWorldSuggestSourceV1(scope: WorkspaceScope, locale: LangCode) {
+  await Promise.all([prepareBuiltinPromptLocale(locale), prepareRegisteredContextLocale(locale), prepareWorkIntentLocale(locale)])
+  const baseline = await readBaseline(scope, locale)
   return { title: baseline.work.title, worldCount: baseline.groups.length, enabled: baseline.work.multiWorldEnabled,
-    revision: await hashCanonicalValue({ baseline, template: readWorldSuggestPromptTemplateSnapshotV1() }) }
+    revision: await hashCanonicalValue({ baseline, template: readWorldSuggestPromptTemplateSnapshotV1(locale) }) }
 }
 
 export async function readWorldSuggestRunV1(scope: WorkspaceScope, runId: number) {
   const snapshot = await readAgentRunV1(scope, runId)
+  const locale = readWorldInstructionLocaleV1(snapshot, WORLD_SUGGEST_STEP_ID_V1, 'world-origin.world-suggest')
   if (snapshot.run.worldGroupId != null
     || !snapshot.contract.executionBindings?.some(binding => binding.stepId === WORLD_SUGGEST_STEP_ID_V1 && binding.skillId === 'world-origin.world-suggest')
     || !snapshot.contract.verificationPlan.some(plan => plan.verifier === WORLD_SUGGEST_VERIFIER_SET_V1)) {
-    throw new Error('世界创作任务类型或范围不匹配。')
+    throw new WorldGenerationError(locale, 'errorRunTypeOrScope')
   }
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  const locale = readWorldInstructionLocaleV1(snapshot, WORLD_SUGGEST_STEP_ID_V1, 'world-origin.world-suggest')
   const state = checkpoint ? await parseState(checkpoint.resumePayload, locale) : null
   if (state) assertCandidateTarget(scope, snapshot, state.candidate)
   return { snapshot, candidate: state?.candidate ?? null, intent: state?.intent ?? null }
@@ -846,7 +847,7 @@ export async function recoverWorldSuggestCandidateV1(input: {
   const run = await readWorldSuggestRunV1(input.scope, input.runId)
   await assertWorldGroupDecisionV1(run.snapshot, WORLD_SUGGEST_STEP_ID_V1, input.authority)
   if (!run.candidate || run.intent || run.snapshot.projection.steps[WORLD_SUGGEST_STEP_ID_V1]?.candidateHash) {
-    throw new Error('没有可恢复为待审的世界候选。')
+    throw new WorldGenerationError(readWorldInstructionLocaleV1(run.snapshot, WORLD_SUGGEST_STEP_ID_V1, 'world-origin.world-suggest'), 'errorReviewRecoveryUnavailable')
   }
   return repairCandidateEventIfNeeded(input.scope, run.snapshot, run.candidate, input.authority.assertCommitAuthority)
 }

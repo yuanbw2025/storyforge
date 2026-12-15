@@ -1,9 +1,10 @@
-import { ProjectCopyText } from '../../../i18n/project-copy-value'
-import { projectUiMessageParameter, renderProjectUiMessage } from '../../../i18n/project-message-state'
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
+import { authorSaveFailureText, isKnownAuthorSaveFailure } from '../../../i18n/author-save'
+import { promptOriginalDiagnostic } from '../../../i18n/prompt-failure'
 import { PROMPT_GENRE_LABELS } from '../../../i18n/prompt-library-labels'
 import { promptUiNotice, promptUiFailure, usePromptLibraryTranslation } from '../../../i18n/use-prompt-library'
 import { useState, useRef, useMemo } from 'react'
-import { useTranslation } from '../../../i18n'
+import { getLang, useTranslation } from '../../../i18n'
 import { builtinPromptView, resolveBuiltinPrompt } from '../../../i18n/builtin-prompts'
 import { Plus, Upload, Download, Layers, FileText, Workflow } from 'lucide-react'
 import { promptGenreSnapshot, usePromptStore } from '../../../stores/prompt'
@@ -54,10 +55,15 @@ export default function PromptManagerPanel({ project }: Props = {}) {
     try {
       await activateGenre(genreId, { expectedSnapshot: promptGenreSnapshot(templates, genrePack) })
     } catch (cause) {
-      const reason = cause instanceof Error ? projectUiMessageParameter(cause, cause.message)
-        : new ProjectCopyText('/source_fa8a660f4c4300ba6ba64168', '请核对模板列表。')
-      toast.error({ render: renderProjectUiMessage(new ProjectCopyText('/source_9b5f64955f2881f4660f8db5',
-        `题材包切换未完成。${reason}`, { p0: reason })) })
+      const known = isKnownAuthorSaveFailure(cause)
+      toast.error({
+        render: () => {
+          const locale = getLang(), copy = getProjectCopy(locale)
+          const reason = known ? authorSaveFailureText(locale, cause) : copy.text('/source_fa8a660f4c4300ba6ba64168')
+          return copy.text('/source_9b5f64955f2881f4660f8db5', { p0: reason })
+        },
+        diagnostic: known ? undefined : promptOriginalDiagnostic(cause),
+      })
     }
   }
 

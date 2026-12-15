@@ -198,7 +198,7 @@ function CultivationSystemEditor({
     stageEdit: { stageId, patch }, confirmation, ...(confirmation ? {} : { expectedStages: system.stages }),
   })
   const addStage = async () => {
-    const expectedStages = latestStages(), next = addCultivationStageV1(expectedStages)
+    const expectedStages = latestStages(), next = addCultivationStageV1(expectedStages, undefined, lang)
     await onUpdate({ stages: next.stages }, { expectedStages }); setSelectedStageId(next.stageId)
   }
   const removeStage = async (id: string) => {

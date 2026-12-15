@@ -115,5 +115,7 @@
   "worldType_parallel": "Parallelwelt",
   "worldType_ascension": "Höheres Reich oder höhere Dimension",
   "worldType_custom": "Benutzerdefiniert",
-  "errorRunInstructionBinding": "Die Bindung der Anweisungssprache dieses Laufs ist ungültig."
+  "errorRunInstructionBinding": "Die Bindung der Anweisungssprache dieses Laufs ist ungültig.",
+  "errorRunTypeOrScope": "Typ oder Geltungsbereich der Aufgabe zur Welterstellung stimmt nicht überein.",
+  "errorReviewRecoveryUnavailable": "Kein Weltentwurf kann zur Prüfung wiederhergestellt werden."
 }

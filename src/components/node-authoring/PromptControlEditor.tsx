@@ -33,8 +33,8 @@ export default function PromptControlEditor(props: { node: AuthoringNodeInstance
   return <section className="space-y-3 text-xs">
     <label className="block">{pt('searchNodePrompts')}<input aria-label={pt('searchNodePrompts')} value={query} onChange={event => setQuery(event.target.value)} className="mt-1 w-full rounded border border-border bg-bg-base p-2" /></label>
     <label className="block">{pt('promptTemplate')}<select aria-label={pt('promptTemplate')} value={value} onChange={event => {
-      const template = templates.find(item => String(item.id) === event.target.value)
-      if (template) props.onChange(bindAuthoringPromptControl(props.node.config, template))
+      const template = views.find(item => String(item.original.id) === event.target.value)?.template
+      if (template) props.onChange(bindAuthoringPromptControl({ ...props.node.config, promptLocale: lang }, template))
     }} className="mt-1 w-full rounded border border-border bg-bg-base p-2">
       <option value="">{pt('selectPrompt')}</option>
       {snapshot && !selected && <option value="snapshot">{pt('snapshotName', { name: snapshot.name })}</option>}

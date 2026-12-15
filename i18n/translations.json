@@ -840091,6 +840091,476 @@
       "\n\nmapName muss exakt {p0} entsprechen. Verwende die Insel- und Regionsnamen aus dem Quellmaterial für geografische Objekte.",
       "\n\nmapName deve corrispondere esattamente a {p0}. Usa i nomi delle isole e delle regioni del materiale di origine per gli elementi geografici.",
       "\n\nmapName debe coincidir exactamente con {p0}. Utiliza los nombres de islas y regiones del material de origen para los elementos geográficos."
+    ],
+    [
+      "domain:world-group-safety",
+      "/errorWorkspaceChanged",
+      "多世界模式的工作区已改变。",
+      "The workspace for multi-world mode has changed.",
+      "L’espace de travail du mode multi-monde a changé.",
+      "Der Arbeitsbereich für den Mehrweltenmodus hat sich geändert.",
+      "L’area di lavoro della modalità con più mondi è cambiata.",
+      "El espacio de trabajo del modo de varios mundos ha cambiado."
+    ],
+    [
+      "domain:world-group-safety",
+      "/errorUnresolvedOwnership",
+      "有未能确认归属的 {table} 记录；未调整任何归属。",
+      "Ownership of some records in {table} could not be verified. No assignments were changed.",
+      "Impossible de vérifier à qui appartiennent certaines entrées de {table}. Aucune affectation n’a été modifiée.",
+      "Die Zuordnung einiger Einträge in {table} konnte nicht überprüft werden. Es wurden keine Zuordnungen geändert.",
+      "Non è stato possibile verificare l’appartenenza di alcuni record di {table}. Nessuna assegnazione è stata modificata.",
+      "No se pudo verificar la pertenencia de algunos registros de {table}. No se ha cambiado ninguna asignación."
+    ],
+    [
+      "domain:world-group-safety",
+      "/errorGroupRemovalMissing",
+      "原世界分组不存在或不能删除。",
+      "The original world group no longer exists or cannot be deleted.",
+      "Le groupe de mondes d’origine n’existe plus ou ne peut pas être supprimé.",
+      "Die ursprüngliche Weltengruppe existiert nicht mehr oder kann nicht gelöscht werden.",
+      "Il gruppo di mondi originale non esiste più o non può essere eliminato.",
+      "El grupo de mundos original ya no existe o no se puede eliminar."
+    ],
+    [
+      "domain:world-group-safety",
+      "/errorGroupRemovalScope",
+      "原世界分组已不属于授权世界。",
+      "The original world group no longer belongs to the authorized world.",
+      "Le groupe de mondes d’origine ne fait plus partie du monde autorisé.",
+      "Die ursprüngliche Weltengruppe gehört nicht mehr zur autorisierten Welt.",
+      "Il gruppo di mondi originale non appartiene più al mondo autorizzato.",
+      "El grupo de mundos original ya no pertenece al mundo autorizado."
+    ],
+    [
+      "domain:world-group-safety",
+      "/errorDisableUnconfirmed",
+      "未能核实工作区已关闭多世界模式。",
+      "Could not confirm that multi-world mode is disabled in this workspace.",
+      "Impossible de confirmer que le mode multi-monde est désactivé dans cet espace de travail.",
+      "Es konnte nicht bestätigt werden, dass der Mehrweltenmodus in diesem Arbeitsbereich deaktiviert ist.",
+      "Non è stato possibile verificare che la modalità con più mondi sia disattivata in questa area di lavoro.",
+      "No se pudo confirmar que el modo de varios mundos esté desactivado en este espacio de trabajo."
+    ],
+    [
+      "domain:world-generation",
+      "/errorRunTypeOrScope",
+      "世界创作任务类型或范围不匹配。",
+      "The world creation task has a different type or scope.",
+      "Le type ou le périmètre de la tâche de création du monde ne correspond pas.",
+      "Typ oder Geltungsbereich der Aufgabe zur Welterstellung stimmt nicht überein.",
+      "Il tipo o l’ambito dell’attività di creazione del mondo non corrisponde.",
+      "El tipo o el ámbito de la tarea de creación del mundo no coincide."
+    ],
+    [
+      "domain:world-generation",
+      "/errorReviewRecoveryUnavailable",
+      "没有可恢复为待审的世界候选。",
+      "No world candidate can be restored for review.",
+      "Aucune proposition de monde ne peut être restaurée pour examen.",
+      "Kein Weltentwurf kann zur Prüfung wiederhergestellt werden.",
+      "Nessuna proposta di mondo può essere ripristinata per la revisione.",
+      "No hay ninguna propuesta de mundo que se pueda recuperar para su revisión."
+    ],
+    [
+      "domain:workspace-safety",
+      "/errorSelectMetadata",
+      "请选择需要修改的世界信息",
+      "Select the world details you want to change",
+      "Sélectionnez les informations du monde à modifier",
+      "Wählen Sie die Weltdaten aus, die Sie ändern möchten",
+      "Scegli i dati del mondo da modificare",
+      "Selecciona los datos del mundo que quieras modificar"
+    ],
+    [
+      "domain:workspace-safety",
+      "/errorMetadataNotSaved",
+      "原世界信息未保存",
+      "The original world details were not saved",
+      "Les informations du monde d’origine n’ont pas été enregistrées",
+      "Die Daten der ursprünglichen Welt wurden nicht gespeichert",
+      "I dati del mondo originale non sono stati salvati",
+      "No se guardaron los datos del mundo original"
+    ],
+    [
+      "domain:workspace-safety",
+      "/errorActiveWorkChanged",
+      "[works] 当前世界的活动作品已变更",
+      "[works] The active work in this world has changed",
+      "[works] L’œuvre active de ce monde a changé",
+      "[works] Das aktive Werk dieser Welt hat sich geändert",
+      "[works] L’opera attiva di questo mondo è cambiata",
+      "[works] La obra activa de este mundo ha cambiado"
+    ],
+    [
+      "domain:workspace-safety",
+      "/errorWorkOutsideWorld",
+      "[works] 作品不属于当前世界",
+      "[works] This work does not belong to the current world",
+      "[works] Cette œuvre n’appartient pas au monde actuel",
+      "[works] Dieses Werk gehört nicht zur aktuellen Welt",
+      "[works] Quest’opera non appartiene al mondo attuale",
+      "[works] Esta obra no pertenece al mundo actual"
+    ],
+    [
+      "domain:workspace-safety",
+      "/errorShortProductionWrongWork",
+      "[works] 短篇生产记录不属于该作品",
+      "[works] The short story production record belongs to a different work",
+      "[works] Le dossier de production de la nouvelle appartient à une autre œuvre",
+      "[works] Der Produktionseintrag für die Kurzgeschichte gehört zu einem anderen Werk",
+      "[works] Il record di produzione del racconto appartiene a un’altra opera",
+      "[works] El registro de producción del relato pertenece a otra obra"
+    ],
+    [
+      "domain:workspace-safety",
+      "/errorShortConversionNotSaved",
+      "[works] 短篇转换来源未保存",
+      "[works] The source for the short story conversion was not saved",
+      "[works] La source de la conversion de la nouvelle n’a pas été enregistrée",
+      "[works] Die Quelle für die Umwandlung der Kurzgeschichte wurde nicht gespeichert",
+      "[works] La fonte per la conversione del racconto non è stata salvata",
+      "[works] No se guardó la fuente de la conversión del relato"
+    ],
+    [
+      "domain:workspace-safety",
+      "/errorWorkModeNotSaved",
+      "[works] 作品创作模式未保存",
+      "[works] The writing mode for this work was not saved",
+      "[works] Le mode d’écriture de cette œuvre n’a pas été enregistré",
+      "[works] Der Schreibmodus für dieses Werk wurde nicht gespeichert",
+      "[works] La modalità di scrittura dell’opera non è stata salvata",
+      "[works] No se guardó el modo de escritura de esta obra"
+    ],
+    [
+      "domain:workspace-safety",
+      "/errorWorkSettingsNotSaved",
+      "[works] 原作品设置未保存",
+      "[works] The settings for the original work were not saved",
+      "[works] Les paramètres de l’œuvre d’origine n’ont pas été enregistrés",
+      "[works] Die Einstellungen für das ursprüngliche Werk wurden nicht gespeichert",
+      "[works] Le impostazioni dell’opera originale non sono state salvate",
+      "[works] No se guardó la configuración de la obra original"
+    ],
+    [
+      "domain:workspace-safety",
+      "/errorWorkSettingsReadback",
+      "[works] 无法回读原作品设置",
+      "[works] Could not read back the settings for the original work",
+      "[works] Impossible de relire les paramètres de l’œuvre d’origine",
+      "[works] Die Einstellungen für das ursprüngliche Werk konnten nicht erneut gelesen werden",
+      "[works] Impossibile rileggere le impostazioni dell’opera originale",
+      "[works] No se pudo volver a leer la configuración de la obra original"
+    ],
+    [
+      "domain:workspace-safety",
+      "/errorPolicyWorkMissing",
+      "章后策略找不到当前作品。",
+      "The post-chapter policy could not find the current work.",
+      "La stratégie de fin de chapitre ne trouve pas l’œuvre actuelle.",
+      "Die Richtlinie für den Kapitelabschluss konnte das aktuelle Werk nicht finden.",
+      "Il criterio di fine capitolo non ha trovato l’opera attuale.",
+      "La política de fin de capítulo no ha encontrado la obra actual."
+    ],
+    [
+      "domain:workspace-safety",
+      "/errorPolicySave",
+      "章后策略未能保存。",
+      "Could not save the post-chapter policy.",
+      "Impossible d’enregistrer la stratégie de fin de chapitre.",
+      "Die Richtlinie für den Kapitelabschluss konnte nicht gespeichert werden.",
+      "Impossibile salvare il criterio di fine capitolo.",
+      "No se pudo guardar la política de fin de capítulo."
+    ],
+    [
+      "domain:workspace-safety",
+      "/errorPolicyVerification",
+      "章后策略保存后未能核对。",
+      "Could not verify the post-chapter policy after saving it.",
+      "Impossible de vérifier la stratégie de fin de chapitre après l’enregistrement.",
+      "Die Richtlinie für den Kapitelabschluss konnte nach dem Speichern nicht überprüft werden.",
+      "Impossibile verificare il criterio di fine capitolo dopo il salvataggio.",
+      "No se pudo verificar la política de fin de capítulo después de guardarla."
+    ],
+    [
+      "domain:project-source",
+      "/source_9ada026d68ba2aa84aefa54e",
+      "{p0} · 条目定稿",
+      "{p0} · Final entry",
+      "{p0} · Texte définitif de l’entrée",
+      "{p0} · Endfassung des Eintrags",
+      "{p0} · Testo definitivo della voce",
+      "{p0} · Versión final de la entrada"
+    ],
+    [
+      "domain:project-source",
+      "/source_ac7469c8dcb7a60b512a1e21",
+      "{p0} · 概念备注",
+      "{p0} · Concept notes",
+      "{p0} · Notes de conception",
+      "{p0} · Konzeptnotizen",
+      "{p0} · Note sul concetto",
+      "{p0} · Notas sobre el concepto"
+    ],
+    [
+      "domain:project-source",
+      "/source_edbb8c9f585bc593b1eb48b9",
+      "{p0} · 事件描述",
+      "{p0} · Event description",
+      "{p0} · Description de l’événement",
+      "{p0} · Ereignisbeschreibung",
+      "{p0} · Descrizione dell’evento",
+      "{p0} · Descripción del acontecimiento"
+    ],
+    [
+      "domain:project-source",
+      "/source_02d743b18fffea09abcdb6cc",
+      "{p0} · 影响",
+      "{p0} · Impact",
+      "{p0} · Répercussions",
+      "{p0} · Auswirkungen",
+      "{p0} · Impatto",
+      "{p0} · Repercusiones"
+    ],
+    [
+      "domain:project-source",
+      "/source_0e8565af7eef81d0fa3553c0",
+      "建议先下载备份。选择「不备份，继续」会按你的确认继续。关闭此窗口将取消当前操作。",
+      "We recommend downloading a backup first. Choose “Continue without a backup” to proceed. Closing this window cancels the operation.",
+      "Nous vous conseillons de télécharger une sauvegarde au préalable. Sélectionnez « Continuer sans sauvegarde » pour poursuivre. Fermer cette fenêtre annule l’opération.",
+      "Wir empfehlen, zuerst eine Sicherung herunterzuladen. Wählen Sie „Ohne Sicherung fortfahren“, um fortzufahren. Wenn Sie dieses Fenster schließen, wird der Vorgang abgebrochen.",
+      "Ti consigliamo di scaricare prima un backup. Seleziona «Continua senza backup» per procedere. Se chiudi questa finestra, l’operazione viene annullata.",
+      "Te recomendamos descargar primero una copia de seguridad. Elige «Continuar sin copia de seguridad» para seguir. Si cierras esta ventana, se cancelará la operación."
+    ],
+    [
+      "domain:project-source",
+      "/source_1752c6287d8a2ca4ea601536",
+      "不备份，继续",
+      "Continue without a backup",
+      "Continuer sans sauvegarde",
+      "Ohne Sicherung fortfahren",
+      "Continua senza backup",
+      "Continuar sin copia de seguridad"
+    ],
+    [
+      "domain:project-source",
+      "/source_b657ff50f618e7c5e1c6e2fc",
+      "不备份，继续「{p0}」？",
+      "Continue “{p0}” without a backup?",
+      "Continuer « {p0} » sans sauvegarde ?",
+      "„{p0}“ ohne Sicherung fortsetzen?",
+      "Continuare «{p0}» senza backup?",
+      "¿Continuar «{p0}» sin copia de seguridad?"
+    ],
+    [
+      "domain:project-source",
+      "/source_4df3c42048e756266038a7ef",
+      "确认后将继续此操作。取消或关闭此窗口将中止操作。",
+      "Confirm to continue. Cancel or close this window to stop the operation.",
+      "Confirmez pour poursuivre. Annulez ou fermez cette fenêtre pour interrompre l’opération.",
+      "Bestätigen Sie, um fortzufahren. Wenn Sie abbrechen oder dieses Fenster schließen, wird der Vorgang beendet.",
+      "Conferma per continuare. Annulla o chiudi questa finestra per interrompere l’operazione.",
+      "Confirma para continuar. Cancela o cierra esta ventana para detener la operación."
+    ],
+    [
+      "domain:project-source",
+      "/source_d771dafcaad4238e9d1fee30",
+      "确认后会立即下载备份，然后继续。取消后仍需明确确认不备份才会继续。",
+      "Confirm to download a backup and continue. If you cancel, you must confirm separately before continuing without a backup.",
+      "Confirmez pour télécharger une sauvegarde et poursuivre. Si vous annulez, vous devrez confirmer séparément que vous souhaitez poursuivre sans sauvegarde.",
+      "Bestätigen Sie, um eine Sicherung herunterzuladen und fortzufahren. Wenn Sie abbrechen, müssen Sie gesondert bestätigen, dass Sie ohne Sicherung fortfahren möchten.",
+      "Conferma per scaricare un backup e continuare. Se annulli, dovrai confermare separatamente di voler continuare senza backup.",
+      "Confirma para descargar una copia de seguridad y continuar. Si cancelas, tendrás que confirmar por separado que quieres continuar sin copia de seguridad."
+    ],
+    [
+      "domain:project-source",
+      "/source_13ac0a8a08b1d5807ad9ba84",
+      "所选角色不属于该次灵感反推版本。",
+      "The selected characters do not belong to this version of the inspiration analysis.",
+      "Les personnages sélectionnés n’appartiennent pas à cette version de l’analyse de l’inspiration.",
+      "Die ausgewählten Figuren gehören nicht zu dieser Version der Ideenanalyse.",
+      "I personaggi selezionati non appartengono a questa versione dell’analisi dell’ispirazione.",
+      "Los personajes seleccionados no pertenecen a esta versión del análisis de la inspiración."
+    ],
+    [
+      "domain:project-source",
+      "/source_28a2fb9c962d7bcc2fb514ca",
+      "请选择要采纳的世界观、故事核心或角色。",
+      "Select the worldbuilding, story core or characters to apply.",
+      "Sélectionnez l’univers, le cœur de l’histoire ou les personnages à intégrer.",
+      "Wählen Sie die Weltbeschreibung, den Erzählkern oder die Figuren aus, die Sie übernehmen möchten.",
+      "Seleziona l’ambientazione, il nucleo della storia o i personaggi da integrare.",
+      "Selecciona la ambientación, el núcleo de la historia o los personajes que quieras incorporar."
+    ],
+    [
+      "domain:project-source",
+      "/source_873c67c4c435ce3dcf8326b9",
+      "请核对原生多世界方案的世界名称及主世界身份。",
+      "Check the world names and which world is primary in the original multi-world plan.",
+      "Vérifiez les noms des mondes et le monde désigné comme principal dans le plan multimonde d’origine.",
+      "Prüfen Sie die Weltnamen und die Festlegung der Hauptwelt im ursprünglichen Mehrweltenplan.",
+      "Verifica i nomi dei mondi e il mondo impostato come principale nel piano originale con più mondi.",
+      "Revisa los nombres de los mundos y cuál es el principal en el plan original de varios mundos."
+    ],
+    [
+      "domain:project-source",
+      "/source_053e76212d724e89ecfcb8f1",
+      "有角色缺少已选的归属世界，请先修订原方案。",
+      "Some characters have no selected home world. Revise the original plan first.",
+      "Certains personnages n’ont pas de monde d’origine sélectionné. Révisez d’abord le plan initial.",
+      "Für einige Figuren wurde keine Heimatwelt ausgewählt. Überarbeiten Sie zuerst den ursprünglichen Plan.",
+      "Per alcuni personaggi non è stato selezionato un mondo di origine. Modifica prima il piano originale.",
+      "Algunos personajes no tienen un mundo de origen seleccionado. Modifica primero el plan original."
+    ],
+    [
+      "domain:project-source",
+      "/source_6ba98a595408ea24dd30864a",
+      "当前打开的作品已变化，请重新核对。",
+      "The open work has changed. Review it again.",
+      "L’œuvre ouverte a changé. Vérifiez-la à nouveau.",
+      "Das geöffnete Werk hat sich geändert. Bitte erneut prüfen.",
+      "L’opera aperta è cambiata. Verificala di nuovo.",
+      "La obra abierta ha cambiado. Vuelve a revisarla."
+    ],
+    [
+      "domain:project-source",
+      "/source_ae396bf9f8450ef967b30c26",
+      "作品当前的多世界开关已发生变化，请重新核对。",
+      "The multi-world setting for this work has changed. Review it again.",
+      "Le paramètre multimonde de cette œuvre a changé. Vérifiez-le à nouveau.",
+      "Die Mehrwelten-Einstellung für dieses Werk hat sich geändert. Bitte erneut prüfen.",
+      "L’impostazione per più mondi di quest’opera è cambiata. Verificala di nuovo.",
+      "El ajuste de varios mundos de esta obra ha cambiado. Vuelve a revisarlo."
+    ],
+    [
+      "domain:project-source",
+      "/source_5fdfa8dee39957a6ba773f48",
+      "灵感结果无法保存为原生正式设定。",
+      "The inspiration results could not be saved as confirmed settings in this work.",
+      "Les résultats de l’analyse de l’inspiration n’ont pas pu être enregistrés comme éléments confirmés de cette œuvre.",
+      "Die Ergebnisse der Ideenanalyse konnten nicht als bestätigte Festlegungen für dieses Werk gespeichert werden.",
+      "Non è stato possibile salvare i risultati dell’analisi dell’ispirazione come elementi confermati dell’opera.",
+      "No se pudieron guardar los resultados del análisis de la inspiración como elementos confirmados de esta obra."
+    ],
+    [
+      "domain:project-source",
+      "/source_e54f22af4be281732740a751",
+      "上次云备份还待核对。可在 StoryForge MCP 查询原操作。",
+      "The previous cloud backup is still unverified. Check the original operation in StoryForge MCP.",
+      "La sauvegarde en ligne précédente reste à vérifier. Consultez l’opération d’origine dans StoryForge MCP.",
+      "Die letzte Cloud-Sicherung ist noch nicht geprüft. Sehen Sie sich den ursprünglichen Vorgang in StoryForge MCP an.",
+      "Il backup precedente nel cloud è ancora da verificare. Consulta l’operazione originale in StoryForge MCP.",
+      "La copia de seguridad anterior en la nube sigue pendiente de verificación. Consulta la operación original en StoryForge MCP."
+    ],
+    [
+      "domain:project-source",
+      "/source_f60a6575cc14f852bb8127e8",
+      "GitHub 连接已改变，未上传云备份。",
+      "The GitHub connection changed. The cloud backup was not uploaded.",
+      "La connexion GitHub a changé. La sauvegarde n’a pas été envoyée dans le cloud.",
+      "Die GitHub-Verbindung hat sich geändert. Die Cloud-Sicherung wurde nicht hochgeladen.",
+      "La connessione a GitHub è cambiata. Il backup non è stato caricato nel cloud.",
+      "La conexión a GitHub ha cambiado. No se ha subido la copia de seguridad a la nube."
+    ],
+    [
+      "domain:project-source",
+      "/source_c03b2ee9bfd43274223c087f",
+      "GitHub 拒绝了云备份上传（{p0}）。",
+      "GitHub rejected the cloud backup upload ({p0}).",
+      "GitHub a refusé l’envoi de la sauvegarde en ligne ({p0}).",
+      "GitHub hat den Upload der Cloud-Sicherung abgelehnt ({p0}).",
+      "GitHub ha rifiutato il caricamento del backup nel cloud ({p0}).",
+      "GitHub rechazó la subida de la copia de seguridad a la nube ({p0})."
+    ],
+    [
+      "domain:project-source",
+      "/source_f5986fcca833cdbdd543cdf2",
+      "当前章纲没有可编辑的场景。",
+      "This chapter outline has no editable scenes.",
+      "Ce plan de chapitre ne contient aucune scène modifiable.",
+      "Diese Kapitelgliederung enthält keine bearbeitbaren Szenen.",
+      "La scaletta di questo capitolo non contiene scene modificabili.",
+      "El esquema de este capítulo no contiene escenas editables."
+    ],
+    [
+      "domain:project-source",
+      "/source_32a58e3100e3a44aa18d7938",
+      "章纲或细纲已变化，请重新核对当前摘要。",
+      "The chapter outline or detailed outline changed. Check the current summary again.",
+      "Le plan du chapitre ou le plan détaillé a changé. Vérifiez à nouveau le résumé actuel.",
+      "Die Kapitelgliederung oder die Feingliederung hat sich geändert. Prüfen Sie die aktuelle Zusammenfassung erneut.",
+      "La scaletta del capitolo o quella dettagliata è cambiata. Ricontrolla il riepilogo attuale.",
+      "Ha cambiado el esquema del capítulo o el esquema detallado. Vuelve a revisar el resumen actual."
+    ],
+    [
+      "domain:project-source",
+      "/source_bef8a68b27e768ac8ba6eeaa",
+      "无法核对保存后的细纲。",
+      "Could not verify the saved detailed outline.",
+      "Impossible de vérifier le plan détaillé enregistré.",
+      "Die gespeicherte Feingliederung konnte nicht überprüft werden.",
+      "Impossibile verificare la scaletta dettagliata salvata.",
+      "No se pudo verificar el esquema detallado guardado."
+    ],
+    [
+      "domain:project-source",
+      "/source_06d9dffaba67a8eb9a2c6e53",
+      "当前要求与选定章节《{p0}》不一致。",
+      "The current request does not match the selected chapter “{p0}”.",
+      "La demande actuelle ne correspond pas au chapitre sélectionné « {p0} ».",
+      "Die aktuelle Anweisung passt nicht zum ausgewählten Kapitel „{p0}“.",
+      "La richiesta attuale non corrisponde al capitolo selezionato «{p0}».",
+      "La solicitud actual no coincide con el capítulo seleccionado «{p0}»."
+    ],
+    [
+      "domain:project-source",
+      "/source_b9ae7b58fdfdaefbbe63c0e0",
+      "未能回读原作品章纲下的正文。",
+      "Could not read back the text for this chapter outline in the original work.",
+      "Impossible de relire le texte associé à ce plan de chapitre dans l’œuvre d’origine.",
+      "Der Text zum Kapitelentwurf im ursprünglichen Werk konnte nicht erneut gelesen werden.",
+      "Impossibile rileggere il testo associato alla scaletta di questo capitolo nell’opera originale.",
+      "No se pudo volver a leer el texto asociado al esquema de este capítulo en la obra original."
+    ],
+    [
+      "domain:project-source",
+      "/source_046b1cf6ebc8a8c58df78f80",
+      "授权的正文节点需要可核验的模型连接。",
+      "Running an authorized prose node requires a verifiable connection to the model.",
+      "L’exécution d’un nœud de rédaction autorisé nécessite une connexion vérifiable au modèle.",
+      "Zum Ausführen eines autorisierten Textknotens ist eine überprüfbare Verbindung zum Modell erforderlich.",
+      "Per eseguire un nodo di scrittura autorizzato occorre una connessione verificabile al modello.",
+      "Para ejecutar un nodo de redacción autorizado se necesita una conexión verificable con el modelo."
+    ],
+    [
+      "domain:project-source",
+      "/source_b3c66868d61a44993e0465b0",
+      "上次模型请求的结果未知，无法重发。请先检查已保存的进度。",
+      "The outcome of the last model request is unknown, so it cannot be resent. Check your saved progress first.",
+      "Le résultat de la dernière requête au modèle est inconnu. Impossible de la renvoyer. Vérifiez d’abord votre progression enregistrée.",
+      "Das Ergebnis der letzten Modellanfrage ist unbekannt. Sie kann daher nicht erneut gesendet werden. Prüfen Sie zuerst den gespeicherten Fortschritt.",
+      "L’esito dell’ultima richiesta al modello è sconosciuto, quindi non è possibile inviarla di nuovo. Controlla prima i progressi salvati.",
+      "Se desconoce el resultado de la última solicitud al modelo, por lo que no se puede reenviar. Revisa primero el progreso guardado."
+    ],
+    [
+      "domain:project-source",
+      "/source_99a5ba6b3ca8880d6630b05e",
+      "已写入章节，请先恢复原采纳回执。",
+      "The chapters have already been saved. Restore the original acceptance receipt first.",
+      "Les chapitres ont déjà été enregistrés. Restaurez d’abord le reçu d’acceptation initial.",
+      "Die Kapitel wurden bereits gespeichert. Stellen Sie zuerst den ursprünglichen Übernahmebeleg wieder her.",
+      "I capitoli sono già stati salvati. Ripristina prima la ricevuta di accettazione originale.",
+      "Los capítulos ya se han guardado. Primero recupera el comprobante de aceptación original."
+    ],
+    [
+      "domain:project-source",
+      "/source_4853b512a0fb72f377afd51e",
+      "剧情走向已变化，请重新核对。",
+      "The plot direction has changed. Review it again.",
+      "L’orientation de l’intrigue a changé. Vérifiez-la à nouveau.",
+      "Der Handlungsverlauf hat sich geändert. Prüfen Sie ihn erneut.",
+      "Lo sviluppo della trama è cambiato. Controllalo di nuovo.",
+      "El rumbo de la trama ha cambiado. Revísalo de nuevo."
     ]
   ]
 }

@@ -115,5 +115,7 @@
   "worldType_parallel": "Mundo paralelo",
   "worldType_ascension": "Reino o dimensión superior",
   "worldType_custom": "Personalizado",
-  "errorRunInstructionBinding": "El vínculo del idioma de las instrucciones de esta ejecución no es válido."
+  "errorRunInstructionBinding": "El vínculo del idioma de las instrucciones de esta ejecución no es válido.",
+  "errorRunTypeOrScope": "El tipo o el ámbito de la tarea de creación del mundo no coincide.",
+  "errorReviewRecoveryUnavailable": "No hay ninguna propuesta de mundo que se pueda recuperar para su revisión."
 }

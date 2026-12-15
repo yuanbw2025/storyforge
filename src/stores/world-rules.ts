@@ -107,7 +107,7 @@ interface WorldRulesState {
 
 async function editWorldRulesDraft(change: WorldRulesChangeV1, newNodeId?: string) {
   const { profile, loadedScope, _persist } = useWorldRulesStore.getState()
-  if (!profile) throw new Error('规则尚未加载，输入未保存。')
+  if (!profile) throw new WorldRulesGuardErrorV1('errorNotLoaded')
   const next = { ...profile, ...applyWorldRulesChangeV1(profile, change, newNodeId) }
   useWorldRulesStore.setState({ profile: next, dirty: true })
   await _persist(next, loadedScope)

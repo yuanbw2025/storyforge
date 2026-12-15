@@ -32,9 +32,17 @@ export interface HistoryKeywordDraftAuthorityV1 {
   operationFingerprint: string
 }
 
-export class HistoryKeywordDraftConflictV1 extends Error {
-  constructor(readonly reason: 'revision' | 'same-name' | 'identity' | 'formal-edit', message: string) {
-    super(message)
+type HistoryDraftConflict =
+  | [reason: 'revision', kind: 'draftConcurrentUpdate' | 'draftCreationChanged']
+  | [reason: 'same-name', kind: 'draftCreationDuplicateName']
+  | [reason: 'identity', kind: 'draftCreationOwner']
+  | [reason: 'formal-edit', kind: 'draftCreationAlreadySaved']
+
+export class HistoryKeywordDraftConflictV1 extends HistoryGuardErrorV1 {
+  readonly reason: HistoryDraftConflict[0]
+  constructor(...[reason, kind]: HistoryDraftConflict) {
+    super(kind)
+    this.reason = reason
   }
 }
 
@@ -132,7 +140,7 @@ export async function saveHistoryKeywordDraftsV1(input: HistoryKeywordDraftScope
     await input.authority?.assertCommitAuthority(transaction)
     let conversation = await channel(origin)
     const previous = lastState(conversation ? await readAgentEvents(conversation.id!, origin.scope) : [])
-    if (previous.revision !== expected) throw new HistoryKeywordDraftConflictV1('revision', '关键词草稿已在其他窗口更新；当前输入保留，请重新对照。')
+    if (previous.revision !== expected) throw new HistoryKeywordDraftConflictV1('revision', 'draftConcurrentUpdate')
     if (JSON.stringify(previous.value) === JSON.stringify(value)) return previous
     conversation ??= await getOrCreateAgentConversation({ projectId: origin.scope.projectId, scope: origin.scope, worldGroupId: origin.worldGroupId, purpose: PURPOSE, title: '历史关键词待处理草稿' })
     const event = await appendAgentEvent({ projectId: origin.scope.projectId, scope: origin.scope, conversationId: conversation.id!, kind: 'message', role: 'user',

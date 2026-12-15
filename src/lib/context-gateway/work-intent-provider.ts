@@ -8,7 +8,7 @@ import type { ContextResourceProviderV1, ContextResourceDescriptorV1, ContextSou
 import type { Work } from '../types'
 import type { LangCode } from '../../i18n/catalog'
 import { RegisteredContextError } from '../../i18n/registered-context-error'
-import { prepareRegisteredContextLocale, registeredContextTranslator } from '../../i18n/registered-context'
+import { prepareRegisteredContextLocale, registeredContextTranslator } from '../../i18n/registered-context-service'
 import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
 import { buildWorkIntentText, prepareWorkIntentLocale, workIntentTranslator, WORK_INTENT_PRESENTATION_VERSION } from '../../i18n/work-intent'
 import { prepareCanonContextLocale } from '../../i18n/canon-context'

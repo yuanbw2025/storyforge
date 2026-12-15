@@ -74,6 +74,9 @@ export function useInspirationPromptConfig(project: Project, module: Inspiration
     setFailure(undefined)
     void (async () => {
       const { config, selection, choice, parameters } = await resolveInspirationPromptSelectionV1(module, templates, row?.promptConfig)
+      // Establish the built-in identity for synchronous language switches.
+      // Keep the stored selection hash as the reference for text overrides.
+      await localizeInspirationPromptSelectionV1(selection, lang)
       const draft = readTextDraft(draftKey, module)
       if (!active || !live() || session.writes) return
       session.cursor = row ? { id: row.id, promptConfig: row.promptConfig } : null

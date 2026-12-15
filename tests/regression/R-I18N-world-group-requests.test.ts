@@ -36,8 +36,51 @@ function parse(item: typeof gold.errors[number], locale?: typeof SUPPORTED_LOCAL
 it.each(gold.requests)('$kind/$mode keeps the exact independently executed original complete request and hash', item => {
   for (const messages of [request(item), request(item, 'zh-CN')]) { expect(messages).toEqual(item.messages); expect(createHash('sha256').update(JSON.stringify(messages)).digest('hex')).toBe(item.sha256) }
 })
-it.each(gold.errors)('$id retains original parser rejection and complete default Chinese message', item => {
-  expect(() => parse(item)).toThrow(item.message); expect(() => parse(item, 'zh-CN')).toThrow(item.message)
+// eb9cd8abc removed the legacy upper bounds on these nine prose fields.
+// Keep the original capture immutable and pin both sides of the message change.
+const suggestionTextFields = [
+  ['description', '描述', 2000, 'errorSuggestDescription'],
+  ['entryCondition', '进入条件', 1000, 'errorSuggestEntry'],
+  ['powerRestriction', '能力限制', 1000, 'errorSuggestPower'],
+] as const
+const minimumOnly = new Map<string, { original: string; current: string }>()
+for (const [field, label, limit] of suggestionTextFields) {
+  minimumOnly.set('suggest-empty-' + field, {
+    original: '世界建议候选“Original world”的' + label + '必须为 2-' + limit + ' 字符。',
+    current: '世界建议候选“Original world”的' + label + '必须至少为 2 字符。',
+  })
+}
+for (const field of api.WORLDVIEW_EXPAND_FIELDS_V1) {
+  minimumOnly.set('expand-empty-' + field, {
+    original: '世界扩写候选 ' + field + ' 必须是 2-30000 字符的非空文本。',
+    current: '世界扩写候选 ' + field + ' 必须是至少 2 字符的非空文本。',
+  })
+}
+it.each(gold.errors)('$id retains parser rejection and the exact applicable Chinese message', item => {
+  const change = minimumOnly.get(item.id)
+  if (change) expect(item.message).toBe(change.original)
+  const message = change?.current ?? item.message
+  expect(() => parse(item)).toThrow(expect.objectContaining({ message }))
+  expect(() => parse(item, 'zh-CN')).toThrow(expect.objectContaining({ message }))
+})
+it.each(SUPPORTED_LOCALES)('%s enforces the two-character minimum without truncating or rejecting longer world text', locale => {
+  const other = { ...gold.validWorld, name: 'Another world' }
+  for (const [field, , , key] of suggestionTextFields) {
+    const short = [{ ...gold.validWorld, [field]: ' X ' }, other]
+    expect(() => api.parseWorldSuggestOutputStrictV1(JSON.stringify(short), locale))
+      .toThrow(new WorldGenerationError(locale, key, { name: gold.validWorld.name }))
+  }
+  for (const field of api.WORLDVIEW_EXPAND_FIELDS_V1) {
+    const short = { ...gold.validExpand, [field]: ' X ' }
+    expect(() => api.parseWorldExpandOutputStrictV1(JSON.stringify(short), locale))
+      .toThrow(new WorldGenerationError(locale, 'errorExpandValue', { field }))
+  }
+  for (const text of ['XY', 'A'.repeat(30_001)]) {
+    const suggestion = { ...gold.validWorld, description: text, entryCondition: text, powerRestriction: text }
+    const expanded = Object.fromEntries(api.WORLDVIEW_EXPAND_FIELDS_V1.map(field => [field, text]))
+    expect(api.parseWorldSuggestOutputStrictV1(JSON.stringify([suggestion, other]), locale)).toEqual([suggestion, other])
+    expect(api.parseWorldExpandOutputStrictV1(JSON.stringify(expanded), locale)).toEqual(expanded)
+  }
 })
 it.each(SUPPORTED_LOCALES)('%s builds full/empty/snapshot requests with one explicit language and exact original parameters', async locale => {
   await changeLanguage(locale)

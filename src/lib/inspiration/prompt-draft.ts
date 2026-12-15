@@ -1,3 +1,4 @@
+import { PromptUiError } from '../../i18n/prompt-ui-error'
 import type { WorkspaceScope } from '../types/world-ownership'
 import type { InspirationPromptConfigModuleV1 } from './prompt-config'
 
@@ -26,13 +27,13 @@ export function inspirationDraftStorageKeyV1(scope: WorkspaceScope) {
 
 function readDraftEnvelope(key: string): Record<string, unknown> {
   const value: unknown = JSON.parse(localStorage.getItem(key) ?? '{}')
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('灵感草稿无法完整读取，原数据保留')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new PromptUiError('draftEnvelopeInvalid')
   return value as Record<string, unknown>
 }
 
 function draftMap(envelope: Record<string, unknown>): Record<string, unknown> {
   const value = envelope.promptDrafts ?? {}
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('灵感模板草稿无法完整读取，原数据保留')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new PromptUiError('promptDraftInvalid')
   return value as Record<string, unknown>
 }
 
@@ -42,7 +43,7 @@ export function readInspirationPromptTextDraftV1(key: string, module: Inspiratio
   const draft = value as InspirationPromptTextDraftV1
   if (!draft || typeof draft.baseTemplateHash !== 'string'
     || (draft.system !== null && typeof draft.system !== 'string')
-    || (draft.user !== null && typeof draft.user !== 'string')) throw new Error('灵感模板草稿无法完整读取，原数据保留')
+    || (draft.user !== null && typeof draft.user !== 'string')) throw new PromptUiError('promptDraftInvalid')
   return draft
 }
 
@@ -50,7 +51,7 @@ export function planInspirationPromptTextDraftV1(current: InspirationPromptTextD
   change: InspirationPromptTextDraftChangeV1): InspirationPromptTextDraftV1 | null {
   if (change.kind === 'clear') return null
   if (change.kind === 'reuse') return current ? { ...current, baseTemplateHash } : null
-  if (current && current.baseTemplateHash !== baseTemplateHash) throw new Error('请先处理未应用的模板文字草稿')
+  if (current && current.baseTemplateHash !== baseTemplateHash) throw new PromptUiError('unappliedDraft')
   return { baseTemplateHash, system: null, user: null, ...current, ...change.fields }
 }
 

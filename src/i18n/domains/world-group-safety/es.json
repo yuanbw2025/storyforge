@@ -38,5 +38,10 @@
   "errorLinkZeroRows": "La actualización del enlace ha modificado 0 filas. La entrada se conserva.",
   "errorLinkExactReadback": "Ha fallado la verificación exacta del guardado del enlace. La entrada se conserva.",
   "errorLinkContentsChanged": "El contenido del enlace ha cambiado tras la confirmación.",
-  "errorLinkUpdateReadUnconfirmed": "El enlace se ha confirmado, pero no se ha verificado su lectura. Vuelve a leerlo."
+  "errorLinkUpdateReadUnconfirmed": "El enlace se ha confirmado, pero no se ha verificado su lectura. Vuelve a leerlo.",
+  "errorWorkspaceChanged": "El espacio de trabajo del modo de varios mundos ha cambiado.",
+  "errorUnresolvedOwnership": "No se pudo verificar la pertenencia de algunos registros de {table}. No se ha cambiado ninguna asignación.",
+  "errorGroupRemovalMissing": "El grupo de mundos original ya no existe o no se puede eliminar.",
+  "errorGroupRemovalScope": "El grupo de mundos original ya no pertenece al mundo autorizado.",
+  "errorDisableUnconfirmed": "No se pudo confirmar que el modo de varios mundos esté desactivado en este espacio de trabajo."
 }

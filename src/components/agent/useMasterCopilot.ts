@@ -447,14 +447,14 @@ export function useMasterCopilot(input: {
       const teamBudget = new AgentTeamBudgetTracker('service-capacity')
       let reviewedPlan = options?.confirmedPlan
       if (!reviewedPlan) {
-        const drafted = await planMasterConversationTurnV1(target, { request, budget: teamBudget, signal: controller.signal,
+        const drafted = await planMasterConversationTurnV1(target, { request, instructionLocale, budget: teamBudget, signal: controller.signal,
           pinnedTask: options?.pinnedTask, planningOnly: options?.planningOnly, freeDiscussion: options?.freeDiscussion,
           discussionSource: options?.discussionSource, readOnlyDiscussion: options?.planningOnly && pendingCandidates.length > 0 })
         if (drafted.published) return
         reviewedPlan = drafted.plan
       }
       if (controller.signal.aborted) throw new DOMException(getProjectCopy(instructionLocale).text('/source_6e2635c2cec9a202b43db317'), 'AbortError')
-      const plan = await prepareMasterConversationExecutionV1(target, reviewedPlan, { confirmed: !!options?.confirmedPlan,
+      const plan = await prepareMasterConversationExecutionV1(target, reviewedPlan, { confirmed: !!options?.confirmedPlan, instructionLocale,
         planStartMessage: getProjectCopy(instructionLocale).text('/source_34c1a6a760229148ad40bea3') })
       await reload(conversationId)
 
@@ -977,7 +977,7 @@ export function useMasterCopilot(input: {
         conversationId,
         kind: 'message',
         role: 'assistant',
-        ...ownedMasterMessageV1(messageLocale, [{ key: 'systemRunIncomplete', params: { diagnostic: failure.message } }], failure.payload),
+        ...ownedMasterMessageV1(messageLocale, [{ key: 'systemRunIncomplete', params: { diagnostic: error instanceof MasterUIErrorV1 ? error.message : failure.message } }], failure.payload),
         scope: workspaceScope,
       })
       return false

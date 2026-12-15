@@ -22,6 +22,7 @@
  */
 
 import { getLang } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { displayBackupSafety, type BackupSafetyKey } from '../../i18n/backup-safety'
 import type { MessageParams } from '../../i18n/types'
 
@@ -181,15 +182,23 @@ async function promptUserChoiceFallback(options: RequireBackupOptions): Promise<
 
   const wantBackup = await confirmFallback({
     title: () => text('backupQuestion'),
-    message: () => text('backupNativeHelp'),
+    message: () => options.allowWithoutBackup
+      ? getProjectCopy().text('/source_d771dafcaad4238e9d1fee30')
+      : text('backupNativeHelp'),
     confirmText: () => text('backupNow'),
   })
 
   if (wantBackup) return 'proceed-backup-now'
   const alreadyBackedUp = await confirmFallback({
-    title: options.allowWithoutBackup ? `不备份，继续「${options.operation}」？` : () => text('alreadyTitle', { operation: resolveBackupText(options.operation)! }),
-    message: options.allowWithoutBackup ? '确认后将继续此操作。取消或关闭此窗口将中止操作。' : () => text('alreadyHelp'),
-    confirmText: options.allowWithoutBackup ? '不备份，继续' : options.confirmLabel ?? (() => text('backedUpContinue')),
+    title: () => options.allowWithoutBackup
+      ? getProjectCopy().text('/source_b657ff50f618e7c5e1c6e2fc', { p0: resolveBackupText(options.operation)! })
+      : text('alreadyTitle', { operation: resolveBackupText(options.operation)! }),
+    message: () => options.allowWithoutBackup
+      ? getProjectCopy().text('/source_4df3c42048e756266038a7ef')
+      : text('alreadyHelp'),
+    confirmText: options.allowWithoutBackup
+      ? () => getProjectCopy().text('/source_1752c6287d8a2ca4ea601536')
+      : options.confirmLabel ?? (() => text('backedUpContinue')),
     tone: 'danger',
   })
   if (!alreadyBackedUp) return 'cancel'

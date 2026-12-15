@@ -1,5 +1,5 @@
 import { shortNovelModelCardV1 } from '../short-novel/card'
-import { registeredContextTranslator } from '../../i18n/registered-context'
+import { registeredContextTranslator } from '../../i18n/registered-context-service'
 import { codexCategoryDisplayName, codexUiTranslator } from '../../i18n/codex-ui'
 import { codexFieldPresentation, renderCodexFieldSchemaPresentation } from '../../i18n/codex-fields'
 import type { RegisteredContextTranslator } from '../../i18n/registered-context-source'

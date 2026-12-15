@@ -25,7 +25,7 @@ afterEach(() => {
   db.close(); vi.restoreAllMocks(); vi.unstubAllGlobals(); setLang('zh-CN'); history.replaceState(null, '', oldUrl); vi.unstubAllEnvs()
 })
 
-it.each(legacy.captures)('replays the independently captured legacy $id body and exact trace while the UI is French', async row => {
+it.each(legacy.captures)('preserves the $id selection and reports the complete read while the UI is French', async row => {
   const entries = await buildRagLibrary(input)
   expect(entries).toEqual(legacy.entries)
   const character = entries.find(entry => entry.tableName === 'characters' && entry.fieldKey === 'background')!
@@ -36,8 +36,17 @@ it.each(legacy.captures)('replays the independently captured legacy $id body and
     await updateRagFieldPolicy({ ...input, tableName: chapter.tableName, recordId: chapter.recordId, fieldKey: chapter.fieldKey, patch: { tokenCap: 100 } })
   }
   const trace = createRagSelectionTrace(), text = await readRagSelectionContext({ ...input, entryKeys: row.keys, inputBudgetTokens: row.budget, trace })
-  expect(text).toBe(row.text)
-  expect(JSON.parse(JSON.stringify(trace))).toEqual(row.trace)
+  if (row.id === 'truncated') {
+    const label = '章节 / The gate falls silent / content'
+    const full = `【${label}｜权重 1.0】\n${'Boundary 😀 '.repeat(2000)}`
+    expect(text).toBe(full)
+    expect(JSON.parse(JSON.stringify(trace))).toEqual({
+      included: [`${label}（${estimateTokens(full)} tokens，权重 1.0）`], omitted: [], trimmed: [],
+    })
+  } else {
+    expect(text).toBe(row.text)
+    expect(JSON.parse(JSON.stringify(trace))).toEqual(row.trace)
+  }
 })
 
 it.each(SUPPORTED_LOCALES)('%s uses verified native RAG field presentation with the same canonical keys, content, scope and policies', async locale => {
@@ -90,15 +99,16 @@ it.each(SUPPORTED_LOCALES)('%s keeps pure presentation digests alive inside the 
   expect(await snapshot()).toEqual(before)
 })
 
-it.each(SUPPORTED_LOCALES.filter(locale => locale !== 'zh-CN'))('%s accounts for the native heading inside the original token cap and keeps Unicode intact', async locale => {
+it.each(SUPPORTED_LOCALES.filter(locale => locale !== 'zh-CN'))('%s keeps the full selected field and its native heading past legacy token hints', async locale => {
   const entry = (await buildRagLibrary(input)).find(entry => entry.tableName === 'chapters' && entry.fieldKey === 'content')!
   await db.chapters.update(entry.recordId, { content: 'Boundary 😀 '.repeat(2000) })
   await updateRagFieldPolicy({ ...input, tableName: entry.tableName, recordId: entry.recordId, fieldKey: entry.fieldKey, patch: { tokenCap: 100 } })
   const trace = createRagSelectionTrace(), text = await readRagSelectionContext({ ...input, locale, entryKeys: [entry.key], inputBudgetTokens: 200, trace })
-  expect(estimateTokens(text)).toBeLessThanOrEqual(100)
-  expect(text).toContain(NODE_CONTEXT_MESSAGES[locale].truncationMarker)
+  expect(estimateTokens(text)).toBeGreaterThan(200)
+  expect(text).toContain('Boundary 😀 '.repeat(2000))
+  expect(text).not.toContain(NODE_CONTEXT_MESSAGES[locale].truncationMarker)
   expect(text).not.toMatch(/\p{Script=Han}|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u)
-  expect(trace.trimmed).toHaveLength(1)
+  expect(trace.trimmed).toEqual([])
 })
 
 it('keeps authored text in the existing Canon projection and leaves the original Chinese, braces, HTML and emoji unchanged', async () => {

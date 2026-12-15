@@ -1,4 +1,8 @@
 import { db } from '../db/schema'
+import { getLang } from '../../i18n'
+import type { LangCode } from '../../i18n/catalog'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { ownedMasterMessageV1 } from '../../i18n/master-message-presentation'
 import { parseAgentEventPayload, type AgentEvent } from '../types'
 import { scopeTransactionTables } from '../workspace/scope'
 import { appendAgentEvent, type AgentConversationWriteAuthorityV1 } from './conversation-channel'
@@ -54,8 +58,9 @@ export async function recordMasterConversationRequestV1(target: ConversationTarg
 
 export async function planMasterConversationTurnV1(target: ConversationTarget, options: PlannerOptions,
   authority?: AgentConversationWriteAuthorityV1, operationFingerprint?: string) {
-  const plan = await createMasterAgentPlan({ ...target, ...options })
-  if (options.signal?.aborted) throw new DOMException('会谈已停止', 'AbortError')
+  const locale = options.instructionLocale ?? getLang()
+  const plan = await createMasterAgentPlan({ ...target, ...options, instructionLocale: locale })
+  if (options.signal?.aborted) throw new DOMException(getProjectCopy(locale).text('/source_6e2635c2cec9a202b43db317'), 'AbortError')
   if (!options.planningOnly && plan.phase !== 'proposal' && plan.tasks.length > 0) return { plan, published: false as const }
   const record = operationFingerprint ? { operationFingerprint } : {}
   const events = await appendMasterConversationEventsV1(target, [
@@ -68,9 +73,11 @@ export async function planMasterConversationTurnV1(target: ConversationTarget, o
 
 export async function prepareMasterConversationExecutionV1(target: ConversationTarget, reviewedPlan: MasterAgentPlan, options: {
   confirmed: boolean; proposalEventId?: number; operationFingerprint?: string; authority?: AgentConversationWriteAuthorityV1;
+  instructionLocale?: LangCode
   planStartMessage?: string
   recordConfirmationMessage?: boolean
 }) {
+  const locale = options.instructionLocale ?? getLang()
   const { phase: _proposal, ...plan } = reviewedPlan
   const stages = await admitPreparedMasterPlanV2(plan)
   const { current, remaining } = stages
@@ -78,8 +85,8 @@ export async function prepareMasterConversationExecutionV1(target: ConversationT
     let sequence = options.authority?.expectedLastSequence
     if (options.confirmed) {
       const confirmed = await appendMasterConversationEventsV1(target, [
-        ...(options.recordConfirmationMessage ? [{ kind: 'message' as const, role: 'user' as const, content: '确认开始上述计划。' }] : []),
-        { kind: 'plan', content: options.planStartMessage ?? '作者确认开始本轮计划', payload: { type: 'longform-plan-started-v1',
+        ...(options.recordConfirmationMessage ? [{ kind: 'message' as const, role: 'user' as const, content: getProjectCopy(locale).text('/source_7b05752ce0d9bbfd9fd9b148') }] : []),
+        { kind: 'plan', content: options.planStartMessage ?? getProjectCopy(locale).text('/source_34c1a6a760229148ad40bea3'), payload: { type: 'longform-plan-started-v1',
           ...(options.proposalEventId !== undefined && { proposalEventId: options.proposalEventId }),
           ...(options.operationFingerprint && { operationFingerprint: options.operationFingerprint, phase: 'started' }) } },
       ], options.authority)
@@ -90,7 +97,9 @@ export async function prepareMasterConversationExecutionV1(target: ConversationT
     }
     return appendMasterConversationEventsV1(target, [
       { kind: 'plan', content: current.summary, payload: current },
-      { kind: 'message', role: 'assistant', content: `${current.summary} 我会在后台完成 ${current.tasks.length} 个领域任务。` },
+      { kind: 'message', role: 'assistant', ...ownedMasterMessageV1(locale, [
+        { key: 'systemPlanExecuting', params: { summary: current.summary, count: current.tasks.length } },
+      ]) },
     ], options.authority && { ...options.authority, expectedLastSequence: sequence })
   }
   if (options.authority) {

@@ -1,3 +1,6 @@
+import { getLang, type LangCode } from '../i18n'
+import { LocalizedDomainError } from '../i18n/domain-error'
+import { getProjectCopy } from '../i18n/project-copy-browser'
 import { DetailUiErrorV1 } from '../i18n/detail-ui-source'
 import { create } from 'zustand'
 import { db } from '../lib/db/schema'
@@ -9,6 +12,20 @@ import { FIELD_BY_TARGET } from '../lib/registry/field-registry'
 import Dexie, { type Table, type Transaction } from 'dexie'
 import type { LocalSaveAckV1, LocalSaveIntentV1 } from '../lib/authoring/local-save-evidence'
 import { assertRecordTextSaveExpectedV1, recordTextSaveAckV1, recordTextSaveRequestV1 } from '../lib/authoring/record-text-save-evidence'
+
+const reviewMessages = {
+  noScenes: (locale: LangCode) => getProjectCopy(locale).text('/source_f5986fcca833cdbdd543cdf2'),
+  summaryChanged: (locale: LangCode) => getProjectCopy(locale).text('/source_32a58e3100e3a44aa18d7938'),
+  summaryReadbackFailed: (locale: LangCode) => getProjectCopy(locale).text('/source_bef8a68b27e768ac8ba6eeaa'),
+  reviewFailed: (locale: LangCode) => getProjectCopy(locale).text('/source_8de8e6bf35170723cdc6a09c'),
+}
+
+export class DetailedOutlineReviewError extends LocalizedDomainError {
+  constructor(readonly reason: keyof typeof reviewMessages, diagnostic?: unknown) {
+    super(reviewMessages[reason](getLang()), diagnostic)
+  }
+  formatNative(locale: LangCode) { return reviewMessages[this.reason](locale) }
+}
 
 export type DetailedSceneEditV1 =
   | { kind: 'add'; scene: DetailedScene }
@@ -99,11 +116,11 @@ async function ownedRow(scope: WorkspaceScope, id: number): Promise<DetailedOutl
 }
 async function getChapterDetail(scope: WorkspaceScope, outlineNodeId: number, createIfMissing: boolean) {
   const node = await db.outlineNodes.get(outlineNodeId)
-  if (!node || node.type !== 'chapter' || !await assertRecordInScope(scope, 'outlineNodes', node, { owner: 'work' })) throw new Error('细纲必须关联原作品中的有效章纲。')
+  if (!node || node.type !== 'chapter' || !await assertRecordInScope(scope, 'outlineNodes', node, { owner: 'work' })) throw new DetailUiErrorV1('storeInvalidChapter')
   const rows = await db.detailedOutlines.where('outlineNodeId').equals(outlineNodeId).toArray()
-  if (rows.length > 1) throw new Error('同一章纲存在多个细纲记录，原数据已保留。')
+  if (rows.length > 1) throw new DetailUiErrorV1('storeDuplicateCreate')
   if (rows.length) return ownedRow(scope, rows[0].id!)
-  if (!createIfMissing) throw new Error('当前章纲没有可编辑的场景。')
+  if (!createIfMissing) throw new DetailedOutlineReviewError('noScenes')
   const row = stampNewRecord(scope, 'detailedOutlines', { projectId: scope.projectId, outlineNodeId, scenes: [], createdAt: now(), updatedAt: now() }, { owner: 'work' }) as DetailedOutline
   const id = await db.detailedOutlines.add(row) as number
   return { ...row, id }
@@ -144,16 +161,16 @@ export const useDetailedOutlineStore = create<DetailedOutlineStore>((set, get) =
           const chapter = await db.outlineNodes.get(summaryReview.outlineNodeId)
           if (row.id !== id || (chapter?.summary || '') !== summaryReview.summary
             || detailedOutlineSummaryStatus(row, summaryReview.summary) !== 'outdated') {
-            throw new Error('章纲或细纲已变化，请重新核对当前摘要。')
+            throw new DetailedOutlineReviewError('summaryChanged')
           }
         }
-        if (expected && Object.keys(patch).some(key => !equal(row[key as keyof DetailedOutline], expected[key as keyof DetailedOutline]))) throw new Error('细纲字段已被其他页面修改，输入已保留，请核对后保存。')
+        if (expected && Object.keys(patch).some(key => !equal(row[key as keyof DetailedOutline], expected[key as keyof DetailedOutline]))) throw new DetailUiErrorV1('storeChangedFields')
         const next = normalizeRow({ ...row, ...patch, updatedAt: Math.max(now(), row.updatedAt + 1) })
         await validateReferences(scope, next)
-        if (await db.detailedOutlines.update(id, { ...patch, updatedAt: next.updatedAt }) !== 1) throw new Error('细纲已删除，输入未保存。')
+        if (await db.detailedOutlines.update(id, { ...patch, updatedAt: next.updatedAt }) !== 1) throw new DetailUiErrorV1('storeDeletedSave')
         if (summaryReview || authority) {
           const actual = await db.detailedOutlines.get(id)
-          if (!actual || (summaryReview && actual.lastUsedSummary !== summaryReview.summary)) throw new Error('无法核对保存后的细纲。')
+          if (!actual || (summaryReview && actual.lastUsedSummary !== summaryReview.summary)) throw new DetailedOutlineReviewError('summaryReadbackFailed')
           await authority?.record(actual, transaction)
         }
         return next

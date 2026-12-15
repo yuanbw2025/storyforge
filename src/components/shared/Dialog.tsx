@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { getLang, useTranslation } from '../../i18n'
 import { displayBackupSafety } from '../../i18n/backup-safety'
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -130,10 +131,12 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
         const wantBackup = await open('confirm', {
           title: () => displayBackupSafety(getLang(), 'backupQuestion'),
           message: options.allowWithoutBackup
-            ? '建议先下载备份。选择「不备份，继续」会按你的确认继续。关闭此窗口将取消当前操作。'
+            ? () => getProjectCopy().text('/source_0e8565af7eef81d0fa3553c0')
             : () => displayBackupSafety(getLang(), 'backupDialogHelp'),
           confirmText: () => displayBackupSafety(getLang(), 'backupNow'),
-          cancelText: options.allowWithoutBackup ? '不备份，继续' : () => displayBackupSafety(getLang(), 'backedUpContinue'),
+          cancelText: options.allowWithoutBackup
+            ? () => getProjectCopy().text('/source_1752c6287d8a2ca4ea601536')
+            : () => displayBackupSafety(getLang(), 'backedUpContinue'),
         })
         if (wantBackup === true) return 'proceed-backup-now'
         if (wantBackup !== false) return 'cancel'

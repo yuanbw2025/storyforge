@@ -1,7 +1,7 @@
 import { db } from '../../../src/lib/db/schema'
 import { stampNewRecord } from '../../../src/lib/workspace/scope'
 import { PROJECT_TABLES } from '../../../src/lib/registry/project-tables'
-import { seedFactsDossierFixture } from './facts-dossier-fixture'
+import { frozenResourceSlot, seedFactsDossierFixture } from './facts-dossier-fixture'
 
 /** Synthetic current-schema records: exercises display/source/read boundaries,
  * never author adoption or model quality. All authored prose is controlled Latin. */
@@ -25,7 +25,7 @@ export async function seedCanonAggregateFixture(mode: 'full' | 'empty' | 'stale'
   for (const [index, spec] of PROJECT_TABLES.entries()) {
     if (!spec.resourceIdentity || !['project', 'transient'].includes(spec.owner)) continue
     for (const row of await spec.table.where('projectId').equals(scope.projectId).toArray()) {
-      await spec.table.update(row.id, { [spec.resourceIdentity.field]: `res:v1:${spec.resourceIdentity.resourceKind}:${String(index+1).padStart(8,'0')}-0000-4000-8000-${String(row.id).padStart(12,'0')}` })
+      await spec.table.update(row.id, { [spec.resourceIdentity.field]: `res:v1:${spec.resourceIdentity.resourceKind}:${frozenResourceSlot(index)}-0000-4000-8000-${String(row.id).padStart(12,'0')}` })
     }
   }
   return { ...f, aggregateMode: mode, fromGroupId, toGroupId, linkId, arcId, referenceId, resourceScope: { ...scope, worldGroupId: null, chapterId: f.current.chapterId } }

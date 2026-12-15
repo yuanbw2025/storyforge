@@ -88,10 +88,10 @@ it("compiles the saved nine-step configuration into a governed draft without sta
     ] as const)
       settings.wizard[key] = false;
     const made = await createTtrpgDraft("邮局调查", settings);
-    await expect(prepareTtrpgBrief(made.scope, 0, "en")).rejects.toThrow("世界引擎");
+    await expect(prepareTtrpgBrief(made.scope, 0, undefined, "en")).rejects.toThrow("世界引擎");
     const world = await createMistHarborWorld();
     const draft = await selectTtrpgWorld(made.scope, 0, world.worldReleaseId);
-    const id = await prepareTtrpgBrief(made.scope, draft.revision, "en");
+    const id = await prepareTtrpgBrief(made.scope, draft.revision, undefined, "en");
     const prepared = await readTtrpgDraft(made.scope);
     expect(prepared.productionId).toBe(id);
     expect(prepared.preparedRevision).toBe(prepared.revision);
@@ -114,7 +114,7 @@ it("compiles the saved nine-step configuration into a governed draft without sta
       "邮局调查",
     );
     expect(changed.preparedRevision).toBeNull();
-    expect(await prepareTtrpgBrief(made.scope, changed.revision, "en")).toBe(id);
+    expect(await prepareTtrpgBrief(made.scope, changed.revision, undefined, "en")).toBe(id);
     expect(await db.productBuilds.count()).toBe(0);
   } finally {
     await changeLanguage("zh-CN");

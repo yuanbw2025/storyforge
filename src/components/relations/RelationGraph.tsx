@@ -1,6 +1,6 @@
 import { getProjectCopy as getSfNativeCaptionCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
-import { useTranslation, type LangCode } from '../../i18n'
+import { useTranslation } from '../../i18n'
 import { useRef, useEffect, useCallback, useMemo, type ComponentRef } from 'react'
 import ForceGraph2D from 'react-force-graph-2d'
 
@@ -17,20 +17,17 @@ type PositionedLink = Omit<GraphLink, 'source' | 'target'> & {
   target: PositionedNode
 }
 
-function relationshipLabels(lang: LangCode): Record<string, string> {
-  const copy = getSfNativeCaptionCopy(lang)
-  return {
-    family: copy.text('/source_23546077a2aadda0ac53bafe'),
-    lover: copy.text('/source_cfefb9391ec43e0c203cbeec'),
-    friend: copy.text('/source_677aad1a0ee44cd64f798872'),
-    rival: copy.text('/source_4ea064c4d27d36518a1b211e'),
-    enemy: copy.text('/source_40a2cbbccefbaab34741d4d2'),
-    master: copy.text('/source_bce5ddf9e29357a025d3d816'),
-    student: copy.text('/source_f19de766368fa9dcc205d64c'),
-    ally: copy.text('/source_97d1c3a3f41beff5946c6b42'),
-    subordinate: copy.text('/source_d9be61cbb5ba60c9b91f0853'),
-    other: copy.text('/source_2092027f2285e7b62e6a6d31'),
-  }
+const labels: Record<string, string> = {
+  get family() { return getSfNativeCaptionCopy().text('/source_23546077a2aadda0ac53bafe') },
+  get lover() { return getSfNativeCaptionCopy().text('/source_cfefb9391ec43e0c203cbeec') },
+  get friend() { return getSfNativeCaptionCopy().text('/source_677aad1a0ee44cd64f798872') },
+  get rival() { return getSfNativeCaptionCopy().text('/source_4ea064c4d27d36518a1b211e') },
+  get enemy() { return getSfNativeCaptionCopy().text('/source_40a2cbbccefbaab34741d4d2') },
+  get master() { return getSfNativeCaptionCopy().text('/source_bce5ddf9e29357a025d3d816') },
+  get student() { return getSfNativeCaptionCopy().text('/source_f19de766368fa9dcc205d64c') },
+  get ally() { return getSfNativeCaptionCopy().text('/source_97d1c3a3f41beff5946c6b42') },
+  get subordinate() { return getSfNativeCaptionCopy().text('/source_d9be61cbb5ba60c9b91f0853') },
+  get other() { return getSfNativeCaptionCopy().text('/source_2092027f2285e7b62e6a6d31') },
 }
 
 interface Props {
@@ -41,11 +38,10 @@ interface Props {
 }
 
 export default function RelationGraph({ characters, relations, width = 700, height = 480 }: Props) {
-  const { lang } = useTranslation()
+  useTranslation()
   const graphRef = useRef<ForceGraphHandle | undefined>(undefined)
 
-  const labels = useMemo(() => relationshipLabels(lang), [lang])
-  const graphData = useMemo(() => buildRelationshipGraphV1(characters, relations, labels), [characters, relations, labels])
+  const graphData = useMemo(() => buildRelationshipGraphV1(characters, relations, labels), [characters, relations])
 
   // 初始化时居中
   useEffect(() => {

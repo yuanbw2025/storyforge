@@ -38,5 +38,10 @@
   "errorLinkZeroRows": "L’aggiornamento del collegamento ha modificato 0 righe. L’inserimento è conservato.",
   "errorLinkExactReadback": "La verifica esatta del salvataggio del collegamento non è riuscita. L’inserimento è conservato.",
   "errorLinkContentsChanged": "Il contenuto del collegamento è cambiato dopo il commit.",
-  "errorLinkUpdateReadUnconfirmed": "Il collegamento è stato confermato, ma la rilettura non è verificata. Riprova a leggere."
+  "errorLinkUpdateReadUnconfirmed": "Il collegamento è stato confermato, ma la rilettura non è verificata. Riprova a leggere.",
+  "errorWorkspaceChanged": "L’area di lavoro della modalità con più mondi è cambiata.",
+  "errorUnresolvedOwnership": "Non è stato possibile verificare l’appartenenza di alcuni record di {table}. Nessuna assegnazione è stata modificata.",
+  "errorGroupRemovalMissing": "Il gruppo di mondi originale non esiste più o non può essere eliminato.",
+  "errorGroupRemovalScope": "Il gruppo di mondi originale non appartiene più al mondo autorizzato.",
+  "errorDisableUnconfirmed": "Non è stato possibile verificare che la modalità con più mondi sia disattivata in questa area di lavoro."
 }

@@ -169,7 +169,9 @@ it('switches real replacement preview captions without changing its JSON, then a
   vi.spyOn(useChapterStore.getState(), 'loadAll').mockResolvedValue(undefined)
   vi.spyOn(useStoryArcStore.getState(), 'loadAll').mockResolvedValue(undefined)
   vi.spyOn(useWorldRulesStore.getState(), 'loadProfile').mockResolvedValue(undefined)
-  const backup = vi.spyOn(useBackupStore.getState(), 'createSnapshot').mockResolvedValue(77)
+  // The replacement transaction attaches its verification and undo evidence to this row.
+  const backup = vi.spyOn(useBackupStore.getState(), 'createSnapshot').mockImplementation(async (projectId, label, type) =>
+    db.snapshots.add({ projectId, label, type, data: '{}', size: 2, createdAt: Date.now() }) as Promise<number>)
   await act(async () => button('RegisteredTextReplacePanel_5f422630').click())
   await settle(() => Boolean(host.querySelector('details summary')))
   const value = await preview.mock.results[0].value, original = JSON.stringify(value), display = replacements.textReplacementPreviewPresentationV1(value)

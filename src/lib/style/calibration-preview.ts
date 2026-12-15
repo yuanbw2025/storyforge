@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n'
 import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { buildStyleCalibrationPrompt } from '../ai/adapters/style-adapter'
 import { resolveRequestConfig } from '../ai/client'
@@ -6,12 +7,12 @@ import { executeRegisteredAIEntryV1 } from '../agent/formal-ai-entry'
 import type { AIConfig, UserStyleProfile } from '../types'
 import { formatStyleCalibrationFeedback, formatStyleFewShotPairs, parseStyleCalibrationFeedback, parseStyleRevisionPairs } from './style-learning'
 
-export function prepareStyleCalibrationPreviewV1(profile: UserStyleProfile, sourceText: string) {
+export function prepareStyleCalibrationPreviewV1(profile: UserStyleProfile, sourceText: string, locale = getLang()) {
   const source = sourceText.trim()
   if (!source) throw new Error('请先填写待校准的文字。')
   return buildStyleCalibrationPrompt({ profile: profile.profile, sourceText: source,
-    revisionPairs: formatStyleFewShotPairs(parseStyleRevisionPairs(profile.revisionPairs)),
-    calibrationFeedback: formatStyleCalibrationFeedback(parseStyleCalibrationFeedback(profile.calibrationFeedback)) })
+    revisionPairs: formatStyleFewShotPairs(parseStyleRevisionPairs(profile.revisionPairs), undefined, locale),
+    calibrationFeedback: formatStyleCalibrationFeedback(parseStyleCalibrationFeedback(profile.calibrationFeedback), undefined, locale) }, { locale })
 }
 
 export async function runStyleCalibrationPreviewV1(input: {

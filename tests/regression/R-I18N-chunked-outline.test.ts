@@ -66,7 +66,7 @@ it('captures one English request, switches live status to French and restores th
     onCheckpoint: async checkpoint => {Object.assign(session, checkpoint); await saveChunkedOutlineSession(session)},
     runChapterModel: async (messages, blockIndex) => {
       expect(messages.map(m => m.content).join('\n').split(author).join('')).not.toMatch(/\p{Script=Han}/u)
-      await runChunkedChapterModel(session, messages, blockIndex, undefined, 'en')
+      await runChunkedChapterModel(session, messages, blockIndex, undefined, undefined, 'en')
       throw Error('host lost after saved response')
     },
   })).rejects.toThrow('host lost after saved response')
@@ -75,6 +75,7 @@ it('captures one English request, switches live status to French and restores th
   db.close(); await db.open()
   const restored = await restoreChunkedOutlineSession(fixture.project.id!)
   expect(restored?.blocks).toHaveLength(1)
+  expect(restored?.blocks[0].blockLabel).toBe(getBlockLabels(3, 'en')[0])
   expect(restored?.blocks[0].chapters[0].title).toContain(author)
   expect(restored?.blocks[0].chapters[0].summary).toBe(author)
   expect(await db.agentRunArtifacts.toArray()).toEqual(retained)

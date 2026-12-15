@@ -4,7 +4,7 @@ import { authorSaveFailureText } from '../../src/i18n/author-save'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { setLang } from '../../src/i18n'
+import { getLang, setLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
 import { outlineRulesUiTranslator } from '../../src/i18n/outline-rules-ui'
 import { outlineRulesGenerationTranslator } from '../../src/i18n/outline-rules-generation'
@@ -365,13 +365,17 @@ it.each(SUPPORTED_LOCALES)('%s re-renders the actual owned Copilot failure witho
 it.each(SUPPORTED_LOCALES)('%s keeps the click language for outline import even when the pending input save switches the UI language', async locale => {
   preview(locale)
   const volumes = runtime.captures.find(row => row.kind === 'driven')!.output
-  mocks.planStore.plans = [{ ...plan, generatedVolumes: JSON.stringify(volumes), status: 'generated' }]
+  const selection = { id: plan.id, original: JSON.stringify(volumes), indexes: [0] }
+  const scope = { projectId: 1, worldId: 11, workId: 12 }
+  mocks.planStore.plans = [{ ...plan, generatedVolumes: selection.original, status: 'generated' }]
   let release: (() => void) | undefined
   const write = vi.spyOn(outlineAdoption, 'adoptCharacterDrivenVolumes').mockImplementationOnce(() => new Promise(resolve => {
     release = () => resolve({ volumeIds: [100], chapterIds: [101] })
   }))
   try {
     const { host } = await renderPanel(), u = outlineRulesUiTranslator(locale)
+    mocks.loadPlans.mockClear()
+    mocks.loadOutline.mockClear()
     const editor = Array.from(host.querySelectorAll<HTMLTextAreaElement>('textarea')).find(node => node.placeholder === u('startPlaceholder'))!
     const raw = 'AUTHOR original input 原文'
     await act(async () => {
@@ -381,10 +385,17 @@ it.each(SUPPORTED_LOCALES)('%s keeps the click language for outline import even 
     mocks.saveInputs.mockImplementationOnce(async () => { setLang(nextLanguage(locale)) })
     const button = Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(node => node.textContent?.trim() === u('importSelected', { count: 1 }))!
     await act(async () => button.click())
-    expect(write).toHaveBeenCalledWith(expect.objectContaining({ projectId: 1, volumes, locale }))
+    expect(mocks.saveInputs).toHaveBeenCalledOnce()
+    expect(getLang()).toBe(nextLanguage(locale))
+    expect(write.mock.calls).toEqual([[{ projectId: 1, scope, selection, locale }]])
+    expect(mocks.loadPlans).not.toHaveBeenCalled()
+    expect(mocks.loadOutline).not.toHaveBeenCalled()
     expect(mocks.planStore.markAdopted).not.toHaveBeenCalled(); expect(editor.value).toBe(raw)
     await act(async () => release!())
-    expect(mocks.planStore.markAdopted).toHaveBeenCalledWith(42)
+    // Import commits the plan status and outline together. The UI only reloads both.
+    expect(mocks.planStore.markAdopted).not.toHaveBeenCalled()
+    expect(mocks.loadPlans.mock.calls).toEqual([[scope]])
+    expect(mocks.loadOutline.mock.calls).toEqual([[scope]])
     expect(host.textContent).toContain(outlineRulesUiTranslator(nextLanguage(locale))('imported'))
     expect(mocks.submitTargetedRequest).not.toHaveBeenCalled()
   } finally { release?.(); write.mockRestore() }
@@ -392,22 +403,36 @@ it.each(SUPPORTED_LOCALES)('%s keeps the click language for outline import even 
 it.each(SUPPORTED_LOCALES)('%s shows a native outline-import failure, retains the selected output and succeeds only after an explicit retry', async locale => {
   preview(locale)
   const volumes = runtime.captures.find(row => row.kind === 'driven')!.output
-  mocks.planStore.plans = [{ ...plan, generatedVolumes: JSON.stringify(volumes), status: 'generated' }]
+  const selection = { id: plan.id, original: JSON.stringify(volumes), indexes: [0] }
+  const scope = { projectId: 1, worldId: 11, workId: 12 }
+  mocks.planStore.plans = [{ ...plan, generatedVolumes: selection.original, status: 'generated' }]
   const error = new OutlineRulesVolumeAdoptionErrorV1('Original volume')
   const write = vi.spyOn(outlineAdoption, 'adoptCharacterDrivenVolumes').mockRejectedValueOnce(error).mockResolvedValueOnce({ volumeIds: [100], chapterIds: [101] })
   try {
     const { host } = await renderPanel(), u = outlineRulesUiTranslator(locale)
+    mocks.loadPlans.mockClear()
+    mocks.loadOutline.mockClear()
     const button = Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(node => node.textContent?.trim() === u('importSelected', { count: 1 }))!
     await act(async () => button.click())
-    expect(host.textContent).toContain(authorSaveFailureText(locale, error)); expect(mocks.planStore.markAdopted).not.toHaveBeenCalled()
+    expect(write.mock.calls).toEqual([[{ projectId: 1, scope, selection, locale }]])
+    expect(host.textContent).toContain(authorSaveFailureText(locale, error))
+    expect(mocks.planStore.markAdopted).not.toHaveBeenCalled()
+    expect(mocks.loadPlans).not.toHaveBeenCalled()
+    expect(mocks.loadOutline).not.toHaveBeenCalled()
     const next = nextLanguage(locale); await act(async () => setLang(next))
     expect(host.textContent).toContain(authorSaveFailureText(next, error)); expect(write).toHaveBeenCalledOnce()
     expect(host.querySelector('[data-i18n-original-diagnostic]')).toBeNull()
     expect(mocks.planStore.plans[0].generatedVolumes).toBe(JSON.stringify(volumes))
     const retry = Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(node => node.textContent?.trim() === outlineRulesUiTranslator(next)('importSelected', { count: 1 }))!
     await act(async () => retry.click())
-    expect(write).toHaveBeenLastCalledWith(expect.objectContaining({ volumes, locale: next }))
-    expect(mocks.planStore.markAdopted).toHaveBeenCalledWith(42)
+    expect(write.mock.calls).toEqual([
+      [{ projectId: 1, scope, selection, locale }],
+      [{ projectId: 1, scope, selection, locale: next }],
+    ])
+    // Import commits the plan status and outline together. The UI only reloads both.
+    expect(mocks.planStore.markAdopted).not.toHaveBeenCalled()
+    expect(mocks.loadPlans.mock.calls).toEqual([[scope]])
+    expect(mocks.loadOutline.mock.calls).toEqual([[scope]])
     expect(host.textContent).toContain(outlineRulesUiTranslator(next)('imported'))
     expect(mocks.submitTargetedRequest).not.toHaveBeenCalled()
   } finally { write.mockRestore() }

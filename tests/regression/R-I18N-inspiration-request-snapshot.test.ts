@@ -19,12 +19,15 @@ function savedSelection(row: typeof snapshots.rows[number]) {
   return parsePromptTemplateSelectionV1({ template: row.snapshot, templateHash: row.templateHash }, row.moduleKey)
 }
 
-it('retains all 21 independently captured old Chinese requests byte for byte', () => {
+it('retains all 21 captured request wrappers and preserves the full author hint including outer whitespace', () => {
   expect(requests.cases).toHaveLength(21)
   for (const row of requests.cases) {
     const input = { mode: row.mode as InspirationResultMode, userHint: row.userHint }
-    expect(formatInspirationGenerationRequestV1(input)).toBe(row.output)
-    expect(formatInspirationGenerationRequestV1({ ...input, locale: 'zh-CN' })).toBe(row.output)
+    const trimmed = row.userHint.trim()
+    if (trimmed) expect(row.output.endsWith(trimmed)).toBe(true)
+    const expected = trimmed ? row.output.slice(0, -trimmed.length) + row.userHint : row.output
+    expect(formatInspirationGenerationRequestV1(input)).toBe(expected)
+    expect(formatInspirationGenerationRequestV1({ ...input, locale: 'zh-CN' })).toBe(expected)
   }
 })
 
@@ -33,7 +36,7 @@ it.each(SUPPORTED_LOCALES)('%s formats the seven real actions with exact author 
   for (const mode of ['single', 'multiworld', 'organize', 'compare', 'deepen', 'position-open', 'position-defined'] as const) {
     const hint = 'Author 原文\r\n{hint} $& <x> 😀', input = { mode, userHint: `  ${hint}  `, locale }
     const before = JSON.stringify(input), result = formatInspirationGenerationRequestV1(input)
-    expect(result).toContain(hint)
+    expect(result).toContain(input.userHint)
     expect(isInspirationPreparationMode(mode) ? inspirationPreparationModeFromRequest(result) : inspirationReverseModeFromRequest(result)).toBe(mode)
     if (locale !== 'zh-CN') expect(result.replace(hint, '')).not.toMatch(/\p{Script=Han}/u)
     expect(JSON.stringify(input)).toBe(before)

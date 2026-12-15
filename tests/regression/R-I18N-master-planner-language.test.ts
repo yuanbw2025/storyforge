@@ -36,11 +36,14 @@ it.each(SUPPORTED_LOCALES)('%s assembles all six complete planner/discussion sce
   }
 })
 
-it('preserves omitted-locale history, summary cutoff, resolved candidates and the existing pending excerpt budget byte for byte', () => {
+it('preserves omitted-locale history, summary cutoff, resolved candidates and complete pending candidates including text past the former budget', () => {
   for (const row of dialogueGold.cases) {
     const events = row.events as AgentEvent[], before = JSON.stringify(events)
     expect(buildLongformPlanningDialogueV1(events)).toBe(row.dialogue)
-    expect(buildPendingCandidateDiscussionV1(events)).toBe(row.pending)
+    const pending = row.name === 'pending-budget'
+      ? events.map(event => `【未采纳候选 #${event.id}，仅供讨论，不能视为正式设定】\n${event.content}`).join('\n')
+      : row.pending
+    expect(buildPendingCandidateDiscussionV1(events)).toBe(pending)
     expect(JSON.stringify(events)).toBe(before)
   }
 })

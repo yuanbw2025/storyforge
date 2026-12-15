@@ -38,5 +38,10 @@
   "errorLinkZeroRows": "The world link update affected 0 rows. Your input is retained.",
   "errorLinkExactReadback": "Exact save verification of the world link failed. Your input is retained.",
   "errorLinkContentsChanged": "The link’s contents changed after commit.",
-  "errorLinkUpdateReadUnconfirmed": "The world link was committed, but readback is not confirmed. Retry reading."
+  "errorLinkUpdateReadUnconfirmed": "The world link was committed, but readback is not confirmed. Retry reading.",
+  "errorWorkspaceChanged": "The workspace for multi-world mode has changed.",
+  "errorUnresolvedOwnership": "Ownership of some records in {table} could not be verified. No assignments were changed.",
+  "errorGroupRemovalMissing": "The original world group no longer exists or cannot be deleted.",
+  "errorGroupRemovalScope": "The original world group no longer belongs to the authorized world.",
+  "errorDisableUnconfirmed": "Could not confirm that multi-world mode is disabled in this workspace."
 }

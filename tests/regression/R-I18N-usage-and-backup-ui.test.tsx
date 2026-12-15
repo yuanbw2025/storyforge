@@ -8,7 +8,7 @@ import CloudBackupCard from '../../src/components/data/CloudBackupCard'
 import { DialogProvider } from '../../src/components/shared/Dialog'
 import { useAIUsageStore } from '../../src/stores/ai-usage'
 import { useGistStore } from '../../src/stores/gist'
-import { exportToGist } from '../../src/lib/export/gist-export'
+import { exportToGist, prepareGistUpload } from '../../src/lib/export/gist-export'
 import type { ProjectExportData } from '../../src/lib/export/json-export'
 import type { AIUsageEntry } from '../../src/lib/ai/usage-log'
 
@@ -80,7 +80,7 @@ it('reprojects a Gist connection error and leaves the private backup payload unc
   const project = {name: '作者原文 {p0} $&'}
   const data = {project, works:[{title:'作者书名'}]} as ProjectExportData
   request.mockResolvedValueOnce(Response.json({ id:'test', html_url:'mock' }))
-  await exportToGist(data, {pat:'test'}, 'en')
+  await exportToGist(prepareGistUpload(data), {pat:'test'}, 'en')
   const body = JSON.parse(String(request.mock.calls[0][1]?.body))
   expect(body.public).toBe(false)
   expect(body.description).toContain('StoryForge backup — ' + project.name)

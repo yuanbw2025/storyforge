@@ -19,7 +19,7 @@ export async function updateWorldDraftMetadata(
     ...(name !== undefined && { name }),
     ...(input.description !== undefined && { description: input.description.trim() }),
   }
-  if (!Object.keys(patch).length) throw new Error('请选择需要修改的世界信息')
+  if (!Object.keys(patch).length) throw new WorkspaceSafetyError('errorSelectMetadata')
   await db.transaction('rw', scopeTransactionTables(...(evidence?.tables ?? [])), async transaction => {
     await resolveScopeLike(scope)
     const world = await db.worlds.get(scope.worldId)
@@ -27,7 +27,7 @@ export async function updateWorldDraftMetadata(
     await assertCommitAuthority?.(world, transaction)
     if (world.updatedAt !== expectedUpdatedAt) throw new WorkspaceSafetyError('errorMetadataStale')
     const updatedAt = Math.max(Date.now(), world.updatedAt + 1)
-    if (await db.worlds.update(scope.worldId, { ...patch, updatedAt }) !== 1) throw new Error('原世界信息未保存')
+    if (await db.worlds.update(scope.worldId, { ...patch, updatedAt }) !== 1) throw new WorkspaceSafetyError('errorMetadataNotSaved')
     await evidence?.record(transaction)
   })
 }

@@ -17,7 +17,8 @@ import { WORLD_PAGES, worldModulePath } from '../../src/components/world-engine/
 import { assertWorldNavigationSources, getWorldNavigation, worldDomainLabel } from '../../src/components/world-engine/world-engine-presentation'
 import { loadWorldProjection } from '../../src/lib/world-engine/domain'
 import { updateWorldDraftMetadata } from '../../src/lib/world-engine/draft'
-import { listWorldWorks, switchActiveWork, buildWorkRecord } from '../../src/lib/workspace/works'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { listWorldWorks, switchActiveWork, buildWorkRecord, updateWorkTitle } from '../../src/lib/workspace/works'
 import Manager from '../../src/components/world-engine/WorldWorkManager'
 import Summary from '../../src/components/world-engine/WorldDraftSummary'
 import Page from '../../src/pages/WorldEnginePage'
@@ -98,11 +99,40 @@ it.each(SUPPORTED_LOCALES)('%s keeps outer world-creation form and focus across 
 })
 it('keeps all ten legacy service messages byte exact and renders finite native failures', async () => {
  const old = gold.sourceOwnedRows.filter(r => r.file.endsWith('/draft.ts') || r.file.endsWith('/works.ts') || r.file.endsWith('/domain.ts')).map(r => r.value)
- for (const key of Object.keys((await import('../../src/i18n/domains/workspace-safety/zh-CN.json')).default) as ConstructorParameters<typeof WorkspaceSafetyError>[0][]) {
-  const e = new WorkspaceSafetyError(key); expect(old).toContain(e.message)
+ // Additional service diagnostics from the #991 mainline, captured before localization.
+ const added = new Map(Object.entries({
+  errorSelectMetadata: '请选择需要修改的世界信息',
+  errorMetadataNotSaved: '原世界信息未保存',
+  errorActiveWorkChanged: '[works] 当前世界的活动作品已变更',
+  errorWorkOutsideWorld: '[works] 作品不属于当前世界',
+  errorShortProductionWrongWork: '[works] 短篇生产记录不属于该作品',
+  errorShortConversionNotSaved: '[works] 短篇转换来源未保存',
+  errorWorkModeNotSaved: '[works] 作品创作模式未保存',
+  errorWorkSettingsNotSaved: '[works] 原作品设置未保存',
+  errorWorkSettingsReadback: '[works] 无法回读原作品设置',
+  errorPolicyWorkMissing: '章后策略找不到当前作品。',
+  errorPolicySave: '章后策略未能保存。',
+  errorPolicyVerification: '章后策略保存后未能核对。',
+ }))
+ const keys = Object.keys(WORKSPACE_SAFETY_CATALOGS['zh-CN']) as ConstructorParameters<typeof WorkspaceSafetyError>[0][]
+ expect(keys).toHaveLength(10 + added.size)
+ for (const key of added.keys()) expect(keys).toContain(key)
+ for (const key of keys) {
+  const e = new WorkspaceSafetyError(key)
+  if (added.has(key)) expect(e.message).toBe(added.get(key))
+  else expect(old).toContain(e.message)
   for (const l of SUPPORTED_LOCALES) { expect(worldEngineFailureText(l, { cause: e, fallback: 'operationFailed' })).toBe(translateWorkspaceSafety(l, key)); expect(worldEngineOriginalDiagnostic(e)).toBeUndefined() }
  }
  const f = await fixture(); await expect(updateWorldDraftMetadata(f.scope, { name: ' ', description: '' }, 1700000000000)).rejects.toMatchObject({ key: 'errorMetadataLength' }); await expect(updateWorldDraftMetadata(f.scope, { name: 'valid', description: '' }, 0)).rejects.toMatchObject({ key: 'errorMetadataStale' }); const other = await seedCurrentWorkspace('Other world'); await expect(listWorldWorks(f.scope.projectId, other.scope.worldId)).rejects.toMatchObject({ key: 'errorWorldWorkspace' }); await expect(switchActiveWork(f.scope.projectId, other.scope.workId)).rejects.toMatchObject({ key: 'errorWorkWorkspace' }); expect(() => buildWorkRecord({ projectId: f.scope.projectId, worldId: f.scope.worldId, fallback: f.work, create: { title: ' ' }, now: 1 })).toThrow(WorkspaceSafetyError)
+})
+it('localizes owned work errors without revealing legacy Chinese as an original diagnostic', async () => {
+ const f = await fixture()
+ const failure = await updateWorkTitle(f.scope, ' ').catch(error => error)
+ expect(failure).toBeInstanceOf(Error)
+ expect(worldEngineOriginalDiagnostic(failure)).toBeUndefined()
+ await prepareProjectCopyLocale('en')
+ expect(worldEngineFailureText('en', { cause: failure, fallback: 'operationFailed' })).toBe('Enter a work title of 1–200 characters')
+ expect(failure.message).toBe('请填写 1～200 字的作品名称')
 })
 it.each(SUPPORTED_LOCALES)('%s formats plural record counts and dates using the selected locale', l => {
  for (const count of [0, 1, 2, 12345]) expect(t(l, 'summaryCounts', { count, active: 2, total: 10 })).toContain(new Intl.NumberFormat(l).format(count))
@@ -128,7 +158,15 @@ it('rejects new unregistered owned English or Chinese text across the migrated s
  for (const file of files) {
   const ast = ts.createSourceFile(file, readFileSync(resolve(file), 'utf8'), ts.ScriptTarget.Latest, true, file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
   const excluded = (node: ts.Node) => { for (let p: ts.Node | undefined = node.parent; p; p = p.parent) if (ts.isTypeNode(p) || ts.isImportDeclaration(p) || (ts.isJsxAttribute(p) && ['className', 'style'].includes(p.name.getText(ast)))) return true; return false }
-  const walk = (n: ts.Node) => { if ((ts.isStringLiteralLike(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n) || ts.isJsxText(n)) && !excluded(n) && n.text.trim()) { expect(n.text, file).not.toMatch(/\p{Script=Han}/u); expect(allowed.has(n.text.trim()) || /^[\s\d\p{P}\p{S}]+$/u.test(n.text), file + ': ' + n.text).toBe(true) } ts.forEachChild(n, walk) }; walk(ast)
+  const walk = (n: ts.Node) => { if ((ts.isStringLiteralLike(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n) || ts.isJsxText(n)) && !excluded(n) && n.text.trim()) {
+    expect(n.text, file).not.toMatch(/\p{Script=Han}/u)
+    const releaseParam = file === 'src/pages/WorldEnginePage.tsx' && n.parent.getText(ast) === "params.get('release')"
+    const activation = file === 'src/components/world-engine/WorldWorkManager.tsx' && n.parent.getText(ast) === "kind: 'activate'"
+      && n.parent.parent.parent.getText(ast) === "selectWorldWork(scope, { kind: 'activate', workId })"
+    expect(allowed.has(n.text.trim()) || releaseParam || activation || /^[\s\d\p{P}\p{S}]+$/u.test(n.text), file + ': ' + n.text).toBe(true)
+   }
+   ts.forEachChild(n, walk)
+  }; walk(ast)
  }
 })
 
@@ -157,7 +195,23 @@ it('prevents new inline owned text in the World/Work services while retaining ex
    if ((ts.isStringLiteralLike(n) || ts.isTemplateExpression(n)) && !ts.isImportDeclaration(n.parent) && !ts.isLiteralTypeNode(n.parent)) {
     const text = ts.isTemplateExpression(n) ? n.getText(ast).slice(1, -1) : n.text
     if (/\p{Script=Han}/u.test(text)) { const count = (seen.get(text) ?? 0) + 1; seen.set(text, count); expect(count, file + ': ' + text).toBeLessThanOrEqual(old.get(text) ?? 0); if (ts.isTemplateExpression(n)) return }
-    else if (!ts.isTemplateExpression(n) && text.trim()) expect(allowed.has(text.trim()), file + ': ' + text).toBe(true)
+    else if (!ts.isTemplateExpression(n) && text.trim()) {
+     const inWorks = file === 'src/lib/workspace/works.ts'
+     if (inWorks && ts.isNewExpression(n.parent) && n.parent.expression.getText(ast) === 'SfProjectCopyError' && n.parent.arguments?.[0] === n) {
+      // A project-copy key must resolve to the exact legacy message. The legacy
+      // expression is still counted against the independent source capture above.
+      const original = n.parent.arguments[1]
+      let i = 0
+      const source = original.getText(ast).slice(1, -1).replace(/\$\{[^}]+\}/g, () => '{p' + i++ + '}')
+      expect(text).toMatch(/^\/source_[\da-f]{24}$/)
+      const catalog = JSON.parse(readFileSync(resolve('src/i18n/project-copy/zh-CN/' + text[8] + '.json'), 'utf8'))
+      expect(catalog[text]).toBe(source)
+     } else {
+      const wire = inWorks && (n.parent.getText(ast) === "world.identityKind !== 'world-draft'"
+       || n.parent.getText(ast) === "unknown.join('、')")
+      expect(allowed.has(text.trim()) || wire, file + ': ' + text).toBe(true)
+     }
+    }
    }
    ts.forEachChild(n, walk)
   }; walk(ast)

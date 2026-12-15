@@ -8,5 +8,17 @@
   "errorWorkWorkspace": "[works] Work 不属于当前工作区",
   "errorWorkWorldRoot": "[works] Work 的 World 根无效",
   "errorProjectionProject": "世界投影需要有效的项目 ID。",
-  "errorConfirmedWorld": "该工作区没有经作者确认的世界身份。"
+  "errorConfirmedWorld": "该工作区没有经作者确认的世界身份。",
+  "errorSelectMetadata": "请选择需要修改的世界信息",
+  "errorMetadataNotSaved": "原世界信息未保存",
+  "errorActiveWorkChanged": "[works] 当前世界的活动作品已变更",
+  "errorWorkOutsideWorld": "[works] 作品不属于当前世界",
+  "errorShortProductionWrongWork": "[works] 短篇生产记录不属于该作品",
+  "errorShortConversionNotSaved": "[works] 短篇转换来源未保存",
+  "errorWorkModeNotSaved": "[works] 作品创作模式未保存",
+  "errorWorkSettingsNotSaved": "[works] 原作品设置未保存",
+  "errorWorkSettingsReadback": "[works] 无法回读原作品设置",
+  "errorPolicyWorkMissing": "章后策略找不到当前作品。",
+  "errorPolicySave": "章后策略未能保存。",
+  "errorPolicyVerification": "章后策略保存后未能核对。"
 }

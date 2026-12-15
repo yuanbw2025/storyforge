@@ -115,5 +115,7 @@
   "worldType_parallel": "Parallel world",
   "worldType_ascension": "Higher realm or dimension",
   "worldType_custom": "Custom",
-  "errorRunInstructionBinding": "The run’s instruction-language binding is invalid."
+  "errorRunInstructionBinding": "The run’s instruction-language binding is invalid.",
+  "errorRunTypeOrScope": "The world creation task has a different type or scope.",
+  "errorReviewRecoveryUnavailable": "No world candidate can be restored for review."
 }

@@ -12,7 +12,8 @@ import { useChapterStore } from '../../src/stores/chapter'
 import OutlinePreview from '../../src/components/outline/OutlinePreview'
 import TownInspector from '../../src/components/ai-town/AuthorInspector'
 const { read, verify, resolver, evolve } = vi.hoisted(() => ({ read: vi.fn(), verify: vi.fn(), resolver: vi.fn(), evolve: vi.fn() }))
-vi.mock('../../src/lib/product-production/service', async original => ({ ...await original<typeof import('../../src/lib/product-production/service')>(), readProductProductionDetailsV1: read, beginProductProductionEvolutionV1: evolve }))
+vi.mock('../../src/lib/product-production/service', async original => ({ ...await original<typeof import('../../src/lib/product-production/service')>(), beginProductProductionEvolutionV1: evolve }))
+vi.mock('../../src/lib/product-production/read-details', async original => ({ ...await original<typeof import('../../src/lib/product-production/read-details')>(), readProductProductionDetailsV1: read }))
 vi.mock('../../src/lib/product-production/preview-manifest', async original => ({ ...await original<typeof import('../../src/lib/product-production/preview-manifest')>(), verifyProductBuildPreviewManifestV1: verify }))
 vi.mock('../../src/lib/product-production/media-resolver', async original => ({ ...await original<typeof import('../../src/lib/product-production/media-resolver')>(), createBuildProductMediaResolver: resolver }))
 const oldUrl = location.href, oldAct = Reflect.get(globalThis, 'IS_REACT_ACT_ENVIRONMENT'), locales = ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const
@@ -36,19 +37,27 @@ it('keeps the legacy readiness diagnostics and credential gates exact while nati
 })
 
 it('switches existing town collections and field headings without re-reading a build, losing the request or rewriting author-owned content', async () => {
-  const author = '作者 {keep} français e\u0301 😀', pkg = { town: { residents: [{ residentKey: 'resident.one', name: author, role: author, summary: author, goal: author, resources: author, schedule: [] }], relationships: [{ fromResidentKey: 'resident.one', toResidentKey: 'player', reason: author }] }, presentation: { assets: [] } }, original = JSON.stringify(pkg)
-  read.mockResolvedValue({ production: { stateRevision: 1 }, build: { id: 7, previewManifestJson: 'fixture.preview' } }); verify.mockResolvedValue({ runtimePackage: pkg }); resolver.mockResolvedValue({ read: vi.fn(), dispose: vi.fn() })
+  const author = '作者 {keep} français e\u0301 😀', pkg = { productType: 'ai-town', town: { residents: [{ residentKey: 'resident.one', name: author, role: author, summary: author, goal: author, resources: author, schedule: [] }], relationships: [{ fromResidentKey: 'resident.one', toResidentKey: 'player', reason: author }] }, presentation: { assets: [] } }, original = JSON.stringify(pkg)
+  const productionKey = 'town.4', buildNumber = 3, manifestHash = 'a'.repeat(64), previewHash = 'b'.repeat(64)
+  read.mockResolvedValue({ production: { stateRevision: 1, productionKey }, build: { id: 7, previewManifestJson: 'fixture.preview', buildNumber, manifestHash, previewHash } })
+  verify.mockResolvedValue({ runtimePackage: pkg, productionKey, buildNumber, buildManifestHash: manifestHash, previewHash })
+  resolver.mockResolvedValue({ read: vi.fn(), dispose: vi.fn() })
   await act(async () => root.render(<TownInspector scope={{ projectId: 1, worldId: 2, workId: 3 }} productionId={4} page="characters" onProduction={vi.fn()} />))
   const headings = [...host.querySelectorAll('h4')]; expect(headings).toHaveLength(2)
+  const details = host.querySelector('details')!
+  details.open = true
   const input = host.querySelector('textarea')!, request = 'Demande libre 用户创作要求 {p0}'
   await act(async () => { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(input, request); input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })) })
   input.focus()
   for (const locale of locales) {
     await act(async () => { await changeLanguage(locale) })
     expect([...host.querySelectorAll('h4')]).toEqual(headings); expect(headings[0].textContent).toBe(getProjectCopy().text('/source_22aed2fc142d29f07ccc9bf4'))
+    expect(host.querySelector('details')).toBe(details); expect(details.open).toBe(true)
     expect(host.querySelector('textarea')).toBe(input); expect(input.value).toBe(request); expect(document.activeElement).toBe(input)
     expect(host.textContent).toContain(author); expect([...host.querySelectorAll('strong')].map(n => n.textContent)).toContain(getProjectCopy().text('/source_7bf7da0483e69212a3e9a6b8'))
   }
+  expect(read).toHaveBeenCalledWith({ projectId: 1, worldId: 2, workId: 3 }, 4, ['ai-town'])
+  expect(verify).toHaveBeenCalledWith('fixture.preview')
   expect(read).toHaveBeenCalledOnce(); expect(verify).toHaveBeenCalledOnce(); expect(resolver).toHaveBeenCalledOnce(); expect(evolve).not.toHaveBeenCalled(); expect(JSON.stringify(pkg)).toBe(original)
 })
 

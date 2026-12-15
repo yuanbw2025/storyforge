@@ -31,7 +31,12 @@ describe('I18N · complete dedicated Canon aggregate presentation',()=>{
   const f=await seedCanonAggregateFixture(c.mode as Parameters<typeof seedCanonAggregateFixture>[0]),descriptors=await catalog(f.resourceScope),chosen=descriptors.filter(selected),reads=[]
   expect(descriptors.length).toBe(c.descriptorCount);expect(chosen.map(d=>d.resourceKey)).toEqual(c.selectedKeys)
   for(const d of chosen)for(const depth of ['index','summary','focused','full'] as const)reads.push(await p.read({scope:f.resourceScope,resourceKey:d.resourceKey,depth,maxTokens:100_000}))
-  expect(reads.length).toBe(c.readCount);expect(await hashCanonicalValue({descriptors,reads})).toBe(c.projectionHash)
+  // With full reads the large dossier changed. Captured independently against
+  // a22a49ef3, using the same synthetic UIDs, 377 descriptors and 444 reads.
+  const projectionHash = c.mode === 'capped'
+    ? 'a19b22c314a74a1e41293e959de98b241f44a578021e578ed398524e06238dfe'
+    : c.projectionHash
+  expect(reads.length).toBe(c.readCount);expect(await hashCanonicalValue({descriptors,reads})).toBe(projectionHash)
  })
  it('tracks every actual predicate caption and the complete reference application instruction source',()=>{
   expect(Object.keys(source).filter(k=>k.startsWith('predicate_')).sort()).toEqual(FACT_PREDICATE_REGISTRY.map(p=>`predicate_${p.key}`).sort())
@@ -92,12 +97,14 @@ describe('I18N · complete dedicated Canon aggregate presentation',()=>{
   await expect(executeWorldLinkContextV1(base)).rejects.toThrow(t('linkIdentityError'));await db.worldGroups.update(f.fromGroupId,{ragDocumentId:group.ragDocumentId})
   await expect(executeContextGatewayV1({locale,skill:getAgentSkillV1('world-origin.worldview-field'),scope:f.scope,worldGroupId:f.fromGroupId,mandatoryResourceKeys:[f.linkKey],mandatoryFullResourceKeys:[f.linkKey],additionalReadsEnabled:false})).rejects.toThrow('hard-sufficiency')
  })
- it('retains closed rule dependencies and scope/read authority after native rendering; tiny reads remain incomplete',async()=>{
+ it('retains closed rule dependencies and scope/read authority after native rendering; a legacy token hint leaves the selected body complete',async()=>{
   const f=await seedCanonAggregateFixture('disabled');await db.worldGroups.update(f.toGroupId,{ragPolicy:{fields:{takeawayRules:{enabled:false}}}});const items=await catalog(f.resourceScope,'de'),link=items.find(d=>d.sourceRefs[0]?.table==='worldGroupLinks'&&!d.resourceKey.includes(':field:'))!
   expect(link.automaticSelectionEnabled).toBe(false)
   const session=await createContextGatewayToolSessionV1({locale:'de',scope:f.resourceScope,policy:createContextAccessPolicyFromSkillV1(getAgentSkillV1('world-origin.worldview-field'))}),result=await executeAgentTool('read_context_resource',{projectId:f.scope.projectId,scope:f.scope,worldGroupId:null,contextGatewaySession:session},{resourceKey:link.resourceKey,depth:'full',maxTokens:4000});expect(result.ok).toBe(false);expect(session.capabilities.size).toBe(0)
-  const dossier=items.find(d=>d.resourceKey.endsWith(':consistency-dossier'))!,limited=await p.read({scope:f.resourceScope,locale:'de',resourceKey:dossier.resourceKey,depth:'full',maxTokens:1});expect(limited.presentation!.complete).toBe(false);expect(limited.presentation!.tokenCount).toBeLessThanOrEqual(1)
+  const dossier=items.find(d=>d.resourceKey.endsWith(':consistency-dossier'))!,limited=await p.read({scope:f.resourceScope,locale:'de',resourceKey:dossier.resourceKey,depth:'full',maxTokens:1});expect(limited.presentation!.complete).toBe(true);expect(limited.presentation!.tokenCount).toBeGreaterThan(1)
   await prepareCanonContextLocale('de');const read=await db.transaction('r',db.tables,async()=>p.read({scope:f.resourceScope,locale:'de',resourceKey:dossier.resourceKey,depth:'full',maxTokens:100_000}));expect((await verifiedResourceReadPresentationV1(read,'de')).complete).toBe(true)
+  expect(limited.presentation).toEqual(read.presentation)
+  expect(limited.content).toBe(read.content)
  })
  it('native dossier presentation performs the same physical DB reads as canonical presentation',async()=>{
   const f=await seedCanonAggregateFixture();await prepareCanonContextLocale('fr');const key=(await catalog(f.resourceScope)).find(d=>d.resourceKey.endsWith(':consistency-dossier'))!.resourceKey

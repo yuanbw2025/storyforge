@@ -157,12 +157,12 @@ export async function selectWorldWork(
     if (project?.workspacePurpose !== 'world-engine' || project.activeWorldId !== worldId || project.activeWorkId !== workId
       || world?.projectId !== projectId || world.identityKind !== 'world-draft'
       || active?.projectId !== projectId || active.worldId !== worldId) {
-      throw new Error('[works] 当前世界的活动作品已变更')
+      throw new WorkspaceSafetyError('errorActiveWorkChanged')
     }
     const selected = selection.kind === 'create' ? await insertWorldWork(projectId, worldId, active, { title: selection.title })
       : await db.works.get(selection.workId)
     if (!selected?.id || selected.projectId !== projectId || selected.worldId !== worldId) {
-      throw new Error('[works] 作品不属于当前世界')
+      throw new WorkspaceSafetyError('errorWorkOutsideWorld')
     }
     if (selected.id !== workId) await switchActiveWork(projectId, selected.id)
     await boundary?.recordAfter(selected, transaction)
@@ -217,7 +217,7 @@ export async function switchNovelProfile(input: {
         workId: work.id!,
       })
       if (currentWordCount > SHORT_NOVEL_MAX_WORDS) {
-        throw ((sfErrorP04, sfErrorP12) => new SfProjectCopyError("/source_b75e860b8a232474ab59d47a", `[works] 正文已有 ${sfErrorP04} 字，超过短篇上限 ${sfErrorP12} 字`, {p0: sfErrorP04, p1: sfErrorP12}))(`${(currentWordCount)}`, `${(SHORT_NOVEL_MAX_WORDS)}`)
+        throw new SfProjectCopyError('/source_b75e860b8a232474ab59d47a', `[works] 正文已有 ${currentWordCount} 字，超过短篇上限 ${SHORT_NOVEL_MAX_WORDS} 字`, { p0: String(currentWordCount), p1: String(SHORT_NOVEL_MAX_WORDS) })
       }
     }
 
@@ -227,11 +227,11 @@ export async function switchNovelProfile(input: {
       const tasks = await readOwnedRows<any>({projectId: work.projectId, worldId: work.worldId, workId: work.id!}, 'agentRuns', {owner: 'work'})
       if (tasks.some(task => ['running', 'paused', 'awaiting_confirmation'].includes(task.status) && task.contractJson?.includes('short:'))) throw new SfProjectCopyError("/source_6da0ebd2f724161411b4a96e", '[works] 请先采纳或结束待处理短篇任务，再扩写为长篇')
       shortProduction = await db.shortNovelProductions.where('workId').equals(work.id!).first()
-      if (shortProduction && (shortProduction.projectId !== work.projectId || shortProduction.worldId !== work.worldId)) throw new Error('[works] 短篇生产记录不属于该作品')
+      if (shortProduction && (shortProduction.projectId !== work.projectId || shortProduction.worldId !== work.worldId)) throw new WorkspaceSafetyError('errorShortProductionWrongWork')
       if (shortProduction) {
         const expandedFromShort = { convertedAt: updatedAt, targetWordCount: work.targetWordCount, productionRevision: shortProduction.revision }
         if (await db.shortNovelProductions.update(shortProduction.id!, { expandedFromShort, updatedAt }) !== 1) {
-          throw new Error('[works] 短篇转换来源未保存')
+          throw new WorkspaceSafetyError('errorShortConversionNotSaved')
         }
         shortProduction = { ...shortProduction, expandedFromShort, updatedAt }
       }
@@ -250,7 +250,7 @@ export async function switchNovelProfile(input: {
       targetWordCount,
       currentWordCount,
       updatedAt,
-    }) !== 1) throw new Error('[works] 作品创作模式未保存')
+    }) !== 1) throw new WorkspaceSafetyError('errorWorkModeNotSaved')
     if (boundary?.record) await boundary.record(nextWork, shortProduction, transaction)
     return nextWork
   })
@@ -279,7 +279,7 @@ export type ActiveWorkPatch = Partial<Pick<
 export async function updateWorkspace(projectId: number, data: WorkspacePatch): Promise<void> {
   const allowed = new Set(['name', 'enableMultiWorld', 'productPlatformOptIns'])
   const unknown = Object.keys(data).filter(field => !allowed.has(field))
-  if (unknown.length) throw ((sfErrorP03) => new SfProjectCopyError("/source_dfa9dcc4eea72bb2b57a4fcc", `[works] 工作区更新包含非工作区字段：${sfErrorP03}`, {p0: sfErrorP03}))(`${(unknown.join('、'))}`)
+  if (unknown.length) throw new SfProjectCopyError('/source_dfa9dcc4eea72bb2b57a4fcc', `[works] 工作区更新包含非工作区字段：${unknown.join('、')}`, { p0: String(unknown.join('、')) })
   await db.projects.update(projectId, { ...data, updatedAt: Date.now() })
 }
 
@@ -301,7 +301,7 @@ export async function updateActiveWork(
       'coverImage', 'writingStyleId', 'methodologyId', 'includeCultivationProgressInAI',
     ])
     const unknown = Object.keys(data).filter(field => !allowed.has(field))
-    if (unknown.length) throw ((sfErrorP02) => new SfProjectCopyError("/source_9a9613acedb72039bd3a6cfc", `[works] 作品更新包含非作品字段：${sfErrorP02}`, {p0: sfErrorP02}))(`${(unknown.join('、'))}`)
+    if (unknown.length) throw new SfProjectCopyError('/source_9a9613acedb72039bd3a6cfc', `[works] 作品更新包含非作品字段：${unknown.join('、')}`, { p0: String(unknown.join('、')) })
     const workPatch: Partial<Work> = {
       ...data,
       ...(data.genres ? { genres: [...data.genres] } : {}),
@@ -316,16 +316,16 @@ export async function updateActiveWork(
     if (workPatch.status === 'completed' && kind === 'novel' && profile === 'short') {
       const actualWordCount = await readCanonicalWorkManuscriptWordCount(scope)
       if (actualWordCount < SHORT_NOVEL_MIN_WORDS || actualWordCount > SHORT_NOVEL_MAX_WORDS) {
-        throw ((sfErrorP0, sfErrorP1, sfErrorP2) => new SfProjectCopyError("/source_e3c1fd7a1991a260aa3a83c4", `[works] 短篇实际正文须为 ${sfErrorP0}～${sfErrorP1} 字；当前 ${sfErrorP2} 字`, {p0: sfErrorP0, p1: sfErrorP1, p2: sfErrorP2}))(`${(SHORT_NOVEL_MIN_WORDS)}`, `${(SHORT_NOVEL_MAX_WORDS)}`, `${(actualWordCount)}`)
+        throw new SfProjectCopyError('/source_e3c1fd7a1991a260aa3a83c4', `[works] 短篇实际正文须为 ${SHORT_NOVEL_MIN_WORDS}～${SHORT_NOVEL_MAX_WORDS} 字；当前 ${actualWordCount} 字`, { p0: String(SHORT_NOVEL_MIN_WORDS), p1: String(SHORT_NOVEL_MAX_WORDS), p2: String(actualWordCount) })
       }
       workPatch.currentWordCount = actualWordCount
     }
     if (!Object.keys(workPatch).length) return work
     if (assertCommitAuthority) await Dexie.Promise.resolve(assertCommitAuthority(work, transaction))
     const updatedAt = Math.max(Date.now(), work.updatedAt + 1)
-    if (await works.update(work.id!, { ...workPatch, updatedAt }) !== 1) throw new Error('[works] 原作品设置未保存')
+    if (await works.update(work.id!, { ...workPatch, updatedAt }) !== 1) throw new WorkspaceSafetyError('errorWorkSettingsNotSaved')
     const saved = await works.get(work.id!)
-    if (!saved) throw new Error('[works] 无法回读原作品设置')
+    if (!saved) throw new WorkspaceSafetyError('errorWorkSettingsReadback')
     if (evidence) await Dexie.Promise.resolve(evidence.record(saved, transaction))
     return saved
   })
@@ -364,16 +364,16 @@ export async function updateWorkPostAdoptionPolicyV1(input: {
     await resolveScope({ scope }, transaction)
     const works = transaction.table<Work, number>(db.works.name)
     const work = await works.get(scope.workId)
-    if (!work) throw new Error('章后策略找不到当前作品。')
+    if (!work) throw new WorkspaceSafetyError('errorPolicyWorkMissing')
     if (authority) await Dexie.Promise.resolve(authority.before(work, transaction))
     const updatedAt = Math.max(Date.now(), work.updatedAt + 1)
-    if (await works.update(scope.workId, { ...patch, updatedAt }) !== 1) throw new Error('章后策略未能保存。')
+    if (await works.update(scope.workId, { ...patch, updatedAt }) !== 1) throw new WorkspaceSafetyError('errorPolicySave')
     const saved = await works.get(scope.workId)
     if (!saved || saved.code !== work.code || saved.projectId !== scope.projectId || saved.worldId !== scope.worldId
       || saved.postAdoptionPolicy !== patch.postAdoptionPolicy
       || canonicalStringify(saved.postAdoptionTaskTypes) !== canonicalStringify(patch.postAdoptionTaskTypes)
       || canonicalStringify(saved.postAdoptionBudget) !== canonicalStringify(patch.postAdoptionBudget)) {
-      throw new Error('章后策略保存后未能核对。')
+      throw new WorkspaceSafetyError('errorPolicyVerification')
     }
     if (authority) await Dexie.Promise.resolve(authority.record(saved, transaction))
     return saved

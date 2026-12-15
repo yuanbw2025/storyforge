@@ -110,6 +110,21 @@ it('stops the preparation barrier without submitting or retrying when the author
   expect(controller.ai.isStreaming).toBe(false); expect(controller.inspiration).toBe('CANCELLED_AUTHOR_INPUT')
 })
 
+it('retains a rejected submission and never retries through a second request after the language changes', async () => {
+  await mount('single')
+  const failure = new Error('DISPATCH_RESULT_UNKNOWN')
+  model.submit.mockImplementationOnce(async () => { setLang('fr'); throw failure })
+  act(() => { setLang('en'); controller.setInspiration('AUTHOR_ORIGINAL') })
+  await act(async () => { await controller.generate() })
+  expect(model.submit).toHaveBeenCalledOnce()
+  expect(model.submit.mock.calls[0][2]).toBe('en')
+  expect(controller.ai.isStreaming).toBe(false)
+  expect(controller.fusionFailure).toBe(failure)
+  expect(controller.fusionFailureContext).toBe('generateFailed')
+  expect(controller.inspiration).toBe('AUTHOR_ORIGINAL')
+  expect(await db.agentRuns.count()).toBe(0)
+})
+
 it('appends an English direction once to the original hint without creating selection metadata', async () => {
   const project = await mount('compare', true)
   const draftKey = `sf-inspiration-draft-v2-${project.id}-${project.activeWorldId}:${project.activeWorkId}`

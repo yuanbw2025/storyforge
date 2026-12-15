@@ -1,5 +1,6 @@
-import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
-import { preserveProjectUiMessage, renderProjectUiMessage, useProjectMessageState } from '../../i18n/project-message-state'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { LocalizedDomainError } from '../../i18n/domain-error'
+import type { LangCode } from '../../i18n/catalog'
 import PromptRunPanel from '../shared/PromptRunPanel'
 import { getLang, useTranslation } from '../../i18n'
 import { inspirationUITranslator, inspirationUIPartsV1 } from '../../i18n/inspiration-ui'
@@ -35,6 +36,11 @@ import { useIncrementalInspiration } from '../../hooks/useIncrementalInspiration
 import { useInspirationPromptConfig } from '../../hooks/useInspirationPromptConfig'
 import { useActiveWork } from '../../hooks/useActiveWork'
 
+class InspirationScopeError extends LocalizedDomainError {
+  constructor() { super('inspiration.scope.unconfirmed') }
+  formatNative(locale: LangCode) { return getProjectCopy(locale).text('/source_689a99a69a1378323e232555') }
+}
+
 interface Props {
   project: Project
 }
@@ -47,13 +53,12 @@ function InspirationPanelContent({ project }: Props) {
   const { lang } = useTranslation(), t = inspirationUITranslator(lang)
   const activeWork = useActiveWork(project)
   const captureScope = () => {
-    if (!project.id || !project.activeWorldId || !project.activeWorkId) throw new ProjectCopyError('/source_689a99a69a1378323e232555', '未确认当前作品与世界。')
+    if (!project.id || !project.activeWorldId || !project.activeWorkId) throw new InspirationScopeError()
     return resolveScopeLike({ projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId })
   }
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(['worldview', 'storyCore', 'characters']))
   const [adoptedSections, setAdoptedSections] = useState<Set<string>>(new Set())
   const [adopting, setAdopting] = useState(false)
-  const [adoptionError, setAdoptionError] = useProjectMessageState('')
   const fusion = useIncrementalInspiration(project, () => setAdoptedSections(new Set()))
   const {
     ai,
@@ -92,12 +97,12 @@ function InspirationPanelContent({ project }: Props) {
   const preparationModuleKey: GovernedPromptModuleKeyV1 = isInspirationPreparationMode(mode) ? INSPIRATION_PREPARATION_MODULES[mode] : isMW ? 'inspiration.reverse.multiworld' : 'inspiration.reverse'
   const reversePrompt = useInspirationPromptConfig(project, isInspirationPreparationMode(mode) ? null : isMW ? 'inspiration.reverse.multiworld' : 'inspiration.reverse')
   const [promptFailure, setPromptFailure] = useState<unknown>()
-  const [adoptionFailure, setAdoptionFailure] = useState<unknown>()
+  const [adoptionFailure, setAdoptionFailure] = useState<{ cause: unknown; multiworld: boolean }>()
   const adoptionBusy = useRef(false)
   const performAdoption = async (action: () => Promise<void>) => {
     if (adoptionBusy.current) return
     adoptionBusy.current = true; setAdoptionFailure(undefined)
-    try { await action() } catch (cause) { setAdoptionFailure(cause) }
+    try { await action() } catch (cause) { setAdoptionFailure({ cause, multiworld: isMW }) }
     finally { adoptionBusy.current = false }
   }
   const [promptEdits, setPromptEdits] = useState<Record<string, { parameters: Record<string, unknown>; system: string | null; user: string | null }>>({})
@@ -124,14 +129,15 @@ function InspirationPanelContent({ project }: Props) {
   const handleAdoptMultiWorld = async () => {
     if (!mwResult || mwAdopted || pendingDiff !== null) return
     setAdopting(true)
-    setAdoptionError('')
     try {
-      if (!await requireBackupBefore({ operation: renderProjectUiMessage(new ProjectCopyText('/source_11b70b08ee181d47b0581104', '采纳多世界灵感方案')), projectId: project.id!,
-        details: renderProjectUiMessage(new ProjectCopyText('/source_4917a7d8012a55793371ef29', '将保存世界分组、世界观、历史、故事核心和角色。建议先导出备份。')) })) return
+      if (!await requireBackupBefore({
+        operation: () => getProjectCopy().text('/source_11b70b08ee181d47b0581104'),
+        projectId: project.id!,
+        details: () => getProjectCopy().text('/source_4917a7d8012a55793371ef29'),
+      })) return
       await commitInspirationAdoptionV1(await captureScope(), { kind: 'multiworld', result: mwResult })
       setMwAdopted(true)
-    } catch (error) { setAdoptionError(preserveProjectUiMessage(error, error instanceof Error ? error.message : new ProjectCopyText('/source_cd31da60229c6ef4af2ae7fe', '多世界灵感方案保存失败。'))) }
-    finally { setAdopting(false) }
+    } finally { setAdopting(false) }
   }
 
   // 导出反推结果为 Markdown 文件
@@ -172,14 +178,12 @@ function InspirationPanelContent({ project }: Props) {
     const storyCore = selected.includes('storyCore')
     const characterIndexes = selected.includes('characters') ? [...selectedChars].filter(index => result.characters[index]?.name) : []
     setAdopting(true)
-    setAdoptionError('')
     try {
       if (worldview || storyCore || characterIndexes.length) await commitInspirationAdoptionV1(await captureScope(), {
         kind: 'single', result, worldview, storyCore, characterIndexes,
       })
       setAdoptedSections(previous => new Set([...previous, ...selected]))
-    } catch (error) { setAdoptionError(preserveProjectUiMessage(error, error instanceof Error ? error.message : new ProjectCopyText('/source_b14d08ef3a4019addd6eee96', '灵感结果保存失败。'))) }
-    finally { setAdopting(false) }
+    } finally { setAdopting(false) }
   }
 
   return (
@@ -246,9 +250,11 @@ function InspirationPanelContent({ project }: Props) {
 
         </section>
 
-        {adoptionError && <p role="alert" className="text-xs text-warning">{adoptionError}</p>}
         {fusionError && <InspirationFailure cause={fusionFailure ?? fusionError} fallback={fusionFailureContext} className="rounded border border-red-500/30 bg-red-500/5 px-3 py-2 text-xs text-red-400" />}
-        {adoptionFailure !== undefined && <InspirationFailure cause={adoptionFailure} fallback="adoptFailed" />}
+        {adoptionFailure && <InspirationFailure cause={adoptionFailure.cause}
+          fallbackText={adoptionFailure.multiworld
+            ? getProjectCopy(lang).text('/source_cd31da60229c6ef4af2ae7fe')
+            : getProjectCopy(lang).text('/source_b14d08ef3a4019addd6eee96')} />}
 
         <label className="flex flex-col gap-2 text-sm text-text-secondary sm:flex-row sm:items-center">{t('task')}<select aria-label={t('taskAria')} value={action ?? 'full'} disabled={ai.isStreaming || inspirationWorkspace.loading || copilot.pendingCandidates.length > 0 || confirmingFusion}
             onChange={event => setAction(event.target.value as typeof action)} className="min-w-0 max-w-full rounded border border-border bg-bg-base p-2">

@@ -1,7 +1,6 @@
 import { useTranslation } from '../../i18n'
 import { productMediaKindLabel } from '../../i18n/product-production'
 import { getProjectCopy as getSfPanelCopy } from "../../i18n/project-copy-browser"
-import { renderProjectUiMessage as renderSfPanelMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -105,9 +104,9 @@ export default function AuthorInspector({
           </>
         ) : (
           <>
-            {collections.map(([label, list]) => (
-              <section key={String(label)}>
-                <h4>{renderSfPanelMessage(label)()}</h4>
+            {collections.map(([label, list], index) => (
+              <section key={`${page}-${index}`}>
+                <h4>{label}</h4>
                 {(list as unknown as Record<string, unknown>[]).map(
                   (item, i) => (
                     <details key={i} className="town-object">

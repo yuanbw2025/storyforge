@@ -115,5 +115,7 @@
   "worldType_parallel": "Monde parallèle",
   "worldType_ascension": "Royaume supérieur ou dimension supérieure",
   "worldType_custom": "Personnalisé",
-  "errorRunInstructionBinding": "La liaison de langue des instructions de cette exécution est invalide."
+  "errorRunInstructionBinding": "La liaison de langue des instructions de cette exécution est invalide.",
+  "errorRunTypeOrScope": "Le type ou le périmètre de la tâche de création du monde ne correspond pas.",
+  "errorReviewRecoveryUnavailable": "Aucune proposition de monde ne peut être restaurée pour examen."
 }

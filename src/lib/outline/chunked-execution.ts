@@ -1,6 +1,6 @@
 import { getLang, type LangCode } from '../../i18n'
 import { prepareOutlineRequestLocaleV1 } from '../../i18n/outline-request'
-import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import { formatProjectCopyText, ProjectCopyError as SfProjectCopyError } from '../../i18n/project-copy-value'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { assertWorkspaceContentRevisionFreshV1 } from '../authoring/content-revision'
 import { runChunkedOutlineGeneration, type ChunkedGenerationOptions } from './chunked-generator'
@@ -22,7 +22,7 @@ export async function executeChunkedOutlineSession(session: ChunkedOutlineSessio
   const { scope, worldGroupId, volumeId, revision, config, totalChapters } = session
   const { signal, beforeDispatch, onChoiceNeeded, onProgress, stopAfterBlock, model } = driver
   if (session.awaitingChapterResponse || session.awaitingDirectionResponse && !session.choices.length) {
-    throw new Error('上次模型请求的结果未知，无法重发。请先检查已保存的进度。')
+    throw new SfProjectCopyError('/source_b3c66868d61a44993e0465b0', '上次模型请求的结果未知，无法重发。请先检查已保存的进度。')
   }
   const assertFresh = () => assertWorkspaceContentRevisionFreshV1(revision, { scope, worldGroupId })
   await assertFresh()

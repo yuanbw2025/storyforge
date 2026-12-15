@@ -177,9 +177,9 @@ export class VoiceSession {
   private accept(text: string, generation: number) {
     if (!this.current(generation)) return
     const transcript = text.trim()
-    if (transcript.length > 2000) this.settle({ kind: 'failed' }, '识别文字超过单次输入的 2000 字限制，请分成短句录入。')
+    if (transcript.length > 2000) this.fail(new VoiceErrorV1('transcriptLimit'), generation)
     else if (transcript) this.settle({ kind: 'transcript', text: transcript })
-    else this.settle({ kind: 'failed' }, '没有识别到文字。可以再说一次，或直接打字。')
+    else this.fail(new VoiceErrorV1('noTranscript'), generation)
   }
 
   async listen(config: CompanionPreferences, observerOrLocale?: VoiceObserver | LangCode, language?: LangCode): Promise<void> {
@@ -330,7 +330,7 @@ export class VoiceSession {
     if (this.boundary === 'character-chat') assertVoiceTransport('chat.voice.output', 'src/lib/longform-voice/session.ts')
     else assertVoiceTransport('longform.voice.output', 'src/lib/longform-voice/session.ts')
     const input = speechText(text)
-    if (!input) { this.fail(new Error('这条消息没有可朗读的文字。'), generation); return }
+    if (!input) { this.fail(new VoiceErrorV1('noReadableText'), generation); return }
     this.update({ phase: 'preparing' })
     try {
       if (this.boundary === 'character-chat' && config.outputMode !== 'browser') throw new VoiceErrorV1("chatBrowserOutputOnly")

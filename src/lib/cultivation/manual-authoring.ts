@@ -1,3 +1,5 @@
+import { getLang } from '../../i18n'
+import { powerTranslator } from '../../i18n/power-authoring'
 import type { Transaction } from 'dexie'
 import type { WorkspaceScope } from '../types'
 import { cultivationStageTiers, stringifyCultivationStages, validateCultivationStages, type CultivationStage, type CultivationSystem } from '../types/cultivation'
@@ -14,10 +16,10 @@ function writeGraph(stages: CultivationStage[]) {
   return stringifyCultivationStages(stages)
 }
 
-export function addCultivationStageV1(current: string, stageId = 'stage-' + crypto.randomUUID()) {
+export function addCultivationStageV1(current: string, stageId = 'stage-' + crypto.randomUUID(), locale = getLang()) {
   const stages = decodePowerStagesStrictV1(current), tiers = cultivationStageTiers(stages)
   const deepest = [...stages].sort((left, right) => (tiers.get(right.id) ?? 0) - (tiers.get(left.id) ?? 0))[0]
-  const next: CultivationStage = { id: stageId, name: '新境界', features: '', breakthrough: '', parentStageIds: deepest ? [deepest.id] : [], branchLabel: '' }
+  const next: CultivationStage = { id: stageId, name: powerTranslator(locale)('newStage'), features: '', breakthrough: '', parentStageIds: deepest ? [deepest.id] : [], branchLabel: '' }
   return { stageId, stages: writeGraph([...stages, next]) }
 }
 

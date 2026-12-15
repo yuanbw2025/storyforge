@@ -38,5 +38,10 @@
   "errorLinkZeroRows": "Die Aktualisierung der Weltverknüpfung hat 0 Zeilen geändert. Ihre Eingabe bleibt erhalten.",
   "errorLinkExactReadback": "Die genaue Speicherprüfung der Weltverknüpfung ist fehlgeschlagen. Ihre Eingabe bleibt erhalten.",
   "errorLinkContentsChanged": "Der Inhalt der Verknüpfung wurde nach dem Commit geändert.",
-  "errorLinkUpdateReadUnconfirmed": "Die Weltverknüpfung wurde übernommen, aber das Rücklesen ist nicht bestätigt. Lesen Sie erneut."
+  "errorLinkUpdateReadUnconfirmed": "Die Weltverknüpfung wurde übernommen, aber das Rücklesen ist nicht bestätigt. Lesen Sie erneut.",
+  "errorWorkspaceChanged": "Der Arbeitsbereich für den Mehrweltenmodus hat sich geändert.",
+  "errorUnresolvedOwnership": "Die Zuordnung einiger Einträge in {table} konnte nicht überprüft werden. Es wurden keine Zuordnungen geändert.",
+  "errorGroupRemovalMissing": "Die ursprüngliche Weltengruppe existiert nicht mehr oder kann nicht gelöscht werden.",
+  "errorGroupRemovalScope": "Die ursprüngliche Weltengruppe gehört nicht mehr zur autorisierten Welt.",
+  "errorDisableUnconfirmed": "Es konnte nicht bestätigt werden, dass der Mehrweltenmodus in diesem Arbeitsbereich deaktiviert ist."
 }

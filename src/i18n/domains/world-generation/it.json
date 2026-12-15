@@ -115,5 +115,7 @@
   "worldType_parallel": "Mondo parallelo",
   "worldType_ascension": "Regno o dimensione superiore",
   "worldType_custom": "Personalizzato",
-  "errorRunInstructionBinding": "Il vincolo della lingua delle istruzioni di questa esecuzione non è valido."
+  "errorRunInstructionBinding": "Il vincolo della lingua delle istruzioni di questa esecuzione non è valido.",
+  "errorRunTypeOrScope": "Il tipo o l’ambito dell’attività di creazione del mondo non corrisponde.",
+  "errorReviewRecoveryUnavailable": "Nessuna proposta di mondo può essere ripristinata per la revisione."
 }

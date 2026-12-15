@@ -38,7 +38,7 @@ it('switches the existing location-link preview without re-reading or changing a
   const rows = {
     importantLocations: [{ id: 8, name }],
     geographies: [{ worldGroupId: null, locations: JSON.stringify([{ id: 'n1', name, parentId: null }, { id: 'n2', name: '孤立节点', parentId: 'missing' }]) }],
-    codexEntries: [{ importantLocationId: 8, name: '词条 English', worldGroupId: null }, { importantLocationId: 99, name: 'Référence 中文', worldGroupId: null }],
+    codexEntries: [{ id: 21, importantLocationId: 8, name: '词条 English', worldGroupId: null }, { id: 22, importantLocationId: 99, name: 'Référence 中文', worldGroupId: null }],
   }
   const original = JSON.stringify(rows)
   resolve.mockResolvedValue({ projectId: 1, worldId: 2, workId: 3 })

@@ -125,9 +125,9 @@ export async function recoverChunkedOutlineSession(session: ChunkedOutlineSessio
   const { blockIndex, rawOutput } = candidate.chunked
   const choice = session.choices.find(row => row.id === session.selectedChoiceId)
   const block = divideChaptersIntoBlocks(session.totalChapters, session.config.blockCount)[blockIndex]
-  const chapters = parseChapterOutlineOutput(rawOutput)
+  const chapters = parseChapterOutlineOutput(rawOutput, candidate.parserLocale)
   if (!choice || blockIndex !== session.blocks.length || chapters.length !== block?.chapterCount) throw new SfProjectCopyError("/source_de706df209c80939c42987a3", '精细章纲的方向 checkpoint 与候选不匹配。')
-  session.blocks = [...session.blocks, { blockIndex, blockLabel: getBlockLabels(session.config.blockCount)[blockIndex], chapterRange: block.chapterRange, chapters, selectedChoiceId: choice.id, selectedChoice: choice }]
+  session.blocks = [...session.blocks, { blockIndex, blockLabel: getBlockLabels(session.config.blockCount, candidate.parserLocale)[blockIndex], chapterRange: block.chapterRange, chapters, selectedChoiceId: choice.id, selectedChoice: choice }]
   session.candidateRunId = candidate.runId
   session.inFlightRunId = undefined
   session.awaitingChapterResponse = false
@@ -194,11 +194,11 @@ export async function adoptChunkedOutlineSession(session: ChunkedOutlineSession,
   if (session.phase !== 'completed' || !session.candidateRunId) throw new SfProjectCopyError("/source_1b035e4cfc5d8ef099fac79d", '没有可采纳的完整章纲候选。')
   const { candidate, snapshot, intent } = await readOutlineGenerationRunStateV1(session.scope, session.candidateRunId)
   if (!candidate || candidate.chunked?.sessionId !== session.sessionId || candidate.chunked.blockIndex !== session.blocks[session.blocks.length - 1]?.blockIndex
-    || parseChapterOutlineOutput(candidate.output).length !== session.totalChapters) throw new SfProjectCopyError("/source_d530ebf68a19265860b4b7b7", '精细章纲候选来源不匹配。')
+    || parseChapterOutlineOutput(candidate.output, candidate.parserLocale).length !== session.totalChapters) throw new SfProjectCopyError("/source_d530ebf68a19265860b4b7b7", '精细章纲候选来源不匹配。')
   if (snapshot.projection.state !== 'completed') {
     const nodes = await readOwnedRows<OutlineNode>(session.scope, 'outlineNodes', { owner: 'work' })
     const siblings = nodes.filter(row => row.type === 'chapter' && row.parentId === session.volumeId)
-    await adoptOutlineGenerationCandidateV1({ candidate, authority: options?.authority, intent: intent ?? { version: 1, kind: 'chapters', destinationVolumeId: session.volumeId, items: parseChapterOutlineOutput(candidate.output), startingOrder: siblings.length, baseExistingTitles: siblings.map(row => row.title) } })
+    await adoptOutlineGenerationCandidateV1({ candidate, authority: options?.authority, intent: intent ?? { version: 1, kind: 'chapters', destinationVolumeId: session.volumeId, items: parseChapterOutlineOutput(candidate.output, candidate.parserLocale), startingOrder: siblings.length, baseExistingTitles: siblings.map(row => row.title) } })
   }
   let previous = candidate.chunked?.predecessorRunId ? await readOutlineGenerationCandidateV1(session.scope, candidate.chunked.predecessorRunId) : null
   const seen = new Set<number>()
@@ -217,7 +217,7 @@ export async function dismissChunkedOutlineSession(session: ChunkedOutlineSessio
   let candidate: OutlineGenerationCandidateV1 | null = session.candidateRunId ? await readOutlineGenerationCandidateV1(session.scope, session.candidateRunId) : null
   const seen = new Set<number>()
   while (candidate?.chunked?.sessionId === session.sessionId && !seen.has(candidate.runId)) {
-    if ((await readOutlineGenerationRunStateV1(session.scope, candidate.runId)).step?.adoptionHash) throw new Error('已写入章节，请先恢复原采纳回执。')
+    if ((await readOutlineGenerationRunStateV1(session.scope, candidate.runId)).step?.adoptionHash) throw new SfProjectCopyError('/source_99a5ba6b3ca8880d6630b05e', '已写入章节，请先恢复原采纳回执。')
     seen.add(candidate.runId)
     await rejectOutlineGenerationCandidateV1(candidate, formatProjectCopyText(locale === "zh-CN" ? undefined : locale, "/source_8db625dfd2b0084f5dc2b39f", '作者关闭精细生成任务，保留历史证据。'), options?.authority)
     candidate = candidate.chunked?.predecessorRunId ? await readOutlineGenerationCandidateV1(session.scope, candidate.chunked.predecessorRunId) : null
@@ -226,7 +226,7 @@ export async function dismissChunkedOutlineSession(session: ChunkedOutlineSessio
 }
 
 export async function setChunkedOutlineFavorite(session: ChunkedOutlineSession, choiceId: string, favorite: boolean, options?: ChunkedOutlineWriteOptions) {
-  if (session.phase !== 'choice' || !session.choices.some(choice => choice.id === choiceId)) throw new Error('剧情走向已变化，请重新核对。')
+  if (session.phase !== 'choice' || !session.choices.some(choice => choice.id === choiceId)) throw new SfProjectCopyError('/source_4853b512a0fb72f377afd51e', '剧情走向已变化，请重新核对。')
   const ids = new Set(session.favoriteIds)
   if (favorite) ids.add(choiceId)
   else ids.delete(choiceId)

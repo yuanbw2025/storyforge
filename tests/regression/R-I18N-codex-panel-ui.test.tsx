@@ -214,6 +214,8 @@ it.each(SUPPORTED_LOCALES)('%s creates an actual V1 enrichment candidate and ado
   useAIConfigStore.setState({ config: { ...config, modelCapacity } })
   const f = await fixture(); await mount(f.project, { locked: true, compact: true })
   await click(codexUiTranslator(locale)('panelEnrich'))
+  // The panel verifies the original workspace before displaying its input.
+  await settled(() => expect(host.querySelector('textarea')?.placeholder).toBe(codexUiTranslator(locale)('enrichPlaceholder')))
   const input = host.querySelector<HTMLTextAreaElement>('textarea')!
   await edit(input, 'Propose a new material with a distinct practical use.')
   await settled(() => expect([...host.querySelectorAll('button')].find(button => button.textContent?.trim() === codexUiTranslator(locale)('enrichStart'))!.disabled).toBe(false))

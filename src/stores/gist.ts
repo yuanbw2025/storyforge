@@ -181,20 +181,20 @@ export const useGistStore = create<GistState>((set, get) => ({
   },
 
   backupProject: async (projectId, mode) => {
-    set({ busy: true, error: null })
+    set({ busy: true, error: null, errorCause: undefined })
     try {
       const locale = getLang()
       return await withWorkspaceGistBackupLock(projectId, async () => {
         if (mode === 'automatic' && !readGistConnectionPreferences().autoBackup) return null
         const { pat } = get()
-        if (!pat) throw new Error('未连接 GitHub')
+        if (!pat) throw new ProjectCopyError('/source_38678f3729484b1be66ba6be', '未连接 GitHub')
         const data = await exportProjectJSON(projectId)
         const pending = readPendingGistUpload(projectId)
-        if (pending?.workspaceUid === data.project.workspaceUid) throw new Error('上次云备份还待核对。可在 StoryForge MCP 查询原操作。')
+        if (pending?.workspaceUid === data.project.workspaceUid) throw new ProjectCopyError('/source_e54f22af4be281732740a751', '上次云备份还待核对。可在 StoryForge MCP 查询原操作。')
         const existing = readProj(projectId)
         const backup = prepareGistUpload(data, existing?.filename)
         if (mode === 'automatic' && !readGistConnectionPreferences().autoBackup) return null
-        if (get().pat !== pat) throw new Error('GitHub 连接已改变，未上传云备份。')
+        if (get().pat !== pat) throw new ProjectCopyError('/source_f60a6575cc14f852bb8127e8', 'GitHub 连接已改变，未上传云备份。')
         const res = await exportToGist(backup, { pat, gistId: existing?.gistId }, locale)
         writeProj(projectId, { gistId: res.gistId, lastBackupAt: Date.now(), filename: backup.filename,
           ...(existing?.gistId === res.gistId ? { verifiedUpload: existing.verifiedUpload } : {}),

@@ -1,5 +1,5 @@
 import type { LangCode } from '../../i18n/catalog'
-import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
+import { ProjectCopyDiagnosticError, ProjectCopyText, readPreparedProjectCopy } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProjectExportData } from './json-export'
 import { readProjectJSONFile } from './json-file'
@@ -78,8 +78,10 @@ export interface GistResult {
   revision?: string
 }
 
-export class GistUploadRejected extends Error {
-  constructor(readonly status: number) { super(`GitHub 拒绝了云备份上传（${status}）。`) }
+export class GistUploadRejected extends ProjectCopyDiagnosticError {
+  constructor(readonly status: number) {
+    super(new ProjectCopyText('/source_c03b2ee9bfd43274223c087f', `GitHub 拒绝了云备份上传（${status}）。`, { p0: String(status) }))
+  }
 }
 
 export function prepareGistUpload(data: ProjectExportData, existingFilename?: string) {

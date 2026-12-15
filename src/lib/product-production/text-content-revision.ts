@@ -1,4 +1,5 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProductProductionUiError, productProductionMessage as notice } from '../../i18n/product-production'
 import type {
   ProductBuildArtifactRecordV1, ProductBuildRecordV1, ProductProductionRecordV1, ProductProductionCommandV1, ProductProductionPlanV3,
   TextAdventureContentRevisionV1,
@@ -32,15 +33,15 @@ export function isTextContentRevisionKeyV1(key: string): key is TextAdventureCon
 }
 
 export function parseTextAdventureRevisionFileV1(text: string, buildNumber: number): TextAdventureContentRevisionV1[] {
-  if (text.length > 1_200_000) throw new Error('修订文件超过大小限制')
+  if (text.length > 1_200_000) throw new ProductProductionUiError(notice('panels31'))
   const manifest = JSON.parse(text)
   if (manifest?.schema !== 'storyforge.text-adventure-content-revision' || manifest.version !== 1
     || manifest.buildNumber !== buildNumber || !Array.isArray(manifest.revisions)
     || manifest.revisions.length < 1 || manifest.revisions.length > 24
-    || Object.keys(manifest).sort().join(',') !== 'buildNumber,revisions,schema,version') throw new Error('修订文件格式或原版本不匹配')
+    || Object.keys(manifest).sort().join(',') !== 'buildNumber,revisions,schema,version') throw new ProductProductionUiError(notice('panels32'))
   const revisions = (manifest.revisions as unknown[]).map(parseTextAdventureContentRevisionV1)
   if (revisions.some(item => !isTextContentRevisionKeyV1(item.artifactKey))
-    || new Set(revisions.map(item => item.artifactKey)).size !== revisions.length) throw new Error('修订项目超出文字范围或重复')
+    || new Set(revisions.map(item => item.artifactKey)).size !== revisions.length) throw new ProductProductionUiError(notice('panels33'))
   return revisions
 }
 

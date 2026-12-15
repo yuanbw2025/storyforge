@@ -45,7 +45,13 @@ async function fixture() {
 }
 
 it('uses the selected language for search captions and indexed field labels without rewriting author data or routes', async () => {
-  const space = await fixture(), before = await savedRows()
+  const space = await fixture()
+  await db.chapters.add(stampNewRecord(space.scope, 'chapters', {
+    outlineNodeId: 987655, title: '', content: '<p>NO_TITLE_MATCH</p>', wordCount: 1,
+    status: 'draft', order: 1, notes: '', createdAt: 1, updatedAt: 1,
+  }, { owner: 'work' }) as Chapter)
+  const before = await savedRows()
+  expect((await searchHome('NO_TITLE_MATCH', 'chapters', space.work.id)).items[0].title).toBe('Prose')
   const settings = await searchHome('World origin', 'settings', space.work.id)
   expect(settings.items).toHaveLength(1)
   expect(settings.items[0].title).toBe(`${space.world.name} · World setting`)
@@ -54,7 +60,7 @@ it('uses the selected language for search captions and indexed field labels with
   expect((await searchHome('World origin', 'settings', space.work.id, 'zh-CN')).items).toHaveLength(0)
   const chapters = await searchHome('CHAPTER_MATCH', 'chapters', space.work.id)
   expect(chapters.items).toHaveLength(1)
-  expect(chapters.items[0].title).toBe('Prose')
+  expect(chapters.items[0].title).toBe('Saved 作者章节')
   expect(chapters.items[0].excerpt).toContain('CHAPTER_MATCH 原文')
   expect(await savedRows()).toEqual(before)
 })

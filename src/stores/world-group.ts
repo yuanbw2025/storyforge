@@ -50,7 +50,7 @@ export async function readMultiWorldEnablePlanV1(scope: WorkspaceScope, transact
     transaction.table<World, number>(db.worlds.name).where('projectId').equals(projectId).sortBy('id'),
     transaction.table<WorldGroup, number>(db.worldGroups.name).where('projectId').equals(projectId).toArray(),
   ])
-  if (!project) throw new Error('多世界模式的工作区已改变。')
+  if (!project) throw new WorldGroupSafetyError('errorWorkspaceChanged')
   const scopes = await Dexie.Promise.all(works.map(work => resolveScope({
     scope: { projectId, worldId: work.worldId, workId: work.id! },
   }, transaction)))
@@ -58,12 +58,12 @@ export async function readMultiWorldEnablePlanV1(scope: WorkspaceScope, transact
   const primaryGroups = new Map<number, WorldGroup>()
   for (const group of groups) {
     if (group.type !== 'primary' || group.worldId == null || !worldIds.has(group.worldId)) continue
-    if (primaryGroups.has(group.worldId)) throw new Error('当前 World 有多个主世界，请先检查已有世界记录。')
+    if (primaryGroups.has(group.worldId)) throw new WorldGroupSafetyError('errorMultiplePrimaries')
     primaryGroups.set(group.worldId, group)
   }
   const assignments = await readUnscopedWorldAssignmentsV1(projectId, scopes, transaction)
   const unresolved = assignments.find(table => table.unresolvedCount > 0)
-  if (unresolved) throw new Error(`有未能确认归属的 ${unresolved.table} 记录；未调整任何归属。`)
+  if (unresolved) throw new WorldGroupSafetyError('errorUnresolvedOwnership', { table: unresolved.table })
   return {
     workspaceUpdatedAt: project.updatedAt,
     works: works.map(({ id, worldId, title, code, kind, novelProfile }) => ({ id: id!, worldId, title, code, kind, novelProfile })),
@@ -93,30 +93,30 @@ function insertWorldGroup(scope: WorkspaceScope, data: NewWorldGroup, transactio
 }
 
 export async function createWorldGroupInTransactionV1(scope: WorkspaceScope, data: NewWorldGroup, transaction: Transaction) {
-  if (scope.projectId !== data.projectId) throw new Error('世界创建作用域不匹配。')
+  if (scope.projectId !== data.projectId) throw new WorldGroupSafetyError('errorCreateScope')
   await resolveScope({ scope }, transaction)
   return insertWorldGroup(scope, data, transaction)
 }
 
 export async function updateWorldGroupInTransactionV1(scope: WorkspaceScope, id: number, patch: GroupAuthorPatch,
   transaction: Transaction, expected?: WorldGroup) {
-  if (Object.keys(patch).some(key => !GROUP_AUTHOR_FIELDS.includes(key as typeof GROUP_AUTHOR_FIELDS[number]))) throw new Error('世界更新包含非作者字段。')
+  if (Object.keys(patch).some(key => !GROUP_AUTHOR_FIELDS.includes(key as typeof GROUP_AUTHOR_FIELDS[number]))) throw new WorldGroupSafetyError('errorAuthorFields')
   await resolveScope({ scope }, transaction)
   const table = transaction.table<WorldGroup, number>(db.worldGroups.name)
   const current = await table.get(id)
   const isOwned = (row: WorldGroup) => assertWorkContentRevisionRowInTransactionV1(transaction, scope, 'worldGroups', row, { owner: 'world' })
-  if (!current || !await isOwned(current)) throw new Error('世界已删除或作用域发生变化；草稿尚未保存。')
-  if (expected && GROUP_AUTHOR_FIELDS.some(field => JSON.stringify(current[field]) !== JSON.stringify(expected[field]))) throw new Error('世界信息已被其他页面修改；草稿已保留，请核对后再保存。')
-  if (patch.name !== undefined && (typeof patch.name !== 'string' || !patch.name.trim())) throw new Error('请填写世界名称。')
-  if (patch.type !== undefined && (typeof patch.type !== 'string' || !Object.prototype.hasOwnProperty.call(WORLD_GROUP_TYPE_LABELS, patch.type) || (patch.type === 'primary') !== (current.type === 'primary'))) throw new Error('世界类型无效，或试图改变主世界身份。')
+  if (!current || !await isOwned(current)) throw new WorldGroupSafetyError('errorChangedScopeDraft')
+  if (expected && GROUP_AUTHOR_FIELDS.some(field => JSON.stringify(current[field]) !== JSON.stringify(expected[field]))) throw new WorldGroupSafetyError('errorConcurrentDraft')
+  if (patch.name !== undefined && (typeof patch.name !== 'string' || !patch.name.trim())) throw new WorldGroupSafetyError('errorNameRequired')
+  if (patch.type !== undefined && (typeof patch.type !== 'string' || !Object.prototype.hasOwnProperty.call(WORLD_GROUP_TYPE_LABELS, patch.type) || (patch.type === 'primary') !== (current.type === 'primary'))) throw new WorldGroupSafetyError('errorWorldType')
   for (const field of GROUP_AUTHOR_FIELDS.filter(field => !['type', 'plannedChapterCount', 'order'].includes(field))) {
-    if (patch[field] !== undefined && typeof patch[field] !== 'string') throw new Error(`世界字段 ${field} 必须是文本。`)
+    if (patch[field] !== undefined && typeof patch[field] !== 'string') throw new WorldGroupSafetyError('errorFieldText', { field })
   }
-  for (const field of ['plannedChapterCount', 'order'] as const) if (patch[field] !== undefined && (!Number.isSafeInteger(patch[field]) || patch[field]! < 0)) throw new Error('章节数和排序必须是非负整数。')
-  if (await table.update(id, { ...patch, updatedAt: Math.max(now(), current.updatedAt + 1) }) !== 1) throw new Error('该世界已删除，草稿尚未保存。')
+  for (const field of ['plannedChapterCount', 'order'] as const) if (patch[field] !== undefined && (!Number.isSafeInteger(patch[field]) || patch[field]! < 0)) throw new WorldGroupSafetyError('errorNonNegativeNumbers')
+  if (await table.update(id, { ...patch, updatedAt: Math.max(now(), current.updatedAt + 1) }) !== 1) throw new WorldGroupSafetyError('errorDeletedDraft')
   const actual = await table.get(id)
   if (!actual || actual.ragDocumentId !== current.ragDocumentId || !await isOwned(actual)
-    || Object.entries(patch).some(([field, value]) => JSON.stringify(Reflect.get(actual, field)) !== JSON.stringify(value))) throw new Error('保存后未读到相同世界身份与输入原文，草稿已保留。')
+    || Object.entries(patch).some(([field, value]) => JSON.stringify(Reflect.get(actual, field)) !== JSON.stringify(value))) throw new WorldGroupSafetyError('errorGroupReadback')
   return actual
 }
 
@@ -227,12 +227,12 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
   deleteGroup: async (id, reviewed) => {
     const group = reviewed ? await db.worldGroups.get(id) : get().groups.find(g => g.id === id)
     if (!group || group.type === 'primary') {
-      if (reviewed) throw new Error('原世界分组不存在或不能删除。')
+      if (reviewed) throw new WorldGroupSafetyError('errorGroupRemovalMissing')
       return
     }
     const scope = await resolveScopeLike(reviewed?.scope ?? group.projectId)
     if (!await assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' })) {
-      if (reviewed) throw new Error('原世界分组已不属于授权世界。')
+      if (reviewed) throw new WorldGroupSafetyError('errorGroupRemovalScope')
       return
     }
     if (!reviewed && !await requireBackupBefore({
@@ -428,7 +428,7 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
       await authority?.assertCurrent(transaction)
       await updateWorkspace(scope.projectId, { enableMultiWorld: false })
       const project = await transaction.table(db.projects.name).get(scope.projectId)
-      if (project?.enableMultiWorld !== false) throw new Error('未能核实工作区已关闭多世界模式。')
+      if (project?.enableMultiWorld !== false) throw new WorldGroupSafetyError('errorDisableUnconfirmed')
       if (authority) await Dexie.Promise.resolve(authority.record([], transaction))
     })
   },

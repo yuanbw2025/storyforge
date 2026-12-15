@@ -26,7 +26,8 @@ export function buildRelationshipGraphV1(characters: Character[], relations: Cha
   const nodes = characters.map(character => ({ id: String(character.id), name: character.name,
     role: `${character.roleWeight}/${character.orderAxis}/${character.moralAxis}`, color: moralAxisColor(character.moralAxis) }))
   const links = relations.map(relation => ({ relationId: relation.id, source: String(relation.fromCharacterId), target: String(relation.toCharacterId),
-    type: relation.relationType, bidirectional: relation.isBidirectional, label: relation.label ?? labels[relation.relationType] ?? relation.relationType,
+    type: relation.relationType, bidirectional: relation.isBidirectional,
+    get label() { return relation.label ?? labels[relation.relationType] ?? relation.relationType },
     color: COLORS[relation.relationType] ?? '#6b7280' }))
   return { nodes, links }
 }

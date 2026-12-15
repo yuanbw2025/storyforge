@@ -6,6 +6,13 @@ import { PROJECT_TABLES } from '../../../src/lib/registry/project-tables'
 import { FACT_PREDICATE_REGISTRY } from '../../../src/lib/registry/fact-predicate-registry'
 import type { TemporalFact } from '../../../src/lib/types/temporal-fact'
 
+// Snapshot 9ac93263f assigned slot 50 to the first resource-bearing table.
+// A new global receipt ahead of that table must not renumber the synthetic UIDs.
+const firstResource = PROJECT_TABLES.findIndex(spec => spec.resourceIdentity)
+export function frozenResourceSlot(index: number) {
+  return String(index - firstResource + 50).padStart(8, '0')
+}
+
 /** Deterministic synthetic portable identities keep old dossier hashes usable.
  * Direct fixture rows exercise display/read boundaries, not adoption approval. */
 export async function seedFactsDossierFixture(mode: 'full' | 'capped' | 'empty' = 'full') {
@@ -39,7 +46,7 @@ export async function seedFactsDossierFixture(mode: 'full' | 'capped' | 'empty' 
   for (const [index, spec] of PROJECT_TABLES.entries()) {
     if (!spec.resourceIdentity || !['project', 'transient'].includes(spec.owner)) continue
     for (const row of await spec.table.where('projectId').equals(scope.projectId).toArray()) {
-      const uid = `res:v1:${spec.resourceIdentity.resourceKind}:${String(index+1).padStart(8, '0')}-0000-4000-8000-${String(row.id).padStart(12, '0')}`
+      const uid = `res:v1:${spec.resourceIdentity.resourceKind}:${frozenResourceSlot(index)}-0000-4000-8000-${String(row.id).padStart(12, '0')}`
       await spec.table.update(row.id, { [spec.resourceIdentity.field]: uid })
     }
   }

@@ -327,6 +327,7 @@ export async function generateComicPanelCandidatesV1(input: ComicPanelImageInput
       || await hashCanonicalValue({ ...requestIdentity, promptHash: available[0].promptHash }) !== reuseRequestHash) throw new ComicMessageErrorV1('msg_e7ac83564a')
     return { assets: available, requestHash: reuseRequestHash, reused: true, capabilityWarnings }
   }
+  assertComicPromptLengthV1(prompt, 'panel')
   await input.assertMayDispatch?.()
   await claimComicImageRequestV1(scope, logicalRequestHash, requestHash, input.locale, input.assertCommitAuthority)
   input.signal?.throwIfAborted()
@@ -411,6 +412,7 @@ export async function generateComicSubjectCandidatesV1(input: ComicSubjectImageI
       || await hashCanonicalValue({ ...requestIdentity, promptHash: available[0].promptHash }) !== reuseRequestHash) throw new ComicMessageErrorV1('msg_aa0b3ad43a')
     return { assets: available, requestHash: reuseRequestHash, reused: true, capabilityWarnings }
   }
+  assertComicPromptLengthV1(prompt, 'subject')
   await input.assertMayDispatch?.()
   await claimComicImageRequestV1(scope, logicalRequestHash, requestHash, input.locale, input.assertCommitAuthority)
   input.signal?.throwIfAborted()

@@ -115,5 +115,7 @@
   "worldType_parallel": "平行世界",
   "worldType_ascension": "上界/高维",
   "worldType_custom": "自定义",
-  "errorRunInstructionBinding": "运行的生成指令语言绑定无效。"
+  "errorRunInstructionBinding": "运行的生成指令语言绑定无效。",
+  "errorRunTypeOrScope": "世界创作任务类型或范围不匹配。",
+  "errorReviewRecoveryUnavailable": "没有可恢复为待审的世界候选。"
 }

@@ -10,7 +10,7 @@ import { formatStoryTimelineContext, formatStoryTimelineTargetContext, formatCha
 import { rethrowNarrativeIndexError } from '../retrieval/index-errors'
 import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
 import { formatChapterOutlineContext, formatAdjacentOutlineContext, formatVolumeOutlinesContext, formatDetailedOutlineContext, formatOutlineAnalysisContext, formatWrittenAnalysisExcerpt, formatWrittenProgressEntry, formatWrittenProgressContext } from '../outline/planning-context-text'
-import { registeredContextTranslator } from '../../i18n/registered-context'
+import { registeredContextTranslator } from '../../i18n/registered-context-service'
 import type { LangCode } from '../../i18n/catalog'
 import { outlineRulesGenerationTranslator } from '../../i18n/outline-rules-generation-source'
 import type { WorldOwnerScope } from '../types/world-ownership'

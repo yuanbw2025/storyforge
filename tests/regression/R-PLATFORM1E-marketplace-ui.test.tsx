@@ -386,7 +386,7 @@ describe('PLATFORM-1E · Marketplace product UI', () => {
     expect(button(host, '审核发布').disabled).toBe(true)
     await act(async () => { button(host, '查看候选证据').click(); await settle() })
     await waitFor(() => expect(host.textContent).toContain('服务端候选证据已复验'))
-    expect(host.textContent).toContain('candidate 666666')
+    expect(host.textContent).toContain(`候选 ${'6'.repeat(64)} · 记录 ${'7'.repeat(64)}`)
     expect(button(host, '审核发布').disabled).toBe(false)
     await act(async () => { button(host, '审核发布').click(); await settle() })
     await waitFor(() => expect(fake.publishListing).toHaveBeenCalledOnce())

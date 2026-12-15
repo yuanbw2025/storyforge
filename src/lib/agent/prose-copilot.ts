@@ -300,6 +300,7 @@ export async function readProseCopilotTargetV1(input: {
   worldGroupId: number | null
   authorRequest: string
   executionMode?: AgentSkillExecutionModeV1
+  locale?: LangCode
   targetChapterTitle?: string
 }) {
   if (input.project.enableMultiWorld && input.worldGroupId == null) {
@@ -308,17 +309,19 @@ export async function readProseCopilotTargetV1(input: {
   const worldGroupId = input.project.enableMultiWorld ? input.worldGroupId : null
   const request = input.authorRequest.trim()
   if (request.length < 2) throw new SfProjectCopyError("/source_7302f9b37022be6c6c4c12b8", '正文要求至少需要 2 个字符。')
-  if (/重写|改写|覆盖|替换.{0,6}正文/.test(affirmativeAuthorActionsV1(request))) {
+  const { locale } = input
+  if (locale === undefined ? /重写|改写|覆盖|替换.{0,6}正文/.test(affirmativeAuthorActionsV1(request))
+    : PROSE_NATIVE_INTENT_PATTERNS_V1.rewrite.test(proseAuthorControlTextV1(affirmativeProseAuthorActionsV1(request, locale)))) {
     throw new SfProjectCopyError("/source_4505cb317d8f85a81bab657a", '主 Agent 正文领域当前不覆盖已有手稿；请使用正文编辑器的对照改写能力。')
   }
   const [nodes, chapters] = await Promise.all([
     readOwnedRows<OutlineNode>(input.scope, 'outlineNodes', { owner: 'work' }),
     readOwnedRows<Chapter>(input.scope, 'chapters', { owner: 'work' }),
   ])
-  const operation = operationFor(request, input.executionMode)
-  const target = resolveProseChapterTargetV1(request, nodes, chapters, worldGroupId, operation)
+  const operation = operationFor(request, input.executionMode, locale)
+  const target = resolveProseChapterTargetV1(request, nodes, chapters, worldGroupId, operation, locale)
   if (input.targetChapterTitle && target.outline.title.trim() !== input.targetChapterTitle) {
-    throw new Error(`当前要求与选定章节《${input.targetChapterTitle}》不一致。`)
+    throw new SfProjectCopyError('/source_06d9dffaba67a8eb9a2c6e53', `当前要求与选定章节《${input.targetChapterTitle}》不一致。`, { p0: input.targetChapterTitle })
   }
   return { worldGroupId, request, operation, target, nodes, chapters }
 }
@@ -627,7 +630,7 @@ async function adoptCandidate(input: {
         const saved = await chapters.get(writtenId)
         if (!saved || saved.content !== content || saved.outlineNodeId !== input.outline.id
           || !await assertWorkContentRevisionRowInTransactionV1(transaction, workspaceScope, db.chapters.name, saved, { owner: 'work' })) {
-          throw new Error('未能回读原作品章纲下的正文。')
+          throw new SfProjectCopyError('/source_b9ae7b58fdfdaefbbe63c0e0', '未能回读原作品章纲下的正文。')
         }
         await Dexie.Promise.resolve(authority.record(saved, result, transaction))
       }
@@ -704,7 +707,7 @@ export async function prepareProseCopilot(input: {
   const scope = await resolveScope({ projectId: input.projectId, scope: input.scope })
   const { worldGroupId, request, operation, target, nodes, chapters } = await readProseCopilotTargetV1({
     scope, project, worldGroupId: input.worldGroupId, authorRequest: input.authorRequest, executionMode: skill.executionMode,
-    targetChapterTitle: input.targetChapterTitle,
+    targetChapterTitle: input.targetChapterTitle, locale,
   })
   if ((await readWorkPostAdoptionSettingsV1(scope)).policy !== 'off') {
     const previousOutlines = scopedOutlineChapters(nodes, worldGroupId).filter(row => row.ordinal < target.ordinal)
@@ -841,7 +844,7 @@ export async function prepareProseCopilot(input: {
     }
     const startedAt = Date.now()
     if (authorize) {
-      if (dependencies.runAI) throw new Error('授权的正文节点需要可核验的模型连接。')
+      if (dependencies.runAI) throw new SfProjectCopyError('/source_046b1cf6ebc8a8c58df78f80', '授权的正文节点需要可核验的模型连接。')
       const upstream = result.beforeModelDispatch
       result.beforeModelDispatch = async () => { await upstream?.(); await authorize(frozenResolution.config) }
     }

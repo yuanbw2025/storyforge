@@ -1,3 +1,4 @@
+import { useProjectCopy } from '../../i18n/project-copy-react'
 import { inputAreaLayoutV1 } from '../../lib/input-area-layout'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import type {
@@ -64,6 +65,7 @@ export default function HistoryKeywordCard({
   onRetryStorm,
 }: Props) {
   const { lang } = useTranslation(), t = historyUITranslator(lang)
+  const copy = useProjectCopy()
   const eraLabel = historyEraLabel(lang, keyword.era), categoryLabel = historyCategoryLabel(lang, keyword.category)
 
   return (
@@ -168,7 +170,7 @@ export default function HistoryKeywordCard({
                 onChange={(description, intent) => intent ? onChange({ description }, intent) : onChange({ description })}
               placeholder={t('keywordEntryExample')}
               className="w-full h-24 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
-            /> : <MarkdownReadView value={keyword.description} label={`${keyword.keyword} · 条目定稿`} sourceField={localSaves?.description?.identity} readOnly />}
+            /> : <MarkdownReadView value={keyword.description} label={copy.text('/source_9ada026d68ba2aa84aefa54e', { p0: keyword.keyword })} sourceField={localSaves?.description?.identity} readOnly />}
           </div>
 
           <div>
@@ -192,7 +194,7 @@ export default function HistoryKeywordCard({
                 onChange={(conceptNote, intent) => intent ? onChange({ conceptNote }, intent) : onChange({ conceptNote })}
               placeholder={t('keywordDirectionExample')}
               className="w-full h-24 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
-            /> : <MarkdownReadView value={keyword.conceptNote ?? ''} label={`${keyword.keyword} · 概念备注`} sourceField={localSaves?.conceptNote?.identity} readOnly />}
+            /> : <MarkdownReadView value={keyword.conceptNote ?? ''} label={copy.text('/source_ac7469c8dcb7a60b512a1e21', { p0: keyword.keyword })} sourceField={localSaves?.conceptNote?.identity} readOnly />}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

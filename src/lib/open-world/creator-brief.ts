@@ -605,7 +605,7 @@ export async function startTextOpenWorldCreatorBriefSessionV1(input: {
     async () => {
       await authority?.assertMayCommit()
       const conversation = await getOrCreateAgentConversation({ projectId: scope.projectId, worldGroupId: null, purpose,
-        title: `${sourceSummary(selection).label} · 开放世界会谈`, scope }) as AgentConversation & { id: number }
+        title: formatProjectCopyText(locale, "/source_bfd920b2de7b8c31c6b5fe5d", `${sourceSummary(selection).label} · 开放世界会谈`, { p0: sourceSummary(selection).label }), scope }) as AgentConversation & { id: number }
       const existing = await readAgentEvents(conversation.id, scope)
       const starts = existing
         .map(event => parseEventPayload(event))

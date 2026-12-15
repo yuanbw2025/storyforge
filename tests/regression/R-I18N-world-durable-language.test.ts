@@ -162,6 +162,17 @@ it.each(combinations)('$locale/$kind preserves language during project roundtrip
   expect(await pending(kind, fakeFixture)).toBeNull(); expect(await recoverable(kind, fakeFixture)).toBeNull()
   expect(await hashCanonicalValue(backup)).toBe(backupHash); expect((await pending(kind, f))!.candidate.candidateHash).toBe(generated.candidate.candidateHash); expect(calls).toHaveBeenCalledOnce()
 })
+it.each(['suggest', 'expand'] as const)('%s binds source revisions to the authorized prompt language across preference changes', async kind => {
+  const f = await seed()
+  const source = (locale: LangCode) => kind === 'suggest' ? suggest.readWorldSuggestSourceV1(f.scope, locale)
+    : expand.readWorldviewExpandSourceV1(f.scope, f.groupId, locale)
+  setLang('en')
+  const original = await source('en')
+  setLang('fr')
+  expect(await source('en')).toEqual(original)
+  expect((await source('fr')).revision).not.toBe(original.revision)
+  expect(await db.agentRuns.count()).toBe(0)
+})
 it('structural run selection rejects translated/fake objective identity and exact bindings cannot be borrowed', async () => {
   const f = await seed(), source = gold.rows.find(row => row.kind === 'expand' && row.mode === 'full')!, input = JSON.parse(source.contractJSON)
   input.scope.projectId = f.scope.projectId; input.scope.worldGroupId = f.groupId; input.objective = `为世界组 #${f.groupId} “Original primary”生成可确认六字段世界观扩写`; input.executionBindings[0].skillId = 'unrelated.skill'
@@ -183,7 +194,20 @@ it('rejects source metadata drift and new owned text or global preference reads 
   for (const file of ['src/lib/agent/run/world-suggest-durable.ts', 'src/lib/agent/run/worldview-expand-durable.ts', 'src/lib/agent/run/world-instruction-language.ts', 'src/lib/ai/world-generation-request-text.ts']) {
     const ast = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true)
     const walk = (node: ts.Node) => {
-      if ((ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) && !ts.isImportDeclaration(node.parent) && !ts.isLiteralTypeNode(node.parent)) { expect(node.text).not.toMatch(/\p{Script=Han}/u); expect(allowed.has(node.text), node.text).toBe(true) }
+      if ((ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) && !ts.isImportDeclaration(node.parent) && !ts.isLiteralTypeNode(node.parent)) {
+        expect(node.text).not.toMatch(/\p{Script=Han}/u)
+        // #991 lifecycle and authorization tokens are valid only at these wire positions.
+        const family = file.endsWith('/world-suggest-durable.ts') ? 'world-suggest'
+          : file.endsWith('/worldview-expand-durable.ts') ? 'worldview-expand' : undefined
+        const protocol = family !== undefined && [
+          "['operationFingerprint']",
+          "transport.requestLifecycle.phase === 'pre-dispatch'",
+          "artifactKind: 'raw-response'",
+          "reason: '" + family + "-model-not-dispatched'",
+          "['planned', 'running', 'paused', 'awaiting_confirmation', 'verifying']",
+        ].includes(node.parent.getText(ast))
+        expect(allowed.has(node.text) || protocol, node.text).toBe(true)
+      }
       if (ts.isFunctionDeclaration(node) && !node.name?.text.startsWith('generateWorld')) expect(node.getText(ast)).not.toMatch(/\bgetLang\s*\(/)
       ts.forEachChild(node, walk)
     }; walk(ast)

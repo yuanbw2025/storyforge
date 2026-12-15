@@ -479,25 +479,25 @@ async function assertFreshBeforeWrite(
   throw Object.assign(new WorldGenerationError(locale, 'errorExpandStale'), { snapshot: next })
 }
 
-export async function readWorldviewExpandSourceV1(scope: WorkspaceScope, worldGroupId: number) {
-  const locale = getLang()
+export async function readWorldviewExpandSourceV1(scope: WorkspaceScope, worldGroupId: number, locale: LangCode) {
+  await Promise.all([prepareBuiltinPromptLocale(locale), prepareRegisteredContextLocale(locale)])
   const { group, worldview } = await readTarget(scope, worldGroupId, locale)
   const context = await assembleWorldviewExpandContext(scope, group, locale, WORLDVIEW_EXPAND_CONTEXT_SOURCE_KEYS_V1)
   return { title: group.name, worldGroupId, revision: await hashCanonicalValue({
     group: worldGroupSnapshot(group), worldview: worldviewSnapshot(worldview), context: await assemblyHash(context),
-    template: readWorldExpandPromptTemplateSnapshotV1(),
+    template: readWorldExpandPromptTemplateSnapshotV1(locale),
   }) }
 }
 
 export async function readWorldviewExpandRunV1(scope: WorkspaceScope, runId: number) {
   const snapshot = await readAgentRunV1(scope, runId)
+  const locale = readWorldInstructionLocaleV1(snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, 'world-origin.worldview-expand')
   if (snapshot.run.worldGroupId == null || !contractTargetsWorldGroup(snapshot.run.contractJson, snapshot.run.worldGroupId)
     || !snapshot.contract.executionBindings?.some(binding => binding.stepId === WORLDVIEW_EXPAND_STEP_ID_V1 && binding.skillId === 'world-origin.worldview-expand')
     || !snapshot.contract.verificationPlan.some(plan => plan.verifier === WORLDVIEW_EXPAND_VERIFIER_SET_V1)) {
-    throw new Error('世界创作任务类型或范围不匹配。')
+    throw new WorldGenerationError(locale, 'errorRunTypeOrScope')
   }
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
-  const locale = readWorldInstructionLocaleV1(snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, 'world-origin.worldview-expand')
   const state = checkpoint ? await parseState(checkpoint.resumePayload, locale) : null
   if (state) assertCandidateTarget(scope, snapshot.run.worldGroupId!, snapshot, state.candidate)
   return { snapshot, candidate: state?.candidate ?? null, intent: state?.intent ?? null }
@@ -738,7 +738,7 @@ export async function recoverWorldviewExpandCandidateV1(input: {
   const run = await readWorldviewExpandRunV1(input.scope, input.runId)
   await assertWorldGroupDecisionV1(run.snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, input.authority)
   if (!run.candidate || run.intent || run.snapshot.projection.steps[WORLDVIEW_EXPAND_STEP_ID_V1]?.candidateHash) {
-    throw new Error('没有可恢复为待审的世界候选。')
+    throw new WorldGenerationError(readWorldInstructionLocaleV1(run.snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, 'world-origin.worldview-expand'), 'errorReviewRecoveryUnavailable')
   }
   return repairCandidateEventIfNeeded(input.scope, run.snapshot, run.candidate, input.authority.assertCommitAuthority)
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import type { Table, Transaction } from 'dexie'
 import { createWorldGroupInTransactionV1, ensurePrimaryInDatabase, updateWorldGroupInTransactionV1, useWorldGroupStore } from '../../stores/world-group'
 import type { ReverseCharacter, ReverseMultiWorldResult, ReverseResult, ReverseStoryCore, ReverseWorldview } from '../ai/inspiration-reverse'
@@ -37,17 +38,17 @@ export function validateInspirationAdoptionV1(input: InspirationAdoptionV1) {
   if (input.kind === 'single') {
     const indexes = new Set(input.characterIndexes)
     if (indexes.size !== input.characterIndexes.length || [...indexes].some(index => !Number.isInteger(index) || !input.result.characters[index]?.name)) {
-      throw new Error('所选角色不属于该次灵感反推版本。')
+      throw new ProjectCopyError('/source_13ac0a8a08b1d5807ad9ba84', '所选角色不属于该次灵感反推版本。')
     }
-    if (!input.worldview && !input.storyCore && !indexes.size) throw new Error('请选择要采纳的世界观、故事核心或角色。')
+    if (!input.worldview && !input.storyCore && !indexes.size) throw new ProjectCopyError('/source_28a2fb9c962d7bcc2fb514ca', '请选择要采纳的世界观、故事核心或角色。')
     return
   }
   const names = new Set(input.result.worlds.map(world => world.name))
   if (!names.size || names.size !== input.result.worlds.length || input.result.worlds.filter(world => world.type === 'primary').length > 1) {
-    throw new Error('请核对原生多世界方案的世界名称及主世界身份。')
+    throw new ProjectCopyError('/source_873c67c4c435ce3dcf8326b9', '请核对原生多世界方案的世界名称及主世界身份。')
   }
   if (input.result.characters.some(character => character.name && !character.isCrossWorld && !names.has(character.homeWorld))) {
-    throw new Error('有角色缺少已选的归属世界，请先修订原方案。')
+    throw new ProjectCopyError('/source_053e76212d724e89ecfcb8f1', '有角色缺少已选的归属世界，请先修订原方案。')
   }
 }
 
@@ -63,14 +64,14 @@ export async function commitInspirationAdoptionV1(scope: WorkspaceScope, origina
     await resolveScope({ scope }, transaction)
     await authority?.assertBeforeWrite(transaction)
     const project = await transaction.table(db.projects.name).get(scope.projectId)
-    if (project?.activeWorldId !== scope.worldId || project.activeWorkId !== scope.workId) throw new Error('当前打开的作品已变化，请重新核对。')
-    if (Boolean(project.enableMultiWorld) !== (input.kind === 'multiworld')) throw new Error('作品当前的多世界开关已发生变化，请重新核对。')
+    if (project?.activeWorldId !== scope.worldId || project.activeWorkId !== scope.workId) throw new ProjectCopyError('/source_6ba98a595408ea24dd30864a', '当前打开的作品已变化，请重新核对。')
+    if (Boolean(project.enableMultiWorld) !== (input.kind === 'multiworld')) throw new ProjectCopyError('/source_ae396bf9f8450ef967b30c26', '作品当前的多世界开关已发生变化，请重新核对。')
 
     const written: InspirationAppliedRecordV1[] = []
     const save = async (target: CanonTable, data: Record<string, unknown>, worldGroupId: number | null = null) => {
       const result = await adopt({ projectId: scope.projectId, scope, target, data, worldGroupId,
         mode: target === 'characters' ? 'add' : 'replace' }, { transaction, bindInspirationTransaction: 'adoption' })
-      if (result.unknown.length || result.typeErrors.length || result.fkErrors.length || result.skipped.length) throw new Error('灵感结果无法保存为原生正式设定。')
+      if (result.unknown.length || result.typeErrors.length || result.fkErrors.length || result.skipped.length) throw new ProjectCopyError('/source_5fdfa8dee39957a6ba773f48', '灵感结果无法保存为原生正式设定。')
       written.push(...result.written.map(({ id, fields }) => ({ table: target, id, fields })))
     }
 

@@ -51,10 +51,32 @@ it.each(gold.captures)('replays the independently captured legacy $operation ini
   let checks = 0
   const result = await runProseCreativeReliabilityV1({ prepared, budget: new AgentTeamBudgetTracker('balanced'), qualityMode: 'balanced',
     validate: () => checks++ === 0 ? [{ code: 'prose-capture-repair', message: 'Synthetic listed issue.' }] : [] })
-  expect(packets).toEqual(capture.packets)
+  const expected = structuredClone(capture)
+  if (operation === 'continue') {
+    // #991 excludes the following chapter's record and field projections from
+    // continuation. Keep the pre-change capture intact and pin the exact delta.
+    const next = gold.tables.outlineNodes[1]
+    const excluded = [
+      '【outline-node｜大纲节点 · ' + next.title + '｜summary】\n' + next.summary,
+      ...(['order', 'summary', 'title', 'type'] as const).map(field =>
+        '【outline-node｜' + next.title + ' · ' + field + '｜summary】\n' + next[field]),
+    ].join('\n\n') + '\n\n'
+    const request = expected.packets[0][1]
+    expect(request.content.split(excluded)).toHaveLength(2)
+    request.content = request.content.replace(excluded, '')
+    expect(packets[0][1].content).not.toContain(next.title)
+    expect(packets[0][1].content).not.toContain(next.summary)
+    // Pin the resulting registered selection and the matching token budget.
+    expect(expected.artifact.canonEvidenceRefs[0]).toBe('ragSelection:96db0f0c6ebce732fd221d82738c7fd58ca64bdff36387824a905d57744bb8d9')
+    expected.artifact.canonEvidenceRefs[0] = 'ragSelection:ba03c5952ee904a7651226573de708a3da0375ae6dca95edd77706ce16199823'
+    expect(expected.artifact.callEvidence[0].inputTokens).toBe(5110)
+    expected.artifact.callEvidence[0].inputTokens -= 101
+    expected.artifact.callEvidence[0].totalTokens -= 101
+  }
+  expect(packets).toEqual(expected.packets)
   expect(prepared.snapshot).toEqual(capture.snapshot)
   expect(prepared.input.narrativeBrief).toEqual(capture.brief)
-  expect(result.artifact).toEqual(capture.artifact)
+  expect(result.artifact).toEqual(expected.artifact)
   expect(prepared.label).toBe(capture.label)
 })
 

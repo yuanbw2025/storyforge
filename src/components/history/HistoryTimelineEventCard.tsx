@@ -1,3 +1,4 @@
+import { useProjectCopy } from '../../i18n/project-copy-react'
 import { HistoryEventRefineButtonV1 } from './HistoryEventAuthoring'
 import { inputAreaLayoutV1 } from '../../lib/input-area-layout'
 import { ChevronDown, ChevronRight } from 'lucide-react'
@@ -63,6 +64,7 @@ export default function HistoryTimelineEventCard({
   onRetryStorm,
 }: Props) {
   const { lang } = useTranslation(), t = historyUITranslator(lang)
+  const copy = useProjectCopy()
   const eraLabel = historyEraLabel(lang, event.era), yearText = historyYearLabel(lang, event.year)
 
   return (
@@ -236,7 +238,7 @@ export default function HistoryTimelineEventCard({
                 onChange={(description, intent) => intent ? onChange({ description }, intent) : onChange({ description })}
                 placeholder={t('eventEntryExample')}
                 className="w-full h-24 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
-              /> : <MarkdownReadView value={event.description} label={`${event.title} · 事件描述`} sourceField={localSaves?.description?.identity} readOnly />}
+              /> : <MarkdownReadView value={event.description} label={copy.text('/source_edbb8c9f585bc593b1eb48b9', { p0: event.title })} sourceField={localSaves?.description?.identity} readOnly />}
             </div>
 
             <div>
@@ -247,7 +249,7 @@ export default function HistoryTimelineEventCard({
                 onChange={impact => onChange({ impact })}
                 placeholder={t('plotImpactExample')}
                 className="w-full h-20 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
-              /> : <MarkdownReadView value={event.impact ?? ''} label={`${event.title} · 影响`} sourceScope={localSaves?.description?.identity} readOnly />}
+              /> : <MarkdownReadView value={event.impact ?? ''} label={copy.text('/source_02d743b18fffea09abcdb6cc', { p0: event.title })} sourceScope={localSaves?.description?.identity} readOnly />}
             </div>
 
             <div>
@@ -270,7 +272,7 @@ export default function HistoryTimelineEventCard({
                 onChange={(conceptNote, intent) => intent ? onChange({ conceptNote }, intent) : onChange({ conceptNote })}
                 placeholder={t('eventDirectionExample')}
                 className="w-full h-24 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
-              /> : <MarkdownReadView value={event.conceptNote ?? ''} label={`${event.title} · 概念备注`} sourceField={localSaves?.conceptNote?.identity} readOnly />}
+              /> : <MarkdownReadView value={event.conceptNote ?? ''} label={copy.text('/source_ac7469c8dcb7a60b512a1e21', { p0: event.title })} sourceField={localSaves?.conceptNote?.identity} readOnly />}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

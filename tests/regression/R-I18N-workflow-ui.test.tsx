@@ -191,7 +191,7 @@ it.each(SUPPORTED_LOCALES)('copies a %s formal graph with translated metadata an
   const preview = previewLegacyWorkflowMigrationV1(source, locale)
   expect(preview.issues).toEqual([])
   if (locale !== 'zh-CN') expect(JSON.stringify(preview)).not.toMatch(/\p{Script=Han}/u)
-  const id = await migrateLegacyWorkflowV1(source, scope.projectId, null, locale)
+  const id = await migrateLegacyWorkflowV1(source, scope.projectId, null, undefined, locale)
   const copied = await db.nodeFlows.get(id)
   expect(JSON.parse(copied!.graphJson)).toEqual(preview.graph)
   expect(copied!.name).toBe(wt(locale, 'conversion_name', { name: source.name }))
@@ -199,7 +199,7 @@ it.each(SUPPORTED_LOCALES)('copies a %s formal graph with translated metadata an
   expect(await db.worldviews.count()).toBe(0); expect(await db.nodeRuns.count()).toBe(0)
   expect(parseImportedWorkflows(JSON.parse(serializeWorkflows([source])), 3)[0].steps).toEqual(source.steps)
   await db.promptWorkflows.update(source.id!, { description: 'CHANGED_SOURCE' })
-  await expect(migrateLegacyWorkflowV1(source, scope.projectId, null, locale)).rejects.toMatchObject({ key: 'conversion_changed' })
+  await expect(migrateLegacyWorkflowV1(source, scope.projectId, null, undefined, locale)).rejects.toMatchObject({ key: 'conversion_changed' })
   expect(await db.nodeFlows.count()).toBe(1)
 })
 
@@ -265,7 +265,7 @@ it.each(SUPPORTED_LOCALES)('reports %s unsupported migration data and missing fo
   const rejected = previewLegacyWorkflowMigrationV1(source, locale)
   expect(rejected.failures.map(failure => failure.key)).toEqual(expect.arrayContaining(['conversion_template', 'conversion_values', 'conversion_edge']))
   if (locale !== 'zh-CN') expect(rejected.issues.join('\n')).not.toMatch(/\p{Script=Han}/u)
-  await expect(migrateLegacyWorkflowV1(source, scope.projectId, null, locale)).rejects.toBeInstanceOf(WorkflowUiError)
+  await expect(migrateLegacyWorkflowV1(source, scope.projectId, null, undefined, locale)).rejects.toBeInstanceOf(WorkflowUiError)
   expect(await db.nodeFlows.count()).toBe(0); expect(await db.promptWorkflows.get(source.id)).toEqual(source)
   const needsVolume = authoredWorkflow(); needsVolume.steps = [{ stepId: 'chapter', label: 'AUTHOR_CHAPTER', promptModuleKey: 'outline.chapter' }]
   needsVolume.graph = createLinearWorkflowGraph(needsVolume.steps)

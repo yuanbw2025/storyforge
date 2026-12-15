@@ -38,5 +38,10 @@
   "errorLinkZeroRows": "世界关系更新0行，输入已保留。",
   "errorLinkExactReadback": "世界关系精确保存校验失败，输入已保留。",
   "errorLinkContentsChanged": "关系提交后内容已变化。",
-  "errorLinkUpdateReadUnconfirmed": "世界关系已提交，但尚未确认回读；请重试读取。"
+  "errorLinkUpdateReadUnconfirmed": "世界关系已提交，但尚未确认回读；请重试读取。",
+  "errorWorkspaceChanged": "多世界模式的工作区已改变。",
+  "errorUnresolvedOwnership": "有未能确认归属的 {table} 记录；未调整任何归属。",
+  "errorGroupRemovalMissing": "原世界分组不存在或不能删除。",
+  "errorGroupRemovalScope": "原世界分组已不属于授权世界。",
+  "errorDisableUnconfirmed": "未能核实工作区已关闭多世界模式。"
 }

@@ -1,4 +1,5 @@
-import { ProjectCopyDiagnosticError, ProjectCopyText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
+import { ProjectCopyDiagnosticError, readPreparedProjectCopy } from '../../i18n/project-copy-value'
 import { CommunitySharingError, CommunityRequestError, CommunityUploadPausedError } from '../../i18n/community-sharing-error'
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
 import * as tus from 'tus-js-client'
@@ -11,7 +12,10 @@ export { communityClientConfig } from './config'
 export { CommunityRequestError }
 
 export class CommunityPendingReviewError extends ProjectCopyDiagnosticError {
-  constructor() { super(new ProjectCopyText('/source_3cdc90bf1573d8d7e7fa47ad', '这份内容已有未结束的投稿，请使用原投稿选项查看结果。')) }
+  constructor() { super('community.pending-review') }
+  override formatNative(locale: LangCode): string {
+    return readPreparedProjectCopy(locale).text('/source_3cdc90bf1573d8d7e7fa47ad')
+  }
 }
 
 

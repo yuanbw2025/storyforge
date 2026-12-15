@@ -2,6 +2,7 @@ import type { LangCode } from './catalog'
 import type { MessageParams } from './types'
 import { displayTranslation, resolveCatalogMessage, translate } from './core'
 import { LocalizedMessageError } from './message-error'
+import { ProjectCopyError } from './project-copy-value'
 import { WorkspaceSafetyError, translateWorkspaceSafety } from './workspace-safety'
 import { WorldGroupSafetyError, translateWorldGroupSafety } from './world-group-safety'
 import { WorkInfoError, translateWorkInfo } from './work-info'
@@ -24,6 +25,7 @@ export const worldEngineTranslator = (locale: LangCode) => (key: WorldEngineKey,
 export interface WorldEngineFailure { cause: unknown; fallback: 'operationFailed' | 'loadFailed' | 'switchFailed' | 'createFailed' | 'deleteFailed' }
 export function worldEngineFailureText(locale: LangCode, { cause, fallback }: WorldEngineFailure): string {
   return displayTranslation(locale, () => {
+    if (cause instanceof ProjectCopyError) return cause.formatNative(locale)
     if (cause instanceof WorkspaceSafetyError) return translateWorkspaceSafety(locale, cause.key)
     if (cause instanceof WorldGroupSafetyError) return translateWorldGroupSafety(locale, cause.key, cause.params)
     if (cause instanceof WorkInfoError) return translateWorkInfo(locale, cause.key)
@@ -32,7 +34,7 @@ export function worldEngineFailureText(locale: LangCode, { cause, fallback }: Wo
   }, { strict: import.meta.env.DEV })
 }
 export function worldEngineOriginalDiagnostic(cause: unknown): string | undefined {
-  if (cause === undefined || cause === null || cause instanceof WorkspaceSafetyError || cause instanceof WorldGroupSafetyError || cause instanceof WorkInfoError) return undefined
+  if (cause === undefined || cause === null || cause instanceof ProjectCopyError || cause instanceof WorkspaceSafetyError || cause instanceof WorldGroupSafetyError || cause instanceof WorkInfoError) return undefined
   if (cause instanceof LocalizedMessageError) return worldEngineOriginalDiagnostic(cause.cause)
   return cause instanceof Error ? cause.message : String(cause)
 }

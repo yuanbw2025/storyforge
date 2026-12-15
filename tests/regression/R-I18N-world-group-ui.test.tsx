@@ -224,7 +224,12 @@ it('rejects new unregistered owned text in every migrated world component, rende
     const ast = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
     const excluded = (node: ts.Node) => { let p: ts.Node | undefined = node.parent; while (p) { if (ts.isImportDeclaration(p) || ts.isTypeNode(p) || (ts.isJsxAttribute(p) && ['className', 'style'].includes(p.name.getText(ast)))) return true; p = p.parent }; return false }
     const walk = (node: ts.Node) => {
-      if ((ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node) || ts.isJsxText(node)) && !excluded(node) && node.text.trim()) { expect(node.text, file).not.toMatch(/\p{Script=Han}/u); expect(allowed.has(node.text.trim()), file + ': ' + node.text).toBe(true) }
+      if ((ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node) || ts.isJsxText(node)) && !excluded(node) && node.text.trim()) {
+        expect(node.text, file).not.toMatch(/\p{Script=Han}/u)
+        const sortKey = file === 'src/stores/world-group.ts' && node.text === 'id' && ts.isCallExpression(node.parent)
+          && node.parent.getText(ast).endsWith(".where('projectId').equals(projectId).sortBy('id')")
+        expect(allowed.has(node.text.trim()) || sortKey, file + ': ' + node.text).toBe(true)
+      }
       ts.forEachChild(node, walk)
     }; walk(ast)
   }

@@ -20,7 +20,7 @@ export async function createHistoryKeywordsFromDraftsV1(input: HistoryKeywordDra
   return db.transaction('rw', scopeTransactionTables(db.worldGroups, db.historicalKeywords, db.agentConversations, db.agentEvents), async transaction => {
     await input.authority?.assertCommitAuthority(transaction)
     const current = await readHistoryKeywordDraftsV1(input)
-    if (current.revision !== input.expectedRevision) throw new HistoryKeywordDraftConflictV1('revision', '草稿已变化，请重新对照后新建；未覆盖当前文字。')
+    if (current.revision !== input.expectedRevision) throw new HistoryKeywordDraftConflictV1('revision', 'draftCreationChanged')
     const value = copyHistoryKeywordDraftSetV1(current.value), selected = value.drafts.filter(row => row.selected && !row.deleted)
     if (!selected.length || selected.some(row => !row.keyword.trim())) throw new HistoryGuardErrorV1('draftCreationNamesRequired')
     const all = await db.historicalKeywords.where('projectId').equals(input.scope.projectId).toArray()
@@ -30,16 +30,16 @@ export async function createHistoryKeywordsFromDraftsV1(input: HistoryKeywordDra
     const native = new Map<string, typeof all[number]>()
     for (const draft of selected) {
       const matches = all.filter(row => Reflect.get(row, identity) === draft.draftId)
-      if (matches.length > 1 || matches.some(row => !inPartition(row))) throw new HistoryKeywordDraftConflictV1('identity', '草稿身份对应的正式词条不属于本历史分区，未新建。')
+      if (matches.length > 1 || matches.some(row => !inPartition(row))) throw new HistoryKeywordDraftConflictV1('identity', 'draftCreationOwner')
       if (matches[0]) {
-        if (fields.some(field => (matches[0][field] ?? '') !== (draft[field] ?? ''))) throw new HistoryKeywordDraftConflictV1('formal-edit', '该草稿已加入正式词条；修改草稿不会覆盖已保存内容，请在正式词条中编辑。')
+        if (fields.some(field => (matches[0][field] ?? '') !== (draft[field] ?? ''))) throw new HistoryKeywordDraftConflictV1('formal-edit', 'draftCreationAlreadySaved')
         native.set(draft.draftId, matches[0])
       }
     }
     const names = new Set(all.filter(inPartition).map(row => historyKeywordDraftNameKeyV1(row.keyword)))
     for (const draft of selected.filter(row => !native.has(row.draftId))) {
       const name = historyKeywordDraftNameKeyV1(draft.keyword)
-      if (names.has(name) && !input.allowSameNames) throw new HistoryKeywordDraftConflictV1('same-name', '存在同名词条或草稿；请明确选择保留独立条目，系统不会自动合并。')
+      if (names.has(name) && !input.allowSameNames) throw new HistoryKeywordDraftConflictV1('same-name', 'draftCreationDuplicateName')
       names.add(name)
     }
     const created: number[] = []

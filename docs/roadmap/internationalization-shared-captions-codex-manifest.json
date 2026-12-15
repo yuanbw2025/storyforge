@@ -62,7 +62,7 @@
     },
     {
       "path": "src/lib/context-gateway/canon-provider.ts",
-      "sha256": "47f6f2ac27892ee3997b32d5ec178d01c85ac9662571dfeb1ee061cf2b0cad40",
+      "sha256": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
       "role": "native read-only presentation and unchanged canonical source identity"
     },
     {

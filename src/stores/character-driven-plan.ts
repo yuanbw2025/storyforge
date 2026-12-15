@@ -1,4 +1,6 @@
-import { ProjectCopyError } from '../i18n/project-copy-value'
+import type { LangCode } from '../i18n/catalog'
+import { LocalizedDomainError } from '../i18n/domain-error'
+import { getProjectCopy } from '../i18n/project-copy-browser'
 import { getLang } from '../i18n'
 import { outlineRulesUiTranslator, OutlineRulesUiErrorV1 } from '../i18n/outline-rules-ui-source'
 import { create } from 'zustand'
@@ -83,11 +85,30 @@ async function resolveOwnedPlan(id: number, frozenScope?: WorkspaceScope): Promi
   return { plan, scope }
 }
 
+const planWriteMessages = {
+  unavailable: (locale: LangCode) => getProjectCopy(locale).text('/source_c8382e9ec45012194a7eb98e'),
+  renameWrite: (locale: LangCode) => getProjectCopy(locale).text('/source_c5eb16f8a002093b2e222123'),
+  renameReadback: (locale: LangCode) => getProjectCopy(locale).text('/source_a67a3c6800bced1f1f1d2bff'),
+  scopeMismatch: (locale: LangCode) => getProjectCopy(locale).text('/source_9a8aa3ab7e487253442f484a'),
+  activationReadback: (locale: LangCode) => getProjectCopy(locale).text('/source_4a932cc09d059b4ad12be641'),
+  childCleanup: (locale: LangCode) => getProjectCopy(locale).text('/source_e3138e2ebbcfa81b67c6b3ab'),
+  activePlanCleanup: (locale: LangCode) => getProjectCopy(locale).text('/source_ea929c8718645beeeb2909fb'),
+  deleteReadback: (locale: LangCode) => getProjectCopy(locale).text('/source_2a5f02a148ce65b63f28ad5b'),
+}
+
+// Keep the failure identifiable when a pending operation spans a language change.
+class PlanWriteError extends LocalizedDomainError {
+  constructor(readonly reason: keyof typeof planWriteMessages) {
+    super(planWriteMessages[reason](getLang()))
+  }
+  formatNative(locale: LangCode) { return planWriteMessages[this.reason](locale) }
+}
+
 type PlanTable = typeof db.characterDrivenPlans
 
 async function requireNativePlan(scope: WorkspaceScope, table: PlanTable, id: number) {
   const plan = await table.get(id)
-  if (!plan || !await assertRecordInScope(scope, 'characterDrivenPlans', plan, { owner: 'work' })) throw new ProjectCopyError('/source_c8382e9ec45012194a7eb98e', '原方案不存在或不属于当前作品。')
+  if (!plan || !await assertRecordInScope(scope, 'characterDrivenPlans', plan, { owner: 'work' })) throw new PlanWriteError('unavailable')
   return { ...plan, id }
 }
 
@@ -187,15 +208,15 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
     if (!trimmed) return
     const resolved = await resolveOwnedPlan(id, authority?.scope)
     if (!resolved) {
-      if (authority) throw new ProjectCopyError('/source_c8382e9ec45012194a7eb98e', '原方案不存在或不属于当前作品。')
+      if (authority) throw new PlanWriteError('unavailable')
       return
     }
     const { scope } = resolved
     const actual = await commitPlanEdit(scope, authority, async table => {
       await requireNativePlan(scope, table, id)
-      if (await table.update(id, { name: trimmed, updatedAt: now() }) !== 1) throw new ProjectCopyError('/source_c5eb16f8a002093b2e222123', '无法保存原角色驱动方案名称。')
+      if (await table.update(id, { name: trimmed, updatedAt: now() }) !== 1) throw new PlanWriteError('renameWrite')
       const saved = await requireNativePlan(scope, table, id)
-      if (saved.name !== trimmed) throw new ProjectCopyError('/source_a67a3c6800bced1f1f1d2bff', '原角色驱动方案名称未能回读。')
+      if (saved.name !== trimmed) throw new PlanWriteError('renameReadback')
       return { recordId: id, value: saved }
     })
     if (!authority || sameWork(get().loadedScope, scope)) set({ plans: get().plans.map(plan => plan.id === id ? actual : plan) })
@@ -211,7 +232,7 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
     void selected.catch(() => undefined)
     return coordinatePendingEditV1({ key: `character-driven-inputs:${id}`, persist: async () => {
       const scope = await selected
-      if (authority && (!proof || !sameWork(authority.scope, scope))) throw new ProjectCopyError('/source_9a8aa3ab7e487253442f484a', '角色驱动方案的作者核对与作品归属不一致。')
+      if (authority && (!proof || !sameWork(authority.scope, scope))) throw new PlanWriteError('scopeMismatch')
       const parsed = parseCharacterDrivenPlanArcs(input.arcs)
       if (typeof input.userHint !== 'string') throw new OutlineRulesUiErrorV1('errorAuthorText')
       const tables = scopeTransactionTables(db.characterDrivenPlans, db.characters, ...(authority ? [db.snapshots] : []))
@@ -276,7 +297,7 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
       if (id != null) await requireNativePlan(scope, table, id)
       const works = transaction.table<Work, number>('works')
       if (await works.update(scope.workId, { activeCharacterDrivenPlanId: id, updatedAt: now() }) !== 1
-        || (await works.get(scope.workId))?.activeCharacterDrivenPlanId !== id) throw new ProjectCopyError('/source_4a932cc09d059b4ad12be641', '当前作品的角色驱动方案未能核对。')
+        || (await works.get(scope.workId))?.activeCharacterDrivenPlanId !== id) throw new PlanWriteError('activationReadback')
       return { recordId: id, value: undefined }
     })
     if (!authority || sameWork(get().loadedScope, scope)) set({ activePlanId: id })
@@ -285,7 +306,7 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
   deletePlan: async (id, authority) => {
     const resolved = await resolveOwnedPlan(id, authority?.scope)
     if (!resolved?.plan.id) {
-      if (authority) throw new ProjectCopyError('/source_c8382e9ec45012194a7eb98e', '原方案不存在或不属于当前作品。')
+      if (authority) throw new PlanWriteError('unavailable')
       return
     }
     const { scope } = resolved
@@ -297,15 +318,15 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
       const children = candidates.filter((row, index) => row.id != null && owned[index])
       if (children.length) {
         if (await table.bulkUpdate(children.map(row => ({ key: row.id!, changes: { parentPlanId: null, updatedAt } }))) !== children.length) {
-          throw new ProjectCopyError('/source_e3138e2ebbcfa81b67c6b3ab', '未能解除原角色驱动方案的子版本引用。')
+          throw new PlanWriteError('childCleanup')
         }
       }
       const works = transaction.table<Work, number>('works')
       if ((await works.get(scope.workId))?.activeCharacterDrivenPlanId === id) {
-        if (await works.update(scope.workId, { activeCharacterDrivenPlanId: null, updatedAt }) !== 1) throw new ProjectCopyError('/source_ea929c8718645beeeb2909fb', '未能解除作品的活动方案。')
+        if (await works.update(scope.workId, { activeCharacterDrivenPlanId: null, updatedAt }) !== 1) throw new PlanWriteError('activePlanCleanup')
       }
       await table.delete(id)
-      if (await table.get(id)) throw new ProjectCopyError('/source_2a5f02a148ce65b63f28ad5b', '原角色驱动方案仍存在。')
+      if (await table.get(id)) throw new PlanWriteError('deleteReadback')
       return { recordId: id, value: undefined }
     })
     if (authority && !sameWork(get().loadedScope, scope)) return

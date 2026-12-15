@@ -11,12 +11,13 @@ import { useBeforeUnload } from '../../src/hooks/useBeforeUnload'
 import { changeLanguage, setLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
 import { translateBackupSafety as t } from '../../src/i18n/backup-safety'
+import { getProjectCopy } from '../../src/i18n/project-copy-browser'
 import { translateWorldGroupSafety as wt, WorldGroupSafetyError } from '../../src/i18n/world-group-safety'
 import { translateWorkInfo, workInfoFailureText, workInfoOriginalDiagnostic } from '../../src/i18n/work-info'
 import { db } from '../../src/lib/db/schema'
 import { exportProjectJSON } from '../../src/lib/export/json-export'
 import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
-import { requireBackupBefore, setBackupDialogAdapter } from '../../src/lib/safety/require-backup-before'
+import { decideBackupBefore, requireBackupBefore, setBackupDialogAdapter } from '../../src/lib/safety/require-backup-before'
 import { stampNewRecord } from '../../src/lib/workspace/scope'
 import { useWorldGroupStore } from '../../src/stores/world-group'
 import { useProjectStore } from '../../src/stores/project'
@@ -167,6 +168,51 @@ it.each(SUPPORTED_LOCALES)('%s: actual Work-info switch opens the native backup 
   await act(async () => ui.host.querySelector<HTMLButtonElement>('[aria-label="'+translateWorkInfo(locale, 'multiWorldTitle')+'"]')!.click())
   await firstQuestion(ui.host, locale); assertOwnedDialog(ui.host, locale); await dismiss(ui.host, 'escape')
   await vi.waitFor(() => expect(ui.host.querySelector('[role=dialog]')).toBeNull()); expect(await hash(f.scope.projectId)).toBe(before); expect(onUpdate).not.toHaveBeenCalled()
+})
+it('updates the optional backup question in place without granting consent on language changes or dismissal', async () => {
+  await language('en')
+  const { host } = await mount()
+  let result!: ReturnType<typeof decideBackupBefore>
+  const ask = async () => {
+    await act(async () => { result = decideBackupBefore({ operation: () => 'Author {p0} 文', projectId: 7, allowWithoutBackup: true }) })
+    await click(host, t('en', 'continue'))
+  }
+  await ask()
+  const prompt = host.querySelector('[role=dialog]')
+  for (const locale of SUPPORTED_LOCALES) {
+    await language(locale)
+    const copy = getProjectCopy(locale)
+    expect(host.querySelector('[role=dialog]')).toBe(prompt)
+    expect(prompt?.textContent).toContain(copy.text('/source_0e8565af7eef81d0fa3553c0'))
+    expect(prompt?.textContent).toContain(copy.text('/source_1752c6287d8a2ca4ea601536'))
+    assertOwnedDialog(host, locale)
+  }
+  await dismiss(host, 'escape')
+  await expect(result).resolves.toBe('cancel')
+  await language('en')
+  await ask()
+  await click(host, getProjectCopy().text('/source_1752c6287d8a2ca4ea601536'))
+  await expect(result).resolves.toBe('confirmed-without-backup')
+  expect(saveFile).not.toHaveBeenCalled()
+})
+it('keeps the native optional backup confirmation explicit and localized', async () => {
+  const operation = 'Author {p0} 文'
+  for (const locale of SUPPORTED_LOCALES) {
+    await language(locale)
+    const copy = getProjectCopy(locale)
+    const answers = [true, false, false, true, false, true]
+    const confirm = vi.fn((_message: string) => answers.shift() ?? false)
+    vi.stubGlobal('confirm', confirm)
+    const options = { operation: () => operation, projectId: 7, allowWithoutBackup: true }
+    await expect(decideBackupBefore(options)).resolves.toBe('cancel')
+    await expect(decideBackupBefore(options)).resolves.toBe('confirmed-without-backup')
+    expect(confirm).toHaveBeenCalledTimes(6)
+    expect(confirm.mock.calls[1][0]).toBe([t(locale, 'backupQuestion'), copy.text('/source_d771dafcaad4238e9d1fee30')].join('\n\n'))
+    expect(confirm.mock.calls[2][0]).toBe([copy.text('/source_b657ff50f618e7c5e1c6e2fc', { p0: operation }), copy.text('/source_4df3c42048e756266038a7ef')].join('\n\n'))
+    expect(confirm.mock.calls[2][0]).toContain(operation)
+    expect(confirm.mock.calls.slice(3)).toEqual(confirm.mock.calls.slice(0, 3))
+  }
+  expect(saveFile).not.toHaveBeenCalled()
 })
 it.each(SUPPORTED_LOCALES.flatMap(locale => [
   { answers: [false], proceed: false, count: 1 },
