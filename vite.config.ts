@@ -125,14 +125,14 @@ function manualChunkFor(moduleId: string): string | undefined {
   // This schema catalog is shared by browser and desktop MCP; isolate it from
   // the lazy application entry without changing tool discovery or validation.
   if (id.endsWith('/scripts/storyforge-mcp/catalog.mjs')) return 'mcp-tool-catalog'
-  // Routing, confirmation presentation and recovery are independent static
-  // consumers. Keep their imports synchronous within the existing MCP load.
-  const mcpReviewModule = /\/src\/lib\/storyforge-mcp\/application\/(review|recovery)\//.exec(id)
-  if (mcpReviewModule) return `mcp-${mcpReviewModule[1]}`
-  const mcpRouteModule = /\/src\/lib\/storyforge-mcp\/application\/routes\/([^/]+)\.ts$/.exec(id)
-  if (mcpRouteModule) {
-    const isInteractive = /^(?:adventure|avg|chat(?:-authoring)?|open-world(?:-creator)?|tabletop(?:-authoring)?|town)$/.test(mcpRouteModule[1])
-    return isInteractive ? 'mcp-interactive-routes' : 'mcp-authoring-routes'
+  // Keep approval presentation and routes synchronous within the lazy MCP
+  // application. Recovery's shared dependencies retain their natural chunks.
+  if (id.includes('/src/lib/storyforge-mcp/application/review/')) return 'mcp-review'
+  const mcpRoute = /\/src\/lib\/storyforge-mcp\/application\/routes\/([^/]+)\.ts$/.exec(id)?.[1]
+  if (mcpRoute) {
+    if (/^(?:adventure|avg|chat(?:-authoring)?|open-world(?:-creator)?|tabletop(?:-authoring)?|town)$/.test(mcpRoute)) return 'mcp-interactive-routes'
+    if (/^(?:connection|document|live|product|projects)$/.test(mcpRoute)) return 'mcp-workspace-routes'
+    return 'mcp-authoring-routes'
   }
   // pnpm resolves a package through `.pnpm/.../node_modules/<package>` and
   // therefore produces more than one `node_modules` segment. The actual
